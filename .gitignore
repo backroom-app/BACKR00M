@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Xcode user-specific state (never commit)
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Build artifacts
+DerivedData/
+build/
+*.build/
+
+# Swift Package Manager
+.swiftpm/
+.build/
+
+# Xcode schemes (keep shared ones, ignore backups)
+*.xcscheme.bak
+
+# CocoaPods
+Pods/
