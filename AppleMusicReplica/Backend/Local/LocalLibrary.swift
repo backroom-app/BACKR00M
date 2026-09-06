@@ -128,6 +128,38 @@ enum LocalLibrary {
         return values?.contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
     }
 
+    // MARK: - Database maintenance (Settings)
+
+    private static func filePath(of item: MediaItem) -> String? {
+        if case .localFile(let url) = item.source { return url.path }
+        return nil
+    }
+
+    /// Cached entries whose audio file no longer exists on disk.
+    static func missingTracks() -> [MediaItem] {
+        cachedTracks().filter { item in
+            guard let path = filePath(of: item) else { return true }
+            return !FileManager.default.fileExists(atPath: path)
+        }
+    }
+
+    /// Remove specific cached entries (by MediaItem id) from the database.
+    static func deleteFromDatabase(itemIDs: Set<String>) {
+        guard !itemIDs.isEmpty else { return }
+        var entries = loadEntries()
+        entries = entries.filter { _, entry in !itemIDs.contains(entry.item.id) }
+        persist(entries: entries)
+    }
+
+    /// Drop the database and extracted artwork entirely — the next forced scan
+    /// re-parses every file's tags and re-extracts cover art from scratch
+    /// (used by Settings → Regenerate Database).
+    static func regenerateDatabase() {
+        let fm = FileManager.default
+        try? fm.removeItem(at: databaseURL)
+        try? fm.removeItem(at: artworkFolder)
+    }
+
     // MARK: - Folder visibility
 
     /// Files hides the app's Documents folder entirely while it is empty, so

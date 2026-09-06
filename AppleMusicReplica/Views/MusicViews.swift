@@ -113,6 +113,11 @@ struct BackendSettingsView: View {
     @State private var message: String?
     @State private var busy = false
 
+    @ObservedObject private var library = MediaLibrary.shared
+    @State private var missingTracks: [MediaItem] = []
+    @State private var confirmRegenerate = false
+    @State private var databaseMessage: String?
+
     var body: some View {
         NavigationStack {
             Form {
@@ -128,6 +133,8 @@ struct BackendSettingsView: View {
                 } footer: {
                     Text("Saved automatically and kept across launches. Get them at last.fm/api/account.")
                 }
+
+                databaseSection
 
                 Section("Account") {
                     if let username = scrobbles.username {
@@ -170,8 +177,120 @@ struct BackendSettingsView: View {
             } message: {
                 Text(message ?? "")
             }
+            .alert("Regenerate Database?", isPresented: $confirmRegenerate) {
+                Button("Regenerate", role: .destructive) { regenerate() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Re-reads every audio file's tags from scratch and rebuilds Library Database.json. Albums already on screen stay visible while the background scan runs.")
+            }
+            .alert("Database", isPresented: Binding(
+                get: { databaseMessage != nil },
+                set: { if !$0 { databaseMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(databaseMessage ?? "")
+            }
+            .task { missingTracks = LocalLibrary.missingTracks() }
         }
         .preferredColorScheme(.dark)
+    }
+
+    // MARK: - Database maintenance
+
+    /// Settings → Library database: regenerate + missing-song repair.
+    private var databaseSection: some View {
+        Section {
+            Button("Regenerate Database", role: .destructive) {
+                confirmRegenerate = true
+            }
+            .disabled(library.isScanning)
+            if library.isScanning {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Scanning files…")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if missingTracks.isEmpty {
+                Label("No missing songs", systemImage: "checkmark.circle")
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("\(missingTracks.count) missing \(missingTracks.count == 1 ? "song" : "songs")")
+                    .foregroundStyle(.orange)
+                ForEach(missingTracks) { song in
+                    missingRow(song)
+                }
+                if missingTracks.count > 1 {
+                    Button("Remove all \(missingTracks.count) missing songs", role: .destructive) {
+                        deleteMissing(Set(missingTracks.map(\.id)))
+                    }
+                }
+            }
+        } header: {
+            Text("Library database")
+        } footer: {
+            Text("Each file's parsed tags live in Library Database.json, inside this app's Files folder. Songs whose audio file was deleted still show here until removed.")
+        }
+    }
+
+    /// One stale row: what the database thinks exists but the audio file is
+    /// gone. Deleting just clears that row — the file itself is already gone.
+    private func missingRow(_ song: MediaItem) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(song.title)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text(missingSubtitle(song))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            Button {
+                deleteMissing([song.id])
+            } label: {
+                Image(systemName: "trash")
+                    .foregroundStyle(.red)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Remove \(song.title) from database")
+        }
+    }
+
+    private func missingSubtitle(_ song: MediaItem) -> String {
+        let file: String?
+        if case .localFile(let url) = song.source {
+            file = url.lastPathComponent
+        } else {
+            file = nil
+        }
+        let artist: String? = song.artistName.isEmpty ? nil : song.artistName
+        return [file, artist].compactMap { $0 }.joined(separator: " — ")
+    }
+
+    /// Remove specific stale rows, then re-sync the visible library + search.
+    private func deleteMissing(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        LocalLibrary.deleteFromDatabase(itemIDs: ids)
+        missingTracks = LocalLibrary.missingTracks()
+        Task { await library.refresh() }
+    }
+
+    /// Full rebuild: wipe the database + extracted artwork, then force a scan
+    /// that re-parses every file's tags in the background.
+    private func regenerate() {
+        LocalLibrary.regenerateDatabase()
+        missingTracks = []
+        Task {
+            await library.refresh(forceScan: true)
+            let count = library.albums.count
+            let trackCount = library.albums.reduce(0) { $0 + $1.tracks.count }
+            databaseMessage = "Database regenerated — \(count) album\(count == 1 ? "" : "s"), \(trackCount) track(s) rescanned."
+        }
     }
 
     private func connect() {
