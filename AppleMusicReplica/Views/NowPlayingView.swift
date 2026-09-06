@@ -33,6 +33,8 @@ struct NowPlayingView: View {
     @State private var playExpanded = false
     @State private var volExpanded = false
     @State private var showQueue = false
+    /// Tap the top 3-dot (… ) circle → action sheet for the current song.
+    @State private var showSongActions = false
     // ---- text swap state (art swipes / track changes) ----
     // The cover art stays put on a swipe; only the title/artist lines animate,
     // mirroring how the floating popup bar swaps its text. The params change
@@ -134,8 +136,12 @@ struct NowPlayingView: View {
                 // The popup stays put too (dismissal is snap-styled; horizontal
                 // drags never trigger it).
                 .contentShape(Rectangle())
+                // Generous, easy thresholds: a short flick commits (55pt or a
+                // fast predicted swipe), so swipe-to-skip is reliable. Only
+                // clearly-horizontal drags count — vertical ones stay with the
+                // popup's own dismiss.
                 .gesture(
-                    DragGesture(minimumDistance: 24)
+                    DragGesture(minimumDistance: 8)
                         .onChanged { _ in
                             SwipeHaptics.prepare()
                         }
@@ -144,9 +150,9 @@ struct NowPlayingView: View {
                             let dy = value.translation.height
                             let predicted = value.predictedEndTranslation.width
                             guard abs(dx) > abs(dy) else { return }
-                            if dx <= -90 || (dx < 0 && predicted <= -220) {
+                            if dx <= -55 || predicted <= -150 {
                                 commitSwipe(.next)
-                            } else if dx >= 90 || (dx > 0 && predicted >= 220) {
+                            } else if dx >= 55 || predicted >= 150 {
                                 commitSwipe(.previous)
                             }
                         }
@@ -188,7 +194,10 @@ struct NowPlayingView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(songID == nil)
-                    Button(action: {}) {
+                    // 3-dot circle: opens the song's action sheet (favorite).
+                    Button {
+                        showSongActions = true
+                    } label: {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 17.9))
                             .foregroundStyle(.white)
@@ -369,6 +378,24 @@ struct NowPlayingView: View {
                 shownArtists = artists
             }
         }
+        .confirmationDialog(
+            song.title,
+            isPresented: $showSongActions,
+            titleVisibility: .visible
+        ) {
+            if songFavorited {
+                Button("Unfavorite", role: .destructive) {
+                    if let songID { favorites.toggle(songID: songID) }
+                }
+            } else {
+                Button("Favorite") {
+                    if let songID { favorites.toggle(songID: songID) }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(songFavorited ? "Currently a favorite" : "Add \"\(song.title)\" to Favorites")
+        }
         .onChange(of: incomingKey) { _, newKey in
             // The player advanced (art swipe, bar paging, transport button,
             // or auto-next): animate the OLD text out and the NEW text in.
@@ -424,8 +451,12 @@ struct NowPlayingView: View {
         scrub ?? currentTime
     }
 
-    /// Release a scrub: snap to the whole second, seek, then hand back to the
-    /// live position so the knob glides onto the grid line.
+    /// Release a scrub: snap to the whole second, seek, then glide the knob
+    /// onto the grid line. The bar stays EXPANDED while the glide plays and
+    /// only collapses once it settles — keeping the glide and the collapse in
+    /// separate animations is what fixes the release desync (the two used to
+    /// fight over the fill's width). If the user already started another
+    /// scrub, this release's cleanup is skipped — the new one handles it.
     private func commitScrub(fraction: CGFloat) {
         guard duration > 0 else { return }
         let seconds = fraction * duration
@@ -433,62 +464,62 @@ struct NowPlayingView: View {
         onScrub(snapped)
         withAnimation(.easeOut(duration: 0.18)) { scrub = snapped }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
+            guard !playExpanded else { return } // new scrub already started
             withAnimation(nil) { scrub = nil }
+            withAnimation(spring) { playExpanded = false }
         }
     }
 
-    /// Rebuilt bar: the track and the fill are drawn at their FULL expanded
-    /// geometry and the whole layer is scaled down to the collapsed capsule
-    /// (width:width/expandedWidth, 7pt tall). Because every layer shares ONE
-    /// scale transform, the fill can never travel faster or slower than the
-    /// track behind it — the only thing that ever moves independently is the
-    /// fill's leading edge when progress changes (the drag, and the snap-to-
-    /// whole-second glide on release). Touching expands the bar INSTANTLY (no
-    /// animation) so the finger position maps exactly to the expanded
-    /// geometry; releasing springs it back while the snapped glide plays.
+    /// The track and fill are plain capsules RE-DRAWN at their current size
+    /// every frame, so their ends stay perfectly circular in every state
+    /// (no non-uniform scaling, which stretched them into ellipses). Both
+    /// capsules share the same animated width/height, so the fill can never
+    /// outpace the track — the fill's length relative to the track only ever
+    /// changes when progress itself moves (drag or the release glide).
+    /// Touching expands SMOOTHLY (spring, as before); on release the play
+    /// bar's commitScrub() keeps it expanded while the whole-second glide
+    /// plays and only THEN springs it back, so the glide and the collapse
+    /// never animate the fill at the same time.
     private func bar(
         progress: Binding<CGFloat>,
         expanded: Binding<Bool>,
         width: CGFloat,
         expandedWidth: CGFloat,
         expandedHeight: CGFloat = 17,
-        collapsedHeight: CGFloat = 7,
         commit: ((CGFloat) -> Void)? = nil
     ) -> some View {
-        let isExpanded = expanded.wrappedValue
+        let w: CGFloat = expanded.wrappedValue ? expandedWidth : width
+        let h: CGFloat = expanded.wrappedValue ? expandedHeight : 7
         return ZStack(alignment: .leading) {
             Capsule()
                 .fill(.white.opacity(0.25))
-                .frame(width: expandedWidth, height: expandedHeight)
+                .frame(width: w, height: h)
             Capsule()
-                .fill(isExpanded ? Color.white : .white.opacity(0.75))
-                .frame(width: expandedWidth * progress.wrappedValue, height: expandedHeight)
+                .fill(expanded.wrappedValue ? Color.white : .white.opacity(0.75))
+                .frame(width: w * progress.wrappedValue, height: h)
         }
-        .scaleEffect(
-            x: isExpanded ? 1 : width / expandedWidth,
-            y: isExpanded ? 1 : collapsedHeight / expandedHeight,
-            anchor: .center
-        )
-        .animation(spring, value: expanded.wrappedValue)
         .frame(width: expandedWidth, height: expandedHeight, alignment: .center)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
                     if !expanded.wrappedValue {
-                        // Thicken instantly: no spring mid-drag, so the touch
-                        // position and the progress math never disagree.
-                        var transaction = Transaction()
-                        transaction.disablesAnimations = true
-                        withTransaction(transaction) { expanded.wrappedValue = true }
+                        expanded.wrappedValue = true
                     }
                     progress.wrappedValue = min(max(value.location.x / expandedWidth, 0), 1)
                 }
                 .onEnded { _ in
-                    withAnimation(spring) { expanded.wrappedValue = false }
-                    commit?(progress.wrappedValue)
+                    if let commit {
+                        // Play bar: commitScrub owns the collapse (after the
+                        // snap glide). Volume bar has no commit and collapses
+                        // immediately.
+                        commit(progress.wrappedValue)
+                    } else {
+                        withAnimation(spring) { expanded.wrappedValue = false }
+                    }
                 }
         )
+        .animation(spring, value: expanded.wrappedValue)
     }
 
     private func clock(_ seconds: TimeInterval) -> String {

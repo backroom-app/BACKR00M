@@ -266,7 +266,17 @@ final class PlaybackCoordinator: ObservableObject {
 
     private func tick() {
         guard let player = avPlayer, currentTrack != nil else { return }
-        isPlaying = player.timeControlStatus == .playing
+        // Buffering / seeking briefly reports `.waitingToPlayAtSpecifiedRate`
+        // right after a track change — treat it as PLAYING so the UI (art
+        // zoom, bar glyph) doesn't flicker to paused then back on every skip.
+        switch player.timeControlStatus {
+        case .playing, .waitingToPlayAtSpecifiedRate:
+            isPlaying = true
+        case .paused:
+            isPlaying = false
+        @unknown default:
+            isPlaying = player.timeControlStatus == .playing
+        }
 
         // Reflect hardware volume-button changes into the Now Playing bar
         // while something is loaded (value-guarded so equal assignments don't

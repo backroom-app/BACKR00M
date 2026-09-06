@@ -18,6 +18,8 @@ struct AlbumDetailView: View {
     // Deletable copy: swipe-to-delete removes rows from here.
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
+    /// Row whose 3-dot (… ) was tapped → its action sheet (favorite).
+    @State private var songActionsTarget: Song?
     /// Art is exactly trace size (254pt) at rest and only grows while the user
     /// over-pulls past the top (offset below the resting offset). On release
     /// it springs back to 1 — it never lingers expanded.
@@ -103,6 +105,45 @@ struct AlbumDetailView: View {
             }
             Button("Cancel", role: .cancel) { songPendingDeletion = nil }
         }
+        .confirmationDialog(
+            songActionsTarget?.title ?? "",
+            isPresented: Binding(
+                get: { songActionsTarget != nil },
+                set: { if !$0 { songActionsTarget = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            if let song = songActionsTarget,
+               let sourceID = song.sourceID {
+                let isFavorite = favorites.isFavorite(songID: sourceID)
+                Button(isFavorite ? "Unfavorite" : "Favorite") {
+                    favorites.toggle(songID: sourceID)
+                    songActionsTarget = nil
+                }
+            }
+            Button("Cancel", role: .cancel) { songActionsTarget = nil }
+        } message: {
+            if let song = songActionsTarget {
+                Text("Song \"\(song.title)\"")
+            }
+        }
+    }
+
+    // MARK: - per-row 3-dot action sheet
+
+    /// Invisible 44pt button overlaid on the row's trailing … so TAPPING the
+    /// dots opens the song's action sheet instead of playing the row.
+    private func dotsButton(for song: Song) -> some View {
+        Button {
+            songActionsTarget = song
+        } label: {
+            Color.clear
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("More actions for \(song.title)")
+        .padding(.trailing, 12.17) // centers the 44pt zone over the … glyph
     }
 
     // MARK: - header (identical in both traces)
@@ -192,6 +233,7 @@ struct AlbumDetailView: View {
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
                 .contextMenu { favoriteMenu(for: song) }
+                .overlay(alignment: .trailing) { dotsButton(for: song) }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -237,6 +279,7 @@ struct AlbumDetailView: View {
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
                 .contextMenu { favoriteMenu(for: song) }
+                .overlay(alignment: .trailing) { dotsButton(for: song) }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)

@@ -164,9 +164,11 @@ enum LocalLibrary {
 
     /// Files hides the app's Documents folder entirely while it is empty, so
     /// seeding this marker at launch is what makes "Music" show up under
-    /// On My iPhone.
+    /// On My iPhone. The Artwork subfolder is also created here (not lazily
+    /// on first cover extraction) so the album-art cache is always visible.
     static func ensureVisibleFolder() {
         let fm = FileManager.default
+        try? fm.createDirectory(at: artworkFolder, withIntermediateDirectories: true)
         let marker = folder.appendingPathComponent("Add music here.txt")
         guard !fm.fileExists(atPath: marker.path) else { return }
         let text = """
@@ -178,6 +180,7 @@ enum LocalLibrary {
         Data files you can inspect/repair:
         - Library Database.json   (album/song metadata cache)
         - Scrobble Queue.json     (Last.fm scrobbles waiting to send)
+        - Artwork/                (album cover art extracted from your files)
         """
         try? text.write(to: marker, atomically: true, encoding: .utf8)
     }
