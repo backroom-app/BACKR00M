@@ -25,6 +25,7 @@
 		8EBA3A453AC2C1CD53E13F04 /* LocalSearchIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF376BA62B0ED1046CC6D77F /* LocalSearchIndex.swift */; };
 		8FC880D3E5850CF50AF3C2F3 /* LastFMClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B648EC9AEEE3F2071E6DA8D2 /* LastFMClient.swift */; };
 		95B5093D506A336AF27C3CA0 /* AlbumDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07F1919D5482E7CE6670369E /* AlbumDetailView.swift */; };
+		97335019253C9A36BEC8173F /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 973799A401D9151923DFDCCB /* FavoritesStore.swift */; };
 		98D702B9BEFB54471193512B /* MusadoraKit in Frameworks */ = {isa = PBXBuildFile; productRef = E88EDA4A760B469E3468F3E2 /* MusadoraKit */; };
 		A9F428C02FBA1CA7832F028C /* LocalLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5D1673AAD9333CDDB27B8F /* LocalLibrary.swift */; };
 		AF1AF95FF0C91A345D4411A2 /* ScrobbleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA52313C42D07429917FFDD2 /* ScrobbleService.swift */; };
@@ -69,6 +70,7 @@
 		7D1CC65F9E8C57E0486B97AA /* ImpressionistPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImpressionistPalette.swift; sourceTree = "<group>"; };
 		7FCD240335D6E06DD0682DC0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		815F94EEBED0BB9D7E66B3A0 /* LyricsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsService.swift; sourceTree = "<group>"; };
+		973799A401D9151923DFDCCB /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
 		B27AE2766C3E263F2FAE6549 /* MusicBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicBackend.swift; sourceTree = "<group>"; };
 		B648EC9AEEE3F2071E6DA8D2 /* LastFMClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMClient.swift; sourceTree = "<group>"; };
 		C4136F99E5E10286DB18DD39 /* QueueListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueListView.swift; sourceTree = "<group>"; };
@@ -200,6 +202,7 @@
 		C12FF3D65F70CADEC492F784 /* Local */ = {
 			isa = PBXGroup;
 			children = (
+				973799A401D9151923DFDCCB /* FavoritesStore.swift */,
 				3B5D1673AAD9333CDDB27B8F /* LocalLibrary.swift */,
 				CF376BA62B0ED1046CC6D77F /* LocalSearchIndex.swift */,
 				03BF159F2D54C70F9CDBFDC3 /* MediaLibrary.swift */,
@@ -298,6 +301,7 @@
 				3F91B38F13691833A1C526F5 /* AppleMusicReplicaApp.swift in Sources */,
 				3482CCB296333EED632A4A2E /* CatalogService.swift in Sources */,
 				BFEDBB190B75D3720338FEC1 /* ContentView.swift in Sources */,
+				97335019253C9A36BEC8173F /* FavoritesStore.swift in Sources */,
 				36FB7241C258E36B0A7B6D75 /* ImpressionistPalette.swift in Sources */,
 				8FC880D3E5850CF50AF3C2F3 /* LastFMClient.swift in Sources */,
 				C6130ED90774F77790924FAC /* LastFMSettings.swift in Sources */,

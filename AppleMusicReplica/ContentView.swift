@@ -75,6 +75,23 @@ struct ContentView: View {
                     onTogglePlay: { player.togglePlayPause() },
                     onNext: { player.skipToNext() },
                     onPrevious: { player.skipToPrevious() },
+                    // Playback bar: live progress + seek on drag.
+                    playProgress: Binding(
+                        get: {
+                            player.duration > 0
+                                ? CGFloat(min(player.currentTime, player.duration) / player.duration)
+                                : 0
+                        },
+                        set: { player.seek(to: Double($0) * player.duration) }
+                    ),
+                    // Volume bar: controls the local player's volume.
+                    volumeProgress: Binding(
+                        get: { CGFloat(player.volume) },
+                        set: { player.setVolume(Float($0)) }
+                    ),
+                    // Elapsed + remaining time under the bar, live.
+                    elapsedText: clock(player.currentTime),
+                    remainingText: "-\(clock(max(0, player.duration - player.currentTime)))",
                     isOpen: isPopupOpen
                 )
                 .popupItems(selection: queueIndex) {
@@ -111,13 +128,13 @@ struct ContentView: View {
             progress: player.duration > 0 ? Float(player.currentTime / player.duration) : 0
         ) {
             ToolbarItemGroup(placement: .popupBar) {
-                // skip-backward removed by design — forward + play only
-                Button { player.skipToNext() } label: {
-                    Image(systemName: "forward.fill")
-                        .foregroundStyle(.white)
-                }
+                // play/pause first, then skip-forward (Apple Music order)
                 Button { player.togglePlayPause() } label: {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                        .foregroundStyle(.white)
+                }
+                Button { player.skipToNext() } label: {
+                    Image(systemName: "forward.fill")
                         .foregroundStyle(.white)
                 }
             }
@@ -128,6 +145,11 @@ struct ContentView: View {
         if !track.artistName.isEmpty { return track.artistName }
         if let albumArtist = track.albumArtistName, !albumArtist.isEmpty { return albumArtist }
         return track.albumTitle ?? ""
+    }
+
+    private func clock(_ seconds: TimeInterval) -> String {
+        let total = max(0, Int(seconds.rounded()))
+        return String(format: "%d:%02d", total / 60, total % 60)
     }
 }
 

@@ -15,10 +15,15 @@ struct NowPlayingView: View {
     var onTogglePlay: () -> Void = {}
     var onNext: () -> Void = {}
     var onPrevious: () -> Void = {}
+    /// 0...1 normalized progress; setting seeks the player (live backend).
+    var playProgress: Binding<CGFloat> = .constant(0)
+    /// 0...1 volume; setting applies to the local AVPlayer engine.
+    var volumeProgress: Binding<CGFloat> = .constant(0.5)
+    /// Real time labels under the playback bar (elapsed / -remaining).
+    var elapsedText: String = "0:00"
+    var remainingText: String = "-0:00"
     let isOpen: Bool // drives marquee reset: bumping restarts the 4s rest delay
 
-    @State private var playProgress: CGFloat = 0.2
-    @State private var volLevel: CGFloat = 0.35
     @State private var playExpanded = false
     @State private var volExpanded = false
     @State private var showQueue = false
@@ -129,7 +134,7 @@ struct NowPlayingView: View {
             // (bar frame = expanded capsule 342x17; collapsed 7pt capsule centered
             //  puts its visual top at 554 = trace 1662/3)
             bar(
-                progress: $playProgress,
+                progress: playProgress,
                 expanded: $playExpanded,
                 width: 326,
                 expandedWidth: 342
@@ -140,13 +145,13 @@ struct NowPlayingView: View {
             // digits have no descenders: trace box bottom (1750px) IS the baseline ->
             // times baseline 583.33pt; line box = ascent 11.602 + descent 2.531 = 14.133pt tall
             HStack {
-                Text("1:23")
+                Text(elapsedText)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white.opacity(playExpanded ? 1 : 0.35))
                     .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 0, y: 0))
                     .frame(height: 14.133, alignment: .top)
                 Spacer()
-                Text("-4:37")
+                Text(remainingText)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white.opacity(playExpanded ? 1 : 0.35))
                     .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 1, y: 0))
@@ -198,7 +203,7 @@ struct NowPlayingView: View {
                     .foregroundStyle(.white.opacity(volExpanded ? 1 : 0.5))
                     .frame(width: 8.3, height: 12.3)
                 bar(
-                    progress: $volLevel,
+                    progress: volumeProgress,
                     expanded: $volExpanded,
                     width: 265.3,
                     expandedWidth: 278.6667,

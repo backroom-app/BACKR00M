@@ -8,6 +8,7 @@ import SwiftUI
 // regardless of the string displayed.
 struct AlbumDetailView: View {
     let album: Album
+    @ObservedObject private var favorites = FavoritesStore.shared
     /// Called by the Play/Shuffle pills and on row taps — bound to the
     /// backend player by the presenting screen. Row taps pass the tapped
     /// song's `backendIndex` (its position in the source track list).
@@ -22,6 +23,12 @@ struct AlbumDetailView: View {
     /// it springs back to 1 — it never lingers expanded.
     @State private var artScale: CGFloat = 1
     @State private var artRestOffset: CGFloat?
+    @State private var favoriteKey: String?
+
+    private var favoriteKeySet: Bool {
+        guard let favoriteKey else { return false }
+        return favorites.isFavorite(favoriteKey)
+    }
 
     init(album: Album,
          onPlay: (() -> Void)? = nil,
@@ -77,13 +84,26 @@ struct AlbumDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                // Heart: adds/removes this album from Favorites (persisted).
+                Button {
+                    favorites.toggle(FavoritesStore.key(forAlbumTitle: album.title,
+                                                        artist: album.artists))
+                } label: {
+                    Image(systemName: favoriteKeySet
+                          ? "heart.fill" : "heart")
+                        .font(.system(size: 17))
+                        .foregroundStyle(favoriteKeySet ? Palette.pillIcon : .white)
+                }
                 Button(action: {}) {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 17, weight: .semibold))
                 }
                 .foregroundStyle(.white)
             }
+        }
+        .onAppear {
+            favoriteKey = FavoritesStore.key(forAlbumTitle: album.title, artist: album.artists)
         }
         .confirmationDialog(
             "Delete \"\(songPendingDeletion?.title ?? "")\" from this album?",
@@ -189,6 +209,7 @@ struct AlbumDetailView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .contentShape(Rectangle())
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -232,6 +253,7 @@ struct AlbumDetailView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .contentShape(Rectangle())
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)

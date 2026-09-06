@@ -26,6 +26,9 @@ final class PlaybackCoordinator: ObservableObject {
     @Published private(set) var isPlaying = false
     @Published private(set) var currentTime: TimeInterval = 0
     @Published private(set) var duration: TimeInterval = 0
+    /// 0...1. Settable — drives the volume bar in Now Playing. Only the
+    /// local AVPlayer engine honours it (MusicKit owns its own volume).
+    @Published var volume: Float = 1
     @Published private(set) var repeatMode: RepeatMode = .off
     @Published private(set) var isShuffled = false
     @Published private(set) var queue: [MediaItem] = []
@@ -87,6 +90,7 @@ final class PlaybackCoordinator: ObservableObject {
             try configureAudioSession()
             let item = AVPlayerItem(url: url)
             let player = AVPlayer(playerItem: item)
+            player.volume = volume
             avPlayer = player
             avEndObserver = NotificationCenter.default
                 .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: item)
@@ -162,6 +166,12 @@ final class PlaybackCoordinator: ObservableObject {
         player.seek(to: CMTime(seconds: time, preferredTimescale: 600))
         currentTime = time
         updateNowPlayingInfo(rate: player.rate)
+    }
+
+    func setVolume(_ newValue: Float) {
+        volume = min(max(newValue, 0), 1)
+        avPlayer?.volume = volume
+        updateNowPlayingInfo(rate: avPlayer?.rate ?? 1)
     }
 
     func skipToNext() {
