@@ -18,9 +18,6 @@ packages:
   # local paths — source code is byte-identical to the SPM checkouts.
   LNPopupUI:
     path: Packages/LNPopupUI
-  MusadoraKit:
-    url: https://github.com/rryam/MusadoraKit
-    from: "10.3.0"
 targets:
   AppleMusicReplica:
     type: application
@@ -31,8 +28,6 @@ targets:
       - package: LNPopupUI
         product: LNPopupUI
         embed: true   # required — without this dyld kills the app at launch
-      - package: MusadoraKit
-        product: MusadoraKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica

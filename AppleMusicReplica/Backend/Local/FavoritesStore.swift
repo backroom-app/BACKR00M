@@ -1,35 +1,30 @@
 import Combine
 import Foundation
 
-/// Albums the user hearted (stored by title + artist, so favorites survive
-/// rescans and the album itself is looked up live from the library). Keys are
-/// persisted in UserDefaults.
+/// Favorited SONGS (per the design: albums cannot be favorited — the star is
+/// a per-track favorite, exactly like Apple Music's). Keys are the backend
+/// MediaItem ids, persisted in UserDefaults. Songs resolve against the live
+/// library so favorites survive rescans.
 @MainActor
 final class FavoritesStore: ObservableObject {
     static let shared = FavoritesStore()
 
-    @Published private(set) var keys: Set<String> = []
+    @Published private(set) var songIDs: Set<String> = []
 
-    private let defaultsKey = "favorites.albums.v1"
+    private let defaultsKey = "favorites.songs.v1"
 
     private init() {
-        keys = Set(UserDefaults.standard.stringArray(forKey: defaultsKey) ?? [])
+        songIDs = Set(UserDefaults.standard.stringArray(forKey: defaultsKey) ?? [])
     }
 
-    static func key(forAlbumTitle title: String, artist: String) -> String {
-        let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let cleanArtist = artist.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return "\(cleanArtist) :: \(cleanTitle)"
-    }
+    func isFavorite(songID: String) -> Bool { songIDs.contains(songID) }
 
-    func isFavorite(_ key: String) -> Bool { keys.contains(key) }
-
-    func toggle(_ key: String) {
-        if keys.contains(key) {
-            keys.remove(key)
+    func toggle(songID: String) {
+        if songIDs.contains(songID) {
+            songIDs.remove(songID)
         } else {
-            keys.insert(key)
+            songIDs.insert(songID)
         }
-        UserDefaults.standard.set(keys.sorted(), forKey: defaultsKey)
+        UserDefaults.standard.set(songIDs.sorted(), forKey: defaultsKey)
     }
 }

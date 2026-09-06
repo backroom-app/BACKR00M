@@ -75,23 +75,17 @@ struct ContentView: View {
                     onTogglePlay: { player.togglePlayPause() },
                     onNext: { player.skipToNext() },
                     onPrevious: { player.skipToPrevious() },
-                    // Playback bar: live progress + seek on drag.
-                    playProgress: Binding(
-                        get: {
-                            player.duration > 0
-                                ? CGFloat(min(player.currentTime, player.duration) / player.duration)
-                                : 0
-                        },
-                        set: { player.seek(to: Double($0) * player.duration) }
-                    ),
-                    // Volume bar: controls the local player's volume.
+                    songID: track.id,
+                    // Live time feed for the play bar + labels.
+                    currentTime: player.currentTime,
+                    duration: player.duration,
+                    // Scrub commit: seek to the snapped whole second.
+                    onScrub: { player.seek(to: $0) },
+                    // Volume bar: real device output volume.
                     volumeProgress: Binding(
                         get: { CGFloat(player.volume) },
                         set: { player.setVolume(Float($0)) }
                     ),
-                    // Elapsed + remaining time under the bar, live.
-                    elapsedText: clock(player.currentTime),
-                    remainingText: "-\(clock(max(0, player.duration - player.currentTime)))",
                     isOpen: isPopupOpen
                 )
                 .popupItems(selection: queueIndex) {
@@ -104,6 +98,9 @@ struct ContentView: View {
         // Environment for the popup machinery is read from context.environment
         // of the wrapper INSIDE .popup() — SwiftUI environment only flows
         // downward, so these must be applied AFTER .popup(), never before.
+        // Stricter, Apple-like dismiss: the content snaps back unless dragged
+        // far enough to commit — a casual drag or an art-swipe won't close it.
+        .popupInteractionStyle(.snap)
         .popupCloseButtonStyle(.none) // no red X in Now Playing
         // framework haptics: fires once at the start of open (soft) — left/right
         // item paging keeps its own haptic via allowHapticFeedbackGenerationOnItemPaging
@@ -147,10 +144,6 @@ struct ContentView: View {
         return track.albumTitle ?? ""
     }
 
-    private func clock(_ seconds: TimeInterval) -> String {
-        let total = max(0, Int(seconds.rounded()))
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
 }
 
 

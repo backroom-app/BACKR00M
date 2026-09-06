@@ -22,22 +22,10 @@ struct MediaItem: Identifiable, Hashable, Sendable {
     var trackNumber: Int? = nil
 }
 
+/// Where a track's audio comes from. Apple Music catalog streaming was
+/// scrapped — everything plays from a local file now.
 enum TrackSource: Hashable, Sendable {
-    case appleMusic(catalogID: String)
     case localFile(fileURL: URL)
-
-    var isAppleMusic: Bool { if case .appleMusic = self { return true }; return false }
-    var isLocalFile: Bool { if case .localFile = self { return true }; return false }
-}
-
-struct AlbumRecord: Identifiable, Hashable, Sendable {
-    let id: String
-    let title: String
-    let artistName: String
-    let artworkURL: URL?
-    /// Populated when the album detail was fetched with its `.tracks`; empty
-    /// for lightweight search results.
-    var tracks: [MediaItem]
 }
 
 // MARK: - Lyrics

@@ -9,6 +9,8 @@ struct Song: Identifiable, Hashable {
     /// AlbumPresentation when building from backend MediaItems) so the traced
     /// UI can map a tapped row back to a playable track.
     var backendIndex: Int? = nil
+    /// Backend MediaItem id — used for per-song favorites. nil for samples.
+    var sourceID: String? = nil
     /// Disc number from the file's metadata tag. `nil` = the file carries no
     /// disc tag — albums whose songs are all `nil` render as a flat list with
     /// no "Disc N" headers (Apple's rule: headers appear only when the

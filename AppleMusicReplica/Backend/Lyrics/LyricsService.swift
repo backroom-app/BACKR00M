@@ -19,12 +19,12 @@ enum LyricsService {
     static func lyrics(for track: MediaItem) async -> Lyrics? {
         switch track.source {
         case .localFile(let url):
+            // Prefer a .lrc sidecar next to the audio; fall back to the
+            // LRCLIB community database keyed on the real tags.
             let lrcURL = url.deletingPathExtension().appendingPathExtension("lrc")
-            guard let text = try? String(contentsOf: lrcURL, encoding: .utf8) else {
-                return nil
+            if let text = try? String(contentsOf: lrcURL, encoding: .utf8) {
+                return parseLRC(text)
             }
-            return parseLRC(text)
-        case .appleMusic:
             return await lrclib(track)
         }
     }

@@ -40,9 +40,11 @@ final class LocalSearchIndex: ObservableObject {
 
     // MARK: - Snapshot
 
+    /// Stored in the app's Documents folder (the folder shown in Files under
+    /// On My iPhone → Music) so users can inspect and even repair the
+    /// database when tags are wrong.
     private var snapshotURL: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("local-search-db.json")
+        LocalLibrary.folder.appendingPathComponent("Library Search Database.json")
     }
 
     private func writeSnapshot() {

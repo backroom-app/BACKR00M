@@ -30,8 +30,10 @@ final class ScrobbleService: ObservableObject {
     init(client: LastFMClient = LastFMClient(),
          cacheURL: URL? = nil) {
         self.client = client
-        let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        self.cacheURL = cacheURL ?? folder.appendingPathComponent("lastfm-scrobble-cache.json")
+        // Offline queue lives in Documents (visible in Files) so the user can
+        // see what is pending and fix stuck entries in edge cases.
+        self.cacheURL = cacheURL ?? LocalLibrary.folder
+            .appendingPathComponent("Scrobble Queue.json")
         loadCache()
     }
 

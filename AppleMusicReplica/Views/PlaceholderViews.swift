@@ -80,11 +80,11 @@ struct LibraryView: View {
             navButton(icon: "music.mic", label: "Artists")   // mic-on-stand glyph
             navButton(icon: "square.stack", label: "Albums")
             navButton(icon: "music.note", label: "Songs")
-            // Favorites (heart icon) pushes the favorited-albums grid.
+            // Favorites (star) pushes the favorited-songs list.
             NavigationLink {
                 FavoritesView()
             } label: {
-                navRowContent(icon: "heart", label: "Favorites", withDivider: false)
+                navRowContent(icon: "star", label: "Favorites", withDivider: false)
             }
             .buttonStyle(.plain)
         }
@@ -336,82 +336,98 @@ struct SearchView: View {
     }
 }
 
-// MARK: - Favorites (albums hearted from an album view)
+// MARK: - Favorites (favorited SONGS — the star is per-track, like Apple Music)
 
 struct FavoritesView: View {
     @ObservedObject private var favorites = FavoritesStore.shared
-    @ObservedObject private var library = MediaLibrary.shared
+    @ObservedObject private var index = LocalSearchIndex.shared
+    @State private var playbackError: String?
 
-    /// Favorites resolved against the current library so tapping one opens
-    /// the live album with its real tracks.
-    private var items: [LocalAlbum] {
-        library.albums.filter { album in
-            favorites.isFavorite(FavoritesStore.key(forAlbumTitle: album.title,
-                                                   artist: album.artistName))
-        }
-    }
-
-    private var columns: [GridItem] {
-        [
-            GridItem(.fixed(169), spacing: 12, alignment: .leading),
-            GridItem(.fixed(169), spacing: 12, alignment: .leading),
-        ]
+    private var items: [MediaItem] {
+        index.songs.filter { favorites.isFavorite(songID: $0.id) }
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                if items.isEmpty {
+        List {
+            if items.isEmpty {
+                Section {
                     VStack(spacing: 10) {
-                        Image(systemName: "heart")
+                        Image(systemName: "star")
                             .font(.system(size: 34))
                             .foregroundStyle(.white.opacity(0.4))
                         Text("No favorites yet")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.55))
-                        Text("Open an album and tap the heart in the top-right to keep it here.")
+                        Text("Star a song from its album or the Now Playing screen and it lands here.")
                             .font(.system(size: 13))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
-                    .padding(.top, 60)
-                    .padding(.horizontal, 32)
-                } else {
-                    LazyVGrid(columns: columns, spacing: 0) {
-                        ForEach(items) { album in
-                            NavigationLink {
-                                LocalAlbumView(album: album)
-                            } label: {
-                                cell(album)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 40)
+                }
+                .listRowBackground(Color.clear)
+            } else {
+                ForEach(items) { song in
+                    HStack(spacing: 12) {
+                        // Play button: whole leading area is tappable.
+                        Button {
+                            play(song)
+                        } label: {
+                            HStack(spacing: 12) {
+                                ArtworkView(url: song.artworkURL, size: 40)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(song.title)
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                    Text(song.artistName)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                                Spacer(minLength: 4)
                             }
-                            .buttonStyle(.plain)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        // Star toggles favorite off.
+                        Button {
+                            favorites.toggle(songID: song.id)
+                        } label: {
+                            Image(systemName: "star.fill")
+                                .foregroundStyle(Palette.pillIcon)
+                                .frame(width: 40, height: 40)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .padding(.top, 4)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+                if let error = playbackError {
+                    Section {
+                        Text(error).font(.footnote).foregroundStyle(.orange)
+                    }
+                    .listRowBackground(Color.clear)
                 }
             }
         }
-        .background(Color.black)
+        .scrollContentBackground(.hidden)
         .navigationTitle("Favorites")
         .navigationBarTitleDisplayMode(.large)
     }
 
-    private func cell(_ album: LocalAlbum) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Placeholder art for favorites for now (requested).
-            ArtworkView(url: nil, size: 169)
-            Text(album.title)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .padding(.top, 8)
-            Text(album.artistName)
-                .font(.system(size: 13))
-                .foregroundStyle(Palette.gridSubtitle)
-                .lineLimit(1)
-                .padding(.top, 2)
+    private func play(_ song: MediaItem) {
+        playbackError = nil
+        let albumTracks = index.albums
+            .first { $0.tracks.contains { $0.id == song.id } }?.tracks
+        Task {
+            do {
+                try await MusicBackend.shared.player.play(song, queue: albumTracks ?? [song])
+            } catch {
+                playbackError = (error as? PlaybackCoordinator.PlaybackError)?.reason
+                    ?? error.localizedDescription
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 18)
     }
 }

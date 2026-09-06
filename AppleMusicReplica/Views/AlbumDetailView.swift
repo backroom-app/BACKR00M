@@ -23,12 +23,6 @@ struct AlbumDetailView: View {
     /// it springs back to 1 — it never lingers expanded.
     @State private var artScale: CGFloat = 1
     @State private var artRestOffset: CGFloat?
-    @State private var favoriteKey: String?
-
-    private var favoriteKeySet: Bool {
-        guard let favoriteKey else { return false }
-        return favorites.isFavorite(favoriteKey)
-    }
 
     init(album: Album,
          onPlay: (() -> Void)? = nil,
@@ -84,26 +78,13 @@ struct AlbumDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                // Heart: adds/removes this album from Favorites (persisted).
-                Button {
-                    favorites.toggle(FavoritesStore.key(forAlbumTitle: album.title,
-                                                        artist: album.artists))
-                } label: {
-                    Image(systemName: favoriteKeySet
-                          ? "heart.fill" : "heart")
-                        .font(.system(size: 17))
-                        .foregroundStyle(favoriteKeySet ? Palette.pillIcon : .white)
-                }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button(action: {}) {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 17, weight: .semibold))
                 }
                 .foregroundStyle(.white)
             }
-        }
-        .onAppear {
-            favoriteKey = FavoritesStore.key(forAlbumTitle: album.title, artist: album.artists)
         }
         .confirmationDialog(
             "Delete \"\(songPendingDeletion?.title ?? "")\" from this album?",
@@ -210,6 +191,7 @@ struct AlbumDetailView: View {
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
+                .contextMenu { favoriteMenu(for: song) }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -254,6 +236,7 @@ struct AlbumDetailView: View {
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
+                .contextMenu { favoriteMenu(for: song) }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -268,6 +251,24 @@ struct AlbumDetailView: View {
     private func isLastRowOverall(_ group: (disc: Int, songs: [Song]), index: Int) -> Bool {
         guard let groupIdx = album.discGroups.firstIndex(where: { $0.disc == group.disc }) else { return false }
         return groupIdx == album.discGroups.count - 1 && index == group.songs.count - 1
+    }
+
+    // MARK: - song favorite menu (3-dot / long-press on a row)
+
+    @ViewBuilder
+    private func favoriteMenu(for song: Song) -> some View {
+        if let sourceID = song.sourceID {
+            let isFavorite = favorites.isFavorite(songID: sourceID)
+            Button {
+                favorites.toggle(songID: sourceID)
+            } label: {
+                Label(isFavorite ? "Unfavorite" : "Favorite",
+                      systemImage: isFavorite ? "star.slash" : "star")
+            }
+        } else {
+            // Preview/sample songs have no backend id to favorite.
+            Button {} label: { Label("Favorite", systemImage: "star") }.disabled(true)
+        }
     }
 
     // MARK: - dividers (3px @3x = 1pt, #2A2A2C 100%)

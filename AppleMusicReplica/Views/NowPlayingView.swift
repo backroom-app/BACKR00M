@@ -15,18 +15,30 @@ struct NowPlayingView: View {
     var onTogglePlay: () -> Void = {}
     var onNext: () -> Void = {}
     var onPrevious: () -> Void = {}
-    /// 0...1 normalized progress; setting seeks the player (live backend).
-    var playProgress: Binding<CGFloat> = .constant(0)
-    /// 0...1 volume; setting applies to the local AVPlayer engine.
+    /// Backend id of the current song — drives the favorite (star) state.
+    var songID: String? = nil
+    /// Live playback position / length (updated by the player's tick).
+    var currentTime: TimeInterval = 0
+    var duration: TimeInterval = 0
+    /// Called when the user releases a scrub — receives the whole-second
+    /// (snapped) target time so the player lands on the 1-second grid.
+    var onScrub: (TimeInterval) -> Void = { _ in }
+    /// 0...1 volume; setting applies to the real device volume.
     var volumeProgress: Binding<CGFloat> = .constant(0.5)
-    /// Real time labels under the playback bar (elapsed / -remaining).
-    var elapsedText: String = "0:00"
-    var remainingText: String = "-0:00"
     let isOpen: Bool // drives marquee reset: bumping restarts the 4s rest delay
 
+    @ObservedObject private var favorites = FavoritesStore.shared
+    @State private var artSwipeOffset: CGFloat = 0
+    /// Scrubbing position in seconds while the finger is down; nil = live.
+    @State private var scrub: TimeInterval?
     @State private var playExpanded = false
     @State private var volExpanded = false
     @State private var showQueue = false
+
+    private var songFavorited: Bool {
+        guard let songID else { return false }
+        return favorites.isFavorite(songID: songID)
+    }
 
     private let spring = Animation.spring(response: 0.45, dampingFraction: 0.8)
 
@@ -77,6 +89,29 @@ struct NowPlayingView: View {
                 // The framework morphs this view's layer between the popup bar's
                 // artwork and this position on open/close — the album flies from
                 // the bar to the Now Playing art and back.
+                .offset(x: artSwipeOffset)
+                .animation(.interactiveSpring(response: 0.28, dampingFraction: 1), value: artSwipeOffset)
+                // Swipe LEFT on the art = next song, RIGHT = previous (Apple
+                // Music's artwork gesture). The drag is horizontal-only and the
+                // view springs back if released short of the commit distance,
+                // so it never dismisses the popup (dismissal is snap-styled).
+                .gesture(
+                    DragGesture(minimumDistance: 24)
+                        .onChanged { value in
+                            guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                            artSwipeOffset = value.translation.width
+                        }
+                        .onEnded { value in
+                            let dx = value.translation.width
+                            let predicted = value.predictedEndTranslation.width
+                            if dx <= -90 || (dx < 0 && predicted <= -220) {
+                                onNext()
+                            } else if dx >= 90 || (dx > 0 && predicted >= 220) {
+                                onPrevious()
+                            }
+                            withAnimation(.easeOut(duration: 0.18)) { artSwipeOffset = 0 }
+                        }
+                )
                 .popupTransitionTarget()
                 .padding(.top, 80.33)
 
@@ -97,14 +132,18 @@ struct NowPlayingView: View {
                 }
                 Spacer(minLength: 0) // trace: text right edge 273pt, circles start 278pt -> 5pt gap
                 HStack(spacing: 16) {
-                    Button(action: {}) {
-                        Image(systemName: "star.fill")
+                    // Favorite star for the CURRENT song (per-track, persisted).
+                    Button {
+                        if let songID { favorites.toggle(songID: songID) }
+                    } label: {
+                        Image(systemName: songFavorited ? "star.fill" : "star")
                             .font(.system(size: 17.5))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(songFavorited ? Palette.pillIcon : .white)
                             .frame(width: 32, height: 32)
                             .background(Circle().fill(.white.opacity(0.1)))
                     }
                     .buttonStyle(.plain)
+                    .disabled(songID == nil)
                     Button(action: {}) {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 17.9))
@@ -133,11 +172,18 @@ struct NowPlayingView: View {
             // gap artists line-box bottom(522.01) -> bar frame top(549) = 27
             // (bar frame = expanded capsule 342x17; collapsed 7pt capsule centered
             //  puts its visual top at 554 = trace 1662/3)
+            // During a scrub the bar follows the finger smoothly (no grid
+            // snapping of the knob); on release it animates to the snapped
+            // whole-second position and the player seeks there.
             bar(
-                progress: playProgress,
+                progress: Binding(
+                    get: { playFraction },
+                    set: { scrub = Double($0) * duration }
+                ),
                 expanded: $playExpanded,
                 width: 326,
-                expandedWidth: 342
+                expandedWidth: 342,
+                commit: { fraction in commitScrub(fraction: fraction) }
             )
             .padding(.top, 27)
 
@@ -145,13 +191,14 @@ struct NowPlayingView: View {
             // digits have no descenders: trace box bottom (1750px) IS the baseline ->
             // times baseline 583.33pt; line box = ascent 11.602 + descent 2.531 = 14.133pt tall
             HStack {
-                Text(elapsedText)
+                // Rounds to the nearest whole second (4:04.5 shows as 4:05).
+                Text(clock(displayTime))
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white.opacity(playExpanded ? 1 : 0.35))
                     .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 0, y: 0))
                     .frame(height: 14.133, alignment: .top)
                 Spacer()
-                Text(remainingText)
+                Text("-\(clock(max(0, duration - displayTime)))")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white.opacity(playExpanded ? 1 : 0.35))
                     .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 1, y: 0))
@@ -273,12 +320,38 @@ struct NowPlayingView: View {
         }
     }
 
+    /// Fraction shown while the finger is down; falls back to live playback.
+    private var playFraction: CGFloat {
+        guard duration > 0 else { return 0 }
+        let seconds = scrub ?? currentTime
+        return CGFloat(min(max(seconds / duration, 0), 1))
+    }
+
+    /// Seconds shown by the time labels (live, or the scrub position).
+    private var displayTime: TimeInterval {
+        scrub ?? currentTime
+    }
+
+    /// Release a scrub: snap to the whole second, seek, then hand back to the
+    /// live position so the knob glides onto the grid line.
+    private func commitScrub(fraction: CGFloat) {
+        guard duration > 0 else { return }
+        let seconds = fraction * duration
+        let snapped = seconds.rounded()
+        onScrub(snapped)
+        withAnimation(.easeOut(duration: 0.18)) { scrub = snapped }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
+            withAnimation(nil) { scrub = nil }
+        }
+    }
+
     private func bar(
         progress: Binding<CGFloat>,
         expanded: Binding<Bool>,
         width: CGFloat,
         expandedWidth: CGFloat,
-        expandedHeight: CGFloat = 17
+        expandedHeight: CGFloat = 17,
+        commit: ((CGFloat) -> Void)? = nil
     ) -> some View {
         let w: CGFloat = expanded.wrappedValue ? expandedWidth : width
         let h: CGFloat = expanded.wrappedValue ? expandedHeight : 7
@@ -300,9 +373,15 @@ struct NowPlayingView: View {
                 }
                 .onEnded { _ in
                     expanded.wrappedValue = false
+                    commit?(progress.wrappedValue)
                 }
         )
         .animation(spring, value: expanded.wrappedValue)
+    }
+
+    private func clock(_ seconds: TimeInterval) -> String {
+        let total = Int(seconds.rounded())
+        return String(format: "%d:%02d", total / 60, total % 60)
     }
 }
 

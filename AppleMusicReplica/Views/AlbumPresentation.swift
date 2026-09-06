@@ -10,6 +10,7 @@ enum AlbumPresentation {
             title: track.title,
             durationSeconds: Int((track.duration ?? 0).rounded()),
             backendIndex: index,
+            sourceID: track.id,
             discNumber: track.discNumber
         )
     }
