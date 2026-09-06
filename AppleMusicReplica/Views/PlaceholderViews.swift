@@ -7,6 +7,10 @@ import SwiftUI
 // nav-row icons share ONE symbol size (22pt, fitted to their ~66px trace boxes)
 // and are red; labels are white and left-aligned at x≈62pt (trace x=184-187px);
 // each touch target is a 44pt square centered on the glyph.
+//
+// The "Albums" grid below the nav rows is LIVE: it shows the local library
+// (files dropped in from the Files app, parsed from their real tags). Tap a
+// tile to play the album; drag audio files onto the list to import them.
 struct LibraryView: View {
     // iOS 26-style minimize: the top bar (large "Library" title + trailing
     // buttons) stays pinned while the user is at the top of the list, then
@@ -17,16 +21,34 @@ struct LibraryView: View {
     // upward scroll or when dragged back to the top.)
     @State private var navBarHidden = false
     @State private var baseOffset: CGFloat?
+    @State private var showSettings = false
+    @StateObject private var library = MediaLibrary.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
                     navRows
-                    recentlyAdded
+                    albumsSection
                 }
             }
             .background(Color.black)
+            // Files-app folder drops happen while the app is backgrounded or
+            // the Files sheet is up — rescan every time we come back to the
+            // foreground (cheap: reads tags of new files only when seen).
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    Task { await library.refresh() }
+                }
+            }
+            // "Open in Music" from Files/Share sheet:
+            .onOpenURL { url in
+                Task {
+                    await library.importFiles(at: [url])
+                    await library.refresh()
+                }
+            }
             .navigationTitle("Library")
             .navigationBarTitleDisplayMode(.large)
             .toolbar(navBarHidden ? .hidden : .visible, for: .navigationBar)
@@ -58,7 +80,7 @@ struct LibraryView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     // plain 3-dot glyph — NO circle (trace shows bare ellipsis)
-                    Button(action: {}) {
+                    Button { showSettings = true } label: {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 17, weight: .semibold))
                             .frame(width: 44, height: 44)
@@ -67,13 +89,21 @@ struct LibraryView: View {
                     .foregroundStyle(.white)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: {}) {
+                    Button { showSettings = true } label: {
                         Image(systemName: "person.crop.circle")
                             .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.white)
                 }
+            }
+            .sheet(isPresented: $showSettings) {
+                BackendSettingsView()
+            }
+            .task { await library.refresh() }
+            .dropDestination(for: URL.self) { urls, _ in
+                Task { await library.importFiles(at: urls) }
+                return true
             }
         }
     }
@@ -135,43 +165,56 @@ struct LibraryView: View {
         .contentShape(Rectangle())
     }
 
-    // MARK: - Recently Added
+    // MARK: - Albums (local library)
 
-    private var recentlyAdded: some View {
+    private var albumsSection: some View {
         VStack(spacing: 0) {
             // gap Downloads divider(361) -> header box top(391) = 30
-            Text("Recently Added")
-                .font(.system(size: 22, weight: .bold)) // box 466x48 = 155.33x16
-                .foregroundStyle(.white)
-                .frame(height: 16, alignment: .top)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 30)
-                .padding(.leading, 21.33)
-
-            // gap header box bottom(407) -> art top(425.33) = 18.33
-            LazyVGrid(columns: gridColumns, spacing: 0) {
-                NavigationLink { AlbumDetailView(album: .sample) } label: {
-                    albumCell(albumTitle: "16*29", artists: "Playboi Carti, Lil Uzi Vert, ...")
+            HStack {
+                Text("Albums")
+                    .font(.system(size: 22, weight: .bold)) // box 466x48 = 155.33x16
+                    .foregroundStyle(.white)
+                    .frame(height: 16, alignment: .top)
+                Spacer()
+                if library.isScanning {
+                    ProgressView().controlSize(.small)
                 }
-                .buttonStyle(.plain)
-                NavigationLink { AlbumDetailView(album: .multiDiscSample) } label: {
-                    albumCell(albumTitle: "16*29", artists: "Playboi Carti, Lil Uzi Vert, ...")
-                }
-                .buttonStyle(.plain)
-                NavigationLink { AlbumDetailView(album: .sample) } label: {
-                    // duplicate album bug (real Apple Music): feature credits
-                    // make one album show up twice in the grid — same tile,
-                    // same caption, intentionally
-                    albumCell(albumTitle: "16*29", artists: "Playboi Carti, Lil Uzi Vert, ...")
-                }
-                .buttonStyle(.plain)
-                NavigationLink { AlbumDetailView(album: .multiDiscSample) } label: {
-                    albumCell(albumTitle: "16*29", artists: "Playboi Carti, Lil Uzi Vert, ...")
-                }
-                .buttonStyle(.plain)
             }
-            .padding(.top, 18.33)
+            .padding(.top, 30)
+            .padding(.horizontal, 21.33)
+
+            if library.albums.isEmpty {
+                dropHint
+            } else {
+                LazyVGrid(columns: gridColumns, spacing: 0) {
+                    ForEach(library.albums) { album in
+                        NavigationLink { LocalAlbumView(album: album) } label: {
+                            albumCell(album)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.top, 18.33)
+            }
         }
+    }
+
+    private var dropHint: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "square.and.arrow.down.on.square")
+                .font(.system(size: 34))
+                .foregroundStyle(.white.opacity(0.4))
+            Text("Drop audio files here from the Files app\nto build your album library")
+                .font(.system(size: 15))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            if let error = library.lastImportError {
+                Text(error).font(.footnote).foregroundStyle(.orange)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 60)
+        .padding(.horizontal, 30)
     }
 
     private var gridColumns: [GridItem] {
@@ -181,44 +224,31 @@ struct LibraryView: View {
         ]
     }
 
-    private func albumCell(albumTitle: String, artists: String) -> some View {
+    private func albumCell(_ album: LocalAlbum) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Image("CoverArt")
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: 169, height: 169) // trace 507x507 rx25
-                .clipShape(RoundedRectangle(cornerRadius: 8.33))
-            // Real pixels (IMG_2445 @3x): art bottom 1782px, caption title ink
-            // 1813-1840 (28px cap = 13pt, NOT 17pt — the old 17pt bold is why
-            // the captions never matched the trace), artist ink 1865-1895 in
-            // (130,130,135)=#828287. Box tops below mirror the trace's boxes.
-            //
-            // gap art bottom(594.33) -> title box top(604.33) = 10
-            // title box h 28px = 9.33 @ 13pt semibold
-            Text(albumTitle)
+            ArtworkView(url: album.artworkURL, size: 169)
+            Text(album.title)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(height: 9.33, alignment: .top)
-                .offset(y: -3.4) // lift so glyph cap-top sits at the box top
-                .padding(.top, 10)
-            // gap title bottom(613.67) -> artist top(621.67) = 8
-            // artist box h 29px = 9.67 @ 13pt regular
-            Text(artists)
+                .lineLimit(1)
+                .padding(.top, 8)
+            Text(album.artistName)
                 .font(.system(size: 13))
                 .foregroundStyle(Palette.gridSubtitle)
-                .frame(height: 9.67, alignment: .top)
-                .offset(y: -3.4)
-                .padding(.top, 8)
+                .lineLimit(1)
+                .padding(.top, 2)
         }
-        // grid row pitch 229.33pt (y1276 -> y1964)
-        .padding(.bottom, 23.33)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 18)
     }
 }
+
+// MARK: - Home / Radio stay empty placeholders (per requirement)
 
 struct HomeView: View {
     var body: some View {
         NavigationStack {
-            ContentUnavailableView("Home", systemImage: "house")
+            Color.black.ignoresSafeArea()
                 .navigationTitle("Home")
         }
     }
@@ -227,20 +257,143 @@ struct HomeView: View {
 struct RadioView: View {
     var body: some View {
         NavigationStack {
-            ContentUnavailableView("Radio", systemImage: "dot.radiowaves.left.and.right")
+            Color.black.ignoresSafeArea()
                 .navigationTitle("Radio")
         }
     }
 }
 
+// MARK: - Search (Apple Music catalog via the backend)
+
 struct SearchView: View {
     @State private var query = ""
+    @State private var songs: [MediaItem] = []
+    @State private var albums: [AlbumRecord] = []
+    @State private var statusText = "Search Apple Music above."
+    @State private var isSearching = false
+    @ObservedObject private var session = MusicBackend.shared.session
 
     var body: some View {
         NavigationStack {
-            ContentUnavailableView("Search", systemImage: "magnifyingglass")
-                .navigationTitle("Search")
+            List {
+                if isSearching {
+                    ProgressView().frame(maxWidth: .infinity)
+                }
+                if !songs.isEmpty {
+                    Section("Songs") {
+                        ForEach(songs) { song in
+                            Button {
+                                play(song)
+                            } label: {
+                                HStack(spacing: 12) {
+                                    ArtworkView(url: song.artworkURL, size: 40)
+                                    VStack(alignment: .leading) {
+                                        Text(song.title).foregroundStyle(.white)
+                                        Text(song.artistName)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "play")
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                if !albums.isEmpty {
+                    Section("Albums") {
+                        ForEach(albums) { album in
+                            NavigationLink {
+                                CatalogAlbumDetail(albumID: album.id)
+                            } label: {
+                                HStack(spacing: 12) {
+                                    ArtworkView(url: album.artworkURL, size: 40)
+                                    VStack(alignment: .leading) {
+                                        Text(album.title).foregroundStyle(.white)
+                                        Text(album.artistName)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if !statusText.isEmpty {
+                    Section {
+                        Text(statusText)
+                            .font(.footnote)
+                            .foregroundStyle(session.state == .authorized ? Color.secondary : Color.orange)
+                    }
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .navigationTitle("Search")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
+                        prompt: "Artists, Songs, Albums")
+            .onSubmit(of: .search) { runSearch() }
         }
-        .searchable(text: $query, placement: .automatic, prompt: "Search")
+    }
+
+    private func play(_ song: MediaItem) {
+        Task {
+            do {
+                try await MusicBackend.shared.player.play(song)
+            } catch {
+                statusText = (error as? PlaybackCoordinator.PlaybackError)?.reason
+                    ?? error.localizedDescription
+            }
+        }
+    }
+
+    private func runSearch() {
+        guard !query.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        Task {
+            isSearching = true
+            defer { isSearching = false }
+            do {
+                let result = try await CatalogService.search(query)
+                songs = result.songs
+                albums = result.albums
+                statusText = ""
+            } catch {
+                songs = []
+                albums = []
+                statusText = session.state == .authorized
+                    ? "Search failed: \(error.localizedDescription)"
+                    : "Authorize Apple Music access in Settings to search the catalog."
+            }
+        }
+    }
+}
+
+/// Pushes the album's full track list once the catalog album is loaded.
+private struct CatalogAlbumDetail: View {
+    let albumID: String
+    @State private var album: AlbumRecord?
+    @State private var failed = false
+
+    var body: some View {
+        Group {
+            if let album {
+                AlbumSongsView(title: album.title,
+                               artistName: album.artistName,
+                               artworkURL: album.artworkURL,
+                               tracks: album.tracks)
+            } else if failed {
+                ContentUnavailableView("Couldn't load album", systemImage: "exclamationmark.triangle")
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            do {
+                album = try await CatalogService.album(withID: albumID)
+            } catch {
+                failed = true
+            }
+        }
     }
 }

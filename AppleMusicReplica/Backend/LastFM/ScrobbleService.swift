@@ -35,7 +35,7 @@ final class ScrobbleService: ObservableObject {
         loadCache()
     }
 
-    var isConfigured: Bool { AppSecrets.hasLastFMCredentials }
+    var isConfigured: Bool { LastFMSettings.shared.isConfigured }
     var isAuthenticated: Bool { LastFMClient.storedSession() != nil }
     var username: String? { LastFMClient.storedSession()?.username }
 

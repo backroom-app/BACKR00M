@@ -36,15 +36,20 @@ actor LastFMClient {
     private enum Keys {
         static let sessionKey = "lastfm.session.key"
         static let sessionName = "lastfm.session.name"
+        static let apiKey = "lastfm.apiKey"
+        static let apiSecret = "lastfm.apiSecret"
     }
 
-    private let apiKey: String?
-    private let apiSecret: String?
+    /// Credentials are user-set in Settings and persisted in UserDefaults
+    /// (LastFMSettings owns the UI; this actor reads the same keys).
+    nonisolated static func storedAPIKey() -> String? {
+        let value = UserDefaults.standard.string(forKey: Keys.apiKey)
+        return (value?.isEmpty ?? true) ? nil : value
+    }
 
-    init(apiKey: String? = AppSecrets.lastFMAPIKey,
-         apiSecret: String? = AppSecrets.lastFMAPISecret) {
-        self.apiKey = apiKey
-        self.apiSecret = apiSecret
+    nonisolated static func storedAPISecret() -> String? {
+        let value = UserDefaults.standard.string(forKey: Keys.apiSecret)
+        return (value?.isEmpty ?? true) ? nil : value
     }
 
     /// Persisted session — written by `authenticate`, cleared by `signOut`.
@@ -132,7 +137,8 @@ actor LastFMClient {
     private func perform(method: String,
                          params: [String: String],
                          usesSessionKey: Bool) async throws -> FMResponse {
-        guard let apiKey, let apiSecret else { throw LastFMError.notConfigured }
+        guard let apiKey = Self.storedAPIKey(),
+              let apiSecret = Self.storedAPISecret() else { throw LastFMError.notConfigured }
         var all: [String: String] = ["method": method, "api_key": apiKey]
         if usesSessionKey {
             guard let session = Self.storedSession() else { throw LastFMError.notAuthenticated }

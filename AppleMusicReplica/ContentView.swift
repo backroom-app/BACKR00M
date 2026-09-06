@@ -39,6 +39,11 @@ struct ContentView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+        .task {
+            // One Apple Music auth prompt at launch + flush any Last.fm
+            // scrobbles cached while the app was closed.
+            await MusicBackend.shared.warmUp()
+        }
         .popup(
             isBarPresented: $isPopupBarPresented,
             isPopupOpen: $isPopupOpen

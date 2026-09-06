@@ -8,12 +8,36 @@
 	<array>
 		<string>audio</string>
 	</array>
-	<!-- Build-time placeholders. Fill these in to enable Last.fm scrobbling
-	     (see REQUIREMENTS.md). An empty string keeps the app functional with
-	     scrobbling disabled. -->
-	<key>LASTFM_API_KEY</key>
-	<string></string>
-	<key>LASTFM_API_SECRET</key>
-	<string></string>
+	<!-- Show the app's Documents folder in the Files app so audio files can be
+	     dropped into it (UIFileSharingEnabled), edit in place there, and claim
+	     the audio types so "Share → Music" and icon drops work too. -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Audio</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.audio</string>
+				<string>public.mp3</string>
+				<string>com.apple.m4a-audio</string>
+				<string>public.aac-audio</string>
+				<string>com.microsoft.waveform-audio</string>
+				<string>public.aiff-audio</string>
+				<string>org.xiph.flac</string>
+				<string>com.apple.coreaudio-format</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Last.fm API key/secret are set by the user in the app's Settings and
+	     persisted in UserDefaults — they are NOT build-time values anymore. -->
 </dict>
 </plist>

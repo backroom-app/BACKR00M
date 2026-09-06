@@ -3,12 +3,13 @@ import Foundation
 
 /// Local file library. Files are *copied* into the app sandbox on import
 /// (mirrors Carmina's `DeviceLibrary` approach) so later access needs no
-/// security-scoped bookmarks. Tag metadata comes from ID3/Vorbis via
+/// security-scoped bookmarks. Metadata comes from the file's own tags via
 /// AVFoundation — never guessed from filenames (Last.fm forbids that).
 enum LocalLibrary {
     enum ImportError: Error {
         case unsupportedFormat(String)
         case copyFailed
+        case unreadable(String)
     }
 
     static let supportedExtensions: Set<String> = [
@@ -20,18 +21,28 @@ enum LocalLibrary {
         return docs.appendingPathComponent("Music", isDirectory: true)
     }
 
+    static var artworkFolder: URL {
+        folder.appendingPathComponent("Artwork", isDirectory: true)
+    }
+
     // MARK: - Import
 
+    /// Copy a picked/dropped file into the sandbox and parse its tags.
     @discardableResult
     static func importFile(from sourceURL: URL) async throws -> MediaItem {
         let ext = sourceURL.pathExtension.lowercased()
         guard supportedExtensions.contains(ext) else {
             throw ImportError.unsupportedFormat(sourceURL.lastPathComponent)
         }
+
+        // Files from the Files app / drag & drop are security-scoped: ask for
+        // read access for the duration of the copy.
+        let needsScope = sourceURL.startAccessingSecurityScopedResource()
+        defer { if needsScope { sourceURL.stopAccessingSecurityScopedResource() } }
+
         try FileManager.default.createDirectory(
             at: folder, withIntermediateDirectories: true
         )
-
         let destination = folder.appendingPathComponent(sourceURL.lastPathComponent)
         if sourceURL != destination {
             if FileManager.default.fileExists(atPath: destination.path) {
@@ -54,11 +65,12 @@ enum LocalLibrary {
         ) else { return [] }
         var result: [MediaItem] = []
         for url in files where supportedExtensions.contains(url.pathExtension.lowercased()) {
-            if let track = try? await track(for: url, fallbackTitle: url.deletingPathExtension().lastPathComponent) {
+            if let track = try? await track(for: url,
+                                            fallbackTitle: url.deletingPathExtension().lastPathComponent) {
                 result.append(track)
             }
         }
-        return result.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        return result
     }
 
     // MARK: - Tag reading
@@ -67,33 +79,91 @@ enum LocalLibrary {
         let asset = AVURLAsset(url: url)
         let duration = try await asset.load(.duration).seconds
 
+        // Common metadata (works across m4a/mp3/flac).
         var title: String?
         var artist: String?
         var album: String?
-        let metadata = try await asset.load(.commonMetadata)
-        for item in metadata {
+        var artworkData: Data?
+        let common = try await asset.load(.commonMetadata)
+        for item in common {
             guard let key = item.commonKey else { continue }
             switch key {
-            case .commonKeyTitle:
-                title = try await item.load(.stringValue)
-            case .commonKeyArtist:
-                artist = try await item.load(.stringValue)
-            case .commonKeyAlbumName:
-                album = try await item.load(.stringValue)
-            default:
-                break
+            case .commonKeyTitle: title = try await item.load(.stringValue)
+            case .commonKeyArtist: artist = try await item.load(.stringValue)
+            case .commonKeyAlbumName: album = try await item.load(.stringValue)
+            case .commonKeyArtwork: artworkData = try await item.load(.dataValue)
+            default: break
             }
+        }
+
+        // Format-specific keys: album artist, track & disc numbers.
+        var albumArtist: String?
+        var trackNumber: Int?
+        var discNumber: Int?
+        let itunes = try await asset.loadMetadata(for: .iTunesMetadata)
+        let id3 = try await asset.loadMetadata(for: .id3Metadata)
+        for item in itunes {
+            guard let identifier = item.identifier else { continue }
+            switch identifier {
+            case AVMetadataIdentifier.iTunesMetadataAlbumArtist:
+                albumArtist = try await item.load(.stringValue)
+            case AVMetadataIdentifier.iTunesMetadataTrackNumber:
+                trackNumber = await number(from: item)
+            case AVMetadataIdentifier.iTunesMetadataDiscNumber:
+                discNumber = await number(from: item)
+            default: break
+            }
+        }
+
+        // Cache artwork to a file so domain MediaItems can carry a plain URL.
+        var artworkURL: URL?
+        if let artworkData {
+            try? FileManager.default.createDirectory(
+                at: artworkFolder, withIntermediateDirectories: true
+            )
+            let isPNG = artworkData.starts(with: [0x89, 0x50, 0x4E, 0x47])
+            let file = artworkFolder.appendingPathComponent(
+                "\(hash(of: url.path)).\(isPNG ? "png" : "jpg")")
+            if !FileManager.default.fileExists(atPath: file.path) {
+                try? artworkData.write(to: file, options: .atomic)
+            }
+            artworkURL = file
         }
 
         return MediaItem(
             id: "local.\(url.path)",
-            title: title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? fallbackTitle,
-            artistName: artist?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
-            albumTitle: album?.trimmingCharacters(in: .whitespacesAndNewlines),
-            albumArtistName: nil,
+            title: trimmed(title) ?? fallbackTitle,
+            artistName: trimmed(artist) ?? "",
+            albumTitle: trimmed(album),
+            albumArtistName: trimmed(albumArtist),
             duration: duration.isFinite ? duration : nil,
-            artworkURL: nil,
-            source: .localFile(fileURL: url)
+            artworkURL: artworkURL,
+            source: .localFile(fileURL: url),
+            discNumber: discNumber,
+            trackNumber: trackNumber
         )
+    }
+
+    private static func number(from item: AVMetadataItem) async -> Int? {
+        if let numberValue = try? await item.load(.numberValue) {
+            return numberValue.intValue
+        }
+        if let string = try? await item.load(.stringValue),
+           let first = string.split(separator: "/").first,
+           let value = Int(first.trimmingCharacters(in: .whitespaces)) {
+            return value
+        }
+        return nil
+    }
+
+    private static func trimmed(_ value: String?) -> String? {
+        let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (trimmed?.isEmpty ?? true) ? nil : trimmed
+    }
+
+    private static func hash(of string: String) -> String {
+        var hasher = Hasher()
+        hasher.combine(string)
+        return String(hasher.finalize(), radix: 36)
     }
 }

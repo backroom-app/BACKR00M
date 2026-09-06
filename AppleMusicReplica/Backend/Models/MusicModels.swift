@@ -16,6 +16,10 @@ struct MediaItem: Identifiable, Hashable, Sendable {
     let duration: TimeInterval?
     let artworkURL: URL?
     let source: TrackSource
+    /// Disc/track numbers read from local-file tags (m4a/ID3). Catalog items
+    /// keep these nil; local albums sort their tracks by them.
+    var discNumber: Int? = nil
+    var trackNumber: Int? = nil
 }
 
 enum TrackSource: Hashable, Sendable {
