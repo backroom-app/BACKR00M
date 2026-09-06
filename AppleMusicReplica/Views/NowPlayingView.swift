@@ -33,8 +33,9 @@ struct NowPlayingView: View {
     @State private var playExpanded = false
     @State private var volExpanded = false
     @State private var showQueue = false
-    /// Tap the top 3-dot (… ) circle → action sheet for the current song.
-    @State private var showSongActions = false
+    /// True while a finger is scrubbing a bar (used to cancel a pending
+    /// collapse when the user re-touches before the glide finishes).
+    @State private var isScrubbing = false
     // ---- text swap state (art swipes / track changes) ----
     // The cover art stays put on a swipe; only the title/artist lines animate,
     // mirroring how the floating popup bar swaps its text. The params change
@@ -136,23 +137,26 @@ struct NowPlayingView: View {
                 // The popup stays put too (dismissal is snap-styled; horizontal
                 // drags never trigger it).
                 .contentShape(Rectangle())
-                // Generous, easy thresholds: a short flick commits (55pt or a
-                // fast predicted swipe), so swipe-to-skip is reliable. Only
-                // clearly-horizontal drags count — vertical ones stay with the
-                // popup's own dismiss.
-                .gesture(
-                    DragGesture(minimumDistance: 8)
-                        .onChanged { _ in
-                            SwipeHaptics.prepare()
+                // Swipe-to-skip: HIGH-PRIORITY so nothing else on the artwork
+                // area can steal the drag, and a low ~30pt threshold so a
+                // casual flick registers. Only clearly-horizontal drags
+                // commit — vertical drags still fall through to the popup's
+                // own dismiss.
+                .highPriorityGesture(
+                    DragGesture(minimumDistance: 6)
+                        .onChanged { value in
+                            if abs(value.translation.width) > abs(value.translation.height) {
+                                SwipeHaptics.prepare()
+                            }
                         }
                         .onEnded { value in
                             let dx = value.translation.width
                             let dy = value.translation.height
                             let predicted = value.predictedEndTranslation.width
                             guard abs(dx) > abs(dy) else { return }
-                            if dx <= -55 || predicted <= -150 {
+                            if dx <= -30 || predicted <= -120 {
                                 commitSwipe(.next)
-                            } else if dx >= 55 || predicted >= 150 {
+                            } else if dx >= 30 || predicted >= 120 {
                                 commitSwipe(.previous)
                             }
                         }
@@ -194,17 +198,30 @@ struct NowPlayingView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(songID == nil)
-                    // 3-dot circle: opens the song's action sheet (favorite).
-                    Button {
-                        showSongActions = true
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 17.9))
-                            .foregroundStyle(.white)
-                            .frame(width: 32, height: 32)
-                            .background(Circle().fill(.white.opacity(0.1)))
+                    // 3-dot circle: TAP opens a context-menu-style list with
+                // Favorite/Unfavorite for the current song.
+                Menu {
+                    if songFavorited {
+                        Button(role: .destructive) {
+                            if let songID { favorites.toggle(songID: songID) }
+                        } label: {
+                            Label("Unfavorite", systemImage: "star.slash")
+                        }
+                    } else {
+                        Button {
+                            if let songID { favorites.toggle(songID: songID) }
+                        } label: {
+                            Label("Favorite", systemImage: "star")
+                        }
                     }
-                    .buttonStyle(.plain)
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 17.9))
+                        .foregroundStyle(.white)
+                        .frame(width: 32, height: 32)
+                        .background(Circle().fill(.white.opacity(0.1)))
+                }
+                .disabled(songID == nil)
                 }
                 .offset(y: 0.67) // circle centers 499pt vs text-block center 498.33pt
             }
@@ -236,7 +253,11 @@ struct NowPlayingView: View {
                 expanded: $playExpanded,
                 width: 326,
                 expandedWidth: 342,
-                commit: { fraction in commitScrub(fraction: fraction) }
+                commit: { fraction in commitScrub(fraction: fraction) },
+                scrubActive: Binding(
+                    get: { isScrubbing },
+                    set: { isScrubbing = $0 }
+                )
             )
             .padding(.top, 27)
 
@@ -362,8 +383,15 @@ struct NowPlayingView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
+        // Layered backdrops (later background = deeper): solid black sits on
+        // the very bottom (over whatever glass/content the popup floats above)
+        // so the library/album view behind never bleeds through at the edges,
+        // and the animated artwork blur renders on top of it.
         .background {
             AnimatedArtworkBackground(artworkURL: artworkURL, fallbackName: song.artworkName)
+        }
+        .background {
+            Color.black.ignoresSafeArea()
         }
         // Queue state (Frame 3): only the CHANGED elements live here — header
         // texts/circles, mode pills, empty-queue text. The playback bar, times,
@@ -377,24 +405,6 @@ struct NowPlayingView: View {
                 shownTitle = song.title
                 shownArtists = artists
             }
-        }
-        .confirmationDialog(
-            song.title,
-            isPresented: $showSongActions,
-            titleVisibility: .visible
-        ) {
-            if songFavorited {
-                Button("Unfavorite", role: .destructive) {
-                    if let songID { favorites.toggle(songID: songID) }
-                }
-            } else {
-                Button("Favorite") {
-                    if let songID { favorites.toggle(songID: songID) }
-                }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(songFavorited ? "Currently a favorite" : "Add \"\(song.title)\" to Favorites")
         }
         .onChange(of: incomingKey) { _, newKey in
             // The player advanced (art swipe, bar paging, transport button,
@@ -452,19 +462,19 @@ struct NowPlayingView: View {
     }
 
     /// Release a scrub: snap to the whole second, seek, then glide the knob
-    /// onto the grid line. The bar stays EXPANDED while the glide plays and
-    /// only collapses once it settles — keeping the glide and the collapse in
-    /// separate animations is what fixes the release desync (the two used to
-    /// fight over the fill's width). If the user already started another
-    /// scrub, this release's cleanup is skipped — the new one handles it.
+    /// onto the grid line. The bar stays EXPANDED during the short glide and
+    /// then springs back (like the volume bar) — sequencing the glide and the
+    /// collapse is what keeps them from fighting over the fill's width. If
+    /// the user touched the bar again mid-glide, isScrubbing is true and this
+    /// cleanup is skipped — the new gesture owns the collapse.
     private func commitScrub(fraction: CGFloat) {
         guard duration > 0 else { return }
         let seconds = fraction * duration
         let snapped = seconds.rounded()
         onScrub(snapped)
-        withAnimation(.easeOut(duration: 0.18)) { scrub = snapped }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
-            guard !playExpanded else { return } // new scrub already started
+        withAnimation(.easeOut(duration: 0.16)) { scrub = snapped }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+            guard !isScrubbing else { return } // a new scrub already started
             withAnimation(nil) { scrub = nil }
             withAnimation(spring) { playExpanded = false }
         }
@@ -486,7 +496,8 @@ struct NowPlayingView: View {
         width: CGFloat,
         expandedWidth: CGFloat,
         expandedHeight: CGFloat = 17,
-        commit: ((CGFloat) -> Void)? = nil
+        commit: ((CGFloat) -> Void)? = nil,
+        scrubActive: Binding<Bool>? = nil
     ) -> some View {
         let w: CGFloat = expanded.wrappedValue ? expandedWidth : width
         let h: CGFloat = expanded.wrappedValue ? expandedHeight : 7
@@ -506,13 +517,14 @@ struct NowPlayingView: View {
                     if !expanded.wrappedValue {
                         expanded.wrappedValue = true
                     }
+                    scrubActive?.wrappedValue = true
                     progress.wrappedValue = min(max(value.location.x / expandedWidth, 0), 1)
                 }
                 .onEnded { _ in
+                    scrubActive?.wrappedValue = false
                     if let commit {
-                        // Play bar: commitScrub owns the collapse (after the
-                        // snap glide). Volume bar has no commit and collapses
-                        // immediately.
+                        // Play bar: commitScrub collapses it right after the
+                        // snap glide. Volume bar collapses immediately.
                         commit(progress.wrappedValue)
                     } else {
                         withAnimation(spring) { expanded.wrappedValue = false }
@@ -645,6 +657,11 @@ struct AnimatedArtworkBackground: View {
     var fallbackName: String = ""
 
     @State private var uiImage: UIImage?
+    /// Which art the current uiImage belongs to — lets us notice when the
+    /// SONG changed and reload instead of keeping the first album's palette
+    /// forever (the old code bailed out whenever uiImage was already set, so
+    /// the background was hardcoded to the first track played).
+    @State private var loadedCacheKey: String?
     private static var imageCache: [String: UIImage] = [:]
     private static var paletteCache: [String: ImpressionistPaletteResult] = [:]
 
@@ -659,24 +676,27 @@ struct AnimatedArtworkBackground: View {
         return result
     }
 
+    /// Load the CURRENT song's art (and only it): if the key changed, discard
+    /// whatever art was showing and fetch the new cover's palette.
     private func loadImage() async {
-        guard uiImage == nil, !cacheKey.isEmpty else { return }
-        if let cached = Self.imageCache[cacheKey] { uiImage = cached; return }
+        guard !cacheKey.isEmpty else { return }
+        if loadedCacheKey == cacheKey { return } // already showing this art
+        loadedCacheKey = cacheKey
         var image: UIImage?
-        if let url = artworkURL {
+        if let cached = Self.imageCache[cacheKey] {
+            image = cached
+        } else if let url = artworkURL {
             if url.isFileURL {
                 image = UIImage(contentsOfFile: url.path)
             } else if let (data, _) = try? await URLSession.shared.data(from: url) {
                 image = UIImage(data: data)
             }
+            if let image { Self.imageCache[cacheKey] = image }
         }
         if image == nil, !fallbackName.isEmpty {
             image = UIImage(named: fallbackName)
         }
-        if let image {
-            Self.imageCache[cacheKey] = image
-            uiImage = image
-        }
+        uiImage = image // nil on a coverless track → backdrop falls back to black
     }
 
     var body: some View {
