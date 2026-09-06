@@ -99,9 +99,13 @@ struct ContentView: View {
         // Environment for the popup machinery is read from context.environment
         // of the wrapper INSIDE .popup() — SwiftUI environment only flows
         // downward, so these must be applied AFTER .popup(), never before.
-        // Stricter, Apple-like dismiss: the content snaps back unless dragged
-        // far enough to commit — a casual drag or an art-swipe won't close it.
-        .popupInteractionStyle(.snap)
+        // Apple-like dismiss: the whole player follows the finger down 1:1 and
+        // closes on release (a real pull or a downward fling); art-swipes
+        // never trigger it since they're horizontal and owned by the artwork's
+        // high-priority gesture. (.snap rubberbanded the pull and only closed
+        // past a huge snap-percent — that's why dismissal felt like it needed
+        // force and sprang back.)
+        .popupInteractionStyle(.drag)
         .popupCloseButtonStyle(.none) // no red X in Now Playing
         // framework haptics: fires once at the start of open (soft) — left/right
         // item paging keeps its own haptic via allowHapticFeedbackGenerationOnItemPaging

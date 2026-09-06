@@ -37,9 +37,12 @@ struct NowPlayingView: View {
     @State private var playExpanded = false
     @State private var volExpanded = false
     @State private var showQueue = false
-    /// True while a finger is scrubbing a bar (used to cancel a pending
-    /// collapse when the user re-touches before the glide finishes).
+    /// True while a finger is down on a bar (a pending glide-to-grid release
+    /// is cancelled if the user grabs the bar again before it settles).
     @State private var isScrubbing = false
+    /// How far the player has been pulled down by a vertical drag on the
+    /// artwork (drives the content offset + fade; closes past a threshold).
+    @State private var dismissDrag: CGFloat = 0
     // ---- text swap state (art swipes / track changes) ----
     // The cover art stays put on a swipe; only the title/artist lines animate,
     // mirroring how the floating popup bar swaps its text. The params change
@@ -138,8 +141,8 @@ struct NowPlayingView: View {
                 // offset, no spring-back: the gesture only registers the
                 // direction and the song title/artist lines swap like they do
                 // in the floating popup bar, with the same selection tick.
-                // The popup stays put too (dismissal is snap-styled; horizontal
-                // drags never trigger it).
+                // The popup stays put too (dismissal is drag-styled and only
+                // vertical; horizontal drags never trigger it).
                 .contentShape(Rectangle())
                 // Swipe-to-skip: HIGH-PRIORITY so nothing else on the artwork
                 // area can steal the drag, and a low ~30pt threshold so a
@@ -151,21 +154,35 @@ struct NowPlayingView: View {
                         .onChanged { value in
                             if abs(value.translation.width) > abs(value.translation.height) {
                                 SwipeHaptics.prepare()
+                            } else if value.translation.height > 0 {
+                                // Pull down: content follows the finger.
+                                dismissDrag = value.translation.height
                             }
                         }
                         .onEnded { value in
                             let dx = value.translation.width
                             let dy = value.translation.height
-                            let predicted = value.predictedEndTranslation.width
+                            let predicted = value.predictedEndTranslation
                             if abs(dy) > abs(dx) {
-                                // Straight-down drags on the art dismiss the
-                                // player (short threshold, no force needed).
-                                if dy > 140 { onDismiss() }
+                                // Downward pull: close past a modest ~80pt drag
+                                // OR a fast downward fling (large predicted
+                                // travel) — Apple Music lets go of an early
+                                // fling, so a hard jab shouldn't need to drag
+                                // half the screen.
+                                if dy > 80 || (dy > 0 && predicted.height > 180) {
+                                    withAnimation(.easeOut(duration: 0.12)) {
+                                        dismissDrag = 0
+                                    }
+                                    onDismiss()
+                                } else {
+                                    withAnimation(spring) { dismissDrag = 0 }
+                                }
                                 return
                             }
-                            if dx <= -30 || predicted <= -120 {
+                            dismissDrag = 0
+                            if dx <= -30 || predicted.width <= -120 {
                                 commitSwipe(.next)
-                            } else if dx >= 30 || predicted >= 120 {
+                            } else if dx >= 30 || predicted.width >= 120 {
                                 commitSwipe(.previous)
                             }
                         }
@@ -421,6 +438,13 @@ struct NowPlayingView: View {
             guard newKey != shownTextKey else { return }
             performTextSwap()
         }
+        // Vertical drags on the artwork: the whole player follows the finger
+        // down and fades, like the popup's own dismissal would — this region
+        // is claimed by the high-priority swipe gesture, so we drive the
+        // pull-to-dismiss ourselves instead of making the popup's pan fight
+        // for the touch (which is why it previously needed real force).
+        .offset(y: dismissDrag)
+        .opacity(CGFloat(1) - dismissDrag / CGFloat(700))
     }
 
     // MARK: - Art swipe → text swap
@@ -470,12 +494,11 @@ struct NowPlayingView: View {
         scrub ?? currentTime
     }
 
-    /// Release a scrub: snap to the whole second, seek, then glide the knob
-    /// onto the grid line. The bar stays EXPANDED during the short glide and
-    /// then springs back (like the volume bar) — sequencing the glide and the
-    /// collapse is what keeps them from fighting over the fill's width. If
-    /// the user touched the bar again mid-glide, isScrubbing is true and this
-    /// cleanup is skipped — the new gesture owns the collapse.
+    /// Release a scrub: seek to the snapped whole second, then glide the knob
+    /// smoothly onto that grid value (the pretty bit) and only AFTER the
+    /// glide finishes spring the bar closed. Sequencing the glide and the
+    /// collapse is what keeps them from fighting over the fill's width, so
+    /// the white bar can never run ahead of the track behind it.
     private func commitScrub(fraction: CGFloat) {
         guard duration > 0 else { return }
         let seconds = fraction * duration
@@ -483,22 +506,18 @@ struct NowPlayingView: View {
         onScrub(snapped)
         withAnimation(.easeOut(duration: 0.16)) { scrub = snapped }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-            guard !isScrubbing else { return } // a new scrub already started
+            guard !isScrubbing else { return } // grabbed again mid-glide
             withAnimation(nil) { scrub = nil }
             withAnimation(spring) { playExpanded = false }
         }
     }
 
-    /// The track and fill are plain capsules RE-DRAWN at their current size
-    /// every frame, so their ends stay perfectly circular in every state
-    /// (no non-uniform scaling, which stretched them into ellipses). Both
-    /// capsules share the same animated width/height, so the fill can never
-    /// outpace the track — the fill's length relative to the track only ever
-    /// changes when progress itself moves (drag or the release glide).
-    /// Touching expands SMOOTHLY (spring, as before); on release the play
-    /// bar's commitScrub() keeps it expanded while the whole-second glide
-    /// plays and only THEN springs it back, so the glide and the collapse
-    /// never animate the fill at the same time.
+    /// Bar UI is the ORIGINAL main-branch code: plain capsules redrawn at
+    /// their current size (perfectly round ends at rest and expanded) with a
+    /// smooth spring expansion on touch — nothing changed visually. The two
+    /// branch additions sit OUTSIDE the drawing: the volume bar drives the
+    /// device volume, and the play bar reports its released fraction to
+    /// commitScrub() which seeks, glides onto the grid, then springs closed.
     private func bar(
         progress: Binding<CGFloat>,
         expanded: Binding<Bool>,
@@ -515,28 +534,26 @@ struct NowPlayingView: View {
                 .fill(.white.opacity(0.25))
                 .frame(width: w, height: h)
             Capsule()
-                .fill(expanded.wrappedValue ? Color.white : .white.opacity(0.75))
+                .fill(expanded.wrappedValue ? .white : .white.opacity(0.75))
                 .frame(width: w * progress.wrappedValue, height: h)
         }
         .frame(width: expandedWidth, height: expandedHeight, alignment: .center)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    if !expanded.wrappedValue {
-                        expanded.wrappedValue = true
-                    }
+                .onChanged {
+                    expanded.wrappedValue = true
                     scrubActive?.wrappedValue = true
-                    progress.wrappedValue = min(max(value.location.x / expandedWidth, 0), 1)
+                    progress.wrappedValue = min(max($0.location.x / w, 0), 1)
                 }
                 .onEnded { _ in
                     scrubActive?.wrappedValue = false
-                    if let commit {
-                        // Play bar: commitScrub collapses it right after the
-                        // snap glide. Volume bar collapses immediately.
-                        commit(progress.wrappedValue)
+                    if commit != nil {
+                        // Play bar: commitScrub closes it after the glide.
+                        commit?(progress.wrappedValue)
                     } else {
-                        withAnimation(spring) { expanded.wrappedValue = false }
+                        // Volume bar: spring closed on release (main behavior).
+                        expanded.wrappedValue = false
                     }
                 }
         )
@@ -668,31 +685,33 @@ struct AnimatedArtworkBackground: View {
     private static var imageCache: [String: UIImage] = [:]
     private static var paletteCache: [String: ImpressionistPaletteResult] = [:]
 
+    /// Cover currently (fully) displayed — when the song changes we fade its
+    /// palette INTO the new one over ~0.6s instead of snapping, and identical
+    /// covers (same album metadata) never trigger a fade at all.
+    @State private var fadeFromKey: String?
+    @State private var fadeStarted = Date.distantPast
+
     private var cacheKey: String { artworkURL?.absoluteString ?? fallbackName }
 
-    /// Synchronous cover for the current key (fast local-file read, cached in
-    /// memory). The palette is derived straight from this at first use, so a
-    /// NEW song's colors show the same frame it starts — there is no async
-    /// load to lag one track behind. Tracks sharing the same cover share the
-    /// same cached palette, so skipping within an album never resets the blur.
-    private func imageForCurrentKey() -> UIImage? {
-        guard !cacheKey.isEmpty else { return nil }
-        if let cached = Self.imageCache[cacheKey] { return cached }
+    /// Synchronous cover for a key (fast local-file read, cached in memory) —
+    /// the palette derives straight from it at first use.
+    private func image(for key: String) -> UIImage? {
+        guard !key.isEmpty else { return nil }
+        if let cached = Self.imageCache[key] { return cached }
         var image: UIImage?
-        if let url = artworkURL, url.isFileURL {
+        if key == cacheKey, let url = artworkURL, url.isFileURL {
             image = UIImage(contentsOfFile: url.path)
         }
-        if image == nil, !fallbackName.isEmpty {
+        if image == nil, key == fallbackName, !fallbackName.isEmpty {
             image = UIImage(named: fallbackName)
         }
-        if let image { Self.imageCache[cacheKey] = image }
+        if let image { Self.imageCache[key] = image }
         return image
     }
 
-    private func palette() -> ImpressionistPaletteResult? {
-        let key = cacheKey
+    private func palette(for key: String) -> ImpressionistPaletteResult? {
         if let cached = Self.paletteCache[key] { return cached }
-        guard let cgImage = imageForCurrentKey()?.cgImage else { return nil }
+        guard let cgImage = image(for: key)?.cgImage else { return nil }
         let result = ImpressionistPalette.palette(from: cgImage, clusterCount: 5, intent: .accent)
         Self.paletteCache[key] = result
         return result
@@ -709,7 +728,9 @@ struct AnimatedArtworkBackground: View {
                 let margin: CGFloat = 60
                 let canvas = CGSize(width: proxy.size.width + margin * 2,
                                     height: proxy.size.height + margin * 2)
-                mesh(time: time, size: canvas)
+                field(time: time, size: canvas,
+                      fromKey: fadeFromKey, toKey: cacheKey,
+                      blend: crossfadeBlend())
                     .frame(width: canvas.width, height: canvas.height)
                     .offset(x: -margin, y: -margin)
                     .blur(radius: 36)
@@ -719,6 +740,61 @@ struct AnimatedArtworkBackground: View {
         }
         .ignoresSafeArea()
         .drawingGroup()
+        .onChange(of: cacheKey) { oldKey, newKey in
+            guard oldKey != newKey else { return }
+            // Warm the new palette NOW so the fade's first frame is colored.
+            _ = palette(for: newKey)
+            fadeFromKey = oldKey
+            fadeStarted = Date.now
+        }
+    }
+
+    /// Crossfade progress 0→1 over 0.6s after a cover change; identical
+    /// covers (same key) stay at 1 so the field never resets when the
+    /// artwork metadata hasn't actually changed.
+    private func crossfadeBlend() -> Double {
+        guard let from = fadeFromKey, from != cacheKey else { return 1 }
+        let elapsed = Date.now.timeIntervalSince(fadeStarted)
+        return min(max(elapsed / 0.6, 0), 1)
+    }
+
+    /// Palette pair blended toward the current cover: the field's colors sit
+    /// between the OLD art's palette (blend = 0) and the NEW one (blend = 1).
+    private struct BlendedPalette {
+        let accents: [[Double]]
+        let theme: [Double]
+        let isDark: Bool
+    }
+
+    private func blendedPalette(to toPalette: ImpressionistPaletteResult,
+                                fromKey: String?, blend: Double) -> BlendedPalette {
+        if let fromPalette = fromKey.flatMap({ palette(for: $0) }), blend < 1 {
+            return BlendedPalette(
+                accents: Self.mixAccents(fromPalette.palette, toPalette.palette, blend),
+                theme: Self.mix(fromPalette.themeColor, toPalette.themeColor, blend),
+                isDark: blend < 0.5 ? fromPalette.paletteIsDark : toPalette.paletteIsDark
+            )
+        }
+        return BlendedPalette(
+            accents: toPalette.palette,
+            theme: toPalette.themeColor,
+            isDark: toPalette.paletteIsDark
+        )
+    }
+
+    /// Gradient mesh whose colors blend from the previous cover's palette to
+    /// the current one by `blend` (0 = old art, 1 = new art). Same-key fades
+    /// pass blend = 1 → pure new palette, no movement.
+    @ViewBuilder
+    private func field(time: TimeInterval, size: CGSize,
+                       fromKey: String?, toKey: String, blend: Double) -> some View {
+        if let toPalette = palette(for: toKey) {
+            let mixed = blendedPalette(to: toPalette, fromKey: fromKey, blend: blend)
+            meshGradient(time: time, size: size,
+                         accents: mixed.accents, theme: mixed.theme, isDark: mixed.isDark)
+        } else {
+            Color.black
+        }
     }
 
     // MARK: - color helpers
@@ -742,13 +818,15 @@ struct AnimatedArtworkBackground: View {
         return zip(a, b).map { $0 + ($1 - $0) * s }
     }
 
+    /// Element-wise mix of two accent sets (the crossfade between palettes).
+    private static func mixAccents(_ a: [[Double]], _ b: [[Double]], _ t: Double) -> [[Double]] {
+        zip(a, b).map { mix($0, $1, t) }
+    }
+
     // MARK: - mesh
 
-    private func meshGradient(time: TimeInterval, size: CGSize) -> MeshGradient? {
-        guard let palette = palette() else { return nil }
-        let isDark = palette.paletteIsDark
-        let accents = palette.palette
-        let theme = palette.themeColor
+    private func meshGradient(time: TimeInterval, size: CGSize,
+                              accents: [[Double]], theme: [Double], isDark: Bool) -> MeshGradient? {
 
             // Vertex colors: corners pin the theme color so the edges of the
             // screen stay in the artwork's dominant tone; the four inner
@@ -810,12 +888,4 @@ struct AnimatedArtworkBackground: View {
             )
     }
 
-    @ViewBuilder
-    private func mesh(time: TimeInterval, size: CGSize) -> some View {
-        if let gradient = meshGradient(time: time, size: size) {
-            gradient
-        } else {
-            Color.black
-        }
-    }
 }
