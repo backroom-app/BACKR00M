@@ -41,6 +41,7 @@ final class MediaLibrary: ObservableObject {
         defer { isScanning = false }
         let tracks = await LocalLibrary.scan()
         albums = Self.group(intoAlbums: tracks)
+        print("[MediaLibrary] scan finished: \(tracks.count) track(s) -> \(albums.count) album(s)")
     }
 
     /// Import one or more picked/dropped audio files, then refresh.

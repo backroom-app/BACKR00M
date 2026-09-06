@@ -86,21 +86,39 @@ enum LocalLibrary {
                                fallbackTitle: sourceURL.deletingPathExtension().lastPathComponent)
     }
 
-    /// Rescan the music folder — picks up files added while the app was
-    /// closed. Also (re)seeds the marker that keeps the folder visible.
+    /// Rescan the folder recursively — users organise audio into their own
+    /// subfolders inside the app's Documents (by artist/album, etc.), so the
+    /// scan walks every level. Also (re)seeds the marker that keeps the
+    /// folder visible.
     static func scan() async -> [MediaItem] {
         ensureVisibleFolder()
-        guard let files = try? FileManager.default.contentsOfDirectory(
-            at: folder, includingPropertiesForKeys: nil
-        ) else { return [] }
+        // DirectoryEnumerator must not be touched from async contexts at all
+        // (Swift 6), so collect the file list in a synchronous helper first.
         var result: [MediaItem] = []
-        for url in files where supportedExtensions.contains(url.pathExtension.lowercased()) {
+        for url in audioFiles(in: folder) {
             if let track = try? await track(for: url,
                                             fallbackTitle: url.deletingPathExtension().lastPathComponent) {
                 result.append(track)
             }
         }
         return result
+    }
+
+    /// Recursively list supported audio files under a folder (synchronous:
+    /// `DirectoryEnumerator` is unusable inside async functions under
+    /// Swift 6 strict concurrency).
+    private static func audioFiles(in folder: URL) -> [URL] {
+        guard let enumerator = FileManager.default.enumerator(
+            at: folder,
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles]
+        ) else { return [] }
+        var urls: [URL] = []
+        for case let url as URL in enumerator
+        where supportedExtensions.contains(url.pathExtension.lowercased()) {
+            urls.append(url)
+        }
+        return urls
     }
 
     // MARK: - Tag reading
