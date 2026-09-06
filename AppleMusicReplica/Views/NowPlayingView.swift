@@ -28,12 +28,52 @@ struct NowPlayingView: View {
     let isOpen: Bool // drives marquee reset: bumping restarts the 4s rest delay
 
     @ObservedObject private var favorites = FavoritesStore.shared
-    @State private var artSwipeOffset: CGFloat = 0
     /// Scrubbing position in seconds while the finger is down; nil = live.
     @State private var scrub: TimeInterval?
     @State private var playExpanded = false
     @State private var volExpanded = false
     @State private var showQueue = false
+    // ---- text swap state (art swipes / track changes) ----
+    // The cover art stays put on a swipe; only the title/artist lines animate,
+    // mirroring how the floating popup bar swaps its text. The params change
+    // the moment the player advances, so the visible text is mirrored here and
+    // swapped inside a withAnimation when the incoming track actually lands.
+    @State private var shownTitle = ""
+    @State private var shownArtists = ""
+    /// Which edge the INCOMING text slides in from (nil = plain crossfade,
+    /// used for button/auto track changes).
+    @State private var swapEdge: Edge?
+
+    private enum SwipeDirection { case next, previous }
+
+    /// Same soft tick the popup bar plays when it pages between tracks.
+    @MainActor private enum SwipeHaptics {
+        static let generator = UISelectionFeedbackGenerator()
+        static func prepare() { generator.prepare() }
+        static func tick() { generator.selectionChanged() }
+    }
+
+    /// Unique id of the text the player is telling us to show (drives the
+    /// swap when it changes).
+    private var incomingKey: String {
+        songID ?? "\(song.title)|\(artists)"
+    }
+
+    /// Identity of the text currently rendered — bumping it inside an
+    /// animation is what triggers the crossfade/slide.
+    private var shownTextKey: String {
+        "\(shownTitle)|\(shownArtists)"
+    }
+
+    private var textTransition: AnyTransition {
+        if let edge = swapEdge {
+            return .asymmetric(
+                insertion: .move(edge: edge).combined(with: .opacity),
+                removal: .move(edge: edge == .trailing ? .leading : .trailing).combined(with: .opacity)
+            )
+        }
+        return .opacity
+    }
 
     private var songFavorited: Bool {
         guard let songID else { return false }
@@ -86,30 +126,29 @@ struct NowPlayingView: View {
                 // the perceived speed of the rest of the transition.
                 // response halved (0.3 -> 0.15): the settle glide is 50% shorter
                 .animation(.spring(response: 0.15, dampingFraction: 0.9), value: showQueue)
-                // The framework morphs this view's layer between the popup bar's
-                // artwork and this position on open/close — the album flies from
-                // the bar to the Now Playing art and back.
-                .offset(x: artSwipeOffset)
-                .animation(.interactiveSpring(response: 0.28, dampingFraction: 1), value: artSwipeOffset)
                 // Swipe LEFT on the art = next song, RIGHT = previous (Apple
-                // Music's artwork gesture). The drag is horizontal-only and the
-                // view springs back if released short of the commit distance,
-                // so it never dismisses the popup (dismissal is snap-styled).
+                // Music's artwork gesture). The COVER NEVER MOVES — no drag
+                // offset, no spring-back: the gesture only registers the
+                // direction and the song title/artist lines swap like they do
+                // in the floating popup bar, with the same selection tick.
+                // The popup stays put too (dismissal is snap-styled; horizontal
+                // drags never trigger it).
+                .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 24)
-                        .onChanged { value in
-                            guard abs(value.translation.width) > abs(value.translation.height) else { return }
-                            artSwipeOffset = value.translation.width
+                        .onChanged { _ in
+                            SwipeHaptics.prepare()
                         }
                         .onEnded { value in
                             let dx = value.translation.width
+                            let dy = value.translation.height
                             let predicted = value.predictedEndTranslation.width
+                            guard abs(dx) > abs(dy) else { return }
                             if dx <= -90 || (dx < 0 && predicted <= -220) {
-                                onNext()
+                                commitSwipe(.next)
                             } else if dx >= 90 || (dx > 0 && predicted >= 220) {
-                                onPrevious()
+                                commitSwipe(.previous)
                             }
-                            withAnimation(.easeOut(duration: 0.18)) { artSwipeOffset = 0 }
                         }
                 )
                 .popupTransitionTarget()
@@ -122,14 +161,19 @@ struct NowPlayingView: View {
             // song baseline 494pt, artists 518pt; SF ascent 0.9668em -> line-box
             // heights 23.555 / 22.377; line-box gap song->artists = 1.41
             HStack(alignment: .center, spacing: 0) {
+                // Rendered from the MIRRORED strings: the params update the
+                // instant the player advances, but the visible text only swaps
+                // when performTextSwap() animates it (see .onChange below).
                 VStack(alignment: .leading, spacing: 1.41) {
-                    MarqueeText(text: song.title, size: 20, weight: .semibold, color: .white,
+                    MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                         .frame(height: 23.555, alignment: .top)
-                    MarqueeText(text: artists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                    MarqueeText(text: shownArtists, size: 19, weight: .regular, color: .white.opacity(0.6),
                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                         .frame(height: 22.377, alignment: .top)
                 }
+                .id(shownTextKey)
+                .transition(textTransition)
                 Spacer(minLength: 0) // trace: text right edge 273pt, circles start 278pt -> 5pt gap
                 HStack(spacing: 16) {
                     // Favorite star for the CURRENT song (per-track, persisted).
@@ -318,6 +362,54 @@ struct NowPlayingView: View {
         .overlay {
             QueueHeaderOverlay(song: song, artists: artists, visible: showQueue)
         }
+        .onAppear {
+            // Seed the mirrored text on first appearance (no animation).
+            if shownTitle.isEmpty {
+                shownTitle = song.title
+                shownArtists = artists
+            }
+        }
+        .onChange(of: incomingKey) { _, newKey in
+            // The player advanced (art swipe, bar paging, transport button,
+            // or auto-next): animate the OLD text out and the NEW text in.
+            guard newKey != shownTextKey else { return }
+            performTextSwap()
+        }
+    }
+
+    // MARK: - Art swipe → text swap
+
+    /// A swipe on the art committed: play the bar's selection tick, record
+    /// which edge the incoming text enters from, and skip the track. The cover
+    /// itself stays completely still.
+    private func commitSwipe(_ direction: SwipeDirection) {
+        SwipeHaptics.tick()
+        swapEdge = direction == .next ? .trailing : .leading
+        switch direction {
+        case .next: onNext()
+        case .previous: onPrevious()
+        }
+        let edge = swapEdge
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            // Clear the direction once the swap is over so later button-driven
+            // changes crossfade instead of inheriting this swipe's direction.
+            if swapEdge == edge { swapEdge = nil }
+        }
+    }
+
+    /// Swap the mirrored text inside an animation so the old block slides out
+    /// and the new one slides in (matching the popup bar's text animation).
+    private func performTextSwap() {
+        let newTitle = song.title
+        let newArtists = artists
+        withAnimation(.easeOut(duration: 0.28)) {
+            shownTitle = newTitle
+            shownArtists = newArtists
+        }
+        let edge = swapEdge
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            if swapEdge == edge { swapEdge = nil }
+        }
     }
 
     /// Fraction shown while the finger is down; falls back to live playback.
@@ -345,38 +437,58 @@ struct NowPlayingView: View {
         }
     }
 
+    /// Rebuilt bar: the track and the fill are drawn at their FULL expanded
+    /// geometry and the whole layer is scaled down to the collapsed capsule
+    /// (width:width/expandedWidth, 7pt tall). Because every layer shares ONE
+    /// scale transform, the fill can never travel faster or slower than the
+    /// track behind it — the only thing that ever moves independently is the
+    /// fill's leading edge when progress changes (the drag, and the snap-to-
+    /// whole-second glide on release). Touching expands the bar INSTANTLY (no
+    /// animation) so the finger position maps exactly to the expanded
+    /// geometry; releasing springs it back while the snapped glide plays.
     private func bar(
         progress: Binding<CGFloat>,
         expanded: Binding<Bool>,
         width: CGFloat,
         expandedWidth: CGFloat,
         expandedHeight: CGFloat = 17,
+        collapsedHeight: CGFloat = 7,
         commit: ((CGFloat) -> Void)? = nil
     ) -> some View {
-        let w: CGFloat = expanded.wrappedValue ? expandedWidth : width
-        let h: CGFloat = expanded.wrappedValue ? expandedHeight : 7
+        let isExpanded = expanded.wrappedValue
         return ZStack(alignment: .leading) {
             Capsule()
                 .fill(.white.opacity(0.25))
-                .frame(width: w, height: h)
+                .frame(width: expandedWidth, height: expandedHeight)
             Capsule()
-                .fill(expanded.wrappedValue ? .white : .white.opacity(0.75))
-                .frame(width: w * progress.wrappedValue, height: h)
+                .fill(isExpanded ? Color.white : .white.opacity(0.75))
+                .frame(width: expandedWidth * progress.wrappedValue, height: expandedHeight)
         }
+        .scaleEffect(
+            x: isExpanded ? 1 : width / expandedWidth,
+            y: isExpanded ? 1 : collapsedHeight / expandedHeight,
+            anchor: .center
+        )
+        .animation(spring, value: expanded.wrappedValue)
         .frame(width: expandedWidth, height: expandedHeight, alignment: .center)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
-                .onChanged {
-                    expanded.wrappedValue = true
-                    progress.wrappedValue = min(max($0.location.x / w, 0), 1)
+                .onChanged { value in
+                    if !expanded.wrappedValue {
+                        // Thicken instantly: no spring mid-drag, so the touch
+                        // position and the progress math never disagree.
+                        var transaction = Transaction()
+                        transaction.disablesAnimations = true
+                        withTransaction(transaction) { expanded.wrappedValue = true }
+                    }
+                    progress.wrappedValue = min(max(value.location.x / expandedWidth, 0), 1)
                 }
                 .onEnded { _ in
-                    expanded.wrappedValue = false
+                    withAnimation(spring) { expanded.wrappedValue = false }
                     commit?(progress.wrappedValue)
                 }
         )
-        .animation(spring, value: expanded.wrappedValue)
     }
 
     private func clock(_ seconds: TimeInterval) -> String {

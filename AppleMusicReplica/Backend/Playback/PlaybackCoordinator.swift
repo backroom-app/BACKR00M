@@ -37,6 +37,11 @@ final class PlaybackCoordinator: ObservableObject {
     private var tickTimer: Timer?
     private var remoteCommandsWired = false
     private var lastReportedTime: TimeInterval = 0
+    /// Non-nil while a scrub seek is still landing: the UI shows the seek
+    /// target (never the pre-seek position) until the player actually gets
+    /// there, so the bar doesn't yank back after you release.
+    private var pendingSeekTarget: TimeInterval?
+    private var seekIssuedAt: Date?
 
     init(scrobbles: ScrobbleService) {
         self.scrobbles = scrobbles
@@ -89,6 +94,7 @@ final class PlaybackCoordinator: ObservableObject {
         let item = AVPlayerItem(url: url)
         let player = AVPlayer(playerItem: item)
         avPlayer = player
+        syncVolumeFromSystem()
         if SystemVolume.isAvailable {
             player.volume = 1 // device output volume handles it
         } else {
@@ -132,12 +138,17 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     /// Seek to an exact time. Scrub UI passes whole-second values (the bar's
-    /// 1-second snap); actual playback still accepts subsecond precision.
+    /// 1-second snap); actual playback still accepts subsecond precision. The
+    /// published time jumps to the target immediately so the bar lands on it,
+    /// and `tick()` holds it there until the player catches up (see
+    /// `pendingSeekTarget`).
     func seek(to time: TimeInterval) {
         guard let player = avPlayer else { return }
-        let clamped = max(0, min(time, max(duration, time)))
+        let clamped = max(0, min(time, duration))
         player.seek(to: CMTime(seconds: clamped, preferredTimescale: 600))
         currentTime = clamped
+        pendingSeekTarget = clamped
+        seekIssuedAt = Date()
         updateNowPlayingInfo(rate: player.rate)
     }
 
@@ -151,6 +162,16 @@ final class PlaybackCoordinator: ObservableObject {
             SystemVolume.set(value)
         } else {
             avPlayer?.volume = value
+        }
+    }
+
+    /// Adopt the device's CURRENT output volume so the Now Playing volume bar
+    /// opens where the volume actually is — never assumes 100%.
+    private func syncVolumeFromSystem() {
+        guard SystemVolume.isAvailable else { return }
+        let current = SystemVolume.current
+        if current >= 0, abs(current - volume) > 0.005 {
+            volume = current
         }
     }
 
@@ -246,6 +267,31 @@ final class PlaybackCoordinator: ObservableObject {
     private func tick() {
         guard let player = avPlayer, currentTrack != nil else { return }
         isPlaying = player.timeControlStatus == .playing
+
+        // Reflect hardware volume-button changes into the Now Playing bar
+        // while something is loaded (value-guarded so equal assignments don't
+        // spam publishes every 0.2s).
+        if SystemVolume.isAvailable {
+            let sysVolume = SystemVolume.current
+            if sysVolume >= 0, abs(sysVolume - volume) > 0.005 {
+                volume = sysVolume
+            }
+        }
+
+        // While a scrub seek is still landing, hold the published time at the
+        // target: the player's position lags it for a few frames, and reading
+        // the real time early would snap the bar backward off the grid line.
+        if let target = pendingSeekTarget {
+            let real = player.currentTime().seconds
+            let stalled = Date().timeIntervalSince(seekIssuedAt ?? .distantPast) > 1.0
+            if real >= target - 0.2 || stalled {
+                pendingSeekTarget = nil
+                seekIssuedAt = nil
+            } else {
+                return // keep showing the target until the player arrives
+            }
+        }
+
         currentTime = player.currentTime().seconds
         if isPlaying {
             updateNowPlayingInfo(rate: player.rate)
