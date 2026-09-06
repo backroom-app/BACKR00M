@@ -42,6 +42,10 @@ final class PlaybackCoordinator: ObservableObject {
     /// there, so the bar doesn't yank back after you release.
     private var pendingSeekTarget: TimeInterval?
     private var seekIssuedAt: Date?
+    /// How many consecutive seconds the device output has been muted while
+    /// playing — past the threshold the player pauses so dead air never
+    /// counts toward a scrobble.
+    private var silentElapsed: TimeInterval = 0
 
     init(scrobbles: ScrobbleService) {
         self.scrobbles = scrobbles
@@ -177,6 +181,17 @@ final class PlaybackCoordinator: ObservableObject {
 
     func skipToNext() {
         scrobbles.playbackEnded(completed: false)
+        guard !queue.isEmpty else { return }
+        // Manual skip on the LAST track of a repeat-off queue (no shuffle, or
+        // a one-track queue): Apple Music restarts that same song from the
+        // top and pauses — it doesn't park at the very end of the file.
+        let isLast = repeatMode == .off && (queue.count == 1
+            || (!isShuffled && queuePosition >= queue.count - 1))
+        if isLast {
+            seek(to: 0)
+            pause()
+            return
+        }
         advance()
     }
 
@@ -286,6 +301,23 @@ final class PlaybackCoordinator: ObservableObject {
             if sysVolume >= 0, abs(sysVolume - volume) > 0.005 {
                 volume = sysVolume
             }
+        }
+
+        // Muted-output guard: after 15s of zero device volume while playing,
+        // pause — otherwise silent playback keeps counting toward a Last.fm
+        // scrobble for something nobody actually listened to.
+        if isPlaying {
+            if volume <= 0.001 {
+                silentElapsed += 0.2
+                if silentElapsed >= 15 {
+                    silentElapsed = 0
+                    pause()
+                }
+            } else {
+                silentElapsed = 0
+            }
+        } else {
+            silentElapsed = 0
         }
 
         // While a scrub seek is still landing, hold the published time at the

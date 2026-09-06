@@ -348,6 +348,7 @@ struct NowPlayingView: View {
                 Image(systemName: "speaker.fill")
                     .font(.system(size: 14.2))
                     .foregroundStyle(.white.opacity(volExpanded ? 1 : 0.5))
+                    .scaleEffect(volExpanded ? 1.35 : 1)
                     .frame(width: 8.3, height: 12.3)
                 bar(
                     progress: volumeProgress,
@@ -361,6 +362,7 @@ struct NowPlayingView: View {
                 Image(systemName: "speaker.wave.3.fill")
                     .font(.system(size: 13.9))
                     .foregroundStyle(.white.opacity(volExpanded ? 1 : 0.5))
+                    .scaleEffect(volExpanded ? 1.35 : 1)
                     .frame(width: 18.3, height: 13.7)
             }
             .padding(.leading, 35)
@@ -494,21 +496,24 @@ struct NowPlayingView: View {
         scrub ?? currentTime
     }
 
-    /// Release a scrub: seek to the snapped whole second, then glide the knob
-    /// smoothly onto that grid value (the pretty bit) and only AFTER the
-    /// glide finishes spring the bar closed. Sequencing the glide and the
-    /// collapse is what keeps them from fighting over the fill's width, so
-    /// the white bar can never run ahead of the track behind it.
+    /// Release a scrub: seek immediately, then let go. The bar springs closed
+    /// THE MOMENT the finger lifts (the original main behavior — no holding
+    /// expanded) while the knob glides onto the snapped whole second in the
+    /// SAME spring transaction, so the white fill and the track behind it
+    /// share one animation curve and physically can't run apart (the earlier
+    /// desync came from animating them with different curves/timings).
     private func commitScrub(fraction: CGFloat) {
         guard duration > 0 else { return }
         let seconds = fraction * duration
         let snapped = seconds.rounded()
         onScrub(snapped)
-        withAnimation(.easeOut(duration: 0.16)) { scrub = snapped }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-            guard !isScrubbing else { return } // grabbed again mid-glide
-            withAnimation(nil) { scrub = nil }
-            withAnimation(spring) { playExpanded = false }
+        withAnimation(spring) {
+            playExpanded = false
+            scrub = snapped
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+            guard !isScrubbing else { return } // grabbed again before it settled
+            scrub = nil // live position (already at the snapped seek) takes over
         }
     }
 
