@@ -8,9 +8,10 @@ import SwiftUI
 // and are red; labels are white and left-aligned at x≈62pt (trace x=184-187px);
 // each touch target is a 44pt square centered on the glyph.
 //
-// The "Albums" grid below the nav rows is LIVE: it shows the local library
-// (files dropped in from the Files app, parsed from their real tags). Tap a
-// tile to play the album; drag audio files onto the list to import them.
+// The "Albums" grid below the nav rows is LIVE: it shows the local library,
+// populated from audio files the user drags into the app's own folder in the
+// Files app (On My iPhone → Music), parsed from their real tags. Tap a tile
+// to play the album.
 struct LibraryView: View {
     // iOS 26-style minimize: the top bar (large "Library" title + trailing
     // buttons) stays pinned while the user is at the top of the list, then
@@ -101,10 +102,6 @@ struct LibraryView: View {
                 BackendSettingsView()
             }
             .task { await library.refresh() }
-            .dropDestination(for: URL.self) { urls, _ in
-                Task { await library.importFiles(at: urls) }
-                return true
-            }
         }
     }
 
@@ -184,7 +181,7 @@ struct LibraryView: View {
             .padding(.horizontal, 21.33)
 
             if library.albums.isEmpty {
-                dropHint
+                emptyAlbumsHint
             } else {
                 LazyVGrid(columns: gridColumns, spacing: 0) {
                     ForEach(library.albums) { album in
@@ -199,13 +196,13 @@ struct LibraryView: View {
         }
     }
 
-    private var dropHint: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "square.and.arrow.down.on.square")
-                .font(.system(size: 34))
-                .foregroundStyle(.white.opacity(0.4))
-            Text("Drop audio files here from the Files app\nto build your album library")
-                .font(.system(size: 15))
+    private var emptyAlbumsHint: some View {
+        VStack(spacing: 6) {
+            Text("No music yet")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.55))
+            Text("In the Files app, open On My iPhone → Music and drag your audio files into that folder.")
+                .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             if let error = library.lastImportError {
@@ -213,8 +210,8 @@ struct LibraryView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 60)
-        .padding(.horizontal, 30)
+        .padding(.top, 40)
+        .padding(.horizontal, 32)
     }
 
     private var gridColumns: [GridItem] {

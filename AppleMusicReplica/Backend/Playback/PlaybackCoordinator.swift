@@ -176,6 +176,14 @@ final class PlaybackCoordinator: ObservableObject {
         Task { try? await play(queue[queuePosition]) }
     }
 
+    /// Jump to an entry of the play queue (popup-bar paging, queue pickers).
+    func playAtQueueIndex(_ index: Int) {
+        guard queue.indices.contains(index) else { return }
+        scrobbles.playbackEnded(completed: false)
+        queuePosition = index
+        Task { try? await play(queue[index], queue: queue) }
+    }
+
     // MARK: - Queue / shuffle / repeat
 
     func setQueue(_ tracks: [MediaItem], position: Int) {
