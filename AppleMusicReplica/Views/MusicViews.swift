@@ -198,17 +198,6 @@ struct BackendSettingsView: View {
                         }
                     }
                 }
-
-                Section("Scrobbling") {
-                    LabeledContent("Scrobbles waiting to send", value: "\(scrobbles.pendingCount)")
-                    Button("Send pending scrobbles now") {
-                        Task { await scrobbles.flushCache() }
-                    }
-                    .disabled(!scrobbles.isAuthenticated || scrobbles.pendingCount == 0)
-                    if let lastError = scrobbles.lastError {
-                        Text(lastError).font(.footnote).foregroundStyle(.orange)
-                    }
-                }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
