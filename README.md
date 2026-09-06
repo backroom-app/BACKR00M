@@ -17,8 +17,13 @@ SwiftUI replica of the Apple Music album screen, converted from a Figma SVG trac
   - **Search is its own detached pill** via `Tab(role: .search)` — tapping it
     morphs the tab bar into a search field (iOS 26 Liquid Glass behavior)
   - `.tabBarMinimizeBehavior(.onScrollDown)` — the iOS 26 system minimizes the tab bar while scrolling
-  - `.tabViewBottomAccessory { MiniPlayerView() }` — the mini player is attached to the iOS 26 tab bar accessory dock; it appears above the full tab bar and moves inline between the active tab and Search when the tab bar minimizes
-  - The mini player’s upward swipe or tap expands Now Playing from the accessory’s dock position and collapses it back into that same position; horizontal swipes change songs with a directional carousel transition
+  - **[LNPopupUI](https://github.com/LeoNatan/LNPopupUI) 4.0.1** (SPM) presents the
+    mini player + Now Playing via `.popup(isBarPresented:isPopupOpen:)` on the TabView
+    - popup bar: iOS 26 floating compact glass style, docked to the tab bar, minimizes
+      with it on scroll, swipes between songs (7-item paging via `popupItems(selection:)`)
+    - backward / play / forward buttons ride the bar via `ToolbarItemGroup(placement: .popupBar)`
+    - tap/swipe the bar expands `NowPlayingView` as the popup content; the framework owns
+      all presentation + dismissal transitions (old hand-rolled overlay is gone)
 - `Views/AlbumDetailView.swift` — the traced album screen (`16*29`)
   - toolbar: back chevron (leading) + `…` menu (trailing)
   - centered album art (254pt, traces `#262629` placeholder rect)
@@ -27,8 +32,8 @@ SwiftUI replica of the Apple Music album screen, converted from a Figma SVG trac
     dark `#1C1C1E` capsule background
   - `List` of songs: track number left of title, `…` trailing, gray row
     dividers, footer reads "1 song, 6 minutes"
-- `Views/MiniPlayerView.swift` — artwork thumb, title/artist stack, back /
-  play / forward
+- `Views/NowPlayingView.swift` — the traced album screen, presented as LNPopupUI popup
+  content (framework owns open/close; the old custom drag-dismiss is removed)
 - `Views/PlaceholderViews.swift` — non-functional Home / Radio / Search tabs
 - `Theme.swift` — trace colors (`#FF0040`, `#1C1C1E`, `#8D8D94`)
 - `Models.swift` — `Song` / `Album`; only song is track 1

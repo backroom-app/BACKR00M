@@ -1,5 +1,10 @@
 # Now Playing — open issues
 
+> Presentation is now owned by [LNPopupUI](https://github.com/LeoNatan/LNPopupUI) 4.0.1:
+> the popup bar replaces the old mini player, open/close transitions are the framework's,
+> and the bar pages between songs. The items below concern NowPlayingView's internals
+> (transport, bars, marquee) and remain valid.
+
 - [ ] Art doesn't expand on unpause (play/pause toggle is dead)
 - [ ] Play/pause button doesn't swap icon (same cause — parent `DragGesture` swallows button taps)
 - [ ] UI runs offscreen on the right (full-screen `ZStack` layers overflow; rebuild layout as `VStack` flow)

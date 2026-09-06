@@ -5,6 +5,14 @@ struct Song: Identifiable, Hashable {
     let number: Int
     let title: String
     let durationSeconds: Int
+    /// Disc number from the file's metadata tag. `nil` = the file carries no
+    /// disc tag — albums whose songs are all `nil` render as a flat list with
+    /// no "Disc N" headers (Apple's rule: headers appear only when the
+    /// metadata exists, lowest disc first when it does).
+    var discNumber: Int?
+    /// Asset-catalog name of this song's cover art (the background palette
+    /// and every artwork display derive from this).
+    var artworkName: String = "CoverArt"
 }
 
 struct Album: Identifiable {
@@ -20,6 +28,16 @@ struct Album: Identifiable {
         let songLabel = count == 1 ? "song" : "songs"
         return "\(count) \(songLabel), \(totalMinutes) minutes"
     }
+
+    /// True when at least one song carries a disc tag → render Disc sections.
+    var hasDiscs: Bool { songs.contains { $0.discNumber != nil } }
+
+    /// Songs grouped by disc, lowest first. Only meaningful when `hasDiscs`.
+    var discGroups: [(disc: Int, songs: [Song])] {
+        Dictionary(grouping: songs) { $0.discNumber ?? 1 }
+            .map { (disc: $0.key, songs: $0.value.sorted { $0.number < $1.number }) }
+            .sorted { $0.disc < $1.disc }
+    }
 }
 
 extension Album {
@@ -29,12 +47,28 @@ extension Album {
         metadata: "Hip-Hop/Rap • 2023",
         songs: [
             Song(number: 1, title: "Might (feat. Gunna)", durationSeconds: 360),
-            Song(number: 2, title: "Stop Breathing", durationSeconds: 215),
+            Song(number: 2, title: "Stop Breathing", durationSeconds: 215,
+                 artworkName: "CoverArt2020"),
             Song(number: 3, title: "Neon Lights", durationSeconds: 198),
             Song(number: 4, title: "Hollywood Heart", durationSeconds: 184),
             Song(number: 5, title: "Pain 1993 (feat. All Stars)", durationSeconds: 221),
             Song(number: 6, title: "No Hook", durationSeconds: 187),
             Song(number: 7, title: "Demon Time", durationSeconds: 176)
+        ]
+    )
+
+    /// Multi-disc sample: songs 1-17 on Disc 1, 18-19 on Disc 2 — mirrors the
+    /// "with disc" trace (Bankroll, Big Bank). All songs tagged → Disc headers.
+    static let multiDiscSample = Album(
+        title: "16*29",
+        artists: "Playboi Carti, Lil Uzi Vert",
+        metadata: "Hip-Hop/Rap • 2024",
+        songs: [
+            Song(number: 1, title: "Bankroll", durationSeconds: 200, discNumber: 1),
+            Song(number: 2, title: "Big Bank", durationSeconds: 210, discNumber: 1),
+            Song(number: 17, title: "Watch (feat. Travis Scott)", durationSeconds: 240, discNumber: 1),
+            Song(number: 18, title: "Evil J0rdan", durationSeconds: 190, discNumber: 2),
+            Song(number: 19, title: "OPM", durationSeconds: 185, discNumber: 2)
         ]
     )
 }

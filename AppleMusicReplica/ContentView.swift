@@ -1,4 +1,5 @@
 import SwiftUI
+import LNPopupUI
 
 enum AppTab: Hashable {
     case home
@@ -9,71 +10,103 @@ enum AppTab: Hashable {
 
 struct ContentView: View {
     @State private var selection: AppTab = .library
-    @State private var currentSongIndex = 0
-    @State private var showNowPlaying = false
 
+    // LNPopupUI state: bar visibility and popup open/close are driven by
+    // bindings, so the framework owns all presentation + transition
+    // animations (the framework's open/close, not a hand-rolled fade).
+    @State private var isPopupBarPresented = true
+    @State private var isPopupOpen = false
+
+    @StateObject private var playback = PlaybackState()
     private let album = Album.sample
 
-    private var currentSong: Song {
-        album.songs[currentSongIndex]
+    var body: some View {
+        TabView(selection: $selection) {
+            Tab("Home", systemImage: "house", value: AppTab.home) {
+                HomeView()
+            }
+
+            Tab("Radio", systemImage: "dot.radiowaves.left.and.right", value: AppTab.radio) {
+                RadioView()
+            }
+
+            Tab("Library", systemImage: "square.stack", value: AppTab.library) {
+                LibraryView()
+            }
+
+            Tab("Search", systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
+                SearchView()
+            }
+        }
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .popup(
+            isBarPresented: $isPopupBarPresented,
+            isPopupOpen: $isPopupOpen
+        ) {
+            NowPlayingPopupContent(
+                song: album.songs[playback.currentSongIndex],
+                album: album,
+                playback: playback,
+                currentSongIndex: $playback.currentSongIndex,
+                isPopupOpen: isPopupOpen
+            )
+        }
+        // Environment for the popup machinery is read from context.environment
+        // of the wrapper INSIDE .popup() — SwiftUI environment only flows
+        // downward, so these must be applied AFTER .popup(), never before.
+        .popupCloseButtonStyle(.none) // no red X in Now Playing
+        // framework haptics: fires once at the start of open (soft) — left/right
+        // item paging keeps its own haptic via allowHapticFeedbackGenerationOnItemPaging
+        .popupHapticFeedbackEnabled(true)
     }
+}
+
+// Extracted from ContentView: the popup item builder (map + PopupItem +
+// ToolbarItemGroup) is far too complex for the Swift type-checker to handle
+// inline inside the TabView expression.
+private struct NowPlayingPopupContent: View {
+    let song: Song
+    let album: Album
+    @ObservedObject var playback: PlaybackState
+    @Binding var currentSongIndex: Int
+    let isPopupOpen: Bool
 
     var body: some View {
-        ZStack {
-            TabView(selection: $selection) {
-                Tab("Home", systemImage: "house", value: AppTab.home) {
-                    HomeView()
-                }
-
-                Tab("Radio", systemImage: "dot.radiowaves.left.and.right", value: AppTab.radio) {
-                    RadioView()
-                }
-
-                Tab("Library", systemImage: "square.stack", value: AppTab.library) {
-                    LibraryView()
-                }
-
-                Tab("Search", systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
-                    SearchView()
+        NowPlayingView(song: song, artists: album.artists, playback: playback, isOpen: isPopupOpen)
+            .popupItems(selection: $currentSongIndex) {
+                album.songs.indices.map { index in
+                    popupItem(for: album.songs[index], at: index)
                 }
             }
-            .tabViewBottomAccessory {
-                MiniPlayerView(
-                    song: currentSong,
-                    album: album,
-                    onSelectSong: { index in
-                        currentSongIndex = index
-                    },
-                    onPresentNowPlaying: {
-                        withAnimation(.spring(response: 0.48, dampingFraction: 0.86)) {
-                            showNowPlaying = true
-                        }
-                    }
-                )
-            }
-            .tabBarMinimizeBehavior(.onScrollDown)
+    }
 
-            if showNowPlaying {
-                NowPlayingView(
-                    song: currentSong,
-                    artists: album.artists,
-                    onDismiss: {
-                        withAnimation(.spring(response: 0.48, dampingFraction: 0.86)) {
-                            showNowPlaying = false
-                        }
+    private func popupItem(for song: Song, at index: Int) -> PopupItem<Int> {
+        PopupItem(
+            id: index,
+            title: song.title,
+            subtitle: album.artists,
+            image: Image("CoverArt"),
+            progress: 0.2
+        ) {
+            ToolbarItemGroup(placement: .popupBar) {
+                // skip-backward removed by design — forward + play only
+                Button {
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                        currentSongIndex = (index + 1) % album.songs.count
                     }
-                )
-                .zIndex(10)
-                .transition(.asymmetric(
-                    insertion: .scale(
-                        scale: 0.04,
-                        anchor: UnitPoint(x: 0.5, y: 0.88)
-                    ).combined(with: .opacity),
-                    removal: .scale(
-                        scale: 0.04,
-                        anchor: UnitPoint(x: 0.5, y: 0.88)
-                    ).combined(with: .opacity)
-                ))
+                } label: {
+                    Image(systemName: "forward.fill")
+                        .foregroundStyle(.white)
+                }
+                Button {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                        playback.isPlaying.toggle()
+                    }
+                } label: {
+                    // forward before play in the bar (design), white glyphs
+                    Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
+                        .foregroundStyle(.white)
+                }
             }
         }
     }

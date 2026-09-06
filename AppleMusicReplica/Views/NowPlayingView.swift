@@ -1,198 +1,260 @@
 import SwiftUI
 
+// Rebuilt from the Frame 4 box trace (~/Downloads/Frame 4.svg), 1170x2532 px @3x = 390x844 pt.
+// Every element is framed at its trace box (px / 3), and every vertical gap is the exact
+// distance between adjacent bounding boxes. Texts sit in fixed glyph-box-height frames
+// (centered line box), so paddings are true box-to-box gaps, not guesses.
 struct NowPlayingView: View {
     let song: Song
     let artists: String
-    let onDismiss: () -> Void
+    @ObservedObject var playback: PlaybackState
+    let isOpen: Bool // drives marquee reset: bumping restarts the 4s rest delay
 
-    @Environment(\.dismiss) private var dismiss
-    @State private var dragOffset: CGFloat = 0
-    @State private var isPlaying = true
     @State private var playProgress: CGFloat = 0.2
     @State private var volLevel: CGFloat = 0.35
     @State private var playExpanded = false
     @State private var volExpanded = false
+    @State private var showQueue = false
 
     private let spring = Animation.spring(response: 0.45, dampingFraction: 0.8)
 
     var body: some View {
         VStack(spacing: 0) {
+            // drag bar box: 495,159 180x15 -> 60x5pt, top at y=53
+            // (gone in the queue state — Frame 3 traces no grabber)
             RoundedRectangle(cornerRadius: 2.5)
                 .fill(.white.opacity(0.8))
                 .frame(width: 60, height: 5)
                 .padding(.top, 53)
+                .opacity(showQueue ? 0 : 1)
 
+            // gap dragBar.bottom(58) -> art.top(138.33) = 80.33
+            // album art box: 211,415 748x748 -> 249.33pt; playing expands to 342pt (visual only)
             Image("CoverArt")
                 .resizable()
                 .aspectRatio(contentMode: .fill)
-                .frame(width: 249, height: 249)
+                .frame(width: 249.33, height: 249.33)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
-                .scaleEffect(isPlaying ? 342.0 / 249 : 1)
-                .animation(spring, value: isPlaying)
-                .padding(.top, 81)
+                // ONE scaleEffect only: nested scale effects multiply — with the
+                // play-zoom (342/249.33) stacked on the queue shrink (72/249.33)
+                // the art rendered ~99pt wide in queue state and overlapped the
+                // header text.
+                .scaleEffect(showQueue
+                             ? 72.0 / 249.33
+                             : (playback.isPlaying ? 342.0 / 249.33 : 1))
+                .animation(spring, value: playback.isPlaying)
+                // Queue state: the big art shrinks to 72pt and flies up-left into
+                // the compact header slot (32..104 x, 79..151 y). Layout slot is
+                // reserved so nothing below ever moves. Centers: big (195, 263),
+                // header (68, 115) -> offset (-127, -148).
+                .offset(x: showQueue ? -127 : 0, y: showQueue ? -148 : 0)
+                // MEASURED (60fps trace of the official animation): the art
+                // hits peak speed immediately then glides into place with a
+                // long deceleration tail (~0.3s total) — a pronounced ease-out,
+                // not the stiff spring this used to be. Art still flies at 2x
+                // the perceived speed of the rest of the transition.
+                // response halved (0.3 -> 0.15): the settle glide is 50% shorter
+                .animation(.spring(response: 0.15, dampingFraction: 0.9), value: showQueue)
+                // The framework morphs this view's layer between the popup bar's
+                // artwork and this position on open/close — the album flies from
+                // the bar to the Now Playing art and back.
+                .popupTransitionTarget()
+                .padding(.top, 80.33)
 
+            // gap art.bottom(387.67) -> song line-box top(474.66) = 87
+            // BASELINE ANCHORING: trace text boxes end at the baseline (Frame 4 (2):
+            // song 1436+46=1482px, artists 1510+44=1554px). Baseline is the only
+            // string-independent anchor: descenders dangle below it, nothing moves.
+            // song baseline 494pt, artists 518pt; SF ascent 0.9668em -> line-box
+            // heights 23.555 / 22.377; line-box gap song->artists = 1.41
             HStack(alignment: .center, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(song.title)
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Text(artists)
-                        .font(.system(size: 19))
-                        .foregroundStyle(.white.opacity(0.6))
-                        .lineLimit(1)
-                        .padding(.top, 10)
+                VStack(alignment: .leading, spacing: 1.41) {
+                    MarqueeText(text: song.title, size: 20, weight: .semibold, color: .white,
+                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                        .frame(height: 23.555, alignment: .top)
+                    MarqueeText(text: artists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                        .frame(height: 22.377, alignment: .top)
                 }
-                Spacer(minLength: 12)
-                Button(action: {}) {
-                    Image(systemName: "heart")
-                        .font(.system(size: 17))
-                        .foregroundStyle(.white)
-                        .frame(width: 32, height: 32)
-                        .background(Circle().fill(.white.opacity(0.1)))
+                Spacer(minLength: 0) // trace: text right edge 273pt, circles start 278pt -> 5pt gap
+                HStack(spacing: 16) {
+                    Button(action: {}) {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 17.5))
+                            .foregroundStyle(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Circle().fill(.white.opacity(0.1)))
+                    }
+                    .buttonStyle(.plain)
+                    Button(action: {}) {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 17.9))
+                            .foregroundStyle(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Circle().fill(.white.opacity(0.1)))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-                .padding(.trailing, 16)
-                Button(action: {}) {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 17))
-                        .foregroundStyle(.white)
-                        .frame(width: 32, height: 32)
-                        .background(Circle().fill(.white.opacity(0.1)))
-                }
-                .buttonStyle(.plain)
+                .offset(y: 0.67) // circle centers 499pt vs text-block center 498.33pt
             }
-            .padding(.horizontal, 32)
-            .padding(.top, 92)
+            .padding(.leading, 32.67)
+            .padding(.trailing, 32)
+            .padding(.top, 87)
+            // Queue open: this row slides up toward the pills row (~300pt) while
+            // fading out fast. Measured off the official animation: fully faded
+            // ~0.12s after the tap while the slide is still traveling; the 4
+            // pills fade/slide in behind it (QueueHeaderOverlay). The compact
+            // header version of this text fades in up top once the art settles.
+            .opacity(showQueue ? 0 : 1)
+            .animation(.easeOut(duration: 0.08), value: showQueue)
+            .offset(y: showQueue ? -300 : 0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.9), value: showQueue)
+            .allowsHitTesting(!showQueue)
 
+            // gap artists line-box bottom(522.01) -> bar frame top(549) = 27
+            // (bar frame = expanded capsule 342x17; collapsed 7pt capsule centered
+            //  puts its visual top at 554 = trace 1662/3)
             bar(
                 progress: $playProgress,
                 expanded: $playExpanded,
                 width: 326,
                 expandedWidth: 342
             )
-            .padding(.top, 13)
+            .padding(.top, 27)
 
+            // gap bar frame bottom(566) -> times line-box top(571.73) = 5.73
+            // digits have no descenders: trace box bottom (1750px) IS the baseline ->
+            // times baseline 583.33pt; line box = ascent 11.602 + descent 2.531 = 14.133pt tall
             HStack {
                 Text("1:23")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white.opacity(playExpanded ? 1 : 0.35))
                     .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 0, y: 0))
+                    .frame(height: 14.133, alignment: .top)
                 Spacer()
                 Text("-4:37")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white.opacity(playExpanded ? 1 : 0.35))
                     .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 1, y: 0))
+                    .frame(height: 14.133, alignment: .top)
             }
-            .padding(.horizontal, playExpanded ? 24 : 32)
-            .padding(.top, 6)
+            .padding(.leading, playExpanded ? 24 : 32.67)
+            .padding(.trailing, playExpanded ? 24 : 33.33)
+            .padding(.top, 5.73)
             .animation(spring, value: playExpanded)
 
-            HStack(spacing: 72) {
+            // gap times line-box bottom(585.86) -> play box top(630) = 44.14
+            // transport boxes: backward 205,1908 119x68 | play 543,1890 95x107 | forward 846,1908 119x68
+            // box gaps: 73 / 69.33; backward+forward centers sit 0.5pt above play center
+            HStack(spacing: 0) {
                 Button(action: {}) {
                     Image(systemName: "backward.fill")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 39, height: 22)
+                        .font(.system(size: 29.9))
+                        .frame(width: 39.7, height: 22.7)
                 }
-                Button(action: { isPlaying.toggle() }) {
-                    Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: isPlaying ? 30 : 31, height: isPlaying ? 39 : 35)
+                .buttonStyle(.plain)
+                .offset(y: -0.5)
+                .padding(.trailing, 73)
+                Button(action: {
+                    withAnimation(spring) { playback.isPlaying.toggle() }
+                }) {
+                    Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 44.1))
+                        .frame(width: 31.7, height: 35.7)
                 }
-                .frame(width: 31, height: 39)
+                .buttonStyle(.plain)
+                .padding(.trailing, 69.33)
                 Button(action: {}) {
                     Image(systemName: "forward.fill")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 39, height: 22)
+                        .font(.system(size: 29.9))
+                        .frame(width: 39.7, height: 22.7)
                 }
+                .buttonStyle(.plain)
+                .offset(y: -0.5)
             }
             .foregroundStyle(.white)
             .buttonStyle(.plain)
-            .padding(.top, 41)
+            .padding(.top, 44.14)
 
+            // gap transport.bottom(665.67) -> volume row top(723.83) = 58.17
+            // speaker1 box 105,2180 25x37 | bar frame 278.67x17.33 (collapsed capsule 265.3x7
+            // centered -> visual top 729 = trace 2187/3) | speaker2 box 1009,2178 55x41
+            // frame gaps: speaker1->bar 8, bar->speaker2 6.33 (capsule margins included)
             HStack(spacing: 0) {
                 Image(systemName: "speaker.fill")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: volExpanded ? 9 : 8, height: 13)
+                    .font(.system(size: 14.2))
                     .foregroundStyle(.white.opacity(volExpanded ? 1 : 0.5))
+                    .frame(width: 8.3, height: 12.3)
                 bar(
                     progress: $volLevel,
                     expanded: $volExpanded,
-                    width: 266,
+                    width: 265.3,
                     expandedWidth: 278.6667,
-                    frameWidth: volExpanded ? 278.6667 : 266,
                     expandedHeight: 17.3333
                 )
-                .padding(.leading, 15)
-                .padding(.trailing, volExpanded ? 13.6667 : 13)
+                .padding(.leading, 8)
+                .padding(.trailing, 6.33)
                 Image(systemName: "speaker.wave.3.fill")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: volExpanded ? 16 : 18, height: 13)
+                    .font(.system(size: 13.9))
                     .foregroundStyle(.white.opacity(volExpanded ? 1 : 0.5))
+                    .frame(width: 18.3, height: 13.7)
             }
-            .padding(.leading, volExpanded ? 27 : 35)
-            .padding(.trailing, volExpanded ? 30.6667 : 35)
-            .padding(.top, 58)
+            .padding(.leading, 35)
+            .padding(.trailing, 35.37)
+            .padding(.top, 58.17)
             .animation(spring, value: volExpanded)
 
-            HStack(spacing: 93) {
+            // gap volume row bottom(741.17) -> bottom row glyph top(766.33) = 25.17
+            // lyrics 209,2299 67x63 | share 555,2301 61x60 | list 896,2308 62x45
+            // box gaps: 93 / 93.33
+            HStack(spacing: 93.17) {
                 Button(action: {}) {
                     Image(systemName: "quote.bubble")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 22, height: 20)
+                        .font(.system(size: 20.6))
+                        .frame(width: 22.3, height: 21)
                         .foregroundStyle(.white.opacity(0.1))
                 }
                 Button(action: {}) {
                     Image(systemName: "airplay.audio")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 20, height: 20)
+                        .font(.system(size: 20.3))
+                        .frame(width: 20.3, height: 20)
                         .foregroundStyle(.white.opacity(0.65))
                 }
-                Button(action: {}) {
+                // Frame 3: in queue state this same button gains the 38pt 60%-white
+                // circle (290,758 114x114) and toggles the queue overlay off.
+                // The glyph goes dark so it reads as cut out of the circle.
+                Button(action: { withAnimation(spring) { showQueue.toggle() } }) {
                     Image(systemName: "list.bullet")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 20, height: 15)
-                        .foregroundStyle(.white.opacity(0.55))
+                        .font(.system(size: 21.0))
+                        .frame(width: 20.7, height: 15)
+                        .foregroundStyle(showQueue ? .black.opacity(0.75) : .white.opacity(0.55))
+                        .animation(spring, value: showQueue)
                 }
+                .background(
+                    Circle()
+                        .fill(.white.opacity(showQueue ? 0.6 : 0))
+                        .frame(width: 38, height: 38)
+                )
             }
+            .foregroundStyle(.white)
             .buttonStyle(.plain)
-            .padding(.top, 25)
+            .padding(.top, 25.17)
+            .padding(.bottom, 56.67) // trace bottom row ends 2362px; screen 2532px
 
             Spacer(minLength: 0)
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
         .background {
-            AnimatedArtworkBackground()
+            AnimatedArtworkBackground(artworkName: song.artworkName)
         }
-        .offset(y: dragOffset)
-        .simultaneousGesture(
-            DragGesture()
-                .onChanged {
-                    guard !playExpanded && !volExpanded else { return }
-                    let t = $0.translation
-                    if abs(t.height) > abs(t.width) {
-                        dragOffset = max(0, t.height)
-                    }
-                }
-                .onEnded {
-                    guard !playExpanded && !volExpanded else {
-                        dragOffset = 0
-                        return
-                    }
-                    if $0.translation.height > 120 { onDismiss() }
-                    dragOffset = 0
-                }
-        )
+        // Queue state (Frame 3): only the CHANGED elements live here — header
+        // texts/circles, mode pills, empty-queue text. The playback bar, times,
+        // transport, volume row and bottom row stay in place, so they're untouched.
+        .overlay {
+            QueueHeaderOverlay(song: song, artists: artists, visible: showQueue)
+        }
     }
 
     private func bar(
@@ -200,7 +262,6 @@ struct NowPlayingView: View {
         expanded: Binding<Bool>,
         width: CGFloat,
         expandedWidth: CGFloat,
-        frameWidth: CGFloat? = nil,
         expandedHeight: CGFloat = 17
     ) -> some View {
         let w: CGFloat = expanded.wrappedValue ? expandedWidth : width
@@ -213,7 +274,7 @@ struct NowPlayingView: View {
                 .fill(expanded.wrappedValue ? .white : .white.opacity(0.75))
                 .frame(width: w * progress.wrappedValue, height: h)
         }
-        .frame(width: frameWidth ?? expandedWidth, height: expandedHeight, alignment: .center)
+        .frame(width: expandedWidth, height: expandedHeight, alignment: .center)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -229,58 +290,242 @@ struct NowPlayingView: View {
     }
 }
 
-private struct AnimatedArtworkBackground: View {
+// Apple-Music-style carousel marquee: text scrolls left continuously until
+// the end has passed and the beginning wraps back into place (two copies
+// separated by a gap, offset travels exactly textWidth + gap, then snaps
+// invisibly back to 0). Rests `delay` seconds at the start, repeats.
+// Runs regardless of playback state; static when the text fits.
+// The clip window spans from the SCREEN left edge to the layout right edge;
+// the rest position is inset by `restInset`. While scrolling the text may
+// travel left past its rest position out toward the screen edge (Apple lets
+// the text escape the inset). Keeps the baseline-anchored line box.
+private struct MarqueeText: View {
+    let text: String
+    let size: CGFloat
+    let weight: Font.Weight
+    let color: Color
+    var restInset: CGFloat = 0   // distance from screen edge to rest position
+    var visibleWidth: CGFloat    // width available at rest (to the right edge)
+    var delay: TimeInterval = 4
+    var resetTrigger: Bool = false // bump to restart the rest delay (popup open)
+
+    private static let gap: CGFloat = 40 // space between end and wrapped start
+
+    @State private var offset: CGFloat = 0
+    @State private var textWidth: CGFloat = 0
+    @State private var isOverflowing = false
+    @State private var task: Task<Void, Never>?
+
+    var body: some View {
+        HStack(spacing: Self.gap) {
+            Text(text)
+                .font(.system(size: size, weight: weight))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .fixedSize()
+                // measure the FIRST copy only — measuring the whole HStack is
+                // self-referential (before overflow is detected there's only one
+                // copy, and the old (width - gap) / 2 math reported ~half the real
+                // text width, so overflow was never detected and the marquee died)
+                .background(
+                    GeometryReader { tg in
+                        Color.clear.preference(key: MarqueeWidthKey.self, value: tg.size.width)
+                    }
+                )
+            // second carousel copy only exists when scrolling — otherwise a
+            // short title would show its duplicate inside the visible area
+            if isOverflowing {
+                Text(text)
+                    .font(.system(size: size, weight: weight))
+                    .foregroundStyle(color)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+        .offset(x: offset)
+        .frame(width: visibleWidth, alignment: .leading)
+        // clip window extends LEFT past the layout slot to the screen edge:
+        // mask is wider than the frame, right-aligned so it reaches -restInset
+        .mask(alignment: .trailing) {
+            Rectangle().frame(width: visibleWidth + restInset)
+        }
+        .onAppear { restart() }
+        .onChange(of: text) { _ in offset = 0; restart() }
+        .onChange(of: resetTrigger) { _, _ in restart() }
+        .onPreferenceChange(MarqueeWidthKey.self) { textWidth = $0; restart() }
+        .onDisappear { task?.cancel() }
+    }
+
+    private func restart() {
+        task?.cancel()
+        offset = 0
+        let overflow = textWidth - visibleWidth
+        guard overflow > 1, visibleWidth > 0 else {
+            isOverflowing = false
+            return
+        }
+        isOverflowing = true
+        let travel = textWidth + Self.gap // end passes, start wraps into place
+        let duration = max(2, travel / 30) // ~30pt/s ticker speed
+        task = Task { @MainActor in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeInOut(duration: duration)) { offset = -travel }
+                try? await Task.sleep(nanoseconds: UInt64((duration + 0.1) * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                var t = Transaction()
+                t.disablesAnimations = true
+                withTransaction(t) { offset = 0 } // invisible: copy 2 == copy 1
+            }
+        }
+    }
+}
+
+private struct MarqueeWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+// internal so QueueListView (the Frame 3 sheet) can reuse the same backdrop
+//
+// Palette-driven backdrop in the style of AMLL's Isolation renderer (and the
+// official Apple Music blur): a MeshGradient whose 3x3 vertices orbit and
+// whose colors crossfade between the artwork's palette, then heavy blur on
+// top. The palette comes from the Impressionist pipeline ported in
+// ImpressionistPalette.swift — its lightness filter keeps every accent at
+// the theme color's brightness while varying hue.
+//
+// DARKNESS DISCIPLINE (this is what kept 16*29 looking washed out before):
+// the base is the theme color DARKENED toward black (never black + a bright
+// wash), accents are scaled down before display, and the final overlay is a
+// genuine darkening multiply — no .screen/.plusLighter anywhere, since those
+// can only brighten and would lift a dark palette into a milky gradient.
+struct AnimatedArtworkBackground: View {
+    let artworkName: String
+
+    // Extract per artwork, cached; the pipeline is deterministic (seeded RNG)
+    // so the same cover always yields the same palette.
+    private static var cache: [String: ImpressionistPaletteResult] = [:]
+
+    private static func palette(for name: String) -> ImpressionistPaletteResult? {
+        if let cached = cache[name] { return cached }
+        guard let uiImage = UIImage(named: name),
+              let cgImage = uiImage.cgImage else { return nil }
+        let result = ImpressionistPalette.palette(from: cgImage, clusterCount: 5, intent: .accent)
+        cache[name] = result
+        return result
+    }
+
     var body: some View {
         GeometryReader { proxy in
-            TimelineView(.animation(minimumInterval: 1.0 / 15.0)) { timeline in
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
                 let time = timeline.date.timeIntervalSinceReferenceDate
-                let maxDimension = max(proxy.size.width, proxy.size.height)
-
-                ZStack {
-                    Color.black
-
-                    Image("CoverArt")
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: maxDimension * 1.9, height: maxDimension * 1.9)
-                        .blur(radius: 58)
-                        .scaleEffect(1.15)
-                        .opacity(0.9)
-
-                    artworkLayer(size: maxDimension * 0.75, time: time, phase: 0, orbitRadius: maxDimension * 0.08, rotationSpeed: 0.07)
-                    artworkLayer(size: maxDimension * 1.0, time: time, phase: 1.6, orbitRadius: maxDimension * 0.13, rotationSpeed: -0.05)
-                    artworkLayer(size: maxDimension * 1.35, time: time, phase: 3.2, orbitRadius: maxDimension * 0.04, rotationSpeed: 0.025)
-                    artworkLayer(size: maxDimension * 1.7, time: time, phase: 4.8, orbitRadius: maxDimension * 0.02, rotationSpeed: -0.018)
-                }
-                .saturation(1.7)
-                .contrast(1.08)
-                .blur(radius: 18)
-                .overlay(Color.black.opacity(0.2))
-                .drawingGroup()
+                mesh(time: time, size: proxy.size)
+                    .blur(radius: 36)
+                    .saturation(1.35)
+                    .overlay(Color.black.opacity(0.18))
             }
         }
         .ignoresSafeArea()
+        .drawingGroup()
     }
 
-    private func artworkLayer(
-        size: CGFloat,
-        time: TimeInterval,
-        phase: Double,
-        orbitRadius: CGFloat,
-        rotationSpeed: Double
-    ) -> some View {
-        let x = CGFloat(sin(time * 0.24 + phase)) * orbitRadius
-        let y = CGFloat(cos(time * 0.31 + phase)) * orbitRadius
+    // MARK: - color helpers
 
-        return Image("CoverArt")
-            .resizable()
-            .aspectRatio(contentMode: .fill)
-            .frame(width: size, height: size)
-            .rotationEffect(.radians(time * rotationSpeed + phase))
-            .offset(x: x, y: y)
-            .saturation(1.8)
-            .blur(radius: 24)
-            .opacity(0.82)
-            .blendMode(.screen)
+    private static func color(_ rgb: [Double]) -> Color {
+        Color(red: rgb[0] / 255, green: rgb[1] / 255, blue: rgb[2] / 255)
+    }
+
+    /// Scale an extracted palette color toward black for display. The
+    /// extraction returns colors at the artwork's own brightness; the
+    /// background needs them dimmer so the blur field stays dark like
+    /// Apple's. Dark palettes are dimmed harder than light ones.
+    private static func displayColor(_ rgb: [Double], isDarkPalette: Bool) -> Color {
+        let factor = isDarkPalette ? 0.55 : 0.8
+        return color(rgb.map { $0 * factor })
+    }
+
+    /// Linear mix of two [Double] colors, t in [0, 1], smoothed.
+    private static func mix(_ a: [Double], _ b: [Double], _ t: Double) -> [Double] {
+        let s = t * t * (3 - 2 * t) // smoothstep for soft, organic transitions
+        return zip(a, b).map { $0 + ($1 - $0) * s }
+    }
+
+    // MARK: - mesh
+
+    private func meshGradient(time: TimeInterval, size: CGSize) -> MeshGradient? {
+        guard let palette = Self.palette(for: artworkName) else { return nil }
+        let isDark = palette.paletteIsDark
+        let accents = palette.palette
+        let theme = palette.themeColor
+
+            // Vertex colors: corners pin the theme color so the edges of the
+            // screen stay in the artwork's dominant tone; the four inner
+            // edge midpoints and the center carry the accents and slowly
+            // crossfade to different accents over time, which makes the
+            // whole field appear to flow rather than pulse in place.
+            func accent(_ i: Int, at t: Double) -> [Double] {
+                let count = accents.count
+                guard count > 0 else { return theme }
+                let f = t * 0.11 // full accent cycle ~9s per slot
+                let a = accents[((i + Int(f)) % count + count) % count]
+                let b = accents[((i + Int(f) + 1) % count + count) % count]
+                return Self.mix(a, b, f.truncatingRemainder(dividingBy: 1))
+            }
+
+        let cornerColor = Self.displayColor(Self.mix(theme, [0, 0, 0], 0.35), isDarkPalette: isDark)
+
+            var colors: [Color] = []
+            let slots: [(accentIndex: Int, blend: Double)] = [
+                (0, 0.15), (1, 0.5), (2, 0.85),
+                (3, 0.35), (4, 0.65),
+            ]
+            for slot in slots {
+                let mixed = Self.mix(theme, accent(slot.accentIndex, at: time), slot.blend)
+                colors.append(Self.displayColor(mixed, isDarkPalette: isDark))
+            }
+            // layout: corners 0,1,2,3 then edges+center 4..8 (see points below)
+            let vertexColors = [cornerColor, cornerColor, cornerColor, cornerColor]
+                + colors
+
+            // Vertex positions: 3x3 grid in MeshGradient's NORMALIZED unit
+            // space (0..1 across the view) — these are NOT pixels. Earlier
+            // this passed pixel coords and the mesh was hundreds of screens
+            // wide, so you only saw a sliver drifting by: the background
+            // appeared, vanished, and reappeared on a cycle. Displacement
+            // amplitudes below are therefore unit-space fractions.
+            let breathe: CGFloat = 0.06
+            func p(_ gx: CGFloat, _ gy: CGFloat, phase: Double) -> SIMD2<Float> {
+                let dx = Float(sin(time * 0.23 + phase)) * Float(breathe)
+                let dy = Float(cos(time * 0.19 + phase * 1.7)) * Float(breathe)
+                return SIMD2(Float(gx) + dx, Float(gy) + dy)
+            }
+            let phaseFor: [Double] = [0, 1.1, 2.2, 3.3, 4.4, 5.5, 6.6, 7.7, 8.8]
+            let basePoints: [(CGFloat, CGFloat)] = [
+                (0, 0), (0.5, 0), (1, 0),
+                (0, 0.5), (0.5, 0.5), (1, 0.5),
+                (0, 1), (0.5, 1), (1, 1),
+            ]
+            let points = basePoints.enumerated().map { i, pt in
+                p(pt.0, pt.1, phase: phaseFor[i])
+            }
+
+            return MeshGradient(
+                width: 3,
+                height: 3,
+                points: points,
+                colors: vertexColors,
+                smoothsColors: true
+            )
+    }
+
+    @ViewBuilder
+    private func mesh(time: TimeInterval, size: CGSize) -> some View {
+        if let gradient = meshGradient(time: time, size: size) {
+            gradient
+        } else {
+            Color.black
+        }
     }
 }

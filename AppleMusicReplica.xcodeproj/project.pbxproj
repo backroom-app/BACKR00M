@@ -7,38 +7,70 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0EB506FC09AF77C5B4AEB3FF /* LNPopupUI in Embed Frameworks */ = {isa = PBXBuildFile; productRef = E178B7B725B569139D95A983 /* LNPopupUI */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		1878F74E082E6C035262969D /* NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA09ED4AA8AB29C2C595FA91 /* NowPlayingView.swift */; };
+		36FB7241C258E36B0A7B6D75 /* ImpressionistPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D1CC65F9E8C57E0486B97AA /* ImpressionistPalette.swift */; };
 		3F91B38F13691833A1C526F5 /* AppleMusicReplicaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 055B1BA73C65D5991920964E /* AppleMusicReplicaApp.swift */; };
 		74A52167B88D51437C67D1B9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FCD240335D6E06DD0682DC0 /* Theme.swift */; };
 		7F4E98DFA98AC64D8A6E1C28 /* PlaceholderViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7120507193140FE6A837247 /* PlaceholderViews.swift */; };
+		85DA3006697D1164232BD89C /* PlaybackState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F370ED91FFF8BF1EC652B9FC /* PlaybackState.swift */; };
 		95B5093D506A336AF27C3CA0 /* AlbumDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07F1919D5482E7CE6670369E /* AlbumDetailView.swift */; };
-		B311FCB8DA9616DD3CEFC0EF /* MiniPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36148DBA4441C63250B680DC /* MiniPlayerView.swift */; };
+		B977112C1A7494A08CAFE752 /* QueueListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4136F99E5E10286DB18DD39 /* QueueListView.swift */; };
 		BFEDBB190B75D3720338FEC1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */; };
+		E83FD834AE57EFABBA59E8DE /* LNPopupUI in Frameworks */ = {isa = PBXBuildFile; productRef = E178B7B725B569139D95A983 /* LNPopupUI */; };
 		E96905AA5B24DDB6CCDAF8AF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F18537BD4A7DE9DCD68EFB8D /* Assets.xcassets */; };
 		F076382494044C2AC901555C /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1782376483DE12700D2D6044 /* Models.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		BF6CBE7FC49D70BB0F213AB8 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				0EB506FC09AF77C5B4AEB3FF /* LNPopupUI in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		055B1BA73C65D5991920964E /* AppleMusicReplicaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicReplicaApp.swift; sourceTree = "<group>"; };
 		07F1919D5482E7CE6670369E /* AlbumDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumDetailView.swift; sourceTree = "<group>"; };
+		0FF1E77C3DF66A7E4F4DA172 /* LNPopupUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LNPopupUI; path = Packages/LNPopupUI; sourceTree = SOURCE_ROOT; };
 		17136BB2A6030728B66CDAD1 /* AppleMusicReplica.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AppleMusicReplica.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1782376483DE12700D2D6044 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		36148DBA4441C63250B680DC /* MiniPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayerView.swift; sourceTree = "<group>"; };
+		7D1CC65F9E8C57E0486B97AA /* ImpressionistPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImpressionistPalette.swift; sourceTree = "<group>"; };
 		7FCD240335D6E06DD0682DC0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		C4136F99E5E10286DB18DD39 /* QueueListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueListView.swift; sourceTree = "<group>"; };
 		CA09ED4AA8AB29C2C595FA91 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
 		D7120507193140FE6A837247 /* PlaceholderViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderViews.swift; sourceTree = "<group>"; };
 		F18537BD4A7DE9DCD68EFB8D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F370ED91FFF8BF1EC652B9FC /* PlaybackState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackState.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		48C55D4D365A053FE719D484 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E83FD834AE57EFABBA59E8DE /* LNPopupUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		1C028400E9EA91D60EBB7FC6 /* Views */ = {
 			isa = PBXGroup;
 			children = (
 				07F1919D5482E7CE6670369E /* AlbumDetailView.swift */,
-				36148DBA4441C63250B680DC /* MiniPlayerView.swift */,
 				CA09ED4AA8AB29C2C595FA91 /* NowPlayingView.swift */,
 				D7120507193140FE6A837247 /* PlaceholderViews.swift */,
+				C4136F99E5E10286DB18DD39 /* QueueListView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -47,8 +79,17 @@
 			isa = PBXGroup;
 			children = (
 				7CE206F6809783E4F0274DCA /* AppleMusicReplica */,
+				6D996CB9FE6DE1757E373CCF /* Packages */,
 				DAC9E401F7BFEEFE76483750 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		6D996CB9FE6DE1757E373CCF /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				0FF1E77C3DF66A7E4F4DA172 /* LNPopupUI */,
+			);
+			path = Packages;
 			sourceTree = "<group>";
 		};
 		7CE206F6809783E4F0274DCA /* AppleMusicReplica */ = {
@@ -57,7 +98,9 @@
 				055B1BA73C65D5991920964E /* AppleMusicReplicaApp.swift */,
 				F18537BD4A7DE9DCD68EFB8D /* Assets.xcassets */,
 				2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */,
+				7D1CC65F9E8C57E0486B97AA /* ImpressionistPalette.swift */,
 				1782376483DE12700D2D6044 /* Models.swift */,
+				F370ED91FFF8BF1EC652B9FC /* PlaybackState.swift */,
 				7FCD240335D6E06DD0682DC0 /* Theme.swift */,
 				1C028400E9EA91D60EBB7FC6 /* Views */,
 			);
@@ -81,6 +124,8 @@
 			buildPhases = (
 				1B4A8B4191B2F8A57E0C2188 /* Sources */,
 				2C8D2AF38BD57F32709A85F6 /* Resources */,
+				48C55D4D365A053FE719D484 /* Frameworks */,
+				BF6CBE7FC49D70BB0F213AB8 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -88,6 +133,7 @@
 			);
 			name = AppleMusicReplica;
 			packageProductDependencies = (
+				E178B7B725B569139D95A983 /* LNPopupUI */,
 			);
 			productName = AppleMusicReplica;
 			productReference = 17136BB2A6030728B66CDAD1 /* AppleMusicReplica.app */;
@@ -102,6 +148,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					2727EF2235FFED96276C2F1C = {
+						DevelopmentTeam = LZ47QLAB4J;
+					};
 				};
 			};
 			buildConfigurationList = 8FB565F022B681FE1E7B9EA3 /* Build configuration list for PBXProject "AppleMusicReplica" */;
@@ -113,6 +162,9 @@
 			);
 			mainGroup = 31708F85B961F9EB9F0FCC1C;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				82E594BDB48D3D91A5B4FF94 /* XCLocalSwiftPackageReference "Packages/LNPopupUI" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DAC9E401F7BFEEFE76483750 /* Products */;
 			projectDirPath = "";
@@ -142,10 +194,12 @@
 				95B5093D506A336AF27C3CA0 /* AlbumDetailView.swift in Sources */,
 				3F91B38F13691833A1C526F5 /* AppleMusicReplicaApp.swift in Sources */,
 				BFEDBB190B75D3720338FEC1 /* ContentView.swift in Sources */,
-				B311FCB8DA9616DD3CEFC0EF /* MiniPlayerView.swift in Sources */,
+				36FB7241C258E36B0A7B6D75 /* ImpressionistPalette.swift in Sources */,
 				F076382494044C2AC901555C /* Models.swift in Sources */,
 				1878F74E082E6C035262969D /* NowPlayingView.swift in Sources */,
 				7F4E98DFA98AC64D8A6E1C28 /* PlaceholderViews.swift in Sources */,
+				85DA3006697D1164232BD89C /* PlaybackState.swift in Sources */,
+				B977112C1A7494A08CAFE752 /* QueueListView.swift in Sources */,
 				74A52167B88D51437C67D1B9 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -186,9 +240,11 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = LZ47QLAB4J;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -244,9 +300,11 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = LZ47QLAB4J;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -338,6 +396,20 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		82E594BDB48D3D91A5B4FF94 /* XCLocalSwiftPackageReference "Packages/LNPopupUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LNPopupUI;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E178B7B725B569139D95A983 /* LNPopupUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LNPopupUI;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 2D0376658C7C7DCC65E3FE9B /* Project object */;
 }

@@ -9,12 +9,25 @@ settings:
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: LZ47QLAB4J
+    CODE_SIGN_IDENTITY: "Apple Development"
+packages:
+  # Vendored verbatim from the exact versions Xcode resolved (LNPopupUI 4.x,
+  # LNPopupController 4.5.9, LNSwiftUIUtils 1.1.5, LNSystemMarqueeLabel).
+  # Their Package.swift files are patched only to resolve each other via
+  # local paths — source code is byte-identical to the SPM checkouts.
+  LNPopupUI:
+    path: Packages/LNPopupUI
 targets:
   AppleMusicReplica:
     type: application
     platform: iOS
     sources:
       - AppleMusicReplica
+    dependencies:
+      - package: LNPopupUI
+        product: LNPopupUI
+        embed: true   # required — without this dyld kills the app at launch
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica
