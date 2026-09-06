@@ -8,6 +8,12 @@ import SwiftUI
 // regardless of the string displayed.
 struct AlbumDetailView: View {
     let album: Album
+    /// Called by the Play/Shuffle pills and on row taps — bound to the
+    /// backend player by the presenting screen. Row taps pass the tapped
+    /// song's `backendIndex` (its position in the source track list).
+    var onPlay: (() -> Void)? = nil
+    var onShuffle: (() -> Void)? = nil
+    var onSelectSong: ((Int) -> Void)? = nil
     // Deletable copy: swipe-to-delete removes rows from here.
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
@@ -17,8 +23,14 @@ struct AlbumDetailView: View {
     @State private var artScale: CGFloat = 1
     @State private var artRestOffset: CGFloat?
 
-    init(album: Album) {
+    init(album: Album,
+         onPlay: (() -> Void)? = nil,
+         onShuffle: (() -> Void)? = nil,
+         onSelectSong: ((Int) -> Void)? = nil) {
         self.album = album
+        self.onPlay = onPlay
+        self.onShuffle = onShuffle
+        self.onSelectSong = onSelectSong
         _songs = State(initialValue: album.songs)
     }
 
@@ -123,8 +135,8 @@ struct AlbumDetailView: View {
 
             // gap metadata box bottom(461) -> pill top(479) = 18
             HStack(spacing: 16) {
-                ActionPill(icon: "play.fill", title: "Play")
-                ActionPill(icon: "shuffle", title: "Shuffle")
+                ActionPill(icon: "play.fill", title: "Play") { onPlay?() }
+                ActionPill(icon: "shuffle", title: "Shuffle") { onShuffle?() }
             }
             .padding(.top, 18)
             .padding(.horizontal, 20)
@@ -138,14 +150,23 @@ struct AlbumDetailView: View {
     }
 
     private var artwork: some View {
-        Image("CoverArt")
-            .resizable()
-            .aspectRatio(contentMode: .fill)
-            .frame(width: 254, height: 254) // trace 204,345 762x762 rx30 -> 254, rx 10
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
-            .scaleEffect(x: artScale, y: artScale)
-            .animation(.spring(response: 0.35, dampingFraction: 0.72), value: artScale)
+        Group {
+            if let url = album.artworkURL {
+                // real cover (local file or catalog URL)
+                ArtworkView(url: url, size: 254)
+            } else {
+                // bundled sample art (previews only)
+                Image("CoverArt")
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 254, height: 254)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+        }
+        // trace 204,345 762x762 rx30 -> 254, rx 10
+        .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
+        .scaleEffect(x: artScale, y: artScale)
+        .animation(.spring(response: 0.35, dampingFraction: 0.72), value: artScale)
     }
 
     // MARK: - sections
@@ -157,10 +178,17 @@ struct AlbumDetailView: View {
     private var flatSection: some View {
         Section {
             ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                SongRow(
-                    song: song,
-                    dividerStyle: index == songs.count - 1 ? .full : .indented
-                )
+                Button {
+                    if let backendIndex = song.backendIndex {
+                        onSelectSong?(backendIndex)
+                    }
+                } label: {
+                    SongRow(
+                        song: song,
+                        dividerStyle: index == songs.count - 1 ? .full : .indented
+                    )
+                }
+                .buttonStyle(.plain)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -192,11 +220,18 @@ struct AlbumDetailView: View {
 
             ForEach(Array(group.songs.enumerated()), id: \.element.id) { index, song in
                 // gap header box bottom(586.33) -> first song box top(622.67) = 36.33
-                SongRow(
-                    song: song,
-                    firstInDisc: index == 0,
-                    dividerStyle: isLastRowOverall(group, index: index) ? .full : .indented
-                )
+                Button {
+                    if let backendIndex = song.backendIndex {
+                        onSelectSong?(backendIndex)
+                    }
+                } label: {
+                    SongRow(
+                        song: song,
+                        firstInDisc: index == 0,
+                        dividerStyle: isLastRowOverall(group, index: index) ? .full : .indented
+                    )
+                }
+                .buttonStyle(.plain)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -241,19 +276,23 @@ extension View {
 private struct ActionPill: View {
     let icon: String
     let title: String
+    let action: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold)) // trace play 11.67x13, shuffle 18x14.33
-            Text(title)
-                .font(.system(size: 17.5, weight: .semibold)) // solved 17.53–17.95
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .semibold)) // trace play 11.67x13, shuffle 18x14.33
+                Text(title)
+                    .font(.system(size: 17.5, weight: .semibold)) // solved 17.53–17.95
+            }
+            .foregroundStyle(Palette.pillIcon)
+            .frame(maxWidth: .infinity)
+            .frame(height: 48) // trace BG 501x144 rx72 -> 167x48 rx24
+            .background(Palette.controlBackground)
+            .clipShape(Capsule())
         }
-        .foregroundStyle(Palette.pillIcon)
-        .frame(maxWidth: .infinity)
-        .frame(height: 48) // trace BG 501x144 rx72 -> 167x48 rx24
-        .background(Palette.controlBackground)
-        .clipShape(Capsule())
+        .buttonStyle(.plain)
     }
 }
 

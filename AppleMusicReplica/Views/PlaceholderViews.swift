@@ -13,15 +13,8 @@ import SwiftUI
 // Files app (On My iPhone → Music), parsed from their real tags. Tap a tile
 // to play the album.
 struct LibraryView: View {
-    // iOS 26-style minimize: the top bar (large "Library" title + trailing
-    // buttons) stays pinned while the user is at the top of the list, then
-    // slides away as soon as the list scrolls down so content gets the full
-    // viewport — exactly what Apple Music does. (toolbarMinimizeBehavior(.onScrollDown)
-    // is an iOS 27 API and is absent from the 26.x SDK, so this is reproduced
-    // from the scroll offset: bar hides after scrolling ~90pt, returns on any
-    // upward scroll or when dragged back to the top.)
-    @State private var navBarHidden = false
-    @State private var baseOffset: CGFloat?
+    // The large "Library" title + trailing buttons stay pinned permanently
+    // (no scroll-triggered hiding/fading — kept always visible by design).
     @State private var showSettings = false
     @StateObject private var library = MediaLibrary.shared
     @Environment(\.scenePhase) private var scenePhase
@@ -52,32 +45,6 @@ struct LibraryView: View {
             }
             .navigationTitle("Library")
             .navigationBarTitleDisplayMode(.large)
-            .toolbar(navBarHidden ? .hidden : .visible, for: .navigationBar)
-            .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentOffset.y
-            } action: { old, new in
-                guard let base = baseOffset else {
-                    baseOffset = new
-                    return
-                }
-                let delta = new - old
-                if navBarHidden {
-                    // any upward scroll — or an over-pull at the very top —
-                    // brings the bar back
-                    if delta < -0.5 {
-                        navBarHidden = false
-                    }
-                } else {
-                    // base keeps trailing the top-most offset reached, so the
-                    // "distance scrolled" is inset-agnostic (the inset changes
-                    // when the bar appears/disappears)
-                    if new < base { baseOffset = new }
-                    if delta > 0.5, new - base > 90 {
-                        navBarHidden = true
-                    }
-                }
-            }
-            .animation(.easeOut(duration: 0.22), value: navBarHidden)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     // plain 3-dot glyph — NO circle (trace shows bare ellipsis)
@@ -260,81 +227,202 @@ struct RadioView: View {
     }
 }
 
-// MARK: - Search (Apple Music catalog via the backend)
+// MARK: - Search (local library DB + Apple Music catalog)
 
 struct SearchView: View {
+    private enum Scope: String, CaseIterable, Identifiable {
+        case library = "Library"
+        case appleMusic = "Apple Music"
+        var id: String { rawValue }
+    }
+
+    @State private var scope: Scope = .library
     @State private var query = ""
+
+    // Catalog (Apple Music scope) state
     @State private var songs: [MediaItem] = []
     @State private var albums: [AlbumRecord] = []
-    @State private var statusText = "Search Apple Music above."
+    @State private var statusText = ""
     @State private var isSearching = false
     @ObservedObject private var session = MusicBackend.shared.session
+    // Local-library search state (results computed live from the DB)
+    @ObservedObject private var index = LocalSearchIndex.shared
+    @State private var localSongs: [MediaItem] = []
+    @State private var localAlbums: [LocalAlbum] = []
 
     var body: some View {
         NavigationStack {
             List {
-                if isSearching {
-                    ProgressView().frame(maxWidth: .infinity)
-                }
-                if !songs.isEmpty {
-                    Section("Songs") {
-                        ForEach(songs) { song in
-                            Button {
-                                play(song)
-                            } label: {
-                                HStack(spacing: 12) {
-                                    ArtworkView(url: song.artworkURL, size: 40)
-                                    VStack(alignment: .leading) {
-                                        Text(song.title).foregroundStyle(.white)
-                                        Text(song.artistName)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "play")
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                            .buttonStyle(.plain)
+                Section {
+                    Picker("Search in", selection: $scope) {
+                        ForEach(Scope.allCases) { scope in
+                            Text(scope.rawValue).tag(scope)
                         }
                     }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
-                if !albums.isEmpty {
-                    Section("Albums") {
-                        ForEach(albums) { album in
-                            NavigationLink {
-                                CatalogAlbumDetail(albumID: album.id)
-                            } label: {
-                                HStack(spacing: 12) {
-                                    ArtworkView(url: album.artworkURL, size: 40)
-                                    VStack(alignment: .leading) {
-                                        Text(album.title).foregroundStyle(.white)
-                                        Text(album.artistName)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if !statusText.isEmpty {
-                    Section {
-                        Text(statusText)
-                            .font(.footnote)
-                            .foregroundStyle(session.state == .authorized ? Color.secondary : Color.orange)
-                    }
+                .listRowBackground(Color.clear)
+
+                switch scope {
+                case .library: localContent
+                case .appleMusic: catalogContent
                 }
             }
             .scrollContentBackground(.hidden)
             .navigationTitle("Search")
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
-                        prompt: "Artists, Songs, Albums")
-            .onSubmit(of: .search) { runSearch() }
+                        prompt: scope == .library ? "Your Library" : "Artists, Songs, Albums")
+            .onChange(of: query) { _, newValue in
+                if scope == .library { updateLocalResults(newValue) }
+            }
+            .onChange(of: scope) { _, newScope in
+                if newScope == .library { updateLocalResults(query) }
+            }
+            .onSubmit(of: .search) {
+                if scope == .appleMusic { runCatalogSearch() }
+            }
         }
     }
 
-    private func play(_ song: MediaItem) {
+    // MARK: Library scope — instant results from the launch-built DB
+
+    @ViewBuilder
+    private var localContent: some View {
+        if query.trimmingCharacters(in: .whitespaces).isEmpty {
+            Section {
+                Text(index.songs.isEmpty
+                     ? "Your library is empty — drop music into the app folder in the Files app."
+                     : "Start typing — \(index.albums.count) album(s), \(index.songs.count) song(s) indexed.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        } else {
+            if !localAlbums.isEmpty {
+                Section("Albums") {
+                    ForEach(localAlbums) { album in
+                        NavigationLink {
+                            LocalAlbumView(album: album)
+                        } label: {
+                            resultRow(artworkURL: album.artworkURL,
+                                      title: album.title,
+                                      subtitle: album.artistName)
+                        }
+                    }
+                }
+            }
+            if !localSongs.isEmpty {
+                Section("Songs") {
+                    ForEach(localSongs) { song in
+                        Button {
+                            playLocal(song)
+                        } label: {
+                            resultRow(artworkURL: song.artworkURL,
+                                      title: song.title,
+                                      subtitle: [song.artistName, song.albumTitle]
+                                        .compactMap { $0 }
+                                        .filter { !$0.isEmpty }
+                                        .joined(separator: " — "))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            if localSongs.isEmpty && localAlbums.isEmpty {
+                Section {
+                    Text("No matches in your library.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func updateLocalResults(_ text: String) {
+        let hits = index.search(text)
+        localAlbums = hits.albums
+        localSongs = hits.songs
+    }
+
+    private func playLocal(_ song: MediaItem) {
+        let albumTracks = index.albums
+            .first { $0.tracks.contains { $0.id == song.id } }?.tracks
+        Task {
+            do {
+                try await MusicBackend.shared.player.play(song, queue: albumTracks ?? [song])
+            } catch {
+                statusText = (error as? PlaybackCoordinator.PlaybackError)?.reason
+                    ?? error.localizedDescription
+            }
+        }
+    }
+
+    // MARK: Apple Music scope
+
+    @ViewBuilder
+    private var catalogContent: some View {
+        if isSearching {
+            ProgressView().frame(maxWidth: .infinity)
+        }
+        if !songs.isEmpty {
+            Section("Songs") {
+                ForEach(songs) { song in
+                    Button {
+                        playCatalog(song)
+                    } label: {
+                        resultRow(artworkURL: song.artworkURL,
+                                  title: song.title,
+                                  subtitle: song.artistName)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        if !albums.isEmpty {
+            Section("Albums") {
+                ForEach(albums) { album in
+                    NavigationLink {
+                        CatalogAlbumDetail(albumID: album.id)
+                    } label: {
+                        resultRow(artworkURL: album.artworkURL,
+                                  title: album.title,
+                                  subtitle: album.artistName)
+                    }
+                }
+            }
+        }
+        if !statusText.isEmpty {
+            Section {
+                Text(statusText)
+                    .font(.footnote)
+                    .foregroundStyle(session.state == .authorized ? Color.secondary : Color.orange)
+            }
+        }
+        if !isSearching && songs.isEmpty && albums.isEmpty && statusText.isEmpty {
+            Section {
+                Text("Search Apple Music for artists, songs and albums.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func resultRow(artworkURL: URL?, title: String, subtitle: String) -> some View {
+        HStack(spacing: 12) {
+            ArtworkView(url: artworkURL, size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private func playCatalog(_ song: MediaItem) {
         Task {
             do {
                 try await MusicBackend.shared.player.play(song)
@@ -345,7 +433,7 @@ struct SearchView: View {
         }
     }
 
-    private func runSearch() {
+    private func runCatalogSearch() {
         guard !query.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         Task {
             isSearching = true
@@ -360,25 +448,32 @@ struct SearchView: View {
                 albums = []
                 statusText = session.state == .authorized
                     ? "Search failed: \(error.localizedDescription)"
-                    : "Authorize Apple Music access in Settings to search the catalog."
+                    : "Apple Music search needs the MusicKit entitlement (paid Apple Developer account)."
             }
         }
     }
 }
 
-/// Pushes the album's full track list once the catalog album is loaded.
+/// Pushes the traced album detail once the catalog album is loaded.
 private struct CatalogAlbumDetail: View {
     let albumID: String
     @State private var album: AlbumRecord?
     @State private var failed = false
+    @ObservedObject private var player = MusicBackend.shared.player
 
     var body: some View {
         Group {
-            if let album {
-                AlbumSongsView(title: album.title,
-                               artistName: album.artistName,
-                               artworkURL: album.artworkURL,
-                               tracks: album.tracks)
+            if let album, !album.tracks.isEmpty {
+                let display = AlbumPresentation.makeAlbum(title: album.title,
+                                                          artists: album.artistName,
+                                                          artworkURL: album.artworkURL,
+                                                          tracks: album.tracks)
+                AlbumDetailView(
+                    album: display,
+                    onPlay: { start(album.tracks, shuffled: false) },
+                    onShuffle: { start(album.tracks, shuffled: true) },
+                    onSelectSong: { index in playAt(album.tracks, index) }
+                )
             } else if failed {
                 ContentUnavailableView("Couldn't load album", systemImage: "exclamationmark.triangle")
             } else {
@@ -392,5 +487,17 @@ private struct CatalogAlbumDetail: View {
                 failed = true
             }
         }
+    }
+
+    private func start(_ tracks: [MediaItem], shuffled: Bool) {
+        guard !tracks.isEmpty else { return }
+        if shuffled && !player.isShuffled { player.toggleShuffle() }
+        let first = shuffled ? Int.random(in: 0..<tracks.count) : 0
+        Task { try? await player.play(tracks[first], queue: tracks) }
+    }
+
+    private func playAt(_ tracks: [MediaItem], _ index: Int) {
+        guard tracks.indices.contains(index) else { return }
+        Task { try? await player.play(tracks[index], queue: tracks) }
     }
 }

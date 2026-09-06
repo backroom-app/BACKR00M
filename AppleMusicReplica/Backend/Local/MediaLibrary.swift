@@ -41,6 +41,9 @@ final class MediaLibrary: ObservableObject {
         defer { isScanning = false }
         let tracks = await LocalLibrary.scan()
         albums = Self.group(intoAlbums: tracks)
+        // Keep the instant-search database in lockstep with every scan
+        // (regenerated from scratch on every launch via warmUp).
+        LocalSearchIndex.shared.rebuild(albums: albums)
         print("[MediaLibrary] scan finished: \(tracks.count) track(s) -> \(albums.count) album(s)")
     }
 

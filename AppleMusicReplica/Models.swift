@@ -5,6 +5,10 @@ struct Song: Identifiable, Hashable {
     let number: Int
     let title: String
     let durationSeconds: Int
+    /// Index of this song inside its source album/queue (set by
+    /// AlbumPresentation when building from backend MediaItems) so the traced
+    /// UI can map a tapped row back to a playable track.
+    var backendIndex: Int? = nil
     /// Disc number from the file's metadata tag. `nil` = the file carries no
     /// disc tag — albums whose songs are all `nil` render as a flat list with
     /// no "Disc N" headers (Apple's rule: headers appear only when the
@@ -21,6 +25,9 @@ struct Album: Identifiable {
     let artists: String
     let metadata: String
     let songs: [Song]
+    /// Real cover art (local file URL or catalog URL). `nil` falls back to
+    /// the bundled "CoverArt" asset used by the samples/previews.
+    var artworkURL: URL? = nil
 
     var footerText: String {
         let count = songs.count

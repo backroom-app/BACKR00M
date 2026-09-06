@@ -1,115 +1,44 @@
 import SwiftUI
 
-// Placeholder-but-functional views over the backend. Ugly on purpose — these
-// prove the backend (local library, catalog, playback, Last.fm) end to end and
-// get replaced by the real design later.
+// Backend-bound presentation glue: the traced AlbumDetailView and the cover
+// artwork helpers, plus the Last.fm settings screen. The Now Playing /
+// album screens are the traced designs (AlbumDetailView, NowPlayingView)
+// fed with real MediaItems via AlbumPresentation.
 
-// MARK: - Album detail (works for local albums AND catalog lookups)
-
-struct AlbumSongsView: View {
-    let title: String
-    let artistName: String
-    let artworkURL: URL?
-    let tracks: [MediaItem]
-
-    @ObservedObject private var player = MusicBackend.shared.player
-    @State private var playbackError: String?
-
-    var body: some View {
-        List {
-            Section {
-                VStack(spacing: 8) {
-                    ArtworkView(url: artworkURL, size: 220)
-                    Text(title).font(.title3.bold()).foregroundStyle(.white)
-                    Text(artistName).foregroundStyle(.secondary)
-                    Button {
-                        guard let first = tracks.first else { return }
-                        play(first)
-                    } label: {
-                        Label("Play Album", systemImage: "play.fill")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Palette.pillIcon)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-            }
-            .listRowBackground(Color.clear)
-
-            Section("Tracks") {
-                ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
-                    Button {
-                        play(track)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Text("\(track.trackNumber ?? index + 1)")
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                                .frame(width: 28, alignment: .leading)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(track.title).foregroundStyle(.white)
-                                if !track.artistName.isEmpty {
-                                    Text(track.artistName).font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                            Spacer()
-                            Text(track.duration.map(Self.clock) ?? "")
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                            Image(systemName: player.currentTrack?.id == track.id
-                                  ? (player.isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
-                                  : "play")
-                                .foregroundStyle(player.currentTrack?.id == track.id
-                                                 ? Palette.pillIcon : .secondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .navigationBarTitleDisplayMode(.inline)
-        .alert("Playback failed", isPresented: Binding(
-            get: { playbackError != nil },
-            set: { if !$0 { playbackError = nil } }
-        )) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(playbackError ?? "")
-        }
-    }
-
-    private func play(_ track: MediaItem) {
-        Task {
-            do {
-                try await player.play(track, queue: tracks)
-            } catch {
-                playbackError = (error as? PlaybackCoordinator.PlaybackError)?.reason
-                    ?? error.localizedDescription
-            }
-        }
-    }
-
-    static func clock(_ seconds: TimeInterval) -> String {
-        let total = Int(seconds.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
-}
+// MARK: - Local album → traced album detail
 
 struct LocalAlbumView: View {
     let album: LocalAlbum
+    @ObservedObject private var player = MusicBackend.shared.player
 
     var body: some View {
-        AlbumSongsView(title: album.title,
-                       artistName: album.artistName,
-                       artworkURL: album.artworkURL,
-                       tracks: album.tracks)
+        let tracks = album.tracks
+        let display = AlbumPresentation.makeAlbum(title: album.title,
+                                                  artists: album.artistName,
+                                                  artworkURL: album.artworkURL,
+                                                  tracks: tracks)
+        AlbumDetailView(
+            album: display,
+            onPlay: { start(tracks, shuffled: false) },
+            onShuffle: { start(tracks, shuffled: true) },
+            onSelectSong: { index in playAt(tracks, index) }
+        )
+    }
+
+    private func start(_ tracks: [MediaItem], shuffled: Bool) {
+        guard !tracks.isEmpty else { return }
+        if shuffled && !player.isShuffled { player.toggleShuffle() }
+        let first = shuffled ? Int.random(in: 0..<tracks.count) : 0
+        Task { try? await player.play(tracks[first], queue: tracks) }
+    }
+
+    private func playAt(_ tracks: [MediaItem], _ index: Int) {
+        guard tracks.indices.contains(index) else { return }
+        Task { try? await player.play(tracks[index], queue: tracks) }
     }
 }
 
-// MARK: - Square artwork with a dark placeholder
+// MARK: - Square cover artwork (file URL or remote catalog art)
 
 struct ArtworkView: View {
     let url: URL?
@@ -142,6 +71,33 @@ struct ArtworkView: View {
             .overlay(Image(systemName: "music.note")
                 .font(.system(size: size * 0.3))
                 .foregroundStyle(.white.opacity(0.4)))
+    }
+}
+
+/// Loads a track's cover art into a UIImage (for places that need one — the
+/// popup bar item, the Now Playing palette background). File URLs load
+/// synchronously; remote catalog URLs fetch over the network. Cached per URL.
+@MainActor
+enum ArtworkLoader {
+    private static var cache: [String: UIImage] = [:]
+
+    static func uiImage(from url: URL?) async -> UIImage? {
+        guard let url else { return nil }
+        let key = url.absoluteString
+        if let cached = cache[key] { return cached }
+        var image: UIImage?
+        if url.isFileURL {
+            image = UIImage(contentsOfFile: url.path)
+        } else if let (data, _) = try? await URLSession.shared.data(from: url) {
+            image = UIImage(data: data)
+        }
+        if let image { cache[key] = image }
+        return image
+    }
+
+    /// Placeholder glyph used before artwork loads (SF Symbol as an image).
+    static var notePlaceholder: UIImage {
+        UIImage(systemName: "music.note")?.withTintColor(.white) ?? UIImage()
     }
 }
 

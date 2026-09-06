@@ -7,7 +7,14 @@ import SwiftUI
 struct NowPlayingView: View {
     let song: Song
     let artists: String
-    @ObservedObject var playback: PlaybackState
+    /// Real cover art (local file URL or catalog URL); nil = bundled asset.
+    var artworkURL: URL? = nil
+    /// Live backend state + controls (PlaybackCoordinator) — the traced
+    /// screen no longer owns an ObservableObject.
+    var isPlaying = true
+    var onTogglePlay: () -> Void = {}
+    var onNext: () -> Void = {}
+    var onPrevious: () -> Void = {}
     let isOpen: Bool // drives marquee reset: bumping restarts the 4s rest delay
 
     @State private var playProgress: CGFloat = 0.2
@@ -30,20 +37,26 @@ struct NowPlayingView: View {
 
             // gap dragBar.bottom(58) -> art.top(138.33) = 80.33
             // album art box: 211,415 748x748 -> 249.33pt; playing expands to 342pt (visual only)
-            Image("CoverArt")
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: 249.33, height: 249.33)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
+            Group {
+                if let artworkURL {
+                    ArtworkView(url: artworkURL, size: 249.33)
+                } else {
+                    Image("CoverArt")
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 249.33, height: 249.33)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+            }
+            .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
                 // ONE scaleEffect only: nested scale effects multiply — with the
                 // play-zoom (342/249.33) stacked on the queue shrink (72/249.33)
                 // the art rendered ~99pt wide in queue state and overlapped the
                 // header text.
                 .scaleEffect(showQueue
                              ? 72.0 / 249.33
-                             : (playback.isPlaying ? 342.0 / 249.33 : 1))
-                .animation(spring, value: playback.isPlaying)
+                             : (isPlaying ? 342.0 / 249.33 : 1))
+                .animation(spring, value: isPlaying)
                 // Queue state: the big art shrinks to 72pt and flies up-left into
                 // the compact header slot (32..104 x, 79..151 y). Layout slot is
                 // reserved so nothing below ever moves. Centers: big (195, 263),
@@ -148,7 +161,7 @@ struct NowPlayingView: View {
             // transport boxes: backward 205,1908 119x68 | play 543,1890 95x107 | forward 846,1908 119x68
             // box gaps: 73 / 69.33; backward+forward centers sit 0.5pt above play center
             HStack(spacing: 0) {
-                Button(action: {}) {
+                Button(action: onPrevious) {
                     Image(systemName: "backward.fill")
                         .font(.system(size: 29.9))
                         .frame(width: 39.7, height: 22.7)
@@ -156,16 +169,14 @@ struct NowPlayingView: View {
                 .buttonStyle(.plain)
                 .offset(y: -0.5)
                 .padding(.trailing, 73)
-                Button(action: {
-                    withAnimation(spring) { playback.isPlaying.toggle() }
-                }) {
-                    Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
+                Button(action: onTogglePlay) {
+                    Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                         .font(.system(size: 44.1))
                         .frame(width: 31.7, height: 35.7)
                 }
                 .buttonStyle(.plain)
                 .padding(.trailing, 69.33)
-                Button(action: {}) {
+                Button(action: onNext) {
                     Image(systemName: "forward.fill")
                         .font(.system(size: 29.9))
                         .frame(width: 39.7, height: 22.7)
@@ -247,7 +258,7 @@ struct NowPlayingView: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
         .background {
-            AnimatedArtworkBackground(artworkName: song.artworkName)
+            AnimatedArtworkBackground(artworkURL: artworkURL, fallbackName: song.artworkName)
         }
         // Queue state (Frame 3): only the CHANGED elements live here — header
         // texts/circles, mode pills, empty-queue text. The playback bar, times,
@@ -402,19 +413,43 @@ private struct MarqueeWidthKey: PreferenceKey {
 // genuine darkening multiply — no .screen/.plusLighter anywhere, since those
 // can only brighten and would lift a dark palette into a milky gradient.
 struct AnimatedArtworkBackground: View {
-    let artworkName: String
+    /// Real cover art; nil falls back to `fallbackName` (bundled asset).
+    let artworkURL: URL?
+    var fallbackName: String = ""
 
-    // Extract per artwork, cached; the pipeline is deterministic (seeded RNG)
-    // so the same cover always yields the same palette.
-    private static var cache: [String: ImpressionistPaletteResult] = [:]
+    @State private var uiImage: UIImage?
+    private static var imageCache: [String: UIImage] = [:]
+    private static var paletteCache: [String: ImpressionistPaletteResult] = [:]
 
-    private static func palette(for name: String) -> ImpressionistPaletteResult? {
-        if let cached = cache[name] { return cached }
-        guard let uiImage = UIImage(named: name),
-              let cgImage = uiImage.cgImage else { return nil }
+    private var cacheKey: String { artworkURL?.absoluteString ?? fallbackName }
+
+    private func palette() -> ImpressionistPaletteResult? {
+        guard let cgImage = uiImage?.cgImage else { return nil }
+        let key = cacheKey
+        if let cached = Self.paletteCache[key] { return cached }
         let result = ImpressionistPalette.palette(from: cgImage, clusterCount: 5, intent: .accent)
-        cache[name] = result
+        Self.paletteCache[key] = result
         return result
+    }
+
+    private func loadImage() async {
+        guard uiImage == nil, !cacheKey.isEmpty else { return }
+        if let cached = Self.imageCache[cacheKey] { uiImage = cached; return }
+        var image: UIImage?
+        if let url = artworkURL {
+            if url.isFileURL {
+                image = UIImage(contentsOfFile: url.path)
+            } else if let (data, _) = try? await URLSession.shared.data(from: url) {
+                image = UIImage(data: data)
+            }
+        }
+        if image == nil, !fallbackName.isEmpty {
+            image = UIImage(named: fallbackName)
+        }
+        if let image {
+            Self.imageCache[cacheKey] = image
+            uiImage = image
+        }
     }
 
     var body: some View {
@@ -429,6 +464,7 @@ struct AnimatedArtworkBackground: View {
         }
         .ignoresSafeArea()
         .drawingGroup()
+        .task(id: cacheKey) { await loadImage() }
     }
 
     // MARK: - color helpers
@@ -455,7 +491,7 @@ struct AnimatedArtworkBackground: View {
     // MARK: - mesh
 
     private func meshGradient(time: TimeInterval, size: CGSize) -> MeshGradient? {
-        guard let palette = Self.palette(for: artworkName) else { return nil }
+        guard let palette = palette() else { return nil }
         let isDark = palette.paletteIsDark
         let accents = palette.palette
         let theme = palette.themeColor

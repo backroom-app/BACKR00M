@@ -12,9 +12,10 @@ struct ContentView: View {
     @State private var selection: AppTab = .library
 
     // LNPopupUI state: the mini-player bar only exists while a REAL track is
-    // loaded on the backend player — the old placeholder/sample song is gone.
-    // Bar presence and contents are driven entirely by PlaybackCoordinator.
+    // loaded on the backend player. Bar presence and contents are driven
+    // entirely by PlaybackCoordinator.
     @State private var isPopupOpen = false
+    @State private var barArt: UIImage?
     @ObservedObject private var player = MusicBackend.shared.player
     @Environment(\.scenePhase) private var scenePhase
 
@@ -49,6 +50,11 @@ struct ContentView: View {
                 Task { await MusicBackend.shared.scrobbleService.flushCache() }
             }
         }
+        .task(id: player.currentTrack?.id) {
+            // Cover art for the popup bar items (real artwork from the file's
+            // own tags or the catalog — no more stock glyph).
+            barArt = await ArtworkLoader.uiImage(from: player.currentTrack?.artworkURL)
+        }
         .popup(
             isBarPresented: Binding(
                 get: { player.currentTrack != nil },
@@ -57,10 +63,23 @@ struct ContentView: View {
             isPopupOpen: $isPopupOpen
         ) {
             if let track = player.currentTrack {
-                BackendPlayerView(track: track)
-                    .popupItems(selection: queueIndex) {
-                        player.queue.indices.map { popupItem(at: $0) }
-                    }
+                // The traced Now Playing screen, fed with the real backend
+                // track + controls.
+                let index = player.queuePosition
+                let song = AlbumPresentation.makeSong(from: track, index: index)
+                NowPlayingView(
+                    song: song,
+                    artists: subtitle(for: track),
+                    artworkURL: track.artworkURL,
+                    isPlaying: player.isPlaying,
+                    onTogglePlay: { player.togglePlayPause() },
+                    onNext: { player.skipToNext() },
+                    onPrevious: { player.skipToPrevious() },
+                    isOpen: isPopupOpen
+                )
+                .popupItems(selection: queueIndex) {
+                    player.queue.indices.map { popupItem(at: $0) }
+                }
             } else {
                 Color.black
             }
@@ -87,8 +106,8 @@ struct ContentView: View {
         return PopupItem(
             id: index,
             title: track.title,
-            subtitle: track.artistName,
-            image: Image(systemName: "music.note"),
+            subtitle: subtitle(for: track),
+            image: Image(uiImage: barArt ?? ArtworkLoader.notePlaceholder),
             progress: player.duration > 0 ? Float(player.currentTime / player.duration) : 0
         ) {
             ToolbarItemGroup(placement: .popupBar) {
@@ -104,103 +123,14 @@ struct ContentView: View {
             }
         }
     }
-}
 
-// MARK: - Minimal full-screen player over the backend player
-//
-// Functional stand-in (replaces the old sample-album Now Playing view): real
-// artwork/title/artist from the playing MediaItem, a seek bar, and transport
-// controls bound to PlaybackCoordinator. The traced design can be dropped in
-// here later without touching the backend.
-private struct BackendPlayerView: View {
-    let track: MediaItem
-    @ObservedObject private var player = MusicBackend.shared.player
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Spacer()
-            ArtworkView(url: track.artworkURL, size: 320)
-                .shadow(color: .black.opacity(0.6), radius: 18, y: 6)
-            Text(track.title)
-                .font(.title2.bold())
-                .foregroundStyle(.white)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-                .padding(.top, 30)
-            Text(track.artistName.isEmpty ? "—" : track.artistName)
-                .font(.title3)
-                .foregroundStyle(.secondary)
-                .padding(.top, 6)
-            Spacer()
-            progressControls
-            Spacer()
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black)
-        .padding(.horizontal, 24)
-    }
-
-    private var progressControls: some View {
-        VStack(spacing: 10) {
-            Slider(
-                value: Binding(
-                    get: { player.duration > 0 ? player.currentTime : 0 },
-                    set: { player.seek(to: $0) }
-                ),
-                in: 0...max(player.duration, 0.01)
-            )
-            .tint(Palette.pillIcon)
-
-            HStack {
-                Text(clock(player.currentTime))
-                Spacer()
-                Text(clock(player.duration))
-            }
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
-
-            HStack(spacing: 44) {
-                Button { player.toggleRepeat() } label: {
-                    Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat")
-                        .foregroundStyle(player.repeatMode != .off ? Palette.pillIcon : .secondary)
-                }
-                .frame(width: 44, height: 44)
-
-                Button { player.skipToPrevious() } label: {
-                    Image(systemName: "backward.fill")
-                        .font(.system(size: 26))
-                        .foregroundStyle(.white)
-                }
-                .frame(width: 60, height: 60)
-
-                Button { player.togglePlayPause() } label: {
-                    Image(systemName: player.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.system(size: 72))
-                        .foregroundStyle(.white)
-                }
-
-                Button { player.skipToNext() } label: {
-                    Image(systemName: "forward.fill")
-                        .font(.system(size: 26))
-                        .foregroundStyle(.white)
-                }
-                .frame(width: 60, height: 60)
-
-                Button { player.toggleShuffle() } label: {
-                    Image(systemName: "shuffle")
-                        .foregroundStyle(player.isShuffled ? Palette.pillIcon : .secondary)
-                }
-                .frame(width: 44, height: 44)
-            }
-            .padding(.top, 10)
-        }
-    }
-
-    private func clock(_ seconds: TimeInterval) -> String {
-        let total = Int(seconds.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
+    private func subtitle(for track: MediaItem) -> String {
+        if !track.artistName.isEmpty { return track.artistName }
+        if let albumArtist = track.albumArtistName, !albumArtist.isEmpty { return albumArtist }
+        return track.albumTitle ?? ""
     }
 }
+
 
 #Preview {
     ContentView()
