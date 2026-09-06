@@ -33,7 +33,8 @@ struct LibraryView: View {
             // foreground (cheap: reads tags of new files only when seen).
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
-                    Task { await library.refresh() }
+                    // Returning from Files: pick up anything newly dropped.
+                    Task { await library.refresh(forceScan: true) }
                 }
             }
             // "Open in Music" from Files/Share sheet:

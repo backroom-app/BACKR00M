@@ -3,9 +3,9 @@ import Foundation
 // Backend domain models. Plain `Sendable` values on purpose: UI and every
 // service talk to these, never to MusicKit or AVFoundation types directly.
 
-/// A track playable by the app, regardless of where the audio comes from
-/// (Apple Music catalog, a local file, later: self-hosted sources).
-struct MediaItem: Identifiable, Hashable, Sendable {
+/// A track playable by the app. Local files only (Apple Music was scrapped).
+/// Codable so the metadata database can persist it between launches.
+struct MediaItem: Identifiable, Hashable, Sendable, Codable {
     /// Stable identifier: "catalog.<id>" for Apple Music, path hash for local.
     let id: String
     let title: String
@@ -24,7 +24,7 @@ struct MediaItem: Identifiable, Hashable, Sendable {
 
 /// Where a track's audio comes from. Apple Music catalog streaming was
 /// scrapped — everything plays from a local file now.
-enum TrackSource: Hashable, Sendable {
+enum TrackSource: Hashable, Sendable, Codable {
     case localFile(fileURL: URL)
 }
 

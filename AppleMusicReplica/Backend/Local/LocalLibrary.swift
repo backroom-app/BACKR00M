@@ -1,17 +1,16 @@
 import AVFoundation
 import Foundation
 
-/// Local file library. Files are *copied* into the app sandbox on import
-/// (mirrors Carmina's `DeviceLibrary` approach) so later access needs no
-/// security-scoped bookmarks. Metadata comes from the file's own tags via
-/// AVFoundation — never guessed from filenames (Last.fm forbids that).
+/// Local file library. Files live in the app's Documents folder (what Files
+/// shows as On My iPhone → Music). Metadata is read from each file's own tags
+/// via AVFoundation — never guessed from filenames.
 ///
-/// The library folder IS the app's Documents root, i.e. the folder the user
-/// sees in Files → On My iPhone → "Music". Important iOS quirk: that folder
-/// only materialises once Documents contains at least one item, so the app
-/// seeds a marker file ("Add music here.txt") at launch — see
-/// `ensureVisibleFolder()`. Artwork goes to Caches, NOT Documents, so the
-/// visible folder stays clean.
+/// METADATA DATABASE: every launch reads `Library Database.json` first so the
+/// UI shows the last known library instantly, then a background pass only
+/// re-parses files that are NEW or whose modification timestamp CHANGED since
+/// the database — untouched files reuse their cached metadata without a
+/// single AVFoundation read. The database is plain JSON in Documents so the
+/// user can inspect and repair it.
 enum LocalLibrary {
     enum ImportError: Error {
         case unsupportedFormat(String)
@@ -28,18 +27,112 @@ enum LocalLibrary {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
 
-    /// Extracted cover art cache. Kept OUT of Documents so the folder the
-    /// user drops files into only ever shows audio + the marker file. If the
-    /// system evicts Caches, the next scan re-extracts from the file tags.
-    static var artworkFolder: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Artwork", isDirectory: true)
+    /// The user-visible metadata database (also holds the search index input).
+    static var databaseURL: URL {
+        folder.appendingPathComponent("Library Database.json")
     }
+
+    /// Extracted cover art, stored under Documents/Artwork so artwork URLs
+    /// inside the database stay valid across launches.
+    static var artworkFolder: URL {
+        folder.appendingPathComponent("Artwork", isDirectory: true)
+    }
+
+    /// One persisted row: the parsed metadata plus the file's modification
+    /// time, so unchanged files skip re-parsing.
+    struct StoredEntry: Codable {
+        let modified: TimeInterval
+        let item: MediaItem
+    }
+
+    // MARK: - Instant cached read (no parsing)
+
+    /// Synchronously returns every track currently in the database — used at
+    /// launch so the library shows up before the background scan finishes.
+    static func cachedTracks() -> [MediaItem] {
+        guard let data = try? Data(contentsOf: databaseURL),
+              let entries = try? JSONDecoder().decode([StoredEntry].self, from: data) else {
+            return []
+        }
+        return entries.map(\.item)
+    }
+
+    // MARK: - Incremental scan
+
+    /// Recursively rescans the folder, but only parses audio files that are
+    /// new or whose modification time changed since the database wrote them.
+    /// Rewrites the database when anything changed. Called in the background
+    /// after the cached library is already on screen.
+    static func scanIncremental() async -> [MediaItem] {
+        ensureVisibleFolder()
+
+        // Synchronous enumerator pass (DirectoryEnumerator is unusable inside
+        // async functions under Swift 6), then reuse/parse off the main
+        // thread.
+        let urls = audioFiles(in: folder)
+        let oldEntries = loadEntries()
+
+        var changed = false
+        var byPath: [String: StoredEntry] = oldEntries
+        var audioPaths = Set(urls.map(\.path))
+
+        // 1) Drop database rows whose file no longer exists.
+        for path in oldEntries.keys where !audioPaths.contains(path) {
+            byPath.removeValue(forKey: path)
+            changed = true
+        }
+
+        // 2) Parse only new or modified files.
+        for url in urls {
+            let path = url.path
+            let modified = modificationDate(of: url)
+            if let entry = oldEntries[path], entry.modified == modified {
+                continue // untouched → reuse cached metadata
+            }
+            guard let track = try? await track(for: url,
+                                               fallbackTitle: url.deletingPathExtension().lastPathComponent) else {
+                continue
+            }
+            byPath[path] = StoredEntry(modified: modified, item: track)
+            changed = true
+        }
+
+        if changed || oldEntries.isEmpty {
+            persist(entries: byPath)
+        }
+        return byPath.values.map(\.item)
+    }
+
+    private static func loadEntries() -> [String: StoredEntry] {
+        guard let data = try? Data(contentsOf: databaseURL),
+              let entries = try? JSONDecoder().decode([StoredEntry].self, from: data) else {
+            return [:]
+        }
+        // Key by raw file path (matches the enumerator), not the prefixed id.
+        return Dictionary(uniqueKeysWithValues: entries.compactMap { entry in
+            if case .localFile(let url) = entry.item.source {
+                return (url.path, entry)
+            }
+            return nil
+        })
+    }
+
+    private static func persist(entries: [String: StoredEntry]) {
+        let sorted = entries.values.sorted { $0.item.id < $1.item.id }
+        let data = try? JSONEncoder().encode(sorted)
+        try? data?.write(to: databaseURL, options: .atomic)
+    }
+
+    private static func modificationDate(of url: URL) -> TimeInterval {
+        let values = try? url.resourceValues(forKeys: [.contentModificationDateKey])
+        return values?.contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
+    }
+
+    // MARK: - Folder visibility
 
     /// Files hides the app's Documents folder entirely while it is empty, so
     /// seeding this marker at launch is what makes "Music" show up under
-    /// On My iPhone. (Confirmed against iOS behavior reports: the folder
-    /// appears once Documents has content and vanishes again if emptied.)
+    /// On My iPhone.
     static func ensureVisibleFolder() {
         let fm = FileManager.default
         let marker = folder.appendingPathComponent("Add music here.txt")
@@ -49,6 +142,10 @@ enum LocalLibrary {
 
         Drag audio files (mp3, m4a, aac, wav, flac, aiff) into this folder.
         They appear in the app's Library tab automatically.
+
+        Data files you can inspect/repair:
+        - Library Database.json   (album/song metadata cache)
+        - Scrobble Queue.json     (Last.fm scrobbles waiting to send)
         """
         try? text.write(to: marker, atomically: true, encoding: .utf8)
     }
@@ -63,14 +160,9 @@ enum LocalLibrary {
             throw ImportError.unsupportedFormat(sourceURL.lastPathComponent)
         }
 
-        // Files from the Files app / drag & drop are security-scoped: ask for
-        // read access for the duration of the copy.
         let needsScope = sourceURL.startAccessingSecurityScopedResource()
         defer { if needsScope { sourceURL.stopAccessingSecurityScopedResource() } }
 
-        try FileManager.default.createDirectory(
-            at: folder, withIntermediateDirectories: true
-        )
         let destination = folder.appendingPathComponent(sourceURL.lastPathComponent)
         if sourceURL != destination {
             if FileManager.default.fileExists(atPath: destination.path) {
@@ -84,24 +176,6 @@ enum LocalLibrary {
         }
         return try await track(for: destination,
                                fallbackTitle: sourceURL.deletingPathExtension().lastPathComponent)
-    }
-
-    /// Rescan the folder recursively — users organise audio into their own
-    /// subfolders inside the app's Documents (by artist/album, etc.), so the
-    /// scan walks every level. Also (re)seeds the marker that keeps the
-    /// folder visible.
-    static func scan() async -> [MediaItem] {
-        ensureVisibleFolder()
-        // DirectoryEnumerator must not be touched from async contexts at all
-        // (Swift 6), so collect the file list in a synchronous helper first.
-        var result: [MediaItem] = []
-        for url in audioFiles(in: folder) {
-            if let track = try? await track(for: url,
-                                            fallbackTitle: url.deletingPathExtension().lastPathComponent) {
-                result.append(track)
-            }
-        }
-        return result
     }
 
     /// Recursively list supported audio files under a folder (synchronous:
@@ -144,22 +218,27 @@ enum LocalLibrary {
             }
         }
 
-        // Format-specific keys: album artist, track & disc numbers.
+        // Format-specific keys: album artist, track & disc numbers. ID3 files
+        // (mp3) expose them under .id3Metadata, m4a under .iTunesMetadata —
+        // scan both and keep the first value found.
         var albumArtist: String?
         var trackNumber: Int?
         var discNumber: Int?
-        let itunes = try await asset.loadMetadata(for: .iTunesMetadata)
-        let id3 = try await asset.loadMetadata(for: .id3Metadata)
-        for item in itunes {
-            guard let identifier = item.identifier else { continue }
-            switch identifier {
-            case AVMetadataIdentifier.iTunesMetadataAlbumArtist:
-                albumArtist = try await item.load(.stringValue)
-            case AVMetadataIdentifier.iTunesMetadataTrackNumber:
+        let itunes = try? await asset.loadMetadata(for: .iTunesMetadata)
+        let id3 = try? await asset.loadMetadata(for: .id3Metadata)
+        for item in (itunes ?? []) + (id3 ?? []) {
+            guard let identifier = item.identifier?.rawValue.lowercased() else { continue }
+            if albumArtist == nil,
+               identifier == AVMetadataIdentifier.iTunesMetadataAlbumArtist.rawValue.lowercased()
+                || identifier.contains("albumartist")
+                || identifier.contains("tpe2") {
+                albumArtist = try? await item.load(.stringValue)
+            }
+            if trackNumber == nil, identifier.contains("tracknumber") || identifier.contains("trkn") {
                 trackNumber = await number(from: item)
-            case AVMetadataIdentifier.iTunesMetadataDiscNumber:
+            }
+            if discNumber == nil, identifier.contains("disc") {
                 discNumber = await number(from: item)
-            default: break
             }
         }
 

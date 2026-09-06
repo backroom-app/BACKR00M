@@ -34,18 +34,31 @@ final class MediaLibrary: ObservableObject {
         LocalLibrary.ensureVisibleFolder()
     }
 
-    /// Re-scan the folder and regroup albums. Cheap enough to run on appear
-    /// and after every import; fine for a placeholder UI.
-    func refresh() async {
+    /// Refresh in two phases:
+    /// 1. INSTANT: show the tracks cached in the metadata database right away
+    ///    (no tag reading), so relaunching never makes the user wait.
+    /// 2. When `forceScan` (first launch, or returning from the Files app
+    ///    where files may have been added): walk the folder, parsing only
+    ///    new/changed files, and update albums + database.
+    func refresh(forceScan: Bool = false) async {
+        let cached = LocalLibrary.cachedTracks()
+        if !cached.isEmpty || albums.isEmpty {
+            albums = Self.group(intoAlbums: cached)
+            LocalSearchIndex.shared.rebuild(albums: albums)
+        }
+        guard forceScan || !hasScannedOnce else { return }
         isScanning = true
         defer { isScanning = false }
-        let tracks = await LocalLibrary.scan()
+        let tracks = await LocalLibrary.scanIncremental()
         albums = Self.group(intoAlbums: tracks)
-        // Keep the instant-search database in lockstep with every scan
-        // (regenerated from scratch on every launch via warmUp).
+        // Keep the instant-search index in lockstep with every scan.
         LocalSearchIndex.shared.rebuild(albums: albums)
-        print("[MediaLibrary] scan finished: \(tracks.count) track(s) -> \(albums.count) album(s)")
+        hasScannedOnce = true
+        print("[MediaLibrary] incremental scan finished: \(tracks.count) track(s) -> \(albums.count) album(s)")
     }
+
+    /// Whether the full incremental folder scan ran this session.
+    private var hasScannedOnce = false
 
     /// Import one or more picked/dropped audio files, then refresh.
     func importFiles(at urls: [URL]) async {
@@ -60,7 +73,7 @@ final class MediaLibrary: ObservableObject {
         lastImportError = failed > 0
             ? "\(failed) of \(urls.count) file(s) could not be imported"
             : nil
-        await refresh()
+        await refresh(forceScan: true)
     }
 
     /// Files dropped *from within the app's own music folder* (e.g. local

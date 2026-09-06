@@ -290,7 +290,7 @@ final class PlaybackCoordinator: ObservableObject {
         if let album = track.albumTitle { info[MPMediaItemPropertyAlbumTitle] = album }
         if let artworkURL = track.artworkURL,
            let image = UIImage(contentsOfFile: artworkURL.path) {
-            info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            info[MPMediaItemPropertyArtwork] = NowPlayingArtwork.artwork(for: image)
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
