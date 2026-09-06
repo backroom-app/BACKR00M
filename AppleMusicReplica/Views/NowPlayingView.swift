@@ -348,7 +348,10 @@ struct NowPlayingView: View {
                 Image(systemName: "speaker.fill")
                     .font(.system(size: 14.2))
                     .foregroundStyle(.white.opacity(volExpanded ? 1 : 0.5))
-                    .scaleEffect(volExpanded ? 1.35 : 1)
+                    // Grow OUTWARD, away from the bar: the bar-facing edge stays
+                    // put (anchor trailing) so expansion pushes toward the screen
+                    // edge, not into the slider.
+                    .scaleEffect(volExpanded ? 1.35 : 1, anchor: UnitPoint(x: 1, y: 0.5))
                     .frame(width: 8.3, height: 12.3)
                 bar(
                     progress: volumeProgress,
@@ -362,7 +365,9 @@ struct NowPlayingView: View {
                 Image(systemName: "speaker.wave.3.fill")
                     .font(.system(size: 13.9))
                     .foregroundStyle(.white.opacity(volExpanded ? 1 : 0.5))
-                    .scaleEffect(volExpanded ? 1.35 : 1)
+                    // Grow OUTWARD, away from the bar (anchor leading here so
+                    // the bar-facing edge stays put and it pushes right).
+                    .scaleEffect(volExpanded ? 1.35 : 1, anchor: UnitPoint(x: 0, y: 0.5))
                     .frame(width: 18.3, height: 13.7)
             }
             .padding(.leading, 35)
@@ -540,9 +545,16 @@ struct NowPlayingView: View {
                 .frame(width: w, height: h)
             Capsule()
                 .fill(expanded.wrappedValue ? .white : .white.opacity(0.75))
-                .frame(width: w * progress.wrappedValue, height: h)
+                .frame(width: min(max(w * progress.wrappedValue, 0), w), height: h)
         }
         .frame(width: expandedWidth, height: expandedHeight, alignment: .center)
+        // Crop everything to the background bar's exact shape: the spring
+        // release can momentarily overshoot past 0 or 1, and a mask synced to
+        // the track guarantees the white fill can never render a pixel outside
+        // the background bar's capsule ends (horizontal overflow only).
+        .mask {
+            Capsule().frame(width: w, height: h)
+        }
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -554,7 +566,7 @@ struct NowPlayingView: View {
                 .onEnded { _ in
                     scrubActive?.wrappedValue = false
                     if commit != nil {
-                        // Play bar: commitScrub closes it after the glide.
+                        // Play bar: commitScrub seeks, collapses, and glides.
                         commit?(progress.wrappedValue)
                     } else {
                         // Volume bar: spring closed on release (main behavior).
