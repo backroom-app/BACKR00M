@@ -1,0 +1,15 @@
+{
+  "originHash" : "f0232b37059d46b4f9d3ac1dec111657439d851f8817c522de5647166d18122e",
+  "pins" : [
+    {
+      "identity" : "musadorakit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/rryam/MusadoraKit",
+      "state" : {
+        "revision" : "3e0f996fcf7710d54c0e65574ee4163b89d5ea8a",
+        "version" : "10.3.0"
+      }
+    }
+  ],
+  "version" : 3
+}

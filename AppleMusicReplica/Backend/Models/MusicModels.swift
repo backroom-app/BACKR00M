@@ -1,0 +1,64 @@
+import Foundation
+
+// Backend domain models. Plain `Sendable` values on purpose: UI and every
+// service talk to these, never to MusicKit or AVFoundation types directly.
+
+/// A track playable by the app, regardless of where the audio comes from
+/// (Apple Music catalog, a local file, later: self-hosted sources).
+struct MediaItem: Identifiable, Hashable, Sendable {
+    /// Stable identifier: "catalog.<id>" for Apple Music, path hash for local.
+    let id: String
+    let title: String
+    let artistName: String
+    let albumTitle: String?
+    let albumArtistName: String?
+    /// Seconds. `nil` when the source could not report a duration.
+    let duration: TimeInterval?
+    let artworkURL: URL?
+    let source: TrackSource
+}
+
+enum TrackSource: Hashable, Sendable {
+    case appleMusic(catalogID: String)
+    case localFile(fileURL: URL)
+
+    var isAppleMusic: Bool { if case .appleMusic = self { return true }; return false }
+    var isLocalFile: Bool { if case .localFile = self { return true }; return false }
+}
+
+struct AlbumRecord: Identifiable, Hashable, Sendable {
+    let id: String
+    let title: String
+    let artistName: String
+    let artworkURL: URL?
+    /// Populated when the album detail was fetched with its `.tracks`; empty
+    /// for lightweight search results.
+    var tracks: [MediaItem]
+}
+
+// MARK: - Lyrics
+
+struct LyricLine: Identifiable, Hashable, Sendable {
+    let id = UUID()
+    /// `nil` = unsynced (static) line, e.g. embedded plain-text lyrics.
+    let time: TimeInterval?
+    let text: String
+}
+
+struct Lyrics: Hashable, Sendable {
+    let lines: [LyricLine]
+    var isSynced: Bool { lines.contains { $0.time != nil } }
+}
+
+// MARK: - Last.fm
+
+/// One play that may be submitted to Last.fm. `timestamp` = play session start.
+struct ScrobbleItem: Codable, Equatable, Sendable {
+    let artist: String
+    let track: String
+    let album: String?
+    let albumArtist: String?
+    let timestamp: Date
+    /// Seconds (used for the optional `duration` param on updateNowPlaying).
+    let duration: TimeInterval?
+}
