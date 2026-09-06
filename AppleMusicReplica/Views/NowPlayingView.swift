@@ -15,6 +15,10 @@ struct NowPlayingView: View {
     var onTogglePlay: () -> Void = {}
     var onNext: () -> Void = {}
     var onPrevious: () -> Void = {}
+    /// Called when a downward drag on the artwork passes the dismissal
+    /// threshold (the high-priority skip gesture owns the touch, so the
+    /// popup's own pan can't drive the close from the art area).
+    var onDismiss: () -> Void = {}
     /// Backend id of the current song — drives the favorite (star) state.
     var songID: String? = nil
     /// Live playback position / length (updated by the player's tick).
@@ -153,7 +157,12 @@ struct NowPlayingView: View {
                             let dx = value.translation.width
                             let dy = value.translation.height
                             let predicted = value.predictedEndTranslation.width
-                            guard abs(dx) > abs(dy) else { return }
+                            if abs(dy) > abs(dx) {
+                                // Straight-down drags on the art dismiss the
+                                // player (short threshold, no force needed).
+                                if dy > 140 { onDismiss() }
+                                return
+                            }
                             if dx <= -30 || predicted <= -120 {
                                 commitSwipe(.next)
                             } else if dx >= 30 || predicted >= 120 {
@@ -656,54 +665,53 @@ struct AnimatedArtworkBackground: View {
     let artworkURL: URL?
     var fallbackName: String = ""
 
-    @State private var uiImage: UIImage?
-    /// Which art the current uiImage belongs to — lets us notice when the
-    /// SONG changed and reload instead of keeping the first album's palette
-    /// forever (the old code bailed out whenever uiImage was already set, so
-    /// the background was hardcoded to the first track played).
-    @State private var loadedCacheKey: String?
     private static var imageCache: [String: UIImage] = [:]
     private static var paletteCache: [String: ImpressionistPaletteResult] = [:]
 
     private var cacheKey: String { artworkURL?.absoluteString ?? fallbackName }
 
-    private func palette() -> ImpressionistPaletteResult? {
-        guard let cgImage = uiImage?.cgImage else { return nil }
-        let key = cacheKey
-        if let cached = Self.paletteCache[key] { return cached }
-        let result = ImpressionistPalette.palette(from: cgImage, clusterCount: 5, intent: .accent)
-        Self.paletteCache[key] = result
-        return result
-    }
-
-    /// Load the CURRENT song's art (and only it): if the key changed, discard
-    /// whatever art was showing and fetch the new cover's palette.
-    private func loadImage() async {
-        guard !cacheKey.isEmpty else { return }
-        if loadedCacheKey == cacheKey { return } // already showing this art
-        loadedCacheKey = cacheKey
+    /// Synchronous cover for the current key (fast local-file read, cached in
+    /// memory). The palette is derived straight from this at first use, so a
+    /// NEW song's colors show the same frame it starts — there is no async
+    /// load to lag one track behind. Tracks sharing the same cover share the
+    /// same cached palette, so skipping within an album never resets the blur.
+    private func imageForCurrentKey() -> UIImage? {
+        guard !cacheKey.isEmpty else { return nil }
+        if let cached = Self.imageCache[cacheKey] { return cached }
         var image: UIImage?
-        if let cached = Self.imageCache[cacheKey] {
-            image = cached
-        } else if let url = artworkURL {
-            if url.isFileURL {
-                image = UIImage(contentsOfFile: url.path)
-            } else if let (data, _) = try? await URLSession.shared.data(from: url) {
-                image = UIImage(data: data)
-            }
-            if let image { Self.imageCache[cacheKey] = image }
+        if let url = artworkURL, url.isFileURL {
+            image = UIImage(contentsOfFile: url.path)
         }
         if image == nil, !fallbackName.isEmpty {
             image = UIImage(named: fallbackName)
         }
-        uiImage = image // nil on a coverless track → backdrop falls back to black
+        if let image { Self.imageCache[cacheKey] = image }
+        return image
+    }
+
+    private func palette() -> ImpressionistPaletteResult? {
+        let key = cacheKey
+        if let cached = Self.paletteCache[key] { return cached }
+        guard let cgImage = imageForCurrentKey()?.cgImage else { return nil }
+        let result = ImpressionistPalette.palette(from: cgImage, clusterCount: 5, intent: .accent)
+        Self.paletteCache[key] = result
+        return result
     }
 
     var body: some View {
         GeometryReader { proxy in
             TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
                 let time = timeline.date.timeIntervalSinceReferenceDate
-                mesh(time: time, size: proxy.size)
+                // The blurred field must be oversized by the blur radius on
+                // every side, or its edges fade into whatever sits behind
+                // (the solid black / popup glass) instead of staying a
+                // fullscreen blur.
+                let margin: CGFloat = 60
+                let canvas = CGSize(width: proxy.size.width + margin * 2,
+                                    height: proxy.size.height + margin * 2)
+                mesh(time: time, size: canvas)
+                    .frame(width: canvas.width, height: canvas.height)
+                    .offset(x: -margin, y: -margin)
                     .blur(radius: 36)
                     .saturation(1.35)
                     .overlay(Color.black.opacity(0.18))
@@ -711,7 +719,6 @@ struct AnimatedArtworkBackground: View {
         }
         .ignoresSafeArea()
         .drawingGroup()
-        .task(id: cacheKey) { await loadImage() }
     }
 
     // MARK: - color helpers

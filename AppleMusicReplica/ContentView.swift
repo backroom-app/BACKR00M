@@ -75,6 +75,7 @@ struct ContentView: View {
                     onTogglePlay: { player.togglePlayPause() },
                     onNext: { player.skipToNext() },
                     onPrevious: { player.skipToPrevious() },
+                    onDismiss: { isPopupOpen = false },
                     songID: track.id,
                     // Live time feed for the play bar + labels.
                     currentTime: player.currentTime,
