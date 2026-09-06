@@ -28,7 +28,11 @@ final class MediaLibrary: ObservableObject {
     @Published private(set) var isScanning = false
     @Published private(set) var lastImportError: String?
 
-    private init() {}
+    private init() {
+        // Make the Files-app folder visible even before any music is imported
+        // (see LocalLibrary.ensureVisibleFolder).
+        LocalLibrary.ensureVisibleFolder()
+    }
 
     /// Re-scan the folder and regroup albums. Cheap enough to run on appear
     /// and after every import; fine for a placeholder UI.

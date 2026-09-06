@@ -5,6 +5,13 @@ import Foundation
 /// (mirrors Carmina's `DeviceLibrary` approach) so later access needs no
 /// security-scoped bookmarks. Metadata comes from the file's own tags via
 /// AVFoundation — never guessed from filenames (Last.fm forbids that).
+///
+/// The library folder IS the app's Documents root, i.e. the folder the user
+/// sees in Files → On My iPhone → "Music". Important iOS quirk: that folder
+/// only materialises once Documents contains at least one item, so the app
+/// seeds a marker file ("Add music here.txt") at launch — see
+/// `ensureVisibleFolder()`. Artwork goes to Caches, NOT Documents, so the
+/// visible folder stays clean.
 enum LocalLibrary {
     enum ImportError: Error {
         case unsupportedFormat(String)
@@ -16,13 +23,34 @@ enum LocalLibrary {
         "mp3", "m4a", "aac", "wav", "flac", "aiff", "aif", "caf",
     ]
 
+    /// What Files shows as the app's folder (On My iPhone → Music).
     static var folder: URL {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        return docs.appendingPathComponent("Music", isDirectory: true)
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
 
+    /// Extracted cover art cache. Kept OUT of Documents so the folder the
+    /// user drops files into only ever shows audio + the marker file. If the
+    /// system evicts Caches, the next scan re-extracts from the file tags.
     static var artworkFolder: URL {
-        folder.appendingPathComponent("Artwork", isDirectory: true)
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Artwork", isDirectory: true)
+    }
+
+    /// Files hides the app's Documents folder entirely while it is empty, so
+    /// seeding this marker at launch is what makes "Music" show up under
+    /// On My iPhone. (Confirmed against iOS behavior reports: the folder
+    /// appears once Documents has content and vanishes again if emptied.)
+    static func ensureVisibleFolder() {
+        let fm = FileManager.default
+        let marker = folder.appendingPathComponent("Add music here.txt")
+        guard !fm.fileExists(atPath: marker.path) else { return }
+        let text = """
+        Add music to Music
+
+        Drag audio files (mp3, m4a, aac, wav, flac, aiff) into this folder.
+        They appear in the app's Library tab automatically.
+        """
+        try? text.write(to: marker, atomically: true, encoding: .utf8)
     }
 
     // MARK: - Import
@@ -58,8 +86,10 @@ enum LocalLibrary {
                                fallbackTitle: sourceURL.deletingPathExtension().lastPathComponent)
     }
 
-    /// Rescan the music folder — picks up files added while the app was closed.
+    /// Rescan the music folder — picks up files added while the app was
+    /// closed. Also (re)seeds the marker that keeps the folder visible.
     static func scan() async -> [MediaItem] {
+        ensureVisibleFolder()
         guard let files = try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: nil
         ) else { return [] }

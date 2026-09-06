@@ -16,6 +16,13 @@ final class MusicBackend: ObservableObject {
     /// Call once at launch. Requests Apple Music access (one prompt) and
     /// flushes any scrobbles cached while the app was closed.
     func warmUp() async {
+        // Files only shows the app folder once Documents has content — seed
+        // the marker so users can find the drop folder immediately.
+        LocalLibrary.ensureVisibleFolder()
+        // Rescan every launch: audio dropped into the Files folder while the
+        // app was closed shows up immediately (LibraryView also rescans on
+        // appear and on each return to the foreground).
+        await MediaLibrary.shared.refresh()
         await session.requestAccessIfNeeded()
         await scrobbleService.flushCache()
     }
