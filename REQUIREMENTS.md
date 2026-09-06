@@ -23,8 +23,20 @@ Primary sources
 - Bundle id stays `com.thirdparty.musicreplica`; iOS 26.0+, Swift 6 strict
   concurrency.
 - **MusicKit capability** must be enabled for the bundle id in the Apple
-  Developer portal, and the entitlement included at signing. Until that is done
-  the app runs but catalog features report "not configured".
+  Developer portal (one-time, ~2 min):
+  1. Go to <https://developer.apple.com/account/> and sign in with the same
+     Apple ID used for code signing.
+  2. **Certificates, Identifiers & Profiles → Identifiers → App IDs** →
+     open the `com.thirdparty.musicreplica` App ID.
+  3. Tick **MusicKit** under the capability list → **Save** (this may
+     regenerate the provisioning profile; Xcode's automatic signing refreshes
+     it on the next build).
+  4. MusicKit requires a paid Apple Developer Program membership — a free
+     personal team will not offer the checkbox.
+  Then enable signing with the entitlement: in `project.yml`, uncomment
+  `CODE_SIGN_ENTITLEMENTS: AppleMusicReplica.entitlements` and run
+  `xcodegen generate` before building. Until this is done the app runs fine
+  but catalog features report "not configured".
 - Info.plist additions: `NSAppleMusicUsageDescription` (media-library access),
   `UIBackgroundModes = [audio]` (play with screen locked).
 - No secrets in source. Secrets live in Info.plist placeholders, user-provided
@@ -98,15 +110,17 @@ pause, toggle, nextTrack, previousTrack, skipForward/Backward (15s), and
 `changePlaybackPositionCommand` for scrubbing. Catalog content handled by the
 system MusicKit player — do not duplicate.
 
-## 4. Local files (drag-and-drop import)
+## 4. Local files (Files-app folder import)
 
-Reference: Carmina `DeviceLibrary` imports files into the app and parses tags;
-SwiftUI `fileImporter` / `dropDestination` gives the file URL.
+Reference: Carmina `DeviceLibrary` imports files into the app and parses tags.
 
-- Import surface (UI later): multi-select audio (`fileImporter`) and drag &
-  drop onto the Library screen. Files are **copied** into
-  `Documents/Music/<sanitized name>` (no security-scoped bookmark juggling
-  needed after copy).
+- Import surface: `UIFileSharingEnabled` exposes the app's Documents as a
+  folder under Files → On My iPhone → "Music"; the user drags audio into it.
+  The Library rescans on launch/foreground and picks up new files. (Files
+  registers the folder at install time — after adding the keys, uninstall &
+  reinstall the app or fully quit & reopen Files if it does not appear.)
+- Files are **copied** into `Documents/Music/<name>` (no security-scoped
+  bookmark juggling needed after copy).
 - Tag extraction via `AVURLAsset` metadata (ID3/Vorbis): title, artist, album,
   albumArtist, artwork (cover), duration, embedded lyrics.
 - Fallbacks: title/artist from filename when tags absent; **never** guess other
@@ -141,8 +155,9 @@ Ground rules from Scrobbling 2.0 spec — implement exactly:
    `auth.getMobileSession` (api_key + md5(api_secret + args) signature) → store
    `session key` + canonical username. Requires user's Last.fm password in the
    UI (out of scope here) or pre-fetched session key.
-9. Configuration: API key + secret from Info.plist placeholders; if absent,
-   scrobble services throw `.notConfigured` and the app runs normally.
+9. Configuration: API key + secret are entered by the user in the app's
+   Settings (Last.fm credentials section) and persist in `UserDefaults`; if
+   absent, scrobble services throw `.notConfigured` and the app runs normally.
 
 ## 6. Lyrics
 

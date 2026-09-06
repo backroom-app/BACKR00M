@@ -16,6 +16,7 @@ struct ContentView: View {
     // Bar presence and contents are driven entirely by PlaybackCoordinator.
     @State private var isPopupOpen = false
     @ObservedObject private var player = MusicBackend.shared.player
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $selection) {
@@ -40,6 +41,13 @@ struct ContentView: View {
             // One Apple Music auth prompt at launch + flush any Last.fm
             // scrobbles cached while the app was closed.
             await MusicBackend.shared.warmUp()
+        }
+        // Scrobbles send automatically while listening AND when the app goes
+        // to the background — anything still cached goes out right away.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background {
+                Task { await MusicBackend.shared.scrobbleService.flushCache() }
+            }
         }
         .popup(
             isBarPresented: Binding(

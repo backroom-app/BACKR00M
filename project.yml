@@ -39,6 +39,12 @@ targets:
         PRODUCT_NAME: AppleMusicReplica
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Info.plist
+        # MusicKit: uncomment CODE_SIGN_ENTITLEMENTS below ONLY after enabling
+        # the MusicKit capability for com.thirdparty.musicreplica at
+        # developer.apple.com → Certificates, Identifiers & Profiles → App IDs.
+        # Until then automatic signing fails with "Entitlement ... not found in
+        # profile". The entitlement value lives in AppleMusicReplica.entitlements.
+        # CODE_SIGN_ENTITLEMENTS: AppleMusicReplica.entitlements
         INFOPLIST_KEY_CFBundleDisplayName: Music
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
