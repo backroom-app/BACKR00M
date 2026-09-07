@@ -16,8 +16,17 @@ import SwiftUI
 //   Row: 48x48 art at x32 (rx5), title/artist text at x93, drag handle 22pt
 //   wide whose right edge sits 35pt from the screen edge. No dividers.
 //
+// SCROLL COLLAPSE (IMG_2457 trace): once the user scrolls the list, the
+// compact header (art + song/artist + star/3-dot) hides and the 4 pills rise
+// to the top (79..117), so further-upcoming rows become reachable. The pills
+// stay pinned/visible the whole time; the list keeps its edge fades and just
+// cuts off under the pills and above the playback bar.
+//
 // The list enters exactly like the empty-queue text does (same fade + 40pt
-// slide, same 0.22s delay) — one animated slot, content by data.
+// slide, same 0.22s delay) — one animated slot, content by data. History is
+// the same slot: its own subhead ("History" + Clear) and rows, switched from
+// the Continue Playing subhead's control — you can't see both at once, it
+// jumps between them (Apple's behavior).
 struct QueueHeaderOverlay: View {
     let song: Song
     let artists: String
@@ -28,6 +37,12 @@ struct QueueHeaderOverlay: View {
     var sourceLabel: String? = nil
     /// Called with the tapped row's index in `upNext`.
     var onPlayUpNext: (Int) -> Void = { _ in }
+    /// Recently listened tracks (History mode), newest first.
+    var history: [PlayHistoryEntry] = []
+    /// History header "Clear" — empties the store.
+    var onClearHistory: () -> Void = {}
+    /// Called when a History row is tapped (play that track).
+    var onPlayHistory: (MediaItem) -> Void = { _ in }
 
     private let spring = Animation.spring(response: 0.45, dampingFraction: 0.8)
     // Timings measured frame-by-frame (60fps) off an official-Apple screen
@@ -39,6 +54,11 @@ struct QueueHeaderOverlay: View {
     //   t=0.46 pills finish sliding up
     @State private var pillsShown = false
     @State private var textShown = false
+    /// Scroll-collapse: the compact header hides and the pills rise to the top
+    /// (set as soon as the list starts scrolling down).
+    @State private var collapsed = false
+    /// Which list fills the slot below the pills.
+    @State private var showingHistory = false
 
     private var hasUpNext: Bool { !upNext.isEmpty }
 
@@ -93,6 +113,13 @@ struct QueueHeaderOverlay: View {
             // slide UP into place (start below, rise to final position)
             .offset(y: visible ? 0 : 10)
             .animation(visible ? .easeInOut(duration: 0.14).delay(0.26) : .easeInOut(duration: 0.18), value: visible)
+            // Scroll-collapse: this whole block (72pt + the pills' 15pt gap)
+            // folds to nothing so the pills below land at the top (79).
+            .opacity(collapsed ? 0 : 1)
+            .frame(height: collapsed ? 0 : nil, alignment: .top)
+            .clipped()
+            .allowsHitTesting(!collapsed)
+            .animation(.easeOut(duration: 0.2), value: collapsed)
 
             // --- 4 mode pills, right below the header ---
             HStack(spacing: 13) {
@@ -102,19 +129,28 @@ struct QueueHeaderOverlay: View {
                 pill(icon: "waveform", size: 17.3, height: 12.7)
             }
             .padding(.horizontal, 32)
-            .padding(.top, 15) // header art bottom 151 -> pills top 166
+            // expanded: 15pt below the header art (pills top 166); collapsed:
+            // no gap — the row itself sits at the content top (79).
+            .padding(.top, collapsed ? 0 : 15)
             .opacity(pillsShown ? 1 : 0)
             .offset(y: pillsShown ? 0 : 40) // slide up while fading in
             // measured: first visible 0.12s after the tap, fade done ~0.40s,
             // slide lands ~0.46s; on close they drop back with everything else
             .animation(pillsShown ? .easeOut(duration: 0.28).delay(0.12) : .easeOut(duration: 0.2), value: pillsShown)
+            .animation(.easeOut(duration: 0.2), value: collapsed)
 
-            // --- below the pills: Continue Playing list OR empty text ---
-            // Both live in ONE animated slot (same fade + slide, same 0.22s
-            // delay), so switching between data states never re-animates.
+            // --- below the pills: Continue Playing list, History, or the
+            // empty text --- Both live in ONE animated slot (same fade + slide,
+            // same 0.22s delay), so switching between data states never
+            // re-animates. History vs Continue Playing jump (opacity crossfade)
+            // inside the same slot — you never see both at once.
             Group {
-                if hasUpNext {
+                if showingHistory {
+                    historyList
+                        .transition(.opacity)
+                } else if hasUpNext {
                     continuePlayingList
+                        .transition(.opacity)
                 } else {
                     // empty-queue text, positioned relative to the pills
                     Text("There's no music in the queue.")
@@ -122,11 +158,13 @@ struct QueueHeaderOverlay: View {
                         .foregroundStyle(.white.opacity(0.65))
                         .frame(maxWidth: .infinity)
                         .padding(.top, 106) // pills bottom 204 -> text top 310
+                        .transition(.opacity)
                 }
             }
             .opacity(textShown ? 1 : 0)
             .offset(y: textShown ? 0 : 40)
             .animation(textShown ? .easeOut(duration: 0.28).delay(0.22) : .easeOut(duration: 0.2), value: textShown)
+            .animation(.easeInOut(duration: 0.18), value: showingHistory)
         }
         .padding(.top, 79) // header top at trace 237px / 3
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -135,7 +173,66 @@ struct QueueHeaderOverlay: View {
             // timing lives in the per-element .animation modifiers above
             pillsShown = shown
             textShown = shown
+            if !shown {
+                withAnimation { collapsed = false }
+                showingHistory = false
+            }
         }
+    }
+
+    // MARK: - Shared subhead chrome (Continue Playing ⇄ History)
+
+    /// The subhead row used by both lists: leading title, trailing controls.
+    /// Continue Playing → a History toggle; History → Clear + back. Controls
+    /// are 16pt tall so the measured subhead→list geometry never drifts.
+    private func subheadRow(title: String,
+                            @ViewBuilder trailing: () -> some View) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(height: 16, alignment: .top)
+            Spacer(minLength: 8)
+            trailing()
+        }
+        .padding(.leading, 33)
+        .padding(.trailing, 33)
+        .frame(height: 16, alignment: .top)
+    }
+
+    /// One compact control in a subhead row (16pt tall — never grows the row).
+    private func subheadButton(icon: String, title: String? = nil,
+                               color: Color = .white, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 3) {
+                if let title {
+                    Text(title)
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                Image(systemName: icon)
+                    .font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundStyle(color)
+            .frame(height: 16)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func historyToggle() -> some View {
+        subheadButton(icon: showingHistory ? "chevron.left" : "clock.arrow.circlepath",
+                      title: showingHistory ? "Up Next" : nil,
+                      color: showingHistory ? Palette.secondaryText : .white.opacity(0.85)) {
+            withAnimation(.easeInOut(duration: 0.18)) { showingHistory.toggle() }
+        }
+        .accessibilityLabel(showingHistory ? "Back to Continue Playing" : "Show History")
+    }
+
+    private func clearHistoryButton() -> some View {
+        subheadButton(icon: "trash", title: "Clear", color: Palette.pillIcon) {
+            onClearHistory()
+        }
+        .accessibilityLabel("Clear history")
     }
 
     // MARK: - Continue Playing list
@@ -145,23 +242,28 @@ struct QueueHeaderOverlay: View {
     /// queue trace. Rows: 56pt pitch, no dividers, tap = play that entry.
     private var continuePlayingList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // gap pills bottom 204 -> subhead cap-top 224.3 = 20.3
-            Text("Continue Playing")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(height: 16, alignment: .top)
-                .padding(.leading, 33)
-                .padding(.top, 20.3)
+            // Subheads fold away during scroll-collapse (IMG_2457) so the
+            // freed space turns into visible rows; the ScrollView below is
+            // NOT folded, only its frame grows.
+            Group {
+                // gap pills bottom 204 -> subhead cap-top 224.3 = 20.3
+                subheadRow(title: "Continue Playing") { historyToggle() }
+                    .padding(.top, 20.3)
 
-            if let sourceLabel {
-                // gap subhead box bottom 240.3 -> From cap-top 245.3 = 5
-                Text(sourceLabel)
-                    .font(.system(size: 13))
-                    .foregroundStyle(.white.opacity(0.6))
-                    .frame(height: 9, alignment: .top)
-                    .padding(.leading, 33)
-                    .padding(.top, 5)
+                if let sourceLabel {
+                    // gap subhead box bottom 240.3 -> From cap-top 245.3 = 5
+                    Text(sourceLabel)
+                        .font(.system(size: 13))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .frame(height: 9, alignment: .top)
+                        .padding(.leading, 33)
+                        .padding(.top, 5)
+                }
             }
+            .opacity(collapsed ? 0 : 1)
+            .frame(height: collapsed ? 0 : nil, alignment: .top)
+            .clipped()
+            .animation(.easeOut(duration: 0.2), value: collapsed)
 
             // gap From box bottom ~254.3 -> first row art-top 273 = 18.7
             ScrollView(showsIndicators: false) {
@@ -178,25 +280,83 @@ struct QueueHeaderOverlay: View {
                 .padding(.top, 18.7)
             }
             // viewport: 273 -> 545 (list cuts off just above the playback
-            // bar, which starts ~549); 56pt rows -> ~4.8 rows visible.
-            .frame(height: 272)
-            .mask {
-                // soft fades at both edges: content disappears under the
-                // pills (top) and above the playback bar (bottom)
-                VStack(spacing: 0) {
-                    LinearGradient(stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .black, location: 1),
-                    ], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 24)
-                    Color.black
-                    LinearGradient(stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .clear, location: 1),
-                    ], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 40)
+            // bar, which starts ~549); 56pt rows -> ~4.8 rows visible. When
+            // the header collapses the viewport grows (rows reachable further
+            // into the future, per IMG_2457) — expanded keeps the traced size.
+            .frame(height: collapsed ? 398 : 272)
+            .animation(.easeOut(duration: 0.22), value: collapsed)
+            .scrollCollapseDetector(onCollapseChange: { self.collapsed = $0 })
+            .mask(listFadeMask)
+        }
+    }
+
+    // MARK: - History list
+
+    /// History subhead ("History" + Clear + back toggle) over the recently
+    /// listened rows — same row geometry, same fades, same slot.
+    private var historyList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // History subhead row: title left, Clear + back right. Folds with
+            // the collapse like Continue Playing's subheads.
+            Group {
+                subheadRow(title: "History") {
+                    clearHistoryButton()
+                    historyToggle()
                 }
+                .padding(.top, 20.3)
             }
+            .opacity(collapsed ? 0 : 1)
+            .frame(height: collapsed ? 0 : nil, alignment: .top)
+            .clipped()
+            .animation(.easeOut(duration: 0.2), value: collapsed)
+
+            if history.isEmpty {
+                Text("Nothing played yet.")
+                    .font(.system(size: 17))
+                    .foregroundStyle(.white.opacity(0.65))
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 106) // keep the empty state's geometry
+                Spacer(minLength: 0)
+            } else {
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: 0) {
+                        ForEach(history) { entry in
+                            Button {
+                                onPlayHistory(entry.item)
+                            } label: {
+                                UpNextRow(item: entry.item,
+                                          artists: artistsText(for: entry.item))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.top, 18.7)
+                }
+                .frame(height: collapsed ? 398 : 272)
+                .animation(.easeOut(duration: 0.22), value: collapsed)
+                .scrollCollapseDetector(onCollapseChange: { self.collapsed = $0 })
+                .mask(listFadeMask)
+            }
+        }
+    }
+
+    // MARK: - Shared helpers
+
+    /// Edge fades: content disappears under the pills (top) and above the
+    /// playback bar (bottom).
+    private var listFadeMask: some View {
+        VStack(spacing: 0) {
+            LinearGradient(stops: [
+                .init(color: .clear, location: 0),
+                .init(color: .black, location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+                .frame(height: 24)
+            Color.black
+            LinearGradient(stops: [
+                .init(color: .black, location: 0),
+                .init(color: .clear, location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+                .frame(height: 40)
         }
     }
 
@@ -213,6 +373,19 @@ struct QueueHeaderOverlay: View {
             .frame(width: 71.67, height: height)
             .frame(maxWidth: .infinity, maxHeight: 38)
             .background(Capsule().fill(.white.opacity(0.15)))
+    }
+}
+
+/// Reports when the user starts scrolling a queue list down (past a 6pt
+/// threshold) so the chrome can collapse; expanding back at the top restores
+/// the compact header. iOS 18 scroll geometry, used on every visible frame.
+private extension View {
+    func scrollCollapseDetector(onCollapseChange: @escaping (Bool) -> Void) -> some View {
+        onScrollGeometryChange(for: CGFloat.self) { geometry in
+            geometry.contentOffset.y
+        } action: { _, offsetY in
+            onCollapseChange(offsetY > 6)
+        }
     }
 }
 

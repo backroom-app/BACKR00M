@@ -31,6 +31,8 @@ final class PlaybackCoordinator: ObservableObject {
     @Published private(set) var queuePosition = 0
 
     private let scrobbles: ScrobbleService
+    /// Recently listened tracks (the queue overlay's History list).
+    private let playHistory = PlayHistoryStore.shared
 
     /// Turns a module-backed MediaItem into a playable stream URL right before
     /// playback starts. Set by MusicBackend to the ModuleRegistry's resolver.
@@ -119,7 +121,16 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func startEngine(for track: MediaItem, url: URL) async throws {
+        // Whichever track was playing just ended for real (auto-advance, skip,
+        // queue jump, replacement queue) — that's a listened track, recorded
+        // once the NEW engine actually starts. Consecutive duplicates are
+        // collapsed inside the store, so a natural end + auto-advance pair
+        // only ever produces one entry.
+        let previous = currentTrack
         pauseEngineOnly()
+        if let previous, previous.id != track.id {
+            playHistory.record(previous)
+        }
         currentTrack = track
         duration = track.duration ?? 0
         currentTime = 0
@@ -261,6 +272,7 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func trackDidFinish() {
+        if let track = currentTrack { playHistory.record(track) }
         scrobbles.playbackEnded(completed: true)
         advance()
     }

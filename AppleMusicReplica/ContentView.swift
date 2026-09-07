@@ -83,6 +83,7 @@ struct ContentView: View {
                     onPrevious: { player.skipToPrevious() },
                     onDismiss: { isPopupOpen = false },
                     songID: track.id,
+                    currentTrack: track,
                     // Live time feed for the play bar + labels.
                     currentTime: player.currentTime,
                     duration: player.duration,
@@ -98,6 +99,11 @@ struct ContentView: View {
                     queueSourceLabel: track.albumTitle ?? track.albumArtistName,
                     onPlayUpNext: { row in
                         player.playAtQueueIndex(nextStart + row)
+                    },
+                    history: PlayHistoryStore.shared.entries,
+                    onClearHistory: { PlayHistoryStore.shared.clear() },
+                    onPlayHistory: { item in
+                        Task { try? await player.play(item) }
                     }
                 )
                 // The popup content view's own background is solid black by

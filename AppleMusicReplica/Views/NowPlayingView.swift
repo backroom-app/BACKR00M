@@ -22,6 +22,9 @@ struct NowPlayingView: View {
     var onDismiss: () -> Void = {}
     /// Backend id of the current song — drives the favorite (star) state.
     var songID: String? = nil
+    /// The full backend item behind this screen (when playing a real track) —
+    /// powers "Add to Playlist…" in the 3-dot menu.
+    var currentTrack: MediaItem? = nil
     /// Live playback position / length (updated by the player's tick).
     var currentTime: TimeInterval = 0
     var duration: TimeInterval = 0
@@ -38,8 +41,15 @@ struct NowPlayingView: View {
     var queueSourceLabel: String? = nil
     /// Called with a tapped up-next row's index (into `upNext`).
     var onPlayUpNext: (Int) -> Void = { _ in }
+    /// Recently listened tracks (queue History mode), newest first.
+    var history: [PlayHistoryEntry] = []
+    /// History header "Clear".
+    var onClearHistory: () -> Void = {}
+    /// Tap a History row → play that track.
+    var onPlayHistory: (MediaItem) -> Void = { _ in }
 
     @ObservedObject private var favorites = FavoritesStore.shared
+    @State private var pendingAdd: PendingPlaylistAdd?
     /// Scrubbing position in seconds while the finger is down; nil = live.
     @State private var scrub: TimeInterval?
     @State private var playExpanded = false
@@ -233,7 +243,7 @@ struct NowPlayingView: View {
                     .buttonStyle(.plain)
                     .disabled(songID == nil)
                     // 3-dot circle: TAP opens a context-menu-style list with
-                // Favorite/Unfavorite for the current song.
+                // Favorite/Unfavorite and Add to Playlist for the current song.
                 Menu {
                     if songFavorited {
                         Button(role: .destructive) {
@@ -246,6 +256,13 @@ struct NowPlayingView: View {
                             if let songID { favorites.toggle(songID: songID) }
                         } label: {
                             Label("Favorite", systemImage: "star")
+                        }
+                    }
+                    if let track = currentTrack {
+                        Button {
+                            pendingAdd = PendingPlaylistAdd(items: [track])
+                        } label: {
+                            Label("Add to Playlist…", systemImage: "text.badge.plus")
                         }
                     }
                 } label: {
@@ -444,7 +461,10 @@ struct NowPlayingView: View {
                 visible: showQueue,
                 upNext: upNext,
                 sourceLabel: queueSourceLabel,
-                onPlayUpNext: onPlayUpNext
+                onPlayUpNext: onPlayUpNext,
+                history: history,
+                onClearHistory: onClearHistory,
+                onPlayHistory: onPlayHistory
             )
         }
         .onAppear {
@@ -467,6 +487,9 @@ struct NowPlayingView: View {
         // for the touch (which is why it previously needed real force).
         .offset(y: dismissDrag)
         .opacity(CGFloat(1) - dismissDrag / CGFloat(700))
+        .sheet(item: $pendingAdd) { add in
+            AddToPlaylistSheet(items: add.items)
+        }
     }
 
     // MARK: - Art swipe → text swap

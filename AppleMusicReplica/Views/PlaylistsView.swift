@@ -79,7 +79,7 @@ struct PlaylistsView: View {
 
     private func playlistCell(_ playlist: UserPlaylist) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            ArtworkView(url: playlist.artworkURL, size: 169)
+            MosaicArtworkView(items: playlist.items, size: 169)
             Text(playlist.name)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.white)
@@ -120,9 +120,10 @@ struct PlaylistDetailView: View {
         Group {
             if let playlist {
                 let items = playlist.items
-                let display = AlbumPresentation.makeAlbum(
-                    title: playlist.name,
-                    artists: "By You",
+                // Playlist rows are numbered by position and never show disc
+                // headers — see AlbumPresentation.makePlaylistAlbum.
+                let display = AlbumPresentation.makePlaylistAlbum(
+                    name: playlist.name,
                     artworkURL: playlist.artworkURL,
                     tracks: items
                 )
@@ -146,6 +147,9 @@ struct PlaylistDetailView: View {
                         if let sourceID = song.sourceID {
                             store.remove(itemID: sourceID, from: playlistID)
                         }
+                    },
+                    onReorderSongs: { ids in
+                        store.reorder(id: playlistID, orderedItemIDs: ids)
                     }
                 )
             }
@@ -188,6 +192,70 @@ struct PlaylistDetailView: View {
 struct PendingPlaylistAdd: Identifiable {
     let id = UUID()
     let items: [MediaItem]
+}
+
+/// Apple-style playlist cover: a mosaic of the playlist's first up-to-four
+/// DISTINCT album covers. Layout follows the artwork count — 2 = two halves,
+/// 3 = one large + a stacked pair, 4 = a 2×2 grid — and everything falls back
+/// to the plain single-art placeholder tile otherwise.
+struct MosaicArtworkView: View {
+    let items: [MediaItem]
+    let size: CGFloat
+
+    /// First four unique artwork URLs (preserving order).
+    private var distinctURLs: [URL] {
+        var seen = Set<String>()
+        var out: [URL] = []
+        for item in items {
+            guard let url = item.artworkURL else { continue }
+            if seen.insert(url.absoluteString).inserted { out.append(url) }
+            if out.count == 4 { break }
+        }
+        return out
+    }
+
+    var body: some View {
+        let urls = distinctURLs
+        Group {
+            switch urls.count {
+            case 0, 1:
+                ArtworkView(url: urls.first, size: size)
+            case 2:
+                HStack(spacing: 0) {
+                    cell(urls[0], w: size / 2, h: size)
+                    cell(urls[1], w: size / 2, h: size)
+                }
+            case 3:
+                HStack(spacing: 0) {
+                    cell(urls[0], w: size / 2, h: size)
+                    VStack(spacing: 0) {
+                        cell(urls[1], w: size / 2, h: size / 2)
+                        cell(urls[2], w: size / 2, h: size / 2)
+                    }
+                }
+            default:
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        cell(urls[0], w: size / 2, h: size / 2)
+                        cell(urls[1], w: size / 2, h: size / 2)
+                    }
+                    HStack(spacing: 0) {
+                        cell(urls[2], w: size / 2, h: size / 2)
+                        cell(urls[3], w: size / 2, h: size / 2)
+                    }
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.04))
+    }
+
+    /// A cover cropped to a w×h quadrant of the tile.
+    private func cell(_ url: URL, w: CGFloat, h: CGFloat) -> some View {
+        ArtworkView(url: url, size: max(w, h))
+            .frame(width: w, height: h)
+            .clipped()
+    }
 }
 
 // MARK: - Add to Playlist (shared by album/playlist row menus + search rows)
@@ -266,8 +334,9 @@ struct AddToPlaylistSheet: View {
 
     private func playlistRow(_ playlist: UserPlaylist) -> some View {
         HStack(spacing: 12) {
-            // Small square tile (artwork or the empty-playlist glyph).
-            ArtworkView(url: playlist.artworkURL, size: 44)
+            // Small square tile (mosaic of up to four covers, or the empty
+            // playlist glyph).
+            MosaicArtworkView(items: playlist.items, size: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(playlist.name)
                     .foregroundStyle(.white)

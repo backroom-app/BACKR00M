@@ -24,8 +24,14 @@ struct AlbumDetailView: View {
     /// When set this view is a playlist: confirming a swipe-delete removes the
     /// song from the playlist via this callback instead of only hiding it.
     var onDeleteSong: ((Song) -> Void)? = nil
+    /// When set, rows are drag-reorderable (playlists): the toolbar gains an
+    /// Edit button, and after a move this receives the NEW full row order as
+    /// source ids so the owner can persist it.
+    var onReorderSongs: (([String]) -> Void)? = nil
+    @Environment(\.editMode) private var editMode
     // Deletable copy: swipe-to-delete removes rows from here (albums) or asks
-    // the owner to (playlists).
+    // the owner to (playlists). Resynced whenever the owner passes a new
+    // `album` (see onChange below) so store-driven changes always land.
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
     /// Art is exactly trace size (254pt) at rest and only grows while the user
@@ -40,7 +46,8 @@ struct AlbumDetailView: View {
          onSelectSong: ((Int) -> Void)? = nil,
          menuActions: [AlbumMenuAction] = [],
          onAddSongToPlaylist: ((Song) -> Void)? = nil,
-         onDeleteSong: ((Song) -> Void)? = nil) {
+         onDeleteSong: ((Song) -> Void)? = nil,
+         onReorderSongs: (([String]) -> Void)? = nil) {
         self.album = album
         self.onPlay = onPlay
         self.onShuffle = onShuffle
@@ -48,6 +55,7 @@ struct AlbumDetailView: View {
         self.menuActions = menuActions
         self.onAddSongToPlaylist = onAddSongToPlaylist
         self.onDeleteSong = onDeleteSong
+        self.onReorderSongs = onReorderSongs
         _songs = State(initialValue: album.songs)
     }
 
@@ -97,7 +105,18 @@ struct AlbumDetailView: View {
             artScale = min(1 + overscroll / 260, 350.0 / 254)
         }
         .navigationBarTitleDisplayMode(.inline)
+        // Store-driven changes (playlist delete/reorder from the owner) must
+        // land: State survives param updates, so resync from the new album.
+        .onChange(of: album.songs) { _, newSongs in
+            songs = newSongs
+        }
         .toolbar {
+            if onReorderSongs != nil {
+                ToolbarItem(placement: .topBarLeading) {
+                    EditButton()
+                        .foregroundStyle(Palette.pillIcon)
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 if menuActions.isEmpty {
                     Button(action: {}) {
@@ -274,8 +293,18 @@ struct AlbumDetailView: View {
                     songPendingDeletion = song
                 }
             }
+            .onMove { from, to in
+                performMove(fromOffsets: from, toOffset: to)
+            }
         }
         .listSectionSpacing(0)
+    }
+
+    private func performMove(fromOffsets: IndexSet, toOffset: Int) {
+        guard onReorderSongs != nil else { return }
+        songs.move(fromOffsets: fromOffsets, toOffset: toOffset)
+        let ids = songs.compactMap(\.sourceID)
+        onReorderSongs?(ids)
     }
 
     /// Disc variant: "Disc N" header above each group (only when the files

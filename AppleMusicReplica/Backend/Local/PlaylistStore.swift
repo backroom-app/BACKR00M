@@ -92,6 +92,22 @@ final class PlaylistStore: ObservableObject {
         persist()
     }
 
+    /// Apply a full drag-reorder: `orderedItemIDs` is the row order the user
+    /// dragged to. Items missing from it (shouldn't happen) keep their old
+    /// relative order, appended at the end, so a stale callback can never
+    /// silently drop songs.
+    func reorder(id: UUID, orderedItemIDs: [String]) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        let byID = Dictionary(uniqueKeysWithValues: playlists[index].items.map { ($0.id, $0) })
+        var reordered = orderedItemIDs.compactMap { byID[$0] }
+        let dragged = Set(reordered.map(\.id))
+        reordered += playlists[index].items.filter { !dragged.contains($0.id) }
+        guard reordered != playlists[index].items else { return }
+        playlists[index].items = reordered
+        playlists[index].updatedAt = Date()
+        persist()
+    }
+
     // MARK: - Persistence
 
     private static func load() -> [UserPlaylist] {
