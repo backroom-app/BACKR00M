@@ -4,6 +4,18 @@ import SwiftUI
 // Every element is framed at its trace box (px / 3), and every vertical gap is the exact
 // distance between adjacent bounding boxes. Texts sit in fixed glyph-box-height frames
 // (centered line box), so paddings are true box-to-box gaps, not guesses.
+
+/// Live-tunable backdrop saturation (DEBUG). The Now Playing 3-dot menu binds
+/// a slider to this; AnimatedArtworkBackground reads it every frame so the
+/// blur recolors live while you drag. Deliberately not persisted — a tuning
+/// knob only, so it always opens at the default.
+@MainActor
+final class BackdropTuning: ObservableObject {
+    static let shared = BackdropTuning()
+    @Published var saturation: Double = 1.7
+    private init() {}
+}
+
 struct NowPlayingView: View {
     let song: Song
     let artists: String
@@ -32,6 +44,7 @@ struct NowPlayingView: View {
     let isOpen: Bool // drives marquee reset: bumping restarts the 4s rest delay
 
     @ObservedObject private var favorites = FavoritesStore.shared
+    @ObservedObject private var tuning = BackdropTuning.shared
     /// Scrubbing position in seconds while the finger is down; nil = live.
     @State private var scrub: TimeInterval?
     @State private var playExpanded = false
@@ -240,6 +253,14 @@ struct NowPlayingView: View {
                             Label("Favorite", systemImage: "star")
                         }
                     }
+                    Divider()
+                    // DEBUG: live backdrop saturation. Apple's adaptive-menu
+                    // docs list Slider as a supported menu control, so this
+                    // should render inline and drag — verify on-device.
+                    Slider(value: $tuning.saturation, in: 0.3...3.0, step: 0.05)
+                        .tint(.white)
+                        .padding(.horizontal, 12)
+                        .frame(minWidth: 200)
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 17.9))
@@ -703,12 +724,14 @@ struct AnimatedArtworkBackground: View {
     let artworkURL: URL?
     var fallbackName: String = ""
 
+    @ObservedObject private var tuning = BackdropTuning.shared
     private static var imageCache: [String: UIImage] = [:]
     private static var paletteCache: [String: ImpressionistPaletteResult] = [:]
 
-    /// Cover currently (fully) displayed — when the song changes we fade its
-    /// palette INTO the new one over ~0.3s instead of snapping, and identical
-    /// covers (same album metadata) never trigger a fade at all.
+    /// Cover currently (fully) displayed. When the song changes we overlay the
+    /// NEW cover's blur on top of the old one and fade it in over ~0.3s while
+    /// the old blur fades out beneath — two independent blurred layers, not a
+    /// palette crossfade. Identical covers never trigger a swap.
     @State private var fadeFromKey: String?
     @State private var fadeStarted = Date.distantPast
 
@@ -752,16 +775,28 @@ struct AnimatedArtworkBackground: View {
                 let margin: CGFloat = 140
                 let canvas = CGSize(width: proxy.size.width + margin * 2,
                                     height: proxy.size.height + margin * 2)
-                field(time: time, size: canvas,
-                      fromKey: fadeFromKey, toKey: cacheKey,
-                      blend: crossfadeBlend())
-                    .frame(width: canvas.width, height: canvas.height)
-                    .offset(x: -margin, y: -margin)
-                    .blur(radius: 36)
-                    // Rich, saturated color like aadishv.dev/music — punchier
-                    // than stock Apple Music's muted backdrop.
-                    .saturation(1.7)
-                    .overlay(Color.black.opacity(0.15))
+                let t = transitionProgress()
+                let hasOutgoing = (fadeFromKey != nil && fadeFromKey != cacheKey)
+                // Layered swap (Apple Music style): the NEW cover's blur sits
+                // on top of the old one and fades IN while the old blur fades
+                // OUT beneath it. Two independent fields — the palettes never
+                // morph into each other like a crossfade.
+                ZStack {
+                    if hasOutgoing, t < 1, let fromKey = fadeFromKey {
+                        // Outgoing layer frozen at the moment the song
+                        // changed (it stays put while it disappears).
+                        backdropLayer(time: fadeFromTime, key: fromKey,
+                                      size: canvas, margin: margin)
+                            .opacity(1 - smoothstep(t))
+                    }
+                    backdropLayer(time: time, key: cacheKey,
+                                  size: canvas, margin: margin)
+                        .opacity(hasOutgoing ? smoothstep(t) : 1)
+                }
+                // Rich, saturated color like aadishv.dev/music — punchier
+                // than stock Apple Music's muted backdrop.
+                .saturation(tuning.saturation)
+                .overlay(Color.black.opacity(0.15))
             }
         }
         .ignoresSafeArea()
@@ -775,53 +810,42 @@ struct AnimatedArtworkBackground: View {
         }
     }
 
-    /// Crossfade progress 0→1 over 0.3s after a cover change (Apple Music
-    /// transitions twice as fast as our old 0.6s); identical covers (same
-    /// key) stay at 1 so the field never resets when the artwork metadata
-    /// hasn't actually changed.
-    private func crossfadeBlend() -> Double {
+    /// Layer-swap progress 0→1 over 0.3s after a cover change; identical
+    /// covers (same key) report 1 so nothing ever animates.
+    private func transitionProgress() -> Double {
         guard let from = fadeFromKey, from != cacheKey else { return 1 }
         let elapsed = Date.now.timeIntervalSince(fadeStarted)
         return min(max(elapsed / 0.3, 0), 1)
     }
 
-    /// Palette pair blended toward the current cover: the field's colors sit
-    /// between the OLD art's palette (blend = 0) and the NEW one (blend = 1).
-    private struct BlendedPalette {
-        let accents: [[Double]]
-        let theme: [Double]
-        let isDark: Bool
+    /// The outgoing layer's animation frozen at the instant the song changed,
+    /// so it stays put while fading out instead of continuing to orbit.
+    private var fadeFromTime: TimeInterval {
+        fadeStarted.timeIntervalSinceReferenceDate
     }
 
-    private func blendedPalette(to toPalette: ImpressionistPaletteResult,
-                                fromKey: String?, blend: Double) -> BlendedPalette {
-        if let fromPalette = fromKey.flatMap({ palette(for: $0) }), blend < 1 {
-            return BlendedPalette(
-                accents: Self.mixAccents(fromPalette.palette, toPalette.palette, blend),
-                theme: Self.mix(fromPalette.themeColor, toPalette.themeColor, blend),
-                isDark: blend < 0.5 ? fromPalette.paletteIsDark : toPalette.paletteIsDark
-            )
-        }
-        return BlendedPalette(
-            accents: toPalette.palette,
-            theme: toPalette.themeColor,
-            isDark: toPalette.paletteIsDark
-        )
+    private func smoothstep(_ t: Double) -> Double {
+        t * t * (3 - 2 * t)
     }
 
-    /// Gradient mesh whose colors blend from the previous cover's palette to
-    /// the current one by `blend` (0 = old art, 1 = new art). Same-key fades
-    /// pass blend = 1 → pure new palette, no movement.
+    /// One blurred mesh field for a single cover key, sized to the oversized
+    /// canvas and shifted up/left by the margin so the blur reaches past the
+    /// screen edges.
     @ViewBuilder
-    private func field(time: TimeInterval, size: CGSize,
-                       fromKey: String?, toKey: String, blend: Double) -> some View {
-        if let toPalette = palette(for: toKey) {
-            let mixed = blendedPalette(to: toPalette, fromKey: fromKey, blend: blend)
-            meshGradient(time: time, size: size,
-                         accents: mixed.accents, theme: mixed.theme, isDark: mixed.isDark)
-        } else {
-            Color.black
+    private func backdropLayer(time: TimeInterval, key: String,
+                               size: CGSize, margin: CGFloat) -> some View {
+        Group {
+            if let palette = palette(for: key) {
+                meshGradient(time: time, size: size,
+                             accents: palette.palette, theme: palette.themeColor,
+                             isDark: palette.paletteIsDark)
+            } else {
+                Color.black
+            }
         }
+        .frame(width: size.width, height: size.height)
+        .offset(x: -margin, y: -margin)
+        .blur(radius: 36)
     }
 
     // MARK: - color helpers
@@ -843,11 +867,6 @@ struct AnimatedArtworkBackground: View {
     private static func mix(_ a: [Double], _ b: [Double], _ t: Double) -> [Double] {
         let s = t * t * (3 - 2 * t) // smoothstep for soft, organic transitions
         return zip(a, b).map { $0 + ($1 - $0) * s }
-    }
-
-    /// Element-wise mix of two accent sets (the crossfade between palettes).
-    private static func mixAccents(_ a: [[Double]], _ b: [[Double]], _ t: Double) -> [[Double]] {
-        zip(a, b).map { mix($0, $1, t) }
     }
 
     // MARK: - mesh
