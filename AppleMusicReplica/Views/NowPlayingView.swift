@@ -707,7 +707,7 @@ struct AnimatedArtworkBackground: View {
     private static var paletteCache: [String: ImpressionistPaletteResult] = [:]
 
     /// Cover currently (fully) displayed — when the song changes we fade its
-    /// palette INTO the new one over ~0.6s instead of snapping, and identical
+    /// palette INTO the new one over ~0.3s instead of snapping, and identical
     /// covers (same album metadata) never trigger a fade at all.
     @State private var fadeFromKey: String?
     @State private var fadeStarted = Date.distantPast
@@ -746,7 +746,10 @@ struct AnimatedArtworkBackground: View {
                 // every side, or its edges fade into whatever sits behind
                 // (the solid black / popup glass) instead of staying a
                 // fullscreen blur.
-                let margin: CGFloat = 60
+                // Generous oversize (well past the blur radius) so the field
+                // reaches past the popup's own top edge and behind the status
+                // bar / clock — no black gap above the blur.
+                let margin: CGFloat = 140
                 let canvas = CGSize(width: proxy.size.width + margin * 2,
                                     height: proxy.size.height + margin * 2)
                 field(time: time, size: canvas,
@@ -755,8 +758,10 @@ struct AnimatedArtworkBackground: View {
                     .frame(width: canvas.width, height: canvas.height)
                     .offset(x: -margin, y: -margin)
                     .blur(radius: 36)
-                    .saturation(1.35)
-                    .overlay(Color.black.opacity(0.18))
+                    // Rich, saturated color like aadishv.dev/music — punchier
+                    // than stock Apple Music's muted backdrop.
+                    .saturation(1.7)
+                    .overlay(Color.black.opacity(0.15))
             }
         }
         .ignoresSafeArea()
@@ -770,13 +775,14 @@ struct AnimatedArtworkBackground: View {
         }
     }
 
-    /// Crossfade progress 0→1 over 0.6s after a cover change; identical
-    /// covers (same key) stay at 1 so the field never resets when the
-    /// artwork metadata hasn't actually changed.
+    /// Crossfade progress 0→1 over 0.3s after a cover change (Apple Music
+    /// transitions twice as fast as our old 0.6s); identical covers (same
+    /// key) stay at 1 so the field never resets when the artwork metadata
+    /// hasn't actually changed.
     private func crossfadeBlend() -> Double {
         guard let from = fadeFromKey, from != cacheKey else { return 1 }
         let elapsed = Date.now.timeIntervalSince(fadeStarted)
-        return min(max(elapsed / 0.6, 0), 1)
+        return min(max(elapsed / 0.3, 0), 1)
     }
 
     /// Palette pair blended toward the current cover: the field's colors sit
