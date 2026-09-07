@@ -29,20 +29,18 @@ struct LibraryView: View {
             }
             .background(Color.black)
             // Files-app folder drops happen while the app is backgrounded or
-            // the Files sheet is up — rescan every time we come back to the
-            // foreground (cheap: reads tags of new files only when seen).
+            // the Files sheet is up — check the folder every time we come back
+            // to the foreground. The scan refreshes the on-disk database and
+            // prompts for a restart only if songs were added/edited; the
+            // visible library never reloads underneath the user.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
-                    // Returning from Files: pick up anything newly dropped.
-                    Task { await library.refresh(forceScan: true) }
+                    Task { await library.scanForUpdates() }
                 }
             }
-            // "Open in Music" from Files/Share sheet:
+            // "Open in Music" from Files/Share sheet: import and show now.
             .onOpenURL { url in
-                Task {
-                    await library.importFiles(at: [url])
-                    await library.refresh()
-                }
+                Task { await library.importFiles(at: [url]) }
             }
             .navigationTitle("Library")
             .navigationBarTitleDisplayMode(.large)
@@ -69,7 +67,9 @@ struct LibraryView: View {
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
             }
-            .task { await library.refresh() }
+            // Show the cached database the moment this tab appears (idempotent
+            // — warmUp also calls it) so the grid is never waiting on a scan.
+            .task { library.showCachedSnapshotIfNeeded() }
         }
     }
 

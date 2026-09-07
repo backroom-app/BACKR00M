@@ -12,12 +12,16 @@ final class MusicBackend: ObservableObject {
 
     private init() {}
 
-    /// Call once at launch: make the Files-app folder visible, rescan the
-    /// library (rebuilds the search database), and flush any scrobbles
-    /// cached while the app was closed.
+    /// Call once at launch: show the cached library database instantly (songs
+    /// playable + covers visible with zero tag parsing), then run the
+    /// incremental background scan which refreshes the on-disk database and
+    /// only asks for a restart if new/edited songs were found. Also flush any
+    /// scrobbles cached while the app was closed.
     func warmUp() async {
         LocalLibrary.ensureVisibleFolder()
-        await MediaLibrary.shared.refresh()
+        let library = MediaLibrary.shared
+        library.showCachedSnapshotIfNeeded()
+        await library.scanForUpdates()
         await scrobbleService.flushCache()
     }
 }

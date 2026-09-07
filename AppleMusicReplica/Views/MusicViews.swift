@@ -43,26 +43,23 @@ struct LocalAlbumView: View {
 struct ArtworkView: View {
     let url: URL?
     let size: CGFloat
+    @State private var image: UIImage?
 
     var body: some View {
         Group {
-            if let url {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image.resizable().aspectRatio(contentMode: .fill)
-                    case .failure:
-                        placeholder
-                    default:
-                        ZStack { placeholder; ProgressView() }
-                    }
-                }
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
             } else {
                 placeholder
             }
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.04))
+        .task(id: url?.absoluteString) {
+            image = await ArtworkLoader.uiImage(from: url)
+        }
     }
 
     private var placeholder: some View {
@@ -75,24 +72,51 @@ struct ArtworkView: View {
 }
 
 /// Loads a track's cover art into a UIImage (for places that need one — the
-/// popup bar item, the Now Playing palette background). File URLs load
-/// synchronously; remote catalog URLs fetch over the network. Cached per URL.
+/// popup bar item, the Now Playing palette background, every grid tile). File
+/// URLs read from disk (off the main actor); results are cached in memory per
+/// URL, so a screen that shows covers again never re-reads or re-decodes.
+/// `preload(urls:)` warms the cache for a whole album grid at once so already
+/// extracted covers appear on the first frame instead of popping in late.
 @MainActor
 enum ArtworkLoader {
     private static var cache: [String: UIImage] = [:]
+    private static var inflight: [String: Task<UIImage?, Never>] = [:]
 
     static func uiImage(from url: URL?) async -> UIImage? {
         guard let url else { return nil }
         let key = url.absoluteString
-        if let cached = cache[key] { return cached }
-        var image: UIImage?
-        if url.isFileURL {
-            image = UIImage(contentsOfFile: url.path)
-        } else if let (data, _) = try? await URLSession.shared.data(from: url) {
-            image = UIImage(data: data)
+        if let hit = cache[key] { return hit }
+        if let task = inflight[key] { return await task.value }
+        let task = Task(priority: .userInitiated) {
+            await decode(url: url)
         }
+        inflight[key] = task
+        let image = await task.value
+        inflight.removeValue(forKey: key)
         if let image { cache[key] = image }
         return image
+    }
+
+    /// Warm the memory cache for a set of covers (background priority). Safe
+    /// to call with the full album list right after the cached library loads.
+    static func preload(urls: [URL]) {
+        for url in urls where cache[url.absoluteString] == nil {
+            Task(priority: .utility) { _ = await uiImage(from: url) }
+        }
+    }
+
+    private static func decode(url: URL) async -> UIImage? {
+        guard let data = await readData(from: url) else { return nil }
+        return UIImage(data: data)
+    }
+
+    /// The disk read / network fetch — deliberately nonisolated so the heavy
+    /// I/O never blocks the main actor.
+    private nonisolated static func readData(from url: URL) async -> Data? {
+        if url.isFileURL {
+            return try? Data(contentsOf: url)
+        }
+        return (try? await URLSession.shared.data(from: url))?.0
     }
 
     /// Placeholder glyph used before artwork loads (SF Symbol as an image).
@@ -277,19 +301,16 @@ struct BackendSettingsView: View {
         guard !ids.isEmpty else { return }
         LocalLibrary.deleteFromDatabase(itemIDs: ids)
         missingTracks = LocalLibrary.missingTracks()
-        Task { await library.refresh() }
+        library.reloadFromDatabase()
     }
 
     /// Full rebuild: wipe the database + extracted artwork, then force a scan
-    /// that re-parses every file's tags in the background.
+    /// that re-parses every file's tags in the background and shows the result.
     private func regenerate() {
-        LocalLibrary.regenerateDatabase()
         missingTracks = []
         Task {
-            await library.refresh(forceScan: true)
-            let count = library.albums.count
-            let trackCount = library.albums.reduce(0) { $0 + $1.tracks.count }
-            databaseMessage = "Database regenerated — \(count) album\(count == 1 ? "" : "s"), \(trackCount) track(s) rescanned."
+            let (albumCount, trackCount) = await library.regenerateAndRescan()
+            databaseMessage = "Database regenerated — \(albumCount) album\(albumCount == 1 ? "" : "s"), \(trackCount) track(s) rescanned."
         }
     }
 
