@@ -3,10 +3,11 @@ import Foundation
 // Backend domain models. Plain `Sendable` values on purpose: UI and every
 // service talk to these, never to MusicKit or AVFoundation types directly.
 
-/// A track playable by the app. Local files only (Apple Music was scrapped).
-/// Codable so the metadata database can persist it between launches.
+/// A track playable by the app. Local files + module-streamed tracks (8SPINE
+/// sources). Codable so the metadata database can persist local rows between
+/// launches (module rows are search results, never persisted).
 struct MediaItem: Identifiable, Hashable, Sendable, Codable {
-    /// Stable identifier: "catalog.<id>" for Apple Music, path hash for local.
+    /// Stable identifier: "local.<path>", "module.<moduleID>:<trackID>".
     let id: String
     let title: String
     let artistName: String
@@ -22,10 +23,22 @@ struct MediaItem: Identifiable, Hashable, Sendable, Codable {
     var trackNumber: Int? = nil
 }
 
-/// Where a track's audio comes from. Apple Music catalog streaming was
-/// scrapped — everything plays from a local file now.
+/// Where a track's audio comes from. Local files play straight from disk;
+/// module tracks identify a track inside an installed 8SPINE source module,
+/// whose stream URL the ModuleRegistry resolves right before playback.
 enum TrackSource: Hashable, Sendable, Codable {
     case localFile(fileURL: URL)
+    case moduleTrack(moduleID: String, trackID: String)
+
+    var isLocalFile: Bool {
+        if case .localFile = self { return true }
+        return false
+    }
+
+    var isModuleTrack: Bool {
+        if case .moduleTrack = self { return true }
+        return false
+    }
 }
 
 // MARK: - Lyrics

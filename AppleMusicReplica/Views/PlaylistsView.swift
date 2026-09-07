@@ -1,0 +1,305 @@
+import SwiftUI
+
+// Playlist scaffolding. The Playlists screen (Library → Playlists) is a
+// simple tile grid for now — Apple's traced layout comes later. The playlist
+// DETAIL screen is deliberately the existing AlbumDetailView fed through
+// AlbumPresentation ("duplicate the album view") with playlist semantics:
+// swipe-to-delete removes from the playlist (persisted), the … menu renames /
+// deletes the playlist itself, and Play/Shuffle play the ordered items.
+
+// MARK: - Library → Playlists
+
+struct PlaylistsView: View {
+    @ObservedObject private var store = PlaylistStore.shared
+    @State private var creating = false
+    @State private var draftName = ""
+
+    private let columns: [GridItem] = [
+        GridItem(.fixed(169), spacing: 12, alignment: .leading),
+        GridItem(.fixed(169), spacing: 12, alignment: .leading),
+    ]
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: columns, spacing: 0) {
+                newPlaylistTile
+                ForEach(store.playlists) { playlist in
+                    NavigationLink {
+                        PlaylistDetailView(playlistID: playlist.id)
+                    } label: {
+                        playlistCell(playlist)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 21.33)
+            .padding(.top, 18.33)
+        }
+        .background(Color.black)
+        .navigationTitle("Playlists")
+        .navigationBarTitleDisplayMode(.large)
+        .alert("New Playlist", isPresented: $creating) {
+            TextField("Name", text: $draftName)
+            Button("Create") {
+                let name = draftName
+                draftName = ""
+                store.create(name: name)
+            }
+            Button("Cancel", role: .cancel) { draftName = "" }
+        }
+    }
+
+    private var newPlaylistTile: some View {
+        Button {
+            creating = true
+        } label: {
+            VStack(spacing: 0) {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Palette.controlBackground)
+                    .frame(width: 169, height: 169)
+                    .overlay(
+                        Image(systemName: "plus")
+                            .font(.system(size: 34, weight: .semibold))
+                            .foregroundStyle(Palette.pillIcon)
+                    )
+                Text("New Playlist")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .padding(.top, 8)
+                Text(" ")
+                    .font(.system(size: 13))
+                    .padding(.top, 2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 18)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func playlistCell(_ playlist: UserPlaylist) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ArtworkView(url: playlist.artworkURL, size: 169)
+            Text(playlist.name)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .padding(.top, 8)
+            Text(playlistSubtitle(playlist))
+                .font(.system(size: 13))
+                .foregroundStyle(Palette.gridSubtitle)
+                .lineLimit(1)
+                .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 18)
+    }
+
+    private func playlistSubtitle(_ playlist: UserPlaylist) -> String {
+        let count = playlist.items.count
+        return count == 0 ? "No songs" : "\(count) \(count == 1 ? "song" : "songs")"
+    }
+}
+
+// MARK: - Playlist detail (AlbumDetailView duplicated for playlists)
+
+struct PlaylistDetailView: View {
+    let playlistID: UUID
+    @ObservedObject private var store = PlaylistStore.shared
+    @ObservedObject private var player = MusicBackend.shared.player
+    @Environment(\.dismiss) private var dismiss
+    @State private var renaming = false
+    @State private var draftName = ""
+    @State private var confirmDelete = false
+
+    private var playlist: UserPlaylist? {
+        store.playlists.first { $0.id == playlistID }
+    }
+
+    var body: some View {
+        Group {
+            if let playlist {
+                let items = playlist.items
+                let display = AlbumPresentation.makeAlbum(
+                    title: playlist.name,
+                    artists: "By You",
+                    artworkURL: playlist.artworkURL,
+                    tracks: items
+                )
+                AlbumDetailView(
+                    album: display,
+                    onPlay: { start(items, shuffled: false) },
+                    onShuffle: { start(items, shuffled: true) },
+                    onSelectSong: { index in playAt(items, index) },
+                    menuActions: [
+                        AlbumMenuAction(title: "Rename", systemImage: "pencil") {
+                            draftName = playlist.name
+                            renaming = true
+                        },
+                        AlbumMenuAction(title: "Delete Playlist",
+                                        systemImage: "trash",
+                                        role: .destructive) {
+                            confirmDelete = true
+                        }
+                    ],
+                    onDeleteSong: { song in
+                        if let sourceID = song.sourceID {
+                            store.remove(itemID: sourceID, from: playlistID)
+                        }
+                    }
+                )
+            }
+        }
+        .alert("Rename Playlist", isPresented: $renaming) {
+            TextField("Name", text: $draftName)
+            Button("Rename") {
+                store.rename(id: playlistID, name: draftName)
+                draftName = ""
+            }
+            Button("Cancel", role: .cancel) { draftName = "" }
+        }
+        .alert("Delete Playlist?", isPresented: $confirmDelete) {
+            Button("Delete", role: .destructive) {
+                store.delete(id: playlistID)
+                dismiss()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(playlist.map { "\"\($0.name)\" and its \($0.items.count) songs will be removed. Your music files stay untouched." } ?? "")
+        }
+    }
+
+    private func start(_ items: [MediaItem], shuffled: Bool) {
+        guard !items.isEmpty else { return }
+        if shuffled && !player.isShuffled { player.toggleShuffle() }
+        let first = shuffled ? Int.random(in: 0..<items.count) : 0
+        Task { try? await player.play(items[first], queue: items) }
+    }
+
+    private func playAt(_ items: [MediaItem], _ index: Int) {
+        guard items.indices.contains(index) else { return }
+        Task { try? await player.play(items[index], queue: items) }
+    }
+}
+
+/// Identifiable wrapper so `.sheet(item:)` can present an "add these tracks to
+/// a playlist" flow with a non-Identifiable payload (used by album row menus,
+/// search result rows, and playlist screens).
+struct PendingPlaylistAdd: Identifiable {
+    let id = UUID()
+    let items: [MediaItem]
+}
+
+// MARK: - Add to Playlist (shared by album/playlist row menus + search rows)
+
+/// Sheet listing every playlist; tapping one appends `items` (dedup) and
+/// dismisses. \"New Playlist…\" creates one and adds to it in one step.
+struct AddToPlaylistSheet: View {
+    let items: [MediaItem]
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var store = PlaylistStore.shared
+    @State private var creating = false
+    @State private var draftName = ""
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if store.playlists.isEmpty {
+                    Section {
+                        Text("No playlists yet. Create one to save these songs.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .listRowBackground(Color.clear)
+                }
+                ForEach(store.playlists) { playlist in
+                    Button {
+                        add(to: playlist)
+                    } label: {
+                        playlistRow(playlist)
+                    }
+                    .buttonStyle(.plain)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+                Section {
+                    Button {
+                        creating = true
+                    } label: {
+                        Label("New Playlist…", systemImage: "plus")
+                            .foregroundStyle(Palette.pillIcon)
+                    }
+                    .listRowBackground(Color.clear)
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .navigationTitle(addTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+            .alert("New Playlist", isPresented: $creating) {
+                TextField("Name", text: $draftName)
+                Button("Create") {
+                    let playlist = store.create(name: draftName)
+                    draftName = ""
+                    store.add(items, to: playlist.id)
+                    dismiss()
+                }
+                Button("Cancel", role: .cancel) { draftName = "" }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .preferredColorScheme(.dark)
+    }
+
+    private var addTitle: String {
+        items.count == 1 ? "Add to Playlist" : "Add \(items.count) Songs to Playlist"
+    }
+
+    private func add(to playlist: UserPlaylist) {
+        store.add(items, to: playlist.id)
+        dismiss()
+    }
+
+    private func playlistRow(_ playlist: UserPlaylist) -> some View {
+        HStack(spacing: 12) {
+            // Small square tile (artwork or the empty-playlist glyph).
+            ArtworkView(url: playlist.artworkURL, size: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(playlist.name)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text(rowSubtitle(playlist))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            if playlistContainsAll(playlist) {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Palette.pillIcon)
+            }
+        }
+        .contentShape(Rectangle())
+    }
+
+    private func rowSubtitle(_ playlist: UserPlaylist) -> String {
+        let count = playlist.items.count
+        let base = count == 0 ? "No songs" : "\(count) \(count == 1 ? "song" : "songs")"
+        if playlistContainsAll(playlist) {
+            return base + " — already added"
+        }
+        return base
+    }
+
+    /// True when every item is already in the playlist (nothing more to add).
+    private func playlistContainsAll(_ playlist: UserPlaylist) -> Bool {
+        guard !items.isEmpty else { return true }
+        let ids = Set(playlist.items.map(\.id))
+        return items.allSatisfy { ids.contains($0.id) }
+    }
+}

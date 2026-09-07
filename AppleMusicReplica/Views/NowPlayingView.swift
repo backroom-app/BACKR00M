@@ -31,6 +31,13 @@ struct NowPlayingView: View {
     /// 0...1 volume; setting applies to the real device volume.
     var volumeProgress: Binding<CGFloat> = .constant(0.5)
     let isOpen: Bool // drives marquee reset: bumping restarts the 4s rest delay
+    /// Upcoming queue entries (after the current track) — the Continue
+    /// Playing list in the queue state.
+    var upNext: [MediaItem] = []
+    /// Source label under "Continue Playing" ("From 16*29", …).
+    var queueSourceLabel: String? = nil
+    /// Called with a tapped up-next row's index (into `upNext`).
+    var onPlayUpNext: (Int) -> Void = { _ in }
 
     @ObservedObject private var favorites = FavoritesStore.shared
     /// Scrubbing position in seconds while the finger is down; nil = live.
@@ -431,7 +438,14 @@ struct NowPlayingView: View {
         // texts/circles, mode pills, empty-queue text. The playback bar, times,
         // transport, volume row and bottom row stay in place, so they're untouched.
         .overlay {
-            QueueHeaderOverlay(song: song, artists: artists, visible: showQueue)
+            QueueHeaderOverlay(
+                song: song,
+                artists: artists,
+                visible: showQueue,
+                upNext: upNext,
+                sourceLabel: queueSourceLabel,
+                onPlayUpNext: onPlayUpNext
+            )
         }
         .onAppear {
             // Seed the mirrored text on first appearance (no animation).
@@ -687,19 +701,16 @@ private struct MarqueeWidthKey: PreferenceKey {
 
 // internal so QueueListView (the Frame 3 sheet) can reuse the same backdrop
 //
-// Palette-driven backdrop in the style of AMLL's Isolation renderer (and the
-// official Apple Music blur): a MeshGradient whose 3x3 vertices orbit and
-// whose colors crossfade between the artwork's palette, then heavy blur on
-// top. The palette comes from the Impressionist pipeline ported in
-// ImpressionistPalette.swift — its lightness filter keeps every accent at
-// the theme color's brightness while varying hue.
-//
-// BRIGHTNESS DISCIPLINE: the base pins the theme color (darkened only a
-// touch), accents are scaled up toward the artwork's own brightness, and the
-// only post-filter is a whisper of darkening multiply — no .screen/
-// .plusLighter anywhere, since those lift dark palettes into a milky wash.
-// The field is meant to read clearly (brighter than Apple's muted backdrop)
-// without ever going pastel.
+// Apple-style algorithm backdrop (AMLL Isolation-style renderer, the same
+// family Apple Music's field comes from): a palette is extracted from the
+// cover, and a 3x3 MeshGradient renders it — corners pin the theme color,
+// the four inner edge midpoints + center carry the accent colors, vertices
+// orbit gently and colors cycle over time. The field is then WASHED OUT to
+// match Apple Music's real backdrop: low saturation, a slight lift toward
+// gray, and a dim veil, so a brown cover produces Apple's muted, subtle
+// brown field instead of a vibrant wash, and lighter/darker covers still
+// read as their own muted selves. Tuning knobs: the slot blends + vivid()
+// below, then the .saturation/.brightness/overlay in body.
 struct AnimatedArtworkBackground: View {
     /// Real cover art; nil falls back to `fallbackName` (bundled asset).
     let artworkURL: URL?
@@ -710,16 +721,16 @@ struct AnimatedArtworkBackground: View {
 
     /// Cover currently (fully) displayed. When the song changes we overlay the
     /// NEW cover's blur on top of the old one and fade it in over ~0.5s while
-    /// the old blur fades out beneath — two independent blurred layers, not a
-    /// palette crossfade. Same-art songs (identical cover bytes, even in
-    /// separate per-song artwork files) never trigger a swap.
+    /// the old blur fades out beneath — two independent blurred layers. Same-
+    /// art songs (identical cover bytes, even in separate per-song artwork
+    /// files) never trigger a swap.
     @State private var fadeFromKey: String?
     @State private var fadeStarted = Date.distantPast
 
     private var cacheKey: String { artworkURL?.absoluteString ?? fallbackName }
 
     /// Synchronous cover for a key (fast local-file read, cached in memory) —
-    /// the palette derives straight from it at first use.
+    /// the blurred backdrop renders straight from this image.
     private func image(for key: String) -> UIImage? {
         guard !key.isEmpty else { return nil }
         if let cached = Self.imageCache[key] { return cached }
@@ -734,10 +745,17 @@ struct AnimatedArtworkBackground: View {
         return image
     }
 
+    /// Palette for a cover key (5 accent colors + theme, derived from the
+    /// image). Cached in memory; the mesh renders from these.
     private func palette(for key: String) -> ImpressionistPaletteResult? {
         if let cached = Self.paletteCache[key] { return cached }
         guard let cgImage = image(for: key)?.cgImage else { return nil }
-        let result = ImpressionistPalette.palette(from: cgImage, clusterCount: 5, intent: .accent)
+        // Chroma hunt: area-weighted accents PLUS the cover's most populous
+        // vivid regions per hue band (16*29 disc 1's small red/green areas
+        // survive here even though area clustering averages them away).
+        let result = ImpressionistPalette.paletteWithDistinctAccents(
+            from: cgImage, clusterCount: 5, distinctAccentCount: 4
+        )
         Self.paletteCache[key] = result
         return result
     }
@@ -758,10 +776,10 @@ struct AnimatedArtworkBackground: View {
                                     height: proxy.size.height + margin * 2)
                 let t = transitionProgress()
                 let hasOutgoing = (fadeFromKey != nil && fadeFromKey != cacheKey)
-                // Layered swap (Apple Music style): the NEW cover's blur sits
-                // on top of the old one and fades IN while the old blur fades
-                // OUT beneath it. Two independent fields — the palettes never
-                // morph into each other like a crossfade.
+                // Layered swap (Apple Music style): the NEW cover's field sits
+                // on top of the old one and fades IN while the old field fades
+                // OUT beneath it. Two independent mesh fields — they never
+                // morph into each other.
                 ZStack {
                     if hasOutgoing, t < 1, let fromKey = fadeFromKey {
                         // Outgoing layer frozen at the moment the song
@@ -774,11 +792,15 @@ struct AnimatedArtworkBackground: View {
                                   size: canvas, margin: margin)
                         .opacity(hasOutgoing ? smoothstep(t) : 1)
                 }
-                // Rich, saturated color (user-tuned: 1.25 → 1.5625 = +25%),
-                // then a whisper of darkening — the field is deliberately
-                // BRIGHT now (the palette lift below does the heavy work).
-                .saturation(1.5625)
-                .overlay(Color.black.opacity(0.05))
+                // WASHED OUT, Apple-style (tuned with an offline simulation of
+                // the real 16*29 palettes: target a muted mid-dark brown field
+                // for dark covers, never near-black or orange): desaturate
+                // below 1.0, lift slightly toward gray, and a LIGHT veil (0.18)
+                // so dark covers stay visible — the old 0.38 crushed them to
+                // black.
+                .saturation(0.85)
+                .brightness(0.08)
+                .overlay(Color.black.opacity(0.18))
             }
         }
         .ignoresSafeArea()
@@ -855,11 +877,11 @@ struct AnimatedArtworkBackground: View {
 
     /// Scale an extracted palette color for display. The extraction returns
     /// colors at the artwork's own brightness, which reads DARK once blurred;
-    /// lift them so the field is clearly visible (user feedback: the old
-    /// backdrop was too dark). Dark palettes still lift slightly less than
-    /// light ones so contrast survives.
+    /// lift dark palettes hard (0.95) so brown covers stay a visible muted
+    /// field instead of near-black, and keep light palettes at their own
+    /// brightness (0.92) so they don't wash out to white.
     private static func displayColor(_ rgb: [Double], isDarkPalette: Bool) -> Color {
-        let factor = isDarkPalette ? 0.78 : 0.92
+        let factor = isDarkPalette ? 0.95 : 0.92
         return color(rgb.map { $0 * factor })
     }
 
@@ -867,6 +889,44 @@ struct AnimatedArtworkBackground: View {
     private static func mix(_ a: [Double], _ b: [Double], _ t: Double) -> [Double] {
         let s = t * t * (3 - 2 * t) // smoothstep for soft, organic transitions
         return zip(a, b).map { $0 + ($1 - $0) * s }
+    }
+
+    /// Push an RGB color toward full chroma WITHOUT changing its brightness:
+    /// HSV value (the max channel) and hue stay fixed, only saturation rises.
+    /// The accent extractor returns low-chroma dark colors for dark covers
+    /// (16*29's palette is browns + a muddy teal), which blend into a brown
+    /// backdrop no matter how the mesh mixes them — vivid() recovers each
+    /// accent's true hue (brown -> dark red, muddy teal -> green) so the
+    /// artwork's secondary colors show through faintly, while the lightness
+    /// discipline (brightness held) stays intact. Kept LOW (0.3) so the wash
+    /// reads subtle — Apple never shouts — while still separating hues that
+    /// the washed-out post-filter would otherwise flatten entirely.
+    private static func vivid(_ rgb: [Double], amount: Double = 0.3) -> [Double] {
+        let r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255
+        let mx = max(r, max(g, b))
+        let mn = min(r, min(g, b))
+        let d = mx - mn
+        guard d > 0.001, mx > 0.001 else { return rgb } // gray has no hue to recover
+        let v = mx
+        let s = min(1, d / v + (1 - d / v) * amount)
+        let c = v * s
+        let h: Double
+        if mx == r { h = (g - b) / d }
+        else if mx == g { h = 2 + (b - r) / d }
+        else { h = 4 + (r - g) / d }
+        let hp = (h < 0 ? h + 6 : h).truncatingRemainder(dividingBy: 6)
+        let x = c * (1 - abs(hp.truncatingRemainder(dividingBy: 2) - 1))
+        let m = v - c
+        let out: [Double]
+        switch hp {
+        case ..<1: out = [c, x, 0]
+        case ..<2: out = [x, c, 0]
+        case ..<3: out = [0, c, x]
+        case ..<4: out = [0, x, c]
+        case ..<5: out = [x, 0, c]
+        default:   out = [c, 0, x]
+        }
+        return out.map { min(255, max(0, ($0 + m) * 255)) }
     }
 
     // MARK: - mesh
@@ -879,21 +939,27 @@ struct AnimatedArtworkBackground: View {
             // edge midpoints and the center carry the accents and slowly
             // crossfade to different accents over time, which makes the
             // whole field appear to flow rather than pulse in place.
+            // Each accent is vivid-boosted (chroma up, brightness held) before
+            // it is placed in the mesh, so muted extractor colors render as
+            // their true hue instead of washing into the theme.
             func accent(_ i: Int, at t: Double) -> [Double] {
                 let count = accents.count
                 guard count > 0 else { return theme }
                 let f = t * 0.11 // full accent cycle ~9s per slot
                 let a = accents[((i + Int(f)) % count + count) % count]
                 let b = accents[((i + Int(f) + 1) % count + count) % count]
-                return Self.mix(a, b, f.truncatingRemainder(dividingBy: 1))
+                return Self.vivid(Self.mix(a, b, f.truncatingRemainder(dividingBy: 1)))
             }
 
         let cornerColor = Self.displayColor(Self.mix(theme, [0, 0, 0], 0.18), isDarkPalette: isDark)
 
+            // Inner edge midpoints + center lean ACCENT-heavy now (was mostly
+            // theme, which is why the backdrop read as one brown blob). The
+            // corners keep pinning the theme for a dark rim.
             var colors: [Color] = []
             let slots: [(accentIndex: Int, blend: Double)] = [
-                (0, 0.15), (1, 0.5), (2, 0.85),
-                (3, 0.35), (4, 0.65),
+                (0, 0.45), (1, 0.7), (2, 0.85),
+                (3, 0.6), (4, 0.8),
             ]
             for slot in slots {
                 let mixed = Self.mix(theme, accent(slot.accentIndex, at: time), slot.blend)

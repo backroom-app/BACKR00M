@@ -15,7 +15,17 @@ struct AlbumDetailView: View {
     var onPlay: (() -> Void)? = nil
     var onShuffle: (() -> Void)? = nil
     var onSelectSong: ((Int) -> Void)? = nil
-    // Deletable copy: swipe-to-delete removes rows from here.
+    /// Header … menu entries. When empty the ellipsis stays a dead button
+    /// (albums have no header menu yet); playlists pass Rename/Delete here.
+    var menuActions: [AlbumMenuAction] = []
+    /// When set, row 3-dot / long-press menus gain "Add to Playlist…"
+    /// (albums bound to the live library).
+    var onAddSongToPlaylist: ((Song) -> Void)? = nil
+    /// When set this view is a playlist: confirming a swipe-delete removes the
+    /// song from the playlist via this callback instead of only hiding it.
+    var onDeleteSong: ((Song) -> Void)? = nil
+    // Deletable copy: swipe-to-delete removes rows from here (albums) or asks
+    // the owner to (playlists).
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
     /// Art is exactly trace size (254pt) at rest and only grows while the user
@@ -27,13 +37,23 @@ struct AlbumDetailView: View {
     init(album: Album,
          onPlay: (() -> Void)? = nil,
          onShuffle: (() -> Void)? = nil,
-         onSelectSong: ((Int) -> Void)? = nil) {
+         onSelectSong: ((Int) -> Void)? = nil,
+         menuActions: [AlbumMenuAction] = [],
+         onAddSongToPlaylist: ((Song) -> Void)? = nil,
+         onDeleteSong: ((Song) -> Void)? = nil) {
         self.album = album
         self.onPlay = onPlay
         self.onShuffle = onShuffle
         self.onSelectSong = onSelectSong
+        self.menuActions = menuActions
+        self.onAddSongToPlaylist = onAddSongToPlaylist
+        self.onDeleteSong = onDeleteSong
         _songs = State(initialValue: album.songs)
     }
+
+    /// Album vs playlist mode: playlists remove rows through the owner
+    /// (persisted), albums only hide them from this screen.
+    private var isPlaylist: Bool { onDeleteSong != nil }
 
     var body: some View {
         List {
@@ -79,40 +99,77 @@ struct AlbumDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(action: {}) {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 17, weight: .semibold))
+                if menuActions.isEmpty {
+                    Button(action: {}) {
+                        ellipsisGlyph
+                    }
+                    .foregroundStyle(.white)
+                } else {
+                    Menu {
+                        ForEach(menuActions) { action in
+                            Button(action.title, systemImage: action.systemImage,
+                                   role: action.role) {
+                                action.action()
+                            }
+                        }
+                    } label: {
+                        ellipsisGlyph
+                    }
+                    .foregroundStyle(.white)
                 }
-                .foregroundStyle(.white)
             }
         }
         .confirmationDialog(
-            "Delete \"\(songPendingDeletion?.title ?? "")\" from this album?",
+            deletePromptTitle,
             isPresented: Binding(
                 get: { songPendingDeletion != nil },
                 set: { if !$0 { songPendingDeletion = nil } }
             ),
             titleVisibility: .visible
         ) {
-            Button("Delete Song", role: .destructive) {
-                if let pending = songPendingDeletion,
-                   let idx = songs.firstIndex(where: { $0.id == pending.id }) {
-                    songs.remove(at: idx)
-                }
-                songPendingDeletion = nil
+            Button(deletePromptButton, role: .destructive) {
+                confirmDelete()
             }
             Button("Cancel", role: .cancel) { songPendingDeletion = nil }
         }
     }
 
+    private var ellipsisGlyph: some View {
+        Image(systemName: "ellipsis")
+            .font(.system(size: 17, weight: .semibold))
+    }
+
+    private var deletePromptTitle: String {
+        let name = songPendingDeletion?.title ?? ""
+        return isPlaylist
+            ? "Remove \"\(name)\" from this playlist?"
+            : "Delete \"\(name)\" from this album?"
+    }
+
+    private var deletePromptButton: String {
+        isPlaylist ? "Remove" : "Delete Song"
+    }
+
+    /// Playlists route the confirmed deletion to the owner (persisted removal);
+    /// albums just hide the row on this screen.
+    private func confirmDelete() {
+        guard let pending = songPendingDeletion else { return }
+        if isPlaylist {
+            onDeleteSong?(pending)
+        } else if let idx = songs.firstIndex(where: { $0.id == pending.id }) {
+            songs.remove(at: idx)
+        }
+        songPendingDeletion = nil
+    }
+
     // MARK: - per-row 3-dot menu
 
     /// Invisible 44pt MENU overlaid on the row's trailing … so TAPPING the
-    /// dots opens a context-menu-style list (Favorite/Unfavorite) instead of
-    /// playing the row.
+    /// dots opens a context-menu-style list (Favorite/Add to Playlist)
+    /// instead of playing the row.
     private func rowMenu(for song: Song) -> some View {
         Menu {
-            favoriteMenu(for: song)
+            rowActions(for: song)
         } label: {
             Color.clear
                 .frame(width: 44, height: 44)
@@ -208,7 +265,7 @@ struct AlbumDetailView: View {
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
-                .contextMenu { favoriteMenu(for: song) }
+                .contextMenu { rowActions(for: song) }
                 .overlay(alignment: .trailing) { rowMenu(for: song) }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
@@ -254,7 +311,7 @@ struct AlbumDetailView: View {
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
-                .contextMenu { favoriteMenu(for: song) }
+                .contextMenu { rowActions(for: song) }
                 .overlay(alignment: .trailing) { rowMenu(for: song) }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
@@ -272,10 +329,12 @@ struct AlbumDetailView: View {
         return groupIdx == album.discGroups.count - 1 && index == group.songs.count - 1
     }
 
-    // MARK: - song favorite menu (3-dot / long-press on a row)
+    // MARK: - song row menu content (3-dot / long-press)
 
+    /// Favorite toggle always; "Add to Playlist…" when an owner wired it up.
+    /// Sample/preview songs (no backend id) get a disabled stub.
     @ViewBuilder
-    private func favoriteMenu(for song: Song) -> some View {
+    private func rowActions(for song: Song) -> some View {
         if let sourceID = song.sourceID {
             let isFavorite = favorites.isFavorite(songID: sourceID)
             Button {
@@ -283,6 +342,13 @@ struct AlbumDetailView: View {
             } label: {
                 Label(isFavorite ? "Unfavorite" : "Favorite",
                       systemImage: isFavorite ? "star.slash" : "star")
+            }
+            if onAddSongToPlaylist != nil {
+                Button {
+                    onAddSongToPlaylist?(song)
+                } label: {
+                    Label("Add to Playlist…", systemImage: "text.badge.plus")
+                }
             }
         } else {
             // Preview/sample songs have no backend id to favorite.
@@ -399,6 +465,17 @@ private struct SongFooter: View {
             .padding(.bottom, 8)
             .padding(.leading, 21)
     }
+}
+
+/// One entry in an album/playlist header … menu. Owners (LocalAlbumView,
+/// PlaylistDetailView) pass these so the shared detail screen keeps its
+/// ellipsis without the base view knowing about playlists.
+struct AlbumMenuAction: Identifiable {
+    let id = UUID()
+    let title: String
+    let systemImage: String
+    var role: ButtonRole? = nil
+    let action: () -> Void
 }
 
 #Preview("Flat") {

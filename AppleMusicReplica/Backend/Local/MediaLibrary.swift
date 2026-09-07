@@ -17,6 +17,14 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
     }
 }
 
+/// Main-actor box that accumulates tracks as an incremental scan progresses,
+/// so the progress callback can republish a growing library without racing.
+@MainActor
+private final class LibraryScanAccumulator {
+    var tracks: [MediaItem]
+    init(_ tracks: [MediaItem]) { self.tracks = tracks }
+}
+
 /// Owns the "albums" view of the local library. Kept deliberately dumb: it
 /// scans the sandbox music folder and regroups; every write path goes through
 /// `LocalLibrary` (import) or the Files app (drop).
@@ -43,18 +51,51 @@ final class MediaLibrary: ObservableObject {
     func refresh(forceScan: Bool = false) async {
         let cached = LocalLibrary.cachedTracks()
         if !cached.isEmpty || albums.isEmpty {
-            albums = Self.group(intoAlbums: cached)
+            albums = applyAlbumViewArtwork(Self.group(intoAlbums: cached))
             LocalSearchIndex.shared.rebuild(albums: albums)
         }
+        // warmUp(), LibraryView's .task and the scene-phase handler can all
+        // ask to refresh around launch — only ONE full scan runs; the others
+        // publish the cached snapshot and return.
+        guard !isScanning else { return }
         guard forceScan || !hasScannedOnce else { return }
         isScanning = true
         defer { isScanning = false }
-        let tracks = await LocalLibrary.scanIncremental()
-        albums = Self.group(intoAlbums: tracks)
-        // Keep the instant-search index in lockstep with every scan.
+
+        // Rows that finish parsing publish immediately (in batches) so a
+        // first scan / big folder drop shows albums growing on screen instead
+        // of a blank grid until the last file lands. The cached rows already
+        // on screen seed the growing set; the final result below replaces it
+        // wholesale (it also drops rows for files that disappeared). The box
+        // keeps the growing list in one main-actor place so the progress
+        // callback (also main-actor) can mutate it safely.
+        let growing = LibraryScanAccumulator(cached)
+        let tracks = await LocalLibrary.scanIncremental { batch in
+            growing.tracks.append(contentsOf: batch)
+            albums = applyAlbumViewArtwork(Self.group(intoAlbums: growing.tracks))
+        }
+        albums = applyAlbumViewArtwork(Self.group(intoAlbums: tracks))
+        // Keep the instant-search index in lockstep with every scan (rebuilt
+        // once at the end, not per batch).
         LocalSearchIndex.shared.rebuild(albums: albums)
         hasScannedOnce = true
         print("[MediaLibrary] incremental scan finished: \(tracks.count) track(s) -> \(albums.count) album(s)")
+    }
+
+    /// Album tiles and headers show the cover of the disc chosen in Settings
+    /// (default: the first disc, which is already what the disc-first sorted
+    /// rows point at). Now Playing is untouched — each song keeps its own
+    /// disc's cover.
+    private func applyAlbumViewArtwork(_ albums: [LocalAlbum]) -> [LocalAlbum] {
+        albums.map { album in
+            let disc = LocalLibrary.albumViewDisc(for: LocalLibrary.albumKey(title: album.title))
+            guard disc > 1 else { return album }
+            guard let art = album.tracks
+                .first(where: { ($0.discNumber ?? 1) == disc && $0.artworkURL != nil })?.artworkURL
+            else { return album }
+            return LocalAlbum(id: album.id, title: album.title, artistName: album.artistName,
+                              artworkURL: art, tracks: album.tracks)
+        }
     }
 
     /// Whether the full incremental folder scan ran this session.

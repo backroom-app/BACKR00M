@@ -653,4 +653,138 @@ enum ImpressionistPalette {
             themeColorIsDark: theme.colorIsDark
         )
     }
+
+    // MARK: - Distinct chromatic accents (backdrop)
+
+    /// Coarse hue bucket (0 red, 1 orange/yellow, 2 green, 3 cyan/teal,
+    /// 4 blue, 5 purple/magenta) for a color, or nil when it's gray,
+    /// near-black/white, or too weak-chroma to qualify as an accent.
+    ///
+    /// Deliberately permissive on chroma (ratio >= 0.25): artwork accents
+    /// like 16*29 disc 1's rust red (#875647, ratio 0.47) and dark green
+    /// (#2E4A34, ratio 0.30) read clearly as their hue once the mesh's
+    /// vivid() boost pushes them to full saturation — rejecting them here is
+    /// why those covers rendered as flat brown. The d >= 18 absolute floor
+    /// keeps genuinely colorless near-blacks out.
+    private static func hueBucket(_ color: [Double]) -> Int? {
+        let r = color[0], g = color[1], b = color[2]
+        let mx = max(r, max(g, b)), mn = min(r, min(g, b))
+        let d = mx - mn
+        guard d >= 18 else { return nil } // colorless / near-gray
+        let v = mx / 255
+        guard v > 0.22, v < 0.97 else { return nil } // near-black / near-white
+        guard d / mx >= 0.25 else { return nil } // too weak-chroma to hold a hue
+        let hue: Double
+        if mx == r { hue = 60 * ((g - b) / d) }
+        else if mx == g { hue = 60 * (2 + (b - r) / d) }
+        else { hue = 60 * (4 + (r - g) / d) }
+        let normalized = (hue < 0 ? hue + 360 : hue).truncatingRemainder(dividingBy: 360)
+        return Int(((normalized + 30).truncatingRemainder(dividingBy: 360)) / 60)
+    }
+
+    /// Hunt the image's most populous hue-region per band. Small but hued
+    /// details (16*29 disc 1's rust/green) are too few pixels to survive
+    /// area-weighted clustering at 64px, so they never make the base accent
+    /// palette — this finds them at full enough resolution and keeps one
+    /// representative per band. The caller drops bands the base palette
+    /// already covers, so only genuinely missing hues are injected.
+    private static func chromaticBandAccents(
+        _ entries: [ImpressionistColorCount],
+        maxCount: Int
+    ) -> [[Double]] {
+        guard maxCount > 0 else { return [] }
+        // Chromatic population: pixels that even qualify as hued. Accent
+        // regions are measured against this, not the whole image.
+        let chromaticTotal = entries.reduce(0) { acc, e in
+            hueBucket(e.color) == nil ? acc : acc + e.count
+        }
+        guard chromaticTotal > 0 else { return [] }
+        // A region must hold ~0.05% of the chromatic pixels to count as a
+        // real design element (not JPEG noise); its best single shade needs
+        // only a trace to represent it.
+        let regionFloor = max(2, Int(Double(chromaticTotal) * 0.0005))
+        var totalByBucket: [Int: Int] = [:]
+        var bestByBucket: [Int: ImpressionistColorCount] = [:]
+        for entry in entries {
+            guard let bucket = hueBucket(entry.color) else { continue }
+            totalByBucket[bucket, default: 0] += entry.count
+            if let current = bestByBucket[bucket] {
+                if entry.count > current.count { bestByBucket[bucket] = entry }
+            } else {
+                bestByBucket[bucket] = entry
+            }
+        }
+        return bestByBucket
+            .filter { totalByBucket[$0.key, default: 0] >= regionFloor }
+            .sorted { $0.value.count > $1.value.count }
+            .prefix(maxCount)
+            .map { $0.value.color }
+    }
+
+    private static func colorfulness(_ color: [Double]) -> Double {
+        let mx = color.max() ?? 0, mn = color.min() ?? 0
+        return mx > 0 ? (mx - mn) / mx : 0
+    }
+
+    /// Backdrop palette: the standard area-weighted accent palette (theme +
+    /// brightness-locked accents), but when that palette is HUE-POOR — a dark
+    /// cover whose area clusters are all one brown family, which no blend math
+    /// can make colorful — the LEAST-colorful accents are replaced by the
+    /// artwork's own hue regions (up to `distinctAccentCount`) that the base
+    /// palette is missing. The injected accents stay low-visibility once the
+    /// wash/dim renders them, but their hues stay distinct — a dark brown
+    /// cover still breathes its rust and green instead of reading as flat
+    /// brown. Covers whose base palette already spans multiple hues are
+    /// returned untouched (the hunt only rescues the muddy ones).
+    static func paletteWithDistinctAccents(
+        from image: CGImage,
+        clusterCount: Int = 5,
+        distinctAccentCount: Int = 3,
+        sampleSize: Int = 64
+    ) -> ImpressionistPaletteResult {
+        let entries = buildColorHistogram(image, sampleSize: sampleSize)
+        if entries.isEmpty {
+            return ImpressionistPaletteResult(
+                palette: Array(repeating: [0, 0, 0], count: max(0, clusterCount)),
+                paletteIsDark: true,
+                themeColor: [0, 0, 0],
+                themeColorIsDark: true
+            )
+        }
+        let base = autoPalette(
+            entries,
+            clusterCount: clusterCount,
+            ignoreWhite: false,
+            toLab: false,
+            intent: .accent
+        )
+        // Which hue families does the base palette already span? Small
+        // accents vanish when the image is sampled down to 64px, so the hunt
+        // re-histograms at 512 where those regions still hold pixels.
+        let baseBuckets = Set(base.palette.compactMap { hueBucket($0) })
+        guard baseBuckets.count < 2 else { return base } // already colorful
+
+        let huntEntries = buildColorHistogram(image, sampleSize: 512)
+        let candidates = chromaticBandAccents(huntEntries, maxCount: distinctAccentCount)
+            .filter { color in
+                guard let bucket = hueBucket(color) else { return false }
+                return !baseBuckets.contains(bucket) // only hues we're missing
+            }
+        guard !candidates.isEmpty else { return base }
+
+        var accents = base.palette
+        // Replace from the least colorful accent up, so the field keeps its
+        // area-true colors and only swaps in the injected vivid hues.
+        let leastColorful = accents.indices.sorted { colorfulness(accents[$0]) < colorfulness(accents[$1]) }
+        for (i, accent) in candidates.enumerated() where i < leastColorful.count {
+            accents[leastColorful[i]] = accent
+        }
+        return ImpressionistPaletteResult(
+            palette: accents,
+            paletteIsDark: base.paletteIsDark,
+            themeColor: base.themeColor,
+            themeColorIsDark: base.themeColorIsDark
+        )
+    }
+
 }

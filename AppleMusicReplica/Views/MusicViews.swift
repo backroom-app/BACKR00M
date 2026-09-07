@@ -10,6 +10,7 @@ import SwiftUI
 struct LocalAlbumView: View {
     let album: LocalAlbum
     @ObservedObject private var player = MusicBackend.shared.player
+    @State private var pendingAdd: PendingPlaylistAdd?
 
     var body: some View {
         let tracks = album.tracks
@@ -21,8 +22,21 @@ struct LocalAlbumView: View {
             album: display,
             onPlay: { start(tracks, shuffled: false) },
             onShuffle: { start(tracks, shuffled: true) },
-            onSelectSong: { index in playAt(tracks, index) }
+            onSelectSong: { index in playAt(tracks, index) },
+            menuActions: [
+                AlbumMenuAction(title: "Add to Playlist…",
+                                systemImage: "text.badge.plus") {
+                    pendingAdd = PendingPlaylistAdd(items: tracks)
+                }
+            ],
+            onAddSongToPlaylist: { song in
+                guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
+                pendingAdd = PendingPlaylistAdd(items: [track])
+            }
         )
+        .sheet(item: $pendingAdd) { add in
+            AddToPlaylistSheet(items: add.items)
+        }
     }
 
     private func start(_ tracks: [MediaItem], shuffled: Bool) {
@@ -117,6 +131,7 @@ struct BackendSettingsView: View {
     @State private var missingTracks: [MediaItem] = []
     @State private var confirmRegenerate = false
     @State private var databaseMessage: String?
+    @State private var artworkAlbums: [LocalLibrary.AlbumArtworkOptions] = []
 
     var body: some View {
         NavigationStack {
@@ -135,6 +150,8 @@ struct BackendSettingsView: View {
                 }
 
                 databaseSection
+
+                artworkSection
 
                 Section("Account") {
                     if let username = scrobbles.username {
@@ -191,9 +208,56 @@ struct BackendSettingsView: View {
             } message: {
                 Text(databaseMessage ?? "")
             }
-            .task { missingTracks = LocalLibrary.missingTracks() }
+            .task {
+                missingTracks = LocalLibrary.missingTracks()
+                reloadArtworkOptions()
+            }
         }
         .preferredColorScheme(.dark)
+    }
+
+    // MARK: - Album artwork pickers
+
+    /// Albums with several covers (multiple discs, or one disc with several
+    /// observed covers) get a picker row. Only shown when there's a choice.
+    private var artworkSection: some View {
+        Group {
+            if !artworkAlbums.isEmpty {
+                Section {
+                    ForEach(artworkAlbums) { album in
+                        NavigationLink {
+                            AlbumArtworkPickerView(album: album)
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(album.title)
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                    Text(artworkSubtitle(album))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer(minLength: 4)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Album artwork")
+                } footer: {
+                    Text("Choose which disc's cover each album shows, and assign the covers discs use. Unchanged discs keep the cover most of their songs carry.")
+                }
+            }
+        }
+    }
+
+    private func artworkSubtitle(_ album: LocalLibrary.AlbumArtworkOptions) -> String {
+        let covers = album.discs.reduce(0) { $0 + $1.options.count }
+        let discLabel = album.discs.count == 1 ? "disc" : "discs"
+        return "\(covers) cover\(covers == 1 ? "" : "s") across \(album.discs.count) \(discLabel)"
+    }
+
+    private func reloadArtworkOptions() {
+        artworkAlbums = LocalLibrary.artworkChoicesModel().filter { $0.hasChoices }
     }
 
     // MARK: - Database maintenance
@@ -306,6 +370,118 @@ struct BackendSettingsView: View {
             } catch {
                 message = error.localizedDescription
             }
+        }
+    }
+}
+
+// MARK: - Per-album artwork picker (Settings)
+
+/// Pick which disc's cover an album shows and assign the covers its discs
+/// use. Unassigned discs keep the cover most of their songs carry (set at
+/// scan time). Every change re-points the affected disc's rows and refreshes
+/// the library, so the grid/header/Now Playing update immediately.
+private struct AlbumArtworkPickerView: View {
+    private let albumKey: String
+    @State private var album: LocalLibrary.AlbumArtworkOptions
+    @ObservedObject private var library = MediaLibrary.shared
+
+    init(album: LocalLibrary.AlbumArtworkOptions) {
+        albumKey = album.key
+        _album = State(initialValue: album)
+    }
+
+    var body: some View {
+        Form {
+            if album.discs.count > 1 {
+                Section {
+                    Picker("Show in album view", selection: Binding(
+                        get: { album.albumViewDisc },
+                        set: { disc in
+                            LocalLibrary.setAlbumViewDisc(albumKey: albumKey, disc: disc)
+                            refresh()
+                        }
+                    )) {
+                        ForEach(album.discs, id: \.disc) { disc in
+                            Text("Disc \(disc.disc)").tag(disc.disc)
+                        }
+                    }
+                } footer: {
+                    Text("The Library grid and album header use this disc's cover. Now Playing keeps each disc's own cover.")
+                }
+            }
+
+            ForEach(album.discs.filter { $0.options.count > 1 }, id: \.disc) { disc in
+                Section {
+                    coverChoices(for: disc)
+                    if disc.assignedContentID != nil {
+                        Button {
+                            apply(contentID: nil, disc: disc.disc)
+                        } label: {
+                            Label("Use automatic (most common)", systemImage: "wand.and.stars")
+                        }
+                    }
+                } header: {
+                    Text("Disc \(disc.disc) covers")
+                }
+            }
+        }
+        .navigationTitle(album.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder
+    private func coverChoices(for disc: LocalLibrary.DiscArtworkOptions) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
+            ForEach(disc.options) { option in
+                let selected = option.contentID == disc.currentContentID
+                Button {
+                    apply(contentID: option.contentID, disc: disc.disc)
+                } label: {
+                    VStack(spacing: 6) {
+                        ZStack(alignment: .topTrailing) {
+                            ArtworkView(url: option.fileURL, size: 100)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                            RoundedRectangle(cornerRadius: 8)
+                                .strokeBorder(selected ? Color.accentColor : Color.clear, lineWidth: 3)
+                                .frame(width: 100, height: 100)
+                            if selected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 20))
+                                    .foregroundStyle(Color.accentColor)
+                                    .background(Circle().fill(.black.opacity(0.65)))
+                                    .padding(4)
+                            }
+                        }
+                        Text("\(option.rows) \(option.rows == 1 ? "song" : "songs")")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .listRowBackground(Color.clear)
+    }
+
+    private func apply(contentID: String?, disc: Int) {
+        Task { @MainActor in
+            LocalLibrary.chooseDiscArtwork(albumKey: albumKey, disc: disc, contentID: contentID)
+            await library.refresh()
+            reload()
+        }
+    }
+
+    private func refresh() {
+        Task { @MainActor in
+            await library.refresh()
+            reload()
+        }
+    }
+
+    private func reload() {
+        if let fresh = LocalLibrary.artworkChoicesModel().first(where: { $0.key == albumKey }) {
+            album = fresh
         }
     }
 }

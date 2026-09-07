@@ -77,7 +77,13 @@ struct LibraryView: View {
 
     private var navRows: some View {
         VStack(spacing: 0) {
-            navButton(icon: "music.note.list", label: "Playlists")
+            // Playlists pushes the user-playlist grid.
+            NavigationLink {
+                PlaylistsView()
+            } label: {
+                navRowContent(icon: "music.note.list", label: "Playlists")
+            }
+            .buttonStyle(.plain)
             navButton(icon: "music.mic", label: "Artists")   // mic-on-stand glyph
             navButton(icon: "square.stack", label: "Albums")
             navButton(icon: "music.note", label: "Songs")
@@ -241,68 +247,234 @@ struct RadioView: View {
 struct SearchView: View {
     @State private var query = ""
     @ObservedObject private var index = LocalSearchIndex.shared
+    @ObservedObject private var modules = ModuleRegistry.shared
     @State private var songHits: [MediaItem] = []
     @State private var albumHits: [LocalAlbum] = []
+    @State private var moduleHits: [MediaItem] = []
+    /// "" = local Library, otherwise an installed module id.
+    @State private var sourceID = ""
+    @State private var moduleSearching = false
     @State private var playbackError: String?
+    @State private var moduleError: String?
+    @State private var showModuleManager = false
+    @State private var searchTask: Task<Void, Never>?
+    @State private var pendingAdd: PendingPlaylistAdd?
+
+    private var selectedModule: ModuleInfo? {
+        modules.installed.first { $0.moduleID == sourceID }
+    }
 
     var body: some View {
         NavigationStack {
-            List {
-                if !albumHits.isEmpty {
-                    Section("Albums") {
-                        ForEach(albumHits) { album in
-                            NavigationLink {
-                                LocalAlbumView(album: album)
-                            } label: {
-                                resultRow(artworkURL: album.artworkURL,
-                                          title: album.title,
-                                          subtitle: album.artistName)
+            VStack(spacing: 0) {
+                sourcePicker
+                List {
+                    if sourceID.isEmpty {
+                        if !albumHits.isEmpty {
+                            Section("Albums") {
+                                ForEach(albumHits) { album in
+                                    NavigationLink {
+                                        LocalAlbumView(album: album)
+                                    } label: {
+                                        resultRow(artworkURL: album.artworkURL,
+                                                  title: album.title,
+                                                  subtitle: album.artistName)
+                                    }
+                                    .contextMenu {
+                                        addToPlaylistButton(album.tracks)
+                                    }
+                                }
+                            }
+                        }
+                        if !songHits.isEmpty {
+                            Section("Songs") {
+                                ForEach(songHits) { song in
+                                    // Whole-row button: tap anywhere on the row plays.
+                                    Button {
+                                        playLocal(song)
+                                    } label: {
+                                        resultRow(artworkURL: song.artworkURL,
+                                                  title: song.title,
+                                                  subtitle: [song.artistName, song.albumTitle]
+                                                    .compactMap { $0 }
+                                                    .filter { !$0.isEmpty }
+                                                    .joined(separator: " — "))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .contentShape(Rectangle())
+                                    .contextMenu {
+                                        addToPlaylistButton([song])
+                                    }
+                                }
+                            }
+                        }
+                        if let error = playbackError {
+                            Section {
+                                Text(error)
+                                    .font(.footnote)
+                                    .foregroundStyle(.orange)
+                            }
+                        }
+                    } else {
+                        // Module source results.
+                        if moduleSearching && moduleHits.isEmpty {
+                            Section {
+                                HStack {
+                                    ProgressView()
+                                    Text("Searching \(selectedModule?.name ?? "source")…")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        if !moduleHits.isEmpty {
+                            Section("\(selectedModule?.name ?? "Source") results") {
+                                ForEach(moduleHits) { song in
+                                    Button {
+                                        playModule(song)
+                                    } label: {
+                                        resultRow(artworkURL: song.artworkURL,
+                                                  title: song.title,
+                                                  subtitle: [song.artistName, song.albumTitle]
+                                                    .compactMap { $0 }
+                                                    .filter { !$0.isEmpty }
+                                                    .joined(separator: " — "))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .contentShape(Rectangle())
+                                    .contextMenu {
+                                        addToPlaylistButton([song])
+                                    }
+                                }
+                            }
+                        }
+                        if let error = moduleError {
+                            Section {
+                                Text(error)
+                                    .font(.footnote)
+                                    .foregroundStyle(.orange)
+                            }
+                        }
+                        if !moduleSearching, moduleHits.isEmpty, moduleError == nil,
+                           !query.isEmpty {
+                            Section {
+                                Text("No results from \(selectedModule?.name ?? "this source").")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                     }
                 }
-                if !songHits.isEmpty {
-                    Section("Songs") {
-                        ForEach(songHits) { song in
-                            // Whole-row button: tap anywhere on the row plays.
-                            Button {
-                                playLocal(song)
-                            } label: {
-                                resultRow(artworkURL: song.artworkURL,
-                                          title: song.title,
-                                          subtitle: [song.artistName, song.albumTitle]
-                                            .compactMap { $0 }
-                                            .filter { !$0.isEmpty }
-                                            .joined(separator: " — "))
-                            }
-                            .buttonStyle(.plain)
-                            .contentShape(Rectangle())
-                        }
-                    }
-                }
-                if let error = playbackError {
-                    Section {
-                        Text(error)
-                            .font(.footnote)
-                            .foregroundStyle(.orange)
+                .scrollContentBackground(.hidden)
+            }
+            .navigationTitle("Search")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showModuleManager = true
+                    } label: {
+                        Image(systemName: "shippingbox")
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
-            .navigationTitle("Search")
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
                         prompt: "Music")
             .onChange(of: query) { _, newValue in
                 apply(newValue)
             }
-            .task { apply(query) }
+            .onChange(of: sourceID) { _, _ in
+                moduleHits = []
+                moduleError = nil
+                apply(query)
+            }
+            .task {
+                modules.warmUp()
+                apply(query)
+            }
+            .sheet(isPresented: $showModuleManager) {
+                ModulesView()
+            }
+            .sheet(item: $pendingAdd) { add in
+                AddToPlaylistSheet(items: add.items)
+            }
         }
     }
 
+    private func addToPlaylistButton(_ items: [MediaItem]) -> some View {
+        Button {
+            pendingAdd = PendingPlaylistAdd(items: items)
+        } label: {
+            Label("Add to Playlist…", systemImage: "text.badge.plus")
+        }
+    }
+
+    /// Row of source chips: Library + every installed source module.
+    private var sourcePicker: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(title: "Library", id: "", icon: "square.stack")
+                ForEach(modules.searchSources) { module in
+                    chip(title: module.name, id: module.moduleID, icon: "globe")
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+        }
+    }
+
+    private func chip(title: String, id: String, icon: String) -> some View {
+        Button {
+            sourceID = id
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: sourceID == id ? "checkmark" : icon)
+                    .font(.system(size: 11, weight: .semibold))
+                Text(title)
+                    .font(.system(size: 13, weight: .medium))
+            }
+            .foregroundStyle(sourceID == id ? .white : .secondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Capsule().fill(sourceID == id ? Palette.controlBackground : Color.clear))
+            .overlay(Capsule().stroke(.white.opacity(0.12), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
     private func apply(_ text: String) {
-        let hits = index.search(text)
-        albumHits = hits.albums
-        songHits = hits.songs
+        if sourceID.isEmpty {
+            searchTask?.cancel()
+            moduleSearching = false
+            let hits = index.search(text)
+            albumHits = hits.albums
+            songHits = hits.songs
+            return
+        }
+        // Module search: async, cancellable, needs a real query.
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let module = selectedModule, !trimmed.isEmpty else {
+            moduleHits = []
+            moduleError = nil
+            moduleSearching = false
+            return
+        }
+        searchTask?.cancel()
+        moduleHits = []
+        moduleError = nil
+        moduleSearching = true
+        searchTask = Task {
+            do {
+                let hits = try await modules.search(query: trimmed, module: module)
+                guard !Task.isCancelled else { return }
+                moduleHits = hits
+                moduleSearching = false
+            } catch {
+                guard !Task.isCancelled else { return }
+                moduleError = (error as? ModuleError)?.errorDescription
+                    ?? error.localizedDescription
+                moduleSearching = false
+            }
+        }
     }
 
     private func playLocal(_ song: MediaItem) {
@@ -310,12 +482,24 @@ struct SearchView: View {
         // Queue the whole album so next/previous flow through it.
         let albumTracks = index.albums
             .first { $0.tracks.contains { $0.id == song.id } }?.tracks
+        play(song, queue: albumTracks ?? [song], errorSink: { playbackError = $0 })
+    }
+
+    private func playModule(_ song: MediaItem) {
+        playbackError = nil
+        // Queue the whole result page so next/previous flows through the
+        // search results (stream URLs resolve lazily per track).
+        play(song, queue: moduleHits, errorSink: { playbackError = $0 })
+    }
+
+    private func play(_ song: MediaItem, queue: [MediaItem],
+                      errorSink: @escaping (String?) -> Void) {
         Task {
             do {
-                try await MusicBackend.shared.player.play(song, queue: albumTracks ?? [song])
+                try await MusicBackend.shared.player.play(song, queue: queue)
             } catch {
-                playbackError = (error as? PlaybackCoordinator.PlaybackError)?.reason
-                    ?? error.localizedDescription
+                errorSink((error as? PlaybackCoordinator.PlaybackError)?.reason
+                    ?? error.localizedDescription)
             }
         }
     }

@@ -26,6 +26,9 @@ enum LyricsService {
                 return parseLRC(text)
             }
             return await lrclib(track)
+        case .moduleTrack:
+            // Module hits have no sidecar — LRCLIB (tag-keyed) applies.
+            return await lrclib(track)
         }
     }
 

@@ -32,6 +32,20 @@ final class PlaybackCoordinator: ObservableObject {
 
     private let scrobbles: ScrobbleService
 
+    /// Turns a module-backed MediaItem into a playable stream URL right before
+    /// playback starts. Set by MusicBackend to the ModuleRegistry's resolver.
+    /// Local files never consult it.
+    var streamResolver: (@MainActor (MediaItem) async throws -> URL)?
+
+    /// iOS 26 animated lock-screen artwork (an `MPMediaItemAnimatedArtwork`
+    /// cached by AnimatedArtworkService). Asked on EVERY now-playing push so a
+    /// system strip is re-injected within a tick.
+    var animatedArtworkProvider: (@MainActor (MediaItem) -> MPMediaItemAnimatedArtwork?)?
+
+    /// Fired when a track actually starts (local or module). MusicBackend uses
+    /// it to kick the async animated-artwork resolution, then republish.
+    var onPlaybackStarted: (@MainActor (MediaItem) -> Void)?
+
     private var avPlayer: AVPlayer?
     private var avEndObserver: AnyCancellable?
     private var tickTimer: Timer?
@@ -65,12 +79,10 @@ final class PlaybackCoordinator: ObservableObject {
 
     // MARK: - Play
 
-    /// Play a local `track`. `queue` replaces the play queue (and `position`
+    /// Play a `track` — a local file or a module track whose stream URL the
+    /// resolver fetches first. `queue` replaces the play queue (and `position`
     /// points at `track` inside it) when provided.
     func play(_ track: MediaItem, queue newQueue: [MediaItem]? = nil) async throws {
-        guard case .localFile = track.source else {
-            throw PlaybackError(reason: "Only local files can be played.")
-        }
         if let newQueue {
             queue = newQueue
             queuePosition = newQueue.firstIndex(where: { $0.id == track.id }) ?? 0
@@ -78,22 +90,35 @@ final class PlaybackCoordinator: ObservableObject {
             queue = [track]
             queuePosition = 0
         }
-        try await startEngine(for: track)
+        let url = try await playbackURL(for: track)
+        try await startEngine(for: track, url: url)
         wireRemoteCommandsIfNeeded()
         startTicker()
         scrobbles.playbackStarted(track: track)
+        onPlaybackStarted?(track)
     }
 
-    private func startEngine(for track: MediaItem) async throws {
+    /// The audio URL for a track: the file itself for local rows, or the
+    /// module's resolved stream for module rows.
+    private func playbackURL(for track: MediaItem) async throws -> URL {
+        switch track.source {
+        case .localFile(let url):
+            return url
+        case .moduleTrack:
+            guard let resolver = streamResolver else {
+                throw PlaybackError(reason: "No module stream resolver is set.")
+            }
+            return try await resolver(track)
+        }
+    }
+
+    private func startEngine(for track: MediaItem, url: URL) async throws {
         pauseEngineOnly()
         currentTrack = track
         duration = track.duration ?? 0
         currentTime = 0
         lastReportedTime = 0
 
-        guard case .localFile(let url) = track.source else {
-            throw PlaybackError(reason: "Only local files can be played.")
-        }
         try configureAudioSession()
         let item = AVPlayerItem(url: url)
         let player = AVPlayer(playerItem: item)
@@ -366,6 +391,13 @@ final class PlaybackCoordinator: ObservableObject {
 
     // MARK: - Lock screen / remote commands
 
+    /// Rebuild + republish now-playing info right now (used after animated
+    /// artwork finishes preparing).
+    func republishNowPlaying() {
+        guard currentTrack != nil else { return }
+        updateNowPlayingInfo(rate: avPlayer?.rate ?? 0)
+    }
+
     private func updateNowPlayingInfo(rate: Float) {
         guard let track = currentTrack else { return }
         var info: [String: Any] = [
@@ -376,11 +408,37 @@ final class PlaybackCoordinator: ObservableObject {
             MPNowPlayingInfoPropertyPlaybackRate: rate,
         ]
         if let album = track.albumTitle { info[MPMediaItemPropertyAlbumTitle] = album }
-        if let artworkURL = track.artworkURL,
+        // Lock-screen art comes from local files only — module hits carry
+        // remote cover URLs (downloaded by ArtworkLoader for in-app UI).
+        if let artworkURL = track.artworkURL, artworkURL.isFileURL,
            let image = UIImage(contentsOfFile: artworkURL.path) {
             info[MPMediaItemPropertyArtwork] = NowPlayingArtwork.artwork(for: image)
         }
+        // iOS 26 animated artwork rides along on every push (the system
+        // occasionally drops the key; re-adding each tick keeps it alive,
+        // the same mitigation EeveeSpotify uses with a heartbeat).
+        if let provider = animatedArtworkProvider,
+           let animated = provider(track),
+           let key = Self.preferredAnimatedArtworkKey {
+            info[key] = animated
+        }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+    }
+
+    /// The iOS 26 now-playing key that takes animated artwork. Discovered at
+    /// runtime (`supportedAnimatedArtworkKeys`) — 3:4 preferred, 1:1 fallback.
+    static let animated3x4Key = "MPNowPlayingInfoProperty3x4AnimatedArtwork"
+    static let animated1x1Key = "MPNowPlayingInfoProperty1x1AnimatedArtwork"
+
+    static var preferredAnimatedArtworkKey: String? {
+        let center = MPNowPlayingInfoCenter.self
+        let selector = Selector(("supportedAnimatedArtworkKeys"))
+        guard center.responds(to: selector) else { return nil }
+        guard let raw = center.perform(selector) else { return nil }
+        guard let keys = raw.takeUnretainedValue() as? [String] else { return nil }
+        if keys.contains(animated3x4Key) { return animated3x4Key }
+        if keys.contains(animated1x1Key) { return animated1x1Key }
+        return keys.first
     }
 
     private func wireRemoteCommandsIfNeeded() {

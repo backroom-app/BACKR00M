@@ -67,6 +67,12 @@ struct ContentView: View {
                 // track + controls.
                 let index = player.queuePosition
                 let song = AlbumPresentation.makeSong(from: track, index: index)
+                // Up-next rows for the queue state's Continue Playing list
+                // (everything after the current position in the play queue).
+                let nextStart = player.queuePosition + 1
+                let upNext = player.queue.indices.contains(nextStart)
+                    ? Array(player.queue[nextStart...])
+                    : []
                 NowPlayingView(
                     song: song,
                     artists: subtitle(for: track),
@@ -87,7 +93,12 @@ struct ContentView: View {
                         get: { CGFloat(player.volume) },
                         set: { player.setVolume(Float($0)) }
                     ),
-                    isOpen: isPopupOpen
+                    isOpen: isPopupOpen,
+                    upNext: upNext,
+                    queueSourceLabel: track.albumTitle ?? track.albumArtistName,
+                    onPlayUpNext: { row in
+                        player.playAtQueueIndex(nextStart + row)
+                    }
                 )
                 // The popup content view's own background is solid black by
                 // default; Now Playing draws its own full-bleed artwork blur
