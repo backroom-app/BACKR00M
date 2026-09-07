@@ -43,7 +43,16 @@ enum LocalLibrary {
     struct StoredEntry: Codable {
         let modified: TimeInterval
         let item: MediaItem
+        /// Parser version that produced this row. Bump `databaseVersion`
+        /// whenever tag reading changes so rows written by an older parser
+        /// (or `nil` from before the field existed) are re-parsed even
+        /// though their files' modification times haven't moved — otherwise
+        /// a tag-parsing fix would never reach an existing library.
+        let version: Int?
     }
+
+    /// Bump when the tag parser or grouping logic changes (see StoredEntry.version).
+    static let databaseVersion = 2
 
     // MARK: - Instant cached read (no parsing)
 
@@ -86,14 +95,16 @@ enum LocalLibrary {
         for url in urls {
             let path = url.path
             let modified = modificationDate(of: url)
-            if let entry = oldEntries[path], entry.modified == modified {
-                continue // untouched → reuse cached metadata
+            if let entry = oldEntries[path],
+               entry.version == Self.databaseVersion,
+               entry.modified == modified {
+                continue // untouched + current parser → reuse cached metadata
             }
             guard let track = try? await track(for: url,
                                                fallbackTitle: url.deletingPathExtension().lastPathComponent) else {
                 continue
             }
-            byPath[path] = StoredEntry(modified: modified, item: track)
+            byPath[path] = StoredEntry(modified: modified, item: track, version: Self.databaseVersion)
             changed = true
         }
 
@@ -255,7 +266,14 @@ enum LocalLibrary {
 
         // Format-specific keys: album artist, track & disc numbers. ID3 files
         // (mp3) expose them under .id3Metadata, m4a under .iTunesMetadata —
-        // scan both and keep the first value found.
+        // scan both and keep the first value found. The identifier schemes
+        // differ per format and don't map to the common keys:
+        //   mp3 ID3:   TRCK (track), TPOS (disc)            → "id3/trck", "id3/tpos"
+        //   m4a AAC:   trkn / disk 4CCs                     → "itsk/trkn", "itsk/disk"
+        //   FLAC/ogg:  Vorbis comments TRACKNUMBER/DISCNUMBER
+        // Match on all of them (lowercased substring) — a matcher written for
+        // one format silently misses the others ("disk" is not "disc", and
+        // ID3's keys aren't the full words).
         var albumArtist: String?
         var trackNumber: Int?
         var discNumber: Int?
@@ -269,10 +287,14 @@ enum LocalLibrary {
                 || identifier.contains("tpe2") {
                 albumArtist = try? await item.load(.stringValue)
             }
-            if trackNumber == nil, identifier.contains("tracknumber") || identifier.contains("trkn") {
+            if trackNumber == nil,
+               identifier.contains("trck") || identifier.contains("trkn")
+                || identifier.contains("tracknumber") {
                 trackNumber = await number(from: item)
             }
-            if discNumber == nil, identifier.contains("disc") {
+            if discNumber == nil,
+               identifier.contains("tpos") || identifier.contains("disk")
+                || identifier.contains("disc") { // "discnumber" (vorbis) etc.
                 discNumber = await number(from: item)
             }
         }
@@ -310,10 +332,22 @@ enum LocalLibrary {
         if let numberValue = try? await item.load(.numberValue) {
             return numberValue.intValue
         }
-        if let string = try? await item.load(.stringValue),
-           let first = string.split(separator: "/").first,
-           let value = Int(first.trimmingCharacters(in: .whitespaces)) {
-            return value
+        if let string = try? await item.load(.stringValue) {
+            // "1/19", "1 of 2", "05", or a raw description like "<0000000a ...>"
+            let first = string.split(whereSeparator: { $0 == "/" || $0 == " " }).first
+            if let value = first.flatMap({ Int($0) }) {
+                return value
+            }
+        }
+        // iTunes m4a packs trkn/disk as NSData (no string/number value):
+        // 00 00 <track BE> <total BE> … — e.g. <0000000a 00140000> = 10/20.
+        // (Apple docs + StackOverflow 10292913: dataValue is all you get.)
+        if let data = try? await item.load(.dataValue), data.count >= 4 {
+            let bytes = [UInt8](data)
+            let value = Int(bytes[2]) << 8 | Int(bytes[3])
+            if value > 0 {
+                return value
+            }
         }
         return nil
     }

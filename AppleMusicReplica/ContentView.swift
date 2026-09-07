@@ -89,6 +89,12 @@ struct ContentView: View {
                     ),
                     isOpen: isPopupOpen
                 )
+                // The popup content view's own background is solid black by
+                // default; Now Playing draws its own full-bleed artwork blur
+                // (plus a solid-black base), so clear the container's paint to
+                // stop a system-black band from showing anywhere around or
+                // above the SwiftUI content.
+                .popupContentBackgroundColor(.clear)
                 .popupItems(selection: queueIndex) {
                     player.queue.indices.map { popupItem(at: $0) }
                 }

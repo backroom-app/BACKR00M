@@ -709,7 +709,7 @@ struct AnimatedArtworkBackground: View {
     private static var paletteCache: [String: ImpressionistPaletteResult] = [:]
 
     /// Cover currently (fully) displayed. When the song changes we overlay the
-    /// NEW cover's blur on top of the old one and fade it in over ~0.6s while
+    /// NEW cover's blur on top of the old one and fade it in over ~0.5s while
     /// the old blur fades out beneath — two independent blurred layers, not a
     /// palette crossfade. Same-art songs (identical cover bytes, even in
     /// separate per-song artwork files) never trigger a swap.
@@ -753,7 +753,7 @@ struct AnimatedArtworkBackground: View {
                 // Generous oversize (well past the blur radius) so the field
                 // reaches past the popup's own top edge and behind the status
                 // bar / clock — no black gap above the blur.
-                let margin: CGFloat = 140
+                let margin: CGFloat = 200
                 let canvas = CGSize(width: proxy.size.width + margin * 2,
                                     height: proxy.size.height + margin * 2)
                 let t = transitionProgress()
@@ -774,10 +774,10 @@ struct AnimatedArtworkBackground: View {
                                   size: canvas, margin: margin)
                         .opacity(hasOutgoing ? smoothstep(t) : 1)
                 }
-                // Slight saturation for color richness, then a whisper of
-                // darkening — the field is deliberately BRIGHT now (the
-                // palette lift below does the heavy work).
-                .saturation(1.25)
+                // Rich, saturated color (user-tuned: 1.25 → 1.5625 = +25%),
+                // then a whisper of darkening — the field is deliberately
+                // BRIGHT now (the palette lift below does the heavy work).
+                .saturation(1.5625)
                 .overlay(Color.black.opacity(0.05))
             }
         }
@@ -808,14 +808,13 @@ struct AnimatedArtworkBackground: View {
         return dataA == dataB
     }
 
-    /// Layer-swap progress 0→1 over 0.6s after a cover change (2× slower than
-    /// the initial overlay timing — it reads as a slow dissolve); identical
-    /// covers (same key, or same bytes in a different file) report 1 so
-    /// nothing ever animates.
+    /// Layer-swap progress 0→1 over 0.5s after a cover change (user-tuned
+    /// speed); identical covers (same key, or same bytes in a different file)
+    /// report 1 so nothing ever animates.
     private func transitionProgress() -> Double {
         guard let from = fadeFromKey, from != cacheKey else { return 1 }
         let elapsed = Date.now.timeIntervalSince(fadeStarted)
-        return min(max(elapsed / 0.6, 0), 1)
+        return min(max(elapsed / 0.5, 0), 1)
     }
 
     /// The outgoing layer's animation frozen at the instant the song changed,
