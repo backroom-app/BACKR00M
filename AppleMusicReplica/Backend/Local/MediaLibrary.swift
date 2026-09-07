@@ -26,8 +26,8 @@ private final class LibraryScanAccumulator {
 }
 
 /// Owns the "albums" view of the local library. Kept deliberately dumb: it
-/// scans the sandbox music folder and regroups; every write path goes through
-/// `LocalLibrary` (import) or the Files app (drop).
+/// asks LibraryScanner to scan the sandbox music folder and regroups; every
+/// write path goes through `LibraryScanner` (import) or the Files app (drop).
 @MainActor
 final class MediaLibrary: ObservableObject {
     static let shared = MediaLibrary()
@@ -38,8 +38,8 @@ final class MediaLibrary: ObservableObject {
 
     private init() {
         // Make the Files-app folder visible even before any music is imported
-        // (see LocalLibrary.ensureVisibleFolder).
-        LocalLibrary.ensureVisibleFolder()
+        // (see LibraryScanner.ensureVisibleFolder).
+        LibraryScanner.ensureVisibleFolder()
     }
 
     /// Refresh in two phases:
@@ -49,7 +49,7 @@ final class MediaLibrary: ObservableObject {
     ///    where files may have been added): walk the folder, parsing only
     ///    new/changed files, and update albums + database.
     func refresh(forceScan: Bool = false) async {
-        let cached = LocalLibrary.cachedTracks()
+        let cached = DatabaseStore.cachedTracks()
         if !cached.isEmpty || albums.isEmpty {
             albums = applyAlbumViewArtwork(Self.group(intoAlbums: cached))
             LocalSearchIndex.shared.rebuild(albums: albums)
@@ -70,7 +70,7 @@ final class MediaLibrary: ObservableObject {
         // keeps the growing list in one main-actor place so the progress
         // callback (also main-actor) can mutate it safely.
         let growing = LibraryScanAccumulator(cached)
-        let tracks = await LocalLibrary.scanIncremental { batch in
+        let tracks = await LibraryScanner.scanIncremental { batch in
             growing.tracks.append(contentsOf: batch)
             albums = applyAlbumViewArtwork(Self.group(intoAlbums: growing.tracks))
         }
@@ -88,7 +88,7 @@ final class MediaLibrary: ObservableObject {
     /// disc's cover.
     private func applyAlbumViewArtwork(_ albums: [LocalAlbum]) -> [LocalAlbum] {
         albums.map { album in
-            let disc = LocalLibrary.albumViewDisc(for: LocalLibrary.albumKey(title: album.title))
+            let disc = ArtworkStore.albumViewDisc(for: ArtworkStore.albumKey(title: album.title))
             guard disc > 1 else { return album }
             guard let art = album.tracks
                 .first(where: { ($0.discNumber ?? 1) == disc && $0.artworkURL != nil })?.artworkURL
@@ -106,7 +106,7 @@ final class MediaLibrary: ObservableObject {
         var failed = 0
         for url in urls {
             do {
-                _ = try await LocalLibrary.importFile(from: url)
+                _ = try await LibraryScanner.importFile(from: url)
             } catch {
                 failed += 1
             }

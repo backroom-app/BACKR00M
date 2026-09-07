@@ -4,8 +4,8 @@ import Foundation
 /// Instant in-memory search over the local library.
 ///
 /// The persistent metadata lives in ONE user-visible database —
-/// `Documents/Library Database.json` (owned by LocalLibrary, rebuilt
-/// incrementally). This index is the in-memory projection of it, refreshed by
+/// `Documents/Library Database.json` (owned by DatabaseStore, rebuilt
+/// incrementally by LibraryScanner). This index is the in-memory projection of it, refreshed by
 /// `MediaLibrary.refresh` the moment cached albums appear at launch and again
 /// when the incremental scan finishes. Filtering is pure in-memory, so
 /// results arrive instantly as the user types.

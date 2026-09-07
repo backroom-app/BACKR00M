@@ -131,7 +131,7 @@ struct BackendSettingsView: View {
     @State private var missingTracks: [MediaItem] = []
     @State private var confirmRegenerate = false
     @State private var databaseMessage: String?
-    @State private var artworkAlbums: [LocalLibrary.AlbumArtworkOptions] = []
+    @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
 
     var body: some View {
         NavigationStack {
@@ -209,7 +209,7 @@ struct BackendSettingsView: View {
                 Text(databaseMessage ?? "")
             }
             .task {
-                missingTracks = LocalLibrary.missingTracks()
+                missingTracks = DatabaseStore.missingTracks()
                 reloadArtworkOptions()
             }
         }
@@ -250,14 +250,14 @@ struct BackendSettingsView: View {
         }
     }
 
-    private func artworkSubtitle(_ album: LocalLibrary.AlbumArtworkOptions) -> String {
+    private func artworkSubtitle(_ album: ArtworkStore.AlbumArtworkOptions) -> String {
         let covers = album.discs.reduce(0) { $0 + $1.options.count }
         let discLabel = album.discs.count == 1 ? "disc" : "discs"
         return "\(covers) cover\(covers == 1 ? "" : "s") across \(album.discs.count) \(discLabel)"
     }
 
     private func reloadArtworkOptions() {
-        artworkAlbums = LocalLibrary.artworkChoicesModel().filter { $0.hasChoices }
+        artworkAlbums = ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
     }
 
     // MARK: - Database maintenance
@@ -339,15 +339,15 @@ struct BackendSettingsView: View {
     /// Remove specific stale rows, then re-sync the visible library + search.
     private func deleteMissing(_ ids: Set<String>) {
         guard !ids.isEmpty else { return }
-        LocalLibrary.deleteFromDatabase(itemIDs: ids)
-        missingTracks = LocalLibrary.missingTracks()
+        DatabaseStore.deleteFromDatabase(itemIDs: ids)
+        missingTracks = DatabaseStore.missingTracks()
         Task { await library.refresh() }
     }
 
     /// Full rebuild: wipe the database + extracted artwork, then force a scan
     /// that re-parses every file's tags in the background.
     private func regenerate() {
-        LocalLibrary.regenerateDatabase()
+        DatabaseStore.regenerateDatabase()
         missingTracks = []
         Task {
             await library.refresh(forceScan: true)
@@ -382,10 +382,10 @@ struct BackendSettingsView: View {
 /// the library, so the grid/header/Now Playing update immediately.
 private struct AlbumArtworkPickerView: View {
     private let albumKey: String
-    @State private var album: LocalLibrary.AlbumArtworkOptions
+    @State private var album: ArtworkStore.AlbumArtworkOptions
     @ObservedObject private var library = MediaLibrary.shared
 
-    init(album: LocalLibrary.AlbumArtworkOptions) {
+    init(album: ArtworkStore.AlbumArtworkOptions) {
         albumKey = album.key
         _album = State(initialValue: album)
     }
@@ -397,7 +397,7 @@ private struct AlbumArtworkPickerView: View {
                     Picker("Show in album view", selection: Binding(
                         get: { album.albumViewDisc },
                         set: { disc in
-                            LocalLibrary.setAlbumViewDisc(albumKey: albumKey, disc: disc)
+                            ArtworkStore.setAlbumViewDisc(albumKey: albumKey, disc: disc)
                             refresh()
                         }
                     )) {
@@ -430,7 +430,7 @@ private struct AlbumArtworkPickerView: View {
     }
 
     @ViewBuilder
-    private func coverChoices(for disc: LocalLibrary.DiscArtworkOptions) -> some View {
+    private func coverChoices(for disc: ArtworkStore.DiscArtworkOptions) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
             ForEach(disc.options) { option in
                 let selected = option.contentID == disc.currentContentID
@@ -466,7 +466,7 @@ private struct AlbumArtworkPickerView: View {
 
     private func apply(contentID: String?, disc: Int) {
         Task { @MainActor in
-            LocalLibrary.chooseDiscArtwork(albumKey: albumKey, disc: disc, contentID: contentID)
+            ArtworkStore.chooseDiscArtwork(albumKey: albumKey, disc: disc, contentID: contentID)
             await library.refresh()
             reload()
         }
@@ -480,7 +480,7 @@ private struct AlbumArtworkPickerView: View {
     }
 
     private func reload() {
-        if let fresh = LocalLibrary.artworkChoicesModel().first(where: { $0.key == albumKey }) {
+        if let fresh = ArtworkStore.artworkChoicesModel().first(where: { $0.key == albumKey }) {
             album = fresh
         }
     }

@@ -27,7 +27,7 @@ final class ModuleRegistry: ObservableObject {
 
     /// User-visible record (Documents root, alongside the DB files).
     private static var recordsURL: URL {
-        LocalLibrary.folder.appendingPathComponent("Modules.json")
+        DatabaseStore.folder.appendingPathComponent("Modules.json")
     }
 
     private struct StoredRecord: Codable {

@@ -37,7 +37,7 @@ final class MusicBackend: ObservableObject {
     /// shows instantly, then the one background scan runs there) — running it
     /// here too would double the full re-parse on every cold start.
     func warmUp() async {
-        LocalLibrary.ensureVisibleFolder()
+        LibraryScanner.ensureVisibleFolder()
         modules.warmUp()
         await scrobbleService.flushCache()
     }

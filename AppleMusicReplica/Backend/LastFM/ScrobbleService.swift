@@ -32,7 +32,7 @@ final class ScrobbleService: ObservableObject {
         self.client = client
         // Offline queue lives in Documents (visible in Files) so the user can
         // see what is pending and fix stuck entries in edge cases.
-        self.cacheURL = cacheURL ?? LocalLibrary.folder
+        self.cacheURL = cacheURL ?? DatabaseStore.folder
             .appendingPathComponent("Scrobble Queue.json")
         loadCache()
     }

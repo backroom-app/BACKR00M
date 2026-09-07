@@ -36,7 +36,7 @@ final class PlaylistStore: ObservableObject {
     @Published private(set) var playlists: [UserPlaylist] = []
 
     private static var fileURL: URL {
-        LocalLibrary.folder.appendingPathComponent("Playlists.json")
+        DatabaseStore.folder.appendingPathComponent("Playlists.json")
     }
 
     private init() {

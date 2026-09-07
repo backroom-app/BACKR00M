@@ -1,0 +1,338 @@
+import AVFoundation
+import Foundation
+
+/// Owns the folder side of the local library: walking the music folder,
+/// parsing audio tags via AVFoundation, running the incremental scan
+/// (re-parse only new/changed files, write results to DatabaseStore), the
+/// Files-app folder seeding, and file import. Reading tags is never guessed
+/// from filenames — metadata comes from each file's own tags.
+enum LibraryScanner {
+    enum ImportError: Error {
+        case unsupportedFormat(String)
+        case copyFailed
+        case unreadable(String)
+    }
+
+    static let supportedExtensions: Set<String> = [
+        "mp3", "m4a", "aac", "wav", "flac", "aiff", "aif", "caf",
+    ]
+
+    /// One concurrent parse result from the scan worker pool (see
+    /// scanIncremental) — path of the audio file + the parsed track (nil when
+    /// a file failed to read; it's skipped, not fatal).
+    private struct TrackParseResult: Sendable {
+        let path: String
+        let track: MediaItem?
+    }
+
+    /// What Files shows as the app's music folder (the Documents root).
+    private static var folder: URL { DatabaseStore.folder }
+
+    // MARK: - Incremental scan
+
+    /// Recursively rescans the folder, but only parses audio files that are
+    /// new or whose modification time changed since the database wrote them.
+    /// Rewrites the database when anything changed. Called in the background
+    /// after the cached library is already on screen.
+    ///
+    /// `onProgress` is invoked (in small batches, as rows finish parsing) so
+    /// the caller can show a library that grows as it's discovered instead of
+    /// a blank grid until the last file lands — Apple-style progressive
+    /// loading on a first scan or a big folder drop. Batching keeps the UI
+    /// updates coarse enough not to stutter.
+    static func scanIncremental(
+        onProgress: @MainActor @Sendable ([MediaItem]) async -> Void = { _ in }
+    ) async -> [MediaItem] {
+        ensureVisibleFolder()
+
+        // Synchronous enumerator pass (DirectoryEnumerator is unusable inside
+        // async functions under Swift 6), then reuse/parse off the main
+        // thread.
+        let urls = audioFiles(in: folder)
+        let oldEntries = DatabaseStore.loadEntries()
+
+        var changed = false
+        var byPath: [String: DatabaseStore.StoredEntry] = oldEntries
+        var audioPaths = Set(urls.map(\.path))
+
+        // 1) Drop database rows whose file no longer exists.
+        for path in oldEntries.keys where !audioPaths.contains(path) {
+            byPath.removeValue(forKey: path)
+            changed = true
+        }
+
+        // 2) Parse only new or modified files — CONCURRENTLY with a bounded
+        // worker pool, so even a full re-parse (first launch after a wipe,
+        // parser-version bump, repaired DB) finishes in seconds instead of
+        // minutes. Untouched files skip without a single AVFoundation read.
+        var toParse: [(url: URL, modified: TimeInterval)] = []
+        toParse.reserveCapacity(urls.count)
+        for url in urls {
+            let path = url.path
+            let modified = modificationDate(of: url)
+            if let entry = oldEntries[path],
+               entry.version == DatabaseStore.databaseVersion,
+               entry.modified == modified {
+                continue // untouched + current parser → reuse cached metadata
+            }
+            toParse.append((url, modified))
+        }
+        let parsed: [String: MediaItem] = await withTaskGroup(
+            of: TrackParseResult.self,
+            returning: [String: MediaItem].self
+        ) { group in
+            var results: [String: MediaItem] = [:]
+            var iterator = toParse.makeIterator()
+            let workers = min(max(1, toParse.count), 6)
+            for _ in 0..<workers {
+                guard let next = iterator.next() else { break }
+                let url = next.url, path = url.path
+                group.addTask {
+                    let track = try? await track(for: url,
+                                                 fallbackTitle: url.deletingPathExtension().lastPathComponent)
+                    return TrackParseResult(path: path, track: track)
+                }
+            }
+            var ready: [MediaItem] = []
+            let batch = 8 // rows per progress callback
+            while let result = await group.next() {
+                if let track = result.track {
+                    results[result.path] = track
+                    ready.append(track)
+                    if ready.count >= batch {
+                        await onProgress(ready)
+                        ready.removeAll(keepingCapacity: true)
+                    }
+                }
+                if let next = iterator.next() {
+                    let url = next.url, path = url.path
+                    group.addTask {
+                        let track = try? await track(for: url,
+                                                     fallbackTitle: url.deletingPathExtension().lastPathComponent)
+                        return TrackParseResult(path: path, track: track)
+                    }
+                }
+            }
+            if !ready.isEmpty { await onProgress(ready) }
+            return results
+        }
+        var modifiedByPath: [String: TimeInterval] = [:]
+        modifiedByPath.reserveCapacity(toParse.count)
+        for item in toParse { modifiedByPath[item.url.path] = item.modified }
+        for (path, track) in parsed {
+            byPath[path] = DatabaseStore.StoredEntry(modified: modifiedByPath[path] ?? 0,
+                                                     item: track,
+                                                     version: DatabaseStore.databaseVersion)
+            changed = true
+        }
+
+        // 3) Album artwork: one shared cover per (album, disc). Freshly
+        // parsed art is authoritative, rows are collapsed onto each disc's
+        // chosen cover (user assignment, or the cover most of its songs
+        // carry), and the Registry/choices files are refreshed.
+        if ArtworkStore.reconcileArtwork(&byPath) {
+            changed = true
+        }
+
+        if changed || oldEntries.isEmpty {
+            if DatabaseStore.persist(entries: byPath) {
+                // Drop extracted files nothing references anymore: per-song
+                // duplicates from older builds, superseded covers, rows
+                // deleted from the DB. The Registry's candidate covers stay.
+                ArtworkStore.removeUnreferencedArtwork(
+                    referenced: ArtworkStore.artworkKeepSet(entries: byPath))
+            }
+        }
+        return byPath.values.map(\.item)
+    }
+
+    // MARK: - Folder visibility
+
+    /// Files hides the app's Documents folder entirely while it is empty, so
+    /// seeding this marker at launch is what makes "Music" show up under
+    /// On My iPhone. The Artwork subfolder is also created here (not lazily
+    /// on first cover extraction) so the album-art cache is always visible.
+    static func ensureVisibleFolder() {
+        let fm = FileManager.default
+        ArtworkStore.ensureFolderExists()
+        let marker = folder.appendingPathComponent("Add music here.txt")
+        guard !fm.fileExists(atPath: marker.path) else { return }
+        let text = """
+        Add music to Music
+
+        Drag audio files (mp3, m4a, aac, wav, flac, aiff) into this folder.
+        They appear in the app's Library tab automatically.
+
+        Data files you can inspect/repair:
+        - Library Database.json   (album/song metadata cache)
+        - Scrobble Queue.json     (Last.fm scrobbles waiting to send)
+        - Artwork/                (album cover art extracted from your files)
+        """
+        try? text.write(to: marker, atomically: true, encoding: .utf8)
+    }
+
+    // MARK: - Import
+
+    /// Copy a picked/dropped file into the sandbox and parse its tags.
+    @discardableResult
+    static func importFile(from sourceURL: URL) async throws -> MediaItem {
+        let ext = sourceURL.pathExtension.lowercased()
+        guard supportedExtensions.contains(ext) else {
+            throw ImportError.unsupportedFormat(sourceURL.lastPathComponent)
+        }
+
+        let needsScope = sourceURL.startAccessingSecurityScopedResource()
+        defer { if needsScope { sourceURL.stopAccessingSecurityScopedResource() } }
+
+        let destination = folder.appendingPathComponent(sourceURL.lastPathComponent)
+        if sourceURL != destination {
+            if FileManager.default.fileExists(atPath: destination.path) {
+                try? FileManager.default.removeItem(at: destination) // re-import = replace
+            }
+            do {
+                try FileManager.default.copyItem(at: sourceURL, to: destination)
+            } catch {
+                throw ImportError.copyFailed
+            }
+        }
+        return try await track(for: destination,
+                               fallbackTitle: sourceURL.deletingPathExtension().lastPathComponent)
+    }
+
+    /// Recursively list supported audio files under a folder (synchronous:
+    /// `DirectoryEnumerator` is unusable inside async functions under
+    /// Swift 6 strict concurrency).
+    private static func audioFiles(in folder: URL) -> [URL] {
+        guard let enumerator = FileManager.default.enumerator(
+            at: folder,
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles]
+        ) else { return [] }
+        var urls: [URL] = []
+        for case let url as URL in enumerator
+        where supportedExtensions.contains(url.pathExtension.lowercased()) {
+            urls.append(url)
+        }
+        return urls
+    }
+
+    private static func modificationDate(of url: URL) -> TimeInterval {
+        let values = try? url.resourceValues(forKeys: [.contentModificationDateKey])
+        return values?.contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
+    }
+
+    // MARK: - Tag reading
+
+    static func track(for url: URL, fallbackTitle: String) async throws -> MediaItem {
+        let asset = AVURLAsset(url: url)
+        let duration = try await asset.load(.duration).seconds
+
+        // Common metadata (works across m4a/mp3/flac).
+        var title: String?
+        var artist: String?
+        var album: String?
+        var artworkData: Data?
+        let common = try await asset.load(.commonMetadata)
+        for item in common {
+            guard let key = item.commonKey else { continue }
+            switch key {
+            case .commonKeyTitle: title = try await item.load(.stringValue)
+            case .commonKeyArtist: artist = try await item.load(.stringValue)
+            case .commonKeyAlbumName: album = try await item.load(.stringValue)
+            case .commonKeyArtwork: artworkData = try await item.load(.dataValue)
+            default: break
+            }
+        }
+
+        // Format-specific keys: album artist, track & disc numbers. ID3 files
+        // (mp3) expose them under .id3Metadata, m4a under .iTunesMetadata —
+        // scan both and keep the first value found. The identifier schemes
+        // differ per format and don't map to the common keys:
+        //   mp3 ID3:   TRCK (track), TPOS (disc)            → "id3/trck", "id3/tpos"
+        //   m4a AAC:   trkn / disk 4CCs                     → "itsk/trkn", "itsk/disk"
+        //   FLAC/ogg:  Vorbis comments TRACKNUMBER/DISCNUMBER
+        // Match on all of them (lowercased substring) — a matcher written for
+        // one format silently misses the others ("disk" is not "disc", and
+        // ID3's keys aren't the full words).
+        var albumArtist: String?
+        var trackNumber: Int?
+        var discNumber: Int?
+        let itunes = try? await asset.loadMetadata(for: .iTunesMetadata)
+        let id3 = try? await asset.loadMetadata(for: .id3Metadata)
+        for item in (itunes ?? []) + (id3 ?? []) {
+            guard let identifier = item.identifier?.rawValue.lowercased() else { continue }
+            if albumArtist == nil,
+               identifier == AVMetadataIdentifier.iTunesMetadataAlbumArtist.rawValue.lowercased()
+                || identifier.contains("albumartist")
+                || identifier.contains("tpe2") {
+                albumArtist = try? await item.load(.stringValue)
+            }
+            if trackNumber == nil,
+               identifier.contains("trck") || identifier.contains("trkn")
+                || identifier.contains("tracknumber") {
+                trackNumber = await number(from: item)
+            }
+            if discNumber == nil,
+               identifier.contains("tpos") || identifier.contains("disk")
+                || identifier.contains("disc") { // "discnumber" (vorbis) etc.
+                discNumber = await number(from: item)
+            }
+        }
+
+        // Cache artwork to a file so domain MediaItems can carry a plain URL:
+        // one shared file per (album, disc) — keyed by the disc tag when
+        // present so multi-disc albums with per-disc covers keep them.
+        var artworkURL: URL?
+        if let artworkData, let album = trimmed(album) {
+            artworkURL = ArtworkStore.storeSlotArtwork(
+                data: artworkData,
+                key: album.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+                disc: discNumber ?? 1
+            )
+        } else if let artworkData {
+            artworkURL = ArtworkStore.storeFileArtwork(data: artworkData, for: url.path)
+        }
+
+        return MediaItem(
+            id: "local.\(url.path)",
+            title: trimmed(title) ?? fallbackTitle,
+            artistName: trimmed(artist) ?? "",
+            albumTitle: trimmed(album),
+            albumArtistName: trimmed(albumArtist),
+            duration: duration.isFinite ? duration : nil,
+            artworkURL: artworkURL,
+            source: .localFile(fileURL: url),
+            discNumber: discNumber,
+            trackNumber: trackNumber
+        )
+    }
+
+    private static func number(from item: AVMetadataItem) async -> Int? {
+        if let numberValue = try? await item.load(.numberValue) {
+            return numberValue.intValue
+        }
+        if let string = try? await item.load(.stringValue) {
+            // "1/19", "1 of 2", "05", or a raw description like "<0000000a ...>"
+            let first = string.split(whereSeparator: { $0 == "/" || $0 == " " }).first
+            if let value = first.flatMap({ Int($0) }) {
+                return value
+            }
+        }
+        // iTunes m4a packs trkn/disk as NSData (no string/number value):
+        // 00 00 <track BE> <total BE> … — e.g. <0000000a 00140000> = 10/20.
+        // (Apple docs + StackOverflow 10292913: dataValue is all you get.)
+        if let data = try? await item.load(.dataValue), data.count >= 4 {
+            let bytes = [UInt8](data)
+            let value = Int(bytes[2]) << 8 | Int(bytes[3])
+            if value > 0 {
+                return value
+            }
+        }
+        return nil
+    }
+
+    private static func trimmed(_ value: String?) -> String? {
+        let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (trimmed?.isEmpty ?? true) ? nil : trimmed
+    }
+}
