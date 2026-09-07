@@ -60,6 +60,12 @@ final class PlaybackCoordinator: ObservableObject {
     /// playing — past the threshold the player pauses so dead air never
     /// counts toward a scrobble.
     private var silentElapsed: TimeInterval = 0
+    /// Lock-screen artwork for the current track. Building it decodes the
+    /// cover file (multi-MB FLAC/PNG covers are common) — updateNowPlayingInfo
+    /// runs ~5×/second while playing, so it's constructed ONCE per track and
+    /// reused for every tick. Keyed by track id; nil art is not cached.
+    private var artworkCacheKey: String?
+    private var artworkCache: MPMediaItemArtwork?
 
     init(scrobbles: ScrobbleService) {
         self.scrobbles = scrobbles
@@ -410,9 +416,16 @@ final class PlaybackCoordinator: ObservableObject {
         if let album = track.albumTitle { info[MPMediaItemPropertyAlbumTitle] = album }
         // Lock-screen art comes from local files only — module hits carry
         // remote cover URLs (downloaded by ArtworkLoader for in-app UI).
-        if let artworkURL = track.artworkURL, artworkURL.isFileURL,
-           let image = UIImage(contentsOfFile: artworkURL.path) {
-            info[MPMediaItemPropertyArtwork] = NowPlayingArtwork.artwork(for: image)
+        // Rebuilt only when the track changes (not every tick).
+        if let artworkURL = track.artworkURL, artworkURL.isFileURL {
+            if artworkCacheKey != track.id {
+                artworkCache = UIImage(contentsOfFile: artworkURL.path)
+                    .flatMap { NowPlayingArtwork.artwork(for: $0) }
+                artworkCacheKey = track.id
+            }
+            if let artwork = artworkCache {
+                info[MPMediaItemPropertyArtwork] = artwork
+            }
         }
         // iOS 26 animated artwork rides along on every push (the system
         // occasionally drops the key; re-adding each tick keeps it alive,

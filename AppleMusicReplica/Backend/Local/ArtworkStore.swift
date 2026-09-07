@@ -213,14 +213,21 @@ enum ArtworkStore {
         }
     }
 
-    /// Deterministic artwork-file key for an album — mirrors
-    /// MediaLibrary.group(intoAlbums:)'s grouping key (trimmed, lowercased
-    /// album title) so the cached cover matches what the grid shows. `nil`
-    /// for untagged files, which keep per-song artwork.
-    private static func albumArtworkKey(for item: MediaItem) -> String? {
+    /// Single source of truth for how a track groups into an album — used by
+    /// BOTH MediaLibrary's grid grouping AND the artwork slot keys, so cached
+    /// covers always line up with what the grid shows. Albums are keyed by
+    /// (album artist, else track artist) + album title — never the title
+    /// alone — so two different artists' same-titled albums ("Greatest Hits")
+    /// don't merge into one. `nil` for untagged tracks, which keep per-song
+    /// artwork (and land in the grid's "Unknown Album" bucket).
+    static func albumKey(for item: MediaItem) -> String? {
         guard let album = item.albumTitle else { return nil }
-        let key = album.trimmingCharacters(in: .whitespacesAndNewlines)
-        return key.isEmpty ? nil : key.lowercased()
+        let title = album.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty else { return nil }
+        let artist = (item.albumArtistName ?? item.artistName)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !artist.isEmpty else { return title.lowercased() }
+        return artist.lowercased() + "|" + title.lowercased()
     }
 
     // MARK: - Artwork reconcile (one shared cover per album × disc)
@@ -245,7 +252,7 @@ enum ArtworkStore {
 
         var byAlbum: [String: [Int: [String]]] = [:]
         for (path, entry) in entries {
-            guard let key = albumArtworkKey(for: entry.item) else { continue }
+            guard let key = albumKey(for: entry.item) else { continue }
             let disc = entry.item.discNumber ?? 1
             byAlbum[key, default: [:]][disc, default: []].append(path)
         }
@@ -466,7 +473,7 @@ enum ArtworkStore {
         // Rows grouped by album/disc: which content each carries now.
         var rowsByDisc: [String: [Int: [String: Int]]] = [:]
         for entry in entries.values {
-            guard let key = albumArtworkKey(for: entry.item) else { continue }
+            guard let key = albumKey(for: entry.item) else { continue }
             let disc = entry.item.discNumber ?? 1
             guard let identity = entry.item.artworkURL.flatMap({ slotIdentity(from: $0) }) else { continue }
             rowsByDisc[key, default: [:]][disc, default: [:]][identity.contentID, default: 0] += 1

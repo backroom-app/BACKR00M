@@ -68,6 +68,21 @@ final class ModuleEngine {
         let nativeFetch: @convention(block) (String, String, JSValue) -> Void = { [weak self] urlString, optsJSON, callback in
             guard let self else { return }
             let callbackBox = JSCallback(callback)
+            // Sandbox: modules may only reach http(s). A module script is
+            // third-party code (installed from arbitrary URLs) — file://
+            // would let it read the app's sandbox (Library Database.json,
+            // the scrobble queue) and exfiltrate it. Reject like a browser:
+            // the JS fetch promise rejects (err is non-null).
+            guard let url = URL(string: urlString),
+                  let scheme = url.scheme?.lowercased(),
+                  scheme == "http" || scheme == "https" else {
+                DispatchQueue.main.async {
+                    callbackBox.value.call(withArguments: [
+                        "fetch: only http(s) URLs are allowed" as NSString, NSNull(),
+                    ])
+                }
+                return
+            }
             let opts = (try? JSONSerialization.jsonObject(with: Data(optsJSON.utf8))) as? [String: Any] ?? [:]
             Self.startFetch(url: urlString, options: opts) { response in
                 DispatchQueue.main.async {
@@ -156,30 +171,9 @@ final class ModuleEngine {
             });
           };
 
-          globalThis.AsyncStorage = {
-            getItem: function (key) {
-              return new Promise(function (resolve, reject) {
-                __nativeGet(String(key), function (err, value) {
-                  if (err && err !== null) { reject(new Error(String(err))); return; }
-                  resolve(value === '' || value == null ? null : value);
-                });
-              });
-            },
-            setItem: function (key, value) {
-              return new Promise(function (resolve, reject) {
-                __nativeSet(String(key), String(value), function (err) {
-                  if (err && err !== null) { reject(new Error(String(err))); } else { resolve(); }
-                });
-              });
-            },
-            removeItem: function (key) {
-              return new Promise(function (resolve, reject) {
-                __nativeRemove(String(key), function (err) {
-                  if (err && err !== null) { reject(new Error(String(err))); } else { resolve(); }
-                });
-              });
-            }
-          };
+          // AsyncStorage is NOT global: every module gets its own instance
+          // (namespaced by its module id) injected by install(). A shared
+          // storage would let one module read another's cached credentials.
 
           // Minimal timers. The fire itself re-enters JS, which also pumps the
           // promise microtask queue (see awaitJS).
@@ -275,7 +269,48 @@ final class ModuleEngine {
         guard let context else {
             throw ModuleError.loadFailed("No JavaScript context available.")
         }
-        let wrapper = "(function(){\n" + code + "\n})()"
+        // Every module evaluates inside its own scope with a private
+        // AsyncStorage whose keys are namespaced by the module's OWN id
+        // (`__ns = <id>.`), so one module can never read another's cached
+        // credentials — module scripts are third-party code installed from
+        // arbitrary URLs, and the storage bridge is the shared secret risk.
+        // The wrapper runs the script, learns its id from the returned
+        // object, then binds AsyncStorage before returning. Module methods
+        // close over this local binding (function-scope shadowing beats the
+        // global), so every later call resolves to the right namespace.
+        let wrapper = """
+        (function () {
+          var module = (function () {
+        \(code)
+          })();
+          var __ns = (module && module.id != null) ? String(module.id) + '.' : '';
+          var AsyncStorage = {
+            getItem: function (key) {
+              return new Promise(function (resolve, reject) {
+                __nativeGet(__ns + String(key), function (err, value) {
+                  if (err && err !== null) { reject(new Error(String(err))); return; }
+                  resolve(value === '' || value == null ? null : value);
+                });
+              });
+            },
+            setItem: function (key, value) {
+              return new Promise(function (resolve, reject) {
+                __nativeSet(__ns + String(key), String(value), function (err) {
+                  if (err && err !== null) { reject(new Error(String(err))); } else { resolve(); }
+                });
+              });
+            },
+            removeItem: function (key) {
+              return new Promise(function (resolve, reject) {
+                __nativeRemove(__ns + String(key), function (err) {
+                  if (err && err !== null) { reject(new Error(String(err))); } else { resolve(); }
+                });
+              });
+            }
+          };
+          return module;
+        })()
+        """
         guard let result = context.evaluateScript(wrapper), !result.isUndefined, !result.isNull else {
             throw ModuleError.loadFailed("Module evaluated to nothing (bad `return { ... }`?).")
         }

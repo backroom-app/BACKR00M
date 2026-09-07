@@ -46,10 +46,17 @@ enum DatabaseStore {
     /// (Library snapshot, scan diff, search index, artwork reconciliation)
     /// asks for the DB — without this each one re-decodes the multi-hundred-
     /// KB JSON from disk on the main actor. Invalidated on persist() so the
-    /// mirror never goes stale. Matches the surrounding design: the DB files
-    /// themselves are read/written without locks, so a benign-stale mirror
-    /// is no less safe than the status quo (worst case one extra scan pass).
+    /// mirror never goes stale.
+    ///
+    /// The mirror is touched from TWO executors — the main actor (cachedTracks,
+    /// missingTracks, deleteFromDatabase, artworkChoicesModel) and the
+    /// background cooperative pool (LibraryScanner.scanIncremental's
+    /// loadEntries/persist) — so every access is guarded by `mirrorLock`.
+    /// This is a real data race otherwise (torn read / EXC_BAD_ACCESS), not a
+    /// staleness question: a first scan of a large folder runs for seconds
+    /// while the user can open Settings and hit the mirror on main.
     private static nonisolated(unsafe) var decodedRows: [StoredEntry]?
+    private static let mirrorLock = NSLock()
 
     /// Synchronously returns every track currently in the database — used at
     /// launch so the library shows up before the background scan finishes.
@@ -61,6 +68,8 @@ enum DatabaseStore {
     /// not the prefixed item id. Internal: the scanner (diff) and the artwork
     /// store (reconcile, choices model) read rows through here.
     static func loadEntries() -> [String: StoredEntry] {
+        mirrorLock.lock()
+        defer { mirrorLock.unlock() }
         if decodedRows == nil {
             guard let data = try? Data(contentsOf: databaseURL),
                   let entries = try? JSONDecoder().decode([StoredEntry].self, from: data) else {
@@ -83,7 +92,9 @@ enum DatabaseStore {
         guard let data = try? JSONEncoder().encode(sorted) else { return false }
         do {
             try data.write(to: databaseURL, options: .atomic)
+            mirrorLock.lock()
             decodedRows = sorted
+            mirrorLock.unlock()
             return true
         } catch {
             return false
@@ -120,7 +131,9 @@ enum DatabaseStore {
     static func regenerateDatabase() {
         let fm = FileManager.default
         try? fm.removeItem(at: databaseURL)
+        mirrorLock.lock()
         decodedRows = nil
+        mirrorLock.unlock()
         ArtworkStore.wipeExtractedFiles()
     }
 }

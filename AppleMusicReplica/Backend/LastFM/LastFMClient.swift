@@ -153,8 +153,14 @@ actor LastFMClient {
         request.httpBody = body(for: all)
 
         let (data, response) = try await URLSession.shared.data(for: request)
+        // HTTP status alone is not the answer: Last.fm reports API errors as
+        // HTTP 200 + an `lfm status="failed"` XML envelope, while CDN/edge
+        // failures come back as non-200 HTML. FMResponse distinguishes the
+        // two by whether a real envelope parsed — transport garbage must not
+        // be classified as a permanent API rejection (see FMResponse.error).
         if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-            // Inspect the body anyway — it carries the real reason.
+            // Fall through: the body decides. A 200-with-XML body from an edge
+            // proxy still parses; HTML does not and is treated as retryable.
         }
         return FMResponse(data: data)
     }
@@ -168,10 +174,17 @@ actor LastFMClient {
     }
 
     private func body(for params: [String: String]) -> Data? {
-        params
+        // application/x-www-form-urlencoded: & = + are DELIMITERS and must be
+        // percent-encoded. (.urlQueryAllowed keeps them legal — that set is for
+        // URL query components, not form bodies, so "Earth, Wind & Fire" would
+        // truncate its parameter and "+" would decode as a space.) Keys are
+        // ours ("artist[0]" etc.) and stay raw.
+        let allowed = CharacterSet(charactersIn:
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
+        return params
             .map { key, value in
                 let encoded = value.addingPercentEncoding(
-                    withAllowedCharacters: .urlQueryAllowed) ?? value
+                    withAllowedCharacters: allowed) ?? value
                 return "\(key)=\(encoded)"
             }
             .joined(separator: "&")
@@ -186,6 +199,10 @@ actor LastFMClient {
 /// `<scrobbles accepted ignored>` counters.
 private struct FMResponse {
     let status: String
+    /// True when the body actually contained an `<lfm>` envelope (parser saw
+    /// the root element). A body without one is transport garbage — a CDN
+    /// 502 HTML page, a captive portal, a proxy error — NOT a Last.fm verdict.
+    let sawEnvelope: Bool
     let errorCode: Int?
     let errorMessage: String?
     let sessionName: String?
@@ -196,6 +213,7 @@ private struct FMResponse {
     init(data: Data) {
         let parser = FMXMLParser(data: data)
         self.status = parser.status ?? "failed"
+        self.sawEnvelope = parser.status != nil
         self.errorCode = parser.errorCode
         self.errorMessage = parser.errorMessage
         self.sessionName = parser.sessionName
@@ -206,7 +224,14 @@ private struct FMResponse {
 
     var error: LastFMClient.LastFMError? {
         guard status == "failed" else { return nil }
-        let code = errorCode ?? 0
+        // Only a real envelope carries a genuine API verdict. Anything that
+        // failed to parse or never produced an <error code="N"> is a
+        // transport problem → retryable, never a permanent rejection. This is
+        // what keeps an outage from wiping the offline scrobble cache.
+        guard sawEnvelope, let code = errorCode else {
+            return .retryable(code: 0,
+                              message: "Unreadable Last.fm response (network or service issue)")
+        }
         let message = errorMessage ?? "Unknown Last.fm error"
         switch code {
         case 9: return .invalidSession

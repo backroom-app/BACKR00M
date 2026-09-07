@@ -19,6 +19,11 @@ final class ScrobbleService: ObservableObject {
     private let cacheURL: URL
     private var cache: [ScrobbleItem] = []
     private var active: ActivePlay?
+    /// Single-flight guard: launch warm-up, scene-background and the trailing
+    /// flush inside submitScrobble can all ask to flush while one is already
+    /// awaiting the network — without this they'd read the same un-removed
+    /// prefix and double-submit the batch.
+    private var isFlushing = false
 
     private struct ActivePlay {
         let item: ScrobbleItem
@@ -94,6 +99,9 @@ final class ScrobbleService: ObservableObject {
 
     /// Send cached scrobbles (oldest first) before new ones, ≤ 50 per request.
     func flushCache() async {
+        guard !isFlushing else { return } // a flush is already in flight
+        isFlushing = true
+        defer { isFlushing = false }
         guard isConfigured, isAuthenticated else { return }
         while !cache.isEmpty {
             let batch = Array(cache.prefix(50))

@@ -126,9 +126,11 @@ final class MediaLibrary: ObservableObject {
     // MARK: - Grouping
 
     static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
-        let grouped = Dictionary(grouping: tracks) {
-            ($0.albumTitle ?? "").trimmingCharacters(in: .whitespaces).lowercased()
-        }
+        // Group by ArtworkStore.albumKey — the single canonical grouping key
+        // (album artist + title, never title alone) — so the grid, cached
+        // covers, and artwork pickers always agree. Untagged tracks share the
+        // "" bucket and display as "Unknown Album".
+        let grouped = Dictionary(grouping: tracks) { ArtworkStore.albumKey(for: $0) ?? "" }
         return grouped.values.map { albumTracks in
             let title = albumTracks.compactMap(\.albumTitle).first ?? "Unknown Album"
             let albumArtist = Set(albumTracks.compactMap(\.albumArtistName))
@@ -151,8 +153,11 @@ final class MediaLibrary: ObservableObject {
                 }
                 return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
             }
+            // Id embeds the full grouping key so two artists' same-titled
+            // albums stay distinct (the key carries the artist half).
+            let key = ArtworkStore.albumKey(for: albumTracks[0]) ?? ""
             return LocalAlbum(
-                id: "album.\(title.lowercased())",
+                id: "album.\(key.isEmpty ? title.lowercased() : key)",
                 title: title,
                 artistName: artistName,
                 artworkURL: sorted.compactMap(\.artworkURL).first,
