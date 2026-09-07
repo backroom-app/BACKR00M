@@ -353,20 +353,20 @@ private struct SongRow: View {
                     .font(.system(size: 16)) // "17" box 14.33x11.33
                     .foregroundStyle(Palette.trackNumber) // #808080 per trace
                     .frame(width: 28, alignment: .leading)
-                // title box h 36px = 12pt @ 17pt regular
+                // Title renders at its NATURAL line height (like the number)
+                // so the HStack centers both glyphs on the same line — the
+                // trace's "Disc N ... centered between the two lines" note.
+                // The old fixed 12pt top-aligned frame pushed the title
+                // visibly off-center relative to the number.
                 Text(song.title)
                     .font(.system(size: 17))
-                    .frame(height: 12, alignment: .top)
-                Spacer(minLength: 8)
-                // local-download badge 37x37 px = 12.33
-                Image(systemName: "arrow.down.circle.fill")
-                    .font(.system(size: 12.33))
-                    .foregroundStyle(Palette.secondaryText)
-                // gap download -> dots = 14.33
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .lineLimit(1)
+                // dots box 45x10 px = 15x3.33 — far right, download badge
+                // removed per request
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 17)) // dots box 45x10 px = 15x3.33
+                    .font(.system(size: 17))
                     .foregroundStyle(Palette.secondaryText)
-                    .padding(.leading, 14.33)
             }
             .foregroundStyle(.white)
             // row interior: divider->text 19.67, text->divider 19.33 (52pt pitch)

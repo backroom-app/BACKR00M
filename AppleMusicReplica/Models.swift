@@ -38,8 +38,10 @@ struct Album: Identifiable {
         return "\(count) \(songLabel), \(totalMinutes) minutes"
     }
 
-    /// True when at least one song carries a disc tag → render Disc sections.
-    var hasDiscs: Bool { songs.contains { $0.discNumber != nil } }
+    /// True when the album is genuinely multi-disc (some song on disc 2+).
+    /// Songs tagged disc 1 alone render as a flat list — Apple Music hides
+    /// a solitary "Disc 1" header.
+    var hasDiscs: Bool { songs.contains { ($0.discNumber ?? 1) > 1 } }
 
     /// Songs grouped by disc, lowest first. Only meaningful when `hasDiscs`.
     var discGroups: [(disc: Int, songs: [Song])] {
