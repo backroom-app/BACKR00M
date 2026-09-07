@@ -5,17 +5,6 @@ import SwiftUI
 // distance between adjacent bounding boxes. Texts sit in fixed glyph-box-height frames
 // (centered line box), so paddings are true box-to-box gaps, not guesses.
 
-/// Live-tunable backdrop saturation (DEBUG). The Now Playing 3-dot menu binds
-/// a slider to this; AnimatedArtworkBackground reads it every frame so the
-/// blur recolors live while you drag. Deliberately not persisted — a tuning
-/// knob only, so it always opens at the default.
-@MainActor
-final class BackdropTuning: ObservableObject {
-    static let shared = BackdropTuning()
-    @Published var saturation: Double = 1.7
-    private init() {}
-}
-
 struct NowPlayingView: View {
     let song: Song
     let artists: String
@@ -44,7 +33,6 @@ struct NowPlayingView: View {
     let isOpen: Bool // drives marquee reset: bumping restarts the 4s rest delay
 
     @ObservedObject private var favorites = FavoritesStore.shared
-    @ObservedObject private var tuning = BackdropTuning.shared
     /// Scrubbing position in seconds while the finger is down; nil = live.
     @State private var scrub: TimeInterval?
     @State private var playExpanded = false
@@ -253,14 +241,6 @@ struct NowPlayingView: View {
                             Label("Favorite", systemImage: "star")
                         }
                     }
-                    Divider()
-                    // DEBUG: live backdrop saturation. Apple's adaptive-menu
-                    // docs list Slider as a supported menu control, so this
-                    // should render inline and drag — verify on-device.
-                    Slider(value: $tuning.saturation, in: 0.3...3.0, step: 0.05)
-                        .tint(.white)
-                        .padding(.horizontal, 12)
-                        .frame(minWidth: 200)
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 17.9))
@@ -714,24 +694,25 @@ private struct MarqueeWidthKey: PreferenceKey {
 // ImpressionistPalette.swift — its lightness filter keeps every accent at
 // the theme color's brightness while varying hue.
 //
-// DARKNESS DISCIPLINE (this is what kept 16*29 looking washed out before):
-// the base is the theme color DARKENED toward black (never black + a bright
-// wash), accents are scaled down before display, and the final overlay is a
-// genuine darkening multiply — no .screen/.plusLighter anywhere, since those
-// can only brighten and would lift a dark palette into a milky gradient.
+// BRIGHTNESS DISCIPLINE: the base pins the theme color (darkened only a
+// touch), accents are scaled up toward the artwork's own brightness, and the
+// only post-filter is a whisper of darkening multiply — no .screen/
+// .plusLighter anywhere, since those lift dark palettes into a milky wash.
+// The field is meant to read clearly (brighter than Apple's muted backdrop)
+// without ever going pastel.
 struct AnimatedArtworkBackground: View {
     /// Real cover art; nil falls back to `fallbackName` (bundled asset).
     let artworkURL: URL?
     var fallbackName: String = ""
 
-    @ObservedObject private var tuning = BackdropTuning.shared
     private static var imageCache: [String: UIImage] = [:]
     private static var paletteCache: [String: ImpressionistPaletteResult] = [:]
 
     /// Cover currently (fully) displayed. When the song changes we overlay the
-    /// NEW cover's blur on top of the old one and fade it in over ~0.3s while
+    /// NEW cover's blur on top of the old one and fade it in over ~0.6s while
     /// the old blur fades out beneath — two independent blurred layers, not a
-    /// palette crossfade. Identical covers never trigger a swap.
+    /// palette crossfade. Same-art songs (identical cover bytes, even in
+    /// separate per-song artwork files) never trigger a swap.
     @State private var fadeFromKey: String?
     @State private var fadeStarted = Date.distantPast
 
@@ -793,16 +774,21 @@ struct AnimatedArtworkBackground: View {
                                   size: canvas, margin: margin)
                         .opacity(hasOutgoing ? smoothstep(t) : 1)
                 }
-                // Rich, saturated color like aadishv.dev/music — punchier
-                // than stock Apple Music's muted backdrop.
-                .saturation(tuning.saturation)
-                .overlay(Color.black.opacity(0.15))
+                // Slight saturation for color richness, then a whisper of
+                // darkening — the field is deliberately BRIGHT now (the
+                // palette lift below does the heavy work).
+                .saturation(1.25)
+                .overlay(Color.black.opacity(0.05))
             }
         }
         .ignoresSafeArea()
         .drawingGroup()
         .onChange(of: cacheKey) { oldKey, newKey in
             guard oldKey != newKey else { return }
+            // Per-song artwork means the SAME cover is stored as separate
+            // files with different names — compare bytes so adjacent same-art
+            // songs never trigger a pointless overlay fade.
+            guard !Self.sameCoverContent(oldKey, newKey) else { return }
             // Warm the new palette NOW so the fade's first frame is colored.
             _ = palette(for: newKey)
             fadeFromKey = oldKey
@@ -810,12 +796,26 @@ struct AnimatedArtworkBackground: View {
         }
     }
 
-    /// Layer-swap progress 0→1 over 0.3s after a cover change; identical
-    /// covers (same key) report 1 so nothing ever animates.
+    /// True when two cache keys point at cover files with identical bytes
+    /// (the same image extracted per song). Asset-name keys never match.
+    private static func sameCoverContent(_ a: String, _ b: String) -> Bool {
+        guard a.hasPrefix("file://"), b.hasPrefix("file://"),
+              let urlA = URL(string: a), let urlB = URL(string: b),
+              let dataA = try? Data(contentsOf: urlA),
+              let dataB = try? Data(contentsOf: urlB) else {
+            return false
+        }
+        return dataA == dataB
+    }
+
+    /// Layer-swap progress 0→1 over 0.6s after a cover change (2× slower than
+    /// the initial overlay timing — it reads as a slow dissolve); identical
+    /// covers (same key, or same bytes in a different file) report 1 so
+    /// nothing ever animates.
     private func transitionProgress() -> Double {
         guard let from = fadeFromKey, from != cacheKey else { return 1 }
         let elapsed = Date.now.timeIntervalSince(fadeStarted)
-        return min(max(elapsed / 0.3, 0), 1)
+        return min(max(elapsed / 0.6, 0), 1)
     }
 
     /// The outgoing layer's animation frozen at the instant the song changed,
@@ -854,12 +854,13 @@ struct AnimatedArtworkBackground: View {
         Color(red: rgb[0] / 255, green: rgb[1] / 255, blue: rgb[2] / 255)
     }
 
-    /// Scale an extracted palette color toward black for display. The
-    /// extraction returns colors at the artwork's own brightness; the
-    /// background needs them dimmer so the blur field stays dark like
-    /// Apple's. Dark palettes are dimmed harder than light ones.
+    /// Scale an extracted palette color for display. The extraction returns
+    /// colors at the artwork's own brightness, which reads DARK once blurred;
+    /// lift them so the field is clearly visible (user feedback: the old
+    /// backdrop was too dark). Dark palettes still lift slightly less than
+    /// light ones so contrast survives.
     private static func displayColor(_ rgb: [Double], isDarkPalette: Bool) -> Color {
-        let factor = isDarkPalette ? 0.55 : 0.8
+        let factor = isDarkPalette ? 0.78 : 0.92
         return color(rgb.map { $0 * factor })
     }
 
@@ -888,7 +889,7 @@ struct AnimatedArtworkBackground: View {
                 return Self.mix(a, b, f.truncatingRemainder(dividingBy: 1))
             }
 
-        let cornerColor = Self.displayColor(Self.mix(theme, [0, 0, 0], 0.35), isDarkPalette: isDark)
+        let cornerColor = Self.displayColor(Self.mix(theme, [0, 0, 0], 0.18), isDarkPalette: isDark)
 
             var colors: [Color] = []
             let slots: [(accentIndex: Int, blend: Double)] = [
