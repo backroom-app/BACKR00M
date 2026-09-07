@@ -543,8 +543,12 @@ struct NowPlayingView: View {
             Capsule()
                 .fill(.white.opacity(0.25))
                 .frame(width: w, height: h)
-            Capsule()
-                .fill(expanded.wrappedValue ? .white : .white.opacity(0.75))
+            // The fill's moving edge is a straight vertical cut (Apple
+            // Music's collapsed scrubber), NOT a rounded cap: the capsule mask
+            // below rounds only the ends that touch the track's own caps.
+            // Idle opacity is exactly 0.65; it goes full white while pressed.
+            Rectangle()
+                .fill(expanded.wrappedValue ? .white : .white.opacity(0.65))
                 .frame(width: min(max(w * progress.wrappedValue, 0), w), height: h)
         }
         .frame(width: expandedWidth, height: expandedHeight, alignment: .center)
