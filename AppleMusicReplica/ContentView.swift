@@ -17,7 +17,6 @@ struct ContentView: View {
     @State private var isPopupOpen = false
     @State private var barArt: UIImage?
     @ObservedObject private var player = MusicBackend.shared.player
-    @ObservedObject private var library = MediaLibrary.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -40,9 +39,8 @@ struct ContentView: View {
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .task {
-            // Launch: show the cached library instantly, run the incremental
-            // background scan, and flush any Last.fm scrobbles cached while
-            // the app was closed.
+            // One Apple Music auth prompt at launch + flush any Last.fm
+            // scrobbles cached while the app was closed.
             await MusicBackend.shared.warmUp()
         }
         // Scrobbles send automatically while listening AND when the app goes
@@ -112,35 +110,6 @@ struct ContentView: View {
         // framework haptics: fires once at the start of open (soft) — left/right
         // item paging keeps its own haptic via allowHapticFeedbackGenerationOnItemPaging
         .popupHapticFeedbackEnabled(true)
-        // A background scan found new/edited songs in the Music folder: the
-        // database on disk is already refreshed, but this session keeps showing
-        // its launch snapshot — ask for a restart to see the changes.
-        .alert("Library Updated", isPresented: updateNoticeBinding) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(updateNoticeText)
-        }
-    }
-
-    // MARK: - Restart notice (new / re-tagged songs found by background scan)
-
-    private var updateNoticeBinding: Binding<Bool> {
-        Binding(
-            get: { library.updateNotice != nil },
-            set: { if !$0 { library.updateNotice = nil } }
-        )
-    }
-
-    private var updateNoticeText: String {
-        guard let notice = library.updateNotice else { return "" }
-        var parts: [String] = []
-        if notice.added > 0 {
-            parts.append("\(notice.added) new \(notice.added == 1 ? "song" : "songs")")
-        }
-        if notice.updated > 0 {
-            parts.append("\(notice.updated) \(notice.updated == 1 ? "song" : "songs") with changed tags")
-        }
-        return "Found \(parts.joined(separator: " and ")) in your Music folder. Restart the app to see \(notice.added > 0 ? "them" : "the updates")."
     }
 
     // Paging the popup bar left/right jumps to that queue entry.

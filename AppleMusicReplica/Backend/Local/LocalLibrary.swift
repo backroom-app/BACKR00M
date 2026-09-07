@@ -11,11 +11,6 @@ import Foundation
 /// the database — untouched files reuse their cached metadata without a
 /// single AVFoundation read. The database is plain JSON in Documents so the
 /// user can inspect and repair it.
-///
-/// The scan NEVER mutates what the UI is showing: it reports what it found
-/// (added / re-tagged / removed counts) and the caller decides — normally
-/// that means persisting the refreshed database and asking the user to
-/// restart, so a session always shows one consistent snapshot.
 enum LocalLibrary {
     enum ImportError: Error {
         case unsupportedFormat(String)
@@ -50,25 +45,6 @@ enum LocalLibrary {
         let item: MediaItem
     }
 
-    /// What one incremental scan pass found, so the UI can decide whether to
-    /// prompt for a restart (files added or re-tagged by another app) without
-    /// churning what is already on screen.
-    struct ScanOutcome {
-        let tracks: [MediaItem]
-        /// Files parsed that were not in the database before.
-        let added: Int
-        /// Existing files re-parsed because their modification time changed
-        /// (their tags/art may have been edited in another app).
-        let changed: Int
-        /// Database rows dropped because the audio file no longer exists.
-        let removed: Int
-
-        /// Changes the user actually cares about seeing: a restart prompt is
-        /// shown only for these. Silent file deletions update the database
-        /// but never prompt.
-        var restartWorthy: Bool { added > 0 || changed > 0 }
-    }
-
     // MARK: - Instant cached read (no parsing)
 
     /// Synchronously returns every track currently in the database — used at
@@ -87,7 +63,7 @@ enum LocalLibrary {
     /// new or whose modification time changed since the database wrote them.
     /// Rewrites the database when anything changed. Called in the background
     /// after the cached library is already on screen.
-    static func scanIncremental() async -> ScanOutcome {
+    static func scanIncremental() async -> [MediaItem] {
         ensureVisibleFolder()
 
         // Synchronous enumerator pass (DirectoryEnumerator is unusable inside
@@ -96,19 +72,17 @@ enum LocalLibrary {
         let urls = audioFiles(in: folder)
         let oldEntries = loadEntries()
 
+        var changed = false
         var byPath: [String: StoredEntry] = oldEntries
-        let audioPaths = Set(urls.map(\.path))
-        var removed = 0
+        var audioPaths = Set(urls.map(\.path))
 
         // 1) Drop database rows whose file no longer exists.
         for path in oldEntries.keys where !audioPaths.contains(path) {
             byPath.removeValue(forKey: path)
-            removed += 1
+            changed = true
         }
 
         // 2) Parse only new or modified files.
-        var added = 0
-        var changed = 0
         for url in urls {
             let path = url.path
             let modified = modificationDate(of: url)
@@ -117,25 +91,16 @@ enum LocalLibrary {
             }
             guard let track = try? await track(for: url,
                                                fallbackTitle: url.deletingPathExtension().lastPathComponent) else {
-                continue // unreadable — leave the previous row alone
-            }
-            if oldEntries[path] == nil {
-                added += 1
-            } else {
-                changed += 1
+                continue
             }
             byPath[path] = StoredEntry(modified: modified, item: track)
+            changed = true
         }
 
-        if added > 0 || changed > 0 || removed > 0 || oldEntries.isEmpty {
+        if changed || oldEntries.isEmpty {
             persist(entries: byPath)
         }
-        return ScanOutcome(
-            tracks: byPath.values.map(\.item),
-            added: added,
-            changed: changed,
-            removed: removed
-        )
+        return byPath.values.map(\.item)
     }
 
     private static func loadEntries() -> [String: StoredEntry] {
@@ -313,9 +278,6 @@ enum LocalLibrary {
         }
 
         // Cache artwork to a file so domain MediaItems can carry a plain URL.
-        // The filename hashes the FULL path with a stable (non-random) hash,
-        // so re-parsing the same file reuses the same cover file — a re-tag
-        // overwrites it in place and the URL in the database never goes stale.
         var artworkURL: URL?
         if let artworkData {
             try? FileManager.default.createDirectory(
@@ -323,8 +285,8 @@ enum LocalLibrary {
             )
             let isPNG = artworkData.starts(with: [0x89, 0x50, 0x4E, 0x47])
             let file = artworkFolder.appendingPathComponent(
-                "\(stableHash(of: url.path)).\(isPNG ? "png" : "jpg")")
-            if (try? Data(contentsOf: file)) != artworkData {
+                "\(hash(of: url.path)).\(isPNG ? "png" : "jpg")")
+            if !FileManager.default.fileExists(atPath: file.path) {
                 try? artworkData.write(to: file, options: .atomic)
             }
             artworkURL = file
@@ -361,15 +323,9 @@ enum LocalLibrary {
         return (trimmed?.isEmpty ?? true) ? nil : trimmed
     }
 
-    /// FNV-1a 64-bit — unlike `Hasher`, the result is identical on every
-    /// launch, which is what keeps artwork file names (and the URLs stored in
-    /// the database) stable across sessions.
-    private static func stableHash(of string: String) -> String {
-        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
-        for byte in string.utf8 {
-            hash ^= UInt64(byte)
-            hash = hash &* 0x0000_0100_0000_01B3
-        }
-        return String(hash, radix: 16)
+    private static func hash(of string: String) -> String {
+        var hasher = Hasher()
+        hasher.combine(string)
+        return String(hasher.finalize(), radix: 36)
     }
 }

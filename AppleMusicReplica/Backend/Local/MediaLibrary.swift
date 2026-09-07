@@ -17,17 +17,6 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Restart notice: a background scan found songs that were ADDED to the folder
-/// or whose tags were re-written by another app since the snapshot the UI is
-/// currently showing. The on-screen library is left untouched (it always shows
-/// one consistent snapshot) — the app asks the user to restart to pick up the
-/// refreshed database, which the scan already persisted.
-struct LibraryUpdateNotice: Identifiable {
-    let id = UUID()
-    let added: Int
-    let updated: Int
-}
-
 /// Owns the "albums" view of the local library. Kept deliberately dumb: it
 /// scans the sandbox music folder and regroups; every write path goes through
 /// `LocalLibrary` (import) or the Files app (drop).
@@ -35,20 +24,9 @@ struct LibraryUpdateNotice: Identifiable {
 final class MediaLibrary: ObservableObject {
     static let shared = MediaLibrary()
 
-    /// What's on screen. Always ONE consistent snapshot: the database read at
-    /// launch, or the result of an explicit in-app action (import, regenerate,
-    /// missing-song removal). Background scans refresh the database ON DISK
-    /// but never swap this mid-session — when they find real changes they
-    /// publish `updateNotice` instead.
     @Published private(set) var albums: [LocalAlbum] = []
     @Published private(set) var isScanning = false
     @Published private(set) var lastImportError: String?
-    /// Non-nil = a background scan found added/re-tagged songs and the UI
-    /// should ask the user to restart to see them.
-    @Published var updateNotice: LibraryUpdateNotice?
-
-    private var hasShownSnapshot = false
-    private var scanRunning = false
 
     private init() {
         // Make the Files-app folder visible even before any music is imported
@@ -56,62 +34,33 @@ final class MediaLibrary: ObservableObject {
         LocalLibrary.ensureVisibleFolder()
     }
 
-    // MARK: - Launch: instant snapshot from the database
-
-    /// Reads `Library Database.json` (zero tag parsing) and displays it — rows,
-    /// artwork paths and playable file URLs are all there, so the library is
-    /// usable the moment the first frame draws. Called on launch and on first
-    /// Library appearance. Artwork URLs are memory-cached in the same pass so
-    /// existing covers render immediately.
-    func showCachedSnapshotIfNeeded() {
-        guard !hasShownSnapshot else { return }
-        hasShownSnapshot = true
-        reloadFromDatabase()
-    }
-
-    /// Re-derive the visible albums from the database file. Used after in-app
-    /// edits (missing-song removal) and by `showCachedSnapshotIfNeeded`.
-    func reloadFromDatabase() {
-        let grouped = Self.group(intoAlbums: LocalLibrary.cachedTracks())
-        albums = grouped
-        LocalSearchIndex.shared.rebuild(albums: grouped)
-        ArtworkLoader.preload(urls: grouped.compactMap(\.artworkURL))
-    }
-
-    // MARK: - Background incremental scan
-
-    /// Walks the folder (parsing only new/changed files) and refreshes the
-    /// database on disk. Never touches what's on screen. If the scan found
-    /// songs that were added or whose tags changed, it publishes a restart
-    /// notice; when nothing is displayed yet (fresh install or an empty
-    /// database) it applies the result directly instead of asking.
-    func scanForUpdates() async {
-        guard !scanRunning else { return }
-        scanRunning = true
+    /// Refresh in two phases:
+    /// 1. INSTANT: show the tracks cached in the metadata database right away
+    ///    (no tag reading), so relaunching never makes the user wait.
+    /// 2. When `forceScan` (first launch, or returning from the Files app
+    ///    where files may have been added): walk the folder, parsing only
+    ///    new/changed files, and update albums + database.
+    func refresh(forceScan: Bool = false) async {
+        let cached = LocalLibrary.cachedTracks()
+        if !cached.isEmpty || albums.isEmpty {
+            albums = Self.group(intoAlbums: cached)
+            LocalSearchIndex.shared.rebuild(albums: albums)
+        }
+        guard forceScan || !hasScannedOnce else { return }
         isScanning = true
-        defer {
-            scanRunning = false
-            isScanning = false
-        }
-        // Always show the persisted snapshot first so the "is something on
-        // screen?" decision below is made against the real cached library —
-        // a launch scan must never blank the grid while it works.
-        showCachedSnapshotIfNeeded()
-        let outcome = await LocalLibrary.scanIncremental()
-        guard outcome.restartWorthy else { return }
-        if albums.isEmpty {
-            // No snapshot to preserve (first run / regenerated database was
-            // empty) — show the freshly scanned library right away.
-            apply(outcome.tracks)
-        } else {
-            updateNotice = LibraryUpdateNotice(added: outcome.added, updated: outcome.changed)
-        }
+        defer { isScanning = false }
+        let tracks = await LocalLibrary.scanIncremental()
+        albums = Self.group(intoAlbums: tracks)
+        // Keep the instant-search index in lockstep with every scan.
+        LocalSearchIndex.shared.rebuild(albums: albums)
+        hasScannedOnce = true
+        print("[MediaLibrary] incremental scan finished: \(tracks.count) track(s) -> \(albums.count) album(s)")
     }
 
-    // MARK: - In-app file flows (show the result right away)
+    /// Whether the full incremental folder scan ran this session.
+    private var hasScannedOnce = false
 
-    /// Import one or more picked/dropped audio files, then rescan and show the
-    /// result in place — the user is already in the app and expects it now.
+    /// Import one or more picked/dropped audio files, then refresh.
     func importFiles(at urls: [URL]) async {
         var failed = 0
         for url in urls {
@@ -122,36 +71,15 @@ final class MediaLibrary: ObservableObject {
             }
         }
         lastImportError = failed > 0
-            ? "\\(failed) of \\(urls.count) file(s) could not be imported"
+            ? "\(failed) of \(urls.count) file(s) could not be imported"
             : nil
-        await rescanAndApply()
+        await refresh(forceScan: true)
     }
 
-    /// Settings → Regenerate Database: wipe the database + extracted artwork,
-    /// re-read every file's tags from scratch, and show the rebuilt library
-    /// immediately (explicit user action — no restart prompt).
-    func regenerateAndRescan() async -> (albums: Int, tracks: Int) {
-        LocalLibrary.regenerateDatabase()
-        hasShownSnapshot = true
-        isScanning = true
-        defer { isScanning = false }
-        let outcome = await LocalLibrary.scanIncremental()
-        apply(outcome.tracks)
-        return (albums.count, outcome.tracks.count)
-    }
-
-    /// Scan after an in-app change and display the result (no restart prompt —
-    /// the change happened inside this session on purpose).
-    private func rescanAndApply() async {
-        let outcome = await LocalLibrary.scanIncremental()
-        apply(outcome.tracks)
-    }
-
-    private func apply(_ tracks: [MediaItem]) {
-        let grouped = Self.group(intoAlbums: tracks)
-        albums = grouped
-        LocalSearchIndex.shared.rebuild(albums: grouped)
-        ArtworkLoader.preload(urls: grouped.compactMap(\.artworkURL))
+    /// Files dropped *from within the app's own music folder* (e.g. local
+    /// re-arrangement) are already imported — just rescan.
+    func rescanIfNeeded(urls: [URL]) async {
+        await refresh()
     }
 
     // MARK: - Grouping
@@ -183,7 +111,7 @@ final class MediaLibrary: ObservableObject {
                 return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
             }
             return LocalAlbum(
-                id: "album.\\(title.lowercased())",
+                id: "album.\(title.lowercased())",
                 title: title,
                 artistName: artistName,
                 artworkURL: sorted.compactMap(\.artworkURL).first,
