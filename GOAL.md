@@ -61,6 +61,9 @@ decodable, A/B'd on-device where not.
   matches the user's "lighter areas" report. BackdropTuning.additiveComposite=false default;
   flip true for A/B (weights 0.6/0.5/0.4, saturate(sum), crossfade still linear).
 - BUILDS F/G/H EXIT 0 (audio pulse + additive toggle + envelope invalidation, installed).
+- BUILD I NOTE: install succeeded, auto-launch DENIED (device locked — iOS refuses
+  launches while locked). Retry loop armed: on unlock the app auto-launches with console
+  capture (tmux amrlaunch, 30s interval, /tmp/amrbuild/consoleJ.log).
 - PINCH DECODE COMPLETE: the exact 6-iteration mask formula came out of the AIR dump
   (constants 0.05/0.4/0.42/0.09/0.001/0.6 + 50/49 + 2pi/6 factors all recovered as exact
   doubles). pinch pass compiled+installed via build I. Deviations documented in code.
