@@ -96,6 +96,15 @@ decodable, A/B'd on-device where not.
   too flat / no depth -> [1.45, 1.6, 1.75]; still too colorful -> [1.15, 1.2, 1.25]
   AND try useSwappedWashReading=true; brightness wrong -> flip scrim reading.
 
+- SCREENSHOT-CALIBRATED PIPELINE (user provided the Bankroll Apple screenshot; measured):
+  * Apple field = blurred whole-cover (SQUARE raster, homogenized: local std 0.1-2)
+    + FIXED bottom fade 0.70+0.30*(1-smoothstep(0.45,0.95,sd)) (fit from the
+    per-row apple/sim ratio curve — the "darker coffee" at the bottom)
+    + effective sat ~0.65 (decoded 0.35 under-saturates at every reading), black 0.25.
+  * Sim vs measured: profile matched via ratio-curve fit; implemented in build
+    "install-meas2" (square /8 raster ~148px, sigma ratio 0.4, fade in fragment).
+  * User to verify against Apple on the same album.
+
 ## MORNING A/B RUNBOOK (each = edit + commit + build + relaunch, ~2min)
 Base command after every flip: `CONFIG=Debug scripts/sign-install.sh` then relaunch:
 `xcrun devicectl device process launch --device FF21BA15-09C3-540F-83CC-702FA21B0F90 --terminate-existing app.snow3181.lion5881`
