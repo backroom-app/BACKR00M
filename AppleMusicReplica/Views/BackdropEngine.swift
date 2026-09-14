@@ -260,7 +260,11 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             ddesc.usage = [.shaderRead, .shaderWrite]
             ddesc.storageMode = .private
             guard let dst = device.makeTexture(descriptor: ddesc) else { return nil }
-            let sigma = Float(radius) * displayScale / 4.0
+            // USER-CALIBRATED: the decoded radius/unit is the one label the
+            // metallib cannot pin (raster size unknown). Empirically the field
+            // must read as ONE solid adaptive color -> sigma = radius pt at
+            // FULL raster scale (4x the /downsample reading).
+            let sigma = Float(radius) * displayScale
             let mps = MPSImageGaussianBlur(device: device, sigma: sigma)
             mps.encode(commandBuffer: cmd, sourceTexture: src, destinationTexture: dst)
             outs.append(dst)
