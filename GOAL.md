@@ -68,6 +68,17 @@ decodable, A/B'd on-device where not.
 - Color space CONFIRMED gamma: all engine textures BGRA8Unorm (80) @0x8b3308+ — no linear pipeline needed.
 - Commits: a6d9bbb (wash toggle), 085f6ec (zooms). Build C in flight (dbg-installC.log).
 
+## MORNING A/B RUNBOOK (each = edit + commit + build + relaunch, ~2min)
+Base command after every flip: `CONFIG=Debug scripts/sign-install.sh` then relaunch:
+`xcrun devicectl device process launch --device FF21BA15-09C3-540F-83CC-702FA21B0F90 --terminate-existing app.snow3181.lion5881`
+1. SWAPPED WASH READING: BackdropEngine.swift `useSwappedWashReading = true`
+   (contrast<->saturation order). Verdict: does the field pop like Music?
+2. ADDITIVE COMPOSITE: `additiveComposite = true` (0.6/0.5/0.4 weights, saturate sum).
+   Verdict: lighter overlap patches like Music? If YES, probe full additive (1/1/1).
+3. AUDIO PULSE: play a loud local track with popup open — does the field breathe
+   with the beat (subtle, ~1.3x max)? Pause -> pulse freezes. Seek -> stays in sync.
+4. ALL THREE AT ONCE for the composite verdict, then bisect.
+
 ## Next step (morning A/B with user — phone has Debug build D installed)
 1. User compares backdrop vs real Music.app. Toggle useSwappedWashReading in
    BackdropTuning flips wash reading A<->B in one line if colors still off.
