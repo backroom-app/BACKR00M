@@ -44,7 +44,11 @@ decodable, A/B'd on-device where not.
 - [x] M6a: audio pulse — REAL band-energy envelope per track (AudioEnvelope.swift: AVAudioFile
   + one-pole ladder 120/500/2000Hz, RMS @10Hz, peak-normalized), sampled at the playhead by
   the renderer clock (sync'd from SwiftUI updates); drives decoded pulse + saturation lift.
-- [ ] M6b (stretch): pinch renderer mode
+- [x] M6b: pinch pass ported (5b08aae) — pinch_vertex + mask_pinch_fragment + pinch_fragment
+  FULLY DECODED from AIR (re/metallib-disasm.txt): quad morph mix(s*(p-0.5), target, mix)
+  with s = 2.5-0.5*mix; screen-anchored 6-lobe smooth-min SDF mask (feather 0.5, cube term
+  h^3*F/6, smoothstep(0.001,0.6)); premultiplied out (rgb*(1-m), 1-m). Skipped at rest;
+  UIPinch on backdrop area drives it (app-side gesture semantics = our choice, visual verbatim).
 
 ## Progress log (latest at bottom)
 - AUDIO PULSE SHIPPED (commit 1cfee63 + a025411): NowPlayingView passes currentTrack.source
@@ -56,8 +60,10 @@ decodable, A/B'd on-device where not.
   (alpha=1 = opaque either way) -> additive is the only coherent config, and overlap-sum
   matches the user's "lighter areas" report. BackdropTuning.additiveComposite=false default;
   flip true for A/B (weights 0.6/0.5/0.4, saturate(sum), crossfade still linear).
-- BOTH BUILDS EXIT 0; device relaunched with audio pulse + toggle. Phone locked during
-  overnight runs -> no [BD] console lines captured; visual verification pending user.
+- BUILDS F/G/H EXIT 0 (audio pulse + additive toggle + envelope invalidation, installed).
+- PINCH DECODE COMPLETE: the exact 6-iteration mask formula came out of the AIR dump
+  (constants 0.05/0.4/0.42/0.09/0.001/0.6 + 50/49 + 2pi/6 factors all recovered as exact
+  doubles). pinch pass compiled+installed via build I. Deviations documented in code.
 - M3 stable on device (ok(3) textures, no crash) — consoleB.
 - Crossfade CONFIRMED decoded: linear, mix += 2*dt/1.0 → 0.5s (fw 0x8c11a8-0x8c11d8, tuple field4 = 1.0).
 - downsample=4.0 re-confirmed @0x8c1230 (str to uniforms 0x14c).
