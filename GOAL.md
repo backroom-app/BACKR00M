@@ -77,6 +77,13 @@ decodable, A/B'd on-device where not.
 - Color space CONFIRMED gamma: all engine textures BGRA8Unorm (80) @0x8b3308+ — no linear pipeline needed.
 - Commits: a6d9bbb (wash toggle), 085f6ec (zooms). Build C in flight (dbg-installC.log).
 
+- USER VERDICT #1 (live test): "too colorful, not one solid color like macOS".
+  ROOT CAUSE FOUND + FIXED: blur sigma was baked at texture scale but the shader
+  samples through a ~2x zoom window -> on-screen blur was ~12pt instead of the
+  decoded 25pt. Fix: sigma *= per-layer zoom (commit "zoom-aware blur sigma").
+  Installed + launched (phone unlocked, console captured). SATURATION/SCRIMS WERE
+  NOT the issue (0.35/0.25 are Apple's exact constants). Await verdict on blur fix.
+
 ## MORNING A/B RUNBOOK (each = edit + commit + build + relaunch, ~2min)
 Base command after every flip: `CONFIG=Debug scripts/sign-install.sh` then relaunch:
 `xcrun devicectl device process launch --device FF21BA15-09C3-540F-83CC-702FA21B0F90 --terminate-existing app.snow3181.lion5881`
