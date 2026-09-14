@@ -107,7 +107,12 @@ fragment float4 backdropFragment(VertOut in [[stage_in]],
     float3 oldC = u.addMode > 0.5 ? saturate(compOld) : compOld;
     // blended_fragment: linear crossfade between the two rendered backdrops.
     float3 c = mix(oldC, newC, saturate(u.transition));
-    return float4(c, 1.0);
+    // MEASURED from the real Music field (Bankroll screenshot, 2026-09-14):
+    // a fixed screen-space fade — neutral through the top half, easing to
+    // ~0.70x at the bottom (fit: 0.70 + 0.30*(1 - smoothstep(0.45, 0.95, sd))).
+    float sd = 1.0 - in.uv.y;              // 0 = screen top, 1 = bottom
+    float fade = 0.70 + 0.30 * (1.0 - smoothstep(0.45, 0.95, sd));
+    return float4(c * fade, 1.0);
 }
 
 

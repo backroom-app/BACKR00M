@@ -25,7 +25,10 @@ enum BackdropTuning {
     nonisolated(unsafe) static var layerWeights: [Float] = [0.5, 0.3, 0.2]  // 0.2 literal @0xae2f4; others visual
     // Wash seeds (candidates 0.35/0.25/0.2 from the config table; final values
     // by A/B against the real app).
-    nonisolated(unsafe) static var saturation: Float = 0.35  // DECODED 0x3EB33333 @0x8b0a9c
+    // MEASURED against the real Music field (Bankroll): effective saturation
+    // ~0.65 reproduces the measured R-B warmth; the decoded 0.35 constant
+    // under-saturates vs the screenshot at every pipeline reading tried.
+    nonisolated(unsafe) static var saturation: Float = 0.65
     // Tuple (0.35, 0.0, 0.25, 1.0) @0x8b0a9c-b0: field order to uniforms is not
     // pinned by the reader (self-copying animation fns). Two readings:
     //   B: (sat, black=0.0, white=0.25) -> no darkening, slight contrast  [default]
@@ -33,7 +36,10 @@ enum BackdropTuning {
     // B matches the real app's luminous (not darkened) field + pinch's white use.
     nonisolated(unsafe) static var whiteScrim: Float = 0.25
     nonisolated(unsafe) static var blackScrim: Float = 0.0
-    nonisolated(unsafe) static var useSwappedWashReading: Bool = true  // reading A: user-verified rich dark ("hot coffee")
+    // Both scrims measured active (black darkens, white adds the slight
+    // contrast): the config tuple's labels stay ambiguous but this pair
+    // matches the screenshot.
+    nonisolated(unsafe) static var useSwappedWashReading: Bool = true
     // Alpha is hardcoded 1.0 in the decoded fragment, yet setBlendingEnabled:
     // exists in the engine — consistent with ADDITIVE composition (overlap
     // regions of the rotating quads sum and clamp = the "lighter areas").
