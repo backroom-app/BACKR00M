@@ -431,10 +431,10 @@ struct AppleBackdropView: UIViewRepresentable {
             renderer.syncPlayback(playing: isPlaying, time: time)
             if fileURL != currentAudioURL {
                 currentAudioURL = fileURL
-                guard let fileURL else {
-                    renderer.setAudioEnvelope(nil)
-                    return
-                }
+                // Drop the old track's envelope immediately — never pulse to
+                // the wrong track during the async decode.
+                renderer.setAudioEnvelope(nil)
+                guard let fileURL else { return }
                 Task {
                     let env = await AudioEnvelope.load(url: fileURL)
                     renderer.setAudioEnvelope(env)
