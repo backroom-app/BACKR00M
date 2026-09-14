@@ -33,7 +33,7 @@ enum BackdropTuning {
     // B matches the real app's luminous (not darkened) field + pinch's white use.
     nonisolated(unsafe) static var whiteScrim: Float = 0.25
     nonisolated(unsafe) static var blackScrim: Float = 0.0
-    nonisolated(unsafe) static var useSwappedWashReading: Bool = false  // true = reading A
+    nonisolated(unsafe) static var useSwappedWashReading: Bool = true  // reading A: user-verified rich dark ("hot coffee")
     // Alpha is hardcoded 1.0 in the decoded fragment, yet setBlendingEnabled:
     // exists in the engine — consistent with ADDITIVE composition (overlap
     // regions of the rotating quads sum and clamp = the "lighter areas").
@@ -266,6 +266,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             // FULL raster scale (4x the /downsample reading).
             let sigma = Float(radius) * displayScale
             let mps = MPSImageGaussianBlur(device: device, sigma: sigma)
+            mps.edgeMode = .clamp   // zero-pad outside edges darkened the field
             mps.encode(commandBuffer: cmd, sourceTexture: src, destinationTexture: dst)
             outs.append(dst)
         }
@@ -281,12 +282,10 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             lock.lock()
             viewAspect = Float(size.width / size.height)
             // USER-CALIBRATED raster: Apple's "more solid" field requires the
-            // blur to integrate the WHOLE artwork (uniforms.downsample 4.0 is
-            // the shader-side label; the homogenization comes from the raster
-            // being tiny relative to the blur kernel). /16 -> ~74x160px with
-            // sigma 75px = fully equalized mean color, whisper of structure.
-            drawableW = max(48, Int(size.width) / 16)
-            drawableH = max(48, Int(size.height) / 16)
+            // blur to integrate the WHOLE artwork. /8 (~148x319) + edge-clamp:
+            // strongly homogenized mean color without MPS zero-pad black.
+            drawableW = max(48, Int(size.width) / 8)
+            drawableH = max(48, Int(size.height) / 8)
             lock.unlock()
         }
     }
