@@ -38,7 +38,15 @@ decodable, A/B'd on-device where not.
 - [ ] M6 (stretch): audio spectrum hook (MPCAudioSpectrumObserver), pinch renderer mode
 
 ## Progress log
-- 2025-09-13: M3 build (dbg-install9) was mid-flight when goal mode started → verify now.
+- M3 stable on device (ok(3) textures, no crash) — consoleB.
+- Crossfade CONFIRMED decoded: linear, mix += 2*dt/1.0 → 0.5s (fw 0x8c11a8-0x8c11d8, tuple field4 = 1.0).
+- downsample=4.0 re-confirmed @0x8c1230 (str to uniforms 0x14c).
+- NO sin in engine: pan is config/UI-fed, not oscillator. Sin drift = approximation (subtle).
+- User: "colors aren't accurate" → two structural fixes shipped:
+  1. Wash mapping flipped: black 0.0 / white 0.25 (pinch-white evidence; A/B toggle useSwappedWashReading)
+  2. Zooms 2.6-3.0 → 1.9-2.2 (decoded 448pt quads on 390x844 = partial overlap = the darker/lighter patches)
+- Color space CONFIRMED gamma: all engine textures BGRA8Unorm (80) @0x8b3308+ — no linear pipeline needed.
+- Commits: a6d9bbb (wash toggle), 085f6ec (zooms). Build C in flight (dbg-installC.log).
 
 ## Next step
 1. Placeholder audit for secondary goal (full functionality, no placeholders).

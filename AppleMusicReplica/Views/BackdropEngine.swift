@@ -359,10 +359,13 @@ struct AppleBackdropView: UIViewRepresentable {
             guard key != currentKey else { return }
             let oldKey = currentKey
             currentKey = key
-            // Per-song artwork stores the same cover as separate files —
-            // compare bytes so identical covers never trigger a crossfade.
-            if oldKey != "", Self.sameCoverContent(oldKey, key) { return }
             Task {
+                // Per-song artwork stores the same cover as separate files —
+                // compare bytes so identical covers never trigger a crossfade.
+                // Off-main: whole-file byte compares hitch the UI otherwise.
+                if oldKey != "", !key.hasPrefix(oldKey), await Self.sameCoverContent(oldKey, key) {
+                    return
+                }
                 let image = await Self.loadImage(url: url, fallback: fallback, key: key)
                 renderer?.prepareArtwork(key: key, image: image)
             }
@@ -384,14 +387,18 @@ struct AppleBackdropView: UIViewRepresentable {
             return nil
         }
 
-        private static func sameCoverContent(_ a: String, _ b: String) -> Bool {
+        private static func sameCoverContent(_ a: String, _ b: String) async -> Bool {
             guard a.hasPrefix("file://"), b.hasPrefix("file://"),
-                  let urlA = URL(string: a), let urlB = URL(string: b),
-                  let dataA = try? Data(contentsOf: urlA),
-                  let dataB = try? Data(contentsOf: urlB) else {
+                  let urlA = URL(string: a), let urlB = URL(string: b) else {
                 return false
             }
-            return dataA == dataB
+            return await Task.detached(priority: .utility) { () -> Bool in
+                guard let dataA = try? Data(contentsOf: urlA),
+                      let dataB = try? Data(contentsOf: urlB) else {
+                    return false
+                }
+                return dataA == dataB
+            }.value
         }
     }
 }
