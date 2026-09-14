@@ -92,6 +92,10 @@ decodable, A/B'd on-device where not.
   Installed + launched ("Launched application"). Awaiting verdict; next lever if too
   flat: widen zoom spread.
 
+- ZOOM VERDICT PRE-STAGE (BackdroptTuning.layerZooms, one line + 2min rebuild):
+  too flat / no depth -> [1.45, 1.6, 1.75]; still too colorful -> [1.15, 1.2, 1.25]
+  AND try useSwappedWashReading=true; brightness wrong -> flip scrim reading.
+
 ## MORNING A/B RUNBOOK (each = edit + commit + build + relaunch, ~2min)
 Base command after every flip: `CONFIG=Debug scripts/sign-install.sh` then relaunch:
 `xcrun devicectl device process launch --device FF21BA15-09C3-540F-83CC-702FA21B0F90 --terminate-existing app.snow3181.lion5881`
