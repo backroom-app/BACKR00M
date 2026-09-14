@@ -14,7 +14,12 @@ enum BackdropTuning {
     nonisolated(unsafe) static var layerPeriods: [Float] = [152.75, 180.0, 288.0]  // exact immediates @0x8b0ae8/0x8b0a4c/0x8b0b84
     // Coverage zooms. Apple scales model geometry; equivalent UV zoom here.
     // >= sqrt(2) keeps the rotated sample window inside the square texture.
-    nonisolated(unsafe) static var layerZooms: [Float] = [1.9, 2.05, 2.2]  // 448pt quad on 390x844 = 1.15x width, 0.53x height -> uv zoom ~1.9-2.2
+    // Apple's 448pt quad shows ~the whole texture (1.15x width overhang on
+    // 390pt) — sampling the FULL raster is what makes the field read as one
+    // solid adaptive color (rotational average of the whole artwork). The
+    // sqrt(2) rule only applied to a square texture; the raster is
+    // screen-aspect and clampToEdge smear is soft under heavy blur.
+    nonisolated(unsafe) static var layerZooms: [Float] = [1.25, 1.35, 1.45]
     // Composite weights. Apple's inter-layer blend mode is the one decode gap;
     // front-dominant mix matches the real look, tune against the live app.
     nonisolated(unsafe) static var layerWeights: [Float] = [0.5, 0.3, 0.2]  // 0.2 literal @0xae2f4; others visual
@@ -249,19 +254,13 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         }
         guard let cmd = queue.makeCommandBuffer() else { return nil }
         var outs: [MTLTexture] = []
-        // Zoom-aware sigma: the shader samples each texture through a 1/zoom
-        // window, which shrinks apparent blur by the zoom factor. Bake the
-        // zoom in so the ON-SCREEN radius equals the decoded 25/24/26.25pt
-        // (Apple bakes blur into geometry at true screen scale).
-        let zooms = BackdropTuning.layerZooms
         for (idx, radius) in BackdropTuning.layerBlurRadii.enumerated() {
-            let zoom = zooms.count > idx ? zooms[idx] : 2.0
             let ddesc = MTLTextureDescriptor.texture2DDescriptor(
                 pixelFormat: .rgba8Unorm, width: w, height: h, mipmapped: false)
             ddesc.usage = [.shaderRead, .shaderWrite]
             ddesc.storageMode = .private
             guard let dst = device.makeTexture(descriptor: ddesc) else { return nil }
-            let sigma = Float(radius) * Float(zoom) * displayScale / 4.0
+            let sigma = Float(radius) * displayScale / 4.0
             let mps = MPSImageGaussianBlur(device: device, sigma: sigma)
             mps.encode(commandBuffer: cmd, sourceTexture: src, destinationTexture: dst)
             outs.append(dst)
