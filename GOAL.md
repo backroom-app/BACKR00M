@@ -47,10 +47,17 @@ decodable, A/B'd on-device where not.
 - [ ] M6b (stretch): pinch renderer mode
 
 ## Progress log (latest at bottom)
-- AUDIO PULSE SHIPPED (commit 1cfee63): NowPlayingView passes currentTrack.source file URL
-  + isPlaying + currentTime -> AnimatedArtworkBackground -> AppleBackdropView -> coordinator
-  playbackChanged() -> renderer.syncPlayback/setAudioEnvelope. AVPlayer can't be tapped, so
-  the envelope is extracted from the audio file itself — real dynamics, no placeholders.
+- AUDIO PULSE SHIPPED (commit 1cfee63 + a025411): NowPlayingView passes currentTrack.source
+  file URL + isPlaying + currentTime -> AnimatedArtworkBackground -> AppleBackdropView ->
+  coordinator playbackChanged() -> renderer.syncPlayback/setAudioEnvelope. AVPlayer can't be
+  tapped, so the envelope is extracted from the audio file itself (cached per URL).
+- ADDITIVE TOGGLE SHIPPED (commit 55188bf, build G EXIT 0, installed): decoded fragment
+  hardcodes alpha=1.0 yet the engine calls setBlendingEnabled: -> blending can't be alpha
+  (alpha=1 = opaque either way) -> additive is the only coherent config, and overlap-sum
+  matches the user's "lighter areas" report. BackdropTuning.additiveComposite=false default;
+  flip true for A/B (weights 0.6/0.5/0.4, saturate(sum), crossfade still linear).
+- BOTH BUILDS EXIT 0; device relaunched with audio pulse + toggle. Phone locked during
+  overnight runs -> no [BD] console lines captured; visual verification pending user.
 - M3 stable on device (ok(3) textures, no crash) — consoleB.
 - Crossfade CONFIRMED decoded: linear, mix += 2*dt/1.0 → 0.5s (fw 0x8c11a8-0x8c11d8, tuple field4 = 1.0).
 - downsample=4.0 re-confirmed @0x8c1230 (str to uniforms 0x14c).
