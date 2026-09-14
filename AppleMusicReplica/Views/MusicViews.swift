@@ -111,7 +111,7 @@ struct ArtworkView: View {
         // row first renders (a growing scan). Re-check so the art appears as
         // soon as it exists rather than leaving the placeholder.
         .task(id: url) {
-            guard let url, url.isFileURL, loadedImage == nil else { return }
+            guard let url, url.isFileURL else { return }
             for _ in 0..<10 {
                 if let img = image {
                     loadedImage = img
@@ -120,6 +120,9 @@ struct ArtworkView: View {
                 try? await Task.sleep(nanoseconds: 100_000_000)
             }
         }
+        // Remount per URL: `loadedImage` otherwise survives song switches and
+        // takes precedence over the new cover (the "stale art on skip" bug).
+        .id(url)
     }
 
     private var placeholder: some View {

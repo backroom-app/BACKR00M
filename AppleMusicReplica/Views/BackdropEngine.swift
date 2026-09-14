@@ -462,6 +462,10 @@ struct AppleBackdropView: UIViewRepresentable {
                     return
                 }
                 let image = await Self.loadImage(url: url, fallback: fallback, key: key)
+                // Out-of-order guard: a faster decode for a NEWER track may
+                // already have swapped — never overwrite it with this older
+                // result (the "background doesn't update on skip" race).
+                guard key == currentKey else { return }
                 renderer?.prepareArtwork(key: key, image: image)
             }
         }
