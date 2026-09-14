@@ -14,7 +14,7 @@ enum BackdropTuning {
     nonisolated(unsafe) static var layerPeriods: [Float] = [152.75, 180.0, 288.0]  // exact immediates @0x8b0ae8/0x8b0a4c/0x8b0b84
     // Coverage zooms. Apple scales model geometry; equivalent UV zoom here.
     // >= sqrt(2) keeps the rotated sample window inside the square texture.
-    nonisolated(unsafe) static var layerZooms: [Float] = [2.6, 2.8, 3.0]  // approximates Apple's 448-500pt quads
+    nonisolated(unsafe) static var layerZooms: [Float] = [1.9, 2.05, 2.2]  // 448pt quad on 390x844 = 1.15x width, 0.53x height -> uv zoom ~1.9-2.2
     // Composite weights. Apple's inter-layer blend mode is the one decode gap;
     // front-dominant mix matches the real look, tune against the live app.
     nonisolated(unsafe) static var layerWeights: [Float] = [0.5, 0.3, 0.2]  // 0.2 literal @0xae2f4; others visual
