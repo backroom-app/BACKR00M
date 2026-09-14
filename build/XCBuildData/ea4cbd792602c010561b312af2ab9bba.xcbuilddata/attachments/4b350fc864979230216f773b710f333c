@@ -1,0 +1,96 @@
+{
+  "" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary.dia",
+    "emit-module-dependencies" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary-emit-module.dia",
+    "pch" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary.swiftdeps"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupContentHostingController.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupController+LNPopupUIAdditions.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupController+LNPopupUIAdditions.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupController+LNPopupUIAdditions.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupController+LNPopupUIAdditions.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupCustomBarHostingController.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupCustomBarHostingController.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupCustomBarHostingController.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupCustomBarHostingController.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupUI.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/PopupItem.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupItem.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupItem.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupItem.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupContainerViewWrapper.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContainerViewWrapper.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContainerViewWrapper.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContainerViewWrapper.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupContentHostingController+Private.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController+Private.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController+Private.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController+Private.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupEnvironment.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupEnvironment.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupEnvironment.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupEnvironment.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupPreferences.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupPreferences.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupPreferences.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupPreferences.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupProxyViewController.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupProxyViewController.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupProxyViewController.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupProxyViewController.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupState.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupState.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupState.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupState.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/PopItem+Private.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopItem+Private.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopItem+Private.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopItem+Private.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/PopupBarLayoutObserver.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupBarLayoutObserver.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupBarLayoutObserver.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupBarLayoutObserver.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/TransitionSupport/LNPopupTransitionUtils.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupTransitionUtils.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupTransitionUtils.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupTransitionUtils.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/TransitionSupport/LayerBased/LayerBasedTransition.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LayerBasedTransition.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LayerBasedTransition.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/LayerBasedTransition.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/TransitionSupport/ViewBased/ViewBasedTransition.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/ViewBasedTransition.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/ViewBasedTransition.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/ViewBasedTransition.o"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/Utils.swift" : {
+    "index-unit-output-path" : "/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/Utils.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/Utils.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/build/LNPopupUI.build/Release-iphoneos/LNPopupUI.build/Objects-normal/arm64/Utils.o"
+  }
+}

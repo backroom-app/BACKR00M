@@ -1,0 +1,386 @@
+import SwiftUI
+import MetalKit
+import MetalPerformanceShaders
+
+// Apple Music's animated backdrop, rebuilt from the reverse-engineered
+// ShaderFallbackKit engine (see re/SHADER_DECODED.md for the decoded
+// metallib + driver findings). The shader math in BackdropShaders.metal is
+// Apple's verbatim; the numbers below are the constants extracted from the
+// real MusicApplication.framework, with the few label ambiguities called out.
+enum BackdropTuning {
+    // Seconds per revolution per layer. From the static config table
+    // (1.0, 152/180/288, N) — the shader needs exactly one period per layer
+    // and there are exactly 3 layers. (448/464 variants = wide/compact alt.)
+    nonisolated(unsafe) static var layerPeriods: [Float] = [152.75, 180.0, 288.0]  // exact immediates @0x8b0ae8/0x8b0a4c/0x8b0b84
+    // Coverage zooms. Apple scales model geometry; equivalent UV zoom here.
+    // >= sqrt(2) keeps the rotated sample window inside the square texture.
+    nonisolated(unsafe) static var layerZooms: [Float] = [2.6, 2.8, 3.0]  // approximates Apple's 448-500pt quads
+    // Composite weights. Apple's inter-layer blend mode is the one decode gap;
+    // front-dominant mix matches the real look, tune against the live app.
+    nonisolated(unsafe) static var layerWeights: [Float] = [0.5, 0.3, 0.2]  // 0.2 literal @0xae2f4; others visual
+    // Wash seeds (candidates 0.35/0.25/0.2 from the config table; final values
+    // by A/B against the real app).
+    nonisolated(unsafe) static var saturation: Float = 0.35  // DECODED 0x3EB33333 @0x8b0a9c
+    nonisolated(unsafe) static var whiteScrim: Float = 0.0  // DECODED movi d1,#0 @0x8b0aa8
+    nonisolated(unsafe) static var blackScrim: Float = 0.25  // DECODED fmov s2,#0.25 @0x8b0aac
+    // RE'd exact: engine clock advances 1/60 per frame; textures pre-shrunk 4x.
+    nonisolated(unsafe) static var fixedDt: Double = 1.0 / 60.0
+    nonisolated(unsafe) static var downsample: Float = 4.0
+    // Gaussian sigma at texture resolution (config N ~24-26 reads as blur
+    // radius; on-screen effective = sigma * screenScale/textureScale * zoom).
+    nonisolated(unsafe) static var layerBlurRadii: [Float] = [25, 24, 26.25]  // pt, decoded per-layer; sigma = r*scale/ds
+    // Crossfade length (shader mixes linearly; duration is Swift-side).
+    nonisolated(unsafe) static var crossfadeDuration: Double = 0.5
+    // TexturePan drift.
+    nonisolated(unsafe) static var panAmplitude: Float = 0.02
+    nonisolated(unsafe) static var panPeriod: Float = 60
+    // Backdrop texture resolution (square: ideal for continuous rotation).
+    nonisolated(unsafe) static var textureWidth = 256
+
+    nonisolated(unsafe) static var spectrumPower: SIMD4<Float> = .zero  // hook for a future audio tap
+}
+
+// Mirrors BackdropUniforms in BackdropShaders.metal — keep in sync.
+private struct BackdropUniforms {
+    var time: Float = 0
+    var pan: SIMD2<Float> = .zero
+    var transition: Float = 1
+    var saturation: Float = 0
+    var whiteScrim: Float = 0
+    var blackScrim: Float = 0
+    var spectrum: SIMD4<Float> = .zero
+    var layerPeriod: SIMD4<Float> = .zero
+    var layerZoom: SIMD4<Float> = .zero
+    var layerWeight: SIMD4<Float> = .zero
+    var aspect: Float = 0.4621
+}
+
+/// Draws the backdrop into an MTKView: three rotating washed layers of the
+/// pre-blurred artwork, crossfading on track change. State is lock-guarded
+/// because MTKViewDelegate draws on the render queue while SwiftUI mutates
+/// from the main actor.
+final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
+    private let device: MTLDevice
+    private let queue: MTLCommandQueue
+    private let pipeline: MTLRenderPipelineState
+    private let sampler: MTLSamplerState
+    /// Apple's shader samples 0.3 gray when no texture exists — same fallback.
+    private let grayTexture: MTLTexture
+
+    private let lock = NSLock()
+    private var viewAspect: Float = 0.4621  // iPhone 13 portrait default
+    private var drawableW: Int = 293
+    private var drawableH: Int = 633
+    private let displayScale: Float
+    private var engineTime: Double = 0
+    private var transition: Float = 1
+    private var texNew: [MTLTexture] = []
+    private var texOld: [MTLTexture] = []
+
+    private let textureStore = BackdropTextureStore()
+
+    nonisolated(unsafe) private static var didLogFirstDraw = false
+
+    init?(view: MTKView) {
+        displayScale = Float(view.contentScaleFactor)
+        guard let device = view.device ?? MTLCreateSystemDefaultDevice(),
+              let queue = device.makeCommandQueue(),
+              let library = device.makeDefaultLibrary(),
+              let vert = library.makeFunction(name: "backdropVert"),
+              let frag = library.makeFunction(name: "backdropFragment")
+        else { return nil }
+        self.device = device
+        self.queue = queue
+
+        let pipe = MTLRenderPipelineDescriptor()
+        pipe.vertexFunction = vert
+        pipe.fragmentFunction = frag
+        pipe.colorAttachments[0].pixelFormat = view.colorPixelFormat
+        do { pipeline = try device.makeRenderPipelineState(descriptor: pipe) }
+        catch { return nil }
+
+        let smp = MTLSamplerDescriptor()
+        smp.minFilter = .linear
+        smp.magFilter = .linear
+        smp.mipFilter = .linear
+        smp.sAddressMode = .clampToEdge
+        smp.tAddressMode = .clampToEdge
+        sampler = device.makeSamplerState(descriptor: smp)!
+
+        // Apple's shader fallback is a flat 0.3 gray; 1x1 texture, 4 bytes.
+        let gdesc = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: .rgba8Unorm, width: 1, height: 1, mipmapped: false)
+        gdesc.usage = [.shaderRead]
+        grayTexture = device.makeTexture(descriptor: gdesc)!
+        let g = Float(0.3) * 255
+        let gbytes: [UInt8] = [UInt8(g), UInt8(g), UInt8(g), 255]
+        grayTexture.replace(region: MTLRegionMake2D(0, 0, 1, 1),
+                            mipmapLevel: 0, withBytes: gbytes, bytesPerRow: 4)
+
+        super.init()
+    }
+
+    /// Swap to `key`'s backdrop. Reuses a cached texture when possible,
+    /// otherwise downsamples + blurs off-main (Apple: downsample 4x, blur
+    /// pre-baked — transform-only per frame afterwards).
+    func prepareArtwork(key: String, image: UIImage?) {
+        print("[BD] prepareArtwork key=\(key.prefix(40)) image=\(image != nil ? "ok" : "NIL")")
+        if let cached = textureStore.texture(for: key) {
+            swapTextures(new: cached)
+            return
+        }
+        DispatchQueue.global(qos: .userInteractive).async { [weak self] in
+            guard let self else { return }
+            let texs = self.buildBlurredTextures(image: image)
+            print("[BD] blurredTextures result=\(texs != nil ? "ok(3)" : "NIL")")
+            if let texs { self.textureStore.store(texs, for: key) }
+            self.swapTextures(new: texs ?? [self.grayTexture, self.grayTexture, self.grayTexture])
+        }
+    }
+
+    private func swapTextures(new: [MTLTexture]) {
+        lock.lock()
+        if texNew.first !== new.first {
+            texOld = texNew.isEmpty ? [grayTexture, grayTexture, grayTexture] : texNew
+            texNew = new
+            transition = 0  // blended_fragment fades old -> new
+        }
+        lock.unlock()
+    }
+
+    /// Downsample + pre-blur once — Apple's exact pipeline: artwork rastered
+    /// at drawable/4 (Uniforms.downsample == 4.0, decoded), then a REAL
+    /// Gaussian per layer via MPSImageGaussianBlur (decoded class) with the
+    /// decoded per-layer radii 25/24/26.25pt: sigma = radius*scale/downsample.
+    private func buildBlurredTextures(image: UIImage?) -> [MTLTexture]? {
+        let w = drawableW, h = drawableH
+        guard let image, let cg = image.cgImage else { return nil }
+        let bytesPerRow = w * 4
+        var pixels = [UInt8](repeating: 0, count: h * bytesPerRow)
+        let iw = CGFloat(cg.width), ih = CGFloat(cg.height)
+        guard iw > 0, ih > 0 else { return nil }
+        let scale = max(CGFloat(w) / iw, CGFloat(h) / ih)
+        let cw = iw * scale, ch = ih * scale
+        pixels.withUnsafeMutableBytes { raw in
+            guard let ctx = CGContext(data: raw.baseAddress, width: w,
+                                      height: h, bitsPerComponent: 8,
+                                      bytesPerRow: bytesPerRow,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return }
+            ctx.interpolationQuality = .high
+            ctx.draw(cg, in: CGRect(x: (CGFloat(w) - cw) / 2,
+                                    y: (CGFloat(h) - ch) / 2, width: cw, height: ch))
+        }
+        let sdesc = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: .rgba8Unorm, width: w, height: h, mipmapped: false)
+        sdesc.usage = [.shaderRead, .shaderWrite]
+        // .shared: replace() is illegal on .private (Metal validation trap =
+        // the signal-11 crash); MPS reads shared textures fine on iOS.
+        sdesc.storageMode = .shared
+        guard let src = device.makeTexture(descriptor: sdesc) else { return nil }
+        pixels.withUnsafeBytes { raw in
+            src.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0,
+                        withBytes: raw.baseAddress!, bytesPerRow: bytesPerRow)
+        }
+        guard let cmd = queue.makeCommandBuffer() else { return nil }
+        var outs: [MTLTexture] = []
+        for radius in BackdropTuning.layerBlurRadii {
+            let ddesc = MTLTextureDescriptor.texture2DDescriptor(
+                pixelFormat: .rgba8Unorm, width: w, height: h, mipmapped: false)
+            ddesc.usage = [.shaderRead, .shaderWrite]
+            ddesc.storageMode = .private
+            guard let dst = device.makeTexture(descriptor: ddesc) else { return nil }
+            let sigma = Float(radius) * displayScale / 4.0
+            let mps = MPSImageGaussianBlur(device: device, sigma: sigma)
+            mps.encode(commandBuffer: cmd, sourceTexture: src, destinationTexture: dst)
+            outs.append(dst)
+        }
+        cmd.commit()
+        cmd.waitUntilCompleted()
+        return outs
+    }
+
+    // MARK: MTKViewDelegate
+
+    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
+        if size.width > 0, size.height > 0 {
+            lock.lock()
+            viewAspect = Float(size.width / size.height)
+            drawableW = max(64, Int(size.width) / 4)   // Apple: downsample = 4.0
+            drawableH = max(64, Int(size.height) / 4)
+            lock.unlock()
+        }
+    }
+
+    func draw(in view: MTKView) {
+        if !Self.didLogFirstDraw {
+            Self.didLogFirstDraw = true
+            print("[BD] first draw frame")
+        }
+        lock.lock()
+        // Apple advances the engine clock by exactly 1/60 per frame.
+        engineTime += BackdropTuning.fixedDt
+        if transition < 1 {
+            transition = min(1, transition +
+                Float(BackdropTuning.fixedDt / BackdropTuning.crossfadeDuration))
+        }
+        var u = BackdropUniforms()
+        u.time = Float(engineTime)
+        u.pan = SIMD2(0, BackdropTuning.panAmplitude *
+            sin(Float(engineTime) * 2 * .pi / BackdropTuning.panPeriod))
+        u.transition = transition
+        u.saturation = BackdropTuning.saturation
+        u.whiteScrim = BackdropTuning.whiteScrim
+        u.blackScrim = BackdropTuning.blackScrim
+        u.spectrum = BackdropTuning.spectrumPower
+        let periods = BackdropTuning.layerPeriods
+        let zooms = BackdropTuning.layerZooms
+        let weights = BackdropTuning.layerWeights
+        u.layerPeriod = SIMD4(periods.count > 0 ? periods[0] : 152,
+                              periods.count > 1 ? periods[1] : 180,
+                              periods.count > 2 ? periods[2] : 288, 0)
+        u.layerZoom = SIMD4(zooms.count > 0 ? zooms[0] : 1.5,
+                            zooms.count > 1 ? zooms[1] : 1.7,
+                            zooms.count > 2 ? zooms[2] : 1.9, 0)
+        u.layerWeight = SIMD4(weights.count > 0 ? weights[0] : 0.5,
+                              weights.count > 1 ? weights[1] : 0.3,
+                              weights.count > 2 ? weights[2] : 0.2, 0)
+        u.aspect = viewAspect
+        let new = texNew.isEmpty ? [grayTexture, grayTexture, grayTexture] : texNew
+        let old = texOld.isEmpty ? [grayTexture, grayTexture, grayTexture] : texOld
+        lock.unlock()
+
+        guard let commandBuffer = queue.makeCommandBuffer(),
+              let pass = view.currentRenderPassDescriptor,
+              let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: pass)
+        else { return }
+        encoder.setRenderPipelineState(pipeline)
+        encoder.setFragmentTexture(new[0], index: 0)
+        encoder.setFragmentTexture(new[1], index: 1)
+        encoder.setFragmentTexture(new[2], index: 2)
+        encoder.setFragmentTexture(old[0], index: 3)
+        encoder.setFragmentTexture(old[1], index: 4)
+        encoder.setFragmentTexture(old[2], index: 5)
+        encoder.setFragmentSamplerState(sampler, index: 0)
+        var uniforms = u
+        encoder.setFragmentBytes(&uniforms,
+                                 length: MemoryLayout<BackdropUniforms>.stride,
+                                 index: 0)
+        encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        encoder.endEncoding()
+        if let drawable = view.currentDrawable {
+            commandBuffer.present(drawable)
+        }
+        commandBuffer.commit()
+    }
+}
+
+/// Small LRU-ish cache of pre-blurred backdrop textures (bounded: a 256x256
+/// rgba texture is 256KB, so even 12 entries are trivial).
+final class BackdropTextureStore: @unchecked Sendable {
+    private let lock = NSLock()
+    private var order: [String] = []
+    private var cache: [String: [MTLTexture]] = [:]
+    private let capacity = 12
+
+    func texture(for key: String) -> [MTLTexture]? {
+        lock.lock(); defer { lock.unlock() }
+        return cache[key]
+    }
+
+    func store(_ tex: [MTLTexture], for key: String) {
+        lock.lock(); defer { lock.unlock() }
+        if cache[key] == nil {
+            order.append(key)
+            while order.count > capacity {
+                cache.removeValue(forKey: order.removeFirst())
+            }
+        }
+        cache[key] = tex
+    }
+}
+
+/// SwiftUI bridge. Replaces the old MeshGradient backdrop at the same call
+/// site (NowPlayingView), keeping the AnimatedArtworkBackground API.
+struct AppleBackdropView: UIViewRepresentable {
+    let artworkURL: URL?
+    var fallbackName: String = ""
+
+    func makeUIView(context: Context) -> MTKView {
+        let view = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice())
+        view.enableSetNeedsDisplay = false
+        view.isPaused = false
+        view.preferredFramesPerSecond = 60
+        view.colorPixelFormat = .bgra8Unorm
+        view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        view.isOpaque = true
+        view.backgroundColor = .black
+        print("[BD] makeUIView device=\(view.device != nil ? "ok" : "NIL")")
+        if let renderer = BackdropRenderer(view: view) {
+            print("[BD] renderer init OK")
+            context.coordinator.renderer = renderer
+            view.delegate = renderer
+            context.coordinator.artworkChanged(url: artworkURL, fallback: fallbackName)
+        } else {
+            print("[BD] renderer init FAILED")
+            // DIAGNOSTIC: red view = renderer init failed (Metal library/pipeline).
+            view.isPaused = true
+            view.backgroundColor = .systemRed
+        }
+        return view
+    }
+
+    func updateUIView(_ view: MTKView, context: Context) {
+        guard context.coordinator.renderer != nil else { return }
+        context.coordinator.artworkChanged(url: artworkURL, fallback: fallbackName)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    @MainActor
+    final class Coordinator {
+        var renderer: BackdropRenderer?
+        private var currentKey = ""
+
+        func artworkChanged(url: URL?, fallback: String) {
+            let key = url?.absoluteString ?? fallback
+            guard key != currentKey else { return }
+            let oldKey = currentKey
+            currentKey = key
+            // Per-song artwork stores the same cover as separate files —
+            // compare bytes so identical covers never trigger a crossfade.
+            if oldKey != "", Self.sameCoverContent(oldKey, key) { return }
+            Task {
+                let image = await Self.loadImage(url: url, fallback: fallback, key: key)
+                renderer?.prepareArtwork(key: key, image: image)
+            }
+        }
+
+        /// Local files load synchronously-fast; remote catalog art goes
+        /// through ArtworkLoader like the old backdrop did.
+        private static func loadImage(url: URL?, fallback: String,
+                                      key: String) async -> UIImage? {
+            if let url, url.isFileURL {
+                return UIImage(contentsOfFile: url.path)
+            }
+            if key == fallback, !fallback.isEmpty, let asset = UIImage(named: fallback) {
+                return asset
+            }
+            if let url {
+                return await ArtworkLoader.uiImage(from: url)
+            }
+            return nil
+        }
+
+        private static func sameCoverContent(_ a: String, _ b: String) -> Bool {
+            guard a.hasPrefix("file://"), b.hasPrefix("file://"),
+                  let urlA = URL(string: a), let urlB = URL(string: b),
+                  let dataA = try? Data(contentsOf: urlA),
+                  let dataB = try? Data(contentsOf: urlB) else {
+                return false
+            }
+            return dataA == dataB
+        }
+    }
+}

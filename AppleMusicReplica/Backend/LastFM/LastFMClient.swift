@@ -174,11 +174,16 @@ actor LastFMClient {
     }
 
     private func body(for params: [String: String]) -> Data? {
-        // application/x-www-form-urlencoded: & = + are DELIMITERS and must be
-        // percent-encoded. (.urlQueryAllowed keeps them legal — that set is for
-        // URL query components, not form bodies, so "Earth, Wind & Fire" would
-        // truncate its parameter and "+" would decode as a space.) Keys are
-        // ours ("artist[0]" etc.) and stay raw.
+        Self.urlEncodedBody(for: params)
+    }
+
+    /// application/x-www-form-urlencoded body. `& = +` are DELIMITERS and must
+    /// be percent-encoded; `.urlQueryAllowed` keeps them legal (that set is for
+    /// URL query components, not form bodies — "Earth, Wind & Fire" would
+    /// truncate its parameter and "+" would decode as a space). Keys are ours
+    /// ("artist[0]" etc.) and stay raw. Internal so tests can lock the
+    /// encoding against every reserved character.
+    static func urlEncodedBody(for params: [String: String]) -> Data? {
         let allowed = CharacterSet(charactersIn:
             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
         return params
@@ -196,8 +201,9 @@ actor LastFMClient {
 
 /// Subset of the Last.fm XML envelope we actually read:
 /// `<lfm status>`, `<error code>`, `<session><name>/<key>`, and the
-/// `<scrobbles accepted ignored>` counters.
-private struct FMResponse {
+/// `<scrobbles accepted ignored>` counters. Internal so the classification
+/// rules (transport garbage vs genuine API errors) are unit-testable.
+struct FMResponse {
     let status: String
     /// True when the body actually contained an `<lfm>` envelope (parser saw
     /// the root element). A body without one is transport garbage — a CDN

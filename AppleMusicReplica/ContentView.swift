@@ -16,6 +16,7 @@ struct ContentView: View {
     // entirely by PlaybackCoordinator.
     @State private var isPopupOpen = false
     @State private var barArt: UIImage?
+    @State private var skipGate = LNPopupSkipGate()
     @ObservedObject private var player = MusicBackend.shared.player
     @Environment(\.scenePhase) private var scenePhase
 
@@ -73,6 +74,18 @@ struct ContentView: View {
                 let upNext = player.queue.indices.contains(nextStart)
                     ? Array(player.queue[nextStart...])
                     : []
+                // Deterministic-swipe previews: the track a committed swipe
+                // lands on (nil = can't skip that direction).
+                let prevIndex = player.queuePosition - 1
+                let swipePrevious = player.queue.indices.contains(prevIndex)
+                    ? SwipePreview(title: player.queue[prevIndex].title,
+                                   artists: subtitle(for: player.queue[prevIndex]))
+                    : nil
+                let nextPreviewIndex = player.queuePosition + 1
+                let swipeNext = player.queue.indices.contains(nextPreviewIndex)
+                    ? SwipePreview(title: player.queue[nextPreviewIndex].title,
+                                   artists: subtitle(for: player.queue[nextPreviewIndex]))
+                    : nil
                 NowPlayingView(
                     song: song,
                     artists: subtitle(for: track),
@@ -82,6 +95,9 @@ struct ContentView: View {
                     onNext: { player.skipToNext() },
                     onPrevious: { player.skipToPrevious() },
                     onDismiss: { isPopupOpen = false },
+                    skipGate: skipGate,
+                    swipeNext: swipeNext,
+                    swipePrevious: swipePrevious,
                     songID: track.id,
                     currentTrack: track,
                     // Live time feed for the play bar + labels.
@@ -106,12 +122,17 @@ struct ContentView: View {
                         Task { try? await player.play(item) }
                     }
                 )
-                // The popup content view's own background is solid black by
-                // default; Now Playing draws its own full-bleed artwork blur
-                // (plus a solid-black base), so clear the container's paint to
-                // stop a system-black band from showing anywhere around or
-                // above the SwiftUI content.
-                .popupContentBackgroundColor(.clear)
+                // The popup content's backing gets the app's normal solid
+                // gray, and the popup's OWN glass layer (LNPopupContentView's
+                // internal UIVisualEffectView — the "liquid glass") is killed
+                // via popupContentViewCustomizer: non-translucent + no effect
+                // makes the framework swap the live blur for solid paint, so
+                // there's no glass to lag behind the pull-to-dismiss drag.
+                .popupContentBackgroundColor(Palette.controlBackground)
+                .popupContentViewCustomizer { contentView in
+                    contentView.isTranslucent = false
+                    contentView.backgroundEffect = nil
+                }
                 .popupItems(selection: queueIndex) {
                     player.queue.indices.map { popupItem(at: $0) }
                 }
@@ -123,11 +144,12 @@ struct ContentView: View {
         // of the wrapper INSIDE .popup() — SwiftUI environment only flows
         // downward, so these must be applied AFTER .popup(), never before.
         // Apple-like dismiss: the whole player follows the finger down 1:1 and
-        // closes on release (a real pull or a downward fling); art-swipes
-        // never trigger it since they're horizontal and owned by the artwork's
-        // high-priority gesture. (.snap rubberbanded the pull and only closed
-        // past a huge snap-percent — that's why dismissal felt like it needed
-        // force and sprang back.)
+        // closes on release (a real pull or a downward fling); horizontal
+        // art-swipes never trigger it — they're owned by the player's full-
+        // width top-region swipe layer (see swipeToSkipLayer in NowPlayingView)
+        // and only ever skip tracks. (.snap rubberbanded the pull and only
+        // closed past a huge snap-percent — that's why dismissal felt like it
+        // needed force and sprang back.)
         .popupInteractionStyle(.drag)
         .popupCloseButtonStyle(.none) // no red X in Now Playing
         // framework haptics: fires once at the start of open (soft) — left/right

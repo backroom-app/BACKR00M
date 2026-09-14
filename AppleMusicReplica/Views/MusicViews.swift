@@ -58,9 +58,39 @@ struct ArtworkView: View {
     let url: URL?
     let size: CGFloat
 
+    /// Cached UIImage per file path so a rendered cover isn't re-read from
+    /// disk on every SwiftUI recompute (a fresh scan writes the file right
+    /// after the row first renders — the cache keeps the first successful
+    /// decode; `.task` below re-checks the file so the art pops in the moment
+    /// it lands on disk).
+    private static var fileCache: [String: UIImage] = [:]
+    @State private var loadedImage: UIImage?
+
+    private var image: UIImage? {
+        guard let url, url.isFileURL else { return nil }
+        if let cached = Self.fileCache[url.path] { return cached }
+        guard let image = UIImage(contentsOfFile: url.path) else { return nil }
+        Self.fileCache[url.path] = image
+        return image
+    }
+
     var body: some View {
         Group {
-            if let url {
+            if let url, url.isFileURL {
+                // LOCAL FILE FAST PATH: artwork on disk loads synchronously, so
+                // the album art is present the instant the screen appears
+                // instead of flashing AsyncImage's placeholder while it
+                // resolves. This is the album-header/queue art path — local
+                // covers should never lag.
+                if let image = loadedImage ?? image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                } else {
+                    placeholder
+                }
+            } else if let url {
+                // Remote catalog art (internet-streamed songs): load async.
                 AsyncImage(url: url) { phase in
                     switch phase {
                     case .success(let image):
@@ -77,6 +107,19 @@ struct ArtworkView: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.04))
+        // First-scan case: the cover file may be written a moment after this
+        // row first renders (a growing scan). Re-check so the art appears as
+        // soon as it exists rather than leaving the placeholder.
+        .task(id: url) {
+            guard let url, url.isFileURL, loadedImage == nil else { return }
+            for _ in 0..<10 {
+                if let img = image {
+                    loadedImage = img
+                    return
+                }
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+        }
     }
 
     private var placeholder: some View {

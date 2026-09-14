@@ -34,10 +34,18 @@ struct AlbumDetailView: View {
     // `album` (see onChange below) so store-driven changes always land.
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
-    /// Art is exactly trace size (254pt) at rest and only grows while the user
-    /// over-pulls past the top (offset below the resting offset). On release
-    /// it springs back to 1 — it never lingers expanded.
-    @State private var artScale: CGFloat = 1
+    /// Art sits compact (0.6× ≈ 152pt) at rest — the REGULAR small size it
+    /// shows at the top once the overscroll settles AND while scrolling down
+    /// — and only grows while the user over-pulls past the top (offset below
+    /// the resting offset). When the overscroll settles it returns to the
+    /// small size; it never lingers anywhere in between.
+    /// Layout box stays 254pt; the scale is visual only (see `artwork`).
+    private static let artRestScale: CGFloat = 0.6
+    /// Expanded cap: while over-pulling, the art grows in h/w — square, x ==
+    /// y — until it's as wide as the Play/Shuffle pill row (390pt screen −
+    /// 20pt side padding = 350pt), i.e. 350 / 254 ≈ 1.378× of the 254pt box.
+    private static let artFullScale: CGFloat = 350 / 254
+    @State private var artScale: CGFloat = AlbumDetailView.artRestScale
     @State private var artRestOffset: CGFloat?
 
     init(album: Album,
@@ -102,7 +110,10 @@ struct AlbumDetailView: View {
             // top (offset below baseline) grows the art.
             if artRestOffset == nil { artRestOffset = offsetY }
             let overscroll = max(0, (artRestOffset ?? offsetY) - offsetY)
-            artScale = min(1 + overscroll / 260, 350.0 / 254)
+            // Small 152pt at rest; maximized 350pt after ~194pt of pull.
+            // 1:1 tracking (no .animation): when the overscroll settles the
+            // art lands EXACTLY back on the regular small size.
+            artScale = min(Self.artFullScale, Self.artRestScale + overscroll / 250)
         }
         .navigationBarTitleDisplayMode(.inline)
         // Store-driven changes (playlist delete/reorder from the owner) must
@@ -183,14 +194,20 @@ struct AlbumDetailView: View {
 
     // MARK: - per-row 3-dot menu
 
-    /// Invisible 44pt MENU overlaid on the row's trailing … so TAPPING the
-    /// dots opens a context-menu-style list (Favorite/Add to Playlist)
-    /// instead of playing the row.
+    /// REAL 44pt MENU overlaid on the row's trailing ellipsis. It renders the
+    /// ellipsis glyph itself as its label (visible, tappable) so tapping the
+    /// dots opens Favorite / Add to Playlist instead of playing the row.
+    /// Previously this was an invisible `Color.clear` label and the row ALSO
+    /// had a `.contextMenu` — a `.contextMenu` on a view containing an
+    /// interactive `Menu` breaks the inner menu's tap handling, so the items
+    /// never responded. Now the ellipsis IS the Menu (no contextMenu conflict).
     private func rowMenu(for song: Song) -> some View {
         Menu {
             rowActions(for: song)
         } label: {
-            Color.clear
+            Image(systemName: "ellipsis")
+                .font(.system(size: 17))
+                .foregroundStyle(Palette.secondaryText)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
                 .accessibilityLabel("More actions for \(song.title)")
@@ -259,8 +276,14 @@ struct AlbumDetailView: View {
         }
         // trace 204,345 762x762 rx30 -> 254, rx 10
         .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
-        .scaleEffect(x: artScale, y: artScale)
-        .animation(.spring(response: 0.35, dampingFraction: 0.72), value: artScale)
+        // Bottom-anchored growth: the art stretches UP out of its 254pt layout
+        // box into the space above, so it never dips into the album name /
+        // pills below it and the bottom edge stays put.
+        // NO .animation here: artScale tracks the scroll geometry 1:1, so once
+        // the overscroll settles it lands EXACTLY on the regular small size
+        // (a spring made it settle a hair off after scrolling back up) and the
+        // maximized overscroll size shows only while actually pulling.
+        .scaleEffect(x: artScale, y: artScale, anchor: .bottom)
     }
 
     // MARK: - sections
@@ -284,7 +307,6 @@ struct AlbumDetailView: View {
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
-                .contextMenu { rowActions(for: song) }
                 .overlay(alignment: .trailing) { rowMenu(for: song) }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
@@ -340,7 +362,6 @@ struct AlbumDetailView: View {
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
-                .contextMenu { rowActions(for: song) }
                 .overlay(alignment: .trailing) { rowMenu(for: song) }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
@@ -457,11 +478,8 @@ private struct SongRow: View {
                     .font(.system(size: 17))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .lineLimit(1)
-                // dots box 45x10 px = 15x3.33 — far right, download badge
-                // removed per request
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 17))
-                    .foregroundStyle(Palette.secondaryText)
+                // Trailing ellipsis is rendered by the row's Menu label (see
+                // rowMenu) so it's a real tappable button — not a static glyph.
             }
             .foregroundStyle(.white)
             // row interior: divider->text 19.67, text->divider 19.33 (52pt pitch)

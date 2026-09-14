@@ -653,10 +653,15 @@ __attribute__((objc_direct_members))
 		
 		if(shouldNotifyDelegateWillClose == YES)
 		{
+			// AMR: no dismiss/close haptic (user request) — the rigid pop at
+			// dismissal completion is removed; the opening haptic (willOpen)
+			// is untouched.
+			#if 0
 			if(allowFeedbackGeneration == YES && (forceFeedbackAtStart || resolvedStyle == LNPopupInteractionStyleSnap))
 			{
 				[self _generateRigidFeedbackWithIntensity:0.9 force:NO];
 			}
+			#endif
 			
 			if(_LNCallDelegateObjectObjectBool(_containerController, _currentContentController, @selector(popupPresentationController:willClosePopupWithContentController:animated:), animated) == NO)
 			{
@@ -1087,7 +1092,9 @@ __attribute__((objc_direct_members))
 	
 	if(_dismissGestureStarted == NO && (resolvedStyle == LNPopupInteractionStyleDrag || resolvedStyle == LNPopupInteractionStyleScroll || _popupControllerInternalState > LNPopupPresentationStateBarPresented))
 	{
-		BOOL allowFeedback = (_popupControllerInternalState == LNPopupPresentationStateOpen && translation.y > 0) || (_popupControllerInternalState == LNPopupPresentationStateBarPresented && translation.y < 0);
+		// AMR: no haptic when the OPEN popup is dragged down to dismiss —
+		// feedback only for the bar drag-up (opening) case.
+		BOOL allowFeedback = (_popupControllerInternalState == LNPopupPresentationStateBarPresented && translation.y < 0);
 		
 		if(resolvedStyle != LNPopupInteractionStyleSnap && allowFeedback)
 		{

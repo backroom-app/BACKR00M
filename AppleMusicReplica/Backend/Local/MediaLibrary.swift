@@ -126,11 +126,22 @@ final class MediaLibrary: ObservableObject {
     // MARK: - Grouping
 
     static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
+        // Dedup by track id BEFORE grouping: the incremental-scan accumulator
+        // seeds with the cached rows, then the progress callback appends
+        // re-parsed batches of the SAME files during a first-launch forceScan,
+        // so the growing list transiently holds each track twice (the final
+        // result is keyed by path and comes out clean, but the intermediate
+        // publish — what the user sees when they tap into an album — shows
+        // two of every song). Collapse to one row per id here so the grid and
+        // album detail never render duplicates.
+        var seen = Set<String>()
+        let deduped = tracks.filter { seen.insert($0.id).inserted }
+
         // Group by ArtworkStore.albumKey — the single canonical grouping key
-        // (album artist + title, never title alone) — so the grid, cached
+        // (album title alone, trimmed + lowercased) — so the grid, cached
         // covers, and artwork pickers always agree. Untagged tracks share the
         // "" bucket and display as "Unknown Album".
-        let grouped = Dictionary(grouping: tracks) { ArtworkStore.albumKey(for: $0) ?? "" }
+        let grouped = Dictionary(grouping: deduped) { ArtworkStore.albumKey(for: $0) ?? "" }
         return grouped.values.map { albumTracks in
             let title = albumTracks.compactMap(\.albumTitle).first ?? "Unknown Album"
             let albumArtist = Set(albumTracks.compactMap(\.albumArtistName))

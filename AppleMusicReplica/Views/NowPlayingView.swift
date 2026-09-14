@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // Rebuilt from the Frame 4 box trace (~/Downloads/Frame 4.svg), 1170x2532 px @3x = 390x844 pt.
 // Every element is framed at its trace box (px / 3), and every vertical gap is the exact
@@ -20,6 +21,14 @@ struct NowPlayingView: View {
     /// threshold (the high-priority skip gesture owns the touch, so the
     /// popup's own pan can't drive the close from the art area).
     var onDismiss: () -> Void = {}
+    /// Shared gate with the UIKit skip pan installed on the popup content
+    /// view (LNPopupSkipInstaller): flips off while the queue is open so the
+    /// queue list owns its own scrolling.
+    var skipGate = LNPopupSkipGate()
+    /// Previews for the deterministic drag-swap (from ContentView's queue).
+    /// nil = that direction can't skip right now (never arms, springs back).
+    var swipeNext: SwipePreview? = nil
+    var swipePrevious: SwipePreview? = nil
     /// Backend id of the current song — drives the favorite (star) state.
     var songID: String? = nil
     /// The full backend item behind this screen (when playing a real track) —
@@ -55,12 +64,23 @@ struct NowPlayingView: View {
     @State private var playExpanded = false
     @State private var volExpanded = false
     @State private var showQueue = false
+    /// Live text from the skip-pan installer (LNPopupSkipGate.diag) — shown
+    /// in a tiny on-screen banner while we dial the gesture in.
+    @State private var skipDiag = ""
+    /// Queue list scrolled down: the compact header (incl. the album art that
+    /// lives here) hides so more rows fit. Owned here so the art reacts.
+    @State private var queueCollapsed = false
     /// True while a finger is down on a bar (a pending glide-to-grid release
     /// is cancelled if the user grabs the bar again before it settles).
     @State private var isScrubbing = false
-    /// How far the player has been pulled down by a vertical drag on the
-    /// artwork (drives the content offset + fade; closes past a threshold).
-    @State private var dismissDrag: CGFloat = 0
+    /// Where a bar drag began: progress + touch x captured on the FIRST change.
+    /// The finger then only nudges the EXISTING position by its delta, so a
+    /// tap or a stray landing never teleports the knob to the touch point (a
+    /// fat-finger grab next to the knob no longer spikes the volume or scrubs
+    /// deep into the song). Shared by both bars; only one drag can be live at
+    /// a time, and it is cleared on end.
+    @State private var dragStartProgress: CGFloat?
+    @State private var dragStartX: CGFloat = 0
     // ---- text swap state (art swipes / track changes) ----
     // The cover art stays put on a swipe; only the title/artist lines animate,
     // mirroring how the floating popup bar swaps its text. The params change
@@ -71,14 +91,23 @@ struct NowPlayingView: View {
     /// Which edge the INCOMING text slides in from (nil = plain crossfade,
     /// used for button/auto track changes).
     @State private var swapEdge: Edge?
+    // ---- deterministic drag render state (skip pan) ----
+    /// Current (shown) text layer's offset while the finger drags — rides
+    /// the finger, rubber-banded past ~200pt.
+    @State private var oldSlide: CGFloat = 0
+    /// Incoming text layer's offset — fully out until armed, half-in at the
+    /// haptic point, centered at 2x the arm distance.
+    @State private var newSlide: CGFloat = 0
+    /// True once a commit fires until the settle finishes and gate resets.
+    @State private var commitInFlight = false
+    /// True while a cancelled release GLIDES home (keeps the drag layers
+    /// mounted so the spring actually slides; without it the branch swap
+    /// crossfades the text instead).
+    @State private var retreating = false
 
-    private enum SwipeDirection { case next, previous }
-
-    /// Same soft tick the popup bar plays when it pages between tracks.
-    @MainActor private enum SwipeHaptics {
-        static let generator = UISelectionFeedbackGenerator()
-        static func prepare() { generator.prepare() }
-        static func tick() { generator.selectionChanged() }
+    /// Drag layers replace the crossfade block while any drag activity lives.
+    private var dragMode: Bool {
+        skipGate.dragging || skipGate.dragDirection != nil || commitInFlight || retreating
     }
 
     /// Unique id of the text the player is telling us to show (drives the
@@ -109,6 +138,28 @@ struct NowPlayingView: View {
     }
 
     private let spring = Animation.spring(response: 0.45, dampingFraction: 0.8)
+    /// The title column's fixed width (trace: x=32.67…273pt) — the clip
+    /// window the swipe cards slide through.
+    private static let textWindowWidth: CGFloat = 240.33
+    /// Constant edge-to-edge gap between the current text and the incoming
+    /// text while dragging (measured from real string widths, so short and
+    /// long titles never overlap).
+    private static let swipeTextGap: CGFloat = 18
+
+    /// Measured width of a rendered label (SF text metrics, the same font the
+    /// MarqueeText rows use), so the drag cards are spaced by the VISIBLE
+    /// text edges, not by fixed card boxes.
+    private static func textWidth(_ string: String, size: CGFloat, weight: UIFont.Weight) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: size, weight: weight)
+        return (string as NSString).size(withAttributes: [.font: font]).width
+    }
+    /// Fill overhang (pt): the white fill is kept a hair TALLER and longer on
+    /// the LEFT than the background capsule so hairline anti-aliasing seams
+    /// can never show the grey track behind it while the bar springs between
+    /// expanded and collapsed on release. The capsule mask clips the overhang
+    /// back to the track silhouette, and the moving (right) edge stays exactly
+    /// at `w * progress` so the knob still reads correctly.
+    private static let barFillOverhang: CGFloat = 1.5
 
     var body: some View {
         VStack(spacing: 0) {
@@ -147,64 +198,27 @@ struct NowPlayingView: View {
                 // reserved so nothing below ever moves. Centers: big (195, 263),
                 // header (68, 115) -> offset (-127, -148).
                 .offset(x: showQueue ? -127 : 0, y: showQueue ? -148 : 0)
-                // MEASURED (60fps trace of the official animation): the art
-                // hits peak speed immediately then glides into place with a
-                // long deceleration tail (~0.3s total) — a pronounced ease-out,
-                // not the stiff spring this used to be. Art still flies at 2x
-                // the perceived speed of the rest of the transition.
-                // response halved (0.3 -> 0.15): the settle glide is 50% shorter
-                .animation(.spring(response: 0.15, dampingFraction: 0.9), value: showQueue)
-                // Swipe LEFT on the art = next song, RIGHT = previous (Apple
-                // Music's artwork gesture). The COVER NEVER MOVES — no drag
-                // offset, no spring-back: the gesture only registers the
-                // direction and the song title/artist lines swap like they do
-                // in the floating popup bar, with the same selection tick.
-                // The popup stays put too (dismissal is drag-styled and only
-                // vertical; horizontal drags never trigger it).
-                .contentShape(Rectangle())
-                // Swipe-to-skip: HIGH-PRIORITY so nothing else on the artwork
-                // area can steal the drag, and a low ~30pt threshold so a
-                // casual flick registers. Only clearly-horizontal drags
-                // commit — vertical drags still fall through to the popup's
-                // own dismiss.
-                .highPriorityGesture(
-                    DragGesture(minimumDistance: 6)
-                        .onChanged { value in
-                            if abs(value.translation.width) > abs(value.translation.height) {
-                                SwipeHaptics.prepare()
-                            } else if value.translation.height > 0 {
-                                // Pull down: content follows the finger.
-                                dismissDrag = value.translation.height
-                            }
-                        }
-                        .onEnded { value in
-                            let dx = value.translation.width
-                            let dy = value.translation.height
-                            let predicted = value.predictedEndTranslation
-                            if abs(dy) > abs(dx) {
-                                // Downward pull: close past a modest ~80pt drag
-                                // OR a fast downward fling (large predicted
-                                // travel) — Apple Music lets go of an early
-                                // fling, so a hard jab shouldn't need to drag
-                                // half the screen.
-                                if dy > 80 || (dy > 0 && predicted.height > 180) {
-                                    withAnimation(.easeOut(duration: 0.12)) {
-                                        dismissDrag = 0
-                                    }
-                                    onDismiss()
-                                } else {
-                                    withAnimation(spring) { dismissDrag = 0 }
-                                }
-                                return
-                            }
-                            dismissDrag = 0
-                            if dx <= -30 || predicted.width <= -120 {
-                                commitSwipe(.next)
-                            } else if dx >= 30 || predicted.width >= 120 {
-                                commitSwipe(.previous)
-                            }
-                        }
-                )
+                // Scroll-collapse (IMG_2457): once the queue list scrolls down,
+                // the compact header — including the flying album art — folds
+                // away so the pills rise to the top and more rows show. The
+                // art fades + slides up out of the way with the header.
+                .opacity(showQueue && queueCollapsed ? 0 : 1)
+                .offset(y: showQueue && queueCollapsed ? -72 : 0)
+                .animation(.easeOut(duration: 0.15), value: queueCollapsed)
+                // SILKY ART FLIGHT: a fast spring carries the art into the
+                // header slot — gentle acceleration off the tap, and no hard
+                // stop at the landing (the old linear glide snapped to rest).
+                // Settles ~0.26s, matching the measured Apple recording
+                // ("t=0.26 art settles"). Damping 0.85 keeps any overshoot
+                // under a pixel, so the art never visibly crosses the header
+                // text. Scale + translation share ONE curve, so the cover
+                // stays glued to the straight path between its big and
+                // compact slots at every frame.
+                .animation(.spring(response: 0.3, dampingFraction: 0.85), value: showQueue)
+                // NOTE: the swipe-to-skip gesture no longer lives here. It
+                // moved UP to a full-width layer spanning everything above the
+                // song title (see `swipeToSkipLayer`), so a swipe anywhere in
+                // that region skips — not just a tiny window over the art.
                 .popupTransitionTarget()
                 .padding(.top, 80.33)
 
@@ -218,16 +232,67 @@ struct NowPlayingView: View {
                 // Rendered from the MIRRORED strings: the params update the
                 // instant the player advances, but the visible text only swaps
                 // when performTextSwap() animates it (see .onChange below).
-                VStack(alignment: .leading, spacing: 1.41) {
-                    MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
-                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
-                        .frame(height: 23.555, alignment: .top)
-                    MarqueeText(text: shownArtists, size: 19, weight: .regular, color: .white.opacity(0.6),
-                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
-                        .frame(height: 22.377, alignment: .top)
+                // While the drag pan is live the block becomes TWO layers:
+                // the current text rides the finger, and the incoming track's
+                // text slips in from the committed side (half-in at the haptic
+                // point, centered on commit). The trace text box IS a fixed
+                // 240.33pt-wide column starting at x=32.67 (right edge 273pt),
+                // so a clipped fixed-width frame is the exact trace geometry.
+                ZStack(alignment: .leading) {
+                    // BASE text — ALWAYS mounted. Non-drag swaps (transport
+                    // button / auto-next) animate via .id + .transition exactly
+                    // as before. During a drag/commit it is hidden with opacity
+                    // (never unmounted), so the commit's identity swap cannot
+                    // re-insert the text: when the settle finishes, shownTitle
+                    // flips to the preview and the drag overlay unmounts in the
+                    // SAME unanimated state pass — the parked incoming text is
+                    // already exactly what the base now renders. No disappear, no
+                    // re-entry from either side.
+                    VStack(alignment: .leading, spacing: 1.41) {
+                        MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
+                                    restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                            .frame(height: 23.555, alignment: .top)
+                        MarqueeText(text: shownArtists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                                    restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                            .frame(height: 22.377, alignment: .top)
+                    }
+                    .id(shownTextKey)
+                    .transition(textTransition)
+                    .opacity(dragMode ? 0 : 1)
+                    .animation(.none, value: dragMode)
+
+                    // Drag layers (only mounted while dragging / committing /
+                    // retreating): the current text rides the finger; the
+                    // incoming text sits one constant gap away on the drag side
+                    // (left-swipe: incoming RIGHT of the current; right-swipe:
+                    // incoming LEFT), easing into its resting slot as the pull
+                    // deepens past the haptic point.
+                    if dragMode {
+                        VStack(alignment: .leading, spacing: 1.41) {
+                            MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
+                                        restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                                .frame(height: 23.555, alignment: .top)
+                            MarqueeText(text: shownArtists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                                        restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                                .frame(height: 22.377, alignment: .top)
+                        }
+                        .offset(x: oldSlide)
+                        if let dir = skipGate.dragDirection ?? skipGate.lastArmedDirection,
+                           let next = dir == .next ? swipeNext : swipePrevious {
+                            VStack(alignment: .leading, spacing: 1.41) {
+                                MarqueeText(text: next.title, size: 20, weight: .semibold, color: .white,
+                                            restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                                    .frame(height: 23.555, alignment: .top)
+                                MarqueeText(text: next.artists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                                            restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                                    .frame(height: 22.377, alignment: .top)
+                            }
+                            .offset(x: newSlide)
+                        }
+                    }
                 }
-                .id(shownTextKey)
-                .transition(textTransition)
+                .frame(width: Self.textWindowWidth, alignment: .leading)
+                .clipped()
                 Spacer(minLength: 0) // trace: text right edge 273pt, circles start 278pt -> 5pt gap
                 HStack(spacing: 16) {
                     // Favorite star for the CURRENT song (per-track, persisted).
@@ -236,7 +301,7 @@ struct NowPlayingView: View {
                     } label: {
                         Image(systemName: songFavorited ? "star.fill" : "star")
                             .font(.system(size: 17.5))
-                            .foregroundStyle(songFavorited ? Palette.pillIcon : .white)
+                            .foregroundStyle(.white)
                             .frame(width: 32, height: 32)
                             .background(Circle().fill(.white.opacity(0.1)))
                     }
@@ -279,15 +344,16 @@ struct NowPlayingView: View {
             .padding(.leading, 32.67)
             .padding(.trailing, 32)
             .padding(.top, 87)
-            // Queue open: this row slides up toward the pills row (~300pt) while
-            // fading out fast. Measured off the official animation: fully faded
-            // ~0.12s after the tap while the slide is still traveling; the 4
-            // pills fade/slide in behind it (QueueHeaderOverlay). The compact
-            // header version of this text fades in up top once the art settles.
+            // Queue open: the song/artist/2-dot row fades OUT with a short
+            // 45pt upward drift — NOT a long linear slide. Apple's actual
+            // behavior (measured frame-by-frame from a 60fps recording): the
+            // text slides up ~45pt total while fading to 0 over ~0.13s, and a
+            // NEW compact copy fades in at the top (the overlay). The small
+            // drift + crossfade at two positions is the "illusion of sliding
+            // up" — the text never actually travels to the header.
             .opacity(showQueue ? 0 : 1)
-            .animation(.easeOut(duration: 0.08), value: showQueue)
-            .offset(y: showQueue ? -300 : 0)
-            .animation(.spring(response: 0.3, dampingFraction: 0.9), value: showQueue)
+            .offset(y: showQueue ? -45 : 0)
+            .animation(.easeOut(duration: 0.10), value: showQueue)
             .allowsHitTesting(!showQueue)
 
             // gap artists line-box bottom(522.01) -> bar frame top(549) = 27
@@ -419,7 +485,9 @@ struct NowPlayingView: View {
                 // Frame 3: in queue state this same button gains the 38pt 60%-white
                 // circle (290,758 114x114) and toggles the queue overlay off.
                 // The glyph goes dark so it reads as cut out of the circle.
-                Button(action: { withAnimation(spring) { showQueue.toggle() } }) {
+                // CHOREOGRAPHED: toggling drives every element's own .animation
+                // (art linear, row fade, pills/list delayed) via this one flip.
+                Button(action: { showQueue.toggle() }) {
                     Image(systemName: "list.bullet")
                         .font(.system(size: 21.0))
                         .frame(width: 20.7, height: 15)
@@ -441,15 +509,41 @@ struct NowPlayingView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
-        // Layered backdrops (later background = deeper): solid black sits on
-        // the very bottom (over whatever glass/content the popup floats above)
-        // so the library/album view behind never bleeds through at the edges,
-        // and the animated artwork blur renders on top of it.
+        // Horizontal swipes are owned by a UIKit pan installed on the popup
+        // CONTENT VIEW itself (see LNPopupSkipInstaller in ContentView's
+        // popupContentViewCustomizer). Attaching it here via SwiftUI gestures
+        // cannot work: the popup's dismiss pan REQUIRES every other pan to
+        // fail first when open, and LNPopupController even appends its
+        // dismissal handler to pans inside this content area — so a SwiftUI
+        // swipe here either starved forever or literally dismissed the
+        // popover on a horizontal swipe.
+        // Animated artwork backdrop: the palette-drawn living mesh gradient
+        // (Apple Music's fullscreen field). This is the CHEAP version — the
+        // native GPU MeshGradient alone, no 36pt blur / drawingGroup
+        // re-raster (the old combo re-rendered every frame, stuttered behind
+        // the pull-to-dismiss drag, and read as liquid glass). The mesh
+        // already smooths its colors; the wash (saturation/brightness/veil)
+        // keeps it looking like Apple's muted field.
         .background {
-            AnimatedArtworkBackground(artworkURL: artworkURL, fallbackName: song.artworkName)
+            AnimatedArtworkBackground(artworkURL: artworkURL, fallbackName: "CoverArt")
+                .ignoresSafeArea()
         }
-        .background {
-            Color.black.ignoresSafeArea()
+        // The deterministic skip drag lives on a transparent landmark view
+        // anchored over the swipe band (drag bar + artwork + title lines).
+        // A CUSTOM UIGestureRecognizer subclass (not a UIPanGestureRecognizer)
+        // rides the landmark itself, deciding ownership from direction: it
+        // begins on horizontal intent (the popup's dismiss pan must fail — no
+        // dismissal hijack possible, since LNPopupController's _fixupGesture-
+        // Recognizer only rewires pans) and fails instantly on verticals so
+        // the popup's own whole-popover dismiss stays untouched.
+        .overlay(alignment: .top) {
+            SkipSwipeAnchor(gate: skipGate,
+                            canSkipNext: swipeNext != nil,
+                            canSkipPrevious: swipePrevious != nil,
+                            onNext: onNext,
+                            onPrevious: onPrevious)
+                .frame(maxWidth: .infinity)
+                .frame(height: LNPopupSkipGate.swipeBandBottom)
         }
         // Queue state (Frame 3): only the CHANGED elements live here — header
         // texts/circles, mode pills, empty-queue text. The playback bar, times,
@@ -459,6 +553,7 @@ struct NowPlayingView: View {
                 song: song,
                 artists: artists,
                 visible: showQueue,
+                collapsed: $queueCollapsed,
                 upNext: upNext,
                 sourceLabel: queueSourceLabel,
                 onPlayUpNext: onPlayUpNext,
@@ -473,6 +568,16 @@ struct NowPlayingView: View {
                 shownTitle = song.title
                 shownArtists = artists
             }
+            skipGate.isEnabled = true
+            skipDiag = skipGate.diag
+        }
+        // Reset scroll-collapse whenever the queue closes (the header art
+        // must come back).
+        .onChange(of: showQueue) { _, shown in
+            // While the queue is open the whole screen is the queue list, so
+            // horizontal swipes must not skip — the list owns its scrolling.
+            skipGate.isEnabled = !shown
+            if !shown { queueCollapsed = false }
         }
         .onChange(of: incomingKey) { _, newKey in
             // The player advanced (art swipe, bar paging, transport button,
@@ -480,37 +585,120 @@ struct NowPlayingView: View {
             guard newKey != shownTextKey else { return }
             performTextSwap()
         }
-        // Vertical drags on the artwork: the whole player follows the finger
-        // down and fades, like the popup's own dismissal would — this region
-        // is claimed by the high-priority swipe gesture, so we drive the
-        // pull-to-dismiss ourselves instead of making the popup's pan fight
-        // for the touch (which is why it previously needed real force).
-        .offset(y: dismissDrag)
-        .opacity(CGFloat(1) - dismissDrag / CGFloat(700))
+        // Live diagnostics from the skip-swipe installer, top-left.
+        .onReceive(skipGate.$diag) { skipDiag = $0 }
+        // Live drag: current + incoming form a REAL HStack pair that slides
+        // through the clip window with the finger. The incoming block sits one
+        // constant gap away, edge-to-edge (measured widths): for a left-swipe
+        // (next) it is [current][gap][incoming] — incoming rides the RIGHT of
+        // the current; for a right-swipe (previous) it is
+        // [incoming][gap][current] — incoming rides the LEFT. The pair is
+        // rigid, so the gap never changes, they never overlap, and both stay
+        // visible mid-drag. Reversing back below the haptic point DISARMS
+        // (the recognizer clears dragDirection) but the preview keeps riding
+        // the finger via lastArmedDirection — the pair slides back together.
+        .onReceive(skipGate.$dragX) { dx in
+            guard !commitInFlight else { return }
+            if dx == 0 && !skipGate.dragging {
+                // Released before the commit point — the whole pair SPRINGS
+                // home (current to rest, incoming back off-screen). The drag
+                // layers stay mounted during the retreat so the slide is
+                // visible, then the structural swap happens unanimated.
+                retreating = true
+                let retreat = (skipGate.lastArmedDirection ?? .next) == .next ? 1.0 : -1.0
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                    oldSlide = 0
+                    newSlide = retreat * (Self.textWindowWidth + 24)
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    guard !skipGate.dragging, skipGate.dragDirection == nil else { return }
+                    skipGate.lastArmedDirection = nil
+                    retreating = false
+                    oldSlide = 0
+                    newSlide = 0
+                }
+                return
+            }
+            let sign: CGFloat = dx < 0 ? -1 : 1
+            let mag = abs(dx)
+            let damped = mag <= 200 ? mag : 200 + (mag - 200) * 0.2
+            oldSlide = sign * damped
+            guard let dir = skipGate.dragDirection ?? skipGate.lastArmedDirection,
+                  let preview = dir == .next ? swipeNext : swipePrevious else { return }
+            let maxOldW = max(Self.textWidth(shownTitle, size: 20, weight: .semibold),
+                              Self.textWidth(shownArtists, size: 19, weight: .regular))
+            let maxNewW = max(Self.textWidth(preview.title, size: 20, weight: .semibold),
+                              Self.textWidth(preview.artists, size: 19, weight: .regular))
+            // The incoming PEEKS in just past the current text's edge (the
+            // consistent gap at the haptic point) and EASES toward its
+            // resting slot as the drag continues; holding past ~168pt parks it
+            // in place. Release therefore only settles the remaining sliver —
+            // no disappearing, no cross-screen entrance.
+            if dir == .next {
+                // Left-swipe: peek slot = current width + gap, easing to 0.
+                newSlide = max(0, maxOldW + Self.swipeTextGap - damped)
+            } else {
+                // Right-swipe: peek slot = -(new width + gap), easing to 0.
+                newSlide = min(0, -maxNewW - Self.swipeTextGap + damped)
+            }
+        }
+        // Commit on release past the haptic: old text flies out the opposite
+        // side, new text settles center, THEN the player advances (the
+        // incoming onChange for the new track sees shownTitle already updated
+        // and is an invisible no-op).
+        .onReceive(skipGate.$commitToken) { token in
+            guard token > 0, !commitInFlight else { return }
+            let dir = skipGate.dragDirection ?? .next
+            commitInFlight = true
+            let dist = Self.textWindowWidth
+            withAnimation(.easeOut(duration: 0.28)) {
+                // The current exits on the DRAG side (left for left-swipe,
+                // right for right-swipe); the incoming glides into center.
+                oldSlide = (dir == .next ? -1 : 1) * dist
+                newSlide = 0
+            }
+            let preview = dir == .next ? swipeNext : swipePrevious
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
+                if let preview {
+                    shownTitle = preview.title
+                    shownArtists = preview.artists
+                }
+                if dir == .next { onNext() } else { onPrevious() }
+                commitInFlight = false
+                skipGate.dragging = false
+                skipGate.dragX = 0
+                skipGate.dragDirection = nil
+                skipGate.lastArmedDirection = nil
+                skipGate.commitToken = 0
+                oldSlide = 0
+                newSlide = 0
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            if !skipDiag.isEmpty {
+                Text(skipDiag)
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(Color.black.opacity(0.4))
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                    .padding(4)
+                    .allowsHitTesting(false)
+            }
+        }
+        // Pull-to-dismiss is handled ENTIRELY by the popup's own pan (the
+        // skip layer's recognizer fails on vertical drags and hands the touch
+        // back), so the WHOLE popover — content, chrome, everything — moves
+        // together 1:1. No internal offset: moving only the SwiftUI content
+        // inside the staying-put popover was the wrong/laggy feel.
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
     }
 
     // MARK: - Art swipe → text swap
-
-    /// A swipe on the art committed: play the bar's selection tick, record
-    /// which edge the incoming text enters from, and skip the track. The cover
-    /// itself stays completely still.
-    private func commitSwipe(_ direction: SwipeDirection) {
-        SwipeHaptics.tick()
-        swapEdge = direction == .next ? .trailing : .leading
-        switch direction {
-        case .next: onNext()
-        case .previous: onPrevious()
-        }
-        let edge = swapEdge
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            // Clear the direction once the swap is over so later button-driven
-            // changes crossfade instead of inheriting this swipe's direction.
-            if swapEdge == edge { swapEdge = nil }
-        }
-    }
 
     /// Swap the mirrored text inside an animation so the old block slides out
     /// and the new one slides in (matching the popup bar's text animation).
@@ -585,9 +773,20 @@ struct NowPlayingView: View {
             // Music's collapsed scrubber), NOT a rounded cap: the capsule mask
             // below rounds only the ends that touch the track's own caps.
             // Idle opacity is exactly 0.65; it goes full white while pressed.
+            // The fill overhangs the track by barFillOverhang (taller both
+            // sides, wider left): while the bar springs between states the
+            // track is masked, and a fill that matched its height exactly let
+            // the grey capsule peek through hairline AA seams at the edges on
+            // release. Bigger underneath, clipped by the same capsule mask,
+            // the fill always wins at the boundary — and the RIGHT moving
+            // edge stays a straight cut at exactly `w * progress`.
             Rectangle()
                 .fill(expanded.wrappedValue ? .white : .white.opacity(0.65))
-                .frame(width: min(max(w * progress.wrappedValue, 0), w), height: h)
+                .frame(
+                    width: min(max(w * progress.wrappedValue, 0), w) + Self.barFillOverhang,
+                    height: h + Self.barFillOverhang * 2
+                )
+                .offset(x: -Self.barFillOverhang)
         }
         .frame(width: expandedWidth, height: expandedHeight, alignment: .center)
         // Crop everything to the background bar's exact shape: the spring
@@ -600,13 +799,25 @@ struct NowPlayingView: View {
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
-                .onChanged {
+                .onChanged { value in
                     expanded.wrappedValue = true
                     scrubActive?.wrappedValue = true
-                    progress.wrappedValue = min(max($0.location.x / w, 0), 1)
+                    // First change = touch down: capture where the touch
+                    // landed relative to the CURRENT position. Every later
+                    // change moves the value by the finger's DELTA — never by
+                    // where the finger happens to be — so the knob is nudged
+                    // from where it is, not teleported to the touch point.
+                    if dragStartProgress == nil {
+                        dragStartProgress = progress.wrappedValue
+                        dragStartX = value.location.x
+                    }
+                    let delta = (value.location.x - dragStartX) / w
+                    progress.wrappedValue = min(max((dragStartProgress ?? 0) + delta, 0), 1)
                 }
                 .onEnded { _ in
                     scrubActive?.wrappedValue = false
+                    dragStartProgress = nil
+                    dragStartX = 0
                     if commit != nil {
                         // Play bar: commitScrub seeks, collapses, and glides.
                         commit?(progress.wrappedValue)
@@ -724,303 +935,22 @@ private struct MarqueeWidthKey: PreferenceKey {
 
 // internal so QueueListView (the Frame 3 sheet) can reuse the same backdrop
 //
-// Apple-style algorithm backdrop (AMLL Isolation-style renderer, the same
-// family Apple Music's field comes from): a palette is extracted from the
-// cover, and a 3x3 MeshGradient renders it — corners pin the theme color,
-// the four inner edge midpoints + center carry the accent colors, vertices
-// orbit gently and colors cycle over time. The field is then WASHED OUT to
-// match Apple Music's real backdrop: low saturation, a slight lift toward
-// gray, and a dim veil, so a brown cover produces Apple's muted, subtle
-// brown field instead of a vibrant wash, and lighter/darker covers still
-// read as their own muted selves. Tuning knobs: the slot blends + vivid()
-// below, then the .saturation/.brightness/overlay in body.
+// Apple Music's REAL animated backdrop, reverse-engineered from the actual
+// ShaderFallbackKit engine in the iOS 26.1 Music binary (metallib + driver
+// constants decoded — see re/SHADER_DECODED.md): three rotating layers of the
+// pre-blurred artwork (periods 152/180/288s), Apple's wash recipe (black scrim
+// -> contrast -> BT.709 saturation), vertical TexturePan drift, linear
+// crossfade on track change, audio-reactive scale hook. Rendered in Metal
+// (BackdropShaders.metal + BackdropEngine.swift); the pre-blur happens once
+// per cover exactly like Apple's downsample-4x pipeline, so per-frame cost is
+// a single tiny fullscreen pass.
 struct AnimatedArtworkBackground: View {
     /// Real cover art; nil falls back to `fallbackName` (bundled asset).
     let artworkURL: URL?
     var fallbackName: String = ""
 
-    private static var imageCache: [String: UIImage] = [:]
-    private static var paletteCache: [String: ImpressionistPaletteResult] = [:]
-
-    /// Cover currently (fully) displayed. When the song changes we overlay the
-    /// NEW cover's blur on top of the old one and fade it in over ~0.5s while
-    /// the old blur fades out beneath — two independent blurred layers. Same-
-    /// art songs (identical cover bytes, even in separate per-song artwork
-    /// files) never trigger a swap.
-    @State private var fadeFromKey: String?
-    @State private var fadeStarted = Date.distantPast
-
-    private var cacheKey: String { artworkURL?.absoluteString ?? fallbackName }
-
-    /// Synchronous cover for a key (fast local-file read, cached in memory) —
-    /// the blurred backdrop renders straight from this image.
-    private func image(for key: String) -> UIImage? {
-        guard !key.isEmpty else { return nil }
-        if let cached = Self.imageCache[key] { return cached }
-        var image: UIImage?
-        if key == cacheKey, let url = artworkURL, url.isFileURL {
-            image = UIImage(contentsOfFile: url.path)
-        }
-        if image == nil, key == fallbackName, !fallbackName.isEmpty {
-            image = UIImage(named: fallbackName)
-        }
-        if let image { Self.imageCache[key] = image }
-        return image
-    }
-
-    /// Palette for a cover key (5 accent colors + theme, derived from the
-    /// image). Cached in memory; the mesh renders from these.
-    private func palette(for key: String) -> ImpressionistPaletteResult? {
-        if let cached = Self.paletteCache[key] { return cached }
-        guard let cgImage = image(for: key)?.cgImage else { return nil }
-        // Chroma hunt: area-weighted accents PLUS the cover's most populous
-        // vivid regions per hue band (16*29 disc 1's small red/green areas
-        // survive here even though area clustering averages them away).
-        let result = ImpressionistPalette.paletteWithDistinctAccents(
-            from: cgImage, clusterCount: 5, distinctAccentCount: 4
-        )
-        Self.paletteCache[key] = result
-        return result
-    }
-
     var body: some View {
-        GeometryReader { proxy in
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
-                let time = timeline.date.timeIntervalSinceReferenceDate
-                // The blurred field must be oversized by the blur radius on
-                // every side, or its edges fade into whatever sits behind
-                // (the solid black / popup glass) instead of staying a
-                // fullscreen blur.
-                // Generous oversize (well past the blur radius) so the field
-                // reaches past the popup's own top edge and behind the status
-                // bar / clock — no black gap above the blur.
-                let margin: CGFloat = 200
-                let canvas = CGSize(width: proxy.size.width + margin * 2,
-                                    height: proxy.size.height + margin * 2)
-                let t = transitionProgress()
-                let hasOutgoing = (fadeFromKey != nil && fadeFromKey != cacheKey)
-                // Layered swap (Apple Music style): the NEW cover's field sits
-                // on top of the old one and fades IN while the old field fades
-                // OUT beneath it. Two independent mesh fields — they never
-                // morph into each other.
-                ZStack {
-                    if hasOutgoing, t < 1, let fromKey = fadeFromKey {
-                        // Outgoing layer frozen at the moment the song
-                        // changed (it stays put while it disappears).
-                        backdropLayer(time: fadeFromTime, key: fromKey,
-                                      size: canvas, margin: margin)
-                            .opacity(1 - smoothstep(t))
-                    }
-                    backdropLayer(time: time, key: cacheKey,
-                                  size: canvas, margin: margin)
-                        .opacity(hasOutgoing ? smoothstep(t) : 1)
-                }
-                // WASHED OUT, Apple-style (tuned with an offline simulation of
-                // the real 16*29 palettes: target a muted mid-dark brown field
-                // for dark covers, never near-black or orange): desaturate
-                // below 1.0, lift slightly toward gray, and a LIGHT veil (0.18)
-                // so dark covers stay visible — the old 0.38 crushed them to
-                // black.
-                .saturation(0.85)
-                .brightness(0.08)
-                .overlay(Color.black.opacity(0.18))
-            }
-        }
-        .ignoresSafeArea()
-        .drawingGroup()
-        .onChange(of: cacheKey) { oldKey, newKey in
-            guard oldKey != newKey else { return }
-            // Per-song artwork means the SAME cover is stored as separate
-            // files with different names — compare bytes so adjacent same-art
-            // songs never trigger a pointless overlay fade.
-            guard !Self.sameCoverContent(oldKey, newKey) else { return }
-            // Warm the new palette NOW so the fade's first frame is colored.
-            _ = palette(for: newKey)
-            fadeFromKey = oldKey
-            fadeStarted = Date.now
-        }
+        AppleBackdropView(artworkURL: artworkURL, fallbackName: fallbackName)
+            .ignoresSafeArea()
     }
-
-    /// True when two cache keys point at cover files with identical bytes
-    /// (the same image extracted per song). Asset-name keys never match.
-    private static func sameCoverContent(_ a: String, _ b: String) -> Bool {
-        guard a.hasPrefix("file://"), b.hasPrefix("file://"),
-              let urlA = URL(string: a), let urlB = URL(string: b),
-              let dataA = try? Data(contentsOf: urlA),
-              let dataB = try? Data(contentsOf: urlB) else {
-            return false
-        }
-        return dataA == dataB
-    }
-
-    /// Layer-swap progress 0→1 over 0.5s after a cover change (user-tuned
-    /// speed); identical covers (same key, or same bytes in a different file)
-    /// report 1 so nothing ever animates.
-    private func transitionProgress() -> Double {
-        guard let from = fadeFromKey, from != cacheKey else { return 1 }
-        let elapsed = Date.now.timeIntervalSince(fadeStarted)
-        return min(max(elapsed / 0.5, 0), 1)
-    }
-
-    /// The outgoing layer's animation frozen at the instant the song changed,
-    /// so it stays put while fading out instead of continuing to orbit.
-    private var fadeFromTime: TimeInterval {
-        fadeStarted.timeIntervalSinceReferenceDate
-    }
-
-    private func smoothstep(_ t: Double) -> Double {
-        t * t * (3 - 2 * t)
-    }
-
-    /// One blurred mesh field for a single cover key, sized to the oversized
-    /// canvas and shifted up/left by the margin so the blur reaches past the
-    /// screen edges.
-    @ViewBuilder
-    private func backdropLayer(time: TimeInterval, key: String,
-                               size: CGSize, margin: CGFloat) -> some View {
-        Group {
-            if let palette = palette(for: key) {
-                meshGradient(time: time, size: size,
-                             accents: palette.palette, theme: palette.themeColor,
-                             isDark: palette.paletteIsDark)
-            } else {
-                Color.black
-            }
-        }
-        .frame(width: size.width, height: size.height)
-        .offset(x: -margin, y: -margin)
-        .blur(radius: 36)
-    }
-
-    // MARK: - color helpers
-
-    private static func color(_ rgb: [Double]) -> Color {
-        Color(red: rgb[0] / 255, green: rgb[1] / 255, blue: rgb[2] / 255)
-    }
-
-    /// Scale an extracted palette color for display. The extraction returns
-    /// colors at the artwork's own brightness, which reads DARK once blurred;
-    /// lift dark palettes hard (0.95) so brown covers stay a visible muted
-    /// field instead of near-black, and keep light palettes at their own
-    /// brightness (0.92) so they don't wash out to white.
-    private static func displayColor(_ rgb: [Double], isDarkPalette: Bool) -> Color {
-        let factor = isDarkPalette ? 0.95 : 0.92
-        return color(rgb.map { $0 * factor })
-    }
-
-    /// Linear mix of two [Double] colors, t in [0, 1], smoothed.
-    private static func mix(_ a: [Double], _ b: [Double], _ t: Double) -> [Double] {
-        let s = t * t * (3 - 2 * t) // smoothstep for soft, organic transitions
-        return zip(a, b).map { $0 + ($1 - $0) * s }
-    }
-
-    /// Push an RGB color toward full chroma WITHOUT changing its brightness:
-    /// HSV value (the max channel) and hue stay fixed, only saturation rises.
-    /// The accent extractor returns low-chroma dark colors for dark covers
-    /// (16*29's palette is browns + a muddy teal), which blend into a brown
-    /// backdrop no matter how the mesh mixes them — vivid() recovers each
-    /// accent's true hue (brown -> dark red, muddy teal -> green) so the
-    /// artwork's secondary colors show through faintly, while the lightness
-    /// discipline (brightness held) stays intact. Kept LOW (0.3) so the wash
-    /// reads subtle — Apple never shouts — while still separating hues that
-    /// the washed-out post-filter would otherwise flatten entirely.
-    private static func vivid(_ rgb: [Double], amount: Double = 0.3) -> [Double] {
-        let r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255
-        let mx = max(r, max(g, b))
-        let mn = min(r, min(g, b))
-        let d = mx - mn
-        guard d > 0.001, mx > 0.001 else { return rgb } // gray has no hue to recover
-        let v = mx
-        let s = min(1, d / v + (1 - d / v) * amount)
-        let c = v * s
-        let h: Double
-        if mx == r { h = (g - b) / d }
-        else if mx == g { h = 2 + (b - r) / d }
-        else { h = 4 + (r - g) / d }
-        let hp = (h < 0 ? h + 6 : h).truncatingRemainder(dividingBy: 6)
-        let x = c * (1 - abs(hp.truncatingRemainder(dividingBy: 2) - 1))
-        let m = v - c
-        let out: [Double]
-        switch hp {
-        case ..<1: out = [c, x, 0]
-        case ..<2: out = [x, c, 0]
-        case ..<3: out = [0, c, x]
-        case ..<4: out = [0, x, c]
-        case ..<5: out = [x, 0, c]
-        default:   out = [c, 0, x]
-        }
-        return out.map { min(255, max(0, ($0 + m) * 255)) }
-    }
-
-    // MARK: - mesh
-
-    private func meshGradient(time: TimeInterval, size: CGSize,
-                              accents: [[Double]], theme: [Double], isDark: Bool) -> MeshGradient? {
-
-            // Vertex colors: corners pin the theme color so the edges of the
-            // screen stay in the artwork's dominant tone; the four inner
-            // edge midpoints and the center carry the accents and slowly
-            // crossfade to different accents over time, which makes the
-            // whole field appear to flow rather than pulse in place.
-            // Each accent is vivid-boosted (chroma up, brightness held) before
-            // it is placed in the mesh, so muted extractor colors render as
-            // their true hue instead of washing into the theme.
-            func accent(_ i: Int, at t: Double) -> [Double] {
-                let count = accents.count
-                guard count > 0 else { return theme }
-                let f = t * 0.11 // full accent cycle ~9s per slot
-                let a = accents[((i + Int(f)) % count + count) % count]
-                let b = accents[((i + Int(f) + 1) % count + count) % count]
-                return Self.vivid(Self.mix(a, b, f.truncatingRemainder(dividingBy: 1)))
-            }
-
-        let cornerColor = Self.displayColor(Self.mix(theme, [0, 0, 0], 0.18), isDarkPalette: isDark)
-
-            // Inner edge midpoints + center lean ACCENT-heavy now (was mostly
-            // theme, which is why the backdrop read as one brown blob). The
-            // corners keep pinning the theme for a dark rim.
-            var colors: [Color] = []
-            let slots: [(accentIndex: Int, blend: Double)] = [
-                (0, 0.45), (1, 0.7), (2, 0.85),
-                (3, 0.6), (4, 0.8),
-            ]
-            for slot in slots {
-                let mixed = Self.mix(theme, accent(slot.accentIndex, at: time), slot.blend)
-                colors.append(Self.displayColor(mixed, isDarkPalette: isDark))
-            }
-            // layout: corners 0,1,2,3 then edges+center 4..8 (see points below)
-            let vertexColors = [cornerColor, cornerColor, cornerColor, cornerColor]
-                + colors
-
-            // Vertex positions: 3x3 grid in MeshGradient's NORMALIZED unit
-            // space (0..1 across the view) — these are NOT pixels. Earlier
-            // this passed pixel coords and the mesh was hundreds of screens
-            // wide, so you only saw a sliver drifting by: the background
-            // appeared, vanished, and reappeared on a cycle. Displacement
-            // amplitudes below are therefore unit-space fractions.
-            let breathe: CGFloat = 0.06
-            func p(_ gx: CGFloat, _ gy: CGFloat, phase: Double) -> SIMD2<Float> {
-                let dx = Float(sin(time * 0.23 + phase)) * Float(breathe)
-                let dy = Float(cos(time * 0.19 + phase * 1.7)) * Float(breathe)
-                return SIMD2(Float(gx) + dx, Float(gy) + dy)
-            }
-            let phaseFor: [Double] = [0, 1.1, 2.2, 3.3, 4.4, 5.5, 6.6, 7.7, 8.8]
-            let basePoints: [(CGFloat, CGFloat)] = [
-                (0, 0), (0.5, 0), (1, 0),
-                (0, 0.5), (0.5, 0.5), (1, 0.5),
-                (0, 1), (0.5, 1), (1, 1),
-            ]
-            let points = basePoints.enumerated().map { i, pt in
-                p(pt.0, pt.1, phase: phaseFor[i])
-            }
-
-            return MeshGradient(
-                width: 3,
-                height: 3,
-                points: points,
-                colors: vertexColors,
-                smoothsColors: true
-            )
-    }
-
 }

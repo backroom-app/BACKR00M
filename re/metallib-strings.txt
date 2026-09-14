@@ -1,0 +1,219 @@
+C+ 
+I,H
+J*d
+Or 
+  a0
+  c0
+  e0
+  g0
+  i0
+  k0
+  m0
+  o0
+  q0
+  u0
+ B!#
+ B$#
+ B$ %M
+ CPq#
+ d`0A
+ dh0A
+ dp0A
+ Xg0A
+__air_sampler_state.1blended_fragmentair.mix.v4f16air.sample_texture_2d.v4f1632023.850.8air64_v28-apple-ios26.1.0
+__air_sampler_state.1mask_pinch_fragment_Z4maskDv2_f12MaskUniformsfair.fast_fmin.f32air.fast_fmax.f32air.fast_fabs.f32air.fast_sqrt.f32air.dot.v2f32air.fast_sin.f32air.fast_cos.f32air.convert.f.f32.s.i32air.fast_clamp.f32air.convert.s.i32.f.f32air.convert.f.f32.s.i16air.mix.v3f16air.sample_texture_2d.v4f1632023.850.8air64_v28-apple-ios26.1.0
+__air_sampler_state.1pinch_fragmentair.mix.v3f16air.sample_texture_2d.v4f1632023.850.8air64_v28-apple-ios26.1.0
+__air_sampler_state.2textured_fragmentair.sample_texture_2d.v4f1632023.850.8air64_v28-apple-ios26.1.0
+__air_sampler_state.3pan_fragmentair.sample_texture_2d.v4f1632023.850.8air64_v28-apple-ios26.1.0
+__air_sampler_staterotation_fragmentair.convert.f.v3f16.f.v3f32air.mix.v3f16air.convert.f.f32.u.i32air.sample_texture_2d.v4f16air.is_null_texture_2d32023.850.8air64_v28-apple-ios26.1.0
+_ZTS8Uniformsomnipotent charSimple C++ TBAA_ZTSN5metal6matrixIfLi4ELi4EvEEair-alias-scopes(blended_fragment)air-alias-scope-arg(4)air-alias-scope-textures
+_ZTS8Uniformsomnipotent charSimple C++ TBAA_ZTSN5metal6matrixIfLi4ELi4EvEEair-alias-scopes(mask_pinch_fragment)air-alias-scope-arg(4)air-alias-scope-textures
+_ZTS8Uniformsomnipotent charSimple C++ TBAA_ZTSN5metal6matrixIfLi4ELi4EvEEair-alias-scopes(pinch_fragment)air-alias-scope-arg(4)air-alias-scope-textures
+_ZTS8Uniformsomnipotent charSimple C++ TBAA_ZTSN5metal6matrixIfLi4ELi4EvEEair-alias-scopes(pinch_vertex)air-alias-scope-arg(4)
+,M0
+,ENDTX
+?b`!
+?K T
+(3d
+(d<12B
+).k:
+*`He
+*`HE
+*`HU
+*OFFT
+/OFFT
+&DaL
+&6`
+&6=
+&64
+&RbC0
+&t"&tB&tb&r
+&z"&~B&~b&z
+%]3(
+%]3$
+%Vd1
+%v"%rB%tb%t
+`Bd\ $d
+`bd\ $f
+`Rd\ $e
+^;4U
++D{0
++Dz0
+|``a
+|b`a
+|e`a
+~H),M
+$6!Q
+$6>
+$Pb,6#
+$V6Q
+$V9
+0D1a0
+1JFm
+3h0
+3hp
+7*6%uJ*
+7K TlB 
+A,2
+A&Db
+A0b`
+A1!0
+A1a0
+air-alias-scopes(pan_fragment)air-alias-scope-arg(4)air-alias-scope-textures+
+air-alias-scopes(rotation_fragment)air-alias-scope-texturesair-alias-scope-arg(4)omnipotent charSimple C++ TBAA_ZTS8Uniforms_ZTSN5metal6matrixIfLi4ELi4EvEE
+AIRR
+b0$
+B%Pb,6$$
+base
+blackScrimAlpha
+blended_fragment
+c+s1c
+ColorReplacements
+Cx2
+D\C*
+default.metallib
+destinationColors
+downsample
+DTA
+ENDT
+ENDTd
+ENDTHDYN
+ENDTl
+ENDTP
+ENDTX
+EQ,KQ
+eYn@
+F#OFFT
+float
+float2
+float3
+float4
+float4x4
+fromPosition
+g}3$
+generated(10instanceIdj)
+generated(15maskCoordinatesDv2_f)
+generated(18textureCoordinatesDv2_f)
+H),M
+half4
+HASH 
+Hb'Tb
+height
+identity_vertex
+identity_vertex32023.850.8air64_v28-apple-ios26.1.0
+instanceId
+J%l>i
+Jb$DbC@
+ksi{#
+ksI#+s
+Ld0HD
+llvm.loop.mustprogress
+mask_pinch_fragment
+maskCoordinates
+matrix
+MDSZ
+Model
+models
+MTLB
+n$zB%xb%|
+NAME
+o0PQ
+OFFT
+omnipotent charSimple C++ TBAAair-alias-scopes(rotation_vertex)air-alias-scope-arg(4)_ZTS8Uniforms_ZTSN5metal6matrixIfLi4ELi4EvEE
+P$}`0
+P$}3$
+P$M3$
+P$v`
+p412|
+pan_fragment
+parent
+pinch_fragment
+pinch_vertex
+pinch_vertexair.mix.v2f3232023.850.8air64_v28-apple-ios26.1.0
+pinchMix
+POFFT
+position
+ps^p
+psN
+psNp
+psVp
+q]EQ
+qV7C
+r2H #
+RBUF
+RBUF@
+RBUF\
+RBUFT
+RFLT
+RLST
+rotation_fragment
+rotation_vertex
+rotation_vertexair.convert.f.f32.u.i32air.mix.f32air.fast_cos.f32air.fast_sin.f3232023.850.8air64_v28-apple-ios26.1.0
+s_^OFFT
+s0bp
+saturation
+SDK Versionwchar_sizeframe-pointerair.max_device_buffersair.max_constant_buffersair.max_threadgroup_buffersair.max_texturesair.max_read_write_texturesair.max_samplersApple metal version 32023.850 (metalfe-32023.850.8)Metalair.compile.denorms_disableair.compile.fast_math_enableair.compile.framebuffer_fetch_enableair.positionair.arg_type_namefloat4air.arg_namepositionair.vertex_outputgenerated(18textureCoordinatesDv2_f)float2textureCoordinatesgenerated(15maskCoordinatesDv2_f)maskCoordinatesgenerated(10instanceIdj)uintinstanceIdair.vertex_inputair.location_indexfromPositionair.arg_unusedtoPositionair.bufferair.buffer_sizeair.readair.address_spaceair.struct_type_infofloattimepanfloat4x4viewMatrixmatrixshortparenttimeScaleModelmodelstextureTransitionMixwarpMixpinchMixdownsamplewidthheightsaturationwhiteScrimAlphablackScrimAlphaspectrumPowerair.arg_type_sizeair.arg_type_align_sizeUniformsuniformsair.vertex_idvertexIdair.instance_id
+SDK Versionwchar_sizeframe-pointerair.max_device_buffersair.max_constant_buffersair.max_threadgroup_buffersair.max_texturesair.max_read_write_texturesair.max_samplersApple metal version 32023.850 (metalfe-32023.850.8)Metalair.compile.denorms_disableair.compile.fast_math_enableair.compile.framebuffer_fetch_enableair.positionair.arg_type_namefloat4air.arg_namepositionair.vertex_outputgenerated(18textureCoordinatesDv2_f)float2textureCoordinatesgenerated(15maskCoordinatesDv2_f)maskCoordinatesgenerated(10instanceIdj)uintinstanceIdair.vertex_inputair.location_indexfromPositionair.arg_unusedtoPositionair.vertex_idvertexId
+SDK Versionwchar_sizeframe-pointerair.max_device_buffersair.max_constant_buffersair.max_threadgroup_buffersair.max_texturesair.max_read_write_texturesair.max_samplersApple metal version 32023.850 (metalfe-32023.850.8)Metalair.compile.denorms_disableair.compile.fast_math_enableair.compile.framebuffer_fetch_enableair.positionair.arg_type_namefloat4air.arg_namepositionair.vertex_outputgenerated(18textureCoordinatesDv2_f)float2textureCoordinatesgenerated(15maskCoordinatesDv2_f)maskCoordinatesgenerated(10instanceIdj)uintinstanceIdair.vertex_inputair.location_indexfromPositiontoPositionair.bufferair.buffer_sizeair.readair.address_spaceair.struct_type_infofloattimepanfloat4x4viewMatrixmatrixshortparenttimeScaleModelmodelstextureTransitionMixwarpMixpinchMixdownsamplewidthheightsaturationwhiteScrimAlphablackScrimAlphaspectrumPowerair.arg_type_sizeair.arg_type_align_sizeUniformsuniformsair.vertex_idvertexIdair.arg_unusedair.instance_id
+SDK Versionwchar_sizeframe-pointerair.max_device_buffersair.max_constant_buffersair.max_threadgroup_buffersair.max_texturesair.max_read_write_texturesair.max_samplersApple metal version 32023.850 (metalfe-32023.850.8)Metalair.compile.denorms_disableair.compile.fast_math_enableair.compile.framebuffer_fetch_enableair.render_targetair.arg_type_namehalf4air.positionair.centerair.no_perspectivefloat4air.arg_namepositionair.arg_unusedair.fragment_inputgenerated(18textureCoordinatesDv2_f)air.perspectivefloat2textureCoordinatesgenerated(15maskCoordinatesDv2_f)maskCoordinatesgenerated(10instanceIdj)air.flatuintinstanceIdair.bufferair.buffer_sizeair.location_indexair.readair.address_spaceair.struct_type_infofloattimepanfloat4x4viewMatrixmatrixshortparenttimeScaleModelmodelstextureTransitionMixwarpMixpinchMixdownsamplewidthheightsaturationwhiteScrimAlphablackScrimAlphaspectrumPowerair.arg_type_sizeair.arg_type_align_sizeUniformsuniformsair.textureair.sampletexture2d<half, sample>textureair.sampler_state
+SDK Versionwchar_sizeframe-pointerair.max_device_buffersair.max_constant_buffersair.max_threadgroup_buffersair.max_texturesair.max_read_write_texturesair.max_samplersApple metal version 32023.850 (metalfe-32023.850.8)Metalair.compile.denorms_disableair.compile.fast_math_enableair.compile.framebuffer_fetch_enableair.render_targetair.arg_type_namehalf4air.positionair.centerair.no_perspectivefloat4air.arg_namepositionair.arg_unusedair.fragment_inputgenerated(18textureCoordinatesDv2_f)air.perspectivefloat2textureCoordinatesgenerated(15maskCoordinatesDv2_f)maskCoordinatesgenerated(10instanceIdj)air.flatuintinstanceIdair.bufferair.buffer_sizeair.location_indexair.readair.address_spaceair.struct_type_infofloattimepanfloat4x4viewMatrixmatrixshortparenttimeScaleModelmodelstextureTransitionMixwarpMixpinchMixdownsamplewidthheightsaturationwhiteScrimAlphablackScrimAlphaspectrumPowerair.arg_type_sizeair.arg_type_align_sizeUniformsuniformsair.textureair.sampletexture2d<half, sample>textureStextureDair.sampler_state&
+SDK Versionwchar_sizeframe-pointerair.max_device_buffersair.max_constant_buffersair.max_threadgroup_buffersair.max_texturesair.max_read_write_texturesair.max_samplersApple metal version 32023.850 (metalfe-32023.850.8)Metalair.compile.denorms_disableair.compile.fast_math_enableair.compile.framebuffer_fetch_enableair.render_targetair.arg_type_namehalf4air.positionair.centerair.no_perspectivefloat4air.arg_namepositionair.arg_unusedair.fragment_inputgenerated(18textureCoordinatesDv2_f)air.perspectivefloat2textureCoordinatesgenerated(15maskCoordinatesDv2_f)maskCoordinatesgenerated(10instanceIdj)air.flatuintinstanceIdair.bufferair.buffer_sizeair.location_indexair.readair.address_spaceair.struct_type_infofloattimepanfloat4x4viewMatrixmatrixshortparenttimeScaleModelmodelstextureTransitionMixwarpMixpinchMixdownsamplewidthheightsaturationwhiteScrimAlphablackScrimAlphaspectrumPowerair.arg_type_sizeair.arg_type_align_sizeUniformsuniformsfloat3basesecondarytertiarymixColorReplacementssourceColorsdestinationColorsair.textureair.sampletexture2d<half, sample>sourceair.sampler_state
+secondary
+short
+source
+sourceColors
+spectrumPower
+T`#
+tertiary
+texture
+texture2d<half, sample>
+textureCoordinates
+textureD
+textured_fragment
+textureS
+textureTransitionMix
+time
+timeScale
+toPosition
+TYPE
+u Ja(
+ua3$
+uint
+uniforms
+Uniforms
+UsA
+UUID
+V*`3T
+VATT>
+VATY
+VERS
+vertexId
+vH*,M
+viewMatrix
+warpMix
+wH*,M
+whiteScrimAlpha
+width
+y]Q 
+YOFFT
+zB'Nb

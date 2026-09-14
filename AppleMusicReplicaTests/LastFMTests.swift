@@ -1,0 +1,95 @@
+import XCTest
+@testable import AppleMusicReplica
+
+/// The two Last.fm regressions the code review found: transport garbage was
+/// classified as a permanent rejection (wiping the offline scrobble cache),
+/// and form values were encoded with a set that leaves `& = +` as delimiters.
+final class LastFMTests: XCTestCase {
+    // MARK: - FMResponse classification
+
+    private func error(in body: String) -> LastFMClient.LastFMError? {
+        FMResponse(data: Data(body.utf8)).error
+    }
+
+    func testHTMLOutagePageIsRetryable() {
+        let body = "<html><body><h1>502 Bad Gateway</h1></body></html>"
+        guard case .retryable = error(in: body) else {
+            return XCTFail("HTML outage page must be retryable, got \(String(describing: error(in: body)))")
+        }
+    }
+
+    func testEmptyBodyIsRetryable() {
+        guard case .retryable = error(in: "") else {
+            return XCTFail("Empty body must be retryable")
+        }
+    }
+
+    func testCaptivePortalIsRetryable() {
+        let body = "<!DOCTYPE html><title>Sign in to network</title>"
+        guard case .retryable = error(in: body) else {
+            return XCTFail("Captive portal HTML must be retryable")
+        }
+    }
+
+    func testStatusOKHasNoError() {
+        let body = #"<?xml version="1.0"?><lfm status="ok"><scrobbles accepted="1" ignored="0"/></lfm>"#
+        XCTAssertNil(error(in: body))
+    }
+
+    func testGenuineRejectionKeepsDropPath() {
+        let body = #"<?xml version="1.0"?><lfm status="failed"><error code="6">Invalid parameters</error></lfm>"#
+        if case .rejected(let code, _) = error(in: body) {
+            XCTAssertEqual(code, 6)
+        } else {
+            XCTFail("Real API error 6 must classify as rejected")
+        }
+    }
+
+    func testServiceOfflineIsRetryable() {
+        let body = #"<?xml version="1.0"?><lfm status="failed"><error code="11">Service offline</error></lfm>"#
+        guard case .retryable = error(in: body) else {
+            return XCTFail("Error 11 must be retryable")
+        }
+    }
+
+    func testTemporaryErrorIsRetryable() {
+        let body = #"<?xml version="1.0"?><lfm status="failed"><error code="16">Temporary error</error></lfm>"#
+        guard case .retryable = error(in: body) else {
+            return XCTFail("Error 16 must be retryable")
+        }
+    }
+
+    func testInvalidSession() {
+        let body = #"<?xml version="1.0"?><lfm status="failed"><error code="9">Invalid session key</error></lfm>"#
+        guard case .invalidSession = error(in: body) else {
+            return XCTFail("Error 9 must classify as invalid session")
+        }
+    }
+
+    // MARK: - Form encoding
+
+    /// application/x-www-form-urlencoded delimiters (& = +) and reserved
+    /// chars must be percent-encoded in VALUES; keys stay raw (artist[0]).
+    func testFormBodyEncodesDelimitersAndReservedCharacters() {
+        let params: [String: String] = [
+            "artist": "Earth, Wind & Fire",
+            "track": "Love = Love + More",
+            "artist[0]": "AC/DC",
+        ]
+        guard let data = LastFMClient.urlEncodedBody(for: params),
+              let body = String(data: data, encoding: .utf8) else {
+            return XCTFail("Body must encode")
+        }
+        // Parse the unordered body back into key → raw-value pairs.
+        var decoded: [String: String] = [:]
+        for pair in body.split(separator: "&") {
+            let parts = pair.split(separator: "=", maxSplits: 1)
+            guard parts.count == 2 else { return XCTFail("Malformed pair \(pair)") }
+            decoded[String(parts[0])] = String(parts[1])
+        }
+        XCTAssertEqual(decoded["artist"], "Earth%2C%20Wind%20%26%20Fire")
+        XCTAssertEqual(decoded["track"], "Love%20%3D%20Love%20%2B%20More")
+        XCTAssertEqual(decoded["artist[0]"], "AC%2FDC")
+        XCTAssertEqual(decoded.count, 3, "Delimiters inside values must not split parameters")
+    }
+}

@@ -1,0 +1,4 @@
+module LNSystemMarqueeLabel {
+umbrella header "/Users/ab/Projects/AppleMusicReplica/Packages/LNSystemMarqueeLabel/Sources/LNSystemMarqueeLabel/LNSystemMarqueeLabel.h"
+export *
+}

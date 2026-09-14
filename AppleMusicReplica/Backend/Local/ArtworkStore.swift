@@ -216,18 +216,16 @@ enum ArtworkStore {
     /// Single source of truth for how a track groups into an album — used by
     /// BOTH MediaLibrary's grid grouping AND the artwork slot keys, so cached
     /// covers always line up with what the grid shows. Albums are keyed by
-    /// (album artist, else track artist) + album title — never the title
-    /// alone — so two different artists' same-titled albums ("Greatest Hits")
-    /// don't merge into one. `nil` for untagged tracks, which keep per-song
-    /// artwork (and land in the grid's "Unknown Album" bucket).
+    /// ALBUM TITLE ALONE (trimmed + lowercased) — never artist. That way every
+    /// copy of an album, however its tracks are credited ("Artist", "Artist
+    /// feat. Guest", or a compilation with a different artist per song),
+    /// collapses into ONE album. `nil` for untagged tracks, which keep
+    /// per-song artwork (and land in the grid's "Unknown Album" bucket).
     static func albumKey(for item: MediaItem) -> String? {
         guard let album = item.albumTitle else { return nil }
         let title = album.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return nil }
-        let artist = (item.albumArtistName ?? item.artistName)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !artist.isEmpty else { return title.lowercased() }
-        return artist.lowercased() + "|" + title.lowercased()
+        return title.lowercased()
     }
 
     // MARK: - Artwork reconcile (one shared cover per album × disc)

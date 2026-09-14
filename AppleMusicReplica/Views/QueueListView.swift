@@ -31,6 +31,10 @@ struct QueueHeaderOverlay: View {
     let song: Song
     let artists: String
     let visible: Bool
+    /// Scroll-collapse state is owned UPSTREAM (NowPlayingView) so the album
+    /// art — which lives in NowPlayingView, not here — hides with the header
+    /// on scroll. The overlay's own header text/circles mirror it.
+    @Binding var collapsed: Bool
     /// Upcoming queue entries (AFTER the current track), in play order.
     var upNext: [MediaItem] = []
     /// Source label under "Continue Playing" ("From 16*29", …).
@@ -54,9 +58,6 @@ struct QueueHeaderOverlay: View {
     //   t=0.46 pills finish sliding up
     @State private var pillsShown = false
     @State private var textShown = false
-    /// Scroll-collapse: the compact header hides and the pills rise to the top
-    /// (set as soon as the list starts scrolling down).
-    @State private var collapsed = false
     /// Which list fills the slot below the pills.
     @State private var showingHistory = false
 
@@ -112,7 +113,13 @@ struct QueueHeaderOverlay: View {
             .opacity(visible ? 1 : 0)
             // slide UP into place (start below, rise to final position)
             .offset(y: visible ? 0 : 10)
-            .animation(visible ? .easeInOut(duration: 0.14).delay(0.26) : .easeInOut(duration: 0.18), value: visible)
+            // CHOREOGRAPHY: the compact header fades in at the top right after
+            // the original song/artist/2-dot row starts flying up + fading out.
+            // Delay 0.12: lands the text ~0.24s, right as the (spring) artwork
+            // settles into the header slot (~0.26s) — text never races the art.
+            .animation(visible
+                       ? .easeInOut(duration: 0.12).delay(0.12)
+                       : .easeOut(duration: 0.12), value: visible)
             // Scroll-collapse: this whole block (72pt + the pills' 15pt gap)
             // folds to nothing so the pills below land at the top (79).
             .opacity(collapsed ? 0 : 1)
@@ -134,9 +141,12 @@ struct QueueHeaderOverlay: View {
             .padding(.top, collapsed ? 0 : 15)
             .opacity(pillsShown ? 1 : 0)
             .offset(y: pillsShown ? 0 : 40) // slide up while fading in
-            // measured: first visible 0.12s after the tap, fade done ~0.40s,
-            // slide lands ~0.46s; on close they drop back with everything else
-            .animation(pillsShown ? .easeOut(duration: 0.28).delay(0.12) : .easeOut(duration: 0.2), value: pillsShown)
+            // CHOREOGRAPHY: pills fade in + slide up from the bottom, starting
+            // when the song/artist/2-dot row is ~50% faded out (~0.075s), and
+            // reaching their position as the art settles.
+            .animation(pillsShown
+                       ? .easeOut(duration: 0.18).delay(0.05)
+                       : .easeOut(duration: 0.16), value: pillsShown)
             .animation(.easeOut(duration: 0.2), value: collapsed)
 
             // --- below the pills: Continue Playing list, History, or the
@@ -163,18 +173,24 @@ struct QueueHeaderOverlay: View {
             }
             .opacity(textShown ? 1 : 0)
             .offset(y: textShown ? 0 : 40)
-            .animation(textShown ? .easeOut(duration: 0.28).delay(0.22) : .easeOut(duration: 0.2), value: textShown)
+            // CHOREOGRAPHY: the list (or no-queue text) fades in when the pills
+            // are ~50% faded in / 50% up (~0.14s into the transition).
+            .animation(textShown
+                       ? .easeOut(duration: 0.18).delay(0.14)
+                       : .easeOut(duration: 0.16), value: textShown)
             .animation(.easeInOut(duration: 0.18), value: showingHistory)
         }
         .padding(.top, 79) // header top at trace 237px / 3
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .allowsHitTesting(visible)
         .onChange(of: visible) { _, shown in
-            // timing lives in the per-element .animation modifiers above
+            // INSTANT TOGGLE: the queue button is a hard switch, so the overlay
+            // content snaps in/out with no fade. (The .animation(nil) modifiers
+            // above already suppress it; keep the state flips plain too.)
             pillsShown = shown
             textShown = shown
             if !shown {
-                withAnimation { collapsed = false }
+                collapsed = false
                 showingHistory = false
             }
         }

@@ -1,0 +1,47 @@
+# GOAL: 1:1 Apple Music Now-Playing animated blur backdrop (adaptive to album art)
+
+## What "done" means
+The replica's now-playing backdrop is visually indistinguishable from real Music.app on
+the iPhone 13: same blur, same muted color wash, same barely-visible rotation/drift
+movements, same crossfade on track change — all values taken from Apple's binary where
+decodable, A/B'd on-device where not.
+
+## Pipeline (built & installed via scripts/sign-install.sh; Debug + Release)
+- `AppleMusicReplica/Views/BackdropShaders.metal` + `BackdropEngine.swift`
+- 3 rotating layers of the blurred album art, per-layer MPS Gaussian, wash, linear
+  crossfade, vertical pan drift. Rendered by MTKView behind NowPlayingView (line ~528).
+- Build: `CONFIG=Debug scripts/sign-install.sh` (tmux!) → signs with MUMYA32UL3 dist
+  identity → installs to Adam's iPhone 13 (FF21BA15-09C3-540F-83CC-702FA21B0F90) →
+  launches. Console prints via `--console` → /tmp/amrbuild/consoleN.log.
+
+## DECODED FACTS (all verified in disasm — see re/SHADER_DECODED.md)
+- Wash: saturation **0.35**, whiteScrim **0.0**, blackScrim **0.25** (immediates @0x8b0a9c-0x8b0aac)
+- Wash math (shader, verbatim): darken blackScrim+layer*0.01 → contrast (1+0.07*white) → BT.709 sat
+- Layers: periods **152.75 / 180.0 / 288.0 s**, per-layer blur radii **25 / 24 / 26.25 pt**
+- Blur: **MPSImageGaussianBlur** (decoded class), downsample **4.0**, sigma = r*scale/4
+- Engine clock: +1/60 per frame; crossfade = linear mix (shader); pan = uv.y drift
+- Audio pulse: 1+0.35*mix(sx,sy,0.1)², sat boost 0.17*z (spectrumPower — not hooked yet)
+
+## Secondary goals (user directive)
+- Full functionality app: everything working, NO placeholders, all totally accurate to Apple.
+- Backlog: audit codebase for placeholders/stubs (grep TODO/placeholder/mock), inventory
+  non-functional features, fix one by one. AFTER backdrop is 1:1.
+
+## Milestones
+- [x] M1: Metal engine renders (fixed: dyld debug-dylib signing, gray-texture OOB, CI black)
+- [x] M2: Screen-aspect + aspect-correct rotation (no more stretch)
+- [x] M3: Decoded wash + per-layer MPS blur + exact periods — STABLE on device (ok(3) textures, no crash).
+- [ ] M4: Remaining driver params from binary: crossfade duration, pan amplitude/period,
+      layer quad scale (448-500pt entries) → replace approximations
+- [ ] M5: Visual parity pass vs real Music.app (side-by-side on device), tune remaining
+      ambiguities (zooms/weights) with user
+- [ ] M6 (stretch): audio spectrum hook (MPCAudioSpectrumObserver), pinch renderer mode
+
+## Progress log
+- 2025-09-13: M3 build (dbg-install9) was mid-flight when goal mode started → verify now.
+
+## Next step
+1. Placeholder audit for secondary goal (full functionality, no placeholders).
+2. M4 digs (lower priority): quad/model geometry (448pt entries), crossfade duration
+   (parked: current 0.5s inside est. range; needs user A/B anyway).
+3. When user returns: visual verdict on M3 build (consoleB: running ok(3)).

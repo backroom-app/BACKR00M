@@ -51,12 +51,19 @@ enum LibraryScanner {
         let urls = audioFiles(in: folder)
         let oldEntries = DatabaseStore.loadEntries()
 
+        // Modification times for the folder's current files (one stat each),
+        // then a pure diff — which rows to drop (file gone) and which files to
+        // parse (new, mtime-changed, or written by an older parser). The diff
+        // itself is `planScan`, kept free of I/O so the rules are testable.
+        var modifiedTimes: [String: TimeInterval] = [:]
+        for url in urls { modifiedTimes[url.path] = modificationDate(of: url) }
+        let plan = planScan(urls: urls, modifiedTimes: modifiedTimes, oldEntries: oldEntries)
+
         var changed = false
         var byPath: [String: DatabaseStore.StoredEntry] = oldEntries
-        var audioPaths = Set(urls.map(\.path))
 
         // 1) Drop database rows whose file no longer exists.
-        for path in oldEntries.keys where !audioPaths.contains(path) {
+        for path in plan.removedPaths {
             byPath.removeValue(forKey: path)
             changed = true
         }
@@ -65,18 +72,7 @@ enum LibraryScanner {
         // worker pool, so even a full re-parse (first launch after a wipe,
         // parser-version bump, repaired DB) finishes in seconds instead of
         // minutes. Untouched files skip without a single AVFoundation read.
-        var toParse: [(url: URL, modified: TimeInterval)] = []
-        toParse.reserveCapacity(urls.count)
-        for url in urls {
-            let path = url.path
-            let modified = modificationDate(of: url)
-            if let entry = oldEntries[path],
-               entry.version == DatabaseStore.databaseVersion,
-               entry.modified == modified {
-                continue // untouched + current parser → reuse cached metadata
-            }
-            toParse.append((url, modified))
-        }
+        let toParse = plan.toParse
         let parsed: [String: MediaItem] = await withTaskGroup(
             of: TrackParseResult.self,
             returning: [String: MediaItem].self
@@ -86,7 +82,7 @@ enum LibraryScanner {
             let workers = min(max(1, toParse.count), 6)
             for _ in 0..<workers {
                 guard let next = iterator.next() else { break }
-                let url = next.url, path = url.path
+                let url = next, path = url.path
                 group.addTask {
                     let track = try? await track(for: url,
                                                  fallbackTitle: url.deletingPathExtension().lastPathComponent)
@@ -105,7 +101,7 @@ enum LibraryScanner {
                     }
                 }
                 if let next = iterator.next() {
-                    let url = next.url, path = url.path
+                    let url = next, path = url.path
                     group.addTask {
                         let track = try? await track(for: url,
                                                      fallbackTitle: url.deletingPathExtension().lastPathComponent)
@@ -116,11 +112,8 @@ enum LibraryScanner {
             if !ready.isEmpty { await onProgress(ready) }
             return results
         }
-        var modifiedByPath: [String: TimeInterval] = [:]
-        modifiedByPath.reserveCapacity(toParse.count)
-        for item in toParse { modifiedByPath[item.url.path] = item.modified }
         for (path, track) in parsed {
-            byPath[path] = DatabaseStore.StoredEntry(modified: modifiedByPath[path] ?? 0,
+            byPath[path] = DatabaseStore.StoredEntry(modified: modifiedTimes[path] ?? 0,
                                                      item: track,
                                                      version: DatabaseStore.databaseVersion)
             changed = true
@@ -144,6 +137,41 @@ enum LibraryScanner {
             }
         }
         return byPath.values.map(\.item)
+    }
+
+    // MARK: - Diff planning
+
+    /// What a scan must do, decided WITHOUT touching the filesystem beyond the
+    /// caller-supplied state — pure enough to unit-test the skip/reparse/drop
+    /// rules (the review-flagged behaviors): an unchanged file with a current
+    /// parser version is skipped, an mtime change or parser bump re-parses,
+    /// and a file that vanished drops its row. `modifiedTimes` maps each
+    /// current file's path to its content modification time.
+    struct ScanPlan: Equatable, Sendable {
+        /// New or changed files to parse (folder order preserved).
+        let toParse: [URL]
+        /// Database row paths whose audio file no longer exists.
+        let removedPaths: [String]
+    }
+
+    static func planScan(urls: [URL],
+                         modifiedTimes: [String: TimeInterval],
+                         oldEntries: [String: DatabaseStore.StoredEntry]) -> ScanPlan {
+        let audioPaths = Set(urls.map(\.path))
+        let removedPaths = oldEntries.keys
+            .filter { !audioPaths.contains($0) }
+            .sorted()
+        let toParse = urls.filter { url in
+            let path = url.path
+            guard let entry = oldEntries[path] else { return true }
+            let modified = modifiedTimes[path] ?? 0
+            if entry.version == DatabaseStore.databaseVersion,
+               entry.modified == modified {
+                return false // untouched + current parser → reuse cached row
+            }
+            return true
+        }
+        return ScanPlan(toParse: toParse, removedPaths: removedPaths)
     }
 
     // MARK: - Folder visibility

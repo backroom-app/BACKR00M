@@ -546,10 +546,38 @@ final class ModuleEngine {
             ?? dict["artwork"] as? String
             ?? dict["image"] as? String
             ?? dict["thumbnail"] as? String
-        let artwork = artworkString.flatMap { URL(string: $0) }
+        let artwork = artworkString.flatMap { Self.upscaledArtworkURL(from: $0) }
         return ModuleTrack(id: id, title: title, artistName: artist,
                            albumTitle: album, albumArtistName: albumArtist,
                            duration: seconds, artworkURL: artwork)
+    }
+
+    /// YouTube Music Direct returns w60/w120 googleusercontent thumbs
+    /// (60pt is visibly blurry on a 390pt phone). The same CDN serves
+    /// w544 for free — verified 200 with identical path — so rewrite here
+    /// once so every UI (list + Now Playing + lock screen) gets the
+    /// high-res without touching each module's JS. Also upscales
+    /// i.ytimg.com hqdefault -> maxresdefault.
+    private static func upscaledArtworkURL(from string: String) -> URL? {
+        var s = string.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !s.isEmpty else { return nil }
+        if s.contains("googleusercontent.com") {
+            // yt3: ...=w60-h60-l90-rj or =w120-h120-l90-rj -> =w544-h544-l90-rj
+            s = s.replacingOccurrences(of: #"=w\d+-h\d+"#, with: "=w544-h544", options: .regularExpression)
+            s = s.replacingOccurrences(of: #"=s\d+"#, with: "=s544", options: .regularExpression)
+            // bare w60 / w120 query fragment fallback
+            s = s.replacingOccurrences(of: "w60-h60", with: "w544-h544")
+            s = s.replacingOccurrences(of: "w120-h120", with: "w544-h544")
+        }
+        if s.contains("ytimg.com") || s.contains("i.ytimg") {
+            s = s.replacingOccurrences(of: "hqdefault", with: "maxresdefault")
+            s = s.replacingOccurrences(of: "mqdefault", with: "maxresdefault")
+            // keep sddefault as-is if maxres 404s — but try maxres first
+            if s.contains("maxresdefault") == false, s.contains("sddefault") {
+                s = s.replacingOccurrences(of: "sddefault", with: "maxresdefault")
+            }
+        }
+        return URL(string: s)
     }
 
     private static func stringArray(_ value: JSValue?) -> [String] {

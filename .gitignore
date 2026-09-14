@@ -1,22 +1,9 @@
-# macOS
+reverse/
+*.ipsw
+re/fw-disasm.txt
+re/music-disasm.txt
+re/fw-fixups.txt
+re/fw-objc.txt
+re/objc-dump.txt
+*.aec
 .DS_Store
-
-# Xcode user-specific state (never commit)
-xcuserdata/
-*.xcuserstate
-*.xcscmblueprint
-
-# Build artifacts
-DerivedData/
-build/
-*.build/
-
-# Swift Package Manager
-.swiftpm/
-.build/
-
-# Xcode schemes (keep shared ones, ignore backups)
-*.xcscheme.bak
-
-# CocoaPods
-Pods/
