@@ -280,8 +280,13 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         if size.width > 0, size.height > 0 {
             lock.lock()
             viewAspect = Float(size.width / size.height)
-            drawableW = max(64, Int(size.width) / 4)   // Apple: downsample = 4.0
-            drawableH = max(64, Int(size.height) / 4)
+            // USER-CALIBRATED raster: Apple's "more solid" field requires the
+            // blur to integrate the WHOLE artwork (uniforms.downsample 4.0 is
+            // the shader-side label; the homogenization comes from the raster
+            // being tiny relative to the blur kernel). /16 -> ~74x160px with
+            // sigma 75px = fully equalized mean color, whisper of structure.
+            drawableW = max(48, Int(size.width) / 16)
+            drawableH = max(48, Int(size.height) / 16)
             lock.unlock()
         }
     }
