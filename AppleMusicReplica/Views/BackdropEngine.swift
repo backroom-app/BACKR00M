@@ -67,6 +67,8 @@ private struct BackdropUniforms {
     var layerWeight: SIMD4<Float> = .zero
     var aspect: Float = 0.4621
     var addMode: Float = 0
+    var pinchMix: Float = 0
+    var pinchRect: SIMD4<Float> = SIMD4(0, 0.2536, 0.6393, 0.2954) // traced 249.33pt art
 }
 
 /// Draws the backdrop into an MTKView: three rotating washed layers of the
@@ -92,6 +94,9 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     private var envelope: AudioEnvelope?
     private var playbackT: Double = 0
     private var playbackActive = false
+    private var pinchMix: Float = 0
+    private var pinchTarget: Float = 0
+    private var pinchPipeline: MTLRenderPipelineState?
     private var texOld: [MTLTexture] = []
 
     private let textureStore = BackdropTextureStore()
@@ -115,6 +120,23 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         pipe.colorAttachments[0].pixelFormat = view.colorPixelFormat
         do { pipeline = try device.makeRenderPipelineState(descriptor: pipe) }
         catch { return nil }
+
+        // Decoded pinch pass: same vertex, mask fragment, premultiplied-alpha
+        // blending (out = (rgb*(1-m), 1-m) -> blend ONE, 1-srcA).
+        if let pfrag = library.makeFunction(name: "backdropMaskPinchFragment") {
+            let ppipe = MTLRenderPipelineDescriptor()
+            ppipe.vertexFunction = vert
+            ppipe.fragmentFunction = pfrag
+            ppipe.colorAttachments[0].pixelFormat = view.colorPixelFormat
+            ppipe.colorAttachments[0].isBlendingEnabled = true
+            ppipe.colorAttachments[0].rgbBlendOperation = .add
+            ppipe.colorAttachments[0].sourceRGBBlendFactor = .one
+            ppipe.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
+            ppipe.colorAttachments[0].alphaBlendOperation = .add
+            ppipe.colorAttachments[0].sourceAlphaBlendFactor = .one
+            ppipe.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
+            pinchPipeline = try? device.makeRenderPipelineState(descriptor: ppipe)
+        }
 
         let smp = MTLSamplerDescriptor()
         smp.minFilter = .linear
@@ -168,6 +190,15 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         lock.lock()
         playbackT = time
         playbackActive = playing
+        lock.unlock()
+    }
+
+    /// Decoded pinch pass driver (pinch_vertex / mask_pinch_fragment).
+    /// Sets the TARGET; draw() eases pinchMix toward it (smooth engage +
+    /// spring-back on release).
+    func setPinchTarget(_ v: Float) {
+        lock.lock()
+        pinchTarget = max(0, min(1, v))
         lock.unlock()
     }
 
@@ -288,6 +319,8 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                               w.count > 1 ? w[1] : 0.3,
                               w.count > 2 ? w[2] : 0.2, 0)
         u.addMode = BackdropTuning.additiveComposite ? 1 : 0
+        pinchMix += (pinchTarget - pinchMix) * 0.25
+        u.pinchMix = pinchMix
         u.aspect = viewAspect
         let new = texNew.isEmpty ? [grayTexture, grayTexture, grayTexture] : texNew
         let old = texOld.isEmpty ? [grayTexture, grayTexture, grayTexture] : texOld
@@ -310,6 +343,15 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                                  length: MemoryLayout<BackdropUniforms>.stride,
                                  index: 0)
         encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+
+        // Decoded pinch pass (skipped at rest — PinchRenderer draws only while
+        // pinching; the lobed mask otherwise would show at pinchMix 0).
+        if u.pinchMix > 0.001, let pinchPipeline,
+           let art = texNew.first ?? texOld.first {
+            encoder.setRenderPipelineState(pinchPipeline)
+            encoder.setFragmentTexture(art, index: 0)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        }
         encoder.endEncoding()
         if let drawable = view.currentDrawable {
             commandBuffer.present(drawable)
@@ -369,6 +411,7 @@ struct AppleBackdropView: UIViewRepresentable {
             context.coordinator.artworkChanged(url: artworkURL, fallback: fallbackName)
             context.coordinator.playbackChanged(fileURL: audioFileURL,
                                                 isPlaying: isPlaying, time: playbackTime)
+            context.coordinator.installPinchGesture(on: view)
         } else {
             print("[BD] renderer init FAILED")
             // DIAGNOSTIC: red view = renderer init failed (Metal library/pipeline).
@@ -441,6 +484,26 @@ struct AppleBackdropView: UIViewRepresentable {
                 }
             }
         }
+
+        /// Pinch on the backdrop area drives the decoded pinch pass. (Apple's
+        /// gesture lives app-side on the artwork; ours starts on the backdrop
+        /// view itself — documented deviation, visual is verbatim.)
+        func installPinchGesture(on view: MTKView) {
+            guard pinchGestureInstalled == false else { return }
+            pinchGestureInstalled = true
+            let rec = UIPinchGestureRecognizer(target: self, action: #selector(onPinch(_:)))
+            view.addGestureRecognizer(rec)
+        }
+        @objc func onPinch(_ g: UIPinchGestureRecognizer) {
+            switch g.state {
+            case .began, .changed:
+                renderer?.setPinchTarget(Float(max(0, (g.scale - 1) * 0.8)))
+            case .ended, .cancelled:
+                renderer?.setPinchTarget(0)
+            default: break
+            }
+        }
+        private var pinchGestureInstalled = false
 
         private static func sameCoverContent(_ a: String, _ b: String) async -> Bool {
             guard a.hasPrefix("file://"), b.hasPrefix("file://"),

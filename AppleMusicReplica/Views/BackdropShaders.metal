@@ -32,6 +32,8 @@ struct BackdropUniforms {
     float4 layerWeight;    // composite weight per layer
     float  aspect;         // screen width/height: keeps rotation circular
     float  addMode;        // 1 = additive composition (sum + clamp)
+    float  pinchMix;       // 0 = pinch pass off; 1 = fully pinched (decoded driver)
+    float4 pinchRect;      // warp target rect (ndc: xy center, zw half-size)
 };
 
 struct VertOut {
@@ -156,9 +158,23 @@ fragment float4 backdropMaskPinchFragment(VertOut in [[stage_in]],
                                           constant BackdropUniforms &u [[buffer(0)]],
                                           texture2d<float> tex [[texture(0)]]) {
     constexpr sampler s(mip_filter::linear);
-    float4 c = tex.sample(s, in.uv);
+    // pinch_vertex decoded: quad pos = mix(s*(p-0.5), warpTarget, pinchMix),
+    // s = 2.5 - 0.5*pinchMix; uv passes through; mask stays screen-anchored.
+    // Fullscreen-quad equivalent: invert the morph per pixel to get the
+    // pre-morph uv that lands on this screen point.
+    float pinch = saturate(u.pinchMix);
+    float2 ndc = in.uv * 2.0 - 1.0;
+    float sScale = 2.5 - 0.5 * pinch;
+    float2 fromZoom = ndc / sScale + 0.5;                       // pinchMix=0 branch
+    float2 rel = (ndc - u.pinchRect.xy) / max(u.pinchRect.zw, 1e-4);
+    float2 fromTarget = rel * 0.5 + 0.5;                        // pinchMix=1 branch
+    // linear mix in vertex space inverts to the same linear mix in uv space
+    float2 uvPre = mix(fromZoom, fromTarget, pinch);
+    // outside the quad after morph -> clip via the mask path (sample clamped)
+    uvPre = clamp(uvPre, float2(0.0), float2(1.0));
+    float4 c = tex.sample(s, uvPre);
     float3 rgb = (1.0 / max(c.a, 1e-5)) * c.rgb;           // unpremultiply
     rgb = mix(rgb, float3(1.0), u.whiteScrim);
     float m = backdropPinchMask(in.uv, u.time, u.aspect);
-    return float4(rgb * (1.0 - m), 1.0 - m);
+    return float4(rgb * (1.0 - m), 1.0 - m);   // premultiplied -> blend ONE, 1-srcA
 }
