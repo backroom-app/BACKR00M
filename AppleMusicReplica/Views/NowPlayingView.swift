@@ -14,8 +14,6 @@ struct NowPlayingView: View {
     /// Local audio file of the playing track — powers the backdrop's decoded
     /// audio pulse (real band-energy envelope, sampled at the playhead).
     var audioFileURL: URL? = nil
-    var isPlaying: Bool = true
-    var playbackTime: Double = 0
     /// Live backend state + controls (PlaybackCoordinator) — the traced
     /// screen no longer owns an ObservableObject.
     var isPlaying = true

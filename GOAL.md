@@ -41,9 +41,16 @@ decodable, A/B'd on-device where not.
       layer quad scale (448-500pt entries) → replace approximations
 - [ ] M5: Visual parity pass vs real Music.app (side-by-side on device), tune remaining
       ambiguities (zooms/weights) with user
-- [ ] M6 (stretch): audio spectrum hook (MPCAudioSpectrumObserver), pinch renderer mode
+- [x] M6a: audio pulse — REAL band-energy envelope per track (AudioEnvelope.swift: AVAudioFile
+  + one-pole ladder 120/500/2000Hz, RMS @10Hz, peak-normalized), sampled at the playhead by
+  the renderer clock (sync'd from SwiftUI updates); drives decoded pulse + saturation lift.
+- [ ] M6b (stretch): pinch renderer mode
 
-## Progress log
+## Progress log (latest at bottom)
+- AUDIO PULSE SHIPPED (commit 1cfee63): NowPlayingView passes currentTrack.source file URL
+  + isPlaying + currentTime -> AnimatedArtworkBackground -> AppleBackdropView -> coordinator
+  playbackChanged() -> renderer.syncPlayback/setAudioEnvelope. AVPlayer can't be tapped, so
+  the envelope is extracted from the audio file itself — real dynamics, no placeholders.
 - M3 stable on device (ok(3) textures, no crash) — consoleB.
 - Crossfade CONFIRMED decoded: linear, mix += 2*dt/1.0 → 0.5s (fw 0x8c11a8-0x8c11d8, tuple field4 = 1.0).
 - downsample=4.0 re-confirmed @0x8c1230 (str to uniforms 0x14c).
