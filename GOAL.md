@@ -105,6 +105,34 @@ decodable, A/B'd on-device where not.
     "install-meas2" (square /8 raster ~148px, sigma ratio 0.4, fade in fragment).
   * User to verify against Apple on the same album.
 
+- OPEN (latest verdict): "apple's is more colorful" than our sat-0.65 build. The decode's
+  one ambiguous label is the saturation SEMANTIC (formula decoded: BT.709 matrix; constant
+  0.35 in the label-ambiguous config tuple). NEXT STEP (surgical, measured): user provides
+  TWO screenshots of the SAME album — Apple's and ours — measure both fields, adjust
+  saturation (likely 0.8+) and/or blur ratio (less homogenization = more local hue) until
+  the two fields' RGB stats match. Also untested: additiveComposite toggle.
+
+## WHERE WE ARE (full state, 2026-09-14)
+- ENGINE: complete Metal port of ShaderFallbackKit's backdrop, decoded from the Music 26.1
+  metallib (AIR dump: re/metallib-disasm.txt; notes: re/SHADER_DECODED.md):
+  3 rotating layers (152.75/180/288s), per-layer blur (25/24/26.25, unit ambiguous),
+  wash = blackScrim+layer*0.01 -> contrast(1+0.07*white) -> BT.709 sat + spectrum boost,
+  linear track-change crossfade, vertical pan drift, pinch pass FULLY decoded + ported
+  (6-lobe smooth-min mask, 2.5x->target morph, premultiplied reveal, UIPinch driver).
+- AUDIO PULSE: real per-track band-energy envelope (AudioEnvelope.swift: AVAudioFile +
+  one-pole ladder 120/500/2000Hz, RMS @10Hz, peak-normalized, cached) sampled at the
+  playhead; drives decoded pulse 1+0.35*mix(sx,sy,0.1)^2 and 0.17*z saturation lift.
+- CALIBRATION (Bankroll screenshot, measured): square /8 raster (~148px, whole cover),
+  blur sigma ratio 0.4, sat 0.65, black 0.25 + white 0.25, bottom fade
+  0.70+0.30*(1-smoothstep(0.45,0.95,sd)) — all fitted to the apple/sim ratio curve.
+- FIXED: stale art/backdrop on skip (ArtworkView .id(url) remount + backdrop
+  out-of-order decode guard), MPS zero-pad black (edgeMode .clamp), Metal toolchain
+  reinstalled via xcodebuild -downloadComponent MetalToolchain.
+- BUILD/INSTALL: CONFIG=Debug scripts/sign-install.sh, device FF21BA15-09C3-540F-83CC-
+  702FA21B0F90, bundle app.snow3181.lion5881. All committed; tree clean.
+- BLOCKED/UNPROBED: exact blend-mode constants (needs the Music binary), pinch gesture
+  app-side semantics, saturation label ground truth (user measurement loop open).
+
 ## MORNING A/B RUNBOOK (each = edit + commit + build + relaunch, ~2min)
 Base command after every flip: `CONFIG=Debug scripts/sign-install.sh` then relaunch:
 `xcrun devicectl device process launch --device FF21BA15-09C3-540F-83CC-702FA21B0F90 --terminate-existing app.snow3181.lion5881`
