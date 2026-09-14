@@ -21,8 +21,14 @@ enum BackdropTuning {
     // Wash seeds (candidates 0.35/0.25/0.2 from the config table; final values
     // by A/B against the real app).
     nonisolated(unsafe) static var saturation: Float = 0.35  // DECODED 0x3EB33333 @0x8b0a9c
-    nonisolated(unsafe) static var whiteScrim: Float = 0.0  // DECODED movi d1,#0 @0x8b0aa8
-    nonisolated(unsafe) static var blackScrim: Float = 0.25  // DECODED fmov s2,#0.25 @0x8b0aac
+    // Tuple (0.35, 0.0, 0.25, 1.0) @0x8b0a9c-b0: field order to uniforms is not
+    // pinned by the reader (self-copying animation fns). Two readings:
+    //   B: (sat, black=0.0, white=0.25) -> no darkening, slight contrast  [default]
+    //   A: (sat, white=0.0, black=0.25) -> 25% darken                     [toggle]
+    // B matches the real app's luminous (not darkened) field + pinch's white use.
+    nonisolated(unsafe) static var whiteScrim: Float = 0.25
+    nonisolated(unsafe) static var blackScrim: Float = 0.0
+    nonisolated(unsafe) static var useSwappedWashReading: Bool = false  // true = reading A
     // RE'd exact: engine clock advances 1/60 per frame; textures pre-shrunk 4x.
     nonisolated(unsafe) static var fixedDt: Double = 1.0 / 60.0
     nonisolated(unsafe) static var downsample: Float = 4.0
@@ -231,8 +237,13 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             sin(Float(engineTime) * 2 * .pi / BackdropTuning.panPeriod))
         u.transition = transition
         u.saturation = BackdropTuning.saturation
-        u.whiteScrim = BackdropTuning.whiteScrim
-        u.blackScrim = BackdropTuning.blackScrim
+        if BackdropTuning.useSwappedWashReading {
+            u.whiteScrim = 0.0
+            u.blackScrim = 0.25
+        } else {
+            u.whiteScrim = BackdropTuning.whiteScrim
+            u.blackScrim = BackdropTuning.blackScrim
+        }
         u.spectrum = BackdropTuning.spectrumPower
         let periods = BackdropTuning.layerPeriods
         let zooms = BackdropTuning.layerZooms
