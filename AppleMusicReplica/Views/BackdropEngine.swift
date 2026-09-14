@@ -249,13 +249,19 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         }
         guard let cmd = queue.makeCommandBuffer() else { return nil }
         var outs: [MTLTexture] = []
-        for radius in BackdropTuning.layerBlurRadii {
+        // Zoom-aware sigma: the shader samples each texture through a 1/zoom
+        // window, which shrinks apparent blur by the zoom factor. Bake the
+        // zoom in so the ON-SCREEN radius equals the decoded 25/24/26.25pt
+        // (Apple bakes blur into geometry at true screen scale).
+        let zooms = BackdropTuning.layerZooms
+        for (idx, radius) in BackdropTuning.layerBlurRadii.enumerated() {
+            let zoom = zooms.count > idx ? zooms[idx] : 2.0
             let ddesc = MTLTextureDescriptor.texture2DDescriptor(
                 pixelFormat: .rgba8Unorm, width: w, height: h, mipmapped: false)
             ddesc.usage = [.shaderRead, .shaderWrite]
             ddesc.storageMode = .private
             guard let dst = device.makeTexture(descriptor: ddesc) else { return nil }
-            let sigma = Float(radius) * displayScale / 4.0
+            let sigma = Float(radius) * Float(zoom) * displayScale / 4.0
             let mps = MPSImageGaussianBlur(device: device, sigma: sigma)
             mps.encode(commandBuffer: cmd, sourceTexture: src, destinationTexture: dst)
             outs.append(dst)
