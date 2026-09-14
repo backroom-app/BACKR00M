@@ -84,6 +84,14 @@ decodable, A/B'd on-device where not.
   Installed + launched (phone unlocked, console captured). SATURATION/SCRIMS WERE
   NOT the issue (0.35/0.25 are Apple's exact constants). Await verdict on blur fix.
 
+- ZOOM ROOT CAUSE (second live verdict round): the original layerZooms 1.9-2.2 sampled
+  only the central ~half of the screen-aspect raster -> local hue patches = "too
+  colorful". Apple's 448pt quad shows ~the whole texture -> rotational average = one
+  solid adaptive color. New zooms 1.25/1.35/1.45 + sigma reverted to radius*scale/4
+  (the earlier zoom-mult "fix" was the wrong direction — caught before user tested it).
+  Installed + launched ("Launched application"). Awaiting verdict; next lever if too
+  flat: widen zoom spread.
+
 ## MORNING A/B RUNBOOK (each = edit + commit + build + relaunch, ~2min)
 Base command after every flip: `CONFIG=Debug scripts/sign-install.sh` then relaunch:
 `xcrun devicectl device process launch --device FF21BA15-09C3-540F-83CC-702FA21B0F90 --terminate-existing app.snow3181.lion5881`
