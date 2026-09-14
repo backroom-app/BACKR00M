@@ -266,11 +266,11 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             ddesc.usage = [.shaderRead, .shaderWrite]
             ddesc.storageMode = .private
             guard let dst = device.makeTexture(descriptor: ddesc) else { return nil }
-            // USER-CALIBRATED: the decoded radius/unit is the one label the
-            // metallib cannot pin (raster size unknown). Empirically the field
-            // must read as ONE solid adaptive color -> sigma = radius pt at
-            // FULL raster scale (4x the /downsample reading).
-            let sigma = Float(radius) * displayScale
+            // MEASURED calibration (Bankroll screenshot fit): sigma/raster
+            // ratio ~0.4 homogenizes like the real field (local std ~0.1-2)
+            // while keeping the artwork's warm mean. sigma = radius*scale*0.8
+            // on the /8 square raster (~148px).
+            let sigma = Float(radius) * displayScale * 0.8
             let mps = MPSImageGaussianBlur(device: device, sigma: sigma)
             mps.edgeMode = .clamp   // zero-pad outside edges darkened the field
             mps.encode(commandBuffer: cmd, sourceTexture: src, destinationTexture: dst)
@@ -287,11 +287,11 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         if size.width > 0, size.height > 0 {
             lock.lock()
             viewAspect = Float(size.width / size.height)
-            // USER-CALIBRATED raster: Apple's "more solid" field requires the
-            // blur to integrate the WHOLE artwork. /8 (~148x319) + edge-clamp:
-            // strongly homogenized mean color without MPS zero-pad black.
-            drawableW = max(48, Int(size.width) / 8)
-            drawableH = max(48, Int(size.height) / 8)
+            // MEASURED raster: SQUARE (whole cover — no side-crop keeps the
+            // field warm like Apple's 448pt quad), /8 (~148px) + edge-clamp.
+            let side = max(48, Int(size.width) / 8)
+            drawableW = side
+            drawableH = side
             lock.unlock()
         }
     }
