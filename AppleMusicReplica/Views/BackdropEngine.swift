@@ -81,6 +81,9 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     private var engineTime: Double = 0
     private var transition: Float = 1
     private var texNew: [MTLTexture] = []
+    private var envelope: AudioEnvelope?
+    private var playbackT: Double = 0
+    private var playbackActive = false
     private var texOld: [MTLTexture] = []
 
     private let textureStore = BackdropTextureStore()
@@ -142,6 +145,22 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             if let texs { self.textureStore.store(texs, for: key) }
             self.swapTextures(new: texs ?? [self.grayTexture, self.grayTexture, self.grayTexture])
         }
+    }
+
+    /// Real-track spectrum source for the decoded pulse/saturation hooks.
+    func setAudioEnvelope(_ e: AudioEnvelope?) {
+        lock.lock()
+        envelope = e
+        lock.unlock()
+    }
+
+    /// Playback clock sync from the coordinator (snaps on seeks/track change;
+    /// per-frame advance keeps it smooth between SwiftUI updates).
+    func syncPlayback(playing: Bool, time: Double) {
+        lock.lock()
+        playbackT = time
+        playbackActive = playing
+        lock.unlock()
     }
 
     private func swapTextures(new: [MTLTexture]) {
@@ -244,7 +263,8 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             u.whiteScrim = BackdropTuning.whiteScrim
             u.blackScrim = BackdropTuning.blackScrim
         }
-        u.spectrum = BackdropTuning.spectrumPower
+        if playbackActive { playbackT += BackdropTuning.fixedDt }
+        u.spectrum = envelope?.powers(at: playbackT) ?? BackdropTuning.spectrumPower
         let periods = BackdropTuning.layerPeriods
         let zooms = BackdropTuning.layerZooms
         let weights = BackdropTuning.layerWeights
@@ -317,6 +337,9 @@ final class BackdropTextureStore: @unchecked Sendable {
 struct AppleBackdropView: UIViewRepresentable {
     let artworkURL: URL?
     var fallbackName: String = ""
+    var audioFileURL: URL? = nil
+    var isPlaying: Bool = true
+    var playbackTime: Double = 0
 
     func makeUIView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice())
@@ -333,6 +356,8 @@ struct AppleBackdropView: UIViewRepresentable {
             context.coordinator.renderer = renderer
             view.delegate = renderer
             context.coordinator.artworkChanged(url: artworkURL, fallback: fallbackName)
+            context.coordinator.playbackChanged(fileURL: audioFileURL,
+                                                isPlaying: isPlaying, time: playbackTime)
         } else {
             print("[BD] renderer init FAILED")
             // DIAGNOSTIC: red view = renderer init failed (Metal library/pipeline).
@@ -345,6 +370,8 @@ struct AppleBackdropView: UIViewRepresentable {
     func updateUIView(_ view: MTKView, context: Context) {
         guard context.coordinator.renderer != nil else { return }
         context.coordinator.artworkChanged(url: artworkURL, fallback: fallbackName)
+        context.coordinator.playbackChanged(fileURL: audioFileURL,
+                                            isPlaying: isPlaying, time: playbackTime)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -353,6 +380,7 @@ struct AppleBackdropView: UIViewRepresentable {
     final class Coordinator {
         var renderer: BackdropRenderer?
         private var currentKey = ""
+        private var currentAudioURL: URL? = nil
 
         func artworkChanged(url: URL?, fallback: String) {
             let key = url?.absoluteString ?? fallback
@@ -385,6 +413,22 @@ struct AppleBackdropView: UIViewRepresentable {
                 return await ArtworkLoader.uiImage(from: url)
             }
             return nil
+        }
+
+        func playbackChanged(fileURL: URL?, isPlaying: Bool, time: Double) {
+            guard let renderer else { return }
+            renderer.syncPlayback(playing: isPlaying, time: time)
+            if fileURL != currentAudioURL {
+                currentAudioURL = fileURL
+                guard let fileURL else {
+                    renderer.setAudioEnvelope(nil)
+                    return
+                }
+                Task {
+                    let env = await AudioEnvelope.load(url: fileURL)
+                    renderer.setAudioEnvelope(env)
+                }
+            }
         }
 
         private static func sameCoverContent(_ a: String, _ b: String) async -> Bool {

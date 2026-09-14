@@ -11,6 +11,11 @@ struct NowPlayingView: View {
     let artists: String
     /// Real cover art (local file URL or catalog URL); nil = bundled asset.
     var artworkURL: URL? = nil
+    /// Local audio file of the playing track — powers the backdrop's decoded
+    /// audio pulse (real band-energy envelope, sampled at the playhead).
+    var audioFileURL: URL? = nil
+    var isPlaying: Bool = true
+    var playbackTime: Double = 0
     /// Live backend state + controls (PlaybackCoordinator) — the traced
     /// screen no longer owns an ObservableObject.
     var isPlaying = true
@@ -36,6 +41,11 @@ struct NowPlayingView: View {
     var currentTrack: MediaItem? = nil
     /// Live playback position / length (updated by the player's tick).
     var currentTime: TimeInterval = 0
+    /// Local audio file behind the playing track (nil for catalog/module).
+    var backdropAudioURL: URL? {
+        if case .localFile(let url) = currentTrack?.source { return url }
+        return nil
+    }
     var duration: TimeInterval = 0
     /// Called when the user releases a scrub — receives the whole-second
     /// (snapped) target time so the player lands on the 1-second grid.
@@ -525,7 +535,12 @@ struct NowPlayingView: View {
         // already smooths its colors; the wash (saturation/brightness/veil)
         // keeps it looking like Apple's muted field.
         .background {
-            AnimatedArtworkBackground(artworkURL: artworkURL, fallbackName: "CoverArt")
+            AnimatedArtworkBackground(
+                artworkURL: artworkURL,
+                fallbackName: "CoverArt",
+                audioFileURL: backdropAudioURL,
+                isPlaying: isPlaying,
+                playbackTime: currentTime)
                 .ignoresSafeArea()
         }
         // The deterministic skip drag lives on a transparent landmark view
@@ -948,9 +963,19 @@ struct AnimatedArtworkBackground: View {
     /// Real cover art; nil falls back to `fallbackName` (bundled asset).
     let artworkURL: URL?
     var fallbackName: String = ""
+    /// Local audio file of the playing track (decoded audio pulse source).
+    var audioFileURL: URL? = nil
+    var isPlaying: Bool = true
+    var playbackTime: Double = 0
 
     var body: some View {
-        AppleBackdropView(artworkURL: artworkURL, fallbackName: fallbackName)
-            .ignoresSafeArea()
+        AppleBackdropView(
+            artworkURL: artworkURL,
+            fallbackName: fallbackName,
+            audioFileURL: audioFileURL,
+            isPlaying: isPlaying,
+            playbackTime: playbackTime
+        )
+        .ignoresSafeArea()
     }
 }
