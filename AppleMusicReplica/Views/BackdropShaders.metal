@@ -31,6 +31,7 @@ struct BackdropUniforms {
     float4 layerZoom;      // coverage zoom per layer
     float4 layerWeight;    // composite weight per layer
     float  aspect;         // screen width/height: keeps rotation circular
+    float  addMode;        // 1 = additive composition (sum + clamp)
 };
 
 struct VertOut {
@@ -97,7 +98,12 @@ fragment float4 backdropFragment(VertOut in [[stage_in]],
           backdropLayer(texOld0, smp, in.uv, u.layerPeriod.x, u.layerZoom.x, 0.0, u) * u.layerWeight.x
         + backdropLayer(texOld1, smp, in.uv, u.layerPeriod.y, u.layerZoom.y, 1.0, u) * u.layerWeight.y
         + backdropLayer(texOld2, smp, in.uv, u.layerPeriod.z, u.layerZoom.z, 2.0, u) * u.layerWeight.z;
+    // Composition: additive (compNew/compOld are raw weight sums that can
+    // exceed 1 in overlap regions -> saturate = the "lighter areas") or
+    // weighted average (weights sum to 1.0).
+    float3 newC = u.addMode > 0.5 ? saturate(compNew) : compNew;
+    float3 oldC = u.addMode > 0.5 ? saturate(compOld) : compOld;
     // blended_fragment: linear crossfade between the two rendered backdrops.
-    float3 c = mix(compOld, compNew, saturate(u.transition));
+    float3 c = mix(oldC, newC, saturate(u.transition));
     return float4(c, 1.0);
 }

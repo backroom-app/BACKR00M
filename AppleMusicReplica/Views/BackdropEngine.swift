@@ -29,6 +29,13 @@ enum BackdropTuning {
     nonisolated(unsafe) static var whiteScrim: Float = 0.25
     nonisolated(unsafe) static var blackScrim: Float = 0.0
     nonisolated(unsafe) static var useSwappedWashReading: Bool = false  // true = reading A
+    // Alpha is hardcoded 1.0 in the decoded fragment, yet setBlendingEnabled:
+    // exists in the engine — consistent with ADDITIVE composition (overlap
+    // regions of the rotating quads sum and clamp = the "lighter areas").
+    // true: saturate(sum of raw-weighted layers, weights sum > 1).
+    // false: weighted average (current look).
+    nonisolated(unsafe) static var additiveComposite: Bool = false
+    nonisolated(unsafe) static var additiveWeights: [Float] = [0.6, 0.5, 0.4]
     // RE'd exact: engine clock advances 1/60 per frame; textures pre-shrunk 4x.
     nonisolated(unsafe) static var fixedDt: Double = 1.0 / 60.0
     nonisolated(unsafe) static var downsample: Float = 4.0
@@ -59,6 +66,7 @@ private struct BackdropUniforms {
     var layerZoom: SIMD4<Float> = .zero
     var layerWeight: SIMD4<Float> = .zero
     var aspect: Float = 0.4621
+    var addMode: Float = 0
 }
 
 /// Draws the backdrop into an MTKView: three rotating washed layers of the
@@ -274,9 +282,12 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         u.layerZoom = SIMD4(zooms.count > 0 ? zooms[0] : 1.5,
                             zooms.count > 1 ? zooms[1] : 1.7,
                             zooms.count > 2 ? zooms[2] : 1.9, 0)
-        u.layerWeight = SIMD4(weights.count > 0 ? weights[0] : 0.5,
-                              weights.count > 1 ? weights[1] : 0.3,
-                              weights.count > 2 ? weights[2] : 0.2, 0)
+        let w = BackdropTuning.additiveComposite
+            ? BackdropTuning.additiveWeights : weights
+        u.layerWeight = SIMD4(w.count > 0 ? w[0] : 0.5,
+                              w.count > 1 ? w[1] : 0.3,
+                              w.count > 2 ? w[2] : 0.2, 0)
+        u.addMode = BackdropTuning.additiveComposite ? 1 : 0
         u.aspect = viewAspect
         let new = texNew.isEmpty ? [grayTexture, grayTexture, grayTexture] : texNew
         let old = texOld.isEmpty ? [grayTexture, grayTexture, grayTexture] : texOld
