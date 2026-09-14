@@ -22,6 +22,12 @@ decodable, A/B'd on-device where not.
 - Engine clock: +1/60 per frame; crossfade = linear mix (shader); pan = uv.y drift
 - Audio pulse: 1+0.35*mix(sx,sy,0.1)², sat boost 0.17*z (spectrumPower — not hooked yet)
 
+## BLOCKER NOTE
+- ~/Projects/AppleMusicUI-clones/music-app/Music.app binary copy DISAPPEARED (dir empty;
+  not user-approved; likely manual cleanup during disk crunch). All analysis continues from
+  the complete disasm corpus in re/ (fw-disasm 135MB, music-disasm 137MB — text, intact).
+  IPSW at reverse/ (19.4GB) can re-derive the binary if ever needed (rootfs extract pipeline).
+
 ## Secondary goals (user directive)
 - Full functionality app: everything working, NO placeholders, all totally accurate to Apple.
 - Backlog: audit codebase for placeholders/stubs (grep TODO/placeholder/mock), inventory
@@ -48,8 +54,19 @@ decodable, A/B'd on-device where not.
 - Color space CONFIRMED gamma: all engine textures BGRA8Unorm (80) @0x8b3308+ — no linear pipeline needed.
 - Commits: a6d9bbb (wash toggle), 085f6ec (zooms). Build C in flight (dbg-installC.log).
 
-## Next step
-1. Placeholder audit for secondary goal (full functionality, no placeholders).
-2. M4 digs (lower priority): quad/model geometry (448pt entries), crossfade duration
-   (parked: current 0.5s inside est. range; needs user A/B anyway).
-3. When user returns: visual verdict on M3 build (consoleB: running ok(3)).
+## Next step (morning A/B with user — phone has Debug build D installed)
+1. User compares backdrop vs real Music.app. Toggle useSwappedWashReading in
+   BackdropTuning flips wash reading A<->B in one line if colors still off.
+2. If motion looks wrong: suspect model parent-chain composition (decoded: parent !=
+   -1 composes parent rotation; assumed -1 = independent) or spin direction (CW/CCW
+   unknowable statically; swap sign of ang in backdropLayer to test).
+3. Blend mode = last decode gap (selref setBlendingEnabled: exists; call site not
+   traceable without the binary — Music.app copy vanished, see BLOCKER NOTE).
+4. M6 spectrum: AVPlayer has no tap; needs MTAudioProcessingTap + FFT + unknown band
+   mapping. Only pursue if user wants beat-breathing (pulse 1+0.35*sPow^2, decoded).
+
+## Known-approximate (documented, not decoded)
+- layerZooms [1.9, 2.05, 2.2] from 448pt-quad reasoning (model matrices not decoded)
+- layerWeights [0.5, 0.3, 0.2] (0.2 literal seen; others inferred)
+- pan: sin drift amp 0.02 / 60s (engine has no sin; pan is config/UI-fed)
+- sigma = radius_pt * scale / 4 (vs raw radius as sigma — 33% difference; pt semantics fit 'blurRadius' name)
