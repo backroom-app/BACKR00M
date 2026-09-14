@@ -107,3 +107,58 @@ fragment float4 backdropFragment(VertOut in [[stage_in]],
     float3 c = mix(oldC, newC, saturate(u.transition));
     return float4(c, 1.0);
 }
+
+
+// MARK: - Pinch renderer (decoded verbatim from the metallib — wiring pending)
+// Source: re/metallib-disasm.txt mask_pinch_fragment + _Z4maskDv2_f12MaskUniformsf.
+// The lobed mask is time-animated but pinch-independent (all shape constants are
+// compile-time); pinchMix drives the Swift-side renderer blending, not the mask.
+
+/// Exact transcription of Apple's private mask() — polynomial smooth-min union of
+/// the base circle with 6 wavy lobes, then smoothstep(0.001, 0.6).
+static float backdropPinchMask(float2 p, float time, float aspect) {
+    const float N      = 6.0;    // iterations
+    const float F      = 0.5;    // feather (smooth-min k)
+    const float w1     = 0.05 * time * (50.0 / 49.0);
+    const float R0     = 0.5;    // base circle radius
+    const float amp1   = 0.4;    // lobe radius addend
+    const float phase  = 0.09;   // lobe radius modulation
+    const float inner  = 0.05 * 1.0 * 1.0 + 0.42;  // t^2*0.05 + 0.42 (t == 1.0 in this build)
+    const float amp2   = 1.0;    // theta modulation
+    const float scale  = 0.5;    // normalization divisor
+    const float edge0  = 0.001;
+    const float edge1  = 0.6;
+
+    // Apple passes (width, height) and does p * (w,h) — componentwise scale
+    // by the pixel dims, then / 0.5. Equivalent here with uv (0..1): scale by
+    // (aspect, 1) exactly matches p*(w,h)/w² normalization.
+    float2 pn = float2(p.x * aspect, p.y) / scale;
+    float d = length(pn) - R0;
+    for (int i = 0; i < int(N); ++i) {
+        float fi = float(i);
+        float a  = fi * (2.0 * M_PI_F) / N + w1;
+        float b  = 0.5 * fi + w1;
+        float r  = cos(b) * phase + amp1;
+        float th = a + cos((fi + 1.0) * w1) * amp2;
+        float2 q = float2(cos(th), sin(th)) * r + pn;
+        float s  = length(q) - inner;
+        float h  = clamp((F - abs(d - s)) / F, 0.0, 1.0);
+        d = min(d, s) - h * h * (F / 6.0) * h;
+    }
+    float x = clamp((d - edge0) / (edge1 - edge0), 0.0, 1.0);
+    return x * x * (3.0 - 2.0 * x);
+}
+
+/// mask_pinch_fragment: unpremultiply -> mix toward white by whiteScrimAlpha ->
+/// multiply by (1 - mask). Where the lobed mask is 1 the layer is fully
+/// transparent and the rotation render behind shows through.
+fragment float4 backdropMaskPinchFragment(VertOut in [[stage_in]],
+                                          constant BackdropUniforms &u [[buffer(0)]],
+                                          texture2d<float> tex [[texture(0)]]) {
+    constexpr sampler s(mip_filter::linear);
+    float4 c = tex.sample(s, in.uv);
+    float3 rgb = (1.0 / max(c.a, 1e-5)) * c.rgb;           // unpremultiply
+    rgb = mix(rgb, float3(1.0), u.whiteScrim);
+    float m = backdropPinchMask(in.uv, u.time, u.aspect);
+    return float4(rgb * (1.0 - m), 1.0 - m);
+}
