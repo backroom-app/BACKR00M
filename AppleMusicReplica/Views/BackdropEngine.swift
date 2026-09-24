@@ -1,6 +1,7 @@
 import SwiftUI
 import MetalKit
 import MetalPerformanceShaders
+import QuartzCore
 
 // Apple Music's animated backdrop, rebuilt from the reverse-engineered
 // ShaderFallbackKit engine (see re/SHADER_DECODED.md for the decoded
@@ -1691,7 +1692,18 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // the clamp crushes it to zero -> probe measured meanRGB b=0.000. Damp chroma
         // ONLY above coverSat 0.5 so the approved albums (b/w ~sat0, red) are unchanged:
         // amber 0.72 -> keep 0.947 (blue lands ~0.08 = chocolate), red/bw unchanged.
-        let chromaKeep: Float = 1.497 - max(0, coverSat - 0.5) * 2.5
+        var chromaKeep: Float = 1.497 - max(0, coverSat - 0.5) * 2.5
+        // ROUND 42X — THE BREATHING (measured off the user's 3-min screen recording
+        // of Apple's amber album, 1276 frames @6fps, left-edge strip): Apple's field
+        // is NOT static — it oscillates between amber (56,41,26) and brown (56,46,36)
+        // with period ~40.3s, a CHROMA swing (sat 0.32<->0.55) at near-constant luma
+        // (amp only 6/255). Solved against our wash+LUT chain: that maps to
+        // chromaKeep 0.873 <-> 1.038, centered on 42W's 0.947, amp 0.083. Applied only
+        // where the 42W damping applies (loud covers), so b/w + red stay untouched.
+        if coverSat > 0.5 {
+            let t = Float(CACurrentMediaTime())
+            chromaKeep += 0.083 * sin(2 * .pi * t / 40.3)
+        }
         let toneExp: Float = 0.642
         let base = SIMD3<Float>(max(yd + (dom.x - yd) * chromaKeep * 0.853, 0),
                                 max(yd + (dom.y - yd) * chromaKeep, 0),
