@@ -2024,7 +2024,9 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                             let bG = bandSum[13] + bandSum[16] + bandSum[19] + bandSum[22]
                             let bB = bandSum[14] + bandSum[17] + bandSum[20] + bandSum[23]
                             let hn = Double(32 * 64) * 255
-                            let line = String(format: "[BD-PANACHE-PROBE] 64x64 meanRGB=(%.3f,%.3f,%.3f) meanA=%.3f nonBlack=%.3f rowsTop=(%.3f,%.3f,%.3f) rowsBot=(%.3f,%.3f,%.3f) profile(y0..y7)=%@ ovr=%@ pal=(%.3f,%.3f,%.3f) sat=%.2f flip=%d lum=%.3f drv=%.3f", rs / n / 255, gs / n / 255, bs / n / 255, asum / n / 255, Double(nonBlack) / n, tR / hn, tG / hn, tB / hn, bR / hn, bG / hn, bB / hn, profile, ovrSig, dom.x, dom.y, dom.z, coverSat, flipVertical ? 1 : 0, decodedLuma, decodedLumDriver)
+                            let lineHead = String(format: "[BD-PANACHE-PROBE] 64x64 meanRGB=(%.3f,%.3f,%.3f) meanA=%.3f nonBlack=%.3f rowsTop=(%.3f,%.3f,%.3f) rowsBot=(%.3f,%.3f,%.3f) profile(y0..y7)=%@ ovr=%@ pal=(%.3f,%.3f,%.3f) sat=%.2f flip=%d", rs / n / 255, gs / n / 255, bs / n / 255, asum / n / 255, Double(nonBlack) / n, tR / hn, tG / hn, tB / hn, bR / hn, bG / hn, bB / hn, profile, ovrSig, dom.x, dom.y, dom.z, coverSat, flipVertical ? 1 : 0)
+                            let lumPart = String(format: " lum=%.3f drv=%.3f", decodedLuma, decodedLumDriver)
+                            let line = lineHead + lumPart
                             print(line)
                             Self.appendProbeLine(line)
                             self.probeLinesWritten += 1
