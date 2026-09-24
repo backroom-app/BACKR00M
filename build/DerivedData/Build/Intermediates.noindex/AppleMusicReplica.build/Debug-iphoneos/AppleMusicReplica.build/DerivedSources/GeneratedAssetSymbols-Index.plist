@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>colors</key>
+	<array>
+		<dict>
+			<key>catalogPath</key>
+			<string>/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Assets.xcassets</string>
+			<key>objcSymbol</key>
+			<string>ACColorNameAccentColor</string>
+			<key>relativePath</key>
+			<string>./AccentColor.colorset</string>
+			<key>swiftSymbol</key>
+			<string>accent</string>
+		</dict>
+	</array>
+	<key>images</key>
+	<array>
+		<dict>
+			<key>catalogPath</key>
+			<string>/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Assets.xcassets</string>
+			<key>objcSymbol</key>
+			<string>ACImageNameCoverArt</string>
+			<key>relativePath</key>
+			<string>./CoverArt.imageset</string>
+			<key>swiftSymbol</key>
+			<string>coverArt</string>
+		</dict>
+		<dict>
+			<key>catalogPath</key>
+			<string>/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Assets.xcassets</string>
+			<key>objcSymbol</key>
+			<string>ACImageNameCoverArt2020</string>
+			<key>relativePath</key>
+			<string>./CoverArt2020.imageset</string>
+			<key>swiftSymbol</key>
+			<string>coverArt2020</string>
+		</dict>
+	</array>
+	<key>symbols</key>
+	<array/>
+</dict>
+</plist>

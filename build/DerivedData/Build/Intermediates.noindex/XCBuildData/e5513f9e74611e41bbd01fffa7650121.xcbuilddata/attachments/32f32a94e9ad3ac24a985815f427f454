@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LNSwiftUIUtils-primary.dia",
+    "emit-module-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LNSwiftUIUtils-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LNSwiftUIUtils-primary-emit-module.dia",
+    "pch" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LNSwiftUIUtils-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LNSwiftUIUtils-primary.swiftdeps"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNSwiftUIUtils/Sources/LNSwiftUIUtils/AttributeContainerUtils.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/AttributeContainerUtils.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/AttributeContainerUtils.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/AttributeContainerUtils.dia",
+    "index-unit-output-path" : "/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/AttributeContainerUtils.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/AttributeContainerUtils.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/AttributeContainerUtils.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/AttributeContainerUtils.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/AttributeContainerUtils~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNSwiftUIUtils/Sources/LNSwiftUIUtils/FontUtils.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/FontUtils.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/FontUtils.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/FontUtils.dia",
+    "index-unit-output-path" : "/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/FontUtils.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/FontUtils.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/FontUtils.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/FontUtils.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/FontUtils~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNSwiftUIUtils/Sources/LNSwiftUIUtils/LocalizedStringKeyUtils.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LocalizedStringKeyUtils.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LocalizedStringKeyUtils.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LocalizedStringKeyUtils.dia",
+    "index-unit-output-path" : "/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LocalizedStringKeyUtils.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LocalizedStringKeyUtils.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LocalizedStringKeyUtils.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LocalizedStringKeyUtils.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNSwiftUIUtils.build/Debug-iphoneos/LNSwiftUIUtils.build/Objects-normal/arm64/LocalizedStringKeyUtils~partial.swiftmodule"
+  }
+}

@@ -1,0 +1,4 @@
+module LNPopupUI {
+header "LNPopupUI-Swift.h"
+export *
+}

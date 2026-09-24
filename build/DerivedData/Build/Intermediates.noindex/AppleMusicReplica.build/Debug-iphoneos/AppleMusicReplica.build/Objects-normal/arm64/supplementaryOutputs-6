@@ -1,0 +1,23 @@
+{
+  "/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/NowPlayingView.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/NowPlayingView.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/NowPlayingView.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/NowPlayingView.dia",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/NowPlayingView.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/NowPlayingView.swiftdeps"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/PanacheDirect.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PanacheDirect.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PanacheDirect.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PanacheDirect.dia",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PanacheDirect.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PanacheDirect.swiftdeps"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/PlaceholderViews.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaceholderViews.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaceholderViews.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaceholderViews.dia",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaceholderViews.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaceholderViews.swiftdeps"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Backend/LastFM/ScrobbleService.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/ScrobbleService.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/ScrobbleService.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/ScrobbleService.dia",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/ScrobbleService.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/ScrobbleService.swiftdeps"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Backend/Local/PlaylistStore.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaylistStore.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaylistStore.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaylistStore.dia",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaylistStore.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaylistStore.swiftdeps"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/PlaylistsView.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaylistsView.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaylistsView.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaylistsView.dia",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaylistsView.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/PlaylistsView.swiftdeps"
+  }
+}

@@ -1,0 +1,17 @@
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupContentHostingController.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupController+LNPopupUIAdditions.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupCustomBarHostingController.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupUI.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/PopupItem.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupContainerViewWrapper.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupContentHostingController+Private.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupEnvironment.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupPreferences.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupProxyViewController.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupState.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/PopItem+Private.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/PopupBarLayoutObserver.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/TransitionSupport/LNPopupTransitionUtils.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/TransitionSupport/LayerBased/LayerBasedTransition.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/TransitionSupport/ViewBased/ViewBasedTransition.swift
+/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/Utils.swift

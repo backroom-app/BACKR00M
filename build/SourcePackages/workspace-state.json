@@ -1,0 +1,55 @@
+{
+  "object" : {
+    "artifacts" : [
+
+    ],
+    "dependencies" : [
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "lnpopupcontroller",
+          "kind" : "fileSystem",
+          "location" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController",
+          "name" : "LNPopupController"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController"
+        },
+        "subpath" : "lnpopupcontroller"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "lnswiftuiutils",
+          "kind" : "fileSystem",
+          "location" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNSwiftUIUtils",
+          "name" : "LNSwiftUIUtils"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNSwiftUIUtils"
+        },
+        "subpath" : "lnswiftuiutils"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "lnsystemmarqueelabel",
+          "kind" : "fileSystem",
+          "location" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNSystemMarqueeLabel",
+          "name" : "LNSystemMarqueeLabel"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/ab/Projects/AppleMusicReplica/Packages/LNSystemMarqueeLabel"
+        },
+        "subpath" : "lnsystemmarqueelabel"
+      }
+    ],
+    "prebuilts" : [
+
+    ]
+  },
+  "version" : 7
+}
