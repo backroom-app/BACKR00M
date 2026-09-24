@@ -189,6 +189,15 @@ as superseded.
 - Pulse not visible: check AudioEnvelope loaded (file URLs only), spectrumPower path
 - additiveComposite = true for the additive-quads theory A/B
 
+## USER VERDICTS (42U build, per-album)
+- black/white album: "i love the look" — MATCHES
+- red album: "looks good enough" — PASSABLE
+- amber album: "still doesnt match yet" — OPEN. Amber was the lowest-RMS album in the
+  reference fit (2.08/255), so suspect live-vs-model divergence (palette extraction,
+  bgcolor corners, or fade gate), not the wash constants. Probe build (lum=/drv= in
+  [BD-PANACHE-PROBE]) shipped to instrument it: open amber on device, read probe,
+  compare vs amber reference dead-zone bands, correct the single diverging stage.
+
 ## Status
 - Engine is the correct one: `ShaderFallbackKit.Backdrop.*` (RotatingArtworkRenderer,
   CompositeRenderer, TexturePan, TextureBlender, PinchRenderer) + `Music.BackdropView`.
