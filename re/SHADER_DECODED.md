@@ -3415,3 +3415,22 @@ function. NEXT: decompile FUN_1c596d0e0 + the captured block; cross-check agains
 the LUT selector constants {0.4/0.1 strength, 0.5/0.7 target}. The measurement side
 (16-sample luma + band curve) is DONE and is enough to port the luminance driver
 verbatim; only the curve->parameters mapping remains.
+
+## ROUND 42X — THE BREATHING, MEASURED (user's 3-min screen recording of Apple, amber album)
+Pipeline: ffmpeg crop 110:2290:0:130 (left-edge strip, avoids UI) -> 8x64 rgb24 @6fps
+-> 1276 frames -> per-frame mean + 8-band profile. Findings:
+- PERIOD 40.3s (blue-channel periodogram 40.3s, saturation 40.7s — agree).
+- The cycle is a CHROMA oscillation at near-constant luma: sat 0.319<->0.553 while
+  luma swings only 42.9..48.9 (amp 6/255). Apple re-saturates the same field; it
+  does not brighten/darken it.
+- Endpoint states (median of extreme deciles):
+  brown (56,46,36) sat .32 | amber (56,41,26) sat .55
+- Vertical: amber state more saturated toward the bottom (bands .45->.57);
+  brown state flattens (with a band-3 UI contamination spike, ignore).
+- Mapped through our wash+LUT chain: chromaKeep 0.873 <-> 1.038 (center = 42W's
+  0.947, amp 0.083, sin at 40.3s). Implemented behind coverSat>0.5 so approved
+  albums are untouched. OUR model's amber blue was 16/255 post-LUT; Apple's
+  measured blue lives at 26..38 — the oscillation covers this.
+- TODO cross-check: 40.3s is close to a 40s constant — check Apple's payload
+  keyframes (Track::apply) for a 40.0 duration once the Music decode lands;
+  also whether the waveform is sine or eased-hold (harmonics in the video say).
