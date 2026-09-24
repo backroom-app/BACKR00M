@@ -1016,6 +1016,30 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     /// count in hue buckets, deduped. Order = descending significance. This mirrors
     /// what the palette NAMES imply (an ordered palette), exact Apple method unknown
     /// (flagged). Stage 2 uses all six; stage 1 uses 0-3 for the gradient corners.
+    // ROUND 43 DECODED — Artwork Luminance Analysis (MediaCoreUI FUN_1c5adf710):
+    // L = mean over 16 samples of sqrt(0.299*r^2 + 0.587*g^2 + 0.114*b^2) with
+    // channels /255; driver = max(0, |L - 0.65| - 0.05) (dead band [0.6, 0.7]).
+    // Sample count DECODED (16, unrolled IR); positions ASSUMED 4x4 grid at
+    // (1,3,5,7)/8 fractions — sampler closure not yet decoded.
+    nonisolated(unsafe) static var decodedLuma: Float = 0
+    nonisolated(unsafe) static var decodedLumDriver: Float = 0
+
+    nonisolated static func computeDecodedLuminance(pixels: [UInt8], w: Int, h: Int) {
+        var sum: Double = 0
+        for gy in 0..<4 {
+            for gx in 0..<4 {
+                let x = min(w - 1, (2 * gx + 1) * w / 8)
+                let y = min(h - 1, (2 * gy + 1) * h / 8)
+                let i = (y * w + x) * 4
+                let r = Double(pixels[i]) / 255, g = Double(pixels[i+1]) / 255, b = Double(pixels[i+2]) / 255
+                sum += (0.299 * r * r + 0.587 * g * g + 0.114 * b * b).squareRoot()
+            }
+        }
+        let l = Float(sum / 16)
+        decodedLuma = l
+        decodedLumDriver = max(0, abs(l - 0.65) - 0.05)
+    }
+
     nonisolated static func extractPalette(from image: UIImage?) -> [SIMD4<Float>] {
         guard let cg = image?.cgImage else {
             return (0..<6).map { _ in SIMD4<Float>(0.30, 0.30, 0.30, 1) }
@@ -1027,6 +1051,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         ctx?.interpolationQuality = .medium
         ctx?.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        computeDecodedLuminance(pixels: pixels, w: w, h: h)
         // Hue buckets (12) x lightness halves; accumulate mean rgb + count + chroma.
         var rS = [Double](repeating: 0, count: 24)
         var gS = [Double](repeating: 0, count: 24)
@@ -1999,7 +2024,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                             let bG = bandSum[13] + bandSum[16] + bandSum[19] + bandSum[22]
                             let bB = bandSum[14] + bandSum[17] + bandSum[20] + bandSum[23]
                             let hn = Double(32 * 64) * 255
-                            let line = String(format: "[BD-PANACHE-PROBE] 64x64 meanRGB=(%.3f,%.3f,%.3f) meanA=%.3f nonBlack=%.3f rowsTop=(%.3f,%.3f,%.3f) rowsBot=(%.3f,%.3f,%.3f) profile(y0..y7)=%@ ovr=%@ pal=(%.3f,%.3f,%.3f) sat=%.2f flip=%d", rs / n / 255, gs / n / 255, bs / n / 255, asum / n / 255, Double(nonBlack) / n, tR / hn, tG / hn, tB / hn, bR / hn, bG / hn, bB / hn, profile, ovrSig, dom.x, dom.y, dom.z, coverSat, flipVertical ? 1 : 0)
+                            let line = String(format: "[BD-PANACHE-PROBE] 64x64 meanRGB=(%.3f,%.3f,%.3f) meanA=%.3f nonBlack=%.3f rowsTop=(%.3f,%.3f,%.3f) rowsBot=(%.3f,%.3f,%.3f) profile(y0..y7)=%@ ovr=%@ pal=(%.3f,%.3f,%.3f) sat=%.2f flip=%d lum=%.3f drv=%.3f", rs / n / 255, gs / n / 255, bs / n / 255, asum / n / 255, Double(nonBlack) / n, tR / hn, tG / hn, tB / hn, bR / hn, bG / hn, bB / hn, profile, ovrSig, dom.x, dom.y, dom.z, coverSat, flipVertical ? 1 : 0, decodedLuma, decodedLumDriver)
                             print(line)
                             Self.appendProbeLine(line)
                             self.probeLinesWritten += 1
