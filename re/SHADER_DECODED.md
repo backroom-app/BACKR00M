@@ -3374,3 +3374,35 @@ Corrections applied:
   earlier "findings" came from the same bad reference and should be treated as
   suspect until re-derived: the fixed-luminance wash, the 0.20 saturation target, the
   0.72 top/bottom ratio, and the luma-ramp corner scheme.
+
+## ROUND 43 — ARTWORK LUMINANCE ANALYSIS decoded (MediaCoreUI 4.8MB re-import; storage-casualty recovery)
+
+Both Ghidra project databases were destroyed by the user's storage cleanup (only 28K
+.prp shells left). Re-imported: MediaCoreUI.dylib (4.8MB, DONE) + Music main binary
+(20MB, in flight). All prior dump text survived.
+
+**The chain (all in MediaCoreUI, shared-cache addrs):**
+- `FUN_1c5adf710` — the Artwork Luminance Analysis computation itself, the ONLY site
+  of the Rec.601 weights. SUM over 16 unrolled samples of
+  `sqrt(0.299*r^2 + 0.587*g^2 + 0.114*b^2)` (weighted magnitude, weights 0.299/0.587
+  as immediates, 0.114 from DAT_1c5be72b8 — read as double = 0.114 exactly),
+  channels /255 before squaring (decompile shows `(x/255)^2`). 16 samples = a 4x4
+  grid (unrolled x16 in the IR). Result feeds the band curve:
+  `max(0, |L - 0.65| - 0.05)` — dead band [0.6, 0.7], confirmed exactly.
+- `FUN_1c5ae0100` wraps it in os_signpost ("Artwork Luminance Analysis");
+  `FUN_1c5adf3fc` is the signpost-wrapped SAMPLER (the image -> 16 points step;
+  real math dispatched through a Swift closure, opaque at this level).
+- `FUN_1c5ae0520` assembles/dispatches the treatment; failure logs
+  "calculated impossible luminance of %f" guard the curve above.
+
+**LUT variant selector decoded** (the function referencing "BackdropLUT"):
+per treatment variant it stores a params object {_, _, _, STRENGTH, TARGET} where
+(STRENGTH, TARGET) = (0.4, 0.5) or (0.1, 0.7) — chosen by variant enum
+(`(variant & 0xff) == 2` / `param_2 & 1` branches). These are the numeric inputs
+to the LUT-based color adjustment (DAT_1c5bd6920=0.4, DAT_1c5bd4e90=0.1,
+DAT_1c5bd3188=0.2 as a third-case value, targets 0x3fe000=0.5 / 0x3fe666=0.7).
+
+**Method note**: decompiled Swift here is signpost-heavy; decompiles of the
+wrapper functions (FUN_1c5ae0100/0520/adf3fc) are noisy — the load-bearing math
+is in FUN_1c5adf710 (clean) + the variant selector. DumpFns.java now resolves
+DAT_ constants inline (dumpfns-lum.txt).
