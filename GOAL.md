@@ -107,6 +107,19 @@ apple/sim ratio curve. Reusable — do this for any album to re-verify.
   NO-OP perceptually. If the output still looks like "the cover, magnified", the
   sampling is co-centred; make the layers read different regions instead.
 
+## 2026-09-17 STORAGE-CASUALTY NOTE + RECOVERY
+- User deleted large files (disk pressure). BOTH Ghidra project databases
+  (proj_app/Music.rep, MusicApplication.rep) lost their .gbf blobs — only 28K shells
+  remain; ALL Ghidra queries need re-import. RUN `run-music-import.sh` (tmux ghidra
+  session, marker /tmp/amrbuild/DONE_musicimport) — ~30-60min for the 20MB binary.
+- SURVIVED: reverse/Music.app (main binary, 96MB), the 9.3GB IPSW, ALL text dumps
+  (dumpat-music{,2,3}.txt, dec-region.txt, mcui-disasm.txt), scan_consts.py output,
+  the fits (reverse/fit_*.py, reference_manifest.json), Panache metallib + extracted
+  LUT/mask. Nothing decode-side is lost except interactive Ghidra state.
+- ROUND 42U state COMMITTED (e7fa4d9) + built + installed + VERIFIED LIVE on device
+  (markers: BD-PANACHE-DIRECT gs4 98880B sha dd065034, BD-LUT 32^3 cube, BD-BLUR
+  variable-blur mask 196x241). Awaiting user verdict on the corrected wash.
+
 ## OPEN ITEMS (CORRECTED 2026-09-15)
 
 ### #1 — "port the Calculator" is INVALID. Do not do it.
