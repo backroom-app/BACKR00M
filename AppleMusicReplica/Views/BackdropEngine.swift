@@ -1040,6 +1040,48 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         decodedLumDriver = max(0, abs(l - 0.65) - 0.05)
     }
 
+    /// Probe readback + logging, hoisted out of the render closure (the closure
+    /// body was too big for the type-checker; also keeps render path lean).
+    nonisolated static func reportProbe(probe: MTLTexture, ovrSig: String, dom: SIMD4<Float>, coverSat: Float, flip: Bool) {
+        var pb = [UInt8](repeating: 0, count: 64 * 64 * 4)
+        probe.getBytes(&pb, bytesPerRow: 64 * 4, from: MTLRegionMake2D(0, 0, 64, 64), mipmapLevel: 0)
+        var rs = 0.0, gs = 0.0, bs = 0.0, asum = 0.0
+        var bandSum = [Double](repeating: 0, count: 24)
+        var nonBlack = 0
+        for i in 0..<(64 * 64) {
+            let o = i * 4
+            let b = Double(pb[o]), g = Double(pb[o + 1]), r = Double(pb[o + 2]), a = Double(pb[o + 3])
+            rs += r; gs += g; bs += b; asum += a
+            let band = (i / 64) / 8
+            bandSum[band * 3] += r
+            bandSum[band * 3 + 1] += g
+            bandSum[band * 3 + 2] += b
+            if r + g + b > 12 { nonBlack += 1 }
+        }
+        let n = Double(64 * 64)
+        let bn = Double(8 * 64) * 255
+        var bandMeans = [Double](repeating: 0, count: 8)
+        for bi in 0..<8 {
+            let sum = bandSum[bi * 3] + bandSum[bi * 3 + 1] + bandSum[bi * 3 + 2]
+            bandMeans[bi] = sum / (3 * bn) * 255
+        }
+        let profile = bandMeans.map { String(format: "%.2f", $0) }.joined(separator: ",")
+        let tR = bandSum[0] + bandSum[3] + bandSum[6] + bandSum[9]
+        let tG = bandSum[1] + bandSum[4] + bandSum[7] + bandSum[10]
+        let tB = bandSum[2] + bandSum[5] + bandSum[8] + bandSum[11]
+        let bR = bandSum[12] + bandSum[15] + bandSum[18] + bandSum[21]
+        let bG = bandSum[13] + bandSum[16] + bandSum[19] + bandSum[22]
+        let bB = bandSum[14] + bandSum[17] + bandSum[20] + bandSum[23]
+        let hn = Double(32 * 64) * 255
+        let meanPart = String(format: "[BD-PANACHE-PROBE] 64x64 meanRGB=(%.3f,%.3f,%.3f) meanA=%.3f nonBlack=%.3f", rs / n / 255, gs / n / 255, bs / n / 255, asum / n / 255, Double(nonBlack) / n)
+        let rowPart = String(format: " rowsTop=(%.3f,%.3f,%.3f) rowsBot=(%.3f,%.3f,%.3f) profile(y0..y7)=%@ ovr=%@", tR / hn, tG / hn, tB / hn, bR / hn, bG / hn, bB / hn, profile, ovrSig)
+        let palPart = String(format: " pal=(%.3f,%.3f,%.3f) sat=%.2f flip=%d", dom.x, dom.y, dom.z, coverSat, flip ? 1 : 0)
+        let lumPart = String(format: " lum=%.3f drv=%.3f", decodedLuma, decodedLumDriver)
+        let line = meanPart + rowPart + palPart + lumPart
+        print(line)
+        appendProbeLine(line)
+    }
+
     nonisolated static func extractPalette(from image: UIImage?) -> [SIMD4<Float>] {
         guard let cg = image?.cgImage else {
             return (0..<6).map { _ in SIMD4<Float>(0.30, 0.30, 0.30, 1) }
@@ -1990,49 +2032,10 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                             penc.endEncoding()
                         }
                         pc.addCompletedHandler { _ in
-                            var pb = [UInt8](repeating: 0, count: 64 * 64 * 4)
-                            probe.getBytes(&pb, bytesPerRow: 64 * 4, from: MTLRegionMake2D(0, 0, 64, 64), mipmapLevel: 0)
-                            var rs = 0.0, gs = 0.0, bs = 0.0, asum = 0.0
-                            // ROUND 42V: an EIGHT-band vertical profile, not two halves.
-                            // A linear corner split can only produce a straight line, and
-                            // the references are visibly convex (flat near the top, falling
-                            // faster toward the bottom), so what the phone ACTUALLY draws
-                            // has to be measurable band by band — otherwise "make the
-                            // gradient non-linear" is guesswork. Band 0 is the top row of
-                            // the offscreen target, band 7 the bottom.
-                            var bandSum = [Double](repeating: 0, count: 24)
-                            var nonBlack = 0
-                            for i in 0..<(64 * 64) {
-                                let o = i * 4
-                                let b = Double(pb[o]), g = Double(pb[o + 1]), r = Double(pb[o + 2]), a = Double(pb[o + 3])
-                                rs += r; gs += g; bs += b; asum += a
-                                let band = (i / 64) / 8
-                                bandSum[band * 3] += r
-                                bandSum[band * 3 + 1] += g
-                                bandSum[band * 3 + 2] += b
-                                if r + g + b > 12 { nonBlack += 1 }
-                            }
-                            let n = Double(64 * 64)
-                            let bn = Double(8 * 64) * 255
-                            let profile = (0..<8).map { bi in
-                                String(format: "%.2f", (bandSum[bi * 3] + bandSum[bi * 3 + 1] + bandSum[bi * 3 + 2]) / (3 * bn) * 255)
-                            }.joined(separator: ",")
-                            let tR = bandSum[0] + bandSum[3] + bandSum[6] + bandSum[9]
-                            let tG = bandSum[1] + bandSum[4] + bandSum[7] + bandSum[10]
-                            let tB = bandSum[2] + bandSum[5] + bandSum[8] + bandSum[11]
-                            let bR = bandSum[12] + bandSum[15] + bandSum[18] + bandSum[21]
-                            let bG = bandSum[13] + bandSum[16] + bandSum[19] + bandSum[22]
-                            let bB = bandSum[14] + bandSum[17] + bandSum[20] + bandSum[23]
-                            let hn = Double(32 * 64) * 255
-                            let lineHead = String(format: "[BD-PANACHE-PROBE] 64x64 meanRGB=(%.3f,%.3f,%.3f) meanA=%.3f nonBlack=%.3f rowsTop=(%.3f,%.3f,%.3f) rowsBot=(%.3f,%.3f,%.3f) profile(y0..y7)=%@ ovr=%@ pal=(%.3f,%.3f,%.3f) sat=%.2f flip=%d", rs / n / 255, gs / n / 255, bs / n / 255, asum / n / 255, Double(nonBlack) / n, tR / hn, tG / hn, tB / hn, bR / hn, bG / hn, bB / hn, profile, ovrSig, dom.x, dom.y, dom.z, coverSat, flipVertical ? 1 : 0)
-                            let lumPart = String(format: " lum=%.3f drv=%.3f", decodedLuma, decodedLumDriver)
-                            let line = lineHead + lumPart
-                            print(line)
-                            Self.appendProbeLine(line)
+                            Self.reportProbe(probe: probe, ovrSig: ovrSig, dom: dom, coverSat: coverSat, flip: flipVertical)
                             self.probeLinesWritten += 1
                         }
-                        pc.commit()
-                    }
+                        pc.commit()                    }
                 }
                 #endif
                 commandBuffer.present(drawable)
