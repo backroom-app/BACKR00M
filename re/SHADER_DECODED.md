@@ -3434,3 +3434,34 @@ Pipeline: ffmpeg crop 110:2290:0:130 (left-edge strip, avoids UI) -> 8x64 rgb24 
 - TODO cross-check: 40.3s is close to a 40s constant — check Apple's payload
   keyframes (Track::apply) for a 40.0 duration once the Music decode lands;
   also whether the waveform is sine or eased-hold (harmonics in the video say).
+
+## ROUND 44 — PANACHE RUNTIME ENGINE DECODED (Music binary re-import complete)
+The re-import (both subprocess demanglers disabled — see method note below) preserved
+Swift symbols. Decoded from live xrefs + decompiles:
+
+- `BlendingTimelinesDriver.init` (0x10087c6fc/0x10087c784): TWO TimelinesDrivers
+  (old @+0x10, new @+0x18), EACH seeded from FUN_10087dac8 (the default config);
+  +0x20 = 1.0 (double, the crossfade duration), +0x28 = 0, +0x30 = true.
+- `Track.update(time:uniforms:)` (0x10088299c -> tail-jumps Track::apply 0x1008802ac):
+  keyframe array at track+0x40, count at +0x10, stride 0x30:
+  {+0x00 accumulated-start? (double, consumed via -0x20 duration), -0x18 easingId
+  (uint5), -0x10/-0x8 value pair, [0] tag byte (0xff = hold/terminal)}.
+  Walks keyframes; when time in [start, start+duration]: t=(time-start)/duration ->
+  evaluator FUN_100881b24(t, fromVals, toVals, easingId...) -> setter
+  FUN_100882048 writes the uniform field. Past all keyframes: hold last values.
+- Blend math (FUN_100878d84 + helper FUN_100878bd8): per-field LINEAR weighted
+  sum — scale every field of config by scalar, fadd both configs. The easing is
+  in the TIME input, the field mix itself is linear. (Confirms 42-era note: mix
+  easing lives at fw 0x8c11a8 on the time axis.)
+- NEXT: who FILLS Track keyframes at runtime (real durations — is the breathing
+  a 40.0s keyframe?) + the blur/refinement key values. Query: refs to
+  Track.update / TimelinesDriver payload setters.
+
+**METHOD NOTE (the import saga, for the record):** Music (20MB) wedged Ghidra
+three ways: (1) External Links analyzer hang, (2) GNU demangler stdin pipe
+deadlock, (3) Swift demangler spawning one `swift-frontend` per mangled symbol
+(10s each x hundreds of thousands = days). Disable ALL THREE via preScript
+(DisableExtLinks.java: External Links + Demangler GNU + Demangler Swift = false)
+and give -scriptPath ABSOLUTE (Ghidra 12 rejects "."). Program name is "Music"
+(binary filename), NOT MusicApplication. Headless commits only at the END —
+killing a wedged run discards the whole import.
