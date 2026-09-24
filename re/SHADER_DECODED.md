@@ -3406,3 +3406,12 @@ DAT_1c5bd3188=0.2 as a third-case value, targets 0x3fe000=0.5 / 0x3fe666=0.7).
 wrapper functions (FUN_1c5ae0100/0520/adf3fc) are noisy — the load-bearing math
 is in FUN_1c5adf710 (clean) + the variant selector. DumpFns.java now resolves
 DAT_ constants inline (dumpfns-lum.txt).
+
+**ROUND 43 addendum — where the thread stops this session:**
+FUN_1c5ae0520 (the "derived treatment" site) assembles a params object through
+indirect Swift dispatch (`FUN_1c596d0e0` + block); the luma->{saturation, scrim,
+colorRange} mapping is inside that closure chain, not in any single decompilable
+function. NEXT: decompile FUN_1c596d0e0 + the captured block; cross-check against
+the LUT selector constants {0.4/0.1 strength, 0.5/0.7 target}. The measurement side
+(16-sample luma + band curve) is DONE and is enough to port the luminance driver
+verbatim; only the curve->parameters mapping remains.
