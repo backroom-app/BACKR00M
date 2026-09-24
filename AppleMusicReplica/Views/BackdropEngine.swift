@@ -1685,7 +1685,13 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // fall downward and the colour rule simplifies again (the chroma term is now a
         // constant: no saturation dependence survives).
         let coverScale = 0.569 - 0.085 * coverSat
-        let chromaKeep: Float = 1.497
+        // ROUND 42W (verdict-driven single dial, user amber report "too amber ... black
+        // and yellow, should be milk chocolate"): at coverSat 0.72 the constant
+        // chromaKeep=1.497 drives blue negative (yd - (yd-dom.b)*1.497*1.217 < 0) and
+        // the clamp crushes it to zero -> probe measured meanRGB b=0.000. Damp chroma
+        // ONLY above coverSat 0.5 so the approved albums (b/w ~sat0, red) are unchanged:
+        // amber 0.72 -> keep 0.947 (blue lands ~0.08 = chocolate), red/bw unchanged.
+        let chromaKeep: Float = 1.497 - max(0, coverSat - 0.5) * 2.5
         let toneExp: Float = 0.642
         let base = SIMD3<Float>(max(yd + (dom.x - yd) * chromaKeep * 0.853, 0),
                                 max(yd + (dom.y - yd) * chromaKeep, 0),
