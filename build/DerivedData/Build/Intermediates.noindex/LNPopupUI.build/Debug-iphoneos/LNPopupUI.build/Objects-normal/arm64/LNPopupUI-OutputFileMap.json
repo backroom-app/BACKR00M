@@ -1,0 +1,179 @@
+{
+  "" : {
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary.dia",
+    "emit-module-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary-emit-module.dia",
+    "pch" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI-primary.swiftdeps"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupContentHostingController.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupController+LNPopupUIAdditions.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupController+LNPopupUIAdditions.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupController+LNPopupUIAdditions.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupController+LNPopupUIAdditions.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupController+LNPopupUIAdditions.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupController+LNPopupUIAdditions.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupController+LNPopupUIAdditions.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupController+LNPopupUIAdditions.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupController+LNPopupUIAdditions~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupCustomBarHostingController.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupCustomBarHostingController.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupCustomBarHostingController.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupCustomBarHostingController.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupCustomBarHostingController.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupCustomBarHostingController.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupCustomBarHostingController.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupCustomBarHostingController.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupCustomBarHostingController~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/LNPopupUI.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupUI~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/PopupItem.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupItem.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupItem.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupItem.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupItem.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupItem.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupItem.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupItem.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupItem~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupContainerViewWrapper.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContainerViewWrapper.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContainerViewWrapper.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContainerViewWrapper.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContainerViewWrapper.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContainerViewWrapper.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContainerViewWrapper.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContainerViewWrapper.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContainerViewWrapper~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupContentHostingController+Private.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController+Private.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController+Private.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController+Private.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController+Private.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController+Private.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController+Private.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController+Private.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupContentHostingController+Private~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupEnvironment.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupEnvironment.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupEnvironment.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupEnvironment.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupEnvironment.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupEnvironment.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupEnvironment.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupEnvironment.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupEnvironment~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupPreferences.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupPreferences.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupPreferences.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupPreferences.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupPreferences.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupPreferences.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupPreferences.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupPreferences.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupPreferences~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupProxyViewController.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupProxyViewController.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupProxyViewController.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupProxyViewController.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupProxyViewController.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupProxyViewController.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupProxyViewController.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupProxyViewController.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupProxyViewController~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/LNPopupState.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupState.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupState.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupState.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupState.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupState.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupState.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupState.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupState~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/PopItem+Private.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopItem+Private.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopItem+Private.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopItem+Private.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopItem+Private.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopItem+Private.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopItem+Private.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopItem+Private.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopItem+Private~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/PopupBarLayoutObserver.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupBarLayoutObserver.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupBarLayoutObserver.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupBarLayoutObserver.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupBarLayoutObserver.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupBarLayoutObserver.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupBarLayoutObserver.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupBarLayoutObserver.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/PopupBarLayoutObserver~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/TransitionSupport/LNPopupTransitionUtils.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupTransitionUtils.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupTransitionUtils.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupTransitionUtils.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupTransitionUtils.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupTransitionUtils.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupTransitionUtils.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupTransitionUtils.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LNPopupTransitionUtils~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/TransitionSupport/LayerBased/LayerBasedTransition.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LayerBasedTransition.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LayerBasedTransition.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LayerBasedTransition.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LayerBasedTransition.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LayerBasedTransition.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LayerBasedTransition.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LayerBasedTransition.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/LayerBasedTransition~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/TransitionSupport/ViewBased/ViewBasedTransition.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/ViewBasedTransition.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/ViewBasedTransition.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/ViewBasedTransition.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/ViewBasedTransition.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/ViewBasedTransition.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/ViewBasedTransition.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/ViewBasedTransition.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/ViewBasedTransition~partial.swiftmodule"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupUI/Sources/LNPopupUI/Private/Utils.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/Utils.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/Utils.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/Utils.dia",
+    "index-unit-output-path" : "/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/Utils.o",
+    "llvm-bc" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/Utils.bc",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/Utils.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/Utils.swiftdeps",
+    "swiftmodule" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/LNPopupUI.build/Debug-iphoneos/LNPopupUI.build/Objects-normal/arm64/Utils~partial.swiftmodule"
+  }
+}

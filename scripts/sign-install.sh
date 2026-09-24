@@ -12,22 +12,51 @@ CONFIG=${CONFIG:-Release}
 PROFILE="/Users/ab/Downloads/1 - 00008110-001604603645A01E.mobileprovision"
 IDENT=3BA3A9D0E92E56F982BA374B2DB9F459B07F8DCA   # iPhone Distribution: Ms Ruoyu Ma (MUMYA32UL3)
 DEVICE=FF21BA15-09C3-540F-83CC-702FA21B0F90      # Adam iphone (iPhone 13)
-BUNDLE=app.snow3181.lion5881
+# Do NOT hardcode the bundle id here. It must be the id of the app we actually
+# install, or this script installs one app and launches another -- which is
+# exactly what used to happen (installed com.thirdparty.musicreplica, launched
+# app.snow3181.lion5881, so the device kept running a stale build while looking
+# like it had been updated). It is now read from the built bundle below.
 
 if [ "${1:-}" != "--no-build" ]; then
+  # Xcode 26 ships the Metal toolchain as a MobileAsset DISK IMAGE, not inside
+  # Xcode.app, and it must be mounted. If it gets detached, xcodebuild aborts
+  # CompileMetalFile with "missing Metal Toolchain" (which reads like a broken
+  # .metal file) and suggests a 2.4 GB re-download even though the component is
+  # installed and correct. This re-attaches it. See the script's header.
+  "$(dirname "$0")/ensure-metal-toolchain.sh"
   xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration "$CONFIG" \
     -destination 'generic/platform=iOS' -derivedDataPath "$DD" build \
     CODE_SIGNING_ALLOWED=NO
 fi
 APP="$DD/Build/Products/${CONFIG}-iphoneos/AppleMusicReplica.app"
 
+# The bundle id we install is the one the build produced -- never a guess.
+BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+# Decode the profile to a real file: PlistBuddy cannot read /dev/stdin reliably
+# (it reports "Error Reading File" and, under `set -e`, silently aborts the whole
+# install -- which is how a broken check once stopped the app being updated at
+# all). Nothing here is allowed to abort the install.
+PROFILE_PLIST=$(mktemp)
+security cms -D -i "$PROFILE" > "$PROFILE_PLIST" 2>/dev/null || true
+PROFILE_ID=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:application-identifier" \
+  "$PROFILE_PLIST" 2>/dev/null || true)
+if [ -n "$PROFILE_ID" ] && [ "${PROFILE_ID#*.}" != "$BUNDLE" ]; then
+  echo "WARNING: bundle id '$BUNDLE' does not match the profile's" >&2
+  echo "         application-identifier '$PROFILE_ID'." >&2
+  echo "         The install will succeed but the app may not launch." >&2
+fi
+echo "Installing bundle id: $BUNDLE"
+
 WORK=$(mktemp -d)
 cp -R "$APP" "$WORK/"
 cp "$PROFILE" "$WORK/AppleMusicReplica.app/embedded.mobileprovision"
 
 # entitlements must carry application-identifier for manual signing
-security cms -D -i "$WORK/AppleMusicReplica.app/embedded.mobileprovision" > "$WORK/profile.plist" 2>/dev/null
-TEAM=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.developer.team-identifier" "$WORK/profile.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" "$WORK/profile.plist")
+cp "$PROFILE_PLIST" "$WORK/profile.plist"
+TEAM=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.developer.team-identifier" "$WORK/profile.plist" 2>/dev/null \
+  || /usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" "$WORK/profile.plist" 2>/dev/null \
+  || true)
 cat > "$WORK/ent.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

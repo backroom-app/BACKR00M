@@ -1,0 +1,37 @@
+{
+  "/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Backend/LastFM/ScrobbleService.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/ScrobbleService.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/ScrobbleService.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/ScrobbleService.dia",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/ScrobbleService.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/ScrobbleService.swiftdeps"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Backend/Playback/SystemVolume.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/SystemVolume.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/SystemVolume.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/SystemVolume.dia",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/SystemVolume.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/SystemVolume.swiftdeps"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Theme.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/Theme.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/Theme.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/Theme.dia",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/Theme.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/Theme.swiftdeps"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/QueueListView.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/QueueListView.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/QueueListView.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/QueueListView.dia",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/QueueListView.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/QueueListView.swiftdeps"
+  },
+  "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/DerivedSources/GeneratedAssetSymbols.swift" : {
+    "const-values" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftconstvalues",
+    "dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/GeneratedAssetSymbols.d",
+    "diagnostics" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/GeneratedAssetSymbols.dia",
+    "object" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "swift-dependencies" : "/Users/ab/Projects/AppleMusicReplica/build/DerivedData/Build/Intermediates.noindex/AppleMusicReplica.build/Debug-iphoneos/AppleMusicReplica.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftdeps"
+  }
+}

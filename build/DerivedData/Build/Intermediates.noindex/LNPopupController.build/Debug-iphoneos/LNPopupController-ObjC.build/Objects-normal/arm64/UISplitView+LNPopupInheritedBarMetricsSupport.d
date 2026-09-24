@@ -1,0 +1,29 @@
+dependencies: \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/Minimization/UISplitView+LNPopupInheritedBarMetricsSupport.mm \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/Minimization/UISplitView+LNPopupInheritedBarMetricsSupport.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/Utils/LNForwardingDelegate.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/LNPopupBar+Private.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/include/LNPopupController/LNPopupBar.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/include/LNPopupController/LNPopupDefinitions.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/include/LNPopupController/LNPopupItem.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/include/LNPopupController/LNPopupBarAppearance.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/include/LNPopupController/LNPopupCustomBarViewController.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/include/LNPopupController/LNPopupImageView.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/Appearance/LNPopupBarAppearanceChainProxy.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/Appearance/LNPopupBarAppearance+Private.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/_LNPopupBarBackgroundView.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/_LNPopupBackgroundShadowView.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/_LNPopupBarBackgroundMaskView.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/Utils/_LNPopupGlassUtils.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/TransitionAnimators/_LNPopupTransitionView.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/include/LNPopupController/UIViewController+LNPopupSupport.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/include/LNPopupController/LNPopupContentView.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/include/LNPopupController/LNPopupCloseButton.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/Titles/_LNPopupTitlesController.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/Titles/_LNPopupTitlesPagingController.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/UIView+LNPopupSupportPrivate.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/Minimization/UIToolbar+LNPopupInheritedBarMetricsSupport.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/UIViewController+LNPopupSupportPrivate.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/Utils/_LNPopupSwizzlingUtils.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/LNPopupControllerImpl.h \
+  /Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/LNPopupController/Private/LNPopupContentView+Private.h

@@ -1,0 +1,171 @@
+MTLB
+NAME
+material_vertex_passthrough
+TYPE
+HASH 
+Gi>F
+OFFT
+VERS
+MDSZ
+RFLT
+ENDT
+NAME
+material_vertex_scale
+TYPE
+HASH 
+KOFFT
+VERS
+MDSZ
+RFLT
+ENDT
+NAME
+material_sampled_fragment
+TYPE
+HASH 
+R'ZBd
+OFFT
+VERS
+MDSZ
+RFLT
+ENDT
+NAME
+material_treated_fragment
+TYPE
+HASH 
+OFFT
+VERS
+MDSZ
+RFLT
+ENDTHDYN
+RLST
+UUID
+ENDT
+ENDT
+ENDT
+ENDT
+ENDT
+ENDT
+ENDT
+ENDT
+ENDT
+b0$
+`Bd\ $d
+C*`3
+P$v`
+r2H #
+(d<12B
+Ld0H$
+"!Qt!
+SDK Versionwchar_sizeframe-pointerair.max_device_buffersair.max_constant_buffersair.max_threadgroup_buffersair.max_texturesair.max_read_write_texturesair.max_samplersApple metal version 32023.850 (metalfe-32023.850.8)Metalair.compile.denorms_disableair.compile.fast_math_enableair.compile.framebuffer_fetch_enableair.positionair.arg_type_namefloat4air.arg_namepositionair.vertex_outputuser(texturecoord)float2textureCoordinatesair.bufferair.location_indexair.readair.address_spaceair.arg_type_sizeair.arg_type_align_sizeverticesair.vertex_iduintvid
+3fP
+eYn@
+1MTE2
+omnipotent charSimple C++ TBAAair-alias-scopes(material_vertex_passthrough)air-alias-scope-arg(0)
+LaC@
+material_vertex_passthrough32023.850.8air64_v28-apple-ios26.1.0
+b0$
+`Rd\ $e
+C:EP
+P$v`
+r2H #
+(d<12B
+Ld0H$
+"!Qt!
+SDK Versionwchar_sizeframe-pointerair.max_device_buffersair.max_constant_buffersair.max_threadgroup_buffersair.max_texturesair.max_read_write_texturesair.max_samplersApple metal version 32023.850 (metalfe-32023.850.8)Metalair.compile.denorms_disableair.compile.fast_math_enableair.compile.framebuffer_fetch_enableair.positionair.arg_type_namefloat4air.arg_namepositionair.vertex_outputuser(texturecoord)float2textureCoordinatesair.bufferair.location_indexair.readair.address_spaceair.arg_type_sizeair.arg_type_align_sizeverticesair.buffer_sizeair.struct_type_infofloatxyMaterialScalescaleair.vertex_iduintvid
+3mP
+ksI#+s
+air-alias-scopes(material_vertex_scale)air-alias-scope-arg(0)air-alias-scope-arg(1)_ZTS13MaterialScaleomnipotent charSimple C++ TBAA
+,l(^a
+material_vertex_scale32023.850.8air64_v28-apple-ios26.1.0
+b0$
+`Rd\ $e
+HISD
+bN"5G
+Hs @
+0D1a0
+P$v`
+r2H #
+(d<12B
+SDK Versionwchar_sizeframe-pointerair.max_device_buffersair.max_constant_buffersair.max_threadgroup_buffersair.max_texturesair.max_read_write_texturesair.max_samplersApple metal version 32023.850 (metalfe-32023.850.8)Metalair.compile.denorms_disableair.compile.fast_math_enableair.compile.framebuffer_fetch_enableair.render_targetair.arg_type_namehalf4air.positionair.centerair.no_perspectivefloat4air.arg_namepositionair.arg_unusedair.fragment_inputuser(texturecoord)air.perspectivefloat2textureCoordinatesair.textureair.location_indexair.sampletexture2d<half, sample>textureair.sampler_state
+3h0
+3hp
+(3d
+&(#66
+>H&,M
+`0QFp
+__air_sampler_statematerial_sampled_fragmentair.sample_texture_2d.v4f1632023.850.8air64_v28-apple-ios26.1.0
+b0$
+`bd\ $f
+p"FJCQ
+Q]UQX
+P$v`
+r2H #
+(d<12B
+<JtA
+SDK Versionwchar_sizeframe-pointerair.max_device_buffersair.max_constant_buffersair.max_threadgroup_buffersair.max_texturesair.max_read_write_texturesair.max_samplersApple metal version 32023.850 (metalfe-32023.850.8)Metalair.compile.denorms_disableair.compile.fast_math_enableair.compile.framebuffer_fetch_enableair.render_targetair.arg_type_namehalf4air.positionair.centerair.no_perspectivefloat4air.arg_namepositionair.arg_unusedair.fragment_inputuser(texturecoord)air.perspectivefloat2textureCoordinatesair.bufferair.buffer_sizeair.location_indexair.readair.address_spaceair.struct_type_infofloatsaturationblackScrimAlphacolorRangeair.arg_type_sizeair.arg_type_align_sizeMaterialUniformsuniformsair.textureair.sampletexture2d<half, sample>textureair.sampler_state
+3uP
+4QPe]
+&(#66
+UH&,M
+_ZTS16MaterialUniformsomnipotent charSimple C++ TBAAair-alias-scopes(material_treated_fragment)air-alias-scope-arg(2)air-alias-scope-textures
+xXu!
+sap
+E+d0
+__air_sampler_state.1material_treated_fragmentair.mix.v3f16air.clamp.v3f16air.sample_texture_2d.v4f1632023.850.8air64_v28-apple-ios26.1.0
+NAME
+default.metallib
+ENDT
+RBUF
+AIRR
+uint
+vertices
+textureCoordinates
+float2
+user(texturecoord)
+position
+float4
+material_vertex_passthrough
+ENDT
+RBUF
+AIRR
+uint
+float
+scale
+MaterialScale
+vertices
+textureCoordinates
+float2
+user(texturecoord)
+position
+float4
+material_vertex_scale
+ENDT 
+RBUF
+AIRR
+texture
+texture2d<half, sample>
+textureCoordinates
+float2
+user(texturecoord)
+position
+float4
+half4
+material_sampled_fragment
+ENDTh
+RBUFX
+AIRR
+texture
+texture2d<half, sample>
+colorRange
+blackScrimAlpha
+saturation
+float
+uniforms
+MaterialUniforms
+textureCoordinates
+float2
+user(texturecoord)
+position
+float4
+half4
+material_treated_fragment

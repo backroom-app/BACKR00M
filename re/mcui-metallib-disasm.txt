@@ -1,0 +1,1470 @@
+
+./rootfs_frameworks/MediaCoreUI.framework/default.metallib:	file format metallib
+Disassembly of section MODULE_LIST:
+
+0x00000000000974 -- pinch_vertex:
+source_filename = "pinch_vertex"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+%struct.Uniforms = type { float, %"struct.metal::matrix.0", [3 x %struct.Model], float, float, float, float, i16, i16, float, float, float, <4 x float> }
+%"struct.metal::matrix.0" = type { [4 x <4 x float>] }
+%struct.Model = type <{ %"struct.metal::matrix.0", i16, [2 x i8], float, [8 x i8] }>
+
+@llvm.global_ctors = appending global [0 x { i32, void ()*, i8* }] zeroinitializer
+
+; Function Attrs: argmemonly mustprogress nofree nosync nounwind readonly willreturn
+define <{ <4 x float>, <2 x float>, <2 x float>, i32 }> @pinch_vertex(<4 x float> %0, <2 x float> %1, <4 x float> %2, <4 x float> %3, %struct.Uniforms addrspace(2)* nocapture noundef readonly align 16 dereferenceable(368) "air-buffer-no-alias" %4, i32 noundef %5, i32 noundef %6) local_unnamed_addr #0 {
+  %8 = shufflevector <4 x float> %2, <4 x float> poison, <2 x i32> <i32 0, i32 1>
+  %9 = shufflevector <4 x float> %3, <4 x float> poison, <2 x i32> <i32 0, i32 1>
+  %10 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 4
+  %11 = load float, float addrspace(2)* %10, align 4, !tbaa !31, !alias.scope !38
+  %12 = insertelement <2 x float> poison, float %11, i64 0
+  %13 = shufflevector <2 x float> %12, <2 x float> poison, <2 x i32> zeroinitializer
+  %14 = tail call fast <2 x float> @air.mix.v2f32(<2 x float> %8, <2 x float> %9, <2 x float> %13) #2
+  %15 = shufflevector <4 x float> %0, <4 x float> poison, <2 x i32> <i32 0, i32 1>
+  %16 = fadd fast <2 x float> %15, <float -5.000000e-01, float -5.000000e-01>
+  %17 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 5
+  %18 = load float, float addrspace(2)* %17, align 8, !tbaa !41, !alias.scope !38
+  %19 = fsub fast float 1.000000e+00, %18
+  %20 = fmul fast float %19, 5.000000e-01
+  %21 = fadd fast float %20, 2.000000e+00
+  %22 = insertelement <2 x float> poison, float %21, i64 0
+  %23 = shufflevector <2 x float> %22, <2 x float> poison, <2 x i32> zeroinitializer
+  %24 = fmul fast <2 x float> %23, %16
+  %25 = insertelement <2 x float> poison, float %18, i64 0
+  %26 = shufflevector <2 x float> %25, <2 x float> poison, <2 x i32> zeroinitializer
+  %27 = tail call fast <2 x float> @air.mix.v2f32(<2 x float> %24, <2 x float> %14, <2 x float> %26) #2
+  %28 = shufflevector <2 x float> %27, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 undef, i32 undef>
+  %29 = shufflevector <4 x float> %28, <4 x float> %0, <4 x i32> <i32 0, i32 1, i32 6, i32 7>
+  %30 = insertvalue <{ <4 x float>, <2 x float>, <2 x float>, i32 }> undef, <4 x float> %29, 0
+  %31 = insertvalue <{ <4 x float>, <2 x float>, <2 x float>, i32 }> %30, <2 x float> %1, 1
+  %32 = insertvalue <{ <4 x float>, <2 x float>, <2 x float>, i32 }> %31, <2 x float> %8, 2
+  ret <{ <4 x float>, <2 x float>, <2 x float>, i32 }> %32
+}
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare <2 x float> @air.mix.v2f32(<2 x float>, <2 x float>, <2 x float>) local_unnamed_addr #1
+
+attributes #0 = { argmemonly mustprogress nofree nosync nounwind readonly willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="128" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+attributes #1 = { mustprogress nofree nosync nounwind readnone willreturn }
+attributes #2 = { nounwind readnone willreturn }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.vertex = !{!15}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<{ <4 x float>, <2 x float>, <2 x float>, i32 }> (<4 x float>, <2 x float>, <4 x float>, <4 x float>, %struct.Uniforms addrspace(2)*, i32, i32)* @pinch_vertex, !16, !21}
+!16 = !{!17, !18, !19, !20}
+!17 = !{!"air.position", !"air.arg_type_name", !"float4", !"air.arg_name", !"position"}
+!18 = !{!"air.vertex_output", !"generated(18textureCoordinatesDv2_f)", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!19 = !{!"air.vertex_output", !"generated(15maskCoordinatesDv2_f)", !"air.arg_type_name", !"float2", !"air.arg_name", !"maskCoordinates"}
+!20 = !{!"air.vertex_output", !"generated(10instanceIdj)", !"air.arg_type_name", !"uint", !"air.arg_name", !"instanceId"}
+!21 = !{!22, !23, !24, !25, !26, !29, !30}
+!22 = !{i32 0, !"air.vertex_input", !"air.location_index", i32 0, i32 1, !"air.arg_type_name", !"float4", !"air.arg_name", !"position"}
+!23 = !{i32 1, !"air.vertex_input", !"air.location_index", i32 1, i32 1, !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!24 = !{i32 2, !"air.vertex_input", !"air.location_index", i32 2, i32 1, !"air.arg_type_name", !"float4", !"air.arg_name", !"fromPosition"}
+!25 = !{i32 3, !"air.vertex_input", !"air.location_index", i32 3, i32 1, !"air.arg_type_name", !"float4", !"air.arg_name", !"toPosition"}
+!26 = !{i32 4, !"air.buffer", !"air.buffer_size", i32 368, !"air.location_index", i32 1, i32 1, !"air.read", !"air.address_space", i32 2, !"air.struct_type_info", !27, !"air.arg_type_size", i32 368, !"air.arg_type_align_size", i32 16, !"air.arg_type_name", !"Uniforms", !"air.arg_name", !"uniforms"}
+!27 = !{i32 0, i32 4, i32 0, !"float", !"time", i32 16, i32 64, i32 0, !"float4x4", !"viewMatrix", !"air.struct_type_info", !28, i32 80, i32 80, i32 3, !"Model", !"models", i32 320, i32 4, i32 0, !"float", !"textureTransitionMix", i32 324, i32 4, i32 0, !"float", !"warpMix", i32 328, i32 4, i32 0, !"float", !"pinchMix", i32 332, i32 4, i32 0, !"float", !"downsample", i32 336, i32 2, i32 0, !"short", !"width", i32 338, i32 2, i32 0, !"short", !"height", i32 340, i32 4, i32 0, !"float", !"saturation", i32 344, i32 4, i32 0, !"float", !"whiteScrimAlpha", i32 348, i32 4, i32 0, !"float", !"blackScrimAlpha", i32 352, i32 16, i32 0, !"float4", !"spectrumPower"}
+!28 = !{i32 0, i32 64, i32 0, !"float4x4", !"matrix", i32 64, i32 2, i32 0, !"short", !"parent", i32 68, i32 4, i32 0, !"float", !"timeScale"}
+!29 = !{i32 5, !"air.vertex_id", !"air.arg_type_name", !"uint", !"air.arg_name", !"vertexId", !"air.arg_unused"}
+!30 = !{i32 6, !"air.instance_id", !"air.arg_type_name", !"uint", !"air.arg_name", !"instanceId", !"air.arg_unused"}
+!31 = !{!32, !33, i64 324}
+!32 = !{!"_ZTS8Uniforms", !33, i64 0, !36, i64 16, !34, i64 80, !33, i64 320, !33, i64 324, !33, i64 328, !33, i64 332, !37, i64 336, !37, i64 338, !33, i64 340, !33, i64 344, !33, i64 348, !34, i64 352}
+!33 = !{!"float", !34, i64 0}
+!34 = !{!"omnipotent char", !35, i64 0}
+!35 = !{!"Simple C++ TBAA"}
+!36 = !{!"_ZTSN5metal6matrixIfLi4ELi4EvEE", !34, i64 0}
+!37 = !{!"short", !34, i64 0}
+!38 = !{!39}
+!39 = distinct !{!39, !40, !"air-alias-scope-arg(4)"}
+!40 = distinct !{!40, !"air-alias-scopes(pinch_vertex)"}
+!41 = !{!32, !33, i64 328}
+
+0x00000000001c24 -- rotation_vertex:
+source_filename = "rotation_vertex"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+%struct.Uniforms = type { float, %"struct.metal::matrix.0", [3 x %struct.Model], float, float, float, float, i16, i16, float, float, float, <4 x float> }
+%"struct.metal::matrix.0" = type { [4 x <4 x float>] }
+%struct.Model = type <{ %"struct.metal::matrix.0", i16, [2 x i8], float, [8 x i8] }>
+
+@llvm.global_ctors = appending global [0 x { i32, void ()*, i8* }] zeroinitializer
+
+; Function Attrs: mustprogress nofree nosync nounwind willreturn
+define <{ <4 x float>, <2 x float>, <2 x float>, i32 }> @rotation_vertex(<4 x float> %0, <2 x float> %1, <4 x float> %2, <4 x float> %3, %struct.Uniforms addrspace(2)* nocapture noundef readonly align 16 dereferenceable(368) "air-buffer-no-alias" %4, i32 noundef %5, i32 noundef %6) local_unnamed_addr #0 {
+  %8 = zext i32 %6 to i64
+  %9 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 2, i64 %8, i32 0, i32 0, i64 0
+  %10 = load <4 x float>, <4 x float> addrspace(2)* %9, align 16, !tbaa.struct !31, !alias.scope !39
+  %11 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 2, i64 %8, i32 0, i32 0, i64 1
+  %12 = load <4 x float>, <4 x float> addrspace(2)* %11, align 16, !tbaa.struct !42, !alias.scope !39
+  %13 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 2, i64 %8, i32 0, i32 0, i64 2
+  %14 = load <4 x float>, <4 x float> addrspace(2)* %13, align 16, !tbaa.struct !43, !alias.scope !39
+  %15 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 2, i64 %8, i32 0, i32 0, i64 3
+  %16 = load <4 x float>, <4 x float> addrspace(2)* %15, align 16, !tbaa.struct !44, !alias.scope !39
+  %17 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 2, i64 %8, i32 1
+  %18 = load i16, i16 addrspace(2)* %17, align 16, !tbaa.struct !45, !alias.scope !39
+  %19 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 2, i64 %8, i32 3
+  %20 = load float, float addrspace(2)* %19, align 4, !tbaa.struct !46, !alias.scope !39
+  %21 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 0
+  %22 = load float, float addrspace(2)* %21, align 16, !tbaa !47, !alias.scope !39
+  %23 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 1, i32 0, i64 0
+  %24 = load <4 x float>, <4 x float> addrspace(2)* %23, align 16, !tbaa.struct !50, !alias.scope !39
+  %25 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 1, i32 0, i64 1
+  %26 = load <4 x float>, <4 x float> addrspace(2)* %25, align 16, !tbaa.struct !51, !alias.scope !39
+  %27 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 1, i32 0, i64 2
+  %28 = load <4 x float>, <4 x float> addrspace(2)* %27, align 16, !tbaa.struct !52, !alias.scope !39
+  %29 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 1, i32 0, i64 3
+  %30 = load <4 x float>, <4 x float> addrspace(2)* %29, align 16, !tbaa.struct !53, !alias.scope !39
+  %31 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 12
+  %32 = load <4 x float>, <4 x float> addrspace(2)* %31, align 16, !tbaa !32, !alias.scope !39
+  %33 = fmul fast float %22, 0x401921FB60000000
+  %34 = icmp eq i16 %18, -1
+  br i1 %34, label %57, label %35
+
+35:                                               ; preds = %7
+  %36 = sext i16 %18 to i64
+  %37 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 2, i64 %36, i32 3
+  %38 = load float, float addrspace(2)* %37, align 4, !tbaa.struct !46, !alias.scope !39
+  %39 = fdiv fast float %33, %38
+  %40 = tail call fast float @air.fast_cos.f32(float %39) #2
+  %41 = tail call fast float @air.fast_sin.f32(float %39) #2
+  %42 = fneg fast float %41
+  %43 = insertelement <4 x float> poison, float %40, i64 0
+  %44 = insertelement <4 x float> poison, float %41, i64 0
+  %45 = shufflevector <4 x float> %43, <4 x float> poison, <4 x i32> zeroinitializer
+  %46 = fmul fast <4 x float> %45, %24
+  %47 = insertelement <4 x float> undef, float %42, i64 0
+  %48 = shufflevector <4 x float> %47, <4 x float> poison, <4 x i32> zeroinitializer
+  %49 = fmul fast <4 x float> %48, %26
+  %50 = fadd fast <4 x float> %49, %46
+  %51 = shufflevector <4 x float> %44, <4 x float> poison, <4 x i32> zeroinitializer
+  %52 = fmul fast <4 x float> %51, %24
+  %53 = insertelement <4 x float> undef, float %40, i64 0
+  %54 = shufflevector <4 x float> %53, <4 x float> poison, <4 x i32> zeroinitializer
+  %55 = fmul fast <4 x float> %54, %26
+  %56 = fadd fast <4 x float> %52, %55
+  br label %57
+
+57:                                               ; preds = %35, %7
+  %58 = phi <4 x float> [ %24, %7 ], [ %50, %35 ]
+  %59 = phi <4 x float> [ %26, %7 ], [ %56, %35 ]
+  %60 = fdiv fast float %33, %20
+  %61 = tail call fast float @air.fast_sin.f32(float %60) #2
+  %62 = insertelement <4 x float> poison, float %61, i64 0
+  %63 = tail call fast float @air.fast_cos.f32(float %60) #2
+  %64 = insertelement <4 x float> poison, float %63, i64 0
+  %65 = fneg fast float %61
+  %66 = extractelement <4 x float> %32, i64 0
+  %67 = extractelement <4 x float> %32, i64 1
+  %68 = tail call fast float @air.mix.f32(float %66, float %67, float 0x3FB99999A0000000) #2
+  %69 = fmul fast float %68, %68
+  %70 = fmul fast float %69, 0x3FD51EB860000000
+  %71 = fadd fast float %70, 1.000000e+00
+  %72 = insertelement <3 x float> poison, float %71, i64 0
+  %73 = shufflevector <3 x float> %72, <3 x float> poison, <4 x i32> <i32 undef, i32 0, i32 undef, i32 undef>
+  %74 = shufflevector <4 x float> <float 0.000000e+00, float poison, float 0.000000e+00, float 0.000000e+00>, <4 x float> %73, <4 x i32> <i32 0, i32 5, i32 2, i32 3>
+  %75 = shufflevector <3 x float> %72, <3 x float> poison, <4 x i32> <i32 0, i32 undef, i32 undef, i32 undef>
+  %76 = shufflevector <4 x float> %75, <4 x float> <float poison, float 0.000000e+00, float 0.000000e+00, float 0.000000e+00>, <4 x i32> <i32 0, i32 5, i32 6, i32 7>
+  %77 = shufflevector <4 x float> %58, <4 x float> poison, <4 x i32> zeroinitializer
+  %78 = fmul fast <4 x float> %76, %77
+  %79 = shufflevector <4 x float> %58, <4 x float> undef, <4 x i32> <i32 1, i32 1, i32 1, i32 1>
+  %80 = fmul fast <4 x float> %74, %79
+  %81 = shufflevector <4 x float> %58, <4 x float> undef, <4 x i32> <i32 2, i32 2, i32 2, i32 2>
+  %82 = fmul fast <4 x float> %81, <float 0.000000e+00, float 0.000000e+00, float 1.000000e+00, float 0.000000e+00>
+  %83 = shufflevector <4 x float> %58, <4 x float> undef, <4 x i32> <i32 3, i32 3, i32 3, i32 3>
+  %84 = fmul fast <4 x float> %83, <float 0.000000e+00, float 0.000000e+00, float 0.000000e+00, float 1.000000e+00>
+  %85 = fadd fast <4 x float> %84, %82
+  %86 = fadd fast <4 x float> %85, %80
+  %87 = fadd fast <4 x float> %86, %78
+  %88 = shufflevector <4 x float> %59, <4 x float> poison, <4 x i32> zeroinitializer
+  %89 = fmul fast <4 x float> %76, %88
+  %90 = shufflevector <4 x float> %59, <4 x float> undef, <4 x i32> <i32 1, i32 1, i32 1, i32 1>
+  %91 = fmul fast <4 x float> %74, %90
+  %92 = shufflevector <4 x float> %59, <4 x float> undef, <4 x i32> <i32 2, i32 2, i32 2, i32 2>
+  %93 = fmul fast <4 x float> %92, <float 0.000000e+00, float 0.000000e+00, float 1.000000e+00, float 0.000000e+00>
+  %94 = shufflevector <4 x float> %59, <4 x float> undef, <4 x i32> <i32 3, i32 3, i32 3, i32 3>
+  %95 = fmul fast <4 x float> %94, <float 0.000000e+00, float 0.000000e+00, float 0.000000e+00, float 1.000000e+00>
+  %96 = fadd fast <4 x float> %95, %93
+  %97 = fadd fast <4 x float> %96, %91
+  %98 = fadd fast <4 x float> %97, %89
+  %99 = shufflevector <4 x float> %28, <4 x float> poison, <4 x i32> zeroinitializer
+  %100 = fmul fast <4 x float> %76, %99
+  %101 = shufflevector <4 x float> %28, <4 x float> undef, <4 x i32> <i32 1, i32 1, i32 1, i32 1>
+  %102 = fmul fast <4 x float> %74, %101
+  %103 = shufflevector <4 x float> %28, <4 x float> undef, <4 x i32> <i32 2, i32 2, i32 2, i32 2>
+  %104 = fmul fast <4 x float> %103, <float 0.000000e+00, float 0.000000e+00, float 1.000000e+00, float 0.000000e+00>
+  %105 = shufflevector <4 x float> %28, <4 x float> undef, <4 x i32> <i32 3, i32 3, i32 3, i32 3>
+  %106 = fmul fast <4 x float> %105, <float 0.000000e+00, float 0.000000e+00, float 0.000000e+00, float 1.000000e+00>
+  %107 = fadd fast <4 x float> %106, %104
+  %108 = fadd fast <4 x float> %107, %102
+  %109 = fadd fast <4 x float> %108, %100
+  %110 = shufflevector <4 x float> %30, <4 x float> poison, <4 x i32> zeroinitializer
+  %111 = fmul fast <4 x float> %76, %110
+  %112 = shufflevector <4 x float> %30, <4 x float> undef, <4 x i32> <i32 1, i32 1, i32 1, i32 1>
+  %113 = fmul fast <4 x float> %74, %112
+  %114 = shufflevector <4 x float> %30, <4 x float> undef, <4 x i32> <i32 2, i32 2, i32 2, i32 2>
+  %115 = fmul fast <4 x float> %114, <float 0.000000e+00, float 0.000000e+00, float 1.000000e+00, float 0.000000e+00>
+  %116 = shufflevector <4 x float> %30, <4 x float> undef, <4 x i32> <i32 3, i32 3, i32 3, i32 3>
+  %117 = fmul fast <4 x float> %116, <float 0.000000e+00, float 0.000000e+00, float 0.000000e+00, float 1.000000e+00>
+  %118 = fadd fast <4 x float> %117, %115
+  %119 = fadd fast <4 x float> %118, %113
+  %120 = fadd fast <4 x float> %119, %111
+  %121 = shufflevector <4 x float> %10, <4 x float> poison, <4 x i32> zeroinitializer
+  %122 = fmul fast <4 x float> %87, %121
+  %123 = shufflevector <4 x float> %10, <4 x float> undef, <4 x i32> <i32 1, i32 1, i32 1, i32 1>
+  %124 = fmul fast <4 x float> %98, %123
+  %125 = fadd fast <4 x float> %122, %124
+  %126 = shufflevector <4 x float> %10, <4 x float> undef, <4 x i32> <i32 2, i32 2, i32 2, i32 2>
+  %127 = fmul fast <4 x float> %109, %126
+  %128 = fadd fast <4 x float> %125, %127
+  %129 = shufflevector <4 x float> %10, <4 x float> undef, <4 x i32> <i32 3, i32 3, i32 3, i32 3>
+  %130 = fmul fast <4 x float> %120, %129
+  %131 = fadd fast <4 x float> %128, %130
+  %132 = shufflevector <4 x float> %12, <4 x float> poison, <4 x i32> zeroinitializer
+  %133 = fmul fast <4 x float> %87, %132
+  %134 = shufflevector <4 x float> %12, <4 x float> undef, <4 x i32> <i32 1, i32 1, i32 1, i32 1>
+  %135 = fmul fast <4 x float> %98, %134
+  %136 = fadd fast <4 x float> %133, %135
+  %137 = shufflevector <4 x float> %12, <4 x float> undef, <4 x i32> <i32 2, i32 2, i32 2, i32 2>
+  %138 = fmul fast <4 x float> %109, %137
+  %139 = fadd fast <4 x float> %136, %138
+  %140 = shufflevector <4 x float> %12, <4 x float> undef, <4 x i32> <i32 3, i32 3, i32 3, i32 3>
+  %141 = fmul fast <4 x float> %120, %140
+  %142 = fadd fast <4 x float> %139, %141
+  %143 = shufflevector <4 x float> %14, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 undef, i32 0>
+  %144 = fmul fast <4 x float> %87, %143
+  %145 = shufflevector <4 x float> %14, <4 x float> undef, <4 x i32> <i32 1, i32 1, i32 undef, i32 1>
+  %146 = fmul fast <4 x float> %98, %145
+  %147 = fadd fast <4 x float> %144, %146
+  %148 = shufflevector <4 x float> %14, <4 x float> undef, <4 x i32> <i32 2, i32 2, i32 undef, i32 2>
+  %149 = fmul fast <4 x float> %109, %148
+  %150 = fadd fast <4 x float> %147, %149
+  %151 = shufflevector <4 x float> %14, <4 x float> undef, <4 x i32> <i32 3, i32 3, i32 undef, i32 3>
+  %152 = fmul fast <4 x float> %120, %151
+  %153 = fadd fast <4 x float> %150, %152
+  %154 = shufflevector <4 x float> %16, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 undef, i32 0>
+  %155 = fmul fast <4 x float> %87, %154
+  %156 = shufflevector <4 x float> %16, <4 x float> undef, <4 x i32> <i32 1, i32 1, i32 undef, i32 1>
+  %157 = fmul fast <4 x float> %98, %156
+  %158 = fadd fast <4 x float> %155, %157
+  %159 = shufflevector <4 x float> %16, <4 x float> undef, <4 x i32> <i32 2, i32 2, i32 undef, i32 2>
+  %160 = fmul fast <4 x float> %109, %159
+  %161 = fadd fast <4 x float> %158, %160
+  %162 = shufflevector <4 x float> %16, <4 x float> undef, <4 x i32> <i32 3, i32 3, i32 undef, i32 3>
+  %163 = fmul fast <4 x float> %120, %162
+  %164 = fadd fast <4 x float> %161, %163
+  %165 = shufflevector <4 x float> %64, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 undef, i32 0>
+  %166 = fmul fast <4 x float> %131, %165
+  %167 = insertelement <4 x float> undef, float %65, i64 0
+  %168 = shufflevector <4 x float> %167, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 undef, i32 0>
+  %169 = fmul fast <4 x float> %142, %168
+  %170 = fadd fast <4 x float> %166, %169
+  %171 = shufflevector <4 x float> %62, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 undef, i32 0>
+  %172 = fmul fast <4 x float> %131, %171
+  %173 = insertelement <4 x float> undef, float %63, i64 0
+  %174 = shufflevector <4 x float> %173, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 undef, i32 0>
+  %175 = fmul fast <4 x float> %142, %174
+  %176 = fadd fast <4 x float> %172, %175
+  %177 = shufflevector <4 x float> %0, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 undef, i32 0>
+  %178 = fmul fast <4 x float> %170, %177
+  %179 = shufflevector <4 x float> %0, <4 x float> undef, <4 x i32> <i32 1, i32 1, i32 undef, i32 1>
+  %180 = fmul fast <4 x float> %176, %179
+  %181 = shufflevector <4 x float> %0, <4 x float> undef, <4 x i32> <i32 2, i32 2, i32 undef, i32 2>
+  %182 = fmul fast <4 x float> %153, %181
+  %183 = shufflevector <4 x float> %0, <4 x float> undef, <4 x i32> <i32 3, i32 3, i32 undef, i32 3>
+  %184 = fmul fast <4 x float> %164, %183
+  %185 = fadd fast <4 x float> %184, %182
+  %186 = fadd fast <4 x float> %185, %180
+  %187 = fadd fast <4 x float> %186, %178
+  %188 = udiv i32 %6, 3
+  %189 = tail call fast float @air.convert.f.f32.u.i32(i32 %188) #2
+  %190 = insertelement <4 x float> %187, float %189, i64 2
+  %191 = insertvalue <{ <4 x float>, <2 x float>, <2 x float>, i32 }> undef, <4 x float> %190, 0
+  %192 = insertvalue <{ <4 x float>, <2 x float>, <2 x float>, i32 }> %191, <2 x float> %1, 1
+  %193 = insertvalue <{ <4 x float>, <2 x float>, <2 x float>, i32 }> %192, i32 %6, 3
+  ret <{ <4 x float>, <2 x float>, <2 x float>, i32 }> %193
+}
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.convert.f.f32.u.i32(i32) local_unnamed_addr #1
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.mix.f32(float, float, float) local_unnamed_addr #1
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.fast_cos.f32(float) local_unnamed_addr #1
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.fast_sin.f32(float) local_unnamed_addr #1
+
+attributes #0 = { mustprogress nofree nosync nounwind willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="128" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+attributes #1 = { mustprogress nofree nosync nounwind readnone willreturn }
+attributes #2 = { nounwind readnone willreturn }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.vertex = !{!15}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<{ <4 x float>, <2 x float>, <2 x float>, i32 }> (<4 x float>, <2 x float>, <4 x float>, <4 x float>, %struct.Uniforms addrspace(2)*, i32, i32)* @rotation_vertex, !16, !21}
+!16 = !{!17, !18, !19, !20}
+!17 = !{!"air.position", !"air.arg_type_name", !"float4", !"air.arg_name", !"position"}
+!18 = !{!"air.vertex_output", !"generated(18textureCoordinatesDv2_f)", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!19 = !{!"air.vertex_output", !"generated(15maskCoordinatesDv2_f)", !"air.arg_type_name", !"float2", !"air.arg_name", !"maskCoordinates"}
+!20 = !{!"air.vertex_output", !"generated(10instanceIdj)", !"air.arg_type_name", !"uint", !"air.arg_name", !"instanceId"}
+!21 = !{!22, !23, !24, !25, !26, !29, !30}
+!22 = !{i32 0, !"air.vertex_input", !"air.location_index", i32 0, i32 1, !"air.arg_type_name", !"float4", !"air.arg_name", !"position"}
+!23 = !{i32 1, !"air.vertex_input", !"air.location_index", i32 1, i32 1, !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!24 = !{i32 2, !"air.vertex_input", !"air.location_index", i32 2, i32 1, !"air.arg_type_name", !"float4", !"air.arg_name", !"fromPosition", !"air.arg_unused"}
+!25 = !{i32 3, !"air.vertex_input", !"air.location_index", i32 3, i32 1, !"air.arg_type_name", !"float4", !"air.arg_name", !"toPosition", !"air.arg_unused"}
+!26 = !{i32 4, !"air.buffer", !"air.buffer_size", i32 368, !"air.location_index", i32 1, i32 1, !"air.read", !"air.address_space", i32 2, !"air.struct_type_info", !27, !"air.arg_type_size", i32 368, !"air.arg_type_align_size", i32 16, !"air.arg_type_name", !"Uniforms", !"air.arg_name", !"uniforms"}
+!27 = !{i32 0, i32 4, i32 0, !"float", !"time", i32 16, i32 64, i32 0, !"float4x4", !"viewMatrix", !"air.struct_type_info", !28, i32 80, i32 80, i32 3, !"Model", !"models", i32 320, i32 4, i32 0, !"float", !"textureTransitionMix", i32 324, i32 4, i32 0, !"float", !"warpMix", i32 328, i32 4, i32 0, !"float", !"pinchMix", i32 332, i32 4, i32 0, !"float", !"downsample", i32 336, i32 2, i32 0, !"short", !"width", i32 338, i32 2, i32 0, !"short", !"height", i32 340, i32 4, i32 0, !"float", !"saturation", i32 344, i32 4, i32 0, !"float", !"whiteScrimAlpha", i32 348, i32 4, i32 0, !"float", !"blackScrimAlpha", i32 352, i32 16, i32 0, !"float4", !"spectrumPower"}
+!28 = !{i32 0, i32 64, i32 0, !"float4x4", !"matrix", i32 64, i32 2, i32 0, !"short", !"parent", i32 68, i32 4, i32 0, !"float", !"timeScale"}
+!29 = !{i32 5, !"air.vertex_id", !"air.arg_type_name", !"uint", !"air.arg_name", !"vertexId", !"air.arg_unused"}
+!30 = !{i32 6, !"air.instance_id", !"air.arg_type_name", !"uint", !"air.arg_name", !"instanceId"}
+!31 = !{i64 0, i64 64, !32, i64 64, i64 2, !35, i64 68, i64 4, !37}
+!32 = !{!33, !33, i64 0}
+!33 = !{!"omnipotent char", !34, i64 0}
+!34 = !{!"Simple C++ TBAA"}
+!35 = !{!36, !36, i64 0}
+!36 = !{!"short", !33, i64 0}
+!37 = !{!38, !38, i64 0}
+!38 = !{!"float", !33, i64 0}
+!39 = !{!40}
+!40 = distinct !{!40, !41, !"air-alias-scope-arg(4)"}
+!41 = distinct !{!41, !"air-alias-scopes(rotation_vertex)"}
+!42 = !{i64 0, i64 48, !32, i64 48, i64 2, !35, i64 52, i64 4, !37}
+!43 = !{i64 0, i64 32, !32, i64 32, i64 2, !35, i64 36, i64 4, !37}
+!44 = !{i64 0, i64 16, !32, i64 16, i64 2, !35, i64 20, i64 4, !37}
+!45 = !{i64 0, i64 2, !35, i64 4, i64 4, !37}
+!46 = !{i64 0, i64 4, !37}
+!47 = !{!48, !38, i64 0}
+!48 = !{!"_ZTS8Uniforms", !38, i64 0, !49, i64 16, !33, i64 80, !38, i64 320, !38, i64 324, !38, i64 328, !38, i64 332, !36, i64 336, !36, i64 338, !38, i64 340, !38, i64 344, !38, i64 348, !33, i64 352}
+!49 = !{!"_ZTSN5metal6matrixIfLi4ELi4EvEE", !33, i64 0}
+!50 = !{i64 0, i64 64, !32}
+!51 = !{i64 0, i64 48, !32}
+!52 = !{i64 0, i64 32, !32}
+!53 = !{i64 0, i64 16, !32}
+
+0x00000000003454 -- identity_vertex:
+source_filename = "identity_vertex"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+@llvm.global_ctors = appending global [0 x { i32, void ()*, i8* }] zeroinitializer
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind readnone willreturn
+define <{ <4 x float>, <2 x float>, <2 x float>, i32 }> @identity_vertex(<4 x float> %0, <2 x float> %1, <4 x float> %2, <4 x float> %3, i32 noundef %4) local_unnamed_addr #0 {
+  %6 = insertvalue <{ <4 x float>, <2 x float>, <2 x float>, i32 }> undef, <4 x float> %0, 0
+  %7 = insertvalue <{ <4 x float>, <2 x float>, <2 x float>, i32 }> %6, <2 x float> %1, 1
+  ret <{ <4 x float>, <2 x float>, <2 x float>, i32 }> %7
+}
+
+attributes #0 = { mustprogress nofree norecurse nosync nounwind readnone willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="128" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.vertex = !{!15}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<{ <4 x float>, <2 x float>, <2 x float>, i32 }> (<4 x float>, <2 x float>, <4 x float>, <4 x float>, i32)* @identity_vertex, !16, !21}
+!16 = !{!17, !18, !19, !20}
+!17 = !{!"air.position", !"air.arg_type_name", !"float4", !"air.arg_name", !"position"}
+!18 = !{!"air.vertex_output", !"generated(18textureCoordinatesDv2_f)", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!19 = !{!"air.vertex_output", !"generated(15maskCoordinatesDv2_f)", !"air.arg_type_name", !"float2", !"air.arg_name", !"maskCoordinates"}
+!20 = !{!"air.vertex_output", !"generated(10instanceIdj)", !"air.arg_type_name", !"uint", !"air.arg_name", !"instanceId"}
+!21 = !{!22, !23, !24, !25, !26}
+!22 = !{i32 0, !"air.vertex_input", !"air.location_index", i32 0, i32 1, !"air.arg_type_name", !"float4", !"air.arg_name", !"position"}
+!23 = !{i32 1, !"air.vertex_input", !"air.location_index", i32 1, i32 1, !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!24 = !{i32 2, !"air.vertex_input", !"air.location_index", i32 2, i32 1, !"air.arg_type_name", !"float4", !"air.arg_name", !"fromPosition", !"air.arg_unused"}
+!25 = !{i32 3, !"air.vertex_input", !"air.location_index", i32 3, i32 1, !"air.arg_type_name", !"float4", !"air.arg_name", !"toPosition", !"air.arg_unused"}
+!26 = !{i32 4, !"air.vertex_id", !"air.arg_type_name", !"uint", !"air.arg_name", !"vertexId", !"air.arg_unused"}
+
+0x00000000004194 -- rotation_fragment:
+source_filename = "rotation_fragment"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+%struct.Uniforms = type { float, %"struct.metal::matrix.0", [3 x %struct.Model], float, float, float, float, i16, i16, float, float, float, <4 x float> }
+%"struct.metal::matrix.0" = type { [4 x <4 x float>] }
+%struct.Model = type <{ %"struct.metal::matrix.0", i16, [2 x i8], float, [8 x i8] }>
+%struct.ColorReplacements = type { <3 x float>, <3 x float>, <3 x float>, float, [12 x i8] }
+%struct._texture_2d_t = type opaque
+%struct._sampler_t = type opaque
+
+@llvm.global_ctors = appending global [0 x { i32, void ()*, i8* }] zeroinitializer
+@__air_sampler_state = internal addrspace(2) constant [2 x i64] [i64 34901797601020489, i64 0], align 8
+
+; Function Attrs: convergent mustprogress nofree nounwind readonly willreturn
+define <4 x half> @rotation_fragment(<4 x float> %0, <2 x float> %1, <2 x float> %2, i32 %3, %struct.Uniforms addrspace(2)* nocapture noundef readonly align 16 dereferenceable(368) "air-buffer-no-alias" %4, %struct.ColorReplacements addrspace(2)* nocapture noundef readnone align 16 dereferenceable(64) "air-buffer-no-alias" %5, %struct.ColorReplacements addrspace(2)* nocapture noundef readnone align 16 dereferenceable(64) "air-buffer-no-alias" %6, %struct._texture_2d_t addrspace(1)* %7) local_unnamed_addr #0 {
+  %9 = tail call i1 @air.is_null_texture_2d(%struct._texture_2d_t addrspace(1)* nocapture readonly %7) #4, !alias.scope !31, !noalias !34
+  br i1 %9, label %14, label %10
+
+10:                                               ; preds = %8
+  %11 = tail call { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly %7, %struct._sampler_t addrspace(2)* nocapture readonly bitcast ([2 x i64] addrspace(2)* @__air_sampler_state to %struct._sampler_t addrspace(2)*), <2 x float> %1, i1 true, <2 x i32> zeroinitializer, i1 false, float 0.000000e+00, float 0.000000e+00, i32 0) #5
+  %12 = extractvalue { <4 x half>, i8 } %11, 0
+  %13 = shufflevector <4 x half> %12, <4 x half> poison, <3 x i32> <i32 0, i32 1, i32 2>
+  br label %14
+
+14:                                               ; preds = %10, %8
+  %15 = phi <3 x half> [ %13, %10 ], [ <half 0xH34CD, half 0xH34CD, half 0xH34CD>, %8 ]
+  %16 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 12
+  %17 = load <4 x float>, <4 x float> addrspace(2)* %16, align 16, !tbaa !36, !alias.scope !34, !noalias !31
+  %18 = extractelement <4 x float> %17, i64 0
+  %19 = extractelement <4 x float> %17, i64 2
+  %20 = tail call fast float @air.convert.f.f32.u.i32(i32 %3) #6
+  %21 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 11
+  %22 = load float, float addrspace(2)* %21, align 4, !tbaa !39, !alias.scope !34, !noalias !31
+  %23 = fmul fast float %20, 0x3F7EB851E0000000
+  %24 = fadd fast float %22, %23
+  %25 = fptrunc float %24 to half
+  %26 = insertelement <3 x half> poison, half %25, i64 0
+  %27 = shufflevector <3 x half> %26, <3 x half> poison, <3 x i32> zeroinitializer
+  %28 = tail call fast <3 x half> @air.mix.v3f16(<3 x half> %15, <3 x half> zeroinitializer, <3 x half> %27) #6
+  %29 = fmul fast float %18, 0x3FB374BC60000000
+  %30 = fadd fast float %29, 1.000000e+00
+  %31 = fptrunc float %30 to half
+  %32 = fadd fast <3 x half> %28, <half 0xHB800, half 0xHB800, half 0xHB800>
+  %33 = insertelement <3 x half> poison, half %31, i64 0
+  %34 = shufflevector <3 x half> %33, <3 x half> poison, <3 x i32> zeroinitializer
+  %35 = fmul fast <3 x half> %34, %32
+  %36 = fadd fast <3 x half> %35, <half 0xH3800, half 0xH3800, half 0xH3800>
+  %37 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 9
+  %38 = load float, float addrspace(2)* %37, align 4, !tbaa !44, !alias.scope !34, !noalias !31
+  %39 = fmul fast float %19, 0x3FC53F7CE0000000
+  %40 = fadd fast float %38, %39
+  %41 = fptrunc float %40 to half
+  %42 = fpext half %41 to float
+  %43 = fmul fast float %42, 0x3FE9318FC0000000
+  %44 = fadd fast float %43, 0x3FCB367A00000000
+  %45 = fmul fast float %42, 0x3FE6E2EB20000000
+  %46 = fsub fast float 0x3FE6E2EB20000000, %45
+  %47 = fmul fast float %42, 0x3FB27BB300000000
+  %48 = fsub fast float 0x3FB27BB300000000, %47
+  %49 = fmul fast float %42, 0x3FCB367A00000000
+  %50 = fsub fast float 0x3FCB367A00000000, %49
+  %51 = fmul fast float %42, 0x3FD23A29C0000000
+  %52 = fadd fast float %51, 0x3FE6E2EB20000000
+  %53 = fmul fast float %42, 0x3FEDB089A0000000
+  %54 = fadd fast float %53, 0x3FB27BB300000000
+  %55 = insertelement <3 x float> undef, float %44, i64 0
+  %56 = insertelement <3 x float> %55, float %50, i64 1
+  %57 = insertelement <3 x float> %56, float %50, i64 2
+  %58 = insertelement <3 x float> undef, float %46, i64 0
+  %59 = insertelement <3 x float> %58, float %52, i64 1
+  %60 = insertelement <3 x float> %59, float %46, i64 2
+  %61 = insertelement <3 x float> undef, float %48, i64 0
+  %62 = insertelement <3 x float> %61, float %48, i64 1
+  %63 = insertelement <3 x float> %62, float %54, i64 2
+  %64 = tail call fast <3 x half> @air.convert.f.v3f16.f.v3f32(<3 x float> %57) #6
+  %65 = tail call fast <3 x half> @air.convert.f.v3f16.f.v3f32(<3 x float> %60) #6
+  %66 = tail call fast <3 x half> @air.convert.f.v3f16.f.v3f32(<3 x float> %63) #6
+  %67 = shufflevector <3 x half> %36, <3 x half> poison, <3 x i32> zeroinitializer
+  %68 = fmul fast <3 x half> %67, %64
+  %69 = shufflevector <3 x half> %36, <3 x half> undef, <3 x i32> <i32 1, i32 1, i32 1>
+  %70 = fmul fast <3 x half> %69, %65
+  %71 = fadd fast <3 x half> %70, %68
+  %72 = shufflevector <3 x half> %36, <3 x half> undef, <3 x i32> <i32 2, i32 2, i32 2>
+  %73 = fmul fast <3 x half> %72, %66
+  %74 = fadd fast <3 x half> %71, %73
+  %75 = shufflevector <3 x half> %74, <3 x half> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 undef>
+  %76 = insertelement <4 x half> %75, half 0xH3C00, i64 3
+  ret <4 x half> %76
+}
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare <3 x half> @air.convert.f.v3f16.f.v3f32(<3 x float>) local_unnamed_addr #1
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare <3 x half> @air.mix.v3f16(<3 x half>, <3 x half>, <3 x half>) local_unnamed_addr #1
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.convert.f.f32.u.i32(i32) local_unnamed_addr #1
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+declare { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly, %struct._sampler_t addrspace(2)* nocapture readonly, <2 x float>, i1, <2 x i32>, i1, float, float, i32) local_unnamed_addr #2
+
+; Function Attrs: argmemonly mustprogress nofree nounwind readonly willreturn
+declare i1 @air.is_null_texture_2d(%struct._texture_2d_t addrspace(1)* nocapture readonly) local_unnamed_addr #3
+
+attributes #0 = { convergent mustprogress nofree nounwind readonly willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="128" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+attributes #1 = { mustprogress nofree nosync nounwind readnone willreturn }
+attributes #2 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn }
+attributes #3 = { argmemonly mustprogress nofree nounwind readonly willreturn }
+attributes #4 = { argmemonly nounwind readonly willreturn }
+attributes #5 = { argmemonly convergent nounwind readonly willreturn }
+attributes #6 = { nounwind readnone willreturn }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.fragment = !{!15}
+!air.sampler_states = !{!30}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<4 x half> (<4 x float>, <2 x float>, <2 x float>, i32, %struct.Uniforms addrspace(2)*, %struct.ColorReplacements addrspace(2)*, %struct.ColorReplacements addrspace(2)*, %struct._texture_2d_t addrspace(1)*)* @rotation_fragment, !16, !18}
+!16 = !{!17}
+!17 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"half4"}
+!18 = !{!19, !20, !21, !22, !23, !26, !28, !29}
+!19 = !{i32 0, !"air.position", !"air.center", !"air.no_perspective", !"air.arg_type_name", !"float4", !"air.arg_name", !"position", !"air.arg_unused"}
+!20 = !{i32 1, !"air.fragment_input", !"generated(18textureCoordinatesDv2_f)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!21 = !{i32 2, !"air.fragment_input", !"generated(15maskCoordinatesDv2_f)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"maskCoordinates", !"air.arg_unused"}
+!22 = !{i32 3, !"air.fragment_input", !"generated(10instanceIdj)", !"air.flat", !"air.arg_type_name", !"uint", !"air.arg_name", !"instanceId"}
+!23 = !{i32 4, !"air.buffer", !"air.buffer_size", i32 368, !"air.location_index", i32 1, i32 1, !"air.read", !"air.address_space", i32 2, !"air.struct_type_info", !24, !"air.arg_type_size", i32 368, !"air.arg_type_align_size", i32 16, !"air.arg_type_name", !"Uniforms", !"air.arg_name", !"uniforms"}
+!24 = !{i32 0, i32 4, i32 0, !"float", !"time", i32 16, i32 64, i32 0, !"float4x4", !"viewMatrix", !"air.struct_type_info", !25, i32 80, i32 80, i32 3, !"Model", !"models", i32 320, i32 4, i32 0, !"float", !"textureTransitionMix", i32 324, i32 4, i32 0, !"float", !"warpMix", i32 328, i32 4, i32 0, !"float", !"pinchMix", i32 332, i32 4, i32 0, !"float", !"downsample", i32 336, i32 2, i32 0, !"short", !"width", i32 338, i32 2, i32 0, !"short", !"height", i32 340, i32 4, i32 0, !"float", !"saturation", i32 344, i32 4, i32 0, !"float", !"whiteScrimAlpha", i32 348, i32 4, i32 0, !"float", !"blackScrimAlpha", i32 352, i32 16, i32 0, !"float4", !"spectrumPower"}
+!25 = !{i32 0, i32 64, i32 0, !"float4x4", !"matrix", i32 64, i32 2, i32 0, !"short", !"parent", i32 68, i32 4, i32 0, !"float", !"timeScale"}
+!26 = !{i32 5, !"air.buffer", !"air.buffer_size", i32 64, !"air.location_index", i32 2, i32 1, !"air.read", !"air.address_space", i32 2, !"air.struct_type_info", !27, !"air.arg_type_size", i32 64, !"air.arg_type_align_size", i32 16, !"air.arg_type_name", !"ColorReplacements", !"air.arg_name", !"sourceColors", !"air.arg_unused"}
+!27 = !{i32 0, i32 16, i32 0, !"float3", !"base", i32 16, i32 16, i32 0, !"float3", !"secondary", i32 32, i32 16, i32 0, !"float3", !"tertiary", i32 48, i32 4, i32 0, !"float", !"mix"}
+!28 = !{i32 6, !"air.buffer", !"air.buffer_size", i32 64, !"air.location_index", i32 3, i32 1, !"air.read", !"air.address_space", i32 2, !"air.struct_type_info", !27, !"air.arg_type_size", i32 64, !"air.arg_type_align_size", i32 16, !"air.arg_type_name", !"ColorReplacements", !"air.arg_name", !"destinationColors", !"air.arg_unused"}
+!29 = !{i32 7, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", !"air.arg_type_name", !"texture2d<half, sample>", !"air.arg_name", !"source"}
+!30 = !{!"air.sampler_state", [2 x i64] addrspace(2)* @__air_sampler_state}
+!31 = !{!32}
+!32 = distinct !{!32, !33, !"air-alias-scope-textures"}
+!33 = distinct !{!33, !"air-alias-scopes(rotation_fragment)"}
+!34 = !{!35}
+!35 = distinct !{!35, !33, !"air-alias-scope-arg(4)"}
+!36 = !{!37, !37, i64 0}
+!37 = !{!"omnipotent char", !38, i64 0}
+!38 = !{!"Simple C++ TBAA"}
+!39 = !{!40, !41, i64 348}
+!40 = !{!"_ZTS8Uniforms", !41, i64 0, !42, i64 16, !37, i64 80, !41, i64 320, !41, i64 324, !41, i64 328, !41, i64 332, !43, i64 336, !43, i64 338, !41, i64 340, !41, i64 344, !41, i64 348, !37, i64 352}
+!41 = !{!"float", !37, i64 0}
+!42 = !{!"_ZTSN5metal6matrixIfLi4ELi4EvEE", !37, i64 0}
+!43 = !{!"short", !37, i64 0}
+!44 = !{!40, !41, i64 340}
+
+0x00000000005994 -- mask_pinch_fragment:
+source_filename = "mask_pinch_fragment"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+%struct.Uniforms = type { float, %"struct.metal::matrix.0", [3 x %struct.Model], float, float, float, float, i16, i16, float, float, float, <4 x float> }
+%"struct.metal::matrix.0" = type { [4 x <4 x float>] }
+%struct.Model = type <{ %"struct.metal::matrix.0", i16, [2 x i8], float, [8 x i8] }>
+%struct._texture_2d_t = type opaque
+%struct._sampler_t = type opaque
+
+@llvm.global_ctors = appending global [0 x { i32, void ()*, i8* }] zeroinitializer
+@__air_sampler_state = internal addrspace(2) constant [2 x i64] [i64 34901797601020489, i64 0], align 8
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+define <4 x half> @mask_pinch_fragment(<4 x float> %0, <2 x float> %1, <2 x float> %2, i32 %3, %struct.Uniforms addrspace(2)* nocapture noundef readonly align 16 dereferenceable(368) "air-buffer-no-alias" %4, %struct._texture_2d_t addrspace(1)* nocapture readonly %5) local_unnamed_addr #0 {
+  %7 = tail call { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly %5, %struct._sampler_t addrspace(2)* nocapture readonly bitcast ([2 x i64] addrspace(2)* @__air_sampler_state to %struct._sampler_t addrspace(2)*), <2 x float> %1, i1 true, <2 x i32> zeroinitializer, i1 false, float 0.000000e+00, float 0.000000e+00, i32 0) #4
+  %8 = extractvalue { <4 x half>, i8 } %7, 0
+  %9 = extractelement <4 x half> %8, i64 3
+  %10 = fdiv fast half 0xH3C00, %9
+  %11 = insertelement <3 x half> poison, half %10, i64 0
+  %12 = shufflevector <3 x half> %11, <3 x half> poison, <3 x i32> zeroinitializer
+  %13 = shufflevector <4 x half> %8, <4 x half> poison, <3 x i32> <i32 0, i32 1, i32 2>
+  %14 = fmul fast <3 x half> %12, %13
+  %15 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 10
+  %16 = load float, float addrspace(2)* %15, align 8, !tbaa !28, !alias.scope !35, !noalias !38
+  %17 = fptrunc float %16 to half
+  %18 = insertelement <3 x half> poison, half %17, i64 0
+  %19 = shufflevector <3 x half> %18, <3 x half> poison, <3 x i32> zeroinitializer
+  %20 = tail call fast <3 x half> @air.mix.v3f16(<3 x half> %14, <3 x half> <half 0xH3C00, half 0xH3C00, half 0xH3C00>, <3 x half> %19) #5
+  %21 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 0
+  %22 = load float, float addrspace(2)* %21, align 16, !tbaa !40, !alias.scope !35, !noalias !38
+  %23 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 7
+  %24 = load i16, i16 addrspace(2)* %23, align 16, !tbaa !41, !alias.scope !35, !noalias !38
+  %25 = tail call fast float @air.convert.f.f32.s.i16(i16 %24) #5
+  %26 = insertelement <2 x float> undef, float %25, i64 0
+  %27 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 8
+  %28 = load i16, i16 addrspace(2)* %27, align 2, !tbaa !42, !alias.scope !35, !noalias !38
+  %29 = tail call fast float @air.convert.f.f32.s.i16(i16 %28) #5
+  %30 = insertelement <2 x float> %26, float %29, i64 1
+  %31 = tail call fast fastcc float @_Z4maskDv2_f12MaskUniformsf(<2 x float> noundef %2, float %22, <2 x float> %30, <3 x float> undef, <3 x float> undef, float 6.000000e+00, float 5.000000e-01, float 0x3FA99999A0000000, float 5.000000e-01, float 0x3FD99999A0000000, float 0x3FDAE147A0000000, float undef, float 1.000000e+00, float 0x3FBC28F5C0000000, float 5.000000e-01, float 0x3F50624DE0000000, float 0x3FE3333340000000, float noundef 1.000000e+00) #6
+  %32 = fsub fast float 1.000000e+00, %31
+  %33 = fptrunc float %32 to half
+  %34 = insertelement <3 x half> poison, half %33, i64 0
+  %35 = shufflevector <3 x half> %34, <3 x half> poison, <3 x i32> zeroinitializer
+  %36 = fmul fast <3 x half> %35, %20
+  %37 = shufflevector <3 x half> %36, <3 x half> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 undef>
+  %38 = insertelement <4 x half> %37, half %33, i64 3
+  ret <4 x half> %38
+}
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+define internal fastcc float @_Z4maskDv2_f12MaskUniformsf(<2 x float> noundef %0, float %1, <2 x float> %2, <3 x float> %3, <3 x float> %4, float %5, float %6, float %7, float %8, float %9, float %10, float %11, float %12, float %13, float %14, float %15, float %16, float noundef %17) unnamed_addr #1 {
+  %19 = extractelement <2 x float> %2, i64 0
+  %20 = extractelement <2 x float> %2, i64 1
+  %21 = extractelement <2 x float> %0, i64 0
+  %22 = fmul fast float %19, %21
+  %23 = fdiv fast float %22, %20
+  %24 = insertelement <2 x float> %0, float %23, i64 0
+  %25 = insertelement <2 x float> poison, float %14, i64 0
+  %26 = shufflevector <2 x float> %25, <2 x float> poison, <2 x i32> zeroinitializer
+  %27 = fdiv fast <2 x float> %24, %26
+  %28 = tail call fast float @air.dot.v2f32(<2 x float> %27, <2 x float> %27) #5
+  %29 = tail call fast float @air.fast_sqrt.f32(float %28) #5
+  %30 = fsub fast float %29, %8
+  %31 = fmul fast float %7, %1
+  %32 = tail call i32 @air.convert.s.i32.f.f32(float %5) #5
+  %33 = icmp sgt i32 %32, 0
+  br i1 %33, label %34, label %41
+
+34:                                               ; preds = %18
+  %35 = fmul fast float %31, 0x3FF051EB80000000
+  %36 = tail call fast float @air.convert.f.f32.s.i32(i32 %32) #5
+  %37 = fmul fast float %17, %17
+  %38 = fmul fast float %37, 0x3FA99999A0000000
+  %39 = fadd fast float %38, %10
+  %40 = fmul fast float %6, 0x3FC5555560000000
+  br label %51
+
+41:                                               ; preds = %51, %18
+  %42 = phi float [ %30, %18 ], [ %88, %51 ]
+  %43 = fsub fast float %42, %15
+  %44 = fsub fast float %16, %15
+  %45 = fdiv fast float %43, %44
+  %46 = tail call fast float @air.fast_clamp.f32(float %45, float 0.000000e+00, float 1.000000e+00) #5
+  %47 = fmul fast float %46, %46
+  %48 = fmul fast float %46, 2.000000e+00
+  %49 = fsub fast float 3.000000e+00, %48
+  %50 = fmul fast float %47, %49
+  ret float %50
+
+51:                                               ; preds = %51, %34
+  %52 = phi float [ %30, %34 ], [ %88, %51 ]
+  %53 = phi i32 [ 0, %34 ], [ %63, %51 ]
+  %54 = tail call fast float @air.convert.f.f32.s.i32(i32 %53) #5
+  %55 = fmul fast float %54, 0x401921FB60000000
+  %56 = fdiv fast float %55, %36
+  %57 = fadd fast float %56, %35
+  %58 = fmul fast float %54, 5.000000e-01
+  %59 = fadd fast float %58, %31
+  %60 = tail call fast float @air.fast_cos.f32(float %59) #5
+  %61 = fmul fast float %60, %13
+  %62 = fadd fast float %61, %9
+  %63 = add nuw nsw i32 %53, 1
+  %64 = tail call fast float @air.convert.f.f32.s.i32(i32 %63) #5
+  %65 = fmul fast float %64, %31
+  %66 = tail call fast float @air.fast_cos.f32(float %65) #5
+  %67 = fmul fast float %66, %12
+  %68 = fadd fast float %57, %67
+  %69 = tail call fast float @air.fast_cos.f32(float %68) #5
+  %70 = fmul fast float %69, %62
+  %71 = insertelement <2 x float> undef, float %70, i64 0
+  %72 = tail call fast float @air.fast_sin.f32(float %68) #5
+  %73 = fmul fast float %72, %62
+  %74 = insertelement <2 x float> %71, float %73, i64 1
+  %75 = fadd fast <2 x float> %74, %27
+  %76 = tail call fast float @air.dot.v2f32(<2 x float> %75, <2 x float> %75) #5
+  %77 = tail call fast float @air.fast_sqrt.f32(float %76) #5
+  %78 = fsub fast float %77, %39
+  %79 = fsub fast float %52, %78
+  %80 = tail call fast float @air.fast_fabs.f32(float %79) #5
+  %81 = fsub fast float %6, %80
+  %82 = tail call fast float @air.fast_fmax.f32(float %81, float 0.000000e+00) #5
+  %83 = fdiv fast float %82, %6
+  %84 = tail call fast float @air.fast_fmin.f32(float %52, float %78) #5
+  %85 = fmul fast float %83, %83
+  %86 = fmul fast float %85, %40
+  %87 = fmul fast float %86, %83
+  %88 = fsub fast float %84, %87
+  %89 = icmp eq i32 %63, %32
+  br i1 %89, label %41, label %51, !llvm.loop !43
+}
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.fast_fmin.f32(float, float) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.fast_fmax.f32(float, float) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.fast_fabs.f32(float) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.fast_sqrt.f32(float) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.dot.v2f32(<2 x float>, <2 x float>) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.fast_sin.f32(float) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.fast_cos.f32(float) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.convert.f.f32.s.i32(i32) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.fast_clamp.f32(float, float, float) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare i32 @air.convert.s.i32.f.f32(float) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare float @air.convert.f.f32.s.i16(i16) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare <3 x half> @air.mix.v3f16(<3 x half>, <3 x half>, <3 x half>) local_unnamed_addr #2
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+declare { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly, %struct._sampler_t addrspace(2)* nocapture readonly, <2 x float>, i1, <2 x i32>, i1, float, float, i32) local_unnamed_addr #3
+
+attributes #0 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="128" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+attributes #1 = { mustprogress nofree nosync nounwind readnone willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="96" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+attributes #2 = { mustprogress nofree nosync nounwind readnone willreturn }
+attributes #3 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn }
+attributes #4 = { argmemonly convergent nounwind readonly willreturn }
+attributes #5 = { nounwind readnone willreturn }
+attributes #6 = { nobuiltin "no-builtins" }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.fragment = !{!15}
+!air.sampler_states = !{!27}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<4 x half> (<4 x float>, <2 x float>, <2 x float>, i32, %struct.Uniforms addrspace(2)*, %struct._texture_2d_t addrspace(1)*)* @mask_pinch_fragment, !16, !18}
+!16 = !{!17}
+!17 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"half4"}
+!18 = !{!19, !20, !21, !22, !23, !26}
+!19 = !{i32 0, !"air.position", !"air.center", !"air.no_perspective", !"air.arg_type_name", !"float4", !"air.arg_name", !"position", !"air.arg_unused"}
+!20 = !{i32 1, !"air.fragment_input", !"generated(18textureCoordinatesDv2_f)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!21 = !{i32 2, !"air.fragment_input", !"generated(15maskCoordinatesDv2_f)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"maskCoordinates"}
+!22 = !{i32 3, !"air.fragment_input", !"generated(10instanceIdj)", !"air.flat", !"air.arg_type_name", !"uint", !"air.arg_name", !"instanceId", !"air.arg_unused"}
+!23 = !{i32 4, !"air.buffer", !"air.buffer_size", i32 368, !"air.location_index", i32 1, i32 1, !"air.read", !"air.address_space", i32 2, !"air.struct_type_info", !24, !"air.arg_type_size", i32 368, !"air.arg_type_align_size", i32 16, !"air.arg_type_name", !"Uniforms", !"air.arg_name", !"uniforms"}
+!24 = !{i32 0, i32 4, i32 0, !"float", !"time", i32 16, i32 64, i32 0, !"float4x4", !"viewMatrix", !"air.struct_type_info", !25, i32 80, i32 80, i32 3, !"Model", !"models", i32 320, i32 4, i32 0, !"float", !"textureTransitionMix", i32 324, i32 4, i32 0, !"float", !"warpMix", i32 328, i32 4, i32 0, !"float", !"pinchMix", i32 332, i32 4, i32 0, !"float", !"downsample", i32 336, i32 2, i32 0, !"short", !"width", i32 338, i32 2, i32 0, !"short", !"height", i32 340, i32 4, i32 0, !"float", !"saturation", i32 344, i32 4, i32 0, !"float", !"whiteScrimAlpha", i32 348, i32 4, i32 0, !"float", !"blackScrimAlpha", i32 352, i32 16, i32 0, !"float4", !"spectrumPower"}
+!25 = !{i32 0, i32 64, i32 0, !"float4x4", !"matrix", i32 64, i32 2, i32 0, !"short", !"parent", i32 68, i32 4, i32 0, !"float", !"timeScale"}
+!26 = !{i32 5, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", !"air.arg_type_name", !"texture2d<half, sample>", !"air.arg_name", !"texture"}
+!27 = !{!"air.sampler_state", [2 x i64] addrspace(2)* @__air_sampler_state}
+!28 = !{!29, !30, i64 344}
+!29 = !{!"_ZTS8Uniforms", !30, i64 0, !33, i64 16, !31, i64 80, !30, i64 320, !30, i64 324, !30, i64 328, !30, i64 332, !34, i64 336, !34, i64 338, !30, i64 340, !30, i64 344, !30, i64 348, !31, i64 352}
+!30 = !{!"float", !31, i64 0}
+!31 = !{!"omnipotent char", !32, i64 0}
+!32 = !{!"Simple C++ TBAA"}
+!33 = !{!"_ZTSN5metal6matrixIfLi4ELi4EvEE", !31, i64 0}
+!34 = !{!"short", !31, i64 0}
+!35 = !{!36}
+!36 = distinct !{!36, !37, !"air-alias-scope-arg(4)"}
+!37 = distinct !{!37, !"air-alias-scopes(mask_pinch_fragment)"}
+!38 = !{!39}
+!39 = distinct !{!39, !37, !"air-alias-scope-textures"}
+!40 = !{!29, !30, i64 0}
+!41 = !{!29, !34, i64 336}
+!42 = !{!29, !34, i64 338}
+!43 = distinct !{!43, !44}
+!44 = !{!"llvm.loop.mustprogress"}
+
+0x000000000075b4 -- pinch_fragment:
+source_filename = "pinch_fragment"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+%struct.Uniforms = type { float, %"struct.metal::matrix.0", [3 x %struct.Model], float, float, float, float, i16, i16, float, float, float, <4 x float> }
+%"struct.metal::matrix.0" = type { [4 x <4 x float>] }
+%struct.Model = type <{ %"struct.metal::matrix.0", i16, [2 x i8], float, [8 x i8] }>
+%struct._texture_2d_t = type opaque
+%struct._texture_3d_t = type opaque
+%struct._sampler_t = type opaque
+
+@llvm.global_ctors = appending global [1 x { i32, void ()*, i8* }] [{ i32, void ()*, i8* } { i32 65535, void ()* @_GLOBAL__sub_I_BackdropShaders.metal, i8* null }]
+@_ZL6useLUT = internal unnamed_addr addrspace(2) global i8 undef, align 1
+@_Z6useLUT.MTL_FC_INIT_0_b = internal unnamed_addr addrspace(2) externally_initialized constant i8 undef, section "air.fc_initializer", align 1
+@__air_sampler_state = internal addrspace(2) constant [2 x i64] [i64 34901797601020489, i64 0], align 8
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn writeonly
+define internal void @_GLOBAL__sub_I_BackdropShaders.metal() #0 section "air.static_init" {
+  %1 = load i8, i8 addrspace(2)* @_Z6useLUT.MTL_FC_INIT_0_b, align 1, !tbaa !30, !range !34
+  store i8 %1, i8 addrspace(2)* @_ZL6useLUT, align 1, !tbaa !30
+  ret void
+}
+
+; Function Attrs: convergent mustprogress nofree nounwind readonly willreturn
+define <4 x half> @pinch_fragment(<4 x float> %0, <2 x float> %1, <2 x float> %2, i32 %3, %struct.Uniforms addrspace(2)* nocapture noundef readonly align 16 dereferenceable(368) "air-buffer-no-alias" %4, %struct._texture_2d_t addrspace(1)* nocapture readonly %5, %struct._texture_3d_t addrspace(1)* %6) local_unnamed_addr #1 {
+  %8 = tail call { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly %5, %struct._sampler_t addrspace(2)* nocapture readonly bitcast ([2 x i64] addrspace(2)* @__air_sampler_state to %struct._sampler_t addrspace(2)*), <2 x float> %1, i1 true, <2 x i32> zeroinitializer, i1 false, float 0.000000e+00, float 0.000000e+00, i32 0) #4
+  %9 = extractvalue { <4 x half>, i8 } %8, 0
+  %10 = extractelement <4 x half> %9, i64 3
+  %11 = fdiv fast half 0xH3C00, %10
+  %12 = insertelement <3 x half> poison, half %11, i64 0
+  %13 = shufflevector <3 x half> %12, <3 x half> poison, <3 x i32> zeroinitializer
+  %14 = shufflevector <4 x half> %9, <4 x half> poison, <3 x i32> <i32 0, i32 1, i32 2>
+  %15 = fmul fast <3 x half> %13, %14
+  %16 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 10
+  %17 = load float, float addrspace(2)* %16, align 8, !tbaa !35, !alias.scope !40, !noalias !43
+  %18 = fptrunc float %17 to half
+  %19 = insertelement <3 x half> poison, half %18, i64 0
+  %20 = shufflevector <3 x half> %19, <3 x half> poison, <3 x i32> zeroinitializer
+  %21 = tail call fast <3 x half> @air.mix.v3f16(<3 x half> %15, <3 x half> <half 0xH3C00, half 0xH3C00, half 0xH3C00>, <3 x half> %20) #5
+  %22 = load i8, i8 addrspace(2)* @_ZL6useLUT, align 1, !tbaa !30, !range !34
+  %23 = icmp eq i8 %22, 0
+  br i1 %23, label %29, label %24
+
+24:                                               ; preds = %7
+  %25 = tail call fast <3 x float> @air.convert.f.v3f32.f.v3f16(<3 x half> %21) #5
+  %26 = tail call { <4 x half>, i8 } @air.sample_texture_3d.v4f16(%struct._texture_3d_t addrspace(1)* nocapture readonly %6, %struct._sampler_t addrspace(2)* nocapture readonly bitcast ([2 x i64] addrspace(2)* @__air_sampler_state to %struct._sampler_t addrspace(2)*), <3 x float> %25, i1 true, <3 x i32> zeroinitializer, i1 false, float 0.000000e+00, float 0.000000e+00, i32 0) #4
+  %27 = extractvalue { <4 x half>, i8 } %26, 0
+  %28 = shufflevector <4 x half> %27, <4 x half> poison, <3 x i32> <i32 0, i32 1, i32 2>
+  br label %29
+
+29:                                               ; preds = %24, %7
+  %30 = phi <3 x half> [ %28, %24 ], [ %21, %7 ]
+  %31 = shufflevector <3 x half> %30, <3 x half> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 undef>
+  %32 = insertelement <4 x half> %31, half 0xH3C00, i64 3
+  ret <4 x half> %32
+}
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+declare { <4 x half>, i8 } @air.sample_texture_3d.v4f16(%struct._texture_3d_t addrspace(1)* nocapture readonly, %struct._sampler_t addrspace(2)* nocapture readonly, <3 x float>, i1, <3 x i32>, i1, float, float, i32) local_unnamed_addr #2
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare <3 x float> @air.convert.f.v3f32.f.v3f16(<3 x half>) local_unnamed_addr #3
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare <3 x half> @air.mix.v3f16(<3 x half>, <3 x half>, <3 x half>) local_unnamed_addr #3
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+declare { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly, %struct._sampler_t addrspace(2)* nocapture readonly, <2 x float>, i1, <2 x i32>, i1, float, float, i32) local_unnamed_addr #2
+
+attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn writeonly "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="0" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+attributes #1 = { convergent mustprogress nofree nounwind readonly willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="128" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+attributes #2 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn }
+attributes #3 = { mustprogress nofree nosync nounwind readnone willreturn }
+attributes #4 = { argmemonly convergent nounwind readonly willreturn }
+attributes #5 = { nounwind readnone willreturn }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.fragment = !{!15}
+!air.function_constants = !{!28}
+!air.sampler_states = !{!29}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<4 x half> (<4 x float>, <2 x float>, <2 x float>, i32, %struct.Uniforms addrspace(2)*, %struct._texture_2d_t addrspace(1)*, %struct._texture_3d_t addrspace(1)*)* @pinch_fragment, !16, !18}
+!16 = !{!17}
+!17 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"half4"}
+!18 = !{!19, !20, !21, !22, !23, !26, !27}
+!19 = !{i32 0, !"air.position", !"air.center", !"air.no_perspective", !"air.arg_type_name", !"float4", !"air.arg_name", !"position", !"air.arg_unused"}
+!20 = !{i32 1, !"air.fragment_input", !"generated(18textureCoordinatesDv2_f)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!21 = !{i32 2, !"air.fragment_input", !"generated(15maskCoordinatesDv2_f)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"maskCoordinates", !"air.arg_unused"}
+!22 = !{i32 3, !"air.fragment_input", !"generated(10instanceIdj)", !"air.flat", !"air.arg_type_name", !"uint", !"air.arg_name", !"instanceId", !"air.arg_unused"}
+!23 = !{i32 4, !"air.buffer", !"air.buffer_size", i32 368, !"air.location_index", i32 1, i32 1, !"air.read", !"air.address_space", i32 2, !"air.struct_type_info", !24, !"air.arg_type_size", i32 368, !"air.arg_type_align_size", i32 16, !"air.arg_type_name", !"Uniforms", !"air.arg_name", !"uniforms"}
+!24 = !{i32 0, i32 4, i32 0, !"float", !"time", i32 16, i32 64, i32 0, !"float4x4", !"viewMatrix", !"air.struct_type_info", !25, i32 80, i32 80, i32 3, !"Model", !"models", i32 320, i32 4, i32 0, !"float", !"textureTransitionMix", i32 324, i32 4, i32 0, !"float", !"warpMix", i32 328, i32 4, i32 0, !"float", !"pinchMix", i32 332, i32 4, i32 0, !"float", !"downsample", i32 336, i32 2, i32 0, !"short", !"width", i32 338, i32 2, i32 0, !"short", !"height", i32 340, i32 4, i32 0, !"float", !"saturation", i32 344, i32 4, i32 0, !"float", !"whiteScrimAlpha", i32 348, i32 4, i32 0, !"float", !"blackScrimAlpha", i32 352, i32 16, i32 0, !"float4", !"spectrumPower"}
+!25 = !{i32 0, i32 64, i32 0, !"float4x4", !"matrix", i32 64, i32 2, i32 0, !"short", !"parent", i32 68, i32 4, i32 0, !"float", !"timeScale"}
+!26 = !{i32 5, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", !"air.arg_type_name", !"texture2d<half, sample>", !"air.arg_name", !"texture"}
+!27 = !{i32 6, !"air.texture", !"air.location_index", i32 1, i32 1, !"air.sample", !"air.arg_type_name", !"texture3d<half, sample>", !"air.arg_name", !"lutTexture"}
+!28 = !{i8 addrspace(2)* @_Z6useLUT.MTL_FC_INIT_0_b, !"bool", !"useLUT", i32 0, i1 true}
+!29 = !{!"air.sampler_state", [2 x i64] addrspace(2)* @__air_sampler_state}
+!30 = !{!31, !31, i64 0}
+!31 = !{!"bool", !32, i64 0}
+!32 = !{!"omnipotent char", !33, i64 0}
+!33 = !{!"Simple C++ TBAA"}
+!34 = !{i8 0, i8 2}
+!35 = !{!36, !37, i64 344}
+!36 = !{!"_ZTS8Uniforms", !37, i64 0, !38, i64 16, !32, i64 80, !37, i64 320, !37, i64 324, !37, i64 328, !37, i64 332, !39, i64 336, !39, i64 338, !37, i64 340, !37, i64 344, !37, i64 348, !32, i64 352}
+!37 = !{!"float", !32, i64 0}
+!38 = !{!"_ZTSN5metal6matrixIfLi4ELi4EvEE", !32, i64 0}
+!39 = !{!"short", !32, i64 0}
+!40 = !{!41}
+!41 = distinct !{!41, !42, !"air-alias-scope-arg(4)"}
+!42 = distinct !{!42, !"air-alias-scopes(pinch_fragment)"}
+!43 = !{!44}
+!44 = distinct !{!44, !42, !"air-alias-scope-textures"}
+
+0x00000000008e54 -- textured_fragment:
+source_filename = "textured_fragment"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+%struct.Uniforms = type { float, %"struct.metal::matrix.0", [3 x %struct.Model], float, float, float, float, i16, i16, float, float, float, <4 x float> }
+%"struct.metal::matrix.0" = type { [4 x <4 x float>] }
+%struct.Model = type <{ %"struct.metal::matrix.0", i16, [2 x i8], float, [8 x i8] }>
+%struct._texture_2d_t = type opaque
+%struct._sampler_t = type opaque
+
+@llvm.global_ctors = appending global [0 x { i32, void ()*, i8* }] zeroinitializer
+@__air_sampler_state.1 = internal addrspace(2) constant [2 x i64] [i64 34901797601023049, i64 0], align 8
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+define <4 x half> @textured_fragment(<4 x float> %0, <2 x float> %1, <2 x float> %2, i32 %3, %struct.Uniforms addrspace(2)* nocapture noundef readnone align 16 dereferenceable(368) "air-buffer-no-alias" %4, %struct._texture_2d_t addrspace(1)* nocapture readonly %5) local_unnamed_addr #0 {
+  %7 = tail call { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly %5, %struct._sampler_t addrspace(2)* nocapture readonly bitcast ([2 x i64] addrspace(2)* @__air_sampler_state.1 to %struct._sampler_t addrspace(2)*), <2 x float> %1, i1 true, <2 x i32> zeroinitializer, i1 false, float 0.000000e+00, float 0.000000e+00, i32 0) #2
+  %8 = extractvalue { <4 x half>, i8 } %7, 0
+  ret <4 x half> %8
+}
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+declare { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly, %struct._sampler_t addrspace(2)* nocapture readonly, <2 x float>, i1, <2 x i32>, i1, float, float, i32) local_unnamed_addr #1
+
+attributes #0 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="128" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+attributes #1 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn }
+attributes #2 = { argmemonly convergent nounwind readonly willreturn }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.fragment = !{!15}
+!air.sampler_states = !{!27}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<4 x half> (<4 x float>, <2 x float>, <2 x float>, i32, %struct.Uniforms addrspace(2)*, %struct._texture_2d_t addrspace(1)*)* @textured_fragment, !16, !18}
+!16 = !{!17}
+!17 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"half4"}
+!18 = !{!19, !20, !21, !22, !23, !26}
+!19 = !{i32 0, !"air.position", !"air.center", !"air.no_perspective", !"air.arg_type_name", !"float4", !"air.arg_name", !"position", !"air.arg_unused"}
+!20 = !{i32 1, !"air.fragment_input", !"generated(18textureCoordinatesDv2_f)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!21 = !{i32 2, !"air.fragment_input", !"generated(15maskCoordinatesDv2_f)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"maskCoordinates", !"air.arg_unused"}
+!22 = !{i32 3, !"air.fragment_input", !"generated(10instanceIdj)", !"air.flat", !"air.arg_type_name", !"uint", !"air.arg_name", !"instanceId", !"air.arg_unused"}
+!23 = !{i32 4, !"air.buffer", !"air.buffer_size", i32 368, !"air.location_index", i32 1, i32 1, !"air.read", !"air.address_space", i32 2, !"air.struct_type_info", !24, !"air.arg_type_size", i32 368, !"air.arg_type_align_size", i32 16, !"air.arg_type_name", !"Uniforms", !"air.arg_name", !"uniforms", !"air.arg_unused"}
+!24 = !{i32 0, i32 4, i32 0, !"float", !"time", i32 16, i32 64, i32 0, !"float4x4", !"viewMatrix", !"air.struct_type_info", !25, i32 80, i32 80, i32 3, !"Model", !"models", i32 320, i32 4, i32 0, !"float", !"textureTransitionMix", i32 324, i32 4, i32 0, !"float", !"warpMix", i32 328, i32 4, i32 0, !"float", !"pinchMix", i32 332, i32 4, i32 0, !"float", !"downsample", i32 336, i32 2, i32 0, !"short", !"width", i32 338, i32 2, i32 0, !"short", !"height", i32 340, i32 4, i32 0, !"float", !"saturation", i32 344, i32 4, i32 0, !"float", !"whiteScrimAlpha", i32 348, i32 4, i32 0, !"float", !"blackScrimAlpha", i32 352, i32 16, i32 0, !"float4", !"spectrumPower"}
+!25 = !{i32 0, i32 64, i32 0, !"float4x4", !"matrix", i32 64, i32 2, i32 0, !"short", !"parent", i32 68, i32 4, i32 0, !"float", !"timeScale"}
+!26 = !{i32 5, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", !"air.arg_type_name", !"texture2d<half, sample>", !"air.arg_name", !"texture"}
+!27 = !{!"air.sampler_state", [2 x i64] addrspace(2)* @__air_sampler_state.1}
+
+0x00000000009ff4 -- blended_fragment:
+source_filename = "blended_fragment"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+%struct.Uniforms = type { float, %"struct.metal::matrix.0", [3 x %struct.Model], float, float, float, float, i16, i16, float, float, float, <4 x float> }
+%"struct.metal::matrix.0" = type { [4 x <4 x float>] }
+%struct.Model = type <{ %"struct.metal::matrix.0", i16, [2 x i8], float, [8 x i8] }>
+%struct._texture_2d_t = type opaque
+%struct._sampler_t = type opaque
+
+@llvm.global_ctors = appending global [0 x { i32, void ()*, i8* }] zeroinitializer
+@__air_sampler_state = internal addrspace(2) constant [2 x i64] [i64 34901797601020489, i64 0], align 8
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+define <4 x half> @blended_fragment(<4 x float> %0, <2 x float> %1, <2 x float> %2, i32 %3, %struct.Uniforms addrspace(2)* nocapture noundef readonly align 16 dereferenceable(368) "air-buffer-no-alias" %4, %struct._texture_2d_t addrspace(1)* nocapture readonly %5, %struct._texture_2d_t addrspace(1)* nocapture readonly %6) local_unnamed_addr #0 {
+  %8 = tail call { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly %5, %struct._sampler_t addrspace(2)* nocapture readonly bitcast ([2 x i64] addrspace(2)* @__air_sampler_state to %struct._sampler_t addrspace(2)*), <2 x float> %1, i1 true, <2 x i32> zeroinitializer, i1 false, float 0.000000e+00, float 0.000000e+00, i32 0) #3
+  %9 = extractvalue { <4 x half>, i8 } %8, 0
+  %10 = tail call { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly %6, %struct._sampler_t addrspace(2)* nocapture readonly bitcast ([2 x i64] addrspace(2)* @__air_sampler_state to %struct._sampler_t addrspace(2)*), <2 x float> %1, i1 true, <2 x i32> zeroinitializer, i1 false, float 0.000000e+00, float 0.000000e+00, i32 0) #3
+  %11 = extractvalue { <4 x half>, i8 } %10, 0
+  %12 = getelementptr inbounds %struct.Uniforms, %struct.Uniforms addrspace(2)* %4, i64 0, i32 3
+  %13 = load float, float addrspace(2)* %12, align 16, !tbaa !29, !alias.scope !36, !noalias !39
+  %14 = fptrunc float %13 to half
+  %15 = insertelement <4 x half> poison, half %14, i64 0
+  %16 = shufflevector <4 x half> %15, <4 x half> poison, <4 x i32> zeroinitializer
+  %17 = tail call fast <4 x half> @air.mix.v4f16(<4 x half> %11, <4 x half> %9, <4 x half> %16) #4
+  ret <4 x half> %17
+}
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare <4 x half> @air.mix.v4f16(<4 x half>, <4 x half>, <4 x half>) local_unnamed_addr #1
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+declare { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly, %struct._sampler_t addrspace(2)* nocapture readonly, <2 x float>, i1, <2 x i32>, i1, float, float, i32) local_unnamed_addr #2
+
+attributes #0 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="128" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+attributes #1 = { mustprogress nofree nosync nounwind readnone willreturn }
+attributes #2 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn }
+attributes #3 = { argmemonly convergent nounwind readonly willreturn }
+attributes #4 = { nounwind readnone willreturn }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.fragment = !{!15}
+!air.sampler_states = !{!28}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<4 x half> (<4 x float>, <2 x float>, <2 x float>, i32, %struct.Uniforms addrspace(2)*, %struct._texture_2d_t addrspace(1)*, %struct._texture_2d_t addrspace(1)*)* @blended_fragment, !16, !18}
+!16 = !{!17}
+!17 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"half4"}
+!18 = !{!19, !20, !21, !22, !23, !26, !27}
+!19 = !{i32 0, !"air.position", !"air.center", !"air.no_perspective", !"air.arg_type_name", !"float4", !"air.arg_name", !"position", !"air.arg_unused"}
+!20 = !{i32 1, !"air.fragment_input", !"generated(18textureCoordinatesDv2_f)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!21 = !{i32 2, !"air.fragment_input", !"generated(15maskCoordinatesDv2_f)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"maskCoordinates", !"air.arg_unused"}
+!22 = !{i32 3, !"air.fragment_input", !"generated(10instanceIdj)", !"air.flat", !"air.arg_type_name", !"uint", !"air.arg_name", !"instanceId", !"air.arg_unused"}
+!23 = !{i32 4, !"air.buffer", !"air.buffer_size", i32 368, !"air.location_index", i32 1, i32 1, !"air.read", !"air.address_space", i32 2, !"air.struct_type_info", !24, !"air.arg_type_size", i32 368, !"air.arg_type_align_size", i32 16, !"air.arg_type_name", !"Uniforms", !"air.arg_name", !"uniforms"}
+!24 = !{i32 0, i32 4, i32 0, !"float", !"time", i32 16, i32 64, i32 0, !"float4x4", !"viewMatrix", !"air.struct_type_info", !25, i32 80, i32 80, i32 3, !"Model", !"models", i32 320, i32 4, i32 0, !"float", !"textureTransitionMix", i32 324, i32 4, i32 0, !"float", !"warpMix", i32 328, i32 4, i32 0, !"float", !"pinchMix", i32 332, i32 4, i32 0, !"float", !"downsample", i32 336, i32 2, i32 0, !"short", !"width", i32 338, i32 2, i32 0, !"short", !"height", i32 340, i32 4, i32 0, !"float", !"saturation", i32 344, i32 4, i32 0, !"float", !"whiteScrimAlpha", i32 348, i32 4, i32 0, !"float", !"blackScrimAlpha", i32 352, i32 16, i32 0, !"float4", !"spectrumPower"}
+!25 = !{i32 0, i32 64, i32 0, !"float4x4", !"matrix", i32 64, i32 2, i32 0, !"short", !"parent", i32 68, i32 4, i32 0, !"float", !"timeScale"}
+!26 = !{i32 5, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", !"air.arg_type_name", !"texture2d<half, sample>", !"air.arg_name", !"textureS"}
+!27 = !{i32 6, !"air.texture", !"air.location_index", i32 1, i32 1, !"air.sample", !"air.arg_type_name", !"texture2d<half, sample>", !"air.arg_name", !"textureD"}
+!28 = !{!"air.sampler_state", [2 x i64] addrspace(2)* @__air_sampler_state}
+!29 = !{!30, !31, i64 320}
+!30 = !{!"_ZTS8Uniforms", !31, i64 0, !34, i64 16, !32, i64 80, !31, i64 320, !31, i64 324, !31, i64 328, !31, i64 332, !35, i64 336, !35, i64 338, !31, i64 340, !31, i64 344, !31, i64 348, !32, i64 352}
+!31 = !{!"float", !32, i64 0}
+!32 = !{!"omnipotent char", !33, i64 0}
+!33 = !{!"Simple C++ TBAA"}
+!34 = !{!"_ZTSN5metal6matrixIfLi4ELi4EvEE", !32, i64 0}
+!35 = !{!"short", !32, i64 0}
+!36 = !{!37}
+!37 = distinct !{!37, !38, !"air-alias-scope-arg(4)"}
+!38 = distinct !{!38, !"air-alias-scopes(blended_fragment)"}
+!39 = !{!40}
+!40 = distinct !{!40, !38, !"air-alias-scope-textures"}
+
+0x0000000000b3f4 -- material_vertex_passthrough:
+source_filename = "material_vertex_passthrough"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+@llvm.global_ctors = appending global [0 x { i32, void ()*, i8* }] zeroinitializer
+
+; Function Attrs: argmemonly mustprogress nofree norecurse nosync nounwind readonly willreturn
+define <{ <4 x float>, <2 x float> }> @material_vertex_passthrough(<2 x float> addrspace(1)* nocapture noundef readonly "air-buffer-no-alias" %0, i32 noundef %1) local_unnamed_addr #0 {
+  %3 = zext i32 %1 to i64
+  %4 = getelementptr inbounds <2 x float>, <2 x float> addrspace(1)* %0, i64 %3
+  %5 = load <2 x float>, <2 x float> addrspace(1)* %4, align 8, !tbaa !22, !alias.scope !25
+  %6 = shufflevector <2 x float> %5, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 undef, i32 undef>
+  %7 = shufflevector <4 x float> %6, <4 x float> <float poison, float poison, float 0.000000e+00, float 1.000000e+00>, <4 x i32> <i32 0, i32 1, i32 6, i32 7>
+  %8 = extractelement <2 x float> %5, i64 0
+  %9 = fmul fast float %8, 5.000000e-01
+  %10 = fadd fast float %9, 5.000000e-01
+  %11 = insertelement <2 x float> undef, float %10, i64 0
+  %12 = extractelement <2 x float> %5, i64 1
+  %13 = fmul fast float %12, 5.000000e-01
+  %14 = fsub fast float 5.000000e-01, %13
+  %15 = insertelement <2 x float> %11, float %14, i64 1
+  %16 = insertvalue <{ <4 x float>, <2 x float> }> undef, <4 x float> %7, 0
+  %17 = insertvalue <{ <4 x float>, <2 x float> }> %16, <2 x float> %15, 1
+  ret <{ <4 x float>, <2 x float> }> %17
+}
+
+attributes #0 = { argmemonly mustprogress nofree norecurse nosync nounwind readonly willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="0" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.vertex = !{!15}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<{ <4 x float>, <2 x float> }> (<2 x float> addrspace(1)*, i32)* @material_vertex_passthrough, !16, !19}
+!16 = !{!17, !18}
+!17 = !{!"air.position", !"air.arg_type_name", !"float4", !"air.arg_name", !"position"}
+!18 = !{!"air.vertex_output", !"user(texturecoord)", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!19 = !{!20, !21}
+!20 = !{i32 0, !"air.buffer", !"air.location_index", i32 0, i32 1, !"air.read", !"air.address_space", i32 1, !"air.arg_type_size", i32 8, !"air.arg_type_align_size", i32 8, !"air.arg_type_name", !"float2", !"air.arg_name", !"vertices"}
+!21 = !{i32 1, !"air.vertex_id", !"air.arg_type_name", !"uint", !"air.arg_name", !"vid"}
+!22 = !{!23, !23, i64 0}
+!23 = !{!"omnipotent char", !24, i64 0}
+!24 = !{!"Simple C++ TBAA"}
+!25 = !{!26}
+!26 = distinct !{!26, !27, !"air-alias-scope-arg(0)"}
+!27 = distinct !{!27, !"air-alias-scopes(material_vertex_passthrough)"}
+
+0x0000000000c1f4 -- material_vertex_scale:
+source_filename = "material_vertex_scale"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+%struct.MaterialScale = type { float, float }
+
+@llvm.global_ctors = appending global [0 x { i32, void ()*, i8* }] zeroinitializer
+
+; Function Attrs: argmemonly mustprogress nofree norecurse nosync nounwind readonly willreturn
+define <{ <4 x float>, <2 x float> }> @material_vertex_scale(<2 x float> addrspace(1)* nocapture noundef readonly "air-buffer-no-alias" %0, %struct.MaterialScale addrspace(2)* nocapture noundef readonly align 4 dereferenceable(8) "air-buffer-no-alias" %1, i32 noundef %2) local_unnamed_addr #0 {
+  %4 = zext i32 %2 to i64
+  %5 = getelementptr inbounds <2 x float>, <2 x float> addrspace(1)* %0, i64 %4
+  %6 = load <2 x float>, <2 x float> addrspace(1)* %5, align 8, !alias.scope !24, !noalias !27
+  %7 = shufflevector <2 x float> %6, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 undef, i32 undef>
+  %8 = shufflevector <4 x float> %7, <4 x float> <float poison, float poison, float 0.000000e+00, float 1.000000e+00>, <4 x i32> <i32 0, i32 1, i32 6, i32 7>
+  %9 = extractelement <2 x float> %6, i64 0
+  %10 = getelementptr inbounds %struct.MaterialScale, %struct.MaterialScale addrspace(2)* %1, i64 0, i32 0
+  %11 = load float, float addrspace(2)* %10, align 4, !tbaa !29, !alias.scope !27, !noalias !24
+  %12 = fmul fast float %11, 5.000000e-01
+  %13 = fmul fast float %12, %9
+  %14 = fadd fast float %13, 5.000000e-01
+  %15 = insertelement <2 x float> undef, float %14, i64 0
+  %16 = extractelement <2 x float> %6, i64 1
+  %17 = getelementptr inbounds %struct.MaterialScale, %struct.MaterialScale addrspace(2)* %1, i64 0, i32 1
+  %18 = load float, float addrspace(2)* %17, align 4, !tbaa !34, !alias.scope !27, !noalias !24
+  %19 = fmul fast float %16, 5.000000e-01
+  %20 = fmul fast float %19, %18
+  %21 = fsub fast float 5.000000e-01, %20
+  %22 = insertelement <2 x float> %15, float %21, i64 1
+  %23 = insertvalue <{ <4 x float>, <2 x float> }> undef, <4 x float> %8, 0
+  %24 = insertvalue <{ <4 x float>, <2 x float> }> %23, <2 x float> %22, 1
+  ret <{ <4 x float>, <2 x float> }> %24
+}
+
+attributes #0 = { argmemonly mustprogress nofree norecurse nosync nounwind readonly willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="0" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.vertex = !{!15}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<{ <4 x float>, <2 x float> }> (<2 x float> addrspace(1)*, %struct.MaterialScale addrspace(2)*, i32)* @material_vertex_scale, !16, !19}
+!16 = !{!17, !18}
+!17 = !{!"air.position", !"air.arg_type_name", !"float4", !"air.arg_name", !"position"}
+!18 = !{!"air.vertex_output", !"user(texturecoord)", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!19 = !{!20, !21, !23}
+!20 = !{i32 0, !"air.buffer", !"air.location_index", i32 0, i32 1, !"air.read", !"air.address_space", i32 1, !"air.arg_type_size", i32 8, !"air.arg_type_align_size", i32 8, !"air.arg_type_name", !"float2", !"air.arg_name", !"vertices"}
+!21 = !{i32 1, !"air.buffer", !"air.buffer_size", i32 8, !"air.location_index", i32 1, i32 1, !"air.read", !"air.address_space", i32 2, !"air.struct_type_info", !22, !"air.arg_type_size", i32 8, !"air.arg_type_align_size", i32 4, !"air.arg_type_name", !"MaterialScale", !"air.arg_name", !"scale"}
+!22 = !{i32 0, i32 4, i32 0, !"float", !"x", i32 4, i32 4, i32 0, !"float", !"y"}
+!23 = !{i32 2, !"air.vertex_id", !"air.arg_type_name", !"uint", !"air.arg_name", !"vid"}
+!24 = !{!25}
+!25 = distinct !{!25, !26, !"air-alias-scope-arg(0)"}
+!26 = distinct !{!26, !"air-alias-scopes(material_vertex_scale)"}
+!27 = !{!28}
+!28 = distinct !{!28, !26, !"air-alias-scope-arg(1)"}
+!29 = !{!30, !31, i64 0}
+!30 = !{!"_ZTS13MaterialScale", !31, i64 0, !31, i64 4}
+!31 = !{!"float", !32, i64 0}
+!32 = !{!"omnipotent char", !33, i64 0}
+!33 = !{!"Simple C++ TBAA"}
+!34 = !{!30, !31, i64 4}
+
+0x0000000000d114 -- material_sampled_fragment:
+source_filename = "material_sampled_fragment"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+%struct._texture_2d_t = type opaque
+%struct._sampler_t = type opaque
+
+@llvm.global_ctors = appending global [0 x { i32, void ()*, i8* }] zeroinitializer
+@__air_sampler_state = internal addrspace(2) constant [2 x i64] [i64 34901797601020416, i64 0], align 8
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+define <4 x half> @material_sampled_fragment(<4 x float> %0, <2 x float> %1, %struct._texture_2d_t addrspace(1)* nocapture readonly %2) local_unnamed_addr #0 {
+  %4 = tail call { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly %2, %struct._sampler_t addrspace(2)* nocapture readonly bitcast ([2 x i64] addrspace(2)* @__air_sampler_state to %struct._sampler_t addrspace(2)*), <2 x float> %1, i1 true, <2 x i32> zeroinitializer, i1 false, float 0.000000e+00, float 0.000000e+00, i32 0) #2
+  %5 = extractvalue { <4 x half>, i8 } %4, 0
+  ret <4 x half> %5
+}
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+declare { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly, %struct._sampler_t addrspace(2)* nocapture readonly, <2 x float>, i1, <2 x i32>, i1, float, float, i32) local_unnamed_addr #1
+
+attributes #0 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="128" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+attributes #1 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn }
+attributes #2 = { argmemonly convergent nounwind readonly willreturn }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.fragment = !{!15}
+!air.sampler_states = !{!22}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<4 x half> (<4 x float>, <2 x float>, %struct._texture_2d_t addrspace(1)*)* @material_sampled_fragment, !16, !18}
+!16 = !{!17}
+!17 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"half4"}
+!18 = !{!19, !20, !21}
+!19 = !{i32 0, !"air.position", !"air.center", !"air.no_perspective", !"air.arg_type_name", !"float4", !"air.arg_name", !"position", !"air.arg_unused"}
+!20 = !{i32 1, !"air.fragment_input", !"user(texturecoord)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!21 = !{i32 2, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", !"air.arg_type_name", !"texture2d<half, sample>", !"air.arg_name", !"texture"}
+!22 = !{!"air.sampler_state", [2 x i64] addrspace(2)* @__air_sampler_state}
+
+0x0000000000df44 -- material_treated_fragment:
+source_filename = "material_treated_fragment"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32"
+target triple = "air64_v28-apple-ios26.1.0"
+
+%struct.MaterialUniforms = type { float, float, <2 x float> }
+%struct._texture_2d_t = type opaque
+%struct._sampler_t = type opaque
+
+@llvm.global_ctors = appending global [0 x { i32, void ()*, i8* }] zeroinitializer
+@__air_sampler_state.1 = internal addrspace(2) constant [2 x i64] [i64 34901797601020489, i64 0], align 8
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+define <4 x half> @material_treated_fragment(<4 x float> %0, <2 x float> %1, %struct.MaterialUniforms addrspace(2)* nocapture noundef readonly align 8 dereferenceable(16) "air-buffer-no-alias" %2, %struct._texture_2d_t addrspace(1)* nocapture readonly %3) local_unnamed_addr #0 {
+  %5 = tail call { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly %3, %struct._sampler_t addrspace(2)* nocapture readonly bitcast ([2 x i64] addrspace(2)* @__air_sampler_state.1 to %struct._sampler_t addrspace(2)*), <2 x float> %1, i1 true, <2 x i32> zeroinitializer, i1 false, float 0.000000e+00, float 0.000000e+00, i32 0) #3
+  %6 = extractvalue { <4 x half>, i8 } %5, 0
+  %7 = shufflevector <4 x half> %6, <4 x half> poison, <3 x i32> <i32 0, i32 1, i32 2>
+  %8 = shufflevector <4 x half> %6, <4 x half> undef, <3 x i32> <i32 3, i32 3, i32 3>
+  %9 = fdiv fast <3 x half> %7, %8
+  %10 = getelementptr inbounds %struct.MaterialUniforms, %struct.MaterialUniforms addrspace(2)* %2, i64 0, i32 0
+  %11 = load float, float addrspace(2)* %10, align 8, !tbaa !25, !alias.scope !30, !noalias !33
+  %12 = fptrunc float %11 to half
+  %13 = fpext half %12 to float
+  %14 = fmul fast float %13, 0x3FE9318FC0000000
+  %15 = fadd fast float %14, 0x3FCB367A00000000
+  %16 = fmul fast float %13, 0x3FE6E2EB20000000
+  %17 = fsub fast float 0x3FE6E2EB20000000, %16
+  %18 = fmul fast float %13, 0x3FB27BB300000000
+  %19 = fsub fast float 0x3FB27BB300000000, %18
+  %20 = fmul fast float %13, 0x3FCB367A00000000
+  %21 = fsub fast float 0x3FCB367A00000000, %20
+  %22 = fmul fast float %13, 0x3FD23A29C0000000
+  %23 = fadd fast float %22, 0x3FE6E2EB20000000
+  %24 = fmul fast float %13, 0x3FEDB089A0000000
+  %25 = fadd fast float %24, 0x3FB27BB300000000
+  %26 = fptrunc float %15 to half
+  %27 = fptrunc float %21 to half
+  %28 = fptrunc float %17 to half
+  %29 = fptrunc float %23 to half
+  %30 = fptrunc float %19 to half
+  %31 = fptrunc float %25 to half
+  %32 = insertelement <3 x half> undef, half %26, i64 0
+  %33 = insertelement <3 x half> %32, half %27, i64 1
+  %34 = insertelement <3 x half> %33, half %27, i64 2
+  %35 = insertelement <3 x half> undef, half %28, i64 0
+  %36 = insertelement <3 x half> %35, half %29, i64 1
+  %37 = insertelement <3 x half> %36, half %28, i64 2
+  %38 = insertelement <3 x half> undef, half %30, i64 0
+  %39 = insertelement <3 x half> %38, half %30, i64 1
+  %40 = insertelement <3 x half> %39, half %31, i64 2
+  %41 = shufflevector <3 x half> %9, <3 x half> poison, <3 x i32> zeroinitializer
+  %42 = fmul fast <3 x half> %34, %41
+  %43 = shufflevector <3 x half> %9, <3 x half> undef, <3 x i32> <i32 1, i32 1, i32 1>
+  %44 = fmul fast <3 x half> %37, %43
+  %45 = fadd fast <3 x half> %42, %44
+  %46 = shufflevector <3 x half> %9, <3 x half> undef, <3 x i32> <i32 2, i32 2, i32 2>
+  %47 = fmul fast <3 x half> %40, %46
+  %48 = fadd fast <3 x half> %45, %47
+  %49 = getelementptr inbounds %struct.MaterialUniforms, %struct.MaterialUniforms addrspace(2)* %2, i64 0, i32 2
+  %50 = load <2 x float>, <2 x float> addrspace(2)* %49, align 8, !tbaa !35, !alias.scope !30, !noalias !33
+  %51 = extractelement <2 x float> %50, i64 0
+  %52 = fptrunc float %51 to half
+  %53 = insertelement <3 x half> poison, half %52, i64 0
+  %54 = shufflevector <3 x half> %53, <3 x half> poison, <3 x i32> zeroinitializer
+  %55 = extractelement <2 x float> %50, i64 1
+  %56 = fptrunc float %55 to half
+  %57 = insertelement <3 x half> poison, half %56, i64 0
+  %58 = shufflevector <3 x half> %57, <3 x half> poison, <3 x i32> zeroinitializer
+  %59 = tail call fast <3 x half> @air.clamp.v3f16(<3 x half> %48, <3 x half> %54, <3 x half> %58) #4
+  %60 = getelementptr inbounds %struct.MaterialUniforms, %struct.MaterialUniforms addrspace(2)* %2, i64 0, i32 1
+  %61 = load float, float addrspace(2)* %60, align 4, !tbaa !36, !alias.scope !30, !noalias !33
+  %62 = fptrunc float %61 to half
+  %63 = insertelement <3 x half> poison, half %62, i64 0
+  %64 = shufflevector <3 x half> %63, <3 x half> poison, <3 x i32> zeroinitializer
+  %65 = tail call fast <3 x half> @air.mix.v3f16(<3 x half> %59, <3 x half> zeroinitializer, <3 x half> %64) #4
+  %66 = shufflevector <3 x half> %65, <3 x half> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 undef>
+  %67 = insertelement <4 x half> %66, half 0xH3C00, i64 3
+  ret <4 x half> %67
+}
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare <3 x half> @air.mix.v3f16(<3 x half>, <3 x half>, <3 x half>) local_unnamed_addr #1
+
+; Function Attrs: mustprogress nofree nosync nounwind readnone willreturn
+declare <3 x half> @air.clamp.v3f16(<3 x half>, <3 x half>, <3 x half>) local_unnamed_addr #1
+
+; Function Attrs: argmemonly convergent mustprogress nofree nounwind readonly willreturn
+declare { <4 x half>, i8 } @air.sample_texture_2d.v4f16(%struct._texture_2d_t addrspace(1)* nocapture readonly, %struct._sampler_t addrspace(2)* nocapture readonly, <2 x float>, i1, <2 x i32>, i1, float, float, i32) local_unnamed_addr #2
+
+attributes #0 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn "approx-func-fp-math"="true" "frame-pointer"="all" "min-legal-vector-width"="128" "no-builtins" "no-infs-fp-math"="true" "no-nans-fp-math"="true" "no-signed-zeros-fp-math"="true" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "unsafe-fp-math"="true" }
+attributes #1 = { mustprogress nofree nosync nounwind readnone willreturn }
+attributes #2 = { argmemonly convergent mustprogress nofree nounwind readonly willreturn }
+attributes #3 = { argmemonly convergent nounwind readonly willreturn }
+attributes #4 = { nounwind readnone willreturn }
+
+!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
+!llvm.ident = !{!9}
+!air.version = !{!10}
+!air.language_version = !{!11}
+!air.compile_options = !{!12, !13, !14}
+!air.fragment = !{!15}
+!air.sampler_states = !{!24}
+
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 26, i32 1]}
+!1 = !{i32 1, !"wchar_size", i32 4}
+!2 = !{i32 7, !"frame-pointer", i32 2}
+!3 = !{i32 7, !"air.max_device_buffers", i32 31}
+!4 = !{i32 7, !"air.max_constant_buffers", i32 31}
+!5 = !{i32 7, !"air.max_threadgroup_buffers", i32 31}
+!6 = !{i32 7, !"air.max_textures", i32 128}
+!7 = !{i32 7, !"air.max_read_write_textures", i32 8}
+!8 = !{i32 7, !"air.max_samplers", i32 16}
+!9 = !{!"Apple metal version 32023.850 (metalfe-32023.850.8)"}
+!10 = !{i32 2, i32 8, i32 0}
+!11 = !{!"Metal", i32 4, i32 0, i32 0}
+!12 = !{!"air.compile.denorms_disable"}
+!13 = !{!"air.compile.fast_math_enable"}
+!14 = !{!"air.compile.framebuffer_fetch_enable"}
+!15 = !{<4 x half> (<4 x float>, <2 x float>, %struct.MaterialUniforms addrspace(2)*, %struct._texture_2d_t addrspace(1)*)* @material_treated_fragment, !16, !18}
+!16 = !{!17}
+!17 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"half4"}
+!18 = !{!19, !20, !21, !23}
+!19 = !{i32 0, !"air.position", !"air.center", !"air.no_perspective", !"air.arg_type_name", !"float4", !"air.arg_name", !"position", !"air.arg_unused"}
+!20 = !{i32 1, !"air.fragment_input", !"user(texturecoord)", !"air.center", !"air.perspective", !"air.arg_type_name", !"float2", !"air.arg_name", !"textureCoordinates"}
+!21 = !{i32 2, !"air.buffer", !"air.buffer_size", i32 16, !"air.location_index", i32 0, i32 1, !"air.read", !"air.address_space", i32 2, !"air.struct_type_info", !22, !"air.arg_type_size", i32 16, !"air.arg_type_align_size", i32 8, !"air.arg_type_name", !"MaterialUniforms", !"air.arg_name", !"uniforms"}
+!22 = !{i32 0, i32 4, i32 0, !"float", !"saturation", i32 4, i32 4, i32 0, !"float", !"blackScrimAlpha", i32 8, i32 8, i32 0, !"float2", !"colorRange"}
+!23 = !{i32 3, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", !"air.arg_type_name", !"texture2d<half, sample>", !"air.arg_name", !"texture"}
+!24 = !{!"air.sampler_state", [2 x i64] addrspace(2)* @__air_sampler_state.1}
+!25 = !{!26, !27, i64 0}
+!26 = !{!"_ZTS16MaterialUniforms", !27, i64 0, !27, i64 4, !28, i64 8}
+!27 = !{!"float", !28, i64 0}
+!28 = !{!"omnipotent char", !29, i64 0}
+!29 = !{!"Simple C++ TBAA"}
+!30 = !{!31}
+!31 = distinct !{!31, !32, !"air-alias-scope-arg(2)"}
+!32 = distinct !{!32, !"air-alias-scopes(material_treated_fragment)"}
+!33 = !{!34}
+!34 = distinct !{!34, !32, !"air-alias-scope-textures"}
+!35 = !{!28, !28, i64 0}
+!36 = !{!26, !27, i64 4}

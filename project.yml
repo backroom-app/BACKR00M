@@ -30,7 +30,15 @@ targets:
         embed: true   # required — without this dyld kills the app at launch
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica
+        # MUST match the provisioning profile used by scripts/sign-install.sh,
+        # whose AppIDName is "Snow3181Lion5881" and whose application-identifier
+        # is MUMYA32UL3.app.snow3181.lion5881. This was previously
+        # com.thirdparty.musicreplica, which the profile does NOT cover. The
+        # result was TWO installs on the device: builds were installed as
+        # com.thirdparty.musicreplica while sign-install.sh launched
+        # app.snow3181.lion5881 -- a stale copy -- so new code never reached the
+        # screen, and the device console kept reporting the old build's logs.
+        PRODUCT_BUNDLE_IDENTIFIER: app.snow3181.lion5881
         PRODUCT_NAME: AppleMusicReplica
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Info.plist
