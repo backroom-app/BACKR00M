@@ -129,6 +129,21 @@ ROUND 45I (robustness check, no writer change):
   serves both edges and the payload's top/bottom B split (~15%) cannot be
   expressed by the decoded single-bg0 geometry.
 
+ROUND 45J (ref-band audit, stopped at diminishing returns):
+- ALL 5 refs' first dead-slice band crosses the artwork (y1302-1440, ~28%
+  artwork pixels; row-std can't detect a smooth artwork) — the same bug the
+  video's run 2 had. Bands 5-6 also cross the progress/controls/volume UI
+  (video ui-map y1910-2030 = +114 white element at x560-620).
+- Attempted model-diff UI masks on the refs: CIRCULAR for bw/purple (model
+  error 7-9 ~= threshold 12 masks whole bands). Position-based trimming leaves
+  bands 2-3 still 20-40% UI (title/labels text rows).
+- Conclusion: the screenshot refs are structurally limited (single frames,
+  UI everywhere). Their residual biases are <= ~5/255 on a minority of bands
+  and were partly absorbed by the old fits. The shipped 45H constants rest on
+  the amber VIDEO (clean-zone targets, measurement floor) + the 45I robustness
+  check; the refs remain a soft prior. RESUME PATH: UI-free screenshots
+  (player with lyrics/controls hidden if Apple allows) or payload RE.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
