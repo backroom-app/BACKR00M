@@ -249,6 +249,18 @@ stand-in cannot generate. Exhaustively verified: every gs4 uniform fitted or
 at its decoded default; no texture input to gs4; the bleed is UI-level
 (implemented). The backdrop work is COMPLETE.
 
+ROUND 45R (pixel-metric warp fit — TESTED AND REJECTED):
+- Fitted the warp trio + power + h DIRECTLY on the pixel loss (quarter-res,
+  4 frames), both animated and frozen-field variants. The frozen variant
+  improved the 4-frame quarter-res loss (4.841 -> 4.594) with power drifting
+  back toward default (1.43) once the warp shape was free — but at FULL res
+  over all 34 validation frames it REGRESSES: meanErr 4.831 vs 45M's 4.718,
+  acc@2 11.6 vs 13.8. The 4-frame subsample overfit H264 noise.
+- CONCLUSION: the decoded warp defaults (0.0571/0.2423/0.5161, speed 1) are
+  confirmed optimal under every honest evaluation (region-mean NM, pixel NM
+  animated, pixel NM frozen). 45M remains the shipped configuration. No
+  untested degree of freedom remains.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
