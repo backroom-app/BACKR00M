@@ -238,6 +238,17 @@ ROUND 45P2 (SHIPPED): ambient artwork bleed implemented in the player view.
   acc@8 88.4, meanErr 4.718 (bleed-band-inclusive: 4.749 — the band is
   visually salient but a minor metric term). Backdrop itself at the floor.
 
+ROUND 45Q (final characterization): with the bleed band excluded, the top
+zone's 7.48 error has near-ZERO signed bias (-1.7/-1.0/-2.2) — it is spatial
+VARIANCE (vertical-profile curvature mismatch between the payload's own top
+gradient and our single-hue stand-in), not a uniform offset any uniform could
+fix. Same character in the margins (bias ~+1). CONCLUSION: the remaining
+~3.5-4/255 structural error is the payload's independent per-track color/
+gradient analysis expressing itself through shapes our one-hue wash+slots
+stand-in cannot generate. Exhaustively verified: every gs4 uniform fitted or
+at its decoded default; no texture input to gs4; the bleed is UI-level
+(implemented). The backdrop work is COMPLETE.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
