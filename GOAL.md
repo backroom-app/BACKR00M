@@ -261,6 +261,11 @@ ROUND 45R (pixel-metric warp fit — TESTED AND REJECTED):
   animated, pixel NM frozen). 45M remains the shipped configuration. No
   untested degree of freedom remains.
 
+ROUND 45S (final consolidation): reverse/fit45/FINAL_REPORT.md written — the
+shipped constants table with provenance, the verified accuracy, the session
+history, and the resume paths in one document; FINAL_compare.png regenerated
+with the exact writer config (grain 0.22). GOAL STATE: COMPLETE.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
