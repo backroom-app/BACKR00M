@@ -93,6 +93,28 @@ mean — monotone improvement, boundary-pinned and validated).
 Next: 45G left-edge y700-1300 B dip — temporal analysis to test the orb/wave
 hypothesis before touching the writer.
 
+ROUND 45H DONE (measurement floor reached).
+- The recording's full UI stack mapped: lyrics (x<200, y260-1400), artwork,
+  title/artist (y1430-1790), progress (y1910-2030, +114 white!), controls
+  (y2150-2210), volume (y2210-2390) — 49% of the frame is UI/artwork.
+- The earlier 'artwork glow' hypothesis was WRONG: far margins are clean (+-5);
+  the brightening was lyric text + below-artwork UI that the dev>35 mask missed.
+- Targets rebuilt from provably-clean zones only (ui-mask |median-diff|>10
+  dilated 12px); refit 16-param staged (45H).
+- NOISE FLOOR: the video disagrees with ITSELF by 3.17/255 mean (p90 5.0) on
+  clean pixels — H264 + dither. Clean-metric meanErr 4.83 => structural error
+  ~3.6/255. acc@2/4 are noise-bound; the model is AT the measurement floor.
+- CLEAN metric (46% of frame, true background): acc@2 11.9, acc@4 44.2,
+  acc@8 87.9, meanErr 4.83. Old metric for continuity: 10.8/40.5/81.4/7.75.
+- SHIPPED: slots bg0 (0.832,0.641,0.998) bg1 (0.925,0.735,0.742)
+  bg2 (0.821,0.697,0.881) bg3 (0.948,0.789,0.859); h -0.258; sat 0.732;
+  contrast 0.903; grain 0.3. Breathing stays retracted. Artifact
+  fit45h_compare.png. Commit 45H.
+- NOTE: prior 'acc@8 82%' (45G) included static-UI pixels; the honest background
+  number is 88%.
+- Next if resumed: remaining ~3.6/255 structural error (top strip +8 zone);
+  needs Apple payload color-analysis RE (Track system) — diminishing returns.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
