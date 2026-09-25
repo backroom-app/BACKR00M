@@ -166,6 +166,23 @@ ROUND 45L (artifact preservation + final audits):
   needs bare-slash-regex (project is SWIFT_VERSION 6.0 where it's default —
   Xcode build unaffected; only plain `swiftc -parse` without the flag warns).
 
+ROUND 45M (SHIPPED): bghighlightPower is LIVE and the video fits it at 1.019.
+- Architecture check: the app binds Apple's OWN Panache.metallib gs4 functions
+  with our 688-byte FullSphereUniforms (ROUND 40 direct path; the transcribed
+  Metal fallback is retired) — so bghighlightPower (offset 420) is consumed by
+  Apple's real shader and is fully runtime-settable. bglayer_exact
+  .background_layer now takes highlight_power.
+- Fit (17 params, clean targets + refs): power 1.5 -> 1.019 (interior optimum).
+  With h negative the top weight 2^(-2^p) rises 0.141 -> 0.245: wider, gentler
+  falloff. Ref RMS: purple 9.1->2.5, bw 7.3->4.4, red 5.1->3.5, tan 4.5->4.1,
+  amber 2.2->2.8.
+- Clean metric: acc@2 13.1, acc@4 45.8, acc@8 87.9, meanErr 4.767 (45H:
+  11.9/44.2/87.9/4.826). ZONES: mid 1.82, bottom 1.65 — BELOW the video's
+  self-noise 3.17, i.e. solved; margins 3.92; top 5.54 (bias +0.4/+5.6/+9.7).
+- Writer updated (slots bg0 (0.888,0.739,0.920) bg1 (1.016,0.772,0.656)
+  bg2 (0.887,0.767,1.022) bg3 (0.979,0.835,0.970); h -0.333; power 1.019;
+  sat 0.725; contrast 0.900; grain 0.3). Artifact fit45m_compare.png.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
