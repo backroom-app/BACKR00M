@@ -1735,41 +1735,40 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // target does not either. Feeding it LINEAR values shifted the whole
         // backdrop ~4x down (probe measured meanRGB=(0.019,0.013,0.006) against a
         // fitted target of ~(0.17,0.14,0.09)) — the "player is black" reports.
-        // So: keep the fit in display space (that is where the references were
-        // measured), and bake the corner multiplier through the SAME transform the
-        // Mac eye uses — multiply in linear light, then encode — so the phone and
-        // the verified render agree instead of merely looking similar.
+        // So: keep everything in display space. ROUND 45C: the corner values are
+        // washD × slotMultiplier DIRECTLY (no linear detour) — that is the space
+        // the refit below was solved in and the space the device probe validated.
         func s2l(_ c: Float) -> Float { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
         func enc(_ c: Float) -> Float { c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1 / 2.4) - 0.055 }
-        let washLin = SIMD3<Float>(s2l(washD.x), s2l(washD.y), s2l(washD.z))
-        // Corners: gentle directional variation measured on the reference — the
-        // LEFT flank sits ~10-15 above the right at equal height, so the ramp is
-        // horizontal-plus-lightness, never four different hues.
-        let bgRamp: [Float] = [1.10, 0.95, 1.05, 0.92]
-        // Vertical direction, per track (ROUND 42N): a cover that is DARKER at the
-        // bottom gets a downward falloff. Apple has no bottom-fade uniform, so the
-        // downward case is expressed as a split across the four background corners
-        // (bgcolor0/1 = top pair, bgcolor2/3 = bottom pair) with topFade off. The
-        // pairing is the one the Mac eye renders and is UNVERIFIED on Apple's own
-        // shader — the GPU probe's rowsTop/rowsBot (same build) is what confirms it.
-        // Magnitude is taken from the amber comparison; it is 1 sample and so is
-        // not yet a fit. Provenance: OURS (direction measured, magnitude provisional).
-        // ALWAYS DOWNWARD (ROUND 42T). The 42Q rule — pick the direction from the
-        // cover's own top/bottom gradient — was fitted on two albums. Measured against
-        // five (reverse/fit_direction.py: every album fitted both ways), four want a
-        // DOWNWARD falloff by margins of 4.6-14.3 RMS and only one prefers upward, by
-        // 1.0; cover brightness, cover vertical delta and cover saturation each predict
-        // the winner 3/5 of the time, i.e. chance. So the direction is a constant and the
-        // per-track predictor is gone. Magnitudes are the shared fit, linear corners only
-        // (the fit's curvature term folds in to 0.005, below the noise of the measurement).
-        let flipVertical = false
-        let vTop: Float = 1.064
-        let vBot: Float = 0.341
-        for (i, k) in bgRamp.enumerated() {
-            let v = (i < 2 ? vTop : vBot) * k
-            pbuf.set(SIMD4<Float>(enc(washLin.x * v), enc(washLin.y * v), enc(washLin.z * v), 1),
+        // ROUND 45B/45C — THE DECODED SLOT GEOMETRY (bglayer.ir, exact):
+        //   gY = exp2(-4*yw^2)  mixes bgcolor0 <-> bgcolor1  (gY=1 at the warped
+        //        screen CENTRE -> bgcolor1 there, bgcolor0 at the top/bottom edges)
+        //   gX = exp2(-4*xw^2)  mixes that result <-> the bgcolor2/bg3 pair
+        //        (gX=1 at centre; bgcolor2/bg3 take over at the left/right edges)
+        //   highlight = exp2(-2^1.5*(1-uv.y)^1.5) * bghighlight mixes the field
+        //        toward off-white; NEGATIVE values extrapolate and DARKEN the
+        //        bottom. uv.y = 0 at the screen top (gs4_vertex decoded:
+        //        uv = pos*0.5+0.5 with y flipped), confirmed by the device probe.
+        // The old ramp assigned bgcolor0/1 = top pair, bgcolor2/3 = bottom pair —
+        // scrambled relative to the real roles (dark bottom colours were landing
+        // on the LEFT/RIGHT edges) — that plus a +0.5 bottom white-lift is what
+        // read as "wrong colours".
+        //
+        // ROUND 45C FIT (reverse/fit45c.py + fit45.py): slot multipliers shared
+        // across all 5 genuine reference screenshots + the amber video's left-edge
+        // strip (full vertical profile over the 40.3 s breathing period). Shared
+        // RMS 3.8-6.7/255 per album; strip rows/cols tracked (bright top -> dark
+        // bottom, flat left flank). bghighlight fitted at -0.178: with the decoded
+        // +0.5 the bottom edge has a display floor of ~(89,71,89) but Apple's strip
+        // measures (41,31,22) — below the floor — so the payload runs it negative.
+        let slotMul: [Float] = [1.0341, 0.9823, 0.7711, 0.9384]
+        for (i, k) in slotMul.enumerated() {
+            pbuf.set(SIMD4<Float>(washD.x * k, washD.y * k, washD.z * k, 1),
                      PanacheField.bgcolor0 + i * 16)
         }
+        // Corners: gentle directional variation measured on the reference — the
+        // (Superseded 45B/45C comment block removed — see the decoded slot
+        // geometry note above the slotMul writes.)
         // Scalar knobs — ROUND 45 DECODED, struct 0x90-0xd3 ← pool a60/aa0:
         //   a60=(0.9725,0.7294,0.6392,1) → grain/topFade/topFadeOffset/topFadePower
         //   a70=(0.25,1,0.21,5)          → saturation/contrast/sphere/scale
@@ -1854,7 +1853,12 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         pbuf.set(0.24229, PanacheField.bgfrequency)
         pbuf.set(0.516072, PanacheField.bgoffset)
         pbuf.set(1, PanacheField.bgspeed)
-        pbuf.set(0.5, PanacheField.bghighlight)
+        // bghighlight — ROUND 45C FITTED (-0.178), see the corner block above:
+        // negative = bottom DARKENING; the decoded default +0.5 is the seed the
+        // runtime payload overwrites (proven by the strip floor argument:
+        // hw=+0.5 forces the bottom edge above ~(89,71,89); Apple measures
+        // (41,31,22) there).
+        pbuf.set(-0.1778, PanacheField.bghighlight)
         pbuf.set(1.5, PanacheField.bghighlightPower)
         // Refinement — ROUND 45 DECODED (struct 0x1b0 ← pool b70); inert at
         // blendRefinement = 0.
