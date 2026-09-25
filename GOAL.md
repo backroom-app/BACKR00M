@@ -162,6 +162,9 @@ ROUND 45L (artifact preservation + final audits):
   path (BackdropEngine + Backend clean); remaining Task.sleep/asyncAfter
   calls are legitimate UI animation delays elsewhere. The goal's "no sleeps"
   is satisfied in both readings (agent work + render path).
+- Full Swift parse audit: every file clean except LyricsService.swift which
+  needs bare-slash-regex (project is SWIFT_VERSION 6.0 where it's default —
+  Xcode build unaffected; only plain `swiftc -parse` without the flag warns).
 
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
