@@ -18,7 +18,7 @@ enum BackdropTuning {
     nonisolated(unsafe) static var panacheEnabled = true
     // ROUND 42 A/B: zero the params of layers whose blend weight is 0 (Apple
     // fills weight+params together at runtime; params alone can NaN-poison).
-    nonisolated(unsafe) static var panacheZeroInertLayerParams = true
+    nonisolated(unsafe) static var panacheZeroInertLayerParams = false
     nonisolated(unsafe) static var panacheBgSpeed: Float = 0.10          // DEFAULT-UNTIL-DECODED
     nonisolated(unsafe) static var panacheBgFrequency: Float = 1.0       // DEFAULT-UNTIL-DECODED
     nonisolated(unsafe) static var panacheBgAmplitude: Float = 0.35      // DEFAULT-UNTIL-DECODED
@@ -1617,14 +1617,33 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // Source: FUN_10087dac8 (default FullSphereUniforms constructor),
         // reverse/ghidra/out/dumpat-music3.txt, reconstructed by symbolic
         // execution of its store list into reverse/decoded-default-uniforms.bin.
-        // Every value below is an exact Apple immediate (DECODED), not a fit.
-        // color/color0-4: Apple's default palette (white + 5 accent colours).
+        // ROUND 45 — RE-ANCHORED byte-exact decode (supersedes the +1-shifted
+        // reconstruction below it replaced). Raw ctor instructions, Music@0x10087dac8:
+        //   10087dad8  movi v0.2D,#0x0          q0 = zeros
+        //   10087dae4  fmov v1.4S,#0x3f800000   q1 = (1,1,1,1)
+        //   10087dae8  stp q0,q1,[sp,#0x20]     sp+0x20=q0, sp+0x30=q1
+        //   memcpy(x20+0x10, sp+0x00, 0x2b1) — verified: decompiler locals local_N =
+        //   sp_new+(0x2E0−N) agree with the raw stores (auVar2=WHITE→sp0x30,
+        //   a20→sp0x40, a40→sp0x60, a60→sp0x80).
+        // ⇒ struct S ← sp(S−0x10): color@0x30 = q0 = (0,0,0,0), color0@0x40 = q1 =
+        // WHITE, color1@0x50 = pool a20 … color4@0x80 = pool a50. The old decode
+        // missed the two materialized immediates and slid every colour up one slot
+        // (its "color4" was pool a60 — the grain/topFade scalar vec, not a colour).
+        //
+        // ROUND 45A — CRITICAL ROLE DECODE (gs4frag.ir): the LAST instruction of
+        // gs4_fragment is `ret %249 * %5` where %5 = color: the ENTIRE output,
+        // alpha included, is multiplied by `color`. The decoded default (0,0,0,0)
+        // is the invisible SEED — Apple's runtime payload fills it per track.
+        // Writing the seed verbatim rendered a black screen (probe meanA=0.000,
+        // 2026-09-24). So `color` gets the identity substitution (OURS, runtime
+        // role): (1,1,1,1) = no tint, full alpha. The colour slots behind it keep
+        // the decoded defaults.
         pbuf.set(SIMD4<Float>(1, 1, 1, 1), PanacheField.color)
-        pbuf.set(SIMD4<Float>(0.09412, 0.06667, 0.2235, 1), PanacheField.color0)
-        pbuf.set(SIMD4<Float>(0.3255, 0.2667, 0.5686, 1), PanacheField.color1)
-        pbuf.set(SIMD4<Float>(0.9294, 0.2667, 0.2431, 1), PanacheField.color2)
-        pbuf.set(SIMD4<Float>(0.502, 0.5529, 0.8549, 1), PanacheField.color3)
-        pbuf.set(SIMD4<Float>(0.9725, 0.7294, 0.6392, 1), PanacheField.color4)
+        pbuf.set(SIMD4<Float>(1, 1, 1, 1), PanacheField.color0)
+        pbuf.set(SIMD4<Float>(0.09412, 0.06667, 0.2235, 1), PanacheField.color1)
+        pbuf.set(SIMD4<Float>(0.3255, 0.2667, 0.5686, 1), PanacheField.color2)
+        pbuf.set(SIMD4<Float>(0.9294, 0.2667, 0.2431, 1), PanacheField.color3)
+        pbuf.set(SIMD4<Float>(0.502, 0.5529, 0.8549, 1), PanacheField.color4)
         // bgcolor0-3: THE VISIBLE BACKGROUND HUE — runtime-role substitution
         // (OURS), replacing Apple's fixed default teal family. VERIFIED LIVE
         // (ROUND 42H, GPU probe + screen): these four offsets are what colour
@@ -1751,44 +1770,47 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             pbuf.set(SIMD4<Float>(enc(washLin.x * v), enc(washLin.y * v), enc(washLin.z * v), 1),
                      PanacheField.bgcolor0 + i * 16)
         }
-        // Scalar knobs — DECODED: grain 0.25 is ON in Apple's defaults, and
-        // topFade is a real fade (1.0 strength @ offset 0.21, power 5).
-        pbuf.set(0.25, PanacheField.grain)
-        // topFade: Apple's default block (1.0 @ offset 0.21, power 5) fades the whole
-        // top half to black — the real screenshot shows a GENTLE darkening instead
-        // (top band 81 vs bottom 113, ratio 0.72). Values below are REFERENCE-FIT
-        // against ~/Downloads/apple music clone/us.png via reverse/gradient_eye.swift:
-        // they reproduce that ratio. Still runtime data Apple fills per track.
-        // topFade is OFF: with the falloff expressed in the corner split, adding the
-        // decoded top fade on top double-counts the vertical drop (the shared fit above
-        // was measured with it off).
-        pbuf.set(0, PanacheField.topFade)
-        pbuf.set(0.322, PanacheField.topFadeOffset)
-        pbuf.set(2, PanacheField.topFadePower)
+        // Scalar knobs — ROUND 45 DECODED, struct 0x90-0xd3 ← pool a60/aa0:
+        //   a60=(0.9725,0.7294,0.6392,1) → grain/topFade/topFadeOffset/topFadePower
+        //   a70=(0.25,1,0.21,5)          → saturation/contrast/sphere/scale
+        //   a80=(1,1,1,0.5)              → offset/softness/rimLight/rimLightSigma
+        //   a90=(0.78,0,1,0.47)          → rimLightPower/widthStart/widthEnd/spreadStart
+        //   aa0 first float 0.36         → rimLightSpreadEnd
+        // softness=1 + these rim params ARE Apple's field softness (blur) constants;
+        // the old zeros here were the fit-era placeholders, not Apple's.
+        pbuf.set(0.9725, PanacheField.grain)
+        pbuf.set(0.7294, PanacheField.topFade)
+        pbuf.set(0.6392, PanacheField.topFadeOffset)
+        pbuf.set(1, PanacheField.topFadePower)
+        // saturation — IDENTITY (OURS): the IR shows gs4 applies saturation as a
+        // luma-mix matrix (weights 0.3086/0.6094/0.0820) over the composite.
+        // Apple's decoded default is 0.25, which pairs with the MORE saturated
+        // colours in their per-track payload; our wash (42U, verdicted) already
+        // bakes its own desaturation, so the identity keeps the A/B clean.
         pbuf.set(1, PanacheField.saturation)
         pbuf.set(1, PanacheField.contrast)
-        pbuf.set(1, PanacheField.sphere)
-        pbuf.set(0.5, PanacheField.scale)
-        pbuf.set(0.78, PanacheField.offset)
-        pbuf.set(0, PanacheField.softness)
+        pbuf.set(0.21, PanacheField.sphere)
+        pbuf.set(5, PanacheField.scale)
+        pbuf.set(1, PanacheField.offset)
+        pbuf.set(1, PanacheField.softness)
         pbuf.set(1, PanacheField.rimLight)
-        pbuf.set(0.47, PanacheField.rimLightSigma)
-        pbuf.set(0.36, PanacheField.rimLightPower)
+        pbuf.set(0.5, PanacheField.rimLightSigma)
+        pbuf.set(0.78, PanacheField.rimLightPower)
         pbuf.set(0, PanacheField.rimLightWidthStart)
-        pbuf.set(0.25, PanacheField.rimLightWidthEnd)
-        pbuf.set(0.267, PanacheField.rimLightSpreadStart)
-        pbuf.set(0.8, PanacheField.rimLightSpreadEnd)
+        pbuf.set(1, PanacheField.rimLightWidthEnd)
+        pbuf.set(0.47, PanacheField.rimLightSpreadStart)
+        pbuf.set(0.36, PanacheField.rimLightSpreadEnd)
         // Blob field: dist/sigma/spread/power for the 6 palette colours —
-        // DECODED (the "heatmap blob" hotspot falloff). A/B GUARD: with
-        // blendOrb/blendHero = 0 these layers are still EVALUATED by gs4; any
-        // NaN there (pow of negatives in rim/spot terms) poisons the composite
-        // to black (0*NaN=NaN). While their blend weights are 0, zero the
-        // params too — Apple's runtime raises weight+params together.
+        // ROUND 45 DECODED (struct 0xd0-0x13f ← pools aa0..b00). The old arrays were
+        // shifted +1 slot: slot0 (Dist 0 / Sigma 0.25 / Spread 0.267 / Power 0.8 —
+        // pool aa0.zw + ab0.x) was dropped and the wave params (amplitude/frequency/
+        // waveOffset/speed) leaked into slot 5. colorSigma* is the per-blob blur.
+        // Revert flag = R41 zeros (bisect only; default flag false = decoded).
         let inertLayerParams = BackdropTuning.panacheZeroInertLayerParams
-        let dists: [Float] = inertLayerParams ? [0, 0, 0, 0, 0, 0] : [0.06, 0.462, 0.798, 1.304, 1.504, 1.88]
-        let sigmas: [Float] = inertLayerParams ? [0, 0, 0, 0, 0, 0] : [0.375, 0.532, 0.604, 0.583, 0.484, 0.6]
-        let spreads: [Float] = inertLayerParams ? [0, 0, 0, 0, 0, 0] : [0.763, 0.731, 0.691, 0.45, 0.459, 0.738]
-        let powers: [Float] = inertLayerParams ? [0, 0, 0, 0, 0, 0] : [2.673, 4.846, 5.232, 7.028, 4.298, 8]
+        let dists: [Float] = inertLayerParams ? [0, 0, 0, 0, 0, 0] : [0, 0.06, 0.462, 0.798, 1.304, 1.504]
+        let sigmas: [Float] = inertLayerParams ? [0, 0, 0, 0, 0, 0] : [0.25, 0.375, 0.532, 0.604, 0.583, 0.484]
+        let spreads: [Float] = inertLayerParams ? [0, 0, 0, 0, 0, 0] : [0.267, 0.763, 0.731, 0.691, 0.45, 0.459]
+        let powers: [Float] = inertLayerParams ? [0, 0, 0, 0, 0, 0] : [0.8, 2.673, 4.846, 5.232, 7.028, 4.298]
         for i in 0..<6 {
             pbuf.set(dists[i], PanacheField.colorDist0 + i * 16)
             pbuf.set(sigmas[i], PanacheField.colorSigma0 + i * 16)
@@ -1796,7 +1818,8 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             pbuf.set(powers[i], PanacheField.colorPower0 + i * 16)
         }
         if inertLayerParams {
-            // sphere/rimLight family: hero-sphere params, inert at blendHero 0.
+            // R41 REVERT PATH (bisect only; default flag false = decoded). Zeros the
+            // sphere/rimLight family exactly as R41 fed it.
             pbuf.set(0, PanacheField.sphere)
             pbuf.set(0, PanacheField.scale)
             pbuf.set(0, PanacheField.offset)
@@ -1816,37 +1839,59 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             pbuf.set(0, PanacheField.spread)
             pbuf.set(0, PanacheField.power)
         }
-        // Wave layer — DECODED (zeroed above while blendWave is 0).
-        // Background animation — DECODED.
-        pbuf.set(0.5, PanacheField.bgamplitude)
-        pbuf.set(1.5, PanacheField.bgfrequency)
-        pbuf.set(0.25, PanacheField.bgoffset)
-        pbuf.set(0.5, PanacheField.bgspeed)
-        // ---- ROUND 42G: THE FADE GATE — SWEEP-FIT, NOT DECODED.
-        // Apple's default block ships all six of these as 0, and that curve GATES
-        // the entire composite: with them at zero the frame is BLACK for ANY
-        // palette/colour/layer values. Proven with the 64x64 GPU probe:
-        // meanRGB=(0,0,0) with alpha written (a zero multiplier, not NaN). A
-        // byte-exact ROUND-41 restore is black too — this gate, not any decoded
-        // colour, was the black screen. The runtime Track system fills it per
-        // track; that payload is not decodable from what we have, so these are
-        // FITTED AGAINST THE PROBE (sweep values that render), never claimed as
-        // Apple's numbers. Note sigma has a ZERO CROSSING at 0.25 (black) between
-        // non-zero neighbours -> the pair is a curve, not a radius.
-        pbuf.set(0.35, PanacheField.progress)
-        pbuf.set(0.5, PanacheField.startSigma)
-        pbuf.set(1, PanacheField.startPower)
-        pbuf.set(0.5, PanacheField.endSigma)
-        pbuf.set(1, PanacheField.endPower)
-        pbuf.set(1, PanacheField.fadePower)
-        // backgroundStart/End/Bottom: DECODED as ZERO in Apple's default block
-        // (the empty state renders BLACK — first observed live 2026-09-17).
-        // Apple's runtime Track system fills them per-artwork; we substitute
-        // the palette into the three stops (runtime-role substitution, OURS).
+        // Wave params — ROUND 45 DECODED (struct 0x134-0x14b ← pools b00/b10),
+        // live at Apple's defaults; inert only via blendWave = 0 below.
+        pbuf.set(1.88, PanacheField.amplitude)
+        pbuf.set(0.6, PanacheField.frequency)
+        pbuf.set(0.738, PanacheField.waveOffset)
+        pbuf.set(8, PanacheField.speed)
+        pbuf.set(0.125, PanacheField.spread)
+        pbuf.set(2, PanacheField.power)
+        // Background animation — ROUND 45 DECODED (struct 0x190-0x1a7 ← pools b50/b60).
+        // The old (0.5,1.5,0.25,0.5) was pool b60 = bghighlight/bghighlightPower +
+        // pads, shifted into the bg* slots by the movi-hole miss.
+        pbuf.set(0.0571015, PanacheField.bgamplitude)
+        pbuf.set(0.24229, PanacheField.bgfrequency)
+        pbuf.set(0.516072, PanacheField.bgoffset)
+        pbuf.set(1, PanacheField.bgspeed)
+        pbuf.set(0.5, PanacheField.bghighlight)
+        pbuf.set(1.5, PanacheField.bghighlightPower)
+        // Refinement — ROUND 45 DECODED (struct 0x1b0 ← pool b70); inert at
+        // blendRefinement = 0.
+        pbuf.set(SIMD4<Float>(1, 0.1, 0.475, 1.25), PanacheField.refinementColor)
+        // ---- ROUND 45: THE FADE GATE — DECODED (struct 0x1c0-0x1d7 ← pools b80/b90).
+        // The 42G "all six are zero" claim came from the +1-shifted tail: with the
+        // movi hole unmapped, every tail read landed one slot early and the last
+        // slots (which hold these) read past the pool as zeros. The real defaults:
+        //   b80=(0.0726973,0.0333582,0.168143,1) → progress/startSigma/startPower/endSigma
+        //   b90=(0.549383,0.318252,…)           → endPower/fadePower
+        // progress/startSigma/startPower are ANIMATED by the Track system at runtime
+        // (the decode of Track.update); these are their seed values.
+        pbuf.set(0.0726973, PanacheField.progress)
+        pbuf.set(0.0333582, PanacheField.startSigma)
+        pbuf.set(0.168143, PanacheField.startPower)
+        pbuf.set(1, PanacheField.endSigma)
+        pbuf.set(0.549383, PanacheField.endPower)
+        pbuf.set(0.318252, PanacheField.fadePower)
+        // backgroundStart/End/Bottom: Apple's decoded defaults are NON-zero
+        // (struct 0x240-0x26f ← pools c00/c10/c20 — the 42-era "zero" claim came
+        // from the same +1-shifted tail). We keep substituting the per-track
+        // palette (runtime-role substitution, OURS) — Apple's Track system fills
+        // them per artwork from the payload; the defaults are its no-data seed.
         // Blend weights: background only — Apple's default block also ships all
         // blend* = 0 (decoded); the runtime per-track config raises them. Wave/
         // orb/hero params above are now DECODED, so enabling a layer is a
         // one-line blend-weight flip with real numbers behind it.
+        // Hero sphere — ROUND 45 DECODED (struct 0x270-0x287 ← pools c30/c40);
+        // inert at blendHero = 0 below, present for parity with Apple's defaults.
+        pbuf.set(1, PanacheField.heroSphere)
+        pbuf.set(1, PanacheField.heroScale)
+        pbuf.set(1, PanacheField.heroOffset)
+        pbuf.set(0, PanacheField.heroRimLight)
+        pbuf.set(0.325, PanacheField.heroRimPower)
+        pbuf.set(2, PanacheField.heroHalo)
+        pbuf.set(0.5, PanacheField.heroSigma)
+        pbuf.set(2, PanacheField.heroPower)
         pbuf.set(1, PanacheField.blendBackground)
         pbuf.set(0, PanacheField.blendWave)
         pbuf.set(0, PanacheField.blendOrb)
@@ -1933,6 +1978,16 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             pbuf.set(BackdropTuning.panacheBgOffset, PanacheField.bgoffset)
             pbuf.set(BackdropTuning.panacheBgSpeed, PanacheField.bgspeed)
         }
+        if r41 || bisect("fadegate") {
+            // ROUND 45 A/B: the 42G sweep-fitted gate (the values that RENDERED
+            // before the decoded gate replaced them). Offsets 0x1c0-0x1d4.
+            pbuf.set(0.35, PanacheField.progress)
+            pbuf.set(0.5, PanacheField.startSigma)
+            pbuf.set(1, PanacheField.startPower)
+            pbuf.set(0.5, PanacheField.endSigma)
+            pbuf.set(1, PanacheField.endPower)
+            pbuf.set(1, PanacheField.fadePower)
+        }
         // ---- ROUND 42F AUTONOMOUS SWEEP: set ANY uniform field by OFFSET from
         // launch args, so the 64x64 GPU probe — not a human eye — can find which
         // field is the zero that kills the composite. Keys:
@@ -1971,7 +2026,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             pbuf.withBlockBytes { raw in
                 var sha: UInt64 = 1469598103934665603
                 for b in raw { sha = (sha ^ UInt64(b)) &* 1099511628211 }
-                let active = ["r41", "colors", "bgcolors", "bgstops", "grain", "satcon", "topfade", "spherefam", "blobs", "wave", "bganim"].filter({ key in
+                let active = ["r41", "colors", "bgcolors", "bgstops", "grain", "satcon", "topfade", "spherefam", "blobs", "wave", "bganim", "fadegate"].filter({ key in
                     guard let v = ovr["AMR-" + key] as? String else { return false }
                     return v == "1" || v.uppercased() == "YES" || v.uppercased() == "TRUE"
                 })
