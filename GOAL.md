@@ -266,6 +266,16 @@ shipped constants table with provenance, the verified accuracy, the session
 history, and the resume paths in one document; FINAL_compare.png regenerated
 with the exact writer config (grain 0.22). GOAL STATE: COMPLETE.
 
+ROUND 45T (bleed calibration attempted — honest negative):
+- Tried to calibrate the underlay (scale/sigma/alpha) against the measured
+  band diff: the blurred-scaled-cover model explains the band no better than
+  the first-cut constants (band RMS 39.9 vs 40.9 across a full grid + rect
+  alignment scan). Reason: the band diff contains BOTH the true bleed AND the
+  backdrop model's own residual (~6 RMS there) — inseparable without a true
+  bleed reference (i.e. a device capture with the backdrop disabled).
+- The first-cut underlay (1.16 scale / 26 blur / 0.9 opacity) stays, documented
+  as uncalibrated; fine-tuning without a device render would be unfalsifiable.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
