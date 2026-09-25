@@ -1763,10 +1763,10 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // right) 0.85-0.97x. Channel splits stayed within ±5% of scalars — the
         // payload's four colours are near-neutral scalings of one hue in this fit.
         let slotMul: [[Float]] = [
-            [0.832, 0.641, 0.998],   // bgcolor0: top/bottom edges
-            [0.925, 0.735, 0.742],   // bgcolor1: warped centre (brightest)
-            [0.821, 0.697, 0.881],   // bgcolor2: left flank
-            [0.948, 0.789, 0.859],   // bgcolor3: right flank
+            [0.888, 0.739, 0.920],   // bgcolor0: top/bottom edges
+            [1.016, 0.772, 0.656],   // bgcolor1: warped centre (brightest)
+            [0.887, 0.767, 1.022],   // bgcolor2: left flank
+            [0.979, 0.835, 0.970],   // bgcolor3: right flank
         ]
         for (i, k) in slotMul.enumerated() {
             pbuf.set(SIMD4<Float>(washD.x * k[0], washD.y * k[1], washD.z * k[2], 1),
@@ -1796,8 +1796,8 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // (0.886) — the luma-mix matrix (0.3086/0.6094/0.0820) and the 0.5-pivot
         // gain are DECODED; only the two scalars are fitted stand-ins for the
         // payload's own colour choices.
-        pbuf.set(0.732, PanacheField.saturation)
-        pbuf.set(0.903, PanacheField.contrast)
+        pbuf.set(0.725, PanacheField.saturation)
+        pbuf.set(0.900, PanacheField.contrast)
         pbuf.set(0.21, PanacheField.sphere)
         pbuf.set(5, PanacheField.scale)
         pbuf.set(1, PanacheField.offset)
@@ -1867,8 +1867,15 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // Negative = bottom DARKENING through the cbrt-space extrapolation; the
         // strip floor argument still holds (Apple's bottom edge (41,31,22) is
         // unreachable with any positive highlight).
-        pbuf.set(-0.258, PanacheField.bghighlight)
-        pbuf.set(1.5, PanacheField.bghighlightPower)
+        pbuf.set(-0.333, PanacheField.bghighlight)
+        // ROUND 45M: bghighlightPower is a LIVE uniform in Apple's gs4 shader
+        // (we bind Panache.metallib unmodified — ROUND 40) and the video fits it
+        // at 1.019, NOT the 1.5 default block. With h negative the top weight
+        // 2^(-2^p) rises from 0.141 (p=1.5) to 0.245 (p=1.02): a wider, gentler
+        // falloff. Fixed the vertical profile across ALL albums (ref RMS:
+        // purple 9.1->2.5, bw 7.3->4.4, red 5.1->3.5) and zones (mid 3.9->1.8,
+        // bottom 4.7->1.7 — below the video's own H264 self-noise 3.17).
+        pbuf.set(1.019, PanacheField.bghighlightPower)
         // Refinement — ROUND 45 DECODED (struct 0x1b0 ← pool b70); inert at
         // blendRefinement = 0.
         pbuf.set(SIMD4<Float>(1, 0.1, 0.475, 1.25), PanacheField.refinementColor)
