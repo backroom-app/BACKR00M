@@ -183,6 +183,22 @@ ROUND 45M (SHIPPED): bghighlightPower is LIVE and the video fits it at 1.019.
   bg2 (0.887,0.767,1.022) bg3 (0.979,0.835,0.970); h -0.333; power 1.019;
   sat 0.725; contrast 0.900; grain 0.3). Artifact fit45m_compare.png.
 
+ROUND 45N (warp-trio fit — TESTED AND REJECTED, 45M stands):
+- Fitted bgAmplitude/bgFrequency/bgOffset (live uniforms) on clean targets:
+  region loss 3.369 -> 3.266 with amplitude running to the bound (0.6) —
+  but the PIXEL metric regressed (meanErr 4.809 vs 45M's 4.767; acc@8
+  87.0 vs 87.9). Classic region-loss overfit; the warp was re-deriving the
+  field shape beyond the decoded geometry.
+- Also: a large animated warp contradicts the video's static field
+  (self-std 0.01); only bgspeed=0 would make the fitted shape device-stable.
+- Decision: warp trio stays at the DECODED DEFAULTS (0.0571/0.2423/0.5161,
+  speed 1). Uniform inventory now fully accounted: palette x4 (fitted as
+  washD x slots), time (video static), bgSpeed/bgAmplitude/bgFrequency/
+  bgOffset (defaults verified best), topFade x3 (white-mix, wrong direction,
+  stays 0), bghighlight/bghighlightPower (FITTED 45M), sat/contrast/grain
+  (fitted). bglayer_exact.background_layer now exposes highlight_power and
+  the warp trio as parameters (defaults = decoded values).
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
