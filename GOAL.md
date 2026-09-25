@@ -215,6 +215,11 @@ ROUND 45O (uniform inventory CLOSED):
   background field. The accuracy work is closed at: clean metric acc@8 87.9%,
   meanErr 4.767 vs self-noise 3.17.
 
+ROUND 45M2 (SHIPPED): grain re-scanned on the CLEAN metric with 45M constants
+— peak at 0.20-0.25; shipped 0.22 (writer round-trip verified: acc@2 13.4,
+acc@4 46.0, acc@8 88.1, meanErr 4.745; g=0 worst at 4.872 — our dither matches
+the video's noise floor). fit45/README updated to the 45M layout.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
