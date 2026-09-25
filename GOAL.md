@@ -115,6 +115,20 @@ ROUND 45H DONE (measurement floor reached).
 - Next if resumed: remaining ~3.6/255 structural error (top strip +8 zone);
   needs Apple payload color-analysis RE (Track system) — diminishing returns.
 
+ROUND 45I (robustness check, no writer change):
+- Ported the app's extractPalette (hue-bucket algorithm) to Python; amber
+  pal[0] matches the device probe within 0.03/channel (BILINEAR downsample).
+- Refit shared constants with refs' wash inputs from the port palettes
+  (replacing the ffmpeg-dominant convention): amber clean metric UNCHANGED
+  (11.9/44.2/87.9/4.83 vs 11.2/43.9/88.0/4.85) — the shipped constants are
+  robust to the palette-input convention. bw ref RMS improved 9.1 -> 7.3;
+  purple is the outlier (9.1) — its device palette is unverified.
+- Kept 45H constants (fitted directly on the verified amber video).
+- Zone breakdown: mid/bottom at the noise floor (3.9-4.7); top zone signed
+  bias (render-video) = (+1.0, +5.9, +10.5) — B-specific, structural: bg0
+  serves both edges and the payload's top/bottom B split (~15%) cannot be
+  expressed by the decoded single-bg0 geometry.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
