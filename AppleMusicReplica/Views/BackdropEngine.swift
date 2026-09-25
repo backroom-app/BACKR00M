@@ -1763,10 +1763,10 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // right) 0.85-0.97x. Channel splits stayed within ±5% of scalars — the
         // payload's four colours are near-neutral scalings of one hue in this fit.
         let slotMul: [[Float]] = [
-            [0.882, 0.764, 1.448],   // bgcolor0: top/bottom edges
-            [1.596, 1.458, 2.401],   // bgcolor1: warped centre (brightest, blue-boosted)
-            [0.876, 0.745, 0.923],   // bgcolor2: left flank
-            [0.900, 0.777, 0.864],   // bgcolor3: right flank
+            [0.768, 0.629, 1.103],   // bgcolor0: top/bottom edges
+            [0.805, 0.719, 1.216],   // bgcolor1: warped centre (brightest)
+            [0.779, 0.679, 0.925],   // bgcolor2: left flank
+            [0.908, 0.760, 0.859],   // bgcolor3: right flank
         ]
         for (i, k) in slotMul.enumerated() {
             pbuf.set(SIMD4<Float>(washD.x * k[0], washD.y * k[1], washD.z * k[2], 1),
@@ -1787,7 +1787,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // gates is a time-animated hash (fract(sin(dot(uv*res,(12.9898,78.233)))
         // *43758.5+t)); at 0.9725 it multiplied the field by 0.75..0.95 — the
         // "grain on the blur" the user saw. Fitted 0.141 = ±1% dither.
-        pbuf.set(0.25, PanacheField.grain)
+        pbuf.set(0.3, PanacheField.grain)
         pbuf.set(0.7294, PanacheField.topFade)
         pbuf.set(0.6392, PanacheField.topFadeOffset)
         pbuf.set(1, PanacheField.topFadePower)
@@ -1796,8 +1796,8 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // (0.886) — the luma-mix matrix (0.3086/0.6094/0.0820) and the 0.5-pivot
         // gain are DECODED; only the two scalars are fitted stand-ins for the
         // payload's own colour choices.
-        pbuf.set(0.837, PanacheField.saturation)
-        pbuf.set(0.864, PanacheField.contrast)
+        pbuf.set(0.865, PanacheField.saturation)
+        pbuf.set(0.884, PanacheField.contrast)
         pbuf.set(0.21, PanacheField.sphere)
         pbuf.set(5, PanacheField.scale)
         pbuf.set(1, PanacheField.offset)
@@ -1867,7 +1867,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // Negative = bottom DARKENING through the cbrt-space extrapolation; the
         // strip floor argument still holds (Apple's bottom edge (41,31,22) is
         // unreachable with any positive highlight).
-        pbuf.set(-0.393, PanacheField.bghighlight)
+        pbuf.set(-0.271, PanacheField.bghighlight)
         pbuf.set(1.5, PanacheField.bghighlightPower)
         // Refinement — ROUND 45 DECODED (struct 0x1b0 ← pool b70); inert at
         // blendRefinement = 0.

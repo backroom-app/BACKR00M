@@ -87,6 +87,12 @@ Plan:
    improve.
 3. Then: left-edge y700-1300 B dip temporal analysis (orb candidate).
 
+ROUND 45F DONE: shipped acc@8 72.8 / meanErr 8.86 (was 70.0/8.94).
+Grain re-fitted to 0.25 on the pixel metric (dither re-centers the nonlinear
+mean — monotone improvement, boundary-pinned and validated).
+Next: 45G left-edge y700-1300 B dip — temporal analysis to test the orb/wave
+hypothesis before touching the writer.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
