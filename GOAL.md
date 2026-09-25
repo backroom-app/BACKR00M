@@ -76,6 +76,17 @@ in the repo gets the final constants but is not flashed.
 - Grain traced: dither factor range [0.75,0.9496] at grain=0.9725 -> the visible grain;
   Apple refs say it must be ~0 at runtime. %144=sqrt(2pi) resolved the "no guessing" flag.
 
+## ROUND 45F (current): pixel-weighted refit + escape the top-band compromise
+The 45E fit weights all 40 regions equally, but the user's metric counts PIXELS.
+The top centre run (y 174-276) alone is ~60k pixels while thin runs are ~3k.
+Plan:
+1. Refit with residuals weighted by each region's true pixel count (the video's
+   own weighting), multi-start NM (jittered seeds + a hand-seeded start with
+   mB0 lowered and |h| reduced to break the bg0 top/bottom compromise).
+2. Validate with accuracy_report (acc@2/4/8 + spots); accept only if acc@4/8
+   improve.
+3. Then: left-edge y700-1300 B dip temporal analysis (orb candidate).
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
