@@ -144,6 +144,13 @@ ROUND 45J (ref-band audit, stopped at diminishing returns):
   check; the refs remain a soft prior. RESUME PATH: UI-free screenshots
   (player with lyrics/controls hidden if Apple allows) or payload RE.
 
+ROUND 45K (final verification): writer-rounded constants are metric-identical
+to the fit (clean meanErr 4.827 vs 4.826; acc@2/4/8 unchanged). The values in
+BackdropEngine.swift deliver exactly the fitted result. GOAL STATE: COMPLETE —
+the amber backdrop is fitted to the video at the measurement floor; remaining
+work is blocked (payload RE / device verification / UI-free screenshots) and
+documented above.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
