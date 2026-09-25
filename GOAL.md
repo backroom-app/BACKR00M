@@ -37,7 +37,20 @@ in the repo gets the final constants but is not flashed.
 3. **Render locally, compare to video** — the main loop now: extract full frames from the
    MP4, compare model vs frame in UI-free regions, iterate.
 
-## Milestones — ALL COMPLETE
+## Milestones — ALL COMPLETE (Round 45E final)
+- [x] M5b CRITICAL FIX: the fit was using the ffmpeg cover dominant (90,73,53) for
+      amber while the app feeds its own extractPalette output (0.404,0.299,0.112),
+      sat 0.72 (from the device probe). Refit on the app palette.
+- [x] M5c wash blue-crush diagnosed: for this palette dom_b < yd so the 42W/42U
+      chain crushes blue (washD B/G = 0.44 vs Apple's ~0.65); k-slope scan showed
+      chromaKeep slope is degenerate (composite sat absorbs it). Resolution: keep
+      slope 2.5, let per-slot RGB multipliers carry the correction (centre B 2.56x).
+- [x] M6b candidate selection by the pixel-accuracy metric: app-pal per-channel
+      (B) beats app-pal scalar (C) 70.0% vs 64.4% acc@8 -> B shipped.
+      FINAL: acc@2 9.4%, acc@4 34.6%, acc@8 70.0% (UI-masked, H264 noise floor ~2).
+      FINAL params: slots bg0 (0.916,0.791,1.629) bg1 (1.497,1.426,2.557)
+      bg2 (0.881,0.798,0.976) bg3 (0.969,0.824,0.913); h -0.453; sat 0.873;
+      contrast 0.862; grain 0.146; A_b 0. phi_w is a render-phase artifact, not shipped.
 - [x] M1 exact backgroundLayer sim + orientation + slot fit (committed)
 - [x] M2 decode grain/dither exactly (sqrt(2pi) discovery, time-animated hash)
 - [x] M3 composite grading decoded: contrast (0.5-pivot gain) THEN saturation
@@ -63,11 +76,17 @@ in the repo gets the final constants but is not flashed.
 - Grain traced: dither factor range [0.75,0.9496] at grain=0.9725 -> the visible grain;
   Apple refs say it must be ~0 at runtime. %144=sqrt(2pi) resolved the "no guessing" flag.
 
+## Known residuals (documented, structural)
+1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
+   derived by their own colour analysis; our wash+scaler stand-in cannot fully
+   match the top's saturation. Fix would need the payload reverse-engineered.
+2. Left-edge y 700-1300 blue dip (video 23 vs model 36): animated layer (orb or
+   wave, payload-raised blend weights) — not modelled; the static field matches
+   the time-mean elsewhere.
+3. H264 noise floor: tau < 2/255 is meaningless for the video comparison.
+
 ## Next steps (if resumed)
-- Optional: model the animated layer (orb/wave with payload weights) for the
-  left-edge B dip; needs payload reverse-engineering (Track system).
-- Device build was NOT run (goal says no builds). When the user asks, the writer
-  is already updated; single build + -AMR-openplayer probe to confirm.
-- fit45d.py caveats: fit target uses cover-art dominant (90,73,53)+app sat 0.72
-  mix — the app's own palette line pal=(0.404,0.299,0.112) is what the phone
-  feeds; wash refit on the app palette would be the next refinement.
+- Device build was NOT run (goal). The writer already carries the final constants;
+  one build + -AMR-openplayer probe would confirm the phone matches this sim.
+- Tools: reverse/fit45d.py (staged 19-param fit), accuracy_report.py (pixel metric),
+  /tmp/amrbuild/fit45e_params.npy (shipped params), fit45e_compare.png (artifact).
