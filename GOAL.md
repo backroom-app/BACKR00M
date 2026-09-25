@@ -199,6 +199,22 @@ ROUND 45N (warp-trio fit — TESTED AND REJECTED, 45M stands):
   (fitted). bglayer_exact.background_layer now exposes highlight_power and
   the warp trio as parameters (defaults = decoded values).
 
+ROUND 45O (uniform inventory CLOSED):
+- Enumerated all 688 bytes of FullSphereUniforms (PanacheField enum). Every
+  field accounted: FITTED = bgcolor0-3 (12 slot params), bghighlight (416),
+  bghighlightPower (420), saturation, contrast, grain; VERIFIED DEFAULT =
+  bgamplitude/bgfrequency/bgoffset/bgspeed (45N rejection); INERT FOR THE
+  FIELD = topFade trio + backgroundStart/End/Bottom (vestigial writes from
+  the retired transcription era — the 45A device probe proved sim/device
+  parity with them present, so gs4 does not consume them; buffer is
+  zero-initialized, writes left in place as harmless), layer colors, sphere/
+  rim/colorDist (other layers), wave (blend 0), refinementColor (blend 0),
+  progress (video shows the field progress-inert over 200 s), blends
+  (background 1, all others 0).
+- No unfitted degree of freedom remains in Apple's own shader for the
+  background field. The accuracy work is closed at: clean metric acc@8 87.9%,
+  meanErr 4.767 vs self-noise 3.17.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
