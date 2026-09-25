@@ -1,5 +1,35 @@
 # GOAL: 1:1 Apple Music Now-Playing animated blur backdrop (adaptive to album art)
 
+> **GOAL MODE ACTIVE (autonomous)**: current objective = **COPY APPLE MUSIC'S BLUR**.
+> Milestones for this run:
+> 1. [x] Locate the blur consumer in MediaCoreUI (who reads the 196x241 deepmap2 mask +
+>       BackdropLUT) — strings sweep + Ghidra dumpat-mcui
+> 2. [x] Decode the radius law (mask value -> sigma) + kernel + composite order
+> 3. [x] ROUND 45 (4e7341d): replace OURS-fitted uniform constants with DECODED values
+>       — full default block from FUN_10087dac8, instruction-anchored (provenance
+>       labels at every fill site; CHECKLIST golden rule respected)
+> 4. [x] Build + install + probe verify: meanRGB=(.282,.257,.170) meanA=1.0 nonBlack=1.0
+>       (black-screen root cause decoded: gs4_fragment ends `ret out*color` — the
+>       decoded zero seed for `color` is the invisible state; identity substitution
+>       required. -AMR-openplayer YES = unattended probe loop.)
+> 5. [ ] Cross-check Panache payload blur keys (blendRefinement @0x676 etc.) from
+>       the Music project now that import works (program name "Music") — PARTIAL:
+>       gs4frag.ir shows progress/softness are UNDEF in gs4_fragment (progress is
+>       CPU-side Track animation; softness feeds the other metallib entry)
+> 6. [x] Update this file; commit each verified step
+>
+> PENDING USER VERDICT: the decoded-constants look (topFade .729 active, decoded
+> grain .97, decoded blob sigmas .25-.60, decoded bg wave + fade gate) vs the
+> verdicted 42U look. color=(1,1,1,1) and saturation=1 are identity substitutions
+> (runtime-role OURS) — the decoded defaults are the invisible seed (color) and
+> payload-paired (saturation).
+>
+> **USER DIRECTIVE (2026-09-24, goal mode): IGNORE re/SHADER_DECODED.md for the blur
+> work. Do not source constants, structure, or conclusions from that file. Decode
+> everything from the binaries (Music project, program "Music", fresh symbol-intact
+> import; MediaCoreUI project). Primary sources only.**
+> If blocked on device (locked/cellular), continue decode work and batch installs.
+
 > **START HERE: read `CHECKLIST.md` before touching anything.** It carries the
 > standing rules (run Apple's compiled shaders directly, provenance labels, verdict
 > discipline, environment traps). This file is the deep record; that file is the gate.
