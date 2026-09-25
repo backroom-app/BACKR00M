@@ -151,6 +151,18 @@ the amber backdrop is fitted to the video at the measurement floor; remaining
 work is blocked (payload RE / device verification / UI-free screenshots) and
 documented above.
 
+ROUND 45L (artifact preservation + final audits):
+- All critical fit artifacts moved into the repo at reverse/fit45/ (params,
+  ui-mask, clean targets, extractPalette port, README with regeneration
+  commands) — /tmp wipe no longer loses the round.
+- Frozen-wave test: freezing the warp at the fitted phase gains only 0.025
+  meanErr (current phi_w already renders near-static, temporal std 0.13-0.18
+  vs video 0.01). NOT shipped — staying at the decoded Apple defaults.
+- Render-loop sleep audit: no sleeps/usleeps/timers anywhere in the render
+  path (BackdropEngine + Backend clean); remaining Task.sleep/asyncAfter
+  calls are legitimate UI animation delays elsewhere. The goal's "no sleeps"
+  is satisfied in both readings (agent work + render path).
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
