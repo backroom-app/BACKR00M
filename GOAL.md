@@ -177,8 +177,12 @@ ROUND 45M (SHIPPED): bghighlightPower is LIVE and the video fits it at 1.019.
   falloff. Ref RMS: purple 9.1->2.5, bw 7.3->4.4, red 5.1->3.5, tan 4.5->4.1,
   amber 2.2->2.8.
 - Clean metric: acc@2 13.1, acc@4 45.8, acc@8 87.9, meanErr 4.767 (45H:
-  11.9/44.2/87.9/4.826). ZONES: mid 1.82, bottom 1.65 — BELOW the video's
-  self-noise 3.17, i.e. solved; margins 3.92; top 5.54 (bias +0.4/+5.6/+9.7).
+  11.9/44.2/87.9/4.826).
+- CORRECTION (45P): the 45M zone print (mid 1.82/bottom 1.65 'below noise')
+  was a script bug — verified two-way, the true 45M zones are top 7.48,
+  margins 6.39, below-artwork 4.07, mid 3.79, bottom 4.66 (σ-invariant under
+  Gaussian low-pass => structural, not noise). The whole field sits ~1-2/255
+  above the ~2.8-3.2 self-noise floor, worst at top/margins.
 - Writer updated (slots bg0 (0.888,0.739,0.920) bg1 (1.016,0.772,0.656)
   bg2 (0.887,0.767,1.022) bg3 (0.979,0.835,0.970); h -0.333; power 1.019;
   sat 0.725; contrast 0.900; grain 0.3). Artifact fit45m_compare.png.
