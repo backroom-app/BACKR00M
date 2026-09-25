@@ -15,10 +15,12 @@ import simd
 // buffer, whose field names and byte offsets come from Apple's own reflection
 // metadata (!24 in re/panache-air.txt), reproduced verbatim below.
 //
-// NOT decoded yet: the numeric VALUES Apple feeds these fields at runtime
-// (they arrive via a Decodable payload whose defaults live in closures in the
-// Music binary — next round). Every value we set is therefore labelled at the
-// fill site. The composite MATH is exact; the inputs are declared placeholders.
+// ROUND 45: the DEFAULT VALUES are decoded — the seed config FUN_10087dac8
+// writes into both TimelinesDrivers is now mapped field-by-field from the raw
+// ctor instructions (see the fill sites in BackdropEngine.swift). Still not
+// decoded: the per-track RUNTIME payload (cert-pinned, server-side) — our
+// palette/bgcolor substitution stands in for it. Every value is labelled at
+// the fill site.
 
 enum PanacheField {
     // Reflected offsets from !24 (air.arg_name → byte offset). Keep in sync.

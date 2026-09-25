@@ -43,6 +43,26 @@ struct ContentView: View {
             // One Apple Music auth prompt at launch + flush any Last.fm
             // scrobbles cached while the app was closed.
             await MusicBackend.shared.warmUp()
+            // ROUND 45 autonomous-probe hook: `-AMR-openplayer YES` loads the
+            // first library track MUTED (system volume 0 — the Panache probe
+            // must not blast audio uninvited) and opens the player, so the
+            // 64x64 GPU probe fires without anyone touching the phone. This
+            // is what makes the decoded-block A/B bisect loop unattended.
+            if ProcessInfo.processInfo.arguments.contains("-AMR-openplayer") {
+                await MediaLibrary.shared.refresh()
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                await MainActor.run {
+                    guard player.currentTrack == nil,
+                          let t = MediaLibrary.shared.albums.first?.tracks.first else {
+                        isPopupOpen = true
+                        return
+                    }
+                    player.setVolume(0)
+                    Task { try? await player.play(t) }
+                }
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                await MainActor.run { if player.currentTrack != nil { isPopupOpen = true } }
+            }
         }
         // Scrobbles send automatically while listening AND when the app goes
         // to the background — anything still cached goes out right away.
