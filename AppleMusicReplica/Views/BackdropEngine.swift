@@ -1712,17 +1712,11 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // ONLY above coverSat 0.5 so the approved albums (b/w ~sat0, red) are unchanged:
         // amber 0.72 -> keep 0.947 (blue lands ~0.08 = chocolate), red/bw unchanged.
         var chromaKeep: Float = 1.497 - max(0, coverSat - 0.5) * 2.5
-        // ROUND 42X — THE BREATHING (measured off the user's 3-min screen recording
-        // of Apple's amber album, 1276 frames @6fps, left-edge strip): Apple's field
-        // is NOT static — it oscillates between amber (56,41,26) and brown (56,46,36)
-        // with period ~40.3s, a CHROMA swing (sat 0.32<->0.55) at near-constant luma
-        // (amp only 6/255). Solved against our wash+LUT chain: that maps to
-        // chromaKeep 0.873 <-> 1.038, centered on 42W's 0.947, amp 0.083. Applied only
-        // where the 42W damping applies (loud covers), so b/w + red stay untouched.
-        if coverSat > 0.5 {
-            let t = Float(CACurrentMediaTime())
-            chromaKeep += 0.083 * sin(2 * .pi * t / 40.3)
-        }
+        // ROUND 45D RETRACTION of 42X: the dense video fit (reverse/fit45d.py,
+        // 34 full frames x left/right strips + 8 clean centre runs) fitted the
+        // breathing amplitude to A_b = 0.0 — Apple's field is STATIC to within
+        // 1-3/255 over 200 s (H264 noise floor). The 42X 40.3 s oscillation was
+        // an artifact of fitting our old broken structure. Removed.
         let toneExp: Float = 0.642
         let base = SIMD3<Float>(max(yd + (dom.x - yd) * chromaKeep * 0.853, 0),
                                 max(yd + (dom.y - yd) * chromaKeep, 0),
@@ -1761,14 +1755,25 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // bottom, flat left flank). bghighlight fitted at -0.178: with the decoded
         // +0.5 the bottom edge has a display floor of ~(89,71,89) but Apple's strip
         // measures (41,31,22) — below the floor — so the payload runs it negative.
-        let slotMul: [Float] = [1.0341, 0.9823, 0.7711, 0.9384]
+        // ROUND 45D per-slot per-channel multipliers (reverse/fit45d.py, 19-param
+        // dense fit: 34 full video frames x left/right strips + 8 clean centre runs
+        // + 5 reference screenshots; RMS 8.7/255, acc@8 72%). Layout per slot:
+        // (mR, mG, mB) multiplying washD directly (display space, no enc detour).
+        // bg1 (centre) 1.43-1.49x, bg0 (top/bottom edges) ~0.9x, bg2/bg3 (left/
+        // right) 0.85-0.97x. Channel splits stayed within ±5% of scalars — the
+        // payload's four colours are near-neutral scalings of one hue in this fit.
+        let slotMul: [[Float]] = [
+            [0.910, 0.891, 0.978],   // bgcolor0: top/bottom edges
+            [1.494, 1.425, 1.484],   // bgcolor1: warped centre (brightest)
+            [0.898, 0.849, 0.885],   // bgcolor2: left flank
+            [0.967, 0.930, 0.954],   // bgcolor3: right flank
+        ]
         for (i, k) in slotMul.enumerated() {
-            pbuf.set(SIMD4<Float>(washD.x * k, washD.y * k, washD.z * k, 1),
+            pbuf.set(SIMD4<Float>(washD.x * k[0], washD.y * k[1], washD.z * k[2], 1),
                      PanacheField.bgcolor0 + i * 16)
         }
-        // Corners: gentle directional variation measured on the reference — the
-        // (Superseded 45B/45C comment block removed — see the decoded slot
-        // geometry note above the slotMul writes.)
+        // (45B/45C comment block removed — the decoded slot geometry is documented
+        // above the slotMul writes.)
         // Scalar knobs — ROUND 45 DECODED, struct 0x90-0xd3 ← pool a60/aa0:
         //   a60=(0.9725,0.7294,0.6392,1) → grain/topFade/topFadeOffset/topFadePower
         //   a70=(0.25,1,0.21,5)          → saturation/contrast/sphere/scale
@@ -1777,17 +1782,22 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         //   aa0 first float 0.36         → rimLightSpreadEnd
         // softness=1 + these rim params ARE Apple's field softness (blur) constants;
         // the old zeros here were the fit-era placeholders, not Apple's.
-        pbuf.set(0.9725, PanacheField.grain)
+        // ROUND 45D fitted grading (was: grain 0.9725 = the visible-grain bug;
+        // saturation identity; contrast identity). The dither the grain uniform
+        // gates is a time-animated hash (fract(sin(dot(uv*res,(12.9898,78.233)))
+        // *43758.5+t)); at 0.9725 it multiplied the field by 0.75..0.95 — the
+        // "grain on the blur" the user saw. Fitted 0.141 = ±1% dither.
+        pbuf.set(0.141, PanacheField.grain)
         pbuf.set(0.7294, PanacheField.topFade)
         pbuf.set(0.6392, PanacheField.topFadeOffset)
         pbuf.set(1, PanacheField.topFadePower)
-        // saturation — IDENTITY (OURS): the IR shows gs4 applies saturation as a
-        // luma-mix matrix (weights 0.3086/0.6094/0.0820) over the composite.
-        // Apple's decoded default is 0.25, which pairs with the MORE saturated
-        // colours in their per-track payload; our wash (42U, verdicted) already
-        // bakes its own desaturation, so the identity keeps the A/B clean.
-        pbuf.set(1, PanacheField.saturation)
-        pbuf.set(1, PanacheField.contrast)
+        // saturation / contrast — ROUND 45D FITTED (were identity 1/1). The video
+        // wants the composite over-saturated (1.54) at slightly reduced contrast
+        // (0.886) — the luma-mix matrix (0.3086/0.6094/0.0820) and the 0.5-pivot
+        // gain are DECODED; only the two scalars are fitted stand-ins for the
+        // payload's own colour choices.
+        pbuf.set(1.539, PanacheField.saturation)
+        pbuf.set(0.886, PanacheField.contrast)
         pbuf.set(0.21, PanacheField.sphere)
         pbuf.set(5, PanacheField.scale)
         pbuf.set(1, PanacheField.offset)
@@ -1853,12 +1863,11 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         pbuf.set(0.24229, PanacheField.bgfrequency)
         pbuf.set(0.516072, PanacheField.bgoffset)
         pbuf.set(1, PanacheField.bgspeed)
-        // bghighlight — ROUND 45C FITTED (-0.178), see the corner block above:
-        // negative = bottom DARKENING; the decoded default +0.5 is the seed the
-        // runtime payload overwrites (proven by the strip floor argument:
-        // hw=+0.5 forces the bottom edge above ~(89,71,89); Apple measures
-        // (41,31,22) there).
-        pbuf.set(-0.1778, PanacheField.bghighlight)
+        // bghighlight — ROUND 45D FITTED (-0.416; was -0.178 in 45C, +0.5 decode).
+        // Negative = bottom DARKENING through the cbrt-space extrapolation; the
+        // strip floor argument still holds (Apple's bottom edge (41,31,22) is
+        // unreachable with any positive highlight).
+        pbuf.set(-0.416, PanacheField.bghighlight)
         pbuf.set(1.5, PanacheField.bghighlightPower)
         // Refinement — ROUND 45 DECODED (struct 0x1b0 ← pool b70); inert at
         // blendRefinement = 0.
@@ -2034,7 +2043,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                     guard let v = ovr["AMR-" + key] as? String else { return false }
                     return v == "1" || v.uppercased() == "YES" || v.uppercased() == "TRUE"
                 })
-                print("[BD-PANACHE-DIRECT] live: Apple gs4 shaders (verbatim metallib), palette0-2=\(Array(pal.prefix(3))), block=\(PanacheUniformBuffer.size)B fnv=\(String(format: "%016x", sha)) inertZero=\(BackdropTuning.panacheZeroInertLayerParams) reverted=\(active.isEmpty ? "none" : active.joined(separator: ",")) vgrad=\(String(format: "%.3f", artworkVerticalDelta)) flip=\(flipVertical)")
+                print("[BD-PANACHE-DIRECT] live: Apple gs4 shaders (verbatim metallib), palette0-2=\(Array(pal.prefix(3))), block=\(PanacheUniformBuffer.size)B fnv=\(String(format: "%016x", sha)) inertZero=\(BackdropTuning.panacheZeroInertLayerParams) reverted=\(active.isEmpty ? "none" : active.joined(separator: ",")) vgrad=\(String(format: "%.3f", artworkVerticalDelta))")
             }
         }
         let new = texNew.isEmpty ? [grayTexture, grayTexture, grayTexture] : texNew
@@ -2109,7 +2118,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                             penc.endEncoding()
                         }
                         pc.addCompletedHandler { _ in
-                            Self.reportProbe(probe: probe, ovrSig: ovrSig, dom: dom, coverSat: coverSat, flip: flipVertical)
+                            Self.reportProbe(probe: probe, ovrSig: ovrSig, dom: dom, coverSat: coverSat, flip: false)
                             self.probeLinesWritten += 1
                         }
                         pc.commit()                    }
