@@ -181,15 +181,38 @@ struct NowPlayingView: View {
 
             // gap dragBar.bottom(58) -> art.top(138.33) = 80.33
             // album art box: 211,415 748x748 -> 249.33pt; playing expands to 342pt (visual only)
-            Group {
-                if let artworkURL {
-                    ArtworkView(url: artworkURL, size: 249.33)
-                } else {
-                    Image("CoverArt")
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: 249.33, height: 249.33)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+            // ROUND 45P: ambient artwork bleed. The 09-24 recording shows the
+            // backdrop picking up the cover's EDGE HUES in a ~100px band around
+            // the art rect (median diff +30..60/255, colored by the adjacent
+            // cover content — warm at the warm edge, teal at the teal edge,
+            // y-varying). gs4 has no artwork texture, so the bleed cannot come
+            // from the backdrop engine: it is a blurred, scaled copy of the
+            // cover behind the art, flying with it (shared modifiers below).
+            ZStack {
+                Group {
+                    if let artworkURL {
+                        ArtworkView(url: artworkURL, size: 249.33)
+                    } else {
+                        Image("CoverArt")
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .frame(width: 249.33, height: 249.33)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                }
+                .scaleEffect(1.16)
+                .blur(radius: 26)
+                .opacity(0.9)
+                Group {
+                    if let artworkURL {
+                        ArtworkView(url: artworkURL, size: 249.33)
+                    } else {
+                        Image("CoverArt")
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .frame(width: 249.33, height: 249.33)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
                 }
             }
             .shadow(color: .black.opacity(0.4), radius: 30, y: 10)

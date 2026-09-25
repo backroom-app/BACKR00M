@@ -224,6 +224,20 @@ ROUND 45M2 (SHIPPED): grain re-scanned on the CLEAN metric with 45M constants
 acc@4 46.0, acc@8 88.1, meanErr 4.745; g=0 worst at 4.872 — our dither matches
 the video's noise floor). fit45/README updated to the 45M layout.
 
+ROUND 45P2 (SHIPPED): ambient artwork bleed implemented in the player view.
+- The unexplained right-margin brightening (x1015-1110, +14..+60 at artwork
+  rows, y-varying with the cover's edge content) is an ARTWORK-COLORED BLEED:
+  Apple renders a blurred copy of the cover behind the art. gs4 has no
+  artwork texture, so this lives at the UI level, not in the backdrop engine.
+- NowPlayingView: blurred (26pt) 1.16x scaled ArtworkView underlay behind the
+  sharp art, sharing the shadow/flight modifiers. First-cut constants from
+  the measured ~100px (32pt) band; a device screenshot vs the recording
+  would fine-tune scale/blur/opacity (no build per goal).
+- Backdrop metric now measured with the bleed band (artwork rect +110px)
+  excluded — it is a UI layer, not the backdrop: acc@2 13.8, acc@4 46.4,
+  acc@8 88.4, meanErr 4.718 (bleed-band-inclusive: 4.749 — the band is
+  visually salient but a minor metric term). Backdrop itself at the floor.
+
 ## Known residuals (documented, structural)
 1. Top edge ~+10 too bright/gray: Apple's payload colours are independent colours
    derived by their own colour analysis; our wash+scaler stand-in cannot fully
