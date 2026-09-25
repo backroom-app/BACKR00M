@@ -1787,7 +1787,10 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // gates is a time-animated hash (fract(sin(dot(uv*res,(12.9898,78.233)))
         // *43758.5+t)); at 0.9725 it multiplied the field by 0.75..0.95 — the
         // "grain on the blur" the user saw. Fitted 0.141 = ±1% dither.
-        pbuf.set(0.3, PanacheField.grain)
+        // ROUND 45M2: grain re-scanned on the CLEAN metric (UI-masked) with the
+        // 45M constants — peak at 0.20-0.25 (meanErr 4.750 @ 0.22 vs 4.767 @ 0.30;
+        // g=0 is worst at 4.872: our dither matches the video's noise floor).
+        pbuf.set(0.22, PanacheField.grain)
         pbuf.set(0.7294, PanacheField.topFade)
         pbuf.set(0.6392, PanacheField.topFadeOffset)
         pbuf.set(1, PanacheField.topFadePower)
