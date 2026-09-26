@@ -125,7 +125,10 @@ struct ContentView: View {
                     song: song,
                     artists: subtitle(for: track),
                     artworkURL: track.artworkURL,
-                    isPlaying: player.isPlaying,
+                    isPlaying: Binding(
+                        get: { player.isPlaying },
+                        set: { player.isPlaying = $0 }
+                    ),
                     onTogglePlay: { player.togglePlayPause() },
                     onNext: { player.skipToNext() },
                     onPrevious: { player.skipToPrevious() },

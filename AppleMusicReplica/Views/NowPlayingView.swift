@@ -16,7 +16,7 @@ struct NowPlayingView: View {
     var audioFileURL: URL? = nil
     /// Live backend state + controls (PlaybackCoordinator) — the traced
     /// screen no longer owns an ObservableObject.
-    var isPlaying = true
+    @Binding var isPlaying: Bool
     var onTogglePlay: () -> Void = {}
     var onNext: () -> Void = {}
     var onPrevious: () -> Void = {}
@@ -262,7 +262,9 @@ struct NowPlayingView: View {
                 // point, centered on commit). The trace text box IS a fixed
                 // 240.33pt-wide column starting at x=32.67 (right edge 273pt),
                 // so a clipped fixed-width frame is the exact trace geometry.
-                ZStack(alignment: .leading) {
+                // Flow layout (VStack) — no ZStack outside the bars.
+                // Drag layers ride as an overlay on the base text.
+                VStack(alignment: .leading, spacing: 1.41) {
                     // BASE text — ALWAYS mounted. Non-drag swaps (transport
                     // button / auto-next) animate via .id + .transition exactly
                     // as before. During a drag/commit it is hidden with opacity
@@ -272,51 +274,49 @@ struct NowPlayingView: View {
                     // SAME unanimated state pass — the parked incoming text is
                     // already exactly what the base now renders. No disappear, no
                     // re-entry from either side.
-                    VStack(alignment: .leading, spacing: 1.41) {
-                        MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
-                                    restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
-                            .frame(height: 23.555, alignment: .top)
-                        MarqueeText(text: shownArtists, size: 19, weight: .regular, color: .white.opacity(0.6),
-                                    restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
-                            .frame(height: 22.377, alignment: .top)
-                    }
-                    .id(shownTextKey)
-                    .transition(textTransition)
-                    .opacity(dragMode ? 0 : 1)
-                    .animation(.none, value: dragMode)
-
-                    // Drag layers (only mounted while dragging / committing /
-                    // retreating): the current text rides the finger; the
-                    // incoming text sits one constant gap away on the drag side
-                    // (left-swipe: incoming RIGHT of the current; right-swipe:
-                    // incoming LEFT), easing into its resting slot as the pull
-                    // deepens past the haptic point.
+                    MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
+                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                        .frame(height: 23.555, alignment: .top)
+                    MarqueeText(text: shownArtists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                        .frame(height: 22.377, alignment: .top)
+                }
+                .id(shownTextKey)
+                .transition(textTransition)
+                .opacity(dragMode ? 0 : 1)
+                .animation(.none, value: dragMode)
+                .frame(width: Self.textWindowWidth, alignment: .leading)
+                .clipped()
+                // Drag layers ride as an overlay on the base text:
+                // the current text follows the finger, the incoming text
+                // sits one constant gap away on the drag side.
+                .overlay(alignment: .leading) {
                     if dragMode {
-                        VStack(alignment: .leading, spacing: 1.41) {
-                            MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
-                                        restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
-                                .frame(height: 23.555, alignment: .top)
-                            MarqueeText(text: shownArtists, size: 19, weight: .regular, color: .white.opacity(0.6),
-                                        restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
-                                .frame(height: 22.377, alignment: .top)
-                        }
-                        .offset(x: oldSlide)
-                        if let dir = skipGate.dragDirection ?? skipGate.lastArmedDirection,
-                           let next = dir == .next ? swipeNext : swipePrevious {
+                        HStack(spacing: Self.swipeTextGap) {
                             VStack(alignment: .leading, spacing: 1.41) {
-                                MarqueeText(text: next.title, size: 20, weight: .semibold, color: .white,
+                                MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
                                             restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                                     .frame(height: 23.555, alignment: .top)
-                                MarqueeText(text: next.artists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                                MarqueeText(text: shownArtists, size: 19, weight: .regular, color: .white.opacity(0.6),
                                             restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                                     .frame(height: 22.377, alignment: .top)
                             }
-                            .offset(x: newSlide)
+                            .offset(x: oldSlide)
+                            if let dir = skipGate.dragDirection ?? skipGate.lastArmedDirection,
+                               let next = dir == .next ? swipeNext : swipePrevious {
+                                VStack(alignment: .leading, spacing: 1.41) {
+                                    MarqueeText(text: next.title, size: 20, weight: .semibold, color: .white,
+                                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                                            .frame(height: 23.555, alignment: .top)
+                                    MarqueeText(text: next.artists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                                            .frame(height: 22.377, alignment: .top)
+                                }
+                                .offset(x: newSlide)
+                            }
                         }
                     }
                 }
-                .frame(width: Self.textWindowWidth, alignment: .leading)
-                .clipped()
                 Spacer(minLength: 0) // trace: text right edge 273pt, circles start 278pt -> 5pt gap
                 HStack(spacing: 16) {
                     // Favorite star for the CURRENT song (per-track, persisted).
@@ -407,16 +407,16 @@ struct NowPlayingView: View {
             // times baseline 583.33pt; line box = ascent 11.602 + descent 2.531 = 14.133pt tall
             HStack {
                 // Rounds to the nearest whole second (4:04.5 shows as 4:05).
+                // Opacity is tied to playback state, NOT to bar expansion —
+                // times must never go full white when the bar is tapped.
                 Text(clock(displayTime))
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(playExpanded ? 1 : 0.35))
-                    .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 0, y: 0))
+                    .foregroundStyle(.white.opacity(isPlaying ? 0.65 : 0.35))
                     .frame(height: 14.133, alignment: .top)
                 Spacer()
                 Text("-\(clock(max(0, duration - displayTime)))")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(playExpanded ? 1 : 0.35))
-                    .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 1, y: 0))
+                    .foregroundStyle(.white.opacity(isPlaying ? 0.65 : 0.35))
                     .frame(height: 14.133, alignment: .top)
             }
             .padding(.leading, playExpanded ? 24 : 32.67)
@@ -462,7 +462,7 @@ struct NowPlayingView: View {
             HStack(spacing: 0) {
                 Image(systemName: "speaker.fill")
                     .font(.system(size: 14.2))
-                    .foregroundStyle(.white.opacity(volExpanded ? 1 : 0.5))
+                    .foregroundStyle(.white.opacity(0.5))
                     // Grow OUTWARD, away from the bar: the bar-facing edge stays
                     // put (anchor trailing) so expansion pushes toward the screen
                     // edge, not into the slider.
@@ -479,7 +479,7 @@ struct NowPlayingView: View {
                 .padding(.trailing, 6.33)
                 Image(systemName: "speaker.wave.3.fill")
                     .font(.system(size: 13.9))
-                    .foregroundStyle(.white.opacity(volExpanded ? 1 : 0.5))
+                    .foregroundStyle(.white.opacity(0.5))
                     // Grow OUTWARD, away from the bar (anchor leading here so
                     // the bar-facing edge stays put and it pushes right).
                     .scaleEffect(volExpanded ? 1.35 : 1, anchor: UnitPoint(x: 0, y: 0.5))
@@ -830,6 +830,12 @@ struct NowPlayingView: View {
         .mask {
             Capsule().frame(width: w, height: h)
         }
+        // Animation MUST precede gesture: .animation() after .gesture()
+        // can cause the gesture's hit area to expand during the spring
+        // animation, making taps anywhere on screen toggle the bars.
+        // Placing it before .gesture() keeps the animation scoped to
+        // the view's geometry only.
+        .animation(spring, value: expanded.wrappedValue)
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
@@ -860,7 +866,6 @@ struct NowPlayingView: View {
                     }
                 }
         )
-        .animation(spring, value: expanded.wrappedValue)
     }
 
     private func clock(_ seconds: TimeInterval) -> String {
