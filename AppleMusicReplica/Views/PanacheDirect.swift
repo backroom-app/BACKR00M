@@ -131,6 +131,18 @@ struct PanacheUniformBuffer {
 }
 
 enum PanacheDirect {
+    /// The metallib OVERLOADS `gs4_fragment`. The full composite -- the one that
+    /// calls backgroundLayer / waveGradientLayer / heroSphereLayer / orbLayer /
+    /// sphereColor / Arc / oklab_mix -- carries this mangled name; the
+    /// unsuffixed `gs4_fragment` is the sphere-only overload. Metal matches
+    /// `makeFunction(name:)` against the real (mangled) name, so asking for a
+    /// bare "gs4_fragment" may silently bind the sphere and never draw a
+    /// backdrop. Prefer the mangled name, fall back, and log which one won so
+    /// this is settled by measurement instead of assumption.
+    static let compositeFragmentName =
+        "gs4_fragment_Z11gridSphere410QuadVertex12MainUniforms11AppUniforms18HeroSphereUniforms"
+        + "12WaveUniforms18BackgroundUniforms11OrbUniforms18RefinementUniforms13BlendUniforms"
+
     /// Loads Apple's metallib from the app bundle and returns the gs4 pipeline
     /// functions, or nil (with a log) if anything refuses to load.
     static func functions(device: MTLDevice) -> (vertex: MTLFunction, fragment: MTLFunction)? {
@@ -139,13 +151,39 @@ enum PanacheDirect {
             print("[BD-PANACHE-DIRECT] Panache.metallib NOT FOUND in bundle — direct path unavailable")
             return nil
         }
-        guard let lib = try? device.makeLibrary(data: data.withUnsafeBytes { DispatchData(bytes: $0) }),
-              let vert = lib.makeFunction(name: "gs4_vertex"),
-              let frag = lib.makeFunction(name: "gs4_fragment") else {
-            print("[BD-PANACHE-DIRECT] makeLibrary/makeFunction FAILED (bytes \(data.count)) — direct path unavailable")
+        let lib: MTLLibrary
+        do {
+            // `makeLibrary(data:)` takes DispatchData. Swift will not bridge `Data`
+            // to it — not implicitly, not with `as`, and DispatchData has no
+            // append-from-Data. Note the Swift signature is
+            // `init(bytes: UnsafeRawBufferPointer)` with NO `count` argument
+            // (see Dispatch.swiftmodule's .swiftinterface); passing `count:` is
+            // what made this fail to compile in five successive builds.
+            let bytes = [UInt8](data)
+            let dd = bytes.withUnsafeBufferPointer { buf -> DispatchData in
+                DispatchData(bytes: UnsafeRawBufferPointer(buf))
+            }
+            lib = try device.makeLibrary(data: dd)
+        } catch {
+            print("[BD-PANACHE-DIRECT] makeLibrary FAILED (bytes \(data.count)): \(error)")
             return nil
         }
-        print("[BD-PANACHE-DIRECT] Apple gs4 functions loaded from Panache.metallib (\(data.count) bytes, sha dd065034…)")
+
+        let overloads = Set(lib.functionNames.filter { $0.contains("gs4_fragment") }).sorted()
+        print("[BD-PANACHE-DIRECT] gs4_fragment overloads present: \(overloads.count)")
+        for n in overloads { print("[BD-PANACHE-DIRECT]   overload: \(n)") }
+
+        guard let vert = lib.makeFunction(name: "gs4_vertex") else {
+            print("[BD-PANACHE-DIRECT] gs4_vertex missing (bytes \(data.count)) — direct path unavailable")
+            return nil
+        }
+        guard let frag = lib.makeFunction(name: compositeFragmentName)
+                ?? lib.makeFunction(name: "gs4_fragment") else {
+            print("[BD-PANACHE-DIRECT] no usable gs4_fragment (bytes \(data.count)) — direct path unavailable")
+            return nil
+        }
+        let which = (frag.name == compositeFragmentName) ? "COMPOSITE (mangled overload)" : "sphere-only / unresolved"
+        print("[BD-PANACHE-DIRECT] bound '\(frag.name)' -> \(which)")
         return (vert, frag)
     }
 }

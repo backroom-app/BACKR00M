@@ -169,6 +169,37 @@ enum BackdropTuning {
     // So a pan value cannot even reach the live shaders. Kept at zero; the shader
     // line stays only to document the old path.
     nonisolated(unsafe) static let panDisabled = true
+
+    /// ROUND 45U — bleed reference capture. Replaces the Panache field with a
+    /// flat opaque black so the artwork-bleed underlay can be measured on its
+    /// own. ROUND 45T could not separate the bleed from the backdrop model's
+    /// own residual in the ~100px band (band RMS 39.9 vs 40.9) and named the
+    /// missing ingredient exactly: "a device capture with the backdrop
+    /// disabled". This is that capture mode.
+    ///
+    /// Black is deliberate, not neutral. The underlay composites with
+    /// `.opacity(0.9)`, so on black it emits 0.9·art + 0.0·backdrop, and over
+    /// the real field it emits 0.9·art + 0.1·backdrop. The 0.1·backdrop term
+    /// is recoverable from a normal (backdrop-on) capture, so a black capture
+    /// isolates the bleed term without contaminating it.
+    ///
+    /// Driven by an ENVIRONMENT VARIABLE, not a build setting, so one binary
+    /// serves both halves of the A/B pair and the shipped app is unchanged.
+    /// `devicectl` mis-parses a leading-dash launch argument (it swallows
+    /// `-bleedReferenceFill` as its own `-l <path>` option), so use the
+    /// documented child-env channel instead:
+    ///
+    ///     DEVICECTL_CHILD_AMR_BLEED_REFERENCE_FILL=1 \
+    ///     xcrun devicectl device process launch --device <id> \
+    ///         app.snow3181.lion5881
+    ///
+    /// Default off. Remove once 45U has a fitted answer.
+    nonisolated(unsafe) static let bleedReferenceFill: Bool = {
+        if let v = ProcessInfo.processInfo.environment["AMR_BLEED_REFERENCE_FILL"] {
+            return v != "0" && v.lowercased() != "no" && v.lowercased() != "false"
+        }
+        return UserDefaults.standard.bool(forKey: "bleedReferenceFill")
+    }()
     // Per-layer artwork-UV sample centres.
     //
     // These used to be offset by 0.12 (0.38 / 0.62) on the theory that "three
@@ -316,13 +347,36 @@ enum BackdropTuning {
     /// number is not evidence, so both stages now sit at the identity, which is the only
     /// value that is not an invention. The `+ spectrum.z * 0.166` term in the wash IS
     /// decoded (AIR literal) and still applies.
-    nonisolated(unsafe) static var treatmentVibrancy: Float = 1.0
+    ///
+    /// ROUND 46 — MEASURED. Apple's own `saturation` uniform is less than 1: the
+    /// backdrop's chroma is *reduced* relative to its luma, on every album measured.
+    /// Least squares over the three recordings gives a post-scrim chroma gain of
+    /// 0.4199 against a post-scrim luma gain of 0.5986, and the decoded stage order
+    /// is saturation -> clamp -> scrim, so
+    ///     saturation = chromaGain / lumaGain = 0.4199 / 0.5986.
+    /// At 1.0 we were shipping the artwork's chroma untouched, roughly 2.4x Apple's
+    /// chroma gain — the "colour is very off" complaint, and worst on saturated art
+    /// (whole lotta red v2, sat 0.985) exactly as expected.
+    nonisolated(unsafe) static var treatmentVibrancy: Float = 0.7014
     /// The treatment's `scrim`: `mix(result, black, scrim)` after the clamp.
     ///
-    /// 0.0 = none. Unknown in the real engine, and deliberately not invented: a
-    /// darkening scrim here multiplies with the two scrims that already exist
-    /// below, so a guessed value compounds rather than being independently visible.
-    nonisolated(unsafe) static var treatmentCurve: Float = 0.0
+    /// 0.0 = none.
+    ///
+    /// ROUND 46 — MEASURED, no longer an invention. This maps to the decoded
+    /// `scrim` uniform of `material_treated_fragment` (`mix(c, 0, scrim)`), and it
+    /// was the single largest error on the live path: with it at 0.0 *and*
+    /// `scrimMaxOpacity` at 0.0, nothing darkened the backdrop at all, so we were
+    /// drawing the blurred artwork at essentially full brightness.
+    ///
+    /// Derived from three real Apple recordings, not from a fit to our own render
+    /// (`reverse/measure_apple_backdrop.py` -> `measurements/apple_backdrop.json`).
+    /// Apple's backdrop luma over the artwork's own mean luma, in the uv.y 0.20-0.40
+    /// band, for three albums spanning sat 0.000 / 0.370 / 0.775:
+    ///     amber 0.604 · red 0.486 · d0ctor 0.539   -> mean 0.543
+    /// Corrected for the axial scrim already present at that height
+    /// (1 - 0.310 * 0.30 = 0.907) this gives a pre-scrim gain of 0.5986, so the
+    /// scrim is 1 - 0.5986.
+    nonisolated(unsafe) static var treatmentCurve: Float = 0.4014
     /// Per-frame easing of the intensity toward its target. The live engine
     /// names this ramp explicitly in its reflection table:
     /// `unprocessed` -> `target` -> `recentSamples` -> `ramp`.
@@ -376,24 +430,35 @@ enum BackdropTuning {
     // `darkeningScrimOpacity` (its own `description` prints those two names),
     // and its scrims are CA gradient layers rather than a flat fill. We render
     // both as gradients.
-    /// Peak opacity of either scrim at the extreme of the luminance range.
+    /// Peak opacity of the axial darkening scrim.
     ///
-    /// 0.0 = OFF. The two scrim LAYERS are decoded — `lighteningScrimOpacity` and
-    /// `darkeningScrimOpacity` are real members of the live treatment — but the map from
-    /// artwork luminance to those opacities is NOT in the binary we have, so every
-    /// non-zero value here is an invention and the neutral state is none. The wash's own
-    /// `blackScrimAlpha` (a decoded uniform) still applies.
-    nonisolated(unsafe) static var scrimMaxOpacity: Float = 0.0
+    /// ROUND 46 — MEASURED, and the luminance->opacity map is now DISPROVEN rather
+    /// than merely undecoded. Apple darkens the backdrop steadily from top to bottom
+    /// by the same factor on all three recordings, regardless of artwork luminance:
+    ///     amber  top/bottom 1.429   (art luma 0.282)
+    ///     red    top/bottom 1.461   (art luma 0.573)
+    ///     d0ctor top/bottom 1.472   (art luma 0.544)
+    /// Amber is far below mid grey and still darkens by essentially the same ratio as
+    /// the two bright albums, so `scrimOpacities(forLuminance:)` gating this on
+    /// `max(0, lum - 0.5) * 2` cannot be right — it would give amber zero and
+    /// red/d0ctor roughly a fifth of this. D = 1 - 1/1.45.
+    nonisolated(unsafe) static var scrimMaxOpacity: Float = 0.310
+    /// Whether dark artwork gets a lightening scrim at the top. Apple's measured
+    /// top band is its BRIGHTEST on all three albums, including the dark amber one,
+    /// and that is fully accounted for by the constant darkening above. No
+    /// lightening term is supported by the data, so it stays off rather than guessed.
     /// How strongly the radial scrim contributes (0 disables it).
     nonisolated(unsafe) static var scrimVignette: Float = 0.0
     /// Which way the two scrims are assigned.
     ///
-    /// NOT DECODED, and labelled as a hypothesis on purpose: the mapping from
-    /// average luminance to the two opacities is not in the binary we have.
-    /// The reading in use: a dark artwork needs its field *lifted* (lightening
-    /// scrim), a bright artwork needs it *held down* (darkening scrim). Flip
-    /// this flag to swap the two if it reads backwards on device.
-    nonisolated(unsafe) static var scrimLightensDarkArtwork: Bool = true
+    /// ROUND 46: the luminance-driven half of this hypothesis is now DISPROVEN by
+    /// measurement, not merely undecoded — Apple darkens top-to-bottom by the same
+    /// 1.45x on a 0.282-luma album and a 0.573-luma one alike, which the
+    /// `excess`/`deficit` gating could not produce. `scrimOpacities(forLuminance:)`
+    /// now returns a flat `scrimMaxOpacity` and ignores its argument, so this flag
+    /// only decides whether a *lightening* scrim is ever added; no album measured
+    /// shows one, so it stays off rather than guessed.
+    nonisolated(unsafe) static var scrimLightensDarkArtwork: Bool = false
 
     /// `_kCAFilterColorMonochrome`'s input amount.
     ///
@@ -457,11 +522,14 @@ enum BackdropTuning {
     nonisolated(unsafe) static var treatmentColorRange: SIMD2<Float> = SIMD2(0.25, 1.0)
 
     static func scrimOpacities(forLuminance lum: Float) -> (lighten: Float, darken: Float) {
-        let l = max(0, min(1, lum))
-        let deficit = max(0, 0.5 - l) * 2   // 1 at black, 0 by mid grey
-        let excess  = max(0, l - 0.5) * 2   // 1 at white, 0 by mid grey
-        let lighten = scrimLightensDarkArtwork ? scrimMaxOpacity * deficit : 0
-        let darken  = scrimMaxOpacity * excess
+        // ROUND 46: the luminance parameter is now unused. Apple applies the same
+        // top-to-bottom darkening to all three measured albums regardless of their
+        // luminance (top/bottom 1.429 / 1.461 / 1.472 for art luma 0.282 / 0.573 /
+        // 0.544), so the old `excess`/`deficit` gating was an invention that would
+        // have produced ZERO scrim on the dark amber album. Measured, not guessed:
+        // a flat `scrimMaxOpacity`. The signature is kept so callers need not change.
+        let darken = scrimMaxOpacity
+        let lighten: Float = 0
         return (lighten, darken)
     }
 
@@ -675,6 +743,12 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     private var panacheDirectPipeline: MTLRenderPipelineState?
     /// ROUND 42F: frames drawn before the next 64x64 GPU probe fires (repeats).
     private var panacheProbeFrames = 0
+    /// ROUND 46: live-path probe state. Reads back what the VISIBLE pass actually
+    /// produced, so our backdrop can be compared numerically against the three
+    /// real Apple recordings without a screenshot in the measurement.
+    private var liveProbeFrames = 0
+    private var liveProbeLines = 0
+    private var liveProbeTex: MTLTexture?
     /// ROUND 42R: probe lines written this launch (the probe is always on in DEBUG,
     /// so it is capped and rate-limited rather than gated behind instrumentation).
     private var probeLinesWritten = 0
@@ -1011,6 +1085,42 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         }
     }
 
+    /// HSV <-> RGB helpers, used only to grade a dominant colour into distinct
+    /// palette slots when hue bucketing yields fewer than six. h/s/v are
+    /// 0...1; h is a fraction of a full turn (so 0 == red).
+    nonisolated static func rgbToHSV(_ c: SIMD4<Float>) -> (x: Double, y: Double, z: Double) {
+        let r = Double(c.x), g = Double(c.y), b = Double(c.z)
+        let mx = max(r, max(g, b)), mn = min(r, min(g, b))
+        let d = mx - mn
+        var h = 0.0
+        if d > 1e-6 {
+            if mx == r { h = ((g - b) / d).truncatingRemainder(dividingBy: 6) }
+            else if mx == g { h = (b - r) / d + 2 }
+            else { h = (r - g) / d + 4 }
+            if h < 0 { h += 6 }
+            h /= 6
+        }
+        return (h, mx <= 1e-6 ? 0 : d / mx, mx)
+    }
+
+    nonisolated static func hsvToRGB(h: Double, s: Double, v: Double) -> SIMD3<Float> {
+        if s <= 1e-6 { return SIMD3<Float>(Float(v), Float(v), Float(v)) }
+        let hp = (h - h.rounded(.toNearestOrEven)) * 6.0
+        let i = Int(hp.rounded(.down))
+        let f = hp - Double(i)
+        let p = v * (1 - s)
+        let q = v * (1 - s * f)
+        let t = v * (1 - s * (1 - f))
+        switch (i % 6 + 6) % 6 {
+        case 0: return SIMD3<Float>(Float(v), Float(t), Float(p))
+        case 1: return SIMD3<Float>(Float(q), Float(v), Float(p))
+        case 2: return SIMD3<Float>(Float(p), Float(v), Float(t))
+        case 3: return SIMD3<Float>(Float(p), Float(q), Float(v))
+        case 4: return SIMD3<Float>(Float(t), Float(p), Float(v))
+        default: return SIMD3<Float>(Float(v), Float(p), Float(q))
+        }
+    }
+
     /// Panache palette0-5: the schema feeds SIX palette colours to the blob/gradient
     /// layers (Music names: colorPalette / PaletteWash / setBackgroundConfiguration:).
     /// Extraction: k-means-ish bucket pick — dominant colours by chroma-weighted
@@ -1039,6 +1149,45 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         let l = Float(sum / 16)
         decodedLuma = l
         decodedLumDriver = max(0, abs(l - 0.65) - 0.05)
+    }
+
+    /// ROUND 46: read back the VISIBLE backdrop pass and log the five band means.
+    ///
+    /// This is the measurement that actually counts. The visible backdrop is the
+    /// `backdropFragment` pass with the same two pass-1 targets and the same
+    /// uniform block, so this reads precisely what the phone shows — no status
+    /// bar, no Now Playing UI, no video compression in the number.
+    ///
+    /// Band fractions MUST match `BANDS` in reverse/measure_apple_backdrop.py.
+    /// They are duplicated rather than shared because that script is ground truth
+    /// and must stay runnable with no app in the loop; reverse/live_probe_check.py
+    /// is what asserts the two still agree.
+    nonisolated static func reportLiveProbe(texture: MTLTexture, width: Int, height: Int) {
+        let bands: [(Float, Float)] = [(0.06, 0.20), (0.20, 0.40), (0.46, 0.62),
+                                       (0.66, 0.82), (0.86, 0.99)]
+        let bpr = width * 4
+        var px = [UInt8](repeating: 0, count: bpr * height)
+        texture.getBytes(&px, bytesPerRow: bpr,
+                         from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
+        var out: [String] = []
+        for (t0, t1) in bands {
+            let y0 = max(0, min(height - 1, Int(t0 * Float(height))))
+            let y1 = max(y0 + 1, min(height, Int(t1 * Float(height))))
+            var rs = 0.0, gs = 0.0, bs = 0.0
+            var n = 0.0
+            for y in y0..<y1 {
+                for x in 0..<width {
+                    let o = y * bpr + x * 4
+                    // .bgra8Unorm -> B, G, R, A byte order
+                    bs += Double(px[o]); gs += Double(px[o + 1]); rs += Double(px[o + 2])
+                    n += 1
+                }
+            }
+            if n > 0 {
+                out.append(String(format: "%.3f/%.3f/%.3f", rs / n / 255, gs / n / 255, bs / n / 255))
+            }
+        }
+        print("[BD-LIVE-PROBE] bands=" + out.joined(separator: " "))
     }
 
     /// Probe readback + logging, hoisted out of the render closure (the closure
@@ -1131,13 +1280,44 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         for s in scored {
             let n = Double(max(1, nS[s.idx]))
             let c = SIMD4<Float>(Float(rS[s.idx] / n), Float(gS[s.idx] / n), Float(bS[s.idx] / n), 1)
+            // Dedup on ABSOLUTE per-channel distance, not squared. The old test
+            // was (d*d).max() < 0.16, i.e. reject within sqrt(0.16)=0.4 per
+            // channel -- so loose that on low-chroma artwork nearly every hue
+            // bucket looked like a duplicate, one slot survived, and the rest
+            // were padded with copies of the last colour. That degenerate
+            // palette (observed: palette1-5 all identical) collapses the
+            // six-blob field the shader needs, which is why the backdrop could
+            // not express a left-right falloff at all.
             if out.contains(where: { o in
                 let d = SIMD3<Float>(c.x - o.x, c.y - o.y, c.z - o.z)
-                return (d * d).max() < 0.16 }) { continue }
+                return max(abs(d.x), abs(d.y), abs(d.z)) < 0.05 }) { continue }
             out.append(c)
             if out.count == 6 { break }
         }
-        while out.count < 6 { out.append(out.last ?? SIMD4<Float>(0.3, 0.3, 0.3, 1)) }
+        // Do NOT pad by repeating the last colour. Apple feeds six DISTINCT
+        // palette slots; duplicates destroy the blob field. If bucketing found
+        // fewer than six, grade the dominant colour along lightness/chroma so
+        // the remaining slots are still distinct and ordered by significance.
+        // This ramp is a HYPOTHESIS, not a decoded Apple behaviour -- AMR-UNIF4
+        // overrides exist for testing alternatives without a rebuild.
+        if !out.isEmpty {
+            let dom = out[0]
+            let hsv = rgbToHSV(dom)
+            while out.count < 6 {
+                let k = Double(out.count)
+                // Geometric ramp with NO absolute floor: an absolute floor made
+                // dark dominants collapse (every slot clamped to the same value,
+                // reintroducing the duplicate-slot bug for dark artwork like
+                // D0CTOR). v0 * 0.72^k is strictly decreasing, so slots stay
+                // distinct for any starting value.
+                let v = Double(hsv.z) * pow(0.72, k)
+                let s = max(0.0, Double(hsv.y) * (1.0 - 0.09 * k))
+                let c = hsvToRGB(h: hsv.x, s: s, v: v)
+                out.append(SIMD4<Float>(c.x, c.y, c.z, 1))
+            }
+        } else {
+            while out.count < 6 { out.append(SIMD4<Float>(0.3, 0.3, 0.3, 1)) }
+        }
         print("[BD-PALETTE-PANACHE] " + out.prefix(6).map { String(format: "(%.2f,%.2f,%.2f)", $0.x, $0.y, $0.z) }.joined(separator: " "))
         return out
     }
@@ -1331,8 +1511,18 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             anchorChroma = max(anchor3.x, max(anchor3.y, anchor3.z))
                          - min(anchor3.x, min(anchor3.y, anchor3.z))
         }
-        let mean = SIMD4<Float>(min(max(anchor3.x, 0), 1), min(max(anchor3.y, 0), 1),
-                                min(max(anchor3.z, 0), 1), 0)
+        // ROUND 46: `u.artworkMean` is the artwork's PLAIN mean, not the chroma-boosted
+        // `anchor3` above. Apple's own backdrop tracks the plain mean almost exactly:
+        // least squares over the three real recordings gives
+        //     out = 0.5986 * luma(mean) + 0.4199 * (mean - luma(mean))
+        // with no swatch blending and no chroma boost in the input (RMS 5.7/255 over
+        // 15 measured bands, max 9.8/255). Feeding a boosted anchor here instead put
+        // extra chroma into `colorRange` and therefore biased the clamp band itself,
+        // which is a hue error with no sign of a compensating term.
+        // `anchor3` is still computed and logged above, because it is the useful
+        // diagnostic for "the cover is muddy" — it just no longer drives the wash.
+        let mean = SIMD4<Float>(min(max(meanRGB.x, 0), 1), min(max(meanRGB.y, 0), 1),
+                                min(max(meanRGB.z, 0), 1), 0)
         print(String(format: "[BD-PALETTE] mean=(%.3f,%.3f,%.3f) swatch=(%.3f,%.3f,%.3f) band=%d artworkChroma=%.3f saturate %.3f->%.3f x%.2f anchor=(%.3f,%.3f,%.3f)",
               meanR, meanG, meanB, swatch.x, swatch.y, swatch.z, swatchBucket,
               chromaMean, preSaturate, anchorChroma, chromaScale,
@@ -1876,8 +2066,15 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // at 1.019, NOT the 1.5 default block. With h negative the top weight
         // 2^(-2^p) rises from 0.141 (p=1.5) to 0.245 (p=1.02): a wider, gentler
         // falloff. Fixed the vertical profile across ALL albums (ref RMS:
-        // purple 9.1->2.5, bw 7.3->4.4, red 5.1->3.5) and zones (mid 3.9->1.8,
-        // bottom 4.7->1.7 — below the video's own H264 self-noise 3.17).
+        // purple 9.1->2.5, bw 7.3->4.4, red 5.1->3.5) — that part stands.
+        // RETRACTED (45Q): the zone claim that followed ("mid 3.9->1.8, bottom
+        // 4.7->1.7 — below the video's own H264 self-noise 3.17") was measured
+        // with a stale parameter file. Re-measured with the shipped 45M params:
+        // top 7.48, margins 6.39, below-artwork 4.07, mid 3.79, bottom 4.66, vs
+        // the video's own frame-to-frame noise 3.17. The top-zone signed bias is
+        // near zero ((-1.7,-1.0,-2.2)) — the residual there is variance, not
+        // bias. The power fix's real gain is modest: clean-metric meanErr
+        // 4.826 -> 4.767. No zone is below the noise floor.
         pbuf.set(1.019, PanacheField.bghighlightPower)
         // Refinement — ROUND 45 DECODED (struct 0x1b0 ← pool b70); inert at
         // blendRefinement = 0.
@@ -2188,6 +2385,58 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         passOne(into: oldRT, textures: old)
         passOne(into: newRT, textures: new)
 
+        // ---- LIVE-PATH PROBE ---------------------------------------------------
+        // ROUND 46. The visible backdrop is THIS pass (the one below, the same
+        // `backdropFragment` + the same two pass-1 targets + the same uniform
+        // block). Reading it back is the only way to compare our render against
+        // the three real Apple recordings numerically, because:
+        //   - this Xcode's `devicectl` has no `screenshot` subcommand, and
+        //   - a screenshot would drag the status bar, the red screen-recording
+        //     pill and the Now Playing UI into the measurement. That is not
+        //     hypothetical: an early measurement did exactly that and invented a
+        //     +0.046 R-G warm cast on a provably neutral album.
+        // So probe the GPU directly. Target is 64x138, the device's 1170:2532
+        // aspect, so the uv-dependent axial scrim sees the same geometry the
+        // screen does. Row 0 is the top, matching Metal and matching the Apple
+        // measurement's band order.
+        // Bands are the SAME five fractions as reverse/measure_apple_backdrop.py
+        // BANDS — keep the two in step or the comparison is meaningless.
+        #if DEBUG
+        if liveProbeFrames % 90 == 30, liveProbeLines < 60 {
+            liveProbeFrames += 1
+            let pw = 64, ph = 138
+            if liveProbeTex == nil {
+                let d = MTLTextureDescriptor.texture2DDescriptor(
+                    pixelFormat: .bgra8Unorm, width: pw, height: ph, mipmapped: false)
+                d.usage = [.renderTarget, .shaderRead]
+                d.storageMode = .shared
+                liveProbeTex = device.makeTexture(descriptor: d)
+            }
+            if let pt = liveProbeTex {
+                let pd = MTLRenderPassDescriptor()
+                pd.colorAttachments[0].texture = pt
+                pd.colorAttachments[0].loadAction = .clear
+                pd.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 1)
+                pd.colorAttachments[0].storeAction = .store
+                if let penc = commandBuffer.makeRenderCommandEncoder(descriptor: pd) {
+                    penc.setRenderPipelineState(pipeline)
+                    penc.setFragmentTexture(oldRT, index: 0)
+                    penc.setFragmentTexture(newRT, index: 1)
+                    penc.setFragmentSamplerState(sampler, index: 0)
+                    penc.setFragmentBytes(&uniforms,
+                                          length: MemoryLayout<BackdropUniforms>.stride,
+                                          index: 0)
+                    penc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+                    penc.endEncoding()
+                }
+                commandBuffer.addCompletedHandler { [weak self] _ in
+                    Self.reportLiveProbe(texture: pt, width: pw, height: ph)
+                    self?.liveProbeLines += 1
+                }
+            }
+        }
+        #endif
+
         // ---- PASS 1 -> SCREEN: crossfade, treatment, scrims -------------------
         guard let pass = view.currentRenderPassDescriptor,
               let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: pass)
@@ -2264,6 +2513,18 @@ struct AppleBackdropView: UIViewRepresentable {
         view.isOpaque = true
         view.backgroundColor = .black
         print("[BD] makeUIView device=\(view.device != nil ? "ok" : "NIL")")
+        // ROUND 45U bleed reference capture: no renderer, no field, flat black.
+        // enableSetNeedsDisplay + isPaused makes MTKView clear the drawable to
+        // `clearColor` exactly once, so the drawable is deterministic rather
+        // than whatever the last frame left behind.
+        if BackdropTuning.bleedReferenceFill {
+            view.enableSetNeedsDisplay = true
+            view.isPaused = true
+            view.setNeedsDisplay()
+            view.backgroundColor = .black
+            print("[BD-BLEEDREF] ON — backdrop DISABLED, flat black field. The artwork bleed underlay is now measurable in isolation.")
+            return view
+        }
         if let renderer = BackdropRenderer(view: view) {
             print("[BD] renderer init OK")
             context.coordinator.renderer = renderer

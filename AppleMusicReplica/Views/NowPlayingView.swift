@@ -181,38 +181,31 @@ struct NowPlayingView: View {
 
             // gap dragBar.bottom(58) -> art.top(138.33) = 80.33
             // album art box: 211,415 748x748 -> 249.33pt; playing expands to 342pt (visual only)
-            // ROUND 45P: ambient artwork bleed. The 09-24 recording shows the
-            // backdrop picking up the cover's EDGE HUES in a ~100px band around
-            // the art rect (median diff +30..60/255, colored by the adjacent
-            // cover content — warm at the warm edge, teal at the teal edge,
-            // y-varying). gs4 has no artwork texture, so the bleed cannot come
-            // from the backdrop engine: it is a blurred, scaled copy of the
-            // cover behind the art, flying with it (shared modifiers below).
-            ZStack {
-                Group {
-                    if let artworkURL {
-                        ArtworkView(url: artworkURL, size: 249.33)
-                    } else {
-                        Image("CoverArt")
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .frame(width: 249.33, height: 249.33)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
-                }
-                .scaleEffect(1.16)
-                .blur(radius: 26)
-                .opacity(0.9)
-                Group {
-                    if let artworkURL {
-                        ArtworkView(url: artworkURL, size: 249.33)
-                    } else {
-                        Image("CoverArt")
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .frame(width: 249.33, height: 249.33)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
+            // ROUND 45U: the ambient artwork bleed is REMOVED.
+            //
+            // 45P added a blurred, scaled copy of the cover behind the art at
+            // 1.16/26/0.9 — first-cut constants, never fitted. 45T tried to
+            // calibrate it and got a null: the blurred-scaled-COPY model does
+            // not explain the band (RMS 39.9 vs 40.9 for a flat field).
+            //
+            // The argument for removing it rather than retuning it: the layer
+            // was never decoded from Apple's binary. gs4/backgroundLayer have
+            // no artwork texture and no UI-layer bleed term, so the only
+            // evidence for it was a band diff that 45T showed the field model
+            // cannot separate from its own residual. On device it read as the
+            // cover's own white/amber shapes showing through as blobs.
+            //
+            // If a bleed is ever wanted again it needs a captured reference,
+            // not a guess — see GOAL.md ROUND 45T for the blocked measurement.
+            Group {
+                if let artworkURL {
+                    ArtworkView(url: artworkURL, size: 249.33)
+                } else {
+                    Image("CoverArt")
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 249.33, height: 249.33)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
             }
             .shadow(color: .black.opacity(0.4), radius: 30, y: 10)

@@ -49,14 +49,29 @@ struct ContentView: View {
             // 64x64 GPU probe fires without anyone touching the phone. This
             // is what makes the decoded-block A/B bisect loop unattended.
             if ProcessInfo.processInfo.arguments.contains("-AMR-openplayer") {
+                // ROUND 46: `-AMR-album "<substring>"` picks WHICH album, matched
+                // case-insensitively against the album title. The backdrop is now
+                // verified per-album against three real Apple recordings
+                // (reverse/measurements/apple_backdrop.json), and that comparison
+                // only means something if all three can be captured unattended —
+                // tapping through them by hand on every build was the bottleneck.
+                let args = ProcessInfo.processInfo.arguments
+                let needle = args.enumerated()
+                    .first { $0.element == "-AMR-album" }
+                    .flatMap { $0.offset + 1 < args.count ? args[$0.offset + 1] : nil }?
+                    .lowercased()
                 await MediaLibrary.shared.refresh()
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
                 await MainActor.run {
-                    guard player.currentTrack == nil,
-                          let t = MediaLibrary.shared.albums.first?.tracks.first else {
+                    let albums = MediaLibrary.shared.albums
+                    let pick = (needle == nil ? nil
+                        : albums.first { $0.title.lowercased().contains(needle!) })
+                        ?? albums.first
+                    guard player.currentTrack == nil, let t = pick?.tracks.first else {
                         isPopupOpen = true
                         return
                     }
+                    NSLog("[AMR-VERIFY] album=\(pick?.title ?? "?") track=\(t.title) needle=\(needle ?? "<first>")")
                     player.setVolume(0)
                     Task { try? await player.play(t) }
                 }
