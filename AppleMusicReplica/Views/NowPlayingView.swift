@@ -817,7 +817,12 @@ struct NowPlayingView: View {
                 )
                 .offset(x: -Self.barFillOverhang)
         }
-        .frame(width: expandedWidth, height: expandedHeight, alignment: .center)
+        // Frame matches the visual bar exactly (w x h): the hit area
+        // is the bar itself, not the full expandedWidth x expandedHeight
+        // box. Previously .contentShape(Rectangle()) made the entire
+        // expanded frame tappable, overlapping transport buttons and
+        // swallowing play/pause taps (issues #1,#2,#4,#5,#6,#7).
+        .frame(width: w, height: h, alignment: .center)
         // Crop everything to the background bar's exact shape: the spring
         // release can momentarily overshoot past 0 or 1, and a mask synced to
         // the track guarantees the white fill can never render a pixel outside
@@ -825,7 +830,6 @@ struct NowPlayingView: View {
         .mask {
             Capsule().frame(width: w, height: h)
         }
-        .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
