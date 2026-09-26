@@ -246,8 +246,18 @@ final class PlaybackCoordinator: ObservableObject {
         advance()
     }
 
+    /// Apple Music behavior: if the current track has played less than
+    /// ~2 seconds, the previous button restarts it from 0 instead of
+    /// skipping to the previous track in the queue.
     func skipToPrevious() {
         guard !queue.isEmpty else { return }
+        // If current track is near the start, restart it rather than
+        // skipping back — matches Apple Music's behavior.
+        if currentTime < 2.0 && queuePosition < queue.count {
+            seek(to: 0)
+            scrobbles.playbackEnded(completed: false)
+            return
+        }
         scrobbles.playbackEnded(completed: false)
         queuePosition = (queuePosition - 1 + queue.count) % queue.count
         Task { try? await play(queue[queuePosition]) }
