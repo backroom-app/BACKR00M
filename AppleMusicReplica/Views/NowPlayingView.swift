@@ -407,16 +407,19 @@ struct NowPlayingView: View {
             // times baseline 583.33pt; line box = ascent 11.602 + descent 2.531 = 14.133pt tall
             HStack {
                 // Rounds to the nearest whole second (4:04.5 shows as 4:05).
-                // Opacity is tied to playback state, NOT to bar expansion —
-                // times must never go full white when the bar is tapped.
+                // Opacity follows playback state (isPlaying), NOT bar
+                // expansion — times must never go full white when the
+                // bar is tapped. Size scales to 15pt when bar is tapped.
                 Text(clock(displayTime))
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white.opacity(isPlaying ? 0.65 : 0.35))
+                    .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 0, y: 0))
                     .frame(height: 14.133, alignment: .top)
                 Spacer()
                 Text("-\(clock(max(0, duration - displayTime)))")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white.opacity(isPlaying ? 0.65 : 0.35))
+                    .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 1, y: 0))
                     .frame(height: 14.133, alignment: .top)
             }
             .padding(.leading, playExpanded ? 24 : 32.67)
