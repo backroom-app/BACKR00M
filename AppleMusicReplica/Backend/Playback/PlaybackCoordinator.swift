@@ -98,6 +98,15 @@ final class PlaybackCoordinator: ObservableObject {
             queue = [track]
             queuePosition = 0
         }
+        // Shuffle the queue when shuffle is on so the order reflects
+        // the shuffle state (the queue must be shuffled before the
+        // player starts, not only inside advance() which handles
+        // auto-advance — otherwise skip/advance use a different order
+        // than what the user sees on first play).
+        if isShuffled {
+            queue.shuffle()
+            queuePosition = queue.firstIndex(where: { $0.id == track.id }) ?? 0
+        }
         let url = try await playbackURL(for: track)
         try await startEngine(for: track, url: url)
         wireRemoteCommandsIfNeeded()
