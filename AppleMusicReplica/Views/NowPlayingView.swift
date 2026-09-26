@@ -72,6 +72,9 @@ struct NowPlayingView: View {
     @State private var playExpanded = false
     @State private var volExpanded = false
     @State private var showQueue = false
+    /// Lyrics display state.
+    @State private var showLyrics = false
+    @State private var lyricsText: String = ""
     /// Live text from the skip-pan installer (LNPopupSkipGate.diag) — shown
     /// in a tiny on-screen banner while we dial the gesture in.
     @State private var skipDiag = ""
@@ -494,15 +497,16 @@ struct NowPlayingView: View {
             .animation(spring, value: volExpanded)
 
             // gap volume row bottom(741.17) -> bottom row glyph top(766.33) = 25.17
-            // lyrics 209,2299 67x63 | share 555,2301 61x60 | list 896,2308 62x45
+            // Lyrics 209,2299 67x63 | share 555,2301 61x60 | list 896,2308 62x45
             // box gaps: 93 / 93.33
             HStack(spacing: 93.17) {
-                Button(action: {}) {
+                Button(action: { resolveLyrics() }) {
                     Image(systemName: "quote.bubble")
                         .font(.system(size: 20.6))
                         .frame(width: 22.3, height: 21)
                         .foregroundStyle(.white.opacity(0.1))
                 }
+                .disabled(currentTrack == nil)
                 Button(action: {}) {
                     Image(systemName: "airplay.audio")
                         .font(.system(size: 20.3))
@@ -727,6 +731,57 @@ struct NowPlayingView: View {
         // inside the staying-put popover was the wrong/laggy feel.
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
+        }
+        // Lyrics sheet: resolves via LyricsService and displays plain-text lyrics.
+        .sheet(isPresented: $showLyrics) {
+            NavigationStack {
+                ScrollView {
+                    if lyricsText.isEmpty {
+                        Text("No lyrics found")
+                            .foregroundStyle(.secondary)
+                            .padding()
+                    } else {
+                        Text(lyricsText)
+                            .font(.system(size: 17))
+                            .foregroundStyle(.primary)
+                            .padding()
+                            .lineSpacing(4)
+                    }
+                }
+                .navigationTitle("Lyrics")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { showLyrics = false }
+                    }
+                }
+            }
+            .presentationDetents([.large])
+        }
+    }
+
+    /// Resolve lyrics for the current track via LyricsService and display them.
+    private func resolveLyrics() {
+        guard let track = currentTrack else { return }
+        Task { @MainActor in
+            if let lyrics = await LyricsService.lyrics(for: track),
+               let _ = lyrics.lines.first(where: { $0.time != nil }) {
+                // Show synced lyrics as plain text lines.
+                lyricsText = lyrics.lines
+                    .map { line in
+                        guard let t = line.time else { return line.text }
+                        let min = Int(t) / 60
+                        let sec = Int(t) % 60
+                        return String(format: "[%d:%02d]", min, sec) + line.text
+                    }
+                    .joined(separator: "\n")
+            } else if let lyrics = await LyricsService.lyrics(for: track) {
+                // Plain-text lyrics.
+                lyricsText = lyrics.lines.map(\.text).joined(separator: "\n")
+            } else {
+                lyricsText = ""
+            }
+            showLyrics = true
         }
     }
 
