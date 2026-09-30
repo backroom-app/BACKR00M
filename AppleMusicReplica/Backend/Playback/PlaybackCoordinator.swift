@@ -27,6 +27,43 @@ final class PlaybackCoordinator: ObservableObject {
     @Published var volume: Float = 1
     @Published private(set) var repeatMode: RepeatMode = .off
     @Published private(set) var isShuffled = false
+    /// Crossfade on track change (5s overlapping handoff at track end,
+    /// 1.2s overlap on manual skips — see MARK Crossfade). Persisted user
+    /// preference, toggled from the queue pills.
+    @Published private(set) var isCrossfadeEnabled: Bool =
+        UserDefaults.standard.bool(forKey: "AMRCrossfadeEnabled")
+    /// Serializes play(): every play() takes a generation number; a play
+    /// that was superseded (slower resolve losing to a newer skip, a stale
+    /// end-observer firing mid-swap) aborts instead of clobbering the engine
+    /// — the old "swipe near the end skips two songs" double-advance.
+    private var playGeneration = 0
+    /// The item the end-observer belongs to. A track end only advances when
+    /// its item is still the current one — a swapped-away engine reaching
+    /// its end afterwards is ignored instead of advancing twice.
+    private var currentPlayerItem: AVPlayerItem?
+    /// Pre-picked next index under shuffle. Shuffle order is stable (built
+    /// once when shuffle turns on); the next pick is drawn ahead of time so
+    /// the swipe preview, the queue pills, the crossfade starter, and
+    /// advance() always agree. Nil = linear rules apply / no next known yet.
+    private var shuffleNext: Int?
+    /// Live overlap handoff (nil when not overlapping). The outgoing engine
+    /// keeps playing while the incoming starts early at volume 0; tick()
+    /// ramps both and completion swaps them. See MARK Crossfade.
+    private struct OverlapState {
+        var incoming: AVPlayer
+        var incomingItem: AVPlayerItem
+        var track: MediaItem
+        var index: Int
+        var elapsed: TimeInterval
+        var window: TimeInterval
+        var oldBaseVolume: Float
+        var newTargetVolume: Float
+    }
+    private var overlap: OverlapState?
+    private var overlapEndObserver: AnyCancellable?
+    /// Track id whose overlap resolve already failed (don't retry every
+    /// tick — fall back to a clean cut at the boundary instead).
+    private var overlapExhaustedTrackID: String?
     @Published private(set) var queue: [MediaItem] = []
     @Published private(set) var queuePosition = 0
 
@@ -74,12 +111,14 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func reset() {
+        cancelOverlap()
         pause()
         currentTrack = nil
         isPlaying = false
         currentTime = 0
         duration = 0
         avPlayer = nil
+        currentPlayerItem = nil
         avEndObserver?.cancel()
         tickTimer?.invalidate()
         tickTimer = nil
@@ -91,6 +130,8 @@ final class PlaybackCoordinator: ObservableObject {
     /// resolver fetches first. `queue` replaces the play queue (and `position`
     /// points at `track` inside it) when provided.
     func play(_ track: MediaItem, queue newQueue: [MediaItem]? = nil) async throws {
+        playGeneration += 1
+        let myGen = playGeneration
         if let newQueue {
             queue = newQueue
             queuePosition = newQueue.firstIndex(where: { $0.id == track.id }) ?? 0
@@ -98,21 +139,160 @@ final class PlaybackCoordinator: ObservableObject {
             queue = [track]
             queuePosition = 0
         }
-        // Shuffle the queue when shuffle is on so the order reflects
-        // the shuffle state (the queue must be shuffled before the
-        // player starts, not only inside advance() which handles
-        // auto-advance — otherwise skip/advance use a different order
-        // than what the user sees on first play).
-        if isShuffled {
-            queue.shuffle()
-            queuePosition = queue.firstIndex(where: { $0.id == track.id }) ?? 0
-        }
+        // NOTE: no reshuffle here (a shuffle used to rebuild the whole order
+        // on EVERY play, so swipe previews, the up-next list, and the actual
+        // next never agreed — the "shows a wrong song then corrects" bug).
+        // Shuffle order is built once in toggleShuffle() and stays stable;
+        // the next pick is drawn ahead into shuffleNext (see ensureShuffleNext).
         let url = try await playbackURL(for: track)
+        guard myGen == playGeneration else { return }
+        // Crossfade ON + switching tracks mid-playback: overlap instead of
+        // cutting (auto handoffs use the tick-driven 5s window; manual skips
+        // overlap 1.2s — see MARK Crossfade). Same-track replays cut.
+        if isCrossfadeEnabled, isPlaying, avPlayer != nil, track.id != currentTrack?.id {
+            do {
+                try beginOverlap(track: track, index: queuePosition, url: url, window: 1.2, consumePeek: false)
+                // Tail (scrobble start, peek refill, ticker) runs at overlap
+                // completion, not here.
+                return
+            } catch {
+                cancelOverlap()
+                // Fall through to the cut below.
+            }
+        } else {
+            cancelOverlap()
+        }
         try await startEngine(for: track, url: url)
+        guard myGen == playGeneration else { return }
+        ensureShuffleNext()
         wireRemoteCommandsIfNeeded()
         startTicker()
         scrobbles.playbackStarted(track: track)
         onPlaybackStarted?(track)
+    }
+
+    // MARK: - Crossfade (overlapping handoff)
+    //
+    // Spec: in the outgoing track's last 5s, the next track starts early at
+    // volume 0 while the old fades out — both audible at once. At 0s the UI
+    // switches and the new track continues from ~5s in (it does NOT restart).
+    // Manual skips overlap 1.2s the same way. One AVPlayer can't do this, so
+    // the handoff runs a second engine (overlap.incoming) beside the current
+    // one; tick() ramps both and completion swaps them. Everything is gated
+    // on isCrossfadeEnabled — flag off = the old cut path, untouched.
+
+    /// Build the incoming engine and start the overlap. Synchronous after
+    /// resolve, so it either installs fully or throws with the old engine
+    /// untouched and still playing — a failed skip never leaves silence.
+    private func beginOverlap(track: MediaItem, index: Int, url: URL, window: TimeInterval, consumePeek: Bool) throws {
+        guard let old = avPlayer else { throw PlaybackError(reason: "No current engine") }
+        cancelOverlap()
+        if consumePeek { shuffleNext = nil }
+        try configureAudioSession()
+        let item = AVPlayerItem(url: url)
+        let player = AVPlayer(playerItem: item)
+        player.volume = 0
+        overlapEndObserver = NotificationCenter.default
+            .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: item)
+            .sink { [weak self, item] _ in self?.trackDidFinish(item: item) }
+        overlap = OverlapState(
+            incoming: player, incomingItem: item, track: track, index: index,
+            elapsed: 0, window: window,
+            oldBaseVolume: old.volume,
+            newTargetVolume: SystemVolume.isAvailable ? 1 : volume
+        )
+        player.play()
+    }
+
+    /// Drop a live overlap: freeze the incoming, restore the outgoing to
+    /// full. Used by pause-paths, seeks, superseding skips, and teardown.
+    private func cancelOverlap() {
+        guard let st = overlap else { return }
+        overlap = nil
+        overlapEndObserver = nil
+        st.incoming.pause()
+        // Restore the outgoing only if it's still ours (a newer engine may
+        // already own the slot — never touch that).
+        if avPlayer !== st.incoming {
+            avPlayer?.volume = SystemVolume.isAvailable ? 1 : volume
+        }
+    }
+
+    /// Finish the handoff: the incoming owns the slot from its current
+    /// position (it started early, so it continues from ~window in — never
+    /// restarts). Bookkeeping mirrors trackDidFinish + advance-landing.
+    private func completeOverlap() {
+        guard let st = overlap else { return }
+        overlap = nil
+        overlapEndObserver = nil
+        // The consumed peek pointed at this track; draw the following one.
+        shuffleNext = nil
+        if let prev = currentTrack, prev.id != st.track.id {
+            playHistory.record(prev)
+        }
+        scrobbles.playbackEnded(completed: true)
+        avPlayer?.pause()
+        avPlayer = st.incoming
+        currentPlayerItem = st.incomingItem
+        currentTrack = st.track
+        queuePosition = st.index
+        duration = st.track.duration ?? 0
+        currentTime = st.incoming.currentTime().seconds
+        lastReportedTime = currentTime
+        pendingSeekTarget = nil
+        seekIssuedAt = nil
+        ensureShuffleNext()
+        // Live volume read (not the captured target): a volume change
+        // mid-overlap applies from here on.
+        st.incoming.volume = SystemVolume.isAvailable ? 1 : volume
+        avEndObserver?.cancel()
+        avEndObserver = NotificationCenter.default
+            .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: st.incomingItem)
+            .sink { [weak self, item = st.incomingItem] _ in self?.trackDidFinish(item: item) }
+        Task {
+            let seconds = (try? await st.incomingItem.asset.load(.duration).seconds) ?? 0
+            if seconds.isFinite, seconds > 0 { self.duration = seconds }
+        }
+        isPlaying = true
+        updateNowPlayingInfo(rate: 1)
+        scrobbles.playbackStarted(track: st.track)
+        onPlaybackStarted?(st.track)
+    }
+
+    /// Tick-side driver: start the auto overlap in the last 5s, progress a
+    /// live one. Frozen while paused (progress advances only when playing).
+    private func crossfadeTick() {
+        if var st = overlap {
+            guard isPlaying else { return }
+            st.elapsed += 0.2
+            let t = min(1.0, st.elapsed / max(0.01, st.window))
+            avPlayer?.volume = st.oldBaseVolume * Float(1.0 - t)
+            st.incoming.volume = st.newTargetVolume * Float(t)
+            overlap = st
+            if t >= 1.0 { completeOverlap() }
+            return
+        }
+        guard isCrossfadeEnabled, isPlaying, repeatMode != .one,
+              let track = currentTrack, duration > 0,
+              overlapExhaustedTrackID != track.id else { return }
+        guard let idx = upcomingIndex(), queue.indices.contains(idx) else { return }
+        let window = min(5.0, max(1.5, duration - 1.0))
+        let remaining = duration - currentTime
+        guard remaining <= window, remaining > 0.3 else { return }
+        let target = queue[idx]
+        playGeneration += 1
+        let gen = playGeneration
+        Task {
+            do {
+                let url = try await playbackURL(for: target)
+                guard gen == playGeneration, overlap == nil, avPlayer != nil else { return }
+                try beginOverlap(track: target, index: idx, url: url, window: window, consumePeek: true)
+            } catch {
+                // Resolve/build failed: don't retry every tick — the natural
+                // end falls back to a clean cut via advance().
+                overlapExhaustedTrackID = track.id
+            }
+        }
     }
 
     /// The audio URL for a track: the file itself for local rows, or the
@@ -149,15 +329,19 @@ final class PlaybackCoordinator: ObservableObject {
         let item = AVPlayerItem(url: url)
         let player = AVPlayer(playerItem: item)
         avPlayer = player
+        currentPlayerItem = item
+        overlapExhaustedTrackID = nil
         syncVolumeFromSystem()
         if SystemVolume.isAvailable {
             player.volume = 1 // device output volume handles it
         } else {
             player.volume = volume
         }
+        // The finished item travels with the callback: a swapped-away engine
+        // reaching its end afterwards is stale and must not advance again.
         avEndObserver = NotificationCenter.default
             .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: item)
-            .sink { [weak self] _ in self?.trackDidFinish() }
+            .sink { [weak self, item] _ in self?.trackDidFinish(item: item) }
         // Real duration may be more accurate than the tag value.
         Task {
             let seconds = (try? await item.asset.load(.duration).seconds) ?? 0
@@ -174,10 +358,13 @@ final class PlaybackCoordinator: ObservableObject {
         guard let player = avPlayer else { return }
         if player.timeControlStatus == .playing {
             player.pause()
+            // A live overlap freezes as a pair (tick stops progressing it).
+            overlap?.incoming.pause()
             isPlaying = false
             updateNowPlayingInfo(rate: 0)
         } else {
             player.play()
+            overlap?.incoming.play()
             isPlaying = true
             updateNowPlayingInfo(rate: 1)
         }
@@ -188,6 +375,7 @@ final class PlaybackCoordinator: ObservableObject {
         if player.timeControlStatus == .playing {
             player.pause()
         }
+        overlap?.incoming.pause()
         isPlaying = false
         updateNowPlayingInfo(rate: 0)
     }
@@ -199,6 +387,10 @@ final class PlaybackCoordinator: ObservableObject {
     /// `pendingSeekTarget`).
     func seek(to time: TimeInterval) {
         guard let player = avPlayer else { return }
+        // Seeking during an overlap abandons it (the seek target belongs to
+        // the outgoing track's timeline) — the outgoing engine is restored
+        // to full and continues alone.
+        cancelOverlap()
         let clamped = max(0, min(time, duration))
         player.seek(to: CMTime(seconds: clamped, preferredTimescale: 600))
         currentTime = clamped
@@ -251,31 +443,114 @@ final class PlaybackCoordinator: ObservableObject {
     /// skipping to the previous track in the queue.
     func skipToPrevious() {
         guard !queue.isEmpty else { return }
-        // If current track is near the start, restart it rather than
-        // skipping back — matches Apple Music's behavior.
-        if currentTime < 2.0 && queuePosition < queue.count {
+        // Apple behavior: well into the song (>3s), back restarts it;
+        // near the start it goes to the previous track.
+        if currentTime > 3.0 && queuePosition < queue.count {
             seek(to: 0)
             scrobbles.playbackEnded(completed: false)
             return
         }
         scrobbles.playbackEnded(completed: false)
-        queuePosition = (queuePosition - 1 + queue.count) % queue.count
-        Task { try? await play(queue[queuePosition]) }
+        let oldPosition = queuePosition
+        let target = (queuePosition - 1 + queue.count) % queue.count
+        queuePosition = target
+        // Same failure rollback as advance(): position must never run ahead
+        // of the loaded track.
+        Task {
+            do {
+                try await play(queue[target])
+            } catch {
+                if queuePosition == target {
+                    queuePosition = oldPosition
+                }
+            }
+        }
     }
 
     /// Jump to an entry of the play queue (popup-bar paging, queue pickers).
     func playAtQueueIndex(_ index: Int) {
         guard queue.indices.contains(index) else { return }
         scrobbles.playbackEnded(completed: false)
+        let oldPosition = queuePosition
         queuePosition = index
-        Task { try? await play(queue[index], queue: queue) }
+        Task {
+            do {
+                try await play(queue[index], queue: queue)
+            } catch {
+                if queuePosition == index {
+                    queuePosition = oldPosition
+                }
+            }
+        }
     }
 
     // MARK: - Queue / shuffle / repeat
 
+    /// Fill the shuffled peek (the actual next under shuffle) when empty or
+    /// stale. Previews, the crossfade starter, and advance() all read the
+    /// same peek, so the card, the handoff, and the track always agree —
+    /// nothing is ever drawn twice from a fresh random.
+    private func ensureShuffleNext() {
+        if !isShuffled { shuffleNext = nil; return }
+        if validatedShuffleNext() != nil { return }
+        shuffleNext = nil
+        guard queue.count > 1 else { return }
+        var candidates = Set(queue.indices)
+        candidates.remove(queuePosition)
+        shuffleNext = candidates.randomElement()
+    }
+
+    private func validatedShuffleNext() -> Int? {
+        guard let s = shuffleNext, queue.indices.contains(s), s != queuePosition else { return nil }
+        return s
+    }
+
+    /// The index advance() would move to, without moving. Previews, pills,
+    /// and the crossfade starter share it so nothing ever disagrees. Nil =
+    /// repeat-one (replays), end of queue with repeat off, or empty queue.
+    func upcomingIndex() -> Int? {
+        guard !queue.isEmpty else { return nil }
+        if repeatMode == .one { return nil }
+        if isShuffled { return validatedShuffleNext() }
+        let candidate = queuePosition + 1
+        if candidate < queue.count { return candidate }
+        return repeatMode == .all ? 0 : nil
+    }
+
+    /// Preview item for the swipe/skip UI (nil = no card). Under repeat-one
+    /// there is no card (next replays the current track).
+    func previewNext() -> MediaItem? {
+        guard let idx = upcomingIndex(), queue.indices.contains(idx) else { return nil }
+        return queue[idx]
+    }
+
+    /// Preview item for the previous direction (linear, matching
+    /// skipToPrevious; wraps to the tail under repeat-all).
+    func previewPrevious() -> MediaItem? {
+        guard !queue.isEmpty else { return nil }
+        if queuePosition > 0 { return queue[queuePosition - 1] }
+        return repeatMode == .all ? queue.last : nil
+    }
+
+    /// Whether the next direction can engage (arms the swipe, enables the
+    /// button). True under repeat-one (it replays) even with no card.
+    func canSkipNext() -> Bool {
+        guard !queue.isEmpty else { return false }
+        if repeatMode == .one { return true }
+        return upcomingIndex() != nil
+    }
+
+    /// Previous always engages on a non-empty queue (restarts under 2s,
+    /// wraps under repeat-all — same rules as skipToPrevious).
+    func canSkipPrevious() -> Bool {
+        !queue.isEmpty
+    }
+
     func setQueue(_ tracks: [MediaItem], position: Int) {
         queue = tracks
         queuePosition = min(max(position, 0), max(tracks.count - 1, 0))
+        shuffleNext = nil
+        ensureShuffleNext()
     }
 
     func toggleRepeat() {
@@ -286,11 +561,43 @@ final class PlaybackCoordinator: ObservableObject {
         }
     }
 
+    /// Shuffle is a STABLE order, built once here — never rebuilt per play.
+    /// Turning on shuffles the queue around the current track and pre-picks
+    /// the next; turning off keeps the order and drops the peek.
     func toggleShuffle() {
         isShuffled.toggle()
+        if isShuffled, let track = currentTrack {
+            queue.shuffle()
+            queuePosition = queue.firstIndex(where: { $0.id == track.id }) ?? 0
+        }
+        shuffleNext = nil
+        ensureShuffleNext()
     }
 
-    private func trackDidFinish() {
+    /// Binding-compatible play/pause setter for the Now Playing screen.
+    func setPlaying(_ playing: Bool) {
+        if playing != isPlaying { togglePlayPause() }
+    }
+
+    func toggleCrossfade() {
+        isCrossfadeEnabled.toggle()
+        UserDefaults.standard.set(isCrossfadeEnabled, forKey: "AMRCrossfadeEnabled")
+    }
+
+    /// Discrete repeat targets for the queue's two repeat pills (repeat-all
+    /// and repeat-one are separate buttons, not a single cycler).
+    func setRepeatMode(_ mode: RepeatMode) {
+        repeatMode = mode
+    }
+
+    private func trackDidFinish(item: AVPlayerItem? = nil) {
+        // Overlap in flight: either end completes the handoff now (the
+        // completion owns all bookkeeping — never advance on top of it).
+        if overlap != nil { completeOverlap(); return }
+        // Stale end: the engine already swapped (skipped near the boundary)
+        // and the abandoned item is reaching its end afterwards — ignoring it
+        // instead of advancing a second time (the old "+2 songs" jump).
+        if let item, let current = currentPlayerItem, item !== current { return }
         if let track = currentTrack { playHistory.record(track) }
         scrobbles.playbackEnded(completed: true)
         advance()
@@ -307,9 +614,17 @@ final class PlaybackCoordinator: ObservableObject {
             return
         }
         if isShuffled {
-            var candidates = Set(0..<count)
-            candidates.remove(queuePosition)
-            nextIndex = candidates.randomElement() ?? 0
+            // Consume the shared peek (previews/crossfade read the same one)
+            // so the handoff, the card, and the track always agree; fall back
+            // to a fresh draw only when nothing was pre-picked.
+            if let peeked = validatedShuffleNext() {
+                nextIndex = peeked
+            } else {
+                var candidates = Set(0..<count)
+                candidates.remove(queuePosition)
+                nextIndex = candidates.randomElement() ?? 0
+            }
+            shuffleNext = nil
         } else {
             let candidate = queuePosition + 1
             if candidate < count {
@@ -327,8 +642,20 @@ final class PlaybackCoordinator: ObservableObject {
             currentTime = duration
             return
         }
+        let oldPosition = queuePosition
         queuePosition = nextIndex
-        Task { try? await play(queue[nextIndex]) }
+        // A failed play must not leave the position advanced past the track
+        // that's still loaded — that's how previews/text drift ahead of the
+        // audio. Roll back only if nothing moved on since.
+        Task {
+            do {
+                try await play(queue[nextIndex])
+            } catch {
+                if queuePosition == nextIndex {
+                    queuePosition = oldPosition
+                }
+            }
+        }
     }
 
     // MARK: - Tick (progress, lock-screen, scrobbling)
@@ -410,6 +737,13 @@ final class PlaybackCoordinator: ObservableObject {
             }
         }
         lastReportedTime = currentTime
+
+        // Crossfade overlap driver: begins the 5s handoff in the outgoing
+        // track's last seconds and ramps a live one. Frozen while paused or
+        // landing a seek (progress advances only when playing).
+        if isCrossfadeEnabled {
+            crossfadeTick()
+        }
     }
 
     // MARK: - Audio session

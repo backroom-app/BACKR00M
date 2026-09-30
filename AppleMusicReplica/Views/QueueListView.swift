@@ -47,6 +47,8 @@ struct QueueHeaderOverlay: View {
     var onClearHistory: () -> Void = {}
     /// Called when a History row is tapped (play that track).
     var onPlayHistory: (MediaItem) -> Void = { _ in }
+    /// Live playback state for the mode pills (shuffle / repeat / crossfade).
+    @ObservedObject private var player = MusicBackend.shared.player
 
     private let spring = Animation.spring(response: 0.45, dampingFraction: 0.8)
     // Timings measured frame-by-frame (60fps) off an official-Apple screen
@@ -60,6 +62,10 @@ struct QueueHeaderOverlay: View {
     @State private var textShown = false
     /// Which list fills the slot below the pills.
     @State private var showingHistory = false
+    // FIX(queue-fade): track scroll edges so the fade mask lets go at the
+    // top/bottom — the last row's artist no longer sits in a permanent fade.
+    @State private var listAtTop = true
+    @State private var listAtBottom = false
 
     private var hasUpNext: Bool { !upNext.isEmpty }
 
@@ -75,11 +81,17 @@ struct QueueHeaderOverlay: View {
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
+                        .truncationMode(.tail)
                     Text(artists)
                         .font(.system(size: 15))
                         .foregroundStyle(.white.opacity(0.65))
                         .lineLimit(1)
+                        .truncationMode(.tail)
                 }
+                // FIX(queue-cutoff): bound the text column so long titles
+                // truncate with … instead of overflowing into the circles
+                // and getting clipped mid-letter by the header .clipped().
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                 // text left edge aligns with the loop pill's left edge (116.67):
                 // pills row spans 32..358, shuffle pill ends 103.67, +13 gap
                 .padding(.leading, 12.67) // art right edge 104 -> text 116.67
@@ -92,6 +104,9 @@ struct QueueHeaderOverlay: View {
                         Image(systemName: "star")
                             .font(.system(size: 19))
                             .foregroundStyle(.white)
+                            // FIX(star-center): match the Now Playing star —
+                            // nudge up so the glyph reads centered.
+                            .offset(y: -0.75)
                             .frame(width: 32, height: 32)
                             .background(Circle().fill(.white.opacity(0.15)))
                     }
@@ -128,12 +143,30 @@ struct QueueHeaderOverlay: View {
             .allowsHitTesting(!collapsed)
             .animation(.easeOut(duration: 0.2), value: collapsed)
 
-            // --- 4 mode pills, right below the header ---
+            // --- 4 mode pills, right below the header. Real controls, not
+            // placeholders: shuffle, repeat-all, repeat-one, crossfade.
+            // Active pills read full-white on deeper fill; inactive dim.
             HStack(spacing: 13) {
-                pill(icon: "shuffle", size: 19, height: 15.3)
-                pill(icon: "repeat", size: 18, height: 15)
-                pill(icon: "repeat.1", size: 22, height: 10.3)
-                pill(icon: "waveform", size: 17.3, height: 12.7)
+                modePill(icon: "shuffle", size: 19, height: 15.3,
+                         active: player.isShuffled,
+                         label: player.isShuffled ? "Disable shuffle" : "Enable shuffle") {
+                    player.toggleShuffle()
+                }
+                modePill(icon: "repeat", size: 18, height: 15,
+                         active: player.repeatMode == .all,
+                         label: "Repeat all") {
+                    player.setRepeatMode(player.repeatMode == .all ? .off : .all)
+                }
+                modePill(icon: "repeat.1", size: 22, height: 10.3,
+                         active: player.repeatMode == .one,
+                         label: "Repeat one") {
+                    player.setRepeatMode(player.repeatMode == .one ? .off : .one)
+                }
+                modePill(icon: "waveform", size: 17.3, height: 12.7,
+                         active: player.isCrossfadeEnabled,
+                         label: player.isCrossfadeEnabled ? "Disable crossfade" : "Enable crossfade") {
+                    player.toggleCrossfade()
+                }
             }
             .padding(.horizontal, 32)
             // expanded: 15pt below the header art (pills top 166); collapsed:
@@ -181,7 +214,7 @@ struct QueueHeaderOverlay: View {
             .animation(.easeInOut(duration: 0.18), value: showingHistory)
         }
         .padding(.top, 79) // header top at trace 237px / 3
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, alignment: .top)
         .allowsHitTesting(visible)
         .onChange(of: visible) { _, shown in
             // INSTANT TOGGLE: the queue button is a hard switch, so the overlay
@@ -204,16 +237,18 @@ struct QueueHeaderOverlay: View {
     private func subheadRow(title: String,
                             @ViewBuilder trailing: () -> some View) -> some View {
         HStack(spacing: 8) {
+            // FIX(queue-cutoff): was height 16 for a 17pt font — descenders
+            // (p/y) clipped. 21 fits the line box; row stays 21.
             Text(title)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(height: 16, alignment: .top)
+                .frame(height: 21, alignment: .top)
             Spacer(minLength: 8)
             trailing()
         }
         .padding(.leading, 33)
         .padding(.trailing, 33)
-        .frame(height: 16, alignment: .top)
+        .frame(height: 21, alignment: .top)
     }
 
     /// One compact control in a subhead row (16pt tall — never grows the row).
@@ -268,10 +303,12 @@ struct QueueHeaderOverlay: View {
 
                 if let sourceLabel {
                     // gap subhead box bottom 240.3 -> From cap-top 245.3 = 5
+                    // FIX(queue-cutoff): was height 9 for a 13pt font —
+                    // descenders clipped. 16 fits the line box.
                     Text(sourceLabel)
                         .font(.system(size: 13))
                         .foregroundStyle(.white.opacity(0.6))
-                        .frame(height: 9, alignment: .top)
+                        .frame(height: 16, alignment: .top)
                         .padding(.leading, 33)
                         .padding(.top, 5)
                 }
@@ -302,6 +339,10 @@ struct QueueHeaderOverlay: View {
             .frame(height: collapsed ? 398 : 272)
             .animation(.easeOut(duration: 0.22), value: collapsed)
             .scrollCollapseDetector(onCollapseChange: { self.collapsed = $0 })
+            .scrollEdgeTracker(onEdgeChange: { top, bottom in
+                self.listAtTop = top
+                self.listAtBottom = bottom
+            })
             .mask(listFadeMask)
         }
     }
@@ -351,6 +392,10 @@ struct QueueHeaderOverlay: View {
                 .frame(height: collapsed ? 398 : 272)
                 .animation(.easeOut(duration: 0.22), value: collapsed)
                 .scrollCollapseDetector(onCollapseChange: { self.collapsed = $0 })
+                .scrollEdgeTracker(onEdgeChange: { top, bottom in
+                    self.listAtTop = top
+                    self.listAtBottom = bottom
+                })
                 .mask(listFadeMask)
             }
         }
@@ -359,20 +404,34 @@ struct QueueHeaderOverlay: View {
     // MARK: - Shared helpers
 
     /// Edge fades: content disappears under the pills (top) and above the
-    /// playback bar (bottom).
+    /// playback bar (bottom). Each fade lets go when the list rests at that
+    /// edge, so rows at rest render at full opacity — never dimmed by a
+    /// permanent mask.
     private var listFadeMask: some View {
         VStack(spacing: 0) {
-            LinearGradient(stops: [
-                .init(color: .clear, location: 0),
-                .init(color: .black, location: 1),
-            ], startPoint: .top, endPoint: .bottom)
-                .frame(height: 24)
+            Group {
+                if listAtTop {
+                    Color.black
+                } else {
+                    LinearGradient(stops: [
+                        .init(color: .clear, location: 0),
+                        .init(color: .black, location: 1),
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+            }
+            .frame(height: 24)
             Color.black
-            LinearGradient(stops: [
-                .init(color: .black, location: 0),
-                .init(color: .clear, location: 1),
-            ], startPoint: .top, endPoint: .bottom)
-                .frame(height: 40)
+            Group {
+                if listAtBottom {
+                    Color.black
+                } else {
+                    LinearGradient(stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .clear, location: 1),
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+            }
+            .frame(height: 40)
         }
     }
 
@@ -380,6 +439,23 @@ struct QueueHeaderOverlay: View {
         if !item.artistName.isEmpty { return item.artistName }
         if let albumArtist = item.albumArtistName, !albumArtist.isEmpty { return albumArtist }
         return item.albumTitle ?? ""
+    }
+
+    /// A mode pill: capsule button with active/inactive states and instant
+    /// press feedback. Same traced geometry as the old placeholder.
+    private func modePill(icon: String, size: CGFloat, height: CGFloat,
+                          active: Bool, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: size, weight: active ? .semibold : .regular))
+                .foregroundStyle(active ? .white : .white.opacity(0.5))
+                .frame(width: 71.67, height: height)
+                .frame(maxWidth: .infinity, maxHeight: 38)
+                .background(Capsule().fill(.white.opacity(active ? 0.3 : 0.15)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(InstantPressStyle())
+        .accessibilityLabel(label)
     }
 
     private func pill(icon: String, size: CGFloat, height: CGFloat) -> some View {
@@ -403,6 +479,28 @@ private extension View {
             onCollapseChange(offsetY > 6)
         }
     }
+
+    /// FIX(queue-fade): reports whether the list rests at its top / bottom
+    /// edge so the fade mask can let go there.
+    func scrollEdgeTracker(onEdgeChange: @escaping (Bool, Bool) -> Void) -> some View {
+        onScrollGeometryChange(for: EdgeScrollState.self) { geometry in
+            EdgeScrollState(
+                offsetY: geometry.contentOffset.y,
+                contentHeight: geometry.contentSize.height,
+                containerHeight: geometry.containerSize.height
+            )
+        } action: { _, state in
+            onEdgeChange(state.offsetY <= 1,
+                         state.offsetY + state.containerHeight >= state.contentHeight - 1)
+        }
+    }
+}
+
+/// Equatable snapshot of a queue list's scroll position for edge tracking.
+private struct EdgeScrollState: Equatable {
+    var offsetY: CGFloat
+    var contentHeight: CGFloat
+    var containerHeight: CGFloat
 }
 
 // One Continue Playing / History row. Traced geometry (Queue View svg):
@@ -428,17 +526,23 @@ private struct UpNextRow: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 5))
 
+            // FIX(queue-cutoff): bound the text column so long titles
+            // truncate with … instead of overflowing under the drag
+            // handle and clipping mid-letter.
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
+                    .truncationMode(.tail)
                 Text(artists)
                     .font(.system(size: 13))
                     .foregroundStyle(.white.opacity(0.6))
                     .lineLimit(1)
+                    .truncationMode(.tail)
             }
             .padding(.leading, 13)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
 
             Spacer(minLength: 0)
 

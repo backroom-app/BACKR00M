@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import AVKit
 
 // Rebuilt from the Frame 4 box trace (~/Downloads/Frame 4.svg), 1170x2532 px @3x = 390x844 pt.
 // Every element is framed at its trace box (px / 3), and every vertical gap is the exact
@@ -51,6 +52,11 @@ struct NowPlayingView: View {
     /// 0...1 volume; setting applies to the real device volume.
     var volumeProgress: Binding<CGFloat> = .constant(0.5)
     let isOpen: Bool // drives marquee reset: bumping restarts the 4s rest delay
+    /// Whether repeat-one is on: with it, any committed swipe replays the
+    /// current track, so the text must glide home instead of flipping.
+    /// (Plain Bool on purpose — keeps engine types out of the view.
+    /// `var`, not `let`: Swift drops defaulted lets from memberwise init.)
+    var repeatOne: Bool = false
     /// Upcoming queue entries (after the current track) — the Continue
     /// Playing list in the queue state.
     var upNext: [MediaItem] = []
@@ -109,6 +115,11 @@ struct NowPlayingView: View {
     /// Incoming text layer's offset — fully out until armed, half-in at the
     /// haptic point, centered at 2x the arm distance.
     @State private var newSlide: CGFloat = 0
+    /// Frozen preview for the commit pose: the card MUST NOT read live
+    /// previews — advance() moves queuePosition synchronously at release,
+    /// so live previews recompute to next-next and the parked card shows a
+    /// song 2 ahead, then "corrects" at landing. Snapshot at commit instead.
+    @State private var commitPreview: SwipePreview? = nil
     /// True once a commit fires until the settle finishes and gate resets.
     @State private var commitInFlight = false
     /// True while a cancelled release GLIDES home (keeps the drag layers
@@ -268,15 +279,13 @@ struct NowPlayingView: View {
                 // Flow layout (VStack) — no ZStack outside the bars.
                 // Drag layers ride as an overlay on the base text.
                 VStack(alignment: .leading, spacing: 1.41) {
-                    // BASE text — ALWAYS mounted. Non-drag swaps (transport
-                    // button / auto-next) animate via .id + .transition exactly
-                    // as before. During a drag/commit it is hidden with opacity
-                    // (never unmounted), so the commit's identity swap cannot
-                    // re-insert the text: when the settle finishes, shownTitle
-                    // flips to the preview and the drag overlay unmounts in the
-                    // SAME unanimated state pass — the parked incoming text is
-                    // already exactly what the base now renders. No disappear, no
-                    // re-entry from either side.
+                    // BASE text — ALWAYS mounted, NEVER hidden. Touch-down used
+                    // to swap in overlay copies, remounting MarqueeText and
+                    // snapping mid-scroll long titles back to 0 (the "reset
+                    // from the opposite direction"). Now the same instances
+                    // ride the finger via offset; only the incoming card
+                    // mounts/unmounts. Non-drag swaps (transport button /
+                    // auto-next) animate via .id + .transition as before.
                     MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                         .frame(height: 23.555, alignment: .top)
@@ -286,27 +295,20 @@ struct NowPlayingView: View {
                 }
                 .id(shownTextKey)
                 .transition(textTransition)
-                .opacity(dragMode ? 0 : 1)
-                .animation(.none, value: dragMode)
+                .offset(x: dragMode ? oldSlide : 0)
                 .frame(width: Self.textWindowWidth, alignment: .leading)
                 .clipped()
-                // Drag layers ride as an overlay on the base text:
-                // the current text follows the finger, the incoming text
-                // sits one constant gap away on the drag side.
+                // Incoming card: mounts once a direction arms (or stays through
+                // a disarm via lastArmedDirection), trails the current block
+                // by one window + gap on the DRAG side, parks at 0 on commit.
+                // Unarmed micro-drags mount nothing — base simply stays put.
+                // During the commit pose the card shows the FROZEN snapshot
+                // (commitPreview), never live previews (see its declaration).
                 .overlay(alignment: .leading) {
-                    if dragMode {
-                        HStack(spacing: Self.swipeTextGap) {
-                            VStack(alignment: .leading, spacing: 1.41) {
-                                MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
-                                            restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
-                                    .frame(height: 23.555, alignment: .top)
-                                MarqueeText(text: shownArtists, size: 19, weight: .regular, color: .white.opacity(0.6),
-                                            restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
-                                    .frame(height: 22.377, alignment: .top)
-                            }
-                            .offset(x: oldSlide)
-                            if let dir = skipGate.dragDirection ?? skipGate.lastArmedDirection,
-                               let next = dir == .next ? swipeNext : swipePrevious {
+                    if dragMode,
+                       let dir = skipGate.dragDirection ?? skipGate.lastArmedDirection {
+                        let live = dir == .next ? swipeNext : swipePrevious
+                        if let next = commitInFlight ? commitPreview : live {
                                 VStack(alignment: .leading, spacing: 1.41) {
                                     MarqueeText(text: next.title, size: 20, weight: .semibold, color: .white,
                                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
@@ -315,8 +317,17 @@ struct NowPlayingView: View {
                                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                                             .frame(height: 22.377, alignment: .top)
                                 }
-                                .offset(x: newSlide)
-                            }
+                                // Rigid pair: trails current by exactly one
+                                // window + gap on the drag side, so it peeks
+                                // in WITH the finger and parks at 0 on commit.
+                                // Window-clipped exactly like the base text
+                                // (frame THEN clip THEN offset — offset last
+                                // so the window travels with the card instead
+                                // of centering it): long incoming titles can
+                                // never paint over the star / 3-dot buttons.
+                                .frame(width: Self.textWindowWidth, alignment: .leading)
+                                .clipped()
+                                .offset(x: oldSlide + (dir == .next ? Self.textWindowWidth + Self.swipeTextGap : -(Self.textWindowWidth + Self.swipeTextGap)))
                         }
                     }
                 }
@@ -329,6 +340,10 @@ struct NowPlayingView: View {
                         Image(systemName: songFavorited ? "star.fill" : "star")
                             .font(.system(size: 17.5))
                             .foregroundStyle(.white)
+                            // FIX(star-center): the SF star glyph carries
+                            // extra whitespace below its optical center —
+                            // nudge up so it reads centered in the circle.
+                            .offset(y: -0.75)
                             .frame(width: 32, height: 32)
                             .background(Circle().fill(.white.opacity(0.1)))
                     }
@@ -384,8 +399,8 @@ struct NowPlayingView: View {
             .allowsHitTesting(!showQueue)
 
             // gap artists line-box bottom(522.01) -> bar frame top(549) = 27
-            // (bar frame = expanded capsule 342x17; collapsed 7pt capsule centered
-            //  puts its visual top at 554 = trace 1662/3)
+            // (bar slot = expanded capsule 342x17; the collapsed 7pt capsule
+            //  grows centered in the slot: visual top 554 = trace 1662/3)
             // During a scrub the bar follows the finger smoothly (no grid
             // snapping of the knob); on release it animates to the snapped
             // whole-second position and the player seeks there.
@@ -405,29 +420,67 @@ struct NowPlayingView: View {
             )
             .padding(.top, 27)
 
-            // gap bar frame bottom(566) -> times line-box top(571.73) = 5.73
+            // gap bar slot bottom(566) -> times line-box top(571.73) = 5.73;
+            // the capsule grows centered (all directions) inside its fixed
+            // slot while the times shift down 4.27 visually on expand, so
+            // the ink gap holds ~13.6 in both states (trace: ink top 579).
             // digits have no descenders: trace box bottom (1750px) IS the baseline ->
             // times baseline 583.33pt; line box = ascent 11.602 + descent 2.531 = 14.133pt tall
+            // Times row shares the bar's EXACT width (326 <-> 342, same spring,
+            // same flip) and centers like the bar — its outer edges stay glued
+            // to the bar's ends through the whole expansion. The old separate
+            // leading/trailing padding animation covered a slightly different
+            // distance than the bar's half-growth, which read as the text
+            // sliding outward BEFORE the bar moved. One width, one spring:
+            // they can't run apart.
             HStack {
-                // Rounds to the nearest whole second (4:04.5 shows as 4:05).
-                // Opacity follows playback state (isPlaying), NOT bar
-                // expansion — times must never go full white when the
-                // bar is tapped. Size scales to 15pt when bar is tapped.
+                // Times bloom OUTWARD + down (left label pinned top-trailing,
+                // right label top-leading): the inner edges never move, so the
+                // two labels can never grow toward each other and visually
+                // collide mid-row (the old inward anchors did = the overlap).
+                // Tops are pinned (anchor y 0 + frame alignment .top) so the
+                // bar-to-text gap stays exactly 5.73 in both states — nothing
+                // ever grows up into it.
                 Text(clock(displayTime))
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(isPlaying ? 0.65 : 0.35))
-                    .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 0, y: 0))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    // Digits NEVER animate on content change: identity content
+                    // transition + tabular figures kill the old/new-number
+                    // crossfade ghost (the ":5 / :2 / half-white 118"
+                    // fragments) and the per-second layout jitter. Brightness
+                    // rides the row's spring below, so it FADES to white on
+                    // expand — no nil-animation blocker on the string (one of
+                    // those muted the fade entirely).
+                    .contentTransition(.identity)
+                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : (isPlaying ? 0.65 : 0.35)))
+                    // Trace "Expanded Playback Bar.svg" (1171x2534 @3x):
+                    // "1:25" ink box h29px = 9.67pt; 9.67 / SF cap 0.696 =
+                    // 13.5pt visual from the 12pt base => scale 1.125.
+                    .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 1, y: 0))
                     .frame(height: 14.133, alignment: .top)
                 Spacer()
                 Text("-\(clock(max(0, duration - displayTime)))")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(isPlaying ? 0.65 : 0.35))
-                    .scaleEffect(playExpanded ? 1.25 : 1, anchor: UnitPoint(x: 1, y: 0))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .contentTransition(.identity)
+                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : (isPlaying ? 0.65 : 0.35)))
+                    .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 0, y: 0))
                     .frame(height: 14.133, alignment: .top)
             }
-            .padding(.leading, playExpanded ? 24 : 32.67)
-            .padding(.trailing, playExpanded ? 24 : 33.33)
+            .frame(width: playExpanded ? 342 : 326)
+            // Trace verticals: bar slot bottom 1696px = 565.33pt, times ink
+            // top 1737px = 579pt => expanded visual gap 13.67. Ink sits
+            // ~3.65 below the line top at 1.125x (12pt ascent 11.60 - cap
+            // 8.36, scaled), so the expanded line top must be 575.35 — 4.27
+            // below the collapsed 571.06. That 4.27 rides as OFFSET (visual
+            // only), never padding: padding is layout and pushed the whole
+            // lower stack on every expand. Collapsed keeps the old trace
+            // (5.73). Same spring/value as the width, so offset and width
+            // can't desync.
             .padding(.top, 5.73)
+            .offset(y: playExpanded ? 4.27 : 0)
             .animation(spring, value: playExpanded)
 
             // gap times line-box bottom(585.86) -> play box top(630) = 44.14
@@ -468,7 +521,10 @@ struct NowPlayingView: View {
             HStack(spacing: 0) {
                 Image(systemName: "speaker.fill")
                     .font(.system(size: 14.2))
-                    .foregroundStyle(.white.opacity(0.5))
+                    // FIX(speaker-white): full white whenever the volume bar is
+                    // expanded (traced Apple behavior) — playback state only
+                    // dims the collapsed row.
+                    .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.5))
                     // Grow OUTWARD, away from the bar: the bar-facing edge stays
                     // put (anchor trailing) so expansion pushes toward the screen
                     // edge, not into the slider.
@@ -485,7 +541,10 @@ struct NowPlayingView: View {
                 .padding(.trailing, 6.33)
                 Image(systemName: "speaker.wave.3.fill")
                     .font(.system(size: 13.9))
-                    .foregroundStyle(.white.opacity(0.5))
+                    // FIX(speaker-white): full white whenever the volume bar is
+                    // expanded (traced Apple behavior) — playback state only
+                    // dims the collapsed row.
+                    .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.5))
                     // Grow OUTWARD, away from the bar (anchor leading here so
                     // the bar-facing edge stays put and it pushes right).
                     .scaleEffect(volExpanded ? 1.35 : 1, anchor: UnitPoint(x: 0, y: 0.5))
@@ -493,7 +552,10 @@ struct NowPlayingView: View {
             }
             .padding(.leading, 35)
             .padding(.trailing, 35.37)
-            .padding(.top, 58.17)
+            // FIX(bar-push): the bar slot is now always 17.33 tall (was 13.7
+            // when collapsed) — shave 1.8pt here and 1.8pt above the bottom
+            // row so every row keeps its traced position.
+            .padding(.top, 56.37)
             .animation(spring, value: volExpanded)
 
             // gap volume row bottom(741.17) -> bottom row glyph top(766.33) = 25.17
@@ -507,33 +569,47 @@ struct NowPlayingView: View {
                         .foregroundStyle(.white.opacity(0.1))
                 }
                 .disabled(currentTrack == nil)
-                Button(action: {}) {
+                // FIX(airplay): transparent AVRoutePickerView over the custom
+                // glyph — taps open the system AirPlay menu. The picker is
+                // near-invisible (opacity keeps hit-testing alive) so the
+                // traced glyph stays pixel-exact.
+                ZStack {
                     Image(systemName: "airplay.audio")
                         .font(.system(size: 20.3))
-                        .frame(width: 20.3, height: 20)
                         .foregroundStyle(.white.opacity(0.65))
+                        .frame(width: 44, height: 44)
+                    AirPlayRoutePicker()
+                        .frame(width: 44, height: 44)
+                        .opacity(0.02)
                 }
+                .contentShape(Rectangle())
+                .accessibilityLabel("AirPlay")
                 // Frame 3: in queue state this same button gains the 38pt 60%-white
                 // circle (290,758 114x114) and toggles the queue overlay off.
                 // The glyph goes dark so it reads as cut out of the circle.
                 // CHOREOGRAPHED: toggling drives every element's own .animation
                 // (art linear, row fade, pills/list delayed) via this one flip.
+                // FIX(queue-hit): 44pt hit target, instant circle (no spring
+                // fade), press scales immediately on touch-down.
                 Button(action: { showQueue.toggle() }) {
                     Image(systemName: "list.bullet")
                         .font(.system(size: 21.0))
-                        .frame(width: 20.7, height: 15)
                         .foregroundStyle(showQueue ? .black.opacity(0.75) : .white.opacity(0.55))
-                        .animation(spring, value: showQueue)
+                        .frame(width: 44, height: 44)
+                        .background(
+                            Circle()
+                                .fill(.white.opacity(showQueue ? 0.6 : 0))
+                                .frame(width: 38, height: 38)
+                        )
+                        .contentShape(Circle())
                 }
-                .background(
-                    Circle()
-                        .fill(.white.opacity(showQueue ? 0.6 : 0))
-                        .frame(width: 38, height: 38)
-                )
+                .buttonStyle(InstantPressStyle())
+                .sensoryFeedback(.impact(weight: .light), trigger: showQueue)
             }
             .foregroundStyle(.white)
             .buttonStyle(.plain)
-            .padding(.top, 25.17)
+            // FIX(bar-push): matches the 1.8pt shave above the volume row.
+            .padding(.top, 23.37)
             .padding(.bottom, 56.67) // trace bottom row ends 2362px; screen 2532px
 
             Spacer(minLength: 0)
@@ -574,8 +650,13 @@ struct NowPlayingView: View {
         // the popup's own whole-popover dismiss stays untouched.
         .overlay(alignment: .top) {
             SkipSwipeAnchor(gate: skipGate,
-                            canSkipNext: swipeNext != nil,
-                            canSkipPrevious: swipePrevious != nil,
+                            // Next arms when a card exists — or under
+                            // repeat-one (commits replay the current track
+                            // and glide home). Previous always arms on a
+                            // loaded track (restarts under 2s, wraps under
+                            // repeat-all — same rules as skipToPrevious).
+                            canSkipNext: swipeNext != nil || repeatOne,
+                            canSkipPrevious: currentTrack != nil,
                             onNext: onNext,
                             onPrevious: onPrevious)
                 .frame(maxWidth: .infinity)
@@ -584,7 +665,9 @@ struct NowPlayingView: View {
         // Queue state (Frame 3): only the CHANGED elements live here — header
         // texts/circles, mode pills, empty-queue text. The playback bar, times,
         // transport, volume row and bottom row stay in place, so they're untouched.
-        .overlay {
+        // FIX(queue-hit): pin to top and hug content so the overlay never
+        // covers the bottom row — the queue button stays tappable to close.
+        .overlay(alignment: .top) {
             QueueHeaderOverlay(
                 song: song,
                 artists: artists,
@@ -619,6 +702,24 @@ struct NowPlayingView: View {
             // The player advanced (art swipe, bar paging, transport button,
             // or auto-next): animate the OLD text out and the NEW text in.
             guard newKey != shownTextKey else { return }
+            // Commit landing: the pose already parked the preview card at
+            // center — snap the base to the REAL track instantly (no
+            // crossfade back) and drop the pose. When the preview was right
+            // this resolves invisibly.
+            if commitInFlight {
+                shownTitle = song.title
+                shownArtists = artists
+                commitInFlight = false
+                commitPreview = nil
+                skipGate.dragging = false
+                skipGate.dragDirection = nil
+                skipGate.lastArmedDirection = nil
+                skipGate.commitToken = 0
+                skipGate.dragX = 0
+                oldSlide = 0
+                newSlide = 0
+                return
+            }
             performTextSwap()
         }
         // Live diagnostics from the skip-swipe installer, top-left.
@@ -678,36 +779,59 @@ struct NowPlayingView: View {
                 newSlide = min(0, -maxNewW - Self.swipeTextGap + damped)
             }
         }
-        // Commit on release past the haptic: old text flies out the opposite
-        // side, new text settles center, THEN the player advances (the
-        // incoming onChange for the new track sees shownTitle already updated
-        // and is an invisible no-op).
+        // Commit on release past the haptic: the current text flies out the
+        // drag side and the preview card parks center — but shownTitle does
+        // NOT flip yet. The flip happens when the REAL track lands
+        // (onChange(incomingKey) snaps to truth); same-track outcomes
+        // (previous-tap restart, repeat-one replay) never flip at all and
+        // glide home instead. No more confident flip to a guess the engine
+        // then corrects (= the old "snap back").
         .onReceive(skipGate.$commitToken) { token in
             guard token > 0, !commitInFlight else { return }
             let dir = skipGate.dragDirection ?? .next
+            // Eager same-track outcomes: fold home through the normal
+            // spring-back path, then run the transport (which restarts or
+            // replays the same track — key never changes, so no flip, no
+            // correction flash).
+            // - previous well into the song restarts the current track
+            // - repeat-one next replays the current track
+            if (dir == .previous && currentTime > 3.0) || (dir == .next && repeatOne)
+            {
+                skipGate.dragDirection = nil
+                skipGate.dragging = false
+                skipGate.dragX = 0
+                skipGate.commitToken = 0
+                if dir == .next { onNext() } else { onPrevious() }
+                return
+            }
             commitInFlight = true
-            let dist = Self.textWindowWidth
+            // Snapshot the preview BEFORE firing the transport: advance()
+            // moves queuePosition synchronously, so live previews would
+            // recompute to next-next mid-pose. The card rides this frozen
+            // copy; landing snaps the base to the real track.
+            commitPreview = dir == .next ? swipeNext : swipePrevious
+            // Rigid-pair exit: travel one full window + gap so the incoming
+            // card (which trails by exactly that) parks at 0 and holds the
+            // pose until the real track lands.
+            let dist = Self.textWindowWidth + Self.swipeTextGap
             withAnimation(.easeOut(duration: 0.28)) {
                 // The current exits on the DRAG side (left for left-swipe,
                 // right for right-swipe); the incoming glides into center.
                 oldSlide = (dir == .next ? -1 : 1) * dist
                 newSlide = 0
             }
-            let preview = dir == .next ? swipeNext : swipePrevious
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
-                if let preview {
-                    shownTitle = preview.title
-                    shownArtists = preview.artists
-                }
-                if dir == .next { onNext() } else { onPrevious() }
+            // Fire the transport NOW so the real track lands ASAP (local
+            // tracks land in ms and the pose resolves invisibly).
+            if dir == .next { onNext() } else { onPrevious() }
+            // Timeout: nothing landed (slow resolve that outlasts the pose,
+            // or a failed skip) — drop the pose and glide home truthfully.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                guard commitInFlight else { return }
                 commitInFlight = false
+                commitPreview = nil
+                skipGate.dragDirection = nil
                 skipGate.dragging = false
                 skipGate.dragX = 0
-                skipGate.dragDirection = nil
-                skipGate.lastArmedDirection = nil
-                skipGate.commitToken = 0
-                oldSlide = 0
-                newSlide = 0
             }
         }
         .overlay(alignment: .topLeading) {
@@ -816,18 +940,19 @@ struct NowPlayingView: View {
 
     /// Release a scrub: seek immediately, then let go. The bar springs closed
     /// THE MOMENT the finger lifts (the original main behavior — no holding
-    /// expanded) while the knob glides onto the snapped whole second in the
-    /// SAME spring transaction, so the white fill and the track behind it
-    /// share one animation curve and physically can't run apart (the earlier
-    /// desync came from animating them with different curves/timings).
+    /// expanded). The snapped value jumps in UNANIMATED (a <=0.5s hop, truly
+    /// invisible) and only the collapse animates — setting scrub inside the
+    /// spring used to crossfade old/new digits against each other (ghost
+    /// fragments on release). The white fill and track share the bar's own
+    /// spring, so they physically can't run apart.
     private func commitScrub(fraction: CGFloat) {
         guard duration > 0 else { return }
         let seconds = fraction * duration
         let snapped = seconds.rounded()
         onScrub(snapped)
+        scrub = snapped
         withAnimation(spring) {
             playExpanded = false
-            scrub = snapped
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
             guard !isScrubbing else { return } // grabbed again before it settled
@@ -867,20 +992,28 @@ struct NowPlayingView: View {
             // release. Bigger underneath, clipped by the same capsule mask,
             // the fill always wins at the boundary — and the RIGHT moving
             // edge stays a straight cut at exactly `w * progress`.
+            // The LEFT edge is pinned 40pt past the track start (past the
+            // screen edge in both states) and never animates: only the right
+            // edge moves. A same-width fill could separate from the mask's
+            // left cap for a frame during the expand/collapse spring (a
+            // hairline unfilled sliver); buried this deep, the left end is
+            // covered no matter how the spring overshoots. Visually identical
+            // — the mask contains everything — minus the sliver.
             Rectangle()
                 .fill(expanded.wrappedValue ? .white : .white.opacity(0.65))
                 .frame(
-                    width: min(max(w * progress.wrappedValue, 0), w) + Self.barFillOverhang,
+                    width: 40 + min(max(w * progress.wrappedValue, 0), w) + Self.barFillOverhang,
                     height: h + Self.barFillOverhang * 2
                 )
-                .offset(x: -Self.barFillOverhang)
+                .offset(x: -40)
         }
-        // Frame matches the visual bar exactly (w x h): the hit area
-        // is the bar itself, not the full expandedWidth x expandedHeight
-        // box. Previously .contentShape(Rectangle()) made the entire
-        // expanded frame tappable, overlapping transport buttons and
-        // swallowing play/pause taps (issues #1,#2,#4,#5,#6,#7).
-        .frame(width: w, height: h, alignment: .center)
+        // FIX(bar-push): the layout slot is ALWAYS the expanded size — the
+        // capsule grows visually inside it in ALL directions (symmetric
+        // around a fixed center, exactly like the trace: collapsed 7pt
+        // visual top 554, expanded 17pt top 549, center 557.5 both ways).
+        // Neighbors never move. Width stays state-sized (centered, so it
+        // can't push).
+        .frame(width: w, height: expandedHeight, alignment: .center)
         // Crop everything to the background bar's exact shape: the spring
         // release can momentarily overshoot past 0 or 1, and a mask synced to
         // the track guarantees the white fill can never render a pixel outside
@@ -888,47 +1021,92 @@ struct NowPlayingView: View {
         .mask {
             Capsule().frame(width: w, height: h)
         }
-        // Animation MUST precede gesture: .animation() after .gesture()
-        // can cause the gesture's hit area to expand during the spring
-        // animation, making taps anywhere on screen toggle the bars.
-        // Placing it before .gesture() keeps the animation scoped to
-        // the view's geometry only.
+        // Animation only scopes the capsule's own geometry (no gesture below
+        // it anymore — see the catcher).
         .animation(spring, value: expanded.wrappedValue)
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    expanded.wrappedValue = true
-                    scrubActive?.wrappedValue = true
-                    // First change = touch down: capture where the touch
-                    // landed relative to the CURRENT position. Every later
-                    // change moves the value by the finger's DELTA — never by
-                    // where the finger happens to be — so the knob is nudged
-                    // from where it is, not teleported to the touch point.
-                    if dragStartProgress == nil {
-                        dragStartProgress = progress.wrappedValue
-                        dragStartX = value.location.x
-                    }
-                    let delta = (value.location.x - dragStartX) / w
-                    progress.wrappedValue = min(max((dragStartProgress ?? 0) + delta, 0), 1)
-                }
-                .onEnded { _ in
-                    scrubActive?.wrappedValue = false
-                    dragStartProgress = nil
-                    dragStartX = 0
-                    if commit != nil {
-                        // Play bar: commitScrub seeks, collapses, and glides.
-                        commit?(progress.wrappedValue)
-                    } else {
-                        // Volume bar: spring closed on release (main behavior).
-                        expanded.wrappedValue = false
-                    }
-                }
-        )
+        // FIX(bar-grab): the drag lives on an invisible 44pt catcher
+        // OVERLAY, not on the 7pt capsule — the thin bar was nearly
+        // ungrabbable and plain taps missed it entirely (no expand, no
+        // white). Overlays don't affect layout so nothing moves; the slop
+        // sits inside untappable gaps (times/artists), never over buttons.
+        // Deltas normalize by the catcher's own constant width.
+        .overlay(alignment: .center) {
+            Color.clear
+                .frame(width: expandedWidth + 16, height: 44)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            let wasExpanded = expanded.wrappedValue
+                            expanded.wrappedValue = true
+                            scrubActive?.wrappedValue = true
+                            // First change = touch down: capture where the touch
+                            // landed relative to the CURRENT position. Every later
+                            // change moves the value by the finger's DELTA — never by
+                            // where the finger happens to be — so the knob is nudged
+                            // from where it is, not teleported to the touch point.
+                            if dragStartProgress == nil {
+                                dragStartProgress = progress.wrappedValue
+                                dragStartX = value.location.x
+                            }
+                            let delta = (value.location.x - dragStartX) / (expandedWidth + 16)
+                            let p = min(max((dragStartProgress ?? 0) + delta, 0), 1)
+                            // FIX(time-flip): on touch-down the expansion flip carries
+                            // the bar's spring — a same-transaction number change
+                            // inherits it (time-label crossfade). Deferring the first
+                            // write one runloop out of the flip transaction keeps
+                            // digits instant; the 1-frame delay is invisible mid-drag.
+                            if !wasExpanded {
+                                DispatchQueue.main.async { progress.wrappedValue = p }
+                            } else {
+                                progress.wrappedValue = p
+                            }
+                        }
+                        .onEnded { _ in
+                            scrubActive?.wrappedValue = false
+                            dragStartProgress = nil
+                            dragStartX = 0
+                            if commit != nil {
+                                // Play bar: commitScrub seeks, collapses, and glides.
+                                commit?(progress.wrappedValue)
+                            } else {
+                                // Volume bar: spring closed on release (main behavior).
+                                expanded.wrappedValue = false
+                            }
+                        }
+                )
+        }
     }
 
     private func clock(_ seconds: TimeInterval) -> String {
         let total = Int(seconds.rounded())
         return String(format: "%d:%02d", total / 60, total % 60)
+    }
+}
+
+// FIX(airplay): native route picker. Tapping it opens the system AirPlay
+// menu automatically — no action closure needed.
+private struct AirPlayRoutePicker: UIViewRepresentable {
+    func makeUIView(context: Context) -> AVRoutePickerView {
+        let picker = AVRoutePickerView(frame: .zero)
+        picker.activeTintColor = .white
+        picker.tintColor = .white
+        picker.backgroundColor = .clear
+        return picker
+    }
+
+    func updateUIView(_ uiView: AVRoutePickerView, context: Context) {}
+}
+
+// FIX(queue-hit): instant touch-down feedback, no spring fade.
+// Plain style gives zero press indication, so taps feel dead until
+// release. This scales immediately while pressed and snaps back.
+struct InstantPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.86 : 1.0)
+            .opacity(configuration.isPressed ? 0.7 : 1.0)
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
     }
 }
 

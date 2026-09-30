@@ -20,6 +20,94 @@ struct ContentView: View {
     @ObservedObject private var player = MusicBackend.shared.player
     @Environment(\.scenePhase) private var scenePhase
 
+    // FIX(build): extracted from body — the compiler cannot type-check
+    // the full TabView + .task + .popup expression as one unit in Release
+    // ("unable to type-check this expression in reasonable time").
+    private var popupContent: some View {
+        Group {
+            if let track = player.currentTrack {
+                // The traced Now Playing screen, fed with the real backend
+                // track + controls.
+                let index = player.queuePosition
+                let song = AlbumPresentation.makeSong(from: track, index: index)
+                // Up-next rows for the queue state's Continue Playing list
+                // (everything after the current position in the play queue).
+                let nextStart = player.queuePosition + 1
+                let upNext = player.queue.indices.contains(nextStart)
+                    ? Array(player.queue[nextStart...])
+                    : []
+                // Deterministic-swipe previews: the track a committed swipe
+                // lands on (nil = no card). Drawn from the coordinator's
+                // peek model — the SAME pick advance() will consume — so the
+                // card, the handoff, and the track always agree (never a
+                // fresh random per reader). Repeat-one has no next card
+                // (it replays); previous wraps to the tail under repeat-all.
+                let swipePrevious = player.previewPrevious().map {
+                    SwipePreview(title: $0.title, artists: subtitle(for: $0))
+                }
+                let swipeNext = player.previewNext().map {
+                    SwipePreview(title: $0.title, artists: subtitle(for: $0))
+                }
+                NowPlayingView(
+                    song: song,
+                    artists: subtitle(for: track),
+                    artworkURL: track.artworkURL,
+                    isPlaying: Binding(
+                        get: { player.isPlaying },
+                        set: { player.setPlaying($0) }
+                    ),
+                    onTogglePlay: { player.togglePlayPause() },
+                    onNext: { player.skipToNext() },
+                    onPrevious: { player.skipToPrevious() },
+                    onDismiss: { isPopupOpen = false },
+                    skipGate: skipGate,
+                    swipeNext: swipeNext,
+                    swipePrevious: swipePrevious,
+                    songID: track.id,
+                    currentTrack: track,
+                    // Live time feed for the play bar + labels.
+                    currentTime: player.currentTime,
+                    duration: player.duration,
+                    // Scrub commit: seek to the snapped whole second.
+                    onScrub: { player.seek(to: $0) },
+                    // Volume bar: real device output volume.
+                    volumeProgress: Binding(
+                        get: { CGFloat(player.volume) },
+                        set: { player.setVolume(Float($0)) }
+                    ),
+                    isOpen: isPopupOpen,
+                    repeatOne: player.repeatMode == .one,
+                    upNext: upNext,
+                    queueSourceLabel: track.albumTitle ?? track.albumArtistName,
+                    onPlayUpNext: { row in
+                        player.playAtQueueIndex(nextStart + row)
+                    },
+                    history: PlayHistoryStore.shared.entries,
+                    onClearHistory: { PlayHistoryStore.shared.clear() },
+                    onPlayHistory: { item in
+                        Task { try? await player.play(item) }
+                    }
+                )
+                // The popup content's backing gets the app's normal solid
+                // gray, and the popup's OWN glass layer (LNPopupContentView's
+                // internal UIVisualEffectView — the "liquid glass") is killed
+                // via popupContentViewCustomizer: non-translucent + no effect
+                // makes the framework swap the live blur for solid paint, so
+                // there's no glass to lag behind the pull-to-dismiss drag.
+                .popupContentBackgroundColor(Palette.controlBackground)
+                .popupContentViewCustomizer { contentView in
+                    contentView.isTranslucent = false
+                    contentView.backgroundEffect = nil
+                }
+                .popupItems(selection: queueIndex) {
+                    player.queue.indices.map { popupItem(at: $0) }
+                }
+            } else {
+                Color.black
+            }
+        }
+    }
+
     var body: some View {
         TabView(selection: $selection) {
             Tab("Home", systemImage: "house", value: AppTab.home) {
@@ -98,85 +186,7 @@ struct ContentView: View {
             ),
             isPopupOpen: $isPopupOpen
         ) {
-            if let track = player.currentTrack {
-                // The traced Now Playing screen, fed with the real backend
-                // track + controls.
-                let index = player.queuePosition
-                let song = AlbumPresentation.makeSong(from: track, index: index)
-                // Up-next rows for the queue state's Continue Playing list
-                // (everything after the current position in the play queue).
-                let nextStart = player.queuePosition + 1
-                let upNext = player.queue.indices.contains(nextStart)
-                    ? Array(player.queue[nextStart...])
-                    : []
-                // Deterministic-swipe previews: the track a committed swipe
-                // lands on (nil = can't skip that direction).
-                let prevIndex = player.queuePosition - 1
-                let swipePrevious = player.queue.indices.contains(prevIndex)
-                    ? SwipePreview(title: player.queue[prevIndex].title,
-                                   artists: subtitle(for: player.queue[prevIndex]))
-                    : nil
-                let nextPreviewIndex = player.queuePosition + 1
-                let swipeNext = player.queue.indices.contains(nextPreviewIndex)
-                    ? SwipePreview(title: player.queue[nextPreviewIndex].title,
-                                   artists: subtitle(for: player.queue[nextPreviewIndex]))
-                    : nil
-                NowPlayingView(
-                    song: song,
-                    artists: subtitle(for: track),
-                    artworkURL: track.artworkURL,
-                    isPlaying: Binding(
-                        get: { player.isPlaying },
-                        set: { player.isPlaying = $0 }
-                    ),
-                    onTogglePlay: { player.togglePlayPause() },
-                    onNext: { player.skipToNext() },
-                    onPrevious: { player.skipToPrevious() },
-                    onDismiss: { isPopupOpen = false },
-                    skipGate: skipGate,
-                    swipeNext: swipeNext,
-                    swipePrevious: swipePrevious,
-                    songID: track.id,
-                    currentTrack: track,
-                    // Live time feed for the play bar + labels.
-                    currentTime: player.currentTime,
-                    duration: player.duration,
-                    // Scrub commit: seek to the snapped whole second.
-                    onScrub: { player.seek(to: $0) },
-                    // Volume bar: real device output volume.
-                    volumeProgress: Binding(
-                        get: { CGFloat(player.volume) },
-                        set: { player.setVolume(Float($0)) }
-                    ),
-                    isOpen: isPopupOpen,
-                    upNext: upNext,
-                    queueSourceLabel: track.albumTitle ?? track.albumArtistName,
-                    onPlayUpNext: { row in
-                        player.playAtQueueIndex(nextStart + row)
-                    },
-                    history: PlayHistoryStore.shared.entries,
-                    onClearHistory: { PlayHistoryStore.shared.clear() },
-                    onPlayHistory: { item in
-                        Task { try? await player.play(item) }
-                    }
-                )
-                // The popup content's backing gets the app's normal solid
-                // gray, and the popup's OWN glass layer (LNPopupContentView's
-                // internal UIVisualEffectView — the "liquid glass") is killed
-                // via popupContentViewCustomizer: non-translucent + no effect
-                // makes the framework swap the live blur for solid paint, so
-                // there's no glass to lag behind the pull-to-dismiss drag.
-                .popupContentBackgroundColor(Palette.controlBackground)
-                .popupContentViewCustomizer { contentView in
-                    contentView.isTranslucent = false
-                    contentView.backgroundEffect = nil
-                }
-                .popupItems(selection: queueIndex) {
-                    player.queue.indices.map { popupItem(at: $0) }
-                }
-            } else {
-                Color.black
-            }
+            popupContent
         }
         // Environment for the popup machinery is read from context.environment
         // of the wrapper INSIDE .popup() — SwiftUI environment only flows
