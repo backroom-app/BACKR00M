@@ -215,7 +215,15 @@ static char LNPopupContentViewAMRCornerRadiusKey;
 		self.layer.cornerCurve = kCACornerCurveCircular;
 	
 		CGFloat amrRadius = [objc_getAssociatedObject(self, &LNPopupContentViewAMRCornerRadiusKey) doubleValue];
-		if(amrRadius > 0)
+		if(amrRadius == -1.0)
+		{
+			// AMR (round 26): the app's shared glass pane owns the crop, so the
+			// strip contributes NO shape of its own — not the morph radius and not
+			// the screen corners (`applyScreenCorners` is set while the popup is
+			// open) — leaving exactly ONE silhouette on screen.
+			self.corners = {};
+		}
+		else if(amrRadius > 0)
 		{
 			// AMR: app-driven morph radius (uniform, all four corners) —
 			// wins over both the square reset and screen corners.
