@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import AVKit
+import LNPopupUI // .popupTransitionTarget() — popup bar artwork handoff
 
 // Rebuilt from the Frame 4 box trace (~/Downloads/Frame 4.svg), 1170x2532 px @3x = 390x844 pt.
 // Every element is framed at its trace box (px / 3), and every vertical gap is the exact
@@ -38,8 +39,10 @@ struct NowPlayingView: View {
     /// The full backend item behind this screen (when playing a real track) —
     /// powers "Add to Playlist…" in the 3-dot menu.
     var currentTrack: MediaItem? = nil
-    /// Live playback position / length (updated by the player's tick).
-    var currentTime: TimeInterval = 0
+    /// Live playback position. Observed ONLY by the scrub row (below), so the
+    /// player's 0.2s tick can't invalidate this whole view (or re-create the
+    /// popup content in ContentView).
+    let clock: PlaybackClock
     /// Local audio file behind the playing track (nil for catalog/module).
     var backdropAudioURL: URL? {
         if case .localFile(let url) = currentTrack?.source { return url }
@@ -72,32 +75,52 @@ struct NowPlayingView: View {
     var onPlayHistory: (MediaItem) -> Void = { _ in }
 
     @ObservedObject private var favorites = FavoritesStore.shared
+    /// Re-renders the bottom row when a lyrics lookup lands (see `prefetchLyrics`).
+    @ObservedObject private var lyricsAvailability = LyricsService.availability
     @State private var pendingAdd: PendingPlaylistAdd?
     /// Scrubbing position in seconds while the finger is down; nil = live.
-    @State private var scrub: TimeInterval?
-    @State private var playExpanded = false
     @State private var volExpanded = false
     @State private var showQueue = false
-    /// Lyrics display state.
-    @State private var showLyrics = false
-    @State private var lyricsText: String = ""
+    /// Last layout frame reported by the art slot's `onGeometryChange`.
+    /// The play-zoom is a `scaleEffect`, which does NOT change layout — so
+    /// the geometry callback never re-fires when `isPlaying` flips, and the
+    /// morph endpoint stayed frozen at the paused 249.33 box even while
+    /// playing (pixel-proven: playing=true, npArt=249.33 for every frame).
+    /// Cache the layout frame and re-derive the endpoint whenever the visual
+    /// size inputs change.
+    @State private var lastArtFrame: CGRect = .zero
+
+    /// Push the art slot's REAL on-screen visual box to the morph endpoint.
+    ///
+    /// The SIZE is published separately (`npArtSide`) and immediately, because
+    /// it depends only on isPlaying/showQueue — the play-zoom is a
+    /// `scaleEffect`, which never changes layout, so `onGeometryChange` cannot
+    /// be relied on to observe it (pixel-proven: the old flow flew the first
+    /// open to the stale paused 249.33 box and only corrected itself after the
+    /// flight had already handed off). This geometry path still refines the
+    /// CENTRE, and owns the queue case (which moves the art to another slot).
+    private func publishArtEndpoint() {
+        PopupTransitionProgress.shared.npArtSide =
+            showQueue ? nil : (isPlaying ? 342.0 : 249.33)
+        let f = lastArtFrame
+        guard f.width > 50 else { return }
+        let floorSide: CGFloat = (isPlaying && !showQueue) ? 342.0 : 0
+        let side = max(f.width, f.height, floorSide)
+        let visual = CGRect(x: f.midX - side / 2,
+                            y: f.midY - side / 2,
+                            width: side,
+                            height: side)
+        PopupTransitionProgress.shared.npArtFrame = visual
+    }
+    /// Which pane the queue overlay shows. Opening the overlay from the lyrics
+    /// button lands directly on `.lyrics`.
+    @State private var queueTab: QueueTab = .queue
     /// Live text from the skip-pan installer (LNPopupSkipGate.diag) — shown
     /// in a tiny on-screen banner while we dial the gesture in.
     @State private var skipDiag = ""
     /// Queue list scrolled down: the compact header (incl. the album art that
     /// lives here) hides so more rows fit. Owned here so the art reacts.
     @State private var queueCollapsed = false
-    /// True while a finger is down on a bar (a pending glide-to-grid release
-    /// is cancelled if the user grabs the bar again before it settles).
-    @State private var isScrubbing = false
-    /// Where a bar drag began: progress + touch x captured on the FIRST change.
-    /// The finger then only nudges the EXISTING position by its delta, so a
-    /// tap or a stray landing never teleports the knob to the touch point (a
-    /// fat-finger grab next to the knob no longer spikes the volume or scrubs
-    /// deep into the song). Shared by both bars; only one drag can be live at
-    /// a time, and it is cleared on end.
-    @State private var dragStartProgress: CGFloat?
-    @State private var dragStartX: CGFloat = 0
     // ---- text swap state (art swipes / track changes) ----
     // The cover art stays put on a swipe; only the title/artist lines animate,
     // mirroring how the floating popup bar swaps its text. The params change
@@ -159,6 +182,53 @@ struct NowPlayingView: View {
         return favorites.isFavorite(songID: songID)
     }
 
+    // MARK: - Bottom row pane buttons (queue ⇄ lyrics)
+
+    /// The two bottom-row glyphs are panes, not toggles: tapping the one that's
+    /// already showing closes the overlay, tapping the other switches straight
+    /// across. Either way the highlight lands on the pane being shown.
+    private func showPane(_ pane: QueueTab) {
+        if showQueue && queueTab == pane {
+            showQueue = false
+        } else {
+            queueTab = pane
+            showQueue = true
+        }
+    }
+
+    /// Whether the current track has lyrics, as far as the warmed cache knows:
+    /// `true` / `false` once resolved, `nil` while still looking. The button
+    /// reads this instead of polling, so it never dims a track that has lyrics
+    /// just because the lookup hasn't finished.
+    private var lyricsAvailable: Bool? {
+        currentTrack.flatMap { LyricsService.cachedHasLyrics(for: $0) }
+    }
+
+    /// Ghost (0.1) is the "this track has no lyrics" look; anything unresolved
+    /// sits in between so the control never blinks out on a track change.
+    private var lyricsOpacity: Double {
+        switch lyricsAvailable {
+        case true: 0.65
+        case false: 0.1
+        case nil: 0.35
+        }
+    }
+
+    /// Resolve lyrics for the playing track and the ones either side of it, so
+    /// the button's state is correct before the user reaches for it — and stays
+    /// correct when the player advances on its own.
+    private func prefetchLyrics() {
+        // Read the coordinator directly instead of observing it: this view is
+        // deliberately insulated from the player's 0.2s tick.
+        let player = MusicBackend.shared.player
+        var tracks: [MediaItem] = []
+        if let current = currentTrack { tracks.append(current) }
+        let position = player.queuePosition
+        if player.queue.indices.contains(position + 1) { tracks.append(player.queue[position + 1]) }
+        if player.queue.indices.contains(position - 1) { tracks.append(player.queue[position - 1]) }
+        LyricsService.prefetch(tracks)
+    }
+
     private let spring = Animation.spring(response: 0.45, dampingFraction: 0.8)
     /// The title column's fixed width (trace: x=32.67…273pt) — the clip
     /// window the swipe cards slide through.
@@ -175,14 +245,6 @@ struct NowPlayingView: View {
         let font = UIFont.systemFont(ofSize: size, weight: weight)
         return (string as NSString).size(withAttributes: [.font: font]).width
     }
-    /// Fill overhang (pt): the white fill is kept a hair TALLER and longer on
-    /// the LEFT than the background capsule so hairline anti-aliasing seams
-    /// can never show the grey track behind it while the bar springs between
-    /// expanded and collapsed on release. The capsule mask clips the overhang
-    /// back to the track silhouette, and the moving (right) edge stays exactly
-    /// at `w * progress` so the knob still reads correctly.
-    private static let barFillOverhang: CGFloat = 1.5
-
     var body: some View {
         VStack(spacing: 0) {
             // drag bar box: 495,159 180x15 -> 60x5pt, top at y=53
@@ -220,8 +282,35 @@ struct NowPlayingView: View {
                         .aspectRatio(contentMode: .fill)
                         .frame(width: 249.33, height: 249.33)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .artworkOutline(size: 249.33, cornerRadius: 10)
                 }
             }
+            // ANIMATION SPEC (now-playing-animation.md): during the open/
+            // dismiss transition the art is carried by the window-level
+            // ArtMorphController (curved path, never clipped, above glass and
+            // blur) — the in-view art hides for that window and takes over
+            // exactly at the fullscreen boundary. (The old framework
+            // .popupTransitionTarget() hook never engaged for a SwiftUI
+            // custom bar and is replaced by the custom morph.)
+            .hiddenDuringTransition()
+            // The morph's END frame: the art slot's REAL on-screen VISUAL
+            // box. Round 7 root cause (device log): the reported global frame
+            // ALREADY includes the play-zoom transform when playing (~342pt);
+            // the old code multiplied AGAIN (→470pt), the npArtFrame
+            // validator rejected those boxes, and the morph stranded at the
+            // paused 249.33 size — "doesn't adapt to the expanded album art
+            // size". Trust the larger of the reported size and the expected
+            // play-zoom floor (queue state excluded: there the art is the
+            // small ~98pt header slot and must land there).
+            .onGeometryChange(for: CGRect.self) { proxy in
+                proxy.frame(in: .global)
+            } action: { f in
+                lastArtFrame = f
+                publishArtEndpoint()
+            }
+            .onChange(of: isPlaying) { _, _ in publishArtEndpoint() }
+            .onChange(of: showQueue) { _, _ in publishArtEndpoint() }
+            .onAppear { publishArtEndpoint() }
             .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
                 // ONE scaleEffect only: nested scale effects multiply — with the
                 // play-zoom (342/249.33) stacked on the queue shrink (72/249.33)
@@ -240,9 +329,16 @@ struct NowPlayingView: View {
                 // the compact header — including the flying album art — folds
                 // away so the pills rise to the top and more rows show. The
                 // art fades + slides up out of the way with the header.
+                // FIX(queue-collapse): the art used to slide -72pt UP while
+                // fading — it visibly flew across the (also collapsing)
+                // header text and vanished mid-air. But when the header
+                // collapses its slot EMPTIES (text/buttons fold away in the
+                // same 0.22s), so the art can simply dissolve in place with
+                // a small upward drift — no crossing, no clipping, and the
+                // timing now matches every other collapse piece exactly.
                 .opacity(showQueue && queueCollapsed ? 0 : 1)
-                .offset(y: showQueue && queueCollapsed ? -72 : 0)
-                .animation(.easeOut(duration: 0.15), value: queueCollapsed)
+                .offset(y: showQueue && queueCollapsed ? -8 : 0)
+                .animation(.easeOut(duration: 0.22), value: queueCollapsed)
                 // SILKY ART FLIGHT: a fast spring carries the art into the
                 // header slot — gentle acceleration off the tap, and no hard
                 // stop at the landing (the old linear glide snapped to rest).
@@ -404,84 +500,11 @@ struct NowPlayingView: View {
             // During a scrub the bar follows the finger smoothly (no grid
             // snapping of the knob); on release it animates to the snapped
             // whole-second position and the player seeks there.
-            bar(
-                progress: Binding(
-                    get: { playFraction },
-                    set: { scrub = Double($0) * duration }
-                ),
-                expanded: $playExpanded,
-                width: 326,
-                expandedWidth: 342,
-                commit: { fraction in commitScrub(fraction: fraction) },
-                scrubActive: Binding(
-                    get: { isScrubbing },
-                    set: { isScrubbing = $0 }
-                )
-            )
-            .padding(.top, 27)
-
-            // gap bar slot bottom(566) -> times line-box top(571.73) = 5.73;
-            // the capsule grows centered (all directions) inside its fixed
-            // slot while the times shift down 4.27 visually on expand, so
-            // the ink gap holds ~13.6 in both states (trace: ink top 579).
-            // digits have no descenders: trace box bottom (1750px) IS the baseline ->
-            // times baseline 583.33pt; line box = ascent 11.602 + descent 2.531 = 14.133pt tall
-            // Times row shares the bar's EXACT width (326 <-> 342, same spring,
-            // same flip) and centers like the bar — its outer edges stay glued
-            // to the bar's ends through the whole expansion. The old separate
-            // leading/trailing padding animation covered a slightly different
-            // distance than the bar's half-growth, which read as the text
-            // sliding outward BEFORE the bar moved. One width, one spring:
-            // they can't run apart.
-            HStack {
-                // Times bloom OUTWARD + down (left label pinned top-trailing,
-                // right label top-leading): the inner edges never move, so the
-                // two labels can never grow toward each other and visually
-                // collide mid-row (the old inward anchors did = the overlap).
-                // Tops are pinned (anchor y 0 + frame alignment .top) so the
-                // bar-to-text gap stays exactly 5.73 in both states — nothing
-                // ever grows up into it.
-                Text(clock(displayTime))
-                    .font(.system(size: 12, weight: .semibold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    // Digits NEVER animate on content change: identity content
-                    // transition + tabular figures kill the old/new-number
-                    // crossfade ghost (the ":5 / :2 / half-white 118"
-                    // fragments) and the per-second layout jitter. Brightness
-                    // rides the row's spring below, so it FADES to white on
-                    // expand — no nil-animation blocker on the string (one of
-                    // those muted the fade entirely).
-                    .contentTransition(.identity)
-                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : (isPlaying ? 0.65 : 0.35)))
-                    // Trace "Expanded Playback Bar.svg" (1171x2534 @3x):
-                    // "1:25" ink box h29px = 9.67pt; 9.67 / SF cap 0.696 =
-                    // 13.5pt visual from the 12pt base => scale 1.125.
-                    .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 1, y: 0))
-                    .frame(height: 14.133, alignment: .top)
-                Spacer()
-                Text("-\(clock(max(0, duration - displayTime)))")
-                    .font(.system(size: 12, weight: .semibold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .contentTransition(.identity)
-                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : (isPlaying ? 0.65 : 0.35)))
-                    .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 0, y: 0))
-                    .frame(height: 14.133, alignment: .top)
-            }
-            .frame(width: playExpanded ? 342 : 326)
-            // Trace verticals: bar slot bottom 1696px = 565.33pt, times ink
-            // top 1737px = 579pt => expanded visual gap 13.67. Ink sits
-            // ~3.65 below the line top at 1.125x (12pt ascent 11.60 - cap
-            // 8.36, scaled), so the expanded line top must be 575.35 — 4.27
-            // below the collapsed 571.06. That 4.27 rides as OFFSET (visual
-            // only), never padding: padding is layout and pushed the whole
-            // lower stack on every expand. Collapsed keeps the old trace
-            // (5.73). Same spring/value as the width, so offset and width
-            // can't desync.
-            .padding(.top, 5.73)
-            .offset(y: playExpanded ? 4.27 : 0)
-            .animation(spring, value: playExpanded)
+            // Playback scrubber + time labels. This is the ONLY part of the
+            // screen that reads the playback clock, so the 0.2s tick redraws
+            // just this row instead of the whole popup.
+            PlaybackBarRow(clock: clock, duration: duration,
+                           isPlaying: isPlaying, onScrub: onScrub)
 
             // gap times line-box bottom(585.86) -> play box top(630) = 44.14
             // transport boxes: backward 205,1908 119x68 | play 543,1890 95x107 | forward 846,1908 119x68
@@ -497,10 +520,24 @@ struct NowPlayingView: View {
                 .padding(.trailing, 73)
                 Button(action: onTogglePlay) {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 44.1))
+                        // FIX(np-pause): official pause ink 39.67pt vs ours 35.67
+                        // (ratio 1.112) -> 44.1*1.112 = 49.0. Frame stays 35.7
+                        // (no clip, layout-neutral); frame growth TBD by measure.
+                        .font(.system(size: 49.0))
                         .frame(width: 31.7, height: 35.7)
                 }
-                .buttonStyle(.plain)
+                // PLAY-PRESS CIRCLE (NowPlayingButton.svg, traced from the
+                // official app at 3x): pressing blooms a 172px/3 = 57.33pt
+                // #D9D9D9 @10% circle BEHIND the glyph while the glyph itself
+                // shrinks to the SVG's pressed size (77x85px ≈ 0.80 of our
+                // 31.7x35.7 frame). At rest the circle is scaled back UP to
+                // 71.5pt (the same glyph:circle ratio, unshrunk) at 0% — so on
+                // touch-down the circle SHRINKS while fading in, in sync with
+                // the glyph shrink; on release both ease back out. One spring
+                // on isPressed drives all three values together, and the
+                // circle lives in .background so the traced 31.7x35.7 layout
+                // slot (and the 73/69.33 ink gaps) never move.
+                .buttonStyle(PlayCirclePressStyle())
                 .padding(.trailing, 69.33)
                 Button(action: onNext) {
                     Image(systemName: "forward.fill")
@@ -530,13 +567,17 @@ struct NowPlayingView: View {
                     // edge, not into the slider.
                     .scaleEffect(volExpanded ? 1.35 : 1, anchor: UnitPoint(x: 1, y: 0.5))
                     .frame(width: 8.3, height: 12.3)
-                bar(
+                ProgressBarView(
                     progress: volumeProgress,
                     expanded: $volExpanded,
                     width: 265.3,
                     expandedWidth: 278.6667,
                     expandedHeight: 17.3333
                 )
+                // FIX(np-vol): gaps are traced against the FIXED 278.67 slot —
+                // 8/6.33 in the expanded geometry (the slot never changes now,
+                // see FIX(vol-push)). The collapsed capsule centers inside it,
+                // which is what makes its own gaps read 14.7/13.0.
                 .padding(.leading, 8)
                 .padding(.trailing, 6.33)
                 Image(systemName: "speaker.wave.3.fill")
@@ -555,19 +596,53 @@ struct NowPlayingView: View {
             // FIX(bar-push): the bar slot is now always 17.33 tall (was 13.7
             // when collapsed) — shave 1.8pt here and 1.8pt above the bottom
             // row so every row keeps its traced position.
-            .padding(.top, 56.37)
+            // FIX(np-gap1): measured transport->volume centre gap 83.5 vs 85.5
+            // official -> +2.0 here (was 56.37).
+            .padding(.top, 58.37)
             .animation(spring, value: volExpanded)
 
             // gap volume row bottom(741.17) -> bottom row glyph top(766.33) = 25.17
             // Lyrics 209,2299 67x63 | share 555,2301 61x60 | list 896,2308 62x45
-            // box gaps: 93 / 93.33
-            HStack(spacing: 93.17) {
-                Button(action: { resolveLyrics() }) {
+            // FIX(np-row): trace box gaps 93/93.33 are ink gaps; our 44pt hit
+            // frames inflate them, so uniform spacing can't match. Measured ink
+            // centres 80.7/195/308.7 -> explicit gaps 81.1 + 70.0, row shifted
+            // right 5.3 via leading 10.6 so left ink lands at 69.7.
+            HStack(spacing: 0) {
+                // Which pane the overlay is showing decides which bottom-row
+                // button reads as pressed — the circle follows the pane you're
+                // actually looking at, not just "the queue is open".
+                let lyricsActive = showQueue && queueTab == .lyrics
+                Button(action: {
+                    // Lyrics live in the queue slot, not a sheet, so the screen
+                    // keeps one set of chrome and the header follows along.
+                    showPane(.lyrics)
+                }) {
                     Image(systemName: "quote.bubble")
                         .font(.system(size: 20.6))
                         .frame(width: 22.3, height: 21)
-                        .foregroundStyle(.white.opacity(0.1))
+                        // Dimmed to a ghost when the track has no lyrics, the
+                        // same as any other unavailable control. The state is
+                        // known in advance because lookups are warmed for the
+                        // playing track and its neighbours.
+                        .foregroundStyle(lyricsActive
+                                         ? .black.opacity(0.75)
+                                         : .white.opacity(lyricsOpacity))
+                        .background(
+                            Circle()
+                                .fill(.white.opacity(lyricsActive ? 0.6 : 0))
+                                .frame(width: 38, height: 38)
+                        )
+                        // FIX(lyrics-tap): the glyph frame (~22x21) was the
+                        // whole hit area, next to the queue button's 44pt
+                        // circle — the button felt dead. The hit shape expands
+                        // past its bounds WITHOUT any overlay: an overlaying
+                        // Color.clear hit-tests ABOVE the button and steals
+                        // every tap (that's what broke the button outright).
+                        // Inset(-11) widens the shape to ~44pt with zero
+                        // layout change.
+                        .contentShape(Rectangle().inset(by: -11))
                 }
+                .buttonStyle(InstantPressStyle())
                 .disabled(currentTrack == nil)
                 // FIX(airplay): transparent AVRoutePickerView over the custom
                 // glyph — taps open the system AirPlay menu. The picker is
@@ -584,6 +659,7 @@ struct NowPlayingView: View {
                 }
                 .contentShape(Rectangle())
                 .accessibilityLabel("AirPlay")
+                .padding(.leading, 81.1) // FIX(np-row): left-centre ink gap
                 // Frame 3: in queue state this same button gains the 38pt 60%-white
                 // circle (290,758 114x114) and toggles the queue overlay off.
                 // The glyph goes dark so it reads as cut out of the circle.
@@ -591,25 +667,30 @@ struct NowPlayingView: View {
                 // (art linear, row fade, pills/list delayed) via this one flip.
                 // FIX(queue-hit): 44pt hit target, instant circle (no spring
                 // fade), press scales immediately on touch-down.
-                Button(action: { showQueue.toggle() }) {
+                Button(action: { showPane(.queue) }) {
                     Image(systemName: "list.bullet")
                         .font(.system(size: 21.0))
-                        .foregroundStyle(showQueue ? .black.opacity(0.75) : .white.opacity(0.55))
+                        .foregroundStyle(showQueue && queueTab == .queue
+                                         ? .black.opacity(0.75) : .white.opacity(0.55))
                         .frame(width: 44, height: 44)
                         .background(
                             Circle()
-                                .fill(.white.opacity(showQueue ? 0.6 : 0))
+                                .fill(.white.opacity(showQueue && queueTab == .queue ? 0.6 : 0))
                                 .frame(width: 38, height: 38)
                         )
                         .contentShape(Circle())
                 }
                 .buttonStyle(InstantPressStyle())
                 .sensoryFeedback(.impact(weight: .light), trigger: showQueue)
+                .padding(.leading, 70.0) // FIX(np-row): centre-right ink gap
             }
             .foregroundStyle(.white)
             .buttonStyle(.plain)
+            .padding(.leading, 10.6) // FIX(np-row): re-centre asymmetric row
             // FIX(bar-push): matches the 1.8pt shave above the volume row.
-            .padding(.top, 23.37)
+            // FIX(np-gap2): measured volume->bottom centre gap 54.0 vs 43.85
+            // official -> -10.15 here (was 23.37, already incl. 1.8 bar-push shave).
+            .padding(.top, 13.22)
             .padding(.bottom, 56.67) // trace bottom row ends 2362px; screen 2532px
 
             Spacer(minLength: 0)
@@ -632,13 +713,24 @@ struct NowPlayingView: View {
         // already smooths its colors; the wash (saturation/brightness/veil)
         // keeps it looking like Apple's muted field.
         .background {
-            AnimatedArtworkBackground(
-                artworkURL: artworkURL,
-                fallbackName: "CoverArt",
-                audioFileURL: backdropAudioURL,
-                isPlaying: isPlaying,
-                playbackTime: currentTime)
-                .ignoresSafeArea()
+            // ANIMATION SPEC (now-playing-animation.md): dismissal stack —
+            // glass UNDER blur (Q21). The GlassPane is the liquid-glass
+            // surface: 100% through every visible transition moment, 0
+            // exactly at fullscreen (Q35), 100% again the instant dismissal
+            // starts (Q19). The ChoreographedBackdrop IS the background
+            // blur — one continuous ease-in (p²), square during every
+            // visible transition moment, and it STAYS as the fullscreen
+            // background after the glass switch (Q12/Q34). Both live inside
+            // the popup content view, so they ride its motion with the NP UI
+            // and their top edges line up (Q6/Q7/Q38).
+            ZStack {
+                GlassPane()
+                ChoreographedBackdrop(
+                    artworkURL: artworkURL,
+                    fallbackName: "CoverArt",
+                    audioFileURL: backdropAudioURL,
+                    isPlaying: isPlaying)
+            }
         }
         // The deterministic skip drag lives on a transparent landmark view
         // anchored over the swipe band (drag bar + artwork + title lines).
@@ -667,6 +759,13 @@ struct NowPlayingView: View {
         // transport, volume row and bottom row stay in place, so they're untouched.
         // FIX(queue-hit): pin to top and hug content so the overlay never
         // covers the bottom row — the queue button stays tappable to close.
+        // FIX(lyrics-hit): the overlay is a full-width VStack whose cells hug
+        // their CONTENT — but SwiftUI still hit-tests its FRAME, and the
+        // lyrics branch stretches that frame DOWN OVER the bottom row
+        // (play/transport/queue buttons read as lyric taps). Reclaim the
+        // bottom 104pt for the player controls: the overlay stops there and
+        // hits below fall through. The bottom row starts ~740pt on the
+        // traced 390x844 layout — 844-104 clears it completely.
         .overlay(alignment: .top) {
             QueueHeaderOverlay(
                 song: song,
@@ -678,8 +777,13 @@ struct NowPlayingView: View {
                 onPlayUpNext: onPlayUpNext,
                 history: history,
                 onClearHistory: onClearHistory,
-                onPlayHistory: onPlayHistory
+                onPlayHistory: onPlayHistory,
+                tab: $queueTab,
+                currentTrack: currentTrack,
+                clock: clock,
+                onSeek: onScrub
             )
+            .frame(maxHeight: 844 - 104, alignment: .top)
         }
         .onAppear {
             // Seed the mirrored text on first appearance (no animation).
@@ -697,6 +801,11 @@ struct NowPlayingView: View {
             // horizontal swipes must not skip — the list owns its scrolling.
             skipGate.isEnabled = !shown
             if !shown { queueCollapsed = false }
+        }
+        .onChange(of: incomingKey, initial: true) { _, _ in
+            // The player moved on: warm lyrics for the new track and its
+            // neighbours so the lyrics button's state is never stale.
+            prefetchLyrics()
         }
         .onChange(of: incomingKey) { _, newKey in
             // The player advanced (art swipe, bar paging, transport button,
@@ -795,7 +904,7 @@ struct NowPlayingView: View {
             // correction flash).
             // - previous well into the song restarts the current track
             // - repeat-one next replays the current track
-            if (dir == .previous && currentTime > 3.0) || (dir == .next && repeatOne)
+            if (dir == .previous && clock.time > 3.0) || (dir == .next && repeatOne)
             {
                 skipGate.dragDirection = nil
                 skipGate.dragging = false
@@ -856,57 +965,6 @@ struct NowPlayingView: View {
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
-        // Lyrics sheet: resolves via LyricsService and displays plain-text lyrics.
-        .sheet(isPresented: $showLyrics) {
-            NavigationStack {
-                ScrollView {
-                    if lyricsText.isEmpty {
-                        Text("No lyrics found")
-                            .foregroundStyle(.secondary)
-                            .padding()
-                    } else {
-                        Text(lyricsText)
-                            .font(.system(size: 17))
-                            .foregroundStyle(.primary)
-                            .padding()
-                            .lineSpacing(4)
-                    }
-                }
-                .navigationTitle("Lyrics")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { showLyrics = false }
-                    }
-                }
-            }
-            .presentationDetents([.large])
-        }
-    }
-
-    /// Resolve lyrics for the current track via LyricsService and display them.
-    private func resolveLyrics() {
-        guard let track = currentTrack else { return }
-        Task { @MainActor in
-            if let lyrics = await LyricsService.lyrics(for: track),
-               let _ = lyrics.lines.first(where: { $0.time != nil }) {
-                // Show synced lyrics as plain text lines.
-                lyricsText = lyrics.lines
-                    .map { line in
-                        guard let t = line.time else { return line.text }
-                        let min = Int(t) / 60
-                        let sec = Int(t) % 60
-                        return String(format: "[%d:%02d]", min, sec) + line.text
-                    }
-                    .joined(separator: "\n")
-            } else if let lyrics = await LyricsService.lyrics(for: track) {
-                // Plain-text lyrics.
-                lyricsText = lyrics.lines.map(\.text).joined(separator: "\n")
-            } else {
-                lyricsText = ""
-            }
-            showLyrics = true
-        }
     }
 
     // MARK: - Art swipe → text swap
@@ -926,57 +984,40 @@ struct NowPlayingView: View {
         }
     }
 
-    /// Fraction shown while the finger is down; falls back to live playback.
-    private var playFraction: CGFloat {
-        guard duration > 0 else { return 0 }
-        let seconds = scrub ?? currentTime
-        return CGFloat(min(max(seconds / duration, 0), 1))
-    }
+}
 
-    /// Seconds shown by the time labels (live, or the scrub position).
-    private var displayTime: TimeInterval {
-        scrub ?? currentTime
-    }
+/// A capsule scrubber (playback position or volume) with the 44pt grab
+/// catcher, finger-relative dragging, and the expand/collapse spring. Split
+/// out of `NowPlayingView` so both bars share one implementation and so the
+/// playback one can live next to the clock that drives it.
+///
+/// Bar UI is the ORIGINAL main-branch code: plain capsules redrawn at their
+/// current size (perfectly round ends at rest and expanded) with a smooth
+/// spring expansion on touch — nothing changed visually.
+private struct ProgressBarView: View {
+    @Binding var progress: CGFloat
+    @Binding var expanded: Bool
+    let width: CGFloat
+    let expandedWidth: CGFloat
+    var expandedHeight: CGFloat = 17
+    var commit: ((CGFloat) -> Void)? = nil
+    var scrubActive: Binding<Bool>? = nil
 
-    /// Release a scrub: seek immediately, then let go. The bar springs closed
-    /// THE MOMENT the finger lifts (the original main behavior — no holding
-    /// expanded). The snapped value jumps in UNANIMATED (a <=0.5s hop, truly
-    /// invisible) and only the collapse animates — setting scrub inside the
-    /// spring used to crossfade old/new digits against each other (ghost
-    /// fragments on release). The white fill and track share the bar's own
-    /// spring, so they physically can't run apart.
-    private func commitScrub(fraction: CGFloat) {
-        guard duration > 0 else { return }
-        let seconds = fraction * duration
-        let snapped = seconds.rounded()
-        onScrub(snapped)
-        scrub = snapped
-        withAnimation(spring) {
-            playExpanded = false
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-            guard !isScrubbing else { return } // grabbed again before it settled
-            scrub = nil // live position (already at the snapped seek) takes over
-        }
-    }
+    private let spring = Animation.spring(response: 0.45, dampingFraction: 0.8)
+    /// Fill overhang (pt): the white fill is kept a hair TALLER and longer on
+    /// the LEFT than the background capsule so hairline anti-aliasing seams
+    /// can never show the grey track behind it while the bar springs between
+    /// expanded and collapsed on release.
+    private let barFillOverhang: CGFloat = 1.5
+    /// Where a bar drag began: progress + touch x captured on the FIRST change.
+    /// The finger then only nudges the EXISTING position by its delta, so a
+    /// tap or a stray landing never teleports the knob to the touch point.
+    @State private var dragStartProgress: CGFloat?
+    @State private var dragStartX: CGFloat = 0
 
-    /// Bar UI is the ORIGINAL main-branch code: plain capsules redrawn at
-    /// their current size (perfectly round ends at rest and expanded) with a
-    /// smooth spring expansion on touch — nothing changed visually. The two
-    /// branch additions sit OUTSIDE the drawing: the volume bar drives the
-    /// device volume, and the play bar reports its released fraction to
-    /// commitScrub() which seeks, glides onto the grid, then springs closed.
-    private func bar(
-        progress: Binding<CGFloat>,
-        expanded: Binding<Bool>,
-        width: CGFloat,
-        expandedWidth: CGFloat,
-        expandedHeight: CGFloat = 17,
-        commit: ((CGFloat) -> Void)? = nil,
-        scrubActive: Binding<Bool>? = nil
-    ) -> some View {
-        let w: CGFloat = expanded.wrappedValue ? expandedWidth : width
-        let h: CGFloat = expanded.wrappedValue ? expandedHeight : 7
+    var body: some View {
+        let w: CGFloat = expanded ? expandedWidth : width
+        let h: CGFloat = expanded ? expandedHeight : 7
         return ZStack(alignment: .leading) {
             Capsule()
                 .fill(.white.opacity(0.25))
@@ -1000,10 +1041,10 @@ struct NowPlayingView: View {
             // covered no matter how the spring overshoots. Visually identical
             // — the mask contains everything — minus the sliver.
             Rectangle()
-                .fill(expanded.wrappedValue ? .white : .white.opacity(0.65))
+                .fill(expanded ? .white : .white.opacity(0.65))
                 .frame(
-                    width: 40 + min(max(w * progress.wrappedValue, 0), w) + Self.barFillOverhang,
-                    height: h + Self.barFillOverhang * 2
+                    width: 40 + min(max(w * progress, 0), w) + barFillOverhang,
+                    height: h + barFillOverhang * 2
                 )
                 .offset(x: -40)
         }
@@ -1021,9 +1062,19 @@ struct NowPlayingView: View {
         .mask {
             Capsule().frame(width: w, height: h)
         }
+        // FIX(vol-push): the slot a bar OCCUPIES in its row is fixed at the
+        // expanded width. The state-sized slot above made the volume row's
+        // HStack 13.4pt wider the instant you grabbed the bar, which shoved
+        // the whole stack sideways (name left, buttons right, instantly — no
+        // animation scopes layout). With a fixed slot the capsule grows
+        // symmetrically inside it and the row is width-stable forever. The
+        // expanded geometry is the traced one, so collapsed-state speaker
+        // gaps come out of the centering (14.7/13.0 = 8/6.33 + 6.68/side).
+        .frame(width: max(width, expandedWidth), height: expandedHeight,
+               alignment: .center)
         // Animation only scopes the capsule's own geometry (no gesture below
         // it anymore — see the catcher).
-        .animation(spring, value: expanded.wrappedValue)
+        .animation(spring, value: expanded)
         // FIX(bar-grab): the drag lives on an invisible 44pt catcher
         // OVERLAY, not on the 7pt capsule — the thin bar was nearly
         // ungrabbable and plain taps missed it entirely (no expand, no
@@ -1037,8 +1088,8 @@ struct NowPlayingView: View {
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { value in
-                            let wasExpanded = expanded.wrappedValue
-                            expanded.wrappedValue = true
+                            let wasExpanded = expanded
+                            expanded = true
                             scrubActive?.wrappedValue = true
                             // First change = touch down: capture where the touch
                             // landed relative to the CURRENT position. Every later
@@ -1046,7 +1097,7 @@ struct NowPlayingView: View {
                             // where the finger happens to be — so the knob is nudged
                             // from where it is, not teleported to the touch point.
                             if dragStartProgress == nil {
-                                dragStartProgress = progress.wrappedValue
+                                dragStartProgress = progress
                                 dragStartX = value.location.x
                             }
                             let delta = (value.location.x - dragStartX) / (expandedWidth + 16)
@@ -1057,9 +1108,9 @@ struct NowPlayingView: View {
                             // write one runloop out of the flip transaction keeps
                             // digits instant; the 1-frame delay is invisible mid-drag.
                             if !wasExpanded {
-                                DispatchQueue.main.async { progress.wrappedValue = p }
+                                DispatchQueue.main.async { progress = p }
                             } else {
-                                progress.wrappedValue = p
+                                progress = p
                             }
                         }
                         .onEnded { _ in
@@ -1068,17 +1119,141 @@ struct NowPlayingView: View {
                             dragStartX = 0
                             if commit != nil {
                                 // Play bar: commitScrub seeks, collapses, and glides.
-                                commit?(progress.wrappedValue)
+                                commit?(progress)
                             } else {
                                 // Volume bar: spring closed on release (main behavior).
-                                expanded.wrappedValue = false
+                                expanded = false
                             }
                         }
                 )
         }
     }
+}
 
-    private func clock(_ seconds: TimeInterval) -> String {
+/// The playback scrubber + elapsed/remaining labels.
+///
+/// This is the only view that observes `PlaybackClock`, so the player's 0.2s
+/// tick redraws just these few views instead of the entire Now Playing tree
+/// (and the popup content, which ContentView used to rebuild on every
+/// `currentTime` publish).
+private struct PlaybackBarRow: View {
+    @ObservedObject var clock: PlaybackClock
+    let duration: TimeInterval
+    let isPlaying: Bool
+    let onScrub: (TimeInterval) -> Void
+
+    @State private var scrub: TimeInterval?
+    @State private var playExpanded = false
+    @State private var isScrubbing = false
+    private let spring = Animation.spring(response: 0.45, dampingFraction: 0.8)
+
+    /// Fraction shown while the finger is down; falls back to live playback.
+    private var playFraction: CGFloat {
+        guard duration > 0 else { return 0 }
+        let seconds = scrub ?? clock.time
+        return CGFloat(min(max(seconds / duration, 0), 1))
+    }
+
+    /// Seconds shown by the time labels (live, or the scrub position).
+    private var displayTime: TimeInterval {
+        scrub ?? clock.time
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // During a scrub the bar follows the finger smoothly (no grid
+            // snapping of the knob); on release it animates to the snapped
+            // whole-second position and the player seeks there.
+            ProgressBarView(
+                progress: Binding(
+                    get: { playFraction },
+                    set: { scrub = Double($0) * duration }
+                ),
+                expanded: $playExpanded,
+                width: 326,
+                expandedWidth: 342,
+                commit: { fraction in commitScrub(fraction: fraction) },
+                scrubActive: Binding(
+                    get: { isScrubbing },
+                    set: { isScrubbing = $0 }
+                )
+            )
+            .padding(.top, 27)
+
+            // gap bar slot bottom(566) -> times line-box top(571.73) = 5.73;
+            // the capsule grows centered (all directions) inside its fixed
+            // slot while the times shift down 4.27 visually on expand, so
+            // the ink gap holds ~13.6 in both states (trace: ink top 579).
+            // digits have no descenders: trace box bottom (1750px) IS the baseline ->
+            // times baseline 583.33pt; line box = ascent 11.602 + descent 2.531 = 14.133pt tall
+            // Times row shares the bar's EXACT width (326 <-> 342, same spring,
+            // same flip) and centers like the bar — its outer edges stay glued
+            // to the bar's ends through the whole expansion. One width, one spring:
+            // they can't run apart.
+            HStack {
+                // Times bloom OUTWARD + down (left label pinned top-trailing,
+                // right label top-leading): the inner edges never move, so the
+                // two labels can never grow toward each other and visually
+                // collide mid-row. Tops are pinned so the bar-to-text gap stays
+                // exactly 5.73 in both states — nothing ever grows up into it.
+                Text(clockString(displayTime))
+                    .font(.system(size: 12, weight: .semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    // Digits NEVER animate on content change: identity content
+                    // transition + tabular figures kill the old/new-number
+                    // crossfade ghost and the per-second layout jitter.
+                    // Brightness rides the row's spring below, so it FADES to
+                    // white on expand.
+                    .contentTransition(.identity)
+                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : (isPlaying ? 0.65 : 0.35)))
+                    // Trace "Expanded Playback Bar.svg" (1171x2534 @3x):
+                    // "1:25" ink box h29px = 9.67pt; 9.67 / SF cap 0.696 =
+                    // 13.5pt visual from the 12pt base => scale 1.125.
+                    .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 1, y: 0))
+                    .frame(height: 14.133, alignment: .top)
+                Spacer()
+                Text("-\(clockString(max(0, duration - displayTime)))")
+                    .font(.system(size: 12, weight: .semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .contentTransition(.identity)
+                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : (isPlaying ? 0.65 : 0.35)))
+                    .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 0, y: 0))
+                    .frame(height: 14.133, alignment: .top)
+            }
+            .frame(width: playExpanded ? 342 : 326)
+            // Trace verticals: bar slot bottom 1696px = 565.33pt, times ink
+            // top 1737px = 579pt => expanded visual gap 13.67. The expanded
+            // line top must be 575.35 — 4.27 below the collapsed 571.06. That
+            // 4.27 rides as OFFSET (visual only), never padding. Same
+            // spring/value as the width, so offset and width can't desync.
+            .padding(.top, 5.73)
+            .offset(y: playExpanded ? 4.27 : 0)
+            .animation(spring, value: playExpanded)
+        }
+    }
+
+    /// Release a scrub: seek immediately, then let go. The snapped value jumps
+    /// in UNANIMATED (a <=0.5s hop, truly invisible) and only the collapse
+    /// animates — setting scrub inside the spring used to crossfade old/new
+    /// digits against each other (ghost fragments on release).
+    private func commitScrub(fraction: CGFloat) {
+        guard duration > 0 else { return }
+        let seconds = fraction * duration
+        let snapped = seconds.rounded()
+        onScrub(snapped)
+        scrub = snapped
+        withAnimation(spring) {
+            playExpanded = false
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+            guard !isScrubbing else { return } // grabbed again before it settled
+            scrub = nil // live position (already at the snapped seek) takes over
+        }
+    }
+
+    private func clockString(_ seconds: TimeInterval) -> String {
         let total = Int(seconds.rounded())
         return String(format: "%d:%02d", total / 60, total % 60)
     }
@@ -1092,10 +1267,44 @@ private struct AirPlayRoutePicker: UIViewRepresentable {
         picker.activeTintColor = .white
         picker.tintColor = .white
         picker.backgroundColor = .clear
+        // FIX(airplay): music app — prefer audio routes so picking the Mac
+        // streams sound to its speakers instead of opening a video session.
+        picker.prioritizesVideoDevices = false
         return picker
     }
 
     func updateUIView(_ uiView: AVRoutePickerView, context: Context) {}
+}
+
+/// The play button's pressed state from `NowPlayingButton.svg` (official-app
+/// trace): a 10%-white circle blooming behind the glyph at 57.33pt while the
+/// glyph shrinks to 0.80x, synced to one spring. Rest state: circle 71.5pt
+/// (same circle:glyph ratio as the SVG's pressed pose, scaled to the unpressed
+/// glyph) at 0% opacity. Background-only + scale-only, so layout never moves.
+struct PlayCirclePressStyle: ButtonStyle {
+    /// SVG: circle 172px/3 = 57.33pt pressed; 71.5pt rest keeps the
+    /// 57.33 : (25.67x28.33) ratio consistent with the unpressed glyph frame.
+    static let pressedCircle: CGFloat = 57.33
+    static let restCircle: CGFloat = 71.5
+    /// SVG pressed glyph 77x85px vs our 95.1x107.1px frame -> ~0.80.
+    static let pressedGlyphScale: CGFloat = 0.80
+    /// #D9D9D9 @ 0.1 in the trace ~= white 10%.
+    static let pressedOpacity: Double = 0.1
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? Self.pressedGlyphScale : 1.0)
+            .background(
+                Circle()
+                    .fill(.white.opacity(configuration.isPressed ? Self.pressedOpacity : 0))
+                    .frame(width: configuration.isPressed ? Self.pressedCircle : Self.restCircle,
+                           height: configuration.isPressed ? Self.pressedCircle : Self.restCircle)
+            )
+            // ONE curve for glyph scale + circle size + circle opacity: the
+            // circle's shrink is always in sync with the SF symbol's.
+            .animation(.spring(response: 0.28, dampingFraction: 0.75),
+                       value: configuration.isPressed)
+    }
 }
 
 // FIX(queue-hit): instant touch-down feedback, no spring fade.
@@ -1225,15 +1434,13 @@ struct AnimatedArtworkBackground: View {
     /// Local audio file of the playing track (decoded audio pulse source).
     var audioFileURL: URL? = nil
     var isPlaying: Bool = true
-    var playbackTime: Double = 0
 
     var body: some View {
         AppleBackdropView(
             artworkURL: artworkURL,
             fallbackName: fallbackName,
             audioFileURL: audioFileURL,
-            isPlaying: isPlaying,
-            playbackTime: playbackTime
+            isPlaying: isPlaying
         )
         .ignoresSafeArea()
     }

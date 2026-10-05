@@ -289,6 +289,7 @@ final class PopupTransitionProgress: ObservableObject {
     private(set) var lastDockBarFrame: CGRect?
 
     private var displayLink: CADisplayLink?
+    private var lastDiagBeacon: CFTimeInterval = 0
     weak var contentView: UIView?
 
     /// STRONG ref held only for the duration of a flight. The framework
@@ -332,6 +333,7 @@ final class PopupTransitionProgress: ObservableObject {
             // boundary — the Notification itself must not cross (Swift 6
             // strict sending diagnostics).
             let opening = (note.userInfo?["opening"] as? NSNumber)?.boolValue ?? false
+            amrPublish("announce opening=\(opening) at \(Date())\n", name: "diag-announce-\(Int(Date().timeIntervalSince1970)).txt")
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.handleEarlyAnnounce(opening: opening)
@@ -414,9 +416,14 @@ final class PopupTransitionProgress: ObservableObject {
                 self.captureFrames = true
                 TransitionFrameCapture.shared.enabled = true
                 #endif
+                // Build 94: capture ALWAYS (test builds verify the animation
+                // from traces; one text line per tick).
+                self.captureFrames = true
+                TransitionFrameCapture.shared.enabled = true
             }
             if self.contentView !== contentView {
                 self.contentView = contentView
+                amrPublish("attach h=\(contentView.frame.height) win=\(contentView.window != nil) at \(Date())\n", name: "diag-attach.txt")
                 // Resync against the new view's on-screen position so the
                 // next delta is honest.
                 previousP = self.currentP()
@@ -522,24 +529,53 @@ final class PopupTransitionProgress: ObservableObject {
     private var openMinY: CGFloat = 0
     private var calibrated = false
 
+    /// Build 96: the content customizer can fire once with a pre-install
+    /// view that never enters a window — holding it deadlocks the driver
+    /// (cal=false forever, no flights, no morph/blur). Re-discover the live
+    /// strip from the bar's window by class name.
+    private func rediscoverStrip() -> UIView? {
+        guard let bar = barViewProvider?(), let window = bar.window else { return nil }
+        var stack: [UIView] = [window]
+        while let v = stack.popLast() {
+            if NSStringFromClass(type(of: v)) == "LNPopupContentView" { return v }
+            stack.append(contentsOf: v.subviews)
+        }
+        return nil
+    }
+
     @objc private func tick() {
         MainActor.assumeIsolated {
             amrLastTickTime = CACurrentMediaTime()
             if let cv = contentView { heldContentView = cv }
+            if CACurrentMediaTime() - lastDiagBeacon > 5 {
+                lastDiagBeacon = CACurrentMediaTime()
+                amrPublish("tick cal=\(calibrated) cv=\(contentView != nil) trans=\(transitioning) p=\(String(format: "%.3f", previousP)) at \(Date())\n", name: "diag-tick.txt")
+            }
             guard let contentView = heldContentView,
                   contentView.superview != nil,
                   contentView.window != nil else {
-                // DECISIVE instrumentation: if BAIL lines keep arriving at
-                // 60Hz through the "missing" dismissal frames then the
-                // display link is alive and OUR guard is what stops the
-                // driver (the framework detaches the strip mid-dismissal).
-                // If no lines arrive at all, the main thread is blocked.
-                if captureFrames {
-                    let cv = heldContentView
-                    TransitionFrameCapture.shared.noteBail(
-                        cv == nil ? "no-view" : (cv!.superview == nil ? "no-superview" : "no-window"))
+                // Build 96: try the live strip before bailing — see
+                // rediscoverStrip. A latched pre-install view otherwise
+                // deadlocks the driver here forever.
+                if let strip = rediscoverStrip() {
+                    self.contentView = strip
+                    heldContentView = strip
+                    amrPublish("rediscover at \(Date())\n", name: "diag-rediscover.txt")
+                } else {
+                    // DECISIVE instrumentation: if BAIL lines keep arriving at
+                    // 60Hz through the "missing" dismissal frames then the
+                    // display link is alive and OUR guard is what stops the
+                    // driver (the framework detaches the strip mid-dismissal).
+                    // If no lines arrive at all, the main thread is blocked.
+                    if captureFrames {
+                        let cv = heldContentView
+                        TransitionFrameCapture.shared.noteBail(
+                            cv == nil ? "no-view" : (cv!.superview == nil ? "no-superview" : "no-window"))
+                    }
+                    return
                 }
-                return
+                guard heldContentView?.superview != nil,
+                      heldContentView?.window != nil else { return }
             }
             normalizeContentViewBackground()
             let modelFrame = contentView.frame
