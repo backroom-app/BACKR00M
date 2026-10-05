@@ -409,6 +409,17 @@ final class PopupTransitionProgress: ObservableObject {
                     self.captureFrames = true
                     TransitionFrameCapture.shared.enabled = true
                 }
+                if ProcessInfo.processInfo.arguments.contains("-AMR-slowmo") {
+                    // DEBUG: run every animation on the key window at a quarter
+                    // speed. An OPEN is animated by the framework (only a
+                    // dismissal is dragged 1:1 by the finger), so this is the
+                    // only way to watch the open frame by frame. Inert unless
+                    // the flag is passed; combine with `-AMR-cycle` for an
+                    // unattended open/dismiss/open run.
+                    UIApplication.shared.connectedScenes
+                        .compactMap { $0 as? UIWindowScene }
+                        .first?.keyWindow?.layer.speed = 0.25
+                }
             }
             if self.contentView !== contentView {
                 self.contentView = contentView
@@ -812,8 +823,26 @@ final class PopupTransitionProgress: ObservableObject {
                 // still-opaque blur washes the bar's content out during the
                 // first half of the dismissal. Guarded so it is a no-op once
                 // the bar is already frontmost.
-                if chromeVisible, let sup = bar.superview, sup.subviews.last !== bar {
-                    sup.bringSubviewToFront(bar)
+                //
+                // The bar and the popover content view are window siblings, but
+                // they do not have to SHARE a parent (the liquid-glass layout
+                // puts the tab-bar container between them), so lifting the bar
+                // inside its own superview is not enough on its own: the bar's
+                // whole host must come to the front of the window as well. Both
+                // calls are no-ops once that view is already last.
+                if chromeVisible {
+                    if let sup = bar.superview, sup.subviews.last !== bar {
+                        sup.bringSubviewToFront(bar)
+                    }
+                    if let win = bar.window,
+                       let barHost = bar.superview,
+                       let stripHost = PopupTransitionProgress.shared.liveContentView?.superview,
+                       barHost !== stripHost,
+                       barHost.superview === win,
+                       stripHost.superview === win,
+                       win.subviews.last !== barHost {
+                        win.bringSubviewToFront(barHost)
+                    }
                 }
                 // The bar now parks IN VIEW at the top while open (framework
                 // patch): an alpha-0 bar must not eat touches meant for the
@@ -954,13 +983,17 @@ final class PopupTransitionProgress: ObservableObject {
 final class SharedGlassController {
     static let shared = SharedGlassController()
 
+    /// The glass CONTAINER — `UIVisualEffectView(effect: UIGlassContainerEffect())`.
+    /// Liquid Glass is meant to live inside one: the container owns the shared
+    /// sampling region and blends the glass shapes inside it (Apple, WWDC25
+    /// "Build a UIKit app with the new design": configure a UIVisualEffectView
+    /// with a UIGlassContainerEffect and add your glass views as subviews).
     private var container: UIView?
+    /// The ONE glass surface. Its own frame and corner radius ARE the morph.
     private var effectView: UIVisualEffectView?
-    private var maskLayer: CAShapeLayer?
     private var capsuleFrame: CGRect = .zero
 
-    /// The WINDOW rect the silhouette is expressed in. Distinct from
-    /// `holder.bounds` now that the holder is oversized (see begin()).
+    /// The WINDOW rect the shape is expressed in.
     private var screenRect: CGRect = .zero
 
     private init() {}
@@ -1009,63 +1042,38 @@ final class SharedGlassController {
         // was skipped or interrupted.
         clearMasks()
 
-        let effect = UIVisualEffectView(effect: UIGlassEffect())
-        effect.isUserInteractionEnabled = false
-        // OVERSIZED on purpose. The holder lives inside the popup content
-        // view, so its origin rides the sheet and its own bounds only reach
-        // from the sheet's top DOWNWARD. The silhouette can legitimately
-        // extend ABOVE the sheet top (the containment union does exactly that
-        // so the album art always fits), and anything outside the holder's
-        // bounds cannot draw — the glass would be missing precisely where the
-        // art pokes above the box. A window-sized holder centred on the
-        // window covers every position the box can take; the mask keeps the
-        // visible part exact.
-        let wb = window.bounds
-        let holder = UIView(frame: CGRect(x: wb.minX - wb.width,
-                                          y: wb.minY - wb.height,
-                                          width: wb.width * 3,
-                                          height: wb.height * 3))
-        screenRect = wb
-        holder.isUserInteractionEnabled = false
-        effect.frame = holder.bounds
-        holder.addSubview(effect)
+        screenRect = window.bounds
 
-        let mask = CAShapeLayer()
-        holder.layer.mask = mask
-        maskLayer = mask
+        // The container is the size of the window; the glass inside it is the
+        // moving box. No oversized holder and no mask: the glass's own frame IS
+        // the silhouette, so nothing has to be translated between window and
+        // holder space (the mask path did, and drifted whenever the model frame
+        // and the presentation frame disagreed mid-flight).
+        let containerEffect = UIVisualEffectView(effect: UIGlassContainerEffect())
+        containerEffect.frame = window.bounds
+        containerEffect.isUserInteractionEnabled = false
+        containerEffect.clipsToBounds = true
 
-        // Round 16 (trace-proven): the holder was exchangeSubview'd to
-        // z-index 1 from the BOTTOM — under the app root, invisible
-        // ("glass doesn't transition at all"). Geometry-only UIKit rule:
-        // insert DIRECTLY BELOW the strip (glass → blur → NP UI, spec Q21).
-        // Z-order (owner: "when opening, the liquid glass is over the
-        // background blur and album art"): the holder MUST sit BELOW the
-        // strip — that is where the backdrop blur and the NP UI live. Insert
-        // into the strip's OWN superview at the strip's index, which is
-        // correct regardless of window identity. The old code only did that
-        // when `strip.window === window`, and otherwise fell through to
-        // `window.addSubview(holder)` — which stacked the glass ON TOP of the
-        // blur and the artwork.
-        // Z-order (owner: "the liquid glass is above background blur" — wrong;
-        // the spec stack is glass → blur → UI): the pane must sit IMMEDIATELY
-        // BEHIND the backdrop, as a SIBLING of the backdrop host, never inside
-        // it (see backdropAnchor). Falls back to just below the strip.
-        if let anchor = backdropAnchor(),
-           let host = anchor.superview,
-           let idx = host.subviews.firstIndex(of: anchor) {
-            host.insertSubview(holder, at: idx)
-        } else if let strip = PopupTransitionProgress.shared.liveContentView,
-                  let host = strip.superview,
-                  let idx = host.subviews.firstIndex(of: strip) {
-            host.insertSubview(holder, at: idx)
-        } else if let strip = PopupTransitionProgress.shared.liveContentView,
-                  strip.window === window {
-            window.insertSubview(holder, belowSubview: strip)
+        let glass = UIVisualEffectView(effect: UIGlassEffect())
+        glass.isUserInteractionEnabled = false
+        glass.clipsToBounds = true
+        glass.layer.cornerCurve = .continuous
+        containerEffect.contentView.addSubview(glass)
+
+        // Z-ORDER (owner: glass → bar contents → background blur → NP UI): the
+        // glass sits directly BELOW the popup content view, which is where the
+        // blur and the NP UI live. The bar is a sibling of the strip, so the
+        // driver decides whether it rides above (open) or is lifted over the
+        // strip (dismissal).
+        if let strip = PopupTransitionProgress.shared.liveContentView,
+           let host = strip.superview,
+           let idx = host.subviews.firstIndex(of: strip) {
+            host.insertSubview(containerEffect, at: idx)
         } else {
-            window.addSubview(holder)
+            window.addSubview(containerEffect)
         }
-        container = holder
-        effectView = effect
+        container = containerEffect
+        effectView = glass
         apply(progress: progress,
               dismissing: PopupTransitionProgress.shared.isDismissing,
               sheetTop: currentSheetTop())
@@ -1075,8 +1083,8 @@ final class SharedGlassController {
     }
 
     func apply(progress p: CGFloat, dismissing: Bool, sheetTop: CGFloat) {
-        guard let holder = container, let mask = maskLayer else { return }
-        let screen = screenRect.isEmpty ? holder.bounds : screenRect
+        guard container != nil else { return }
+        let screen = screenRect.isEmpty ? (container?.bounds ?? UIScreen.main.bounds) : screenRect
 
         // Round 17 (owner report: "glass behaving weirdly when swiping
         // down"): the old mask lerped against an ABSTRACT capsule target —
@@ -1141,28 +1149,22 @@ final class SharedGlassController {
         // Runs here (after the morph has positioned the art this tick) so the
         // clamp wins for the frame.
         ArtMorphController.shared.contain(inside: rect, inset: GlassMorph.containerRim)
-        mask.frame = holder.bounds
-        // COORDINATE SPACE (root cause of "the glass exists but disappears
-        // because it's too far down and gets cropped out"): the holder now
-        // lives INSIDE the popup content view — so it is correctly z-ordered
-        // behind the backdrop — which means the holder's own space MOVES with
-        // the sheet, while `rect` above is computed in WINDOW coordinates.
-        // Feeding window coordinates straight into the holder's mask drew the
-        // pane at the content view's own offset (hundreds of points too low)
-        // and then clipped it away. `applyShapeClip` already converts per
-        // target view; the holder's own mask must convert too.
-        let localRect = holder.convert(rect, from: nil)
-        // Clamp the radius to the ACTUAL (possibly unioned) rect's half
-        // dimensions — a 48pt-tall capsule cap invalid radii → invisible path.
-        let maxRadius = max(min(localRect.height, localRect.width) / 2, 0.5)
-        mask.path = UIBezierPath(roundedRect: localRect,
-                                 cornerRadius: min(radius, maxRadius)).cgPath
-        // The WHOLE Now Playing surface — background blur AND every UI
-        // element — is clipped to the glass's rectangle for the flight, so the
-        // view genuinely geometries into the bar capsule (owner: "the ui
-        // elements of now playing aren't clipped to glass") and the blur
-        // MATCHES THE GLASS W/H with SQUARE corners (owner round 25).
-        applyShapeClip(rect: rect)
+        // THE GLASS IS ITS OWN SHAPE. One glass view whose frame IS the
+        // morphing box, inside the glass container: the system samples and
+        // blends around the real geometry, so the liquid-glass edge, the
+        // corner lensing and the highlights all follow the shape. A mask path
+        // over a window-sized snapshot could never do that — it only clipped a
+        // rectangle that the glass had already drawn.
+        let maxRadius = max(min(rect.height, rect.width) / 2, 0.5)
+        effectView?.frame = rect
+        effectView?.layer.cornerRadius = min(radius, maxRadius)
+        // THE ONE CROP of the Now Playing surface (the backdrop blur and every
+        // UI element live inside the popup content view). SQUARE on the way up
+        // — owner round 25: "the background blur is supposed to have square
+        // corners, not rounded. it's still supposed to match w/h of glass" —
+        // and the GLASS'S OWN RADIUS on the way down (owner: the dismissal's
+        // corners must be round, and the blur must stay cropped to the glass).
+        applyShapeClip(rect: rect, radius: dismissing ? radius : 0)
     }
 
     /// The backdrop blur (a Metal MTKView) living inside the popup content
@@ -1183,67 +1185,59 @@ final class SharedGlassController {
         return blurView
     }
 
-    /// THE GLASS IS THE CROP (owner, round 24: "we want glass to be the crop.
-    /// whatever crops background blur needs to go and be replaced with glass").
-    /// SQUARE (owner, round 25: "when clicking, the background blur is supposed
-    /// to have square corners, not rounded. it's still supposed to match w/h of
-    /// glass but the corners are square, and the background blur is over the
-    /// glass").
-    ///
-    /// ONE silhouette clips the WHOLE Now Playing surface: the backdrop blur
-    /// AND every UI element live inside the popup content view, so masking that
-    /// one view is a single shape across all of them — no element can be
-    /// half-in, half-out, and the blur is exactly the GLASS'S WIDTH AND HEIGHT.
-    /// Its corners are SQUARE: the liquid glass keeps the morphing radius (its
-    /// own mask, and it is composited BELOW this surface), so the blur fills
-    /// square over the glass's rounded corners — the shape the user reads is
-    /// the blur's, while the glass still rounds behind it.
-    ///
-    /// There is deliberately no second crop of the blur: cropping it separately
-    /// (a `containerRim`-inset mask on its own ancestor, plus a `.clipShape` on
-    /// the SwiftUI backdrop) gave the same surface two shapes that could
-    /// disagree about size mid-flight.
-    private func applyShapeClip(rect: CGRect) {
-        if let cv = PopupTransitionProgress.shared.liveContentView {
-            applyMask(to: cv, layer: &contentMask, rect: rect, radius: 0)
-        }
-    }
-
-    private func applyMask(to view: UIView, layer: inout CAShapeLayer?,
-                           rect: CGRect, radius: CGFloat) {
+    /// THE ONE CROP of the popover content — the glass's own rectangle, and
+    /// the glass's own radius on a dismissal (square on an open). It is
+    /// deliberately ALONE: the framework also rounds the strip on every layout
+    /// pass (`ln_amrSetGlassCornerRadius`, fed a radius derived from the
+    /// framework's own percent), and two crops of one surface driven by two
+    /// different progress values is exactly what made the blur disagree with
+    /// the glass. This mask takes the SAME rect and radius the glass view was
+    /// just given, converted into the content view's presentation-correct local
+    /// space, so the two cannot diverge.
+    private func applyShapeClip(rect: CGRect, radius: CGFloat) {
+        guard let cv = PopupTransitionProgress.shared.liveContentView else { return }
         let mask: CAShapeLayer
-        if let existing = layer, existing.superlayer != nil {
+        if let existing = contentMask, existing.superlayer != nil {
             mask = existing
         } else {
             let m = CAShapeLayer()
-            view.layer.mask = m
-            layer = m
+            cv.layer.mask = m
+            contentMask = m
             mask = m
         }
-        mask.frame = view.bounds
-        let local = view.convert(rect, from: nil)
+        mask.frame = cv.bounds
+        let local = localRect(rect, in: cv)
         let maxR = max(min(local.width, local.height) / 2, 0.5)
         mask.path = UIBezierPath(roundedRect: local,
                                  cornerRadius: min(radius, maxR)).cgPath
     }
 
-    /// Detach every silhouette mask WITHOUT touching the pane. Called
-    /// defensively whenever the popup is at rest: a fast swipe can outrun the
-    /// driver (the snap filter reads a >0.45 delta as a framework resync and
-    /// skips the flight), so `end()` may never run — and the stale
-    /// content-view mask then clips the WHOLE Now Playing surface away on the
-    /// next flight. Only the window-level art overlay survives that clip,
-    /// which is exactly the owner's "everything but the album art is
-    /// disappearing".
+    /// A WINDOW rect expressed in `view`'s own coordinates, using the view's
+    /// PRESENTATION position. `view.convert(_:from:)` resolves through the
+    /// MODEL frame — and during a flight that is the animation's DESTINATION:
+    /// the framework snaps the model and sweeps the presentation layer. A rect
+    /// measured from the on-screen strip was therefore placed wherever the
+    /// model frame had already jumped to, which is what put the crop somewhere
+    /// other than the glass.
+    private func localRect(_ rect: CGRect, in view: UIView) -> CGRect {
+        let model = view.frame
+        let presented = view.layer.presentation()?.frame ?? model
+        let shift = CGPoint(x: model.minX - presented.minX,
+                            y: model.minY - presented.minY)
+        return view.convert(rect.offsetBy(dx: shift.x, dy: shift.y), from: nil)
+    }
+
+    /// Detach the content mask. Called defensively whenever the popup is at
+    /// rest: a fast swipe can outrun the driver (the snap filter reads a >0.45
+    /// delta as a framework resync and skips the flight), so `end()` may never
+    /// run — and the stale mask then clips the WHOLE Now Playing surface away
+    /// on the next flight.
     func clearMasks() {
-        blurView?.layer.mask = nil
         PopupTransitionProgress.shared.liveContentView?.layer.mask = nil
         contentMask = nil
     }
 
     func end() {
-        blurView?.layer.mask = nil
-        blurView?.layer.transform = CATransform3DIdentity
         if let cv = PopupTransitionProgress.shared.liveContentView {
             cv.layer.mask = nil
         }
@@ -1251,7 +1245,6 @@ final class SharedGlassController {
         container?.removeFromSuperview()
         container = nil
         effectView = nil
-        maskLayer = nil
     }
 
     /// The ancestor of the blur that is a DIRECT child of the popup content
@@ -1303,8 +1296,8 @@ final class SharedGlassController {
         return cv.layer.presentation()?.frame.minY ?? cv.frame.minY
     }
 
-    /// DEBUG (-AMR-capture): the live glass silhouette rect (window coords).
-    var debugMaskRect: CGRect? { maskLayer?.path?.boundingBox }
+    /// DEBUG (-AMR-capture): the live glass rect (window coords).
+    var debugMaskRect: CGRect? { effectView?.frame }
 }
 
 /// The album-art morph: a window-level image view carrying the artwork
@@ -1433,16 +1426,19 @@ final class ArtMorphController {
         guard let v = overlay, !box.isEmpty, v.frame.width > 0, v.frame.height > 0 else { return }
         let allowed = box.insetBy(dx: inset, dy: inset)
         guard allowed.width > 1, allowed.height > 1 else { return }
-        var f = v.frame
-        if f.width <= allowed.width {
-            if f.minX < allowed.minX { f.origin.x = allowed.minX }
-            else if f.maxX > allowed.maxX { f.origin.x = allowed.maxX - f.width }
-        }
-        if f.height <= allowed.height {
-            if f.minY < allowed.minY { f.origin.y = allowed.minY }
-            else if f.maxY > allowed.maxY { f.origin.y = allowed.maxY - f.height }
-        }
-        if f != v.frame { v.frame = f }
+        // CENTRE clamp, never a frame clamp. Constraining the four EDGES turns
+        // itself on and off as the box crosses the art's own size — the art was
+        // pinned for a frame and then released, which is the "it bounces out
+        // instead of smoothly moving out" the owner reported. Clamping the
+        // CENTRE is continuous: the allowed centre range collapses to a single
+        // point when the box is smaller than the art, so the art slides out of
+        // the way as the box shrinks and slides back as it grows.
+        var c = CGPoint(x: v.frame.midX, y: v.frame.midY)
+        let xRange = allowed.insetBy(dx: v.frame.width / 2, dy: 0)
+        let yRange = allowed.insetBy(dx: 0, dy: v.frame.height / 2)
+        c.x = xRange.width >= 0 ? min(max(c.x, xRange.minX), xRange.maxX) : allowed.midX
+        c.y = yRange.height >= 0 ? min(max(c.y, yRange.minY), yRange.maxY) : allowed.midY
+        if c != v.center { v.center = c }
     }
 
     func endMorph() {
