@@ -90,11 +90,16 @@ enum GlassMorph {
     static let dismissOvershoot: CGFloat = 16
     static let dismissOvershootTail: CGFloat = 0.30
 
-    /// How far the blur is held INSIDE the glass while morphing. The glass is
-    /// the container (owner: "the background blur must be cropped/contained
-    /// inside the liquid glass"); with both at the same rect the blur covered
-    /// the glass exactly and the result read as "0 glass". Zero at both ends
-    /// (they coincide at rest — no seam), peak mid-flight.
+    /// The inset the carried artwork keeps inside the glass box. The art rides
+    /// its own trajectory and can drift past the box's edge mid-flight, so the
+    /// containment clamp (ArtMorphController.contain) pulls it back by this
+    /// much and it always stays inside the ONE glass silhouette.
+    ///
+    /// Round 24: this no longer insets the backdrop blur. The blur used to be
+    /// cropped a second time with this rim so a ring of glass showed around it;
+    /// two crops of the same surface let the glass and the blur disagree about
+    /// size and radius mid-flight. The glass silhouette is now the single crop
+    /// (see SharedGlassController.applyShapeClip).
     static let containerRim: CGFloat = 8
 
     /// The moving box must ALWAYS be big enough for the album art to fit
@@ -764,28 +769,41 @@ final class PopupTransitionProgress: ObservableObject {
             // fade (Q15/Q31) — hidden until then so the strip never
             // "collapses" into a bar that isn't there yet.
             if let bar = barViewProvider?() {
+                // ROUND 25 (owner spec): the bar's contents are part of the
+                // OPEN stack too — glass → bar contents → background blur →
+                // NP UI. "The music bar should hang at the top of the glass
+                // shape when clicking": the framework couples the strip's top
+                // edge to the bar's top, so the bar rides the GLASS'S top edge
+                // on the way up exactly as it rides the blur's top edge down on
+                // the way back.
                 let chromeVisible: Bool
-                if !transitioning {
-                    // Round 8 (Q6): during the OPEN flight the bar does NOT
-                    // ride visible — it vanishes to 0 opacity at the gesture
-                    // moment and teleports to the top resting place. The
-                    // announce flips artInFlight a frame before the band,
-                    // so an open already in flight hides here too.
-                    chromeVisible = p < 0.02 && !(artInFlight && !isDismissing)
+                if artInFlight || transitioning {
+                    // Dismissal (Q15/Q31): the bar UI appears IMMEDIATELY, no
+                    // fade, at ¼ of the dismissal, then rides down to the dock.
+                    // p counts DOWN during dismissal — ¼ elapsed = p 0.75. Open
+                    // (round 25): visible for the whole ride up.
+                    chromeVisible = isDismissing ? (progress <= 0.75) : true
                 } else {
-                    // Q15/Q31: during dismissal the bar UI appears IMMEDIATELY,
-                    // no fade, at ¼ of the dismissal, then rides the blur's top
-                    // edge down to the dock. p counts DOWN during dismissal —
-                    // ¼ elapsed = p 0.75. (The old >= 0.75 showed the bar for
-                    // the FIRST quarter then hid it mid-flight — device log:
-                    // "chrome visible p=0.96 … chrome hidden p=0.71".)
-                    chromeVisible = isDismissing && progress <= 0.75
+                    // Rest: only the docked (closed) bar has chrome; the bar
+                    // parked at the top while open stays at 0.
+                    chromeVisible = p < 0.02
                 }
                 if debugLogging, chromeVisible != lastChromeVisible {
                     lastChromeVisible = chromeVisible
                     PopupTransitionProgress.flog("TR chrome \(chromeVisible ? "visible" : "hidden") p=\(String(format: "%.2f", progress)) dismissing=\(isDismissing)")
                 }
-                let target: CGFloat = chromeVisible ? 1 : 0
+                // OPEN hand-off (round 25): the background blur ramps in from
+                // halfway up, so the bar's contents are handed over to it as it
+                // arrives — the bar's opacity is that ramp inverted. The bar
+                // and the blur live in different view layers, so matching the
+                // two opacities is how the "background blur over the music bar
+                // contents" stack is delivered. Dismissal is untouched: there
+                // the bar must stay fully legible over the still-opaque blur
+                // (Q15/Q16).
+                var target: CGFloat = chromeVisible ? 1 : 0
+                if chromeVisible, !isDismissing {
+                    target *= 1 - ChoreographedBackdrop.openBlurOpacity(progress)
+                }
                 if abs(bar.alpha - target) > 0.01 { bar.alpha = target }
                 // Z-order (owner: "the music bar is below background blur"):
                 // the backdrop blur lives INSIDE the popup content view, which
@@ -1140,18 +1158,17 @@ final class SharedGlassController {
         mask.path = UIBezierPath(roundedRect: localRect,
                                  cornerRadius: min(radius, maxRadius)).cgPath
         // The WHOLE Now Playing surface — background blur AND every UI
-        // element — is clipped to the liquid glass silhouette for the flight,
-        // so the view genuinely geometries into the bar capsule (owner: "the
-        // ui elements of now playing aren't clipped to glass").
-        applyShapeClip(rect: rect, radius: min(radius, maxRadius), shaped: shaped)
+        // element — is clipped to the glass's rectangle for the flight, so the
+        // view genuinely geometries into the bar capsule (owner: "the ui
+        // elements of now playing aren't clipped to glass") and the blur
+        // MATCHES THE GLASS W/H with SQUARE corners (owner round 25).
+        applyShapeClip(rect: rect)
     }
 
     /// The backdrop blur (a Metal MTKView) living inside the popup content
     /// view. Found by walking the subtree (class-name check keeps MetalKit
     /// out of this file's imports).
     private weak var blurView: UIView?
-    private weak var blurMaskedView: UIView?
-    private var blurMask: CAShapeLayer?
     private var contentMask: CAShapeLayer?
 
     private func backdropBlurView() -> UIView? {
@@ -1166,34 +1183,29 @@ final class SharedGlassController {
         return blurView
     }
 
-    /// Same silhouette on both the blur and the content view. The radius is
-    /// the SAME interpolated value everywhere (no discrete flips, no snap at
-    /// the end): the old `progress > 0.995 ? 40 : 0` on the backdrop snapped
-    /// the corners in the final frame.
-    private func applyShapeClip(rect: CGRect, radius: CGFloat, shaped: CGFloat) {
-        if let blur = backdropBlurView() {
-            // Crop the blur to the glass silhouette. A CA mask on the
-            // Metal-backed blur layer itself is NOT composited — it was
-            // ignored, the blur stayed at its full uncropped size and the
-            // owner saw a glass whose SIZE did not match the blur ("it just
-            // doesnt match the size of the background blur"). Ordinary
-            // UIViews composite their mask fine, so mask the blur's ancestor
-            // and let it clip the Metal subview with it.
-            let rim = GlassMorph.containerRim * min(max(shaped, 0), 1)
-                * min(max(1 - shaped, 0), 1) * 4
-            let target = blur.superview ?? blur
-            if let prev = blurMaskedView, prev !== target {
-                prev.layer.mask = nil
-                blurMask = nil
-            }
-            blurMaskedView = target
-            blur.layer.mask = nil
-            blur.layer.transform = CATransform3DIdentity
-            applyMask(to: target, layer: &blurMask,
-                      rect: rect.insetBy(dx: rim, dy: rim), radius: radius)
-        }
+    /// THE GLASS IS THE CROP (owner, round 24: "we want glass to be the crop.
+    /// whatever crops background blur needs to go and be replaced with glass").
+    /// SQUARE (owner, round 25: "when clicking, the background blur is supposed
+    /// to have square corners, not rounded. it's still supposed to match w/h of
+    /// glass but the corners are square, and the background blur is over the
+    /// glass").
+    ///
+    /// ONE silhouette clips the WHOLE Now Playing surface: the backdrop blur
+    /// AND every UI element live inside the popup content view, so masking that
+    /// one view is a single shape across all of them — no element can be
+    /// half-in, half-out, and the blur is exactly the GLASS'S WIDTH AND HEIGHT.
+    /// Its corners are SQUARE: the liquid glass keeps the morphing radius (its
+    /// own mask, and it is composited BELOW this surface), so the blur fills
+    /// square over the glass's rounded corners — the shape the user reads is
+    /// the blur's, while the glass still rounds behind it.
+    ///
+    /// There is deliberately no second crop of the blur: cropping it separately
+    /// (a `containerRim`-inset mask on its own ancestor, plus a `.clipShape` on
+    /// the SwiftUI backdrop) gave the same surface two shapes that could
+    /// disagree about size mid-flight.
+    private func applyShapeClip(rect: CGRect) {
         if let cv = PopupTransitionProgress.shared.liveContentView {
-            applyMask(to: cv, layer: &contentMask, rect: rect, radius: radius)
+            applyMask(to: cv, layer: &contentMask, rect: rect, radius: 0)
         }
     }
 
@@ -1225,9 +1237,6 @@ final class SharedGlassController {
     /// disappearing".
     func clearMasks() {
         blurView?.layer.mask = nil
-        blurMaskedView?.layer.mask = nil
-        blurMaskedView = nil
-        blurMask = nil
         PopupTransitionProgress.shared.liveContentView?.layer.mask = nil
         contentMask = nil
     }
@@ -1235,9 +1244,6 @@ final class SharedGlassController {
     func end() {
         blurView?.layer.mask = nil
         blurView?.layer.transform = CATransform3DIdentity
-        blurMaskedView?.layer.mask = nil
-        blurMaskedView = nil
-        blurMask = nil
         if let cv = PopupTransitionProgress.shared.liveContentView {
             cv.layer.mask = nil
         }
@@ -1529,12 +1535,15 @@ extension View {
     }
 }
 
-/// The Now Playing backdrop — the "background blur" of the spec: one
-/// continuous ease-in (p² — ≈25% at the halfway estimate, 100% at fullscreen,
-/// symmetric on the way down — Q36/37). It rides INSIDE the popup content
-/// view, so it moves exactly with the connected NP UI (Q7/Q11/Q14) and its
-/// square edges are clipped invisibly by the surface geometry; at fullscreen
-/// it covers the whole screen and STAYS as the background (Q12/Q34).
+/// The Now Playing backdrop — the "background blur" of the spec. It rides
+/// INSIDE the popup content view, so it moves exactly with the connected NP UI
+/// (Q7/Q11/Q14) and its square edges are clipped by the shared surface
+/// geometry (SQUARE — owner round 25); at fullscreen it covers the whole screen
+/// and STAYS as the background (Q12/Q34).
+///
+/// OPEN (owner round 25): "when clicking/swiping up to enter, the background
+/// blur should go 0% opacity to 100% opacity starting at 50% up" — the blur is
+/// absent for the first half of the open and ramps in over the second half.
 struct ChoreographedBackdrop: View {
     let artworkURL: URL?
     let fallbackName: String
@@ -1556,17 +1565,17 @@ struct ChoreographedBackdrop: View {
             .frame(width: UIScreen.main.bounds.width + 80,
                    height: UIScreen.main.bounds.height + 80)
             .ignoresSafeArea()
-            // Spec curve (Q36/Q37 + dismissal section): OPEN is one
-            // continuous ease-in p² (≈25% at halfway, 100% at fullscreen).
-            // DISMISS is 100→75% over the first half, 75→0% over the second
-            // — one continuous piecewise easing that hits 0 exactly when
-            // dismissal finishes. The old single p² collapsed in the first
-            // third of a dismissal and then held 0 — it read as "the blur
-            // never fades, it just leaves".
+            // OPEN (round 25): 0% until half way up, then one continuous ramp
+            // to 100% at fullscreen (see openBlurOpacity). DISMISS is 100→75%
+            // over the first half, 75→0% over the second — one continuous
+            // piecewise easing that hits 0 exactly when dismissal finishes.
+            // The old single p² collapsed in the first third of a dismissal
+            // and then held 0 — it read as "the blur never fades, it just
+            // leaves".
             .opacity(max(0.0001,
                          transition.isDismissing
                              ? Self.dismissBlurOpacity(transition.progress)
-                             : transition.progress * transition.progress))
+                             : Self.openBlurOpacity(transition.progress)))
             // SPEC Q8 (audit fix): the blur is ALWAYS SQUARE while visibly
             // transitioning — the round-12 shared-radius clip rounded it at
             // every progress, which is exactly the "blur rounded as if masked
@@ -1574,13 +1583,23 @@ struct ChoreographedBackdrop: View {
             // rounded fullscreen state INVISIBLY (Q34): at open rest the
             // rounding matches the screen-concentric corners and cannot be
             // seen. Square (0) during flight, 40 at fullscreen rest.
-            // Corner radius is owned by the shared silhouette mask in
-            // SharedGlassController (smoothly interpolated). It used to be a
-            // discrete `progress > 0.995 ? 40 : 0` here, which snapped the
-            // corners in the final frame.
-            .clipShape(RoundedRectangle(cornerRadius: GlassMorph.radius(transition.progress,
-                                                                       dismissing: transition.isDismissing),
-                                        style: .continuous))
+            // NO crop here any more (round 24): the crop is the GLASS.
+            // SharedGlassController masks the popup content view — which holds
+            // this backdrop AND every UI element — to the one glass
+            // silhouette, so the blur can never disagree with the glass about
+            // size or radius. Clipping here as well was a second, independently
+            // interpolated shape approximating the glass.
+    }
+
+    /// Owner spec (round 25): "when clicking/swiping up to enter, the
+    /// background blur should go 0% opacity to 100% opacity starting at 50%
+    /// up". The blur is OFF for the first half of the open and ramps in over
+    /// the second half — 0 at exactly the halfway point, 100% at fullscreen.
+    /// (The old p² was already ≈25% opaque half way up, so the blur washed over
+    /// the glass almost from the start instead of arriving with it.)
+    static func openBlurOpacity(_ p: CGFloat) -> CGFloat {
+        guard p > 0.5 else { return 0 }
+        return min((p - 0.5) / 0.5, 1)
     }
 
     /// Owner estimate (Q36): dismissal 100→75% over the first half, 75→0%
