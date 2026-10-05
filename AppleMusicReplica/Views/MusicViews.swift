@@ -12,26 +12,66 @@ struct LocalAlbumView: View {
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var pendingAdd: PendingPlaylistAdd?
 
+    @ObservedObject private var library = MediaLibrary.shared
+
     var body: some View {
-        let tracks = album.tracks
-        let display = AlbumPresentation.makeAlbum(title: album.title,
-                                                  artists: album.artistName,
-                                                  artworkURL: album.artworkURL,
-                                                  tracks: tracks)
+        // SORT FIX: canonical album order (disc → track# → title). Without
+        // this, rows followed the SCANNER's file enumeration — a fully-tagged
+        // album like I AM MUSIC showed its tagged numbers scrambled. The
+        // sorted array feeds BOTH the display album AND playback, so row
+        // taps / Play Next / shuffle all follow the displayed order.
+        let tracks = AlbumPresentation.canonicalOrder(album.tracks)
+        // Duplicate copies are computed per render from the LIVE library —
+        // not `album` — so the menu reflects the library as it is now (e.g.
+        // the other copy still exists after an earlier archive lands).
+        let duplicateMap = library.duplicateCopies(in: library.albums)
+        let display = AlbumPresentation
+            .makeAlbum(title: album.title,
+                       artists: album.artistName,
+                       artworkURL: album.artworkURL,
+                       tracks: tracks)
+            // The yellow row badge comes from the same live map.
+            .markingDuplicates(Set(duplicateMap.keys))
         AlbumDetailView(
             album: display,
             onPlay: { start(tracks, shuffled: false) },
             onShuffle: { start(tracks, shuffled: true) },
             onSelectSong: { index in playAt(tracks, index) },
             menuActions: [
+                // MENU OVERHAUL: Apple's album 3-dot menu shape — Play Next
+                // queue insertion (after the playing track, falling back to
+                // starting the album when nothing plays), then the playlist/
+                // share strip. Play and Shuffle stay on the header buttons
+                // (onPlay/onShuffle). No Play Last — the owner removed it.
+                AlbumMenuAction(title: "Play Next",
+                                systemImage: "text.line.first.and.arrowtriangle.forward") {
+                    player.playNext(tracks)
+                },
                 AlbumMenuAction(title: "Add to Playlist…",
                                 systemImage: "text.badge.plus") {
                     pendingAdd = PendingPlaylistAdd(items: tracks)
+                },
+                AlbumMenuAction(title: "Share Album",
+                                systemImage: "square.and.arrow.up") {
+                    // No vendor link exists for a local album — share a text
+                    // card: title/artist plus the FULL tracklist in the
+                    // album's canonical play order (owner request).
+                    ShareKit.present([shareText(for: display)])
                 }
             ],
             onAddSongToPlaylist: { song in
                 guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
                 pendingAdd = PendingPlaylistAdd(items: [track])
+            },
+            onArchiveSong: { song in archive(song, in: tracks) },
+            duplicateCopies: { song in
+                (duplicateMap[song.sourceID ?? ""] ?? []).map {
+                    AlbumDetailView.SongDuplicate(sourceID: $0.sourceID,
+                                                  albumTitle: $0.albumTitle)
+                }
+            },
+            onArchiveDuplicate: { sourceID in
+                archiveCopy(withID: sourceID)
             }
         )
         .sheet(item: $pendingAdd) { add in
@@ -39,11 +79,47 @@ struct LocalAlbumView: View {
         }
     }
 
+    /// Swipe-delete target: moves the song's file into Documents/Archive and
+    /// rescans the library (the row hides at once; the rescan lands after).
+    /// Non-file tracks (streams) can't move — returns false to keep the row.
+    private func archive(_ song: Song, in tracks: [MediaItem]) -> Bool {
+        archiveCopy(withID: song.sourceID, fallbackTracks: tracks)
+    }
+
+    /// Moves the file of the track with backend id `sourceID` into
+    /// Documents/Archive and rescans. Looks the id up in the LIVE library —
+    /// for the duplicate actions that is the OTHER album's copy, not a row
+    /// of this screen — falling back to this album's tracks (the swipe path).
+    /// Non-file tracks (streams) can't move; false keeps the row.
+    private func archiveCopy(withID sourceID: String?,
+                             fallbackTracks tracks: [MediaItem]? = nil) -> Bool {
+        guard let sourceID else { return false }
+        let track = MediaLibrary.shared.albums
+            .flatMap(\.tracks)
+            .first { $0.id == sourceID }
+            ?? tracks?.first { $0.id == sourceID }
+        guard let track,
+              case .localFile(let fileURL) = track.source,
+              (try? LibraryScanner.archiveFile(at: fileURL)) != nil else { return false }
+        Task { await MediaLibrary.shared.refresh() }
+        return true
+    }
+
     private func start(_ tracks: [MediaItem], shuffled: Bool) {
         guard !tracks.isEmpty else { return }
         if shuffled && !player.isShuffled { player.toggleShuffle() }
         let first = shuffled ? Int.random(in: 0..<tracks.count) : 0
         Task { try? await player.play(tracks[first], queue: tracks) }
+    }
+
+    /// Share card: "Title — Artist" plus the FULL numbered tracklist in the
+    /// album's canonical play order — the owner wants the whole album text,
+    /// not just the title line.
+    private func shareText(for album: Album) -> String {
+        let list = album.songs.enumerated()
+            .map { "\($0.offset + 1). \($0.element.title)" }
+            .joined(separator: "\n")
+        return "\(album.title) — \(album.artists)\n\n\(list)"
     }
 
     private func playAt(_ tracks: [MediaItem], _ index: Int) {
@@ -57,6 +133,14 @@ struct LocalAlbumView: View {
 struct ArtworkView: View {
     let url: URL?
     let size: CGFloat
+    /// Corner-radius override. Defaults to the proportional `size * 0.04`
+    /// (Apple's continuous-corner ratio); library grid tiles pass an explicit
+    /// value because the trace measures ~1pt rounder than the ratio at 169pt.
+    var cornerRadius: CGFloat? = nil
+    /// Circle crop (artist rows) instead of the rounded rect.
+    var circular: Bool = false
+
+    private var radius: CGFloat { cornerRadius ?? size * 0.04 }
 
     /// Cached UIImage per file path so a rendered cover isn't re-read from
     /// disk on every SwiftUI recompute (a fresh scan writes the file right
@@ -106,7 +190,8 @@ struct ArtworkView: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.04))
+        .clipShape(circular ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: radius)))
+        .overlay(artworkHairline)
         // First-scan case: the cover file may be written a moment after this
         // row first renders (a growing scan). Re-check so the art appears as
         // soon as it exists rather than leaving the placeholder.
@@ -125,9 +210,30 @@ struct ArtworkView: View {
         .id(url)
     }
 
+    /// Inside 1 px hairline matching the Search genre grid: rounded-rect or
+    /// circular to follow the clip.
+    @ViewBuilder
+    private var artworkHairline: some View {
+        if circular {
+            Circle()
+                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
+                .padding(1.0 / 6.0)
+        } else {
+            RoundedRectangle(cornerRadius: max(0, radius - 1.0 / 6.0))
+                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
+                .padding(1.0 / 6.0)
+        }
+    }
+
     private var placeholder: some View {
-        RoundedRectangle(cornerRadius: size * 0.04)
-            .fill(Palette.controlBackground)
+        Group {
+            if circular {
+                Circle().fill(Palette.controlBackground)
+            } else {
+                RoundedRectangle(cornerRadius: radius)
+                    .fill(Palette.controlBackground)
+            }
+        }
             .overlay(Image(systemName: "music.note")
                 .font(.system(size: size * 0.3))
                 .foregroundStyle(.white.opacity(0.4)))
@@ -155,6 +261,44 @@ enum ArtworkLoader {
         return image
     }
 
+    /// Popup-bar art: the raw cover baked to a 90px square with the traced
+    /// music-bar treatment, because the bar's image view is
+    /// framework-rendered and can't take a SwiftUI overlay. Reference is the
+    /// trace's 88-unit art (rx16, 1-unit centered white-5% stroke), scaled to
+    /// px. If LNPopup's own clip radius eats the baked corners, shrink the
+    /// baked radius — device check, one number.
+    static func barImage(from url: URL?) async -> UIImage? {
+        guard let src = await uiImage(from: url) else { return nil }
+        let key = (url?.absoluteString ?? "") + ".bar90"
+        if let cached = cache[key] { return cached }
+        let px: CGFloat = 90
+        let radius = 16.0 / 88.0 * px
+        let line = 1.0 / 88.0 * px
+        var format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let baked = UIGraphicsImageRenderer(
+            size: CGSize(width: px, height: px), format: format
+        ).image { _ in
+            let full = CGRect(x: 0, y: 0, width: px, height: px)
+            let path = UIBezierPath(
+                roundedRect: full.insetBy(dx: line / 2, dy: line / 2),
+                cornerRadius: radius
+            )
+            path.addClip()
+            let s = src.size
+            guard s.width > 0, s.height > 0 else { return }
+            let m = max(px / s.width, px / s.height)
+            let w = s.width * m, h = s.height * m
+            src.draw(in: CGRect(x: (px - w) / 2, y: (px - h) / 2, width: w, height: h))
+            path.lineWidth = line
+            UIColor.white.withAlphaComponent(0.05).setStroke()
+            path.stroke()
+        }
+        cache[key] = baked
+        return baked
+    }
+
     /// Placeholder glyph used before artwork loads (SF Symbol as an image).
     static var notePlaceholder: UIImage {
         UIImage(systemName: "music.note")?.withTintColor(.white) ?? UIImage()
@@ -167,6 +311,10 @@ struct BackendSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var settings = LastFMSettings.shared
     @ObservedObject private var scrobbles = MusicBackend.shared.scrobbleService
+    @ObservedObject private var spotify = SpotifySettings.shared
+    @ObservedObject private var spotifyClient = SpotifyClient.shared
+    @ObservedObject private var mod = ModSettings.shared
+    @ObservedObject private var modelStore = StemModelStore.shared
 
     @State private var username = ""
     @State private var password = ""
@@ -196,6 +344,10 @@ struct BackendSettingsView: View {
                 }
 
                 databaseSection
+
+                spotifySection
+
+                modSettingsSection
 
                 artworkSection
 
@@ -260,6 +412,145 @@ struct BackendSettingsView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    // MARK: - Mod Settings → Karaoke (the spoti.pw feature hub)
+
+    /// The feature switches the owner asked for, in one place: karaoke
+    /// (on-device vocal separation), spatial voice, lock-screen lyrics,
+    /// artist logos — plus the model download and stem-cache management.
+    private var modSettingsSection: some View {
+        Section {
+            // OWNER REQUEST: every switch carries a one-line description of
+            // what it actually does, so the section is self-documenting.
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Karaoke", isOn: $mod.karaokeEnabled)
+                settingDescription("Split the playing song into vocals + instruments on this phone. Adds the mic button to the lyrics pane — works only on downloaded files.")
+            }
+            if mod.karaokeEnabled {
+                Picker("Separation", selection: $mod.karaokeTier) {
+                    Text("Basic (built-in)").tag("dsp")
+                    Text("AI model").tag("model")
+                }
+                .disabled(!StemModelStore.isConfigured && mod.karaokeTier == "model")
+                modelRow
+                VStack(alignment: .leading, spacing: 3) {
+                    Toggle("Spatial voice", isOn: $mod.spatialVoice)
+                    settingDescription("With AirPods, the vocals stay pinned in front of you while the instruments spread all around — turn your head and the voice stays put.")
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Toggle("Lock-screen lyrics", isOn: $mod.lockScreenLyrics)
+                    settingDescription("The current lyric line (and the next one) render onto the lock screen in place of the album art, switching as the song plays.")
+                }
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Artist logos", isOn: $mod.artistLogos)
+                settingDescription("Artist pages show the artist's official logo lettering instead of their plain name, when one exists.")
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Keep one animated cover", isOn: $mod.pinAnimatedArtwork)
+                settingDescription("Locks the animated lock-screen artwork to one album — other songs keep playing under it instead of swapping it out.")
+            }
+        } header: {
+            Text("Mod Settings")
+        } footer: {
+            Text("Karaoke separates vocals on-device — no audio ever leaves the phone. Basic separation works offline on any downloaded file; the AI model is a one-time ~470 MB download.")
+        }
+    }
+
+    /// The grey explanatory line under a Mod Settings toggle.
+    private func settingDescription(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var modelRow: some View {
+        if !StemModelStore.isConfigured {
+            Text("AI model: not yet available — Basic separation is active.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        } else {
+            switch modelStore.state {
+            case .notDownloaded:
+                Button("Download AI model (about 470 MB)") { modelStore.startDownload() }
+            case .downloading(let progress):
+                HStack(spacing: 10) {
+                    ProgressView(value: progress) { Text("\(Int(progress * 100))%") }
+                    Button("Cancel") { modelStore.cancelDownload() }
+                        .foregroundStyle(.red)
+                }
+            case .ready:
+                HStack {
+                    Label("AI model installed", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                    Spacer()
+                    Text(ByteCountFormatter.string(fromByteCount: modelStore.diskBytes, countStyle: .file))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Button("Delete", role: .destructive) { modelStore.deleteModel() }
+                }
+            case .failed(let reason):
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Download failed: \(reason)")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                    Button("Retry") { modelStore.startDownload() }
+                }
+            }
+            if StemSeparator.diskBytes > 0 {
+                HStack {
+                    Text("Separated stems")
+                    Spacer()
+                    Text(ByteCountFormatter.string(fromByteCount: StemSeparator.diskBytes, countStyle: .file))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Button("Clear", role: .destructive) {
+                        try? FileManager.default.removeItem(at: StemSeparator.stemsDirectory)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Spotify search ranking
+
+    /// Spotify is not a source and not a login — it only orders the catalog,
+    /// so this section is explicit about that. Nothing here can play or show a
+    /// track that the app's own providers cannot.
+    private var spotifySection: some View {
+        Section {
+            TextField("Client ID", text: $spotify.clientID)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            SecureField("Client Secret", text: $spotify.clientSecret)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            Toggle("Use Spotify search ranking", isOn: $spotify.isEnabled)
+                .disabled(!spotify.hasCredentials)
+
+            if spotify.isConfigured {
+                if let error = spotifyClient.lastError {
+                    Label(error, systemImage: "exclamationmark.triangle")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                } else {
+                    Label("Connected", systemImage: "checkmark.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.green)
+                }
+            }
+        } header: {
+            Text("Spotify — result ordering")
+        } footer: {
+            Text("Free Client ID and Secret from developer.spotify.com/dashboard "
+                 + "(no redirect URI needed). Used only to decide which version "
+                 + "of a song you meant and in what order results appear — no "
+                 + "login, and nothing ever plays from Spotify. Only tracks your "
+                 + "other sources can play are listed.")
+        }
     }
 
     // MARK: - Album artwork pickers

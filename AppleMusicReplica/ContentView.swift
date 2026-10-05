@@ -156,6 +156,7 @@ struct ContentView: View {
                         : albums.first { $0.title.lowercased().contains(needle!) })
                         ?? albums.first
                     guard player.currentTrack == nil, let t = pick?.tracks.first else {
+                        amrPublish("auto-open siteA track=\(player.currentTrack?.title ?? "nil") at \(Date())\n", name: "event-\(Int(Date().timeIntervalSince1970))-siteA.txt")
                         isPopupOpen = true
                         return
                     }
@@ -164,7 +165,12 @@ struct ContentView: View {
                     Task { try? await player.play(t) }
                 }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
-                await MainActor.run { if player.currentTrack != nil { isPopupOpen = true } }
+                await MainActor.run {
+                    if player.currentTrack != nil {
+                        amrPublish("auto-open siteB track=\(player.currentTrack?.title ?? "nil") at \(Date())\n", name: "event-\(Int(Date().timeIntervalSince1970))-siteB.txt")
+                        isPopupOpen = true
+                    }
+                }
             }
         }
         // Scrobbles send automatically while listening AND when the app goes
@@ -203,6 +209,11 @@ struct ContentView: View {
         // framework haptics: fires once at the start of open (soft) — left/right
         // item paging keeps its own haptic via allowHapticFeedbackGenerationOnItemPaging
         .popupHapticFeedbackEnabled(true)
+        // Build-91 telemetry: every popup open/close with track + timestamp.
+        .onChange(of: isPopupOpen) { _, open in
+            amrPublish("popup \(open ? "OPEN" : "CLOSED") track=\(player.currentTrack?.title ?? "nil") at \(Date())\n",
+                       name: "event-\(Int(Date().timeIntervalSince1970))-\(open ? "open" : "closed").txt")
+        }
     }
 
     // Paging the popup bar left/right jumps to that queue entry.

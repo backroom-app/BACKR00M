@@ -184,15 +184,32 @@ enum ArtworkStore {
         return String(hash, radix: 36)
     }
 
+    // The Registry and Choices JSON are tiny, but they are read on every
+    // grouping pass, every reconcile, and once per album for the album-view
+    // disc — hundreds to hundreds-of-thousands of file reads + decodes on a
+    // large library. Cache both in memory (guarded: main actor and the scan
+    // pool both touch them) and keep the cache authoritative in the writers.
+    private static let prefsLock = NSLock()
+    private static nonisolated(unsafe) var registryCache: [String: ArtworkAlbumRecord]?
+    private static nonisolated(unsafe) var choicesCache: ArtworkChoices?
+
     private static func loadRegistry() -> [String: ArtworkAlbumRecord] {
+        prefsLock.lock(); defer { prefsLock.unlock() }
+        if let registryCache { return registryCache }
         guard let data = try? Data(contentsOf: artworkRegistryURL),
               let list = try? JSONDecoder().decode([ArtworkAlbumRecord].self, from: data) else {
+            registryCache = [:]
             return [:]
         }
-        return Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0) })
+        let keyed = Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0) })
+        registryCache = keyed
+        return keyed
     }
 
     private static func saveRegistry(_ albums: [String: ArtworkAlbumRecord]) {
+        prefsLock.lock()
+        registryCache = albums
+        prefsLock.unlock()
         let list = albums.values.sorted { $0.key < $1.key }
         if let data = try? JSONEncoder().encode(list) {
             try? data.write(to: artworkRegistryURL, options: .atomic)
@@ -200,14 +217,21 @@ enum ArtworkStore {
     }
 
     private static func loadChoices() -> ArtworkChoices {
+        prefsLock.lock(); defer { prefsLock.unlock() }
+        if let choicesCache { return choicesCache }
         guard let data = try? Data(contentsOf: artworkChoicesURL),
               let choices = try? JSONDecoder().decode(ArtworkChoices.self, from: data) else {
+            choicesCache = ArtworkChoices()
             return ArtworkChoices()
         }
+        choicesCache = choices
         return choices
     }
 
     private static func saveChoices(_ choices: ArtworkChoices) {
+        prefsLock.lock()
+        choicesCache = choices
+        prefsLock.unlock()
         if let data = try? JSONEncoder().encode(choices) {
             try? data.write(to: artworkChoicesURL, options: .atomic)
         }
@@ -417,6 +441,13 @@ enum ArtworkStore {
         loadChoices().albumViewDisc[albumKey] ?? 1
     }
 
+    /// The whole album-view disc map in one read — the grouping pass asks per
+    /// album, and re-reading + re-decoding the JSON for every album is the
+    /// dominant cost on a large library.
+    static func albumViewDiscs() -> [String: Int] {
+        loadChoices().albumViewDisc
+    }
+
     static func setAlbumViewDisc(albumKey: String, disc: Int) {
         var choices = loadChoices()
         if disc > 1 {
@@ -562,5 +593,9 @@ enum ArtworkStore {
     /// the database so the next scan re-extracts from scratch.
     static func wipeExtractedFiles() {
         try? FileManager.default.removeItem(at: artworkFolder)
+        prefsLock.lock()
+        registryCache = nil
+        choicesCache = nil
+        prefsLock.unlock()
     }
 }

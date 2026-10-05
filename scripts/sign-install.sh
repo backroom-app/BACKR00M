@@ -7,7 +7,11 @@
 set -euo pipefail
 PROJ=/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica.xcodeproj
 SCHEME=AppleMusicReplica
-DD=/tmp/amr-device
+# Derived data lives OUTSIDE /tmp on purpose: /tmp is wiped on reboot, and
+# losing it turns every next build into a full 2-4 minute rebuild instead of a
+# ~10s incremental one. This path is conventional, persistent, and outside the
+# repo (so it is never committed or backed up with the project).
+DD="$HOME/Library/Developer/Xcode/DerivedData/amr-device"
 CONFIG=${CONFIG:-Release}
 PROFILE="/Users/ab/Downloads/1 - 00008110-001604603645A01E.mobileprovision"
 IDENT=3BA3A9D0E92E56F982BA374B2DB9F459B07F8DCA   # iPhone Distribution: Ms Ruoyu Ma (MUMYA32UL3)
@@ -24,10 +28,14 @@ if [ "${1:-}" != "--no-build" ]; then
   # CompileMetalFile with "missing Metal Toolchain" (which reads like a broken
   # .metal file) and suggests a 2.4 GB re-download even though the component is
   # installed and correct. This re-attaches it. See the script's header.
-  "$(dirname "$0")/ensure-metal-toolchain.sh"
+  # AMR_SKIP_METAL=1 bypasses the probe. It hangs intermittently here (xcrun
+  # metal blocks with 0% CPU and NO output, stalling the build before
+  # xcodebuild ever starts) even though the toolchain image is verifiably
+  # mounted. The probe is a reliability check, not a requirement.
+  [ "${AMR_SKIP_METAL:-0}" = "1" ] || "$(dirname "$0")/ensure-metal-toolchain.sh"
   xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration "$CONFIG" \
     -destination 'generic/platform=iOS' -derivedDataPath "$DD" build \
-    CODE_SIGNING_ALLOWED=NO
+    CODE_SIGNING_ALLOWED=NO "$@"
 fi
 APP="$DD/Build/Products/${CONFIG}-iphoneos/AppleMusicReplica.app"
 

@@ -4,6 +4,9 @@ import XCTest
 /// The LRC parser is the lyric path shared by sidecar files and LRCLIB —
 /// pure text in, `Lyrics` out. These lock the shapes the review called out:
 /// multi-timestamp lines, metadata tags, and fraction-digit handling.
+/// @MainActor: LyricsService (and parseLRC with it) is main-actor isolated
+/// since the resolved-lyrics cache became race-free.
+@MainActor
 final class LyricsParsingTests: XCTestCase {
     func testTimestampedLinesParse() {
         let lyrics = LyricsService.parseLRC("""
@@ -37,7 +40,8 @@ final class LyricsParsingTests: XCTestCase {
     }
 
     func testFractionDigitCounts() {
-        // 2-digit fractions are hundredths, 1- and 3-digit are thousandths.
+        // Decimal convention: the digit count sets the denominator power —
+        // 2-digit hundredths, 1-digit tenths, 3-digit thousandths.
         let lyrics = LyricsService.parseLRC("""
         [00:01.34]Hundredths
         [00:02.5]Tenths

@@ -5,6 +5,28 @@ open-source player references incl. `~/Carmina`). UI is intentionally out of
 scope for this pass — the goal is a correct, testable backend the future UI
 drives. Anything not understood was left out on purpose.
 
+---
+
+## Current state (2026-10-04)
+
+This doc describes the original backend-first plan; the app has since outgrown
+the "placeholder UI" of §7. Implemented and verified on device:
+
+- **Search tab** per `SEARCH-LIST-SPEC.md` — one ranked list, native
+  `UIButton`+`UIMenu` context menus; artist/playlist rows open real views.
+- **Trace-matched artist page** — `OnlineArtistView`: video banner + ⓘ facts
+  (amp-api `bornOrformed`/`origin` via `AppleSearchSuggestions.artistFacts`),
+  Genius-backed bio fallback.
+- **Genius lyric meanings** — dotted underline + bubble
+  (`LyricsService.swift`, `QueueListView.swift`).
+- **Home tab** — ArtistGrid explorer (`HomeExploreView.swift`), streaming via
+  `TrackLinkResolver`.
+- **AirPlay** audio routing fixes (external playback disabled), animated
+  lock-screen artwork, offline playlists with preload rules.
+- **Trace tooling** — `scripts/overlay.py`,
+  `scripts/search-snapshots/compare.py`, `scripts/artist-snapshots/compare.py`
+  (footer vs trace, 7 regions), `scripts/album-snapshots/workflow.py`.
+
 Primary sources
 - MusicKit: <https://developer.apple.com/musickit/> and
   <https://developer.apple.com/documentation/musickit>
@@ -20,14 +42,14 @@ Primary sources
 ## 1. Foundations
 
 ### 1.1 App requirements
-- Bundle id stays `com.thirdparty.musicreplica`; iOS 26.0+, Swift 6 strict
-  concurrency.
+- Bundle id is `app.snow3181.lion5881` (originally
+  `com.thirdparty.musicreplica`); iOS 26.0+, Swift 6 strict concurrency.
 - **MusicKit capability** must be enabled for the bundle id in the Apple
   Developer portal (one-time, ~2 min):
   1. Go to <https://developer.apple.com/account/> and sign in with the same
      Apple ID used for code signing.
   2. **Certificates, Identifiers & Profiles → Identifiers → App IDs** →
-     open the `com.thirdparty.musicreplica` App ID.
+     open the `app.snow3181.lion5881` App ID.
   3. Tick **MusicKit** under the capability list → **Save** (this may
      regenerate the provisioning profile; Xcode's automatic signing refreshes
      it on the next build).
@@ -37,6 +59,10 @@ Primary sources
   `CODE_SIGN_ENTITLEMENTS: AppleMusicReplica.entitlements` and run
   `xcodegen generate` before building. Until this is done the app runs fine
   but catalog features report "not configured".
+- Build & install (current flow): the Xcode project is generated with
+  `xcodegen` from `project.yml` (LNPopupUI vendored under `Packages/`,
+  ArtistGridKit referenced at `../ArtistGridKit`); built with `xcodebuild`,
+  installed to an iPhone 13 via `scripts/sign-install.sh`.
 - Info.plist additions: `NSAppleMusicUsageDescription` (media-library access),
   `UIBackgroundModes = [audio]` (play with screen locked).
 - No secrets in source. Secrets live in Info.plist placeholders, user-provided
@@ -78,6 +104,11 @@ Required, in this order:
    (MusadoraKit `player.play(album:)` etc). MusicKit players own lock-screen
    integration for catalog content.
 
+Status (2026-10-04): catalog search/lookup and playback are implemented and on
+device (search tab, album/artist views, Home explorer streaming via
+`TrackLinkResolver`) — see Current state; item 4 (library) is still future
+work.
+
 Not implemented: anything needing the developer JWT (server flows), or Apple
 Music API write endpoints that require an explicit user token (Milestone 2+).
 
@@ -109,6 +140,10 @@ artwork via `MPMediaItemArtwork`). `MPRemoteCommandCenter` handlers: play,
 pause, toggle, nextTrack, previousTrack, skipForward/Backward (15s), and
 `changePlaybackPositionCommand` for scrubbing. Catalog content handled by the
 system MusicKit player — do not duplicate.
+
+Status (2026-10-04): implemented and on device, including animated lock-screen
+artwork and the AirPlay routing fixes (external playback disabled) — see
+Current state.
 
 ## 4. Local files (Files-app folder import)
 
@@ -172,9 +207,13 @@ providers for now:
   unavailable.
 - Model: `LyricLine { time: TimeInterval?, text }`, `Lyrics { lines }`.
 - NOT implementing: scraping Apple Music's private lyrics endpoint (ToS risk),
-  translation, genius.
+  translation. (Genius has since been integrated — lyric meanings with dotted
+  underline + bubble, plus the artist-bio fallback; see Current state.)
 
 ## 7. What "done" looks like for the placeholder UI
+
+(Superseded — the app now has a full UI: Search, Home explorer,
+artist/album/playlist pages, lyrics, Now Playing; see Current state.)
 
 Single screen list (ugly) that proves the backend end to end:
 - shows music: "Import files" button, drag/drop hint; local tracks list
@@ -194,6 +233,8 @@ Acceptance:
 - no crash when credentials/capability are missing — app shows why
 
 ## 8. Deferred (deliberately)
-- Apple Music radio/stations, Genius, playlists CRUD, downloads/offline
-  sync, Apple Music API developer-JWT server components, scrobble corrections
+- Apple Music radio/stations, playlists CRUD, downloads/offline sync,
+  Apple Music API developer-JWT server components, scrobble corrections
   UI, CarPlay. These stay out until the basics above are proven on-device.
+  Since shipped: Genius (lyric meanings + artist-bio fallback) and offline
+  playlists with preload rules — see Current state.

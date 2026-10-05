@@ -21,6 +21,19 @@ struct MediaItem: Identifiable, Hashable, Sendable, Codable {
     /// keep these nil; local albums sort their tracks by them.
     var discNumber: Int? = nil
     var trackNumber: Int? = nil
+    /// Genre tag ("Hip-Hop/Rap"). The album screen renders it as the first
+    /// half of Apple Music's "Genre · Year" subtitle; nil when the file
+    /// carries no tag.
+    var genre: String? = nil
+    /// Release year parsed from the file's date tag (©day / TDRC / TYER /
+    /// Vorbis "date"). Nil when the file carries none.
+    var year: Int? = nil
+    /// File creation date (falls back to modification date). Drives the
+    /// Library "Recently Added" rail; nil for catalog tracks and pre-v4 rows.
+    var dateAdded: Date? = nil
+    /// Content advisory from the catalog (`trackExplicitness == "explicit"`).
+    /// Draws the E badge on artist Top Songs; false everywhere unmapped.
+    var isExplicit: Bool = false
 }
 
 /// Where a track's audio comes from. Local files play straight from disk;
@@ -29,6 +42,12 @@ struct MediaItem: Identifiable, Hashable, Sendable, Codable {
 enum TrackSource: Hashable, Sendable, Codable {
     case localFile(fileURL: URL)
     case moduleTrack(moduleID: String, trackID: String)
+    /// A hit from one of the app's native catalog providers (Apple/Deezer/
+    /// Audius). `streamURL` is what plays — the vendor's public 30-second
+    /// preview for Apple/Deezer, the full track for Audius — so these rows are
+    /// playable with no module installed and no account. `provider`/`trackID`
+    /// stay attached so a later full-length resolver can upgrade the row.
+    case catalogTrack(provider: String, trackID: String, streamURL: URL)
 
     var isLocalFile: Bool {
         if case .localFile = self { return true }
@@ -39,20 +58,46 @@ enum TrackSource: Hashable, Sendable, Codable {
         if case .moduleTrack = self { return true }
         return false
     }
+
+    var isCatalogTrack: Bool {
+        if case .catalogTrack = self { return true }
+        return false
+    }
 }
 
 // MARK: - Lyrics
+
+/// One timed token inside a line. Word-level files (TTML richsync) split a line
+/// into these — sometimes further than words, down to syllables — and carry the
+/// whitespace that followed each token, so joining a line's words reproduces the
+/// line exactly and the pane can light them up one at a time.
+struct LyricWord: Identifiable, Hashable, Sendable {
+    let id = UUID()
+    let start: TimeInterval
+    let end: TimeInterval
+    let text: String
+}
 
 struct LyricLine: Identifiable, Hashable, Sendable {
     let id = UUID()
     /// `nil` = unsynced (static) line, e.g. embedded plain-text lyrics.
     let time: TimeInterval?
     let text: String
+    /// Empty for line-level synced and plain lyrics; populated for word-level.
+    var words: [LyricWord] = []
+    /// Genius annotation ("meaning") matched to this line, when the second-pass
+    /// `LyricsService.GeniusMeanings` resolve found one. Never set by the
+    /// parsers — lyrics render first, meanings arrive later and are stamped
+    /// onto the resolved lines. `nil` = unannotated line (tap still seeks).
+    var meaning: String? = nil
 }
 
 struct Lyrics: Hashable, Sendable {
     let lines: [LyricLine]
     var isSynced: Bool { lines.contains { $0.time != nil } }
+    /// Word-level timing is a different experience from line-level: the pane can
+    /// fill each line as it's sung instead of blinking whole lines.
+    var isWordSynced: Bool { lines.contains { !$0.words.isEmpty } }
 }
 
 // MARK: - Last.fm

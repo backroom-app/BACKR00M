@@ -150,7 +150,11 @@ struct PlaylistDetailView: View {
                     },
                     onReorderSongs: { ids in
                         store.reorder(id: playlistID, orderedItemIDs: ids)
-                    }
+                    },
+                    // Playlists are ordered lists, not tagged albums: rows
+                    // never carry the duplicate warning or its archive
+                    // actions (an album screen owns file moves) — the
+                    // duplicate closures stay at their default nil.
                 )
             }
         }

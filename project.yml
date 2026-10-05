@@ -18,6 +18,11 @@ packages:
   # local paths — source code is byte-identical to the SPM checkouts.
   LNPopupUI:
     path: Packages/LNPopupUI
+  # The ArtistGrid tracker client built in the free-pi session (catalog CSV,
+  # per-artist trackers, fuzzy search, link resolver, ETag cache). Referenced
+  # in place — it stays a standalone project the app compiles against.
+  ArtistGridKit:
+    path: ../ArtistGridKit
 targets:
   AppleMusicReplica:
     type: application
@@ -28,6 +33,12 @@ targets:
       - package: LNPopupUI
         product: LNPopupUI
         embed: true   # required — without this dyld kills the app at launch
+      - package: ArtistGridKit
+        product: ArtistGridKit
+        # NOT embedded: the kit builds as a static library, so there is no
+        # product file for an embed phase to copy — `embed: true` failed the
+        # build with "lstat(...ArtistGridKit): No such file or directory".
+        # Static linking is the default and what we want.
     settings:
       base:
         # MUST match the provisioning profile used by scripts/sign-install.sh,

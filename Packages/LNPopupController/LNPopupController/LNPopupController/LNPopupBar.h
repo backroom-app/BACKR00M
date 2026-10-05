@@ -215,6 +215,17 @@ NS_SWIFT_UI_ACTOR
 /// Use this property if you need to modify the popup content, such as buttons, depending on the width of the popup bar.
 @property (nonatomic, readonly) CGSize effectiveContentSize;
 
+/// AMR (owner spec Q15): strips/restores the floating bar's own liquid-glass
+/// capsule. During dismissal the bar UI rides WITHOUT its glass part — the
+/// expanding popover pane below the blur is the only liquid glass.
+- (void)ln_amrSetCapsuleGlassVisible:(BOOL)visible;
+
+/// AMR (owner spec, round 8): fired by the framework at the EXACT gesture
+/// moment a transition begins (tap / drag start), with direction — the
+/// app-side driver flips its whole choreography on this notification
+/// instead of guessing a frame late from presentation-layer deltas.
+- (void)ln_amrAnnounceTransitionOpening:(BOOL)opening;
+
 @end
 
 typedef NS_ENUM(NSInteger, LNPopupBarEnvironment) {

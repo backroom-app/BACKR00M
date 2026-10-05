@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // Rebuilt from the two Album View traces (~/Downloads/Untitled.zip, 1170x2532
 // px @3x = 390x844 pt; pt = px / 3). Every text sits in a fixed glyph-box
@@ -24,29 +25,41 @@ struct AlbumDetailView: View {
     /// When set this view is a playlist: confirming a swipe-delete removes the
     /// song from the playlist via this callback instead of only hiding it.
     var onDeleteSong: ((Song) -> Void)? = nil
+    /// When set, confirming a swipe-delete on an album moves the song's file
+    /// into Documents/Archive (see LibraryScanner) instead of only hiding
+    /// the row. Returns true when the file moved — the row then hides
+    /// immediately while the library rescan lands; false keeps the row.
+    var onArchiveSong: ((Song) -> Bool)? = nil
     /// When set, rows are drag-reorderable (playlists): the toolbar gains an
     /// Edit button, and after a move this receives the NEW full row order as
     /// source ids so the owner can persist it.
     var onReorderSongs: (([String]) -> Void)? = nil
+    /// One same-song copy living in ANOTHER album (same normalized title +
+    /// artist — see MediaLibrary's duplicate queries). Feeds the row menu's
+    /// "Also in:" entries; `sourceID` is that copy's backend id.
+    struct SongDuplicate: Identifiable {
+        let sourceID: String
+        let albumTitle: String
+        var id: String { sourceID }
+    }
+    /// When set, rows whose song also exists in another album gain the
+    /// duplicate menu entries: a disabled "Also in: …" line and one
+    /// destructive "Move to Archive (from <album>)" per other copy. The
+    /// closure maps a row's song to those copies (the album screen hands in
+    /// one precomputed dictionary per render — see MediaLibrary.duplicates).
+    var duplicateCopies: ((Song) -> [SongDuplicate])? = nil
+    /// Archives the copy with the given backend id — a copy in ANOTHER album
+    /// (the row's own album goes through `onArchiveSong`). True when the
+    /// file moved; the library rescan then refreshes every screen.
+    var onArchiveDuplicate: ((String) -> Bool)? = nil
     @Environment(\.editMode) private var editMode
     // Deletable copy: swipe-to-delete removes rows from here (albums) or asks
     // the owner to (playlists). Resynced whenever the owner passes a new
     // `album` (see onChange below) so store-driven changes always land.
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
-    /// Art sits compact (0.6× ≈ 152pt) at rest — the REGULAR small size it
-    /// shows at the top once the overscroll settles AND while scrolling down
-    /// — and only grows while the user over-pulls past the top (offset below
-    /// the resting offset). When the overscroll settles it returns to the
-    /// small size; it never lingers anywhere in between.
-    /// Layout box stays 254pt; the scale is visual only (see `artwork`).
-    private static let artRestScale: CGFloat = 0.6
-    /// Expanded cap: while over-pulling, the art grows in h/w — square, x ==
-    /// y — until it's as wide as the Play/Shuffle pill row (390pt screen −
-    /// 20pt side padding = 350pt), i.e. 350 / 254 ≈ 1.378× of the 254pt box.
-    private static let artFullScale: CGFloat = 350 / 254
-    @State private var artScale: CGFloat = AlbumDetailView.artRestScale
-    @State private var artRestOffset: CGFloat?
+    /// ONE art size only: the trace's medium box (204,345 762x762 → 254pt,
+    /// top at 115pt). The old small/maximized overscroll scaling is gone.
 
     init(album: Album,
          onPlay: (() -> Void)? = nil,
@@ -55,7 +68,10 @@ struct AlbumDetailView: View {
          menuActions: [AlbumMenuAction] = [],
          onAddSongToPlaylist: ((Song) -> Void)? = nil,
          onDeleteSong: ((Song) -> Void)? = nil,
-         onReorderSongs: (([String]) -> Void)? = nil) {
+         onArchiveSong: ((Song) -> Bool)? = nil,
+         onReorderSongs: (([String]) -> Void)? = nil,
+         duplicateCopies: ((Song) -> [SongDuplicate])? = nil,
+         onArchiveDuplicate: ((String) -> Bool)? = nil) {
         self.album = album
         self.onPlay = onPlay
         self.onShuffle = onShuffle
@@ -63,7 +79,10 @@ struct AlbumDetailView: View {
         self.menuActions = menuActions
         self.onAddSongToPlaylist = onAddSongToPlaylist
         self.onDeleteSong = onDeleteSong
+        self.onArchiveSong = onArchiveSong
         self.onReorderSongs = onReorderSongs
+        self.duplicateCopies = duplicateCopies
+        self.onArchiveDuplicate = onArchiveDuplicate
         _songs = State(initialValue: album.songs)
     }
 
@@ -72,7 +91,8 @@ struct AlbumDetailView: View {
     private var isPlaylist: Bool { onDeleteSong != nil }
 
     var body: some View {
-        List {
+        let sections = AlbumSection.groups(of: songs)
+        return List {
             Section {
                 header
             }
@@ -80,12 +100,15 @@ struct AlbumDetailView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
 
-            if album.hasDiscs {
-                ForEach(album.discGroups, id: \.disc) { group in
-                    discSection(group)
-                }
-            } else {
-                flatSection
+            // Song sections per Apple's rules (see AlbumSection.groups(of:)):
+            // one headerless list when the files carry at most "Disc 1",
+            // "Disc N" headers only for 2+ distinct real disc tags, and an
+            // "Unsorted" section always LAST when unnumbered songs exist
+            // (an all-unnumbered album stays one flat list). Rows render
+            // from the `songs` state, so a confirmed delete re-sections the
+            // remaining rows immediately.
+            ForEach(sections) { section in
+                songSection(section, isLastSection: section.id == sections.last?.id)
             }
 
             Section {
@@ -97,24 +120,11 @@ struct AlbumDetailView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        // Art top lands at trace y=115pt (345px).
-        .contentMargins(.top, 56, for: .scrollContent)
+        // Art top lands at trace y=115pt (345px). Overlay against the real
+        // screenshot: with 24pt the art edge sat at 375px vs the reference's
+        // 348px (9pt low, pushing the whole header down), so the gap is 15pt.
+        .contentMargins(.top, 15, for: .scrollContent)
         .scrollBounceBehavior(.always, axes: .vertical)
-        .onScrollGeometryChange(for: CGFloat.self) { geometry in
-            geometry.contentOffset.y
-        } action: { _, offsetY in
-            // contentOffset at rest is negative (content inset), so the naive
-            // `-offsetY` math treated the resting offset as over-scroll — the
-            // art sat permanently at its max expanded size and never came back
-            // down. Baseline = the first (resting) offset; only pull-beyond-
-            // top (offset below baseline) grows the art.
-            if artRestOffset == nil { artRestOffset = offsetY }
-            let overscroll = max(0, (artRestOffset ?? offsetY) - offsetY)
-            // Small 152pt at rest; maximized 350pt after ~194pt of pull.
-            // 1:1 tracking (no .animation): when the overscroll settles the
-            // art lands EXACTLY back on the regular small size.
-            artScale = min(Self.artFullScale, Self.artRestScale + overscroll / 250)
-        }
         .navigationBarTitleDisplayMode(.inline)
         // Store-driven changes (playlist delete/reorder from the owner) must
         // land: State survives param updates, so resync from the new album.
@@ -171,48 +181,106 @@ struct AlbumDetailView: View {
 
     private var deletePromptTitle: String {
         let name = songPendingDeletion?.title ?? ""
-        return isPlaylist
-            ? "Remove \"\(name)\" from this playlist?"
+        if isPlaylist {
+            return "Remove \"\(name)\" from this playlist?"
+        }
+        return onArchiveSong != nil
+            ? "Move \"\(name)\" to Archive?"
             : "Delete \"\(name)\" from this album?"
     }
 
     private var deletePromptButton: String {
-        isPlaylist ? "Remove" : "Delete Song"
+        if isPlaylist { return "Remove" }
+        return onArchiveSong != nil ? "Move to Archive" : "Delete Song"
     }
 
-    /// Playlists route the confirmed deletion to the owner (persisted removal);
-    /// albums just hide the row on this screen.
+    /// Playlists route the confirmed deletion to the owner (persisted
+    /// removal); albums with an archive owner move the file to Archive and
+    /// hide the row at once, albums without one just hide the row here.
     private func confirmDelete() {
         guard let pending = songPendingDeletion else { return }
         if isPlaylist {
             onDeleteSong?(pending)
-        } else if let idx = songs.firstIndex(where: { $0.id == pending.id }) {
-            songs.remove(at: idx)
+        } else if onArchiveSong != nil {
+            archiveRow(pending)
+        } else if let index = songs.firstIndex(where: { $0.id == pending.id }) {
+            songs.remove(at: index)
         }
         songPendingDeletion = nil
     }
 
+    /// Archives the row's OWN copy — shared by the swipe-confirm dialog and
+    /// the row menu's "Move to Archive (from this album)". The owner moves
+    /// the file into Documents/Archive (see LibraryScanner.archiveFile);
+    /// on success the row hides immediately while the library rescan lands,
+    /// on failure the row stays (silent-safe, e.g. non-file tracks).
+    private func archiveRow(_ song: Song) {
+        if onArchiveSong?(song) == true,
+           let index = songs.firstIndex(where: { $0.id == song.id }) {
+            songs.remove(at: index)
+        }
+    }
+
     // MARK: - per-row 3-dot menu
 
-    /// REAL 44pt MENU overlaid on the row's trailing ellipsis. It renders the
-    /// ellipsis glyph itself as its label (visible, tappable) so tapping the
-    /// dots opens Favorite / Add to Playlist instead of playing the row.
-    /// Previously this was an invisible `Color.clear` label and the row ALSO
-    /// had a `.contextMenu` — a `.contextMenu` on a view containing an
-    /// interactive `Menu` breaks the inner menu's tap handling, so the items
-    /// never responded. Now the ellipsis IS the Menu (no contextMenu conflict).
+    /// REAL 44pt MENU at the row's trailing edge. It renders the ellipsis
+    /// glyph itself as its label (visible, tappable) so tapping the dots
+    /// opens Favorite / Add to Playlist / the duplicate-archive entries
+    /// instead of playing the row. Two earlier shapes both failed on
+    /// device: an invisible `Color.clear` label under a row `.contextMenu`
+    /// (the contextMenu breaks the inner menu's tap handling), and the
+    /// ellipsis-as-Menu OVERLAID on the row Button — the enclosing Button's
+    /// press gesture won every touch inside its full-row content shape, so
+    /// the Menu never opened. `row` now places the Menu as a top-layer
+    /// SIBLING of the Button, which reliably wins the dots' taps.
     private func rowMenu(for song: Song) -> some View {
         Menu {
             rowActions(for: song)
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 17))
-                .foregroundStyle(Palette.secondaryText)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(.white)
+                // Optical centering inside the 44pt tap zone: the ellipsis
+                // glyph's box reads 1/3pt high, so a 2/3pt bottom pad lifts the
+                // frame-centred glyph by half of it — layout, not a render-time
+                // .offset.
+                .padding(.bottom, 4.0 / 3)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
                 .accessibilityLabel("More actions for \(song.title)")
         }
         .padding(.trailing, 12.17) // centers the 44pt zone over the … glyph
+    }
+
+    /// Small yellow warning left of the 3-dot menu on rows whose song also
+    /// exists in another album (see MediaLibrary's duplicate queries). It is
+    /// a leading sibling of the 44pt dots zone in `row`'s trailing stack, so
+    /// it never shifts the Menu — the dots keep their traced frame (glyph
+    /// TAPPING the badge opens the per-copy archive choices directly — one
+    /// destructive entry per other album, so the owner picks WHICH album's
+    /// copy moves to Archive without going through the dots menu. Geometry
+    /// unchanged: the glyph is the Menu's label, so non-duplicate rows still
+    /// emit nothing and the dots keep their traced position.
+    @ViewBuilder
+    private func duplicateBadge(for song: Song) -> some View {
+        if song.isDuplicate {
+            Menu {
+                ForEach(duplicateCopies?(song) ?? []) { duplicate in
+                    Button(role: .destructive) {
+                        onArchiveDuplicate?(duplicate.sourceID)
+                    } label: {
+                        Label("Move to Archive from '\(duplicate.albumTitle)'",
+                              systemImage: "archivebox")
+                    }
+                }
+            } label: {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    // badge box 330,1206 30x28 -> 10x9.33pt at 12pt (symbolic)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.yellow)
+                    .accessibilityLabel("\(song.title) is also in another album — choose which copy to archive")
+            }
+        }
     }
 
     // MARK: - header (identical in both traces)
@@ -221,35 +289,46 @@ struct AlbumDetailView: View {
         VStack(spacing: 0) {
             artwork
 
-            // gap art.bottom(369) -> title box top(397) = 28
+            // gap art.bottom(369) -> title box top(397) = 28, minus the 6pt
+            // line-box slack (asc-cap @22pt) so the glyph INK, not the frame,
+            // lands on 397. Measured against the real screenshot the title was
+            // 18px/6pt low before this.
             // title box 494,1191 183x48 -> 61x16 pt @ 22pt bold
             Text(album.title)
                 .font(.system(size: 22, weight: .bold))
                 .frame(height: 16, alignment: .top)
-                .padding(.top, 28)
+                .padding(.top, 22)
 
             // gap title box bottom(413) -> artists box top(426.33) = 13.33
-            // artists box h 44px = 14.67pt @ 21pt regular
+            // artists box h 44px = 14.67pt @ 20pt regular. The 13.33 ink gap
+            // carried a 1pt correction (the overlay read 1px low); it lives in
+            // the padding now instead of an .offset.
             Text(album.artists)
-                .font(.system(size: 21))
+                .font(.system(size: 20))
                 .foregroundStyle(Palette.secondaryText)
                 .frame(height: 14.67, alignment: .top)
-                .padding(.top, 13.33)
+                .padding(.top, 14.0)
 
-            // gap artists box bottom(441) -> metadata box top(452.67) = 11.67
-            // metadata box h 25px = 8.33pt @ 12pt semibold
+            // gap artists box bottom(441) -> metadata box top(452.67) = 11.67,
+            // plus back the 2.37 the title's slack correction removed from
+            // everything below it (6.0 title slack - 3.63 metadata slack).
+            // metadata box h 25px = 8.33pt @ 11pt semibold (trace ink width
+            // 322px = semibold exactly; medium gives 311px).
             Text(album.metadata)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Palette.secondaryText)
                 .frame(height: 8.33, alignment: .top)
-                .padding(.top, 11.67)
+                .padding(.top, 13.70667) // 13.04 + 2/3 ink correction
 
-            // gap metadata box bottom(461) -> pill top(479) = 18
+            // gap metadata box bottom(461) -> pill top(479) = 18, plus the
+            // 3.63 metadata slack so the pills stay on 479 and the divider on
+            // 550 (both were already correct). 20.63 - 2/3 hands the metadata's
+            // ink correction straight back.
             HStack(spacing: 16) {
                 ActionPill(icon: "play.fill", title: "Play") { onPlay?() }
                 ActionPill(icon: "shuffle", title: "Shuffle") { onShuffle?() }
             }
-            .padding(.top, 18)
+            .padding(.top, 19.96333)
             .padding(.horizontal, 20)
 
             // gap pill bottom(527) -> divider top(550) = 23
@@ -272,54 +351,102 @@ struct AlbumDetailView: View {
                     .aspectRatio(contentMode: .fill)
                     .frame(width: 254, height: 254)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .artworkOutline(size: 254, cornerRadius: 10)
             }
         }
         // trace 204,345 762x762 rx30 -> 254, rx 10
         .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
-        // Bottom-anchored growth: the art stretches UP out of its 254pt layout
-        // box into the space above, so it never dips into the album name /
-        // pills below it and the bottom edge stays put.
-        // NO .animation here: artScale tracks the scroll geometry 1:1, so once
-        // the overscroll settles it lands EXACTLY on the regular small size
-        // (a spring made it settle a hair off after scrolling back up) and the
-        // maximized overscroll size shows only while actually pulling.
-        .scaleEffect(x: artScale, y: artScale, anchor: .bottom)
     }
 
     // MARK: - sections
 
-    /// Flat list: no song carries a disc tag — no "Disc N" headers. Row
-    /// dividers stop at the song-name edge; only the LAST divider stretches
+    /// One block of the song list (see AlbumSection.groups(of:)): headerless
+    /// when flat, "Disc N" / "Unsorted" otherwise. Row dividers stop at the
+    /// song-name edge; only the LAST divider of the LAST section stretches
     /// all the way to the left (trace note). Each SongRow carries its own
     /// bottom divider so the 19.67/19.33 gaps are exact.
-    private var flatSection: some View {
+    private func songSection(_ section: AlbumSection, isLastSection: Bool) -> some View {
         Section {
-            ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                Button {
-                    if let backendIndex = song.backendIndex {
-                        onSelectSong?(backendIndex)
-                    }
-                } label: {
-                    SongRow(
-                        song: song,
-                        dividerStyle: index == songs.count - 1 ? .full : .indented
-                    )
-                }
-                .buttonStyle(.plain)
-                .contentShape(Rectangle())
-                .overlay(alignment: .trailing) { rowMenu(for: song) }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .swipeToDelete {
-                    songPendingDeletion = song
-                }
+            if let header = section.header {
+                sectionHeader(header)
             }
-            .onMove { from, to in
-                performMove(fromOffsets: from, toOffset: to)
+            // The header's bottom pad delivers the traced gap header box
+            // bottom(586.33) -> first song box top(622.67) = 36.33; row
+            // cells stay one uniform height (see sectionHeader).
+            ForEach(Array(section.songs.enumerated()), id: \.element.id) { index, song in
+                row(for: song,
+                    dividerStyle: isLastSection && index == section.songs.count - 1
+                        ? .full : .indented)
             }
+            .onMove(perform: onReorderSongs != nil
+                ? { from, to in performMove(fromOffsets: from, toOffset: to) }
+                : nil)
         }
         .listSectionSpacing(0)
+    }
+
+    /// "Disc N" / "Unsorted" header row (the trace's Disc header geometry —
+    /// the "Unsorted" section renders it identically).
+    private func sectionHeader(_ title: String) -> some View {
+        // gap divider(551) -> "Disc 1" box top(574) = 23
+        Text(title)
+            .font(.system(size: 16, weight: .semibold))
+            .frame(height: 12.33, alignment: .top)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 20)
+            // 23 to the trace's Disc ink box, minus the 4.46 line-box slack
+            // (asc-cap at 17pt) so the GLYPH ink, not the line box, lands
+            // at y=574. The 4/3 the ink reads inside its own box is folded
+            // in here and handed back by the bottom pad below.
+            .padding(.top, 19.87333)
+            // The extra gap before a disc's first song lives on the HEADER,
+            // not inside the song cell: otherwise that cell is taller than
+            // its siblings, so its swipe pill / row background stretches up
+            // to just below "Disc N". Keeping every song cell the same
+            // height keeps every swipe pill the same height.
+            // 16.66 gap + the 4.46 ink slack the Disc glyph gave back above,
+            // less the 4/3 folded into the top pad.
+            .padding(.bottom, 20.14)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden) // must be here too, or the SYSTEM
+                                       // separator shows under "Disc N"
+    }
+
+    /// One song row. The trailing dots Menu is a SIBLING of the row Button
+    /// inside a ZStack — NOT an overlay/nest inside it. Nested inside the
+    /// Button (the old arrangement), the enclosing Button's press gesture
+    /// won every touch inside its full-row content shape and the Menu never
+    /// opened; as the top-layer sibling, the Menu takes the taps that land
+    /// in its own 44pt zone while the rest of the row keeps playing. On a
+    /// duplicate row the yellow warning badge is a leading sibling of the
+    /// Menu — itself a Menu (tap = per-copy archive choices) — and neither
+    /// moves the dots from their traced 363.33pt edge; non-duplicate rows
+    /// are untouched because the badge emits nothing.
+    private func row(for song: Song, dividerStyle: SongRow.DividerStyle) -> some View {
+        ZStack(alignment: .trailing) {
+            Button {
+                if let backendIndex = song.backendIndex {
+                    onSelectSong?(backendIndex)
+                }
+            } label: {
+                SongRow(song: song, dividerStyle: dividerStyle)
+            }
+            .buttonStyle(.plain)
+            .contentShape(Rectangle())
+            HStack(spacing: 0) {
+                // The badge is now a TAPPABLE Menu (per-copy archive choices);
+                // it still emits nothing on non-duplicate rows, so their
+                // layout is untouched and the dots keep their traced edge.
+                duplicateBadge(for: song)
+                rowMenu(for: song)
+            }
+        }
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
+        .swipeToDelete(systemImage: onArchiveSong != nil ? "archivebox" : "trash") {
+            songPendingDeletion = song
+        }
     }
 
     private func performMove(fromOffsets: IndexSet, toOffset: Int) {
@@ -329,60 +456,12 @@ struct AlbumDetailView: View {
         onReorderSongs?(ids)
     }
 
-    /// Disc variant: "Disc N" header above each group (only when the files
-    /// carry the tag — guaranteed by hasDiscs), inter-song and disc-bottom
-    /// dividers stop at the song-name edge; the LAST row's divider is the
-    /// only one stretching full width.
-    private func discSection(_ group: (disc: Int, songs: [Song])) -> some View {
-        Section {
-            // gap divider(551) -> "Disc 1" box top(574) = 23
-            Text("Disc \(group.disc)")
-                .font(.system(size: 17))
-                .frame(height: 12.33, alignment: .top)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 21.33)
-                .padding(.top, 23)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden) // must be here too, or the SYSTEM
-                                           // separator shows under "Disc N"
-
-            ForEach(Array(group.songs.enumerated()), id: \.element.id) { index, song in
-                // gap header box bottom(586.33) -> first song box top(622.67) = 36.33
-                Button {
-                    if let backendIndex = song.backendIndex {
-                        onSelectSong?(backendIndex)
-                    }
-                } label: {
-                    SongRow(
-                        song: song,
-                        firstInDisc: index == 0,
-                        dividerStyle: isLastRowOverall(group, index: index) ? .full : .indented
-                    )
-                }
-                .buttonStyle(.plain)
-                .contentShape(Rectangle())
-                .overlay(alignment: .trailing) { rowMenu(for: song) }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .swipeToDelete {
-                    songPendingDeletion = song
-                }
-            }
-        }
-        .listSectionSpacing(0)
-    }
-
-    private func isLastRowOverall(_ group: (disc: Int, songs: [Song]), index: Int) -> Bool {
-        guard let groupIdx = album.discGroups.firstIndex(where: { $0.disc == group.disc }) else { return false }
-        return groupIdx == album.discGroups.count - 1 && index == group.songs.count - 1
-    }
-
     // MARK: - song row menu content (3-dot / long-press)
 
-    /// Favorite toggle always; "Add to Playlist…" when an owner wired it up.
-    /// Sample/preview songs (no backend id) get a disabled stub.
+    /// Favorite toggle always; "Add to Playlist…" when an owner wired it up;
+    /// duplicate-song entries ("Also in: …" + per-album "Move to Archive")
+    /// when the owner supplied the copy map. Sample/preview songs (no
+    /// backend id) get a disabled stub.
     @ViewBuilder
     private func rowActions(for song: Song) -> some View {
         if let sourceID = song.sourceID {
@@ -398,6 +477,36 @@ struct AlbumDetailView: View {
                     onAddSongToPlaylist?(song)
                 } label: {
                     Label("Add to Playlist…", systemImage: "text.badge.plus")
+                }
+            }
+            let duplicates = duplicateCopies?(song) ?? []
+            if !duplicates.isEmpty {
+                // Joined once here: an interpolation split across source
+                // lines is a syntax error in Swift (the predecessor's kill
+                // point — string literals cannot wrap mid-literal).
+                let alsoIn = duplicates.map(\.albumTitle)
+                    .joined(separator: ", ")
+                Section {
+                    // Disabled info line: where else this song lives.
+                    Button("Also in: \(alsoIn)") {}
+                        .disabled(true)
+                    // This row's own copy — same path the swipe confirm uses.
+                    Button(role: .destructive) {
+                        archiveRow(song)
+                    } label: {
+                        Label("Move to Archive (from this album)",
+                              systemImage: "archivebox")
+                    }
+                    // One action per OTHER album's copy: the user picks
+                    // which album's file moves to Archive.
+                    ForEach(duplicates) { duplicate in
+                        Button(role: .destructive) {
+                            onArchiveDuplicate?(duplicate.sourceID)
+                        } label: {
+                            Label("Move to Archive (from \(duplicate.albumTitle))",
+                                  systemImage: "archivebox")
+                        }
+                    }
                 }
             }
         } else {
@@ -419,11 +528,125 @@ struct AlbumDetailView: View {
 
 // MARK: - swipe action
 
+/// Icon-only swipe action that is still a wide pill: iOS sizes the action from
+/// its *title* (an image-only label collapses to a square / circle), so the
+/// title is a run of non-breaking spaces — width without visible glyphs — and
+/// the action glyph is centred over it.
+/// Watches the enclosing list cell's `isSwiped` flag — the same signal Apple
+/// Music reads — so custom (hand-drawn) row content can react to a swipe. The
+/// system fades its own separator layer during a swipe but not arbitrary row
+/// content, so the trace divider needs this to fade like the real app.
+private final class SwipeStateWatcher: @unchecked Sendable {
+    static let shared = SwipeStateWatcher()
+    private var entries: [UUID: (view: UIView, handler: (Bool) -> Void)] = [:]
+    private var lastValue: [UUID: Bool] = [:]
+    private var link: CADisplayLink?
+
+    func add(_ view: UIView, handler: @escaping (Bool) -> Void) -> UUID {
+        let id = UUID()
+        entries[id] = (view, handler)
+        if link == nil {
+            let l = CADisplayLink(target: self, selector: #selector(tick))
+            l.add(to: .main, forMode: .common)
+            link = l
+        }
+        return id
+    }
+
+    func remove(_ id: UUID) {
+        entries[id] = nil
+        lastValue[id] = nil
+        if entries.isEmpty { link?.invalidate(); link = nil }
+    }
+
+    @objc private func tick() {
+        // CADisplayLink fires on the main run loop; hop onto the main actor for
+        // the UIKit queries (indexPath(for:)/cellForItem(at:)).
+        MainActor.assumeIsolated {
+            for (id, entry) in entries {
+                let swiped = SwipeStateWatcher.isSwipedContext(entry.view)
+                if lastValue[id] != swiped {
+                    lastValue[id] = swiped
+                    entry.handler(swiped)
+                }
+            }
+        }
+    }
+
+    /// True when this view's cell — or the cell directly below it — is swiped.
+    /// Each row draws its own bottom divider, so the divider *above* a swiped
+    /// row belongs to the previous row; both must fade for the row to read as
+    /// a free-floating pill.
+    @MainActor
+    private static func isSwipedContext(_ view: UIView) -> Bool {
+        guard let cell = view.enclosingListCell() else { return false }
+        if cell.configurationState.isSwiped { return true }
+        guard let collection = cell.enclosingCollectionView(),
+              let indexPath = collection.indexPath(for: cell) else { return false }
+        let below = IndexPath(item: indexPath.item + 1, section: indexPath.section)
+        return collection.cellForItem(at: below)?.configurationState.isSwiped ?? false
+    }
+}
+
+private extension UIView {
+    func enclosingListCell() -> UICollectionViewCell? {
+        var node: UIView? = self
+        while let current = node {
+            if let cell = current as? UICollectionViewCell { return cell }
+            node = current.superview
+        }
+        return nil
+    }
+
+    func enclosingCollectionView() -> UICollectionView? {
+        var node: UIView? = self
+        while let current = node {
+            if let collection = current as? UICollectionView { return collection }
+            node = current.superview
+        }
+        return nil
+    }
+}
+
+private struct SwipeStateReader: UIViewRepresentable {
+    let onChange: (Bool) -> Void
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        context.coordinator.token = SwipeStateWatcher.shared.add(view, handler: onChange)
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator {
+        var token: UUID?
+        deinit { if let token { SwipeStateWatcher.shared.remove(token) } }
+    }
+}
+
 extension View {
-    fileprivate func swipeToDelete(_ handler: @escaping () -> Void) -> some View {
-        swipeActions(edge: .trailing, allowsFullSwipe: false) {
+    /// Native trailing swipe (default iOS 26 style): the row becomes a rounded
+    /// pill and the action rides beside it. `allowsFullSwipe` stays default
+    /// (true): a far swipe fires the handler, which raises the confirm
+    /// dialog — the same flow playlists use — so nothing archives by
+    /// accident. `systemImage` mirrors what the dialog will do: archivebox
+    /// where the owner archives (albums — the app moves files to
+    /// Documents/Archive, it never trashes them), trash where rows merely
+    /// detach (playlists).
+    fileprivate func swipeToDelete(systemImage: String,
+                                   _ handler: @escaping () -> Void) -> some View {
+        swipeActions(edge: .trailing) {
             Button(role: .destructive, action: handler) {
-                Label("Delete", systemImage: "trash")
+                // The system lays a swipe action out itself; a custom
+                // LabelStyle collapsed it to half height. Keep the default
+                // layout and give it an invisible wide title so the resting
+                // action is a full-height pill rather than a circle.
+                Label(String(repeating: "\u{00A0}", count: 12), systemImage: systemImage)
             }
         }
     }
@@ -438,13 +661,22 @@ private struct ActionPill: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            // SF Symbols include their own side bearings; shuffle needs less
+            // stack spacing than play to match the visible icon-to-label gap.
+            HStack(spacing: icon == "shuffle" ? 2 : 6) {
+                // SF Symbols carry their own vertical bearings: play's box reads
+                // 1/3pt low against shuffle's, so a 2/3pt bottom pad lifts the
+                // stack-centred glyph by half of it.
                 Image(systemName: icon)
                     .font(.system(size: 15, weight: .semibold)) // trace play 11.67x13, shuffle 18x14.33
+                    .padding(.bottom, icon == "play.fill" ? 2.0 / 3 : 0)
                 Text(title)
-                    .font(.system(size: 17.5, weight: .semibold)) // solved 17.53–17.95
+                    .font(.system(size: 17, weight: .semibold)) // measured label size; spacing is independent
             }
             .foregroundStyle(Palette.pillIcon)
+            // The icon+label group reads 1/3pt high in the 48pt pill; a 2/3pt
+            // top pad pushes the centred group down by half of it.
+            .padding(.top, 2.0 / 3)
             .frame(maxWidth: .infinity)
             .frame(height: 48) // trace BG 501x144 rx72 -> 167x48 rx24
             .background(Palette.controlBackground)
@@ -456,35 +688,57 @@ private struct ActionPill: View {
 
 private struct SongRow: View {
     let song: Song
-    var firstInDisc = false
     var dividerStyle: DividerStyle = .indented
 
     enum DividerStyle { case indented, full }
 
+    /// True while the enclosing list cell reports `isSwiped`. Mirrors the
+    /// system's own separator fade for the hand-drawn trace divider.
+    @State private var isSwiped = false
+
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                // number box: flat x24pt / disc x~28pt; title column starts x52
-                Text("\(song.number)")
+            HStack(spacing: 13) {
+                // Number column: a 14pt box at the trace's x24pt with the digit
+                // CENTRED in it. Apple Music centres the track number, so each
+                // digit sits on its own side bearing — the trace's "1" ink
+                // starts at 85px and "2" at 83px, 2px to its left. (A leading
+                // frame puts every digit on one origin, which is why "1"
+                // matched while "2" read 3px right.) Column centre = 24 + 7 =
+                // 31pt, so ink lands at 31 - advance/2 + inkX: 85.4px for "1",
+                // 82.5px for "2". The 13pt stack gap puts the title column at
+                // 24 + 14 + 13 = 51pt, exactly where it already measured.
+                // Unnumbered rows (no track-number tag on the file) render a
+                // BLANK column — Apple never guesses a position for untagged
+                // files — while `number` stays computed for stable ordering.
+                Text(song.unnumbered ? "" : "\(song.number)")
                     .font(.system(size: 16)) // "17" box 14.33x11.33
                     .foregroundStyle(Palette.trackNumber) // #808080 per trace
-                    .frame(width: 28, alignment: .leading)
-                // Title renders at its NATURAL line height (like the number)
-                // so the HStack centers both glyphs on the same line — the
-                // trace's "Disc N ... centered between the two lines" note.
-                // The old fixed 12pt top-aligned frame pushed the title
-                // visibly off-center relative to the number.
+                    .frame(minWidth: 14, alignment: .center)
+                // Title at its NATURAL line height so both glyphs centre on
+                // one line (the traced row note); a fixed-height top-aligned
+                // frame pushed the title visibly off the number's centre.
                 Text(song.title)
                     .font(.system(size: 17))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .foregroundStyle(.white)
                     .lineLimit(1)
+                    // Truncate BEFORE the trailing overlay instead of running
+                    // under it: the dots Menu owns a 44pt tap zone ending at
+                    // the traced 363.33pt edge, and a duplicate row adds the
+                    // tappable yellow badge (~14pt) left of the dots.
+                    .padding(.trailing, song.isDuplicate ? 58 : 44)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 // Trailing ellipsis is rendered by the row's Menu label (see
                 // rowMenu) so it's a real tappable button — not a static glyph.
             }
             .foregroundStyle(.white)
-            // row interior: divider->text 19.67, text->divider 19.33 (52pt pitch)
-            .padding(.top, firstInDisc ? 36.33 : 19.67)
-            .padding(.bottom, 19.33)
+            // Trace gaps are measured to the text INK, but padding sits against
+            // the LINE BOX: at 17pt SF the line is 20.02 tall with 4.46 above
+            // the cap and 3.59 below the baseline, so to keep the ink at
+            // divider+19.67 / divider+19 (52pt pitch) the padding must be
+            // reduced by those slack amounts — otherwise each row grows ~8pt.
+            .padding(.top, 15.21)
+            .padding(.bottom, 15.43667)
             .padding(.leading, 24)
             .padding(.trailing, 26.67) // dots right edge 363.33pt
 
@@ -494,6 +748,9 @@ private struct SongRow: View {
                 .frame(height: 1)
                 .padding(.leading, dividerStyle == .full ? 20 : 51)
                 .padding(.trailing, 20)
+                .opacity(isSwiped ? 0 : 1)
+                .animation(.easeOut(duration: 0.18), value: isSwiped)
+                .background(SwipeStateReader { isSwiped = $0 })
         }
     }
 }
@@ -503,12 +760,13 @@ private struct SongFooter: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 16)) // footer box 356x34 px = 118.67x11.33
+            // 15.67 not 16: the overlay showed our footer glyphs 1px taller
+            .font(.system(size: 15.67)) // footer box 356x34 px = 118.67x11.33
             .foregroundStyle(Palette.secondaryText)
             .frame(height: 11.33, alignment: .top)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // gap divider -> footer box = 20
-            .padding(.top, 20)
+            // gap divider -> footer box = 20, minus 0.33 (1px high in overlay)
+            .padding(.top, 19.67)
             .padding(.bottom, 8)
             .padding(.leading, 21)
     }

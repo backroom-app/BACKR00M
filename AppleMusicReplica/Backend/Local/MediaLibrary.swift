@@ -22,6 +22,10 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
 @MainActor
 private final class LibraryScanAccumulator {
     var tracks: [MediaItem]
+    /// When the growing library last republished, so a first scan / big folder
+    /// drop updates the grid a few times a second instead of regrouping the
+    /// whole accumulator on every 8-file batch (O(n²) on a large library).
+    var lastPublish: Date = .distantPast
     init(_ tracks: [MediaItem]) { self.tracks = tracks }
 }
 
@@ -33,6 +37,15 @@ final class MediaLibrary: ObservableObject {
     static let shared = MediaLibrary()
 
     @Published private(set) var albums: [LocalAlbum] = []
+    /// Apple's "Recently Added" rail: the same albums, newest file first.
+    /// Undated tracks sort last, matching a fresh import's tail.
+    var recentAlbums: [LocalAlbum] {
+        albums.sorted {
+            let l = $0.tracks.compactMap(\.dateAdded).max() ?? .distantPast
+            let r = $1.tracks.compactMap(\.dateAdded).max() ?? .distantPast
+            return l > r
+        }
+    }
     @Published private(set) var isScanning = false
     @Published private(set) var lastImportError: String?
 
@@ -50,34 +63,58 @@ final class MediaLibrary: ObservableObject {
     ///    new/changed files, and update albums + database.
     func refresh(forceScan: Bool = false) async {
         let cached = DatabaseStore.cachedTracks()
-        if !cached.isEmpty || albums.isEmpty {
-            albums = applyAlbumViewArtwork(Self.group(intoAlbums: cached))
+        let cachedIDs = Set(cached.map(\.id))
+        if !cached.isEmpty, cachedIDs != publishedTrackIDs || albums.isEmpty {
+            // Grouping + the album-view artwork pass are pure; run them off
+            // the main actor so a large cached library never blocks first
+            // paint (the results are published back on main).
+            albums = await Self.groupAndApplyAlbumArt(cached)
             LocalSearchIndex.shared.rebuild(albums: albums)
+            publishedTrackIDs = cachedIDs
         }
         // warmUp(), LibraryView's .task and the scene-phase handler can all
         // ask to refresh around launch — only ONE full scan runs; the others
         // publish the cached snapshot and return.
         guard !isScanning else { return }
         guard forceScan || !hasScannedOnce else { return }
+        // Returning to the foreground / dismissing a sheet fires another
+        // forced scan seconds after the last one walked the exact same
+        // folder. Skip the redundant walk; imports and folder drops still
+        // force a scan on their own path.
+        if forceScan, let finished = lastScanFinished,
+           Date().timeIntervalSince(finished) < 2.0 {
+            return
+        }
         isScanning = true
-        defer { isScanning = false }
+        defer {
+            isScanning = false
+            lastScanFinished = Date()
+        }
 
-        // Rows that finish parsing publish immediately (in batches) so a
-        // first scan / big folder drop shows albums growing on screen instead
-        // of a blank grid until the last file lands. The cached rows already
-        // on screen seed the growing set; the final result below replaces it
-        // wholesale (it also drops rows for files that disappeared). The box
-        // keeps the growing list in one main-actor place so the progress
-        // callback (also main-actor) can mutate it safely.
+        // Rows that finish parsing publish in batches so a first scan / big
+        // folder drop shows albums growing on screen instead of a blank grid
+        // until the last file lands. The cached rows already on screen seed
+        // the growing set; the final result below replaces it wholesale (it
+        // also drops rows for files that disappeared). The box keeps the
+        // growing list in one main-actor place so the progress callback (also
+        // main-actor) can mutate it safely.
         let growing = LibraryScanAccumulator(cached)
         let tracks = await LibraryScanner.scanIncremental { batch in
             growing.tracks.append(contentsOf: batch)
-            albums = applyAlbumViewArtwork(Self.group(intoAlbums: growing.tracks))
+            guard Date().timeIntervalSince(growing.lastPublish) > 0.33 else { return }
+            growing.lastPublish = Date()
+            albums = Self.group(intoAlbums: growing.tracks)
         }
-        albums = applyAlbumViewArtwork(Self.group(intoAlbums: tracks))
-        // Keep the instant-search index in lockstep with every scan (rebuilt
-        // once at the end, not per batch).
-        LocalSearchIndex.shared.rebuild(albums: albums)
+        // The final pass applies the album-view disc artwork + rebuilds the
+        // search index. Skip both when the folder produced the exact same
+        // tracks we already show (the warm/foreground case) so identical
+        // refreshes don't churn the grid or re-index.
+        let finalIDs = Set(tracks.map(\.id))
+        if finalIDs != publishedTrackIDs || albums.isEmpty {
+            albums = await Self.groupAndApplyAlbumArt(tracks)
+            LocalSearchIndex.shared.rebuild(albums: albums)
+            publishedTrackIDs = finalIDs
+        }
         hasScannedOnce = true
         print("[MediaLibrary] incremental scan finished: \(tracks.count) track(s) -> \(albums.count) album(s)")
     }
@@ -86,9 +123,21 @@ final class MediaLibrary: ObservableObject {
     /// (default: the first disc, which is already what the disc-first sorted
     /// rows point at). Now Playing is untouched — each song keeps its own
     /// disc's cover.
-    private func applyAlbumViewArtwork(_ albums: [LocalAlbum]) -> [LocalAlbum] {
-        albums.map { album in
-            let disc = ArtworkStore.albumViewDisc(for: ArtworkStore.albumKey(title: album.title))
+    /// Group + apply the album-view-disc artwork off the main actor. Both are
+    /// pure (no UI state), so this keeps the main thread free while a large
+    /// cached library is prepared.
+    private static func groupAndApplyAlbumArt(_ tracks: [MediaItem]) async -> [LocalAlbum] {
+        await Task.detached(priority: .userInitiated) {
+            applyAlbumViewArtwork(Self.group(intoAlbums: tracks))
+        }.value
+    }
+
+    private nonisolated static func applyAlbumViewArtwork(_ albums: [LocalAlbum]) -> [LocalAlbum] {
+        // One read of the choices for the whole pass — asking per album
+        // re-reads + re-decodes the JSON once per album.
+        let viewDiscs = ArtworkStore.albumViewDiscs()
+        return albums.map { album in
+            let disc = viewDiscs[ArtworkStore.albumKey(title: album.title)] ?? 1
             guard disc > 1 else { return album }
             guard let art = album.tracks
                 .first(where: { ($0.discNumber ?? 1) == disc && $0.artworkURL != nil })?.artworkURL
@@ -100,6 +149,11 @@ final class MediaLibrary: ObservableObject {
 
     /// Whether the full incremental folder scan ran this session.
     private var hasScannedOnce = false
+    /// When the last incremental scan finished (redundant-force-scan guard).
+    private var lastScanFinished: Date?
+    /// Track ids currently represented by `albums`, so a refresh that finds
+    /// the same files can skip regrouping/artwork/index churn.
+    private var publishedTrackIDs: Set<String> = []
 
     /// Import one or more picked/dropped audio files, then refresh.
     func importFiles(at urls: [URL]) async {
@@ -125,15 +179,17 @@ final class MediaLibrary: ObservableObject {
 
     // MARK: - Grouping
 
-    static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
+    nonisolated static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
         // Dedup by track id BEFORE grouping: the incremental-scan accumulator
         // seeds with the cached rows, then the progress callback appends
         // re-parsed batches of the SAME files during a first-launch forceScan,
         // so the growing list transiently holds each track twice (the final
         // result is keyed by path and comes out clean, but the intermediate
         // publish — what the user sees when they tap into an album — shows
-        // two of every song). Collapse to one row per id here so the grid and
-        // album detail never render duplicates.
+        // two of every song). Collapse to one row per id so the grid and
+        // album detail never show the SAME FILE twice. (Scan hygiene, not
+        // the duplicate-song feature: a file that legitimately also lives in
+        // another album is `duplicateGroups(in:)`' territory, below.)
         var seen = Set<String>()
         let deduped = tracks.filter { seen.insert($0.id).inserted }
 
@@ -152,17 +208,36 @@ final class MediaLibrary: ObservableObject {
             } else if trackArtists.count == 1, let artist = trackArtists.first {
                 artistName = artist
             } else {
-                artistName = "Various Artists"
+                // Multi-artist album (no single album artist): mirror Apple —
+                // list the contributing artists in track order; the tile's
+                // lineLimit truncates the tail.
+                var seen: [String] = []
+                for t in albumTracks {
+                    let a = t.artistName.trimmingCharacters(
+                        in: .whitespacesAndNewlines)
+                    if !a.isEmpty && !seen.contains(a) { seen.append(a) }
+                }
+                artistName = seen.isEmpty
+                    ? "Various Artists" : seen.joined(separator: ", ")
             }
             let sorted = albumTracks.sorted {
                 if $0.discNumber != $1.discNumber {
                     return ($0.discNumber ?? 1) < ($1.discNumber ?? 1)
                 }
-                if $0.trackNumber != $1.trackNumber,
-                   let a = $0.trackNumber, let b = $1.trackNumber {
+                // Numbered tracks stay in number order; a track with no number
+                // tag must not interleave by TITLE among numbered ones (it
+                // used to land wherever its alphabet put it). Unnumbered rows
+                // go after the numbered block of their disc, title-ordered.
+                switch ($0.trackNumber, $1.trackNumber) {
+                case let (a?, b?) where a != b:
                     return a < b
+                case (_, nil):
+                    return true
+                case (nil, _):
+                    return false
+                default:
+                    return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
                 }
-                return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
             }
             // Id embeds the full grouping key so two artists' same-titled
             // albums stay distinct (the key carries the artist half).
@@ -176,5 +251,92 @@ final class MediaLibrary: ObservableObject {
             )
         }
         .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+    }
+}
+
+// MARK: - Duplicate songs (same recording in more than one album)
+
+extension MediaLibrary {
+    /// One same-song copy living in another album: the copy's backend id (to
+    /// archive it from this row's menu) and the album it lives in (for the
+    /// "Also in:" line). Consumed by AlbumDetailView.SongDuplicate.
+    struct DuplicateCopy: Sendable {
+        let sourceID: String
+        let albumTitle: String
+    }
+
+    /// Normalize a tag for comparison: trim, case-fold, then strip
+    /// diacritics ("Beyoncé" == "Beyonce", "Café" == "Cafe"). The rest of
+    /// the library folds with trim + lowercase (ArtworkStore.albumKey,
+    /// LocalSearchIndex); this is that fold plus the diacritic pass, so a
+    /// compilation whose tags disagree only on accents still matches.
+    private static func duplicateFold(_ raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let folded = trimmed.folding(options: [.diacriticInsensitive, .caseInsensitive],
+                                     locale: nil)
+        return folded
+    }
+
+    /// Identity key of a recording: folded title + folded primary artist.
+    /// Songs with no artist never match ("" would make every untagged song a
+    /// "duplicate" of every other); their key is nil and they are skipped.
+    private static func duplicateKey(of track: MediaItem) -> String? {
+        let title = duplicateFold(track.title)
+        let artist = duplicateFold(track.artistName)
+        guard !title.isEmpty, !artist.isEmpty else { return nil }
+        return title + "\n" + artist
+    }
+
+    /// Every copy of `song` in OTHER albums. Deterministic order: albums in
+    /// the library's canonical (title-sorted) order — the "Also in:" line and
+    /// the per-album archive actions read the same every render.
+    func duplicates(of song: Song, in albums: [LocalAlbum]) -> [DuplicateCopy] {
+        guard let sourceID = song.sourceID,
+              let own = albums.first(where: { $0.tracks.contains { $0.id == sourceID } }),
+              let ownTrack = own.tracks.first(where: { $0.id == sourceID }),
+              let key = Self.duplicateKey(of: ownTrack)
+        else { return [] }
+        return albums
+            .filter { $0.id != own.id }
+            .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+            .compactMap { album in
+                guard let copy = album.tracks.first(where: {
+                    Self.duplicateKey(of: $0) == key
+                }) else { return nil }
+                return DuplicateCopy(sourceID: copy.id, albumTitle: album.title)
+            }
+    }
+
+    /// Map of source id → that song's copies in other albums. The album
+    /// screen computes this once per render and hands AlbumDetailView a
+    /// closure reading it (the alternative — one `duplicates(of:in:)` walk
+    /// per visible row — re-scans the whole library per row).
+    func duplicateCopies(in albums: [LocalAlbum]) -> [String: [DuplicateCopy]] {
+        var byKey: [String: [(albumID: String, albumTitle: String, track: MediaItem)]] = [:]
+        for album in albums {
+            for track in album.tracks {
+                if let key = Self.duplicateKey(of: track) {
+                    byKey[key, default: []].append((album.id, album.title, track))
+                }
+            }
+        }
+        var copies: [String: [DuplicateCopy]] = [:]
+        for (_, group) in byKey where group.count > 1 {
+            let sortedAlbums = group.sorted {
+                $0.albumTitle.localizedCaseInsensitiveCompare($1.albumTitle) == .orderedAscending
+            }
+            for entry in group {
+                copies[entry.track.id] = sortedAlbums
+                    .filter { $0.albumID != entry.albumID }
+                    .map { DuplicateCopy(sourceID: $0.track.id, albumTitle: $0.albumTitle) }
+            }
+        }
+        return copies
+    }
+
+    /// The ids of every track that has at least one copy in another album —
+    /// the yellow-warning badge set for `Album.markingDuplicates`.
+    func duplicateSourceIDs(in albums: [LocalAlbum]) -> Set<String> {
+        Set(duplicateCopies(in: albums).keys)
     }
 }

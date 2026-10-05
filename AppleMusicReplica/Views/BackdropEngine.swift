@@ -844,10 +844,16 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     nonisolated(unsafe) private static var didLogFirstGeometryDraw = false
     nonisolated(unsafe) private static var didLogPanacheDraw = false
 
-    init?(view: MTKView) {
-        displayScale = Float(view.contentScaleFactor)
-        guard let device = view.device ?? MTLCreateSystemDefaultDevice(),
-              let queue = device.makeCommandQueue(),
+    /// Builds every Metal resource (metallibs, five pipeline states, LUT/mask
+    /// textures) from plain values instead of an `MTKView`, so the whole thing
+    /// can run on a background queue. `AppleBackdropView` snapshots the view's
+    /// device/pixel-format/scale on the main actor and hands them here; the
+    /// view starts paused and is unpaused once the renderer lands. Building
+    /// this synchronously on the main actor was the first-track / popup-open
+    /// hitch (MTLCompiler + a 100 KB metallib load + LUT inflate).
+    init?(device: MTLDevice, pixelFormat: MTLPixelFormat, displayScale: Float) {
+        self.displayScale = displayScale
+        guard let queue = device.makeCommandQueue(),
               let library = device.makeDefaultLibrary(),
               let vert = library.makeFunction(name: "backdropVert"),
               let frag = library.makeFunction(name: "backdropFragment")
@@ -858,7 +864,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         let pipe = MTLRenderPipelineDescriptor()
         pipe.vertexFunction = vert
         pipe.fragmentFunction = frag
-        pipe.colorAttachments[0].pixelFormat = view.colorPixelFormat
+        pipe.colorAttachments[0].pixelFormat = pixelFormat
         do { pipeline = try device.makeRenderPipelineState(descriptor: pipe) }
         catch { return nil }
 
@@ -869,7 +875,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             let dp = MTLRenderPipelineDescriptor()
             dp.vertexFunction = fns.vertex
             dp.fragmentFunction = fns.fragment
-            dp.colorAttachments[0].pixelFormat = view.colorPixelFormat
+            dp.colorAttachments[0].pixelFormat = pixelFormat
             panacheDirectPipeline = try? device.makeRenderPipelineState(descriptor: dp)
             if panacheDirectPipeline == nil { print("[BD-PANACHE-DIRECT] pipeline state FAILED") }
         }
@@ -880,7 +886,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             let ppipe = MTLRenderPipelineDescriptor()
             ppipe.vertexFunction = vert
             ppipe.fragmentFunction = pfrag
-            ppipe.colorAttachments[0].pixelFormat = view.colorPixelFormat
+            ppipe.colorAttachments[0].pixelFormat = pixelFormat
             ppipe.colorAttachments[0].isBlendingEnabled = true
             ppipe.colorAttachments[0].rgbBlendOperation = .add
             ppipe.colorAttachments[0].sourceRGBBlendFactor = .one
@@ -972,6 +978,20 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         }
         print("[BD-BLUR] loaded variable-blur mask \(w)x\(h)")
         return t
+    }
+
+    /// True while the view (or any ancestor) is visible in a window. The popup
+    /// content view is `hidden` while the bar is presented but the popup is
+    /// closed, so this is false exactly when there is nothing to draw.
+    @MainActor
+    private static func isVisible(_ view: MTKView) -> Bool {
+        guard view.window != nil, view.alpha > 0.01 else { return false }
+        var node: UIView? = view
+        while let current = node {
+            if current.isHidden { return false }
+            node = current.superview
+        }
+        return true
     }
 
     /// Pass-1 render targets + depth, sized to the drawable.
@@ -1330,10 +1350,13 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     }
 
     /// Playback clock sync from the coordinator (snaps on seeks/track change;
-    /// per-frame advance keeps it smooth between SwiftUI updates).
-    func syncPlayback(playing: Bool, time: Double) {
+    /// per-frame advance keeps it smooth between SwiftUI updates). `time` is
+    /// optional: the draw loop free-runs `playbackT` at the fixed 1/60 step,
+    /// so the caller only needs to snap it on a real discontinuity (track
+    /// change / seek) rather than feeding it every SwiftUI update.
+    func syncPlayback(playing: Bool, time: Double? = nil) {
         lock.lock()
-        playbackT = time
+        if let time { playbackT = time }
         playbackActive = playing
         lock.unlock()
     }
@@ -1664,10 +1687,17 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     }
 
     func draw(in view: MTKView) {
-        if !Self.didLogFirstDraw {
-            Self.didLogFirstDraw = true
-            print("[BD] first draw frame")
-        }
+        // The panel stays in the view hierarchy while the popup is closed (and
+        // the window survives backgrounding): running the two full-screen
+        // pass-1 renders for a hidden view is pure waste. The engine clocks
+        // still advance (so the field phase and any in-flight artwork
+        // crossfade progress exactly as they did when every frame rendered),
+        // but ALL GPU work is skipped until the view is actually on screen —
+        // LNPopupController unhides the content view the moment a drag/open
+        // starts, so the backdrop is live for the reveal and idle the rest of
+        // the time. MTKView's display link drives draw on the main run loop;
+        // tell the compiler so the UIKit visibility walk is a checked access.
+        let visible = MainActor.assumeIsolated { Self.isVisible(view) }
         lock.lock()
         // Apple advances the engine clock by exactly 1/60 per frame.
         engineTime += BackdropTuning.fixedDt
@@ -1677,6 +1707,15 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             // the divide). Our previous ramp ran at half Apple's speed.
             transition = min(1, transition +
                 Float(2 * BackdropTuning.fixedDt / BackdropTuning.crossfadeDuration))
+        }
+        if playbackActive { playbackT += BackdropTuning.fixedDt }
+        guard visible else {
+            lock.unlock()
+            return
+        }
+        if !Self.didLogFirstDraw {
+            Self.didLogFirstDraw = true
+            print("[BD] first draw frame")
         }
         var u = BackdropUniforms()
         u.time = Float(engineTime)
@@ -1691,7 +1730,6 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // every "set it to zero" edit. Both defaults are 0.0 now (no scrim).
         u.whiteScrim = BackdropTuning.whiteScrim
         u.blackScrim = BackdropTuning.blackScrim
-        if playbackActive { playbackT += BackdropTuning.fixedDt }
         u.spectrum = envelope?.powers(at: playbackT) ?? BackdropTuning.spectrumPower
         let periods = BackdropTuning.layerPeriods
         let zooms = BackdropTuning.layerZooms
@@ -2501,12 +2539,13 @@ struct AppleBackdropView: UIViewRepresentable {
     var fallbackName: String = ""
     var audioFileURL: URL? = nil
     var isPlaying: Bool = true
-    var playbackTime: Double = 0
 
     func makeUIView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice())
         view.enableSetNeedsDisplay = false
-        view.isPaused = false
+        // Start paused: the renderer is built on a background queue below and
+        // unpauses the view when it's ready, so nothing draws half-built.
+        view.isPaused = true
         view.preferredFramesPerSecond = 60
         view.colorPixelFormat = .bgra8Unorm
         view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
@@ -2525,39 +2564,91 @@ struct AppleBackdropView: UIViewRepresentable {
             print("[BD-BLEEDREF] ON — backdrop DISABLED, flat black field. The artwork bleed underlay is now measurable in isolation.")
             return view
         }
-        if let renderer = BackdropRenderer(view: view) {
-            print("[BD] renderer init OK")
-            context.coordinator.renderer = renderer
-            view.delegate = renderer
-            context.coordinator.artworkChanged(url: artworkURL, fallback: fallbackName)
-            context.coordinator.playbackChanged(fileURL: audioFileURL,
-                                                isPlaying: isPlaying, time: playbackTime)
-            context.coordinator.installPinchGesture(on: view)
-        } else {
-            print("[BD] renderer init FAILED")
-            // DIAGNOSTIC: red view = renderer init failed (Metal library/pipeline).
-            view.isPaused = true
-            view.backgroundColor = .systemRed
+        // Build the pipeline/library off the main thread. Creating the five
+        // render pipeline states (MTLCompiler), loading the 100 KB Panache
+        // metallib, and inflating the LUT used to run synchronously on the
+        // main actor the moment the popup bar was presented — a visible hitch
+        // right before the popup could open. Snapshot the view's Metal
+        // properties on main and hand the work to a background task.
+        let coordinator = context.coordinator
+        coordinator.view = view
+        // Record the desired artwork/playback NOW (before the renderer exists);
+        // the build completion applies whatever is current when it lands, so a
+        // track change during the build can't leave stale art on screen.
+        coordinator.artworkChanged(url: artworkURL, fallback: fallbackName)
+        coordinator.playbackChanged(fileURL: audioFileURL, isPlaying: isPlaying)
+        let build = BackdropBuildInput(device: view.device,
+                                       pixelFormat: view.colorPixelFormat,
+                                       displayScale: Float(view.contentScaleFactor))
+        Task.detached(priority: .userInitiated) {
+            let renderer = build.device.flatMap {
+                BackdropRenderer(device: $0, pixelFormat: build.pixelFormat,
+                                 displayScale: build.displayScale)
+            }
+            await MainActor.run {
+                guard let renderer, let view = coordinator.view else {
+                    print("[BD] renderer init FAILED")
+                    // DIAGNOSTIC: red view = renderer init failed (Metal library/pipeline).
+                    coordinator.view?.isPaused = true
+                    coordinator.view?.backgroundColor = .systemRed
+                    return
+                }
+                print("[BD] renderer init OK")
+                view.delegate = renderer
+                coordinator.attach(renderer: renderer)
+                coordinator.installPinchGesture(on: view)
+                view.isPaused = false
+            }
         }
         return view
     }
 
     func updateUIView(_ view: MTKView, context: Context) {
-        guard context.coordinator.renderer != nil else { return }
+        // Always record the desired state; the coordinator applies it when the
+        // renderer is ready (see `attach`).
         context.coordinator.artworkChanged(url: artworkURL, fallback: fallbackName)
-        context.coordinator.playbackChanged(fileURL: audioFileURL,
-                                            isPlaying: isPlaying, time: playbackTime)
+        context.coordinator.playbackChanged(fileURL: audioFileURL, isPlaying: isPlaying)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
+    /// Sendable snapshot of the MTKView's Metal properties, so the renderer
+    /// build can happen off the main actor without touching UIKit.
+    private struct BackdropBuildInput: @unchecked Sendable {
+        let device: MTLDevice?
+        let pixelFormat: MTLPixelFormat
+        let displayScale: Float
+    }
+
     @MainActor
     final class Coordinator {
         var renderer: BackdropRenderer?
+        weak var view: MTKView?
         private var currentKey = ""
         private var currentAudioURL: URL? = nil
+        /// Latest requested state, applied once the (background-built) renderer
+        /// exists. `makeUIView`/`updateUIView` record it; `attach` replays it.
+        private var desiredArtworkURL: URL?
+        private var desiredFallback = ""
+        private var desiredAudioURL: URL?
+        private var desiredPlaying = false
+
+        /// Install the finished renderer and apply whatever artwork/playback
+        /// state was requested while it was still building.
+        func attach(renderer: BackdropRenderer) {
+            self.renderer = renderer
+            applyArtwork(url: desiredArtworkURL, fallback: desiredFallback)
+            applyPlayback(fileURL: desiredAudioURL, isPlaying: desiredPlaying)
+        }
 
         func artworkChanged(url: URL?, fallback: String) {
+            desiredArtworkURL = url
+            desiredFallback = fallback
+            applyArtwork(url: url, fallback: fallback)
+        }
+
+        private func applyArtwork(url: URL?, fallback: String) {
+            guard renderer != nil else { return }
             let key = url?.absoluteString ?? fallback
             guard key != currentKey else { return }
             let oldKey = currentKey
@@ -2594,9 +2685,15 @@ struct AppleBackdropView: UIViewRepresentable {
             return nil
         }
 
-        func playbackChanged(fileURL: URL?, isPlaying: Bool, time: Double) {
+        func playbackChanged(fileURL: URL?, isPlaying: Bool) {
+            desiredAudioURL = fileURL
+            desiredPlaying = isPlaying
+            applyPlayback(fileURL: fileURL, isPlaying: isPlaying)
+        }
+
+        private func applyPlayback(fileURL: URL?, isPlaying: Bool) {
             guard let renderer else { return }
-            renderer.syncPlayback(playing: isPlaying, time: time)
+            renderer.syncPlayback(playing: isPlaying)
             if fileURL != currentAudioURL {
                 currentAudioURL = fileURL
                 // Drop the old track's envelope immediately — never pulse to

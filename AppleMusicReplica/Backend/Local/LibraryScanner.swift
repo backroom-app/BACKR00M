@@ -28,6 +28,30 @@ enum LibraryScanner {
     /// What Files shows as the app's music folder (the Documents root).
     private static var folder: URL { DatabaseStore.folder }
 
+    /// Where swipe-deleted songs go: Documents/Archive, next to (not inside)
+    /// the user's music. Created on demand by `archiveFile(at:)`.
+    static var archiveFolder: URL {
+        folder.appendingPathComponent("Archive", isDirectory: true)
+    }
+
+    /// Moves an audio file into Archive (creating it on first use),
+    /// uniquifying the name on collision. Returns the new location.
+    /// Throws on create/move failure — the caller keeps the row in that case.
+    static func archiveFile(at url: URL) throws -> URL {
+        try FileManager.default.createDirectory(
+            at: archiveFolder, withIntermediateDirectories: true)
+        let stem = url.deletingPathExtension().lastPathComponent
+        let ext = url.pathExtension
+        var dest = archiveFolder.appendingPathComponent(url.lastPathComponent)
+        var n = 2
+        while FileManager.default.fileExists(atPath: dest.path) {
+            dest = archiveFolder.appendingPathComponent("\(stem) \(n).\(ext)")
+            n += 1
+        }
+        try FileManager.default.moveItem(at: url, to: dest)
+        return dest
+    }
+
     // MARK: - Incremental scan
 
     /// Recursively rescans the folder, but only parses audio files that are
@@ -158,8 +182,11 @@ enum LibraryScanner {
                          modifiedTimes: [String: TimeInterval],
                          oldEntries: [String: DatabaseStore.StoredEntry]) -> ScanPlan {
         let audioPaths = Set(urls.map(\.path))
+        // FIX(add-to-library): only file-backed keys can go stale — catalog
+        // rows saved via "Add to Library" key by item id (never a path) and
+        // must survive every scan.
         let removedPaths = oldEntries.keys
-            .filter { !audioPaths.contains($0) }
+            .filter { $0.hasPrefix("/") && !audioPaths.contains($0) }
             .sorted()
         let toParse = urls.filter { url in
             let path = url.path
@@ -229,16 +256,19 @@ enum LibraryScanner {
 
     /// Recursively list supported audio files under a folder (synchronous:
     /// `DirectoryEnumerator` is unusable inside async functions under
-    /// Swift 6 strict concurrency).
+    /// Swift 6 strict concurrency). Archive is skipped: moved-away songs
+    /// stay on disk but must never resurface in the library.
     private static func audioFiles(in folder: URL) -> [URL] {
         guard let enumerator = FileManager.default.enumerator(
             at: folder,
             includingPropertiesForKeys: nil,
             options: [.skipsHiddenFiles]
         ) else { return [] }
+        let archivedPrefix = archiveFolder.path + "/"
         var urls: [URL] = []
         for case let url as URL in enumerator
-        where supportedExtensions.contains(url.pathExtension.lowercased()) {
+        where supportedExtensions.contains(url.pathExtension.lowercased())
+            && !url.path.hasPrefix(archivedPrefix) {
             urls.append(url)
         }
         return urls
@@ -254,12 +284,16 @@ enum LibraryScanner {
     static func track(for url: URL, fallbackTitle: String) async throws -> MediaItem {
         let asset = AVURLAsset(url: url)
         let duration = try await asset.load(.duration).seconds
+        let fileDates = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
+        let dateAdded = fileDates?.creationDate ?? fileDates?.contentModificationDate
 
         // Common metadata (works across m4a/mp3/flac).
         var title: String?
         var artist: String?
         var album: String?
         var artworkData: Data?
+        var genre: String?
+        var year: Int?
         let common = try await asset.load(.commonMetadata)
         for item in common {
             guard let key = item.commonKey else { continue }
@@ -268,6 +302,8 @@ enum LibraryScanner {
             case .commonKeyArtist: artist = try await item.load(.stringValue)
             case .commonKeyAlbumName: album = try await item.load(.stringValue)
             case .commonKeyArtwork: artworkData = try await item.load(.dataValue)
+            case .commonKeyCreationDate:
+                year = releaseYear(fromString: try await item.load(.stringValue))
             default: break
             }
         }
@@ -305,6 +341,27 @@ enum LibraryScanner {
                 || identifier.contains("disc") { // "discnumber" (vorbis) etc.
                 discNumber = await number(from: item)
             }
+            // Genre. There is no common key for it, so every format is matched
+            // by its own identifier: iTunes "itsk/©gen", ID3 "id3/TCON",
+            // Vorbis "genre". "itsk/gnre" also lands here but holds a numeric
+            // ID3v1 genre INDEX ("18"), so numeric-only values are refused —
+            // showing "18" as a genre is worse than showing nothing.
+            if genre == nil,
+               identifier.contains("genre") || identifier.contains("gnre")
+                || identifier.contains("tcon") || identifier.contains("©gen") {
+                let value = trimmed(try? await item.load(.stringValue))
+                if let value, !value.allSatisfy({ $0.isNumber || $0 == "(" || $0 == ")" }) {
+                    genre = value
+                }
+            }
+            // Release year: iTunes "itsk/©day", ID3 TYER / TDRC / TDRL,
+            // Vorbis "date".
+            if year == nil,
+               identifier.contains("year") || identifier.contains("tyer")
+                || identifier.contains("tdrc") || identifier.contains("tdrl")
+                || identifier.contains("date") || identifier.contains("day") {
+                year = await releaseYear(from: item)
+            }
         }
 
         // Cache artwork to a file so domain MediaItems can carry a plain URL:
@@ -331,8 +388,29 @@ enum LibraryScanner {
             artworkURL: artworkURL,
             source: .localFile(fileURL: url),
             discNumber: discNumber,
-            trackNumber: trackNumber
+            trackNumber: trackNumber,
+            genre: genre,
+            year: year,
+            dateAdded: dateAdded
         )
+    }
+
+    /// Release year from a date tag, which may be a bare year ("2023"), an
+    /// ISO date ("2023-06-30"), or a real Date. The year always leads the
+    /// string form, so the first four digits are it.
+    private static func releaseYear(from item: AVMetadataItem) async -> Int? {
+        if let date = try? await item.load(.dateValue) {
+            return Calendar(identifier: .gregorian).component(.year, from: date)
+        }
+        guard let string = try? await item.load(.stringValue) else { return nil }
+        return releaseYear(fromString: string)
+    }
+
+    private static func releaseYear(fromString string: String?) -> Int? {
+        guard let string else { return nil }
+        let prefix = string.prefix(4)
+        guard prefix.count == 4, prefix.allSatisfy(\.isNumber) else { return nil }
+        return Int(prefix)
     }
 
     private static func number(from item: AVMetadataItem) async -> Int? {

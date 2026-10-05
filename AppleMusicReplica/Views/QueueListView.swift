@@ -27,6 +27,16 @@ import SwiftUI
 // the same slot: its own subhead ("History" + Clear) and rows, switched from
 // the Continue Playing subhead's control — you can't see both at once, it
 // jumps between them (Apple's behavior).
+/// Which pane fills the slot below the mode pills. Lyrics live here rather
+/// than in a sheet so the screen keeps one set of chrome — the header, the mode
+/// pills and the scrolling slot are shared, exactly as Queue and History share
+/// them.
+enum QueueTab: Hashable {
+    case queue
+    case history
+    case lyrics
+}
+
 struct QueueHeaderOverlay: View {
     let song: Song
     let artists: String
@@ -47,6 +57,16 @@ struct QueueHeaderOverlay: View {
     var onClearHistory: () -> Void = {}
     /// Called when a History row is tapped (play that track).
     var onPlayHistory: (MediaItem) -> Void = { _ in }
+    /// Which pane fills the slot below the pills. Owned by NowPlayingView so the
+    /// lyrics button on the bottom row can open straight into lyrics.
+    @Binding var tab: QueueTab
+    /// The playing item, for lyric lookup (nil when nothing is loaded).
+    var currentTrack: MediaItem? = nil
+    /// Live playback position — observed ONLY by the lyrics pane, which is the
+    /// one thing here that changes continuously.
+    let clock: PlaybackClock
+    /// Tap-a-lyric-line → seek there.
+    var onSeek: (TimeInterval) -> Void = { _ in }
     /// Live playback state for the mode pills (shuffle / repeat / crossfade).
     @ObservedObject private var player = MusicBackend.shared.player
 
@@ -60,14 +80,36 @@ struct QueueHeaderOverlay: View {
     //   t=0.46 pills finish sliding up
     @State private var pillsShown = false
     @State private var textShown = false
-    /// Which list fills the slot below the pills.
-    @State private var showingHistory = false
     // FIX(queue-fade): track scroll edges so the fade mask lets go at the
     // top/bottom — the last row's artist no longer sits in a permanent fade.
     @State private var listAtTop = true
     @State private var listAtBottom = false
+    // MENU OVERHAUL: the header 3-dot (next to the favorite star) carries
+    // the Now Playing track menu, so the overlay needs the same
+    // add-to-playlist / album-view sheets the rest of the app uses, plus
+    // live favorite state.
+    @ObservedObject private var favorites = FavoritesStore.shared
+    @State private var pendingAdd: PendingPlaylistAdd?
+    @State private var albumSheet: LocalAlbum?
 
     private var hasUpNext: Bool { !upNext.isEmpty }
+
+    /// The current track's library album, for the menu's Go to Album. Nil for
+    /// streaming rows (they have no local album view to open).
+    private var currentAlbum: LocalAlbum? {
+        guard let track = currentTrack else { return nil }
+        let key = ArtworkStore.albumKey(for: track) ?? ""
+        return MediaLibrary.shared.albums.first(where: { $0.id == "album.\(key)" })
+    }
+
+    /// "Delete from Library" only applies to the current track when its file
+    /// actually lives in the library — streaming/module rows have nothing to
+    /// remove, so the menu disables itself for them (the swipe machinery in
+    /// MusicViews follows the same rule).
+    private var canDeleteCurrent: Bool {
+        if case .localFile = currentTrack?.source { return true }
+        return false
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -111,14 +153,65 @@ struct QueueHeaderOverlay: View {
                             .background(Circle().fill(.white.opacity(0.15)))
                     }
                     .buttonStyle(.plain)
-                    Button(action: {}) {
+                    // MENU OVERHAUL (relocated): the track menu lives HERE —
+                    // the 3-dot next to the favorite star, Apple's Now Playing
+                    // pattern — not on the shuffle pill. Tap opens it; items
+                    // act on the PLAYING track.
+                    Menu {
+                        Button {
+                            if let track = currentTrack {
+                                favorites.toggle(songID: track.id)
+                            }
+                        } label: {
+                            Label(favorites.isFavorite(songID: currentTrack?.id ?? "")
+                                  ? "Unfavorite" : "Favorite",
+                                  systemImage: "heart")
+                        }
+                        Button {
+                            if let track = currentTrack {
+                                pendingAdd = PendingPlaylistAdd(items: [track])
+                            }
+                        } label: {
+                            Label("Add to a Playlist", systemImage: "text.badge.plus")
+                        }
+                        Button {
+                            albumSheet = currentAlbum
+                        } label: {
+                            Label("Go to Album", systemImage: "square.stack")
+                        }
+                        .disabled(currentAlbum == nil)
+                        // No local artist destination exists yet (Library >
+                        // Artists is a filtered list, not a pushable page).
+                        Button { } label: {
+                            Label("Go to Artist", systemImage: "music.mic")
+                        }
+                        .disabled(true)
+                        // No recommendations engine — the row ships so the
+                        // menu shape matches Apple's; wiring follows.
+                        Button { } label: {
+                            Label("Suggest Less", systemImage: "hand.thumbsdown")
+                        }
+                        .disabled(true)
+                        // Streaming-only playback: nothing is downloaded, so
+                        // there is nothing to remove (yet).
+                        Button { } label: {
+                            Label("Remove Download", systemImage: "arrow.down.circle")
+                        }
+                        .disabled(true)
+                        Divider()
+                        Button(role: .destructive) {
+                            deleteCurrentFromLibrary()
+                        } label: {
+                            Label("Delete from Library", systemImage: "trash")
+                        }
+                        .disabled(!canDeleteCurrent)
+                    } label: {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 16.3))
                             .foregroundStyle(.white)
                             .frame(width: 32, height: 32)
                             .background(Circle().fill(.white.opacity(0.15)))
                     }
-                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 32)
@@ -137,71 +230,102 @@ struct QueueHeaderOverlay: View {
                        : .easeOut(duration: 0.12), value: visible)
             // Scroll-collapse: this whole block (72pt + the pills' 15pt gap)
             // folds to nothing so the pills below land at the top (79).
+            // FIX(queue-collapse): fold + FADE THROUGH A WHITE MASK — a plane
+            // opacity drop read as "the art and song blink out mid-air"; with
+            // the mask the sliding edge dissolves the content away like the
+            // list does at its viewport edges. The 12pt gap folds too, so the
+            // pills land at the TRUE top rather than 12pt past it.
             .opacity(collapsed ? 0 : 1)
             .frame(height: collapsed ? 0 : nil, alignment: .top)
             .clipped()
             .allowsHitTesting(!collapsed)
-            .animation(.easeOut(duration: 0.2), value: collapsed)
+            .mask(ListFadeMask(atTop: true, atBottom: true))
+            .animation(.easeOut(duration: 0.22), value: collapsed)
 
             // --- 4 mode pills, right below the header. Real controls, not
             // placeholders: shuffle, repeat-all, repeat-one, crossfade.
             // Active pills read full-white on deeper fill; inactive dim.
-            HStack(spacing: 13) {
-                modePill(icon: "shuffle", size: 19, height: 15.3,
-                         active: player.isShuffled,
-                         label: player.isShuffled ? "Disable shuffle" : "Enable shuffle") {
-                    player.toggleShuffle()
+            // They're queue controls, so they belong to the queue panes — the
+            // lyrics pane is just the header and the words.
+            if tab != .lyrics {
+                HStack(spacing: 13) {
+                    modePill(icon: "shuffle", size: 19, height: 15.3,
+                             active: player.isShuffled,
+                             label: player.isShuffled ? "Disable shuffle" : "Enable shuffle") {
+                        player.toggleShuffle()
+                    }
+                    // MENU OVERHAUL (relocated): the shuffle pill is a plain
+                    // toggle again — the track menu moved to the header 3-dot
+                    // (next to the favorite star), Apple's Now Playing spot.
+                    modePill(icon: "repeat", size: 18, height: 15,
+                             active: player.repeatMode == .all,
+                             label: "Repeat all") {
+                        player.setRepeatMode(player.repeatMode == .all ? .off : .all)
+                    }
+                    modePill(icon: "repeat.1", size: 22, height: 10.3,
+                             active: player.repeatMode == .one,
+                             label: "Repeat one") {
+                        player.setRepeatMode(player.repeatMode == .one ? .off : .one)
+                    }
+                    modePill(icon: "waveform", size: 17.3, height: 12.7,
+                             active: player.isCrossfadeEnabled,
+                             label: player.isCrossfadeEnabled ? "Disable crossfade" : "Enable crossfade") {
+                        player.toggleCrossfade()
+                    }
                 }
-                modePill(icon: "repeat", size: 18, height: 15,
-                         active: player.repeatMode == .all,
-                         label: "Repeat all") {
-                    player.setRepeatMode(player.repeatMode == .all ? .off : .all)
-                }
-                modePill(icon: "repeat.1", size: 22, height: 10.3,
-                         active: player.repeatMode == .one,
-                         label: "Repeat one") {
-                    player.setRepeatMode(player.repeatMode == .one ? .off : .one)
-                }
-                modePill(icon: "waveform", size: 17.3, height: 12.7,
-                         active: player.isCrossfadeEnabled,
-                         label: player.isCrossfadeEnabled ? "Disable crossfade" : "Enable crossfade") {
-                    player.toggleCrossfade()
-                }
+                .padding(.horizontal, 32)
+                // FIX(queue-collapse): the 15pt gap lives with the header and
+                // folds to 0 during collapse (restored by the 12pt above).
+                // expanded: 15pt below the header art (pills top 166); collapsed:
+                // no gap — the row itself sits at the content top (79).
+                .padding(.top, collapsed ? 0 : 15)
+                .opacity(pillsShown ? 1 : 0)
+                .offset(y: pillsShown ? 0 : 40) // slide up while fading in
+                // CHOREOGRAPHY: pills fade in + slide up from the bottom, starting
+                // when the song/artist/2-dot row is ~50% faded out (~0.075s), and
+                // reaching their position as the art settles.
+                .animation(pillsShown
+                           ? .easeOut(duration: 0.18).delay(0.05)
+                           : .easeOut(duration: 0.16), value: pillsShown)
+                .animation(.easeOut(duration: 0.22), value: collapsed)
+                .transition(.opacity)
             }
-            .padding(.horizontal, 32)
-            // expanded: 15pt below the header art (pills top 166); collapsed:
-            // no gap — the row itself sits at the content top (79).
-            .padding(.top, collapsed ? 0 : 15)
-            .opacity(pillsShown ? 1 : 0)
-            .offset(y: pillsShown ? 0 : 40) // slide up while fading in
-            // CHOREOGRAPHY: pills fade in + slide up from the bottom, starting
-            // when the song/artist/2-dot row is ~50% faded out (~0.075s), and
-            // reaching their position as the art settles.
-            .animation(pillsShown
-                       ? .easeOut(duration: 0.18).delay(0.05)
-                       : .easeOut(duration: 0.16), value: pillsShown)
-            .animation(.easeOut(duration: 0.2), value: collapsed)
 
-            // --- below the pills: Continue Playing list, History, or the
-            // empty text --- Both live in ONE animated slot (same fade + slide,
-            // same 0.22s delay), so switching between data states never
-            // re-animates. History vs Continue Playing jump (opacity crossfade)
-            // inside the same slot — you never see both at once.
+            // --- below the pills: Continue Playing list, History, Lyrics, or
+            // the empty text --- All live in ONE animated slot (same fade +
+            // slide, same 0.22s delay), so switching between panes never
+            // re-animates the chrome. The panes jump (opacity crossfade) inside
+            // the same slot — you never see two at once.
             Group {
-                if showingHistory {
+                switch tab {
+                case .history:
                     historyList
                         .transition(.opacity)
-                } else if hasUpNext {
-                    continuePlayingList
+                case .lyrics:
+                    LyricsPane(track: currentTrack,
+                               clock: clock,
+                               onSeek: onSeek,
+                               onEdges: { top, bottom in
+                                   listAtTop = top
+                                   listAtBottom = bottom
+                               },
+                               onBack: {
+                                   withAnimation(.easeInOut(duration: 0.18)) { tab = .queue }
+                               })
                         .transition(.opacity)
-                } else {
-                    // empty-queue text, positioned relative to the pills
-                    Text("There's no music in the queue.")
-                        .font(.system(size: 17))
-                        .foregroundStyle(.white.opacity(0.65))
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 106) // pills bottom 204 -> text top 310
-                        .transition(.opacity)
+                case .queue:
+                    if hasUpNext {
+                        continuePlayingList
+                            .transition(.opacity)
+                    } else {
+                        // empty-queue text, positioned relative to the pills
+                        Text("There's no music in the queue.")
+                            .font(.system(size: 17))
+                            .foregroundStyle(.white.opacity(0.65))
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 106) // pills bottom 204 -> text top 310
+                            .transition(.opacity)
+                    }
                 }
             }
             .opacity(textShown ? 1 : 0)
@@ -211,11 +335,15 @@ struct QueueHeaderOverlay: View {
             .animation(textShown
                        ? .easeOut(duration: 0.18).delay(0.14)
                        : .easeOut(duration: 0.16), value: textShown)
-            .animation(.easeInOut(duration: 0.18), value: showingHistory)
+            .animation(.easeInOut(duration: 0.18), value: tab)
         }
         .padding(.top, 79) // header top at trace 237px / 3
         .frame(maxWidth: .infinity, alignment: .top)
         .allowsHitTesting(visible)
+        // The mode pills row (queue controls) is inserted and removed as the
+        // pane changes, which shifts everything below it — animate that slide so
+        // the lyrics don't jump when the pills disappear.
+        .animation(.easeInOut(duration: 0.18), value: tab)
         .onChange(of: visible) { _, shown in
             // INSTANT TOGGLE: the queue button is a hard switch, so the overlay
             // content snaps in/out with no fade. (The .animation(nil) modifiers
@@ -224,9 +352,39 @@ struct QueueHeaderOverlay: View {
             textShown = shown
             if !shown {
                 collapsed = false
-                showingHistory = false
+                tab = .queue
             }
         }
+        .onChange(of: tab) { _, newTab in
+            // The lyrics pane never folds the header away, so make sure it's
+            // open when the pane is entered — the queue list may have been
+            // scrolled down (header collapsed) before the lyrics button was
+            // tapped, and the artwork row must be on screen for lyrics.
+            if newTab == .lyrics { collapsed = false }
+        }
+        // MENU OVERHAUL: the shuffle pill's menu presents the same flows as
+        // the rest of the app — AddToPlaylistSheet for "Add to a Playlist"
+        // and the full LocalAlbumView (traced album detail with working
+        // play/shuffle/archive wiring) for "Go to Album".
+        .sheet(item: $pendingAdd) { add in
+            AddToPlaylistSheet(items: add.items)
+        }
+        .sheet(item: $albumSheet) { local in
+            LocalAlbumView(album: local)
+        }
+    }
+
+    // MARK: - Shuffle-pill menu actions
+
+    /// Delete from Library: the app's delete semantic is ARCHIVE — the file
+    /// moves to Documents/Archive (never trashed) and the library rescans, so
+    /// the playing row disappears without losing data. Streaming/module rows
+    /// are unreachable here (the menu disables itself via canDeleteCurrent).
+    private func deleteCurrentFromLibrary() {
+        guard let track = currentTrack,
+              case .localFile(let fileURL) = track.source,
+              (try? LibraryScanner.archiveFile(at: fileURL)) != nil else { return }
+        Task { await MediaLibrary.shared.refresh() }
     }
 
     // MARK: - Shared subhead chrome (Continue Playing ⇄ History)
@@ -271,12 +429,21 @@ struct QueueHeaderOverlay: View {
     }
 
     private func historyToggle() -> some View {
-        subheadButton(icon: showingHistory ? "chevron.left" : "clock.arrow.circlepath",
-                      title: showingHistory ? "Up Next" : nil,
-                      color: showingHistory ? Palette.secondaryText : .white.opacity(0.85)) {
-            withAnimation(.easeInOut(duration: 0.18)) { showingHistory.toggle() }
+        subheadButton(icon: tab == .history ? "chevron.left" : "clock.arrow.circlepath",
+                      title: tab == .history ? "Up Next" : nil,
+                      color: tab == .history ? Palette.secondaryText : .white.opacity(0.85)) {
+            withAnimation(.easeInOut(duration: 0.18)) {
+                tab = tab == .history ? .queue : .history
+            }
         }
-        .accessibilityLabel(showingHistory ? "Back to Continue Playing" : "Show History")
+        .accessibilityLabel(tab == .history ? "Back to Continue Playing" : "Show History")
+    }
+
+    private func backToQueueButton() -> some View {
+        subheadButton(icon: "chevron.left", title: "Up Next", color: Palette.secondaryText) {
+            withAnimation(.easeInOut(duration: 0.18)) { tab = .queue }
+        }
+        .accessibilityLabel("Back to Continue Playing")
     }
 
     private func clearHistoryButton() -> some View {
@@ -298,7 +465,12 @@ struct QueueHeaderOverlay: View {
             // NOT folded, only its frame grows.
             Group {
                 // gap pills bottom 204 -> subhead cap-top 224.3 = 20.3
-                subheadRow(title: "Continue Playing") { historyToggle() }
+                // FIX(queue-lyrics-btn): the subhead lyrics toggle is gone —
+                // the bottom-row lyrics button already opens the pane and the
+                // lyrics subhead has its own "Up Next" way back.
+                subheadRow(title: "Continue Playing") {
+                    historyToggle()
+                }
                     .padding(.top, 20.3)
 
                 if let sourceLabel {
@@ -316,7 +488,7 @@ struct QueueHeaderOverlay: View {
             .opacity(collapsed ? 0 : 1)
             .frame(height: collapsed ? 0 : nil, alignment: .top)
             .clipped()
-            .animation(.easeOut(duration: 0.2), value: collapsed)
+            .animation(.easeOut(duration: 0.22), value: collapsed)
 
             // gap From box bottom ~254.3 -> first row art-top 273 = 18.7
             ScrollView(showsIndicators: false) {
@@ -336,14 +508,17 @@ struct QueueHeaderOverlay: View {
             // bar, which starts ~549); 56pt rows -> ~4.8 rows visible. When
             // the header collapses the viewport grows (rows reachable further
             // into the future, per IMG_2457) — expanded keeps the traced size.
-            .frame(height: collapsed ? 398 : 272)
+            // FIX(queue-collapse): bottom-ANCHORED growth — 272 -> 421 keeps
+            // the viewport bottom at the same traced cutoff while the chrome
+            // above folds away (see continuePlayingList).
+            .frame(height: collapsed ? 421 : 272)
             .animation(.easeOut(duration: 0.22), value: collapsed)
             .scrollCollapseDetector(onCollapseChange: { self.collapsed = $0 })
             .scrollEdgeTracker(onEdgeChange: { top, bottom in
                 self.listAtTop = top
                 self.listAtBottom = bottom
             })
-            .mask(listFadeMask)
+            .mask(ListFadeMask(atTop: listAtTop, atBottom: listAtBottom))
         }
     }
 
@@ -365,7 +540,7 @@ struct QueueHeaderOverlay: View {
             .opacity(collapsed ? 0 : 1)
             .frame(height: collapsed ? 0 : nil, alignment: .top)
             .clipped()
-            .animation(.easeOut(duration: 0.2), value: collapsed)
+            .animation(.easeOut(duration: 0.22), value: collapsed)
 
             if history.isEmpty {
                 Text("Nothing played yet.")
@@ -389,51 +564,25 @@ struct QueueHeaderOverlay: View {
                     }
                     .padding(.top, 18.7)
                 }
-                .frame(height: collapsed ? 398 : 272)
+                // FIX(queue-collapse): bottom-ANCHORED growth. Collapsing
+            // frees 72 (header) + 15 (pills gap) + 62.3 (subheads) = 149.3pt,
+            // so growing 272 -> 421 keeps the viewport BOTTOM at the traced
+            // ~537 cutoff while only its top rises. The old 398 let the
+            // bottom ride UP 23pt mid-collapse — the list visibly jumped to
+            // its new position instead of the chrome folding away beneath it.
+            .frame(height: collapsed ? 421 : 272)
                 .animation(.easeOut(duration: 0.22), value: collapsed)
                 .scrollCollapseDetector(onCollapseChange: { self.collapsed = $0 })
                 .scrollEdgeTracker(onEdgeChange: { top, bottom in
                     self.listAtTop = top
                     self.listAtBottom = bottom
                 })
-                .mask(listFadeMask)
+                .mask(ListFadeMask(atTop: listAtTop, atBottom: listAtBottom))
             }
         }
     }
 
     // MARK: - Shared helpers
-
-    /// Edge fades: content disappears under the pills (top) and above the
-    /// playback bar (bottom). Each fade lets go when the list rests at that
-    /// edge, so rows at rest render at full opacity — never dimmed by a
-    /// permanent mask.
-    private var listFadeMask: some View {
-        VStack(spacing: 0) {
-            Group {
-                if listAtTop {
-                    Color.black
-                } else {
-                    LinearGradient(stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .black, location: 1),
-                    ], startPoint: .top, endPoint: .bottom)
-                }
-            }
-            .frame(height: 24)
-            Color.black
-            Group {
-                if listAtBottom {
-                    Color.black
-                } else {
-                    LinearGradient(stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .clear, location: 1),
-                    ], startPoint: .top, endPoint: .bottom)
-                }
-            }
-            .frame(height: 40)
-        }
-    }
 
     private func artistsText(for item: MediaItem) -> String {
         if !item.artistName.isEmpty { return item.artistName }
@@ -522,6 +671,7 @@ private struct UpNextRow: View {
                         .aspectRatio(contentMode: .fill)
                         .frame(width: 48, height: 48)
                         .clipShape(RoundedRectangle(cornerRadius: 5))
+                        .artworkOutline(size: 48, cornerRadius: 5)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 5))
@@ -557,5 +707,461 @@ private struct UpNextRow: View {
         .frame(height: 56)
         .contentShape(Rectangle())
         .foregroundStyle(.white)
+    }
+}
+
+// MARK: - Edge fades
+
+/// Content disappears under the pills (top) and above the playback bar
+/// (bottom). Each fade lets go when the list rests at that edge, so rows at rest
+/// render at full opacity — never dimmed by a permanent mask. Shared by the
+/// queue/history lists and the lyrics pane, which sit in the same slot.
+struct ListFadeMask: View {
+    let atTop: Bool
+    let atBottom: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group {
+                if atTop {
+                    Color.black
+                } else {
+                    LinearGradient(stops: [
+                        .init(color: .clear, location: 0),
+                        .init(color: .black, location: 1),
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+            }
+            .frame(height: 24)
+            Color.black
+            Group {
+                if atBottom {
+                    Color.black
+                } else {
+                    LinearGradient(stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .clear, location: 1),
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+            }
+            .frame(height: 40)
+        }
+    }
+}
+
+// MARK: - Lyrics
+
+/// Synced lyrics in the queue/history slot.
+///
+/// The pane observes the playback clock itself (nothing else in the overlay
+/// does) and walks the lyric list instead of running a per-line timer: the
+/// active line is simply the last one whose timestamp has passed, which stays
+/// correct through seeks, pauses and scrubs for free.
+///
+/// Lyrics come from `LyricsService`, which falls through LRCLIB's line-level
+/// entries to Unison's word-level TTML where the community has them. Unsynced
+/// results (plain text, no timestamps) render as a static, dimmed block with no
+/// highlighting.
+///
+/// A second, non-blocking pass (`LyricsService.GeniusMeanings`) stamps Genius
+/// annotations onto the resolved lines: annotated lines get a dotted underline
+/// and tapping one opens the meaning in a bubble instead of seeking.
+///
+/// Unlike the queue and history lists, this pane never collapses the header:
+/// the overlay is opened straight into lyrics and the artwork row is the only
+/// context on screen, so it stays put instead of folding away on scroll.
+private struct LyricsPane: View {
+    let track: MediaItem?
+    // FIX(lyrics-clock): must OBSERVE the clock, not just hold it. As a
+    // plain `let` the pane never subscribed to the 0.2s tick, so activeIndex
+    // (and the per-word fill) only recomputed when something else happened
+    // to re-render the pane — the white highlight froze on stale lines
+    // ("active lyrics don't always update"). Only the pane subscribes: the
+    // header, pills and lists above must NOT re-render 5x a second (that's
+    // the whole point of PlaybackClock being its own ObservableObject).
+    // (Not `private`: the memberwise init must stay callable with `clock:`
+    // from QueueHeaderOverlay — and the struct itself is file-private.)
+    @ObservedObject var clock: PlaybackClock
+    let onSeek: (TimeInterval) -> Void
+    /// Reports scroll edges so the parent's fade mask matches this pane's list.
+    let onEdges: (Bool, Bool) -> Void
+    /// Switch the overlay back to the queue pane.
+    let onBack: () -> Void
+
+    @State private var lyrics: Lyrics?
+    @State private var loading = false
+    @State private var atTop = true
+    @State private var atBottom = false
+    /// True while the finger is on the lyrics (or for a beat after it
+    /// lifts): the autoplay follow stands down so the finger's pan is never
+    /// hijacked by a programmatic scrollTo. FIX(lyrics-tap).
+    @State private var userScrolling = false
+    /// The delayed scrollTo task (activeIndex follow). Cancelled whenever
+    /// the user touches the pane.
+    @State private var followTask: Task<Void, Never>?
+    /// Karaoke session (mic button + slider) — lives in the lyrics pane per
+    /// the Sing spec: "tap the microphone in the lyrics".
+    @ObservedObject private var karaoke = KaraokeController.shared
+    /// The currently open Genius annotation: which line it hangs under and the
+    /// meaning text. A struct (not the obvious tuple) so it is `Equatable` and
+    /// can drive `.animation(value:)` — only one is ever open, `nil` = closed.
+    @State private var selectedMeaning: OpenMeaning?
+
+    private struct OpenMeaning: Equatable {
+        let lineIndex: Int
+        let text: String
+    }
+
+    /// Index of the line that should read as "now" — the last line whose
+    /// timestamp has passed. Multilingual and multi-artist tracks interleave
+    /// lines that overlap or start slightly out of order, so this scans the
+    /// whole list rather than stopping at the first line still in the future.
+    private var activeIndex: Int? {
+        guard let lyrics, lyrics.isSynced else { return nil }
+        let now = clock.time + 0.08
+        var best: (index: Int, time: TimeInterval)?
+        for (index, line) in lyrics.lines.enumerated() {
+            guard let time = line.time, time <= now else { continue }
+            if best == nil || time >= best!.time { best = (index, time) }
+        }
+        return best?.index
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // FIX(lyrics-badge): the "Synced"/"Word-synced" badge is gone —
+            // nothing else in the overlay advertises its data source, and the
+            // word-fill effect speaks for itself.
+            subheadRow(title: "Lyrics") {
+                HStack(spacing: 14) {
+                    micButton
+                    backButton()
+                }
+            }
+            .padding(.top, 20.3)
+
+            // The karaoke panel slides in under the header when the mic is
+            // engaged (and collapses when it's toggled off).
+            if karaoke.state != .idle {
+                KaraokeSliderView(controller: karaoke)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 4)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+
+            content
+        }
+        .animation(.easeInOut(duration: 0.22), value: karaoke.state)
+        // FIX(lyrics-tap): while the user is actually PANNING the lyrics, the
+        // autoplay follow must stand down — otherwise the 60ms-delayed
+        // scrollTo fired by an activeIndex tick DURING a drag instantly
+        // cancels the finger's pan (the old "can't scroll once lyrics load"
+        // — same touch stealing as the overlay bug). A zero-movement TAP
+        // must NOT stand it down: the tap-to-seek path depends on the
+        // follow scrolling to the tapped line.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    guard abs(value.translation.width) > 3 || abs(value.translation.height) > 3 else { return }
+                    userScrolling = true
+                    followTask?.cancel()
+                    followTask = nil
+                }
+                .onEnded { _ in
+                    // Stand the follow back down a beat after the finger
+                    // lifts so the settle isn't interrupted mid-flight.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                        userScrolling = false
+                    }
+                }
+        )
+        .task(id: track?.id) { await load() }
+    }
+
+    /// The Sing entry point: greyed with a reason when karaoke can't run
+    /// (streams, master switch off); accent-filled while a session is live.
+    private var micButton: some View {
+        Button {
+            karaoke.toggle(for: track)
+        } label: {
+            Image(systemName: karaoke.state == .active ? "microphone.fill" : "microphone")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(karaoke.isAvailable(for: track)
+                                 ? (karaoke.state == .active ? Color(hex: 0xFF003E) : .white)
+                                 : .white.opacity(0.3))
+                .frame(width: 22, height: 21, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(karaoke.state == .preparing || !karaoke.isAvailable(for: track))
+        .accessibilityLabel("Karaoke")
+        .accessibilityHint(karaoke.availabilityReason(for: track) ?? "Sing over this song")
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let lyrics, !lyrics.lines.isEmpty {
+            ScrollViewReader { proxy in
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(lyrics.lines.enumerated()), id: \.element.id) { index, line in
+                            lyricLine(line, index: index, isActive: index == activeIndex)
+                                .id(index)
+                            // The annotation bubble renders INLINE, right under
+                            // its line, rather than as an overlay pinned over
+                            // the pane: an overlay would have to map the tapped
+                            // row's scrolled position into pane space, fight the
+                            // auto-recenter scroll below, and get clipped by the
+                            // fade mask. Inline content just flows — a card
+                            // taller than the 272pt viewport simply scrolls.
+                            if let selected = selectedMeaning, selected.lineIndex == index {
+                                MeaningBubble(text: selected.text) {
+                                    withAnimation(.easeInOut(duration: 0.18)) {
+                                        selectedMeaning = nil
+                                    }
+                                }
+                                .padding(.top, 2)
+                                .padding(.bottom, 8)
+                                .transition(.opacity)
+                            }
+                        }
+                    }
+                    .padding(.top, 18.7)
+                    .padding(.bottom, 80)
+                    .padding(.leading, 33)
+                    .padding(.trailing, 33)
+                }
+                // FIX(lyrics-cutoff): the pane fills the overlay's remaining
+                // height, so its scroll ran UNDER the playback bar (bar glass
+                // over lyric text, no fade — a clipped line rendered as a
+                // translucent ghost over the bar). Give the lyrics the queue
+                // list's EXACT bottom cutoff: 538 (just above the bar at ~549)
+                // with the same ListFadeMask fade the queue uses. The lyrics
+                // slot has NO pills row (pane sits straight under the header),
+                // so its own top is 79+72+41.3 ≈ 192 → 346pt reaches 538.
+                .frame(height: 346, alignment: .top)
+                .scrollEdgeTracker(onEdgeChange: { top, bottom in
+                    atTop = top
+                    atBottom = bottom
+                    onEdges(top, bottom)
+                })
+                .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
+                // "Tap anywhere" dismissal for the annotation bubble: taps on
+                // line Buttons never reach here (buttons consume their own
+                // taps), so this only fires on empty space and padding. One
+                // bubble at a time is enforced by construction — opening
+                // another line replaces the previous one.
+                .onTapGesture {
+                    guard selectedMeaning != nil else { return }
+                    withAnimation(.easeInOut(duration: 0.18)) { selectedMeaning = nil }
+                }
+                // FIX(lyrics-follow): the follow must be armed by a TAP, not
+                // blocked by one. The old guard disabled all follow once the
+                // user had EVER tapped a line, so after a jump the highlight
+                // stayed gray and the view never re-centred. Now every tap
+                // (re)arms: the tapped line renders white immediately (its
+                // time is now), and the next line tick scrolls from it.
+                // Guarded by userScrolling (see the pane's simultaneousGesture)
+                // so a tick landing mid-pan can't cancel the finger's drag.
+                .onChange(of: activeIndex, initial: true) { _, index in
+                    guard let index, !userScrolling else { return }
+                    followTask?.cancel()
+                    followTask = Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(60))
+                        guard !Task.isCancelled else { return }
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            proxy.scrollTo(index, anchor: .center)
+                        }
+                    }
+                }
+            }
+        } else if loading {
+            placeholder("Looking for lyrics…")
+        } else {
+            placeholder("No lyrics for this song.")
+        }
+    }
+
+    private func lyricLine(_ line: LyricLine, index: Int, isActive: Bool) -> some View {
+        // Synced lines are tap targets (seek there); a line carrying a Genius
+        // meaning taps to open the annotation bubble INSTEAD of seeking — the
+        // annotation is that line's whole affordance, and "what does this mean"
+        // beats "play from here" for a line someone took the trouble to
+        // annotate. (A long-press alternative was considered and dropped: it is
+        // undiscoverable next to these .plain buttons and duplicates the tap.)
+        // Tapping the open line again closes its bubble. Unsynced text stays
+        // inert unless it carries a meaning.
+        Button {
+            if let meaning = line.meaning {
+                withAnimation(.easeInOut(duration: 0.18)) {
+                    selectedMeaning = selectedMeaning?.lineIndex == index
+                        ? nil
+                        : OpenMeaning(lineIndex: index, text: meaning)
+                }
+            } else if let time = line.time {
+                onSeek(time)
+            }
+        } label: {
+            lineText(line, isActive: isActive)
+                // FIX(lyrics-size): matched to the real app screenshot
+                // ("Lyrics UI iOS 18.png", 1170x2532): cap ink 66px → ~31pt
+                // bold, line pitch ~110px → 36.7pt. Every line the same size —
+                // contrast comes from the accent fill + opacity only.
+                .font(.system(size: 30, weight: .bold))
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 2)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(line.time == nil && line.meaning == nil)
+        .animation(.easeInOut(duration: 0.22), value: isActive)
+        .accessibilityHint(line.meaning == nil ? "" : "Shows what this line means")
+    }
+
+    /// The line as styled text: word-synced fill-in plus the Genius dotted
+    /// underline when the line carries a meaning.
+    private func lineText(_ line: LyricLine, isActive: Bool) -> Text {
+        let base = lineBody(line, isActive: isActive)
+        guard line.meaning != nil else { return base }
+        // Genius annotation: a dotted underline straight from Text.LineStyle
+        // (iOS 16+) — no custom shape needed. It hugs the glyphs and wraps with
+        // them, exactly like Apple Music's own annotation affordance, so it
+        // cannot shift layout. It composes through the per-word spans below
+        // untouched: those override color only. `underlineStyle` is a View
+        // modifier, not a Text one — `underline(_:pattern:)` keeps the
+        // function's `Text` return type intact.
+        return base.underline(true, pattern: .dot)
+    }
+
+    /// The line as styled text. On a word-synced ACTIVE line, each token
+    /// flips from bright white to the accent color and raises a touch as its
+    /// time passes (verified against the real app's recording: sung words
+    /// render in the album accent — pink on GIVĒON — upcoming words stay
+    /// white, past lines sit gray). Non-word-synced active lines are plain
+    /// white; inactive lines are the gray "already sung / not yet" tone.
+    private func lineBody(_ line: LyricLine, isActive: Bool) -> Text {
+        guard isActive, !line.words.isEmpty else {
+            return Text(line.text).foregroundColor(.white.opacity(isActive ? 1 : 0.42))
+        }
+        let now = clock.time
+        var composed = Text("")
+        for word in line.words {
+            let sung = word.start <= now + 0.02
+            composed = composed + Text(word.text)
+                // Sung tokens take the accent; upcoming ones stay white — the
+                // line reads as filling left to right with color, not light.
+                .foregroundColor(sung ? Self.lyricAccent : .white)
+                // FIX(lyrics-raise): the subtle per-word lift Apple's lyrics
+                // do as each word lands. baselineOffset is a Text-level
+                // attribute, so it composes through the concatenation.
+                .baselineOffset(sung ? 2.5 : 0)
+        }
+        return composed
+    }
+
+    /// The word-fill color: the album accent (Apple uses the palette's
+    /// prominent color; ours is the app red until ImpressionistPalette's
+    /// per-track `themeColor` is plumbed into the pane).
+    static let lyricAccent = Color(hex: 0xFF003E)
+
+    private func subheadRow(title: String, @ViewBuilder trailing: () -> some View) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(height: 21, alignment: .top)
+            Spacer(minLength: 8)
+            trailing()
+        }
+        .padding(.horizontal, 33)
+        .frame(height: 21, alignment: .top)
+    }
+
+    private func backButton() -> some View {
+        Button(action: onBack) {
+            HStack(spacing: 3) {
+                Text("Up Next").font(.system(size: 12, weight: .semibold))
+                Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundStyle(Palette.secondaryText)
+            .frame(height: 16)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Back to Continue Playing")
+    }
+
+    private func placeholder(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 17))
+            .foregroundStyle(.white.opacity(0.65))
+            .frame(maxWidth: .infinity)
+            .padding(.top, 106) // same geometry as the other empty states
+    }
+
+    /// Resolve lyrics for the current track. `LyricsService` caches per track,
+    /// so reopening the pane is instant.
+    private func load() async {
+        guard let track else {
+            lyrics = nil
+            return
+        }
+        lyrics = nil
+        selectedMeaning = nil
+        loading = true
+        defer { loading = false }
+        lyrics = await LyricsService.lyrics(for: track)
+        guard let resolved = lyrics else { return }
+        // Meanings are a deliberate SECOND pass (Genius search + referents) and
+        // never hold the lyrics hostage: they arrive when they arrive and
+        // underline lines in place. The Task outlives the pane on purpose — if
+        // the user closes it mid-fetch, the answer still warms GeniusMeanings'
+        // per-track cache for next time. That also means a stale answer can
+        // land after a track change, so it is checked against what's on screen
+        // first: parsed lines get fresh UUIDs on every resolve, and a reset or
+        // replaced `lyrics` means this answer arrived too late and is dropped.
+        Task {
+            guard let marked = await LyricsService.GeniusMeanings.annotated(resolved, for: track)
+            else { return }
+            guard self.lyrics?.lines.first?.id == resolved.lines.first?.id else { return }
+            self.lyrics = marked
+        }
+    }
+}
+
+/// The glass card that shows a Genius annotation under its tapped line. Lives
+/// inline in the pane's scroll content (see LyricsPane) so it scrolls with the
+/// lyrics and can never be clipped by the fixed viewport or the fade mask. The
+/// full annotation text is kept — a long one just makes the card taller inside
+/// the pane's scroll, rather than needing a scroller inside the scroller.
+private struct MeaningBubble: View {
+    let text: String
+    let onClose: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            // Attribution: the text is Genius's, and the tag quietly explains
+            // where the underlines came from.
+            Text("Genius")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.45))
+            HStack(alignment: .top, spacing: 10) {
+                Text(text)
+                    .font(.system(size: 13))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineSpacing(3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: onClose) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 15))
+                        .foregroundStyle(.white.opacity(0.55))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close annotation")
+            }
+        }
+        .padding(12)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
     }
 }

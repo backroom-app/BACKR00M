@@ -12,10 +12,21 @@ struct Song: Identifiable, Hashable {
     /// Backend MediaItem id — used for per-song favorites. nil for samples.
     var sourceID: String? = nil
     /// Disc number from the file's metadata tag. `nil` = the file carries no
-    /// disc tag — albums whose songs are all `nil` render as a flat list with
-    /// no "Disc N" headers (Apple's rule: headers appear only when the
-    /// metadata exists, lowest disc first when it does).
+    /// disc tag — "Disc N" headers appear only when the album carries 2+
+    /// DISTINCT real disc tags (see `AlbumSection.groups(of:)`).
     var discNumber: Int?
+    /// True when the file carries NO track-number tag: the row's number
+    /// column renders BLANK (Apple never guesses a position for untagged
+    /// files) and the song sorts to the end of the album — its own trailing
+    /// "Unsorted" section when numbered songs exist (see
+    /// `AlbumSection.groups(of:)`). The fallback `number` is still computed
+    /// so ordering and sorting stay well-defined.
+    var unnumbered: Bool = false
+    /// True when the same song (normalized title + artist, case- and
+    /// diacritic-folded) also exists in ANOTHER album — draws the small
+    /// yellow warning left of the row's 3-dot menu and the duplicate entries
+    /// in that menu (see MediaLibrary's duplicate queries).
+    var isDuplicate: Bool = false
     /// Asset-catalog name of this song's cover art (the background palette
     /// and every artwork display derive from this).
     var artworkName: String = "CoverArt"
@@ -38,16 +49,76 @@ struct Album: Identifiable {
         return "\(count) \(songLabel), \(totalMinutes) minutes"
     }
 
-    /// True when the album is genuinely multi-disc (some song on disc 2+).
-    /// Songs tagged disc 1 alone render as a flat list — Apple Music hides
-    /// a solitary "Disc 1" header.
-    var hasDiscs: Bool { songs.contains { ($0.discNumber ?? 1) > 1 } }
+    /// The album screen's song-list sections (see `AlbumSection.groups(of:)`).
+    /// Replaces the old `hasDiscs`/`discGroups` pair, which forced every
+    /// unnumbered song under "Disc 1" (`discNumber ?? 1`) and re-sorted rows
+    /// by their fallback number — fighting both the unnumbered rule and the
+    /// backend's own ordering.
+    var sections: [AlbumSection] { AlbumSection.groups(of: songs) }
 
-    /// Songs grouped by disc, lowest first. Only meaningful when `hasDiscs`.
-    var discGroups: [(disc: Int, songs: [Song])] {
-        Dictionary(grouping: songs) { $0.discNumber ?? 1 }
-            .map { (disc: $0.key, songs: $0.value.sorted { $0.number < $1.number }) }
-            .sorted { $0.disc < $1.disc }
+    /// Copy of the album whose songs carry `isDuplicate` for every source id
+    /// in `sourceIDs` (the yellow row badge; see MediaLibrary's duplicate
+    /// queries). All other fields pass through untouched.
+    func markingDuplicates(_ sourceIDs: Set<String>) -> Album {
+        var songs = self.songs
+        for index in songs.indices {
+            if let sourceID = songs[index].sourceID, sourceIDs.contains(sourceID) {
+                songs[index].isDuplicate = true
+            }
+        }
+        return Album(title: title, artists: artists, metadata: metadata,
+                     songs: songs, artworkURL: artworkURL)
+    }
+}
+
+/// One renderable block of an album's song list. `header` is the section's
+/// title row: `nil` for the headerless flat list, "Disc N" for a real disc
+/// group, "Unsorted" for the trailing unnumbered group.
+struct AlbumSection: Identifiable {
+    /// Stable identity across re-renders ("flat", "disc-1", "unsorted").
+    let id: String
+    /// Header text; `nil` renders no header row at all.
+    let header: String?
+    /// The rows, in display order.
+    let songs: [Song]
+
+    /// The album screen's sections, per Apple's rules:
+    /// - Songs WITHOUT a track-number tag are unnumbered and sort to the END
+    ///   of the album, title-ordered among themselves. The backend already
+    ///   orders them that way; this grouping preserves whatever order it is
+    ///   given (it never re-sorts).
+    /// - "Disc N" headers appear ONLY when the album carries 2+ DISTINCT real
+    ///   disc tags. A solitary "Disc 1" — or none at all — stays flat.
+    /// - Unnumbered songs form their own LAST section, headered "Unsorted",
+    ///   but only alongside numbered songs; an all-unnumbered album is a
+    ///   flat, headerless list.
+    static func groups(of songs: [Song]) -> [AlbumSection] {
+        let numbered = songs.filter { !$0.unnumbered }
+        let unnumbered = songs.filter { $0.unnumbered }
+        var groups: [AlbumSection] = []
+        let discTags = Set(numbered.compactMap(\.discNumber))
+        if discTags.count >= 2 {
+            // Numbered songs without a disc tag of their own join the lowest
+            // tagged disc (Apple treats an untagged disc as the first one).
+            let baseDisc = discTags.min() ?? 1
+            for disc in discTags.sorted() {
+                groups.append(AlbumSection(
+                    id: "disc-\(disc)", header: "Disc \(disc)",
+                    songs: numbered.filter { ($0.discNumber ?? baseDisc) == disc }))
+            }
+        } else if !numbered.isEmpty {
+            groups.append(AlbumSection(id: "flat", header: nil, songs: numbered))
+        }
+        if !unnumbered.isEmpty {
+            if numbered.isEmpty {
+                // All-unnumbered album: one flat list, no headers anywhere.
+                groups = [AlbumSection(id: "flat", header: nil, songs: unnumbered)]
+            } else {
+                groups.append(AlbumSection(id: "unsorted", header: "Unsorted",
+                                           songs: unnumbered))
+            }
+        }
+        return groups
     }
 }
 
@@ -55,7 +126,7 @@ extension Album {
     static let sample = Album(
         title: "16*29",
         artists: "Playboi Carti, Lil Uzi Vert, Gunna",
-        metadata: "Hip-Hop/Rap • 2023",
+        metadata: "Hip-Hop/Rap · 2023",
         songs: [
             Song(number: 1, title: "Might (feat. Gunna)", durationSeconds: 360),
             Song(number: 2, title: "Stop Breathing", durationSeconds: 215,
@@ -73,7 +144,7 @@ extension Album {
     static let multiDiscSample = Album(
         title: "16*29",
         artists: "Playboi Carti, Lil Uzi Vert",
-        metadata: "Hip-Hop/Rap • 2024",
+        metadata: "Hip-Hop/Rap · 2024",
         songs: [
             Song(number: 1, title: "Bankroll", durationSeconds: 200, discNumber: 1),
             Song(number: 2, title: "Big Bank", durationSeconds: 210, discNumber: 1),

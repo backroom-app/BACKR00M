@@ -19,7 +19,11 @@ final class PlaybackCoordinator: ObservableObject {
 
     @Published private(set) var currentTrack: MediaItem?
     @Published private(set) var isPlaying = false
-    @Published private(set) var currentTime: TimeInterval = 0
+    /// High-frequency position, published on its OWN object (`clock`) so a
+    /// 0.2s tick invalidates only the scrub row — never `ContentView` and the
+    /// whole popup tree. Reads stay source-compatible via this accessor.
+    let clock = PlaybackClock()
+    var currentTime: TimeInterval { clock.time }
     @Published private(set) var duration: TimeInterval = 0
     /// 0...1. Drives the Now Playing volume bar; setting it controls the real
     /// device output volume (falling back to the AVPlayer's own volume when
@@ -90,6 +94,14 @@ final class PlaybackCoordinator: ObservableObject {
     private var tickTimer: Timer?
     private var remoteCommandsWired = false
     private var lastReportedTime: TimeInterval = 0
+    /// Stem (karaoke) mode: the StemMixer owns playback instead of the
+    /// AVPlayer. Every transport/tick path branches on this — the AVPlayer
+    /// engine keeps its loaded item paused at the switch position so
+    /// deactivating karaoke resumes the original song exactly where the
+    /// stems left off. Crossfade/overlap is bypassed while active (the
+    /// overlap machinery is AVPlayer-only; a clean cut is the fallback).
+    private var stemModeActive = false
+    var isStemModeActive: Bool { stemModeActive }
     /// Non-nil while a scrub seek is still landing: the UI shows the seek
     /// target (never the pre-seek position) until the player actually gets
     /// there, so the bar doesn't yank back after you release.
@@ -99,12 +111,9 @@ final class PlaybackCoordinator: ObservableObject {
     /// playing — past the threshold the player pauses so dead air never
     /// counts toward a scrobble.
     private var silentElapsed: TimeInterval = 0
-    /// Lock-screen artwork for the current track. Building it decodes the
-    /// cover file (multi-MB FLAC/PNG covers are common) — updateNowPlayingInfo
-    /// runs ~5×/second while playing, so it's constructed ONCE per track and
-    /// reused for every tick. Keyed by track id; nil art is not cached.
-    private var artworkCacheKey: String?
-    private var artworkCache: MPMediaItemArtwork?
+    /// Lock-screen artwork is built and cached by `NowPlayingArtworkStore`
+    /// (local covers decode once per track; remote covers are fetched and
+    /// cached on disk) — see the lookup in `updateNowPlayingInfo`.
 
     init(scrobbles: ScrobbleService) {
         self.scrobbles = scrobbles
@@ -113,15 +122,82 @@ final class PlaybackCoordinator: ObservableObject {
     func reset() {
         cancelOverlap()
         pause()
+        if stemModeActive { exitStemMode(resumeAVPlayer: false) }
         currentTrack = nil
         isPlaying = false
-        currentTime = 0
+        clock.time = 0
         duration = 0
         avPlayer = nil
         currentPlayerItem = nil
         avEndObserver?.cancel()
         tickTimer?.invalidate()
         tickTimer = nil
+    }
+
+    // MARK: - Stem (karaoke) mode
+
+    /// Switch playback to the StemMixer (`active == true`) or back to the
+    /// original AVPlayer engine (`false`). Returns an error string for the
+    /// caller to surface, nil on success.
+    ///
+    /// The AVPlayer engine stays LOADED and PAUSED at the switch position
+    /// the whole time — deactivating karaoke resumes the original song
+    /// exactly where the stems left off, which is the whole contract.
+    func setKaraokeActive(_ active: Bool, for track: MediaItem?) async -> String? {
+        if active {
+            guard let track else { return "Nothing is playing." }
+            guard case .localFile(let fileURL) = track.source else {
+                return "Karaoke works on downloaded files — this track streams."
+            }
+            let at = currentTime
+            // Ensure the separated pair exists (cached hit = instant; first
+            // tap runs the separation pass — the controller shows "preparing").
+            let stems = await StemSeparator.stems(for: .init(trackID: track.id, fileURL: fileURL))
+            guard stems != nil else { return "Separation failed for this file." }
+            guard await StemMixer.shared.prepare(trackID: track.id, startTime: at) else {
+                return "Couldn't load the separated stems."
+            }
+            // Park the AVPlayer engine (keep the item loaded for resume).
+            cancelOverlap()
+            avPlayer?.pause()
+            stemModeActive = true
+            StemMixer.shared.spatialVoice = ModSettings.shared.spatialVoice
+            StemMixer.shared.onEnded = { [weak self] in self?.stemPlaybackEnded() }
+            StemMixer.shared.play()
+            isPlaying = true
+            updateNowPlayingInfo(rate: 1)
+            return nil
+        } else {
+            guard stemModeActive else { return nil }
+            exitStemMode(resumeAVPlayer: true)
+            return nil
+        }
+    }
+
+    /// Tear stem mode down. `resumeAVPlayer` puts the original engine back
+    /// at the stems' last position, playing (mic off); false just stops
+    /// (track end, new track, reset).
+    private func exitStemMode(resumeAVPlayer: Bool) {
+        guard stemModeActive else { return }
+        let at = StemMixer.shared.currentTime
+        StemMixer.shared.stop()
+        stemModeActive = false
+        if resumeAVPlayer, let player = avPlayer {
+            player.seek(to: CMTime(seconds: at, preferredTimescale: 600))
+            player.play()
+            isPlaying = true
+            updateNowPlayingInfo(rate: 1)
+        }
+    }
+
+    /// Both stems played out: the normal end-of-track bookkeeping (history,
+    /// scrobble, advance) on the ORIGINAL engine path.
+    private func stemPlaybackEnded() {
+        guard stemModeActive else { return }
+        exitStemMode(resumeAVPlayer: false)
+        if let track = currentTrack { playHistory.record(track) }
+        scrobbles.playbackEnded(completed: true)
+        advance()
     }
 
     // MARK: - Play
@@ -146,6 +222,12 @@ final class PlaybackCoordinator: ObservableObject {
         // the next pick is drawn ahead into shuffleNext (see ensureShuffleNext).
         let url = try await playbackURL(for: track)
         guard myGen == playGeneration else { return }
+        // Any new play() ends the karaoke session — stem mode belongs to the
+        // track it was activated on (Apple's Sing behaves the same across a
+        // track change). The mic re-engages per track.
+        if stemModeActive {
+            exitStemMode(resumeAVPlayer: false)
+        }
         // Crossfade ON + switching tracks mid-playback: overlap instead of
         // cutting (auto handoffs use the tick-driven 5s window; manual skips
         // overlap 1.2s — see MARK Crossfade). Same-track replays cut.
@@ -191,10 +273,22 @@ final class PlaybackCoordinator: ObservableObject {
         try configureAudioSession()
         let item = AVPlayerItem(url: url)
         let player = AVPlayer(playerItem: item)
+        // FIX(airplay): with external playback allowed, routing to a Mac opens
+        // a video-style session — QuickTime with a bare audio placeholder —
+        // instead of a plain AirPlay audio stream like Apple Music's.
+        player.allowsExternalPlayback = false
+        player.usesExternalPlaybackWhileExternalScreenIsActive = false
         player.volume = 0
         overlapEndObserver = NotificationCenter.default
             .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: item)
-            .sink { [weak self, item] _ in self?.trackDidFinish(item: item) }
+            .sink { [weak self, item] _ in
+                // didPlayToEndTime is posted from AVFoundation's internal queue,
+                // not the main thread. The sink closure only *infers* main-actor
+                // isolation from its non-Sendable parameter type — Combine makes
+                // no delivery-thread promise — so hop to the actor explicitly
+                // instead of trusting whichever thread the notification rode in on.
+                Task { @MainActor in self?.trackDidFinish(item: item) }
+            }
         overlap = OverlapState(
             incoming: player, incomingItem: item, track: track, index: index,
             elapsed: 0, window: window,
@@ -237,7 +331,7 @@ final class PlaybackCoordinator: ObservableObject {
         currentTrack = st.track
         queuePosition = st.index
         duration = st.track.duration ?? 0
-        currentTime = st.incoming.currentTime().seconds
+        clock.time = st.incoming.currentTime().seconds
         lastReportedTime = currentTime
         pendingSeekTarget = nil
         seekIssuedAt = nil
@@ -248,7 +342,11 @@ final class PlaybackCoordinator: ObservableObject {
         avEndObserver?.cancel()
         avEndObserver = NotificationCenter.default
             .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: st.incomingItem)
-            .sink { [weak self, item = st.incomingItem] _ in self?.trackDidFinish(item: item) }
+            .sink { [weak self, item = st.incomingItem] _ in
+                // Same off-main delivery as the other end observers — hop
+                // explicitly (see the note in beginOverlap).
+                Task { @MainActor in self?.trackDidFinish(item: item) }
+            }
         Task {
             let seconds = (try? await st.incomingItem.asset.load(.duration).seconds) ?? 0
             if seconds.isFinite, seconds > 0 { self.duration = seconds }
@@ -262,6 +360,7 @@ final class PlaybackCoordinator: ObservableObject {
     /// Tick-side driver: start the auto overlap in the last 5s, progress a
     /// live one. Frozen while paused (progress advances only when playing).
     private func crossfadeTick() {
+        guard !stemModeActive else { return }
         if var st = overlap {
             guard isPlaying else { return }
             st.elapsed += 0.2
@@ -306,6 +405,19 @@ final class PlaybackCoordinator: ObservableObject {
                 throw PlaybackError(reason: "No module stream resolver is set.")
             }
             return try await resolver(track)
+        case .catalogTrack(let provider, _, let streamURL):
+            // Audius hands out whole tracks, so its rows are playable as-is.
+            // Same for ArtistGrid: the tracker row was resolved to a
+            // full-length direct audio URL (pillows/R2/…) at tap time.
+            // The mainstream catalog providers (Apple/Deezer) only license a
+            // 30-second preview, and a preview is not playback — those rows go
+            // through the resolver to be matched to a full-length source.
+            if provider == SearchProviderID.audius.rawValue
+                || provider == "artistgrid" { return streamURL }
+            guard let resolver = streamResolver else {
+                throw PlaybackError(reason: "No full-length source resolver is set.")
+            }
+            return try await resolver(track)
         }
     }
 
@@ -322,12 +434,17 @@ final class PlaybackCoordinator: ObservableObject {
         }
         currentTrack = track
         duration = track.duration ?? 0
-        currentTime = 0
+        clock.time = 0
         lastReportedTime = 0
 
         try configureAudioSession()
         let item = AVPlayerItem(url: url)
         let player = AVPlayer(playerItem: item)
+        // FIX(airplay): audio-only route. External playback (allowed by
+        // default) makes picking a Mac open QuickTime with an audio
+        // placeholder instead of streaming plain AirPlay audio.
+        player.allowsExternalPlayback = false
+        player.usesExternalPlaybackWhileExternalScreenIsActive = false
         avPlayer = player
         currentPlayerItem = item
         overlapExhaustedTrackID = nil
@@ -341,7 +458,14 @@ final class PlaybackCoordinator: ObservableObject {
         // reaching its end afterwards is stale and must not advance again.
         avEndObserver = NotificationCenter.default
             .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: item)
-            .sink { [weak self, item] _ in self?.trackDidFinish(item: item) }
+            .sink { [weak self, item] _ in
+                // didPlayToEndTime is posted from AVFoundation's internal queue,
+                // not the main thread. The sink closure only *infers* main-actor
+                // isolation from its non-Sendable parameter type — Combine makes
+                // no delivery-thread promise — so hop to the actor explicitly
+                // instead of trusting whichever thread the notification rode in on.
+                Task { @MainActor in self?.trackDidFinish(item: item) }
+            }
         // Real duration may be more accurate than the tag value.
         Task {
             let seconds = (try? await item.asset.load(.duration).seconds) ?? 0
@@ -355,6 +479,17 @@ final class PlaybackCoordinator: ObservableObject {
     // MARK: - Transport controls
 
     func togglePlayPause() {
+        if stemModeActive {
+            if isPlaying {
+                StemMixer.shared.pause()
+                isPlaying = false
+            } else {
+                StemMixer.shared.play()
+                isPlaying = true
+            }
+            updateNowPlayingInfo(rate: isPlaying ? 1 : 0)
+            return
+        }
         guard let player = avPlayer else { return }
         if player.timeControlStatus == .playing {
             player.pause()
@@ -371,6 +506,13 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func pause() {
+        if stemModeActive {
+            guard isPlaying else { return }
+            StemMixer.shared.pause()
+            isPlaying = false
+            updateNowPlayingInfo(rate: 0)
+            return
+        }
         guard isPlaying, let player = avPlayer else { return }
         if player.timeControlStatus == .playing {
             player.pause()
@@ -386,6 +528,13 @@ final class PlaybackCoordinator: ObservableObject {
     /// and `tick()` holds it there until the player catches up (see
     /// `pendingSeekTarget`).
     func seek(to time: TimeInterval) {
+        if stemModeActive {
+            let clamped = max(0, min(time, StemMixer.shared.duration))
+            StemMixer.shared.seek(to: clamped)
+            clock.time = clamped
+            updateNowPlayingInfo(rate: isPlaying ? 1 : 0)
+            return
+        }
         guard let player = avPlayer else { return }
         // Seeking during an overlap abandons it (the seek target belongs to
         // the outgoing track's timeline) — the outgoing engine is restored
@@ -393,20 +542,24 @@ final class PlaybackCoordinator: ObservableObject {
         cancelOverlap()
         let clamped = max(0, min(time, duration))
         player.seek(to: CMTime(seconds: clamped, preferredTimescale: 600))
-        currentTime = clamped
+        clock.time = clamped
         pendingSeekTarget = clamped
         seekIssuedAt = Date()
         updateNowPlayingInfo(rate: player.rate)
     }
 
     /// Real volume: drives the system output slider when available, else the
-    /// AVPlayer's own 0...1 attenuation.
+    /// AVPlayer's own 0...1 attenuation (or the stem mixer's master when in
+    /// stem mode).
     func setVolume(_ newValue: Float) {
         let value = min(max(newValue, 0), 1)
         volume = value
         if SystemVolume.isAvailable {
             avPlayer?.volume = 1
+            StemMixer.shared.masterVolume = 1
             SystemVolume.set(value)
+        } else if stemModeActive {
+            StemMixer.shared.masterVolume = value
         } else {
             avPlayer?.volume = value
         }
@@ -482,6 +635,35 @@ final class PlaybackCoordinator: ObservableObject {
                 }
             }
         }
+    }
+
+    /// "Play Next": insert item(s) directly after the playing track. With no
+    /// queue loaded it just starts playing the item. Shuffle order is a
+    /// pre-picked sequence, so an insertion lands in the LINEAR queue — under
+    /// shuffle the item may not be the immediate next pick until the order is
+    /// rebuilt (acceptable: Apple's own shuffle treats Play Next loosely).
+    func playNext(_ items: [MediaItem]) {
+        guard !items.isEmpty else { return }
+        guard currentTrack != nil, !queue.isEmpty else {
+            Task { try? await play(items[0], queue: items) }
+            return
+        }
+        let at = min(queuePosition + 1, queue.count)
+        queue.insert(contentsOf: items, at: at)
+    }
+
+    /// "Play Last": append item(s) at the END of the queue. With no queue
+    /// loaded it just starts playing the item (same fallback as Play Next).
+    /// Under shuffle the LINEAR queue is what gets appended — the tail plays
+    /// through the shuffled order like the rest (Apple's Play Last is likewise
+    /// loose under shuffle).
+    func playLast(_ items: [MediaItem]) {
+        guard !items.isEmpty else { return }
+        guard currentTrack != nil, !queue.isEmpty else {
+            Task { try? await play(items[0], queue: items) }
+            return
+        }
+        queue.append(contentsOf: items)
     }
 
     // MARK: - Queue / shuffle / repeat
@@ -639,7 +821,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard let nextIndex else {
             // End of queue with repeat off: land at end of the last track.
             pause()
-            currentTime = duration
+            clock.time = duration
             return
         }
         let oldPosition = queuePosition
@@ -669,18 +851,40 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func tick() {
-        guard let player = avPlayer, currentTrack != nil else { return }
+        guard currentTrack != nil else { return }
+        // Stem mode: the mixer owns the timeline; the parked AVPlayer reads
+        // paused and must not touch isPlaying. Same heartbeat/scrobble
+        // cadence as the AVPlayer path; crossfade is bypassed (AVPlayer-only
+        // machinery).
+        if stemModeActive {
+            clock.time = StemMixer.shared.currentTime
+            if isPlaying {
+                updateNowPlayingInfo(rate: 1)
+                let delta = clock.time - lastReportedTime
+                if delta >= 0, delta < 20 {
+                    scrobbles.playbackProgress(secondsPlayed: delta)
+                }
+                lastReportedTime = clock.time
+            }
+            return
+        }
+        guard let player = avPlayer else { return }
         // Buffering / seeking briefly reports `.waitingToPlayAtSpecifiedRate`
         // right after a track change — treat it as PLAYING so the UI (art
         // zoom, bar glyph) doesn't flicker to paused then back on every skip.
+        // Guarded: a @Published setter fires objectWillChange even for an
+        // equal assignment, and an unguarded write here re-evaluated every
+        // observing view 5x a second for no change at all.
+        let playing: Bool
         switch player.timeControlStatus {
         case .playing, .waitingToPlayAtSpecifiedRate:
-            isPlaying = true
+            playing = true
         case .paused:
-            isPlaying = false
+            playing = false
         @unknown default:
-            isPlaying = player.timeControlStatus == .playing
+            playing = player.timeControlStatus == .playing
         }
+        if playing != isPlaying { isPlaying = playing }
 
         // Reflect hardware volume-button changes into the Now Playing bar
         // while something is loaded (value-guarded so equal assignments don't
@@ -723,7 +927,10 @@ final class PlaybackCoordinator: ObservableObject {
             }
         }
 
-        currentTime = player.currentTime().seconds
+        clock.time = player.currentTime().seconds
+        // Per-tick push: the animated-artwork key the system "occasionally
+        // drops" needs this fast heartbeat to stay alive on the lock screen.
+        // (Elapsed-time accuracy alone would need ~5s, not 0.2s.)
         if isPlaying {
             updateNowPlayingInfo(rate: player.rate)
         }
@@ -779,18 +986,16 @@ final class PlaybackCoordinator: ObservableObject {
             MPNowPlayingInfoPropertyPlaybackRate: rate,
         ]
         if let album = track.albumTitle { info[MPMediaItemPropertyAlbumTitle] = album }
-        // Lock-screen art comes from local files only — module hits carry
-        // remote cover URLs (downloaded by ArtworkLoader for in-app UI).
-        // Rebuilt only when the track changes (not every tick).
-        if let artworkURL = track.artworkURL, artworkURL.isFileURL {
-            if artworkCacheKey != track.id {
-                artworkCache = UIImage(contentsOfFile: artworkURL.path)
-                    .flatMap { NowPlayingArtwork.artwork(for: $0) }
-                artworkCacheKey = track.id
-            }
-            if let artwork = artworkCache {
-                info[MPMediaItemPropertyArtwork] = artwork
-            }
+        // Lock-screen / Dynamic Island art. Priority chain: lock-screen
+        // LYRICS (Mod Settings feature — the current line rendered as art)
+        // first, then the regular store. Streaming rows carry remote cover
+        // URLs while only local library files have file:// URLs, so the store
+        // fetches and caches remote covers instead of skipping them. The
+        // lookup is synchronous and never blocks on the network.
+        if let lyricArt = LyricLockScreenService.shared.artwork(for: track) {
+            info[MPMediaItemPropertyArtwork] = lyricArt
+        } else if let artwork = NowPlayingArtworkStore.shared.artwork(for: track) {
+            info[MPMediaItemPropertyArtwork] = artwork
         }
         // iOS 26 animated artwork rides along on every push (the system
         // occasionally drops the key; re-adding each tick keeps it alive,
@@ -809,6 +1014,8 @@ final class PlaybackCoordinator: ObservableObject {
     static let animated1x1Key = "MPNowPlayingInfoProperty1x1AnimatedArtwork"
 
     static var preferredAnimatedArtworkKey: String? {
+        // (The gray QuickTime window on AirPlay was NOT this — it was the
+        // players' default external playback, now disabled. The loop stays.)
         let center = MPNowPlayingInfoCenter.self
         let selector = Selector(("supportedAnimatedArtworkKeys"))
         guard center.responds(to: selector) else { return nil }
