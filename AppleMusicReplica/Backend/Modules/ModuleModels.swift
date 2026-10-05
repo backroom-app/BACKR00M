@@ -31,6 +31,14 @@ struct ModuleStreamResult: Sendable {
     let streamURL: URL
     /// The module may echo a refined track object (real duration, cover).
     let track: ModuleTrack?
+    /// The module's own label for the format it chose ("HIGH", "LOW").
+    let declaredQuality: String?
+    /// Bits per second of the format it actually chose. The bundled YouTube
+    /// module reports this nested under the echoed track — itag 140 (AAC-LC)
+    /// comes back as 131,328, itag 139 (HE-AAC) as 50,609 — and it is the only
+    /// *measured* figure the app gets about delivered audio, so it is kept
+    /// rather than decoded away.
+    let bitrate: Int?
 }
 
 /// Module-declared user setting (the extended contract — Qobuz/YT Music ship

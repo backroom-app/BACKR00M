@@ -1,0 +1,43 @@
+import SwiftUI
+
+enum Palette {
+    static let accent = Color(hex: 0xFF0040)
+    static let pillIcon = Color(hex: 0xFA2D48)
+    static let controlBackground = Color(hex: 0x1C1C1E)
+    static let secondaryText = Color(hex: 0x8D8D94)
+    /// Track numbers in the album song list (#808080 per trace eyedropper).
+    static let trackNumber = Color(hex: 0x808080)
+    /// "Album artists" line under grid tiles — real pixel (130,130,135).
+    static let gridSubtitle = Color(hex: 0x828287)
+    // Divider: measured straight off the real screenshots the trace was drawn
+    // over (IMG_2442/44/45, 1170x2532) — every row separator samples
+    // (42,42,43) = #2A2A2B. 3px tall on @3x → 1pt, 100% opacity, used in every
+    // view ("ALL DIVIDERS ARE 3PX TALL ... REGARDLESS OF VIEW" — trace note).
+    // The previously coded #2A2A2C was a trace overlay guess; #2A2A2B is the
+    // actual rendered pixel.
+    static let separator = Color(hex: 0x2A2A2B)
+}
+
+extension Color {
+    init(hex: UInt, alpha: Double = 1) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255,
+            opacity: alpha
+        )
+    }
+}
+
+extension View {
+    /// white at 5%, 1pt (3 device px @3x), drawn entirely INSIDE the
+    /// art edge via strokeBorder.
+    func artworkOutline(size: CGFloat, cornerRadius: CGFloat) -> some View {
+        let lw: CGFloat = 0.5
+        return overlay(
+            RoundedRectangle(cornerRadius: max(0, cornerRadius - lw))
+                .strokeBorder(.white.opacity(0.05), lineWidth: lw)
+        )
+    }
+}

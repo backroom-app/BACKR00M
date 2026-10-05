@@ -290,3 +290,99 @@ ROUND 45T (bleed calibration attempted — honest negative):
   one build + -AMR-openplayer probe would confirm the phone matches this sim.
 - Tools: reverse/fit45d.py (staged 19-param fit), accuracy_report.py (pixel metric),
   /tmp/amrbuild/fit45e_params.npy (shipped params), fit45e_compare.png (artifact).
+
+## ROUND 46 (feature night): essentials + the spoti.pw feature set — SHIPPED, SIM-VERIFIED
+
+Scope set by the owner (plan v4): Apple Music essentials gap-closure (Radio
+EXCLUDED by owner) + the spoti.pw feature set — Karaoke mic slider (on-device
+separation, both tiers), Spatial voice, Vocals only, Lyrics on the lock
+screen, Artist logos. HARD BOUNDARY honored: zero touches to
+PopupTransition.swift / LNPopupSkipInstaller.swift / popup-bar chrome or the
+backdrop engine (the animation agent's lane; their PopupTransition edits were
+IN FLIGHT tonight — one transient build error `morphImage setter` at
+04:42 was theirs and cleared on their next save; verified by rebuild).
+
+### Shipped (all build-green on the dirty tree; sim unit tests per below)
+- P6 Artist logos — DECODED from the live artist page: `"artistLogo":
+  {dictionary:{url:…{w}x{h}{c}.{f}, height:…}}` (verified against Taylor
+  Swift's page; `1200x{h}bb.png` fill returns RGBA transparent lettering —
+  sample saved scripts/artist-snapshots/taylor-logo-sample.png).
+  `AppleArtistPageFetch.parseArtistLogo` + `AppleArtistPage.artistLogoTemplate/
+  Height`; `ArtistLogo.fetchPNG` disk cache (Caches/ArtistLogos/<id>.png);
+  OnlineArtistView header renders logo→plain-title crossfade. Fixture-tested.
+- P1 Essentials — Library nav rows were DEAD BUTTONS: Artists/Albums/Songs
+  now push real lists (LibraryListsView.swift: Songs has the persisted sort
+  menu Title/Artist/Album/Recently Added via AMRLibrarySongsSort; artist
+  drill-down; albums grid reusing the traced tile). Share added to search
+  rows/artist Top Songs/album rows via the existing ShareKit. Home gained a
+  "Recently Played" rail (PlayHistoryStore, deduped, capped 12).
+- P2 Stem core — Backend/Audio/: `StemSeparator` Tier 0 (WOLA STFT 4096/75%
+  Hann, per-bin inter-channel coherence mask α^0.7 gated 0.18, center-cancel;
+  streaming converter → 40 kHz stereo CAFs + done marker; KNOWN DEVIATION
+  documented: DC/Nyquist bins treated as ordinary bins), Tier 1 CoreML path
+  fails CLOSED until StemModelStore's verified artifact (model URL + SHA-256
+  are nil until configured — the app NEVER downloads an unverified model).
+  `StemMixer` AVAudioEngine dual player nodes, seek via scheduleSegment,
+  single onEnded → advance. `PlaybackCoordinator` stem-mode branches: play/
+  togglePlayPause/pause/seek/setVolume/tick, crossfade bypassed (documented),
+  exitStemMode resumes the parked AVPlayer at the stems' last position.
+  `KaraokeController` session state + `KaraokeGainMapping` (pure, tested).
+- P3 Mic slider — mic button in the LyricsPane header (greyed with reason:
+  streams can't separate; master switch off) + KaraokeSliderView: vertical
+  slider, middle = ORIGINAL (detent snap 0.08 + haptic), below = karaoke with
+  the spec's 20% vocal floor, above = vocals only (instruments 1→0).
+- P4 Spatial voice — vocals through AVAudioEnvironmentNode pinned front-
+  center (0,0,-1), instruments direct to the mixer (stereo width = "all
+  around"); toggle rebuilds the live graph and reschedules at the current
+  position. AirPods head tracking: system-provided for environment-node
+  rendering — VERIFY ON DEVICE (morning list).
+- P5 Lock-screen lyrics — `LyricLockScreenService`: current line + next line
+  rendered 900×1200 into MPMediaItemArtwork, swapped per line change via the
+  clock subscription; priority chain in updateNowPlayingInfo (lyrics art →
+  regular art). Honest v1: line-level sync via stills; word-level motion =
+  phase 2 (animated artwork clips / ActivityKit). Fixture: line rule unit-
+  tested (activeLineIndex).
+- Mod Settings → Karaoke section in BackendSettingsView: master toggle, tier
+  picker (Basic / AI model), model download+progress+delete (checksum-verified
+  streaming install), spatial/lock-screen/artist-logos toggles, stem-cache
+  readout + clear. Footer states the privacy property.
+
+### Tests (FINAL: 44/44 green, all 5 suites, TEST SUCCEEDED on the iOS 26.3 sim)
+- NEW KaraokeAndLockScreenTests (14 cases, all pass: mapping floor/detent/
+  zones/monotonicity/clamps; activeLineIndex rule incl. duet overlap +
+  unsynced; logo parser fixture/fail-closed). The first run caught a REAL
+  bug: URL(string:) percent-encodes the template braces, so the PNG fill
+  never matched — fetchPNG now removesPercentEncoding before filling.
+- PRE-EXISTING BREAK fixed to let the test target compile at all:
+  LyricsParsingTests marked @MainActor (LyricsService went main-actor in the
+  owner's dirty edits).
+- PRE-EXISTING FAILURE fixed at the cause: testFractionDigitCounts —
+  parseLRC's two-way fraction rule (2-digit→100, else→1000) read
+  `[00:02.5]` as 2.005 s; now the standard decimal rule `frac/10^digits`
+  (hundredths/tenths/thousandths by digit count). Test comment updated to
+  match the rule it always asserted.
+- Final device-arch build of the tree (incl. the animation agent's latest
+  PopupTransition edits): BUILD SUCCEEDED, 0 errors.
+
+### Morning checklist (owner)
+1. `CONFIG=Debug scripts/sign-install.sh` (phone: unlocked + WiFi, §5).
+2. Animation verdicts — the OTHER lane; this round touched none of it.
+3. Karaoke: toggle on in Mod Settings → play a local file → tap the mic in
+   the lyrics → wait for "Separating vocals…" → drag below middle (sing) /
+   above middle (vocals only). Confirm the 20% floor and the detent haptic.
+4. Spatial voice ON + AirPods Pro: confirm the voice pins front and STAYS
+   while turning your head (system head tracking) — this is the one claim
+   tonight's build cannot verify in sim.
+5. Lock-screen lyrics ON: lock the phone during a synced-lyrics track; the
+   line replaces the artwork, next line beneath.
+6. Artist pages of big names (Taylor Swift): lettering replaces the name.
+
+### Honest limitations (documented, not hidden)
+- Tier 1 (CoreML model) is dormant until a verified conversion source is
+  pinned in StemModelStore (URL + SHA-256 nil ⇒ UI says "not yet available").
+  Tier 0 works everywhere tonight.
+- Karaoke is per-track: any track change ends the session (re-tap the mic).
+  Module/catalog STREAMS cannot separate (no stereo file) — mic greys out.
+- Crossfade is bypassed during stem mode (AVPlayer-only machinery).
+- Lock-screen lyrics sync at line granularity (stills), not word-level.
+- The sim test destination is the only one installed ("Album Snapshot Only").

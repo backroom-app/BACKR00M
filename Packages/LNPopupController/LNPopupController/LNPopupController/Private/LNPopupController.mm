@@ -275,7 +275,13 @@ __attribute__((objc_direct_members))
 
 - (CGRect)_frameForOpenPopupBar
 {
-	return CGRectMake(0, - self.popupBar.frame.size.height, _containerController.view.bounds.size.width, self.popupBar.frame.size.height);
+	// AMR (owner spec): the bar's OPEN RESTING PLACE is the TOP OF THE VIEW,
+	// not offscreen — it rests there at 0 opacity (chrome driver hides it)
+	// and serves as the destination for opening / start point for dismissal.
+	// The content strip couples to the bar's TOP edge (see
+	// _repositionPopupContentMovingBottomBar), so a bar parked at y=0 still
+	// yields a fullscreen strip at open.
+	return CGRectMake(0, 0, _containerController.view.bounds.size.width, self.popupBar.frame.size.height);
 }
 
 - (CGRect)_frameForClosedPopupBar
@@ -295,9 +301,35 @@ __attribute__((objc_direct_members))
 	return CGRectMake(0, defaultFrame.origin.y - barHeight - insets.bottom + offset, _containerController.view.bounds.size.width, barHeight);
 }
 
+static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
+{
+	// AMR: golden-ratio shaping — MUST mirror GlassMorph.shaped in
+	// PopupTransition.swift (same p, same formula, same radius).
+	CGFloat p = MIN(MAX(percent, 0.0), 1.0);
+	return dismissing ? powf(p, 0.618f) : powf(p, 1.618f);
+}
+
 - (void)_repositionPopupContentMovingBottomBar:(BOOL)bottomBar animated:(BOOL)animated
 {
 	CGFloat percent = [self _percentFromPopupBarForBottomBarDisplacement];
+	
+	// AMR (round 13): feed the strip's glass mask the shared morph radius
+	// EVERY tick — pane, blur, and mask take one silhouette; the mask's
+	// per-layout square reset can never square a corner again. Direction:
+	// the same commit/drag logic as the bar-content alpha above.
+	{
+		BOOL dismissing;
+		if(_popupControllerTargetState == _LNPopupPresentationStateTransitioning)
+		{
+			dismissing = (_stateBeforeDismissStarted != LNPopupPresentationStateBarPresented);
+		}
+		else
+		{
+			dismissing = (_popupControllerTargetState != LNPopupPresentationStateOpen);
+		}
+		CGFloat radius = 26.5 + (40.0 - 26.5) * LNPopupAMRShapedPercent(percent, dismissing);
+		[self.popupContentView ln_amrSetGlassCornerRadius:radius];
+	}
 	
 	CGFloat barHeight = (_bottomBar.isHidden ? 0 : _bottomBar.bounds.size.height) + _cachedInsets.bottom;
 	CGFloat heightForContent = _containerController.view.bounds.size.height; // - (1.0 - percent) * barHeight;
@@ -311,7 +343,25 @@ __attribute__((objc_direct_members))
 	}
 	
 	[self.popupBar layoutIfNeeded];
-	self.popupBar.contentView.contentView.alpha = 1.0 - percent;
+	// AMR (owner spec Q5/Q32/Q15/Q31): the bar's text/buttons vanish ALMOST
+	// IMMEDIATELY on open and reappear IMMEDIATELY, with no fade, at ¼ of
+	// the dismissal — never the framework's gradual 1-percent crossfade.
+	// Direction: explicit transitions carry it in _popupControllerTargetState;
+	// interactive drags run in Transitioning state, where
+	// _stateBeforeDismissStarted distinguishes drag-open (BarPresented)
+	// from drag-dismiss (Open).
+	BOOL openingTransition;
+	if(_popupControllerTargetState == _LNPopupPresentationStateTransitioning)
+	{
+		openingTransition = (_stateBeforeDismissStarted == LNPopupPresentationStateBarPresented);
+	}
+	else
+	{
+		openingTransition = (_popupControllerTargetState == LNPopupPresentationStateOpen);
+	}
+	self.popupBar.contentView.contentView.alpha = openingTransition
+		? (percent > 0.02 ? 0.0 : 1.0)
+		: (percent <= 0.75 ? 1.0 : 0.0);
 	
 	UIViewController* controllerForContent;
 	CGRect contentFrame;
@@ -342,7 +392,12 @@ __attribute__((objc_direct_members))
 		contentFrame = controllerForContent.view.bounds;
 		contentControllerFrame = contentFrame;
 		contentFrame.origin.x = self.popupBar.frame.origin.x;
-		contentFrame.origin.y = self.popupBar.frame.origin.y + self.popupBar.frame.size.height;
+		// AMR (owner spec Q6/Q16): the bar HANGS FROM THE SHEET'S TOP EDGE —
+		// the strip couples to the bar's TOP, not its bottom. The bar rides
+		// ON the popover (glass/blur/NP UI) instead of floating a bar-height
+		// above it, and the strip still reaches fullscreen at the open park
+		// (bar parked at y=0, strip origin y=0).
+		contentFrame.origin.y = self.popupBar.frame.origin.y;
 	}
 	
 	CGFloat fractionalHeight = heightForContent;// MAX(heightForContent - (self.popupBar.frame.origin.y + self.popupBar.frame.size.height), 0);
@@ -350,9 +405,31 @@ __attribute__((objc_direct_members))
 	
 	if(self.popupControllerTargetState <= LNPopupPresentationStateBarPresented)
 	{
-		CGFloat offset = [controllerForContent _ln_popupOffsetForPopupBar:self.popupBar];
-		contentFrame.size.height = 0;
-		contentFrame.origin.y -= offset;
+		// AMR (owner spec, round 9 — "it should be basic geometry honestly"):
+		// the close path used to set the strip's height to 0 INSIDE the commit
+		// spring — the whole sheet squashed vertically ("aggressive vertical
+		// collapse right above the music bar"). During the COMMIT (internal
+		// state still Transitioning) the strip morphs into the BAR'S OWN
+		// frame: it lands exactly on the capsule band, top edge riding the
+		// bar (Q6/Q16), and the bar's capsule covers it.
+		//
+		// Round 15 (owner report): the collapse was VERTICAL-ONLY — the
+		// strip kept its full width while shrinking height, so its sides
+		// slammed into the capsule's 9pt side margins as sharp horizontal
+		// edges. Contract BOTH axes into the capsule footprint: width =
+		// screen − 2×9pt margin, centered; height = capsule height.
+		BOOL closingCommit = (_popupControllerInternalState == _LNPopupPresentationStateTransitioning);
+		if(closingCommit)
+		{
+			CGFloat sideMargin = 9.0;
+			contentFrame.origin.x += sideMargin;
+			contentFrame.size.width -= sideMargin * 2.0;
+			contentFrame.size.height = self.popupBar.frame.size.height;
+		}
+		else
+		{
+			contentFrame.size.height = 0;
+		}
 	}
 	
 	if([self.popupContentView isDescendantOfView:controllerForContent.view] == NO && self.popupContentView.superview != nil)
@@ -370,7 +447,18 @@ __attribute__((objc_direct_members))
 
 - (CGFloat)_percentFromPopupBar
 {
-	return 1 - (CGRectGetMaxY(self.popupBar.frame) / (_cachedDefaultFrame.origin.y - _cachedInsets.bottom));
+	// AMR: normalized 0..1 against the bar's own travel (dock top → open
+	// top). The open bar now parks at y=0 (top of the view — owner spec),
+	// so the old maxY-ratio capped at ~0.93 and left the docked bottom bar
+	// 7% visible at open.
+	CGFloat barHeight = self.popupBar.frame.size.height;
+	CGFloat dockReference = _cachedDefaultFrame.origin.y - _cachedInsets.bottom;
+	CGFloat span = dockReference - barHeight;
+	if(span <= 0)
+	{
+		return 1.0;
+	}
+	return 1.0 - ((CGRectGetMaxY(self.popupBar.frame) - barHeight) / span);
 }
 
 - (CGFloat)_percentFromPopupBarForBottomBarDisplacement
@@ -614,6 +702,16 @@ __attribute__((objc_direct_members))
 	_popupControllerInternalState = _LNPopupPresentationStateTransitioning;
 	_popupControllerTargetState = state;
 	
+	// AMR (owner spec, round 8): announce the transition at the EXACT
+	// gesture moment, with direction — the app-side driver otherwise notices
+	// a frame late (morph starts at the stale dock frame = "art adjusts to
+	// the bottom then goes to the final position"; NP art slot rides visible
+	// for frames = art in two places; bar visibly flies instead of vanishing
+	// to 0 immediately). Direction: open sweeps always START from
+	// BarPresented; dismissals (and the pre-drag Transitioning setup, which
+	// only runs when heading down) start from Open.
+	[self.popupBar ln_amrAnnounceTransitionOpening:(stateAtStart == LNPopupPresentationStateBarPresented)];
+	
 	BOOL resolvedIsAutomatic = NO;
 	LNPopupInteractionStyle resolvedStyle = _LNPopupResolveInteractionStyleFromInteractionStyle(_containerController.popupInteractionStyle, _popupControllerPublicState, &resolvedIsAutomatic);
 	
@@ -713,7 +811,15 @@ __attribute__((objc_direct_members))
 			[_currentContentController endAppearanceTransition];
 			[_currentContentController _userFacing_viewDidDisappear:animated];
 			
-			_popupContentView.hidden = YES;
+			// AMR (round 9): the close path now morphs the strip into the bar's
+			// frame (see _repositionPopupContentMovingBottomBar), so there is
+			// nothing left to animate here — the build-26 completion transform
+			// stacked a SECOND shrink on the spring's own motion ("aggressive
+			// vertical collapse"). Just reset any transform and hide the strip:
+			// it already sits exactly on the capsule band, covered by the bar's
+			// own (restored) glass.
+			self.popupContentView.transform = CGAffineTransformIdentity;
+			self.popupContentView.hidden = YES;
 			
 			[self _cleanupGestureRecognizersForController:_currentContentController];
 			
@@ -938,7 +1044,11 @@ __attribute__((objc_direct_members))
 	}
 	
 	LNPopupInteractionStyle resolvedStyle = _LNPopupResolveInteractionStyleFromInteractionStyle(_containerController.popupInteractionStyle, _popupControllerPublicState, nullptr);
-	self.popupContentView.applyScreenCorners = YES;
+	// AMR (animation spec Q8/invariant 3): the content strip must stay SQUARE
+	// during every visible transition moment — screen-corner rounding here
+	// made the background blur's corners rounded mid-drag. At fullscreen the
+	// physical screen rounds the corners invisibly, which is exactly the
+	// owner-specified behavior.
 	
 	if(resolvedStyle == LNPopupInteractionStyleNone)
 	{
@@ -996,6 +1106,24 @@ __attribute__((objc_direct_members))
 		
 		pgr.enabled = NO;
 		pgr.enabled = YES;
+	}
+	
+	// AMR (owner spec, round 13): an OPEN swipe on the bar NEVER finger-
+	// tracks. Commit immediately — exactly like the tap path — so the
+	// owner can never hold the opening animation at a frame; swipe-up and
+	// tap are the same animation (invariant 1). The strip sweeps the full
+	// choreography under the spring from the commit.
+	if(_popupControllerInternalState == LNPopupPresentationStateBarPresented && isVertical && velocity.y < 0 && resolvedStyle != LNPopupInteractionStyleNone && resolvedStyle != LNPopupInteractionStyleScroll)
+	{
+		[self _end120HzHack];
+		
+		pgr.enabled = NO;
+		pgr.enabled = YES;
+		
+		_gesturesIgnored = YES;
+		[self openPopupAnimated:YES completion:^{
+			_gesturesIgnored = NO;
+		}];
 	}
 }
 
@@ -1105,6 +1233,19 @@ __attribute__((objc_direct_members))
 		BOOL prevState = self.popupBar.barHighlightGestureRecognizer.enabled;
 		self.popupBar.barHighlightGestureRecognizer.enabled = NO;
 		self.popupBar.barHighlightGestureRecognizer.enabled = prevState;
+		// AMR (round 14, trace-proven ¼-bar killer): the OPEN commit zeroed
+		// the bar's frame height (updatePopupBarAlpha, Open state). The
+		// dismiss drag then traveled a ZERO-HEIGHT bar — alpha 1 at ¼ yet
+		// physically invisible. Restore the real capsule geometry BEFORE the
+		// drag location is captured.
+		CGRect amrBarFrame = self.popupBar.frame;
+		CGFloat amrBarHeight = _LNPopupBarHeightForPopupBar(self.popupBar);
+		if(amrBarFrame.size.height != amrBarHeight)
+		{
+			amrBarFrame.size.height = amrBarHeight;
+			self.popupBar.frame = amrBarFrame;
+		}
+		self.popupBar.layoutContainer.alpha = 1.0;
 		_lastPopupBarLocation = self.popupBar.center;
 		
 		_statusBarThresholdDir = _popupControllerInternalState == LNPopupPresentationStateOpen ? 1 : -1;
@@ -1215,7 +1356,16 @@ __attribute__((objc_direct_members))
 			targetState = _stateBeforeDismissStarted;
 		}
 		
-		if(resolvedStyle == LNPopupInteractionStyleDrag || resolvedStyle == LNPopupInteractionStyleScroll)
+		// AMR (owner spec, round 12): an OPEN drag always completes to
+		// fullscreen, regardless of where the finger lifts — the owner must
+		// never be able to "hold" the opening animation at a frame. (Tap
+		// already opens; a downward swipe on the docked bar never starts the
+		// open drag, so nothing else changes.)
+		if(_stateBeforeDismissStarted == LNPopupPresentationStateBarPresented)
+		{
+			targetState = LNPopupPresentationStateOpen;
+		}
+		else if(resolvedStyle == LNPopupInteractionStyleDrag || resolvedStyle == LNPopupInteractionStyleScroll)
 		{
 			CGFloat barTransitionPercent = [self _percentFromPopupBar];
 			BOOL hasPassedHeighThreshold = _stateBeforeDismissStarted == LNPopupPresentationStateBarPresented ? barTransitionPercent > LNPopupBarGestureHeightPercentThreshold : barTransitionPercent < (1.0 - LNPopupBarGestureHeightPercentThreshold);
@@ -2023,7 +2173,11 @@ static void __LNPopupControllerDeeplyEnumerateSubviewsUsingBlock(UIView* view, v
 #endif
 	
 	LNPopupInteractionStyle resolvedStyle = _LNPopupResolveInteractionStyleFromInteractionStyle(_containerController.popupInteractionStyle, _popupControllerPublicState, nullptr);
-	self.popupContentView.applyScreenCorners = YES;
+	// AMR (animation spec Q8/invariant 3): the content strip must stay SQUARE
+	// during every visible transition moment — screen-corner rounding here
+	// made the background blur's corners rounded mid-drag. At fullscreen the
+	// physical screen rounds the corners invisibly, which is exactly the
+	// owner-specified behavior.
 	
 	if(_popupControllerTargetState != LNPopupPresentationStateOpen)
 	{

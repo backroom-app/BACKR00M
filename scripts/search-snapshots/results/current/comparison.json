@@ -1,0 +1,365 @@
+{
+  "captureSHA": "8e806ef6",
+  "note": "Lower ink/pixel score is better; not proof of identical appearance. No scaling or registration.",
+  "ours": "/private/tmp/ours.png",
+  "reference": "/Users/ab/Projects/AppleMusicReplica/scripts/search-snapshots/reference.png",
+  "regions": {
+    "divider_1": {
+      "box": [
+        60,
+        460,
+        1122,
+        476
+      ],
+      "edgeError": 0.0,
+      "inkDelta": {
+        "heightPixels": 0,
+        "widthPixels": 0,
+        "xPixels": 0,
+        "yPixels": 0
+      },
+      "inkError": 0.0,
+      "pixelError": 0.0,
+      "rgbMAE": 0.0,
+      "score": 0.0
+    },
+    "row_art_1": {
+      "box": [
+        60,
+        813,
+        228,
+        981
+      ],
+      "edgeError": 0.3028526768268855,
+      "inkDelta": {
+        "heightPixels": 0,
+        "widthPixels": 0,
+        "xPixels": 0,
+        "yPixels": 0
+      },
+      "inkError": 0.01966952171606155,
+      "pixelError": 0.01647011264143344,
+      "rgbMAE": 4.48859126984127,
+      "score": 0.018069817178747494
+    },
+    "row_art_2": {
+      "box": [
+        60,
+        1041,
+        228,
+        1209
+      ],
+      "edgeError": 0.8889299347371014,
+      "inkDelta": {
+        "heightPixels": 0,
+        "widthPixels": 0,
+        "xPixels": 0,
+        "yPixels": 0
+      },
+      "inkError": 0.7117291602107221,
+      "pixelError": 0.6391030743461521,
+      "rgbMAE": 151.59700963718822,
+      "score": 0.6754161172784371
+    },
+    "row_art_3": {
+      "box": [
+        60,
+        1269,
+        228,
+        1437
+      ],
+      "edgeError": 0.9115829682058195,
+      "inkDelta": {
+        "heightPixels": 0,
+        "widthPixels": 0,
+        "xPixels": 0,
+        "yPixels": 0
+      },
+      "inkError": 0.4104376663612166,
+      "pixelError": 0.37218441885052084,
+      "rgbMAE": 80.49085884353742,
+      "score": 0.3913110426058687
+    },
+    "row_chevron_1": {
+      "box": [
+        1088,
+        880,
+        1108,
+        915
+      ],
+      "edgeError": 0.7442922374429224,
+      "inkDelta": {
+        "heightPixels": 0,
+        "widthPixels": 0,
+        "xPixels": 0,
+        "yPixels": 0
+      },
+      "inkError": 0.367816091954023,
+      "pixelError": 0.18976285277840382,
+      "rgbMAE": 19.676666666666666,
+      "score": 0.27878947236621343
+    },
+    "row_subtitle_1": {
+      "box": [
+        265,
+        904,
+        700,
+        952
+      ],
+      "edgeError": 0.7707925636007827,
+      "inkDelta": {
+        "heightPixels": -1,
+        "widthPixels": 2,
+        "xPixels": 0,
+        "yPixels": 0
+      },
+      "inkError": 0.7599647654701608,
+      "pixelError": 0.37212326903895226,
+      "rgbMAE": 21.645322477650065,
+      "score": 0.5660440172545566
+    },
+    "row_title_1": {
+      "box": [
+        265,
+        848,
+        700,
+        896
+      ],
+      "edgeError": 0.19792302993280392,
+      "inkDelta": {
+        "heightPixels": -1,
+        "widthPixels": 0,
+        "xPixels": 0,
+        "yPixels": 1
+      },
+      "inkError": 0.06267806267806268,
+      "pixelError": 0.03323790104835857,
+      "rgbMAE": 1.2454022988505746,
+      "score": 0.047957981863210625
+    },
+    "suggestion_icon_1": {
+      "box": [
+        66,
+        369,
+        115,
+        418
+      ],
+      "edgeError": 0.0893719806763285,
+      "inkDelta": {
+        "heightPixels": 0,
+        "widthPixels": 0,
+        "xPixels": 0,
+        "yPixels": 0
+      },
+      "inkError": 0.0903522205206738,
+      "pixelError": 0.4418040416779269,
+      "rgbMAE": 31.048729695960017,
+      "score": 0.26607813109930034
+    },
+    "suggestion_icon_2": {
+      "box": [
+        66,
+        525,
+        115,
+        574
+      ],
+      "edgeError": 0.08716707021791767,
+      "inkDelta": {
+        "heightPixels": 0,
+        "widthPixels": 0,
+        "xPixels": 0,
+        "yPixels": 0
+      },
+      "inkError": 0.0903522205206738,
+      "pixelError": 0.44318529862174577,
+      "rgbMAE": 31.144523115368596,
+      "score": 0.26676875957120977
+    },
+    "suggestion_text_1": {
+      "box": [
+        137,
+        369,
+        435,
+        423
+      ],
+      "edgeError": 0.024685816876122084,
+      "inkDelta": {
+        "heightPixels": 0,
+        "widthPixels": 0,
+        "xPixels": 0,
+        "yPixels": 0
+      },
+      "inkError": 0.04701627486437613,
+      "pixelError": 0.211113868894956,
+      "rgbMAE": 11.283557046979865,
+      "score": 0.12906507187966607
+    },
+    "suggestion_text_2": {
+      "box": [
+        137,
+        525,
+        340,
+        579
+      ],
+      "edgeError": 0.011278195488721804,
+      "inkDelta": {
+        "heightPixels": 0,
+        "widthPixels": 0,
+        "xPixels": 0,
+        "yPixels": 0
+      },
+      "inkError": 0.03123680878007598,
+      "pixelError": 0.1364608767384821,
+      "rgbMAE": 7.622483731679135,
+      "score": 0.08384884275927904
+    },
+    "switcher_label_left": {
+      "box": [
+        150,
+        180,
+        500,
+        250
+      ],
+      "edgeError": 0.6480331262939959,
+      "inkDelta": {
+        "heightPixels": 28,
+        "widthPixels": 99,
+        "xPixels": -47,
+        "yPixels": -15
+      },
+      "inkError": 0.8665714285714285,
+      "pixelError": 0.16601659330398827,
+      "rgbMAE": 42.33423129251701,
+      "score": 0.5162940109377084
+    },
+    "switcher_label_right": {
+      "box": [
+        735,
+        180,
+        965,
+        250
+      ],
+      "edgeError": 0.7101947308132875,
+      "inkDelta": {
+        "heightPixels": 1,
+        "widthPixels": 5,
+        "xPixels": -2,
+        "yPixels": 0
+      },
+      "inkError": 0.3617686467172845,
+      "pixelError": 0.3382999530018945,
+      "rgbMAE": 21.546997929606622,
+      "score": 0.3500342998595895
+    },
+    "switcher_left_segment": {
+      "box": [
+        66,
+        147,
+        580,
+        279
+      ],
+      "edgeError": 0.7778938570831592,
+      "inkDelta": {
+        "heightPixels": 90,
+        "widthPixels": 262,
+        "xPixels": -131,
+        "yPixels": -48
+      },
+      "inkError": 0.9489537788881949,
+      "pixelError": 0.17413146603634166,
+      "rgbMAE": 42.4753714184648,
+      "score": 0.5615426224622683
+    },
+    "switcher_pill": {
+      "box": [
+        60,
+        141,
+        1110,
+        285
+      ],
+      "edgeError": 0.783911475817481,
+      "inkDelta": {
+        "heightPixels": 92,
+        "widthPixels": 134,
+        "xPixels": -131,
+        "yPixels": -48
+      },
+      "inkError": 0.9303298137382845,
+      "pixelError": 0.1814931643555512,
+      "rgbMAE": 26.572003968253966,
+      "score": 0.5559114890469179
+    },
+    "switcher_right_segment": {
+      "box": [
+        590,
+        147,
+        1104,
+        279
+      ],
+      "edgeError": 0.7368956743002545,
+      "inkDelta": {
+        "heightPixels": 1,
+        "widthPixels": 5,
+        "xPixels": -2,
+        "yPixels": 0
+      },
+      "inkError": 0.3617686467172845,
+      "pixelError": 0.3382999530018945,
+      "rgbMAE": 13.364800731045868,
+      "score": 0.3500342998595895
+    },
+    "video_art": {
+      "box": [
+        60,
+        1497,
+        359,
+        1665
+      ],
+      "edgeError": 0.9474931847813204,
+      "inkDelta": {
+        "heightPixels": -72,
+        "widthPixels": 2,
+        "xPixels": -1,
+        "yPixels": 0
+      },
+      "inkError": 0.8318071695478997,
+      "pixelError": 0.6136831124133088,
+      "rgbMAE": 152.69350215002387,
+      "score": 0.7227451409806043
+    },
+    "video_dots": {
+      "box": [
+        1045,
+        1566,
+        1090,
+        1590
+      ],
+      "edgeError": 1.0,
+      "inkDelta": null,
+      "inkError": 1.0,
+      "pixelError": 0.9016352786173758,
+      "rgbMAE": 54.403703703703705,
+      "score": 0.9508176393086879
+    },
+    "video_title": {
+      "box": [
+        398,
+        1531,
+        1010,
+        1585
+      ],
+      "edgeError": 0.9753593429158111,
+      "inkDelta": {
+        "heightPixels": -21,
+        "widthPixels": -400,
+        "xPixels": 11,
+        "yPixels": -6
+      },
+      "inkError": 0.9702874516307353,
+      "pixelError": 0.7715399039660087,
+      "rgbMAE": 44.033799322198014,
+      "score": 0.8709136777983719
+    }
+  },
+  "score": 0.40008644390053827
+}
