@@ -1431,6 +1431,23 @@ static char LNPopupBarAMRCapsuleStrippedKey;
 															userInfo:@{ @"opening" : @(opening) }];
 }
 
+- (CGRect)ln_amrCapsuleGlassFrameInWindow
+{
+	// AMR: the bar's REAL capsule glass frame, in window coordinates. The app's
+	// shared glass pane morphs into this exact rect, so it has to be the glass
+	// the user actually sees — not the bar's layout frame inset by a guessed
+	// margin. The owner spotted the difference: "it assumes the bar is wider
+	// than it really is, meaning at the end it flashes to the right position"
+	// (the pane landed a few points wide of the bar's own capsule and snapped on
+	// handoff). Returns CGRectNull when the bar is not on screen.
+	UIView* glass = _contentView.effectView;
+	if(glass == nil || glass.window == nil)
+	{
+		return CGRectNull;
+	}
+	return [glass convertRect:glass.bounds toView:nil];
+}
+
 - (void)ln_amrSetCapsuleGlassVisible:(BOOL)visible
 {
 	BOOL stripped = [(NSNumber*)objc_getAssociatedObject(self, &LNPopupBarAMRCapsuleStrippedKey) boolValue];
