@@ -7,6 +7,9 @@ as `IMG_2442/IMG_2444/IMG_2445.PNG`).
 
 ## Open issues (from the report)
 
+All eight below are fixed in code (each item records how); what remains is the
+on-device verification under TODO.
+
 1. **Toolbar "Library" title should always be in the toolbar when at top of screen.**
    Kept the system large title (`navigationBarTitleDisplayMode(.large)`) pinned at
    the top; it is never replaced by a custom header.
@@ -55,7 +58,19 @@ as `IMG_2442/IMG_2444/IMG_2445.PNG`).
 - [x] Track numbers #808080
 - [x] Fix album-art overscroll baseline (no permanent full-size expansion)
 - [x] Hide system separators wherever they could still appear (Disc header)
-- [ ] Device check: title pinned at top + hides on scroll-down feel
-- [ ] Device check: grid caption size/leading against trace
-- [ ] Device check: album art pull-to-expand + bounce-back
+- [ ] Device check: title pinned at top + hides on scroll-down feel — needs the
+      latest build
+- [ ] Device check: grid caption size/leading against trace — needs the latest
+      build
+- [ ] Device check: album art pull-to-expand + bounce-back — needs the latest
+      build
 - [ ] Consider `toolbarMinimizeBehavior(.onScrollDown)` once SDK ≥ 27
+
+## Later fixes (2026-10-04)
+
+- **Album track sort.** Unnumbered tracks no longer interleave by title among
+  the numbered ones in the album song list.
+- **Track numbers no longer wrap.** 2+ digit numbers (10, 11, …) stay on one
+  line — the number label now uses a `minWidth` frame.
+- **Now Playing volume bar no longer shifts layout.** It lives in a fixed
+  expanded-width slot, so it no longer reflows the surrounding controls.

@@ -479,10 +479,17 @@ final class ModuleEngine {
         }
         let echoed = result.objectForKeyedSubscript("track")
         var track: ModuleTrack?
+        var declaredQuality: String?
+        var bitrate: Int?
         if let dict = echoed?.toDictionary() as? [String: Any] {
             track = Self.decodeTrack(dict)
+            declaredQuality = dict["audioQuality"] as? String
+            if let bps = (dict["bitrate"] as? NSNumber)?.intValue, bps > 0 {
+                bitrate = bps
+            }
         }
-        return ModuleStreamResult(streamURL: url, track: track)
+        return ModuleStreamResult(streamURL: url, track: track,
+                                  declaredQuality: declaredQuality, bitrate: bitrate)
     }
 
     /// Generic passthrough for non-source modules (ARTWORK etc.): calls a
@@ -498,6 +505,28 @@ final class ModuleEngine {
             return [:]
         }
         return dict
+    }
+
+    /// The raw result of a module method, for methods that don't return an
+    /// object. `callObject` funnels everything through JavaScriptCore's
+    /// `toDictionary`, which is nil for a bare string — so the artwork module's
+    /// "here is the video URL" reply was silently collapsing to `[:]`.
+    func callAny(moduleID: String, method name: String, args: [Any]) async throws -> Any? {
+        let object = try moduleObject(moduleID)
+        guard let method = object.objectForKeyedSubscript(name), !method.isUndefined else {
+            throw ModuleError.methodMissing(name)
+        }
+        return Self.plainValue(try await awaitJS(method, args: args))
+    }
+
+    /// JSValue → the closest Foundation value, preserving the shape.
+    private static func plainValue(_ value: JSValue) -> Any? {
+        if value.isUndefined || value.isNull { return nil }
+        if value.isString { return value.toString() }
+        if value.isBoolean { return value.toBool() }
+        if value.isNumber { return value.toNumber() }
+        if value.isArray { return value.toArray() }
+        return value.toDictionary()
     }
 
     func moduleObject(_ moduleID: String) throws -> JSValue {

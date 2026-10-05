@@ -11,6 +11,7 @@
 #import "LNPopupCloseButton+Private.h"
 #import <LNPopupController/UIViewController+LNPopupSupport.h>
 #import "UIScreen+LNPopupSupportPrivate.h"
+#import <objc/runtime.h>
 #import "_LNPopupBase64Utils.hh"
 #import "_LNPopupCatalystHelper.h"
 
@@ -189,6 +190,23 @@
 	[self setNeedsLayout];
 }
 
+static char LNPopupContentViewAMRCornerRadiusKey;
+
+- (void)ln_amrSetGlassCornerRadius:(CGFloat)radius
+{
+	// AMR (round 13): the strip mask is the SHARP-CORNER source — layout
+	// resets corners to square every pass. The app driver feeds the shared
+	// morph radius here (same value the glass pane and blur use), so the
+	// mask, pane, and blur can never disagree again.
+	NSNumber* current = objc_getAssociatedObject(self, &LNPopupContentViewAMRCornerRadiusKey);
+	if(current.doubleValue == radius)
+	{
+		return;
+	}
+	objc_setAssociatedObject(self, &LNPopupContentViewAMRCornerRadiusKey, @(radius), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+	[self setNeedsLayout];
+}
+
 - (void)layoutSubviews
 {
 	if(LNPopupEnvironmentHasGlass())
@@ -196,7 +214,15 @@
 		self.layer.masksToBounds = YES;
 		self.layer.cornerCurve = kCACornerCurveCircular;
 	
-		if(_applyScreenCorners)
+		CGFloat amrRadius = [objc_getAssociatedObject(self, &LNPopupContentViewAMRCornerRadiusKey) doubleValue];
+		if(amrRadius > 0)
+		{
+			// AMR: app-driven morph radius (uniform, all four corners) —
+			// wins over both the square reset and screen corners.
+			CGFloat r = amrRadius;
+			self.corners = (LNPopupViewCorners){ .leftTop = CGSizeMake(r, r), .rightTop = CGSizeMake(r, r), .leftBottom = CGSizeMake(r, r), .rightBottom = CGSizeMake(r, r) };
+		}
+		else if(_applyScreenCorners)
 		{
 			self.corners = [LNPopupContentView cornersForContentView:self];
 		}

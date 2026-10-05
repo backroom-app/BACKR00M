@@ -41,6 +41,10 @@
 
 @property (nonatomic, getter=_applyScreenCorners, setter=_setApplyScreenCorners:) BOOL applyScreenCorners;
 
+/// AMR (round 13): app-driven uniform morph radius for the strip's glass
+/// mask — the single radius shared by pane, blur, and mask.
+- (void)ln_amrSetGlassCornerRadius:(CGFloat)radius;
+
 @end
 
 @interface _LNPopupTransitionCoordinator : NSObject <UIViewControllerTransitionCoordinator> @end

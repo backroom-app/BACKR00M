@@ -38,7 +38,10 @@ enum DatabaseStore {
     }
 
     /// Bump when the tag parser or grouping logic changes (see StoredEntry.version).
-    static let databaseVersion = 2
+    /// 3: MediaItem gained `genre`/`year`, so every row must be re-parsed or
+    /// existing libraries would keep the pre-genre subtitle forever.
+    /// 4: MediaItem gained `dateAdded`, feeding the Recently Added rail.
+    static let databaseVersion = 4
 
     // MARK: - Instant cached read (no parsing)
 
@@ -56,6 +59,11 @@ enum DatabaseStore {
     /// staleness question: a first scan of a large folder runs for seconds
     /// while the user can open Settings and hit the mirror on main.
     private static nonisolated(unsafe) var decodedRows: [StoredEntry]?
+    /// The same rows keyed by raw file path — the shape `loadEntries()`
+    /// returns. Rebuilt lazily from `decodedRows` and cached, so the many
+    /// callers per launch (scan diff, artwork reconcile, settings model,
+    /// search index) don't re-key the whole library every time.
+    private static nonisolated(unsafe) var decodedByPath: [String: StoredEntry]?
     private static let mirrorLock = NSLock()
 
     /// Synchronously returns every track currently in the database — used at
@@ -65,25 +73,61 @@ enum DatabaseStore {
     }
 
     /// Decoded rows keyed by raw file path (matches the folder enumerator),
-    /// not the prefixed item id. Internal: the scanner (diff) and the artwork
+    /// not the prefixed item id. Catalog rows saved via `addToLibrary` are
+    /// NOT file-backed — they key by their item id (which can never collide
+    /// with an absolute path). Internal: the scanner (diff) and the artwork
     /// store (reconcile, choices model) read rows through here.
     static func loadEntries() -> [String: StoredEntry] {
         mirrorLock.lock()
         defer { mirrorLock.unlock() }
+        if let decodedByPath { return decodedByPath }
         if decodedRows == nil {
             guard let data = try? Data(contentsOf: databaseURL),
                   let entries = try? JSONDecoder().decode([StoredEntry].self, from: data) else {
                 decodedRows = []
+                decodedByPath = [:]
                 return [:]
             }
             decodedRows = entries
         }
-        return Dictionary(uniqueKeysWithValues: decodedRows!.compactMap { entry in
-            if case .localFile(let url) = entry.item.source {
-                return (url.path, entry)
+        var keyed: [String: StoredEntry] = [:]
+        for entry in decodedRows! {
+            switch entry.item.source {
+            case .localFile(let url):
+                keyed[url.path] = entry
+            default:
+                // FIX(add-to-library): catalog rows ride under their item id so
+                // they survive the scanner's path-based diff (planScan only
+                // prunes keys that look like file paths).
+                keyed[entry.item.id] = entry
             }
-            return nil
-        })
+        }
+        decodedByPath = keyed
+        return keyed
+    }
+
+    /// "Add to Library" from search results: persist catalog rows so they
+    /// appear in the Library alongside local files. Idempotent per item id;
+    /// nothing is downloaded — streaming sources keep resolving online.
+    static func addToLibrary(_ items: [MediaItem]) {
+        _ = loadEntries()
+        mirrorLock.lock()
+        defer { mirrorLock.unlock() }
+        var rows = decodedRows ?? []
+        var changed = false
+        for item in items where !rows.contains(where: { $0.item.id == item.id }) {
+            rows.append(StoredEntry(modified: 0, item: item, version: DatabaseStore.databaseVersion))
+            changed = true
+        }
+        guard changed, let data = try? JSONEncoder().encode(rows) else { return }
+        do {
+            try data.write(to: databaseURL, options: .atomic)
+            decodedRows = rows
+            decodedByPath = nil // re-derive with the new rows on next read
+        } catch {
+            // Disk write failed — the in-memory mirror stays authoritative
+            // for this launch; the save retries on the next add.
+        }
     }
 
     @discardableResult
@@ -94,6 +138,7 @@ enum DatabaseStore {
             try data.write(to: databaseURL, options: .atomic)
             mirrorLock.lock()
             decodedRows = sorted
+            decodedByPath = entries
             mirrorLock.unlock()
             return true
         } catch {
@@ -133,6 +178,7 @@ enum DatabaseStore {
         try? fm.removeItem(at: databaseURL)
         mirrorLock.lock()
         decodedRows = nil
+        decodedByPath = nil
         mirrorLock.unlock()
         ArtworkStore.wipeExtractedFiles()
     }

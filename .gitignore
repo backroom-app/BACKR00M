@@ -8,3 +8,10 @@ re/objc-dump.txt
 *.aec
 .DS_Store
 build/
+
+# remote dev loop: build artifacts and logs, never committed
+ota/*.ipa
+ota/uploads/
+ota/requests.log
+ota/serve.log
+ota/Payload/
