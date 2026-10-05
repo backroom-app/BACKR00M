@@ -604,7 +604,16 @@ final class PopupTransitionProgress: ObservableObject {
                 cachedBarArt = art
                 // Real dock capsule frame for the glass dismissal target.
                 if let bar = barViewProvider?(), bar.window != nil {
-                    lastDockBarFrame = bar.convert(bar.bounds, to: nil)
+                    // Measured, like currentCapsuleFrame: the bar's frame is
+                    // wider than its glass, so storing the raw frame made the
+                    // pane's landing rect too wide.
+                    let measured = bar.ln_amrCapsuleGlassFrameInWindow()
+                    let barFrame = bar.convert(bar.bounds, to: nil)
+                    let usable = !measured.isNull
+                        && measured.width > 10
+                        && measured.width <= barFrame.width - 18
+                        && abs(measured.height - barFrame.height) <= 16
+                    lastDockBarFrame = usable ? measured : barFrame
                 }
             }
 
@@ -790,11 +799,7 @@ final class PopupTransitionProgress: ObservableObject {
             // dock. ¼-dismissal: the real bar reappears IMMEDIATELY, no
             // fade (Q15/Q31) — hidden until then so the strip never
             // "collapses" into a bar that isn't there yet.
-            if amrGlassOnlyDebug {
-                // DEBUG (see amrGlassOnlyDebug): no bar chrome while the glass is
-                // being tuned — the glass is the only thing on screen.
-                if let bar = barViewProvider?(), bar.alpha != 0 { bar.alpha = 0 }
-            } else if let bar = barViewProvider?() {
+            if let bar = barViewProvider?() {
                 // ROUND 25 (owner spec): the bar's contents are part of the
                 // OPEN stack too — glass → bar contents → background blur →
                 // NP UI. "The music bar should hang at the top of the glass
@@ -830,6 +835,13 @@ final class PopupTransitionProgress: ObservableObject {
                 if chromeVisible, !isDismissing {
                     target *= 1 - ChoreographedBackdrop.openBlurOpacity(progress)
                 }
+                // DEBUG (see amrGlassOnlyDebug): hidden for the DURATION OF A
+                // FLIGHT only. It must never be zeroed at rest: a view at alpha
+                // 0.01 or less is excluded from hit testing, so an always-zero
+                // bar is not merely invisible, it is a bar that cannot be swiped
+                // up at all (owner: "the music bar briefly appears but
+                // disappears before I can swipe it up … it really isn't there").
+                if amrGlassOnlyDebug, artInFlight || transitioning { target = 0 }
                 if abs(bar.alpha - target) > 0.01 { bar.alpha = target }
                 // Z-order (owner: "the music bar is below background blur"):
                 // the backdrop blur lives INSIDE the popup content view, which
@@ -1022,8 +1034,22 @@ final class SharedGlassController {
         guard let bar = PopupTransitionProgress.shared.barViewProvider?(), bar.window != nil else {
             return capsuleFrame
         }
-        let f = bar.convert(bar.bounds, to: nil)
-        var capsule = f.insetBy(dx: 9, dy: 0)
+        // The bar's REAL capsule glass, measured — never its layout frame inset
+        // by a guessed margin. The pane morphs INTO this exact rect, so a guess
+        // that is even a few points wide shows up as the glass flashing to the
+        // right position on the last frame, when it hands over to the bar's own
+        // capsule (owner: "it assumes the bar is wider than it really is,
+        // meaning at the end it flashes to the right position").
+        let measured = bar.ln_amrCapsuleGlassFrameInWindow()
+        let barFrame = bar.convert(bar.bounds, to: nil)
+        // Guarded so this can only ever make the pane NARROWER than the bar's
+        // frame (the bug it fixes): a measurement that is missing, absurdly
+        // small, or as wide as the whole bar falls back to the floating margin.
+        let usable = !measured.isNull
+            && measured.width > 10
+            && measured.width <= barFrame.width - 18
+            && abs(measured.height - barFrame.height) <= 16
+        var capsule = usable ? measured : barFrame.insetBy(dx: 9, dy: 0)
         if capsule.midY < UIScreen.main.bounds.height * 0.5 {
             if let dock = PopupTransitionProgress.shared.lastDockBarFrame {
                 capsule = dock.insetBy(dx: 9, dy: 0)
@@ -1133,9 +1159,12 @@ final class SharedGlassController {
         // Bottom: capsule bottom ⇄ screen bottom (opens downward as the
         // popover grows; contracts to the capsule as it shrinks).
         let bottom = lerp(barBottom, screen.maxY, shaped)
-        // Horizontal: bar side margins at the capsule, full width at
-        // fullscreen (the sheet narrows horizontally into the capsule).
-        let inset = lerp(9, 0, shaped)
+        // Horizontal: the MEASURED capsule's own side margin at the capsule,
+        // full width at fullscreen (the sheet narrows horizontally into the
+        // capsule). Was a hardcoded 9pt, which is wider than the real floating
+        // bar's glass on this OS build.
+        let capsuleInset = max((screen.width - capsuleFrame.width) / 2, 0)
+        let inset = lerp(capsuleInset, 0, shaped)
         let width = max(screen.width - inset * 2, 0)
         // Dismissal tail (owner-specified): the box OVERREACHES down past the
         // music bar and then springs back UP into it. Applied to the BOTTOM
