@@ -572,10 +572,12 @@ final class PopupTransitionProgress: ObservableObject {
                         TransitionFrameCapture.shared.noteBail(
                             cv == nil ? "no-view" : (cv!.superview == nil ? "no-superview" : "no-window"))
                     }
-                    return
                 }
-                guard heldContentView?.superview != nil,
-                      heldContentView?.window != nil else { return }
+                // This tick cannot proceed either way: the outer guard failed,
+                // so its `contentView` binding is unavailable. If rediscovery
+                // succeeded, heldContentView is now the live strip and the NEXT
+                // tick takes the normal path.
+                return
             }
             normalizeContentViewBackground()
             let modelFrame = contentView.frame
