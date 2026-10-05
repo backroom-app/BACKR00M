@@ -343,9 +343,14 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	}
 	
 	[self.popupBar layoutIfNeeded];
-	// AMR (owner spec Q5/Q32/Q15/Q31): the bar's text/buttons vanish ALMOST
-	// IMMEDIATELY on open and reappear IMMEDIATELY, with no fade, at ¼ of
-	// the dismissal — never the framework's gradual 1-percent crossfade.
+	// AMR (owner spec Q15/Q31 + round 25): on DISMISS the bar's text/buttons
+	// reappear IMMEDIATELY, with no fade, at ¼ of the dismissal — never the
+	// framework's gradual 1-percent crossfade. On OPEN they now stay visible for
+	// the whole ride (owner round 25: "the music bar should hang at the top of
+	// the glass shape when clicking" — the bar is part of the open stack,
+	// glass -> bar contents -> background blur -> NP UI). The app-side chrome
+	// driver owns their opacity and hands them over to the background blur as it
+	// ramps in from half way up.
 	// Direction: explicit transitions carry it in _popupControllerTargetState;
 	// interactive drags run in Transitioning state, where
 	// _stateBeforeDismissStarted distinguishes drag-open (BarPresented)
@@ -360,7 +365,7 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 		openingTransition = (_popupControllerTargetState == LNPopupPresentationStateOpen);
 	}
 	self.popupBar.contentView.contentView.alpha = openingTransition
-		? (percent > 0.02 ? 0.0 : 1.0)
+		? 1.0
 		: (percent <= 0.75 ? 1.0 : 0.0);
 	
 	UIViewController* controllerForContent;
@@ -718,10 +723,21 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	void (^updatePopupBarAlpha)(void) = ^ {
 		if(allowBarAlpha)
 		{
+			// AMR (owner spec, round 25): the OPEN state no longer squashes the
+			// bar (frame height -> 0) and fades its container out. The bar is
+			// part of the open stack again — "the music bar should hang at the
+			// top of the glass shape when clicking" (glass -> bar contents ->
+			// background blur -> NP UI) — so it rides the glass's top edge at
+			// its real capsule size and the app-side chrome driver owns its
+			// opacity (0 at open rest, 1 while flying, crossfaded into the
+			// background blur as that ramps in from half way up). Every other
+			// state keeps the framework's own behaviour.
+			BOOL amrKeepBar = (state == LNPopupPresentationStateOpen);
+			BOOL barLaidOut = (state < _LNPopupPresentationStateTransitioning) || amrKeepBar;
 			CGRect frame = self.popupBar.frame;
-			frame.size.height = state < _LNPopupPresentationStateTransitioning ? _LNPopupBarHeightForPopupBar(self.popupBar) : 0.0;
+			frame.size.height = barLaidOut ? _LNPopupBarHeightForPopupBar(self.popupBar) : 0.0;
 			self.popupBar.frame = frame;
-			self.popupBar.layoutContainer.alpha = state < _LNPopupPresentationStateTransitioning;
+			self.popupBar.layoutContainer.alpha = barLaidOut ? 1.0 : 0.0;
 		}
 		else
 		{
