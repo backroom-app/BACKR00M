@@ -43,6 +43,9 @@
 
 /// AMR (round 13): app-driven uniform morph radius for the strip's glass
 /// mask — the single radius shared by pane, blur, and mask.
+/// AMR (round 26): pass -1 to disable the strip's own rounding ENTIRELY (morph
+/// radius and screen corners alike) — the app's shared glass pane then owns the
+/// only silhouette, so the strip cannot crop the pane with a second radius.
 - (void)ln_amrSetGlassCornerRadius:(CGFloat)radius;
 
 @end
