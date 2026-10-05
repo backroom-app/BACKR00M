@@ -154,6 +154,9 @@ struct ContentView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+        // (-AMR-capture blackout REMOVED: frames are captured as geometry text
+        // now, not pixels, so the overlay only made the screen unusable. The
+        // flag still enables the frame log.)
         .task {
             // One Apple Music auth prompt at launch + flush any Last.fm
             // scrobbles cached while the app was closed.
@@ -183,7 +186,6 @@ struct ContentView: View {
                         : albums.first { $0.title.lowercased().contains(needle!) })
                         ?? albums.first
                     guard player.currentTrack == nil, let t = pick?.tracks.first else {
-                        amrPublish("auto-open siteA track=\(player.currentTrack?.title ?? "nil") at \(Date())\n", name: "event-\(Int(Date().timeIntervalSince1970))-siteA.txt")
                         isPopupOpen = true
                         return
                     }
@@ -192,12 +194,7 @@ struct ContentView: View {
                     Task { try? await player.play(t) }
                 }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
-                await MainActor.run {
-                    if player.currentTrack != nil {
-                        amrPublish("auto-open siteB track=\(player.currentTrack?.title ?? "nil") at \(Date())\n", name: "event-\(Int(Date().timeIntervalSince1970))-siteB.txt")
-                        isPopupOpen = true
-                    }
-                }
+                await MainActor.run { if player.currentTrack != nil { isPopupOpen = true } }
             }
             // ROUND 47 autonomous-probe hook: `-AMR-cycle` runs a full
             // open→dismiss→open→dismiss→open cycle (muted) so the transition
@@ -313,27 +310,6 @@ struct ContentView: View {
         // slot. One async load per current track (cached in ArtworkLoader).
         .task(id: player.currentTrack?.id) {
             PopupTransitionProgress.shared.loadFullArt(from: player.currentTrack?.artworkURL)
-        }
-        // Build-91 telemetry: every popup open/close with track + timestamp.
-        .onChange(of: isPopupOpen) { _, open in
-            amrPublish("popup \(open ? "OPEN" : "CLOSED") track=\(player.currentTrack?.title ?? "nil") at \(Date())\n",
-                       name: "event-\(Int(Date().timeIntervalSince1970))-\(open ? "open" : "closed").txt")
-        }
-        // Build-94 probe driver (device is mine to test): Mac writes "cycle"
-        // to cmd.txt, phone runs one open/close loop, traces upload.
-        .task(id: AMRCommandCenter.shared.cycleRequest) {
-            guard AMRCommandCenter.shared.cycleRequest > 0 else { return }
-            NSLog("[AMR-CMD] cycle begin")
-            let stops: [(open: Bool, delay: Double)] = [
-                (true, 3.0), (false, 2.5), (true, 3.0), (false, 2.5), (true, 3.0)
-            ]
-            for stop in stops {
-                await MainActor.run { isPopupOpen = stop.open }
-                try? await Task.sleep(nanoseconds: UInt64(stop.delay * 1_000_000_000))
-            }
-            NSLog("[AMR-CMD] cycle done")
-            amrPublish("cycle finished\n", name: "cycledone.txt")
-            UIApplication.shared.isIdleTimerDisabled = false
         }
     }
 

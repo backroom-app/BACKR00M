@@ -52,8 +52,28 @@ struct AppleMusicReplicaApp: App {
         FileHandle.standardError.write(Data(
             "[BD-BLEEDREF] launch: bleedReferenceFill=\(BackdropTuning.bleedReferenceFill)\n"
                 .utf8))
-        amrBootBeacon()
-        AMRCommandCenter.shared.start()
+
+        // TEMP: capture our own crash reason, because devicectl can reach the
+        // app container but NOT the system crash dir, and there is no
+        // idevicecrashreport on this machine. Enabled with -AMR-crash.
+        amrInstallCrashHandler()
+        amrInstallStallWatchdog()
+
+        #if DEBUG
+        // `-probeSuggestions "music"`: read Apple's suggestions once at launch
+        // and report where the bearer token came from and what came back. The
+        // token route is a scrape (page → 3.3 MB bundle → JWT), so being able to
+        // see whether *this* device can walk it matters more than the terms.
+        if let term = UserDefaults.standard.string(forKey: "probeSuggestions") {
+            Task { @MainActor in
+                let started = Date()
+                let terms = await AppleSearchSuggestions.shared.suggestions(for: term)
+                let elapsed = Int(Date().timeIntervalSince(started) * 1000)
+                let line = "[SUGGEST] \(term): \(terms.count) terms \(terms) in \(elapsed)ms\n"
+                FileHandle.standardError.write(Data(line.utf8))
+            }
+        }
+        #endif
     }
 
     var body: some Scene {
@@ -64,212 +84,18 @@ struct AppleMusicReplicaApp: App {
     }
 }
 
-// MARK: - Remote dev loop (owner's phone is NOT on the Mac's network)
-//
-// devicectl needs Bonjour, and Bonjour does not traverse Tailscale — so the
-// device cannot be reached for install OR for pulling logs. The Mac therefore
-// serves the app over Tailscale HTTPS (`tailscale serve` + an `itms-services`
-// manifest) and receives evidence back over the same channel. Two consequences
-// that this section exists to handle:
-//   1. no launch arguments survive an OTA install -> Debug is always armed;
-//   2. traces must be PUSHED to the Mac (they cannot be pulled) -> amrPublish.
-
-/// Base URL of the Mac's Tailscale endpoint. Dev-only plumbing, DEBUG-gated at
-/// every call site.
-let amrDevBase = "https://macbook-pro.tail03cfa5.ts.net"
-
-/// Set from the Mac's `/cycle.txt` at launch (see amrFetchRemoteFlags). The app
-/// cannot be pushed to over Tailscale, so it PULLS its instructions instead:
-/// this is how the open/dismiss probe gets driven with nobody holding the
-/// phone.
-nonisolated(unsafe) var amrRemoteCycle = false
-
-#if DEBUG
-/// Remote command channel.
-///
-/// The app CANNOT be launched or driven from outside: `devicectl` is the only
-/// remote launcher and it needs Bonjour, which Tailscale does not carry, and
-/// iOS requires a physical tap to install or launch anything without MDM. So
-/// instead of pushing to the phone, the phone POLLS. Opened once, it keeps the
-/// screen awake and obeys whatever the Mac publishes in /cmd.txt — which is
-/// what makes the loop hands-free from the moment it is running.
-@MainActor
-final class AMRCommandCenter: ObservableObject {
-    static let shared = AMRCommandCenter()
-    /// Bumped when the Mac orders a probe run; ContentView watches it.
-    @Published var cycleRequest = 0
-    private var lastSeen = ""
-    private var started = false
-
-    func start() {
-        guard !started else { return }
-        started = true
-        // Polling is harmless on its own (one GET every few seconds, and only
-        // while foreground — timers suspend in the background). What must NOT
-        // be unconditional is keeping the screen awake: that only happens
-        // while a probe run is actually being driven, see poll(). Leaving it
-        // on permanently meant the phone never auto-locked in any Debug build.
-        poll()
-        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
-            MainActor.assumeIsolated { AMRCommandCenter.shared.poll() }
-        }
-    }
-
-    private func poll() {
-        guard let u = URL(string: amrDevBase + "/cmd.txt?t=\(Int(Date().timeIntervalSince1970))") else { return }
-        var req = URLRequest(url: u)
-        req.cachePolicy = .reloadIgnoringLocalCacheData
-        req.timeoutInterval = 8
-        URLSession.shared.dataTask(with: req) { data, _, _ in
-            let text = (data.flatMap { String(data: $0, encoding: .utf8) } ?? "")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !text.isEmpty else { return }
-            Task { @MainActor in
-                // Only act on a CHANGE, so one command does not repeat every
-                // 3 seconds. Publish a new value (cycle-2, cycle-3...) to
-                // order another run.
-                guard text != self.lastSeen else { return }
-                self.lastSeen = text
-                amrPublish("cmd: \(text)\n", name: "cmdack.txt")
-                if text.lowercased().contains("cycle") {
-                    // A run needs the screen to stay on (the display link must
-                    // keep ticking); released again when the run finishes.
-                    UIApplication.shared.isIdleTimerDisabled = true
-                    self.cycleRequest += 1
-                }
-            }
-        }.resume()
-    }
-}
-
-/// Dev-loop handshake, run once at launch:
-///   * POST a boot beacon — the ONLY reliable way to tell which build is
-///     actually installed. An OTA install whose version does not increase is
-///     refused by iOS, often with nothing but a silent no-op, and the
-///     symptom is exactly "I tapped Install and the app looks the same".
-///   * pull `/cycle.txt` so the Mac can order a self-driven probe run.
-func amrFetchRemoteFlags() {
-    let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
-    let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
-    amrPublish("boot version=\(v) build=\(b) at \(Date())\n", name: "boot.txt")
-
-    guard let u = URL(string: amrDevBase + "/cycle.txt") else { return }
-    URLSession.shared.dataTask(with: u) { data, _, _ in
-        let text = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
-        let on = text.lowercased().contains("cycle")
-        amrRemoteCycle = on
-    }.resume()
-}
-#else
-func amrFetchRemoteFlags() {}
-#endif
-
-/// Best-effort POST of a trace to the Mac. Fire-and-forget: a failure must
-/// never touch the transition being measured, and there are no retries (the
-/// next flight re-sends the next trace anyway).
-func amrPublish(_ text: String, name: String) {
-    guard let url = URL(string: "\(amrDevBase)/upload?name=\(name)") else { return }
-    var req = URLRequest(url: url)
-    req.httpMethod = "POST"
-    req.timeoutInterval = 20
-    req.setValue("text/plain; charset=utf-8", forHTTPHeaderField: "Content-Type")
-    req.httpBody = Data(text.utf8)
-    URLSession.shared.dataTask(with: req).resume()
-}
-
-#if DEBUG
-/// 3-finger triple tap anywhere → offer to install the build the Mac is
-/// currently serving → the iOS install prompt, with NO browser involved.
-/// (The Safari page stays as a fallback in case iOS declines to open
-/// itms-services from inside an app.)
-@MainActor
-private final class AMRDevUpdater: NSObject {
-    static let shared = AMRDevUpdater()
-    var installed = false
-
-    func install() {
-        guard !installed else { return }
-        guard let win = UIApplication.shared.connectedScenes
-            .compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return }
-        installed = true
-        let tap = UITapGestureRecognizer(target: self, action: #selector(fired))
-        tap.numberOfTouchesRequired = 3
-        tap.numberOfTapsRequired = 3
-        tap.cancelsTouchesInView = false
-        win.addGestureRecognizer(tap)
-    }
-
-    @objc private func fired() { Self.prompt() }
-
-    private static func prompt() {
-        guard let api = URL(string: amrDevBase + "/build.txt") else { return }
-        URLSession.shared.dataTask(with: api) { data, _, _ in
-            let info = data.flatMap { String(data: $0, encoding: .utf8) }?
-                .trimmingCharacters(in: .whitespacesAndNewlines) ?? "unreachable"
-            Task { @MainActor in present(info) }
-        }.resume()
-    }
-
-    @MainActor
-    private static func present(_ info: String) {
-        guard let host = UIApplication.shared.connectedScenes
-            .compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first,
-              var top = host.rootViewController else { return }
-        while let p = top.presentedViewController { top = p }
-        let alert = UIAlertController(
-            title: "Install from Mac",
-            message: "Serving: \(info)",
-            preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Install now", style: .default) { _ in
-            guard let u = URL(string: "itms-services://?action=download-manifest&url="
-                              + amrDevBase + "/manifest.plist") else { return }
-            UIApplication.shared.open(u)
-        })
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        top.present(alert, animated: true)
-    }
-}
-
-/// Install the updater as soon as a key window exists (the App's init runs
-/// before any window is on screen).
-@MainActor
-func amrInstallDevUpdater() {
-    func attempt(_ n: Int) {
-        AMRDevUpdater.shared.install()
-        if !AMRDevUpdater.shared.installed, n < 60 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { attempt(n + 1) }
-        }
-    }
-    DispatchQueue.main.async { attempt(0) }
-}
-#else
-@MainActor
-func amrInstallDevUpdater() {}
-#endif
-
 /// WATCHDOG (-AMR-stall): dumps the MAIN THREAD's stack to tmp/amr-stall.txt
 /// when the popup driver stops ticking for >200ms during a flight. The
 /// dismissal intermittently loses 400-900ms of frames (whole collapse skipped:
 /// glass freezes, chrome never re-shows, no overshoot). Frames alone can't say
 /// WHERE that time goes; this can. Inert without -AMR-stall.
 func amrInstallStallWatchdog() {
-    #if DEBUG
-    // ALWAYS armed in Debug. The owner's phone is remote from the Mac, so the
-    // build arrives over Tailscale HTTPS via Safari/itms-services — and an OTA
-    // install CANNOT pass launch arguments. Anything gated on `-AMR-stall` or
-    // `-AMR-capture` would silently be dead in every build the owner actually
-    // runs. Debug-only, so release is untouched.
-    #else
     guard ProcessInfo.processInfo.arguments.contains("-AMR-stall") else { return }
-    #endif
     let mainThread = pthread_self()
     signal(SIGUSR1) { _ in
         let text = "MAIN THREAD STALL\n" + Thread.callStackSymbols.joined(separator: "\n")
         try? text.write(toFile: NSTemporaryDirectory() + "amr-stall.txt",
                         atomically: true, encoding: .utf8)
-        // Cannot be pulled back (devicectl is unreachable over Tailscale) —
-        // push it.
-        amrPublish(text, name: "stall.txt")
     }
     let t = Thread {
         while true {
@@ -313,10 +139,4 @@ func amrInstallCrashHandler() {
     for sig in [SIGTRAP, SIGABRT, SIGSEGV, SIGBUS, SIGILL, SIGFPE] {
         signal(sig, handler)
     }
-}
-
-private func amrBootBeacon() {
-    let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
-    let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
-    amrPublish("boot version=\(v) build=\(b) at \(Date())\n", name: "boot.txt")
 }
