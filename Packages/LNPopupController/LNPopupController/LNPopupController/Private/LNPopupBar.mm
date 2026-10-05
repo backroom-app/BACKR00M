@@ -15,6 +15,7 @@
 #import "UIView+LNPopupSupportPrivate.h"
 #import "_LNPopupGlassUtils.h"
 #import "_LNTouchPassthroughView.h"
+#import <objc/runtime.h>
 
 static const CGFloat LNPopupBarHeightCompact = 40.0;
 static const CGFloat LNPopupBarHeightProminent = 64.0;
@@ -1415,6 +1416,69 @@ static NSString* __ln_effectGroupingIdentifierKey = LNPopupHiddenString("groupNa
 	_needsAppearanceUpdate = YES;
 	
 	[self setNeedsLayout];
+}
+
+static char LNPopupBarAMRCapsuleStrippedKey;
+
+- (void)ln_amrAnnounceTransitionOpening:(BOOL)opening
+{
+	// AMR (round 8): synchronous, main-thread announcement — fired at the
+	// exact gesture moment (tap recognition / drag-start), BEFORE the first
+	// animation frame, so the app-side morph starts from the true source
+	// frame and the chrome flips instantly (no late-tick guessing).
+	[[NSNotificationCenter defaultCenter] postNotificationName:@"LNPopupBarAMRTransitionWillBegin"
+															object:self
+															userInfo:@{ @"opening" : @(opening) }];
+}
+
+- (void)ln_amrSetCapsuleGlassVisible:(BOOL)visible
+{
+	BOOL stripped = [(NSNumber*)objc_getAssociatedObject(self, &LNPopupBarAMRCapsuleStrippedKey) boolValue];
+	if(visible == !stripped)
+	{
+		return;
+	}
+	objc_setAssociatedObject(self, &LNPopupBarAMRCapsuleStrippedKey, @(visible ? NO : YES), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+	if(visible)
+	{
+		// Re-runs the activeAppearance pipeline: rebuilds the glass wrapper
+		// effect, foreground color/image, and shadow visibility. The internal
+		// effect/shine views hidden below are re-shown explicitly — the
+		// framework does not unhide them itself.
+		[self _updateAppearance];
+		_contentView.effectView.hidden = NO;
+		for(UIView* sub in _contentView.subviews)
+		{
+			if([sub isKindOfClass:UIVisualEffectView.class])
+			{
+				sub.hidden = NO;
+			}
+		}
+	}
+	else
+	{
+		// Q15 + round 21: clear the bar's glass MATERIAL, but keep the bar's
+		// CONTENT visible. The content is hosted INSIDE the effect view
+		// (`- (UIView*)contentView` returns `_effectView.contentView`), so the
+		// round-7 patch that hidden the effect view (and every
+		// UIVisualEffectView subview) hid the labels and the artwork along
+		// with the material: an INVISIBLE bar that still hit-tested — owner:
+		// "no music bar content at 1/4", "no music bar at all but swipe up
+		// still works". clearEffect alone removes the material (iOS 26 will
+		// not nil a glass effect, so it swaps in a plain blur first) and
+		// leaves the content in place.
+		[_contentView clearEffect];
+		// Hide only DECORATION patches — never the effect view that hosts the
+		// content (the standalone shine/material overlays that kept appearing
+		// as a rounded patch around ¼ dismissal).
+		for(UIView* sub in _contentView.subviews)
+		{
+			if([sub isKindOfClass:UIVisualEffectView.class] && sub != _contentView.effectView)
+			{
+				sub.hidden = YES;
+			}
+		}
+	}
 }
 
 - (void)_updateAppearance
