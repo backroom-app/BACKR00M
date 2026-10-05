@@ -1085,16 +1085,23 @@ final class SharedGlassController {
 
         screenRect = window.bounds
 
-        // THE GLASS LIVES INSIDE THE POPUP CONTENT VIEW, at the very bottom of
-        // its stack (the blur and the NP UI are its siblings above it), so it
-        // physically cannot cover them: a window-level container floats OVER
-        // the strip and that is exactly the owner's "liquid glass is beautiful
-        // but is over everything but album art". Keeping it inside also puts
-        // the glass and the crop in ONE coordinate space — see apply().
+        // WINDOW LEVEL, IMMEDIATELY BELOW THE POPUP CONTENT VIEW. That position
+        // is the whole point:
+        //   • below the strip, so the backdrop blur and the NP UI (which live
+        //     inside it) paint OVER the glass — the glass can never cover them;
+        //   • OUTSIDE the strip, so the strip's own geometry can never clip it.
+        //
+        // Living INSIDE the strip meant the pane also obeyed the framework's
+        // strip corner radius and its closing-commit frame, which snaps to the
+        // capsule footprint (−2×9 wide, capsule tall): the pane was cropped by a
+        // SECOND radius and then clipped away for a stretch — owner: "the glass
+        // has a set corner radius and then the glass is cropped by another
+        // corner radius, which at one point abruptly crops the glass to match
+        // the music bar", and "the glass disappears for a bit right before the
+        // music bar contents appear". Outside the strip neither can happen; the
+        // glass's own corner radius is the only radius it has.
         let containerEffect = UIVisualEffectView(effect: UIGlassContainerEffect())
-        containerEffect.frame = CGRect(x: 0, y: 0,
-                                       width: window.bounds.width,
-                                       height: window.bounds.height + 200)
+        containerEffect.frame = window.bounds
         containerEffect.isUserInteractionEnabled = false
 
         let glass = UIVisualEffectView(effect: UIGlassEffect())
@@ -1103,8 +1110,10 @@ final class SharedGlassController {
         glass.layer.cornerCurve = .continuous
         containerEffect.contentView.addSubview(glass)
 
-        if let strip = PopupTransitionProgress.shared.liveContentView {
-            strip.insertSubview(containerEffect, at: 0)
+        if let strip = PopupTransitionProgress.shared.liveContentView,
+           let host = strip.superview {
+            host.insertSubview(containerEffect, belowSubview: strip)
+            containerEffect.frame = host.bounds
         } else {
             window.addSubview(containerEffect)
         }
@@ -1189,18 +1198,14 @@ final class SharedGlassController {
         // Runs here (after the morph has positioned the art this tick) so the
         // clamp wins for the frame.
         ArtMorphController.shared.contain(inside: rect, inset: GlassMorph.containerRim)
-        // GLASS AND CROP ARE ONE SHAPE IN ONE SPACE. Both are expressed in the
-        // popup content view's OWN coordinates, so both are anchored to the
-        // surface they belong to: when the sheet keeps moving between two
-        // driver ticks — it does; the framework animates its own layer while a
-        // finger is moving — they move together instead of diverging. The old
-        // split (crop on the moving sheet, glass on the window) is precisely
-        // the owner's "it can desync when swiping, I see the background blur
-        // outside the liquid glass, but holding still fixes it": a still sheet
-        // has nothing to diverge about.
-        let localBox = localRect(rect, in: strip)
-        let maxRadius = max(min(localBox.height, localBox.width) / 2, 0.5)
-        effectView?.frame = localBox
+        // GLASS (window space) AND CROP (strip space), each in the space that
+        // belongs to it. The glass sits in a static window-level container, so
+        // its placement is a plain conversion with no moving coordinate frame
+        // to drift against; the crop must live on the strip, because that is
+        // where the content it clips is.
+        let glassBox = container?.convert(rect, from: nil) ?? rect
+        let maxRadius = max(min(glassBox.height, glassBox.width) / 2, 0.5)
+        effectView?.frame = glassBox
         effectView?.layer.cornerRadius = min(radius, maxRadius)
         applyGlassOnly(strip)
         // THE ONE CROP of the Now Playing surface (the backdrop blur and every
@@ -1209,7 +1214,10 @@ final class SharedGlassController {
         // corners, not rounded. it's still supposed to match w/h of glass" —
         // and the GLASS'S OWN RADIUS on the way down (owner: the dismissal's
         // corners must be round, and the blur must stay cropped to the glass).
-        applyShapeClip(localRect: localBox, radius: dismissing ? radius : 0)
+        // It is presentation-corrected, so it stays where the sheet is on
+        // screen while a finger is moving (the reported swipe desync).
+        applyShapeClip(localRect: localRect(rect, in: strip),
+                       radius: dismissing ? radius : 0)
     }
 
     /// The backdrop blur (a Metal MTKView) living inside the popup content
@@ -1382,12 +1390,9 @@ final class SharedGlassController {
         return cv.layer.presentation()?.frame.minY ?? cv.frame.minY
     }
 
-    /// DEBUG (-AMR-capture): the live glass rect (window coords).
-    var debugMaskRect: CGRect? {
-        guard let g = effectView,
-              let cv = PopupTransitionProgress.shared.liveContentView else { return nil }
-        return cv.convert(g.frame, to: nil)
-    }
+    /// DEBUG (-AMR-capture): the live glass rect (window coords — the glass
+    /// lives in a window-level container, so its frame already is one).
+    var debugMaskRect: CGRect? { effectView?.frame }
 }
 
 /// The album-art morph: a window-level image view carrying the artwork
