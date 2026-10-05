@@ -143,29 +143,11 @@
 	
 	self.crossfadeView.alpha = 1.0;
 	
-	if(self.wantsContentTransition == NO)
-	{
-		if(self.containerController._ln_shouldPopupContentAnyFadeForTransition)
-		{
-			if(self.containerController._ln_shouldPopupContentViewFadeForTransition)
-			{
-				if(_wasGlass)
-				{
-					self.currentContentController.view.alpha = 0.0;
-					//An effect view with glass effect has its layer contained in a _UIMultiLayer
-					self.popupContentView.effectView.layer.superlayer.opacity = 0.0;
-				}
-				else
-				{
-					self.popupContentView.alpha = 0.0;
-				}
-			}
-			else
-			{
-				self.currentContentController.view.alpha = 0.0;
-			}
-		}
-	}
+	// AMR (owner spec Q13/Q14, invariant 5): the NP UI and the background
+	// blur are ONE connected layer that SLIDES down — they must never fade.
+	// The framework's mid-dismissal content fade (whole content view to 0
+	// at 15–55%) is removed; the blur's own opacity curve (Q36) and the
+	// glass's discrete switch are the only opacity changes.
 }
 
 - (void)performAdditionalCompletion

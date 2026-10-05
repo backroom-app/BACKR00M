@@ -55,6 +55,74 @@ final class ModuleRegistry: ObservableObject {
         let verified: Bool
     }
 
+    // MARK: - Bundled modules
+
+    /// Modules that ship inside the app bundle. This is the *playback engine*:
+    /// search rows come from the native catalog providers, but a whole song has
+    /// to come from a source that serves full-length audio, and YouTube is the
+    /// only free one. Bundling it means a fresh install can play a search
+    /// result immediately, and — unlike every remote catalog entry — it cannot
+    /// 404, be renamed, or turn into an `8SM1.` blob the engine can't read.
+    private struct BundledModule {
+        /// Resource name (no extension) inside `Resources/BundledModules`.
+        let resource: String
+        /// What the UI calls it when Settings lists it.
+        let name: String
+        /// Module id declared by the script, used to recognise it after the
+        /// user installs a newer copy from the catalog.
+        let moduleID: String
+    }
+
+    private static let bundledModules: [BundledModule] = [
+        BundledModule(resource: "youtubeMusicDirect",
+                      name: "YouTube Music Direct (bundled)",
+                      moduleID: "youtube-music-direct"),
+    ]
+
+    /// Resource names the user explicitly removed; respected so a deleted
+    /// bundled module does not silently reappear on the next launch.
+    private static var disabledBundledURL: URL {
+        DatabaseStore.folder.appendingPathComponent("Bundled Modules Disabled.json")
+    }
+
+    private func loadDisabledBundled() -> Set<String> {
+        guard let data = try? Data(contentsOf: Self.disabledBundledURL),
+              let names = try? JSONDecoder().decode([String].self, from: data) else { return [] }
+        return Set(names)
+    }
+
+    private func setBundledDisabled(_ resource: String, disabled: Bool) {
+        var names = loadDisabledBundled()
+        if disabled { names.insert(resource) } else { names.remove(resource) }
+        if let data = try? JSONEncoder().encode(Array(names).sorted()) {
+            try? data.write(to: Self.disabledBundledURL, options: .atomic)
+        }
+    }
+
+    /// Modules offered in the Modules screen. Every entry here was checked
+    /// against its live backend, not just its download URL — a module file can
+    /// keep returning 200 long after the service it talks to has gone. The
+    /// five community sources that used to be listed here (Qobuz via
+    /// squid.wtf, Cerberus, SpotiFLAC Bridge/MusicDL, Invidious and
+    /// All-In-One) all failed that check and were removed:
+    ///
+    /// * squid.wtf no longer resolves at all.
+    /// * Cerberus races ~23 endpoints; all of them return either a DNS failure,
+    ///   a "Technical Problems" page, a redirect to nowhere, or a Tidal token
+    ///   refusal (401 from auth.tidal.com).
+    /// * musicdl returns 404 on every path it exposes.
+    /// * Invidious only 303s to an HTML "select an instance" page — there is
+    ///   no API behind it any more.
+    /// * All-In-One's download URL is itself 404.
+    ///
+    /// What is left is what actually works: the artwork module, the bundled
+    /// playback module, and TorBox (account-gated but alive — not dead, just
+    /// paid).
+    ///
+    /// There is deliberately no lyrics module here. The community lyrics
+    /// modules (including `lrcib-lyrics`) are thin wrappers around
+    /// lrclib.net, which `LyricsService` already calls directly — routing that
+    /// through a downloadable script would add a failure mode and no data.
     static let catalog: [CatalogEntry] = [
         CatalogEntry(name: "Apple Music Animated (Web Scraper)",
                      kind: "Artwork",
@@ -62,28 +130,10 @@ final class ModuleRegistry: ObservableObject {
                      description: "Animated Apple Music album + artist artwork (editorialVideo motion) for the lock screen and Now Playing.",
                      url: URL(string: "https://8spine-modules.vercel.app/artworks-modules/apple_music_animated.8spine")!,
                      verified: true),
-        CatalogEntry(name: "Internet Archive Audio",
-                     kind: "Source",
-                     source: "sevenmomoco/8spine-modules (GitHub)",
-                     description: "Search + stream public-domain audio from archive.org. Clean, no account.",
-                     url: URL(string: "https://raw.githubusercontent.com/sevenmomoco/8spine-modules/main/ia-module.js")!,
-                     verified: true),
-        CatalogEntry(name: "Qobuz (Squid.wtf)",
-                     kind: "Source",
-                     source: "Jawsh777/8spine-modules (GitHub)",
-                     description: "Qobuz search + lossless streams via squid.wtf. Declares a quality setting (Lossy/Lossless).",
-                     url: URL(string: "https://raw.githubusercontent.com/Jawsh777/8spine-modules/main/dist/qobuz.8spine")!,
-                     verified: true),
-        CatalogEntry(name: "Cerberus",
-                     kind: "Source",
-                     source: "Jawsh777/8spine-modules (GitHub)",
-                     description: "Search + stream source from the open Jawsh777 module set.",
-                     url: URL(string: "https://raw.githubusercontent.com/Jawsh777/8spine-modules/main/dist/cerberus.8spine")!,
-                     verified: true),
         CatalogEntry(name: "TorBox (Torrent / Usenet)",
                      kind: "Source",
                      source: "Jawsh777/8spine-modules (GitHub)",
-                     description: "Debrid search + streaming. Requires a TorBox account.",
+                     description: "Debrid search + streaming. Needs a TorBox account, but the service is up.",
                      url: URL(string: "https://raw.githubusercontent.com/Jawsh777/8spine-modules/main/dist/torbox.8spine")!,
                      verified: true),
         CatalogEntry(name: "YouTube Music Direct",
@@ -92,27 +142,6 @@ final class ModuleRegistry: ObservableObject {
                      description: "YouTube Music search with direct audio playback + download support.",
                      url: URL(string: "https://raw.githubusercontent.com/nvmindl/8spine-ytmusic/main/modules/youtubeMusicDirect.8spine")!,
                      verified: true),
-        CatalogEntry(name: "SpotiFLAC Bridge — MusicDL",
-                     kind: "Source",
-                     source: "meskrebooted/8spine-modules (GitHub)",
-                     description: "Search/stream via musicdl with getAlbum + getArtist support.",
-                     url: URL(string: "https://raw.githubusercontent.com/meskrebooted/8spine-modules/main/musicdl/musicdl_stream.8spine")!,
-                     verified: true),
-        CatalogEntry(name: "Invidious (YouTube)",
-                     kind: "Source",
-                     source: "Tootzie047/8spine-modules (GitHub)",
-                     description: "YouTube search/stream through Invidious instances.",
-                     url: URL(string: "https://raw.githubusercontent.com/Tootzie047/8spine-modules/main/eclipse-invidious.js")!,
-                     verified: true),
-        CatalogEntry(name: "All-In-One (Cyrus / Ricky)",
-                     kind: "Source",
-                     source: "improved-all-in-one.cyrusna29.workers.dev",
-                     description: "HiFi, SoundCloud, Internet Archive, Podcasts, Audiobooks and Radio in one module. Quality + fallback settings, getAlbum/getArtist.",
-                     url: URL(string: "https://improved-all-in-one.cyrusna29.workers.dev/8spine.js")!,
-                     verified: true),
-        // Claudo (Tidal+Qobuz) and Qobuz-Tidal-Eclipse are known plaintext
-        // community modules whose hosts were erroring (Cloudflare 1042/empty)
-        // during verification — added once reachable again.
     ]
 
     // MARK: - Install lifecycle
@@ -124,7 +153,7 @@ final class ModuleRegistry: ObservableObject {
         for record in loadRecords() {
             guard let script = loadScript(id: record.moduleID) else { continue }
             do {
-                let info = try engine.install(script: script, sourceURL: URL(string: record.url)!)
+                let info = try engine.install(script: script, sourceURL: URL(string: record.url) ?? URL(string: "bundled://\(record.moduleID)")!)
                 storedScripts[info.moduleID] = script
                 installed.append(info)
             } catch {
@@ -132,6 +161,45 @@ final class ModuleRegistry: ObservableObject {
                        record.url, error.localizedDescription)
             }
         }
+        installBundledModules()
+    }
+
+    /// Install any bundled playback module that is not already present. Runs
+    /// on every launch, so a module the user never installed still works — the
+    /// point is that full-length playback is never a scavenger hunt.
+    private func installBundledModules() {
+        let disabled = loadDisabledBundled()
+        for bundled in Self.bundledModules where !disabled.contains(bundled.resource) {
+            if installed.contains(where: { $0.moduleID == bundled.moduleID }) { continue }
+            guard let url = Bundle.main.url(forResource: bundled.resource, withExtension: "js"),
+                  let script = try? String(contentsOf: url, encoding: .utf8) else {
+                os_log(.error, "[Modules] bundled module missing from bundle: %{public}@",
+                       bundled.resource)
+                continue
+            }
+            do {
+                let source = URL(string: "bundled://\(bundled.resource)")!
+                let info = try engine.install(script: script, sourceURL: source)
+                saveScript(info.moduleID, script)
+                var records = loadRecords()
+                records.removeAll { $0.moduleID == info.moduleID }
+                records.append(StoredRecord(url: source.absoluteString,
+                                            moduleID: info.moduleID,
+                                            installedAt: Date(),
+                                            enabled: true))
+                saveRecords(records)
+                installed.append(info)
+                os_log(.info, "[Modules] installed bundled source %{public}@", info.moduleID)
+            } catch {
+                os_log(.error, "[Modules] bundled install failed for %{public}@: %{public}@",
+                       bundled.resource, error.localizedDescription)
+            }
+        }
+    }
+
+    /// True when this module came from the app bundle rather than a URL.
+    func isBundled(moduleID: String) -> Bool {
+        Self.bundledModules.contains { $0.moduleID == moduleID }
     }
 
     /// Fetch + install a module from a URL. Persists the script and record so
@@ -172,6 +240,11 @@ final class ModuleRegistry: ObservableObject {
         records.removeAll { $0.moduleID == moduleID }
         saveRecords(records)
         installed.removeAll { $0.moduleID == moduleID }
+        // Remember the choice: a bundled module must not silently reinstall
+        // itself behind the user's back on the next launch.
+        if let bundled = Self.bundledModules.first(where: { $0.moduleID == moduleID }) {
+            setBundledDisabled(bundled.resource, disabled: true)
+        }
     }
 
     /// Install by pasteable module URL; simple validation that it resolved.
@@ -185,10 +258,57 @@ final class ModuleRegistry: ObservableObject {
 
     // MARK: - Search (source modules)
 
+    /// Community modules deliberately dropped from Search. They are not
+    /// removed from disk behind the user's back — they stay installed and
+    /// listed in Modules so they can be uninstalled there — but Search no
+    /// longer fans out to them and the catalog no longer offers them.
+    ///
+    /// Internet Archive Audio is here because it answers queries with
+    /// public-domain speech, radio and podcasts, which is noise in a music
+    /// catalog: the shelf filled up with recordings that were not songs.
+    static let retiredModuleIDs: Set<String> = ["internet-archive-audio"]
+
     /// Source modules the Search tab offers (any module with a search
     /// capability — modules whose strict install check required `searchTracks`).
     var searchSources: [ModuleInfo] {
-        installed.filter { $0.hasCapability("search") }
+        installed.filter { $0.hasCapability("search") && !Self.retiredModuleIDs.contains($0.moduleID) }
+    }
+
+    /// Module IDs preferred for full-length audio, best first. The bundled
+    /// YouTube module ships inside the app bundle, so this resolves on a fresh
+    /// install with no network fetch.
+    static let preferredPlaybackIDs = [
+        "youtube-music-direct",
+        "youtube-music",
+        "ytm-instant",
+    ]
+
+    /// The module used to play whole songs. Search and the playback resolver
+    /// both go through this, so they can never disagree about which source is
+    /// providing full-length audio — if they did, a row could merge under one
+    /// provider and then fail to resolve under another.
+    var playbackSource: ModuleInfo? {
+        for id in Self.preferredPlaybackIDs {
+            if let module = searchSources.first(where: { $0.moduleID == id }) { return module }
+        }
+        // Anything YouTube-shaped beats an arbitrary source, which might be one
+        // of the dead catalog entries.
+        return searchSources.first { Self.isYouTubeShaped($0.moduleID) }
+            ?? searchSources.first
+    }
+
+    /// Module IDs that name a YouTube/YTMusic provider. Such modules are all
+    /// alternative routes to the same catalogue, so they are folded into the
+    /// one merged list rather than each getting a section of its own.
+    static func isYouTubeShaped(_ moduleID: String) -> Bool {
+        let id = moduleID.lowercased()
+        return id.contains("youtube") || id.contains("ytm")
+    }
+
+    /// True when this module supplies full-length playback, and therefore
+    /// already appears inside the merged Search list.
+    func isPlaybackSource(moduleID: String) -> Bool {
+        Self.preferredPlaybackIDs.contains(moduleID) || Self.isYouTubeShaped(moduleID)
     }
 
     func search(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [MediaItem] {
@@ -231,6 +351,10 @@ final class ModuleRegistry: ObservableObject {
         let quality = info?.settings.first { $0.key == "quality" }?.defaultValue
         let result = try await engine.streamURL(moduleID: moduleID, trackID: trackID,
                                                 quality: quality)
+        if let bitrate = result.bitrate {
+            os_log(.info, "[Stream] %{public}@ %{public}@ → %d bps (%{public}@)",
+                   moduleID, trackID, bitrate, result.declaredQuality ?? "-")
+        }
         streamCache["\(moduleID):\(trackID)"] = result.streamURL
         return result.streamURL
     }
