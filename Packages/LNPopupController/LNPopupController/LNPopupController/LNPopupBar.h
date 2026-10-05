@@ -220,6 +220,13 @@ NS_SWIFT_UI_ACTOR
 /// expanding popover pane below the blur is the only liquid glass.
 - (void)ln_amrSetCapsuleGlassVisible:(BOOL)visible;
 
+/// AMR: the bar's REAL capsule glass frame in WINDOW coordinates — the glass
+/// the user actually sees, not the bar's layout frame inset by a guessed
+/// margin. The app's shared glass pane morphs into this exact rect, so guessing
+/// it makes the pane land wider than the bar and snap on handoff. CGRectNull
+/// when the bar has no glass on screen.
+- (CGRect)ln_amrCapsuleGlassFrameInWindow;
+
 /// AMR (owner spec, round 8): fired by the framework at the EXACT gesture
 /// moment a transition begins (tap / drag start), with direction — the
 /// app-side driver flips its whole choreography on this notification
