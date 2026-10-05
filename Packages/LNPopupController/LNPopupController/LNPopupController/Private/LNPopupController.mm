@@ -327,8 +327,12 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 		{
 			dismissing = (_popupControllerTargetState != LNPopupPresentationStateOpen);
 		}
-		CGFloat radius = 26.5 + (40.0 - 26.5) * LNPopupAMRShapedPercent(percent, dismissing);
-		[self.popupContentView ln_amrSetGlassCornerRadius:radius];
+		// AMR (round 26): -1 = "the app's shared glass pane owns the crop". The
+		// strip must contribute NO shape of its own — neither this morph radius
+		// nor the screen-corner fallback — otherwise two silhouettes of the same
+		// surface exist and can disagree (owner: "the glass has a set corner
+		// radius and then the glass is cropped by another corner radius").
+		[self.popupContentView ln_amrSetGlassCornerRadius:-1];
 	}
 	
 	CGFloat barHeight = (_bottomBar.isHidden ? 0 : _bottomBar.bounds.size.height) + _cachedInsets.bottom;
@@ -426,10 +430,15 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 		BOOL closingCommit = (_popupControllerInternalState == _LNPopupPresentationStateTransitioning);
 		if(closingCommit)
 		{
-			CGFloat sideMargin = 9.0;
-			contentFrame.origin.x += sideMargin;
-			contentFrame.size.width -= sideMargin * 2.0;
-			contentFrame.size.height = self.popupBar.frame.size.height;
+			// AMR (round 26): the strip used to shrink into the capsule footprint
+			// right here (width - 2*9, capsule height) with masksToBounds on. That
+			// is what cropped the app's glass pane with a second radius and then
+			// clipped it away for a stretch — owner: "the glass is cropped by
+			// another corner radius, which at one point abruptly crops the glass to
+			// match the music bar" and "the glass disappears for a bit right before
+			// the music bar contents appear". The app's own crop already lands on
+			// the capsule's MEASURED rect, so the strip keeps its frame and the
+			// pane is the shape.
 		}
 		else
 		{
