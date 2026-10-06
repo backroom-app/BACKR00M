@@ -929,7 +929,10 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 		}
 	}
 	
-	CGFloat animationDuration = resolvedStyle == LNPopupInteractionStyleSnap ? 0.5 : 0.5;
+	// AMR 0.75x: the whole open/dismiss flight runs at 3/4 speed (owner ask).
+	// Our glass/blur/art follower is progress-mapped, so it follows any
+	// duration with no change. Drags are unaffected (finger owns that clock).
+	CGFloat animationDuration = (resolvedStyle == LNPopupInteractionStyleSnap ? 0.5 : 0.5) / 0.75;
 #if DEBUG
 	if(__LNEnableSlowTransitionsDebug())
 	{

@@ -233,6 +233,30 @@ NS_SWIFT_UI_ACTOR
 /// instead of guessing a frame late from presentation-layer deltas.
 - (void)ln_amrAnnounceTransitionOpening:(BOOL)opening;
 
+/// AMR (round 27): takes the framework's iOS 26 bar-presentation MIRROR off
+/// screen and reports whether a live one was found.
+///
+/// Presenting the popup bar builds a `_LNPopupTransitionView` — a live
+/// `_UIPortalView` of the bar's content container, with `hidesSourceView` ON,
+/// inserted as a SIBLING of the bar and removed when the bar's own presentation
+/// animation completes.
+///
+/// Two consequences, both visible to the owner frame by frame:
+///
+///  - Because it is a SIBLING, the app's `popupBar.alpha` choreography cannot
+///    hide it (alpha inherits down a view's own subtree, not sideways). During
+///    a flight the bar's UI therefore appears TWICE — once in the bar, once in
+///    the mirror: "there is some frames where there is two music bar. one not
+///    moving, and one moving with the music bar ui contents", and the mirror is
+///    removed at the bar-presentation animation's completion, which is the
+///    owner's "the one not moving disappear at the same frame".
+///  - Because `hidesSourceView` is ON, the bar itself draws NO content while
+///    the mirror lives — the contents are being drawn by the mirror instead.
+///
+/// The app owns the bar's motion during a transition, so the mirror is
+/// suppressed for the duration of every flight.
+- (BOOL)ln_amrSuppressTransitionMirror;
+
 @end
 
 typedef NS_ENUM(NSInteger, LNPopupBarEnvironment) {

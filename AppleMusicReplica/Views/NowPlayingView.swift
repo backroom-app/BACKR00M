@@ -115,9 +115,7 @@ struct NowPlayingView: View {
     /// Which pane the queue overlay shows. Opening the overlay from the lyrics
     /// button lands directly on `.lyrics`.
     @State private var queueTab: QueueTab = .queue
-    /// Live text from the skip-pan installer (LNPopupSkipGate.diag) — shown
-    /// in a tiny on-screen banner while we dial the gesture in.
-    @State private var skipDiag = ""
+    @ObservedObject private var transition = PopupTransitionProgress.shared
     /// Queue list scrolled down: the compact header (incl. the album art that
     /// lives here) hides so more rows fit. Owned here so the art reacts.
     @State private var queueCollapsed = false
@@ -253,7 +251,7 @@ struct NowPlayingView: View {
                 .fill(.white.opacity(0.8))
                 .frame(width: 60, height: 5)
                 .padding(.top, 53)
-                .opacity(showQueue ? 0 : 1)
+                .opacity(showQueue ? 0 : Double(max(0, min(1, (transition.progress - 0.5) / 0.5))))
 
             // gap dragBar.bottom(58) -> art.top(138.33) = 80.33
             // album art box: 211,415 748x748 -> 249.33pt; playing expands to 342pt (visual only)
@@ -792,7 +790,6 @@ struct NowPlayingView: View {
                 shownArtists = artists
             }
             skipGate.isEnabled = true
-            skipDiag = skipGate.diag
         }
         // Reset scroll-collapse whenever the queue closes (the header art
         // must come back).
@@ -831,8 +828,6 @@ struct NowPlayingView: View {
             }
             performTextSwap()
         }
-        // Live diagnostics from the skip-swipe installer, top-left.
-        .onReceive(skipGate.$diag) { skipDiag = $0 }
         // Live drag: current + incoming form a REAL HStack pair that slides
         // through the clip window with the finger. The incoming block sits one
         // constant gap away, edge-to-edge (measured widths): for a left-swipe
@@ -941,20 +936,6 @@ struct NowPlayingView: View {
                 skipGate.dragDirection = nil
                 skipGate.dragging = false
                 skipGate.dragX = 0
-            }
-        }
-        .overlay(alignment: .topLeading) {
-            if !skipDiag.isEmpty {
-                Text(skipDiag)
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.6))
-                    .lineLimit(1)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 3)
-                    .background(Color.black.opacity(0.4))
-                    .clipShape(RoundedRectangle(cornerRadius: 5))
-                    .padding(4)
-                    .allowsHitTesting(false)
             }
         }
         // Pull-to-dismiss is handled ENTIRELY by the popup's own pan (the
