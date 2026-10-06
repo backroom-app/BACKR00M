@@ -30,11 +30,16 @@ final class SheetState: ObservableObject {
         }
     }
 
-    /// Drag scrub: finger owns the clock 1:1. `drag` is downward points
-    /// from the open position; sheet travel is fullscreen height.
-    func scrub(drag: CGFloat, travel: CGFloat) {
+    /// Drag scrub, anchored: `start` is the progress when the finger landed,
+    /// so mid-flight grabs never jump. Finger owns the clock 1:1.
+    func scrub(from start: CGFloat, translation: CGFloat, travel: CGFloat) {
         guard travel > 1 else { return }
-        progress = max(0, min(1, 1 - drag / travel))
+        progress = max(0, min(1, start - translation / travel))
+    }
+
+    /// Legacy absolute scrub (drag measured from open). Prefer anchored.
+    func scrub(drag: CGFloat, travel: CGFloat) {
+        scrub(from: 1, translation: drag, travel: travel)
     }
 
     /// Drag release: fling down (or past halfway) closes, else re-opens.
