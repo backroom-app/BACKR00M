@@ -21,6 +21,14 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)setTargetFrameUpdatingTransform:(CGRect)targetFrame;
 
+/// AMR (round 27): takes this transition view out of the picture as a MIRROR.
+///
+/// The wrapper is a live `_UIPortalView` of `sourceView` with `hidesSourceView`
+/// ON, so suppressing it is a two-step operation and the order matters: the
+/// source has to be given back its own drawing first, otherwise hiding the
+/// mirror would leave the real view rendering nothing at all.
+- (void)ln_amrBypassMirror;
+
 @property (nonatomic, strong) CALayer* sourceLayer;
 @property (nonatomic, strong, readonly) UIView* sourceView;
 
