@@ -22,10 +22,9 @@ struct ContentView: View {
         #endif
     }
 
-    // LNPopupUI state: the mini-player bar only exists while a REAL track is
-    // loaded on the backend player. Bar presence and contents are driven
-    // entirely by PlaybackCoordinator.
-    @State private var isPopupOpen = false
+    // Own sheet (139): SheetState owns open/progress. LNPopup is neutered
+    // below (bar never presents) and gets deleted in 140.
+    @StateObject private var sheetState = SheetState()
     @State private var barArt: UIImage?
     // ANIMATION SPEC: shared open/dismiss progress — drives the bar-content
     // blanking here and (via the controller) the art morph.
@@ -75,7 +74,7 @@ struct ContentView: View {
                     onTogglePlay: { player.togglePlayPause() },
                     onNext: { player.skipToNext() },
                     onPrevious: { player.skipToPrevious() },
-                    onDismiss: { isPopupOpen = false },
+                    onDismiss: { sheetState.setOpen(false) },
                     skipGate: skipGate,
                     swipeNext: swipeNext,
                     swipePrevious: swipePrevious,
@@ -92,7 +91,7 @@ struct ContentView: View {
                         get: { CGFloat(player.volume) },
                         set: { player.setVolume(Float($0)) }
                     ),
-                    isOpen: isPopupOpen,
+                    isOpen: sheetState.isOpen,
                     repeatOne: player.repeatMode == .one,
                     upNext: upNext,
                     queueSourceLabel: track.albumTitle ?? track.albumArtistName,
@@ -124,11 +123,10 @@ struct ContentView: View {
                 .popupItems(selection: queueIndex) {
                     player.queue.indices.map { popupItem(at: $0) }
                 }
-                // Keep the bar's thin progress line live off the clock alone:
-                // the 5 Hz rebuild of this whole tree (and every popup item)
-                // is exactly what made the app feel heavy while music played.
-                .background(PopupBarProgressSink(clock: player.clock,
-                                                 duration: player.duration))
+                // 139: the bar-progress sink fed popup items (dead with the
+                // neutered bar) and rebuilt this tree on the clock — pure
+                // jank tax now. Deleted.
+                .background(Color.clear)
             } else {
                 Color.black
             }
@@ -136,6 +134,9 @@ struct ContentView: View {
     }
 
     var body: some View {
+        SheetContainer(
+            state: sheetState,
+            tabs: AnyView(
         TabView(selection: $selection) {
             Tab("Home", systemImage: "house", value: AppTab.home) {
                 HomeExploreView()
@@ -186,7 +187,7 @@ struct ContentView: View {
                         : albums.first { $0.title.lowercased().contains(needle!) })
                         ?? albums.first
                     guard player.currentTrack == nil, let t = pick?.tracks.first else {
-                        isPopupOpen = true
+                        sheetState.setOpen(true)
                         return
                     }
                     NSLog("[AMR-VERIFY] album=\(pick?.title ?? "?") track=\(t.title) needle=\(needle ?? "<first>")")
@@ -194,7 +195,7 @@ struct ContentView: View {
                     Task { try? await player.play(t) }
                 }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
-                await MainActor.run { if player.currentTrack != nil { isPopupOpen = true } }
+                await MainActor.run { if player.currentTrack != nil { sheetState.setOpen(true) } }
             }
             // ROUND 47 autonomous-probe hook: `-AMR-cycle` runs a full
             // open→dismiss→open→dismiss→open cycle (muted) so the transition
@@ -217,7 +218,7 @@ struct ContentView: View {
                     (true, 3.0), (false, 2.5), (true, 3.0), (false, 2.5), (true, 3.0)
                 ]
                 for stop in stops {
-                    await MainActor.run { isPopupOpen = stop.open }
+                    await MainActor.run { sheetState.setOpen(stop.open) }
                     try? await Task.sleep(nanoseconds: UInt64(stop.delay * 1_000_000_000))
                 }
                 NSLog("[AMR-CYCLE] done")
@@ -238,11 +239,11 @@ struct ContentView: View {
             barArt = await ArtworkLoader.barImage(from: player.currentTrack?.artworkURL)
         }
         .popup(
-            isBarPresented: Binding(
-                get: { player.currentTrack != nil },
-                set: { if !$0 && player.currentTrack == nil { isPopupOpen = false } }
-            ),
-            isPopupOpen: $isPopupOpen
+            // 139 CUTOVER: LNPopup neutered — the bar never presents, so the
+            // strip/tick/driver stay dead and SheetContainer owns the sheet.
+            // Delete with the package in 140.
+            isBarPresented: Binding(get: { false }, set: { _ in }),
+            isPopupOpen: .constant(false)
         ) {
             popupContent
         }
@@ -311,6 +312,26 @@ struct ContentView: View {
         .task(id: player.currentTrack?.id) {
             PopupTransitionProgress.shared.loadFullArt(from: player.currentTrack?.artworkURL)
         }
+                ),
+                mini: AnyView(Group {
+                    if player.currentTrack != nil {
+                        MiniBarView(
+                            title: player.currentTrack?.title ?? "",
+                            artist: player.currentTrack.map { subtitle(for: $0) } ?? "",
+                            artwork: barArt,
+                            progress: sheetState.progress,
+                            isPlaying: player.isPlaying,
+                            onTap: { sheetState.setOpen(true) },
+                            onPlayPause: { player.togglePlayPause() },
+                            onNext: { player.skipToNext() }
+                        )
+                    }
+                }),
+                sheet: AnyView(popupContent)
+            )
+            .onChange(of: sheetState.progress) { _, p in
+                PopupTransitionProgress.shared.adoptExternalProgress(p, dismissing: sheetState.isDismissing)
+            }
     }
 
     // Paging the popup bar left/right jumps to that queue entry.

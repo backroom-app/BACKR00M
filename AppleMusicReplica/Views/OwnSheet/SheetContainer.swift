@@ -12,53 +12,74 @@ import UIKit
 /// - Drag on the sheet scrubs progress 1:1 (finger owns the clock, including
 ///   debug); release continues with a spring. Inner scrolls (queue list) win
 ///   touches where they handle them.
-struct SheetContainer<Tabs: View, Mini: View, Sheet: View>: View {
+/// Non-generic on purpose: concrete AnyView members keep every call-site
+/// check independent (the generic version timed out the body solver under
+/// the tab + sheet closures). Callers wrap once.
+struct SheetContainer: View {
     @ObservedObject var state: SheetState
-    let tabs: () -> Tabs
-    let mini: () -> Mini
-    let sheet: () -> Sheet
+    let tabs: AnyView
+    let mini: AnyView
+    let sheet: AnyView
     /// Progress when the current drag landed (nil = no active drag).
     @State private var dragStart: CGFloat?
+    /// Shared morph namespace for mini art <-> fullscreen art.
+    @Namespace private var morphNS
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
-            let bottomPad = geo.safeAreaInsets.bottom + 49 + 8
+            let bottomPad: CGFloat = geo.safeAreaInsets.bottom + 49 + 8
             let dockTop = h - bottomPad - 48
-            // Shaped morph: fullscreen late, capsule at rest (same feel as the
-            // measured flight; GlassMorph is the shared math).
-            let s = GlassMorph.shaped(state.progress, dismissing: false)
-            let gx = 9 * (1 - s)
-            let gy = dockTop * (1 - s)
-            let gw = 372 + (w - 372) * s
-            let gh = 48 + (h - 48) * s
-            let gr = GlassMorph.radius(state.progress, dismissing: false)
+            // Full tail choreography (rounds 32-44), evaluated live from the
+            // spring-driven progress — no sampling, so the tail always gets
+            // its frames. Dismissal bounces; opening morphs symmetric.
+            let p = state.progress
+            // Direction of travel only — never derive from open/dock rest
+            // state (that misclassified open-drags as dismissals).
+            let dismissing = state.isDismissing
+            let box = GlassLayout.box(p: p, dismissing: dismissing, W: w, H: h,
+                                      dockTop: dockTop,
+                                      capsule: CGRect(x: 9, y: dockTop, width: 372, height: 48))
+            let gx = box.rect.minX
+            let gy = box.rect.minY
+            let gw = box.rect.width
+            let gh = box.rect.height
+            let gr = box.radius
             // Sheet travel: fully below screen at rest, edge-to-edge at open.
             let sheetY = (1 - state.progress) * h
 
             ZStack {
-                tabs()
+                tabs
 
                 // Docked mini bar: gone once the sheet takes over.
-                mini()
+                mini
                     .frame(width: 372, height: 48)
-                    .opacity(state.progress < 0.4 ? 1 - min(max(state.progress * 2.5, 0), 1) : 0)
+                    .opacity(state.progress < 0.4 ? 1.0 - min(max(state.progress * 2.5, 0), 1) : 0)
                     .allowsHitTesting(state.progress < 0.1)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                     .padding(.bottom, bottomPad)
+                    // The bar rides the glass: same envelope, same phase.
+                    .offset(y: box.barOffsetY)
 
                 // The sheet: one glass + content clipped to it.
+                // Content slides full-bleed (the old strip); only the glass
+                // patch morphs. Clipping content to the patch was the 140
+                // regression (capsule window into fullscreen layout).
                 ZStack {
+                    sheet
+                        .frame(width: w, height: h)
                     GlassMorphView(cornerRadius: gr)
                         .frame(width: gw, height: gh)
                         .position(x: gx + gw / 2, y: gy + gh / 2)
-                        .opacity(state.progress > 0.98 ? 0 : 1)
-                    sheet()
-                        .frame(width: w, height: h)
-                        .clipShape(RoundedRectangle(cornerRadius: gr, style: .continuous))
-                        .frame(width: gw, height: gh)
-                        .position(x: gx + gw / 2, y: gy + gh / 2)
+                        .opacity(p > 0.98 ? 0 : 1)
+                    // Cutoff rim: the clip edge reads as a dark line while the
+                    // box is formed, like real Liquid Glass edges.
+                    Rectangle()
+                        .fill(.black.opacity(0.35))
+                        .frame(width: max(gw - gr * 1.4, 0), height: 1)
+                        .position(x: gx + gw / 2, y: gy + gh - 0.5)
+                        .opacity(box.rimAlpha * (dismissing ? 1 : 0))
                 }
                 .offset(y: sheetY)
                 .allowsHitTesting(state.progress > 0.02)
@@ -78,6 +99,7 @@ struct SheetContainer<Tabs: View, Mini: View, Sheet: View>: View {
                 )
             }
             .frame(width: w, height: h)
+            .environment(\.morphNamespace, morphNS)
         }
         .ignoresSafeArea()
     }

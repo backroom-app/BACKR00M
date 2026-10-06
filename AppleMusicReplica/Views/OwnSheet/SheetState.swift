@@ -13,6 +13,8 @@ final class SheetState: ObservableObject {
     @Published var progress: CGFloat = 0
     /// Whether the sheet is (or is heading) open. Drives presentation.
     @Published var isOpen = false
+    /// Direction of travel (drives blur fade + chrome). Set alongside progress.
+    @Published var isDismissing = false
 
     /// Spring used for tap open/close. Matches the old flight feel
     /// (critically damped, ~0.5s) until device eyes retune it.
@@ -23,6 +25,7 @@ final class SheetState: ObservableObject {
     /// Tap open / tap close / programmatic.
     func setOpen(_ open: Bool, animated: Bool = true) {
         isOpen = open
+        isDismissing = !open
         if animated {
             withAnimation(spring) { progress = open ? 1 : 0 }
         } else {
@@ -35,6 +38,7 @@ final class SheetState: ObservableObject {
     func scrub(from start: CGFloat, translation: CGFloat, travel: CGFloat) {
         guard travel > 1 else { return }
         progress = max(0, min(1, start - translation / travel))
+        isDismissing = translation > 0
     }
 
     /// Legacy absolute scrub (drag measured from open). Prefer anchored.
@@ -47,6 +51,7 @@ final class SheetState: ObservableObject {
     func release(dragVelocity: CGFloat, travel: CGFloat) {
         let shouldClose = dragVelocity > 500 || progress < 0.5
         isOpen = !shouldClose
+        isDismissing = shouldClose
         withAnimation(.spring(response: 0.42, dampingFraction: 1.0, blendDuration: 0)) {
             progress = shouldClose ? 0 : 1
         }

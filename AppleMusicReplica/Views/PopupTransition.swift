@@ -349,6 +349,15 @@ final class PopupTransitionProgress: ObservableObject {
     /// reappear at ¼ dismissal — spec Q31).
     @Published private(set) var isDismissing = false
 
+    /// Own-sheet bridge (139, no LNPopup tick): an external progress source
+    /// drives the same fields the tick used to own.
+    func adoptExternalProgress(_ p: CGFloat, dismissing: Bool) {
+        progress = p
+        transitioning = p > 0.015 && p < 0.985
+        artInFlight = p > 0.005 && p < 0.995
+        isDismissing = dismissing
+    }
+
     /// Timestamp of the last early announce — the snap filter must not fire
     /// inside its window (a starved first tick otherwise looks like a
     /// framework teleport and kills the morph).
