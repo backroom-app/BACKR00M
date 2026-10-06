@@ -1431,6 +1431,23 @@ static char LNPopupBarAMRCapsuleStrippedKey;
 															userInfo:@{ @"opening" : @(opening) }];
 }
 
+- (BOOL)ln_amrSuppressTransitionMirror
+{
+	// AMR (round 27): see LNPopupBar.h. Idempotent and cheap — the mirror's
+	// `hidden` flag is sticky (the framework animates the wrapper's alpha and
+	// transform during its presentation animation, never `hidden`), so this
+	// settles on the first call of a flight and the app's per-tick call is
+	// thereafter a pointer check. A NEW mirror object is caught again, which is
+	// why the app calls this for every frame of a flight.
+	_LNPopupTransitionView* mirror = self.os26TransitionView;
+	if(mirror == nil || mirror.isHidden)
+	{
+		return NO;
+	}
+	[mirror ln_amrBypassMirror];
+	return YES;
+}
+
 - (CGRect)ln_amrCapsuleGlassFrameInWindow
 {
 	// AMR: the bar's REAL capsule glass frame, in window coordinates. The app's
