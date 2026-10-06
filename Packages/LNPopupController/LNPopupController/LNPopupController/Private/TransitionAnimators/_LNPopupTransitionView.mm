@@ -44,7 +44,21 @@ static NSString* const HidesInOtherPortalsKey = LNPopupHiddenString("hidesSource
 static NSString* const MatchesAlphaKey = LNPopupHiddenString("matchesAlpha");
 static NSString* const MatchesPositionKey = LNPopupHiddenString("matchesPosition");
 static NSString* const ForwardHitTestingKey = LNPopupHiddenString("forwardsClientHitTestingToSourceView");
+
 static NSString* const AllowsBackdropGroupsKey = LNPopupHiddenString("allowsBackdropGroups");
+
+- (void)ln_amrBypassMirror
+{
+	// AMR (round 27): see the declaration. `hidesSourceView` is what makes this
+	// wrapper a MIRROR rather than a copy — while it is on, the source view
+	// draws nothing and this portal draws its content instead. So the source is
+	// restored FIRST; only then is the mirror taken off screen.
+	if([[_portalView valueForKey:HideSourceViewKey] boolValue])
+	{
+		[_portalView setValue:@NO forKey:HideSourceViewKey];
+	}
+	self.hidden = YES;
+}
 
 - (instancetype)_initWithSourceView:(UIView*)sourceView orLayer:(CALayer *)sourceLayer
 {
