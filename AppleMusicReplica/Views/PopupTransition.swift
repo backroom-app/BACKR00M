@@ -349,15 +349,6 @@ final class PopupTransitionProgress: ObservableObject {
     /// reappear at ¼ dismissal — spec Q31).
     @Published private(set) var isDismissing = false
 
-    /// Own-sheet bridge (139, no LNPopup tick): an external progress source
-    /// drives the same fields the tick used to own.
-    func adoptExternalProgress(_ p: CGFloat, dismissing: Bool) {
-        progress = p
-        transitioning = p > 0.015 && p < 0.985
-        artInFlight = p > 0.005 && p < 0.995
-        isDismissing = dismissing
-    }
-
     /// Timestamp of the last early announce — the snap filter must not fire
     /// inside its window (a starved first tick otherwise looks like a
     /// framework teleport and kills the morph).
@@ -1211,8 +1202,9 @@ final class PopupTransitionProgress: ObservableObject {
                     // Dismissal (Q15/Q31): the bar UI appears IMMEDIATELY, no
                     // fade, at ¼ of the dismissal, then rides down to the dock.
                     // p counts DOWN during dismissal — ¼ elapsed = p 0.75. Open
-                    // (round 25): visible for the whole ride up.
-                    chromeVisible = isDismissing ? (progress <= 0.75) : true
+                    // (round 46): the pill is gone almost immediately on the
+                    // way up (owner: pill + buttons visible while expanding).
+                    chromeVisible = isDismissing ? (progress <= 0.75) : (progress < 0.05)
                 } else {
                     // Rest: only the docked (closed) bar has chrome; the bar
                     // parked at the top while open stays at 0.
@@ -1756,7 +1748,12 @@ final class SharedGlassController {
         // bottom is therefore the bottom of the APP for the whole body of the
         // flight, and the box shrinks from the TOP only. The open keeps the old
         // downward growth (that is what reveals the popup).
-        var bottom = dismissing ? screen.maxY : lerp(barBottom, screen.maxY, shaped)
+        // ROUND 45 (owner: on open the glass/blur must touch the screen bottom
+        // BEFORE the top arrives). The shared phi easing let the top (sheet
+        // 1:1) win while the bottom lagged. Bottom now rides an ease-out quad
+        // on p directly: fast off the line, parked before the top lands,
+        // identical endpoints, no corner.
+        var bottom = dismissing ? screen.maxY : lerp(barBottom, screen.maxY, 1 - (1 - p) * (1 - p))
         // Dismissal tail (owner-specified): the box OVERREACHES down past the
         // music bar and then springs back UP into it. Zero at both ends of the
         // tail, peaking mid-tail.
@@ -1819,7 +1816,12 @@ final class SharedGlassController {
             // collapse, capsule at rest. The latch still blocks re-expansion.
             widthShapedRaw = 1 - GlassMorph.landing(p)
         } else {
-            widthShapedRaw = shaped
+            // ROUND 45 (owner: open reads as the glass following the bar).
+            // The phi curve kept the box bar-narrow through mid-flight, so it
+            // tracked the dock instead of becoming the sheet. Width now opens
+            // on the same ease-out quad as the bottom: early and decisive,
+            // capsule only at the very start. Dismiss side untouched.
+            widthShapedRaw = 1 - (1 - p) * (1 - p)
         }
         // ROUND 38 — THE LATCH IS A MINIMUM, NOT A MAXIMUM.
         //
