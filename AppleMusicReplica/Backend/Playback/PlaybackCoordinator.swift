@@ -94,14 +94,6 @@ final class PlaybackCoordinator: ObservableObject {
     private var tickTimer: Timer?
     private var remoteCommandsWired = false
     private var lastReportedTime: TimeInterval = 0
-    /// Stem (karaoke) mode: the StemMixer owns playback instead of the
-    /// AVPlayer. Every transport/tick path branches on this — the AVPlayer
-    /// engine keeps its loaded item paused at the switch position so
-    /// deactivating karaoke resumes the original song exactly where the
-    /// stems left off. Crossfade/overlap is bypassed while active (the
-    /// overlap machinery is AVPlayer-only; a clean cut is the fallback).
-    private var stemModeActive = false
-    var isStemModeActive: Bool { stemModeActive }
     /// Non-nil while a scrub seek is still landing: the UI shows the seek
     /// target (never the pre-seek position) until the player actually gets
     /// there, so the bar doesn't yank back after you release.
@@ -122,7 +114,6 @@ final class PlaybackCoordinator: ObservableObject {
     func reset() {
         cancelOverlap()
         pause()
-        if stemModeActive { exitStemMode(resumeAVPlayer: false) }
         currentTrack = nil
         isPlaying = false
         clock.time = 0
@@ -132,72 +123,6 @@ final class PlaybackCoordinator: ObservableObject {
         avEndObserver?.cancel()
         tickTimer?.invalidate()
         tickTimer = nil
-    }
-
-    // MARK: - Stem (karaoke) mode
-
-    /// Switch playback to the StemMixer (`active == true`) or back to the
-    /// original AVPlayer engine (`false`). Returns an error string for the
-    /// caller to surface, nil on success.
-    ///
-    /// The AVPlayer engine stays LOADED and PAUSED at the switch position
-    /// the whole time — deactivating karaoke resumes the original song
-    /// exactly where the stems left off, which is the whole contract.
-    func setKaraokeActive(_ active: Bool, for track: MediaItem?) async -> String? {
-        if active {
-            guard let track else { return "Nothing is playing." }
-            guard case .localFile(let fileURL) = track.source else {
-                return "Karaoke works on downloaded files — this track streams."
-            }
-            let at = currentTime
-            // Ensure the separated pair exists (cached hit = instant; first
-            // tap runs the separation pass — the controller shows "preparing").
-            let stems = await StemSeparator.stems(for: .init(trackID: track.id, fileURL: fileURL))
-            guard stems != nil else { return "Separation failed for this file." }
-            guard await StemMixer.shared.prepare(trackID: track.id, startTime: at) else {
-                return "Couldn't load the separated stems."
-            }
-            // Park the AVPlayer engine (keep the item loaded for resume).
-            cancelOverlap()
-            avPlayer?.pause()
-            stemModeActive = true
-            StemMixer.shared.spatialVoice = ModSettings.shared.spatialVoice
-            StemMixer.shared.onEnded = { [weak self] in self?.stemPlaybackEnded() }
-            StemMixer.shared.play()
-            isPlaying = true
-            updateNowPlayingInfo(rate: 1)
-            return nil
-        } else {
-            guard stemModeActive else { return nil }
-            exitStemMode(resumeAVPlayer: true)
-            return nil
-        }
-    }
-
-    /// Tear stem mode down. `resumeAVPlayer` puts the original engine back
-    /// at the stems' last position, playing (mic off); false just stops
-    /// (track end, new track, reset).
-    private func exitStemMode(resumeAVPlayer: Bool) {
-        guard stemModeActive else { return }
-        let at = StemMixer.shared.currentTime
-        StemMixer.shared.stop()
-        stemModeActive = false
-        if resumeAVPlayer, let player = avPlayer {
-            player.seek(to: CMTime(seconds: at, preferredTimescale: 600))
-            player.play()
-            isPlaying = true
-            updateNowPlayingInfo(rate: 1)
-        }
-    }
-
-    /// Both stems played out: the normal end-of-track bookkeeping (history,
-    /// scrobble, advance) on the ORIGINAL engine path.
-    private func stemPlaybackEnded() {
-        guard stemModeActive else { return }
-        exitStemMode(resumeAVPlayer: false)
-        if let track = currentTrack { playHistory.record(track) }
-        scrobbles.playbackEnded(completed: true)
-        advance()
     }
 
     // MARK: - Play
@@ -222,12 +147,6 @@ final class PlaybackCoordinator: ObservableObject {
         // the next pick is drawn ahead into shuffleNext (see ensureShuffleNext).
         let url = try await playbackURL(for: track)
         guard myGen == playGeneration else { return }
-        // Any new play() ends the karaoke session — stem mode belongs to the
-        // track it was activated on (Apple's Sing behaves the same across a
-        // track change). The mic re-engages per track.
-        if stemModeActive {
-            exitStemMode(resumeAVPlayer: false)
-        }
         // Crossfade ON + switching tracks mid-playback: overlap instead of
         // cutting (auto handoffs use the tick-driven 5s window; manual skips
         // overlap 1.2s — see MARK Crossfade). Same-track replays cut.
@@ -360,7 +279,6 @@ final class PlaybackCoordinator: ObservableObject {
     /// Tick-side driver: start the auto overlap in the last 5s, progress a
     /// live one. Frozen while paused (progress advances only when playing).
     private func crossfadeTick() {
-        guard !stemModeActive else { return }
         if var st = overlap {
             guard isPlaying else { return }
             st.elapsed += 0.2
@@ -479,17 +397,6 @@ final class PlaybackCoordinator: ObservableObject {
     // MARK: - Transport controls
 
     func togglePlayPause() {
-        if stemModeActive {
-            if isPlaying {
-                StemMixer.shared.pause()
-                isPlaying = false
-            } else {
-                StemMixer.shared.play()
-                isPlaying = true
-            }
-            updateNowPlayingInfo(rate: isPlaying ? 1 : 0)
-            return
-        }
         guard let player = avPlayer else { return }
         if player.timeControlStatus == .playing {
             player.pause()
@@ -506,13 +413,6 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func pause() {
-        if stemModeActive {
-            guard isPlaying else { return }
-            StemMixer.shared.pause()
-            isPlaying = false
-            updateNowPlayingInfo(rate: 0)
-            return
-        }
         guard isPlaying, let player = avPlayer else { return }
         if player.timeControlStatus == .playing {
             player.pause()
@@ -528,13 +428,6 @@ final class PlaybackCoordinator: ObservableObject {
     /// and `tick()` holds it there until the player catches up (see
     /// `pendingSeekTarget`).
     func seek(to time: TimeInterval) {
-        if stemModeActive {
-            let clamped = max(0, min(time, StemMixer.shared.duration))
-            StemMixer.shared.seek(to: clamped)
-            clock.time = clamped
-            updateNowPlayingInfo(rate: isPlaying ? 1 : 0)
-            return
-        }
         guard let player = avPlayer else { return }
         // Seeking during an overlap abandons it (the seek target belongs to
         // the outgoing track's timeline) — the outgoing engine is restored
@@ -549,17 +442,13 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     /// Real volume: drives the system output slider when available, else the
-    /// AVPlayer's own 0...1 attenuation (or the stem mixer's master when in
-    /// stem mode).
+    /// AVPlayer's own 0...1 attenuation.
     func setVolume(_ newValue: Float) {
         let value = min(max(newValue, 0), 1)
         volume = value
         if SystemVolume.isAvailable {
             avPlayer?.volume = 1
-            StemMixer.shared.masterVolume = 1
             SystemVolume.set(value)
-        } else if stemModeActive {
-            StemMixer.shared.masterVolume = value
         } else {
             avPlayer?.volume = value
         }
@@ -852,22 +741,6 @@ final class PlaybackCoordinator: ObservableObject {
 
     private func tick() {
         guard currentTrack != nil else { return }
-        // Stem mode: the mixer owns the timeline; the parked AVPlayer reads
-        // paused and must not touch isPlaying. Same heartbeat/scrobble
-        // cadence as the AVPlayer path; crossfade is bypassed (AVPlayer-only
-        // machinery).
-        if stemModeActive {
-            clock.time = StemMixer.shared.currentTime
-            if isPlaying {
-                updateNowPlayingInfo(rate: 1)
-                let delta = clock.time - lastReportedTime
-                if delta >= 0, delta < 20 {
-                    scrobbles.playbackProgress(secondsPlayed: delta)
-                }
-                lastReportedTime = clock.time
-            }
-            return
-        }
         guard let player = avPlayer else { return }
         // Buffering / seeking briefly reports `.waitingToPlayAtSpecifiedRate`
         // right after a track change — treat it as PLAYING so the UI (art

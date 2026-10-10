@@ -6,8 +6,8 @@ import SwiftUI
 /// ArtistGrid is a community archive of artist trackers — spreadsheets of
 /// eras, unreleased songs, comps and yedits per artist — and ArtistGridKit
 /// (a sibling project, built against their live endpoints) is its client.
-/// Home renders that catalog the Apple Music way: a featured hero, rails of
-/// artist cards, local fuzzy search over the whole archive (the site has no
+/// Home renders that catalog the Apple Music way: a plain grid of artist
+/// cards plus local fuzzy search over the whole archive (the site has no
 /// search endpoint; the kit fetches the artist list once and caches it by
 /// ETag, so browsing costs ~1 request per 30 minutes), then an artist screen
 /// that streams straight from the tracker's resolved hosts.
@@ -22,9 +22,7 @@ struct HomeExploreView: View {
     @State private var loading = true
     @State private var failure: String?
     @State private var query = ""
-    /// "Recently Played" rail — the same PlayHistoryStore the queue
-    /// overlay's History list reads. Deduped newest-first below.
-    @ObservedObject private var history = PlayHistoryStore.shared
+    @State private var showSettings = false
 
     /// The Library grid's fixed tile columns; artist cards share the album
     /// tile's exact sizing (169 / 12 / 12).
@@ -32,13 +30,6 @@ struct HomeExploreView: View {
         GridItem(.fixed(169), spacing: 12, alignment: .leading),
         GridItem(.fixed(169), spacing: 12, alignment: .leading),
     ]
-
-    private var featured: Artist? {
-        let ranked = artists.sorted { $0.name < $1.name }
-        return ranked.first { $0.isUpdated && $0.isBest }
-            ?? ranked.first { $0.isUpdated }
-            ?? ranked.first { $0.isBest }
-    }
 
     private var matches: [Artist] {
         query.trimmingCharacters(in: .whitespaces).isEmpty
@@ -76,46 +67,20 @@ struct HomeExploreView: View {
         }
     }
 
-    /// Search stays PUT: ONE pinned field in a VStack header above the scroll
-    /// — it no longer rides away with the gallery, and it serves BOTH states
-    /// (the old layout had two in-flow copies, one per state). The scroll
-    /// beneath simply shows the gallery or the filtered list, keyed on
-    /// `isSearching`.
+    /// Search rides the bottom toolbar (native `.searchable`), the grid is
+    /// just artists: no rail, no hero. One list serves both states, keyed
+    /// on `isSearching`.
     private var gallery: some View {
         VStack(spacing: 0) {
-            searchField
-                .padding(.top, 8)
-                .padding(.bottom, 10)
-
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 26) {
-                    if isSearching {
-                        if matches.isEmpty {
-                            Text("No artists matched “\(query)”.")
-                                .font(.system(size: 15))
-                                .foregroundStyle(.secondary)
-                                .padding(.horizontal, 20)
-                        } else {
-                            sectionHeader("Results")
-                            LazyVGrid(columns: artistGridColumns, spacing: 0) {
-                                ForEach(matches) { artist in
-                                    NavigationLink(value: artist) {
-                                        ArtistCard(artist: artist, imageURL: ArtistGridAPI.shared.artistImageURL(for: artist))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                            .padding(.horizontal, 21.33)
-                        }
+                    if isSearching && matches.isEmpty {
+                        Text("No artists matched “\(query)”.")
+                            .font(.system(size: 15))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 20)
                     } else {
-                        recentlyPlayedRail
-                        if let featured {
-                            NavigationLink(value: featured) {
-                                FeaturedArtistCard(artist: featured, imageURL: ArtistGridAPI.shared.artistImageURL(for: featured))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        sectionHeader("All Artists")
+                        sectionHeader(isSearching ? "Results" : "All Artists")
                         LazyVGrid(columns: artistGridColumns, spacing: 0) {
                             ForEach(matches) { artist in
                                 NavigationLink(value: artist) {
@@ -130,83 +95,32 @@ struct HomeExploreView: View {
                 .padding(.bottom, 40)
             }
         }
+        .searchable(text: $query, placement: .toolbar, prompt: "Search artists")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Text("Home")
+                    .font(.system(size: 34, weight: .bold))
+                    .foregroundStyle(.white)
+                    .fixedSize()
+            }
+            .sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showSettings = true } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 17, weight: .semibold))
+                        .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.white)
+            }
+        }
+        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showSettings) {
+            BackendSettingsView()
+        }
         .navigationDestination(for: Artist.self) { artist in
             ArtistCatalogView(artist: artist)
         }
-    }
-
-    /// Home's "Recently Played" rail (Apple Music has it right under the
-    /// header): what actually played, newest first, one row per distinct
-    /// track, capped at 12. Empty history = no rail (never a dead section).
-    private var recentlyPlayedRail: some View {
-        Group {
-            let entries = dedupedHistory
-            if !entries.isEmpty {
-                sectionHeader("Recently Played")
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 14) {
-                        ForEach(entries.prefix(12)) { entry in
-                            Button {
-                                Task {
-                                    try? await MusicBackend.shared.player.play(
-                                        entry.item,
-                                        queue: entries.prefix(12).map(\.item))
-                                }
-                            } label: {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    ArtworkView(url: entry.item.artworkURL, size: 96, cornerRadius: 6)
-                                    Text(entry.item.title)
-                                        .font(.system(size: 12, weight: .medium))
-                                        .foregroundStyle(.white)
-                                        .lineLimit(1)
-                                    Text(entry.item.artistName)
-                                        .font(.system(size: 11))
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(1)
-                                }
-                                .frame(width: 96, alignment: .leading)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal, 21.33)
-                }
-            }
-        }
-    }
-
-    /// Newest play per distinct track (an album replay shouldn't fill the
-    /// rail with one song twelve times).
-    private var dedupedHistory: [PlayHistoryEntry] {
-        var seen = Set<String>()
-        var out: [PlayHistoryEntry] = []
-        for entry in history.entries where seen.insert(entry.item.id).inserted {
-            out.append(entry)
-            if out.count == 12 { break }
-        }
-        return out
-    }
-
-    private var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-            TextField("Search the archive", text: $query)
-                .foregroundStyle(.white)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-            if !query.isEmpty {
-                Button { query = "" } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.horizontal, 12)
-        .frame(height: 40)
-        .background(.regularMaterial, in: Capsule())
-        .padding(.horizontal, 20)
     }
 
     private func sectionHeader(_ text: String) -> some View {
@@ -223,6 +137,10 @@ struct HomeExploreView: View {
         do {
             artists = try await ArtistGridAPI.shared.fetchArtists()
         } catch {
+            // Task cancellation (navigate away / reload) is normal — never
+            // surface it as a failure. Only real network errors set failure.
+            if error is CancellationError { loading = false; return }
+            if (error as? URLError)?.code == .cancelled { loading = false; return }
             failure = "Couldn't reach ArtistGrid: \(error.localizedDescription)"
         }
         loading = false
@@ -230,38 +148,6 @@ struct HomeExploreView: View {
 }
 
 // MARK: - Cards
-
-/// The hero: full-width art with the name over it, one per gallery.
-private struct FeaturedArtistCard: View {
-    let artist: Artist
-    let imageURL: URL?
-
-    var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            ArtworkView(url: imageURL, size: 350)
-                .frame(height: 210)
-                .frame(maxWidth: .infinity)
-                .clipped()
-                .overlay(
-                    LinearGradient(colors: [.clear, .black.opacity(0.85)],
-                                   startPoint: .center, endPoint: .bottom)
-                )
-            VStack(alignment: .leading, spacing: 2) {
-                Text("FEATURED")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.6))
-                Text(artist.name)
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-            }
-            .padding(16)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .padding(.horizontal, 20)
-        .contentShape(Rectangle())
-    }
-}
 
 /// A standard artist card, mirroring LibraryView's album cell exactly —
 /// 169pt art (the grid's fixed two-column tile, +1pt rounder corner as
@@ -418,6 +304,8 @@ struct ArtistCatalogView: View {
             loading = false
             await resolveAll(fetched)
         } catch {
+            if error is CancellationError { loading = false; return }
+            if (error as? URLError)?.code == .cancelled { loading = false; return }
             failure = "Couldn't load the tracker: \(error.localizedDescription)"
             loading = false
         }

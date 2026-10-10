@@ -131,6 +131,11 @@ enum LyricsService {
     }()
 
     static func lyrics(for track: MediaItem) async -> Lyrics? {
+        // Starred override first: the owner already chose this sheet.
+        if let pinned = lyricOverride(for: track) {
+            cacheSet(track.id, pinned)
+            return pinned
+        }
         if let hit = cacheGet(track.id) { return hit }
         let resolved = await resolve(track)
         cacheSet(track.id, resolved)
@@ -162,11 +167,136 @@ enum LyricsService {
 
     private static func resolve(_ track: MediaItem) async -> Lyrics? {
         if case .localFile(let url) = track.source, let sidecar = sidecar(for: url) {
-            return sidecar
+            var hit = sidecar
+            hit.source = "File"
+            return hit
         }
-        if let unison = await unisonLyrics(track) { return unison }
-        if let qq = await qqLyrics(track) { return qq }
-        return await lrclib(track)
+        if var unison = await unisonLyrics(track) {
+            unison.source = "Unison"
+            return unison
+        }
+        if var qq = await qqLyrics(track) {
+            qq.source = "QQ Music"
+            return qq
+        }
+        if var lib = await lrclib(track) {
+            lib.source = "LRCLIB"
+            return lib
+        }
+        return nil
+    }
+
+    // MARK: - Candidate versions (refresh), similarity grouping, overrides
+
+    /// Every provider's answer for one track, each stamped with its source
+    /// and grouped so near-identical sheets merge (the leader keeps the
+    /// others in `altSources`). Powers the refresh button: each tap shows
+    /// the next genuinely DIFFERENT version instead of re-serving the same
+    /// text from another provider.
+    static func candidates(for track: MediaItem) async -> [Lyrics] {
+        var out: [Lyrics] = []
+        if case .localFile(let url) = track.source, let sidecar = sidecar(for: url) {
+            var hit = sidecar
+            hit.source = "File"
+            out.append(hit)
+        }
+        if var unison = await unisonLyrics(track) {
+            unison.source = "Unison"
+            out.append(unison)
+        }
+        if var qq = await qqLyrics(track) {
+            qq.source = "QQ Music"
+            out.append(qq)
+        }
+        if var lib = await lrclib(track) {
+            lib.source = "LRCLIB"
+            out.append(lib)
+        }
+        return groupCandidates(out)
+    }
+
+    /// Merge candidates whose line text is near-identical (Jaccard ≥ 0.9
+    /// over normalized non-empty lines). Order preserved: the first
+    /// (best-provider) sheet leads, siblings land in `altSources`.
+    /// Pure + deterministic — covered by LyricsParsingTests.
+    static nonisolated func groupCandidates(_ sheets: [Lyrics]) -> [Lyrics] {
+        var groups: [Lyrics] = []
+        for var sheet in sheets {
+            if let i = groups.firstIndex(where: { lyricSimilarity($0, sheet) >= 0.9 }) {
+                if !sheet.source.isEmpty, !groups[i].source.isEmpty,
+                   groups[i].source != sheet.source,
+                   !groups[i].altSources.contains(sheet.source) {
+                    groups[i].altSources.append(sheet.source)
+                }
+                for alt in sheet.altSources where !groups[i].altSources.contains(alt)
+                    && alt != groups[i].source {
+                    groups[i].altSources.append(alt)
+                }
+            } else {
+                groups.append(sheet)
+            }
+        }
+        return groups
+    }
+
+    /// 0...1 text similarity between two sheets, timing ignored. Normalized
+    /// line multisets (case/diacritics/punctuation/space-insensitive);
+    /// empty sheets never match.
+    static nonisolated func lyricSimilarity(_ a: Lyrics, _ b: Lyrics) -> Double {
+        func bag(_ lyrics: Lyrics) -> [String] {
+            lyrics.lines.map { lyricLineKey($0.text) }.filter { !$0.isEmpty }
+        }
+        let x = bag(a), y = bag(b)
+        guard !x.isEmpty, !y.isEmpty else { return 0 }
+        var rest = y
+        var hit = 0
+        for line in x {
+            if let i = rest.firstIndex(of: line) {
+                hit += 1
+                rest.remove(at: i)
+            }
+        }
+        return Double(hit) / Double(max(x.count, y.count))
+    }
+
+    private static nonisolated func lyricLineKey(_ text: String) -> String {
+        normalized(text)
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .joined()
+    }
+
+    /// Adopt a refreshed candidate for this session: it serves from the
+    /// track cache like a normal resolve (stale chain results stop
+    /// overwriting it on pane reopen). Star persists it across launches.
+    static func adoptCandidate(_ candidate: Lyrics, for track: MediaItem) {
+        cacheSet(track.id, candidate)
+        availability.resolved()
+    }
+
+    private static let overridePrefix = "AMRLyricOverride."
+
+    /// The starred sheet for this track, if the owner pinned one.
+    static func lyricOverride(for track: MediaItem) -> Lyrics? {
+        guard let data = UserDefaults.standard.data(
+            forKey: overridePrefix + track.id),
+            let sheet = try? JSONDecoder().decode(Lyrics.self, from: data)
+        else { return nil }
+        return sheet
+    }
+
+    /// Pin this exact sheet for the track (survives relaunches). `nil`
+    /// clears the pin — the provider chain decides again.
+    static func setLyricOverride(_ sheet: Lyrics?, for track: MediaItem) {
+        let key = overridePrefix + track.id
+        if let sheet, let data = try? JSONEncoder().encode(sheet) {
+            UserDefaults.standard.set(data, forKey: key)
+            cacheSet(track.id, sheet)
+        } else {
+            UserDefaults.standard.removeObject(forKey: key)
+            cache.removeValue(forKey: track.id)
+            cacheOrder.removeAll { $0 == track.id }
+        }
+        availability.resolved()
     }
 
     /// A `.lrc` next to the audio file: exact, offline, and already in the right
@@ -265,8 +395,27 @@ enum LyricsService {
         // LRC always contains a "[", so that distinguishes plain text from an
         // unexpectedly base64-encoded payload.
         let text = raw.contains("[") ? raw : decodeBase64(raw) ?? raw
-        let parsed = parseLRC(text)
-        return parsed.lines.isEmpty ? nil : parsed
+        var parsed = parseLRC(text)
+        guard !parsed.lines.isEmpty else { return nil }
+        // QQ's `trans` is the auto-translation, aligned 1:1 with the lyric
+        // lines when the counts match — stamp it per line for the pane.
+        if let transRaw = decoded.trans, !transRaw.isEmpty {
+            let transText = transRaw.contains("[") ? transRaw : decodeBase64(transRaw) ?? transRaw
+            let transLines = parseLRC(transText).lines.map(\.text)
+            if transLines.count == parsed.lines.count {
+                parsed = Lyrics(
+                    lines: zip(parsed.lines, transLines).map { line, trans in
+                        var copy = line
+                        let clean = trans.trimmingCharacters(in: .whitespacesAndNewlines)
+                        copy.translation = clean.isEmpty ? nil : clean
+                        return copy
+                    },
+                    source: parsed.source,
+                    altSources: parsed.altSources
+                )
+            }
+        }
+        return parsed
     }
 
     /// Find QQ's song id for a track. QQ's search is loose, so candidates are
@@ -488,7 +637,7 @@ enum LyricsService {
             .flatMap { String(data: $0, encoding: .utf8) }
     }
 
-    private static func normalized(_ text: String) -> String {
+    private static nonisolated func normalized(_ text: String) -> String {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
             .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
     }
