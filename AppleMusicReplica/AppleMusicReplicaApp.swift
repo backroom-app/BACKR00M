@@ -3,6 +3,14 @@ import SwiftUI
 @main
 struct AppleMusicReplicaApp: App {
     init() {
+        // Artwork disk cache: AsyncImage (playlist mosaics, grids, rows)
+        // re-downloaded every cold start because ArtworkView.fileCache is
+        // memory-only. A shared 512 MB disk cache makes repeat views
+        // instant with zero per-view code.
+        URLCache.shared = URLCache(
+            memoryCapacity: 128 * 1024 * 1024,
+            diskCapacity: 512 * 1024 * 1024
+        )
         // The search scope switcher is a plain SwiftUI segmented Picker, and
         // SwiftUI's .font modifier does not reach its labels — set on the
         // Picker or on the label Text, both are ignored. The control's title
