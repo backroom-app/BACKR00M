@@ -1,0 +1,248 @@
+import UIKit
+
+/// Tick-free flight (spike, flag-gated by ModSettings.nativeMorph,
+/// default OFF): the ART overlay and (on taps) the GLASS surface declare
+/// their END states inside LNPopup's own UIViewPropertyAnimator — via the
+/// seam in LNPopupController.mm. Core Animation interpolates every frame on
+/// the render server: same clock as the sheet, zero publishes, zero SwiftUI
+/// rebuilds, drags scrubbed with the finger.
+///
+/// OWNERSHIP IS PER-SURFACE, PER-FLIGHT (the "one thing" rule):
+///
+///   tap open / tap close        art: native   glass: native
+///   drag release (gesture)      art: native   glass: tick
+///   finger drag in progress     art: tick     glass: tick
+///
+/// A finger drag in progress has no framework animator to ride, so it stays
+/// fully tick. Its release DOES get a spring animator (with overshoot), so
+/// the art hands over to that clock there; the glass does not, because the
+/// tick's finger-exact shaping and settle are what the owner asked for and a
+/// spring would dip the glass below the bar. Never mixed within one surface,
+/// never one flag for both — `artActiveThisFlight` and `glassActiveThisFlight`
+/// are the two questions the tick path asks.
+///
+/// End-states only: the tick path's mid-flight shaping does not run here —
+/// the spring owns the middle. Same endpoints, one curve. Bar chrome, blur
+/// crop and the rest keep tick behavior, so the look is preserved while the
+/// motion unifies.
+///
+/// Calls arrive from ObjC (decoupled via NSClassFromString — the package
+/// never links app symbols). With the flag off nothing here runs and the
+/// tick path is untouched.
+@MainActor
+@objc final class NativeMorphDriver: NSObject {
+    private static var overlay: UIImageView?
+    private static var endFrame: CGRect = .zero
+    private static var endRadius: CGFloat = 0
+    private static var glassView: UIView?
+    private static var glassEndFrame: CGRect = .zero
+    private static var glassEndRadius: CGFloat = 0
+    private static var finishToken = 0
+
+    /// True while a native-owned ART flight is in the air. The tick path
+    /// stands down its overlay create/apply/contain writes only then.
+    private static var artOwned = false
+    /// True while the native driver owns the GLASS for this flight (taps
+    /// only). The tick path stands down its glass end/begin/throw/frame
+    /// writes — and nothing else — only then.
+    private static var glassOwned = false
+
+    /// The two questions the tick path asks. Both are gated on the flag so a
+    /// stale latch can never outlive the experiment.
+    static var artActiveThisFlight: Bool { isEnabled() && artOwned }
+    static var glassActiveThisFlight: Bool { isEnabled() && glassOwned }
+    /// Any surface native-owned — used by the announce path to decide
+    /// whether the flight is native at all.
+    static var activeThisFlight: Bool { artActiveThisFlight || glassActiveThisFlight }
+
+    /// The framework's announce told us this flight is native BEFORE the
+    /// animator exists.
+    ///
+    /// That decision also has to survive the case where the announce never
+    /// fires at all (the framework's own comments note a manual drag need not
+    /// announce, and it is not guaranteed for every path): there the tick path
+    /// has been fully live for the whole drag and is still carrying an overlay
+    /// when the seam join hands the art to the animator. `beginArtOverlay`
+    /// therefore retires the tick overlay itself rather than relying on having
+    /// been told early.
+
+    /// Callable from the tick path and ObjC (always main-thread here).
+    @objc static func isEnabled() -> Bool {
+        UserDefaults.standard.bool(forKey: "AMRModNativeMorph")
+    }
+
+    /// Record the framework's per-flight ownership decision, taken at announce
+    /// time from the same inputs the seam join uses (direction + triggered-by-
+    /// gesture). Debug-only: the tick path already receives these flags in the
+    /// notification payload, and the live flags below are the source of truth
+    /// once the animator exists. Kept as a trace point for the spike.
+    static func noteAnnounce(opening: Bool, nativeArt: Bool, nativeGlass: Bool) {
+        guard isEnabled(), PopupTransitionProgress.shared.debugLogging else { return }
+        PopupTransitionProgress.flog("NM announce \(opening ? "open" : "dismiss") art=\(nativeArt) glass=\(nativeGlass)")
+    }
+
+    /// Place overlays at their START values. Called from the .mm seam just
+    /// before the animator runs. No animation here — just the start state.
+    @objc static func begin(opening: Bool, interactive: Bool) {
+        resetNow()
+        // Taps: native owns the glass. Drag releases (`interactive`): the
+        // tick keeps it, because the finger-exact shaping and settle live
+        // there and a spring would dip the glass below the bar.
+        let takesGlass = !interactive
+        if takesGlass {
+            beginGlass(opening: opening)
+        }
+        glassOwned = takesGlass && glassView != nil
+        artOwned = beginArtOverlay(opening: opening)
+    }
+
+    /// The ART overlay. Returns whether it went up. Position is derived from
+    /// the same providers the tick path uses, so the handover from a drag is
+    /// positionally continuous — the bar's live art frame IS where the
+    /// artwork visually is while the sheet is being dragged.
+    private static func beginArtOverlay(opening: Bool) -> Bool {
+        let progress = PopupTransitionProgress.shared
+        let dockArt = progress.cachedBarArtForNative ?? progress.barArtProvider?()
+        guard let dockArt else { return false }
+        guard let image = progress.fullArtForNative ?? dockArt.image else { return false }
+        let npArtRatio: CGFloat = 0.04
+        let dockArtRatio: CGFloat = 0.125
+        let startFrame: CGRect
+        if opening {
+            // Start where the art visually is (live thumb), never the stale
+            // dock frame — same sanity rule as the tick path's beginMorph.
+            if let live = progress.barArtProvider?(),
+               live.frame.width > 10, live.frame.height > 10,
+               live.frame.midY > UIScreen.main.bounds.height * 0.4,
+               live.frame.maxY < UIScreen.main.bounds.height + 1 {
+                startFrame = live.frame
+            } else {
+                startFrame = dockArt.frame
+            }
+            endFrame = progress.npArtFrame
+        } else {
+            startFrame = progress.npArtFrame
+            endFrame = dockArt.frame
+        }
+        let startRadius = startFrame.width * (opening ? dockArtRatio : npArtRatio)
+        endRadius = endFrame.width * (opening ? npArtRatio : dockArtRatio)
+        guard !startFrame.isEmpty, !endFrame.isEmpty, startFrame != endFrame,
+              let window = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene }).first?.keyWindow
+        else { return false }
+        let view = UIImageView(image: image)
+        view.contentMode = .scaleAspectFill
+        view.clipsToBounds = true
+        view.layer.cornerCurve = .continuous
+        view.isUserInteractionEnabled = false
+        view.frame = startFrame
+        view.layer.cornerRadius = startRadius
+        // A tick overlay may already be carrying (no announce, or an announce
+        // that named the glass native but not the art). Retire it before ours
+        // goes up so the two overrides never draw the same artwork.
+        progress.handArtToNativeDriver()
+        window.addSubview(view)
+        overlay = view
+        return true
+    }
+
+    /// Declare the END states. Called INSIDE the framework animator block —
+    /// frame + cornerRadius are interpolated on the framework's own clock.
+    @objc static func animate() {
+        if let view = overlay, !endFrame.isEmpty {
+            view.frame = endFrame
+            view.layer.cornerRadius = endRadius
+        }
+        animateGlass()
+    }
+
+    /// Retire the flight. Completed flights bridge the tick-settle gap: the
+    /// art overlay sits on its exact end pixels (identical to the unhiding
+    /// in-view art underneath) for a beat, so there is never a frame with
+    /// neither. Overlap is invisible; a gap would flash. Cancelled flights
+    /// clear immediately — the sheet is moving anyway.
+    @objc static func finish(completed: Bool) {
+        let ownedGlass = glassOwned
+        artOwned = false
+        glassOwned = false
+        glassView = nil
+        glassEndFrame = .zero
+        endFrame = .zero
+        if completed {
+            // A native glass flight is retired HERE, by its owner: the tick's
+            // band-boundary end is stood down while the flag is set, so
+            // nothing else would ever remove the container (it would sit over
+            // the bar as a detached rounded rect).
+            if ownedGlass {
+                SharedGlassController.shared.end()
+            }
+            finishToken &+= 1
+            let token = finishToken
+            let view = overlay
+            overlay = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                if token == finishToken { view?.removeFromSuperview() }
+            }
+        } else {
+            // Interrupted: leave the live glass view where the animator left
+            // it and hand it straight back to the tick, which keeps writing
+            // frames to the same view (positional continuity). Ending it here
+            // would blank the pane, and the tick only re-creates it when it
+            // observes a fresh band entry.
+            finishToken &+= 1
+            overlay?.removeFromSuperview()
+            overlay = nil
+        }
+    }
+
+    private static func resetNow() {
+        finishToken &+= 1
+        overlay?.removeFromSuperview()
+        overlay = nil
+        endFrame = .zero
+        glassView = nil
+        glassEndFrame = .zero
+        artOwned = false
+        glassOwned = false
+    }
+
+    // MARK: - Glass (same seam, same clock; taps only)
+
+    /// Start = where the tick path puts the resting glass; end = the tick
+    /// path's own endpoints (superview bounds at open rest, dock capsule at
+    /// closed rest, same radii).
+    ///
+    /// The previous flight's `end()` nils the container AND the effect view,
+    /// so at the start of a new flight there is usually nothing to ride: the
+    /// driver builds the surface with the tick's own `begin(progress:)`
+    /// (which also self-heals a container left behind by a skipped flight),
+    /// then declares the animator's end state on that live view.
+    private static func beginGlass(opening: Bool) {
+        let glass = SharedGlassController.shared
+        if !glass.isActive {
+            // 0 = docked capsule at the start of an ascent, 1 = fully open at
+            // the start of a descent — the same baseline the tick's early
+            // announce passes as `previousP`.
+            glass.begin(progress: opening ? 0 : 1)
+        }
+        guard let view = glass.glassViewForNative,
+              let sup = view.superview else { return }
+        let startFrame = view.frame
+        guard startFrame.width > 10 else { return }
+        if opening {
+            glassEndFrame = sup.bounds
+            glassEndRadius = GlassMorph.radius(shaped: 1)
+        } else {
+            glassEndFrame = sup.convert(glass.capsuleFrameForNative, from: nil)
+            glassEndRadius = GlassMorph.radius(shaped: 0)
+        }
+        guard !glassEndFrame.isEmpty, glassEndFrame != startFrame else { return }
+        glassView = view
+    }
+
+    private static func animateGlass() {
+        guard let view = glassView, !glassEndFrame.isEmpty else { return }
+        view.frame = glassEndFrame
+        view.layer.cornerRadius = glassEndRadius
+    }
+}
