@@ -451,6 +451,10 @@ struct BackendSettingsView: View {
                     pinnedCoverRow
                 }
             }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Tick-free art morph (spike)", isOn: $mod.nativeMorph)
+                settingDescription("Artwork rides the bar's own animation instead of the per-tick follower. Experimental — off unless testing.")
+            }
         } header: {
             Text("Mod Settings")
         } footer: {

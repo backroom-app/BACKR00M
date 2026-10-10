@@ -231,7 +231,14 @@ NS_SWIFT_UI_ACTOR
 /// moment a transition begins (tap / drag start), with direction — the
 /// app-side driver flips its whole choreography on this notification
 /// instead of guessing a frame late from presentation-layer deltas.
-- (void)ln_amrAnnounceTransitionOpening:(BOOL)opening;
+///
+/// AMR (spike, native morph): the same announce also carries the ownership
+/// decision for THIS flight — `nativeArt` / `nativeGlass` mean the app's
+/// tick-free driver will own that surface once the animator exists (the
+/// announce runs at the top of the transition, the seam join at the bottom,
+/// so the tick path must know now rather than start something the seam is
+/// about to supersede). Both NO with the feature flag off.
+- (void)ln_amrAnnounceTransitionOpening:(BOOL)opening nativeArt:(BOOL)nativeArt nativeGlass:(BOOL)nativeGlass;
 
 /// AMR (round 27): takes the framework's iOS 26 bar-presentation MIRROR off
 /// screen and reports whether a live one was found.
