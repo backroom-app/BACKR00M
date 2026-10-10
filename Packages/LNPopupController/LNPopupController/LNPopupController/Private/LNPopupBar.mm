@@ -1420,15 +1420,22 @@ static NSString* __ln_effectGroupingIdentifierKey = LNPopupHiddenString("groupNa
 
 static char LNPopupBarAMRCapsuleStrippedKey;
 
-- (void)ln_amrAnnounceTransitionOpening:(BOOL)opening
+- (void)ln_amrAnnounceTransitionOpening:(BOOL)opening nativeArt:(BOOL)nativeArt nativeGlass:(BOOL)nativeGlass
 {
 	// AMR (round 8): synchronous, main-thread announcement — fired at the
 	// exact gesture moment (tap recognition / drag-start), BEFORE the first
 	// animation frame, so the app-side morph starts from the true source
 	// frame and the chrome flips instantly (no late-tick guessing).
+	//
+	// AMR (spike): the ownership decision for THIS flight rides along — see
+	// LNPopupBar.h. The app keys its tick-vs-native choice off these, because
+	// it cannot see a live flag until the animator is built further down
+	// `_transitionToState:`.
 	[[NSNotificationCenter defaultCenter] postNotificationName:@"LNPopupBarAMRTransitionWillBegin"
 															object:self
-															userInfo:@{ @"opening" : @(opening) }];
+															userInfo:@{ @"opening" : @(opening),
+																		@"nativeArt" : @(nativeArt),
+																		@"nativeGlass" : @(nativeGlass) }];
 }
 
 - (BOOL)ln_amrSuppressTransitionMirror

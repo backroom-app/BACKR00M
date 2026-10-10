@@ -65,6 +65,7 @@
 		A8BA3769ECC8628F87566E5D /* ModuleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63813ABE2E7F8750254FD72F /* ModuleEngine.swift */; };
 		AF1AF95FF0C91A345D4411A2 /* ScrobbleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA52313C42D07429917FFDD2 /* ScrobbleService.swift */; };
 		B20ED411CF96328605A6A923 /* MusicViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 794DF43926CEB8BD40450D56 /* MusicViews.swift */; };
+		244E48B0BA5F47AEA5BB94D7 /* NativeMorphDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1922B6B820494CE7B5AFD501 /* NativeMorphDriver.swift */; };
 		B977112C1A7494A08CAFE752 /* QueueListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4136F99E5E10286DB18DD39 /* QueueListView.swift */; };
 		BDDD0FF297B1BFB26C6300DE /* TTMLParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B00C4BAF00341CFBDDEE2F8 /* TTMLParser.swift */; };
 		BFEDBB190B75D3720338FEC1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */; };
@@ -168,6 +169,7 @@
 		BBF6FFB61CFD55F7D5B8910E /* ModuleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleModels.swift; sourceTree = "<group>"; };
 		BE25F096156B70BF450AB651 /* ModSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModSettings.swift; sourceTree = "<group>"; };
 		C4136F99E5E10286DB18DD39 /* QueueListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueListView.swift; sourceTree = "<group>"; };
+		1922B6B820494CE7B5AFD501 /* NativeMorphDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMorphDriver.swift; sourceTree = "<group>"; };
 		C67BD3AE08E17C810FF19AEE /* LibraryScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryScanner.swift; sourceTree = "<group>"; };
 		C95BA28A27996669F1CD8643 /* OnlineArtistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlineArtistView.swift; sourceTree = "<group>"; };
 		CA09ED4AA8AB29C2C595FA91 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
@@ -248,6 +250,7 @@
 				36F256FB228E6DF0E8BF38C0 /* PlaylistsView.swift */,
 				B4DC5E6B09B23D70936D51B5 /* PopupTransition.swift */,
 				C4136F99E5E10286DB18DD39 /* QueueListView.swift */,
+				1922B6B820494CE7B5AFD501 /* NativeMorphDriver.swift */,
 				34193E3CCE982021BC316077 /* OwnSheet */,
 			);
 			path = Views;
@@ -586,6 +589,7 @@
 				3FB8D001216B8278121556AA /* PlaylistsView.swift in Sources */,
 				1D51EA3C13A1DE8C80EE012D /* PopupTransition.swift in Sources */,
 				B977112C1A7494A08CAFE752 /* QueueListView.swift in Sources */,
+				244E48B0BA5F47AEA5BB94D7 /* NativeMorphDriver.swift in Sources */,
 				AF1AF95FF0C91A345D4411A2 /* ScrobbleService.swift in Sources */,
 				1AD09EA41E3473B7A365BF9D /* SearchProvider.swift in Sources */,
 				525363407182DDBD9084E7D5 /* SearchService.swift in Sources */,

@@ -164,6 +164,48 @@ BOOL _LNCallDelegateObjectBool(UIViewController* controller, SEL selector, BOOL 
 
 @end
 
+// AMR native morph (spike, flag-gated): the app's art overlay joins the
+// framework's own animator — same clock as the sheet, no tick sampling.
+// Decoupled via NSClassFromString so the package never links app symbols;
+// with the flag off this is one class lookup per transition, zero behavior.
+@protocol AMRNativeMorphHook <NSObject>
++ (BOOL)isEnabled;
++ (void)beginWithOpening:(BOOL)opening interactive:(BOOL)interactive;
++ (void)animate;
++ (void)finishWithCompleted:(BOOL)completed;
+@end
+static inline id<AMRNativeMorphHook> _AMRNativeMorphHook(void) {
+	id<AMRNativeMorphHook> hook = (id<AMRNativeMorphHook>)NSClassFromString(@"NativeMorphDriver");
+	if(hook == nil || ![hook isEnabled]) {
+		return nil;
+	}
+	return hook;
+}
+// `interactive` tells the driver which owner this flight belongs to: a flight
+// released from a finger drag keeps the tick glass (finger-exact shaping the
+// animator cannot express) while the art still rides the animator; taps let the
+// driver own art AND glass. Per-flight, never per-flag.
+static inline void _AMRNativeMorphJoin(BOOL opening, BOOL interactive, UIViewPropertyAnimator* animator) {
+	id<AMRNativeMorphHook> hook = _AMRNativeMorphHook();
+	if(hook == nil) {
+		return;
+	}
+	[hook beginWithOpening:opening interactive:interactive];
+	[animator addAnimations:^{
+		[hook animate];
+	}];
+}
+// `completed` distinguishes a flight that reached its end state from one that
+// was interrupted: the driver holds the end pixels for a beat on completion
+// (no gap with the in-view art beneath) and clears immediately otherwise.
+static inline void _AMRNativeMorphFinish(BOOL completed) {
+	id<AMRNativeMorphHook> hook = _AMRNativeMorphHook();
+	if(hook == nil) {
+		return;
+	}
+	[hook finishWithCompleted:completed];
+}
+
 __attribute__((objc_direct_members))
 @implementation LNPopupController
 {
@@ -622,7 +664,7 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	return userView;
 }
 
-- (void)animateOpenTransitionIfNeededWithAnimator:(UIViewPropertyAnimator*)animator customTransitionView:(_LNPopupTransitionView*)customTransitionView userViewForTransition:(UIView*)userView otherAnimations:(void(^)(void))otherAnimations
+- (void)animateOpenTransitionIfNeededWithAnimator:(UIViewPropertyAnimator*)animator customTransitionView:(_LNPopupTransitionView*)customTransitionView userViewForTransition:(UIView*)userView otherAnimations:(void(^)(void))otherAnimations triggeredByGesture:(BOOL)triggeredByGesture
 {
 	LNPopupInteractionStyle resolvedStyle = _LNPopupResolveInteractionStyleFromInteractionStyle(_containerController.popupInteractionStyle, _popupControllerPublicState, nullptr);
 	BOOL allowContentTransition = self.popupControllerPublicState != LNPopupPresentationStateBarHidden;
@@ -638,9 +680,10 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	}
 	
 	[handler animateWithAnimator:animator otherAnimations:otherAnimations];
+	_AMRNativeMorphJoin(YES, triggeredByGesture, animator);
 }
 
-- (void)animateCloseTransitionIfNeededWithAnimator:(UIViewPropertyAnimator*)animator customTransitionView:(_LNPopupTransitionView*)userTransitionView userViewForTransition:(UIView*)userView otherAnimations:(void(^)(void))otherAnimations
+- (void)animateCloseTransitionIfNeededWithAnimator:(UIViewPropertyAnimator*)animator customTransitionView:(_LNPopupTransitionView*)userTransitionView userViewForTransition:(UIView*)userView otherAnimations:(void(^)(void))otherAnimations triggeredByGesture:(BOOL)triggeredByGesture
 {
 	_LNPopupTransitionCloseAnimator* handler;
 	
@@ -654,6 +697,7 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	}
 	
 	[handler animateWithAnimator:animator otherAnimations:otherAnimations];
+	_AMRNativeMorphJoin(NO, triggeredByGesture, animator);
 }
 
 - (void)_transitionToState:(LNPopupPresentationState)state notifyDelegate:(BOOL)notifyDelegate animated:(BOOL)animated triggeredByGesture:(BOOL)triggeredByGesture velocity:(CGPoint)velocity allowPopupBarAlphaModification:(BOOL)allowBarAlpha allowFeedbackGeneration:(BOOL)allowFeedbackGeneration forceFeedbackGenerationAtStart:(BOOL)forceFeedbackAtStart completion:(void(^)(void))completion
@@ -724,7 +768,20 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	// to 0 immediately). Direction: open sweeps always START from
 	// BarPresented; dismissals (and the pre-drag Transitioning setup, which
 	// only runs when heading down) start from Open.
-	[self.popupBar ln_amrAnnounceTransitionOpening:(stateAtStart == LNPopupPresentationStateBarPresented)];
+	// AMR (spike, native morph): decide ownership for THIS flight HERE, at the
+	// announce, because the announce is the tick path's only chance to stand
+	// down before it builds an overlay the seam would supersede a few
+	// statements later. Same inputs the seam join uses, so the two agree:
+	//   * a pre-drag / in-drag setup has no animator to ride -> fully tick;
+	//   * a gesture release gets the spring animator -> native ART, tick GLASS
+	//     (the tick owns the finger-exact shaping and the settle);
+	//   * a tap -> native ART and GLASS.
+	id<AMRNativeMorphHook> amrHook = _AMRNativeMorphHook();
+	BOOL amrNativeFlight = (amrHook != nil && state != _LNPopupPresentationStateTransitioning);
+	BOOL amrNativeGlass = (amrNativeFlight && triggeredByGesture == NO);
+	[self.popupBar ln_amrAnnounceTransitionOpening:(stateAtStart == LNPopupPresentationStateBarPresented)
+										 nativeArt:amrNativeFlight
+										  nativeGlass:amrNativeGlass];
 	
 	BOOL resolvedIsAutomatic = NO;
 	LNPopupInteractionStyle resolvedStyle = _LNPopupResolveInteractionStyleFromInteractionStyle(_containerController.popupInteractionStyle, _popupControllerPublicState, &resolvedIsAutomatic);
@@ -821,6 +878,10 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	};
 	
 	void (^completionBlock)(UIViewAnimatingPosition) = ^(UIViewAnimatingPosition position) {
+		// Spike: retire the native art overlay with the flight it rode. Runs for
+		// BOTH outcomes — an interrupted flight must clear immediately, and an
+		// early return here would strand the overlay on screen.
+		_AMRNativeMorphFinish(position == UIViewAnimatingPositionEnd);
 		if(position != UIViewAnimatingPositionEnd)
 		{
 			return;
@@ -958,11 +1019,11 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 		
 		if(stateAtStart == LNPopupPresentationStateBarPresented)
 		{
-			[self animateOpenTransitionIfNeededWithAnimator:_runningPopupAnimation customTransitionView:transitionView userViewForTransition:userView otherAnimations:animationBlock];
+			[self animateOpenTransitionIfNeededWithAnimator:_runningPopupAnimation customTransitionView:transitionView userViewForTransition:userView otherAnimations:animationBlock triggeredByGesture:triggeredByGesture];
 		}
 		else if(state == LNPopupPresentationStateBarPresented)
 		{
-			[self animateCloseTransitionIfNeededWithAnimator:_runningPopupAnimation customTransitionView:transitionView userViewForTransition:userView otherAnimations:animationBlock];
+			[self animateCloseTransitionIfNeededWithAnimator:_runningPopupAnimation customTransitionView:transitionView userViewForTransition:userView otherAnimations:animationBlock triggeredByGesture:triggeredByGesture];
 		}
 		else
 		{

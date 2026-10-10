@@ -17,6 +17,7 @@ final class ModSettings: ObservableObject {
         static let artistLogos = "AMRModArtistLogos"
         static let pinAnimatedArtwork = "AMRModPinAnimatedArtwork"
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
+        static let nativeMorph = "AMRModNativeMorph"
     }
 
     /// Current lyric line as lock-screen animated artwork.
@@ -47,6 +48,11 @@ final class ModSettings: ObservableObject {
             }
         }
     }
+    /// Tick-free art morph (spike): the bar↔player artwork rides LNPopup's
+    /// own animator instead of the per-tick follower. Off by default.
+    @Published var nativeMorph: Bool {
+        didSet { defaults.set(nativeMorph, forKey: Key.nativeMorph) }
+    }
     /// "Title — Artist" for the Settings row.
     var pinnedArtworkLabel: String? {
         guard let track = pinnedArtworkTrack else { return nil }
@@ -60,6 +66,7 @@ final class ModSettings: ObservableObject {
         artistLogos = defaults.bool(forKey: Key.artistLogos)
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
+        nativeMorph = defaults.bool(forKey: Key.nativeMorph)
         pinnedArtworkTrack = defaults.data(forKey: Key.pinnedArtworkTrack)
             .flatMap { try? JSONDecoder().decode(MediaItem.self, from: $0) }
     }

@@ -559,6 +559,18 @@ final class PopupTransitionProgress: ObservableObject {
     // ROUND 44 (jank): view reordering fires layout passes — throttled below.
     private var lastZReorderAt: CFTimeInterval = 0
     private var cachedBarArt: (frame: CGRect, image: UIImage?)?
+    /// Read-only view for NativeMorphDriver (spike): same snapshot the tick
+    /// path's beginMorph uses, without touching the tick flow.
+    var cachedBarArtForNative: (frame: CGRect, image: UIImage?)? { cachedBarArt }
+
+    /// Spike: the animator is about to own the artwork. Retire the tick overlay
+    /// first — two creators means two artworks, and the announce is not
+    /// guaranteed to have told us early (the framework notes a manual drag need
+    /// not announce). Idempotent.
+    func handArtToNativeDriver() {
+        guard ArtMorphController.shared.isCarrying else { return }
+        ArtMorphController.shared.endMorph()
+    }
     private var lastLoggedP: CGFloat = -1
 
     /// Full-resolution artwork for the morph. The bar's baked 90px thumbnail
@@ -566,6 +578,8 @@ final class PopupTransitionProgress: ObservableObject {
     /// art the device report flagged. Loaded once per current track (cached in
     /// ArtworkLoader), falling back to the bar thumb until it arrives.
     private var fullArt: UIImage?
+    /// Read-only view for NativeMorphDriver (spike).
+    var fullArtForNative: UIImage? { fullArt }
     private var fullArtURL: URL?
     private var fullArtTask: Task<Void, Never>?
 
@@ -587,32 +601,55 @@ final class PopupTransitionProgress: ObservableObject {
             // boundary — the Notification itself must not cross (Swift 6
             // strict sending diagnostics).
             let opening = (note.userInfo?["opening"] as? NSNumber)?.boolValue ?? false
+            // Spike: ownership for THIS flight, decided by the framework at the
+            // announce (see LNPopupBar.h) — the driver's live flags do not
+            // exist yet, and starting a tick overlay the seam will supersede a
+            // few statements later is exactly what put art in two places.
+            let nativeArt = (note.userInfo?["nativeArt"] as? NSNumber)?.boolValue ?? false
+            let nativeGlass = (note.userInfo?["nativeGlass"] as? NSNumber)?.boolValue ?? false
             MainActor.assumeIsolated {
                 guard let self else { return }
-                self.handleEarlyAnnounce(opening: opening)
+                self.handleEarlyAnnounce(opening: opening, nativeArt: nativeArt, nativeGlass: nativeGlass)
             }
         }
     }
 
     /// Early-wire: begin the morph NOW (frame truth from the providers),
     /// mark direction + flight immediately, resync the progress baseline.
-    private func handleEarlyAnnounce(opening: Bool) {
+    private func handleEarlyAnnounce(opening: Bool, nativeArt: Bool, nativeGlass: Bool) {
         guard contentView?.superview != nil else { return }
+        NativeMorphDriver.noteAnnounce(opening: opening, nativeArt: nativeArt, nativeGlass: nativeGlass)
         let dismissing = !opening
         // Round 10 (device-proven): a drag RELEASE fires a second announce
         // (the commit). If the morph is already flying the SAME direction,
         // keep it — re-beginning re-anchored the overlay to its start frame.
+        //
+        // Spike: unless the ART just changed owners. The drag ran tick; its
+        // release hands the art to the animator, so the tick overlay must
+        // stand down here or the two overrides draw the same artwork.
         if ArtMorphController.shared.isCarrying && isDismissing == dismissing {
+            if nativeArt {
+                ArtMorphController.shared.endMorph()
+            }
             previousP = currentP()
             if debugLogging {
-                PopupTransitionProgress.flog("TR announce (continuation, morph kept) p=\(String(format: "%.2f", previousP))")
+                PopupTransitionProgress.flog("TR announce (continuation, morph \(nativeArt ? "handed to animator" : "kept")) p=\(String(format: "%.2f", previousP))")
             }
             return
         }
         if ArtMorphController.shared.isCarrying {
             ArtMorphController.shared.endMorph()
         }
-        SharedGlassController.shared.end()
+        // Spike (native glass flight): the glass already rides the framework
+        // animator — the tick's end/begin cycle would destroy the live view
+        // (end() nils container/effectView) and rebuild a frozen one the
+        // tick then refuses to drive. Skip the cycle; the capsule geometry
+        // it captures does not move between flights. On a GESTURE release the
+        // glass is still ours (`nativeGlass` false), so the cycle runs as
+        // before and the finger-exact shaping and settle continue.
+        if !nativeGlass {
+            SharedGlassController.shared.end()
+        }
         // Round 16: kill any pending endpoint adoption — a transition just
         // started; whatever was pending is a ride frame by definition.
         pendingNPArtFrame = nil
@@ -628,17 +665,23 @@ final class PopupTransitionProgress: ObservableObject {
         // captured frame). The tick owns artInFlight; let it set the flag when
         // p actually enters the band.
         previousP = currentP()
-        // Round 14 (trace-proven): opens adopted junk endpoints ((24, 107)
-        // / (24, 207) — hidden-slot / mid-ride frames written after a
-        // dismissal ended). An OPEN must fly from the dock to the LAST
-        // SETTLED fullscreen slot (paused 249.33 @ 138 or playing 342) —
-        // which _npArtFrame always holds (it only updates when settled).
+        // (Spike: on a native-ART flight the tick overlay is not created — the
+        // driver's overlay owns the art from the animator's first frame, and
+        // two creators means two artworks on screen. The glass follows its own
+        // flag: a gesture release keeps the tick glass even when the art is
+        // native. The Round-14 rule below still holds for tick flights: opens
+        // fly from the dock to the LAST SETTLED fullscreen slot, which
+        // _npArtFrame always holds.)
+        if !nativeArt {
+            beginMorph(opening: opening, startP: previousP)
+        }
+        if !nativeGlass {
+            SharedGlassController.shared.begin(progress: previousP)
+        }
         if captureFrames { TransitionFrameCapture.shared.begin(direction: opening) }
         // Arm the stall watchdog for this flight.
         amrLastTickTime = CACurrentMediaTime()
         amrFlightActive = true
-        beginMorph(opening: opening, startP: previousP)
-        SharedGlassController.shared.begin(progress: previousP)
         // Round 29 (device-dump proven): hide the docked bar's chrome HERE, at
         // the announced gesture moment — before the first animation frame.
         //
@@ -1025,7 +1068,12 @@ final class PopupTransitionProgress: ObservableObject {
                     // but it can bail (or not fire for a programmatic dismiss —
                     // pixel-proven: glassActive=false for an entire dismiss
                     // flight). Starting it here too is idempotent.
-                    if !SharedGlassController.shared.isActive {
+                    // Spike: not when the animator owns the glass — that begin
+                    // would re-anchor the live view onto the tick's capsule
+                    // geometry and the animator would then interpolate from a
+                    // frame it never declared.
+                    if !SharedGlassController.shared.isActive,
+                       !NativeMorphDriver.glassActiveThisFlight {
                         SharedGlassController.shared.begin(progress: p)
                     }
                     if debugLogging {
@@ -1071,8 +1119,16 @@ final class PopupTransitionProgress: ObservableObject {
                 if !artInFlight {
                     // End the morph on the SAME boundary the in-view art comes
                     // back on, so the handoff is seamless (no blink).
-                    ArtMorphController.shared.endMorph()
-                    SharedGlassController.shared.end()
+                    // Spike: each surface retires on its own owner. A native-
+                    // owned surface is retired by the animator's completion (the
+                    // driver holds the end pixels for a beat there); ending it
+                    // here would kill the live view mid-interpolation.
+                    if !NativeMorphDriver.artActiveThisFlight {
+                        ArtMorphController.shared.endMorph()
+                    }
+                    if !NativeMorphDriver.glassActiveThisFlight {
+                        SharedGlassController.shared.end()
+                    }
                 }
             }
 
@@ -1369,6 +1425,12 @@ final class PopupTransitionProgress: ObservableObject {
     }
 
     private func beginMorph(opening: Bool, startP: CGFloat) {
+        // Spike (native flight): when native owns THIS flight, the overlay
+        // rides the framework animator — the tick overlay must not be created
+        // or the two paths fight. Finger-driven flights stay fully tick
+        // (activeThisFlight is false there). Everything else in the tick
+        // still runs (glass, chrome, in-view hiding via artInFlight).
+        guard !NativeMorphDriver.artActiveThisFlight else { return }
         let dockArt = cachedBarArt ?? barArtProvider?()
         guard let dockArt, dockArt.frame.width > 10 else {
             if debugLogging { PopupTransitionProgress.flog("TR morph skipped (no cached bar art)") }
@@ -1446,12 +1508,17 @@ final class SharedGlassController {
     private var container: UIView?
     /// The ONE glass surface. Its own frame and corner radius ARE the morph.
     private var effectView: UIVisualEffectView?
+    /// Read-only views for NativeMorphDriver (spike): the driver declares the
+    /// animator end-states from the same geometry the tick path uses.
+    var glassViewForNative: UIView? { effectView }
     // ROUND 42 (owner 129: the cutoff box never reads). 1pt rim light pinned
     // to the glass's bottom edge — the clip edge reads as light, like real
     // Liquid Glass. Lives in the container's contentView above the glass so it
     // dies with the container; alpha follows the box formation.
     private var cutoffRim: UIView?
     private var capsuleFrame: CGRect = .zero
+    /// Read-only view for NativeMorphDriver (spike): window-space dock frame.
+    var capsuleFrameForNative: CGRect { capsuleFrame }
 
     /// ROUND 30: the MUSIC BAR's own height, captured at `begin()`.
     ///
@@ -1487,6 +1554,10 @@ final class SharedGlassController {
 
     /// The WINDOW rect the shape is expressed in.
     private var screenRect: CGRect = .zero
+    /// Read-only view for NativeMorphDriver (spike).
+    var screenRectForNative: CGRect {
+        screenRect.isEmpty ? (container?.bounds ?? UIScreen.main.bounds) : screenRect
+    }
 
     private init() {}
 
@@ -1870,7 +1941,16 @@ final class SharedGlassController {
         // with the glass instead of settling flat (owner: "the music bar ui isnt
         // moving with the glass, it ends up settling at the final position with
         // no bounce back").
-        applyBarThrow(dismissing ? GlassMorph.barThrow(p) : 0)
+        // Spike (native flight): the end-state morph runs on the framework
+        // animator — the tick must not hand-write the same views or the two
+        // paths fight. Per-FLIGHT ownership (not per-flag): finger-driven
+        // flights stay fully tick even with the flag on. Crop/clip/latch
+        // below keep running (strip-glued and exact); only the
+        // thrown/follower writes stand down.
+        let nativeFlight = NativeMorphDriver.glassActiveThisFlight
+        if !nativeFlight {
+            applyBarThrow(dismissing ? GlassMorph.barThrow(p) : 0)
+        }
         // CONTAINMENT (owner: "the album art to be contained in the glass/blur
         // moving box"). NOT solved by growing the box upward to reach the art:
         // the backdrop blur lives inside the popup content view and cannot
@@ -1880,8 +1960,11 @@ final class SharedGlassController {
         // it". The box stays glued to the sheet; the ART is clamped into it
         // instead, inset by the rim so the art always has blur behind it.
         // Runs here (after the morph has positioned the art this tick) so the
-        // clamp wins for the frame.
-        ArtMorphController.shared.contain(inside: rect, inset: GlassMorph.containerRim)
+        // clamp wins for the frame. No tick overlay under the native flight,
+        // so there is nothing to contain.
+        if !nativeFlight {
+            ArtMorphController.shared.contain(inside: rect, inset: GlassMorph.containerRim)
+        }
         // GLASS (window space) AND CROP (strip space), each in the space that
         // belongs to it. The glass sits in a static window-level container, so
         // its placement is a plain conversion with no moving coordinate frame
@@ -1941,11 +2024,17 @@ final class SharedGlassController {
         // `sheetTop` / `sheetH` / `sheetBottom` every tick, and the field was
         // `sheetTop + 2 × barH`.
         let maxRadius = max(min(glassBox.height, glassBox.width) / 2, 0.5)
-        effectView?.frame = glassBox
-        effectView?.layer.cornerRadius = min(radius, maxRadius)
+        // Native flight: the glass frame rides the framework animator (see
+        // NativeMorphDriver) — skip the tick's hand-writes and rim tail.
+        if !nativeFlight {
+            effectView?.frame = glassBox
+            effectView?.layer.cornerRadius = min(radius, maxRadius)
+        }
         // ROUND 42 rim: bottom edge of the glass box, inset past the corner
         // curve so it never pokes out; visible only while the box is formed.
-        if let rim = cutoffRim {
+        // Stood down with the rest of the native flight (it is the tail's
+        // outline — the tail doesn't run there).
+        if !nativeFlight, let rim = cutoffRim {
             let r = min(radius, maxRadius)
             rim.frame = CGRect(x: glassBox.minX + r * 0.7, y: glassBox.maxY - 1,
                                width: max(glassBox.width - r * 1.4, 0), height: 1)
