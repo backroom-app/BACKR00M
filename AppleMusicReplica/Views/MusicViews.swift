@@ -314,7 +314,7 @@ struct BackendSettingsView: View {
     @ObservedObject private var spotify = SpotifySettings.shared
     @ObservedObject private var spotifyClient = SpotifyClient.shared
     @ObservedObject private var mod = ModSettings.shared
-    @ObservedObject private var modelStore = StemModelStore.shared
+
 
     @State private var username = ""
     @State private var password = ""
@@ -323,6 +323,7 @@ struct BackendSettingsView: View {
 
     @ObservedObject private var library = MediaLibrary.shared
     @State private var missingTracks: [MediaItem] = []
+    @State private var expandedArtworkAlbum: String?
     @State private var confirmRegenerate = false
     @State private var databaseMessage: String?
     @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
@@ -342,8 +343,6 @@ struct BackendSettingsView: View {
                 } footer: {
                     Text("Saved automatically and kept across launches. Get them at last.fm/api/account.")
                 }
-
-                databaseSection
 
                 spotifySection
 
@@ -376,12 +375,16 @@ struct BackendSettingsView: View {
                         }
                     }
                 }
+
+                databaseSection
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                    }
                 }
             }
             .alert("Last.fm", isPresented: Binding(
@@ -407,41 +410,35 @@ struct BackendSettingsView: View {
                 Text(databaseMessage ?? "")
             }
             .task {
-                missingTracks = DatabaseStore.missingTracks()
+                // Don't snapshot the missing list mid-scan: every file reads
+                // as missing until the scan lands. It recomputes below.
+                if !library.isScanning {
+                    missingTracks = DatabaseStore.missingTracks()
+                }
                 reloadArtworkOptions()
+            }
+            .onChange(of: library.isScanning) { _, scanning in
+                if !scanning {
+                    missingTracks = DatabaseStore.missingTracks()
+                    reloadArtworkOptions()
+                }
             }
         }
         .preferredColorScheme(.dark)
     }
 
-    // MARK: - Mod Settings → Karaoke (the spoti.pw feature hub)
+    // MARK: - Mod Settings
 
-    /// The feature switches the owner asked for, in one place: karaoke
-    /// (on-device vocal separation), spatial voice, lock-screen lyrics,
-    /// artist logos — plus the model download and stem-cache management.
+    /// The feature switches the owner asked for, in one place:
+    /// lock-screen lyrics, artist logos, animated-cover pin — plus the
+    /// stem-cache management.
     private var modSettingsSection: some View {
         Section {
             // OWNER REQUEST: every switch carries a one-line description of
             // what it actually does, so the section is self-documenting.
             VStack(alignment: .leading, spacing: 3) {
-                Toggle("Karaoke", isOn: $mod.karaokeEnabled)
-                settingDescription("Split the playing song into vocals + instruments on this phone. Adds the mic button to the lyrics pane — works only on downloaded files.")
-            }
-            if mod.karaokeEnabled {
-                Picker("Separation", selection: $mod.karaokeTier) {
-                    Text("Basic (built-in)").tag("dsp")
-                    Text("AI model").tag("model")
-                }
-                .disabled(!StemModelStore.isConfigured && mod.karaokeTier == "model")
-                modelRow
-                VStack(alignment: .leading, spacing: 3) {
-                    Toggle("Spatial voice", isOn: $mod.spatialVoice)
-                    settingDescription("With AirPods, the vocals stay pinned in front of you while the instruments spread all around — turn your head and the voice stays put.")
-                }
-                VStack(alignment: .leading, spacing: 3) {
-                    Toggle("Lock-screen lyrics", isOn: $mod.lockScreenLyrics)
-                    settingDescription("The current lyric line (and the next one) render onto the lock screen in place of the album art, switching as the song plays.")
-                }
+                Toggle("Lock-screen lyrics", isOn: $mod.lockScreenLyrics)
+                settingDescription("The current lyric line (and the next one) render onto the lock screen in place of the album art, switching as the song plays.")
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Artist logos", isOn: $mod.artistLogos)
@@ -450,11 +447,14 @@ struct BackendSettingsView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Keep one animated cover", isOn: $mod.pinAnimatedArtwork)
                 settingDescription("Locks the animated lock-screen artwork to one album — other songs keep playing under it instead of swapping it out.")
+                if mod.pinAnimatedArtwork {
+                    pinnedCoverRow
+                }
             }
         } header: {
             Text("Mod Settings")
         } footer: {
-            Text("Karaoke separates vocals on-device — no audio ever leaves the phone. Basic separation works offline on any downloaded file; the AI model is a one-time ~470 MB download.")
+            Text("Lyrics resolve from free providers — no accounts needed.")
         }
     }
 
@@ -466,53 +466,35 @@ struct BackendSettingsView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Pin picker: which song's animated cover the lock screen keeps.
+    /// Nothing chosen = per-track behavior (no default pin).
     @ViewBuilder
-    private var modelRow: some View {
-        if !StemModelStore.isConfigured {
-            Text("AI model: not yet available — Basic separation is active.")
+    private var pinnedCoverRow: some View {
+        if let label = mod.pinnedArtworkLabel {
+            HStack {
+                Text("Pinned: \(label)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer()
+                Button("Clear") { mod.pinnedArtworkTrack = nil }
+                    .font(.footnote)
+            }
+        } else {
+            Text("No cover chosen — each song shows its own (or none).")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-        } else {
-            switch modelStore.state {
-            case .notDownloaded:
-                Button("Download AI model (about 470 MB)") { modelStore.startDownload() }
-            case .downloading(let progress):
-                HStack(spacing: 10) {
-                    ProgressView(value: progress) { Text("\(Int(progress * 100))%") }
-                    Button("Cancel") { modelStore.cancelDownload() }
-                        .foregroundStyle(.red)
-                }
-            case .ready:
-                HStack {
-                    Label("AI model installed", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                    Spacer()
-                    Text(ByteCountFormatter.string(fromByteCount: modelStore.diskBytes, countStyle: .file))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    Button("Delete", role: .destructive) { modelStore.deleteModel() }
-                }
-            case .failed(let reason):
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Download failed: \(reason)")
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
-                    Button("Retry") { modelStore.startDownload() }
-                }
-            }
-            if StemSeparator.diskBytes > 0 {
-                HStack {
-                    Text("Separated stems")
-                    Spacer()
-                    Text(ByteCountFormatter.string(fromByteCount: StemSeparator.diskBytes, countStyle: .file))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    Button("Clear", role: .destructive) {
-                        try? FileManager.default.removeItem(at: StemSeparator.stemsDirectory)
-                    }
-                }
+        }
+        Button("Use current song") {
+            guard let current = MusicBackend.shared.player.currentTrack else { return }
+            mod.pinnedArtworkTrack = current
+            Task {
+                await AnimatedArtworkService.shared.prepare(for: current)
+                MusicBackend.shared.player.republishNowPlaying()
             }
         }
+        .font(.footnote)
+        .disabled(MusicBackend.shared.player.currentTrack == nil)
     }
 
     // MARK: - Spotify search ranking
@@ -556,25 +538,45 @@ struct BackendSettingsView: View {
     // MARK: - Album artwork pickers
 
     /// Albums with several covers (multiple discs, or one disc with several
-    /// observed covers) get a picker row. Only shown when there's a choice.
+    /// observed covers) expand inline: tap the row, pick covers under it.
+    /// Only shown when there's a choice. Everything applies instantly.
     private var artworkSection: some View {
         Group {
             if !artworkAlbums.isEmpty {
                 Section {
                     ForEach(artworkAlbums) { album in
-                        NavigationLink {
-                            AlbumArtworkPickerView(album: album)
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(album.title)
-                                        .foregroundStyle(.white)
-                                        .lineLimit(1)
-                                    Text(artworkSubtitle(album))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Button {
+                                withAnimation {
+                                    expandedArtworkAlbum =
+                                        (expandedArtworkAlbum == album.key) ? nil : album.key
                                 }
-                                Spacer(minLength: 4)
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(album.title)
+                                            .foregroundStyle(.white)
+                                            .lineLimit(1)
+                                        Text(artworkSubtitle(album))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer(minLength: 4)
+                                    Image(systemName: "chevron.down")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                        .rotationEffect(.degrees(expandedArtworkAlbum == album.key ? 180 : 0))
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            if expandedArtworkAlbum == album.key {
+                                AlbumArtworkEditor(
+                                    albumKey: album.key,
+                                    album: album,
+                                    onChanged: { reloadArtworkOptions() }
+                                )
+                                .padding(.top, 10)
                             }
                         }
                     }
@@ -612,8 +614,15 @@ struct BackendSettingsView: View {
                     Text("Scanning files…")
                         .foregroundStyle(.secondary)
                 }
-            }
-            if missingTracks.isEmpty {
+                // While the first scan is still running, every file looks
+                // "missing" — say so instead of flashing the whole library
+                // orange. The real missing list lands when the scan ends.
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Reloading songs…")
+                        .foregroundStyle(.secondary)
+                }
+            } else if missingTracks.isEmpty {
                 Label("No missing songs", systemImage: "checkmark.circle")
                     .foregroundStyle(.secondary)
             } else {
@@ -717,38 +726,44 @@ struct BackendSettingsView: View {
 /// use. Unassigned discs keep the cover most of their songs carry (set at
 /// scan time). Every change re-points the affected disc's rows and refreshes
 /// the library, so the grid/header/Now Playing update immediately.
-private struct AlbumArtworkPickerView: View {
+/// The inline per-album cover editor (expanded inside the artwork
+/// section — no pushed view). Same pickers the old sheet had: display
+/// disc + per-disc cover grids. Everything applies instantly.
+private struct AlbumArtworkEditor: View {
     private let albumKey: String
     @State private var album: ArtworkStore.AlbumArtworkOptions
     @ObservedObject private var library = MediaLibrary.shared
+    var onChanged: () -> Void = {}
 
-    init(album: ArtworkStore.AlbumArtworkOptions) {
-        albumKey = album.key
+    init(albumKey: String, album: ArtworkStore.AlbumArtworkOptions,
+         onChanged: @escaping () -> Void = {}) {
+        self.albumKey = albumKey
         _album = State(initialValue: album)
+        self.onChanged = onChanged
     }
 
     var body: some View {
-        Form {
+        VStack(alignment: .leading, spacing: 10) {
             if album.discs.count > 1 {
-                Section {
-                    Picker("Show in album view", selection: Binding(
-                        get: { album.albumViewDisc },
-                        set: { disc in
-                            ArtworkStore.setAlbumViewDisc(albumKey: albumKey, disc: disc)
-                            refresh()
-                        }
-                    )) {
-                        ForEach(album.discs, id: \.disc) { disc in
-                            Text("Disc \(disc.disc)").tag(disc.disc)
-                        }
+                Picker("Show in album view", selection: Binding(
+                    get: { album.albumViewDisc },
+                    set: { disc in
+                        ArtworkStore.setAlbumViewDisc(albumKey: albumKey, disc: disc)
+                        refresh()
                     }
-                } footer: {
-                    Text("The Library grid and album header use this disc's cover. Now Playing keeps each disc's own cover.")
+                )) {
+                    ForEach(album.discs, id: \.disc) { disc in
+                        Text("Disc \(disc.disc)").tag(disc.disc)
+                    }
                 }
+                .pickerStyle(.segmented)
             }
 
             ForEach(album.discs.filter { $0.options.count > 1 }, id: \.disc) { disc in
-                Section {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Disc \(disc.disc)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                     coverChoices(for: disc)
                     if disc.assignedContentID != nil {
                         Button {
@@ -756,14 +771,11 @@ private struct AlbumArtworkPickerView: View {
                         } label: {
                             Label("Use automatic (most common)", systemImage: "wand.and.stars")
                         }
+                        .font(.footnote)
                     }
-                } header: {
-                    Text("Disc \(disc.disc) covers")
                 }
             }
         }
-        .navigationTitle(album.title)
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder
@@ -813,6 +825,7 @@ private struct AlbumArtworkPickerView: View {
         Task { @MainActor in
             await library.refresh()
             reload()
+            onChanged()
         }
     }
 

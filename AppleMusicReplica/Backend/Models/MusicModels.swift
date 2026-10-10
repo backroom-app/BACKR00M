@@ -71,14 +71,14 @@ enum TrackSource: Hashable, Sendable, Codable {
 /// into these — sometimes further than words, down to syllables — and carry the
 /// whitespace that followed each token, so joining a line's words reproduces the
 /// line exactly and the pane can light them up one at a time.
-struct LyricWord: Identifiable, Hashable, Sendable {
+struct LyricWord: Identifiable, Hashable, Sendable, Codable {
     let id = UUID()
     let start: TimeInterval
     let end: TimeInterval
     let text: String
 }
 
-struct LyricLine: Identifiable, Hashable, Sendable {
+struct LyricLine: Identifiable, Hashable, Sendable, Codable {
     let id = UUID()
     /// `nil` = unsynced (static) line, e.g. embedded plain-text lyrics.
     let time: TimeInterval?
@@ -90,14 +90,23 @@ struct LyricLine: Identifiable, Hashable, Sendable {
     /// parsers — lyrics render first, meanings arrive later and are stamped
     /// onto the resolved lines. `nil` = unannotated line (tap still seeks).
     var meaning: String? = nil
+    /// Auto-translation for this line (QQ's `trans` payload), aligned 1:1
+    /// with the lyric lines when the counts match. Shown under the line.
+    var translation: String? = nil
 }
 
-struct Lyrics: Hashable, Sendable {
+struct Lyrics: Hashable, Sendable, Codable {
     let lines: [LyricLine]
     var isSynced: Bool { lines.contains { $0.time != nil } }
     /// Word-level timing is a different experience from line-level: the pane can
     /// fill each line as it's sung instead of blinking whole lines.
     var isWordSynced: Bool { lines.contains { !$0.words.isEmpty } }
+    /// Which provider answered ("Unison", "QQ Music", "LRCLIB", "File").
+    /// Empty for legacy/test values. Set by LyricsService on resolve.
+    var source: String = ""
+    /// Sibling providers whose text is near-identical (grouped, see
+    /// LyricsService.groupCandidates) — "QQ Music • LRCLIB" style credit.
+    var altSources: [String] = []
 }
 
 // MARK: - Last.fm

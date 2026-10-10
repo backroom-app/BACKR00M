@@ -1,71 +1,53 @@
 import XCTest
 @testable import AppleMusicReplica
 
-/// The spoti.pw feature set's pure logic:
-/// - the mic-slider → gain mapping (20% karaoke floor, original detent,
-///   vocals-only fade),
-/// - the lock-screen active-line rule,
-/// - the artist-logo page-JSON parser (fixture taken live from Taylor
-///   Swift's artist page — the same JSON the scrape sees).
+/// The lock-screen active-line rule, the artist-logo page-JSON parser,
+/// and the lyric version similarity grouping.
 final class KaraokeAndLockScreenTests: XCTestCase {
 
-    // MARK: KaraokeGainMapping
+    // MARK: Lyric similarity grouping
 
-    func testFloorAtBottomIs20Percent() {
-        let gains = KaraokeGainMapping.gains(slider: -1)
-        XCTAssertEqual(gains.vocalGain, 0.2, accuracy: 0.001) // spec: "from 20% to 100%"
-        XCTAssertEqual(gains.instrumentGain, 1.0, accuracy: 0.001)
+    private func sheet(_ texts: String...) -> Lyrics {
+        Lyrics(lines: texts.enumerated().map { i, text in
+            LyricLine(time: Double(i) * 5, text: text)
+        })
     }
 
-    func testMiddleIsOriginalSong() {
-        let gains = KaraokeGainMapping.gains(slider: 0)
-        XCTAssertEqual(gains.vocalGain, 1.0, accuracy: 0.001)
-        XCTAssertEqual(gains.instrumentGain, 1.0, accuracy: 0.001)
+    func testIdenticalSheetsMerge() {
+        var a = sheet("hello", "world")
+        a.source = "QQ Music"
+        var b = sheet("hello", "world")
+        b.source = "LRCLIB"
+        let grouped = LyricsService.groupCandidates([a, b])
+        XCTAssertEqual(grouped.count, 1)
+        XCTAssertEqual(grouped[0].source, "QQ Music")
+        XCTAssertEqual(grouped[0].altSources, ["LRCLIB"])
     }
 
-    func testDetentSnapsToOriginal() {
-        // Inside the detent the slider reads as the original song.
-        XCTAssertEqual(KaraokeGainMapping.snapped(value: 0.05), 0)
-        XCTAssertEqual(KaraokeGainMapping.snapped(value: -0.07), 0)
-        XCTAssertEqual(KaraokeGainMapping.gains(slider: 0.05).vocalGain, 1.0, accuracy: 0.001)
-        XCTAssertEqual(KaraokeGainMapping.gains(slider: -0.05).instrumentGain, 1.0, accuracy: 0.001)
-        // Outside the detent nothing snaps.
-        XCTAssertEqual(KaraokeGainMapping.snapped(value: 0.2), 0.2)
+
+    func testDifferentSheetsStaySeparate() {
+        var a = sheet("hello darkness my old friend", "ive come to talk with you again")
+        a.source = "QQ Music"
+        var b = sheet("completely unrelated words here", "nothing in common at all")
+        b.source = "LRCLIB"
+        let grouped = LyricsService.groupCandidates([a, b])
+        XCTAssertEqual(grouped.count, 2)
     }
 
-    func testTopIsVocalsOnly() {
-        let gains = KaraokeGainMapping.gains(slider: 1)
-        XCTAssertEqual(gains.vocalGain, 1.0, accuracy: 0.001)
-        XCTAssertEqual(gains.instrumentGain, 0.0, accuracy: 0.001) // "only the voice is left"
+
+    func testSimilarityIgnoresCaseAndPunctuation() {
+        let a = sheet("Hello, World!")
+        let b = sheet("hello world")
+        XCTAssertEqual(LyricsService.lyricSimilarity(a, b), 1.0, accuracy: 0.001)
     }
 
-    func testMonotonicBelowMiddle() {
-        var previous = KaraokeGainMapping.gains(slider: -1).vocalGain
-        for t in stride(from: -0.9, through: 0.0, by: 0.1) {
-            let current = KaraokeGainMapping.gains(slider: t).vocalGain
-            XCTAssertGreaterThanOrEqual(current, previous - 0.0001,
-                                        "vocal gain must rise toward the middle")
-            previous = current
-        }
-    }
 
-    func testMonotonicAboveMiddle() {
-        var previous = KaraokeGainMapping.gains(slider: 0).instrumentGain
-        for t in stride(from: 0.1, through: 1.0, by: 0.1) {
-            let current = KaraokeGainMapping.gains(slider: t).instrumentGain
-            XCTAssertLessThanOrEqual(current, previous + 0.0001,
-                                     "instrument gain must fade toward vocals-only")
-            previous = current
-        }
-    }
-
-    func testClampsOutOfRange() {
-        XCTAssertEqual(KaraokeGainMapping.gains(slider: -5).vocalGain,
-                       KaraokeGainMapping.gains(slider: -1).vocalGain, accuracy: 0.001)
-        XCTAssertEqual(KaraokeGainMapping.gains(slider: 5).instrumentGain, 0, accuracy: 0.001)
+    func testEmptySheetsNeverMatch() {
+        XCTAssertEqual(LyricsService.lyricSimilarity(Lyrics(lines: []), Lyrics(lines: [])), 0)
     }
 
     // MARK: Lock-screen active-line selection
+
 
     private func lyric(_ t: Double?, _ text: String) -> LyricLine {
         LyricLine(time: t, text: text)

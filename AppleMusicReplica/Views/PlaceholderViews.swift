@@ -3,7 +3,10 @@ import SwiftUI
 // Rebuilt from the Library tab trace (~/Downloads/Untitled.zip, 1170x2532 px
 // @3x = 390x844 pt; pt = px / 3). System navigation bar (large title =
 // the trace's "Libary Title (toolbar, default leading)" box); trailing
-// ellipsis (plain, no circle) + profile are standard toolbar buttons. All five
+// ellipsis (plain, no circle). Profile picture removed — it opened the
+// same Settings as the ellipsis. All tabs share this chrome (leading
+// 34-bold title + trailing ellipsis); Search keeps its own search-drawer
+// chrome per the trace instead.
 // nav-row icons share ONE symbol size (22pt, fitted to their ~66px trace boxes)
 // and are red; labels are white and left-aligned at x≈62pt (trace x=184-187px);
 // each touch target is a 44pt square centered on the glyph.
@@ -104,22 +107,6 @@ struct LibraryView: View {
                     Button { showSettings = true } label: {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 17, weight: .semibold))
-                            .frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.white)
-                    .opacity(headerHidden ? 0 : 1)
-                    .animation(
-                        .easeOut(duration: fadeSeconds),
-                        value: headerHidden
-                    )
-                }
-                .sharedBackgroundVisibility(
-                    barHidden ? .hidden : .visible
-                )
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showSettings = true } label: {
-                        Image(systemName: "person.crop.circle")
                             .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.plain)
@@ -396,10 +383,33 @@ struct HomeView: View {
 }
 
 struct RadioView: View {
+    @State private var showSettings = false
+
     var body: some View {
         NavigationStack {
             Color.black.ignoresSafeArea()
-                .navigationTitle("Radio")
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Text("Radio")
+                            .font(.system(size: 34, weight: .bold))
+                            .foregroundStyle(.white)
+                            .fixedSize()
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { showSettings = true } label: {
+                            Image(systemName: "ellipsis")
+                                .font(.system(size: 17, weight: .semibold))
+                                .frame(width: 44, height: 44)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.white)
+                    }
+                }
+                .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+                .sheet(isPresented: $showSettings) {
+                    BackendSettingsView()
+                }
         }
     }
 }

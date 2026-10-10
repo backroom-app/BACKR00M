@@ -306,7 +306,8 @@ struct AlbumDetailView: View {
             Text(album.artists)
                 .font(.system(size: 20))
                 .foregroundStyle(Palette.secondaryText)
-                .frame(height: 14.67, alignment: .top)
+                .lineLimit(3)
+                .frame(minHeight: 14.67, maxHeight: 44, alignment: .top)
                 .padding(.top, 14.0)
 
             // gap artists box bottom(441) -> metadata box top(452.67) = 11.67,

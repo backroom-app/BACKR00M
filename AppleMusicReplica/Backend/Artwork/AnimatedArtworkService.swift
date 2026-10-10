@@ -47,16 +47,22 @@ final class AnimatedArtworkService {
     // MARK: - Cache for the coordinator
 
     /// Synchronous provider hook: the cached object for `track`, else nil.
-    /// Owner request: one motion cover, ALWAYS visible. When true, the last
-    /// resolved animated artwork keeps serving for every track (and across
-    /// launches via the motion-cache file) instead of being swapped per
-    /// track. `false` = the stock per-track behavior.
+    /// Pin mode with an owner-chosen track: every track gets the chosen
+    /// cover. Pin mode with NO choice behaves per-track (nothing is ever
+    /// pinned by default — a random first resolution must not stick).
     private var pinnedArtwork: (key: String, artwork: MPMediaItemAnimatedArtwork)?
     private var pinEnabled: Bool { ModSettings.shared.pinAnimatedArtwork }
+    /// The track whose art we actually resolve/serve: the owner's pinned
+    /// choice when pinning is on, else the playing track.
+    private var effectiveTrackOverride: MediaItem? {
+        pinEnabled ? ModSettings.shared.pinnedArtworkTrack : nil
+    }
 
     func cachedArtwork(for track: MediaItem) -> MPMediaItemAnimatedArtwork? {
-        // Pin gate first: while pinned, ANY track gets the kept artwork.
-        if pinEnabled, let pinned = pinnedArtwork { return pinned.artwork }
+        // Pin gate first: while a choice is pinned, ANY track gets it.
+        if pinEnabled, ModSettings.shared.pinnedArtworkTrack != nil, let pinned = pinnedArtwork {
+            return pinned.artwork
+        }
         return artworkKey == track.id ? artwork : nil
     }
 
@@ -65,20 +71,21 @@ final class AnimatedArtworkService {
     func prepare(for track: MediaItem) async {
         guard PlaybackCoordinator.preferredAnimatedArtworkKey != nil else { return }
         await Self.pruneStaleEntriesIfNeeded()
+        // Pin with a choice: resolve the CHOSEN track, not the playing one.
+        let target = effectiveTrackOverride ?? track
         if preparing {
             pendingTrack = track
             return
         }
         // No cover at all → nothing to animate, clear stale art.
-        guard track.artworkURL != nil else {
+        guard target.artworkURL != nil else {
             clear()
             return
         }
-        // Pin mode: nothing past this point may touch the live artwork —
-        // the kept cover must survive track changes AND failed resolutions.
-        // (Discovery still runs below so the FIRST pin can be filled in.)
-        if pinEnabled, pinnedArtwork != nil { return }
-        if track.id == artworkKey, artwork != nil { return }
+        // Pin mode with a choice: nothing past this point may touch the
+        // live artwork except a re-resolution of the choice itself.
+        if pinEnabled, effectiveTrackOverride != nil, pinnedArtwork != nil { return }
+        if target.id == artworkKey, artwork != nil { return }
         preparing = true
         defer {
             preparing = false
@@ -93,8 +100,8 @@ final class AnimatedArtworkService {
             Self.log.info("no artwork module available")
             return
         }
-        guard let albumID = await resolveAppleAlbumID(for: track) else {
-            Self.log.info("no Apple album for \"\(track.title, privacy: .public)\"")
+        guard let albumID = await resolveAppleAlbumID(for: target) else {
+            Self.log.info("no Apple album for \"\(target.title, privacy: .public)\"")
             return
         }
 
@@ -113,7 +120,7 @@ final class AnimatedArtworkService {
             return
         }
 
-        let preview = await ArtworkLoader.uiImage(from: track.artworkURL)
+        let preview = await ArtworkLoader.uiImage(from: target.artworkURL)
         guard let local = await Self.localizeVideo(remoteVideo,
                                                    aspect: aspect,
                                                    name: "\(albumID)_\(type)") else {
@@ -121,7 +128,7 @@ final class AnimatedArtworkService {
             return
         }
         Self.log.info("ready: album \(albumID) \(type) -> \(local.lastPathComponent, privacy: .public)")
-        artworkKey = track.id
+        artworkKey = target.id
         previewImage = preview
         localVideoURL = local
         artwork = NowPlayingAnimatedArtwork.make(
@@ -129,10 +136,10 @@ final class AnimatedArtworkService {
             preview: preview,
             video: local
         )
-        // Pin fill-in: the first successfully resolved motion cover becomes
-        // the permanent one (survives relaunches via the motion-cache file).
-        if pinEnabled, pinnedArtwork == nil, let resolved = artwork {
-            pinnedArtwork = (key: track.id, artwork: resolved)
+        // Pin fill-in: the resolved CHOICE becomes the permanent cover.
+        // With no choice set, nothing sticks (per-track behavior).
+        if pinEnabled, effectiveTrackOverride != nil, pinnedArtwork == nil, let resolved = artwork {
+            pinnedArtwork = (key: target.id, artwork: resolved)
         }
     }
 
@@ -189,15 +196,23 @@ final class AnimatedArtworkService {
             guard let results = json?["results"] as? [[String: Any]], !results.isEmpty else {
                 return nil
             }
-            // Prefer a result whose album name matches exactly; otherwise the
-            // first (iTunes ranks by relevance).
-            var id: String?
-            if let album = track.albumTitle?.lowercased() {
-                id = results.first {
-                    ($0["collectionName"] as? String)?.lowercased() == album
-                }?["collectionId"].map { "\($0)" }
+            // Exact album match ONLY — never fall back to the first result.
+            // Local/unreleased tracks (no Apple album) share titles with
+            // strangers' records; the old first-result fallback pinned some
+            // random artist's motion cover onto our track and cached it.
+            // No match = nil = the static cover (correct behavior).
+            guard let album = track.albumTitle?.lowercased(), !album.isEmpty else {
+                return nil
             }
-            id = id ?? results.first?["collectionId"].map { "\($0)" }
+            let artist = track.artistName.lowercased()
+            let id = results.first {
+                guard ($0["collectionName"] as? String)?.lowercased() == album else {
+                    return false
+                }
+                guard let names = $0["artistName"] as? String else { return true }
+                let hit = names.lowercased()
+                return hit.contains(artist) || artist.contains(hit)
+            }?["collectionId"].map { "\($0)" }
             if let id {
                 appleAlbumCache[term] = id
                 return id

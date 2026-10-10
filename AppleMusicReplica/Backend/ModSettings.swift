@@ -13,25 +13,12 @@ final class ModSettings: ObservableObject {
     static let shared = ModSettings()
 
     private enum Key {
-        static let karaoke = "AMRModKaraokeEnabled"
-        static let spatialVoice = "AMRModSpatialVoice"
         static let lockScreenLyrics = "AMRModLockScreenLyrics"
         static let artistLogos = "AMRModArtistLogos"
-        static let karaokeTier = "AMRModKaraokeTier" // "dsp" | "model"
         static let pinAnimatedArtwork = "AMRModPinAnimatedArtwork"
+        static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
     }
 
-    /// Master gate for stem playback. Off = the untouched AVPlayer path
-    /// (this is the A/B boundary for the audio engine — nothing behind the
-    /// recorded verdicts is reachable while this is off).
-    @Published var karaokeEnabled: Bool {
-        didSet { defaults.set(karaokeEnabled, forKey: Key.karaoke) }
-    }
-    /// Sing: instruments around the listener, voice pinned front-center
-    /// (StemMixer's AVAudioEnvironmentNode routing). Needs karaoke + stems.
-    @Published var spatialVoice: Bool {
-        didSet { defaults.set(spatialVoice, forKey: Key.spatialVoice) }
-    }
     /// Current lyric line as lock-screen animated artwork.
     @Published var lockScreenLyrics: Bool {
         didSet { defaults.set(lockScreenLyrics, forKey: Key.lockScreenLyrics) }
@@ -40,30 +27,40 @@ final class ModSettings: ObservableObject {
     @Published var artistLogos: Bool {
         didSet { defaults.set(artistLogos, forKey: Key.artistLogos) }
     }
-    /// Vocal separation tier: "dsp" = built-in STFT center-cancel (no
-    /// download), "model" = the ~470 MB CoreML separation model.
-    @Published var karaokeTier: String {
-        didSet { defaults.set(karaokeTier, forKey: Key.karaokeTier) }
-    }
     /// Keep ONE animated lock-screen artwork once resolved: other tracks
     /// never swap it out (and it survives relaunches via the motion cache).
-    /// Owner request — the Drake motion cover should always be visible.
+    /// Off by default — no pinned cover until the owner picks one.
     @Published var pinAnimatedArtwork: Bool {
         didSet { defaults.set(pinAnimatedArtwork, forKey: Key.pinAnimatedArtwork) }
+    }
+    /// The owner-chosen track whose animated cover shows on the lock screen
+    /// while pinning is on. Persisted as the track's JSON (MediaItem is
+    /// Codable) so the artwork pipeline can resolve it like any track.
+    /// Nil = nothing chosen = pinning behaves as off (per-track art).
+    @Published var pinnedArtworkTrack: MediaItem? {
+        didSet {
+            if let track = pinnedArtworkTrack,
+               let data = try? JSONEncoder().encode(track) {
+                defaults.set(data, forKey: Key.pinnedArtworkTrack)
+            } else {
+                defaults.removeObject(forKey: Key.pinnedArtworkTrack)
+            }
+        }
+    }
+    /// "Title — Artist" for the Settings row.
+    var pinnedArtworkLabel: String? {
+        guard let track = pinnedArtworkTrack else { return nil }
+        return "\(track.title) — \(track.artistName)"
     }
 
     private let defaults = UserDefaults.standard
 
     private init() {
-        karaokeEnabled = defaults.bool(forKey: Key.karaoke)
-        spatialVoice = defaults.bool(forKey: Key.spatialVoice)
         lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
         artistLogos = defaults.bool(forKey: Key.artistLogos)
-        let tier = defaults.string(forKey: Key.karaokeTier)
-        karaokeTier = (tier == "model") ? "model" : "dsp"
-        // Default ON: the owner asked for a persistent motion cover.
-        pinAnimatedArtwork = defaults.object(forKey: Key.pinAnimatedArtwork) == nil
-            ? true
-            : defaults.bool(forKey: Key.pinAnimatedArtwork)
+        // Default OFF: no pinned cover until the owner picks a track.
+        pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
+        pinnedArtworkTrack = defaults.data(forKey: Key.pinnedArtworkTrack)
+            .flatMap { try? JSONDecoder().decode(MediaItem.self, from: $0) }
     }
 }

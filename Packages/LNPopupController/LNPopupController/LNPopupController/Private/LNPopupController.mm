@@ -933,6 +933,9 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	// Our glass/blur/art follower is progress-mapped, so it follows any
 	// duration with no change. Drags are unaffected (finger owns that clock).
 	CGFloat animationDuration = (resolvedStyle == LNPopupInteractionStyleSnap ? 0.5 : 0.5) / 0.75;
+	// AMR: down faster than up (owner: ascent reads quicker). The close flight
+	// runs ~20% quicker than open.
+	if(state == LNPopupPresentationStateBarPresented) { animationDuration /= 1.25; }
 #if DEBUG
 	if(__LNEnableSlowTransitionsDebug())
 	{

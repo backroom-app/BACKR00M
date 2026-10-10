@@ -790,6 +790,11 @@ private struct LyricsPane: View {
 
     @State private var lyrics: Lyrics?
     @State private var loading = false
+    /// Distinct provider versions for the refresh button to cycle through
+    /// (grouped by LyricsService — near-identical sheets merged).
+    @State private var candidates: [Lyrics] = []
+    /// True while a refresh is resolving all providers.
+    @State private var refreshing = false
     @State private var atTop = true
     @State private var atBottom = false
     /// True while the finger is on the lyrics (or for a beat after it
@@ -799,9 +804,6 @@ private struct LyricsPane: View {
     /// The delayed scrollTo task (activeIndex follow). Cancelled whenever
     /// the user touches the pane.
     @State private var followTask: Task<Void, Never>?
-    /// Karaoke session (mic button + slider) — lives in the lyrics pane per
-    /// the Sing spec: "tap the microphone in the lyrics".
-    @ObservedObject private var karaoke = KaraokeController.shared
     /// The currently open Genius annotation: which line it hangs under and the
     /// meaning text. A struct (not the obvious tuple) so it is `Equatable` and
     /// can drive `.animation(value:)` — only one is ever open, `nil` = closed.
@@ -834,24 +836,15 @@ private struct LyricsPane: View {
             // word-fill effect speaks for itself.
             subheadRow(title: "Lyrics") {
                 HStack(spacing: 14) {
-                    micButton
+                    refreshButton
+                    starButton
                     backButton()
                 }
             }
             .padding(.top, 20.3)
 
-            // The karaoke panel slides in under the header when the mic is
-            // engaged (and collapses when it's toggled off).
-            if karaoke.state != .idle {
-                KaraokeSliderView(controller: karaoke)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 4)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-            }
-
             content
         }
-        .animation(.easeInOut(duration: 0.22), value: karaoke.state)
         // FIX(lyrics-tap): while the user is actually PANNING the lyrics, the
         // autoplay follow must stand down — otherwise the 60ms-delayed
         // scrollTo fired by an activeIndex tick DURING a drag instantly
@@ -878,24 +871,70 @@ private struct LyricsPane: View {
         .task(id: track?.id) { await load() }
     }
 
-    /// The Sing entry point: greyed with a reason when karaoke can't run
-    /// (streams, master switch off); accent-filled while a session is live.
-    private var micButton: some View {
+    /// Refresh: re-resolve every provider and show the next genuinely
+    /// DIFFERENT version (near-identical sheets were merged by the service,
+    /// so each tap is a new text, not the same words from another source).
+    /// The pick sticks for the session; star persists it across launches.
+    private var refreshButton: some View {
         Button {
-            karaoke.toggle(for: track)
+            guard let track else { return }
+            refreshing = true
+            Task {
+                let fresh = await LyricsService.candidates(for: track)
+                candidates = fresh
+                if let current = lyrics,
+                   let i = fresh.firstIndex(where: {
+                       LyricsService.lyricSimilarity($0, current) >= 0.9
+                   }) {
+                    let next = fresh[(i + 1) % fresh.count]
+                    lyrics = next
+                    LyricsService.adoptCandidate(next, for: track)
+                } else if let first = fresh.first {
+                    lyrics = first
+                    LyricsService.adoptCandidate(first, for: track)
+                }
+                refreshing = false
+            }
         } label: {
-            Image(systemName: karaoke.state == .active ? "microphone.fill" : "microphone")
+            Image(systemName: "arrow.clockwise")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(karaoke.isAvailable(for: track)
-                                 ? (karaoke.state == .active ? Color(hex: 0xFF003E) : .white)
-                                 : .white.opacity(0.3))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 21, alignment: .trailing)
+                .contentShape(Rectangle())
+                .opacity(refreshing ? 0.4 : 1.0)
+        }
+        .buttonStyle(.plain)
+        .disabled(track == nil || refreshing)
+        .accessibilityLabel("Try different lyrics")
+    }
+
+    /// Star: pin the on-screen sheet for this track forever (e.g. the
+    /// unreleased version's words over the released version's). Tap again
+    /// to unpin and let the provider chain decide.
+    private var starButton: some View {
+        Button {
+            guard let track, let shown = lyrics else { return }
+            if LyricsService.lyricOverride(for: track) != nil {
+                LyricsService.setLyricOverride(nil, for: track)
+                Task { lyrics = await LyricsService.lyrics(for: track) }
+            } else {
+                LyricsService.setLyricOverride(shown, for: track)
+            }
+        } label: {
+            Image(systemName: isStarred ? "star.fill" : "star")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(isStarred ? Color(hex: 0xFF003E) : .white)
                 .frame(width: 22, height: 21, alignment: .trailing)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(karaoke.state == .preparing || !karaoke.isAvailable(for: track))
-        .accessibilityLabel("Karaoke")
-        .accessibilityHint(karaoke.availabilityReason(for: track) ?? "Sing over this song")
+        .disabled(track == nil || lyrics == nil)
+        .accessibilityLabel(isStarred ? "Unpin these lyrics" : "Always use these lyrics")
+    }
+
+    private var isStarred: Bool {
+        guard let track else { return false }
+        return LyricsService.lyricOverride(for: track) != nil
     }
 
     @ViewBuilder
@@ -1002,16 +1041,26 @@ private struct LyricsPane: View {
                 onSeek(time)
             }
         } label: {
-            lineText(line, isActive: isActive)
-                // FIX(lyrics-size): matched to the real app screenshot
-                // ("Lyrics UI iOS 18.png", 1170x2532): cap ink 66px → ~31pt
-                // bold, line pitch ~110px → 36.7pt. Every line the same size —
-                // contrast comes from the accent fill + opacity only.
-                .font(.system(size: 30, weight: .bold))
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 2)
-                .contentShape(Rectangle())
+            VStack(alignment: .leading, spacing: 2) {
+                lineText(line, isActive: isActive)
+                    // FIX(lyrics-size): matched to the real app screenshot
+                    // ("Lyrics UI iOS 18.png", 1170x2532): cap ink 66px → ~31pt
+                    // bold, line pitch ~110px → 36.7pt. Every line the same size —
+                    // contrast comes from the accent fill + opacity only.
+                    .font(.system(size: 30, weight: .bold))
+                    .multilineTextAlignment(.leading)
+                // Auto-translation (QQ `trans`, aligned 1:1): a quiet line
+                // under the lyric, never tappable on its own.
+                if let translation = line.translation, !translation.isEmpty {
+                    Text(translation)
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(.white.opacity(isActive ? 0.75 : 0.4))
+                        .multilineTextAlignment(.leading)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 2)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(line.time == nil && line.meaning == nil)
@@ -1109,6 +1158,8 @@ private struct LyricsPane: View {
         }
         lyrics = nil
         selectedMeaning = nil
+        candidates = []
+        refreshing = false
         loading = true
         defer { loading = false }
         lyrics = await LyricsService.lyrics(for: track)
