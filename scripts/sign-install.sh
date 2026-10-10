@@ -13,7 +13,22 @@ SCHEME=AppleMusicReplica
 # repo (so it is never committed or backed up with the project).
 DD="$HOME/Library/Developer/Xcode/DerivedData/amr-device"
 CONFIG=${CONFIG:-Release}
-PROFILE="/Users/ab/Downloads/1 - 00008110-001604603645A01E.mobileprovision"
+# The profile has already moved once (Downloads -> Downloads/o/) and, because
+# the path was hardcoded, a successful build was thrown away at the signing
+# step. Resolve it from known locations, newest name first.
+PROFILE=""
+for c in \
+  "/Users/ab/Downloads/1 - 00008110-001604603645A01E.mobileprovision" \
+  "/Users/ab/Downloads/o/1 - 00008110-001604603645A01E.mobileprovision" \
+  /Users/ab/Downloads/o/1\ -\ *.mobileprovision \
+  /Users/ab/Downloads/1\ -\ *.mobileprovision
+do
+  if [ -f "$c" ]; then PROFILE="$c"; break; fi
+done
+if [ -z "$PROFILE" ]; then
+  echo "ERROR: provisioning profile not found; looked in ~/Downloads and ~/Downloads/o" >&2
+  exit 1
+fi
 IDENT=3BA3A9D0E92E56F982BA374B2DB9F459B07F8DCA   # iPhone Distribution: Ms Ruoyu Ma (MUMYA32UL3)
 DEVICE=FF21BA15-09C3-540F-83CC-702FA21B0F90      # Adam iphone (iPhone 13)
 # Do NOT hardcode the bundle id here. It must be the id of the app we actually
