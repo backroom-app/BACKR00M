@@ -13,22 +13,12 @@ SCHEME=AppleMusicReplica
 # repo (so it is never committed or backed up with the project).
 DD="$HOME/Library/Developer/Xcode/DerivedData/amr-device"
 CONFIG=${CONFIG:-Release}
-# The profile has already moved once (Downloads -> Downloads/o/) and, because
-# the path was hardcoded, a successful build was thrown away at the signing
-# step. Resolve it from known locations, newest name first.
-PROFILE=""
-for c in \
-  "/Users/ab/Downloads/1 - 00008110-001604603645A01E.mobileprovision" \
-  "/Users/ab/Downloads/o/1 - 00008110-001604603645A01E.mobileprovision" \
-  /Users/ab/Downloads/o/1\ -\ *.mobileprovision \
-  /Users/ab/Downloads/1\ -\ *.mobileprovision
-do
-  if [ -f "$c" ]; then PROFILE="$c"; break; fi
-done
-if [ -z "$PROFILE" ]; then
-  echo "ERROR: provisioning profile not found; looked in ~/Downloads and ~/Downloads/o" >&2
-  exit 1
-fi
+# Provisioning profiles are NOT resolved here any more: they are selected
+# further down by MATCHING THE BUILT BUNDLE ID (see `find_profile_for`).
+# An Ad Hoc profile names exactly one App ID, and a mismatched one installs
+# fine and then refuses to launch — so the path is the wrong thing to key on,
+# and it already moved once (Downloads -> Downloads/o/).
+PROFILE_DIRS="$HOME/Downloads/o $HOME/Downloads $HOME/Library/MobileDevice/Provisioning Profiles"
 IDENT=3BA3A9D0E92E56F982BA374B2DB9F459B07F8DCA   # iPhone Distribution: Ms Ruoyu Ma (MUMYA32UL3)
 DEVICE=FF21BA15-09C3-540F-83CC-702FA21B0F90      # Adam iphone (iPhone 13)
 # Do NOT hardcode the bundle id here. It must be the id of the app we actually
@@ -56,19 +46,55 @@ APP="$DD/Build/Products/${CONFIG}-iphoneos/AppleMusicReplica.app"
 
 # The bundle id we install is the one the build produced -- never a guess.
 BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+
+# --- provisioning profile: selected by bundle id, not by path -------------
+# `security cms -D` on a .mobileprovision gives the plist inside it; its
+# Entitlements/application-identifier is "<TEAM>.<bundle id>". Pick the
+# profile whose suffix is the bundle id we just built (or a wildcard).
+# NOTE: no `rm` anywhere below — deletions are guarded and block for 180s.
+PROFILE=""
+PROFILE_PLIST=$(mktemp)
+profile_app_id() {
+  security cms -D -i "$1" > "$PROFILE_PLIST" 2>/dev/null || return 1
+  /usr/libexec/PlistBuddy -c "Print :Entitlements:application-identifier" "$PROFILE_PLIST" 2>/dev/null || true
+}
+find_profile_for() {
+  local bundle="$1" dir f appid t newest="" newest_t=0
+  for dir in $PROFILE_DIRS; do
+    [ -d "$dir" ] || continue
+    for f in "$dir"/*.mobileprovision; do
+      [ -f "$f" ] || continue
+      appid=$(profile_app_id "$f") || continue
+      case "${appid#*.}" in "$bundle"|"*") ;; *) continue ;; esac
+      t=$(stat -f %m "$f" 2>/dev/null || echo 0)
+      if [ "$t" -gt "$newest_t" ]; then newest="$f"; newest_t="$t"; fi
+    done
+  done
+  [ -n "$newest" ] || return 1
+  PROFILE="$newest"
+}
+if ! find_profile_for "$BUNDLE"; then
+  echo "ERROR: no provisioning profile matches bundle id '$BUNDLE'." >&2
+  echo "       searched: $PROFILE_DIRS" >&2
+  echo "       profiles on this machine:" >&2
+  for dir in $PROFILE_DIRS; do
+    [ -d "$dir" ] || continue
+    for f in "$dir"/*.mobileprovision; do
+      [ -f "$f" ] || continue
+      printf '         %-46s -> %s\n' "$(basename "$f")" "$(profile_app_id "$f")" >&2
+    done
+  done
+  echo "       A profile names ONE App ID, so this id needs its own profile." >&2
+  exit 1
+fi
+echo "Using profile: $(basename "$PROFILE")  [$(profile_app_id "$PROFILE")]"
 # Decode the profile to a real file: PlistBuddy cannot read /dev/stdin reliably
 # (it reports "Error Reading File" and, under `set -e`, silently aborts the whole
 # install -- which is how a broken check once stopped the app being updated at
 # all). Nothing here is allowed to abort the install.
-PROFILE_PLIST=$(mktemp)
 security cms -D -i "$PROFILE" > "$PROFILE_PLIST" 2>/dev/null || true
 PROFILE_ID=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:application-identifier" \
   "$PROFILE_PLIST" 2>/dev/null || true)
-if [ -n "$PROFILE_ID" ] && [ "${PROFILE_ID#*.}" != "$BUNDLE" ]; then
-  echo "WARNING: bundle id '$BUNDLE' does not match the profile's" >&2
-  echo "         application-identifier '$PROFILE_ID'." >&2
-  echo "         The install will succeed but the app may not launch." >&2
-fi
 echo "Installing bundle id: $BUNDLE"
 
 WORK=$(mktemp -d)
