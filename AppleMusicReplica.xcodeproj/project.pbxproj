@@ -798,7 +798,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.snow3181.lion5881;
+				PRODUCT_BUNDLE_IDENTIFIER = music.test;
 				PRODUCT_NAME = AppleMusicReplica;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -830,7 +830,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.snow3181.lion5881;
+				PRODUCT_BUNDLE_IDENTIFIER = music.test;
 				PRODUCT_NAME = AppleMusicReplica;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
