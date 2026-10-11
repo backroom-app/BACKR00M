@@ -73,28 +73,66 @@ find_profile_for() {
   [ -n "$newest" ] || return 1
   PROFILE="$newest"
 }
-if ! find_profile_for "$BUNDLE"; then
-  echo "ERROR: no provisioning profile matches bundle id '$BUNDLE'." >&2
+# Resolution order:
+#   1. AMR_PROFILE_PATH          — explicit override
+#   2. a profile that COVERS this bundle id (or a wildcard, <TEAM>.*)
+#   3. the only profile on this machine, signed with ITS application-identifier
+#
+# Step 3 is what makes a one-cert sideload setup work. An Ad Hoc profile names
+# exactly one App ID, but what iOS validates is the signature's
+# `application-identifier` against the EMBEDDED PROFILE — it does not require
+# the App ID's suffix to equal the bundle id. Verified on this device
+# (2026-10-11): bundle id `music.test` signed with
+# `MUMYA32UL3.app.snow3181.lion5881` installs, launches, is granted its OWN
+# container, and leaves the sideloaded Spotify (which owns that App ID) alone.
+PROFILE_CANDIDATES=""
+for dir in $PROFILE_DIRS; do
+  [ -d "$dir" ] || continue
+  for f in "$dir"/*.mobileprovision; do
+    [ -f "$f" ] || continue
+    PROFILE_CANDIDATES="$PROFILE_CANDIDATES$f
+"
+  done
+done
+profile_count() { printf '%s' "$PROFILE_CANDIDATES" | grep -c . || true; }
+
+if [ -n "${AMR_PROFILE_PATH:-}" ]; then
+  [ -f "$AMR_PROFILE_PATH" ] || { echo "ERROR: AMR_PROFILE_PATH is not a file: $AMR_PROFILE_PATH" >&2; exit 1; }
+  PROFILE="$AMR_PROFILE_PATH"
+  echo "Using profile (forced): $(basename "$PROFILE")"
+elif find_profile_for "$BUNDLE"; then
+  : # matched by bundle id — nothing to warn about
+elif [ "$(profile_count)" = "1" ]; then
+  PROFILE=$(printf '%s' "$PROFILE_CANDIDATES" | head -1)
+  echo "NOTE: no profile covers bundle id '$BUNDLE'; using the only profile here"
+  echo "      and signing with ITS application-identifier. iOS checks the"
+  echo "      signature against the embedded profile, not the bundle id suffix"
+  echo "      (verified on device). The app still gets its own container and"
+  echo "      does not touch the app that owns that App ID."
+else
+  echo "ERROR: no provisioning profile covers bundle id '$BUNDLE'." >&2
   echo "       searched: $PROFILE_DIRS" >&2
   echo "       profiles on this machine:" >&2
-  for dir in $PROFILE_DIRS; do
-    [ -d "$dir" ] || continue
-    for f in "$dir"/*.mobileprovision; do
-      [ -f "$f" ] || continue
-      printf '         %-46s -> %s\n' "$(basename "$f")" "$(profile_app_id "$f")" >&2
-    done
-  done
-  echo "       A profile names ONE App ID, so this id needs its own profile." >&2
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    printf '         %-46s -> %s\n' "$(basename "$f")" "$(profile_app_id "$f")" >&2
+  done <<< "$PROFILE_CANDIDATES"
+  echo "       A profile names ONE App ID, so this id needs its own profile" >&2
+  echo "       (or a wildcard: <TEAM>.*), or set" >&2
+  echo "       AMR_PROFILE_PATH=/path/to/x.mobileprovision" >&2
   exit 1
 fi
-echo "Using profile: $(basename "$PROFILE")  [$(profile_app_id "$PROFILE")]"
-# Decode the profile to a real file: PlistBuddy cannot read /dev/stdin reliably
-# (it reports "Error Reading File" and, under `set -e`, silently aborts the whole
-# install -- which is how a broken check once stopped the app being updated at
-# all). Nothing here is allowed to abort the install.
-security cms -D -i "$PROFILE" > "$PROFILE_PLIST" 2>/dev/null || true
-PROFILE_ID=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:application-identifier" \
-  "$PROFILE_PLIST" 2>/dev/null || true)
+PROFILE_PLIST=$(mktemp)
+PROFILE_ID=$(profile_app_id "$PROFILE" || true)
+PROFILE_EXPIRY=$(/usr/libexec/PlistBuddy -c "Print :ExpirationDate" "$PROFILE_PLIST" 2>/dev/null || true)
+echo "Using profile:  $(basename "$PROFILE")"
+echo "      App ID:    ${PROFILE_ID:-<unknown>}"
+echo "      expires:   ${PROFILE_EXPIRY:-<unknown>}"
+if [ -n "${PROFILE_ID:-}" ] && [ "${PROFILE_ID#*.}" != "$BUNDLE" ] && [ "${PROFILE_ID#*.}" != "*" ]; then
+  echo "      WARNING:   that App ID does not match bundle id '$BUNDLE'."
+  echo "                 The app is signed with the profile's App ID, which is"
+  echo "                 what iOS validates; it gets its own container."
+fi
 echo "Installing bundle id: $BUNDLE"
 
 WORK=$(mktemp -d)
@@ -106,11 +144,17 @@ cp "$PROFILE_PLIST" "$WORK/profile.plist"
 TEAM=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.developer.team-identifier" "$WORK/profile.plist" 2>/dev/null \
   || /usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" "$WORK/profile.plist" 2>/dev/null \
   || true)
+
+# The signature's `application-identifier` must equal the embedded profile's —
+# that is what libmis compares at launch (not the bundle id; see the header
+# comment above). When the profile covers this bundle id the two are the same
+# string, so this is also correct for the ordinary case.
+APP_ID="${PROFILE_ID:-${TEAM}.${BUNDLE}}"
 cat > "$WORK/ent.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-	<key>application-identifier</key><string>${TEAM}.${BUNDLE}</string>
+	<key>application-identifier</key><string>${APP_ID}</string>
 	<key>com.apple.developer.team-identifier</key><string>${TEAM}</string>
 	<key>get-task-allow</key><false/>
 </dict></plist>
