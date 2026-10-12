@@ -41,6 +41,11 @@ final class MusicBackend: ObservableObject {
         // the lazy `player` property inside it would capture `self` mid-init.
         let coordinator = player
         player.animatedArtworkProvider = { track in
+            // Paused words freeze, but the wordless motion keeps its slot:
+            // only the LYRIC video is gated on playing (pause/resume
+            // already republish, so the freeze and the return are
+            // immediate). The motion fallback below serves either way.
+            let playing = coordinator.isPlaying
             // Lyrics win the animated slot when they exist: the video carries
             // BOTH the motion art (as its background) and the words.
             let lyrics = LyricLockScreenService.shared.syncedLyrics(for: track)
@@ -50,11 +55,22 @@ final class MusicBackend: ObservableObject {
             // background outranks it only once its master actually exists
             // (words over motion); until then the cover moves under nothing,
             // as it always did.
+            // Pause serves the frozen twin of the current line's clip: the
+            // slot stays video (fullscreen) with nothing moving. Play serves
+            // the live cut. A pause that lands before the twin bakes holds
+            // the live clip briefly, then swaps when it lands.
             if AnimatedArtworkService.shared.motionAssetURL(for: track) != nil,
                LyricVideoStore.shared.ownsAnimatedSlot(lyrics: lyrics),
-               let video = LyricVideoStore.shared.artwork(for: track,
-                                                           at: coordinator.currentTime,
-                                                           lyrics: lyrics) {
+               let video = playing
+                   ? LyricVideoStore.shared.artwork(for: track,
+                                                     at: coordinator.currentTime,
+                                                     lyrics: lyrics)
+                   : (LyricVideoStore.shared.heldArtwork(for: track,
+                                                          at: coordinator.currentTime,
+                                                          lyrics: lyrics)
+                       ?? LyricVideoStore.shared.artwork(for: track,
+                                                          at: coordinator.currentTime,
+                                                          lyrics: lyrics)) {
                 LyricLockScreenService.shared.noteProvider("video \(track.id)")
                 return video
             }
@@ -71,9 +87,16 @@ final class MusicBackend: ObservableObject {
                 // is backwards. With no animated key the system keeps drawing
                 // the static per-line artwork instead, which already has the
                 // words in it.
-                return LyricVideoStore.shared.artwork(for: track,
+                return playing
+                    ? LyricVideoStore.shared.artwork(for: track,
                                                       at: coordinator.currentTime,
                                                       lyrics: lyrics)
+                    : (LyricVideoStore.shared.heldArtwork(for: track,
+                                                           at: coordinator.currentTime,
+                                                           lyrics: lyrics)
+                        ?? LyricVideoStore.shared.artwork(for: track,
+                                                           at: coordinator.currentTime,
+                                                           lyrics: lyrics))
             }
             // Lyrics intended but not servable yet (fetch pending, first sheet
             // unsynced while candidates resolve, render running): HOLD the
