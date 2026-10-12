@@ -1,4 +1,0 @@
-module LNSwiftUIUtils {
-header "LNSwiftUIUtils-Swift.h"
-export *
-}

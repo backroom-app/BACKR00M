@@ -45,7 +45,7 @@ struct ITunesProvider: SearchProvider {
         let artwork = SearchHTTP.upsizedArtwork(
             entry.string("artworkUrl100"),
             scaleUpFrom: "100x100",
-            to: "600x600"
+            to: "1400x1400"
         )
 
         return MediaItem.catalog(
@@ -87,7 +87,7 @@ struct ITunesProvider: SearchProvider {
                 title: title,
                 artistName: entry.string("artistName") ?? "Unknown Artist",
                 artworkURL: SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"),
-                                                      scaleUpFrom: "100x100", to: "600x600"),
+                                                      scaleUpFrom: "100x100", to: "1400x1400"),
                 trackCount: entry.int("trackCount"),
                 year: entry.string("releaseDate").flatMap { Int($0.prefix(4)) },
                 isExplicit: entry.string("collectionExplicitness") == "explicit",
@@ -129,7 +129,7 @@ struct ITunesProvider: SearchProvider {
                 album: entry.string("collectionName") ?? album.title,
                 duration: entry.int("trackTimeMillis").map { TimeInterval($0) / 1000 },
                 artworkURL: SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"),
-                                                      scaleUpFrom: "100x100", to: "600x600")
+                                                      scaleUpFrom: "100x100", to: "1400x1400")
                     ?? album.artworkURL,
                 streamURL: streamURL,
                 genre: entry.string("primaryGenreName"),
@@ -173,7 +173,7 @@ struct ITunesProvider: SearchProvider {
                 album: entry.string("collectionName"),
                 duration: entry.int("trackTimeMillis").map { TimeInterval($0) / 1000 },
                 artworkURL: SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"),
-                                                      scaleUpFrom: "100x100", to: "600x600"),
+                                                      scaleUpFrom: "100x100", to: "1400x1400"),
                 streamURL: streamURL,
                 genre: entry.string("primaryGenreName"),
                 year: entry.string("releaseDate").flatMap { Int($0.prefix(4)) }
@@ -208,13 +208,37 @@ struct ITunesProvider: SearchProvider {
                 title: title,
                 artistName: entry.string("artistName") ?? "Unknown Artist",
                 artworkURL: SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"),
-                                                      scaleUpFrom: "100x100", to: "600x600"),
+                                                      scaleUpFrom: "100x100", to: "1400x1400"),
                 trackCount: entry.int("trackCount"),
                 year: entry.string("releaseDate").flatMap { Int($0.prefix(4)) },
                 isExplicit: entry.string("collectionExplicitness") == "explicit",
                 collectionType: entry.string("collectionType")
             )
         }
+    }
+
+    /// One music video by store id, ready to play.
+    ///
+    /// Apple's public lookup answers a music-video id with the **whole video**,
+    /// not a preview: `kind: music-video`, `previewUrl` on
+    /// `video-ssl.itunes.apple.com` as an m4v (1920w h264lc — measured 124 s on
+    /// `EVIL J0RDAN` and 174 s on `4 Tspoon`, where a song's preview is 30 s).
+    /// That makes a video row playable exactly like a song row, which is what
+    /// lets the app play videos in its own player instead of handing the user
+    /// to the Music app. `MediaItem.isMusicVideo` reads the host off the row.
+    static func musicVideo(id: String) async -> MediaItem? {
+        var components = URLComponents(string: "https://itunes.apple.com/lookup")!
+        components.queryItems = [
+            URLQueryItem(name: "id", value: id),
+            URLQueryItem(name: "entity", value: "musicVideo"),
+        ]
+        guard let url = components.url,
+              let payload = try? await SearchHTTP.jsonObject(url),
+              let root = payload as? [String: Any],
+              let results = root["results"] as? [[String: Any]] else { return nil }
+        // `item(from:)` already enforces the app's rule that a row with nothing
+        // to play is not a row at all, which for a video means no m4v → nil.
+        return results.compactMap(Self.item(from:)).first
     }
 
     func artistVideos(_ artistID: String) async throws -> [OnlineVideo] {
@@ -247,12 +271,33 @@ struct ITunesProvider: SearchProvider {
                 videoID: videoID,
                 title: title,
                 artworkURL: SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"),
-                                                      scaleUpFrom: "100x100", to: "600x600"),
+                                                      scaleUpFrom: "100x100", to: "1400x1400"),
                 year: entry.string("releaseDate").flatMap { Int($0.prefix(4)) },
                 url: entry.string("trackViewUrl").flatMap(URL.init(string:))
                     ?? entry.string("collectionViewUrl").flatMap(URL.init(string:))
             )
         }
+    }
+}
+
+/// Tapping a music video card plays it **in this app**.
+///
+/// The card used to be a `Link`, so a tap threw the user out to Apple Music.
+/// Apple's lookup serves the whole video (see `ITunesProvider.musicVideo(id:)`),
+/// so instead the id is resolved and handed to the ordinary player — whose
+/// now-playing art slot draws the frames, letterboxed on black.
+enum MusicVideoPlayer {
+    /// A card has no spinner, so a second tap while the first is still resolving
+    /// must not queue a second lookup.
+    @MainActor private static var isResolving = false
+
+    @MainActor
+    static func play(id: String?) async {
+        guard let id, !id.isEmpty, !isResolving else { return }
+        isResolving = true
+        defer { isResolving = false }
+        guard let item = await ITunesProvider.musicVideo(id: id) else { return }
+        try? await MusicBackend.shared.player.play(item, queue: [item])
     }
 }
 
@@ -312,6 +357,21 @@ struct AppleArtistPage: Sendable {
     /// artist has one. Plain mvod HLS — no auth, AVPlayer plays it direct.
     var headerVideoURL: URL? = nil
     var headerVideoPoster: URL? = nil
+    /// The site's own **page backdrop**, straight off the artist header in the
+    /// SSR payload: the panoramic hero image Apple paints behind the top of an
+    /// artist page (`wideArtwork` — measured 4320×2160 on Drake, Lil Uzi Vert
+    /// and The Weeknd, null on artists Apple has not shot wide), falling back to
+    /// the square artist image. The view uses this as the page's background, so
+    /// the app gets the backdrop the site shows instead of a black rectangle.
+    var backdropURL: URL? = nil
+    /// The colour Apple paints *under* that image — the header artwork's
+    /// `bgColor` (Drake `fafafa`, Lil Uzi Vert `8e9599`, Playboi Carti
+    /// `222222`). It is the page's base tone, and the reason a dark screenshot
+    /// of a light-palette artist still reads as that artist.
+    var backdropTintHex: String? = nil
+    /// `textColor1` — the colour the site draws the artist's name in over that
+    /// backdrop. Captured so the name and the backdrop can never disagree.
+    var backdropTextHex: String? = nil
     /// The artist's own text logo, straight from the page's
     /// `artistLogo.dictionary` (verified live: Taylor Swift's page ships
     /// 4826×1264 with `cropStyle: "bb"`). Template URL — `{w}x{h}{c}.{f}`
@@ -378,6 +438,12 @@ enum AppleArtistPageFetch {
                 page.bannerURL = URL(string: String(rest[..<end]))
             }
         }
+        // The site's own backdrop rides in the SSR payload, next to the bio and
+        // the logo: the header's panoramic image plus the colour beneath it.
+        let backdrop = headerBackdrop(html)
+        page.backdropURL = backdrop.image ?? page.bannerURL
+        page.backdropTintHex = backdrop.tint
+        page.backdropTextHex = backdrop.text
         page.shelves = parseShelves(html)
         page.topSongOrder = parseTopSongs(html)
         page.headerVideoURL = motionVideoURL(html, key: "motionArtistSquare1x1")
@@ -423,6 +489,59 @@ enum AppleArtistPageFetch {
         var template = "https://" + String(rest[..<end])
         template = template.replacingOccurrences(of: "{w}x{h}{c}.{f}", with: "1080x1080bb.jpg")
         return URL(string: template)
+    }
+
+    /// The artist page's own backdrop, read out of the SSR payload
+    /// (`serialized-server-data`) rather than off the markup: the header item's
+    /// `wideArtwork` (the panoramic hero Apple shoots for big artists —
+    /// 4320×2160 measured on Drake, Lil Uzi Vert and The Weeknd) or
+    /// `colorBackdropArtwork` (the square artist image when there is no wide
+    /// one), plus the `bgColor` / `textColor1` Apple paints them with.
+    ///
+    /// Templates are Apple's `{w}x{h}{c}.{f}` slots; `bb` fits the source's own
+    /// aspect, so a 2:1 hero filled to 1600x800 is cropped, never squashed. Nil
+    /// pieces stay nil — an artist without a wide shot keeps the square banner.
+    static func headerBackdrop(_ html: String) -> (image: URL?, tint: String?, text: String?) {
+        guard let json = AppleSearchRanking.payload(in: html),
+              let root = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
+              let pages = root["data"] as? [[String: Any]] else { return (nil, nil, nil) }
+        for page in pages {
+            guard let data = page["data"] as? [String: Any],
+                  let sections = data["sections"] as? [[String: Any]] else { continue }
+            // `…marker.ArtistDetailHeader-ArtistDetailHeader` — matched by the
+            // section's own id, which carries the storefront and marker path.
+            for section in sections
+            where (section["id"] as? String)?.contains("ArtistDetailHeader") == true {
+                guard let item = (section["items"] as? [[String: Any]])?.first else { continue }
+                let wide = filled(item["wideArtwork"], size: "1600x800bb.jpg")
+                let square = filled(item["colorBackdropArtwork"] ?? item["artwork"],
+                                    size: "1200x1200bb.jpg")
+                let colors = palette(item["colorBackdropArtwork"]
+                                     ?? item["artwork"]
+                                     ?? item["wideArtwork"])
+                return (wide ?? square, colors.bg, colors.text)
+            }
+        }
+        return (nil, nil, nil)
+    }
+
+    /// Fill one artwork's `{w}x{h}{c}.{f}` template. Percent-decoded first: a
+    /// round trip through `URL(string:)` turns the braces into `%7B…%7D`, which
+    /// would never match the literal slot the other fillers look for.
+    static func filled(_ raw: Any?, size: String) -> URL? {
+        guard let dictionary = (raw as? [String: Any])?["dictionary"] as? [String: Any],
+              let template = dictionary["url"] as? String else { return nil }
+        let decoded = template.removingPercentEncoding ?? template
+        return URL(string: decoded.replacingOccurrences(of: "{w}x{h}{c}.{f}", with: size))
+    }
+
+    /// `bgColor` / `textColor1` off an artwork dictionary — hex without the `#`,
+    /// exactly as Apple ships it.
+    static func palette(_ raw: Any?) -> (bg: String?, text: String?) {
+        guard let dictionary = (raw as? [String: Any])?["dictionary"] as? [String: Any] else {
+            return (nil, nil)
+        }
+        return (dictionary["bgColor"] as? String, dictionary["textColor1"] as? String)
     }
 
     /// The artist's own text logo from the page JSON:
@@ -598,10 +717,22 @@ enum AppleArtistPageFetch {
             let lo = seg.index(a.lowerBound, offsetBy: -min(4000, seg.distance(from: seg.startIndex, to: a.lowerBound)))
             let hi = seg.index(linkEnd, offsetBy: min(6000, seg.distance(from: linkEnd, to: seg.endIndex)))
             let window = String(seg[lo..<hi])
+            // The card's own markup, for the shelves that put the art INSIDE
+            // the anchor (Similar Artists: one <a> wrapping the avatar and the
+            // name). Album/playlist cards keep the art in a *sibling* anchor
+            // before the title, where the window below already lands on the
+            // right image — so the card is preferred, the window the fallback.
+            //
+            // Without this, a rail whose art follows its anchor showed each
+            // entry wearing the PREVIOUS one's face: the window reaches 4000
+            // bytes back, and the first srcset in it is the card before this
+            // one. (Two identical avatars, then one that matched the second —
+            // exactly the reported bug.)
+            let card = String(seg[a.lowerBound..<linkEnd])
             out.append(ApplePageCard(
                 title: title,
                 subtitle: subtitle(near: window),
-                artworkURL: artwork(near: window),
+                artworkURL: artwork(near: card) ?? artwork(near: window),
                 url: URL(string: href),
                 isExplicit: window.contains("explicit-badge") || window.lowercased().contains("aria-label=\"explicit"),
                 storeID: storeID(from: href)
@@ -617,7 +748,15 @@ enum AppleArtistPageFetch {
             if !tail.isEmpty { return String(tail) }
         }
         let parts = href.split(separator: "/")
-        if let last = parts.last, last.allSatisfy({ $0.isNumber }) { return String(last) }
+        // Playlists carry Apple's own non-numeric id (`pl.…`) as the last path
+        // component — `/playlist/todays-hits/pl.f4d106…`. Rows key on it the
+        // same way they key on a numeric album/artist id, and the two guards
+        // that consume `storeID` both stay honest: `album(for:)` requires all
+        // digits, so a playlist can never be mistaken for an album.
+        if let last = parts.last?.split(separator: "?").first {
+            if last.hasPrefix("pl.") { return String(last) }
+            if last.allSatisfy({ $0.isNumber }) { return String(last) }
+        }
         return nil
     }
 
@@ -625,7 +764,11 @@ enum AppleArtistPageFetch {
         guard let s = window.range(of: "srcset=\"https://") else { return nil }
         let rest = window[s.upperBound...]
         let url = "https://" + rest.prefix(while: { $0 != " " && $0 != "\"" })
-        return URL(string: url)
+        // The markup names whichever size the SITE needed at that spot. The app
+        // draws the same card as an album header / playlist cover / 322 pt
+        // Essential, so the crop is rewritten to 1400 before anything fetches
+        // it — see `SearchHTTP.artworkSized`.
+        return SearchHTTP.artworkSized(url, to: 1400)
     }
 
     static func subtitle(near window: String) -> String? {

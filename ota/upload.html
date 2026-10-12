@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>send to mac</title><style>body{font:17px -apple-system,sans-serif;margin:2rem;text-align:center}
+input{font-size:16px}button{padding:.9rem 1.6rem;background:#0a84ff;color:#fff;border:0;border-radius:12px;font-size:17px;font-weight:600}
+#s{color:#888;margin-top:1rem}</style></head><body>
+<h3>Send evidence to the Mac</h3>
+<input id="f" type="file" accept="video/*,image/*"><br><br>
+<button onclick="go()">Upload</button><div id="s"></div>
+<script>
+function go(){ const f=document.getElementById('f').files[0]; if(!f){document.getElementById('s').textContent='pick a file first';return;}
+ const x=new XMLHttpRequest(); x.open('POST','/upload?name='+encodeURIComponent(f.name));
+ x.upload.onprogress=e=>document.getElementById('s').textContent='uploading '+(100*e.loaded/e.total).toFixed(0)+'%';
+ x.onload=()=>document.getElementById('s').textContent=x.responseText; x.onerror=()=>document.getElementById('s').textContent='failed';
+ x.send(f); }
+</script></body></html>

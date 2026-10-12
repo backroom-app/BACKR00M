@@ -1152,12 +1152,23 @@ struct SearchView: View {
             }
 
         case .ranked(let item) where item.kind == "playlist":
-            // Playlists open a detail view in the future; until then the row
-            // is a dead tap with a chevron.
-            Button {} label: {
+            // Playlists open the playlist screen: the row's own id (Apple's
+            // `pl.…`) is what the page and its track list key on, and the
+            // tracks are the ordinary catalog rows, so a playlist is as
+            // playable as an album. It used to be a dead tap with a chevron.
+            NavigationLink {
+                OnlinePlaylistView(playlist: OnlinePlaylist(id: item.id,
+                                                            title: item.title,
+                                                            curator: AppleSearchRanking.artist(from: item.subtitle),
+                                                            subtitle: item.subtitle,
+                                                            artworkURL: item.artworkURL,
+                                                            url: item.url,
+                                                            isExplicit: item.isExplicit))
+            } label: {
                 featureRow(artworkURL: item.artworkURL,
                            title: item.title,
-                           subtitle: item.subtitle) {
+                           subtitle: item.subtitle,
+                           isExplicit: item.isExplicit) {
                     chevron()
                 }
             }

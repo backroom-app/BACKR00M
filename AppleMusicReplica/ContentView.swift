@@ -89,6 +89,9 @@ struct ContentView: View {
                     swipePrevious: swipePrevious,
                     songID: track.id,
                     currentTrack: track,
+                    // Frames for the art slot when the row is a music video
+                    // (nil for every song) — see PlaybackCoordinator.videoPlayer.
+                    videoPlayer: player.videoPlayer,
                     // Live time feed for the play bar + labels (observed only
                     // by the scrub row, never by this whole view).
                     clock: player.clock,

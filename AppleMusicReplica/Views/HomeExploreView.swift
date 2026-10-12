@@ -67,9 +67,8 @@ struct HomeExploreView: View {
         }
     }
 
-    /// Search rides the bottom toolbar (native `.searchable`), the grid is
-    /// just artists: no rail, no hero. One list serves both states, keyed
-    /// on `isSearching`.
+    /// The grid is just artists: no rail, no hero. One list serves both
+    /// states, keyed on `isSearching`.
     private var gallery: some View {
         VStack(spacing: 0) {
             ScrollView(showsIndicators: false) {
@@ -95,7 +94,12 @@ struct HomeExploreView: View {
                 .padding(.bottom, 40)
             }
         }
-        .searchable(text: $query, placement: .toolbar, prompt: "Search artists")
+        // Pinned under the title, always visible: the toolbar placement put it
+        // in the bottom bar (in reach only by pulling), and this screen is a
+        // list of artists — the field belongs at the top of it.
+        .searchable(text: $query,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Search artists")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Text("Home")
@@ -220,6 +224,11 @@ struct ArtistCatalogView: View {
     /// URL to play, and the REQ is that nothing on screen can be unplayable.
     @State private var checkingComplete = false
     @State private var playbackFailure: String?
+    /// This artist's own search. The trackers run to thousands of rows (Kanye
+    /// mints 9,587), so finding one song is scrolling — unless the field is
+    /// pinned above the list, which is what this is: it filters the rows this
+    /// screen already resolved, artist-specific by construction.
+    @State private var filter = ""
 
     /// One display row of the catalog — an era's track plus the identity
     /// pieces its UI needs. `id` is the ROW identity (era name + position +
@@ -275,6 +284,9 @@ struct ArtistCatalogView: View {
         .background(Color.black)
         .navigationTitle(artist.name)
         .navigationBarTitleDisplayMode(.large)
+        .searchable(text: $filter,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Search \(artist.name)")
         .task { await load() }
         // Leaving the screen (or the tab): the `.task` above is cancelled by
         // SwiftUI, which propagates into the resolve pass's TaskGroup —
@@ -320,7 +332,7 @@ struct ArtistCatalogView: View {
         if let eras = response.eras, !eras.isEmpty {
             for era in eras {
                 var position = 0
-                for track in era.tracks where !Self.isLowQuality(track.quality) {
+                for track in era.tracks where !Self.isLowQuality(track.quality) && Self.isRecording(track) {
                     rows.append(CatalogRow(eraName: era.name,
                                            coverURL: Self.eraArtworkURL(era),
                                            track: track,
@@ -332,7 +344,7 @@ struct ArtistCatalogView: View {
             let byEra = Dictionary(grouping: flat, by: \.era)
             for eraName in byEra.keys.sorted() {
                 var position = 0
-                for row in byEra[eraName] ?? [] where !Self.isLowQuality(row.track.quality) {
+                for row in byEra[eraName] ?? [] where !Self.isLowQuality(row.track.quality) && Self.isRecording(row.track) {
                     rows.append(CatalogRow(eraName: eraName,
                                            coverURL: nil,
                                            track: row.track,
@@ -397,11 +409,15 @@ struct ArtistCatalogView: View {
 
     @ViewBuilder
     private func catalog(_ response: V3Response) -> some View {
+        let needle = filter.trimmingCharacters(in: .whitespaces)
         let rows = catalogRows(response).filter { row in
             // The REQ's point: only rows with a working link render. The
             // dead set is stable by the time the list shows (the pass is
             // done), so this filter is load-time, not per-tap.
-            !failedTrackIDs.contains(row.track.stableID)
+            guard !failedTrackIDs.contains(row.track.stableID) else { return false }
+            guard !needle.isEmpty else { return true }
+            return row.track.name.title.range(of: needle,
+                                              options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }
         ScrollView(showsIndicators: false) {
             // LAZY SECTIONS (crash fix): the old eager VStack materialized
@@ -539,6 +555,26 @@ struct ArtistCatalogView: View {
         guard !parts.isEmpty else { return nil }
         return parts.reduce(0) { $0 * 60 + $1 }
     }
+
+    /// RECORDING FILTER — the tracker marks its own dead ends in the length
+    /// column: "Inaudible", "Not Available", "Lost", "N/A". No link can make
+    /// those playable and they are not recordings, so they are dropped where
+    /// rows are built (they are never link-resolved either — a link check for
+    /// them is a request spent on nothing). Anything under 20 seconds is a
+    /// snippet: these are archives of leaked fragments, and a four-second loop
+    /// in a list of thousands is noise.
+    static func isRecording(_ track: V3Track) -> Bool {
+        let markings = [track.trackLength, track.type, track.notes]
+            .compactMap { $0?.lowercased() }
+            .joined(separator: " ")
+        let dead = ["inaudible", "not available", "unavailable", "lost", "n/a", "not found"]
+        if dead.contains(where: { markings.contains($0) }) { return false }
+        guard let seconds = seconds(track.trackLength) else { return true }
+        return seconds >= minimumRecordingSeconds
+    }
+
+    /// Shortest run time a row may have and still count as a recording.
+    private static let minimumRecordingSeconds: TimeInterval = 20
 
     /// Link resolutions in flight at once. The hosts sit on community
     /// mirrors (pillows, the artistgrid proxy, imgur.gg) that rate-limit, so

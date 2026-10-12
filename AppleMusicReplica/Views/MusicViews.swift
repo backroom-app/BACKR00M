@@ -174,15 +174,32 @@ struct ArtworkView: View {
                     placeholder
                 }
             } else if let url {
-                // Remote catalog art (internet-streamed songs): load async.
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image.resizable().aspectRatio(contentMode: .fill)
-                    case .failure:
-                        placeholder
-                    default:
-                        ZStack { placeholder; ProgressView() }
+                // Remote catalog art. Cache-first: a screen that prefetched the
+                // pictures it is about to draw (the artist page does — see
+                // `ArtworkCache`) gets them on the first frame, with no
+                // placeholder and no fade. `AsyncImage` below is the fallback
+                // for what the prefetch didn't cover, and it stores what it
+                // loads so scrolling back is instant too.
+                if let cached = ArtworkCache.shared.image(for: url) {
+                    Image(uiImage: cached)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                } else {
+                    AsyncImage(url: url) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .task {
+                                    await ArtworkCache.shared.remember(
+                                        url, pixels: ArtworkCache.pixels(for: size))
+                                }
+                        case .failure:
+                            placeholder
+                        default:
+                            ZStack { placeholder; ProgressView() }
+                        }
                     }
                 }
             } else {

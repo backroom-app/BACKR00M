@@ -1,4 +1,0 @@
-module LNPopupController_ObjC {
-umbrella "/Users/ab/Projects/AppleMusicReplica/Packages/LNPopupController/LNPopupController/include"
-export *
-}

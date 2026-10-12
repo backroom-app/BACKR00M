@@ -37,11 +37,72 @@ final class MusicBackend: ObservableObject {
         // async resolution whenever a track starts. Static artwork for remote
         // (streaming) covers is fetched through the same hook, because until it
         // lands the lock screen has nothing to draw.
+        // Captured locally: the closure outlives this initializer, and reading
+        // the lazy `player` property inside it would capture `self` mid-init.
+        let coordinator = player
         player.animatedArtworkProvider = { track in
-            AnimatedArtworkService.shared.cachedArtwork(for: track)
+            // Lyrics win the animated slot when they exist: the video carries
+            // BOTH the motion art (as its background) and the words.
+            let lyrics = LyricLockScreenService.shared.syncedLyrics(for: track)
+            // Motion first: the animated cover, exactly as before the lyric
+            // slot existed — moving art from the moment the asset localises,
+            // no multi-minute render in between. The lyric video for a motion
+            // background outranks it only once its master actually exists
+            // (words over motion); until then the cover moves under nothing,
+            // as it always did.
+            if AnimatedArtworkService.shared.motionAssetURL(for: track) != nil,
+               LyricVideoStore.shared.ownsAnimatedSlot(lyrics: lyrics),
+               let video = LyricVideoStore.shared.artwork(for: track,
+                                                           at: coordinator.currentTime,
+                                                           lyrics: lyrics) {
+                LyricLockScreenService.shared.noteProvider("video \(track.id)")
+                return video
+            }
+            if let cover = AnimatedArtworkService.shared.cachedArtwork(for: track) {
+                LyricLockScreenService.shared.noteProvider("cover yes \(track.id)")
+                return cover
+            }
+            if LyricVideoStore.shared.ownsAnimatedSlot(lyrics: lyrics) {
+                // The slot is the lyric video's from here on — and until the
+                // render lands, it is EMPTY on purpose. The fallback used to
+                // hand over the plain animated cover in that window, so the
+                // lock screen showed wordless album art (full screen) and then
+                // swapped to the lyrics: album art first, words second, which
+                // is backwards. With no animated key the system keeps drawing
+                // the static per-line artwork instead, which already has the
+                // words in it.
+                return LyricVideoStore.shared.artwork(for: track,
+                                                      at: coordinator.currentTime,
+                                                      lyrics: lyrics)
+            }
+            // Lyrics intended but not servable yet (fetch pending, first sheet
+            // unsynced while candidates resolve, render running): HOLD the
+            // slot. The static slot already shows art + words, and whatever is
+            // published here is what iOS shows in the animated box — publishing
+            // the wordless cover is what parked a lyric-less 3:4 box on the
+            // lock screen. Only a track with definitively no synced lyrics
+            // falls through to the cover below.
+            if LyricLockScreenService.shared.isLyricsIntended(for: track) {
+                LyricLockScreenService.shared.noteProvider("HOLD (lyrics intended) \(track.id)")
+                return nil
+            }
+            // No motion, no synced lyrics, not intended: nothing animated.
+            // (The cover was already offered above; reaching here means there
+            // is none for this track.)
+            LyricLockScreenService.shared.noteProvider("none \(track.id)")
+            return nil
         }
         player.onPlaybackStarted = { [weak player] track in
             Task { @MainActor in
+                // Lyrics monitoring FIRST, before any republish: the provider
+                // reads the monitored track on every push, and claiming the new
+                // track here means the republishes below see it (HOLD) instead
+                // of the previous one (wordless cover flashed into the animated
+                // box for a frame). The lyrics fetch and the artwork prepares
+                // then also race in parallel rather than serial.
+                if let player {
+                    LyricLockScreenService.shared.startMonitoring(player: player, track: track)
+                }
                 if await NowPlayingArtworkStore.shared.prepare(for: track) {
                     player?.republishNowPlaying()
                 }
@@ -50,7 +111,29 @@ final class MusicBackend: ObservableObject {
                 // Lock-screen lyrics watch the new track (renders per line
                 // change; no-op when the Mod Settings switch is off).
                 if let player {
-                    LyricLockScreenService.shared.startMonitoring(player: player, track: track)
+                    // The motion asset is local now (or never will be): render
+                    // this song's lyric video with it as the background. The
+                    // cover-only render is kicked as soon as lyrics land (see
+                    // LyricLockScreenService), so the lyrics appear either way.
+                    if let lyrics = LyricLockScreenService.shared.syncedLyrics(for: track) {
+                        // Per background key: a finished render is left alone,
+                        // and a motion master renders alongside the cover one
+                        // when the asset is local — preferred the moment it
+                        // lands, which is the single artwork-id change per song.
+                        LyricVideoStore.shared.renderUnlessReady(track: track,
+                                                                 lyrics: lyrics,
+                                                                 duration: player.duration,
+                                                                 motion: AnimatedArtworkService.shared.motionAssetURL(for: track))
+                    }
+                    // Preload: the queue is known, so the NEXT song's lyric
+                    // video is rendered while this one plays — preloading the
+                    // lyrics and the art it needs, exactly like the lyrics pane
+                    // prefetches. Only the first song of a session ever waits.
+                    if let next = player.previewNext() {
+                        LyricVideoStore.shared.preloadNext(track: next)
+                    }
+                    LyricVideoStore.shared.cancel(exceptTrackIDs: Set([track.id,
+                                                                       player.previewNext()?.id].compactMap { $0 }))
                 }
             }
         }

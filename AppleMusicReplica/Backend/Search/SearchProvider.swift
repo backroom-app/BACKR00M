@@ -384,6 +384,52 @@ enum SearchHTTP {
         }
         return URL(string: text)
     }
+
+    /// Ask Apple's image service for a **big** render of any artwork URL.
+    ///
+    /// The service is a template: the `WxH<crop>.<ext>` segment in the path
+    /// picks the size and anything up to the source's own resolution comes back
+    /// sharp. `upsizedArtwork` only rewrites the literal `100x100` the lookup
+    /// API hands out, which is not enough: Apple's *page markup* ships whatever
+    /// size the website needed at that spot (a 296 pt rail card, say), and the
+    /// app draws the same art as a 390 pt album header — 1170 px on this
+    /// screen. So the crop is rewritten here, before the fetch, for every card
+    /// scraped off a page. Both numbers are scaled together (and the crop code
+    /// kept) so a wide `1200x630cw` stays wide instead of being squashed into a
+    /// square; nothing is ever downscaled.
+    static func artworkSized(_ raw: String?, to size: Int) -> URL? {
+        guard var text = raw, !text.isEmpty else { return nil }
+        // Vendor size templates ({w}x{h}) never match the digit rule below,
+        // so without this they hit the network verbatim and die — every
+        // surface fetching through here (UI, canvas, video stills) rendered
+        // black for those tracks. Substitute the wanted size directly.
+        if text.contains("{w}") || text.contains("{h}")
+            || text.contains("%7Bw%7D") || text.contains("%7Bh%7D") {
+            text = text.replacingOccurrences(of: "{w}", with: "\(size)")
+                .replacingOccurrences(of: "{h}", with: "\(size)")
+                .replacingOccurrences(of: "%7Bw%7D", with: "\(size)")
+                .replacingOccurrences(of: "%7Bh%7D", with: "\(size)")
+                .replacingOccurrences(of: "%7bW%7d", with: "\(size)")
+            return URL(string: text)
+        }
+        // The LAST size token in the path is the render size — walking backwards
+        // keeps an asset id that happens to contain digits from matching.
+        guard let range = text.range(of: "[0-9]{1,5}x[0-9]{1,5}[a-z]{2}\\.(jpg|jpeg|png|webp)",
+                                     options: [.regularExpression, .backwards]) else {
+            return URL(string: text)
+        }
+        let token = String(text[range])
+        let numbers = token.split(whereSeparator: { !$0.isNumber })
+        let crop = token.drop(while: { $0.isNumber || $0 == "x" })
+        guard numbers.count >= 2,
+              let width = Double(numbers[0]), let height = Double(numbers[1]),
+              width > 0, height > 0 else { return URL(string: text) }
+        let factor = Double(size) / max(width, height)
+        guard factor > 1 else { return URL(string: text) }
+        let grown = "\(Int((width * factor).rounded()))x\(Int((height * factor).rounded()))\(crop)"
+        text.replaceSubrange(range, with: grown)
+        return URL(string: text)
+    }
 }
 
 // MARK: - Result shaping

@@ -67,7 +67,10 @@ struct OnlineAlbumView: View {
                 )
             }
         }
-        .navigationTitle(album.title)
+        // No title in the toolbar: the album name is already the header, and
+        // a second copy in the bar is not what Apple Music shows. The
+        // inline mode stays, so the back chevron keeps its bar.
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .sheet(item: $pendingAdd) { add in

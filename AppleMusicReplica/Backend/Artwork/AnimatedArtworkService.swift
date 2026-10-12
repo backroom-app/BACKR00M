@@ -66,6 +66,14 @@ final class AnimatedArtworkService {
         return artworkKey == track.id ? artwork : nil
     }
 
+    /// The localised motion asset for the track whose artwork is prepared —
+    /// literally the file the animated slot is showing. The lyric renderer
+    /// paints it behind the words, so the art moving under the lyrics is the
+    /// art the slot itself would show, not a second guess at it.
+    func motionAssetURL(for track: MediaItem) -> URL? {
+        artworkKey == track.id ? localVideoURL : nil
+    }
+
     /// Kick off (or refresh) resolution for the now-playing track. Single-
     /// flight: a track change mid-prepare is remembered and processed after.
     func prepare(for track: MediaItem) async {

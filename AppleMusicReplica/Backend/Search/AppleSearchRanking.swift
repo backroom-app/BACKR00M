@@ -352,7 +352,11 @@ final class AppleSearchRanking {
     }
 
     /// The `<script id="serialized-server-data">` JSON blob, if present.
-    private nonisolated static func payload(in html: String) -> Data? {
+    ///
+    /// Shared beyond this file: `ApplePlaylist` reads a playlist page out of
+    /// the same blob (one SSR payload shape, two readers — the reader must not
+    /// drift between them).
+    nonisolated static func payload(in html: String) -> Data? {
         let marker = "id=\"serialized-server-data\""
         guard let markerRange = html.range(of: marker) else { return nil }
         // The opening tag's `>` comes after any other attributes.

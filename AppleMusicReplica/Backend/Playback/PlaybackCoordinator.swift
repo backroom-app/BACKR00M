@@ -18,6 +18,11 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     @Published private(set) var currentTrack: MediaItem?
+
+    /// The live engine **when it is playing a video**, for the now-playing art
+    /// slot to draw frames into. Nil for every audio track, so the traced cover
+    /// path is untouched.
+    var videoPlayer: AVPlayer? { currentTrack?.isMusicVideo == true ? avPlayer : nil }
     @Published private(set) var isPlaying = false
     /// High-frequency position, published on its OWN object (`clock`) so a
     /// 0.2s tick invalidates only the scrub row — never `ContentView` and the
@@ -190,7 +195,7 @@ final class PlaybackCoordinator: ObservableObject {
         cancelOverlap()
         if consumePeek { shuffleNext = nil }
         try configureAudioSession()
-        let item = AVPlayerItem(url: url)
+        let item = makePlayerItem(for: url)
         let player = AVPlayer(playerItem: item)
         // FIX(airplay): with external playback allowed, routing to a Mac opens
         // a video-style session — QuickTime with a bare audio placeholder —
@@ -324,6 +329,12 @@ final class PlaybackCoordinator: ObservableObject {
             }
             return try await resolver(track)
         case .catalogTrack(let provider, _, let streamURL):
+            // A music video plays as-is. Apple's lookup hands out the whole m4v
+            // from its video CDN (never a 30 s preview), and the full-length
+            // resolver below hunts *audio* — it would cheerfully swap a video
+            // for the studio track and leave the user listening to a song they
+            // did not pick.
+            if track.isMusicVideo { return streamURL }
             // Audius hands out whole tracks, so its rows are playable as-is.
             // Same for ArtistGrid: the tracker row was resolved to a
             // full-length direct audio URL (pillows/R2/…) at tap time.
@@ -337,6 +348,26 @@ final class PlaybackCoordinator: ObservableObject {
             }
             return try await resolver(track)
         }
+    }
+
+    /// The player item for a stream URL.
+    ///
+    /// Range-gated CDN URLs (YouTube's `googlevideo` shards, which 403 every
+    /// request that arrives without a `Range` header) cannot be fetched by
+    /// AVFoundation at all: its media loader probes the resource itself, gets
+    /// the 403, and the item never becomes ready — no error, 0:00, dead
+    /// scrubber. Those URLs go through `StreamAssetLoader` instead, which
+    /// fetches the bytes with `URLSession` (served `206` happily) and hands
+    /// them to AVFoundation as they arrive. Everything else — local files,
+    /// Audius' whole-song streams, the artist-grid links — is played as-is.
+    private func makePlayerItem(for url: URL) -> AVPlayerItem {
+        guard let local = StreamAssetLoader.localURL(for: url) else {
+            return AVPlayerItem(url: url)
+        }
+        let asset = AVURLAsset(url: local)
+        asset.resourceLoader.setDelegate(StreamAssetLoader.shared,
+                                         queue: StreamAssetLoader.queue)
+        return AVPlayerItem(asset: asset)
     }
 
     private func startEngine(for track: MediaItem, url: URL) async throws {
@@ -356,7 +387,7 @@ final class PlaybackCoordinator: ObservableObject {
         lastReportedTime = 0
 
         try configureAudioSession()
-        let item = AVPlayerItem(url: url)
+        let item = makePlayerItem(for: url)
         let player = AVPlayer(playerItem: item)
         // FIX(airplay): audio-only route. External playback (allowed by
         // default) makes picking a Mac open QuickTime with an audio
@@ -844,6 +875,18 @@ final class PlaybackCoordinator: ObservableObject {
 
     /// Rebuild + republish now-playing info right now (used after animated
     /// artwork finishes preparing).
+    /// The animated artwork object the last push actually wrote, and when.
+    /// The animated key is touched ONLY on change (plus a slow heartbeat): every
+    /// Change-only lock-screen diary: the provider and both slots report on
+    /// every push, so only a CHANGE is logged — one line per state, not one
+    /// per tick.
+    private var lastCoNote = ""
+    private func noteLockScreen(_ msg: String) {
+        guard msg != lastCoNote else { return }
+        lastCoNote = msg
+        ArtworkDiary.note(msg)
+    }
+
     func republishNowPlaying() {
         guard currentTrack != nil else { return }
         updateNowPlayingInfo(rate: avPlayer?.rate ?? 0)
@@ -859,24 +902,38 @@ final class PlaybackCoordinator: ObservableObject {
             MPNowPlayingInfoPropertyPlaybackRate: rate,
         ]
         if let album = track.albumTitle { info[MPMediaItemPropertyAlbumTitle] = album }
-        // Lock-screen / Dynamic Island art. Priority chain: lock-screen
-        // LYRICS (Mod Settings feature — the current line rendered as art)
-        // first, then the regular store. Streaming rows carry remote cover
-        // URLs while only local library files have file:// URLs, so the store
-        // fetches and caches remote covers instead of skipping them. The
-        // lookup is synchronous and never blocks on the network.
-        if let lyricArt = LyricLockScreenService.shared.artwork(for: track) {
-            info[MPMediaItemPropertyArtwork] = lyricArt
+        // Lock-screen / Dynamic Island art. NO static lyric art here: the
+        // words live only in the animated video, never baked over a still
+        // cover. This slot is a frame of that video when there is one — the
+        // same picture the animation plays — otherwise the regular cover.
+        // Streaming rows carry remote cover URLs while only local library
+        // files have file:// URLs, so the store fetches and caches remote
+        // covers instead of skipping them. The lookup is synchronous and
+        // never blocks on the network.
+        let syncedLyrics = LyricLockScreenService.shared.syncedLyrics(for: track)
+        let still = LyricVideoStore.shared.stillArtwork(for: track,
+                                                        at: currentTime,
+                                                        lyrics: syncedLyrics)
+        if let still {
+            info[MPMediaItemPropertyArtwork] = still
         } else if let artwork = NowPlayingArtworkStore.shared.artwork(for: track) {
             info[MPMediaItemPropertyArtwork] = artwork
         }
-        // iOS 26 animated artwork rides along on every push (the system
-        // occasionally drops the key; re-adding each tick keeps it alive,
-        // the same mitigation EeveeSpotify uses with a heartbeat).
+        noteLockScreen("static \(still != nil ? "still" : "store") \(track.id)")
+        // iOS 26 animated artwork: the key is written on EVERY push with the
+        // same memoized object per id — omitting it is what made the video
+        // flash and vanish, because setting nowPlayingInfo WITHOUT the key
+        // drops the artwork instead of keeping it. (The old resets came from
+        // building a FRESH object per push; re-writing the same instance is
+        // a no-op to the system. The provider still runs each push so the
+        // drift anchor stays fresh.)
         if let provider = animatedArtworkProvider,
            let animated = provider(track),
            let key = Self.preferredAnimatedArtworkKey {
             info[key] = animated
+            noteLockScreen("animated yes \(track.id)")
+        } else {
+            noteLockScreen("animated nil \(track.id)")
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
