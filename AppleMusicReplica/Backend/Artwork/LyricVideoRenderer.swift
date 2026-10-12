@@ -80,11 +80,11 @@ enum LyricVideoRenderer {
                                    duration: TimeInterval,
                                    background: Background,
                                    to destination: URL,
-                                   cancel: CancellationHandle) async -> URL? {
+                                   cancel: CancellationHandle) async -> (url: URL?, hadArt: Bool) {
         let lines = timeline(lyrics)
         let seconds = min(max(duration, 1), maxSeconds)
         let frameCount = Int((seconds * Double(fps)).rounded())
-        guard frameCount > 1 else { return nil }
+        guard frameCount > 1 else { return (nil, false) }
 
         try? FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),
                                                  withIntermediateDirectories: true)
@@ -96,7 +96,7 @@ enum LyricVideoRenderer {
         let staging = destination.deletingPathExtension().appendingPathExtension("partial.m4v")
         try? FileManager.default.removeItem(at: staging)
         guard let writer = try? AVAssetWriter(outputURL: staging, fileType: .m4v) else {
-            return nil
+            return (nil, false)
         }
 
         let settings: [String: Any] = [
@@ -119,9 +119,9 @@ enum LyricVideoRenderer {
                 kCVPixelBufferHeightKey as String: Int(size.height),
             ]
         )
-        guard writer.canAdd(input) else { return nil }
+        guard writer.canAdd(input) else { return (nil, false) }
         writer.add(input)
-        guard writer.startWriting() else { return nil }
+        guard writer.startWriting() else { return (nil, false) }
         writer.startSession(atSourceTime: .zero)
 
         // The cover IS the background. `Background.coverImage()` reads it with
@@ -144,12 +144,16 @@ enum LyricVideoRenderer {
         // Probe one frame up front (a local file: milliseconds); without it
         // there is no motion render, and the cover master keeps serving.
         if background.isMoving {
-            guard frames.next() != nil else {
+            guard await frames.start(), await frames.first() != nil else {
                 frames.close()
                 ArtworkDiary.note("render skipped \(destination.lastPathComponent) motion yielded no frame")
-                return nil
+                return (nil, false)
             }
         }
+        // Whether any art made it under the words. The clip layer refuses to
+        // cache a words-on-black bake: the cover often lands a push later,
+        // and a cached black clip would serve black until a version bump.
+        let hadArt = still != nil
         let frameDuration = CMTime(value: 1, timescale: fps)
 
         var appended = 0
@@ -163,15 +167,31 @@ enum LyricVideoRenderer {
         // back to plain cover art. Motion backgrounds still draw per frame;
         // their picture changes every frame.
         let bakeable = !background.isMoving
+        // Motion cost control: the words for a settled line are byte-identical
+        // across its frames, so they (plus the static scrim) bake once per
+        // line into an overlay that stamps in one blit — CoreText layout drops
+        // from thirty times a second to once. The decoder halves too: one
+        // fresh motion frame serves two output frames, still smooth behind
+        // text. Together these take a line clip from ~1 fps to finishable.
+        let scrim = Self.makeScrim()
+        var overlays: [Int: CGImage] = [:]
+        var lastMotion: CGImage?
+        var reused = 0
+        var dry = 0
+        // Stage split: when a bake crawls, the note says whether the seconds
+        // went to the decoder, the drawing, or the encoder — no more guessing.
+        var tReader = 0.0
+        var tDraw = 0.0
+        var tEncode = 0.0
         var baked: (index: Int, pixels: [UInt8])?
         var held: CVPixelBuffer?
         var heldIndex = Int.min
         for index in 0..<frameCount {
-            if cancel.isCancelled { stop = "cancelled"; break }
+            if cancel.isCancelled || Task.isCancelled { stop = "cancelled"; break }
             // Backpressure: the encoder is faster than the drawing, so wait for
             // it rather than buffering a whole song's frames in memory.
             while !input.isReadyForMoreMediaData {
-                if cancel.isCancelled { break }
+                if cancel.isCancelled || Task.isCancelled { break }
                 try? await Task.sleep(nanoseconds: 5_000_000)
             }
             let time = Double(index) / Double(fps)
@@ -212,15 +232,52 @@ enum LyricVideoRenderer {
             var buffer: CVPixelBuffer?
             guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer) == kCVReturnSuccess,
                   let buffer else { stop = "no-buffer"; break }
+            // Settled line, settled words: stamp the cached overlay. Anything
+            // animating (arrival ramp, line-change slide) draws live — a few
+            // frames per line, worth the truth.
+            let active = activeIndex(lines, at: time)
+            var overlay: CGImage?
+            if let active {
+                let elapsed = time - lines[active].time
+                let arrival = max(0, min(1, elapsed / 0.2))
+                let sliding = active > 0 && elapsed >= 0 && elapsed < 0.45
+                    && lines[active - 1].time >= time - 24
+                if arrival >= 1 && !sliding {
+                    if overlays[active] == nil {
+                        if overlays.count > 3 { overlays.removeAll() }
+                        overlays[active] = overlayImage(index: active, lines: lines)
+                    }
+                    overlay = overlays[active]
+                }
+            }
+            // One fresh motion frame per two output frames; when the decoder
+            // yields nothing, hold the last frame instead of black — a wedged
+            // decoder then stills the background rather than killing the bake.
+            var motionFrame: CGImage?
+            let r0 = Date()
+            if index % 2 == 0 || lastMotion == nil {
+                if let fresh = frames.next() { lastMotion = fresh; motionFrame = fresh }
+                else if let last = lastMotion { motionFrame = last; reused += 1 }
+                else { dry += 1 }
+            } else {
+                motionFrame = lastMotion; reused += 1
+            }
+            tReader += Date().timeIntervalSince(r0)
+            let d0 = Date()
             draw(into: buffer,
                  time: time,
                  lines: lines,
                  still: still,
-                 motion: frames)
+                 motionFrame: motionFrame,
+                 overlay: overlay,
+                 scrim: scrim)
+            tDraw += Date().timeIntervalSince(d0)
+            let e0 = Date()
             guard adaptor.append(buffer, withPresentationTime: stamp) else {
                 stop = "append-failed:\(writer.error?.localizedDescription ?? "-")"
                 break
             }
+            tEncode += Date().timeIntervalSince(e0)
             appended += 1
         }
 
@@ -231,23 +288,23 @@ enum LyricVideoRenderer {
         // The system loops those two seconds for the whole song, and every
         // frame cut past that point fails — which is how the artwork slot ended
         // up falling back to the plain cover. Publish complete renders only.
-        guard appended == frameCount, !cancel.isCancelled else {
+        guard appended == frameCount, !cancel.isCancelled, !Task.isCancelled else {
             writer.cancelWriting()
             try? FileManager.default.removeItem(at: staging)
             let err = writer.error as NSError?
-            ArtworkDiary.note("render aborted \(destination.lastPathComponent) \(appended)/\(frameCount) \(stop) writer=\(writer.status.rawValue):\(err?.domain ?? "-"):\(err?.code ?? 0)")
-            return nil
+            ArtworkDiary.note("render aborted \(destination.lastPathComponent) \(appended)/\(frameCount) \(stop) rd=\(String(format: "%.1f", tReader))s dw=\(String(format: "%.1f", tDraw))s en=\(String(format: "%.1f", tEncode))s writer=\(writer.status.rawValue):\(err?.domain ?? "-"):\(err?.code ?? 0)")
+            return (nil, hadArt)
         }
         await finish(writer)
         guard writer.status == .completed else {
             try? FileManager.default.removeItem(at: staging)
             ArtworkDiary.note("render failed \(destination.lastPathComponent) status=\(writer.status.rawValue) \(writer.error?.localizedDescription ?? "-")")
-            return nil
+            return (nil, hadArt)
         }
         try? FileManager.default.removeItem(at: destination)
-        guard (try? FileManager.default.moveItem(at: staging, to: destination)) != nil else { return nil }
-        ArtworkDiary.note("render ok \(destination.lastPathComponent) frames=\(appended)")
-        return destination
+        guard (try? FileManager.default.moveItem(at: staging, to: destination)) != nil else { return (nil, hadArt) }
+        ArtworkDiary.note("render ok \(destination.lastPathComponent) frames=\(appended) reused=\(reused) dry=\(dry) rd=\(String(format: "%.1f", tReader))s dw=\(String(format: "%.1f", tDraw))s en=\(String(format: "%.1f", tEncode))s")
+        return (destination, hadArt)
     }
 
     /// Whether an m4v on disk is finished, judged by its moov atom — which
@@ -296,11 +353,30 @@ enum LyricVideoRenderer {
 
     /// One frame: background, then the lyric stack (previous / current / next),
     /// with the current line arriving on a short rise + fade.
+    /// One lyric frame, composed live on the CPU — no writer, no export. The
+    /// static slot's instant path: words over the cover in ~50 ms while the
+    /// first clips bake, instead of a wordless cover for seconds. Same
+    /// layout and timing as the baked frames, so the swap is invisible.
+    nonisolated static func frameImage(lines: [(time: TimeInterval, text: String, translation: String?)],
+                                       at time: TimeInterval,
+                                       still: CGImage?) -> CGImage? {
+        guard let context = CGContext(data: nil,
+                                      width: Int(size.width), height: Int(size.height),
+                                      bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue
+                                        | CGBitmapInfo.byteOrder32Little.rawValue) else { return nil }
+        compose(into: context, time: time, lines: lines, still: still, motionFrame: nil)
+        return context.makeImage()
+    }
+
     private nonisolated static func draw(into buffer: CVPixelBuffer,
                                          time: TimeInterval,
                                          lines: [(time: TimeInterval, text: String, translation: String?)],
                                          still: CGImage?,
-                                         motion: MotionFrames) {
+                                         motionFrame: CGImage?,
+                                         overlay: CGImage?,
+                                         scrim: CGGradient?) {
         CVPixelBufferLockBaseAddress(buffer, [])
         defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
         guard let base = CVPixelBufferGetBaseAddress(buffer),
@@ -316,7 +392,63 @@ enum LyricVideoRenderer {
                 time: time,
                 lines: lines,
                 still: still,
-                motionFrame: motion.next())
+                motionFrame: motionFrame,
+                overlay: overlay,
+                scrim: scrim)
+    }
+
+    /// Scrim gradient, hoisted: one instance per render instead of one per
+    /// frame. Identical stops to the inline version it replaces.
+    private nonisolated static func makeScrim() -> CGGradient? {
+        let colors = [UIColor.black.withAlphaComponent(0.62).cgColor,
+                      UIColor.black.withAlphaComponent(0.12).cgColor,
+                      UIColor.black.withAlphaComponent(0.62).cgColor] as CFArray
+        return CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                          colors: colors,
+                          locations: [0, 0.5, 1])
+    }
+
+    /// The words for one frame's item stack, into the pushed graphics context.
+    /// Split out of `compose` so the settled overlay bakes it once per line.
+    private nonisolated static func drawWords(_ items: [LyricItem], width: CGFloat) {
+        for item in items {
+            draw(item.text, at: item.centerY / size.height, width: width, font: item.font,
+                 color: UIColor.white.withAlphaComponent(item.alpha))
+        }
+    }
+
+    /// Scrim + settled words for one line, baked once: the per-frame stamp
+    /// for motion backgrounds. The stack is built fully eased, which is what
+    /// a settled live frame draws — the pixels match it exactly.
+    private nonisolated static func overlayImage(index: Int,
+                                                 lines: [(time: TimeInterval, text: String, translation: String?)]) -> CGImage? {
+        let width = size.width - 91 * 2
+        let items = stackItems(lines: lines, index: index, width: width, eased: 1)
+        let rowBytes = Int(size.width) * 4
+        var pixels = [UInt8](repeating: 0, count: rowBytes * Int(size.height))
+        return pixels.withUnsafeMutableBytes { raw -> CGImage? in
+            guard let context = CGContext(data: raw.baseAddress,
+                                          width: Int(size.width),
+                                          height: Int(size.height),
+                                          bitsPerComponent: 8,
+                                          bytesPerRow: rowBytes,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue
+                                              | CGBitmapInfo.byteOrder32Little.rawValue) else { return nil }
+            // Same flipped space `compose` draws in, so the stamp lands true.
+            context.translateBy(x: 0, y: size.height)
+            context.scaleBy(x: 1, y: -1)
+            if let scrim = makeScrim() {
+                context.drawLinearGradient(scrim,
+                                           start: CGPoint(x: 0, y: size.height),
+                                           end: CGPoint(x: 0, y: 0),
+                                           options: [])
+            }
+            UIGraphicsPushContext(context)
+            drawWords(items, width: width)
+            UIGraphicsPopContext()
+            return context.makeImage()
+        }
     }
 
     /// One whole frame — background, scrim and words — into `context`. Split out
@@ -326,7 +458,9 @@ enum LyricVideoRenderer {
                                             time: TimeInterval,
                                             lines: [(time: TimeInterval, text: String, translation: String?)],
                                             still: CGImage?,
-                                            motionFrame: CGImage?) {
+                                            motionFrame: CGImage?,
+                                            overlay: CGImage? = nil,
+                                            scrim: CGGradient? = nil) {
 
         // A CVPixelBuffer's rows run top-down while a CGContext's own space runs
         // bottom-up: without this transform the entire frame — art and words —
@@ -355,12 +489,8 @@ enum LyricVideoRenderer {
             context.draw(image, in: rect)
             context.restoreGState()
         } else if let still {
-            // CGFloat all the way: `cos` returns Double, and mixing it into
-            // CGRect maths makes `/` ambiguous between the two overloads.
-            let phase = CGFloat(0.5 - 0.5 * cos(2 * .pi * time / 12))
-            let scale: CGFloat = 1.04 + 0.06 * phase
-            let framed = CGSize(width: size.width * scale, height: size.height * scale)
-            let rect = Self.fill(CGSize(width: still.width, height: still.height), into: framed)
+            // Static aspect-fill: the cover sits still under the words.
+            let rect = Self.fill(CGSize(width: still.width, height: still.height), into: size)
             ArtworkDiary.note("frame art \(still.width)x\(still.height) -> rect \(Int(rect.width))x\(Int(rect.height)) at \(Int(rect.minX)),\(Int(rect.minY))")
             // CoreGraphics, with its own flip compensation. `UIImage.draw(in:)`
             // inside this flipped context drew nothing at all — a frame of black
@@ -375,15 +505,20 @@ enum LyricVideoRenderer {
         }
 
         // Scrim: the words have to read over a photograph, so the art is
-        // darkened toward the middle where the lines sit.
+        // darkened toward the middle where the lines sit. A settled motion
+        // frame stamps the cached overlay (scrim + words, byte-identical) —
+        // one blit instead of a gradient plus full text layout.
+        if let overlay {
+            context.saveGState()
+            context.translateBy(x: 0, y: size.height)
+            context.scaleBy(x: 1, y: -1)
+            context.draw(overlay, in: frame)
+            context.restoreGState()
+            return
+        }
         context.saveGState()
-        let colors = [UIColor.black.withAlphaComponent(0.62).cgColor,
-                      UIColor.black.withAlphaComponent(0.12).cgColor,
-                      UIColor.black.withAlphaComponent(0.62).cgColor] as CFArray
-        if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                     colors: colors,
-                                     locations: [0, 0.5, 1]) {
-            context.drawLinearGradient(gradient,
+        if let scrim = scrim ?? Self.makeScrim() {
+            context.drawLinearGradient(scrim,
                                        start: CGPoint(x: 0, y: size.height),
                                        end: CGPoint(x: 0, y: 0),
                                        options: [])
@@ -412,37 +547,29 @@ enum LyricVideoRenderer {
         // pixels: 170 px center-to-center clears WRAPPED neighbors (a
         // two-line neighbor needs ~162 px), and the translation sits in a
         // fixed slot at 0.70 so a wrapped current line never runs into it.
-        let lineSize: CGFloat = 90
-        let pitch = 170 / size.height
-        let inactive = UIColor.white.withAlphaComponent(0.4)
-
-        // The line that is leaving and the one after it — dim, so the eye
-        // lands on what is being sung now.
-        if let previous {
-            draw(previous.text, at: 0.52 - pitch, width: width,
-                 font: .systemFont(ofSize: lineSize, weight: .bold), color: inactive)
-        }
-        if let next {
-            draw(next.text, at: 0.52 + pitch, width: width,
-                 font: .systemFont(ofSize: lineSize, weight: .bold), color: inactive)
-        }
-
-        // Arrival: 0.35 s of rise + fade from where the last line sat.
+        // Measured stack, centred on 0.52: previous above, current in the
+        // middle, next below, the translation tucked directly under the
+        // current line — each line measured, so wrapped lines take the room
+        // they need instead of colliding at a fixed pitch. Line changes
+        // slide the stack (gaussian ease-in-out over 0.45 s) instead of
+        // cutting, mirroring the motion clips' tail slide; cold starts fade
+        // in where they sit, and the middle stays white throughout.
         let elapsed = time - current.time
-        let arrival = max(0, min(1, elapsed / 0.35))
-        let eased = 1 - pow(1 - arrival, 3)
-        draw(current.text,
-             at: 0.52 + (1 - eased) * 0.03,
-             width: width,
-             font: .systemFont(ofSize: lineSize, weight: .bold),
-             color: UIColor.white.withAlphaComponent(0.25 + 0.75 * eased))
-        if let translation = current.translation, !translation.isEmpty {
-            draw(translation,
-                 at: 0.70,
-                 width: width,
-                 font: .systemFont(ofSize: 46, weight: .medium),
-                 color: UIColor.white.withAlphaComponent(0.75 * eased))
+        let slideLen = 0.45
+        let sliding = index > 0 && elapsed >= 0 && elapsed < slideLen
+            && lines[index - 1].time >= time - 24
+        let items: [LyricItem]
+        if sliding {
+            let progress = CGFloat(0.5 - 0.5 * cos(.pi * elapsed / slideLen))
+            items = Self.mergeSlide(old: stackItems(lines: lines, index: index - 1, width: width, eased: 1),
+                                    new: stackItems(lines: lines, index: index, width: width, eased: 1),
+                                    p: progress)
+        } else {
+            let arrival = max(0, min(1, elapsed / 0.2))
+            items = stackItems(lines: lines, index: index, width: width,
+                               eased: 1 - pow(1 - arrival, 3))
         }
+        drawWords(items, width: width)
     }
 
     /// Aspect-fill `art` across the canvas: the art covers the frame edge to
@@ -521,6 +648,103 @@ enum LyricVideoRenderer {
 
     /// Wrapped text, flush left at the canvas inset like the lyrics pane; `y` is
     /// a fraction of the canvas height for the line's centre.
+    /// One drawable lyric line: absolute line index plus translation flag
+    /// (the slide's identity key), typography, and placement from the top.
+    private struct LyricItem {
+        let line: Int
+        let trans: Bool
+        let text: String
+        let font: UIFont
+        let centerY: CGFloat
+        let alpha: CGFloat
+    }
+
+    /// The measured stack for one line as data: previous dim above, current
+    /// white middle, next dim below, translation tucked under the current
+    /// line. `eased` drives the current line + translation fade (cold starts
+    /// fade in; slides drive opacity themselves).
+    private nonisolated static func stackItems(lines: [(time: TimeInterval, text: String, translation: String?)],
+                                               index: Int,
+                                               width: CGFloat,
+                                               eased: CGFloat) -> [LyricItem] {
+        let lineFont = UIFont.systemFont(ofSize: 90, weight: .bold)
+        let transFont = UIFont.systemFont(ofSize: 46, weight: .medium)
+        let gap: CGFloat = 34
+        let current = lines[index]
+        let prevH = index > 0 ? height(of: lines[index - 1].text, width: width, font: lineFont) : 0
+        let curH = height(of: current.text, width: width, font: lineFont)
+        let nextH = index + 1 < lines.count ? height(of: lines[index + 1].text, width: width, font: lineFont) : 0
+        let transH = current.translation.flatMap { $0.isEmpty ? nil : height(of: $0, width: width, font: transFont) } ?? 0
+        var edge = 0.52 * size.height
+            - (prevH + curH + nextH + transH
+                + (index > 0 ? gap : 0) + (index + 1 < lines.count ? gap : 0)
+                + (transH > 0 ? gap : 0)) / 2
+        var out: [LyricItem] = []
+        if index > 0 {
+            out.append(LyricItem(line: index - 1, trans: false, text: lines[index - 1].text,
+                                 font: lineFont, centerY: edge + prevH / 2, alpha: 0.4))
+            edge += prevH + gap
+        }
+        out.append(LyricItem(line: index, trans: false, text: current.text,
+                             font: lineFont, centerY: edge + curH / 2, alpha: 0.25 + 0.75 * eased))
+        edge += curH
+        if transH > 0, let translation = current.translation, !translation.isEmpty {
+            edge += gap
+            out.append(LyricItem(line: index, trans: true, text: translation,
+                                 font: transFont, centerY: edge + transH / 2, alpha: 0.75 * eased))
+            edge += transH
+        }
+        if index + 1 < lines.count {
+            edge += gap
+            out.append(LyricItem(line: index + 1, trans: false, text: lines[index + 1].text,
+                                 font: lineFont, centerY: edge + nextH / 2, alpha: 0.4))
+        }
+        return out
+    }
+
+    /// Blend two stacks across a line change: shared lines glide to their new
+    /// slot and alpha, departing lines slide up and dissolve, arriving lines
+    /// rise from below and fade in. End states equal the settled stacks, so
+    /// the slide lands exactly where the baked continuity opens.
+    private nonisolated static func mergeSlide(old: [LyricItem], new: [LyricItem], p: CGFloat) -> [LyricItem] {
+        let step: CGFloat = 170
+        var leftover: [String: LyricItem] = [:]
+        for item in old { leftover["\(item.line)\(item.trans ? "t" : "m")"] = item }
+        var out: [LyricItem] = []
+        for item in new {
+            let key = "\(item.line)\(item.trans ? "t" : "m")"
+            if let o = leftover.removeValue(forKey: key) {
+                out.append(LyricItem(line: item.line, trans: item.trans, text: item.text, font: item.font,
+                                     centerY: o.centerY + (item.centerY - o.centerY) * p,
+                                     alpha: o.alpha + (item.alpha - o.alpha) * p))
+            } else {
+                out.append(LyricItem(line: item.line, trans: item.trans, text: item.text, font: item.font,
+                                     centerY: item.centerY + step * (1 - p),
+                                     alpha: item.alpha * p))
+            }
+        }
+        for o in leftover.values {
+            out.append(LyricItem(line: o.line, trans: o.trans, text: o.text, font: o.font,
+                                 centerY: o.centerY - step * p,
+                                 alpha: o.alpha * (1 - p)))
+        }
+        return out
+    }
+
+    /// Wrapped height of one line at a font — the same number `draw`
+    /// frames with, so stack positions built from it never collide.
+    private nonisolated static func height(of text: String, width: CGFloat, font: UIFont) -> CGFloat {
+        guard !text.isEmpty else { return 0 }
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .left
+        paragraph.lineBreakMode = .byWordWrapping
+        let string = NSAttributedString(string: text,
+                                        attributes: [.font: font, .paragraphStyle: paragraph])
+        return ceil(string.boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
+                                        options: [.usesLineFragmentOrigin, .usesFontLeading],
+                                        context: nil).height)
+    }
+
     private nonisolated static func draw(_ text: String,
                                          at y: CGFloat,
                                          width: CGFloat,
@@ -564,7 +788,7 @@ enum LyricVideoRenderer {
 
     /// `finishWriting` has no async form on every SDK this app builds against,
     /// so it is wrapped rather than assumed.
-    private nonisolated static func finish(_ writer: AVAssetWriter) async {
+    nonisolated static func finish(_ writer: AVAssetWriter) async {
         await withCheckedContinuation { continuation in
             writer.finishWriting { continuation.resume() }
         }
@@ -576,18 +800,54 @@ enum LyricVideoRenderer {
     /// at EOF, which is what makes the animated cover repeat under the words the
     /// way the animated slot repeats it.
     private final class MotionFrames: @unchecked Sendable {
-        private let asset: AVAsset?
+        private let asset: AVURLAsset?
+        private var track: AVAssetTrack?
         private var reader: AVAssetReader?
         private var output: AVAssetReaderTrackOutput?
 
         init(url: URL?) {
             asset = url.map { AVURLAsset(url: $0) }
-            restart()
+        }
+
+        /// Open the reader, loading the video track first. The sync
+        /// `tracks(withMediaType:)` returns empty on an asset whose tracks
+        /// haven't loaded yet — which is how every motion bake silently got
+        /// zero frames (and how the old GPU composition ended up trackless).
+        /// Idempotent: the loop's `restart()` reuses the loaded track.
+        func start() async -> Bool {
+            if output != nil { return true }
+            guard let asset else {
+                ArtworkDiary.note("motion start: no url"); return false
+            }
+            let tracks = (try? await asset.loadTracks(withMediaType: .video)) ?? []
+            guard let track = tracks.first else {
+                ArtworkDiary.note("motion start: no tracks"); return false
+            }
+            ArtworkDiary.note("motion start: track \(Int(track.naturalSize.width))x\(Int(track.naturalSize.height))")
+            guard let reader = try? AVAssetReader(asset: asset) else {
+                ArtworkDiary.note("motion start: no reader"); return false
+            }
+            let output = AVAssetReaderTrackOutput(
+                track: track,
+                outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+            )
+            output.alwaysCopiesSampleData = true
+            guard reader.canAdd(output) else {
+                ArtworkDiary.note("motion start: cant add"); return false
+            }
+            reader.add(output)
+            guard reader.startReading() else {
+                ArtworkDiary.note("motion start: no start \(reader.status.rawValue) \(reader.error?.localizedDescription ?? "-")")
+                return false
+            }
+            self.track = track
+            self.reader = reader
+            self.output = output
+            return true
         }
 
         private func restart() {
-            guard let asset,
-                  let track = asset.tracks(withMediaType: .video).first,
+            guard let asset, let track,
                   let reader = try? AVAssetReader(asset: asset) else { return }
             let output = AVAssetReaderTrackOutput(
                 track: track,
@@ -601,16 +861,49 @@ enum LyricVideoRenderer {
             self.output = output
         }
 
-        /// The next frame, or nil when there is no motion asset at all.
+        /// The next frame, waiting briefly when the decoder has nothing yet.
+        /// A nil here used to kill and rebuild the reader on every call —
+        /// under contention the replacement never produced a sample either,
+        /// so the bake starved with status stuck at .reading. Now only a
+        /// finished or failed reader restarts; a still-reading one is left
+        /// alone and the caller retries.
         func next() -> CGImage? {
             guard output != nil else { return nil }
             if let buffer = output?.copyNextSampleBuffer() {
                 if let image = CMSampleBuffer.image(buffer) { return image }
+                if let pixels = CMSampleBufferGetImageBuffer(buffer) {
+                    ArtworkDiary.note("motion next: buffer without image fmt=\(String(format: "%08X", CVPixelBufferGetPixelFormatType(pixels))) \(CVPixelBufferGetWidth(pixels))x\(CVPixelBufferGetHeight(pixels))")
+                } else {
+                    ArtworkDiary.note("motion next: buffer without pixels")
+                }
                 return next()
+            }
+            let status = reader?.status
+            // Still working, just nothing ready: leave the reader alone.
+            guard status != .reading else { return nil }
+            if let reader, let status {
+                ArtworkDiary.note("motion next: status \(status.rawValue) \(reader.error?.localizedDescription ?? "-")")
             }
             // EOF (or a read failure): loop the asset.
             restart()
             return output?.copyNextSampleBuffer().flatMap(CMSampleBuffer.image)
+        }
+
+        /// The first frame, waiting up to ~3 s for it. The one-shot probe
+        /// raced decoder warmup (five readers opening on one file while the
+        /// lock screen itself plays it) and called "no frame" on a reader
+        /// that only needed a moment.
+        func first() async -> CGImage? {
+            for _ in 0..<30 {
+                if let image = next() { return image }
+                if let reader, reader.status != .reading {
+                    ArtworkDiary.note("motion first: status \(reader.status.rawValue) \(reader.error?.localizedDescription ?? "-")")
+                    return nil
+                }
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+            ArtworkDiary.note("motion first: no sample in 3 s")
+            return nil
         }
 
         func close() {
@@ -725,7 +1018,13 @@ final class LyricVideoStore {
     /// Consecutive FAILED renders per master file name (success clears).
     /// Backs the bounded in-song retry: a transient writer failure must not
     /// waste the whole song waiting for a track change that may never come.
-    var renderFailures: [String: Int] = [:]
+    private var sweptMasters = false
+    /// Cool-until dates for failed clips, by file name. Reads stop a doomed
+    /// clip relaunching on every push.
+    private var failedAt: [String: Date] = [:]
+    /// Short cool-downs (cool-until dates) for words-on-black bakes: the
+    /// cover usually arrives within a push or two, so these retry fast.
+    private var coolShort: [String: Date] = [:]
     private init() {}
 
     /// The animated artwork for `track` **as it is right now**: the lyrics
@@ -734,46 +1033,75 @@ final class LyricVideoStore {
     /// hasn't finished yet — the caller falls back to the cover).
     ///
     /// Cheap and synchronous on purpose: this runs on every now-playing push.
-    /// The (master, cut, id) the slot would serve right now: the master that
-    /// exists, the line the playhead is on held by the drift rule, and the id
-    /// those two make. Shared by `artwork` and the coordinator's
-    /// change-detection, so both agree on what "current" means — including
-    /// the drift anchor refresh, which must happen on every push whether or
-    /// not a new object is built.
-    private func resolvedServing(track: MediaItem, at time: TimeInterval, lyrics: Lyrics) -> (master: URL, cut: TimeInterval, id: String)? {
-        guard let master = masterFile(track: track, lyrics: lyrics) else { return nil }
-        let lines = LyricVideoRenderer.timeline(lyrics)
-        guard !lines.isEmpty else { return nil }
-        let index = LyricVideoRenderer.activeIndex(lines, at: time)
-        let cutStart = resolvedCut(track: track,
-                                   natural: index.map { lines[$0].time } ?? 0,
-                                   at: time)
-        servedCut = (trackID: track.id, start: cutStart, playhead: time, at: Date())
-        let backgroundKey = master.deletingPathExtension().lastPathComponent
-            .components(separatedBy: "-").last ?? ""
-        let id = "lyricvideo.\(track.id).\(backgroundKey)"
-        return (master, cutStart, id)
-    }
 
     func artwork(for track: MediaItem, at time: TimeInterval, lyrics: Lyrics?) -> MPMediaItemAnimatedArtwork? {
         guard ModSettings.shared.lockScreenLyrics,
-              let lyrics, lyrics.isSynced,
-              let serving = resolvedServing(track: track, at: time, lyrics: lyrics) else { return nil }
-        if let last = lastArtwork, last.id == serving.id {
-            // Same song, new line: the id is stable so the system keeps the
-            // player alive — the handlers serve the fresh cut on re-request.
-            last.cutBox.set(serving.cut)
-            return last.artwork
-        }
+              let lyrics, lyrics.isSynced else { return nil }
+        let lines = LyricVideoRenderer.timeline(lyrics)
+        guard !lines.isEmpty else { return nil }
         // Captured by value: the handlers run off this actor, and a MainActor
         // class's stored property may not be read from there.
         let folder = self.folder
-
+        let motion = motionFor(track: track, motion: AnimatedArtworkService.shared.motionAssetURL(for: track))
+        let bgKey = motion == nil ? "cover" : "motion"
+        let id = "lyricvideo.\(track.id).\(bgKey)"
+        let index = min(LyricVideoRenderer.activeIndex(lines, at: time) ?? 0, lines.count - 1)
+        var seg = LyricClipRenderer.segment(at: index, lines: lines, duration: track.duration ?? 0)
+        // Before the window opens there is honestly nothing to show yet —
+        // serving the file early would white-light the opening line through
+        // the whole intro.
+        guard time >= seg.start - 2 else { return nil }
+        // Motion files are per line (short CPU stretches — a 30 s motion
+        // window would bake longer than it plays); cover files are per
+        // window. Either way the swap lands settled: motion clips hold a
+        // static stack, cover windows wait out the seam slide.
+        let fileIndex: Int
+        if motion != nil {
+            fileIndex = index
+        } else {
+            if seg.first == index, seg.first > 0 {
+                let prev = LyricClipRenderer.segment(at: index - 1, lines: lines, duration: track.duration ?? 0)
+                let nextURL = folder.appendingPathComponent(
+                    LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: seg.first))
+                let nextReady = FileManager.default.fileExists(atPath: nextURL.path)
+                // Swap settled AND ready: mid-slide would skip the animation,
+                // and swapping to a file still baking shows the card instead.
+                if time - lines[index].time < 0.5 || (!nextReady && time < prev.end - 0.5) {
+                    seg = prev
+                }
+            }
+            fileIndex = seg.first
+        }
+        let clip = folder.appendingPathComponent(
+            LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: fileIndex))
+        // One stable object per (song, background); the live URL inside goes
+        // current as each export lands. The playhead's window plus the next
+        // line's stay warm — the system re-requests on every republish and
+        // gets the fresh file with no teardown. Cuts happen only at window
+        // seams, settled in both files.
+        sweepMastersIfNeeded()
         servingID = track.id
-        ArtworkDiary.note("anim provider: lyric video id=\(serving.id) cut=\(String(format: "%.1f", serving.cut))")
-        let cutBox = LiveCut(start: serving.cut)
-        let artwork = Self.makeArtwork(id: serving.id, master: serving.master, folder: folder, cut: cutBox)
-        lastArtwork = (serving.id, artwork, cutBox)
+        ensureClip(track: track, lines: lines, index: index, motion: motion)
+        if index + 1 < lines.count {
+            ensureClip(track: track, lines: lines, index: index + 1, motion: motion)
+        }
+        if motion != nil {
+            // CPU line-clips bake slower than the lines arrive in dense
+            // songs: keep two lines ahead warm.
+            if index + 2 < lines.count {
+                ensureClip(track: track, lines: lines, index: index + 2, motion: motion)
+            }
+        } else if seg.last + 1 < lines.count {
+            ensureClip(track: track, lines: lines, index: seg.last + 1, motion: motion)
+        }
+        if let last = lastArtwork, last.id == id {
+            last.clipBox.set(clip)
+            return last.artwork
+        }
+        ArtworkDiary.note("anim provider: lyric video id=\(id) line=\(index)")
+        let clipBox = LiveClip(start: clip)
+        let artwork = Self.makeArtwork(id: id, clip: clipBox)
+        lastArtwork = (id, artwork, clipBox)
         return artwork
     }
 
@@ -783,47 +1111,149 @@ final class LyricVideoStore {
     /// `@MainActor` method inherits that isolation, so calling it off-main
     /// trips `dispatch_assert_queue`. Nonisolated enclosing context, nonisolated
     /// closures, no actor to betray.
-    nonisolated private static func makeArtwork(id: String,
-                                                master: URL,
-                                                folder: URL,
-                                                cut: LiveCut) -> MPMediaItemAnimatedArtwork {
+    /// The frozen twin of the current line's clip, for pause: fullscreen and
+    /// motionless. Served only when baked — the bake is chained off every
+    /// landed clip, so by pause time it is there; on a miss the bake kicks
+    /// and the caller holds the live clip meanwhile.
+    func heldArtwork(for track: MediaItem, at time: TimeInterval, lyrics: Lyrics?) -> MPMediaItemAnimatedArtwork? {
+        guard ModSettings.shared.lockScreenLyrics,
+              let lyrics, lyrics.isSynced else { return nil }
+        let lines = LyricVideoRenderer.timeline(lyrics)
+        guard !lines.isEmpty else { return nil }
+        let motion = motionFor(track: track, motion: AnimatedArtworkService.shared.motionAssetURL(for: track))
+        let bgKey = motion == nil ? "cover" : "motion"
+        let index = min(LyricVideoRenderer.activeIndex(lines, at: time) ?? 0, lines.count - 1)
+        let url = folder.appendingPathComponent(
+            LyricClipRenderer.frozenName(trackID: track.id, bgKey: bgKey, index: index))
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            bakeFrozen(trackID: track.id, bgKey: bgKey, lines: lines,
+                       index: index, duration: track.duration ?? 0)
+            return nil
+        }
+        let id = "lyricvideo.\(track.id).\(bgKey).held\(index)"
+        if let last = lastHeld, last.id == id { return last.artwork }
+        ArtworkDiary.note("anim provider: held id=\(id) line=\(index)")
+        let artwork = Self.makeHeldArtwork(id: id, url: url)
+        lastHeld = (id, artwork)
+        return artwork
+    }
+
+    /// Bake the frozen twin of a landed window: one settled frame of the
+    /// CURRENT line held for the window's length. Chained off every landed
+    /// window, so pause finds it ready. Idempotent; republishes on land so a
+    /// pause-in-progress picks it up.
+    func bakeFrozen(trackID: String, bgKey: String,
+                    lines: [LyricClipRenderer.Line], index: Int,
+                    duration: TimeInterval) {
+        guard duration > 1, index < lines.count else { return }
+        let name = LyricClipRenderer.frozenName(trackID: trackID, bgKey: bgKey, index: index)
+        let url = folder.appendingPathComponent(name)
+        if FileManager.default.fileExists(atPath: url.path) { return }
+        // `index` is the line (the freeze's name); the clip is its window
+        // (cover) or the line itself (motion).
+        let fileIndex: Int
+        let length: TimeInterval
+        let lineOffset: TimeInterval
+        if bgKey == "cover" {
+            let seg = LyricClipRenderer.segment(at: index, lines: lines, duration: duration)
+            fileIndex = seg.first
+            length = seg.end - seg.start
+            lineOffset = lines[index].time - seg.start
+        } else {
+            let range = LyricClipRenderer.motionLineRange(lines: lines, index: index, duration: duration)
+            fileIndex = index
+            length = range.end - range.start
+            lineOffset = lines[index].time - range.start
+        }
+        let clipURL = folder.appendingPathComponent(
+            LyricClipRenderer.clipName(trackID: trackID, bgKey: bgKey, index: fileIndex))
+        // The current line settled (past its rise), clamped inside the file.
+        let at = min(length - 0.2, max(0.6, lineOffset + 0.6))
+        guard FileManager.default.fileExists(atPath: clipURL.path),
+              let image = Self.previewFrame(of: clipURL, at: at)?.cgImage else { return }
+        ArtworkDiary.note("frozen kick \(name)")
+        Task.detached(priority: .utility) {
+            guard await LyricClipRenderer.freezeFrame(image: image, length: length, to: url) else { return }
+            ArtworkDiary.note("frozen ok \(name)")
+            await MainActor.run { MusicBackend.shared.player.republishNowPlaying() }
+        }
+    }
+
+    /// The pause picture: a frozen frame served AS VIDEO, so pause stays
+    /// fullscreen with nothing moving. Same handler contract as the live cut
+    /// (nonisolated, exactly-once completions); the URL is fixed per freeze.
+    nonisolated private static func makeHeldArtwork(id: String, url: URL) -> MPMediaItemAnimatedArtwork {
         MPMediaItemAnimatedArtwork(
             artworkID: id,
             previewImageRequestHandler: { size, completion in
-                // The id is stable across the song, so the system re-requests
-                // rather than rebuilding: serve the CURRENT cut's frame.
-                let at = cut.get()
-                ArtworkDiary.note("anim preview asked \(Int(size.width))x\(Int(size.height)) id=\(id) cut=\(String(format: "%.1f", at))")
+                ArtworkDiary.note("anim preview asked \(Int(size.width))x\(Int(size.height)) id=\(id)")
                 let done = Completion<UIImage?>(completion)
                 Task.detached(priority: .userInitiated) {
-                    // Straight off the master at the cut: a remux takes seconds,
-                    // and this still is what the slot shows while the video is
-                    // being prepared. Making the still wait for the export is
-                    // how the box ended up showing the fallback art.
-                    done.finish(previewFrame(of: master, at: at))
+                    done.finish(previewFrame(of: url, at: 0.5))
                 }
             },
             videoAssetFileURLRequestHandler: { size, completion in
-                let from = cut.get()
-                ArtworkDiary.note("anim video asked \(Int(size.width))x\(Int(size.height)) id=\(id) cut=\(String(format: "%.1f", from))")
+                ArtworkDiary.note("anim video asked \(Int(size.width))x\(Int(size.height)) id=\(id)")
                 let done = Completion<URL?>(completion)
                 Task.detached(priority: .userInitiated) {
-                    done.finish(await slice(master: master, from: from, into: folder))
+                    done.finish(existing(url))
                 }
             }
         )
     }
 
-    /// The live cut for one song-stream: the artwork id is stable across
+    nonisolated private static func makeArtwork(id: String,
+                                                clip: LiveClip) -> MPMediaItemAnimatedArtwork {
+        MPMediaItemAnimatedArtwork(
+            artworkID: id,
+            previewImageRequestHandler: { size, completion in
+                // The id is stable across the song, so the system re-requests
+                // rather than rebuilding: serve the CURRENT clip's frame.
+                let url = existing(clip.get()) ?? existing(clip.lastGood())
+                ArtworkDiary.note("anim preview asked \(Int(size.width))x\(Int(size.height)) id=\(id)")
+                let done = Completion<UIImage?>(completion)
+                Task.detached(priority: .userInitiated) {
+                    guard let url else { done.finish(nil); return }
+                    done.finish(previewFrame(of: url, at: 0.5))
+                }
+            },
+            videoAssetFileURLRequestHandler: { size, completion in
+                let url = existing(clip.get()) ?? existing(clip.lastGood())
+                let bytes = url.flatMap { (try? FileManager.default.attributesOfItem(atPath: $0.path)[.size] as? Int) } ?? -1
+                ArtworkDiary.note("anim video asked \(Int(size.width))x\(Int(size.height)) id=\(id) serve=\(url?.lastPathComponent ?? "nil"):\(bytes)")
+                let done = Completion<URL?>(completion)
+                Task.detached(priority: .userInitiated) {
+                    done.finish(url)
+                }
+            }
+        )
+    }
+
+    /// The live clip for one song-stream: the artwork id is stable across
     /// lines (a new id is a new asset to the system — teardown and reload),
-    /// so the per-line cut travels here instead. Written on the main actor
-    /// every push, read on the system's background handler queue.
-    private final class LiveCut: @unchecked Sendable {
+    /// so the per-line clip URL travels here instead. Written on the main
+    /// actor every push, read on the system's background handler queue.
+    /// `lastGood` is the newest clip known to exist on disk — the handoff
+    /// between clips is a swap of files, and a request landing between the
+    /// pointer move and the export finishing still gets a playable video.
+    /// The pause picture being served, by artwork id. Pause always mints a
+    /// fresh id (per track, background AND line), so the memo is per freeze —
+    /// the frozen URL rides the id, never a shared box.
+    private var lastHeld: (id: String, artwork: MPMediaItemAnimatedArtwork)?
+
+    private final class LiveClip: @unchecked Sendable {
         private let lock = NSLock()
-        private var cut: TimeInterval
-        init(start: TimeInterval) { self.cut = start }
-        func set(_ value: TimeInterval) { lock.lock(); cut = value; lock.unlock() }
-        func get() -> TimeInterval { lock.lock(); defer { lock.unlock() }; return cut }
+        private var current: URL?
+        private var good: URL?
+        init(start: URL) { self.current = start }
+        func set(_ url: URL) {
+            lock.lock()
+            current = url
+            if FileManager.default.fileExists(atPath: url.path) { good = url }
+            lock.unlock()
+        }
+        func get() -> URL? { lock.lock(); defer { lock.unlock() }; return current }
+        func lastGood() -> URL? { lock.lock(); defer { lock.unlock() }; return good }
     }
 
     /// MediaPlayer's completion blocks are not `Sendable`, yet they have to be
@@ -865,13 +1295,65 @@ final class LyricVideoStore {
     /// preloaded. The store's own notion of live work, unioned into every
     /// `cancel` call: a skip may kill the render of a song the user has left,
     /// never the one they are listening to.
+    /// One-time sweep: the whole-song masters are obsolete (see
+    /// `LyricClipRenderer.sweepMasters`), reclaimed on first clip use.
+    private func sweepMastersIfNeeded() {
+        guard !sweptMasters else { return }
+        sweptMasters = true
+        LyricClipRenderer.sweepMasters(in: folder)
+    }
+
+    /// A clip URL is only servable when the file is actually there: handing
+    /// the system a path whose export is still running poisons the asset —
+    /// the slot falls back, and the whole now-playing session (controls
+    /// included) can go with it.
+    nonisolated private static func existing(_ url: URL?) -> URL? {
+        guard let url, FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return url
+    }
+
+    /// One local cover file per track, fetched once: every line's export
+    /// reads it off disk instead of the network. Stateless on purpose —
+    /// concurrent fetches of the same bytes race harmlessly through an
+    /// atomic write, so this runs off-actor with no lock.
+    nonisolated static func coverFile(trackID: String, artURL: URL?, in folder: URL) -> URL? {
+        let url = folder.appendingPathComponent("\(LyricClipRenderer.safe(trackID))-cover.jpg")
+        if FileManager.default.fileExists(atPath: url.path) { return url }
+        guard let artURL, let data = try? Data(contentsOf: artURL) else { return nil }
+        try? data.write(to: url, options: .atomic)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
     private var servingID: String?
+    /// The line number baked into a clip file name (`...-s3.m4v`), for the
+    /// motion supersede rule above. Names without one are left alone.
+    private static func clipLine(_ name: String) -> Int? {
+        guard let tail = name.split(separator: "-").last?.replacingOccurrences(of: ".m4v", with: ""),
+              tail.hasPrefix("s"), let n = Int(tail.dropFirst()) else { return nil }
+        return n
+    }
+
     private var preloadID: String?
+    /// Consecutive real motion failures per track: two in a row and the song
+    /// falls back to cover windows — a working cover video beats default art
+    /// while the motion pipeline is wedged. Entries expire after a minute, so
+    /// a transient wedge recovers on replay.
+    private var motionFails: [String: (count: Int, at: Date)] = [:]
+
+    /// The motion asset unless this song just failed it twice — see above.
+    /// Applied everywhere a background is chosen, so naming, baking and the
+    /// freeze all agree on cover while the fallback holds.
+    private func motionFor(track: MediaItem, motion: URL?) -> URL? {
+        guard let motion else { return nil }
+        if let f = motionFails[track.id], f.count >= 2,
+           Date().timeIntervalSince(f.at) < 60 { return nil }
+        return motion
+    }
     /// The artwork object handed out last, by id. The coordinator pushes
     /// now-playing info constantly; rebuilding the closures each time is pure
     /// waste, and — worse — each fresh object is a fresh asset to the system.
     /// Same id, same object, no reload.
-    private var lastArtwork: (id: String, artwork: MPMediaItemAnimatedArtwork, cutBox: LiveCut)?
+    private var lastArtwork: (id: String, artwork: MPMediaItemAnimatedArtwork, clipBox: LiveClip)?
 
     private var stillCache: (trackID: String, cut: TimeInterval, artwork: MPMediaItemArtwork)?
     /// Tracks with a still being cut right now.
@@ -892,24 +1374,46 @@ final class LyricVideoStore {
                       lyrics: Lyrics?) -> MPMediaItemArtwork? {
         guard ModSettings.shared.lockScreenLyrics, let lyrics, lyrics.isSynced else { return nil }
         let lines = LyricVideoRenderer.timeline(lyrics)
-        guard !lines.isEmpty, let master = masterFile(track: track, lyrics: lyrics) else { return nil }
-        let index = LyricVideoRenderer.activeIndex(lines, at: time)
-        let cut = index.map { lines[$0].time } ?? 0
+        guard !lines.isEmpty else { return nil }
+        let index = LyricVideoRenderer.activeIndex(lines, at: time) ?? 0
+        let cut = TimeInterval(index)
         if let cached = stillCache, cached.trackID == track.id, abs(cached.cut - cut) < 0.01 {
             return cached.artwork
         }
         guard stillsInFlight.insert(track.id).inserted else { return nil }
         ArtworkDiary.note("still cut requested \(track.id) at \(String(format: "%.1f", cut))")
+        // Words on the next push, not the next export: a live-composed frame
+        // (~50 ms on the CPU) when no clip has landed yet; the clip cut
+        // replaces it once exports arrive. This is what puts lyrics up in a
+        // beat instead of seconds.
+        let seg = LyricClipRenderer.segment(at: index, lines: lines, duration: track.duration ?? 0)
+        guard time >= seg.start - 2 else { return nil }
+        let clip = clipFile(track: track, at: time, lyrics: lyrics)
+        let tid = track.id
+        let artURL = track.artworkURL
+        let folder = self.folder
         Task.detached(priority: .utility) {
-            let image = Self.previewFrame(of: master, at: cut)
+            let image: UIImage?
+            if let clip {
+                image = Self.previewFrame(of: clip, at: 0.5)
+            } else {
+                let jpg = Self.coverFile(trackID: tid, artURL: artURL, in: folder)
+                let still: CGImage? = jpg.flatMap { url in
+                    guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+                    return CGImageSourceCreateImageAtIndex(src, 0, nil)
+                }
+                image = LyricVideoRenderer.frameImage(lines: lines, at: time, still: still)
+                    .map { UIImage(cgImage: $0) }
+                if image != nil { ArtworkDiary.note("still live \(tid) at \(String(format: "%.1f", cut))") }
+            }
             await MainActor.run {
-                LyricVideoStore.shared.stillsInFlight.remove(track.id)
+                LyricVideoStore.shared.stillsInFlight.remove(tid)
                 guard let image else {
-                    ArtworkDiary.note("still cut FAILED \(track.id)")
+                    ArtworkDiary.note("still cut FAILED \(tid)")
                     return
                 }
-                ArtworkDiary.note("still cut ok \(track.id) at \(String(format: "%.1f", cut))")
-                LyricVideoStore.shared.stillCache = (trackID: track.id,
+                ArtworkDiary.note("still cut ok \(tid) at \(String(format: "%.1f", cut))")
+                LyricVideoStore.shared.stillCache = (trackID: tid,
                                                      cut: cut,
                                                      artwork: Self.box(image))
                 MusicBackend.shared.player.republishNowPlaying()
@@ -942,91 +1446,133 @@ final class LyricVideoStore {
         return natural
     }
 
-    /// Render only when this song has no usable video yet FOR THIS BACKGROUND.
-    ///
-    /// `render` is idempotent per background key — same file on disk is a
-    /// no-op, same render in flight is a no-op — so this must not bail when a
-    /// master for the OTHER key exists. That early return is what kept every
-    /// song on its cover render forever: the cover render always lands first
-    /// (preload, or lyrics arriving before the motion asset localises), and
-    /// the motion call always came second, into the teeth of the guard. The
-    /// upgrade swaps the artwork id once, the moment the motion master lands;
-    /// motion availability only ever goes false→true per session, so there is
-    /// exactly one swap, and after it the art moves under the words for good.
+    /// Ensure the opening clips: line 0 (what the slot needs the moment the
+    /// song starts) plus line 1, so the first handoff is already rendered.
+    /// Called with no playhead — the per-push path in `artwork()` keeps the
+    /// current and next clips warm from there.
     func renderUnlessReady(track: MediaItem,
                            lyrics: Lyrics,
                            duration: TimeInterval,
                            motion: URL?) {
         guard ModSettings.shared.lockScreenLyrics, lyrics.isSynced else { return }
-        render(track: track, lyrics: lyrics, duration: duration, motion: motion)
+        let lines = LyricVideoRenderer.timeline(lyrics)
+        guard !lines.isEmpty else { return }
+        sweepMastersIfNeeded()
+        ensureClip(track: track, lines: lines, index: 0, motion: motion)
+        if lines.count > 1 {
+            ensureClip(track: track, lines: lines, index: 1, motion: motion)
+        }
+        let seg = LyricClipRenderer.segment(at: 0, lines: lines, duration: duration)
+        if seg.last + 1 < lines.count {
+            ensureClip(track: track, lines: lines, index: seg.last + 1, motion: motion)
+        }
     }
 
-    /// Render the whole song in the background, if it isn't already done or in
-    /// flight. `motion` is preferred when the artwork module has localised the
-    /// album's motion asset; the cover render keeps the lyrics early and is
-    /// replaced by the motion one the moment it exists.
+    /// Whole-song masters are obsolete — clips render just-in-time per line.
+    /// Kept because the preload path wants exactly the opening clips.
     func render(track: MediaItem,
                 lyrics: Lyrics,
                 duration: TimeInterval,
                 motion: URL?,
                 attempt: Int = 0) {
-        guard ModSettings.shared.lockScreenLyrics, lyrics.isSynced else { return }
-        let background: LyricVideoRenderer.Background = motion.map { .motion($0) } ?? .cover(track.artworkURL)
-        let master = masterURL(track: track, key: background.key)
-        if FileManager.default.fileExists(atPath: master.path) {
-            if LyricVideoRenderer.isPlayableM4V(master), Self.matchesExpectedLength(master, track: track) { return }
-            try? FileManager.default.removeItem(at: master)
-            try? FileManager.default.removeItem(at: Self.lengthSidecar(master))
-        }
-        if rendering[master.lastPathComponent] != nil { return }
+        renderUnlessReady(track: track, lyrics: lyrics, duration: duration, motion: motion)
+    }
 
+    /// Kick the export for one line's clip, unless the file is already on
+    /// disk or in flight. Completion republishes so the slot picks the fresh
+    /// file up; a miss on the next push re-kicks naturally — no retry timer.
+    private func ensureClip(track: MediaItem,
+                            lines: [LyricClipRenderer.Line],
+                            index: Int,
+                            motion: URL?) {
+        guard index < lines.count, let duration = track.duration, duration > 1 else { return }
+        let motion = motionFor(track: track, motion: motion)
+        let bgKey = motion == nil ? "cover" : "motion"
+        // Cover files are per window (named by first line), motion files per
+        // line: the dedupe name must be the file about to bake, or every line
+        // of a window exports the same file concurrently.
+        let fileIndex = motion == nil
+            ? LyricClipRenderer.segment(at: index, lines: lines, duration: duration).first
+            : index
+        let name = LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: fileIndex)
+        let url = folder.appendingPathComponent(name)
+        if FileManager.default.fileExists(atPath: url.path) { return }
+        if rendering[name] != nil { return }
+        // One motion bake per song, latest line wins: parallel readers on one
+        // file wedged the decoder (samples never arrived, no error), so an
+        // older in-flight motion clip yields to the newer kick. Cover windows
+        // bake fine in parallel and are left alone.
+        if motion != nil, let mine = Self.clipLine(name) {
+            let prefix = "\(Self.safe(track.id))-"
+            for (key, h) in rendering where key != name && key.hasPrefix(prefix) && key.contains("-motion-") {
+                if let other = Self.clipLine(key), other < mine {
+                    ArtworkDiary.note("clip supersede \(key)")
+                    h.cancel()
+                    rendering[key] = nil
+                }
+            }
+        }
+        // A failed clip re-kicks on every push otherwise — an export attempt
+        // five times a second that can never succeed. Cool down instead.
+        if let failed = failedAt[name], Date() < failed { return }
+        // No-art cools briefly (the cover usually lands a push later);
+        // real failures cool long.
+        if let short = coolShort[name], Date() < short { return }
+        servingID = track.id
         let handle = LyricVideoRenderer.CancellationHandle()
-        let key = master.lastPathComponent
-        rendering[key] = handle
-        ArtworkDiary.note("render started \(key) bg=\(background.key) attempt=\(attempt)")
+        rendering[name] = handle
+        ArtworkDiary.note("clip kick \(name) \(UIApplication.shared.applicationState == .active ? "fg" : "bg")")
+        let folder = self.folder
+        let tid = track.id
+        let artURL = track.artworkURL
         Task.detached(priority: .utility) {
-            let result = await LyricVideoRenderer.render(lyrics: lyrics,
-                                                         duration: duration,
-                                                         background: background,
-                                                         to: master,
-                                                         cancel: handle)
+            guard !handle.isCancelled else {
+                ArtworkDiary.note("clip cancelled-at-birth \(name)")
+                return
+            }
+            // Prefer the local cover file (one fetch per track); without it
+            // hand the engine the remote URL — its sized-URL fallback
+            // rewrites Apple's crop templates, which a plain data read
+            // cannot. A nil still bakes as words on black.
+            let coverURL = motion == nil
+                ? (Self.coverFile(trackID: tid, artURL: artURL, in: folder) ?? artURL)
+                : nil
+            let result = await LyricClipRenderer.exportClip(trackID: tid,
+                                                            lines: lines,
+                                                            index: index,
+                                                            duration: duration,
+                                                            coverURL: coverURL,
+                                                            motion: motion,
+                                                            folder: folder,
+                                                            cancel: handle)
             await MainActor.run {
-                LyricVideoStore.shared.rendering[key] = nil
-                // The slot can now show lyrics *and* motion: publish so the
-                // system picks the new asset up (new id → new slice).
-                if result != nil {
-                    // Record what this video is supposed to be. Written only
-                    // after a complete render, so its absence or disagreement
-                    // marks an unfinished one.
-                    try? "\(duration)".write(to: Self.lengthSidecar(master),
-                                              atomically: true,
-                                              encoding: .utf8)
-                    LyricVideoStore.shared.renderFailures[key] = nil
+                LyricVideoStore.shared.rendering[name] = nil
+                switch result {
+                case .ready:
                     MusicBackend.shared.player.republishNowPlaying()
-                } else if !handle.isCancelled,
-                          LyricVideoStore.shared.renderFailures[key, default: 0] < 2,
-                          LyricLockScreenService.shared.syncedLyrics(for: track) != nil {
-                    // A failed render with the song still playing: try again
-                    // shortly, instead of waiting for a track change that may
-                    // never come (a same-track replay re-kicks nothing). Not a
-                    // user cancel — those arrive with the handle cancelled —
-                    // and bounded: two retries, thirty seconds apart, then
-                    // silence until the next play.
-                    let failures = LyricVideoStore.shared.renderFailures[key, default: 0] + 1
-                    if LyricVideoStore.shared.renderFailures.count > 64 { LyricVideoStore.shared.renderFailures.removeAll() }
-                    LyricVideoStore.shared.renderFailures[key] = failures
-                    ArtworkDiary.note("render retry \(key) attempt=\(failures) in 30s")
-                    Task.detached(priority: .utility) {
-                        try? await Task.sleep(nanoseconds: 30_000_000_000)
-                        await MainActor.run {
-                            guard LyricLockScreenService.shared.syncedLyrics(for: track) != nil else { return }
-                            LyricVideoStore.shared.render(track: track,
-                                                          lyrics: lyrics,
-                                                          duration: duration,
-                                                          motion: motion,
-                                                          attempt: failures)
+                    // The pause picture bakes alongside: one settled frame
+                    // held for the clip's length, ready before it is needed.
+                    LyricVideoStore.shared.bakeFrozen(trackID: tid, bgKey: motion == nil ? "cover" : "motion",
+                                                      lines: lines, index: index, duration: duration)
+                case .noArt where !handle.isCancelled:
+                    if LyricVideoStore.shared.coolShort.count > 128 { LyricVideoStore.shared.coolShort.removeAll() }
+                    LyricVideoStore.shared.coolShort[name] = Date().addingTimeInterval(6)
+                case .failed where !handle.isCancelled:
+                    if LyricVideoStore.shared.failedAt.count > 128 { LyricVideoStore.shared.failedAt.removeAll() }
+                    LyricVideoStore.shared.failedAt[name] = Date().addingTimeInterval(30)
+                    ArtworkDiary.note("clip cooling \(name)")
+                    // Two real motion failures in a row fall the song back to
+                    // cover windows (see motionFails): `motion` here is the
+                    // effective background, so cover bakes never count.
+                    if motion != nil {
+                        let f = LyricVideoStore.shared.motionFails[tid] ?? (count: 0, at: Date())
+                        LyricVideoStore.shared.motionFails[tid] = (count: f.count + 1, at: Date())
+                        if f.count + 1 == 2 {
+                            ArtworkDiary.note("motion fallback cover \(tid)")
                         }
                     }
+                case .noArt, .failed:
+                    break
                 }
             }
         }
@@ -1038,6 +1584,7 @@ final class LyricVideoStore {
     func cancel(exceptTrackIDs keep: Set<String>) {
         let prefixes = (keep + [servingID, preloadID].compactMap { $0 }).map { "\(Self.safe($0))-" }
         for (name, handle) in rendering where !prefixes.contains(where: { name.hasPrefix($0) }) {
+            ArtworkDiary.note("clip cancel \(name) keep=\(keep)")
             handle.cancel()
             rendering[name] = nil
         }
@@ -1062,31 +1609,23 @@ final class LyricVideoStore {
 
     // MARK: - Files
 
-    /// The finished whole-song video for the best available background, if it
-    /// exists. Motion wins over the still cover.
-    private func masterFile(track: MediaItem, lyrics: Lyrics) -> URL? {
-        // Motion first: it is the animated cover the user already knows. The
-        // cover version exists only while that render is still running (or for
-        // albums Apple has no motion art for), and lyrics showing up early
-        // beats lyrics showing up perfect.
-        for key in ["motion", "cover"] {
-            let candidate = masterURL(track: track, key: key)
-            guard FileManager.default.fileExists(atPath: candidate.path) else { continue }
-            guard LyricVideoRenderer.isPlayableM4V(candidate),
-                  Self.matchesExpectedLength(candidate, track: track) else {
-                // Two ways a file here is not a video of this song: no moov
-                // atom at all (a render killed mid-flight), or a VALID file
-                // that stops early — which nothing else can tell from a
-                // finished render, and which the system happily loops for the
-                // whole song. Either way: discard, so the render runs again.
-                ArtworkDiary.note("master discarded \(candidate.lastPathComponent) playable=\(LyricVideoRenderer.isPlayableM4V(candidate))")
-                try? FileManager.default.removeItem(at: candidate)
-                try? FileManager.default.removeItem(at: Self.lengthSidecar(candidate))
-                continue
-            }
-            return candidate
-        }
-        return nil
+    /// The finished clip for the line being sung, if it exists. Motion wins
+    /// over the still cover — the artwork id changes with it, exactly once
+    /// per song, the moment the motion clip for the current line lands.
+    private func clipFile(track: MediaItem, at time: TimeInterval, lyrics: Lyrics) -> URL? {
+        let lines = LyricVideoRenderer.timeline(lyrics)
+        guard !lines.isEmpty else { return nil }
+        let motion = motionFor(track: track, motion: AnimatedArtworkService.shared.motionAssetURL(for: track))
+        let bgKey = motion == nil ? "cover" : "motion"
+        let index = min(LyricVideoRenderer.activeIndex(lines, at: time) ?? 0, lines.count - 1)
+        let fileIndex = motion == nil
+            ? LyricClipRenderer.segment(at: index, lines: lines, duration: track.duration ?? 0).first
+            : index
+        let candidate = folder.appendingPathComponent(
+            LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: fileIndex))
+        guard FileManager.default.fileExists(atPath: candidate.path),
+              LyricVideoRenderer.isPlayableM4V(candidate) else { return nil }
+        return candidate
     }
 
     /// Where a master's true length is written when the render completes.
