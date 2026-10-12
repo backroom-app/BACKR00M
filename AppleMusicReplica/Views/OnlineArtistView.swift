@@ -112,14 +112,23 @@ struct OnlineArtistView: View {
                 .background(Color.black.ignoresSafeArea())
             }
         }
+        // The `item:` form serves the `openAlbum` state — the row menus set
+        // it, and the search list's rows do too. Album cards push through
+        // closure links instead (see `pageAlbumCell`): a `navigationDestination`
+        // declared on this pushed screen duplicates it on iOS 18+.
         .navigationDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
         .task { await load() }
         .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
     }
 
-    /// The header picture: Apple's own page banner when the scrape landed,
-    /// otherwise the catalog thumb.
-    private var headerArtworkURL: URL? { bannerURL ?? artist.artworkURL }
+    /// The header picture, from the **site's own** artist background when the
+    /// scrape landed: the payload's `colorBackdropArtwork` — literally the asset
+    /// Apple paints an artist page's header with (2400×2400 measured on Playboi
+    /// Carti, filled to 1200 here) — else Apple's og:image crop, else the
+    /// catalog thumb.
+    private var headerArtworkURL: URL? {
+        page?.backdropURL ?? bannerURL ?? artist.artworkURL
+    }
 
     /// Square 390 banner: the motion HLS when the artist has one (same stream
     /// the site's ambient player uses, muted loop, poster behind), still art
@@ -134,21 +143,19 @@ struct OnlineArtistView: View {
                                        posterURL: page?.headerVideoPoster ?? headerArtworkURL,
                                        size: width)
                 } else {
+                    // The site's backdrop, SHARP. This used to be drawn twice —
+                    // once blurred 30 pt behind, once masked on top — which is
+                    // how a square og:image crop was made to fill 390 pt. The
+                    // scraped artwork is the artist page's own background
+                    // asset, so it is drawn once, at its own size, and only the
+                    // scrim sits over it (the name and the play button still
+                    // have to read against a photograph).
                     ArtworkView(url: headerArtworkURL, size: width)
-                        .blur(radius: 30)
-                    ArtworkView(url: headerArtworkURL, size: width)
-                        .mask {
-                            LinearGradient(stops: [
-                                .init(color: .black, location: 0),
-                                .init(color: .black, location: 0.6),
-                                .init(color: .clear, location: 1),
-                            ], startPoint: .top, endPoint: .bottom)
-                        }
+                    LinearGradient(stops: [
+                        .init(color: .clear, location: 0.4),
+                        .init(color: .black.opacity(0.8), location: 1),
+                    ], startPoint: .top, endPoint: .bottom)
                 }
-                LinearGradient(stops: [
-                    .init(color: .clear, location: 0.4),
-                    .init(color: .black.opacity(0.8), location: 1),
-                ], startPoint: .top, endPoint: .bottom)
                 if modSettings.artistLogos, let logoFile {
                     // The artist's own lettering (same asset Apple Music
                     // shows). Cap the visual width at the trace text slot so
@@ -202,28 +209,35 @@ struct OnlineArtistView: View {
         .padding(.top, -60)
     }
 
-    /// Section header. Only Top Songs + Music Videos carry the trace's
-    /// chevron; every other section is plain text.
-    private func sectionHeader(_ text: String, chevron: Bool = false) -> some View {
-        Group {
-            if chevron {
-                Button {} label: {
-                    HStack(spacing: 8) {
-                        Text(text)
-                            .font(.system(size: 22, weight: .bold))
-                            .foregroundStyle(.white)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .buttonStyle(.plain)
-            } else {
+    /// Section header, plain. A chevron'd header is a real destination now —
+    /// see `sectionHeaderLink`; it used to be a dead `Button {}` that promised
+    /// a See All and did nothing.
+    private func sectionHeader(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 22, weight: .bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 20)
+            .padding(.top, 26)
+    }
+
+    /// Section header with the trace's chevron, and somewhere to go: the same
+    /// title, the same 8 pt gap to a 14 pt semibold chevron, wrapped in a
+    /// `NavigationLink` instead of a dead tap.
+    private func sectionHeaderLink<Destination: View>(_ text: String,
+                                                     @ViewBuilder destination: () -> Destination) -> some View {
+        NavigationLink {
+            destination()
+        } label: {
+            HStack(spacing: 8) {
                 Text(text)
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(.white)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.secondary)
             }
         }
+        .buttonStyle(.plain)
         .padding(.horizontal, 20)
         .padding(.top, 26)
     }
@@ -250,8 +264,15 @@ struct OnlineArtistView: View {
             .padding(.horizontal, 20)
             .padding(.top, 18)
             .contentShape(Rectangle())
+            // Closure links, NOT `NavigationLink(value:)`. A value link needs a
+            // `navigationDestination(for: OnlineAlbum.self)` registered
+            // upstream — and registering that on this screen (which is itself
+            // pushed) makes iOS 18+ push this screen again a beat after the
+            // album, so the stack read [artist, album, artist]. The playlist
+            // cards on this page are closure links and have always navigated
+            // correctly; the album cards now do the same.
             if let a = album(for: card) {
-                NavigationLink(value: a) { row }.buttonStyle(.plain)
+                NavigationLink { OnlineAlbumView(album: a) } label: { row }.buttonStyle(.plain)
             } else if let url = card.url {
                 Link(destination: url) { row }.buttonStyle(.plain)
             }
@@ -265,7 +286,9 @@ struct OnlineArtistView: View {
     private var topSongsSection: some View {
         Group {
             if !songs.isEmpty {
-                sectionHeader("Top Songs", chevron: true)
+                sectionHeaderLink("Top Songs") {
+                    TopSongsSeeAllView(artistName: artist.name, songs: songs)
+                }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 0) {
                         ForEach(topSongPages, id: \.self) { songPage in
@@ -424,7 +447,7 @@ struct OnlineArtistView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(albums) { album in
-                            NavigationLink(value: album) {
+                            NavigationLink { OnlineAlbumView(album: album) } label: {
                                 railCard(album)
                             }
                             .buttonStyle(.plain)
@@ -493,10 +516,25 @@ struct OnlineArtistView: View {
             }
         }
         .contentShape(Rectangle())
-        if card.url?.absoluteString.contains("/playlist/") == true, let url = card.url {
-            Link(destination: url) { artView }.buttonStyle(.plain)
+        if card.url?.absoluteString.contains("/playlist/") == true,
+           let url = card.url, let id = card.storeID {
+            // Playlists open in-app now: the id in the card's own URL is the
+            // same `pl.…` the playlist page and its track list key on, so the
+            // rail's cards land on the real playlist instead of kicking the
+            // user out to Safari.
+            NavigationLink {
+                OnlinePlaylistView(playlist: OnlinePlaylist(id: id,
+                                                            title: card.title,
+                                                            curator: card.subtitle,
+                                                            subtitle: card.subtitle,
+                                                            artworkURL: card.artworkURL,
+                                                            url: url))
+            } label: {
+                artView
+            }
+            .buttonStyle(.plain)
         } else if let a = album(for: card) {
-            NavigationLink(value: a) { artView }.buttonStyle(.plain)
+            NavigationLink { OnlineAlbumView(album: a) } label: { artView }.buttonStyle(.plain)
         } else if let url = card.url {
             Link(destination: url) { artView }.buttonStyle(.plain)
         } else {
@@ -537,7 +575,12 @@ struct OnlineArtistView: View {
     private var videosSection: some View {
         Group {
             if !pageCards("Music Videos").isEmpty {
-                sectionHeader("Music Videos", chevron: true)
+                sectionHeaderLink("Music Videos") {
+                    AppleCardsSeeAllView(title: "Music Videos",
+                                         artistName: artist.name,
+                                         cards: pageCards("Music Videos"),
+                                         style: .video)
+                }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(pageCards("Music Videos"), id: \.self) { card in
@@ -550,7 +593,21 @@ struct OnlineArtistView: View {
                 }
                 .scrollTargetBehavior(.viewAligned)
             } else if !videos.isEmpty {
-                sectionHeader("Music Videos", chevron: true)
+                sectionHeaderLink("Music Videos") {
+                    // iTunes-backed videos, seen all: the card carries the year
+                    // as its subtitle, exactly as the rail's `videoCard` draws
+                    // it. Video playback is out of scope, so these still open
+                    // Apple — the same place the rail's cards go.
+                    AppleCardsSeeAllView(title: "Music Videos",
+                                         artistName: artist.name,
+                                         cards: videos.map {
+                                             ApplePageCard(title: $0.title,
+                                                           subtitle: $0.year.map(String.init),
+                                                           artworkURL: $0.artworkURL,
+                                                           url: $0.url)
+                                         },
+                                         style: .video)
+                }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(videos) { video in
@@ -587,8 +644,13 @@ struct OnlineArtistView: View {
             }
         }
         .contentShape(Rectangle())
-        if let url = card.url {
-            Link(destination: url) { art }.buttonStyle(.plain)
+        // Playable now: Apple's lookup hands out the whole video (see
+        // `MusicVideoPlayer`), so the thumb plays it in the app's own player
+        // instead of leaving for Apple Music. A card without an id still can't
+        // be resolved, so it keeps the link.
+        if let id = card.storeID {
+            Button { Task { await MusicVideoPlayer.play(id: id) } } label: { art }
+                .buttonStyle(.plain)
         } else {
             art
         }
@@ -613,12 +675,9 @@ struct OnlineArtistView: View {
             }
         }
         .contentShape(Rectangle())
-        if let url = video.url {
-            Link(destination: url) { card }
-                .buttonStyle(.plain)
-        } else {
-            card
-        }
+        // Same as the page's own video cards: resolve and play in-app.
+        Button { Task { await MusicVideoPlayer.play(id: video.videoID) } } label: { card }
+            .buttonStyle(.plain)
     }
 
     // MARK: Similar Artists + About footer
@@ -631,7 +690,12 @@ struct OnlineArtistView: View {
     private var similarSection: some View {
         Group {
             if !similarCards.isEmpty {
-                sectionHeader("Similar Artists", chevron: true)
+                sectionHeaderLink("Similar Artists") {
+                    AppleCardsSeeAllView(title: "Similar Artists",
+                                         artistName: artist.name,
+                                         cards: similarCards,
+                                         style: .circle)
+                }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(similarCards, id: \.self) { card in
@@ -761,6 +825,17 @@ struct OnlineArtistView: View {
             if songs.isEmpty, albums.isEmpty, videos.isEmpty, !hasShelves {
                 failure = "Nothing found for this artist."
             }
+            // EVERY picture on this screen, fetched before it is drawn. The
+            // page is a photograph, an avatar row and four rails of covers,
+            // all of which arrive in one payload: leaving them to `AsyncImage`
+            // means the artist's face and every cover fade in card by card, on
+            // the one screen that is made of them. `ArtworkCache` holds the
+            // result, so `ArtworkView` draws from memory on the first frame.
+            await preloadArtwork(page: content.page,
+                                 songs: content.songs,
+                                 albums: content.albums,
+                                 videos: content.videos,
+                                 banner: content.bannerURL)
             // Artist logo: disk cache first, else one download of the page's
             // `artistLogo` asset. Nothing here blocks the page (it has long
             // since painted) or ever errors on screen — a miss keeps the
@@ -784,6 +859,49 @@ struct OnlineArtistView: View {
         Task { try? await MusicBackend.shared.player.play(song, queue: songs) }
     }
 
+    /// Fetch every image this screen is about to draw, while its payload is
+    /// still landing — so the page renders complete instead of assembling
+    /// itself. Two sizes cover the whole layout:
+    ///
+    /// * **1200 px** (400 pt) for what is drawn big: the header photograph, the
+    ///   322 pt Essential cards, the logo band.
+    /// * **600 px** (200 pt) for everything else: rail covers, video thumbs,
+    ///   similar-artist avatars, song rows. Comfortably above what they draw at
+    ///   (155 / 99 / 48 pt) at a third of the memory of the big bucket.
+    ///
+    /// A URL that appears in both buckets is fetched once, at the larger size:
+    /// `ArtworkCache` claims URLs, and a later request for fewer pixels is
+    /// answered from the bigger image (SwiftUI scales down for free).
+    private func preloadArtwork(page: AppleArtistPage?,
+                                songs: [MediaItem],
+                                albums: [OnlineAlbum],
+                                videos: [OnlineVideo],
+                                banner: URL?) async {
+        var large: [URL?] = [banner, page?.backdropURL, page?.artistLogoTemplate,
+                             page?.headerVideoPoster]
+        var medium: [URL?] = []
+        for shelf in page?.shelves ?? [] {
+            // Similar Artists are avatars and Essentials are 322 pt cards; the
+            // rest of the shelves are 155 pt covers — all of them the same
+            // bucket, only Essentials (and the header) are drawn large.
+            let big = shelf.heading == "Essential Albums"
+            for card in shelf.cards {
+                if big { large.append(card.artworkURL) } else { medium.append(card.artworkURL) }
+            }
+        }
+        medium.append(contentsOf: songs.map(\.artworkURL))
+        medium.append(contentsOf: albums.map(\.artworkURL))
+        medium.append(contentsOf: videos.map(\.artworkURL))
+
+        // Both buckets at once: the deadline is a single 2.5 s window, not one
+        // per bucket, so a slow rail can never delay the header.
+        async let small = ArtworkCache.shared.prefetch(medium.compactMap { $0 },
+                                                       pixels: ArtworkCache.pixels(for: 200))
+        async let big = ArtworkCache.shared.prefetch(large.compactMap { $0 },
+                                                     pixels: ArtworkCache.pixels(for: 400))
+        _ = await (small, big)
+    }
+
     private func playFirst() {
         guard let first = songs.first else { return }
         Task { try? await MusicBackend.shared.player.play(first, queue: songs) }
@@ -791,6 +909,7 @@ struct OnlineArtistView: View {
 }
 
 import AVKit
+
 
 /// Muted looping motion header: the page's own square HLS stream, poster
 /// behind until frames land. Silent by design — ambient, like the site.

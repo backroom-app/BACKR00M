@@ -39,6 +39,10 @@ struct NowPlayingView: View {
     /// The full backend item behind this screen (when playing a real track) —
     /// powers "Add to Playlist…" in the 3-dot menu.
     var currentTrack: MediaItem? = nil
+    /// The engine, **when the playing row is a music video** (nil otherwise) —
+    /// the art slot draws its frames in place of the cover, letterboxed on
+    /// black, so a video plays here rather than handing the user to Apple Music.
+    var videoPlayer: AVPlayer? = nil
     /// Live playback position. Observed ONLY by the scrub row (below), so the
     /// player's 0.2s tick can't invalidate this whole view (or re-create the
     /// popup content in ContentView).
@@ -272,7 +276,20 @@ struct NowPlayingView: View {
             // If a bleed is ever wanted again it needs a captured reference,
             // not a guess — see GOAL.md ROUND 45T for the blocked measurement.
             Group {
-                if let artworkURL {
+                if let videoPlayer {
+                    // Music video: the frames live in the traced art slot, 16:9
+                    // inside the square, letterboxed on black (the video's own
+                    // `resizeAspect` fit — hence the black fill behind it, so
+                    // the bars are the video's and not the backdrop's).
+                    // `disabled` keeps the popup's own gestures (swipe to skip,
+                    // drag to dismiss) owning the touch area — same trick the
+                    // artist motion header uses.
+                    VideoPlayer(player: videoPlayer)
+                        .disabled(true)
+                        .frame(width: 249.33, height: 249.33)
+                        .background(Color.black)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                } else if let artworkURL {
                     ArtworkView(url: artworkURL, size: 249.33)
                 } else {
                     Image("CoverArt")
