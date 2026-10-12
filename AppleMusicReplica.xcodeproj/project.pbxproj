@@ -7,6 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B995926051E1491D8DFF4F74 /* VitrineNowPlayingAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23868DD10662485ABD366E96 /* VitrineNowPlayingAdapter.swift */; };
+		580B06DCBD824CFB960FF948 /* LyricClipRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93A792255B6648E98B22C67E /* LyricClipRenderer.swift */; };
+		74F4DB1285124FFABFB32F25 /* BakeSelfTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF5DAECB56844435B0942D2B /* BakeSelfTest.swift */; };
+		95E900F639F84D1ABB57FB07 /* VitrineFluidClip.m in Sources */ = {isa = PBXBuildFile; fileRef = 5E385FBF17FB4C7E9322C0CC /* VitrineFluidClip.m */; };
+		01CEB4CD5B334792870E6312 /* VitrineLyricsClip.m in Sources */ = {isa = PBXBuildFile; fileRef = BDD4B2F875DC4AF3B9F31C0F /* VitrineLyricsClip.m */; };
+		6BC911C06B89422FA1781646 /* VitrineMotionCatalog.m in Sources */ = {isa = PBXBuildFile; fileRef = 31A7AF2C52A5412EB1D9BA47 /* VitrineMotionCatalog.m */; };
+		6DF575F2B0E34408BF2D2D6B /* VitrineMotionClip.m in Sources */ = {isa = PBXBuildFile; fileRef = CB9E737955744C11AB4B1DD4 /* VitrineMotionClip.m */; };
+		AD506AD5784B457C8314BC1B /* VitrineMotionStore.m in Sources */ = {isa = PBXBuildFile; fileRef = E18C0D9FFD54453E83F36CF0 /* VitrineMotionStore.m */; };
+		1974300DA62944F6AA39B14E /* VitrineWordTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91973A79957B4AC899941FAC /* VitrineWordTiming.swift */; };
+		72043C00CFF2405DAFFE20E7 /* VitrineFullscreenPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E5B30F37BDE4435BF543B07 /* VitrineFullscreenPlayer.swift */; };
 		0189D8FB83D31736C09C37FF /* LNPopupSkipInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18218D5312B7B7E8CE9C3B2D /* LNPopupSkipInstaller.swift */; };
 		0307F8FB9E26CE6B39E776CD /* LastFMTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F5D7F78AE8A6C7074625AA /* LastFMTests.swift */; };
 		0494D2BC7DA3B02B6853A451 /* KaraokeAndLockScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D04108212FC6A2A3AC7E191 /* KaraokeAndLockScreenTests.swift */; };
@@ -117,6 +127,22 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		23868DD10662485ABD366E96 /* VitrineNowPlayingAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitrineNowPlayingAdapter.swift; sourceTree = "<group>"; };
+		93A792255B6648E98B22C67E /* LyricClipRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricClipRenderer.swift; sourceTree = "<group>"; };
+		DF5DAECB56844435B0942D2B /* BakeSelfTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BakeSelfTest.swift; sourceTree = "<group>"; };
+		E3C0D7838B834325A33901BC /* VitrineCoreShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VitrineCoreShim.h; sourceTree = "<group>"; };
+		00C2AA361214457486445B42 /* VitrineFluidClip.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VitrineFluidClip.h; sourceTree = "<group>"; };
+		5E385FBF17FB4C7E9322C0CC /* VitrineFluidClip.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineFluidClip.m; sourceTree = "<group>"; };
+		AF4E88D58FFA42A78325733F /* VitrineLyricsClip.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VitrineLyricsClip.h; sourceTree = "<group>"; };
+		BDD4B2F875DC4AF3B9F31C0F /* VitrineLyricsClip.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineLyricsClip.m; sourceTree = "<group>"; };
+		9F4E8D877D234ACB9F7908BC /* VitrineMotionCatalog.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VitrineMotionCatalog.h; sourceTree = "<group>"; };
+		31A7AF2C52A5412EB1D9BA47 /* VitrineMotionCatalog.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineMotionCatalog.m; sourceTree = "<group>"; };
+		40B6CA74BB2C4E0AB59F5CCC /* VitrineMotionClip.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VitrineMotionClip.h; sourceTree = "<group>"; };
+		CB9E737955744C11AB4B1DD4 /* VitrineMotionClip.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineMotionClip.m; sourceTree = "<group>"; };
+		E18C0D9FFD54453E83F36CF0 /* VitrineMotionStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineMotionStore.m; sourceTree = "<group>"; };
+		534E5B1288644778B8225E1B /* Vitrine-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Vitrine-Bridging-Header.h; sourceTree = "<group>"; };
+		91973A79957B4AC899941FAC /* VitrineWordTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitrineWordTiming.swift; sourceTree = "<group>"; };
+		5E5B30F37BDE4435BF543B07 /* VitrineFullscreenPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitrineFullscreenPlayer.swift; sourceTree = "<group>"; };
 		03BF159F2D54C70F9CDBFDC3 /* MediaLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaLibrary.swift; sourceTree = "<group>"; };
 		055B1BA73C65D5991920964E /* AppleMusicReplicaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicReplicaApp.swift; sourceTree = "<group>"; };
 		07F1919D5482E7CE6670369E /* AlbumDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumDetailView.swift; sourceTree = "<group>"; };
@@ -323,6 +349,8 @@
 				ADBB0F3975D003A77DF8F2ED /* AnimatedArtworkService.swift */,
 				7C4E1A9B3D5F60812ACEDE18 /* ArtworkCache.swift */,
 				7C4E1A9B3D5F60812ACEDE22 /* LyricVideoRenderer.swift */,
+				93A792255B6648E98B22C67E /* LyricClipRenderer.swift */,
+				DF5DAECB56844435B0942D2B /* BakeSelfTest.swift */,
 			);
 			path = Artwork;
 			sourceTree = "<group>";
@@ -370,6 +398,7 @@
 				00658150E60BA55889E79FC6 /* Backend */,
 				99DB3F4C740E28985BD7DEBA /* Resources */,
 				1C028400E9EA91D60EBB7FC6 /* Views */,
+				C3F22F927EC348A9991D81F1 /* Vitrine */,
 			);
 			path = AppleMusicReplica;
 			sourceTree = "<group>";
@@ -448,6 +477,27 @@
 				42DEF2F6FD3F35A24F799170 /* AppleMusicReplicaTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		C3F22F927EC348A9991D81F1 /* Vitrine */ = {
+			isa = PBXGroup;
+			children = (
+				E3C0D7838B834325A33901BC /* VitrineCoreShim.h */,
+				00C2AA361214457486445B42 /* VitrineFluidClip.h */,
+				5E385FBF17FB4C7E9322C0CC /* VitrineFluidClip.m */,
+				AF4E88D58FFA42A78325733F /* VitrineLyricsClip.h */,
+				BDD4B2F875DC4AF3B9F31C0F /* VitrineLyricsClip.m */,
+				9F4E8D877D234ACB9F7908BC /* VitrineMotionCatalog.h */,
+				31A7AF2C52A5412EB1D9BA47 /* VitrineMotionCatalog.m */,
+				40B6CA74BB2C4E0AB59F5CCC /* VitrineMotionClip.h */,
+				CB9E737955744C11AB4B1DD4 /* VitrineMotionClip.m */,
+				E18C0D9FFD54453E83F36CF0 /* VitrineMotionStore.m */,
+				534E5B1288644778B8225E1B /* Vitrine-Bridging-Header.h */,
+				91973A79957B4AC899941FAC /* VitrineWordTiming.swift */,
+				5E5B30F37BDE4435BF543B07 /* VitrineFullscreenPlayer.swift */,
+				23868DD10662485ABD366E96 /* VitrineNowPlayingAdapter.swift */,
+			);
+			path = Vitrine;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -624,6 +674,16 @@
 				EEAE74AA9531AE2CEF8E06D6 /* SystemVolume.swift in Sources */,
 				BDDD0FF297B1BFB26C6300DE /* TTMLParser.swift in Sources */,
 				74A52167B88D51437C67D1B9 /* Theme.swift in Sources */,
+				580B06DCBD824CFB960FF948 /* LyricClipRenderer.swift in Sources */,
+				74F4DB1285124FFABFB32F25 /* BakeSelfTest.swift in Sources */,
+				95E900F639F84D1ABB57FB07 /* VitrineFluidClip.m in Sources */,
+				01CEB4CD5B334792870E6312 /* VitrineLyricsClip.m in Sources */,
+				6BC911C06B89422FA1781646 /* VitrineMotionCatalog.m in Sources */,
+				6DF575F2B0E34408BF2D2D6B /* VitrineMotionClip.m in Sources */,
+				AD506AD5784B457C8314BC1B /* VitrineMotionStore.m in Sources */,
+				1974300DA62944F6AA39B14E /* VitrineWordTiming.swift in Sources */,
+				72043C00CFF2405DAFFE20E7 /* VitrineFullscreenPlayer.swift in Sources */,
+				B995926051E1491D8DFF4F74 /* VitrineNowPlayingAdapter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -824,6 +884,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = music.test;
 				PRODUCT_NAME = AppleMusicReplica;
+				SWIFT_OBJC_BRIDGING_HEADER = "AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -856,6 +917,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = music.test;
 				PRODUCT_NAME = AppleMusicReplica;
+				SWIFT_OBJC_BRIDGING_HEADER = "AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
