@@ -85,6 +85,8 @@ struct NowPlayingView: View {
     /// Scrubbing position in seconds while the finger is down; nil = live.
     @State private var volExpanded = false
     @State private var showQueue = false
+    /// Vitrine animated fullscreen art + time-synced lyrics (tap the cover).
+    @State private var showVitrineFullscreen = false
     /// Last layout frame reported by the art slot's `onGeometryChange`.
     /// The play-zoom is a `scaleEffect`, which does NOT change layout — so
     /// the geometry callback never re-fires when `isPlaying` flips, and the
@@ -340,6 +342,14 @@ struct NowPlayingView: View {
                 // reserved so nothing below ever moves. Centers: big (195, 263),
                 // header (68, 115) -> offset (-127, -148).
                 .offset(x: showQueue ? -127 : 0, y: showQueue ? -148 : 0)
+                // Vitrine entry: a plain tap on the cover opens the animated
+                // fullscreen art + synced lyrics. Guarded to the Now Playing
+                // state (queue owns taps while open) and to real tracks.
+                // Safe beside the skip layer: taps never travel far enough to
+                // arm a skip, and the art slot holds no other tap action.
+                .onTapGesture {
+                    if currentTrack != nil && !showQueue { showVitrineFullscreen = true }
+                }
                 // Scroll-collapse (IMG_2457): once the queue list scrolls down,
                 // the compact header — including the flying album art — folds
                 // away so the pills rise to the top and more rows show. The
@@ -962,6 +972,21 @@ struct NowPlayingView: View {
         // inside the staying-put popover was the wrong/laggy feel.
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
+        }
+        // Vitrine animated fullscreen album art (Apple Music motion cover,
+        // fluid fallback) with time-synced lyrics over it. Clock-observed so
+        // the sung line tracks the music; seek goes through the real scrub.
+        .fullScreenCover(isPresented: $showVitrineFullscreen) {
+            if let track = currentTrack {
+                VitrineNowPlayingHost(
+                    track: track,
+                    clock: clock,
+                    duration: duration,
+                    onSeek: onScrub,
+                    onClose: { showVitrineFullscreen = false },
+                    prefetchNext: upNext.first
+                )
+            }
         }
     }
 
