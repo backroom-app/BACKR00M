@@ -1,0 +1,47 @@
+Now Playing: the docked bar is hidden at the announced gesture, not one tick later
+
+Owner, frame by frame: "i see 2 duplicate bars at the bottom of the screen not
+that top when opening."
+
+The app's own early-announce path already promised it. `handleEarlyAnnounce`
+documents that "everything visual flips HERE … and the bar vanishes to 0
+instantly — so the first animated frame is already fully choreographed", but the
+code that zeroes the docked bar's chrome lived ONLY in the tick's bar-chrome
+block, and a tick cannot act before it has SEEN the transition. The framework
+announces at the gesture moment (p=0.00); the first tick that notices arrives at
+p≈0.05–0.08.
+
+The device measured exactly what fills that window. Pulled from
+`tmp/amr-furniture.log`, the start of an open:
+
+    FURN begin-open p=0.06
+      bar LNPopupBar winFrame=(0,0,390,48) alpha=1.00 isHidden=N
+
+The real bar is at FULL opacity with its contents drawn while it is still
+leaving the dock. So at the bottom of the screen there are two bar-shaped things
+at once: the real bar, carrying the music bar's UI, and the app's glass pane,
+whose silhouette at p≈0 IS the capsule. The tick's later hide is the owner's
+"the one not moving disappear".
+
+- `hideBarChromeForFlight()` is now the single authority for "the docked bar is
+  not part of this frame" — alpha, interaction, capsule glass and the bar
+  presentation mirror — and the early announce calls it before the first
+  animation frame. The tick remains the backstop.
+
+Also in this change, both from the same investigation:
+
+- The framework's iOS 26 bar-presentation MIRROR is suppressed:
+  `_LNPopupTransitionView.ln_amrBypassMirror` restores the source view's own
+  drawing FIRST and only then hides the mirror (the other order leaves the bar
+  rendering nothing), reached from `LNPopupBar.ln_amrSuppressTransitionMirror`.
+  It is a `_UIPortalView` inserted as a SIBLING of the bar, so `bar.alpha`
+  structurally cannot hide it. This was NOT the owner's reported duplicate — it
+  is a real one, and it is gone.
+- DEBUG-HARNESS (temporary, remove at sign-off): `dumpFlightFurniture` writes the
+  bar, its host's children, the window's children and the bar's children (two
+  levels deep) to an append-only `tmp/amr-furniture.log` at the start and the end
+  of every flight, ungated by any launch flag. It is what named the real cause
+  after two wrong theories, and it is pullable with `devicectl device copy from`.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>

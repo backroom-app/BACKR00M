@@ -492,6 +492,30 @@ final class ModuleEngine {
                                   declaredQuality: declaredQuality, bitrate: bitrate)
     }
 
+    /// Calls `getTrackDownloadUrl(trackID, quality)` and returns the URL it
+    /// names, or `nil` when the module does not offer one.
+    ///
+    /// This is the fallback path, not the preferred one. A module's *stream*
+    /// URL is not always one the CDN will serve in full — YouTube's audio-only
+    /// DASH URLs now answer 403 to every byte past their first MiB (see
+    /// `StreamAssetLoader`) — while the progressive muxed file behind this call
+    /// serves its whole length. That file carries video the app never shows,
+    /// which is exactly why it is only used when the stream URL is capped.
+    func downloadURL(moduleID: String, trackID: String, quality: String?) async throws -> URL? {
+        let object = try moduleObject(moduleID)
+        guard let method = object.objectForKeyedSubscript("getTrackDownloadUrl"),
+              !method.isUndefined else { return nil }
+        let requested = quality ?? Self.preferredQuality(for: object) ?? "HIGH"
+        let result = try await awaitJS(method, args: [trackID, requested])
+        for key in ["downloadUrl", "streamUrl"] {
+            if let string = result.objectForKeyedSubscript(key)?.toString(),
+               let url = URL(string: string), url.scheme != nil {
+                return url
+            }
+        }
+        return nil
+    }
+
     /// Generic passthrough for non-source modules (ARTWORK etc.): calls a
     /// method with JSON-safe args and returns the resolved object as a
     /// dictionary (JSON round-trip keeps it Sendable).

@@ -34,6 +34,20 @@ struct MediaItem: Identifiable, Hashable, Sendable, Codable {
     /// Content advisory from the catalog (`trackExplicitness == "explicit"`).
     /// Draws the E badge on artist Top Songs; false everywhere unmapped.
     var isExplicit: Bool = false
+
+    /// True when this row **is a music video**, not a song.
+    ///
+    /// Read off the source URL rather than stored, deliberately: `MediaItem` is
+    /// Codable and persisted, and Swift's synthesized decoder *throws* on a
+    /// missing key instead of falling back to the property's default — so a new
+    /// stored field would make every already-saved row undecodable. The URL
+    /// says it just as plainly: Apple serves music videos off
+    /// `video-ssl.itunes.apple.com` (an m4v — whole video, not the 30 s a song
+    /// preview is).
+    var isMusicVideo: Bool {
+        guard case .catalogTrack(_, _, let streamURL) = source else { return false }
+        return streamURL.host?.hasPrefix("video-ssl") == true
+    }
 }
 
 /// Where a track's audio comes from. Local files play straight from disk;

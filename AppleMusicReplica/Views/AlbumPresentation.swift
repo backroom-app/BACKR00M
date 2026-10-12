@@ -68,7 +68,12 @@ enum AlbumPresentation {
     /// numbered by their position (1…n, not the file's track tag) and never
     /// show disc headers, because a playlist is an ordered list, not a tagged
     /// album. The album-detail UI is otherwise identical.
+    ///
+    /// `curator` is the line the album screen puts an artist in. A playlist the
+    /// owner made is "By You"; one scraped from Apple names its curator ("Apple
+    /// Music Hits"), which is the same thing Apple's own playlist header shows.
     static func makePlaylistAlbum(name: String,
+                                  curator: String = "By You",
                                   artworkURL: URL?,
                                   tracks: [MediaItem]) -> Album {
         let songs = tracks.enumerated().map { index, track in
@@ -84,7 +89,7 @@ enum AlbumPresentation {
         }
         return Album(
             title: name,
-            artists: "By You",
+            artists: curator,
             metadata: metadata(songCount: tracks.count,
                                durations: tracks.compactMap(\.duration)),
             songs: songs,
