@@ -3,6 +3,9 @@ import SwiftUI
 @main
 struct AppleMusicReplicaApp: App {
     init() {
+        // Headless bake benchmark (see BakeSelfTest): runs on launch when
+        // the flag file is on the device. No playback, no user needed.
+        Task.detached(priority: .utility) { await BakeSelfTest.runIfFlagged() }
         // Artwork disk cache: AsyncImage (playlist mosaics, grids, rows)
         // re-downloaded every cold start because ArtworkView.fileCache is
         // memory-only. A shared 512 MB disk cache makes repeat views
@@ -66,6 +69,58 @@ struct AppleMusicReplicaApp: App {
         // idevicecrashreport on this machine. Enabled with -AMR-crash.
         amrInstallCrashHandler()
         amrInstallStallWatchdog()
+        // Vitrine engine self-test: -vitrineSelfTest="Artist /// Album"
+        // resolves the Apple Music animated cover headlessly at launch and
+        // reports to stderr (visible in `devicectl --console`). No playback,
+        // no taps, no UI touched. Release-safe: inert without the argument.
+        if let spec = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("-vitrineSelfTest=") }) {
+            let query = String(spec.dropFirst("-vitrineSelfTest=".count))
+            let parts = query.components(separatedBy: " /// ")
+            if parts.count == 2 {
+                let artist = parts[0], album = parts[1]
+                let started = Date()
+                SGMotionAlbumCover(artist, album, SGMotionShape.tall, 700) { file in
+                    let ms = Int(Date().timeIntervalSince(started) * 1000)
+                    var detail = "nil"
+                    if let file {
+                        let bytes = (try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? NSNumber)?.intValue ?? -1
+                        detail = "\(file.lastPathComponent) \(bytes) bytes"
+                    }
+                    FileHandle.standardError.write(Data("[VITRINE-SELFTEST] '\(artist)' / '\(album)' -> \(detail) in \(ms)ms\n".utf8))
+                }
+            }
+        }
+        // Remote autoplay: -vitrinePlay="search terms" searches the catalog
+        // headlessly, plays the first song row, and reports to stderr.
+        // (devicectl can launch with arguments but cannot tap the screen.)
+        // Release-safe: inert without the argument.
+        if let spec = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("-vitrinePlay=") }) {
+            let query = String(spec.dropFirst("-vitrinePlay=".count))
+            Task { @MainActor in
+                let backend = MusicBackend.shared
+                backend.search.search(query)
+                var track: MediaItem?
+                for _ in 0..<300 {
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                    if case .song(let t) = backend.search.rows.first(where: {
+                        if case .song = $0 { return true } else { return false }
+                    }) { track = t; break }
+                }
+                guard let track else {
+                    FileHandle.standardError.write(Data("[VITRINE-PLAY] no song row for '\(query)'\n".utf8))
+                    return
+                }
+                // Warm lyrics so the fullscreen overlay has lines ready.
+                backend.search.search(query)
+                await LyricsService.prefetch([track])
+                do {
+                    try await backend.player.play(track)
+                    FileHandle.standardError.write(Data("[VITRINE-PLAY] playing '\(track.title)' — '\(track.artistName)'\n".utf8))
+                } catch {
+                    FileHandle.standardError.write(Data("[VITRINE-PLAY] play failed: \(error)\n".utf8))
+                }
+            }
+        }
 
         #if DEBUG
         // `-probeSuggestions "music"`: read Apple's suggestions once at launch
