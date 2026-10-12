@@ -355,8 +355,38 @@ final class ModuleRegistry: ObservableObject {
             os_log(.info, "[Stream] %{public}@ %{public}@ → %d bps (%{public}@)",
                    moduleID, trackID, bitrate, result.declaredQuality ?? "-")
         }
-        streamCache["\(moduleID):\(trackID)"] = result.streamURL
-        return result.streamURL
+        let playable = await wholeFileURL(result.streamURL,
+                                          moduleID: moduleID,
+                                          trackID: trackID,
+                                          quality: quality)
+        streamCache["\(moduleID):\(trackID)"] = playable
+        return playable
+    }
+
+    /// The URL to hand the player.
+    ///
+    /// A module's *stream* URL is not always one the CDN will serve in full:
+    /// YouTube's audio-only DASH URLs now answer 403 to every byte past their
+    /// first MiB (see `StreamAssetLoader`), which is half a song at best and a
+    /// stall at worst. The module's *download* URL — the progressive muxed
+    /// file — serves its whole length, so it is tried when the stream URL fails
+    /// the last-byte check. That file carries video the app never shows, so it
+    /// stays a fallback rather than the first choice.
+    private func wholeFileURL(_ stream: URL,
+                              moduleID: String,
+                              trackID: String,
+                              quality: String?) async -> URL {
+        if await StreamAssetLoader.servesWholeFile(stream) { return stream }
+        if let download = try? await engine.downloadURL(moduleID: moduleID,
+                                                       trackID: trackID,
+                                                       quality: quality),
+           await StreamAssetLoader.servesWholeFile(download) {
+            os_log(.info, "[Stream] %{public}@ capped by the CDN — falling back to the module's whole-file URL",
+                   trackID)
+            return download
+        }
+        // Nothing better to offer: the player surfaces the failure itself.
+        return stream
     }
 
     private var streamCache: [String: URL] = [:]
