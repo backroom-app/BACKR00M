@@ -155,6 +155,9 @@ enum ArtworkDiary {
         .urls(for: .documentDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("artwork-diary.log")
 
+    /// Cap for the pull: devicectl copies flake on big files, and only the
+    /// recent window ever matters. Halves the file instead of truncating it,
+    /// so a bake in progress keeps its context.
     static func note(_ message: String) {
         lock.lock()
         defer { lock.unlock() }
@@ -166,6 +169,17 @@ enum ArtworkDiary {
             try? handle.write(contentsOf: data)
         } else {
             try? data.write(to: url)
+        }
+        if let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+           let size = attrs[.size] as? Int, size > 364 * 1024,
+           let handle = try? FileHandle(forReadingFrom: url) {
+            _ = try? handle.seek(toOffset: UInt64(size - 150 * 1024))
+            var tail = try? handle.readToEnd()
+            try? handle.close()
+            if let t = tail, let nl = t.firstIndex(of: UInt8(ascii: "\n")) {
+                tail = t[t.index(after: nl)...]
+                try? tail?.write(to: url)
+            }
         }
     }
 }
