@@ -29,8 +29,9 @@ struct OnlineArtistView: View {
     /// The artist's own text logo, resolved from the page's `artistLogo`
     /// asset (big names only; nil = render the plain name — the same
     /// fallback the feature spec requires). Cached on disk per artist ID.
+    /// Always drawn when present — the artist-logo toggle was removed at the
+    /// owner's request, so nothing gates this any more.
     @State private var logoFile: URL?
-    @ObservedObject private var modSettings = ModSettings.shared
 
     // MARK: - Section data (page-first, iTunes fallback)
 
@@ -156,7 +157,10 @@ struct OnlineArtistView: View {
                         .init(color: .black.opacity(0.8), location: 1),
                     ], startPoint: .top, endPoint: .bottom)
                 }
-                if modSettings.artistLogos, let logoFile {
+                // Always on (owner decision): the artist's own lettering is
+                // not a feature you can switch off, so the only condition
+                // left is whether we HAVE a logo file.
+                if let logoFile {
                     // The artist's own lettering (same asset Apple Music
                     // shows). Cap the visual width at the trace text slot so
                     // a wide wordmark never collides with the play FAB; the
@@ -836,18 +840,17 @@ struct OnlineArtistView: View {
                                  albums: content.albums,
                                  videos: content.videos,
                                  banner: content.bannerURL)
-            // Artist logo: disk cache first, else one download of the page's
-            // `artistLogo` asset. Nothing here blocks the page (it has long
-            // since painted) or ever errors on screen — a miss keeps the
-            // plain name, which is the feature's spec-correct fallback.
-            if ModSettings.shared.artistLogos {
-                if let cached = ArtistLogo.cachedFile(artistID: artist.artistID) {
-                    logoFile = cached
-                } else if let template = content.page.artistLogoTemplate {
-                    logoFile = await ArtistLogo.fetchPNG(from: template,
-                                                         sourceHeight: content.page.artistLogoHeight,
-                                                         artistID: artist.artistID)
-                }
+            // Artist logo: always fetched (owner decision — there is no
+            // setting to switch it off). Disk cache first, else one download
+            // of the page's `artistLogo` asset. Nothing here blocks the page
+            // (it has long since painted) or ever errors on screen — a miss
+            // keeps the plain name, which is the spec-correct fallback.
+            if let cached = ArtistLogo.cachedFile(artistID: artist.artistID) {
+                logoFile = cached
+            } else if let template = content.page.artistLogoTemplate {
+                logoFile = await ArtistLogo.fetchPNG(from: template,
+                                                     sourceHeight: content.page.artistLogoHeight,
+                                                     artistID: artist.artistID)
             }
         } catch {
             failure = error.localizedDescription
