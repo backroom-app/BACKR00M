@@ -1,0 +1,122 @@
+# Boring work — last thing to touch
+
+The unglamorous leftovers. Nothing here is a bug the user can see; all of it is
+tidying, housekeeping and follow-up that only matters once the visible work is
+agreed. Ordered so the top item is the one that bites soonest.
+
+Written 2026-10-13, after `c38feac`, with install 9 (`c38feac`) on the iPhone 13.
+
+---
+
+## 1. Decide the Search tab's second tap — then wire it
+
+**Open question, needs one answer from the user.** Right now:
+
+- tap the Search **tab** (first click) → switches to Search, no keyboard
+- tap the **field** (second click) → keyboard + ✕
+
+What the user asked during install 8 testing was "clicking the tab a second time
+does nothing?" — i.e. their second click may be *the tab again*, not the field.
+
+SwiftUI's `TabView` does not report a re-tap of the already-selected tab as an
+event. To support it, in `AppleMusicReplica/ContentView.swift`:
+
+- replace `@State private var selection: AppTab` usage at
+  `TabView(selection: $selection)` (L152) with a custom `Binding` whose setter
+  bumps a counter when it is written the same `.search` value twice
+- pass that counter into `SearchView`, and focus on change with
+  `@FocusState` + `.searchFocused($searchFocused)`
+- reset the focus state on `keyboardWillHide` or the bump stops firing the
+  second time (this is the desync that made the keyboard stick open before)
+- **verify first** that SwiftUI writes an unchanged selection at all; if it does
+  not, the counter never bumps and the feature cannot be built this way. The
+  fallback is a UIKit `UITabBarController` bridge, which is not worth it.
+
+Do not build this on speculation — it is the one change most likely to
+reintroduce the stuck-keyboard bug.
+
+## 2. Confirm `.automatic` was the right call
+
+`Views/PlaceholderViews.swift` L716 is
+`.navigationBarDrawer(displayMode: .automatic)`, chosen because the user said the
+field should be "docked and then go to pinned when sliding down". `.always`
+(commit `63385a8`) pinned it from the first frame, which they did not want.
+
+If the docked → pinned transition does not actually happen on device (this is
+`.automatic`'s "hide on scroll down" behaviour, which is not quite the same
+thing), the remaining option is a `GeometryReader`-driven pinned header, or
+accepting `.always`. One line either way.
+
+## 3. Delete the scratch files
+
+```bash
+rm AppleMusicReplica/Views/MusicViews2.txt       # untracked; edits folded into MusicViews.swift
+rm -f api_iturrit_com__*.? .mitmproxy            # repo root, capture debris, untracked
+```
+
+`MusicViews2.txt` is the only untracked file left in the project tree; check
+`.gitignore` before removing the capture debris.
+
+## 4. PartyKit — decide or delete
+
+`ad8fd38` + `298a5c2` added ~1500 lines (`Views/PartyKit.swift`,
+`Views/PartyUtilities.swift`, `Views/PartyComponentsView.swift`, the Settings row
+and three `project.pbxproj` entries). The user's verdict was "party ui is
+useless forget that."
+
+Either:
+- `git revert 298a5c2 ad8fd38` (clean, keeps history) and drop the three pbxproj
+  entries — or
+- leave the files but remove the Settings entry, so the gallery is unreachable
+  without deleting working code.
+
+Deleting is the honest option. If the files go, they also go from
+`project.pbxproj` (PBXBuildFile, PBXFileReference, group children, Sources
+phase) — the target is not filesystem-synced, so a file left listed but missing
+on disk is a red build.
+
+## 5. Pushed — keep it that way
+
+`spike/lnpopup-native-morph` is on `origin` (github.com/gliddd4/AppleMusicReplica);
+it was 32 commits ahead and is now level with local. The branch lives on the
+remote, it is never merged into `main` from here.
+
+```bash
+git push origin spike/lnpopup-native-morph
+```
+
+Do this at the end of every session. `main` and `live-backend` are untouched by
+this work and stay where they are.
+
+## 6. The two unconfirmed "features" from the bug round
+
+Both are committed, neither has been seen on device since:
+
+- **#4 artist page speed** — waits on the profile payload from the artist page
+  fetch. Do not tune blind; the number is in the payload, not in a constant.
+- **#5 album titles sooner + library-style open animation from artist pages** —
+  the title currently arrives after the artwork; the artist page opens albums
+  with a different transition than the library does.
+
+## 7. Mechanical cleanups
+
+- `tabViewSearchActivation` / `TabSearchActivation.searchTabSelection` are
+  unused since `3a849e2` was reverted out of history; grep and drop any helper
+  left behind that only existed to serve auto-focus.
+- `ContentView.swift` L150 comments that the `TabView` expression is hoisted
+  because the overload solver timed out in Release. Keep that note; do not
+  "simplify" the expression back inline.
+- `scripts/ensure-metal-toolchain.sh` hangs with no output. Fix it or fold
+  `AMR_SKIP_METAL=1` into `sign-install.sh` as the default for debug installs.
+- `REQUIREMENTS.md`, `RESEARCH-BRIEF.md`, `SEARCH-LIST-SPEC.md`,
+  `TRANSITION_GEOMETRY_MAP.md`, `PIXEL-MATCH-STATE.md`, `library-issues.md`,
+  `now-playing-*.md` overlap heavily and some are stale. `PROJECT.md` is now the
+  map; these can be merged into it and deleted once nothing references them.
+
+## 8. Known gaps, not bugs
+
+- No simulator verification of anything visual. The user tests on the device
+  only; simulator builds exist purely as a compile gate.
+- `#8` (the last original bug) is still marked "hard" and unresolved.
+- `ArtistGridKit` is a local package at `/Users/ab/Projects/ArtistGridKit`, not
+  vendored here, so a fresh clone of this repo alone will not build.
