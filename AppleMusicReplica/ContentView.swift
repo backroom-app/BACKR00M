@@ -162,7 +162,18 @@ struct ContentView: View {
                 LibraryView()
             }
 
-            Tab("Search", systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
+            Tab("Search", systemImage: "magnifyingglass", value: AppTab.search,
+                // `.role` is what folds the field into the bar as a
+                // connected search tab instead of a standalone one (iOS 26+
+                // behavior, and the iOS 27 look). Passing nil gives the
+                // classic separate Search tab.
+                //
+                // OWNER SETTING (2026-10-13): iOS 27 removed the separate
+                // search button and made it all connected; ab wants both
+                // behaviors selectable. Default OFF = keep the separate tab,
+                // matching how the app has always shipped.
+                role: ModSettings.shared.connectedSearchTab ? .search : nil
+            ) {
                 SearchView()
             }
         }
