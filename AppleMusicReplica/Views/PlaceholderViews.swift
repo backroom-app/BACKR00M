@@ -1026,11 +1026,12 @@ struct SearchView: View {
             // Setting `query` alone only moves the text into the field: while
             // the search field is first responder, SwiftUI's searchable just
             // updates its value, so nothing re-runs and the user is left
-            // pressing Return to make anything happen. Copy AND commit — and
-            // drop the keyboard, since a focused field keeps its own
-            // transition swallowing the tap.
+            // pressing Return to make anything happen. Copy AND commit.
+            //
+            // The keyboard is deliberately NOT dismissed: Apple Music keeps
+            // the field focused when a suggestion is tapped, and dropping it
+            // here slammed the keyboard shut on every tap.
             query = term
-            searchFocused = false
             catalog.search(term)
         } label: {
             HStack(spacing: 9) {
