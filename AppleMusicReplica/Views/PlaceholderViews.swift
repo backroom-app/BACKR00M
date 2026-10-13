@@ -115,10 +115,11 @@ struct LibraryView: View {
                         value: headerHidden
                     )
                 }
-                .sharedBackgroundVisibility(
-                    (barHidden || ModSettings.shared.hideToolbarBackground)
-                        ? .hidden : .visible
-                )
+                // The ellipsis draws its own circular glass (see
+                // ToolbarChrome.swift), so the system shared background —
+                // which is a pill — must always be off. The fade on scroll
+                // is carried by the item's own opacity above.
+                .sharedBackgroundVisibility(.hidden)
             }
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
@@ -401,9 +402,9 @@ struct RadioView: View {
                         }
                         .circularEllipsisChrome()
                     }
-                    // The trailing 3-dot carries the iOS 27 shared glass by
-                    // default; the setting can take it off again.
-                    .usesToolbarBackgroundSetting()
+                    // Circular chrome is drawn by us now, so the system
+                    // shared (pill) background must not draw as well.
+                    .sharedBackgroundVisibility(.hidden)
                 }
                 .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
                 .usesToolbarBackgroundSetting()
