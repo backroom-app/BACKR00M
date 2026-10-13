@@ -163,18 +163,17 @@ struct ContentView: View {
             }
 
             Tab("Search", systemImage: "magnifyingglass", value: AppTab.search,
-                // `.role` is what folds the field into the bar as a
-                // connected search tab instead of a standalone one (iOS 26+
-                // behavior, and the iOS 27 look). Passing nil gives the
-                // classic separate Search tab.
+                // `.role: .search` (TabRole.search) is the DETACHED search
+                // button — the system draws it apart from the other tabs, which
+                // is the iOS 26 "separate search tab" look. `nil` is the plain
+                // tab that sits in the bar with Home / Radio / Library, i.e.
+                // the iOS 27 search tab.
                 //
-                // OWNER SETTING (2026-10-13): iOS 27 removed the separate
-                // search button and made it all connected; ab wants both
-                // behaviors selectable. Default OFF = keep the separate tab,
-                // matching how the app has always shipped.
+                // OWNER SETTING: ON = the iOS 26 separate tab, OFF = the iOS 27
+                // connected tab (the default).
                 role: ModSettings.shared.connectedSearchTab ? .search : nil
             ) {
-                SearchView()
+                SearchView(isActive: selection == AppTab.search)
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
