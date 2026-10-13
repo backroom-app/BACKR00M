@@ -183,7 +183,7 @@ this.
 | `OnlinePlaylistView.swift` | 127 | Catalog playlist screen. |
 | `AppleSeeAllViews.swift` | 300 | "See all" grids for Apple's Home cards and top songs. |
 | `ModulesView.swift` | 203 | Module browser/installer UI. |
-| `MusicViews.swift` | 893 | Backend-bound glue and the **Settings sheet**: `LocalAlbumView`, `ArtworkView`, `ArtworkLoader`, `BackendSettingsView` (Last.fm, Spotify, Mod sections, artwork, database, Party components entry). |
+| `MusicViews.swift` | 871 | Backend-bound glue and the **Settings sheet**: `LocalAlbumView`, `ArtworkView`, `ArtworkLoader`, `BackendSettingsView` (Last.fm, Spotify, Mod sections, artwork, database). |
 
 ### Chrome, transitions and the popup
 
@@ -200,14 +200,6 @@ this.
 | `OwnSheet/SheetContainer.swift` | 131 | The sheet chrome. |
 | `OwnSheet/GlassLayout.swift` | 74 | `GlassBox`, `GlassLayout`, `MorphNamespaceKey` — the shared glass geometry. |
 | `OwnSheet/MiniBarView.swift` | 84 | The floating mini bar. |
-
-### PartyKit (dependency-free PartyUI reimplementation)
-
-| File | LOC | What it is |
-|---|---|---|
-| `PartyKit.swift` | 913 | Components from [PartyUI](https://github.com/jailbreakdotparty/PartyUI) (MIT) reimplemented directly against SwiftUI/UIKit: button styles, labels, `HeaderDropdown`, platters, `PlainToggle`/`PlatterToggle`, alerts, `InfoBadge`, settings cells, `LicenseView`, plus `cornerRad` / `EdgeInsets.sectionInsets` / `Animation.iconUpdate`. |
-| `PartyUtilities.swift` | 218 | `Haptic`, `Alertinator` (UIKit alerts), `exitinator()`, `presentShareSheet(with:)`, and `VariableBlurView` (private-CAFilter progressive blur). |
-| `PartyComponentsView.swift` | 389 | The live gallery of all of the above, pushed from Settings. |
 
 ### `Views/Vitrine/`
 

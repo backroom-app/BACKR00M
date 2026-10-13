@@ -57,23 +57,28 @@ rm -f api_iturrit_com__*.? .mitmproxy            # repo root, capture debris, un
 `MusicViews2.txt` is the only untracked file left in the project tree; check
 `.gitignore` before removing the capture debris.
 
-## 4. PartyKit — decide or delete
+## 4. PartyKit — DONE (deleted)
 
 `ad8fd38` + `298a5c2` added ~1500 lines (`Views/PartyKit.swift`,
-`Views/PartyUtilities.swift`, `Views/PartyComponentsView.swift`, the Settings row
-and three `project.pbxproj` entries). The user's verdict was "party ui is
-useless forget that."
+`Views/PartyUtilities.swift`, `Views/PartyComponentsView.swift`, a Settings row,
+and three `project.pbxproj` entries). The verdict was "party ui is useless forget
+that."
 
-Either:
-- `git revert 298a5c2 ad8fd38` (clean, keeps history) and drop the three pbxproj
-  entries — or
-- leave the files but remove the Settings entry, so the gallery is unreachable
-  without deleting working code.
+All three files are deleted, the Settings row and its `partyComponentsSection`
+are gone from `MusicViews.swift`, and the twelve `project.pbxproj` lines
+(PBXBuildFile, PBXFileReference, group children, Sources phase) went with them —
+the target is not filesystem-synced, so a file left listed but missing on disk is
+a red build.
 
-Deleting is the honest option. If the files go, they also go from
-`project.pbxproj` (PBXBuildFile, PBXFileReference, group children, Sources
-phase) — the target is not filesystem-synced, so a file left listed but missing
-on disk is a red build.
+A symbol sweep over every type those files declared found exactly one outside
+user, that Settings row, so nothing else had to move. Nothing was reverted: the
+files were deleted forward, so the history still holds them and
+`git show ad8fd38` brings them back if they are ever wanted.
+
+Worth knowing: `PartyUtilities.swift` also carried `VariableBlurView`, `Haptic`,
+`Alertinator`, `exitinator()` and `presentShareSheet(with:)`. Nothing in the app
+used any of them, so they went too — if a progressive blur is wanted later,
+that is a from-scratch job now (LNPopupController draws its own blur).
 
 ## 5. Pushed — keep it that way
 
