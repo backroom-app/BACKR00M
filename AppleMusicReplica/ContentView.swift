@@ -173,7 +173,7 @@ struct ContentView: View {
                 // connected tab (the default).
                 role: ModSettings.shared.connectedSearchTab ? .search : nil
             ) {
-                SearchView(isActive: selection == AppTab.search)
+                SearchView()
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
