@@ -18,6 +18,7 @@ final class ModSettings: ObservableObject {
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
         static let nativeMorph = "AMRModNativeMorph"
         static let hideToolbarBackground = "AMRHideToolbarBackground"
+        static let connectedSearchTab = "AMRConnectedSearchTab"
     }
 
     /// Current lyric line as lock-screen animated artwork.
@@ -63,6 +64,13 @@ final class ModSettings: ObservableObject {
     @Published var hideToolbarBackground: Bool {
         didSet { defaults.set(hideToolbarBackground, forKey: Key.hideToolbarBackground) }
     }
+    /// iOS 26/27 `.search` role in the tab bar folds the search field into
+    /// the bar as one connected piece instead of a separate Search tab.
+    /// On = connected (the iOS 27 look); Off = the classic separate tab
+    /// (how the app has always shipped).
+    @Published var connectedSearchTab: Bool {
+        didSet { defaults.set(connectedSearchTab, forKey: Key.connectedSearchTab) }
+    }
     /// "Title — Artist" for the Settings row.
     var pinnedArtworkLabel: String? {
         guard let track = pinnedArtworkTrack else { return nil }
@@ -81,6 +89,7 @@ final class ModSettings: ObservableObject {
         // the correct "unset" answer here, unlike pinAnimatedArtwork above
         // which also defaults off but for a different reason.)
         hideToolbarBackground = defaults.bool(forKey: Key.hideToolbarBackground)
+        connectedSearchTab = defaults.bool(forKey: Key.connectedSearchTab)
         pinnedArtworkTrack = defaults.data(forKey: Key.pinnedArtworkTrack)
             .flatMap { try? JSONDecoder().decode(MediaItem.self, from: $0) }
     }
