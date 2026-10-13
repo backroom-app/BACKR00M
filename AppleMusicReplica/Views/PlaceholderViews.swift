@@ -590,20 +590,31 @@ struct SearchView: View {
     /// results via the List's top safe-area inset — rows scroll underneath it
     /// and the inset draws no background, so it reads like Apple Music's
     /// glass. Same 350×48 footprint, 20 pt side margins, 10 pt gap below.
+    ///
+    /// Why the union: the segmented control draws its own Liquid Glass track,
+    /// and layering a second `.glassEffect()` on top gave TWO capsules with a
+    /// visible gap between the active segment's pill and the outer one.
+    /// `glassEffectUnion(id:in:)` is Apple's documented fix — effects with the
+    /// same shape and variant "will be combined into a single shape" — so the
+    /// outer capsule and the inner pill read as one continuous piece of glass.
     private var scopeSwitcher: some View {
-        Picker("Scope", selection: $scope) {
-            ForEach(SearchScope.allCases) { option in
-                Text(option.title).font(.system(size: 20)).tag(option)
+        GlassEffectContainer(spacing: 0) {
+            Picker("Scope", selection: $scope) {
+                ForEach(SearchScope.allCases) { option in
+                    Text(option.title).font(.system(size: 20)).tag(option)
+                }
             }
+            .pickerStyle(.segmented)
+            .controlSize(.large)
+            .glassEffectUnion(id: scopeUnionID, in: scopeNamespace)
         }
-        .pickerStyle(.segmented)
-        .controlSize(.large)
-        // Explicit glass: the plain segmented control draws flat on its own —
-        // this is what makes it the frosted capsule with the rows blurring
-        // behind it.
-        .glassEffect(.regular, in: Capsule())
+        .glassEffect(.regular, in: .capsule)
         .padding(.horizontal, 20)
     }
+
+    /// Stable identity for the scope glass union — one id, one capsule.
+    private let scopeUnionID = "search-scope"
+    @Namespace private var scopeNamespace
 
     private struct ModuleSection: Identifiable {
         var id: String { moduleID }
