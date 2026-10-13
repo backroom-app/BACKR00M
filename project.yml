@@ -18,11 +18,13 @@ packages:
   # local paths — source code is byte-identical to the SPM checkouts.
   LNPopupUI:
     path: Packages/LNPopupUI
-  # The ArtistGrid tracker client built in the free-pi session (catalog CSV,
-  # per-artist trackers, fuzzy search, link resolver, ETag cache). Referenced
-  # in place — it stays a standalone project the app compiles against.
+  # The ArtistGrid tracker client (catalog CSV, per-artist trackers, fuzzy
+  # search, link resolver, ETag cache). VENDORED, not referenced from a sibling
+  # checkout: it used to be `path: ../ArtistGridKit`, which meant a fresh clone
+  # of this repo could not build, and the package itself was in no repository at
+  # all. Source lives in Packages/ArtistGridKit with its own README.
   ArtistGridKit:
-    path: ../ArtistGridKit
+    path: Packages/ArtistGridKit
 targets:
   AppleMusicReplica:
     type: application
