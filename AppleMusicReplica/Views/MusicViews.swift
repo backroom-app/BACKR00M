@@ -458,8 +458,11 @@ struct BackendSettingsView: View {
                 settingDescription("The current lyric line (and the next one) render onto the lock screen in place of the album art, switching as the song plays.")
             }
             VStack(alignment: .leading, spacing: 3) {
-                Toggle("Artist logos", isOn: $mod.artistLogos)
-                settingDescription("Artist pages show the artist's official logo lettering instead of their plain name, when one exists.")
+                // OWNER DECISION 2026-10-13: artist logos are always on, so
+                // there is no toggle here any more. The removal is not a
+                // silent regression — OnlineArtistView now draws the page's
+                // own lettering whenever the asset exists.
+                settingDescription("Artist pages always show the artist's official logo lettering instead of their plain name, when one exists.")
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Keep one animated cover", isOn: $mod.pinAnimatedArtwork)
