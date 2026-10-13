@@ -12,19 +12,34 @@ struct OnlineAlbumView: View {
 
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var tracks: [MediaItem] = []
-    @State private var isLoading = true
-    @State private var failure: String?
+    /// Nil while the tracklist has not been asked for yet; a non-nil value
+    /// means "the list is settled" (success or failure).
+    @State private var status: LoadStatus = .pending
     @State private var pendingAdd: PendingPlaylistAdd?
 
+    /// The album's fetch state, kept separate from `tracks` on purpose.
+    ///
+    /// The view paints from the album row we were handed — title, artist,
+    /// artwork, year, explicit badge — and those are all we have on first
+    /// paint. Only the SONG NAMES are missing, so the page shows immediately
+    /// with its header, its track count, and the rows filling in as the
+    /// provider answers. The old `isLoading` bool forced a full-screen
+    /// spinner first, which made an album open feel like a network request
+    /// even when the cover was already on screen.
+    private enum LoadStatus: Equatable {
+        case pending
+        case loaded
+        case failed(String)
+    }
+
     var body: some View {
+        // `.pending` no longer means "spinner": it means "the header is ready,
+        // the tracklist is still in flight" (see the row-level placeholder).
         Group {
-            if isLoading {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let failure {
+            if case .failed(let message) = status {
                 ContentUnavailableView("Album unavailable",
                                        systemImage: "exclamationmark.triangle",
-                                       description: Text(failure))
+                                       description: Text(message))
             } else {
                 AlbumDetailView(
                     album: AlbumPresentation.makeAlbum(
@@ -34,7 +49,11 @@ struct OnlineAlbumView: View {
                         // header should name the album's artist.
                         artists: album.artistName,
                         artworkURL: album.artworkURL ?? tracks.first?.artworkURL,
-                        tracks: tracks
+                        tracks: tracks,
+                        // While the tracklist loads, keep the row count honest
+                        // to what the album says it has (search payloads carry
+                        // it) instead of dropping the rows entirely.
+                        placeholderCount: album.trackCount
                     ),
                     onPlay: { start(shuffled: false) },
                     onShuffle: { start(shuffled: true) },
@@ -79,9 +98,11 @@ struct OnlineAlbumView: View {
     }
 
     private func load() async {
-        guard tracks.isEmpty else { return }
-        isLoading = true
-        failure = nil
+        // Don't refetch a list we already hold: `task` re-runs on identity
+        // changes (and NavigationLink can re-evaluate it) and one request
+        // per open is the point.
+        guard tracks.isEmpty, status != .loaded else { return }
+        status = .pending
         do {
             let fetched = try await SearchService.shared.tracks(for: album)
             // ONE canonical order everywhere (disc → track# → title,
@@ -89,12 +110,18 @@ struct OnlineAlbumView: View {
             // play(at:)'s index, so the two can never disagree. The old
             // inline sort differed on unnumbered rows (it put them FIRST),
             // which would have desynced row taps from the displayed order.
-            tracks = AlbumPresentation.canonicalOrder(fetched)
-            if tracks.isEmpty { failure = "This album has no playable tracks." }
+            let ordered = AlbumPresentation.canonicalOrder(fetched)
+            await MainActor.run {
+                tracks = ordered
+                status = ordered.isEmpty
+                    ? .failed("This album has no playable tracks.")
+                    : .loaded
+            }
         } catch {
-            failure = error.localizedDescription
+            await MainActor.run {
+                status = .failed(error.localizedDescription)
+            }
         }
-        isLoading = false
     }
 
     private func start(shuffled: Bool) {

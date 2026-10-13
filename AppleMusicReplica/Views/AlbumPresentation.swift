@@ -50,16 +50,29 @@ enum AlbumPresentation {
     static func makeAlbum(title: String,
                           artists: String,
                           artworkURL: URL?,
-                          tracks: [MediaItem]) -> Album {
+                          tracks: [MediaItem],
+                          placeholderCount: Int? = nil) -> Album {
         // Canonical order FIRST: backendIndex — the playback index row taps
         // hand back — must point into the SAME order the rows display.
         let ordered = canonicalOrder(tracks)
         let songs = ordered.enumerated().map { makeSong(from: $0.element, index: $0.offset) }
+        // An online album can paint before its tracklist lands. `placeholderCount`
+        // keeps the row list the height the album says it will be, so the page
+        // opens at its final size instead of growing one row at a time. The
+        // placeholder rows carry no backendIndex (they cannot be played, and a
+        // tap must not be able to address them) and are dropped the moment the
+        // real list is handed back with tracks in it.
+        let placeholderSongs = (0..<(placeholderCount ?? 0)).map { index in
+            Song(number: index + 1, title: "", durationSeconds: 0,
+                 backendIndex: nil, sourceID: nil,
+                 discNumber: nil, unnumbered: false, pending: true)
+        }
         return Album(
             title: title,
             artists: artists,
-            metadata: albumMetadata(tracks: ordered),
-            songs: songs,
+            metadata: albumMetadata(tracks: ordered,
+                                   placeholderCount: songs.isEmpty ? placeholderCount : nil),
+            songs: songs.isEmpty ? placeholderSongs : songs,
             artworkURL: artworkURL
         )
     }
@@ -112,7 +125,8 @@ enum AlbumPresentation {
     /// neither falls back to the song-count/minutes line rather than showing a
     /// dangling separator, and a lone genre or year renders on its own —
     /// Apple's own treatment when only one is tagged.
-    private static func albumMetadata(tracks: [MediaItem]) -> String {
+    private static func albumMetadata(tracks: [MediaItem],
+                                      placeholderCount: Int? = nil) -> String {
         let genre = tracks.compactMap(\.genre).first { !$0.isEmpty }
         let year = tracks.compactMap(\.year).first
         switch (genre, year) {
@@ -120,6 +134,11 @@ enum AlbumPresentation {
         case let (genre?, nil): return genre
         case let (nil, year?): return "\(year)"
         case (nil, nil):
+            // A still-loading tracklist still gets an honest count line: the
+            // album's own song count if we know it, else the durations.
+            if let placeholderCount, tracks.isEmpty {
+                return metadata(songCount: placeholderCount, durations: [])
+            }
             return metadata(songCount: tracks.count,
                             durations: tracks.compactMap(\.duration))
         }
