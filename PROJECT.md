@@ -25,7 +25,7 @@ AppleMusicReplica/            the app target
   Views/                      everything on screen
   Vitrine/                    ported animated now-playing engine
   Resources/                  bundled JS modules + Apple's Panache metallib
-Packages/                     vendored SPM packages (see §4)
+Packages/                     vendored SPM packages (LNPopupUI + friends, ArtistGridKit)
 scripts/                      device install and pixel-comparison rigs
 re/ reverse/                  reverse-engineering notes and decoders
 *.md                          planning docs (see §5)
@@ -238,9 +238,12 @@ patched (the popup framework is central to this app's look).
 | `LNPopupUI/` | The SwiftUI layer over it: `.popup(isBarPresented:isPopupOpen:)`, `PopupItem`, `LNPopupUI.swift` (the modifier surface), `PopupItem.swift`, plus the private transition support (view- and layer-based) and `Utils.swift`. |
 | `LNSwiftUIUtils/` | Small SwiftUI helpers: `AttributeContainerUtils`, `FontUtils`, `LocalizedStringKeyUtils`. |
 | `LNSystemMarqueeLabel/` | The marquee label used for long titles in the popup bar. |
+| `ArtistGridKit/` | The (unofficial) **ArtistGrid / TrackerHub** client: the artist catalog CSV, per-artist tracker sheets, fuzzy track search, link resolution and downloads, with an in-memory + disk cache revalidated by `ETag`. It has its own `Package.swift`, `README.md` and test target, and is consumed as a static library (not embedded). **This one is the app's own code, not third-party** — it was a sibling checkout at `../ArtistGridKit` until it was vendored here, because the Home tab cannot compile without it. |
 
-`ArtistGridKit` is **not** vendored here — it is a local package referenced from
-`/Users/ab/Projects/ArtistGridKit`.
+The Home tab (`Views/HomeExploreView.swift`, the app's only importer) is the
+ArtistGrid explorer: `ArtistGridAPI.shared.fetchArtists()` for the catalog,
+`fetchTracker(for:)` for eras and tracks, `artistImageURL(for:)` for the cards,
+plus `TrackSearch` and `TrackLinkResolver`.
 
 ---
 

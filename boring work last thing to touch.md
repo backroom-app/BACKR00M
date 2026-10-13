@@ -118,8 +118,9 @@ Both are committed, neither has been seen on device since:
 - No simulator verification of anything visual. The user tests on the device
   only; simulator builds exist purely as a compile gate.
 - `#8` (the last original bug) is still marked "hard" and unresolved.
-- `ArtistGridKit` is a local package at `/Users/ab/Projects/ArtistGridKit`, not
-  vendored here, so a fresh clone of this repo alone will not build.
+- ~~`ArtistGridKit` is a local package at `/Users/ab/Projects/ArtistGridKit`~~ —
+  **fixed**, it is now vendored in `Packages/ArtistGridKit` (see §10). The
+  sibling checkout is still on disk and can be deleted once you are satisfied.
 
 ---
 
@@ -158,3 +159,28 @@ UserDefaults and never touch the file (`LastFMSettings.swift`). The one key in a
 tracked source file is Google's public YouTube Music web key in
 `Resources/BundledModules/youtubeMusicDirect.js` (`AIzaSy...NX30`) — it is
 Google's, baked into their web client, and not revocable or personal.
+
+---
+
+## 10. ArtistGridKit — DONE (vendored)
+
+`project.yml` pointed at `path: ../ArtistGridKit`, a sibling checkout that was in
+no repository at all (`/Users/ab` is a git repo, but `Projects/` is untracked),
+so the Home tab's entire backend existed on one Mac with no backup, and a fresh
+clone of this repo could not build.
+
+The 8 source files, the test target, `README.md`, `Package.swift` and its own
+`.gitignore` now live in `Packages/ArtistGridKit`, next to the other vendored
+packages. `project.yml` and `project.pbxproj` (the
+`XCLocalSwiftPackageReference` relativePath plus the folder reference) both point
+at `Packages/ArtistGridKit`.
+
+Verified the only way that counts: the sibling directory was renamed away, the
+app was rebuilt from scratch, and it built — so the vendored copy is what is
+being compiled, not a leftover path on this machine. (`.build/` is excluded;
+the vendored package is 88 KB.)
+
+Deliberately not done: **`/Users/ab/Projects/ArtistGridKit` still exists**, with
+its `Sources/` (60 KB) and a 201 MB `.build/` of regenerable artifacts. Delete it
+once you are satisfied, so there is exactly one copy on the Mac. From now on,
+edit the package under `Packages/`.
