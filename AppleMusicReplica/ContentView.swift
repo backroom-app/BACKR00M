@@ -252,6 +252,12 @@ struct ContentView: View {
         // to the background — anything still cached goes out right away.
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
+                // Two things must not wait for the ticker:
+                // 1. the scrobbles still cached
+                // 2. the playback session — the ticker only writes every 5s,
+                //    and a swipe-up kill is the most common way to lose a
+                //    position.
+                MusicBackend.shared.player.persistSession()
                 Task { await MusicBackend.shared.scrobbleService.flushCache() }
             }
         }
