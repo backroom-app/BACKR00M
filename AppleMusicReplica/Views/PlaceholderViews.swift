@@ -565,6 +565,7 @@ struct SearchView: View {
 
     @State private var scope: SearchScope = .appleMusic
     @State private var query = ""
+    @FocusState private var searchFocused: Bool
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
     /// Native, key-free catalog providers (Apple/Deezer/Audius) — searched on
@@ -695,6 +696,7 @@ struct SearchView: View {
             .toolbar(.hidden, for: .navigationBar)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
                         prompt: "Search your library and online")
+            .searchFocused($searchFocused)
             .onChange(of: query) { _, newValue in apply(newValue) }
             .task {
                 #if DEBUG
@@ -1009,7 +1011,16 @@ struct SearchView: View {
     /// separator lands on the row boundary the trace draws it on.
     private func suggestionRow(_ term: String) -> some View {
         Button {
+            // A tapped suggestion is a SEARCH, not a text edit.
+            // Setting `query` alone only moves the text into the field: while
+            // the search field is first responder, SwiftUI's searchable just
+            // updates its value, so nothing re-runs and the user is left
+            // pressing Return to make anything happen. Copy AND commit — and
+            // drop the keyboard, since a focused field keeps its own
+            // transition swallowing the tap.
             query = term
+            searchFocused = false
+            catalog.search(term)
         } label: {
             HStack(spacing: 9) {
                 Image(systemName: "magnifyingglass")
