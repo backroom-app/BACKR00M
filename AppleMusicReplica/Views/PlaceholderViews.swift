@@ -606,7 +606,7 @@ struct SearchView: View {
             }
             .pickerStyle(.segmented)
             .controlSize(.large)
-            .glassEffectUnion(id: scopeUnionID, in: scopeNamespace)
+            .glassEffectUnion(id: scopeUnionID, namespace: scopeNamespace)
         }
         .glassEffect(.regular, in: .capsule)
         .padding(.horizontal, 20)

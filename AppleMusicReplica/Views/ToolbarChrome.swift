@@ -37,17 +37,6 @@ extension View {
             .contentShape(Circle())
             .containerShape(Circle())
     }
-
-    /// Hides the iOS 27 shared (glass) background on a toolbar item.
-    ///
-    /// iOS 27 brought back a background for the top toolbar. `.hidden` keeps
-    /// the item itself transparent; `.visible` opts it into the glass.
-    /// Applied to `ToolbarItem`s, never to the toolbar itself.
-    func sharedChromeVisibility(_ visibility: SharedBackgroundVisibility)
-        -> some View
-    {
-        self.sharedBackgroundVisibility(visibility)
-    }
 }
 
 /// Hiding the iOS 27 top-toolbar background is a mod setting, not code.
@@ -92,6 +81,16 @@ extension View {
 }
 
 extension ToolbarContent {
+    /// Hides the iOS 27 shared (glass) background on a toolbar item.
+    ///
+    /// iOS 27 brought back a background for the top toolbar. `.visible` opts
+    /// the item into the glass; `.hidden` keeps it transparent. Applied to
+    /// `ToolbarItem`s, never to the toolbar itself — it is a `ToolbarContent`
+    /// method, not a `View` one.
+    func sharedChromeVisibility(_ visibility: Visibility) -> some ToolbarContent {
+        self.sharedBackgroundVisibility(visibility)
+    }
+
     /// Applies the same setting to a single toolbar item (layer 2: the glass
     /// shared by the item's group).
     ///
