@@ -47,17 +47,21 @@ extension View {
 ///
 /// Provenance of the layers involved (owner's timeline, verified):
 /// iOS 18 had a toolbar background, iOS 26 removed it, iOS 27 added it
-/// back. That brings TWO layers with it, and they need different knobs:
+/// back. On iOS 27 the artefact is NOT the classic toolbar material:
 ///
-///   1. the bar's own background, killed by
-///      `.toolbarBackgroundVisibility(.hidden, for: .navigationBar)`
-///   2. the *shared* Liquid Glass behind each item group (Apple docs:
-///      "toolbar items will be given a glass background effect that is
-///      shared with other items in the same logical grouping"), killed by
-///      `.sharedBackgroundVisibility(.hidden)` on the ToolbarItem.
+///   1. the bar's own background — killed by
+///      `.toolbarBackgroundVisibility(.hidden, for: .navigationBar)`. The
+///      tabs already hide this, so on its own the knob changes nothing.
+///   2. the SCROLL-EDGE EFFECT — the real culprit, and why this setting
+///      looked inert. iOS 26 resolved the platform default to a soft edge
+///      (which reads as transparent); iOS 27 resolves it to a HARD edge, so
+///      a persistent blur/tint sits behind the top bar and never clears on
+///      scroll. None of the toolbar-background APIs touch it;
+///      `scrollEdgeEffectHidden(_:for:)` does (iOS 26.0+, no guard needed).
 ///
-/// The tabs hide layer 1 already, so what leaks through is layer 2 — and
-/// that is what the setting below switches off per item.
+/// Because that hard edge is also what stays put on scroll, hiding it fixes
+/// both symptoms with one knob. The Library title/3-dot fade is driven
+/// separately by `barHidden`/`headerHidden` and is untouched.
 struct ToolbarBackgroundSettingModifier: ViewModifier {
     @ObservedObject private var mod = ModSettings.shared
 
@@ -66,9 +70,16 @@ struct ToolbarBackgroundSettingModifier: ViewModifier {
         // toolbarBackgroundVisibility they already set.
         Group {
             if mod.hideToolbarBackground {
-                content.toolbarBackgroundVisibility(
-                    .hidden, for: .navigationBar
-                )
+                content
+                    // Layer 1: the bar's own background. The tabs already
+                    // hide this, so on its own it changes nothing on screen.
+                    .toolbarBackgroundVisibility(
+                        .hidden, for: .navigationBar
+                    )
+                    // Layer 2 — what actually paints on iOS 27: the
+                    // scroll-edge effect, hard by default there. See the
+                    // note above.
+                    .scrollEdgeEffectHidden(true, for: .top)
             } else {
                 content
             }
