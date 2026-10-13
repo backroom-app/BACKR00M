@@ -120,3 +120,40 @@ Both are committed, neither has been seen on device since:
 - `#8` (the last original bug) is still marked "hard" and unresolved.
 - `ArtistGridKit` is a local package at `/Users/ab/Projects/ArtistGridKit`, not
   vendored here, so a fresh clone of this repo alone will not build.
+
+---
+
+## 9. Things committed that should not be committed
+
+Found while pushing. The repo is **private** (`api.github.com` returns 404
+unauthenticated), so none of this is exposed — but it should be cleaned before
+the repo is ever made public, and the capture files will keep growing the
+history until they are ignored.
+
+- `.mitmproxy/` is tracked, all 7 files, including
+  **`.mitmproxy/mitmproxy-ca.pem`, which contains the CA's private key**
+  (`PRIVATE KEY` appears twice in it), `mitmproxy-ca.p12`,
+  `mitmproxy-dhparam.pem` and `wireguard.conf`. Whoever holds that CA key can
+  sign certificates for anything that trusts that CA.
+- **53 files from the proxy capture are tracked at the repo root**
+  (`api_iturrit_com__*.N`, `api_*__*.N`). These are third-party API responses
+  — someone else's traffic, captured through the MITM proxy.
+
+Fix (keeps the local copies, stops tracking them):
+
+```bash
+printf '.mitmproxy/\napi_*__*\n' >> .gitignore
+git rm -r --cached .mitmproxy
+git rm --cached api_*__*
+git commit -m "Stop tracking the mitmproxy CA and the captured API responses"
+```
+
+That stops *future* commits; the old ones still carry it. Purging history needs
+`git filter-repo` and a force-push, which is only worth it if the repo goes
+public — do not force-push a branch other machines may have.
+
+Nothing else credential-shaped is committed: Last.fm's key/secret live in
+UserDefaults and never touch the file (`LastFMSettings.swift`). The one key in a
+tracked source file is Google's public YouTube Music web key in
+`Resources/BundledModules/youtubeMusicDirect.js` (`AIzaSy...NX30`) — it is
+Google's, baked into their web client, and not revocable or personal.
