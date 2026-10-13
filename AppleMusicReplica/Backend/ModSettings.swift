@@ -69,7 +69,28 @@ final class ModSettings: ObservableObject {
     /// On = connected (the iOS 27 look); Off = the classic separate tab
     /// (how the app has always shipped).
     @Published var connectedSearchTab: Bool {
-        didSet { defaults.set(connectedSearchTab, forKey: Key.connectedSearchTab) }
+        didSet {
+            guard oldValue != connectedSearchTab else { return }
+            defaults.set(connectedSearchTab, forKey: Key.connectedSearchTab)
+            relaunchForTabRoleChange()
+        }
+    }
+
+    /// Quit, so the next launch builds the tab bar the way the setting asks.
+    /// Used ONLY where the OS gives no live alternative: `Tab(role:)` is fixed
+    /// when the TabView is built, and SwiftUI will not rebuild it for us.
+    ///
+    /// `exit(0)`, not `fatalError`/`abort`: a controlled termination drops the
+    /// user back to Springboard cleanly — no crash report, no "reopen" dialog.
+    /// The app didn't crash, it quit on purpose. (The toggle's own value is
+    /// written to UserDefaults first, so the next launch is already correct.)
+    private func relaunchForTabRoleChange() {
+        NSLog("[AMR] relaunching for a setting that cannot be applied live")
+        // Let the Settings sheet finish dismissing first, so the flash isn't
+        // mid-animation.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            exit(0)
+        }
     }
     /// "Title — Artist" for the Settings row.
     var pinnedArtworkLabel: String? {
