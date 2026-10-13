@@ -176,7 +176,11 @@ struct AlbumDetailView: View {
 
     private var ellipsisGlyph: some View {
         Image(systemName: "ellipsis")
-            .font(.system(size: 17, weight: .semibold))
+            // Must NOT be a bare symbol: iOS 27's shared toolbar background
+            // measures the item's content, so an unframed ellipsis renders as
+            // a wide pill. 44pt frame + circular container = the circle the
+            // trace shows. See ToolbarChrome.swift.
+            .circularEllipsisChrome()
     }
 
     private var deletePromptTitle: String {
