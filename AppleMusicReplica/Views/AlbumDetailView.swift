@@ -161,6 +161,9 @@ struct AlbumDetailView: View {
                     .circularEllipsisChrome()
                 }
             }
+            // The ellipsis draws its own circular glass; the system shared
+            // background here has no override, so it would draw a pill.
+            .sharedBackgroundVisibility(.hidden)
         }
         .confirmationDialog(
             deletePromptTitle,
