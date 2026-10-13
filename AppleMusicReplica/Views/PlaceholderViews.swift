@@ -74,6 +74,7 @@ struct LibraryView: View {
             // system default background (separate circles, fading with content).
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .usesToolbarBackgroundSetting()   // layer 2: the shared glass
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
             } action: { _, offset in
@@ -101,6 +102,7 @@ struct LibraryView: View {
                             value: headerHidden
                         )
                 }
+                // Title keeps its own hidden background (unchanged).
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showSettings = true } label: {
@@ -114,7 +116,8 @@ struct LibraryView: View {
                     )
                 }
                 .sharedBackgroundVisibility(
-                    barHidden ? .hidden : .visible
+                    (barHidden || ModSettings.shared.hideToolbarBackground)
+                        ? .hidden : .visible
                 )
             }
             .sheet(isPresented: $showSettings) {
@@ -398,8 +401,12 @@ struct RadioView: View {
                         }
                         .circularEllipsisChrome()
                     }
+                    // The trailing 3-dot carries the iOS 27 shared glass by
+                    // default; the setting can take it off again.
+                    .usesToolbarBackgroundSetting()
                 }
                 .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+                .usesToolbarBackgroundSetting()
                 .sheet(isPresented: $showSettings) {
                     BackendSettingsView()
                 }
