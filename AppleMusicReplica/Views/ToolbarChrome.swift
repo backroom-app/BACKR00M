@@ -50,28 +50,62 @@ extension View {
     }
 }
 
-/// Environment-driven visibility of the toolbar chrome, so the iOS 27
-/// toolbar background can be switched off without touching every call site.
-/// Reads the mod setting (see ModSettings.hideToolbarBackground); imports of
-/// this value happen with `.toolbarBackgroundVisibility` in the tabs.
-struct ToolbarChromeModifier: ViewModifier {
-    @AppStorage("AMRHideToolbarBackground") private var hideToolbarBackground = false
+/// Hiding the iOS 27 top-toolbar background is a mod setting, not code.
+///
+/// Provenance of the layers involved (owner's timeline, verified):
+/// iOS 18 had a toolbar background, iOS 26 removed it, iOS 27 added it
+/// back. That brings TWO layers with it, and they need different knobs:
+///
+///   1. the bar's own background, killed by
+///      `.toolbarBackgroundVisibility(.hidden, for: .navigationBar)`
+///   2. the *shared* Liquid Glass behind each item group (Apple docs:
+///      "toolbar items will be given a glass background effect that is
+///      shared with other items in the same logical grouping"), killed by
+///      `.sharedBackgroundVisibility(.hidden)` on the ToolbarItem.
+///
+/// The tabs hide layer 1 already, so what leaks through is layer 2 — and
+/// that is what the setting below switches off per item.
+struct ToolbarBackgroundSettingModifier: ViewModifier {
+    @ObservedObject private var mod = ModSettings.shared
 
     func body(content: Content) -> some View {
-        content.toolbarBackgroundVisibility(
-            hideToolbarBackground ? .hidden : .automatic,
-            for: .navigationBar
-        )
+        // Off = no change at all: whoever calls this keeps whatever
+        // toolbarBackgroundVisibility they already set.
+        Group {
+            if mod.hideToolbarBackground {
+                content.toolbarBackgroundVisibility(
+                    .hidden, for: .navigationBar
+                )
+            } else {
+                content
+            }
+        }
     }
 }
 
 extension View {
-    /// Hides the iOS 27 top-toolbar background when the setting says so.
+    /// Applies the "hide the iOS 27 toolbar background" setting to a tab's
+    /// NavigationStack content (layer 1: the bar itself).
+    func usesToolbarBackgroundSetting() -> some View {
+        modifier(ToolbarBackgroundSettingModifier())
+    }
+}
+
+extension ToolbarContent {
+    /// Applies the same setting to a single toolbar item (layer 2: the glass
+    /// shared by the item's group).
     ///
-    /// iOS 27 added the toolbar background back; this is the single knob
-    /// that removes it (the setting lives in Settings → Last.fm / chrome
-    /// section; see BackendSettingsView).
-    func hidesToolbarBackgroundWhenToggled() -> some View {
-        modifier(ToolbarChromeModifier())
+    /// Call it on each `ToolbarItem` so the setting covers every one of them:
+    /// ```
+    /// ToolbarItem(placement: .topBarTrailing) {
+    ///     Button { showSettings.toggle() } label: { Image(systemName: "ellipsis") }
+    ///         .circularEllipsisChrome()
+    /// }
+    /// .usesToolbarBackgroundSetting()
+    /// ```
+    func usesToolbarBackgroundSetting() -> some ToolbarContent {
+        self.sharedBackgroundVisibility(
+            ModSettings.shared.hideToolbarBackground ? .hidden : .visible
+        )
     }
 }

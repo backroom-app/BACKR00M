@@ -114,8 +114,10 @@ struct HomeExploreView: View {
                 }
                 .circularEllipsisChrome()
             }
+            .usesToolbarBackgroundSetting()   // the setting can take off the glass
         }
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+        .usesToolbarBackgroundSetting()
         .sheet(isPresented: $showSettings) {
             BackendSettingsView()
         }
