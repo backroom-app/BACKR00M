@@ -17,6 +17,7 @@ final class ModSettings: ObservableObject {
         static let pinAnimatedArtwork = "AMRModPinAnimatedArtwork"
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
         static let nativeMorph = "AMRModNativeMorph"
+        static let hideToolbarBackground = "AMRHideToolbarBackground"
     }
 
     /// Current lyric line as lock-screen animated artwork.
@@ -52,6 +53,16 @@ final class ModSettings: ObservableObject {
     @Published var nativeMorph: Bool {
         didSet { defaults.set(nativeMorph, forKey: Key.nativeMorph) }
     }
+    /// iOS 27 gave the top toolbar a background again (it was gone in 26).
+    /// On = remove it, which restores the iOS 26 look. Off = keep it.
+    ///
+    /// Two layers are killed by this: the bar's own background and the
+    /// Liquid Glass shared between the toolbar items — see
+    /// ToolbarBackgroundSettingModifier and ToolbarContent's
+    /// usesToolbarBackgroundSetting().
+    @Published var hideToolbarBackground: Bool {
+        didSet { defaults.set(hideToolbarBackground, forKey: Key.hideToolbarBackground) }
+    }
     /// "Title — Artist" for the Settings row.
     var pinnedArtworkLabel: String? {
         guard let track = pinnedArtworkTrack else { return nil }
@@ -65,6 +76,11 @@ final class ModSettings: ObservableObject {
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
         nativeMorph = defaults.bool(forKey: Key.nativeMorph)
+        // Default OFF: keep the iOS 27 toolbar background; the owner can
+        // switch it back to the iOS 26 look. (bool() defaulting to false is
+        // the correct "unset" answer here, unlike pinAnimatedArtwork above
+        // which also defaults off but for a different reason.)
+        hideToolbarBackground = defaults.bool(forKey: Key.hideToolbarBackground)
         pinnedArtworkTrack = defaults.data(forKey: Key.pinnedArtworkTrack)
             .flatMap { try? JSONDecoder().decode(MediaItem.self, from: $0) }
     }
