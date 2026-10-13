@@ -709,10 +709,11 @@ struct SearchView: View {
             // with a field that is actually interactive.
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .searchable(text: $query,
-                        // `.always`, not `.automatic`: .automatic lets the
-                        // field hide itself when the results scroll up, and
-                        // the search toolbar has to stay pinned at the top.
-                        placement: .navigationBarDrawer(displayMode: .always),
+                        // `.automatic`: the field starts docked at the top of
+                        // the content and pins itself to the top edge once the
+                        // results scroll under it, the way Apple's does.
+                        // `.always` would hold it pinned from the first frame.
+                        placement: .navigationBarDrawer(displayMode: .automatic),
                         prompt: "Search your library and online")
             // No `isPresented`, no `.searchFocused` — SwiftUI owns the field's
             // focus, so tapping it focuses it and a stale binding can't
