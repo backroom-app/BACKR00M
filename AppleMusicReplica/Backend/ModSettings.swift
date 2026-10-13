@@ -14,7 +14,6 @@ final class ModSettings: ObservableObject {
 
     private enum Key {
         static let lockScreenLyrics = "AMRModLockScreenLyrics"
-        static let artistLogos = "AMRModArtistLogos"
         static let pinAnimatedArtwork = "AMRModPinAnimatedArtwork"
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
         static let nativeMorph = "AMRModNativeMorph"
@@ -24,10 +23,10 @@ final class ModSettings: ObservableObject {
     @Published var lockScreenLyrics: Bool {
         didSet { defaults.set(lockScreenLyrics, forKey: Key.lockScreenLyrics) }
     }
-    /// Artist-page text logos replace the plain name on artist pages.
-    @Published var artistLogos: Bool {
-        didSet { defaults.set(artistLogos, forKey: Key.artistLogos) }
-    }
+    // Artist logos: REMOVED 2026-10-13 (owner decision). There used to be an
+    // `artistLogos` toggle keyed "AMRModArtistLogos"; the logo lettering is now
+    // unconditional in OnlineArtistView, and the stale key is left on disk
+    // rather than wiped so coming back on the setting can't resurrect it.
     /// Keep ONE animated lock-screen artwork once resolved: other tracks
     /// never swap it out (and it survives relaunches via the motion cache).
     /// Off by default — no pinned cover until the owner picks one.
@@ -63,7 +62,6 @@ final class ModSettings: ObservableObject {
 
     private init() {
         lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
-        artistLogos = defaults.bool(forKey: Key.artistLogos)
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
         nativeMorph = defaults.bool(forKey: Key.nativeMorph)
