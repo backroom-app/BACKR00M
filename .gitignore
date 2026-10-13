@@ -15,3 +15,8 @@ ota/uploads/
 ota/requests.log
 ota/serve.log
 ota/Payload/
+
+# mitmproxy CA: mitmproxy-ca.pem holds the CA PRIVATE KEY, and the api_* files
+# are captured third-party API responses. Local-only, never commit either.
+.mitmproxy/
+api_*__*

@@ -123,34 +123,35 @@ Both are committed, neither has been seen on device since:
 
 ---
 
-## 9. Things committed that should not be committed
+## 9. The mitmproxy CA — DONE (kept out of the tree, still in history)
 
-Found while pushing. The repo is **private** (`api.github.com` returns 404
-unauthenticated), so none of this is exposed — but it should be cleaned before
-the repo is ever made public, and the capture files will keep growing the
-history until they are ignored.
+55 files were tracked that should never have been:
 
-- `.mitmproxy/` is tracked, all 7 files, including
-  **`.mitmproxy/mitmproxy-ca.pem`, which contains the CA's private key**
-  (`PRIVATE KEY` appears twice in it), `mitmproxy-ca.p12`,
-  `mitmproxy-dhparam.pem` and `wireguard.conf`. Whoever holds that CA key can
-  sign certificates for anything that trusts that CA.
-- **53 files from the proxy capture are tracked at the repo root**
-  (`api_iturrit_com__*.N`, `api_*__*.N`). These are third-party API responses
-  — someone else's traffic, captured through the MITM proxy.
+- **`.mitmproxy/`** (7 files) including **`.mitmproxy/mitmproxy-ca.pem`, which
+  holds the CA's private key** (`PRIVATE KEY` appears twice in it), plus
+  `mitmproxy-ca.p12`, `mitmproxy-dhparam.pem` and `wireguard.conf`. Anyone
+  holding that key can sign certificates for anything that trusts that CA.
+- **48 files of captured proxy traffic at the repo root**
+  (`api_iturrit_com__*.N`, `api_*__*.N`) — third-party API responses, someone
+  else's traffic, captured through the MITM proxy.
 
-Fix (keeps the local copies, stops tracking them):
+Both patterns are now in `.gitignore` and the files are untracked
+(`git rm --cached`), so they stay on this machine and stop growing the history.
+The repo is **private** (`api.github.com` 404s unauthenticated) so none of this
+was ever exposed.
 
-```bash
-printf '.mitmproxy/\napi_*__*\n' >> .gitignore
-git rm -r --cached .mitmproxy
-git rm --cached api_*__*
-git commit -m "Stop tracking the mitmproxy CA and the captured API responses"
-```
+Still true, and only matters if the repo ever goes public: the old commits carry
+both, so purging needs `git filter-repo` + a force-push. Do not force-push a
+branch other machines may have.
 
-That stops *future* commits; the old ones still carry it. Purging history needs
-`git filter-repo` and a force-push, which is only worth it if the repo goes
-public — do not force-push a branch other machines may have.
+Two consequences of untracking:
+
+- a fresh clone no longer gets the CA files or the captures, and the device's
+  trusted CA profile is tied to *this* CA — `mitmproxy` generates a new one on
+  first run, so an intercept session on another machine means installing the new
+  CA profile on the device again
+- the 48 captures are now invisible to `git grep`; anything that referenced them
+  by path from a script will silently find nothing after a fresh clone
 
 Nothing else credential-shaped is committed: Last.fm's key/secret live in
 UserDefaults and never touch the file (`LastFMSettings.swift`). The one key in a
