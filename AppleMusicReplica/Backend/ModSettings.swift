@@ -64,10 +64,9 @@ final class ModSettings: ObservableObject {
     @Published var hideToolbarBackground: Bool {
         didSet { defaults.set(hideToolbarBackground, forKey: Key.hideToolbarBackground) }
     }
-    /// iOS 26/27 `.search` role in the tab bar folds the search field into
-    /// the bar as one connected piece instead of a separate Search tab.
-    /// On = connected (the iOS 27 look); Off = the classic separate tab
-    /// (how the app has always shipped).
+    /// `Tab(role: .search)` draws Search as its OWN detached button instead of
+    /// a tab in the bar — the iOS 26 "separate search tab". On = that; Off =
+    /// the plain in-bar tab (the iOS 27 look, and the default).
     @Published var connectedSearchTab: Bool {
         didSet {
             guard oldValue != connectedSearchTab else { return }
@@ -86,6 +85,11 @@ final class ModSettings: ObservableObject {
     /// written to UserDefaults first, so the next launch is already correct.)
     private func relaunchForTabRoleChange() {
         NSLog("[AMR] relaunching for a setting that cannot be applied live")
+        // Force the just-written value to disk before terminating. `exit(0)`
+        // does not run UserDefaults' own flush, so the write could be lost and
+        // the setting would appear to snap back to its old value on relaunch
+        // (reported as "turning it off turns it on").
+        defaults.synchronize()
         // Let the Settings sheet finish dismissing first, so the flash isn't
         // mid-animation.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
