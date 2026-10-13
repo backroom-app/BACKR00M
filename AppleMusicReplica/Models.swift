@@ -30,6 +30,10 @@ struct Song: Identifiable, Hashable {
     /// Asset-catalog name of this song's cover art (the background palette
     /// and every artwork display derive from this).
     var artworkName: String = "CoverArt"
+    /// True while an album's tracklist is still in flight. The row is drawn
+    /// as an empty shell at its final height — a row the user can see but
+    /// cannot tap or play, so the album opens instantly and fills in.
+    var pending: Bool = false
 }
 
 struct Album: Identifiable {

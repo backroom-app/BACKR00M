@@ -144,6 +144,8 @@ struct AlbumDetailView: View {
                         ellipsisGlyph
                     }
                     .foregroundStyle(.white)
+                    // 44pt circle, not a glyph-shaped pill — see ToolbarChrome.swift.
+                    .circularEllipsisChrome()
                 } else {
                     Menu {
                         ForEach(menuActions) { action in
@@ -156,6 +158,7 @@ struct AlbumDetailView: View {
                         ellipsisGlyph
                     }
                     .foregroundStyle(.white)
+                    .circularEllipsisChrome()
                 }
             }
         }
@@ -176,11 +179,7 @@ struct AlbumDetailView: View {
 
     private var ellipsisGlyph: some View {
         Image(systemName: "ellipsis")
-            // Must NOT be a bare symbol: iOS 27's shared toolbar background
-            // measures the item's content, so an unframed ellipsis renders as
-            // a wide pill. 44pt frame + circular container = the circle the
-            // trace shows. See ToolbarChrome.swift.
-            .circularEllipsisChrome()
+            .font(.system(size: 17, weight: .semibold))
     }
 
     private var deletePromptTitle: String {
@@ -238,22 +237,29 @@ struct AlbumDetailView: View {
     /// the Menu never opened. `row` now places the Menu as a top-layer
     /// SIBLING of the Button, which reliably wins the dots' taps.
     private func rowMenu(for song: Song) -> some View {
-        Menu {
-            rowActions(for: song)
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(.white)
-                // Optical centering inside the 44pt tap zone: the ellipsis
-                // glyph's box reads 1/3pt high, so a 2/3pt bottom pad lifts the
-                // frame-centred glyph by half of it — layout, not a render-time
-                // .offset.
-                .padding(.bottom, 4.0 / 3)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-                .accessibilityLabel("More actions for \(song.title)")
+        // A pending row (tracklist still loading) has no song to act on.
+        Group {
+            if song.pending {
+                EmptyView()
+            } else {
+                Menu {
+                    rowActions(for: song)
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(.white)
+                        // Optical centering inside the 44pt tap zone: the ellipsis
+                        // glyph's box reads 1/3pt high, so a 2/3pt bottom pad lifts the
+                        // frame-centred glyph by half of it — layout, not a render-time
+                        // .offset.
+                        .padding(.bottom, 4.0 / 3)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                        .accessibilityLabel("More actions for \(song.title)")
+                }
+                .padding(.trailing, 12.17) // centers the 44pt zone over the … glyph
+            }
         }
-        .padding(.trailing, 12.17) // centers the 44pt zone over the … glyph
     }
 
     /// Small yellow warning left of the 3-dot menu on rows whose song also
@@ -723,15 +729,15 @@ private struct SongRow: View {
                 // Title at its NATURAL line height so both glyphs centre on
                 // one line (the traced row note); a fixed-height top-aligned
                 // frame pushed the title visibly off the number's centre.
-                Text(song.title)
+                Text(song.pending ? "" : song.title)
                     .font(.system(size: 17))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                    // Truncate BEFORE the trailing overlay instead of running
-                    // under it: the dots Menu owns a 44pt tap zone ending at
-                    // the traced 363.33pt edge, and a duplicate row adds the
-                    // tappable yellow badge (~14pt) left of the dots.
-                    .padding(.trailing, song.isDuplicate ? 58 : 44)
+                    // A pending row is a shell, not a song: its real title is
+                    // still on the wire. It carries no trailing menu either —
+                    // see rowMenu in AlbumDetailView, which returns EmptyView
+                    // for these rows.
+                    .padding(.trailing, song.isDuplicate && !song.pending ? 58 : 44)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 // Trailing ellipsis is rendered by the row's Menu label (see
                 // rowMenu) so it's a real tappable button — not a static glyph.
