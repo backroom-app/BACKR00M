@@ -729,9 +729,18 @@ enum AppleArtistPageFetch {
             // one. (Two identical avatars, then one that matched the second —
             // exactly the reported bug.)
             let card = String(seg[a.lowerBound..<linkEnd])
+            // Forward slice: THIS card through `hi`, with nothing before the
+            // <a>. Subtitle lookups use this instead of `window`.
+            //
+            // Why: `window` reaches 4000 bytes BACK, across the previous
+            // card, so a `product-lockup__subtitle` match there belongs to
+            // that card. The reported "Whole Lotta Red says 2025" bug is
+            // exactly this — a neighbouring release's year bled forward.
+            // Artwork got that fix; the subtitle never did.
+            let forwardWindow = String(seg[a.lowerBound..<hi])
             out.append(ApplePageCard(
                 title: title,
-                subtitle: subtitle(near: window),
+                subtitle: subtitle(near: forwardWindow),
                 artworkURL: artwork(near: card) ?? artwork(near: window),
                 url: URL(string: href),
                 isExplicit: window.contains("explicit-badge") || window.lowercased().contains("aria-label=\"explicit"),
