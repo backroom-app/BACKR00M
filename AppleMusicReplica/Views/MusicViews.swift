@@ -457,7 +457,7 @@ struct BackendSettingsView: View {
             // what it actually does, so the section is self-documenting.
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Lock-screen lyrics", isOn: $mod.lockScreenLyrics)
-                settingDescription("The current lyric line (and the next one) render onto the lock screen in place of the album art, switching as the song plays.")
+                settingDescription("Time synced lyrics show on lock screen with animated album art")
             }
             VStack(alignment: .leading, spacing: 3) {
                 // OWNER DECISION 2026-10-13: artist logos are always on, so
@@ -468,15 +468,15 @@ struct BackendSettingsView: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Hide the tool-bar background", isOn: $mod.hideToolbarBackground)
-                settingDescription("iOS 27 put a background behind the top toolbar again. On removes it and restores the iOS 26 look — nothing behind the title and the 3-dot menu but content.")
+                settingDescription("Hide iOS 27 background from toolbar.")
             }
             VStack(alignment: .leading, spacing: 3) {
-                Toggle("Connected search tab", isOn: $mod.connectedSearchTab)
-                settingDescription("iOS 26 and 27 fold Search into the tab bar as one connected field instead of its own tab. Off keeps the classic separate Search tab after Home, Radio and Library.")
+                Toggle("Separate search tab (iOS 26)", isOn: $mod.connectedSearchTab)
+                settingDescription("Enables the iOS 26 separate search tab. Off shows the iOS 27 search tab.")
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Keep one animated cover", isOn: $mod.pinAnimatedArtwork)
-                settingDescription("Locks the animated lock-screen artwork to one album — other songs keep playing under it instead of swapping it out.")
+                settingDescription("Use the same animated album cover on lock screen")
                 if mod.pinAnimatedArtwork {
                     pinnedCoverRow
                 }
@@ -486,9 +486,9 @@ struct BackendSettingsView: View {
                 settingDescription("Artwork rides the bar's own animation instead of the per-tick follower. Experimental — off unless testing.")
             }
         } header: {
-            Text("Mod Settings")
+            Text("Mod settings")
         } footer: {
-            Text("Lyrics resolve from free providers — no accounts needed.")
+            Text("Lyrics display with no account.")
         }
     }
 
