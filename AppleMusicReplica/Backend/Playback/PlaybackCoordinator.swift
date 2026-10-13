@@ -99,6 +99,8 @@ final class PlaybackCoordinator: ObservableObject {
     private var tickTimer: Timer?
     private var remoteCommandsWired = false
     private var lastReportedTime: TimeInterval = 0
+    /// When the session was last written (see the throttled save in `tick`).
+    private var lastSessionSaveAt = Date.distantPast
     /// Non-nil while a scrub seek is still landing: the UI shows the seek
     /// target (never the pre-seek position) until the player actually gets
     /// there, so the bar doesn't yank back after you release.
@@ -128,6 +130,88 @@ final class PlaybackCoordinator: ObservableObject {
         avEndObserver?.cancel()
         tickTimer?.invalidate()
         tickTimer = nil
+        // Nothing is playing anymore: drop the saved session too, or the next
+        // launch would restore a track the user has just cleared.
+        persistSession()
+    }
+
+    // MARK: - Session restore (don't lose the song on restart)
+
+    /// Write the current state out. Called on every track start and on pause,
+    /// and (throttled) from the ticker so the position survives a kill too.
+    func persistSession() {
+        guard let track = currentTrack else {
+            // Nothing playing: clear the blob rather than restoring a stale
+            // session that the user has since moved away from (a "clear
+            // library"-style reset, or the queue being emptied).
+            PlaybackSessionStore.shared.clear()
+            return
+        }
+        PlaybackSessionStore.shared.save(
+            SavedPlaybackSession(track: track,
+                                 queue: queue.isEmpty ? [track] : queue,
+                                 queuePosition: queue.isEmpty ? 0 : queuePosition,
+                                 elapsed: clock.time,
+                                 queueDuration: duration > 0 ? duration : nil,
+                                 wasPlaying: isPlaying)
+        )
+    }
+
+    /// Restore the last session into the UI: the bar shows the track, paused,
+    /// positioned where it stopped. Returns false when there was nothing to
+    /// restore (or the blob is too corrupt to use).
+    ///
+    /// No engine starts here and no audio plays. The restore deliberately
+    /// lands PAUSED even when the session was saved mid-playback —
+    /// auto-resuming audio from a cold launch is both surprising and (for a
+    /// media app) an interruption the user never asked for. The user taps
+    /// play; the position is where they left it.
+    @discardableResult
+    func restoreLastSession() -> Bool {
+        // Never clobber a live session (e.g. warmUp racing an early play).
+        guard currentTrack == nil, queue.isEmpty else { return false }
+        guard let saved = PlaybackSessionStore.shared.load() else { return false }
+
+        queue = saved.queue.isEmpty ? [saved.track] : saved.queue
+        // A stale blob can carry a position past the queue's end (a queue
+        // that shrank after the save). Clamp rather than trust it.
+        queuePosition = min(max(saved.queuePosition, 0), queue.count - 1)
+        currentTrack = queue[queuePosition]
+        // Clamp the position into the track's real duration: a stale blob can
+        // claim a spot past the end, and AVPlayer would then refuse to show a
+        // scrubber at all.
+        let knownDuration = saved.queueDuration ?? currentTrack?.duration ?? 0
+        let elapsed = min(max(saved.elapsed, 0), max(knownDuration - 0.5, 0))
+        clock.time = elapsed
+        duration = knownDuration
+        isPlaying = false
+        lastReportedTime = elapsed
+        wireRemoteCommandsIfNeeded()
+        // Paint the lock screen too, not just the in-app bar: Apple Music
+        // shows the last track on relaunch, and the remote play command now
+        // resumes it (rate 0 = paused, which is exactly what we restored).
+        republishNowPlaying()
+        return true
+    }
+
+    /// Start the restored track at the position it was saved at. Separate
+    /// from `togglePlayPause` because `play` is async: the transport action
+    /// must return immediately and the engine is built a moment later.
+    private func resumeRestoredTrack() {
+        guard let track = currentTrack else { return }
+        // `clock.time` holds the restored position; capture it before `play`,
+        // which reprograms the clock.
+        let resumeAt = clock.time
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            do {
+                try await self.play(track, startAt: resumeAt)
+            } catch {
+                // A failed resume leaves the restored bar exactly as it was:
+                // the track is still shown, and the button can be tapped again.
+                NSLog("[AMR] resume of restored session failed: \(error)")
+            }
+        }
     }
 
     // MARK: - Play
@@ -135,7 +219,11 @@ final class PlaybackCoordinator: ObservableObject {
     /// Play a `track` — a local file or a module track whose stream URL the
     /// resolver fetches first. `queue` replaces the play queue (and `position`
     /// points at `track` inside it) when provided.
-    func play(_ track: MediaItem, queue newQueue: [MediaItem]? = nil) async throws {
+    /// `startAt` resumes a track at a position other than 0 — used only by
+    /// `resumeRestoredTrack`, so a restored session plays from where it was
+    /// left instead of starting over.
+    func play(_ track: MediaItem, queue newQueue: [MediaItem]? = nil,
+              startAt: TimeInterval = 0) async throws {
         playGeneration += 1
         let myGen = playGeneration
         if let newQueue {
@@ -168,13 +256,17 @@ final class PlaybackCoordinator: ObservableObject {
         } else {
             cancelOverlap()
         }
-        try await startEngine(for: track, url: url)
+        try await startEngine(for: track, url: url, startAt: startAt)
         guard myGen == playGeneration else { return }
         ensureShuffleNext()
         wireRemoteCommandsIfNeeded()
         startTicker()
         scrobbles.playbackStarted(track: track)
         onPlaybackStarted?(track)
+        // Remember the session: without this, a relaunch comes back with an
+        // empty bar and the song you were on is gone. Saved after the engine
+        // is up, so a failed play never overwrites a good session.
+        persistSession()
     }
 
     // MARK: - Crossfade (overlapping handoff)
@@ -370,7 +462,8 @@ final class PlaybackCoordinator: ObservableObject {
         return AVPlayerItem(asset: asset)
     }
 
-    private func startEngine(for track: MediaItem, url: URL) async throws {
+    private func startEngine(for track: MediaItem, url: URL,
+                             startAt: TimeInterval = 0) async throws {
         // Whichever track was playing just ended for real (auto-advance, skip,
         // queue jump, replacement queue) — that's a listened track, recorded
         // once the NEW engine actually starts. Consecutive duplicates are
@@ -383,8 +476,12 @@ final class PlaybackCoordinator: ObservableObject {
         }
         currentTrack = track
         duration = track.duration ?? 0
-        clock.time = 0
-        lastReportedTime = 0
+        // Seed the resumed position into the clock HERE, not by seeking after
+        // `play()` returns: the engine is built at 0, so the UI would show
+        // (and briefly hear) 0:00 before the seek landed.
+        let start = max(0, startAt)
+        clock.time = start
+        lastReportedTime = start
 
         try configureAudioSession()
         let item = makePlayerItem(for: url)
@@ -420,6 +517,20 @@ final class PlaybackCoordinator: ObservableObject {
             let seconds = (try? await item.asset.load(.duration).seconds) ?? 0
             if seconds.isFinite, seconds > 0 { self.duration = seconds }
         }
+        // A resumed session starts *at* the position it was left at. The
+        // seek is issued on the fresh item before `play()` so it is honoured
+        // as the item becomes ready, and so it cannot be clamped to 0 by a
+        // `duration` that has not loaded yet (the usual `seek(to:)` clamp).
+        if start > 0 {
+            // A resumed session starts *at* the position it was left at. This
+            // awaits the reposition before `play()`, so there is no audible
+            // (or visible) window at 0:00. The bare/tolerance `seek` overloads
+            // are the async ones in this SDK; the synchronous form is only the
+            // completion-handler variant, which this avoids needing.
+            _ = await player.seek(to: CMTime(seconds: start, preferredTimescale: 600),
+                                  toleranceBefore: CMTime(seconds: 0.5, preferredTimescale: 600),
+                                  toleranceAfter: CMTime(seconds: 0.5, preferredTimescale: 600))
+        }
         player.play()
         isPlaying = true
         updateNowPlayingInfo(rate: 1)
@@ -428,7 +539,14 @@ final class PlaybackCoordinator: ObservableObject {
     // MARK: - Transport controls
 
     func togglePlayPause() {
-        guard let player = avPlayer else { return }
+        guard let player = avPlayer else {
+            // No engine: this is a session restored from disk and not yet
+            // started. Start it at the restored position — without this the
+            // restored bar's play button (and the lock-screen play command)
+            // is a silent no-op, and a plain `play()` would restart at 0.
+            resumeRestoredTrack()
+            return
+        }
         if player.timeControlStatus == .playing {
             player.pause()
             // A live overlap freezes as a pair (tick stops progressing it).
@@ -451,6 +569,9 @@ final class PlaybackCoordinator: ObservableObject {
         overlap?.incoming.pause()
         isPlaying = false
         updateNowPlayingInfo(rate: 0)
+        // Persist on pause: this is the most common way a session ends, and
+        // it is also the last chance to record the position the user chose.
+        persistSession()
     }
 
     /// Seek to an exact time. Scrub UI passes whole-second values (the bar's
@@ -459,7 +580,15 @@ final class PlaybackCoordinator: ObservableObject {
     /// and `tick()` holds it there until the player catches up (see
     /// `pendingSeekTarget`).
     func seek(to time: TimeInterval) {
-        guard let player = avPlayer else { return }
+        guard let player = avPlayer else {
+            // No engine yet (a restored session): there is nothing to seek,
+            // but the scrubber must not be dead before the first play. Move
+            // the restored position so the next play resumes from there.
+            let ceiling = duration > 0 ? duration : time
+            clock.time = max(0, min(time, ceiling))
+            persistSession()
+            return
+        }
         // Seeking during an overlap abandons it (the seek target belongs to
         // the outgoing track's timeline) — the outgoing engine is restored
         // to full and continues alone.
@@ -848,6 +977,15 @@ final class PlaybackCoordinator: ObservableObject {
             }
         }
         lastReportedTime = currentTime
+
+        // Session save, throttled: a 0.2s tick writing UserDefaults every
+        // fire is 5 encodes a second for no benefit. Every 5s keeps the
+        // "don't lose the song on restart" promise (a kill mid-track still
+        // restores within 5 seconds of the true position) at ~0.2 encodes/s.
+        if isPlaying, Date().timeIntervalSince(lastSessionSaveAt) >= 5 {
+            lastSessionSaveAt = Date()
+            persistSession()
+        }
 
         // Crossfade overlap driver: begins the 5s handoff in the outgoing
         // track's last seconds and ramps a live one. Frozen while paused or

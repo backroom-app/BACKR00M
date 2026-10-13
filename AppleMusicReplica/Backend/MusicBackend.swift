@@ -171,5 +171,8 @@ final class MusicBackend: ObservableObject {
         LibraryScanner.ensureVisibleFolder()
         modules.warmUp()
         await scrobbleService.flushCache()
+        // Restore the last session so the bar already shows the track the
+        // user was on. Loads from disk, costs nothing, and never plays.
+        player.restoreLastSession()
     }
 }
