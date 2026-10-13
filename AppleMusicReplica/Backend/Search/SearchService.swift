@@ -25,6 +25,11 @@ import os
 final class SearchService: ObservableObject {
     static let shared = SearchService()
 
+    /// The query the current publish targets. `publish` is called twice per
+    /// search (songs first, albums second) and needs the cache key the task
+    /// body already computed; `store` refuses a stale one.
+    private var lastQuery = ""
+
     /// One result section. Today there is exactly one — the merged catalog —
     /// but the shape is kept so a future provider that genuinely is its own
     /// world can get its own list without disturbing this one.
@@ -159,11 +164,13 @@ final class SearchService: ObservableObject {
             alternateSources = [:]
             albums = []
             rows = []
+            lastQuery = ""
             if !suggestionsArePosed { suggestions = [] }
             isSearching = false
             isShowingCached = false
             return
         }
+        lastQuery = query
 
         // Paint cached results immediately if we have them; the fresh pass
         // below replaces them when it lands.
@@ -216,8 +223,15 @@ final class SearchService: ObservableObject {
                     .compactMap(\.appleStoreID))
             )
 
-            let albums = await self.albumFanOut(query: query, limit: limit)
-            guard !Task.isCancelled else { return }
+            let albumTask = Task { [weak self] in
+                await self?.albumFanOut(query: query, limit: limit) ?? []
+            }
+            // Rows are painted BEFORE the albums land. The album search is the
+            // slowest pass in the chain (up to 8s, by design, per provider),
+            // and every row it can contribute is an album row that Apple's
+            // ranked list — or the songs that arrive first — already covers.
+            // Holding the whole result set behind it is what made search feel
+            // like it "takes forever to load".
             let ranked = await rankedRows
 
             // Spotify wins when it is configured, because setting it up was a
@@ -278,13 +292,23 @@ final class SearchService: ObservableObject {
             // screen — never publish over it.
             guard !Task.isCancelled else { return }
 
-            self.store(merged, ranking: order, albums: albums, ranked: rankedList, for: query)
-            let built = Self.buildSections(from: merged, query: query, ranking: order)
-            self.sections = built.sections
-            self.alternateSources = built.alternates
-            self.rows = Self.buildRows(ranked: visible(rankedList), songs: built.songs, albums: albums)
+            // PAINT NOW: the song half is complete and it is what fills the
+            // screen. The album half (the slowest pass in the chain) is NOT
+            // awaited before this — it arrives through `albumTask` above and
+            // republishes when it lands, so every album row still shows
+            // without making the user wait for the slowest provider. This is
+            // the "search takes forever to load" fix.
+            self.publish(merged, ranking: order, rankedList: rankedList,
+                         albums: self.albums, isShowingCached: fresh.isEmpty,
+                         stillSearching: true)
+
+            // Album pass finished: merge and repaint.
+            let albums = await albumTask.value
+            guard !Task.isCancelled else { return }
+            self.publish(merged, ranking: order, rankedList: rankedList,
+                         albums: albums, isShowingCached: fresh.isEmpty,
+                         stillSearching: false)
             self.albums = albums
-            self.isShowingCached = fresh.isEmpty
             self.isSearching = false
 
             // Last, because nothing on screen depends on it: the strip simply
@@ -297,6 +321,29 @@ final class SearchService: ObservableObject {
             guard !Task.isCancelled else { return }
             if !self.suggestionsArePosed { self.suggestions = terms }
         }
+    }
+
+    /// Store + rebuild + push to the UI in one step. Called twice per search:
+    /// once as soon as the songs are ready, once when the albums land.
+    @MainActor
+    private func publish(_ merged: [SearchProviderID: [MediaItem]],
+                         ranking: AppleSearchRanking.Order,
+                         rankedList: [AppleSearchRanking.CatalogItem],
+                         albums: [OnlineAlbum],
+                         isShowingCached: Bool,
+                         stillSearching: Bool) {
+        self.store(merged, ranking: ranking, albums: albums,
+                   ranked: rankedList, for: lastQuery)
+        let built = Self.buildSections(from: merged, query: lastQuery, ranking: ranking)
+        self.sections = built.sections
+        self.alternateSources = built.alternates
+        self.rows = Self.buildRows(ranked: visible(rankedList),
+                                   songs: built.songs, albums: albums)
+        self.isShowingCached = isShowingCached
+        // Rows are on screen but the album pass is still running: keep the
+        // "Searching online…" line so the UI is honest, while the list itself
+        // is already usable. Cleared when the second publish lands.
+        self.isSearching = stillSearching
     }
 
     /// An album row's destination when the row came from Apple's *ranked* list
