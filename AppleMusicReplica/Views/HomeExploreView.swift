@@ -114,7 +114,9 @@ struct HomeExploreView: View {
                 }
                 .circularEllipsisChrome()
             }
-            .usesToolbarBackgroundSetting()   // the setting can take off the glass
+            // Circular chrome is drawn by us now, so the system shared
+            // (pill) background must not draw as well.
+            .sharedBackgroundVisibility(.hidden)
         }
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .usesToolbarBackgroundSetting()

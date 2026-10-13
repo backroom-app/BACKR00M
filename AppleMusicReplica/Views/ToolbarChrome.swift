@@ -2,17 +2,18 @@ import SwiftUI
 
 // MARK: - Toolbar chrome (iOS 27)
 //
-// The toolbar ellipsis used to render as a plain glyph. In iOS 27 every
-// toolbar item carries a "shared background" (liquid glass) and that
-// background is measured from the item's CONTENT — its size follows the SF
-// Symbol's own intrinsic metrics, and the ellipsis glyph is twice as wide as
-// it is tall, so the glass comes out as a PILL instead of the circle the
-// trace shows.
+// The toolbar ellipsis rendered as a PILL on iOS 27. The system gives every
+// toolbar item a shared Liquid Glass background measured from the item's
+// CONTENT, and the ellipsis glyph is about 2:1, so the glass came out
+// stadium-shaped.
 //
-// The fix is to stop the symbol from dictating the shape: a fixed 44x44 frame
-// plus an explicit circular container. `containerShape(_:)` is the knob the
-// shared background reads, so the glass follows the circle no matter how
-// wide the glyph inside it is.
+// The first attempt used `containerShape(Circle())`. That did NOT reshape it —
+// the shared background does not read that — and the owner confirmed on device
+// it was "still a pill".
+//
+// So we stop using the shared background for this button: it is hidden at each
+// call site (`.sharedBackgroundVisibility(.hidden)`) and the glass is drawn
+// HERE, on an explicit Circle, where the glyph can no longer dictate the shape.
 
 /// Circular toolbar chrome for the 3-dot button on every tab.
 ///
@@ -33,9 +34,12 @@ extension View {
             .font(.system(size: 17, weight: .semibold))
             .foregroundStyle(.white)
             .frame(width: 44, height: 44)
-            // Round hit-testing for the glass + the shared background.
             .contentShape(Circle())
-            .containerShape(Circle())
+            // Our own circular glass. `.interactive()` keeps the press
+            // response the old shared background provided. The call site MUST
+            // hide the system shared background, or this sits on top of a
+            // pill.
+            .glassEffect(.regular.interactive(), in: .circle)
     }
 }
 
