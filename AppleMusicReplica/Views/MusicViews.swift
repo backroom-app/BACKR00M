@@ -393,6 +393,8 @@ struct BackendSettingsView: View {
 
                 modSettingsSection
 
+                partyComponentsSection
+
                 artworkSection
 
                 databaseSection
@@ -444,6 +446,26 @@ struct BackendSettingsView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    // MARK: - Party components
+
+    /// The PartyKit gallery: every reimplemented PartyUI component, live, one
+    /// row each. Deliberately a push, not a sheet — it can be long.
+    private var partyComponentsSection: some View {
+        Section {
+            NavigationLink {
+                PartyComponentsView()
+            } label: {
+                // showChevron off: the NavigationLink draws its own.
+                NavigationLabel(text: "Party components",
+                                icon: "square.grid.2x2",
+                                footer: "Every PartyUI component, live",
+                                showChevron: false)
+            }
+        } footer: {
+            Text("A dependency-free reimplementation of PartyUI's components — no package added.")
+        }
     }
 
     // MARK: - Mod Settings
