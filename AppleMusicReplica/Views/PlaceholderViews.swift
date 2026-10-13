@@ -103,14 +103,10 @@ struct LibraryView: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
-                    // plain 3-dot glyph — NO circle (trace: bare ellipsis)
                     Button { showSettings = true } label: {
                         Image(systemName: "ellipsis")
-                            .font(.system(size: 17, weight: .semibold))
-                            .frame(width: 44, height: 44)
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.white)
+                    .circularEllipsisChrome()
                     .opacity(headerHidden ? 0 : 1)
                     .animation(
                         .easeOut(duration: fadeSeconds),
@@ -399,11 +395,8 @@ struct RadioView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button { showSettings = true } label: {
                             Image(systemName: "ellipsis")
-                                .font(.system(size: 17, weight: .semibold))
-                                .frame(width: 44, height: 44)
                         }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.white)
+                        .circularEllipsisChrome()
                     }
                 }
                 .toolbarBackgroundVisibility(.hidden, for: .navigationBar)

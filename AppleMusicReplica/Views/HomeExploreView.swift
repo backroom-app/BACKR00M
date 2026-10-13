@@ -111,11 +111,8 @@ struct HomeExploreView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showSettings = true } label: {
                     Image(systemName: "ellipsis")
-                        .font(.system(size: 17, weight: .semibold))
-                        .frame(width: 44, height: 44)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.white)
+                .circularEllipsisChrome()
             }
         }
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
