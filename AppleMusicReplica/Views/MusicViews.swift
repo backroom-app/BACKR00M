@@ -471,6 +471,10 @@ struct BackendSettingsView: View {
                 settingDescription("iOS 27 put a background behind the top toolbar again. On removes it and restores the iOS 26 look — nothing behind the title and the 3-dot menu but content.")
             }
             VStack(alignment: .leading, spacing: 3) {
+                Toggle("Connected search tab", isOn: $mod.connectedSearchTab)
+                settingDescription("iOS 26 and 27 fold Search into the tab bar as one connected field instead of its own tab. Off keeps the classic separate Search tab after Home, Radio and Library.")
+            }
+            VStack(alignment: .leading, spacing: 3) {
                 Toggle("Keep one animated cover", isOn: $mod.pinAnimatedArtwork)
                 settingDescription("Locks the animated lock-screen artwork to one album — other songs keep playing under it instead of swapping it out.")
                 if mod.pinAnimatedArtwork {
