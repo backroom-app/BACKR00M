@@ -564,16 +564,8 @@ struct SearchView: View {
         }
     }
 
-    /// True while the Search tab is the selected tab (passed down from
-    /// ContentView). Used only to raise the search field when the tab is
-    /// tapped — see the `.searchable(isPresented:)` binding below.
-    var isActive: Bool = false
-
     @State private var scope: SearchScope = .appleMusic
     @State private var query = ""
-    /// Whether the search field is presented (keyboard up). Driven by the
-    /// `searchable(isPresented:)` binding, NOT a @FocusState.
-    @State private var searchPresented = false
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
     /// Native, key-free catalog providers (Apple/Deezer/Audius) — searched on
@@ -702,27 +694,33 @@ struct SearchView: View {
                 }
                 }
             }
-            // No navigation bar at all. The trace's topmost element is the
-            // scope switcher itself, sitting at the top of the safe area (47 pt),
-            // and anything living in a bar — a title, the module box, the search
-            // field — pushes the switcher down by that bar's full height. The
-            // module-settings box that lived here needs a new home.
-            .toolbar(.hidden, for: .navigationBar)
-            .searchable(text: $query, isPresented: $searchPresented,
-                        placement: .navigationBarDrawer(displayMode: .automatic),
-                        prompt: "Search your library and online")
-            // Deliberately NOT `.searchFocused(...)`. Binding the field's
-            // focus to a @FocusState desynced from SwiftUI's own search field:
-            // after the keyboard was dismissed (scrolling the results), the
-            // binding stayed `true`, so tapping the bar again set true -> true,
-            // no change, and the keyboard never came back. With no binding,
-            // SwiftUI owns focus and a tap always focuses.
+            // The bar itself has to stay. The trace's topmost element is the
+            // scope switcher at the top of the safe area (47 pt), and a bar
+            // with a title in it pushed the switcher down by the bar's full
+            // height — so this used to be `.toolbar(.hidden, for:
+            // .navigationBar)`.
             //
-            // Raising the field when the Search tab is tapped (Apple Music
-            // behaviour) is done with `isPresented` instead, which is the
-            // searchable API for exactly this and does not desync.
-            .onChange(of: isActive) { _, active in searchPresented = active }
-            .onAppear { if isActive { searchPresented = true } }
+            // That hiding is what killed the search field. `.searchable`
+            // places it with `.navigationBarDrawer`, i.e. INSIDE the
+            // navigation bar: iOS 26 still drew it at the top, but a field in
+            // a hidden bar takes no taps — tapping it did nothing, no keyboard
+            // and no clear button. Keeping the bar and hiding only its
+            // BACKGROUND gives the same look (no bar chrome behind the field)
+            // with a field that is actually interactive.
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .searchable(text: $query,
+                        // `.always`, not `.automatic`: .automatic lets the
+                        // field hide itself when the results scroll up, and
+                        // the search toolbar has to stay pinned at the top.
+                        placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Search your library and online")
+            // No `isPresented`, no `.searchFocused` — SwiftUI owns the field's
+            // focus, so tapping it focuses it and a stale binding can't
+            // swallow the next tap. Two clicks in total, which is what Apple
+            // Music does: one to switch to Search, one to open the keyboard.
+            // (Auto-raising it on tab selection is possible —
+            // `tabViewSearchActivation(.searchTabSelection)` — and was tried,
+            // but that is one click and not the behaviour we want.)
             .onChange(of: query) { _, newValue in apply(newValue) }
             .task {
                 #if DEBUG
