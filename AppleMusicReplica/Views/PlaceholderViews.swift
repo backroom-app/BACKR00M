@@ -566,7 +566,6 @@ struct SearchView: View {
 
     @State private var scope: SearchScope = .appleMusic
     @State private var query = ""
-    @FocusState private var searchFocused: Bool
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
     /// Native, key-free catalog providers (Apple/Deezer/Audius) — searched on
@@ -676,6 +675,10 @@ struct SearchView: View {
                 // than like a settings screen.
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
+                // A drag moves the keyboard with the list instead of
+                // dismissing it outright (Apple Music's behaviour), so the
+                // field cannot silently lose focus on a small scroll.
+                .scrollDismissesKeyboard(.interactively)
                 // Where an album row's Button sends you. Attached to the List
                 // rather than to the row: a destination inside a lazy container
                 // is not supported.
@@ -699,7 +702,12 @@ struct SearchView: View {
             .toolbar(.hidden, for: .navigationBar)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
                         prompt: "Search your library and online")
-            .searchFocused($searchFocused)
+            // Deliberately NOT `.searchFocused(...)`. Binding the field's
+            // focus to a @FocusState desynced from SwiftUI's own search field:
+            // after the keyboard was dismissed (scrolling the results), the
+            // binding stayed `true`, so tapping the bar again set true -> true,
+            // no change, and the keyboard never came back. With no binding,
+            // SwiftUI owns focus and a tap always focuses.
             .onChange(of: query) { _, newValue in apply(newValue) }
             .task {
                 #if DEBUG
