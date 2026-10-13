@@ -564,8 +564,16 @@ struct SearchView: View {
         }
     }
 
+    /// True while the Search tab is the selected tab (passed down from
+    /// ContentView). Used only to raise the search field when the tab is
+    /// tapped — see the `.searchable(isPresented:)` binding below.
+    var isActive: Bool = false
+
     @State private var scope: SearchScope = .appleMusic
     @State private var query = ""
+    /// Whether the search field is presented (keyboard up). Driven by the
+    /// `searchable(isPresented:)` binding, NOT a @FocusState.
+    @State private var searchPresented = false
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
     /// Native, key-free catalog providers (Apple/Deezer/Audius) — searched on
@@ -700,7 +708,8 @@ struct SearchView: View {
             // field — pushes the switcher down by that bar's full height. The
             // module-settings box that lived here needs a new home.
             .toolbar(.hidden, for: .navigationBar)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
+            .searchable(text: $query, isPresented: $searchPresented,
+                        placement: .navigationBarDrawer(displayMode: .automatic),
                         prompt: "Search your library and online")
             // Deliberately NOT `.searchFocused(...)`. Binding the field's
             // focus to a @FocusState desynced from SwiftUI's own search field:
@@ -708,6 +717,12 @@ struct SearchView: View {
             // binding stayed `true`, so tapping the bar again set true -> true,
             // no change, and the keyboard never came back. With no binding,
             // SwiftUI owns focus and a tap always focuses.
+            //
+            // Raising the field when the Search tab is tapped (Apple Music
+            // behaviour) is done with `isPresented` instead, which is the
+            // searchable API for exactly this and does not desync.
+            .onChange(of: isActive) { _, active in searchPresented = active }
+            .onAppear { if isActive { searchPresented = true } }
             .onChange(of: query) { _, newValue in apply(newValue) }
             .task {
                 #if DEBUG
