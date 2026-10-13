@@ -349,25 +349,17 @@ struct BackendSettingsView: View {
         NavigationStack {
             Form {
                 Section {
+                    // Last.fm: ONE section, not two. Credentials and the
+                    // account sign-in used to be separate sections, with
+                    // Spotify / Mod / artwork wedged between them, so the
+                    // whole Last.fm flow was scattered across the screen.
                     TextField("API key", text: $settings.apiKey)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     SecureField("Shared secret", text: $settings.apiSecret)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                } header: {
-                    Text("Last.fm API credentials")
-                } footer: {
-                    Text("Saved automatically and kept across launches. Get them at last.fm/api/account.")
-                }
 
-                spotifySection
-
-                modSettingsSection
-
-                artworkSection
-
-                Section("Account") {
                     if let username = scrobbles.username {
                         LabeledContent("Connected as", value: username)
                         Button("Sign out", role: .destructive) {
@@ -391,7 +383,17 @@ struct BackendSettingsView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                } header: {
+                    Text("Last.fm")
+                } footer: {
+                    Text("Saved automatically and kept across launches. Get the key and secret at last.fm/api/account.")
                 }
+
+                spotifySection
+
+                modSettingsSection
+
+                artworkSection
 
                 databaseSection
             }
