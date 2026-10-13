@@ -184,7 +184,7 @@
 		42DEF2F6FD3F35A24F799170 /* AppleMusicReplicaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AppleMusicReplicaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		44B015006D84904C819CD941 /* PlaybackResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackResolver.swift; sourceTree = "<group>"; };
 		4CEDAA49E619EB4F23B8E1C4 /* LyricsParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsParsingTests.swift; sourceTree = "<group>"; };
-		4D43F982B797D2A69425EE36 /* ArtistGridKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ArtistGridKit; path = ../ArtistGridKit; sourceTree = SOURCE_ROOT; };
+		4D43F982B797D2A69425EE36 /* ArtistGridKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ArtistGridKit; path = Packages/ArtistGridKit; sourceTree = SOURCE_ROOT; };
 		4DFD9DBFCFD1674F25F6D12B /* CatalogProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogProviders.swift; sourceTree = "<group>"; };
 		5254DF1889728C77524CB6A7 /* SheetContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetContainer.swift; sourceTree = "<group>"; };
 		5495E3A0D289EC8B59E1C1CC /* SystemVolume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemVolume.swift; sourceTree = "<group>"; };
@@ -588,7 +588,7 @@
 			mainGroup = 31708F85B961F9EB9F0FCC1C;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				43E71155E7D2196408E02BBF /* XCLocalSwiftPackageReference "../ArtistGridKit" */,
+				43E71155E7D2196408E02BBF /* XCLocalSwiftPackageReference "Packages/ArtistGridKit" */,
 				82E594BDB48D3D91A5B4FF94 /* XCLocalSwiftPackageReference "Packages/LNPopupUI" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -1002,9 +1002,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		43E71155E7D2196408E02BBF /* XCLocalSwiftPackageReference "../ArtistGridKit" */ = {
+		43E71155E7D2196408E02BBF /* XCLocalSwiftPackageReference "Packages/ArtistGridKit" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = ../ArtistGridKit;
+			relativePath = Packages/ArtistGridKit;
 		};
 		82E594BDB48D3D91A5B4FF94 /* XCLocalSwiftPackageReference "Packages/LNPopupUI" */ = {
 			isa = XCLocalSwiftPackageReference;
