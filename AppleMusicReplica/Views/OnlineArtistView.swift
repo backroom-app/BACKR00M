@@ -31,6 +31,14 @@ struct OnlineArtistView: View {
     /// fallback the feature spec requires). Cached on disk per artist ID.
     /// Always drawn when present — the artist-logo toggle was removed at the
     /// owner's request, so nothing gates this any more.
+    /// Artist-logo warming task. Held so it isn't cancelled the moment `load`
+    /// returns — the page is long painted by the time it lands.
+    @State private var logoFetcher: Task<Void, Never>?
+    /// Artist's own text logo, resolved from the page's `artistLogo` asset
+    /// and cached on disk per artist ID. Always drawn when present — the
+    /// artist-logo toggle was removed at the owner's request, so nothing
+    /// gates this any more; a miss keeps the plain name (the feature spec's
+    /// fallback). Cached on disk per artist ID.
     @State private var logoFile: URL?
 
     // MARK: - Section data (page-first, iTunes fallback)
@@ -835,22 +843,46 @@ struct OnlineArtistView: View {
             // means the artist's face and every cover fade in card by card, on
             // the one screen that is made of them. `ArtworkCache` holds the
             // result, so `ArtworkView` draws from memory on the first frame.
-            await preloadArtwork(page: content.page,
-                                 songs: content.songs,
-                                 albums: content.albums,
-                                 videos: content.videos,
-                                 banner: content.bannerURL)
-            // Artist logo: always fetched (owner decision — there is no
-            // setting to switch it off). Disk cache first, else one download
-            // of the page's `artistLogo` asset. Nothing here blocks the page
-            // (it has long since painted) or ever errors on screen — a miss
-            // keeps the plain name, which is the spec-correct fallback.
-            if let cached = ArtistLogo.cachedFile(artistID: artist.artistID) {
-                logoFile = cached
-            } else if let template = content.page.artistLogoTemplate {
-                logoFile = await ArtistLogo.fetchPNG(from: template,
-                                                     sourceHeight: content.page.artistLogoHeight,
-                                                     artistID: artist.artistID)
+            // Artwork preload is the LAST step and it no longer holds the
+            // page's first paint:
+            //
+            // The header, rails and rows are all drawn from the answer we
+            // already have — the only thing a cold image cache costs is a
+            // frame of fade-in. Waiting here instead meant an artist page
+            // sat on its spinner until every cover in the page had decoded,
+            // which is exactly the "artist pages take forever" complaint.
+            // The rows keep their own fade-in URLs, so the page paints now
+            // and sharpens as the cache warms.
+            //
+            // Why fire it at all: it claims one 1200/600 px fetch per url so
+            // that the scroll, not the network, is the only remaining cost.
+            // The logo block is pure decoration on top of the same idea.
+            let warmups = Task.detached(priority: .utility) {
+                await preloadArtwork(
+                    page: content.page,
+                    songs: content.songs,
+                    albums: content.albums,
+                    videos: content.videos,
+                    banner: content.bannerURL
+                )
+            }
+            _ = warmups
+            // The logo no longer blocks this await either — it is decoration
+            // on top of the header, and the plain name stays until it lands
+            // (spec fallback). Warming it in the same utility task keeps the
+            // disk-cache read on the main actor out of the critical path.
+            logoFetcher = Task.detached(priority: .utility) {
+                if let cached = ArtistLogo.cachedFile(artistID: artist.artistID) {
+                    await MainActor.run { logoFile = cached }
+                    return
+                }
+                guard let template = content.page.artistLogoTemplate else { return }
+                let url = await ArtistLogo.fetchPNG(
+                    from: template,
+                    sourceHeight: content.page.artistLogoHeight,
+                    artistID: artist.artistID
+                )
+                if let url { await MainActor.run { logoFile = url } }
             }
         } catch {
             failure = error.localizedDescription
