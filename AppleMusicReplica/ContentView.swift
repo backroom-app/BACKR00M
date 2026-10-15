@@ -350,10 +350,15 @@ struct ContentView: View {
             PopupTransitionProgress.shared.loadFullArt(from: player.currentTrack?.artworkURL)
         }
         // MENU-HEALTH probe: one compact line per popup close (see
-        // MenuHealth in MusicViews.swift). If dots menus stop opening after
-        // fullscreen, the close line names the leftover (stuck presented
-        // VC, wedged gesture, live morph surface). The +2s line catches
-        // anything that wedges as the dismiss animation settles.
+        // MenuHealth in MusicViews.swift). A dots tap landing mid-transition
+        // wedges its menu (off-screen parked VC), so healing runs on every
+        // transition settle — the first post-fullscreen tap stays alive.
+        // The +2s line backstops anything wedging as dismiss settles.
+        .onChange(of: transition.transitioning) { _, t in
+            if !t, MenuHealth.healIfStuck() {
+                MenuHealth.append(tag: "settle+healed")
+            }
+        }
         .onChange(of: isPopupOpen) { _, open in
             if open {
                 // No menu survives the transition: one left open across it
