@@ -1182,6 +1182,9 @@ struct BackendSettingsView: View {
             Text("If the dots stop opening menus, screenshot these lines.")
         }
         .onAppear { menuHealthLog = MenuHealth.read() }
+        .onReceive(NotificationCenter.default.publisher(for: MenuHealth.updatedNotification)) { _ in
+            menuHealthLog = MenuHealth.read()
+        }
     }
 }
 
@@ -1200,15 +1203,29 @@ enum MenuHealth {
     /// Last 14 lines of the log, newest last. Empty when nothing recorded.
     static func read() -> String? {
         guard let data = try? Data(contentsOf: logURL),
-              var text = String(data: data, encoding: .utf8),
+              let text = String(data: data, encoding: .utf8),
               !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         let lines = text.components(separatedBy: "\n").filter { !$0.isEmpty }
         return lines.suffix(14).joined(separator: "\n")
     }
 
+    static let updatedNotification = Notification.Name("menuHealthUpdated")
+
     /// One compact line for `tag` ("close"/"manual"), capped at 60 lines.
+    /// Manual checks also append a main-thread lag line 0.25s later.
     static func append(tag: String) {
-        let line = compactLine(tag: tag)
+        appendRaw(compactLine(tag: tag))
+        if tag == "manual" {
+            let start = DispatchTime.now()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                let ms = Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1_000_000 - 250
+                appendRaw(String(format: "lag=%dms (main-thread queue delay)", max(0, Int(ms))))
+                NotificationCenter.default.post(name: updatedNotification, object: nil)
+            }
+        }
+    }
+
+    private static func appendRaw(_ line: String) {
         var lines = ((try? String(contentsOf: logURL, encoding: .utf8))?
             .components(separatedBy: "\n").filter { !$0.isEmpty } ?? [])
         lines.append(line)
@@ -1268,8 +1285,21 @@ enum MenuHealth {
             "g\(b(SharedGlassController.shared.isActive))" +
             "c\(b(ArtMorphController.shared.isCarrying))" +
             "n\(b(NativeMorphDriver.activeThisFlight))"
+        // Every window in the scene: a leftover (mirror, transition,
+        // context-menu window stuck on top) hides menus while everything
+        // else looks clean. L=level K=key H=hidden.
+        var wins: [String] = []
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            for w in scene.windows.prefix(8) {
+                var d = "L\(w.windowLevel.rawValue):\(short(type(of: w)))"
+                if w.isKeyWindow { d += "*" }
+                if w.isHidden { d += "H" }
+                if w.alpha < 0.99 { d += String(format: "a%.2f", w.alpha) }
+                wins.append(d)
+            }
+        }
         var line = "\(time) tag=\(tag) depth=\(depth) chain=\(names.joined(separator: ">"))" +
-            " stuckG=\(stuck.count) morph=\(morph)"
+            " stuckG=\(stuck.count) morph=\(morph) wins\(wins.count)=[\(wins.joined(separator: " "))]"
         if !stuck.isEmpty { line += " [" + stuck.joined(separator: " ") + "]" }
         return line
     }
