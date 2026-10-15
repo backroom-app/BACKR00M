@@ -1254,14 +1254,30 @@ enum MenuHealth {
         var names: [String] = []
         var vc = window.rootViewController
         var depth = 0
+        var ctxVC: UIViewController? = nil
         while let current = vc, depth < 8 {
             var name = short(type(of: current))
             if current.isBeingPresented { name += "[presenting]" }
             if current.isBeingDismissed { name += "[dismissing]" }
             if current.transitionCoordinator != nil { name += "[coordinator]" }
             names.append(name)
+            if name.contains("ContextMenu") { ctxVC = current }
             vc = current.presentedViewController
             depth += 1
+        }
+        // Context-menu geometry: a presented menu the user can't see is
+        // either off-screen or zero-sized. OFF = not intersecting the
+        // window (or no view at all) despite looking alive.
+        var ctxInfo = ""
+        if let c = ctxVC {
+            if c.viewIfLoaded != nil {
+                let g = contextGeometry(c)
+                let f = g.frame
+                ctxInfo = " ctx=[\(Int(f.origin.x)),\(Int(f.origin.y))," +
+                    "\(Int(f.size.width)),\(Int(f.size.height))]\(g.onScreen ? "" : "OFF")"
+            } else {
+                ctxInfo = " ctx=noview"
+            }
         }
         // Wedged recognizers: began/changed that never settled eat touch-ups
         // (button highlights, then nothing fires, menus never trigger).
@@ -1300,15 +1316,26 @@ enum MenuHealth {
             }
         }
         var line = "\(time) tag=\(tag) depth=\(depth) chain=\(names.joined(separator: ">"))" +
-            " stuckG=\(stuck.count) morph=\(morph) wins\(wins.count)=[\(wins.joined(separator: " "))]"
+            " stuckG=\(stuck.count) morph=\(morph) wins\(wins.count)=[\(wins.joined(separator: " "))]\(ctxInfo)"
         if !stuck.isEmpty { line += " [" + stuck.joined(separator: " ") + "]" }
         return line
     }
 
+    /// Frame of a presented context-menu VC in window coordinates, plus
+    /// whether any of it is actually on screen. Shared by the log line and
+    /// the healer so both judge by the same geometry.
+    private static func contextGeometry(_ vc: UIViewController) -> (frame: CGRect, onScreen: Bool) {
+        guard let v = vc.viewIfLoaded, let w = v.window else { return (.zero, false) }
+        let f = v.convert(v.bounds, to: w)
+        let on = w.bounds.intersects(f) && !f.isEmpty && !v.isHidden && v.alpha >= 0.01
+        return (f, on)
+    }
+
     /// Dismiss a wedged context-menu sheet: presented, not mid-transition,
-    /// but with no live view (never finished presenting, never visible).
-    /// A visible menu (view in a window, shown) is never touched. This is
-    /// the self-repair for the dots-tap-during-dismiss race: one wedged
+    /// but with nothing on screen (never finished presenting, or parked
+    /// off-screen/zero-sized by a tap during the popup dismiss). A menu
+    /// with any pixels on screen is never touched. This is the self-repair
+    /// for the dots-tap-during-dismiss race: one wedged
     /// `_UIContextMenuActionsOnlyViewController` blocks every later menu
     /// until restart. Returns true when something was healed.
     @discardableResult
@@ -1323,15 +1350,10 @@ enum MenuHealth {
             let name = String(describing: type(of: current))
             if name.contains("ContextMenu"),
                current.transitionCoordinator == nil,
-               !current.isBeingDismissed {
-                let dead: Bool = {
-                    guard let v = current.viewIfLoaded else { return true }
-                    return v.window == nil || v.isHidden || v.alpha < 0.01
-                }()
-                if dead {
-                    current.dismiss(animated: false)
-                    healed = true
-                }
+               !current.isBeingDismissed,
+               !contextGeometry(current).onScreen {
+                current.dismiss(animated: false)
+                healed = true
             }
             vc = next
             depth += 1
