@@ -73,22 +73,27 @@ struct LocalAlbumView: View {
                 // (onPlay/onShuffle). No Play Last — the owner removed it.
                 AlbumMenuAction(title: "Play Next",
                                 systemImage: "text.line.first.and.arrowtriangle.forward") {
+                    MenuHealth.append(tag: "tap-tbLocal-playNext")
                     player.playNext(tracks)
                 },
                 AlbumMenuAction(title: "Add to Playlist…",
                                 systemImage: "text.badge.plus") {
+                    MenuHealth.append(tag: "tap-tbLocal-addPlaylist")
                     pendingAdd = PendingPlaylistAdd(items: tracks)
                 },
                 AlbumMenuAction(title: "Edit Album Tags…",
                                 systemImage: "tag") {
+                    MenuHealth.append(tag: "tap-tbLocal-editTags")
                     showAlbumTagEditor = true
                 },
                 AlbumMenuAction(title: "Merge Into Another Album…",
                                 systemImage: "arrow.triangle.merge") {
+                    MenuHealth.append(tag: "tap-tbLocal-merge")
                     showMergeAlbumSheet = true
                 },
                 AlbumMenuAction(title: "Share Album",
                                 systemImage: "square.and.arrow.up") {
+                    MenuHealth.append(tag: "tap-tbLocal-share")
                     // No vendor link exists for a local album — share a text
                     // card: title/artist plus the FULL tracklist in the
                     // album's canonical play order (owner request).
