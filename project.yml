@@ -43,16 +43,18 @@ targets:
         # Static linking is the default and what we want.
     settings:
       base:
-        # MUST match the provisioning profile used by scripts/sign-install.sh,
-        # whose AppIDName is "Snow3181Lion5881" and whose application-identifier
-        # is MUMYA32UL3.app.snow3181.lion5881. This was previously
-        # com.thirdparty.musicreplica, which the profile does NOT cover. The
-        # result was TWO installs on the device: builds were installed as
-        # com.thirdparty.musicreplica while sign-install.sh launched
-        # app.snow3181.lion5881 -- a stale copy -- so new code never reached the
-        # screen, and the device console kept reporting the old build's logs.
-        PRODUCT_BUNDLE_IDENTIFIER: app.snow3181.lion5881
+        # Deliberately NOT app.snow3181.lion5881: the sideloaded Spotify on the
+        # device owns that App ID, so installing under it OVERWROTE Spotify.
+        # sign-install.sh signs with the profile's application-identifier
+        # (MUMYA32UL3.app.snow3181.lion5881) regardless of bundle id — iOS
+        # validates the signature against the embedded profile, not the bundle
+        # id suffix (verified on device 2026-10-11 with `music.test`). So this
+        # id gets its own container and leaves Spotify alone. Do not change it
+        # back without a dedicated profile + a new App ID.
+        PRODUCT_BUNDLE_IDENTIFIER: music.replica
         PRODUCT_NAME: AppleMusicReplica
+        INFOPLIST_KEY_CFBundleDisplayName: Replica
+        SWIFT_OBJC_BRIDGING_HEADER: AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Info.plist
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -62,6 +64,16 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+      configs:
+        Debug:
+          # Incremental = only changed files + dependents recompile.
+          # Without this, edits to any of the 81 files in this target
+          # re-resolve the whole module. Release stays wholemodule.
+          SWIFT_COMPILATION_MODE: incremental
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+          ONLY_ACTIVE_ARCH: YES
+        Release:
+          SWIFT_COMPILATION_MODE: wholemodule
   AppleMusicReplicaTests:
     type: bundle.unit-test
     platform: iOS
@@ -84,15 +96,29 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
+  MenuLabUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - MenuLabUITests
+    dependencies:
+      - target: AppleMusicReplica
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica.menulabtests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
 schemes:
   AppleMusicReplica:
     build:
       targets:
         AppleMusicReplica: all
         AppleMusicReplicaTests: [test]
+        MenuLabUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
         - AppleMusicReplicaTests
+        - MenuLabUITests

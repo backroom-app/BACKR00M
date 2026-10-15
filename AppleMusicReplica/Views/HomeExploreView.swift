@@ -23,6 +23,14 @@ struct HomeExploreView: View {
     @State private var failure: String?
     @State private var query = ""
     @State private var showSettings = false
+    /// iOS 27 toolbar background fade (liquid glass): true once the grid
+    /// scrolls down, false back at the top. Animated on change.
+    @State private var toolbarScrolledDown = false
+    private func setToolbarScrolled(_ down: Bool) {
+        if down != toolbarScrolledDown {
+            withAnimation(.easeOut(duration: 0.15)) { toolbarScrolledDown = down }
+        }
+    }
 
     /// The Library grid's fixed tile columns; artist cards share the album
     /// tile's exact sizing (169 / 12 / 12).
@@ -72,8 +80,7 @@ struct HomeExploreView: View {
     private var gallery: some View {
         VStack(spacing: 0) {
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 26) {
-                    if isSearching && matches.isEmpty {
+                VStack(alignment: .leading, spacing: 26) {                    if isSearching && matches.isEmpty {
                         Text("No artists matched “\(query)”.")
                             .font(.system(size: 15))
                             .foregroundStyle(.secondary)
@@ -93,6 +100,9 @@ struct HomeExploreView: View {
                 }
                 .padding(.bottom, 40)
             }
+            .onScrollGeometryChange(for: CGFloat.self) {
+                $0.contentOffset.y + $0.contentInsets.top
+            } action: { _, offset in setToolbarScrolled(offset > 4) }
         }
         // Pinned under the title, always visible: the toolbar placement put it
         // in the bottom bar (in reach only by pulling), and this screen is a
@@ -119,7 +129,7 @@ struct HomeExploreView: View {
             .sharedBackgroundVisibility(.hidden)
         }
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-        .usesToolbarBackgroundSetting()
+        .usesToolbarBackgroundSetting(scrolledDown: toolbarScrolledDown)
         .sheet(isPresented: $showSettings) {
             BackendSettingsView()
         }
@@ -203,6 +213,10 @@ private struct ArtistCard: View {
 /// list only ever shows rows that PLAY; tapping a row starts it instantly.
 struct ArtistCatalogView: View {
     let artist: Artist
+    /// "Go to Album" from a playing ArtistGrid stream passes the row's era
+    /// here so the tracker jumps straight to it once content loads. Nil =
+    /// normal top-of-tracker entry.
+    var jumpToEra: String? = nil
 
     @State private var response: V3Response?
     @State private var loading = true
@@ -225,11 +239,22 @@ struct ArtistCatalogView: View {
     /// URL to play, and the REQ is that nothing on screen can be unplayable.
     @State private var checkingComplete = false
     @State private var playbackFailure: String?
+    @ObservedObject private var downloader = OfflineDownloadManager.shared
     /// This artist's own search. The trackers run to thousands of rows (Kanye
     /// mints 9,587), so finding one song is scrolling — unless the field is
     /// pinned above the list, which is what this is: it filters the rows this
     /// screen already resolved, artist-specific by construction.
     @State private var filter = ""
+    /// One-shot jump guard: the era scroll fires once when the catalog
+    /// first appears (the resolve pass owns the screen before that).
+    @State private var didJumpToEra = false
+    /// Offline-downloader select mode: a trailing Select button toggles it,
+    /// rows trade their (removed) per-song download buttons for checkmarks,
+    /// and Download exports the checked set. Era "Download Era" buttons stay.
+    @State private var selectMode = false
+    @State private var selectedIDs: Set<String> = []
+    /// Era download confirmation: the era's rows with everything preselected.
+    @State private var eraConfirm: EraDownloadConfirm?
 
     /// One display row of the catalog — an era's track plus the identity
     /// pieces its UI needs. `id` is the ROW identity (era name + position +
@@ -239,12 +264,20 @@ struct ArtistCatalogView: View {
     /// and the position within the filtered rows keeps every id unique and
     /// SURVIVES REORDERS (an inserted row re-keys the rows after it —
     /// acceptable at load time; the era name anchors it between reloads).
-    private struct CatalogRow: Identifiable {
+    struct CatalogRow: Identifiable {
         let eraName: String
         let coverURL: URL?
         let track: V3Track
         let indexInEra: Int
         var id: String { "\(eraName)#\(indexInEra)#\(track.stableID)" }
+    }
+
+    /// Era download confirmation payload: the era plus its playable rows.
+    /// The confirm sheet preselects every row; Confirm exports the checked set.
+    struct EraDownloadConfirm: Identifiable {
+        let eraName: String
+        let rows: [CatalogRow]
+        var id: String { eraName }
     }
 
     var body: some View {
@@ -275,7 +308,10 @@ struct ArtistCatalogView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let response {
-                catalog(response)
+                ScrollViewReader { proxy in
+                    catalog(response)
+                        .onAppear { scrollToEra(proxy) }
+                }
                     // No unplayable row on screen: a resolve pass already
                     // cancelled leaves rows whose URL never landed — hide the
                     // list rather than half-serve it.
@@ -288,6 +324,33 @@ struct ArtistCatalogView: View {
         .searchable(text: $filter,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search \(artist.name)")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                HStack(spacing: 16) {
+                    if selectMode, !selectedIDs.isEmpty {
+                        Button("Download (\(selectedIDs.count))") {
+                            downloadSelected()
+                        }
+                    }
+                    Button(selectMode ? "Done" : "Select") {
+                        withAnimation {
+                            selectMode.toggle()
+                            if !selectMode { selectedIDs.removeAll() }
+                        }
+                    }
+                }
+            }
+        }
+        .sheet(item: $eraConfirm) { confirm in
+            EraDownloadConfirmView(eraName: confirm.eraName,
+                                   rows: confirm.rows,
+                                   resolvedURLs: resolvedURLs,
+                                   artistName: artist.name,
+                                   coverURL: confirm.rows.first?.coverURL) { selected in
+                eraConfirm = nil
+                downloadRows(selected, label: confirm.eraName)
+            }
+        }
         .task { await load() }
         // Leaving the screen (or the tab): the `.task` above is cancelled by
         // SwiftUI, which propagates into the resolve pass's TaskGroup —
@@ -430,6 +493,7 @@ struct ArtistCatalogView: View {
                 let eraNames = uniqueEraNames(rows)
                 ForEach(eraNames, id: \.self) { eraName in
                     eraSection(name: eraName, rows: rows.filter { $0.eraName == eraName })
+                        .id(Self.eraAnchor(eraName))
                 }
                 if rows.isEmpty {
                     Text("No playable tracks survived the link check.")
@@ -439,6 +503,57 @@ struct ArtistCatalogView: View {
                 }
             }
             .padding(.bottom, 60)
+        }
+    }
+
+    /// Scroll anchor for an era section. Prefixed so it can never collide
+    /// with a row id.
+    static func eraAnchor(_ name: String) -> String { "era::\(name)" }
+
+    /// One-shot jump to the requested era ("Go to Album" entry). Runs on
+    /// the next runloop so the lazy sections have laid out first.
+    private func scrollToEra(_ proxy: ScrollViewProxy) {
+        guard !didJumpToEra,
+              let target = jumpToEra?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !target.isEmpty else { return }
+        didJumpToEra = true
+        DispatchQueue.main.async {
+            withAnimation { proxy.scrollTo(Self.eraAnchor(target), anchor: .top) }
+        }
+    }
+
+    /// One visible version stack: the latest take on top, older takes
+    /// below. Identity is the latest row's id (stable — grouping never
+    /// re-keys rows, it only changes render order).
+    struct VersionGroup: Identifiable {
+        let latest: CatalogRow
+        let older: [CatalogRow]
+        var id: String { latest.id }
+    }
+
+    /// Version grouping: rows sharing a sanitized base title (emoji + [v#]
+    /// stripped — the same fold the download filter uses) render as one
+    /// stack, latest take first in white, older takes indented below in
+    /// gray, oldest last. NOTHING is hidden; groups order by first
+    /// appearance, members by version number descending (ties keep tracker
+    /// order). Flat playback queues, selection sets, and downloads all
+    /// still run off the ungrouped rows.
+    static func versionGroups(_ rows: [CatalogRow]) -> [VersionGroup] {
+        var order: [String] = []
+        var buckets: [String: [CatalogRow]] = [:]
+        for row in rows {
+            let key = OfflineDownloadManager.versionBaseKey(row.track.name.title)
+            if buckets[key] == nil { order.append(key) }
+            buckets[key, default: []].append(row)
+        }
+        return order.compactMap { key in
+            guard let members = buckets[key], !members.isEmpty else { return nil }
+            if members.count == 1 { return VersionGroup(latest: members[0], older: []) }
+            let sorted = members.sorted {
+                OfflineDownloadManager.versionNumber($0.track.name.title)
+                    > OfflineDownloadManager.versionNumber($1.track.name.title)
+            }
+            return VersionGroup(latest: sorted[0], older: Array(sorted.dropFirst()))
         }
     }
 
@@ -466,7 +581,7 @@ struct ArtistCatalogView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 26)
             }
-            sectionHeader(name)
+            sectionHeader(name, rows: rows)
             if let description = eraDescriptions[name], !description.isEmpty {
                 Text(description)
                     .font(.system(size: 11, weight: .semibold))
@@ -476,8 +591,87 @@ struct ArtistCatalogView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 4)
             }
-            ForEach(rows) { row in
-                trackRow(row)
+            ForEach(Self.versionGroups(rows)) { group in
+                trackRow(group.latest)
+                ForEach(group.older) { old in
+                    olderVersionRow(old)
+                }
+            }
+        }
+    }
+
+    /// An older take under its latest: same row geometry, number included
+    /// and grayed like the latest row's number (owner: no indent). Only the
+    /// title differs (gray instead of white).
+    private func olderVersionRow(_ row: CatalogRow) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 13) {
+                Button {
+                    play(row)
+                } label: {
+                    HStack(spacing: 13) {
+                        Text("\(row.indexInEra + 1)")
+                            .font(.system(size: 16))
+                            .foregroundStyle(Palette.trackNumber)
+                            .frame(minWidth: 14, alignment: .center)
+                        Text(row.track.name.title)
+                            .font(.system(size: 17))
+                            .foregroundStyle(Palette.trackNumber)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(Self.displayTokens(row.track).joined(separator: " · "))
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                if selectMode {
+                    Button {
+                        if selectedIDs.contains(row.id) {
+                            selectedIDs.remove(row.id)
+                        } else {
+                            selectedIDs.insert(row.id)
+                        }
+                    } label: {
+                        Image(systemName: selectedIDs.contains(row.id)
+                              ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 20))
+                            .foregroundStyle(selectedIDs.contains(row.id)
+                                             ? Palette.pillIcon : .secondary)
+                            .frame(width: 28, height: 28)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(selectedIDs.contains(row.id)
+                        ? "Deselect \(row.track.name.title)"
+                        : "Select \(row.track.name.title) for download")
+                }
+            }
+            .padding(.top, 15.21)
+            .padding(.bottom, 15.43667)
+            .padding(.leading, 24)
+            .padding(.trailing, 20)
+
+            Rectangle()
+                .fill(Palette.separator)
+                .frame(height: 1)
+                .padding(.leading, 51)
+                .padding(.trailing, 20)
+        }
+        .contextMenu {
+            Button {
+                play(row)
+            } label: {
+                Label("Play", systemImage: "play.fill")
+            }
+            Button {
+                guard let url = resolvedURLs[row.track.stableID] else { return }
+                let item = makeItem(row, url: url)
+                Task { await downloader.download(item, resolvedStreamURL: url) }
+            } label: {
+                Label("Download Offline", systemImage: "arrow.down.circle")
             }
         }
     }
@@ -490,13 +684,61 @@ struct ArtistCatalogView: View {
         return out
     }
 
-    /// Era name, ALWAYS white (REQ — the old era-color tint is gone).
-    private func sectionHeader(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 22, weight: .bold))
-            .foregroundStyle(Color.white)
-            .padding(.horizontal, 20)
-            .padding(.top, 26)
+    /// Era name, ALWAYS white (REQ — the old era-color tint is gone), with a
+    /// trailing 1-Tap "Download Era" button that downloads every playable track
+    /// in the era to `Documents/<Artist>/<Era>/` as a local album.
+    private func sectionHeader(_ text: String, rows: [CatalogRow]) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text(text)
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(Color.white)
+            Spacer()
+            Button {
+                downloadEra(name: text, rows: rows)
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                    Text("Download Era")
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .foregroundStyle(Palette.pillIcon)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(.white.opacity(0.10)))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 26)
+    }
+
+    /// "Download Era" opens the confirm popover — the era's rows with every
+    /// song preselected — instead of exporting blind. Confirm downloads the
+    /// checked set through the latest-version filter.
+    private func downloadEra(name: String, rows: [CatalogRow]) {
+        let playable = rows.filter { resolvedURLs[$0.track.stableID] != nil }
+        eraConfirm = EraDownloadConfirm(eraName: name, rows: playable)
+    }
+
+    /// Select-mode export: the checked rows across all eras.
+    private func downloadSelected() {
+        guard let response else { return }
+        let rows = catalogRows(response).filter { selectedIDs.contains($0.id) }
+        selectMode = false
+        selectedIDs.removeAll()
+        downloadRows(rows, label: "\(artist.name) Selection")
+    }
+
+    private func downloadRows(_ rows: [CatalogRow], label: String) {
+        let items: [MediaItem] = rows.compactMap { r in
+            guard let url = resolvedURLs[r.track.stableID] else { return nil }
+            return makeItem(r, url: url)
+        }
+        let urls = resolvedURLs
+        Task {
+            await downloader.downloadBatch(items, resolvedURLs: urls, label: label)
+        }
     }
 
     /// "#rrggbb" from the tracker's era fields → Color. (Kept for the era
@@ -514,39 +756,80 @@ struct ArtistCatalogView: View {
     /// divider inset to the title column, 15.21/15.43667 vertical pads so
     /// the 52pt pitch matches the traced album rows exactly.
     private func trackRow(_ row: CatalogRow) -> some View {
-        Button {
-            play(row)
-        } label: {
-            VStack(spacing: 0) {
-                HStack(spacing: 13) {
-                    Text("\(row.indexInEra + 1)")
-                        .font(.system(size: 16))
-                        .foregroundStyle(Palette.trackNumber) // #808080
-                        .frame(minWidth: 14, alignment: .center)
-                    Text(row.track.name.title)
-                        .font(.system(size: 17))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text([row.track.quality, row.track.trackLength].compactMap { $0 }.joined(separator: " · "))
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+        return VStack(spacing: 0) {
+            HStack(spacing: 13) {
+                Button {
+                    play(row)
+                } label: {
+                    HStack(spacing: 13) {
+                        Text("\(row.indexInEra + 1)")
+                            .font(.system(size: 16))
+                            .foregroundStyle(Palette.trackNumber) // #808080
+                            .frame(minWidth: 14, alignment: .center)
+                        Text(row.track.name.title)
+                            .font(.system(size: 17))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(Self.displayTokens(row.track).joined(separator: " · "))
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    .contentShape(Rectangle())
                 }
-                .padding(.top, 15.21)
-                .padding(.bottom, 15.43667)
-                .padding(.leading, 24)
-                .padding(.trailing, 26.67) // dots right edge 363.33pt (album rows)
+                .buttonStyle(.plain)
 
-                Rectangle()
-                    .fill(Palette.separator)
-                    .frame(height: 1)
-                    .padding(.leading, 51)
-                    .padding(.trailing, 20)
+                // Select mode replaces the old per-song download buttons:
+                // a checkmark toggles the row into the export set, and the
+                // toolbar's Download exports it. Outside select mode the row
+                // is play-only (single downloads live in the context menu).
+                if selectMode {
+                    Button {
+                        if selectedIDs.contains(row.id) {
+                            selectedIDs.remove(row.id)
+                        } else {
+                            selectedIDs.insert(row.id)
+                        }
+                    } label: {
+                        Image(systemName: selectedIDs.contains(row.id)
+                              ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 20))
+                            .foregroundStyle(selectedIDs.contains(row.id)
+                                             ? Palette.pillIcon : .secondary)
+                            .frame(width: 28, height: 28)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(selectedIDs.contains(row.id)
+                        ? "Deselect \(row.track.name.title)"
+                        : "Select \(row.track.name.title) for download")
+                }
             }
-            .contentShape(Rectangle())
+            .padding(.top, 15.21)
+            .padding(.bottom, 15.43667)
+            .padding(.leading, 24)
+            .padding(.trailing, 20)
+
+            Rectangle()
+                .fill(Palette.separator)
+                .frame(height: 1)
+                .padding(.leading, 51)
+                .padding(.trailing, 20)
         }
-        .buttonStyle(.plain)
+        .contextMenu {
+            Button {
+                play(row)
+            } label: {
+                Label("Play", systemImage: "play.fill")
+            }
+            Button {
+                guard let url = resolvedURLs[row.track.stableID] else { return }
+                let item = makeItem(row, url: url)
+                Task { await downloader.download(item, resolvedStreamURL: url) }
+            } label: {
+                Label("Download Offline", systemImage: "arrow.down.circle")
+            }
+        }
     }
 
     /// "m:ss" / "h:mm:ss" → seconds; nil when the tracker lists no length.
@@ -564,14 +847,29 @@ struct ArtistCatalogView: View {
     /// them is a request spent on nothing). Anything under 20 seconds is a
     /// snippet: these are archives of leaked fragments, and a four-second loop
     /// in a list of thousands is noise.
+    ///
+    /// The `quality` column carries dead markings too ("Not Available",
+    /// "N/A") — those rows used to PASS (markings never looked at quality)
+    /// and render "Not Available" in the row subtitle, so quality is folded
+    /// in as well.
     static func isRecording(_ track: V3Track) -> Bool {
-        let markings = [track.trackLength, track.type, track.notes]
+        let markings = [track.trackLength, track.type, track.notes, track.quality]
             .compactMap { $0?.lowercased() }
             .joined(separator: " ")
         let dead = ["inaudible", "not available", "unavailable", "lost", "n/a", "not found"]
         if dead.contains(where: { markings.contains($0) }) { return false }
         guard let seconds = seconds(track.trackLength) else { return true }
         return seconds >= minimumRecordingSeconds
+    }
+
+    /// Row subtitle tokens with dead markings stripped, so a row that passes
+    /// the recording filter can never literally render "Not Available".
+    static func displayTokens(_ track: V3Track) -> [String] {
+        [track.quality, track.trackLength].compactMap { $0 }.filter { token in
+            let folded = token.lowercased()
+            return !["inaudible", "not available", "unavailable", "lost", "n/a", "not found"]
+                .contains(where: { folded.contains($0) })
+        }
     }
 
     /// Shortest run time a row may have and still count as a recording.
@@ -657,6 +955,145 @@ struct ArtistCatalogView: View {
             artworkURL: row.coverURL,
             source: .catalogTrack(provider: "artistgrid",
                                   trackID: row.track.stableID,
-                                  streamURL: url))
+                                  streamURL: url),
+            trackNumber: row.indexInEra + 1)
+    }
+}
+
+// MARK: - Era download confirmation
+
+/// "Download Era" confirmation popover: the era's album view (cover,
+/// artist, era name) with every song preselected, so the owner confirms
+/// the export set before anything downloads. Uncheck stragglers, hit
+/// Download — the parent exports the checked rows through the
+/// latest-version filter.
+private struct EraDownloadConfirmView: View {
+    typealias Row = ArtistCatalogView.CatalogRow
+
+    let eraName: String
+    let rows: [Row]
+    let resolvedURLs: [String: URL]
+    let artistName: String
+    let coverURL: URL?
+    /// The checked rows to export. Empty = dismissed without confirming.
+    let onDone: ([Row]) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var selection: Set<String> = []
+
+    /// Album-view styling (mirrors AlbumDetailView's header: centered 254
+    /// art w/ shadow, 22 bold title, 20 artist, 11 semibold metadata,
+    /// divider, then album-metric rows) with a checkmark per row and the
+    /// same version stacks as the tracker (latest white, older indented
+    /// gray). Preselects everything: confirmation, not picking.
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    if let coverURL {
+                        ArtworkView(url: coverURL, size: 254)
+                            .artworkOutline(size: 254, cornerRadius: 10)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
+                            .padding(.top, 15)
+                    }
+                    Text(eraName)
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 22)
+                        .padding(.horizontal, 20)
+                    Text(artistName)
+                        .font(.system(size: 20))
+                        .foregroundStyle(Palette.secondaryText)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(3)
+                        .padding(.top, 14)
+                        .padding(.horizontal, 20)
+                    Text("\(rows.count) songs · \(selection.count) selected")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Palette.secondaryText)
+                        .padding(.top, 13.7)
+                    Rectangle()
+                        .fill(Palette.separator)
+                        .frame(height: 1)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 23)
+                        .padding(.bottom, 8)
+                    ForEach(ArtistCatalogView.versionGroups(rows)) { group in
+                        confirmRow(group.latest, indented: false)
+                        ForEach(group.older) { old in
+                            confirmRow(old, indented: true)
+                        }
+                    }
+                }
+                .padding(.bottom, 40)
+            }
+            .background(Color.black)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Download (\(selection.count))") {
+                        let picked = rows.filter { selection.contains($0.id) }
+                        onDone(picked)
+                        dismiss()
+                    }
+                    .disabled(selection.isEmpty)
+                }
+            }
+            .onAppear {
+                if selection.isEmpty { selection = Set(rows.map(\.id)) }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .preferredColorScheme(.dark)
+    }
+
+    private func confirmRow(_ row: Row, indented: Bool) -> some View {
+        VStack(spacing: 0) {
+            Button {
+                if selection.contains(row.id) {
+                    selection.remove(row.id)
+                } else {
+                    selection.insert(row.id)
+                }
+            } label: {
+                HStack(spacing: 13) {
+                    Text("\(row.indexInEra + 1)")
+                        .font(.system(size: 16))
+                        .foregroundStyle(Palette.trackNumber)
+                        .frame(minWidth: 14, alignment: .center)
+                    Text(row.track.name.title)
+                        .font(.system(size: 17))
+                        .foregroundStyle(indented ? Palette.trackNumber : .white)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(ArtistCatalogView.displayTokens(row.track).joined(separator: " · "))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Image(systemName: selection.contains(row.id)
+                          ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 22))
+                        .foregroundStyle(selection.contains(row.id)
+                                         ? Palette.pillIcon : .secondary)
+                }
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 15.21)
+            .padding(.bottom, 15.43667)
+            .padding(.leading, 24)
+            .padding(.trailing, 20)
+            Rectangle()
+                .fill(Palette.separator)
+                .frame(height: 1)
+                .padding(.leading, 51)
+                .padding(.trailing, 20)
+        }
     }
 }

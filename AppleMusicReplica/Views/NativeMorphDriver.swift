@@ -35,6 +35,14 @@ import UIKit
     private static var endFrame: CGRect = .zero
     private static var endRadius: CGFloat = 0
     private static var glassView: UIView?
+    /// Which way the current flight goes. Tap-CLOSES need the boomerang
+    /// tail in `finish(completed:)`; tap-OPENS must not dip. Defaults to
+    /// open (no tail) so a finish without a begin can never dip.
+    private static var glassWasOpening = true
+    /// The close-dip tail animator, if one is running. `resetNow` stops it
+    /// so a re-tap mid-dip hands a clean view to the new flight instead of
+    /// fighting it frame-by-frame.
+    private static var dipAnimator: UIViewPropertyAnimator?
     private static var glassEndFrame: CGRect = .zero
     private static var glassEndRadius: CGFloat = 0
     private static var finishToken = 0
@@ -85,6 +93,7 @@ import UIKit
     /// before the animator runs. No animation here — just the start state.
     @objc static func begin(opening: Bool, interactive: Bool) {
         resetNow()
+        glassWasOpening = opening
         // Taps: native owns the glass. Drag releases (`interactive`): the
         // tick keeps it, because the finger-exact shaping and settle live
         // there and a spring would dip the glass below the bar.
@@ -163,6 +172,8 @@ import UIKit
     /// clear immediately — the sheet is moving anyway.
     @objc static func finish(completed: Bool) {
         let ownedGlass = glassOwned
+        let wasOpening = glassWasOpening
+        let dippedView = glassView
         artOwned = false
         glassOwned = false
         glassView = nil
@@ -174,7 +185,18 @@ import UIKit
             // nothing else would ever remove the container (it would sit over
             // the bar as a detached rounded rect).
             if ownedGlass {
-                SharedGlassController.shared.end()
+                if !wasOpening, let view = dippedView, !view.frame.isEmpty {
+                    // TAP-CLOSE BOOMERANG. The framework animator lands the
+                    // glass exactly on the capsule — no overshoot, which is
+                    // the "stiff/set" collapse. The tick path's drag-release
+                    // settle instead dips past the bar and springs back with
+                    // the top edge pinned (Apple Music's boomerang); replay
+                    // that shape here, on this view, before handing off.
+                    // (Opens keep the plain landing: nothing dips upward.)
+                    closeDipTail(on: view, token: finishToken)
+                } else {
+                    SharedGlassController.shared.end()
+                }
             }
             finishToken &+= 1
             let token = finishToken
@@ -197,6 +219,11 @@ import UIKit
 
     private static func resetNow() {
         finishToken &+= 1
+        // A re-tap mid-dip: stop the tail (it jumps to its end value, from
+        // which the new flight's animator interpolates — no frame jump) and
+        // let the new flight own the view.
+        dipAnimator?.stopAnimation(true)
+        dipAnimator = nil
         overlay?.removeFromSuperview()
         overlay = nil
         endFrame = .zero
@@ -204,6 +231,36 @@ import UIKit
         glassEndFrame = .zero
         artOwned = false
         glassOwned = false
+    }
+
+    /// Tap-close boomerang tail: top edge pinned at the capsule, bottom dips
+    /// past the bar and springs back, then the container hands off to the
+    /// real bar exactly as before. Two chained springs (down, then back)
+    /// rather than one: a single spring to the dipped frame would oscillate
+    /// around the DIP, not return to the capsule. Gated on `finishToken` so
+    /// a flight that started mid-dip still gets its own `end()`.
+    private static func closeDipTail(on view: UIView, token: Int) {
+        let rest = view.frame
+        let dip: CGFloat = 32
+        let dipped = CGRect(x: rest.minX, y: rest.minY,
+                            width: rest.width, height: rest.height + dip)
+        let down = UIViewPropertyAnimator(duration: 0.22, dampingRatio: 0.65) {
+            view.frame = dipped
+        }
+        down.addCompletion { position in
+            guard position == .end else { return }
+            let back = UIViewPropertyAnimator(duration: 0.34, dampingRatio: 0.55) {
+                view.frame = rest
+            }
+            back.addCompletion { _ in
+                dipAnimator = nil
+                if token == finishToken { SharedGlassController.shared.end() }
+            }
+            dipAnimator = back
+            back.startAnimation()
+        }
+        dipAnimator = down
+        down.startAnimation()
     }
 
     // MARK: - Glass (same seam, same clock; taps only)

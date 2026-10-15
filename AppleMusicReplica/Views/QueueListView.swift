@@ -1,4 +1,6 @@
+import ArtistGridKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 // In-place queue state of Now Playing (Frame 3, ~/Downloads/Frame 3.svg,
 // 1170x2532 px @3x = 390x844 pt). Layout flows from the top:
@@ -91,15 +93,76 @@ struct QueueHeaderOverlay: View {
     @ObservedObject private var favorites = FavoritesStore.shared
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var albumSheet: LocalAlbum?
+    @State private var localArtistSheet: String?
+    @State private var onlineArtistSheet: OnlineArtist?
+    /// ArtistGrid tracker destination for "Go to Album" on a streaming row:
+    /// the linked artist plus the era to jump to once the tracker loads.
+    @State private var artistGridSheet: ArtistGridDestination?
+    @State private var showTrackInfoPopover = false
+    @State private var showTagEditorPopover = false
+    @State private var showSpeedPopover = false
+    @State private var showSleepPopover = false
+    /// Captured at tap time so Track Info can never open empty.
+    @State private var infoTrackItem: MediaItem?
+    @State private var tagTrackItem: MediaItem?
+    @State private var trackInfoExpanded = false
+
+    /// Popover arrow → fullscreen: let the popover finish dismissing
+    /// before the cover presents, or UIKit drops it.
+    private func expandTrackInfo() {
+        showTrackInfoPopover = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            trackInfoExpanded = true
+        }
+    }
+    /// Local row identities for Continue Playing. The player queue can hold
+    /// the same song twice, so rows can't key on item id — and keying on
+    /// offset (the old code) meant reorders swapped content in place with no
+    /// animation and chased stale indices mid-drag, which read as "reorder
+    /// doesn't work". These mirror the player's upNext order exactly (see
+    /// syncQueueRows) and give every row a stable identity, so drags move
+    /// the row the finger holds with real SwiftUI move animations.
+    @State private var queueRows: [QueueRow] = []
+    @State private var draggedRowID: UUID?
+    /// The dragged row's index when the drag STARTED. Steps during the drag
+    /// move local rows only (one cheap array edit + row animation); the
+    /// player — whose every move republishes the queue, rebuilds shuffle
+    /// state, and writes the session to disk — is committed ONCE here on
+    /// release. Committing per step is what made reorder lag while delete
+    /// (one commit by construction) stayed smooth.
+    @State private var dragStartIndex: Int?
+    /// Single-open swipe reveal: only one row's delete may stand open.
+    @State private var openRowID: UUID?
+    @State private var dragTranslationY: CGFloat = 0
+    /// Gesture translation at the last committed reorder step. Deltas are
+    /// measured against this — not against the gesture start — so each
+    /// 56pt step commits once and exactly once while the finger keeps moving.
+    @State private var dragBaseY: CGFloat = 0
 
     private var hasUpNext: Bool { !upNext.isEmpty }
 
     /// The current track's library album, for the menu's Go to Album. Nil for
-    /// streaming rows (they have no local album view to open).
+    /// streaming rows (they have no local album view to open) — those fall
+    /// through to the ArtistGrid tracker destination below instead.
     private var currentAlbum: LocalAlbum? {
         guard let track = currentTrack else { return nil }
         let key = ArtworkStore.albumKey(for: track) ?? ""
         return MediaLibrary.shared.albums.first(where: { $0.id == "album.\(key)" })
+    }
+
+    /// One ArtistGrid tracker to open: the linked artist + the era to jump
+    /// to. Identifiable so it can own a sheet.
+    private struct ArtistGridDestination: Identifiable {
+        let artist: Artist
+        let eraName: String?
+        var id: String { artist.id + "#" + (eraName ?? "") }
+    }
+
+    /// True when the playing row is an ArtistGrid stream with a recoverable
+    /// artist link — "Go to Album" stays enabled for it and opens the
+    /// artist's tracker at the right era.
+    private var canGoToArtistGrid: Bool {
+        currentTrack?.isArtistGridStream == true
     }
 
     /// "Delete from Library" only applies to the current track when its file
@@ -142,8 +205,13 @@ struct QueueHeaderOverlay: View {
                 Spacer(minLength: 0)
 
                 HStack(spacing: 16) {
-                    Button(action: {}) {
-                        Image(systemName: "star")
+                    let isFav = currentTrack.map { favorites.isFavorite(songID: $0.id) } ?? false
+                    Button {
+                        if let track = currentTrack {
+                            favorites.toggle(songID: track.id)
+                        }
+                    } label: {
+                        Image(systemName: isFav ? "star.fill" : "star")
                             .font(.system(size: 19))
                             .foregroundStyle(.white)
                             // FIX(star-center): match the Now Playing star —
@@ -153,6 +221,7 @@ struct QueueHeaderOverlay: View {
                             .background(Circle().fill(.white.opacity(0.15)))
                     }
                     .buttonStyle(.plain)
+                    .disabled(currentTrack == nil)
                     // MENU OVERHAUL (relocated): the track menu lives HERE —
                     // the 3-dot next to the favorite star, Apple's Now Playing
                     // pattern — not on the shuffle pill. Tap opens it; items
@@ -175,29 +244,66 @@ struct QueueHeaderOverlay: View {
                             Label("Add to a Playlist", systemImage: "text.badge.plus")
                         }
                         Button {
-                            albumSheet = currentAlbum
+                            if let local = currentAlbum {
+                                albumSheet = local
+                            } else {
+                                Task { await openArtistGridForCurrentTrack() }
+                            }
                         } label: {
                             Label("Go to Album", systemImage: "square.stack")
                         }
-                        .disabled(currentAlbum == nil)
-                        // No local artist destination exists yet (Library >
-                        // Artists is a filtered list, not a pushable page).
-                        Button { } label: {
+                        .disabled(currentAlbum == nil && !canGoToArtistGrid)
+                        Button {
+                            openArtistForCurrentTrack()
+                        } label: {
                             Label("Go to Artist", systemImage: "music.mic")
                         }
-                        .disabled(true)
-                        // No recommendations engine — the row ships so the
-                        // menu shape matches Apple's; wiring follows.
+                        .disabled((currentTrack?.artistName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true))
+                        // Owner instruction (#10): keep Suggest Less as a placeholder.
                         Button { } label: {
                             Label("Suggest Less", systemImage: "hand.thumbsdown")
                         }
                         .disabled(true)
-                        // Streaming-only playback: nothing is downloaded, so
-                        // there is nothing to remove (yet).
-                        Button { } label: {
+                        Button {
+                            deleteCurrentFromLibrary()
+                        } label: {
                             Label("Remove Download", systemImage: "arrow.down.circle")
                         }
-                        .disabled(true)
+                        .disabled(!canDeleteCurrent)
+                        Divider()
+                        // Sliders open in arrow-anchored popovers: the menu
+                        // host draws a Slider's labels but drops its track
+                        // and thumb, so no continuous control lives in a Menu.
+                        Button {
+                            showSpeedPopover = true
+                        } label: {
+                            Label(player.playbackRate == 1.0 && player.pitchFollowsSpeed
+                                  ? "Playback Speed & Pitch"
+                                  : String(format: "Speed & Pitch (%.2g×)", player.playbackRate),
+                                  systemImage: "speedometer")
+                        }
+                        Button {
+                            showSleepPopover = true
+                        } label: {
+                            Label(player.sleepTimerMode == .off ? "Sleep Timer" : "Sleep Timer • Active",
+                                  systemImage: "moon.zzz")
+                        }
+                        Button {
+                            if let track = currentTrack {
+                                infoTrackItem = track
+                                showTrackInfoPopover = true
+                            }
+                        } label: {
+                            Label("Track Info", systemImage: "info.circle")
+                        }
+                        if canDeleteCurrent {
+                            Button {
+                                tagTrackItem = currentTrack
+                                showTagEditorPopover = true
+                            } label: {
+                                Label("Edit Tags…", systemImage: "tag")
+                            }
+                        }
                         Divider()
                         Button(role: .destructive) {
                             deleteCurrentFromLibrary()
@@ -211,6 +317,47 @@ struct QueueHeaderOverlay: View {
                             .foregroundStyle(.white)
                             .frame(width: 32, height: 32)
                             .background(Circle().fill(.white.opacity(0.15)))
+                    }
+                    // True arrow-anchored popover (forced, never fullscreen
+                    // on iPhone); drag the grabber up for fullscreen.
+                    // Item-based so it can never open empty.
+                    .background(
+                        ArrowPopover(isPresented: $showTrackInfoPopover, onExpand: { expandTrackInfo() }) {
+                            VStack(spacing: 0) {
+                                Capsule()
+                                    .fill(.white.opacity(0.35))
+                                    .frame(width: 36, height: 5)
+                                    .padding(.top, 8)
+                                    .gesture(
+                                        DragGesture(minimumDistance: 10)
+                                            .onEnded { v in
+                                                if v.translation.height < -60 { expandTrackInfo() }
+                                            }
+                                    )
+                                if let track = infoTrackItem {
+                                    TrackInfoPopoverView(track: track)
+                                }
+                            }
+                            .background(.clear)
+                        }
+                    )
+                    .background(
+                        ArrowPopover(isPresented: $showSpeedPopover) {
+                            SpeedPitchPopoverContent()
+                        }
+                    )
+                    .background(
+                        ArrowPopover(isPresented: $showSleepPopover) {
+                            SleepTimerPopoverContent()
+                        }
+                    )
+                    .fullScreenCover(isPresented: $trackInfoExpanded) {
+                        if let track = infoTrackItem {
+                            TrackInfoPopoverView(track: track)
+                        }
+                    }
+                    .popover(item: $tagTrackItem) { track in
+                        TagEditorPopoverView(mode: .track(track))
                     }
                 }
             }
@@ -370,11 +517,180 @@ struct QueueHeaderOverlay: View {
             AddToPlaylistSheet(items: add.items)
         }
         .sheet(item: $albumSheet) { local in
-            LocalAlbumView(album: local)
+            NavigationStack {
+                LocalAlbumView(album: local)
+            }
+            .preferredColorScheme(.dark)
+        }
+        .sheet(isPresented: Binding(
+            get: { localArtistSheet != nil },
+            set: { if !$0 { localArtistSheet = nil } }
+        )) {
+            if let artistName = localArtistSheet {
+                NavigationStack {
+                    LocalArtistCatalogView(artistName: artistName)
+                }
+                .preferredColorScheme(.dark)
+            }
+        }
+        .sheet(item: $onlineArtistSheet) { online in
+            NavigationStack {
+                OnlineArtistView(artist: online)
+            }
+            .preferredColorScheme(.dark)
+        }
+        .sheet(item: $artistGridSheet) { dest in
+            NavigationStack {
+                ArtistCatalogView(artist: dest.artist, jumpToEra: dest.eraName)
+            }
+            .preferredColorScheme(.dark)
         }
     }
 
     // MARK: - Shuffle-pill menu actions
+
+    /// "Go to Album" for an ArtistGrid stream: resolve the linked artist
+    /// (by sheet id from the row, falling back to a name match over the
+    /// cached catalog) and open the tracker, jumping to the row's era.
+    private func openArtistGridForCurrentTrack() async {
+        guard let track = currentTrack, track.isArtistGridStream else { return }
+        let artists = (try? await ArtistGridAPI.shared.fetchArtists()) ?? []
+        guard !artists.isEmpty else { return }
+        // Broken into steps on purpose: the one-expression version (nil-
+        // coalescing a sheet-id match with a name-match closure) blew the
+        // type-checker past its limit on device builds.
+        if let sheet = track.artistGridSheetID,
+           let bySheet = artists.first(where: { $0.sheetId == sheet }) {
+            artistGridSheet = ArtistGridDestination(artist: bySheet,
+                                                    eraName: track.artistGridEraName)
+            return
+        }
+        let names: [String] = [track.albumArtistName, track.artistName].compactMap { $0 }
+        for candidate in artists {
+            let nameHit = names.contains(where: {
+                $0.caseInsensitiveCompare(candidate.name) == .orderedSame
+            })
+            let baseHit = names.contains(where: {
+                $0.caseInsensitiveCompare(candidate.baseName) == .orderedSame
+            })
+            if nameHit || baseHit {
+                artistGridSheet = ArtistGridDestination(artist: candidate,
+                                                        eraName: track.artistGridEraName)
+                return
+            }
+        }
+    }
+
+    /// Mirror the player's upNext into stable local rows, preserving each
+    /// continuing row's identity so reorders animate instead of swapping
+    /// content in place. New arrivals get fresh identities; departures drop.
+    /// Skipped mid-drag: the drag owns both orders until it ends.
+    private func syncQueueRows() {
+        guard draggedRowID == nil else { return }
+        var carried = queueRows
+        var fresh: [QueueRow] = []
+        fresh.reserveCapacity(upNext.count)
+        for item in upNext {
+            if let i = carried.firstIndex(where: { $0.item.id == item.id }) {
+                var row = carried.remove(at: i)
+                row.item = item
+                fresh.append(row)
+            } else {
+                fresh.append(QueueRow(item: item))
+            }
+        }
+        queueRows = fresh
+        if let open = openRowID, !fresh.contains(where: { $0.uid == open }) {
+            openRowID = nil
+        }
+    }
+
+    /// One drag-changed step from the handle of `rowUID`. The dragged row is
+    /// found by identity in the LIVE local order, so repeated steps compose
+    /// even as earlier steps mutate the array. Local rows move ONLY — the
+    /// player commit waits for release (see queueDragEnded + dragStartIndex).
+    private func queueDragChanged(rowUID: UUID, dy: CGFloat) {
+        if draggedRowID == nil {
+            draggedRowID = rowUID
+            dragBaseY = 0
+            dragStartIndex = queueRows.firstIndex(where: { $0.uid == rowUID })
+        }
+        guard draggedRowID == rowUID,
+              let currentIdx = queueRows.firstIndex(where: { $0.uid == rowUID })
+        else { return }
+        // Visual offset is only the SINCE-LAST-STEP remainder, so the row
+        // tracks the finger instead of jumping on every commit.
+        let step: CGFloat = 56
+        let deltaRows = Int(((dy - dragBaseY) / step).rounded())
+        if deltaRows != 0 {
+            let target = min(max(currentIdx + deltaRows, 0), queueRows.count - 1)
+            if target != currentIdx {
+                // Deliberately UNANIMATED: each step used to spring all rows
+                // (0.25 s), so a normal drag stacked dozens of overlapping
+                // springs and the list stuttered under the finger. The slot
+                // swap is instant; the dragged row itself still tracks the
+                // finger smoothly via dragTranslationY, and release keeps
+                // its spring (see queueDragEnded).
+                queueRows.move(fromOffsets: IndexSet(integer: currentIdx),
+                               toOffset: target > currentIdx ? target + 1 : target)
+                // Rebase: the committed steps are consumed; only the
+                // remainder stays visible.
+                dragBaseY += CGFloat(target - currentIdx) * step
+            }
+        }
+        dragTranslationY = dy - dragBaseY
+    }
+
+    /// Release: the ONE player commit for the whole drag — a single
+    /// remove+insert from the drag-start index to the drop index — then the
+    /// local rows resync to whatever the player holds. Skipped when the
+    /// queue changed underneath the drag (track ended mid-drag), where a
+    /// stale start index would corrupt the order; the resync then just
+    /// snaps the rows back to the player's truth.
+    private func queueDragEnded() {
+        let start = dragStartIndex
+        let droppedUID = draggedRowID
+        withAnimation(.spring(response: 0.25, dampingFraction: 0.82)) {
+            draggedRowID = nil
+            dragTranslationY = 0
+            dragBaseY = 0
+            dragStartIndex = nil
+        }
+        if let start,
+           let droppedUID,
+           let end = queueRows.firstIndex(where: { $0.uid == droppedUID }),
+           end != start,
+           queueRows.count == playerUpNextCount {
+            player.moveUpNext(from: start, to: end)
+        }
+        syncQueueRows()
+    }
+
+    /// The player's live up-next length, for validating a drag commit.
+    private var playerUpNextCount: Int {
+        max(0, player.queue.count - (player.queuePosition + 1))
+    }
+
+    private func openArtistForCurrentTrack() {
+        guard let track = currentTrack else { return }
+        let artist = track.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !artist.isEmpty else { return }
+        let hasLocal = LocalSearchIndex.shared.songs.contains {
+            $0.artistName.caseInsensitiveCompare(artist) == .orderedSame
+            || ($0.albumArtistName?.caseInsensitiveCompare(artist) == .orderedSame)
+        }
+        if hasLocal {
+            localArtistSheet = artist
+        } else {
+            onlineArtistSheet = OnlineArtist(
+                provider: .itunes,
+                artistID: artist,
+                name: artist,
+                artworkURL: track.artworkURL,
+                subtitle: "Artist"
+            )
+        }
+    }
 
     /// Delete from Library: the app's delete semantic is ARCHIVE — the file
     /// moves to Documents/Archive (never trashed) and the library rescans, so
@@ -493,17 +809,49 @@ struct QueueHeaderOverlay: View {
             // gap From box bottom ~254.3 -> first row art-top 273 = 18.7
             ScrollView(showsIndicators: false) {
                 LazyVStack(spacing: 0) {
-                    ForEach(Array(upNext.enumerated()), id: \.element.id) { index, item in
-                        Button {
-                            onPlayUpNext(index)
-                        } label: {
-                            UpNextRow(item: item, artists: artistsText(for: item))
-                        }
-                        .buttonStyle(.plain)
+                    ForEach(queueRows) { row in
+                        UpNextInteractiveRow(
+                            item: row.item,
+                            artists: artistsText(for: row.item),
+                            isDragging: draggedRowID == row.uid,
+                            dragOffsetY: draggedRowID == row.uid ? dragTranslationY : 0,
+                            isOpen: openRowID == row.uid,
+                            onOpenChange: { open in
+                                withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                                    if open {
+                                        openRowID = row.uid
+                                    } else if openRowID == row.uid {
+                                        openRowID = nil
+                                    }
+                                }
+                            },
+                            onTap: {
+                                if let i = queueRows.firstIndex(where: { $0.uid == row.uid }) {
+                                    onPlayUpNext(i)
+                                }
+                            },
+                            onDelete: {
+                                if let i = queueRows.firstIndex(where: { $0.uid == row.uid }) {
+                                    withAnimation(.easeOut(duration: 0.2)) {
+                                        queueRows.remove(at: i)
+                                        player.removeFromUpNext(at: i)
+                                        if openRowID == row.uid { openRowID = nil }
+                                    }
+                                }
+                            },
+                            onDragChanged: { dy in queueDragChanged(rowUID: row.uid, dy: dy) },
+                            onDragEnded: { queueDragEnded() }
+                        )
+                        .zIndex(draggedRowID == row.uid ? 10 : 0)
                     }
                 }
                 .padding(.top, 18.7)
             }
+            // A reorder drag owns the vertical axis — the list must not
+            // scroll under the finger mid-drag.
+            .scrollDisabled(draggedRowID != nil)
+            .onAppear { syncQueueRows() }
+            .onChange(of: upNext) { _, _ in syncQueueRows() }
             // viewport: 273 -> 545 (list cuts off just above the playback
             // bar, which starts ~549); 56pt rows -> ~4.8 rows visible. When
             // the header collapses the viewport grows (rows reachable further
@@ -666,11 +1014,12 @@ private struct UpNextRow: View {
                 if let url = item.artworkURL {
                     ArtworkView(url: url, size: 48)
                 } else {
-                    Image("CoverArt")
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(Palette.controlBackground)
                         .frame(width: 48, height: 48)
-                        .clipShape(RoundedRectangle(cornerRadius: 5))
+                        .overlay(Image(systemName: "music.note")
+                            .font(.system(size: 48 * 0.3))
+                            .foregroundStyle(.white.opacity(0.4)))
                         .artworkOutline(size: 48, cornerRadius: 5)
                 }
             }
@@ -707,6 +1056,181 @@ private struct UpNextRow: View {
         .frame(height: 56)
         .contentShape(Rectangle())
         .foregroundStyle(.white)
+    }
+}
+
+/// One Continue Playing row with a stable identity across reorders (the
+/// player queue can hold the same song twice, so item id alone can't key
+/// rows — see syncQueueRows).
+private struct QueueRow: Identifiable {
+    let uid = UUID()
+    var item: MediaItem
+    var id: UUID { uid }
+}
+
+/// Interactive wrapper around `UpNextRow` providing:
+/// 1. Swipe-left to reveal a red trash action and remove the row from Up Next.
+/// 2. Vertical drag on the trailing `line.3.horizontal` handle to reorder rows
+///    in place while preserving 100% of the traced `UpNextRow` pixel geometry.
+///
+/// Tap-vs-gesture arbitration is timestamp-based: ANY drag travel past tap
+/// slop (a reorder drag, a swipe, even one that snaps back) stamps
+/// `lastNonTap`, and taps landing within 0.35 s of it are swallowed. The old
+/// bool flag missed two paths — a reorder drag ending on the row played the
+/// song it just moved, and a diagonal swipe that never crossed the
+/// horizontal-only threshold did the same — which is where the "slide to
+/// delete keeps playing songs" reports came from. Timestamps are stale-safe:
+/// a cancelled touch can't eat a later legitimate tap.
+/// The open reveal is parent-coordinated (`isOpen`/`onOpenChange`) so only
+/// one row's delete stands open at a time.
+private struct UpNextInteractiveRow: View {
+    let item: MediaItem
+    let artists: String
+    let isDragging: Bool
+    let dragOffsetY: CGFloat
+    let isOpen: Bool
+    let onOpenChange: (Bool) -> Void
+    let onTap: () -> Void
+    let onDelete: () -> Void
+    let onDragChanged: (CGFloat) -> Void
+    let onDragEnded: () -> Void
+
+    @State private var swipeX: CGFloat = 0
+    @State private var swipedOpen = false
+    @State private var lastNonTap = Date.distantPast
+    private let deleteRevealWidth: CGFloat = 74
+    /// Travel past this in any direction means "gesture, not a tap".
+    private let tapSlop: CGFloat = 10
+    /// A tap landing within this of a gesture's travel is the gesture's own
+    /// touch-up — swallow it instead of playing the song.
+    private let tapQuietPeriod: TimeInterval = 0.35
+
+    private var tapIsGestureEcho: Bool {
+        Date().timeIntervalSince(lastNonTap) < tapQuietPeriod
+    }
+
+    private func closeReveal() {
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+            swipeX = 0
+            swipedOpen = false
+        }
+        onOpenChange(false)
+    }
+
+    private func openReveal() {
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+            swipeX = -deleteRevealWidth
+            swipedOpen = true
+        }
+        onOpenChange(true)
+    }
+
+    var body: some View {
+        ZStack(alignment: .trailing) {
+            if swipeX < -4 || swipedOpen {
+                Button(role: .destructive) {
+                    withAnimation(.easeOut(duration: 0.18)) {
+                        swipeX = 0
+                        swipedOpen = false
+                    }
+                    onOpenChange(false)
+                    onDelete()
+                } label: {
+                    Image(systemName: "trash.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 56, height: 46)
+                        .background(Capsule().fill(Color(hex: 0xFF3B30)))
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 24)
+                .transition(.opacity)
+            }
+
+            ZStack(alignment: .trailing) {
+                Button {
+                    // A gesture just travelled here (reorder drag ending on
+                    // the row, a swipe, a snap-back) — this touch-up is its
+                    // echo, not a tap. Swallow it.
+                    if tapIsGestureEcho { return }
+                    if swipedOpen {
+                        closeReveal()
+                    } else {
+                        onTap()
+                    }
+                } label: {
+                    UpNextRow(item: item, artists: artists)
+                }
+                .buttonStyle(.plain)
+
+                // Dedicated 44×56 touch target over the trailing drag handle
+                Color.clear
+                    .frame(width: 52, height: 56)
+                    .contentShape(Rectangle())
+                    .padding(.trailing, 18)
+                    .highPriorityGesture(
+                        DragGesture(minimumDistance: 2)
+                            .onChanged { value in
+                                // A reorder drag is never a tap — stamp it so
+                                // the touch-up can't play the moved song.
+                                if abs(value.translation.height) > tapSlop {
+                                    lastNonTap = Date()
+                                }
+                                onDragChanged(value.translation.height)
+                            }
+                            .onEnded { _ in
+                                onDragEnded()
+                            }
+                    )
+            }
+            .offset(x: swipeX, y: dragOffsetY)
+            .scaleEffect(isDragging ? 1.02 : 1.0)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(isDragging ? Color.white.opacity(0.12) : Color.clear)
+                    .padding(.horizontal, 18)
+            )
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 14)
+                    .onChanged { value in
+                        // Any travel past slop — horizontal OR diagonal — is a
+                        // gesture, even if it snaps back or fails the
+                        // horizontal-dominance check below.
+                        if hypot(value.translation.width, value.translation.height) > tapSlop {
+                            lastNonTap = Date()
+                        }
+                        guard abs(value.translation.width) > abs(value.translation.height) * 1.2 else { return }
+                        let base: CGFloat = swipedOpen ? -deleteRevealWidth : 0
+                        let next = base + value.translation.width
+                        swipeX = min(0, max(-140, next))
+                    }
+                    .onEnded { value in
+                        if hypot(value.translation.width, value.translation.height) > tapSlop {
+                            lastNonTap = Date()
+                        }
+                        guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                        // No instant delete on a far swipe: it fired while
+                        // the finger was still down and felt out of control.
+                        // A far swipe lands on the open reveal; the red trash
+                        // button is the only thing that deletes.
+                        if swipeX < -deleteRevealWidth * 0.5 || value.translation.width < -100 {
+                            openReveal()
+                        } else {
+                            closeReveal()
+                        }
+                    }
+            )
+            // Parent opened another row's reveal — stand down.
+            .onChange(of: isOpen) { _, open in
+                if !open, swipedOpen {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                        swipeX = 0
+                        swipedOpen = false
+                    }
+                }
+            }
+        }
+        .frame(height: 56)
     }
 }
 
@@ -808,6 +1332,9 @@ private struct LyricsPane: View {
     /// meaning text. A struct (not the obvious tuple) so it is `Equatable` and
     /// can drive `.animation(value:)` — only one is ever open, `nil` = closed.
     @State private var selectedMeaning: OpenMeaning?
+    @State private var showAttachLyrics = false
+    @State private var showOffsetPopover = false
+    @State private var timingOffset: TimeInterval = 0
 
     private struct OpenMeaning: Equatable {
         let lineIndex: Int
@@ -820,7 +1347,7 @@ private struct LyricsPane: View {
     /// whole list rather than stopping at the first line still in the future.
     private var activeIndex: Int? {
         guard let lyrics, lyrics.isSynced else { return nil }
-        let now = clock.time + 0.08
+        let now = clock.time + timingOffset + 0.08
         var best: (index: Int, time: TimeInterval)?
         for (index, line) in lyrics.lines.enumerated() {
             guard let time = line.time, time <= now else { continue }
@@ -835,15 +1362,28 @@ private struct LyricsPane: View {
             // nothing else in the overlay advertises its data source, and the
             // word-fill effect speaks for itself.
             subheadRow(title: "Lyrics") {
-                HStack(spacing: 14) {
+                HStack(spacing: 12) {
+                    offsetButton
+                    attachButton
                     refreshButton
                     starButton
-                    backButton()
                 }
             }
             .padding(.top, 20.3)
 
             content
+        }
+        .sheet(isPresented: $showAttachLyrics) {
+            if let track {
+                AttachLyricsSheet(track: track) { attached in
+                    lyrics = attached
+                }
+            }
+        }
+        .popover(isPresented: $showOffsetPopover) {
+            if let track {
+                LyricOffsetPopoverView(trackID: track.id, offset: $timingOffset)
+            }
         }
         // FIX(lyrics-tap): while the user is actually PANNING the lyrics, the
         // autoplay follow must stand down — otherwise the 60ms-delayed
@@ -937,6 +1477,45 @@ private struct LyricsPane: View {
         return LyricsService.lyricOverride(for: track) != nil
     }
 
+    /// Attach custom lyrics (.lrc / .ttml file, clipboard paste, or manual query).
+    private var attachButton: some View {
+        Button {
+            showAttachLyrics = true
+        } label: {
+            Image(systemName: "paperclip")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 21, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(track == nil)
+        .accessibilityLabel("Attach lyrics to this song")
+    }
+
+    /// Per-track lyric timing offset button (`±s`).
+    private var offsetButton: some View {
+        Button {
+            showOffsetPopover = true
+        } label: {
+            HStack(spacing: 2) {
+                Image(systemName: "timer")
+                    .font(.system(size: 13, weight: .semibold))
+                if abs(timingOffset) >= 0.05 {
+                    Text(String(format: "%+.1fs", timingOffset))
+                        .font(.system(size: 11, weight: .bold))
+                        .monospacedDigit()
+                }
+            }
+            .foregroundStyle(abs(timingOffset) >= 0.05 ? Palette.pillIcon : .white)
+            .frame(height: 21, alignment: .trailing)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(track == nil || lyrics == nil)
+        .accessibilityLabel("Adjust lyric timing offset")
+    }
+
     @ViewBuilder
     private var content: some View {
         if let lyrics, !lyrics.lines.isEmpty {
@@ -1017,7 +1596,22 @@ private struct LyricsPane: View {
         } else if loading {
             placeholder("Looking for lyrics…")
         } else {
-            placeholder("No lyrics for this song.")
+            VStack(spacing: 14) {
+                placeholder("No lyrics for this song.")
+                if track != nil {
+                    Button {
+                        showAttachLyrics = true
+                    } label: {
+                        Label("Attach Lyrics…", systemImage: "paperclip")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 9)
+                            .background(Capsule().fill(.white.opacity(0.16)))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
     }
 
@@ -1093,7 +1687,7 @@ private struct LyricsPane: View {
         guard isActive, !line.words.isEmpty else {
             return Text(line.text).foregroundColor(.white.opacity(isActive ? 1 : 0.42))
         }
-        let now = clock.time
+        let now = clock.time + timingOffset
         var composed = Text("")
         for word in line.words {
             let sung = word.start <= now + 0.02
@@ -1160,6 +1754,7 @@ private struct LyricsPane: View {
         selectedMeaning = nil
         candidates = []
         refreshing = false
+        timingOffset = LyricsService.timingOffset(for: track.id)
         loading = true
         defer { loading = false }
         lyrics = await LyricsService.lyrics(for: track)
@@ -1214,5 +1809,235 @@ private struct MeaningBubble: View {
         }
         .padding(12)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+/// Compact popover for adjusting per-track lyric sync offset (`-5.0s ... +5.0s`).
+private struct LyricOffsetPopoverView: View {
+    let trackID: String
+    @Binding var offset: TimeInterval
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Lyrics Timing Offset")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(.white)
+                Spacer()
+                Text(String(format: "%+.2fs", offset))
+                    .font(.system(size: 14, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.pillIcon)
+            }
+            Text("Positive values show lyrics earlier; negative values delay them.")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 8) {
+                ForEach([-0.5, -0.1, 0.0, 0.1, 0.5], id: \.self) { step in
+                    Button {
+                        if step == 0 {
+                            offset = 0
+                        } else {
+                            offset = min(max(offset + step, -5.0), 5.0)
+                        }
+                        LyricsService.setTimingOffset(offset, for: trackID)
+                    } label: {
+                        Text(step == 0 ? "Reset" : String(format: "%+.1fs", step))
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 7)
+                            .background(Capsule().fill(.white.opacity(0.14)))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(16)
+        .frame(width: 290)
+        .background(Color(hex: 0x1C1C1E))
+        .preferredColorScheme(.dark)
+    }
+}
+
+/// Sheet allowing the user to attach lyrics to `track` via:
+/// 1. Importing a `.lrc`, `.ttml`, or `.txt` file from Files
+/// 2. Pasting LRC / TTML / Plain lyrics text
+/// 3. Manually searching LRCLIB + QQ Music with custom Title / Artist fields
+struct AttachLyricsSheet: View {
+    let track: MediaItem
+    let onAttached: (Lyrics) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var pastedText = ""
+    @State private var searchTitle: String
+    @State private var searchArtist: String
+    @State private var searchResults: [Lyrics] = []
+    @State private var isSearching = false
+    @State private var showFileImporter = false
+    @State private var errorMessage: String?
+
+    init(track: MediaItem, onAttached: @escaping (Lyrics) -> Void) {
+        self.track = track
+        self.onAttached = onAttached
+        _searchTitle = State(initialValue: track.title)
+        _searchArtist = State(initialValue: track.artistName)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Button {
+                        showFileImporter = true
+                    } label: {
+                        Label("Import .lrc / .ttml / .txt File…", systemImage: "doc.badge.plus")
+                            .foregroundStyle(Palette.pillIcon)
+                    }
+                } header: {
+                    Text("From File")
+                } footer: {
+                    Text("Imports and pins the lyrics to “\(track.title)”, and saves an offline sidecar copy.")
+                }
+
+                Section {
+                    TextField("Song Title", text: $searchTitle)
+                    TextField("Artist", text: $searchArtist)
+                    Button {
+                        runManualSearch()
+                    } label: {
+                        HStack {
+                            Text(isSearching ? "Searching…" : "Search LRCLIB & QQ Music")
+                            if isSearching {
+                                Spacer()
+                                ProgressView().controlSize(.small)
+                            }
+                        }
+                    }
+                    .disabled(isSearching || searchTitle.trimmingCharacters(in: .whitespaces).isEmpty)
+
+                    ForEach(Array(searchResults.enumerated()), id: \.offset) { _, candidate in
+                        Button {
+                            attach(candidate)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack {
+                                    Text(candidate.source.isEmpty ? "Match" : candidate.source)
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundStyle(Palette.pillIcon)
+                                    Text(candidate.isWordSynced ? "• Word-Synced" : (candidate.isSynced ? "• Time-Synced" : "• Plain"))
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(.secondary)
+                                    Spacer()
+                                    Text("\(candidate.lines.count) lines")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                // Three preview lines, all visible: the first
+                                // is usually a credits line, so clamping to
+                                // fewer hides the actual lyrics behind it.
+                                Text(candidate.lines.prefix(3).map(\.text).joined(separator: " / "))
+                                    .font(.caption)
+                                    .foregroundStyle(.white.opacity(0.8))
+                                    .lineLimit(3)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Manual Online Search")
+                } footer: {
+                    Text("Useful when an unreleased or renamed track needs lyrics from a different title/artist spelling.")
+                }
+
+                Section {
+                    TextEditor(text: $pastedText)
+                        .frame(minHeight: 130)
+                        .font(.system(size: 13, design: .monospaced))
+                    HStack {
+                        Button("Paste from Clipboard") {
+                            if let clip = UIPasteboard.general.string {
+                                pastedText = clip
+                            }
+                        }
+                        Spacer()
+                        Button("Save Pasted Lyrics") {
+                            if let parsed = LyricsService.parseUserAttachedText(pastedText, sourceLabel: "Attached") {
+                                attach(parsed)
+                            } else {
+                                errorMessage = "Couldn't parse any lyric lines from the text."
+                            }
+                        }
+                        .fontWeight(.semibold)
+                        .disabled(pastedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                } header: {
+                    Text("Paste LRC / TTML / Plain Text")
+                }
+
+                if let errorMessage {
+                    Section {
+                        Text(errorMessage)
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                    }
+                }
+            }
+            .navigationTitle("Attach Lyrics")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+            .fileImporter(
+                isPresented: $showFileImporter,
+                allowedContentTypes: [
+                    .plainText,
+                    .xml,
+                    UTType(filenameExtension: "lrc") ?? .plainText,
+                    UTType(filenameExtension: "ttml") ?? .xml,
+                ],
+                allowsMultipleSelection: false
+            ) { result in
+                handleFileImport(result)
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func runManualSearch() {
+        isSearching = true
+        errorMessage = nil
+        Task {
+            let hits = await LyricsService.manualSearch(
+                title: searchTitle.trimmingCharacters(in: .whitespaces),
+                artist: searchArtist.trimmingCharacters(in: .whitespaces),
+                duration: track.duration
+            )
+            searchResults = hits
+            if hits.isEmpty {
+                errorMessage = "No lyrics found for “\(searchTitle)”."
+            }
+            isSearching = false
+        }
+    }
+
+    private func handleFileImport(_ result: Result<[URL], any Error>) {
+        guard case .success(let urls) = result, let url = urls.first else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let text = try? String(contentsOf: url, encoding: .utf8),
+              let parsed = LyricsService.parseUserAttachedText(text, sourceLabel: "File") else {
+            errorMessage = "Could not read or parse the selected lyrics file."
+            return
+        }
+        attach(parsed)
+    }
+
+    private func attach(_ sheet: Lyrics) {
+        LyricsService.setLyricOverride(sheet, for: track)
+        onAttached(sheet)
+        dismiss()
     }
 }

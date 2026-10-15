@@ -164,7 +164,7 @@ enum GlassMorph {
     /// back up into it. Anything that only just passes the bar's top (705) is
     /// invisible, because the bar itself covers it.
     static let dismissOvershoot: CGFloat = 96
-    static let dismissOvershootTail: CGFloat = 0.20
+    static let dismissOvershootTail: CGFloat = 0.14
 
     /// ROUND 37 (owner's answer): "to reach the bottom 7/8ths of total screen
     /// height for the top of the background blur/glass".
@@ -244,9 +244,12 @@ enum GlassMorph {
     /// together at any amplitude. Peak 24pt at full stretch, zero at both ends.
     /// (132 proved the wire was dead, not the number — controller self-heals
     /// in begin() now.)
-    static func barThrow(_ p: CGFloat) -> CGFloat {
-        0.25 * stretch(p)
-    }
+    /// ROUND 46 — pinned. The bar UI no longer rides the settle: even a 10pt
+    /// mid-tail throw parked the glass visibly above the (displaced) bar and
+    /// read as "landed as if the bar were higher up". Endpoints are unchanged
+    /// (the old envelope was zero at both ends anyway); only the mid-flight
+    /// displacement is gone, so the glass lands exactly where the bar rests.
+    static func barThrow(_ p: CGFloat) -> CGFloat { 0 }
 
     /// Width joins the bounce (owner: "width also bouncing in that animation
     /// style"). Narrows the box a few points in phase with the throw, so the

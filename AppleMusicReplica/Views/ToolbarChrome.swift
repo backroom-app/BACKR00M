@@ -62,8 +62,19 @@ extension View {
 /// Because that hard edge is also what stays put on scroll, hiding it fixes
 /// both symptoms with one knob. The Library title/3-dot fade is driven
 /// separately by `barHidden`/`headerHidden` and is untouched.
+///
+/// SCROLL FADE (liquid-glass behavior): when the setting leaves the
+/// background visible, screens that opt in pass `scrolledDown` from their
+/// own ScrollView geometry (offset past top). While scrolled down the edge
+/// effect hides and the bar goes clean; back at top it returns. The caller
+/// sets the state inside `withAnimation` so the system cross-fades the edge
+/// effect instead of popping it (if the OS does not animate it, it simply
+/// hides — same end state). Never pass `true` while the setting hides the
+/// background: there is nothing to fade and the branch below already covers
+/// it.
 struct ToolbarBackgroundSettingModifier: ViewModifier {
     @ObservedObject private var mod = ModSettings.shared
+    var scrolledDown = false
 
     func body(content: Content) -> some View {
         // Off = no change at all: whoever calls this keeps whatever
@@ -80,6 +91,11 @@ struct ToolbarBackgroundSettingModifier: ViewModifier {
                     // scroll-edge effect, hard by default there. See the
                     // note above.
                     .scrollEdgeEffectHidden(true, for: .top)
+            } else if scrolledDown {
+                // Setting leaves the background up, but the user scrolled:
+                // fade the rectangle out until they return to the top.
+                content
+                    .scrollEdgeEffectHidden(true, for: .top)
             } else {
                 content
             }
@@ -90,8 +106,12 @@ struct ToolbarBackgroundSettingModifier: ViewModifier {
 extension View {
     /// Applies the "hide the iOS 27 toolbar background" setting to a tab's
     /// NavigationStack content (layer 1: the bar itself).
-    func usesToolbarBackgroundSetting() -> some View {
-        modifier(ToolbarBackgroundSettingModifier())
+    ///
+    /// Pass the screen's scrolled-down state to fade the background out on
+    /// scroll (liquid glass) instead of leaving the rectangle up. Defaults
+    /// to `false` = today's behavior.
+    func usesToolbarBackgroundSetting(scrolledDown: Bool = false) -> some View {
+        modifier(ToolbarBackgroundSettingModifier(scrolledDown: scrolledDown))
     }
 }
 

@@ -145,9 +145,7 @@ final class SearchService: ObservableObject {
         var albums: [OnlineAlbum] = []
         var ranked: [AppleSearchRanking.CatalogItem] = []
     }
-    private var cache: [String: Cached] = [:]
-    private var cacheOrder: [String] = []
-    private let cacheLimit = 20
+    private var cache = LRUCache<String, Cached>(limit: 20)
     private var searchTask: Task<Void, Never>?
 
     private init() {}
@@ -174,7 +172,7 @@ final class SearchService: ObservableObject {
 
         // Paint cached results immediately if we have them; the fresh pass
         // below replaces them when it lands.
-        if let cached = cache[query] {
+        if let cached = cache.value(for: query) {
             let built = Self.buildSections(from: cached.results,
                                            query: query,
                                            ranking: cached.ranking)
@@ -262,8 +260,9 @@ final class SearchService: ObservableObject {
 
             // Merge with cached results for providers that are benched/failed
             // this round, so one bad vendor does not blank part of the list.
+            // A genuine use of the query — touches recency.
             var merged = fresh
-            if let cached = self.cache[query] {
+            if let cached = self.cache.value(for: query) {
                 for (id, hits) in cached.results where merged[id] == nil { merged[id] = hits }
             }
 
@@ -284,8 +283,9 @@ final class SearchService: ObservableObject {
             }
 
             // A missing ranking (offline, unconfigured, markup moved) must not
-            // downgrade the cached one.
-            let order = ranking.isEmpty ? (self.cache[query]?.ranking ?? ranking) : ranking
+            // downgrade the cached one. Peek, don't touch: this is a fallback
+            // read, not a use of the query.
+            let order = ranking.isEmpty ? (self.cache.peek(query)?.ranking ?? ranking) : ranking
 
             let rankedList = await AppleSearchRanking.shared.list(for: query)
             // Cancelled during the ranked-list fetch: the newer query owns the
@@ -788,12 +788,6 @@ final class SearchService: ObservableObject {
                        albums: [OnlineAlbum],
                        ranked: [AppleSearchRanking.CatalogItem],
                        for query: String) {
-        if cache[query] == nil {
-            cacheOrder.append(query)
-            if cacheOrder.count > cacheLimit {
-                cache[cacheOrder.removeFirst()] = nil
-            }
-        }
-        cache[query] = Cached(results: results, ranking: ranking, albums: albums, ranked: ranked)
+        cache.set(Cached(results: results, ranking: ranking, albums: albums, ranked: ranked), for: query)
     }
 }

@@ -56,9 +56,7 @@ final class AppleSearchSuggestions {
 
     private var token: Token?
     private var tokenTask: Task<Token?, Never>?
-    private var cache: [String: [String]] = [:]
-    private var cacheOrder: [String] = []
-    private let cacheLimit = 20
+    private var cache = LRUCache<String, [String]>(limit: 20)
     private let storefront = "us"
     private let language = "en-US"
 
@@ -83,7 +81,7 @@ final class AppleSearchSuggestions {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard query.count >= 2 else { return [] }
         let key = query.lowercased()
-        if let hit = cache[key] { return hit }
+        if let hit = cache.value(for: key) { return hit }
 
         guard let token = await bearerToken() else { return [] }
         var terms = await fetch(query: query, token: token)
@@ -97,11 +95,7 @@ final class AppleSearchSuggestions {
         }
         guard let terms else { return [] }
 
-        cache[key] = terms
-        cacheOrder.append(key)
-        if cacheOrder.count > cacheLimit {
-            cache.removeValue(forKey: cacheOrder.removeFirst())
-        }
+        cache.set(terms, for: key)
         return terms
     }
 

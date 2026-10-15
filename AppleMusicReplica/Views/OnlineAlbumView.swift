@@ -67,6 +67,14 @@ struct OnlineAlbumView: View {
                                         systemImage: "plus.square") {
                             DatabaseStore.addToLibrary(tracks)
                         },
+                        AlbumMenuAction(title: "Download Offline",
+                                        systemImage: "arrow.down.circle") {
+                            let items = tracks
+                            let title = album.title
+                            Task {
+                                await OfflineDownloadManager.shared.downloadBatch(items, label: title)
+                            }
+                        },
                         AlbumMenuAction(title: "Share",
                                         systemImage: "square.and.arrow.up") {
                             // Instance member, not Self.: sharePayload is a
@@ -82,6 +90,10 @@ struct OnlineAlbumView: View {
                     onAddSongToPlaylist: { song in
                         guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
                         pendingAdd = PendingPlaylistAdd(items: [track])
+                    },
+                    onDownloadSong: { song in
+                        guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
+                        Task { await OfflineDownloadManager.shared.download(track) }
                     }
                 )
             }

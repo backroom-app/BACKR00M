@@ -39,5 +39,11 @@
 	</array>
 	<!-- Last.fm API key/secret are set by the user in the app's Settings and
 	     persisted in UserDefaults — they are NOT build-time values anymore. -->
+	<!-- Force Dark app-wide: every screen is designed dark, and menus ignore
+	     per-screen preferredColorScheme — on a light-mode phone they rendered
+	     light, turning white sliders invisible while dark text/steppers
+	     stayed visible. -->
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
 </dict>
 </plist>

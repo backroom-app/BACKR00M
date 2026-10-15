@@ -30,9 +30,7 @@ final class AppleStoreLookup {
 
     /// Ids repeat heavily across searches (the same song is Apple's top result
     /// for a dozen queries), so this cache is what keeps the second search free.
-    private var cache: [String: MediaItem] = [:]
-    private var cacheOrder: [String] = []
-    private let cacheLimit = 400
+    private var cache = LRUCache<String, MediaItem>(limit: 400)
 
     private init() {}
 
@@ -41,19 +39,15 @@ final class AppleStoreLookup {
     /// rather than as an error, and `known` skips ids we already hold a row for.
     func rows(for ids: [String], excluding known: Set<String> = []) async -> [MediaItem] {
         let wanted = ids.filter { !$0.isEmpty && !known.contains($0) }
-        let missing = wanted.filter { cache[$0] == nil }
+        let missing = wanted.filter { cache.peek($0) == nil }
         if !missing.isEmpty {
             for (id, item) in await fetch(missing) { store(item, for: id) }
         }
-        return wanted.compactMap { cache[$0] }
+        return wanted.compactMap { cache.value(for: $0) }
     }
 
     private func store(_ item: MediaItem, for id: String) {
-        if cache[id] == nil {
-            cacheOrder.append(id)
-            if cacheOrder.count > cacheLimit { cache[cacheOrder.removeFirst()] = nil }
-        }
-        cache[id] = item
+        cache.set(item, for: id)
     }
 
     /// Look the ids up. Batched because the endpoint is happy with far more

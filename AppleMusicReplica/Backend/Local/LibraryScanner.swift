@@ -1,4 +1,5 @@
 import AVFoundation
+import Compression
 import Foundation
 
 /// Owns the folder side of the local library: walking the music folder,
@@ -50,6 +51,33 @@ enum LibraryScanner {
         }
         try FileManager.default.moveItem(at: url, to: dest)
         return dest
+    }
+
+    /// Whether an album has anything on disk to delete: at least one
+    /// file-backed track whose file still exists. Streaming/module-only
+    /// albums never show the Delete entry.
+    static func albumHasLocalFiles(_ tracks: [MediaItem]) -> Bool {
+        tracks.contains {
+            if case .localFile(let url) = $0.source,
+               FileManager.default.fileExists(atPath: url.path) { return true }
+            return false
+        }
+    }
+
+    /// Moves every file-backed track of an album into Archive (same
+    /// per-file semantics as `archiveFile(at:)` — collisions uniquified,
+    /// failures keep their rows). Returns the number of files actually
+    /// moved. Callers rescan/refresh after: the library drops the rows on
+    /// the next scan since Archive is excluded from it.
+    @discardableResult
+    static func archiveAlbum(tracks: [MediaItem]) -> Int {
+        var moved = 0
+        for track in tracks {
+            guard case .localFile(let url) = track.source,
+                  FileManager.default.fileExists(atPath: url.path) else { continue }
+            if (try? archiveFile(at: url)) != nil { moved += 1 }
+        }
+        return moved
     }
 
     // MARK: - Incremental scan
@@ -137,8 +165,9 @@ enum LibraryScanner {
             return results
         }
         for (path, track) in parsed {
+            let trackWithOverride = DatabaseStore.applyingOverride(to: track)
             byPath[path] = DatabaseStore.StoredEntry(modified: modifiedTimes[path] ?? 0,
-                                                     item: track,
+                                                     item: trackWithOverride,
                                                      version: DatabaseStore.databaseVersion)
             changed = true
         }
@@ -378,7 +407,7 @@ enum LibraryScanner {
             artworkURL = ArtworkStore.storeFileArtwork(data: artworkData, for: url.path)
         }
 
-        return MediaItem(
+        let parsedItem = MediaItem(
             id: "local.\(url.path)",
             title: trimmed(title) ?? fallbackTitle,
             artistName: trimmed(artist) ?? "",
@@ -393,6 +422,228 @@ enum LibraryScanner {
             year: year,
             dateAdded: dateAdded
         )
+        return DatabaseStore.applyingOverride(to: parsedItem)
+    }
+
+    // MARK: - Archive Manager & ZIP / Folder Importer
+
+    struct ArchivedAudioFile: Identifiable, Equatable, Sendable {
+        var id: String { url.path }
+        let url: URL
+        let filename: String
+        let byteSize: Int64
+        let modifiedDate: Date
+    }
+
+    /// Lists every audio file currently sitting in `Documents/Archive`.
+    static func listArchivedFiles() -> [ArchivedAudioFile] {
+        let fm = FileManager.default
+        guard let urls = try? fm.contentsOfDirectory(
+            at: archiveFolder,
+            includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey],
+            options: [.skipsHiddenFiles]
+        ) else { return [] }
+        return urls
+            .filter { supportedExtensions.contains($0.pathExtension.lowercased()) }
+            .map { url in
+                let vals = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+                return ArchivedAudioFile(
+                    url: url,
+                    filename: url.lastPathComponent,
+                    byteSize: Int64(vals?.fileSize ?? 0),
+                    modifiedDate: vals?.contentModificationDate ?? .distantPast
+                )
+            }
+            .sorted { $0.modifiedDate > $1.modifiedDate }
+    }
+
+    /// Restores an archived audio file back into the root music folder (`Documents/`).
+    @discardableResult
+    static func restoreArchivedFile(_ url: URL) throws -> URL {
+        let fm = FileManager.default
+        let stem = url.deletingPathExtension().lastPathComponent
+        let ext = url.pathExtension
+        var dest = folder.appendingPathComponent(url.lastPathComponent)
+        var n = 2
+        while fm.fileExists(atPath: dest.path) {
+            dest = folder.appendingPathComponent("\(stem) \(n).\(ext)")
+            n += 1
+        }
+        try fm.moveItem(at: url, to: dest)
+        return dest
+    }
+
+    /// Permanently deletes a single file from `Documents/Archive`.
+    static func deleteArchivedFile(_ url: URL) throws {
+        try FileManager.default.removeItem(at: url)
+    }
+
+    /// Empties `Documents/Archive` completely.
+    static func emptyArchive() throws {
+        let fm = FileManager.default
+        for item in listArchivedFiles() {
+            try? fm.removeItem(at: item.url)
+        }
+    }
+
+    /// Imports an audio file, folder of audio files, or `.zip` archive into `Documents/`
+    /// and returns the number of audio files imported.
+    static func importAnyItem(from sourceURL: URL) async throws -> Int {
+        let needsScope = sourceURL.startAccessingSecurityScopedResource()
+        defer { if needsScope { sourceURL.stopAccessingSecurityScopedResource() } }
+
+        let fm = FileManager.default
+        var isDir: ObjCBool = false
+        guard fm.fileExists(atPath: sourceURL.path, isDirectory: &isDir) else {
+            throw ImportError.unreadable(sourceURL.lastPathComponent)
+        }
+
+        if isDir.boolValue {
+            let folderName = sourceURL.lastPathComponent
+            let targetRoot = folder.appendingPathComponent(folderName, isDirectory: true)
+            try? fm.createDirectory(at: targetRoot, withIntermediateDirectories: true)
+            guard let enumerator = fm.enumerator(at: sourceURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else {
+                return 0
+            }
+            var count = 0
+            let allURLs = enumerator.allObjects.compactMap { $0 as? URL }
+            for fileURL in allURLs {
+                let ext = fileURL.pathExtension.lowercased()
+                if ext == "zip" {
+                    count += (try? extractZIPArchive(at: fileURL, into: targetRoot)) ?? 0
+                } else if supportedExtensions.contains(ext) || ext == "lrc" || ext == "ttml" {
+                    let rel = fileURL.path.replacingOccurrences(of: sourceURL.path + "/", with: "")
+                    let dest = targetRoot.appendingPathComponent(rel)
+                    try? fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    if fm.fileExists(atPath: dest.path) { try? fm.removeItem(at: dest) }
+                    if (try? fm.copyItem(at: fileURL, to: dest)) != nil,
+                       supportedExtensions.contains(ext) {
+                        count += 1
+                    }
+                }
+            }
+            return count
+        }
+
+        let ext = sourceURL.pathExtension.lowercased()
+        if ext == "zip" {
+            let subfolderName = sourceURL.deletingPathExtension().lastPathComponent
+            let destFolder = folder.appendingPathComponent(subfolderName, isDirectory: true)
+            return try extractZIPArchive(at: sourceURL, into: destFolder)
+        } else if supportedExtensions.contains(ext) {
+            _ = try await importFile(from: sourceURL)
+            return 1
+        } else {
+            throw ImportError.unsupportedFormat(sourceURL.lastPathComponent)
+        }
+    }
+
+    /// Pure-Swift `.zip` extractor using Apple's `Compression` framework (`COMPRESSION_ZLIB`
+    /// for raw DEFLATE Method 8 and Store Method 0). Zero external dependencies.
+    static func extractZIPArchive(at zipURL: URL, into destinationFolder: URL) throws -> Int {
+        let data = try Data(contentsOf: zipURL, options: .mappedIfSafe)
+        let bytes = [UInt8](data)
+        let count = bytes.count
+        guard count >= 22 else { throw ImportError.unreadable(zipURL.lastPathComponent) }
+
+        func u16(_ offset: Int) -> UInt16 {
+            guard offset + 2 <= count else { return 0 }
+            return UInt16(bytes[offset]) | (UInt16(bytes[offset + 1]) << 8)
+        }
+        func u32(_ offset: Int) -> UInt32 {
+            guard offset + 4 <= count else { return 0 }
+            return UInt32(bytes[offset])
+                | (UInt32(bytes[offset + 1]) << 8)
+                | (UInt32(bytes[offset + 2]) << 16)
+                | (UInt32(bytes[offset + 3]) << 24)
+        }
+
+        // Locate End of Central Directory (EOCD) signature 0x06054b50 scanning backwards.
+        var eocdOffset = -1
+        let minSearch = max(0, count - 65_557)
+        for idx in stride(from: count - 22, through: minSearch, by: -1) {
+            if u32(idx) == 0x06054b50 {
+                eocdOffset = idx
+                break
+            }
+        }
+        guard eocdOffset >= 0 else { throw ImportError.unreadable(zipURL.lastPathComponent) }
+
+        let totalEntries = Int(u16(eocdOffset + 10))
+        let cdOffset = Int(u32(eocdOffset + 16))
+        let fm = FileManager.default
+        try fm.createDirectory(at: destinationFolder, withIntermediateDirectories: true)
+
+        var cursor = cdOffset
+        var extractedAudioCount = 0
+
+        for _ in 0..<totalEntries {
+            guard cursor + 46 <= count, u32(cursor) == 0x02014b50 else { break }
+            let method = u16(cursor + 10)
+            let compressedSize = Int(u32(cursor + 20))
+            let uncompressedSize = Int(u32(cursor + 24))
+            let nameLen = Int(u16(cursor + 28))
+            let extraLen = Int(u16(cursor + 30))
+            let commentLen = Int(u16(cursor + 32))
+            let localHeaderOffset = Int(u32(cursor + 42))
+
+            let nameStart = cursor + 46
+            guard nameStart + nameLen <= count else { break }
+            let rawName = String(decoding: bytes[nameStart..<(nameStart + nameLen)], as: UTF8.self)
+            cursor = nameStart + nameLen + extraLen + commentLen
+
+            // Skip macOS resource forks, hidden files, and directories.
+            if rawName.hasSuffix("/") || rawName.contains("__MACOSX/") || rawName.hasPrefix(".") {
+                continue
+            }
+            let sanitizedRel = rawName
+                .split(separator: "/")
+                .filter { $0 != ".." && $0 != "." && !$0.hasPrefix(".") }
+                .joined(separator: "/")
+            guard !sanitizedRel.isEmpty else { continue }
+
+            let ext = (sanitizedRel as NSString).pathExtension.lowercased()
+            let isAudio = supportedExtensions.contains(ext)
+            let isLyricOrArt = ["lrc", "ttml", "jpg", "jpeg", "png"].contains(ext)
+            guard isAudio || isLyricOrArt else { continue }
+
+            // Read Local File Header (0x04034b50)
+            guard localHeaderOffset + 30 <= count, u32(localHeaderOffset) == 0x04034b50 else { continue }
+            let localNameLen = Int(u16(localHeaderOffset + 26))
+            let localExtraLen = Int(u16(localHeaderOffset + 28))
+            let dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen
+            guard dataStart + compressedSize <= count else { continue }
+
+            let outURL = destinationFolder.appendingPathComponent(sanitizedRel)
+            try? fm.createDirectory(at: outURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+
+            if method == 0 {
+                // Stored (uncompressed)
+                let slice = Data(bytes[dataStart..<(dataStart + compressedSize)])
+                try? slice.write(to: outURL, options: .atomic)
+                if isAudio { extractedAudioCount += 1 }
+            } else if method == 8 && uncompressedSize > 0 && uncompressedSize <= 250_000_000 {
+                // DEFLATE (raw deflate stream via COMPRESSION_ZLIB)
+                var outBuffer = [UInt8](repeating: 0, count: uncompressedSize)
+                let decodedSize = bytes[dataStart..<(dataStart + compressedSize)].withUnsafeBufferPointer { srcPtr -> Int in
+                    guard let base = srcPtr.baseAddress else { return 0 }
+                    return compression_decode_buffer(
+                        &outBuffer,
+                        uncompressedSize,
+                        base,
+                        compressedSize,
+                        nil,
+                        COMPRESSION_ZLIB
+                    )
+                }
+                if decodedSize > 0 {
+                    let outData = Data(outBuffer.prefix(decodedSize))
+                    try? outData.write(to: outURL, options: .atomic)
+                    if isAudio { extractedAudioCount += 1 }
+                }
+            }
+        }
+        return extractedAudioCount
     }
 
     /// Release year from a date tag, which may be a bare year ("2023"), an

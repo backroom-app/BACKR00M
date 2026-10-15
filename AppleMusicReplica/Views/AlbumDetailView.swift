@@ -22,6 +22,12 @@ struct AlbumDetailView: View {
     /// When set, row 3-dot / long-press menus gain "Add to Playlist…"
     /// (albums bound to the live library).
     var onAddSongToPlaylist: ((Song) -> Void)? = nil
+    /// When set, row 3-dot menus gain "Download Offline" (online albums/playlists).
+    var onDownloadSong: ((Song) -> Void)? = nil
+    /// When set, row 3-dot menus gain "Edit Tags…" (local albums).
+    var onEditSongTags: ((Song) -> Void)? = nil
+    /// When set, row 3-dot menus gain "Track Info & Specs…".
+    var onShowSongInfo: ((Song) -> Void)? = nil
     /// When set this view is a playlist: confirming a swipe-delete removes the
     /// song from the playlist via this callback instead of only hiding it.
     var onDeleteSong: ((Song) -> Void)? = nil
@@ -42,6 +48,12 @@ struct AlbumDetailView: View {
         let albumTitle: String
         var id: String { sourceID }
     }
+    /// Optional trailing accessory beside the title/artist header (the
+    /// library passes its download-state icon). A clear 44pt balancer on
+    /// the leading side keeps the text optically centered, so the traced
+    /// geometry reads unchanged when this is nil — which is every other
+    /// caller.
+    var headerTrailing: AnyView? = nil
     /// When set, rows whose song also exists in another album gain the
     /// duplicate menu entries: a disabled "Also in: …" line and one
     /// destructive "Move to Archive (from <album>)" per other copy. The
@@ -52,6 +64,10 @@ struct AlbumDetailView: View {
     /// (the row's own album goes through `onArchiveSong`). True when the
     /// file moved; the library rescan then refreshes every screen.
     var onArchiveDuplicate: ((String) -> Bool)? = nil
+    /// Album-level destructive action (move this album's local files to
+    /// Archive), rendered after a divider at the BOTTOM of the header
+    /// 3-dot menu. Nil (other callers) = no entry.
+    var deleteAlbumAction: AlbumMenuAction? = nil
     @Environment(\.editMode) private var editMode
     // Deletable copy: swipe-to-delete removes rows from here (albums) or asks
     // the owner to (playlists). Resynced whenever the owner passes a new
@@ -67,22 +83,32 @@ struct AlbumDetailView: View {
          onSelectSong: ((Int) -> Void)? = nil,
          menuActions: [AlbumMenuAction] = [],
          onAddSongToPlaylist: ((Song) -> Void)? = nil,
+         onDownloadSong: ((Song) -> Void)? = nil,
+         onEditSongTags: ((Song) -> Void)? = nil,
+         onShowSongInfo: ((Song) -> Void)? = nil,
          onDeleteSong: ((Song) -> Void)? = nil,
          onArchiveSong: ((Song) -> Bool)? = nil,
          onReorderSongs: (([String]) -> Void)? = nil,
+         headerTrailing: AnyView? = nil,
          duplicateCopies: ((Song) -> [SongDuplicate])? = nil,
-         onArchiveDuplicate: ((String) -> Bool)? = nil) {
+         onArchiveDuplicate: ((String) -> Bool)? = nil,
+         deleteAlbumAction: AlbumMenuAction? = nil) {
         self.album = album
         self.onPlay = onPlay
         self.onShuffle = onShuffle
         self.onSelectSong = onSelectSong
         self.menuActions = menuActions
         self.onAddSongToPlaylist = onAddSongToPlaylist
+        self.onDownloadSong = onDownloadSong
+        self.onEditSongTags = onEditSongTags
+        self.onShowSongInfo = onShowSongInfo
         self.onDeleteSong = onDeleteSong
         self.onArchiveSong = onArchiveSong
         self.onReorderSongs = onReorderSongs
+        self.headerTrailing = headerTrailing
         self.duplicateCopies = duplicateCopies
         self.onArchiveDuplicate = onArchiveDuplicate
+        self.deleteAlbumAction = deleteAlbumAction
         _songs = State(initialValue: album.songs)
     }
 
@@ -152,6 +178,16 @@ struct AlbumDetailView: View {
                             Button(action.title, systemImage: action.systemImage,
                                    role: action.role) {
                                 action.action()
+                            }
+                        }
+                        // Album-level delete lives at the bottom, past a
+                        // divider — same placement as the library long-press
+                        // menu below.
+                        if let del = deleteAlbumAction {
+                            Divider()
+                            Button(del.title, systemImage: del.systemImage,
+                                   role: del.role) {
+                                del.action()
                             }
                         }
                     } label: {
@@ -301,51 +337,79 @@ struct AlbumDetailView: View {
     private var header: some View {
         VStack(spacing: 0) {
             artwork
-
-            // gap art.bottom(369) -> title box top(397) = 28, minus the 6pt
-            // line-box slack (asc-cap @22pt) so the glyph INK, not the frame,
-            // lands on 397. Measured against the real screenshot the title was
-            // 18px/6pt low before this.
-            // title box 494,1191 183x48 -> 61x16 pt @ 22pt bold
-            Text(album.title)
-                .font(.system(size: 22, weight: .bold))
-                .frame(height: 16, alignment: .top)
-                .padding(.top, 22)
-
-            // gap title box bottom(413) -> artists box top(426.33) = 13.33
-            // artists box h 44px = 14.67pt @ 20pt regular. The 13.33 ink gap
-            // carried a 1pt correction (the overlay read 1px low); it lives in
-            // the padding now instead of an .offset.
-            Text(album.artists)
-                .font(.system(size: 20))
-                .foregroundStyle(Palette.secondaryText)
-                .lineLimit(3)
-                .frame(minHeight: 14.67, maxHeight: 44, alignment: .top)
-                .padding(.top, 14.0)
-
-            // gap artists box bottom(441) -> metadata box top(452.67) = 11.67,
-            // plus back the 2.37 the title's slack correction removed from
-            // everything below it (6.0 title slack - 3.63 metadata slack).
-            // metadata box h 25px = 8.33pt @ 11pt semibold (trace ink width
-            // 322px = semibold exactly; medium gives 311px).
-            Text(album.metadata)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Palette.secondaryText)
-                .frame(height: 8.33, alignment: .top)
-                .padding(.top, 13.70667) // 13.04 + 2/3 ink correction
-
-            // gap metadata box bottom(461) -> pill top(479) = 18, plus the
-            // 3.63 metadata slack so the pills stay on 479 and the divider on
-            // 550 (both were already correct). 20.63 - 2/3 hands the metadata's
-            // ink correction straight back.
-            HStack(spacing: 16) {
-                ActionPill(icon: "play.fill", title: "Play") { onPlay?() }
-                ActionPill(icon: "shuffle", title: "Shuffle") { onShuffle?() }
+            if let trailing = headerTrailing {
+                // Album name / artist VStack in an HStack with the trailing
+                // download icon (owner: download lives here, under the art —
+                // nowhere in the library rows). Balancer keeps text centered.
+                HStack(spacing: 0) {
+                    Color.clear.frame(width: 44)
+                    VStack(spacing: 0) {
+                        titleText
+                        artistsText
+                        metadataText
+                    }
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    trailing.frame(width: 44)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    titleText
+                    artistsText
+                    metadataText
+                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.top, 19.96333)
-            .padding(.horizontal, 20)
+            pillsRow
+            fullDivider
+                .padding(.top, 23)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+    }
 
-            // gap pill bottom(527) -> divider top(550) = 23
+    private var titleText: some View {
+        Text(album.title)
+            .font(.system(size: 22, weight: .bold))
+            .frame(height: 16, alignment: .top)
+            .padding(.top, 22)
+    }
+
+    // Word-wraps onto new lines (never "..." truncation) — the block
+    // grows and the metadata/pills below flow down with it.
+    private var artistsText: some View {
+        Text(album.artists)
+            .font(.system(size: 20))
+            .foregroundStyle(Palette.secondaryText)
+            .frame(minHeight: 14.67, alignment: .top)
+            .padding(.top, 14.0)
+    }
+
+    private var metadataText: some View {
+        Text(album.metadata)
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(Palette.secondaryText)
+            .frame(height: 8.33, alignment: .top)
+            .padding(.top, 13.70667)
+    }
+
+    private var pillsRow: some View {
+        HStack(spacing: 16) {
+            ActionPill(icon: "play.fill", title: "Play") { onPlay?() }
+            ActionPill(icon: "shuffle", title: "Shuffle") { onShuffle?() }
+        }
+        .padding(.top, 19.96333)
+        .padding(.horizontal, 20)
+    }
+
+    private var headerContent: some View {
+        VStack(spacing: 0) {
+            artwork
+            titleText
+            artistsText
+            metadataText
+            pillsRow
             fullDivider
                 .padding(.top, 23)
         }
@@ -359,12 +423,13 @@ struct AlbumDetailView: View {
                 // real cover (local file or catalog URL)
                 ArtworkView(url: url, size: 254)
             } else {
-                // bundled sample art (previews only)
-                Image("CoverArt")
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
+                // neutral placeholder (never the bundled debug art)
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Palette.controlBackground)
                     .frame(width: 254, height: 254)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(Image(systemName: "music.note")
+                        .font(.system(size: 254 * 0.3))
+                        .foregroundStyle(.white.opacity(0.4)))
                     .artworkOutline(size: 254, cornerRadius: 10)
             }
         }
@@ -491,6 +556,27 @@ struct AlbumDetailView: View {
                     onAddSongToPlaylist?(song)
                 } label: {
                     Label("Add to Playlist…", systemImage: "text.badge.plus")
+                }
+            }
+            if onDownloadSong != nil {
+                Button {
+                    onDownloadSong?(song)
+                } label: {
+                    Label("Download Offline", systemImage: "arrow.down.circle")
+                }
+            }
+            if onEditSongTags != nil {
+                Button {
+                    onEditSongTags?(song)
+                } label: {
+                    Label("Edit Tags…", systemImage: "tag")
+                }
+            }
+            if onShowSongInfo != nil {
+                Button {
+                    onShowSongInfo?(song)
+                } label: {
+                    Label("Track Info & Specs…", systemImage: "info.circle")
                 }
             }
             let duplicates = duplicateCopies?(song) ?? []
@@ -789,12 +875,27 @@ private struct SongFooter: View {
 /// One entry in an album/playlist header … menu. Owners (LocalAlbumView,
 /// PlaylistDetailView) pass these so the shared detail screen keeps its
 /// ellipsis without the base view knowing about playlists.
+///
+/// `id` defaults to the title: owners build this array inline in `body`,
+/// so a fresh `UUID()` per render would churn every entry's identity on
+/// each render (notably every second while playing, from player ticks) and
+/// collapse an open menu / eat its taps. Titles are unique within a menu,
+/// so they are stable keys; pass an explicit id only if yours repeat.
 struct AlbumMenuAction: Identifiable {
-    let id = UUID()
+    let id: String
     let title: String
     let systemImage: String
     var role: ButtonRole? = nil
     let action: () -> Void
+
+    init(id: String? = nil, title: String, systemImage: String,
+         role: ButtonRole? = nil, action: @escaping () -> Void) {
+        self.id = id ?? title
+        self.title = title
+        self.systemImage = systemImage
+        self.role = role
+        self.action = action
+    }
 }
 
 #Preview("Flat") {

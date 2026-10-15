@@ -198,7 +198,7 @@ struct LibraryArtistsView: View {
                 List {
                     ForEach(rows) { row in
                         NavigationLink {
-                            LibrarySongsView(artistFilter: row.name)
+                            LocalArtistCatalogView(artistName: row.name)
                         } label: {
                             HStack(spacing: 12) {
                                 // Circle-cropped artist art like the app's
@@ -288,18 +288,233 @@ struct LibraryAlbumCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             ArtworkView(url: album.artworkURL, size: 169, cornerRadius: 8)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(album.title)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Text(album.artistName)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+            // Album name/artist VStack in an HStack with the trailing
+            // download icon (Library is where download lives — not the
+            // album screen). Three states live in AlbumDownloadIcon.
+            HStack(alignment: .top, spacing: 6) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(album.title)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text(album.artistName)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                AlbumDownloadIcon(tracks: album.tracks, label: album.title)
             }
         }
         .frame(width: 169, alignment: .leading)
         .padding(.bottom, 12)
+    }
+}
+
+// MARK: - Rich Local Artist Catalog View (1:1 ArtistGrid layout for local artists)
+
+/// Local artist screen modeled 1:1 on `ArtistCatalogView` (HomeExploreView.swift):
+/// pinned top search bar, era/album sections with a 320pt centered square
+/// cover banner, 22pt bold white section headers, centered subtitle metadata,
+/// and traced AlbumDetailView song rows.
+struct LocalArtistCatalogView: View {
+    let artistName: String
+
+    @ObservedObject private var library = MediaLibrary.shared
+    @ObservedObject private var index = LocalSearchIndex.shared
+    @ObservedObject private var player = MusicBackend.shared.player
+    @ObservedObject private var favorites = FavoritesStore.shared
+    @State private var filter = ""
+    @State private var pendingAdd: PendingPlaylistAdd?
+
+    private struct EraSection: Identifiable {
+        let id: String
+        let name: String
+        let subtitle: String
+        let coverURL: URL?
+        let tracks: [MediaItem]
+    }
+
+    private var artistTracks: [MediaItem] {
+        let target = artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return index.songs.filter {
+            $0.artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target
+            || ($0.albumArtistName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target)
+        }
+    }
+
+    private var sections: [EraSection] {
+        let needle = filter.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matching = artistTracks.filter { track in
+            guard !needle.isEmpty else { return true }
+            return track.title.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+                || (track.albumTitle?.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil)
+        }
+        let grouped = Dictionary(grouping: matching) { track -> String in
+            let trimmed = track.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return trimmed.isEmpty ? "Singles & Unsorted" : trimmed
+        }
+        let sortedKeys = grouped.keys.sorted { a, b in
+            if a == "Singles & Unsorted" { return false }
+            if b == "Singles & Unsorted" { return true }
+            let yearA = grouped[a]?.compactMap(\.year).first ?? 9999
+            let yearB = grouped[b]?.compactMap(\.year).first ?? 9999
+            if yearA != yearB { return yearA < yearB }
+            return a.localizedStandardCompare(b) == .orderedAscending
+        }
+        return sortedKeys.compactMap { key in
+            guard let rawTracks = grouped[key], !rawTracks.isEmpty else { return nil }
+            let ordered = AlbumPresentation.canonicalOrder(rawTracks)
+            let cover = ordered.compactMap(\.artworkURL).first
+            let genre = ordered.compactMap(\.genre).first { !$0.isEmpty }
+            let year = ordered.compactMap(\.year).first.map(String.init)
+            let countLabel = "\(ordered.count) \(ordered.count == 1 ? "song" : "songs")"
+            let sub = [genre, year, countLabel].compactMap { $0 }.joined(separator: " · ")
+            return EraSection(id: key, name: key, subtitle: sub, coverURL: cover, tracks: ordered)
+        }
+    }
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(sections) { section in
+                    eraSectionView(section)
+                }
+                if sections.isEmpty {
+                    Text(filter.isEmpty ? "No songs for this artist." : "No tracks matched “\(filter)”.")
+                        .font(.system(size: 15))
+                        .foregroundStyle(.secondary)
+                        .padding(20)
+                }
+            }
+            .padding(.bottom, 60)
+        }
+        .background(Color.black)
+        .navigationTitle(artistName)
+        .navigationBarTitleDisplayMode(.large)
+        .searchable(text: $filter,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Search \(artistName)")
+        .sheet(item: $pendingAdd) { add in
+            AddToPlaylistSheet(items: add.items)
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder
+    private func eraSectionView(_ section: EraSection) -> some View {
+        if let cover = section.coverURL {
+            ArtworkView(url: cover, size: 320)
+                .frame(width: 320, height: 320)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .artworkOutline(size: 320, cornerRadius: 10)
+                .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 26)
+        }
+        HStack(alignment: .firstTextBaseline) {
+            Text(section.name)
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(Color.white)
+            Spacer()
+            Button {
+                guard let first = section.tracks.first else { return }
+                Task { try? await player.play(first, queue: section.tracks) }
+            } label: {
+                Image(systemName: "play.circle.fill")
+                    .font(.system(size: 24))
+                    .foregroundStyle(Palette.pillIcon)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 26)
+
+        if !section.subtitle.isEmpty {
+            Text(section.subtitle)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Palette.secondaryText)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
+        }
+
+        ForEach(Array(section.tracks.enumerated()), id: \.element.id) { idx, track in
+            trackRow(track: track, indexInEra: idx, sectionTracks: section.tracks)
+        }
+    }
+
+    private func trackRow(track: MediaItem, indexInEra: Int, sectionTracks: [MediaItem]) -> some View {
+        ZStack(alignment: .trailing) {
+            Button {
+                Task { try? await player.play(track, queue: sectionTracks) }
+            } label: {
+                VStack(spacing: 0) {
+                    HStack(spacing: 13) {
+                        Text("\(track.trackNumber ?? (indexInEra + 1))")
+                            .font(.system(size: 16))
+                            .foregroundStyle(Palette.trackNumber)
+                            .frame(minWidth: 14, alignment: .center)
+                        Text(track.title)
+                            .font(.system(size: 17))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if let duration = track.duration, duration > 0 {
+                            Text(String(format: "%d:%02d", Int(duration) / 60, Int(duration) % 60))
+                                .font(.system(size: 12))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .padding(.trailing, 28)
+                        }
+                    }
+                    .padding(.top, 15.21)
+                    .padding(.bottom, 15.43667)
+                    .padding(.leading, 24)
+                    .padding(.trailing, 26.67)
+
+                    Rectangle()
+                        .fill(Palette.separator)
+                        .frame(height: 1)
+                        .padding(.leading, 51)
+                        .padding(.trailing, 20)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            Menu {
+                let isFav = favorites.isFavorite(songID: track.id)
+                Button {
+                    favorites.toggle(songID: track.id)
+                } label: {
+                    Label(isFav ? "Unfavorite" : "Favorite",
+                          systemImage: isFav ? "star.slash" : "star")
+                }
+                Button {
+                    player.playNext([track])
+                } label: {
+                    Label("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward")
+                }
+                Button {
+                    pendingAdd = PendingPlaylistAdd(items: [track])
+                } label: {
+                    Label("Add to Playlist…", systemImage: "text.badge.plus")
+                }
+                Button {
+                    ShareKit.present(["\(track.title) — \(track.artistName)"])
+                } label: {
+                    Label("Share…", systemImage: "square.and.arrow.up")
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .padding(.trailing, 12.17)
+        }
     }
 }

@@ -22,7 +22,7 @@ import OSLog
 final class AnimatedArtworkService {
     static let shared = AnimatedArtworkService()
 
-    private static let log = Logger(subsystem: "app.snow3181.lion5881",
+    private static let log = Logger(subsystem: "music.replica",
                                     category: "AnimatedArtwork")
 
     /// Bound to the track id the cached artwork was built for.
@@ -30,7 +30,10 @@ final class AnimatedArtworkService {
     private var artwork: MPMediaItemAnimatedArtwork?
     private var previewImage: UIImage?
     private var localVideoURL: URL?
-    private var appleAlbumCache: [String: String] = [:]
+    /// iTunes collection-id per "album artist" term. Unbounded dict before:
+    /// one small entry per track ever prepared in the process. Bounded LRU
+    /// (200) now — a miss just re-queries iTunes, same as fresh launch.
+    private var appleAlbumCache = LRUCache<String, String>(limit: 200)
     private var preparing = false
     /// Track requested while another prepare was in flight — ran afterwards.
     private var pendingTrack: MediaItem?
@@ -189,7 +192,7 @@ final class AnimatedArtworkService {
         } else {
             term = "\(track.title) \(track.artistName)"
         }
-        if let cached = appleAlbumCache[term] { return cached }
+        if let cached = appleAlbumCache.value(for: term) { return cached }
 
         var components = URLComponents(string: "https://itunes.apple.com/search")!
         components.queryItems = [
@@ -222,7 +225,7 @@ final class AnimatedArtworkService {
                 return hit.contains(artist) || artist.contains(hit)
             }?["collectionId"].map { "\($0)" }
             if let id {
-                appleAlbumCache[term] = id
+                appleAlbumCache.set(id, for: term)
                 return id
             }
         } catch {
