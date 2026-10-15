@@ -546,8 +546,7 @@ struct RadioView: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
             }
-            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .usesToolbarBackgroundSetting(scrolledDown: toolbarScrolledDown)
+            .toolbarBackgroundVisibility(statsBarVisibility, for: .navigationBar)
     }
 
     private func statsTrailingButtons(_ summary: PlayHistoryStore.StatsSummary) -> some View {

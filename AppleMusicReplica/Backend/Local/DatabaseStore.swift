@@ -152,7 +152,24 @@ enum DatabaseStore {
                                  overrides: [String: TagOverride]? = nil) -> MediaItem {
         let map = overrides ?? loadTagOverrides()
         let key = overrideKey(for: item)
-        guard let ov = map[key] else { return item }
+        var ov = map[key]
+        // Fallback: exact path missed (normalization split, move, re-import).
+        // Match by filename — downloads use unique sanitized stems per album
+        // folder, so a filename hit is the same song even when the parent
+        // path string differs (/var vs /private/var, restored Archive copy).
+        if ov == nil, case .localFile(let url) = item.source {
+            let name = url.lastPathComponent
+            if !name.isEmpty {
+                var hits: [TagOverride] = []
+                hits.reserveCapacity(1)
+                for (k, v) in map where URL(fileURLWithPath: k).lastPathComponent == name {
+                    hits.append(v)
+                    if hits.count > 1 { break }
+                }
+                if hits.count == 1 { ov = hits[0] }
+            }
+        }
+        guard let ov else { return item }
         var customArtURL = item.artworkURL
         if let artPath = ov.customArtworkPath, !artPath.isEmpty {
             let url = URL(fileURLWithPath: artPath)
