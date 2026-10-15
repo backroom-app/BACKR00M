@@ -282,7 +282,7 @@ struct NowPlayingView: View {
                         .scaleEffect(pulsePrev ? 0.8 : 1.0)
                         .animation(.spring(response: 0.22, dampingFraction: 0.6), value: pulsePrev)
                 }
-                .buttonStyle(InstantPressStyle())
+                .buttonStyle(PlayCirclePressStyle())
                 .offset(y: -0.5)
                 .padding(.trailing, 73)
                 Button(action: { firePulse(\.pulsePlay); onTogglePlay() }) {
@@ -292,6 +292,9 @@ struct NowPlayingView: View {
                         // (no clip, layout-neutral); frame growth TBD by measure.
                         .font(.system(size: 49.0))
                         .frame(width: 31.7, height: 35.7)
+                        // Built-in play↔pause morph (the disappear/appear):
+                        // the replace symbol effect, plus the tap pulse.
+                        .contentTransition(.symbolEffect(.replace))
                         .scaleEffect(pulsePlay ? 0.8 : 1.0)
                         .animation(.spring(response: 0.22, dampingFraction: 0.6), value: pulsePlay)
                 }
@@ -315,7 +318,7 @@ struct NowPlayingView: View {
                         .scaleEffect(pulseNext ? 0.8 : 1.0)
                         .animation(.spring(response: 0.22, dampingFraction: 0.6), value: pulseNext)
                 }
-                .buttonStyle(InstantPressStyle())
+                .buttonStyle(PlayCirclePressStyle())
                 .offset(y: -0.5)
             }
             .foregroundStyle(.white)
