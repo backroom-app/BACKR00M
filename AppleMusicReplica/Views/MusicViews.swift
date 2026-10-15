@@ -1164,7 +1164,8 @@ struct BackendSettingsView: View {
     private var menuHealthSection: some View {
         Section {
             Button("Run menu check now") {
-                MenuHealth.append(tag: "manual")
+                let healed = MenuHealth.healIfStuck()
+                MenuHealth.append(tag: healed ? "manual+healed" : "manual")
                 menuHealthLog = MenuHealth.read()
             }
             if let log = menuHealthLog, !log.isEmpty {
@@ -1302,6 +1303,40 @@ enum MenuHealth {
             " stuckG=\(stuck.count) morph=\(morph) wins\(wins.count)=[\(wins.joined(separator: " "))]"
         if !stuck.isEmpty { line += " [" + stuck.joined(separator: " ") + "]" }
         return line
+    }
+
+    /// Dismiss a wedged context-menu sheet: presented, not mid-transition,
+    /// but with no live view (never finished presenting, never visible).
+    /// A visible menu (view in a window, shown) is never touched. This is
+    /// the self-repair for the dots-tap-during-dismiss race: one wedged
+    /// `_UIContextMenuActionsOnlyViewController` blocks every later menu
+    /// until restart. Returns true when something was healed.
+    @discardableResult
+    static func healIfStuck() -> Bool {
+        guard let window = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene }).first?.keyWindow else { return false }
+        var vc = window.rootViewController
+        var healed = false
+        var depth = 0
+        while let current = vc, depth < 8 {
+            let next = current.presentedViewController
+            let name = String(describing: type(of: current))
+            if name.contains("ContextMenu"),
+               current.transitionCoordinator == nil,
+               !current.isBeingDismissed {
+                let dead: Bool = {
+                    guard let v = current.viewIfLoaded else { return true }
+                    return v.window == nil || v.isHidden || v.alpha < 0.01
+                }()
+                if dead {
+                    current.dismiss(animated: false)
+                    healed = true
+                }
+            }
+            vc = next
+            depth += 1
+        }
+        return healed
     }
 }
 
