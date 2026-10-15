@@ -157,14 +157,14 @@ enum GlassMorph {
     /// owner reported watching it: the box "ends up settling at the final
     /// position with no bounce back". The tail has to span enough SAMPLES to be
     /// seen, and the amplitude has to be big enough to overcome the sheet's own
-    /// remaining descent (at the tail's start the sheet is still ~100pt above
+    /// remaining descent (at the tail's start the sheet is still ~80pt above
     /// the dock). 96pt of throw takes the box's top to ~800 at the peak — well
     /// past the bar's BOTTOM (753), so the surface visibly stretches out from
     /// under the bar as a band at the bottom of the screen and then collapses
     /// back up into it. Anything that only just passes the bar's top (705) is
     /// invisible, because the bar itself covers it.
     static let dismissOvershoot: CGFloat = 96
-    static let dismissOvershootTail: CGFloat = 0.14
+    static let dismissOvershootTail: CGFloat = 0.11
 
     /// ROUND 37 (owner's answer): "to reach the bottom 7/8ths of total screen
     /// height for the top of the background blur/glass".
@@ -236,6 +236,11 @@ enum GlassMorph {
     /// the box never goes past final position at all; the STRETCH below does
     /// all the visible work. The bar keeps its own tiny kick (`barThrow`).
     static let dismissThrow: CGFloat = 0
+    /// Arrival velocity for the native tap-close dip tail
+    /// (`NativeMorphDriver.closeDipTail`), in animation-distances per second
+    /// — bigger throws harder past the bar. The sheet's own release runs
+    /// damping 0.87 (the Apple/Leo value); the glass tail is snappier.
+    static let closeDipVelocity: CGFloat = 3.0
 
     /// The bar rides the glass (owner 129: "the music bar UI doesn't move with
     /// glass"). A fixed-point envelope kept disconnecting the two surfaces
@@ -244,12 +249,15 @@ enum GlassMorph {
     /// together at any amplitude. Peak 24pt at full stretch, zero at both ends.
     /// (132 proved the wire was dead, not the number — controller self-heals
     /// in begin() now.)
-    /// ROUND 46 — pinned. The bar UI no longer rides the settle: even a 10pt
-    /// mid-tail throw parked the glass visibly above the (displaced) bar and
-    /// read as "landed as if the bar were higher up". Endpoints are unchanged
-    /// (the old envelope was zero at both ends anyway); only the mid-flight
-    /// displacement is gone, so the glass lands exactly where the bar rests.
-    static func barThrow(_ p: CGFloat) -> CGFloat { 0 }
+    /// ROUND 48 — full overreach ride. The bar assembly (content + background,
+    /// rigid — no internal shear) moves on the SAME `stretch` curve that
+    /// drives the glass's dip, so the title/buttons sit inside the dipping
+    /// glass instead of floating at the top of it. Damped shares (0.25×,
+    /// 0.3×) were tried: any fraction leaves the content parked while the
+    /// glass plunges, which is exactly the reported "doesn't factor in the
+    /// overreach". Still exactly zero at both ends (envelope), so the bar
+    /// lands precisely at rest; peak ≈38pt.
+    static func barThrow(_ p: CGFloat) -> CGFloat { stretch(p) }
 
     /// Width joins the bounce (owner: "width also bouncing in that animation
     /// style"). Narrows the box a few points in phase with the throw, so the

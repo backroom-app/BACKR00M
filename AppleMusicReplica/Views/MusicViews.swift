@@ -25,6 +25,10 @@ struct LocalAlbumView: View {
     /// frozen on the previous song.
     @State private var playbackError: String?
     @State private var confirmDeleteAlbum = false
+    /// Shown when Delete confirms but no file moved (stale rows, already
+    /// archived, paths gone): previously this dismissed silently and read
+    /// as "delete doesn't do shit" with no signal about which half failed.
+    @State private var deleteNothingFound = false
     @Environment(\.dismiss) private var dismiss
 
     @ObservedObject private var library = MediaLibrary.shared
@@ -127,13 +131,28 @@ struct LocalAlbumView: View {
         // what moves where + destructive confirm + cancel.
         .alert("Are you sure?", isPresented: $confirmDeleteAlbum) {
             Button("Move to Archive", role: .destructive) {
-                LibraryScanner.archiveAlbum(tracks: deletable)
-                Task { await library.refresh() }
+                // Drop the rows from the database FIRST so the album hides
+                // at once (a bare rescan leaves the stale snapshot up, and
+                // streaming fallback keeps playing — "delete didn't work").
+                // The forced scan after reconciles anything left. When
+                // nothing moved, say so instead of vanishing silently.
+                let moved = LibraryScanner.archiveAlbum(tracks: deletable)
+                if moved.isEmpty {
+                    deleteNothingFound = true
+                    return
+                }
+                DatabaseStore.deleteFromDatabase(itemIDs: Set(moved.map(\.id)))
+                Task { await library.refresh(forceScan: true) }
                 dismiss()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Moves all \(deletable.count) downloaded audio file(s) from “\(currentAlbum.title)” to Archive. They stay there until the archive is cleared.")
+        }
+        .alert("Nothing to delete", isPresented: $deleteNothingFound) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("No audio files for this album are on this device — there is nothing to move to Archive.")
         }
         .alert("Couldn't Play", isPresented: Binding(
             get: { playbackError != nil },
@@ -197,7 +216,9 @@ struct LocalAlbumView: View {
         guard let track,
               case .localFile(let fileURL) = track.source,
               (try? LibraryScanner.archiveFile(at: fileURL)) != nil else { return false }
-        Task { await MediaLibrary.shared.refresh() }
+        // Forced: a plain refresh republishes the stale snapshot and returns
+        // without scanning, leaving the row's album visible (and streamable).
+        Task { await MediaLibrary.shared.refresh(forceScan: true) }
         return true
     }
 

@@ -26,6 +26,46 @@ struct LibraryView: View {
     @State private var headerHidden = false
     @State private var barHidden = false
     @State private var albumPendingDeletion: LocalAlbum?
+    /// Mirror of LocalAlbumView's signal: delete confirmed but no file
+    /// moved (see its comment). Needs its own state here, not the item
+    /// binding (which nils on confirm and would swallow the follow-up).
+    @State private var deleteNothingFound = false
+    /// Bool gate over the pending album (SwiftUI has no
+    /// `alert(_:item:actions:message:)` — the item overload takes no
+    /// message, and the message is what matches the clear-archive wording).
+    private var albumDeletePresented: Binding<Bool> {
+        Binding(
+            get: { albumPendingDeletion != nil },
+            set: { if !$0 { albumPendingDeletion = nil } }
+        )
+    }
+
+    private func deleteAlbumActions(for album: LocalAlbum) -> some View {
+        Group {
+            Button("Move to Archive", role: .destructive) {
+                // Same ordering as the album-view delete: database rows go
+                // first (instant hide), forced scan reconciles after. Same
+                // no-op signal when nothing moved.
+                let moved = LibraryScanner.archiveAlbum(tracks: album.tracks)
+                if moved.isEmpty {
+                    deleteNothingFound = true
+                    return
+                }
+                DatabaseStore.deleteFromDatabase(itemIDs: Set(moved.map(\.id)))
+                Task { await library.refresh(forceScan: true) }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    private func deleteAlbumMessage(for album: LocalAlbum) -> Text {
+        let n = album.tracks.filter {
+            if case .localFile(let url) = $0.source,
+               FileManager.default.fileExists(atPath: url.path) { return true }
+            return false
+        }.count
+        return Text("Moves all \(n) downloaded audio file(s) from “\(album.title)” to Archive. They stay there until the archive is cleared.")
+    }
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
     @StateObject private var library = MediaLibrary.shared
@@ -133,20 +173,20 @@ struct LibraryView: View {
                 BackendSettingsView()
             }
             // Same shape as the clear-archive confirmation: "Are you sure?"
-            // + what moves where + destructive confirm + cancel.
-            .alert("Are you sure?", item: $albumPendingDeletion) { album in
-                Button("Move to Archive", role: .destructive) {
-                    LibraryScanner.archiveAlbum(tracks: album.tracks)
-                    Task { await library.refresh() }
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: { album in
-                let n = album.tracks.filter {
-                    if case .localFile(let url) = $0.source,
-                       FileManager.default.fileExists(atPath: url.path) { return true }
-                    return false
-                }.count
-                Text("Moves all \(n) downloaded audio file(s) from “\(album.title)” to Archive. They stay there until the archive is cleared.")
+            // + what moves where + destructive confirm + cancel. Actions and
+            // message live in helpers below: inline closures here pushed the
+            // body past the solver limit (46:25).
+            .alert("Are you sure?", isPresented: albumDeletePresented,
+                   actions: {
+                       if let album = albumPendingDeletion { deleteAlbumActions(for: album) }
+                   },
+                   message: {
+                       if let album = albumPendingDeletion { deleteAlbumMessage(for: album) }
+                   })
+            .alert("Nothing to delete", isPresented: $deleteNothingFound) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("No audio files for this album are on this device — there is nothing to move to Archive.")
             }
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
@@ -476,10 +516,65 @@ struct RadioView: View {
         }
     }
     @ObservedObject private var mod = ModSettings.shared
-    /// Stats bar background: the setting hides it outright; otherwise the
-    /// material rectangle shows at top and fades out once scrolled down.
+    /// Stats bar background. The paged TabView kills the scroll-edge effect
+    /// the other tabs use, so this page draws the bar's OWN standard blur
+    /// instead (visible at top, fading out on scroll, hidden outright by the
+    /// setting) — same behavior, different layer.
     private var statsBarVisibility: Visibility {
         (mod.hideToolbarBackground || toolbarScrolledDown) ? .hidden : .visible
+    }
+    /// Per-page toolbar chrome. The outer paged TabView breaks the
+    /// scroll-edge effect (it keys off the horizontal pager, so an outer bar
+    /// never draws glass and reads solid black) — so each page owns its bar:
+    /// title + trailing buttons + the same hidden/fade treatment the other
+    /// tabs get, driven by that page's own vertical ScrollView.
+    private func statsPage<Page: View>(title: String,
+                                       summary: PlayHistoryStore.StatsSummary,
+                                       @ViewBuilder page: () -> Page) -> some View {
+        page()
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Text(title)
+                        .font(.system(size: 34, weight: .bold))
+                        .foregroundStyle(.white)
+                        .fixedSize()
+                }
+                .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .topBarTrailing) {
+                    statsTrailingButtons(summary)
+                }
+                .sharedBackgroundVisibility(.hidden)
+            }
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .usesToolbarBackgroundSetting(scrolledDown: toolbarScrolledDown)
+    }
+
+    private func statsTrailingButtons(_ summary: PlayHistoryStore.StatsSummary) -> some View {
+        // TWO separate glass circles (owner: share disconnected
+        // from the 3-dots reads better than one fused pill).
+        HStack(spacing: 8) {
+            Button {
+                exportStatsCard(summary)
+            } label: {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .circle)
+            Button { showSettings = true } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .circle)
+        }
     }
 
     var body: some View {
@@ -487,63 +582,17 @@ struct RadioView: View {
         let summary = history.stats(in: window, sortBy: .streams)
         return NavigationStack {
             TabView(selection: $page) {
-                overviewPage(summary)
+                statsPage(title: "Stats", summary: summary) { overviewPage(summary) }
                     .tag(Page.overview)
-                artistsPage(summary)
+                statsPage(title: "Artists", summary: summary) { artistsPage(summary) }
                     .tag(Page.artists)
-                albumsPage(summary)
+                statsPage(title: "Albums", summary: summary) { albumsPage(summary) }
                     .tag(Page.albums)
-                songsPage(summary)
+                statsPage(title: "Songs", summary: summary) { songsPage(summary) }
                     .tag(Page.songs)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .background(Color.black.ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text(pageTitle)
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.white)
-                        .fixedSize()
-                }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .topBarTrailing) {
-                    // TWO separate glass circles (owner: share disconnected
-                    // from the 3-dots reads better than one fused pill).
-                    HStack(spacing: 8) {
-                        Button {
-                            exportStatsCard(summary)
-                        } label: {
-                            Image(systemName: "square.and.arrow.up")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                                .contentShape(Circle())
-                        }
-                        .buttonStyle(.plain)
-                        .glassEffect(.regular.interactive(), in: .circle)
-                        Button { showSettings = true } label: {
-                            Image(systemName: "ellipsis")
-                                .font(.system(size: 17, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                                .contentShape(Circle())
-                        }
-                        .buttonStyle(.plain)
-                        .glassEffect(.regular.interactive(), in: .circle)
-                    }
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
-            // The paged TabView above breaks the scroll-edge effect the other
-            // tabs get their iOS 27 toolbar rectangle from (it keys off the
-            // outer — horizontal — pager, so it never draws and the bar reads
-            // solid black). The rectangle is drawn explicitly instead: a
-            // system material bar, faded out on scroll by the same animated
-            // state the other tabs use, hidden outright by the setting.
-            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
-            .toolbarBackgroundVisibility(statsBarVisibility, for: .navigationBar)
-            .usesToolbarBackgroundSetting(scrolledDown: toolbarScrolledDown)
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
             }
@@ -693,16 +742,6 @@ struct RadioView: View {
     private func presentAddToPlaylist(_ items: [MediaItem]) {
         DispatchQueue.main.async {
             pendingAdd = PendingPlaylistAdd(items: items)
-        }
-    }
-
-    /// Toolbar title follows the page: Stats → Artists → Albums → Songs.
-    private var pageTitle: String {
-        switch page {
-        case .overview: return "Stats"
-        case .artists: return "Artists"
-        case .albums: return "Albums"
-        case .songs: return "Songs"
         }
     }
 
@@ -1811,6 +1850,33 @@ struct SearchView: View {
         }
     }
 
+    /// 3-dot menu for album rows (search + ranked): the row body opens the
+    /// album, so the menu is Add to Library / Download / Share — the same
+    /// catalog-spec strip as song rows. Track fetches happen inside each
+    /// action (user-initiated, infrequent); album rows carry no tracks.
+    private func albumDotsMenu(_ album: OnlineAlbum) -> some View {
+        NativeDotsMenu(
+            hasAlbum: false,
+            onPlay: { openAlbum = album },
+            onGoToAlbum: {},
+            onAddToPlaylist: {},
+            addToLibrary: {
+                Task {
+                    guard let tracks = try? await SearchService.shared.tracks(for: album) else { return }
+                    DatabaseStore.addToLibrary(tracks)
+                }
+            },
+            downloadOffline: {
+                Task {
+                    guard let tracks = try? await SearchService.shared.tracks(for: album) else { return }
+                    await OfflineDownloadManager.shared.downloadBatch(tracks, label: album.title)
+                }
+            },
+            shareItems: { ["\(album.title) — \(album.artistName)"] }
+        )
+        .frame(width: 32, height: 44)
+    }
+
     /// One row of the unified list.
     @ViewBuilder
     private func rowView(_ row: SearchService.SearchRow) -> some View {
@@ -1875,28 +1941,37 @@ struct SearchView: View {
             // of the trace's at the row's trailing edge and level with it, so the
             // correction is +2 px in x and nothing in y — 2/3 pt, which at 3×
             // still lands on a whole pixel.
-            Button { openAlbum = album } label: {
-                featureRow(artworkURL: album.artworkURL,
-                           title: album.title,
-                           subtitle: albumRowSubtitle(album),
-                           isExplicit: album.isExplicit) {
-                    chevron()
+            // Sibling tap zones, never nested (see .song above): the dots sit
+            // beside the open-album button, matching song rows.
+            HStack(spacing: 12) {
+                Button { openAlbum = album } label: {
+                    featureRow(artworkURL: album.artworkURL,
+                               title: album.title,
+                               subtitle: albumRowSubtitle(album),
+                               isExplicit: album.isExplicit) {
+                        chevron()
+                    }
                 }
+                .buttonStyle(.plain)
+                albumDotsMenu(album)
             }
-            .buttonStyle(.plain)
 
         case .ranked(let item) where item.kind == "album":
             // Albums lead somewhere, so they get the chevron whichever surface
             // found them — Apple's ranked list or the album search.
-            Button { openAlbum = catalog.album(for: item) } label: {
-                featureRow(artworkURL: item.artworkURL,
-                           title: item.title,
-                           subtitle: item.subtitle,
-                           isExplicit: item.isExplicit) {
-                    chevron()
+            // Same sibling dots menu as plain album rows.
+            HStack(spacing: 12) {
+                Button { openAlbum = catalog.album(for: item) } label: {
+                    featureRow(artworkURL: item.artworkURL,
+                               title: item.title,
+                               subtitle: item.subtitle,
+                               isExplicit: item.isExplicit) {
+                        chevron()
+                    }
                 }
+                .buttonStyle(.plain)
+                albumDotsMenu(catalog.album(for: item))
             }
-            .buttonStyle(.plain)
 
         case .ranked(let item) where item.kind == "artist":
             // Direct destination link: opens the artist screen. The system

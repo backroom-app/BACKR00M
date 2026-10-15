@@ -244,7 +244,16 @@ import UIKit
         let dip: CGFloat = 32
         let dipped = CGRect(x: rest.minX, y: rest.minY,
                             width: rest.width, height: rest.height + dip)
-        let down = UIViewPropertyAnimator(duration: 0.22, dampingRatio: 0.65) {
+        // The attack inherits arrival velocity (Apple/Leo pattern:
+        // LNPopupController drives its sheet with UISpringTimingParameters,
+        // damping 0.87 on gesture releases — overshoot falls out of the
+        // physics, not out of placed keyframes). `closeDipVelocity` is in
+        // animation-distances per second; bigger = harder throw past the bar.
+        let downParams = UISpringTimingParameters(
+            dampingRatio: 0.65,
+            initialVelocity: CGVector(dx: 0, dy: GlassMorph.closeDipVelocity))
+        let down = UIViewPropertyAnimator(duration: 0.22, timingParameters: downParams)
+        down.addAnimations {
             view.frame = dipped
         }
         down.addCompletion { position in
