@@ -25,9 +25,11 @@ struct LibraryView: View {
     // Opacity-only, all elements share one curve. Layout never changes.
     @State private var headerHidden = false
     @State private var barHidden = false
+    @State private var albumPendingDeletion: LocalAlbum?
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
     @StateObject private var library = MediaLibrary.shared
+    @ObservedObject private var mod = ModSettings.shared
     @Environment(\.scenePhase) private var scenePhase
     // ALBUM MENU: the grid cells get Apple's long-press album menu (play /
     // play next / play last / shuffle / playlist / share), so the view needs
@@ -74,12 +76,18 @@ struct LibraryView: View {
             // system default background (separate circles, fading with content).
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .usesToolbarBackgroundSetting()   // layer 2: the shared glass
+            .usesToolbarBackgroundSetting(scrolledDown: headerHidden)   // layer 2: the shared glass
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
             } action: { _, offset in
                 let hidden = offset > fadeTriggerPts
-                if hidden != headerHidden { headerHidden = hidden }
+                // Animated (not just the chrome above): the title/3-dot
+                // carry their own explicit animation, and this transaction
+                // is what cross-fades the iOS 27 edge effect instead of
+                // popping it.
+                if hidden != headerHidden {
+                    withAnimation(.easeOut(duration: fadeSeconds)) { headerHidden = hidden }
+                }
             }
             .onChange(of: headerHidden) { _, hidden in
                 if hidden {
@@ -123,6 +131,22 @@ struct LibraryView: View {
             }
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
+            }
+            // Same shape as the clear-archive confirmation: "Are you sure?"
+            // + what moves where + destructive confirm + cancel.
+            .alert("Are you sure?", item: $albumPendingDeletion) { album in
+                Button("Move to Archive", role: .destructive) {
+                    LibraryScanner.archiveAlbum(tracks: album.tracks)
+                    Task { await library.refresh() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { album in
+                let n = album.tracks.filter {
+                    if case .localFile(let url) = $0.source,
+                       FileManager.default.fileExists(atPath: url.path) { return true }
+                    return false
+                }.count
+                Text("Moves all \(n) downloaded audio file(s) from “\(album.title)” to Archive. They stay there until the archive is cleared.")
             }
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
@@ -241,7 +265,7 @@ struct LibraryView: View {
             if library.albums.isEmpty {
                 emptyAlbumsHint
             } else {
-                LazyVGrid(columns: gridColumns, spacing: 0) {
+                LazyVGrid(columns: gridColumns, spacing: 12) {
                     ForEach(library.recentAlbums) { album in
                         NavigationLink {
                             LocalAlbumView(album: album)
@@ -255,6 +279,7 @@ struct LibraryView: View {
                     }
                 }
                 .padding(.top, 13.0)
+                .padding(.horizontal, 20.0)
             }
         }
     }
@@ -277,29 +302,52 @@ struct LibraryView: View {
         .padding(.horizontal, 32)
     }
 
+    /// Albums grid density from Settings (2, 3 or 4 columns). Cell width is
+    /// derived from the screen width so tiles exactly fill the grid.
+    private var gridColumnCount: Int { [2, 3, 4].contains(mod.libraryGridColumns) ? mod.libraryGridColumns : 2 }
     private var gridColumns: [GridItem] {
-        [
-            GridItem(.fixed(169), spacing: 12, alignment: .leading),
-            GridItem(.fixed(169), spacing: 12, alignment: .leading),
-        ]
+        Array(
+            repeating: GridItem(.flexible(), spacing: 12, alignment: .leading),
+            count: gridColumnCount
+        )
+    }
+    private var albumCellWidth: CGFloat {
+        let screen = UIScreen.main.bounds.width
+        return (screen - 40.0 - 12.0 * CGFloat(gridColumnCount - 1)) / CGFloat(gridColumnCount)
     }
 
     private func albumCell(_ album: LocalAlbum) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // 4 columns: covers only. 2/3 columns: names scaled proportionately
+        // to the cell (baseline 13pt at the old 169pt tile).
+        let cell = albumCellWidth
+        let showLabels = gridColumnCount != 4
+        let labelScale = cell / 169.0
+        return VStack(alignment: .leading, spacing: 0) {
             // Grid tile: Apple's traced corner is +1pt rounder than the
             // proportional ratio at 169pt (measured 19px vs our 16px on the
             // top-left arc; user: "blue corner radius +1, peaks out behind pink").
-            ArtworkView(url: album.artworkURL, size: 169, cornerRadius: 169 * 0.04 + 1)
-            Text(album.title)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(.white)
-                .lineLimit(1)
+            ArtworkView(url: album.artworkURL, size: cell, cornerRadius: cell * 0.04 + 1)
+            // Album name/artist VStack in an HStack with the trailing
+            // download icon (Library is where download lives — not the
+            // album screen). Three states live in AlbumDownloadIcon.
+            if showLabels {
+                HStack(alignment: .top, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(album.title)
+                            .font(.system(size: 13 * labelScale, weight: .medium))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        Text(album.artistName)
+                            .font(.system(size: 13 * labelScale))
+                            .foregroundStyle(Palette.gridSubtitle)
+                            .lineLimit(1)
+                            .padding(.top, 2)
+                    }
+                    Spacer(minLength: 0)
+                    AlbumDownloadIcon(tracks: album.tracks, label: album.title)
+                }
                 .padding(.top, 7)
-            Text(album.artistName)
-                .font(.system(size: 13))
-                .foregroundStyle(Palette.gridSubtitle)
-                .lineLimit(1)
-                .padding(.top, 2)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 18)
@@ -347,6 +395,17 @@ struct LibraryView: View {
             } label: {
                 Label("Share Album", systemImage: "square.and.arrow.up")
             }
+            // Bottom of the menu, past a divider (mirrors the album view's
+            // header 3-dot menu): moves this album's local files to Archive.
+            // Streaming-only albums get no entry.
+            if LibraryScanner.albumHasLocalFiles(album.tracks) {
+                Divider()
+                Button(role: .destructive) {
+                    albumPendingDeletion = album
+                } label: {
+                    Label("Delete Album", systemImage: "trash")
+                }
+            }
         }
     }
 
@@ -371,7 +430,7 @@ struct LibraryView: View {
     }
 }
 
-// MARK: - Home / Radio stay empty placeholders (per requirement)
+// MARK: - Home / stats.fm (RadioView hosts the in-app stats.fm Listening Stats dashboard)
 
 struct HomeView: View {
     var body: some View {
@@ -384,34 +443,687 @@ struct HomeView: View {
 
 struct RadioView: View {
     @State private var showSettings = false
+    @ObservedObject private var history = PlayHistoryStore.shared
+    @ObservedObject private var library = MediaLibrary.shared
+    /// Swipeable pages: totals + recent first, then artists / albums / songs.
+    private enum Page: String, CaseIterable, Hashable {
+        case overview, artists, albums, songs
+    }
+    /// The List ↔ Grid switcher on the ranked pages — the same plain
+    /// segmented control the search scope switcher uses.
+    private enum PageLayout: String, CaseIterable, Identifiable {
+        case list = "List"
+        case grid = "Grid"
+
+        var id: String { rawValue }
+    }
+
+    @State private var page: Page = .overview
+    @State private var window: PlayHistoryStore.StatsWindow = .months1
+    @State private var artistsLayout: PageLayout = .grid
+    @State private var albumsLayout: PageLayout = .grid
+    @State private var songsLayout: PageLayout = .list
+    @State private var pendingAdd: PendingPlaylistAdd?
+    @State private var goToAlbum: LocalAlbum?
+    @State private var showGoToAlbum = false
+    /// iOS 27 toolbar background fade, shared by all four pages (only the
+    /// visible page scrolls, so one state is enough). Set from each page's
+    /// ScrollView geometry; animated so the edge effect cross-fades.
+    @State private var toolbarScrolledDown = false
+    private func setToolbarScrolled(_ down: Bool) {
+        if down != toolbarScrolledDown {
+            withAnimation(.easeOut(duration: 0.15)) { toolbarScrolledDown = down }
+        }
+    }
+    @ObservedObject private var mod = ModSettings.shared
+    /// Stats bar background: the setting hides it outright; otherwise the
+    /// material rectangle shows at top and fades out once scrolled down.
+    private var statsBarVisibility: Visibility {
+        (mod.hideToolbarBackground || toolbarScrolledDown) ? .hidden : .visible
+    }
 
     var body: some View {
-        NavigationStack {
-            Color.black.ignoresSafeArea()
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Text("Radio")
-                            .font(.system(size: 34, weight: .bold))
-                            .foregroundStyle(.white)
-                            .fixedSize()
-                    }
-                    .sharedBackgroundVisibility(.hidden)
-                    ToolbarItem(placement: .topBarTrailing) {
+        // Ranked pages always order by scrobbles (most-played first).
+        let summary = history.stats(in: window, sortBy: .streams)
+        return NavigationStack {
+            TabView(selection: $page) {
+                overviewPage(summary)
+                    .tag(Page.overview)
+                artistsPage(summary)
+                    .tag(Page.artists)
+                albumsPage(summary)
+                    .tag(Page.albums)
+                songsPage(summary)
+                    .tag(Page.songs)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .background(Color.black.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Text(pageTitle)
+                        .font(.system(size: 34, weight: .bold))
+                        .foregroundStyle(.white)
+                        .fixedSize()
+                }
+                .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .topBarTrailing) {
+                    // TWO separate glass circles (owner: share disconnected
+                    // from the 3-dots reads better than one fused pill).
+                    HStack(spacing: 8) {
+                        Button {
+                            exportStatsCard(summary)
+                        } label: {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .glassEffect(.regular.interactive(), in: .circle)
                         Button { showSettings = true } label: {
                             Image(systemName: "ellipsis")
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Circle())
                         }
-                        .circularEllipsisChrome()
+                        .buttonStyle(.plain)
+                        .glassEffect(.regular.interactive(), in: .circle)
                     }
-                    // Circular chrome is drawn by us now, so the system
-                    // shared (pill) background must not draw as well.
-                    .sharedBackgroundVisibility(.hidden)
                 }
-                .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-                .usesToolbarBackgroundSetting()
-                .sheet(isPresented: $showSettings) {
-                    BackendSettingsView()
+                .sharedBackgroundVisibility(.hidden)
+            }
+            // The paged TabView above breaks the scroll-edge effect the other
+            // tabs get their iOS 27 toolbar rectangle from (it keys off the
+            // outer — horizontal — pager, so it never draws and the bar reads
+            // solid black). The rectangle is drawn explicitly instead: a
+            // system material bar, faded out on scroll by the same animated
+            // state the other tabs use, hidden outright by the setting.
+            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+            .toolbarBackgroundVisibility(statsBarVisibility, for: .navigationBar)
+            .usesToolbarBackgroundSetting(scrolledDown: toolbarScrolledDown)
+            .sheet(item: $pendingAdd) { add in
+                AddToPlaylistSheet(items: add.items)
+            }
+            .navigationDestination(isPresented: $showGoToAlbum) {
+                if let album = goToAlbum {
+                    LocalAlbumView(album: album)
                 }
+            }
+            .navigationDestination(for: String.self) { artistName in
+                LocalArtistCatalogView(artistName: artistName)
+            }
         }
+    }
+
+    /// The period switcher trailing each ranked page's layout control: a
+    /// compact pill showing the current range (7D…All) whose menu lists all
+    /// six ranges with a checkmark on the active one.
+    private var periodMenu: some View {
+        Menu {
+            Picker("Period", selection: $window) {
+                ForEach(PlayHistoryStore.StatsWindow.allCases) { option in
+                    Text(option.rawValue).tag(option)
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(window.shortLabel)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.white.opacity(0.07))
+            )
+        }
+    }
+
+    /// Ranked-page header: the two headline numbers (Scrobbles + the page's
+    /// unit) above a row with the List/Grid segmented control and the
+    /// period menu trailing it.
+    private func rankedHeader(scrobbles: Int,
+                              unitCount: Int,
+                              unitName: String,
+                              layout: Binding<PageLayout>) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 28) {
+                headerStat(value: "\(scrobbles)", label: "Scrobbles")
+                headerStat(value: "\(unitCount)", label: unitName)
+            }
+            HStack(spacing: 10) {
+                Picker("Layout", selection: layout) {
+                    ForEach(PageLayout.allCases) { option in
+                        Text(option.rawValue).tag(option)
+                    }
+                }
+                .pickerStyle(.segmented)
+                periodMenu
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private func headerStat(value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(.system(size: 22, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(label)
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+    }
+
+    /// Search's row chevron, local copy — `chevron()` itself is private to
+    /// SearchView.
+    private func statsChevron() -> some View {
+        Image(systemName: "chevron.right")
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(Color(white: 0.50))
+    }
+
+    /// Search's "Song · Artist" subtitle wording, local copy for the same
+    /// reason.
+    private func songSubtitle(_ track: MediaItem) -> String {
+        track.artistName.isEmpty ? "Song" : "Song · \(track.artistName)"
+    }
+
+    /// "35 mins ago" / "3 hours ago" / "13 Oct 5:14 PM" — relative while
+    /// it is fresh, then a yearless stamp.
+    private func relativePlayedString(_ date: Date) -> String {
+        let minutes = max(0, Int(Date().timeIntervalSince(date) / 60))
+        if minutes < 1 { return "Just now" }
+        if minutes < 60 {
+            return minutes == 1 ? "1 min ago" : "\(minutes) mins ago"
+        }
+        let hours = minutes / 60
+        if hours < 24 {
+            return hours == 1 ? "1 hour ago" : "\(hours) hours ago"
+        }
+        let formatter = DateFormatter()
+        formatter.dateFormat = "d MMM h:mm a"
+        return formatter.string(from: date)
+    }
+
+    /// The local album a history/cached track belongs to, if it is still in
+    /// the library — drives the dots menu's Go to Album item.
+    private func localAlbumTitled(_ title: String?) -> LocalAlbum? {
+        guard let title, !title.isEmpty else { return nil }
+        return library.albums.first {
+            $0.title.caseInsensitiveCompare(title) == .orderedSame
+        }
+    }
+
+    /// The shared white 3-dot menu from search rows (play / go to album /
+    /// add to playlist), trailing every stats song row.
+    private func trackDotsMenu(_ track: MediaItem) -> some View {
+        NativeDotsMenu(
+            hasAlbum: localAlbumTitled(track.albumTitle) != nil,
+            onPlay: {
+                Task { try? await MusicBackend.shared.player.play(track, queue: [track]) }
+            },
+            onGoToAlbum: {
+                if let album = localAlbumTitled(track.albumTitle) {
+                    goToAlbum = album
+                    showGoToAlbum = true
+                }
+            },
+            onAddToPlaylist: { presentAddToPlaylist([track]) }
+        )
+        // Same fixed cell as search rows (32×44): the representable has
+        // no intrinsic size, so without this the dots collapse and the
+        // played time/count sits at the edge with no trailing menu.
+        .frame(width: 32, height: 44)
+    }
+
+    /// Same deferred presentation SearchView uses — presenting a sheet from
+    /// inside a menu action on the same tick gets cancelled by the menu's
+    /// own dismissal.
+    private func presentAddToPlaylist(_ items: [MediaItem]) {
+        DispatchQueue.main.async {
+            pendingAdd = PendingPlaylistAdd(items: items)
+        }
+    }
+
+    /// Toolbar title follows the page: Stats → Artists → Albums → Songs.
+    private var pageTitle: String {
+        switch page {
+        case .overview: return "Stats"
+        case .artists: return "Artists"
+        case .albums: return "Albums"
+        case .songs: return "Songs"
+        }
+    }
+
+    /// stats.fm linkage = a stored Last.fm session.
+    private var isStatsAccountLinked: Bool {
+        LastFMClient.storedSession() != nil
+    }
+
+    /// Page 1: the four totals, then every recently played song
+    /// newest-first in the search-row format.
+    private func overviewPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 22) {
+                overviewHeader(summary)
+                    // Toolbar fade probe: any view inside the page's
+                    // ScrollView observes it — only this page scrolls.
+                    .onScrollGeometryChange(for: CGFloat.self) {
+                        $0.contentOffset.y + $0.contentInsets.top
+                    } action: { _, offset in setToolbarScrolled(offset > 4) }
+                recentPlays
+                // The only footer in the tab: on the main page, only
+                // until a stats.fm account is linked.
+                if !isStatsAccountLinked {
+                    Text("Please connect a stats.fm account to start collecting your stats")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 40)
+                }
+            }
+            .padding(.top, 8)
+            .padding(.bottom, 60)
+        }
+    }
+
+    /// Page 1 totals in the ranked pages' compact header language — all
+    /// four in one row.
+    private func overviewHeader(_ summary: PlayHistoryStore.StatsSummary) -> some View {
+        HStack(spacing: 12) {
+            headerStat(value: "\(summary.totalStreams)", label: "Scrobbles")
+                .frame(maxWidth: .infinity, alignment: .leading)
+            headerStat(value: "\(summary.uniqueArtists)", label: "Artists")
+                .frame(maxWidth: .infinity, alignment: .leading)
+            headerStat(value: "\(summary.uniqueAlbums)", label: "Albums")
+                .frame(maxWidth: .infinity, alignment: .leading)
+            headerStat(value: "\(summary.uniqueSongs)", label: "Tracks")
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 20)
+    }
+
+
+
+    /// Page 2: artists ordered by scrobbles — the library-style grid by
+    /// default, list on the switcher.
+    @ViewBuilder
+    private func artistsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 14) {
+                rankedHeader(scrobbles: summary.totalStreams,
+                             unitCount: summary.uniqueArtists,
+                             unitName: "Artists",
+                             layout: $artistsLayout)
+                    .onScrollGeometryChange(for: CGFloat.self) {
+                        $0.contentOffset.y + $0.contentInsets.top
+                    } action: { _, offset in setToolbarScrolled(offset > 4) }
+                if summary.topArtists.isEmpty {
+                    emptyHint("Listen to songs to see your top artists.")
+                } else if artistsLayout == .grid {
+                    artistsGrid(top: summary.topArtists)
+                } else {
+                    artistsList(top: summary.topArtists)
+                }
+            }
+            .padding(.top, 8)
+            .padding(.bottom, 60)
+        }
+    }
+
+    private func artistsGrid(top: [PlayHistoryStore.ArtistStats]) -> some View {
+        let cell = (UIScreen.main.bounds.width - 64) / 3
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
+        return LazyVGrid(columns: columns, spacing: 16) {
+            ForEach(Array(top.prefix(60))) { artist in
+                NavigationLink(value: artist.artistName) {
+                    VStack(spacing: 6) {
+                        ArtworkView(url: artist.artworkURL, size: cell, circular: true)
+                        Text(artist.artistName)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .frame(width: cell)
+                        Text("\(artist.playCount) scrobbles")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .frame(width: cell)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private func artistsList(top: [PlayHistoryStore.ArtistStats]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(top.prefix(60))) { artist in
+                NavigationLink(value: artist.artistName) {
+                    HStack(spacing: 12) {
+                        ArtworkView(url: artist.artworkURL, size: 56, circular: true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(artist.artistName)
+                                .font(.system(size: 15.0))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            Text("\(artist.playCount) scrobbles · \(artist.minutes) min")
+                                .font(.system(size: 12.6))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 8)
+                        statsChevron()
+                    }
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 20)
+            }
+        }
+    }
+    /// Page 3: identical treatment for albums (grid by default).
+    @ViewBuilder
+    private func albumsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 14) {
+                rankedHeader(scrobbles: summary.totalStreams,
+                             unitCount: summary.uniqueAlbums,
+                             unitName: "Albums",
+                             layout: $albumsLayout)
+                    .onScrollGeometryChange(for: CGFloat.self) {
+                        $0.contentOffset.y + $0.contentInsets.top
+                    } action: { _, offset in setToolbarScrolled(offset > 4) }
+                if summary.topAlbums.isEmpty {
+                    emptyHint("Your most-played albums will rank here.")
+                } else if albumsLayout == .grid {
+                    albumsGrid(top: summary.topAlbums)
+                } else {
+                    albumsList(top: summary.topAlbums)
+                }
+            }
+            .padding(.top, 8)
+            .padding(.bottom, 60)
+        }
+    }
+
+    private func albumsGrid(top: [PlayHistoryStore.AlbumStats]) -> some View {
+        let cell = (UIScreen.main.bounds.width - 64) / 3
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
+        return LazyVGrid(columns: columns, spacing: 16) {
+            ForEach(Array(top.prefix(60))) { stat in
+                Group {
+                    if let matched = localAlbumTitled(stat.albumTitle) {
+                        NavigationLink {
+                            LocalAlbumView(album: matched)
+                        } label: {
+                            albumGridTile(stat: stat, cell: cell)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        albumGridTile(stat: stat, cell: cell)
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private func albumGridTile(stat: PlayHistoryStore.AlbumStats, cell: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ArtworkView(url: stat.artworkURL, size: cell, cornerRadius: cell * 0.04 + 1)
+            Text(stat.albumTitle)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .padding(.top, 6)
+            Text("\(stat.playCount) scrobbles")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func albumsList(top: [PlayHistoryStore.AlbumStats]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(top.prefix(60))) { stat in
+                Group {
+                    if let matched = localAlbumTitled(stat.albumTitle) {
+                        NavigationLink {
+                            LocalAlbumView(album: matched)
+                        } label: {
+                            albumListRow(stat: stat, linked: true)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        albumListRow(stat: stat, linked: false)
+                    }
+                }
+                .padding(.horizontal, 20)
+            }
+        }
+    }
+
+    private func albumListRow(stat: PlayHistoryStore.AlbumStats, linked: Bool) -> some View {
+        HStack(spacing: 12) {
+            ArtworkView(url: stat.artworkURL, size: 56)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(stat.albumTitle)
+                    .font(.system(size: 15.0))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text(stat.artistName.isEmpty ? "Album" : "Album · \(stat.artistName)")
+                    .font(.system(size: 12.6))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            Text("\(stat.playCount) scrobbles")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+            if linked { statsChevron() }
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+    }
+
+    /// Page 4: identical treatment for songs — but the list first.
+    @ViewBuilder
+    private func songsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 14) {
+                rankedHeader(scrobbles: summary.totalStreams,
+                             unitCount: summary.uniqueSongs,
+                             unitName: "Tracks",
+                             layout: $songsLayout)
+                    .onScrollGeometryChange(for: CGFloat.self) {
+                        $0.contentOffset.y + $0.contentInsets.top
+                    } action: { _, offset in setToolbarScrolled(offset > 4) }
+                if summary.topSongs.isEmpty {
+                    emptyHint("Your most-played tracks will rank here.")
+                } else if songsLayout == .grid {
+                    songsGrid(top: summary.topSongs)
+                } else {
+                    songsList(top: summary.topSongs)
+                }
+            }
+            .padding(.top, 8)
+            .padding(.bottom, 60)
+        }
+    }
+
+    private func songsList(top: [PlayHistoryStore.SongStats]) -> some View {
+        let queue = Array(top.prefix(50)).map(\.track)
+        return VStack(spacing: 0) {
+            ForEach(Array(top.prefix(50))) { row in
+                HStack(spacing: 12) {
+                    Button {
+                        Task { try? await MusicBackend.shared.player.play(row.track, queue: queue) }
+                    } label: {
+                        HStack(spacing: 12) {
+                            ArtworkView(url: row.track.artworkURL, size: 56)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(row.track.title)
+                                    .font(.system(size: 15.0))
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                                Text(songSubtitle(row.track))
+                                    .font(.system(size: 12.6))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 8)
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text("\(row.playCount)x")
+                                    .font(.system(size: 13, weight: .bold))
+                                    .foregroundStyle(.white)
+                                Text("\(row.minutes) min")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    trackDotsMenu(row.track)
+                }
+                .padding(.vertical, 10)
+                .padding(.horizontal, 20)
+            }
+        }
+    }
+
+    private func songsGrid(top: [PlayHistoryStore.SongStats]) -> some View {
+        let cell = (UIScreen.main.bounds.width - 64) / 3
+        let queue = Array(top.prefix(60)).map(\.track)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
+        return LazyVGrid(columns: columns, spacing: 16) {
+            ForEach(Array(top.prefix(60))) { row in
+                Button {
+                    Task { try? await MusicBackend.shared.player.play(row.track, queue: queue) }
+                } label: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ArtworkView(url: row.track.artworkURL, size: cell, cornerRadius: cell * 0.04 + 1)
+                        Text(row.track.title)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .padding(.top, 6)
+                        Text("\(row.playCount) scrobbles")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+
+
+
+
+
+
+    /// Newest-first recent plays under the overview totals — the search-row
+    /// format (56 art, 15.0/12.6 texts, white dots), with the played time
+    /// trailing ahead of the dots.
+    private var recentPlays: some View {
+        let recent = Array(history.entries.prefix(50))
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Recently Played")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 20)
+
+            if recent.isEmpty {
+                emptyHint("Songs you play will show up here.")
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(recent) { entry in
+                        recentRow(entry)
+                    }
+                }
+            }
+        }
+    }
+
+    private func recentRow(_ entry: PlayHistoryEntry) -> some View {
+        HStack(spacing: 12) {
+            Button {
+                Task { try? await MusicBackend.shared.player.play(entry.item, queue: [entry.item]) }
+            } label: {
+                HStack(spacing: 12) {
+                    ArtworkView(url: entry.item.artworkURL, size: 56)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(entry.item.title)
+                            .font(.system(size: 15.0))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        Text(songSubtitle(entry.item))
+                            .font(.system(size: 12.6))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 8)
+                    Text(relativePlayedString(entry.playedAt))
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            trackDotsMenu(entry.item)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 20)
+    }
+
+
+    private func emptyHint(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 13))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 20)
+    }
+
+    private func exportStatsCard(_ summary: PlayHistoryStore.StatsSummary) {
+        let topArtistsText = summary.topArtists.prefix(5).enumerated()
+            .map { "\($0.offset + 1). \($0.element.artistName) (\($0.element.minutes)m / \($0.element.playCount)x)" }
+            .joined(separator: "\n")
+        let topSongsText = summary.topSongs.prefix(5).enumerated()
+            .map { "\($0.offset + 1). \($0.element.track.title) — \($0.element.track.artistName) (\($0.element.playCount)x)" }
+            .joined(separator: "\n")
+        let card = """
+        📊 Listening Stats (\(window.rawValue))
+        • \(summary.totalMinutes) minutes (\(summary.totalStreams) streams)
+        • \(summary.uniqueSongs) songs · \(summary.uniqueArtists) artists · \(summary.streakDays)d-day streak
+
+        Top Artists:
+        \(topArtistsText.isEmpty ? "—" : topArtistsText)
+
+        Top Songs:
+        \(topSongsText.isEmpty ? "—" : topSongsText)
+        """
+        ShareKit.present([card])
     }
 }
 
@@ -475,6 +1187,7 @@ struct NativeDotsMenu: UIViewRepresentable {
     /// [Add to Library | Share] inline strip at top, then Go to Album —
     /// replacing the legacy Play-first menu (the row body already plays).
     var addToLibrary: (() -> Void)? = nil
+    var downloadOffline: (() -> Void)? = nil
     var shareItems: (() -> [any Sendable])? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -498,16 +1211,27 @@ struct NativeDotsMenu: UIViewRepresentable {
         // a .displayInline section is how UIKit renders the horizontal strip
         // Apple's own menus use — then Go to Album.
         if let addToLibrary, let shareItems {
+            var inlineChildren: [UIMenuElement] = [
+                UIAction(title: "Add to Library",
+                         image: UIImage(systemName: "plus.square")) { _ in
+                    addToLibrary()
+                }
+            ]
+            if let downloadOffline {
+                inlineChildren.append(
+                    UIAction(title: "Download Offline",
+                             image: UIImage(systemName: "arrow.down.circle")) { _ in
+                        downloadOffline()
+                    }
+                )
+            }
+            inlineChildren.append(
+                UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up")) { _ in
+                    ShareKit.present(shareItems())
+                }
+            )
             var children: [UIMenuElement] = [
-                UIMenu(options: .displayInline, children: [
-                    UIAction(title: "Add to Library",
-                             image: UIImage(systemName: "plus.square")) { _ in
-                        addToLibrary()
-                    },
-                    UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up")) { _ in
-                        ShareKit.present(shareItems())
-                    },
-                ])
+                UIMenu(options: .displayInline, children: inlineChildren)
             ]
             if hasAlbum {
                 children.append(
@@ -709,11 +1433,13 @@ struct SearchView: View {
             // with a field that is actually interactive.
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .searchable(text: $query,
-                        // `.automatic`: the field starts docked at the top of
-                        // the content and pins itself to the top edge once the
-                        // results scroll under it, the way Apple's does.
-                        // `.always` would hold it pinned from the first frame.
-                        placement: .navigationBarDrawer(displayMode: .automatic),
+                        // Pinned from the first frame, exactly like the
+                        // artist tracker's field
+                        // (`.navigationBarDrawer(displayMode: .always)`):
+                        // `.automatic` docked into the content and scrolled
+                        // the field away with the results, which is why the
+                        // field kept hiding on scroll down.
+                        placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "Search your library and online")
             // No `isPresented`, no `.searchFocused` — SwiftUI owns the field's
             // focus, so tapping it focuses it and a stale binding can't
@@ -1121,6 +1847,7 @@ struct SearchView: View {
                         onGoToAlbum: { openAlbum = dotsAlbum },
                         onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) },
                         addToLibrary: { DatabaseStore.addToLibrary([song]) },
+                        downloadOffline: { Task { await OfflineDownloadManager.shared.download(song) } },
                         shareItems: { ShareKit.items(for: song) }
                     )
                     .frame(width: 32, height: 44)
@@ -1131,6 +1858,7 @@ struct SearchView: View {
                         onGoToAlbum: {},
                         onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) },
                         addToLibrary: { DatabaseStore.addToLibrary([song]) },
+                        downloadOffline: { Task { await OfflineDownloadManager.shared.download(song) } },
                         shareItems: { ShareKit.items(for: song) }
                     )
                     .frame(width: 32, height: 44)

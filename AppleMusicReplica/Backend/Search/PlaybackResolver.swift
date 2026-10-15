@@ -29,19 +29,12 @@ final class PlaybackResolver {
     /// realistic queue-hopping session; an evicted track merely re-resolves
     /// on its next play (one module search), which is what a fresh launch
     /// pays anyway.
-    private var cache: [String: MediaItem] = [:]
-    /// Insertion order, oldest first, for `cache` eviction.
-    private var cacheOrder: [String] = []
-    /// Entry bound for `cache` (see its doc comment for the rationale).
-    private let cacheLimit = 400
+    private var cache = LRUCache<String, MediaItem>(limit: 400)
 
-    /// Insert/refresh a resolution, evicting the oldest entry past the bound.
+    /// Insert/refresh a resolution, evicting the least-recently-used entry
+    /// past the bound.
     private func cacheResolved(_ resolved: MediaItem, for id: String) {
-        if cache.index(forKey: id) == nil { cacheOrder.append(id) }
-        cache.updateValue(resolved, forKey: id)
-        while cacheOrder.count > cacheLimit {
-            cache.removeValue(forKey: cacheOrder.removeFirst())
-        }
+        cache.set(resolved, for: id)
     }
     private let engine = ModuleEngine.shared
     private let registry = ModuleRegistry.shared
@@ -72,7 +65,7 @@ final class PlaybackResolver {
             break
         }
 
-        if let cached = cache[item.id] { return cached }
+        if let cached = cache.value(for: item.id) { return cached }
 
         registry.warmUp()
         guard playbackModule() != nil else { throw ResolveError.noSource }
@@ -247,7 +240,6 @@ final class PlaybackResolver {
 
     func clearCache() {
         cache.removeAll()
-        cacheOrder.removeAll()
     }
 
     // MARK: - Module choice

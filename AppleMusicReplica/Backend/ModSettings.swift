@@ -19,6 +19,10 @@ final class ModSettings: ObservableObject {
         static let nativeMorph = "AMRModNativeMorph"
         static let hideToolbarBackground = "AMRHideToolbarBackground"
         static let connectedSearchTab = "AMRConnectedSearchTab"
+        static let loudnessNormalization = "AMRModLoudnessNormalization"
+        static let waveformScrubber = "AMRModWaveformScrubber"
+        static let downloadLatestVersion = "AMRModDownloadLatestVersion"
+        static let libraryGridColumns = "AMRModLibraryGridColumns"
     }
 
     /// Current lyric line as lock-screen animated artwork.
@@ -74,6 +78,39 @@ final class ModSettings: ObservableObject {
             relaunchForTabRoleChange()
         }
     }
+    /// Balances volume between quiet demos/leaks and loud commercial masters
+    /// using AudioEnvelope's active broadband RMS + AVPlayerItem.audioMix.
+    @Published var loudnessNormalization: Bool {
+        didSet { defaults.set(loudnessNormalization, forKey: Key.loudnessNormalization) }
+    }
+    /// Replaces the capsule scrub bar in Now Playing with an interactive
+    /// AudioEnvelope waveform scrubber sharing identical geometry and drag behavior.
+    @Published var waveformScrubber: Bool {
+        didSet { defaults.set(waveformScrubber, forKey: Key.waveformScrubber) }
+    }
+    /// Era downloads keep only the newest take of each song: tracks whose
+    /// sanitized titles match are grouped and only the highest `[v#]` is
+    /// kept, so `[v7]` wins over `[v5]`. Default ON.
+    @Published var downloadLatestVersion: Bool {
+        didSet { defaults.set(downloadLatestVersion, forKey: Key.downloadLatestVersion) }
+    }
+    /// Library albums grid: 2 columns (default, roomy tiles with names),
+    /// 3 columns (shrunken names under each cover) or 4 columns (covers
+    /// only). Anything else snaps to 2. Default 2.
+    @Published var libraryGridColumns: Int {
+        didSet {
+            let clamped = [2, 3, 4].contains(libraryGridColumns) ? libraryGridColumns : 2
+            if clamped != libraryGridColumns {
+                libraryGridColumns = clamped
+                return
+            }
+            defaults.set(clamped, forKey: Key.libraryGridColumns)
+        }
+    }
+
+    /// `bool(forKey:)` can't tell "unset" from "off" — this setting
+    /// defaults ON, so an explicit has-at flag seeds it on first launch.
+    private static let downloadLatestVersionSeeded = "AMRModDownloadLatestVersionSeeded"
 
     /// Quit, so the next launch builds the tab bar the way the setting asks.
     /// Used ONLY where the OS gives no live alternative: `Tab(role:)` is fixed
@@ -115,6 +152,17 @@ final class ModSettings: ObservableObject {
         // which also defaults off but for a different reason.)
         hideToolbarBackground = defaults.bool(forKey: Key.hideToolbarBackground)
         connectedSearchTab = defaults.bool(forKey: Key.connectedSearchTab)
+        loudnessNormalization = defaults.bool(forKey: Key.loudnessNormalization)
+        waveformScrubber = defaults.bool(forKey: Key.waveformScrubber)
+        if !defaults.bool(forKey: Self.downloadLatestVersionSeeded) {
+            defaults.set(true, forKey: Key.downloadLatestVersion)
+            defaults.set(true, forKey: Self.downloadLatestVersionSeeded)
+        }
+        downloadLatestVersion = defaults.bool(forKey: Key.downloadLatestVersion)
+        let savedColumns = defaults.integer(forKey: Key.libraryGridColumns)
+        // Unset (0) or anything outside 2/3/4 snaps to the 2-column
+        // default; a previously saved 3 or 4 is kept as-is.
+        libraryGridColumns = [2, 3, 4].contains(savedColumns) ? savedColumns : 2
         pinnedArtworkTrack = defaults.data(forKey: Key.pinnedArtworkTrack)
             .flatMap { try? JSONDecoder().decode(MediaItem.self, from: $0) }
     }

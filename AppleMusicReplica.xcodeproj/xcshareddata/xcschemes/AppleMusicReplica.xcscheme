@@ -35,6 +35,20 @@
                ReferencedContainer = "container:AppleMusicReplica.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "88D838294B7098CDAF5C63DB"
+               BuildableName = "MenuLabUITests.xctest"
+               BlueprintName = "MenuLabUITests"
+               ReferencedContainer = "container:AppleMusicReplica.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -61,6 +75,17 @@
                BlueprintIdentifier = "4CD419FBBBF50155D963F2F0"
                BuildableName = "AppleMusicReplicaTests.xctest"
                BlueprintName = "AppleMusicReplicaTests"
+               ReferencedContainer = "container:AppleMusicReplica.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "88D838294B7098CDAF5C63DB"
+               BuildableName = "MenuLabUITests.xctest"
+               BlueprintName = "MenuLabUITests"
                ReferencedContainer = "container:AppleMusicReplica.xcodeproj">
             </BuildableReference>
          </TestableReference>

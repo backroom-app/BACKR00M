@@ -141,8 +141,14 @@ struct AppleMusicReplicaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .preferredColorScheme(.dark)
+            // Menu-slider rendering lab for the MenuLabUITests suite (see
+            // MenuLabView). Release-safe: inert without the argument.
+            if ProcessInfo.processInfo.arguments.contains("-AMR-menu-lab") {
+                MenuLabView()
+            } else {
+                ContentView()
+                    .preferredColorScheme(.dark)
+            }
         }
     }
 }

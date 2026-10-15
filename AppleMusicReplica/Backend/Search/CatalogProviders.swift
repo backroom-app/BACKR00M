@@ -48,6 +48,8 @@ struct ITunesProvider: SearchProvider {
             to: "1400x1400"
         )
 
+        // NOTE: iTunes payloads carry no ISRC (verified live) — those rows
+        // resolve it via the Deezer fallback in LyricsService.
         return MediaItem.catalog(
             provider: .itunes,
             trackID: String(trackID),
@@ -955,7 +957,7 @@ struct DeezerProvider: SearchProvider {
             let artwork = (album?.string("cover_xl") ?? album?.string("cover_big"))
                 .flatMap(URL.init(string:))
 
-            return MediaItem.catalog(
+            var item = MediaItem.catalog(
                 provider: id,
                 trackID: String(trackID),
                 title: title,
@@ -965,6 +967,10 @@ struct DeezerProvider: SearchProvider {
                 artworkURL: artwork,
                 streamURL: streamURL
             )
+            // Deezer search entries carry the ISRC; the album-tracks
+            // listing does not (covered by the iTunes fallback resolver).
+            item.isrc = entry.string("isrc")
+            return item
         }
     }
 
