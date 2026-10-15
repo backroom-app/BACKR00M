@@ -34,6 +34,78 @@ struct MediaItem: Identifiable, Hashable, Sendable, Codable {
     /// Content advisory from the catalog (`trackExplicitness == "explicit"`).
     /// Draws the E badge on artist Top Songs; false everywhere unmapped.
     var isExplicit: Bool = false
+    /// ISRC (International Standard Recording Code) — one per recording, so
+    /// it names the exact take where title+artist only names the song. Feeds
+    /// the BiniLyrics fast path (`lrc.red/s/{ISRC}.ttml`), which files Apple
+    /// Music's own word-timed TTML under the ISRC with no search involved.
+    /// Captured from Deezer payloads (iTunes carries none, verified live),
+    /// resolved via Deezer search otherwise. Nil for old rows.
+    var isrc: String? = nil
+
+    /// Memberwise init (re-declared because the custom `init(from:)` below
+    /// suppresses the synthesized one; every existing call site uses this).
+    init(
+        id: String,
+        title: String,
+        artistName: String,
+        albumTitle: String?,
+        albumArtistName: String?,
+        duration: TimeInterval?,
+        artworkURL: URL?,
+        source: TrackSource,
+        discNumber: Int? = nil,
+        trackNumber: Int? = nil,
+        genre: String? = nil,
+        year: Int? = nil,
+        dateAdded: Date? = nil,
+        isExplicit: Bool = false,
+        isrc: String? = nil
+    ) {
+        self.id = id
+        self.title = title
+        self.artistName = artistName
+        self.albumTitle = albumTitle
+        self.albumArtistName = albumArtistName
+        self.duration = duration
+        self.artworkURL = artworkURL
+        self.source = source
+        self.discNumber = discNumber
+        self.trackNumber = trackNumber
+        self.genre = genre
+        self.year = year
+        self.dateAdded = dateAdded
+        self.isExplicit = isExplicit
+        self.isrc = isrc
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, artistName, albumTitle, albumArtistName, duration,
+             artworkURL, source, discNumber, trackNumber, genre, year,
+             dateAdded, isExplicit, isrc
+    }
+
+    /// Custom decoding ONLY because `isrc` postdates persisted rows: the
+    /// synthesized decoder throws on a missing key, which would fail the
+    /// whole library file (and `loadEntries` falls back to empty). Every
+    /// other field decodes exactly as synthesized would.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        artistName = try c.decode(String.self, forKey: .artistName)
+        albumTitle = try c.decodeIfPresent(String.self, forKey: .albumTitle)
+        albumArtistName = try c.decodeIfPresent(String.self, forKey: .albumArtistName)
+        duration = try c.decodeIfPresent(TimeInterval.self, forKey: .duration)
+        artworkURL = try c.decodeIfPresent(URL.self, forKey: .artworkURL)
+        source = try c.decode(TrackSource.self, forKey: .source)
+        discNumber = try c.decodeIfPresent(Int.self, forKey: .discNumber)
+        trackNumber = try c.decodeIfPresent(Int.self, forKey: .trackNumber)
+        genre = try c.decodeIfPresent(String.self, forKey: .genre)
+        year = try c.decodeIfPresent(Int.self, forKey: .year)
+        dateAdded = try c.decodeIfPresent(Date.self, forKey: .dateAdded)
+        isExplicit = (try? c.decode(Bool.self, forKey: .isExplicit)) ?? false
+        isrc = try c.decodeIfPresent(String.self, forKey: .isrc)
+    }
 
     /// True when this row **is a music video**, not a song.
     ///
@@ -76,6 +148,35 @@ enum TrackSource: Hashable, Sendable, Codable {
     var isCatalogTrack: Bool {
         if case .catalogTrack = self { return true }
         return false
+    }
+}
+
+// MARK: - ArtistGrid linkage
+
+/// Streaming rows built from an ArtistGrid tracker carry their artist + era:
+/// `makeItem` threads the sheet id into `id` ("artistgrid.<sheetId>.<stableID>")
+/// and the era name into `albumTitle`. These computed props recover the link
+/// so "Go to Album" can open the artist's tracker and jump to the era — no
+/// stored fields, so Codable persistence is untouched.
+extension MediaItem {
+    var isArtistGridStream: Bool {
+        if case .catalogTrack(let provider, _, _) = source { return provider == "artistgrid" }
+        return false
+    }
+
+    var artistGridSheetID: String? {
+        guard isArtistGridStream else { return nil }
+        let prefix = "artistgrid."
+        guard id.hasPrefix(prefix) else { return nil }
+        let rest = id.dropFirst(prefix.count)
+        guard let dot = rest.firstIndex(of: ".") else { return nil }
+        let sheet = String(rest[..<dot])
+        return sheet.isEmpty ? nil : sheet
+    }
+
+    var artistGridEraName: String? {
+        guard isArtistGridStream else { return nil }
+        return albumTitle
     }
 }
 

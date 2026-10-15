@@ -55,7 +55,7 @@ treatmentMapRange 0.18) without an A/B. LUT path exists (BackdropLUT.swift,
 texture(6)) and stays switchable.
 
 ## 5. Environment — recurring traps
-- iPhone 13 `FF21BA15-09C3-540F-83CC-702FA21B0F90`, bundle `app.snow3181.lion5881`.
+- iPhone 13 `FF21BA15-09C3-540F-83CC-702FA21B0F90`, bundle `music.replica` (never app.snow3181.lion5881 — that's the sideloaded Spotify's slot).
   iOS refuses launch while LOCKED. Installs fail on cellular — batch fixes, deploy
   on WiFi.
 - Build+install: `CONFIG=Debug scripts/sign-install.sh` (~2 min; tmux for

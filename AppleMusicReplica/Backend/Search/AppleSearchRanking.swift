@@ -68,9 +68,7 @@ final class AppleSearchRanking {
         let items: [CatalogItem]
     }
 
-    private var cache: [String: Snapshot] = [:]
-    private var cacheOrder: [String] = []
-    private let cacheLimit = 30
+    private var cache = LRUCache<String, Snapshot>(limit: 30)
 
     private init() {}
 
@@ -89,13 +87,11 @@ final class AppleSearchRanking {
     /// the second read would double both the latency and Apple's traffic.
     private func snapshot(for query: String) async -> Snapshot {
         let key = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        if let hit = cache[key] { return hit }
+        if let hit = cache.value(for: key) { return hit }
         let empty = Snapshot(order: Order(), items: [])
         guard let scraped = await scrape(query), !scraped.order.isEmpty else { return empty }
 
-        cache[key] = scraped
-        cacheOrder.append(key)
-        if cacheOrder.count > cacheLimit { cache[cacheOrder.removeFirst()] = nil }
+        cache.set(scraped, for: key)
         return scraped
     }
 

@@ -154,7 +154,7 @@ struct ContentView: View {
                 HomeExploreView()
             }
 
-            Tab("Radio", systemImage: "dot.radiowaves.left.and.right", value: AppTab.radio) {
+            Tab("Stats", systemImage: "chart.bar.xaxis", value: AppTab.radio) {
                 RadioView()
             }
 
@@ -266,6 +266,13 @@ struct ContentView: View {
             // traced border: the bar image view is framework-rendered.
             barArt = await ArtworkLoader.barImage(from: player.currentTrack?.artworkURL)
         }
+        // Download success haptic — ONLY when the Library tab is actually
+        // visible. Now Playing open with Library behind it doesn't count
+        // (isPopupOpen), and neither do other tabs.
+        .onReceive(NotificationCenter.default.publisher(for: .AMRDownloadBatchCompleted)) { _ in
+            guard selection == .library, !isPopupOpen else { return }
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
         .popup(
             // LNPopup bar restored: the real bar presents while a track is
             // loaded; MiniBar/SheetContainer are out.
@@ -364,7 +371,7 @@ struct ContentView: View {
             id: index,
             title: blank ? "" : track.title,
             subtitle: blank ? "" : subtitle(for: track),
-            image: Image(uiImage: barArt ?? ArtworkLoader.notePlaceholder),
+            image: Image(uiImage: barArt ?? ArtworkLoader.barPlaceholder),
             progress: player.duration > 0 ? Float(player.clock.time / player.duration) : 0
         ) {
             ToolbarItemGroup(placement: .popupBar) {

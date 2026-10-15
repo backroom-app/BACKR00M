@@ -75,9 +75,7 @@ struct ApplePlaylist: Sendable, Hashable, Identifiable {
 final class ApplePlaylistStore {
     static let shared = ApplePlaylistStore()
 
-    private var cache: [String: ApplePlaylist] = [:]
-    private var cacheOrder: [String] = []
-    private let cacheLimit = 12
+    private var cache = LRUCache<String, ApplePlaylist>(limit: 12)
 
     private init() {}
 
@@ -85,16 +83,14 @@ final class ApplePlaylistStore {
     /// a playlist we cannot scrape leaves the row with the metadata it already
     /// had (Apple's title, artwork and subtitle) rather than an error screen.
     func playlist(id: String, url: URL?) async -> ApplePlaylist? {
-        if let hit = cache[id] { return hit }
+        if let hit = cache.value(for: id) { return hit }
         guard !id.isEmpty, let html = await Self.html(id: id, url: url) else { return nil }
         guard var page = Self.parse(html, id: id) else {
             os_log(.info, "[ApplePlaylist] unreadable payload for %{public}@", id)
             return nil
         }
         page.url = page.url ?? url ?? Self.pageURL(id: id)
-        cache[id] = page
-        cacheOrder.append(id)
-        if cacheOrder.count > cacheLimit { cache[cacheOrder.removeFirst()] = nil }
+        cache.set(page, for: id)
         return page
     }
 

@@ -1,4 +1,8 @@
+import AVFoundation
+import CoreMedia
+import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 // Backend-bound presentation glue: the traced AlbumDetailView and the cover
 // artwork helpers, plus the Last.fm settings screen. The Now Playing /
@@ -10,28 +14,49 @@ import SwiftUI
 struct LocalAlbumView: View {
     let album: LocalAlbum
     @ObservedObject private var player = MusicBackend.shared.player
+    @ObservedObject private var downloader = OfflineDownloadManager.shared
     @State private var pendingAdd: PendingPlaylistAdd?
+    @State private var showAlbumTagEditor = false
+    @State private var showMergeAlbumSheet = false
+    @State private var editingTrack: MediaItem?
+    @State private var infoTrack: MediaItem?
+    /// Surfaced instead of the old silent `try?`: a saved stream album
+    /// with dead links used to swallow the throw and leave Now Playing
+    /// frozen on the previous song.
+    @State private var playbackError: String?
+    @State private var confirmDeleteAlbum = false
+    @Environment(\.dismiss) private var dismiss
 
     @ObservedObject private var library = MediaLibrary.shared
 
     var body: some View {
+        // Prefer the freshest version of this album from `library.albums` so
+        // tag edits update the screen immediately without popping first.
+        let currentAlbum = library.albums.first(where: { $0.id == album.id }) ?? album
         // SORT FIX: canonical album order (disc → track# → title). Without
         // this, rows followed the SCANNER's file enumeration — a fully-tagged
         // album like I AM MUSIC showed its tagged numbers scrambled. The
         // sorted array feeds BOTH the display album AND playback, so row
         // taps / Play Next / shuffle all follow the displayed order.
-        let tracks = AlbumPresentation.canonicalOrder(album.tracks)
+        let tracks = AlbumPresentation.canonicalOrder(currentAlbum.tracks)
         // Duplicate copies are computed per render from the LIVE library —
         // not `album` — so the menu reflects the library as it is now (e.g.
         // the other copy still exists after an earlier archive lands).
         let duplicateMap = library.duplicateCopies(in: library.albums)
         let display = AlbumPresentation
-            .makeAlbum(title: album.title,
-                       artists: album.artistName,
-                       artworkURL: album.artworkURL,
+            .makeAlbum(title: currentAlbum.title,
+                       artists: currentAlbum.artistName,
+                       artworkURL: currentAlbum.artworkURL,
                        tracks: tracks)
             // The yellow row badge comes from the same live map.
             .markingDuplicates(Set(duplicateMap.keys))
+        // File-backed tracks that still exist on disk: the only thing the
+        // album Delete entry can move. Streaming-only albums get no entry.
+        let deletable = tracks.filter {
+            if case .localFile(let url) = $0.source,
+               FileManager.default.fileExists(atPath: url.path) { return true }
+            return false
+        }
         AlbumDetailView(
             album: display,
             onPlay: { start(tracks, shuffled: false) },
@@ -51,6 +76,14 @@ struct LocalAlbumView: View {
                                 systemImage: "text.badge.plus") {
                     pendingAdd = PendingPlaylistAdd(items: tracks)
                 },
+                AlbumMenuAction(title: "Edit Album Tags…",
+                                systemImage: "tag") {
+                    showAlbumTagEditor = true
+                },
+                AlbumMenuAction(title: "Merge Into Another Album…",
+                                systemImage: "arrow.triangle.merge") {
+                    showMergeAlbumSheet = true
+                },
                 AlbumMenuAction(title: "Share Album",
                                 systemImage: "square.and.arrow.up") {
                     // No vendor link exists for a local album — share a text
@@ -63,6 +96,14 @@ struct LocalAlbumView: View {
                 guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
                 pendingAdd = PendingPlaylistAdd(items: [track])
             },
+            onEditSongTags: { song in
+                guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
+                editingTrack = track
+            },
+            onShowSongInfo: { song in
+                guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
+                infoTrack = track
+            },
             onArchiveSong: { song in archive(song, in: tracks) },
             duplicateCopies: { song in
                 (duplicateMap[song.sourceID ?? ""] ?? []).map {
@@ -72,10 +113,65 @@ struct LocalAlbumView: View {
             },
             onArchiveDuplicate: { sourceID in
                 archiveCopy(withID: sourceID)
-            }
+            },
+            // Bottom of the header 3-dot menu, past a divider: moves this
+            // album's local files to Archive (never trashed). Streaming-only
+            // albums get no entry.
+            deleteAlbumAction: deletable.isEmpty ? nil : AlbumMenuAction(
+                title: "Delete Album",
+                systemImage: "trash",
+                role: .destructive
+            ) { confirmDeleteAlbum = true }
         )
+        // Same shape as the clear-archive confirmation: "Are you sure?" +
+        // what moves where + destructive confirm + cancel.
+        .alert("Are you sure?", isPresented: $confirmDeleteAlbum) {
+            Button("Move to Archive", role: .destructive) {
+                LibraryScanner.archiveAlbum(tracks: deletable)
+                Task { await library.refresh() }
+                dismiss()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Moves all \(deletable.count) downloaded audio file(s) from “\(currentAlbum.title)” to Archive. They stay there until the archive is cleared.")
+        }
+        .alert("Couldn't Play", isPresented: Binding(
+            get: { playbackError != nil },
+            set: { if !$0 { playbackError = nil } }
+        )) {
+            if hasStreamTracks(tracks) {
+                Button("Download Album") {
+                    Task {
+                        await downloader.downloadBatch(tracks, label: currentAlbum.title)
+                    }
+                }
+            }
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(playbackError ?? "This couldn't be played.")
+        }
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
+        }
+        // Popovers with an explicit two-dimensional ideal size. The earlier
+        // clipped box ("Cancel Edit Album Tags Save" + a cut-off Artwork
+        // section) came from sizing the popover with an ideal WIDTH only —
+        // the fitting height collapsed to nearly nothing. idealWidth +
+        // idealHeight gives the arrow popover its real size; the Forms
+        // scroll internally if content ever exceeds it.
+        .popover(isPresented: $showAlbumTagEditor) {
+            TagEditorPopoverView(mode: .album(currentAlbum))
+        }
+        .sheet(isPresented: $showMergeAlbumSheet) {
+            AlbumMergerSheet(sourceAlbum: currentAlbum)
+        }
+        .popover(item: $editingTrack) { track in
+            TagEditorPopoverView(mode: .track(track))
+        }
+        .sheet(item: $infoTrack) { track in
+            TrackInfoPopoverView(track: track)
+                .presentationDetents([.height(380), .large])
+                .presentationDragIndicator(.visible)
         }
     }
 
@@ -109,7 +205,13 @@ struct LocalAlbumView: View {
         guard !tracks.isEmpty else { return }
         if shuffled && !player.isShuffled { player.toggleShuffle() }
         let first = shuffled ? Int.random(in: 0..<tracks.count) : 0
-        Task { try? await player.play(tracks[first], queue: tracks) }
+        Task {
+            do {
+                try await player.play(tracks[first], queue: tracks)
+            } catch {
+                playbackError = playFailureMessage(error, tracks: tracks)
+            }
+        }
     }
 
     /// Share card: "Title — Artist" plus the FULL numbered tracklist in the
@@ -124,7 +226,113 @@ struct LocalAlbumView: View {
 
     private func playAt(_ tracks: [MediaItem], _ index: Int) {
         guard tracks.indices.contains(index) else { return }
-        Task { try? await player.play(tracks[index], queue: tracks) }
+        Task {
+            do {
+                try await player.play(tracks[index], queue: tracks)
+            } catch {
+                playbackError = playFailureMessage(error, tracks: tracks)
+            }
+        }
+    }
+
+    /// Failure text that says what to do: stream rows without an offline
+    /// copy need network or a download, not a retry.
+    private func playFailureMessage(_ error: Error, tracks: [MediaItem]) -> String {
+        let reason = (error as? PlaybackCoordinator.PlaybackError)?.reason
+            ?? error.localizedDescription
+        if hasStreamTracks(tracks) {
+            return "\(reason)\n\nSome tracks here are saved streams with no offline copy — reconnect or download the album."
+        }
+        return reason
+    }
+
+    private func hasStreamTracks(_ tracks: [MediaItem]) -> Bool {
+        tracks.contains { $0.source.isCatalogTrack || $0.source.isModuleTrack }
+    }
+
+}
+
+/// Album download state icon for LIBRARY album cells (the Recently Added
+/// grid + the Albums grid): the cell's title/artist VStack sits in an HStack
+/// with this trailing. Three states — outline (tap downloads the missing
+/// tracks), spinner (mid-download), filled (everything file-backed). The
+/// success haptic on completion lives in ContentView, gated on the Library
+/// tab being frontmost with Now Playing closed.
+struct AlbumDownloadIcon: View {
+    let tracks: [MediaItem]
+    let label: String
+    @ObservedObject private var downloader = OfflineDownloadManager.shared
+
+    var body: some View {
+        Group {
+            // Determinate progress ring (circle outline that fills) while
+            // any track is mid-download — never an indeterminate spinner.
+            if let progress = downloadProgress {
+                // Ring matches the 18pt download glyph it replaces (the
+                // outer 32pt cell stays so the row never shifts mid-download).
+                ZStack {
+                    Circle()
+                        .stroke(.white.opacity(0.25), lineWidth: 2)
+                    Circle()
+                        .trim(from: 0, to: CGFloat(min(max(progress, 0.02), 1)))
+                        .stroke(Palette.pillIcon, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
+                .frame(width: 20, height: 20)
+                .frame(width: 32, height: 32)
+                .accessibilityLabel("Downloading for offline")
+            } else if isDownloaded {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.system(size: 18))
+                    .foregroundStyle(Palette.pillIcon)
+                    .frame(width: 32, height: 32)
+                    .accessibilityLabel("Downloaded for offline")
+            } else {
+                Button {
+                    Task {
+                        await downloader.downloadBatch(tracks, label: label)
+                    }
+                } label: {
+                    Image(systemName: "arrow.down.circle")
+                        .font(.system(size: 18))
+                        .foregroundStyle(hasDownloadError ? .orange : .secondary)
+                        .frame(width: 32, height: 32)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(hasDownloadError ? "Download failed — tap to retry" : "Download album for offline")
+            }
+        }
+    }
+
+    /// Mean fraction of the still-in-flight tracks (nil = nothing
+    /// downloading). Errored jobs read as finished so the icon falls back
+    /// to the outline tap-to-retry instead of spinning forever.
+    private var downloadProgress: Double? {
+        let fracs = tracks.compactMap { downloader.state(for: $0.id) }
+            .filter { !$0.isCompleted && $0.error == nil }
+            .map { $0.progress }
+        guard !fracs.isEmpty else { return nil }
+        return fracs.reduce(0, +) / Double(fracs.count)
+    }
+
+    /// Any track whose last download attempt failed — the outline turns
+    /// orange so a dead resolver/expired link reads as failed, not idle.
+    /// Tap retries (the button below re-runs the batch).
+    private var hasDownloadError: Bool {
+        tracks.contains { downloader.state(for: $0.id)?.error != nil }
+    }
+
+    private var isDownloaded: Bool {
+        !tracks.isEmpty && tracks.allSatisfy { track in
+            if case .localFile(let url) = track.source {
+                return FileManager.default.fileExists(atPath: url.path)
+            }
+            if OfflineDownloadManager.localURL(forRemoteID: track.id) != nil { return true }
+            if case .catalogTrack(_, let trackID, _) = track.source {
+                return OfflineDownloadManager.localURL(forRemoteID: trackID) != nil
+            }
+            return false
+        }
     }
 }
 
@@ -149,6 +357,10 @@ struct ArtworkView: View {
     /// it lands on disk).
     private static var fileCache: [String: UIImage] = [:]
     @State private var loadedImage: UIImage?
+    /// Remote cover that landed via the retry task below (AsyncImage
+    /// alone fails permanently on a transient blip). Reset on URL change
+    /// by the `.id(url)` remount, same as `loadedImage`.
+    @State private var remoteImage: UIImage?
 
     private var image: UIImage? {
         guard let url, url.isFileURL else { return nil }
@@ -184,6 +396,10 @@ struct ArtworkView: View {
                     Image(uiImage: cached)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
+                } else if let remoteImage {
+                    Image(uiImage: remoteImage)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
                 } else {
                     AsyncImage(url: url) { phase in
                         switch phase {
@@ -214,12 +430,35 @@ struct ArtworkView: View {
         // soon as it exists rather than leaving the placeholder.
         .task(id: url) {
             guard let url, url.isFileURL else { return }
-            for _ in 0..<10 {
+            for _ in 0..<30 {
                 if let img = image {
                     loadedImage = img
                     return
                 }
-                try? await Task.sleep(nanoseconds: 100_000_000)
+                try? await Task.sleep(nanoseconds: 200_000_000)
+            }
+        }
+        // Remote retry: AsyncImage never retries, so one failed fetch
+        // meant a permanently empty frame (the "art sometimes doesn't
+        // load" bug, everywhere incl. the bar). Four attempts with
+        // backoff fill the shared cache; a hit sets state to redraw.
+        // Size-aware: a smaller cached rendering does NOT stand the task
+        // down — a 48 pt row's 144 px bitmap must not pin the 254 pt
+        // header to an upscale (the "blurry until you move" bug: the move
+        // only upgraded it via a later prefetch overwrite).
+        .task(id: url) {
+            guard let url, !url.isFileURL else { return }
+            let need = ArtworkCache.pixels(for: size)
+            if ArtworkCache.shared.isCached(url, minPixels: need) { return }
+            for attempt in 0..<4 {
+                if attempt > 0 {
+                    try? await Task.sleep(nanoseconds: UInt64(500_000_000 * attempt))
+                }
+                await ArtworkCache.shared.remember(url, pixels: need)
+                if let img = ArtworkCache.shared.image(for: url) {
+                    remoteImage = img
+                    return
+                }
             }
         }
         // Remount per URL: `loadedImage` otherwise survives song switches and
@@ -271,8 +510,19 @@ enum ArtworkLoader {
         var image: UIImage?
         if url.isFileURL {
             image = UIImage(contentsOfFile: url.path)
-        } else if let (data, _) = try? await URLSession.shared.data(from: url) {
-            image = UIImage(data: data)
+        } else {
+            // Bar/palette art had the same one-shot disease as the grid:
+            // a single failed fetch blanked the bar for the whole song.
+            for attempt in 0..<3 {
+                if attempt > 0 {
+                    try? await Task.sleep(nanoseconds: 400_000_000)
+                }
+                if let (data, _) = try? await URLSession.shared.data(from: url),
+                   let decoded = UIImage(data: data) {
+                    image = decoded
+                    break
+                }
+            }
         }
         if let image { cache[key] = image }
         return image
@@ -320,6 +570,41 @@ enum ArtworkLoader {
     static var notePlaceholder: UIImage {
         UIImage(systemName: "music.note")?.withTintColor(.white) ?? UIImage()
     }
+
+    /// No-art tile for the popup bar: the same placeholder every other
+    /// surface shows (controlBackground tile + 40%-white note), baked to
+    /// the bar's 90px treatment — not the bare SF glyph.
+    static var barPlaceholder: UIImage {
+        let key = ".barPlaceholder90"
+        if let cached = cache[key] { return cached }
+        let px: CGFloat = 90
+        let radius = 16.0 / 88.0 * px
+        let line = 1.0 / 88.0 * px
+        var format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let baked = UIGraphicsImageRenderer(
+            size: CGSize(width: px, height: px), format: format
+        ).image { _ in
+            let full = CGRect(x: 0, y: 0, width: px, height: px)
+            let path = UIBezierPath(
+                roundedRect: full.insetBy(dx: line / 2, dy: line / 2),
+                cornerRadius: radius
+            )
+            UIColor(red: CGFloat(0x1C) / 255, green: CGFloat(0x1C) / 255, blue: CGFloat(0x1E) / 255, alpha: 1).setFill()
+            path.fill()
+            if let glyph = UIImage(systemName: "music.note")?
+                .withTintColor(UIColor.white.withAlphaComponent(0.4)) {
+                let s = px * 0.3
+                glyph.draw(in: CGRect(x: (px - s) / 2, y: (px - s) / 2, width: s, height: s))
+            }
+            path.lineWidth = line
+            UIColor.white.withAlphaComponent(0.05).setStroke()
+            path.stroke()
+        }
+        cache[key] = baked
+        return baked
+    }
 }
 
 // MARK: - Last.fm settings (credentials set by the user, persisted)
@@ -340,10 +625,15 @@ struct BackendSettingsView: View {
 
     @ObservedObject private var library = MediaLibrary.shared
     @State private var missingTracks: [MediaItem] = []
+    @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
     @State private var expandedArtworkAlbum: String?
     @State private var confirmRegenerate = false
+    @State private var confirmEmptyArchive = false
     @State private var databaseMessage: String?
     @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
+    @State private var showFileImporter = false
+    @State private var showFolderBrowserPopover = false
+    @State private var showAlbumMergerSheet = false
 
     var body: some View {
         NavigationStack {
@@ -356,7 +646,7 @@ struct BackendSettingsView: View {
                     TextField("API key", text: $settings.apiKey)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    SecureField("Shared secret", text: $settings.apiSecret)
+                    SecureField("Secret", text: $settings.apiSecret)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
 
@@ -369,16 +659,16 @@ struct BackendSettingsView: View {
                             }
                         }
                     } else {
-                        TextField("Last.fm username", text: $username)
+                        TextField("last.fm username", text: $username)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                        SecureField("Last.fm password", text: $password)
+                        SecureField("last.fm password", text: $password)
                         Button(busy ? "Connecting…" : "Connect") {
                             connect()
                         }
                         .disabled(!settings.isConfigured || busy)
                         if !settings.isConfigured {
-                            Text("Fill in the API credentials above first.")
+                            Text("Fill in API key & Secret")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
@@ -386,12 +676,17 @@ struct BackendSettingsView: View {
                 } header: {
                     Text("Last.fm")
                 } footer: {
-                    Text("Saved automatically and kept across launches. Get the key and secret at last.fm/api/account.")
+                    Text("Create a key/secret: [last.fm/api/account](https://www.last.fm/api/account)")
+                        .tint(.red)
                 }
 
                 spotifySection
 
                 modSettingsSection
+
+                filesAndImportsSection
+
+                archiveSection
 
                 artworkSection
 
@@ -420,6 +715,15 @@ struct BackendSettingsView: View {
             } message: {
                 Text("Re-reads every audio file's tags from scratch and rebuilds Library Database.json. Albums already on screen stay visible while the background scan runs.")
             }
+            .alert("Are you sure?", isPresented: $confirmEmptyArchive) {
+                Button("Delete Permanently", role: .destructive) {
+                    try? LibraryScanner.emptyArchive()
+                    archivedFiles = LibraryScanner.listArchivedFiles()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Permanently deletes all \(archivedFiles.count) archived audio file(s) from disk.")
+            }
             .alert("Database", isPresented: Binding(
                 get: { databaseMessage != nil },
                 set: { if !$0 { databaseMessage = nil } }
@@ -428,17 +732,40 @@ struct BackendSettingsView: View {
             } message: {
                 Text(databaseMessage ?? "")
             }
+            .fileImporter(
+                isPresented: $showFileImporter,
+                allowedContentTypes: [.audio, .zip, .folder],
+                allowsMultipleSelection: true
+            ) { result in
+                guard case .success(let urls) = result, !urls.isEmpty else { return }
+                Task {
+                    var totalImported = 0
+                    for url in urls {
+                        totalImported += (try? await LibraryScanner.importAnyItem(from: url)) ?? 0
+                    }
+                    await library.refresh(forceScan: true)
+                    databaseMessage = "Imported \(totalImported) audio file\(totalImported == 1 ? "" : "s")."
+                }
+            }
+            .popover(isPresented: $showFolderBrowserPopover) {
+                FolderBrowserPopoverView()
+            }
+            .sheet(isPresented: $showAlbumMergerSheet) {
+                AlbumMergerSheet(sourceAlbum: nil)
+            }
             .task {
                 // Don't snapshot the missing list mid-scan: every file reads
                 // as missing until the scan lands. It recomputes below.
                 if !library.isScanning {
                     missingTracks = DatabaseStore.missingTracks()
                 }
+                archivedFiles = LibraryScanner.listArchivedFiles()
                 reloadArtworkOptions()
             }
             .onChange(of: library.isScanning) { _, scanning in
                 if !scanning {
                     missingTracks = DatabaseStore.missingTracks()
+                    archivedFiles = LibraryScanner.listArchivedFiles()
                     reloadArtworkOptions()
                 }
             }
@@ -456,8 +783,8 @@ struct BackendSettingsView: View {
             // OWNER REQUEST: every switch carries a one-line description of
             // what it actually does, so the section is self-documenting.
             VStack(alignment: .leading, spacing: 3) {
-                Toggle("Lock-screen lyrics", isOn: $mod.lockScreenLyrics)
-                settingDescription("Time synced lyrics show on lock screen with animated album art")
+                Toggle("Lockscreen lyrics", isOn: $mod.lockScreenLyrics)
+                settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
             }
             VStack(alignment: .leading, spacing: 3) {
                 // OWNER DECISION 2026-10-13: artist logos are always on, so
@@ -467,16 +794,14 @@ struct BackendSettingsView: View {
                 settingDescription("Artist pages always show the artist's official logo lettering instead of their plain name, when one exists.")
             }
             VStack(alignment: .leading, spacing: 3) {
-                Toggle("Hide the tool-bar background", isOn: $mod.hideToolbarBackground)
-                settingDescription("Hide iOS 27 background from toolbar.")
+                Toggle("Hide iOS 27 toolbar background", isOn: $mod.hideToolbarBackground)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Toggle("Separate search tab (iOS 26)", isOn: $mod.connectedSearchTab)
-                settingDescription("Enables the iOS 26 separate search tab. Off shows the iOS 27 search tab.")
+                Toggle("Hide iOS 27 merged tab bar", isOn: $mod.connectedSearchTab)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Toggle("Keep one animated cover", isOn: $mod.pinAnimatedArtwork)
-                settingDescription("Use the same animated album cover on lock screen")
+                Toggle("Use animated album art as wallpaper", isOn: $mod.pinAnimatedArtwork)
+                settingDescription("Whenever the app is open it displays the same animated album art regardless of what song is playing")
                 if mod.pinAnimatedArtwork {
                     pinnedCoverRow
                 }
@@ -485,10 +810,113 @@ struct BackendSettingsView: View {
                 Toggle("Tick-free art morph (spike)", isOn: $mod.nativeMorph)
                 settingDescription("Artwork rides the bar's own animation instead of the per-tick follower. Experimental — off unless testing.")
             }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Track volume normalization", isOn: $mod.loudnessNormalization)
+                settingDescription("Makes quiet songs louder and loud songs quiter.")
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Waveform playback bar in Now Playing", isOn: $mod.waveformScrubber)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Skip downloads for older track [v#] versions", isOn: $mod.downloadLatestVersion)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Picker("Library grid", selection: $mod.libraryGridColumns) {
+                    Text("2 columns").tag(2)
+                    Text("3 columns").tag(3)
+                    Text("4 columns").tag(4)
+                }
+                .pickerStyle(.segmented)
+                settingDescription("2 columns show album + artist names under each cover. 3 columns show shrunken names. 4 columns show covers only.")
+            }
         } header: {
             Text("Mod settings")
         } footer: {
             Text("Lyrics display with no account.")
+        }
+    }
+
+    // MARK: - Files, Imports & Folder Browser
+
+    private var filesAndImportsSection: some View {
+        Section {
+            Button {
+                showFileImporter = true
+            } label: {
+                Label("Import audio, folders, or zip files", systemImage: "square.and.arrow.down.on.square")
+            }
+            Button {
+                showFolderBrowserPopover = true
+            } label: {
+                Label("Manage Music files", systemImage: "folder")
+            }
+            if library.albums.count >= 2 {
+                Button {
+                    showAlbumMergerSheet = true
+                } label: {
+                    Label("Merge split albums…", systemImage: "arrow.triangle.merge")
+                }
+            }
+        } header: {
+            Text("Files & Organization")
+        } footer: {
+            Text("Import single songs, folders, or leaked .zip album archives directly, browse your raw folder hierarchy, or merge split albums.")
+        }
+    }
+
+    // MARK: - Archive Manager
+
+    private var archiveSection: some View {
+        Section {
+            if archivedFiles.isEmpty {
+                Label("No archived songs", systemImage: "archivebox")
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(archivedFiles) { file in
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(file.filename)
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            Text(ByteCountFormatter.string(fromByteCount: file.byteSize, countStyle: .file))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button {
+                            if (try? LibraryScanner.restoreArchivedFile(file.url)) != nil {
+                                archivedFiles = LibraryScanner.listArchivedFiles()
+                                Task { await library.refresh(forceScan: true) }
+                            }
+                        } label: {
+                            Image(systemName: "arrow.uturn.backward.circle")
+                                .font(.system(size: 18))
+                                .foregroundStyle(Palette.pillIcon)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Restore \(file.filename)")
+
+                        Button(role: .destructive) {
+                            try? LibraryScanner.deleteArchivedFile(file.url)
+                            archivedFiles = LibraryScanner.listArchivedFiles()
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.system(size: 16))
+                                .foregroundStyle(.red)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Delete \(file.filename) permanently")
+                    }
+                }
+                Button("Empty Archive (\(archivedFiles.count) file\(archivedFiles.count == 1 ? "" : "s"))",
+                       role: .destructive) {
+                    confirmEmptyArchive = true
+                }
+            }
+        } header: {
+            Text("Archived Songs")
+        } footer: {
+            Text("Any songs deleted are kept in archive until cleared.")
         }
     }
 
@@ -544,7 +972,7 @@ struct BackendSettingsView: View {
             SecureField("Client Secret", text: $spotify.clientSecret)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-            Toggle("Use Spotify search ranking", isOn: $spotify.isEnabled)
+            Toggle("Use Spotify search result ranking", isOn: $spotify.isEnabled)
                 .disabled(!spotify.hasCredentials)
 
             if spotify.isConfigured {
@@ -561,11 +989,8 @@ struct BackendSettingsView: View {
         } header: {
             Text("Spotify — result ordering")
         } footer: {
-            Text("Free Client ID and Secret from developer.spotify.com/dashboard "
-                 + "(no redirect URI needed). Used only to decide which version "
-                 + "of a song you meant and in what order results appear — no "
-                 + "login, and nothing ever plays from Spotify. Only tracks your "
-                 + "other sources can play are listed.")
+            Text("Create a client id/secret: [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)")
+                .tint(.red)
         }
     }
 
@@ -617,7 +1042,7 @@ struct BackendSettingsView: View {
                 } header: {
                     Text("Album artwork")
                 } footer: {
-                    Text("Choose which disc's cover each album shows, and assign the covers discs use. Unchanged discs keep the cover most of their songs carry.")
+                    Text("Choose the Library disc cover, or change the covers discs use. Albums by default show the cover most used.")
                 }
             }
         }
@@ -866,6 +1291,718 @@ private struct AlbumArtworkEditor: View {
     private func reload() {
         if let fresh = ArtworkStore.artworkChoicesModel().first(where: { $0.key == albumKey }) {
             album = fresh
+        }
+    }
+}
+
+// MARK: - B2: In-App Tag & Artwork Override Editor (Popover)
+
+struct TagEditorPopoverView: View {
+    enum Mode {
+        case track(MediaItem)
+        case album(LocalAlbum)
+    }
+
+    let mode: Mode
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var title: String = ""
+    @State private var artistName: String = ""
+    @State private var albumTitle: String = ""
+    @State private var albumArtistName: String = ""
+    @State private var trackNumberText: String = ""
+    @State private var discNumberText: String = ""
+    @State private var genre: String = ""
+    @State private var yearText: String = ""
+    @State private var customArtworkPath: String?
+    @State private var selectedPhotoItem: PhotosPickerItem?
+
+    private var isSingleTrack: Bool {
+        if case .track = mode { return true }
+        return false
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Artwork") {
+                    HStack(spacing: 14) {
+                        ArtworkView(
+                            url: previewArtworkURL,
+                            size: 68
+                        )
+                        VStack(alignment: .leading, spacing: 8) {
+                            PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+                                Label("Choose Cover from Photos…", systemImage: "photo.on.rectangle")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(Palette.pillIcon)
+                            }
+                            Button {
+                                pasteArtworkFromClipboard()
+                            } label: {
+                                Label("Paste Image from Clipboard", systemImage: "doc.on.clipboard")
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(.white.opacity(0.85))
+                            }
+                        }
+                    }
+                }
+
+                Section(isSingleTrack ? "Song & Album Tags" : "Album Batch Tags") {
+                    if isSingleTrack {
+                        LabeledContent("Title") {
+                            TextField("Song Title", text: $title)
+                                .multilineTextAlignment(.trailing)
+                        }
+                        LabeledContent("Artist") {
+                            TextField("Track Artist", text: $artistName)
+                                .multilineTextAlignment(.trailing)
+                        }
+                    }
+                    LabeledContent("Album") {
+                        TextField("Album Title", text: $albumTitle)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    LabeledContent("Album Artist") {
+                        TextField("Album Artist", text: $albumArtistName)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    if isSingleTrack {
+                        LabeledContent("Track #") {
+                            TextField("—", text: $trackNumberText)
+                                .keyboardType(.numberPad)
+                                .multilineTextAlignment(.trailing)
+                        }
+                        LabeledContent("Disc #") {
+                            TextField("1", text: $discNumberText)
+                                .keyboardType(.numberPad)
+                                .multilineTextAlignment(.trailing)
+                        }
+                    }
+                    LabeledContent("Genre") {
+                        TextField("Hip-Hop/Rap, Pop…", text: $genre)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    LabeledContent("Year") {
+                        TextField("2026", text: $yearText)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+
+                Section {
+                    Button("Reset to Embedded File Tags", role: .destructive) {
+                        resetOverrides()
+                    }
+                }
+            }
+            .navigationTitle(isSingleTrack ? "Edit Song Tags" : "Edit Album Tags")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        saveOverrides()
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
+            .onAppear { populateInitialValues() }
+            .onChange(of: selectedPhotoItem) { _, newItem in
+                guard let newItem else { return }
+                Task {
+                    if let data = try? await newItem.loadTransferable(type: Data.self) {
+                        storeCustomCoverData(data)
+                    }
+                }
+            }
+        }
+        // Explicit popover size in BOTH dimensions: width-only sizing is
+        // what collapsed the popover into the clipped box. The Form scrolls
+        // if content ever exceeds the height.
+        .frame(idealWidth: 380, idealHeight: 560)
+        .preferredColorScheme(.dark)
+    }
+
+    private var previewArtworkURL: URL? {
+        if let customArtworkPath {
+            return URL(fileURLWithPath: customArtworkPath)
+        }
+        switch mode {
+        case .track(let item): return item.artworkURL
+        case .album(let album): return album.artworkURL
+        }
+    }
+
+    private func populateInitialValues() {
+        switch mode {
+        case .track(let item):
+            title = item.title
+            artistName = item.artistName
+            albumTitle = item.albumTitle ?? ""
+            albumArtistName = item.albumArtistName ?? item.artistName
+            trackNumberText = item.trackNumber.map(String.init) ?? ""
+            discNumberText = item.discNumber.map(String.init) ?? ""
+            genre = item.genre ?? ""
+            yearText = item.year.map(String.init) ?? ""
+            customArtworkPath = DatabaseStore.tagOverride(for: item)?.customArtworkPath
+        case .album(let album):
+            albumTitle = album.title
+            albumArtistName = album.artistName
+            genre = album.tracks.compactMap(\.genre).first ?? ""
+            yearText = album.tracks.compactMap(\.year).first.map(String.init) ?? ""
+            if let first = album.tracks.first {
+                customArtworkPath = DatabaseStore.tagOverride(for: first)?.customArtworkPath
+            }
+        }
+    }
+
+    private func pasteArtworkFromClipboard() {
+        guard let img = UIPasteboard.general.image,
+              let data = img.jpegData(compressionQuality: 0.9) else { return }
+        storeCustomCoverData(data)
+    }
+
+    private func storeCustomCoverData(_ data: Data) {
+        let key = albumTitle.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let fallbackKey = key.isEmpty ? "custom.\(UUID().uuidString)" : key
+        if let stored = ArtworkStore.storeSlotArtwork(data: data, key: fallbackKey, disc: Int(discNumberText) ?? 1) {
+            customArtworkPath = stored.path
+        }
+    }
+
+    private func saveOverrides() {
+        switch mode {
+        case .track(let item):
+            let ov = DatabaseStore.TagOverride(
+                title: title.trimmingCharacters(in: .whitespacesAndNewlines),
+                artistName: artistName.trimmingCharacters(in: .whitespacesAndNewlines),
+                albumTitle: albumTitle.trimmingCharacters(in: .whitespacesAndNewlines),
+                albumArtistName: albumArtistName.trimmingCharacters(in: .whitespacesAndNewlines),
+                discNumber: Int(discNumberText),
+                trackNumber: Int(trackNumberText),
+                genre: genre.trimmingCharacters(in: .whitespacesAndNewlines),
+                year: Int(yearText),
+                customArtworkPath: customArtworkPath
+            )
+            DatabaseStore.setTagOverride(ov, for: item)
+        case .album(let album):
+            let current = DatabaseStore.loadTagOverrides()
+            var updates: [String: DatabaseStore.TagOverride?] = [:]
+            let cleanAlbum = albumTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+            let cleanAlbumArtist = albumArtistName.trimmingCharacters(in: .whitespacesAndNewlines)
+            let cleanGenre = genre.trimmingCharacters(in: .whitespacesAndNewlines)
+            let parsedYear = Int(yearText)
+            for track in album.tracks {
+                let k = DatabaseStore.overrideKey(for: track)
+                var ov = current[k] ?? DatabaseStore.TagOverride()
+                if !cleanAlbum.isEmpty { ov.albumTitle = cleanAlbum }
+                if !cleanAlbumArtist.isEmpty { ov.albumArtistName = cleanAlbumArtist }
+                if !cleanGenre.isEmpty { ov.genre = cleanGenre }
+                if let parsedYear { ov.year = parsedYear }
+                if let customArtworkPath { ov.customArtworkPath = customArtworkPath }
+                updates[k] = ov
+            }
+            DatabaseStore.setTagOverrides(updates)
+        }
+        Task {
+            await MediaLibrary.shared.refresh()
+            dismiss()
+        }
+    }
+
+    private func resetOverrides() {
+        switch mode {
+        case .track(let item):
+            DatabaseStore.setTagOverride(nil, for: item)
+        case .album(let album):
+            var updates: [String: DatabaseStore.TagOverride?] = [:]
+            for track in album.tracks {
+                updates[DatabaseStore.overrideKey(for: track)] = nil
+            }
+            DatabaseStore.setTagOverrides(updates)
+        }
+        Task {
+            await MediaLibrary.shared.refresh(forceScan: true)
+            dismiss()
+        }
+    }
+}
+
+// MARK: - B2: Album Merger Sheet
+
+struct AlbumMergerSheet: View {
+    let sourceAlbum: LocalAlbum?
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var library = MediaLibrary.shared
+
+    @State private var selectedAlbumIDs: Set<String> = []
+    @State private var targetTitle: String = ""
+    @State private var targetArtist: String = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Select Albums to Merge") {
+                    ForEach(library.albums) { album in
+                        Button {
+                            if selectedAlbumIDs.contains(album.id) {
+                                selectedAlbumIDs.remove(album.id)
+                            } else {
+                                selectedAlbumIDs.insert(album.id)
+                                if targetTitle.isEmpty {
+                                    targetTitle = album.title
+                                    targetArtist = album.artistName
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: selectedAlbumIDs.contains(album.id) ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(selectedAlbumIDs.contains(album.id) ? Palette.pillIcon : .secondary)
+                                ArtworkView(url: album.artworkURL, size: 42)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(album.title)
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                    Text("\(album.artistName) · \(album.tracks.count) songs")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Section("Unified Album Identity") {
+                    TextField("Merged Album Title", text: $targetTitle)
+                    TextField("Merged Album Artist", text: $targetArtist)
+                }
+            }
+            .navigationTitle("Merge Albums")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Merge") {
+                        let chosen = library.albums.filter { selectedAlbumIDs.contains($0.id) }
+                        DatabaseStore.mergeAlbums(chosen, intoTitle: targetTitle, albumArtist: targetArtist)
+                        Task {
+                            await library.refresh()
+                            dismiss()
+                        }
+                    }
+                    .fontWeight(.semibold)
+                    .disabled(selectedAlbumIDs.count < 2 || targetTitle.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .onAppear {
+                if let sourceAlbum {
+                    selectedAlbumIDs.insert(sourceAlbum.id)
+                    targetTitle = sourceAlbum.title
+                    targetArtist = sourceAlbum.artistName
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
+// MARK: - B4: Folder Hierarchy Browser (Tucked in Settings Popover)
+
+struct FolderBrowserPopoverView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
+                    }
+                }
+        }
+        .frame(idealWidth: 370, idealHeight: 540)
+        .preferredColorScheme(.dark)
+    }
+}
+
+private struct DirectoryListingView: View {
+    let directoryURL: URL
+    let isRoot: Bool
+
+    @State private var subdirectories: [URL] = []
+    @State private var audioFiles: [URL] = []
+
+    var body: some View {
+        List {
+            if !audioFiles.isEmpty {
+                Section {
+                    HStack(spacing: 12) {
+                        Button {
+                            playDirectory(shuffled: false)
+                        } label: {
+                            Label("Play Folder", systemImage: "play.fill")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(Palette.pillIcon)
+                        }
+                        Spacer()
+                        Button {
+                            playDirectory(shuffled: true)
+                        } label: {
+                            Label("Shuffle", systemImage: "shuffle")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(Palette.pillIcon)
+                        }
+                    }
+                }
+            }
+
+            if !subdirectories.isEmpty {
+                Section("Folders") {
+                    ForEach(subdirectories, id: \.path) { folderURL in
+                        NavigationLink {
+                            DirectoryListingView(directoryURL: folderURL, isRoot: false)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "folder.fill")
+                                    .foregroundStyle(Palette.pillIcon)
+                                Text(folderURL.lastPathComponent)
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if !audioFiles.isEmpty {
+                Section("Audio Files (\(audioFiles.count))") {
+                    ForEach(Array(audioFiles.enumerated()), id: \.element.path) { index, fileURL in
+                        Button {
+                            playFile(at: index)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "music.note")
+                                    .foregroundStyle(.secondary)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(track(for: fileURL).title)
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                    Text(fileURL.lastPathComponent)
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if subdirectories.isEmpty && audioFiles.isEmpty {
+                Section {
+                    Text("No subfolders or audio files in this directory.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .navigationTitle(isRoot ? "Music Folder" : directoryURL.lastPathComponent)
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { loadDirectory() }
+    }
+
+    private func loadDirectory() {
+        let fm = FileManager.default
+        guard let urls = try? fm.contentsOfDirectory(
+            at: directoryURL,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        ) else { return }
+
+        let systemSkip: Set<String> = ["Artwork", "Archive"]
+        var dirs: [URL] = []
+        var files: [URL] = []
+        for url in urls {
+            let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+            if isDir {
+                if isRoot && systemSkip.contains(url.lastPathComponent) { continue }
+                dirs.append(url)
+            } else if LibraryScanner.supportedExtensions.contains(url.pathExtension.lowercased()) {
+                files.append(url)
+            }
+        }
+        subdirectories = dirs.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
+        audioFiles = files.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
+    }
+
+    private func track(for fileURL: URL) -> MediaItem {
+        let entries = DatabaseStore.loadEntries()
+        if let cached = entries[fileURL.path]?.item {
+            return cached
+        }
+        return MediaItem(
+            id: "local.\(fileURL.path)",
+            title: fileURL.deletingPathExtension().lastPathComponent,
+            artistName: directoryURL.lastPathComponent,
+            albumTitle: directoryURL.lastPathComponent,
+            albumArtistName: nil,
+            duration: nil,
+            artworkURL: nil,
+            source: .localFile(fileURL: fileURL)
+        )
+    }
+
+    private func playDirectory(shuffled: Bool) {
+        let queue = audioFiles.map { track(for: $0) }
+        guard !queue.isEmpty else { return }
+        let player = MusicBackend.shared.player
+        if shuffled && !player.isShuffled { player.toggleShuffle() }
+        let first = shuffled ? Int.random(in: 0..<queue.count) : 0
+        Task { try? await player.play(queue[first], queue: queue) }
+    }
+
+    private func playFile(at index: Int) {
+        let queue = audioFiles.map { track(for: $0) }
+        guard queue.indices.contains(index) else { return }
+        Task { try? await MusicBackend.shared.player.play(queue[index], queue: queue) }
+    }
+}
+
+// MARK: - D5: Track Technical Info & Audio Specs Popover
+
+struct TrackInfoPopoverView: View {
+    let track: MediaItem
+    @Environment(\.dismiss) private var dismiss
+
+    struct AudioSpecs: Sendable {
+        var formatName: String = "—"
+        var sampleRateHz: Double?
+        var bitDepth: Int?
+        var channels: Int?
+        var fileSizeBytes: Int64?
+        var estimatedBitrateKbps: Int?
+        var peakDB: Float?
+        var rmsDB: Float?
+        var recommendedGain: Float?
+        var filePath: String?
+    }
+
+    @State private var specs = AudioSpecs()
+    @State private var loading = true
+    @State private var isEditing = false
+    @State private var editTitle = ""
+    @State private var editArtist = ""
+    @State private var editAlbum = ""
+    @State private var editGenre = ""
+    @State private var editYear = ""
+
+    var body: some View {
+        NavigationStack {
+            TrackInfoBody(
+                track: track,
+                specs: specs,
+                isEditing: $isEditing,
+                editTitle: $editTitle,
+                editArtist: $editArtist,
+                editAlbum: $editAlbum,
+                editGenre: $editGenre,
+                editYear: $editYear,
+                onSaveEdits: saveEdits
+            )
+            .navigationTitle("Track Info")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    if isEditing {
+                        Button("Save") {
+                            saveEdits()
+                            isEditing = false
+                        }
+                        .fontWeight(.semibold)
+                    } else {
+                        Button("Edit") { beginEditing() }
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+            .task { await inspectTrack() }
+        }
+        .frame(idealWidth: 350, idealHeight: 480)
+        .preferredColorScheme(.dark)
+    }
+
+    private func beginEditing() {
+        editTitle = track.title
+        editArtist = track.artistName
+        editAlbum = track.albumTitle ?? ""
+        editGenre = track.genre ?? ""
+        editYear = track.year.map(String.init) ?? ""
+        isEditing = true
+    }
+
+    /// Metadata edits write a `TagOverride` (non-destructive, keyed by file
+    /// path or item id) and refresh the library, so local rows regroup
+    /// immediately and streamed rows keep their corrections too.
+    private func saveEdits() {
+        var ov = DatabaseStore.tagOverride(for: track) ?? DatabaseStore.TagOverride()
+        ov.title = editTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.artistName = editArtist.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.albumTitle = editAlbum.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.genre = editGenre.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.year = Int(editYear.trimmingCharacters(in: .whitespacesAndNewlines))
+        DatabaseStore.setTagOverride(ov, for: track)
+        Task { await MediaLibrary.shared.refresh() }
+    }
+
+    private func inspectTrack() async {
+        var out = AudioSpecs()
+        switch track.source {
+        case .localFile(let url):
+            out.filePath = url.path
+            out.formatName = url.pathExtension.uppercased()
+            let vals = try? url.resourceValues(forKeys: [.fileSizeKey])
+            if let fsize = vals?.fileSize {
+                out.fileSizeBytes = Int64(fsize)
+            }
+            let asset = AVURLAsset(url: url)
+            let dur = (try? await asset.load(.duration).seconds) ?? track.duration ?? 0
+            if let fsize = out.fileSizeBytes, dur > 0.5 {
+                out.estimatedBitrateKbps = Int((Double(fsize) * 8.0 / dur / 1000.0).rounded())
+            }
+            if let audioTrack = (try? await asset.loadTracks(withMediaType: .audio))?.first,
+               let descs = try? await audioTrack.load(.formatDescriptions),
+               let firstDesc = descs.first,
+               let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(firstDesc)?.pointee {
+                out.sampleRateHz = asbd.mSampleRate
+                out.channels = Int(asbd.mChannelsPerFrame)
+                if asbd.mBitsPerChannel > 0 {
+                    out.bitDepth = Int(asbd.mBitsPerChannel)
+                }
+            }
+            if let env = await AudioEnvelope.load(url: url) {
+                if env.rawPeak > 0 {
+                    out.peakDB = 20.0 * log10(env.rawPeak)
+                }
+                if env.rawRMS > 0 {
+                    out.rmsDB = 20.0 * log10(env.rawRMS)
+                }
+                out.recommendedGain = env.recommendedGain
+            }
+        case .catalogTrack(let provider, _, let streamURL):
+            out.formatName = "\(provider.uppercased()) Stream (\(streamURL.pathExtension.uppercased()))"
+            out.filePath = streamURL.absoluteString
+        case .moduleTrack(let moduleID, let trackID):
+            out.formatName = "Module (\(moduleID))"
+            out.filePath = trackID
+        }
+        specs = out
+        loading = false
+    }
+}
+
+private struct TrackInfoBody: View {
+    typealias Specs = TrackInfoPopoverView.AudioSpecs
+    let track: MediaItem
+    let specs: Specs
+    @Binding var isEditing: Bool
+    @Binding var editTitle: String
+    @Binding var editArtist: String
+    @Binding var editAlbum: String
+    @Binding var editGenre: String
+    @Binding var editYear: String
+    let onSaveEdits: () -> Void
+
+    var body: some View {
+        List {
+            Section("Track") {
+                if isEditing {
+                    LabeledContent("Title") {
+                        TextField("Title", text: $editTitle)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    LabeledContent("Artist") {
+                        TextField("Artist", text: $editArtist)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    LabeledContent("Album") {
+                        TextField("Album", text: $editAlbum)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    LabeledContent("Genre") {
+                        TextField("Genre", text: $editGenre)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    LabeledContent("Year") {
+                        TextField("Year", text: $editYear)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing)
+                    }
+                } else {
+                    LabeledContent("Title", value: track.title)
+                    LabeledContent("Artist", value: track.artistName.isEmpty ? "Unknown" : track.artistName)
+                    if let album = track.albumTitle {
+                        LabeledContent("Album", value: album)
+                    }
+                    if let genre = track.genre {
+                        LabeledContent("Genre", value: genre)
+                    }
+                    if let year = track.year {
+                        LabeledContent("Year", value: String(year))
+                    }
+                    LabeledContent("Source", value: track.sourceLabel)
+                }
+            }
+
+            Section("Audio Signal & Format") {
+                LabeledContent("Codec / Container", value: specs.formatName)
+                if let sr = specs.sampleRateHz, sr > 0 {
+                    LabeledContent("Sample Rate", value: String(format: "%.1f kHz", sr / 1000.0))
+                }
+                if let depth = specs.bitDepth, depth > 0 {
+                    LabeledContent("Bit Depth", value: "\(depth)-bit")
+                }
+                if let ch = specs.channels, ch > 0 {
+                    LabeledContent("Channels", value: ch == 1 ? "Mono (1)" : (ch == 2 ? "Stereo (2)" : "\(ch) ch"))
+                }
+                if let kbps = specs.estimatedBitrateKbps, kbps > 0 {
+                    LabeledContent("Bitrate", value: "\(kbps) kbps")
+                }
+                if let size = specs.fileSizeBytes, size > 0 {
+                    LabeledContent("File Size", value: ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
+                }
+            }
+
+            if specs.rmsDB != nil || specs.peakDB != nil {
+                Section("Loudness & Dynamics") {
+                    if let peak = specs.peakDB {
+                        LabeledContent("True Peak", value: String(format: "%+.1f dBFS", peak))
+                    }
+                    if let rms = specs.rmsDB {
+                        LabeledContent("Average RMS", value: String(format: "%+.1f dBFS", rms))
+                    }
+                    if let gain = specs.recommendedGain {
+                        let gainDB = 20.0 * log10(max(0.01, gain))
+                        LabeledContent("Auto-Norm Gain", value: String(format: "%.2f× (%+.1f dB)", gain, gainDB))
+                    }
+                }
+            }
+
+            if let path = specs.filePath {
+                Section("File Location") {
+                    Text(path)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+            }
         }
     }
 }

@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 
 /// Lyrics resolution, in the order the sources are worth trying.
@@ -16,11 +17,21 @@ import Foundation
 ///    syllable-level timing, the same shape Apple Music ships. Because this
 ///    app's full-length playback comes from the bundled YouTube engine, whose
 ///    track ids *are* video ids, most playing tracks can be looked up directly;
-/// 3. **QQ Music** — a real streaming service's lyric data, no key and no
+/// 3. **Bini** (`lyrics-api.binimum.org`, keyless) — TTML lyrics by title +
+///    artist query, flagged `word`/`line`/`none` per entry. A word-timed hit
+///    outranks everything below; anything lesser is only a last-resort
+///    fallback after the line-level chain. (SpicyLyrics was evaluated and
+///    skipped: its API needs a Spotify track id plus a keyed account —
+///    neither of which this app has.)
+/// 4. **QQ Music** — a real streaming service's lyric data, no key and no
 ///    login, with the deepest catalogue of the three. Line-level;
-/// 4. **LRCLIB** — the community database, backing up whatever QQ lacks.
+/// 5. **LRCLIB** — the community database, backing up whatever QQ lacks.
 ///
-/// All four converge on the same `Lyrics` model, so the pane doesn't care which
+/// Bini additionally tries the track's ISRC first (`lrc.red`) — the exact
+/// recording's own TTML with no search — resolving the code via iTunes when
+/// the track doesn't carry one.
+///
+/// All five converge on the same `Lyrics` model, so the pane doesn't care which
 /// one answered — only whether the timing is per line or per word.
 ///
 /// Main-actor isolated so the resolved-lyrics cache stays race-free; parsing on
@@ -71,33 +82,22 @@ enum LyricsService {
     /// plus its neighbors (`prefetch` warms at most 3) and a pane-opening
     /// burst; re-resolving an evicted track only costs the provider chain
     /// again, which is exactly what a fresh launch would pay anyway.
-    private static var cache: [String: Lyrics?] = [:]
-    /// Cache keys, oldest access first — the eviction order for `cache`.
-    private static var cacheOrder: [String] = []
-    /// Entry bound for `cache` (see its doc comment for the sizing rationale).
-    private static let cacheLimit = 60
+    private static var cache = LRUCache<String, Lyrics?>(limit: 60)
 
     /// Lookup that also refreshes `key`'s eviction recency. Returns `nil` only
-    /// when the key is ABSENT — presence is tested with `index(forKey:)`
+    /// when the key is ABSENT — presence is tested with `contains(_:)`
     /// because `cache[key] == nil` is also true for a cached miss, and that
     /// distinction is the whole `[String: T?]` trap this cache lives with.
     private static func cacheGet(_ key: String) -> Lyrics?? {
-        guard cache.index(forKey: key) != nil else { return nil }
-        cacheOrder.removeAll { $0 == key }
-        cacheOrder.append(key)
-        return cache[key]
+        guard cache.contains(key) else { return nil }
+        return cache.value(for: key)
     }
 
-    /// Insert/overwrite that keeps `cache` within `cacheLimit`, evicting the
-    /// least-recently-touched entry. `updateValue`, not subscript-assign:
-    /// `cache[key] = nil` would REMOVE a cached miss instead of storing it.
+    /// Insert/overwrite that keeps `cache` within its bound, evicting the
+    /// least-recently-touched entry. Never subscript-assign: `cache[key] =
+    /// nil` would REMOVE a cached miss instead of storing it.
     private static func cacheSet(_ key: String, _ value: Lyrics?) {
-        if cache.index(forKey: key) == nil { cacheOrder.append(key) }
-        cache.updateValue(value, forKey: key)
-        while cacheOrder.count > cacheLimit {
-            let oldest = cacheOrder.removeFirst()
-            if oldest != key { cache.removeValue(forKey: oldest) }
-        }
+        cache.set(value, for: key)
     }
 
     /// Ticks whenever a lookup lands, so views that show *availability* (the
@@ -138,6 +138,9 @@ enum LyricsService {
         }
         if let hit = cacheGet(track.id) { return hit }
         let resolved = await resolve(track)
+        if let resolved {
+            autoSaveLyrics(resolved, for: track)
+        }
         cacheSet(track.id, resolved)
         availability.resolved()
         return resolved
@@ -147,7 +150,9 @@ enum LyricsService {
     /// haven't looked yet. The UI must never block on the network for this, so
     /// callers warm the cache with `prefetch(_:)` instead of awaiting here.
     static func cachedHasLyrics(for track: MediaItem) -> Bool? {
-        guard let hit = cache[track.id] else { return nil }
+        // Peek, not touch: a passive availability check must not refresh
+        // recency (it runs on every track change for the lyrics button).
+        guard let hit = cache.peek(track.id) else { return nil }
         return !(hit?.lines.isEmpty ?? true)
     }
 
@@ -160,7 +165,7 @@ enum LyricsService {
     /// lyrics-less track on every track change — pure waste, since the stored
     /// miss is the answer.
     static func prefetch(_ tracks: [MediaItem]) {
-        for track in tracks where cache.index(forKey: track.id) == nil {
+        for track in tracks where !cache.contains(track.id) {
             Task { _ = await lyrics(for: track) }
         }
     }
@@ -171,9 +176,32 @@ enum LyricsService {
             hit.source = "File"
             return hit
         }
+        // Embedded tags ride inside the audio file itself — offline, exact,
+        // and free. Before any network provider.
+        if case .localFile = track.source, let embedded = await embeddedLyrics(track) {
+            return embedded
+        }
+        if let saved = loadAutoSavedLyrics(for: track) {
+            return saved
+        }
         if var unison = await unisonLyrics(track) {
             unison.source = "Unison"
             return unison
+        }
+        // Bini ISRC fast path first: the exact recording's own TTML, one
+        // request, no search involved. Then the regular Bini search, which
+        // is word-sync-first: a word-timed hit outranks the whole
+        // line-level chain below, but a line/plain-only hit is parked as a
+        // last resort rather than beating QQ's deeper catalogue.
+        if var exact = await biniByISRC(track) {
+            exact.source = "Bini"
+            return exact
+        }
+        var biniFallback: Lyrics?
+        if var bini = await biniLyrics(track) {
+            bini.source = "Bini"
+            if bini.isWordSynced { return bini }
+            biniFallback = bini
         }
         if var qq = await qqLyrics(track) {
             qq.source = "QQ Music"
@@ -183,7 +211,11 @@ enum LyricsService {
             lib.source = "LRCLIB"
             return lib
         }
-        return nil
+        if var ovh = await lyricsOvh(track) {
+            ovh.source = "lyrics.ovh"
+            return ovh
+        }
+        return biniFallback
     }
 
     // MARK: - Candidate versions (refresh), similarity grouping, overrides
@@ -200,9 +232,20 @@ enum LyricsService {
             hit.source = "File"
             out.append(hit)
         }
+        if case .localFile = track.source, let embedded = await embeddedLyrics(track) {
+            out.append(embedded)
+        }
         if var unison = await unisonLyrics(track) {
             unison.source = "Unison"
             out.append(unison)
+        }
+        if var exact = await biniByISRC(track) {
+            exact.source = "Bini"
+            out.append(exact)
+        }
+        if var bini = await biniLyrics(track) {
+            bini.source = "Bini"
+            out.append(bini)
         }
         if var qq = await qqLyrics(track) {
             qq.source = "QQ Music"
@@ -211,6 +254,10 @@ enum LyricsService {
         if var lib = await lrclib(track) {
             lib.source = "LRCLIB"
             out.append(lib)
+        }
+        if var ovh = await lyricsOvh(track) {
+            ovh.source = "lyrics.ovh"
+            out.append(ovh)
         }
         return groupCandidates(out)
     }
@@ -290,22 +337,339 @@ enum LyricsService {
         let key = overridePrefix + track.id
         if let sheet, let data = try? JSONEncoder().encode(sheet) {
             UserDefaults.standard.set(data, forKey: key)
+            autoSaveLyrics(sheet, for: track, forceSidecarOverwrite: true)
             cacheSet(track.id, sheet)
         } else {
             UserDefaults.standard.removeObject(forKey: key)
             cache.removeValue(forKey: track.id)
-            cacheOrder.removeAll { $0 == track.id }
         }
         availability.resolved()
     }
 
-    /// A `.lrc` next to the audio file: exact, offline, and already in the right
-    /// timing — nothing beats it when it exists.
+    // MARK: - Auto-Saved Offline Lyrics + Sidecar Export + Per-Track Timing Offset
+
+    private static var lyricsFolder: URL {
+        let url = DatabaseStore.folder.appendingPathComponent("Lyrics", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    private static func safeFileStem(for id: String) -> String {
+        var hash: UInt64 = 1469598103934665603
+        for b in id.utf8 {
+            hash ^= UInt64(b)
+            hash &*= 1099511628211
+        }
+        return String(format: "lyrics_%016llx", hash)
+    }
+
+    /// Automatically persist resolved lyrics to `Documents/Lyrics/` as JSON
+    /// (preserving word-sync spans, translations, and meanings) AND write a
+    /// sidecar `.lrc` next to local audio files so lyrics work 100% offline.
+    static func autoSaveLyrics(_ sheet: Lyrics, for track: MediaItem, forceSidecarOverwrite: Bool = false) {
+        guard !sheet.lines.isEmpty else { return }
+        let fileURL = lyricsFolder.appendingPathComponent("\(safeFileStem(for: track.id)).json")
+        if let data = try? JSONEncoder().encode(sheet) {
+            try? data.write(to: fileURL, options: .atomic)
+        }
+        if case .localFile(let audioURL) = track.source {
+            let lrcURL = audioURL.deletingPathExtension().appendingPathExtension("lrc")
+            if forceSidecarOverwrite || !FileManager.default.fileExists(atPath: lrcURL.path) {
+                let lrcText = exportLRC(sheet)
+                try? lrcText.write(to: lrcURL, atomically: true, encoding: .utf8)
+            }
+        }
+    }
+
+    private static func loadAutoSavedLyrics(for track: MediaItem) -> Lyrics? {
+        loadAutoSavedLyrics(forID: track.id)
+    }
+
+    private static func loadAutoSavedLyrics(forID id: String) -> Lyrics? {
+        let fileURL = lyricsFolder.appendingPathComponent("\(safeFileStem(for: id)).json")
+        guard let data = try? Data(contentsOf: fileURL),
+              let decoded = try? JSONDecoder().decode(Lyrics.self, from: data),
+              !decoded.lines.isEmpty else {
+            return nil
+        }
+        return decoded
+    }
+
+    /// Carry already-resolved lyrics from a stream item onto its downloaded
+    /// local copy: the autosaved JSON is keyed by track id, and a download
+    /// changes the id ("artistgrid.…" → "local.<path>"), so without this
+    /// the local file's lyrics would need a fresh network lookup — i.e. no
+    /// lyrics offline. Copies the JSON under the local id AND writes the
+    /// sidecar `.lrc` next to the audio file (the offline resolve path reads
+    /// the sidecar first). Called by the downloader right after each save.
+    static func carryLyrics(fromItemID sourceID: String, toLocalAudio audioURL: URL) {
+        guard let sheet = loadAutoSavedLyrics(forID: sourceID) else { return }
+        let localID = "local.\(audioURL.path)"
+        let fileURL = lyricsFolder.appendingPathComponent("\(safeFileStem(for: localID)).json")
+        if let data = try? JSONEncoder().encode(sheet) {
+            try? data.write(to: fileURL, options: .atomic)
+        }
+        let lrcURL = audioURL.deletingPathExtension().appendingPathExtension("lrc")
+        if !FileManager.default.fileExists(atPath: lrcURL.path) {
+            try? exportLRC(sheet).write(to: lrcURL, atomically: true, encoding: .utf8)
+        }
+    }
+
+    /// Exports a `Lyrics` model into standard LRC text (`[mm:ss.xx]line`).
+    static nonisolated func exportLRC(_ lyrics: Lyrics) -> String {
+        var out: [String] = []
+        for line in lyrics.lines {
+            if let t = line.time, t >= 0 {
+                let mins = Int(t) / 60
+                let secs = t - Double(mins * 60)
+                out.append(String(format: "[%02d:%05.2f]%@", mins, secs, line.text))
+            } else {
+                out.append(line.text)
+            }
+        }
+        return out.joined(separator: "\n")
+    }
+
+    /// Parse raw user-supplied text (TTML, synced LRC, or plain text) into `Lyrics`.
+    static nonisolated func parseUserAttachedText(_ raw: String, sourceLabel: String = "Attached") -> Lyrics? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if trimmed.contains("<tt") || trimmed.contains("<p ") {
+            if var ttml = TTMLParser.parse(trimmed) {
+                ttml.source = sourceLabel
+                return ttml
+            }
+        }
+        var lrc = parseLRC(trimmed)
+        if !lrc.lines.isEmpty {
+            lrc.source = sourceLabel
+            return lrc
+        }
+        let plainLines = trimmed
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map { LyricLine(time: nil, text: String($0)) }
+        guard !plainLines.isEmpty else { return nil }
+        return Lyrics(lines: plainLines, source: sourceLabel)
+    }
+
+    /// Manual search across LRCLIB & QQ Music for custom title/artist queries in AttachLyricsSheet.
+    /// Queries are sanitized (emoji + [v#] stripped) so leak titles match
+    /// their clean provider spellings automatically.
+    static func manualSearch(title: String, artist: String, duration: TimeInterval?) async -> [Lyrics] {
+        let cleanTitle = sanitizeTrackQuery(title)
+        let cleanArtist = sanitizeTrackQuery(artist)
+        let synthetic = MediaItem(
+            id: "manual.\(cleanTitle).\(cleanArtist)",
+            title: cleanTitle.isEmpty ? title : cleanTitle,
+            artistName: cleanArtist.isEmpty ? artist : cleanArtist,
+            albumTitle: nil,
+            albumArtistName: nil,
+            duration: duration,
+            artworkURL: nil,
+            source: .localFile(fileURL: URL(fileURLWithPath: "/dev/null"))
+        )
+        var results: [Lyrics] = []
+        if var qq = await qqLyrics(synthetic) {
+            qq.source = "QQ Music"
+            results.append(qq)
+        }
+        if var lib = await lrclib(synthetic) {
+            lib.source = "LRCLIB"
+            results.append(lib)
+        }
+        return groupCandidates(results)
+    }
+
+    private nonisolated static let offsetPrefix = "AMRLyricOffset."
+
+    /// Per-track lyric timing offset in seconds (positive = lyrics appear earlier, negative = later).
+    static nonisolated func timingOffset(for trackID: String) -> TimeInterval {
+        UserDefaults.standard.double(forKey: offsetPrefix + trackID)
+    }
+
+    static func setTimingOffset(_ offset: TimeInterval, for trackID: String) {
+        let rounded = (offset * 20).rounded() / 20
+        if abs(rounded) < 0.01 {
+            UserDefaults.standard.removeObject(forKey: offsetPrefix + trackID)
+        } else {
+            UserDefaults.standard.set(rounded, forKey: offsetPrefix + trackID)
+        }
+        availability.resolved()
+    }
+
+    /// A `.ttml` or `.lrc` next to the audio file: exact, offline, and already
+    /// in the right timing — nothing beats it when it exists.
     private static func sidecar(for audio: URL) -> Lyrics? {
+        let ttmlURL = audio.deletingPathExtension().appendingPathExtension("ttml")
+        if let ttmlText = try? String(contentsOf: ttmlURL, encoding: .utf8),
+           let parsedTTML = TTMLParser.parse(ttmlText),
+           !parsedTTML.lines.isEmpty {
+            return parsedTTML
+        }
         let url = audio.deletingPathExtension().appendingPathExtension("lrc")
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
         let parsed = parseLRC(text)
         return parsed.lines.isEmpty ? nil : parsed
+    }
+
+    // MARK: - Embedded file tags (USLT / ©lyr / Vorbis LYRICS)
+
+    /// Lyrics baked into the audio file's own tags — ID3 `USLT`, iTunes
+    /// `©lyr`, Vorbis `LYRICS`/`UNSYNCEDLYRICS`. Offline and exact, second
+    /// only to an explicit sidecar. Matched by identifier substring so every
+    /// container lands here regardless of its key scheme.
+    private static func embeddedLyrics(_ track: MediaItem) async -> Lyrics? {
+        guard case .localFile(let url) = track.source else { return nil }
+        let asset = AVURLAsset(url: url)
+        // No `.vorbisComment`: AVMetadataFormat has no such member (and
+        // AVFoundation can't read FLAC tags anyway) — it never compiled.
+        let formats: [AVMetadataFormat] = [.id3Metadata, .iTunesMetadata,
+                                            .quickTimeMetadata]
+        for format in formats {
+            guard let items = try? await asset.loadMetadata(for: format) else { continue }
+            for item in items {
+                let id = item.identifier?.rawValue.lowercased() ?? ""
+                guard id.contains("lyric") || id.contains("uslt") || id == "lyrics" else { continue }
+                guard let text = try? await item.load(.stringValue),
+                      !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
+                if text.contains("[") {
+                    let parsed = parseLRC(text)
+                    if !parsed.lines.isEmpty {
+                        var hit = parsed
+                        hit.source = "Embedded"
+                        return hit
+                    }
+                }
+                let plain = text.split(separator: "\n", omittingEmptySubsequences: false)
+                    .map { LyricLine(time: nil, text: String($0)) }
+                if !plain.isEmpty {
+                    return Lyrics(lines: plain, source: "Embedded")
+                }
+            }
+        }
+        return nil
+    }
+
+    // MARK: - lyrics.ovh (keyless plain-lyrics fallback)
+
+    struct LyricsOvhResponse: Decodable { let lyrics: String? }
+
+    /// lyrics.ovh: free, keyless, plain (unsynced) lyrics. Last resort — no
+    /// timing, but a wall of correct words beats "No lyrics for this song."
+    /// Queries go out sanitized (no emoji, no [v#]) so leak titles still hit.
+    private static func lyricsOvh(_ track: MediaItem) async -> Lyrics? {
+        let artist = sanitizeTrackQuery(track.artistName)
+        let title = sanitizeTrackQuery(track.title)
+        guard !artist.isEmpty, !title.isEmpty else { return nil }
+        guard let artistQ = artist.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+              let titleQ = title.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+              let url = URL(string: "https://api.lyrics.ovh/v1/\(artistQ)/\(titleQ)") else { return nil }
+        guard let (data, _) = try? await http.data(from: url),
+              let res = try? JSONDecoder().decode(LyricsOvhResponse.self, from: data),
+              let text = res.lyrics?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty else { return nil }
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+            .map { LyricLine(time: nil, text: String($0)) }
+        guard !lines.isEmpty else { return nil }
+        return Lyrics(lines: lines, source: "lyrics.ovh")
+    }
+
+    // MARK: - Title sanitizing (emoji + [v#])
+
+    /// Strips ArtistGrid-style version tags: `[v7]`, `(v5)`, `{V12}`, or a
+    /// trailing `v7`. Case-insensitive.
+    static nonisolated func stripVersionTag(_ raw: String) -> String {
+        var out = raw
+        out = out.replacingOccurrences(of: #"[\(\[{]\s*v\s*\d+\s*[\)\]}]"#,
+                                       with: "", options: [.regularExpression, .caseInsensitive])
+        out = out.replacingOccurrences(of: #"\s+v\s*\d+\s*$"#,
+                                       with: "", options: [.regularExpression, .caseInsensitive])
+        return out.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Strips emoji (presentation emoji, pictographs, variation selectors
+    /// and zero-width joiners left behind between them).
+    static nonisolated func stripEmoji(_ raw: String) -> String {
+        let filtered = raw.unicodeScalars.filter { scalar in
+            if scalar.value == 0xFE0F || scalar.value == 0x200D { return false }
+            let props = scalar.properties
+            if props.isEmojiPresentation { return false }
+            if props.isEmoji && scalar.value >= 0x2600 { return false }
+            return true
+        }
+        return String(String.UnicodeScalarView(filtered))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Query-grade title: no emoji, no version tag, collapsed whitespace.
+    /// Used for provider queries and manual search so leak titles still hit.
+    static nonisolated func sanitizeTrackQuery(_ raw: String) -> String {
+        let clean = stripEmoji(stripVersionTag(raw))
+        return clean.replacingOccurrences(of: #"\s+"#, with: " ",
+                                          options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Base identity key for latest-version grouping: sanitized, folded to
+    /// bare alphanumerics. `[v5]` and `[v7]` of one song share a key.
+    static nonisolated func versionGroupKey(title: String, artist: String) -> String {
+        func fold(_ s: String) -> String {
+            sanitizeTrackQuery(s)
+                .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+                .lowercased()
+                .filter { $0.isLetter || $0.isNumber }
+        }
+        return fold(title) + "|" + fold(artist)
+    }
+
+    /// Highest `[v#]` found in a title, or 0 when untagged.
+    static nonisolated func versionNumber(of title: String) -> Int {
+        let pattern = #"v\s*(\d+)"#
+        guard let range = title.range(of: pattern, options: [.regularExpression, .caseInsensitive]) else {
+            return 0
+        }
+        let digits = title[range].filter(\.isNumber)
+        return Int(digits) ?? 0
+    }
+
+    // MARK: - Offline prefetch for the whole library
+
+    /// True when an offline copy (sidecar-adjacent JSON) already exists, so
+    /// the background prefetch can skip the file without parsing anything.
+    static func hasOfflineLyrics(for track: MediaItem) -> Bool {
+        if case .localFile(let url) = track.source,
+           FileManager.default.fileExists(
+               atPath: url.deletingPathExtension().appendingPathExtension("lrc").path) {
+            return true
+        }
+        return FileManager.default.fileExists(
+            atPath: lyricsFolder.appendingPathComponent("\(safeFileStem(for: track.id)).json").path)
+    }
+
+    /// Best-effort background pass: resolve + auto-save lyrics for library
+    /// tracks that have no offline copy yet (bounded per launch, 4-wide, so
+    /// a big library doesn't storm the providers). Makes every library
+    /// track's lyrics available offline — pane opens instant, airplane-safe.
+    static func prefetchMissingLibraryLyrics(_ tracks: [MediaItem], limit: Int = 120) {
+        let missing = tracks.filter {
+            !cache.contains($0.id) && !hasOfflineLyrics(for: $0)
+        }
+        guard !missing.isEmpty else { return }
+        Task {
+            var budget = min(limit, missing.count)
+            await withTaskGroup(of: Void.self) { group in
+                var iterator = missing.makeIterator()
+                for _ in 0..<min(4, budget) {
+                    guard let next = iterator.next() else { break }
+                    group.addTask { _ = await lyrics(for: next) }
+                }
+                while await group.next() != nil {
+                    budget -= 1
+                    guard budget > 0, let next = iterator.next() else { break }
+                    group.addTask { _ = await lyrics(for: next) }
+                }
+            }
+        }
     }
 
     // MARK: - Unison
@@ -366,6 +730,148 @@ enum LyricsService {
             return nil
         }
         return id
+    }
+
+    // MARK: - Bini ISRC fast path + resolver
+
+    /// ISRCs resolved via the iTunes Search API for tracks that don't carry
+    /// one (local files, YouTube-engine rows, Deezer album tracks). Keyed by
+    /// `MediaItem.id`; a cached miss (`nil`) means "no ISRC on iTunes either"
+    /// so we don't re-search every open. Bounded — entries are tiny.
+    private static var isrcCache: [String: String?] = [:]
+
+    /// The track's ISRC: captured from Deezer payloads when present (Deezer
+    /// search/album entries carry it; iTunes payloads do not, verified
+    /// against the live API), otherwise resolved once through the (free,
+    /// keyless) Deezer search by title + artist, preferring an artist +
+    /// duration match so a live cut or cover doesn't donate its code.
+    static func resolveISRC(for track: MediaItem) async -> String? {
+        if let isrc = track.isrc, !isrc.isEmpty { return isrc }
+        if let hit = isrcCache[track.id] { return hit }
+        let found = await searchISRC(title: track.title, artist: track.artistName, duration: track.duration)
+        isrcCache[track.id] = found
+        if isrcCache.count > 500 { isrcCache.removeAll() }
+        return found
+    }
+
+    private struct DeezerISRCResponse: Decodable {
+        struct Track: Decodable {
+            struct Artist: Decodable { let name: String? }
+            let isrc: String?
+            let duration: Double?
+            let artist: Artist?
+        }
+        let data: [Track]?
+    }
+
+    private static func searchISRC(title: String, artist: String, duration: TimeInterval?) async -> String? {
+        let query = ([title] + (artist.isEmpty || artist == "Unknown Artist" ? [] : [artist])).joined(separator: " ")
+        guard !query.isEmpty,
+              var components = URLComponents(string: "https://api.deezer.com/search/track") else { return nil }
+        components.queryItems = [
+            URLQueryItem(name: "q", value: query),
+            URLQueryItem(name: "limit", value: "5"),
+        ]
+        guard let url = components.url,
+              let (data, response) = try? await http.data(from: url),
+              (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? false,
+              let decoded = try? JSONDecoder().decode(DeezerISRCResponse.self, from: data),
+              let tracks = decoded.data, !tracks.isEmpty else { return nil }
+        let wantArtist = artist.lowercased()
+        let want = duration ?? 0
+        // Same artist + duration within 4s (same take), else the top hit
+        // with a code — anything beats another fuzzy search downstream.
+        if let close = tracks.first(where: { t in
+            guard let isrc = t.isrc, !isrc.isEmpty else { return false }
+            guard (t.artist?.name?.lowercased() ?? "").contains(wantArtist) || wantArtist.isEmpty else { return false }
+            guard let d = t.duration, want > 0 else { return true }
+            return abs(d - want) <= 4
+        }),
+           let isrc = close.isrc, !isrc.isEmpty {
+            return isrc
+        }
+        return tracks.compactMap(\.isrc).first(where: { !$0.isEmpty })
+    }
+
+    /// Exact-recording TTML filed under the ISRC (`lrc.red/s/{ISRC}.ttml` —
+    /// Apple Music's own word-timed files, no key, one request). nil when
+    /// there is no ISRC or nothing is filed under it; the caller falls back
+    /// to the title search.
+    static func biniByISRC(_ track: MediaItem) async -> Lyrics? {
+        guard let isrc = await resolveISRC(for: track),
+              let url = URL(string: "https://lrc.red/s/\(isrc).ttml"),
+              let (data, response) = try? await http.data(from: url),
+              (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? false,
+              let ttml = String(data: data, encoding: .utf8),
+              !ttml.isEmpty,
+              let parsed = TTMLParser.parse(ttml),
+              !parsed.lines.isEmpty else {
+            return nil
+        }
+        return parsed
+    }
+
+    // MARK: - Bini (word-synced TTML, keyless)
+
+    /// `lyrics-api.binimum.org/getLyrics?q=title+artist` (no key) answers a
+    /// `results` array carrying `track_name` / `artist_name` / `duration` /
+    /// `timing_type` (`word` / `line` / `none`) plus a `lyricsUrl` pointing at
+    /// a TTML file — the same shape `TTMLParser` already eats, word spans
+    /// included. Word-timed entries sort first, then closest duration, and
+    /// the first three entries are tried (a stale `lyricsUrl` 404s rather
+    /// than failing the lookup).
+    struct BiniSearchResponse: Decodable {
+        struct Entry: Decodable {
+            let track_name: String?
+            let artist_name: String?
+            let duration: Double?
+            let timing_type: String?
+            let lyricsUrl: String?
+        }
+        let results: [Entry]?
+    }
+
+    private static func biniLyrics(_ track: MediaItem) async -> Lyrics? {
+        let title = sanitizeTrackQuery(track.title)
+        let artist = sanitizeTrackQuery(track.artistName)
+        guard !title.isEmpty else { return nil }
+        guard var components = URLComponents(string: "https://lyrics-api.binimum.org/getLyrics") else {
+            return nil
+        }
+        let query = ([title] + (artist.isEmpty ? [] : [artist])).joined(separator: " ")
+        components.queryItems = [URLQueryItem(name: "q", value: query)]
+        guard let url = components.url,
+              let (data, response) = try? await http.data(from: url),
+              (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? false,
+              let decoded = try? JSONDecoder().decode(BiniSearchResponse.self, from: data),
+              let results = decoded.results, !results.isEmpty else {
+            return nil
+        }
+        let wantDuration = track.duration ?? 0
+        // Named parameters throughout: the shorthand-$0 version of this
+        // comparator blew the inference engine (nested $0 inside map).
+        let ranked = results.sorted { a, b in
+            let wordA = a.timing_type?.lowercased() == "word" ? 0 : 1
+            let wordB = b.timing_type?.lowercased() == "word" ? 0 : 1
+            if wordA != wordB { return wordA < wordB }
+            let gapA = a.duration.map { d in abs(d - wantDuration) } ?? .greatestFiniteMagnitude
+            let gapB = b.duration.map { d in abs(d - wantDuration) } ?? .greatestFiniteMagnitude
+            return gapA < gapB
+        }
+        for entry in ranked.prefix(3) {
+            guard let ttmlString = entry.lyricsUrl,
+                  let ttmlURL = URL(string: ttmlString),
+                  let (ttmlData, ttmlResponse) = try? await http.data(from: ttmlURL),
+                  (ttmlResponse as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? false,
+                  let ttml = String(data: ttmlData, encoding: .utf8),
+                  !ttml.isEmpty,
+                  let parsed = TTMLParser.parse(ttml),
+                  !parsed.lines.isEmpty else {
+                continue
+            }
+            return parsed
+        }
+        return nil
     }
 
     // MARK: - QQ Music
@@ -752,7 +1258,7 @@ enum LyricsService {
     /// LRC: `[mm:ss.xx]` (and `[mm:ss]`) timestamped lines. Handles multiple
     /// timestamps per line, skips metadata tags like `[ti:]`/`[ar:]`, and
     /// keeps untagged lines as unsynced lyrics.
-    static func parseLRC(_ text: String) -> Lyrics {
+    static nonisolated func parseLRC(_ text: String) -> Lyrics {
         var lines: [LyricLine] = []
         let timeTag = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/
         for raw in text.split(separator: "\n", omittingEmptySubsequences: false) {
@@ -833,21 +1339,16 @@ enum LyricsService {
         /// Resolved referents per track, keyed by `MediaItem.id`. Misses are
         /// cached too, so a track Genius has nothing for costs one search + one
         /// referents call per launch instead of one per pane open. Same shape —
-        /// and same `[String: T?]` trap — as the lyrics cache above: write with
-        /// `updateValue`, because `cache[key] = nil` *removes* the entry and a
-        /// cached miss would never stick.
+        /// and same `[String: T?]` trap — as the lyrics cache above: a cached
+        /// miss must stick, so presence goes through `contains(_:)`, never a
+        /// nil-comparison.
         ///
-        /// BOUNDED: 60 entries, same LRU-ish policy as the lyrics cache (an
-        /// access-order array; hits move to the back, the oldest is evicted
-        /// past the bound). Each entry is a handful of short strings, so the
-        /// footprint is trivial — the bound exists so a day-long session cannot
-        /// grow the map one entry per track played forever, and 60 keeps every
-        /// track reachable in a normal pane-open sweep.
-        private static var cache: [String: [Referent]?] = [:]
-        /// Cache keys, oldest access first — the eviction order for `cache`.
-        private static var cacheOrder: [String] = []
-        /// Entry bound for `cache` (see its doc comment for the rationale).
-        private static let cacheLimit = 60
+        /// BOUNDED: 60 entries, the shared LRU. Each entry is a handful of
+        /// short strings, so the footprint is trivial — the bound exists so
+        /// a day-long session cannot grow the map one entry per track played
+        /// forever, and 60 keeps every track reachable in a normal pane-open
+        /// sweep.
+        private static var cache = LRUCache<String, [Referent]?>(limit: 60)
 
         /// `lyrics` with `LyricLine.meaning` filled in, or `nil` when Genius had
         /// nothing (or any step failed — silent, per house style). Never blocks
@@ -859,22 +1360,17 @@ enum LyricsService {
         }
 
         /// Genius referents for a track, from cache when possible. Empty on any
-        /// failure. Presence (and recency) goes through the index, never
+        /// failure. Presence (and recency) goes through `contains(_:)`, never
         /// `cache[key]`, so a cached miss still reads as a hit.
         private static func referents(for track: MediaItem) async -> [Referent] {
-            if let index = cache.index(forKey: track.id) {
-                // Recency bump for the eviction order.
-                cacheOrder.removeAll { $0 == track.id }
-                cacheOrder.append(track.id)
-                return cache[index].value ?? []
+            if cache.contains(track.id) {
+                // `value(for:)` is doubly-optional here (cached misses are
+                // nil): collapse once, then default to empty.
+                let hit: [Referent]? = cache.value(for: track.id) ?? nil
+                return hit ?? []
             }
             let resolved = await resolveReferents(for: track)
-            if cache.index(forKey: track.id) == nil { cacheOrder.append(track.id) }
-            cache.updateValue(resolved.isEmpty ? nil : resolved, forKey: track.id)
-            while cacheOrder.count > cacheLimit {
-                let oldest = cacheOrder.removeFirst()
-                if oldest != track.id { cache.removeValue(forKey: oldest) }
-            }
+            cache.set(resolved.isEmpty ? nil : resolved, for: track.id)
             return resolved
         }
 
