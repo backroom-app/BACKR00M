@@ -66,18 +66,17 @@ enum LibraryScanner {
 
     /// Moves every file-backed track of an album into Archive (same
     /// per-file semantics as `archiveFile(at:)` — collisions uniquified,
-    /// failures keep their rows). Returns the number of files actually
-    /// moved. Callers rescan/refresh after: the library drops the rows on
-    /// the next scan since Archive is excluded from it.
+    /// failures keep their rows). Returns the tracks actually moved, so the
+    /// caller can drop their rows from the database at once (waiting for a
+    /// rescan leaves the album visible — and playable via stream fallback —
+    /// which reads as "delete didn't work").
     @discardableResult
-    static func archiveAlbum(tracks: [MediaItem]) -> Int {
-        var moved = 0
-        for track in tracks {
-            guard case .localFile(let url) = track.source,
-                  FileManager.default.fileExists(atPath: url.path) else { continue }
-            if (try? archiveFile(at: url)) != nil { moved += 1 }
+    static func archiveAlbum(tracks: [MediaItem]) -> [MediaItem] {
+        tracks.filter {
+            guard case .localFile(let url) = $0.source,
+                  FileManager.default.fileExists(atPath: url.path) else { return false }
+            return (try? archiveFile(at: url)) != nil
         }
-        return moved
     }
 
     // MARK: - Incremental scan
@@ -286,18 +285,22 @@ enum LibraryScanner {
     /// Recursively list supported audio files under a folder (synchronous:
     /// `DirectoryEnumerator` is unusable inside async functions under
     /// Swift 6 strict concurrency). Archive is skipped: moved-away songs
-    /// stay on disk but must never resurface in the library.
+    /// stay on disk but must never resurface in the library. Both sides are
+    /// `standardized` (symlinks resolved): comparing raw path strings would
+    /// silently stop matching if the OS ever handed the enumerator and this
+    /// folder different normalizations of the same directory (the classic
+    /// `/var` vs `/private/var` split), resurrecting every archived song.
     private static func audioFiles(in folder: URL) -> [URL] {
         guard let enumerator = FileManager.default.enumerator(
             at: folder,
             includingPropertiesForKeys: nil,
             options: [.skipsHiddenFiles]
         ) else { return [] }
-        let archivedPrefix = archiveFolder.path + "/"
+        let archivedPrefix = archiveFolder.standardized.path + "/"
         var urls: [URL] = []
         for case let url as URL in enumerator
         where supportedExtensions.contains(url.pathExtension.lowercased())
-            && !url.path.hasPrefix(archivedPrefix) {
+            && !url.standardized.path.hasPrefix(archivedPrefix) {
             urls.append(url)
         }
         return urls
