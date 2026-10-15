@@ -355,7 +355,14 @@ struct ContentView: View {
         // VC, wedged gesture, live morph surface). The +2s line catches
         // anything that wedges as the dismiss animation settles.
         .onChange(of: isPopupOpen) { _, open in
-            if !open {
+            if open {
+                // No menu survives the transition: one left open across it
+                // wedges (off-screen parked VC + began-stuck gestures) and
+                // eats menu-item touches until restart.
+                if MenuHealth.healIfStuck(force: true) {
+                    MenuHealth.append(tag: "open+healed")
+                }
+            } else {
                 MenuHealth.append(tag: "close")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                     if !isPopupOpen {
