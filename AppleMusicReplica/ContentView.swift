@@ -352,9 +352,15 @@ struct ContentView: View {
         // MENU-HEALTH probe: one compact line per popup close (see
         // MenuHealth in MusicViews.swift). If dots menus stop opening after
         // fullscreen, the close line names the leftover (stuck presented
-        // VC, wedged gesture, live morph surface).
+        // VC, wedged gesture, live morph surface). The +2s line catches
+        // anything that wedges as the dismiss animation settles.
         .onChange(of: isPopupOpen) { _, open in
-            if !open { MenuHealth.append(tag: "close") }
+            if !open {
+                MenuHealth.append(tag: "close")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    if !isPopupOpen { MenuHealth.append(tag: "close+2s") }
+                }
+            }
         }
     }
 
