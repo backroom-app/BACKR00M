@@ -1333,13 +1333,15 @@ enum MenuHealth {
 
     /// Dismiss a wedged context-menu sheet: presented, not mid-transition,
     /// but with nothing on screen (never finished presenting, or parked
-    /// off-screen/zero-sized by a tap during the popup dismiss). A menu
-    /// with any pixels on screen is never touched. This is the self-repair
-    /// for the dots-tap-during-dismiss race: one wedged
-    /// `_UIContextMenuActionsOnlyViewController` blocks every later menu
-    /// until restart. Returns true when something was healed.
+    /// off-screen/zero-sized by a tap during the popup transition). A menu
+    /// with any pixels on screen is never touched — unless `force`, which
+    /// is only used when fullscreen opens (any open menu is hidden behind
+    /// it anyway, and one left open across the transition wedges).
+    /// One wedged `_UIContextMenuActionsOnlyViewController` plus its stuck
+    /// began-gestures eats menu-item touches app-wide until restart.
+    /// Returns true when something was healed.
     @discardableResult
-    static func healIfStuck() -> Bool {
+    static func healIfStuck(force: Bool = false) -> Bool {
         guard let window = UIApplication.shared.connectedScenes
             .compactMap({ $0 as? UIWindowScene }).first?.keyWindow else { return false }
         var vc = window.rootViewController
@@ -1351,7 +1353,7 @@ enum MenuHealth {
             if name.contains("ContextMenu"),
                current.transitionCoordinator == nil,
                !current.isBeingDismissed,
-               !contextGeometry(current).onScreen {
+               force || !contextGeometry(current).onScreen {
                 current.dismiss(animated: false)
                 healed = true
             }
