@@ -1333,13 +1333,15 @@ enum MenuHealth {
 
     /// Dismiss a wedged context-menu sheet: presented, not mid-transition,
     /// but with nothing on screen (never finished presenting, or parked
-    /// off-screen/zero-sized by a tap during the popup transition). A menu
-    /// with any pixels on screen is never touched — unless `force`, which
-    /// is only used when fullscreen opens (any open menu is hidden behind
-    /// it anyway, and one left open across the transition wedges).
-    /// One wedged `_UIContextMenuActionsOnlyViewController` plus its stuck
-    /// began-gestures eats menu-item touches app-wide until restart.
-    /// Returns true when something was healed.
+    /// off-screen by the popup dismiss drag hijacking its flex
+    /// interaction). Also force-resets any recognizer stuck in
+    /// began/changed window-wide — toggling isEnabled cancels it, and a
+    /// began-stuck pan with cancelsTouches eats menu-item touches
+    /// app-wide even after its VC is gone. A menu with any pixels on
+    /// screen is never touched — unless `force`, which is only used when
+    /// fullscreen opens (any open menu is hidden behind it anyway, and one
+    /// left open across the transition wedges). Returns true when
+    /// something was healed.
     @discardableResult
     static func healIfStuck(force: Bool = false) -> Bool {
         guard let window = UIApplication.shared.connectedScenes
@@ -1360,6 +1362,26 @@ enum MenuHealth {
             vc = next
             depth += 1
         }
+        // Began/changed recognizers that never settle: the dismiss drag
+        // leaves the context menu's own flex + selection pans wedged, and
+        // they swallow later menu-item touches (highlight, no fire).
+        // Scoped to Apple's menu machinery only — never touch scrolls.
+        var visited = 0
+        func walk(_ view: UIView) {
+            guard visited < 6000 else { return }
+            visited += 1
+            for g in view.gestureRecognizers ?? [] {
+                guard g.state == .began || g.state == .changed else { continue }
+                let n = String(describing: type(of: g))
+                guard n.contains("Flex") || n.contains("ContextMenu") ||
+                        n.contains("Selection") || n.contains("Preview") else { continue }
+                g.isEnabled = false
+                g.isEnabled = true
+                healed = true
+            }
+            for sub in view.subviews { walk(sub) }
+        }
+        walk(window)
         return healed
     }
 }
