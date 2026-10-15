@@ -168,10 +168,12 @@ struct AlbumDetailView: View {
                 if menuActions.isEmpty {
                     Button(action: {}) {
                         ellipsisGlyph
+                            .foregroundStyle(.white)
+                            // 44pt circle, not a glyph-shaped pill — chrome
+                            // lives on the LABEL, never on the Menu/Button:
+                            // glass on the container swallows the tap.
+                            .circularEllipsisChrome()
                     }
-                    .foregroundStyle(.white)
-                    // 44pt circle, not a glyph-shaped pill — see ToolbarChrome.swift.
-                    .circularEllipsisChrome()
                 } else {
                     Menu {
                         ForEach(menuActions) { action in
@@ -192,9 +194,9 @@ struct AlbumDetailView: View {
                         }
                     } label: {
                         ellipsisGlyph
+                            .foregroundStyle(.white)
+                            .circularEllipsisChrome()
                     }
-                    .foregroundStyle(.white)
-                    .circularEllipsisChrome()
                 }
             }
             // The ellipsis draws its own circular glass; the system shared

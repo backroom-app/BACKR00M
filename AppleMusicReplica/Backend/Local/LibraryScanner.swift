@@ -164,7 +164,32 @@ enum LibraryScanner {
             return results
         }
         for (path, track) in parsed {
-            let trackWithOverride = DatabaseStore.applyingOverride(to: track)
+            var trackWithOverride = DatabaseStore.applyingOverride(to: track)
+            // Never regress: a fresh parse of an untagged file must not wipe
+            // known-good metadata already in the DB (download repair, user
+            // retag). If the parse came back empty but the cached row has a
+            // real title/album, keep the cached fields.
+            if let old = byPath[path]?.item,
+               (trackWithOverride.albumTitle?.isEmpty != false
+                || trackWithOverride.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty),
+               old.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
+                trackWithOverride = MediaItem(
+                    id: old.id,
+                    title: old.title,
+                    artistName: old.artistName.isEmpty ? trackWithOverride.artistName : old.artistName,
+                    albumTitle: old.albumTitle ?? trackWithOverride.albumTitle,
+                    albumArtistName: old.albumArtistName ?? trackWithOverride.albumArtistName,
+                    duration: trackWithOverride.duration,
+                    artworkURL: old.artworkURL ?? trackWithOverride.artworkURL,
+                    source: trackWithOverride.source,
+                    discNumber: old.discNumber ?? trackWithOverride.discNumber,
+                    trackNumber: old.trackNumber ?? trackWithOverride.trackNumber,
+                    genre: old.genre ?? trackWithOverride.genre,
+                    year: old.year ?? trackWithOverride.year,
+                    dateAdded: old.dateAdded,
+                    isExplicit: old.isExplicit
+                )
+            }
             byPath[path] = DatabaseStore.StoredEntry(modified: modifiedTimes[path] ?? 0,
                                                      item: trackWithOverride,
                                                      version: DatabaseStore.databaseVersion)
@@ -296,11 +321,25 @@ enum LibraryScanner {
             includingPropertiesForKeys: nil,
             options: [.skipsHiddenFiles]
         ) else { return [] }
-        let archivedPrefix = archiveFolder.standardized.path + "/"
+        // Archive is skipped: moved-away songs stay on disk but must never
+        // resurface. Belt-and-suspenders: raw prefix (enumerator URLs share
+        // folder's exact base string), symlink-resolved prefix (/var vs
+        // /private/var), and a top-level "/Archive/" segment check so no
+        // normalization split can resurrect archived songs.
+        let folderPath = folder.path
+        let archiveBase = folderPath + "/Archive"
+        let archivePrefix = archiveBase + "/"
+        let archiveResolvedBase = archiveFolder.resolvingSymlinksInPath().path
+        let archiveResolvedPrefix = archiveResolvedBase + "/"
         var urls: [URL] = []
         for case let url as URL in enumerator
-        where supportedExtensions.contains(url.pathExtension.lowercased())
-            && !url.standardized.path.hasPrefix(archivedPrefix) {
+        where supportedExtensions.contains(url.pathExtension.lowercased()) {
+            let p = url.path
+            if p == archiveBase || p.hasPrefix(archivePrefix) { continue }
+            let rp = url.resolvingSymlinksInPath().path
+            if rp == archiveResolvedBase || rp.hasPrefix(archiveResolvedPrefix) { continue }
+            if p.hasPrefix(folderPath),
+               p.dropFirst(folderPath.count).hasPrefix("/Archive/") { continue }
             urls.append(url)
         }
         return urls

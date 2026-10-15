@@ -14,7 +14,6 @@ import UniformTypeIdentifiers
 struct LocalAlbumView: View {
     let album: LocalAlbum
     @ObservedObject private var player = MusicBackend.shared.player
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var showAlbumTagEditor = false
     @State private var showMergeAlbumSheet = false
@@ -161,7 +160,10 @@ struct LocalAlbumView: View {
             if hasStreamTracks(tracks) {
                 Button("Download Album") {
                     Task {
-                        await downloader.downloadBatch(tracks, label: currentAlbum.title)
+                        // Shared directly, not observed: progress ticks must
+                        // not re-render this whole album view (each tick
+                        // rebuilds open row Menus and dismisses them).
+                        await OfflineDownloadManager.shared.downloadBatch(tracks, label: currentAlbum.title)
                     }
                 }
             }
@@ -283,6 +285,9 @@ struct AlbumDownloadIcon: View {
     let tracks: [MediaItem]
     let label: String
     @ObservedObject private var downloader = OfflineDownloadManager.shared
+    /// Surfaces the hidden failure reason: previously a tap retried
+    /// immediately, destroying the only copy of the error string.
+    @State private var showDownloadError = false
 
     var body: some View {
         Group {
@@ -310,8 +315,14 @@ struct AlbumDownloadIcon: View {
                     .accessibilityLabel("Downloaded for offline")
             } else {
                 Button {
-                    Task {
-                        await downloader.downloadBatch(tracks, label: label)
+                    // Failed first: show WHY before retrying, so a dead
+                    // resolver/expired link reads as a reason, not a color.
+                    if hasDownloadError {
+                        showDownloadError = true
+                    } else {
+                        Task {
+                            await downloader.downloadBatch(tracks, label: label)
+                        }
                     }
                 } label: {
                     Image(systemName: "arrow.down.circle")
@@ -320,7 +331,17 @@ struct AlbumDownloadIcon: View {
                         .frame(width: 32, height: 32)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(hasDownloadError ? "Download failed — tap to retry" : "Download album for offline")
+                .accessibilityLabel(hasDownloadError ? "Download failed — tap for details" : "Download album for offline")
+                .alert("Download failed", isPresented: $showDownloadError) {
+                    Button("Retry") {
+                        Task {
+                            await downloader.downloadBatch(tracks, label: label)
+                        }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text(firstDownloadError ?? "Unknown download error.")
+                }
             }
         }
     }
@@ -338,9 +359,14 @@ struct AlbumDownloadIcon: View {
 
     /// Any track whose last download attempt failed — the outline turns
     /// orange so a dead resolver/expired link reads as failed, not idle.
-    /// Tap retries (the button below re-runs the batch).
+    /// Tap shows the reason with a retry.
     private var hasDownloadError: Bool {
         tracks.contains { downloader.state(for: $0.id)?.error != nil }
+    }
+
+    /// The first failure reason, so the alert names the cause.
+    private var firstDownloadError: String? {
+        tracks.compactMap { downloader.state(for: $0.id)?.error }.first
     }
 
     private var isDownloaded: Bool {
