@@ -42,8 +42,12 @@ Primary sources
 ## 1. Foundations
 
 ### 1.1 App requirements
-- Bundle id is `app.snow3181.lion5881` (originally
+- Bundle id is `music.replica` (was `app.snow3181.lion5881`, which collided
+  with the sideloaded Spotify's App ID and overwrote it; before that
   `com.thirdparty.musicreplica`); iOS 26.0+, Swift 6 strict concurrency.
+  Home-screen name is `Replica`. sign-install.sh signs with the profile's
+  application-identifier regardless — do NOT change the id back without a
+  dedicated profile.
 - **MusicKit capability** must be enabled for the bundle id in the Apple
   Developer portal (one-time, ~2 min):
   1. Go to <https://developer.apple.com/account/> and sign in with the same

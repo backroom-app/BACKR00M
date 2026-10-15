@@ -1,3 +1,5 @@
+import ArtistGridKit
+import Combine
 import Foundation
 
 /// Owns the metadata database file (`Library Database.json`), its decoded
@@ -24,6 +26,24 @@ enum DatabaseStore {
         folder.appendingPathComponent("Library Database.json")
     }
 
+    /// Non-destructive tag overrides JSON (`Documents/Tag Overrides.json`),
+    /// keyed by file path or item ID. Survives rescans and database regeneration.
+    static var tagOverridesURL: URL {
+        folder.appendingPathComponent("Tag Overrides.json")
+    }
+
+    struct TagOverride: Codable, Equatable, Sendable {
+        var title: String?
+        var artistName: String?
+        var albumTitle: String?
+        var albumArtistName: String?
+        var discNumber: Int?
+        var trackNumber: Int?
+        var genre: String?
+        var year: Int?
+        var customArtworkPath: String?
+    }
+
     /// One persisted row: the parsed metadata plus the file's modification
     /// time, so unchanged files skip re-parsing.
     struct StoredEntry: Codable {
@@ -42,6 +62,121 @@ enum DatabaseStore {
     /// existing libraries would keep the pre-genre subtitle forever.
     /// 4: MediaItem gained `dateAdded`, feeding the Recently Added rail.
     static let databaseVersion = 4
+
+    // MARK: - Tag Overrides
+
+    private static nonisolated(unsafe) var cachedOverrides: [String: TagOverride]?
+    private static let overridesLock = NSLock()
+
+    static func loadTagOverrides() -> [String: TagOverride] {
+        overridesLock.lock()
+        defer { overridesLock.unlock() }
+        if let cachedOverrides { return cachedOverrides }
+        guard let data = try? Data(contentsOf: tagOverridesURL),
+              let map = try? JSONDecoder().decode([String: TagOverride].self, from: data) else {
+            cachedOverrides = [:]
+            return [:]
+        }
+        cachedOverrides = map
+        return map
+    }
+
+    static func overrideKey(for item: MediaItem) -> String {
+        if case .localFile(let url) = item.source {
+            return url.path
+        }
+        return item.id
+    }
+
+    static func tagOverride(for item: MediaItem) -> TagOverride? {
+        loadTagOverrides()[overrideKey(for: item)]
+    }
+
+    static func setTagOverride(_ override: TagOverride?, for item: MediaItem) {
+        setTagOverrides([overrideKey(for: item): override])
+    }
+
+    static func setTagOverrides(_ updates: [String: TagOverride?]) {
+        var map = loadTagOverrides()
+        for (key, value) in updates {
+            if let value {
+                map[key] = value
+            } else {
+                map.removeValue(forKey: key)
+            }
+        }
+        overridesLock.lock()
+        cachedOverrides = map
+        if let data = try? JSONEncoder().encode(map) {
+            try? data.write(to: tagOverridesURL, options: .atomic)
+        }
+        overridesLock.unlock()
+
+        // Apply immediately to the in-memory database rows and persist.
+        var entries = loadEntries()
+        for (pathKey, entry) in entries {
+            let updated = applyingOverride(to: entry.item, overrides: map)
+            if updated != entry.item {
+                entries[pathKey] = StoredEntry(modified: entry.modified,
+                                               item: updated,
+                                               version: entry.version)
+            }
+        }
+        persist(entries: entries)
+    }
+
+    /// Merges two or more local albums into `targetAlbumTitle` (and optional `targetAlbumArtist`).
+    static func mergeAlbums(_ sourceAlbums: [LocalAlbum],
+                            intoTitle targetAlbumTitle: String,
+                            albumArtist targetAlbumArtist: String?) {
+        let cleanTitle = targetAlbumTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanTitle.isEmpty else { return }
+        let cleanArtist = targetAlbumArtist?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let current = loadTagOverrides()
+        var updates: [String: TagOverride?] = [:]
+        for album in sourceAlbums {
+            for track in album.tracks {
+                let key = overrideKey(for: track)
+                var ov = current[key] ?? TagOverride()
+                ov.albumTitle = cleanTitle
+                if let cleanArtist, !cleanArtist.isEmpty {
+                    ov.albumArtistName = cleanArtist
+                }
+                updates[key] = ov
+            }
+        }
+        setTagOverrides(updates)
+    }
+
+    static func applyingOverride(to item: MediaItem,
+                                 overrides: [String: TagOverride]? = nil) -> MediaItem {
+        let map = overrides ?? loadTagOverrides()
+        let key = overrideKey(for: item)
+        guard let ov = map[key] else { return item }
+        var customArtURL = item.artworkURL
+        if let artPath = ov.customArtworkPath, !artPath.isEmpty {
+            let url = URL(fileURLWithPath: artPath)
+            if FileManager.default.fileExists(atPath: url.path) {
+                customArtURL = url
+            }
+        }
+        return MediaItem(
+            id: item.id,
+            title: (ov.title?.isEmpty == false) ? ov.title! : item.title,
+            artistName: (ov.artistName?.isEmpty == false) ? ov.artistName! : item.artistName,
+            albumTitle: (ov.albumTitle?.isEmpty == false) ? ov.albumTitle : item.albumTitle,
+            albumArtistName: (ov.albumArtistName?.isEmpty == false) ? ov.albumArtistName : item.albumArtistName,
+            duration: item.duration,
+            artworkURL: customArtURL,
+            source: item.source,
+            discNumber: ov.discNumber ?? item.discNumber,
+            trackNumber: ov.trackNumber ?? item.trackNumber,
+            genre: (ov.genre?.isEmpty == false) ? ov.genre : item.genre,
+            year: ov.year ?? item.year,
+            dateAdded: item.dateAdded,
+            isExplicit: item.isExplicit
+        )
+    }
 
     // MARK: - Instant cached read (no parsing)
 
@@ -90,16 +225,21 @@ enum DatabaseStore {
             }
             decodedRows = entries
         }
+        let overrides = loadTagOverrides()
         var keyed: [String: StoredEntry] = [:]
         for entry in decodedRows! {
-            switch entry.item.source {
+            let itemWithOverride = applyingOverride(to: entry.item, overrides: overrides)
+            let updatedEntry = StoredEntry(modified: entry.modified,
+                                           item: itemWithOverride,
+                                           version: entry.version)
+            switch itemWithOverride.source {
             case .localFile(let url):
-                keyed[url.path] = entry
+                keyed[url.path] = updatedEntry
             default:
                 // FIX(add-to-library): catalog rows ride under their item id so
                 // they survive the scanner's path-based diff (planScan only
                 // prunes keys that look like file paths).
-                keyed[entry.item.id] = entry
+                keyed[itemWithOverride.id] = updatedEntry
             }
         }
         decodedByPath = keyed
@@ -183,3 +323,375 @@ enum DatabaseStore {
         ArtworkStore.wipeExtractedFiles()
     }
 }
+
+// MARK: - 1-Tap Offline Downloader
+
+/// Downloads online tracks (ArtistGrid eras/rows, Search catalog songs,
+/// Online Albums, Online Playlists) straight into `Documents/<Artist>/<Album>/`,
+/// writes `Tag Overrides.json` so untagged leaks still group cleanly under
+/// their Artist/Era/Album with remote cover art cached locally, and triggers
+/// `MediaLibrary.shared.refresh(forceScan: true)`.
+@MainActor
+final class OfflineDownloadManager: ObservableObject {
+    static let shared = OfflineDownloadManager()
+
+    struct JobProgress: Equatable, Sendable {
+        var progress: Double // 0.0 ... 1.0
+        var isCompleted: Bool
+        var localURL: URL?
+        var error: String?
+    }
+
+    @Published private(set) var jobs: [String: JobProgress] = [:]
+    @Published private(set) var activeBatchStatus: String?
+
+    private nonisolated static let remapKey = "amr.offlineRemap.v1"
+
+    private init() {}
+
+    /// RemoteID (catalogTrack trackID / item.id) -> local file path. Lets streaming
+    /// items resolve to their offline copy when played from library/playlist.
+    /// Nonisolated (UserDefaults + FileManager only) so the playback path can
+    /// call it from any actor.
+    nonisolated static func recordRemap(remoteID: String, localURL: URL) {
+        guard !remoteID.isEmpty else { return }
+        var map = UserDefaults.standard.dictionary(forKey: remapKey) as? [String: String] ?? [:]
+        map[remoteID] = localURL.path
+        UserDefaults.standard.set(map, forKey: remapKey)
+    }
+
+    /// Nonisolated for the same reason as `recordRemap`.
+    nonisolated static func localURL(forRemoteID remoteID: String) -> URL? {
+        guard !remoteID.isEmpty else { return nil }
+        let map = UserDefaults.standard.dictionary(forKey: remapKey) as? [String: String]
+        guard let path = map?[remoteID], !path.isEmpty,
+              FileManager.default.fileExists(atPath: path) else { return nil }
+        return URL(fileURLWithPath: path)
+    }
+
+    /// Fuzzy fallback for tracks downloaded BEFORE the remote->local index
+    /// existed: match a scanned local file by sanitized title + artist. The
+    /// hit is recorded through `recordRemap`, so the next play takes the
+    /// fast exact path. This is what makes playlist/library rows that point
+    /// at catalog streams keep playing offline with Wi-Fi off.
+    @MainActor
+    static func localFallback(for item: MediaItem) -> URL? {
+        let wantTitle = sanitizedDownloadTitle(item.title)
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+        let rawArtists: [String?] = [item.artistName, item.albumArtistName]
+        let wantArtists = Set(rawArtists.compactMap { $0 }.map { name in
+            name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        }.filter { !$0.isEmpty })
+        guard !wantTitle.isEmpty else { return nil }
+        for album in MediaLibrary.shared.albums {
+            for local in album.tracks {
+                guard case .localFile(let url) = local.source else { continue }
+                let localTitle = sanitizedDownloadTitle(local.title)
+                    .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+                guard localTitle == wantTitle else { continue }
+                if wantArtists.isEmpty { return url }
+                let localArtists = [local.artistName, local.albumArtistName].compactMap { $0 }
+                    .map { $0.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+                        .trimmingCharacters(in: .whitespacesAndNewlines) }
+                if localArtists.contains(where: { wantArtists.contains($0) }) { return url }
+            }
+        }
+        return nil
+    }
+
+    /// Strip `[v#]` markers + emoji/pictographs from a title for *downloaded* metadata.
+    /// Preview/streaming keeps the original; only the file/tags are cleaned.
+    /// Pure string work — nonisolated so both actors can use it.
+    nonisolated static func sanitizedDownloadTitle(_ raw: String) -> String {
+        var s = raw
+        // Remove [v12], (v3), v7-style version markers.
+        if let rx = try? NSRegularExpression(pattern: "(?i)\\s*[\\(\\[]\\s*v\\s*\\d+\\s*[\\)\\]]", options: []) {
+            s = rx.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: "")
+        }
+        if let rx2 = try? NSRegularExpression(pattern: "(?i)(?:^|[\\s_-])+v\\d+(?:$|[\\s_-])+", options: []) {
+            s = rx2.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: " ")
+        }
+        // Strip emoji / pictographs / variation selectors.
+        let filtered = s.unicodeScalars.filter { sc in
+            if (0x1F300...0x1FAFF).contains(sc.value) { return false }
+            if (0x2600...0x27BF).contains(sc.value) { return false }
+            if (0x2B00...0x2BFF).contains(sc.value) { return false }
+            if (0xFE00...0xFE0F).contains(sc.value) { return false }
+            if sc.value == 0x200D || sc.value == 0x20E3 { return false }
+            if sc.properties.isEmoji { return false }
+            return true
+        }
+        s = String(String.UnicodeScalarView(filtered))
+        // Collapse whitespace.
+        if let ws = try? NSRegularExpression(pattern: "\\s{2,}", options: []) {
+            s = ws.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: " ")
+        }
+        s = s.trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "-_—–·|"))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return s.isEmpty ? raw.trimmingCharacters(in: .whitespacesAndNewlines) : s
+    }
+
+    /// Base key for version grouping: lowercased title without [v#] + emoji.
+    nonisolated static func versionBaseKey(_ title: String) -> String {
+        sanitizedDownloadTitle(title).lowercased()
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    nonisolated static func versionNumber(_ title: String) -> Int {
+        if let rx = try? NSRegularExpression(pattern: "(?i)v\\s*(\\d+)", options: []),
+           let m = rx.firstMatch(in: title, options: [], range: NSRange(title.startIndex..., in: title)),
+           m.numberOfRanges > 1,
+           let r = Range(m.range(at: 1), in: title) {
+            return Int(title[r]) ?? 0
+        }
+        return 0
+    }
+
+    /// When "latest version" is on, keep only the highest [v#] per base title.
+    static func filterLatestVersions(_ items: [MediaItem]) -> [MediaItem] {
+        // Single source of truth is the Mod Settings toggle
+        // ("Download newest version only"), already on by default.
+        guard ModSettings.shared.downloadLatestVersion else { return items }
+        var best: [String: (item: MediaItem, ver: Int, idx: Int)] = [:]
+        for (idx, it) in items.enumerated() {
+            let key = versionBaseKey(it.title)
+            let v = versionNumber(it.title)
+            if let cur = best[key] {
+                if v > cur.ver { best[key] = (it, v, idx) }
+            } else {
+                best[key] = (it, v, idx)
+            }
+        }
+        return best.values.sorted { $0.idx < $1.idx }.map { $0.item }
+    }
+
+    func state(for id: String) -> JobProgress? {
+        jobs[id]
+    }
+
+    /// Download a single `MediaItem` (ArtistGrid, Search catalog, or module track)
+    /// into `Documents/<Artist>/<Album>/<Track>.mp3` and register its tags + cover art.
+    @discardableResult
+    func download(_ item: MediaItem, resolvedStreamURL: URL? = nil, refreshAfter: Bool = true) async -> URL? {
+        if case .localFile(let existing) = item.source,
+           FileManager.default.fileExists(atPath: existing.path) {
+            jobs[item.id] = JobProgress(progress: 1.0, isCompleted: true, localURL: existing)
+            return existing
+        }
+
+        jobs[item.id] = JobProgress(progress: 0.02, isCompleted: false)
+        do {
+            let streamURL: URL
+            if let resolvedStreamURL {
+                streamURL = resolvedStreamURL
+            } else {
+                streamURL = try await MusicBackend.shared.player.resolveStreamURL(for: item)
+            }
+
+            let ext = TrackDownloader.fileExtension(for: streamURL)
+            let cleanTitle = Self.sanitizedDownloadTitle(item.title.isEmpty ? "Track" : item.title)
+            let artistFolder = Self.sanitizePathComponent(
+                item.albumArtistName ?? (item.artistName.isEmpty ? "Unknown Artist" : item.artistName)
+            )
+            let albumFolder = Self.sanitizePathComponent(
+                (item.albumTitle?.isEmpty == false) ? item.albumTitle! : "Singles"
+            )
+            let fileStem = Self.sanitizePathComponent(cleanTitle)
+            let prefix: String
+            if let n = item.trackNumber, n > 0 {
+                prefix = String(format: "%02d - ", n)
+            } else {
+                prefix = ""
+            }
+            let destDir = DatabaseStore.folder
+                .appendingPathComponent(artistFolder, isDirectory: true)
+                .appendingPathComponent(albumFolder, isDirectory: true)
+            let destURL = destDir.appendingPathComponent("\(prefix)\(fileStem).\(ext)")
+
+            let itemID = item.id
+            let savedURL = try await TrackDownloader.download(from: streamURL, to: destURL) { fraction in
+                Task { @MainActor in
+                    OfflineDownloadManager.shared.updateProgress(id: itemID, fraction: fraction)
+                }
+            }
+
+            // Cache remote cover art to disk if present so offline local tracks keep their cover.
+            // Retried: one transient blip used to mean a permanently coverless download.
+            var localCoverPath: String?
+            if let artURL = item.artworkURL {
+                if artURL.isFileURL {
+                    localCoverPath = artURL.path
+                } else if let artData = await fetchRemoteArt(from: artURL),
+                          !artData.isEmpty {
+                    let albumKey = (item.albumTitle ?? albumFolder)
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+                        .lowercased()
+                    if let storedArt = ArtworkStore.storeSlotArtwork(data: artData,
+                                                                     key: albumKey,
+                                                                     disc: item.discNumber ?? 1) {
+                        localCoverPath = storedArt.path
+                    }
+                }
+            }
+
+            // Write TagOverride keyed by the local file path so even untagged raw audio
+            // files show full title, artist, album/era, track#, and cover in Library.
+            let override = DatabaseStore.TagOverride(
+                title: cleanTitle,
+                artistName: item.artistName,
+                albumTitle: item.albumTitle ?? albumFolder,
+                albumArtistName: item.albumArtistName ?? item.artistName,
+                discNumber: item.discNumber,
+                trackNumber: item.trackNumber,
+                genre: item.genre,
+                year: item.year,
+                customArtworkPath: localCoverPath
+            )
+            DatabaseStore.setTagOverrides([savedURL.path: override])
+
+            jobs[item.id] = JobProgress(progress: 1.0, isCompleted: true, localURL: savedURL)
+            // Carry already-resolved lyrics onto the local copy (JSON under
+            // the new local id + sidecar .lrc) so they survive Wi-Fi-off.
+            LyricsService.carryLyrics(fromItemID: item.id, toLocalAudio: savedURL)
+            if case .catalogTrack(_, let trackID, _) = item.source {
+                LyricsService.carryLyrics(fromItemID: trackID, toLocalAudio: savedURL)
+            }
+            // Remember remote->local so library/playlist playback works offline.
+            Self.recordRemap(remoteID: item.id, localURL: savedURL)
+            if case .catalogTrack(_, let trackID, _) = item.source {
+                Self.recordRemap(remoteID: trackID, localURL: savedURL)
+            }
+            // Retire the stream reference the user may have saved via Add to
+            // Library: the local file supersedes it, and leaving both shows
+            // two same-titled albums — the dead stream one silently failing
+            // offline (or on an expired link) while the download sits there.
+            // The local scan re-adds the file under its own id right after.
+            if item.source.isCatalogTrack || item.source.isModuleTrack {
+                DatabaseStore.deleteFromDatabase(itemIDs: [item.id])
+            }
+            // Self-heal the row: plant this download's metadata straight
+            // onto the database entry (creating it if the scan hasn't seen
+            // the file — e.g. its refresh was coalesced away), so a missed
+            // override lookup can never strand downloads in "Unknown
+            // Album" with filename titles again. Field-for-field identical
+            // to what `applyingOverride` would have produced.
+            let repairedAlbum = (item.albumTitle?.isEmpty == false) ? item.albumTitle : albumFolder
+            let repairedArt: URL? = {
+                if let localCoverPath, !localCoverPath.isEmpty {
+                    let url = URL(fileURLWithPath: localCoverPath)
+                    if FileManager.default.fileExists(atPath: url.path) { return url }
+                }
+                return item.artworkURL
+            }()
+            var entries = DatabaseStore.loadEntries()
+            let existing = entries[savedURL.path]?.item
+            let needsRepair = existing?.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false
+            if needsRepair {
+                let mtime = (try? savedURL.resourceValues(forKeys: [.contentModificationDateKey]))
+                    .flatMap { $0.contentModificationDate?.timeIntervalSinceReferenceDate } ?? 0
+                let repaired = MediaItem(
+                    id: existing?.id ?? "local.\(savedURL.path)",
+                    title: cleanTitle,
+                    artistName: (item.artistName.isEmpty ? (existing?.artistName ?? "") : item.artistName),
+                    albumTitle: repairedAlbum,
+                    albumArtistName: (item.albumArtistName?.isEmpty == false) ? item.albumArtistName
+                        : ((item.artistName.isEmpty ? nil : item.artistName) ?? existing?.albumArtistName),
+                    duration: existing?.duration ?? item.duration,
+                    artworkURL: repairedArt ?? existing?.artworkURL,
+                    source: .localFile(fileURL: savedURL),
+                    discNumber: item.discNumber ?? existing?.discNumber,
+                    trackNumber: item.trackNumber ?? existing?.trackNumber,
+                    genre: (item.genre?.isEmpty == false) ? item.genre : existing?.genre,
+                    year: item.year ?? existing?.year,
+                    dateAdded: existing?.dateAdded ?? Date(),
+                    isExplicit: existing?.isExplicit ?? item.isExplicit
+                )
+                entries[savedURL.path] = DatabaseStore.StoredEntry(modified: mtime,
+                                                                    item: repaired,
+                                                                    version: DatabaseStore.databaseVersion)
+                DatabaseStore.persist(entries: entries)
+            }
+            if refreshAfter {
+                await MediaLibrary.shared.refresh(forceScan: true)
+            }
+            return savedURL
+        } catch {
+            jobs[item.id] = JobProgress(progress: 0, isCompleted: false, error: error.localizedDescription)
+            return nil
+        }
+    }
+
+    /// Download a batch of tracks (an entire ArtistGrid Era, Online Album, or Online Playlist).
+    func downloadBatch(_ items: [MediaItem],
+                       resolvedURLs: [String: URL] = [:],
+                       label: String) async {
+        let items = Self.filterLatestVersions(items)
+        guard !items.isEmpty else { return }
+        var completed = 0
+        var succeeded = 0
+        activeBatchStatus = "Downloading \(label) (0/\(items.count))…"
+        for item in items {
+            let hint: URL?
+            if case .catalogTrack(_, let trackID, _) = item.source {
+                hint = resolvedURLs[trackID] ?? resolvedURLs[item.id]
+            } else {
+                hint = resolvedURLs[item.id]
+            }
+            // One refresh at the end of the batch (not per track): per-item
+            // refreshes churn the grid N times and can be coalesced away by
+            // the scan guards, stranding rows. The cell icon's spinner
+            // carries per-track progress meanwhile.
+            if await download(item, resolvedStreamURL: hint, refreshAfter: false) != nil { succeeded += 1 }
+            completed += 1
+            activeBatchStatus = "Downloading \(label) (\(completed)/\(items.count))…"
+        }
+        activeBatchStatus = nil
+        await MediaLibrary.shared.refresh(forceScan: true)
+        // Success haptic hook: ContentView fires it only when the Library
+        // tab is actually visible (Now Playing over Library doesn't count).
+        if succeeded > 0 {
+            NotificationCenter.default.post(name: .AMRDownloadBatchCompleted,
+                                            object: ["label": label, "count": succeeded])
+        }
+    }
+
+    /// Remote cover fetch with retries (transient blips, not permanent art loss).
+    private func fetchRemoteArt(from url: URL) async -> Data? {
+        for attempt in 0..<3 {
+            if attempt > 0 {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+            }
+            if let (data, _) = try? await URLSession.shared.data(from: url),
+               !data.isEmpty {
+                return data
+            }
+        }
+        return nil
+    }
+
+    private func updateProgress(id: String, fraction: Double) {
+        guard var current = jobs[id], !current.isCompleted else { return }
+        current.progress = max(0.05, min(0.99, fraction))
+        jobs[id] = current
+    }
+
+    private static func sanitizePathComponent(_ raw: String) -> String {
+        let invalid = CharacterSet(charactersIn: "/\\:*?\"<>|")
+        let cleaned = raw.components(separatedBy: invalid).joined(separator: "_")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return cleaned.isEmpty ? "Untitled" : String(cleaned.prefix(90))
+    }
+}
+
+// MARK: - Batch-completion notification (success haptic hook)
+
+extension Notification.Name {
+    /// Posted by `OfflineDownloadManager.downloadBatch` after at least one
+    /// track lands. `object` is `["label": String, "count": Int]`.
+    /// ContentView observes it and fires the success haptic only when the
+    /// Library tab is actually visible.
+    static let AMRDownloadBatchCompleted = Notification.Name("AMRDownloadBatchCompleted")
+}
+

@@ -36,6 +36,15 @@ final class ArtworkCache {
     /// URLs already queued or fetched, so a second shelf asking for the same
     /// cover does not fetch it twice.
     private var claimed: Set<URL> = []
+    /// The pixel size of the bitmap kept per URL — always the LARGEST
+    /// rendering fetched so far. Small views reading a big bitmap get a
+    /// free GPU downscale; a big view must never read a small bitmap, so
+    /// `store` refuses to replace a bigger rendering with a smaller one
+    /// and `remember`/`prefetch` refetch when the stored size is too small.
+    /// (`NSCache` can evict silently, so `image(for:)` drops the size claim
+    /// together with a missing bitmap — otherwise an evicted URL would read
+    /// "cached big" forever and never refetch.)
+    private var sizes: [URL: Int] = [:]
     private var prefetching = false
 
     private init() {}
@@ -49,37 +58,65 @@ final class ArtworkCache {
     }
 
     /// Synchronous hit. Nil means "not here" — the caller decides what to show
-    /// while it arrives.
+    /// while it arrives. Also drops the size claim for an evicted bitmap
+    /// (see `sizes`).
     func image(for url: URL?) -> UIImage? {
         guard let url else { return nil }
-        return images.object(forKey: url as NSURL)
+        guard let image = images.object(forKey: url as NSURL) else {
+            sizes.removeValue(forKey: url)
+            return nil
+        }
+        return image
+    }
+
+    /// Pixels of the bitmap actually kept, or 0 when nothing usable is
+    /// cached. The single number the whole file decides by.
+    func storedPixels(for url: URL) -> Int {
+        guard image(for: url) != nil else { return 0 }
+        return sizes[url] ?? 0
+    }
+
+    /// Whether the cache can serve `url` at `minPixels` without a fetch —
+    /// what `ArtworkView`'s retry task asks before standing down.
+    func isCached(_ url: URL, minPixels: Int) -> Bool {
+        storedPixels(for: url) >= minPixels
     }
 
     /// Remember a decoded image (the `AsyncImage` path stores what it loaded, so
-    /// scrolling back and forth stops re-fetching).
-    func store(_ image: UIImage, for url: URL?) {
+    /// scrolling back and forth stops re-fetching). Largest wins: a smaller
+    /// rendering never replaces the stored one.
+    func store(_ image: UIImage, for url: URL?, pixels: Int) {
         guard let url else { return }
+        if let current = sizes[url], current >= pixels, self.image(for: url) != nil { return }
         let cost = Int(image.size.width * image.size.height * 4)
         images.setObject(image, forKey: url as NSURL, cost: cost)
+        sizes[url] = pixels
     }
 
     /// Keep whatever `AsyncImage` just displayed, so the next visit draws it
     /// synchronously. Its bytes are already in `URLCache`, so this costs a
-    /// decode, not a fetch.
+    /// decode, not a fetch. Refetches when the stored rendering is smaller
+    /// than this view needs (a 48 pt row must not pin a 144 px bitmap that
+    /// the 254 pt header then has to upscale).
     func remember(_ url: URL, pixels: Int) async {
-        guard image(for: url) == nil else { return }
+        guard storedPixels(for: url) < pixels else { return }
         guard let image = await Self.fetch(url, pixels: pixels) else { return }
-        store(image, for: url)
+        store(image, for: url, pixels: pixels)
     }
 
     /// Fetch `urls` in parallel, downsampled to `pixels`, and give up after
     /// `deadline` so a slow or dead URL can never hold a screen back. Whatever
     /// arrived by then is in the cache; the rest is left to `AsyncImage`.
     func prefetch(_ urls: [URL], pixels: Int, deadline: TimeInterval = 2.5) async {
-        let wanted = urls.filter { !$0.isFileURL && !claimed.contains($0) }
+        // Size-aware: skip file URLs, in-flight fetches, and anything
+        // already cached at (or above) the requested size. A smaller cached
+        // rendering does NOT excuse a fetch — it gets replaced below.
+        let wanted = urls.filter {
+            !$0.isFileURL && storedPixels(for: $0) < pixels && !claimed.contains($0)
+        }
         guard !wanted.isEmpty else { return }
         claimed.formUnion(wanted)
-        for url in wanted { if images.object(forKey: url as NSURL) != nil { _ = claimed.remove(url) } }
+        for url in wanted { if storedPixels(for: url) >= pixels { _ = claimed.remove(url) } }
 
         let start = Date()
         // Six at a time: enough to fill a screen's worth of cards in one round
@@ -101,13 +138,14 @@ final class ArtworkCache {
                     if let result { loaded.append(result) }
                 }
             }
-            for entry in loaded { store(entry.image, for: entry.url) }
+            for entry in loaded { store(entry.image, for: entry.url, pixels: pixels) }
         }
-        // A failed batch stays claimed for a while, but a later visit should be
-        // able to try again rather than showing the placeholder forever.
-        for url in wanted where images.object(forKey: url as NSURL) == nil {
-            claimed.remove(url)
-        }
+        // `claimed` is only an in-flight guard, not a forever ledger: every
+        // URL in this batch leaves it now (success or failure), so a later
+        // visit — possibly asking for a LARGER rendering — fetches again
+        // rather than finding a stale claim and showing the small bitmap
+        // forever. Failures therefore retry on the next visit by design.
+        claimed.subtract(wanted)
     }
 
     /// Download + downsample off the main actor. `prefetching`/`claimed` are

@@ -33,7 +33,7 @@ final class LyricLockScreenService {
     /// timed sheet: the lock screen's answer for them, so the second play
     /// doesn't redo the candidates pass. Lock-screen-local on purpose — the
     /// shared cache keeps the first sheet for the pane, stars untouched.
-    private var syncedMemo: [String: Lyrics] = [:]
+    private var syncedMemo = LRUCache<String, Lyrics>(limit: 256)
     /// The item being monitored, and the last clock time seen: a large
     /// BACKWARD jump is a replay without a track change (no track hooks
     /// fire), which is the only path that never kicks a missing motion
@@ -66,13 +66,14 @@ final class LyricLockScreenService {
             // override keep working exactly as before.
             var synced: Lyrics? = (resolved?.isSynced ?? false) ? resolved : nil
             if synced == nil, resolved != nil {
-                synced = self.syncedMemo[track.id]
+                synced = self.syncedMemo.value(for: track.id)
             }
             if synced == nil, resolved != nil,
                let first = await LyricsService.candidates(for: track).first(where: { $0.isSynced }) {
                 synced = first
-                if self.syncedMemo.count > 256 { self.syncedMemo.removeAll() }
-                self.syncedMemo[track.id] = first
+                // Bounded by the LRU itself (256): the evicted entry is the
+                // stalest track, not the whole memo like the old clear-all.
+                self.syncedMemo.set(first, for: track.id)
             }
             guard self.trackID == track.id else { return }
             self.lyrics = synced
@@ -166,7 +167,8 @@ final class LyricLockScreenService {
                                                      duration: duration,
                                                      motion: AnimatedArtworkService.shared.motionAssetURL(for: item))
         }
-        let newIndex = Self.activeLineIndex(in: lyrics, at: time)
+        let offset = trackID.map { LyricsService.timingOffset(for: $0) } ?? 0
+        let newIndex = Self.activeLineIndex(in: lyrics, at: time + offset)
         if newIndex != activeIndex {
             activeIndex = newIndex
             // Heartbeat republish picks the new render up within 0.2 s.

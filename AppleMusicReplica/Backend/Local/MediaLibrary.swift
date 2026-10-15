@@ -36,16 +36,33 @@ private final class LibraryScanAccumulator {
 final class MediaLibrary: ObservableObject {
     static let shared = MediaLibrary()
 
-    @Published private(set) var albums: [LocalAlbum] = []
+    @Published private(set) var albums: [LocalAlbum] = [] {
+        didSet {
+            // Both derived views below are read on every Library/album
+            // render (player ticks included) — drop them with the source.
+            recentCache = nil
+            dupCacheKey = nil
+        }
+    }
     /// Apple's "Recently Added" rail: the same albums, newest file first.
     /// Undated tracks sort last, matching a fresh import's tail.
+    /// Memoized on `albums` (see didSet): the sort runs once per library
+    /// change, not once per Library render.
+    private var recentCache: [LocalAlbum]?
     var recentAlbums: [LocalAlbum] {
-        albums.sorted {
+        if let hit = recentCache { return hit }
+        let sorted = albums.sorted {
             let l = $0.tracks.compactMap(\.dateAdded).max() ?? .distantPast
             let r = $1.tracks.compactMap(\.dateAdded).max() ?? .distantPast
             return l > r
         }
+        recentCache = sorted
+        return sorted
     }
+    /// Key for the duplicate-copy memo below (cleared with `albums`).
+    fileprivate var dupCacheKey: Set<String>?
+    /// Memoized duplicate-copy map (see `duplicateCopies(in:)`).
+    fileprivate var dupCache: [String: [DuplicateCopy]] = [:]
     @Published private(set) var isScanning = false
     @Published private(set) var lastImportError: String?
 
@@ -155,18 +172,18 @@ final class MediaLibrary: ObservableObject {
     /// the same files can skip regrouping/artwork/index churn.
     private var publishedTrackIDs: Set<String> = []
 
-    /// Import one or more picked/dropped audio files, then refresh.
+    /// Import one or more picked/dropped audio files, folders, or .zip archives, then refresh.
     func importFiles(at urls: [URL]) async {
         var failed = 0
         for url in urls {
             do {
-                _ = try await LibraryScanner.importFile(from: url)
+                _ = try await LibraryScanner.importAnyItem(from: url)
             } catch {
                 failed += 1
             }
         }
         lastImportError = failed > 0
-            ? "\(failed) of \(urls.count) file(s) could not be imported"
+            ? "\(failed) of \(urls.count) item(s) could not be imported"
             : nil
         await refresh(forceScan: true)
     }
@@ -311,7 +328,19 @@ extension MediaLibrary {
     /// screen computes this once per render and hands AlbumDetailView a
     /// closure reading it (the alternative — one `duplicates(of:in:)` walk
     /// per visible row — re-scans the whole library per row).
+    /// Memoized on the album+track id set (cleared with `albums`): the fold
+    /// + per-group sorts run once per library change, not once per album
+    /// render (LocalAlbumView re-renders on player ticks).
     func duplicateCopies(in albums: [LocalAlbum]) -> [String: [DuplicateCopy]] {
+        let key = Set(albums.flatMap { [$0.id] + $0.tracks.map(\.id) })
+        if dupCacheKey == key { return dupCache }
+        let copies = Self.computeDuplicateCopies(in: albums)
+        dupCacheKey = key
+        dupCache = copies
+        return copies
+    }
+
+    private static func computeDuplicateCopies(in albums: [LocalAlbum]) -> [String: [DuplicateCopy]] {
         var byKey: [String: [(albumID: String, albumTitle: String, track: MediaItem)]] = [:]
         for album in albums {
             for track in album.tracks {

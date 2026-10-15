@@ -41,6 +41,22 @@ final class PlaybackCoordinator: ObservableObject {
     /// preference, toggled from the queue pills.
     @Published private(set) var isCrossfadeEnabled: Bool =
         UserDefaults.standard.bool(forKey: "AMRCrossfadeEnabled")
+    /// Playback speed multiplier (0.5x ... 2.0x). Default 1.0x.
+    @Published private(set) var playbackRate: Float = 1.0
+    /// True = `.varispeed` (pitch shifts naturally with speed: slowed/nightcore).
+    /// False = `.spectral` (speed changes while original pitch is preserved).
+    @Published private(set) var pitchFollowsSpeed: Bool = true
+
+    enum SleepTimerMode: Equatable {
+        case off
+        case untilDate(Date)
+        case endOfCurrentTrack
+    }
+    @Published private(set) var sleepTimerMode: SleepTimerMode = .off
+    @Published private(set) var sleepTimerRemainingSeconds: TimeInterval? = nil
+
+    /// Real seconds listened on the currently loaded track (feeds stats.fm history).
+    private var currentTrackListenedSeconds: TimeInterval = 0
     /// Serializes play(): every play() takes a generation number; a play
     /// that was superseded (slower resolve losing to a newer skip, a stale
     /// end-observer firing mid-swap) aborts instead of clobbering the engine
@@ -288,6 +304,7 @@ final class PlaybackCoordinator: ObservableObject {
         if consumePeek { shuffleNext = nil }
         try configureAudioSession()
         let item = makePlayerItem(for: url)
+        item.audioTimePitchAlgorithm = pitchFollowsSpeed ? .varispeed : .spectral
         let player = AVPlayer(playerItem: item)
         // FIX(airplay): with external playback allowed, routing to a Mac opens
         // a video-style session — QuickTime with a bare audio placeholder —
@@ -295,6 +312,14 @@ final class PlaybackCoordinator: ObservableObject {
         player.allowsExternalPlayback = false
         player.usesExternalPlaybackWhileExternalScreenIsActive = false
         player.volume = 0
+        if ModSettings.shared.loudnessNormalization, url.isFileURL {
+            Task { @MainActor in
+                if let env = await AudioEnvelope.load(url: url),
+                   let mix = await AudioEnvelope.makeLoudnessAudioMix(for: item.asset, gain: env.recommendedGain) {
+                    item.audioMix = mix
+                }
+            }
+        }
         overlapEndObserver = NotificationCenter.default
             .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: item)
             .sink { [weak self, item] _ in
@@ -311,7 +336,7 @@ final class PlaybackCoordinator: ObservableObject {
             oldBaseVolume: old.volume,
             newTargetVolume: SystemVolume.isAvailable ? 1 : volume
         )
-        player.play()
+        player.playImmediately(atRate: playbackRate)
     }
 
     /// Drop a live overlap: freeze the incoming, restore the outgoing to
@@ -338,8 +363,11 @@ final class PlaybackCoordinator: ObservableObject {
         // The consumed peek pointed at this track; draw the following one.
         shuffleNext = nil
         if let prev = currentTrack, prev.id != st.track.id {
-            playHistory.record(prev)
+            playHistory.record(prev,
+                               secondsListened: max(currentTrackListenedSeconds, clock.time),
+                               completed: true)
         }
+        currentTrackListenedSeconds = 0
         scrobbles.playbackEnded(completed: true)
         avPlayer?.pause()
         avPlayer = st.incoming
@@ -387,6 +415,7 @@ final class PlaybackCoordinator: ObservableObject {
             return
         }
         guard isCrossfadeEnabled, isPlaying, repeatMode != .one,
+              sleepTimerMode != .endOfCurrentTrack,
               let track = currentTrack, duration > 0,
               overlapExhaustedTrackID != track.id else { return }
         guard let idx = upcomingIndex(), queue.indices.contains(idx) else { return }
@@ -410,8 +439,35 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     /// The audio URL for a track: the file itself for local rows, or the
-    /// module's resolved stream for module rows.
+    /// module's resolved stream for module rows. Expose publicly so the
+    /// 1-Tap Offline Downloader can resolve any catalog/module/ArtistGrid
+    /// track to a downloadable stream URL.
+    func resolveStreamURL(for track: MediaItem) async throws -> URL {
+        try await playbackURL(for: track)
+    }
+
     private func playbackURL(for track: MediaItem) async throws -> URL {
+        // Offline-first: a previously downloaded remote track plays its local file.
+        if case .catalogTrack(_, let trackID, _) = track.source {
+            if let local = OfflineDownloadManager.localURL(forRemoteID: trackID)
+                ?? OfflineDownloadManager.localURL(forRemoteID: track.id) {
+                return local
+            }
+            // Downloads made before the remote->local index existed have no
+            // mapping: fall back to a title+artist match over scanned local
+            // files (and record the hit so the next play is exact).
+            if let local = await OfflineDownloadManager.localFallback(for: track) {
+                OfflineDownloadManager.recordRemap(remoteID: trackID, localURL: local)
+                OfflineDownloadManager.recordRemap(remoteID: track.id, localURL: local)
+                return local
+            }
+        } else if let local = OfflineDownloadManager.localURL(forRemoteID: track.id) {
+            return local
+        } else if track.source.isModuleTrack,
+                  let local = await OfflineDownloadManager.localFallback(for: track) {
+            OfflineDownloadManager.recordRemap(remoteID: track.id, localURL: local)
+            return local
+        }
         switch track.source {
         case .localFile(let url):
             return url
@@ -470,10 +526,14 @@ final class PlaybackCoordinator: ObservableObject {
         // collapsed inside the store, so a natural end + auto-advance pair
         // only ever produces one entry.
         let previous = currentTrack
+        let prevListened = max(currentTrackListenedSeconds, clock.time)
         pauseEngineOnly()
-        if let previous, previous.id != track.id {
-            playHistory.record(previous)
+        if let previous, previous.id != track.id, prevListened >= 3 {
+            playHistory.record(previous,
+                               secondsListened: prevListened,
+                               completed: prevListened >= (previous.duration ?? 180) * 0.5)
         }
+        currentTrackListenedSeconds = 0
         currentTrack = track
         duration = track.duration ?? 0
         // Seed the resumed position into the clock HERE, not by seeking after
@@ -485,6 +545,13 @@ final class PlaybackCoordinator: ObservableObject {
 
         try configureAudioSession()
         let item = makePlayerItem(for: url)
+        item.audioTimePitchAlgorithm = pitchFollowsSpeed ? .varispeed : .spectral
+        if ModSettings.shared.loudnessNormalization, url.isFileURL {
+            if let env = await AudioEnvelope.load(url: url),
+               let mix = await AudioEnvelope.makeLoudnessAudioMix(for: item.asset, gain: env.recommendedGain) {
+                item.audioMix = mix
+            }
+        }
         let player = AVPlayer(playerItem: item)
         // FIX(airplay): audio-only route. External playback (allowed by
         // default) makes picking a Mac open QuickTime with an audio
@@ -531,9 +598,9 @@ final class PlaybackCoordinator: ObservableObject {
                                   toleranceBefore: CMTime(seconds: 0.5, preferredTimescale: 600),
                                   toleranceAfter: CMTime(seconds: 0.5, preferredTimescale: 600))
         }
-        player.play()
+        player.playImmediately(atRate: playbackRate)
         isPlaying = true
-        updateNowPlayingInfo(rate: 1)
+        updateNowPlayingInfo(rate: playbackRate)
     }
 
     // MARK: - Transport controls
@@ -554,10 +621,11 @@ final class PlaybackCoordinator: ObservableObject {
             isPlaying = false
             updateNowPlayingInfo(rate: 0)
         } else {
-            player.play()
-            overlap?.incoming.play()
+            currentPlayerItem?.audioTimePitchAlgorithm = pitchFollowsSpeed ? .varispeed : .spectral
+            player.playImmediately(atRate: playbackRate)
+            overlap?.incoming.playImmediately(atRate: playbackRate)
             isPlaying = true
-            updateNowPlayingInfo(rate: 1)
+            updateNowPlayingInfo(rate: playbackRate)
         }
     }
 
@@ -701,6 +769,102 @@ final class PlaybackCoordinator: ObservableObject {
         queue.insert(contentsOf: items, at: at)
     }
 
+    /// Reorder the upcoming portion of the queue (`upNext`, indices > `queuePosition`).
+    /// `fromOffsets` and `toOffset` are 0-based relative to `upNext`.
+    func moveUpNext(fromOffsets: IndexSet, toOffset: Int) {
+        let nextStart = queuePosition + 1
+        guard queue.indices.contains(nextStart) else { return }
+        var upcoming = Array(queue[nextStart...])
+        upcoming.move(fromOffsets: fromOffsets, toOffset: toOffset)
+        queue.replaceSubrange(nextStart..<queue.count, with: upcoming)
+        cancelOverlap()
+        shuffleNext = nil
+        ensureShuffleNext()
+        persistSession()
+    }
+
+    /// Swap two entries in `upNext` by their 0-based `upNext` indices.
+    func swapUpNext(from sourceIndex: Int, to destIndex: Int) {
+        let nextStart = queuePosition + 1
+        let a = nextStart + sourceIndex
+        let b = nextStart + destIndex
+        guard a != b, queue.indices.contains(a), queue.indices.contains(b) else { return }
+        let item = queue.remove(at: a)
+        queue.insert(item, at: b)
+        cancelOverlap()
+        shuffleNext = nil
+        ensureShuffleNext()
+        persistSession()
+    }
+
+    /// Move one entry inside `upNext` (0-based `upNext` indices) — a true
+    /// remove+insert, so repeated drag steps compose into the order the
+    /// finger describes instead of ping-ponging like chained swaps.
+    func moveUpNext(from sourceIndex: Int, to destIndex: Int) {
+        let nextStart = queuePosition + 1
+        let a = nextStart + sourceIndex
+        let b = nextStart + destIndex
+        guard a != b, queue.indices.contains(a), queue.indices.contains(b) else { return }
+        let item = queue.remove(at: a)
+        queue.insert(item, at: b)
+        cancelOverlap()
+        shuffleNext = nil
+        ensureShuffleNext()
+        persistSession()
+    }
+
+    /// Remove a single item from `upNext` (0-based relative to `upNext`).
+    func removeFromUpNext(at upNextOffset: Int) {
+        let idx = queuePosition + 1 + upNextOffset
+        guard queue.indices.contains(idx) else { return }
+        queue.remove(at: idx)
+        cancelOverlap()
+        shuffleNext = nil
+        ensureShuffleNext()
+        persistSession()
+    }
+
+    // MARK: - Playback Speed, Pitch & Sleep Timer
+
+    func setPlaybackRate(_ newRate: Float) {
+        let clamped = min(max((newRate * 20).rounded() / 20, 0.5), 2.0)
+        playbackRate = clamped
+        currentPlayerItem?.audioTimePitchAlgorithm = pitchFollowsSpeed ? .varispeed : .spectral
+        if isPlaying {
+            avPlayer?.rate = clamped
+            overlap?.incoming.rate = clamped
+        }
+        updateNowPlayingInfo(rate: isPlaying ? clamped : 0)
+    }
+
+    func setPitchFollowsSpeed(_ follows: Bool) {
+        pitchFollowsSpeed = follows
+        let algo: AVAudioTimePitchAlgorithm = follows ? .varispeed : .spectral
+        currentPlayerItem?.audioTimePitchAlgorithm = algo
+        overlap?.incomingItem.audioTimePitchAlgorithm = algo
+    }
+
+    func setSleepTimer(minutes: Int?) {
+        if let minutes, minutes > 0 {
+            let target = Date().addingTimeInterval(TimeInterval(minutes * 60))
+            sleepTimerMode = .untilDate(target)
+            sleepTimerRemainingSeconds = TimeInterval(minutes * 60)
+        } else {
+            sleepTimerMode = .off
+            sleepTimerRemainingSeconds = nil
+            // Restore normal player volume if we were mid-fade
+            if overlap == nil {
+                avPlayer?.volume = SystemVolume.isAvailable ? 1 : volume
+            }
+        }
+    }
+
+    func setSleepTimerEndOfTrack() {
+        sleepTimerMode = .endOfCurrentTrack
+        sleepTimerRemainingSeconds = max(0, duration - currentTime)
+        cancelOverlap()
+    }
+
     /// "Play Last": append item(s) at the END of the queue. With no queue
     /// loaded it just starts playing the item (same fallback as Play Next).
     /// Under shuffle the LINEAR queue is what gets appended — the tail plays
@@ -829,8 +993,19 @@ final class PlaybackCoordinator: ObservableObject {
         // and the abandoned item is reaching its end afterwards — ignoring it
         // instead of advancing a second time (the old "+2 songs" jump).
         if let item, let current = currentPlayerItem, item !== current { return }
-        if let track = currentTrack { playHistory.record(track) }
+        if let track = currentTrack {
+            playHistory.record(track,
+                               secondsListened: max(currentTrackListenedSeconds, duration),
+                               completed: true)
+        }
+        currentTrackListenedSeconds = 0
         scrobbles.playbackEnded(completed: true)
+        if sleepTimerMode == .endOfCurrentTrack {
+            sleepTimerMode = .off
+            sleepTimerRemainingSeconds = nil
+            pause()
+            return
+        }
         advance()
     }
 
@@ -974,9 +1149,30 @@ final class PlaybackCoordinator: ObservableObject {
             let delta = currentTime - lastReportedTime
             if delta >= 0, delta < 20 {
                 scrobbles.playbackProgress(secondsPlayed: delta)
+                currentTrackListenedSeconds += delta
             }
         }
         lastReportedTime = currentTime
+
+        // Sleep timer countdown + smooth 5-second volume fade-out.
+        switch sleepTimerMode {
+        case .off:
+            break
+        case .endOfCurrentTrack:
+            sleepTimerRemainingSeconds = max(0, duration - currentTime)
+        case .untilDate(let target):
+            let rem = target.timeIntervalSinceNow
+            sleepTimerRemainingSeconds = max(0, rem)
+            if rem <= 0 {
+                sleepTimerMode = .off
+                sleepTimerRemainingSeconds = nil
+                pause()
+                avPlayer?.volume = SystemVolume.isAvailable ? 1 : volume
+            } else if rem <= 5.0, overlap == nil {
+                let base: Float = SystemVolume.isAvailable ? 1 : volume
+                avPlayer?.volume = base * Float(rem / 5.0)
+            }
+        }
 
         // Session save, throttled: a 0.2s tick writing UserDefaults every
         // fire is 5 encodes a second for no benefit. Every 5s keeps the
