@@ -349,6 +349,13 @@ struct ContentView: View {
         .task(id: player.currentTrack?.id) {
             PopupTransitionProgress.shared.loadFullArt(from: player.currentTrack?.artworkURL)
         }
+        // MENU-HEALTH probe: one compact line per popup close (see
+        // MenuHealth in MusicViews.swift). If dots menus stop opening after
+        // fullscreen, the close line names the leftover (stuck presented
+        // VC, wedged gesture, live morph surface).
+        .onChange(of: isPopupOpen) { _, open in
+            if !open { MenuHealth.append(tag: "close") }
+        }
     }
 
     // Paging the popup bar left/right jumps to that queue entry.
