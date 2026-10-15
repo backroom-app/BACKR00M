@@ -681,6 +681,9 @@ struct BackendSettingsView: View {
     @State private var showFileImporter = false
     @State private var showFolderBrowserPopover = false
     @State private var showAlbumMergerSheet = false
+    /// Last lines of the menu-health log (see MenuHealth below). Read when
+    /// the sheet opens and after each manual check.
+    @State private var menuHealthLog: String? = nil
 
     var body: some View {
         NavigationStack {
@@ -738,6 +741,8 @@ struct BackendSettingsView: View {
                 artworkSection
 
                 databaseSection
+
+                menuHealthSection
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -1150,8 +1155,127 @@ struct BackendSettingsView: View {
         }
     }
 
-    /// One stale row: what the database thinks exists but the audio file is
-    /// gone. Deleting just clears that row — the file itself is already gone.
+    /// Menu-health probe (dots menus dying after fullscreen). One compact
+    /// line is appended to menu-health.txt on every popup close; this
+    /// section shows the tail. If a line's depth > 1 a presented VC is
+    /// stuck (menus/sheets can't present over it); stuckGestures > 0 is a
+    /// wedged recognizer eating touch-ups; morph flags stuck at 1 are a
+    /// leaked morph surface.
+    private var menuHealthSection: some View {
+        Section {
+            Button("Run menu check now") {
+                MenuHealth.append(tag: "manual")
+                menuHealthLog = MenuHealth.read()
+            }
+            if let log = menuHealthLog, !log.isEmpty {
+                Text(log)
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            } else {
+                Text("No checks yet — open then close Now Playing.")
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Menu health")
+        } footer: {
+            Text("If the dots stop opening menus, screenshot these lines.")
+        }
+        .onAppear { menuHealthLog = MenuHealth.read() }
+    }
+}
+
+// MARK: - Menu-health probe (dots menus dying after fullscreen)
+
+/// Synchronous UIKit introspection, called on popup close and from the
+/// Settings section. Everything runs on the main thread in one pass; the
+/// view walk is capped so a huge hierarchy can't stall it.
+@MainActor
+enum MenuHealth {
+    static var logURL: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("menu-health.txt")
+    }
+
+    /// Last 14 lines of the log, newest last. Empty when nothing recorded.
+    static func read() -> String? {
+        guard let data = try? Data(contentsOf: logURL),
+              var text = String(data: data, encoding: .utf8),
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let lines = text.components(separatedBy: "\n").filter { !$0.isEmpty }
+        return lines.suffix(14).joined(separator: "\n")
+    }
+
+    /// One compact line for `tag` ("close"/"manual"), capped at 60 lines.
+    static func append(tag: String) {
+        let line = compactLine(tag: tag)
+        var lines = ((try? String(contentsOf: logURL, encoding: .utf8))?
+            .components(separatedBy: "\n").filter { !$0.isEmpty } ?? [])
+        lines.append(line)
+        lines = Array(lines.suffix(60))
+        try? lines.joined(separator: "\n").appending("\n").write(
+            to: logURL, atomically: true, encoding: .utf8)
+    }
+
+    private static func short(_ cls: AnyClass) -> String {
+        String(describing: cls).components(separatedBy: ".").last ?? String(describing: cls)
+    }
+
+    static func compactLine(tag: String) -> String {
+        let time: String = {
+            let f = DateFormatter()
+            f.dateFormat = "HH:mm:ss"
+            return f.string(from: Date())
+        }()
+        guard let window = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene }).first?.keyWindow else {
+            return "\(time) tag=\(tag) NO-KEY-WINDOW"
+        }
+        // Presented chain: depth > 1 (or stuck flags) means a later
+        // presentation — sheets and menu sheets included — has nowhere to go.
+        var names: [String] = []
+        var vc = window.rootViewController
+        var depth = 0
+        while let current = vc, depth < 8 {
+            var name = short(type(of: current))
+            if current.isBeingPresented { name += "[presenting]" }
+            if current.isBeingDismissed { name += "[dismissing]" }
+            if current.transitionCoordinator != nil { name += "[coordinator]" }
+            names.append(name)
+            vc = current.presentedViewController
+            depth += 1
+        }
+        // Wedged recognizers: began/changed that never settled eat touch-ups
+        // (button highlights, then nothing fires, menus never trigger).
+        var stuck: [String] = []
+        var visited = 0
+        func walk(_ view: UIView) {
+            guard stuck.count < 4, visited < 6000 else { return }
+            visited += 1
+            for g in view.gestureRecognizers ?? [] {
+                if g.state == .began || g.state == .changed {
+                    stuck.append("\(short(type(of: g))):\(g.state.rawValue)" +
+                                 "\(g.cancelsTouchesInView ? "C" : "")@\(short(type(of: view)))")
+                    if stuck.count >= 4 { return }
+                }
+            }
+            for sub in view.subviews { walk(sub) }
+        }
+        walk(window)
+        let t = PopupTransitionProgress.shared
+        let b = { (v: Bool) in v ? "1" : "0" }
+        let morph = "t\(b(t.transitioning))a\(b(t.artInFlight))" +
+            "g\(b(SharedGlassController.shared.isActive))" +
+            "c\(b(ArtMorphController.shared.isCarrying))" +
+            "n\(b(NativeMorphDriver.activeThisFlight))"
+        var line = "\(time) tag=\(tag) depth=\(depth) chain=\(names.joined(separator: ">"))" +
+            " stuckG=\(stuck.count) morph=\(morph)"
+        if !stuck.isEmpty { line += " [" + stuck.joined(separator: " ") + "]" }
+        return line
+    }
+}
+
+extension BackendSettingsView {
     private func missingRow(_ song: MediaItem) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
