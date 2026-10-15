@@ -358,7 +358,10 @@ struct ContentView: View {
             if !open {
                 MenuHealth.append(tag: "close")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                    if !isPopupOpen { MenuHealth.append(tag: "close+2s") }
+                    if !isPopupOpen {
+                        let healed = MenuHealth.healIfStuck()
+                        MenuHealth.append(tag: healed ? "close+2s+healed" : "close+2s")
+                    }
                 }
             }
         }
