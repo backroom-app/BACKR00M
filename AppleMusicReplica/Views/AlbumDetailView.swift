@@ -548,6 +548,7 @@ struct AlbumDetailView: View {
         if let sourceID = song.sourceID {
             let isFavorite = favorites.isFavorite(songID: sourceID)
             Button {
+                MenuHealth.append(tag: "tap-row-favorite")
                 favorites.toggle(songID: sourceID)
             } label: {
                 Label(isFavorite ? "Unfavorite" : "Favorite",
@@ -555,6 +556,7 @@ struct AlbumDetailView: View {
             }
             if onAddSongToPlaylist != nil {
                 Button {
+                    MenuHealth.append(tag: "tap-row-addPlaylist")
                     onAddSongToPlaylist?(song)
                 } label: {
                     Label("Add to Playlist…", systemImage: "text.badge.plus")
@@ -562,6 +564,7 @@ struct AlbumDetailView: View {
             }
             if onDownloadSong != nil {
                 Button {
+                    MenuHealth.append(tag: "tap-row-download")
                     onDownloadSong?(song)
                 } label: {
                     Label("Download Offline", systemImage: "arrow.down.circle")
@@ -569,6 +572,7 @@ struct AlbumDetailView: View {
             }
             if onEditSongTags != nil {
                 Button {
+                    MenuHealth.append(tag: "tap-row-editTags")
                     onEditSongTags?(song)
                 } label: {
                     Label("Edit Tags…", systemImage: "tag")
@@ -576,6 +580,7 @@ struct AlbumDetailView: View {
             }
             if onShowSongInfo != nil {
                 Button {
+                    MenuHealth.append(tag: "tap-row-info")
                     onShowSongInfo?(song)
                 } label: {
                     Label("Track Info & Specs…", systemImage: "info.circle")
