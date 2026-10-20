@@ -180,6 +180,52 @@ extension MediaItem {
     }
 }
 
+// MARK: - Display (single truth for fallbacks)
+
+/// Every screen shows missing metadata the same way. Stored fields stay
+/// raw (nil/""); these computed props are what the grid, detail,
+/// player, lock screen, and search display — so fallbacks can never
+/// disagree again. Constructors that must STORE a non-empty artist
+/// (catalog providers) use `artistOrUnknown`.
+extension MediaItem {
+    static let unknownArtist = "Unknown Artist"
+    static let unknownAlbum = "Unknown Album"
+
+    /// Stored-field helper: trims, falling back to "Unknown Artist".
+    static func artistOrUnknown(_ raw: String?) -> String {
+        guard let r = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !r.isEmpty else { return unknownArtist }
+        return r
+    }
+
+    /// First non-empty string, or nil. Replaces the
+    /// `(x?.isEmpty == false) ? x : y` idiom scattered across the metadata
+    /// merges — one spelling, no force-unwraps.
+    static func coalesce(_ values: String?...) -> String? {
+        for v in values {
+            if let v, !v.isEmpty { return v }
+        }
+        return nil
+    }
+
+    var displayTitle: String {
+        let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? "Unknown Title" : t
+    }
+    var displayArtist: String { Self.artistOrUnknown(artistName) }
+    var displayAlbum: String {
+        guard let a = albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !a.isEmpty else { return Self.unknownAlbum }
+        return a
+    }
+    /// Album-artist line: explicit album artist, else the track artist.
+    var displayAlbumArtist: String {
+        guard let a = albumArtistName?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !a.isEmpty else { return displayArtist }
+        return a
+    }
+}
+
 // MARK: - Lyrics
 
 /// One timed token inside a line. Word-level files (TTML richsync) split a line

@@ -169,6 +169,9 @@ final class MusicBackend: ObservableObject {
     /// here too would double the full re-parse on every cold start.
     func warmUp() async {
         LibraryScanner.ensureVisibleFolder()
+        // Heal kills that landed mid-batch (dead stream rows whose local
+        // file + override survived without the flush) before anything
+        // reads the library. No-op when nothing is staged.
         modules.warmUp()
         await scrobbleService.flushCache()
         // Restore the last session so the bar already shows the track the

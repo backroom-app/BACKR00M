@@ -139,7 +139,7 @@ struct LibrarySongsView: View {
             ArtworkView(url: song.artworkURL, size: 48)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 7) {
-                    Text(song.title).foregroundStyle(.white).lineLimit(1)
+                    Text(song.displayTitle).foregroundStyle(.white).lineLimit(1)
                     if song.isExplicit {
                         Text("E")
                             .font(.system(size: 9, weight: .bold))
@@ -148,7 +148,7 @@ struct LibrarySongsView: View {
                             .background(RoundedRectangle(cornerRadius: 2.5).fill(.white.opacity(0.16)))
                     }
                 }
-                Text(song.artistName)
+                Text(song.displayArtist)
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -456,7 +456,7 @@ struct LocalArtistCatalogView: View {
                             .font(.system(size: 16))
                             .foregroundStyle(Palette.trackNumber)
                             .frame(minWidth: 14, alignment: .center)
-                        Text(track.title)
+                        Text(track.displayTitle)
                             .font(.system(size: 17))
                             .foregroundStyle(.white)
                             .lineLimit(1)

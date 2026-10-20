@@ -700,7 +700,7 @@ struct NowPlayingView: View {
             // exactly at the fullscreen boundary. (The old framework
             // .popupTransitionTarget() hook never engaged for a SwiftUI
             // custom bar and is replaced by the custom morph.)
-            .hiddenDuringTransition()
+            .hiddenPastDismissLanding()
             // The morph's END frame: the art slot's REAL on-screen VISUAL
             // box. Round 7 root cause (device log): the reported global frame
             // ALREADY includes the play-zoom transform when playing (~342pt);
