@@ -326,6 +326,32 @@ struct ArtistCatalogView: View {
                     prompt: "Search \(artist.name)")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                // DEBUG (owner): ellipsis menu that adds eras straight to
+                // the Library with NO download — playable rows only, run
+                // through the existing latest-version filter, so specific
+                // problem eras can be staged in the Library and the filter
+                // logic exercised without exporting anything.
+                Menu {
+                    Section("DEBUG \u{00B7} ADD TO LIBRARY (latest-version filter applies)") {
+                        ForEach(playableGroups()) { group in
+                            Button("Add \(group.name) (\(group.rows.count))") {
+                                addEraGroupToLibrary(group.rows)
+                            }
+                        }
+                        if playableGroups().count > 1 {
+                            Button("Add all eras (\(playableGroups().reduce(0) { $0 + $1.rows.count }))") {
+                                addEraGroupToLibrary(playableGroups().flatMap(\.rows))
+                            }
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .circularEllipsisChrome()
+                }
+                .disabled(response == nil || !checkingComplete)
+            }
+            .sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: .topBarTrailing) {
                 HStack(spacing: 16) {
                     if selectMode, !selectedIDs.isEmpty {
                         Button("Download (\(selectedIDs.count))") {
@@ -719,6 +745,53 @@ struct ArtistCatalogView: View {
     private func downloadEra(name: String, rows: [CatalogRow]) {
         let playable = rows.filter { resolvedURLs[$0.track.stableID] != nil }
         eraConfirm = EraDownloadConfirm(eraName: name, rows: playable)
+    }
+
+    /// DEBUG: playable rows grouped per era, for the toolbar ellipsis menu.
+    /// Same playable definition as the on-screen list (resolved + not dead).
+    private struct PlayableEraGroup: Identifiable {
+        let name: String
+        let rows: [CatalogRow]
+        var id: String { name }
+    }
+
+    /// Reference-type memo for the toolbar menu's era groups. The menu's
+    /// content is rebuilt on EVERY body evaluation (each link check-in,
+    /// each search keystroke), and regrouping thousands of rows each time
+    /// is what made the artist page crawl after the menu was added. The
+    /// key changes only when the inputs do, so repeats are O(1).
+    private final class PlayableCache { var key = ""; var groups: [PlayableEraGroup] = [] }
+    @State private var playableCache = PlayableCache()
+
+    private func playableGroups() -> [PlayableEraGroup] {
+        guard let response else { return [] }
+        let rows = catalogRows(response)
+        let key = "\(rows.count)#\(checkedCount)#\(resolvedURLs.count)#\(failedTrackIDs.count)"
+        if playableCache.key == key { return playableCache.groups }
+        let playable = rows.filter { row in
+            resolvedURLs[row.track.stableID] != nil
+                && !failedTrackIDs.contains(row.track.stableID)
+        }
+        let groups = uniqueEraNames(playable).map { name in
+            PlayableEraGroup(name: name, rows: playable.filter { $0.eraName == name })
+        }
+        playableCache.key = key
+        playableCache.groups = groups
+        return groups
+    }
+
+    /// DEBUG: stage rows in the Library without downloading — builds the
+    /// same MediaItems playback uses, runs them through the existing
+    /// latest-version filter (honours the Mod Settings toggle), persists
+    /// via addToLibrary, then refreshes so the Library tab shows them.
+    private func addEraGroupToLibrary(_ rows: [CatalogRow]) {
+        let items: [MediaItem] = rows.compactMap { r in
+            guard let url = resolvedURLs[r.track.stableID] else { return nil }
+            return makeItem(r, url: url)
+        }
+        let filtered = OfflineDownloadManager.filterLatestVersions(items)
+        DatabaseStore.addToLibrary(filtered)
+        Task { await MediaLibrary.shared.refresh() }
     }
 
     /// Select-mode export: the checked rows across all eras.

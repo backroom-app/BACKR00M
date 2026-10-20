@@ -136,6 +136,18 @@ final class MediaLibrary: ObservableObject {
         print("[MediaLibrary] incremental scan finished: \(tracks.count) track(s) -> \(albums.count) album(s)")
     }
 
+    /// Re-group + republish from the cached database rows unconditionally.
+    /// Artwork-only changes (add-to-library cover caching, container-path
+    /// healing) keep every track id, so `refresh`'s id-diff would skip the
+    /// regroup and the new covers would wait for a relaunch. Called after
+    /// such writes so the art is on screen now.
+    func republishCachedLibrary() async {
+        let cached = DatabaseStore.cachedTracks()
+        albums = await Self.groupAndApplyAlbumArt(cached)
+        LocalSearchIndex.shared.rebuild(albums: albums)
+        publishedTrackIDs = Set(cached.map(\.id))
+    }
+
     /// Album tiles and headers show the cover of the disc chosen in Settings
     /// (default: the first disc, which is already what the disc-first sorted
     /// rows point at). Now Playing is untouched — each song keeps its own
@@ -216,7 +228,7 @@ final class MediaLibrary: ObservableObject {
         // "" bucket and display as "Unknown Album".
         let grouped = Dictionary(grouping: deduped) { ArtworkStore.albumKey(for: $0) ?? "" }
         return grouped.values.map { albumTracks in
-            let title = albumTracks.compactMap(\.albumTitle).first ?? "Unknown Album"
+            let title = albumTracks.compactMap(\.albumTitle).first ?? MediaItem.unknownAlbum
             let albumArtist = Set(albumTracks.compactMap(\.albumArtistName))
             let trackArtists = Set(albumTracks.map(\.artistName).filter { !$0.isEmpty })
             let artistName: String

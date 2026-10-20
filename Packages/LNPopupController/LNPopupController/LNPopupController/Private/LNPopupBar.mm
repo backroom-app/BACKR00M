@@ -1420,7 +1420,7 @@ static NSString* __ln_effectGroupingIdentifierKey = LNPopupHiddenString("groupNa
 
 static char LNPopupBarAMRCapsuleStrippedKey;
 
-- (void)ln_amrAnnounceTransitionOpening:(BOOL)opening nativeArt:(BOOL)nativeArt nativeGlass:(BOOL)nativeGlass
+- (void)ln_amrAnnounceTransitionOpening:(BOOL)opening nativeArt:(BOOL)nativeArt nativeGlass:(BOOL)nativeGlass deferred:(BOOL)deferred
 {
 	// AMR (round 8): synchronous, main-thread announcement — fired at the
 	// exact gesture moment (tap recognition / drag-start), BEFORE the first
@@ -1435,7 +1435,8 @@ static char LNPopupBarAMRCapsuleStrippedKey;
 															object:self
 															userInfo:@{ @"opening" : @(opening),
 																		@"nativeArt" : @(nativeArt),
-																		@"nativeGlass" : @(nativeGlass) }];
+																		@"nativeGlass" : @(nativeGlass),
+																		@"deferred" : @(deferred) }];
 }
 
 - (BOOL)ln_amrSuppressTransitionMirror
