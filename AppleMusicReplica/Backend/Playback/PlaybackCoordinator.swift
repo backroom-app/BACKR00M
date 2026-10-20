@@ -182,13 +182,29 @@ final class PlaybackCoordinator: ObservableObject {
     /// auto-resuming audio from a cold launch is both surprising and (for a
     /// media app) an interruption the user never asked for. The user taps
     /// play; the position is where they left it.
+    /// Rows whose local file is gone (folder wiped, Files-app delete) can
+    /// never play — drop them so the queue, the restored bar, and skip
+    /// can't strand on corpses. Stream rows stay: they re-resolve online
+    /// and don't depend on the folder.
+    private static func pruningMissingFiles(_ items: [MediaItem]) -> [MediaItem] {
+        items.filter {
+            guard case .localFile(let url) = $0.source else { return true }
+            return FileManager.default.fileExists(atPath: url.path)
+        }
+    }
+
     @discardableResult
     func restoreLastSession() -> Bool {
         // Never clobber a live session (e.g. warmUp racing an early play).
         guard currentTrack == nil, queue.isEmpty else { return false }
         guard let saved = PlaybackSessionStore.shared.load() else { return false }
 
-        queue = saved.queue.isEmpty ? [saved.track] : saved.queue
+        var restored = saved.queue.isEmpty ? [saved.track] : saved.queue
+        restored = Self.pruningMissingFiles(restored)
+        // Everything in the saved session died with the folder: restore
+        // nothing instead of a bar that can never play.
+        guard !restored.isEmpty else { return false }
+        queue = restored
         // A stale blob can carry a position past the queue's end (a queue
         // that shrank after the save). Clamp rather than trust it.
         queuePosition = min(max(saved.queuePosition, 0), queue.count - 1)
@@ -248,6 +264,14 @@ final class PlaybackCoordinator: ObservableObject {
         } else if queue.isEmpty {
             queue = [track]
             queuePosition = 0
+        }
+        if case .localFile(let url) = track.source,
+           !FileManager.default.fileExists(atPath: url.path) {
+            // The file is gone (folder wiped, Files-app delete): drop the
+            // dead rows so the queue can't strand on them, then fail loud —
+            // the caller advances or toasts, never sits on a corpse.
+            queue.removeAll { $0.id == track.id && $0.source.isLocalFile }
+            throw PlaybackError(reason: "Audio file was deleted.")
         }
         // NOTE: no reshuffle here (a shuffle used to rebuild the whole order
         // on EVERY play, so swipe previews, the up-next list, and the actual
@@ -1013,6 +1037,20 @@ final class PlaybackCoordinator: ObservableObject {
     /// the tail when repeat is `.off`.
     private func advance() {
         guard !queue.isEmpty else { return }
+        // Drop rows whose file died before picking: a corpse at or before
+        // the position would otherwise block the skip (play throws, the
+        // position rolls back, the user is stuck watching dead rows).
+        let pruned = Self.pruningMissingFiles(queue)
+        if pruned.count != queue.count {
+            let currentID = currentTrack?.id
+            queue = pruned
+            if let id = currentID, let i = queue.firstIndex(where: { $0.id == id }) {
+                queuePosition = i
+            } else {
+                queuePosition = min(queuePosition, max(queue.count - 1, 0))
+            }
+            guard !queue.isEmpty else { currentTrack = nil; pause(); return }
+        }
         let count = queue.count
         let nextIndex: Int?
         if repeatMode == .one, let track = currentTrack {

@@ -348,15 +348,35 @@ struct ContentView: View {
         // slot. One async load per current track (cached in ArtworkLoader).
         .task(id: player.currentTrack?.id) {
             PopupTransitionProgress.shared.loadFullArt(from: player.currentTrack?.artworkURL)
+            // Pre-warm the NP slot size (249.33pt) so the in-view art
+            // cache-hits at the landing handoff instead of flashing the
+            // placeholder square while AsyncImage resolves. Largest-wins:
+            // never downgrades a bigger cached rendering.
+            if let url = player.currentTrack?.artworkURL {
+                await ArtworkCache.shared.remember(url, pixels: ArtworkCache.pixels(for: 249.33))
+            }
         }
         // MENU-HEALTH probe: one compact line per popup close (see
         // MenuHealth in MusicViews.swift). A dots tap landing mid-transition
         // wedges its menu (off-screen parked VC), so healing runs on every
         // transition settle — the first post-fullscreen tap stays alive.
         // The +2s line backstops anything wedging as dismiss settles.
+        // Flight-start force-heals too: a menu dismissing as the transition
+        // begins is exactly what gets its dismissal hijacked into a zombie,
+        // and polite dismiss at that moment is the hijack — rip it early.
         .onChange(of: transition.transitioning) { _, t in
-            if !t, MenuHealth.healIfStuck() {
-                MenuHealth.append(tag: "settle+healed")
+            if t {
+                if MenuHealth.healIfStuck(force: true) {
+                    MenuHealth.append(tag: "flight+healed")
+                }
+            } else {
+                let cap = TransitionFrameCapture.shared.recordedFrames
+                TransitionFrameCapture.shared.saveLatest()
+                if MenuHealth.healIfStuck() {
+                    MenuHealth.append(tag: "settle+healed cap=\(cap)")
+                } else if cap > 0 {
+                    MenuHealth.append(tag: "settle cap=\(cap)")
+                }
             }
         }
         .onChange(of: isPopupOpen) { _, open in
@@ -369,10 +389,21 @@ struct ContentView: View {
                 }
             } else {
                 MenuHealth.append(tag: "close")
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                    if !isPopupOpen {
-                        let healed = MenuHealth.healIfStuck()
-                        MenuHealth.append(tag: healed ? "close+2s+healed" : "close+2s")
+                // Two backstops: a menu mid-transition (coordinator non-nil)
+                // at +2s is skipped by design and would otherwise survive
+                // until a manual Settings tap.
+                for delay in [2.0, 6.0] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                        if !isPopupOpen {
+                            // Post-landing tail is in by now — save the full
+                            // trajectory for the width/bottom investigation,
+                            // plus the bar's rest chrome (what the overlay's
+                            // end state hands off to).
+                            TransitionFrameCapture.shared.saveLatest()
+                            MenuHealth.captureRestPhoto()
+                            let healed = MenuHealth.healIfStuck()
+                            MenuHealth.append(tag: healed ? "close+\(Int(delay))s+healed" : "close+\(Int(delay))s")
+                        }
                     }
                 }
             }

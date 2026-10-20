@@ -1,7 +1,7 @@
 import UIKit
 
-/// Tick-free flight (spike, flag-gated by ModSettings.nativeMorph,
-/// default OFF): the ART overlay and (on taps) the GLASS surface declare
+/// Tick-free flight (owner decision 2026-10-20: always on — the old
+/// `AMRModNativeMorph` toggle is gone): the ART overlay and (on taps) the GLASS surface declare
 /// their END states inside LNPopup's own UIViewPropertyAnimator — via the
 /// seam in LNPopupController.mm. Core Animation interpolates every frame on
 /// the render server: same clock as the sheet, zero publishes, zero SwiftUI
@@ -34,6 +34,13 @@ import UIKit
     private static var overlay: UIImageView?
     private static var endFrame: CGRect = .zero
     private static var endRadius: CGFloat = 0
+    /// Separate shadow surface (owner 2026-10-20): the album-art shadow is
+    /// NOT parented to the flying artwork. It sits at the art slot and moves
+    /// with the sheet, fading in as the sheet opens (fading out on dismiss),
+    /// so it never pops in when the flight lands.
+    private static var shadowView: UIView?
+    private static var shadowEndFrame: CGRect = .zero
+    private static var shadowEndAlpha: CGFloat = 0
     private static var glassView: UIView?
     /// Which way the current flight goes. Tap-CLOSES need the boomerang
     /// tail in `finish(completed:)`; tap-OPENS must not dip. Defaults to
@@ -46,6 +53,9 @@ import UIKit
     private static var glassEndFrame: CGRect = .zero
     private static var glassEndRadius: CGFloat = 0
     private static var finishToken = 0
+    /// The framework animator's duration, handed over by the ObjC seam so the
+    /// close keyframe runs on the same clock as the sheet.
+    private static var flightDuration: CFTimeInterval = 0.55
 
     /// True while a native-owned ART flight is in the air. The tick path
     /// stands down its overlay create/apply/contain writes only then.
@@ -75,8 +85,13 @@ import UIKit
     /// been told early.
 
     /// Callable from the tick path and ObjC (always main-thread here).
-    @objc static func isEnabled() -> Bool {
-        UserDefaults.standard.bool(forKey: "AMRModNativeMorph")
+    /// The owner removed the toggle: this is the permanent morph path now.
+    @objc static func isEnabled() -> Bool { true }
+
+    /// ObjC seam hands over the animator's duration before `begin` so the
+    /// close keyframe and the sheet finish together.
+    @objc static func setFlightDuration(_ duration: TimeInterval) {
+        flightDuration = duration > 0 ? duration : 0.55
     }
 
     /// Record the framework's per-flight ownership decision, taken at announce
@@ -102,13 +117,16 @@ import UIKit
             beginGlass(opening: opening)
         }
         glassOwned = takesGlass && glassView != nil
+        // Both directions ride the animator. The close overlay adds a CA
+        // keyframe on position (down first, sideways second) while the
+        // animator still owns size/radius and the sheet clock.
         artOwned = beginArtOverlay(opening: opening)
     }
 
-    /// The ART overlay. Returns whether it went up. Position is derived from
-    /// the same providers the tick path uses, so the handover from a drag is
-    /// positionally continuous — the bar's live art frame IS where the
-    /// artwork visually is while the sheet is being dragged.
+    /// The ART overlay. Returns whether it went up. Position comes from the
+    /// live handoff providers (tick overlay, then the live art slot, then the
+    /// bar thumb), so a release mid-drag picks the artwork up exactly where
+    /// the eye last saw it.
     private static func beginArtOverlay(opening: Bool) -> Bool {
         let progress = PopupTransitionProgress.shared
         let dockArt = progress.cachedBarArtForNative ?? progress.barArtProvider?()
@@ -116,8 +134,28 @@ import UIKit
         guard let image = progress.fullArtForNative ?? dockArt.image else { return false }
         let npArtRatio: CGFloat = 0.04
         let dockArtRatio: CGFloat = 0.125
+
+        // Handoff from a gesture: the art must start EXACTLY where it is on
+        // screen when the finger lifts. Two sources, in order:
+        //   1. the tick overlay's own frame, when the tick was carrying it
+        //      (open drags race the release; capture happens in
+        //      `handArtToNativeDriver`);
+        //   2. the in-view slot's live frame, derived from the sheet's
+        //      presentation offset — a frozen dismiss drag has no overlay.
+        // The old code started a dismissal at the fullscreen slot (visible
+        // jump upward) and a cancelled dismissal at the bar thumb (the art
+        // vanished off the draggable pane). Both are the release-point
+        // positions, not the current ones.
+        let handoff = progress.takeNativeArtHandoff()
+            ?? progress.currentTickArtFrame
+            ?? progress.midFlightArtFrame
         let startFrame: CGRect
-        if opening {
+        let startIsInViewArt: Bool
+        if let handoff {
+            startFrame = handoff
+            startIsInViewArt = true
+            endFrame = opening ? progress.npArtFrame : dockArt.frame
+        } else if opening {
             // Start where the art visually is (live thumb), never the stale
             // dock frame — same sanity rule as the tick path's beginMorph.
             if let live = progress.barArtProvider?(),
@@ -128,12 +166,18 @@ import UIKit
             } else {
                 startFrame = dockArt.frame
             }
+            startIsInViewArt = false
             endFrame = progress.npArtFrame
         } else {
-            startFrame = progress.npArtFrame
+            // Dismissal: the live slot, not the open-rest slot. npArtFrame is
+            // the fullscreen position and made the art jump UP at release;
+            // liveArtSlotFrame reads the sheet's presentation top, so the art
+            // starts at the exact y the eye last saw.
+            startFrame = progress.liveArtSlotFrame
+            startIsInViewArt = true
             endFrame = dockArt.frame
         }
-        let startRadius = startFrame.width * (opening ? dockArtRatio : npArtRatio)
+        let startRadius = startFrame.width * (startIsInViewArt ? npArtRatio : dockArtRatio)
         endRadius = endFrame.width * (opening ? npArtRatio : dockArtRatio)
         guard !startFrame.isEmpty, !endFrame.isEmpty, startFrame != endFrame,
               let window = UIApplication.shared.connectedScenes
@@ -148,10 +192,42 @@ import UIKit
         view.layer.cornerRadius = startRadius
         // A tick overlay may already be carrying (no announce, or an announce
         // that named the glass native but not the art). Retire it before ours
-        // goes up so the two overrides never draw the same artwork.
-        progress.handArtToNativeDriver()
+        // goes up so the two overrides never draw the same artwork. Its frame
+        // was already folded into `handoff` above, so plain teardown here
+        // (capturing again would leave a stale frame for the next flight).
+        ArtMorphController.shared.endMorph()
         window.addSubview(view)
         overlay = view
+
+        // The detached shadow. Start where the art SLOT is right now (for a
+        // tap-open that is the closed slot below the screen); the animator
+        // carries it to the open slot with the sheet. On close, the reverse.
+        // A cancelled dismiss already shows the live in-view shadow, so that
+        // one starts at full opacity instead of flashing out.
+        let slotNow = progress.liveArtSlotFrame
+        let shadowStartAlpha: CGFloat
+        if opening {
+            shadowStartAlpha = progress.progress > 0.9 ? 1 : 0
+        } else {
+            shadowStartAlpha = 1
+        }
+        shadowEndFrame = opening ? progress.npArtFrame : progress.closedArtSlotFrame
+        shadowEndAlpha = opening ? 1 : 0
+        let shadow = UIView(frame: slotNow)
+        shadow.backgroundColor = .clear
+        shadow.isUserInteractionEnabled = false
+        shadow.layer.cornerCurve = .continuous
+        shadow.layer.cornerRadius = slotNow.width * npArtRatio
+        shadow.layer.shadowColor = UIColor.black.cgColor
+        shadow.layer.shadowOpacity = 0.4
+        shadow.layer.shadowRadius = 30
+        shadow.layer.shadowOffset = CGSize(width: 0, height: 10)
+        shadow.layer.shadowPath = UIBezierPath(
+            roundedRect: shadow.bounds,
+            cornerRadius: slotNow.width * npArtRatio).cgPath
+        shadow.alpha = shadowStartAlpha
+        window.insertSubview(shadow, belowSubview: view)
+        shadowView = shadow
         return true
     }
 
@@ -159,8 +235,47 @@ import UIKit
     /// frame + cornerRadius are interpolated on the framework's own clock.
     @objc static func animate() {
         if let view = overlay, !endFrame.isEmpty {
-            view.frame = endFrame
-            view.layer.cornerRadius = endRadius
+            // Capture the start center BEFORE declaring the end state.
+            let startCenter = view.center
+            if !glassWasOpening {
+                // Size/radius ride the animator. Position is driven by the
+                // explicit keyframe below, so set its model value with actions
+                // disabled — otherwise the animator's implicit straight move
+                // would compete with the path.
+                view.bounds = CGRect(origin: .zero, size: endFrame.size)
+                view.layer.cornerRadius = endRadius
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                view.layer.position = CGPoint(x: endFrame.midX, y: endFrame.midY)
+                CATransaction.commit()
+            } else {
+                view.frame = endFrame
+                view.layer.cornerRadius = endRadius
+            }
+            if !glassWasOpening {
+                // Owner (2026-10-20): close swoops DOWN first, then sideways.
+                // A plain quadratic with the control at (start.x, end.y) is
+                // the standard shape; the keyframe runs on the render server
+                // on the framework animator's duration, so it stays smooth
+                // and does not tick/publish SwiftUI on every frame.
+                let endCenter = CGPoint(x: endFrame.midX, y: endFrame.midY)
+                let path = CGMutablePath()
+                path.move(to: startCenter)
+                path.addQuadCurve(
+                    to: endCenter,
+                    control: CGPoint(x: startCenter.x, y: endCenter.y)
+                )
+                let swoop = CAKeyframeAnimation(keyPath: "position")
+                swoop.path = path
+                swoop.duration = flightDuration
+                swoop.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                swoop.isRemovedOnCompletion = true
+                view.layer.add(swoop, forKey: "amr.close.swoop")
+            }
+        }
+        if let shadow = shadowView {
+            shadow.frame = shadowEndFrame
+            shadow.alpha = shadowEndAlpha
         }
         animateGlass()
     }
@@ -202,6 +317,13 @@ import UIKit
             let token = finishToken
             let view = overlay
             overlay = nil
+            // The in-view art (and its SwiftUI shadow) is already visible at
+            // this point. Retire the detached shadow NOW: holding it with the
+            // art overlay would composite two 0.4 shadows for 0.12s and read
+            // as a dark flash right at landing.
+            shadowView?.removeFromSuperview()
+            shadowView = nil
+            shadowEndFrame = .zero
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
                 if token == finishToken { view?.removeFromSuperview() }
             }
@@ -214,6 +336,9 @@ import UIKit
             finishToken &+= 1
             overlay?.removeFromSuperview()
             overlay = nil
+            shadowView?.removeFromSuperview()
+            shadowView = nil
+            shadowEndFrame = .zero
         }
     }
 
@@ -226,6 +351,9 @@ import UIKit
         dipAnimator = nil
         overlay?.removeFromSuperview()
         overlay = nil
+        shadowView?.removeFromSuperview()
+        shadowView = nil
+        shadowEndFrame = .zero
         endFrame = .zero
         glassView = nil
         glassEndFrame = .zero

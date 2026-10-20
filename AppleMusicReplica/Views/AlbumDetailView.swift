@@ -168,14 +168,13 @@ struct AlbumDetailView: View {
                 if menuActions.isEmpty {
                     Button(action: {}) {
                         ellipsisGlyph
-                            .foregroundStyle(.white)
-                            // 44pt circle, not a glyph-shaped pill — chrome
-                            // lives on the LABEL, never on the Menu/Button:
-                            // glass on the container swallows the tap.
-                            .circularEllipsisChrome()
                     }
+                    .foregroundStyle(.white)
+                    // 44pt circle, not a glyph-shaped pill — see ToolbarChrome.swift.
+                    .circularEllipsisChrome()
                 } else {
                     Menu {
+                        let _ = MenuHealth.noteMenuOpen()
                         ForEach(menuActions) { action in
                             Button(action.title, systemImage: action.systemImage,
                                    role: action.role) {
@@ -194,9 +193,9 @@ struct AlbumDetailView: View {
                         }
                     } label: {
                         ellipsisGlyph
-                            .foregroundStyle(.white)
-                            .circularEllipsisChrome()
                     }
+                    .foregroundStyle(.white)
+                    .circularEllipsisChrome()
                 }
             }
             // The ellipsis draws its own circular glass; the system shared
@@ -298,6 +297,10 @@ struct AlbumDetailView: View {
                         .contentShape(Rectangle())
                         .accessibilityLabel("More actions for \(song.title)")
                 }
+                // iOS 26: same presentation-conflict isolation as the toolbar
+                // menu above (SO 79871713) — gray items + dead taps after the
+                // player transition.
+                .compositingGroup()
                 .padding(.trailing, 12.17) // centers the 44pt zone over the … glyph
             }
         }
@@ -545,6 +548,7 @@ struct AlbumDetailView: View {
     /// backend id) get a disabled stub.
     @ViewBuilder
     private func rowActions(for song: Song) -> some View {
+        let _ = MenuHealth.noteMenuOpen()
         if let sourceID = song.sourceID {
             let isFavorite = favorites.isFavorite(songID: sourceID)
             Button {

@@ -16,7 +16,6 @@ final class ModSettings: ObservableObject {
         static let lockScreenLyrics = "AMRModLockScreenLyrics"
         static let pinAnimatedArtwork = "AMRModPinAnimatedArtwork"
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
-        static let nativeMorph = "AMRModNativeMorph"
         static let hideToolbarBackground = "AMRHideToolbarBackground"
         static let connectedSearchTab = "AMRConnectedSearchTab"
         static let loudnessNormalization = "AMRModLoudnessNormalization"
@@ -52,11 +51,6 @@ final class ModSettings: ObservableObject {
                 defaults.removeObject(forKey: Key.pinnedArtworkTrack)
             }
         }
-    }
-    /// Tick-free art morph (spike): the bar↔player artwork rides LNPopup's
-    /// own animator instead of the per-tick follower. Off by default.
-    @Published var nativeMorph: Bool {
-        didSet { defaults.set(nativeMorph, forKey: Key.nativeMorph) }
     }
     /// iOS 27 gave the top toolbar a background again (it was gone in 26).
     /// On = remove it, which restores the iOS 26 look. Off = keep it.
@@ -145,7 +139,6 @@ final class ModSettings: ObservableObject {
         lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
-        nativeMorph = defaults.bool(forKey: Key.nativeMorph)
         // Default OFF: keep the iOS 27 toolbar background; the owner can
         // switch it back to the iOS 26 look. (bool() defaulting to false is
         // the correct "unset" answer here, unlike pinAnimatedArtwork above

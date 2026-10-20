@@ -1,3 +1,4 @@
+import ArtistGridKit
 import AVFoundation
 import CoreMedia
 import PhotosUI
@@ -408,66 +409,92 @@ struct ArtworkView: View {
     /// decode; `.task` below re-checks the file so the art pops in the moment
     /// it lands on disk).
     private static var fileCache: [String: UIImage] = [:]
+
+    /// ROUND 51 (art desync): per-URL hold of the last art actually shown,
+    /// STATIC so it survives the `.id(url)` remount (per-instance @State is
+    /// wiped exactly when it is needed — mid-switch). On a URL switch the
+    /// new identity's first pass finds the previous URL's image here and
+    /// shows it until its own art resolves, so Now Playing never flashes
+    /// the placeholder square while the bar still shows old art — both cut
+    /// together. Written on every pass that shows real art (live images
+    /// never bypass it); deleted entries are only the nil-URL/blank case.
+    private static var holdLastShown: [URL: UIImage] = [:]
+
+    /// What was under this url the last time a pass of ANY ArtworkView drew
+    /// it — but only if it actually rendered (never a placeholder).
+    private static func lastShownFor(_ u: URL?) -> UIImage? {
+        guard let u else { return nil }
+        return holdLastShown[u]
+    }
+
     @State private var loadedImage: UIImage?
     /// Remote cover that landed via the retry task below (AsyncImage
-    /// alone fails permanently on a transient blip). Reset on URL change
-    /// by the `.id(url)` remount, same as `loadedImage`.
+    /// alone fails permanently on a transient blip). Written on a hit;
+    /// cleared only by the onChange(url) transition, never by the task
+    /// start (the clearing WAS the desync).
     @State private var remoteImage: UIImage?
+
+    /// ROUND 54 (Pink Tape device trace): file-art failures log once per
+    /// path so the diary says WHY a cover won't load (body re-runs would
+    /// otherwise spam one line per frame).
+    private static var loggedArtFailures: Set<String> = []
 
     private var image: UIImage? {
         guard let url, url.isFileURL else { return nil }
-        if let cached = Self.fileCache[url.path] { return cached }
-        guard let image = UIImage(contentsOfFile: url.path) else { return nil }
-        Self.fileCache[url.path] = image
+        // Container-proofing: a persisted row may name a dead container
+        // (see ArtworkStore.rebasedArtworkURL) — resolve before reading.
+        let live = ArtworkStore.rebasedArtworkURL(url) ?? url
+        if let cached = Self.fileCache[live.path] { return cached }
+        guard let image = UIImage(contentsOfFile: live.path) else {
+            if Self.loggedArtFailures.insert(live.path).inserted {
+                let fm = FileManager.default
+                ArtworkDiary.note(
+                    "ArtworkView file miss: \(live.lastPathComponent) " +
+                    "stored=\(url.path) exists(stored)=\(fm.fileExists(atPath: url.path)) " +
+                    "exists(live)=\(fm.fileExists(atPath: live.path))")
+            }
+            return nil
+        }
+        Self.fileCache[live.path] = image
         return image
+    }
+
+    /// The effective image for this pass. Local: sync fast path. Remote:
+    /// cache-first, then the retry-task image, then the STATIC hold while
+    /// this url's own art still resolves.
+    private var shownImage: UIImage? {
+        guard let url else { return nil }
+        if url.isFileURL { return loadedImage ?? image }
+        if let cached = ArtworkCache.shared.image(for: url) { return cached }
+        if let remoteImage { return remoteImage }
+        // The hold: an image another pass/identity showed for a DIFFERENT
+        // url (a skip), or for this url before an identity rebuild (never
+        // a live miss for the same url — those arrive via remoteImage).
+        if let held = Self.lastShownFor(url) { return held }
+        return nil
     }
 
     var body: some View {
         Group {
-            if let url, url.isFileURL {
-                // LOCAL FILE FAST PATH: artwork on disk loads synchronously, so
-                // the album art is present the instant the screen appears
-                // instead of flashing AsyncImage's placeholder while it
-                // resolves. This is the album-header/queue art path — local
-                // covers should never lag.
-                if let image = loadedImage ?? image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                } else {
-                    placeholder
-                }
+            if let shown = shownImage {
+                Image(uiImage: shown)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
             } else if let url {
-                // Remote catalog art. Cache-first: a screen that prefetched the
-                // pictures it is about to draw (the artist page does — see
-                // `ArtworkCache`) gets them on the first frame, with no
-                // placeholder and no fade. `AsyncImage` below is the fallback
-                // for what the prefetch didn't cover, and it stores what it
-                // loads so scrolling back is instant too.
-                if let cached = ArtworkCache.shared.image(for: url) {
-                    Image(uiImage: cached)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                } else if let remoteImage {
-                    Image(uiImage: remoteImage)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                } else {
-                    AsyncImage(url: url) { phase in
-                        switch phase {
-                        case .success(let image):
-                            image
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                                .task {
-                                    await ArtworkCache.shared.remember(
-                                        url, pixels: ArtworkCache.pixels(for: size))
-                                }
-                        case .failure:
-                            placeholder
-                        default:
-                            ZStack { placeholder; ProgressView() }
-                        }
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .task {
+                                await ArtworkCache.shared.remember(
+                                    url, pixels: ArtworkCache.pixels(for: size))
+                            }
+                    case .failure:
+                        placeholder
+                    default:
+                        ZStack { placeholder; ProgressView() }
                     }
                 }
             } else {
@@ -477,6 +504,32 @@ struct ArtworkView: View {
         .frame(width: size, height: size)
         .clipShape(circular ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: radius)))
         .overlay(artworkHairline)
+        // HOLD WIRING: record what rendered THIS pass (under the CURRENT
+        // url), so a future url switch holds it. Local file path included.
+        .onChange(of: url) { oldURL, newURL in
+            guard let newURL else {
+                if let oldURL { Self.holdLastShown.removeValue(forKey: oldURL) }
+                return
+            }
+            // Seed the hold for the incoming URL from whatever this
+            // identity currently shows (old-identity @State is still alive
+            // here; body switches next pass). Covers state, both caches,
+            // and the previous hold — whichever actually rendered.
+            if let img = loadedImage ?? remoteImage {
+                Self.holdLastShown[newURL] = img
+            } else if let oldURL,
+                      let img = ArtworkCache.shared.image(for: oldURL)
+                      ?? Self.fileCache[oldURL.path]
+                      ?? Self.lastShownFor(oldURL) {
+                Self.holdLastShown[newURL] = img
+            }
+        }
+        .onChange(of: loadedImage) { _, img in
+            if let img, let url { Self.holdLastShown[url] = img }
+        }
+        .onChange(of: remoteImage) { _, img in
+            if let img, let url { Self.holdLastShown[url] = img }
+        }
         // First-scan case: the cover file may be written a moment after this
         // row first renders (a growing scan). Re-check so the art appears as
         // soon as it exists rather than leaving the placeholder.
@@ -501,6 +554,9 @@ struct ArtworkView: View {
         .task(id: url) {
             guard let url, !url.isFileURL else { return }
             let need = ArtworkCache.pixels(for: size)
+            // NO clearing of remoteImage/hold on URL change: body already
+            // switched to hold the previous art; the clearing WAS the
+            // desync. both are maintained by the onChange hooks above.
             if ArtworkCache.shared.isCached(url, minPixels: need) { return }
             for attempt in 0..<4 {
                 if attempt > 0 {
@@ -515,6 +571,7 @@ struct ArtworkView: View {
         }
         // Remount per URL: `loadedImage` otherwise survives song switches and
         // takes precedence over the new cover (the "stale art on skip" bug).
+        // The HOLD state is STATIC and survives exactly this remount.
         .id(url)
     }
 
@@ -542,9 +599,9 @@ struct ArtworkView: View {
                     .fill(Palette.controlBackground)
             }
         }
-            .overlay(Image(systemName: "music.note")
-                .font(.system(size: size * 0.3))
-                .foregroundStyle(.white.opacity(0.4)))
+        .overlay(Image(systemName: "music.note")
+            .font(.system(size: size * 0.3))
+            .foregroundStyle(.white.opacity(0.4)))
     }
 }
 
@@ -677,6 +734,10 @@ struct BackendSettingsView: View {
 
     @ObservedObject private var library = MediaLibrary.shared
     @State private var missingTracks: [MediaItem] = []
+    /// TEMP DEBUG (owner): one-tap staging of the problem-era list.
+    /// Delete with the debug Section + the extension at file bottom.
+    @State private var debugEraBusy = false
+    @State private var debugEraStatus: String?
     @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
     @State private var expandedArtworkAlbum: String?
     @State private var confirmRegenerate = false
@@ -693,6 +754,22 @@ struct BackendSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // TEMP DEBUG (owner): one-tap staging of the problem-era
+                // list → Library + offline. Delete with the state above +
+                // the extension at the bottom of this file when done.
+                Section {
+                    Button(debugEraBusy ? "Staging debug eras…" : "DEBUG: Stage problem eras (offline)") {
+                        stageDebugEras()
+                    }
+                    .disabled(debugEraBusy)
+                    if let debugEraStatus {
+                        Text(debugEraStatus)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("TEMP DEBUG — delete me")
+                }
                 Section {
                     // Last.fm: ONE section, not two. Credentials and the
                     // account sign-in used to be separate sections, with
@@ -862,10 +939,6 @@ struct BackendSettingsView: View {
                 if mod.pinAnimatedArtwork {
                     pinnedCoverRow
                 }
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Toggle("Tick-free art morph (spike)", isOn: $mod.nativeMorph)
-                settingDescription("Artwork rides the bar's own animation instead of the per-tick follower. Experimental — off unless testing.")
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Track volume normalization", isOn: $mod.loudnessNormalization)
@@ -1273,12 +1346,34 @@ enum MenuHealth {
         // Context-menu geometry: a presented menu the user can't see is
         // either off-screen or zero-sized. OFF = not intersecting the
         // window (or no view at all) despite looking alive.
+        // Context-menu VC: key window first, then any other window's chain
+        // (a menu often lives in its own window).
         var ctxInfo = ""
-        if let c = ctxVC {
+        var ctxFound: UIViewController? = ctxVC
+        if ctxFound == nil {
+            for w in MenuHealth.allWindows() where w !== window {
+                var ovc = w.rootViewController
+                var odepth = 0
+                while let cur = ovc, odepth < 8 {
+                    if String(describing: type(of: cur)).contains("ContextMenu") {
+                        ctxFound = cur
+                        names.append("+" + short(type(of: cur)))
+                        break
+                    }
+                    ovc = cur.presentedViewController
+                    odepth += 1
+                }
+                if ctxFound != nil { break }
+            }
+        }
+        if let c = ctxFound {
             if c.viewIfLoaded != nil {
                 let g = contextGeometry(c)
                 let f = g.frame
-                ctxInfo = " ctx=[\(Int(f.origin.x)),\(Int(f.origin.y))," +
+                // Instance pointer: tells a recurring zombie apart from a
+                // fresh one across samples.
+                let ptr = Unmanaged.passUnretained(c).toOpaque()
+                ctxInfo = " ctx=<\(ptr)>[\(Int(f.origin.x)),\(Int(f.origin.y))," +
                     "\(Int(f.size.width)),\(Int(f.size.height))]\(g.onScreen ? "" : "OFF")"
             } else {
                 ctxInfo = " ctx=noview"
@@ -1286,10 +1381,11 @@ enum MenuHealth {
         }
         // Wedged recognizers: began/changed that never settled eat touch-ups
         // (button highlights, then nothing fires, menus never trigger).
+        // All windows: the menu window is not the key window.
         var stuck: [String] = []
         var visited = 0
         func walk(_ view: UIView) {
-            guard stuck.count < 4, visited < 6000 else { return }
+            guard stuck.count < 4, visited < 12000 else { return }
             visited += 1
             for g in view.gestureRecognizers ?? [] {
                 if g.state == .began || g.state == .changed {
@@ -1300,7 +1396,10 @@ enum MenuHealth {
             }
             for sub in view.subviews { walk(sub) }
         }
-        walk(window)
+        for w in MenuHealth.allWindows() { walk(w) }
+        // Dimmed tint on any window reads as flat-gray disabled menu items
+        // with no highlight — surface it so the log names it.
+        let dimmed = MenuHealth.allWindows().filter { $0.tintAdjustmentMode == .dimmed }.count
         let t = PopupTransitionProgress.shared
         let b = { (v: Bool) in v ? "1" : "0" }
         let morph = "t\(b(t.transitioning))a\(b(t.artInFlight))" +
@@ -1321,19 +1420,161 @@ enum MenuHealth {
             }
         }
         var line = "\(time) tag=\(tag) depth=\(depth) chain=\(names.joined(separator: ">"))" +
-            " stuckG=\(stuck.count) morph=\(morph) wins\(wins.count)=[\(wins.joined(separator: " "))]\(ctxInfo)"
+            " stuckG=\(stuck.count) tintD=\(dimmed) morph=\(morph) wins\(wins.count)=[\(wins.joined(separator: " "))]\(ctxInfo)"
+        // Rest-vs-flight capsule: the overlay converges to the LIVE read;
+        // if the live read corrupts mid-flight the handoff snaps. Compare
+        // with the glass= rect in flight-frames.log, not here.
+        let cap = SharedGlassController.shared.liveCapsuleForDebug
+        line += " cap=[\(Int(cap.minX)),\(Int(cap.minY)),\(Int(cap.width)),\(Int(cap.height))]"
         if !stuck.isEmpty { line += " [" + stuck.joined(separator: " ") + "]" }
         return line
     }
 
-    /// Frame of a presented context-menu VC in window coordinates, plus
+    /// Frame of a presented context-menu VC in SCREEN coordinates, plus
     /// whether any of it is actually on screen. Shared by the log line and
     /// the healer so both judge by the same geometry.
+    ///
+    /// Screen coords (not the VC's own window): a menu often lives in its
+    /// own window, where converting to itself always "intersects". The tiny
+    /// ~56x36 / 44x44 box parked off-screen left is the inner menu content
+    /// while the VC root stays a full-screen dimming view — so the inner
+    /// content is checked too.
     private static func contextGeometry(_ vc: UIViewController) -> (frame: CGRect, onScreen: Bool) {
         guard let v = vc.viewIfLoaded, let w = v.window else { return (.zero, false) }
-        let f = v.convert(v.bounds, to: w)
-        let on = w.bounds.intersects(f) && !f.isEmpty && !v.isHidden && v.alpha >= 0.01
+        let screen = w.windowScene?.screen.bounds ?? UIScreen.main.bounds
+        func toScreen(_ rectInWindow: CGRect) -> CGRect {
+            CGRect(origin: CGPoint(x: w.frame.origin.x + rectInWindow.origin.x,
+                                   y: w.frame.origin.y + rectInWindow.origin.y),
+                   size: rectInWindow.size)
+        }
+        // Inner menu content first: the VC root is usually full-screen even
+        // when the visible menu is a tiny parked box. Largest platter (not
+        // a cell): cells are small even in a healthy menu.
+        if let inner = largestMenuContentFrame(in: v, window: w) {
+            let f = toScreen(inner)
+            let tiny = f.width < 80 && f.height < 80
+            let on = !f.isNull && !f.isEmpty && !v.isHidden && v.alpha >= 0.01
+                && screen.intersects(f) && !tiny
+            return (f, on)
+        }
+        let inWindow = v.convert(v.bounds, to: w)
+        let f = toScreen(inWindow)
+        let tiny = f.width < 80 && f.height < 80
+        let on = !f.isNull && !f.isEmpty && !v.isHidden && v.alpha >= 0.01
+            && screen.intersects(f) && !tiny
         return (f, on)
+    }
+
+    /// Window-frame of the largest menu-platter-like subview (the visible
+    /// menu box), nil when none found. Largest, not smallest: cells are
+    /// small even in a healthy menu. Class-name based so MetalKit stays
+    /// out of this file's imports.
+    private static func largestMenuContentFrame(in root: UIView, window: UIWindow) -> CGRect? {
+        var best: CGRect?
+        var bestArea: CGFloat = 0
+        var visited = 0
+        func walk(_ view: UIView) {
+            guard visited < 2000 else { return }
+            visited += 1
+            let n = String(describing: type(of: view))
+            if n.contains("Menu") || n.contains("Platter") {
+                let f = view.convert(view.bounds, to: window)
+                let area = f.width * f.height
+                if !f.isNull && !f.isEmpty && f.width > 1 && f.height > 1 && area > bestArea {
+                    bestArea = area
+                    best = f
+                }
+            }
+            for sub in view.subviews { walk(sub) }
+        }
+        walk(root)
+        return best
+    }
+
+    /// Called from menu content builders (evaluated at open and on
+    /// re-render). Samples the wedge exactly when it matters and heals
+    /// then — the close+2s/+6s timer heals can't see breakage that forms
+    /// at open time, and broken taps never reach their append() so the
+    /// timers have no broken-time samples at all. Throttled: builders
+    /// re-run often. Window-pan removal is OFF here: the opening menu's
+    /// own pans may already be installed with no other healthy menu up,
+    /// and ripping them would break the menu being opened.
+    private static var lastOpenNote = Date.distantPast
+    static func noteMenuOpen() {
+        let now = Date()
+        guard now.timeIntervalSince(lastOpenNote) > 1 else { return }
+        lastOpenNote = now
+        let healed = healIfStuck(aggressiveWindowPans: false)
+        append(tag: healed ? "menu-open+healed" : "menu-open")
+        // Follow-up after presentation should have settled: a healthy menu
+        // is presented and coordinator-free; capture what iOS actually drew
+        // (menu-open.png, latest only) plus a stuck tag when its
+        // presentation never finished. This is the broken-moment sample the
+        // timers can never take — broken taps never reach their actions.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            var presented: UIViewController?
+            var stuck = false
+            for w in allWindows() {
+                var vc = w.rootViewController
+                var depth = 0
+                while let cur = vc, depth < 8 {
+                    if String(describing: type(of: cur)).contains("ContextMenu"),
+                       !cur.isBeingDismissed {
+                        presented = cur
+                        if cur.transitionCoordinator != nil || !contextGeometry(cur).onScreen {
+                            stuck = true
+                        }
+                    }
+                    vc = cur.presentedViewController
+                    depth += 1
+                }
+            }
+            guard presented != nil else { return }
+            capturePhoto(named: "menu-open.png")
+            append(tag: stuck ? "menu-open+stuck" : "menu-open+shot")
+        }
+    }
+
+    /// Composite every window's layer into one image so a pulled screenshot
+    /// shows the UI exactly as drawn. Latest only, overwritten each time —
+    /// a few hundred KB.
+    static func capturePhoto(named name: String) {
+        let wins = allWindows().sorted { $0.windowLevel.rawValue < $1.windowLevel.rawValue }
+        let size = UIScreen.main.bounds.size
+        guard size.width > 1, size.height > 1 else { return }
+        let fmt = UIGraphicsImageRendererFormat()
+        fmt.scale = 1.0
+        let img = UIGraphicsImageRenderer(size: size, format: fmt).image { ctx in
+            UIColor.black.setFill()
+            ctx.fill(CGRect(origin: .zero, size: size))
+            for w in wins {
+                guard !w.isHidden, w.alpha > 0.01 else { continue }
+                ctx.cgContext.saveGState()
+                ctx.cgContext.translateBy(x: w.frame.origin.x, y: w.frame.origin.y)
+                w.layer.render(in: ctx.cgContext)
+                ctx.cgContext.restoreGState()
+            }
+        }
+        if let data = img.pngData() {
+            try? data.write(to: Self.logURL.deletingLastPathComponent()
+                .appendingPathComponent(name))
+        }
+    }
+
+    /// Bar chrome at closed rest (bar-rest.png): settles whether the bar
+    /// shows a 330 capsule, a 372 capsule, or full-bleed — i.e. what the
+    /// glass overlay's 330-wide end state hands off to.
+    static func captureRestPhoto() {
+        capturePhoto(named: "bar-rest.png")
+    }
+
+    /// Every window in the scene: menus present in their own window, so a
+    /// keyWindow-only scan misses both the stuck VC and its wedged
+    /// recognizers.
+    private static func allWindows() -> [UIWindow] {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
     }
 
     /// Dismiss a wedged context-menu sheet: presented, not mid-transition,
@@ -1348,46 +1589,146 @@ enum MenuHealth {
     /// left open across the transition wedges). Returns true when
     /// something was healed.
     @discardableResult
-    static func healIfStuck(force: Bool = false) -> Bool {
-        guard let window = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene }).first?.keyWindow else { return false }
-        var vc = window.rootViewController
+    static func healIfStuck(force: Bool = false, aggressiveWindowPans: Bool = true) -> Bool {
+        let windows = allWindows()
+        guard !windows.isEmpty else { return false }
         var healed = false
-        var depth = 0
-        while let current = vc, depth < 8 {
-            let next = current.presentedViewController
-            let name = String(describing: type(of: current))
-            if name.contains("ContextMenu"),
-               current.transitionCoordinator == nil,
-               !current.isBeingDismissed,
-               force || !contextGeometry(current).onScreen {
-                current.dismiss(animated: false)
-                healed = true
+        // Context-menu VCs in ANY window's presented chain (a menu often
+        // lives in its own window — a keyWindow-only scan misses it).
+        // Proven failure mode (menu-health.txt): a menu dismissed as the
+        // popup transition starts gets its dismissal hijacked — the VC
+        // parks tiny one screen-width left ([-390,0,56x36]OFF) stuck
+        // [dismissing]+coordinator forever. Plain dismiss() is a no-op on
+        // it and isEnabled toggles don't move its began/changed pans, so
+        // the dead interaction eats the touches of every later menu (gray,
+        // no highlight, first taps die). Those get euthanized below.
+        var zombies: [UIViewController] = []
+        var healthyMenuOpen = false
+        for window in windows {
+            var vc = window.rootViewController
+            var depth = 0
+            while let current = vc, depth < 8 {
+                let next = current.presentedViewController
+                let name = String(describing: type(of: current))
+                if name.contains("ContextMenu") {
+                    if current.isBeingDismissed || current.transitionCoordinator != nil {
+                        let geo = contextGeometry(current)
+                        // A legit animated dismissal stays on-screen near
+                        // its source rect; the wedge parks fully off-screen
+                        // and tiny and never completes.
+                        if current.isBeingDismissed && !geo.onScreen {
+                            zombies.append(current)
+                        }
+                    } else if force || !contextGeometry(current).onScreen {
+                        current.dismiss(animated: false)
+                        healed = true
+                    } else {
+                        healthyMenuOpen = true
+                    }
+                }
+                vc = next
+                depth += 1
             }
-            vc = next
-            depth += 1
         }
-        // Began/changed recognizers that never settle: the dismiss drag
-        // leaves the context menu's own flex + selection pans wedged, and
-        // they swallow later menu-item touches (highlight, no fire).
-        // Scoped to Apple's menu machinery only — never touch scrolls.
+        for z in zombies {
+            if euthanize(z) { healed = true }
+        }
+        // A stuck dimmed tint reads exactly like the report: menu items
+        // flat gray as if disabled, with no touch-selection highlight, yet
+        // taps sometimes going through. UIKit dims the presenting window
+        // while a sheet/menu is up; a leaked presentation leaves it dimmed.
+        for w in windows where w.tintAdjustmentMode == .dimmed {
+            w.tintAdjustmentMode = .automatic
+            healed = true
+        }
+        // Began/changed recognizers that never settle: the popup transition
+        // leaves the dead menu's flex + selection pans wedged, and they
+        // swallow later menu-item touches (highlight, no fire) — first taps
+        // after close die, retries start working. The menu window is NOT
+        // the key window, so every window is walked, menu windows first.
+        // Scoped to menu machinery + the popup bar's own wedged long-press
+        // — never touch scrolls.
         var visited = 0
         func walk(_ view: UIView) {
-            guard visited < 6000 else { return }
+            guard visited < 12000 else { return }
             visited += 1
+            let vn = String(describing: type(of: view))
             for g in view.gestureRecognizers ?? [] {
                 guard g.state == .began || g.state == .changed else { continue }
                 let n = String(describing: type(of: g))
-                guard n.contains("Flex") || n.contains("ContextMenu") ||
-                        n.contains("Selection") || n.contains("Preview") else { continue }
-                g.isEnabled = false
-                g.isEnabled = true
+                let menuMachinery = n.contains("Flex") || n.contains("ContextMenu") ||
+                    n.contains("Selection") || n.contains("Preview") || n.contains("Menu")
+                // Plain container pan wedged changed, on menu views only.
+                let containerPan = n == "UIPanGestureRecognizer"
+                    && (vn.contains("ContextMenu") || vn.contains("Menu"))
+                // The bar's own long-press wedged began by the transition.
+                let barPress = n.contains("LongPress") && vn.contains("PopupBar")
+                guard menuMachinery || containerPan || barPress else { continue }
+                if view is UIWindow, !healthyMenuOpen, aggressiveWindowPans,
+                   menuMachinery || containerPan {
+                    // Owner is dead (no healthy menu needs it): removal, not
+                    // toggle — toggles demonstrably don't move these private
+                    // continuous pans once wedged.
+                    view.removeGestureRecognizer(g)
+                } else {
+                    g.isEnabled = false
+                    g.isEnabled = true
+                }
                 healed = true
             }
             for sub in view.subviews { walk(sub) }
         }
-        walk(window)
+        // Menu/other windows first (cheap, where zombies live), the big key
+        // window tree last so the visit budget is spent where it matters.
+        let ordered = windows.filter { !$0.isKeyWindow } + windows.filter { $0.isKeyWindow }
+        for w in ordered { walk(w) }
         return healed
+    }
+
+    /// A context-menu VC stuck mid-dismissal whose coordinator never
+    /// completes: dismiss() no-ops on it, so its view (the tiny parked box)
+    /// is ripped out and its subtree gestures detached. The presenter
+    /// re-dismiss is best-effort and skipped while the presenter itself is
+    /// mid-transition.
+    private static func euthanize(_ vc: UIViewController) -> Bool {
+        var did = false
+        if let v = vc.viewIfLoaded {
+            detachMenuGestures(in: v)
+            did = true
+            // Belt and suspenders: a dead coordinator can re-insert the
+            // view (frames keep changing between samples). Hidden + zero
+            // alpha + detached from the hierarchy = harmless either way.
+            v.isHidden = true
+            v.alpha = 0
+            if v.superview != nil { v.removeFromSuperview() }
+        }
+        if vc.presentingViewController?.transitionCoordinator == nil {
+            vc.presentingViewController?.dismiss(animated: false)
+        }
+        return did
+    }
+
+    /// Detach (not toggle) the dead interaction's recognizers inside the
+    /// zombie's subtree. Plain pans only on menu/container views — scrolls
+    /// are never touched.
+    private static func detachMenuGestures(in root: UIView) {
+        var visited = 0
+        func walk(_ view: UIView) {
+            guard visited < 4000 else { return }
+            visited += 1
+            let vn = String(describing: type(of: view))
+            for g in view.gestureRecognizers ?? [] {
+                let n = String(describing: type(of: g))
+                if n.contains("Flex") || n.contains("ContextMenu") ||
+                    n.contains("Selection") || n.contains("Preview") || n.contains("Menu") ||
+                    (n == "UIPanGestureRecognizer" &&
+                     (vn.contains("ContextMenu") || vn.contains("Menu"))) {
+                    view.removeGestureRecognizer(g)
+                }
+            }
+            for sub in view.subviews { walk(sub) }
+        }
+        walk(root)
     }
 }
 
@@ -2234,7 +2575,7 @@ private struct TrackInfoBody: View {
                     }
                 } else {
                     LabeledContent("Title", value: track.title)
-                    LabeledContent("Artist", value: track.artistName.isEmpty ? "Unknown" : track.artistName)
+                    LabeledContent("Artist", value: track.displayArtist)
                     if let album = track.albumTitle {
                         LabeledContent("Album", value: album)
                     }
@@ -2291,5 +2632,217 @@ private struct TrackInfoBody: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - TEMP DEBUG (owner): stage named eras → Library + offline
+
+/// TEMP DEBUG — fetches the trackers for the owner's problem-era list,
+/// matches eras by folded name, runs the EXISTING recording (<20s + dead
+/// markings) and quality filters, resolves links, and downloads offline
+/// (which also lands the rows in the Library). Features stay included —
+/// nothing here excludes them. Delete this whole extension plus the debug
+/// Section / state in BackendSettingsView when done.
+extension BackendSettingsView {
+    /// Artist keyword (folded substring of the archive artist name) + era
+    /// keywords (folded substring of the era name, ANY matches) + label.
+    private struct DebugEraTarget {
+        let artistKeyword: String
+        let eraKeywords: [String]
+        let label: String
+        /// True = bypass the latest-version filter for this target (stage
+        /// EVERY [v#] instead of only the newest + ⭐ takes).
+        let allVersions: Bool
+        init(artistKeyword: String, eraKeywords: [String], label: String, allVersions: Bool = false) {
+            self.artistKeyword = artistKeyword
+            self.eraKeywords = eraKeywords
+            self.label = label
+            self.allVersions = allVersions
+        }
+    }
+
+    private static var debugEraTargets: [DebugEraTarget] = [
+        // TEMP: everything else finished staging — only I AM MUSIC runs.
+        // Uncomment to re-stage the rest.
+        // DebugEraTarget(artistKeyword: "kanye", eraKeywords: ["yandhi"], label: "Yandhi"),
+        // DebugEraTarget(artistKeyword: "kanye", eraKeywords: ["vultures"], label: "Vultures"),
+        // DebugEraTarget(artistKeyword: "kanye", eraKeywords: ["pastel"], label: "Good Ass Job (pastel)"),
+        // DebugEraTarget(artistKeyword: "carti", eraKeywords: ["whole lotta red v1"], label: "WLR v1"),
+        // DebugEraTarget(artistKeyword: "carti", eraKeywords: ["whole lotta red v2"], label: "WLR v2"),
+        // DebugEraTarget(artistKeyword: "carti", eraKeywords: ["die lit deluxe"], label: "Die Lit Deluxe"),
+        // DebugEraTarget(artistKeyword: "carti", eraKeywords: ["trackless"], label: "WLR released FLAC trackless"),
+        DebugEraTarget(artistKeyword: "carti", eraKeywords: ["i am music"], label: "I Am Music sessions", allVersions: true),
+        // DebugEraTarget(artistKeyword: "carti", eraKeywords: ["narcissist"], label: "Narcissist v1"),
+        // DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["pink tape"], label: "Pink Tape sessions"),
+        // DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["eternal atake", "eternal awake"], label: "Eternal Atake sessions"),
+        // DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["16*29", "1629"], label: "16*29 sessions"),
+        // DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["barter 16"], label: "Barter 16 sessions"),
+        // DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["vs the world 2"], label: "LUV vs TW2 sessions"),
+    ]
+
+    /// TEMP DEBUG entry point (the button). Sequential per era so the
+    /// status line says which era is resolving/downloading right now.
+    fileprivate func stageDebugEras() {
+        guard !debugEraBusy else { return }
+        debugEraBusy = true
+        debugEraStatus = "Fetching artist list…"
+        Task {
+            var stagedCount = 0
+            var skippedCount = 0
+            var stagedEras: [String] = []
+            var missing: [String] = []
+            var seen: Set<String> = []
+            var seenIDs: Set<String> = []
+            // The version filter is default-ON: if it got switched off,
+            // every [v#] take downloads (the dupes). Force it back on.
+            var filterNote = ""
+            if !ModSettings.shared.downloadLatestVersion {
+                ModSettings.shared.downloadLatestVersion = true
+                filterNote = " (Version filter was OFF — turned back ON.)"
+            }
+            do {
+                let artists = try await ArtistGridAPI.shared.fetchArtists()
+                for target in Self.debugEraTargets {
+                    if Task.isCancelled { break }
+                    debugEraStatus = "Finding \(target.label)…"
+                    let candidates = artists.filter { Self.fold($0.name).contains(target.artistKeyword) }
+                    var matched = false
+                    for artist in candidates {
+                        if Task.isCancelled { break }
+                        guard let response = try? await ArtistGridAPI.shared.fetchTracker(for: artist) else { continue }
+                        let groups = Self.matchingEraGroups(in: response, keywords: target.eraKeywords)
+                        if groups.isEmpty { continue }
+                        // First artist that owns these eras wins: one keyword
+                        // (e.g. "kanye") can match several artist rows and
+                        // restage the same songs under each — the "cycling".
+                        matched = true
+                        for (gi, group) in groups.enumerated() {
+                            let key = "\(artist.sheetId)#\(Self.fold(group.name))"
+                            guard seen.insert(key).inserted else { continue }
+                            if Task.isCancelled { break }
+                            debugEraStatus = "\(target.label): \(group.name) (\(gi + 1)/\(groups.count)) — resolving…"
+                            let result = await Self.downloadEraGroup(artist: artist,
+                                                                    eraName: group.name,
+                                                                    tracks: group.tracks,
+                                                                    cover: group.cover,
+                                                                    alreadyHave: seenIDs,
+                                                                    keepLatestOnly: !target.allVersions)
+                            seenIDs.formUnion(result.ids)
+                            stagedCount += result.downloaded
+                            skippedCount += result.skipped
+                            if result.downloaded > 0 {
+                                var entry = "\(artist.name) — \(group.name) (\(result.downloaded) new)"
+                                if result.skipped > 0 { entry += " [\(result.skipped) skipped]" }
+                                stagedEras.append(entry)
+                            }
+                        }
+                        break
+                    }
+                    if !matched { missing.append(target.label) }
+                }
+            } catch {
+                debugEraStatus = "Artist list failed: \(error.localizedDescription)"
+                debugEraBusy = false
+                return
+            }
+            debugEraStatus = "Final library refresh…"
+            await MediaLibrary.shared.refresh(forceScan: true)
+            debugEraBusy = false
+            var summary = "Staged \(stagedCount) tracks in \(stagedEras.count) eras, skipped \(skippedCount) dupes/already-have.\(filterNote)"
+            if !missing.isEmpty { summary += " Missing: \(missing.joined(separator: ", "))." }
+            debugEraStatus = summary
+        }
+    }
+
+    /// Fold for matching: diacritic/case-insensitive, punctuation → space.
+    fileprivate static func fold(_ s: String) -> String {
+        let lowered = s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+        let spaced = lowered.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) ? Character($0) : " " }
+        return String(spaced).split(separator: " ").joined(separator: " ")
+    }
+
+    /// Eras (or flat-representation era groups) whose folded name contains
+    /// any keyword. Era order = tracker order; dupes by folded name skipped.
+    fileprivate static func matchingEraGroups(in response: V3Response, keywords: [String])
+    -> [(name: String, tracks: [V3Track], cover: URL?)] {
+        var out: [(name: String, tracks: [V3Track], cover: URL?)] = []
+        var seen: Set<String> = []
+        if let eras = response.eras, !eras.isEmpty {
+            for era in eras where keywords.contains(where: { fold(era.name).contains($0) }) {
+                guard seen.insert(fold(era.name)).inserted else { continue }
+                out.append((era.name, era.tracks, ArtistCatalogView.eraArtworkURL(era)))
+            }
+        } else if let flat = response.tracks, !flat.isEmpty {
+            let byEra = Dictionary(grouping: flat, by: \.era)
+            for eraName in byEra.keys.sorted() where keywords.contains(where: { fold(eraName).contains($0) }) {
+                guard seen.insert(fold(eraName)).inserted else { continue }
+                out.append((eraName, (byEra[eraName] ?? []).map(\.track), nil))
+            }
+        }
+        return out
+    }
+
+    /// Filter (existing recording + quality logic) → resolve (bounded at 4,
+    /// mirroring the artist screen — links are slow right now) → dupe-skip
+    /// (same song across eras / re-runs / already on disk) → offline
+    /// download through the existing latest-version filter (which also
+    /// lands the rows in the Library). Returns downloaded + skipped counts
+    /// and every considered id (so later eras skip them too).
+    fileprivate static func downloadEraGroup(artist: Artist, eraName: String, tracks: [V3Track], cover: URL?, alreadyHave: Set<String>, keepLatestOnly: Bool = true) async -> (downloaded: Int, skipped: Int, ids: [String]) {
+        var ordered: [(track: V3Track, index: Int)] = []
+        var position = 0
+        for track in tracks where !ArtistCatalogView.isLowQuality(track.quality) && ArtistCatalogView.isRecording(track) {
+            ordered.append((track, position))
+            position += 1
+        }
+        guard !ordered.isEmpty else { return (0, 0, []) }
+        let resolved: [String: URL] = await withTaskGroup(of: (String, URL?).self, returning: [String: URL].self) { group in
+            var upcoming = ordered.makeIterator()
+            for _ in 0..<4 {
+                guard let next = upcoming.next() else { break }
+                group.addTask { (next.track.stableID, await TrackLinkResolver.resolve(track: next.track)) }
+            }
+            var out: [String: URL] = [:]
+            for await (id, url) in group {
+                if Task.isCancelled { break }
+                if let url { out[id] = url }
+                if let next = upcoming.next() {
+                    group.addTask { (next.track.stableID, await TrackLinkResolver.resolve(track: next.track)) }
+                }
+            }
+            return out
+        }
+        let items: [MediaItem] = ordered.compactMap { (track, index) in
+            guard let url = resolved[track.stableID] else { return nil }
+            return MediaItem(
+                id: "artistgrid.\(artist.sheetId).\(track.stableID)",
+                title: track.name.title,
+                artistName: track.name.credits.first ?? artist.name,
+                albumTitle: eraName,
+                albumArtistName: artist.name,
+                duration: ArtistCatalogView.seconds(track.trackLength),
+                artworkURL: cover,
+                source: .catalogTrack(provider: "artistgrid", trackID: track.stableID, streamURL: url),
+                trackNumber: index + 1)
+        }
+        let final = keepLatestOnly ? OfflineDownloadManager.filterLatestVersions(items) : items
+        // Dupe guard: the same song shows up in several eras (and re-runs
+        // restage everything). Skip ids seen this run and anything whose
+        // audio is already on disk from before — no double downloads.
+        var fresh: [MediaItem] = []
+        var skipped = 0
+        for item in final {
+            var remoteIDs = [item.id]
+            if case .catalogTrack(_, let trackID, _) = item.source { remoteIDs.append(trackID) }
+            if remoteIDs.contains(where: { alreadyHave.contains($0) }) { skipped += 1; continue }
+            if remoteIDs.contains(where: { OfflineDownloadManager.localURL(forRemoteID: $0) != nil }) { skipped += 1; continue }
+            fresh.append(item)
+        }
+        let ids = final.map(\.id)
+        guard !fresh.isEmpty else { return (0, skipped, ids) }
+        // No per-era refresh: the stager refreshes once for all eras.
+        // (Single-era callers keep the default refresh via downloadBatch.)
+        await OfflineDownloadManager.shared.downloadBatch(fresh, resolvedURLs: resolved, label: "\(artist.name) — \(eraName)", refreshAfter: false, keepLatestOnly: keepLatestOnly)
+        return (fresh.count, skipped, ids)
     }
 }

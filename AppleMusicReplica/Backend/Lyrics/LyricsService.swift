@@ -765,7 +765,7 @@ enum LyricsService {
     }
 
     private static func searchISRC(title: String, artist: String, duration: TimeInterval?) async -> String? {
-        let query = ([title] + (artist.isEmpty || artist == "Unknown Artist" ? [] : [artist])).joined(separator: " ")
+        let query = ([title] + (artist.isEmpty || artist == MediaItem.unknownArtist ? [] : [artist])).joined(separator: " ")
         guard !query.isEmpty,
               var components = URLComponents(string: "https://api.deezer.com/search/track") else { return nil }
         components.queryItems = [

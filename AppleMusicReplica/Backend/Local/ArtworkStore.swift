@@ -143,6 +143,46 @@ enum ArtworkStore {
         return file
     }
 
+    /// Container-proof artwork URL. Absolute file URLs rot whenever iOS hands
+    /// the app a new data container (every reinstall while developing, device
+    /// restores): the slot file still sits under the same name in the live
+    /// Artwork folder, but the persisted row still names the dead container —
+    /// and the scan only rewrites rows when it persists, so the dead path sat
+    /// in the DB and the art placeholdered forever (Pink Tape, device-proven:
+    /// three containers across Tag Overrides, art pointing at the oldest).
+    /// Rebase by basename onto the live folder. Remote URLs and healthy file
+    /// URLs pass through untouched; a file missing everywhere keeps its URL
+    /// (callers already treat that as "no art").
+    static func rebasedArtworkURL(_ url: URL?) -> URL? {
+        guard let url else { return nil }
+        guard url.isFileURL else { return url }
+        if FileManager.default.fileExists(atPath: url.path) { return url }
+        let name = url.lastPathComponent
+        guard !name.isEmpty else { return nil }
+        let live = artworkFolder.appendingPathComponent(name)
+        if FileManager.default.fileExists(atPath: live.path) { return live }
+        return url
+    }
+
+    /// Remote cover bytes with retries (transient blips, not permanent loss).
+    /// `ArtworkCache.fetch` is private to the memory cache; this is the
+    /// disk-persist path's own fetch (add-to-library, download repair).
+    static func fetchRemoteArtwork(from url: URL) async -> Data? {
+        for attempt in 0..<3 {
+            if attempt > 0 {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+            }
+            if let (data, response) = try? await URLSession.shared.data(from: url),
+               !data.isEmpty {
+                if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+                    continue
+                }
+                return data
+            }
+        }
+        return nil
+    }
+
     /// MediaItem is immutable — rebuild one row with a different artwork URL.
     private static func withArtwork(_ item: MediaItem, _ url: URL?) -> MediaItem {
         MediaItem(
@@ -267,6 +307,10 @@ enum ArtworkStore {
     /// Returns true when any database row's artwork URL changed. Internal:
     /// LibraryScanner runs this after every scan.
     static func reconcileArtwork(_ entries: inout [String: DatabaseStore.StoredEntry]) -> Bool {
+        let t0 = CFAbsoluteTimeGetCurrent()
+        defer {
+            print("[Perf] reconcileArtwork \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
+        }
         let choices = loadChoices()
         var registry = loadRegistry()
         var didChange = false
@@ -552,7 +596,9 @@ enum ArtworkStore {
     /// reference, plus every candidate cover the Registry keeps so Settings
     /// can still offer it (even after all its songs were re-pointed away).
     static func artworkKeepSet(entries: [String: DatabaseStore.StoredEntry]) -> Set<URL> {
-        var keep = Set(entries.values.compactMap { $0.item.artworkURL })
+        // Rebase: rows may name a dead container (see rebasedArtworkURL) —
+        // without this the live file they mean is "unreferenced" and deleted.
+        var keep = Set(entries.values.compactMap { $0.item.artworkURL }.compactMap { rebasedArtworkURL($0) })
         for album in loadRegistry().values {
             for disc in album.discs {
                 for candidate in disc.candidates {

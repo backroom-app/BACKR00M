@@ -19,6 +19,17 @@ public enum TrackSource: String, Sendable, CaseIterable {
 /// require an extra request (imgur.gg, exoshare), hence the `async` API.
 public enum TrackLinkResolver {
 
+    /// Resolution requests must fail FAST, not in 60s: a dead or slow host
+    /// (imgur, exoshare, the unvaulted proxies) otherwise parks one of the
+    /// 4 resolve workers per link and the whole artist screen crawls behind
+    /// it. `URLSession.shared` never times out in practice (60s request).
+    public static let resolveSession: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 10
+        config.timeoutIntervalForResource = 15
+        return URLSession(configuration: config)
+    }()
+
     /// Normalizes known aliases (e.g. `pillowcase.su` → `pillows.su`).
     public static func normalize(_ url: String) -> String {
         url.replacingOccurrences(of: "pillowcase.su", with: "pillows.su")
@@ -39,7 +50,7 @@ public enum TrackLinkResolver {
     }
 
     /// Resolves a single link to a streamable/downloadable URL, or `nil` if it can't.
-    public static func resolve(_ rawURL: String, session: URLSession = .shared) async -> URL? {
+    public static func resolve(_ rawURL: String, session: URLSession = resolveSession) async -> URL? {
         let url = normalize(rawURL)
         switch source(for: url) {
         case .pillows:
@@ -75,7 +86,7 @@ public enum TrackLinkResolver {
     }
 
     /// Resolves the first usable link of a track.
-    public static func resolve(track: V3Track, session: URLSession = .shared) async -> URL? {
+    public static func resolve(track: V3Track, session: URLSession = resolveSession) async -> URL? {
         for link in track.allLinks {
             if let resolved = await resolve(link.url, session: session) {
                 return resolved
@@ -94,7 +105,7 @@ public enum TrackLinkResolver {
         let mimeType: String?
     }
 
-    private static func resolveImgur(id: String, session: URLSession) async -> URL? {
+    private static func resolveImgur(id: String, session: URLSession = resolveSession) async -> URL? {
         guard let url = URL(string: "https://imgur.gg/api/file/\(id)") else { return nil }
         do {
             let (data, response) = try await session.data(from: url)
@@ -113,7 +124,7 @@ public enum TrackLinkResolver {
         let files: [File]?
     }
 
-    private static func resolveExoshare(shareID: String, session: URLSession) async -> URL? {
+    private static func resolveExoshare(shareID: String, session: URLSession = resolveSession) async -> URL? {
         guard let url = URL(string: "https://fuck-unvaulted.artistgrid.cx/exo/\(shareID)") else { return nil }
         do {
             let (data, response) = try await session.data(from: url)

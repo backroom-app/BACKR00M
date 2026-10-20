@@ -935,7 +935,7 @@ struct QueueHeaderOverlay: View {
     private func artistsText(for item: MediaItem) -> String {
         if !item.artistName.isEmpty { return item.artistName }
         if let albumArtist = item.albumArtistName, !albumArtist.isEmpty { return albumArtist }
-        return item.albumTitle ?? ""
+        return item.displayAlbum
     }
 
     /// A mode pill: capsule button with active/inactive states and instant
@@ -1029,7 +1029,7 @@ private struct UpNextRow: View {
             // truncate with … instead of overflowing under the drag
             // handle and clipping mid-letter.
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title)
+                Text(item.displayTitle)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
