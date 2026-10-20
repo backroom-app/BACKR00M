@@ -47,6 +47,37 @@ APP="$DD/Build/Products/${CONFIG}-iphoneos/AppleMusicReplica.app"
 # The bundle id we install is the one the build produced -- never a guess.
 BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
 
+# --- data-container guard --------------------------------------------------
+# The music library (Documents/Library Database.json + the audio files) lives
+# in the app's DATA container. `devicectl install` of the SAME bundle id
+# replaces only the .app bundle and leaves that container intact; there is
+# deliberately no uninstall/erase anywhere in this script.
+#
+# Refuse to install under an id that is not already on the device: a new id
+# gets a NEW container, so the build would look updated while opening an empty
+# second app (the stale-build accident this file already documents). This is
+# also what keeps a project.yml bundle-id edit from orphaning the real library.
+INSTALLED_JSON=$(mktemp)
+if xcrun devicectl device info apps --device "$DEVICE" --json-output "$INSTALLED_JSON" >/dev/null 2>&1; then
+  if ! /usr/bin/python3 - "$INSTALLED_JSON" "$BUNDLE" <<'PY'
+import json, sys
+apps = json.load(open(sys.argv[1])).get("result", {}).get("apps", [])
+sys.exit(0 if sys.argv[2] in {a.get("bundleIdentifier") for a in apps} else 1)
+PY
+  then
+    echo "ERROR: bundle id '$BUNDLE' is not installed on the device." >&2
+    echo "       Refusing to install: a new id gets a new data container," >&2
+    echo "       so the existing music library would not be in the app that" >&2
+    echo "       launches. Installed ids:" >&2
+    /usr/bin/python3 - "$INSTALLED_JSON" <<'PY' >&2
+import json, sys
+for a in json.load(open(sys.argv[1])).get("result", {}).get("apps", []):
+    print("         " + str(a.get("bundleIdentifier")))
+PY
+    exit 1
+  fi
+fi
+
 # --- provisioning profile: selected by bundle id, not by path -------------
 # `security cms -D` on a .mobileprovision gives the plist inside it; its
 # Entitlements/application-identifier is "<TEAM>.<bundle id>". Pick the
@@ -171,6 +202,7 @@ done
 codesign -f -s "$IDENT" --entitlements "$WORK/ent.plist" --generate-entitlement-der "$WORK/AppleMusicReplica.app"
 
 xcrun devicectl device install app --device "$DEVICE" "$WORK/AppleMusicReplica.app"
+# Same bundle id + install (never uninstall): the Documents container is kept.
 xcrun devicectl device process launch --device "$DEVICE" "$BUNDLE" || true
 echo "Done."
 

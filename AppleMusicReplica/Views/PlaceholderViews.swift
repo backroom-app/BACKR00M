@@ -591,6 +591,13 @@ struct RadioView: View {
                     .tag(Page.songs)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
+            // The pager is laid out BELOW the nav bar, so no page content
+            // ever slides under it: the bar blur samples black and the
+            // scroll-edge (manual or native) has nothing to key off — the
+            // toolbar neither fades nor draws, worst mid-swipe. Extend the
+            // pager under the bar; pages keep their own insets, so headers
+            // still start below it and only slide underneath on scroll.
+            .ignoresSafeArea(.container, edges: .top)
             .background(Color.black.ignoresSafeArea())
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
@@ -684,7 +691,7 @@ struct RadioView: View {
     /// Search's "Song · Artist" subtitle wording, local copy for the same
     /// reason.
     private func songSubtitle(_ track: MediaItem) -> String {
-        track.artistName.isEmpty ? "Song" : "Song · \(track.artistName)"
+        track.artistName.isEmpty ? "Song" : "Song · \(track.displayArtist)"
     }
 
     /// "35 mins ago" / "3 hours ago" / "13 Oct 5:14 PM" — relative while
@@ -1016,7 +1023,7 @@ struct RadioView: View {
                         HStack(spacing: 12) {
                             ArtworkView(url: row.track.artworkURL, size: 56)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(row.track.title)
+                                Text(row.track.displayTitle)
                                     .font(.system(size: 15.0))
                                     .foregroundStyle(.white)
                                     .lineLimit(1)
@@ -1057,7 +1064,7 @@ struct RadioView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         ArtworkView(url: row.track.artworkURL, size: cell, cornerRadius: cell * 0.04 + 1)
-                        Text(row.track.title)
+                        Text(row.track.displayTitle)
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(.white)
                             .lineLimit(1)
@@ -1112,7 +1119,7 @@ struct RadioView: View {
                 HStack(spacing: 12) {
                     ArtworkView(url: entry.item.artworkURL, size: 56)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(entry.item.title)
+                        Text(entry.item.displayTitle)
                             .font(.system(size: 15.0))
                             .foregroundStyle(.white)
                             .lineLimit(1)

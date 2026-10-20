@@ -63,7 +63,7 @@ struct TopSongsSeeAllView: View {
                         .lineLimit(1)
                     if song.isExplicit { explicitBadge() }
                 }
-                Text(song.albumTitle ?? "")
+                Text(song.displayAlbum)
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

@@ -170,6 +170,7 @@ BOOL _LNCallDelegateObjectBool(UIViewController* controller, SEL selector, BOOL 
 // with the flag off this is one class lookup per transition, zero behavior.
 @protocol AMRNativeMorphHook <NSObject>
 + (BOOL)isEnabled;
++ (void)setFlightDuration:(NSTimeInterval)duration;
 + (void)beginWithOpening:(BOOL)opening interactive:(BOOL)interactive;
 + (void)animate;
 + (void)finishWithCompleted:(BOOL)completed;
@@ -190,6 +191,7 @@ static inline void _AMRNativeMorphJoin(BOOL opening, BOOL interactive, UIViewPro
 	if(hook == nil) {
 		return;
 	}
+	[hook setFlightDuration:animator.duration];
 	[hook beginWithOpening:opening interactive:interactive];
 	[animator addAnimations:^{
 		[hook animate];
@@ -779,9 +781,23 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	id<AMRNativeMorphHook> amrHook = _AMRNativeMorphHook();
 	BOOL amrNativeFlight = (amrHook != nil && state != _LNPopupPresentationStateTransitioning);
 	BOOL amrNativeGlass = (amrNativeFlight && triggeredByGesture == NO);
-	[self.popupBar ln_amrAnnounceTransitionOpening:(stateAtStart == LNPopupPresentationStateBarPresented)
+	// AMR (round 54): the pre-drag Transitioning setup is NOT a commit — the
+	// finger is down and nothing app-side may start until release. `deferred`
+	// tells the driver to record direction + baseline only.
+	// AMR (owner bug, 2026-10-20): direction must come from the TARGET, not
+	// from where the sheet happened to be when this call started. A drag
+	// release arrives here with stateAtStart == Transitioning for BOTH a
+	// commit and a cancel, so the old test labelled every release a dismiss.
+	// A top-half cancel then ran the close art/bar/backdrop/corners while the
+	// sheet opened: art jumped, bar hung from the top, bottom stayed black,
+	// corners flipped round. state == Open is the open direction (tap open,
+	// cancel); state == BarPresented is a close. The pre-drag setup is
+	// Transitioning and is a dismiss setup by construction.
+	BOOL amrOpening = (state == LNPopupPresentationStateOpen);
+	[self.popupBar ln_amrAnnounceTransitionOpening:amrOpening
 										 nativeArt:amrNativeFlight
-										  nativeGlass:amrNativeGlass];
+										  nativeGlass:amrNativeGlass
+										   deferred:(state == _LNPopupPresentationStateTransitioning)];
 	
 	BOOL resolvedIsAutomatic = NO;
 	LNPopupInteractionStyle resolvedStyle = _LNPopupResolveInteractionStyleFromInteractionStyle(_containerController.popupInteractionStyle, _popupControllerPublicState, &resolvedIsAutomatic);
@@ -1358,6 +1374,12 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 		_cachedOpenPopupFrame = [self _frameForOpenPopupBar];
 		
 		_dismissGestureStarted = YES;
+		// AMR (owner spec, round 53): the app-side morph driver must hold its
+		// flight open while the finger is down — reaching the dock (p ~ 0)
+		// mid-drag otherwise reads as "flight over" and the teardown
+		// (overlay retired, glass ended, chrome restored) plays before
+		// release. The driver holds on this signal until the release post.
+		[[NSNotificationCenter defaultCenter] postNotificationName:@"LNPopupBarAMRInteractiveDrag" object:nil userInfo:@{@"active": @(YES)}];
 		
 		if(pgr != _popupContentView.popupInteractionGestureRecognizer)
 		{
@@ -1396,6 +1418,7 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 		if(resolvedStyle == LNPopupInteractionStyleSnap && realTargetCenterY / self.popupBar.superview.bounds.size.height > _containerController.popupSnapPercent)
 		{
 			_dismissGestureStarted = NO;
+			[[NSNotificationCenter defaultCenter] postNotificationName:@"LNPopupBarAMRInteractiveDrag" object:nil userInfo:@{@"active": @(NO)}];
 			
 			pgr.enabled = NO;
 			pgr.enabled = YES;
@@ -1459,6 +1482,46 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 		}
 		else if(resolvedStyle == LNPopupInteractionStyleDrag || resolvedStyle == LNPopupInteractionStyleScroll)
 		{
+			// AMR (owner spec, round 52): a dismiss drag only COMMITS when the
+			// SHEET is in the bottom half of the screen; releasing with the
+			// sheet still above the midpoint springs back to fullscreen. The
+			// sheet tracks the finger during the drag; only release commits or
+			// cancels. The 20pt dead zone keeps tap/wiggle releases on an open
+			// sheet from dismissing; below it the framework's velocity/
+			// threshold logic runs unchanged.
+			BOOL amrDecidedByReleasePoint = NO;
+			if(_stateBeforeDismissStarted == LNPopupPresentationStateOpen)
+			{
+				CGFloat amrTravel = fabs([pgr translationInView:_containerController.view].y);
+				if(amrTravel > 20.0)
+				{
+					// Owner (2026-10-20): judge the SHEET, not the finger. A
+					// low grab plus a small drag put the finger below the
+					// midpoint while the sheet was still more than half open,
+					// so 1/4-screen drags dismissed. percent > 0.5 = sheet top
+					// above the screen midpoint = spring back; < 0.5 = dismiss.
+					// A forceful flick overrides position: down dismisses, up
+					// springs back (owner: "swipe down with force" must swipe).
+					CGFloat amrPercent = [self _percentFromPopupBar];
+					CGFloat amrVelocity = [pgr velocityInView:_containerController.view].y;
+					const CGFloat amrFlickVelocity = 650.0;
+					if(amrVelocity > amrFlickVelocity)
+					{
+						targetState = LNPopupPresentationStateBarPresented;
+					}
+					else if(amrVelocity < -amrFlickVelocity)
+					{
+						targetState = LNPopupPresentationStateOpen;
+					}
+					else
+					{
+						targetState = amrPercent > 0.5 ? LNPopupPresentationStateOpen : LNPopupPresentationStateBarPresented;
+					}
+					amrDecidedByReleasePoint = YES;
+				}
+			}
+			if(amrDecidedByReleasePoint == NO)
+			{
 			CGFloat barTransitionPercent = [self _percentFromPopupBar];
 			BOOL hasPassedHeighThreshold = _stateBeforeDismissStarted == LNPopupPresentationStateBarPresented ? barTransitionPercent > LNPopupBarGestureHeightPercentThreshold : barTransitionPercent < (1.0 - LNPopupBarGestureHeightPercentThreshold);
 			CGFloat panVelocity = [pgr velocityInView:_containerController.view].y;
@@ -1482,6 +1545,7 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 			{
 				targetState = _stateBeforeDismissStarted == LNPopupPresentationStateBarPresented ? LNPopupPresentationStateOpen : LNPopupPresentationStateBarPresented;
 			}
+			}
 		}
 		
 		[_popupContentView.popupCloseButton _setButtonContainerStationary];
@@ -1503,6 +1567,8 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	}
 	
 	_dismissGestureStarted = NO;
+	// AMR (round 53): release — the driver may now end the flight.
+	[[NSNotificationCenter defaultCenter] postNotificationName:@"LNPopupBarAMRInteractiveDrag" object:nil userInfo:@{@"active": @(NO)}];
 }
 
 - (void)_popupBarPresentationByUserPanGestureHandler:(UIPanGestureRecognizer*)pgr

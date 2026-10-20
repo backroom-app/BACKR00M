@@ -197,7 +197,8 @@ final class NowPlayingArtworkStore {
             touch(track.id)
             return cached
         }
-        guard let url = track.artworkURL, !failed.contains(track.id) else { return nil }
+        guard let url = ArtworkStore.rebasedArtworkURL(track.artworkURL),
+              !failed.contains(track.id) else { return nil }
 
         let image: UIImage?
         if url.isFileURL {
@@ -221,7 +222,7 @@ final class NowPlayingArtworkStore {
     /// cover became available, so the caller can republish now-playing info.
     func prepare(for track: MediaItem) async -> Bool {
         if memory[track.id] != nil { return false }
-        guard let url = track.artworkURL else { return false }
+        guard let url = ArtworkStore.rebasedArtworkURL(track.artworkURL) else { return false }
         if url.isFileURL { return artwork(for: track) != nil }
         guard !inFlight.contains(track.id) else { return false }
 

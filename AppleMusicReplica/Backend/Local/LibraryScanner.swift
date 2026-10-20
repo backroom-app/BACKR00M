@@ -94,6 +94,7 @@ enum LibraryScanner {
     static func scanIncremental(
         onProgress: @MainActor @Sendable ([MediaItem]) async -> Void = { _ in }
     ) async -> [MediaItem] {
+        let scanT0 = CFAbsoluteTimeGetCurrent()
         ensureVisibleFolder()
 
         // Synchronous enumerator pass (DirectoryEnumerator is unusable inside
@@ -112,6 +113,10 @@ enum LibraryScanner {
 
         var changed = false
         var byPath: [String: DatabaseStore.StoredEntry] = oldEntries
+        // Rows this scan touched, committed onto a FRESH snapshot at the
+        // end (see commitScanResults) — never the whole working dict, so a
+        // concurrent batch flush's rows survive.
+        var commitUpserts: [String: DatabaseStore.StoredEntry] = [:]
 
         // 1) Drop database rows whose file no longer exists.
         for path in plan.removedPaths {
@@ -176,9 +181,10 @@ enum LibraryScanner {
                 trackWithOverride = MediaItem(
                     id: old.id,
                     title: old.title,
-                    artistName: old.artistName.isEmpty ? trackWithOverride.artistName : old.artistName,
-                    albumTitle: old.albumTitle ?? trackWithOverride.albumTitle,
-                    albumArtistName: old.albumArtistName ?? trackWithOverride.albumArtistName,
+                    artistName: MediaItem.coalesce(old.artistName, trackWithOverride.artistName)
+                        ?? trackWithOverride.artistName,
+                    albumTitle: MediaItem.coalesce(old.albumTitle, trackWithOverride.albumTitle),
+                    albumArtistName: MediaItem.coalesce(old.albumArtistName, trackWithOverride.albumArtistName),
                     duration: trackWithOverride.duration,
                     artworkURL: old.artworkURL ?? trackWithOverride.artworkURL,
                     source: trackWithOverride.source,
@@ -187,12 +193,15 @@ enum LibraryScanner {
                     genre: old.genre ?? trackWithOverride.genre,
                     year: old.year ?? trackWithOverride.year,
                     dateAdded: old.dateAdded,
-                    isExplicit: old.isExplicit
+                    isExplicit: old.isExplicit,
+                    isrc: old.isrc ?? trackWithOverride.isrc
                 )
             }
-            byPath[path] = DatabaseStore.StoredEntry(modified: modifiedTimes[path] ?? 0,
-                                                     item: trackWithOverride,
-                                                     version: DatabaseStore.databaseVersion)
+            let entry = DatabaseStore.StoredEntry(modified: modifiedTimes[path] ?? 0,
+                                                    item: trackWithOverride,
+                                                    version: DatabaseStore.databaseVersion)
+            byPath[path] = entry
+            commitUpserts[path] = entry
             changed = true
         }
 
@@ -200,12 +209,18 @@ enum LibraryScanner {
         // parsed art is authoritative, rows are collapsed onto each disc's
         // chosen cover (user assignment, or the cover most of its songs
         // carry), and the Registry/choices files are refreshed.
+        let artBefore = byPath.mapValues { $0.item.artworkURL }
         if ArtworkStore.reconcileArtwork(&byPath) {
             changed = true
         }
+        // Rows the artwork pass moved (not freshly parsed) still commit —
+        // the commit writes touched keys only, never the whole dict.
+        for (path, entry) in byPath where artBefore[path] != entry.item.artworkURL {
+            commitUpserts[path] = entry
+        }
 
         if changed || oldEntries.isEmpty {
-            if DatabaseStore.persist(entries: byPath) {
+            if DatabaseStore.commitScanResults(removed: plan.removedPaths, upserted: commitUpserts) {
                 // Drop extracted files nothing references anymore: per-song
                 // duplicates from older builds, superseded covers, rows
                 // deleted from the DB. The Registry's candidate covers stay.
@@ -213,6 +228,7 @@ enum LibraryScanner {
                     referenced: ArtworkStore.artworkKeepSet(entries: byPath))
             }
         }
+        print("[Perf] scan \(parsed.count) parsed + \(plan.removedPaths.count) removed in \(Int((CFAbsoluteTimeGetCurrent() - scanT0) * 1000))ms")
         return byPath.values.map(\.item)
     }
 

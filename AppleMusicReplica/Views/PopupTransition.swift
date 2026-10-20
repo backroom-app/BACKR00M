@@ -30,19 +30,14 @@ private func lerp(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat {
     a + (b - a) * t
 }
 
-/// Quadratic Bézier point — the curved path (spec Q27: "100% curved … like
-/// the golden ratio"): control at the corner of the horizontal through the
-/// start and the vertical through the end, reading like iOS's app-close
-/// motion.
-private func quadBezier(_ p0: CGPoint, _ p1: CGPoint, _ p2: CGPoint, _ t: CGFloat) -> CGPoint {
-    let u = 1 - t
-    return CGPoint(
-        x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
-        y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y)
-}
-
-private extension CGRect {
-    var midPoint: CGPoint { CGPoint(x: midX, y: midY) }
+/// Finite-and-nondegenerate rect check. A live frame read can glitch for a
+/// frame or two mid-flight (device-proven: overlay minY printed `inf` for
+/// two ticks near landing); an infinite endpoint would poison every later
+/// interpolation/contain computation, so bearing rects are rejected up front
+/// and the overlay keeps its last good frame instead of vanishing.
+private func saneRect(_ r: CGRect) -> Bool {
+    r.origin.x.isFinite && r.origin.y.isFinite &&
+    r.width.isFinite && r.height.isFinite && r.width >= 0 && r.height >= 0
 }
 
 import Foundation
@@ -163,8 +158,15 @@ enum GlassMorph {
     /// under the bar as a band at the bottom of the screen and then collapses
     /// back up into it. Anything that only just passes the bar's top (705) is
     /// invisible, because the bar itself covers it.
-    static let dismissOvershoot: CGFloat = 96
-    static let dismissOvershootTail: CGFloat = 0.11
+    /// ROUND 50 (owner): the tail moves too fast — trim 96 -> 72. Peak
+    /// velocities drop ~25% (bottom yo-yo, content dip, elongation) while
+    /// the throw still clears the descent and stays visible past the bar.
+    static let dismissOvershoot: CGFloat = 72
+    /// ROUND 50 (owner): the tail moves too fast — the bottom rise and the
+    /// width return read as rushed snaps. Widen 0.11 -> 0.16 so the same
+    /// excursion spreads over ~45% more progress (endpoints and
+    /// dock-anchoring unchanged — everything keys off this constant).
+    static let dismissOvershootTail: CGFloat = 0.16
 
     /// ROUND 37 (owner's answer): "to reach the bottom 7/8ths of total screen
     /// height for the top of the background blur/glass".
@@ -264,9 +266,11 @@ enum GlassMorph {
     /// stretch reads as volume-preserving (plastic bag) rather than a slide.
     /// Round 40: gated off near the landing (owner 127: pinch visible "when
     /// bar is collapsed" is wrong) — full effect mid-tail, gone by the dock.
+    /// ROUND 50 (owner): 12/side dipped 24pt below final and snapped back at
+    /// the handoff — "a few points" was the spec, so 4/side.
     static func widthKick(_ p: CGFloat) -> CGFloat {
         let sx = settleX(p)
-        return 12 * sin(.pi * sx) * min(max(sx / 0.3, 0), 1)
+        return 4 * sin(.pi * sx) * min(max(sx / 0.3, 0), 1)
     }
 
     /// ROUND 40 — the cutoff box forms over the last THIRD of the flight, not
@@ -275,8 +279,13 @@ enum GlassMorph {
     /// near-full-height through the whole bounce). 0 while p >= 0.35 (glass is
     /// the full sheet rect, top still following 1:1 at the same rate), 1 once
     /// the tail starts. Smoothstepped so the rate never steps.
+    /// ROUND 51 (owner): the bottom rise is ~3x too fast, which trivializes
+    /// the overshoot. Widen the window to ~3x (blend starts at p = 0.73, a
+    /// third of the way down the descent) so the bottom creeps the whole
+    /// way instead of rushing the last third. Existence unaffected — the box
+    /// is present throughout, it just reshapes earlier and slower.
     static func boxMix(_ p: CGFloat) -> CGFloat {
-        let t = min(max((p - dismissOvershootTail) / (0.35 - dismissOvershootTail), 0), 1)
+        let t = min(max((p - dismissOvershootTail) / (0.73 - dismissOvershootTail), 0), 1)
         let e = 1 - t
         return e * e * (3 - 2 * e)
     }
@@ -360,6 +369,25 @@ final class PopupTransitionProgress: ObservableObject {
     /// reappear at ¼ dismissal — spec Q31).
     @Published private(set) var isDismissing = false
 
+    /// TRUE while the owner's finger is down on an interactive dismiss/open
+    /// drag (framework signal, round 53). While set, reaching the dock
+    /// (p ~ 0) mid-drag must NOT read as "flight over": the teardown
+    /// (overlay retired, glass ended, chrome restored) played before release
+    /// — the owner's "it plays the animation when I'm not releasing". The
+    /// tick holds the flight open until the release post clears this.
+    /// Never STARTS a flight on its own (a tap/wiggle that never enters the
+    /// band stays a non-flight); it only prevents ENDING one mid-hold.
+    private(set) var interactiveDragActive = false
+    /// ROUND 54 (no animation before release): latched at the finger-down
+    /// edge — true when the drag started near-open (a dismiss drag). While
+    /// true the tick holds the whole choreography frozen (no morph begin,
+    /// no progress apply, no chrome/blur move); the sheet itself still
+    /// tracks the finger via the framework. The commit/cancel announce at
+    /// release starts the fixed animation from the release point. Open
+    /// drags latch false and keep today's live behavior.
+    private var freezeDismissingDrag = false
+    private var interactiveDragObserver: NSObjectProtocol?
+
     /// Timestamp of the last early announce — the snap filter must not fire
     /// inside its window (a starved first tick otherwise looks like a
     /// framework teleport and kills the morph).
@@ -373,6 +401,21 @@ final class PopupTransitionProgress: ObservableObject {
     /// for those frames (device round-5: "way too big for a couple frames").
     /// Updates only at band crossings — no per-frame churn.
     @Published private(set) var artInFlight = false
+
+    /// Dismiss-side art hold: the in-view NP artwork stays hidden past the
+    /// landing — `artInFlight` clears at landing (the morph overlay + bar
+    /// thumbnail need the handoff then), but the NP art slot sits at the top
+    /// of the descending sheet and popping it back in for the last frames
+    /// reads as a flicker. Set at dismiss-flight begin, cleared at the next
+    /// open-flight begin — i.e. it stays hidden until the bar is opened
+    /// again. Only `artSlot` reads this (via `hiddenPastDismissLanding`);
+    /// the bar's own text/buttons keep the landing-timed hide.
+    @Published private(set) var dismissHoldingArt = false
+
+    /// The progress value at which the current dismissal flight began. The
+    /// hanging music bar fades 0→1 from here to the dock, instead of popping
+    /// to full opacity at the ¼ point. Additive chrome feature (owner 2026-10-20).
+    var barFadeStartP: CGFloat = 1
 
     /// The artwork the morph is currently carrying.
     var morphImage: UIImage?
@@ -574,13 +617,57 @@ final class PopupTransitionProgress: ObservableObject {
     /// path's beginMorph uses, without touching the tick flow.
     var cachedBarArtForNative: (frame: CGRect, image: UIImage?)? { cachedBarArt }
 
+    /// The art slot's CURRENT window frame, carried by the sheet's live
+    /// presentation offset. Used when a flight hands the artwork from the
+    /// finger to an animator mid-ride: the artwork must be picked up exactly
+    /// where the eye last saw it, not at either endpoint.
+    var liveArtSlotFrame: CGRect {
+        guard let cv = liveContentView else { return npArtFrame }
+        let top = cv.layer.presentation()?.frame.minY ?? cv.frame.minY
+        return npArtFrame.offsetBy(dx: 0, dy: top - openMinY)
+    }
+
+    /// The art slot's frame when the sheet is fully down. The detached
+    /// shadow rides this slot during a dismissal.
+    var closedArtSlotFrame: CGRect {
+        npArtFrame.offsetBy(dx: 0, dy: closedMinY - openMinY)
+    }
+
+    /// Mid-flight only: a live slot frame is a handoff candidate while the
+    /// sheet is genuinely between the endpoints. At either rest we return
+    /// nil so callers keep their direction-specific endpoint (bar thumb on
+    /// an open, fullscreen slot on a close).
+    var midFlightArtFrame: CGRect? {
+        guard let cv = liveContentView else { return nil }
+        let top = cv.layer.presentation()?.frame.minY ?? cv.frame.minY
+        let span = closedMinY - openMinY
+        guard span > 40,
+              top > openMinY + 2,
+              top < closedMinY - 40 else { return nil }
+        return npArtFrame.offsetBy(dx: 0, dy: top - openMinY)
+    }
+
     /// Spike: the animator is about to own the artwork. Retire the tick overlay
     /// first — two creators means two artworks, and the announce is not
     /// guaranteed to have told us early (the framework notes a manual drag need
     /// not announce). Idempotent.
+    ///
+    /// The frame is captured BEFORE teardown: the release seam must pick the
+    /// art up where it currently is (owner: a cancelled drag lost the art, a
+    /// committed one jumped to the fullscreen slot).
     func handArtToNativeDriver() {
         guard ArtMorphController.shared.isCarrying else { return }
+        nativeArtHandoff = ArtMorphController.shared.debugFrame
         ArtMorphController.shared.endMorph()
+    }
+    private var nativeArtHandoff: CGRect?
+    func takeNativeArtHandoff() -> CGRect? {
+        defer { nativeArtHandoff = nil }
+        return nativeArtHandoff
+    }
+    /// The tick overlay's live frame, if it is carrying one right now.
+    var currentTickArtFrame: CGRect? {
+        ArtMorphController.shared.isCarrying ? ArtMorphController.shared.debugFrame : nil
     }
     private var lastLoggedP: CGFloat = -1
 
@@ -618,19 +705,40 @@ final class PopupTransitionProgress: ObservableObject {
             // few statements later is exactly what put art in two places.
             let nativeArt = (note.userInfo?["nativeArt"] as? NSNumber)?.boolValue ?? false
             let nativeGlass = (note.userInfo?["nativeGlass"] as? NSNumber)?.boolValue ?? false
+            // ROUND 54 (no animation before release): the pre-drag setup is
+            // not a commit — record direction + baseline, start nothing.
+            let deferred = (note.userInfo?["deferred"] as? NSNumber)?.boolValue ?? false
             MainActor.assumeIsolated {
                 guard let self else { return }
-                self.handleEarlyAnnounce(opening: opening, nativeArt: nativeArt, nativeGlass: nativeGlass)
+                self.handleEarlyAnnounce(opening: opening, nativeArt: nativeArt, nativeGlass: nativeGlass, deferred: deferred)
             }
         }
     }
 
     /// Early-wire: begin the morph NOW (frame truth from the providers),
     /// mark direction + flight immediately, resync the progress baseline.
-    private func handleEarlyAnnounce(opening: Bool, nativeArt: Bool, nativeGlass: Bool) {
+    ///
+    /// ROUND 54 (owner: nothing starts until release): a `deferred` announce
+    /// is the pre-drag setup, not a commit — record direction/baseline/arm
+    /// only. The commit/cancel announce arrives at release and runs the full
+    /// path below, so a dismiss drag plays its fixed animation from the
+    /// release point instead of fading mid-drag.
+    private func handleEarlyAnnounce(opening: Bool, nativeArt announcedNativeArt: Bool, nativeGlass: Bool, deferred: Bool = false) {
         guard contentView?.superview != nil else { return }
+        // Owner (2026-10-20): both directions stay on the animator (one clock,
+        // render-server smooth). OPEN is a straight frame interpolation; CLOSE
+        // adds a CAKeyframeAnimation to the native overlay's position so the
+        // art takes the down-first/sideways-second swoop without a tick.
+        let nativeArt = announcedNativeArt
         NativeMorphDriver.noteAnnounce(opening: opening, nativeArt: nativeArt, nativeGlass: nativeGlass)
         let dismissing = !opening
+        if deferred {
+            isDismissing = dismissing
+            announcedAt = CACurrentMediaTime()
+            previousP = currentP()
+            amrLastTickTime = CACurrentMediaTime()
+            return
+        }
         // Round 10 (device-proven): a drag RELEASE fires a second announce
         // (the commit). If the morph is already flying the SAME direction,
         // keep it — re-beginning re-anchored the overlay to its start frame.
@@ -640,7 +748,7 @@ final class PopupTransitionProgress: ObservableObject {
         // stand down here or the two overrides draw the same artwork.
         if ArtMorphController.shared.isCarrying && isDismissing == dismissing {
             if nativeArt {
-                ArtMorphController.shared.endMorph()
+                handArtToNativeDriver()
             }
             previousP = currentP()
             if debugLogging {
@@ -649,7 +757,11 @@ final class PopupTransitionProgress: ObservableObject {
             return
         }
         if ArtMorphController.shared.isCarrying {
-            ArtMorphController.shared.endMorph()
+            if nativeArt {
+                handArtToNativeDriver()
+            } else {
+                ArtMorphController.shared.endMorph()
+            }
         }
         // Spike (native glass flight): the glass already rides the framework
         // animator — the tick's end/begin cycle would destroy the live view
@@ -667,6 +779,15 @@ final class PopupTransitionProgress: ObservableObject {
         npArtSettleTask?.cancel()
         npArtSettleTask = nil
         isDismissing = dismissing
+        // Owner (2026-10-20): a cancelled dismiss must restore the in-view
+        // artwork as the sheet springs back. `dismissHoldingArt` is latched
+        // on the drag-down entry and used to keep the slot hidden through a
+        // real dismissal's last frames; without this clear it stayed latched
+        // forever after a top-half release, so the art was gone once the
+        // handoff overlay retired. Open flights clear it; dismiss keeps it.
+        if !dismissing {
+            dismissHoldingArt = false
+        }
         announcedAt = CACurrentMediaTime()
         // Round 19 (pixel-proven): do NOT set artInFlight here. The announce
         // fires BEFORE the strip moves, so the next tick() sees p still at the
@@ -676,6 +797,13 @@ final class PopupTransitionProgress: ObservableObject {
         // captured frame). The tick owns artInFlight; let it set the flag when
         // p actually enters the band.
         previousP = currentP()
+        // Bar chrome fades from 0 at the release point to 1 at the dock.
+        // Open flights reset it; a dismissal records where it was let go.
+        if dismissing {
+            barFadeStartP = previousP
+        } else {
+            barFadeStartP = 1
+        }
         // (Spike: on a native-ART flight the tick overlay is not created — the
         // driver's overlay owns the art from the animator's first frame, and
         // two creators means two artworks on screen. The glass follows its own
@@ -684,12 +812,15 @@ final class PopupTransitionProgress: ObservableObject {
         // fly from the dock to the LAST SETTLED fullscreen slot, which
         // _npArtFrame always holds.)
         if !nativeArt {
-            beginMorph(opening: opening, startP: previousP)
+            // Tick fallback only (native owns the real flight). Start at the
+            // live slot so a release never jumps vertically.
+            let closeStart = opening ? nil : liveArtSlotFrame
+            beginMorph(opening: opening, startP: previousP, startFrameOverride: closeStart)
         }
         if !nativeGlass {
             SharedGlassController.shared.begin(progress: previousP)
         }
-        if captureFrames { TransitionFrameCapture.shared.begin(direction: opening) }
+        if captureFrames || !opening { TransitionFrameCapture.shared.begin(direction: opening) }
         // Arm the stall watchdog for this flight.
         amrLastTickTime = CACurrentMediaTime()
         amrFlightActive = true
@@ -748,6 +879,23 @@ final class PopupTransitionProgress: ObservableObject {
 
     private init() {
         wireEarlyAnnounce()
+        interactiveDragObserver = NotificationCenter.default.addObserver(
+            forName: NSNotification.Name("LNPopupBarAMRInteractiveDrag"),
+            object: nil, queue: .main) { [weak self] note in
+            let active = (note.userInfo?["active"] as? NSNumber)?.boolValue ?? false
+            MainActor.assumeIsolated {
+                let was = self?.interactiveDragActive ?? false
+                self?.interactiveDragActive = active
+                // Latch the drag direction at the finger-down edge: a drag
+                // that starts near-open is a dismiss drag (freeze it); one
+                // that starts near-dock is an open drag (live, as today).
+                if active, !was {
+                    self?.freezeDismissingDrag = (self?.progress ?? 1) > 0.5
+                } else if !active {
+                    self?.freezeDismissingDrag = false
+                }
+            }
+        }
     }
 
     /// Called from the popupContentViewCustomizer (which re-runs on every
@@ -1035,6 +1183,18 @@ final class PopupTransitionProgress: ObservableObject {
                 }
             }
 
+            // --- ROUND 54 (owner: nothing starts until release): a dismiss
+            // drag holds the whole choreography frozen — the sheet still
+            // tracks the finger (framework), but no morph begins, no
+            // progress applies, no chrome/blur moves. Calibration + the
+            // dock capture above still run; everything below waits for the
+            // release. The baseline stays fresh so the commit never reads
+            // as a teleport.
+            if interactiveDragActive && freezeDismissingDrag {
+                previousP = p
+                return
+            }
+
             // --- Snap filter: the framework teleports the frame at state
             // changes (and can restart the sweep on a fresh presentation).
             // Treat big jumps as resyncs, never as transitions.
@@ -1063,14 +1223,26 @@ final class PopupTransitionProgress: ObservableObject {
             // the first tick after the announce called beginMorph again,
             // RE-ANCHORING the morph a frame late (the "adjusts to the
             // bottom then goes to the final position" artifact).
-            let nowTransitioning = p > 0.015 && p < 0.985
+            // ROUND 53 (owner: no animation before release): while the finger
+            // is down, an in-flight transition stays in flight even at the
+            // band edges — reaching the dock mid-drag is a hold, not a
+            // landing. The `&& transitioning` / `&& artInFlight` terms mean
+            // the flag only PREVENTS ending, never starts a flight.
+            let nowTransitioning = (p > 0.015 && p < 0.985)
+                || (interactiveDragActive && transitioning)
             if nowTransitioning != transitioning {
                 if nowTransitioning {
                     let morphAlreadyLive = ArtMorphController.shared.isCarrying
                     let opening = delta > 0
                     isDismissing = !opening
+                    // Owner: the NP art slot must not pop back in for the
+                    // last frames of a dismiss — hold it hidden until the
+                    // next open begins (the tick owns flight flags; see
+                    // round 19 in handleEarlyAnnounce).
+                    dismissHoldingArt = !opening
                     if !morphAlreadyLive {
-                        beginMorph(opening: opening, startP: p)
+                        let exactStart = opening ? nil : liveArtSlotFrame
+                        beginMorph(opening: opening, startP: p, startFrameOverride: exactStart)
                     }
                     // A tick-begun transition is just as authoritative as an
                     // announce: protect it from the snap filter too.
@@ -1109,7 +1281,10 @@ final class PopupTransitionProgress: ObservableObject {
             }
 
             // Wider band for the art-in-flight flip (see artInFlight doc).
-            let nowArtInFlight = p > 0.005 && p < 0.995
+            // ROUND 53: held like `transitioning` above — the overlay must
+            // survive the dock-hold until release.
+            let nowArtInFlight = (p > 0.005 && p < 0.995)
+                || (interactiveDragActive && artInFlight)
             // LANDING: a dismissal is only over when the SHEET reaches the
             // dock. p 0.005 is still ~3.5pt short (minY 701 vs 705), so ending
             // the pane on the p band released it 4pt above the capsule and the
@@ -1117,7 +1292,19 @@ final class PopupTransitionProgress: ObservableObject {
             // connected to the music bar". Ending on the sheet's own arrival
             // puts the pane's final rect exactly on the capsule (9,705,372,48)
             // before the handoff.
-            let dismissLanded = isDismissing && closedMinY > 1 && minY >= closedMinY - 0.5
+            let dismissLanded = isDismissing && !interactiveDragActive
+                && closedMinY > 1 && minY >= closedMinY - 0.5
+            // Self-recording dismiss: flush ~1s after landing so the file
+            // exists without a follow-up flight (the spring tail still runs
+            // after landing). Token-guarded: a re-grab (transitioning) or a
+            // new flight (new begin) cancels. Only while running, so this
+            // schedules once per flight, not once per rest tick.
+            if dismissLanded, TransitionFrameCapture.shared.isRunning {
+                let f = TransitionFrameCapture.shared.flightNumber
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    TransitionFrameCapture.shared.finishIfSettled(f)
+                }
+            }
             // `&& artInFlight` so the landing path fires only on the frame the
             // pane is still alive — otherwise it would re-run every tick while
             // sitting at closed rest.
@@ -1128,6 +1315,14 @@ final class PopupTransitionProgress: ObservableObject {
                 // (0.985), which popped it off 1.5% early. The flight band
                 // (0.995) is the tightest discrete window at the boundary.
                 if !artInFlight {
+                    // Safety net for a cancelled dismiss whose announce was
+                    // missed: once the art band closes on the open side, the
+                    // in-view slot must be allowed back (p > 0.5 == open
+                    // rest; a landed dismissal sits at p ≈ 0 and keeps the
+                    // hold through its last frames).
+                    if p > 0.5 {
+                        dismissHoldingArt = false
+                    }
                     // End the morph on the SAME boundary the in-view art comes
                     // back on, so the handoff is seamless (no blink).
                     // Spike: each surface retires on its own owner. A native-
@@ -1149,6 +1344,13 @@ final class PopupTransitionProgress: ObservableObject {
                let f = latestNPArtPush, f != _npArtFrame {
                 _npArtFrame = f
             }
+            // ROUND 50: snapshot the capsule ONLY at true closed rest
+            // (thumb visible, chrome restored) — the tail convergence
+            // target. Mid-flight/restore live reads flicker with the
+            // content-sized capsule and poison the handoff.
+            if !transitioning, !artInFlight, isAtRest, progress < 0.02 {
+                SharedGlassController.shared.captureRestCapsule()
+            }
 
             // Arm the capture AND the stall watchdog from the DRIVER, not only
             // from the framework's announce: a manual drag may not announce
@@ -1159,7 +1361,7 @@ final class PopupTransitionProgress: ObservableObject {
             if transitioning {
                 amrFlightActive = true
                 amrLastTickTime = CACurrentMediaTime()
-                if captureFrames, !TransitionFrameCapture.shared.isRunning {
+                if (captureFrames || isDismissing), !TransitionFrameCapture.shared.isRunning {
                     TransitionFrameCapture.shared.begin(direction: !isDismissing)
                 }
             } else if !artInFlight {
@@ -1217,7 +1419,10 @@ final class PopupTransitionProgress: ObservableObject {
                         SharedGlassController.shared.debugBoxMeasure(p: p, sheet: sheet))
                 }
             }
-            if captureFrames {
+            // Self-recorded dismiss flights (auto-armed, no flag) must write
+            // too — note() itself guards `active`, so gating on isRunning
+            // covers both paths.
+            if captureFrames || TransitionFrameCapture.shared.isRunning {
                 TransitionFrameCapture.shared.note(
                     p: p,
                     stripMinY: minY,
@@ -1286,11 +1491,23 @@ final class PopupTransitionProgress: ObservableObject {
                 // arrives — the bar's opacity is that ramp inverted. The bar
                 // and the blur live in different view layers, so matching the
                 // two opacities is how the "background blur over the music bar
-                // contents" stack is delivered. Dismissal is untouched: there
-                // the bar must stay fully legible over the still-opaque blur
-                // (Q15/Q16).
+                // contents" stack is delivered.
                 var target: CGFloat = chromeVisible ? 1 : 0
-                if chromeVisible, !isDismissing {
+                if isDismissing {
+                    if interactiveDragActive {
+                        // Finger still down: the bar is not committed and must
+                        // not hang at the top of the glass. It used to start
+                        // fading on the drag itself, so a top-half cancel left
+                        // it visible while the sheet sprang back.
+                        target = 0
+                    } else {
+                        // ADDITIVE (owner 2026-10-20): the hanging bar fades
+                        // in 0→1 from the let-go point to the dock. It used to
+                        // pop to 1 at the ¼ waypoint, which read as a flash.
+                        let span = max(0.001, 1 - barFadeStartP)
+                        target = max(0, min(1, (1 - progress) / span))
+                    }
+                } else if chromeVisible {
                     target *= 1 - ChoreographedBackdrop.openBlurOpacity(progress)
                 }
                 // DEBUG (see amrGlassOnlyDebug): hidden for the DURATION OF A
@@ -1435,8 +1652,8 @@ final class PopupTransitionProgress: ObservableObject {
         }
     }
 
-    private func beginMorph(opening: Bool, startP: CGFloat) {
-        // Spike (native flight): when native owns THIS flight, the overlay
+    private func beginMorph(opening: Bool, startP: CGFloat, startFrameOverride: CGRect? = nil) {
+        // Native flight: when the animator owns THIS flight, the overlay
         // rides the framework animator — the tick overlay must not be created
         // or the two paths fight. Finger-driven flights stay fully tick
         // (activeThisFlight is false there). Everything else in the tick
@@ -1484,7 +1701,11 @@ final class PopupTransitionProgress: ObservableObject {
                 startFrame = live.frame
             }
         } else {
-            startFrame = npArtFrame
+            // Owner (2026-10-20): the dismiss begins at the artwork's actual
+            // last on-screen frame. The announce passes `liveArtSlotFrame`
+            // (the sheet's presentation offset), so the art never jumps up;
+            // npArtFrame is only the fallback when no live frame exists.
+            startFrame = startFrameOverride ?? npArtFrame
             // Dismissal flies INTO the dock — the bar's final resting frame
             // (captured at closed rest) — never into the parked top bar.
             endFrame = dockArt.frame
@@ -1530,6 +1751,30 @@ final class SharedGlassController {
     private var capsuleFrame: CGRect = .zero
     /// Read-only view for NativeMorphDriver (spike): window-space dock frame.
     var capsuleFrameForNative: CGRect { capsuleFrame }
+
+    /// DEBUG: live capsule read for the menu-health log (settles whether
+    /// the overlay converges to the bar's real capsule or a corrupted
+    /// in-flight reading).
+    /// DEBUG: live capsule read for the menu-health log (settles whether
+    /// the overlay converges to the bar's real capsule or a corrupted
+    /// in-flight reading).
+    var liveCapsuleForDebug: CGRect { currentCapsuleFrame() }
+
+    /// Last capsule measured at TRUE closed rest (thumb visible, chrome
+    /// restored, no flight) — the only trustworthy target for tail
+    /// convergence. Live reads mid-flight/restore flicker (~330 hidden vs
+    /// ~348 shown) as the content-sized capsule changes with its content.
+    private var restCapsule: CGRect = .zero
+
+    /// Snapshot the capsule at closed-rest quiescence. Called from the tick
+    /// rest block; guarded to sane shapes so a bad read can never poison
+    /// future handoffs.
+    func captureRestCapsule() {
+        let c = currentCapsuleFrame()
+        guard !c.isNull, c.width > 100, c.height > 20,
+              c.width <= UIScreen.main.bounds.width else { return }
+        restCapsule = c
+    }
 
     /// ROUND 30: the MUSIC BAR's own height, captured at `begin()`.
     ///
@@ -1641,6 +1886,13 @@ final class SharedGlassController {
         }
 
         capsuleFrame = currentCapsuleFrame()
+        // ROUND 50: never take a parked/hidden live read as the flight's
+        // target. At flight begin the bar is hidden (mid-restore state reads
+        // ~330: the dock capsule double-inset), while the thumb-visible rest
+        // reads ~348 — and the overlay converging to 330 snaps to 348 at the
+        // handoff. Prefer the last quiescent rest capture (see tick rest
+        // block); fall back to live only before any rest was ever observed.
+        if !restCapsule.isEmpty { capsuleFrame = restCapsule }
         barHeight = PopupTransitionProgress.shared.barViewProvider?()
             .map { $0.convert($0.bounds, to: nil).height } ?? capsuleFrame.height
         if barHeight <= 0 {
@@ -1924,7 +2176,12 @@ final class SharedGlassController {
         widthLatch = dismissing ? widthShaped : 0
         let capsuleInset = max((screen.width - capsuleFrame.width) / 2, 0)
         let kick = dismissing ? GlassMorph.widthKick(p) * (1 - widthShaped) : 0
-        let inset = lerp(capsuleInset, 0, widthShaped) + kick
+        var inset = lerp(capsuleInset, 0, widthShaped) + kick
+        // OWNER (like the bottom clamp): the left/right edges must never go
+        // inward past their final resting place (the capsule sides) — only
+        // the kick can push past it, and that dip-below-final is exactly
+        // the "decreases too much then snaps back" read. Open untouched.
+        if dismissing { inset = min(inset, capsuleInset) }
         let width = max(screen.width - inset * 2, 0)
         let height = max(bottom - topEdge + stretch, 0)
         // ROUND 39 — the cutoff box (owner: twice as tall as the bar, and
@@ -1936,7 +2193,7 @@ final class SharedGlassController {
         // Top-anchored at the (lightly thrown) boxTop. The BLUR's crop below
         // stays the full glued rect — only the glass gets the cutoff.
         let cutoffH = capsuleFrame.height * 2
-        let glassH: CGFloat
+        var glassH: CGFloat
         if dismissing {
             // Round 40: the box forms over the last third (`boxMix`), the
             // stretch elongates it, `settleX` converges it onto the capsule.
@@ -1946,6 +2203,14 @@ final class SharedGlassController {
             glassH = max(height - (height - targetH) * bt, 0)
         } else {
             glassH = height
+        }
+        // OWNER: the glass bottom must never rise above its final resting
+        // place (the capsule bottom) mid-flight — it reads as the glass
+        // jumping up, then dropping back at landing. One-sided clamp:
+        // fullscreen and body-of-flight bottoms stay glued where they are,
+        // only the overshoot is cut.
+        if dismissing, boxTop + glassH < capsuleFrame.maxY {
+            glassH = capsuleFrame.maxY - boxTop
         }
         let rect = CGRect(x: inset, y: boxTop, width: width, height: glassH)
         // The bar's own UI rides the same throw, so the bar's row bounces back
@@ -1960,7 +2225,17 @@ final class SharedGlassController {
         // thrown/follower writes stand down.
         let nativeFlight = NativeMorphDriver.glassActiveThisFlight
         if !nativeFlight {
-            applyBarThrow(dismissing ? GlassMorph.barThrow(p) : 0)
+            // ROUND 49 (owner): pin the bar assembly to the glass's TOP edge,
+            // not its stretch. Round 48's full-stretch ride let the
+            // title/buttons exit through the top of the glass when the
+            // overreach starts (the box top plunges on `landing` while
+            // `stretch` lags on its sine). Tracking the plunge
+            // (boxTop - top) is zero at both ends by construction — the
+            // sheet docks AT the capsule — so the bar still lands exactly
+            // at rest, and content can never rise above the box top. A
+            // quarter share of stretch keeps the dip-back feel.
+            let topRide = dismissing ? (boxTop - top) + 0.25 * GlassMorph.stretch(p) : 0
+            applyBarThrow(topRide)
         }
         // CONTAINMENT (owner: "the album art to be contained in the glass/blur
         // moving box"). NOT solved by growing the box upward to reach the art:
@@ -2536,7 +2811,6 @@ final class ArtMorphController {
     private(set) var overlayWindow: UIWindow?
     private var startFrame: CGRect = .zero
     private var endFrame: CGRect = .zero
-    private var controlPoint: CGPoint = .zero
     private var startRadius: CGFloat = 0
     private var endRadius: CGFloat = 0
     /// Direction of the current morph (open = bar → slot, dismiss = slot → bar).
@@ -2562,7 +2836,8 @@ final class ArtMorphController {
         // DEBUG (see amrGlassOnlyDebug): the art is one of the things hidden
         // while the glass is being tuned, so don't carry it at all.
         if amrGlassOnlyDebug { return }
-        guard !start.isEmpty, !end.isEmpty, start != end else {
+        guard !start.isEmpty, !end.isEmpty, start != end,
+              saneRect(start), saneRect(end) else {
             if PopupTransitionProgress.shared.debugLogging { PopupTransitionProgress.flog("MORPH rejected frames \(start) -> \(end)") }
             return
         }
@@ -2570,8 +2845,10 @@ final class ArtMorphController {
         startProgressValue = startProgress
         startFrame = start
         endFrame = end
-        // The swoop control: horizontal-through-start × vertical-through-end.
-        controlPoint = CGPoint(x: end.midPoint.x, y: start.midPoint.y)
+        // Owner (2026-10-20): OPEN art flies STRAIGHT between its slots (the
+        // animator's direct travel). CLOSE art takes the Apple swoop: down
+        // first, sideways second — a plain quadratic whose control sits at
+        // (start.x, end.y), not a hand-tuned spline.
         // Radii are passed in per ENDPOINT IDENTITY (see beginMorph):
         // the in-view art is clipped by ArtworkView's proportional radius
         // (size * 0.04), the bar thumb by its own ratio. Assigning them by
@@ -2629,7 +2906,22 @@ final class ArtMorphController {
             }
             t = tt
         }
-        let center = quadBezier(startFrame.midPoint, controlPoint, endFrame.midPoint, t)
+        // Owner (2026-10-20): open travels straight; close swoops DOWN first
+        // then slides sideways into the dock. A single quadratic with the
+        // control at (start.x, end.y) is the plain geometric version of that
+        // path — no arbitrary control-point tuning.
+        let center: CGPoint
+        if opening {
+            center = CGPoint(x: lerp(startFrame.midX, endFrame.midX, t),
+                             y: lerp(startFrame.midY, endFrame.midY, t))
+        } else {
+            let control = CGPoint(x: startFrame.midX, y: endFrame.midY)
+            let inv = 1 - t
+            center = CGPoint(
+                x: inv * inv * startFrame.midX + 2 * inv * t * control.x + t * t * endFrame.midX,
+                y: inv * inv * startFrame.midY + 2 * inv * t * control.y + t * t * endFrame.midY
+            )
+        }
         let width = lerp(startFrame.width, endFrame.width, t)
         let height = lerp(startFrame.height, endFrame.height, t)
         view.frame = CGRect(x: center.x - width / 2,
@@ -2640,13 +2932,14 @@ final class ArtMorphController {
     }
 
     /// Clamp the carried artwork inside `box` (window coordinates), inset so
-    /// the art keeps blur behind it. The art rides its own quadratic path and
-    /// can drift above the box's top mid-flight, because the box's top tracks
+    /// the art keeps blur behind it. The art rides its own path and can drift
+    /// above the box's top mid-flight, because the box's top tracks
     /// the sheet on the framework's easing while the art travels on its own
     /// curve. The box must not grow to meet it (see SharedGlassController
     /// .apply), so the art is pulled back inside instead.
     func contain(inside box: CGRect, inset: CGFloat) {
-        guard let v = overlay, !box.isEmpty, v.frame.width > 0, v.frame.height > 0 else { return }
+        guard let v = overlay, !box.isEmpty, v.frame.width > 0, v.frame.height > 0,
+              v.frame.origin.x.isFinite, v.frame.origin.y.isFinite else { return }
         let allowed = box.insetBy(dx: inset, dy: inset)
         guard allowed.width > 1, allowed.height > 1 else { return }
         // CENTRE clamp, never a frame clamp. Constraining the four EDGES turns
@@ -2661,7 +2954,24 @@ final class ArtMorphController {
         let yRange = allowed.insetBy(dx: 0, dy: v.frame.height / 2)
         c.x = xRange.width >= 0 ? min(max(c.x, xRange.minX), xRange.maxX) : allowed.midX
         c.y = yRange.height >= 0 ? min(max(c.y, yRange.minY), yRange.maxY) : allowed.midY
-        if c != v.center { v.center = c }
+        // A live frame read can glitch non-finite for a tick or two near
+        // landing (device-proven `inf` overlay). Never plant it: keep the
+        // last good frame instead of vanishing the art.
+        guard c.x.isFinite, c.y.isFinite else { return }
+        // OWNER: scale the art down to FIT the box when it is forced inside.
+        // Centre-clamping alone leaves a too-big art overflowing the box,
+        // where it reads as vanished for a stretch. Uniform fit is
+        // continuous (unlike the old edge clamp — no on/off pop), and the
+        // radius scales with it (apply() re-seeds it fresh every frame, so
+        // there is no compounding across ticks).
+        let fit = min(1, allowed.width / v.frame.width, allowed.height / v.frame.height)
+        if fit < 1 {
+            let w = v.frame.width * fit, h = v.frame.height * fit
+            v.frame = CGRect(x: c.x - w / 2, y: c.y - h / 2, width: w, height: h)
+            v.layer.cornerRadius *= fit
+        } else if c != v.center {
+            v.center = c
+        }
     }
 
     func endMorph() {
@@ -2751,6 +3061,22 @@ extension View {
     /// See `HiddenDuringTransition`.
     func hiddenDuringTransition() -> some View {
         modifier(HiddenDuringTransition())
+    }
+
+    /// Like `hiddenDuringTransition`, but the hide survives the landing:
+    /// for the NP art slot, which would otherwise flicker back in at the
+    /// top of the nearly-docked sheet. Cleared when the next open begins.
+    func hiddenPastDismissLanding() -> some View {
+        modifier(HiddenPastDismissLanding())
+    }
+}
+
+/// See `hiddenPastDismissLanding`.
+struct HiddenPastDismissLanding: ViewModifier {
+    @ObservedObject private var transition = PopupTransitionProgress.shared
+
+    func body(content: Content) -> some View {
+        content.opacity(transition.artInFlight || transition.dismissHoldingArt ? 0 : 1)
     }
 }
 
@@ -2879,6 +3205,20 @@ final class TransitionFrameCapture {
 
     var isRunning: Bool { active }
 
+    /// Monotonic id of the current/last flight, for finish-generation
+    /// guards.
+    var flightNumber: Int { flight }
+
+    /// Flush + stop, but only if flight `f` is still the latest and no
+    /// transition is running (a re-grab keeps recording; a new flight
+    /// flushes separately via begin).
+    func finishIfSettled(_ f: Int) {
+        guard active, f == flight else { return }
+        guard !PopupTransitionProgress.shared.transitioning else { return }
+        flush()
+        active = false
+    }
+
     private var treePending = false
 
     /// One-shot per-flight hierarchy dump (view order is the one thing the
@@ -2890,7 +3230,10 @@ final class TransitionFrameCapture {
     }
 
     func begin(direction opening: Bool) {
-        guard enabled else { return }
+        // Dismiss flights self-record (no launch args needed): the active
+        // width/bottom-overshoot investigation needs real dismiss frames.
+        // Opens still require -AMR-capture. Entire block removed at sign-off.
+        guard enabled || !opening else { return }
         flush()
         flight += 1
         frame = 0
@@ -2917,7 +3260,7 @@ final class TransitionFrameCapture {
                             String(describing: t.liveContentView != nil),
                             String(describing: t.liveContentView?.superview != nil),
                             String(describing: t.liveContentView?.window != nil)))
-        if ms > 1100 { flush(); active = false }
+        if ms > 5000 { flush(); active = false }
     }
 
     func note(p: CGFloat, stripMinY: CGFloat, bar: CGRect?, art: CGRect?, glass: CGRect?, npArt: CGRect, barAlpha: CGFloat?) {
@@ -2952,7 +3295,7 @@ final class TransitionFrameCapture {
         // measurement was breaking the thing it measured. Geometry text is
         // cheap and lands reliably; pixel capture, if needed, must happen off
         // the display-link path.
-        if ms > 1100 {
+        if ms > 5000 {
             flush()
             active = false
         }
@@ -2964,10 +3307,36 @@ final class TransitionFrameCapture {
         io.async { try? data.write(to: url) }
     }
 
+    /// Save whatever the current/last flight recorded into Documents (no
+    /// stop, no clear) — called from the SwiftUI-side settle/backstops so
+    /// a dismiss always leaves a pullable file even when landing detection
+    /// never fires and no follow-up flight ever begins.
+    func saveLatest() {
+        guard !lines.isEmpty else { return }
+        let text = lines.joined(separator: "\n") + "\n"
+        io.async {
+            if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                try? text.write(to: docs.appendingPathComponent("flight-frames.log"), atomically: true, encoding: .utf8)
+            }
+        }
+    }
+
+    /// Frames recorded so far (diagnostic: tells a settle tag whether the
+    /// recorder ever armed for this flight).
+    var recordedFrames: Int { lines.count }
+
     private func flush() {
         guard let dir = flightDir, !lines.isEmpty else { return }
         let text = lines.joined(separator: "\n") + "\n"
         io.async { try? text.write(to: dir.appendingPathComponent("frames.log"), atomically: true, encoding: .utf8) }
+        // DEBUG fetch: tmp/ isn't pullable off-device; mirror the latest
+        // flight into Documents (overwritten per flight) so devicectl can
+        // fetch it. Only runs when a capture ran.
+        io.async {
+            if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                try? text.write(to: docs.appendingPathComponent("flight-frames.log"), atomically: true, encoding: .utf8)
+            }
+        }
         lines = []
     }
 

@@ -238,7 +238,13 @@ NS_SWIFT_UI_ACTOR
 /// announce runs at the top of the transition, the seam join at the bottom,
 /// so the tick path must know now rather than start something the seam is
 /// about to supersede). Both NO with the feature flag off.
-- (void)ln_amrAnnounceTransitionOpening:(BOOL)opening nativeArt:(BOOL)nativeArt nativeGlass:(BOOL)nativeGlass;
+///
+/// AMR (round 54): `deferred` marks the pre-drag Transitioning setup, which
+/// is NOT a commit — the finger is still down and nothing may start until
+/// release (owner: no art-with-glass / blur fade mid-drag). The app records
+/// direction + baseline on it and begins the visuals at the commit/cancel
+/// announce instead.
+- (void)ln_amrAnnounceTransitionOpening:(BOOL)opening nativeArt:(BOOL)nativeArt nativeGlass:(BOOL)nativeGlass deferred:(BOOL)deferred;
 
 /// AMR (round 27): takes the framework's iOS 26 bar-presentation MIRROR off
 /// screen and reports whether a live one was found.
