@@ -52,6 +52,11 @@ final class ModuleEngine {
     }
 
     /// Injects `fetch`, `AsyncStorage`, `console`, `setTimeout` as thin shims
+    /// Timers handed to module scripts. setTimeout returns an id and
+    /// clearTimeout cancels it — without this, every module delay/backoff
+    /// fired on the next main-loop turn and could never be cancelled.
+    private var timerWork: [Int: DispatchWorkItem] = [:]
+    private var nextTimerID = 1
     /// over native functions (`__native*`). Response objects are built in JS
     /// so modules get a real `.ok/.status/.json()/.text()` surface.
     ///
@@ -125,16 +130,29 @@ final class ModuleEngine {
         }
         context.setObject(nativeRemove, forKeyedSubscript: "__nativeRemove" as NSString)
 
-        let nativeTimer: @convention(block) (Double, JSValue) -> Void = { [weak self] _, callback in
+        let nativeTimer: @convention(block) (Double, JSValue) -> Int = { [weak self] ms, callback in
             // A fired timer re-enters JS, which also pumps the promise
             // microtask queue (see awaitJS).
+            guard let self else { return 0 }
+            let id = self.nextTimerID
+            self.nextTimerID += 1
             let callbackBox = JSCallback(callback)
-            DispatchQueue.main.async {
+            let work = DispatchWorkItem { [weak self] in
                 callbackBox.value.call(withArguments: [])
+                self?.timerWork.removeValue(forKey: id)
                 self?.context?.evaluateScript("void 0")
             }
+            self.timerWork[id] = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + max(0, ms) / 1000, execute: work)
+            return id
         }
         context.setObject(nativeTimer, forKeyedSubscript: "__nativeTimer" as NSString)
+
+        let nativeClearTimer: @convention(block) (Int) -> Void = { [weak self] id in
+            guard let self, let work = self.timerWork.removeValue(forKey: id) else { return }
+            work.cancel()
+        }
+        context.setObject(nativeClearTimer, forKeyedSubscript: "__nativeClearTimer" as NSString)
 
         let shim = """
         (function () {
@@ -177,8 +195,8 @@ final class ModuleEngine {
 
           // Minimal timers. The fire itself re-enters JS, which also pumps the
           // promise microtask queue (see awaitJS).
-          globalThis.setTimeout = function (fn, ms) { __nativeTimer(Number(ms) || 0, fn); return 0; };
-          globalThis.clearTimeout = function () {};
+          globalThis.setTimeout = function (fn, ms) { return __nativeTimer(Number(ms) || 0, fn); };
+          globalThis.clearTimeout = function (id) { __nativeClearTimer(Number(id) || 0); };
         })();
         """
         context.evaluateScript(shim)

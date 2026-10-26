@@ -250,8 +250,11 @@ final class ModuleRegistry: ObservableObject {
     /// Install by pasteable module URL; simple validation that it resolved.
     func addModule(urlString: String) async throws -> ModuleInfo {
         guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)),
-              url.scheme == "https" || url.scheme == "http" else {
-            throw ModuleError.loadFailed("Enter a valid http(s) module URL.")
+              url.scheme == "https" else {
+            // Remote module scripts are third-party code executed inside
+            // the app: http would let a hostile network replace the
+            // script in transit. Bundled/local installs take no URL.
+            throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
         return try await installModule(from: url)
     }

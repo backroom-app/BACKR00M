@@ -268,7 +268,7 @@ final class PlaybackResolver {
         "auto", "generated", "by", "records", "music",
     ]
 
-    private func bestMatch(for item: MediaItem, in candidates: [ModuleTrack]) -> ModuleTrack? {
+    func bestMatch(for item: MediaItem, in candidates: [ModuleTrack]) -> ModuleTrack?
         var best: (track: ModuleTrack, score: Int)?
         for candidate in candidates {
             let score = matchScore(catalog: item, candidate: candidate)
@@ -276,23 +276,26 @@ final class PlaybackResolver {
                 best = (candidate, score)
             }
         }
-        // Require at least "one title word + one artist word" of confidence;
-        // below that it is guesswork and we would rather report no match.
-        guard let best, best.score >= 2 else { return nil }
+        // Confidence needs BOTH sides: title words count 1, artist words
+        // 2, threshold 3 — one title word + one artist word. Title alone
+        // ("Hello" matching "Hello" by a different artist) scores 1 and
+        // is rejected; we would rather report no match than play the
+        // wrong song. YouTube titles that carry the artist count it.
+        guard let best, best.score >= 3 else { return nil }
         return best.track
     }
 
-    private func matchScore(catalog item: MediaItem, candidate: ModuleTrack) -> Int {
+    func matchScore(catalog item: MediaItem, candidate: ModuleTrack) -> Int {
         let queryTitle = tokens(item.title)
         let queryArtist = tokens(item.artistName)
         let candidateTitle = tokens(candidate.title)
         let candidateArtist = tokens(candidate.artistName)
 
         var score = 0
-        score += queryTitle.intersection(candidateTitle).count * 2
+        score += queryTitle.intersection(candidateTitle).count
         score += queryArtist.intersection(candidateArtist).count * 2
         // YouTube often carries the artist only in the title.
-        score += queryArtist.intersection(candidateTitle).count
+        score += queryArtist.intersection(candidateTitle).count * 2
 
         let queried = queryTitle.union(queryArtist)
         for word in candidateTitle where Self.versionNoise.contains(word) && !queried.contains(word) {
