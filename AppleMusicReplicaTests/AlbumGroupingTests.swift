@@ -1,10 +1,13 @@
 import XCTest
 @testable import AppleMusicReplica
 
-/// Locks in the album-grouping rules: albums are grouped by ALBUM TITLE only,
-/// never artist. "feat." credits and different per-track artists must NOT
-/// split one album into many (the "billion duplicate albums" bug). The key is
-/// the single source of truth for both the Library grid and the artwork slots.
+/// Locks in the album-grouping rules: albums are grouped by ALBUM TITLE
+/// plus ARTIST (title alone merged Queen's and ABBA's "Greatest Hits").
+/// "feat." credits and per-track variants must NOT split one album into
+/// many (the "billion duplicate albums" bug): the artist half strips feat
+/// credits and prefers the album artist, then the curated folder artist.
+/// The key is the single source of truth for both the Library grid and the
+/// artwork slots.
 final class AlbumGroupingTests: XCTestCase {
 
     private func item(artist: String?, albumArtist: String?, album: String) -> MediaItem {
@@ -22,15 +25,17 @@ final class AlbumGroupingTests: XCTestCase {
 
     // MARK: - albumKey (grouping)
 
-    func testTitleOnlyIgnoresArtist() {
+    func testDifferentAlbumArtistsStayDistinct() {
+        // Same title, different album artists → DIFFERENT keys (Queen's vs
+        // ABBA's "Greatest Hits" never share an album or a cover).
         let a = item(artist: "Artist", albumArtist: "Artist", album: "Album")
         let b = item(artist: "Someone Else", albumArtist: "Someone Else", album: "Album")
-        XCTAssertEqual(ArtworkStore.albumKey(for: a), ArtworkStore.albumKey(for: b))
+        XCTAssertNotEqual(ArtworkStore.albumKey(for: a), ArtworkStore.albumKey(for: b))
     }
 
-    func testCaseInsensitiveTitle() {
+    func testCaseInsensitiveTitleAndArtist() {
         let a = item(artist: "Artist", albumArtist: nil, album: "Greatest Hits")
-        let b = item(artist: "Other", albumArtist: nil, album: "GREATEST HITS")
+        let b = item(artist: "ARTIST", albumArtist: nil, album: "GREATEST HITS")
         XCTAssertEqual(ArtworkStore.albumKey(for: a), ArtworkStore.albumKey(for: b))
     }
 
@@ -40,19 +45,22 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(ArtworkStore.albumKey(for: a), ArtworkStore.albumKey(for: b))
     }
 
-    func testMissingAlbumArtistGroupsByTitleOnly() {
-        // Same album, two different track artists, no album artist → ONE bucket.
+    func testMissingAlbumArtistFallsBackToTrackArtist() {
+        // No album artist: the track artist is the artist half. Same track
+        // artist → ONE bucket; different track artists → two.
         let a = item(artist: "Artist", albumArtist: nil, album: "Various Album")
-        let b = item(artist: "Someone Else", albumArtist: nil, album: "Various Album")
+        let b = item(artist: "Artist", albumArtist: nil, album: "Various Album")
+        let c = item(artist: "Someone Else", albumArtist: nil, album: "Various Album")
         XCTAssertEqual(ArtworkStore.albumKey(for: a), ArtworkStore.albumKey(for: b))
+        XCTAssertNotEqual(ArtworkStore.albumKey(for: a), ArtworkStore.albumKey(for: c))
     }
 
-    func testDifferentArtistsSameTitleCollapse() {
-        // Same album title, different artists → SAME key (title-only grouping).
+    func testDifferentArtistsSameTitleSplit() {
+        // Same album title, different artists → DISTINCT keys (the fix).
         let a = item(artist: "Artist", albumArtist: "Artist", album: "Greatest Hits")
         let b = item(artist: "Other", albumArtist: "Other", album: "Greatest Hits")
-        XCTAssertEqual(ArtworkStore.albumKey(for: a), ArtworkStore.albumKey(for: b))
-    }
+        XCTAssertNotEqual(ArtworkStore.albumKey(for: a), ArtworkStore.albumKey(for: b))
+    }}
 
     func testDifferentTitlesStayDistinct() {
         let a = item(artist: "Artist", albumArtist: nil, album: "Album One")
@@ -76,5 +84,14 @@ final class AlbumGroupingTests: XCTestCase {
         ]
         let albums = MediaLibrary.group(intoAlbums: tracks)
         XCTAssertEqual(albums.count, 1)
+    }
+
+    func testGroupSplitsSameTitleAcrossArtists() {
+        let tracks = [
+            item(artist: "Queen", albumArtist: "Queen", album: "Greatest Hits"),
+            item(artist: "ABBA", albumArtist: "ABBA", album: "Greatest Hits"),
+        ]
+        let albums = MediaLibrary.group(intoAlbums: tracks)
+        XCTAssertEqual(albums.count, 2)
     }
 }

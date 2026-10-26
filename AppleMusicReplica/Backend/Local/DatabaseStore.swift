@@ -656,7 +656,9 @@ enum DatabaseStore {
     /// Cached entries whose audio file no longer exists on disk.
     static func missingTracks() -> [MediaItem] {
         cachedTracks().filter { item in
-            guard let path = filePath(of: item) else { return true }
+            guard let path = filePath(of: item) else { return false }
+            // Stream/catalog rows have no local file by design — only
+            // file-backed rows can be missing.
             return !FileManager.default.fileExists(atPath: path)
         }
     }
@@ -1127,7 +1129,8 @@ final class OfflineDownloadManager: ObservableObject {
                     localCoverPath = artURL.path
                 } else if let artData = await fetchRemoteArt(from: artURL),
                           !artData.isEmpty {
-                    let albumKey = (item.albumTitle ?? albumFolder)
+                    let albumKey = ArtworkStore.albumKey(for: item)
+                        ?? (item.albumTitle ?? albumFolder)
                         .trimmingCharacters(in: .whitespacesAndNewlines)
                         .lowercased()
                     if let storedArt = ArtworkStore.storeSlotArtwork(data: artData,
@@ -1437,7 +1440,10 @@ final class OfflineDownloadManager: ObservableObject {
         let invalid = CharacterSet(charactersIn: "/\\:*?\"<>|")
         let cleaned = raw.components(separatedBy: invalid).joined(separator: "_")
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        return cleaned.isEmpty ? "Untitled" : String(cleaned.prefix(90))
+        // ".." (and ".") would escape the album folder: remote metadata
+        // is not trusted input for a path component.
+        if cleaned.isEmpty || cleaned == "." || cleaned == ".." { return "Untitled" }
+        return String(cleaned.prefix(90))
     }
 }
 
