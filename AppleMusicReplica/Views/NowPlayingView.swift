@@ -646,10 +646,22 @@ struct NowPlayingView: View {
     /// Shadow-only fade state. `artShadowOpacity` flips with the same flags
     /// that hide the art — but attaching `.animation(value:)` to the art
     /// view animated the ART too (fade-out-and-in). This heat is driven by
-    /// an explicit `withAnimation` in `onChange`, so only the shadow moves:
-    /// instant to 0 when a flight starts, eased 0 → 0.4 at the landing.
-    /// The art itself keeps its designed instant hide/show.
+    /// an explicit `withAnimation` in `applyShadowHeat`, so only the shadow
+    /// moves: instant to 0 when a flight starts, eased 0 → 0.4 at the
+    /// landing. The art itself keeps its designed instant hide/show.
     @State private var shadowHeat: Double = 0.4
+
+    /// Same condition as HiddenPastDismissLanding: hidden while a flight
+    /// carries the art (unless a cancelled open pins it to the sheet).
+    private func applyShadowHeat() {
+        let hiding = (transition.artInFlight || transition.dismissHoldingArt)
+            && !transition.cancelOpenFlight
+        if hiding {
+            shadowHeat = 0
+        } else {
+            withAnimation(.easeOut(duration: 0.35)) { shadowHeat = 0.4 }
+        }
+    }
 
     private var artSlot: some View {
         Group {
@@ -731,19 +743,9 @@ struct NowPlayingView: View {
             // its instant flight hide/show, only its SHADOW eases in at the
             // landing — no pop, no art fade.
             .shadow(color: .black.opacity(shadowHeat), radius: 30, y: 10)
-            .onChange(of: (transition.artInFlight,
-                               transition.dismissHoldingArt,
-                               transition.cancelOpenFlight)) { _, flags in
-                // Same condition as HiddenPastDismissLanding: hidden while
-                // a flight carries the art (unless a cancelled open pins it
-                // to the sheet). Art flips instantly; only the shadow eases.
-                let hiding = (flags.0 || flags.1) && !flags.2
-                if hiding {
-                    shadowHeat = 0
-                } else {
-                    withAnimation(.easeOut(duration: 0.35)) { shadowHeat = 0.4 }
-                }
-            }
+            .onChange(of: transition.artInFlight) { _, _ in applyShadowHeat() }
+            .onChange(of: transition.dismissHoldingArt) { _, _ in applyShadowHeat() }
+            .onChange(of: transition.cancelOpenFlight) { _, _ in applyShadowHeat() }
                 // ONE scaleEffect only: nested scale effects multiply — with the
                 // play-zoom (342/249.33) stacked on the queue shrink (72/249.33)
                 // the art rendered ~99pt wide in queue state and overlapped the
