@@ -280,16 +280,54 @@ enum ArtworkStore {
     /// Single source of truth for how a track groups into an album — used by
     /// BOTH MediaLibrary's grid grouping AND the artwork slot keys, so cached
     /// covers always line up with what the grid shows. Albums are keyed by
-    /// ALBUM TITLE ALONE (trimmed + lowercased) — never artist. That way every
-    /// copy of an album, however its tracks are credited ("Artist", "Artist
-    /// feat. Guest", or a compilation with a different artist per song),
-    /// collapses into ONE album. `nil` for untagged tracks, which keep
+    /// ALBUM TITLE plus ARTIST (title alone merged Queen's and ABBA's
+    /// "Greatest Hits" into one album with one cover). The artist half is
+    /// the album artist with feat-credits stripped ("Artist feat. Guest"
+    /// → "artist"), falling back to the curated folder artist, then the
+    /// track artist; with none of those it is title-only so untagged
+    /// compilations still collapse. `nil` for untagged tracks, which keep
     /// per-song artwork (and land in the grid's "Unknown Album" bucket).
     static func albumKey(for item: MediaItem) -> String? {
         guard let album = item.albumTitle else { return nil }
         let title = album.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return nil }
-        return title.lowercased()
+        let artist = normalizedKeyArtist(for: item)
+        guard !artist.isEmpty else { return title.lowercased() }
+        return title.lowercased() + "\0" + artist
+    }
+
+    /// The artist half of the album key. Feat-credits never split an album
+    /// ("Artist" vs "Artist feat. Guest" pressings collapse); different
+    /// artists never share one.
+    nonisolated static func normalizedKeyArtist(for item: MediaItem) -> String {
+        let raw = item.albumArtistName
+            ?? folderKeyArtist(for: item)
+            ?? item.artistName
+        // Strip a trailing feat/ft/featuring credit (suffix or
+        // parenthesized) — "&" and "with" are left alone, they name
+        // real duos. Case-insensitive, trailing separators trimmed.
+        let stripped = raw.replacingOccurrences(
+            of: #"[\s\(\[]*(feat\.?|ft\.?|featuring)\s+[^\]\)]+[\]\)]?\s*$"#,
+            with: "", options: [.regularExpression, .caseInsensitive])
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: ",;-/\\"))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return (stripped.isEmpty ? raw : stripped).lowercased()
+    }
+
+    /// Curated-folder artist for the key (`Artist/Album/` depth only —
+    /// shallower files keep tag-wins). Nil outside the library, so unit
+    /// fixtures at /tmp never inherit a fake artist.
+    private static func folderKeyArtist(for item: MediaItem) -> String? {
+        guard let url = item.localFileURL,
+              url.path.hasPrefix(DatabaseStore.folder.path) else { return nil }
+        let albumFolder = url.deletingLastPathComponent()
+        guard albumFolder.path != DatabaseStore.folder.path else { return nil }
+        let artistFolder = albumFolder.deletingLastPathComponent()
+        guard artistFolder.path != DatabaseStore.folder.path else { return nil }
+        let name = artistFolder.lastPathComponent.trimmingCharacters(
+            in: .whitespacesAndNewlines)
+        return name.isEmpty ? nil : name
     }
 
     // MARK: - Artwork reconcile (one shared cover per album × disc)
@@ -355,8 +393,11 @@ enum ArtworkStore {
                 }
 
                 // Target cover: the user's assignment, else the most common.
+                // Legacy title-only assignments (pre-composite keys) are
+                // honored on read, never written.
                 var targetID: String?
-                if let assigned = choices.discAssignments[albumKey]?[disc] {
+                if let assigned = choices.discAssignments[albumKey]?[disc]
+                    ?? choices.discAssignments[albumKey(title: title)]?[disc] {
                     targetID = assigned
                 } else if !byContent.isEmpty {
                     targetID = byContent.max { a, b in
@@ -443,8 +484,15 @@ enum ArtworkStore {
 
     // MARK: - Artwork choices (Settings + album view)
 
-    /// Stable artwork/grouping key for an album title — mirrors
-    /// MediaLibrary's grouping (trimmed, lowercased album title).
+    /// Stable artwork/grouping key for an album title + artist — mirrors
+    /// MediaLibrary's grouping. The single-arg title-only form survives for
+    /// one purpose: reading user choices written before keys carried the
+    /// artist half (lookup fallback, never written).
+    static func albumKey(title: String, artist: String) -> String {
+        let t = title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let a = artist.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return a.isEmpty ? t : t + "\0" + a
+    }
     static func albumKey(title: String) -> String {
         title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
