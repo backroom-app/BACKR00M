@@ -240,6 +240,15 @@ struct LibraryAlbumsView: View {
     @ObservedObject private var library = MediaLibrary.shared
     @ObservedObject private var mod = ModSettings.shared
     @Namespace private var zoomNS
+    @Environment(\.verticalSizeClass) private var vSize
+
+    /// Landscape (compact height) doubles the portrait column setting
+    /// (cap 6) — the wide screen fits twice the tiles at the same size.
+    /// Labels follow tile size, not count: a landscape 4-wide tile is
+    /// ~190pt and keeps its names; a portrait 4-wide tile is ~78pt art-only.
+    private var effectiveColumnCount: Int {
+        vSize == .compact ? min(gridColumnCount * 2, 6) : gridColumnCount
+    }
 
     /// Albums grid density from Settings (2, 3 or 4 columns) — the same
     /// setting Library's Recently Added grid reads. Was hardcoded 2.
@@ -247,12 +256,12 @@ struct LibraryAlbumsView: View {
     private var gridColumns: [GridItem] {
         Array(
             repeating: GridItem(.flexible(), spacing: 12, alignment: .leading),
-            count: gridColumnCount
+            count: effectiveColumnCount
         )
     }
     private var cellWidth: CGFloat {
         let screen = UIScreen.main.bounds.width
-        return (screen - 40.0 - 12.0 * CGFloat(gridColumnCount - 1)) / CGFloat(gridColumnCount)
+        return (screen - 40.0 - 12.0 * CGFloat(effectiveColumnCount - 1)) / CGFloat(effectiveColumnCount)
     }
 
     var body: some View {
@@ -270,7 +279,7 @@ struct LibraryAlbumsView: View {
                                 LocalAlbumView(album: album)
                                     .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
                             } label: {
-                                LibraryAlbumCell(album: album, width: cellWidth, showLabels: gridColumnCount != 4)
+                                LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 110)
                                     .matchedTransitionSource(id: album.id, in: zoomNS)
                             }
                             .buttonStyle(.plain)
