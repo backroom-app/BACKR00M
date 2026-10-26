@@ -268,7 +268,7 @@ final class PlaybackResolver {
         "auto", "generated", "by", "records", "music",
     ]
 
-    func bestMatch(for item: MediaItem, in candidates: [ModuleTrack]) -> ModuleTrack?
+    func bestMatch(for item: MediaItem, in candidates: [ModuleTrack]) -> ModuleTrack? {
         var best: (track: ModuleTrack, score: Int)?
         for candidate in candidates {
             let score = matchScore(catalog: item, candidate: candidate)
