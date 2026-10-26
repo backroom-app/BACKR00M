@@ -41,6 +41,8 @@ import UIKit
     private static var shadowView: UIView?
     private static var shadowEndFrame: CGRect = .zero
     private static var shadowEndAlpha: CGFloat = 0
+    private static var shadowEndRadius: CGFloat = 0
+    private static var shadowStartPath: CGPath?
     private static var glassView: UIView?
     /// Which way the current flight goes. Tap-CLOSES need the boomerang
     /// tail in `finish(completed:)`; tap-OPENS must not dip. Defaults to
@@ -88,6 +90,13 @@ import UIKit
     /// The owner removed the toggle: this is the permanent morph path now.
     @objc static func isEnabled() -> Bool { true }
 
+    /// Framework cancel edge: called at release when a drag that began Open
+    /// is opening again. Runs before the open animator, so the art handoff
+    /// frame and the hidden bar are live by the time the driver begins.
+    @objc static func prepareCancelOpen() {
+        PopupTransitionProgress.shared.prepareCancelOpen()
+    }
+
     /// ObjC seam hands over the animator's duration before `begin` so the
     /// close keyframe and the sheet finish together.
     @objc static func setFlightDuration(_ duration: TimeInterval) {
@@ -120,7 +129,17 @@ import UIKit
         // Both directions ride the animator. The close overlay adds a CA
         // keyframe on position (down first, sideways second) while the
         // animator still owns size/radius and the sheet clock.
-        artOwned = beginArtOverlay(opening: opening)
+        //
+        // A cancelled dismissal is different: the artwork must stay ATTACHED
+        // to the Now Playing view, exactly like fullscreen, and ride the
+        // sheet's spring back up. Starting a detached overlay here is what
+        // made it separate from the view and lag behind the buttons.
+        if opening && PopupTransitionProgress.shared.cancelOpenFlight {
+            ArtMorphController.shared.endMorph()
+            artOwned = false
+        } else {
+            artOwned = beginArtOverlay(opening: opening)
+        }
     }
 
     /// The ART overlay. Returns whether it went up. Position comes from the
@@ -199,34 +218,46 @@ import UIKit
         window.addSubview(view)
         overlay = view
 
-        // The detached shadow. Start where the art SLOT is right now (for a
-        // tap-open that is the closed slot below the screen); the animator
-        // carries it to the open slot with the sheet. On close, the reverse.
-        // A cancelled dismiss already shows the live in-view shadow, so that
-        // one starts at full opacity instead of flashing out.
+        // The detached shadow. On OPEN it starts under the flying artwork
+        // (bar thumb or live slot) and fades in while it grows; on CLOSE it
+        // starts at the art SLOT and fades out with the dismiss. Starting
+        // open at the slot made the shadow invisible for most of the flight
+        // (the artwork was still at the bar), which the owner read as "the
+        // shadow never fades in."
         let slotNow = progress.liveArtSlotFrame
+        let shadowStartFrame = opening ? startFrame : slotNow
+        let shadowStartRadius = opening ? startRadius : slotNow.width * npArtRatio
         let shadowStartAlpha: CGFloat
         if opening {
-            shadowStartAlpha = progress.progress > 0.9 ? 1 : 0
+            // A cancel already has the live in-view shadow on screen; start
+            // at full so it does not flash out. A normal open fades in.
+            shadowStartAlpha = startIsInViewArt ? 1 : 0
         } else {
             shadowStartAlpha = 1
         }
         shadowEndFrame = opening ? progress.npArtFrame : progress.closedArtSlotFrame
         shadowEndAlpha = opening ? 1 : 0
-        let shadow = UIView(frame: slotNow)
+        shadowEndRadius = shadowEndFrame.width * npArtRatio
+        let shadow = UIView(frame: shadowStartFrame)
         shadow.backgroundColor = .clear
         shadow.isUserInteractionEnabled = false
         shadow.layer.cornerCurve = .continuous
-        shadow.layer.cornerRadius = slotNow.width * npArtRatio
+        shadow.layer.cornerRadius = shadowStartRadius
         shadow.layer.shadowColor = UIColor.black.cgColor
         shadow.layer.shadowOpacity = 0.4
         shadow.layer.shadowRadius = 30
         shadow.layer.shadowOffset = CGSize(width: 0, height: 10)
         shadow.layer.shadowPath = UIBezierPath(
-            roundedRect: shadow.bounds,
-            cornerRadius: slotNow.width * npArtRatio).cgPath
+            roundedRect: CGRect(origin: .zero, size: shadowStartFrame.size),
+            cornerRadius: shadowStartRadius).cgPath
+        shadowStartPath = shadow.layer.shadowPath
         shadow.alpha = shadowStartAlpha
-        window.insertSubview(shadow, belowSubview: view)
+        // Above the flying art, not below: the overlay is opaque, so a
+        // shadow parented under it stays hidden for the whole flight and
+        // pops in at landing. Above, only the soft edge shows past the
+        // art — it fades in with the flight and hands off to the in-view
+        // shadow exactly at the boundary.
+        window.insertSubview(shadow, aboveSubview: view)
         shadowView = shadow
         return true
     }
@@ -276,6 +307,23 @@ import UIKit
         if let shadow = shadowView {
             shadow.frame = shadowEndFrame
             shadow.alpha = shadowEndAlpha
+            let endPath = UIBezierPath(
+                roundedRect: CGRect(origin: .zero, size: shadowEndFrame.size),
+                cornerRadius: shadowEndRadius).cgPath
+            if let startPath = shadowStartPath {
+                // UIView cannot animate shadowPath, so add it explicitly on
+                // the same clock as the artwork. Without this the open shadow
+                // stayed the bar-thumb size while the artwork grew to full.
+                shadow.layer.shadowPath = endPath
+                let pathAnim = CABasicAnimation(keyPath: "shadowPath")
+                pathAnim.fromValue = startPath
+                pathAnim.toValue = endPath
+                pathAnim.duration = flightDuration
+                pathAnim.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                shadow.layer.add(pathAnim, forKey: "amr.shadowPath")
+            } else {
+                shadow.layer.shadowPath = endPath
+            }
         }
         animateGlass()
     }
@@ -324,6 +372,7 @@ import UIKit
             shadowView?.removeFromSuperview()
             shadowView = nil
             shadowEndFrame = .zero
+            shadowStartPath = nil
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
                 if token == finishToken { view?.removeFromSuperview() }
             }
@@ -339,6 +388,7 @@ import UIKit
             shadowView?.removeFromSuperview()
             shadowView = nil
             shadowEndFrame = .zero
+            shadowStartPath = nil
         }
     }
 
@@ -354,6 +404,7 @@ import UIKit
         shadowView?.removeFromSuperview()
         shadowView = nil
         shadowEndFrame = .zero
+        shadowStartPath = nil
         endFrame = .zero
         glassView = nil
         glassEndFrame = .zero
