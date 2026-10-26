@@ -397,7 +397,7 @@ enum ArtworkStore {
                 // honored on read, never written.
                 var targetID: String?
                 if let assigned = choices.discAssignments[albumKey]?[disc]
-                    ?? choices.discAssignments[albumKey(title: title)]?[disc] {
+                    ?? choices.discAssignments[Self.albumKey(title: title)]?[disc] {
                     targetID = assigned
                 } else if !byContent.isEmpty {
                     targetID = byContent.max { a, b in
