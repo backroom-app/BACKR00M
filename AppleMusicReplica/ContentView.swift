@@ -135,7 +135,7 @@ struct ContentView: View {
                 // framework's own documented path); the framework's
                 // systemBackground effect view is hidden by the driver.
                 .popupContentBackgroundColor(nil)
-                .popupItems(selection: queueIndex) {
+                .popupItems(selection: queueTrackID) {
                     player.queue.indices.map { popupItem(at: $0) }
                 }
                 // Keep the bar's thin progress line live off the clock alone:
@@ -384,11 +384,22 @@ struct ContentView: View {
         }
     }
 
-    // Paging the popup bar left/right jumps to that queue entry.
-    private var queueIndex: Binding<Int> {
+    // The popup bar pages by TRACK ID, not queue position: removing or
+    // reordering an entry used to leave the bar showing one song while
+    // another played (and tapping it played the wrong one). Duplicates of
+    // one track share an id, so the set-path takes the first copy — the
+    // remove/reorder case, the one that actually happens, is exact.
+    private var queueTrackID: Binding<String> {
         Binding(
-            get: { player.queuePosition },
-            set: { player.playAtQueueIndex($0) }
+            get: {
+                guard player.queue.indices.contains(player.queuePosition) else { return "" }
+                return player.queue[player.queuePosition].id
+            },
+            set: { id in
+                if let i = player.queue.firstIndex(where: { $0.id == id }) {
+                    player.playAtQueueIndex(i)
+                }
+            }
         )
     }
 
@@ -403,7 +414,7 @@ struct ContentView: View {
         // Missing audio: placeholder art, no artist, title "Now Playing".
         let missing = player.isTrackMissing(track)
         return PopupItem(
-            id: index,
+            id: track.id,
             title: blank ? "" : (missing ? "Now Playing" : track.title),
             subtitle: blank ? "" : (missing ? "" : subtitle(for: track)),
             image: Image(uiImage: missing ? ArtworkLoader.barPlaceholder : (barArt ?? ArtworkLoader.barPlaceholder)),

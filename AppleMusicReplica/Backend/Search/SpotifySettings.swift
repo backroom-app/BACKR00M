@@ -2,7 +2,8 @@ import Combine
 import Foundation
 
 /// User-editable Spotify credentials, typed into Settings once and persisted
-/// in UserDefaults — the same pattern as `LastFMSettings`.
+/// on-device. The Client SECRET lives in Keychain; the Client ID (public)
+/// and the enabled flag stay in UserDefaults.
 ///
 /// These are **not** a login. They are a free Spotify application's Client ID
 /// and Client Secret, used only for the `client_credentials` flow so search can
@@ -22,7 +23,7 @@ final class SpotifySettings: ObservableObject {
         didSet { UserDefaults.standard.set(clientID, forKey: Keys.clientID) }
     }
     @Published var clientSecret: String {
-        didSet { UserDefaults.standard.set(clientSecret, forKey: Keys.clientSecret) }
+        didSet { KeychainStore.save(clientSecret, account: Keys.clientSecret) }
     }
     /// The user can turn the ranking off without deleting their credentials.
     @Published var isEnabled: Bool {
@@ -55,7 +56,8 @@ final class SpotifySettings: ObservableObject {
     private init() {
         let defaults = UserDefaults.standard
         clientID = defaults.string(forKey: Keys.clientID) ?? ""
-        clientSecret = defaults.string(forKey: Keys.clientSecret) ?? ""
+        clientSecret = KeychainStore.migrateFromDefaults(key: Keys.clientSecret,
+                                                         account: Keys.clientSecret)
         // On by default for anyone who has already pasted credentials.
         isEnabled = defaults.object(forKey: Keys.isEnabled) as? Bool ?? true
     }

@@ -33,31 +33,33 @@ actor LastFMClient {
         let ignored: Int
     }
 
-    private enum Keys {
+    /// Keychain accounts for the two secrets; the username stays in
+    /// UserDefaults (not a credential) so UI code reads it cheaply.
+    private enum Secret {
         static let sessionKey = "lastfm.session.key"
         static let sessionName = "lastfm.session.name"
-        static let apiKey = "lastfm.apiKey"
-        static let apiSecret = "lastfm.apiSecret"
     }
 
-    /// Credentials are user-set in Settings and persisted in UserDefaults
-    /// (LastFMSettings owns the UI; this actor reads the same keys).
+    /// Credentials are user-set in Settings: the public API key lives in
+    /// UserDefaults (LastFMSettings owns the UI), the secret in Keychain.
     nonisolated static func storedAPIKey() -> String? {
-        let value = UserDefaults.standard.string(forKey: Keys.apiKey)
+        let value = UserDefaults.standard.string(forKey: LastFMSettings.Keys.apiKey)
         return (value?.isEmpty ?? true) ? nil : value
     }
 
     nonisolated static func storedAPISecret() -> String? {
-        let value = UserDefaults.standard.string(forKey: Keys.apiSecret)
-        return (value?.isEmpty ?? true) ? nil : value
+        KeychainStore.read(account: LastFMSettings.Keys.apiSecret)
     }
 
     /// Persisted session — written by `authenticate`, cleared by `signOut`.
-    /// Kept in UserDefaults so non-async UI code can read the status cheaply.
+    /// The key is a long-lived credential: Keychain. The username stays in
+    /// UserDefaults so non-async UI code can read the status cheaply.
     nonisolated static func storedSession() -> Session? {
-        let defaults = UserDefaults.standard
-        guard let key = defaults.string(forKey: Keys.sessionKey),
-              let name = defaults.string(forKey: Keys.sessionName) else { return nil }
+        let key = KeychainStore.read(account: Secret.sessionKey)
+            ?? KeychainStore.migrateFromDefaults(key: Secret.sessionKey,
+                                                 account: Secret.sessionKey)
+        guard !key.isEmpty,
+              let name = UserDefaults.standard.string(forKey: Secret.sessionName) else { return nil }
         return Session(username: name, key: key)
     }
 
@@ -75,14 +77,14 @@ actor LastFMClient {
             throw response.error ?? .rejected(code: 0, message: "Empty auth response")
         }
         let session = Session(username: name, key: key)
-        UserDefaults.standard.set(session.key, forKey: Keys.sessionKey)
-        UserDefaults.standard.set(session.username, forKey: Keys.sessionName)
+        KeychainStore.save(session.key, account: Secret.sessionKey)
+        UserDefaults.standard.set(session.username, forKey: Secret.sessionName)
         return session
     }
 
     func signOut() {
-        UserDefaults.standard.removeObject(forKey: Keys.sessionKey)
-        UserDefaults.standard.removeObject(forKey: Keys.sessionName)
+        KeychainStore.delete(account: Secret.sessionKey)
+        UserDefaults.standard.removeObject(forKey: Secret.sessionName)
     }
 
     // MARK: - Scrobbling

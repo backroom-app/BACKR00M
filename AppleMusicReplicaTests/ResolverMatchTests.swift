@@ -1,0 +1,60 @@
+import XCTest
+@testable import AppleMusicReplica
+
+/// Locks in the module match rules: a catalog row resolves to full-length
+/// audio only when the candidate shares a TITLE word AND an ARTIST word.
+/// Title alone ("Hello" by Adele vs "Hello" by Lionel Richie) must be
+/// rejected — playing the wrong song is worse than reporting no match.
+final class ResolverMatchTests: XCTestCase {
+
+    private func catalog(title: String, artist: String) -> MediaItem {
+        MediaItem(
+            id: UUID().uuidString,
+            title: title,
+            artistName: artist,
+            albumTitle: "Album",
+            albumArtistName: artist,
+            duration: 180,
+            artworkURL: nil,
+            source: .localFile(fileURL: URL(fileURLWithPath: "/tmp/x.m4a"))
+        )
+    }
+
+    private func candidate(title: String, artist: String) -> ModuleTrack {
+        ModuleTrack(id: UUID().uuidString, title: title, artistName: artist,
+                    albumTitle: nil, albumArtistName: nil,
+                    duration: 180, artworkURL: nil)
+    }
+
+    func testTitleOnlyMatchIsRejected() {
+        let item = catalog(title: "Hello", artist: "Adele")
+        let wrong = candidate(title: "Hello", artist: "Lionel Richie")
+        XCTAssertNil(PlaybackResolver.shared.bestMatch(for: item, in: [wrong]))
+    }
+
+    func testTitlePlusArtistMatchIsAccepted() {
+        let item = catalog(title: "Hello", artist: "Adele")
+        let right = candidate(title: "Hello", artist: "Adele")
+        XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: item, in: [right])?.id, right.id)
+    }
+
+    func testArtistInYouTubeTitleCounts() {
+        // YouTube often carries the artist only in the title.
+        let item = catalog(title: "Hello", artist: "Adele")
+        let yt = candidate(title: "Adele - Hello (Official Video)", artist: "Various")
+        XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: item, in: [yt])?.id, yt.id)
+    }
+
+    func testFeatVariantStillResolves() {
+        let item = catalog(title: "Song", artist: "Artist")
+        let feat = candidate(title: "Song", artist: "Artist feat. Guest")
+        XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: item, in: [feat])?.id, feat.id)
+    }
+
+    func testBestOfSeveralCandidatesWins() {
+        let item = catalog(title: "Hello", artist: "Adele")
+        let wrong = candidate(title: "Hello", artist: "Lionel Richie")
+        let right = candidate(title: "Hello", artist: "Adele")
+        XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: item, in: [wrong, right])?.id, right.id)
+    }
+}
