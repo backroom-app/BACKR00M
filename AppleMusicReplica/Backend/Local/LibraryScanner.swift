@@ -368,6 +368,19 @@ enum LibraryScanner {
 
     // MARK: - Tag reading
 
+    /// Leak filenames carry the track number (`"05 - Home"`); the number
+    /// is debris once the title is parsed, so drop a leading `NN -` when
+    /// no track-number tag vouches for the file's own numbering. Tagged,
+    /// numbered files keep their titles verbatim.
+    nonisolated static func stripTrackNumberPrefix(_ title: String, trackNumber: Int?) -> String {
+        guard trackNumber == nil else { return title }
+        guard let dash = title.firstIndex(of: "-"),
+              title[..<dash].trimmingCharacters(in: .whitespaces).allSatisfy(\.isNumber),
+              !title[..<dash].isEmpty else { return title }
+        let rest = title[title.index(after: dash)...].trimmingCharacters(in: .whitespaces)
+        return rest.isEmpty ? title : rest
+    }
+
     static func track(for url: URL, fallbackTitle: String) async throws -> MediaItem {
         let asset = AVURLAsset(url: url)
         let duration = try await asset.load(.duration).seconds
@@ -475,7 +488,8 @@ enum LibraryScanner {
 
         let parsedItem = MediaItem(
             id: "local.\(url.path)",
-            title: trimmed(title) ?? fallbackTitle,
+            title: trimmed(title).map { stripTrackNumberPrefix($0, trackNumber: trackNumber) }
+                ?? stripTrackNumberPrefix(fallbackTitle, trackNumber: nil),
             artistName: trimmed(artist) ?? "",
             albumTitle: trimmed(album),
             albumArtistName: trimmed(albumArtist),
