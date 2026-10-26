@@ -683,7 +683,6 @@ struct NowPlayingView: View {
     /// shadow, play-zoom, queue choreography) WITHOUT the portrait top
     /// padding — portrait and landscape share it, each adding its own.
     private var artFlight: some View {
-        artSlot
             // gap dragBar.bottom(58) -> art.top(138.33) = 80.33
             // album art box: 211,415 748x748 -> 249.33pt; playing expands to 342pt (visual only)
             // ROUND 45U: the ambient artwork bleed is REMOVED.
