@@ -132,12 +132,55 @@ final class PlaybackCoordinator: ObservableObject {
 
     init(scrobbles: ScrobbleService) {
         self.scrobbles = scrobbles
+        // Launch before first paint: the bar + albums must already show on
+        // open, not pop in a second later when ContentView's .task fires.
+        // Sync, cheap (one JSON blob + stat calls), never plays audio.
+        _ = restoreLastSession()
+        NotificationCenter.default.addObserver(
+            forName: .AMRLibraryDidRefresh, object: nil, queue: .main
+        ) { [weak self] _ in Task { @MainActor [weak self] in self?.revalidateCurrentTrack() } }
+    }
+
+    /// True when the current track's audio is gone (local file deleted /\
+    /// archived). Views show the missing-song fallback: placeholder art,\
+    /// no artist, title "Now Playing". Recurring: re-checked on every\
+    /// track change + every library refresh, so ANY path that strands a\
+    /// song (restore, delete, archive, Files-app wipe) lands here.
+    @Published private(set) var currentTrackMissing = false
+
+    /// File-exists check for one track. Stream rows never go missing —
+    /// they re-resolve online and don't depend on the folder.
+    func isTrackMissing(_ track: MediaItem) -> Bool {
+        guard case .localFile(let url) = track.source else { return false }
+        return !FileManager.default.fileExists(atPath: url.path)
+    }
+
+    /// Re-run the missing check for the current track. Called on every
+    /// track change (didSet below) + every library refresh.
+    private func revalidateCurrentTrack() {
+        currentTrackMissing = currentTrack.map(isTrackMissing) ?? false
+    }
+
+    /// Display fallbacks for a track that may be missing. Use these
+    /// everywhere a song surfaces (bar, Now Playing) — never raw metadata.
+    func displayTitle(for track: MediaItem) -> String {
+        isTrackMissing(track) ? "Now Playing" : track.title
+    }
+    func displayArtist(for track: MediaItem) -> String {
+        if isTrackMissing(track) { return "" }
+        if !track.artistName.isEmpty { return track.artistName }
+        if let albumArtist = track.albumArtistName, !albumArtist.isEmpty { return albumArtist }
+        return track.albumTitle ?? ""
+    }
+    func displayArtworkURL(for track: MediaItem) -> URL? {
+        isTrackMissing(track) ? nil : track.artworkURL
     }
 
     func reset() {
         cancelOverlap()
         pause()
         currentTrack = nil
+        currentTrackMissing = false
         isPlaying = false
         clock.time = 0
         duration = 0
@@ -199,16 +242,18 @@ final class PlaybackCoordinator: ObservableObject {
         guard currentTrack == nil, queue.isEmpty else { return false }
         guard let saved = PlaybackSessionStore.shared.load() else { return false }
 
-        var restored = saved.queue.isEmpty ? [saved.track] : saved.queue
-        restored = Self.pruningMissingFiles(restored)
-        // Everything in the saved session died with the folder: restore
-        // nothing instead of a bar that can never play.
+        let restored = saved.queue.isEmpty ? [saved.track] : saved.queue
+        // Dead local rows stay in the restored queue ON PURPOSE: the bar
+        // + Now Playing show the missing-song fallback (placeholder art,
+        // no artist, "Now Playing") instead of a blank bar. Tapping play
+        // on one fails loud in play(); skips move past them.
         guard !restored.isEmpty else { return false }
         queue = restored
         // A stale blob can carry a position past the queue's end (a queue
         // that shrank after the save). Clamp rather than trust it.
         queuePosition = min(max(saved.queuePosition, 0), queue.count - 1)
         currentTrack = queue[queuePosition]
+        revalidateCurrentTrack()
         // Clamp the position into the track's real duration: a stale blob can
         // claim a spot past the end, and AVPlayer would then refuse to show a
         // scrubber at all.
@@ -397,6 +442,7 @@ final class PlaybackCoordinator: ObservableObject {
         avPlayer = st.incoming
         currentPlayerItem = st.incomingItem
         currentTrack = st.track
+        revalidateCurrentTrack()
         queuePosition = st.index
         duration = st.track.duration ?? 0
         clock.time = st.incoming.currentTime().seconds
@@ -559,6 +605,7 @@ final class PlaybackCoordinator: ObservableObject {
         }
         currentTrackListenedSeconds = 0
         currentTrack = track
+        revalidateCurrentTrack()
         duration = track.duration ?? 0
         // Seed the resumed position into the clock HERE, not by seeking after
         // `play()` returns: the engine is built at 0, so the UI would show
@@ -1049,7 +1096,7 @@ final class PlaybackCoordinator: ObservableObject {
             } else {
                 queuePosition = min(queuePosition, max(queue.count - 1, 0))
             }
-            guard !queue.isEmpty else { currentTrack = nil; pause(); return }
+            guard !queue.isEmpty else { currentTrack = nil; currentTrackMissing = false; pause(); return }
         }
         let count = queue.count
         let nextIndex: Int?

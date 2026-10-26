@@ -15,7 +15,10 @@ enum AlbumPresentation {
             // Unnumbered = the FILE carries no track-number tag. Only local
             // files have real tags, so catalog rows keep their positional
             // fallback number (catalog albums are numbered, per Apple).
-            unnumbered: track.source.isLocalFile && track.trackNumber == nil
+            unnumbered: track.source.isLocalFile && track.trackNumber == nil,
+            // The row's own cover (nil for catalog rows). Only used for
+            // per-disc section thumbnails — rows never draw it.
+            artworkURL: track.artworkURL
         )
     }
 

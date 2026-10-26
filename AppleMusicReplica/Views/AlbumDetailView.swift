@@ -174,7 +174,6 @@ struct AlbumDetailView: View {
                     .circularEllipsisChrome()
                 } else {
                     Menu {
-                        let _ = MenuHealth.noteMenuOpen()
                         ForEach(menuActions) { action in
                             Button(action.title, systemImage: action.systemImage,
                                    role: action.role) {
@@ -452,7 +451,7 @@ struct AlbumDetailView: View {
     private func songSection(_ section: AlbumSection, isLastSection: Bool) -> some View {
         Section {
             if let header = section.header {
-                sectionHeader(header)
+                sectionHeader(header, songs: section.songs)
             }
             // The header's bottom pad delivers the traced gap header box
             // bottom(586.33) -> first song box top(622.67) = 36.33; row
@@ -470,13 +469,23 @@ struct AlbumDetailView: View {
     }
 
     /// "Disc N" / "Unsorted" header row (the trace's Disc header geometry —
-    /// the "Unsorted" section renders it identically).
-    private func sectionHeader(_ title: String) -> some View {
+    /// the "Unsorted" section renders it identically). When a disc's rows
+    /// mostly carry a DIFFERENT cover than the album header (multi-disc
+    /// albums like 16*29 where each disc has its own art), the disc's own
+    /// cover thumbnails next to its title — otherwise the header art is the
+    /// disc's art and a second copy would just be noise.
+    private func sectionHeader(_ title: String, songs: [Song]) -> some View {
         // gap divider(551) -> "Disc 1" box top(574) = 23
-        Text(title)
-            .font(.system(size: 16, weight: .semibold))
-            .frame(height: 12.33, alignment: .top)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(spacing: 8) {
+            if let discArt = Self.discThumbnail(for: songs, headerArt: album.artworkURL) {
+                ArtworkView(url: discArt, size: 30)
+                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            }
+            Text(title)
+                .font(.system(size: 16, weight: .semibold))
+                .frame(height: 12.33, alignment: .top)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 20)
             // 23 to the trace's Disc ink box, minus the 4.46 line-box slack
             // (asc-cap at 17pt) so the GLYPH ink, not the line box, lands
@@ -495,6 +504,23 @@ struct AlbumDetailView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden) // must be here too, or the SYSTEM
                                        // separator shows under "Disc N"
+    }
+
+    /// A disc's own cover for its section header: the modal artworkURL
+    /// across the section's rows, when most rows agree on one AND it isn't
+    /// the album header's art. Missing/deleted art reads as no art (nil),
+    /// so the header falls back to text-only like everywhere else.
+    private static func discThumbnail(for songs: [Song], headerArt: URL?) -> URL? {
+        var counts: [URL: Int] = [:]
+        for song in songs {
+            guard let url = song.artworkURL else { continue }
+            if url.isFileURL, !FileManager.default.fileExists(atPath: url.path) { continue }
+            counts[url, default: 0] += 1
+        }
+        guard let (url, n) = counts.max(by: { $0.value < $1.value }),
+              n * 2 >= max(songs.count, 1) else { return nil }
+        if let headerArt, url == headerArt { return nil }
+        return url
     }
 
     /// One song row. The trailing dots Menu is a SIBLING of the row Button
@@ -548,11 +574,9 @@ struct AlbumDetailView: View {
     /// backend id) get a disabled stub.
     @ViewBuilder
     private func rowActions(for song: Song) -> some View {
-        let _ = MenuHealth.noteMenuOpen()
         if let sourceID = song.sourceID {
             let isFavorite = favorites.isFavorite(songID: sourceID)
             Button {
-                MenuHealth.append(tag: "tap-row-favorite")
                 favorites.toggle(songID: sourceID)
             } label: {
                 Label(isFavorite ? "Unfavorite" : "Favorite",
@@ -560,7 +584,6 @@ struct AlbumDetailView: View {
             }
             if onAddSongToPlaylist != nil {
                 Button {
-                    MenuHealth.append(tag: "tap-row-addPlaylist")
                     onAddSongToPlaylist?(song)
                 } label: {
                     Label("Add to Playlist…", systemImage: "text.badge.plus")
@@ -568,7 +591,6 @@ struct AlbumDetailView: View {
             }
             if onDownloadSong != nil {
                 Button {
-                    MenuHealth.append(tag: "tap-row-download")
                     onDownloadSong?(song)
                 } label: {
                     Label("Download Offline", systemImage: "arrow.down.circle")
@@ -576,7 +598,6 @@ struct AlbumDetailView: View {
             }
             if onEditSongTags != nil {
                 Button {
-                    MenuHealth.append(tag: "tap-row-editTags")
                     onEditSongTags?(song)
                 } label: {
                     Label("Edit Tags…", systemImage: "tag")
@@ -584,7 +605,6 @@ struct AlbumDetailView: View {
             }
             if onShowSongInfo != nil {
                 Button {
-                    MenuHealth.append(tag: "tap-row-info")
                     onShowSongInfo?(song)
                 } label: {
                     Label("Track Info & Specs…", systemImage: "info.circle")

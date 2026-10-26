@@ -225,10 +225,13 @@ static char LNPopupContentViewAMRCornerRadiusKey;
 		}
 		else if(amrRadius > 0)
 		{
-			// AMR: app-driven morph radius (uniform, all four corners) —
-			// wins over both the square reset and screen corners.
+			// AMR (round 50): ROUND ONLY THE TWO TOP CORNERS. The sheet's
+			// bottom is offscreen throughout a dismissal; rounding all four
+			// (the old uniform behavior) clipped the bottom corners at the
+			// screen edge and produced the black-bottom glitch. The top pair
+			// is the only silhouette the owner sees while dragging down.
 			CGFloat r = amrRadius;
-			self.corners = (LNPopupViewCorners){ .leftTop = CGSizeMake(r, r), .rightTop = CGSizeMake(r, r), .leftBottom = CGSizeMake(r, r), .rightBottom = CGSizeMake(r, r) };
+			self.corners = (LNPopupViewCorners){ .leftTop = CGSizeMake(r, r), .rightTop = CGSizeMake(r, r) };
 		}
 		else if(_applyScreenCorners)
 		{

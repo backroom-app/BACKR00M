@@ -74,27 +74,22 @@ struct LocalAlbumView: View {
                 // (onPlay/onShuffle). No Play Last — the owner removed it.
                 AlbumMenuAction(title: "Play Next",
                                 systemImage: "text.line.first.and.arrowtriangle.forward") {
-                    MenuHealth.append(tag: "tap-tbLocal-playNext")
                     player.playNext(tracks)
                 },
                 AlbumMenuAction(title: "Add to Playlist…",
                                 systemImage: "text.badge.plus") {
-                    MenuHealth.append(tag: "tap-tbLocal-addPlaylist")
                     pendingAdd = PendingPlaylistAdd(items: tracks)
                 },
                 AlbumMenuAction(title: "Edit Album Tags…",
                                 systemImage: "tag") {
-                    MenuHealth.append(tag: "tap-tbLocal-editTags")
                     showAlbumTagEditor = true
                 },
                 AlbumMenuAction(title: "Merge Into Another Album…",
                                 systemImage: "arrow.triangle.merge") {
-                    MenuHealth.append(tag: "tap-tbLocal-merge")
                     showMergeAlbumSheet = true
                 },
                 AlbumMenuAction(title: "Share Album",
                                 systemImage: "square.and.arrow.up") {
-                    MenuHealth.append(tag: "tap-tbLocal-share")
                     // No vendor link exists for a local album — share a text
                     // card: title/artist plus the FULL tracklist in the
                     // album's canonical play order (owner request).
@@ -444,7 +439,20 @@ struct ArtworkView: View {
         // Container-proofing: a persisted row may name a dead container
         // (see ArtworkStore.rebasedArtworkURL) — resolve before reading.
         let live = ArtworkStore.rebasedArtworkURL(url) ?? url
-        if let cached = Self.fileCache[live.path] { return cached }
+        // Recurring existence check: the cache holds a decoded image per
+        // path, but a cover file deleted (or moved) after caching must read
+        // as gone — albums, songs and managers fall back to the next cover
+        // instead of showing a dead image.
+        if FileManager.default.fileExists(atPath: live.path) {
+            if let cached = Self.fileCache[live.path] { return cached }
+        } else {
+            Self.fileCache.removeValue(forKey: live.path)
+            Self.holdLastShown.removeValue(forKey: url)
+            if Self.loggedArtFailures.insert(live.path).inserted {
+                ArtworkDiary.note("ArtworkView file gone: \(live.lastPathComponent)")
+            }
+            return nil
+        }
         guard let image = UIImage(contentsOfFile: live.path) else {
             if Self.loggedArtFailures.insert(live.path).inserted {
                 let fm = FileManager.default
@@ -739,17 +747,11 @@ struct BackendSettingsView: View {
     @State private var debugEraBusy = false
     @State private var debugEraStatus: String?
     @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
-    @State private var expandedArtworkAlbum: String?
     @State private var confirmRegenerate = false
-    @State private var confirmEmptyArchive = false
     @State private var databaseMessage: String?
     @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
     @State private var showFileImporter = false
-    @State private var showFolderBrowserPopover = false
     @State private var showAlbumMergerSheet = false
-    /// Last lines of the menu-health log (see MenuHealth below). Read when
-    /// the sheet opens and after each manual check.
-    @State private var menuHealthLog: String? = nil
 
     var body: some View {
         NavigationStack {
@@ -816,15 +818,10 @@ struct BackendSettingsView: View {
 
                 modSettingsSection
 
-                filesAndImportsSection
+                libraryManagementSection
 
-                archiveSection
+                moreSection
 
-                artworkSection
-
-                databaseSection
-
-                menuHealthSection
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -849,15 +846,6 @@ struct BackendSettingsView: View {
             } message: {
                 Text("Re-reads every audio file's tags from scratch and rebuilds Library Database.json. Albums already on screen stay visible while the background scan runs.")
             }
-            .alert("Are you sure?", isPresented: $confirmEmptyArchive) {
-                Button("Delete Permanently", role: .destructive) {
-                    try? LibraryScanner.emptyArchive()
-                    archivedFiles = LibraryScanner.listArchivedFiles()
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("Permanently deletes all \(archivedFiles.count) archived audio file(s) from disk.")
-            }
             .alert("Database", isPresented: Binding(
                 get: { databaseMessage != nil },
                 set: { if !$0 { databaseMessage = nil } }
@@ -881,9 +869,6 @@ struct BackendSettingsView: View {
                     databaseMessage = "Imported \(totalImported) audio file\(totalImported == 1 ? "" : "s")."
                 }
             }
-            .popover(isPresented: $showFolderBrowserPopover) {
-                FolderBrowserPopoverView()
-            }
             .sheet(isPresented: $showAlbumMergerSheet) {
                 AlbumMergerSheet(sourceAlbum: nil)
             }
@@ -893,14 +878,16 @@ struct BackendSettingsView: View {
                 if !library.isScanning {
                     missingTracks = DatabaseStore.missingTracks()
                 }
+                // Count rows only (the pushed Archive/Artwork managers
+                // load their own full lists on open).
                 archivedFiles = LibraryScanner.listArchivedFiles()
-                reloadArtworkOptions()
+                artworkAlbums = ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
             }
             .onChange(of: library.isScanning) { _, scanning in
                 if !scanning {
                     missingTracks = DatabaseStore.missingTracks()
                     archivedFiles = LibraryScanner.listArchivedFiles()
-                    reloadArtworkOptions()
+                    artworkAlbums = ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
                 }
             }
         }
@@ -968,85 +955,213 @@ struct BackendSettingsView: View {
 
     // MARK: - Files, Imports & Folder Browser
 
-    private var filesAndImportsSection: some View {
+    // MARK: - Files & Organization
+
+    /// Red icon + white text, the Settings-wide row language. Only for
+    /// rows that already had an icon — icon-less rows stay icon-less.
+    private func settingsLabel(_ title: String, icon: String) -> some View {
+        Label {
+            Text(title).foregroundStyle(.white)
+        } icon: {
+            Image(systemName: icon).foregroundStyle(.red)
+        }
+    }
+
+    /// Library Management: imports, files, merges, covers, trims, archive
+    /// and missing songs — everything that touches what's in the library.
+    private var libraryManagementSection: some View {
         Section {
             Button {
                 showFileImporter = true
             } label: {
-                Label("Import audio, folders, or zip files", systemImage: "square.and.arrow.down.on.square")
+                HStack {
+                    settingsLabel("Import audio, folders, or zip files", icon: "square.and.arrow.down.on.square")
+                    Spacer()
+                    // A popover, not a push — points up, not right.
+                    Image(systemName: "chevron.up")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .buttonStyle(.plain)
+            NavigationLink {
+                DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
+                    .navigationTitle("Music files")
+                    .navigationBarTitleDisplayMode(.inline)
+            } label: {
+                HStack {
+                    settingsLabel("Manage Music files", icon: "folder")
+                    Spacer()
+                    Text("\(songCount) song\(songCount == 1 ? "" : "s")")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if !mergeSuggestionGroups.isEmpty {
+                NavigationLink {
+                    AlbumMergerView()
+                        .navigationTitle("Merge Albums")
+                        .navigationBarTitleDisplayMode(.inline)
+                } label: {
+                    HStack {
+                        settingsLabel("Merge split albums…", icon: "arrow.triangle.merge")
+                        Spacer()
+                        Text("\(mergeSuggestionGroups.count) potential")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            NavigationLink {
+                ArtworkManagerView()
+            } label: {
+                HStack {
+                    settingsLabel("Album artwork", icon: "photo.on.rectangle.angled")
+                    Spacer()
+                    Text(artworkAlbums.isEmpty ? "" : "\(artworkAlbums.count)")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            // No icon here on purpose — this row never had one.
+            NavigationLink {
+                TrimManagerView()
+            } label: {
+                HStack {
+                    settingsLabel("Trim silence", icon: "scissors")
+                }
+            }
+            NavigationLink {
+                ArchiveView()
+            } label: {
+                HStack {
+                    settingsLabel("Archived Songs", icon: "archivebox")
+                    Spacer()
+                    Text(archivedFiles.isEmpty ? "Empty" : "\(archivedFiles.count)")
+                        .foregroundStyle(.secondary)
+                }
             }
             Button {
-                showFolderBrowserPopover = true
+                confirmRegenerate = true
             } label: {
-                Label("Manage Music files", systemImage: "folder")
+                HStack {
+                    settingsLabel("Manage missing songs", icon: "externaldrive")
+                    Spacer()
+                    if library.isScanning {
+                        ProgressView().controlSize(.small)
+                    } else if missingTracks.isEmpty {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    } else {
+                        Text("\(missingTracks.count) missing")
+                            .foregroundStyle(.orange)
+                    }
+                    // Buttons get no automatic chevron — add one so it
+                    // reads as tappable like the rows around it. An action,
+                    // not a push, so it points down.
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                }
             }
-            if library.albums.count >= 2 {
-                Button {
-                    showAlbumMergerSheet = true
-                } label: {
-                    Label("Merge split albums…", systemImage: "arrow.triangle.merge")
+            .buttonStyle(.plain)
+            .disabled(library.isScanning)
+            if library.isScanning {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Scanning files…")
+                        .foregroundStyle(.secondary)
+                }
+                // While the first scan is still running, every file looks
+                // "missing" — say so instead of flashing the whole library
+                // orange. The real missing list lands when the scan ends.
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Reloading songs…")
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                ForEach(missingTracks) { song in
+                    missingRow(song)
+                }
+                if missingTracks.count > 1 {
+                    Button("Remove all \(missingTracks.count) missing songs", role: .destructive) {
+                        deleteMissing(Set(missingTracks.map(\.id)))
+                    }
                 }
             }
         } header: {
-            Text("Files & Organization")
+            Text("Library Management")
         } footer: {
-            Text("Import single songs, folders, or leaked .zip album archives directly, browse your raw folder hierarchy, or merge split albums.")
+            Text("Import single songs, folders, or leaked .zip archives · browse the folder hierarchy · merge splits · pick covers · trim dead air. Deleted songs wait in Archive; each file's parsed tags live in Library Database.json, inside this app's Files folder.")
         }
     }
 
-    // MARK: - Archive Manager
+    /// Every song in the library, for the Manage row's trailing status.
+    private var songCount: Int {
+        library.albums.reduce(0) { $0 + $1.tracks.count }
+    }
 
-    private var archiveSection: some View {
+    /// Fuzzy split-album groups for the Merge row's trailing status
+    /// (same title-fold as the merger sheet's suggestions).
+    private var mergeSuggestionGroups: [[LocalAlbum]] {
+        Self.suggestionGroups(in: library.albums)
+    }
+
+    /// Fuzzy split-album detection, same idea as the download dedupe's
+    /// version grouping: albums whose titles fold to the same key probably
+    /// came from one era split across uploads. The merge itself is always
+    /// user-confirmed, so near-misses are safe to suggest.
+    static func suggestionGroups(in albums: [LocalAlbum]) -> [[LocalAlbum]] {
+        var buckets: [String: [LocalAlbum]] = [:]
+        for album in albums {
+            buckets[foldAlbumTitle(album.title), default: []].append(album)
+        }
+        return buckets.values.filter { $0.count > 1 }
+            .sorted { $0[0].title < $1[0].title }
+    }
+
+    /// Lowercase letters+digits only, with bracketed/parenthetical suffixes
+    /// ([v2], (Disc 2), (Deluxe)…) stripped — the version noise that splits
+    /// one album into several rows.
+    static func foldAlbumTitle(_ title: String) -> String {
+        var s = title.lowercased()
+        // Strip bracketed runs first, then parenthesized ones.
+        while let open = s.firstIndex(of: "["), let close = s[open...].firstIndex(of: "]") {
+            s.removeSubrange(open...close)
+        }
+        while let open = s.firstIndex(of: "("), let close = s[open...].firstIndex(of: ")") {
+            s.removeSubrange(open...close)
+        }
+        return s.filter { $0.isLetter || $0.isNumber }
+    }
+
+    // MARK: - Archive Manager (list lives in ArchiveView, pushed — the
+    // main Settings screen only shows the count row).
+
+    // MARK: - More (roadmap + suggestions)
+
+    private var moreSection: some View {
         Section {
-            if archivedFiles.isEmpty {
-                Label("No archived songs", systemImage: "archivebox")
-                    .foregroundStyle(.secondary)
-            } else {
-                ForEach(archivedFiles) { file in
-                    HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(file.filename)
-                                .foregroundStyle(.white)
-                                .lineLimit(1)
-                            Text(ByteCountFormatter.string(fromByteCount: file.byteSize, countStyle: .file))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+            NavigationLink {
+                RoadmapView()
+            } label: {
+                settingsLabel("App roadmap", icon: "map")
+            }
+            // Placeholder address — swap for the real support inbox.
+            if let url = URL(string: "mailto:developer@example.com?subject=Feedback") {
+                Link(destination: url) {
+                    HStack {
+                        settingsLabel("Suggest a feature/change", icon: "envelope")
                         Spacer()
-                        Button {
-                            if (try? LibraryScanner.restoreArchivedFile(file.url)) != nil {
-                                archivedFiles = LibraryScanner.listArchivedFiles()
-                                Task { await library.refresh(forceScan: true) }
-                            }
-                        } label: {
-                            Image(systemName: "arrow.uturn.backward.circle")
-                                .font(.system(size: 18))
-                                .foregroundStyle(Palette.pillIcon)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Restore \(file.filename)")
-
-                        Button(role: .destructive) {
-                            try? LibraryScanner.deleteArchivedFile(file.url)
-                            archivedFiles = LibraryScanner.listArchivedFiles()
-                        } label: {
-                            Image(systemName: "trash")
-                                .font(.system(size: 16))
-                                .foregroundStyle(.red)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Delete \(file.filename) permanently")
+                        // A mail sheet, not a push — points up.
+                        Image(systemName: "chevron.up")
+                            .font(.system(size: 13))
+                            .foregroundStyle(.secondary)
                     }
-                }
-                Button("Empty Archive (\(archivedFiles.count) file\(archivedFiles.count == 1 ? "" : "s"))",
-                       role: .destructive) {
-                    confirmEmptyArchive = true
                 }
             }
         } header: {
-            Text("Archived Songs")
+            Text("More")
         } footer: {
-            Text("Any songs deleted are kept in archive until cleared.")
+            Text("Found a bug? Want an era staged? Got an idea that would make this app insane? Send it in — every message gets read.")
         }
     }
 
@@ -1123,22 +1238,511 @@ struct BackendSettingsView: View {
                 .tint(.red)
         }
     }
+}
 
-    // MARK: - Album artwork pickers
+// MARK: - Archive manager (pushed, not inline)
 
-    /// Albums with several covers (multiple discs, or one disc with several
-    /// observed covers) expand inline: tap the row, pick covers under it.
-    /// Only shown when there's a choice. Everything applies instantly.
-    private var artworkSection: some View {
+/// Archived songs, out of the main Settings screen: restore or delete
+/// individual files, or empty the whole archive. Reloads on open so it
+/// always reflects what's on disk.
+struct ArchiveView: View {
+    @ObservedObject private var library = MediaLibrary.shared
+    @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
+    @State private var confirmEmptyArchive = false
+
+    var body: some View {
         Group {
-            if !artworkAlbums.isEmpty {
-                Section {
+            if archivedFiles.isEmpty {
+                ContentUnavailableView("No archived songs", systemImage: "archivebox",
+                    description: Text("Deleted songs land here until the archive is cleared."))
+            } else {
+                List {
+                    ForEach(archivedFiles) { file in
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(file.filename)
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                                Text(ByteCountFormatter.string(fromByteCount: file.byteSize, countStyle: .file))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button {
+                                if (try? LibraryScanner.restoreArchivedFile(file.url)) != nil {
+                                    archivedFiles = LibraryScanner.listArchivedFiles()
+                                    Task { await library.refresh(forceScan: true) }
+                                }
+                            } label: {
+                                Image(systemName: "arrow.uturn.backward.circle")
+                                    .font(.system(size: 18))
+                                    .foregroundStyle(Palette.pillIcon)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Restore \(file.filename)")
+
+                            Button(role: .destructive) {
+                                try? LibraryScanner.deleteArchivedFile(file.url)
+                                archivedFiles = LibraryScanner.listArchivedFiles()
+                            } label: {
+                                Image(systemName: "trash")
+                                    .font(.system(size: 16))
+                                    .foregroundStyle(.red)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Delete \(file.filename) permanently")
+                        }
+                    }
+                    Section {
+                        Button("Empty Archive (\(archivedFiles.count) file\(archivedFiles.count == 1 ? "" : "s"))",
+                               role: .destructive) {
+                            confirmEmptyArchive = true
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Archived Songs")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { archivedFiles = LibraryScanner.listArchivedFiles() }
+        .alert("Are you sure?", isPresented: $confirmEmptyArchive) {
+            Button("Delete Permanently", role: .destructive) {
+                try? LibraryScanner.emptyArchive()
+                archivedFiles = LibraryScanner.listArchivedFiles()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Permanently deletes all \(archivedFiles.count) archived audio file(s) from disk.")
+        }
+    }
+}
+
+// MARK: - Trim manager (pushed, not inline)
+
+/// Dead-air trimmer, same per-file pattern as Archive: check a song for
+/// silence at its head/tail, then one-tap trim. The original moves to
+/// Archive first — a bad trim restores exactly like a deleted song.
+struct TrimManagerView: View {
+    @ObservedObject private var library = MediaLibrary.shared
+    @State private var states: [String: TrimRowState] = [:]
+    /// Frozen on open: the list never rebuilds while rows stream in, so
+    /// opening never janks no matter how big the library is.
+    @State private var snapshot: [MediaItem] = []
+    @State private var query = ""
+    @State private var scannedCount = 0
+    @State private var scanTask: Task<Void, Never>?
+    @State private var trimmingAll = false
+    @State private var confirmTrimAll = false
+    /// Trim-all scope: 0 = everything with silence, 1 = only gaps of 1s+.
+    @State private var trimMinCut = 0.0
+
+    /// Silence rows with a head or tail cut of at least a second.
+    private var bigGapSongs: [MediaItem] {
+        silenceSongs.filter {
+            guard case .ready(let r) = states[$0.id] else { return false }
+            return max(r.headCut, r.tailCut) >= 1.0
+        }
+    }
+    /// Write-through result cache (file path → entry). Saved on disappear
+    /// and whenever scanning settles, so closing the view never loses work.
+    @State private var diskCache: [String: DatabaseStore.SilenceCacheEntry] = [:]
+
+    enum TrimRowState: Equatable {
+        case analyzing
+        case ready(SilenceTrimmer.TrimResult)
+        case trimming
+        case trimmed
+        case failed(String)
+    }
+
+    /// The frozen session list (see `snapshot`).
+    private var songs: [MediaItem] { snapshot }
+
+    private var filteredSongs: [MediaItem] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !q.isEmpty else { return songs }
+        return songs.filter {
+            $0.displayTitle.lowercased().contains(q) || $0.displayArtist.lowercased().contains(q)
+        }
+    }
+
+    /// Songs proven to have dead air. Shown first, in their own section.
+    private var silenceSongs: [MediaItem] {
+        filteredSongs.filter {
+            if case .ready(let r) = states[$0.id] { return r.cutsAnything }
+            return false
+        }
+    }
+
+    /// Everything already checked: clean, trimmed, or failed.
+    private var cleanSongs: [MediaItem] {
+        filteredSongs.filter { song in
+            switch states[song.id] {
+            case .ready(let r): return !r.cutsAnything
+            case .trimmed, .failed: return true
+            default: return false
+            }
+        }
+    }
+
+    private var scanning: Bool { scanTask != nil }
+
+    var body: some View {
+        Group {
+            if songs.isEmpty {
+                ContentUnavailableView("No songs to trim", systemImage: "scissors",
+                    description: Text("Import audio first — trimming works on files in your library."))
+            } else {
+                List {
+                    // Trim actions live ABOVE the results section, their own
+                    // rows: red icon, white text, count included. Big-gaps
+                    // first (the safe one-tap), then everything.
+                    if !silenceSongs.isEmpty {
+                        Section {
+                            if !bigGapSongs.isEmpty && bigGapSongs.count < silenceSongs.count {
+                                Button {
+                                    trimMinCut = 1.0
+                                    confirmTrimAll = true
+                                } label: {
+                                    Label {
+                                        Text("Trim gaps over 1s (\(bigGapSongs.count))")
+                                            .foregroundStyle(.white)
+                                    } icon: {
+                                        Image(systemName: "scissors").foregroundStyle(.red)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(trimmingAll)
+                            }
+                            Button {
+                                trimMinCut = 0
+                                confirmTrimAll = true
+                            } label: {
+                                Label {
+                                    Text("Trim all (\(silenceSongs.count))")
+                                        .foregroundStyle(.white)
+                                } icon: {
+                                    Image(systemName: "scissors").foregroundStyle(.red)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(trimmingAll)
+                        } footer: {
+                            if trimmingAll {
+                                Text("Trimming — originals move to Archive as each one finishes.")
+                            }
+                        }
+                    } else if scanning {
+                        Section {
+                            HStack(spacing: 8) {
+                                ProgressView().controlSize(.small)
+                                Text("Listening for dead air… \(scannedCount)/\(songs.count)")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    if !silenceSongs.isEmpty {
+                        Section {
+                            ForEach(silenceSongs) { song in
+                                trimRow(song)
+                            }
+                        } header: {
+                            Text("Silence found · \(silenceSongs.count)")
+                        }
+                    }
+                    if !cleanSongs.isEmpty {
+                        Section {
+                            ForEach(cleanSongs) { song in
+                                trimRow(song)
+                            }
+                        } header: {
+                            Text("Checked · \(cleanSongs.count)")
+                        } footer: {
+                            Text("Silence means quieter than −45dB; trims keep 0.05s of breathing room. Originals always move to Archive first.")
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Trim silence")
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $query, prompt: "Search songs")
+        .task { startScan() }
+        .onDisappear { scanTask?.cancel(); scanTask = nil; DatabaseStore.saveSilenceCache(diskCache) }
+        .alert(trimMinCut >= 1.0 ? "Trim \(bigGapSongs.count) songs?" : "Trim \(silenceSongs.count) songs?", isPresented: $confirmTrimAll) {
+            Button("Trim", role: .destructive) { trimAll() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(trimMinCut >= 1.0
+                 ? "Cuts every gap of a second or more above. Each original moves to Archive first, so anything can be restored."
+                 : "Dead air gets cut off every song above. Each original moves to Archive first, so anything can be restored.")
+        }
+    }
+
+    // MARK: - Scan on open
+
+    /// Starts the moment the view opens. Songs with a still-valid cache
+    /// entry (same file size + mtime) show instantly; only the rest get
+    /// probed — six at a time, results streaming in as they land. Leaving
+    /// cancels and saves, so reopening resumes instead of restarting.
+    private func startScan() {
+        scanTask?.cancel()
+        // Freeze the list once — every filter/progress read below hits
+        // this instead of rebuilding + resorting the library per row.
+        snapshot = library.albums.flatMap(\.tracks)
+            .filter(\.source.isLocalFile)
+            .sorted { $0.displayTitle.lowercased() < $1.displayTitle.lowercased() }
+        diskCache = DatabaseStore.loadSilenceCache()
+        scannedCount = 0
+        var queue: [MediaItem] = []
+        for song in songs {
+            if let url = song.localFileURL,
+               let result = validatedCache(for: url) {
+                states[song.id] = .ready(result)
+                scannedCount += 1
+            } else {
+                states[song.id] = .analyzing
+                queue.append(song)
+            }
+        }
+        guard !queue.isEmpty else { return }
+        scanTask = Task {
+            await withTaskGroup(of: (String, SilenceTrimmer.TrimResult?).self) { group in
+                // Prime 6 workers, then feed each finisher the next song.
+                for _ in 0..<6 {
+                    guard !Task.isCancelled, let next = queue.first else { break }
+                    queue.removeFirst()
+                    if let url = next.localFileURL {
+                        group.addTask { (next.id, await SilenceTrimmer.analyze(url: url)) }
+                    } else {
+                        scannedCount += 1
+                    }
+                }
+                for await (id, result) in group {
+                    if Task.isCancelled { break }
+                    scannedCount += 1
+                    if let result {
+                        states[id] = .ready(result)
+                        if let song = songs.first(where: { $0.id == id }),
+                           let url = song.localFileURL {
+                            diskCache[url.path] = Self.cacheEntry(for: url, result: result)
+                        }
+                    } else {
+                        states[id] = .failed("Couldn't read audio")
+                    }
+                    if let next = queue.first, !Task.isCancelled {
+                        queue.removeFirst()
+                        if let url = next.localFileURL {
+                            group.addTask { (next.id, await SilenceTrimmer.analyze(url: url)) }
+                        } else {
+                            scannedCount += 1
+                        }
+                    }
+                }
+            }
+            DatabaseStore.saveSilenceCache(diskCache)
+            scanTask = nil
+        }
+    }
+
+    /// A cache entry the file still matches (size + mtime), as a result.
+    /// Replaced files fail validation and get rescanned — stale silence
+    /// can never stick to new audio at the same path.
+    private func validatedCache(for url: URL) -> SilenceTrimmer.TrimResult? {
+        guard let entry = diskCache[url.path] else { return nil }
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        let size = attrs?[.size] as? Int ?? -1
+        let mtime = (attrs?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? -1
+        guard size == entry.fileSize && mtime == entry.modifiedAt else { return nil }
+        return SilenceTrimmer.TrimResult(headCut: entry.headCut,
+                                         tailCut: entry.tailCut,
+                                         duration: entry.duration)
+    }
+
+    private static func cacheEntry(for url: URL,
+                                   result: SilenceTrimmer.TrimResult) -> DatabaseStore.SilenceCacheEntry {
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        return DatabaseStore.SilenceCacheEntry(
+            headCut: result.headCut, tailCut: result.tailCut, duration: result.duration,
+            fileSize: attrs?[.size] as? Int ?? -1,
+            modifiedAt: (attrs?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? -1)
+    }
+
+    private func trimRow(_ song: MediaItem) -> some View {
+        let state = states[song.id] ?? .analyzing
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(song.displayTitle)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text(trimSubtitle(song, state: state))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            trimControl(song, state: state)
+        }
+    }
+
+    /// Only the sides with real silence show: a tight start hides the
+    /// start half, a tight end hides the end half. Under 0.1s never
+    /// reaches here at all (clamped in the engine).
+    private func trimSubtitle(_ song: MediaItem, state: TrimRowState) -> String {
+        switch state {
+        case .analyzing:
+            return "Listening for dead air…"
+        case .ready(let r):
+            if r.isAllSilent { return "Entire file is silent — nothing to keep" }
+            switch (r.headCut > 0, r.tailCut > 0) {
+            case (true, true):
+                return "\(fmt(r.headCut)) start · \(fmt(r.tailCut)) end"
+            case (true, false):
+                return "\(fmt(r.headCut)) start"
+            case (false, true):
+                return "\(fmt(r.tailCut)) end"
+            case (false, false):
+                return "Clean — starts and ends tight"
+            }
+        case .trimming:
+            return "Cutting…"
+        case .trimmed:
+            return "Trimmed — original is in Archive"
+        case .failed(let msg):
+            return msg
+        }
+    }
+
+    @ViewBuilder
+    private func trimControl(_ song: MediaItem, state: TrimRowState) -> some View {
+        switch state {
+        case .analyzing, .trimming:
+            ProgressView().controlSize(.small)
+        case .ready(let r):
+            if r.isAllSilent {
+                Image(systemName: "exclamationmark.circle")
+                    .foregroundStyle(.secondary)
+            } else if r.cutsAnything {
+                Button("Trim") { cut(song, result: r, refreshAfter: true) }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
+                    .controlSize(.small)
+            } else {
+                Image(systemName: "checkmark.circle")
+                    .foregroundStyle(.secondary)
+            }
+        case .trimmed:
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        case .failed:
+            Button("Retry") { analyze(song) }
+                .buttonStyle(.bordered)
+                .tint(.red)
+                .controlSize(.small)
+        }
+    }
+
+    private func fmt(_ seconds: Double) -> String {
+        String(format: "~%.1fs", seconds)
+    }
+
+    private func analyze(_ song: MediaItem) {
+        guard let url = song.localFileURL else { return }
+        states[song.id] = .analyzing
+        Task {
+            guard let result = await SilenceTrimmer.analyze(url: url) else {
+                if !Task.isCancelled { states[song.id] = .failed("Couldn't read audio") }
+                return
+            }
+            states[song.id] = .ready(result)
+            diskCache[url.path] = Self.cacheEntry(for: url, result: result)
+        }
+    }
+
+    /// Trim-all: cuts every song in scope (all silence, or only 1s+ gaps)
+    /// one by one, archiving each original, then a single library refresh
+    /// at the end instead of one per song.
+    private func trimAll() {
+        let minCut = trimMinCut
+        let targets = silenceSongs.filter {
+            guard case .ready(let r) = states[$0.id] else { return false }
+            return minCut <= 0 || max(r.headCut, r.tailCut) >= minCut
+        }
+        guard !targets.isEmpty else { return }
+        trimmingAll = true
+        Task {
+            for song in targets {
+                if Task.isCancelled { break }
+                guard let url = song.localFileURL,
+                      case .ready(let result) = states[song.id],
+                      result.cutsAnything else { continue }
+                states[song.id] = .trimming
+                do {
+                    let trimmed = try await SilenceTrimmer.trim(
+                        url: url, headCut: result.headCut, tailCut: result.tailCut)
+                    try LibraryScanner.archiveFile(at: url)
+                    try FileManager.default.moveItem(at: trimmed, to: url)
+                    diskCache.removeValue(forKey: url.path)
+                    states[song.id] = .trimmed
+                } catch {
+                    states[song.id] = .failed((error as? LocalizedError)?.errorDescription ?? "Trim failed")
+                }
+            }
+            await library.refresh(forceScan: true)
+            DatabaseStore.saveSilenceCache(diskCache)
+            trimmingAll = false
+        }
+    }
+
+    private func cut(_ song: MediaItem, result: SilenceTrimmer.TrimResult, refreshAfter: Bool) {
+        guard let url = song.localFileURL else { return }
+        states[song.id] = .trimming
+        Task {
+            do {
+                let trimmed = try await SilenceTrimmer.trim(
+                    url: url, headCut: result.headCut, tailCut: result.tailCut)
+                // Original to Archive first — only then does the trimmed
+                // file take its exact path (same filename = same rows).
+                try LibraryScanner.archiveFile(at: url)
+                try FileManager.default.moveItem(at: trimmed, to: url)
+                if refreshAfter { await library.refresh(forceScan: true) }
+                diskCache.removeValue(forKey: url.path)
+                states[song.id] = .trimmed
+            } catch {
+                states[song.id] = .failed((error as? LocalizedError)?.errorDescription ?? "Trim failed")
+            }
+        }
+    }
+}
+
+// MARK: - Artwork manager (pushed, not inline)
+
+/// Album artwork choices, out of the main Settings screen. Reloads on
+/// open, so covers changed or deleted elsewhere show current state — and
+/// a cover file that's gone on disk reads as gone here (no art = the
+/// album falls back to its next cover everywhere).
+struct ArtworkManagerView: View {
+    @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
+    /// Every expanded album stays expanded — several dropdowns open at
+    /// once, each toggling independently.
+    @State private var expandedArtworkAlbums: Set<String> = []
+
+    var body: some View {
+        Group {
+            if artworkAlbums.isEmpty {
+                ContentUnavailableView("No artwork choices", systemImage: "photo.on.rectangle.angled",
+                    description: Text("Albums with more than one cover show up here."))
+            } else {
+                List {
                     ForEach(artworkAlbums) { album in
                         VStack(alignment: .leading, spacing: 0) {
                             Button {
                                 withAnimation {
-                                    expandedArtworkAlbum =
-                                        (expandedArtworkAlbum == album.key) ? nil : album.key
+                                    if expandedArtworkAlbums.contains(album.key) {
+                                        expandedArtworkAlbums.remove(album.key)
+                                    } else {
+                                        expandedArtworkAlbums.insert(album.key)
+                                    }
                                 }
                             } label: {
                                 HStack {
@@ -1154,12 +1758,12 @@ struct BackendSettingsView: View {
                                     Image(systemName: "chevron.down")
                                         .font(.footnote)
                                         .foregroundStyle(.secondary)
-                                        .rotationEffect(.degrees(expandedArtworkAlbum == album.key ? 180 : 0))
+                                        .rotationEffect(.degrees(expandedArtworkAlbums.contains(album.key) ? 180 : 0))
                                 }
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            if expandedArtworkAlbum == album.key {
+                            if expandedArtworkAlbums.contains(album.key) {
                                 AlbumArtworkEditor(
                                     albumKey: album.key,
                                     album: album,
@@ -1169,566 +1773,267 @@ struct BackendSettingsView: View {
                             }
                         }
                     }
-                } header: {
-                    Text("Album artwork")
-                } footer: {
-                    Text("Choose the Library disc cover, or change the covers discs use. Albums by default show the cover most used.")
                 }
             }
         }
+        .navigationTitle("Album artwork")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { reloadArtworkOptions() }
     }
 
     private func artworkSubtitle(_ album: ArtworkStore.AlbumArtworkOptions) -> String {
         let covers = album.discs.reduce(0) { $0 + $1.options.count }
+        let live = album.discs.reduce(0) { $0 + $1.options.filter { $0.fileURL != nil }.count }
         let discLabel = album.discs.count == 1 ? "disc" : "discs"
-        return "\(covers) cover\(covers == 1 ? "" : "s") across \(album.discs.count) \(discLabel)"
+        let gone = covers - live
+        var s = "\(covers) cover\(covers == 1 ? "" : "s") across \(album.discs.count) \(discLabel)"
+        if gone > 0 { s += " (\(gone) missing)" }
+        return s
     }
 
     private func reloadArtworkOptions() {
         artworkAlbums = ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
     }
-
-    // MARK: - Database maintenance
-
-    /// Settings → Library database: regenerate + missing-song repair.
-    private var databaseSection: some View {
-        Section {
-            Button("Regenerate Database", role: .destructive) {
-                confirmRegenerate = true
-            }
-            .disabled(library.isScanning)
-            if library.isScanning {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Scanning files…")
-                        .foregroundStyle(.secondary)
-                }
-                // While the first scan is still running, every file looks
-                // "missing" — say so instead of flashing the whole library
-                // orange. The real missing list lands when the scan ends.
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Reloading songs…")
-                        .foregroundStyle(.secondary)
-                }
-            } else if missingTracks.isEmpty {
-                Label("No missing songs", systemImage: "checkmark.circle")
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("\(missingTracks.count) missing \(missingTracks.count == 1 ? "song" : "songs")")
-                    .foregroundStyle(.orange)
-                ForEach(missingTracks) { song in
-                    missingRow(song)
-                }
-                if missingTracks.count > 1 {
-                    Button("Remove all \(missingTracks.count) missing songs", role: .destructive) {
-                        deleteMissing(Set(missingTracks.map(\.id)))
-                    }
-                }
-            }
-        } header: {
-            Text("Library database")
-        } footer: {
-            Text("Each file's parsed tags live in Library Database.json, inside this app's Files folder. Songs whose audio file was deleted still show here until removed.")
-        }
-    }
-
-    /// Menu-health probe (dots menus dying after fullscreen). One compact
-    /// line is appended to menu-health.txt on every popup close; this
-    /// section shows the tail. If a line's depth > 1 a presented VC is
-    /// stuck (menus/sheets can't present over it); stuckGestures > 0 is a
-    /// wedged recognizer eating touch-ups; morph flags stuck at 1 are a
-    /// leaked morph surface.
-    private var menuHealthSection: some View {
-        Section {
-            Button("Run menu check now") {
-                let healed = MenuHealth.healIfStuck()
-                MenuHealth.append(tag: healed ? "manual+healed" : "manual")
-                menuHealthLog = MenuHealth.read()
-            }
-            if let log = menuHealthLog, !log.isEmpty {
-                Text(log)
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
-            } else {
-                Text("No checks yet — open then close Now Playing.")
-                    .foregroundStyle(.secondary)
-            }
-        } header: {
-            Text("Menu health")
-        } footer: {
-            Text("If the dots stop opening menus, screenshot these lines.")
-        }
-        .onAppear { menuHealthLog = MenuHealth.read() }
-        .onReceive(NotificationCenter.default.publisher(for: MenuHealth.updatedNotification)) { _ in
-            menuHealthLog = MenuHealth.read()
-        }
-    }
 }
 
-// MARK: - Menu-health probe (dots menus dying after fullscreen)
+// MARK: - Roadmap
 
-/// Synchronous UIKit introspection, called on popup close and from the
-/// Settings section. Everything runs on the main thread in one pass; the
-/// view walk is capped so a huge hierarchy can't stall it.
-@MainActor
-enum MenuHealth {
-    static var logURL: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("menu-health.txt")
-    }
+/// What's shipped and what's next. Update the NEXT list as plans change.
+struct RoadmapView: View {
+    // REMOTE ROADMAP (not wired up yet): publish a JSON file shaped like
+    //   { "shipped": [{"title": "...", "detail": "..."}],
+    //     "next": [{"title": "...", "detail": "..."}] }
+    // point the URL below at its raw file, then swap the two lists above
+    // for the fetched ones (keep these as the offline fallback).
+    // private let roadmapURL = URL(string: "https://raw.githubusercontent.com/<owner>/<repo>/main/roadmap.json")
+    //
+    // private func fetchRemoteRoadmap() async rethrows ->
+    //     (shipped: [(String, String)], next: [(String, String)])? {
+    //     let (data, _) = try await URLSession.shared.data(from: roadmapURL!)
+    //     let decoded = try JSONDecoder().decode(RemoteRoadmap.self, from: data)
+    //     return (decoded.shipped.map { ($0.title, $0.detail) },
+    //             decoded.next.map { ($0.title, $0.detail) })
+    // }
+    // private struct RemoteRoadmap: Decodable {
+    //     struct Entry: Decodable { let title: String; let detail: String }
+    //     let shipped: [Entry]; let next: [Entry]
+    // }
+    private let shipped: [(String, String)] = [
+        ("One take per song", "Leak groups keep the newest take + keepers, never hundreds of dupes."),
+        ("16*29 collab pool", "Uzi + Carti eras merge into one album; discs split by leak year."),
+        ("Correct artists + years", "No more (prod. ...) artists; years come from leak dates, never 2026."),
+        ("Instant launch", "Albums + the mini player show on open, no delay."),
+        ("Missing-song fallback", "Deleted audio shows placeholder art + Now Playing, everywhere."),
+        ("Archive + artwork managers", "Restore/delete and cover picks live in their own screens."),
+        ("2 / 3 / 4 column grid", "Library grid density actually switches."),
+    ]
+    private let next: [(String, String)] = [
+        ("Finish era staging", "Yandhi, Vultures, WLR, Pink Tape, Eternal Atake, Barter 16, LUV vs TW2."),
+        ("More collab pools", "Any multi-tracker era merges the same way 16*29 does."),
+        ("Lyrics", "Time-synced lyrics where the providers have them."),
+        ("Smarter downloads", "Skip snippets, prefer keepers — automatically."),
+    ]
 
-    /// Last 14 lines of the log, newest last. Empty when nothing recorded.
-    static func read() -> String? {
-        guard let data = try? Data(contentsOf: logURL),
-              let text = String(data: data, encoding: .utf8),
-              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        let lines = text.components(separatedBy: "\n").filter { !$0.isEmpty }
-        return lines.suffix(14).joined(separator: "\n")
-    }
+    @State private var heroAppeared = false
+    @State private var haloSpinning = false
 
-    static let updatedNotification = Notification.Name("menuHealthUpdated")
-
-    /// One compact line for `tag` ("close"/"manual"), capped at 60 lines.
-    /// Manual checks also append a main-thread lag line 0.25s later.
-    static func append(tag: String) {
-        appendRaw(compactLine(tag: tag))
-        if tag == "manual" {
-            let start = DispatchTime.now()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                let ms = Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1_000_000 - 250
-                appendRaw(String(format: "lag=%dms (main-thread queue delay)", max(0, Int(ms))))
-                NotificationCenter.default.post(name: updatedNotification, object: nil)
-            }
-        }
-    }
-
-    private static func appendRaw(_ line: String) {
-        var lines = ((try? String(contentsOf: logURL, encoding: .utf8))?
-            .components(separatedBy: "\n").filter { !$0.isEmpty } ?? [])
-        lines.append(line)
-        lines = Array(lines.suffix(60))
-        try? lines.joined(separator: "\n").appending("\n").write(
-            to: logURL, atomically: true, encoding: .utf8)
-    }
-
-    private static func short(_ cls: AnyClass) -> String {
-        String(describing: cls).components(separatedBy: ".").last ?? String(describing: cls)
-    }
-
-    static func compactLine(tag: String) -> String {
-        let time: String = {
-            let f = DateFormatter()
-            f.dateFormat = "HH:mm:ss"
-            return f.string(from: Date())
-        }()
-        guard let window = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene }).first?.keyWindow else {
-            return "\(time) tag=\(tag) NO-KEY-WINDOW"
-        }
-        // Presented chain: depth > 1 (or stuck flags) means a later
-        // presentation — sheets and menu sheets included — has nowhere to go.
-        var names: [String] = []
-        var vc = window.rootViewController
-        var depth = 0
-        var ctxVC: UIViewController? = nil
-        while let current = vc, depth < 8 {
-            var name = short(type(of: current))
-            if current.isBeingPresented { name += "[presenting]" }
-            if current.isBeingDismissed { name += "[dismissing]" }
-            if current.transitionCoordinator != nil { name += "[coordinator]" }
-            names.append(name)
-            if name.contains("ContextMenu") { ctxVC = current }
-            vc = current.presentedViewController
-            depth += 1
-        }
-        // Context-menu geometry: a presented menu the user can't see is
-        // either off-screen or zero-sized. OFF = not intersecting the
-        // window (or no view at all) despite looking alive.
-        // Context-menu VC: key window first, then any other window's chain
-        // (a menu often lives in its own window).
-        var ctxInfo = ""
-        var ctxFound: UIViewController? = ctxVC
-        if ctxFound == nil {
-            for w in MenuHealth.allWindows() where w !== window {
-                var ovc = w.rootViewController
-                var odepth = 0
-                while let cur = ovc, odepth < 8 {
-                    if String(describing: type(of: cur)).contains("ContextMenu") {
-                        ctxFound = cur
-                        names.append("+" + short(type(of: cur)))
-                        break
+    var body: some View {
+        let total = shipped.count + next.count
+        let fraction = total == 0 ? 0 : Double(shipped.count) / Double(total)
+        List {
+            // HERO: an experience, not a card — full-bleed black, aurora
+            // bleeding to the screen edges, twinkling stars, a rotating
+            // halo around the progress ring, and a light sweep. The section
+            // has no chrome: no rounded rect, no border, no shadow.
+            // System type only.
+            Section {
+                ZStack(alignment: .leading) {
+                    Color.black
+                    // Aurora blobs, drifting forever, bleeding off-screen.
+                    Circle()
+                        .fill(Color(red: 1.0, green: 0.23, blue: 0.55).opacity(0.55))
+                        .frame(width: 260, height: 260)
+                        .blur(radius: 60)
+                        .offset(x: heroAppeared ? 170 : -110, y: heroAppeared ? -130 : 30)
+                        .animation(.easeInOut(duration: 7).repeatForever(autoreverses: true),
+                                   value: heroAppeared)
+                    Circle()
+                        .fill(Color(red: 0.45, green: 0.3, blue: 1.0).opacity(0.5))
+                        .frame(width: 240, height: 240)
+                        .blur(radius: 60)
+                        .offset(x: heroAppeared ? -90 : 190, y: heroAppeared ? 120 : -90)
+                        .animation(.easeInOut(duration: 9).repeatForever(autoreverses: true),
+                                   value: heroAppeared)
+                    Circle()
+                        .fill(Color(red: 0.2, green: 0.7, blue: 1.0).opacity(0.3))
+                        .frame(width: 180, height: 180)
+                        .blur(radius: 55)
+                        .offset(x: heroAppeared ? 230 : 60, y: heroAppeared ? 140 : 10)
+                        .animation(.easeInOut(duration: 11).repeatForever(autoreverses: true),
+                                   value: heroAppeared)
+                    // Star dust, twinkling on staggered loops.
+                    ForEach(0..<9, id: \.self) { i in
+                        Circle()
+                            .fill(Color.white)
+                            .frame(width: starSize(i), height: starSize(i))
+                            .position(x: starX(i), y: starY(i))
+                            .opacity(heroAppeared ? starPeak(i) : 0.08)
+                            .animation(.easeInOut(duration: starPeriod(i))
+                                .repeatForever(autoreverses: true)
+                                .delay(Double(i) * 0.35),
+                                value: heroAppeared)
                     }
-                    ovc = cur.presentedViewController
-                    odepth += 1
-                }
-                if ctxFound != nil { break }
-            }
-        }
-        if let c = ctxFound {
-            if c.viewIfLoaded != nil {
-                let g = contextGeometry(c)
-                let f = g.frame
-                // Instance pointer: tells a recurring zombie apart from a
-                // fresh one across samples.
-                let ptr = Unmanaged.passUnretained(c).toOpaque()
-                ctxInfo = " ctx=<\(ptr)>[\(Int(f.origin.x)),\(Int(f.origin.y))," +
-                    "\(Int(f.size.width)),\(Int(f.size.height))]\(g.onScreen ? "" : "OFF")"
-            } else {
-                ctxInfo = " ctx=noview"
-            }
-        }
-        // Wedged recognizers: began/changed that never settled eat touch-ups
-        // (button highlights, then nothing fires, menus never trigger).
-        // All windows: the menu window is not the key window.
-        var stuck: [String] = []
-        var visited = 0
-        func walk(_ view: UIView) {
-            guard stuck.count < 4, visited < 12000 else { return }
-            visited += 1
-            for g in view.gestureRecognizers ?? [] {
-                if g.state == .began || g.state == .changed {
-                    stuck.append("\(short(type(of: g))):\(g.state.rawValue)" +
-                                 "\(g.cancelsTouchesInView ? "C" : "")@\(short(type(of: view)))")
-                    if stuck.count >= 4 { return }
-                }
-            }
-            for sub in view.subviews { walk(sub) }
-        }
-        for w in MenuHealth.allWindows() { walk(w) }
-        // Dimmed tint on any window reads as flat-gray disabled menu items
-        // with no highlight — surface it so the log names it.
-        let dimmed = MenuHealth.allWindows().filter { $0.tintAdjustmentMode == .dimmed }.count
-        let t = PopupTransitionProgress.shared
-        let b = { (v: Bool) in v ? "1" : "0" }
-        let morph = "t\(b(t.transitioning))a\(b(t.artInFlight))" +
-            "g\(b(SharedGlassController.shared.isActive))" +
-            "c\(b(ArtMorphController.shared.isCarrying))" +
-            "n\(b(NativeMorphDriver.activeThisFlight))"
-        // Every window in the scene: a leftover (mirror, transition,
-        // context-menu window stuck on top) hides menus while everything
-        // else looks clean. L=level K=key H=hidden.
-        var wins: [String] = []
-        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
-            for w in scene.windows.prefix(8) {
-                var d = "L\(w.windowLevel.rawValue):\(short(type(of: w)))"
-                if w.isKeyWindow { d += "*" }
-                if w.isHidden { d += "H" }
-                if w.alpha < 0.99 { d += String(format: "a%.2f", w.alpha) }
-                wins.append(d)
-            }
-        }
-        var line = "\(time) tag=\(tag) depth=\(depth) chain=\(names.joined(separator: ">"))" +
-            " stuckG=\(stuck.count) tintD=\(dimmed) morph=\(morph) wins\(wins.count)=[\(wins.joined(separator: " "))]\(ctxInfo)"
-        // Rest-vs-flight capsule: the overlay converges to the LIVE read;
-        // if the live read corrupts mid-flight the handoff snaps. Compare
-        // with the glass= rect in flight-frames.log, not here.
-        let cap = SharedGlassController.shared.liveCapsuleForDebug
-        line += " cap=[\(Int(cap.minX)),\(Int(cap.minY)),\(Int(cap.width)),\(Int(cap.height))]"
-        if !stuck.isEmpty { line += " [" + stuck.joined(separator: " ") + "]" }
-        return line
-    }
-
-    /// Frame of a presented context-menu VC in SCREEN coordinates, plus
-    /// whether any of it is actually on screen. Shared by the log line and
-    /// the healer so both judge by the same geometry.
-    ///
-    /// Screen coords (not the VC's own window): a menu often lives in its
-    /// own window, where converting to itself always "intersects". The tiny
-    /// ~56x36 / 44x44 box parked off-screen left is the inner menu content
-    /// while the VC root stays a full-screen dimming view — so the inner
-    /// content is checked too.
-    private static func contextGeometry(_ vc: UIViewController) -> (frame: CGRect, onScreen: Bool) {
-        guard let v = vc.viewIfLoaded, let w = v.window else { return (.zero, false) }
-        let screen = w.windowScene?.screen.bounds ?? UIScreen.main.bounds
-        func toScreen(_ rectInWindow: CGRect) -> CGRect {
-            CGRect(origin: CGPoint(x: w.frame.origin.x + rectInWindow.origin.x,
-                                   y: w.frame.origin.y + rectInWindow.origin.y),
-                   size: rectInWindow.size)
-        }
-        // Inner menu content first: the VC root is usually full-screen even
-        // when the visible menu is a tiny parked box. Largest platter (not
-        // a cell): cells are small even in a healthy menu.
-        if let inner = largestMenuContentFrame(in: v, window: w) {
-            let f = toScreen(inner)
-            let tiny = f.width < 80 && f.height < 80
-            let on = !f.isNull && !f.isEmpty && !v.isHidden && v.alpha >= 0.01
-                && screen.intersects(f) && !tiny
-            return (f, on)
-        }
-        let inWindow = v.convert(v.bounds, to: w)
-        let f = toScreen(inWindow)
-        let tiny = f.width < 80 && f.height < 80
-        let on = !f.isNull && !f.isEmpty && !v.isHidden && v.alpha >= 0.01
-            && screen.intersects(f) && !tiny
-        return (f, on)
-    }
-
-    /// Window-frame of the largest menu-platter-like subview (the visible
-    /// menu box), nil when none found. Largest, not smallest: cells are
-    /// small even in a healthy menu. Class-name based so MetalKit stays
-    /// out of this file's imports.
-    private static func largestMenuContentFrame(in root: UIView, window: UIWindow) -> CGRect? {
-        var best: CGRect?
-        var bestArea: CGFloat = 0
-        var visited = 0
-        func walk(_ view: UIView) {
-            guard visited < 2000 else { return }
-            visited += 1
-            let n = String(describing: type(of: view))
-            if n.contains("Menu") || n.contains("Platter") {
-                let f = view.convert(view.bounds, to: window)
-                let area = f.width * f.height
-                if !f.isNull && !f.isEmpty && f.width > 1 && f.height > 1 && area > bestArea {
-                    bestArea = area
-                    best = f
-                }
-            }
-            for sub in view.subviews { walk(sub) }
-        }
-        walk(root)
-        return best
-    }
-
-    /// Called from menu content builders (evaluated at open and on
-    /// re-render). Samples the wedge exactly when it matters and heals
-    /// then — the close+2s/+6s timer heals can't see breakage that forms
-    /// at open time, and broken taps never reach their append() so the
-    /// timers have no broken-time samples at all. Throttled: builders
-    /// re-run often. Window-pan removal is OFF here: the opening menu's
-    /// own pans may already be installed with no other healthy menu up,
-    /// and ripping them would break the menu being opened.
-    private static var lastOpenNote = Date.distantPast
-    static func noteMenuOpen() {
-        let now = Date()
-        guard now.timeIntervalSince(lastOpenNote) > 1 else { return }
-        lastOpenNote = now
-        let healed = healIfStuck(aggressiveWindowPans: false)
-        append(tag: healed ? "menu-open+healed" : "menu-open")
-        // Follow-up after presentation should have settled: a healthy menu
-        // is presented and coordinator-free; capture what iOS actually drew
-        // (menu-open.png, latest only) plus a stuck tag when its
-        // presentation never finished. This is the broken-moment sample the
-        // timers can never take — broken taps never reach their actions.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            var presented: UIViewController?
-            var stuck = false
-            for w in allWindows() {
-                var vc = w.rootViewController
-                var depth = 0
-                while let cur = vc, depth < 8 {
-                    if String(describing: type(of: cur)).contains("ContextMenu"),
-                       !cur.isBeingDismissed {
-                        presented = cur
-                        if cur.transitionCoordinator != nil || !contextGeometry(cur).onScreen {
-                            stuck = true
+                    // Top glow: light pooling down from the status area.
+                    Rectangle()
+                        .fill(LinearGradient(
+                            colors: [Color.white.opacity(0.14), .clear],
+                            startPoint: .top, endPoint: .center))
+                    // Shimmer sweep.
+                    LinearGradient(
+                        colors: [.clear, Color.white.opacity(0.22), .clear],
+                        startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 160)
+                        .blur(radius: 6)
+                        .offset(x: heroAppeared ? 430 : -220)
+                        .animation(.linear(duration: 3.2).repeatForever(autoreverses: false).delay(0.6),
+                                   value: heroAppeared)
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .top) {
+                            Text("THE ROADMAP")
+                                .font(.caption)
+                                .bold()
+                                .tracking(3)
+                                .foregroundStyle(.white.opacity(0.8))
+                            Spacer()
+                            ZStack {
+                                // Rotating halo behind the ring.
+                                Circle()
+                                    .trim(from: 0, to: 0.22)
+                                    .stroke(Color.white.opacity(0.7),
+                                            style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                                    .rotationEffect(.degrees(haloSpinning ? 360 : 0))
+                                    .animation(.linear(duration: 3).repeatForever(autoreverses: false),
+                                               value: haloSpinning)
+                                    .frame(width: 72, height: 72)
+                                Circle()
+                                    .stroke(Color.white.opacity(0.25), lineWidth: 7)
+                                Circle()
+                                    .trim(from: 0, to: max(ringFraction, 0.02))
+                                    .stroke(Color.white, style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                                    .rotationEffect(.degrees(-90))
+                                Text("\(Int((fraction * 100).rounded()))%")
+                                    .font(.caption)
+                                    .bold()
+                                    .foregroundStyle(.white)
+                            }
+                            .frame(width: 72, height: 72)
+                            .shadow(color: .white.opacity(0.35), radius: 12)
                         }
-                    }
-                    vc = cur.presentedViewController
-                    depth += 1
-                }
-            }
-            guard presented != nil else { return }
-            capturePhoto(named: "menu-open.png")
-            append(tag: stuck ? "menu-open+stuck" : "menu-open+shot")
-        }
-    }
-
-    /// Composite every window's layer into one image so a pulled screenshot
-    /// shows the UI exactly as drawn. Latest only, overwritten each time —
-    /// a few hundred KB.
-    static func capturePhoto(named name: String) {
-        let wins = allWindows().sorted { $0.windowLevel.rawValue < $1.windowLevel.rawValue }
-        let size = UIScreen.main.bounds.size
-        guard size.width > 1, size.height > 1 else { return }
-        let fmt = UIGraphicsImageRendererFormat()
-        fmt.scale = 1.0
-        let img = UIGraphicsImageRenderer(size: size, format: fmt).image { ctx in
-            UIColor.black.setFill()
-            ctx.fill(CGRect(origin: .zero, size: size))
-            for w in wins {
-                guard !w.isHidden, w.alpha > 0.01 else { continue }
-                ctx.cgContext.saveGState()
-                ctx.cgContext.translateBy(x: w.frame.origin.x, y: w.frame.origin.y)
-                w.layer.render(in: ctx.cgContext)
-                ctx.cgContext.restoreGState()
-            }
-        }
-        if let data = img.pngData() {
-            try? data.write(to: Self.logURL.deletingLastPathComponent()
-                .appendingPathComponent(name))
-        }
-    }
-
-    /// Bar chrome at closed rest (bar-rest.png): settles whether the bar
-    /// shows a 330 capsule, a 372 capsule, or full-bleed — i.e. what the
-    /// glass overlay's 330-wide end state hands off to.
-    static func captureRestPhoto() {
-        capturePhoto(named: "bar-rest.png")
-    }
-
-    /// Every window in the scene: menus present in their own window, so a
-    /// keyWindow-only scan misses both the stuck VC and its wedged
-    /// recognizers.
-    private static func allWindows() -> [UIWindow] {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-    }
-
-    /// Dismiss a wedged context-menu sheet: presented, not mid-transition,
-    /// but with nothing on screen (never finished presenting, or parked
-    /// off-screen by the popup dismiss drag hijacking its flex
-    /// interaction). Also force-resets any recognizer stuck in
-    /// began/changed window-wide — toggling isEnabled cancels it, and a
-    /// began-stuck pan with cancelsTouches eats menu-item touches
-    /// app-wide even after its VC is gone. A menu with any pixels on
-    /// screen is never touched — unless `force`, which is only used when
-    /// fullscreen opens (any open menu is hidden behind it anyway, and one
-    /// left open across the transition wedges). Returns true when
-    /// something was healed.
-    @discardableResult
-    static func healIfStuck(force: Bool = false, aggressiveWindowPans: Bool = true) -> Bool {
-        let windows = allWindows()
-        guard !windows.isEmpty else { return false }
-        var healed = false
-        // Context-menu VCs in ANY window's presented chain (a menu often
-        // lives in its own window — a keyWindow-only scan misses it).
-        // Proven failure mode (menu-health.txt): a menu dismissed as the
-        // popup transition starts gets its dismissal hijacked — the VC
-        // parks tiny one screen-width left ([-390,0,56x36]OFF) stuck
-        // [dismissing]+coordinator forever. Plain dismiss() is a no-op on
-        // it and isEnabled toggles don't move its began/changed pans, so
-        // the dead interaction eats the touches of every later menu (gray,
-        // no highlight, first taps die). Those get euthanized below.
-        var zombies: [UIViewController] = []
-        var healthyMenuOpen = false
-        for window in windows {
-            var vc = window.rootViewController
-            var depth = 0
-            while let current = vc, depth < 8 {
-                let next = current.presentedViewController
-                let name = String(describing: type(of: current))
-                if name.contains("ContextMenu") {
-                    if current.isBeingDismissed || current.transitionCoordinator != nil {
-                        let geo = contextGeometry(current)
-                        // A legit animated dismissal stays on-screen near
-                        // its source rect; the wedge parks fully off-screen
-                        // and tiny and never completes.
-                        if current.isBeingDismissed && !geo.onScreen {
-                            zombies.append(current)
+                        Text("Where this app is going.")
+                            .font(.system(size: 38, weight: .black))
+                            .foregroundStyle(.white)
+                            .shadow(color: .black.opacity(0.4), radius: 8, x: 0, y: 2)
+                            .padding(.top, 6)
+                        HStack(spacing: 8) {
+                            Text("\(shipped.count) shipped")
+                                .font(.caption)
+                                .bold()
+                                .foregroundStyle(.black)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(Capsule().fill(.white.opacity(0.92)))
+                            Text("\(next.count) up next")
+                                .font(.caption)
+                                .bold()
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(Capsule().fill(.white.opacity(0.18)))
                         }
-                    } else if force || !contextGeometry(current).onScreen {
-                        current.dismiss(animated: false)
-                        healed = true
-                    } else {
-                        healthyMenuOpen = true
+                        .padding(.top, 6)
                     }
+                    .padding(.horizontal, 28)
+                    .padding(.top, 38)
+                    .padding(.bottom, 32)
                 }
-                vc = next
-                depth += 1
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.black)
+                .listRowSeparator(.hidden)
+            }
+            Section {
+                ForEach(Array(shipped.enumerated()), id: \.element.0) { index, item in
+                    timelineRow(item: item, index: index, isLast: index == shipped.count - 1, done: true)
+                }
+            } header: {
+                Text("Shipped · \(shipped.count)")
+            }
+            Section {
+                ForEach(Array(next.enumerated()), id: \.element.0) { index, item in
+                    timelineRow(item: item, index: index + shipped.count,
+                                isLast: index == next.count - 1, done: false)
+                }
+            } header: {
+                Text("Next · \(next.count)")
             }
         }
-        for z in zombies {
-            if euthanize(z) { healed = true }
+        .navigationTitle("Roadmap")
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            // Kick the aurora + halo + ring + stagger on open.
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            heroAppeared = true
+            haloSpinning = true
         }
-        // A stuck dimmed tint reads exactly like the report: menu items
-        // flat gray as if disabled, with no touch-selection highlight, yet
-        // taps sometimes going through. UIKit dims the presenting window
-        // while a sheet/menu is up; a leaked presentation leaves it dimmed.
-        for w in windows where w.tintAdjustmentMode == .dimmed {
-            w.tintAdjustmentMode = .automatic
-            healed = true
-        }
-        // Began/changed recognizers that never settle: the popup transition
-        // leaves the dead menu's flex + selection pans wedged, and they
-        // swallow later menu-item touches (highlight, no fire) — first taps
-        // after close die, retries start working. The menu window is NOT
-        // the key window, so every window is walked, menu windows first.
-        // Scoped to menu machinery + the popup bar's own wedged long-press
-        // — never touch scrolls.
-        var visited = 0
-        func walk(_ view: UIView) {
-            guard visited < 12000 else { return }
-            visited += 1
-            let vn = String(describing: type(of: view))
-            for g in view.gestureRecognizers ?? [] {
-                guard g.state == .began || g.state == .changed else { continue }
-                let n = String(describing: type(of: g))
-                let menuMachinery = n.contains("Flex") || n.contains("ContextMenu") ||
-                    n.contains("Selection") || n.contains("Preview") || n.contains("Menu")
-                // Plain container pan wedged changed, on menu views only.
-                let containerPan = n == "UIPanGestureRecognizer"
-                    && (vn.contains("ContextMenu") || vn.contains("Menu"))
-                // The bar's own long-press wedged began by the transition.
-                let barPress = n.contains("LongPress") && vn.contains("PopupBar")
-                guard menuMachinery || containerPan || barPress else { continue }
-                if view is UIWindow, !healthyMenuOpen, aggressiveWindowPans,
-                   menuMachinery || containerPan {
-                    // Owner is dead (no healthy menu needs it): removal, not
-                    // toggle — toggles demonstrably don't move these private
-                    // continuous pans once wedged.
-                    view.removeGestureRecognizer(g)
-                } else {
-                    g.isEnabled = false
-                    g.isEnabled = true
-                }
-                healed = true
-            }
-            for sub in view.subviews { walk(sub) }
-        }
-        // Menu/other windows first (cheap, where zombies live), the big key
-        // window tree last so the visit budget is spent where it matters.
-        let ordered = windows.filter { !$0.isKeyWindow } + windows.filter { $0.isKeyWindow }
-        for w in ordered { walk(w) }
-        return healed
     }
 
-    /// A context-menu VC stuck mid-dismissal whose coordinator never
-    /// completes: dismiss() no-ops on it, so its view (the tiny parked box)
-    /// is ripped out and its subtree gestures detached. The presenter
-    /// re-dismiss is best-effort and skipped while the presenter itself is
-    /// mid-transition.
-    private static func euthanize(_ vc: UIViewController) -> Bool {
-        var did = false
-        if let v = vc.viewIfLoaded {
-            detachMenuGestures(in: v)
-            did = true
-            // Belt and suspenders: a dead coordinator can re-insert the
-            // view (frames keep changing between samples). Hidden + zero
-            // alpha + detached from the hierarchy = harmless either way.
-            v.isHidden = true
-            v.alpha = 0
-            if v.superview != nil { v.removeFromSuperview() }
-        }
-        if vc.presentingViewController?.transitionCoordinator == nil {
-            vc.presentingViewController?.dismiss(animated: false)
-        }
-        return did
+    // Star-dust placement: deterministic pseudo-randoms from the index so
+    // the layout survives re-renders without storing positions.
+    private func starX(_ i: Int) -> CGFloat { CGFloat((i * 137) % 340 + 10) }
+    private func starY(_ i: Int) -> CGFloat { CGFloat((i * 89) % 260 + 16) }
+    private func starSize(_ i: Int) -> CGFloat { CGFloat(2 + (i * 7) % 3) }
+    private func starPeak(_ i: Int) -> Double { 0.35 + Double((i * 13) % 50) / 100 }
+    private func starPeriod(_ i: Int) -> Double { 1.1 + Double((i * 29) % 14) / 10 }
+
+    /// Ring fills from empty on open instead of popping in full.
+    private var ringFraction: Double {
+        heroAppeared
+            ? (shipped.count + next.count == 0 ? 0
+               : Double(shipped.count) / Double(shipped.count + next.count))
+            : 0
     }
 
-    /// Detach (not toggle) the dead interaction's recognizers inside the
-    /// zombie's subtree. Plain pans only on menu/container views — scrolls
-    /// are never touched.
-    private static func detachMenuGestures(in root: UIView) {
-        var visited = 0
-        func walk(_ view: UIView) {
-            guard visited < 4000 else { return }
-            visited += 1
-            let vn = String(describing: type(of: view))
-            for g in view.gestureRecognizers ?? [] {
-                let n = String(describing: type(of: g))
-                if n.contains("Flex") || n.contains("ContextMenu") ||
-                    n.contains("Selection") || n.contains("Preview") || n.contains("Menu") ||
-                    (n == "UIPanGestureRecognizer" &&
-                     (vn.contains("ContextMenu") || vn.contains("Menu"))) {
-                    view.removeGestureRecognizer(g)
+    /// One timeline stop: a dot on a vertical rail + the card text. Rows
+    /// slide in staggered on open; shipped dots are filled, next hollow.
+    private func timelineRow(item: (String, String), index: Int, isLast: Bool, done: Bool) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(spacing: 0) {
+                Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 20))
+                    .foregroundStyle(.red)
+                    .padding(.top, 2)
+                if !isLast {
+                    Rectangle()
+                        .fill(Color.red.opacity(0.4))
+                        .frame(maxHeight: .infinity)
+                        .frame(width: 2)
+                        .padding(.vertical, 4)
                 }
             }
-            for sub in view.subviews { walk(sub) }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.0)
+                    .foregroundStyle(.white)
+                    .fontWeight(done ? .regular : .semibold)
+                Text(item.1)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.bottom, isLast ? 0 : 14)
         }
-        walk(root)
+        .listRowSeparator(.hidden)
+        .opacity(heroAppeared ? 1 : 0)
+        .offset(y: heroAppeared ? 0 : 14)
+        .animation(.spring(response: 0.45, dampingFraction: 0.8).delay(Double(index) * 0.06),
+                   value: heroAppeared)
     }
 }
 
@@ -2159,20 +2464,58 @@ struct TagEditorPopoverView: View {
     }
 }
 
-// MARK: - B2: Album Merger Sheet
+// MARK: - B2: Album Merger (pushed view + sheet wrapper)
 
-struct AlbumMergerSheet: View {
-    let sourceAlbum: LocalAlbum?
+/// The merger Form without any NavigationStack, so Settings can push it
+/// (swipe-back) while the album screen keeps presenting it as a sheet.
+struct AlbumMergerView: View {
+    var sourceAlbum: LocalAlbum? = nil
+    var showsCancelButton = false
+    var dismissAfterMerge = false
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var library = MediaLibrary.shared
 
     @State private var selectedAlbumIDs: Set<String> = []
     @State private var targetTitle: String = ""
     @State private var targetArtist: String = ""
+    /// One-tap suggested merge, set by the row button, confirmed by the
+    /// alert below (same "Are you sure?" shape as the archive/artwork
+    /// confirmations).
+    @State private var suggestedMerge: [LocalAlbum]?
+    /// Undo target, same confirm pattern. Reloaded on open + after every
+    /// merge/unmerge so the list never lies.
+    @State private var mergeRecords: [DatabaseStore.MergeRecord] = []
+    @State private var unmergingRecord: DatabaseStore.MergeRecord?
+
+    /// Fuzzy groups from the same title-fold the Settings row counts.
+    private var suggestions: [[LocalAlbum]] {
+        BackendSettingsView.suggestionGroups(in: library.albums)
+    }
 
     var body: some View {
-        NavigationStack {
-            Form {
+        Form {
+                if !mergeRecords.isEmpty {
+                    Section {
+                        ForEach(mergeRecords) { record in
+                            mergedRow(for: record)
+                        }
+                    } header: {
+                        Text("Merged")
+                    } footer: {
+                        Text("Unmerge puts every song back under its original album. Songs you retagged after the merge keep the newer tags.")
+                    }
+                }
+                if !suggestions.isEmpty {
+                    Section {
+                        ForEach(Array(suggestions.enumerated()), id: \.offset) { _, group in
+                            suggestedRow(for: group)
+                        }
+                    } header: {
+                        Text("Suggested")
+                    } footer: {
+                        Text("One tap merges the group under the first album's title and artist.")
+                    }
+                }
                 Section("Select Albums to Merge") {
                     ForEach(library.albums) { album in
                         Button {
@@ -2212,20 +2555,23 @@ struct AlbumMergerSheet: View {
             .navigationTitle("Merge Albums")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                if showsCancelButton {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Merge") {
                         let chosen = library.albums.filter { selectedAlbumIDs.contains($0.id) }
                         DatabaseStore.mergeAlbums(chosen, intoTitle: targetTitle, albumArtist: targetArtist)
+                        mergeRecords = DatabaseStore.loadMergeRecords()
                         Task {
                             await library.refresh()
-                            dismiss()
+                            if dismissAfterMerge { dismiss() }
                         }
                     }
                     .fontWeight(.semibold)
-                    .disabled(selectedAlbumIDs.count < 2 || targetTitle.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(selectedAlbumIDs.count < 2 || targetTitle.trimmingCharacters(in: .whitespaces).isEmpty || library.isScanning)
                 }
             }
             .onAppear {
@@ -2234,30 +2580,123 @@ struct AlbumMergerSheet: View {
                     targetTitle = sourceAlbum.title
                     targetArtist = sourceAlbum.artistName
                 }
+                mergeRecords = DatabaseStore.loadMergeRecords()
             }
-        }
+            .alert("Are you sure?", isPresented: Binding(
+                get: { suggestedMerge != nil },
+                set: { if !$0 { suggestedMerge = nil } }
+            )) {
+                Button("Merge", role: .destructive) {
+                    guard let group = suggestedMerge else { return }
+                    suggestedMerge = nil
+                    DatabaseStore.mergeAlbums(group,
+                                              intoTitle: group[0].title,
+                                              albumArtist: group[0].artistName)
+                    mergeRecords = DatabaseStore.loadMergeRecords()
+                    Task { await library.refresh() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(suggestedMergeMessage)
+            }
+            .alert("Unmerge?", isPresented: Binding(
+                get: { unmergingRecord != nil },
+                set: { if !$0 { unmergingRecord = nil } }
+            )) {
+                Button("Unmerge", role: .destructive) {
+                    guard let record = unmergingRecord else { return }
+                    unmergingRecord = nil
+                    DatabaseStore.unmergeAlbums(recordID: record.id)
+                    mergeRecords = DatabaseStore.loadMergeRecords()
+                    Task { await library.refresh() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(unmergeMessage)
+            }
         .preferredColorScheme(.dark)
+    }
+
+    /// One suggested fuzzy group row: titles + counts left, one-tap Merge
+    /// right (the confirm alert does the rest). Split out so the Form body
+    /// stays type-checkable.
+    private func suggestedRow(for group: [LocalAlbum]) -> some View {
+        let songTotal = group.reduce(0) { $0 + $1.tracks.count }
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(group.map(\.title).joined(separator: " + "))
+                    .foregroundStyle(.white)
+                    // Long split-album names wrap to 5 lines, … on the 5th.
+                    .lineLimit(5)
+                    .truncationMode(.tail)
+                Text("\(group.count) albums · \(songTotal) songs")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 4)
+            Button("Merge") {
+                suggestedMerge = group
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.red)
+            .controlSize(.small)
+            // Refresh is still re-grouping after a merge — tapping again
+            // in that window used to stack duplicate merges/records.
+            .disabled(library.isScanning)
+        }
+    }
+
+    /// One merged record row: what it became + where it came from, with a
+    /// one-tap Unmerge on the right. Split out to keep the Form body cheap.
+    private func mergedRow(for record: DatabaseStore.MergeRecord) -> some View {
+        let origins = Set(record.members.map { $0.previousAlbumTitle ?? "Unknown album" })
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(record.targetTitle)
+                    .foregroundStyle(.white)
+                    .lineLimit(5)
+                    .truncationMode(.tail)
+                Text("\(origins.count) album\(origins.count == 1 ? "" : "s") · \(record.members.count) songs")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 4)
+            Button("Unmerge") {
+                unmergingRecord = record
+            }
+            .buttonStyle(.bordered)
+            .tint(.red)
+            .controlSize(.small)
+        }
+    }
+
+    private var unmergeMessage: String {
+        guard let record = unmergingRecord else { return "" }
+        return "Put \(record.members.count) songs back under their original albums? Files stay where they are — only the album grouping changes."
+    }
+
+    private var suggestedMergeMessage: String {
+        guard let group = suggestedMerge else { return "" }
+        return "Merge \(group.count) albums into \"\(group[0].title)\" by \(group[0].artistName)? This rewrites their album tags."
     }
 }
 
-// MARK: - B4: Folder Hierarchy Browser (Tucked in Settings Popover)
-
-struct FolderBrowserPopoverView: View {
-    @Environment(\.dismiss) private var dismiss
+/// Sheet wrapper for the album screen's "Merge Into Another Album…" menu:
+/// NavigationStack + Cancel around the shared merger view.
+struct AlbumMergerSheet: View {
+    let sourceAlbum: LocalAlbum?
 
     var body: some View {
         NavigationStack {
-            DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { dismiss() }
-                    }
-                }
+            AlbumMergerView(sourceAlbum: sourceAlbum,
+                             showsCancelButton: true,
+                             dismissAfterMerge: true)
         }
-        .frame(idealWidth: 370, idealHeight: 540)
         .preferredColorScheme(.dark)
     }
 }
+
+// MARK: - B4: Folder Hierarchy Browser (pushed from Files & Organization)
 
 private struct DirectoryListingView: View {
     let directoryURL: URL
@@ -2646,6 +3085,12 @@ private struct TrackInfoBody: View {
 extension BackendSettingsView {
     /// Artist keyword (folded substring of the archive artist name) + era
     /// keywords (folded substring of the era name, ANY matches) + label.
+    /// `mergedAlbumTitle`: pool this target's eras with every OTHER target
+    /// sharing the title into ONE album ("16*29" = the Uzi × Carti collab
+    /// pool, both trackers). Same song on both sides dedupes to ONE winner;
+    /// each song lands on the disc matching its LEAK year (pre-2020 →
+    /// Disc 1, 2020+ → Disc 2, never-leaked → Disc 1 vault). nil = normal
+    /// (album = era name, disc 1).
     private struct DebugEraTarget {
         let artistKeyword: String
         let eraKeywords: [String]
@@ -2653,31 +3098,36 @@ extension BackendSettingsView {
         /// True = bypass the latest-version filter for this target (stage
         /// EVERY [v#] instead of only the newest + ⭐ takes).
         let allVersions: Bool
-        init(artistKeyword: String, eraKeywords: [String], label: String, allVersions: Bool = false) {
+        let mergedAlbumTitle: String?
+        init(artistKeyword: String, eraKeywords: [String], label: String, allVersions: Bool = false, mergedAlbumTitle: String? = nil) {
             self.artistKeyword = artistKeyword
             self.eraKeywords = eraKeywords
             self.label = label
             self.allVersions = allVersions
+            self.mergedAlbumTitle = mergedAlbumTitle
         }
     }
 
     private static var debugEraTargets: [DebugEraTarget] = [
-        // TEMP: everything else finished staging — only I AM MUSIC runs.
-        // Uncomment to re-stage the rest.
-        // DebugEraTarget(artistKeyword: "kanye", eraKeywords: ["yandhi"], label: "Yandhi"),
-        // DebugEraTarget(artistKeyword: "kanye", eraKeywords: ["vultures"], label: "Vultures"),
-        // DebugEraTarget(artistKeyword: "kanye", eraKeywords: ["pastel"], label: "Good Ass Job (pastel)"),
-        // DebugEraTarget(artistKeyword: "carti", eraKeywords: ["whole lotta red v1"], label: "WLR v1"),
-        // DebugEraTarget(artistKeyword: "carti", eraKeywords: ["whole lotta red v2"], label: "WLR v2"),
-        // DebugEraTarget(artistKeyword: "carti", eraKeywords: ["die lit deluxe"], label: "Die Lit Deluxe"),
-        // DebugEraTarget(artistKeyword: "carti", eraKeywords: ["trackless"], label: "WLR released FLAC trackless"),
-        DebugEraTarget(artistKeyword: "carti", eraKeywords: ["i am music"], label: "I Am Music sessions", allVersions: true),
-        // DebugEraTarget(artistKeyword: "carti", eraKeywords: ["narcissist"], label: "Narcissist v1"),
-        // DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["pink tape"], label: "Pink Tape sessions"),
-        // DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["eternal atake", "eternal awake"], label: "Eternal Atake sessions"),
-        // DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["16*29", "1629"], label: "16*29 sessions"),
-        // DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["barter 16"], label: "Barter 16 sessions"),
-        // DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["vs the world 2"], label: "LUV vs TW2 sessions"),
+        // One collab pool, two trackers: Uzi's 16*29 era + Carti's 16*29
+        // era merge into a single album; discs split by leak year.
+        DebugEraTarget(artistKeyword: "lil uzi vert", eraKeywords: ["16*29", "16 29", "1629"], label: "16*29 (Uzi side)", mergedAlbumTitle: "16*29"),
+        DebugEraTarget(artistKeyword: "playboi carti", eraKeywords: ["16*29", "16 29", "1629"], label: "16*29 (Carti side)", mergedAlbumTitle: "16*29"),
+        DebugEraTarget(artistKeyword: "kanye", eraKeywords: ["yandhi"], label: "Yandhi"),
+        DebugEraTarget(artistKeyword: "kanye", eraKeywords: ["vultures"], label: "Vultures"),
+        DebugEraTarget(artistKeyword: "kanye", eraKeywords: ["good ass job"], label: "Good Ass Job"),
+        DebugEraTarget(artistKeyword: "carti", eraKeywords: ["whole lotta red v1"], label: "WLR v1"),
+        DebugEraTarget(artistKeyword: "carti", eraKeywords: ["whole lotta red v2"], label: "WLR v2"),
+        DebugEraTarget(artistKeyword: "carti", eraKeywords: ["die lit deluxe"], label: "Die Lit Deluxe"),
+        DebugEraTarget(artistKeyword: "carti", eraKeywords: ["trackless"], label: "WLR released FLAC trackless"),
+        DebugEraTarget(artistKeyword: "carti", eraKeywords: ["i am music v1"], label: "I Am Music v1", allVersions: true),
+        DebugEraTarget(artistKeyword: "carti", eraKeywords: ["i am music v2"], label: "I Am Music v2", allVersions: true),
+        DebugEraTarget(artistKeyword: "carti", eraKeywords: ["i am music v3"], label: "I Am Music v3", allVersions: true),
+        DebugEraTarget(artistKeyword: "carti", eraKeywords: ["narcissist"], label: "Narcissist v1"),
+        DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["pink tape"], label: "Pink Tape sessions"),
+        DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["eternal atake", "eternal awake"], label: "Eternal Atake sessions"),
+        DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["barter 16"], label: "Barter 16 sessions"),
+        DebugEraTarget(artistKeyword: "uzi", eraKeywords: ["vs the world 2"], label: "LUV vs TW2 sessions"),
     ]
 
     /// TEMP DEBUG entry point (the button). Sequential per era so the
@@ -2702,6 +3152,10 @@ extension BackendSettingsView {
             }
             do {
                 let artists = try await ArtistGridAPI.shared.fetchArtists()
+                // Merged albums (16*29): accumulate every contributing
+                // era's takes across targets, then stage the pool once.
+                var mergedPools: [String: [(artist: Artist, tracks: [V3Track], cover: URL?)]] = [:]
+                var mergedOrder: [String] = []
                 for target in Self.debugEraTargets {
                     if Task.isCancelled { break }
                     debugEraStatus = "Finding \(target.label)…"
@@ -2716,6 +3170,15 @@ extension BackendSettingsView {
                         // (e.g. "kanye") can match several artist rows and
                         // restage the same songs under each — the "cycling".
                         matched = true
+                        if let merged = target.mergedAlbumTitle {
+                            if mergedPools[merged] == nil { mergedOrder.append(merged) }
+                            for group in groups {
+                                let key = "\(artist.sheetId)#\(Self.fold(group.name))"
+                                guard seen.insert(key).inserted else { continue }
+                                mergedPools[merged, default: []].append((artist, group.tracks, group.cover))
+                            }
+                            break
+                        }
                         for (gi, group) in groups.enumerated() {
                             let key = "\(artist.sheetId)#\(Self.fold(group.name))"
                             guard seen.insert(key).inserted else { continue }
@@ -2739,6 +3202,28 @@ extension BackendSettingsView {
                         break
                     }
                     if !matched { missing.append(target.label) }
+                }
+                // Flush merged pools: one album per title.
+                for title in mergedOrder {
+                    if Task.isCancelled { break }
+                    let pools = mergedPools[title] ?? []
+                    guard !pools.isEmpty else { continue }
+                    debugEraStatus = "\(title): resolving \(pools.count) eras…"
+                    let result = await Self.downloadMergedAlbum(pools: pools,
+                                                                albumTitle: title,
+                                                                alreadyHave: seenIDs)
+                    seenIDs.formUnion(result.ids)
+                    stagedCount += result.downloaded
+                    skippedCount += result.skipped
+                    if result.downloaded > 0 {
+                        var entry = "\(title) (\(result.downloaded) new"
+                        let discs = result.discCounts.sorted(by: { $0.key < $1.key })
+                            .map { "D\($0.key): \($0.value)" }.joined(separator: ", ")
+                        if !discs.isEmpty { entry += " [\(discs)]" }
+                        if result.skipped > 0 { entry += " [\(result.skipped) skipped]" }
+                        entry += ")"
+                        stagedEras.append(entry)
+                    }
                 }
             } catch {
                 debugEraStatus = "Artist list failed: \(error.localizedDescription)"
@@ -2812,18 +3297,25 @@ extension BackendSettingsView {
             }
             return out
         }
+        // The artist tag is the ACT that owns the take (tracker owner,
+        // or the "Artist" half of an "Artist - Title" row) — never the
+        // producer parenthetical from credits. Year is the session/file
+        // date (when it was made), so albums show 2018, not download day.
+        // Title drops the artist prefix + [v#] + emoji (row UI keeps raw).
         let items: [MediaItem] = ordered.compactMap { (track, index) in
             guard let url = resolved[track.stableID] else { return nil }
             return MediaItem(
                 id: "artistgrid.\(artist.sheetId).\(track.stableID)",
-                title: track.name.title,
-                artistName: track.name.credits.first ?? artist.name,
+                title: ArtistCatalogView.cleanTrackTitle(track.name.title),
+                artistName: ArtistCatalogView.trackArtistName(track, trackerArtist: artist.name),
                 albumTitle: eraName,
                 albumArtistName: artist.name,
                 duration: ArtistCatalogView.seconds(track.trackLength),
                 artworkURL: cover,
                 source: .catalogTrack(provider: "artistgrid", trackID: track.stableID, streamURL: url),
-                trackNumber: index + 1)
+                discNumber: 1,
+                trackNumber: index + 1,
+                year: ArtistCatalogView.trackYear(track))
         }
         let final = keepLatestOnly ? OfflineDownloadManager.filterLatestVersions(items) : items
         // Dupe guard: the same song shows up in several eras (and re-runs
@@ -2844,5 +3336,125 @@ extension BackendSettingsView {
         // (Single-era callers keep the default refresh via downloadBatch.)
         await OfflineDownloadManager.shared.downloadBatch(fresh, resolvedURLs: resolved, label: "\(artist.name) — \(eraName)", refreshAfter: false, keepLatestOnly: keepLatestOnly)
         return (fresh.count, skipped, ids)
+    }
+
+    /// Pooled multi-tracker album ("16*29"): takes from every contributing
+    /// era (Uzi's + Carti's) merge into ONE song pool — the same song on
+    /// both sides dedupes to a single winner via the shared version
+    /// filter — then each song lands on the disc matching its LEAK year
+    /// (pre-2020 → Disc 1, 2020+ → Disc 2, never-leaked → Disc 1 vault).
+    /// Album artist joins the contributing acts; track artists stay
+    /// per-take (see trackArtistName). Ids carry the disc so re-runs are
+    /// stable and discs never collide on disk.
+    fileprivate static func downloadMergedAlbum(pools: [(artist: Artist, tracks: [V3Track], cover: URL?)], albumTitle: String, alreadyHave: Set<String>) async -> (downloaded: Int, skipped: Int, ids: [String], discCounts: [Int: Int]) {
+        var ordered: [(artist: Artist, track: V3Track, poolIdx: Int)] = []
+        for pool in pools {
+            for track in pool.tracks where !ArtistCatalogView.isLowQuality(track.quality) && ArtistCatalogView.isRecording(track) {
+                ordered.append((pool.artist, track, ordered.count))
+            }
+        }
+        guard !ordered.isEmpty else { return (0, 0, [], [:]) }
+        let resolved: [String: URL] = await withTaskGroup(of: (String, URL?).self, returning: [String: URL].self) { group in
+            var upcoming = ordered.makeIterator()
+            for _ in 0..<4 {
+                guard let next = upcoming.next() else { break }
+                group.addTask { (next.track.stableID, await TrackLinkResolver.resolve(track: next.track)) }
+            }
+            var out: [String: URL] = [:]
+            for await (id, url) in group {
+                if Task.isCancelled { break }
+                if let url { out[id] = url }
+                if let next = upcoming.next() {
+                    group.addTask { (next.track.stableID, await TrackLinkResolver.resolve(track: next.track)) }
+                }
+            }
+            return out
+        }
+        let owners: [String] = {
+            var seen: [String] = []
+            for pool in pools where !seen.contains(pool.artist.name) { seen.append(pool.artist.name) }
+            return seen
+        }()
+        let albumArtist = owners.joined(separator: ", ")
+        let cover = pools.compactMap(\.cover).first
+        // Pool items (disc assigned after the merge) + per-take
+        // surface dates for the disc split: leak_date first (file_date
+        // is closer to a tracker-upload date), else the group's tracks
+        // carry no date at all.
+        var poolItems: [MediaItem] = []
+        var leakByID: [String: Date] = [:]
+        var fileByID: [String: Date] = [:]
+        var originByID: [String: (sheet: String, stableID: String, poolIdx: Int)] = [:]
+        for entry in ordered {
+            guard resolved[entry.track.stableID] != nil else { continue }
+            let item = MediaItem(
+                id: "artistgrid.\(entry.artist.sheetId).\(entry.track.stableID)",
+                title: ArtistCatalogView.cleanTrackTitle(entry.track.name.title),
+                artistName: ArtistCatalogView.trackArtistName(entry.track, trackerArtist: entry.artist.name),
+                albumTitle: albumTitle,
+                albumArtistName: albumArtist,
+                duration: ArtistCatalogView.seconds(entry.track.trackLength),
+                artworkURL: cover,
+                source: .catalogTrack(provider: "artistgrid", trackID: entry.track.stableID, streamURL: resolved[entry.track.stableID]!),
+                year: ArtistCatalogView.trackYear(entry.track))
+            poolItems.append(item)
+            originByID[item.id] = (entry.artist.sheetId, entry.track.stableID, entry.poolIdx)
+            if let leak = ArtistCatalogView.trackerDate(entry.track.leakDate) { leakByID[item.id] = leak }
+            if let file = ArtistCatalogView.trackerDate(entry.track.fileDate) { fileByID[item.id] = file }
+        }
+        // One winner per song across BOTH trackers, each carrying its
+        // song's earliest leak date (else earliest file/upload date).
+        let winners = OfflineDownloadManager.winnersWithSongDates(poolItems, leakForID: leakByID, fileForID: fileByID)
+        guard !winners.isEmpty else { return (0, 0, [], [:]) }
+        let cutoff = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2020, month: 1, day: 1))!
+        let ranked = winners.map { w -> (item: MediaItem, disc: Int, poolIdx: Int) in
+            let disc = (w.songDate.map { $0 < cutoff } ?? true) ? 1 : 2
+            let idx = originByID[w.item.id]?.poolIdx ?? 0
+            return (w.item, disc, idx)
+        }.sorted {
+            if $0.disc != $1.disc { return $0.disc < $1.disc }
+            return $0.poolIdx < $1.poolIdx
+        }
+        // Rebuild with disc ids + per-disc track numbers.
+        var discTrackNo: [Int: Int] = [:]
+        var final: [MediaItem] = []
+        var batchResolved: [String: URL] = [:]
+        var discCounts: [Int: Int] = [:]
+        for r in ranked {
+            discTrackNo[r.disc, default: 0] += 1
+            let n = discTrackNo[r.disc]!
+            let discPrefix = r.disc > 1 ? "d\(r.disc)." : ""
+            guard let origin = originByID[r.item.id], let url = resolved[origin.stableID] else { continue }
+            let item = MediaItem(
+                id: "artistgrid.\(origin.sheet).\(discPrefix)\(origin.stableID)",
+                title: r.item.title,
+                artistName: r.item.artistName,
+                albumTitle: albumTitle,
+                albumArtistName: albumArtist,
+                duration: r.item.duration,
+                artworkURL: r.item.artworkURL,
+                source: .catalogTrack(provider: "artistgrid", trackID: "\(discPrefix)\(origin.stableID)", streamURL: url),
+                discNumber: r.disc,
+                trackNumber: n,
+                year: r.item.year)
+            final.append(item)
+            batchResolved[item.id] = url
+            if case .catalogTrack(_, let trackID,_) = item.source { batchResolved[trackID] = url }
+            discCounts[r.disc, default: 0] += 1
+        }
+        // Dupe guard: same shape as downloadEraGroup.
+        var fresh: [MediaItem] = []
+        var skipped = 0
+        for item in final {
+            var remoteIDs = [item.id]
+            if case .catalogTrack(_, let trackID, _) = item.source { remoteIDs.append(trackID) }
+            if remoteIDs.contains(where: { alreadyHave.contains($0) }) { skipped += 1; continue }
+            if remoteIDs.contains(where: { OfflineDownloadManager.localURL(forRemoteID: $0) != nil }) { skipped += 1; continue }
+            fresh.append(item)
+        }
+        let ids = final.map(\.id)
+        guard !fresh.isEmpty else { return (0, skipped, ids, discCounts) }
+        await OfflineDownloadManager.shared.downloadBatch(fresh, resolvedURLs: batchResolved, label: "\(albumArtist) — \(albumTitle)", refreshAfter: false, keepLatestOnly: false)
+        return (fresh.count, skipped, ids, discCounts)
     }
 }

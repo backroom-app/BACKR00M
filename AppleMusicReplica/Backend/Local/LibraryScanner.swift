@@ -450,6 +450,14 @@ enum LibraryScanner {
                 year = await releaseYear(from: item)
             }
         }
+        // Garbage-date guard: tagless downloads report the FILE's creation
+        // date as their creation year (download day, e.g. 2026), and stray
+        // tags can decode to far-future years — neither is a release year.
+        // Catalog downloads carry the real year via TagOverride anyway.
+        if let y = year {
+            let thisYear = Calendar(identifier: .gregorian).component(.year, from: Date())
+            if y < 1900 || y > thisYear { year = nil }
+        }
 
         // Cache artwork to a file so domain MediaItems can carry a plain URL:
         // one shared file per (album, disc) — keyed by the disc tag when
