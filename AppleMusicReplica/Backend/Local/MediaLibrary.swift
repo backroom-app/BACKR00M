@@ -234,6 +234,21 @@ final class MediaLibrary: ObservableObject {
         return name.isEmpty ? nil : name
     }
 
+    /// Artist from the folder above the album folder (`Artist/Album/`).
+    /// Leak folders carry this structure while their files carry no tags —
+    /// without it those albums credit "Various Artists". Nil for module
+    /// tracks and for albums sitting directly in the library root.
+    nonisolated static func folderAlbumArtist(for item: MediaItem) -> String? {
+        guard let url = item.localFileURL else { return nil }
+        let albumFolder = url.deletingLastPathComponent()
+        guard albumFolder.path != DatabaseStore.folder.path else { return nil }
+        let artistFolder = albumFolder.deletingLastPathComponent()
+        guard artistFolder.path != DatabaseStore.folder.path else { return nil }
+        let name = artistFolder.lastPathComponent.trimmingCharacters(
+            in: .whitespacesAndNewlines)
+        return name.isEmpty ? nil : name
+    }
+
     nonisolated static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
         // Dedup by track id BEFORE grouping: the incremental-scan accumulator
         // seeds with the cached rows, then the progress callback appends
@@ -282,7 +297,10 @@ final class MediaLibrary: ObservableObject {
                     if !a.isEmpty && !seen.contains(a) { seen.append(a) }
                 }
                 artistName = seen.isEmpty
-                    ? "Various Artists" : seen.joined(separator: ", ")
+                    // Untagged leak folders carry no artist tags at all —
+                    // credit the Artist/Album folder instead of "Various".
+                    ? folderAlbumArtist(for: albumTracks[0]) ?? "Various Artists"
+                    : seen.joined(separator: ", ")
             }
             let sorted = albumTracks.sorted {
                 if $0.discNumber != $1.discNumber {

@@ -34,3 +34,4 @@ report in the audit skill's format to `docs/ponytail/round1/worker-N.md`.
 | 16 | Vitrine (Swift and ObjC) | `Vitrine/*.swift`, `Vitrine/*.m`, `Vitrine/*.h` |
 | 17 | LNPopupUI package | `Packages/LNPopupUI/Package.swift`, `Packages/LNPopupUI/Sources/LNPopupUI/**` |
 | 18 | ArtistGridKit, tests, UI test | `Packages/ArtistGridKit/Sources/**`, `Packages/ArtistGridKit/Tests/**`, `AppleMusicReplicaTests/*.swift`, `MenuLabUITests/*.swift` |
+| 19 | Persisted models | `Backend/Models/MusicModels.swift` |
