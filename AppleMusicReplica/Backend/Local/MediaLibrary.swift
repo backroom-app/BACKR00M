@@ -78,7 +78,7 @@ final class MediaLibrary: ObservableObject {
         let cached = DatabaseStore.cachedTracks()
         if !cached.isEmpty {
             albums = Self.group(intoAlbums: cached)
-            publishedTrackIDs = Set(cached.map(\.id))
+            publishedFingerprint = Self.fingerprint(of: cached)
         }
     }
 
@@ -94,14 +94,14 @@ final class MediaLibrary: ObservableObject {
         // flip the bar to the missing-song fallback even on no-change paths.
         defer { NotificationCenter.default.post(name: .AMRLibraryDidRefresh, object: nil) }
         let cached = DatabaseStore.cachedTracks()
-        let cachedIDs = Set(cached.map(\.id))
-        if !cached.isEmpty, cachedIDs != publishedTrackIDs || albums.isEmpty {
+        let fresh = Self.fingerprint(of: cached)
+        if !cached.isEmpty, fresh != publishedFingerprint || albums.isEmpty {
             // Grouping + the album-view artwork pass are pure; run them off
             // the main actor so a large cached library never blocks first
             // paint (the results are published back on main).
             albums = await Self.groupAndApplyAlbumArt(cached)
             LocalSearchIndex.shared.rebuild(albums: albums)
-            publishedTrackIDs = cachedIDs
+            publishedFingerprint = fresh
         }
         // warmUp(), LibraryView's .task and the scene-phase handler can all
         // ask to refresh around launch — only ONE full scan runs; the others
@@ -140,11 +140,11 @@ final class MediaLibrary: ObservableObject {
         // search index. Skip both when the folder produced the exact same
         // tracks we already show (the warm/foreground case) so identical
         // refreshes don't churn the grid or re-index.
-        let finalIDs = Set(tracks.map(\.id))
-        if finalIDs != publishedTrackIDs || albums.isEmpty {
+        let finalPrint = Self.fingerprint(of: tracks)
+        if finalPrint != publishedFingerprint || albums.isEmpty {
             albums = await Self.groupAndApplyAlbumArt(tracks)
             LocalSearchIndex.shared.rebuild(albums: albums)
-            publishedTrackIDs = finalIDs
+            publishedFingerprint = finalPrint
         }
         hasScannedOnce = true
         print("[MediaLibrary] incremental scan finished: \(tracks.count) track(s) -> \(albums.count) album(s)")
@@ -159,7 +159,7 @@ final class MediaLibrary: ObservableObject {
         let cached = DatabaseStore.cachedTracks()
         albums = await Self.groupAndApplyAlbumArt(cached)
         LocalSearchIndex.shared.rebuild(albums: albums)
-        publishedTrackIDs = Set(cached.map(\.id))
+        publishedFingerprint = Self.fingerprint(of: cached)
     }
 
     /// Album tiles and headers show the cover of the disc chosen in Settings
@@ -190,13 +190,28 @@ final class MediaLibrary: ObservableObject {
         }
     }
 
+    /// Identity + every grouping/display tag. Two snapshots with equal
+    /// fingerprints group identically, so refresh can safely skip.
+    nonisolated static func fingerprint(of tracks: [MediaItem]) -> Set<String> {
+        Set(tracks.map {
+            [$0.id, $0.title, $0.albumTitle ?? "", $0.albumArtistName ?? "",
+             $0.artistName, String(describing: $0.discNumber),
+             String(describing: $0.trackNumber),
+             String(describing: $0.duration),
+             $0.artworkURL?.absoluteString ?? ""].joined(separator: "\0")
+        })
+    }
+
     /// Whether the full incremental folder scan ran this session.
     private var hasScannedOnce = false
     /// When the last incremental scan finished (redundant-force-scan guard).
     private var lastScanFinished: Date?
-    /// Track ids currently represented by `albums`, so a refresh that finds
-    /// the same files can skip regrouping/artwork/index churn.
-    private var publishedTrackIDs: Set<String> = []
+    /// Track ids currently represented by `albums`, plus every tag the
+    /// grid shows — so a refresh that finds the same files with CHANGED
+    /// tags (merge, unmerge, retitle, trim) regroups instead of skipping on
+    /// an id-only diff. (Merges used to silently no-op: same ids, skipped
+    /// regroup, suggestion still listed.)
+    private var publishedFingerprint: Set<String> = []
 
     /// Import one or more picked/dropped audio files, folders, or .zip archives, then refresh.
     func importFiles(at urls: [URL]) async {
@@ -249,6 +264,25 @@ final class MediaLibrary: ObservableObject {
         return name.isEmpty ? nil : name
     }
 
+    /// The one grouping key. Tags usually rule — except when a tagged file
+    /// sits in a curated Artist/Album folder with a DIFFERENT name: leak
+    /// files carry junk embedded tags (song-title-as-album like "XTCY",
+    /// "download"), while the owner's own folder structure is the real
+    /// curation. Those join the folder. Files at shallower depths keep
+    /// tag-wins (no curated structure to trust). Same namespace throughout,
+    /// so tag, folder, and overridden files of one album always merge.
+    nonisolated static func groupingKey(for item: MediaItem) -> String {
+        if let tag = ArtworkStore.albumKey(for: item) {
+            if let folder = folderAlbumName(for: item),
+               folder.lowercased() != tag,
+               folderAlbumArtist(for: item) != nil {
+                return folder.lowercased()
+            }
+            return tag
+        }
+        return folderAlbumName(for: item)?.lowercased() ?? ""
+    }
+
     nonisolated static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
         // Dedup by track id BEFORE grouping: the incremental-scan accumulator
         // seeds with the cached rows, then the progress callback appends
@@ -269,16 +303,27 @@ final class MediaLibrary: ObservableObject {
         // (leaks usually carry none) fall back to their parent folder name,
         // so a folder of loose tracks groups as its own album instead of
         // one giant "Unknown Album" — same key namespace as tags, so
-        // tagged + untagged files of one album merge. Files sitting directly
+        // tagged + untagged files of one album merge. Curated-folder
+        // override (groupingKey): a tagged file sitting in an Artist/Album
+        // folder with a different name joins the folder — leak files carry
+        // junk embedded tags (song-title-as-album like "XTCY"), the folder
+        // structure is the owner's real curation. Files sitting directly
         // in the library root have no folder to name them and keep "".
-        let grouped = Dictionary(grouping: deduped) { item in
-            ArtworkStore.albumKey(for: item)
-                ?? folderAlbumName(for: item)?.lowercased() ?? ""
+        let grouped = Dictionary(grouping: deduped) {
+            Self.groupingKey(for: $0)
         }
         return grouped.values.map { albumTracks in
-            let title = albumTracks.compactMap(\.albumTitle).first
-                ?? folderAlbumName(for: albumTracks[0])
-                ?? MediaItem.unknownAlbum
+            // Title follows the same key: an overridden group shows the
+            // folder name even when its first track carries a junk tag.
+            let firstKey = Self.groupingKey(for: albumTracks[0])
+            let title: String
+            if let tag = albumTracks.compactMap(\.albumTitle).first,
+               ArtworkStore.albumKey(for: albumTracks[0]) == firstKey {
+                title = tag
+            } else {
+                title = folderAlbumName(for: albumTracks[0])
+                    ?? MediaItem.unknownAlbum
+            }
             let albumArtist = Set(albumTracks.compactMap(\.albumArtistName))
             let trackArtists = Set(albumTracks.map(\.artistName).filter { !$0.isEmpty })
             let artistName: String
@@ -323,8 +368,7 @@ final class MediaLibrary: ObservableObject {
             }
             // Id embeds the full grouping key so two artists' same-titled
             // albums stay distinct (the key carries the artist half).
-            let key = ArtworkStore.albumKey(for: albumTracks[0])
-                ?? folderAlbumName(for: albumTracks[0])?.lowercased() ?? ""
+            let key = Self.groupingKey(for: albumTracks[0])
             return LocalAlbum(
                 id: "album.\(key.isEmpty ? title.lowercased() : key)",
                 title: title,
