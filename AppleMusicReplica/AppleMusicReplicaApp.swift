@@ -69,6 +69,17 @@ struct AppleMusicReplicaApp: App {
         // idevicecrashreport on this machine. Enabled with -AMR-crash.
         amrInstallCrashHandler()
         amrInstallStallWatchdog()
+        #if DEBUG
+        // On-disk file listing for era/download diagnostics (TEMP, removed at
+        // sign-off): writes the full Documents tree — paths only, no audio —
+        // to tmp/amr-filelist.txt, the one path `devicectl device copy from`
+        // can read without transferring the library. Always-on in Debug
+        // because OTA-installed builds never carry launch arguments.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 6_000_000_000)
+            AMRFileListDump.run()
+        }
+        #endif
         // Vitrine engine self-test: -vitrineSelfTest="Artist /// Album"
         // resolves the Apple Music animated cover headlessly at launch and
         // reports to stderr (visible in `devicectl --console`). No playback,
@@ -209,3 +220,52 @@ func amrInstallCrashHandler() {
         signal(sig, handler)
     }
 }
+
+#if DEBUG
+/// TEMP diagnostic (removed at sign-off): dumps the full Documents file tree
+/// to `tmp/amr-filelist.txt` so the Mac can read an exact on-device listing
+/// via `xcrun devicectl device copy from` (appDataContainer, music.replica)
+/// without transferring any audio. The list is written after launch; the
+/// Mac reads it once the app has had a few seconds to run.
+enum AMRFileListDump {
+    static func run() {
+        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let fm = FileManager.default
+        var lines: [String] = []
+        var total = 0
+        let version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let latestSetting = UserDefaults.standard.bool(forKey: "AMRModDownloadLatestVersion")
+        lines.append("APP v\(short) build \(version) AMRModDownloadLatestVersion=\(latestSetting)")
+        let artistNames = ((try? fm.contentsOfDirectory(atPath: docs.path)) ?? []).sorted()
+        for artist in artistNames where !artist.hasPrefix(".") {
+            let aDir = docs.appendingPathComponent(artist, isDirectory: true)
+            var isDir: ObjCBool = false
+            guard fm.fileExists(atPath: aDir.path, isDirectory: &isDir), isDir.boolValue else { continue }
+            let albumNames = ((try? fm.contentsOfDirectory(atPath: aDir.path)) ?? []).sorted()
+            for album in albumNames where !album.hasPrefix(".") {
+                let alDir = aDir.appendingPathComponent(album, isDirectory: true)
+                var isDir2: ObjCBool = false
+                guard fm.fileExists(atPath: alDir.path, isDirectory: &isDir2), isDir2.boolValue else { continue }
+                let files = ((try? fm.contentsOfDirectory(atPath: alDir.path)) ?? []).sorted()
+                let audio = files.filter { !$0.hasPrefix(".") }
+                lines.append("[\(artist) / \(album)] count=\(audio.count)")
+                for f in audio { lines.append("\(artist)\t\(album)\t\(f)") }
+                total += audio.count
+            }
+        }
+        // Files directly in Documents (Library Database.json, overrides, …).
+        let docFiles = ((try? fm.contentsOfDirectory(atPath: docs.path)) ?? []).filter { !$0.hasPrefix(".") }
+        let stray = docFiles.filter { name in
+            var isDir: ObjCBool = false
+            return !(fm.fileExists(atPath: docs.appendingPathComponent(name).path, isDirectory: &isDir) && isDir.boolValue)
+        }
+        lines.append("[Documents root files]")
+        lines.append(contentsOf: stray.sorted().map { "ROOT\t" + $0 })
+        let text = "TOTAL_AUDIO_FILES=\(total)\n" + lines.joined(separator: "\n") + "\n"
+        let dest = NSTemporaryDirectory() + "amr-filelist.txt"
+        try? text.write(toFile: dest, atomically: true, encoding: .utf8)
+        FileHandle.standardError.write(Data("[AMR-FILELIST] wrote \(total) audio files to \(dest)\n".utf8))
+    }
+}
+#endif

@@ -70,6 +70,16 @@ final class MediaLibrary: ObservableObject {
         // Make the Files-app folder visible even before any music is imported
         // (see LibraryScanner.ensureVisibleFolder).
         LibraryScanner.ensureVisibleFolder()
+        // First paint must ALREADY show albums: synchronously publish the
+        // cached database snapshot (pure grouping, no tag reads, no artwork
+        // pass — the async refresh upgrades covers right after). Waiting
+        // for the first .task refresh is what made launch show an empty
+        // grid for ~1s.
+        let cached = DatabaseStore.cachedTracks()
+        if !cached.isEmpty {
+            albums = Self.group(intoAlbums: cached)
+            publishedTrackIDs = Set(cached.map(\.id))
+        }
     }
 
     /// Refresh in two phases:
@@ -79,6 +89,10 @@ final class MediaLibrary: ObservableObject {
     ///    where files may have been added): walk the folder, parsing only
     ///    new/changed files, and update albums + database.
     func refresh(forceScan: Bool = false) async {
+        // Every exit re-runs the player's missing-file check (cheap +
+        // idempotent): a refresh that drops the current track's file must
+        // flip the bar to the missing-song fallback even on no-change paths.
+        defer { NotificationCenter.default.post(name: .AMRLibraryDidRefresh, object: nil) }
         let cached = DatabaseStore.cachedTracks()
         let cachedIDs = Set(cached.map(\.id))
         if !cached.isEmpty, cachedIDs != publishedTrackIDs || albums.isEmpty {
@@ -208,6 +222,18 @@ final class MediaLibrary: ObservableObject {
 
     // MARK: - Grouping
 
+    /// Parent-folder album name for untagged tracks. Nil for module tracks
+    /// and for files sitting directly in the library root (no folder to
+    /// name them) — those keep the "Unknown Album" bucket.
+    nonisolated static func folderAlbumName(for item: MediaItem) -> String? {
+        guard let url = item.localFileURL else { return nil }
+        let parent = url.deletingLastPathComponent()
+        guard parent.path != DatabaseStore.folder.path else { return nil }
+        let name = parent.lastPathComponent.trimmingCharacters(
+            in: .whitespacesAndNewlines)
+        return name.isEmpty ? nil : name
+    }
+
     nonisolated static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
         // Dedup by track id BEFORE grouping: the incremental-scan accumulator
         // seeds with the cached rows, then the progress callback appends
@@ -224,11 +250,20 @@ final class MediaLibrary: ObservableObject {
 
         // Group by ArtworkStore.albumKey — the single canonical grouping key
         // (album title alone, trimmed + lowercased) — so the grid, cached
-        // covers, and artwork pickers always agree. Untagged tracks share the
-        // "" bucket and display as "Unknown Album".
-        let grouped = Dictionary(grouping: deduped) { ArtworkStore.albumKey(for: $0) ?? "" }
+        // covers, and artwork pickers always agree. Tracks with NO album tag
+        // (leaks usually carry none) fall back to their parent folder name,
+        // so a folder of loose tracks groups as its own album instead of
+        // one giant "Unknown Album" — same key namespace as tags, so
+        // tagged + untagged files of one album merge. Files sitting directly
+        // in the library root have no folder to name them and keep "".
+        let grouped = Dictionary(grouping: deduped) { item in
+            ArtworkStore.albumKey(for: item)
+                ?? folderAlbumName(for: item)?.lowercased() ?? ""
+        }
         return grouped.values.map { albumTracks in
-            let title = albumTracks.compactMap(\.albumTitle).first ?? MediaItem.unknownAlbum
+            let title = albumTracks.compactMap(\.albumTitle).first
+                ?? folderAlbumName(for: albumTracks[0])
+                ?? MediaItem.unknownAlbum
             let albumArtist = Set(albumTracks.compactMap(\.albumArtistName))
             let trackArtists = Set(albumTracks.map(\.artistName).filter { !$0.isEmpty })
             let artistName: String
@@ -270,7 +305,8 @@ final class MediaLibrary: ObservableObject {
             }
             // Id embeds the full grouping key so two artists' same-titled
             // albums stay distinct (the key carries the artist half).
-            let key = ArtworkStore.albumKey(for: albumTracks[0]) ?? ""
+            let key = ArtworkStore.albumKey(for: albumTracks[0])
+                ?? folderAlbumName(for: albumTracks[0])?.lowercased() ?? ""
             return LocalAlbum(
                 id: "album.\(key.isEmpty ? title.lowercased() : key)",
                 title: title,

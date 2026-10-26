@@ -417,6 +417,56 @@ final class PopupTransitionProgress: ObservableObject {
     /// to full opacity at the ¼ point. Additive chrome feature (owner 2026-10-20).
     var barFadeStartP: CGFloat = 1
 
+    /// True while a dismiss drag is being CANCELLED back to open. The art
+    /// must continue from the now-playing slot (not restart at the music
+    /// bar), and the bar/capsule glass stay hidden — they were already
+    /// hidden by the drag and must not reappear at the top on the way back.
+    var cancelOpenFlight = false
+
+    /// Set by the framework's pre-animator cancel edge. Survives a missed
+    /// announce so the bar/art still treat this flight as a cancel; cleared
+    /// at the next drag or at open rest.
+    var cancelPrepared = false
+
+    /// Shape direction used by the in-view glass. A cancelled dismiss is an
+    /// OPEN flight even if the announce has not landed yet, so it must stay
+    /// square on the way up.
+    var shapeDismissing: Bool { isDismissing && !cancelOpenFlight }
+
+    /// Called by the framework's release handler when a drag that started at
+    /// Open is released back to Open. This is the authoritative cancel edge:
+    /// it runs before the open animator, so the native driver begins at the
+    /// live art slot and the bar/capsule stay hidden for the whole return.
+    func prepareCancelOpen() {
+        let p = currentP()
+        guard p > 0.02, p < 0.995 else { return }
+        isDismissing = false
+        cancelOpenFlight = true
+        cancelPrepared = true
+        barFadeStartP = 1
+        dismissHoldingArt = false
+        hideBarChromeForFlight()
+        // ROUND 50: a cancel is an open; the strip must be square on the way
+        // back up even though it was rounded under the finger.
+        (liveContentView as? LNPopupContentView)?.ln_amrSetGlassCornerRadius(-1)
+        // The artwork stays in the Now Playing view for a cancel. Retire any
+        // overlay left from the drag so it cannot draw a second copy.
+        ArtMorphController.shared.endMorph()
+        // A cancel never reaches SharedGlassController.end(); hand the bar's
+        // sublayer transform back now so the floating tab bar can move it
+        // freely on the next scroll.
+        SharedGlassController.shared.restoreBarThrow()
+        if nativeArtHandoff == nil {
+            nativeArtHandoff = liveArtSlotFrame
+        }
+        previousP = p
+        announcedAt = CACurrentMediaTime()
+        amrLastTickTime = CACurrentMediaTime()
+        if debugLogging {
+            PopupTransitionProgress.flog("TR cancel-open prepared p=\(String(format: "%.2f", p)) art=\(String(describing: nativeArtHandoff))")
+        }
+    }
+
     /// The artwork the morph is currently carrying.
     var morphImage: UIImage?
 
@@ -610,6 +660,13 @@ final class PopupTransitionProgress: ObservableObject {
     /// back to the strong flight hold.
     var liveContentView: UIView? { contentView ?? heldContentView }
     private var previousP: CGFloat = 0
+    /// Sticky dismiss-drag corner latch. Set once the sheet is being dragged
+    /// below half from near-open, and held until the flight ends, so a jittery
+    /// delta or a paused finger cannot flip the blur crop back to square.
+    private(set) var dragCornersRounded = false
+    /// True while the blur crop is in its dismiss (rounded-top) shape, so a
+    /// cancel can restore the square crop even after the glass goes inactive.
+    private var lastBlurDismissing = false
     // ROUND 44 (jank): view reordering fires layout passes — throttled below.
     private var lastZReorderAt: CFTimeInterval = 0
     private var cachedBarArt: (frame: CGRect, image: UIImage?)?
@@ -732,10 +789,19 @@ final class PopupTransitionProgress: ObservableObject {
         let nativeArt = announcedNativeArt
         NativeMorphDriver.noteAnnounce(opening: opening, nativeArt: nativeArt, nativeGlass: nativeGlass)
         let dismissing = !opening
+        // A top-half release is a CANCELLED dismiss drag. At this moment the
+        // finger-down latch is still set (the active=NO notification posts
+        // after the transition starts), so this is the one place that can
+        // tell a cancel from a normal tap/upward open. A cancel must continue
+        // the art from the now-playing slot and keep the bar/capsule hidden.
+        let pAtAnnounce = currentP()
+        let isCancelOpen = opening && (freezeDismissingDrag || cancelPrepared) && pAtAnnounce > 0.02
         if deferred {
             isDismissing = dismissing
+            cancelOpenFlight = false
+            cancelPrepared = false
             announcedAt = CACurrentMediaTime()
-            previousP = currentP()
+            previousP = pAtAnnounce
             amrLastTickTime = CACurrentMediaTime()
             return
         }
@@ -750,6 +816,16 @@ final class PopupTransitionProgress: ObservableObject {
             if nativeArt {
                 handArtToNativeDriver()
             }
+            cancelOpenFlight = isCancelOpen
+            if !opening {
+                cancelPrepared = false
+            }
+            if isCancelOpen {
+                hideBarChromeForFlight()
+                if nativeArt, nativeArtHandoff == nil {
+                    nativeArtHandoff = liveArtSlotFrame
+                }
+            }
             previousP = currentP()
             if debugLogging {
                 PopupTransitionProgress.flog("TR announce (continuation, morph \(nativeArt ? "handed to animator" : "kept")) p=\(String(format: "%.2f", previousP))")
@@ -761,6 +837,23 @@ final class PopupTransitionProgress: ObservableObject {
                 handArtToNativeDriver()
             } else {
                 ArtMorphController.shared.endMorph()
+            }
+        }
+        cancelOpenFlight = isCancelOpen
+        if !opening {
+            cancelPrepared = false
+        }
+        if isCancelOpen {
+            // The drag already hid the bar. Never let the open announce skip
+            // the hide: without this the bar/capsule glass reappeared at the
+            // top while the sheet sprang back (owner, 2026-10-20).
+            hideBarChromeForFlight()
+            // Begin the native art at the live now-playing slot, not the bar
+            // thumb. `midFlightArtFrame` is unreliable at the seam because the
+            // content model has already been set to open; this frame was
+            // captured while the sheet was still at the release point.
+            if nativeArt, nativeArtHandoff == nil {
+                nativeArtHandoff = liveArtSlotFrame
             }
         }
         // Spike (native glass flight): the glass already rides the framework
@@ -889,10 +982,13 @@ final class PopupTransitionProgress: ObservableObject {
                 // Latch the drag direction at the finger-down edge: a drag
                 // that starts near-open is a dismiss drag (freeze it); one
                 // that starts near-dock is an open drag (live, as today).
+                // Do NOT clear on release: the cancel announce can run after
+                // the active=NO notification, and it needs this latch to tell
+                // a top-half cancel from a normal open. The next finger-down
+                // resets it, and the tick only reads it while a drag is live.
                 if active, !was {
                     self?.freezeDismissingDrag = (self?.progress ?? 1) > 0.5
-                } else if !active {
-                    self?.freezeDismissingDrag = false
+                    self?.dragCornersRounded = false
                 }
             }
         }
@@ -1153,6 +1249,28 @@ final class PopupTransitionProgress: ObservableObject {
             p = max(0, min(1, p))
             let delta = p - previousP
 
+            // ROUND 51: sticky dismiss-drag corners. Capture the state once
+            // the finger has actually taken the sheet below half, and hold it
+            // for the whole flight. Direction-based decisions flickered when
+            // the finger paused or the presentation jittered by a pixel.
+            if cancelOpenFlight {
+                dragCornersRounded = false
+            } else if interactiveDragActive {
+                if p > 0.5 { dragCornersRounded = true }
+            } else if !isDismissing {
+                dragCornersRounded = false
+            }
+
+            // ROUND 50: round the strip's top pair for the WHOLE dismiss
+            // drag. This runs before every early return below and before
+            // apply(), which can evaluate to 0 near the open boundary (the
+            // square flicker). A cancel flips `cancelOpenFlight` and hands
+            // the silhouette back to -1.
+            if dragCornersRounded,
+               let cv = liveContentView as? LNPopupContentView {
+                cv.ln_amrSetGlassCornerRadius(40)
+            }
+
             // --- Quiescent bar-art capture (frame sanity: real size, on
             // screen). Never trust mid-flight geometry.
             // CLOSED-REST ONLY (p < 0.02): while the popup is open the
@@ -1344,6 +1462,12 @@ final class PopupTransitionProgress: ObservableObject {
                let f = latestNPArtPush, f != _npArtFrame {
                 _npArtFrame = f
             }
+            // The cancel's open flight is finished; the sticky "prepared"
+            // fallback is no longer needed. Keep cancelOpenFlight for the
+            // open rest (parked bar/capsule stay hidden).
+            if cancelOpenFlight, !transitioning, isAtRest, progress > 0.98 {
+                cancelPrepared = false
+            }
             // ROUND 50: snapshot the capsule ONLY at true closed rest
             // (thumb visible, chrome restored) — the tail convergence
             // target. Mid-flight/restore live reads flicker with the
@@ -1383,9 +1507,41 @@ final class PopupTransitionProgress: ObservableObject {
             if abs(p - progress) > 0.0015 || dismissLanded {
                 progress = p
                 ArtMorphController.shared.apply(progress: p)
-                if SharedGlassController.shared.isActive {
-                    SharedGlassController.shared.apply(progress: p, dismissing: isDismissing, sheetTop: minY)
+                // Shape follows the actual motion of the sheet, not a
+                // stale direction latch: up = open/square, down =
+                // dismiss/round. This keeps a top-half cancel square on
+                // the way back even if its announce is late.
+                //
+                // While the finger is down, `freezeDismissingDrag` is the
+                // reliable latch: it was captured at drag start from the
+                // progress (near-open = dismiss drag, near-dock = open drag).
+                // Delta can be zero on the first frame, which used to leave
+                // the blur square for the whole drag.
+                let dragActive = interactiveDragActive
+                let glassDismissing: Bool
+                if dragActive {
+                    glassDismissing = dragCornersRounded && !cancelOpenFlight
+                } else {
+                    glassDismissing = delta > 0.0005 ? false : (delta < -0.0005 ? true : shapeDismissing)
                 }
+                // ROUND 50: the blur is clipped by applyShapeClip, which used
+                // to run only while the glass container was alive (i.e. after
+                // release). The finger-down drag therefore stayed square and
+                // then snapped into the glass at release. Keep applying the
+                // crop through the whole drag, and once more on the cancel
+                // tick that returns it to square.
+                if SharedGlassController.shared.isActive || glassDismissing || lastBlurDismissing || dragActive {
+                    SharedGlassController.shared.apply(progress: p, dismissing: glassDismissing, sheetTop: minY)
+                }
+                lastBlurDismissing = glassDismissing
+            }
+            // ROUND 50: keep the strip's top pair pinned to the sheet radius
+            // for the whole dismiss drag. This runs AFTER apply(), because
+            // apply's per-frame radius can briefly evaluate to 0 near the
+            // open boundary. The latch is cleared by a cancel.
+            if dragCornersRounded,
+               let cv = liveContentView as? LNPopupContentView {
+                cv.ln_amrSetGlassCornerRadius(40)
             }
             previousP = p
 
@@ -1493,7 +1649,12 @@ final class PopupTransitionProgress: ObservableObject {
                 // two opacities is how the "background blur over the music bar
                 // contents" stack is delivered.
                 var target: CGFloat = chromeVisible ? 1 : 0
-                if isDismissing {
+                if cancelOpenFlight {
+                    // A cancelled dismiss: the bar was hidden by the drag and
+                    // must stay hidden while the sheet springs back, even if a
+                    // late/wrong dismiss announce left isDismissing set.
+                    target = 0
+                } else if isDismissing {
                     if interactiveDragActive {
                         // Finger still down: the bar is not committed and must
                         // not hang at the top of the glass. It used to start
@@ -1569,7 +1730,7 @@ final class PopupTransitionProgress: ObservableObject {
                 // (owner: "0 glass" everywhere). During every flight the pane
                 // is the only glass — showing both at once reads as two
                 // separate surfaces (round 19).
-                let capsuleVisible = !artInFlight
+                let capsuleVisible = !artInFlight && !cancelOpenFlight
                 if capsuleVisible != lastCapsuleVisible || bar !== lastChromeBar {
                     lastCapsuleVisible = capsuleVisible
                     lastChromeBar = bar
@@ -1659,6 +1820,10 @@ final class PopupTransitionProgress: ObservableObject {
         // (activeThisFlight is false there). Everything else in the tick
         // still runs (glass, chrome, in-view hiding via artInFlight).
         guard !NativeMorphDriver.artActiveThisFlight else { return }
+        // Cancelled dismissal: keep the artwork in the Now Playing view. It
+        // is pinned at fullscreen and must stay pinned while the sheet
+        // springs back, not fly as a detached overlay.
+        if opening && cancelOpenFlight { return }
         let dockArt = cachedBarArt ?? barArtProvider?()
         guard let dockArt, dockArt.frame.width > 10 else {
             if debugLogging { PopupTransitionProgress.flog("TR morph skipped (no cached bar art)") }
@@ -1688,13 +1853,15 @@ final class PopupTransitionProgress: ObservableObject {
         var endFrame = dockArt.frame
         if opening {
             endFrame = npArtFrame
-            // The driver's band opens ~15% into the framework's open sweep
-            // (the strip's presentation starts moving late), so the bar is
-            // ALREADY riding when the morph begins. Start the art where it
-            // visually is — the live thumb — never at the stale dock frame
-            // (a visible backwards jump), and never at garbage geometry
-            // (lower-half + on-screen sanity, mirroring the quiescent rule).
-            if let live = barArtProvider?(),
+            if cancelOpenFlight {
+                // Cancelled dismiss: continue from the now-playing art slot,
+                // never from the docked music bar. Without this the tick
+                // fallback flew in from the bottom after a top-half release.
+                let live = startFrameOverride ?? liveArtSlotFrame
+                if live.width > 10, live.height > 10, saneRect(live) {
+                    startFrame = live
+                }
+            } else if let live = barArtProvider?(),
                live.frame.width > 10, live.frame.height > 10,
                live.frame.midY > UIScreen.main.bounds.height * 0.4,
                live.frame.maxY < UIScreen.main.bounds.height + 1 {
@@ -1713,7 +1880,7 @@ final class PopupTransitionProgress: ObservableObject {
         ArtMorphController.shared.begin(image: image,
                                         from: startFrame,
                                         to: endFrame,
-                                        startRadiusOverride: startFrame.width * (opening ? dockArtRatio : npArtRatio),
+                                        startRadiusOverride: startFrame.width * ((opening && !cancelOpenFlight) ? dockArtRatio : npArtRatio),
                                         endRadiusOverride: endFrame.width * (opening ? npArtRatio : dockArtRatio),
                                         opening: opening,
                                         startProgress: startP)
@@ -1752,12 +1919,10 @@ final class SharedGlassController {
     /// Read-only view for NativeMorphDriver (spike): window-space dock frame.
     var capsuleFrameForNative: CGRect { capsuleFrame }
 
-    /// DEBUG: live capsule read for the menu-health log (settles whether
-    /// the overlay converges to the bar's real capsule or a corrupted
-    /// in-flight reading).
-    /// DEBUG: live capsule read for the menu-health log (settles whether
-    /// the overlay converges to the bar's real capsule or a corrupted
-    /// in-flight reading).
+    /// DEBUG: live capsule read (settles whether the overlay converges
+    /// to the bar's real capsule or a corrupted in-flight reading).
+    /// DEBUG: live capsule read (settles whether the overlay converges
+    /// to the bar's real capsule or a corrupted in-flight reading).
     var liveCapsuleForDebug: CGRect { currentCapsuleFrame() }
 
     /// Last capsule measured at TRUE closed rest (thumb visible, chrome
@@ -1794,10 +1959,16 @@ final class SharedGlassController {
     /// the width must not re-expand on the way back. Reset at `begin()`.
     private var widthLatch: CGFloat = 0
 
-    /// ROUND 37: the bar's own transform as the framework left it, so the throw
-    /// can be composed on top of it and handed back untouched (see
-    /// `applyBarThrow`). Captured at `begin()`.
-    private var barBaseSublayer: CATransform3D?
+    /// ROUND 37/51: the VERTICAL DELTA this driver has added to the bar's
+    /// `sublayerTransform.m42`.
+    ///
+    /// The framework owns that property on iOS 26: it copies the floating tab
+    /// bar container's transform onto the popup bar as the tab bar collapses.
+    /// Caching the whole transform and restoring it later therefore handed
+    /// back a stale copy, while the tab bar had already moved on — the bar
+    /// then travelled twice as far (or not at all). Track only our own delta
+    /// and add/subtract it from whatever the framework currently has.
+    private var barAppliedThrow: CGFloat = 0
 
     /// The bar's own `zPosition` before `liftBar` raised it (round 38), and the
     /// value it is raised to — high enough to clear the tab-bar container, low
@@ -1899,7 +2070,7 @@ final class SharedGlassController {
             barHeight = capsuleFrame.height
         }
         widthLatch = 1
-        barBaseSublayer = nil
+        barAppliedThrow = 0
         barBaseZPosition = nil
         guard capsuleFrame.width > 10 else {
             lastBeginFailure = "capsule-width=\(capsuleFrame.width)"
@@ -2021,9 +2192,10 @@ final class SharedGlassController {
     }
 
     func apply(progress p: CGFloat, dismissing: Bool, sheetTop: CGFloat) {
-        guard let strip = PopupTransitionProgress.shared.liveContentView,
-              container != nil else { return }
-        let screen = screenRect.isEmpty ? (container?.bounds ?? UIScreen.main.bounds) : screenRect
+        guard let strip = PopupTransitionProgress.shared.liveContentView else { return }
+        let screen = screenRect.isEmpty
+            ? (container?.bounds ?? strip.window?.bounds ?? UIScreen.main.bounds)
+            : screenRect
 
         // Round 17 (owner report: "glass behaving weirdly when swiping
         // down"): the old mask lerped against an ABSTRACT capsule target —
@@ -2072,6 +2244,21 @@ final class SharedGlassController {
         let motion = min(max(openP, 0), 1)
         let shaped = motion
         let radius = GlassMorph.radius(shaped: shaped)
+
+        // ROUND 50 (owner: "when dragging down/dismissing corners should be
+        // rounded but they are square. opening should remain square.") The
+        // content strip was never clipped — applyShapeClip only masks the blur
+        // host — so the Now Playing UI kept its square corners all the way
+        // down. Feed the strip's top pair the same radius as the glass while
+        // dismissing, and hand it back (-1 = square) for open/cancel. The
+        // radius eases in over the first 2% of travel so it doesn't pop at
+        // fullscreen; the bar capsule radius takes over at the dock.
+        if let strip = strip as? LNPopupContentView {
+            let lift = min(max((1 - motion) / 0.02, 0), 1)
+            let dragPin = PopupTransitionProgress.shared.dragCornersRounded
+            strip.ln_amrSetGlassCornerRadius(dragPin ? 40 : (dismissing ? radius * lift : -1))
+        }
+
         let barBottom = top + capsuleFrame.height
         // Bottom: capsule bottom ⇄ screen bottom (opens downward as the
         // popover grows; contracts to the capsule as it shrinks).
@@ -2235,7 +2422,26 @@ final class SharedGlassController {
             // at rest, and content can never rise above the box top. A
             // quarter share of stretch keeps the dip-back feel.
             let topRide = dismissing ? (boxTop - top) + 0.25 * GlassMorph.stretch(p) : 0
-            applyBarThrow(topRide)
+            // Only a committed dismissal needs the bar's row to ride the
+            // throw. While the finger is down the bar is hidden, and a cancel
+            // is not a dismissal at all. Applying it during either left a
+            // stale `m42` on the bar that then fought the iOS 26 floating tab
+            // bar's collapse on the next scroll.
+            let committedDismiss = dismissing
+                && !PopupTransitionProgress.shared.cancelOpenFlight
+                && !PopupTransitionProgress.shared.interactiveDragActive
+            if committedDismiss {
+                // ROUND 51: the framework itself writes this property on
+                // iOS 26 (it mirrors the floating tab bar container's
+                // transform). Even a delta-composed throw fights that mirror
+                // while the tab bar is collapsing, so the throw is parked
+                // until it can be moved to a wrapper view. The bar's own
+                // layout still animates; do not touch sublayerTransform.
+                // applyBarThrow(topRide)
+            } else {
+                restoreBarThrow()
+            }
+            _ = topRide
         }
         // CONTAINMENT (owner: "the album art to be contained in the glass/blur
         // moving box"). NOT solved by growing the box upward to reach the art:
@@ -2438,11 +2644,36 @@ final class SharedGlassController {
     /// untouched in `end()`.
     func applyBarThrow(_ dy: CGFloat) {
         guard let bar = PopupTransitionProgress.shared.barViewProvider?() else { return }
-        if barBaseSublayer == nil { barBaseSublayer = bar.layer.sublayerTransform }
-        var t = barBaseSublayer ?? CATransform3DIdentity
-        t.m42 = (barBaseSublayer?.m42 ?? 0) + dy
+        var t = bar.layer.sublayerTransform
+        t.m42 -= barAppliedThrow
+        t.m42 += dy
         bar.layer.sublayerTransform = t
+        barAppliedThrow = dy
         liftBar(bar)
+    }
+
+    /// Remove only the delta this driver added, leaving the framework's
+    /// current tab-bar transform untouched.
+    ///
+    /// A cancelled dismissal never reaches `end()` (the native glass owns the
+    /// flight), so without this the bar kept the throw's `m42`. On iOS 26 the
+    /// floating tab bar then collapses/expands the bar while our stale
+    /// vertical offset rides along — the bar appears not to move or to move
+    /// twice as far. Subtracting just the delta hands vertical motion back to
+    /// the framework without handing back a stale full transform.
+    func restoreBarThrow() {
+        if barAppliedThrow != 0,
+           let bar = PopupTransitionProgress.shared.barViewProvider?() {
+            var t = bar.layer.sublayerTransform
+            t.m42 -= barAppliedThrow
+            bar.layer.sublayerTransform = t
+        }
+        barAppliedThrow = 0
+        if let z = barBaseZPosition,
+           let bar = PopupTransitionProgress.shared.barViewProvider?() {
+            bar.layer.zPosition = z
+        }
+        barBaseZPosition = nil
     }
 
     /// ROUND 38 — the bar goes over the tab bar by `zPosition`, not by view
@@ -2664,18 +2895,9 @@ final class SharedGlassController {
             cv.layer.mask = nil
         }
         contentMask = nil
-        // ROUND 37: hand the bar's own transform back exactly as the framework
-        // left it (see `applyBarThrow`).
-        if let base = barBaseSublayer {
-            PopupTransitionProgress.shared.barViewProvider?()?.layer.sublayerTransform = base
-        }
-        barBaseSublayer = nil
-        // ROUND 38: and the bar's own `zPosition`, so the parked order the
-        // framework wants is exactly what it gets back once our surface is gone.
-        if let z = barBaseZPosition {
-            PopupTransitionProgress.shared.barViewProvider?()?.layer.zPosition = z
-        }
-        barBaseZPosition = nil
+        // ROUND 37: hand the bar's own transform and zPosition back exactly
+        // as the framework left them (see `applyBarThrow`).
+        restoreBarThrow()
         // DEBUG (amrGlassOnlyDebug): put back exactly what this flight hid.
         for v in glassOnlyHidden { v.isHidden = false }
         glassOnlyHidden = []
@@ -3007,11 +3229,11 @@ struct GlassPane: View {
     /// transition the owner cited.
 
     private var morphShaped: CGFloat {
-        GlassMorph.shaped(transition.progress, dismissing: transition.isDismissing)
+        GlassMorph.shaped(transition.progress, dismissing: transition.shapeDismissing)
     }
 
     private var morphRadius: CGFloat {
-        GlassMorph.radius(transition.progress, dismissing: transition.isDismissing)
+        GlassMorph.radius(transition.progress, dismissing: transition.shapeDismissing)
     }
 
     var body: some View {
@@ -3076,7 +3298,12 @@ struct HiddenPastDismissLanding: ViewModifier {
     @ObservedObject private var transition = PopupTransitionProgress.shared
 
     func body(content: Content) -> some View {
-        content.opacity(transition.artInFlight || transition.dismissHoldingArt ? 0 : 1)
+        // A cancelled dismissal keeps the real in-view artwork: it is pinned
+        // at fullscreen and must ride the spring back with the rest of the UI.
+        // Hiding it there left a hole that read as a jump when the flight
+        // ended.
+        content.opacity((transition.artInFlight || transition.dismissHoldingArt)
+                        && !transition.cancelOpenFlight ? 0 : 1)
     }
 }
 

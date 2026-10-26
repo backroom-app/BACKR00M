@@ -44,6 +44,28 @@ enum DatabaseStore {
         var customArtworkPath: String?
     }
 
+    /// One track inside a merge: which override row it was, plus the album
+    /// identity the merge covered up — `nil` = the file's own tags showed
+    /// (no override existed), so unmerge clears back to exactly that.
+    struct MergeMember: Codable, Equatable, Sendable {
+        var key: String
+        var previousAlbumTitle: String?
+        var previousAlbumArtist: String?
+    }
+
+    /// A completed album merge. Merges already persist (they're tag
+    /// overrides in Documents, like everything else) — the record is what
+    /// makes them UNDOABLE without guessing: it remembers every member's
+    /// pre-merge identity, so Unmerge restores originals even when the
+    /// override had user edits underneath the merge.
+    struct MergeRecord: Codable, Equatable, Sendable, Identifiable {
+        var id: String
+        var targetTitle: String
+        var targetArtist: String?
+        var members: [MergeMember]
+        var createdAt: Date
+    }
+
     /// One persisted row: the parsed metadata plus the file's modification
     /// time, so unchanged files skip re-parsing.
     struct StoredEntry: Codable {
@@ -186,10 +208,16 @@ enum DatabaseStore {
         let cleanArtist = targetAlbumArtist?.trimmingCharacters(in: .whitespacesAndNewlines)
         let current = loadTagOverrides()
         var updates: [String: TagOverride?] = [:]
+        var members: [MergeMember] = []
+        members.reserveCapacity(sourceAlbums.reduce(0) { $0 + $1.tracks.count })
         for album in sourceAlbums {
             for track in album.tracks {
                 let key = overrideKey(for: track)
-                var ov = current[key] ?? TagOverride()
+                let prev = current[key]
+                members.append(MergeMember(key: key,
+                                           previousAlbumTitle: prev?.albumTitle,
+                                           previousAlbumArtist: prev?.albumArtistName))
+                var ov = prev ?? TagOverride()
                 ov.albumTitle = cleanTitle
                 if let cleanArtist, !cleanArtist.isEmpty {
                     ov.albumArtistName = cleanArtist
@@ -197,7 +225,108 @@ enum DatabaseStore {
                 updates[key] = ov
             }
         }
+        guard !updates.isEmpty else { return }
+        // No-op guard: every member already grouped under the target.
+        // Without this, tapping Merge again before the post-merge refresh
+        // lands writes a second identical record (same tags, cloned undo).
+        let alreadyThere = members.allSatisfy { member in
+            let ov = current[member.key]
+            let title = ov?.albumTitle ?? ""
+            let artist = ov?.albumArtistName ?? ""
+            return title == cleanTitle
+                && (cleanArtist?.isEmpty != false || artist == cleanArtist)
+        }
+        if alreadyThere { return }
+        // Record FIRST so a crash between the two writes still leaves an
+        // unmergeable record rather than an unrecorded merge.
+        var records = loadMergeRecords()
+        records.append(MergeRecord(id: UUID().uuidString,
+                                   targetTitle: cleanTitle,
+                                   targetArtist: (cleanArtist?.isEmpty == false) ? cleanArtist : nil,
+                                   members: members,
+                                   createdAt: Date()))
+        saveMergeRecords(records)
         setTagOverrides(updates)
+    }
+
+    /// Merge history (`Documents/Merge Groups.json`). Same durability as
+    /// the overrides file: survives launches, rescans and regeneration.
+    static var mergeGroupsURL: URL {
+        folder.appendingPathComponent("Merge Groups.json")
+    }
+
+    static func loadMergeRecords() -> [MergeRecord] {
+        guard let data = try? Data(contentsOf: mergeGroupsURL),
+              let records = try? JSONDecoder().decode([MergeRecord].self, from: data) else {
+            return []
+        }
+        return records
+    }
+
+    static func saveMergeRecords(_ records: [MergeRecord]) {
+        dbWriteLock.lock()
+        defer { dbWriteLock.unlock() }
+        if let data = try? JSONEncoder().encode(records) {
+            try? data.write(to: mergeGroupsURL, options: .atomic)
+        }
+    }
+
+    /// Trim-silence results keyed by file path (`Documents/Silence Cache.json`).
+    /// An entry is only trusted when the file's size + mtime still match —
+    /// a replaced file (same path, new bytes, e.g. AFTER a trim) fails
+    /// validation and gets rescanned, so stale silence can never stick to
+    /// new audio. Survives closing the Trim view and relaunches.
+    struct SilenceCacheEntry: Codable {
+        var headCut: Double
+        var tailCut: Double
+        var duration: Double
+        var fileSize: Int
+        var modifiedAt: Double
+    }
+
+    static var silenceCacheURL: URL {
+        folder.appendingPathComponent("Silence Cache.json")
+    }
+
+    static func loadSilenceCache() -> [String: SilenceCacheEntry] {
+        guard let data = try? Data(contentsOf: silenceCacheURL),
+              let cache = try? JSONDecoder().decode([String: SilenceCacheEntry].self, from: data) else {
+            return [:]
+        }
+        return cache
+    }
+
+    static func saveSilenceCache(_ cache: [String: SilenceCacheEntry]) {
+        dbWriteLock.lock()
+        defer { dbWriteLock.unlock() }
+        if let data = try? JSONEncoder().encode(cache) {
+            try? data.write(to: silenceCacheURL, options: .atomic)
+        }
+    }
+
+    /// Undo a merge: every member whose current album identity still equals
+    /// the merge target gets its pre-merge identity back (or a cleared
+    /// field when the file's own tags showed). Rows the user retagged AFTER
+    /// the merge no longer match the target, so they're left alone — unmerge
+    /// never stomps newer edits. Missing files simply skip.
+    static func unmergeAlbums(recordID: String) {
+        var records = loadMergeRecords()
+        guard let index = records.firstIndex(where: { $0.id == recordID }) else { return }
+        let record = records.remove(at: index)
+        saveMergeRecords(records)
+        let map = loadTagOverrides()
+        var updates: [String: TagOverride?] = [:]
+        for member in record.members {
+            guard var ov = map[member.key] else { continue }
+            guard (ov.albumTitle ?? "") == record.targetTitle else { continue }
+            if let targetArtist = record.targetArtist, !targetArtist.isEmpty {
+                guard (ov.albumArtistName ?? "") == targetArtist else { continue }
+            }
+            ov.albumTitle = member.previousAlbumTitle
+            ov.albumArtistName = member.previousAlbumArtist
+            updates[member.key] = (ov == TagOverride()) ? nil : ov
+        }
+        if !updates.isEmpty { setTagOverrides(updates) }
     }
 
     static func applyingOverride(to item: MediaItem,
@@ -662,7 +791,15 @@ final class OfflineDownloadManager: ObservableObject {
     /// Strip `[v#]` markers + emoji/pictographs from a title for *downloaded* metadata.
     /// Preview/streaming keeps the original; only the file/tags are cleaned.
     /// Pure string work — nonisolated so both actors can use it.
-    nonisolated static func sanitizedDownloadTitle(_ raw: String) -> String {
+    ///
+    /// Digit-only titles ("530 [V37]") keep their digits when `keepDigits`
+    /// is set: digits carry NO semantic weight for dedupe keys (every [v#]
+    /// has them), but for a title that is NOTHING but digits they are the
+    /// entire name. Stripping them yields "" and the raw-title fallback
+    /// then keeps the [v#] in the key, so takes never group. The dedupe
+    /// keys below always pass `keepDigits: true`; filenames/metadata keep
+    /// the old stripped form.
+    nonisolated static func sanitizedDownloadTitle(_ raw: String, keepDigits: Bool = false) -> String {
         var s = raw
         // Remove [v12], (v3), v7-style version markers.
         if let rx = try? NSRegularExpression(pattern: "(?i)\\s*[\\(\\[]\\s*v\\s*\\d+\\s*[\\)\\]]", options: []) {
@@ -678,7 +815,12 @@ final class OfflineDownloadManager: ObservableObject {
             if (0x2B00...0x2BFF).contains(sc.value) { return false }
             if (0xFE00...0xFE0F).contains(sc.value) { return false }
             if sc.value == 0x200D || sc.value == 0x20E3 { return false }
-            if sc.properties.isEmoji { return false }
+            // Digits are Emoji=Yes (keycap sequences) but must NOT vanish
+            // when they are all the name has — see `keepDigits`.
+            if sc.properties.isEmoji {
+                if keepDigits, ("0"..."9").contains(Character(sc)) { return true }
+                return false
+            }
             return true
         }
         s = String(String.UnicodeScalarView(filtered))
@@ -693,52 +835,210 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     /// Base key for version grouping: lowercased title without [v#] + emoji.
+    /// Digits survive (see `keepDigits`) so digit-only titles ("530 [V37]")
+    /// still group on their digits instead of falling back to raw + [v#].
     nonisolated static func versionBaseKey(_ title: String) -> String {
-        sanitizedDownloadTitle(title).lowercased()
+        sanitizedDownloadTitle(title, keepDigits: true).lowercased()
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     nonisolated static func versionNumber(_ title: String) -> Int {
-        if let rx = try? NSRegularExpression(pattern: "(?i)v\\s*(\\d+)", options: []),
+        // A RANGE ("We Got Love [V15-V18]") names its newest take by its
+        // END: the range spans every take in between, so the winner is the
+        // last one. Plain firstMatch would crown v15 over a solo v17.
+        let pattern = "(?i)v\\s*(\\d+)(?:\\s*[-–]\\s*[vV]?\\s*(\\d+))?"
+        if let rx = try? NSRegularExpression(pattern: pattern, options: []),
            let m = rx.firstMatch(in: title, options: [], range: NSRange(title.startIndex..., in: title)),
            m.numberOfRanges > 1,
            let r = Range(m.range(at: 1), in: title) {
-            return Int(title[r]) ?? 0
+            var best = Int(title[r]) ?? 0
+            if m.numberOfRanges > 2, let r2 = Range(m.range(at: 2), in: title) {
+                best = max(best, Int(title[r2]) ?? 0)
+            }
+            return best
         }
         return 0
     }
 
-    /// When "latest version" is on, keep only the highest [v#] per base title.
-    /// Star/trophy titles (⭐★🏆) mark the keeper take: when the same song
-    /// appears twice and one copy carries the mark, the marked one wins no
-    /// matter the [v#] — the other is skipped.
+    /// When "latest version" is on, keep only the highest [v#] take per song.
+    /// One song = titles that sanitize identically (phase 1) OR whose word
+    /// sets contain one another after stop-word removal (phase 2: "Chakra"
+    /// vs "The Chakra", "City In The Sky" vs "Sky City"). Containment
+    /// needs a shared "Artist -" prefix when both sides carry one, so
+    /// "CyHi - Unknown [..]" never eats "Valee - Unknown [..]".
+    /// Keeper marks (⭐★🏆✨🥇 + rank 🥇🥈🥉 — every emoji the trackers use
+    /// to crown a take) beat [v#]: the marked take wins outright.
+    /// 🗑️/🤖 takes are shit songs: skipped before grouping, never winners.
+    /// Sub-60s takes are snippets: a snippet only survives when its whole
+    /// group has nothing longer (unknown lengths count as keepable). Order
+    /// of the survivors follows first tracker appearance.
+    /// Takes: O(n²) worst case on groups, but n is era-sized — fine.
     static func filterLatestVersions(_ items: [MediaItem]) -> [MediaItem] {
         // Single source of truth is the Mod Settings toggle
         // ("Download newest version only"), already on by default.
         guard ModSettings.shared.downloadLatestVersion else { return items }
-        var best: [String: (item: MediaItem, ver: Int, idx: Int, marked: Bool)] = [:]
-        for (idx, it) in items.enumerated() {
-            let key = versionBaseKey(it.title)
-            let v = versionNumber(it.title)
-            let marked = hasPreferredMarker(it.title)
-            if let cur = best[key] {
-                if (marked && !cur.marked) || (marked == cur.marked && v > cur.ver) {
-                    best[key] = (it, v, idx, marked)
-                }
-            } else {
-                best[key] = (it, v, idx, marked)
-            }
-        }
-        return best.values.sorted { $0.idx < $1.idx }.map { $0.item }
+        return winnersWithSongDates(items, leakForID: [:], fileForID: [:]).map(\.item)
     }
 
-    /// Keeper-mark check: ⭐ (U+2B50), ★ (U+2605), 🏆 (U+1F3C6) in the raw
-    /// title. Checked on the RAW title — `sanitizedDownloadTitle` strips
-    /// emoji, which is exactly why the marked take otherwise loses.
+    /// Same merge + winner rules as filterLatestVersions, but each winner
+    /// also carries its song's earliest known surface date: the min LEAK
+    /// date across the merged group, else (no take leaked) the min
+    /// file/upload date. Takes with no date are ignored. Lets pooled
+    /// multi-tracker albums (16*29) split discs by leak era — a take's
+    /// file_date must never outvote another take's leak_date — without
+    /// re-implementing the matcher.
+    static func winnersWithSongDates(_ items: [MediaItem], leakForID: [String: Date], fileForID: [String: Date]) -> [(item: MediaItem, songDate: Date?)] {
+        let kept = items.filter { !isTrashTake($0.title) }
+        guard !kept.isEmpty else { return [] }
+        // Phase 1: exact groups on the sanitized key.
+        var order: [String] = []
+        var members: [String: [Int]] = [:]
+        for (idx, it) in kept.enumerated() {
+            let key = versionBaseKey(it.title)
+            if members[key] == nil { order.append(key) }
+            members[key, default: []].append(idx)
+        }
+        // Phase 2: greedy containment merge over phase-1 groups.
+        var groupKeys: [[String]] = []
+        var groupTokens: [Set<String>] = []
+        var groupPrefix: [String] = []
+        for key in order {
+            let idxs = members[key] ?? []
+            var toks = Set<String>()
+            for i in idxs { toks.formUnion(titleTokens(kept[i].title)) }
+            var prefix = ""
+            for i in idxs {
+                let p = titleArtistPrefix(kept[i].title)
+                if !p.isEmpty { prefix = p; break }
+            }
+            var placed = false
+            if !toks.isEmpty {
+                for g in groupKeys.indices {
+                    guard prefix.isEmpty || groupPrefix[g].isEmpty || groupPrefix[g] == prefix else { continue }
+                    if toks == groupTokens[g] || toks.isSubset(of: groupTokens[g]) || groupTokens[g].isSubset(of: toks) {
+                        // Single-token containment ("alien" ⊂ "space x alien")
+                        // only counts when the token is long enough to be
+                        // distinctive — "love" must never merge into
+                        // "we got love", but "alien" into "space x alien"
+                        // is exactly the rename case this exists for.
+                        let small = toks.count <= groupTokens[g].count ? toks : groupTokens[g]
+                        if small.count > 1 || (small.count == 1 && (small.first?.count ?? 0) >= 5) {
+                            groupKeys[g].append(key)
+                            groupTokens[g].formUnion(toks)
+                            if groupPrefix[g].isEmpty { groupPrefix[g] = prefix }
+                            placed = true
+                            break
+                        }
+                    }
+                }
+            }
+            if !placed {
+                groupKeys.append([key])
+                groupTokens.append(toks)
+                groupPrefix.append(prefix)
+            }
+        }
+        // Winner per merged group: marked first, then highest [v#]; a
+        // sub-60s take only wins when nothing longer survives in the group.
+        // songDate is the earliest known date across the group's takes.
+        var out: [(idx: Int, item: MediaItem, songDate: Date?)] = []
+        for keys in groupKeys {
+            var takes: [(item: MediaItem, ver: Int, marked: Bool, idx: Int)] = []
+            for key in keys {
+                for i in members[key] ?? [] {
+                    let it = kept[i]
+                    takes.append((it, versionNumber(it.title), hasPreferredMarker(it.title), i))
+                }
+            }
+            takes.sort {
+                if $0.marked != $1.marked { return $0.marked }
+                if $0.ver != $1.ver { return $0.ver > $1.ver }
+                return $0.idx < $1.idx
+            }
+            if let win = takes.first(where: { !isSnippetTake($0.item) }) ?? takes.first {
+                let leaks = takes.compactMap({ leakForID[$0.item.id] })
+                let songDate = leaks.min() ?? takes.compactMap({ fileForID[$0.item.id] }).min()
+                out.append((win.idx, win.item, songDate))
+            }
+        }
+        return out.sorted { $0.idx < $1.idx }.map { (item: $0.item, songDate: $0.songDate) }
+    }
+
+    /// Under-60s takes are snippets — with one mercy rule: an unknown
+    /// length (nil) counts as keepable, since tracker rows often omit it.
+    nonisolated static func isSnippetTake(_ item: MediaItem) -> Bool {
+        guard let d = item.duration else { return false }
+        return d < 60
+    }
+
+    /// Keeper-mark check: ⭐ (U+2B50), ★ (U+2605), 🏆 (U+1F3C6),
+    /// ✨ (U+2728), 🥇 (U+1F3C5) in the RAW title — `sanitizedDownloadTitle`
+    /// strips emoji, which is exactly why the marked take otherwise loses.
     nonisolated static func hasPreferredMarker(_ title: String) -> Bool {
         title.unicodeScalars.contains {
             $0.value == 0x2B50 || $0.value == 0x2605 || $0.value == 0x1F3C6
+                || $0.value == 0x2728 || $0.value == 0x1F3C5
         }
+    }
+
+    /// Shit-song check: 🗑️ (U+1F5D1, VS16 optional) or 🤖 (U+1F916) anywhere
+    /// in the RAW title. Checked on raw because the sanitizer strips them.
+    nonisolated static func isTrashTake(_ title: String) -> Bool {
+        title.unicodeScalars.contains {
+            $0.value == 0x1F5D1 || $0.value == 0x1F916
+        }
+    }
+
+    /// Stop words skipped by the containment matcher: scaffolding, not song
+    /// identity. NOTE: "we" is deliberately NOT here — "we got love" is
+    /// a song, and dropping "we" costs nothing either way; leaving it in
+    /// is the conservative half of the "love" ⊂ "we got love" guard.
+    nonisolated private static let matcherStopWords: Set<String> = [
+        "the", "a", "an", "of", "in", "on", "and",
+        "feat", "ft", "x", "og", "v", "vs"
+    ]
+
+    /// Containment-match tokens for a title: lowercased alphanumerics off
+    /// the grouping key, parentheticals ("(Remix)", "(The Storm)") and
+    /// stop words dropped, plurals stemmed ("chakras" → "chakra") so
+    /// renames still contain one another. Version-range residue like
+    /// "[v15-v18]" is noise, not identity — every take in a group has
+    /// different residue, so keeping it would BLOCK the merge (the We Got
+    /// Love case: "love" ⊂ "we got love" must merge but range tags
+    /// would forbid it). Single bracket tokens are dropped; multi-word
+    /// bracket content stays ("[Kanye West Collaborations]" keeps the
+    /// artist half of the prefix guard honest).
+    nonisolated static func titleTokens(_ title: String) -> Set<String> {
+        var key = versionBaseKey(title)
+        if let rx = try? NSRegularExpression(pattern: "\\([^)]*\\)", options: []) {
+            key = rx.stringByReplacingMatches(in: key, options: [], range: NSRange(key.startIndex..., in: key), withTemplate: " ")
+        }
+        // Drop single-token bracket residue: [v15-v18] → "v15v18" after
+        // the alnum filter below, which would poison every comparison.
+        // Multi-word brackets ("[Kanye West Collaborations]") survive.
+        if let rx = try? NSRegularExpression(pattern: "\\[[^\\s\\]]+\\]", options: []) {
+            key = rx.stringByReplacingMatches(in: key, options: [], range: NSRange(key.startIndex..., in: key), withTemplate: " ")
+        }
+        var out = Set<String>()
+        for rawWord in key.split(separator: " ") {
+            let letters = rawWord.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }
+            var word = String(String.UnicodeScalarView(letters))
+            guard !word.isEmpty, !matcherStopWords.contains(word) else { continue }
+            if word.count > 3, word.hasSuffix("s"), !word.hasSuffix("ss") {
+                word.removeLast()
+            }
+            out.insert(word)
+        }
+        return out
+    }
+
+    /// The "Artist" half of an "Artist - Song" title (on the grouping
+    /// key, so already lowercased); "" when the title carries no prefix.
+    /// Containment refuses to merge two DIFFERENT non-empty prefixes.
+    nonisolated static func titleArtistPrefix(_ title: String) -> String {
+        let key = versionBaseKey(title)
+        guard let range = key.range(of: " - ") else { return "" }
+        return String(key[..<range.lowerBound]).trimmingCharacters(in: .whitespaces)
     }
 
     func state(for id: String) -> JobProgress? {
@@ -1127,5 +1427,10 @@ extension Notification.Name {
     /// ContentView observes it and fires the success haptic only when the
     /// Library tab is actually visible.
     static let AMRDownloadBatchCompleted = Notification.Name("AMRDownloadBatchCompleted")
+    /// Posted by `MediaLibrary.refresh` after albums republish (or a
+    /// no-change return). The player re-runs the missing-file check so a
+    /// file deleted/archived under the current track flips the bar +
+    /// Now Playing to the missing-song fallback immediately.
+    static let AMRLibraryDidRefresh = Notification.Name("AMRLibraryDidRefresh")
 }
 

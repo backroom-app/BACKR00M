@@ -171,6 +171,7 @@ BOOL _LNCallDelegateObjectBool(UIViewController* controller, SEL selector, BOOL 
 @protocol AMRNativeMorphHook <NSObject>
 + (BOOL)isEnabled;
 + (void)setFlightDuration:(NSTimeInterval)duration;
++ (void)prepareCancelOpen;
 + (void)beginWithOpening:(BOOL)opening interactive:(BOOL)interactive;
 + (void)animate;
 + (void)finishWithCompleted:(BOOL)completed;
@@ -1552,6 +1553,21 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 		_gesturesIgnored = YES;
 		if(targetState == LNPopupPresentationStateOpen)
 		{
+			// AMR (owner bug, 2026-10-21): a drag that began at Open and is
+			// released back to Open is a CANCELLED dismiss. Tell the driver
+			// BEFORE the open animator is built so it can (a) seed the art
+			// from the live now-playing slot, not the music bar, and (b) keep
+			// the bar/capsule hidden on the way back. The later transition
+			// announce is not guaranteed on every path, so this is the
+			// authoritative cancel edge.
+			if(_stateBeforeDismissStarted == LNPopupPresentationStateOpen)
+			{
+				id<AMRNativeMorphHook> amrCancelHook = _AMRNativeMorphHook();
+				if(amrCancelHook != nil)
+				{
+					[amrCancelHook prepareCancelOpen];
+				}
+			}
 			[self openPopupAnimated:YES allowFeedbackGeneration:targetState != _stateBeforeDismissStarted forceFeedbackGenerationAtStart:resolvedStyle == LNPopupInteractionStyleSnap trollState:resolvedStyle == LNPopupInteractionStyleSnap completion:^{
 				self.popupContentView.applyScreenCorners = NO;
 				_gesturesIgnored = NO;
@@ -2337,6 +2353,17 @@ static void __LNPopupControllerDeeplyEnumerateSubviewsUsingBlock(UIView* view, v
 	// physical screen rounds the corners invisibly, which is exactly the
 	// owner-specified behavior.
 	
+	// AMR (owner, 2026-10-20): square on the way UP, round only on a
+	// committed dismissal. The close path turns screen corners on at its
+	// start; the open path used to turn them off only at completion, so a
+	// cancelled drag stayed rounded for the whole spring-back. Force square
+	// before the open transition begins.
+	self.popupContentView.applyScreenCorners = NO;
+	// ROUND 50: opening is square by definition. A previous dismissal left
+	// the strip's top pair rounded at the bar radius; hand the silhouette
+	// back before the sheet starts moving up.
+	[self.popupContentView ln_amrSetGlassCornerRadius:-1];
+
 	if(_popupControllerTargetState != LNPopupPresentationStateOpen)
 	{
 		[_containerController.view setNeedsLayout];

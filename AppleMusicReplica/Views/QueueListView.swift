@@ -98,23 +98,9 @@ struct QueueHeaderOverlay: View {
     /// ArtistGrid tracker destination for "Go to Album" on a streaming row:
     /// the linked artist plus the era to jump to once the tracker loads.
     @State private var artistGridSheet: ArtistGridDestination?
-    @State private var showTrackInfoPopover = false
     @State private var showTagEditorPopover = false
-    @State private var showSpeedPopover = false
-    @State private var showSleepPopover = false
-    /// Captured at tap time so Track Info can never open empty.
-    @State private var infoTrackItem: MediaItem?
     @State private var tagTrackItem: MediaItem?
-    @State private var trackInfoExpanded = false
 
-    /// Popover arrow → fullscreen: let the popover finish dismissing
-    /// before the cover presents, or UIKit drops it.
-    private func expandTrackInfo() {
-        showTrackInfoPopover = false
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-            trackInfoExpanded = true
-        }
-    }
     /// Local row identities for Continue Playing. The player queue can hold
     /// the same song twice, so rows can't key on item id — and keying on
     /// offset (the old code) meant reorders swapped content in place with no
@@ -226,136 +212,26 @@ struct QueueHeaderOverlay: View {
                     // the 3-dot next to the favorite star, Apple's Now Playing
                     // pattern — not on the shuffle pill. Tap opens it; items
                     // act on the PLAYING track.
-                    Menu {
-                        Button {
+                    PlayerDotMenuButton(
+                        track: currentTrack,
+                        favorited: isFav,
+                        onToggleFavorite: {
                             if let track = currentTrack {
                                 favorites.toggle(songID: track.id)
                             }
-                        } label: {
-                            Label(favorites.isFavorite(songID: currentTrack?.id ?? "")
-                                  ? "Unfavorite" : "Favorite",
-                                  systemImage: "heart")
-                        }
-                        Button {
-                            if let track = currentTrack {
-                                pendingAdd = PendingPlaylistAdd(items: [track])
-                            }
-                        } label: {
-                            Label("Add to a Playlist", systemImage: "text.badge.plus")
-                        }
-                        Button {
-                            if let local = currentAlbum {
-                                albumSheet = local
-                            } else {
-                                Task { await openArtistGridForCurrentTrack() }
-                            }
-                        } label: {
-                            Label("Go to Album", systemImage: "square.stack")
-                        }
-                        .disabled(currentAlbum == nil && !canGoToArtistGrid)
-                        Button {
-                            openArtistForCurrentTrack()
-                        } label: {
-                            Label("Go to Artist", systemImage: "music.mic")
-                        }
-                        .disabled((currentTrack?.artistName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true))
-                        // Owner instruction (#10): keep Suggest Less as a placeholder.
-                        Button { } label: {
-                            Label("Suggest Less", systemImage: "hand.thumbsdown")
-                        }
-                        .disabled(true)
-                        Button {
-                            deleteCurrentFromLibrary()
-                        } label: {
-                            Label("Remove Download", systemImage: "arrow.down.circle")
-                        }
-                        .disabled(!canDeleteCurrent)
-                        Divider()
-                        // Sliders open in arrow-anchored popovers: the menu
-                        // host draws a Slider's labels but drops its track
-                        // and thumb, so no continuous control lives in a Menu.
-                        Button {
-                            showSpeedPopover = true
-                        } label: {
-                            Label(player.playbackRate == 1.0 && player.pitchFollowsSpeed
-                                  ? "Playback Speed & Pitch"
-                                  : String(format: "Speed & Pitch (%.2g×)", player.playbackRate),
-                                  systemImage: "speedometer")
-                        }
-                        Button {
-                            showSleepPopover = true
-                        } label: {
-                            Label(player.sleepTimerMode == .off ? "Sleep Timer" : "Sleep Timer • Active",
-                                  systemImage: "moon.zzz")
-                        }
-                        Button {
-                            if let track = currentTrack {
-                                infoTrackItem = track
-                                showTrackInfoPopover = true
-                            }
-                        } label: {
-                            Label("Track Info", systemImage: "info.circle")
-                        }
-                        if canDeleteCurrent {
-                            Button {
-                                tagTrackItem = currentTrack
-                                showTagEditorPopover = true
-                            } label: {
-                                Label("Edit Tags…", systemImage: "tag")
-                            }
-                        }
-                        Divider()
-                        Button(role: .destructive) {
-                            deleteCurrentFromLibrary()
-                        } label: {
-                            Label("Delete from Library", systemImage: "trash")
-                        }
-                        .disabled(!canDeleteCurrent)
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 16.3))
-                            .foregroundStyle(.white)
-                            .frame(width: 32, height: 32)
-                            .background(Circle().fill(.white.opacity(0.15)))
-                    }
-                    // True arrow-anchored popover (forced, never fullscreen
-                    // on iPhone); drag the grabber up for fullscreen.
-                    // Item-based so it can never open empty.
-                    .background(
-                        ArrowPopover(isPresented: $showTrackInfoPopover, onExpand: { expandTrackInfo() }) {
-                            VStack(spacing: 0) {
-                                Capsule()
-                                    .fill(.white.opacity(0.35))
-                                    .frame(width: 36, height: 5)
-                                    .padding(.top, 8)
-                                    .gesture(
-                                        DragGesture(minimumDistance: 10)
-                                            .onEnded { v in
-                                                if v.translation.height < -60 { expandTrackInfo() }
-                                            }
-                                    )
-                                if let track = infoTrackItem {
-                                    TrackInfoPopoverView(track: track)
-                                }
-                            }
-                            .background(.clear)
+                        },
+                        onAddToPlaylist: { track in
+                            pendingAdd = PendingPlaylistAdd(items: [track])
+                        },
+                        onEditTags: {
+                            tagTrackItem = currentTrack
+                            showTagEditorPopover = true
                         }
                     )
-                    .background(
-                        ArrowPopover(isPresented: $showSpeedPopover) {
-                            SpeedPitchPopoverContent()
-                        }
-                    )
-                    .background(
-                        ArrowPopover(isPresented: $showSleepPopover) {
-                            SleepTimerPopoverContent()
-                        }
-                    )
-                    .fullScreenCover(isPresented: $trackInfoExpanded) {
-                        if let track = infoTrackItem {
-                            TrackInfoPopoverView(track: track)
-                        }
-                    }
+                    // MENU OVERHAUL: styled exactly like Now Playing's
+                    // DotMenuButton host; the shared component above owns the
+                    // menu contents and its Speed & Pitch / Sleep Timer /
+                    // Track Info popovers.
                     .popover(item: $tagTrackItem) { track in
                         TagEditorPopoverView(mode: .track(track))
                     }

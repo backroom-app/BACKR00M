@@ -255,6 +255,52 @@ struct DotMenuButton: UIViewRepresentable {
     }
 }
 
+/// One shared 3-dot menu for a track, used by the Now Playing header *and*
+/// the queue header. It is a thin wrapper over `DotMenuButton`, so the menu
+/// contents are never duplicated: the same UIKit menu (Favorite star, Add to
+/// Playlist, Track Info, Edit Tags) opens in both places, with Speed & Pitch
+/// and Sleep Timer arriving through `SliderMenuBuilder`/`MenuSlidersView`.
+/// Track Info presents the same item-based popover Now Playing uses.
+struct PlayerDotMenuButton: View {
+    /// Track the menu acts on. Nil disables the button.
+    let track: MediaItem?
+    /// Whether the track is favorited. Passed in by the host, which already
+    /// observes the favorites store — the shared menu keeps no state of its own.
+    var favorited: Bool = false
+    var onToggleFavorite: (() -> Void)?
+    var onAddToPlaylist: ((MediaItem) -> Void)?
+    var onEditTags: (() -> Void)?
+
+    @State private var infoTrackItem: MediaItem?
+
+    private var isLocal: Bool {
+        track?.source.isLocalFile ?? false
+    }
+
+    var body: some View {
+        DotMenuButton(
+            favorited: favorited,
+            enabled: track != nil,
+            canEditTags: isLocal,
+            onToggleFavorite: { onToggleFavorite?() },
+            onAddToPlaylist: {
+                if let track { onAddToPlaylist?(track) }
+            },
+            onTrackInfo: {
+                if let track { infoTrackItem = track }
+            },
+            onEditTags: { onEditTags?() }
+        )
+        .frame(width: 32, height: 32)
+        // Same item-based popover as Now Playing: a genuine SwiftUI popover
+        // at the view's ideal size, never openable empty.
+        .popover(item: $infoTrackItem) { track in
+            TrackInfoPopoverView(track: track)
+                .presentationCompactAdaptation(.popover)
+        }
+    }
+}
+
 enum SliderMenuBuilder {
     /// Fresh children for every presentation (called by the deferred
     /// element when the menu opens — never during a drag).

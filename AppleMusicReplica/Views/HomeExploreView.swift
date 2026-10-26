@@ -234,6 +234,14 @@ struct ArtistCatalogView: View {
     /// stableIDs whose resolve came back dead — those rows are EXCLUDED from
     /// the list entirely (the REQ's point).
     @State private var failedTrackIDs: Set<String> = []
+    /// Eras whose per-era resolve pass finished (`eraName` set). The list
+    /// shows ALL era sections instantly on tracker load — every row's true
+    /// state just isn't known yet. Sections resolve lazily: the visible
+    /// ones first (top-down), so a big tracker paints in ~2s and fills in.
+    @State private var resolvedEraNames: Set<String> = []
+    /// stableIDs currently being resolved (started, no answer yet) — rows
+    /// in this state render the spinner row instead of the gray ghost.
+    @State private var resolvingIDs: Set<String> = []
     /// True only once a resolve pass finished WITHOUT cancellation. Until
     /// then the list stays hidden: cancelled (or unstarted) rows have no
     /// URL to play, and the REQ is that nothing on screen can be unplayable.
@@ -296,26 +304,28 @@ struct ArtistCatalogView: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(30)
-            } else if checkingTotal > 0 {
-                // The pre-resolve pass (REQ: nothing unplayable on screen).
-                // "Checking links 12/45…" over the WHOLE tracker.
-                VStack(spacing: 10) {
-                    ProgressView(value: Double(checkedCount), total: Double(checkingTotal))
-                        .frame(width: 240)
-                    Text("Checking links \(checkedCount)/\(checkingTotal)…")
-                        .font(.system(size: 14))
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let response {
                 ScrollViewReader { proxy in
                     catalog(response)
                         .onAppear { scrollToEra(proxy) }
+                        .overlay(alignment: .top) {
+                            // Slim progress HUD while eras resolve in the
+                            // background — the list is live underneath.
+                            if checkingTotal > 0, !checkingComplete {
+                                HStack(spacing: 8) {
+                                    ProgressView()
+                                        .scaleEffect(0.7)
+                                    Text("Checking links \(checkedCount)/\(checkingTotal)…")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(.white.opacity(0.08)))
+                                .padding(.top, 8)
+                            }
+                        }
                 }
-                    // No unplayable row on screen: a resolve pass already
-                    // cancelled leaves rows whose URL never landed — hide the
-                    // list rather than half-serve it.
-                    .opacity(checkingComplete ? 1 : 0)
             }
         }
         .background(Color.black)
@@ -348,7 +358,7 @@ struct ArtistCatalogView: View {
                     Image(systemName: "ellipsis")
                         .circularEllipsisChrome()
                 }
-                .disabled(response == nil || !checkingComplete)
+                .disabled(response == nil)
             }
             .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
@@ -446,52 +456,86 @@ struct ArtistCatalogView: View {
         return rows
     }
 
-    /// The load-time resolve pass over the WHOLE tracker (bounded at 4
-    /// concurrent, mirrors rate-limit): fills `resolvedURLs` / dead set and
-    /// reports "Checking links i/n…". Rows that come back dead are EXCLUDED
-    /// from the list — that's the REQ's point. Never cancelled mid-flight by
-    /// anything but `onDisappear`; this is load work, not tap work.
+    /// The load-time resolve pass now works PER ERA instead of over the
+    /// whole tracker: era sections render instantly on tracker load (their
+    /// rows as gray ghosts + spinner), and each era's links resolve in the
+    /// background, top-down (visible eras first), 8 concurrent overall.
+    /// A row that comes back dead is EXCLUDED from the list — the REQ's
+    /// point. `onDisappear` still cancels the pass; re-entering resumes
+    /// over the still-unresolved eras. Kanye's 6,400-row upfront wait is
+    /// gone: the first era is playable ~seconds after the tracker lands.
     private func resolveAll(_ response: V3Response) async {
         let rows = catalogRows(response)
-        let pending = rows.filter { resolvedURLs[$0.track.stableID] == nil }
-        guard !pending.isEmpty else {
-            // Nothing left to check (an empty tracker, or a cancelled pass
-            // that had in fact finished the work): the list may show.
-            checkingComplete = true
-            checkingTotal = 0
-            checkedCount = 0
-            return
-        }
+        let names = uniqueEraNames(rows)
         checkedCount = 0
-        checkingTotal = pending.count
-        var completed = 0
-        var upcoming = pending.makeIterator()
-        await withTaskGroup(of: (String, URL?).self) { group in
-            for _ in 0..<Self.resolveConcurrency {
-                guard let row = upcoming.next() else { break }
-                group.addTask {
-                    let url = await TrackLinkResolver.resolve(track: row.track)
-                    return (row.track.stableID, url)
+        checkingTotal = rows.count
+        let stream = AsyncStream<(String, String, URL?)> { continuation in
+            Task {
+                await withTaskGroup(of: (String, String, URL?).self) { group in
+                    var inFlight = 0
+                    var queues: [String: [CatalogRow]] = [:]
+                    for name in names {
+                        queues[name] = rows.filter {
+                            $0.eraName == name
+                                && resolvedURLs[$0.track.stableID] == nil
+                                && !failedTrackIDs.contains($0.track.stableID)
+                        }
+                    }
+                    var cursor = 0
+                    func pump() {
+                        while inFlight < Self.resolveConcurrency, cursor < names.count {
+                            let name = names[cursor]
+                            guard !(queues[name]?.isEmpty ?? true) else { cursor += 1; continue }
+                            let row = queues[name]!.removeFirst()
+                            inFlight += 1
+                            group.addTask {
+                                let url = await TrackLinkResolver.resolve(track: row.track)
+                                return (name, row.track.stableID, url)
+                            }
+                        }
+                    }
+                    pump()
+                    for await (name, stableID, url) in group {
+                        if Task.isCancelled { group.cancelAll(); break }
+                        inFlight -= 1
+                        continuation.yield((name, stableID, url))
+                        if Task.isCancelled { group.cancelAll(); break }
+                        // Advance past drained eras so later ones start.
+                        while cursor < names.count, queues[names[cursor]]?.isEmpty ?? true { cursor += 1 }
+                        pump()
+                        if cursor >= names.count, inFlight == 0 { break }
+                    }
+                    continuation.finish()
                 }
             }
-            for await (stableID, url) in group {
-                if Task.isCancelled { group.cancelAll(); break }
-                if let url {
-                    resolvedURLs[stableID] = url
-                } else {
-                    failedTrackIDs.insert(stableID)
-                }
-                completed += 1
-                checkedCount = completed
-                if let next = upcoming.next() {
-                    group.addTask {
-                        let url = await TrackLinkResolver.resolve(track: next.track)
-                        return (next.track.stableID, url)
-                    }
-                }
+        }
+        var completedEraCounts: [String: Int] = [:]
+        var eraSizes: [String: Int] = [:]
+        for name in names {
+            eraSizes[name] = rows.filter {
+                $0.eraName == name
+                    && resolvedURLs[$0.track.stableID] == nil
+                    && !failedTrackIDs.contains($0.track.stableID)
+            }.count
+        }
+        var completed = 0
+        for await (name, stableID, url) in stream {
+            if Task.isCancelled { break }
+            if let url {
+                resolvedURLs[stableID] = url
+            } else {
+                failedTrackIDs.insert(stableID)
+            }
+            resolvingIDs.remove(stableID)
+            completed += 1
+            checkedCount = completed
+            completedEraCounts[name, default: 0] += 1
+            if completedEraCounts[name] == eraSizes[name] {
+                resolvedEraNames.insert(name)
             }
         }
         guard !Task.isCancelled else { return }
+        for name in names { resolvedEraNames.insert(name) }
         checkingTotal = 0
         checkedCount = 0
         checkingComplete = true
@@ -501,9 +545,10 @@ struct ArtistCatalogView: View {
     private func catalog(_ response: V3Response) -> some View {
         let needle = filter.trimmingCharacters(in: .whitespaces)
         let rows = catalogRows(response).filter { row in
-            // The REQ's point: only rows with a working link render. The
-            // dead set is stable by the time the list shows (the pass is
-            // done), so this filter is load-time, not per-tap.
+            // Lazy-resolve REQ: a dead row never renders; a row whose
+            // resolve hasn't ANSWERED yet renders as a ghost/spinner (its
+            // era section owns the pending state — see eraSection). Only
+            // positively-resolved rows play.
             guard !failedTrackIDs.contains(row.track.stableID) else { return false }
             guard !needle.isEmpty else { return true }
             return row.track.name.title.range(of: needle,
@@ -618,20 +663,72 @@ struct ArtistCatalogView: View {
                     .padding(.top, 4)
             }
             ForEach(Self.versionGroups(rows)) { group in
-                trackRow(group.latest)
+                trackRow(group.latest, pending: pendingRow(group.latest))
                 ForEach(group.older) { old in
-                    olderVersionRow(old)
+                    olderVersionRow(old, pending: pendingRow(old))
+                }
+            }
+            // The era's tail state: while its resolve pass is still in
+            // flight, a spinner row holds the section's place in the
+            // scrollat; once done, the dead count (if any) renders once.
+            if !resolvedEraNames.contains(name) {
+                eraPendingRow(rows: rows)
+            } else {
+                let dead = rows.filter { failedTrackIDs.contains($0.track.stableID) }.count
+                if dead > 0 {
+                    Text("\(dead) unavailable \(dead == 1 ? "track" : "tracks") hidden")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.vertical, 8)
                 }
             }
         }
+        .onAppear { markResolving(rows: rows) }
+    }
+
+    /// A row whose link hasn't resolved yet: spinner (started) or gray
+    /// ghost (queued behind earlier eras). Non-tappable — `play` needs a
+    /// URL. Identity stays the row's, so the swap to the live row is
+    /// in place, no jump.
+    private func pendingRow(_ row: CatalogRow) -> Bool {
+        resolvedURLs[row.track.stableID] == nil
+            && !failedTrackIDs.contains(row.track.stableID)
+    }
+
+    /// Mark an era's rows resolving when its section first appears, so
+    /// queued rows render ghosts (not spinners) until their resolve task
+    /// actually starts. Idempotent — the resolve pass owns the sets.
+    private func markResolving(rows: [CatalogRow]) {
+        for row in rows where resolvedURLs[row.track.stableID] == nil
+            && !failedTrackIDs.contains(row.track.stableID) {
+            resolvingIDs.insert(row.track.stableID)
+        }
+    }
+
+    @ViewBuilder
+    private func eraPendingRow(rows: [CatalogRow]) -> some View {
+        let done = rows.filter { resolvedURLs[$0.track.stableID] != nil }.count
+        HStack(spacing: 10) {
+            ProgressView()
+                .scaleEffect(0.7)
+            Text("Checking \(done)/\(rows.count)…")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding(.vertical, 10)
     }
 
     /// An older take under its latest: same row geometry, number included
     /// and grayed like the latest row's number (owner: no indent). Only the
     /// title differs (gray instead of white).
-    private func olderVersionRow(_ row: CatalogRow) -> some View {
+    private func olderVersionRow(_ row: CatalogRow, pending: Bool = false) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 13) {
+                if pending {
+                    pendingRowBody(row, gray: true)
+                } else {
                 Button {
                     play(row)
                 } label: {
@@ -674,6 +771,7 @@ struct ArtistCatalogView: View {
                         ? "Deselect \(row.track.name.title)"
                         : "Select \(row.track.name.title) for download")
                 }
+                }
             }
             .padding(.top, 15.21)
             .padding(.bottom, 15.43667)
@@ -700,6 +798,36 @@ struct ArtistCatalogView: View {
                 Label("Download Offline", systemImage: "arrow.down.circle")
             }
         }
+    }
+
+    /// Ghost row for an unresolved link: same geometry as the live rows
+    /// (number, title, tokens, divider, pads) so the swap-in doesn't move
+    /// layout. Queued rows render the title dimmed; rows whose resolve
+    /// task started get the spinner. Never tappable — guarded at the
+    /// call site by `pending`.
+    @ViewBuilder
+    private func pendingRowBody(_ row: CatalogRow, gray: Bool) -> some View {
+        HStack(spacing: 13) {
+            Text("\(row.indexInEra + 1)")
+                .font(.system(size: 16))
+                .foregroundStyle(Palette.trackNumber)
+                .frame(minWidth: 14, alignment: .center)
+            if resolvingIDs.contains(row.track.stableID) {
+                ProgressView()
+                    .scaleEffect(0.7)
+                    .frame(width: 20, height: 20)
+            }
+            Text(row.track.name.title)
+                .font(.system(size: 17))
+                .foregroundStyle(gray ? Palette.trackNumber : .white.opacity(0.45))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(Self.displayTokens(row.track).joined(separator: " · "))
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .contentShape(Rectangle())
     }
 
     /// Era descriptions by name, so the section can render its text without
@@ -828,9 +956,12 @@ struct ArtistCatalogView: View {
     /// (title column starts at 51pt), 17pt white single-line title, 1pt
     /// divider inset to the title column, 15.21/15.43667 vertical pads so
     /// the 52pt pitch matches the traced album rows exactly.
-    private func trackRow(_ row: CatalogRow) -> some View {
+    private func trackRow(_ row: CatalogRow, pending: Bool = false) -> some View {
         return VStack(spacing: 0) {
             HStack(spacing: 13) {
+                if pending {
+                    pendingRowBody(row, gray: false)
+                } else {
                 Button {
                     play(row)
                 } label: {
@@ -876,6 +1007,7 @@ struct ArtistCatalogView: View {
                     .accessibilityLabel(selectedIDs.contains(row.id)
                         ? "Deselect \(row.track.name.title)"
                         : "Select \(row.track.name.title) for download")
+                }
                 }
             }
             .padding(.top, 15.21)
@@ -1015,13 +1147,83 @@ struct ArtistCatalogView: View {
         }
     }
 
+    /// The artist for a tracker row: the "Artist" half of an "Artist -
+    /// Title" row (the trackers file other acts' songs under each era —
+    /// e.g. Carti's 16*29 lists "Lil Uzi Vert - No Mercy* [V1]"), else
+    /// the tracker owner. `credits` is NOT the artist — its first entry is
+    /// usually the producer ("(prod. Pi'erre Bourne)") or a feature tag.
+    static func trackArtistName(_ track: V3Track, trackerArtist: String) -> String {
+        let raw = track.name.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let r = raw.range(of: " - ") {
+            let prefix = raw[..<r.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+            let rest = raw[r.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+            if !prefix.isEmpty, !rest.isEmpty { return String(prefix) }
+        }
+        return trackerArtist
+    }
+
+    /// Download/playback title: the "Artist - " prefix (see
+    /// trackArtistName — it lives in the artist tag now) plus [v#] markers
+    /// and emoji, via the shared sanitizer. Row UI keeps the raw title;
+    /// only items (player, files) use this.
+    static func cleanTrackTitle(_ title: String) -> String {
+        var t = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let r = t.range(of: " - ") {
+            let prefix = t[..<r.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+            let rest = t[r.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+            if !prefix.isEmpty, !rest.isEmpty { t = String(rest) }
+        }
+        return OfflineDownloadManager.sanitizedDownloadTitle(t)
+    }
+
+    /// Tracker dates look like "Jan 3, 2018", "Dec 6, 2017(Carti)Jan 3,
+    /// 2018(Uzi)", "Jan 3-4, 2018", "2018", "??? ??, 2018" — the
+    /// first parseable full date wins, else a bare year means Jan 1 of
+    /// that year, else nil.
+    static func trackerDate(_ s: String?) -> Date? {
+        guard let s, !s.isEmpty else { return nil }
+        let cal = Calendar(identifier: .gregorian)
+        if let rx = try? NSRegularExpression(pattern: "(?i)\\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+(\\d{1,2}),?\\s+(\\d{4})"),
+           let m = rx.firstMatch(in: s, options: [], range: NSRange(s.startIndex..., in: s)),
+           m.numberOfRanges == 4,
+           let mr = Range(m.range(at: 1), in: s),
+           let dr = Range(m.range(at: 2), in: s),
+           let yr = Range(m.range(at: 3), in: s) {
+            let months = ["jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+                           "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12]
+            if let month = months[String(String(s[mr]).lowercased().prefix(3))],
+               let day = Int(s[dr]), let year = Int(s[yr]),
+               let date = cal.date(from: DateComponents(year: year, month: month, day: day)) {
+                return date
+            }
+        }
+        if let rx = try? NSRegularExpression(pattern: "\\b(19|20)\\d{2}\\b"),
+           let m = rx.firstMatch(in: s, options: [], range: NSRange(s.startIndex..., in: s)),
+           let r = Range(m.range(at: 0), in: s),
+           let year = Int(s[r]) {
+            return cal.date(from: DateComponents(year: year, month: 1, day: 1))
+        }
+        return nil
+    }
+
+    /// Release year for a tracker row: leak_date first (when it surfaced
+    /// — the date fans actually mean by a leak's "year"), file_date as
+    /// fallback. file_date is closer to a tracker-upload date, not the
+    /// recording date. Raw leak files carry no year tags, so without this
+    /// the scanner falls back to the file's creation date (download day).
+    static func trackYear(_ track: V3Track) -> Int? {
+        let d = trackerDate(track.leakDate) ?? trackerDate(track.fileDate)
+        guard let d else { return nil }
+        return Calendar(identifier: .gregorian).component(.year, from: d)
+    }
+
     /// The tracker row as a player item. Artwork = the row's era cover
     /// (REQ 8), threaded through CatalogRow at row construction.
     private func makeItem(_ row: CatalogRow, url: URL) -> MediaItem {
         MediaItem(
             id: "artistgrid.\(artist.sheetId).\(row.track.stableID)",
-            title: row.track.name.title,
-            artistName: row.track.name.credits.first ?? artist.name,
+            title: Self.cleanTrackTitle(row.track.name.title),
+            artistName: Self.trackArtistName(row.track, trackerArtist: artist.name),
             albumTitle: row.eraName,
             albumArtistName: artist.name,
             duration: Self.seconds(row.track.trackLength),
@@ -1029,7 +1231,8 @@ struct ArtistCatalogView: View {
             source: .catalogTrack(provider: "artistgrid",
                                   trackID: row.track.stableID,
                                   streamURL: url),
-            trackNumber: row.indexInEra + 1)
+            trackNumber: row.indexInEra + 1,
+            year: Self.trackYear(row.track))
     }
 }
 

@@ -238,13 +238,21 @@ struct LibraryArtistsView: View {
 /// LocalAlbumView the grid does.
 struct LibraryAlbumsView: View {
     @ObservedObject private var library = MediaLibrary.shared
+    @ObservedObject private var mod = ModSettings.shared
     @Namespace private var zoomNS
 
+    /// Albums grid density from Settings (2, 3 or 4 columns) — the same
+    /// setting Library's Recently Added grid reads. Was hardcoded 2.
+    private var gridColumnCount: Int { [2, 3, 4].contains(mod.libraryGridColumns) ? mod.libraryGridColumns : 2 }
     private var gridColumns: [GridItem] {
-        [
-            GridItem(.fixed(169), spacing: 12, alignment: .leading),
-            GridItem(.fixed(169), spacing: 12, alignment: .leading),
-        ]
+        Array(
+            repeating: GridItem(.flexible(), spacing: 12, alignment: .leading),
+            count: gridColumnCount
+        )
+    }
+    private var cellWidth: CGFloat {
+        let screen = UIScreen.main.bounds.width
+        return (screen - 40.0 - 12.0 * CGFloat(gridColumnCount - 1)) / CGFloat(gridColumnCount)
     }
 
     var body: some View {
@@ -262,7 +270,7 @@ struct LibraryAlbumsView: View {
                                 LocalAlbumView(album: album)
                                     .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
                             } label: {
-                                LibraryAlbumCell(album: album)
+                                LibraryAlbumCell(album: album, width: cellWidth, showLabels: gridColumnCount != 4)
                                     .matchedTransitionSource(id: album.id, in: zoomNS)
                             }
                             .buttonStyle(.plain)
@@ -284,29 +292,40 @@ struct LibraryAlbumsView: View {
 /// + artist below) extracted so both grids share it.
 struct LibraryAlbumCell: View {
     let album: LocalAlbum
+    /// Tile width (flexible grid) + whether names show (4 columns = art
+    /// only). Defaults preserve the old fixed 169pt two-column tile.
+    var width: CGFloat = 169
+    var showLabels: Bool = true
 
     var body: some View {
+        // Names scale with the tile (baseline 13pt at the 169pt tile).
+        let labelScale = width / 169.0
         VStack(alignment: .leading, spacing: 6) {
-            ArtworkView(url: album.artworkURL, size: 169, cornerRadius: 8)
-            // Album name/artist VStack in an HStack with the trailing
-            // download icon (Library is where download lives — not the
-            // album screen). Three states live in AlbumDownloadIcon.
-            HStack(alignment: .top, spacing: 6) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(album.title)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Text(album.artistName)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+            ArtworkView(url: album.artworkURL, size: width, cornerRadius: width * 0.04 + 1)
+            if showLabels {
+                // Album name/artist VStack in an HStack with the trailing
+                // download icon (Library is where download lives — not the
+                // album screen). Three states live in AlbumDownloadIcon.
+                HStack(alignment: .top, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(album.title)
+                            .font(.system(size: 13 * labelScale, weight: .medium))
+                            .foregroundStyle(.white)
+                            // Titles wrap instead of cutting off: up to 5
+                            // lines, tail-truncated with … on the 5th.
+                            .lineLimit(5)
+                            .truncationMode(.tail)
+                        Text(album.artistName)
+                            .font(.system(size: 12 * labelScale))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    AlbumDownloadIcon(tracks: album.tracks, label: album.title)
                 }
-                Spacer(minLength: 0)
-                AlbumDownloadIcon(tracks: album.tracks, label: album.title)
             }
         }
-        .frame(width: 169, alignment: .leading)
+        .frame(width: width, alignment: .leading)
         .padding(.bottom, 12)
     }
 }
