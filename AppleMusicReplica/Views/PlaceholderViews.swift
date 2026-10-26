@@ -71,6 +71,7 @@ struct LibraryView: View {
     @StateObject private var library = MediaLibrary.shared
     @ObservedObject private var mod = ModSettings.shared
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.verticalSizeClass) private var vSize
     // ALBUM MENU: the grid cells get Apple's long-press album menu (play /
     // play next / play last / shuffle / playlist / share), so the view needs
     // the live player and the same deferred playlist-add sheet SearchView
@@ -342,25 +343,30 @@ struct LibraryView: View {
         .padding(.horizontal, 32)
     }
 
-    /// Albums grid density from Settings (2, 3 or 4 columns). Cell width is
-    /// derived from the screen width so tiles exactly fill the grid.
+    /// Albums grid density from Settings (2, 3 or 4 columns). Landscape
+    /// (compact height) doubles it (cap 6). Labels follow tile size:
+    /// landscape 4-wide tiles are ~190pt and keep names, portrait 4-wide
+    /// are ~78pt art-only.
     private var gridColumnCount: Int { [2, 3, 4].contains(mod.libraryGridColumns) ? mod.libraryGridColumns : 2 }
+    private var effectiveColumnCount: Int {
+        vSize == .compact ? min(gridColumnCount * 2, 6) : gridColumnCount
+    }
     private var gridColumns: [GridItem] {
         Array(
             repeating: GridItem(.flexible(), spacing: 12, alignment: .leading),
-            count: gridColumnCount
+            count: effectiveColumnCount
         )
     }
     private var albumCellWidth: CGFloat {
         let screen = UIScreen.main.bounds.width
-        return (screen - 40.0 - 12.0 * CGFloat(gridColumnCount - 1)) / CGFloat(gridColumnCount)
+        return (screen - 40.0 - 12.0 * CGFloat(effectiveColumnCount - 1)) / CGFloat(effectiveColumnCount)
     }
 
     private func albumCell(_ album: LocalAlbum) -> some View {
         // 4 columns: covers only. 2/3 columns: names scaled proportionately
         // to the cell (baseline 13pt at the old 169pt tile).
         let cell = albumCellWidth
-        let showLabels = gridColumnCount != 4
+        let showLabels = cell >= 110
         let labelScale = cell / 169.0
         return VStack(alignment: .leading, spacing: 0) {
             // Grid tile: Apple's traced corner is +1pt rounder than the

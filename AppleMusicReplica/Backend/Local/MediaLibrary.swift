@@ -70,6 +70,9 @@ final class MediaLibrary: ObservableObject {
         // Make the Files-app folder visible even before any music is imported
         // (see LibraryScanner.ensureVisibleFolder).
         LibraryScanner.ensureVisibleFolder()
+        // Strip filename `NN -` debris from cached titles before anything
+        // groups (idempotent; persists only on change).
+        DatabaseStore.migrateTrackNumberPrefixes()
         // First paint must ALREADY show albums: synchronously publish the
         // cached database snapshot (pure grouping, no tag reads, no artwork
         // pass — the async refresh upgrades covers right after). Waiting

@@ -9,7 +9,9 @@ import Foundation
 struct MediaItem: Identifiable, Hashable, Sendable, Codable {
     /// Stable identifier: "local.<path>", "module.<moduleID>:<trackID>".
     let id: String
-    let title: String
+    /// Mutable only for the launch migration that strips filename `NN -`
+    /// debris (parsed rows are otherwise built once by the scanner).
+    var title: String
     let artistName: String
     let albumTitle: String?
     let albumArtistName: String?

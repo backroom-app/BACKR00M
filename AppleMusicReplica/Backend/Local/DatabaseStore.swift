@@ -433,6 +433,28 @@ enum DatabaseStore {
     /// mirrorLock/overridesLock — and never held across an await.
     fileprivate static let dbWriteLock = NSLock()
 
+    /// Idempotent filename-debris cleanup: drops leading `NN -` track
+    /// prefixes from cached titles when no track-number tag vouches for
+    /// them (same rule as the scanner's fresh-parse path). Runs at every
+    /// launch; rewrites the database only when a title actually changes.
+    static func migrateTrackNumberPrefixes() {
+        var entries = loadEntries()
+        var changed = false
+        for (key, entry) in entries where entry.item.trackNumber == nil {
+            let clean = LibraryScanner.stripTrackNumberPrefix(entry.item.title,
+                                                              trackNumber: nil)
+            if clean != entry.item.title {
+                var item = entry.item
+                item.title = clean
+                entries[key] = StoredEntry(modified: entry.modified,
+                                           item: item,
+                                           version: entry.version)
+                changed = true
+            }
+        }
+        if changed { persist(entries: entries) }
+    }
+
     /// Synchronously returns every track currently in the database — used at
     /// launch so the library shows up before the background scan finishes.
     static func cachedTracks() -> [MediaItem] {
