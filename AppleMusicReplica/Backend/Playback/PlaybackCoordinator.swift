@@ -62,6 +62,14 @@ final class PlaybackCoordinator: ObservableObject {
     /// end-observer firing mid-swap) aborts instead of clobbering the engine
     /// — the old "swipe near the end skips two songs" double-advance.
     private var playGeneration = 0
+    /// The crossfade tick's OWN generation + in-flight flag — never the
+    /// shared playGeneration. The tick used to bump the user-play counter,
+    /// so a tap in the last five seconds failed its generation check and
+    /// was silently dropped; and every 0.2s tick superseded the previous
+    /// resolve, bursting requests for stream tracks. A user play() bumps
+    /// overlapGeneration to cancel a pending overlap resolve.
+    private var overlapGeneration = 0
+    private var overlapResolving = false
     /// The item the end-observer belongs to. A track end only advances when
     /// its item is still the current one — a swapped-away engine reaching
     /// its end afterwards is ignored instead of advancing twice.
@@ -302,6 +310,7 @@ final class PlaybackCoordinator: ObservableObject {
     func play(_ track: MediaItem, queue newQueue: [MediaItem]? = nil,
               startAt: TimeInterval = 0) async throws {
         playGeneration += 1
+        overlapGeneration += 1 // a tap cancels a pending overlap resolve
         let myGen = playGeneration
         if let newQueue {
             queue = newQueue
@@ -492,13 +501,16 @@ final class PlaybackCoordinator: ObservableObject {
         let window = min(5.0, max(1.5, duration - 1.0))
         let remaining = duration - currentTime
         guard remaining <= window, remaining > 0.3 else { return }
+        guard !overlapResolving else { return }
         let target = queue[idx]
-        playGeneration += 1
-        let gen = playGeneration
+        overlapGeneration += 1
+        let gen = overlapGeneration
+        overlapResolving = true
         Task {
+            defer { overlapResolving = false }
             do {
                 let url = try await playbackURL(for: target)
-                guard gen == playGeneration, overlap == nil, avPlayer != nil else { return }
+                guard gen == overlapGeneration, overlap == nil, avPlayer != nil else { return }
                 try beginOverlap(track: target, index: idx, url: url, window: window, consumePeek: true)
             } catch {
                 // Resolve/build failed: don't retry every tick — the natural
@@ -793,7 +805,17 @@ final class PlaybackCoordinator: ObservableObject {
         }
         scrobbles.playbackEnded(completed: false)
         let oldPosition = queuePosition
-        let target = (queuePosition - 1 + queue.count) % queue.count
+        // Wrap only with repeat-all (matches previewPrevious): on track 1
+        // with repeat off, Previous restarts the track — never jumps to
+        // the tail of the queue.
+        let target: Int
+        if queuePosition > 0 {
+            target = queuePosition - 1
+        } else if repeatMode == .all, !queue.isEmpty {
+            target = queue.count - 1
+        } else {
+            target = 0
+        }
         queuePosition = target
         // Same failure rollback as advance(): position must never run ahead
         // of the loaded track.
@@ -816,7 +838,10 @@ final class PlaybackCoordinator: ObservableObject {
         queuePosition = index
         Task {
             do {
-                try await play(queue[index], queue: queue)
+                // Queue is already set — do NOT pass it again: play()
+                // re-derives the position by id search, which lands on
+                // the FIRST copy when the queue holds duplicates.
+                try await play(queue[index])
             } catch {
                 if queuePosition == index {
                     queuePosition = oldPosition
@@ -1057,9 +1082,21 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func trackDidFinish(item: AVPlayerItem? = nil) {
-        // Overlap in flight: either end completes the handoff now (the
-        // completion owns all bookkeeping — never advance on top of it).
-        if overlap != nil { completeOverlap(); return }
+        // Overlap in flight: the OUTGOING end completes the handoff. An end
+        // from the incoming item means that track is shorter than the
+        // overlap window — it already finished, so land on it and advance
+        // past it instead of handing a dead player to the slot (which
+        // stalled the queue: the new end observer never fires again).
+        if let st = overlap {
+            if let item, item === st.incomingItem {
+                completeOverlap()
+                scrobbles.playbackEnded(completed: true)
+                advance()
+                return
+            }
+            completeOverlap()
+            return
+        }
         // Stale end: the engine already swapped (skipped near the boundary)
         // and the abandoned item is reaching its end afterwards — ignoring it
         // instead of advancing a second time (the old "+2 songs" jump).
