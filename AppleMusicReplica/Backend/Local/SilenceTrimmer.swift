@@ -151,8 +151,11 @@ enum SilenceTrimmer {
             if offset < window.count {
                 leftover = Array(window[offset...])
             }
-            sampleIndex += window.count
-            _ = window
+            // sampleIndex tracks the absolute position of window[0]: only
+            // `offset` samples were consumed (the rest carries over as
+            // leftover). Advancing by window.count would count the leftover
+            // twice and push every later cut late, growing buffer by buffer.
+            sampleIndex += offset
         }
         guard let last = lastAudible else { return nil }
         return from + Double(last + 1) / rate

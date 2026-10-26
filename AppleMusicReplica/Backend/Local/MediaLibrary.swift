@@ -183,7 +183,9 @@ final class MediaLibrary: ObservableObject {
         // re-reads + re-decodes the JSON once per album.
         let viewDiscs = ArtworkStore.albumViewDiscs()
         return albums.map { album in
-            let disc = viewDiscs[ArtworkStore.albumKey(title: album.title)] ?? 1
+            let composite = ArtworkStore.albumKey(title: album.title, artist: album.artistName)
+            // Pre-composite choices were title-only: read fallback, never written.
+            let disc = viewDiscs[composite] ?? viewDiscs[ArtworkStore.albumKey(title: album.title)] ?? 1
             guard disc > 1 else { return album }
             guard let art = album.tracks
                 .first(where: { ($0.discNumber ?? 1) == disc && $0.artworkURL != nil })?.artworkURL
@@ -201,7 +203,10 @@ final class MediaLibrary: ObservableObject {
              $0.artistName, String(describing: $0.discNumber),
              String(describing: $0.trackNumber),
              String(describing: $0.duration),
-             $0.artworkURL?.absoluteString ?? ""].joined(separator: "\0")
+             $0.artworkURL?.absoluteString ?? "",
+             // Grouping inputs are display inputs: a regroup with
+             // identical tags (title-only → title+artist) must republish.
+             Self.groupingKey(for: $0)].joined(separator: "\0")
         })
     }
 
@@ -267,23 +272,19 @@ final class MediaLibrary: ObservableObject {
         return name.isEmpty ? nil : name
     }
 
-    /// The one grouping key. Tags usually rule — except when a tagged file
-    /// sits in a curated Artist/Album folder with a DIFFERENT name: leak
-    /// files carry junk embedded tags (song-title-as-album like "XTCY",
-    /// "download"), while the owner's own folder structure is the real
-    /// curation. Those join the folder. Files at shallower depths keep
-    /// tag-wins (no curated structure to trust). Same namespace throughout,
-    /// so tag, folder, and overridden files of one album always merge.
+    /// The one grouping key. Files at curated Artist/Album depth join the
+    /// folder (artist + album folder — two artists' "Greatest Hits"
+    /// folders stay two albums); shallower files group by the composite
+    /// title+artist tag key. Same namespace throughout, so folder and
+    /// tag-agreeing files of one album always merge. A file in the WRONG
+    /// folder joins that folder (owner's curation wins over tags).
     nonisolated static func groupingKey(for item: MediaItem) -> String {
-        if let tag = ArtworkStore.albumKey(for: item) {
-            if let folder = folderAlbumName(for: item),
-               folder.lowercased() != tag,
-               folderAlbumArtist(for: item) != nil {
-                return folder.lowercased()
-            }
-            return tag
+        if let folder = folderAlbumName(for: item),
+           let folderArtist = folderAlbumArtist(for: item) {
+            return (folderArtist + "\0" + folder).lowercased()
         }
-        return folderAlbumName(for: item)?.lowercased() ?? ""
+        return ArtworkStore.albumKey(for: item)
+            ?? folderAlbumName(for: item)?.lowercased() ?? ""
     }
 
     nonisolated static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
