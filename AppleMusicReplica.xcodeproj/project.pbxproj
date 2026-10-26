@@ -13,6 +13,7 @@
 		06EFCD5891DB59FD4A23CCC2 /* NativeMorphDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6453DDD262808FBDBC515CFE /* NativeMorphDriver.swift */; };
 		0891588B3A6CE00A3499A5E1 /* AlbumPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DE3FBE3F7C6709A05A7AF17 /* AlbumPresentation.swift */; };
 		0BBA9CD7D8330C93F660DEFD /* MediaLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03BF159F2D54C70F9CDBFDC3 /* MediaLibrary.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* SilenceTrimmer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F60718293A4B5CD1 /* SilenceTrimmer.swift */; };
 		78BFB759271DD338CF47BCA3 /* LRUCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F53EAE216EB54D9CA1723856 /* LRUCache.swift */; };
 		0EB506FC09AF77C5B4AEB3FF /* LNPopupUI in Embed Frameworks */ = {isa = PBXBuildFile; productRef = E178B7B725B569139D95A983 /* LNPopupUI */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		14B4F6BC26A06A7E6F141E07 /* VitrineFluidClip.m in Sources */ = {isa = PBXBuildFile; fileRef = FB6FAA985FE66FA2529E690D /* VitrineFluidClip.m */; };
@@ -148,6 +149,7 @@
 /* Begin PBXFileReference section */
 		02BD0DC0AB576101000ABDFC /* Vitrine-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Vitrine-Bridging-Header.h"; sourceTree = "<group>"; };
 		03BF159F2D54C70F9CDBFDC3 /* MediaLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaLibrary.swift; sourceTree = "<group>"; };
+		B2C3D4E5F60718293A4B5CD1 /* SilenceTrimmer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilenceTrimmer.swift; sourceTree = "<group>"; };
 		F53EAE216EB54D9CA1723856 /* LRUCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRUCache.swift; sourceTree = "<group>"; };
 		04F6D324EEB89BA05F082B2B /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		055B1BA73C65D5991920964E /* AppleMusicReplicaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicReplicaApp.swift; sourceTree = "<group>"; };
@@ -537,6 +539,7 @@
 				C67BD3AE08E17C810FF19AEE /* LibraryScanner.swift */,
 				CF376BA62B0ED1046CC6D77F /* LocalSearchIndex.swift */,
 				03BF159F2D54C70F9CDBFDC3 /* MediaLibrary.swift */,
+				B2C3D4E5F60718293A4B5CD1 /* SilenceTrimmer.swift */,
 				265DA06E71BD7150D452330F /* PlayHistoryStore.swift */,
 				8C7B0FB1E20C418B39F5C6D6 /* PlaylistStore.swift */,
 			);
@@ -719,6 +722,7 @@
 				95933D08748CC48EE101966F /* LyricVideoRenderer.swift in Sources */,
 				2D820704B044AB116168678F /* LyricsService.swift in Sources */,
 				0BBA9CD7D8330C93F660DEFD /* MediaLibrary.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* SilenceTrimmer.swift in Sources */,
 				78BFB759271DD338CF47BCA3 /* LRUCache.swift in Sources */,
 				B95A1942B8A53E72E68B4530 /* MenuLabView.swift in Sources */,
 				A34BA4F0148521B5C7677367 /* MiniBarView.swift in Sources */,
@@ -865,7 +869,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 19;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = LZ47QLAB4J;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -925,7 +929,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 19;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = LZ47QLAB4J;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

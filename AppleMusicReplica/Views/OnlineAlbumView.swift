@@ -65,12 +65,10 @@ struct OnlineAlbumView: View {
                         // then the playlist action.
                         AlbumMenuAction(title: "Add to Library",
                                         systemImage: "plus.square") {
-                            MenuHealth.append(tag: "tap-tbOnline-addLibrary")
                             DatabaseStore.addToLibrary(tracks)
                         },
                         AlbumMenuAction(title: "Download Offline",
                                         systemImage: "arrow.down.circle") {
-                            MenuHealth.append(tag: "tap-tbOnline-download")
                             let items = tracks
                             let title = album.title
                             Task {
@@ -79,7 +77,6 @@ struct OnlineAlbumView: View {
                         },
                         AlbumMenuAction(title: "Share",
                                         systemImage: "square.and.arrow.up") {
-                            MenuHealth.append(tag: "tap-tbOnline-share")
                             // Instance member, not Self.: sharePayload is a
                             // computed instance property (vendor URL or text
                             // card); Self. names the type and is a hard error.
@@ -87,17 +84,14 @@ struct OnlineAlbumView: View {
                         },
                         AlbumMenuAction(title: "Add to Playlist…",
                                         systemImage: "text.badge.plus") {
-                            MenuHealth.append(tag: "tap-tbOnline-addPlaylist")
                             pendingAdd = PendingPlaylistAdd(items: tracks)
                         }
                     ],
                     onAddSongToPlaylist: { song in
-                        MenuHealth.append(tag: "tap-rowOnline-addPlaylist")
                         guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
                         pendingAdd = PendingPlaylistAdd(items: [track])
                     },
                     onDownloadSong: { song in
-                        MenuHealth.append(tag: "tap-rowOnline-download")
                         guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
                         Task { await OfflineDownloadManager.shared.download(track) }
                     }

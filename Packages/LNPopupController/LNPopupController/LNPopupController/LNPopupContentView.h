@@ -81,6 +81,14 @@ NS_SWIFT_UI_ACTOR
 /// - Note: This does not disable popup image transitions.
 @property(nonatomic, assign) BOOL allowsContentTransition;
 
+/// AMR: drive the two top content corners during a dismissal.
+///
+/// The popup strip's mask is otherwise square at fullscreen (the physical
+/// screen owns that silhouette). Pass the same radius the glass pane is
+/// using while the sheet is being dismissed; pass `-1` to hand the silhouette
+/// back to the framework (square while opening/opened).
+- (void)ln_amrSetGlassCornerRadius:(CGFloat)radius;
+
 @end
 
 NS_ASSUME_NONNULL_END

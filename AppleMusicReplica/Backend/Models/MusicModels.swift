@@ -140,6 +140,13 @@ enum TrackSource: Hashable, Sendable, Codable {
         return false
     }
 
+    /// The disk URL for local files, nil for module/catalog tracks.
+    /// (MediaItem forwards this as its own `localFileURL`.)
+    var localFileURL: URL? {
+        if case .localFile(let url) = self { return url }
+        return nil
+    }
+
     var isModuleTrack: Bool {
         if case .moduleTrack = self { return true }
         return false
@@ -213,6 +220,9 @@ extension MediaItem {
         return t.isEmpty ? "Unknown Title" : t
     }
     var displayArtist: String { Self.artistOrUnknown(artistName) }
+
+    /// Forwards `source.localFileURL` so callers don't pattern-match.
+    var localFileURL: URL? { source.localFileURL }
     var displayAlbum: String {
         guard let a = albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines),
               !a.isEmpty else { return Self.unknownAlbum }
