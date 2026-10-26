@@ -169,6 +169,10 @@ final class SearchService: ObservableObject {
             return
         }
         lastQuery = query
+        // A new query starts with NO albums: the first paint below must
+        // never show the previous query's rows (the cached branch refills
+        // this when it has that query's albums).
+        self.albums = []
 
         // Paint cached results immediately if we have them; the fresh pass
         // below replaces them when it lands.
@@ -181,6 +185,7 @@ final class SearchService: ObservableObject {
             rows = Self.buildRows(ranked: visible(cached.ranked),
                                   songs: built.songs,
                                   albums: cached.albums)
+            self.albums = cached.albums
             isShowingCached = true
         }
         isSearching = true
@@ -221,15 +226,15 @@ final class SearchService: ObservableObject {
                     .compactMap(\.appleStoreID))
             )
 
-            let albumTask = Task { [weak self] in
-                await self?.albumFanOut(query: query, limit: limit) ?? []
-            }
+            async let albumResults = self.albumFanOut(query: query, limit: limit)
             // Rows are painted BEFORE the albums land. The album search is the
             // slowest pass in the chain (up to 8s, by design, per provider),
             // and every row it can contribute is an album row that Apple's
             // ranked list — or the songs that arrive first — already covers.
             // Holding the whole result set behind it is what made search feel
-            // like it "takes forever to load".
+            // like it "takes forever to load". Structured (async let) so a
+            // superseded keystroke cancels the fan-out with the search task
+            // instead of leaving 2-3 provider requests running per character.
             let ranked = await rankedRows
 
             // Spotify wins when it is configured, because setting it up was a
@@ -303,7 +308,7 @@ final class SearchService: ObservableObject {
                          stillSearching: true)
 
             // Album pass finished: merge and repaint.
-            let albums = await albumTask.value
+            let albums = await albumResults
             guard !Task.isCancelled else { return }
             self.publish(merged, ranking: order, rankedList: rankedList,
                          albums: albums, isShowingCached: fresh.isEmpty,
