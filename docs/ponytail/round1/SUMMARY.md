@@ -22,7 +22,7 @@ Not a multi-user server.
 
 ## Totals
 
-272 findings: **56 must fix**, 131 should fix, 85 nice to have.
+279 findings: **59 must fix**, 134 should fix, 86 nice to have.
 Lean estimate: **about −4,700 lines** (9% of the source) and **0 dependencies**
 to remove. The biggest single deletions are the unused `OwnSheet` folder
 (~350 lines), `ImpressionistPalette` (~790), the dead Vitrine port (~720), the
@@ -47,8 +47,9 @@ at normal use. Each links the full finding in its worker report.
    finding 1)
 3. **Favorites vanish when the app container path changes.** Favorites are
    keyed by `local.<absolute path>` ids; a restore or reinstall empties the
-   Favorites view and breaks playlist rows. Key by the stable library id.
-   ([worker 10](worker-10.md) finding 1)
+   Favorites view and breaks playlist rows. The root is that `MediaItem.id`
+   is documented as stable but is the absolute path. Key by the stable library
+   id. ([worker 19](worker-19.md) finding 2, [worker 10](worker-10.md) finding 1)
 4. **Every catalog row is listed as a missing song.** `missingTracks()` treats
    Add-to-Library stream rows as files that no longer exist, so an album can be
    bulk-removed as if its audio were gone. ([worker 4](worker-4.md) finding 2,
@@ -80,15 +81,20 @@ at normal use. Each links the full finding in its worker report.
 12. **Import and download delete the working copy first.** Both replace a file
     only after removing the old one, so a failed copy leaves nothing.
     ([worker 9](worker-9.md) finding 6, [worker 18](worker-18.md) finding 2)
-13. **A fresh clone cannot build.** `project.pbxproj` references
-    `SilenceTrimmer.swift`, which is not tracked (it is on disk here but absent
-    from git). ([worker 1](worker-1.md) finding 1)
+13. **A fresh clone could not build.** `project.pbxproj` referenced
+    `SilenceTrimmer.swift`, which was untracked. Build 19 has since committed
+    the file, so this one is already fixed. ([worker 1](worker-1.md) finding 1)
 14. **The live test suite goes to the network.** `VitrineEngineTests` performs a
     real animated-artwork wait, ungated, for up to 180 s; offline/CI runs fail.
     ([worker 18](worker-18.md) finding 1)
 15. **The fullscreen player keeps the old track's art.** Its motion loader only
     starts in `.onAppear`, so a queue advance while it is open leaves the
     previous album on screen. ([worker 16](worker-16.md) finding 1)
+16. **A schema change silently eats saved data.** The persisted lyric types use
+    synthesized `Codable`, so an old sidecar fails to decode and the `try?`
+    discards the whole sheet; one undecodable metadata row does the same to
+    every row, and the empty map is then written back over it.
+    ([worker 19](worker-19.md) findings 1 and 3)
 
 Other must-fix groups worth taking in the same pass:
 
@@ -146,6 +152,14 @@ Other must-fix groups worth taking in the same pass:
 - Sleep countdown publishing 5×/second: worker 3 (cross-slice note) belongs to
   `PlaybackCoordinator` (worker 8).
 
+## Baseline
+
+The round read the working tree that became Build 19. Two commits
+(`9cd57a5`, `dfa44b1`) landed while the round ran. Findings that could have
+been fixed by them were re-checked against `HEAD`: `SilenceTrimmer.swift` is
+now tracked (finding 13 above is resolved), while album grouping is still
+title-only and the popup bar still pages by queue index.
+
 ## Not checked
 
 Nothing was compiled, run, profiled, or tested — these workers have no terminal.
@@ -165,4 +179,5 @@ local bugs.
 [11 catalog search](worker-11.md) · [12 search services](worker-12.md) ·
 [13 lyrics](worker-13.md) · [14 artwork renderers](worker-14.md) ·
 [15 modules/LastFM](worker-15.md) · [16 Vitrine](worker-16.md) ·
-[17 LNPopupUI](worker-17.md) · [18 ArtistGridKit/tests](worker-18.md)
+[17 LNPopupUI](worker-17.md) · [18 ArtistGridKit/tests](worker-18.md) ·
+[19 persisted models](worker-19.md)

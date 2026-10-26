@@ -643,26 +643,6 @@ struct NowPlayingView: View {
             .allowsHitTesting(!showQueue)
     }
 
-    /// Shadow-only fade state. `artShadowOpacity` flips with the same flags
-    /// that hide the art — but attaching `.animation(value:)` to the art
-    /// view animated the ART too (fade-out-and-in). This heat is driven by
-    /// an explicit `withAnimation` in `applyShadowHeat`, so only the shadow
-    /// moves: instant to 0 when a flight starts, eased 0 → 0.4 at the
-    /// landing. The art itself keeps its designed instant hide/show.
-    @State private var shadowHeat: Double = 0.4
-
-    /// Same condition as HiddenPastDismissLanding: hidden while a flight
-    /// carries the art (unless a cancelled open pins it to the sheet).
-    private func applyShadowHeat() {
-        let hiding = (transition.artInFlight || transition.dismissHoldingArt)
-            && !transition.cancelOpenFlight
-        if hiding {
-            shadowHeat = 0
-        } else {
-            withAnimation(.easeOut(duration: 0.35)) { shadowHeat = 0.4 }
-        }
-    }
-
     private var artSlot: some View {
         Group {
             if let videoPlayer {
@@ -739,13 +719,10 @@ struct NowPlayingView: View {
             .onChange(of: isPlaying) { _, _ in publishArtEndpoint() }
             .onChange(of: showQueue) { _, _ in publishArtEndpoint() }
             .onAppear { publishArtEndpoint() }
-            // Shadow fades on its own state (see shadowHeat): the art keeps
-            // its instant flight hide/show, only its SHADOW eases in at the
-            // landing — no pop, no art fade.
-            .shadow(color: .black.opacity(shadowHeat), radius: 30, y: 10)
-            .onChange(of: transition.artInFlight) { _, _ in applyShadowHeat() }
-            .onChange(of: transition.dismissHoldingArt) { _, _ in applyShadowHeat() }
-            .onChange(of: transition.cancelOpenFlight) { _, _ in applyShadowHeat() }
+            // Constant shadow: it lands WITH the art as one card. The
+            // flight shadow lives on the native overlay (same clock as the
+            // art) and hands off to this one at identical geometry.
+            .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
                 // ONE scaleEffect only: nested scale effects multiply — with the
                 // play-zoom (342/249.33) stacked on the queue shrink (72/249.33)
                 // the art rendered ~99pt wide in queue state and overlapped the

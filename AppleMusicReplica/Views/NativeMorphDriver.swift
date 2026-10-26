@@ -218,23 +218,15 @@ import UIKit
         window.addSubview(view)
         overlay = view
 
-        // The detached shadow. On OPEN it starts under the flying artwork
-        // (bar thumb or live slot) and fades in while it grows; on CLOSE it
-        // starts at the art SLOT and fades out with the dismiss. Starting
-        // open at the slot made the shadow invisible for most of the flight
-        // (the artwork was still at the bar), which the owner read as "the
-        // shadow never fades in."
+        // The detached shadow. It rides the flight at FULL from the first
+        // frame — same clock as the artwork, same end geometry as the
+        // in-view shadow — so it reads as one shadow glued to the art.
+        // (Fading it 0 → 1 never worked: the alpha never visibly ramped
+        // and the shadow just popped in at the landing.) On CLOSE it rides
+        // back down to the slot and is removed there.
         let slotNow = progress.liveArtSlotFrame
         let shadowStartFrame = opening ? startFrame : slotNow
         let shadowStartRadius = opening ? startRadius : slotNow.width * npArtRatio
-        let shadowStartAlpha: CGFloat
-        if opening {
-            // A cancel already has the live in-view shadow on screen; start
-            // at full so it does not flash out. A normal open fades in.
-            shadowStartAlpha = startIsInViewArt ? 1 : 0
-        } else {
-            shadowStartAlpha = 1
-        }
         shadowEndFrame = opening ? progress.npArtFrame : progress.closedArtSlotFrame
         shadowEndAlpha = opening ? 1 : 0
         shadowEndRadius = shadowEndFrame.width * npArtRatio
@@ -251,7 +243,7 @@ import UIKit
             roundedRect: CGRect(origin: .zero, size: shadowStartFrame.size),
             cornerRadius: shadowStartRadius).cgPath
         shadowStartPath = shadow.layer.shadowPath
-        shadow.alpha = shadowStartAlpha
+        shadow.alpha = 1
         // Above the flying art, not below: the overlay is opaque, so a
         // shadow parented under it stays hidden for the whole flight and
         // pops in at landing. Above, only the soft edge shows past the
