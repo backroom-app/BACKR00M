@@ -111,12 +111,15 @@ struct NowPlayingView: View {
     /// flight had already handed off). This geometry path still refines the
     /// CENTRE, and owns the queue case (which moves the art to another slot).
     private func publishArtEndpoint() {
+        // Landscape shrinks the art (artScaleFactor) — the endpoint is the
+        // VISUAL box, so the factor applies here too, not just on screen.
+        let fit = artScaleFactor
         PopupTransitionProgress.shared.npArtSide =
-            showQueue ? nil : (isPlaying ? 342.0 : 249.33)
+            showQueue ? nil : (isPlaying ? 342.0 * fit : 249.33 * fit)
         let f = lastArtFrame
         guard f.width > 50 else { return }
-        let floorSide: CGFloat = (isPlaying && !showQueue) ? 342.0 : 0
-        let side = max(f.width, f.height, floorSide)
+        let floorSide: CGFloat = (isPlaying && !showQueue) ? 342.0 * fit : 0
+        let side = max(f.width, f.height, floorSide) * fit
         let visual = CGRect(x: f.midX - side / 2,
                             y: f.midY - side / 2,
                             width: side,
@@ -127,6 +130,13 @@ struct NowPlayingView: View {
     /// button lands directly on `.lyrics`.
     @State private var queueTab: QueueTab = .queue
     @ObservedObject private var transition = PopupTransitionProgress.shared
+    @Environment(\.verticalSizeClass) private var vSize
+    /// iPhone landscape (compact height): Now Playing splits into
+    /// art-left / controls-right. Queue state keeps the portrait stack
+    /// (its header-slot choreography has no landscape mapping).
+    private var isLandscapeNP: Bool { vSize == .compact && !showQueue }
+    /// Landscape art shrink so the cover fits the short height.
+    private var artScaleFactor: CGFloat { isLandscapeNP ? 0.72 : 1 }
     /// Queue list scrolled down: the compact header (incl. the album art that
     /// lives here) hides so more rows fit. Owned here so the art reacts.
     @State private var queueCollapsed = false
@@ -273,7 +283,7 @@ struct NowPlayingView: View {
         }
     }
 
-    private var transportRow: some View {
+    private func transportRow(compact: Bool = false) -> some View {
             HStack(spacing: 0) {
                 Button(action: { firePulse(\.pulsePrev); onPrevious() }) {
                     Image(systemName: "backward.fill")
@@ -323,11 +333,11 @@ struct NowPlayingView: View {
             }
             .foregroundStyle(.white)
             .buttonStyle(.plain)
-            .padding(.top, 44.14)
+            .padding(.top, compact ? 10 : 44.14)
     }
 
     /// Volume row, split out of `body` (solver timeout).
-    private var volumeRow: some View {
+    private func volumeRow(compact: Bool = false) -> some View {
             HStack(spacing: 0) {
                 Image(systemName: "speaker.fill")
                     .font(.system(size: 14.2))
@@ -371,12 +381,12 @@ struct NowPlayingView: View {
             // row so every row keeps its traced position.
             // FIX(np-gap1): measured transport->volume centre gap 83.5 vs 85.5
             // official -> +2.0 here (was 56.37).
-            .padding(.top, 58.37)
+            .padding(.top, compact ? 10 : 58.37)
             .animation(spring, value: volExpanded)
     }
 
     /// Bottom action row, split out of `body` (solver timeout).
-    private var bottomRow: some View {
+    private func bottomRow(compact: Bool = false) -> some View {
             HStack(spacing: 0) {
                 // Which pane the overlay is showing decides which bottom-row
                 // button reads as pressed — the circle follows the pane you're
@@ -460,8 +470,8 @@ struct NowPlayingView: View {
             // FIX(bar-push): matches the 1.8pt shave above the volume row.
             // FIX(np-gap2): measured volume->bottom centre gap 54.0 vs 43.85
             // official -> -10.15 here (was 23.37, already incl. 1.8 bar-push shave).
-            .padding(.top, 13.22)
-            .padding(.bottom, 56.67) // trace bottom row ends 2362px; screen 2532px
+            .padding(.top, compact ? 8 : 13.22)
+            .padding(.bottom, compact ? 0 : 56.67) // trace bottom row ends 2362px; screen 2532px
     }
 
     /// Drag grabber, split out of `body` (solver timeout). Always visible,
@@ -589,7 +599,7 @@ struct NowPlayingView: View {
                                 }
     }
 
-    private var titleRow: some View {
+    private func titleRow(compact: Bool = false) -> some View {
             // gap art.bottom(387.67) -> song line-box top(474.66) = 87
             // BASELINE ANCHORING: trace text boxes end at the baseline (Frame 4 (2):
             // song 1436+46=1482px, artists 1510+44=1554px). Baseline is the only
@@ -629,7 +639,7 @@ struct NowPlayingView: View {
             }
             .padding(.leading, 32.67)
             .padding(.trailing, 32)
-            .padding(.top, 87)
+            .padding(.top, compact ? 6 : 87)
             // Queue open: the song/artist/2-dot row fades OUT with a short
             // 45pt upward drift — NOT a long linear slide. Apple's actual
             // behavior (measured frame-by-frame from a 60fps recording): the
@@ -669,11 +679,11 @@ struct NowPlayingView: View {
         }
     }
 
-    var body: some View {
-        VStack(spacing: 0) {
-            // drag bar box: 495,159 180x15 -> 60x5pt, top at y=53.
-            dragBar
-
+    /// The art slot + its full flight chain (hide/show, geometry publish,
+    /// shadow, play-zoom, queue choreography) WITHOUT the portrait top
+    /// padding — portrait and landscape share it, each adding its own.
+    private var artFlight: some View {
+        artSlot
             // gap dragBar.bottom(58) -> art.top(138.33) = 80.33
             // album art box: 211,415 748x748 -> 249.33pt; playing expands to 342pt (visual only)
             // ROUND 45U: the ambient artwork bleed is REMOVED.
@@ -727,9 +737,11 @@ struct NowPlayingView: View {
                 // play-zoom (342/249.33) stacked on the queue shrink (72/249.33)
                 // the art rendered ~99pt wide in queue state and overlapped the
                 // header text.
-                .scaleEffect(showQueue
+                // Landscape shrink folds into the SAME scaleEffect (never a
+                // second one — nested scales multiply invisibly).
+                .scaleEffect((showQueue
                              ? 72.0 / 249.33
-                             : (isPlaying ? 342.0 / 249.33 : 1))
+                             : (isPlaying ? 342.0 / 249.33 : 1)) * artScaleFactor)
                 .animation(spring, value: isPlaying)
                 // Queue state: the big art shrinks to 72pt and flies up-left into
                 // the compact header slot (32..104 x, 79..151 y). Layout slot is
@@ -773,9 +785,17 @@ struct NowPlayingView: View {
                 // song title (see `swipeToSkipLayer`), so a swipe anywhere in
                 // that region skips — not just a tiny window over the art.
                 .popupTransitionTarget()
+    }
+
+    /// Portrait stack: the traced single column, verbatim.
+    private var portraitStack: some View {
+        VStack(spacing: 0) {
+            // drag bar box: 495,159 180x15 -> 60x5pt, top at y=53.
+            dragBar
+            artFlight
                 .padding(.top, 80.33)
 
-            titleRow
+            titleRow()
 
             // gap artists line-box bottom(522.01) -> bar frame top(549) = 27
             // (bar slot = expanded capsule 342x17; the collapsed 7pt capsule
@@ -794,13 +814,13 @@ struct NowPlayingView: View {
             // gap times line-box bottom(585.86) -> play box top(630) = 44.14
             // transport boxes: backward 205,1908 119x68 | play 543,1890 95x107 | forward 846,1908 119x68
             // box gaps: 73 / 69.33; backward+forward centers sit 0.5pt above play center
-            transportRow
+            transportRow()
 
             // gap transport.bottom(665.67) -> volume row top(723.83) = 58.17
             // speaker1 box 105,2180 25x37 | bar frame 278.67x17.33 (collapsed capsule 265.3x7
             // centered -> visual top 729 = trace 2187/3) | speaker2 box 1009,2178 55x41
             // frame gaps: speaker1->bar 8, bar->speaker2 6.33 (capsule margins included)
-            volumeRow
+            volumeRow()
 
             // gap volume row bottom(741.17) -> bottom row glyph top(766.33) = 25.17
             // Lyrics 209,2299 67x63 | share 555,2301 61x60 | list 896,2308 62x45
@@ -808,9 +828,42 @@ struct NowPlayingView: View {
             // frames inflate them, so uniform spacing can't match. Measured ink
             // centres 80.7/195/308.7 -> explicit gaps 81.1 + 70.0, row shifted
             // right 5.3 via leading 10.6 so left ink lands at 69.7.
-            bottomRow
+            bottomRow()
 
             Spacer(minLength: 0)
+        }
+    }
+
+    /// Landscape Now Playing: art left, controls right, compact gaps.
+    /// Queue state has no landscape mapping and keeps the portrait stack.
+    private var landscapeStack: some View {
+        VStack(spacing: 0) {
+            dragBar
+                .padding(.top, 8)
+            HStack(alignment: .center, spacing: 20) {
+                artFlight
+                    .padding(.leading, 24)
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    titleRow(compact: true)
+                    PlaybackBarRow(clock: clock, duration: duration,
+                                   isPlaying: isPlaying, onScrub: onScrub,
+                                   audioFileURL: backdropAudioURL,
+                                   songKey: incomingKey)
+                    transportRow(compact: true)
+                    volumeRow(compact: true)
+                    bottomRow(compact: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(.trailing, 24)
+            }
+            .padding(.top, 4)
+        }
+    }
+
+    var body: some View {
+        Group {
+            if isLandscapeNP { landscapeStack } else { portraitStack }
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
