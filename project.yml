@@ -8,7 +8,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    CURRENT_PROJECT_VERSION: "24"
     DEVELOPMENT_TEAM: LZ47QLAB4J
     CODE_SIGN_IDENTITY: "Apple Development"
 packages:
@@ -68,12 +68,18 @@ targets:
         Debug:
           # Incremental = only changed files + dependents recompile.
           # Without this, edits to any of the 81 files in this target
-          # re-resolve the whole module. Release stays wholemodule.
+          # re-resolve the whole module. Both configs are incremental.
           SWIFT_COMPILATION_MODE: incremental
           SWIFT_OPTIMIZATION_LEVEL: "-Onone"
           ONLY_ACTIVE_ARCH: YES
         Release:
-          SWIFT_COMPILATION_MODE: wholemodule
+          # Incremental even in Release: whole-module made every one-file edit
+          # recompile all ~84 files in ONE single-threaded frontend (5-10 min,
+          # and it is why a stray brace cost a full build). -O stays on; only
+          # the cross-file optimization scope shrinks, and the per-file
+          # compiles run in parallel, so wall-clock is usually faster too.
+          SWIFT_COMPILATION_MODE: incremental
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
   AppleMusicReplicaTests:
     type: bundle.unit-test
     platform: iOS

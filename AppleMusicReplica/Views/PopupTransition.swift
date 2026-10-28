@@ -450,8 +450,28 @@ final class PopupTransitionProgress: ObservableObject {
         // back up even though it was rounded under the finger.
         (liveContentView as? LNPopupContentView)?.ln_amrSetGlassCornerRadius(-1)
         // The artwork stays in the Now Playing view for a cancel. Retire any
-        // overlay left from the drag so it cannot draw a second copy.
+        // overlay left from the drag so it cannot draw a second copy — tick
+        // AND native (the close swoop keyframe cannot run backwards, so a
+        // native dismiss surface would park frozen at the release point).
         ArtMorphController.shared.endMorph()
+        NativeMorphDriver.retireArtOverlay()
+        // Late-orphan sweep: a duplicate/late announce can plant an overlay
+        // AFTER this retire (the race the device still shows). On a cancel
+        // there is never a legit overlay — the in-view art covers the whole
+        // return — so anything carrying mid-flight is an orphan. Re-check
+        // once the spring-back is underway; gated on no newer flight having
+        // begun since (announcedAt bump = abort).
+        // NOTE: no announcedAt gate — the commit announce legitimately
+        // bumps it after prepare, and gating on it aborted every sweep
+        // (which is why the freeze survived). cancelOpenFlight is cleared
+        // by any non-cancel flight, so a stale sweep still cannot touch a
+        // legit overlay.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            guard cancelOpenFlight, transitioning else { return }
+            ArtMorphController.shared.endMorph()
+            NativeMorphDriver.retireArtOverlay()
+        }
         // A cancel never reaches SharedGlassController.end(); hand the bar's
         // sublayer transform back now so the floating tab bar can move it
         // freely on the next scroll.
@@ -904,9 +924,11 @@ final class PopupTransitionProgress: ObservableObject {
         // native. The Round-14 rule below still holds for tick flights: opens
         // fly from the dock to the LAST SETTLED fullscreen slot, which
         // _npArtFrame always holds.)
-        if !nativeArt {
-            // Tick fallback only (native owns the real flight). Start at the
-            // live slot so a release never jumps vertically.
+        if !nativeArt, !isCancelOpen {
+            // Tick fallback only (native owns the real flight) — and never
+            // on a cancel: the in-view art is pinned for the whole return,
+            // so a fresh overlay from the dock would double-draw it.
+            // Start at the live slot so a release never jumps vertically.
             let closeStart = opening ? nil : liveArtSlotFrame
             beginMorph(opening: opening, startP: previousP, startFrameOverride: closeStart)
         }
@@ -1358,7 +1380,12 @@ final class PopupTransitionProgress: ObservableObject {
                     // next open begins (the tick owns flight flags; see
                     // round 19 in handleEarlyAnnounce).
                     dismissHoldingArt = !opening
-                    if !morphAlreadyLive {
+                    if cancelOpenFlight {
+                        // Cancelled dismiss: the in-view art stays pinned and
+                        // rides the sheet back — a tick overlay here would be
+                        // the second art frozen at the release point.
+                        ArtMorphController.shared.endMorph()
+                    } else if !morphAlreadyLive {
                         let exactStart = opening ? nil : liveArtSlotFrame
                         beginMorph(opening: opening, startP: p, startFrameOverride: exactStart)
                     }
@@ -1461,6 +1488,13 @@ final class PopupTransitionProgress: ObservableObject {
             if !transitioning, isAtRest, progress > 0.5,
                let f = latestNPArtPush, f != _npArtFrame {
                 _npArtFrame = f
+            }
+            // Open rest with no flight: collect a native overlay the seam
+            // never closed (frozen second art on dismiss-cancel). Young
+            // bridge overlays are protected by age — only seconds-old,
+            // ownerless ones go.
+            if !transitioning, isAtRest, progress > 0.5 {
+                NativeMorphDriver.retireStaleOverlay()
             }
             // The cancel's open flight is finished; the sticky "prepared"
             // fallback is no longer needed. Keep cancelOpenFlight for the
@@ -3325,18 +3359,28 @@ struct ChoreographedBackdrop: View {
     @ObservedObject private var transition = PopupTransitionProgress.shared
 
     var body: some View {
-        AnimatedArtworkBackground(
-            artworkURL: artworkURL,
-            fallbackName: fallbackName,
-            audioFileURL: audioFileURL,
-            isPlaying: isPlaying)
-            // Round 7: +2pt framing contained the blur INSIDE the glass pane
-            // (the glass mask clipped its edges). The blur must sit behind the
-            // glass, not inside it (owner spec: "not masked inside the glass")
-            // — frame the full screen with margin to spare.
-            .frame(width: UIScreen.main.bounds.width + 80,
-                   height: UIScreen.main.bounds.height + 80)
-            .ignoresSafeArea()
+        GeometryReader { proxy in
+            AnimatedArtworkBackground(
+                artworkURL: artworkURL,
+                fallbackName: fallbackName,
+                audioFileURL: audioFileURL,
+                isPlaying: isPlaying)
+                // Round 7: +2pt framing contained the blur INSIDE the glass pane
+                // (the glass mask clipped its edges). The blur must sit behind the
+                // glass, not inside it (owner spec: "not masked inside the glass")
+                // — frame the full screen with margin to spare.
+                //
+                // ROTATION FIX: this used to be UIScreen.main.bounds, which does
+                // not change when the window rotates. The Metal view kept its
+                // portrait size in landscape, so the field stopped covering the
+                // screen and Now Playing went transparent. Read the live content
+                // size instead; MTKView resizes its drawable, and the renderer
+                // picks up the new aspect in drawableSizeWillChange.
+                .frame(width: proxy.size.width + 80,
+                       height: proxy.size.height + 80)
+                .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+        }
+        .ignoresSafeArea()
             // OPEN (round 25): 0% until half way up, then one continuous ramp
             // to 100% at fullscreen (see openBlurOpacity). DISMISS is 100→75%
             // over the first half, 75→0% over the second — one continuous

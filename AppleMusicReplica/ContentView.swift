@@ -19,6 +19,39 @@ enum AppTab: Hashable {
 
 struct ContentView: View {
     @State private var selection: AppTab = ContentView.snapshotTab ?? .library
+    /// `-AMR-autoalbum <substring>`: presents that album on launch and writes a
+    /// snapshot, so an album page can be captured and measured without anyone
+    /// tapping the camera or navigating to it. Never set without the launch
+    /// argument, so it costs nothing in a normal run.
+    @State private var autoAlbum: LocalAlbum? = nil
+    /// Observed so the tab tint follows the redesign switch live (selected
+    /// tab red with the redesign, basic blue without — same convention as
+    /// the artwork-selection ring in MusicViews).
+    @ObservedObject private var mod = ModSettings.shared
+    /// Shared search text: SearchView binds it for results, and the
+    /// detached-search mode binds it to the TabView-level searchable field
+    /// (the tab-chrome morph) through TabChromeSearch below.
+    @State private var tabSearchQuery = ""
+
+    /// Search-activation wiring for the detached iOS 26 search tab only
+    /// (connectedSearchTab ON; relaunch-applied like the role itself).
+    /// System pattern per the iOS 26 docs: `.searchable` lives INSIDE the
+    /// search tab's NavigationStack (see SearchView's ConnectedSearchField)
+    /// so the detached button morphs into the field when selected — and the
+    /// minimized pill keeps its search entry. The TabView itself only gets
+    /// `.tabViewSearchActivation`, which routes tab-bar search taps to the
+    /// search tab. With the joined pill (OFF) there is no search-role tab,
+    /// so this applies nothing and no stray field appears on other tabs.
+    private struct TabChromeSearch: ViewModifier {
+        func body(content: Content) -> some View {
+            if ModSettings.shared.connectedSearchTab {
+                content
+                    .tabViewSearchActivation(.searchTabSelection)
+            } else {
+                content
+            }
+        }
+    }
 
     /// Snapshot hook for the comparison rig: launching the simulator build with
     /// `-snapshotTab search` opens straight onto Search, so a capture needs no
@@ -176,10 +209,28 @@ struct ContentView: View {
                 // connected tab (the default).
                 role: ModSettings.shared.connectedSearchTab ? .search : nil
             ) {
-                SearchView()
+                SearchView(query: $tabSearchQuery)
             }
         }
+        // Every tab minimizes on scroll-down, search included: the
+        // search-role tab + its inner searchable field (see SearchView)
+        // collapse search into its own minimized entry — current tab,
+        // music bar, search — instead of dropping it.
         .tabBarMinimizeBehavior(.onScrollDown)
+        // Scoped tab tint (plan B): the appearance proxy never recolored the
+        // live glass bar, so the tint is back — on the TabView only, with
+        // every previously-painted site explicitly neutralized (white
+        // settings x, green switches, white Track Info buttons, monochrome
+        // menus via plainMenuTint, explicit system-red destructives). Same
+        // single source as every other red/blue switch: ModSettings.themeRed.
+        // If anything OUTSIDE the tab bar changes color with that switch, the
+        // screen is missing a neutralizer — report it.
+        .tint(ModSettings.themeRed)
+        .modifier(TabChromeSearch())
+        // Album page the `-AMR-autoalbum` probe opens (nil in every normal run).
+        .fullScreenCover(item: $autoAlbum) { album in
+            NavigationStack { LocalAlbumView(album: album) }
+        }
         // (-AMR-capture blackout REMOVED: frames are captured as geometry text
         // now, not pixels, so the overlay only made the screen unusable. The
         // flag still enables the frame log.)
@@ -187,6 +238,32 @@ struct ContentView: View {
             // One Apple Music auth prompt at launch + flush any Last.fm
             // scrobbles cached while the app was closed.
             await MusicBackend.shared.warmUp()
+            // UNATTENDED ALBUM CAPTURE: `-AMR-autoalbum "<album substring>"`
+            // opens that album page on launch, waits for the list to settle and
+            // writes Documents/snapshots/auto-latest.png — the same file the
+            // artwork triple-tap writes, so the pull/measure loop needs no
+            // hands on the phone. Combine with`--terminate-existing` on launch.
+            let probeArgs = ProcessInfo.processInfo.arguments
+            if let probe = probeArgs.firstIndex(of: "-AMR-autoalbum") {
+                let needle = probe + 1 < probeArgs.count
+                    ? probeArgs[probe + 1].lowercased() : ""
+                await MediaLibrary.shared.refresh()
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                await MainActor.run {
+                    let albums = MediaLibrary.shared.albums
+                    let pick = albums.first { $0.title.lowercased().contains(needle) }
+                        ?? albums.first
+                    NSLog("[AMR-AUTOALBUM] pick=\(pick?.title ?? "none") needle=\(needle)")
+                    autoAlbum = pick
+                }
+                // Layout, first paint and the blurred backdrop all land inside
+                // this window; 2.5s is the measured settle for a full page.
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                #if DEBUG
+                DebugSnapshot.save(tag: "auto")
+                NSLog("[AMR-AUTOALBUM] snapshot written")
+                #endif
+            }
             // ROUND 45 autonomous-probe hook: `-AMR-openplayer YES` loads the
             // first library track MUTED (system volume 0 — the Panache probe
             // must not blast audio uninvited) and opens the player, so the
@@ -267,7 +344,34 @@ struct ContentView: View {
             // Cover art for the popup bar items (real artwork from the file's
             // own tags or the catalog — no more stock glyph). Baked with the
             // traced border: the bar image view is framework-rendered.
-            barArt = await ArtworkLoader.barImage(from: player.currentTrack?.artworkURL)
+            // Retries while missing (bounded ~30s; the task cancels on track
+            // change anyway): a transient remote blip must not blank the bar
+            // for the whole song — the views keep retrying too. The URL is
+            // re-read per attempt so a mid-flight repair still lands.
+            var loaded: UIImage? = nil
+            var attempt = 0
+            while loaded == nil, attempt < 20, !Task.isCancelled {
+                let url = player.currentTrack?.artworkURL
+                loaded = await ArtworkLoader.barImage(from: url)
+                if loaded == nil, let url {
+                    // The bar's own load failed while fullscreen shows art:
+                    // reuse whatever the grid/fullscreen pipeline already
+                    // decoded (its pre-warm runs in the task below), baked to
+                    // the bar treatment synchronously.
+                    await ArtworkCache.shared.remember(url, pixels: ArtworkCache.pixels(for: 90))
+                    if let img = ArtworkCache.shared.image(for: url) {
+                        loaded = ArtworkLoader.bakedBar(src: img, key: url.absoluteString + ".bar90")
+                    }
+                }
+                if loaded != nil || url == nil { break }
+                attempt += 1
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+            }
+            guard !Task.isCancelled else { return }
+            barArt = loaded
+            if loaded == nil, let url = player.currentTrack?.artworkURL {
+                NSLog("[AMR] bar art missing for %@", url.lastPathComponent)
+            }
         }
         // Download success haptic — ONLY when the Library tab is actually
         // visible. Now Playing open with Library behind it doesn't count
@@ -395,15 +499,16 @@ struct ContentView: View {
                 guard player.queue.indices.contains(player.queuePosition) else { return "" }
                 return player.queue[player.queuePosition].id
             },
-            set: { id in
-                if let i = player.queue.firstIndex(where: { $0.id == id }) {
-                    player.playAtQueueIndex(i)
-                }
-            }
+            // Bar-driven pages land here (swiping the mini bar pages the
+            // item list). Deliberately a no-op: skipping from the mini bar
+            // is disabled by owner request — fullscreen Now Playing keeps
+            // its own working transport. Nothing else writes this binding
+            // (playback drives queuePosition; the bar only reads it back).
+            set: { _ in }
         )
     }
 
-    private func popupItem(at index: Int) -> PopupItem<Int> {
+    private func popupItem(at index: Int) -> PopupItem<String> {
         let track = player.queue[index]
         // ANIMATION SPEC (now-playing-animation.md Q5/Q15/Q16): the bar's
         // text/buttons vanish almost immediately on open; on dismissal the
@@ -447,11 +552,17 @@ struct ContentView: View {
                                 .foregroundStyle(.white)
                                 .frame(width: 44, height: 44)
                         }
+                        // Mini-bar skip: enabled exactly when an up-next song
+                        // exists (owner revision — the blanket disable is
+                        // gone). Still in place when disabled so the bar
+                        // spacing never shifts; swipe paging stays neutered.
                         Button { player.skipToNext() } label: {
                             Image(systemName: "forward.fill")
                                 .foregroundStyle(.white)
                                 .frame(width: 44, height: 44)
                         }
+                        .disabled(!player.canSkipNext())
+                        .opacity(player.canSkipNext() ? 1 : 0.35)
                     }
                     .padding(.trailing, 2)
                     // Timing owned by the chrome driver (see minimized arm).
