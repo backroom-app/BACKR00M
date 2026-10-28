@@ -38,6 +38,15 @@ if [ "${1:-}" != "--no-build" ]; then
   # xcodebuild ever starts) even though the toolchain image is verifiably
   # mounted. The probe is a reliability check, not a requirement.
   [ "${AMR_SKIP_METAL:-0}" = "1" ] || "$(dirname "$0")/ensure-metal-toolchain.sh"
+  # project.yml is the source of truth: regenerate before every build so a
+  # Swift file on disk can never be missing from its target (the Build 24
+  # "cannot find KeychainStore in scope" failure). Bump the build number in
+  # project.yml, not in the generated project.pbxproj.
+  if ! command -v xcodegen >/dev/null 2>&1; then
+    echo "ERROR: xcodegen is not installed (brew install xcodegen)." >&2
+    exit 1
+  fi
+  ( cd "$(dirname "$0")/.." && xcodegen generate --quiet )
   xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration "$CONFIG" \
     -destination 'generic/platform=iOS' -derivedDataPath "$DD" build \
     CODE_SIGNING_ALLOWED=NO "$@"

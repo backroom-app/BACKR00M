@@ -5,6 +5,7 @@ import XCTest
 /// audio only when the candidate shares a TITLE word AND an ARTIST word.
 /// Title alone ("Hello" by Adele vs "Hello" by Lionel Richie) must be
 /// rejected — playing the wrong song is worse than reporting no match.
+@MainActor
 final class ResolverMatchTests: XCTestCase {
 
     private func catalog(title: String, artist: String) -> MediaItem {

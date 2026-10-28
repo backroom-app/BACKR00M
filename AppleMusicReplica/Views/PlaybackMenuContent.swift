@@ -6,21 +6,19 @@ import UIKit
 // Native `Slider` directly in the `Menu` content (iOS 26 adaptive menu
 // controls). No custom slider, no steppers, no popover.
 
-/// Speed (0.50–2.00×) + pitch controls, inline in a menu submenu.
+/// Speed (0.50–2.00×) slider, inline in a menu submenu.
 ///
-/// Honest mapping onto what AVPlayer can actually do: there is no
-/// independent pitch-shift unit, only `.varispeed` (pitch rides the speed —
-/// tape / slowed / nightcore) vs `.spectral` (pitch locked). So the Speed
-/// slider drives the rate, and the Pitch slider expresses the same rate in
-/// semitones (`rate = 2^(st/12)`) while forcing `.varispeed` on — dragging
-/// it IS the chipmunk/slowed effect. The toggle locks pitch instead.
+/// One control on purpose: AVPlayer has no independent pitch-shift unit,
+/// only `.varispeed` (pitch rides the speed — tape / slowed / nightcore)
+/// vs `.spectral` (pitch locked). A second pitch bar would just drive the
+/// same rate in semitones and fight this one, so pitch always rides here.
 struct SpeedPitchMenuContent: View {
     @ObservedObject private var player = MusicBackend.shared.player
 
     var body: some View {
         // Native adaptive Slider: the menu host renders track + thumb and
         // keeps the menu open while scrubbing. Pitch rides the speed
-        // (varispeed tape/slowed/nightcore) unless locked.
+        // (varispeed tape/slowed/nightcore).
         Section("Speed") {
             Slider(
                 value: Binding(
@@ -39,25 +37,6 @@ struct SpeedPitchMenuContent: View {
             Text(String(format: "%.2fx", player.playbackRate))
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.secondary)
-        }
-        Section("Pitch") {
-            Button {
-                player.setPitchFollowsSpeed(!player.pitchFollowsSpeed)
-            } label: {
-                HStack {
-                    Text("Lock pitch")
-                    Spacer()
-                    if !player.pitchFollowsSpeed {
-                        Image(systemName: "checkmark")
-                    }
-                }
-            }
-        }
-        if abs(player.playbackRate - 1.0) > 0.01 || !player.pitchFollowsSpeed {
-            Button("Reset speed & pitch") {
-                player.setPitchFollowsSpeed(true)
-                player.setPlaybackRate(1.0)
-            }
         }
     }
 }
@@ -95,25 +74,6 @@ struct SpeedPitchPopoverContent: View {
             ) {
                 Text("Playback Speed")
             }
-            Button {
-                player.setPitchFollowsSpeed(!player.pitchFollowsSpeed)
-            } label: {
-                HStack {
-                    Text("Lock pitch")
-                    Spacer()
-                    if !player.pitchFollowsSpeed {
-                        Image(systemName: "checkmark")
-                    }
-                }
-            }
-            .font(.system(size: 14, weight: .medium))
-            if abs(player.playbackRate - 1.0) > 0.01 || !player.pitchFollowsSpeed {
-                Button("Reset speed & pitch") {
-                    player.setPitchFollowsSpeed(true)
-                    player.setPlaybackRate(1.0)
-                }
-                .font(.system(size: 14, weight: .medium))
-            }
             Spacer(minLength: 0)
         }
         .padding(16)
@@ -131,6 +91,14 @@ struct SpeedPitchPopoverContent: View {
 /// context menu. (A `UIContextMenuInteraction` parked on a background view
 /// never sees touches — the SwiftUI Button eats them — so the button itself
 /// must own the menu. `showsMenuAsPrimaryAction = false` keeps tap = toggle.)
+/// "Disable colorful context menus" (default ON) also governs these
+/// UIKit menus: plain = white tint so rows render monochrome like
+/// Apple Music; off = inherit the tab tint (red/blue) again.
+func amrPlainMenusOn() -> Bool {
+    if UserDefaults.standard.object(forKey: "AMRModPlainContextMenus") == nil { return true }
+    return UserDefaults.standard.bool(forKey: "AMRModPlainContextMenus")
+}
+
 struct StarMenuButton: UIViewRepresentable {
     var filled: Bool
     var enabled: Bool
@@ -141,7 +109,7 @@ struct StarMenuButton: UIViewRepresentable {
         button.frame = CGRect(x: 0, y: 0, width: 32, height: 32)
         button.backgroundColor = UIColor.white.withAlphaComponent(0.1)
         button.layer.cornerRadius = 16
-        button.tintColor = .white
+        button.tintColor = amrPlainMenusOn() ? .white : nil
         button.showsMenuAsPrimaryAction = false
         button.addTarget(context.coordinator, action: #selector(Coordinator.tapped), for: .touchUpInside)
         // Built ONCE. The deferred element re-runs its provider at every
@@ -160,6 +128,7 @@ struct StarMenuButton: UIViewRepresentable {
         let config = UIImage.SymbolConfiguration(pointSize: 17.5, weight: .regular)
         button.setImage(UIImage(systemName: filled ? "star.fill" : "star", withConfiguration: config), for: .normal)
         button.isEnabled = enabled
+        button.tintColor = amrPlainMenusOn() ? .white : nil
     }
     func makeCoordinator() -> Coordinator { Coordinator(onToggle: onToggle) }
     final class Coordinator: NSObject {
@@ -178,18 +147,16 @@ struct StarMenuButton: UIViewRepresentable {
 struct DotMenuButton: UIViewRepresentable {
     var favorited: Bool
     var enabled: Bool
-    var canEditTags: Bool
     var onToggleFavorite: () -> Void
     var onAddToPlaylist: () -> Void
     var onTrackInfo: () -> Void
-    var onEditTags: () -> Void
 
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .system)
         button.frame = CGRect(x: 0, y: 0, width: 32, height: 32)
         button.backgroundColor = UIColor.white.withAlphaComponent(0.1)
         button.layer.cornerRadius = 16
-        button.tintColor = .white
+        button.tintColor = amrPlainMenusOn() ? .white : nil
         let config = UIImage.SymbolConfiguration(pointSize: 17.9, weight: .regular)
         button.setImage(UIImage(systemName: "ellipsis", withConfiguration: config), for: .normal)
         // Single tap opens the menu (default UIButton behavior needs a
@@ -205,38 +172,31 @@ struct DotMenuButton: UIViewRepresentable {
     func updateUIView(_ button: UIButton, context: Context) {
         let c = context.coordinator
         c.favorited = favorited
-        c.canEditTags = canEditTags
         c.onToggleFavorite = onToggleFavorite
         c.onAddToPlaylist = onAddToPlaylist
         c.onTrackInfo = onTrackInfo
-        c.onEditTags = onEditTags
         button.isEnabled = enabled
+        button.tintColor = amrPlainMenusOn() ? .white : nil
     }
     func makeCoordinator() -> Coordinator {
         Coordinator(
             favorited: favorited,
-            canEditTags: canEditTags,
             onToggleFavorite: onToggleFavorite,
             onAddToPlaylist: onAddToPlaylist,
-            onTrackInfo: onTrackInfo,
-            onEditTags: onEditTags
+            onTrackInfo: onTrackInfo
         )
     }
     @MainActor
     final class Coordinator: NSObject {
         var favorited: Bool
-        var canEditTags: Bool
         var onToggleFavorite: () -> Void
         var onAddToPlaylist: () -> Void
         var onTrackInfo: () -> Void
-        var onEditTags: () -> Void
-        init(favorited: Bool, canEditTags: Bool, onToggleFavorite: @escaping () -> Void, onAddToPlaylist: @escaping () -> Void, onTrackInfo: @escaping () -> Void, onEditTags: @escaping () -> Void) {
+        init(favorited: Bool, onToggleFavorite: @escaping () -> Void, onAddToPlaylist: @escaping () -> Void, onTrackInfo: @escaping () -> Void) {
             self.favorited = favorited
-            self.canEditTags = canEditTags
             self.onToggleFavorite = onToggleFavorite
             self.onAddToPlaylist = onAddToPlaylist
             self.onTrackInfo = onTrackInfo
-            self.onEditTags = onEditTags
         }
         func children() -> [UIMenuElement] {
             let fav = favorited
@@ -246,10 +206,7 @@ struct DotMenuButton: UIViewRepresentable {
             let info = UIAction(title: "Track Info", image: UIImage(systemName: "info.circle")) { _ in self.onTrackInfo() }
             var rows: [UIMenuElement] = SliderMenuBuilder.children()
             rows.append(UIMenu(options: .displayInline, children: [fav, add, info]))
-            if canEditTags {
-                let tags = UIAction(title: "Edit Tags…", image: UIImage(systemName: "tag")) { _ in self.onEditTags() }
-                rows.append(UIMenu(options: .displayInline, children: [tags]))
-            }
+            // Track Info covers tags — no Edit Tags row in Now Playing.
             return rows
         }
     }
@@ -258,8 +215,8 @@ struct DotMenuButton: UIViewRepresentable {
 /// One shared 3-dot menu for a track, used by the Now Playing header *and*
 /// the queue header. It is a thin wrapper over `DotMenuButton`, so the menu
 /// contents are never duplicated: the same UIKit menu (Favorite star, Add to
-/// Playlist, Track Info, Edit Tags) opens in both places, with Speed & Pitch
-/// and Sleep Timer arriving through `SliderMenuBuilder`/`MenuSlidersView`.
+/// Playlist, Track Info) opens in both places, with Speed and Sleep Timer
+/// arriving through `SliderMenuBuilder`/`MenuSlidersView`.
 /// Track Info presents the same item-based popover Now Playing uses.
 struct PlayerDotMenuButton: View {
     /// Track the menu acts on. Nil disables the button.
@@ -269,27 +226,20 @@ struct PlayerDotMenuButton: View {
     var favorited: Bool = false
     var onToggleFavorite: (() -> Void)?
     var onAddToPlaylist: ((MediaItem) -> Void)?
-    var onEditTags: (() -> Void)?
 
     @State private var infoTrackItem: MediaItem?
-
-    private var isLocal: Bool {
-        track?.source.isLocalFile ?? false
-    }
 
     var body: some View {
         DotMenuButton(
             favorited: favorited,
             enabled: track != nil,
-            canEditTags: isLocal,
             onToggleFavorite: { onToggleFavorite?() },
             onAddToPlaylist: {
                 if let track { onAddToPlaylist?(track) }
             },
             onTrackInfo: {
                 if let track { infoTrackItem = track }
-            },
-            onEditTags: { onEditTags?() }
+            }
         )
         .frame(width: 32, height: 32)
         // Same item-based popover as Now Playing: a genuine SwiftUI popover
@@ -312,9 +262,8 @@ enum SliderMenuBuilder {
         let block: @convention(block) (UIMenuElement) -> UIView = { _ in MenuSlidersView() }
         let element = cls.perform(NSSelectorFromString("elementWithViewProvider:"), with: block)
             .takeUnretainedValue() as! UIMenuElement
-        // No lock/reset rows: speed/pitch persist until the user moves a
-        // slider. The pitch slider always implies varispeed (pitch rides
-        // the speed — tape/slowed/nightcore).
+        // No lock/reset rows: the rate stays where the user leaves it.
+        // Pitch rides the speed (varispeed — tape/slowed/nightcore).
         let rows: [UIMenuElement] = [
             UIMenu(options: .displayInline, children: [element]),
         ]
@@ -322,18 +271,18 @@ enum SliderMenuBuilder {
     }
 }
 
-/// Three real `UISlider`s — Speed (0.5–2.0x, 0.25 steps), Pitch (±12
-/// semitones, 1 st steps, always varispeed), Sleep (5–240 min, 5 min steps;
-/// full-left turns the timer off) — with live value labels. Fixed width:
-/// the menu host sizes the row from these constraints.
+/// Two real `UISlider`s — Speed (0.5–2.0x, 0.25 steps; pitch rides it,
+/// varispeed tape behaviour) and Sleep (5–240 min, 5 min steps; full-left
+/// turns the timer off) — with live value labels. Fixed width: the menu
+/// host sizes the row from these constraints.
 @MainActor
 final class MenuSlidersView: UIView {
     private let player = MusicBackend.shared.player
     private let speedValue = UILabel()
-    private let pitchValue = UILabel()
+
     private let sleepValue = UILabel()
     private let speedSlider = UISlider()
-    private let pitchSlider = UISlider()
+
     private let sleepSlider = UISlider()
 
     override init(frame: CGRect) {
@@ -344,26 +293,25 @@ final class MenuSlidersView: UIView {
         speedSlider.addTarget(self, action: #selector(speedChanged(_:)), for: .valueChanged)
         speedSlider.addTarget(self, action: #selector(speedCommit(_:)), for: [.touchUpInside, .touchUpOutside, .touchCancel])
 
-        pitchSlider.minimumValue = -6
-        pitchSlider.maximumValue = 6
-        pitchSlider.value = Self.currentSemitones(player: player)
-        pitchSlider.addTarget(self, action: #selector(pitchChanged(_:)), for: .valueChanged)
-        pitchSlider.addTarget(self, action: #selector(pitchCommit(_:)), for: [.touchUpInside, .touchUpOutside, .touchCancel])
-
         sleepSlider.minimumValue = 0
         sleepSlider.maximumValue = 240
         sleepSlider.value = Self.sleepMinutes(player: player)
         sleepSlider.addTarget(self, action: #selector(sleepChanged(_:)), for: .valueChanged)
 
-        for label in [speedValue, pitchValue, sleepValue] {
+        for label in [speedValue, sleepValue] {
             label.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
             label.textColor = .secondaryLabel
+        }
+        // The sliders' blue track was the visible "red/blue" in this menu:
+        // plain (default ON) paints them monochrome white like Apple Music.
+        if amrPlainMenusOn() {
+            speedSlider.minimumTrackTintColor = .white
+            sleepSlider.minimumTrackTintColor = .white
         }
         refreshLabels()
 
         let stack = UIStackView(arrangedSubviews: [
             Self.row(title: "Speed", value: speedValue, slider: speedSlider),
-            Self.row(title: "Pitch", value: pitchValue, slider: pitchSlider),
             Self.row(title: "Sleep", value: sleepValue, slider: sleepSlider),
         ])
         stack.axis = .vertical
@@ -392,11 +340,6 @@ final class MenuSlidersView: UIView {
         return column
     }
 
-    private static func currentSemitones(player: PlaybackCoordinator) -> Float {
-        let st = 12 * log2(max(Double(player.playbackRate), 0.01))
-        return Float(min(max(st.rounded(), -6), 6))
-    }
-
     private static func sleepMinutes(player: PlaybackCoordinator) -> Float {
         // Off parks the thumb at full-left, so dragging right starts a
         // timer and dragging back to the stop turns it off again.
@@ -406,11 +349,9 @@ final class MenuSlidersView: UIView {
     }
 
     /// Readouts show live truth at open. While dragging, each slider owns
-    /// ONLY its own thumb and label — speed and pitch never move together.
+    /// ONLY its own thumb and label.
     private func refreshLabels() {
         speedValue.text = String(format: "%.2fx", player.playbackRate)
-        let st = Int(Self.currentSemitones(player: player))
-        pitchValue.text = Self.semitoneText(st)
         switch player.sleepTimerMode {
         case .off: sleepValue.text = "off"
         case .endOfCurrentTrack: sleepValue.text = "end of song"
@@ -428,10 +369,6 @@ final class MenuSlidersView: UIView {
         return abs(raw - detent) < pull ? detent : raw
     }
 
-    private static func semitoneText(_ st: Int) -> String {
-        String(format: "%+.0f st", Double(st)).replacingOccurrences(of: "+0", with: "±0")
-    }
-
     @objc private func speedChanged(_ sender: UISlider) {
         // Hard steps, exactly like sleep: the thumb and readout can only
         // ever sit on a 0.25 detent — no in-between values, ever.
@@ -446,30 +383,6 @@ final class MenuSlidersView: UIView {
         sender.value = snapped
         player.setPlaybackRate(snapped)
         speedValue.text = String(format: "%.2fx", snapped)
-    }
-
-    @objc private func pitchChanged(_ sender: UISlider) {
-        let st = Int(sender.value.rounded())
-        sender.value = Float(st)
-        applyPitchSemitones(Double(st))
-        pitchValue.text = Self.semitoneText(st)
-    }
-
-    @objc private func pitchCommit(_ sender: UISlider) {
-        let st = Int(sender.value.rounded())
-        sender.value = Float(st)
-        applyPitchSemitones(Double(st))
-        pitchValue.text = Self.semitoneText(st)
-    }
-
-    private func applyPitchSemitones(_ st: Double) {
-        // Pitch riding the speed only exists in varispeed — flip it on so
-        // the slider always does what it says. Nothing auto-resets: the
-        // rate stays where the user leaves it.
-        if !player.pitchFollowsSpeed {
-            player.setPitchFollowsSpeed(true)
-        }
-        player.setPlaybackRate(Float(pow(2.0, st / 12.0)))
     }
 
     @objc private func sleepChanged(_ sender: UISlider) {

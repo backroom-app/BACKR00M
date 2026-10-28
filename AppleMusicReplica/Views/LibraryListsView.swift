@@ -101,6 +101,9 @@ struct LibrarySongsView: View {
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
+                // Monochrome row menus (setting-gated). The toolbar sort
+                // button rides along — also monochrome, as intended.
+                .plainMenuTint()
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
@@ -124,6 +127,7 @@ struct LibrarySongsView: View {
         // same for its artist→songs drill-down).
         .navigationTitle(artistFilter ?? "Songs")
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
         .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         .preferredColorScheme(.dark)
     }
@@ -223,6 +227,7 @@ struct LibraryArtistsView: View {
         .background(Color.black)
         .navigationTitle("Artists")
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
         .preferredColorScheme(.dark)
     }
 
@@ -241,11 +246,16 @@ struct LibraryAlbumsView: View {
     @ObservedObject private var mod = ModSettings.shared
     @Namespace private var zoomNS
     @Environment(\.verticalSizeClass) private var vSize
+    /// REAL grid content width (see LibraryView): the screen is not the grid —
+    /// landscape safe-area insets shave ~94pt off, and a screen-derived tile
+    /// overflowed its flexible column (the overlapping albums).
+    @State private var gridWidth: CGFloat = 0
 
     /// Landscape (compact height) doubles the portrait column setting
     /// (cap 6) — the wide screen fits twice the tiles at the same size.
     /// Labels follow tile size, not count: a landscape 4-wide tile is
-    /// ~190pt and keeps its names; a portrait 4-wide tile is ~78pt art-only.
+    /// ~190pt and keeps its names; a portrait 4-wide tile is ~78pt and
+    /// keeps mini names.
     private var effectiveColumnCount: Int {
         vSize == .compact ? min(gridColumnCount * 2, 6) : gridColumnCount
     }
@@ -260,8 +270,9 @@ struct LibraryAlbumsView: View {
         )
     }
     private var cellWidth: CGFloat {
-        let screen = UIScreen.main.bounds.width
-        return (screen - 40.0 - 12.0 * CGFloat(effectiveColumnCount - 1)) / CGFloat(effectiveColumnCount)
+        let spacing = 12.0 * CGFloat(effectiveColumnCount - 1)
+        let available = gridWidth > 1 ? gridWidth : (UIScreen.main.bounds.width - 40.0)
+        return (available - spacing) / CGFloat(effectiveColumnCount)
     }
 
     var body: some View {
@@ -278,13 +289,28 @@ struct LibraryAlbumsView: View {
                             NavigationLink {
                                 LocalAlbumView(album: album)
                                     .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
+                        } label: {
+                            LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70)
+                                .matchedTransitionSource(id: album.id, in: zoomNS)
+                        }
+                        .buttonStyle(.plain)
+                        // UI lift, not an image card: no custom preview (the
+                        // platter rounds it like a photo). The lift silhouette
+                        // is squared so the art's top corners read square.
+                        .contentShape(.contextMenuPreview, Rectangle())
+                        .contextMenu {
+                            Button {
+                                Task {
+                                    await OfflineDownloadManager.shared.downloadBatch(album.tracks, label: album.title)
+                                }
                             } label: {
-                                LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 110)
-                                    .matchedTransitionSource(id: album.id, in: zoomNS)
+                                Label("Download Offline", systemImage: "arrow.down.circle")
                             }
-                            .buttonStyle(.plain)
+                        }
+                        .plainMenuTint()
                         }
                     }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
                 }
@@ -293,6 +319,7 @@ struct LibraryAlbumsView: View {
         .background(Color.black)
         .navigationTitle("Albums")
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
         .preferredColorScheme(.dark)
     }
 }
@@ -305,29 +332,38 @@ struct LibraryAlbumCell: View {
     /// only). Defaults preserve the old fixed 169pt two-column tile.
     var width: CGFloat = 169
     var showLabels: Bool = true
+    /// Re-renders the cell as download jobs progress and finish.
+    @ObservedObject private var downloader = OfflineDownloadManager.shared
 
     var body: some View {
         // Names scale with the tile (baseline 13pt at the 169pt tile).
-        let labelScale = width / 169.0
-        VStack(alignment: .leading, spacing: 6) {
+        let labelScale = max(0.75, width / 169.0)
+        // Tight (4-column) tiles: smaller gaps, same content.
+        let tight = width < 100
+        VStack(alignment: .leading, spacing: tight ? 4 : 6) {
             ArtworkView(url: album.artworkURL, size: width, cornerRadius: width * 0.04 + 1)
             if showLabels {
                 // Album name/artist VStack in an HStack with the trailing
                 // download icon (Library is where download lives — not the
-                // album screen). Three states live in AlbumDownloadIcon.
+                // album screen). Downloading itself lives in the cell's
+                // long-press menu; the icon is only ring / red done mark.
+                // Names never truncate — they wrap as far down as they need.
                 HStack(alignment: .top, spacing: 6) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(album.title)
-                            .font(.system(size: 13 * labelScale, weight: .medium))
-                            .foregroundStyle(.white)
-                            // Titles wrap instead of cutting off: up to 5
-                            // lines, tail-truncated with … on the 5th.
-                            .lineLimit(5)
-                            .truncationMode(.tail)
-                        Text(album.artistName)
-                            .font(.system(size: 12 * labelScale))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                    if let progress = meanDownloadProgress(for: album.tracks) {
+                        // Downloading: a progress slider stands in for the
+                        // names until the tracks land.
+                        Slider(value: .constant(progress), in: 0...1)
+                            .tint(Palette.pillIcon)
+                            .disabled(true)
+                    } else {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(album.title)
+                                .font(.system(size: 13 * labelScale, weight: .medium))
+                                .foregroundStyle(.white)
+                            Text(album.artistName)
+                                .font(.system(size: 12 * labelScale))
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     Spacer(minLength: 0)
                     AlbumDownloadIcon(tracks: album.tracks, label: album.title)
@@ -335,7 +371,7 @@ struct LibraryAlbumCell: View {
             }
         }
         .frame(width: width, alignment: .leading)
-        .padding(.bottom, 12)
+        .padding(.bottom, tight ? 10 : 12)
     }
 }
 
@@ -420,6 +456,7 @@ struct LocalArtistCatalogView: View {
         .background(Color.black)
         .navigationTitle(artistName)
         .navigationBarTitleDisplayMode(.large)
+        .usesToolbarBackgroundSetting()
         .searchable(text: $filter,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search \(artistName)")
@@ -542,6 +579,7 @@ struct LocalArtistCatalogView: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
+            .plainMenuTint()
             .padding(.trailing, 12.17)
         }
     }

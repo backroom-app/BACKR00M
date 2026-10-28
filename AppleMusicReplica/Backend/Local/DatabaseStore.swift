@@ -199,6 +199,56 @@ enum DatabaseStore {
         persist(entries: entries)
     }
 
+    // MARK: - Artist link cache
+
+    /// Resolved ArtistGrid links per artist (`Documents/Link Cache.json`),
+    /// keyed by `Artist.id`. Lets an artist screen paint instantly on
+    /// reopen instead of re-checking hundreds of links; the Refresh menu
+    /// item is the escape hatch (clears + re-runs). Failures are cached
+    /// too — a revived link needs a manual Refresh to come back.
+    static var linkCacheURL: URL {
+        folder.appendingPathComponent("Link Cache.json")
+    }
+
+    struct LinkCache: Codable {
+        var resolved: [String: String]
+        var failed: [String]
+    }
+
+    private static nonisolated(unsafe) var cachedLinkCache: [String: LinkCache]?
+    private static let linkCacheLock = NSLock()
+
+    static func loadLinkCache() -> [String: LinkCache] {
+        linkCacheLock.lock()
+        defer { linkCacheLock.unlock() }
+        if let cachedLinkCache { return cachedLinkCache }
+        guard let data = try? Data(contentsOf: linkCacheURL),
+              let map = try? JSONDecoder().decode([String: LinkCache].self, from: data) else {
+            cachedLinkCache = [:]
+            return [:]
+        }
+        cachedLinkCache = map
+        return map
+    }
+
+    /// One artist's entry, or empty when never checked.
+    static func linkCacheEntry(for artistID: String) -> LinkCache {
+        loadLinkCache()[artistID] ?? LinkCache(resolved: [:], failed: [])
+    }
+
+    static func saveLinkCacheEntry(artistID: String, resolved: [String: String], failed: Set<String>) {
+        dbWriteLock.lock()
+        defer { dbWriteLock.unlock() }
+        var map = loadLinkCache()
+        map[artistID] = LinkCache(resolved: resolved, failed: Array(failed))
+        linkCacheLock.lock()
+        cachedLinkCache = map
+        if let data = try? JSONEncoder().encode(map) {
+            try? data.write(to: linkCacheURL, options: .atomic)
+        }
+        linkCacheLock.unlock()
+    }
+
     /// Merges two or more local albums into `targetAlbumTitle` (and optional `targetAlbumArtist`).
     static func mergeAlbums(_ sourceAlbums: [LocalAlbum],
                             intoTitle targetAlbumTitle: String,

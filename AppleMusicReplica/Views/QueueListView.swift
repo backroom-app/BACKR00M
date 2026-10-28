@@ -98,8 +98,6 @@ struct QueueHeaderOverlay: View {
     /// ArtistGrid tracker destination for "Go to Album" on a streaming row:
     /// the linked artist plus the era to jump to once the tracker loads.
     @State private var artistGridSheet: ArtistGridDestination?
-    @State private var showTagEditorPopover = false
-    @State private var tagTrackItem: MediaItem?
 
     /// Local row identities for Continue Playing. The player queue can hold
     /// the same song twice, so rows can't key on item id — and keying on
@@ -117,9 +115,13 @@ struct QueueHeaderOverlay: View {
     /// release. Committing per step is what made reorder lag while delete
     /// (one commit by construction) stayed smooth.
     @State private var dragStartIndex: Int?
+    /// The dragged row's LIVE index, cached at grab and re-based on every
+    /// committed step — so each 120 Hz gesture callback is O(1) instead of
+    /// two O(n) identity scans over the whole up-next list (the per-frame
+    /// hitch behind reorder lag on long queues).
+    @State private var dragCurrentIndex: Int?
     /// Single-open swipe reveal: only one row's delete may stand open.
     @State private var openRowID: UUID?
-    @State private var dragTranslationY: CGFloat = 0
     /// Gesture translation at the last committed reorder step. Deltas are
     /// measured against this — not against the gesture start — so each
     /// 56pt step commits once and exactly once while the finger keeps moving.
@@ -198,10 +200,11 @@ struct QueueHeaderOverlay: View {
                         }
                     } label: {
                         Image(systemName: isFav ? "star.fill" : "star")
-                            .font(.system(size: 19))
+                            .font(.system(size: 17.5))
                             .foregroundStyle(.white)
-                            // FIX(star-center): match the Now Playing star —
-                            // nudge up so the glyph reads centered.
+                            // Queue star = Now Playing star: 17.5pt glyph in
+                            // the 32pt circle, same -0.75 nudge so it reads
+                            // centered.
                             .offset(y: -0.75)
                             .frame(width: 32, height: 32)
                             .background(Circle().fill(.white.opacity(0.15)))
@@ -222,19 +225,9 @@ struct QueueHeaderOverlay: View {
                         },
                         onAddToPlaylist: { track in
                             pendingAdd = PendingPlaylistAdd(items: [track])
-                        },
-                        onEditTags: {
-                            tagTrackItem = currentTrack
-                            showTagEditorPopover = true
                         }
                     )
-                    // MENU OVERHAUL: styled exactly like Now Playing's
-                    // DotMenuButton host; the shared component above owns the
-                    // menu contents and its Speed & Pitch / Sleep Timer /
-                    // Track Info popovers.
-                    .popover(item: $tagTrackItem) { track in
-                        TagEditorPopoverView(mode: .track(track))
-                    }
+                    // Track Info covers tags — the Edit Tags row is gone.
                 }
             }
             .padding(.horizontal, 32)
@@ -367,6 +360,10 @@ struct QueueHeaderOverlay: View {
         // pane changes, which shifts everything below it — animate that slide so
         // the lyrics don't jump when the pills disappear.
         .animation(.easeInOut(duration: 0.18), value: tab)
+        // Pane switches tick: the bottom-row buttons are silent, so the
+        // selection haptic lives here and covers every path (buttons,
+        // subhead toggles, auto-reset on close).
+        .sensoryFeedback(.selection, trigger: tab)
         .onChange(of: visible) { _, shown in
             // INSTANT TOGGLE: the queue button is a hard switch, so the overlay
             // content snaps in/out with no fade. (The .animation(nil) modifiers
@@ -489,11 +486,25 @@ struct QueueHeaderOverlay: View {
         if draggedRowID == nil {
             draggedRowID = rowUID
             dragBaseY = 0
-            dragStartIndex = queueRows.firstIndex(where: { $0.uid == rowUID })
+            let start = queueRows.firstIndex(where: { $0.uid == rowUID })
+            dragStartIndex = start
+            dragCurrentIndex = start
         }
-        guard draggedRowID == rowUID,
-              let currentIdx = queueRows.firstIndex(where: { $0.uid == rowUID })
-        else { return }
+        guard draggedRowID == rowUID else { return }
+        // Cached live index — no scan. If the rows changed under the drag
+        // (track ended mid-gesture) the cache misses and we re-resolve once;
+        // a nil resolve stands down until release, which resyncs.
+        let currentIdx: Int
+        if let cached = dragCurrentIndex,
+           queueRows.indices.contains(cached),
+           queueRows[cached].uid == rowUID {
+            currentIdx = cached
+        } else if let resolved = queueRows.firstIndex(where: { $0.uid == rowUID }) {
+            currentIdx = resolved
+            dragCurrentIndex = resolved
+        } else {
+            return
+        }
         // Visual offset is only the SINCE-LAST-STEP remainder, so the row
         // tracks the finger instead of jumping on every commit.
         let step: CGFloat = 56
@@ -509,12 +520,12 @@ struct QueueHeaderOverlay: View {
                 // its spring (see queueDragEnded).
                 queueRows.move(fromOffsets: IndexSet(integer: currentIdx),
                                toOffset: target > currentIdx ? target + 1 : target)
+                dragCurrentIndex = target
                 // Rebase: the committed steps are consumed; only the
                 // remainder stays visible.
                 dragBaseY += CGFloat(target - currentIdx) * step
             }
         }
-        dragTranslationY = dy - dragBaseY
     }
 
     /// Release: the ONE player commit for the whole drag — a single
@@ -525,16 +536,27 @@ struct QueueHeaderOverlay: View {
     /// snaps the rows back to the player's truth.
     private func queueDragEnded() {
         let start = dragStartIndex
-        let droppedUID = draggedRowID
+        // Live index needs no rescan — but if the queue changed under the
+        // drag it may disagree with the rows; resolve then, and only commit
+        // when the count still matches the player (else resync snaps back).
+        let end: Int? = {
+            if let droppedUID = draggedRowID,
+               let cached = dragCurrentIndex,
+               queueRows.indices.contains(cached),
+               queueRows[cached].uid == droppedUID { return cached }
+            if let droppedUID = draggedRowID {
+                return queueRows.firstIndex(where: { $0.uid == droppedUID })
+            }
+            return nil
+        }()
         withAnimation(.spring(response: 0.25, dampingFraction: 0.82)) {
             draggedRowID = nil
-            dragTranslationY = 0
             dragBaseY = 0
             dragStartIndex = nil
+            dragCurrentIndex = nil
         }
         if let start,
-           let droppedUID,
-           let end = queueRows.firstIndex(where: { $0.uid == droppedUID }),
+           let end,
            end != start,
            queueRows.count == playerUpNextCount {
             player.moveUpNext(from: start, to: end)
@@ -688,9 +710,9 @@ struct QueueHeaderOverlay: View {
                     ForEach(queueRows) { row in
                         UpNextInteractiveRow(
                             item: row.item,
-                            artists: artistsText(for: row.item),
-                            isDragging: draggedRowID == row.uid,
-                            dragOffsetY: draggedRowID == row.uid ? dragTranslationY : 0,
+                            artists: artistsText(for: row.item),                                isDragging: draggedRowID == row.uid,
+                                reorderActive: draggedRowID != nil,
+                                dragBase: draggedRowID == row.uid ? dragBaseY : 0,
                             isOpen: openRowID == row.uid,
                             onOpenChange: { open in
                                 withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
@@ -737,7 +759,10 @@ struct QueueHeaderOverlay: View {
             // above folds away (see continuePlayingList).
             .frame(height: collapsed ? 421 : 272)
             .animation(.easeOut(duration: 0.22), value: collapsed)
-            .scrollCollapseDetector(onCollapseChange: { self.collapsed = $0 })
+            // FIX(lyrics-collapse): only the queue pane's own scroll folds
+            // the header — the outgoing pane's detector firing mid-transition
+            // is what carried a hidden header into lyrics.
+            .scrollCollapseDetector(onCollapseChange: { if tab == .queue { self.collapsed = $0 } })
             .scrollEdgeTracker(onEdgeChange: { top, bottom in
                 self.listAtTop = top
                 self.listAtBottom = bottom
@@ -794,9 +819,11 @@ struct QueueHeaderOverlay: View {
             // ~537 cutoff while only its top rises. The old 398 let the
             // bottom ride UP 23pt mid-collapse — the list visibly jumped to
             // its new position instead of the chrome folding away beneath it.
+            // FIX(lyrics-collapse): same gate as the queue list — a hidden
+            // header never leaks into the lyrics pane mid-transition.
             .frame(height: collapsed ? 421 : 272)
                 .animation(.easeOut(duration: 0.22), value: collapsed)
-                .scrollCollapseDetector(onCollapseChange: { self.collapsed = $0 })
+                .scrollCollapseDetector(onCollapseChange: { if tab == .history { self.collapsed = $0 } })
                 .scrollEdgeTracker(onEdgeChange: { top, bottom in
                     self.listAtTop = top
                     self.listAtBottom = bottom
@@ -877,7 +904,8 @@ private struct EdgeScrollState: Equatable {
 }
 
 // One Continue Playing / History row. Traced geometry (Queue View svg):
-//   art 48x48 at x32 (rx 15px/3 = 5), text column at x93 (art right edge 80
+//   art 48x48 at x32 (rx 8.5: the drag highlight's 10 flipped to art
+//   proportions, 10 × 48/56), text column at x93 (art right edge 80
 //   + 13 gap), drag handle 66x34 px = 22x11.33 whose right edge is 35pt from
 //   the screen edge; row pitch 56pt, no divider lines.
 private struct UpNextRow: View {
@@ -890,16 +918,16 @@ private struct UpNextRow: View {
                 if let url = item.artworkURL {
                     ArtworkView(url: url, size: 48)
                 } else {
-                    RoundedRectangle(cornerRadius: 5)
+                    RoundedRectangle(cornerRadius: 8.5)
                         .fill(Palette.controlBackground)
                         .frame(width: 48, height: 48)
                         .overlay(Image(systemName: "music.note")
                             .font(.system(size: 48 * 0.3))
                             .foregroundStyle(.white.opacity(0.4)))
-                        .artworkOutline(size: 48, cornerRadius: 5)
+                        .artworkOutline(size: 48, cornerRadius: 8.5)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .clipShape(RoundedRectangle(cornerRadius: 8.5))
 
             // FIX(queue-cutoff): bound the text column so long titles
             // truncate with … instead of overflowing under the drag
@@ -963,7 +991,13 @@ private struct UpNextInteractiveRow: View {
     let item: MediaItem
     let artists: String
     let isDragging: Bool
-    let dragOffsetY: CGFloat
+    /// True while ANY row is being reordered — gates the swipe gesture so a
+    /// grab can't flash the delete reveal on this or any other row.
+    let reorderActive: Bool
+    /// Travel the parent already consumed into steps (its dragBaseY, updated
+    /// on step commits only). The row shows the remainder, so it never
+    /// detaches from the finger when a step lands.
+    let dragBase: CGFloat
     let isOpen: Bool
     let onOpenChange: (Bool) -> Void
     let onTap: () -> Void
@@ -974,6 +1008,10 @@ private struct UpNextInteractiveRow: View {
     @State private var swipeX: CGFloat = 0
     @State private var swipedOpen = false
     @State private var lastNonTap = Date.distantPast
+    /// The finger's live vertical travel, owned HERE — the parent used to
+    /// hold it, which re-rendered the whole list on every frame of travel
+    /// (the drag lag + grab stutter). Only this row re-renders now.
+    @State private var localY: CGFloat = 0
     private let deleteRevealWidth: CGFloat = 74
     /// Travel past this in any direction means "gesture, not a tap".
     private let tapSlop: CGFloat = 10
@@ -1052,6 +1090,7 @@ private struct UpNextInteractiveRow: View {
                                 if abs(value.translation.height) > tapSlop {
                                     lastNonTap = Date()
                                 }
+                                localY = value.translation.height
                                 onDragChanged(value.translation.height)
                             }
                             .onEnded { _ in
@@ -1059,7 +1098,7 @@ private struct UpNextInteractiveRow: View {
                             }
                     )
             }
-            .offset(x: swipeX, y: dragOffsetY)
+            .offset(x: swipeX, y: localY - dragBase)
             .scaleEffect(isDragging ? 1.02 : 1.0)
             .background(
                 RoundedRectangle(cornerRadius: 10)
@@ -1069,6 +1108,9 @@ private struct UpNextInteractiveRow: View {
             .simultaneousGesture(
                 DragGesture(minimumDistance: 14)
                     .onChanged { value in
+                        // A reorder owns all gestures — ignore the swipe while
+                        // any row is grabbed so it can't flash open mid-drag.
+                        guard !reorderActive else { return }
                         // Any travel past slop — horizontal OR diagonal — is a
                         // gesture, even if it snaps back or fails the
                         // horizontal-dominance check below.
@@ -1081,6 +1123,13 @@ private struct UpNextInteractiveRow: View {
                         swipeX = min(0, max(-140, next))
                     }
                     .onEnded { value in
+                        // A reorder owned this touch — land shut, never open.
+                        if reorderActive {
+                            swipeX = 0
+                            swipedOpen = false
+                            onOpenChange(false)
+                            return
+                        }
                         if hypot(value.translation.width, value.translation.height) > tapSlop {
                             lastNonTap = Date()
                         }
@@ -1103,6 +1152,27 @@ private struct UpNextInteractiveRow: View {
                         swipeX = 0
                         swipedOpen = false
                     }
+                }
+            }
+            // FIX(drag-local): release lands home through the parent's
+            // spring (isDragging flips inside it); a grab snaps any swipe
+            // reveal shut instantly (the finger is down) so it can't flash.
+            .onChange(of: isDragging) { _, dragging in
+                if dragging {
+                    swipeX = 0
+                    swipedOpen = false
+                    onOpenChange(false)
+                } else {
+                    localY = 0
+                }
+            }
+            .onChange(of: reorderActive) { _, active in
+                // Another row got grabbed while this one's swipe stood
+                // half-open — land shut instead of hovering offset.
+                if active, swipeX != 0 {
+                    swipeX = 0
+                    swipedOpen = false
+                    onOpenChange(false)
                 }
             }
         }
@@ -1211,6 +1281,9 @@ private struct LyricsPane: View {
     @State private var showAttachLyrics = false
     @State private var showOffsetPopover = false
     @State private var timingOffset: TimeInterval = 0
+    /// 20 Hz mirror of the playback clock for lyric flips (see onReceive).
+    @State private var lyricNow: TimeInterval = 0
+    private let lyricTimer = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
 
     private struct OpenMeaning: Equatable {
         let lineIndex: Int
@@ -1223,7 +1296,9 @@ private struct LyricsPane: View {
     /// whole list rather than stopping at the first line still in the future.
     private var activeIndex: Int? {
         guard let lyrics, lyrics.isSynced else { return nil }
-        let now = clock.time + timingOffset + 0.08
+        // Exact data timings (no lookahead): `lyricNow` ticks at 20 Hz, so
+        // flips land within a frame or two of the providers' timestamps.
+        let now = lyricNow
         var best: (index: Int, time: TimeInterval)?
         for (index, line) in lyrics.lines.enumerated() {
             guard let time = line.time, time <= now else { continue }
@@ -1237,7 +1312,7 @@ private struct LyricsPane: View {
             // FIX(lyrics-badge): the "Synced"/"Word-synced" badge is gone —
             // nothing else in the overlay advertises its data source, and the
             // word-fill effect speaks for itself.
-            subheadRow(title: "Lyrics") {
+            subheadRow(title: lyricsTitle) {
                 HStack(spacing: 12) {
                     offsetButton
                     attachButton
@@ -1285,6 +1360,14 @@ private struct LyricsPane: View {
                 }
         )
         .task(id: track?.id) { await load() }
+        // 20 Hz lyric clock: the shared playback clock ticks at 5 Hz, which
+        // quantizes every line/word flip to ±0.2 s (the "late" feel). This
+        // mirrors it at 50 ms so flips match the data's exact timings; same
+        // value when paused (no churn), gated to synced sheets only.
+        .onReceive(lyricTimer) { _ in
+            guard lyrics?.isSynced == true else { return }
+            lyricNow = clock.time + timingOffset
+        }
     }
 
     /// Refresh: re-resolve every provider and show the next genuinely
@@ -1339,7 +1422,7 @@ private struct LyricsPane: View {
         } label: {
             Image(systemName: isStarred ? "star.fill" : "star")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(isStarred ? Color(hex: 0xFF003E) : .white)
+                .foregroundStyle(isStarred ? ModSettings.themePink : .white)
                 .frame(width: 22, height: 21, alignment: .trailing)
                 .contentShape(Rectangle())
         }
@@ -1511,24 +1594,35 @@ private struct LyricsPane: View {
                 onSeek(time)
             }
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
+            // Background/accent vocals (a line that is entirely parenthesized
+            // like "(808 Mafia)" or bracketed like "[hook]") sit on their
+            // own line, right-aligned — Apple's own backing-vocal treatment.
+            // The line still participates in the normal active/inactive flow;
+            // only the alignment changes.
+            let isBackdrop = Self.isBackdropVocal(line.text)
+            VStack(alignment: isBackdrop ? .trailing : .leading, spacing: 2) {
                 lineText(line, isActive: isActive)
+                    // Word-landing smooth: the sung count ticks per word, so
+                    // the newly-sung word's color + lift interpolate instead
+                    // of snapping (other lines' counts never change, so only
+                    // the active line animates).
+                    .animation(.easeInOut(duration: 0.28), value: sungWordCount(line))
                     // FIX(lyrics-size): matched to the real app screenshot
                     // ("Lyrics UI iOS 18.png", 1170x2532): cap ink 66px → ~31pt
                     // bold, line pitch ~110px → 36.7pt. Every line the same size —
                     // contrast comes from the accent fill + opacity only.
                     .font(.system(size: 30, weight: .bold))
-                    .multilineTextAlignment(.leading)
+                    .multilineTextAlignment(isBackdrop ? .trailing : .leading)
                 // Auto-translation (QQ `trans`, aligned 1:1): a quiet line
                 // under the lyric, never tappable on its own.
                 if let translation = line.translation, !translation.isEmpty {
                     Text(translation)
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(.white.opacity(isActive ? 0.75 : 0.4))
-                        .multilineTextAlignment(.leading)
+                        .multilineTextAlignment(isBackdrop ? .trailing : .leading)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: isBackdrop ? .trailing : .leading)
             .padding(.vertical, 2)
             .contentShape(Rectangle())
         }
@@ -1563,14 +1657,15 @@ private struct LyricsPane: View {
         guard isActive, !line.words.isEmpty else {
             return Text(line.text).foregroundColor(.white.opacity(isActive ? 1 : 0.42))
         }
-        let now = clock.time + timingOffset
+        let now = lyricNow
         var composed = Text("")
         for word in line.words {
-            let sung = word.start <= now + 0.02
+            let sung = word.start <= now
             composed = composed + Text(word.text)
-                // Sung tokens take the accent; upcoming ones stay white — the
-                // line reads as filling left to right with color, not light.
-                .foregroundColor(sung ? Self.lyricAccent : .white)
+                // Sung tokens read full white; upcoming ones sit at the
+                // unfocused line tone — the line fills left to right with
+                // light, not color.
+                .foregroundColor(.white.opacity(sung ? 1 : 0.42))
                 // FIX(lyrics-raise): the subtle per-word lift Apple's lyrics
                 // do as each word lands. baselineOffset is a Text-level
                 // attribute, so it composes through the concatenation.
@@ -1579,10 +1674,30 @@ private struct LyricsPane: View {
         return composed
     }
 
-    /// The word-fill color: the album accent (Apple uses the palette's
-    /// prominent color; ours is the app red until ImpressionistPalette's
-    /// per-track `themeColor` is plumbed into the pane).
-    static let lyricAccent = Color(hex: 0xFF003E)
+    /// The pane header reads the winning provider ("QQ Music • LRCLIB"
+    /// style via altSources) once lyrics arrive — "Lyrics" until then.
+    private var lyricsTitle: String {
+        guard let lyrics, !lyrics.source.isEmpty else { return "Lyrics" }
+        let others = lyrics.altSources.filter { !$0.isEmpty && $0 != lyrics.source }
+        return ([lyrics.source] + others).joined(separator: " • ")
+    }
+
+    /// True when the whole line is a stage direction / backing vocal: fully
+    /// wrapped in parens or brackets after trimming ("(808 Mafia)",
+    /// "[chorus]"). Inline asides ("whoa (yeah)") stay left-aligned.
+    private static func isBackdropVocal(_ text: String) -> Bool {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard t.count >= 2 else { return false }
+        guard let first = t.first, let last = t.last else { return false }
+        return (first == "(" && last == ")") || (first == "[" && last == "]")
+    }
+
+    /// Words already sung in this line (drives the fill animation above).
+    /// Same clock math as `lineBody` so the count ticks exactly when the
+    /// word flips.
+    private func sungWordCount(_ line: LyricLine) -> Int {
+        line.words.filter { $0.start <= lyricNow }.count
+    }
 
     private func subheadRow(title: String, @ViewBuilder trailing: () -> some View) -> some View {
         HStack(spacing: 8) {
@@ -1861,6 +1976,7 @@ struct AttachLyricsSheet: View {
             }
             .navigationTitle("Attach Lyrics")
             .navigationBarTitleDisplayMode(.inline)
+            .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

@@ -38,6 +38,7 @@ struct PlaylistsView: View {
         .background(Color.black)
         .navigationTitle("Playlists")
         .navigationBarTitleDisplayMode(.large)
+        .usesToolbarBackgroundSetting()
         .alert("New Playlist", isPresented: $creating) {
             TextField("Name", text: $draftName)
             Button("Create") {
@@ -155,6 +156,8 @@ struct PlaylistDetailView: View {
                     // never carry the duplicate warning or its archive
                     // actions (an album screen owns file moves) — the
                     // duplicate closures stay at their default nil.
+                    activeSourceID: player.currentTrack?.id,
+                    activeIsPlaying: player.isPlaying
                 )
             }
         }
@@ -307,6 +310,7 @@ struct AddToPlaylistSheet: View {
             .scrollContentBackground(.hidden)
             .navigationTitle(addTitle)
             .navigationBarTitleDisplayMode(.inline)
+            .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Cancel") { dismiss() }
