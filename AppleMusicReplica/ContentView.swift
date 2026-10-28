@@ -243,10 +243,17 @@ struct ContentView: View {
             // writes Documents/snapshots/auto-latest.png — the same file the
             // artwork triple-tap writes, so the pull/measure loop needs no
             // hands on the phone. Combine with`--terminate-existing` on launch.
+            // The needle can come from either channel: `devicectl` parses a
+            // leading-dash argument of its own accord, so the environment
+            // variable is the one the automation uses (AMR_AUTOALBUM=music).
             let probeArgs = ProcessInfo.processInfo.arguments
-            if let probe = probeArgs.firstIndex(of: "-AMR-autoalbum") {
-                let needle = probe + 1 < probeArgs.count
-                    ? probeArgs[probe + 1].lowercased() : ""
+            let probeNeedle: String? = {
+                if let probe = probeArgs.firstIndex(of: "-AMR-autoalbum") {
+                    return probe + 1 < probeArgs.count ? probeArgs[probe + 1] : ""
+                }
+                return ProcessInfo.processInfo.environment["AMR_AUTOALBUM"]
+            }()
+            if let needle = probeNeedle?.lowercased() {
                 await MediaLibrary.shared.refresh()
                 try? await Task.sleep(nanoseconds: 1_200_000_000)
                 await MainActor.run {
