@@ -279,7 +279,12 @@ struct AlbumDetailView: View {
                 // Every section in this list spaces 0: the default inter-
                 // section gap was pushing the first song row ~6.3pt below
                 // the reference's divider-to-title-ink distance.
-                .listSectionSpacing(0)
+                // -1.67: the song block still measured 1.33-2.00 low against
+                // a fresh Apple capture (titles 619.33/669.67/732.33 against
+                // 618.00/668.00/730.67), and the section's own spacing and the
+                // header's negative pad both clamp before they reach it. This
+                // is the header section's spacing, a different knob.
+                .listSectionSpacing(-2.5)
 
             // Catalog popular block (trace 0175: dots both sides, no
             // numbers): real rows when the owner passes them, and no
@@ -710,7 +715,12 @@ struct AlbumDetailView: View {
         /// -0.32: at -0.35 the word "Hip-Hop/Rap" inked 75.00 where the
         /// reference has 75.67, which left the dot, "2025" and the second dot
         /// 1.00 left of Apple's.
-        static let tracking: CGFloat = -0.32
+        /// -0.25, not -0.32: against the fresh capture the line was 1.33 narrow
+        /// (ours 105.00-285.67 vs Apple 104.00-286.00) with each of the three
+        /// pieces ~0.33 short — head 107.00 (ref 107.33), glyph 14.33 (14.67),
+        /// "Lossless" 45.34 (45.66). The ink CENTRE was exact, so this is
+        /// tracking, not position: +0.07 a glyph over ~21 glyphs ≈ +1.4.
+        static let tracking: CGFloat = -0.30
         /// Gaps inside the line, measured ink to ink: the badge sits 4.33
         /// after the second dot and "Lossless" 3.67 after the badge. The
         /// dotted glyphs and the image carry their own advance, so the pads
@@ -795,13 +805,15 @@ struct AlbumDetailView: View {
             descriptionBlock
             fullDivider
                 .padding(.top, 21.3)
-                // The header's rule inks on 597.50 = Apple's exactly, but the
-                // first song row then started 5.67 LATE (its own dividers
-                // measured 655.17 / 716.17 / 767.83 against the reference's
-                // 649.50 / 710.17 / 762.17). Pulling the following rows up by
-                // that much keeps the rule where it inks and removes the dead
-                // band; the rows' own pads give the 5.67 back to the text.
-                .padding(.bottom, -5.67)
+                // The header's rule inks on 597.50 = Apple's exactly, and this
+                // negative bottom pad is what shortens the header ROW so the
+                // song cells start where Apple's first rule wants them. The
+                // rule itself does not move (it is drawn before this pad), so
+                // the pad is the clean knob for the row block's vertical
+                // position — section spacing clamps before it gets there.
+                // -7.50 = -5.67 plus the 1.83 the last measurement was low
+                // (651.00 / 712.00 / 764.00 against 649.50 / 710.17 / 762.17).
+                .padding(.bottom, -7.50)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
@@ -872,13 +884,14 @@ struct AlbumDetailView: View {
                 ? { from, to in performMove(fromOffsets: from, toOffset: to) }
                 : nil)
         }
-        // -5.67, not 0: with 0 the plain list still left a 5.67 band between
+        // -8.67, not 0: with 0 the plain list still left a 5.67 band between
         // the header's rule (which inks on Apple's 597.50) and the first song
-        // row — measured after build 38, every row's own divider sat 5.67 low
-        // (655.17/716.17/767.83 against 649.50/710.17/762.17) while the row
-        // pitches were already correct (52.00/61.00/51.67). Zero does not mean
-        // zero here; the negative value hands the band back.
-        .listSectionSpacing(-5.67)
+        // row, and the rows' separators want 3.00 more than the old content
+        // offset could give them (an offset does not move the cell a list
+        // separator is drawn in — see `row(for:)`). Zero does not mean zero
+        // here; the negative value hands both bands back and moves cells and
+        // content together, so the text stays where build 49 had it.
+        .listSectionSpacing(-8.67)
         // Same transparent-row treatment as every other Section here.
         // Without it this one section painted the plain list's own opaque
         // background, so the blurred cover backdrop stopped dead at the
@@ -888,9 +901,14 @@ struct AlbumDetailView: View {
         .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        // A section separator is drawn at the boundary between the album
+        // header and this section even though every row here specifies its
+        // own: on build 48 it inked a second rule 3.67 under the header's
+        // (owner: "the top divider has 2"), carrying this section's row
+        // separator geometry. Only the top edge is suppressed; the row
+        // separators inside are the traced ones.
+        .listSectionSeparator(.hidden, edges: .top)
     }
-
-    /// "Disc N" / "Unsorted" header row (the trace's Disc header geometry —
     /// the "Unsorted" section renders it identically). When a disc's rows
     /// mostly carry a DIFFERENT cover than the album header (multi-disc
     /// albums like 16*29 where each disc has its own art), the disc's own
@@ -987,19 +1005,36 @@ struct AlbumDetailView: View {
                 // Trailing dots, same actions as long-press (shared
                 // helper — popular rows use the same menu). The badge
                 // (when present) sits leading of it and moves nothing.
-                dotsMenu(for: song, lift: Self.referenceArtists(song) == nil ? 0 : 6.33)
+                // 0.67 more than the traced 0 / 6.33: the dots measured
+                // +1.00/+1.34/+1.33 against Apple's 622.33/672.33/735.00 while
+                // the titles in the same rows were only +0.33/+0.67/+0.66 —
+                // i.e. the dots sat 0.67 low inside their row, not the block.
+                dotsMenu(for: song, lift: Self.referenceArtists(song) == nil ? 0.67 : 7.00)
             }
         }
-        // -3.00: measured on build 40, every song row's text AND its own
-        // divider sat 3.00 low (titles 620.67/671.00/733.67 against Apple's
-        // 618.00/668.00/730.67; dividers 652.17/713.17/765.17 against
-        // 649.50/710.17/762.17). `listSectionSpacing` bottoms out at 2.67 (it
-        // gave back 3.00 of the 5.67 band), so the last 3 lives here: the
-        // offset travels with the row, so content, badge, number and the
-        // row's own rule all move together and the pitch is untouched.
-        .offset(y: -3.00)
+        // NO content offset here any more. It used to carry the last 3.00 of
+        // the -5.67 band that `listSectionSpacing` would not give back, but an
+        // offset moves the row's DRAWING and not its cell — and the rule is
+        // now the list's own separator, drawn at the cell's bottom edge, so
+        // the offset moved the text up 3 and left the rules behind (build 49:
+        // text exact, rules 652.33/713.33/765.33 against 649.50/710.17/
+        // 762.17). The 3.00 lives in the SECTION's spacing instead (see
+        // `songSection`), where it moves cell and content together.
         .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
-        .listRowSeparator(.hidden)
+        // The rule is the LIST's separator, tinted to the trace's #575656 and
+        // inset to the title column: Apple's rule runs screen x=51.00-369.67.
+        // BOTH guides resolve to a POSITION from the row's LEADING EDGE (which
+        // here is the screen edge — the 15pt insets are inside it), not an
+        // inset: returning 36 measured 36.00 on device, and `width - 5.33`
+        // measured 384.67, i.e. 15pt wide of Apple's rule on both sides.
+        // So: 51.00 and 369.67 for the indented rule, 0 and 390 for the last
+        // row's full bleed.
+        .listRowSeparator(.visible)
+        .listRowSeparatorTint(Color(red: 87 / 255, green: 86 / 255, blue: 86 / 255))
+        .alignmentGuide(.listRowSeparatorLeading) { _ in dividerStyle == .full ? 0 : 51 }
+        .alignmentGuide(.listRowSeparatorTrailing) { d in
+            dividerStyle == .full ? d.width : d.width - 20.33
+        }
         .swipeToDelete(systemImage: "trash") {
             songPendingDeletion = song
         }
@@ -1619,9 +1654,6 @@ private struct SongRow: View {
 
     enum DividerStyle { case indented, full }
 
-    /// True while the enclosing list cell reports `isSwiped`. Mirrors the
-    /// system's own separator fade for the hand-drawn trace divider.
-    @State private var isSwiped = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1655,14 +1687,25 @@ private struct SongRow: View {
                     } else if isActive {
                         EqualizerBars(playing: isPlaying)
                     } else {
+                        // 15.33: the digits inked 6.67 x 10.67 against the
+                        // reference's 7.00 x 11.33 — a third narrow on both
+                        // axes, i.e. the same glyph at a slightly larger size.
                         Text(song.unnumbered ? "" : "\(song.number)")
-                            .font(.system(size: 15))
+                            .font(.system(size: 15.33))
                             .foregroundStyle(Color(red: 202 / 255, green: 202 / 255, blue: 202 / 255))
                     }
                 }
-                .padding(.top, isActive ? 1.55 : 0.6)   // .center parity
+                // 0.1, not 0.6: the digits measured +1.00 against Apple's
+                // 668.00/731.00 on rows 2 and 3 (x was exact), i.e. 0.33 low
+                // inside the row on top of the block's own +0.5.
+                .padding(.top, isActive ? 1.55 : 0.1)   // .center parity
                 .frame(minWidth: 14, alignment: .center)
-                VStack(alignment: .leading, spacing: 2) {
+                // 1.67, not 2: CRUSH's feature line inked 688.67-700.33
+                // against Apple's 688.00-699.67 — 0.67 low while the title in
+                // the same row is only +0.33, so the gap between them was 0.33
+                // too wide. The row's frame is pinned, so this moves the
+                // subtitle only and leaves the 60.67 pitch alone.
+                VStack(alignment: .leading, spacing: 1.67) {
                     // 5.66, not 6.0: at 5.33 the badge's left edge inked on
                     // 125.67 against the reference's 126.00.
                     HStack(spacing: 5.66) {
@@ -1758,17 +1801,14 @@ private struct SongRow: View {
             // slack already measured 21.00 — and keeps the row's height
             // fixed regardless of how the row's own content sizes itself.
             .frame(height: subtitle == nil ? 51.0 : 59.67, alignment: .top)
-
-            // bottom divider of THIS row (1pt #575656): full-bleed edge to
-            // edge in album mode, under the dots too.
-            Rectangle()
-                .fill(Color(red: 87 / 255, green: 86 / 255, blue: 86 / 255))
-                .frame(height: 1)
-                .padding(.leading, dividerStyle == .full ? 0 : 51)
-                .padding(.trailing, dividerStyle == .full ? 0 : 20)
-                .opacity(isSwiped ? 0 : 1)
-                .animation(.easeOut(duration: 0.18), value: isSwiped)
-                .background(SwipeStateReader { isSwiped = $0 })
+            // The row's 1pt rule is no longer drawn here: it is the LIST's own
+            // separator (see `row(for:)`), because UIKit paints separators
+            // outside the cell. That is what keeps the long-press highlight
+            // and the swipe pill from swallowing the rule and the dead band
+            // under it. The 1pt that the old Rectangle occupied (and that
+            // keeps the 52.00 / 60.67 pitch intact) is this bottom pad, so
+            // every measured landmark stays where build 42 put it.
+            .padding(.bottom, 1)
         }
     }
 
@@ -1785,8 +1825,11 @@ private struct LosslessGlyph: View {
     /// artwork's own aspect is 1.555, so it is FILLED into that box — the ink
     /// box is what has to line up with the reference (it measured 1.33 too
     /// tall and 0.67 low before).
-    static let inkWidth: CGFloat = 14.33
-    static let inkHeight: CGFloat = 7.67
+    /// 14.67 x 8.00, from the fresh trace: Apple's glyph inks 14.67 x 7.67
+    /// (222.33-237.00 / 452.00-459.67); at the old 14.33 x 7.67 box ours
+    /// measured 14.33 x 7.33.
+    static let inkWidth: CGFloat = 14.67
+    static let inkHeight: CGFloat = 8.00
     static let inkYOffset: CGFloat = -0.67
 
     var body: some View {
