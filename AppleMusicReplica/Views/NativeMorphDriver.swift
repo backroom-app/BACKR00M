@@ -32,6 +32,10 @@ import UIKit
 @MainActor
 @objc final class NativeMorphDriver: NSObject {
     private static var overlay: UIImageView?
+    /// When the current overlay went up. A flight overlay is young; a
+    /// dismiss-cancel the seam never closed leaves its overlay behind
+    /// with no owner — retireStaleOverlay collects those at open rest.
+    private static var overlayBornAt: CFTimeInterval = 0
     private static var endFrame: CGRect = .zero
     private static var endRadius: CGFloat = 0
     /// Separate shadow surface (owner 2026-10-20): the album-art shadow is
@@ -206,6 +210,11 @@ import UIKit
         view.contentMode = .scaleAspectFill
         view.clipsToBounds = true
         view.layer.cornerCurve = .continuous
+        // The in-view art's hairline (white 10%) lives on the SwiftUI side,
+        // which is hidden mid-flight — so the line only appeared at landing.
+        // The overlay carries the same inner-edge line for the whole ride.
+        view.layer.borderColor = UIColor.white.withAlphaComponent(0.1).cgColor
+        view.layer.borderWidth = 1.0 / 3.0
         view.isUserInteractionEnabled = false
         view.frame = startFrame
         view.layer.cornerRadius = startRadius
@@ -217,6 +226,7 @@ import UIKit
         ArtMorphController.shared.endMorph()
         window.addSubview(view)
         overlay = view
+        overlayBornAt = CACurrentMediaTime()
 
         // The detached shadow. It rides the flight at FULL from the first
         // frame — same clock as the artwork, same end geometry as the
@@ -243,7 +253,11 @@ import UIKit
             roundedRect: CGRect(origin: .zero, size: shadowStartFrame.size),
             cornerRadius: shadowStartRadius).cgPath
         shadowStartPath = shadow.layer.shadowPath
-        shadow.alpha = 1
+        // Fade with the flight, not pop: open starts transparent and the
+        // animator takes it to 1 (shadowEndAlpha); close starts opaque and
+        // fades out. (The old parented shadow's 0→1 never visibly ramped;
+        // this separate surface's view-alpha rides the framework clock.)
+        shadow.alpha = opening ? 0 : 1
         // Above the flying art, not below: the overlay is opaque, so a
         // shadow parented under it stays hidden for the whole flight and
         // pops in at landing. Above, only the soft edge shows past the
@@ -299,6 +313,16 @@ import UIKit
         if let shadow = shadowView {
             shadow.frame = shadowEndFrame
             shadow.alpha = shadowEndAlpha
+            // Explicit fade on the framework clock: the bare alpha assignment
+            // inside the animator block landed instantly (no visible ramp),
+            // so the shadow popped in at the end instead of fading with the
+            // flight. Same values — this only guarantees the ramp.
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = shadowEndAlpha == 1 ? 0 : 1
+            fade.toValue = shadowEndAlpha
+            fade.duration = flightDuration
+            fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            shadow.layer.add(fade, forKey: "amr.shadowFade")
             let endPath = UIBezierPath(
                 roundedRect: CGRect(origin: .zero, size: shadowEndFrame.size),
                 cornerRadius: shadowEndRadius).cgPath
@@ -382,6 +406,45 @@ import UIKit
             shadowEndFrame = .zero
             shadowStartPath = nil
         }
+    }
+
+    /// Cancel edge (called from prepareCancelOpen): the artwork stays in the
+    /// Now Playing view for the whole return, so retire any native art
+    /// surface from the drag NOW — the close swoop is an explicit keyframe
+    /// that cannot run backwards, so without this it parks frozen at the
+    /// release point while the in-view art rides back correctly (two arts).
+    /// Ownership-blind by design: the drag flight is over either way, and
+    /// the open begin's resetNow would clear these a moment later anyway.
+    /// Glass is untouched (still tick-owned on a gesture release).
+    static func retireArtOverlay() {
+        overlay?.removeFromSuperview()
+        overlay = nil
+        overlayBornAt = 0
+        endFrame = .zero
+        shadowView?.removeFromSuperview()
+        shadowView = nil
+        shadowEndFrame = .zero
+        shadowStartPath = nil
+        artOwned = false
+    }
+
+    /// Open-rest garbage collection for overlays the seam never closed
+    /// (top-half dismiss-cancel with no animator callbacks freezes the
+    /// overlay at the release frame while the in-view art rides back
+    /// correctly — two arts). Only collects when NO flight owns a surface
+    /// and the overlay is older than any legit bridge (finish() holds its
+    /// overlay 0.12s; a frozen one is seconds old). Called from the tick's
+    /// open-rest landing.
+    static func retireStaleOverlay(maxAge: CFTimeInterval = 3) {
+        guard !artOwned, !glassOwned, let v = overlay else { return }
+        guard CACurrentMediaTime() - overlayBornAt > maxAge else { return }
+        v.removeFromSuperview()
+        overlay = nil
+        overlayBornAt = 0
+        shadowView?.removeFromSuperview()
+        shadowView = nil
+        shadowEndFrame = .zero
+        shadowStartPath = nil
     }
 
     private static func resetNow() {

@@ -67,6 +67,7 @@ struct ModulesView: View {
             .scrollContentBackground(.hidden)
             .navigationTitle("Modules")
             .navigationBarTitleDisplayMode(.inline)
+            .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -142,7 +143,7 @@ struct ModulesView: View {
                 }
                 .disabled(installingURL != nil || registry.isBusy)
                 .buttonStyle(.bordered)
-                .tint(.red)
+                .tint(ModSettings.themeRed)
             }
         }
         .padding(.vertical, 2)

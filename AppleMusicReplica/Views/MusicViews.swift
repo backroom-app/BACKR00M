@@ -12,6 +12,30 @@ import UniformTypeIdentifiers
 
 // MARK: - Local album → traced album detail
 
+/// Catalog-rail backing for LocalAlbumView's More By / Other Versions
+/// rails: same-artist albums and same-titled releases from the library,
+/// self excluded, capped at 10.
+private enum RelatedAlbums {
+    static func sameArtist(as album: LocalAlbum, in albums: [LocalAlbum]) -> [AlbumDetailView.RelatedAlbum] {
+        albums.filter { $0.artistName == album.artistName && $0.id != album.id }
+            .prefix(10).map(mini)
+    }
+    static func sameTitle(as album: LocalAlbum, in albums: [LocalAlbum]) -> [AlbumDetailView.RelatedAlbum] {
+        let want = fold(album.title)
+        return albums.filter { $0.id != album.id && fold($0.title) == want }
+            .prefix(10).map(mini)
+    }
+    private static func mini(_ album: LocalAlbum) -> AlbumDetailView.RelatedAlbum {
+        AlbumDetailView.RelatedAlbum(id: album.id, title: album.title,
+                                     artists: album.artistName,
+                                     artworkURL: album.artworkURL)
+    }
+    private static func fold(_ s: String) -> String {
+        s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
 struct LocalAlbumView: View {
     let album: LocalAlbum
     @ObservedObject private var player = MusicBackend.shared.player
@@ -125,7 +149,26 @@ struct LocalAlbumView: View {
                 title: "Delete Album",
                 systemImage: "trash",
                 role: .destructive
-            ) { confirmDeleteAlbum = true }
+            ) { confirmDeleteAlbum = true },
+            activeSourceID: player.currentTrack?.id,
+            activeIsPlaying: player.isPlaying,
+            // Library albums show the download circle (Apple's third
+            // button). Fully-local files no-op inside download() while
+            // stream tracks in the album actually fetch.
+            onDownloadAlbum: {
+                let items = tracks
+                let title = currentAlbum.title
+                Task { await OfflineDownloadManager.shared.downloadBatch(items, label: title) }
+            },
+            onShareAlbum: {
+                ShareKit.present([shareText(for: display)])
+            },
+            moreByTitle: "More by \(album.artistName)",
+            moreByAlbums: RelatedAlbums.sameArtist(as: album, in: library.albums),
+            otherVersions: RelatedAlbums.sameTitle(as: album, in: library.albums),
+            relatedDestination: { related in
+                AnyView(LocalAlbumView(album: library.albums.first(where: { $0.id == related.id }) ?? album))
+            }
         )
         // Same shape as the clear-archive confirmation: "Are you sure?" +
         // what moves where + destructive confirm + cancel.
@@ -276,12 +319,25 @@ struct LocalAlbumView: View {
 
 }
 
+/// Mean download progress over the tracks with a live job (nil = nothing
+/// downloading). Shared by the cell icon and the grid labels, so the ring
+/// and the progress slider always read the same number. Main-actor: job
+/// state lives there, and all callers are view bodies.
+@MainActor
+func meanDownloadProgress(for tracks: [MediaItem]) -> Double? {
+    let fracs = tracks.compactMap { OfflineDownloadManager.shared.state(for: $0.id) }
+        .filter { !$0.isCompleted && $0.error == nil }
+        .map { $0.progress }
+    guard !fracs.isEmpty else { return nil }
+    return fracs.reduce(0, +) / Double(fracs.count)
+}
+
 /// Album download state icon for LIBRARY album cells (the Recently Added
-/// grid + the Albums grid): the cell's title/artist VStack sits in an HStack
-/// with this trailing. Three states — outline (tap downloads the missing
-/// tracks), spinner (mid-download), filled (everything file-backed). The
-/// success haptic on completion lives in ContentView, gated on the Library
-/// tab being frontmost with Now Playing closed.
+/// grid + the Albums grid): a trailing ring while downloading, the red
+/// filled mark when everything is file-backed. Downloading itself lives in
+/// the cell's long-press menu now — there is no idle button. The success
+/// haptic on completion lives in ContentView, gated on the Library tab
+/// being frontmost with Now Playing closed.
 struct AlbumDownloadIcon: View {
     let tracks: [MediaItem]
     let label: String
@@ -294,7 +350,7 @@ struct AlbumDownloadIcon: View {
         Group {
             // Determinate progress ring (circle outline that fills) while
             // any track is mid-download — never an indeterminate spinner.
-            if let progress = downloadProgress {
+            if let progress = meanDownloadProgress(for: tracks) {
                 // Ring matches the 18pt download glyph it replaces (the
                 // outer 32pt cell stays so the row never shifts mid-download).
                 ZStack {
@@ -309,30 +365,25 @@ struct AlbumDownloadIcon: View {
                 .frame(width: 32, height: 32)
                 .accessibilityLabel("Downloading for offline")
             } else if isDownloaded {
+                // Downloaded: red filled mark — the done-indicator.
                 Image(systemName: "arrow.down.circle.fill")
                     .font(.system(size: 18))
                     .foregroundStyle(Palette.pillIcon)
                     .frame(width: 32, height: 32)
                     .accessibilityLabel("Downloaded for offline")
-            } else {
+            } else if hasDownloadError {
+                // Failed: orange mark keeps the reason one tap away (the
+                // idle download action lives in the cell's long-press menu).
                 Button {
-                    // Failed first: show WHY before retrying, so a dead
-                    // resolver/expired link reads as a reason, not a color.
-                    if hasDownloadError {
-                        showDownloadError = true
-                    } else {
-                        Task {
-                            await downloader.downloadBatch(tracks, label: label)
-                        }
-                    }
+                    showDownloadError = true
                 } label: {
                     Image(systemName: "arrow.down.circle")
                         .font(.system(size: 18))
-                        .foregroundStyle(hasDownloadError ? .orange : .secondary)
+                        .foregroundStyle(.orange)
                         .frame(width: 32, height: 32)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(hasDownloadError ? "Download failed — tap for details" : "Download album for offline")
+                .accessibilityLabel("Download failed — tap for details")
                 .alert("Download failed", isPresented: $showDownloadError) {
                     Button("Retry") {
                         Task {
@@ -344,18 +395,8 @@ struct AlbumDownloadIcon: View {
                     Text(firstDownloadError ?? "Unknown download error.")
                 }
             }
+            // Idle: nothing inline — downloading lives in the long-press menu.
         }
-    }
-
-    /// Mean fraction of the still-in-flight tracks (nil = nothing
-    /// downloading). Errored jobs read as finished so the icon falls back
-    /// to the outline tap-to-retry instead of spinning forever.
-    private var downloadProgress: Double? {
-        let fracs = tracks.compactMap { downloader.state(for: $0.id) }
-            .filter { !$0.isCompleted && $0.error == nil }
-            .map { $0.progress }
-        guard !fracs.isEmpty else { return nil }
-        return fracs.reduce(0, +) / Double(fracs.count)
     }
 
     /// Any track whose last download attempt failed — the outline turns
@@ -434,8 +475,12 @@ struct ArtworkView: View {
     /// otherwise spam one line per frame).
     private static var loggedArtFailures: Set<String> = []
 
-    private var image: UIImage? {
-        guard let url, url.isFileURL else { return nil }
+    /// Single file-art resolver shared by the views AND the music-bar loader
+    /// (see ArtworkLoader.uiImage): container-proofed, existence-checked,
+    /// cached — whatever the grid shows, the bar can load, so the two paths
+    /// can no longer disagree (restored queues with dead-container URLs
+    /// placeholdered the bar while every ArtworkView rebased fine).
+    static func resolvedFileImage(_ url: URL) -> UIImage? {
         // Container-proofing: a persisted row may name a dead container
         // (see ArtworkStore.rebasedArtworkURL) — resolve before reading.
         let live = ArtworkStore.rebasedArtworkURL(url) ?? url
@@ -465,6 +510,15 @@ struct ArtworkView: View {
         }
         Self.fileCache[live.path] = image
         return image
+    }
+
+    private var image: UIImage? {
+        guard let url, url.isFileURL else { return nil }
+        guard let resolved = Self.resolvedFileImage(url) else {
+            Self.holdLastShown.removeValue(forKey: url)
+            return nil
+        }
+        return resolved
     }
 
     /// The effective image for this pass. Local: sync fast path. Remote:
@@ -626,7 +680,10 @@ enum ArtworkLoader {
         if let cached = cache[key] { return cached }
         var image: UIImage?
         if url.isFileURL {
-            image = UIImage(contentsOfFile: url.path)
+            // Same resolver the views use (container-proofed + cached) —
+            // a raw contentsOfFile here disagreed with every ArtworkView
+            // on restored (dead-container) rows.
+            image = ArtworkView.resolvedFileImage(url)
         } else {
             // Bar/palette art had the same one-shot disease as the grid:
             // a single failed fetch blanked the bar for the whole song.
@@ -653,7 +710,13 @@ enum ArtworkLoader {
     /// baked radius — device check, one number.
     static func barImage(from url: URL?) async -> UIImage? {
         guard let src = await uiImage(from: url) else { return nil }
-        let key = (url?.absoluteString ?? "") + ".bar90"
+        return bakedBar(src: src, key: (url?.absoluteString ?? "") + ".bar90")
+    }
+
+    /// Sync bake of an already-decoded image (the fullscreen/grid cache's
+    /// copy) into the 90px bar treatment. Lets the bar reuse whatever the
+    /// other pipelines decoded when its own load failed.
+    static func bakedBar(src: UIImage, key: String) -> UIImage {
         if let cached = cache[key] { return cached }
         let px: CGFloat = 90
         let radius = 16.0 / 88.0 * px
@@ -811,7 +874,7 @@ struct BackendSettingsView: View {
                     Text("Last.fm")
                 } footer: {
                     Text("Create a key/secret: [last.fm/api/account](https://www.last.fm/api/account)")
-                        .tint(.red)
+                        .tint(ModSettings.themeRed)
                 }
 
                 spotifySection
@@ -825,10 +888,14 @@ struct BackendSettingsView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
+                            // White, always: never the tab tint (the leak
+                            // that painted it red).
+                            .foregroundStyle(.white)
                     }
                 }
             }
@@ -905,6 +972,8 @@ struct BackendSettingsView: View {
             // what it actually does, so the section is self-documenting.
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Lockscreen lyrics", isOn: $mod.lockScreenLyrics)
+                    // Switches stay system green — never the tab tint.
+                    .tint(.green)
                 settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
             }
             VStack(alignment: .leading, spacing: 3) {
@@ -916,12 +985,20 @@ struct BackendSettingsView: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Hide iOS 27 toolbar background", isOn: $mod.hideToolbarBackground)
+                    .tint(.green)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Hide iOS 27 merged tab bar", isOn: $mod.connectedSearchTab)
+                    .tint(.green)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Hide iOS 27 redesign", isOn: $mod.hideRedesign)
+                    .tint(.green)
+                settingDescription("Red iOS 27 theme. Off switches accents to basic blue and library icons to white.")
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Use animated album art as wallpaper", isOn: $mod.pinAnimatedArtwork)
+                    .tint(.green)
                 settingDescription("Whenever the app is open it displays the same animated album art regardless of what song is playing")
                 if mod.pinAnimatedArtwork {
                     pinnedCoverRow
@@ -929,13 +1006,21 @@ struct BackendSettingsView: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Track volume normalization", isOn: $mod.loudnessNormalization)
+                    .tint(.green)
                 settingDescription("Makes quiet songs louder and loud songs quiter.")
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Waveform playback bar in Now Playing", isOn: $mod.waveformScrubber)
+                    .tint(.green)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Skip downloads for older track [v#] versions", isOn: $mod.downloadLatestVersion)
+                    .tint(.green)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Disable colorful context menus", isOn: $mod.plainContextMenus)
+                    .tint(.green)
+                settingDescription("Context menus render monochrome white like Apple Music instead of the red/blue accent color.")
             }
             VStack(alignment: .leading, spacing: 3) {
                 Picker("Library grid", selection: $mod.libraryGridColumns) {
@@ -944,7 +1029,7 @@ struct BackendSettingsView: View {
                     Text("4 columns").tag(4)
                 }
                 .pickerStyle(.segmented)
-                settingDescription("2 columns show album + artist names under each cover. 3 columns show shrunken names. 4 columns show covers only.")
+                settingDescription("2 columns show album + artist names under each cover. 3 columns show shrunken names. 4 columns show mini names.")
             }
         } header: {
             Text("Mod settings")
@@ -963,7 +1048,7 @@ struct BackendSettingsView: View {
         Label {
             Text(title).foregroundStyle(.white)
         } icon: {
-            Image(systemName: icon).foregroundStyle(.red)
+            Image(systemName: icon).foregroundStyle(ModSettings.themeRed)
         }
     }
 
@@ -988,6 +1073,7 @@ struct BackendSettingsView: View {
                 DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
                     .navigationTitle("Music files")
                     .navigationBarTitleDisplayMode(.inline)
+                    .usesToolbarBackgroundSetting()
             } label: {
                 HStack {
                     settingsLabel("Manage Music files", icon: "folder")
@@ -1218,6 +1304,7 @@ struct BackendSettingsView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             Toggle("Use Spotify search result ranking", isOn: $spotify.isEnabled)
+                    .tint(.green)
                 .disabled(!spotify.hasCredentials)
 
             if spotify.isConfigured {
@@ -1235,7 +1322,7 @@ struct BackendSettingsView: View {
             Text("Spotify — result ordering")
         } footer: {
             Text("Create a client id/secret: [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)")
-                .tint(.red)
+                .tint(ModSettings.themeRed)
         }
     }
 }
@@ -1304,6 +1391,7 @@ struct ArchiveView: View {
         }
         .navigationTitle("Archived Songs")
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
         .task { archivedFiles = LibraryScanner.listArchivedFiles() }
         .alert("Are you sure?", isPresented: $confirmEmptyArchive) {
             Button("Delete Permanently", role: .destructive) {
@@ -1408,7 +1496,7 @@ struct TrimManagerView: View {
                                         Text("Trim gaps over 1s (\(bigGapSongs.count))")
                                             .foregroundStyle(.white)
                                     } icon: {
-                                        Image(systemName: "scissors").foregroundStyle(.red)
+                                        Image(systemName: "scissors").foregroundStyle(ModSettings.themeRed)
                                     }
                                 }
                                 .buttonStyle(.plain)
@@ -1422,7 +1510,7 @@ struct TrimManagerView: View {
                                     Text("Trim all (\(silenceSongs.count))")
                                         .foregroundStyle(.white)
                                 } icon: {
-                                    Image(systemName: "scissors").foregroundStyle(.red)
+                                    Image(systemName: "scissors").foregroundStyle(ModSettings.themeRed)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -1466,6 +1554,7 @@ struct TrimManagerView: View {
         }
         .navigationTitle("Trim silence")
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
         .searchable(text: $query, prompt: "Search songs")
         .task { startScan() }
         .onDisappear { scanTask?.cancel(); scanTask = nil; DatabaseStore.saveSilenceCache(diskCache) }
@@ -1625,7 +1714,7 @@ struct TrimManagerView: View {
             } else if r.cutsAnything {
                 Button("Trim") { cut(song, result: r, refreshAfter: true) }
                     .buttonStyle(.borderedProminent)
-                    .tint(.red)
+                    .tint(ModSettings.themeRed)
                     .controlSize(.small)
             } else {
                 Image(systemName: "checkmark.circle")
@@ -1637,7 +1726,7 @@ struct TrimManagerView: View {
         case .failed:
             Button("Retry") { analyze(song) }
                 .buttonStyle(.bordered)
-                .tint(.red)
+                .tint(ModSettings.themeRed)
                 .controlSize(.small)
         }
     }
@@ -1778,6 +1867,7 @@ struct ArtworkManagerView: View {
         }
         .navigationTitle("Album artwork")
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
         .task { reloadArtworkOptions() }
     }
 
@@ -1978,6 +2068,7 @@ struct RoadmapView: View {
         }
         .navigationTitle("Roadmap")
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
         .task {
             // Kick the aurora + halo + ring + stagger on open.
             try? await Task.sleep(nanoseconds: 100_000_000)
@@ -2009,11 +2100,11 @@ struct RoadmapView: View {
             VStack(spacing: 0) {
                 Image(systemName: done ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(ModSettings.themeRed)
                     .padding(.top, 2)
                 if !isLast {
                     Rectangle()
-                        .fill(Color.red.opacity(0.4))
+                        .fill(ModSettings.themeRed.opacity(0.4))
                         .frame(maxHeight: .infinity)
                         .frame(width: 2)
                         .padding(.vertical, 4)
@@ -2183,12 +2274,12 @@ private struct AlbumArtworkEditor: View {
                             ArtworkView(url: option.fileURL, size: 100)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                             RoundedRectangle(cornerRadius: 8)
-                                .strokeBorder(selected ? Color.accentColor : Color.clear, lineWidth: 3)
+                                .strokeBorder(selected ? (ModSettings.shared.hideRedesign ? Color.accentColor : .blue) : Color.clear, lineWidth: 3)
                                 .frame(width: 100, height: 100)
                             if selected {
                                 Image(systemName: "checkmark.circle.fill")
                                     .font(.system(size: 20))
-                                    .foregroundStyle(Color.accentColor)
+                                    .foregroundStyle(ModSettings.shared.hideRedesign ? Color.accentColor : .blue)
                                     .background(Circle().fill(.black.opacity(0.65)))
                                     .padding(4)
                             }
@@ -2331,6 +2422,7 @@ struct TagEditorPopoverView: View {
             }
             .navigationTitle(isSingleTrack ? "Edit Song Tags" : "Edit Album Tags")
             .navigationBarTitleDisplayMode(.inline)
+            .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -2458,7 +2550,9 @@ struct TagEditorPopoverView: View {
             DatabaseStore.setTagOverrides(updates)
         }
         Task {
-            await MediaLibrary.shared.refresh(forceScan: true)
+            // Overrides live in the database, not the files: regroup from
+            // cache like the single-track save — no folder rescan.
+            await MediaLibrary.shared.refreshAfterTagEdit()
             dismiss()
         }
     }
@@ -2554,6 +2648,7 @@ struct AlbumMergerView: View {
             }
             .navigationTitle("Merge Albums")
             .navigationBarTitleDisplayMode(.inline)
+            .usesToolbarBackgroundSetting()
             .toolbar {
                 if showsCancelButton {
                     ToolbarItem(placement: .cancellationAction) {
@@ -2638,7 +2733,7 @@ struct AlbumMergerView: View {
                 suggestedMerge = group
             }
             .buttonStyle(.borderedProminent)
-            .tint(.red)
+            .tint(ModSettings.themeRed)
             .controlSize(.small)
             // Refresh is still re-grouping after a merge — tapping again
             // in that window used to stack duplicate merges/records.
@@ -2665,7 +2760,7 @@ struct AlbumMergerView: View {
                 unmergingRecord = record
             }
             .buttonStyle(.bordered)
-            .tint(.red)
+            .tint(ModSettings.themeRed)
             .controlSize(.small)
         }
     }
@@ -2781,6 +2876,7 @@ private struct DirectoryListingView: View {
         }
         .navigationTitle(isRoot ? "Music Folder" : directoryURL.lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
         .onAppear { loadDirectory() }
     }
 
@@ -2884,7 +2980,10 @@ struct TrackInfoPopoverView: View {
             )
             .navigationTitle("Track Info")
             .navigationBarTitleDisplayMode(.inline)
+            .usesToolbarBackgroundSetting()
             .toolbar {
+                // White, always: plain toolbar text must never take the
+                // tab tint (the leak that painted Edit/Done red/blue).
                 ToolbarItem(placement: .cancellationAction) {
                     if isEditing {
                         Button("Save") {
@@ -2892,12 +2991,15 @@ struct TrackInfoPopoverView: View {
                             isEditing = false
                         }
                         .fontWeight(.semibold)
+                        .foregroundStyle(.white)
                     } else {
                         Button("Edit") { beginEditing() }
+                            .foregroundStyle(.white)
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                        .foregroundStyle(.white)
                 }
             }
             .task { await inspectTrack() }
@@ -2919,14 +3021,24 @@ struct TrackInfoPopoverView: View {
     /// path or item id) and refresh the library, so local rows regroup
     /// immediately and streamed rows keep their corrections too.
     private func saveEdits() {
-        var ov = DatabaseStore.tagOverride(for: track) ?? DatabaseStore.TagOverride()
-        ov.title = editTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        ov.artistName = editArtist.trimmingCharacters(in: .whitespacesAndNewlines)
-        ov.albumTitle = editAlbum.trimmingCharacters(in: .whitespacesAndNewlines)
-        ov.genre = editGenre.trimmingCharacters(in: .whitespacesAndNewlines)
-        ov.year = Int(editYear.trimmingCharacters(in: .whitespacesAndNewlines))
-        DatabaseStore.setTagOverride(ov, for: track)
-        Task { await MediaLibrary.shared.refresh() }
+        // Capture the field values now — the write + regroup run off-main
+        // so Save lands instantly instead of hitching on them.
+        let title = editTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        let artist = editArtist.trimmingCharacters(in: .whitespacesAndNewlines)
+        let album = editAlbum.trimmingCharacters(in: .whitespacesAndNewlines)
+        let genre = editGenre.trimmingCharacters(in: .whitespacesAndNewlines)
+        let year = Int(editYear.trimmingCharacters(in: .whitespacesAndNewlines))
+        let track = track
+        Task.detached(priority: .userInitiated) {
+            var ov = DatabaseStore.tagOverride(for: track) ?? DatabaseStore.TagOverride()
+            ov.title = title
+            ov.artistName = artist
+            ov.albumTitle = album
+            ov.genre = genre
+            ov.year = year
+            DatabaseStore.setTagOverride(ov, for: track)
+            await MediaLibrary.shared.refreshAfterTagEdit()
+        }
     }
 
     private func inspectTrack() async {

@@ -72,9 +72,41 @@ extension View {
 /// hides — same end state). Never pass `true` while the setting hides the
 /// background: there is nothing to fade and the branch below already covers
 /// it.
+/// "Disable colorful context menus" (default ON): menus render monochrome
+/// white like Apple Music instead of inheriting the tab tint (red with
+/// the redesign, basic blue without). Off = menus take the tab tint again.
+/// Role colors win over tint, so destructive stays system red either way.
+///
+/// Attach to the view hosting the Menu/contextMenu — menu content inherits
+/// the host's environment. Attach per-menu (or per row-builder), never at
+/// a screen root that also hosts tint-sensitive controls (switches,
+/// segmented pickers, toolbar text buttons).
+struct PlainMenuTintModifier: ViewModifier {
+    @ObservedObject private var mod = ModSettings.shared
+    func body(content: Content) -> some View {
+        if mod.plainContextMenus {
+            content.tint(.white)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// See PlainMenuTintModifier.
+    func plainMenuTint() -> some View {
+        modifier(PlainMenuTintModifier())
+    }
+}
+
 struct ToolbarBackgroundSettingModifier: ViewModifier {
     @ObservedObject private var mod = ModSettings.shared
     var scrolledDown = false
+    var hideScrollBlur = false
+    /// Full hide (bar background AND scroll-edge blur) vs readable hide
+    /// (bar background only — scrolled content still blurs under the bar).
+    /// Pushed screens keep the blur so titles stay readable over artwork;
+    /// the main tabs hide everything.
 
     func body(content: Content) -> some View {
         // Off = no change at all: whoever calls this keeps whatever
@@ -89,8 +121,9 @@ struct ToolbarBackgroundSettingModifier: ViewModifier {
                     )
                     // Layer 2 — what actually paints on iOS 27: the
                     // scroll-edge effect, hard by default there. See the
-                    // note above.
-                    .scrollEdgeEffectHidden(true, for: .top)
+                    // note above. Kept unless the caller asks: it is the
+                    // blur that keeps titles readable over artwork.
+                    .scrollEdgeEffectHidden(hideScrollBlur, for: .top)
             } else if scrolledDown {
                 // Setting leaves the background up, but the user scrolled:
                 // fade the rectangle out until they return to the top.
@@ -110,8 +143,12 @@ extension View {
     /// Pass the screen's scrolled-down state to fade the background out on
     /// scroll (liquid glass) instead of leaving the rectangle up. Defaults
     /// to `false` = today's behavior.
-    func usesToolbarBackgroundSetting(scrolledDown: Bool = false) -> some View {
-        modifier(ToolbarBackgroundSettingModifier(scrolledDown: scrolledDown))
+    ///
+    /// Pass `hideScrollBlur: true` only where the design wants zero chrome
+    /// (the main tabs over black). Everywhere else the scroll blur stays so
+    /// titles stay readable over scrolled-under artwork.
+    func usesToolbarBackgroundSetting(scrolledDown: Bool = false, hideScrollBlur: Bool = false) -> some View {
+        modifier(ToolbarBackgroundSettingModifier(scrolledDown: scrolledDown, hideScrollBlur: hideScrollBlur))
     }
 }
 

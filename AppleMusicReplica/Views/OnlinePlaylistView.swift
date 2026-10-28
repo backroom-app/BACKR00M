@@ -78,7 +78,9 @@ struct OnlinePlaylistView: View {
                     onDownloadSong: { song in
                         guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
                         Task { await OfflineDownloadManager.shared.download(track) }
-                    }
+                    },
+                    activeSourceID: player.currentTrack?.id,
+                    activeIsPlaying: player.isPlaying
                 )
             }
         }
@@ -87,6 +89,7 @@ struct OnlinePlaylistView: View {
         // inline mode stays, so the back chevron keeps its bar.
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
         .task { await load() }
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)

@@ -4,7 +4,7 @@ import Foundation
 /// models (AlbumDetailView / NowPlayingView were pixel-measured against those
 /// shapes), so the polished screens run on real data without being redrawn.
 enum AlbumPresentation {
-    static func makeSong(from track: MediaItem, index: Int) -> Song {
+    static func makeSong(from track: MediaItem, index: Int, albumArtists: String? = nil) -> Song {
         Song(
             number: track.trackNumber ?? index + 1,
             title: track.title,
@@ -18,8 +18,39 @@ enum AlbumPresentation {
             unnumbered: track.source.isLocalFile && track.trackNumber == nil,
             // The row's own cover (nil for catalog rows). Only used for
             // per-disc section thumbnails — rows never draw it.
-            artworkURL: track.artworkURL
+            artworkURL: track.artworkURL,
+            isExplicit: track.isExplicit,
+            // Apple's feature rule: the subtitle names the track's artists
+            // only when they differ from the album's (a bare album-artist
+            // track shows no subtitle at all). Nil albumArtists (playlists)
+            // always shows the track artist.
+            artists: Self.featureSubtitle(trackArtist: track.artistName,
+                                          albumArtists: albumArtists),
+            isMusicVideo: track.isMusicVideo
         )
+    }
+
+    /// Nil when the track is just the album artist (no subtitle); the
+    /// track's own artist string otherwise. Comparison is folded and
+    /// "contains"-tolerant: "Playboi Carti" vs "Playboi Carti, Lil Uzi
+    /// Vert" still reads as the album artist plus features.
+    private static func featureSubtitle(trackArtist: String,
+                                        albumArtists: String?) -> String? {
+        let track = trackArtist.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !track.isEmpty else { return nil }
+        guard let album = albumArtists?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !album.isEmpty else { return track }
+        let fold: (String) -> String = {
+            $0.folding(options: [.diacriticInsensitive, .caseInsensitive],
+                       locale: .current).lowercased()
+        }
+        let ft = fold(track), fa = fold(album)
+        if ft == fa { return nil }
+        // "A & B" where the album artist leads (or trails) reads as the
+        // album artist plus features — still a feature subtitle, not a bare
+        // repeat. A track crediting ONLY the album artist is covered above.
+        if ft.hasPrefix(fa) || ft.hasSuffix(fa) { return track }
+        return track
     }
 
     /// Canonical album play order: disc number, then track number, then
@@ -58,7 +89,7 @@ enum AlbumPresentation {
         // Canonical order FIRST: backendIndex — the playback index row taps
         // hand back — must point into the SAME order the rows display.
         let ordered = canonicalOrder(tracks)
-        let songs = ordered.enumerated().map { makeSong(from: $0.element, index: $0.offset) }
+        let songs = ordered.enumerated().map { makeSong(from: $0.element, index: $0.offset, albumArtists: artists) }
         // An online album can paint before its tracklist lands. `placeholderCount`
         // keeps the row list the height the album says it will be, so the page
         // opens at its final size instead of growing one row at a time. The
@@ -76,7 +107,8 @@ enum AlbumPresentation {
             metadata: albumMetadata(tracks: ordered,
                                    placeholderCount: songs.isEmpty ? placeholderCount : nil),
             songs: songs.isEmpty ? placeholderSongs : songs,
-            artworkURL: artworkURL
+            artworkURL: artworkURL,
+            genreLine: genreLine(tracks: ordered)
         )
     }
 
@@ -100,7 +132,13 @@ enum AlbumPresentation {
                 backendIndex: index,
                 sourceID: track.id,
                 discNumber: nil, // playlists are always a flat single list
-                unnumbered: false // position-numbered 1…n, never "Unsorted"
+                unnumbered: false, // position-numbered 1…n, never "Unsorted"
+                isExplicit: track.isExplicit,
+                // Playlists always name the artist (no album artist to
+                // compare against).
+                artists: featureSubtitle(trackArtist: track.artistName,
+                                         albumArtists: nil),
+                isMusicVideo: track.isMusicVideo
             )
         }
         return Album(
@@ -111,6 +149,20 @@ enum AlbumPresentation {
             songs: songs,
             artworkURL: artworkURL
         )
+    }
+
+    /// "Genre · Year" for the header subtitle slot (Apple's album
+    /// subtitle). Nil when the files carry neither — the header draws a
+    /// shell there instead of inventing tags.
+    private static func genreLine(tracks: [MediaItem]) -> String? {
+        let genre = tracks.compactMap(\.genre).first { !$0.isEmpty }
+        let year = tracks.compactMap(\.year).first
+        switch (genre, year) {
+        case let (g?, y?): return "\(g) · \(y)"
+        case let (g?, nil): return g
+        case let (nil, y?): return "\(y)"
+        case (nil, nil): return nil
+        }
     }
 
     private static func metadata(songCount: Int, durations: [TimeInterval]) -> String {
@@ -142,6 +194,10 @@ enum AlbumPresentation {
             if let placeholderCount, tracks.isEmpty {
                 return metadata(songCount: placeholderCount, durations: [])
             }
+            // Loaded but untagged: no invented genre/year. The counts
+            // line stays (owner call) — missing genre/year is a metadata
+            // gap in the files, not a UI problem, so the line keeps
+            // showing what is actually known.
             return metadata(songCount: tracks.count,
                             durations: tracks.compactMap(\.duration))
         }

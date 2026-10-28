@@ -1,14 +1,14 @@
 {
   "artworkPath": "results/artwork/reference-cover.jpg",
-  "title": "16*29",
-  "artists": "Playboi Carti, Lil Uzi Vert",
-  "metadata": "Hip-Hop/Rap · 2023",
+  "title": "MUSIC - SORRY 4 DA WAIT",
+  "artists": "Playboi Carti",
+  "metadata": "Hip-Hop/Rap · 2025",
+  "description": "Playboi Carti has hardly been absent in the roughly four years since Whole Lotta Red, appearing as a guest on songs by Travis Scott, The Weeknd and others while",
   "tracks": [
-    {"number": 1, "title": "Bankroll", "durationSeconds": 200, "discNumber": 1},
-    {"number": 2, "title": "Big Bank", "durationSeconds": 210, "discNumber": 1},
-    {"number": 3, "title": "Break The Bank", "durationSeconds": 200, "discNumber": 1},
-    {"number": 4, "title": "Firearm", "durationSeconds": 210, "discNumber": 1},
-    {"number": 5, "title": "Diamonds", "durationSeconds": 200, "discNumber": 1},
-    {"number": 18, "title": "Evil J0rdan", "durationSeconds": 190, "discNumber": 2}
+    {"number": 1, "title": "POP OUT", "durationSeconds": 200, "discNumber": 1, "isExplicit": true},
+    {"number": 2, "title": "CRUSH", "durationSeconds": 210, "discNumber": 1, "isExplicit": true, "artists": "Playboi Carti & Travis Scott"},
+    {"number": 3, "title": "K-POP", "durationSeconds": 200, "discNumber": 1},
+    {"number": 4, "title": "BILL JORDAN", "durationSeconds": 210, "discNumber": 1, "isExplicit": true},
+    {"number": 5, "title": "MO JO JO JO", "durationSeconds": 190, "discNumber": 1, "isExplicit": true}
   ]
 }

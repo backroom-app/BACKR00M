@@ -73,6 +73,11 @@ struct HomeExploreView: View {
             .background(Color.black)
             .task { await load() }
         }
+        // Pinned top search (navigation-bar drawer, always visible): the
+        // iOS 26 bottom placement crowds the tab bar + mini-player stack
+        // and overlaps it — no shipped app puts a bottom field in the same
+        // view as a tab bar. Top drawer is the Apple Music pattern.
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search artists")
     }
 
     /// The grid is just artists: no rail, no hero. One list serves both
@@ -104,18 +109,16 @@ struct HomeExploreView: View {
                 $0.contentOffset.y + $0.contentInsets.top
             } action: { _, offset in setToolbarScrolled(offset > 4) }
         }
-        // Pinned under the title, always visible: the toolbar placement put it
-        // in the bottom bar (in reach only by pulling), and this screen is a
-        // list of artists — the field belongs at the top of it.
-        .searchable(text: $query,
-                    placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: "Search artists")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Text("Home")
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(.white)
                     .fixedSize()
+                    // Fade on scroll like Library (the field has none here
+                    // — pinned search lives in the drawer on this tab).
+                    .opacity(toolbarScrolledDown ? 0 : 1)
+                    .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
             }
             .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
@@ -123,13 +126,15 @@ struct HomeExploreView: View {
                     Image(systemName: "ellipsis")
                 }
                 .circularEllipsisChrome()
+                .opacity(toolbarScrolledDown ? 0 : 1)
+                .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
             }
             // Circular chrome is drawn by us now, so the system shared
             // (pill) background must not draw as well.
             .sharedBackgroundVisibility(.hidden)
         }
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-        .usesToolbarBackgroundSetting(scrolledDown: toolbarScrolledDown)
+        .usesToolbarBackgroundSetting(scrolledDown: toolbarScrolledDown, hideScrollBlur: true)
         .sheet(isPresented: $showSettings) {
             BackendSettingsView()
         }
@@ -331,27 +336,33 @@ struct ArtistCatalogView: View {
         .background(Color.black)
         .navigationTitle(artist.name)
         .navigationBarTitleDisplayMode(.large)
+        .usesToolbarBackgroundSetting()
         .searchable(text: $filter,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search \(artist.name)")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                // DEBUG (owner): ellipsis menu that adds eras straight to
-                // the Library with NO download — playable rows only, run
-                // through the existing latest-version filter, so specific
-                // problem eras can be staged in the Library and the filter
-                // logic exercised without exporting anything.
+                // Era staging + manual link re-check. Entries stage only
+                // playable (resolved) rows to the Library for instant
+                // listening; the Library download button pins them
+                // permanently afterwards. Refresh forgets this artist's
+                // cached links and runs the pass over every row again.
                 Menu {
-                    Section("DEBUG \u{00B7} ADD TO LIBRARY (latest-version filter applies)") {
-                        ForEach(playableGroups()) { group in
-                            Button("Add \(group.name) (\(group.rows.count))") {
-                                addEraGroupToLibrary(group.rows)
-                            }
+                    Button {
+                        Task { await refreshLinks() }
+                    } label: {
+                        Label("Refresh", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(response == nil || (checkingTotal > 0 && !checkingComplete))
+                    Divider()
+                    ForEach(playableGroups()) { group in
+                        Button("Download era: \(group.name) (\(group.rows.count))") {
+                            stageRowsToLibrary(group.rows)
                         }
-                        if playableGroups().count > 1 {
-                            Button("Add all eras (\(playableGroups().reduce(0) { $0 + $1.rows.count }))") {
-                                addEraGroupToLibrary(playableGroups().flatMap(\.rows))
-                            }
+                    }
+                    if playableGroups().count > 1 {
+                        Button("Download all eras (\(playableGroups().reduce(0) { $0 + $1.rows.count }))") {
+                            stageRowsToLibrary(playableGroups().flatMap(\.rows))
                         }
                     }
                 } label: {
@@ -359,6 +370,7 @@ struct ArtistCatalogView: View {
                         .circularEllipsisChrome()
                 }
                 .disabled(response == nil)
+                .plainMenuTint()
             }
             .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
@@ -384,7 +396,7 @@ struct ArtistCatalogView: View {
                                    artistName: artist.name,
                                    coverURL: confirm.rows.first?.coverURL) { selected in
                 eraConfirm = nil
-                downloadRows(selected, label: confirm.eraName)
+                stageRowsToLibrary(selected)
             }
         }
         .task { await load() }
@@ -405,7 +417,7 @@ struct ArtistCatalogView: View {
             // Re-entered after leaving mid-check (onDisappear cancelled the
             // pass): finish it over the still-missing rows. A completed pass
             // makes this a no-op.
-            if !checkingComplete { await resolveAll(response) }
+            if !checkingComplete { hydrateLinkCache(); await resolveAll(response) }
             return
         }
         loading = true
@@ -414,6 +426,7 @@ struct ArtistCatalogView: View {
             let fetched = try await ArtistGridAPI.shared.fetchTracker(for: artist)
             response = fetched
             loading = false
+            hydrateLinkCache()
             await resolveAll(fetched)
         } catch {
             if error is CancellationError { loading = false; return }
@@ -536,9 +549,43 @@ struct ArtistCatalogView: View {
         }
         guard !Task.isCancelled else { return }
         for name in names { resolvedEraNames.insert(name) }
+        // Persist this pass: reopening hydrates from disk and only new
+        // rows cost a resolution (see hydrateLinkCache).
+        DatabaseStore.saveLinkCacheEntry(
+            artistID: artist.id,
+            resolved: resolvedURLs.mapValues(\.absoluteString),
+            failed: failedTrackIDs
+        )
         checkingTotal = 0
         checkedCount = 0
         checkingComplete = true
+    }
+
+    /// Manual re-check from the ellipsis menu: forgets everything for this
+    /// artist (memory + disk) and runs the full pass again. New links for
+    /// previously dead songs come back this way.
+    private func refreshLinks() async {
+        guard let response else { return }
+        resolvedURLs = [:]
+        failedTrackIDs = []
+        resolvedEraNames = []
+        resolvingIDs = []
+        checkingComplete = false
+        DatabaseStore.saveLinkCacheEntry(artistID: artist.id, resolved: [:], failed: [])
+        await resolveAll(response)
+    }
+
+    /// Prefills this screen from the persisted link cache so reopening an
+    /// artist skips re-checking: the resolve pass only touches rows with
+    /// no cached answer. Tracker edits (new songs) still resolve normally.
+    private func hydrateLinkCache() {
+        let cache = DatabaseStore.linkCacheEntry(for: artist.id)
+        for (stableID, urlString) in cache.resolved {
+            if let url = URL(string: urlString) {
+                resolvedURLs[stableID] = url
+            }
+        }
+        failedTrackIDs = Set(cache.failed)
     }
 
     @ViewBuilder
@@ -798,6 +845,7 @@ struct ArtistCatalogView: View {
                 Label("Download Offline", systemImage: "arrow.down.circle")
             }
         }
+        .plainMenuTint()
     }
 
     /// Ghost row for an unresolved link: same geometry as the live rows
@@ -839,8 +887,9 @@ struct ArtistCatalogView: View {
     }
 
     /// Era name, ALWAYS white (REQ — the old era-color tint is gone), with a
-    /// trailing 1-Tap "Download Era" button that downloads every playable track
-    /// in the era to `Documents/<Artist>/<Era>/` as a local album.
+    /// trailing 1-Tap "Download Era" button that stages every playable track
+    /// in the era to the Library for instant listening (files follow from
+    /// the Library download button).
     private func sectionHeader(_ text: String, rows: [CatalogRow]) -> some View {
         HStack(alignment: .center, spacing: 12) {
             Text(text)
@@ -868,14 +917,14 @@ struct ArtistCatalogView: View {
     }
 
     /// "Download Era" opens the confirm popover — the era's rows with every
-    /// song preselected — instead of exporting blind. Confirm downloads the
+    /// song preselected — instead of staging blind. Confirm stages the
     /// checked set through the latest-version filter.
     private func downloadEra(name: String, rows: [CatalogRow]) {
         let playable = rows.filter { resolvedURLs[$0.track.stableID] != nil }
         eraConfirm = EraDownloadConfirm(eraName: name, rows: playable)
     }
 
-    /// DEBUG: playable rows grouped per era, for the toolbar ellipsis menu.
+    /// Playable rows grouped per era, for the toolbar ellipsis menu.
     /// Same playable definition as the on-screen list (resolved + not dead).
     private struct PlayableEraGroup: Identifiable {
         let name: String
@@ -908,11 +957,22 @@ struct ArtistCatalogView: View {
         return groups
     }
 
-    /// DEBUG: stage rows in the Library without downloading — builds the
-    /// same MediaItems playback uses, runs them through the existing
-    /// latest-version filter (honours the Mod Settings toggle), persists
-    /// via addToLibrary, then refreshes so the Library tab shows them.
-    private func addEraGroupToLibrary(_ rows: [CatalogRow]) {
+    /// Select-mode staging: the checked rows across all eras land in the
+    /// Library instantly; the Library download button pins them after.
+    private func downloadSelected() {
+        guard let response else { return }
+        let rows = catalogRows(response).filter { selectedIDs.contains($0.id) }
+        selectMode = false
+        selectedIDs.removeAll()
+        stageRowsToLibrary(rows)
+    }
+
+    /// Stage rows in the Library (no files yet): builds the same MediaItems
+    /// playback uses — full tracker metadata, embedded stream URLs — and
+    /// persists them, so the set is instantly playable in the Library.
+    /// The Library download button pins it permanently file-by-file
+    /// afterwards. Runs through the existing latest-version filter.
+    private func stageRowsToLibrary(_ rows: [CatalogRow]) {
         let items: [MediaItem] = rows.compactMap { r in
             guard let url = resolvedURLs[r.track.stableID] else { return nil }
             return makeItem(r, url: url)
@@ -920,26 +980,6 @@ struct ArtistCatalogView: View {
         let filtered = OfflineDownloadManager.filterLatestVersions(items)
         DatabaseStore.addToLibrary(filtered)
         Task { await MediaLibrary.shared.refresh() }
-    }
-
-    /// Select-mode export: the checked rows across all eras.
-    private func downloadSelected() {
-        guard let response else { return }
-        let rows = catalogRows(response).filter { selectedIDs.contains($0.id) }
-        selectMode = false
-        selectedIDs.removeAll()
-        downloadRows(rows, label: "\(artist.name) Selection")
-    }
-
-    private func downloadRows(_ rows: [CatalogRow], label: String) {
-        let items: [MediaItem] = rows.compactMap { r in
-            guard let url = resolvedURLs[r.track.stableID] else { return nil }
-            return makeItem(r, url: url)
-        }
-        let urls = resolvedURLs
-        Task {
-            await downloader.downloadBatch(items, resolvedURLs: urls, label: label)
-        }
     }
 
     /// "#rrggbb" from the tracker's era fields → Color. (Kept for the era
@@ -1035,6 +1075,7 @@ struct ArtistCatalogView: View {
                 Label("Download Offline", systemImage: "arrow.down.circle")
             }
         }
+        .plainMenuTint()
     }
 
     /// "m:ss" / "h:mm:ss" → seconds; nil when the tracker lists no length.
@@ -1083,7 +1124,10 @@ struct ArtistCatalogView: View {
     /// Link resolutions in flight at once. The hosts sit on community
     /// mirrors (pillows, the artistgrid proxy, imgur.gg) that rate-limit, so
     /// the group is capped well below a typical era's size.
-    private static let resolveConcurrency = 4
+    /// Link-check workers: 8 concurrent tracks. The pass is network-bound
+    /// (most tracks resolve with no request at all), so this is cheap —
+    /// and the old value of 4 is what made big trackers crawl.
+    private static let resolveConcurrency = 8
 
     /// QUALITY FILTER — drop rows whose free-form `quality` clearly indicates
     /// a low-bitrate file, keeping unknown/blank (the tracker's shorthand is
@@ -1154,12 +1198,60 @@ struct ArtistCatalogView: View {
     /// usually the producer ("(prod. Pi'erre Bourne)") or a feature tag.
     static func trackArtistName(_ track: V3Track, trackerArtist: String) -> String {
         let raw = track.name.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        var base: String?
         if let r = raw.range(of: " - ") {
             let prefix = raw[..<r.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
             let rest = raw[r.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
-            if !prefix.isEmpty, !rest.isEmpty { return String(prefix) }
+            if !prefix.isEmpty, !rest.isEmpty { base = String(prefix) }
         }
-        return trackerArtist
+        let artist = base ?? trackerArtist
+        // Featured artists stay in the artist tag: a row like
+        // "Carti - Brand New (feat. NBA YoungBoy)" credits
+        // "Playboi Carti feat. NBA YoungBoy", not just the prefix — the
+        // feature would otherwise vanish from artist lines (Now Playing,
+        // lock screen, scrobbles) while living only in the title.
+        // `(prod. …)` is NOT a feature and never matches.
+        // V3Track carries no artist field — stray credit tags live in
+        // `notes` (usually "(prod. …)", sometimes "(feat. …)").
+        if let feat = Self.featuredArtists(in: raw, credits: track.notes.map { [$0] } ?? []),
+           !artist.localizedCaseInsensitiveContains(feat) {
+            return "\(artist) feat. \(feat)"
+        }
+        return artist
+    }
+
+    /// Parenthesized feature tag: "(feat. X)", "(ft. X)",
+    /// "(featuring X)", "(with X)". Title first, then feat-tagged credit
+    /// entries, then a bare "feat. X" credit without parens.
+    static func featuredArtists(in title: String, credits: [String] = []) -> String? {
+        if let feat = parenFeature(title) { return feat }
+        for credit in credits {
+            let t = credit.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let feat = parenFeature(t) { return feat }
+            if let rx = try? NSRegularExpression(
+                pattern: #"^(?:feat\.?|ft\.?|featuring|with)\s+(.+)$"#,
+                options: .caseInsensitive),
+               let m = rx.firstMatch(in: t, options: [],
+                                     range: NSRange(t.startIndex..., in: t)),
+               m.numberOfRanges > 1,
+               let r = Range(m.range(at: 1), in: t) {
+                let feat = t[r].trimmingCharacters(in: .whitespacesAndNewlines)
+                if !feat.isEmpty { return String(feat) }
+            }
+        }
+        return nil
+    }
+
+    private static func parenFeature(_ s: String) -> String? {
+        guard let rx = try? NSRegularExpression(
+            pattern: #"\((?:feat\.?|ft\.?|featuring|with)\s+([^)]+)\)"#,
+            options: .caseInsensitive),
+              let m = rx.firstMatch(in: s, options: [],
+                                    range: NSRange(s.startIndex..., in: s)),
+              m.numberOfRanges > 1,
+              let r = Range(m.range(at: 1), in: s) else { return nil }
+        let feat = s[r].trimmingCharacters(in: .whitespacesAndNewlines)
+        return feat.isEmpty ? nil : String(feat)
     }
 
     /// Download/playback title: the "Artist - " prefix (see
@@ -1307,6 +1399,7 @@ private struct EraDownloadConfirmView: View {
             }
             .background(Color.black)
             .navigationBarTitleDisplayMode(.inline)
+            .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {

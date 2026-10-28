@@ -61,7 +61,7 @@ class WorkflowTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 w.parameterized_source(source, parameters)
         with self.assertRaises(ValueError):
-            w.parameterized_source(source + '\n.font(.system(size: 20))', {'artist_font': 21})
+            w.parameterized_source(source + '\nText(album.artists)\n            .font(.system(size: 13))', {'artist_font': 14})
 
     def test_dynamic_build_keeps_defaults(self):
         source = (w.ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_text()
