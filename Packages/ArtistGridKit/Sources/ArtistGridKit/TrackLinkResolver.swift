@@ -19,14 +19,15 @@ public enum TrackSource: String, Sendable, CaseIterable {
 /// require an extra request (imgur.gg, exoshare), hence the `async` API.
 public enum TrackLinkResolver {
 
-    /// Resolution requests must fail FAST, not in 60s: a dead or slow host
-    /// (imgur, exoshare, the unvaulted proxies) otherwise parks one of the
-    /// 4 resolve workers per link and the whole artist screen crawls behind
-    /// it. `URLSession.shared` never times out in practice (60s request).
+    /// Resolution requests must fail FAST: a dead or slow host (imgur,
+    /// exoshare, the unvaulted proxies) otherwise parks a resolve worker
+    /// and the whole artist screen crawls behind it. `URLSession.shared`
+    /// never times out in practice (60s request). 5s is plenty for a link
+    /// check — a host slower than that is useless for instant playback.
     public static let resolveSession: URLSession = {
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 10
-        config.timeoutIntervalForResource = 15
+        config.timeoutIntervalForRequest = 5
+        config.timeoutIntervalForResource = 8
         return URLSession(configuration: config)
     }()
 
@@ -86,13 +87,40 @@ public enum TrackLinkResolver {
     }
 
     /// Resolves the first usable link of a track.
+    ///
+    /// Cheap hosts first: most links resolve by pure URL construction with
+    /// no network, so they are tried before anything needing a request.
+    /// The network hosts then RACE — first success wins — so one dead host
+    /// can't stack its timeout behind another's. Per-track time drops from
+    /// the SUM of its links to the slowest SINGLE link.
     public static func resolve(track: V3Track, session: URLSession = resolveSession) async -> URL? {
-        for link in track.allLinks {
+        let links = track.allLinks
+        for link in links where !needsNetwork(link.url) {
             if let resolved = await resolve(link.url, session: session) {
                 return resolved
             }
         }
-        return nil
+        return await withTaskGroup(of: URL?.self) { group in
+            for link in links where needsNetwork(link.url) {
+                group.addTask { await resolve(link.url, session: session) }
+            }
+            for await resolved in group {
+                if let resolved {
+                    group.cancelAll()
+                    return resolved
+                }
+            }
+            return nil
+        }
+    }
+
+    /// Only imgur and exoshare need a request; every other host resolves by
+    /// pure URL construction.
+    private static func needsNetwork(_ rawURL: String) -> Bool {
+        switch source(for: rawURL) {
+        case .imgur, .exoshare: return true
+        default: return false
+        }
     }
 
     // MARK: - Host-specific resolution

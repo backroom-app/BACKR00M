@@ -19,6 +19,7 @@ struct LibraryView: View {
     // Music-style chrome: big leading "Library" + trailing buttons as plain
     // toolbar items; fixed-length fade fired by scroll start.
     @State private var showSettings = false
+    @ObservedObject private var mod = ModSettings.shared
     // Timed chrome (matches Apple: fixed-length fade fired by scroll start —
     // a slow drag can't stretch it). Fast-attack easeOut so the fade reads
     // immediately (easeInOut's slow attack reads as holding then flipping).
@@ -69,7 +70,6 @@ struct LibraryView: View {
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
     @StateObject private var library = MediaLibrary.shared
-    @ObservedObject private var mod = ModSettings.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.verticalSizeClass) private var vSize
     // ALBUM MENU: the grid cells get Apple's long-press album menu (play /
@@ -77,7 +77,16 @@ struct LibraryView: View {
     // the live player and the same deferred playlist-add sheet SearchView
     // uses.
     @ObservedObject private var player = MusicBackend.shared.player
+    /// Re-renders grid cells as download jobs progress (the progress
+    /// slider) and finish (the red done mark).
+    @ObservedObject private var downloader = OfflineDownloadManager.shared
     @State private var pendingAdd: PendingPlaylistAdd?
+    /// REAL grid content width, measured on the LazyVGrid itself. UIScreen
+    /// width is not it: landscape safe-area insets (~47pt/side) shrink the
+    /// grid below the screen, and a screen-derived tile then overflowed its
+    /// flexible column — the "albums overlap" in landscape. Zero until the
+    /// first layout pass.
+    @State private var gridWidth: CGFloat = 0
     // GEOMETRY: library album → album view zoom transition. The grid cell is
     // the matched source; the pushed LocalAlbumView carries the zoom
     // navigation transition, so the tile grows into the album header instead
@@ -117,7 +126,7 @@ struct LibraryView: View {
             // system default background (separate circles, fading with content).
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .usesToolbarBackgroundSetting(scrolledDown: headerHidden)   // layer 2: the shared glass
+            .usesToolbarBackgroundSetting(scrolledDown: headerHidden, hideScrollBlur: true)   // layer 2: the shared glass
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
             } action: { _, offset in
@@ -251,7 +260,7 @@ struct LibraryView: View {
                 // 44pt touch zone centered on the glyph
                 Image(systemName: icon)
                     .font(.system(size: 22))
-                    .foregroundStyle(Palette.pillIcon)
+                    .foregroundStyle(mod.hideRedesign ? Palette.pillIcon : .white)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
                     .padding(.leading, 10) // glyph left edge lands x21
@@ -316,9 +325,19 @@ struct LibraryView: View {
                                 .matchedTransitionSource(id: album.id, in: zoomNS)
                         }
                         .buttonStyle(.plain)
-                        .contextMenu { albumMenu(album) }
+                        // UI lift, not an image card: no custom preview (the
+                        // platter rounds it like a photo). The lift silhouette
+                        // is squared so the art's top corners read square.
+                        .contentShape(.contextMenuPreview, Rectangle())
+                        .contextMenu {
+                            albumMenu(album)
+                        }
+                        .plainMenuTint()
                     }
                 }
+                // Measured BEFORE the padding modifiers: this reports the grid
+                // content width the flexible columns actually divide up.
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
                 .padding(.top, 13.0)
                 .padding(.horizontal, 20.0)
             }
@@ -345,8 +364,8 @@ struct LibraryView: View {
 
     /// Albums grid density from Settings (2, 3 or 4 columns). Landscape
     /// (compact height) doubles it (cap 6). Labels follow tile size:
-    /// landscape 4-wide tiles are ~190pt and keep names, portrait 4-wide
-    /// are ~78pt art-only.
+    /// landscape 4-wide tiles are ~190pt and keep names; portrait 4-wide
+    /// ~78pt tiles keep mini names too.
     private var gridColumnCount: Int { [2, 3, 4].contains(mod.libraryGridColumns) ? mod.libraryGridColumns : 2 }
     private var effectiveColumnCount: Int {
         vSize == .compact ? min(gridColumnCount * 2, 6) : gridColumnCount
@@ -358,17 +377,26 @@ struct LibraryView: View {
         )
     }
     private var albumCellWidth: CGFloat {
-        let screen = UIScreen.main.bounds.width
-        return (screen - 40.0 - 12.0 * CGFloat(effectiveColumnCount - 1)) / CGFloat(effectiveColumnCount)
+        // Measure the grid, never the screen: the columns are `.flexible()`, so
+        // the tile must be exactly the width SwiftUI hands the column. The
+        // screen fallback only covers the first pass (gridWidth == 0).
+        let spacing = 12.0 * CGFloat(effectiveColumnCount - 1)
+        let available = gridWidth > 1 ? gridWidth : (UIScreen.main.bounds.width - 40.0)
+        return (available - spacing) / CGFloat(effectiveColumnCount)
     }
 
     private func albumCell(_ album: LocalAlbum) -> some View {
         // 4 columns: covers only. 2/3 columns: names scaled proportionately
         // to the cell (baseline 13pt at the old 169pt tile).
         let cell = albumCellWidth
-        let showLabels = cell >= 110
-        let labelScale = cell / 169.0
-        return VStack(alignment: .leading, spacing: 0) {
+        // 4-column portrait tiles (~78pt) keep mini names now: hide them
+        // only below 70pt. Tight tiles also get tighter gaps.
+        let showLabels = cell >= 70
+        let tight = cell < 100
+        // Labels shrink with the tile but not without limit: a 3-column tile
+        // keeps ~9.8pt names instead of the raw ratio's 8.4pt.
+        let labelScale = max(0.75, cell / 169.0)
+        return VStack(alignment: .leading, spacing: tight ? 4 : 0) {
             // Grid tile: Apple's traced corner is +1pt rounder than the
             // proportional ratio at 169pt (measured 19px vs our 16px on the
             // top-left arc; user: "blue corner radius +1, peaks out behind pink").
@@ -378,25 +406,33 @@ struct LibraryView: View {
             // album screen). Three states live in AlbumDownloadIcon.
             if showLabels {
                 HStack(alignment: .top, spacing: 6) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(album.title)
-                            .font(.system(size: 13 * labelScale, weight: .medium))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        Text(album.artistName)
-                            .font(.system(size: 13 * labelScale))
-                            .foregroundStyle(Palette.gridSubtitle)
-                            .lineLimit(1)
-                            .padding(.top, 2)
+                    if let progress = meanDownloadProgress(for: album.tracks) {
+                        // Downloading: a progress slider stands in for the
+                        // names until the tracks land (then names + the red
+                        // done mark return). Names never truncate — they wrap
+                        // as far down as they need.
+                        Slider(value: .constant(progress), in: 0...1)
+                            .tint(Palette.pillIcon)
+                            .disabled(true)
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(album.title)
+                                .font(.system(size: 13 * labelScale, weight: .medium))
+                                .foregroundStyle(.white)
+                            Text(album.artistName)
+                                .font(.system(size: 13 * labelScale))
+                                .foregroundStyle(Palette.gridSubtitle)
+                                .padding(.top, 2)
+                        }
                     }
                     Spacer(minLength: 0)
                     AlbumDownloadIcon(tracks: album.tracks, label: album.title)
                 }
-                .padding(.top, 7)
+                .padding(.top, tight ? 0 : 7)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 18)
+        .padding(.bottom, tight ? 10 : 18)
     }
 
     // MARK: - Album cell context menu (long-press)
@@ -430,6 +466,13 @@ struct LibraryView: View {
                 Label("Add to Playlist…", systemImage: "text.badge.plus")
             }
             Button {
+                Task {
+                    await OfflineDownloadManager.shared.downloadBatch(album.tracks, label: album.title)
+                }
+            } label: {
+                Label("Download Offline", systemImage: "arrow.down.circle")
+            }
+            Button {
                 // No vendor link exists for a local album — share a text card
                 // with the FULL numbered tracklist in canonical play order
                 // (owner request: title line alone wasn't enough).
@@ -449,7 +492,10 @@ struct LibraryView: View {
                 Button(role: .destructive) {
                     albumPendingDeletion = album
                 } label: {
+                    // Destructive stays system red (explicit beats the
+                    // monochrome menu tint; role alone whitens).
                     Label("Delete Album", systemImage: "trash")
+                        .foregroundStyle(.red)
                 }
             }
         }
@@ -483,6 +529,7 @@ struct HomeView: View {
         NavigationStack {
             Color.black.ignoresSafeArea()
                 .navigationTitle("Home")
+                .usesToolbarBackgroundSetting(hideScrollBlur: true)
         }
     }
 }
@@ -553,6 +600,7 @@ struct RadioView: View {
                 .sharedBackgroundVisibility(.hidden)
             }
             .toolbarBackgroundVisibility(statsBarVisibility, for: .navigationBar)
+            .usesToolbarBackgroundSetting(hideScrollBlur: true)
     }
 
     private func statsTrailingButtons(_ summary: PlayHistoryStore.StatsSummary) -> some View {
@@ -1249,7 +1297,7 @@ struct NativeDotsMenu: UIViewRepresentable {
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .custom)
         button.setImage(UIImage(systemName: "ellipsis"), for: .normal)
-        button.tintColor = .white
+        button.tintColor = amrPlainMenusOn() ? .white : nil
         button.showsMenuAsPrimaryAction = true
         button.menu = makeMenu(context: context)
         return button
@@ -1343,7 +1391,30 @@ struct SearchView: View {
     }
 
     @State private var scope: SearchScope = .appleMusic
-    @State private var query = ""
+    /// Shared with ContentView: in the detached-search mode the query is
+    /// typed into the tab-chrome morph field, not a field in this view.
+    @Binding var query: String
+    /// Search-field ownership follows the merged-tab setting (relaunch
+    /// applied, read directly like the role itself). Joined pill: this
+    /// stack owns a pinned top field (drawer, always visible). Detached
+    /// search tab: the field lives INSIDE the tab per the Apple pattern,
+    /// so the detached button morphs into it and the minimized pill keeps
+    /// a search entry — current tab, music bar, search.
+    private struct ConnectedSearchField: ViewModifier {
+        @Binding var query: String
+        func body(content: Content) -> some View {
+            if ModSettings.shared.connectedSearchTab {
+                content
+                    .searchable(text: $query, prompt: "Search your library and online")
+            } else {
+                // Pinned top search (drawer, always visible): bottom
+                // placement crowds the tab bar + mini-player stack, so the
+                // joined tab uses the Apple Music top pattern instead.
+                content
+                    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your library and online")
+            }
+        }
+    }
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
     /// Native, key-free catalog providers (Apple/Deezer/Audius) — searched on
@@ -1357,6 +1428,10 @@ struct SearchView: View {
     @State private var resolvingItemID: String?
     @State private var playbackError: String?
     @State private var showModuleManager = false
+    /// Toolbar title/dots fade once the results scroll (mirrors Home and
+    /// Library). The search field itself never fades — it's the drawer or
+    /// the inner field, not a toolbar item.
+    @State private var toolbarScrolled = false
     @State private var searchTask: Task<Void, Never>?
     /// Set by an album row's Button; the destination itself hangs off the List
     /// (see `navigationDestination` there) rather than off the row, which is
@@ -1457,6 +1532,9 @@ struct SearchView: View {
                 // dismissing it outright (Apple Music's behaviour), so the
                 // field cannot silently lose focus on a small scroll.
                 .scrollDismissesKeyboard(.interactively)
+                .onScrollGeometryChange(for: CGFloat.self) {
+                    $0.contentOffset.y + $0.contentInsets.top
+                } action: { _, offset in toolbarScrolled = offset > 4 }
                 // Where an album row's Button sends you. Attached to the List
                 // rather than to the row: a destination inside a lazy container
                 // is not supported.
@@ -1470,38 +1548,44 @@ struct SearchView: View {
                     scopeSwitcher
                         .padding(.bottom, 10)
                 }
+
                 }
             }
-            // The bar itself has to stay. The trace's topmost element is the
-            // scope switcher at the top of the safe area (47 pt), and a bar
-            // with a title in it pushed the switcher down by the bar's full
-            // height — so this used to be `.toolbar(.hidden, for:
-            // .navigationBar)`.
-            //
-            // That hiding is what killed the search field. `.searchable`
-            // places it with `.navigationBarDrawer`, i.e. INSIDE the
-            // navigation bar: iOS 26 still drew it at the top, but a field in
-            // a hidden bar takes no taps — tapping it did nothing, no keyboard
-            // and no clear button. Keeping the bar and hiding only its
-            // BACKGROUND gives the same look (no bar chrome behind the field)
-            // with a field that is actually interactive.
+            // The field lives at the bottom now (safe-area insets below),
+            // so the bar only hides its background — and the scope switcher
+            // keeps its top-docked slot.
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .searchable(text: $query,
-                        // Pinned from the first frame, exactly like the
-                        // artist tracker's field
-                        // (`.navigationBarDrawer(displayMode: .always)`):
-                        // `.automatic` docked into the content and scrolled
-                        // the field away with the results, which is why the
-                        // field kept hiding on scroll down.
-                        placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "Search your library and online")
-            // No `isPresented`, no `.searchFocused` — SwiftUI owns the field's
-            // focus, so tapping it focuses it and a stale binding can't
-            // swallow the next tap. Two clicks in total, which is what Apple
-            // Music does: one to switch to Search, one to open the keyboard.
-            // (Auto-raising it on tab selection is possible —
-            // `tabViewSearchActivation(.searchTabSelection)` — and was tried,
-            // but that is one click and not the behaviour we want.)
+            .usesToolbarBackgroundSetting(scrolledDown: toolbarScrolled, hideScrollBlur: true)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Text("Search")
+                        .font(.system(size: 34, weight: .bold))
+                        .foregroundStyle(.white)
+                        .fixedSize()
+                        // Fade on scroll like Home/Library — the searchable
+                        // field is separate (drawer/inner) and stays put.
+                        .opacity(toolbarScrolled ? 0 : 1)
+                        .animation(.easeOut(duration: 0.25), value: toolbarScrolled)
+                }
+                .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button {
+                            showModuleManager = true
+                        } label: {
+                            Label("Manage Sources…", systemImage: "square.stack.3d.up")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                    }
+                    .circularEllipsisChrome()
+                    .opacity(toolbarScrolled ? 0 : 1)
+                    .animation(.easeOut(duration: 0.25), value: toolbarScrolled)
+                }
+                // Own circular glass (see ToolbarChrome.swift) — the shared
+                // background would draw a pill behind the glyph.
+                .sharedBackgroundVisibility(.hidden)
+            }
             .onChange(of: query) { _, newValue in apply(newValue) }
             .task {
                 #if DEBUG
@@ -1545,6 +1629,11 @@ struct SearchView: View {
             .sheet(isPresented: $showModuleManager) { ModulesView() }
             .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         }
+        // Field ownership follows the merged-tab setting (relaunch
+        // applied): joined pill = pinned top drawer; detached tab = inner
+        // field driving the tab-chrome morph, with tabViewSearchActivation
+        // on the TabView routing taps to it (see ContentView.TabChromeSearch).
+        .modifier(ConnectedSearchField(query: $query))
     }
 
     /// True when the current scope has nothing to show, so the list can say so
@@ -1701,6 +1790,11 @@ struct SearchView: View {
             .padding(.top, 12)
             .padding(.bottom, 24)
         }
+        // Landing scrolls too: without this the title/dots never fade here
+        // (the results List has its own reader; the landing is a ScrollView).
+        .onScrollGeometryChange(for: CGFloat.self) {
+            $0.contentOffset.y + $0.contentInsets.top
+        } action: { _, offset in toolbarScrolled = offset > 4 }
         .background(Color.black.ignoresSafeArea())
     }
 
@@ -2101,6 +2195,7 @@ struct SearchView: View {
         } label: {
             dotsGlyph
         }
+        .plainMenuTint()
     }
 
     /// The Library half of search, extracted from `body` for the same reason as
@@ -2132,6 +2227,7 @@ struct SearchView: View {
                             Label("Share…", systemImage: "square.and.arrow.up")
                         }
                     }
+                    .plainMenuTint()
                     .listRowBackground(Color.clear)
                 }
             }
@@ -2153,6 +2249,7 @@ struct SearchView: View {
                             Label("Share…", systemImage: "square.and.arrow.up")
                         }
                     }
+                    .plainMenuTint()
                     .listRowBackground(Color.clear)
                 }
             }
@@ -2204,6 +2301,7 @@ struct SearchView: View {
                             Label("Share…", systemImage: "square.and.arrow.up")
                         }
                     }
+                    .plainMenuTint()
                     .listRowBackground(Color.clear)
                 }
             }
@@ -2375,7 +2473,9 @@ struct FavoritesView: View {
                     onDeleteSong: { song in
                         // Swipe-to-remove = unfavorite the song.
                         if let id = song.sourceID { favorites.toggle(songID: id) }
-                    }
+                    },
+                    activeSourceID: player.currentTrack?.id,
+                    activeIsPlaying: player.isPlaying
                 )
                 .sheet(item: $pendingAdd) { add in
                     AddToPlaylistSheet(items: add.items)

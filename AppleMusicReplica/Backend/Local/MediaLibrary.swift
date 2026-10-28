@@ -91,6 +91,23 @@ final class MediaLibrary: ObservableObject {
     /// 2. When `forceScan` (first launch, or returning from the Files app
     ///    where files may have been added): walk the folder, parsing only
     ///    new/changed files, and update albums + database.
+    /// Tag-save path: the override write + regroup run OFF the main actor;
+    /// only the publish hops back. A full synchronous regroup + index
+    /// rebuild on Save is what made tapping Save hitch.
+    nonisolated func refreshAfterTagEdit() async {
+        let cached = DatabaseStore.cachedTracks()
+        let fresh = Self.fingerprint(of: cached)
+        let regrouped = await Self.groupAndApplyAlbumArt(cached)
+        await MainActor.run {
+            if !cached.isEmpty, fresh != self.publishedFingerprint || self.albums.isEmpty {
+                self.albums = regrouped
+                LocalSearchIndex.shared.rebuild(albums: regrouped)
+                self.publishedFingerprint = fresh
+            }
+            NotificationCenter.default.post(name: .AMRLibraryDidRefresh, object: nil)
+        }
+    }
+
     func refresh(forceScan: Bool = false) async {
         // Every exit re-runs the player's missing-file check (cheap +
         // idempotent): a refresh that drops the current track's file must

@@ -25,68 +25,57 @@ DEVICE_NAME = 'Album Snapshot Only'
 # Deliberately exclude the status/navigation bars, download icons, and popup/tab bars.
 REGIONS = {
     'artwork': (180, 320, 990, 1140),
-    'title': (450, 1170, 720, 1265),
-    'artists': (220, 1265, 950, 1348),
-    'metadata': (390, 1348, 780, 1410),
-    'button_backgrounds': (55, 1420, 1115, 1465),
-    'play_text': (285, 1465, 470, 1560),
-    'play_icon': (225, 1465, 285, 1560),
-    'shuffle_text': (825, 1465, 1010, 1560),
-    'shuffle_icon': (730, 1465, 825, 1560),
-    'header_divider': (60, 1625, 1110, 1675),
-    'disc': (60, 1695, 290, 1780),
-    'song_number_1': (65, 1830, 115, 1925),
-    'song_title_1': (135, 1830, 820, 1925),
-    'row_divider': (160, 1945, 1110, 1975),
-    'song_number_2': (65, 1990, 115, 2080),
-    'song_title_2': (135, 1990, 820, 2080),
-    'dots_1': (1020, 1830, 1110, 1925),
+    'title': (150, 1180, 1020, 1245),
+    'artists': (400, 1280, 770, 1330),
+    'metadata': (290, 1350, 820, 1390),
+    'desc': (60, 1635, 1110, 1740),
+    'shuffle_circle': (140, 1425, 320, 1590),
+    'play_pill': (330, 1425, 840, 1590),
+    'plus_circle': (850, 1425, 1030, 1590),
+    'play_icon': (490, 1470, 580, 1540),
+    'play_text': (580, 1470, 800, 1540),
+    'header_divider': (60, 1780, 1110, 1805),
+    'popular_row': (60, 1845, 1110, 1905),
+    'popular_divider': (60, 1940, 1110, 1956),
+    'song_number_2': (65, 1990, 135, 2050),
+    'song_title_2': (140, 1990, 830, 2050),
+    'song_artist_2': (140, 2055, 660, 2110),
     'dots_2': (1020, 1990, 1110, 2080),
+    'row_divider': (0, 2110, 1170, 2126),
 }
 # Unique, explicit source literals, tuned in build copies, never by arbitrary source rewriting.
 PARAMETERS = {
-    'artist_font': ('.font(.system(size: 20))', 20.0, 19.0, 22.0),
-    'artist_gap': ('.padding(.top, 14.0)', 14.0, 11.0, 15.0),
-    'buttons_gap': ('.padding(.top, 19.96333)', 19.96333, 19.0, 23.0),
+    'artist_font': ('Text(album.artists)\n            .font(.system(size: 13))', 13.0, 11.0, 16.0),
+    'artist_gap': ('.padding(.top, 17.3)', 17.3, 14.0, 20.0),
+    'buttons_gap': ('.padding(.top, 18)\n        .padding(.horizontal, 20)', 18.0, 15.0, 22.0),
     'disc_font': ('.font(.system(size: 16, weight: .semibold))\n                .frame(height: 12.33', 16.0, 15.0, 18.0),
     'disc_gap': ('.padding(.top, 19.87333)', 19.87333, 17.0, 20.0),
-    'song_font': ('.font(.system(size: 16))\n                    .frame(maxWidth:', 16.0, 15.5, 18.0),
-    'number_font': ('.font(.system(size: 16)) // "17" box', 16.0, 15.0, 17.0),
-    'song_top': ('.padding(.top, 15.21)', 15.21, 13.5, 16.5),
-    'song_bottom': ('.padding(.bottom, 15.43667)', 15.43667, 14.0, 17.5),
+    'number_font': ('song.number)")\n                            .font(.system(size: 15))', 15.0, 13.0, 17.0),
     'song_left': ('.padding(.leading, 24)', 24.0, 22.0, 27.0),
-    'song_column': ('.frame(width: 14, alignment: .center)', 14.0, 12.0, 17.0),
+    'song_column': ('.frame(minWidth: 14, alignment: .center)', 14.0, 12.0, 17.0),
     'title_gap': ('HStack(spacing: 13) {', 13.0, 10.0, 16.0),
-    'disc_left': ('.padding(.leading, 20)\n                // 23', 20.0, 19.0, 23.0),
-    'metadata_font': ('.font(.system(size: 11, weight: .semibold))', 11.0, 10.0, 13.0),
-    'metadata_gap': ('.padding(.top, 13.70667)', 13.70667, 12.0, 16.0),
-    'button_font': ('.font(.system(size: 17, weight: .semibold)) // measured label', 17.0, 16.0, 19.0),
-    'button_icon': ('.font(.system(size: 15, weight: .semibold))', 15.0, 13.0, 17.0),
+    'disc_left': ('.padding(.leading, 20)\n            // 23', 20.0, 19.0, 23.0),
+    'metadata_font': ('Text(album.metadata)\n            .font(.system(size: 12))', 12.0, 10.0, 14.0),
+    'metadata_gap': ('.padding(.top, 12.7)', 12.7, 10.0, 15.0),
+    'button_font': ('Text(title)\n                    .font(.system(size: 20, weight: .semibold))', 20.0, 17.0, 22.0),
+    'button_icon': ('Image(systemName: icon)\n                    .font(.system(size: 20, weight: .semibold))', 20.0, 17.0, 22.0),
     'disc_bottom': ('.padding(.bottom, 20.14)', 20.14, 19.0, 23.0),
 }
 # Insets that move glyph ink inside a box whose size is already fixed. The view
 # no longer contains a single .offset() — these are the padding nudges that
 # replaced them, so every tuner axis maps 1:1 onto a real layout value.
-EXTRA_AXES = {'button_ink_y': 'y'}
-PARAMETERS.update({
-    'button_ink_y': ('.padding(.top, 2.0 / 3)', 2 / 3, -4.0, 4.0),
-})
+EXTRA_AXES = {}
 
 
 PARAMETERS.update({
-    'play_spacing': ('HStack(spacing: icon == "shuffle" ? 2 : 6) {', 6.0, 0.0, 12.0),
-    'shuffle_spacing': ('HStack(spacing: icon == "shuffle" ? 2 : 6) {', 2.0, 0.0, 12.0),
-    'play_icon_y': ('.padding(.bottom, icon == "play.fill" ? 2.0 / 3 : 0)', 2 / 3, -3.0, 3.0),
-    'dots_font': ('.font(.system(size: 16, weight: .medium))\n                .foregroundStyle(.white)', 16.0, 15.0, 18.0),
-    'dots_y': ('.padding(.bottom, 4.0 / 3)', 4 / 3, -3.0, 3.0),
-    'dots_weight': ('.font(.system(size: 16, weight: .medium))\n                .foregroundStyle(.white)', 1.0, 0.0, 3.0),
+    'play_spacing': ('HStack(spacing: 8) {\n                Image(systemName: icon)', 8.0, 0.0, 20.0),
+    'dots_font': ('} label: {\n                Image(systemName: "ellipsis")\n                    .font(.system(size: 16, weight: .medium))', 16.0, 15.0, 18.0),
+    'dots_weight': ('} label: {\n                Image(systemName: "ellipsis")\n                    .font(.system(size: 16, weight: .medium))', 1.0, 0.0, 3.0),
 })
-EXTRA_AXES.update({'play_icon_y': 'y', 'dots_y': 'y'})
 WEIGHT_NAMES = {0: '.regular', 1: '.medium', 2: '.semibold', 3: '.bold'}
 WEIGHT_LITERALS = {
     'disc_weight': 'weight: .semibold))\n                .frame(height: 12.33',
-    'metadata_weight': 'weight: .semibold))\n                .foregroundStyle(Palette.secondaryText)',
-    'button_weight': 'weight: .semibold)) // measured label',
+    'button_weight': 'Text(title)\n                    .font(.system(size: 20, weight: .semibold))',
 }
 PARAMETERS.update({name: (literal, 2.0, 0.0, 3.0)
                    for name, literal in WEIGHT_LITERALS.items()})
@@ -106,22 +95,7 @@ def replacement_for(name, literal, value):
 
 def edit_source(source, parameters, dynamic=False):
     edits = []
-    if 'play_spacing' in parameters or 'shuffle_spacing' in parameters:
-        literal = 'HStack(spacing: icon == "shuffle" ? 2 : 6) {'
-        if source.count(literal) != 1:
-            raise ValueError('Button stack changed or is ambiguous')
-        play = parameters.get('play_spacing', 6)
-        shuffle = parameters.get('shuffle_spacing', 2)
-        if dynamic:
-            play = 'AlbumSnapshotTuning.shared.value("play_spacing", default: 6)'
-            shuffle = 'AlbumSnapshotTuning.shared.value("shuffle_spacing", default: 2)'
-        elif not (0 <= play <= 12 and 0 <= shuffle <= 12):
-            raise ValueError('Button spacing out of range')
-        start = source.index(literal) + len('HStack(spacing: ')
-        edits.append((start, start + len('icon == "shuffle" ? 2 : 6'), f'icon == "shuffle" ? {shuffle} : {play}'))
     for name, value in parameters.items():
-        if name in ('play_spacing', 'shuffle_spacing'):
-            continue
         literal, fallback, low, high = PARAMETERS[name]
         if source.count(literal) != 1:
             raise ValueError(f'{name}: source changed or literal is ambiguous')
@@ -186,15 +160,44 @@ def parameterized_source(source, parameters):
 def build(parameters, fixture):
     CACHE.mkdir(exist_ok=True)
     paths = [ROOT / 'AppleMusicReplica' / p for p in (
-        'Models.swift', 'Theme.swift', 'Backend/Local/FavoritesStore.swift', 'Views/AlbumDetailView.swift')]
+        'Models.swift', 'Theme.swift', 'Backend/Local/FavoritesStore.swift', 'Views/AlbumDetailView.swift',
+        'Views/ToolbarChrome.swift')]
     sources = {p.name: p.read_text() for p in paths}
+    # Snapshot-harness stub: the isolated album build needs themeRed /
+    # isRedesignHidden / shared toggles, but the real ModSettings pulls
+    # the backend (MediaItem) graph. Production source is never modified.
+    sources['ModSettings.swift'] = (
+        'import Combine\n'
+        'import SwiftUI\n'
+        '@MainActor\n'
+        'final class ModSettings: ObservableObject {\n'
+        '    static let shared = ModSettings()\n'
+        '    @Published var plainContextMenus = false\n'
+        '    @Published var hideToolbarBackground = false\n'
+        '    nonisolated static func isRedesignHidden() -> Bool { false }\n'
+        '    static var themeRed: Color { .red }\n'
+        '}\n'
+    )
     parameterized_source(sources['AlbumDetailView.swift'], parameters)  # Validate inputs only.
     sources['AlbumDetailView.swift'] = dynamic_source(sources['AlbumDetailView.swift'])
-    # Reuse the real artwork implementation, excluding unrelated playback/backend views.
-    artwork = (ROOT / 'AppleMusicReplica/Views/MusicViews.swift').read_text()
-    start = artwork.index('struct ArtworkView: View {')
-    end = artwork.index('/// Loads a track', start)
-    sources['ArtworkView.swift'] = 'import SwiftUI\nimport UIKit\n' + artwork[start:end]
+    # Layout stub: the real ArtworkView's body no longer type-checks as an
+    # isolated swiftc file (it builds fine in the app target). The box
+    # geometry is what the compare measures; artwork pixels are excluded
+    # from tuning. Production source is never modified.
+    sources['ArtworkView.swift'] = (
+        'import SwiftUI\n'
+        'struct ArtworkView: View {\n'
+        '    let url: URL?\n'
+        '    let size: CGFloat\n'
+        '    var cornerRadius: CGFloat? = nil\n'
+        '    var circular: Bool = false\n'
+        '    var body: some View {\n'
+        '        RoundedRectangle(cornerRadius: cornerRadius ?? size * 0.04)\n'
+        '            .fill(Color(white: 0.9))\n'
+        '            .frame(width: size, height: size)\n'
+        '    }\n'
+        '}\n'
+    )
     sources['Host.swift'] = (HERE / 'Host.swift').read_text()
     sdk = run('xcrun', '--sdk', 'iphonesimulator', '--show-sdk-path')
     compiler = run('xcrun', 'swiftc', '--version')
@@ -216,7 +219,7 @@ def build(parameters, fixture):
     run('xcrun', 'swiftc', '-sdk', sdk, '-target', f'{machine}-apple-ios26.0-simulator',
         '-swift-version', '6', '-module-name', 'AlbumSnapshot', '-parse-as-library', '-Onone', '-g',
         '-module-cache-path', CACHE / 'modules',
-        *[destination / name for name in sources], '-o', app / 'AlbumSnapshot', timeout=120)
+        *[destination / name for name in sources], '-o', app / 'AlbumSnapshot', timeout=590)
     info = {
         'CFBundleIdentifier': BUNDLE_ID, 'CFBundleExecutable': 'AlbumSnapshot',
         'CFBundleName': 'AlbumSnapshot', 'CFBundlePackageType': 'APPL',

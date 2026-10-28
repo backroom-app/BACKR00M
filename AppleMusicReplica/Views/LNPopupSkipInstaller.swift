@@ -164,11 +164,15 @@ final class SkipDragRecognizer: UIGestureRecognizer {
                 gate.dragX = 0
                 gate.diag = "spring back"
             }
+            state = .ended
         } else {
+            // Never began: a tap, or an already-failed vertical. FAIL, don't
+            // end — ending consumes the tap (in landscape the band covers
+            // the whole screen, so an ended tap ate every single button).
             gate.dragging = false
             gate.dragX = 0
+            state = .failed
         }
-        state = .ended
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {

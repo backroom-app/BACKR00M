@@ -61,6 +61,10 @@ final class VitrineEngineTests: XCTestCase {
     // MARK: - Live Apple Music catalog (network)
 
     func testLiveAnimatedCoverResolves() throws {
+        // Live catalog check: skipped unless VITRINE_LIVE=1 (same pattern
+        // as the package's ARTISTGRID_LIVE) so offline/CI runs stay green.
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["VITRINE_LIVE"] == "1",
+                          "Live Apple Music catalog test; run with VITRINE_LIVE=1")
         let exp = expectation(description: "animated cover")
         var result: URL?
         SGMotionAlbumCover("Taylor Swift", "Midnights", SGMotionShape.tall, 700) { file in

@@ -38,6 +38,17 @@ struct Song: Identifiable, Hashable {
     /// as an empty shell at its final height — a row the user can see but
     /// cannot tap or play, so the album opens instantly and fills in.
     var pending: Bool = false
+    /// Content advisory for the row's inline [E] badge. Catalog tracks carry
+    /// it (`trackExplicitness == "explicit"`); local files default false.
+    var isExplicit: Bool = false
+    /// Per-track artist line, shown UNDER the title only when it differs
+    /// from the album's artist (Apple's feature rule: no subtitle when the
+    /// track is just the album artist, "Album Artist & Feature" when it
+    /// isn't). Nil = same as album = no subtitle.
+    var artists: String? = nil
+    /// True when the row is a music video, not a song: draws the tv icon in
+    /// the number column instead of the track number.
+    var isMusicVideo: Bool = false
 }
 
 struct Album: Identifiable {
@@ -46,9 +57,16 @@ struct Album: Identifiable {
     let artists: String
     let metadata: String
     let songs: [Song]
+    /// Editorial description (catalog pages). Nil = no description block.
+    /// Local library albums carry none, so their header is unchanged.
+    var description: String? = nil
     /// Real cover art (local file URL or catalog URL). `nil` falls back to
     /// the bundled "CoverArt" asset used by the samples/previews.
     var artworkURL: URL? = nil
+    /// "Genre · Year" subtitle from the files' tags (catalog payloads).
+    /// Nil = untagged: the header draws a shell in that slot until
+    /// metadata exists, never the counts line (counts live in the footer).
+    var genreLine: String? = nil
 
     var footerText: String {
         let count = songs.count

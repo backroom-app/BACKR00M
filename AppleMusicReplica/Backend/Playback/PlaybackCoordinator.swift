@@ -125,6 +125,11 @@ final class PlaybackCoordinator: ObservableObject {
     private var lastReportedTime: TimeInterval = 0
     /// When the session was last written (see the throttled save in `tick`).
     private var lastSessionSaveAt = Date.distantPast
+    /// Fingerprint of the queue at the last save: re-encoding ~1000 rows
+    /// of JSON on the main actor every 5s hitched the UI, so unchanged
+    /// queues only re-save on a 60s heartbeat (kill-restore lands within
+    /// a minute of the true position — plenty for music).
+    private var lastSessionFingerprint = ""
     /// Non-nil while a scrub seek is still landing: the UI shows the seek
     /// target (never the pre-seek position) until the player actually gets
     /// there, so the bar doesn't yank back after you release.
@@ -1297,12 +1302,21 @@ final class PlaybackCoordinator: ObservableObject {
         }
 
         // Session save, throttled: a 0.2s tick writing UserDefaults every
-        // fire is 5 encodes a second for no benefit. Every 5s keeps the
-        // "don't lose the song on restart" promise (a kill mid-track still
-        // restores within 5 seconds of the true position) at ~0.2 encodes/s.
-        if isPlaying, Date().timeIntervalSince(lastSessionSaveAt) >= 5 {
-            lastSessionSaveAt = Date()
-            persistSession()
+        // Throttled + fingerprinted: a 0.2s tick writing UserDefaults every
+        // fire is 5 encodes a second for no benefit, and even every 5s the
+        // full-queue JSON encode on the main actor hitched with big queues.
+        // Unchanged queues re-save on a 60s heartbeat; anything real (track
+        // change, reorder, pause) changes the fingerprint and saves at once.
+        // Pause/track-start paths call persistSession() directly, so a kill
+        // while paused still restores exactly.
+        if isPlaying {
+            let fingerprint = "\(queue.count):\(queue.first?.id ?? "-"):\(queue.last?.id ?? "-"):\(queuePosition):\(currentTrack?.id ?? "-")"
+            let now = Date()
+            if fingerprint != lastSessionFingerprint || now.timeIntervalSince(lastSessionSaveAt) >= 60 {
+                lastSessionSaveAt = now
+                lastSessionFingerprint = fingerprint
+                persistSession()
+            }
         }
 
         // Crossfade overlap driver: begins the 5s handoff in the outgoing
@@ -1345,11 +1359,27 @@ final class PlaybackCoordinator: ObservableObject {
 
     func republishNowPlaying() {
         guard currentTrack != nil else { return }
+        // Artwork just landed: the push key (track/second/rate) hasn't
+        // changed, so arm the push explicitly or the throttle skips it.
+        lastNPushSecond = -1
         updateNowPlayingInfo(rate: avPlayer?.rate ?? 0)
     }
 
+    /// Last lock-screen push key: the 5Hz tick calls updateNowPlayingInfo,
+    /// but the elapsed-time readout only needs 1Hz and the artwork lookups
+    /// are wasted when nothing changed. Explicit pushes (republishNowPlaying
+    /// after artwork lands) always run — they change the key's artwork arm.
+    private var lastNPushSecond = -1
+    private var lastNPushTrackID: String?
+    private var lastNPushRate: Float = -1
+
     private func updateNowPlayingInfo(rate: Float) {
         guard let track = currentTrack else { return }
+        let second = Int(currentTime)
+        if track.id == lastNPushTrackID, second == lastNPushSecond, rate == lastNPushRate { return }
+        lastNPushSecond = second
+        lastNPushTrackID = track.id
+        lastNPushRate = rate
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: track.title,
             MPMediaItemPropertyArtist: track.artistName,

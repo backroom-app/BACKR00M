@@ -60,7 +60,7 @@ final class AlbumGroupingTests: XCTestCase {
         let a = item(artist: "Artist", albumArtist: "Artist", album: "Greatest Hits")
         let b = item(artist: "Other", albumArtist: "Other", album: "Greatest Hits")
         XCTAssertNotEqual(ArtworkStore.albumKey(for: a), ArtworkStore.albumKey(for: b))
-    }}
+    }
 
     func testDifferentTitlesStayDistinct() {
         let a = item(artist: "Artist", albumArtist: nil, album: "Album One")

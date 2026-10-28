@@ -59,8 +59,14 @@ public enum TrackDownloader {
             at: destination.deletingLastPathComponent(),
             withIntermediateDirectories: true
         )
-        try? FileManager.default.removeItem(at: destination)
-        try FileManager.default.moveItem(at: temporaryURL, to: destination)
+        // Swap, never delete-then-move: a failed move after a remove would
+        // destroy the working copy (re-downloading to repair must not be
+        // able to delete the playable file).
+        if FileManager.default.fileExists(atPath: destination.path) {
+            _ = try FileManager.default.replaceItemAt(destination, withItemAt: temporaryURL)
+        } else {
+            try FileManager.default.moveItem(at: temporaryURL, to: destination)
+        }
         return destination
     }
 

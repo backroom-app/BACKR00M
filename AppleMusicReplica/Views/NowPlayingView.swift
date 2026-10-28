@@ -83,10 +83,8 @@ struct NowPlayingView: View {
     @ObservedObject private var lyricsAvailability = LyricsService.availability
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var pendingAdd: PendingPlaylistAdd?
-    @State private var showTagEditorPopover = false
     /// Captured at tap time so Track Info can never open empty.
     @State private var infoTrackItem: MediaItem?
-    @State private var tagTrackItem: MediaItem?
     /// Scrubbing position in seconds while the finger is down; nil = live.
     @State private var volExpanded = false
     @State private var showQueue = false
@@ -111,7 +109,7 @@ struct NowPlayingView: View {
     /// flight had already handed off). This geometry path still refines the
     /// CENTRE, and owns the queue case (which moves the art to another slot).
     private func publishArtEndpoint() {
-        // Landscape shrinks the art (artScaleFactor) — the endpoint is the
+        // Landscape rescales the art (artScaleFactor) — the endpoint is the
         // VISUAL box, so the factor applies here too, not just on screen.
         let fit = artScaleFactor
         PopupTransitionProgress.shared.npArtSide =
@@ -135,8 +133,14 @@ struct NowPlayingView: View {
     /// art-left / controls-right. Queue state keeps the portrait stack
     /// (its header-slot choreography has no landscape mapping).
     private var isLandscapeNP: Bool { vSize == .compact && !showQueue }
-    /// Landscape art shrink so the cover fits the short height.
-    private var artScaleFactor: CGFloat { isLandscapeNP ? 0.72 : 1 }
+    /// Landscape art size, snapped to whole points and height-referenced:
+    /// playing art spans the middle column (title top → volume bottom =
+    /// 390 − 2×32.67 = 324.66 → 325); paused keeps the 1.5× bump (270).
+    /// Width follows the square. Portrait stays native.
+    private var artScaleFactor: CGFloat {
+        guard isLandscapeNP else { return 1 }
+        return isPlaying ? (325.0 / 342.0) : (270.0 / 249.33)
+    }
     /// Queue list scrolled down: the compact header (incl. the album art that
     /// lives here) hides so more rows fit. Owned here so the art reacts.
     @State private var queueCollapsed = false
@@ -275,6 +279,11 @@ struct NowPlayingView: View {
     @State private var pulsePrev = false
     @State private var pulsePlay = false
     @State private var pulseNext = false
+    /// Deferred shadow mirror (see the shadow comment below): flips a frame
+    /// after `transitioning`, so the shadow's fade runs in its own
+    /// transaction and never animates the art's hide.
+    @State private var shadowLanded = true
+    @State private var shadowTask: Task<Void, Never>?
     private func firePulse(_ keyPath: ReferenceWritableKeyPath<NowPlayingView, Bool>) {
         self[keyPath: keyPath] = true
         Task { @MainActor in
@@ -289,10 +298,13 @@ struct NowPlayingView: View {
                     Image(systemName: "backward.fill")
                         .font(.system(size: 29.9))
                         .frame(width: 39.7, height: 22.7)
+                        // Same tap pulse as play/pause (shrink on tap, spring
+                        // back on release) — no travel, no press circle, no
+                        // icon swap.
                         .scaleEffect(pulsePrev ? 0.8 : 1.0)
                         .animation(.spring(response: 0.22, dampingFraction: 0.6), value: pulsePrev)
                 }
-                .buttonStyle(PlayCirclePressStyle())
+                .buttonStyle(.plain)
                 .offset(y: -0.5)
                 .padding(.trailing, 73)
                 Button(action: { firePulse(\.pulsePlay); onTogglePlay() }) {
@@ -303,8 +315,12 @@ struct NowPlayingView: View {
                         .font(.system(size: 49.0))
                         .frame(width: 31.7, height: 35.7)
                         // Built-in play↔pause morph (the disappear/appear):
-                        // the replace symbol effect, plus the tap pulse.
+                        // the replace symbol effect at 2x (Apple Music's
+                        // snappier timing), plus the tap pulse. The explicit
+                        // animation only fires on isPlaying flips, so the
+                        // pulse's own spring is untouched.
                         .contentTransition(.symbolEffect(.replace))
+                        .animation(.default.speed(2), value: isPlaying)
                         .scaleEffect(pulsePlay ? 0.8 : 1.0)
                         .animation(.spring(response: 0.22, dampingFraction: 0.6), value: pulsePlay)
                 }
@@ -325,15 +341,18 @@ struct NowPlayingView: View {
                     Image(systemName: "forward.fill")
                         .font(.system(size: 29.9))
                         .frame(width: 39.7, height: 22.7)
+                        // Same tap pulse as play/pause (shrink on tap, spring
+                        // back on release) — no travel, no press circle, no
+                        // icon swap.
                         .scaleEffect(pulseNext ? 0.8 : 1.0)
                         .animation(.spring(response: 0.22, dampingFraction: 0.6), value: pulseNext)
                 }
-                .buttonStyle(PlayCirclePressStyle())
+                .buttonStyle(.plain)
                 .offset(y: -0.5)
             }
             .foregroundStyle(.white)
             .buttonStyle(.plain)
-            .padding(.top, compact ? 10 : 44.14)
+            .padding(.top, compact ? 0 : 44.14)
     }
 
     /// Volume row, split out of `body` (solver timeout).
@@ -381,18 +400,16 @@ struct NowPlayingView: View {
             // row so every row keeps its traced position.
             // FIX(np-gap1): measured transport->volume centre gap 83.5 vs 85.5
             // official -> +2.0 here (was 56.37).
-            .padding(.top, compact ? 10 : 58.37)
+            .padding(.top, compact ? 0 : 58.37)
             .animation(spring, value: volExpanded)
     }
 
     /// Bottom action row, split out of `body` (solver timeout).
-    private func bottomRow(compact: Bool = false) -> some View {
-            HStack(spacing: 0) {
-                // Which pane the overlay is showing decides which bottom-row
-                // button reads as pressed — the circle follows the pane you're
-                // actually looking at, not just "the queue is open".
-                let lyricsActive = showQueue && queueTab == .lyrics
-                Button(action: {
+    /// Lyrics button — bottom row and the landscape rail share it (outer
+    /// padding stays at the call site so the portrait trace is untouched).
+    private var lyricsButton: some View {
+        let lyricsActive = showQueue && queueTab == .lyrics
+        return Button(action: {
                     // Lyrics live in the queue slot, not a sheet, so the screen
                     // keeps one set of chrome and the header follows along.
                     showPane(.lyrics)
@@ -424,7 +441,9 @@ struct NowPlayingView: View {
                 }
                 .buttonStyle(InstantPressStyle())
                 .disabled(currentTrack == nil)
-                // FIX(airplay): transparent AVRoutePickerView over the custom
+    }
+
+    private var airplayButton: some View {
                 // glyph — taps open the system AirPlay menu. The picker is
                 // near-invisible (opacity keeps hit-testing alive) so the
                 // traced glyph stays pixel-exact.
@@ -439,14 +458,9 @@ struct NowPlayingView: View {
                 }
                 .contentShape(Rectangle())
                 .accessibilityLabel("AirPlay")
-                .padding(.leading, 81.1) // FIX(np-row): left-centre ink gap
-                // Frame 3: in queue state this same button gains the 38pt 60%-white
-                // circle (290,758 114x114) and toggles the queue overlay off.
-                // The glyph goes dark so it reads as cut out of the circle.
-                // CHOREOGRAPHED: toggling drives every element's own .animation
-                // (art linear, row fade, pills/list delayed) via this one flip.
-                // FIX(queue-hit): 44pt hit target, instant circle (no spring
-                // fade), press scales immediately on touch-down.
+    }
+
+    private var queueButton: some View {
                 Button(action: { showPane(.queue) }) {
                     Image(systemName: "list.bullet")
                         .font(.system(size: 21.0))
@@ -462,6 +476,17 @@ struct NowPlayingView: View {
                 }
                 .buttonStyle(InstantPressStyle())
                 .sensoryFeedback(.impact(weight: .light), trigger: showQueue)
+    }
+
+    private func bottomRow(compact: Bool = false) -> some View {
+            HStack(spacing: 0) {
+                // Which pane the overlay is showing decides which bottom-row
+                // button reads as pressed — the circle follows the pane you're
+                // actually looking at, not just "the queue is open".
+                lyricsButton
+                airplayButton
+                .padding(.leading, 81.1) // FIX(np-row): left-centre ink gap
+                queueButton
                 .padding(.leading, 70.0) // FIX(np-row): centre-right ink gap
             }
             .foregroundStyle(.white)
@@ -512,23 +537,18 @@ struct NowPlayingView: View {
                 // (UICustomViewMenuElement). Tap = menu; rows mirror the old
                 // SwiftUI menu. See DotMenuButton.
                 DotMenuButton(
-                    favorited: songFavorited,
-                    enabled: songID != nil && currentTrack != nil,
-                    canEditTags: currentTrack?.source.isLocalFile ?? false,
-                    onToggleFavorite: {
-                        if let songID { favorites.toggle(songID: songID) }
-                    },
-                    onAddToPlaylist: {
-                        if let track = currentTrack { pendingAdd = PendingPlaylistAdd(items: [track]) }
-                    },
-                    onTrackInfo: {
-                        if let track = currentTrack { infoTrackItem = track }
-                    },
-                    onEditTags: {
-                        tagTrackItem = currentTrack
-                        showTagEditorPopover = true
-                    }
-                )
+                        favorited: songFavorited,
+                        enabled: songID != nil && currentTrack != nil,
+                        onToggleFavorite: {
+                            if let songID { favorites.toggle(songID: songID) }
+                        },
+                        onAddToPlaylist: {
+                            if let track = currentTrack { pendingAdd = PendingPlaylistAdd(items: [track]) }
+                        },
+                        onTrackInfo: {
+                            if let track = currentTrack { infoTrackItem = track }
+                        }
+                    )
                 .frame(width: 32, height: 32)
                 // Original D5 presentation: a genuine SwiftUI popover with
                 // the view's own ideal size — single glass by nature.
@@ -536,9 +556,6 @@ struct NowPlayingView: View {
                 .popover(item: $infoTrackItem) { track in
                     TrackInfoPopoverView(track: track)
                         .presentationCompactAdaptation(.popover)
-                }
-                .popover(item: $tagTrackItem) { track in
-                    TagEditorPopoverView(mode: .track(track))
                 }
                 }
     }
@@ -623,7 +640,6 @@ struct NowPlayingView: View {
                 .transition(textTransition)
                 .offset(x: dragMode ? oldSlide : 0)
                 .frame(width: Self.textWindowWidth, alignment: .leading)
-                .clipped()
                 // Incoming card: mounts once a direction arms (or stays through
                 // a disarm via lastArmedDirection), trails the current block
                 // by one window + gap on the DRAG side, parks at 0 on commit.
@@ -633,13 +649,18 @@ struct NowPlayingView: View {
                 .overlay(alignment: .leading) {
                     incomingCard
                 }
+                // Clip AFTER the overlay: both layers live inside the fixed
+                // 240.33pt window. Clipping before it left the incoming card
+                // unclipped, so swipe text drew past the window edge that the
+                // auto-carousel (MarqueeText) respects.
+                .clipped()
                 Spacer(minLength: 0) // trace: text right edge 273pt, circles start 278pt -> 5pt gap
                 titleActions
                 .offset(y: 0.67) // circle centers 499pt vs text-block center 498.33pt
             }
             .padding(.leading, 32.67)
             .padding(.trailing, 32)
-            .padding(.top, compact ? 6 : 87)
+            .padding(.top, compact ? 0 : 87)
             // Queue open: the song/artist/2-dot row fades OUT with a short
             // 45pt upward drift — NOT a long linear slide. Apple's actual
             // behavior (measured frame-by-frame from a 60fps recording): the
@@ -652,6 +673,13 @@ struct NowPlayingView: View {
             .animation(.easeOut(duration: 0.10), value: showQueue)
             .allowsHitTesting(!showQueue)
     }
+
+    /// Queue-header roundness: the flight shrinks the art by 72/249.33,
+    /// which would shrink its 10pt corners to ~2.9 (square-ish). Compensate
+    /// so the header art keeps the same 10pt look — the shrink flipped to
+    /// the same proportions. Exact in every orientation: the queue keeps
+    /// the portrait stack (isLandscapeNP is false while it is open).
+    private var queueHeaderCornerRadius: CGFloat { 10 * 249.33 / 72 }
 
     private var artSlot: some View {
         Group {
@@ -667,14 +695,16 @@ struct NowPlayingView: View {
                     .disabled(true)
                     .frame(width: 249.33, height: 249.33)
                     .background(Color.black)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .clipShape(RoundedRectangle(cornerRadius: showQueue ? queueHeaderCornerRadius : 10))
             } else if let artworkURL {
-                ArtworkView(url: artworkURL, size: 249.33)
+                ArtworkView(url: artworkURL, size: 249.33,
+                            cornerRadius: showQueue ? queueHeaderCornerRadius : nil)
             } else {
                 // Neutral placeholder via the shared view (nil URL) — a
                 // single call, no inference load, never the debug asset.
-                ArtworkView(url: nil, size: 249.33)
-                    .artworkOutline(size: 249.33, cornerRadius: 10)
+                ArtworkView(url: nil, size: 249.33,
+                            cornerRadius: showQueue ? queueHeaderCornerRadius : nil)
+                    .artworkOutline(size: 249.33, cornerRadius: showQueue ? queueHeaderCornerRadius : 10)
             }
         }
     }
@@ -728,10 +758,23 @@ struct NowPlayingView: View {
             .onChange(of: isPlaying) { _, _ in publishArtEndpoint() }
             .onChange(of: showQueue) { _, _ in publishArtEndpoint() }
             .onAppear { publishArtEndpoint() }
-            // Constant shadow: it lands WITH the art as one card. The
-            // flight shadow lives on the native overlay (same clock as the
-            // art) and hands off to this one at identical geometry.
-            .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
+            // Shadow fades, never pops: mid-flight the overlay carries the
+            // shadow (or none, when the tick path flies) — the in-view one
+            // eases out at flight start and back in at landing, so the
+            // handoff reads as one continuous shadow. Driven by a deferred
+            // mirror (next frame), NOT by the flag directly: the flag flips
+            // in the same tick as the art hide, and sharing that transaction
+            // stretched the art's 1-frame hide into a visible fade-out.
+            .shadow(color: .black.opacity(shadowLanded ? 0.4 : 0), radius: 30, y: 10)
+            .animation(.easeOut(duration: 0.35), value: shadowLanded)
+            .onChange(of: transition.transitioning) { _, inFlight in
+                shadowTask?.cancel()
+                shadowTask = Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 16_000_000)
+                    guard !Task.isCancelled else { return }
+                    shadowLanded = !inFlight
+                }
+            }
                 // ONE scaleEffect only: nested scale effects multiply — with the
                 // play-zoom (342/249.33) stacked on the queue shrink (72/249.33)
                 // the art rendered ~99pt wide in queue state and overlapped the
@@ -833,31 +876,60 @@ struct NowPlayingView: View {
         }
     }
 
-    /// Landscape Now Playing: art left, controls right, compact gaps.
+    /// Landscape Now Playing: the portrait column rotated — art left
+    /// (vertically centered, carrying its own swipe-skip band), everything
+    /// else right. The queue/airplay/lyrics rail is hidden here for now
+    /// (portrait keeps the bottom row, where the three buttons still fit).
+    /// No drag bar (portrait keeps it): it pushed the art off-center.
     /// Queue state has no landscape mapping and keeps the portrait stack.
     private var landscapeStack: some View {
-        VStack(spacing: 0) {
-            dragBar
-                .padding(.top, 8)
-            HStack(alignment: .center, spacing: 20) {
-                artFlight
-                    .padding(.leading, 24)
-                VStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    titleRow(compact: true)
-                    PlaybackBarRow(clock: clock, duration: duration,
-                                   isPlaying: isPlaying, onScrub: onScrub,
-                                   audioFileURL: backdropAudioURL,
-                                   songKey: incomingKey)
-                    transportRow(compact: true)
-                    volumeRow(compact: true)
-                    bottomRow(compact: true)
-                    Spacer(minLength: 0)
+        HStack(spacing: 0) {
+            // Box 1 — art, vertically centered in its half.
+            artFlight
+                .overlay {
+                    // The swipe-skip landmark, art-local: the body-level
+                    // 552pt portrait band covers the whole landscape screen
+                    // and ate every tap, so it stays portrait-only.
+                    SkipSwipeAnchor(gate: skipGate,
+                                    canSkipNext: swipeNext != nil || repeatOne,
+                                    canSkipPrevious: currentTrack != nil,
+                                    onNext: onNext,
+                                    onPrevious: onPrevious)
+                        // Matches the largest landscape art visual (playing
+                        // 325pt) so swipe-on-art works in both states.
+                        .frame(width: 325, height: 325)
                 }
-                .padding(.trailing, 24)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Box 2 — everything else. The portrait title box's side
+            // margin (32.67) becomes the top/bottom margin here, and the
+            // rows share the remaining height evenly — the old compact
+            // paddings left transport glued to the volume bar.
+            VStack(spacing: 0) {
+                titleRow(compact: true)
+                Spacer(minLength: 0)
+                PlaybackBarRow(clock: clock, duration: duration,
+                               isPlaying: isPlaying, onScrub: onScrub,
+                               audioFileURL: backdropAudioURL,
+                               songKey: incomingKey)
+                Spacer(minLength: 0)
+                transportRow(compact: true)
+                    // FIX(np-landscape-centering): PlaybackBarRow's frame
+                    // carries the time labels (14.133pt line box) plus the
+                    // 5.73pt bar→times gap BELOW the scrubber, so with equal
+                    // spacers the transport centred on the time-text midpoint
+                    // instead of the bar's — portrait's 44.14/58.37 gaps
+                    // encode this same compensation implicitly. Mirror that
+                    // band under the row (14.133 + 5.73 − 5.17 volume-slot
+                    // margin) so bar↔transport equals transport↔volume.
+                    .padding(.bottom, 14.69)
+                Spacer(minLength: 0)
+                volumeRow(compact: true)
             }
-            .padding(.top, 4)
+            .padding(.top, 32.67)
+            .padding(.bottom, 32.67)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .padding(.horizontal, 24)
     }
 
     var body: some View {
@@ -912,6 +984,10 @@ struct NowPlayingView: View {
         // Recognizer only rewires pans) and fails instantly on verticals so
         // the popup's own whole-popover dismiss stays untouched.
         .overlay(alignment: .top) {
+            // Portrait only: in landscape the 552pt band covers the whole
+            // screen and eats every tap — the art box carries its own
+            // anchor there (see landscapeStack).
+            if !isLandscapeNP {
             SkipSwipeAnchor(gate: skipGate,
                             // Next arms when a card exists — or under
                             // repeat-one (commits replay the current track
@@ -924,6 +1000,7 @@ struct NowPlayingView: View {
                             onPrevious: onPrevious)
                 .frame(maxWidth: .infinity)
                 .frame(height: LNPopupSkipGate.swipeBandBottom)
+            }
         }
         // Queue state (Frame 3): only the CHANGED elements live here — header
         // texts/circles, mode pills, empty-queue text. The playback bar, times,
@@ -955,6 +1032,9 @@ struct NowPlayingView: View {
                 onSeek: onScrub
             )
             .frame(maxHeight: 844 - 104, alignment: .top)
+            // Hidden queue state must never intercept: in landscape this
+            // frame covers the whole screen and would eat every tap.
+            .allowsHitTesting(showQueue)
         }
         .onAppear {
             // Seed the mirrored text on first appearance (no animation).
@@ -1566,15 +1646,12 @@ private struct WaveformScrubBarView: View {
     }
 }
 
-/// Compact popover for controlling Playback Speed (0.5x–2.0x) and Pitch mode
-/// (`.varispeed` tape/slowed/nightcore vs `.spectral` locked pitch).
+/// Compact popover for Playback Speed (0.5x–2.0x). One slider on purpose:
+/// pitch rides the rate (`.varispeed` tape/slowed/nightcore), so a second
+/// pitch bar would just fight this one.
 struct SpeedPitchPopoverView: View {
     @ObservedObject private var player = MusicBackend.shared.player
     @Environment(\.dismiss) private var dismiss
-
-    private var semitones: Double {
-        12 * log2(Double(max(player.playbackRate, 0.01)))
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -1595,57 +1672,12 @@ struct SpeedPitchPopoverView: View {
                 in: 0.5...2.0,
                 step: 0.05
             )
-            HStack {
-                Text("Pitch")
-                    .font(.system(size: 13, weight: .semibold))
-                Spacer()
-                Text(pitchLabel)
-                    .font(.system(size: 13, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-            }
-            Slider(
-                value: Binding(
-                    get: { min(max(semitones, -12), 12) },
-                    set: { setSemitones($0) }
-                ),
-                in: -12...12,
-                step: 1
-            )
-            Toggle(isOn: Binding(
-                get: { !player.pitchFollowsSpeed },
-                set: { player.setPitchFollowsSpeed(!$0) }
-            )) {
-                Text("Lock pitch")
-                    .font(.system(size: 13, weight: .semibold))
-            }
-            if abs(player.playbackRate - 1.0) > 0.01 || !player.pitchFollowsSpeed {
-                Button("Reset speed & pitch") {
-                    player.setPitchFollowsSpeed(true)
-                    player.setPlaybackRate(1.0)
-                }
-                .font(.system(size: 13, weight: .semibold))
-            }
         }
         .padding(16)
         .frame(minWidth: 220)
         .preferredColorScheme(.dark)
     }
 
-    private var pitchLabel: String {
-        if !player.pitchFollowsSpeed { return "locked" }
-        let st = semitones
-        if abs(st) < 0.5 { return "±0 st" }
-        return String(format: "%+.0f st", st)
-    }
-
-    private func setSemitones(_ st: Double) {
-        let clamped = min(max(st, -12), 12)
-        if clamped != 0, !player.pitchFollowsSpeed {
-            player.setPitchFollowsSpeed(true)
-        }
-        player.setPlaybackRate(Float(pow(2.0, clamped / 12.0)))
-    }
 }
 
 // FIX(airplay): native route picker. Tapping it opens the system AirPlay

@@ -36,6 +36,7 @@ struct TopSongsSeeAllView: View {
                             Label("Share…", systemImage: "square.and.arrow.up")
                         }
                     }
+                    .plainMenuTint()
                     Divider().overlay(Color.white.opacity(0.08)).padding(.leading, 80)
                 }
             }
@@ -44,6 +45,7 @@ struct TopSongsSeeAllView: View {
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(artistName)
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
@@ -69,12 +71,15 @@ struct TopSongsSeeAllView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
-            if let duration = song.duration {
-                Text(time(duration))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-            }
+            // Dots, not duration: the trace's full Top Songs list carries
+            // the same row menu as the rail (see OnlineArtistView).
+            NativeDotsMenu(
+                hasAlbum: false,
+                onPlay: { play(song) },
+                onGoToAlbum: {},
+                onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) }
+            )
+            .frame(width: 32, height: 44)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
@@ -134,6 +139,7 @@ struct AppleCardsSeeAllView: View {
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
     }
 
     private var columns: [GridItem] {

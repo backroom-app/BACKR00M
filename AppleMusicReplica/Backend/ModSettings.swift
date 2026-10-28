@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import SwiftUI
 
 /// Owner-facing feature switches — the app's "Mod Settings" (the Settings
 /// sheet's Mod section). One UserDefaults-backed ObservableObject so the
@@ -18,10 +19,12 @@ final class ModSettings: ObservableObject {
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
         static let hideToolbarBackground = "AMRHideToolbarBackground"
         static let connectedSearchTab = "AMRConnectedSearchTab"
+        static let hideRedesign = "AMRHideRedesign"
         static let loudnessNormalization = "AMRModLoudnessNormalization"
         static let waveformScrubber = "AMRModWaveformScrubber"
         static let downloadLatestVersion = "AMRModDownloadLatestVersion"
         static let libraryGridColumns = "AMRModLibraryGridColumns"
+        static let plainContextMenus = "AMRModPlainContextMenus"
     }
 
     /// Current lyric line as lock-screen animated artwork.
@@ -72,6 +75,12 @@ final class ModSettings: ObservableObject {
             relaunchForTabRoleChange()
         }
     }
+    /// The iOS 27 redesign theme (red accents, red library icons). On =
+    /// the redesign (the current look, and the default); Off = basic
+    /// SwiftUI blue accents and white library icons. Nothing else changes.
+    @Published var hideRedesign: Bool {
+        didSet { defaults.set(hideRedesign, forKey: Key.hideRedesign) }
+    }
     /// Balances volume between quiet demos/leaks and loud commercial masters
     /// using AudioEnvelope's active broadband RMS + AVPlayerItem.audioMix.
     @Published var loudnessNormalization: Bool {
@@ -88,9 +97,16 @@ final class ModSettings: ObservableObject {
     @Published var downloadLatestVersion: Bool {
         didSet { defaults.set(downloadLatestVersion, forKey: Key.downloadLatestVersion) }
     }
+    /// Disable colorful context menus: monochrome white menus like Apple
+    /// Music instead of tab-tinted ones (red with the redesign, basic
+    /// blue without). Default ON. Role colors are untouched — destructive
+    /// stays system red either way.
+    @Published var plainContextMenus: Bool {
+        didSet { defaults.set(plainContextMenus, forKey: Key.plainContextMenus) }
+    }
     /// Library albums grid: 2 columns (default, roomy tiles with names),
-    /// 3 columns (shrunken names under each cover) or 4 columns (covers
-    /// only). Anything else snaps to 2. Default 2.
+    /// 3 columns (shrunken names under each cover) or 4 columns (mini
+    /// names under each cover). Anything else snaps to 2. Default 2.
     @Published var libraryGridColumns: Int {
         didSet {
             let clamped = [2, 3, 4].contains(libraryGridColumns) ? libraryGridColumns : 2
@@ -105,6 +121,8 @@ final class ModSettings: ObservableObject {
     /// `bool(forKey:)` can't tell "unset" from "off" — this setting
     /// defaults ON, so an explicit has-at flag seeds it on first launch.
     private static let downloadLatestVersionSeeded = "AMRModDownloadLatestVersionSeeded"
+    /// Same unset-vs-off problem, same seeded-default-ON treatment.
+    private static let plainContextMenusSeeded = "AMRModPlainContextMenusSeeded"
 
     /// Quit, so the next launch builds the tab bar the way the setting asks.
     /// Used ONLY where the OS gives no live alternative: `Tab(role:)` is fixed
@@ -133,6 +151,18 @@ final class ModSettings: ObservableObject {
         return "\(track.title) — \(track.artistName)"
     }
 
+    /// Actor-free read of the redesign switch for static (nonisolated)
+    /// contexts like `Palette` — same value as `hideRedesign`.
+    nonisolated static func isRedesignHidden() -> Bool {
+        UserDefaults.standard.object(forKey: Key.hideRedesign) as? Bool ?? false
+    }
+    /// App red (button tints, markers) when the redesign is on; basic
+    /// SwiftUI blue when it's off.
+    static var themeRed: Color { isRedesignHidden() ? .red : .blue }
+    /// Signature pink (play button, MORE/LESS, pinned-lyrics star) when
+    /// the redesign is on; basic blue when it's off.
+    static var themePink: Color { isRedesignHidden() ? Color(hex: 0xFF003E) : .blue }
+
     private let defaults = UserDefaults.standard
 
     private init() {
@@ -145,6 +175,9 @@ final class ModSettings: ObservableObject {
         // which also defaults off but for a different reason.)
         hideToolbarBackground = defaults.bool(forKey: Key.hideToolbarBackground)
         connectedSearchTab = defaults.bool(forKey: Key.connectedSearchTab)
+        // Default OFF: the basic blue look. `object(forKey:)` tells unset
+        // apart from off (`bool(forKey:)` cannot).
+        hideRedesign = defaults.object(forKey: Key.hideRedesign) as? Bool ?? false
         loudnessNormalization = defaults.bool(forKey: Key.loudnessNormalization)
         waveformScrubber = defaults.bool(forKey: Key.waveformScrubber)
         if !defaults.bool(forKey: Self.downloadLatestVersionSeeded) {
@@ -152,6 +185,11 @@ final class ModSettings: ObservableObject {
             defaults.set(true, forKey: Self.downloadLatestVersionSeeded)
         }
         downloadLatestVersion = defaults.bool(forKey: Key.downloadLatestVersion)
+        if !defaults.bool(forKey: Self.plainContextMenusSeeded) {
+            defaults.set(true, forKey: Key.plainContextMenus)
+            defaults.set(true, forKey: Self.plainContextMenusSeeded)
+        }
+        plainContextMenus = defaults.bool(forKey: Key.plainContextMenus)
         let savedColumns = defaults.integer(forKey: Key.libraryGridColumns)
         // Unset (0) or anything outside 2/3/4 snaps to the 2-column
         // default; a previously saved 3 or 4 is kept as-is.

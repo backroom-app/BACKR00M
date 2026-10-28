@@ -128,6 +128,7 @@ struct OnlineArtistView: View {
         .navigationDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
         .task { await load() }
         .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
+        .usesToolbarBackgroundSetting()
     }
 
     /// The header picture, from the **site's own** artist background when the
@@ -206,7 +207,7 @@ struct OnlineArtistView: View {
                         .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
-                        .background(Color(hex: 0xFF003E), in: Circle())
+                        .background(ModSettings.themePink, in: Circle())
                 }
                 .buttonStyle(.plain)
                 .padding(.trailing, 20)
@@ -320,6 +321,7 @@ struct OnlineArtistView: View {
                                     Label("Share…", systemImage: "square.and.arrow.up")
                                 }
                             }
+                            .plainMenuTint()
                         }
                             }
                             .frame(width: UIScreen.main.bounds.width - 40)
@@ -760,7 +762,7 @@ struct OnlineArtistView: View {
                             Button { showFullBio.toggle() } label: {
                                 Text(showFullBio ? "LESS" : "MORE")
                                     .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(Color(hex: 0xFF003E))
+                                    .foregroundStyle(ModSettings.themePink)
                             }
                             .buttonStyle(.plain)
                         }

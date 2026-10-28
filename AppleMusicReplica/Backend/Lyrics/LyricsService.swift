@@ -24,14 +24,18 @@ import Foundation
 ///    skipped: its API needs a Spotify track id plus a keyed account —
 ///    neither of which this app has.)
 /// 4. **QQ Music** — a real streaming service's lyric data, no key and no
-///    login, with the deepest catalogue of the three. Line-level;
-/// 5. **LRCLIB** — the community database, backing up whatever QQ lacks.
+///    login, with the deepest catalogue. Line-level;
+/// 5. **KuGou** — another streaming service's lyric data, same keyless
+///    HTTPS flow (search → id/accesskey → LRC download). Catches what QQ
+///    lacks, especially C-pop. Line-level;
+/// 6. **LRCLIB** — the community database, backing up whatever QQ and
+///    KuGou lack.
 ///
 /// Bini additionally tries the track's ISRC first (`lrc.red`) — the exact
 /// recording's own TTML with no search — resolving the code via iTunes when
 /// the track doesn't carry one.
 ///
-/// All five converge on the same `Lyrics` model, so the pane doesn't care which
+/// All six converge on the same `Lyrics` model, so the pane doesn't care which
 /// one answered — only whether the timing is per line or per word.
 ///
 /// Main-actor isolated so the resolved-lyrics cache stays race-free; parsing on
@@ -112,7 +116,7 @@ enum LyricsService {
 
     /// Shared session for every provider call. Two non-negotiables:
     ///
-    /// 1. BOUNDED TIMEOUTS. The chain is serial (Unison → QQ → LRCLIB), and
+    /// 1. BOUNDED TIMEOUTS. The chain is serial (Unison → Bini → QQ → KuGou → LRCLIB), and
     ///    `URLSession.shared` waits up to 60 SECONDS per request — one stalled
     ///    hobby endpoint hung the whole resolve, the pane sat on "Looking for
     ///    lyrics…", and the (negative!) result never even landed in the cache.
@@ -207,6 +211,10 @@ enum LyricsService {
             qq.source = "QQ Music"
             return qq
         }
+        if var kg = await kugouLyrics(track) {
+            kg.source = "KuGou"
+            return kg
+        }
         if var lib = await lrclib(track) {
             lib.source = "LRCLIB"
             return lib
@@ -250,6 +258,10 @@ enum LyricsService {
         if var qq = await qqLyrics(track) {
             qq.source = "QQ Music"
             out.append(qq)
+        }
+        if var kg = await kugouLyrics(track) {
+            kg.source = "KuGou"
+            out.append(kg)
         }
         if var lib = await lrclib(track) {
             lib.source = "LRCLIB"
@@ -452,7 +464,7 @@ enum LyricsService {
         return Lyrics(lines: plainLines, source: sourceLabel)
     }
 
-    /// Manual search across LRCLIB & QQ Music for custom title/artist queries in AttachLyricsSheet.
+    /// Manual search across LRCLIB, QQ Music & KuGou for custom title/artist queries in AttachLyricsSheet.
     /// Queries are sanitized (emoji + [v#] stripped) so leak titles match
     /// their clean provider spellings automatically.
     static func manualSearch(title: String, artist: String, duration: TimeInterval?) async -> [Lyrics] {
@@ -472,6 +484,10 @@ enum LyricsService {
         if var qq = await qqLyrics(synthetic) {
             qq.source = "QQ Music"
             results.append(qq)
+        }
+        if var kg = await kugouLyrics(synthetic) {
+            kg.source = "KuGou"
+            results.append(kg)
         }
         if var lib = await lrclib(synthetic) {
             lib.source = "LRCLIB"
@@ -994,6 +1010,131 @@ enum LyricsService {
         var request = URLRequest(url: url)
         request.setValue("https://y.qq.com/", forHTTPHeaderField: "Referer")
         return request
+    }
+
+    // MARK: - KuGou
+
+    /// KuGou's lyric web endpoints are open and keyless over HTTPS: search
+    /// returns candidates with an `id` + `accesskey`, and the download
+    /// endpoint answers `fmt=lrc` with base64 LRC (`fmt=krc` is KuGou's
+    /// encrypted karaoke format — never requested). No Referer games like
+    /// QQ; the shared session's real User-Agent suffices.
+    struct KuGouSearchResponse: Decodable {
+        struct Candidate: Decodable {
+            let id: String?
+            let accesskey: String?
+            let song: String?
+            let singer: String?
+            /// Track length in MILLISECONDS (QQ uses seconds) — same
+            /// duration-exact ranking, divided by 1000.
+            let duration: Int?
+        }
+        let candidates: [Candidate]?
+    }
+
+    struct KuGouLyricResponse: Decodable {
+        let content: String?
+    }
+
+    private static func kugouLyrics(_ track: MediaItem) async -> Lyrics? {
+        guard let (id, accesskey) = await kugouMatch(track) else { return nil }
+        guard var components = URLComponents(string: "https://lyrics.kugou.com/download") else {
+            return nil
+        }
+        components.queryItems = [
+            URLQueryItem(name: "ver", value: "1"),
+            URLQueryItem(name: "client", value: "pc"),
+            URLQueryItem(name: "id", value: id),
+            URLQueryItem(name: "accesskey", value: accesskey),
+            URLQueryItem(name: "fmt", value: "lrc"),
+            URLQueryItem(name: "charset", value: "utf8"),
+        ]
+        guard let url = components.url,
+              let (data, _) = try? await http.data(from: url),
+              let decoded = decode(KuGouLyricResponse.self, from: data),
+              let raw = decoded.content, !raw.isEmpty else {
+            return nil
+        }
+        // `fmt=lrc` answers base64. Sniff before decoding (same "[" rule
+        // as QQ) in case the endpoint ever returns plain text.
+        let text = raw.contains("[") ? raw : decodeBase64(raw) ?? raw
+        let parsed = parseLRC(text)
+        guard !parsed.lines.isEmpty else { return nil }
+        return parsed
+    }
+
+    /// Find KuGou's lyric (id, accesskey) for a track. Same discipline as
+    /// QQ: title must actually match (titleMatches gate against covers) and
+    /// one of the credited artists must perform it, then rank by title
+    /// exactness and duration closeness. KuGou's singer is a plain string
+    /// (not structured like QQ's), so matching is normalized-contains.
+    private static func kugouMatch(_ track: MediaItem) async -> (String, String)? {
+        let candidates = titleCandidates(track.title)
+        let title = candidates.first ?? track.title
+        let artists = artistCandidates(track.artistName)
+        for artist in artists {
+            guard var components = URLComponents(string: "https://lyrics.kugou.com/search") else {
+                return nil
+            }
+            var queryItems = [
+                URLQueryItem(name: "ver", value: "1"),
+                URLQueryItem(name: "man", value: "yes"),
+                URLQueryItem(name: "client", value: "pc"),
+                URLQueryItem(name: "keyword", value: "\(title) \(artist)".trimmingCharacters(in: .whitespaces)),
+                URLQueryItem(name: "hash", value: ""),
+            ]
+            if let duration = track.duration {
+                queryItems.append(URLQueryItem(name: "duration", value: String(Int((duration * 1000).rounded()))))
+            }
+            components.queryItems = queryItems
+            guard let url = components.url,
+                  let (data, _) = try? await http.data(from: url),
+                  let response = decode(KuGouSearchResponse.self, from: data),
+                  let entries = response.candidates, !entries.isEmpty else {
+                continue
+            }
+            let want = normalized(candidates.first ?? track.title)
+            let best = entries
+                .filter { $0.id != nil && $0.accesskey != nil
+                          && titleMatches($0.song, wanted: candidates)
+                          && kugouArtistMatches($0.singer, wanted: artists) }
+                .max {
+                    kugouRank($0, want: want, duration: track.duration)
+                        < kugouRank($1, want: want, duration: track.duration)
+                }
+            if let id = best?.id, let accesskey = best?.accesskey { return (id, accesskey) }
+        }
+        return nil
+    }
+
+    private static func kugouArtistMatches(_ singer: String?, wanted artists: [String]) -> Bool {
+        guard let singer else { return false }
+        let name = normalized(singer)
+        guard !name.isEmpty else { return false }
+        return artists.contains { artist in
+            let want = normalized(artist)
+            guard !want.isEmpty else { return false }
+            return name == want || (want.count >= 5 && name.contains(want))
+        }
+    }
+
+    private static func kugouRank(_ entry: KuGouSearchResponse.Candidate,
+                                  want: String,
+                                  duration: TimeInterval?) -> Double {
+        var score = 0.0
+        if let name = entry.song.map(normalized) {
+            if name == want {
+                score += 60
+            } else if name.hasPrefix(want) || want.hasPrefix(name) {
+                score += 30
+            }
+        }
+        if let duration, let millis = entry.duration {
+            score -= abs(Double(millis) / 1000 - duration)
+        } else {
+            score -= 5
+        }
+        return score
     }
 
     // MARK: - LRCLIB
@@ -1558,7 +1699,13 @@ enum LyricsService {
             for (index, claim) in claims where lines.indices.contains(index) {
                 lines[index].meaning = claim.meaning
             }
-            return Lyrics(lines: lines)
+            // Same sheet with annotations stamped on, not a new resolve:
+            // keep the winner's credit (dropping source flipped the pane
+            // header back to "Lyrics" the moment meanings landed).
+            var out = Lyrics(lines: lines)
+            out.source = lyrics.source
+            out.altSources = lyrics.altSources
+            return out
         }
 
         /// `nil` = no match. Containment wins outright (a fragment quoted

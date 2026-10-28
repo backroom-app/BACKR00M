@@ -7,18 +7,23 @@ private struct Fixture: Decodable {
         let title: String
         let durationSeconds: Int
         let discNumber: Int?
+        let artists: String?
+        let isExplicit: Bool?
     }
     let title: String
     let artists: String
     let metadata: String
+    let description: String?
     let tracks: [Track]
 
     var album: Album {
         Album(title: title, artists: artists, metadata: metadata,
               songs: tracks.map {
                   Song(number: $0.number, title: $0.title,
-                       durationSeconds: $0.durationSeconds, discNumber: $0.discNumber)
-              }, artworkURL: Bundle.main.url(forResource: "cover", withExtension: "jpg"))
+                       durationSeconds: $0.durationSeconds, discNumber: $0.discNumber,
+                       isExplicit: $0.isExplicit ?? false, artists: $0.artists)
+              }, description: description,
+              artworkURL: Bundle.main.url(forResource: "cover", withExtension: "jpg"))
     }
 }
 
