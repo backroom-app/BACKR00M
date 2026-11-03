@@ -1243,7 +1243,7 @@ final class PopupTransitionProgress: ObservableObject {
                 }
                 return
             }
-            normalizeContentViewBackground()
+            if !amrFrameworkTransition { normalizeContentViewBackground() }
             let modelFrame = contentView.frame
             let presented = contentView.layer.presentation()
             let presentedFrame = presented?.frame
@@ -1270,7 +1270,25 @@ final class PopupTransitionProgress: ObservableObject {
 
             var p = 1 - (minY - openMinY) / span
             p = max(0, min(1, p))
+            // Collapsed content is closed, wherever it sits. The docked strip
+            // MOVES when the bar minimizes/expands (tab bar scroll), which
+            // read as a fake opening against the calibrated closed Y and
+            // flagged `transitioning` — blanking the bar's title/artist for
+            // those frames (the minimize blink).
+            if (presentedFrame ?? modelFrame).height < 2 { p = 0 }
             let delta = p - previousP
+
+            // TEST 1e: read-only progress for the Now Playing view (drag bar, blur
+            // fade-in). The framework transition owns every visual; nothing else
+            // in this tick runs.
+            if amrFrameworkTransition {
+                let nowTransitioning = p > 0.015 && p < 0.985
+                if nowTransitioning && !transitioning { isDismissing = delta < 0 }
+                if nowTransitioning != transitioning { transitioning = nowTransitioning }
+                if abs(p - progress) > 0.0015 || (!nowTransitioning && progress != p) { progress = p }
+                previousP = p
+                return
+            }
 
             // ROUND 51: sticky dismiss-drag corners. Capture the state once
             // the finger has actually taken the sheet below half, and hold it
@@ -1849,6 +1867,8 @@ final class PopupTransitionProgress: ObservableObject {
     }
 
     private func beginMorph(opening: Bool, startP: CGFloat, startFrameOverride: CGRect? = nil) {
+        PopupTransitionProgress.shared.setCoverAnimated(opening)
+        PopupTransitionProgress.flog("CROSSFADE-DBG TICK beginMorph opening=\(opening) nativeArtActive=\(NativeMorphDriver.artActiveThisFlight)")
         // Native flight: when the animator owns THIS flight, the overlay
         // rides the framework animator — the tick overlay must not be created
         // or the two paths fight. Finger-driven flights stay fully tick
@@ -2278,7 +2298,32 @@ final class SharedGlassController {
         // rect, so glass and blur cannot drift apart by construction.
         let motion = min(max(openP, 0), 1)
         let shaped = motion
-        let radius = GlassMorph.radius(shaped: shaped)
+
+        // OPEN: ONE progress drives all four edges.
+        //
+        // Owner: "the music bar moves up to midpoint of screen and then it
+        // actually starts getting big — that's horrible" and "it needs to
+        // expand outward to hit all edges of screen at the same time with 4
+        // rounded corners".
+        //
+        // The cause was three different curves on one flight: the top edge rode
+        // the SHEET's own position 1:1, while the bottom and the width rode
+        // `1 - (1-p)^2` (ease-out quad). One linear input against two lagging
+        // quads means the rectangle TRANSLATES upward as a narrow slab for the
+        // first half and only widens once the quad catches up — exactly the
+        // "moves up first, then gets big" read.
+        //
+        // `p` is already the sheet's own spring (the framework animator carries
+        // dampingRatio 0.78 over the measured 0.45s), so using it unmodified for
+        // all four edges gives one spring-driven radial growth with nothing
+        // hand-shaped on top. At p=0 the box IS the capsule; at p=1 it IS the
+        // screen; every edge lands together by construction.
+        let openS = min(max(p, 0), 1)
+        // Radius on the same progress, so the four corners round in lockstep
+        // with the four edges instead of on their own golden-ratio curve.
+        let radius = dismissing
+            ? GlassMorph.radius(shaped: shaped)
+            : GlassMorph.radius(shaped: openS)
 
         // ROUND 50 (owner: "when dragging down/dismissing corners should be
         // rounded but they are square. opening should remain square.") The
@@ -2294,7 +2339,6 @@ final class SharedGlassController {
             strip.ln_amrSetGlassCornerRadius(dragPin ? 40 : (dismissing ? radius * lift : -1))
         }
 
-        let barBottom = top + capsuleFrame.height
         // Bottom: capsule bottom ⇄ screen bottom (opens downward as the
         // popover grows; contracts to the capsule as it shrinks).
         // ROUND 37 — THE BLUR NEVER LEAVES THE BOTTOM OF THE APP (owner): "the
@@ -2309,7 +2353,9 @@ final class SharedGlassController {
         // 1:1) win while the bottom lagged. Bottom now rides an ease-out quad
         // on p directly: fast off the line, parked before the top lands,
         // identical endpoints, no corner.
-        var bottom = dismissing ? screen.maxY : lerp(barBottom, screen.maxY, 1 - (1 - p) * (1 - p))
+        var bottom = dismissing
+            ? screen.maxY
+            : lerp(capsuleFrame.maxY, screen.maxY, openS)
         // Dismissal tail (owner-specified): the box OVERREACHES down past the
         // music bar and then springs back UP into it. Zero at both ends of the
         // tail, peaking mid-tail.
