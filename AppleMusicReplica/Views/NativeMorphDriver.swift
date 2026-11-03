@@ -32,6 +32,10 @@ import UIKit
 @MainActor
 @objc final class NativeMorphDriver: NSObject {
     private static var overlay: UIImageView?
+    /// The animated cover riding the flying art, so the static -> animated
+    /// crossfade is visible DURING the flight (the in-view cover is hidden under
+    /// the overlay until the landing, so fading it there happens out of sight).
+    private static var overlayVideo: FlightVideoView?
     /// When the current overlay went up. A flight overlay is young; a
     /// dismiss-cancel the seam never closed leaves its overlay behind
     /// with no owner — retireStaleOverlay collects those at open rest.
@@ -52,16 +56,28 @@ import UIKit
     /// tail in `finish(completed:)`; tap-OPENS must not dip. Defaults to
     /// open (no tail) so a finish without a begin can never dip.
     private static var glassWasOpening = true
-    /// The close-dip tail animator, if one is running. `resetNow` stops it
-    /// so a re-tap mid-dip hands a clean view to the new flight instead of
-    /// fighting it frame-by-frame.
-    private static var dipAnimator: UIViewPropertyAnimator?
+    /// The glass whose close-bounce spring may still be running after the
+    /// framework animator finishes. `resetNow` drops it so a re-tap mid-bounce
+    /// starts from the model (capsule) frame.
+    private static weak var bounceView: UIView?
+    /// When the close-bounce spring settles; `finish` holds `end()` until then.
+    private static var bounceEndsAt: CFTimeInterval = 0
+    /// Release velocity, normalized to the travel (0 for taps), from the seam.
+    private static var flightVelocity: CGFloat = 0
     private static var glassEndFrame: CGRect = .zero
     private static var glassEndRadius: CGFloat = 0
     private static var finishToken = 0
     /// The framework animator's duration, handed over by the ObjC seam so the
     /// close keyframe runs on the same clock as the sheet.
-    private static var flightDuration: CFTimeInterval = 0.55
+    ///
+    /// 0.45s is measured, not chosen: the owner's reference recording
+    /// (2026-10-28 22:23, Donda tap-open) shows the popover's leading edge
+    /// moving across frames 187..214 at 60fps = 0.450s exactly. This literal
+    /// is only the fallback for a direct call; the real value always arrives
+    /// from the framework via `setFlightDuration:` (the ObjC seam calls
+    /// `[hook setFlightDuration:animator.duration]`), carrying the same 0.45s
+    /// the sheet itself is built with in LNPopupController.mm.
+    private static var flightDuration: CFTimeInterval = 0.45
 
     /// True while a native-owned ART flight is in the air. The tick path
     /// stands down its overlay create/apply/contain writes only then.
@@ -103,8 +119,12 @@ import UIKit
 
     /// ObjC seam hands over the animator's duration before `begin` so the
     /// close keyframe and the sheet finish together.
+    @objc static func setFlightVelocity(_ velocity: CGFloat) {
+        flightVelocity = velocity.isFinite ? velocity : 0
+    }
+
     @objc static func setFlightDuration(_ duration: TimeInterval) {
-        flightDuration = duration > 0 ? duration : 0.55
+        flightDuration = duration > 0 ? duration : 0.45
     }
 
     /// Record the framework's per-flight ownership decision, taken at announce
@@ -120,12 +140,12 @@ import UIKit
     /// Place overlays at their START values. Called from the .mm seam just
     /// before the animator runs. No animation here — just the start state.
     @objc static func begin(opening: Bool, interactive: Bool) {
+        PopupTransitionProgress.shared.setCoverAnimated(opening)
         resetNow()
         glassWasOpening = opening
-        // Taps: native owns the glass. Drag releases (`interactive`): the
-        // tick keeps it, because the finger-exact shaping and settle live
-        // there and a spring would dip the glass below the bar.
-        let takesGlass = !interactive
+        // Every close (tap or swipe) is native: one spring, one value, the
+        // swipe only adds its velocity. Gesture cancels back to open stay tick.
+        let takesGlass = !interactive || !opening
         if takesGlass {
             beginGlass(opening: opening)
         }
@@ -144,6 +164,8 @@ import UIKit
         } else {
             artOwned = beginArtOverlay(opening: opening)
         }
+        PopupTransitionProgress.flog("CROSSFADE-DBG native begin opening=\(opening) interactive=\(interactive) artOwned=\(artOwned) overlay=\(overlay != nil) video=\(overlayVideo != nil) cancelOpen=\(PopupTransitionProgress.shared.cancelOpenFlight)")
+        beginZoom(opening: opening)
     }
 
     /// The ART overlay. Returns whether it went up. Position comes from the
@@ -342,6 +364,7 @@ import UIKit
             }
         }
         animateGlass()
+        animateZoom(opening: glassWasOpening)
     }
 
     /// Retire the flight. Completed flights bridge the tick-settle gap: the
@@ -352,27 +375,31 @@ import UIKit
     @objc static func finish(completed: Bool) {
         let ownedGlass = glassOwned
         let wasOpening = glassWasOpening
-        let dippedView = glassView
+        let closingGlass = glassView
         artOwned = false
         glassOwned = false
         glassView = nil
         glassEndFrame = .zero
         endFrame = .zero
+        // The zoom is a presentation-only layer animation on the content view
+        // (the model transform was never touched), so dropping it here restores
+        // the resting content instantly — no pose to unwind, no scaled view left
+        // behind if the flight is interrupted mid-zoom.
+        endZoom()
         if completed {
             // A native glass flight is retired HERE, by its owner: the tick's
             // band-boundary end is stood down while the flag is set, so
             // nothing else would ever remove the container (it would sit over
             // the bar as a detached rounded rect).
             if ownedGlass {
-                if !wasOpening, let view = dippedView, !view.frame.isEmpty {
-                    // TAP-CLOSE BOOMERANG. The framework animator lands the
-                    // glass exactly on the capsule — no overshoot, which is
-                    // the "stiff/set" collapse. The tick path's drag-release
-                    // settle instead dips past the bar and springs back with
-                    // the top edge pinned (Apple Music's boomerang); replay
-                    // that shape here, on this view, before handing off.
-                    // (Opens keep the plain landing: nothing dips upward.)
-                    closeDipTail(on: view, token: finishToken)
+                let wait = bounceEndsAt - CACurrentMediaTime()
+                if !wasOpening, closingGlass != nil, wait > 0 {
+                    // The close-bounce spring outlives the sheet's bounce-0
+                    // spring; hand off once it has settled on the capsule.
+                    let token = finishToken
+                    DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+                        if token == finishToken { SharedGlassController.shared.end() }
+                    }
                 } else {
                     SharedGlassController.shared.end()
                 }
@@ -449,11 +476,14 @@ import UIKit
 
     private static func resetNow() {
         finishToken &+= 1
-        // A re-tap mid-dip: stop the tail (it jumps to its end value, from
-        // which the new flight's animator interpolates — no frame jump) and
-        // let the new flight own the view.
-        dipAnimator?.stopAnimation(true)
-        dipAnimator = nil
+        // A re-tap mid-zoom: drop the layer animation before the new flight
+        // latches anything, so the two zooms never composite.
+        endZoom()
+        // A re-tap mid-bounce: drop the spring (the view snaps to its model,
+        // the capsule) and let the new flight own the view.
+        closeBounceKeys.forEach { bounceView?.layer.removeAnimation(forKey: $0) }
+        bounceView = nil
+        bounceEndsAt = 0
         overlay?.removeFromSuperview()
         overlay = nil
         shadowView?.removeFromSuperview()
@@ -465,45 +495,6 @@ import UIKit
         glassEndFrame = .zero
         artOwned = false
         glassOwned = false
-    }
-
-    /// Tap-close boomerang tail: top edge pinned at the capsule, bottom dips
-    /// past the bar and springs back, then the container hands off to the
-    /// real bar exactly as before. Two chained springs (down, then back)
-    /// rather than one: a single spring to the dipped frame would oscillate
-    /// around the DIP, not return to the capsule. Gated on `finishToken` so
-    /// a flight that started mid-dip still gets its own `end()`.
-    private static func closeDipTail(on view: UIView, token: Int) {
-        let rest = view.frame
-        let dip: CGFloat = 32
-        let dipped = CGRect(x: rest.minX, y: rest.minY,
-                            width: rest.width, height: rest.height + dip)
-        // The attack inherits arrival velocity (Apple/Leo pattern:
-        // LNPopupController drives its sheet with UISpringTimingParameters,
-        // damping 0.87 on gesture releases — overshoot falls out of the
-        // physics, not out of placed keyframes). `closeDipVelocity` is in
-        // animation-distances per second; bigger = harder throw past the bar.
-        let downParams = UISpringTimingParameters(
-            dampingRatio: 0.65,
-            initialVelocity: CGVector(dx: 0, dy: GlassMorph.closeDipVelocity))
-        let down = UIViewPropertyAnimator(duration: 0.22, timingParameters: downParams)
-        down.addAnimations {
-            view.frame = dipped
-        }
-        down.addCompletion { position in
-            guard position == .end else { return }
-            let back = UIViewPropertyAnimator(duration: 0.34, dampingRatio: 0.55) {
-                view.frame = rest
-            }
-            back.addCompletion { _ in
-                dipAnimator = nil
-                if token == finishToken { SharedGlassController.shared.end() }
-            }
-            dipAnimator = back
-            back.startAnimation()
-        }
-        dipAnimator = down
-        down.startAnimation()
     }
 
     // MARK: - Glass (same seam, same clock; taps only)
