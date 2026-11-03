@@ -202,7 +202,9 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 			{
 				_contentViewTransitionView = [_LNPopupTransitionView transitionViewWithSourceView:popupContentView.contentView];
 				_contentViewTransitionView.matchesAlpha = NO;
-				_contentViewTransitionView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleBottomMargin;
+				// AMR TEST 1c: Apple's Now Playing UI is UNSCALED and rides the box's top-left
+				// corner (left and up). Vanilla stretched it with the box width (straight up).
+				_contentViewTransitionView.autoresizingMask = UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleBottomMargin;
 				
 				_contentTransitionEffectView = [UIVisualEffectView new];
 				_contentTransitionEffectView.frame = popupContentView.frame;
