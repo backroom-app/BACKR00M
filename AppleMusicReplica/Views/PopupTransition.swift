@@ -65,6 +65,12 @@ nonisolated(unsafe) var amrFlightActive = false
 /// judged in isolation again.
 nonisolated(unsafe) var amrGlassOnlyDebug = false
 
+/// TEST 1 (NP-OPEN-HANDOFF.md, 2026-11-02): run LNPopup's built-in iOS 26 content
+/// transition and stand ALL of our flight machinery down (progress driver never
+/// attached, NativeMorphDriver disabled, NP-side choreography neutral). Flip to
+/// false to get the old custom flight back unchanged.
+nonisolated(unsafe) let amrFrameworkTransition = true
+
 /// Shared glass-morph geometry — ONE source of truth for the corner radius
 /// (round 12: "corner radius adjustment is still buggy … sharp corners need
 /// to be removed entirely"). The glass pane AND the background blur both
@@ -238,11 +244,6 @@ enum GlassMorph {
     /// the box never goes past final position at all; the STRETCH below does
     /// all the visible work. The bar keeps its own tiny kick (`barThrow`).
     static let dismissThrow: CGFloat = 0
-    /// Arrival velocity for the native tap-close dip tail
-    /// (`NativeMorphDriver.closeDipTail`), in animation-distances per second
-    /// — bigger throws harder past the bar. The sheet's own release runs
-    /// damping 0.87 (the Apple/Leo value); the glass tail is snappier.
-    static let closeDipVelocity: CGFloat = 3.0
 
     /// The bar rides the glass (owner 129: "the music bar UI doesn't move with
     /// glass"). A fixed-point envelope kept disconnecting the two surfaces
