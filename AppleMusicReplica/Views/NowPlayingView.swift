@@ -495,18 +495,34 @@ struct NowPlayingView: View {
             // FIX(bar-push): matches the 1.8pt shave above the volume row.
             // FIX(np-gap2): measured volume->bottom centre gap 54.0 vs 43.85
             // official -> -10.15 here (was 23.37, already incl. 1.8 bar-push shave).
-            .padding(.top, compact ? 8 : 13.22)
+            .padding(.top, compact ? 8 : 21.05)
             .padding(.bottom, compact ? 0 : 56.67) // trace bottom row ends 2362px; screen 2532px
     }
 
     /// Drag grabber, split out of `body` (solver timeout). Always visible,
     /// including the queue state — hiding it left the queue with no grabber.
+    private var dragBarOpacity: CGFloat {
+        let p = transition.progress
+        guard transition.isDismissing else { return max(0, min(1, (p - 0.5) / 0.5)) }
+        if transition.interactiveDragActive { return 1 }
+        return max(0, min(1, p / dragBarReleaseP))
+    }
+
     private var dragBar: some View {
         RoundedRectangle(cornerRadius: 2.5)
-            .fill(.white.opacity(0.8))
-            .frame(width: 60, height: 5)
-            .padding(.top, 53)
-            .opacity(Double(max(0, min(1, (transition.progress - 0.5) / 0.5))))
+            .fill(.white.opacity(0.28))
+            .frame(width: 60, height: 4)
+            .blendMode(.plusLighter)
+            .padding(.top, 54)
+            // Open: hidden until halfway. Dismiss: solid while the finger is down, then
+            // fades over the remaining travel after release (owner).
+            .opacity(Double(dragBarOpacity))
+            .onChange(of: transition.interactiveDragActive) { _, down in
+                if !down, transition.isDismissing { dragBarReleaseP = max(transition.progress, 0.001) }
+            }
+            .onChange(of: transition.transitioning) { _, inFlight in
+                if inFlight { dragBarReleaseP = 1 }
+            }
     }
 
     /// Now Playing art slot (video / cover / neutral placeholder), split
