@@ -12,12 +12,169 @@
 #import <objc/runtime.h>
 #import "LNPopupContentView+Private.h"
 #import "LNPopupControllerImpl.h"
+#import "_AMRFlightCoverHook.h"
 
 static const void* _LNPopupOpenCloseTransitionViewKey = &_LNPopupOpenCloseTransitionViewKey;
+
+// AMR TEST 1 (2026-11-02): per-frame geometry log of the framework content
+// transition, so it can be compared with the owner's trace of Apple's. Window
+// points, presentation layers, one line per display frame, appended to
+// Documents/amr-tx.log (pull with devicectl). Debug instrumentation only.
+static void AMRTxWrite(NSString* line)
+{
+	NSString* dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+	NSString* path = [dir stringByAppendingPathComponent:@"amr-tx.log"];
+	NSData* data = [[line stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding];
+	NSFileHandle* h = [NSFileHandle fileHandleForWritingAtPath:path];
+	if(h == nil) { [data writeToFile:path atomically:YES]; return; }
+	[h seekToEndOfFile];
+	[h writeData:data];
+	[h closeFile];
+}
+
+static NSString* AMRTxRect(CGRect r)
+{
+	if(CGRectIsNull(r)) { return @"-"; }
+	return [NSString stringWithFormat:@"%.2f,%.2f,%.2f,%.2f", r.origin.x, r.origin.y, r.size.width, r.size.height];
+}
+
+static CGRect AMRTxFrame(UIView* v)
+{
+	if(v == nil || v.window == nil) { return CGRectNull; }
+	CALayer* l = v.layer.presentationLayer ?: v.layer;
+	return [l convertRect:l.bounds toLayer:v.window.layer];
+}
+
+static CGFloat AMRTxAlpha(UIView* v)
+{
+	if(v == nil) { return -1; }
+	CALayer* l = v.layer.presentationLayer ?: v.layer;
+	return l.opacity;
+}
+
+// Corner radius as animated: LNPopup drives the layer's private per-corner
+// "cornerRadii" (4 x CGSize); fall back to cornerRadius. Debug only.
+static CGFloat AMRTxRadius(CALayer* l)
+{
+	if(l == nil) { return -1; }
+	id v = nil;
+	@try { v = [l valueForKey:@"cornerRadii"]; } @catch(NSException* e) { v = nil; }
+	if([v isKindOfClass:NSValue.class])
+	{
+		CGSize a[4] = {};
+		[(NSValue*)v getValue:a size:sizeof(a)];
+		return MIN(MIN(a[0].width, a[1].width), MIN(a[2].width, a[3].width));
+	}
+	return l.cornerRadius;
+}
+
+@interface _AMRTxLog : NSObject
+@property (nonatomic, weak) _LNPopupTransitionAnimator* owner;
+@property (nonatomic, strong) CADisplayLink* link;
+@property (nonatomic) CFTimeInterval t0;
+@end
+
+@implementation _AMRTxLog
+- (void)tick:(CADisplayLink*)link
+{
+	_LNPopupTransitionAnimator* o = self.owner;
+	if(o == nil) { [link invalidate]; return; }
+	UIView* fx = o.contentTransitionEffectView;
+	CALayer* fxl = fx.layer.presentationLayer ?: fx.layer;
+	if(o.amrFullBleed)
+	{
+		// Real-UI visibility during a full-bleed flight (why doesn't it show?).
+		LNPopupContentView* pcv = o.popupContentView;
+		UIView* cv = pcv.contentView;
+		UIView* host = pcv.currentPopupContentViewController.view;
+		CALayer* hp = host.layer.presentationLayer ?: host.layer;
+		NSArray* subs = pcv.superview.subviews;
+		AMRTxWrite([NSString stringWithFormat:@"TXUI t=%.4f pcv hid=%d a=%.2f op=%.2f mask=%d clip=%d | cv hid=%d lhid=%d a=%.2f op=%.2f mask=%d | host hid=%d a=%.2f op=%.2f mask=%d frame=%@ win=%@ | z pcv=%lu wrap=%lu of %lu | copy hid=%d",
+			CACurrentMediaTime() - self.t0,
+			pcv.hidden, pcv.alpha, (pcv.layer.presentationLayer ?: pcv.layer).opacity, pcv.layer.mask != nil, pcv.layer.masksToBounds,
+			cv.hidden, cv.layer.hidden, cv.alpha, (cv.layer.presentationLayer ?: cv.layer).opacity, cv.layer.mask != nil,
+			host.hidden, host.alpha, hp.opacity, host.layer.mask != nil, AMRTxRect(hp.frame), AMRTxRect(AMRTxFrame(host)),
+			(unsigned long)[subs indexOfObject:pcv], (unsigned long)[subs indexOfObject:o.contentTransitionWrapperView], (unsigned long)subs.count,
+			o.contentViewTransitionView.hidden]);
+	}
+	AMRTxWrite([NSString stringWithFormat:@"TX t=%.4f box=%@ r=%.2f art=%@ a=%.2f xfade=%.2f barc=%@ a=%.2f npc=%.2f sheet=%@ bar=%@ a=%.2f portal=%@",
+				CACurrentMediaTime() - self.t0,
+				AMRTxRect(AMRTxFrame(o.contentTransitionWrapperView)), fx ? AMRTxRadius(fxl) : -1,
+				AMRTxRect(AMRTxFrame(o.transitionView)), AMRTxAlpha(o.transitionView), AMRTxAlpha(o.crossfadeView),
+				AMRTxRect(AMRTxFrame(o.popupBarTransitionView)), AMRTxAlpha(o.popupBarTransitionView),
+				AMRTxAlpha(o.contentViewTransitionView),
+				AMRTxRect(AMRTxFrame(o.popupContentView)),
+				AMRTxRect(AMRTxFrame(o.popupBar)), AMRTxAlpha(o.popupBar),
+				[o.transitionView respondsToSelector:@selector(amrPortalInfo)] ? [(id)o.transitionView amrPortalInfo] : @"-"]);
+}
+@end
+
+// AMR: Apple's Now Playing turns allowsDisplayCompositing OFF on the backdrop renderer's Metal layer
+// (MediaCoreUI 0x2e0d68); the SwiftUI wrapper we host turns it ON. On, the layer can go straight to the
+// display and is drawn darker than its own mirror: measured, the blur was ~10 levels brighter in flight
+// than at rest, so every see-through control over it "changed transparency" on landing.
+static void AMRDisableDisplayCompositing(CALayer* layer)
+{
+	if([layer isKindOfClass:NSClassFromString(@"CAMetalLayer")])
+	{
+		@try { [layer setValue:@NO forKey:@"allowsDisplayCompositing"]; } @catch(NSException* e) {}
+	}
+	for(CALayer* sub in layer.sublayers) { AMRDisableDisplayCompositing(sub); }
+}
 
 @implementation _LNPopupTransitionAnimator
 {
 	CGFloat _alphaBefore;
+	_AMRTxLog* _amrTxLog;
+	NSTimeInterval _amrFlightDuration;
+	id _amrPump;
+	BOOL _amrFullBleed;
+	CGRect _amrArtTarget;
+	BOOL _amrEndedOpen;
+}
+
+- (BOOL)amrFullBleed { return _amrFullBleed; }
+- (CGRect)amrArtTarget { return _amrArtTarget; }
+
+- (NSTimeInterval)amrFlightDuration
+{
+	return _amrFlightDuration;
+}
+
+// AMR TEST 1k (owner): the art shadow moves WITH the art for the whole flight instead of
+// popping in when the open lands. Same values as the in-view SwiftUI shadow (black, radius 30,
+// y 10; 0.4 playing / 0.2 paused — told apart by the art slot size, 342 vs 249pt). Quick fade
+// in over the first 15% of an open and out over the last 15% of a close, so it never sits on
+// the music bar.
+- (void)amrRunArtShadowOpening:(BOOL)opening
+{
+	_LNPopupTransitionView* tv = self.transitionView;
+	if(tv == nil || _amrFullBleed) { return; }   // the full-screen background casts no art shadow
+	CGRect art = opening ? self.targetFrame : self.sourceFrame;
+	// Same rule as the in-view shadow (isPlaying ? 0.4 : 0.2), read from the player itself.
+	id<AMRFlightCoverHook> amrState = _AMRFlightCover();
+	BOOL playing = [amrState respondsToSelector:@selector(isPlayingNow)] ? [amrState isPlayingNow] : art.size.width > 300;
+	float s = playing ? 0.4f : 0.1f;
+	NSShadow* sh = [NSShadow new];
+	// The view re-derives shadowOpacity from the colour alpha on every trait change (e.g. when
+	// it joins the window), so the alpha must BE the strength — alpha 1 flashed 100% at the end.
+	sh.shadowColor = [UIColor colorWithWhite:0 alpha:s];
+	// The in-view shadow sits UNDER the art's play-zoom, so while playing its radius and offset
+	// are scaled by the zoom too (30 -> 41, 10 -> 13.7), not just the box.
+	CGFloat z = art.size.width > 300 ? 342.0 / 249.33 : 1.0;
+	// Paused is Apple's tight shadow, not a weaker copy of the playing one (see NowPlayingView).
+	sh.shadowBlurRadius = playing ? 30 * z : 6;
+	sh.shadowOffset = CGSizeMake(0, playing ? 10 * z : 5);
+	tv.shadow = sh;
+	NSTimeInterval d = _amrFlightDuration > 0 && isfinite(_amrFlightDuration) ? _amrFlightDuration : 0.5;
+	CAKeyframeAnimation* a = [CAKeyframeAnimation animationWithKeyPath:@"shadowOpacity"];
+	a.values = opening ? @[@0, @(s), @(s)] : @[@(s), @(s), @0];
+	a.keyTimes = opening ? @[@0, @0.15, @1] : @[@0, @0.85, @1];
+	a.duration = d;
+	a.fillMode = kCAFillModeForwards;
+	a.removedOnCompletion = NO;   // hold the end value until the view is removed
+	tv.layer.shadowOpacity = opening ? s : 0;
+	[tv.layer addAnimation:a forKey:@"amr.artShadow"];
 }
 
 - (instancetype)initWithTransitionView:(_LNPopupTransitionView *)transitionView userView:(UIView *)view popupBar:(LNPopupBar *)popupBar popupContentView:(LNPopupContentView *)popupContentView effectiveInteractionStyle:(LNPopupInteractionStyle)interactionStyle allowContentTransition:(BOOL)allowContentTransition
@@ -253,6 +410,31 @@ static const void* _LNPopupOpenCloseTransitionViewKey = &_LNPopupOpenCloseTransi
 		
 		[self completeTransition];
 	}];
+	
+	// DEBUG freeze test (AMR_FREEZEOPEN): hold a full-bleed open at 97% for 6s, then land.
+	if(_amrFullBleed && self.targetState == LNPopupPresentationStateOpen && NSProcessInfo.processInfo.environment[@"AMR_FREEZEOPEN"] != nil)
+	{
+		dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.05 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+			[animator pauseAnimation];
+			animator.fractionComplete = 0.97;
+			AMRTxWrite(@"TX FREEZE at 0.97");
+			dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(6.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+				AMRTxWrite(@"TX UNFREEZE");
+				[animator startAnimation];
+			});
+		});
+	}
+	_amrTxLog = [_AMRTxLog new];
+	_amrTxLog.owner = self;
+	_amrTxLog.t0 = CACurrentMediaTime();
+	AMRTxWrite([NSString stringWithFormat:@"TX begin %@ content=%d duration=%.3f wall=%.4f srcBox=%@ dstBox=%@ srcArt=%@ dstArt=%@ srcR=%.2f",
+				self.targetState == LNPopupPresentationStateOpen ? @"OPEN" : @"CLOSE", (int)_wantsContentTransition, animator.duration, _amrTxLog.t0,
+				AMRTxRect(self.sourceContentFrame), AMRTxRect(self.targetContentFrame), AMRTxRect(self.sourceFrame), AMRTxRect(self.targetFrame),
+				self.sourceContentCornerRadius.leftTop.width]);
+	_amrTxLog.link = [CADisplayLink displayLinkWithTarget:_amrTxLog selector:@selector(tick:)];
+	if(@available(iOS 15.0, *)) { _amrTxLog.link.preferredFrameRateRange = CAFrameRateRangeMake(60, 120, 120); }
+	[_amrTxLog.link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+	[_amrTxLog tick:_amrTxLog.link];
 }
 
 - (CGRect)sourceFrame
