@@ -212,6 +212,13 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 				_contentViewTransitionView.frame = self.popupContentView.currentPopupContentViewController.view.bounds;
 				_contentTransitionEffectView.clipsToBounds = YES;
 				_contentTransitionEffectView.layer.cornerCurve = kCACornerCurveCircular;
+				// AMR TEST 1c/1d: on OPEN Apple's box is BLACK and the Now Playing content (blur
+				// included) fades in over it. On CLOSE keep vanilla: the box must land INTO the
+				// bar's glass (owner: with black, the glass only appeared after it ended).
+				if(self.targetState == LNPopupPresentationStateOpen)
+				{
+					_contentTransitionEffectView.backgroundColor = UIColor.blackColor;
+				}
 				
 				_popupBarTransitionView = [_LNPopupTransitionView transitionViewWithSourceView:popupBar.contentView];
 				_popupBarTransitionView.matchesAlpha = NO;
