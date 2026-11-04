@@ -68,6 +68,11 @@ targets:
         PRODUCT_NAME: AppleMusicReplica
         INFOPLIST_KEY_CFBundleDisplayName: Replica
         SWIFT_OBJC_BRIDGING_HEADER: AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h
+        # Apple's own Now Playing backdrop (private MediaCoreUI.BackdropView), declared by
+        # the interface-only stub in Stubs/ and WEAK-linked: if the OS lacks it the app
+        # still launches and AnimatedArtworkBackground falls back to the Metal replica.
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Stubs
+        OTHER_LDFLAGS: [-weak_framework, MediaCoreUI]
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Info.plist
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
