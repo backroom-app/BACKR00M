@@ -596,6 +596,10 @@ final class PlaybackCoordinator: ObservableObject {
     /// them to AVFoundation as they arrive. Everything else — local files,
     /// Audius' whole-song streams, the artist-grid links — is played as-is.
     private func makePlayerItem(for url: URL) -> AVPlayerItem {
+        if let asset = preloaded.values.first(where: { $0.url == url })?.asset {
+            NSLog("[AMR][preload] USED loaded asset %@", url.lastPathComponent)
+            return AVPlayerItem(asset: asset)
+        }
         guard let local = StreamAssetLoader.localURL(for: url) else {
             return AVPlayerItem(url: url)
         }
