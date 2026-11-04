@@ -1077,6 +1077,7 @@ struct NowPlayingView: View {
             // The player advanced (art swipe, bar paging, transport button,
             // or auto-next): animate the OLD text out and the NEW text in.
             guard newKey != shownTextKey else { return }
+            amrCoverLog("SKIP NP landed commitInFlight=\(commitInFlight)")
             // Commit landing: the pose already parked the preview card at
             // center — snap the base to the REAL track instantly (no
             // crossfade back) and drop the pose. When the preview was right
@@ -1084,15 +1085,19 @@ struct NowPlayingView: View {
             if commitInFlight {
                 shownTitle = song.title
                 shownArtists = artists
-                commitInFlight = false
                 commitPreview = nil
                 skipGate.dragging = false
                 skipGate.dragDirection = nil
                 skipGate.lastArmedDirection = nil
                 skipGate.commitToken = 0
-                skipGate.dragX = 0
                 oldSlide = 0
                 newSlide = 0
+                // dragX = 0 fires the $dragX handler synchronously; with
+                // commitInFlight still true its guard skips the "released
+                // early" spring-back, which otherwise slid the landed title in
+                // from the opposite side. Clear the flag only afterwards.
+                skipGate.dragX = 0
+                commitInFlight = false
                 return
             }
             performTextSwap()
@@ -1308,11 +1313,13 @@ private struct ProgressBarView: View {
             Rectangle()
                 .fill(expanded ? .white : .white.opacity(0.65))
                 .frame(
-                    width: 40 + min(max(w * progress, 0), w) + barFillOverhang,
+                    // The overhang fades to 0 with the fill: at 0:00 / 0% a full
+                    // 1.5pt of it stuck out past the track start as a sliver.
+                    width: 40 + min(max(w * progress, 0), w) + min(barFillOverhang, max(w * progress, 0)),
                     height: h + barFillOverhang * 2
                 )
                 .offset(x: -40)
-        }
+            }
         // FIX(bar-push): the layout slot is ALWAYS the expanded size — the
         // capsule grows visually inside it in ALL directions (symmetric
         // around a fixed center, exactly like the trace: collapsed 7pt
