@@ -765,6 +765,7 @@ final class PlaybackCoordinator: ObservableObject {
     /// AVPlayer's own 0...1 attenuation.
     func setVolume(_ newValue: Float) {
         let value = min(max(newValue, 0), 1)
+        lastUserVolumeAt = Date()
         volume = value
         if SystemVolume.isAvailable {
             avPlayer?.volume = 1
