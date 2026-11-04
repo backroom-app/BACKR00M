@@ -2372,7 +2372,12 @@ final class SharedGlassController {
         // "grabs onto it, stretches even more forward" half of the owner's
         // description.
         var overreach: CGFloat = 0
-        var topEdge = top
+        // OPEN: the top edge grows from the capsule's top to the screen's top on
+        // the SAME progress as the bottom and the sides, so all four edges are
+        // reached simultaneously. It used to ride the sheet's position 1:1
+        // (`var topEdge = top`) against lagging quads for width and bottom,
+        // which is the translation-then-growth the owner described.
+        var topEdge = dismissing ? top : lerp(capsuleFrame.minY, screen.minY, openS)
         var stretch: CGFloat = 0
         if dismissing {
             // The collapse onto the capsule (see `GlassMorph.landing`): the top
@@ -2420,10 +2425,12 @@ final class SharedGlassController {
         } else {
             // ROUND 45 (owner: open reads as the glass following the bar).
             // The phi curve kept the box bar-narrow through mid-flight, so it
-            // tracked the dock instead of becoming the sheet. Width now opens
-            // on the same ease-out quad as the bottom: early and decisive,
-            // capsule only at the very start. Dismiss side untouched.
-            widthShapedRaw = 1 - (1 - p) * (1 - p)
+            // tracked the dock instead of becoming the sheet.
+            //
+            // Now the SAME progress as the top edge and the bottom: the sides
+            // open in lockstep with the vertical growth, so the box expands
+            // outward from the capsule rather than translating up as a slab.
+            widthShapedRaw = openS
         }
         // ROUND 38 — THE LATCH IS A MINIMUM, NOT A MAXIMUM.
         //
@@ -3411,7 +3418,12 @@ struct ChoreographedBackdrop: View {
                 artworkURL: artworkURL,
                 fallbackName: fallbackName,
                 audioFileURL: audioFileURL,
-                isPlaying: isPlaying)
+                isPlaying: isPlaying,
+                // The renderer is built on the first frame the popup is NOT
+                // shut: the backdrop is invisible below half-open anyway, so
+                // nothing is lost, and a cold launch no longer pays ~5s of
+                // Metal shader compilation before the Library responds.
+                isActive: amrFrameworkTransition || transition.progress > 0 || transition.transitioning)
                 // Round 7: +2pt framing contained the blur INSIDE the glass pane
                 // (the glass mask clipped its edges). The blur must sit behind the
                 // glass, not inside it (owner spec: "not masked inside the glass")
@@ -3435,7 +3447,12 @@ struct ChoreographedBackdrop: View {
             // The old single p² collapsed in the first third of a dismissal
             // and then held 0 — it read as "the blur never fades, it just
             // leaves".
-            .opacity(amrGlassOnlyDebug
+            // TEST 1f: blur opacity = open progress. The framework portal also fades the
+            // content in with progress, so the visible fill is ~u^2 — fitted to Apple's
+            // recording (fill/final 0.13 @u.34, 0.22 @u.46, 0.40 @u.67; NP-OPEN-HANDOFF §8).
+            // TEST 1j: the fade moved into LNPopup's animator (content portal alpha = u^2 keyframes);
+            // driving it from SwiftUI lagged the fast open and showed extra black.
+            .opacity(amrFrameworkTransition ? 1 : amrGlassOnlyDebug
                      ? 0.0001
                      : max(0.0001,
                            transition.isDismissing
@@ -3691,3 +3708,4 @@ final class TransitionFrameCapture {
         return renderer(b.size).image { _ in win.drawHierarchy(in: b, afterScreenUpdates: false) }
     }
 }
+
