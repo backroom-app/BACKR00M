@@ -300,11 +300,16 @@ struct ContentView: View {
                         return
                     }
                     NSLog("[AMR-VERIFY] album=\(pick?.title ?? "?") track=\(t.title) needle=\(needle ?? "<first>")")
-                    player.setVolume(0)
+                    player.setVolume(Float(UserDefaults.standard.double(forKey: "AMR-volume"))) // default 0 = muted
                     Task { try? await player.play(t) }
                 }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 await MainActor.run { if player.currentTrack != nil { isPopupOpen = true } }
+                // `-AMR-resume YES`: make sure playback is RUNNING (volume stays whatever -AMR-volume says, default 0).
+                if UserDefaults.standard.bool(forKey: "AMR-resume") {
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    await MainActor.run { if !player.isPlaying { player.togglePlayPause() }; NSLog("[AMR-RESUME] isPlaying=\(player.isPlaying)") }
+                }
             }
             // ROUND 47 autonomous-probe hook: `-AMR-cycle` runs a full
             // open→dismiss→open→dismiss→open cycle (muted) so the transition
