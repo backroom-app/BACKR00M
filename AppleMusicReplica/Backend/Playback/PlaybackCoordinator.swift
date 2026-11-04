@@ -987,6 +987,7 @@ final class PlaybackCoordinator: ObservableObject {
     /// same peek, so the card, the handoff, and the track always agree —
     /// nothing is ever drawn twice from a fresh random.
     private func ensureShuffleNext() {
+        defer { schedulePreload() }
         if !isShuffled { shuffleNext = nil; return }
         if validatedShuffleNext() != nil { return }
         shuffleNext = nil
