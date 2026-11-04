@@ -152,40 +152,48 @@ struct ContentView: View {
                         Task { try? await player.play(item) }
                     }
                 )
-                // TOP RESTING BAR (user spec): now framework-true — the REAL
-                // popup bar parks just above the screen top while the popup
-                // is open (_frameForOpenPopupBar) at 0 opacity (chrome driver
-                // hides it at rest-open), which IS the "rests at the top of
-                // the view" destination. The hand-rolled TopRestingBar
-                // duplicate collapsed into the real bar at a different spot
-                // (device round-5) and is removed.
-                //
-                // THE GRAY SHEET (device round-4 root cause): this used to
-                // paint the content backing solid `Palette.controlBackground`
-                // — an opaque layer UNDER the entire choreography that never
-                // faded, masked the liquid glass, and made the backdrop's
-                // fade read as dead. nil = translucent backing (the
-                // framework's own documented path); the framework's
-                // systemBackground effect view is hidden by the driver.
-                .popupContentBackgroundColor(nil)
-                .popupItems(selection: queueTrackID) {
-                    player.queue.indices.map { popupItem(at: $0) }
-                }
-                // Keep the bar's thin progress line live off the clock alone:
-                // the 5 Hz rebuild of this whole tree (and every popup item)
-                // is exactly what made the app feel heavy while music played.
-                .background(PopupBarProgressSink(clock: player.clock,
-                                                 duration: player.duration))
             } else {
                 Color.black
             }
         }
+        // Applied to the Group, NOT inside the `if` above: the bar's items
+        // (title, subtitle, art) must exist from launch. Inside the branch they
+        // only appeared after the first open, so a restored session showed an
+        // empty bar until Now Playing had been opened and dismissed once.
+        // TOP RESTING BAR (user spec): now framework-true — the REAL
+        // popup bar parks just above the screen top while the popup
+        // is open (_frameForOpenPopupBar) at 0 opacity (chrome driver
+        // hides it at rest-open), which IS the "rests at the top of
+        // the view" destination. The hand-rolled TopRestingBar
+        // duplicate collapsed into the real bar at a different spot
+        // (device round-5) and is removed.
+        //
+        // THE GRAY SHEET (device round-4 root cause): this used to
+        // paint the content backing solid `Palette.controlBackground`
+        // — an opaque layer UNDER the entire choreography that never
+        // faded, masked the liquid glass, and made the backdrop's
+        // fade read as dead. nil = translucent backing (the
+        // framework's own documented path); the framework's
+        // systemBackground effect view is hidden by the driver.
+        .popupContentBackgroundColor(nil)
+        .popupItems(selection: queueTrackID) {
+            player.queue.indices.map { popupItem(at: $0) }
+        }
+        // Keep the bar's thin progress line live off the clock alone:
+        // the 5 Hz rebuild of this whole tree (and every popup item)
+        // is exactly what made the app feel heavy while music played.
+        .background(PopupBarProgressSink(clock: player.clock,
+                                         duration: player.duration))
     }
 
     var body: some View {
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
-        TabView(selection: $selection) {
+        TabView(selection: Binding(get: { selection }, set: { tapped in
+            // Re-tap of the tab you're on: Search focuses its field.
+            if tapped == selection, tapped == .search { searchFieldActive = true }
+            selection = tapped
+        })) {
             Tab("Home", systemImage: "house", value: AppTab.home) {
                 HomeExploreView()
             }
@@ -417,7 +425,7 @@ struct ContentView: View {
         .popupCloseButtonStyle(.none) // no red X in Now Playing
         // framework haptics: fires once at the start of open (soft) — left/right
         // item paging keeps its own haptic via allowHapticFeedbackGenerationOnItemPaging
-        .popupHapticFeedbackEnabled(true)
+        .popupHapticFeedbackEnabled(false)   // owner: no haptic on tap-open
         // Formal minimization into the tab bar (scroll-down): without this
         // the bar never docks — it just sits there while the tab bar
         // collapses around it. Defaults true, but explicit beats sorry.
@@ -438,28 +446,34 @@ struct ContentView: View {
             // it off, both paths run the framework's classic translate of
             // the content view, and the owner's choreography rides that one
             // shared motion (tap ≡ swipe, invariant 1).
-            contentView.allowsContentTransition = false
+            contentView.allowsContentTransition = amrFrameworkTransition
             // ONE shared progress drives the whole choreography (blur ease,
             // art morph, bar-content blanking). Attached while closed so the
             // observer learns the bar-state frame.
+            // TEST 1e: attached for read-only progress (drag bar, blur fade); with
+            // amrFrameworkTransition the tick publishes progress and does nothing else.
             PopupTransitionProgress.shared.attach(contentView: contentView)
-            PopupTransitionProgress.shared.barArtProvider = {
-                // ContentView is a struct — plain capture (a copy) reads the
-                // live @State backing; no weak applies.
-                guard let bar = minimizationWatch.currentBar else { return nil }
-                // GEOMETRY from the bar's real image view (public API), in
-                // window coordinates. The driver only calls this while the
-                // popup is QUIESCENT and sanity-checks the frame — v1's
-                // mid-relayout y=-20 capture is impossible now.
-                let iv = bar.imageView
-                let frame = iv.convert(iv.bounds, to: nil)
-                return (frame, barArt)
-            }
-            // The BAR view itself, for the chrome choreography: mid-flight
-            // the bar hides (it sits above the blur in the framework's
-            // z-order) and reappears at ¼ dismissal per the spec.
-            PopupTransitionProgress.shared.barViewProvider = {
-                minimizationWatch.currentBar
+            // Rounded top corners while dragging down (screen radius; invisible at rest).
+            if amrFrameworkTransition { contentView.ln_amrSetGlassCornerRadius(-2) }
+            if !amrFrameworkTransition {
+                PopupTransitionProgress.shared.barArtProvider = {
+                    // ContentView is a struct — plain capture (a copy) reads the
+                    // live @State backing; no weak applies.
+                    guard let bar = minimizationWatch.currentBar else { return nil }
+                    // GEOMETRY from the bar's real image view (public API), in
+                    // window coordinates. The driver only calls this while the
+                    // popup is QUIESCENT and sanity-checks the frame — v1's
+                    // mid-relayout y=-20 capture is impossible now.
+                    let iv = bar.imageView
+                    let frame = iv.convert(iv.bounds, to: nil)
+                    return (frame, barArt)
+                }
+                // The BAR view itself, for the chrome choreography: mid-flight
+                // the bar hides (it sits above the blur in the framework's
+                // z-order) and reappears at ¼ dismissal per the spec.
+                PopupTransitionProgress.shared.barViewProvider = {
+                    minimizationWatch.currentBar
+                }
             }
         }
         // ANIMATION SPEC: the morph carries FULL-RESOLUTION artwork — the
@@ -475,17 +489,59 @@ struct ContentView: View {
                 await ArtworkCache.shared.remember(url, pixels: ArtworkCache.pixels(for: 249.33))
             }
         }
+        // Before Now Playing is mounted nothing publishes the morph's end size,
+        // so the FIRST open flew to the traced paused box (249pt) even while the
+        // art is zoomed to 342pt. Publish it from here until the view exists and
+        // takes over (portrait only; landscape keeps the view's own correction).
+        .onChange(of: player.currentTrack?.id, initial: true) { _, _ in
+            // Have the animated cover's player ready before the bar is tapped.
+            if let t = player.currentTrack, let album = t.albumTitle {
+                FlightVideoPrewarm.shared.prepare(AnimatedArtworkService.shared.cachedAlbumMotionVideo(
+                    albumTitle: album, artist: t.albumArtistName ?? t.artistName))
+            } else {
+                FlightVideoPrewarm.shared.prepare(nil)
+            }
+        }
+        .onChange(of: player.isPlaying, initial: true) { _, playing in
+            guard !nowPlayingMounted,
+                  UIScreen.main.bounds.height > UIScreen.main.bounds.width else { return }
+            PopupTransitionProgress.shared.npArtSide = playing ? 342.0 : 249.33
+        }
         .onChange(of: transition.transitioning) { _, t in
-            if !t {
+            if t {
+                // Build (or rather: keep) the Now Playing tree from the moment
+                // a transition starts. Once set it is never cleared — the tree
+                // costs nothing while the popup is shut, and NOT unmounting it
+                // on close is what keeps the close-path teardown off the tab
+                // bar's settling frame. See `nowPlayingMounted`.
+                nowPlayingMounted = true
+                // A menu dismissing exactly as the transition starts is the
+                // one whose dismissal gets hijacked into an off-screen
+                // zombie, so rip it before it can park. See MenuHealth.
+                MenuHealth.healIfStuck(force: true)
+            } else {
                 let cap = TransitionFrameCapture.shared.recordedFrames
                 TransitionFrameCapture.shared.saveLatest()
                 if cap > 0 {
                     NSLog("[AMR] settle cap=\(cap)")
                 }
+                // Settle: the first tap after returning from Now Playing is
+                // the one that used to die, so heal before the user can make
+                // it (wedged pans are left behind by the transition itself).
+                MenuHealth.healIfStuck()
             }
         }
         .onChange(of: isPopupOpen) { _, open in
-            if !open {
+            if open {
+                // Belt to the transitioning edge's braces: a tap-open can
+                // commit `isPopupOpen` without a transition pass having run
+                // first. Sticky, so it also survives the close. See
+                // `nowPlayingMounted`.
+                nowPlayingMounted = true
+                // No menu survives the transition: one left open across it
+                // wedges and eats menu-item touches until restart.
+                MenuHealth.healIfStuck(force: true)
+            } else {
                 // Two backstops: save the full post-landing trajectory for
                 // the width/bottom investigation, plus the bar's rest chrome
                 // (what the overlay's end state hands off to).
@@ -493,6 +549,11 @@ struct ContentView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                         if !isPopupOpen {
                             TransitionFrameCapture.shared.saveLatest()
+                            // Backstop the settle heal: anything that wedges
+                            // as the dismissal finishes lands after the
+                            // transition-changing edge, and nothing else
+                            // samples it until a manual check.
+                            MenuHealth.healIfStuck()
                         }
                     }
                 }
