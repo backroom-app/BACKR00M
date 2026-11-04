@@ -1,0 +1,10 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-ios, arm64-ios-simulator ]
+install-name:    '/System/Library/PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI'
+current-version: 1
+compatibility-version: 1
+exports:
+  - targets:         [ arm64-ios, arm64-ios-simulator ]
+    symbols:         [ '_$s11MediaCoreUI12BackdropViewV05SwiftC00E0AAMc', '_$s11MediaCoreUI12BackdropViewV5image7useMaskACSo7UIImageCSg_SbtcfC', '_$s11MediaCoreUI12BackdropViewVMa', '_$s11MediaCoreUI12BackdropViewVMn', '_$s7SwiftUI4ViewP09MediaCoreB0E17backdropIntensityyQrSfF', '_$s7SwiftUI4ViewP09MediaCoreB0E17backdropIntensityyQrSfFQOMQ' ]
+...
