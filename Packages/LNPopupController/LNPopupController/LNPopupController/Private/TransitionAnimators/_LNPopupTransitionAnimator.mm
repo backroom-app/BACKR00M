@@ -243,6 +243,8 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 
 - (void)animateWithAnimator:(UIViewPropertyAnimator *)animator otherAnimations:(void (^)(void))otherAnimations
 {
+	_amrFlightDuration = animator.duration;
+	BOOL amrCloseSprings = _wantsContentTransition && self.targetState == LNPopupPresentationStateBarPresented;
 	//LNPopupUI support
 	static SEL transitionWillBegin = NSSelectorFromString(@"_transitionWillBeginToState:");
 	static SEL transitionDidEnd = NSSelectorFromString(@"_transitionDidEnd");
@@ -311,10 +313,13 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 		{
 			self.popupContentView.effectView.alpha = 0.0;
 			_contentTransitionEffectView.effect = self.sourceContentTransitionEffect;
+			// Close: anchor at the top edge, so center is the top and height grows down from it.
+			if(amrCloseSprings) { _contentTransitionWrapperView.layer.anchorPoint = CGPointMake(0.5, 0.0); }
 			_contentTransitionWrapperView.frame = self.sourceContentFrame;
 			_contentTransitionEffectView.corners = self.sourceContentCornerRadius;
 			_contentViewTransitionView.alpha = self.sourceContentAlpha;
-			_contentTransitionEffectView.effect = self.targetContentTransitionEffect;
+			// AMR TEST 1e: opening box is pure black (owner: it read gray), no material.
+			_contentTransitionEffectView.effect = self.targetState == LNPopupPresentationStateOpen ? nil : self.targetContentTransitionEffect;
 		}
 		
 		[self beforeAnyAnimation];
