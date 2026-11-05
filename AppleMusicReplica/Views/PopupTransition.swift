@@ -370,6 +370,12 @@ final class PopupTransitionProgress: ObservableObject {
     /// reappear at ¼ dismissal — spec Q31).
     @Published private(set) var isDismissing = false
 
+    /// Now Playing's animated cover should be showing: set at the START of an open
+    /// flight (the bar tap), cleared at the start of a close. Drives the static ->
+    /// animated crossfade so it runs with the flight, not after it.
+    @Published private(set) var coverAnimated = false
+    func setCoverAnimated(_ on: Bool) { if coverAnimated != on { coverAnimated = on } }
+
     /// TRUE while the owner's finger is down on an interactive dismiss/open
     /// drag (framework signal, round 53). While set, reaching the dock
     /// (p ~ 0) mid-drag must NOT read as "flight over": the teardown
@@ -378,7 +384,7 @@ final class PopupTransitionProgress: ObservableObject {
     /// tick holds the flight open until the release post clears this.
     /// Never STARTS a flight on its own (a tap/wiggle that never enters the
     /// band stays a non-flight); it only prevents ENDING one mid-hold.
-    private(set) var interactiveDragActive = false
+    @Published private(set) var interactiveDragActive = false
     /// ROUND 54 (no animation before release): latched at the finger-down
     /// edge — true when the drag started near-open (a dismiss drag). While
     /// true the tick holds the whole choreography frozen (no morph begin,
@@ -530,7 +536,17 @@ final class PopupTransitionProgress: ObservableObject {
 
     var npArtFrame: CGRect {
         get {
-            guard let side = npArtSide else { return _npArtFrame }
+            // The published side can be stale or still nil (it is only sent on a few
+            // view events), and the flight then lands at the paused size and snaps to
+            // the playing one. Ask the player at flight time (portrait: 342 playing,
+            // 249.33 paused). nil + a small slot = queue mode (~98pt header art):
+            // leave that to the geometry path. Landscape keeps its fitted value.
+            var side = npArtSide
+            if UIScreen.main.bounds.height > UIScreen.main.bounds.width,
+               side != nil || _npArtFrame.width > 200 {
+                side = MusicBackend.shared.player.isPlaying ? 342.0 : 249.33
+            }
+            guard let side else { return _npArtFrame }
             let cx = _npArtFrame.midX, cy = _npArtFrame.midY
             return CGRect(x: cx - side / 2, y: cy - side / 2,
                           width: side, height: side)
@@ -803,6 +819,7 @@ final class PopupTransitionProgress: ObservableObject {
     /// release point instead of fading mid-drag.
     private func handleEarlyAnnounce(opening: Bool, nativeArt announcedNativeArt: Bool, nativeGlass: Bool, deferred: Bool = false) {
         guard contentView?.superview != nil else { return }
+        if amrFrameworkTransition { isDismissing = !opening; return }   // TEST 1e: no choreography
         // Owner (2026-10-20): both directions stay on the animator (one clock,
         // render-server smooth). OPEN is a straight frame interpolation; CLOSE
         // adds a CAKeyframeAnimation to the native overlay's position so the
