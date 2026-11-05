@@ -250,6 +250,8 @@ struct LibraryAlbumsView: View {
     /// landscape safe-area insets shave ~94pt off, and a screen-derived tile
     /// overflowed its flexible column (the overlapping albums).
     @State private var gridWidth: CGFloat = 0
+    @State private var removeSaved: LocalAlbum?
+    @State private var pendingAdd: PendingPlaylistAdd?
 
     /// Landscape (compact height) doubles the portrait column setting
     /// (cap 6) — the wide screen fits twice the tiles at the same size.
@@ -290,7 +292,7 @@ struct LibraryAlbumsView: View {
                                 LocalAlbumView(album: album)
                                     .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
                         } label: {
-                            LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70)
+                            LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70, rowGap: 12)
                                 .matchedTransitionSource(id: album.id, in: zoomNS)
                         }
                         .buttonStyle(.plain)
@@ -299,13 +301,12 @@ struct LibraryAlbumsView: View {
                         // is squared so the art's top corners read square.
                         .contentShape(.contextMenuPreview, Rectangle())
                         .contextMenu {
-                            Button {
-                                Task {
-                                    await OfflineDownloadManager.shared.downloadBatch(album.tracks, label: album.title)
-                                }
-                            } label: {
-                                Label("Download Offline", systemImage: "arrow.down.circle")
-                            }
+                            LocalAlbumMenu(album: album,
+                                           onAddToPlaylist: { items in
+                                               // Defer: the menu's own dismissal cancels a same-tick sheet.
+                                               DispatchQueue.main.async { pendingAdd = PendingPlaylistAdd(items: items) }
+                                           },
+                                           onDelete: { removeSaved = $0 })
                         }
                         .plainMenuTint()
                         }
