@@ -97,6 +97,26 @@ final class PlaybackCoordinator: ObservableObject {
     /// Track id whose overlap resolve already failed (don't retry every
     /// tick — fall back to a clean cut at the boundary instead).
     private var overlapExhaustedTrackID: String?
+    /// Resolved URL + loaded asset for the previous/next track (see MARK
+    /// Neighbor preload). Never holds more than those two.
+    private struct Preloaded { let url: URL; let asset: AVURLAsset?; let at: Date }
+    private var preloaded: [String: Preloaded] = [:]
+    private var preloadTask: Task<Void, Never>?
+    private var preloadIDs: [String] = []
+    private var diskPreloadEnabled = false
+    private var cacheWanted: [MediaItem] = []
+    private var cacheTasks: [String: Task<Void, Never>] = [:]
+    private var cacheTokens: [String: UUID] = [:]
+    private static let cacheConcurrency = 3
+    /// Ids not to retry this session (failed, range-gated, already offline);
+    /// cleared on foreground.
+    private var cacheSkip: Set<String> = []
+    private var cacheAttempts: [String: Int] = [:]
+    private var envelopeWarmedID: String?
+    /// Ids that have been inside the window this session (most recent first).
+    private var keptThisSession: [String] = []
+    private var settingsBag = Set<AnyCancellable>()
+    private static let sessionCap = 60
     @Published private(set) var queue: [MediaItem] = []
     @Published private(set) var queuePosition = 0
 
@@ -530,10 +550,10 @@ final class PlaybackCoordinator: ObservableObject {
     /// 1-Tap Offline Downloader can resolve any catalog/module/ArtistGrid
     /// track to a downloadable stream URL.
     func resolveStreamURL(for track: MediaItem) async throws -> URL {
-        try await playbackURL(for: track)
+        try await playbackURL(for: track, bypassPreload: true)
     }
 
-    private func playbackURL(for track: MediaItem) async throws -> URL {
+    private func playbackURL(for track: MediaItem, bypassPreload: Bool = false) async throws -> URL {
         // Offline-first: a previously downloaded remote track plays its local file.
         if case .catalogTrack(_, let trackID, _) = track.source {
             if let local = OfflineDownloadManager.localURL(forRemoteID: trackID)
@@ -554,6 +574,19 @@ final class PlaybackCoordinator: ObservableObject {
                   let local = await OfflineDownloadManager.localFallback(for: track) {
             OfflineDownloadManager.recordRemap(remoteID: track.id, localURL: local)
             return local
+        }
+        // Streams: the persisted disk copy first (no TTL, survives relaunch), then
+        // a fresh preloaded link. The downloader and the preloader themselves
+        // bypass both, they need the real stream.
+        if !bypassPreload, !track.source.isLocalFile {
+            if let file = PreloadStore.fileURL(for: track.id) {
+                NSLog("[AMR][preload] DISK HIT for \"%@\"", track.title)
+                return file
+            }
+            if let hit = freshPreload(track.id) {
+                NSLog("[AMR][preload] USED resolved link for \"%@\"", track.title)
+                return hit.url
+            }
         }
         switch track.source {
         case .localFile(let url):
