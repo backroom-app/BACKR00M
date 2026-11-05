@@ -687,13 +687,19 @@ enum ArtworkLoader {
         } else {
             // Bar/palette art had the same one-shot disease as the grid:
             // a single failed fetch blanked the bar for the whole song.
-            for attempt in 0..<3 {
+            // Disk first: survives relaunch (shared with the lock-screen store).
+            if let data = await NowPlayingArtworkStore.shared.cachedCoverData(for: url),
+               let decoded = UIImage(data: data) {
+                image = decoded
+            }
+            for attempt in 0..<3 where image == nil {
                 if attempt > 0 {
                     try? await Task.sleep(nanoseconds: 400_000_000)
                 }
                 if let (data, _) = try? await URLSession.shared.data(from: url),
                    let decoded = UIImage(data: data) {
                     image = decoded
+                    await NowPlayingArtworkStore.shared.storeCoverData(data, for: url)
                     break
                 }
             }

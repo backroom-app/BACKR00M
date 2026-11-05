@@ -318,6 +318,31 @@ final class MediaLibrary: ObservableObject {
         var seen = Set<String>()
         let deduped = tracks.filter { seen.insert($0.id).inserted }
 
+        // A downloaded album is ONE album: the files the downloader wrote and
+        // the streaming rows they replaced must never list side by side. The
+        // download retires its stream row, but a row can outlive that (the
+        // batch flushed it differently, it was re-added afterwards, or it was
+        // carried in from an older database) — and then the album tiles
+        // twice, the dead stream copy failing offline right next to the file
+        // that works. A stream row whose remote id already resolves to a
+        // downloaded file is that dead twin; the file's own row is the album.
+        // `localURL` stats the file, so deleting a download puts its stream
+        // row straight back.
+        // One decode of the index for the whole pass, and one stat per
+        // DISTINCT file: the per-id `localURL` accessor re-decodes the entire
+        // UserDefaults plist on every call, which cost ~1.6ms per row here.
+        let downloadIndex = OfflineDownloadManager.remoteIDIndexSnapshot()
+        var liveDownloadFiles: [String: Bool] = [:]
+        let unshadowed = deduped.filter { item in
+            guard item.source.isCatalogTrack || item.source.isModuleTrack,
+                  let path = downloadIndex[item.id]
+            else { return true }
+            if let live = liveDownloadFiles[path] { return !live }
+            let live = FileManager.default.fileExists(atPath: path)
+            liveDownloadFiles[path] = live
+            return !live
+        }
+
         // Group by ArtworkStore.albumKey — the single canonical grouping key
         // (album title alone, trimmed + lowercased) — so the grid, cached
         // covers, and artwork pickers always agree. Tracks with NO album tag
@@ -330,10 +355,10 @@ final class MediaLibrary: ObservableObject {
         // junk embedded tags (song-title-as-album like "XTCY"), the folder
         // structure is the owner's real curation. Files sitting directly
         // in the library root have no folder to name them and keep "".
-        let grouped = Dictionary(grouping: deduped) {
+        let grouped = Dictionary(grouping: unshadowed) {
             Self.groupingKey(for: $0)
         }
-        return grouped.values.map { albumTracks in
+        let albums = grouped.values.map { albumTracks in
             // Title follows the same key: an overridden group shows the
             // folder name even when its first track carries a junk tag.
             let firstKey = Self.groupingKey(for: albumTracks[0])
@@ -390,15 +415,62 @@ final class MediaLibrary: ObservableObject {
             // Id embeds the full grouping key so two artists' same-titled
             // albums stay distinct (the key carries the artist half).
             let key = Self.groupingKey(for: albumTracks[0])
+            // The cover is the art MOST rows carry, not simply the first
+            // row's: one file with different embedded art used to become the
+            // album's cover (I AM MUSIC [V3] showed an art no other row had).
+            var artCounts: [URL: Int] = [:]
+            for url in sorted.compactMap(\.artworkURL) { artCounts[url, default: 0] += 1 }
             return LocalAlbum(
                 id: "album.\(key.isEmpty ? title.lowercased() : key)",
                 title: title,
                 artistName: artistName,
-                artworkURL: sorted.compactMap(\.artworkURL).first,
+                artworkURL: artCounts.max { $0.value < $1.value }?.key,
                 tracks: sorted
             )
         }
-        .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        return Self.droppingStreamTwins(albums)
+            .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+    }
+
+    /// Drop a streaming-only album when a file-backed album of the same name
+    /// is already in the grid — the second half of the downloaded-album
+    /// identity rule above. The two can land in DIFFERENT groups even when
+    /// they are one album: downloaded files group under their Artist/Album
+    /// folder while catalog rows group by their album tag, so the keys differ
+    /// while the title does not. Titles are folded (case + diacritics) and an
+    /// artist must be shared when both sides name one, so two different
+    /// artists' same-titled releases stay two tiles. A partly-downloaded
+    /// album is already a single mixed tile and is left alone.
+    private nonisolated static func droppingStreamTwins(_ albums: [LocalAlbum]) -> [LocalAlbum] {
+        let localTitles = albums.compactMap { album -> (title: String, artists: Set<String>)? in
+            guard album.tracks.allSatisfy({ $0.source.isLocalFile }) else { return nil }
+            return (title: foldedAlbumIdentity(album.title), artists: foldedAlbumArtists(album))
+        }
+        guard !localTitles.isEmpty else { return albums }
+        return albums.filter { album in
+            let isFileBacked = album.tracks.allSatisfy { $0.source.isLocalFile }
+            guard !isFileBacked else { return true }
+            let title = foldedAlbumIdentity(album.title)
+            let artists = foldedAlbumArtists(album)
+            let twin = localTitles.contains { local in
+                local.title == title && (local.artists.isEmpty || artists.isEmpty
+                    || !local.artists.isDisjoint(with: artists))
+            }
+            return !twin
+        }
+    }
+
+    private nonisolated static func foldedAlbumIdentity(_ raw: String) -> String {
+        raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    }
+
+    /// The artists an album credits, folded and split so a track list joined
+    /// with ", " still compares against a single album artist.
+    private nonisolated static func foldedAlbumArtists(_ album: LocalAlbum) -> Set<String> {
+        Set(album.artistName.split(separator: ",")
+            .map { foldedAlbumIdentity(String($0)) }
+            .filter { !$0.isEmpty && $0 != "various artists" })
     }
 }
 
