@@ -452,15 +452,14 @@ struct AlbumDetailView: View {
                         .foregroundStyle(Palette.pillIcon)
                 }
             }
-            #if DEBUG
-            // Debug snapshot trigger that never scrolls away (the art
-            // triple-tap only works at the top). Release has no button.
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { snapArtwork() } label: {
-                    Image(systemName: "camera")
-                }
-            }
-            #endif
+            // Debug snapshot button, commented out (the art triple-tap still snaps):
+            // #if DEBUG
+            // ToolbarItem(placement: .topBarTrailing) {
+            //     Button { snapArtwork() } label: {
+            //         Image(systemName: "camera")
+            //     }
+            // }
+            // #endif
             headerTrailingMenu
         }
         .confirmationDialog(
