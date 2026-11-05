@@ -1266,6 +1266,7 @@ struct NowPlayingView: View {
 /// spring expansion on touch — nothing changed visually.
 private struct ProgressBarView: View {
     @Binding var progress: CGFloat
+
     @Binding var expanded: Bool
     let width: CGFloat
     let expandedWidth: CGFloat
@@ -1288,10 +1289,18 @@ private struct ProgressBarView: View {
     var body: some View {
         let w: CGFloat = expanded ? expandedWidth : width
         let h: CGFloat = expanded ? expandedHeight : 7
-        return ZStack(alignment: .leading) {
-            Capsule()
-                .fill(.white.opacity(0.25))
-                .frame(width: w, height: h)
+        return Capsule()
+            // Additive like the icons: Apple's tracks add a constant 0.184 white over backgrounds
+            // from 18 to 157 (IMG_0396, IMG_0404); a plain opacity drifted 0.20-0.32 across them.
+            .fill(.white.opacity(0.184))
+            .blendMode(.plusLighter)
+            .frame(width: w, height: h)
+            // The fill is an OVERLAY, not a ZStack sibling: its layout width
+            // is 40 + w*progress, which passes the track width at ~85% and
+            // used to widen the stack, so the centering frame below slid the
+            // whole track left (up to ~20pt at 100%). An overlay never changes
+            // the track's size.
+            .overlay(alignment: .leading) {
             // The fill's moving edge is a straight vertical cut (Apple
             // Music's collapsed scrubber), NOT a rounded cap: the capsule mask
             // below rounds only the ends that touch the track's own caps.
