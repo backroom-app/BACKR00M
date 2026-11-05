@@ -172,6 +172,41 @@ final class PlaybackCoordinator: ObservableObject {
         NotificationCenter.default.addObserver(
             forName: .AMRLibraryDidRefresh, object: nil, queue: .main
         ) { [weak self] _ in Task { @MainActor [weak self] in self?.revalidateCurrentTrack() } }
+        // Back in the foreground: finish any neighbour preload the background
+        // cut short (a still-running one is left alone, see schedulePreload).
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.cacheSkip.removeAll()
+                self?.cacheAttempts.removeAll()
+                self?.schedulePreload()
+                // The bar must open at the device's real volume, not the
+                // initial 1.0: attach the hidden slider now (a window exists
+                // by this point), then read it once it has synced.
+                _ = SystemVolume.isAvailable
+                self?.startVolumeWatch()
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                self?.syncVolumeFromSystem()
+            }
+        }
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.willResignActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in Task { @MainActor [weak self] in self?.stopVolumeWatch() } }
+        if UIApplication.shared.applicationState == .active { startVolumeWatch() }
+        // Preload settings and the metered-network flag change what should be cached.
+        NetworkPath.start()
+        ModSettings.shared.$preloadWindow.dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.schedulePreload() }
+            .store(in: &settingsBag)
+        ModSettings.shared.$preloadWifiOnly.dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.pumpCache() }
+            .store(in: &settingsBag)
+        NotificationCenter.default.publisher(for: .AMRNetworkPathChanged)
+            .sink { [weak self] _ in self?.pumpCache() }
+            .store(in: &settingsBag)
     }
 
     /// True when the current track's audio is gone (local file deleted /\
@@ -1323,6 +1358,7 @@ final class PlaybackCoordinator: ObservableObject {
             return
         }
         queue.append(contentsOf: items)
+        schedulePreload()
     }
 
     // MARK: - Queue / shuffle / repeat
@@ -1401,6 +1437,7 @@ final class PlaybackCoordinator: ObservableObject {
         case .all: repeatMode = .one
         case .one: repeatMode = .off
         }
+        schedulePreload()
     }
 
     /// Shuffle is a STABLE order, built once here — never rebuilt per play.
@@ -1430,6 +1467,7 @@ final class PlaybackCoordinator: ObservableObject {
     /// and repeat-one are separate buttons, not a single cycler).
     func setRepeatMode(_ mode: RepeatMode) {
         repeatMode = mode
+        schedulePreload()
     }
 
     private func trackDidFinish(item: AVPlayerItem? = nil) {
@@ -1570,12 +1608,7 @@ final class PlaybackCoordinator: ObservableObject {
         // Reflect hardware volume-button changes into the Now Playing bar
         // while something is loaded (value-guarded so equal assignments don't
         // spam publishes every 0.2s).
-        if SystemVolume.isAvailable {
-            let sysVolume = SystemVolume.current
-            if sysVolume >= 0, abs(sysVolume - volume) > 0.005 {
-                volume = sysVolume
-            }
-        }
+        syncVolumeFromSystem()
 
         // Muted-output guard: after 15s of zero device volume while playing,
         // pause — otherwise silent playback keeps counting toward a Last.fm
