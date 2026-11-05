@@ -49,6 +49,11 @@ struct Song: Identifiable, Hashable {
     /// True when the row is a music video, not a song: draws the tv icon in
     /// the number column instead of the track number.
     var isMusicVideo: Bool = false
+    /// True when this track already plays from disk — a local library file,
+    /// or a streaming track that has been downloaded (the remote->local
+    /// index). Draws Apple's offline disc left of the row's dots and counts
+    /// the album as downloaded in the header.
+    var isOffline: Bool = false
 }
 
 struct Album: Identifiable {
@@ -67,6 +72,8 @@ struct Album: Identifiable {
     /// Nil = untagged: the header draws a shell in that slot until
     /// metadata exists, never the counts line (counts live in the footer).
     var genreLine: String? = nil
+    /// Majority audio quality of the album's own files (nil = nothing scanned).
+    var quality: AlbumQuality? = nil
 
     var footerText: String {
         let count = songs.count
@@ -93,7 +100,8 @@ struct Album: Identifiable {
             }
         }
         return Album(title: title, artists: artists, metadata: metadata,
-                     songs: songs, artworkURL: artworkURL)
+                     songs: songs, description: description,
+                     artworkURL: artworkURL, genreLine: genreLine, quality: quality)
     }
 }
 
@@ -122,7 +130,13 @@ struct AlbumSection: Identifiable {
         let numbered = songs.filter { !$0.unnumbered }
         let unnumbered = songs.filter { $0.unnumbered }
         var groups: [AlbumSection] = []
-        let discTags = Set(numbered.compactMap(\.discNumber))
+        // Disc 0 is not a disc (taggers write 0 for "unset"). Counting it as
+        // one invented a "Disc 0" section — I AM MUSIC [V3] carries two files
+        // tagged 0 against one tagged 1, which used to split the album.
+        let discTags = Set(numbered.compactMap { song -> Int? in
+            guard let d = song.discNumber, d > 0 else { return nil }
+            return d
+        })
         if discTags.count >= 2 {
             // Numbered songs without a disc tag of their own join the lowest
             // tagged disc (Apple treats an untagged disc as the first one).
@@ -130,7 +144,7 @@ struct AlbumSection: Identifiable {
             for disc in discTags.sorted() {
                 groups.append(AlbumSection(
                     id: "disc-\(disc)", header: "Disc \(disc)",
-                    songs: numbered.filter { ($0.discNumber ?? baseDisc) == disc }))
+                    songs: numbered.filter { max(1, $0.discNumber ?? baseDisc) == disc }))
             }
         } else if !numbered.isEmpty {
             groups.append(AlbumSection(id: "flat", header: nil, songs: numbered))

@@ -76,10 +76,13 @@ struct LibraryView: View {
     // play next / play last / shuffle / playlist / share), so the view needs
     // the live player and the same deferred playlist-add sheet SearchView
     // uses.
-    @ObservedObject private var player = MusicBackend.shared.player
-    /// Re-renders grid cells as download jobs progress (the progress
-    /// slider) and finish (the red done mark).
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
+    /// NOT observed: the Library body reads neither the player's published
+    /// state nor the download jobs — the cells observe what they draw
+    /// themselves (AlbumDownloadIcon). Observing them here rebuilt the whole
+    /// grid and every tile on each playback/download change, which is exactly
+    /// the scroll hitch that made the Library feel heavy.
+    private let player = MusicBackend.shared.player
+    private let downloader = OfflineDownloadManager.shared
     @State private var pendingAdd: PendingPlaylistAdd?
     /// REAL grid content width, measured on the LazyVGrid itself. UIScreen
     /// width is not it: landscape safe-area insets (~47pt/side) shrink the
@@ -94,7 +97,7 @@ struct LibraryView: View {
     @Namespace private var zoomNS
 
     var body: some View {
-        NavigationStack {
+        return NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
                     navRows
@@ -126,7 +129,13 @@ struct LibraryView: View {
             // system default background (separate circles, fading with content).
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .usesToolbarBackgroundSetting(scrolledDown: headerHidden, hideScrollBlur: true)   // layer 2: the shared glass
+            // Constant, NOT `scrolledDown: headerHidden`: with hideScrollBlur
+            // already true the first branch wins either way, so passing the
+            // scroll state only changed the modifier's stored value — which
+            // made SwiftUI tear down and re-apply toolbarBackgroundVisibility
+            // and the scroll-edge effect on every hide/show flip. That was
+            // one of the two chrome animations landing in the same frame.
+            .usesToolbarBackgroundSetting(hideScrollBlur: true)   // layer 2: the shared glass
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
             } action: { _, offset in
@@ -135,43 +144,27 @@ struct LibraryView: View {
                 // carry their own explicit animation, and this transaction
                 // is what cross-fades the iOS 27 edge effect instead of
                 // popping it.
-                if hidden != headerHidden {
-                    withAnimation(.easeOut(duration: fadeSeconds)) { headerHidden = hidden }
-                }
-            }
-            .onChange(of: headerHidden) { _, hidden in
-                if hidden {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + fadeSeconds) {
-                        if headerHidden { barHidden = true }
-                    }
-                } else {
-                    barHidden = false
-                }
+                //
+                // Assigning through the object invalidates only the two
+                // toolbar item subviews that OBSERVE it. This body holds a
+                // plain `let` reference, not a `@StateObject`: a `@StateObject`
+                // owner is itself subscribed to `objectWillChange`, so every
+                // fade flip re-ran this body and rebuilt all the album cells
+                // (measured: one body eval + ~8 cell evals per threshold
+                // crossing, 500-1200ms of main-thread stall in each
+                // direction — the top-of-Library scroll lag).
+                chrome.setHidden(hidden, duration: fadeSeconds)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Text("Library")
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.white)
-                        .fixedSize()
-                        .opacity(headerHidden ? 0 : 1)
-                        .animation(
-                            .easeOut(duration: fadeSeconds),
-                            value: headerHidden
-                        )
+                    LibraryTitleItem(chrome: chrome, fadeSeconds: fadeSeconds)
                 }
                 // Title keeps its own hidden background (unchanged).
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showSettings = true } label: {
-                        Image(systemName: "ellipsis")
+                    LibraryTrailingItem(chrome: chrome, fadeSeconds: fadeSeconds) {
+                        showSettings = true
                     }
-                    .circularEllipsisChrome()
-                    .opacity(headerHidden ? 0 : 1)
-                    .animation(
-                        .easeOut(duration: fadeSeconds),
-                        value: headerHidden
-                    )
                 }
                 // The ellipsis draws its own circular glass (see
                 // ToolbarChrome.swift), so the system shared background —
@@ -182,22 +175,7 @@ struct LibraryView: View {
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
             }
-            // Same shape as the clear-archive confirmation: "Are you sure?"
-            // + what moves where + destructive confirm + cancel. Actions and
-            // message live in helpers below: inline closures here pushed the
-            // body past the solver limit (46:25).
-            .alert("Are you sure?", isPresented: albumDeletePresented,
-                   actions: {
-                       if let album = albumPendingDeletion { deleteAlbumActions(for: album) }
-                   },
-                   message: {
-                       if let album = albumPendingDeletion { deleteAlbumMessage(for: album) }
-                   })
-            .alert("Nothing to delete", isPresented: $deleteNothingFound) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("No audio files for this album are on this device — there is nothing to move to Archive.")
-            }
+            .albumDeleteAlerts($albumPendingDeletion)
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
             }
