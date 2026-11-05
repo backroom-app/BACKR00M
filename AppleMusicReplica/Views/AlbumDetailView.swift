@@ -670,14 +670,12 @@ struct AlbumDetailView: View {
         Group {
             if isPlaylist {
                 metadataText
-            } else if let genre = album.genreLine, !genre.isEmpty {
-                genreLine(genre)
+            } else if album.genreLine?.isEmpty == false || album.quality != nil {
+                genreLine(album.genreLine ?? "")
             } else {
-                // Placeholder metadata, transcribed off the reference page.
-                // A gray bar here read as a missing line rather than a
-                // pending one, so the slot shows real copy until the files
-                // carry genre/year (or a catalog fetch fills it in).
-                genreLine(Self.stubGenreLine)
+                // No tags: empty text in the same box, so the layout below
+                // doesn't shift.
+                genreLine("")
             }
         }
     }
