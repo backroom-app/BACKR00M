@@ -433,6 +433,20 @@ import UIKit
         window.addSubview(view)
         overlay = view
         overlayBornAt = CACurrentMediaTime()
+        overlayVideo = nil
+        if let track = MusicBackend.shared.player.currentTrack, let album = track.albumTitle,
+           let motion = AnimatedArtworkService.shared.cachedAlbumMotionVideo(
+                albumTitle: album, artist: track.albumArtistName ?? track.artistName) {
+            let video = FlightVideoView(url: motion)
+            video.frame = view.bounds
+            video.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            video.alpha = opening ? 0 : 1
+            view.addSubview(video)
+            overlayVideo = video
+            PopupTransitionProgress.flog("CROSSFADE-DBG video added url=\(motion.lastPathComponent) bounds=\(view.bounds)")
+        } else {
+            PopupTransitionProgress.flog("CROSSFADE-DBG no saved cover for track=\(MusicBackend.shared.player.currentTrack?.albumTitle ?? "nil")")
+        }
 
         // The detached shadow. It rides the flight at FULL from the first
         // frame — same clock as the artwork, same end geometry as the
@@ -515,6 +529,17 @@ import UIKit
                 swoop.isRemovedOnCompletion = true
                 view.layer.add(swoop, forKey: "amr.close.swoop")
             }
+        }
+        if let video = overlayVideo {
+            // Static -> animated on open, back on close, on the flight's own clock.
+            let to: Float = glassWasOpening ? 1 : 0
+            video.alpha = CGFloat(to)
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = 1 - to
+            fade.toValue = to
+            fade.duration = flightDuration
+            fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            video.layer.add(fade, forKey: "amr.coverFade")
         }
         if let shadow = shadowView {
             shadow.frame = shadowEndFrame
