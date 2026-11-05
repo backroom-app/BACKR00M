@@ -781,13 +781,13 @@ struct AlbumDetailView: View {
         .foregroundStyle(color)
         .lineLimit(1)
         .frame(height: 10.33, alignment: .top)
-        // Reference ink top 451.67; ours measured 453.67 on device.
-        .padding(.top, 10.14)
-        .offset(y: GenreLineMetrics.yOffset)
+        // Reference ink top 451.67; ours measured 453.67 on device. The 0.17
+        // the ink needed to rise is taken off the top pad and handed back as a
+        // bottom pad, so the line's total height (and everything under it)
+        // stays where it was and no offset is involved.
+        .padding(.top, 9.97)
+        .padding(.bottom, 0.17)
     }
-
-    /// Placeholder genre/year line, copied off the reference screen.
-    static let stubGenreLine = "Hip-Hop/Rap · 2025 · Lossless"
 
     /// Shuffle circle, Play pill, download/+ circle — the trace's header
     /// action row. The third circle is download when the owner wired
@@ -802,7 +802,45 @@ struct AlbumDetailView: View {
             CircleActionButton(icon: "shuffle") { onShuffle?() }
             ActionPill(icon: "play.fill", title: "Play") { onPlay?() }
             if onDownloadAlbum != nil {
-                CircleActionButton(icon: "arrow.down") { onDownloadAlbum?() }
+                // Apple's third circle is stateful: arrow -> spinning ring ->
+                // ring + square (live progress) -> checkmark. Same 48pt
+                // circle in every state, so the row never shifts.
+                AlbumDownloadControl(phase: displayedDownloadPhase,
+                                     fraction: liveDownloadFraction) {
+                    // A downloaded album's check takes the opposite action,
+                    // same as Apple: remove every offline copy and go back to
+                    // streaming.
+                    if displayedDownloadPhase == .downloaded {
+                        // Never act on the tap alone: one circle stands for
+                        // both "free the storage" and "lose the album", and
+                        // deleting is irreversible.
+                        confirmRemoveDownload = true
+                    } else {
+                        beginAlbumDownload()
+                    }
+                }
+                // Attached to the control itself so the popover's arrow points at it.
+                // Always white (not the red/blue accent, not the menu setting): Cancel is
+                // the plain default action; only the destructive roles stay red.
+                .tint(.white)
+                // Apple's own wording, options in its order: remove just the offline
+                // copies, or take the album out of the Library (destructive), with
+                // the system Cancel at the bottom of the sheet.
+                .confirmationDialog(
+                    "Do you want to remove this album from your downloads or delete it from your library?",
+                    isPresented: $confirmRemoveDownload,
+                    titleVisibility: .visible
+                ) {
+                    Button("Only Remove Download", role: .destructive) {
+                        removeAlbumDownloads()
+                    }
+                    if onDeleteAlbumFromLibrary != nil {
+                        Button("Delete from Library", role: .destructive) {
+                            onDeleteAlbumFromLibrary?()
+                        }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                }
             } else if onAddAlbumToLibrary != nil {
                 CircleActionButton(icon: "plus") { onAddAlbumToLibrary?() }
             }
@@ -823,17 +861,23 @@ struct AlbumDetailView: View {
             metadataText
             pillsRow
             descriptionBlock
-            fullDivider
-                .padding(.top, 21.3)
-                // The header's rule inks on 597.50 = Apple's exactly, and this
-                // negative bottom pad is what shortens the header ROW so the
-                // song cells start where Apple's first rule wants them. The
-                // rule itself does not move (it is drawn before this pad), so
-                // the pad is the clean knob for the row block's vertical
-                // position — section spacing clamps before it gets there.
-                // -7.50 = -5.67 plus the 1.83 the last measurement was low
-                // (651.00 / 712.00 / 764.00 against 649.50 / 710.17 / 762.17).
-                .padding(.bottom, -7.50)
+            // The header's rule inks on 597.50 = Apple's exactly, 21.30 below
+            // the description, while the header ROW itself has to end 14.80
+            // below it (21.30 for the gap + 1.00 for the line itself - the
+            // 7.50 the song block claims back) so the song cells start where
+            // Apple's first rule wants them. The rule is therefore drawn into
+            // that last 7.50 of the band instead of shortening the row with a
+            // negative pad: the band reserves the height the song block needs
+            // and carries the rule as an overlay, so the row height comes from
+            // real spacing while the line still inks 21.30 down. An overlay
+            // never clips its content and never sizes the parent, so the 7.50
+            // it hangs past the band is simply drawn.
+            Color.clear
+                .frame(height: 14.80)
+                .overlay(alignment: .top) {
+                    fullDivider
+                        .padding(.top, 21.30)
+                }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
@@ -855,8 +899,12 @@ struct AlbumDetailView: View {
                     .artworkOutline(size: 254, cornerRadius: 9)
             }
         }
+        // Animated cover when Apple has one for this exact album (AnimatedCover.swift).
+        .animatedCover(album: isPlaylist ? nil : album.title, artist: album.artists,
+                       cornerRadius: 9, fetch: true)
         // trace 204,345 762x762 rx30 -> 254, rx 9
-        .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
+        // Same shadow as Now Playing's unpaused art (0.4, radius 30, y 10).
+        .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
         // DEBUG ONLY: triple-tap or long-press the art to snapshot the
         // window to Documents/snapshots/ (pulled over WiFi via devicectl).
         // Compiles out of Release; no gesture, no layout change there.
@@ -994,7 +1042,12 @@ struct AlbumDetailView: View {
     /// moves the dots from their traced 363.33pt edge; non-duplicate rows
     /// are untouched because the badge emits nothing.
     private func row(for song: Song, dividerStyle: SongRow.DividerStyle, isActive: Bool = false) -> some View {
-        ZStack(alignment: .trailing) {
+        // .titleLine, not .trailing: the dots ride the TITLE's centre line. A
+        // two-line row used to be handled by a magic `lift` of 6.33 because its
+        // cell is taller — the same arithmetic that breaks the moment a title
+        // wraps, the text scales, or the cell height changes for any reason.
+        // With the guide, the dots are placed from the title glyphs themselves.
+        ZStack(alignment: Alignment(horizontal: .trailing, vertical: .titleLine)) {
             Button {
                 if let backendIndex = song.backendIndex {
                     onSelectSong?(backendIndex)
@@ -1002,10 +1055,9 @@ struct AlbumDetailView: View {
             } label: {
                 SongRow(song: song, dividerStyle: dividerStyle,
                         isActive: isActive, isPlaying: activeIsPlaying,
-                        titleOverride: Self.referenceTitle(for: song))
+                        trailingReserve: trailingReserve(for: song))
             }
             .buttonStyle(.plain)
-            .disabled(!arrived)
             .contentShape(Rectangle())
             // Per-row 3-dot Menu AND long-press carry the same actions
             // (owner: dots restored). The Menu is a top-layer sibling of
@@ -1018,6 +1070,13 @@ struct AlbumDetailView: View {
                 }
             }
             HStack(spacing: 0) {
+                // Apple's offline disc: filled circle, arrow knocked out of
+                // it, 12.5pt, left of the dots on the title's line.
+                if isOfflineNow(song), !song.pending {
+                    DownloadedTrackDisc()
+                } else if !song.pending, let progress = rowDownloadProgress(song) {
+                    RowDownloadRing(progress: progress)
+                }
                 // The badge is a TAPPABLE Menu (per-copy archive choices);
                 // it still emits nothing on non-duplicate rows, so their
                 // layout is untouched.
@@ -1029,7 +1088,7 @@ struct AlbumDetailView: View {
                 // +1.00/+1.34/+1.33 against Apple's 622.33/672.33/735.00 while
                 // the titles in the same rows were only +0.33/+0.67/+0.66 —
                 // i.e. the dots sat 0.67 low inside their row, not the block.
-                dotsMenu(for: song, lift: Self.referenceArtists(song) == nil ? 0.67 : 7.00)
+                dotsMenu(for: song)
             }
         }
         // NO content offset here any more. It used to carry the last 3.00 of
