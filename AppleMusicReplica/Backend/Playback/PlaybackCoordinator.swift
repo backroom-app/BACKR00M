@@ -642,6 +642,289 @@ final class PlaybackCoordinator: ObservableObject {
         return AVPlayerItem(asset: asset)
     }
 
+    // MARK: - Neighbor preload
+    //
+    // The active song plus 5 ahead and 5 behind (11 songs) stay ready.
+    //
+    // Streamed songs are kept ON DISK (PreloadStore, in Caches) so they survive
+    // a relaunch, downloaded up to 3 at a time, nearest first. Every song that
+    // has been inside the window this session stays cached, behind or ahead,
+    // so jumping around an album or playlist never re-downloads or purges
+    // anything; the first prune after the next launch trims back to the
+    // window. Capped (sessionCap) so a marathon can't fill the disk.
+    //   - a skip / jump -> the window moves; only songs never seen are fetched
+    //   - Play Next, repeat wraps, shuffle picks -> only the slot that changed
+    // Local-file songs are not stored (they already play instantly); they only
+    // get their cover and loudness envelope warmed in memory.
+    //
+    // Re-armed from ensureShuffleNext(), which every path that can change the
+    // neighbours already calls, plus playNext/playAfter, foreground and launch.
+    // shortcut: repeat-mode toggles don't re-arm (they only move the
+    // neighbours at the queue ends); the next track change catches up.
+    // shortcut: range-gated hosts that cap a link to its first MiB can't be
+    // fetched whole; those stay stream-only (logged, not cached).
+
+    private func freshPreload(_ id: String) -> Preloaded? {
+        guard let hit = preloaded[id] else { return nil }
+        // A file entry lives as long as the file; a resolved stream URL
+        // expires, so it only counts for 5 min.
+        if hit.url.isFileURL { return FileManager.default.fileExists(atPath: hit.url.path) ? hit : nil }
+        return Date().timeIntervalSince(hit.at) < 300 ? hit : nil
+    }
+
+    /// Up to `windowSize` songs ahead and behind the active one, in queue order
+    /// (wrapping under repeat-all, none ahead under repeat-one). shortcut: under
+    /// shuffle only the next pick is known, so just that one is ahead; the
+    /// rest of the shuffle isn't decided yet.
+    private func windowTracks() -> (ahead: [MediaItem], behind: [MediaItem]) {
+        guard queue.indices.contains(queuePosition) else { return ([], []) }
+        let size = ModSettings.shared.preloadWindow
+        guard size > 0 else { return ([], []) }
+        let n = queue.count
+        let wrap = repeatMode == .all
+        var seen: Set<String> = [queue[queuePosition].id]
+        func take(_ track: MediaItem, into list: inout [MediaItem]) {
+            if seen.insert(track.id).inserted { list.append(track) }
+        }
+        var ahead: [MediaItem] = []
+        if repeatMode != .one {
+            if isShuffled {
+                if let next = previewNext() { take(next, into: &ahead) }
+            } else {
+                for k in 1...size {
+                    let i = queuePosition + k
+                    if i < n { take(queue[i], into: &ahead) }
+                    else if wrap { take(queue[i % n], into: &ahead) }
+                    else { break }
+                }
+            }
+        }
+        var behind: [MediaItem] = []
+        for k in 1...size {
+            let i = queuePosition - k
+            if i >= 0 { take(queue[i], into: &behind) }
+            else if wrap { take(queue[((i % n) + n) % n], into: &behind) }
+            else { break }
+        }
+        return (ahead, behind)
+    }
+
+    /// Everything that has been inside the window this session stays cached,
+    /// whichever side it is on, so jumping around an album or playlist never
+    /// re-downloads. Nothing outside the window is purged until the next
+    /// launch (the list starts empty then, so the first prune cleans up).
+    /// Most recently needed first; the cap bounds disk use on a long session.
+    private func updateKept(windowIDs: [String]) {
+        let window = Set(windowIDs)
+        keptThisSession = Array((windowIDs + keptThisSession.filter { !window.contains($0) })
+            .prefix(Self.sessionCap))
+    }
+
+    /// Streamed songs that are worth a disk copy.
+    private func isCacheable(_ track: MediaItem) -> Bool {
+        guard !track.source.isLocalFile, !track.isMusicVideo, !isTrackMissing(track),
+              OfflineDownloadManager.localURL(forRemoteID: track.id) == nil else { return false }
+        // Already being downloaded for good (manual or Auto Download): don't fetch it twice.
+        if let job = OfflineDownloadManager.shared.state(for: track.id), !job.isCompleted, job.error == nil {
+            return false
+        }
+        return true
+    }
+
+    /// Called once the resolver and modules are ready (MusicBackend.warmUp):
+    /// before that every stream resolve would fail and be written off.
+    func warmPreloads() {
+        diskPreloadEnabled = true
+        schedulePreload()
+    }
+
+    private func schedulePreload() {
+        guard let current = currentTrack else { return }
+        let (ahead, behind) = windowTracks()
+        // Light in-memory warm-up (covers, envelope) only for the immediate
+        // neighbours; the disk slots cover the whole window.
+        let neighbours = [ahead.first, behind.first].compactMap { $0 }
+        let ids = neighbours.map(\.id)
+        updateKept(windowIDs: [current.id] + (ahead + behind).map(\.id))
+        if diskPreloadEnabled { syncDiskSlots(active: current, ahead: ahead, behind: behind) }
+        // Restored but idle: warm the active song's envelope (the fallback backdrop's pulse).
+        if avPlayer == nil, envelopeWarmedID != current.id {
+            envelopeWarmedID = current.id
+            Task { await warmEnvelope(for: current) }
+        }
+        // Same neighbours and a pass still running: let it finish (a restart
+        // would cancel an in-flight cover fetch and begin it again).
+        if preloadTask != nil, ids == preloadIDs { return }
+        preloadTask?.cancel()
+        preloadIDs = ids
+        let keep = Set(keptThisSession)
+        preloaded = preloaded.filter { keep.contains($0.key) }
+        preloadTask = Task { [weak self] in
+            for track in neighbours {
+                guard let self, !Task.isCancelled else { return }
+                await self.preload(track)
+            }
+            // Only the pass that is still current clears the slot.
+            if let self, !Task.isCancelled { self.preloadTask = nil }
+        }
+    }
+
+    /// Cheap in-memory warm-up for a neighbour: covers (Now Playing backdrop +
+    /// lock screen) and, once an engine exists, the audio envelope.
+    private func preload(_ track: MediaItem) async {
+        let t0 = Date()
+        let name = "\"\(track.title)\""
+        let art = await ArtworkLoader.uiImage(from: track.artworkURL)
+        let cover = await NowPlayingArtworkStore.shared.prepare(for: track)
+        NSLog("[AMR][preload] %@ art=%@ lockCover=%@ +%dms", name,
+              art != nil ? "ok" : "none", cover ? "fetched" : "cached/none",
+              Int(Date().timeIntervalSince(t0) * 1000))
+        guard !Task.isCancelled, !isTrackMissing(track), avPlayer != nil else { return }
+        await warmEnvelope(for: track)
+    }
+
+    /// The non-native backdrop's pulse source; skipped when the native backdrop is up.
+    private func warmEnvelope(for track: MediaItem) async {
+        guard !NativeBackdrop.available else { return }
+        let url: URL?
+        if case .localFile(let local) = track.source { url = local } else { url = PreloadStore.fileURL(for: track.id) }
+        guard let url else { return }
+        let t0 = Date()
+        let env = await AudioEnvelope.load(url: url)
+        NSLog("[AMR][preload] \"%@\" envelope %@ +%dms", track.title, env != nil ? "ready" : "failed",
+              Int(Date().timeIntervalSince(t0) * 1000))
+    }
+
+    // MARK: Disk slots
+
+    private func syncDiskSlots(active: MediaItem, ahead: [MediaItem], behind: [MediaItem]) {
+        // Nearest first on both sides. While playing, the active song is already
+        // audible so it goes last; while idle (restored) it is the one they tap.
+        var ordered: [MediaItem] = []
+        for k in 0..<max(ahead.count, behind.count) {
+            if k < ahead.count { ordered.append(ahead[k]) }
+            if k < behind.count { ordered.append(behind[k]) }
+        }
+        ordered = isPlaying ? ordered + [active] : [active] + ordered
+        // Off: no disk preload at all, and anything already cached goes.
+        if ModSettings.shared.preloadWindow == 0 { ordered = []; keptThisSession = [] }
+        cacheWanted = ordered.filter(isCacheable)
+        // Downloads target the window; everything the window has covered this
+        // session is kept until the next launch (or the cap pushes it out).
+        // A song that now has a permanent download doesn't need the cache copy.
+        let keepIDs = Set(cacheWanted.map(\.id)).union(keptThisSession)
+            .filter { OfflineDownloadManager.localURL(forRemoteID: $0) == nil }
+        let removed = PreloadStore.prune(keeping: keepIDs, protecting: filesInUse())
+        if removed > 0 { NSLog("[AMR][preload] evicted %d cached file(s) not in this session's window", removed) }
+        // A download for a song that left the window is wasted bandwidth.
+        let wanted = Set(cacheWanted.map(\.id))
+        for (id, task) in cacheTasks where !wanted.contains(id) {
+            task.cancel()
+            cacheTasks[id] = nil
+            cacheTokens[id] = nil
+        }
+        pumpCache()
+    }
+
+    /// Cached files the player may still have open (never delete those).
+    private func filesInUse() -> Set<String> {
+        var paths = Set<String>()
+        for item in [currentPlayerItem, overlap?.incomingItem] {
+            if let url = (item?.asset as? AVURLAsset)?.url, url.isFileURL { paths.insert(url.path) }
+        }
+        return paths
+    }
+
+    /// Up to `cacheConcurrency` songs download at once, nearest first. Re-run
+    /// whenever one finishes or the window changes, so a slide keeps downloads
+    /// that are still wanted.
+    private func pumpCache() {
+        if ModSettings.shared.preloadWifiOnly, NetworkPath.isExpensive { return }
+        while cacheTasks.count < Self.cacheConcurrency,
+              let next = cacheWanted.first(where: {
+                  cacheTasks[$0.id] == nil && !cacheSkip.contains($0.id)
+                      && PreloadStore.fileURL(for: $0.id) == nil
+              }) {
+            let id = next.id
+            let token = UUID()
+            cacheTokens[id] = token
+            cacheTasks[id] = Task { [weak self] in
+                guard let self else { return }
+                switch await self.cacheAudio(next) {
+                case .done:
+                    self.cacheAttempts[id] = nil
+                case .skip:
+                    self.cacheSkip.insert(id)
+                case .retry:
+                    // Transient (dropped connection after backgrounding, resolver
+                    // not ready yet): a few spaced attempts, then give up until
+                    // the next foreground.
+                    let n = self.cacheAttempts[id, default: 0] + 1
+                    self.cacheAttempts[id] = n
+                    if n >= 3 { self.cacheSkip.insert(id) }
+                    else { try? await Task.sleep(nanoseconds: UInt64(n) * 2_000_000_000) }
+                case .cancelled:
+                    break
+                }
+                // A cancelled-and-restarted download for the same id owns the slot now.
+                if self.cacheTokens[id] == token {
+                    self.cacheTasks[id] = nil
+                    self.cacheTokens[id] = nil
+                }
+                if !Task.isCancelled { self.pumpCache() }
+            }
+        }
+    }
+
+    private enum CacheOutcome { case done, skip, retry, cancelled }
+
+    private func cacheAudio(_ track: MediaItem) async -> CacheOutcome {
+        let name = track.title
+        let t0 = Date()
+        do {
+            let url = try await playbackURL(for: track, bypassPreload: true)
+            guard !Task.isCancelled else { return .cancelled }
+            if url.isFileURL { return .skip } // already offline
+            // A skip before the file lands can still start from this resolved link.
+            preloaded[track.id] = Preloaded(url: url, asset: nil, at: Date())
+            // googlevideo only serves closed byte ranges (itag 140 = AAC in MP4);
+            // everything else is a plain GET.
+            let gated = StreamAssetLoader.localURL(for: url) != nil
+            let dest = PreloadStore.destination(
+                for: track.id, ext: gated ? "m4a" : TrackDownloader.fileExtension(for: url))
+            let saved = gated
+                ? try await RangedDownload.download(from: url, to: dest)
+                : try await TrackDownloader.download(from: url, to: dest)
+            // The window may have moved while this was downloading.
+            guard cacheWanted.contains(where: { $0.id == track.id }) else {
+                PreloadStore.remove(saved)
+                return .cancelled
+            }
+            // A file AVFoundation can't open (wrong extension for the container,
+            // an error page) would be a DISK HIT forever: verify, else drop it.
+            let asset = AVURLAsset(url: saved)
+            let playable = (try? await asset.load(.isPlayable)) ?? false
+            let seconds = (try? await asset.load(.duration).seconds) ?? 0
+            guard playable, seconds.isFinite, seconds > 0 else {
+                NSLog("[AMR][preload] \"%@\" downloaded file is not playable; discarded", name)
+                PreloadStore.remove(saved)
+                return .skip
+            }
+            preloaded[track.id] = Preloaded(url: saved, asset: asset, at: Date())
+            let bytes = (try? saved.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            NSLog("[AMR][preload] \"%@\" cached to disk (%.1f MB) +%dms", name, Double(bytes) / 1_000_000,
+                  Int(Date().timeIntervalSince(t0) * 1000))
+            await warmEnvelope(for: track)
+            return .done
+        } catch {
+            if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
+                return .cancelled
+            }
+            NSLog("[AMR][preload] \"%@\" disk cache failed: %@", name, String(describing: error))
+            return .retry
+        }
+    }
+
     private func startEngine(for track: MediaItem, url: URL,
                              startAt: TimeInterval = 0) async throws {
         // Whichever track was playing just ended for real (auto-advance, skip,
