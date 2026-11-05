@@ -1,5 +1,7 @@
 import Foundation
 import JavaScriptCore
+import CryptoKit
+import Security
 import os
 
 /// JavaScript host for 8SPINE modules.
