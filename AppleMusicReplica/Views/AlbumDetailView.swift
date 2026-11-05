@@ -617,21 +617,31 @@ struct AlbumDetailView: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
+        .padding(.bottom, 5.66)
     }
 
     private var titleText: some View {
-        Text(displayTitle)
+        Text(album.title)
             .font(.system(size: 22, weight: .bold))
             .foregroundStyle(.white)
             // Ink-box frame (not the full line box): single-line titles
             // space exactly against the measured gaps, wrapped titles
             // still grow via minHeight.
-            .frame(minHeight: 15.3, alignment: .top)
+            .fixedSize(horizontal: false, vertical: true)
+            // Box = cap-height ink (15.3) for one line, growing a line pitch per
+            // wrapped line. Done by cancelling the font's own extra line box
+            // instead of a minHeight, which only sets a floor: the natural
+            // 26pt box won whenever layout didn't happen to squeeze the Text,
+            // and the title->artist gap doubled (measured on device).
+            .padding(.bottom, -(UIFont.systemFont(ofSize: 22, weight: .bold).lineHeight - 15.3))
             // Reference title cap top 396.33 (cap ink 15.33 tall at 22pt
             // bold — identical to ours); measured on device at 402.67, so
             // the whole text stack sat 6.34 low and squeezed the gap to
             // the artist line. 21.6 - 6.34.
-            .padding(.top, 21.93)   // 15.26 + the art's 6.67
+            // 27.59 = 21.93 + 5.66: the calibrated screen was laid out in a header row 11.33
+            // taller than its content (centred, so 5.66 above and below). The title box is
+            // exact now, so the same 5.66 is spelled out here and on the header's bottom.
+            .padding(.top, 27.59)   // 15.26 + the art's 6.67 + 5.66
     }
 
     // Word-wraps onto new lines (never "..." truncation) — the block
