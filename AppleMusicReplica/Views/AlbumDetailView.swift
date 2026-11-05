@@ -1861,7 +1861,7 @@ private struct SongRow: View {
             // on the two-line one (row 2 measured 667.33 against 668.00)
             // lands the ink on Apple's lines and keeps every row height
             // pinned, so K POP cannot go short again.
-            .padding(.top, subtitle == nil ? 16.36 : 14.53)
+            .padding(.top, subtitle == nil ? 16.36 : 14.20)
             .padding(.bottom, subtitle == nil ? 4.11 : 1.94)
             .padding(.leading, 24)
             .padding(.trailing, 20)
@@ -1879,7 +1879,7 @@ private struct SongRow: View {
             // to the frame's top, which is where the 4.86 pad + line-box
             // slack already measured 21.00 — and keeps the row's height
             // fixed regardless of how the row's own content sizes itself.
-            .frame(height: subtitle == nil ? 51.0 : 59.67, alignment: .top)
+            .frame(height: (subtitle == nil ? 51.0 : 59.65) + titleExtra, alignment: .top)
             // The row's 1pt rule is no longer drawn here: it is the LIST's own
             // separator (see `row(for:)`), because UIKit paints separators
             // outside the cell. That is what keeps the long-press highlight
@@ -1909,34 +1909,55 @@ private struct LosslessGlyph: View {
     /// measured 14.33 x 7.33.
     static let inkWidth: CGFloat = 14.67
     static let inkHeight: CGFloat = 8.00
-    static let inkYOffset: CGFloat = -0.67
 
     var body: some View {
         Image("LosslessGlyph")
             .renderingMode(.template)
             .resizable()
             .frame(width: Self.inkWidth, height: Self.inkHeight)
-            .offset(y: Self.inkYOffset)
+            // Sits its own bottom on the text's baseline instead of being
+            // nudged up 0.67 from a centre alignment. The baseline is a
+            // property of the font, so this holds for any size or weight the
+            // line is drawn at, and it is why the old `inkYOffset` is gone.
+            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.bottom] }
             .accessibilityHidden(true)
     }
 }
 
-/// 12x12 rounded badge, fill #8E8E8E with knocked-out E (same as Top Songs).
-private struct ExplicitBadge: View {
+/// 11.33 x 11 rounded badge: a solid #AEAEAE square with the E KNOCKED OUT of
+/// it, not a black letter painted on top.
+///
+/// The reference's E is a hole — its pixels are the row's own backdrop (46,46,46
+/// behind our blurred cover, exactly the same value as the row beside the
+/// badge) while the square itself is a flat 174 on every row. Painting black
+/// only looked right because this album's backdrop is dark; on a light cover a
+/// black E would read as a second, wrong glyph. `destinationOut` erases the
+/// letter's alpha from the fill instead, so whatever is behind the row shows
+/// through the way Apple's does.
+struct ExplicitBadge: View {
+    // 11.33 x 11.00: the reference badge's own ink. A 12pt frame
+    // rasterised to 11.67 on both axes, so the chip read 0.67 tall.
+    var width: CGFloat = 11.33
+    var height: CGFloat = 11
+    var cornerRadius: CGFloat = 2
+    // 8.4, not 9.4: the reference's E inks 3.66 x 5.67, ours
+    // 4.33 x 6.33 (0.67 over on both axes → 9.4 x 5.67/6.33).
+    var fontSize: CGFloat = 8.4
+    var fill = Color(red: 174 / 255, green: 174 / 255, blue: 174 / 255)
+
     var body: some View {
-        Text("E")
-            // 8.4, not 9.4: the reference's E inks 3.66 x 5.67, ours 4.33 x
-            // 6.33 (0.67 over on both axes → 9.4 x 5.67/6.33).
-            .font(.system(size: 8.4, weight: .heavy))
-            .foregroundStyle(.black)
-            // 11.33 x 11.00: the reference badge's own ink. A 12pt frame
-            // rasterised to 11.67 on both axes, so the chip read 0.67 tall.
-            .frame(width: 11.33, height: 11)
-            .background(Color(red: 142 / 255, green: 142 / 255, blue: 142 / 255),
-                        in: RoundedRectangle(cornerRadius: 2))
-            // 0.33 up: shrinking the chip around its centre leaves the
-            // reference's 623.83 centre 0.34 below ours.
-            .offset(y: -0.33)
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(fill)
+            .frame(width: width, height: height)
+            .overlay {
+                Text("E")
+                    .font(.system(size: fontSize, weight: .heavy))
+                    .foregroundStyle(.black)
+                    .blendMode(.destinationOut)
+            }
+            // Keeps the punch inside the badge: without its own group the
+            // erase would reach the row behind it.
+            .compositingGroup()
     }
 }
 

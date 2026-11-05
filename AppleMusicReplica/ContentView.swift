@@ -217,7 +217,7 @@ struct ContentView: View {
                 // connected tab (the default).
                 role: ModSettings.shared.connectedSearchTab ? .search : nil
             ) {
-                SearchView(query: $tabSearchQuery)
+                SearchView(query: $tabSearchQuery, fieldActive: $searchFieldActive)
             }
         }
         // Every tab minimizes on scroll-down, search included: the
@@ -246,6 +246,38 @@ struct ContentView: View {
             // One Apple Music auth prompt at launch + flush any Last.fm
             // scrobbles cached while the app was closed.
             await MusicBackend.shared.warmUp()
+            // Finish any album download the app was killed in the middle of.
+            Task { await OfflineDownloadManager.shared.resumePendingBatches() }
+            // Build Now Playing in the background shortly after launch, so the first open
+            // flies like the later ones (its cover player and art zoom are already live).
+            Task {
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                if player.currentTrack != nil, !nowPlayingMounted { nowPlayingMounted = true }
+            }
+            #if DEBUG
+            // FLIGHT FREEZE TEST: AMR_FREEZEOPEN=1 opens Now Playing on the restored track 5s after
+            // launch; LNPopup's animator holds the open at 97% for 6s, then lands (screenshot both).
+            if ProcessInfo.processInfo.environment["AMR_FREEZEOPEN"] != nil {
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                if player.currentTrack != nil { isPopupOpen = true }
+            }
+            // UNATTENDED NOW PLAYING CAPTURE: AMR_NPCAPTURE="<album substring>" plays that album's
+            // first track muted, pauses it at 0:00 and opens the player, ready for
+            // `pymobiledevice3 developer dvt screenshot`. Replaces the queue, so test launches only.
+            if let needle = ProcessInfo.processInfo.environment["AMR_NPCAPTURE"]?.lowercased() {
+                await MediaLibrary.shared.refresh()
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                if let album = MediaLibrary.shared.albums.first(where: { $0.title.lowercased().contains(needle) }),
+                   let track = album.tracks.first {
+                    player.setVolume(0)
+                    try? await player.play(track, queue: album.tracks)
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    player.pause()
+                    player.seek(to: 0)
+                    isPopupOpen = true
+                }
+            }
+            #endif
             // UNATTENDED ALBUM CAPTURE: `-AMR-autoalbum "<album substring>"`
             // opens that album page on launch, waits for the list to settle and
             // writes Documents/snapshots/auto-latest.png — the same file the

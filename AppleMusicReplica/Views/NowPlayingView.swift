@@ -306,13 +306,13 @@ struct NowPlayingView: View {
                 }
                 .buttonStyle(.plain)
                 .offset(y: -0.5)
-                .padding(.trailing, 73)
+                .padding(.trailing, 69.67) // gives Apple's 73 ink gap, play and pause alike
                 Button(action: { firePulse(\.pulsePlay); onTogglePlay() }) {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                        // FIX(np-pause): official pause ink 39.67pt vs ours 35.67
-                        // (ratio 1.112) -> 44.1*1.112 = 49.0. Frame stays 35.7
-                        // (no clip, layout-neutral); frame growth TBD by measure.
-                        .font(.system(size: 49.0))
+                        // FIX(np-pause): official pause ink 39.67pt -> 49.0. Frame stays
+                        // 35.7 (no clip, layout-neutral). Play is smaller: Apple's ink
+                        // is 31.67 x 35.67, and 49 drew it 36 x 40.33.
+                        .font(.system(size: isPlaying ? 49.0 : 43.3))
                         .frame(width: 31.7, height: 35.7)
                         // Built-in play↔pause morph (the disappear/appear):
                         // the replace symbol effect at 2x (Apple Music's
@@ -603,7 +603,7 @@ struct NowPlayingView: View {
     /// Title/star/3-dot row, split out of `body` (solver timeout).
     /// Base title/artist column, split out of `titleRow` (solver timeout).
     private var baseTitleColumn: some View {
-                VStack(alignment: .leading, spacing: 1.41) {
+                VStack(alignment: .leading, spacing: 0.9) {
                     // BASE text — ALWAYS mounted, NEVER hidden. Touch-down used
                     // to swap in overlay copies, remounting MarqueeText and
                     // snapping mid-scroll long titles back to 0 (the "reset
@@ -674,9 +674,9 @@ struct NowPlayingView: View {
                 titleActions
                 .offset(y: 0.67) // circle centers 499pt vs text-block center 498.33pt
             }
-            .padding(.leading, 32.67)
+            .padding(.leading, 32)
             .padding(.trailing, 32)
-            .padding(.top, compact ? 0 : 87)
+            .padding(.top, compact ? 0 : 90.33)
             // Queue open: the song/artist/2-dot row fades OUT with a short
             // 45pt upward drift — NOT a long linear slide. Apple's actual
             // behavior (measured frame-by-frame from a 60fps recording): the
@@ -796,8 +796,24 @@ struct NowPlayingView: View {
             // mirror (next frame), NOT by the flag directly: the flag flips
             // in the same tick as the art hide, and sharing that transaction
             // stretched the art's 1-frame hide into a visible fade-out.
-            .shadow(color: .black.opacity(shadowLanded ? 0.4 : 0), radius: 30, y: 10)
+            // TEST 1i (owner): with the framework transition the shadow rides the art and
+            // never fades in. Minimized (paused) art = half the shadow (0.2 vs 0.4).
+            // Flattened first: otherwise the static art and the animated cover each cast one, and
+            // the doubled shadow (measured 0.38 for 0.2) jumped against the flight's at landing.
+            .compositingGroup()
+            // Paused values fitted to Apple's screenshot; the flight mirrors both in amrRunArtShadow.
+            .shadow(color: .black.opacity(amrFrameworkTransition
+                                          ? (isPlaying ? 0.4 : 0.1)
+                                          : (shadowLanded ? 0.4 : 0)),
+                    radius: isPlaying ? 30 : 6, y: isPlaying ? 10 : 5)
+            // 0.001, not 0: SwiftUI stops hit-testing at 0 and the tap on the cover opens Vitrine.
+            .opacity(fullBleedActive && !tallExiting ? 0.001 : 1)
+            // Faded with the tall cover only while Now Playing is open: a fade started while it was
+            // closed froze part way off screen and left the art dim after the flight.
+            .animation(isOpen ? Self.coverSwap : nil, value: fullBleedActive)
+            .animation(isOpen ? Self.coverSwap : nil, value: tallExiting)
             .animation(.easeOut(duration: 0.35), value: shadowLanded)
+            .animation(.bouncy, value: isPlaying)
             .onChange(of: transition.transitioning) { _, inFlight in
                 shadowTask?.cancel()
                 shadowTask = Task { @MainActor in
@@ -815,12 +831,13 @@ struct NowPlayingView: View {
                 .scaleEffect((showQueue
                              ? 72.0 / 249.33
                              : (isPlaying ? 342.0 / 249.33 : 1)) * artScaleFactor)
-                .animation(spring, value: isPlaying)
+                // Owner: a basic SwiftUI bounce on pause/unpause.
+                .animation(.bouncy, value: isPlaying)
                 // Queue state: the big art shrinks to 72pt and flies up-left into
                 // the compact header slot (32..104 x, 79..151 y). Layout slot is
-                // reserved so nothing below ever moves. Centers: big (195, 263),
-                // header (68, 115) -> offset (-127, -148).
-                .offset(x: showQueue ? -127 : 0, y: showQueue ? -148 : 0)
+                // reserved so nothing below ever moves. Centers: big (195, 251),
+                // header (68, 115) -> offset (-127, -136).
+                .offset(x: showQueue ? -127 : 0, y: showQueue ? -136 : 0)
                 // Vitrine entry: a plain tap on the cover opens the animated
                 // fullscreen art + synced lyrics. Guarded to the Now Playing
                 // state (queue owns taps while open) and to real tracks.
@@ -866,7 +883,7 @@ struct NowPlayingView: View {
             // drag bar box: 495,159 180x15 -> 60x5pt, top at y=53.
             dragBar
             artFlight
-                .padding(.top, 80.33)
+                .padding(.top, 68.33)
 
             titleRow()
 
@@ -1501,7 +1518,7 @@ private struct PlaybackBarRow: View {
                     )
                 }
             }
-            .padding(.top, 27)
+            .padding(.top, 28.18)
             .task(id: songKey) {
                 if let url = audioFileURL, let env = await AudioEnvelope.load(url: url), !env.waveformBars.isEmpty {
                     waveformBars = env.waveformBars
