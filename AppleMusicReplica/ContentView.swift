@@ -572,12 +572,19 @@ struct ContentView: View {
                 guard player.queue.indices.contains(player.queuePosition) else { return "" }
                 return player.queue[player.queuePosition].id
             },
-            // Bar-driven pages land here (swiping the mini bar pages the
-            // item list). Deliberately a no-op: skipping from the mini bar
-            // is disabled by owner request — fullscreen Now Playing keeps
-            // its own working transport. Nothing else writes this binding
-            // (playback drives queuePosition; the bar only reads it back).
-            set: { _ in }
+            // Bar-driven pages land here (swiping the mini bar pages the item
+            // list, then LNPopup writes the new id): that IS the skip. It was a
+            // no-op, so the bar paged to the next song's title while the audio
+            // stayed put. Duplicates of one track share an id, so prefer the
+            // queue neighbour the user actually swiped to over the first copy.
+            set: { id in
+                let queue = player.queue
+                let position = player.queuePosition
+                guard queue.indices.contains(position), queue[position].id != id else { return }
+                let target = [position + 1, position - 1].first { queue.indices.contains($0) && queue[$0].id == id }
+                    ?? queue.firstIndex { $0.id == id }
+                if let target { player.playAtQueueIndex(target) }
+            }
         )
     }
 
@@ -598,49 +605,7 @@ struct ContentView: View {
             image: Image(uiImage: missing ? ArtworkLoader.barPlaceholder : (barArt ?? ArtworkLoader.barPlaceholder)),
             progress: player.duration > 0 ? Float(player.clock.time / player.duration) : 0
         ) {
-            ToolbarItemGroup(placement: .popupBar) {
-                // play/pause first, then skip-forward (Apple Music order).
-                // Minimized (docked in the tab bar): the original tight
-                // layout — play button alone, no fast-forward. Same 44pt
-                // frame + trailing 2 as the floating buttons, so the right
-                // side keeps its exact spacing when the bar docks instead
-                // of compressing. Floating: adjacent 44pt buttons whose
-                // glyph centers sit 43.67 apart (trace ink: play 276->289.67,
-                // FF 314->339), spacing 0. Trailing pad: FF center on 326.5
-                // (S+P = 13.2 with the framework's own inset S) — P = 2.
-                if minimizationWatch.minimized {
-                    Button { player.togglePlayPause() } label: {
-                        Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                            .foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
-                    }
-                    .padding(.trailing, 2)
-                    // Bar contents vanish almost immediately on open (Q5)
-                    // and come back with the bar UI at ¼ dismissal — timing
-                    // owned by the chrome driver (barViewProvider path).
-                } else {
-                    HStack(spacing: 0) {
-                        Button { player.togglePlayPause() } label: {
-                            Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                        }
-                        // Mini-bar skip: enabled exactly when an up-next song
-                        // exists (owner revision — the blanket disable is
-                        // gone). Still in place when disabled so the bar
-                        // spacing never shifts; swipe paging stays neutered.
-                        Button { player.skipToNext() } label: {
-                            Image(systemName: "forward.fill")
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                        }
-                        .disabled(!player.canSkipNext())
-                        .opacity(player.canSkipNext() ? 1 : 0.35)
-                    }
-                    .padding(.trailing, 2)
-                    // Timing owned by the chrome driver (see minimized arm).
-                }
-            }
+            PopupBarTransport(minimized: minimizationWatch, player: player)
         }
     }
 
