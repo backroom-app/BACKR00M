@@ -304,6 +304,44 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 			_crossfadeView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
 			_crossfadeView.frame = _transitionView.bounds;
 			[_transitionView addSubview:_crossfadeView];
+			[_transitionView amrSetOpaqueBacking];
+
+			// AMR: the animated cover, as a plain layer whose contents are swapped every frame (a frozen
+			// frame first), sized by the same autoresizing as the static art above. Its contents are
+			// scaled by the render server against the animated bounds, so it grows with the box and
+			// never jumps. (A player layer, or a transform on it, both snapped at the end.)
+			// It stays opaque UNDER the thumbnail, and only the thumbnail fades: fading both showed the
+			// black backing (log: on close the cover hit 0 with the thumbnail at 0.45, so 55% black).
+			id<AMRFlightCoverHook> amrCover = _AMRFlightCover();
+			UIImage* amrFrame = [amrCover respondsToSelector:@selector(coverFrameImage)] ? [amrCover coverFrameImage] : nil;
+			if(!_amrFullBleed && amrFrame != nil && [_transitionView respondsToSelector:@selector(setAmrOverlayView:)])
+			{
+				UIView* frameView = [[UIView alloc] initWithFrame:_transitionView.bounds];
+				frameView.layer.contents = (__bridge id)amrFrame.CGImage;
+				frameView.layer.contentsGravity = kCAGravityResizeAspectFill;
+				frameView.layer.cornerCurve = kCACornerCurveContinuous;
+				frameView.layer.masksToBounds = YES;
+				frameView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+				[_transitionView insertSubview:frameView belowSubview:_crossfadeView];
+				((_LNPopupTransitionView*)_transitionView).amrOverlayView = frameView;
+				[(_LNPopupTransitionView*)_transitionView amrSetPortalHidden:YES];
+				if([amrCover respondsToSelector:@selector(startFramePumpOnLayer:)])
+				{
+					_amrPump = [amrCover startFramePumpOnLayer:frameView.layer];
+				}
+				AMRTxWrite([NSString stringWithFormat:@"TX pump=%d", _amrPump != nil]);
+			}
+			
+			// Corners, declaratively: start at the bar thumb's real radius (open) or the art's 4% (close)
+			// here, and animate to the other end in the animator block below.
+			CGFloat amrOpenR = self.popupBar.imageView.cornerRadius;
+			BOOL amrIsOpen = self.targetState == LNPopupPresentationStateOpen;
+			// Full-bleed: the box rounds the full-screen end, the piece itself is square-cornered there.
+			// Full-bleed close starts at the screen's corner radius (trace: 44 -> 13 as it shrinks).
+			CGFloat amrStartR = amrIsOpen ? amrOpenR : (_amrFullBleed ? self.sourceContentCornerRadius.leftTop.width : 0.04 * self.sourceFrame.size.width);
+			_transitionView.cornerRadius = amrStartR;
+			_crossfadeView.cornerRadius = amrStartR;
+			((_LNPopupTransitionView*)_transitionView).amrOverlayView.layer.cornerRadius = amrStartR;
 			
 			_transitionView.frame = self.sourceFrame;
 			_transitionView.alpha = self.sourceImageAlpha;
