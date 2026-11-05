@@ -632,6 +632,21 @@ enum DatabaseStore {
         return true
     }
 
+    /// Re-point every row `match` accepts at `file` (locked load -> persist).
+    static func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {
+        dbWriteLock.lock()
+        defer { dbWriteLock.unlock() }
+        var updated = loadEntries()
+        var changed = false
+        for (key, entry) in updated where match(entry.item) && entry.item.artworkURL != file {
+            updated[key] = StoredEntry(modified: entry.modified,
+                                       item: entry.item.withArtwork(file),
+                                       version: entry.version)
+            changed = true
+        }
+        if changed { persist(entries: updated) }
+    }
+
     static func cacheLibraryArtwork(ids: [String]) async {
         let wanted = Set(ids)
         var targets: [String: URL] = [:] // row id -> remote art
@@ -652,9 +667,7 @@ enum DatabaseStore {
                     // slot the scan's promotion would have chosen).
                     let sampleKey = byURL[remote]!.first!
                     let sample = loadEntries()[sampleKey]?.item
-                    let key = (sample?.albumTitle?
-                        .trimmingCharacters(in: .whitespacesAndNewlines)
-                        .lowercased()).flatMap { $0.isEmpty ? nil : $0 } ?? "singles"
+                    let key = sample.flatMap(ArtworkStore.albumKey(for:)) ?? "singles"
                     guard let data = await ArtworkStore.fetchRemoteArtwork(from: remote),
                           !data.isEmpty,
                           let file = ArtworkStore.storeSlotArtwork(
