@@ -1179,6 +1179,27 @@ struct BackendSettingsView: View {
                     }
                 }
             }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Auto Download Library", isOn: $mod.autoDownloadLibrary)
+                    .tint(.green)
+                settingDescription("Downloads every streamed song in your library and playlists to this device, and keeps downloading new ones as they appear. Uses cellular data when Wi-Fi isn't available.")
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Picker("Songs to preload", selection: $mod.preloadWindow) {
+                    Text("Off").tag(0)
+                    Text("1").tag(1)
+                    Text("3").tag(3)
+                    Text("5").tag(5)
+                    Text("10").tag(10)
+                }
+                .pickerStyle(.segmented)
+                settingDescription("How many streamed songs before and after the current one are downloaded ahead of time, so skipping and reopening the app start instantly. They are kept for the session and cleaned up next launch.")
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
+                    .tint(.green)
+                settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload.")
+            }
         } header: {
             Text("Library Management")
         } footer: {
