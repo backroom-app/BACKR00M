@@ -1,3 +1,4 @@
+import AVFoundation
 import UIKit
 
 /// Tick-free flight (owner decision 2026-10-20: always on — the old
