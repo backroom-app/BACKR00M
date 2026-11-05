@@ -1821,6 +1821,9 @@ private struct MarqueeText: View {
     var restInset: CGFloat = 0   // distance from screen edge to rest position
     var visibleWidth: CGFloat    // width available at rest (to the right edge)
     var delay: TimeInterval = 4
+    /// Apple's `-[MarqueeView _applyMarqueeFade]`: a linear edge fade, only when the text doesn't
+    /// fit. The binary gets the width from its caller; 18pt is measured from Apple's screenshot.
+    var edgeFade: CGFloat = 18
     var resetTrigger: Bool = false // bump to restart the rest delay (popup open)
 
     private static let gap: CGFloat = 40 // space between end and wrapped start
