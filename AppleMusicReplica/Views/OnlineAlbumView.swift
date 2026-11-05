@@ -32,6 +32,37 @@ struct OnlineAlbumView: View {
         case failed(String)
     }
 
+    /// Apple's own header line + editorial notes, when the amp-api answers.
+    @State private var facts: AppleSearchSuggestions.AlbumFacts?
+    private var cachedFacts: AppleSearchSuggestions.AlbumFacts? {
+        facts ?? AlbumFactsStore.facts(title: album.title, artist: album.artistName)
+    }
+
+    private var displayAlbum: Album {
+        var display = AlbumPresentation.makeAlbum(
+            title: album.title,
+            // Prefer the album row's own artist: the fetched tracks
+            // may credit a per-track featured artist, and the album
+            // header should name the album's artist.
+            artists: album.artistName,
+            artworkURL: cachedFacts?.artworkURL.flatMap(URL.init(string:)) ?? album.artworkURL ?? tracks.first?.artworkURL,
+            tracks: tracks,
+            // While the tracklist loads, keep the row count honest
+            // to what the album says it has (search payloads carry
+            // it) instead of dropping the rows entirely.
+            placeholderCount: album.trackCount,
+            fallbackGenreYear: cachedFacts?.headerLine
+        )
+        display.description = cachedFacts?.notes
+        return display
+    }
+
+    private func refreshInLibrary() {
+        let rows = Set(DatabaseStore.cachedTracks().map(\.id))
+        let downloaded = OfflineDownloadManager.loadRemap()
+        inLibrary = !tracks.isEmpty && tracks.allSatisfy { rows.contains($0.id) || downloaded[$0.id] != nil }
+    }
+
     var body: some View {
         // `.pending` no longer means "spinner": it means "the header is ready,
         // the tracklist is still in flight" (see the row-level placeholder).
@@ -42,19 +73,7 @@ struct OnlineAlbumView: View {
                                        description: Text(message))
             } else {
                 AlbumDetailView(
-                    album: AlbumPresentation.makeAlbum(
-                        title: album.title,
-                        // Prefer the album row's own artist: the fetched tracks
-                        // may credit a per-track featured artist, and the album
-                        // header should name the album's artist.
-                        artists: album.artistName,
-                        artworkURL: album.artworkURL ?? tracks.first?.artworkURL,
-                        tracks: tracks,
-                        // While the tracklist loads, keep the row count honest
-                        // to what the album says it has (search payloads carry
-                        // it) instead of dropping the rows entirely.
-                        placeholderCount: album.trackCount
-                    ),
+                    album: displayAlbum,
                     onPlay: { start(shuffled: false) },
                     onShuffle: { start(shuffled: true) },
                     onSelectSong: { index in play(at: index) },

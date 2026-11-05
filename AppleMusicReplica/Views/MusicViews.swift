@@ -1,6 +1,7 @@
 import ArtistGridKit
 import AVFoundation
 import CoreMedia
+import ImageIO
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -49,6 +50,10 @@ struct LocalAlbumView: View {
     /// frozen on the previous song.
     @State private var playbackError: String?
     @State private var confirmDeleteAlbum = false
+    @State private var removeSaved: LocalAlbum?
+    @State private var quality: AlbumQuality?
+    /// Apple's header line + notes for a saved iTunes album (rows keep only the track id).
+    @State private var facts: AppleSearchSuggestions.AlbumFacts?
     /// Shown when Delete confirms but no file moved (stale rows, already
     /// archived, paths gone): previously this dismissed silently and read
     /// as "delete doesn't do shit" with no signal about which half failed.
