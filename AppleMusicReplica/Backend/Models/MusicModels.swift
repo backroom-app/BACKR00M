@@ -12,13 +12,13 @@ struct MediaItem: Identifiable, Hashable, Sendable, Codable {
     /// Mutable only for the launch migration that strips filename `NN -`
     /// debris (parsed rows are otherwise built once by the scanner).
     var title: String
-    let artistName: String
-    let albumTitle: String?
-    let albumArtistName: String?
+    var artistName: String
+    var albumTitle: String?
+    var albumArtistName: String?
     /// Seconds. `nil` when the source could not report a duration.
-    let duration: TimeInterval?
-    let artworkURL: URL?
-    let source: TrackSource
+    var duration: TimeInterval?
+    var artworkURL: URL?
+    var source: TrackSource
     /// Disc/track numbers read from local-file tags (m4a/ID3). Catalog items
     /// keep these nil; local albums sort their tracks by them.
     var discNumber: Int? = nil
@@ -293,4 +293,13 @@ struct ScrobbleItem: Codable, Equatable, Sendable {
     let timestamp: Date
     /// Seconds (used for the optional `duration` param on updateNowPlaying).
     let duration: TimeInterval?
+}
+
+extension MediaItem {
+    /// Same row with a different cover.
+    func withArtwork(_ url: URL?) -> MediaItem {
+        var copy = self
+        copy.artworkURL = url
+        return copy
+    }
 }
