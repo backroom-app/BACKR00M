@@ -179,6 +179,49 @@ static NSString* const AllowsBackdropGroupsKey = LNPopupHiddenString("allowsBack
 	[self setSourceViewTransform: CGAffineTransformMakeScale(ratioX, ratioY)];
 }
 
+- (void)amrSetOpaqueBacking
+{
+	_radiusContainerView.backgroundColor = UIColor.blackColor;
+}
+
+- (void)amrSetHidesSourceInOtherPortals:(BOOL)hides
+{
+	if(@available(iOS 26.0, *)) { [_portalView setValue:@(hides) forKey:HidesInOtherPortalsKey]; }
+}
+
+- (void)amrSetHidesSource:(BOOL)hides
+{
+	[_portalView setValue:@(hides) forKey:HideSourceViewKey];
+}
+
+- (void)amrSetPortalHidden:(BOOL)hidden
+{
+	_portalView.hidden = hidden;
+}
+
+- (NSString*)amrPortalInfo
+{
+	NSString* ov = @"none";
+	if(self.amrOverlayView != nil)
+	{
+		CALayer* ol = self.amrOverlayView.layer.presentationLayer ?: self.amrOverlayView.layer;
+		UIView* vid = self.amrOverlayView.subviews.firstObject;
+		CALayer* vl = vid.layer.presentationLayer ?: vid.layer;
+		CGRect self_ = self.layer.presentationLayer ? self.layer.presentationLayer.bounds : self.bounds;
+		ov = [NSString stringWithFormat:@"ov=%.1fx%.1f a=%.2f vid=%.1fx%.1f va=%.2f tv=%.1fx%.1f", ol.bounds.size.width, ol.bounds.size.height, ol.opacity, vl.bounds.size.width, vl.bounds.size.height, vl.opacity, self_.size.width, self_.size.height];
+	}
+
+	CALayer* p = _portalView.layer.presentationLayer ?: _portalView.layer;
+	CALayer* r = _radiusContainerView.layer.presentationLayer ?: _radiusContainerView.layer;
+	CGAffineTransform t = CATransform3DGetAffineTransform(p.transform);
+	CGRect sb = self.sourceLayer.bounds;
+	CALayer* sl = self.sourceLayer.presentationLayer ?: self.sourceLayer;
+	CALayer* sub = sl.sublayers.firstObject;
+	CALayer* subp = sub.presentationLayer ?: sub;
+	CGRect inWindow = [sl.superlayer ? sl.superlayer : sl convertRect:sl.frame toLayer:nil];
+	return [NSString stringWithFormat:@"%@ pb=%.1fx%.1f pt=%.3f rb=%.1fx%.1f cr=%.1f mask=%d | src=%.1fx%.1f srcT=%.3f srcWin=%.1fx%.1f nsub=%lu sub0=%.1fx%.1f subT=%.3f srcA=%.2f", ov, p.bounds.size.width, p.bounds.size.height, t.a, r.bounds.size.width, r.bounds.size.height, _radiusContainerView.layer.cornerRadius, (int)_radiusContainerView.layer.masksToBounds, sb.size.width, sb.size.height, sl.transform.m11, inWindow.size.width, inWindow.size.height, (unsigned long)sl.sublayers.count, subp.bounds.size.width, subp.bounds.size.height, subp.transform.m11, self.sourceLayer.opacity];
+}
+
 - (void)setShadow:(NSShadow *)shadow
 {
 	_shadow = shadow;
