@@ -150,11 +150,18 @@ struct LocalAlbumView: View {
             // Bottom of the header 3-dot menu, past a divider: moves this
             // album's local files to Archive (never trashed). Streaming-only
             // albums get no entry.
-            deleteAlbumAction: deletable.isEmpty ? nil : AlbumMenuAction(
-                title: "Delete Album",
+            deleteAlbumAction: AlbumMenuAction(
+                title: "Delete from Library",
                 systemImage: "trash",
                 role: .destructive
-            ) { confirmDeleteAlbum = true },
+            ) {
+                // Saved-from-search albums have no files to archive.
+                if deletable.isEmpty { removeSaved = currentAlbum } else { confirmDeleteAlbum = true }
+            },
+            // The second choice behind the checkmark: the same Archive move
+            // as Delete Album, plus the download bookkeeping, with no second
+            // confirmation (the prompt WAS the confirmation).
+            onDeleteAlbumFromLibrary: { deleteFromLibrary(deletable) },
             activeSourceID: player.currentTrack?.id,
             activeIsPlaying: player.isPlaying,
             // Library albums show the download circle (Apple's third
@@ -177,8 +184,9 @@ struct LocalAlbumView: View {
         )
         // Same shape as the clear-archive confirmation: "Are you sure?" +
         // what moves where + destructive confirm + cancel.
+        .albumDeleteAlerts($removeSaved) { dismiss() }
         .alert("Are you sure?", isPresented: $confirmDeleteAlbum) {
-            Button("Move to Archive", role: .destructive) {
+            Button("Delete from Library", role: .destructive) {
                 // Drop the rows from the database FIRST so the album hides
                 // at once (a bare rescan leaves the stale snapshot up, and
                 // streaming fallback keeps playing — "delete didn't work").
