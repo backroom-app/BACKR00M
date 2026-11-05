@@ -231,7 +231,7 @@ struct NowPlayingView: View {
     /// sits in between so the control never blinks out on a track change.
     private var lyricsOpacity: Double {
         switch lyricsAvailable {
-        case true: 0.65
+        case true: 0.45
         case false: 0.1
         case nil: 0.35
         }
@@ -336,7 +336,7 @@ struct NowPlayingView: View {
                 // circle lives in .background so the traced 31.7x35.7 layout
                 // slot (and the 73/69.33 ink gaps) never move.
                 .buttonStyle(PlayCirclePressStyle())
-                .padding(.trailing, 69.33)
+                .padding(.trailing, 69.66) // gives Apple's 69.33 ink gap
                 Button(action: { firePulse(\.pulseNext); onNext() }) {
                     Image(systemName: "forward.fill")
                         .font(.system(size: 29.9))
