@@ -1348,6 +1348,7 @@ final class OfflineDownloadManager: ObservableObject {
             }
         }
         activeBatchStatus = nil
+        if !Task.isCancelled { Self.removePendingBatch(batchID) }
         // One persist for the whole batch (no-op when nothing staged).
         // Overrides need no flush: every track already wrote the overrides
         // file, so the flush's loadEntries() derives them.
