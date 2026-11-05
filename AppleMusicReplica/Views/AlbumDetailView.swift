@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import UIKit
 
@@ -10,11 +11,19 @@ import UIKit
 struct AlbumDetailView: View {
     let album: Album
     @ObservedObject private var favorites = FavoritesStore.shared
+    /// Live download jobs: the header ring's progress and the rows' offline
+    /// discs both read this, so a download started anywhere updates here.
+    @ObservedObject private var downloads = OfflineDownloadManager.shared
+    @ObservedObject private var pins = AlbumPinStore.shared
+    @State private var showQuality = false
     /// Called by the Play/Shuffle pills and on row taps — bound to the
     /// backend player by the presenting screen. Row taps pass the tapped
     /// song's `backendIndex` (its position in the source track list).
     var onPlay: (() -> Void)? = nil
     var onShuffle: (() -> Void)? = nil
+    /// "Play After": append this album to the END of the queue (Apple's own
+    /// Play After, as opposed to Play Next's insert-after-current).
+    var onPlayAfter: (() -> Void)? = nil
     var onSelectSong: ((Int) -> Void)? = nil
     /// Header … menu entries. When empty no ellipsis shows at all (albums
     /// have no header menu yet); playlists pass Rename/Delete here.
@@ -68,6 +77,12 @@ struct AlbumDetailView: View {
     /// Archive), rendered after a divider at the BOTTOM of the header
     /// 3-dot menu. Nil (other callers) = no entry.
     var deleteAlbumAction: AlbumMenuAction? = nil
+    /// The SECOND choice behind the downloaded album's checkmark: after the
+    /// owner picks "Delete from Library" in that prompt, this takes the album
+    /// out of the Library entirely (files archived, download pairings
+    /// dropped, retired stream rows discarded). Nil (online album pages,
+    /// playlists) = the prompt only offers removing the download.
+    var onDeleteAlbumFromLibrary: (() -> Void)? = nil
     /// Backend id of the currently playing song (owners pass
     /// `player.currentTrack?.id`): its number column becomes the red/blue
     /// wavetable instead of the track number.
@@ -101,6 +116,13 @@ struct AlbumDetailView: View {
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
     @State private var arrived = false
+    /// Download ring state. Nil = derive it from what is on disk; once the
+    /// owner taps Download the sequence drives it to `.downloaded`.
+    @State private var downloadPhase: AlbumDownloadPhase? = nil
+    @State private var downloadTask: Task<Void, Never>? = nil
+    /// The checkmark's confirmation (Apple asks which of the two the owner
+    /// means: drop the download, or the album too).
+    @State private var confirmRemoveDownload = false
     #if DEBUG
     /// Snapshot flash: dims the art briefly when a debug shot fires, so
     /// the tap is visibly acknowledged. Debug-only state.
@@ -126,6 +148,7 @@ struct AlbumDetailView: View {
     init(album: Album,
          onPlay: (() -> Void)? = nil,
          onShuffle: (() -> Void)? = nil,
+         onPlayAfter: (() -> Void)? = nil,
          onSelectSong: ((Int) -> Void)? = nil,
          menuActions: [AlbumMenuAction] = [],
          onAddSongToPlaylist: ((Song) -> Void)? = nil,
@@ -139,6 +162,7 @@ struct AlbumDetailView: View {
         duplicateCopies: ((Song) -> [SongDuplicate])? = nil,
         onArchiveDuplicate: ((String) -> Bool)? = nil,
         deleteAlbumAction: AlbumMenuAction? = nil,
+        onDeleteAlbumFromLibrary: (() -> Void)? = nil,
         activeSourceID: String? = nil,
         activeIsPlaying: Bool = true,         onDownloadAlbum: (() -> Void)? = nil,
          onAddAlbumToLibrary: (() -> Void)? = nil,
@@ -154,6 +178,7 @@ struct AlbumDetailView: View {
         self.album = album
         self.onPlay = onPlay
         self.onShuffle = onShuffle
+        self.onPlayAfter = onPlayAfter
         self.onSelectSong = onSelectSong
         self.menuActions = menuActions
         self.onAddSongToPlaylist = onAddSongToPlaylist
@@ -167,6 +192,7 @@ struct AlbumDetailView: View {
         self.duplicateCopies = duplicateCopies
         self.onArchiveDuplicate = onArchiveDuplicate
         self.deleteAlbumAction = deleteAlbumAction
+        self.onDeleteAlbumFromLibrary = onDeleteAlbumFromLibrary
         self.activeSourceID = activeSourceID
         self.activeIsPlaying = activeIsPlaying
         self.onDownloadAlbum = onDownloadAlbum
@@ -210,29 +236,12 @@ struct AlbumDetailView: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Circle())
                     }
-                    if !menuActions.isEmpty {
+                    if !menuActions.isEmpty || deleteAlbumAction != nil || onDownloadAlbum != nil {
+                        // A regular system menu: `albumMenuContent` puts a
+                        // ControlGroup first, which is what renders the
+                        // Download/Favorite/Share row horizontally.
                         Menu {
-                            ForEach(menuActions) { action in
-                                Button(action.title, systemImage: action.systemImage,
-                                       role: action.role) {
-                                    action.action()
-                                }
-                            }
-                            // Album-level delete lives at the bottom, past a
-                            // divider — same placement as the library long-press
-                            // menu below.
-                            if let del = deleteAlbumAction {
-                                Divider()
-                                Button(role: del.role) {
-                                    del.action()
-                                } label: {
-                                    // The album delete is always destructive: system
-                                    // red, never the tab tint or the monochrome menu
-                                    // white.
-                                    Label(del.title, systemImage: del.systemImage)
-                                        .foregroundStyle(.red)
-                                }
-                            }
+                            albumMenuContent
                         } label: {
                             ellipsisGlyph
                         }
@@ -729,29 +738,33 @@ struct AlbumDetailView: View {
         /// (`inkWidth` / `inkHeight` / `inkYOffset`) — it is a separate type,
         /// so the numbers are kept there rather than copied here.
         ///
-        /// Whole-line nudge, in points, if the ink top ever drifts. -0.67:
-        /// the overlay put our genre line's ink on 452.33-461.00 against the
-        /// reference's 452.00-460.00 (centroid 457.15 vs 456.46). Applied as
-        /// an offset, NOT through the top pad, so the action row below keeps
-        /// its reference 478.00.
-        /// -0.17: after the 11.6 size the ink rose to 451.00-461.67 against
-        /// the reference's 451.67-461.67.
-        static let yOffset: CGFloat = -0.17
+        /// There is deliberately no whole-line nudge here: the line's ink
+        /// position is carried entirely by the top/bottom pads on
+        /// `genreLine`, so the action row below keeps its reference 478.00
+        /// and nothing has to be hand-shifted.
     }
 
     private func genreLine(_ line: String) -> some View {
         let color = Color(red: 196 / 255, green: 196 / 255, blue: 201 / 255)
-        let head = line.components(separatedBy: " Lossless")[0]
-            .trimmingCharacters(in: .whitespaces)
-        let hasBadge = line.hasSuffix("Lossless") && head != line
-        return HStack(spacing: 0) {
-            Text(hasBadge ? head : line)
-            if hasBadge {
-                LosslessGlyph()
-                    .foregroundStyle(color)
-                    .padding(.leading, GenreLineMetrics.badgeGap)
-                Text("Lossless")
-                    .padding(.leading, GenreLineMetrics.losslessGap)
+        let quality = album.quality
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text(quality != nil && !line.isEmpty ? line + " ·" : line)
+            if let quality {
+                if quality.isLossless {
+                    LosslessGlyph()
+                        .foregroundStyle(color)
+                        .padding(.leading, GenreLineMetrics.badgeGap)
+                }
+                Text(quality.label)
+                    .padding(.leading, quality.isLossless ? GenreLineMetrics.losslessGap : GenreLineMetrics.badgeGap)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { if quality != nil { showQuality = true } }
+        .popover(isPresented: $showQuality) {
+            if let quality {
+                QualityPopover(quality: quality)
+                    .presentationCompactAdaptation(.popover)
             }
         }
         .font(.system(size: GenreLineMetrics.size, weight: GenreLineMetrics.weight))
