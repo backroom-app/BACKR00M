@@ -80,7 +80,7 @@ final class AnimatedArtworkService {
     /// Kick off (or refresh) resolution for the now-playing track. Single-
     /// flight: a track change mid-prepare is remembered and processed after.
     func prepare(for track: MediaItem) async {
-        guard PlaybackCoordinator.preferredAnimatedArtworkKey != nil else { return }
+        guard Self.enabled else { return }
         await Self.pruneStaleEntriesIfNeeded()
         // Pin with a choice: resolve the CHOSEN track, not the playing one.
         let target = effectiveTrackOverride ?? track
@@ -152,6 +152,66 @@ final class AnimatedArtworkService {
         if pinEnabled, effectiveTrackOverride != nil, pinnedArtwork == nil, let resolved = artwork {
             pinnedArtwork = (key: target.id, artwork: resolved)
         }
+    }
+
+    // MARK: - Album view cover (independent of the lock-screen slot)
+
+    private static let albumMotionKey = "AMRAlbumMotion.v1"
+    /// Animated covers are on (3-dot menu toggle) and this iOS can show them.
+    static var enabled: Bool {
+        ModSettings.shared.animatedCovers && PlaybackCoordinator.preferredAnimatedArtworkKey != nil
+    }
+    /// Albums Apple has no square motion cover for, this launch (a miss is retried next launch).
+    private var noMotion = Set<String>()
+
+    /// The saved square motion cover, or nil: no network, no search. Grids and
+    /// rails use this so scrolling never fans out requests; an album gets its
+    /// video the first time it is opened (albumMotionVideo).
+    func cachedAlbumMotionVideo(albumTitle: String, artist: String, type: String = "square") -> URL? {
+        guard Self.enabled,
+              let id = (UserDefaults.standard.dictionary(forKey: Self.albumMotionKey) as? [String: String])?[
+                "\(albumTitle.lowercased())|\(artist.lowercased())"] else { return nil }
+        let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
+        return FileManager.default.fileExists(atPath: file.path) ? file : nil
+    }
+
+    /// The square motion cover for an album, saved on disk: instant on every
+    /// open after the first, and shown without anything playing. Never touches
+    /// the now-playing slot. Album title AND artist must match Apple's album.
+    /// `type` "tall" is the 3:4 cover Now Playing shows full-screen when Apple has one.
+    /// `storeID`: the playing song's Apple store id, when it has one (search plays).
+    func albumMotionVideo(albumTitle: String, artist: String, type: String = "square",
+                          storeID: String? = nil) async -> URL? {
+        guard Self.enabled else { return nil }
+        let key = "\(albumTitle.lowercased())|\(artist.lowercased())"
+        let missKey = "\(key)|\(type)"
+        guard !noMotion.contains(missKey) else { return nil }
+        var saved = UserDefaults.standard.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
+        func cachedFile(_ id: String) -> URL? {
+            let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
+            return FileManager.default.fileExists(atPath: file.path) ? file : nil
+        }
+        if let id = saved[key], let file = cachedFile(id) { return file }
+
+        var albumID: String?
+        if let storeID { albumID = await resolveAppleAlbumID(storeID: storeID) }
+        if albumID == nil { albumID = await resolveAppleAlbumID(album: albumTitle, artist: artist) }
+        guard let module = await ensureArtworkModule(), let albumID else {
+            noMotion.insert(missKey)
+            return nil
+        }
+        // Each type at its own aspect: cropping square to the lock screen's 3:4 would zoom the art.
+        let result = try? await ModuleEngine.shared.callAny(
+            moduleID: module.moduleID, method: "getAnimatedArtwork", args: [albumID, "us", type])
+        guard let remote = result.flatMap(Self.videoURL(in:)),
+              let local = await Self.localizeVideo(remote, aspect: type == "tall" ? 0.75 : 1.0,
+                                                   name: "\(albumID)_\(type)") else {
+            noMotion.insert(missKey)
+            return nil
+        }
+        saved[key] = albumID
+        UserDefaults.standard.set(saved, forKey: Self.albumMotionKey)
+        return local
     }
 
     private func clear() {
