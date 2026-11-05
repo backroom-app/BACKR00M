@@ -76,13 +76,20 @@ struct LocalAlbumView: View {
         // not `album` — so the menu reflects the library as it is now (e.g.
         // the other copy still exists after an earlier archive lands).
         let duplicateMap = library.duplicateCopies(in: library.albums)
-        let display = AlbumPresentation
-            .makeAlbum(title: currentAlbum.title,
-                       artists: currentAlbum.artistName,
-                       artworkURL: currentAlbum.artworkURL,
-                       tracks: tracks)
-            // The yellow row badge comes from the same live map.
-            .markingDuplicates(Set(duplicateMap.keys))
+        let shownFacts = facts ?? AlbumFactsStore.facts(title: currentAlbum.title, artist: currentAlbum.artistName)
+        let display: Album = {
+            var d = AlbumPresentation
+                .makeAlbum(title: currentAlbum.title,
+                           artists: currentAlbum.artistName,
+                           artworkURL: currentAlbum.artworkURL,
+                           tracks: tracks,
+                           fallbackGenreYear: shownFacts?.headerLine)
+                // The yellow row badge comes from the same live map.
+                .markingDuplicates(Set(duplicateMap.keys))
+            d.description = shownFacts?.notes
+            d.quality = quality
+            return d
+        }()
         // File-backed tracks that still exist on disk: the only thing the
         // album Delete entry can move. Streaming-only albums get no entry.
         let deletable = tracks.filter {
@@ -94,6 +101,7 @@ struct LocalAlbumView: View {
             album: display,
             onPlay: { start(tracks, shuffled: false) },
             onShuffle: { start(tracks, shuffled: true) },
+            onPlayAfter: { player.playAfter(tracks) },
             onSelectSong: { index in playAt(tracks, index) },
             menuActions: [
                 // MENU OVERHAUL: Apple's album 3-dot menu shape — Play Next
@@ -228,6 +236,22 @@ struct LocalAlbumView: View {
         } message: {
             Text(playbackError ?? "This couldn't be played.")
         }
+        .task(id: album.tracks.map(\.id)) {
+            quality = await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks))
+        }
+        .task(id: album.id) {
+            // Saved from search: the rows still carry the iTunes track id.
+            let id = album.tracks.lazy.compactMap { track -> String? in
+                if case .catalogTrack("itunes", let id, _) = track.source { return id }
+                return nil
+            }.first
+            guard let id,
+                  AlbumFactsStore.facts(title: album.title, artist: album.artistName) == nil,
+                  let fetched = await AppleSearchSuggestions.shared.albumFacts(forTrackID: id) else { return }
+            facts = fetched
+            AlbumFactsStore.save(fetched, title: album.title, artist: album.artistName)
+            await AlbumFactsStore.applyArtwork(fetched, title: album.title, artist: album.artistName)
+        }
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
@@ -251,6 +275,31 @@ struct LocalAlbumView: View {
                 .presentationDetents([.height(380), .large])
                 .presentationDragIndicator(.visible)
         }
+    }
+
+    /// "Delete from Library" in the downloaded album's checkmark prompt. Same
+    /// semantics as the menu's Delete Album (files move to Archive — this app
+    /// never trashes), plus what a downloaded album needs: its remote->local
+    /// pairings are dropped and the retired stream rows are DISCARDED instead
+    /// of restored, so the album leaves the Library instead of falling back
+    /// to streaming the moment its files go.
+    private func deleteFromLibrary(_ deletable: [MediaItem]) {
+        let ids = deletable.map(\.id)
+        let moved = LibraryScanner.archiveAlbum(tracks: deletable)
+        for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
+        for item in moved {
+            if let path = item.localFileURL?.path {
+                OfflineDownloadManager.forgetDownload(localPath: path)
+            }
+        }
+        _ = OfflineDownloadManager.takeRetiredStreamRows(matching: ids)
+        guard !moved.isEmpty else {
+            deleteNothingFound = true
+            return
+        }
+        DatabaseStore.deleteFromDatabase(itemIDs: Set(moved.map(\.id)))
+        Task { await library.refresh(forceScan: true) }
+        dismiss()
     }
 
     /// Swipe-delete target: moves the song's file into Documents/Archive and
@@ -346,11 +395,13 @@ func meanDownloadProgress(for tracks: [MediaItem]) -> Double? {
 }
 
 /// Album download state icon for LIBRARY album cells (the Recently Added
-/// grid + the Albums grid): a trailing ring while downloading, the red
-/// filled mark when everything is file-backed. Downloading itself lives in
-/// the cell's long-press menu now — there is no idle button. The success
-/// haptic on completion lives in ContentView, gated on the Library tab
-/// being frontmost with Now Playing closed.
+/// grid + the Albums grid): a trailing ring while downloading, an orange mark
+/// only when the last attempt failed. Apple's own grid shows NOTHING for an
+/// album that is already offline — the tile is the same tile whether its
+/// songs stream or play from disk — so the red "downloaded" mark is gone.
+/// Downloading itself lives in the cell's long-press menu. The success haptic
+/// on completion lives in ContentView, gated on the Library tab being
+/// frontmost with Now Playing closed.
 struct AlbumDownloadIcon: View {
     let tracks: [MediaItem]
     let label: String
@@ -377,13 +428,6 @@ struct AlbumDownloadIcon: View {
                 .frame(width: 20, height: 20)
                 .frame(width: 32, height: 32)
                 .accessibilityLabel("Downloading for offline")
-            } else if isDownloaded {
-                // Downloaded: red filled mark — the done-indicator.
-                Image(systemName: "arrow.down.circle.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(Palette.pillIcon)
-                    .frame(width: 32, height: 32)
-                    .accessibilityLabel("Downloaded for offline")
             } else if hasDownloadError {
                 // Failed: orange mark keeps the reason one tap away (the
                 // idle download action lives in the cell's long-press menu).
