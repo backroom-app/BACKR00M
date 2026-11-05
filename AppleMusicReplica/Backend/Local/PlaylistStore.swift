@@ -60,6 +60,19 @@ final class PlaylistStore: ObservableObject {
         return playlist
     }
 
+    /// Re-point every playlist item `match` accepts at `file`.
+    func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {
+        var changed = false
+        for p in playlists.indices {
+            for i in playlists[p].items.indices
+            where match(playlists[p].items[i]) && playlists[p].items[i].artworkURL != file {
+                playlists[p].items[i] = playlists[p].items[i].withArtwork(file)
+                changed = true
+            }
+        }
+        if changed { persist() }
+    }
+
     func rename(id: UUID, name: String) {
         guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -78,7 +91,7 @@ final class PlaylistStore: ObservableObject {
     func add(_ items: [MediaItem], to id: UUID) {
         guard let index = playlists.firstIndex(where: { $0.id == id }), !items.isEmpty else { return }
         let existing = Set(playlists[index].items.map(\.id))
-        let fresh = items.filter { !existing.contains($0.id) }
+        let fresh = AlbumFactsStore.resolved(items.filter { !existing.contains($0.id) })
         guard !fresh.isEmpty else { return }
         playlists[index].items.append(contentsOf: fresh)
         playlists[index].updatedAt = Date()

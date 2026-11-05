@@ -369,6 +369,10 @@ final class PlaybackCoordinator: ObservableObject {
     /// left instead of starting over.
     func play(_ track: MediaItem, queue newQueue: [MediaItem]? = nil,
               startAt: TimeInterval = 0) async throws {
+        // Now Playing reads the row's artwork: swap in the album's saved cover.
+        amrCoverLog("SKIP play() start \(track.title)")
+        let track = AlbumFactsStore.resolved(track)
+        let newQueue = newQueue.map(AlbumFactsStore.resolved)
         playGeneration += 1
         overlapGeneration += 1 // a tap cancels a pending overlap resolve
         let myGen = playGeneration
