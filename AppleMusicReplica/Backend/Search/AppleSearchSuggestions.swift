@@ -253,10 +253,17 @@ final class AppleSearchSuggestions {
     /// pipeline's bearer token; silent nils on any failure, like everything
     /// else here.
     func artistFacts(artistID: String) async -> (born: String?, from: String?) {
-        guard let token = await bearerToken() else { return (nil, nil) }
+        guard let data = await ampData("artists/\(artistID)?extend=bornOrFormed,origin") else { return (nil, nil) }
+        return Self.facts(in: data)
+    }
+
+    /// One authed amp-api GET under `v1/catalog/{sf}/`; nil on any failure.
+    private func ampData(_ pathAndQuery: String) async -> Data? {
+        guard let token = await bearerToken() else { return nil }
+        let sep = pathAndQuery.contains("?") ? "&" : "?"
         guard let url = URL(string:
-            "https://amp-api.music.apple.com/v1/catalog/\(storefront)/artists/\(artistID)"
-            + "?extend=bornOrFormed,origin&l=\(language)&platform=web") else { return (nil, nil) }
+            "https://amp-api.music.apple.com/v1/catalog/\(storefront)/\(pathAndQuery)"
+            + "\(sep)l=\(language)&platform=web") else { return nil }
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token.value)", forHTTPHeaderField: "Authorization")
         request.setValue("https://music.apple.com", forHTTPHeaderField: "Origin")

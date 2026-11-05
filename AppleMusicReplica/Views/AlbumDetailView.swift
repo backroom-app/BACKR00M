@@ -1910,10 +1910,15 @@ private struct CircleActionButton: View {
     }
 }
 
-/// Left-aligned editorial paragraph with a MORE/less toggle past 3 lines.
+/// Left-aligned editorial paragraph; MORE (popover with the full text) shows
+/// only when the copy is cut off at 2 lines.
 private struct AlbumDescription: View {
     let text: String
-    @State private var expanded = false
+    @State private var full: CGFloat = 0
+    @State private var shown: CGFloat = 0
+    @State private var showFull = false
+    /// MORE only when the 2-line copy is shorter than the whole text.
+    private var truncated: Bool { full > shown + 1 }
 
     /// The copy with inline markdown applied, so an emphasised album name
     /// ("since *Whole Lotta Red*, appearing" — the reference italicises the
@@ -1926,76 +1931,86 @@ private struct AlbumDescription: View {
             ?? AttributedString(text)
     }
 
+    /// The paragraph exactly as drawn, optionally clamped. Used twice: the
+    /// visible 2-line copy and an unclamped hidden copy whose height says
+    /// whether anything is cut off.
+    private func copy(lines: Int?, color: Color = Color(red: 202 / 255, green: 202 / 255, blue: 202 / 255)) -> some View {
+        Text(attributed)
+            // 15.1, not 15.5: at 15.5 the first word drifted right of the
+            // reference and line 1 wrapped before "roughly" (ref 14.00pt ink).
+            // Leading 1.97 holds the reference's own 20.00 line pitch.
+            .font(.system(size: 15.1))
+            .foregroundStyle(color)
+            .lineSpacing(1.97)
+            // -0.041: removes the accumulated rightward drift along line 1.
+            .tracking(-0.041)
+            .lineLimit(lines)
+            .multilineTextAlignment(.leading)
+    }
+
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Text(attributed)
-                // 15.5, not 14: the reference line inks 14.00pt tall against
-                // our 12.67 (both lines, both shots), and its words run the
-                // same 1:1 percentage wide. Leading comes down 3.3 -> 1.15 so
-                // the reference's own 20.00 line pitch is unchanged.
-                // 15.1, not 15.5: at 15.5 the overlay showed the first word
-                // DRIFTING right (owner: "playboi drifts at the right") — ours
-                // inked 21.33-69.67 against Apple's 21.33-68.33, i.e. +1.33
-                // over nine glyphs (+0.15 each, 2.8% wide), and that
-                // accumulation is also why our line 1 wrapped before
-                // "roughly" while Apple's fits it. Drift-free and the
-                // reference's own line break are the same setting.
-                .font(.system(size: 15.1))
-                .foregroundStyle(Color(red: 202 / 255, green: 202 / 255, blue: 202 / 255))
-                // 1.97: holds the reference's own 20.00 line pitch at 15.1
-                // (18.03 of line box).
-                .lineSpacing(1.97)
-                // -0.033 per character: the body ink accumulates as the line
-                // runs (owner: "whole description drifts over time"). Line 1
-                // starts on 21.33 in both and ends 369.00 vs 367.00; 2.00
-                // over 61 glyphs is 0.033 of extra advance each.
-                // -0.041: at -0.033 line 1's word starts still ran 0.33-0.67
-                // right of the reference's (74.67/140.00/186.33/317.33 vs
-                // 74.33/139.67/186.00/316.67).
-                .tracking(-0.041)
-                .lineLimit(expanded ? nil : 2)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if !expanded {
-                Text("MORE")
-                    // 13, not 15.5: the reference chip inks 332.67-369.00 by
-                    // 566.67-576.00 — 36.33 wide, 9.33 cap — and 15.5 bold
-                    // rendered 43.33 wide by 10.85 cap. Widths scale exactly:
-                    // 43.33 x 13/15.5 = 36.34. (An earlier pass called the chip
-                    // 18 tall and went condensed: that height was line 1's
-                    // tail bleeding into the measurement window.)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
-                    // 1.00 up: at 13 the chip's ink landed at 567.67 against
-                    // the reference's 566.67 (maxY was already on 576.67).
-                    .offset(y: -1.0)
-                    // Fade measured off the reference, line 2, peak text
-                    // luminance per column: flat 202 until x 290, then
-                    // 186/167/149/133/116/98/62 at 295…325 — fully opaque
-                    // 328 wide, i.e. 40pt of ramp ending ~4 before the chip.
-                    // Ours was 64pt of ramp (`.clear` to solid across 28 +
-                    // the chip) and only reached 159 by the text's last
-                    // column, so the tail stayed legible: softer AND longer
-                    // (owner: "the fade out is sharper and not as long").
-                    // A 0.9 stop puts opaque at 292.67 + 36 = 328.67. The
-                    // gradient is pinned to a 40pt box: as the chip's own
-                    // background it also spanned the chip (76.34 total), so
-                    // the stop landed on 361 and the ramp came out half as
-                    // steep as measured (ours 200/184/178/165/157/146/135
-                    // at 295…325 against the reference's 186/167/149/133/
-                    // 116/98/62).
-                    .padding(.leading, 40)
-                    .background(alignment: .leading) {
-                        LinearGradient(stops: [
-                            .init(color: .clear, location: 0),
-                            .init(color: Color(red: 50 / 255, green: 50 / 255, blue: 50 / 255), location: 0.9)
-                        ], startPoint: .leading, endPoint: .trailing)
-                            .frame(width: 40)
-                    }
+        // Preview + MORE are ONE target (system plain style = Apple's press
+        // dim), opening the full notes in a popover whose arrow points at
+        // the block's centre.
+        if !truncated {
+            preview // nothing more to show: plain text, never a greyed button
+        } else {
+            Button { showFull = true } label: { preview }
+            .buttonStyle(.plain)
+            .popover(isPresented: $showFull) {
+                ScrollView {
+                    copy(lines: nil, color: .white) // popover body is white, like Apple's
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(16)
+                }
+                .frame(idealWidth: 340, maxHeight: 420)
+                .presentationCompactAdaptation(.popover)
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture { expanded.toggle() }
+    }
+
+    private var preview: some View {
+        ZStack(alignment: .bottomTrailing) {
+            copy(lines: 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(alignment: .top) {
+                    copy(lines: nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .hidden()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { full = $0 }
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shown = $0 }
+                // Fade the text itself out into whatever is behind it (the
+                // page background is a cover-tinted gradient, so a coloured
+                // overlay can't match it): 40pt ramp to clear, then clear
+                // under the chip. Reference ramp ends ~4pt before the chip.
+                .mask {
+                    VStack(spacing: 0) {
+                        Color.black
+                        if truncated {
+                            HStack(spacing: 0) {
+                                Color.black
+                                LinearGradient(stops: [
+                                    .init(color: .black, location: 0),
+                                    .init(color: .clear, location: 0.9)
+                                ], startPoint: .leading, endPoint: .trailing)
+                                    .frame(width: 40)
+                                // Chip-width gap, sized by the chip's own font.
+                                Text("MORE").font(.system(size: 13, weight: .bold)).hidden()
+                            }
+                            .frame(height: 18)
+                        }
+                    }
+                }
+            if truncated {
+                Text("MORE")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+                    // 1.33 up puts the ink on the reference's 566.67-576.00
+                    // (a bottom pad, not an offset, so re-wrapping can't drift it).
+                    .padding(.bottom, 1.33)
+            }
+        }
     }
 }
 
