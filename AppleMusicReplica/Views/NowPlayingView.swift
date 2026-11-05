@@ -715,6 +715,21 @@ struct NowPlayingView: View {
             } else if let artworkURL {
                 ArtworkView(url: artworkURL, size: 249.33,
                             cornerRadius: showQueue ? queueHeaderCornerRadius : nil)
+                    // Apple's animated cover for the playing track's exact album
+                    // (title + artist must match; fetched on first sight, then saved).
+                    .animatedCover(album: tallCoverURL == nil && modSettings.animatedCovers ? currentTrack?.albumTitle : nil,
+                                   artist: currentTrack?.albumArtistName ?? currentTrack?.artistName,
+                                   cornerRadius: showQueue ? queueHeaderCornerRadius : 10,
+                                   fetch: true,
+                                   // Crossfade static -> animated as the player opens, back on close.
+                                   // Always on once loaded: the flight mirrors this art (portal), so
+                                   // the static -> animated crossfade is the flight's own thumb ->
+                                   // art fade. Fading it here too made a second crossfade at the
+                                   // landing. Frozen while dragged (`paused`).
+                                   active: true,
+                                   paused: transition.interactiveDragActive,
+                                   nowPlaying: true,
+                                   storeID: currentTrack?.appleStoreID)
             } else {
                 // Neutral placeholder via the shared view (nil URL) — a
                 // single call, no inference load, never the debug asset.
