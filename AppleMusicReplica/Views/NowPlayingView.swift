@@ -370,7 +370,46 @@ struct NowPlayingView: View {
             }
             .foregroundStyle(.white)
             .buttonStyle(.plain)
-            .padding(.top, compact ? 0 : 44.14)
+            .disabled(currentTrack == nil) // placeholder: nothing to play
+            .padding(.top, compact ? 0 : 42.64)
+    }
+
+    /// Apple's artist-line menu: each row names where it goes underneath.
+    private func artistMenuRows() -> [UIMenuElement] { artistMenuRows(albumSymbol: "square.stack") }
+
+    /// The 3-dot menu draws Go to Album with a note-in-square; the artist menu uses square.stack.
+    private func artistMenuRows(albumSymbol: String) -> [UIMenuElement] {
+        guard let track = currentTrack else { return [] }
+        var rows: [UIMenuElement] = []
+        if let album = track.albumTitle, !album.isEmpty {
+            rows.append(UIAction(title: "Go to Album", subtitle: album,
+                                 image: UIImage(systemName: albumSymbol) ?? UIImage(systemName: "square.stack")) { _ in
+                Task { destination = await TrackDestination.album(for: track) }
+            })
+        }
+        rows.append(UIAction(title: "Go to Artist", subtitle: track.artistName,
+                             image: UIImage(systemName: "microphone.dynamic.on.stand")
+                                ?? UIImage(systemName: "music.mic")) { _ in
+            Task { destination = await TrackDestination.artist(for: track) }
+        })
+        return rows
+    }
+
+    // shortcut: copies the backdrop's eased crossfade (MediaCoreUI curve 0,0,.3,1), not yet read
+    // from Music's own NP code; replace once the binary gives the real values.
+    static let coverSwap = Animation.timingCurve(0, 0, 0.3, 1, duration: 0.4)
+
+    private var volumeDragBinding: Binding<CGFloat> {
+        Binding(
+            get: { volumeDrag ?? volumeProgress.wrappedValue },
+            set: { v in
+                volumeDrag = v
+                // 20 Hz to the device is still a smooth ramp to the ear.
+                if Date().timeIntervalSince(volumePushedAt) > 0.05 {
+                    volumePushedAt = Date()
+                    volumeProgress.wrappedValue = v
+                }
+            })
     }
 
     /// Volume row, split out of `body` (solver timeout).
@@ -2082,14 +2121,91 @@ struct AnimatedArtworkBackground: View {
     /// Local audio file of the playing track (decoded audio pulse source).
     var audioFileURL: URL? = nil
     var isPlaying: Bool = true
+    /// False while the surface is off screen: the Metal renderer is only
+    /// built once this turns true (see AppleBackdropView.isActive) — the
+    /// popup content is mounted at launch, so building eagerly cost seconds
+    /// of shader compilation before the Library was usable.
+    var isActive: Bool = true
 
     var body: some View {
-        AppleBackdropView(
-            artworkURL: artworkURL,
-            fallbackName: fallbackName,
-            audioFileURL: audioFileURL,
-            isPlaying: isPlaying
-        )
+        Group {
+            if NativeBackdrop.available {
+                // Built only while the popup is open (same launch-cost rule as isActive).
+                if isActive { NativeBackdropView(artworkURL: artworkURL, fallbackName: fallbackName) }
+            } else {
+                AppleBackdropView(
+                    artworkURL: artworkURL,
+                    fallbackName: fallbackName,
+                    audioFileURL: audioFileURL,
+                    isPlaying: isPlaying,
+                    isActive: isActive
+                )
+            }
+        }
         .ignoresSafeArea()
     }
 }
+
+/// Where the artist menu goes: the library page when the library has it, else Apple's page,
+/// found exactly through the song's store id (search plays).
+enum TrackDestination: Identifiable {
+    case localAlbum(LocalAlbum)
+    case onlineAlbum(OnlineAlbum)
+    case localArtist(String)
+    case onlineArtist(OnlineArtist)
+
+    var id: String {
+        switch self {
+        case .localAlbum(let a): "la:\(a.id)"
+        case .onlineAlbum(let a): "oa:\(a.id)"
+        case .localArtist(let n): "lr:\(n)"
+        case .onlineArtist(let a): "or:\(a.id)"
+        }
+    }
+
+    @MainActor @ViewBuilder var page: some View {
+        switch self {
+        case .localAlbum(let a): LocalAlbumView(album: a)
+        case .onlineAlbum(let a): OnlineAlbumView(album: a)
+        case .localArtist(let n): LocalArtistCatalogView(artistName: n)
+        case .onlineArtist(let a): OnlineArtistView(artist: a)
+        }
+    }
+
+    @MainActor static func album(for track: MediaItem) async -> TrackDestination? {
+        let key = ArtworkStore.albumKey(for: track) ?? ""
+        if let local = MediaLibrary.shared.albums.first(where: { $0.id == "album.\(key)" }) {
+            return .localAlbum(local)
+        }
+        guard let song = await appleSong(track), let id = song["collectionId"] else { return nil }
+        return .onlineAlbum(OnlineAlbum(
+            provider: .itunes, albumID: "\(id)",
+            title: song["collectionName"] as? String ?? track.albumTitle ?? "",
+            artistName: song["artistName"] as? String ?? track.artistName,
+            artworkURL: track.artworkURL, trackCount: song["trackCount"] as? Int, year: track.year))
+    }
+
+    @MainActor static func artist(for track: MediaItem) async -> TrackDestination? {
+        let name = track.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let inLibrary = LocalSearchIndex.shared.songs.contains {
+            $0.artistName.caseInsensitiveCompare(name) == .orderedSame
+                || $0.albumArtistName?.caseInsensitiveCompare(name) == .orderedSame
+        }
+        if inLibrary { return .localArtist(name) }
+        let id = await appleSong(track)?["artistId"].map { "\($0)" } ?? name
+        return .onlineArtist(OnlineArtist(provider: .itunes, artistID: id, name: name,
+                                          artworkURL: nil, subtitle: "Artist"))
+    }
+
+    /// The iTunes `lookup` row for a catalog song, or nil (library files, other providers).
+    private static func appleSong(_ track: MediaItem) async -> [String: Any]? {
+        guard let storeID = track.appleStoreID,
+              let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)"),
+              let (data, _) = try? await URLSession.shared.data(from: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return (json["results"] as? [[String: Any]])?.first
+    }
+}
+
+
+
