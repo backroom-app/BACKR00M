@@ -400,24 +400,16 @@ final class PlaybackCoordinator: ObservableObject {
         // Shuffle order is built once in toggleShuffle() and stays stable;
         // the next pick is drawn ahead into shuffleNext (see ensureShuffleNext).
         let url = try await playbackURL(for: track)
+        amrCoverLog("SKIP url ready local=\(url.isFileURL)")
         guard myGen == playGeneration else { return }
         // Crossfade ON + switching tracks mid-playback: overlap instead of
         // cutting (auto handoffs use the tick-driven 5s window; manual skips
         // overlap 1.2s — see MARK Crossfade). Same-track replays cut.
-        if isCrossfadeEnabled, isPlaying, avPlayer != nil, track.id != currentTrack?.id {
-            do {
-                try beginOverlap(track: track, index: queuePosition, url: url, window: 1.2, consumePeek: false)
-                // Tail (scrobble start, peek refill, ticker) runs at overlap
-                // completion, not here.
-                return
-            } catch {
-                cancelOverlap()
-                // Fall through to the cut below.
-            }
-        } else {
-            cancelOverlap()
-        }
+        // Crossfade is only the natural end-of-song handoff (crossfadeTick); every play() — a
+        // swipe, a skip button, a tap — cuts straight to the new track.
+        cancelOverlap()
         try await startEngine(for: track, url: url, startAt: startAt)
+        amrCoverLog("SKIP engine started")
         guard myGen == playGeneration else { return }
         ensureShuffleNext()
         wireRemoteCommandsIfNeeded()
@@ -457,14 +449,6 @@ final class PlaybackCoordinator: ObservableObject {
         player.allowsExternalPlayback = false
         player.usesExternalPlaybackWhileExternalScreenIsActive = false
         player.volume = 0
-        if ModSettings.shared.loudnessNormalization, url.isFileURL {
-            Task { @MainActor in
-                if let env = await AudioEnvelope.load(url: url),
-                   let mix = await AudioEnvelope.makeLoudnessAudioMix(for: item.asset, gain: env.recommendedGain) {
-                    item.audioMix = mix
-                }
-            }
-        }
         overlapEndObserver = NotificationCenter.default
             .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: item)
             .sink { [weak self, item] _ in
@@ -984,6 +968,7 @@ final class PlaybackCoordinator: ObservableObject {
         }
         currentTrackListenedSeconds = 0
         currentTrack = track
+        amrCoverLog("SKIP currentTrack set")
         revalidateCurrentTrack()
         duration = track.duration ?? 0
         // Seed the resumed position into the clock HERE, not by seeking after
@@ -996,12 +981,6 @@ final class PlaybackCoordinator: ObservableObject {
         try configureAudioSession()
         let item = makePlayerItem(for: url)
         item.audioTimePitchAlgorithm = pitchFollowsSpeed ? .varispeed : .spectral
-        if ModSettings.shared.loudnessNormalization, url.isFileURL {
-            if let env = await AudioEnvelope.load(url: url),
-               let mix = await AudioEnvelope.makeLoudnessAudioMix(for: item.asset, gain: env.recommendedGain) {
-                item.audioMix = mix
-            }
-        }
         let player = AVPlayer(playerItem: item)
         // FIX(airplay): audio-only route. External playback (allowed by
         // default) makes picking a Mac open QuickTime with an audio

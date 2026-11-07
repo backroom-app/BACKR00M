@@ -1426,6 +1426,7 @@ struct NowPlayingView: View {
                 return
             }
             commitInFlight = true
+            amrCoverLog("SKIP swipe commit")
             // Snapshot the preview BEFORE firing the transport: advance()
             // moves queuePosition synchronously, so live previews would
             // recompute to next-next mid-pose. The card rides this frozen
