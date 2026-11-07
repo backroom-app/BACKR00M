@@ -150,18 +150,28 @@ struct DotMenuButton: UIViewRepresentable {
     var onToggleFavorite: () -> Void
     var onAddToPlaylist: () -> Void
     var onTrackInfo: () -> Void
+    /// Now Playing's bare dots (no circle), sized to Apple's ink. The queue header keeps the circle.
+    var plain = false
+    /// The track, for the Add / Share strip.
+    var track: MediaItem? = nil
+    /// Go to Album / Go to Artist rows (Now Playing's own, shared with the artist menu).
+    var navRows: (() -> [UIMenuElement])? = nil
 
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .system)
         button.frame = CGRect(x: 0, y: 0, width: 32, height: 32)
-        button.backgroundColor = UIColor.white.withAlphaComponent(0.1)
+        if !plain { button.backgroundColor = UIColor.white.withAlphaComponent(0.1) }
         button.layer.cornerRadius = 16
-        button.tintColor = amrPlainMenusOn() ? .white : nil
-        let config = UIImage.SymbolConfiguration(pointSize: 17.9, weight: .regular)
+        button.tintColor = amrPlainMenusOn() || plain ? .white : nil
+        let config = plain
+            ? UIImage.SymbolConfiguration(pointSize: 16, weight: .bold)
+            : UIImage.SymbolConfiguration(pointSize: 17.9, weight: .regular)
         button.setImage(UIImage(systemName: "ellipsis", withConfiguration: config), for: .normal)
         // Single tap opens the menu (default UIButton behavior needs a
         // long-press when a menu is set).
         button.showsMenuAsPrimaryAction = true
+        // Our rows sit at the top whichever way the menu opens (far from the thumb).
+        button.preferredMenuElementOrder = .fixed
         button.menu = UIMenu(children: [
             UIDeferredMenuElement.uncached { completion in
                 completion(context.coordinator.children())
@@ -171,12 +181,14 @@ struct DotMenuButton: UIViewRepresentable {
     }
     func updateUIView(_ button: UIButton, context: Context) {
         let c = context.coordinator
+        c.track = track
+        c.navRows = navRows
         c.favorited = favorited
         c.onToggleFavorite = onToggleFavorite
         c.onAddToPlaylist = onAddToPlaylist
         c.onTrackInfo = onTrackInfo
         button.isEnabled = enabled
-        button.tintColor = amrPlainMenusOn() ? .white : nil
+        button.tintColor = amrPlainMenusOn() || plain ? .white : nil
     }
     func makeCoordinator() -> Coordinator {
         Coordinator(
@@ -192,6 +204,8 @@ struct DotMenuButton: UIViewRepresentable {
         var onToggleFavorite: () -> Void
         var onAddToPlaylist: () -> Void
         var onTrackInfo: () -> Void
+        var track: MediaItem?
+        var navRows: (() -> [UIMenuElement])?
         init(favorited: Bool, onToggleFavorite: @escaping () -> Void, onAddToPlaylist: @escaping () -> Void, onTrackInfo: @escaping () -> Void) {
             self.favorited = favorited
             self.onToggleFavorite = onToggleFavorite
@@ -199,16 +213,83 @@ struct DotMenuButton: UIViewRepresentable {
             self.onTrackInfo = onTrackInfo
         }
         func children() -> [UIMenuElement] {
-            let fav = favorited
-                ? UIAction(title: "Unfavorite", image: UIImage(systemName: "star.slash"), attributes: .destructive) { _ in self.onToggleFavorite() }
-                : UIAction(title: "Favorite", image: UIImage(systemName: "star")) { _ in self.onToggleFavorite() }
-            let add = UIAction(title: "Add to Playlist…", image: UIImage(systemName: "text.badge.plus")) { _ in self.onAddToPlaylist() }
-            let info = UIAction(title: "Track Info", image: UIImage(systemName: "info.circle")) { _ in self.onTrackInfo() }
+            // Ours first (top): extras, low priority for one-handed use.
             var rows: [UIMenuElement] = SliderMenuBuilder.children()
-            rows.append(UIMenu(options: .displayInline, children: [fav, add, info]))
-            // Track Info covers tags — no Edit Tags row in Now Playing.
+            let info = UIAction(title: "Track Info", image: UIImage(systemName: "info.circle")) { _ in self.onTrackInfo() }
+            // A plain row that flips, like Favorite.
+            let animated = ModSettings.shared.animatedCovers
+                ? UIAction(title: "Turn Off Animated Cover", image: UIImage(systemName: "livephoto.slash")) { _ in
+                    ModSettings.shared.animatedCovers = false }
+                : UIAction(title: "Turn On Animated Cover", image: UIImage(systemName: "livephoto")) { _ in
+                    ModSettings.shared.animatedCovers = true }
+            rows.append(UIMenu(options: .displayInline, children: [info, animated]))
+
+            // Apple's menu (screenshot 1.00.50), minus Create Station; View Credits, Share Lyrics and
+            // Suggest Less have nothing behind them here yet.
+            var strip: [UIMenuElement] = []
+            if let track {
+                let inLibrary = track.source.isLocalFile
+                strip.append(UIAction(title: "Add", image: UIImage(systemName: "plus.circle.fill"),
+                                      attributes: inLibrary ? .disabled : []) { _ in
+                    DatabaseStore.addToLibrary([track]) })
+            }
+            strip.append(self.favorited
+                ? UIAction(title: "Unfavorite", image: UIImage(systemName: "star.slash.fill")) { _ in self.onToggleFavorite() }
+                : UIAction(title: "Favorite", image: UIImage(systemName: "star.fill")) { _ in self.onToggleFavorite() })
+            if let track {
+                strip.append(UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up.fill")) { _ in
+                    ShareKit.present(ShareKit.items(for: track)) })
+            }
+            let palette = UIMenu(options: .displayInline, children: strip)
+            palette.preferredElementSize = .medium
+            rows.append(palette)
+            rows.append(UIMenu(options: .displayInline, children: [
+                UIAction(title: "Add to Playlist", image: UIImage(systemName: "text.badge.plus")) { _ in self.onAddToPlaylist() },
+            ]))
+            if let nav = navRows?(), !nav.isEmpty {
+                rows.append(UIMenu(options: .displayInline, children: nav))
+            }
             return rows
         }
+    }
+}
+
+/// An invisible button that opens a UIKit menu on tap, laid over SwiftUI content (the Now Playing
+/// artist line) so the content keeps its own look. Rows are built fresh at each presentation.
+struct TapMenuButton: UIViewRepresentable {
+    var children: () -> [UIMenuElement]
+    /// Text the button draws itself, so the menu has content to lift on open like the 3-dot does
+    /// (an empty button gave the system nothing to animate). Additive white, as Now Playing's text.
+    var text: String? = nil
+    var fontSize: CGFloat = 17
+    var whiteAlpha: CGFloat = 1
+
+    func makeUIView(context: Context) -> UIButton {
+        let button = UIButton(type: .custom)
+        let label = UILabel()
+        label.tag = 1
+        label.layer.compositingFilter = "plusL"
+        button.addSubview(label)
+        button.showsMenuAsPrimaryAction = true
+        button.tintColor = amrPlainMenusOn() ? .white : nil
+        button.menu = UIMenu(children: [
+            UIDeferredMenuElement.uncached { completion in completion(context.coordinator.children()) },
+        ])
+        return button
+    }
+    func updateUIView(_ button: UIButton, context: Context) {
+        context.coordinator.children = children
+        guard let label = button.viewWithTag(1) as? UILabel else { return }
+        label.text = text
+        label.font = .systemFont(ofSize: fontSize, weight: .regular)
+        label.textColor = UIColor.white.withAlphaComponent(whiteAlpha)
+        label.sizeToFit()
+        label.frame.origin = .zero
+    }
+    func makeCoordinator() -> Coordinator { Coordinator(children: children) }
+    final class Coordinator {
+        var children: () -> [UIMenuElement]
+        init(children: @escaping () -> [UIMenuElement]) { self.children = children }
     }
 }
 

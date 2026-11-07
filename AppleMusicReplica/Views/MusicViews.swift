@@ -638,7 +638,7 @@ struct ArtworkView: View {
                 Self.holdLastShown[newURL] = img
             } else if let oldURL,
                       let img = ArtworkCache.shared.image(for: oldURL)
-                      ?? Self.fileCache[oldURL.path]
+                      ?? Self.cachedFileImage(oldURL, maxPixel: CGFloat(ArtworkCache.pixels(for: size)))
                       ?? Self.lastShownFor(oldURL) {
                 Self.holdLastShown[newURL] = img
             }
@@ -654,12 +654,35 @@ struct ArtworkView: View {
         // soon as it exists rather than leaving the placeholder.
         .task(id: url) {
             guard let url, url.isFileURL else { return }
+            if let hit = image {
+                loadedImage = hit
+                return
+            }
+            // Decode off the main thread, then publish. No polling loop: a
+            // cover that lands late (a growing scan writes it moments after
+            // the row appears) re-runs this task because the view is rebuilt
+            // when the library publishes, and the retry below covers the
+            // window in between.
+            let maxPixel = max(64, ArtworkCache.pixels(for: size))
+            let live = ArtworkStore.rebasedArtworkURL(url) ?? url
+            let decoded: UIImage? = await Task.detached(priority: .userInitiated) { () -> SendableImage in
+                guard FileManager.default.fileExists(atPath: live.path) else { return SendableImage(nil) }
+                return SendableImage(Self.downsampledImage(atPath: live.path, maxPixel: maxPixel))
+            }.value.image
+            guard !Task.isCancelled else { return }
+            if let decoded {
+                Self.fileCache[Self.fileCacheKey(path: live.path, bucket: maxPixel)] = decoded
+                loadedImage = decoded
+                return
+            }
+            // Not on disk yet: retry briefly, exactly as the old poll did.
             for _ in 0..<30 {
-                if let img = image {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                if Task.isCancelled { return }
+                if let img = Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel)) {
                     loadedImage = img
                     return
                 }
-                try? await Task.sleep(nanoseconds: 200_000_000)
             }
         }
         // Remote retry: AsyncImage never retries, so one failed fetch

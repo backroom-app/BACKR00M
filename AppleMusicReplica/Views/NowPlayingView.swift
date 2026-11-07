@@ -653,7 +653,10 @@ struct NowPlayingView: View {
                         },
                         onTrackInfo: {
                             if let track = currentTrack { infoTrackItem = track }
-                        }
+                        },
+                        plain: true,
+                        track: currentTrack,
+                        navRows: { artistMenuRows(albumSymbol: "music.note.square") }
                     )
                 .frame(width: 32, height: 32)
                 // Original D5 presentation: a genuine SwiftUI popover with
