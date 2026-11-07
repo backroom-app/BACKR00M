@@ -246,12 +246,27 @@ final class AnimatedArtworkService {
     // MARK: - Apple catalog id resolution (iTunes Search API, no auth)
 
     private func resolveAppleAlbumID(for track: MediaItem) async -> String? {
-        let term: String
-        if let album = track.albumTitle, !album.isEmpty {
-            term = "\(album) \(track.artistName)"
-        } else {
-            term = "\(track.title) \(track.artistName)"
-        }
+        if let storeID = track.appleStoreID, let id = await resolveAppleAlbumID(storeID: storeID) { return id }
+        guard let album = track.albumTitle, !album.isEmpty else { return nil }
+        return await resolveAppleAlbumID(album: album, artist: track.artistName)
+    }
+
+    /// Exact album for an Apple catalog row (anything played from search): `lookup` by the
+    /// song's store id. The title search below misses songs its index doesn't carry.
+    private func resolveAppleAlbumID(storeID: String) async -> String? {
+        let key = "id:\(storeID)"
+        if let cached = appleAlbumCache.value(for: key) { return cached }
+        guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)"),
+              let (data, _) = try? await URLSession.shared.data(from: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let id = ((json["results"] as? [[String: Any]])?.first?["collectionId"]).map({ "\($0)" })
+        else { return nil }
+        appleAlbumCache.set(id, for: key)
+        return id
+    }
+
+    private func resolveAppleAlbumID(album albumTitle: String, artist artistName: String) async -> String? {
+        let term = "\(albumTitle) \(artistName)"
         if let cached = appleAlbumCache.value(for: term) { return cached }
 
         var components = URLComponents(string: "https://itunes.apple.com/search")!
@@ -272,10 +287,8 @@ final class AnimatedArtworkService {
             // strangers' records; the old first-result fallback pinned some
             // random artist's motion cover onto our track and cached it.
             // No match = nil = the static cover (correct behavior).
-            guard let album = track.albumTitle?.lowercased(), !album.isEmpty else {
-                return nil
-            }
-            let artist = track.artistName.lowercased()
+            let album = albumTitle.lowercased()
+            let artist = artistName.lowercased()
             let id = results.first {
                 guard ($0["collectionName"] as? String)?.lowercased() == album else {
                     return false
