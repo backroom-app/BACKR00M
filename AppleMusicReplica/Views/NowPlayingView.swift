@@ -439,8 +439,15 @@ struct NowPlayingView: View {
                         // layout change.
                         .contentShape(Rectangle().inset(by: -11))
                 }
-                .buttonStyle(InstantPressStyle())
+                .buttonStyle(DimPressStyle())
                 .disabled(currentTrack == nil)
+    }
+
+    /// Semibold: Apple's bubble stroke measured 1.34x ours at regular (IMG_0404).
+    private func lyricsGlyph(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 20.6, weight: .semibold))
+            .frame(width: 22.3, height: 21)
     }
 
     private var airplayButton: some View {
@@ -535,14 +542,14 @@ struct NowPlayingView: View {
                         if let songID { favorites.toggle(songID: songID) }
                     } label: {
                         Image(systemName: songFavorited ? "star.fill" : "star")
-                            .font(.system(size: 17.5))
+                            // Semibold: Apple's stroke measured 1.29x ours at regular (IMG_0404).
+                            .font(.system(size: 20.5, weight: .semibold))
                             .foregroundStyle(.white)
                             // FIX(star-center): the SF star glyph carries
-                            // extra whitespace below its optical center —
-                            // nudge up so it reads centered in the circle.
+                            // extra whitespace below its optical center.
                             .offset(y: -0.75)
                             .frame(width: 32, height: 32)
-                            .background(Circle().fill(.white.opacity(0.1)))
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(songID == nil)
