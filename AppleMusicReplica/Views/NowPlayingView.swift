@@ -1443,7 +1443,9 @@ struct NowPlayingView: View {
             if dir == .next { onNext() } else { onPrevious() }
             // Timeout: nothing landed (slow resolve that outlasts the pose,
             // or a failed skip) — drop the pose and glide home truthfully.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            // 2.5s: a search track resolves its stream first, and landing after 1.2s fell through
+            // to the plain swap, which crossfades the text.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
                 guard commitInFlight else { return }
                 commitInFlight = false
                 commitPreview = nil
