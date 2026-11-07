@@ -414,21 +414,33 @@ struct NowPlayingView: View {
                     // keeps one set of chrome and the header follows along.
                     showPane(.lyrics)
                 }) {
-                    Image(systemName: "quote.bubble")
-                        .font(.system(size: 20.6))
-                        .frame(width: 22.3, height: 21)
+                    lyricsGlyph("quote.bubble")
                         // Dimmed to a ghost when the track has no lyrics, the
                         // same as any other unavailable control. The state is
                         // known in advance because lookups are warmed for the
                         // playing track and its neighbours.
-                        .foregroundStyle(lyricsActive
-                                         ? .black.opacity(0.75)
-                                         : .white.opacity(lyricsOpacity))
+                        .foregroundStyle(.white.opacity(lyricsOpacity))
+                        .blendMode(.plusLighter)
+                        .opacity(lyricsActive ? 0 : 1)
+                        // Active (Apple): the disc and the quotes are filled; the bubble, outline
+                        // and all, is open.
                         .background(
                             Circle()
-                                .fill(.white.opacity(lyricsActive ? 0.6 : 0))
+                                .fill(.white.opacity(0.6))
                                 .frame(width: 38, height: 38)
+                                .mask {
+                                    // The whole bubble (outline included) is cut out of the disc;
+                                    // the fill glyph's quotes are its holes, so they stay filled.
+                                    ZStack {
+                                        Rectangle()
+                                        lyricsGlyph("quote.bubble.fill").blendMode(.destinationOut)
+                                    }
+                                    .compositingGroup()
+                                }
+                                .opacity(lyricsActive ? 1 : 0)
                         )
+                        // Apple swaps the two states instantly; showPane's animation faded them.
+                        .transaction { $0.animation = nil }
                         // FIX(lyrics-tap): the glyph frame (~22x21) was the
                         // whole hit area, next to the queue button's 44pt
                         // circle — the button felt dead. The hit shape expands
