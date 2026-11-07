@@ -980,12 +980,92 @@ struct NowPlayingView: View {
         .padding(.horizontal, 24)
     }
 
+    /// The tall cover: behind the UI, above the backdrop. Full-screen it fades into the backdrop at
+    /// its bottom edge; with the queue/lyrics open it shrinks onto the (invisible) square slot's frame.
+    @ViewBuilder private var tallCoverLayer: some View {
+        if fullBleedActive, let tallCoverURL {
+            GeometryReader { geo in
+                let origin = geo.frame(in: .global).origin
+                let r = showQueue
+                    ? lastArtFrame.offsetBy(dx: -origin.x, dy: -origin.y)
+                    : CGRect(x: 0, y: 0, width: geo.size.width, height: geo.size.width / 0.75)
+                FrameVideoView(url: tallCoverURL, paused: transition.interactiveDragActive, nowPlaying: true)
+                    .frame(width: r.width, height: r.height)
+                    .clipped()
+                    // The fade dissolves as it shrinks (a solid layer's opacity animates, stops don't).
+                    .mask {
+                        ZStack {
+                            LinearGradient(stops: [.init(color: .black, location: 0.8),
+                                                   .init(color: .clear, location: 1)],
+                                           startPoint: .top, endPoint: .bottom)
+                            Color.black.opacity(showQueue ? 1 : 0)
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: showQueue ? 10 : 0))
+                    .offset(x: r.minX, y: r.minY)
+                    .opacity(showQueue && queueCollapsed || tallExiting ? 0 : 1)
+                    // New identity per video (its player is @StateObject: without this the next
+                    // album kept the previous cover), so a song change crossfades old -> new.
+                    .id(tallCoverURL)
+                    .transition(.opacity)
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .animation(.easeOut(duration: 0.22), value: queueCollapsed)
+            .animation(.spring(response: 0.3, dampingFraction: 0.85), value: showQueue)
+            .transition(.opacity)
+        }
+    }
+
     var body: some View {
         Group {
             if isLandscapeNP { landscapeStack } else { portraitStack }
         }
+        // Landed = open AND the measured flight position at the top (the
+        // `transitioning` flag lags a few frames, which flashed before).
         .frame(maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
+        .animation(.easeInOut(duration: 0.45), value: fullBleedActive)
+        .task(id: "\(currentTrack?.albumTitle ?? "")|\(currentTrack?.albumArtistName ?? currentTrack?.artistName ?? "")|\(modSettings.animatedCovers)") {
+            // The old cover stays until the next is known, then they crossfade (like the backdrop).
+            var found: URL?
+            if let track = currentTrack, let album = track.albumTitle, !album.isEmpty {
+                // Saved on disk: swap now, before the static cover gets a frame on screen.
+                let artist = track.albumArtistName ?? track.artistName
+                if let cached = AnimatedArtworkService.shared.cachedAlbumMotionVideo(
+                    albumTitle: album, artist: artist, type: "tall"), cached != tallCoverURL {
+                    withAnimation(Self.coverSwap) { tallExiting = false; tallCoverURL = cached }
+                }
+                found = await AnimatedArtworkService.shared.albumMotionVideo(
+                    albumTitle: album, artist: track.albumArtistName ?? track.artistName, type: "tall",
+                    storeID: track.appleStoreID)
+            }
+            guard !Task.isCancelled, found != tallCoverURL else { return }
+            if found == nil, tallCoverURL != nil, isOpen {
+                // Tall -> static: crossfade, then drop the video.
+                withAnimation(Self.coverSwap) { tallExiting = true }
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                guard !Task.isCancelled else { return }
+                tallCoverURL = nil
+                tallExiting = false
+                return
+            }
+            withAnimation(Self.coverSwap) {
+                tallExiting = false
+                tallCoverURL = found
+            }
+        }
+        .onChange(of: fullBleedActive, initial: true) { _, now in
+            FrameVideoSource.fullBleedActive = now
+            amrCoverLog("fullBleed=\(now) tall=\(tallCoverURL?.lastPathComponent ?? "nil")")
+        }
+        .onChange(of: tallCoverURL) { old, new in
+            amrCoverLog("tall \(old?.lastPathComponent ?? "nil") -> \(new?.lastPathComponent ?? "nil") track=\(currentTrack?.title ?? "nil")")
+        }
+        .sheet(item: $destination) { dest in
+            NavigationStack { dest.page }
+                .preferredColorScheme(.dark)
+        }
         // Horizontal swipes are owned by a UIKit pan installed on the popup
         // CONTENT VIEW itself (see LNPopupSkipInstaller in ContentView's
         // popupContentViewCustomizer). Attaching it here via SwiftUI gestures
