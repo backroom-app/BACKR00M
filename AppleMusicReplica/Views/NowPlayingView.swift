@@ -420,16 +420,17 @@ struct NowPlayingView: View {
                     // FIX(speaker-white): full white whenever the volume bar is
                     // expanded (traced Apple behavior) — playback state only
                     // dims the collapsed row.
-                    .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.5))
+                    .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.45))
+                    .blendMode(.plusLighter)
                     // Grow OUTWARD, away from the bar: the bar-facing edge stays
                     // put (anchor trailing) so expansion pushes toward the screen
                     // edge, not into the slider.
                     .scaleEffect(volExpanded ? 1.35 : 1, anchor: UnitPoint(x: 1, y: 0.5))
                     .frame(width: 8.3, height: 12.3)
                 ProgressBarView(
-                    progress: volumeProgress,
+                    progress: volumeDragBinding,
                     expanded: $volExpanded,
-                    width: 265.3,
+                    width: 267.3,
                     expandedWidth: 278.6667,
                     expandedHeight: 17.3333
                 )
@@ -700,24 +701,62 @@ struct NowPlayingView: View {
                     // ride the finger via offset; only the incoming card
                     // mounts/unmounts. Non-drag swaps (transport button /
                     // auto-next) animate via .id + .transition as before.
-                    MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
-                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                    // The badge sits right after the text; a long title scrolls in what's left of the window.
+                    let explicit = currentTrack?.isExplicit == true
+                    let titleWidth = Self.textWidth(shownTitle, size: 20, weight: .semibold).rounded(.up)
+                    let badgedWindow = Self.textWindowWidth - 21.67
+                    HStack(spacing: 6.67) {
+                        MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
+                                    restInset: 32.67,
+                                    visibleWidth: explicit ? min(titleWidth, badgedWindow) : Self.textWindowWidth,
+                                    // A window hugging a short badged title must not fade its last letters.
+                                    edgeFade: explicit && titleWidth <= badgedWindow ? 0 : 18,
+                                    resetTrigger: isOpen)
+                        if explicit {
+                            ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
+                                          fill: .white.opacity(0.85))
+                        }
+                    }
                         .frame(height: 23.555, alignment: .top)
-                    MarqueeText(text: shownArtists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                    // Apple's secondary controls ADD a fixed brightness to whatever is behind them
+                    // Additive (plusLighter), like every translucent Now Playing control.
+                    let artistWidth = Self.textWidth(shownArtists, size: 19.85, weight: .regular)
+                    // A name that fits is drawn by the menu button itself (so it lifts like the
+                    // 3-dot when the menu opens); a scrolling one stays with the marquee.
+                    // Always the SwiftUI marquee (additive like every other
+                    // translucent control). The UIKit button's own label never
+                    // rendered its plusL filter, so the artist alone stayed
+                    // plain; the button is now only the tap target.
+                    let artistInButton = false
+                    MarqueeText(text: shownArtists, size: 19.85, weight: .regular, color: .white.opacity(0.45),
                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                         .frame(height: 22.377, alignment: .top)
+                        .blendMode(.plusLighter)
+                        .opacity(artistInButton ? 0 : 1)
+                        // Tap the artist: Apple's Go to Album / Go to Artist menu. Covers the text only.
+                        .overlay(alignment: .topLeading) {
+                            TapMenuButton(children: artistMenuRows,
+                                          text: artistInButton ? shownArtists : nil,
+                                          fontSize: 19.85, whiteAlpha: 0.45)
+                                .frame(width: min(artistWidth, 240.33))
+                                // The skip-swipe band covers this line; it lets taps here through.
+                                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                                    skipGate.artistTapRect = $0
+                                }
+                        }
                 }
     }
 
     /// Incoming drag card column, split out of `titleRow` (solver timeout).
     private func incomingTitleColumn(next: SwipePreview) -> some View {
-                                VStack(alignment: .leading, spacing: 1.41) {
+                                VStack(alignment: .leading, spacing: 0.9) {
                                     MarqueeText(text: next.title, size: 20, weight: .semibold, color: .white,
                                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                                             .frame(height: 23.555, alignment: .top)
-                                    MarqueeText(text: next.artists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                                    MarqueeText(text: next.artists, size: 19.85, weight: .regular, color: .white.opacity(0.45),
                                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                                             .frame(height: 22.377, alignment: .top)
+                                            .blendMode(.plusLighter)
                                 }
     }
 
@@ -1722,19 +1761,21 @@ private struct PlaybackBarRow: View {
                     // Brightness rides the row's spring below, so it FADES to
                     // white on expand.
                     .contentTransition(.identity)
-                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : (isPlaying ? 0.65 : 0.35)))
+                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : 0.25))
+                    .blendMode(.plusLighter)
                     // Trace "Expanded Playback Bar.svg" (1171x2534 @3x):
                     // "1:25" ink box h29px = 9.67pt; 9.67 / SF cap 0.696 =
                     // 13.5pt visual from the 12pt base => scale 1.125.
                     .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 1, y: 0))
                     .frame(height: 14.133, alignment: .top)
                 Spacer()
-                Text("-\(clockString(max(0, duration - displayTime)))")
+                Text("\u{2212}\(clockString(max(0, duration - displayTime)))")
                     .font(.system(size: 12, weight: .semibold))
                     .monospacedDigit()
                     .lineLimit(1)
                     .contentTransition(.identity)
-                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : (isPlaying ? 0.65 : 0.35)))
+                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : 0.25))
+                    .blendMode(.plusLighter)
                     .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 0, y: 0))
                     .frame(height: 14.133, alignment: .top)
             }
