@@ -98,6 +98,22 @@ struct NowPlayingView: View {
     /// Cache the layout frame and re-derive the endpoint whenever the visual
     /// size inputs change.
     @State private var lastArtFrame: CGRect = .zero
+    /// Apple's tall animated cover for this album, when it has one. It replaces the square art:
+    /// full-screen behind the UI, shrunk (center-cropped) into the queue/lyrics header slot.
+    @State private var tallCoverURL: URL?
+    @State private var airplayPressed = false
+    /// Tall -> static: the tall video fades out in place as the square fades in.
+    @State private var tallExiting = false
+    /// Page opened from the artist menu.
+    @State private var destination: TrackDestination?
+    /// Volume while dragged. Writing the player's published volume on every touch event re-rendered
+    /// the whole player and drove the system slider per event, so the drag lagged the finger.
+    @State private var volumeDrag: CGFloat?
+    @State private var volumePushedAt = Date.distantPast
+    @ObservedObject private var modSettings = ModSettings.shared
+    private var fullBleedActive: Bool {
+        tallCoverURL != nil && modSettings.animatedCovers && !isLandscapeNP && videoPlayer == nil
+    }
 
     /// Push the art slot's REAL on-screen visual box to the morph endpoint.
     ///
@@ -128,6 +144,8 @@ struct NowPlayingView: View {
     /// button lands directly on `.lyrics`.
     @State private var queueTab: QueueTab = .queue
     @ObservedObject private var transition = PopupTransitionProgress.shared
+    /// Progress at the moment a dismiss drag was released (1 for a tap close).
+    @State private var dragBarReleaseP: CGFloat = 1
     @Environment(\.verticalSizeClass) private var vSize
     /// iPhone landscape (compact height): Now Playing splits into
     /// art-left / controls-right. Queue state keeps the portrait stack
@@ -381,27 +399,35 @@ struct NowPlayingView: View {
                 // see FIX(vol-push)). The collapsed capsule centers inside it,
                 // which is what makes its own gaps read 14.7/13.0.
                 .padding(.leading, 8)
-                .padding(.trailing, 6.33)
+                .padding(.trailing, 7.33)
                 Image(systemName: "speaker.wave.3.fill")
                     .font(.system(size: 13.9))
                     // FIX(speaker-white): full white whenever the volume bar is
                     // expanded (traced Apple behavior) — playback state only
                     // dims the collapsed row.
-                    .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.5))
+                    .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.45))
+                    .blendMode(.plusLighter)
                     // Grow OUTWARD, away from the bar (anchor leading here so
                     // the bar-facing edge stays put and it pushes right).
                     .scaleEffect(volExpanded ? 1.35 : 1, anchor: UnitPoint(x: 0, y: 0.5))
                     .frame(width: 18.3, height: 13.7)
             }
             .padding(.leading, 35)
-            .padding(.trailing, 35.37)
+            .padding(.trailing, 34.37)
             // FIX(bar-push): the bar slot is now always 17.33 tall (was 13.7
             // when collapsed) — shave 1.8pt here and 1.8pt above the bottom
             // row so every row keeps its traced position.
             // FIX(np-gap1): measured transport->volume centre gap 83.5 vs 85.5
             // official -> +2.0 here (was 56.37).
-            .padding(.top, compact ? 0 : 58.37)
+            .padding(.top, compact ? 0 : 61.37)
             .animation(spring, value: volExpanded)
+            // Release: land the exact final value, then hand the bar back to the device volume.
+            .onChange(of: volExpanded) { _, expanded in
+                if !expanded, let v = volumeDrag {
+                    volumeProgress.wrappedValue = v
+                    volumeDrag = nil
+                }
+            }
     }
 
     /// Bottom action row, split out of `body` (solver timeout).
