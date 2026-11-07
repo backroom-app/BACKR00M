@@ -20,13 +20,20 @@ final class ModSettings: ObservableObject {
         static let hideToolbarBackground = "AMRHideToolbarBackground"
         static let connectedSearchTab = "AMRConnectedSearchTab"
         static let hideRedesign = "AMRHideRedesign"
-        static let loudnessNormalization = "AMRModLoudnessNormalization"
         static let waveformScrubber = "AMRModWaveformScrubber"
         static let downloadLatestVersion = "AMRModDownloadLatestVersion"
         static let libraryGridColumns = "AMRModLibraryGridColumns"
         static let plainContextMenus = "AMRModPlainContextMenus"
+        static let autoDownloadLibrary = "AMRModAutoDownloadLibrary"
+        static let preloadWindow = "AMRModPreloadWindow"
+        static let preloadWifiOnly = "AMRModPreloadWifiOnly"
+        static let animatedCovers = "AMRModAnimatedCovers"
     }
 
+    /// Apple's animated covers everywhere (Now Playing, album pages, lock screen). Default ON.
+    @Published var animatedCovers: Bool {
+        didSet { defaults.set(animatedCovers, forKey: Key.animatedCovers) }
+    }
     /// Current lyric line as lock-screen animated artwork.
     @Published var lockScreenLyrics: Bool {
         didSet { defaults.set(lockScreenLyrics, forKey: Key.lockScreenLyrics) }

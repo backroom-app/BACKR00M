@@ -256,18 +256,24 @@ enum SliderMenuBuilder {
     /// element when the menu opens — never during a drag).
     @MainActor static func children() -> [UIMenuElement] {
         let player = MusicBackend.shared.player
-        guard let cls = NSClassFromString("UICustomViewMenuElement") as? NSObject.Type else {
+        guard let element = customElement({ MenuSlidersView() }) else {
             return [UIMenu(title: "Sliders unavailable on this iOS", children: [])]
         }
-        let block: @convention(block) (UIMenuElement) -> UIView = { _ in MenuSlidersView() }
-        let element = cls.perform(NSSelectorFromString("elementWithViewProvider:"), with: block)
-            .takeUnretainedValue() as! UIMenuElement
         // No lock/reset rows: the rate stays where the user leaves it.
         // Pitch rides the speed (varispeed — tape/slowed/nightcore).
         let rows: [UIMenuElement] = [
             UIMenu(options: .displayInline, children: [element]),
         ]
         return rows
+    }
+
+    /// A menu row drawing `make()`'s view, via the private `UICustomViewMenuElement`. Nil when
+    /// this iOS lacks the class.
+    @MainActor static func customElement(_ make: @escaping @MainActor () -> UIView) -> UIMenuElement? {
+        guard let cls = NSClassFromString("UICustomViewMenuElement") as? NSObject.Type else { return nil }
+        let block: @convention(block) (UIMenuElement) -> UIView = { _ in MainActor.assumeIsolated { make() } }
+        return cls.perform(NSSelectorFromString("elementWithViewProvider:"), with: block)
+            .takeUnretainedValue() as? UIMenuElement
     }
 }
 
@@ -315,14 +321,16 @@ final class MenuSlidersView: UIView {
             Self.row(title: "Sleep", value: sleepValue, slider: sleepSlider),
         ])
         stack.axis = .vertical
-        stack.spacing = 10
+        // Gaps below each slider match the menu's 16pt left inset (screenshot 12.07.31: they
+        // measured 18.3pt between rows and 26.7pt at the bottom).
+        stack.spacing = 7.67
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: topAnchor, constant: 12),
             stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1.33),
             widthAnchor.constraint(equalToConstant: 280),
         ])
     }
