@@ -457,9 +457,12 @@ struct NowPlayingView: View {
                 ZStack {
                     Image(systemName: "airplay.audio")
                         .font(.system(size: 20.3))
-                        .foregroundStyle(.white.opacity(0.65))
+                        .foregroundStyle(.white.opacity(0.56))
+                        .blendMode(.plusLighter)
                         .frame(width: 44, height: 44)
-                    AirPlayRoutePicker()
+                        .opacity(airplayPressed ? DimPressStyle.pressedOpacity : 1)
+                        .animation(.easeOut(duration: 0.08), value: airplayPressed)
+                    AirPlayRoutePicker(pressed: $airplayPressed)
                         .frame(width: 44, height: 44)
                         .opacity(0.02)
                 }
@@ -472,16 +475,18 @@ struct NowPlayingView: View {
                     Image(systemName: "list.bullet")
                         .font(.system(size: 21.0))
                         .foregroundStyle(showQueue && queueTab == .queue
-                                         ? .black.opacity(0.75) : .white.opacity(0.55))
-                        .frame(width: 44, height: 44)
+                                         ? .black.opacity(0.75) : .white.opacity(0.45))
+                        .blendMode(showQueue && queueTab == .queue ? .normal : .plusLighter)
+                                                .frame(width: 44, height: 44)
                         .background(
                             Circle()
                                 .fill(.white.opacity(showQueue && queueTab == .queue ? 0.6 : 0))
                                 .frame(width: 38, height: 38)
                         )
+                        .transaction { $0.animation = nil }
                         .contentShape(Circle())
                 }
-                .buttonStyle(InstantPressStyle())
+                .buttonStyle(DimPressStyle())
                 .sensoryFeedback(.impact(weight: .light), trigger: showQueue)
     }
 
@@ -1834,8 +1839,28 @@ struct SpeedPitchPopoverView: View {
 // FIX(airplay): native route picker. Tapping it opens the system AirPlay
 // menu automatically — no action closure needed.
 private struct AirPlayRoutePicker: UIViewRepresentable {
+    /// The picker eats the touch, so its inner button reports press state for the glyph's dim.
+    @Binding var pressed: Bool
+
+    final class Coordinator: NSObject {
+        var pressed: Binding<Bool>
+        init(pressed: Binding<Bool>) { self.pressed = pressed }
+        @objc func down() { pressed.wrappedValue = true }
+        @objc func up() { pressed.wrappedValue = false }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(pressed: $pressed) }
+
     func makeUIView(context: Context) -> AVRoutePickerView {
         let picker = AVRoutePickerView(frame: .zero)
+        // shortcut: relies on AVRoutePickerView's private inner UIButton; if a future iOS drops it,
+        // the glyph just stops dimming on press (the picker still works).
+        DispatchQueue.main.async {
+            guard let button = picker.subviews.compactMap({ $0 as? UIButton }).first else { return }
+            button.addTarget(context.coordinator, action: #selector(Coordinator.down), for: .touchDown)
+            button.addTarget(context.coordinator, action: #selector(Coordinator.up),
+                             for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
+        }
         picker.activeTintColor = .white
         picker.tintColor = .white
         picker.backgroundColor = .clear
@@ -1882,6 +1907,16 @@ struct PlayCirclePressStyle: ButtonStyle {
 // FIX(queue-hit): instant touch-down feedback, no spring fade.
 // Plain style gives zero press indication, so taps feel dead until
 // release. This scales immediately while pressed and snaps back.
+/// Lyrics / AirPlay / queue: Apple's dim on press, never a size change (0.5 is the owner's estimate).
+struct DimPressStyle: ButtonStyle {
+    static let pressedOpacity = 0.5
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? Self.pressedOpacity : 1)
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+    }
+}
+
 struct InstantPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
