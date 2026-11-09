@@ -584,7 +584,10 @@ enum DatabaseStore {
             try data.write(to: databaseURL, options: .atomic)
             decodedRows = rows
             decodedByPath = nil // re-derive with the new rows on next read
-            NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil)
+            // Async: callers still hold dbWriteLock here, and a synchronous post to
+            // MediaLibrary's main-queue observer from a background writer blocked on
+            // main while main could be waiting on that lock (deadlock, review PR #7).
+            DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
         } catch {
             // Disk write failed — the in-memory mirror stays authoritative
             // for this launch; the save retries on the next add.
@@ -695,7 +698,10 @@ enum DatabaseStore {
             decodedRows = sorted
             decodedByPath = entries
             mirrorLock.unlock()
-            NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil)
+            // Async: callers still hold dbWriteLock here, and a synchronous post to
+            // MediaLibrary's main-queue observer from a background writer blocked on
+            // main while main could be waiting on that lock (deadlock, review PR #7).
+            DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
             print("[Perf] persist \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
             return true
         } catch {
