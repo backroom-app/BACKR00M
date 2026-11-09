@@ -777,6 +777,12 @@ struct AlbumDetailView: View {
                     // badge box 330,1206 30x28 -> 10x9.33pt at 12pt (symbolic)
                     .font(.system(size: 12))
                     .foregroundStyle(.yellow)
+                    // Same 44pt tap zone as the row's dots, which is what the
+                    // 12pt glyph alone was never giving: trailing alignment
+                    // keeps the triangle's ink exactly where it was (the box
+                    // grows leftwards, away from the dots).
+                    .frame(width: 44, height: 44, alignment: .trailing)
+                    .contentShape(Rectangle())
                     .accessibilityLabel("\(song.title) is also in another album — choose which copy to archive")
             }
         }

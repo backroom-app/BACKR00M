@@ -971,7 +971,6 @@ struct ArtistCatalogView: View {
         }
         let filtered = OfflineDownloadManager.filterLatestVersions(items)
         DatabaseStore.addToLibrary(filtered)
-        Task { await MediaLibrary.shared.refresh() }
     }
 
     /// "#rrggbb" from the tracker's era fields → Color. (Kept for the era
