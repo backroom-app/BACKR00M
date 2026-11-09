@@ -11,7 +11,9 @@ enum AlbumPresentation {
             durationSeconds: Int((track.duration ?? 0).rounded()),
             backendIndex: index,
             sourceID: track.id,
-            discNumber: track.discNumber,
+            // Disc 0 means "unset" (see AlbumSection.groups): legacy rows in
+            // the database still carry it.
+            discNumber: (track.discNumber ?? 0) > 0 ? track.discNumber : nil,
             // Unnumbered = the FILE carries no track-number tag. Only local
             // files have real tags, so catalog rows keep their positional
             // fallback number (catalog albums are numbered, per Apple).
@@ -26,7 +28,12 @@ enum AlbumPresentation {
             // always shows the track artist.
             artists: Self.featureSubtitle(trackArtist: track.artistName,
                                           albumArtists: albumArtists),
-            isMusicVideo: track.isMusicVideo
+            isMusicVideo: track.isMusicVideo,
+            // Already on disk = already downloaded. Local files are offline
+            // by definition; catalog tracks are offline only once their
+            // download recorded a remote->local path.
+            isOffline: track.source.isLocalFile
+                || OfflineDownloadManager.localURL(forRemoteID: track.id) != nil
         )
     }
 
@@ -85,7 +92,8 @@ enum AlbumPresentation {
                           artists: String,
                           artworkURL: URL?,
                           tracks: [MediaItem],
-                          placeholderCount: Int? = nil) -> Album {
+                          placeholderCount: Int? = nil,
+                          fallbackGenreYear: String? = nil) -> Album {
         // Canonical order FIRST: backendIndex — the playback index row taps
         // hand back — must point into the SAME order the rows display.
         let ordered = canonicalOrder(tracks)
@@ -108,7 +116,7 @@ enum AlbumPresentation {
                                    placeholderCount: songs.isEmpty ? placeholderCount : nil),
             songs: songs.isEmpty ? placeholderSongs : songs,
             artworkURL: artworkURL,
-            genreLine: genreLine(tracks: ordered)
+            genreLine: genreLine(tracks: ordered, fallback: fallbackGenreYear)
         )
     }
 
@@ -151,18 +159,14 @@ enum AlbumPresentation {
         )
     }
 
-    /// "Genre · Year" for the header subtitle slot (Apple's album
-    /// subtitle). Nil when the files carry neither — the header draws a
-    /// shell there instead of inventing tags.
-    private static func genreLine(tracks: [MediaItem]) -> String? {
+    /// "Genre · Year" for the header subtitle slot (Apple's album subtitle):
+    /// the files' tags, else `fallback` (Apple's catalog). Nil when there is
+    /// nothing to show. Audio quality is scanned separately (AlbumQuality).
+    private static func genreLine(tracks: [MediaItem], fallback: String?) -> String? {
         let genre = tracks.compactMap(\.genre).first { !$0.isEmpty }
         let year = tracks.compactMap(\.year).first
-        switch (genre, year) {
-        case let (g?, y?): return "\(g) · \(y)"
-        case let (g?, nil): return g
-        case let (nil, y?): return "\(y)"
-        case (nil, nil): return nil
-        }
+        let parts = [genre, year.map(String.init)].compactMap { $0 }
+        return parts.isEmpty ? fallback : parts.joined(separator: " · ")
     }
 
     private static func metadata(songCount: Int, durations: [TimeInterval]) -> String {
