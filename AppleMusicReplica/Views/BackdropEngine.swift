@@ -2539,6 +2539,15 @@ struct AppleBackdropView: UIViewRepresentable {
     var fallbackName: String = ""
     var audioFileURL: URL? = nil
     var isPlaying: Bool = true
+    /// False while Now Playing is closed. This view lives INSIDE the popup
+    /// content, which is mounted from launch whether or not the popup is open,
+    /// so building the Metal renderer eagerly spent seconds of shader
+    /// compilation and LUT work before the owner could even scroll the Library
+    /// (measured build 42: a 4.9s main stall, `[BD] renderer init OK` only at
+    /// 20.2s). Nothing is drawn while closed anyway — the backdrop fades in
+    /// from the halfway point of the open — so the build now waits for
+    /// `isActive`.
+    var isActive: Bool = true
 
     func makeUIView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice())
@@ -2577,28 +2586,11 @@ struct AppleBackdropView: UIViewRepresentable {
         // track change during the build can't leave stale art on screen.
         coordinator.artworkChanged(url: artworkURL, fallback: fallbackName)
         coordinator.playbackChanged(fileURL: audioFileURL, isPlaying: isPlaying)
-        let build = BackdropBuildInput(device: view.device,
-                                       pixelFormat: view.colorPixelFormat,
-                                       displayScale: Float(view.contentScaleFactor))
-        Task.detached(priority: .userInitiated) {
-            let renderer = build.device.flatMap {
-                BackdropRenderer(device: $0, pixelFormat: build.pixelFormat,
-                                 displayScale: build.displayScale)
-            }
-            await MainActor.run {
-                guard let renderer, let view = coordinator.view else {
-                    print("[BD] renderer init FAILED")
-                    // DIAGNOSTIC: red view = renderer init failed (Metal library/pipeline).
-                    coordinator.view?.isPaused = true
-                    coordinator.view?.backgroundColor = .systemRed
-                    return
-                }
-                print("[BD] renderer init OK")
-                view.delegate = renderer
-                coordinator.attach(renderer: renderer)
-                coordinator.installPinchGesture(on: view)
-                view.isPaused = false
-            }
+        // Deferred: no renderer while the popup is closed (see `isActive`).
+        // A closed popup draws nothing, so skipping the build costs no frame.
+        if isActive {
+            coordinator.buildRenderer(pixelFormat: view.colorPixelFormat,
+                                      displayScale: Float(view.contentScaleFactor))
         }
         return view
     }
@@ -2608,6 +2600,12 @@ struct AppleBackdropView: UIViewRepresentable {
         // renderer is ready (see `attach`).
         context.coordinator.artworkChanged(url: artworkURL, fallback: fallbackName)
         context.coordinator.playbackChanged(fileURL: audioFileURL, isPlaying: isPlaying)
+        // The popup is opening: build now, once (`buildRenderer` is idempotent
+        // and never touches the main thread beyond wiring the finished one up).
+        if isActive, context.coordinator.renderer == nil {
+            context.coordinator.buildRenderer(pixelFormat: view.colorPixelFormat,
+                                              displayScale: Float(view.contentScaleFactor))
+        }
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -2632,6 +2630,41 @@ struct AppleBackdropView: UIViewRepresentable {
         private var desiredFallback = ""
         private var desiredAudioURL: URL?
         private var desiredPlaying = false
+
+        /// True once the Metal build has been kicked off (it is started
+        /// lazily, the first time the popup opens, so a launch never pays for
+        /// it).
+        private var buildStarted = false
+
+        /// Start the (background) renderer build. Safe to call repeatedly:
+        /// only the first call does anything.
+        func buildRenderer(pixelFormat: MTLPixelFormat, displayScale: Float) {
+            guard !buildStarted, let view, let device = view.device else { return }
+            buildStarted = true
+            let build = BackdropBuildInput(device: device,
+                                           pixelFormat: pixelFormat,
+                                           displayScale: displayScale)
+            Task.detached(priority: .userInitiated) {
+                let renderer = build.device.flatMap {
+                    BackdropRenderer(device: $0, pixelFormat: build.pixelFormat,
+                                     displayScale: build.displayScale)
+                }
+                await MainActor.run {
+                    guard let renderer, let view = self.view else {
+                        print("[BD] renderer init FAILED")
+                        // DIAGNOSTIC: red view = renderer init failed (Metal library/pipeline).
+                        self.view?.isPaused = true
+                        self.view?.backgroundColor = .systemRed
+                        return
+                    }
+                    print("[BD] renderer init OK")
+                    view.delegate = renderer
+                    self.attach(renderer: renderer)
+                    self.installPinchGesture(on: view)
+                    view.isPaused = false
+                }
+            }
+        }
 
         /// Install the finished renderer and apply whatever artwork/playback
         /// state was requested while it was still building.
@@ -2671,9 +2704,11 @@ struct AppleBackdropView: UIViewRepresentable {
 
         /// Local files load synchronously-fast; remote catalog art goes
         /// through ArtworkLoader like the old backdrop did.
-        private static func loadImage(url: URL?, fallback: String,
+        static func loadImage(url: URL?, fallback: String,
                                       key: String) async -> UIImage? {
-            if let url, url.isFileURL {
+            // A restored session keeps the cover path from a previous install's data
+            // container; rebase it onto the live Artwork folder (else: gray default).
+            if let url = ArtworkStore.rebasedArtworkURL(url), url.isFileURL {
                 return UIImage(contentsOfFile: url.path)
             }
             if key == fallback, !fallback.isEmpty, let asset = UIImage(named: fallback) {

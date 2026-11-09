@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import UIKit
 
@@ -10,11 +11,19 @@ import UIKit
 struct AlbumDetailView: View {
     let album: Album
     @ObservedObject private var favorites = FavoritesStore.shared
+    /// Live download jobs: the header ring's progress and the rows' offline
+    /// discs both read this, so a download started anywhere updates here.
+    @ObservedObject private var downloads = OfflineDownloadManager.shared
+    @ObservedObject private var pins = AlbumPinStore.shared
+    @State private var showQuality = false
     /// Called by the Play/Shuffle pills and on row taps — bound to the
     /// backend player by the presenting screen. Row taps pass the tapped
     /// song's `backendIndex` (its position in the source track list).
     var onPlay: (() -> Void)? = nil
     var onShuffle: (() -> Void)? = nil
+    /// "Play After": append this album to the END of the queue (Apple's own
+    /// Play After, as opposed to Play Next's insert-after-current).
+    var onPlayAfter: (() -> Void)? = nil
     var onSelectSong: ((Int) -> Void)? = nil
     /// Header … menu entries. When empty no ellipsis shows at all (albums
     /// have no header menu yet); playlists pass Rename/Delete here.
@@ -68,6 +77,12 @@ struct AlbumDetailView: View {
     /// Archive), rendered after a divider at the BOTTOM of the header
     /// 3-dot menu. Nil (other callers) = no entry.
     var deleteAlbumAction: AlbumMenuAction? = nil
+    /// The SECOND choice behind the downloaded album's checkmark: after the
+    /// owner picks "Delete from Library" in that prompt, this takes the album
+    /// out of the Library entirely (files archived, download pairings
+    /// dropped, retired stream rows discarded). Nil (online album pages,
+    /// playlists) = the prompt only offers removing the download.
+    var onDeleteAlbumFromLibrary: (() -> Void)? = nil
     /// Backend id of the currently playing song (owners pass
     /// `player.currentTrack?.id`): its number column becomes the red/blue
     /// wavetable instead of the track number.
@@ -101,6 +116,13 @@ struct AlbumDetailView: View {
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
     @State private var arrived = false
+    /// Download ring state. Nil = derive it from what is on disk; once the
+    /// owner taps Download the sequence drives it to `.downloaded`.
+    @State private var downloadPhase: AlbumDownloadPhase? = nil
+    @State private var downloadTask: Task<Void, Never>? = nil
+    /// The checkmark's confirmation (Apple asks which of the two the owner
+    /// means: drop the download, or the album too).
+    @State private var confirmRemoveDownload = false
     #if DEBUG
     /// Snapshot flash: dims the art briefly when a debug shot fires, so
     /// the tap is visibly acknowledged. Debug-only state.
@@ -126,6 +148,7 @@ struct AlbumDetailView: View {
     init(album: Album,
          onPlay: (() -> Void)? = nil,
          onShuffle: (() -> Void)? = nil,
+         onPlayAfter: (() -> Void)? = nil,
          onSelectSong: ((Int) -> Void)? = nil,
          menuActions: [AlbumMenuAction] = [],
          onAddSongToPlaylist: ((Song) -> Void)? = nil,
@@ -139,6 +162,7 @@ struct AlbumDetailView: View {
         duplicateCopies: ((Song) -> [SongDuplicate])? = nil,
         onArchiveDuplicate: ((String) -> Bool)? = nil,
         deleteAlbumAction: AlbumMenuAction? = nil,
+        onDeleteAlbumFromLibrary: (() -> Void)? = nil,
         activeSourceID: String? = nil,
         activeIsPlaying: Bool = true,         onDownloadAlbum: (() -> Void)? = nil,
          onAddAlbumToLibrary: (() -> Void)? = nil,
@@ -154,6 +178,7 @@ struct AlbumDetailView: View {
         self.album = album
         self.onPlay = onPlay
         self.onShuffle = onShuffle
+        self.onPlayAfter = onPlayAfter
         self.onSelectSong = onSelectSong
         self.menuActions = menuActions
         self.onAddSongToPlaylist = onAddSongToPlaylist
@@ -167,6 +192,7 @@ struct AlbumDetailView: View {
         self.duplicateCopies = duplicateCopies
         self.onArchiveDuplicate = onArchiveDuplicate
         self.deleteAlbumAction = deleteAlbumAction
+        self.onDeleteAlbumFromLibrary = onDeleteAlbumFromLibrary
         self.activeSourceID = activeSourceID
         self.activeIsPlaying = activeIsPlaying
         self.onDownloadAlbum = onDownloadAlbum
@@ -210,29 +236,12 @@ struct AlbumDetailView: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Circle())
                     }
-                    if !menuActions.isEmpty {
+                    if !menuActions.isEmpty || deleteAlbumAction != nil || onDownloadAlbum != nil {
+                        // A regular system menu: `albumMenuContent` puts a
+                        // ControlGroup first, which is what renders the
+                        // Download/Favorite/Share row horizontally.
                         Menu {
-                            ForEach(menuActions) { action in
-                                Button(action.title, systemImage: action.systemImage,
-                                       role: action.role) {
-                                    action.action()
-                                }
-                            }
-                            // Album-level delete lives at the bottom, past a
-                            // divider — same placement as the library long-press
-                            // menu below.
-                            if let del = deleteAlbumAction {
-                                Divider()
-                                Button(role: del.role) {
-                                    del.action()
-                                } label: {
-                                    // The album delete is always destructive: system
-                                    // red, never the tab tint or the monochrome menu
-                                    // white.
-                                    Label(del.title, systemImage: del.systemImage)
-                                        .foregroundStyle(.red)
-                                }
-                            }
+                            albumMenuContent
                         } label: {
                             ellipsisGlyph
                         }
@@ -413,6 +422,14 @@ struct AlbumDetailView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        // Fill the page even when the album has no cover. An art-less album
+        // used to lay out narrower than a covered one: its header rule
+        // measured 35.00-354.67 against the normal 20.00-369.67 and every
+        // row sat 15pt right (004KT). Nothing in the ZStack demanded the
+        // full width once the 420pt backdrop art was absent, so the list
+        // settled at its content width and centred. The page must never
+        // depend on whether a cover exists.
+        .frame(maxWidth: .infinity)
         // Art top lands at trace y=115pt (345px). Overlay against the real
         // screenshot: with 24pt the art edge sat at 375px vs the reference's
         // 348px (9pt low, pushing the whole header down), so the gap is 15pt.
@@ -424,13 +441,13 @@ struct AlbumDetailView: View {
         .scrollBounceBehavior(.always, axes: .vertical)
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
-        .task {
-            arrived = false
-            // The grid→album zoom runs ~0.4s; taps before that land on a
-            // moving row.
-            try? await Task.sleep(nanoseconds: 450_000_000)
-            arrived = true
-        }
+        // Apple's album page keeps the iOS 26 soft fade even on iOS 27.
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        // The whole page ignores touches until the push/zoom has landed (taps
+        // mid-flight hit Play/Shuffle or a row). Ends on UIKit's own transition
+        // completion, not a guessed timer, and greys nothing.
+        .allowsHitTesting(arrived)
+        .background(TransitionEndProbe { arrived = true })
         // Store-driven changes (playlist delete/reorder from the owner) must
         // land: State survives param updates, so resync from the new album.
         .onChange(of: album.songs) { _, newSongs in
@@ -443,15 +460,14 @@ struct AlbumDetailView: View {
                         .foregroundStyle(Palette.pillIcon)
                 }
             }
-            #if DEBUG
-            // Debug snapshot trigger that never scrolls away (the art
-            // triple-tap only works at the top). Release has no button.
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { snapArtwork() } label: {
-                    Image(systemName: "camera")
-                }
-            }
-            #endif
+            // Debug snapshot button, commented out (the art triple-tap still snaps):
+            // #if DEBUG
+            // ToolbarItem(placement: .topBarTrailing) {
+            //     Button { snapArtwork() } label: {
+            //         Image(systemName: "camera")
+            //     }
+            // }
+            // #endif
             headerTrailingMenu
         }
         .confirmationDialog(
@@ -471,6 +487,205 @@ struct AlbumDetailView: View {
                     .foregroundStyle(.red)
             }
             Button("Cancel", role: .cancel) { songPendingDeletion = nil }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // MARK: - album 3-dot menu
+
+    /// Apple's album menu. The trick for the top row inside a REGULAR
+    /// (system) context menu is `ControlGroup`: it lays its buttons out in a
+    /// horizontal strip of icon-over-label buttons, which is exactly the
+    /// Download / Favorite / Share row. Everything under the divider is a
+    /// plain vertical list, and each `Divider()` is one of Apple's four
+    /// rules (above Pin Album, above Play Next, above Suggest Less, above
+    /// Delete from Library).
+    @ViewBuilder
+    private var albumMenuContent: some View {
+        ControlGroup {
+            if onDownloadAlbum != nil {
+                Button {
+                    beginAlbumDownload()
+                } label: {
+                    Label("Download", systemImage: "arrow.down.circle")
+                }
+            }
+            let favoriteIDs = songs.compactMap(\.sourceID)
+            if !favoriteIDs.isEmpty {
+                let allFavorite = favoriteIDs.allSatisfy { favorites.isFavorite(songID: $0) }
+                Button {
+                    // One tap marks (or clears) the whole album — Apple's
+                    // album favorite is the album, not a single row.
+                    let target = !allFavorite
+                    for id in favoriteIDs where favorites.isFavorite(songID: id) != target {
+                        favorites.toggle(songID: id)
+                    }
+                } label: {
+                    Label("Favorite", systemImage: allFavorite ? "star.fill" : "star")
+                }
+            }
+            if let share = onShareAlbum {
+                Button {
+                    share()
+                } label: {
+                    Label("Share", systemImage: "square.and.arrow.up")
+                }
+            }
+        }
+
+        Divider()
+
+        let pinned = pins.isPinned(albumKey)
+        Button {
+            pins.toggle(albumKey)
+        } label: {
+            Label(pinned ? "Unpin Album" : "Pin Album",
+                  systemImage: pinned ? "pin.fill" : "pin")
+        }
+
+        // Add to Playlist (and this app's own album actions) from the
+        // owner's menu entries; Play Next and Share are placed below/top.
+        ForEach(menuActions.filter {
+            $0.title != "Play Next" && !($0.title == "Share Album" && onShareAlbum != nil)
+        }) { action in
+            Button(role: action.role) {
+                action.action()
+            } label: {
+                Label(action.title.replacingOccurrences(of: "…", with: ""),
+                      systemImage: action.systemImage)
+            }
+        }
+
+        Divider()
+
+        if let next = menuActions.first(where: { $0.title == "Play Next" }) {
+            Button {
+                next.action()
+            } label: {
+                Label("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward")
+            }
+        }
+        if let playAfter = onPlayAfter {
+            Button {
+                playAfter()
+            } label: {
+                Label("Play After", systemImage: "text.line.last.and.arrowtriangle.forward")
+            }
+        }
+
+        Divider()
+
+        // Apple's feedback entry: there is no recommendation backend to feed,
+        // so it only closes the menu.
+        Button {} label: {
+            Label("Suggest Less", systemImage: "hand.thumbsdown")
+        }
+
+        if let del = deleteAlbumAction {
+            Divider()
+            Button(role: .destructive) {
+                del.action()
+            } label: {
+                DeleteFromLibraryLabel()
+            }
+        }
+    }
+
+    private var albumKey: String {
+        AlbumPinStore.key(title: album.title, artists: album.artists)
+    }
+
+    // MARK: - album download state
+
+    /// Aggregate download progress (0...1) across the album's playable rows.
+    /// This row's live download fraction, or nil when the track has no job
+    /// running. Apple rings EVERY row while an album downloads (the 2026-10-28
+    /// 4:38 capture), so the row accessory asks this before falling back to
+    /// the offline disc.
+    /// Offline as of right now: the snapshot flag, or a download job that
+    /// just finished (the snapshot only refreshes when the whole batch ends,
+    /// so each row's disc waited for the last song).
+    private func isOfflineNow(_ song: Song) -> Bool {
+        if song.isOffline { return true }
+        guard let id = song.sourceID, let job = downloads.state(for: id) else { return false }
+        return job.isCompleted && job.error == nil
+    }
+
+    private func rowDownloadProgress(_ song: Song) -> Double? {
+        guard let id = song.sourceID, let job = downloads.state(for: id),
+              !job.isCompleted, job.error == nil else { return nil }
+        return job.progress
+    }
+
+    private var liveDownloadFraction: Double {
+        let tracks = songs.filter { $0.sourceID != nil && !$0.pending }
+        guard !tracks.isEmpty else { return 1 }
+        var total = 0.0
+        for song in tracks {
+            if isOfflineNow(song) { total += 1; continue }
+            guard let id = song.sourceID, let job = downloads.jobs[id] else { continue }
+            total += job.isCompleted ? 1 : max(0.02, job.progress)
+        }
+        return min(1, total / Double(tracks.count))
+    }
+
+    /// What the header circle draws. Until the owner taps Download this is
+    /// derived from what is actually on disk (an album whose files are all
+    /// local is already downloaded), then the tapped sequence owns it.
+    private var displayedDownloadPhase: AlbumDownloadPhase {
+        if let downloadPhase { return downloadPhase }
+        let running = songs.contains { song in
+            guard let id = song.sourceID, let job = downloads.jobs[id] else { return false }
+            return !job.isCompleted
+        }
+        if running { return .downloading }
+        if songs.contains(where: { !$0.pending }),
+           songs.allSatisfy({ $0.pending || isOfflineNow($0) }) {
+            return .downloaded
+        }
+        return .idle
+    }
+
+    /// "Remove Download" behind the checkmark: delete this album's offline
+    /// copies and forget their index entries so every row streams again.
+    /// Only files the downloader made are touched — `isDownloadedCopy`
+    /// refuses anything the owner put in the library, so a fully-local album
+    /// is never erased by this button.
+    private func removeAlbumDownloads() {
+        let ids = songs.compactMap(\.sourceID)
+        Task { @MainActor in
+            // Shared with the Library's album menu (AlbumOfflineCopies), so
+            // both routes delete exactly the same files and restore the same
+            // retired stream rows.
+            await AlbumOfflineCopies.remove(ids)
+            withAnimation(.easeOut(duration: 0.2)) { downloadPhase = .idle }
+        }
+    }
+
+    /// Download, then the traced sequence: a spinning quarter ring while the
+    /// app works out what it is fetching, the real arc plus the rounded
+    /// square during the transfer (25% floor), a full ring, then the
+    /// checkmark drawn on. The 1.5s estimating beat is the recording's own
+    /// (ring at 00:01:23, the square joining at 00:01:53).
+    private func beginAlbumDownload() {
+        guard onDownloadAlbum != nil else { return }
+        downloadTask?.cancel()
+        withAnimation(.easeOut(duration: 0.15)) { downloadPhase = .estimating }
+        onDownloadAlbum?()
+        downloadTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            if Task.isCancelled { return }
+            withAnimation(.easeOut(duration: 0.15)) { downloadPhase = .downloading }
+            var waited = 0.0
+            while liveDownloadFraction < 1 && waited < 90 {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                if Task.isCancelled { return }
+                waited += 0.1
+            }
+            // Hold the completed ring briefly before swapping to the tick.
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            if Task.isCancelled { return }
+            withAnimation(.easeOut(duration: 0.22)) { downloadPhase = .downloaded }
         }
     }
 
@@ -562,6 +777,12 @@ struct AlbumDetailView: View {
                     // badge box 330,1206 30x28 -> 10x9.33pt at 12pt (symbolic)
                     .font(.system(size: 12))
                     .foregroundStyle(.yellow)
+                    // Same 44pt tap zone as the row's dots, which is what the
+                    // 12pt glyph alone was never giving: trailing alignment
+                    // keeps the triangle's ink exactly where it was (the box
+                    // grows leftwards, away from the dots).
+                    .frame(width: 44, height: 44, alignment: .trailing)
+                    .contentShape(Rectangle())
                     .accessibilityLabel("\(song.title) is also in another album — choose which copy to archive")
             }
         }
@@ -608,21 +829,31 @@ struct AlbumDetailView: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
+        .padding(.bottom, 5.66)
     }
 
     private var titleText: some View {
-        Text(displayTitle)
+        Text(album.title)
             .font(.system(size: 22, weight: .bold))
             .foregroundStyle(.white)
             // Ink-box frame (not the full line box): single-line titles
             // space exactly against the measured gaps, wrapped titles
             // still grow via minHeight.
-            .frame(minHeight: 15.3, alignment: .top)
+            .fixedSize(horizontal: false, vertical: true)
+            // Box = cap-height ink (15.3) for one line, growing a line pitch per
+            // wrapped line. Done by cancelling the font's own extra line box
+            // instead of a minHeight, which only sets a floor: the natural
+            // 26pt box won whenever layout didn't happen to squeeze the Text,
+            // and the title->artist gap doubled (measured on device).
+            .padding(.bottom, -(UIFont.systemFont(ofSize: 22, weight: .bold).lineHeight - 15.3))
             // Reference title cap top 396.33 (cap ink 15.33 tall at 22pt
             // bold — identical to ours); measured on device at 402.67, so
             // the whole text stack sat 6.34 low and squeezed the gap to
             // the artist line. 21.6 - 6.34.
-            .padding(.top, 21.93)   // 15.26 + the art's 6.67
+            // 27.59 = 21.93 + 5.66: the calibrated screen was laid out in a header row 11.33
+            // taller than its content (centred, so 5.66 above and below). The title box is
+            // exact now, so the same 5.66 is spelled out here and on the header's bottom.
+            .padding(.top, 27.59)   // 15.26 + the art's 6.67 + 5.66
     }
 
     // Word-wraps onto new lines (never "..." truncation) — the block
@@ -670,14 +901,12 @@ struct AlbumDetailView: View {
         Group {
             if isPlaylist {
                 metadataText
-            } else if let genre = album.genreLine, !genre.isEmpty {
-                genreLine(genre)
+            } else if album.genreLine?.isEmpty == false || album.quality != nil {
+                genreLine(album.genreLine ?? "")
             } else {
-                // Placeholder metadata, transcribed off the reference page.
-                // A gray bar here read as a missing line rather than a
-                // pending one, so the slot shows real copy until the files
-                // carry genre/year (or a catalog fetch fills it in).
-                genreLine(Self.stubGenreLine)
+                // No tags: empty text in the same box, so the layout below
+                // doesn't shift.
+                genreLine("")
             }
         }
     }
@@ -731,29 +960,33 @@ struct AlbumDetailView: View {
         /// (`inkWidth` / `inkHeight` / `inkYOffset`) — it is a separate type,
         /// so the numbers are kept there rather than copied here.
         ///
-        /// Whole-line nudge, in points, if the ink top ever drifts. -0.67:
-        /// the overlay put our genre line's ink on 452.33-461.00 against the
-        /// reference's 452.00-460.00 (centroid 457.15 vs 456.46). Applied as
-        /// an offset, NOT through the top pad, so the action row below keeps
-        /// its reference 478.00.
-        /// -0.17: after the 11.6 size the ink rose to 451.00-461.67 against
-        /// the reference's 451.67-461.67.
-        static let yOffset: CGFloat = -0.17
+        /// There is deliberately no whole-line nudge here: the line's ink
+        /// position is carried entirely by the top/bottom pads on
+        /// `genreLine`, so the action row below keeps its reference 478.00
+        /// and nothing has to be hand-shifted.
     }
 
     private func genreLine(_ line: String) -> some View {
         let color = Color(red: 196 / 255, green: 196 / 255, blue: 201 / 255)
-        let head = line.components(separatedBy: " Lossless")[0]
-            .trimmingCharacters(in: .whitespaces)
-        let hasBadge = line.hasSuffix("Lossless") && head != line
-        return HStack(spacing: 0) {
-            Text(hasBadge ? head : line)
-            if hasBadge {
-                LosslessGlyph()
-                    .foregroundStyle(color)
-                    .padding(.leading, GenreLineMetrics.badgeGap)
-                Text("Lossless")
-                    .padding(.leading, GenreLineMetrics.losslessGap)
+        let quality = album.quality
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text(quality != nil && !line.isEmpty ? line + " ·" : line)
+            if let quality {
+                if quality.isLossless {
+                    LosslessGlyph()
+                        .foregroundStyle(color)
+                        .padding(.leading, GenreLineMetrics.badgeGap)
+                }
+                Text(quality.label)
+                    .padding(.leading, quality.isLossless ? GenreLineMetrics.losslessGap : GenreLineMetrics.badgeGap)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { if quality != nil { showQuality = true } }
+        .popover(isPresented: $showQuality) {
+            if let quality {
+                QualityPopover(quality: quality)
+                    .presentationCompactAdaptation(.popover)
             }
         }
         .font(.system(size: GenreLineMetrics.size, weight: GenreLineMetrics.weight))
@@ -761,13 +994,13 @@ struct AlbumDetailView: View {
         .foregroundStyle(color)
         .lineLimit(1)
         .frame(height: 10.33, alignment: .top)
-        // Reference ink top 451.67; ours measured 453.67 on device.
-        .padding(.top, 10.14)
-        .offset(y: GenreLineMetrics.yOffset)
+        // Reference ink top 451.67; ours measured 453.67 on device. The 0.17
+        // the ink needed to rise is taken off the top pad and handed back as a
+        // bottom pad, so the line's total height (and everything under it)
+        // stays where it was and no offset is involved.
+        .padding(.top, 9.97)
+        .padding(.bottom, 0.17)
     }
-
-    /// Placeholder genre/year line, copied off the reference screen.
-    static let stubGenreLine = "Hip-Hop/Rap · 2025 · Lossless"
 
     /// Shuffle circle, Play pill, download/+ circle — the trace's header
     /// action row. The third circle is download when the owner wired
@@ -782,7 +1015,45 @@ struct AlbumDetailView: View {
             CircleActionButton(icon: "shuffle") { onShuffle?() }
             ActionPill(icon: "play.fill", title: "Play") { onPlay?() }
             if onDownloadAlbum != nil {
-                CircleActionButton(icon: "arrow.down") { onDownloadAlbum?() }
+                // Apple's third circle is stateful: arrow -> spinning ring ->
+                // ring + square (live progress) -> checkmark. Same 48pt
+                // circle in every state, so the row never shifts.
+                AlbumDownloadControl(phase: displayedDownloadPhase,
+                                     fraction: liveDownloadFraction) {
+                    // A downloaded album's check takes the opposite action,
+                    // same as Apple: remove every offline copy and go back to
+                    // streaming.
+                    if displayedDownloadPhase == .downloaded {
+                        // Never act on the tap alone: one circle stands for
+                        // both "free the storage" and "lose the album", and
+                        // deleting is irreversible.
+                        confirmRemoveDownload = true
+                    } else {
+                        beginAlbumDownload()
+                    }
+                }
+                // Attached to the control itself so the popover's arrow points at it.
+                // Always white (not the red/blue accent, not the menu setting): Cancel is
+                // the plain default action; only the destructive roles stay red.
+                .tint(.white)
+                // Apple's own wording, options in its order: remove just the offline
+                // copies, or take the album out of the Library (destructive), with
+                // the system Cancel at the bottom of the sheet.
+                .confirmationDialog(
+                    "Do you want to remove this album from your downloads or delete it from your library?",
+                    isPresented: $confirmRemoveDownload,
+                    titleVisibility: .visible
+                ) {
+                    Button("Only Remove Download", role: .destructive) {
+                        removeAlbumDownloads()
+                    }
+                    if onDeleteAlbumFromLibrary != nil {
+                        Button("Delete from Library", role: .destructive) {
+                            onDeleteAlbumFromLibrary?()
+                        }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                }
             } else if onAddAlbumToLibrary != nil {
                 CircleActionButton(icon: "plus") { onAddAlbumToLibrary?() }
             }
@@ -803,17 +1074,23 @@ struct AlbumDetailView: View {
             metadataText
             pillsRow
             descriptionBlock
-            fullDivider
-                .padding(.top, 21.3)
-                // The header's rule inks on 597.50 = Apple's exactly, and this
-                // negative bottom pad is what shortens the header ROW so the
-                // song cells start where Apple's first rule wants them. The
-                // rule itself does not move (it is drawn before this pad), so
-                // the pad is the clean knob for the row block's vertical
-                // position — section spacing clamps before it gets there.
-                // -7.50 = -5.67 plus the 1.83 the last measurement was low
-                // (651.00 / 712.00 / 764.00 against 649.50 / 710.17 / 762.17).
-                .padding(.bottom, -7.50)
+            // The header's rule inks on 597.50 = Apple's exactly, 21.30 below
+            // the description, while the header ROW itself has to end 14.80
+            // below it (21.30 for the gap + 1.00 for the line itself - the
+            // 7.50 the song block claims back) so the song cells start where
+            // Apple's first rule wants them. The rule is therefore drawn into
+            // that last 7.50 of the band instead of shortening the row with a
+            // negative pad: the band reserves the height the song block needs
+            // and carries the rule as an overlay, so the row height comes from
+            // real spacing while the line still inks 21.30 down. An overlay
+            // never clips its content and never sizes the parent, so the 7.50
+            // it hangs past the band is simply drawn.
+            Color.clear
+                .frame(height: 14.80)
+                .overlay(alignment: .top) {
+                    fullDivider
+                        .padding(.top, 21.30)
+                }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
@@ -835,8 +1112,12 @@ struct AlbumDetailView: View {
                     .artworkOutline(size: 254, cornerRadius: 9)
             }
         }
+        // Animated cover when Apple has one for this exact album (AnimatedCover.swift).
+        .animatedCover(album: isPlaylist ? nil : album.title, artist: album.artists,
+                       cornerRadius: 9, fetch: true)
         // trace 204,345 762x762 rx30 -> 254, rx 9
-        .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
+        // Same shadow as Now Playing's unpaused art (0.4, radius 30, y 10).
+        .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
         // DEBUG ONLY: triple-tap or long-press the art to snapshot the
         // window to Documents/snapshots/ (pulled over WiFi via devicectl).
         // Compiles out of Release; no gesture, no layout change there.
@@ -974,7 +1255,12 @@ struct AlbumDetailView: View {
     /// moves the dots from their traced 363.33pt edge; non-duplicate rows
     /// are untouched because the badge emits nothing.
     private func row(for song: Song, dividerStyle: SongRow.DividerStyle, isActive: Bool = false) -> some View {
-        ZStack(alignment: .trailing) {
+        // .titleLine, not .trailing: the dots ride the TITLE's centre line. A
+        // two-line row used to be handled by a magic `lift` of 6.33 because its
+        // cell is taller — the same arithmetic that breaks the moment a title
+        // wraps, the text scales, or the cell height changes for any reason.
+        // With the guide, the dots are placed from the title glyphs themselves.
+        ZStack(alignment: Alignment(horizontal: .trailing, vertical: .titleLine)) {
             Button {
                 if let backendIndex = song.backendIndex {
                     onSelectSong?(backendIndex)
@@ -982,10 +1268,9 @@ struct AlbumDetailView: View {
             } label: {
                 SongRow(song: song, dividerStyle: dividerStyle,
                         isActive: isActive, isPlaying: activeIsPlaying,
-                        titleOverride: Self.referenceTitle(for: song))
+                        trailingReserve: trailingReserve(for: song))
             }
             .buttonStyle(.plain)
-            .disabled(!arrived)
             .contentShape(Rectangle())
             // Per-row 3-dot Menu AND long-press carry the same actions
             // (owner: dots restored). The Menu is a top-layer sibling of
@@ -998,6 +1283,13 @@ struct AlbumDetailView: View {
                 }
             }
             HStack(spacing: 0) {
+                // Apple's offline disc: filled circle, arrow knocked out of
+                // it, 12.5pt, left of the dots on the title's line.
+                if isOfflineNow(song), !song.pending {
+                    DownloadedTrackDisc()
+                } else if !song.pending, let progress = rowDownloadProgress(song) {
+                    RowDownloadRing(progress: progress)
+                }
                 // The badge is a TAPPABLE Menu (per-copy archive choices);
                 // it still emits nothing on non-duplicate rows, so their
                 // layout is untouched.
@@ -1009,7 +1301,7 @@ struct AlbumDetailView: View {
                 // +1.00/+1.34/+1.33 against Apple's 622.33/672.33/735.00 while
                 // the titles in the same rows were only +0.33/+0.67/+0.66 —
                 // i.e. the dots sat 0.67 low inside their row, not the block.
-                dotsMenu(for: song, lift: Self.referenceArtists(song) == nil ? 0.67 : 7.00)
+                dotsMenu(for: song)
             }
         }
         // NO content offset here any more. It used to carry the last 3.00 of
@@ -1143,92 +1435,7 @@ struct AlbumDetailView: View {
             AlbumDescription(text: description)
                 .padding(.top, 22.3)
                 .padding(.horizontal, 20)
-        } else if !isPlaylist {
-            // Apple's albums carry editorial copy here; a local library
-            // album has none, and with the slot empty the whole tracklist
-            // rode ~29pt high (the overlay put our row 1 exactly where
-            // Apple's second description line sits). Until a description
-            // source exists the slot shows the reference page's own copy,
-            // transcribed verbatim, so the type, the two lines and the
-            // MORE chip all match instead of reading as gray bars.
-            AlbumDescription(text: Self.stubDescription)
-                // Compensates the artist's +6.3 so the block stays on the
-                // reference's own 544.67 line-1 ink.
-                // Reference description ink 544.67; 16.0 put it at 545.00,
-                // and the bigger body size above shifts the ink 0.25 lower
-                // inside its own line box, so 16.0 - 0.33.
-                // 15.34: the body ink measured 545.00 against the
-                // reference's 544.67.
-                .padding(.top, 15.34)
-                .padding(.horizontal, 20)
         }
-    }
-
-    /// Placeholder description, copied off the reference screen. Replaced the
-    /// moment an album carries real editorial copy.
-    /// The album-name mention is wrapped in markdown italics because the
-    /// reference page italicises it ("four years since *Whole Lotta Red*,
-    /// appearing"); AlbumDescription parses inline markdown, so any real
-    /// editorial copy carrying the same emphasis renders indentically.
-    static let stubDescription = "Playboi Carti has hardly been absent in the roughly four years since *Whole Lotta Red*, appearing"
-
-    // MARK: - reference comparison stub (DEBUG)
-
-    /// Screenshot-comparison stub: the local test album renders with the
-    /// REFERENCE page's own album and track names, so an overlay against
-    /// IMG_0175 compares type, spacing and colour instead of content. DEBUG
-    /// only (Release compiles all of this out and shows the library's real
-    /// tags). Flip `referenceAlbumStub` off to see the library's own names.
-    static let referenceAlbumStub = true
-    static let referenceAlbumTitle = "MUSIC - SORRY 4 DA WAIT"
-    /// Track number → name, read off the reference screenshot. Extend as more
-    /// of the reference scrolls into view; unmatched rows keep their own name.
-    static let referenceSongTitles: [Int: String] = [
-        1: "POP OUT",
-        2: "CRUSH",
-        3: "K POP"
-    ]
-    /// Rows the reference marks explicit. This test album's files carry no
-    /// advisory tag, so the [E] badge would never draw and the row would
-    /// measure 6.33 wide short of Apple's.
-    static let referenceExplicitSongs: Set<Int> = [1, 2, 3]
-    /// Feature subtitles the reference shows under a title (only rows whose
-    /// artists differ from the album's carry one). The files' own artist tag
-    /// equals the album artist here, so the reference's line is stubbed.
-    static let referenceSongArtists: [Int: String] = [
-        2: "Playboi Carti & Travis Scott"
-    ]
-
-    /// Content advisory to draw for a row: the stub's while it is on.
-    static func referenceIsExplicit(_ song: Song) -> Bool {
-        #if DEBUG
-        if referenceAlbumStub { return referenceExplicitSongs.contains(song.number) }
-        #endif
-        return song.isExplicit
-    }
-
-    /// Feature subtitle to draw for a row: the stub's while it is on.
-    static func referenceArtists(_ song: Song) -> String? {
-        #if DEBUG
-        if referenceAlbumStub, let stub = referenceSongArtists[song.number] { return stub }
-        #endif
-        return song.artists
-    }
-
-    /// The album name to draw: the stub's while it is on.
-    private var displayTitle: String {
-        #if DEBUG
-        if Self.referenceAlbumStub { return Self.referenceAlbumTitle }
-        #endif
-        return album.title
-    }
-
-    /// Per-row title override for the stub, or nil to use the file's own tag.
-    static func referenceTitle(for song: Song) -> String? {
-        #if DEBUG
-        if referenceAlbumStub { return referenceSongTitles[song.number] }
-        #endif
-        return nil
     }
 
     /// The album-detail backdrop: a neutral dark gray the cover only TINTS.
@@ -1250,10 +1457,18 @@ struct AlbumDetailView: View {
             if let url = album.artworkURL {
                 ArtworkView(url: url, size: 420)
                     .blur(radius: 70)
-                    .saturation(1.4)
-                    // White (255) -> ~115; at 0.45 over black that lands on
-                    // 52, the reference's own top-of-page value.
-                    .brightness(-0.55)
+                    // 1.8, not 1.4: a 70pt blur pulls most of the chroma out,
+                    // so the tint needs the extra push to survive it.
+                    .saturation(1.8)
+                    // MULTIPLY, not a -0.55 brightness offset. The offset was
+                    // absolute: it clamped every cover darker than 55% to
+                    // pure black, which is why only a white cover (I AM
+                    // MUSIC) ever showed a tint while MUSIC [V2] and Whole
+                    // Lotta Red [V4] read as a black page. ×0.20 keeps the
+                    // reference's own top-of-page 52 for white (255 → 51 at
+                    // 0.45 over #323232) and lets a dark cover keep its
+                    // colour as a ~#1E-#25 tint instead of dying at zero.
+                    .colorMultiply(Color(white: 0.20))
                     .opacity(0.45)
                     // 420 * 2.6 = 1092pt: the blur has to over-scan the
                     // whole 852pt page. It used to be 420 * 1.4 = 588pt
@@ -1264,6 +1479,15 @@ struct AlbumDetailView: View {
                     .scaleEffect(2.6)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
+            } else {
+                // Same 420pt floor the artwork gives this ZStack. An album
+                // with NO cover had nothing that wide inside the page, so the
+                // ZStack (and with it the list) collapsed to its content
+                // width and centred: every row sat 15pt right and the first
+                // rule ended 15pt short (004KT, 35.00-354.67 against
+                // 20.00-369.67). Invisible; it only reserves the width.
+                Color.clear
+                    .frame(width: 420, height: 420)
             }
             // Deepening 52 -> 45, the reference's own ramp (flat from
             // ~600pt down, so the last stretch holds one value).
@@ -1318,6 +1542,7 @@ struct AlbumDetailView: View {
                                 if let url = related.artworkURL {
                                     ArtworkView(url: url, size: 120)
                                         .clipShape(RoundedRectangle(cornerRadius: 8))
+                                        .animatedCover(album: related.title, artist: related.artists, cornerRadius: 8)
                                 } else {
                                     RoundedRectangle(cornerRadius: 8)
                                         .fill(Palette.controlBackground)
@@ -1352,8 +1577,19 @@ struct AlbumDetailView: View {
         Color(red: 186 / 255, green: 186 / 255, blue: 192 / 255)
     }
 
+    /// Mirrors the accessory HStack in `row(for:)`: dots ink (+28 past the
+    /// row's 20pt pad), offline disc (+26) or progress ring (+36), duplicate
+    /// badge (+38). Keep in step with that HStack.
+    private func trailingReserve(for song: Song) -> CGFloat {
+        guard !song.pending else { return 0 }
+        var w: CGFloat = 28
+        if isOfflineNow(song) { w += 26 } else if rowDownloadProgress(song) != nil { w += 36 }
+        if song.isDuplicate { w += 38 }
+        return w
+    }
+
     @ViewBuilder
-    private func dotsMenu(for song: Song, lift: CGFloat = 0) -> some View {
+    private func dotsMenu(for song: Song) -> some View {
         if !song.pending {
             Menu {
                 rowActions(for: song)
@@ -1369,13 +1605,6 @@ struct AlbumDetailView: View {
             // 15pt section inset, so the inset that lands them there is 12.0
             // (27 put our dots at 348.33, i.e. 14.67 short).
             .padding(.trailing, 12)
-            // Centred between its dividers, measured: the ellipsis ink sits
-            // on the ZStack's centre with no bias, so a one-line row wants
-            // +0.33 (row 1's ink centred 624.00 against Apple's 624.00 on a
-            // 23.34-to-centre cell) and the old -6.34 put every row's dots
-            // 3.66 high. `lift` is the two-line correction: those rows hang
-            // the dots off the TITLE line (6.33 up), not the taller cell.
-            .offset(y: 0.33 - lift)
         }
     }
 
@@ -1422,14 +1651,20 @@ struct AlbumDetailView: View {
                     .padding(.bottom, 16)
                 }
                 .buttonStyle(.plain)
-                .disabled(!arrived)
                 .contentShape(Rectangle())
                 .contextMenu {
                     if !song.pending {
                         rowActions(for: song)
                     }
                 }
-                dotsMenu(for: song)
+                HStack(spacing: 0) {
+                    if isOfflineNow(song), !song.pending {
+                        DownloadedTrackDisc()
+                    } else if !song.pending, let progress = rowDownloadProgress(song) {
+                        RowDownloadRing(progress: progress)
+                    }
+                    dotsMenu(for: song)
+                }
             }
             Rectangle()
                 .fill(Color(red: 87 / 255, green: 86 / 255, blue: 86 / 255))
@@ -1634,6 +1869,20 @@ private struct ActionPill: View {
     }
 }
 
+/// The centre line of a row's TITLE, published by `SongRow` and consumed by
+/// `row(for:)` so trailing controls ride the title instead of the cell. A
+/// cell-centred control has to be told how much to move for a two-line row
+/// (the old `lift`), which is exactly the assumption that breaks when the
+/// title wraps or the text scales.
+extension VerticalAlignment {
+    private enum TitleLineID: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat {
+            context[VerticalAlignment.center]
+        }
+    }
+    static let titleLine = VerticalAlignment(TitleLineID.self)
+}
+
 private struct SongRow: View {
     let song: Song
     var dividerStyle: DividerStyle = .indented
@@ -1642,15 +1891,15 @@ private struct SongRow: View {
     var isActive: Bool = false
     /// Animates the wavetable while playing; frozen low bars on pause.
     var isPlaying: Bool = true
-    /// Display-only title (the DEBUG comparison stub). The library's own tag
-    /// is never modified — only what this row draws.
-    var titleOverride: String? = nil
-
-    /// Content advisory / feature subtitle as DRAWN. The library's own tag is
-    /// the default; the DEBUG comparison stub can supply the reference
-    /// page's values (see `referenceIsExplicit` / `referenceArtists`).
-    private var showsExplicit: Bool { AlbumDetailView.referenceIsExplicit(song) }
-    private var subtitle: String? { AlbumDetailView.referenceArtists(song) }
+    /// Width the trailing accessories (offline disc / ring, duplicate badge,
+    /// dots) cover beyond the row's own 20pt pad. They are layered OVER the
+    /// row, so the title must stop short of them or it runs underneath.
+    var trailingReserve: CGFloat = 0
+    /// Height a wrapped title adds over one line. The row grows by exactly
+    /// this, so the gap under the text matches a one-line row.
+    @State private var titleExtra: CGFloat = 0
+    private var showsExplicit: Bool { song.isExplicit }
+    private var subtitle: String? { song.artists }
 
     enum DividerStyle { case indented, full }
 
@@ -1717,10 +1966,25 @@ private struct SongRow: View {
                         // fill ratio, ours 11.67pt at 0.38-0.41 — the same
                         // height at a clearly heavier stroke. Apple's
                         // tracklist has never been bold (owner).
-                        Text(song.pending ? "" : (titleOverride ?? song.title))
-                            .font(.system(size: 16))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
+                        // UILabel, not Text: SwiftUI's line breaking pushes a word
+                        // down to avoid a one-word last line ("Bring Me" /
+                        // "The Horizon)"); Apple's tracklist doesn't, and only
+                        // UIKit exposes that switch (lineBreakStrategy).
+                        TrackTitleLabel(text: song.pending ? "" : song.title)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                                titleExtra = max(0, $0 - TrackTitleLabel.oneLineHeight)
+                            }
+                            // Publishes the title's centre so the row's dots can
+                            // align to the line they belong to (see `row(for:)`).
+                            // -0.34 is the line box vs INK centre: SF's line box
+                            // sits half a pixel lower than the glyphs, and
+                            // Apple centres its ellipsis on the ink. It is one
+                            // font-metric constant for every row — unlike the
+                            // per-row `lift` it replaced, it does not depend on
+                            // whether the title wraps or how tall the cell is.
+                            .alignmentGuide(.titleLine) {
+                                $0[VerticalAlignment.center] - 0.34
+                            }
                         if showsExplicit {
                             // Baseline-anchored, not line-box centred: in a
                             // two-line row the centred chip landed on 667.67
@@ -1731,7 +1995,12 @@ private struct SongRow: View {
                             // between a one-line row (0.34 low) and a
                             // two-line one (0.33 high) instead of 0.33/0.66.
                             ExplicitBadge()
-                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+                                // The 0.33 that used to be an offset on the
+                                // badge itself, folded into the baseline the
+                                // chip is anchored by — same ink, but the
+                                // anchor now carries the correction, so the
+                                // chip keeps it at any text size.
+                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 0.33 }
                         }
                     }
                     // Apple's feature rule: no subtitle for bare
@@ -1747,7 +2016,7 @@ private struct SongRow: View {
                 // A pending row is a shell, not a song: its real title is
                 // still on the wire. Trailing clearance is only for the
                 // duplicate badge (a tappable Menu sibling).
-                .padding(.trailing, song.isDuplicate && !song.pending ? 38 : 0)
+                .padding(.trailing, trailingReserve)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .foregroundStyle(.white)
@@ -1782,7 +2051,7 @@ private struct SongRow: View {
             // on the two-line one (row 2 measured 667.33 against 668.00)
             // lands the ink on Apple's lines and keeps every row height
             // pinned, so K POP cannot go short again.
-            .padding(.top, subtitle == nil ? 16.36 : 14.53)
+            .padding(.top, subtitle == nil ? 16.36 : 14.20)
             .padding(.bottom, subtitle == nil ? 4.11 : 1.94)
             .padding(.leading, 24)
             .padding(.trailing, 20)
@@ -1800,7 +2069,7 @@ private struct SongRow: View {
             // to the frame's top, which is where the 4.86 pad + line-box
             // slack already measured 21.00 — and keeps the row's height
             // fixed regardless of how the row's own content sizes itself.
-            .frame(height: subtitle == nil ? 51.0 : 59.67, alignment: .top)
+            .frame(height: (subtitle == nil ? 51.0 : 59.65) + titleExtra, alignment: .top)
             // The row's 1pt rule is no longer drawn here: it is the LIST's own
             // separator (see `row(for:)`), because UIKit paints separators
             // outside the cell. That is what keeps the long-press highlight
@@ -1830,34 +2099,55 @@ private struct LosslessGlyph: View {
     /// measured 14.33 x 7.33.
     static let inkWidth: CGFloat = 14.67
     static let inkHeight: CGFloat = 8.00
-    static let inkYOffset: CGFloat = -0.67
 
     var body: some View {
         Image("LosslessGlyph")
             .renderingMode(.template)
             .resizable()
             .frame(width: Self.inkWidth, height: Self.inkHeight)
-            .offset(y: Self.inkYOffset)
+            // Sits its own bottom on the text's baseline instead of being
+            // nudged up 0.67 from a centre alignment. The baseline is a
+            // property of the font, so this holds for any size or weight the
+            // line is drawn at, and it is why the old `inkYOffset` is gone.
+            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.bottom] }
             .accessibilityHidden(true)
     }
 }
 
-/// 12x12 rounded badge, fill #8E8E8E with knocked-out E (same as Top Songs).
-private struct ExplicitBadge: View {
+/// 11.33 x 11 rounded badge: a solid #AEAEAE square with the E KNOCKED OUT of
+/// it, not a black letter painted on top.
+///
+/// The reference's E is a hole — its pixels are the row's own backdrop (46,46,46
+/// behind our blurred cover, exactly the same value as the row beside the
+/// badge) while the square itself is a flat 174 on every row. Painting black
+/// only looked right because this album's backdrop is dark; on a light cover a
+/// black E would read as a second, wrong glyph. `destinationOut` erases the
+/// letter's alpha from the fill instead, so whatever is behind the row shows
+/// through the way Apple's does.
+struct ExplicitBadge: View {
+    // 11.33 x 11.00: the reference badge's own ink. A 12pt frame
+    // rasterised to 11.67 on both axes, so the chip read 0.67 tall.
+    var width: CGFloat = 11.33
+    var height: CGFloat = 11
+    var cornerRadius: CGFloat = 2
+    // 8.4, not 9.4: the reference's E inks 3.66 x 5.67, ours
+    // 4.33 x 6.33 (0.67 over on both axes → 9.4 x 5.67/6.33).
+    var fontSize: CGFloat = 8.4
+    var fill = Color(red: 174 / 255, green: 174 / 255, blue: 174 / 255)
+
     var body: some View {
-        Text("E")
-            // 8.4, not 9.4: the reference's E inks 3.66 x 5.67, ours 4.33 x
-            // 6.33 (0.67 over on both axes → 9.4 x 5.67/6.33).
-            .font(.system(size: 8.4, weight: .heavy))
-            .foregroundStyle(.black)
-            // 11.33 x 11.00: the reference badge's own ink. A 12pt frame
-            // rasterised to 11.67 on both axes, so the chip read 0.67 tall.
-            .frame(width: 11.33, height: 11)
-            .background(Color(red: 142 / 255, green: 142 / 255, blue: 142 / 255),
-                        in: RoundedRectangle(cornerRadius: 2))
-            // 0.33 up: shrinking the chip around its centre leaves the
-            // reference's 623.83 centre 0.34 below ours.
-            .offset(y: -0.33)
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(fill)
+            .frame(width: width, height: height)
+            .overlay {
+                Text("E")
+                    .font(.system(size: fontSize, weight: .heavy))
+                    .foregroundStyle(.black)
+                    .blendMode(.destinationOut)
+            }
+            // Keeps the punch inside the badge: without its own group the
+            // erase would reach the row behind it.
+            .compositingGroup()
     }
 }
 
@@ -1912,10 +2202,15 @@ private struct CircleActionButton: View {
     }
 }
 
-/// Left-aligned editorial paragraph with a MORE/less toggle past 3 lines.
+/// Left-aligned editorial paragraph; MORE (popover with the full text) shows
+/// only when the copy is cut off at 2 lines.
 private struct AlbumDescription: View {
     let text: String
-    @State private var expanded = false
+    @State private var full: CGFloat = 0
+    @State private var shown: CGFloat = 0
+    @State private var showFull = false
+    /// MORE only when the 2-line copy is shorter than the whole text.
+    private var truncated: Bool { full > shown + 1 }
 
     /// The copy with inline markdown applied, so an emphasised album name
     /// ("since *Whole Lotta Red*, appearing" — the reference italicises the
@@ -1928,76 +2223,86 @@ private struct AlbumDescription: View {
             ?? AttributedString(text)
     }
 
+    /// The paragraph exactly as drawn, optionally clamped. Used twice: the
+    /// visible 2-line copy and an unclamped hidden copy whose height says
+    /// whether anything is cut off.
+    private func copy(lines: Int?, color: Color = Color(red: 202 / 255, green: 202 / 255, blue: 202 / 255)) -> some View {
+        Text(attributed)
+            // 15.1, not 15.5: at 15.5 the first word drifted right of the
+            // reference and line 1 wrapped before "roughly" (ref 14.00pt ink).
+            // Leading 1.97 holds the reference's own 20.00 line pitch.
+            .font(.system(size: 15.1))
+            .foregroundStyle(color)
+            .lineSpacing(1.97)
+            // -0.041: removes the accumulated rightward drift along line 1.
+            .tracking(-0.041)
+            .lineLimit(lines)
+            .multilineTextAlignment(.leading)
+    }
+
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Text(attributed)
-                // 15.5, not 14: the reference line inks 14.00pt tall against
-                // our 12.67 (both lines, both shots), and its words run the
-                // same 1:1 percentage wide. Leading comes down 3.3 -> 1.15 so
-                // the reference's own 20.00 line pitch is unchanged.
-                // 15.1, not 15.5: at 15.5 the overlay showed the first word
-                // DRIFTING right (owner: "playboi drifts at the right") — ours
-                // inked 21.33-69.67 against Apple's 21.33-68.33, i.e. +1.33
-                // over nine glyphs (+0.15 each, 2.8% wide), and that
-                // accumulation is also why our line 1 wrapped before
-                // "roughly" while Apple's fits it. Drift-free and the
-                // reference's own line break are the same setting.
-                .font(.system(size: 15.1))
-                .foregroundStyle(Color(red: 202 / 255, green: 202 / 255, blue: 202 / 255))
-                // 1.97: holds the reference's own 20.00 line pitch at 15.1
-                // (18.03 of line box).
-                .lineSpacing(1.97)
-                // -0.033 per character: the body ink accumulates as the line
-                // runs (owner: "whole description drifts over time"). Line 1
-                // starts on 21.33 in both and ends 369.00 vs 367.00; 2.00
-                // over 61 glyphs is 0.033 of extra advance each.
-                // -0.041: at -0.033 line 1's word starts still ran 0.33-0.67
-                // right of the reference's (74.67/140.00/186.33/317.33 vs
-                // 74.33/139.67/186.00/316.67).
-                .tracking(-0.041)
-                .lineLimit(expanded ? nil : 2)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if !expanded {
-                Text("MORE")
-                    // 13, not 15.5: the reference chip inks 332.67-369.00 by
-                    // 566.67-576.00 — 36.33 wide, 9.33 cap — and 15.5 bold
-                    // rendered 43.33 wide by 10.85 cap. Widths scale exactly:
-                    // 43.33 x 13/15.5 = 36.34. (An earlier pass called the chip
-                    // 18 tall and went condensed: that height was line 1's
-                    // tail bleeding into the measurement window.)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
-                    // 1.00 up: at 13 the chip's ink landed at 567.67 against
-                    // the reference's 566.67 (maxY was already on 576.67).
-                    .offset(y: -1.0)
-                    // Fade measured off the reference, line 2, peak text
-                    // luminance per column: flat 202 until x 290, then
-                    // 186/167/149/133/116/98/62 at 295…325 — fully opaque
-                    // 328 wide, i.e. 40pt of ramp ending ~4 before the chip.
-                    // Ours was 64pt of ramp (`.clear` to solid across 28 +
-                    // the chip) and only reached 159 by the text's last
-                    // column, so the tail stayed legible: softer AND longer
-                    // (owner: "the fade out is sharper and not as long").
-                    // A 0.9 stop puts opaque at 292.67 + 36 = 328.67. The
-                    // gradient is pinned to a 40pt box: as the chip's own
-                    // background it also spanned the chip (76.34 total), so
-                    // the stop landed on 361 and the ramp came out half as
-                    // steep as measured (ours 200/184/178/165/157/146/135
-                    // at 295…325 against the reference's 186/167/149/133/
-                    // 116/98/62).
-                    .padding(.leading, 40)
-                    .background(alignment: .leading) {
-                        LinearGradient(stops: [
-                            .init(color: .clear, location: 0),
-                            .init(color: Color(red: 50 / 255, green: 50 / 255, blue: 50 / 255), location: 0.9)
-                        ], startPoint: .leading, endPoint: .trailing)
-                            .frame(width: 40)
-                    }
+        // Preview + MORE are ONE target (system plain style = Apple's press
+        // dim), opening the full notes in a popover whose arrow points at
+        // the block's centre.
+        if !truncated {
+            preview // nothing more to show: plain text, never a greyed button
+        } else {
+            Button { showFull = true } label: { preview }
+            .buttonStyle(.plain)
+            .popover(isPresented: $showFull) {
+                ScrollView {
+                    copy(lines: nil, color: .white) // popover body is white, like Apple's
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(16)
+                }
+                .frame(idealWidth: 340, maxHeight: 420)
+                .presentationCompactAdaptation(.popover)
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture { expanded.toggle() }
+    }
+
+    private var preview: some View {
+        ZStack(alignment: .bottomTrailing) {
+            copy(lines: 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(alignment: .top) {
+                    copy(lines: nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .hidden()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { full = $0 }
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shown = $0 }
+                // Fade the text itself out into whatever is behind it (the
+                // page background is a cover-tinted gradient, so a coloured
+                // overlay can't match it): 40pt ramp to clear, then clear
+                // under the chip. Reference ramp ends ~4pt before the chip.
+                .mask {
+                    VStack(spacing: 0) {
+                        Color.black
+                        if truncated {
+                            HStack(spacing: 0) {
+                                Color.black
+                                LinearGradient(stops: [
+                                    .init(color: .black, location: 0),
+                                    .init(color: .clear, location: 0.9)
+                                ], startPoint: .leading, endPoint: .trailing)
+                                    .frame(width: 40)
+                                // Chip-width gap, sized by the chip's own font.
+                                Text("MORE").font(.system(size: 13, weight: .bold)).hidden()
+                            }
+                            .frame(height: 18)
+                        }
+                    }
+                }
+            if truncated {
+                Text("MORE")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+                    // 1.33 up puts the ink on the reference's 566.67-576.00
+                    // (a bottom pad, not an offset, so re-wrapping can't drift it).
+                    .padding(.bottom, 1.33)
+            }
+        }
     }
 }
 
@@ -2056,4 +2361,106 @@ struct AlbumMenuAction: Identifiable {
         AlbumDetailView(album: .multiDiscSample)
     }
     .preferredColorScheme(.dark)
+}
+
+
+/// Per-track quality of the album's own files (opens from the header quality).
+private struct QualityPopover: View {
+    let quality: AlbumQuality
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(Array(quality.rows.enumerated()), id: \.offset) { _, row in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(row.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                        Text(row.detail).font(.system(size: 13)).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(width: 300)
+        .frame(maxHeight: 360)
+    }
+}
+
+
+/// Calls `onEnd` once the navigation transition that brought this view on
+/// screen finishes (immediately when none is running). Reads the hosting
+/// controller's `transitionCoordinator`, so it tracks the real animation,
+/// interactive or not.
+private struct TransitionEndProbe: UIViewRepresentable {
+    let onEnd: () -> Void
+    func makeUIView(context: Context) -> ProbeView { ProbeView(onEnd: onEnd) }
+    func updateUIView(_ uiView: ProbeView, context: Context) {}
+
+    final class ProbeView: UIView {
+        let onEnd: () -> Void
+        private var fired = false
+        init(onEnd: @escaping () -> Void) {
+            self.onEnd = onEnd
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+        }
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil, !fired else { return }
+            // Next runloop turn: the push has begun by then, so its coordinator exists.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !self.fired else { return }
+                var responder: UIResponder? = self
+                while let r = responder, !(r is UIViewController) { responder = r.next }
+                let vc = responder as? UIViewController
+                let coordinator = vc?.navigationController?.transitionCoordinator
+                    ?? vc?.transitionCoordinator
+                guard let coordinator else { return self.fire() }
+                coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.fire() }
+            }
+        }
+
+        private func fire() {
+            guard !fired else { return }
+            fired = true
+            onEnd()
+        }
+    }
+}
+
+/// Track title as a plain UILabel: SF 16 white, up to 2 lines, with UIKit's
+/// orphan "push-out" turned off so it wraps exactly like Apple Music's list.
+private struct TrackTitleLabel: UIViewRepresentable {
+    let text: String
+
+    /// One line's height, measured the same way the label sizes itself.
+    static let oneLineHeight: CGFloat = {
+        let label = UILabel()
+        label.font = .systemFont(ofSize: 16)
+        label.text = "A"
+        return label.sizeThatFits(CGSize(width: 1000, height: 1000)).height
+    }()
+
+    func makeUIView(context: Context) -> UILabel {
+        let label = UILabel()
+        label.font = .systemFont(ofSize: 16)
+        label.textColor = .white
+        label.numberOfLines = 2
+        label.lineBreakMode = .byTruncatingTail
+        label.lineBreakStrategy = []
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return label
+    }
+
+    func updateUIView(_ label: UILabel, context: Context) {
+        label.text = text
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView label: UILabel, context: Context) -> CGSize? {
+        let width = proposal.width ?? .greatestFiniteMagnitude
+        let fit = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: min(fit.width, width), height: fit.height)
+    }
 }
