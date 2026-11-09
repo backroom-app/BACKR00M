@@ -917,15 +917,11 @@ struct RadioView: View {
     /// Page 4: identical treatment for songs — but the list first.
     @ViewBuilder
     private func songsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
                 rankedHeader(scrobbles: summary.totalStreams,
                              unitCount: summary.uniqueSongs,
                              unitName: "Tracks",
                              layout: $songsLayout)
-                    .onScrollGeometryChange(for: CGFloat.self) {
-                        $0.contentOffset.y + $0.contentInsets.top
-                    } action: { _, offset in setToolbarScrolled(offset > 4) }
                 if summary.topSongs.isEmpty {
                     emptyHint("Your most-played tracks will rank here.")
                 } else if songsLayout == .grid {
@@ -936,7 +932,6 @@ struct RadioView: View {
             }
             .padding(.top, 8)
             .padding(.bottom, 60)
-        }
     }
 
     private func songsList(top: [PlayHistoryStore.SongStats]) -> some View {
@@ -1085,7 +1080,7 @@ struct RadioView: View {
             .map { "\($0.offset + 1). \($0.element.track.title) — \($0.element.track.artistName) (\($0.element.playCount)x)" }
             .joined(separator: "\n")
         let card = """
-        📊 Listening Stats (\(window.rawValue))
+        Listening Stats (\(window.rawValue))
         • \(summary.totalMinutes) minutes (\(summary.totalStreams) streams)
         • \(summary.uniqueSongs) songs · \(summary.uniqueArtists) artists · \(summary.streakDays)d-day streak
 
@@ -1264,6 +1259,8 @@ struct SearchView: View {
     /// Shared with ContentView: in the detached-search mode the query is
     /// typed into the tab-chrome morph field, not a field in this view.
     @Binding var query: String
+    /// Field focus, raised by re-tapping the Search tab (ContentView).
+    @Binding var fieldActive: Bool
     /// Search-field ownership follows the merged-tab setting (relaunch
     /// applied, read directly like the role itself). Joined pill: this
     /// stack owns a pinned top field (drawer, always visible). Detached
@@ -1272,16 +1269,17 @@ struct SearchView: View {
     /// a search entry — current tab, music bar, search.
     private struct ConnectedSearchField: ViewModifier {
         @Binding var query: String
+        @Binding var active: Bool
         func body(content: Content) -> some View {
             if ModSettings.shared.connectedSearchTab {
                 content
-                    .searchable(text: $query, prompt: "Search your library and online")
+                    .searchable(text: $query, isPresented: $active, prompt: "Search your library and online")
             } else {
                 // Pinned top search (drawer, always visible): bottom
                 // placement crowds the tab bar + mini-player stack, so the
                 // joined tab uses the Apple Music top pattern instead.
                 content
-                    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your library and online")
+                    .searchable(text: $query, isPresented: $active, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your library and online")
             }
         }
     }
