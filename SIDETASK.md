@@ -1,0 +1,34 @@
+# Side tasks
+
+Things to do outside the current focus. Tick them off as they land.
+
+## Bugs
+
+- [x] **Music bar is blank.** Fixed: the tip anchor sat inside the popup content and overwrote the bar's items. Moved onto the tab view.
+- [ ] **The + button doesn't animate.** Pressing + on an album should animate to a checkmark ("it's in your library"), then turn into the download button, so you can download it if you want.
+
+## Code review fixes (ultrareview)
+
+- [ ] **PR #7 findings** (playback, library, album view, downloads, modules): https://github.com/gliddd4/AppleMusicReplica/pull/7#issuecomment-6745965014
+  Highlights:
+  - "Delete download" can permanently delete your own imported files.
+  - A single-song download plus an album download of the same song can erase it.
+  - A deadlock: the database save posts a notification while holding its lock.
+  - Auto Download problems: resumes when off, undoes removals and deletes, checks free space only once, can download the same song twice.
+  - Partly downloaded albums hide their remaining songs.
+  - (Already fixed: debrid API key moved to the Keychain.)
+- [ ] **PR #8 findings** (Now Playing, flight, backdrop, animated covers, library UI): https://github.com/gliddd4/AppleMusicReplica/pull/8#issuecomment-6746123866
+  Highlights:
+  - The flight log writes to a file every animation frame, even in Release builds.
+  - Animated cover players keep decoding while Now Playing is closed.
+  - The decoded-frame cache never shrinks.
+  - "Delete from Library" leaves an album's streaming rows behind.
+  - A network blip turns off an album's animated cover until relaunch.
+  - The cache cleanup can delete covers that are in use.
+  - Covers stay blurry after a grid resize.
+  - A cover-slot leak stops grid animation.
+  - The menu "heal" can cancel a gesture you're in the middle of.
+
+## Features
+
+- [ ] **Edit button in the Library toolbar** to reorder the five rows (Playlists, Artists, Albums, Songs, Favorites).
