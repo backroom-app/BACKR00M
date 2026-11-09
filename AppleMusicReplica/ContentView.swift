@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import UIKit
 import LNPopupUI
 
@@ -225,6 +226,11 @@ struct ContentView: View {
         // is exactly what made the app feel heavy while music played.
         .background(PopupBarProgressSink(clock: player.clock,
                                          duration: player.duration))
+        .tipViewStyle(CenteredIconTipStyle())
+        .tipBackground(Color.clear)   // tips are glass only, no dark fill (owner)
+        .onChange(of: isPopupOpen) { _, open in
+            if open { MiniBarTip().invalidate(reason: .actionPerformed) }   // opened the player
+        }
         // Onboarding: the mini bar's tap/swipe tips, as popovers on the real bar.
         .task {
             MiniBarTipPresenter.shared.canShow = { [player] in player.currentTrack != nil && !isPopupOpen }
@@ -659,6 +665,7 @@ struct ContentView: View {
             // stayed put. Duplicates of one track share an id, so prefer the
             // queue neighbour the user actually swiped to over the first copy.
             set: { id in
+                MiniBarTip().invalidate(reason: .actionPerformed)   // swiped the bar
                 let queue = player.queue
                 let position = player.queuePosition
                 guard queue.indices.contains(position), queue[position].id != id else { return }

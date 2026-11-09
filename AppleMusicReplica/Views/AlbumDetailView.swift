@@ -1335,6 +1335,7 @@ struct AlbumDetailView: View {
             dividerStyle == .full ? d.width : d.width - 20.33
         }
         .swipeToDelete(systemImage: "trash") {
+            TrackSwipeTip().invalidate(reason: .actionPerformed)
             songPendingDeletion = song
         }
         // Monochrome row menus (setting-gated). Role-destructive entries
