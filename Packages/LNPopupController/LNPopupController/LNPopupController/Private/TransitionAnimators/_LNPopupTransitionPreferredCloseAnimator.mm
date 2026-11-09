@@ -55,7 +55,7 @@
 	}
 	else
 	{
-		self.transitionView.shadow = self.popupBar.imageView.shadow.copy;
+		[self amrRunArtShadowOpening:NO];
 	}
 }
 

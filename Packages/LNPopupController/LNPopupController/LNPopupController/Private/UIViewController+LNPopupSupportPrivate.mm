@@ -721,7 +721,12 @@ UIEdgeInsets _LNPopupChildAdditiveSafeAreas(__kindof UIViewController* self)
 	
 	if(self._ln_popupController_nocreate.popupContentView.transitionView != nil)
 	{
-		[self._ln_popupController_nocreate.popupContentView.superview insertSubview:self._ln_popupController_nocreate.popupContentView.transitionView aboveSubview:self._ln_popupController_nocreate.popupContentView];
+		UIView* amrBox = self._ln_popupController_nocreate.popupContentView.transitionView;
+		UIView* amrSheet = self._ln_popupController_nocreate.popupContentView;
+		// AMR: a full-bleed (tall cover) flight keeps its box UNDER the real Now Playing UI
+		// (tagged by the animator); re-stacking it above hid the UI for the whole flight.
+		if(amrBox.tag == 0x414D52) { [amrSheet.superview insertSubview:amrBox belowSubview:amrSheet]; }
+		else { [amrSheet.superview insertSubview:amrBox aboveSubview:amrSheet]; }
 	}
 }
 

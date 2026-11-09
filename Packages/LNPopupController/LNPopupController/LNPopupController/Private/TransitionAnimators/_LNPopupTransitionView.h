@@ -21,6 +21,21 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)setTargetFrameUpdatingTransform:(CGRect)targetFrame;
 
+/// AMR debug: portal/container geometry as the screen shows it this frame.
+- (NSString*)amrPortalInfo;
+
+/// AMR: opaque backing so the art's shadow stays full strength. Art flight only: on the bar and
+/// Now Playing portals it draws a black slab (the black music bar on close).
+- (void)amrSetOpaqueBacking;
+
+/// AMR: the animated cover on the flying art, under the thumbnail (set by the animator).
+@property (nonatomic, strong, nullable) UIView* amrOverlayView;
+- (void)amrSetPortalHidden:(BOOL)hidden;
+/// AMR: the source is drawn ONLY by this portal (other portals, e.g. Now Playing's UI copy, skip it).
+- (void)amrSetHidesSourceInOtherPortals:(BOOL)hides;
+/// AMR: whether the source view stops drawing in place while this portal exists.
+- (void)amrSetHidesSource:(BOOL)hides;
+
 /// AMR (round 27): takes this transition view out of the picture as a MIRROR.
 ///
 /// The wrapper is a live `_UIPortalView` of `sourceView` with `hidesSourceView`
