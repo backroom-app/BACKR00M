@@ -690,6 +690,65 @@ struct ContentView: View {
 
 }
 
+/// The mini player's transport buttons (play/pause, and skip-forward when the
+/// bar is floating).
+///
+/// Extracted for one reason: `minimized` used to be read inside
+/// `ContentView.body` (via `popupItem(at:)`), so every flip of the docking
+/// state re-evaluated the ENTIRE app body — including the Library album grid.
+/// That flip is driven by a 0.15s poll and happens exactly at the scroll
+/// threshold where the bar docks, which is why the FPS drop showed up as a
+/// "scroll threshold" hitch and not as a general scroll cost. Observing the
+/// watch here keeps the invalidation in the bar, where the state is used.
+private struct PopupBarTransport: ToolbarContent {
+    let minimized: PopupBarMinimizationWatch
+    @ObservedObject var player: PlaybackCoordinator
+
+    var body: some ToolbarContent {
+        ToolbarItemGroup(placement: .popupBar) {
+            PopupBarButtons(watch: minimized, player: player)
+        }
+    }
+}
+
+/// Play + forward. Minimized (inline, docked in the tab bar) collapses the
+/// forward button. It reads the bar's placement from the ENVIRONMENT, which
+/// updates in the same layout pass as the system's minimize animation. The
+/// old 0.15s poll changed the layout after that animation finished, so the
+/// title faded out (no room) and then back in once the button collapsed —
+/// the blink. Floating: adjacent 44pt buttons, glyph centers 43.67 apart
+/// (trace ink: play 276->289.67, FF 314->339), trailing pad 2.
+private struct PopupBarButtons: View {
+    /// Trait-driven (see PopupBarMinimizationWatch.watch): flips in the same
+    /// pass as the system's minimize. The environment value is also read in
+    /// case it does reach this view.
+    @ObservedObject var watch: PopupBarMinimizationWatch
+    @ObservedObject var player: PlaybackCoordinator
+    @Environment(\.popupBarPlacement) private var placement
+
+    var body: some View {
+        let minimized = watch.minimized || placement == .inline
+        HStack(spacing: 0) {
+            Button { player.togglePlayPause() } label: {
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+            }
+            // Mini-bar skip: enabled exactly when an up-next song exists.
+            Button { player.skipToNext() } label: {
+                Image(systemName: "forward.fill")
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+            }
+            .disabled(!player.canSkipNext() || minimized)
+            .opacity(minimized ? 0 : (player.canSkipNext() ? 1 : 0.35))
+            .frame(width: minimized ? 0 : 44)
+            .clipped()
+        }
+        .padding(.trailing, 2)
+    }
+}
+
 
 #Preview {
     ContentView()
