@@ -205,7 +205,9 @@ struct LocalAlbumView: View {
                     deleteNothingFound = true
                     return
                 }
-                DatabaseStore.deleteFromDatabase(itemIDs: Set(moved.map(\.id)))
+                // Every row of the album goes, not just the archived files' (review
+                // PR #8): stream-only rows kept the album in the Library.
+                DatabaseStore.deleteFromDatabase(itemIDs: Set(currentAlbum.tracks.map(\.id)))
                 Task { await library.refresh(forceScan: true) }
                 dismiss()
             }
@@ -284,7 +286,16 @@ struct LocalAlbumView: View {
     /// of restored, so the album leaves the Library instead of falling back
     /// to streaming the moment its files go.
     private func deleteFromLibrary(_ deletable: [MediaItem]) {
-        let ids = deletable.map(\.id)
+        let currentAlbum = library.albums.first(where: { $0.id == album.id }) ?? album
+        var ids = currentAlbum.tracks.map(\.id)
+        // The retired rows and the remap are keyed by the STREAM ids, not the files'
+        // own library ids: resolve them before the pairings are forgotten (review
+        // PR #8: matching on the local ids discarded nothing).
+        for item in deletable {
+            if let path = item.localFileURL?.path {
+                ids.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
+            }
+        }
         let moved = LibraryScanner.archiveAlbum(tracks: deletable)
         for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
         for item in moved {
@@ -297,7 +308,8 @@ struct LocalAlbumView: View {
             deleteNothingFound = true
             return
         }
-        DatabaseStore.deleteFromDatabase(itemIDs: Set(moved.map(\.id)))
+        // The whole album leaves, stream-only rows included (review PR #8).
+        DatabaseStore.deleteFromDatabase(itemIDs: Set(currentAlbum.tracks.map(\.id)))
         Task { await library.refresh(forceScan: true) }
         dismiss()
     }

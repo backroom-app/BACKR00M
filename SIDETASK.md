@@ -8,6 +8,7 @@ Things to do outside the current focus. Tick them off as they land.
 - [ ] **The + button doesn't animate.** Pressing + on an album should animate to a checkmark ("it's in your library"), then turn into the download button, so you can download it if you want.
 
 - [ ] **Stats: page swipe needs too much force.** Lower the threshold.
+- [ ] **Stats: a swipe made while the previous one is still finishing is ignored.** Let it interrupt and continue.
 - [ ] **Stats > Artists: the time-range button isn't a pill.**
 - [ ] **Stats: the red arrows aren't fully red (or blue).**
 - [ ] **Stats (main tab): drop the "Song" label.** It only shows songs, so the label is redundant.
@@ -22,6 +23,8 @@ Things to do outside the current focus. Tick them off as they land.
 - [ ] **Waveform playback bar doesn't expand** like the regular bar does while dragging; it looks cropped inside a rounded pill (the regular bar's clip).
 
 - [ ] **Tall animated art blinks when tapped** (sometimes). Taps shouldn't blink it; leave swipe-to-skip untouched.
+
+- [ ] **Now Playing ⋯ menu looks wrong while the queue or lyrics are open.**
 
 ## Code review fixes (ultrareview)
 
@@ -38,7 +41,7 @@ Things to do outside the current focus. Tick them off as they land.
   - [x] The flight log wrote to a file every animation frame, even in Release builds. Now Debug-only.
   - [x] Animated cover players kept decoding while Now Playing was closed. They now pause until an open starts.
   - [x] The decoded-frame cache never shrank. A video's frame is now dropped when its player goes away.
-  - "Delete from Library" leaves an album's streaming rows behind.
+  - [x] "Delete from Library" left an album's streaming rows behind. Now the whole album is removed, and its retired stream rows are actually discarded.
   - A network blip turns off an album's animated cover until relaunch.
   - The cache cleanup can delete covers that are in use.
   - Covers stay blurry after a grid resize.
