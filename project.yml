@@ -91,6 +91,10 @@ targets:
           SWIFT_OPTIMIZATION_LEVEL: "-Onone"
           ONLY_ACTIVE_ARCH: YES
         Release:
+          # The real App Store identity (owner, Nov 9 2026). Debug keeps the sideload id
+          # above so the on-device library/container is untouched; Sign in with Apple only
+          # works under the owner's own team with this App ID's capability enabled.
+          PRODUCT_BUNDLE_IDENTIFIER: music.music.music
           # Incremental even in Release: whole-module made every one-file edit
           # recompile all ~84 files in ONE single-threaded frontend (5-10 min,
           # and it is why a stray brace cost a full build). -O stays on; only
