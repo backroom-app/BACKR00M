@@ -19,7 +19,7 @@ struct ModulesView: View {
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(registry.installed) { module in
-                            moduleRow(module)
+                            NavigationLink { ModuleSettingsView(module: module) } label: { moduleRow(module) }
                                 .swipeActions {
                                     Button(role: .destructive) {
                                         registry.uninstall(moduleID: module.moduleID)
@@ -31,40 +31,31 @@ struct ModulesView: View {
                     }
                 }
 
-                Section("Module Library") {
-                    Text("Plaintext 8SPINE modules — sources add search + streaming to the Search tab; artwork modules feed animated lock-screen covers.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                Section {
                     ForEach(ModuleRegistry.catalog) { entry in
                         catalogRow(entry)
                     }
+                } header: {
+                    Text("Module Library")
+                } footer: {
+                    Text("Source modules add search and streaming to the Search tab. Artwork modules provide animated covers.")
                 }
 
-                Section("Add by URL") {
+                Section {
                     TextField("https://…/module.8spine", text: $customURL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(.go)
                         .onSubmit { addCustom() }
-                    Button {
-                        addCustom()
-                    } label: {
-                        Label("Add Module", systemImage: "plus.circle")
-                    }
+                    Button("Add Module") { addCustom() }
                     .disabled(customURL.trimmingCharacters(in: .whitespaces).isEmpty
                         || registry.isBusy)
-                }
-
-                if let message {
-                    Section {
-                        Text(message)
-                            .font(.footnote)
-                            .foregroundStyle(message.hasPrefix("Installed")
-                                ? .green : .orange)
-                    }
+                } header: {
+                    Text("Add by URL")
+                } footer: {
+                    if let message { Text(message) }
                 }
             }
-            .scrollContentBackground(.hidden)
             .navigationTitle("Modules")
             .navigationBarTitleDisplayMode(.inline)
             .usesToolbarBackgroundSetting()
@@ -79,74 +70,47 @@ struct ModulesView: View {
     }
 
     private func moduleRow(_ module: ModuleInfo) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 6) {
-                Text(module.name)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Text("v\(module.version)")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            HStack(spacing: 6) {
-                badge(module.type == "ARTWORK" ? "Artwork" : "Source")
-                ForEach(capabilityLabels(module.capabilities), id: \.self) { label in
-                    badge(label)
-                }
-                ForEach(module.labels.prefix(2), id: \.self) { label in
-                    badge(label)
-                }
-                Text((module.sourceURL.host ?? "") + module.sourceURL.path)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
-            }
+        VStack(alignment: .leading, spacing: 2) {
+            Text(module.name)
+            Text(moduleSummary(module))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
-        .padding(.vertical, 2)
+    }
+
+    /// "Source · Search, Albums" / "Artwork" — one plain secondary line.
+    private func moduleSummary(_ module: ModuleInfo) -> String {
+        let kind = module.type == "ARTWORK" ? "Artwork" : "Source"
+        let caps = capabilityLabels(module.capabilities).filter { $0 != "Animated" }
+        return caps.isEmpty ? kind : kind + " · " + caps.joined(separator: ", ")
     }
 
     private func catalogRow(_ entry: ModuleRegistry.CatalogEntry) -> some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(entry.name)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    badge(entry.kind)
-                    if entry.verified {
-                        Image(systemName: "checkmark.shield.fill")
-                            .font(.system(size: 11))
-                            .foregroundStyle(.green)
-                            .accessibilityLabel("Verified open-source module")
-                    }
-                }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.name)
                 Text(entry.description)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
-                Text(entry.source)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
             }
             Spacer(minLength: 8)
             if registry.installed.contains(where: { $0.sourceURL == entry.url }) {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                Text("Installed")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else if installingURL == entry.url {
+                ProgressView()
             } else {
-                Button {
-                    install(entry.url)
-                } label: {
-                    Text(installingURL == entry.url ? "Installing…" : "Install")
-                        .font(.system(size: 13, weight: .semibold))
-                }
-                .disabled(installingURL != nil || registry.isBusy)
-                .buttonStyle(.bordered)
-                .tint(ModSettings.themeRed)
+                Button("Get") { install(entry.url) }
+                    .font(.subheadline.weight(.semibold))
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .tint(.white)
+                    .disabled(installingURL != nil || registry.isBusy)
             }
         }
-        .padding(.vertical, 2)
     }
 
     /// Human labels for a module's derived capabilities.
@@ -163,15 +127,6 @@ struct ModulesView: View {
         }
     }
 
-    private func badge(_ text: String) -> some View {
-        Text(text.uppercased())
-            .font(.system(size: 9, weight: .bold))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(Capsule().fill(.white.opacity(0.1)))
-            .foregroundStyle(.secondary)
-    }
-
     private func install(_ url: URL) {
         message = nil
         installingURL = url
@@ -179,7 +134,7 @@ struct ModulesView: View {
             do {
                 let info = try await registry.installModule(from: url)
                 installingURL = nil
-                message = "Installed \(info.name). Find it in Search → source chips."
+                message = "Installed \(info.name)."
             } catch {
                 installingURL = nil
                 message = error.localizedDescription
@@ -195,9 +150,138 @@ struct ModulesView: View {
             do {
                 let info = try await registry.addModule(urlString: text)
                 customURL = ""
-                message = "Installed \(info.name). Find it in Search → source chips."
+                message = "Installed \(info.name)."
             } catch {
                 message = error.localizedDescription
+            }
+        }
+    }
+}
+
+
+/// A module's declared settings, rendered by type and handed back to the
+/// module on every call as `context.settings.<key>.value`.
+private struct ModuleSettingsView: View {
+    let module: ModuleInfo
+    @State private var values: [String: String] = [:]
+    @State private var verifyResult: [String: String] = [:]
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Form {
+            Section {
+                LabeledContent("Version", value: module.version)
+                if let author = module.author, !author.isEmpty {
+                    LabeledContent("Author", value: author)
+                }
+                if webPage(for: module.sourceURL) == nil {
+                    LabeledContent("Source", value: "Built in")
+                }
+            } header: {
+                Text("About")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    if let description = module.description, !description.isEmpty { Text(description) }
+                    // The source as a plain footer link in the app accent.
+                    if let web = webPage(for: module.sourceURL) {
+                        Link("View source on \(web.host ?? "the web")", destination: web)
+                            .tint(ModSettings.themeRed)
+                    }
+                }
+            }
+
+            ForEach(module.settings, id: \.key) { setting in
+                Section {
+                    control(for: setting)
+                } footer: {
+                    if setting.description != nil || verifyResult[setting.key] != nil {
+                        Text([setting.description, verifyResult[setting.key]]
+                            .compactMap { $0 }.joined(separator: "\n"))
+                    }
+                }
+            }
+
+            Section {
+                Button("Remove Module", role: .destructive) {
+                    ModuleRegistry.shared.uninstall(moduleID: module.moduleID)
+                    dismiss()
+                }
+            }
+        }
+        .navigationTitle(module.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            for setting in module.settings {
+                values[setting.key] = ModuleEngine.settingValue(moduleID: module.moduleID, key: setting.key)
+                    ?? setting.defaultValue ?? ""
+            }
+        }
+    }
+
+    /// Where the module came from, as a page worth opening: GitHub raw files
+    /// map to their normal file page; other http(s) URLs open as-is; bundled
+    /// modules (bundled://) have none.
+    private func webPage(for url: URL) -> URL? {
+        guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return nil }
+        if url.host == "raw.githubusercontent.com" {
+            let parts = url.path.split(separator: "/").map(String.init) // user, repo, branch, path…
+            if parts.count >= 4 {
+                return URL(string: "https://github.com/\(parts[0])/\(parts[1])/blob/" + parts[2...].joined(separator: "/"))
+            }
+        }
+        return url
+    }
+
+    private func binding(_ key: String) -> Binding<String> {
+        Binding(get: { values[key] ?? "" }, set: { new in
+            values[key] = new
+            ModuleEngine.setSettingValue(new, moduleID: module.moduleID, key: key)
+            ModuleRegistry.shared.clearStreamCache() // e.g. a new quality must re-resolve
+        })
+    }
+
+    @ViewBuilder
+    private func control(for setting: ModuleSetting) -> some View {
+        switch setting.type {
+        case "toggle":
+            Toggle(setting.label, isOn: Binding(
+                get: { values[setting.key] == "true" },
+                set: { binding(setting.key).wrappedValue = $0 ? "true" : "false" }))
+        case "text":
+            TextField(setting.label, text: binding(setting.key))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+        case "debrid":
+            SecureField(setting.label, text: binding(setting.key))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            if let action = setting.verifyAction {
+                Button("Verify") { verify(setting, action: action) }
+                    .disabled((values[setting.key] ?? "").isEmpty)
+            }
+        default: // "selector" and anything unknown that ships options
+            if setting.options.isEmpty {
+                TextField(setting.label, text: binding(setting.key))
+            } else {
+                Picker(setting.label, selection: binding(setting.key)) {
+                    ForEach(setting.options, id: \.value) { Text($0.label).tag($0.value) }
+                }
+            }
+        }
+    }
+
+    private func verify(_ setting: ModuleSetting, action: String) {
+        let key = values[setting.key] ?? ""
+        verifyResult[setting.key] = "Checking…"
+        Task { @MainActor in
+            do {
+                let result = try await ModuleEngine.shared.callAny(
+                    moduleID: module.moduleID, method: action, args: [key])
+                let ok = (result as? Bool) ?? ((result as? [String: Any])?["valid"] as? Bool) ?? (result != nil)
+                verifyResult[setting.key] = ok ? "Key verified." : "The module rejected this key."
+            } catch {
+                verifyResult[setting.key] = error.localizedDescription
             }
         }
     }
