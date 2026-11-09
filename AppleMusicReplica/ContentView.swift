@@ -823,6 +823,7 @@ private final class PopupBarMinimizationWatch: ObservableObject, @unchecked Send
         MainActor.assumeIsolated {
             let isMin = bar.traitCollection.popupBarEnvironment == .inline
             if isMin != self.minimized { self.minimized = isMin }
+            if MiniBarFrame.shared.minimized != isMin { MiniBarFrame.shared.minimized = isMin }
         }
     }
 }
