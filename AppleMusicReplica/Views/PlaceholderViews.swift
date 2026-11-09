@@ -404,6 +404,111 @@ struct HomeView: View {
     }
 }
 
+/// Stats toolbar fade state — same pattern as `LibraryChromeState`: a shared
+/// object only the toolbar observes (a parent @State doesn't reliably reach
+/// toolbar content, which is why the fade never ran).
+final class StatsChromeState: ObservableObject, @unchecked Sendable {
+    static let shared = StatsChromeState()
+    @Published private(set) var hidden = false
+    func setHidden(_ newValue: Bool) {
+        guard newValue != hidden else { return }
+        withAnimation(.easeOut(duration: 0.15)) { hidden = newValue }
+    }
+}
+
+/// Title swipe, Now Playing style: the current title rides the finger and
+/// the incoming one follows beside it. Observed only by the title item, so a
+/// drag never re-renders the toolbar.
+final class StatsSwipeState: ObservableObject, @unchecked Sendable {
+    static let shared = StatsSwipeState()
+    /// -1...1: fraction of a full page swipe (negative = toward next).
+    @Published var progress: CGFloat = 0
+    @Published var neighborTitle: String?
+    /// Screen width, so titles travel edge to edge like the pages do.
+    var pageWidth: CGFloat = 390
+}
+
+/// Stats toolbar items, built exactly like Library's: each item is a small
+/// VIEW that observes the fade state itself (a ToolbarContent observing it
+/// never re-rendered the items, so nothing faded).
+private struct StatsTitleItem: View {
+    @ObservedObject var swipe = StatsSwipeState.shared
+    let title: String
+    let hidden: Bool
+    /// The title's own screen x, so the edge fades sit on the screen edges.
+    @State private var originX: CGFloat = 16
+    private static let edgeFade: CGFloat = 28
+
+    var body: some View {
+        // Travel = from here to the right screen edge: the incoming title
+        // enters from the edge (under the toolbar glass), not mid-screen.
+        let travel = swipe.pageWidth - originX
+        let x = swipe.progress * travel
+        ZStack(alignment: .leading) {
+            titleText(title).offset(x: x)
+            if let neighbor = swipe.neighborTitle, swipe.progress != 0 {
+                titleText(neighbor).offset(x: x + (swipe.progress < 0 ? travel : -travel))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Soft fades at BOTH screen edges (Now Playing's text window), drawn
+        // in screen space so text never hard-cuts at the item's bounds.
+        .mask(alignment: .leading) {
+            HStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: Self.edgeFade)
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: Self.edgeFade)
+            }
+            .frame(width: swipe.pageWidth)
+            .offset(x: -originX)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { originX = $0 }
+        .transaction(value: title) { $0.animation = nil } // page switch: instant
+        .opacity(hidden ? 0 : 1)
+        .animation(.easeOut(duration: 0.15), value: hidden)
+    }
+
+    private func titleText(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 34, weight: .bold))
+            .foregroundStyle(.white)
+            .fixedSize()
+    }
+}
+
+/// System toolbar items (iOS groups share + more into its own pill with its
+/// own spacing). `hidden` comes from RadioView, which observes the chrome, so
+/// the pill's glass hides together with the icons.
+private struct StatsToolbar: ToolbarContent {
+    let title: String
+    let hidden: Bool
+    let share: () -> Void
+    let openSettings: () -> Void
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            StatsTitleItem(title: title, hidden: hidden)
+        }
+        .sharedBackgroundVisibility(.hidden)
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            // Plain symbols: iOS sizes and spaces them itself (custom label
+            // views threw the pill's padding off).
+            Button(action: share) { Image(systemName: "square.and.arrow.up").foregroundStyle(.white) }
+                .accessibilityLabel("Share Stats")
+                .tint(.white)
+                .opacity(hidden ? 0 : 1)
+            Button(action: openSettings) { Image(systemName: "ellipsis").foregroundStyle(.white) }
+                .accessibilityLabel("Settings")
+                .tint(.white)
+                .opacity(hidden ? 0 : 1)
+        }
+        .sharedBackgroundVisibility(hidden ? .hidden : .visible)
+        // Tab tint is red; these stay white.
+    }
+}
+
 struct RadioView: View {
     @State private var showSettings = false
     @ObservedObject private var history = PlayHistoryStore.shared
