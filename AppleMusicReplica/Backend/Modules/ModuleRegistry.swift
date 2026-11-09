@@ -73,11 +73,17 @@ final class ModuleRegistry: ObservableObject {
         let moduleID: String
     }
 
+    // App Store builds bundle no source module: unlicensed sources ship only as
+    // repos the user adds (owner decision, docs/APP-STORE-PLAN.md).
+    #if DEBUG
     private static let bundledModules: [BundledModule] = [
         BundledModule(resource: "youtubeMusicDirect",
                       name: "YouTube Music Direct (bundled)",
                       moduleID: "youtube-music-direct"),
     ]
+    #else
+    private static let bundledModules: [BundledModule] = []
+    #endif
 
     /// Resource names the user explicitly removed; respected so a deleted
     /// bundled module does not silently reappear on the next launch.
@@ -123,6 +129,9 @@ final class ModuleRegistry: ObservableObject {
     /// modules (including `lrcib-lyrics`) are thin wrappers around
     /// lrclib.net, which `LyricsService` already calls directly — routing that
     /// through a downloadable script would add a failure mode and no data.
+    // App Store builds pre-list no third-party modules either (same decision):
+    // the catalog below is Debug-only; Release users add repos themselves.
+    #if DEBUG
     static let catalog: [CatalogEntry] = [
         CatalogEntry(name: "Apple Music Animated (Web Scraper)",
                      kind: "Artwork",
@@ -143,6 +152,9 @@ final class ModuleRegistry: ObservableObject {
                      url: URL(string: "https://raw.githubusercontent.com/nvmindl/8spine-ytmusic/main/modules/youtubeMusicDirect.8spine")!,
                      verified: true),
     ]
+    #else
+    static let catalog: [CatalogEntry] = []
+    #endif
 
     // MARK: - Install lifecycle
 
