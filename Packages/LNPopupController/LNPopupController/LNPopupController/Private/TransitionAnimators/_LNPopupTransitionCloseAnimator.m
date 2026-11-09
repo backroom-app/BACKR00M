@@ -7,6 +7,7 @@
 //
 
 #import "_LNPopupTransitionCloseAnimator.h"
+#import "_AMRFlightCoverHook.h"
 #import "UIViewController+LNPopupSupportPrivate.h"
 
 @implementation _LNPopupTransitionCloseAnimator
@@ -31,7 +32,7 @@
 
 - (CGRect)sourceFrame
 {
-	return [self.popupContentView.window.layer convertRect:self.transitionView.sourceLayer.bounds fromLayer:self.transitionView.sourceLayer];
+	return AMRZoomedArtFrame([self.popupContentView.window.layer convertRect:self.transitionView.sourceLayer.bounds fromLayer:self.transitionView.sourceLayer]);
 }
 
 - (CGRect)targetFrame
@@ -51,6 +52,11 @@
 
 - (CGFloat)scaledBarImageViewCornerRadius
 {
+	if(self.amrFullBleed)
+	{
+		// Matches the uniform width-based scale of the full-bleed piece.
+		return self.popupBar.imageView.cornerRadius * self.sourceFrame.size.width / self.popupBar.imageView.bounds.size.width;
+	}
 	return MAX(self.popupBar.imageView.cornerRadius * self.sourceFrame.size.width / self.popupBar.imageView.bounds.size.width, self.popupBar.imageView.cornerRadius * self.sourceFrame.size.height / self.popupBar.imageView.bounds.size.height);
 }
 
