@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 /// Module manager sheet (opened from the Search toolbar): installed modules,
 /// the built-in open-source catalog, and paste-a-URL installs.
@@ -18,6 +19,7 @@ struct ModulesView: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {
+                        TipView(ModuleSwipeTip())
                         ForEach(registry.installed) { module in
                             NavigationLink { ModuleSettingsView(module: module) } label: { moduleRow(module) }
                                 .swipeActions {

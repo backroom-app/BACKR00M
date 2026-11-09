@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct AppleMusicReplicaApp: App {
     init() {
+        AppTips.configure()
         // Headless bake benchmark (see BakeSelfTest): runs on launch when
         // the flag file is on the device. No playback, no user needed.
         Task.detached(priority: .utility) { await BakeSelfTest.runIfFlagged() }
