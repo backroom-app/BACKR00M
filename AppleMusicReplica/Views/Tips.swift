@@ -7,62 +7,62 @@ import UIKit
 // one control, inline cards sit at the top of a list whose rows hide a gesture.
 
 struct MiniBarTip: Tip {
-    var title: Text { Text("The music bar") }
-    var message: Text? { Text("Tap it to open Now Playing. Swipe it left or right to skip songs.") }
+    var title: Text { Text("Now Playing") }
+    var message: Text? { Text("Tap to open, swipe to skip songs.") }
     var image: Image? { Image(systemName: "hand.tap") }
 }
 
 struct NowPlayingSwipeTip: Tip {
     var title: Text { Text("Swipe to skip") }
-    var message: Text? { Text("Swipe the artwork or title left or right to change songs.") }
+    var message: Text? { Text("Swipe the artwork or title to skip songs.") }
     var image: Image? { Image(systemName: "arrow.left.and.right") }
 }
 
 struct ArtistMenuTip: Tip {
-    var title: Text { Text("Go to the artist") }
-    var message: Text? { Text("Tap the artist name to jump to the album or artist.") }
+    var title: Text { Text("Tap to open the album or artist") }
+    var message: Text? { nil }
     var image: Image? { Image(systemName: "person.crop.circle") }
 }
 
 struct QueueSwipeTip: Tip {
-    var title: Text { Text("Remove from Up Next") }
-    var message: Text? { Text("Swipe a song left to remove it.") }
-    var image: Image? { Image(systemName: "hand.draw") }
+    var title: Text { Text("Swipe to remove from queue") }
+    var message: Text? { nil }
+    var image: Image? { Image(systemName: "trash") }
 }
 
 struct LyricMeaningTip: Tip {
     var title: Text { Text("Lyric meanings") }
-    var message: Text? { Text("Tap an underlined line to see what it means.") }
+    var message: Text? { Text("Tap an underlined lyric to see what it means.") }
     var image: Image? { Image(systemName: "text.quote") }
 }
 
 struct LongPressTip: Tip {
     var title: Text { Text("More options") }
-    var message: Text? { Text("Press and hold any song or album for more options.") }
+    var message: Text? { Text("Press and hold any tile to manage it.") }
     var image: Image? { Image(systemName: "hand.point.up.left") }
 }
 
 struct TrackSwipeTip: Tip {
-    var title: Text { Text("Remove a song") }
-    var message: Text? { Text("Swipe a song left to remove or archive it.") }
+    var title: Text { Text("Swipe to delete/archive a song") }
+    var message: Text? { nil }
     var image: Image? { Image(systemName: "hand.draw") }
 }
 
 struct QualityTip: Tip {
-    var title: Text { Text("Audio quality") }
-    var message: Text? { Text("Tap the quality label to see each track's file details.") }
+    var title: Text { Text("Tap to see audio quality of all songs") }
+    var message: Text? { nil }
     var image: Image? { Image(systemName: "waveform") }
 }
 
 struct StatsSwipeTip: Tip {
-    var title: Text { Text("More stats") }
-    var message: Text? { Text("Swipe left or right to see Artists, Albums and Songs.") }
+    var title: Text { Text("Swipe left or right to see other Stats") }
+    var message: Text? { nil }
     var image: Image? { Image(systemName: "arrow.left.and.right") }
 }
 
 struct ModuleSwipeTip: Tip {
-    var title: Text { Text("Remove a module") }
-    var message: Text? { Text("Swipe a module left to remove it.") }
+    var title: Text { Text("Swipe to remove a module") }
+    var message: Text? { nil }
     var image: Image? { Image(systemName: "hand.draw") }
 }
 
