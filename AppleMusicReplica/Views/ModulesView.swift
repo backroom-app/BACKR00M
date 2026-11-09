@@ -213,7 +213,8 @@ private struct ModuleSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             for setting in module.settings {
-                values[setting.key] = ModuleEngine.settingValue(moduleID: module.moduleID, key: setting.key)
+                values[setting.key] = ModuleEngine.settingValue(moduleID: module.moduleID, key: setting.key,
+                                                                secret: setting.type == "debrid")
                     ?? setting.defaultValue ?? ""
             }
         }
@@ -234,9 +235,10 @@ private struct ModuleSettingsView: View {
     }
 
     private func binding(_ key: String) -> Binding<String> {
-        Binding(get: { values[key] ?? "" }, set: { new in
+        let secret = module.settings.first { $0.key == key }?.type == "debrid"
+        return Binding(get: { values[key] ?? "" }, set: { new in
             values[key] = new
-            ModuleEngine.setSettingValue(new, moduleID: module.moduleID, key: key)
+            ModuleEngine.setSettingValue(new, moduleID: module.moduleID, key: key, secret: secret)
             ModuleRegistry.shared.clearStreamCache() // e.g. a new quality must re-resolve
         })
     }

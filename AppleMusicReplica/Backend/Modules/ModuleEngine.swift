@@ -30,7 +30,21 @@ final class ModuleEngine {
 
     /// Live module objects (id -> JS object), kept alive for the process.
     private var moduleObjects: [String: JSValue] = [:]
-    private var context: JSContext?
+    /// One JavaScript context PER MODULE (App Review 4.7: each plug-in sandboxed).
+    /// A shared context let any module call the storage bridge with another
+    /// module's prefix and read its cached credentials.
+    private var contexts: [String: JSContext] = [:]
+
+    /// The storage namespace a context's bridges are bound to. Set by install()
+    /// once the module's id is known; native code applies it, so module code
+    /// can't choose (or spoof) another module's namespace.
+    private final class StorageNamespace { var prefix: String? }
+
+    /// Only touched on the main thread (bridges always hop there first).
+    private final class WeakContextBox: @unchecked Sendable {
+        weak var value: JSContext?
+        init(_ value: JSContext) { self.value = value }
+    }
 
     /// AsyncStorage bridge storage. Modules cache values here across launches
     /// (the Apple Music animated module caches its web token). Prefix keeps it
@@ -42,14 +56,14 @@ final class ModuleEngine {
 
     // MARK: - Context setup
 
-    private func makeContext() -> JSContext {
+    private func makeContext(namespace: StorageNamespace) -> JSContext {
         let context = JSContext()!
         context.name = "8SPINE Module Engine"
         context.exceptionHandler = { _, exception in
             let message = exception?.toString() ?? "unknown JS error"
             os_log(.error, "[Modules] JS exception: %{public}@", message)
         }
-        installHostBridges(in: context)
+        installHostBridges(in: context, namespace: namespace)
         return context
     }
 
@@ -65,7 +79,10 @@ final class ModuleEngine {
     /// JSValues are confined to the main thread (the engine's JS thread), so
     /// callbacks handed to native are wrapped in `JSCallback` (unchecked
     /// Sendable) and always invoked from `DispatchQueue.main`.
-    private func installHostBridges(in context: JSContext) {
+    private func installHostBridges(in context: JSContext, namespace: StorageNamespace) {
+        // Bridges pump this module's own context (weak: the context owns them).
+        // Boxed so the @Sendable fetch completion can carry it back to main.
+        let ownContext = WeakContextBox(context)
         let log: @convention(block) (String) -> Void = { message in
             os_log("[Modules] %{public}@", message)
         }
@@ -96,16 +113,26 @@ final class ModuleEngine {
                     callbackBox.value.call(withArguments: [NSNull(), response.jsonString() as NSString])
                     // A fresh JS execution after the resolve lets JSCore drain
                     // the promise microtask queue (resolving the module await).
-                    self.context?.evaluateScript("void 0")
+                    ownContext.value?.evaluateScript("void 0")
                 }
             }
         }
         context.setObject(nativeFetch, forKeyedSubscript: "__nativeFetch" as NSString)
 
+        // Storage keys are namespaced HERE, by the module this context belongs to.
+        // Before install() knows the id, storage calls fail rather than guess.
+        func storageKey(_ key: String) -> String? {
+            namespace.prefix.map { Self.storagePrefix + $0 + key }
+        }
+        let notReady = "AsyncStorage: module not loaded yet" as NSString
         let nativeGet: @convention(block) (String, JSValue) -> Void = { [weak self] key, callback in
             guard let self else { return }
-            let value = self.defaults.string(forKey: Self.storagePrefix + key) ?? ""
             let callbackBox = JSCallback(callback)
+            guard let full = storageKey(key) else {
+                DispatchQueue.main.async { callbackBox.value.call(withArguments: [notReady, NSNull()]) }
+                return
+            }
+            let value = self.defaults.string(forKey: full) ?? ""
             DispatchQueue.main.async {
                 callbackBox.value.call(withArguments: [NSNull(), value as NSString])
             }
@@ -114,8 +141,12 @@ final class ModuleEngine {
 
         let nativeSet: @convention(block) (String, String, JSValue) -> Void = { [weak self] key, value, callback in
             guard let self else { return }
-            self.defaults.set(value, forKey: Self.storagePrefix + key)
             let callbackBox = JSCallback(callback)
+            guard let full = storageKey(key) else {
+                DispatchQueue.main.async { callbackBox.value.call(withArguments: [notReady]) }
+                return
+            }
+            self.defaults.set(value, forKey: full)
             DispatchQueue.main.async {
                 callbackBox.value.call(withArguments: [NSNull()])
             }
@@ -124,8 +155,12 @@ final class ModuleEngine {
 
         let nativeRemove: @convention(block) (String, JSValue) -> Void = { [weak self] key, callback in
             guard let self else { return }
-            self.defaults.removeObject(forKey: Self.storagePrefix + key)
             let callbackBox = JSCallback(callback)
+            guard let full = storageKey(key) else {
+                DispatchQueue.main.async { callbackBox.value.call(withArguments: [notReady]) }
+                return
+            }
+            self.defaults.removeObject(forKey: full)
             DispatchQueue.main.async {
                 callbackBox.value.call(withArguments: [NSNull()])
             }
@@ -142,7 +177,7 @@ final class ModuleEngine {
             let work = DispatchWorkItem { [weak self] in
                 callbackBox.value.call(withArguments: [])
                 self?.timerWork.removeValue(forKey: id)
-                self?.context?.evaluateScript("void 0")
+                ownContext.value?.evaluateScript("void 0")
             }
             self.timerWork[id] = work
             DispatchQueue.main.asyncAfter(deadline: .now() + max(0, ms) / 1000, execute: work)
@@ -354,10 +389,8 @@ final class ModuleEngine {
     /// inside a function and take its `return` value.
     func install(script rawScript: String, sourceURL: URL) throws -> ModuleInfo {
         let code = Self.unwrapModuleScript(rawScript)
-        if context == nil { context = makeContext() }
-        guard let context else {
-            throw ModuleError.loadFailed("No JavaScript context available.")
-        }
+        let namespace = StorageNamespace()
+        let context = makeContext(namespace: namespace)
         // Every module evaluates inside its own scope with a private
         // AsyncStorage whose keys are namespaced by the module's OWN id
         // (`__ns = <id>.`), so one module can never read another's cached
@@ -372,11 +405,10 @@ final class ModuleEngine {
           var module = (function () {
         \(code)
           })();
-          var __ns = (module && module.id != null) ? String(module.id) + '.' : '';
           var AsyncStorage = {
             getItem: function (key) {
               return new Promise(function (resolve, reject) {
-                __nativeGet(__ns + String(key), function (err, value) {
+                __nativeGet(String(key), function (err, value) {
                   if (err && err !== null) { reject(new Error(String(err))); return; }
                   resolve(value === '' || value == null ? null : value);
                 });
@@ -384,14 +416,14 @@ final class ModuleEngine {
             },
             setItem: function (key, value) {
               return new Promise(function (resolve, reject) {
-                __nativeSet(__ns + String(key), String(value), function (err) {
+                __nativeSet(String(key), String(value), function (err) {
                   if (err && err !== null) { reject(new Error(String(err))); } else { resolve(); }
                 });
               });
             },
             removeItem: function (key) {
               return new Promise(function (resolve, reject) {
-                __nativeRemove(__ns + String(key), function (err) {
+                __nativeRemove(String(key), function (err) {
                   if (err && err !== null) { reject(new Error(String(err))); } else { resolve(); }
                 });
               });
@@ -421,7 +453,12 @@ final class ModuleEngine {
             throw ModuleError.loadFailed("\(name): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
         }
 
+        // Namespace = id + where it came from, so a module claiming another's id
+        // (from a different URL) can't inherit that module's cached data.
+        let origin = SHA256.hash(data: Data(sourceURL.absoluteString.utf8)).prefix(4).map { String(format: "%02x", $0) }.joined()
+        namespace.prefix = "\(moduleID)@\(origin)."
         moduleObjects[moduleID] = result
+        contexts[moduleID] = context
         return ModuleInfo(
             moduleID: moduleID,
             name: name,
@@ -458,9 +495,7 @@ final class ModuleEngine {
 
     func remove(moduleID: String) {
         moduleObjects[moduleID] = nil
-        if moduleObjects.isEmpty {
-            context = nil // tear down; recreated on next install
-        }
+        contexts[moduleID] = nil
     }
 
     func isInstalled(_ moduleID: String) -> Bool {
@@ -649,12 +684,23 @@ final class ModuleEngine {
     private nonisolated static let settingPrefix = "moduleSetting."
 
     /// The user's saved value for a module setting, nil = never set.
-    nonisolated static func settingValue(moduleID: String, key: String) -> String? {
-        UserDefaults.standard.string(forKey: settingPrefix + moduleID + "." + key)
+    /// `secret` settings (type "debrid": paid API keys) live in the Keychain, not
+    /// UserDefaults, which travels in backups. Older builds stored them in
+    /// defaults; the first read moves them over.
+    nonisolated static func settingValue(moduleID: String, key: String, secret: Bool = false) -> String? {
+        let k = settingPrefix + moduleID + "." + key
+        guard secret else { return UserDefaults.standard.string(forKey: k) }
+        let value = KeychainStore.migrateFromDefaults(key: k, account: k)
+        return value.isEmpty ? nil : value
     }
 
-    static func setSettingValue(_ value: String?, moduleID: String, key: String) {
+    static func setSettingValue(_ value: String?, moduleID: String, key: String, secret: Bool = false) {
         let k = settingPrefix + moduleID + "." + key
+        if secret {
+            UserDefaults.standard.removeObject(forKey: k)
+            if let value { KeychainStore.save(value, account: k) } else { KeychainStore.delete(account: k) }
+            return
+        }
         if let value { UserDefaults.standard.set(value, forKey: k) } else { UserDefaults.standard.removeObject(forKey: k) }
     }
 
@@ -666,7 +712,7 @@ final class ModuleEngine {
         var settings: [String: Any] = [:]
         var context: [String: Any] = [:]
         for setting in Self.settings(from: object.objectForKeyedSubscript("settings")) {
-            let value = Self.settingValue(moduleID: moduleID, key: setting.key) ?? setting.defaultValue ?? ""
+            let value = Self.settingValue(moduleID: moduleID, key: setting.key, secret: setting.type == "debrid") ?? setting.defaultValue ?? ""
             settings[setting.key] = ["value": setting.type == "toggle" ? (value == "true") as Any : value as Any]
             if setting.type == "debrid", !value.isEmpty { context["debridApiKey"] = value }
         }
