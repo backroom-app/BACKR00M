@@ -94,7 +94,8 @@ struct OnlineArtistView: View {
     var body: some View {
         Group {
             if isLoading {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                // No spinner: the page fills in when the payload lands.
+                Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let failure {
                 ContentUnavailableView("Artist unavailable",
                                         systemImage: "exclamationmark.triangle",

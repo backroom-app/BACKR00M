@@ -100,8 +100,46 @@ final class ArtworkCache {
     /// the 254 pt header then has to upscale).
     func remember(_ url: URL, pixels: Int) async {
         guard storedPixels(for: url) < pixels else { return }
-        guard let image = await Self.fetch(url, pixels: pixels) else { return }
-        store(image, for: url, pixels: pixels)
+        // One download per URL at a time: search lists show the same album
+        // cover on many rows, and each row used to fetch + decode its own.
+        if let running = inflight[url], running.pixels >= pixels {
+            if let image = await running.task.value { store(image, for: url, pixels: running.pixels) }
+            return
+        }
+        let task = Task.detached(priority: .userInitiated) { await ArtworkCache.fetch(url, pixels: pixels) }
+        inflight[url] = (pixels, task)
+        let image = await task.value
+        if inflight[url]?.task == task { inflight[url] = nil }
+        if let image { store(image, for: url, pixels: pixels) }
+    }
+
+    private var inflight: [URL: (pixels: Int, task: Task<UIImage?, Never>)] = [:]
+
+    /// Load a list's covers so they appear top to bottom: every download runs
+    /// in parallel, but each one resolves only after the cover above it, so a
+    /// fast cover lower down waits instead of popping in out of order. Views
+    /// asking for the same URL (`remember`) share these tasks, so they reveal
+    /// in the same order. Duplicate URLs load once.
+    func loadInOrder(_ urls: [URL], pixels: Int) {
+        var previous: Task<UIImage?, Never>?
+        var seen = Set<URL>()
+        for url in urls where !url.isFileURL && seen.insert(url).inserted {
+            if storedPixels(for: url) >= pixels { continue }
+            if let running = inflight[url], running.pixels >= pixels { previous = running.task; continue }
+            let prior = previous
+            let task = Task.detached(priority: .userInitiated) { () -> UIImage? in
+                let image = await ArtworkCache.fetch(url, pixels: pixels)
+                _ = await prior?.value
+                return image
+            }
+            inflight[url] = (pixels, task)
+            previous = task
+            Task { @MainActor in
+                let image = await task.value
+                if self.inflight[url]?.task == task { self.inflight[url] = nil }
+                if let image { self.store(image, for: url, pixels: pixels) }
+            }
+        }
     }
 
     /// Fetch `urls` in parallel, downsampled to `pixels`, and give up after
