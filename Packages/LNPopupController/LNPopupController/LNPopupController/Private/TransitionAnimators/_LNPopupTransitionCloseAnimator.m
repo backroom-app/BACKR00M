@@ -126,8 +126,31 @@
 {
 	[super performAdditionalAnimations];
 	
-	[self.transitionView setTargetFrameUpdatingTransform:self.targetFrame];
+	// With the content transition, the base animator moves the art on the glass's springs.
+	if(self.wantsContentTransition == NO)
+	{
+		[self.transitionView setTargetFrameUpdatingTransform:self.targetFrame];
+	}
 	self.crossfadeView.cornerRadius = self.popupBar.imageView.cornerRadius;
+	// AMR: the thumbnail <-> art crossfade runs the WHOLE flight (it used to finish in the first
+	// 10-15%). Linear keyframe on the animator's own clock; relative times are in u.
+	if(self.amrFullBleed)
+	{
+		// Full-bleed: the thumbnail comes in only as the piece lands in the bar (wall clock).
+		// No fade (owner): it simply appears where the fade used to start.
+		UIView* xf = self.crossfadeView;
+		dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.26 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+			[UIView performWithoutAnimation:^{ xf.alpha = 1.0; }];
+		});
+	}
+	else
+	{
+		[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:UIViewKeyframeAnimationOptionCalculationModeLinear animations:^{
+			[UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:1.0 animations:^{ self.crossfadeView.alpha = 1.0; }];
+		} completion:nil];
+	}
+	
+	if(self.amrFullBleed) { [self performAdditionalAnimations_amrFullBleedUIFade]; }
 	
 	if(self.popupContentView._currentEffect.ln_isGlass)
 	{

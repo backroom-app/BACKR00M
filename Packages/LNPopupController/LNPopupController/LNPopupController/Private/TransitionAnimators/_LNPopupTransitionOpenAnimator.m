@@ -120,18 +120,64 @@
 {
 	[super performAdditionalAnimations];
 	
-	self.transitionView.frame = self.targetFrame;
-	self.transitionView.sourceViewTransform = CGAffineTransformIdentity;
+	if(self.amrFullBleed)
+	{
+		// Reach full size and lock to the sheet by 75% of the (front-loaded) spring, so the slow
+		// settle moves background and UI as one: nothing shifts under the additive artist line
+		// as it lands (measured: the background under it dropped 61 -> 54 in the last ~0.1s).
+		_LNPopupTransitionView* tv = self.transitionView;
+		CGRect target = self.amrArtTarget;
+		[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:0 animations:^{
+			[UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:0.75 animations:^{
+				tv.frame = target;
+				tv.sourceViewTransform = CGAffineTransformIdentity;
+			}];
+		} completion:nil];
+	}
+	else
+	{
+		self.transitionView.frame = self.targetFrame;
+		self.transitionView.sourceViewTransform = CGAffineTransformIdentity;
+	}
 	self.crossfadeView.cornerRadius = self.transitionView.cornerRadius;
+	// AMR: the thumbnail <-> art crossfade runs the WHOLE flight (it used to finish in the first
+	// 10-15%). Linear keyframe on the animator's own clock; relative times are in u.
+	if(self.amrFullBleed)
+	{
+		// Full-bleed: the thumbnail is a centred square over the background and leaves early
+		// (wall clock: the spring's progress is front-loaded), so it never reads as over the UI.
+		self.crossfadeView.frame = AMRTopSquare(self.amrArtTarget.size);
+		// No fade (owner): it simply goes when the flight starts.
+		[UIView performWithoutAnimation:^{ self.crossfadeView.alpha = 0.0; }];
+	}
+	else
+	{
+		[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:UIViewKeyframeAnimationOptionCalculationModeLinear animations:^{
+			[UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:1.0 animations:^{ self.crossfadeView.alpha = 0.0; }];
+		} completion:nil];
+	}
 	
-	self.contentViewTransitionView.alpha = self.targetContentAlpha;
+	// AMR TEST 1j: Apple's box fill follows ~u^2 (fitted to the owner's recording). Keyframes inside
+	// the animator run on its own curve, so relative times here are in u. Same clock as the box.
+	UIView* npc = self.contentViewTransitionView;
+	CGFloat target = self.targetContentAlpha;
+	if(self.amrFullBleed)
+	{
+		// Full-bleed: the real UI is shown (the copy is hidden), at full opacity: any group
+		// opacity would flatten its additive controls to plain. The rising sheet reveals it.
+		return;
+	}
+	[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:0 animations:^{
+		[UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:0.25 animations:^{ npc.alpha = target * 0.0625; }];
+		[UIView addKeyframeWithRelativeStartTime:0.25 relativeDuration:0.25 animations:^{ npc.alpha = target * 0.25; }];
+		[UIView addKeyframeWithRelativeStartTime:0.5 relativeDuration:0.25 animations:^{ npc.alpha = target * 0.5625; }];
+		[UIView addKeyframeWithRelativeStartTime:0.75 relativeDuration:0.25 animations:^{ npc.alpha = target; }];
+	} completion:nil];
 }
 
 - (void)performAdditional01Animations
 {
 	[super performAdditional01Animations];
-	
-	self.crossfadeView.alpha = 0.0;
 	
 	self.popupBarTransitionView.alpha = 0.0;
 }
