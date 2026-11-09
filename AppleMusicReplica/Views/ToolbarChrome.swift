@@ -61,7 +61,9 @@ extension View {
 ///
 /// Because that hard edge is also what stays put on scroll, hiding it fixes
 /// both symptoms with one knob. The Library title/3-dot fade is driven
-/// separately by `barHidden`/`headerHidden` and is untouched.
+/// separately by `headerHidden` and is untouched (there is no `barHidden`
+/// state: nothing ever rendered from it, and scheduling the old main-queue
+/// hop on every fade flip cost a frame of chrome work).
 ///
 /// SCROLL FADE (liquid-glass behavior): when the setting leaves the
 /// background visible, screens that opt in pass `scrolledDown` from their
@@ -124,6 +126,10 @@ struct ToolbarBackgroundSettingModifier: ViewModifier {
                     // note above. Kept unless the caller asks: it is the
                     // blur that keeps titles readable over artwork.
                     .scrollEdgeEffectHidden(hideScrollBlur, for: .top)
+                    // The iOS 27 "box" IS the hard edge style; hiding the
+                    // background means the iOS 26 soft fade, on every screen
+                    // (pushed screens kept the hard box, so the toggle looked dead).
+                    .scrollEdgeEffectStyle(.soft, for: .top)
             } else if scrolledDown {
                 // Setting leaves the background up, but the user scrolled:
                 // fade the rectangle out until they return to the top.
