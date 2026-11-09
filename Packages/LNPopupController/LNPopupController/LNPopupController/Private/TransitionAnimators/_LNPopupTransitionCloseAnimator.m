@@ -136,12 +136,14 @@
 	// 10-15%). Linear keyframe on the animator's own clock; relative times are in u.
 	if(self.amrFullBleed)
 	{
-		// Full-bleed: the thumbnail comes in only as the piece lands in the bar (wall clock).
-		// No fade (owner): it simply appears where the fade used to start.
+		// Full-bleed, on the same spring as everything else: the static square appears (no fade)
+		// as the piece reaches the bar, and the UI fades out as it settles onto the bar.
 		UIView* xf = self.crossfadeView;
-		dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.26 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-			[UIView performWithoutAnimation:^{ xf.alpha = 1.0; }];
-		});
+		UIView* ui = self.popupContentView.contentView;   // the real UI (the copy is hidden)
+		[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:0 animations:^{
+			[UIView addKeyframeWithRelativeStartTime:0.90 relativeDuration:0.005 animations:^{ xf.alpha = 1.0; }];
+			[UIView addKeyframeWithRelativeStartTime:0.70 relativeDuration:0.25 animations:^{ ui.alpha = 0.0; }];
+		} completion:nil];
 	}
 	else
 	{
@@ -149,8 +151,6 @@
 			[UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:1.0 animations:^{ self.crossfadeView.alpha = 1.0; }];
 		} completion:nil];
 	}
-	
-	if(self.amrFullBleed) { [self performAdditionalAnimations_amrFullBleedUIFade]; }
 	
 	if(self.popupContentView._currentEffect.ln_isGlass)
 	{
@@ -165,17 +165,6 @@
 	self.popupBarTransitionView.alpha = 1.0;
 	// Full-bleed: the UI stays on top of the flying background longer (faded in the second half).
 	if(self.amrFullBleed == NO) { self.contentViewTransitionView.alpha = 0.0; }
-}
-
-- (void)performAdditionalAnimations_amrFullBleedUIFade
-{
-	// Full-bleed: the UI stays on top of the flying background until the box is nearly in the
-	// bar (springs settle ~0.40s), then fades. Wall clock: the main spring's progress is
-	// front-loaded, so a delayFactor fade ran far too early.
-	UIView* npc = self.popupContentView.contentView;   // the real UI (the copy is hidden)
-	dispatch_async(dispatch_get_main_queue(), ^{
-		[UIView animateWithDuration:0.12 delay:0.26 options:UIViewAnimationOptionCurveEaseIn animations:^{ npc.alpha = 0.0; } completion:nil];
-	});
 }
 
 - (void)performAdditional04Delayed015Animations
