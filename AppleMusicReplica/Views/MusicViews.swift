@@ -1122,10 +1122,6 @@ struct BackendSettingsView: View {
                 settingDescription("Hides the rectangle background behind the toolbar across the app")
             }
             VStack(alignment: .leading, spacing: 3) {
-                Button("Show tips again") { AppTips.resetOnNextLaunch() }
-                settingDescription("Closes the app. Every hint shows again the next time you open it.")
-            }
-            VStack(alignment: .leading, spacing: 3) {
                 // The system color picker: a plain row with the standard color well.
                 ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
             }
