@@ -589,16 +589,24 @@ final class PlaybackCoordinator: ObservableObject {
             // Downloads made before the remote->local index existed have no
             // mapping: fall back to a title+artist match over scanned local
             // files (and record the hit so the next play is exact).
+            // Recorded as a MATCH, not a download: it's the owner's own file.
+            if let local = OfflineDownloadManager.fallbackMatchURL(forRemoteID: trackID)
+                ?? OfflineDownloadManager.fallbackMatchURL(forRemoteID: track.id) {
+                return local
+            }
             if let local = await OfflineDownloadManager.localFallback(for: track) {
-                OfflineDownloadManager.recordRemap(remoteID: trackID, localURL: local)
-                OfflineDownloadManager.recordRemap(remoteID: track.id, localURL: local)
+                OfflineDownloadManager.recordFallbackMatch(remoteID: trackID, localURL: local)
+                OfflineDownloadManager.recordFallbackMatch(remoteID: track.id, localURL: local)
                 return local
             }
         } else if let local = OfflineDownloadManager.localURL(forRemoteID: track.id) {
             return local
         } else if track.source.isModuleTrack,
+                  let local = OfflineDownloadManager.fallbackMatchURL(forRemoteID: track.id) {
+            return local
+        } else if track.source.isModuleTrack,
                   let local = await OfflineDownloadManager.localFallback(for: track) {
-            OfflineDownloadManager.recordRemap(remoteID: track.id, localURL: local)
+            OfflineDownloadManager.recordFallbackMatch(remoteID: track.id, localURL: local)
             return local
         }
         // Streams: the persisted disk copy first (no TTL, survives relaunch), then
