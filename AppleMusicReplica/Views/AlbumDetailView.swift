@@ -1165,8 +1165,8 @@ struct AlbumDetailView: View {
                     // final section stretches to the left edge.
                     dividerStyle: isLastSection && index == section.songs.count - 1
                         ? .full : .indented,
-                    isActive: song.sourceID != nil && song.sourceID == activeSourceID)
-                .popoverTip(isFirstSection && index == 0 ? TrackSwipeTip() : nil, arrowEdge: .top)
+                    isActive: song.sourceID != nil && song.sourceID == activeSourceID,
+                    showSwipeTip: isFirstSection && index == 0)
             }
             .onMove(perform: onReorderSongs != nil
                 ? { from, to in performMove(fromOffsets: from, toOffset: to) }
@@ -1261,7 +1261,8 @@ struct AlbumDetailView: View {
     /// Menu — itself a Menu (tap = per-copy archive choices) — and neither
     /// moves the dots from their traced 363.33pt edge; non-duplicate rows
     /// are untouched because the badge emits nothing.
-    private func row(for song: Song, dividerStyle: SongRow.DividerStyle, isActive: Bool = false) -> some View {
+    private func row(for song: Song, dividerStyle: SongRow.DividerStyle, isActive: Bool = false,
+                     showSwipeTip: Bool = false) -> some View {
         // .titleLine, not .trailing: the dots ride the TITLE's centre line. A
         // two-line row used to be handled by a magic `lift` of 6.33 because its
         // cell is taller — the same arithmetic that breaks the moment a title
@@ -1275,7 +1276,8 @@ struct AlbumDetailView: View {
             } label: {
                 SongRow(song: song, dividerStyle: dividerStyle,
                         isActive: isActive, isPlaying: activeIsPlaying,
-                        trailingReserve: trailingReserve(for: song))
+                        trailingReserve: trailingReserve(for: song),
+                        showSwipeTip: showSwipeTip)
             }
             .buttonStyle(.plain)
             .contentShape(Rectangle())
@@ -1903,6 +1905,8 @@ private struct SongRow: View {
     /// dots) cover beyond the row's own 20pt pad. They are layered OVER the
     /// row, so the title must stop short of them or it runs underneath.
     var trailingReserve: CGFloat = 0
+    /// Onboarding: this row's title carries the "swipe to remove" tip.
+    var showSwipeTip: Bool = false
     /// Height a wrapped title adds over one line. The row grows by exactly
     /// this, so the gap under the text matches a one-line row.
     @State private var titleExtra: CGFloat = 0
@@ -1979,6 +1983,19 @@ private struct SongRow: View {
                         // "The Horizon)"); Apple's tracklist doesn't, and only
                         // UIKit exposes that switch (lineBreakStrategy).
                         TrackTitleLabel(text: song.pending ? "" : song.title)
+                            // The tip points at the title TEXT (an invisible copy at the
+                            // label's 16pt), not the whole row or the label's full width.
+                            .overlay(alignment: .topLeading) {
+                                if showSwipeTip, !song.pending {
+                                    Text(song.title)
+                                        .font(.system(size: 16))
+                                        .lineLimit(1)
+                                        .fixedSize()
+                                        .opacity(0)
+                                        .allowsHitTesting(false)
+                                        .popoverTip(TrackSwipeTip(), arrowEdge: .top)
+                                }
+                            }
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
                                 titleExtra = max(0, $0 - TrackTitleLabel.oneLineHeight)
                             }
