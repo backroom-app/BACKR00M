@@ -740,10 +740,10 @@ struct QueueHeaderOverlay: View {
                                 }
                             },
                             onDragChanged: { dy in queueDragChanged(rowUID: row.uid, dy: dy) },
-                            onDragEnded: { queueDragEnded() }
+                            onDragEnded: { queueDragEnded() },
+                            showSwipeTip: row.uid == queueRows.first?.uid
                         )
                         .zIndex(draggedRowID == row.uid ? 10 : 0)
-                        .popoverTip(row.uid == queueRows.first?.uid ? QueueSwipeTip() : nil, arrowEdge: .top)
                     }
                 }
                 .padding(.top, 18.7)
@@ -914,6 +914,7 @@ private struct EdgeScrollState: Equatable {
 private struct UpNextRow: View {
     let item: MediaItem
     let artists: String
+    var showSwipeTip: Bool = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -938,6 +939,7 @@ private struct UpNextRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.displayTitle)
                     .font(.system(size: 17, weight: .semibold))
+                    .popoverTip(showSwipeTip ? QueueSwipeTip() : nil, arrowEdge: .top)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -1007,6 +1009,8 @@ private struct UpNextInteractiveRow: View {
     let onDelete: () -> Void
     let onDragChanged: (CGFloat) -> Void
     let onDragEnded: () -> Void
+    /// Onboarding: this row's song name carries the swipe-to-remove tip.
+    var showSwipeTip: Bool = false
 
     @State private var swipeX: CGFloat = 0
     @State private var swipedOpen = false
@@ -1076,7 +1080,7 @@ private struct UpNextInteractiveRow: View {
                         onTap()
                     }
                 } label: {
-                    UpNextRow(item: item, artists: artists)
+                    UpNextRow(item: item, artists: artists, showSwipeTip: showSwipeTip)
                 }
                 .buttonStyle(.plain)
 
