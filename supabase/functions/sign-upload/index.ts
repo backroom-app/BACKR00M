@@ -1,7 +1,7 @@
 // POST { drop_id, title, artist_text?, filename, mime, bytes }
 //  -> { track_id, upload_url }   (presigned PUT, 10 minutes)
 // The app PUTs the file to upload_url, then sets tracks.uploaded = true.
-import { cors, json, presign, userClient } from "../_shared/r2.ts";
+import { adminClient, cors, json, presign, userClient } from "../_shared/r2.ts";
 
 const MAX_FILE = 500 * 1024 * 1024;          // 500 MB per file
 const MAX_TOTAL = 10 * 1024 * 1024 * 1024;   // 10 GB per account
@@ -35,8 +35,10 @@ Deno.serve(async (req) => {
 
   const trackId = crypto.randomUUID();
   const key = `u/${user.id}/${drop_id}/${trackId}/v1.${ext}`;
-  const { error } = await db.from("tracks").insert({
-    id: trackId, drop_id, title, artist_text: artist_text ?? null, r2_key: key, mime, bytes,
+  // Users can't insert tracks themselves (they could point r2_key at someone else's
+  // file); the row is written here, with the owner and key this function chose.
+  const { error } = await adminClient().from("tracks").insert({
+    id: trackId, drop_id, owner: user.id, title, artist_text: artist_text ?? null, r2_key: key, mime, bytes,
   });
   if (error) return json({ error: error.message }, 400);
 
