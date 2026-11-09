@@ -190,12 +190,43 @@ final class ArtworkCache {
     /// main-actor state, which is why the decode happens here and the store
     /// there.
     private nonisolated static func fetch(_ url: URL, pixels: Int) async -> UIImage? {
-        var request = URLRequest(url: url)
+        var request = URLRequest(url: sizedForFetch(url, pixels: pixels))
         request.timeoutInterval = 8
         request.cachePolicy = .returnCacheDataElseLoad
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode ?? 200 < 400 else { return nil }
         return downsample(data, to: pixels)
+    }
+
+    /// Ask the image CDN for (about) the size we draw instead of the large
+    /// render the URL names: a 56 pt search row needs 168 px, and catalog
+    /// URLs are upsized to 600-1200 px for headers — several times the bytes
+    /// and decode work per row. Only Apple (mzstatic) and Deezer (dzcdn)
+    /// templates are rewritten, and only ever DOWN; the cache still keys by
+    /// the original URL, so a bigger view fetches its own bigger render.
+    nonisolated static func sizedForFetch(_ url: URL, pixels: Int) -> URL {
+        guard let host = url.host?.lowercased() else { return url }
+        let target = max(100, ((pixels + 99) / 100) * 100) // round up to a CDN-friendly size
+        var text = url.absoluteString
+        let pattern: String
+        if host.hasSuffix("mzstatic.com") {
+            pattern = "([0-9]{2,5})x([0-9]{2,5})([a-z]{2}\\.(?:jpg|jpeg|png|webp))$"
+        } else if host.contains("dzcdn.net") {
+            pattern = "/([0-9]{2,5})x([0-9]{2,5})(-)"
+        } else {
+            return url
+        }
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let match = regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).last,
+              let wRange = Range(match.range(at: 1), in: text),
+              let current = Int(text[wRange]), current > target,
+              let hRange = Range(match.range(at: 2), in: text), let height = Int(text[hRange]),
+              let whole = Range(match.range, in: text),
+              let tail = Range(match.range(at: 3), in: text) else { return url }
+        let prefix = host.contains("dzcdn.net") ? "/" : ""
+        let scaledHeight = max(1, Int((Double(height) * Double(target) / Double(current)).rounded()))
+        text.replaceSubrange(whole, with: "\(prefix)\(target)x\(scaledHeight)\(text[tail])")
+        return URL(string: text) ?? url
     }
 
     /// Decode straight to the size we need. `kCGImageSourceShouldCacheImmediately`
