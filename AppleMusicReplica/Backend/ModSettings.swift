@@ -19,7 +19,7 @@ final class ModSettings: ObservableObject {
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
         static let hideToolbarBackground = "AMRHideToolbarBackground"
         static let connectedSearchTab = "AMRConnectedSearchTab"
-        static let hideRedesign = "AMRHideRedesign"
+        static let accentColor = "AMRAccentColor"
         static let waveformScrubber = "AMRModWaveformScrubber"
         static let downloadLatestVersion = "AMRModDownloadLatestVersion"
         static let libraryGridColumns = "AMRModLibraryGridColumns"
@@ -82,11 +82,11 @@ final class ModSettings: ObservableObject {
             relaunchForTabRoleChange()
         }
     }
-    /// The iOS 27 redesign theme (red accents, red library icons). On =
-    /// the redesign (the current look, and the default); Off = basic
-    /// SwiftUI blue accents and white library icons. Nothing else changes.
-    @Published var hideRedesign: Bool {
-        didSet { defaults.set(hideRedesign, forKey: Key.hideRedesign) }
+    /// The app's accent (button tints, markers, library icons). Replaces the
+    /// old red/blue "Hide iOS 27 redesign" switch (owner, Nov 9 2026); red by
+    /// default, any color from the system picker.
+    @Published var accentColor: Color {
+        didSet { defaults.set(Self.hex(accentColor), forKey: Key.accentColor) }
     }
     /// Replaces the capsule scrub bar in Now Playing with an interactive
     /// AudioEnvelope waveform scrubber sharing identical geometry and drag behavior.
@@ -172,17 +172,24 @@ final class ModSettings: ObservableObject {
         return "\(track.title) — \(track.artistName)"
     }
 
-    /// Actor-free read of the redesign switch for static (nonisolated)
-    /// contexts like `Palette` — same value as `hideRedesign`.
-    nonisolated static func isRedesignHidden() -> Bool {
-        UserDefaults.standard.object(forKey: Key.hideRedesign) as? Bool ?? false
+    /// Actor-free read of the accent for static contexts like `Palette`.
+    nonisolated static func storedAccent() -> Color {
+        guard let hex = UserDefaults.standard.string(forKey: Key.accentColor),
+              let value = UInt(hex, radix: 16) else { return Color(hex: 0xFA2D48) }
+        return Color(hex: value)
     }
-    /// App red (button tints, markers) when the redesign is on; basic
-    /// SwiftUI blue when it's off.
-    static var themeRed: Color { isRedesignHidden() ? .red : .blue }
+    /// The accent (button tints, markers). Name kept from the red/blue era.
+    static var themeRed: Color { storedAccent() }
+
+    nonisolated private static func hex(_ color: Color) -> String {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+        func byte(_ v: CGFloat) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
+        return String(format: "%02X%02X%02X", byte(r), byte(g), byte(b))
+    }
     /// Signature pink (play button, MORE/LESS, pinned-lyrics star) when
     /// the redesign is on; basic blue when it's off.
-    static var themePink: Color { isRedesignHidden() ? Color(hex: 0xFF003E) : .blue }
+    static var themePink: Color { storedAccent() }
 
     private let defaults = UserDefaults.standard
 
@@ -203,7 +210,8 @@ final class ModSettings: ObservableObject {
         defaults.removeObject(forKey: Key.connectedSearchTab)
         // Default OFF: the basic blue look. `object(forKey:)` tells unset
         // apart from off (`bool(forKey:)` cannot).
-        hideRedesign = defaults.object(forKey: Key.hideRedesign) as? Bool ?? false
+        accentColor = Self.storedAccent()
+        defaults.removeObject(forKey: "AMRHideRedesign")   // the old red/blue switch
         waveformScrubber = defaults.bool(forKey: Key.waveformScrubber)
         autoDownloadLibrary = defaults.bool(forKey: Key.autoDownloadLibrary)
         // Unset (0) must mean the default 5, not "off": object(forKey:) tells them apart.
