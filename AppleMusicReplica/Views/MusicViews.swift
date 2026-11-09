@@ -1102,19 +1102,9 @@ struct BackendSettingsView: View {
                 settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
             }
             VStack(alignment: .leading, spacing: 3) {
-                // OWNER DECISION 2026-10-13: artist logos are always on, so
-                // there is no toggle here any more. The removal is not a
-                // silent regression — OnlineArtistView now draws the page's
-                // own lettering whenever the asset exists.
-                settingDescription("Artist pages always show the artist's official logo lettering instead of their plain name, when one exists.")
-            }
-            VStack(alignment: .leading, spacing: 3) {
                 Toggle("Hide iOS 27 toolbar background", isOn: $mod.hideToolbarBackground)
                     .tint(.green)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Toggle("Hide iOS 27 merged tab bar", isOn: $mod.connectedSearchTab)
-                    .tint(.green)
+                settingDescription("Hides the rectangle background behind the toolbar across the app")
             }
             VStack(alignment: .leading, spacing: 3) {
                 Button("Show tips again") { AppTips.resetOnNextLaunch() }

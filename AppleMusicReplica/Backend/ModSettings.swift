@@ -196,7 +196,11 @@ final class ModSettings: ObservableObject {
         // the correct "unset" answer here, unlike pinAnimatedArtwork above
         // which also defaults off but for a different reason.)
         hideToolbarBackground = defaults.bool(forKey: Key.hideToolbarBackground)
-        connectedSearchTab = defaults.bool(forKey: Key.connectedSearchTab)
+        // The merged-tab-bar setting is gone (owner, Nov 9 2026: Apple Music has 5
+        // tabs, we have 4, and it never worked properly). Always the standard
+        // layout; a value saved by older builds is cleared.
+        connectedSearchTab = false
+        defaults.removeObject(forKey: Key.connectedSearchTab)
         // Default OFF: the basic blue look. `object(forKey:)` tells unset
         // apart from off (`bool(forKey:)` cannot).
         hideRedesign = defaults.object(forKey: Key.hideRedesign) as? Bool ?? false
