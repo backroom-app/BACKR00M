@@ -550,6 +550,8 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 	} delayFactor:0.0];
 	
 	[animator addCompletion:^(UIViewAnimatingPosition finalPosition) {
+		// Where the sheet actually ended up (a drag-down that springs back ends OPEN).
+		_amrEndedOpen = (self.targetState == LNPopupPresentationStateOpen) == (finalPosition == UIViewAnimatingPositionEnd);
 		if([self.view respondsToSelector:transitionDidEnd])
 		{
 #pragma clang diagnostic push
@@ -671,11 +673,34 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 
 - (void)completeTransition
 {
+
+	if(_amrPump != nil)
+	{
+		id<AMRFlightCoverHook> amrCover = _AMRFlightCover();
+		if([amrCover respondsToSelector:@selector(stopFramePump:)]) { [amrCover stopFramePump:_amrPump]; }
+		_amrPump = nil;
+	}
+	if(_amrTxLog != nil)
+	{
+		[_amrTxLog tick:_amrTxLog.link];
+		[_amrTxLog.link invalidate];
+		AMRTxWrite([NSString stringWithFormat:@"TX end t=%.4f", CACurrentMediaTime() - _amrTxLog.t0]);
+		_amrTxLog = nil;
+	}
 	[UIView performWithoutAnimation:^{
+		if(_amrFullBleed)
+		{
+			self.popupContentView.contentView.alpha = 1.0;
+			self.popupContentView.layer.zPosition = 0;
+		}
 		if(_wantsContentTransition)
 		{
 			self.view.alpha = _alphaBefore;
-			self.popupContentView.effectView.alpha = 1.0;
+			// Full-bleed, ending open: leave Now Playing's glass off. It's fully covered by the
+			// opaque background, and switching it on darkened every additive control (queue
+			// buttons, playback bars, artist and time text) in the frame the flight ended.
+			BOOL amrKeepGlassOff = _amrFullBleed && _amrEndedOpen;
+			self.popupContentView.effectView.alpha = amrKeepGlassOff ? 0.0 : 1.0;
 			self.popupBar.contentView.effectOverride = nil;
 			[_contentTransitionWrapperView removeFromSuperview];
 			self.popupContentView.transitionView = nil;
