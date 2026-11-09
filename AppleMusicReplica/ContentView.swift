@@ -225,6 +225,10 @@ struct ContentView: View {
         // is exactly what made the app feel heavy while music played.
         .background(PopupBarProgressSink(clock: player.clock,
                                          duration: player.duration))
+        // Onboarding: the mini bar's tap/swipe tips (only while the bar shows).
+        .overlay(alignment: .bottom) {
+            if player.currentTrack != nil && !isPopupOpen { MiniBarTipAnchor() }
+        }
     }
 
     var body: some View {
