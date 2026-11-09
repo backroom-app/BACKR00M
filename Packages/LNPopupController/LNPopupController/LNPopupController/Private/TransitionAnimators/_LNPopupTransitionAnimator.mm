@@ -414,6 +414,15 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 				_crossfadeView.autoresizingMask = UIViewAutoresizingNone;
 				_crossfadeView.frame = AMRTopSquare(artInWrapper.size);
 				_transitionView.frame = artInWrapper;
+				if(amrCloseSprings)
+				{
+					// Close: it rides LNPopup's one spring (the UI's), not the box's two, so it sits
+					// beside the box under the sheet, in its superview's coordinates.
+					UIView* sup = self.popupContentView.superview;
+					[sup insertSubview:_transitionView aboveSubview:_contentTransitionWrapperView];
+					_transitionView.frame = [sup convertRect:self.sourceFrame fromView:window];
+					_crossfadeView.frame = AMRTopSquare(_transitionView.frame.size);
+				}
 			}
 			else if(amrCloseSprings)
 			{
@@ -451,8 +460,6 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 				CGRect artTarget = CGRectOffset(self.targetFrame, -targetInWindow.origin.x, -targetInWindow.origin.y);
 				CGFloat v = animator.timingParameters.springTimingParameters.initialVelocity.dy;
 				BOOL fullBleed = _amrFullBleed;
-				UIView* xf = _crossfadeView;
-				CGSize artFrom = art.frame.size;
 				dispatch_async(dispatch_get_main_queue(), ^{
 					// Two springs on center: UIKit runs them additively, one per axis.
 					[UIView animateWithSpringDuration:0.34 bounce:0.2 initialSpringVelocity:v delay:0 options:0 animations:^{
@@ -462,14 +469,11 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 						wrapper.center = CGPointMake(CGRectGetMidX(target), CGRectGetMinY(target));
 						wrapper.bounds = (CGRect){CGPointZero, target.size};
 						[wrapper layoutIfNeeded];
-						[art setTargetFrameUpdatingTransform:artTarget];
-						if(fullBleed)
+						if(!fullBleed)
 						{
-							// Uniform (aspect-fill) shrink: the screen-ratio piece is cropped, not squashed.
-							art.sourceViewTransform = AMRTopFill(artFrom, artTarget.size);
-							xf.frame = AMRTopSquare(artTarget.size);
+							[art setTargetFrameUpdatingTransform:artTarget];
+							art.cornerRadius = self.popupBar.imageView.cornerRadius;
 						}
-						art.cornerRadius = self.popupBar.imageView.cornerRadius;
 					} completion:nil];
 				});
 			}
@@ -481,6 +485,48 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 		}
 		
 		_transitionView.alpha = self.targetImageAlpha;
+		if(_amrFullBleed && amrCloseSprings)
+		{
+			// Owner's trace of Apple's tall-art close (np-trace-hd (4).json f97-121): one motion; the
+			// bottom stays on the screen's bottom edge while it shrinks, width/height and corner radius
+			// follow the traced frames, centre drifts to the thumb. p = fraction of the size change.
+			UIView* sup = self.popupContentView.superview;
+			UIWindow* window = self.popupContentView.window;
+			CGRect S = _transitionView.frame;
+			CGRect T = [sup convertRect:self.targetFrame fromView:window];
+			CGFloat H = CGRectGetMaxY([sup convertRect:window.bounds fromView:window]);
+			CGFloat W = S.size.width, screenR = self.sourceContentCornerRadius.leftTop.width, thumbR = self.popupBar.imageView.cornerRadius;
+			_LNPopupTransitionView* art = _transitionView;
+			UIView* xf = _crossfadeView;
+			CGSize content = S.size;
+			CGRect (^rectAt)(CGFloat, CGFloat, CGFloat) = ^CGRect(CGFloat p, CGFloat ratio, CGFloat cfrac) {
+				CGFloat h = H - p * (H - T.size.height);
+				CGFloat w = h * ratio;
+				CGFloat cx = W / 2 + (CGRectGetMidX(T) - W / 2) * cfrac;
+				CGFloat bottom = p <= 0.8 ? H : H + (CGRectGetMaxY(T) - H) * (p - 0.8) / 0.2;
+				return CGRectMake(cx - w / 2, bottom - h, w, h);
+			};
+			CGFloat (^radiusFor)(CGFloat) = ^CGFloat(CGFloat w) { return MIN(screenR, thumbR + 0.2 * (w - T.size.width)); };
+			// (p, w/h, centre fraction) read off the trace: f108, f112, f116.
+			NSArray<NSArray<NSNumber*>*>* pts = @[@[@0.41, @0.595, @0.24], @[@0.76, @0.716, @0.65], @[@0.94, @0.90, @0.88]];
+			[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:UIViewKeyframeAnimationOptionCalculationModeLinear animations:^{
+				CGFloat prev = 0;
+				for(int k = 0; k < 4; k++)
+				{
+					CGFloat p = k < 3 ? pts[k][0].doubleValue : 1.0;
+					CGRect r = k < 3 ? rectAt(p, pts[k][1].doubleValue, pts[k][2].doubleValue) : T;
+					CGFloat rad = k < 3 ? radiusFor(r.size.width) : thumbR;
+					[UIView addKeyframeWithRelativeStartTime:prev relativeDuration:p - prev animations:^{
+						art.frame = r;
+						art.sourceViewTransform = AMRTopFill(content, r.size);
+						art.cornerRadius = rad;
+						xf.frame = AMRTopSquare(r.size);
+					}];
+					prev = p;
+				}
+			} completion:nil];
+		}
+		else
 		{
 			// End corners on the animator's own clock (4% of the box the art lands at, or the bar thumb's).
 			BOOL amrOpen = self.targetState == LNPopupPresentationStateOpen;
