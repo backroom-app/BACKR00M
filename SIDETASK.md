@@ -13,13 +13,17 @@ Things to do outside the current focus. Tick them off as they land.
 - [ ] **Stats (main tab): drop the "Song" label.** It only shows songs, so the label is redundant.
 - [ ] **Stats: Liquid Glass page dots.** Show which swipe page you're on. They sit above the music bar and dissolve when the bar collapses, to show more content.
 
+- [ ] **Home: the spacing above "All Artists"** doesn't match the spacing above Library's "Recently Added" heading.
+- [ ] **Home: "Links work" on every artist** is pointless. Drop it, or only show the status when something's wrong.
+- [ ] **BIG: Home takes forever to load.** Profile it and make it fast.
+
 ## Code review fixes (ultrareview)
 
 - [ ] **PR #7 findings** (playback, library, album view, downloads, modules): https://github.com/gliddd4/AppleMusicReplica/pull/7#issuecomment-6745965014
   Highlights:
   - [x] "Delete download" could permanently delete your own imported files. Fixed: fuzzy matches are kept apart from real downloads, and removal archives instead of deleting.
-  - A single-song download plus an album download of the same song can erase it.
-  - A deadlock: the database save posts a notification while holding its lock.
+  - [x] A single-song download plus an album download of the same song could erase it. Fixed: retiring the stream row no longer marks the song as cancelled.
+  - [x] Deadlock: the database save posted a notification while holding its lock. Fixed: it posts asynchronously.
   - Auto Download problems: resumes when off, undoes removals and deletes, checks free space only once, can download the same song twice.
   - Partly downloaded albums hide their remaining songs.
   - (Already fixed: debrid API key moved to the Keychain.)
