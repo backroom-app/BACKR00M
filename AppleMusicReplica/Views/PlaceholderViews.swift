@@ -640,7 +640,8 @@ struct RadioView: View {
         dragX = canMove ? dx : dx / 4
         // Now Playing's skip semantics: the haptic marks the point where
         // letting go commits; backing off below 60% disarms.
-        let armAt = pageWidth / 4
+        // 15% of the width (was 25%: short swipes needed too much force).
+        let armAt = pageWidth * 0.15
         if canMove, !armed, abs(dx) >= armAt {
             armed = true
             armHaptic.impactOccurred()
