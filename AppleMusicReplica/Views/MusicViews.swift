@@ -1031,6 +1031,13 @@ struct BackendSettingsView: View {
             } message: {
                 Text("Re-reads every audio file's tags from scratch and rebuilds Library Database.json. Albums already on screen stay visible while the background scan runs.")
             }
+            // Cancel must read as Cancel, not as an app-accent action: the
+            // app-wide `.tint(ModSettings.themeRed)` is scoped onto the TabView
+            // and reaches alert buttons, painting Cancel red (or blue when the
+            // theme is blue). Apple's own alerts tint only the DESTRUCTIVE
+            // button; the rest are neutral. `.tint(.primary)` here is scoped to
+            // this alert only, so the destructive Regenerate stays red.
+            .tint(.primary)
             .alert("Database", isPresented: Binding(
                 get: { databaseMessage != nil },
                 set: { if !$0 { databaseMessage = nil } }
@@ -1121,11 +1128,6 @@ struct BackendSettingsView: View {
                 if mod.pinAnimatedArtwork {
                     pinnedCoverRow
                 }
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Toggle("Track volume normalization", isOn: $mod.loudnessNormalization)
-                    .tint(.green)
-                settingDescription("Makes quiet songs louder and loud songs quiter.")
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Waveform playback bar in Now Playing", isOn: $mod.waveformScrubber)
@@ -1248,9 +1250,7 @@ struct BackendSettingsView: View {
                 HStack {
                     settingsLabel("Manage missing songs", icon: "externaldrive")
                     Spacer()
-                    if library.isScanning {
-                        ProgressView().controlSize(.small)
-                    } else if missingTracks.isEmpty {
+                    if !library.isScanning, missingTracks.isEmpty {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundStyle(.green)
                     } else {
@@ -1268,19 +1268,13 @@ struct BackendSettingsView: View {
             .buttonStyle(.plain)
             .disabled(library.isScanning)
             if library.isScanning {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Scanning files…")
-                        .foregroundStyle(.secondary)
-                }
+                Text("Scanning files…")
+                    .foregroundStyle(.secondary)
                 // While the first scan is still running, every file looks
                 // "missing" — say so instead of flashing the whole library
                 // orange. The real missing list lands when the scan ends.
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Reloading songs…")
-                        .foregroundStyle(.secondary)
-                }
+                Text("Reloading songs…")
+                    .foregroundStyle(.secondary)
             } else {
                 ForEach(missingTracks) { song in
                     missingRow(song)
@@ -1661,11 +1655,8 @@ struct TrimManagerView: View {
                         }
                     } else if scanning {
                         Section {
-                            HStack(spacing: 8) {
-                                ProgressView().controlSize(.small)
-                                Text("Listening for dead air… \(scannedCount)/\(songs.count)")
-                                    .foregroundStyle(.secondary)
-                            }
+                            Text("Listening for dead air… \(scannedCount)/\(songs.count)")
+                                .foregroundStyle(.secondary)
                         }
                     }
                     if !silenceSongs.isEmpty {
@@ -1845,7 +1836,9 @@ struct TrimManagerView: View {
     private func trimControl(_ song: MediaItem, state: TrimRowState) -> some View {
         switch state {
         case .analyzing, .trimming:
-            ProgressView().controlSize(.small)
+            // Apple has no spinner here: the control simply has no verdict
+            // yet, and appears when there is one.
+            Color.clear.frame(width: 34, height: 9)
         case .ready(let r):
             if r.isAllSilent {
                 Image(systemName: "exclamationmark.circle")
@@ -2309,7 +2302,6 @@ extension BackendSettingsView {
         guard !ids.isEmpty else { return }
         DatabaseStore.deleteFromDatabase(itemIDs: ids)
         missingTracks = DatabaseStore.missingTracks()
-        Task { await library.refresh() }
     }
 
     /// Full rebuild: wipe the database + extracted artwork, then force a scan
