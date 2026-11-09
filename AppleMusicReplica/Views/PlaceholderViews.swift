@@ -504,25 +504,53 @@ struct RadioView: View {
         // Ranked pages always order by scrobbles (most-played first).
         let summary = history.stats(in: window, sortBy: .streams)
         return NavigationStack {
-            TabView(selection: $page) {
-                statsPage(title: "Stats", summary: summary) { overviewPage(summary) }
-                    .tag(Page.overview)
-                statsPage(title: "Artists", summary: summary) { artistsPage(summary) }
-                    .tag(Page.artists)
-                statsPage(title: "Albums", summary: summary) { albumsPage(summary) }
-                    .tag(Page.albums)
-                statsPage(title: "Songs", summary: summary) { songsPage(summary) }
-                    .tag(Page.songs)
+            // A REGULAR scroll view, like Library. The paged TabView hid
+            // each page's scroll view from iOS (no tab-bar minimize, no
+            // toolbar fade, safe-area hacks, black band under the bar). Now
+            // one page shows at a time and a horizontal swipe changes it.
+            ZStack {
+                ScrollView(showsIndicators: false) {
+                    currentPage(summary, page)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .id(page) // each page is its own scroll position, opening at the top
+                // On the scroll view ITSELF: attached to a view inside it, this
+                // watched nothing (that's why the toolbar never faded).
+                .onScrollGeometryChange(for: CGFloat.self) {
+                    $0.contentOffset.y + $0.contentInsets.top
+                } action: { _, offset in setToolbarScrolled(offset > 4) }
+                .offset(x: dragX)
+                // The neighbour rides beside it during a drag (both lists
+                // visible), at its own top — exactly where it lands.
+                if let neighbor = neighborPage {
+                    ScrollView(showsIndicators: false) {
+                        currentPage(summary, neighbor)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .id("neighbor-\(neighbor.rawValue)")
+                    .scrollDisabled(true)
+                    .allowsHitTesting(false)
+                    .offset(x: dragX + (dragX < 0 ? pageWidth : -pageWidth))
+                }
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            // The pager is laid out BELOW the nav bar, so no page content
-            // ever slides under it: the bar blur samples black and the
-            // scroll-edge (manual or native) has nothing to key off — the
-            // toolbar neither fades nor draws, worst mid-swipe. Extend the
-            // pager under the bar; pages keep their own insets, so headers
-            // still start below it and only slide underneath on scroll.
-            .ignoresSafeArea(.container, edges: .top)
+            // UIKit pan, like Now Playing's skip swipe: begins only for a
+            // horizontal drag and then CANCELS the touch in the rows (no
+            // accidental taps); a vertical drag makes it fail at once, so the
+            // scroll view keeps vertical scrolling.
+            .gesture(HorizontalPageSwipe(onChanged: swipeChanged, onEnded: swipeEnded))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
+                pageWidth = $0
+                StatsSwipeState.shared.pageWidth = $0
+            }
             .background(Color.black.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                StatsToolbar(title: pageTitle, hidden: chrome.hidden,
+                             share: { exportStatsCard(summary) },
+                             openSettings: { showSettings = true })
+            }
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .usesToolbarBackgroundSetting(hideScrollBlur: true)
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
             }
@@ -686,14 +714,8 @@ struct RadioView: View {
     /// Page 1: the four totals, then every recently played song
     /// newest-first in the search-row format.
     private func overviewPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 22) {
                 overviewHeader(summary)
-                    // Toolbar fade probe: any view inside the page's
-                    // ScrollView observes it — only this page scrolls.
-                    .onScrollGeometryChange(for: CGFloat.self) {
-                        $0.contentOffset.y + $0.contentInsets.top
-                    } action: { _, offset in setToolbarScrolled(offset > 4) }
                 recentPlays
                 // The only footer in the tab: on the main page, only
                 // until a stats.fm account is linked.
@@ -708,7 +730,6 @@ struct RadioView: View {
             }
             .padding(.top, 8)
             .padding(.bottom, 60)
-        }
     }
 
     /// Page 1 totals in the ranked pages' compact header language — all
@@ -733,15 +754,11 @@ struct RadioView: View {
     /// default, list on the switcher.
     @ViewBuilder
     private func artistsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
                 rankedHeader(scrobbles: summary.totalStreams,
                              unitCount: summary.uniqueArtists,
                              unitName: "Artists",
                              layout: $artistsLayout)
-                    .onScrollGeometryChange(for: CGFloat.self) {
-                        $0.contentOffset.y + $0.contentInsets.top
-                    } action: { _, offset in setToolbarScrolled(offset > 4) }
                 if summary.topArtists.isEmpty {
                     emptyHint("Listen to songs to see your top artists.")
                 } else if artistsLayout == .grid {
@@ -752,7 +769,6 @@ struct RadioView: View {
             }
             .padding(.top, 8)
             .padding(.bottom, 60)
-        }
     }
 
     private func artistsGrid(top: [PlayHistoryStore.ArtistStats]) -> some View {
@@ -811,15 +827,11 @@ struct RadioView: View {
     /// Page 3: identical treatment for albums (grid by default).
     @ViewBuilder
     private func albumsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
                 rankedHeader(scrobbles: summary.totalStreams,
                              unitCount: summary.uniqueAlbums,
                              unitName: "Albums",
                              layout: $albumsLayout)
-                    .onScrollGeometryChange(for: CGFloat.self) {
-                        $0.contentOffset.y + $0.contentInsets.top
-                    } action: { _, offset in setToolbarScrolled(offset > 4) }
                 if summary.topAlbums.isEmpty {
                     emptyHint("Your most-played albums will rank here.")
                 } else if albumsLayout == .grid {
@@ -830,7 +842,6 @@ struct RadioView: View {
             }
             .padding(.top, 8)
             .padding(.bottom, 60)
-        }
     }
 
     private func albumsGrid(top: [PlayHistoryStore.AlbumStats]) -> some View {
