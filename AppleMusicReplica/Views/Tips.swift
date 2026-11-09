@@ -83,7 +83,7 @@ private struct CenteredTipCard: View {
             if let image = configuration.image {
                 image
                     .font(.system(size: 28))
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(ModSettings.storedAccent())   // the user's Accent Color
                     .frame(width: 34)
             }
             VStack(alignment: .leading, spacing: 3) {
