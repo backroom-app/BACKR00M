@@ -7,12 +7,12 @@ Things to do outside the current focus. Tick them off as they land.
 - [x] **Music bar is blank.** Fixed: the tip anchor sat inside the popup content and overwrote the bar's items. Moved onto the tab view.
 - [ ] **The + button doesn't animate.** Pressing + on an album should animate to a checkmark ("it's in your library"), then turn into the download button, so you can download it if you want.
 
-- [ ] **Stats: page swipe needs too much force.** Lower the threshold.
-- [ ] **Stats: a swipe made while the previous one is still finishing is ignored.** Let it interrupt and continue.
-- [ ] **Stats > Artists: the time-range button isn't a pill.**
-- [ ] **Stats: the red arrows aren't fully red (or blue).**
-- [ ] **Stats (main tab): drop the "Song" label.** It only shows songs, so the label is redundant.
-- [ ] **Stats: Liquid Glass page dots.** Show which swipe page you're on. They sit above the music bar and dissolve when the bar collapses, to show more content.
+- [x] **Stats: page swipe needed too much force.** It now commits at 15% of the width.
+- [x] **Stats: a swipe made while the previous one was finishing was ignored.** You can now catch a sliding page and push it on or pull it back.
+- [x] **Stats > Artists: the time-range button wasn't a pill.**
+- [ ] **Stats: the red arrows aren't fully red (or blue).** (Need to know which arrows: nothing in Stats draws accent-colored arrows.)
+- [x] **Stats (main tab): drop the "Song" label.** It only shows songs, so the label is redundant.
+- [x] **Stats: Liquid Glass page dots.** Show which swipe page you're on. They sit above the music bar and dissolve when the bar collapses, to show more content.
 
 - [ ] **Home: the spacing above "All Artists"** doesn't match the spacing above Library's "Recently Added" heading.
 - [ ] **Home: "Links work" on every artist** is pointless. Drop it, or only show the status when something's wrong.
