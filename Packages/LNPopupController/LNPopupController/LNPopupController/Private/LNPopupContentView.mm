@@ -203,6 +203,12 @@ static char LNPopupContentViewAMRCornerRadiusKey;
 	{
 		return;
 	}
+	// The app pins -2 (rounded top corners while dragging). The controller's per-layout -1 reset
+	// and the app's re-renders re-applying -2 alternated every frame: corners flickered mid-drag.
+	if(radius == -1.0 && current.doubleValue == -2.0)
+	{
+		return;
+	}
 	objc_setAssociatedObject(self, &LNPopupContentViewAMRCornerRadiusKey, @(radius), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 	[self setNeedsLayout];
 }
@@ -211,7 +217,7 @@ static char LNPopupContentViewAMRCornerRadiusKey;
 {
 	if(LNPopupEnvironmentHasGlass())
 	{
-		self.layer.masksToBounds = YES;
+		self.layer.masksToBounds = !self.amrUnclipped;
 		self.layer.cornerCurve = kCACornerCurveCircular;
 	
 		CGFloat amrRadius = [objc_getAssociatedObject(self, &LNPopupContentViewAMRCornerRadiusKey) doubleValue];
@@ -222,6 +228,14 @@ static char LNPopupContentViewAMRCornerRadiusKey;
 			// the screen corners (`applyScreenCorners` is set while the popup is
 			// open) — leaving exactly ONE silhouette on screen.
 			self.corners = {};
+		}
+		else if(amrRadius == -2.0)
+		{
+			// AMR TEST 1e: top two corners at the SCREEN's own radius, always. Invisible at
+			// open rest (they match the display), rounded while dragging down (owner).
+			LNPopupViewCorners sc = [LNPopupContentView cornersForContentView:self];
+			CGSize r = sc.leftTop.width > 0 ? sc.leftTop : sc.rightTop;
+			self.corners = (LNPopupViewCorners){ .leftTop = r, .rightTop = r };
 		}
 		else if(amrRadius > 0)
 		{

@@ -33,6 +33,9 @@
 @property (nonatomic, weak) UIViewController* currentPopupContentViewController;
 
 @property (nonatomic, strong) UIView* transitionView;
+/// AMR: a full-bleed flight carries the flying background inside this view, from the bar's
+/// thumbnail out; it must not be cut to the sheet's (initially 0-tall) frame meanwhile.
+@property (nonatomic) BOOL amrUnclipped;
 
 - (void)_applyBackgroundEffectWithContentViewController:(UIViewController*)vc popupBar:(LNPopupBar*)popupBar;
 

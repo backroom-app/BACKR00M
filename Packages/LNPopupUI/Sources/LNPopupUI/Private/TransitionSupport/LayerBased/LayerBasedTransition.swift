@@ -119,7 +119,19 @@ extension LNPopupContentHostingController {
 	@available(iOS 26.0, *)
 	fileprivate
 	func findTransitionLayer() -> (CALayer, Bool)? {
+		// AMR: on the first open SwiftUI hasn't mounted the content yet (the sheet is 0 tall), so the
+		// target didn't exist until mid-flight and the art didn't fly at all. Mount it at full size now.
+		if foregroundViewForTransitionViewLookup == nil, let window = viewIfLoaded?.window {
+			UIView.performWithoutAnimation {
+				let frame = view.frame
+				view.frame = window.bounds
+				view.setNeedsLayout()
+				view.layoutIfNeeded()
+				view.frame = frame
+			}
+		}
 		//iOS 26 changes how non-UIViews are handled
+		amrTxLog("TX lookup fg=\(foregroundViewForTransitionViewLookup == nil ? "nil" : "set") wrapper=\(foregroundViewForTransitionViewLookup?.superview == nil ? "nil" : "set") container=\(foregroundViewForTransitionViewLookup?.superview?.superview == nil ? "nil" : "set") sublayers=\(foregroundViewForTransitionViewLookup?.superview?.superview?.layer.sublayers?.count ?? -1) index=\(foregroundViewForTransitionViewLookup?.superview.flatMap { w in w.superview?.layer.sublayers?.firstIndex(of: w.layer) } ?? -1)")
 		guard let foregroundViewForTransitionViewLookup,
 			  let foregroundWrapper = foregroundViewForTransitionViewLookup.superview,
 			  let foregroundContainer = foregroundWrapper.superview,
@@ -136,4 +148,12 @@ extension LNPopupContentHostingController {
 		
 		return nil
 	}
+}
+
+// AMR TEST 1c diagnostics: why the art transition target is not found.
+internal func amrTxLog(_ line: String) {
+	guard let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+	let url = dir.appendingPathComponent("amr-tx.log")
+	let data = Data((line + "\n").utf8)
+	if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(data); try? h.close() } else { try? data.write(to: url) }
 }
