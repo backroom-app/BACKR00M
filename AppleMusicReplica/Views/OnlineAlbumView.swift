@@ -12,6 +12,9 @@ struct OnlineAlbumView: View {
 
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var tracks: [MediaItem] = []
+    /// Every track is in the library (as a row or a download). Drives
+    /// Apple's flow: + until added, then the download circle.
+    @State private var inLibrary = false
     /// Nil while the tracklist has not been asked for yet; a non-nil value
     /// means "the list is settled" (success or failure).
     @State private var status: LoadStatus = .pending
@@ -116,12 +119,15 @@ struct OnlineAlbumView: View {
                     },
                     activeSourceID: player.currentTrack?.id,
                     activeIsPlaying: player.isPlaying,
-                    onDownloadAlbum: {
+                    onDownloadAlbum: inLibrary ? {
                         let items = tracks
                         let title = album.title
                         Task {
                             await OfflineDownloadManager.shared.downloadBatch(items, label: title)
                         }
+                    } : nil,
+                    onAddAlbumToLibrary: inLibrary ? nil : {
+                        DatabaseStore.addToLibrary(tracks)
                     },
                     onShareAlbum: {
                         ShareKit.present([sharePayload])
@@ -136,6 +142,15 @@ struct OnlineAlbumView: View {
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
         .task { await load() }
+        .onChange(of: tracks) { refreshInLibrary() }
+        .onReceive(NotificationCenter.default.publisher(for: .AMRLibraryDidRefresh)) { _ in refreshInLibrary() }
+        .task {
+            // amp-api ids are Apple's collection ids, i.e. the iTunes provider's.
+            guard album.provider == .itunes, AlbumFactsStore.facts(title: album.title, artist: album.artistName) == nil else { return }
+            guard let fetched = await AppleSearchSuggestions.shared.albumFacts(albumID: album.albumID) else { return }
+            facts = fetched
+            AlbumFactsStore.save(fetched, title: album.title, artist: album.artistName)
+        }
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
