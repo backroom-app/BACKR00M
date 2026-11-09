@@ -140,14 +140,24 @@
 	[super performAdditionalDelayed015Animations];
 	
 	self.popupBarTransitionView.alpha = 1.0;
-	self.contentViewTransitionView.alpha = 0.0;
+	// Full-bleed: the UI stays on top of the flying background longer (faded in the second half).
+	if(self.amrFullBleed == NO) { self.contentViewTransitionView.alpha = 0.0; }
+}
+
+- (void)performAdditionalAnimations_amrFullBleedUIFade
+{
+	// Full-bleed: the UI stays on top of the flying background until the box is nearly in the
+	// bar (springs settle ~0.40s), then fades. Wall clock: the main spring's progress is
+	// front-loaded, so a delayFactor fade ran far too early.
+	UIView* npc = self.popupContentView.contentView;   // the real UI (the copy is hidden)
+	dispatch_async(dispatch_get_main_queue(), ^{
+		[UIView animateWithDuration:0.12 delay:0.26 options:UIViewAnimationOptionCurveEaseIn animations:^{ npc.alpha = 0.0; } completion:nil];
+	});
 }
 
 - (void)performAdditional04Delayed015Animations
 {
 	[super performAdditional04Delayed015Animations];
-	
-	self.crossfadeView.alpha = 1.0;
 	
 	// AMR (owner spec Q13/Q14, invariant 5): the NP UI and the background
 	// blur are ONE connected layer that SLIDES down — they must never fade.
