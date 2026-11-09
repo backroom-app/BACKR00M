@@ -716,6 +716,7 @@ struct QueueHeaderOverlay: View {
                                 dragBase: draggedRowID == row.uid ? dragBaseY : 0,
                             isOpen: openRowID == row.uid,
                             onOpenChange: { open in
+                                if open { QueueSwipeTip().invalidate(reason: .actionPerformed) }
                                 withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
                                     if open {
                                         openRowID = row.uid
@@ -1589,6 +1590,7 @@ private struct LyricsPane: View {
         // inert unless it carries a meaning.
         Button {
             if let meaning = line.meaning {
+                LyricMeaningTip().invalidate(reason: .actionPerformed)
                 withAnimation(.easeInOut(duration: 0.18)) {
                     selectedMeaning = selectedMeaning?.lineIndex == index
                         ? nil

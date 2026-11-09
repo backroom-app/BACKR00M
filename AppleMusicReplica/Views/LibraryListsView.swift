@@ -305,6 +305,9 @@ struct LibraryAlbumsView: View {
                         // is squared so the art's top corners read square.
                         .contentShape(.contextMenuPreview, Rectangle())
                         .popoverTip(album.id == firstAlbumID ? LongPressTip() : nil, arrowEdge: .top)
+                        .simultaneousGesture(LongPressGesture(minimumDuration: 0.35).onEnded { _ in
+                            LongPressTip().invalidate(reason: .actionPerformed)
+                        })
                         .contextMenu {
                             LocalAlbumMenu(album: album,
                                            onAddToPlaylist: { items in
