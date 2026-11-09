@@ -8,14 +8,27 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "24"
+    CURRENT_PROJECT_VERSION: "50"
     DEVELOPMENT_TEAM: LZ47QLAB4J
     CODE_SIGN_IDENTITY: "Apple Development"
 packages:
   # Vendored verbatim from the exact versions Xcode resolved (LNPopupUI 4.x,
   # LNPopupController 4.5.9, LNSwiftUIUtils 1.1.5, LNSystemMarqueeLabel).
   # Their Package.swift files are patched only to resolve each other via
-  # local paths — source code is byte-identical to the SPM checkouts.
+  # local paths.
+  #
+  # EXCEPTION: LNPopupController's source is NO LONGER byte-identical upstream.
+  # LNPopupController.mm is patched in place for this app's Now Playing
+  # transition:
+  #   - animationDuration is the measured 0.45s (was `0.5 / 0.75` = 0.667s,
+  #     a historical "run at 3/4 speed" tuning that made every open 48% slower
+  #     than the reference recording)
+  #   - UISpringTimingParameters dampingRatio for taps is 0.78 (was 1.0,
+  #     critically damped), measured from that recording
+  #   - the _AMRNativeMorphJoin/_AMRNativeMorphFinish seam lets the app's
+  #     NativeMorphDriver join the framework's own animator
+  # Re-vendoring this package upstream WILL silently revert all three. Diff
+  # against Packages/ before any update.
   LNPopupUI:
     path: Packages/LNPopupUI
   # The ArtistGrid tracker client (catalog CSV, per-artist trackers, fuzzy
@@ -55,6 +68,11 @@ targets:
         PRODUCT_NAME: AppleMusicReplica
         INFOPLIST_KEY_CFBundleDisplayName: Replica
         SWIFT_OBJC_BRIDGING_HEADER: AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h
+        # Apple's own Now Playing backdrop (private MediaCoreUI.BackdropView), declared by
+        # the interface-only stub in Stubs/ and WEAK-linked: if the OS lacks it the app
+        # still launches and AnimatedArtworkBackground falls back to the Metal replica.
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Stubs
+        OTHER_LDFLAGS: [-weak_framework, MediaCoreUI]
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Info.plist
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

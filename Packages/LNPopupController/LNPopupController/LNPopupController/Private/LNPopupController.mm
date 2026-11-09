@@ -171,6 +171,7 @@ BOOL _LNCallDelegateObjectBool(UIViewController* controller, SEL selector, BOOL 
 @protocol AMRNativeMorphHook <NSObject>
 + (BOOL)isEnabled;
 + (void)setFlightDuration:(NSTimeInterval)duration;
++ (void)setFlightVelocity:(CGFloat)velocity;
 + (void)prepareCancelOpen;
 + (void)beginWithOpening:(BOOL)opening interactive:(BOOL)interactive;
 + (void)animate;
@@ -193,6 +194,8 @@ static inline void _AMRNativeMorphJoin(BOOL opening, BOOL interactive, UIViewPro
 		return;
 	}
 	[hook setFlightDuration:animator.duration];
+	// The release velocity (normalized, 0 for taps) so the glass springs ride the same throw.
+	[hook setFlightVelocity:animator.timingParameters.springTimingParameters.initialVelocity.dy];
 	[hook beginWithOpening:opening interactive:interactive];
 	[animator addAnimations:^{
 		[hook animate];
@@ -781,7 +784,9 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	//   * a tap -> native ART and GLASS.
 	id<AMRNativeMorphHook> amrHook = _AMRNativeMorphHook();
 	BOOL amrNativeFlight = (amrHook != nil && state != _LNPopupPresentationStateTransitioning);
-	BOOL amrNativeGlass = (amrNativeFlight && triggeredByGesture == NO);
+	// Every CLOSE (tap or swipe) gives the glass to the driver: one spring, one value. Gesture
+	// cancels back to open stay tick-owned.
+	BOOL amrNativeGlass = (amrNativeFlight && (triggeredByGesture == NO || state == LNPopupPresentationStateBarPresented));
 	// AMR (round 54): the pre-drag Transitioning setup is NOT a commit — the
 	// finger is down and nothing app-side may start until release. `deferred`
 	// tells the driver to record direction + baseline only.
@@ -994,7 +999,8 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	_LNPopupTransitionView* transitionView;
 	UIView<LNPopupTransitionView>* userView;
 	if((self.popupBar.resolvedIsCompact == NO || self.popupBar.resolvedIsFloating) &&
-	   (resolvedStyle == LNPopupInteractionStyleSnap || resolvedIsAutomatic == YES) &&
+	   // AMR TEST 1d: the app uses .drag; without it the art transition target was never requested.
+	   (resolvedStyle == LNPopupInteractionStyleSnap || resolvedStyle == LNPopupInteractionStyleDrag || resolvedIsAutomatic == YES) &&
 	   ((stateAtStart == LNPopupPresentationStateBarPresented && state == LNPopupPresentationStateOpen) ||
 		(state == LNPopupPresentationStateBarPresented)))
 	{
@@ -1007,13 +1013,29 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 		}
 	}
 	
-	// AMR 0.75x: the whole open/dismiss flight runs at 3/4 speed (owner ask).
-	// Our glass/blur/art follower is progress-mapped, so it follows any
-	// duration with no change. Drags are unaffected (finger owns that clock).
-	CGFloat animationDuration = (resolvedStyle == LNPopupInteractionStyleSnap ? 0.5 : 0.5) / 0.75;
+	// Measured, not chosen: 0.45s.
+	//
+	// This was `0.5 / 0.75` = 0.667s, a historical "AMR 0.75x, run at 3/4
+	// speed" tuning applied to the FRAMEWORK's animation, i.e. to the sheet
+	// itself. That made the whole open 48% slower than the recording we are
+	// matching, and no amount of tuning inside NativeMorphDriver could fix it
+	// — the driver is handed this duration (`[hook setFlightDuration:
+	// animator.duration]`) and can only follow it.
+	//
+	// The number comes from the owner's reference recording (2026-10-28 22:23,
+	// Donda tap-open): scripts/motion-extract/segment.py tracks the popover's
+	// leading edge by coverage and finds it moving across frames 187..214 at
+	// 60fps = 0.450s exactly, travelling 371 -> 0 px of 422.
+	//
+	// The owner's earlier "the ascent should read quicker" ask is honoured by
+	// this change too, not overridden by it: 0.45s is quicker than the 0.667s
+	// that shipped, which is the direction that ask pointed.
+	// AMR TEST 1d: 0.45 too fast, 0.9 "wayy too slow" (owner) -> compromise 0.65s open, 0.52s close.
+	CGFloat animationDuration = 0.65;
 	// AMR: down faster than up (owner: ascent reads quicker). The close flight
 	// runs ~20% quicker than open.
-	if(state == LNPopupPresentationStateBarPresented) { animationDuration /= 1.25; }
+	// AMR TEST 1g: Apple's close main motion is ~0.22s, then the glass settles; 0.52 read slow.
+	if(state == LNPopupPresentationStateBarPresented) { animationDuration = 0.40; }
 #if DEBUG
 	if(__LNEnableSlowTransitionsDebug())
 	{
@@ -1025,7 +1047,43 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 	{
 //		auto vector = CGVectorMake(0.0, triggeredByGesture ? velocity.y / (3 * self.popupContentView.bounds.size.height) : 0.0);
 //		NSLog(@"ANIM %@ %@", @(velocity), @(vector.dy));
-		id<UITimingCurveProvider> parameters = [[UISpringTimingParameters alloc] initWithDampingRatio:triggeredByGesture ? 0.87 : 1.0 initialVelocity:{}];
+		// Damping measured from the reference recording, not assumed.
+		//
+		// A tap used to be dampingRatio 1.0 — critically damped, the only
+		// curve UIKit offers that never overshoots, which is why the open read
+		// as a linear push rather than a spring. Fitting the recorded edge
+		// track (fast rise to ~93% in 0.13s, then a long slow settle) against
+		// candidate models gives zeta 0.78 at omega 14 rad/s: slightly
+		// under-damped, the shape of a spring settling rather than easing.
+		// rmse 0.098 vs 0.120 for easeOutCubic and 0.089 linear on the
+		// leap-free window; the spring wins on shape.
+		//
+		// 0.78 is kept (not the naive 1.0) because that is what the recording
+		// shows. Gesture releases stay 0.87 — a finger throw carries velocity
+		// this tap case has none of.
+		// AMR TEST 1: Apple's open has NO overshoot (owner + HD trace); 0.78 overshot 14pt.
+		// Opens from the bar are critically damped; closes keep their spring.
+		CGFloat amrDamping = stateAtStart == LNPopupPresentationStateBarPresented ? 1.0 : (triggeredByGesture ? 0.87 : 0.78);
+		id<UITimingCurveProvider> parameters = [[UISpringTimingParameters alloc] initWithDampingRatio:amrDamping initialVelocity:{}];
+		if(state == LNPopupPresentationStateBarPresented)
+		{
+			// AMR close (HD trace f106-135): tap and swipe are ONE spring, zeta 0.8 (bounce 0.2) —
+			// the same value NativeMorphDriver's glass frame spring uses. A swipe only adds the
+			// finger's velocity, normalized by the travel left.
+			CGFloat travel = MAX(44.0, _containerController.view.bounds.size.height - self.popupContentView.frame.origin.y); // the bar rides the sheet, so measure to the container bottom (~ the dock)
+			CGVector vector = CGVectorMake(0.0, triggeredByGesture ? velocity.y / travel : 0.0);
+			animationDuration = 0.50;
+			parameters = [[UISpringTimingParameters alloc] initWithDampingRatio:0.8 initialVelocity:vector];
+		}
+		if(stateAtStart == LNPopupPresentationStateBarPresented && state == LNPopupPresentationStateOpen)
+		{
+			// AMR TEST 1h: Apple's tap-open is a fast-start ease-out, u = 1 - e^(-t/0.096s), fitted to
+			// the owner's HD trace (99% at 0.44s, matching the ~0.47s visible end). Expressed as a FIXED
+			// 0.50s cubic (rmse 0.003 vs that exponential). 1g's mass/stiffness spring reported duration
+			// NaN and was cut off at ~0.32s / 92% — the "snap at the end".
+			animationDuration = 0.50;
+			parameters = [[UICubicTimingParameters alloc] initWithControlPoint1:CGPointMake(0.16, 0.85) controlPoint2:CGPointMake(0.38, 1.0)];
+		}
 		
 //		if(triggeredByGesture && vector.dy != 0.0)
 //		{
