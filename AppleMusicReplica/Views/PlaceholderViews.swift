@@ -610,8 +610,29 @@ struct RadioView: View {
         swipe.progress = pageWidth > 0 ? max(-1, min(1, dragX / pageWidth)) : 0
     }
 
+    /// The page a finished swipe is sliding to, until its slide completes.
+    @State private var pendingPage: Page?
+    /// Where a caught slide was when the finger landed: the drag continues from
+    /// there, so the page can be pushed on or pulled back (owner: "catch a swipe").
+    @State private var dragBase: CGFloat = 0
+    @State private var slideStart = Date.distantPast
+    @State private var slideDirection: CGFloat = 0
+
     private func swipeChanged(_ dx: CGFloat) {
-        if swipeIsHorizontal == nil { swipeIsHorizontal = true; armHaptic.prepare() }
+        if swipeIsHorizontal == nil {
+            swipeIsHorizontal = true
+            armHaptic.prepare()
+            dragBase = 0
+            // Caught mid-slide: stop the page where it is (estimated from the
+            // spring's progress) and let this drag carry on from there, either way.
+            if pendingPage != nil {
+                pendingPage = nil   // its completion must not land the page now
+                let t = Date().timeIntervalSince(slideStart)
+                let travelled = 1 - exp(-t * 12)   // ~ the 0.3s spring's progress
+                dragBase = slideDirection * pageWidth * CGFloat(min(1, travelled))
+            }
+        }
+        let dx = dragBase + dx
         let pages = Page.allCases
         let index = pages.firstIndex(of: page) ?? 0
         let canMove = dx < 0 ? index < pages.count - 1 : index > 0
@@ -643,12 +664,18 @@ struct RadioView: View {
             return
         }
         let direction: CGFloat = target > index ? -1 : 1
+        pendingPage = pages[target]
+        slideStart = Date()
+        slideDirection = direction
         // Slide until the neighbour sits exactly in place, then make it the
         // page — no second slide-in.
         withAnimation(.spring(response: 0.3, dampingFraction: 0.9)) {
             dragX = direction * pageWidth
             StatsSwipeState.shared.progress = direction
         } completion: {
+            // A newer swipe already landed this page (see swipeChanged).
+            guard pendingPage == pages[target] else { return }
+            pendingPage = nil
             var instant = Transaction(); instant.disablesAnimations = true
             withTransaction(instant) {
                 page = pages[target]
