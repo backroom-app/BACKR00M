@@ -19,9 +19,9 @@ struct ModulesView: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {
-                        TipView(ModuleSwipeTip())
                         ForEach(registry.installed) { module in
                             NavigationLink { ModuleSettingsView(module: module) } label: { moduleRow(module) }
+                                .popoverTip(module.id == registry.installed.first?.id ? ModuleSwipeTip() : nil, arrowEdge: .top)
                                 .swipeActions {
                                     Button(role: .destructive) {
                                         registry.uninstall(moduleID: module.moduleID)

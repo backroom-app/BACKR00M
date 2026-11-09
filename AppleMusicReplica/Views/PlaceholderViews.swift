@@ -730,11 +730,7 @@ struct RadioView: View {
             // accidental taps); a vertical drag makes it fail at once, so the
             // scroll view keeps vertical scrolling.
             .gesture(HorizontalPageSwipe(onChanged: swipeChanged, onEnded: swipeEnded))
-            .overlay(alignment: .top) {
-                TipView(StatsSwipeTip())
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-            }
+            .popoverTip(StatsSwipeTip(), arrowEdge: .top)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
                 pageWidth = $0
                 StatsSwipeState.shared.pageWidth = $0
