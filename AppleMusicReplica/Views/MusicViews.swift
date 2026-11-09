@@ -3855,6 +3855,11 @@ enum MenuHealth {
         // sometimes going through. UIKit dims the presenting window while a
         // sheet/menu is up; a leaked presentation leaves it dimmed forever.
         for w in windows where w.tintAdjustmentMode == .dimmed {
+            // A live sheet or alert dims its window legitimately (review PR #8):
+            // only a window with nothing presented is a leaked dim.
+            if let presented = w.rootViewController?.presentedViewController, !presented.isBeingDismissed {
+                continue
+            }
             w.tintAdjustmentMode = .automatic
             healed = true
         }
@@ -3868,6 +3873,9 @@ enum MenuHealth {
             let vn = String(describing: type(of: view))
             for g in view.gestureRecognizers ?? [] {
                 guard g.state == .began || g.state == .changed else { continue }
+                // A finger still down means the user is mid-gesture (a long-press,
+                // a drag through a menu, a selection), not a wedge (review PR #8).
+                guard g.numberOfTouches == 0 else { continue }
                 let n = String(describing: type(of: g))
                 let menuMachinery = n.contains("Flex") || n.contains("ContextMenu") ||
                     n.contains("Selection") || n.contains("Preview") || n.contains("Menu")
