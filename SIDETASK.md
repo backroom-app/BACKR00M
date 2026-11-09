@@ -24,7 +24,7 @@ Things to do outside the current focus. Tick them off as they land.
   - [x] "Delete download" could permanently delete your own imported files. Fixed: fuzzy matches are kept apart from real downloads, and removal archives instead of deleting.
   - [x] A single-song download plus an album download of the same song could erase it. Fixed: retiring the stream row no longer marks the song as cancelled.
   - [x] Deadlock: the database save posted a notification while holding its lock. Fixed: it posts asynchronously.
-  - Auto Download problems: resumes when off, undoes removals and deletes, checks free space only once, can download the same song twice.
+  - [x] Auto Download problems: resumed when off, undid removals and deletes, checked free space only once, could download the same song twice. Fixed (own batches tagged and dropped when off; opt-outs; skips cancelled and in-flight songs; free space checked per batch).
   - Partly downloaded albums hide their remaining songs.
   - (Already fixed: debrid API key moved to the Keychain.)
 - [ ] **PR #8 findings** (Now Playing, flight, backdrop, animated covers, library UI): https://github.com/gliddd4/AppleMusicReplica/pull/8#issuecomment-6746123866
