@@ -766,9 +766,13 @@ enum DatabaseStore {
     }
 
     /// Remove specific cached entries (by MediaItem id) from the database.
-    static func deleteFromDatabase(itemIDs: Set<String>) {
+    /// `cancellingDownloads: false` is for RETIRING a stream row whose download
+    /// just landed: that row's download is the one that succeeded, and marking
+    /// it cancelled made a concurrent batch worker for the same song delete the
+    /// shared file (review PR #7).
+    static func deleteFromDatabase(itemIDs: Set<String>, cancellingDownloads: Bool = true) {
         guard !itemIDs.isEmpty else { return }
-        OfflineDownloadManager.cancelDownloads(ids: itemIDs)
+        if cancellingDownloads { OfflineDownloadManager.cancelDownloads(ids: itemIDs) }
         dbWriteLock.lock()
         defer { dbWriteLock.unlock() }
         var entries = loadEntries()
@@ -1445,7 +1449,7 @@ final class OfflineDownloadManager: ObservableObject {
                 if let writes {
                     writes.retiredIDs.insert(item.id)
                 } else {
-                    DatabaseStore.deleteFromDatabase(itemIDs: [item.id])
+                    DatabaseStore.deleteFromDatabase(itemIDs: [item.id], cancellingDownloads: false)
                 }
             }
             // Self-heal the row: plant this download's metadata straight
