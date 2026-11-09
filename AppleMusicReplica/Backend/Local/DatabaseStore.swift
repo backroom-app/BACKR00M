@@ -762,6 +762,7 @@ enum DatabaseStore {
     /// Remove specific cached entries (by MediaItem id) from the database.
     static func deleteFromDatabase(itemIDs: Set<String>) {
         guard !itemIDs.isEmpty else { return }
+        OfflineDownloadManager.cancelDownloads(ids: itemIDs)
         dbWriteLock.lock()
         defer { dbWriteLock.unlock() }
         var entries = loadEntries()
@@ -814,6 +815,26 @@ final class OfflineDownloadManager: ObservableObject {
 
     private nonisolated static let remapKey = "amr.offlineRemap.v1"
 
+    /// The remote->local index with every path pointed at THIS container.
+    /// Paths are stored absolute and the container id changes on reinstall,
+    /// so raw values named dead folders ("is downloaded" / Remove Download
+    /// missed every file). Rebased by the part under Documents/.
+    nonisolated static func loadRemap() -> [String: String] {
+        let raw = UserDefaults.standard.dictionary(forKey: remapKey) as? [String: String] ?? [:]
+        let docs = DatabaseStore.folder.path
+        // Current container id (the component after /Application/). Paths in
+        // this container stay byte-identical (/var vs /private/var callers
+        // compare against them); only other containers' paths are rebased.
+        guard let app = docs.range(of: "/Application/") else { return raw }
+        let current = docs[app.upperBound...].prefix { $0 != "/" }
+        return raw.mapValues { path in
+            guard !path.contains("/Application/\(current)/"),
+                  path.contains("/Containers/Data/Application/"),
+                  let r = path.range(of: "/Documents/") else { return path }
+            return docs + "/" + path[r.upperBound...]
+        }
+    }
+
     private init() {}
 
     /// RemoteID (catalogTrack trackID / item.id) -> local file path. Lets streaming
@@ -824,18 +845,111 @@ final class OfflineDownloadManager: ObservableObject {
         guard !remoteID.isEmpty else { return }
         remapLock.lock()
         defer { remapLock.unlock() }
-        var map = UserDefaults.standard.dictionary(forKey: remapKey) as? [String: String] ?? [:]
+        var map = loadRemap()
         map[remoteID] = localURL.path
         UserDefaults.standard.set(map, forKey: remapKey)
+    }
+
+    /// The WHOLE remote->local index in one decode, for passes that ask about
+    /// many ids at once (grouping the library asks about every streaming row).
+    /// `localURL(forRemoteID:)` decodes the entire plist per call, which made
+    /// grouping 333 rows cost 540ms on the main thread (measured build 42);
+    /// callers here do the file-existence check themselves, once per distinct
+    /// path, so nothing is stat'ed twice either.
+    nonisolated static func remoteIDIndexSnapshot() -> [String: String] {
+        remapLock.lock()
+        defer { remapLock.unlock() }
+        return loadRemap()
     }
 
     /// Nonisolated for the same reason as `recordRemap`.
     nonisolated static func localURL(forRemoteID remoteID: String) -> URL? {
         guard !remoteID.isEmpty else { return nil }
-        let map = UserDefaults.standard.dictionary(forKey: remapKey) as? [String: String]
+        let map: [String: String]? = loadRemap()
         guard let path = map?[remoteID], !path.isEmpty,
               FileManager.default.fileExists(atPath: path) else { return nil }
         return URL(fileURLWithPath: path)
+    }
+
+    /// Forget one download pairing (album "Remove Download"): the caller
+    /// deletes the file, this drops the index entry so nothing points at it
+    /// and the row goes back to streaming.
+    nonisolated static func forgetDownload(remoteID: String) {
+        guard !remoteID.isEmpty else { return }
+        remapLock.lock()
+        defer { remapLock.unlock() }
+        var map = loadRemap()
+        guard map.removeValue(forKey: remoteID) != nil else { return }
+        UserDefaults.standard.set(map, forKey: remapKey)
+    }
+
+    /// Same, found from the file side: a downloaded copy that the library
+    /// also scanned as its own row is addressed by path, not by remote id.
+    nonisolated static func forgetDownload(localPath: String) {
+        guard !localPath.isEmpty else { return }
+        remapLock.lock()
+        defer { remapLock.unlock() }
+        let map = loadRemap()
+        let kept = map.filter { $0.value != localPath }
+        guard kept.count != map.count else { return }
+        UserDefaults.standard.set(kept, forKey: remapKey)
+    }
+
+    /// Every remote id that currently points at this local file (both the
+    /// item id and the catalog track id were recorded at download time).
+    nonisolated static func remoteIDs(forLocalPath path: String) -> [String] {
+        guard !path.isEmpty else { return [] }
+        let map = loadRemap()
+        return map.filter { $0.value == path }.map(\.key)
+    }
+
+    /// True when this file is an offline copy the downloader made (a value in
+    /// the remote->local index), NOT a file the owner put in the library —
+    /// only those may be deleted by "Remove Download".
+    nonisolated static func isDownloadedCopy(localPath: String) -> Bool {
+        guard !localPath.isEmpty else { return false }
+        let map = loadRemap()
+        return map.values.contains(localPath)
+    }
+
+    // MARK: retired stream rows
+
+    /// Stream rows deleted when their download landed, kept aside so
+    /// "Remove Download" can put the album back to streaming. Without this,
+    /// the download is the ONLY row the album has left: deleting its files
+    /// emptied the album out of the Library entirely (004KT disappeared).
+    private nonisolated static let retiredRowsKey = "amr.retiredStreamRows.v1"
+
+    nonisolated static func stashRetiredStreamRow(_ item: MediaItem) {
+        guard let data = try? JSONEncoder().encode(item) else { return }
+        remapLock.lock()
+        defer { remapLock.unlock() }
+        var map = UserDefaults.standard.dictionary(forKey: retiredRowsKey) as? [String: Data] ?? [:]
+        map[item.id] = data
+        UserDefaults.standard.set(map, forKey: retiredRowsKey)
+    }
+
+    /// Pull retired rows back for the given ids (a row id or a catalog track
+    /// id — callers pass both). Returns the rows to re-add, and forgets them.
+    nonisolated static func takeRetiredStreamRows(matching ids: [String]) -> [MediaItem] {
+        guard !ids.isEmpty else { return [] }
+        remapLock.lock()
+        defer { remapLock.unlock() }
+        let map = UserDefaults.standard.dictionary(forKey: retiredRowsKey) as? [String: Data] ?? [:]
+        var matched: [String: MediaItem] = [:]
+        for (key, data) in map {
+            guard let item = try? JSONDecoder().decode(MediaItem.self, from: data) else { continue }
+            var trackID: String?
+            if case .catalogTrack(_, let id, _) = item.source { trackID = id }
+            if ids.contains(key) || trackID.map({ ids.contains($0) }) == true {
+                matched[key] = item
+            }
+        }
+        guard !matched.isEmpty else { return [] }
+        var kept = map
+        for key in matched.keys { kept.removeValue(forKey: key) }
+        UserDefaults.standard.set(kept, forKey: retiredRowsKey)
+        return Array(matched.values)
     }
 
     /// Fuzzy fallback for tracks downloaded BEFORE the remote->local index
