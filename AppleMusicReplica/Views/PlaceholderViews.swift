@@ -492,7 +492,10 @@ private struct StatsTitleItem: View {
         let travel = swipe.pageWidth - originX
         let x = swipe.progress * travel
         ZStack(alignment: .leading) {
-            titleText(title).offset(x: x)
+            titleText(title)
+                // Onboarding: points at the page title (on the page body it covered the bars).
+                .popoverTip(hidden ? nil : StatsSwipeTip(), arrowEdge: .top)
+                .offset(x: x)
             if let neighbor = swipe.neighborTitle, swipe.progress != 0 {
                 titleText(neighbor).offset(x: x + (swipe.progress < 0 ? travel : -travel))
             }
@@ -628,6 +631,7 @@ struct RadioView: View {
 
     private func swipeEnded() {
         defer { swipeIsHorizontal = nil; armed = false }
+        if armed { StatsSwipeTip().invalidate(reason: .actionPerformed) }
         let pages = Page.allCases
         let index = pages.firstIndex(of: page) ?? 0
         let target = armed ? index + (dragX < 0 ? 1 : -1) : index
@@ -730,7 +734,6 @@ struct RadioView: View {
             // accidental taps); a vertical drag makes it fail at once, so the
             // scroll view keeps vertical scrolling.
             .gesture(HorizontalPageSwipe(onChanged: swipeChanged, onEnded: swipeEnded))
-            .popoverTip(StatsSwipeTip(), arrowEdge: .top)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
                 pageWidth = $0
                 StatsSwipeState.shared.pageWidth = $0
