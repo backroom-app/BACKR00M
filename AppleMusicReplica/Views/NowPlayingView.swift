@@ -728,8 +728,14 @@ struct NowPlayingView: View {
                     }
                         .frame(height: 23.555, alignment: .top)
                         // Onboarding: on the title, which is always visible (in tall-cover mode
-                        // the square art is hidden, and the tip pointed at nothing near the top).
-                        .popoverTip(isOpen && !showQueue ? npTips.currentTip as? NowPlayingSwipeTip : nil, arrowEdge: .bottom)
+                        // the square art is hidden, and the tip pointed at nothing near the top);
+                        // anchored to the title's own width so the arrow hits its middle.
+                        .overlay(alignment: .topLeading) {
+                            Color.clear
+                                .frame(width: min(titleWidth, Self.textWindowWidth), height: 23.555)
+                                .allowsHitTesting(false)
+                                .popoverTip(isOpen && !showQueue ? npTips.currentTip as? NowPlayingSwipeTip : nil, arrowEdge: .bottom)
+                        }
                     // Apple's secondary controls ADD a fixed brightness to whatever is behind them
                     // Additive (plusLighter), like every translucent Now Playing control.
                     let artistWidth = Self.textWidth(shownArtists, size: 19.85, weight: .regular)
@@ -745,13 +751,23 @@ struct NowPlayingView: View {
                         .frame(height: 22.377, alignment: .top)
                         .blendMode(.plusLighter)
                         .opacity(artistInButton ? 0 : 1)
-                        .popoverTip(isOpen && !showQueue ? npTips.currentTip as? ArtistMenuTip : nil, arrowEdge: .top)
+                        // Tip anchored to the NAME's width (the marquee's frame is the whole
+                        // 240pt window, so the arrow missed the middle of short names).
+                        .overlay(alignment: .topLeading) {
+                            Color.clear
+                                .frame(width: min(artistWidth, 240.33), height: 22.377)
+                                .allowsHitTesting(false)
+                                .popoverTip(isOpen && !showQueue ? npTips.currentTip as? ArtistMenuTip : nil, arrowEdge: .top)
+                        }
                         // Tap the artist: Apple's Go to Album / Go to Artist menu. Covers the text only.
                         .overlay(alignment: .topLeading) {
                             TapMenuButton(children: artistMenuRows,
                                           text: artistInButton ? shownArtists : nil,
                                           fontSize: 19.85, whiteAlpha: 0.45)
                                 .frame(width: min(artistWidth, 240.33))
+                                .simultaneousGesture(TapGesture().onEnded {
+                                    ArtistMenuTip().invalidate(reason: .actionPerformed)
+                                })
                                 // The skip-swipe band covers this line; it lets taps here through.
                                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
                                     skipGate.artistTapRect = $0
@@ -1083,8 +1099,8 @@ struct NowPlayingView: View {
                     SkipSwipeAnchor(gate: skipGate,
                                     canSkipNext: swipeNext != nil || repeatOne,
                                     canSkipPrevious: currentTrack != nil,
-                                    onNext: onNext,
-                                    onPrevious: onPrevious)
+                                    onNext: { NowPlayingSwipeTip().invalidate(reason: .actionPerformed); onNext() },
+                                    onPrevious: { NowPlayingSwipeTip().invalidate(reason: .actionPerformed); onPrevious() })
                         // Matches the largest landscape art visual (playing
                         // 325pt) so swipe-on-art works in both states.
                         .frame(width: 325, height: 325)
@@ -1167,6 +1183,9 @@ struct NowPlayingView: View {
         // `transitioning` flag lags a few frames, which flashed before).
         .frame(maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
+        // Now Playing lives in LNPopup's own hosting controller: give its tips the style too.
+        .tipViewStyle(CenteredIconTipStyle())
+        .tipBackground(Color.clear)
         .animation(.easeInOut(duration: 0.45), value: fullBleedActive)
         .task(id: "\(currentTrack?.albumTitle ?? "")|\(currentTrack?.albumArtistName ?? currentTrack?.artistName ?? "")|\(modSettings.animatedCovers)") {
             // The old cover stays until the next is known, then they crossfade (like the backdrop).
@@ -1273,8 +1292,8 @@ struct NowPlayingView: View {
                             // repeat-all — same rules as skipToPrevious).
                             canSkipNext: swipeNext != nil || repeatOne,
                             canSkipPrevious: currentTrack != nil,
-                            onNext: onNext,
-                            onPrevious: onPrevious)
+                            onNext: { NowPlayingSwipeTip().invalidate(reason: .actionPerformed); onNext() },
+                            onPrevious: { NowPlayingSwipeTip().invalidate(reason: .actionPerformed); onPrevious() })
                 .frame(maxWidth: .infinity)
                 .frame(height: LNPopupSkipGate.swipeBandBottom)
             }

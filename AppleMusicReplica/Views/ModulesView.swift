@@ -24,6 +24,7 @@ struct ModulesView: View {
                                 .popoverTip(module.id == registry.installed.first?.id ? ModuleSwipeTip() : nil, arrowEdge: .top)
                                 .swipeActions {
                                     Button(role: .destructive) {
+                                        ModuleSwipeTip().invalidate(reason: .actionPerformed)
                                         registry.uninstall(moduleID: module.moduleID)
                                     } label: {
                                         Label("Remove", systemImage: "trash")
