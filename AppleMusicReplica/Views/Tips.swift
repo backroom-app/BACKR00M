@@ -122,10 +122,26 @@ private struct CenteredTipCard: View {
 enum AppTips {
     /// Call once at launch. `AMR_RESET_TIPS=1` (Debug) shows every tip again.
     static func configure() {
+        let defaults = UserDefaults.standard
+        var reset = defaults.bool(forKey: resetKey)
         #if DEBUG
-        if ProcessInfo.processInfo.environment["AMR_RESET_TIPS"] != nil { try? Tips.resetDatastore() }
+        if ProcessInfo.processInfo.environment["AMR_RESET_TIPS"] != nil { reset = true }
         #endif
+        if reset {
+            try? Tips.resetDatastore()   // only allowed before configure()
+            defaults.removeObject(forKey: resetKey)
+        }
         try? Tips.configure([.displayFrequency(.immediate)])
+    }
+
+    private static let resetKey = "AMRResetTipsNextLaunch"
+
+    /// Settings "Show tips again": TipKit can only be reset before it starts, so
+    /// flag it and quit (same as the merged-tab-bar setting); the next launch resets.
+    static func resetOnNextLaunch() {
+        UserDefaults.standard.set(true, forKey: resetKey)
+        UserDefaults.standard.synchronize()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { exit(0) }
     }
 }
 

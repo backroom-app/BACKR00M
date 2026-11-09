@@ -1117,6 +1117,10 @@ struct BackendSettingsView: View {
                     .tint(.green)
             }
             VStack(alignment: .leading, spacing: 3) {
+                Button("Show tips again") { AppTips.resetOnNextLaunch() }
+                settingDescription("Closes the app. Every hint shows again the next time you open it.")
+            }
+            VStack(alignment: .leading, spacing: 3) {
                 Toggle("Hide iOS 27 redesign", isOn: $mod.hideRedesign)
                     .tint(.green)
                 settingDescription("Red iOS 27 theme. Off switches accents to basic blue and library icons to white.")
