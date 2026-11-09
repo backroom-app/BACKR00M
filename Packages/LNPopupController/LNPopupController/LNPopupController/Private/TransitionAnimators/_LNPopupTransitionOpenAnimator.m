@@ -7,6 +7,7 @@
 //
 
 #import "_LNPopupTransitionOpenAnimator.h"
+#import "_AMRFlightCoverHook.h"
 #import <objc/runtime.h>
 
 @implementation _LNPopupTransitionOpenAnimator
@@ -18,7 +19,7 @@
 
 - (CGRect)targetFrame
 {
-	return [self.popupContentView.window.layer convertRect:self.transitionView.sourceLayer.bounds fromLayer:self.transitionView.sourceLayer];;
+	return AMRZoomedArtFrame([self.popupContentView.window.layer convertRect:self.transitionView.sourceLayer.bounds fromLayer:self.transitionView.sourceLayer]);
 }
 
 - (CGFloat)sourceImageAlpha
@@ -75,6 +76,11 @@
 {
 	CGFloat ratioX = self.sourceFrame.size.width / self.targetFrame.size.width;
 	CGFloat ratioY = self.sourceFrame.size.height / self.targetFrame.size.height;
+	if(self.amrFullBleed)
+	{
+		// Aspect-fill into the square thumb, cropping only the bottom (never the video's top).
+		return AMRTopFill(self.targetFrame.size, self.sourceFrame.size);
+	}
 	return CGAffineTransformMakeScale(ratioX, ratioY);
 }
 
