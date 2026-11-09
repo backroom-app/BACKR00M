@@ -194,7 +194,9 @@ private struct ArtistCard: View {
                         .font(.system(size: 9))
                         .foregroundStyle(.yellow)
                 }
-                Text(artist.isLinkWorking ? "Links work" : "Links partial")
+                // Only a problem is worth a word: "Links work" on every card said
+                // nothing (owner). A space keeps every card's height the same.
+                Text(artist.isLinkWorking ? " " : "Links partial")
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.gridSubtitle)
                     .lineLimit(1)
