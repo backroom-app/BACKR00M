@@ -762,6 +762,8 @@ struct RadioView: View {
             // accidental taps); a vertical drag makes it fail at once, so the
             // scroll view keeps vertical scrolling.
             .gesture(HorizontalPageSwipe(onChanged: swipeChanged, onEnded: swipeEnded))
+            .overlay { StatsPageDots(count: Page.allCases.count,
+                                     index: Page.allCases.firstIndex(of: pendingPage ?? page) ?? 0) }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
                 pageWidth = $0
                 StatsSwipeState.shared.pageWidth = $0
@@ -2647,5 +2649,43 @@ private struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
             let v = pan.velocity(in: pan.view)
             return abs(v.x) > abs(v.y) * 1.3
         }
+    }
+}
+
+
+/// Which Stats page is showing: Liquid Glass dots resting just above the music
+/// bar (owner). They dissolve when the bar collapses into the tab bar, so the
+/// page gets the room back.
+private struct StatsPageDots: View {
+    let count: Int
+    let index: Int
+    @ObservedObject private var bar = MiniBarFrame.shared
+
+    var body: some View {
+        GeometryReader { geo in
+            let origin = geo.frame(in: .global).origin
+            // Above the bar when it shows; otherwise above where the tab bar sits.
+            let anchorY = bar.frame.isNull ? geo.size.height - 96 : bar.frame.minY - origin.y - 20
+            HStack(spacing: 7) {
+                ForEach(0..<count, id: \.self) { i in
+                    Circle()
+                        .fill(.white.opacity(i == index ? 0.95 : 0.35))
+                        .frame(width: 7, height: 7)
+                }
+            }
+            .padding(.horizontal, 11)
+            .padding(.vertical, 8)
+            .glassEffect(.regular, in: .capsule)
+            .position(x: geo.size.width / 2, y: anchorY)
+            .opacity(bar.minimized ? 0 : 1)
+            .blur(radius: bar.minimized ? 6 : 0)
+            .scaleEffect(bar.minimized ? 0.9 : 1)
+            .animation(.easeOut(duration: 0.25), value: bar.minimized)
+            .animation(.snappy(duration: 0.2), value: index)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityElement()
+        .accessibilityLabel("Page \(index + 1) of \(count)")
     }
 }
