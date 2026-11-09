@@ -1111,9 +1111,8 @@ struct BackendSettingsView: View {
                 settingDescription("Closes the app. Every hint shows again the next time you open it.")
             }
             VStack(alignment: .leading, spacing: 3) {
-                Toggle("Hide iOS 27 redesign", isOn: $mod.hideRedesign)
-                    .tint(.green)
-                settingDescription("Red iOS 27 theme. Off switches accents to basic blue and library icons to white.")
+                // The system color picker: a plain row with the standard color well.
+                ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Use animated album art as wallpaper", isOn: $mod.pinAnimatedArtwork)
@@ -2399,12 +2398,12 @@ private struct AlbumArtworkEditor: View {
                             ArtworkView(url: option.fileURL, size: 100)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                             RoundedRectangle(cornerRadius: 8)
-                                .strokeBorder(selected ? (ModSettings.shared.hideRedesign ? Color.accentColor : .blue) : Color.clear, lineWidth: 3)
+                                .strokeBorder(selected ? ModSettings.shared.accentColor : Color.clear, lineWidth: 3)
                                 .frame(width: 100, height: 100)
                             if selected {
                                 Image(systemName: "checkmark.circle.fill")
                                     .font(.system(size: 20))
-                                    .foregroundStyle(ModSettings.shared.hideRedesign ? Color.accentColor : .blue)
+                                    .foregroundStyle(ModSettings.shared.accentColor)
                                     .background(Circle().fill(.black.opacity(0.65)))
                                     .padding(4)
                             }

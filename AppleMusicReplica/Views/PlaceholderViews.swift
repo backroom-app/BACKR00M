@@ -285,7 +285,7 @@ struct LibraryView: View {
                 // 44pt touch zone centered on the glyph
                 Image(systemName: icon)
                     .font(.system(size: 22))
-                    .foregroundStyle(mod.hideRedesign ? Palette.pillIcon : .white)
+                    .foregroundStyle(mod.accentColor)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
                     .padding(.leading, 10) // glyph left edge lands x21
