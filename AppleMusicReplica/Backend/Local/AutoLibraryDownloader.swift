@@ -63,6 +63,26 @@ final class AutoLibraryDownloader {
         pendingKick?.cancel()
         task?.cancel()
         task = nil
+        OfflineDownloadManager.discardAutomaticBatches()
+    }
+
+    // MARK: opt-outs (review PR #7)
+
+    /// Songs whose download the user removed: Auto Download leaves them streaming
+    /// (it re-fetched them within seconds). A manual download clears the opt-out.
+    private nonisolated static let optOutKey = "amr.autoDownloadOptOut.v1"
+
+    nonisolated static func optOut(ids: [String]) {
+        var set = Set(UserDefaults.standard.stringArray(forKey: optOutKey) ?? [])
+        set.formUnion(ids)
+        UserDefaults.standard.set(Array(set), forKey: optOutKey)
+    }
+
+    nonisolated static func allowAgain(ids: [String]) {
+        var set = Set(UserDefaults.standard.stringArray(forKey: optOutKey) ?? [])
+        guard !set.isDisjoint(with: ids) else { return }
+        set.subtract(ids)
+        UserDefaults.standard.set(Array(set), forKey: optOutKey)
     }
 
     /// Debounced: refreshes and playlist edits arrive in bursts.
@@ -85,24 +105,20 @@ final class AutoLibraryDownloader {
         while ModSettings.shared.autoDownloadLibrary, !Task.isCancelled {
             let pending = pendingItems()
             guard !pending.isEmpty else { return }
-            // Stop before the phone fills up; the next library change / foreground retries.
-            let free = (try? URL(fileURLWithPath: NSHomeDirectory())
-                .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-                .volumeAvailableCapacityForImportantUsage) ?? Int64.max
-            guard free > Self.minFreeBytes else {
-                NSLog("[AMR][autodl] paused: only %lld MB free", free / 1_000_000)
-                return
-            }
+            guard Self.hasRoom() else { return }
             NSLog("[AMR][autodl] downloading %d library song(s)", pending.count)
             // Small batches: each one persists its database writes at its end,
             // so a kill mid-library loses at most one batch's bookkeeping. One
             // rescan at the very end (a forced rescan per batch freezes the app).
             let size = 25
             for start in stride(from: 0, to: pending.count, by: size) {
+                // Free space checked before EVERY batch: once per pass let a big
+                // library fill the phone (review PR #7).
+                guard Self.hasRoom() else { break }
                 let batch = Array(pending[start..<min(start + size, pending.count)])
                 await OfflineDownloadManager.shared.downloadBatch(
                     batch, label: "Library, \(pending.count - start) left",
-                    refreshAfter: false, keepLatestOnly: false)
+                    refreshAfter: false, keepLatestOnly: false, automatic: true)
                 if Task.isCancelled { break }
             }
             await MediaLibrary.shared.refresh(forceScan: true)
@@ -110,6 +126,17 @@ final class AutoLibraryDownloader {
             // Anything still without a local copy failed: don't retry it now.
             for item in pending where !hasLocalCopy(item) { failed.insert(item.id) }
         }
+    }
+
+    /// Stop before the phone fills up; the next library change / foreground retries.
+    private static func hasRoom() -> Bool {
+        guard let free = try? URL(fileURLWithPath: NSHomeDirectory())
+            .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+            .volumeAvailableCapacityForImportantUsage else {
+            return false   // unknown free space: don't risk it
+        }
+        if free <= minFreeBytes { NSLog("[AMR][autodl] paused: only %lld MB free", free / 1_000_000) }
+        return free > minFreeBytes
     }
 
     private func hasLocalCopy(_ item: MediaItem) -> Bool {
@@ -123,10 +150,17 @@ final class AutoLibraryDownloader {
     private func pendingItems() -> [MediaItem] {
         var seen = Set<String>()
         var pending: [MediaItem] = []
+        let optedOut = Set(UserDefaults.standard.stringArray(forKey: Self.optOutKey) ?? [])
+        let manager = OfflineDownloadManager.shared
         func consider(_ item: MediaItem) {
             guard item.source.isCatalogTrack || item.source.isModuleTrack,
                   !item.isMusicVideo,
                   !failed.contains(item.id),
+                  // Deleted from the library (a playlist copy brought them back),
+                  // download removed by the user, or already downloading elsewhere.
+                  !OfflineDownloadManager.isCancelled(item.id),
+                  !optedOut.contains(item.id),
+                  !manager.isDownloading(item.id),
                   seen.insert(item.id).inserted,
                   !hasLocalCopy(item) else { return }
             pending.append(item)
