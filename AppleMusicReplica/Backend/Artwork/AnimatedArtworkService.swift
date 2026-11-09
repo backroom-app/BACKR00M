@@ -175,7 +175,16 @@ final class AnimatedArtworkService {
               let id = (UserDefaults.standard.dictionary(forKey: Self.albumMotionKey) as? [String: String])?[
                 "\(albumTitle.lowercased())|\(artist.lowercased())"] else { return nil }
         let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
-        return FileManager.default.fileExists(atPath: file.path) ? file : nil
+        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+        Self.markUsed(file)
+        return file
+    }
+
+    /// A cache hit refreshes the file's date, so the size cap prunes what nobody
+    /// has used lately, never the cover on screen (review PR #8: a hit left the
+    /// date alone, and the playing album's video could be deleted).
+    nonisolated static func markUsed(_ file: URL) {
+        try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
     }
 
     /// The square motion cover for an album, saved on disk: instant on every
@@ -192,7 +201,9 @@ final class AnimatedArtworkService {
         var saved = UserDefaults.standard.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
         func cachedFile(_ id: String) -> URL? {
             let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
-            return FileManager.default.fileExists(atPath: file.path) ? file : nil
+            guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+            Self.markUsed(file)
+            return file
         }
         if let id = saved[key], let file = cachedFile(id) { return file }
 
@@ -380,7 +391,7 @@ final class AnimatedArtworkService {
         let folder = cacheFolder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let final = folder.appendingPathComponent("motion_\(name).mp4")
-        if FileManager.default.fileExists(atPath: final.path) { return final }
+        if FileManager.default.fileExists(atPath: final.path) { markUsed(final); return final }
 
         pruneCache(in: folder, keeping: final)
 
