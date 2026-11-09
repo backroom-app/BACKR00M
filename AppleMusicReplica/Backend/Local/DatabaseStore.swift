@@ -1247,16 +1247,39 @@ final class OfflineDownloadManager: ObservableObject {
             return existing
         }
 
+        // Already downloaded (a resumed batch re-walks the whole list): keep the
+        // file, and let this batch's flush retire the stream row it supersedes.
+        if let done = Self.localURL(forRemoteID: item.id) {
+            setJob(id: item.id, JobProgress(progress: 1.0, isCompleted: true, localURL: done))
+            if item.source.isCatalogTrack || item.source.isModuleTrack { writes?.retiredIDs.insert(item.id) }
+            return done
+        }
+
+        if writes == nil { Self.uncancel(ids: [item.id]) } // explicit single download
+        guard !Self.isCancelled(item.id) else { return nil }
+        // Standalone song download implies Add to Library (batches already did).
+        if writes == nil, item.source.isCatalogTrack || item.source.isModuleTrack {
+            DatabaseStore.addToLibrary([item])
+        }
         setJob(id: item.id, JobProgress(progress: 0.02, isCompleted: false))
         do {
+            // Already streamed for playback/skips (same source): reuse that
+            // file instead of fetching the song a second time.
+            let preloaded = PreloadStore.fileURL(for: item.id)
             let streamURL: URL
-            if let resolvedStreamURL {
+            if let preloaded {
+                streamURL = preloaded
+            } else if let resolvedStreamURL {
                 streamURL = resolvedStreamURL
             } else {
                 streamURL = try await MusicBackend.shared.player.resolveStreamURL(for: item)
             }
 
-            let ext = TrackDownloader.fileExtension(for: streamURL)
+            // googlevideo answers 403 to a plain GET and only serves closed byte
+            // ranges (StreamAssetLoader documents it); its audio is AAC in MP4.
+            let gated = preloaded == nil && StreamAssetLoader.localURL(for: streamURL) != nil
+            let ext = preloaded?.pathExtension
+                ?? (gated ? "m4a" : TrackDownloader.fileExtension(for: streamURL))
             let cleanTitle = Self.sanitizedDownloadTitle(item.title.isEmpty ? "Track" : item.title)
             let artistFolder = Self.sanitizePathComponent(item.displayAlbumArtist)
             let albumFolder = Self.sanitizePathComponent(
@@ -1275,11 +1298,38 @@ final class OfflineDownloadManager: ObservableObject {
             let destURL = destDir.appendingPathComponent("\(prefix)\(fileStem).\(ext)")
 
             let itemID = item.id
-            let savedURL = try await TrackDownloader.download(from: streamURL, to: destURL) { fraction in
+            let onProgress: @Sendable (Double) -> Void = { fraction in
                 Task { @MainActor in
                     OfflineDownloadManager.shared.updateProgress(id: itemID, fraction: fraction)
                 }
             }
+            let savedURL: URL
+            if let preloaded {
+                // Copy, not move: the player may have the cache file open.
+                try FileManager.default.createDirectory(at: destDir, withIntermediateDirectories: true)
+                try? FileManager.default.removeItem(at: destURL)
+                try FileManager.default.copyItem(at: preloaded, to: destURL)
+                savedURL = destURL
+            } else if gated {
+                savedURL = try await RangedDownload.download(from: streamURL, to: destURL, progress: onProgress)
+            } else {
+                savedURL = try await TrackDownloader.download(from: streamURL, to: destURL, progress: onProgress)
+            }
+
+            // Deleted while it was downloading: drop the file before anything
+            // (index, overrides, scan) can bring the song back.
+            if Self.isCancelled(item.id) {
+                try? FileManager.default.removeItem(at: savedURL)
+                clearJobs([item.id])
+                return nil
+            }
+
+            // Re-downloadable, so keep it out of iCloud backups (a whole library
+            // of audio would otherwise bloat every backup).
+            var noBackup = URLResourceValues()
+            noBackup.isExcludedFromBackup = true
+            var excludable = savedURL
+            try? excludable.setResourceValues(noBackup)
 
             // Cache remote cover art to disk if present so offline local tracks keep their cover.
             // Retried: one transient blip used to mean a permanently coverless download.
