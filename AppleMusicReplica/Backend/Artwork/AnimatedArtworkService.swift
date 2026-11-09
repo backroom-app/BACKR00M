@@ -161,8 +161,11 @@ final class AnimatedArtworkService {
     static var enabled: Bool {
         ModSettings.shared.animatedCovers && PlaybackCoordinator.preferredAnimatedArtworkKey != nil
     }
-    /// Albums Apple has no square motion cover for, this launch (a miss is retried next launch).
-    private var noMotion = Set<String>()
+    /// Recent misses (no motion cover, or the lookup failed), and when. A miss
+    /// expires after `missLifetime` so a network blip doesn't switch an album's
+    /// animated cover off for the rest of the session (review PR #8).
+    private var noMotion: [String: Date] = [:]
+    private static let missLifetime: TimeInterval = 15 * 60
 
     /// The saved square motion cover, or nil: no network, no search. Grids and
     /// rails use this so scrolling never fans out requests; an album gets its
@@ -185,7 +188,7 @@ final class AnimatedArtworkService {
         guard Self.enabled else { return nil }
         let key = "\(albumTitle.lowercased())|\(artist.lowercased())"
         let missKey = "\(key)|\(type)"
-        guard !noMotion.contains(missKey) else { return nil }
+        if let missedAt = noMotion[missKey], Date().timeIntervalSince(missedAt) < Self.missLifetime { return nil }
         var saved = UserDefaults.standard.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
         func cachedFile(_ id: String) -> URL? {
             let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
@@ -197,7 +200,7 @@ final class AnimatedArtworkService {
         if let storeID { albumID = await resolveAppleAlbumID(storeID: storeID) }
         if albumID == nil { albumID = await resolveAppleAlbumID(album: albumTitle, artist: artist) }
         guard let module = await ensureArtworkModule(), let albumID else {
-            noMotion.insert(missKey)
+            noMotion[missKey] = Date()
             return nil
         }
         // Each type at its own aspect: cropping square to the lock screen's 3:4 would zoom the art.
@@ -206,7 +209,7 @@ final class AnimatedArtworkService {
         guard let remote = result.flatMap(Self.videoURL(in:)),
               let local = await Self.localizeVideo(remote, aspect: type == "tall" ? 0.75 : 1.0,
                                                    name: "\(albumID)_\(type)") else {
-            noMotion.insert(missKey)
+            noMotion[missKey] = Date()
             return nil
         }
         saved[key] = albumID
