@@ -20,13 +20,20 @@ final class ModSettings: ObservableObject {
         static let hideToolbarBackground = "AMRHideToolbarBackground"
         static let connectedSearchTab = "AMRConnectedSearchTab"
         static let hideRedesign = "AMRHideRedesign"
-        static let loudnessNormalization = "AMRModLoudnessNormalization"
         static let waveformScrubber = "AMRModWaveformScrubber"
         static let downloadLatestVersion = "AMRModDownloadLatestVersion"
         static let libraryGridColumns = "AMRModLibraryGridColumns"
         static let plainContextMenus = "AMRModPlainContextMenus"
+        static let autoDownloadLibrary = "AMRModAutoDownloadLibrary"
+        static let preloadWindow = "AMRModPreloadWindow"
+        static let preloadWifiOnly = "AMRModPreloadWifiOnly"
+        static let animatedCovers = "AMRModAnimatedCovers"
     }
 
+    /// Apple's animated covers everywhere (Now Playing, album pages, lock screen). Default ON.
+    @Published var animatedCovers: Bool {
+        didSet { defaults.set(animatedCovers, forKey: Key.animatedCovers) }
+    }
     /// Current lyric line as lock-screen animated artwork.
     @Published var lockScreenLyrics: Bool {
         didSet { defaults.set(lockScreenLyrics, forKey: Key.lockScreenLyrics) }
@@ -81,11 +88,6 @@ final class ModSettings: ObservableObject {
     @Published var hideRedesign: Bool {
         didSet { defaults.set(hideRedesign, forKey: Key.hideRedesign) }
     }
-    /// Balances volume between quiet demos/leaks and loud commercial masters
-    /// using AudioEnvelope's active broadband RMS + AVPlayerItem.audioMix.
-    @Published var loudnessNormalization: Bool {
-        didSet { defaults.set(loudnessNormalization, forKey: Key.loudnessNormalization) }
-    }
     /// Replaces the capsule scrub bar in Now Playing with an interactive
     /// AudioEnvelope waveform scrubber sharing identical geometry and drag behavior.
     @Published var waveformScrubber: Bool {
@@ -96,6 +98,25 @@ final class ModSettings: ObservableObject {
     /// kept, so `[v7]` wins over `[v5]`. Default ON.
     @Published var downloadLatestVersion: Bool {
         didSet { defaults.set(downloadLatestVersion, forKey: Key.downloadLatestVersion) }
+    }
+    /// Download every streamed song in the library and in playlists to this
+    /// device, and keep doing it as new ones appear. Default OFF.
+    @Published var autoDownloadLibrary: Bool {
+        didSet { defaults.set(autoDownloadLibrary, forKey: Key.autoDownloadLibrary) }
+    }
+    /// How many songs each side of the active one are preloaded to disk
+    /// (0 = off). Default 5.
+    @Published var preloadWindow: Int {
+        didSet {
+            let clamped = Self.preloadChoices.contains(preloadWindow) ? preloadWindow : 5
+            if clamped != preloadWindow { preloadWindow = clamped; return }
+            defaults.set(clamped, forKey: Key.preloadWindow)
+        }
+    }
+    static let preloadChoices = [0, 1, 3, 5, 10]
+    /// Preload only on an unmetered connection (not cellular / hotspot). Default OFF.
+    @Published var preloadWifiOnly: Bool {
+        didSet { defaults.set(preloadWifiOnly, forKey: Key.preloadWifiOnly) }
     }
     /// Disable colorful context menus: monochrome white menus like Apple
     /// Music instead of tab-tinted ones (red with the redesign, basic
@@ -166,6 +187,7 @@ final class ModSettings: ObservableObject {
     private let defaults = UserDefaults.standard
 
     private init() {
+        animatedCovers = defaults.object(forKey: Key.animatedCovers) as? Bool ?? true
         lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
@@ -178,8 +200,12 @@ final class ModSettings: ObservableObject {
         // Default OFF: the basic blue look. `object(forKey:)` tells unset
         // apart from off (`bool(forKey:)` cannot).
         hideRedesign = defaults.object(forKey: Key.hideRedesign) as? Bool ?? false
-        loudnessNormalization = defaults.bool(forKey: Key.loudnessNormalization)
         waveformScrubber = defaults.bool(forKey: Key.waveformScrubber)
+        autoDownloadLibrary = defaults.bool(forKey: Key.autoDownloadLibrary)
+        // Unset (0) must mean the default 5, not "off": object(forKey:) tells them apart.
+        let savedWindow = defaults.object(forKey: Key.preloadWindow) as? Int ?? 5
+        preloadWindow = Self.preloadChoices.contains(savedWindow) ? savedWindow : 5
+        preloadWifiOnly = defaults.bool(forKey: Key.preloadWifiOnly)
         if !defaults.bool(forKey: Self.downloadLatestVersionSeeded) {
             defaults.set(true, forKey: Key.downloadLatestVersion)
             defaults.set(true, forKey: Self.downloadLatestVersionSeeded)

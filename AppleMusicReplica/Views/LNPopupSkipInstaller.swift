@@ -20,10 +20,12 @@ struct SwipePreview {
 /// settle on commit.
 final class LNPopupSkipGate: ObservableObject {
     @Published var isEnabled = true
+    /// The artist text in window coordinates: taps there open its menu, not a swipe.
+    var artistTapRect: CGRect = .null
     /// Bottom of the swipe band (drag bar + artwork + both title lines).
-    static let swipeBandBottom: CGFloat = 552
+    static let swipeBandBottom: CGFloat = 544
     /// Art band: full-width swipes over the drag bar + artwork (art bottom).
-    static let artBandBottom: CGFloat = 474.66
+    static let artBandBottom: CGFloat = 465.66
     /// Title band: swipes over the text column only (x < this), so the
     /// favorite / 3-dot circles at the right stay tappable.
     static let titleBandRight: CGFloat = 273
@@ -60,6 +62,7 @@ final class SkipAnchorView: UIView {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard let gate = coordinator?.gate, gate.isEnabled else { return nil }
         guard point.y >= 0, point.y <= LNPopupSkipGate.swipeBandBottom else { return nil }
+        if gate.artistTapRect.contains(convert(point, to: nil)) { return nil }
         if point.y > LNPopupSkipGate.artBandBottom, point.x > LNPopupSkipGate.titleBandRight {
             return nil // over the circles column — let SwiftUI buttons take it
         }
@@ -201,7 +204,7 @@ struct SkipSwipeAnchor: UIViewRepresentable {
         let recognizer = SkipDragRecognizer()
         view.addGestureRecognizer(recognizer)
         context.coordinator.recognizer = recognizer
-        gate.diag = "drag ready ✓"
+        gate.diag = "drag ready"
         update(context.coordinator)
         return view
     }

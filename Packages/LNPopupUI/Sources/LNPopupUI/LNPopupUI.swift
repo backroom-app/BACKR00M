@@ -573,7 +573,17 @@ public extension View {
 		
 		return background(LNPopupUITransitionBackground().accessibilityHidden(true)).overlay(LNPopupUITransitionForeground().accessibilityHidden(true))
 	}
-	
+
+	/// AMR: a transition target only while `enabled`, without changing this view's identity
+	/// (Now Playing's Metal backdrop must not be rebuilt when full-bleed toggles).
+	@available(iOS 15.0, *)
+	func popupTransitionTarget(_ enabled: Bool) -> some View {
+		overlay {
+			if enabled { LNPopupUITransitionForeground().accessibilityHidden(true) }
+		}
+		.compositingGroup()
+	}
+
 	/// Sets the popup content background color. Provider `nil`, `.clear` or any color with opacity less than 1.0 to have a translucent background.
 	/// - Parameter color: The color to use or `nil`.
 	func popupContentBackgroundColor(_ color: Color?) -> some View {

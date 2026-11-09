@@ -36,20 +36,53 @@ class LNPopupUITransitionHelperView : UIView {
 		fatalError("init(coder:) has not been implemented")
 	}
 	
+	/// The hosting controller this helper registered with (AMR: so it can
+	/// hand the role back when it leaves the window).
+	private weak var registeredHost: AnyObject?
+
 	override
 	func didMoveToWindow() {
 		super.didMoveToWindow()
 		
-		guard let ancestorVC = self.value(forKey: ancestorKey) as? LNPopupContentHostingControllerTransitionSupport else {
+		// AMR: a target leaving (Now Playing's tall cover when full-bleed ends)
+		// hands the role to another target still on screen (the square art);
+		// otherwise the lookup kept pointing at the removed view and nothing flew.
+		if window == nil {
+			if let host = registeredHost as? LNPopupContentHostingControllerTransitionSupport,
+			   let hostView = (host as? UIViewController)?.viewIfLoaded {
+				let isMine = helperType == .foreground ? host.foregroundViewForTransitionViewLookup === self
+					: host.backgroundViewForTransitionViewLookup === self
+				if isMine {
+					let replacement = Self.firstHelper(of: helperType, in: hostView, excluding: self)
+					if helperType == .foreground { host.foregroundViewForTransitionViewLookup = replacement }
+					else { host.backgroundViewForTransitionViewLookup = replacement }
+				}
+			}
 			return
 		}
 		
+		let ancestorAny = self.value(forKey: ancestorKey)
+		amrTxLog("TX helper \(helperType == .foreground ? "fg" : "bg") window=\(window == nil ? "nil" : "set") ancestor=\(ancestorAny.map { String(describing: type(of: $0)) } ?? "nil")")
+		guard let ancestorVC = ancestorAny as? LNPopupContentHostingControllerTransitionSupport else {
+			return
+		}
+		
+		registeredHost = ancestorVC as AnyObject
 		switch helperType {
 		case .background:
 			ancestorVC.backgroundViewForTransitionViewLookup = self
 		case .foreground:
 			ancestorVC.foregroundViewForTransitionViewLookup = self
 		}
+	}
+
+	private static func firstHelper(of type: HelperType, in root: UIView, excluding: UIView) -> UIView? {
+		if let helper = root as? LNPopupUITransitionHelperView, helper !== excluding,
+		   helper.helperType == type, helper.window != nil { return helper }
+		for sub in root.subviews {
+			if let found = firstHelper(of: type, in: sub, excluding: excluding) { return found }
+		}
+		return nil
 	}
 	
 	override var intrinsicContentSize: CGSize {
