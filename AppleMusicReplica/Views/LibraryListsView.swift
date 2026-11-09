@@ -284,10 +284,10 @@ struct LibraryAlbumsView: View {
                 ContentUnavailableView("No Albums", systemImage: "square.stack",
                                        description: Text("Import music to see albums here."))
             } else {
+                let firstAlbumID = library.albums.min {
+                    $0.title.localizedStandardCompare($1.title) == .orderedAscending
+                }?.id
                 ScrollView {
-                    TipView(LongPressTip())
-                        .padding(.horizontal, 20)
-                        .padding(.bottom, 12)
                     LazyVGrid(columns: gridColumns, spacing: 0) {
                         ForEach(library.albums.sorted {
                             $0.title.localizedStandardCompare($1.title) == .orderedAscending
@@ -304,6 +304,7 @@ struct LibraryAlbumsView: View {
                         // platter rounds it like a photo). The lift silhouette
                         // is squared so the art's top corners read square.
                         .contentShape(.contextMenuPreview, Rectangle())
+                        .popoverTip(album.id == firstAlbumID ? LongPressTip() : nil, arrowEdge: .top)
                         .contextMenu {
                             LocalAlbumMenu(album: album,
                                            onAddToPlaylist: { items in
