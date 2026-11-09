@@ -467,19 +467,6 @@ struct AlbumDownloadIcon: View {
     private var firstDownloadError: String? {
         tracks.compactMap { downloader.state(for: $0.id)?.error }.first
     }
-
-    private var isDownloaded: Bool {
-        !tracks.isEmpty && tracks.allSatisfy { track in
-            if case .localFile(let url) = track.source {
-                return FileManager.default.fileExists(atPath: url.path)
-            }
-            if OfflineDownloadManager.localURL(forRemoteID: track.id) != nil { return true }
-            if case .catalogTrack(_, let trackID, _) = track.source {
-                return OfflineDownloadManager.localURL(forRemoteID: trackID) != nil
-            }
-            return false
-        }
-    }
 }
 
 // MARK: - Square cover artwork (file URL or remote catalog art)
@@ -537,25 +524,36 @@ struct ArtworkView: View {
     /// cached — whatever the grid shows, the bar can load, so the two paths
     /// can no longer disagree (restored queues with dead-container URLs
     /// placeholdered the bar while every ArtworkView rebased fine).
-    static func resolvedFileImage(_ url: URL) -> UIImage? {
+    /// Decoded cover for a file URL, downsampled to `maxPixel`.
+    ///
+    /// The covers on this device run to 2.3 MB and several thousand pixels a
+    /// side, and `UIImage(contentsOfFile:)` decodes ALL of that at draw time:
+    /// the Library's first frame paid ~3.5s decoding a dozen tiles at full
+    /// size (measured build 43). ImageIO's thumbnail decode produces only the
+    /// pixels the tile can show, so the same frame costs a few ms per tile.
+    /// The cache is keyed by path + size bucket, so a 78pt tile and the 254pt
+    /// album header each keep their own right-sized copy of one file.
+    static func resolvedFileImage(_ url: URL, maxPixel: CGFloat = 1400) -> UIImage? {
         // Container-proofing: a persisted row may name a dead container
         // (see ArtworkStore.rebasedArtworkURL) — resolve before reading.
         let live = ArtworkStore.rebasedArtworkURL(url) ?? url
+        let bucket = max(64, Int(maxPixel.rounded(.up)))
+        let key = Self.fileCacheKey(path: live.path, bucket: bucket)
         // Recurring existence check: the cache holds a decoded image per
         // path, but a cover file deleted (or moved) after caching must read
         // as gone — albums, songs and managers fall back to the next cover
         // instead of showing a dead image.
         if FileManager.default.fileExists(atPath: live.path) {
-            if let cached = Self.fileCache[live.path] { return cached }
+            if let cached = Self.fileCache[key] { return cached }
         } else {
-            Self.fileCache.removeValue(forKey: live.path)
+            Self.fileCache = Self.fileCache.filter { !$0.key.hasPrefix(live.path + "#") }
             Self.holdLastShown.removeValue(forKey: url)
             if Self.loggedArtFailures.insert(live.path).inserted {
                 ArtworkDiary.note("ArtworkView file gone: \(live.lastPathComponent)")
             }
             return nil
         }
-        guard let image = UIImage(contentsOfFile: live.path) else {
+        guard let image = Self.downsampledImage(atPath: live.path, maxPixel: bucket) else {
             if Self.loggedArtFailures.insert(live.path).inserted {
                 let fm = FileManager.default
                 ArtworkDiary.note(
@@ -565,17 +563,65 @@ struct ArtworkView: View {
             }
             return nil
         }
-        Self.fileCache[live.path] = image
+        Self.fileCache[key] = image
         return image
     }
 
+    nonisolated private static func fileCacheKey(path: String, bucket: Int) -> String {
+        "\(path)#\(bucket)"
+    }
+
+    /// UIImage across an actor boundary. Decoded bitmaps are immutable once
+    /// produced here, which is all the sendability checker needs to know.
+    private struct SendableImage: @unchecked Sendable {
+        let image: UIImage?
+        init(_ image: UIImage?) { self.image = image }
+    }
+
+    /// ImageIO thumbnail decode: only `maxPixel`-sized pixels are ever
+    /// produced, so a 4000px cover costs a tile's worth of memory and time.
+    /// `ShouldCacheImmediately` forces the decode here (still a few ms at
+    /// these sizes) instead of on the first draw, which is what made scrolling
+    /// hitch when a new tile appeared.
+    nonisolated private static func downsampledImage(atPath path: String, maxPixel: Int) -> UIImage? {
+        let url = URL(fileURLWithPath: path) as CFURL
+        guard let source = CGImageSourceCreateWithURL(url, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return nil
+        }
+        return UIImage(cgImage: cgImage)
+    }
+
+    /// Cache HIT only — never a decode. A cold cover decodes in the `.task`
+    /// below, off the main thread; the tile shows its placeholder for one
+    /// frame instead. That is the difference between a usable launch and a
+    /// frozen one: a cold grid used to decode every cover synchronously inside
+    /// layout (12 tiles, measured 394ms -> 1,476ms before the first one even
+    /// finished, with the whole commit landing 2.3s later).
     private var image: UIImage? {
         guard let url, url.isFileURL else { return nil }
-        guard let resolved = Self.resolvedFileImage(url) else {
+        guard let resolved = Self.cachedFileImage(url,
+                                                  maxPixel: CGFloat(ArtworkCache.pixels(for: size))) else {
             Self.holdLastShown.removeValue(forKey: url)
             return nil
         }
         return resolved
+    }
+
+    /// Decoded cover already in the cache (no file I/O beyond the existence
+    /// check the resolver does), or nil when it still has to be produced.
+    static func cachedFileImage(_ url: URL, maxPixel: CGFloat) -> UIImage? {
+        let live = ArtworkStore.rebasedArtworkURL(url) ?? url
+        let bucket = max(64, Int(maxPixel.rounded(.up)))
+        guard let cached = fileCache[fileCacheKey(path: live.path, bucket: bucket)],
+              FileManager.default.fileExists(atPath: live.path) else { return nil }
+        return cached
     }
 
     /// The effective image for this pass. Local: sync fast path. Remote:
@@ -599,24 +645,10 @@ struct ArtworkView: View {
                 Image(uiImage: shown)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
-            } else if let url {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .task {
-                                await ArtworkCache.shared.remember(
-                                    url, pixels: ArtworkCache.pixels(for: size))
-                            }
-                    case .failure:
-                        placeholder
-                    default:
-                        ZStack { placeholder; ProgressView() }
-                    }
-                }
             } else {
+                // Remote misses load through the retry task below (shared,
+                // de-duplicated cache). An AsyncImage here fetched every cover
+                // a second time, per view.
                 placeholder
             }
         }

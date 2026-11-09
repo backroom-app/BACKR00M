@@ -1232,6 +1232,7 @@ final class PlaybackCoordinator: ObservableObject {
     /// shuffle the item may not be the immediate next pick until the order is
     /// rebuilt (acceptable: Apple's own shuffle treats Play Next loosely).
     func playNext(_ items: [MediaItem]) {
+        let items = AlbumFactsStore.resolved(items)
         guard !items.isEmpty else { return }
         guard currentTrack != nil, !queue.isEmpty else {
             Task { try? await play(items[0], queue: items) }
@@ -1239,6 +1240,25 @@ final class PlaybackCoordinator: ObservableObject {
         }
         let at = min(queuePosition + 1, queue.count)
         queue.insert(contentsOf: items, at: at)
+        schedulePreload()
+    }
+
+    /// "Play After": append item(s) to the END of the queue — Apple's Play
+    /// After adds the album behind everything already queued, unlike Play
+    /// Next's insert directly after the playing track. With nothing playing
+    /// it just starts.
+    func playAfter(_ items: [MediaItem]) {
+        let items = AlbumFactsStore.resolved(items)
+        guard !items.isEmpty else { return }
+        guard currentTrack != nil, !queue.isEmpty else {
+            Task { try? await play(items[0], queue: items) }
+            return
+        }
+        queue.append(contentsOf: items)
+        cancelOverlap()
+        shuffleNext = nil
+        ensureShuffleNext()
+        persistSession()
     }
 
     /// Reorder the upcoming portion of the queue (`upNext`, indices > `queuePosition`).
