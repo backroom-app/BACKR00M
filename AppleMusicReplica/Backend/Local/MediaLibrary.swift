@@ -472,22 +472,41 @@ final class MediaLibrary: ObservableObject {
     /// artists' same-titled releases stay two tiles. A partly-downloaded
     /// album is already a single mixed tile and is left alone.
     private nonisolated static func droppingStreamTwins(_ albums: [LocalAlbum]) -> [LocalAlbum] {
-        let localTitles = albums.compactMap { album -> (title: String, artists: Set<String>)? in
-            guard album.tracks.allSatisfy({ $0.source.isLocalFile }) else { return nil }
-            return (title: foldedAlbumIdentity(album.title), artists: foldedAlbumArtists(album))
+        func isFileBacked(_ album: LocalAlbum) -> Bool { album.tracks.allSatisfy { $0.source.isLocalFile } }
+        func songKey(_ item: MediaItem) -> String {
+            foldedAlbumIdentity(OfflineDownloadManager.sanitizedDownloadTitle(item.title))
         }
-        guard !localTitles.isEmpty else { return albums }
-        return albums.filter { album in
-            let isFileBacked = album.tracks.allSatisfy { $0.source.isLocalFile }
-            guard !isFileBacked else { return true }
-            let title = foldedAlbumIdentity(album.title)
-            let artists = foldedAlbumArtists(album)
-            let twin = localTitles.contains { local in
-                local.title == title && (local.artists.isEmpty || artists.isEmpty
-                    || !local.artists.isDisjoint(with: artists))
+        var result = albums
+        let localIndices = result.indices.filter { isFileBacked(result[$0]) }
+        guard !localIndices.isEmpty else { return albums }
+        var dropped = Set<Int>()
+        for i in result.indices where !isFileBacked(result[i]) {
+            let title = foldedAlbumIdentity(result[i].title)
+            let artists = foldedAlbumArtists(result[i])
+            guard let li = localIndices.first(where: { li in
+                let local = result[li]
+                let localArtists = foldedAlbumArtists(local)
+                return foldedAlbumIdentity(local.title) == title
+                    && (localArtists.isEmpty || artists.isEmpty || !localArtists.isDisjoint(with: artists))
+            }) else { continue }
+            // A partly downloaded album is two tiles (files group by folder, streams
+            // by tags). Its not-yet-downloaded songs used to vanish with the stream
+            // tile, and Auto Download never saw them again (review PR #7). Fold them
+            // into the downloaded tile instead; songs already on disk aren't doubled.
+            let local = result[li]
+            let have = Set(local.tracks.map(songKey))
+            let missing = result[i].tracks.filter { !have.contains(songKey($0)) }
+            if !missing.isEmpty {
+                let merged = (local.tracks + missing).sorted {
+                    ($0.discNumber ?? 1, $0.trackNumber ?? Int.max, $0.title)
+                        < ($1.discNumber ?? 1, $1.trackNumber ?? Int.max, $1.title)
+                }
+                result[li] = LocalAlbum(id: local.id, title: local.title, artistName: local.artistName,
+                                        artworkURL: local.artworkURL, tracks: merged)
             }
-            return !twin
+            dropped.insert(i)
         }
+        return result.indices.filter { !dropped.contains($0) }.map { result[$0] }
     }
 
     private nonisolated static func foldedAlbumIdentity(_ raw: String) -> String {
