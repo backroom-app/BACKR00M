@@ -1651,14 +1651,20 @@ struct AlbumDetailView: View {
                     .padding(.bottom, 16)
                 }
                 .buttonStyle(.plain)
-                .disabled(!arrived)
                 .contentShape(Rectangle())
                 .contextMenu {
                     if !song.pending {
                         rowActions(for: song)
                     }
                 }
-                dotsMenu(for: song)
+                HStack(spacing: 0) {
+                    if isOfflineNow(song), !song.pending {
+                        DownloadedTrackDisc()
+                    } else if !song.pending, let progress = rowDownloadProgress(song) {
+                        RowDownloadRing(progress: progress)
+                    }
+                    dotsMenu(for: song)
+                }
             }
             Rectangle()
                 .fill(Color(red: 87 / 255, green: 86 / 255, blue: 86 / 255))
