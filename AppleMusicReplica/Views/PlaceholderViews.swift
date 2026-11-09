@@ -814,7 +814,7 @@ struct RadioView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 10)
+                Capsule()   // a pill (owner), not a rounded rectangle
                     .fill(Color.white.opacity(0.07))
             )
         }
