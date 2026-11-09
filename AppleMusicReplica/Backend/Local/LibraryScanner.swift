@@ -94,7 +94,6 @@ enum LibraryScanner {
     static func scanIncremental(
         onProgress: @MainActor @Sendable ([MediaItem]) async -> Void = { _ in }
     ) async -> [MediaItem] {
-        let scanT0 = CFAbsoluteTimeGetCurrent()
         ensureVisibleFolder()
 
         // Synchronous enumerator pass (DirectoryEnumerator is unusable inside
@@ -210,7 +209,8 @@ enum LibraryScanner {
         // chosen cover (user assignment, or the cover most of its songs
         // carry), and the Registry/choices files are refreshed.
         let artBefore = byPath.mapValues { $0.item.artworkURL }
-        if ArtworkStore.reconcileArtwork(&byPath) {
+        let artChanged = ArtworkStore.reconcileArtwork(&byPath)
+        if artChanged {
             changed = true
         }
         // Rows the artwork pass moved (not freshly parsed) still commit —
@@ -228,7 +228,6 @@ enum LibraryScanner {
                     referenced: ArtworkStore.artworkKeepSet(entries: byPath))
             }
         }
-        print("[Perf] scan \(parsed.count) parsed + \(plan.removedPaths.count) removed in \(Int((CFAbsoluteTimeGetCurrent() - scanT0) * 1000))ms")
         return byPath.values.map(\.item)
     }
 
@@ -376,7 +375,9 @@ enum LibraryScanner {
         guard trackNumber == nil else { return title }
         guard let dash = title.firstIndex(of: "-"),
               title[..<dash].trimmingCharacters(in: .whitespaces).allSatisfy(\.isNumber),
-              !title[..<dash].isEmpty else { return title }
+              !title[..<dash].isEmpty,
+              // Debris is "01 - Title"; "1-800-273-8255" is a real title.
+              title[title.index(after: dash)...].first?.isWhitespace == true else { return title }
         let rest = title[title.index(after: dash)...].trimmingCharacters(in: .whitespaces)
         return rest.isEmpty ? title : rest
     }

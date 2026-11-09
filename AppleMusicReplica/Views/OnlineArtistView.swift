@@ -415,6 +415,7 @@ struct OnlineArtistView: View {
     private func essentialCard(_ album: OnlineAlbum) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             ArtworkView(url: album.artworkURL, size: 322)
+                .animatedCover(album: album.title, artist: album.artistName, cornerRadius: 322 * 0.04)
             HStack(spacing: 6) {
                 Text(album.title)
                     .font(.system(size: 15))
@@ -564,6 +565,7 @@ struct OnlineArtistView: View {
     private func railCard(_ album: OnlineAlbum) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             ArtworkView(url: album.artworkURL, size: 155)
+                .animatedCover(album: album.title, artist: album.artistName, cornerRadius: 155 * 0.04)
             HStack(spacing: 6) {
                 Text(album.title)
                     .font(.system(size: 12))

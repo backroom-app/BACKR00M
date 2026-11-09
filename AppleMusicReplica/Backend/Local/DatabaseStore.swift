@@ -42,6 +42,12 @@ enum DatabaseStore {
         var genre: String?
         var year: Int?
         var customArtworkPath: String?
+
+        var filledFieldCount: Int {
+            [title, artistName, albumTitle, albumArtistName, genre, customArtworkPath]
+                .compactMap { $0 }.count
+                + [discNumber, trackNumber, year].compactMap { $0 }.count
+        }
     }
 
     /// One track inside a merge: which override row it was, plus the album
@@ -99,14 +105,16 @@ enum DatabaseStore {
             cachedOverrides = [:]
             return [:]
         }
-        // Canonicalize legacy keys once at load (older builds wrote
-        // `/var/...`, live paths read `/private/var/...`). First wins;
-        // later writes persist the canonical form.
+        // Canonicalize legacy keys once at load (absolute paths from old
+        // containers, `/var` vs `/private/var`). Several old containers can
+        // collapse onto one key: keep the fullest entry (deterministic, unlike
+        // dictionary order). Later writes persist the canonical form.
         var map: [String: TagOverride] = [:]
         map.reserveCapacity(raw.count)
         for (k, v) in raw {
             let ck = canonicalOverrideKey(k)
-            if map[ck] == nil { map[ck] = v }
+            if let held = map[ck], held.filledFieldCount >= v.filledFieldCount { continue }
+            map[ck] = v
         }
         cachedOverrides = map
         return map
@@ -127,8 +135,18 @@ enum DatabaseStore {
     /// on the main thread at launch, i.e. the 0x8BADF00D watchdog kill.
     /// Canonicalize both sides (writes via `overrideKey`, reads via
     /// `loadTagOverrides`) so exact hits actually hit.
+    ///
+    /// File keys are stored RELATIVE to the app's Documents folder: absolute
+    /// paths embed the data-container id, which changes on every reinstall,
+    /// so old keys never hit and a file with entries from two old containers
+    /// failed the filename fallback as "ambiguous" (Pink Tape's "Aye" lost
+    /// its album). Item-id keys (catalog rows) pass through.
     static func canonicalOverrideKey(_ key: String) -> String {
-        if key.hasPrefix("/private/var/") { return key }
+        guard key.hasPrefix("/") else { return key }
+        if let r = key.range(of: "/Containers/Data/Application/") {
+            let tail = key[r.upperBound...]
+            if let slash = tail.firstIndex(of: "/") { return String(tail[tail.index(after: slash)...]) }
+        }
         if key.hasPrefix("/var/") { return "/private" + key }
         return key
     }
@@ -164,7 +182,8 @@ enum DatabaseStore {
         dbWriteLock.lock()
         defer { dbWriteLock.unlock() }
         var map = loadTagOverrides()
-        for (key, value) in updates {
+        for (rawKey, value) in updates {
+            let key = canonicalOverrideKey(rawKey)
             if let value {
                 map[key] = value
             } else {
@@ -280,7 +299,7 @@ enum DatabaseStore {
         // Without this, tapping Merge again before the post-merge refresh
         // lands writes a second identical record (same tags, cloned undo).
         let alreadyThere = members.allSatisfy { member in
-            let ov = current[member.key]
+            let ov = current[canonicalOverrideKey(member.key)]
             let title = ov?.albumTitle ?? ""
             let artist = ov?.albumArtistName ?? ""
             return title == cleanTitle
@@ -853,15 +872,7 @@ final class OfflineDownloadManager: ObservableObject {
     /// Strip `[v#]` markers + emoji/pictographs from a title for *downloaded* metadata.
     /// Preview/streaming keeps the original; only the file/tags are cleaned.
     /// Pure string work — nonisolated so both actors can use it.
-    ///
-    /// Digit-only titles ("530 [V37]") keep their digits when `keepDigits`
-    /// is set: digits carry NO semantic weight for dedupe keys (every [v#]
-    /// has them), but for a title that is NOTHING but digits they are the
-    /// entire name. Stripping them yields "" and the raw-title fallback
-    /// then keeps the [v#] in the key, so takes never group. The dedupe
-    /// keys below always pass `keepDigits: true`; filenames/metadata keep
-    /// the old stripped form.
-    nonisolated static func sanitizedDownloadTitle(_ raw: String, keepDigits: Bool = false) -> String {
+    nonisolated static func sanitizedDownloadTitle(_ raw: String) -> String {
         var s = raw
         // Remove [v12], (v3), v7-style version markers.
         if let rx = try? NSRegularExpression(pattern: "(?i)\\s*[\\(\\[]\\s*v\\s*\\d+\\s*[\\)\\]]", options: []) {
@@ -877,13 +888,11 @@ final class OfflineDownloadManager: ObservableObject {
             if (0x2B00...0x2BFF).contains(sc.value) { return false }
             if (0xFE00...0xFE0F).contains(sc.value) { return false }
             if sc.value == 0x200D || sc.value == 0x20E3 { return false }
-            // Digits are Emoji=Yes (keycap sequences) but must NOT vanish
-            // when they are all the name has — see `keepDigits`.
-            if sc.properties.isEmoji {
-                if keepDigits, ("0"..."9").contains(Character(sc)) { return true }
-                return false
-            }
-            return true
+            // ASCII is never an emoji on its own: 0-9, # and * are Emoji=Yes only
+            // as keycap bases (their FE0F/20E3 tails are dropped above), and
+            // stripping them erased every number from downloaded titles.
+            if sc.isASCII { return true }
+            return !sc.properties.isEmoji
         }
         s = String(String.UnicodeScalarView(filtered))
         // Collapse whitespace.
@@ -897,10 +906,9 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     /// Base key for version grouping: lowercased title without [v#] + emoji.
-    /// Digits survive (see `keepDigits`) so digit-only titles ("530 [V37]")
-    /// still group on their digits instead of falling back to raw + [v#].
+    /// Digits survive, so digit-only titles ("530 [V37]") group on their digits.
     nonisolated static func versionBaseKey(_ title: String) -> String {
-        sanitizedDownloadTitle(title, keepDigits: true).lowercased()
+        sanitizedDownloadTitle(title).lowercased()
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 

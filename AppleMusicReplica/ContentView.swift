@@ -123,8 +123,10 @@ struct ContentView: View {
                     skipGate: skipGate,
                     swipeNext: swipeNext,
                     swipePrevious: swipePrevious,
-                    songID: track.id,
-                    currentTrack: track,
+                    songID: missingSong ? nil : track.id,
+                    // nil = the view's placeholder state: no animated/tall
+                    // cover, no lyrics/menu, transport disabled.
+                    currentTrack: missingSong ? nil : track,
                     // Frames for the art slot when the row is a music video
                     // (nil for every song) — see PlaybackCoordinator.videoPlayer.
                     videoPlayer: player.videoPlayer,
