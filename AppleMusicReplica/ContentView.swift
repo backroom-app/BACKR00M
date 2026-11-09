@@ -226,15 +226,8 @@ struct ContentView: View {
         // is exactly what made the app feel heavy while music played.
         .background(PopupBarProgressSink(clock: player.clock,
                                          duration: player.duration))
-        .tipViewStyle(CenteredIconTipStyle())
-        .tipBackground(Color.clear)   // tips are glass only, no dark fill (owner)
         .onChange(of: isPopupOpen) { _, open in
             if open { MiniBarTip().invalidate(reason: .actionPerformed) }   // opened the player
-        }
-        // Onboarding: the mini bar's tap/swipe tips, as popovers on the real bar.
-        .task {
-            MiniBarTipPresenter.shared.canShow = { [player] in player.currentTrack != nil && !isPopupOpen }
-            MiniBarTipPresenter.shared.start()
         }
     }
 
@@ -484,6 +477,12 @@ struct ContentView: View {
             guard selection == .library, !isPopupOpen else { return }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
+        // Onboarding: on the TAB view, outside the popup. Inside the popup content
+        // this overlay's empty popup-items preference overwrote the real ones and
+        // the music bar went blank.
+        .overlay { MiniBarTipAnchor(enabled: player.currentTrack != nil && !isPopupOpen) }
+        .tipViewStyle(CenteredIconTipStyle())
+        .tipBackground(Color.clear)   // tips are glass only, no dark fill (owner)
         .popup(
             // LNPopup bar restored: the real bar presents while a track is
             // loaded; MiniBar/SheetContainer are out.
@@ -521,7 +520,7 @@ struct ContentView: View {
         // reach the proxy).
         .popupBarCustomizer { [minimizationWatch] bar in
             minimizationWatch.watch(bar)
-            MiniBarTipPresenter.shared.bar = bar
+            MiniBarFrame.shared.bar = bar
         }
         // Solid popup backing: kills LNPopupContentView's internal glass so
         // there's no blur lagging behind the pull-to-dismiss drag.

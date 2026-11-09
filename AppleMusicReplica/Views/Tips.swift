@@ -70,6 +70,15 @@ struct ModuleSwipeTip: Tip {
 /// the same pieces but centres the icon vertically against both lines (owner).
 struct CenteredIconTipStyle: TipViewStyle {
     func makeBody(configuration: Configuration) -> some View {
+        CenteredTipCard(configuration: configuration)
+    }
+}
+
+private struct CenteredTipCard: View {
+    let configuration: TipViewStyleConfiguration
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
         HStack(alignment: .center, spacing: 12) {
             if let image = configuration.image {
                 image
@@ -88,6 +97,7 @@ struct CenteredIconTipStyle: TipViewStyle {
             Spacer(minLength: 0)
             Button {
                 configuration.tip.invalidate(reason: .tipClosed)
+                dismiss()   // close the popover itself (invalidating alone left it up)
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 13, weight: .semibold))
@@ -100,6 +110,12 @@ struct CenteredIconTipStyle: TipViewStyle {
         .padding(14)
         // Natural height only: without this the popover stretched the card tall.
         .fixedSize(horizontal: false, vertical: true)
+        // Liquid Glass instead of the popover's flat dark fill (owner).
+        .presentationBackground {
+            Rectangle().fill(.clear).glassEffect(.regular, in: .rect)
+        }
+        // However the tip goes away (✕, tapping outside), it was seen: never again.
+        .onDisappear { configuration.tip.invalidate(reason: .tipClosed) }
     }
 }
 
@@ -117,63 +133,53 @@ enum AppTips {
 /// anchored to the real bar (a SwiftUI popover on a guessed spot landed over the
 /// bar, off-centre). Shown only while the bar has a song
 /// and Now Playing is closed.
-/// Keeps a popover a popover on iPhone (it would otherwise become a sheet).
-final class PopoverStaysPopover: NSObject, UIPopoverPresentationControllerDelegate {
-    static let shared = PopoverStaysPopover()
-    func adaptivePresentationStyle(for controller: UIPresentationController,
-                                   traitCollection: UITraitCollection) -> UIModalPresentationStyle { .none }
-}
-
+/// The music bar is LNPopup's UIKit view. Its on-screen frame is tracked here so
+/// the tip can be a normal SwiftUI popover on an invisible box over the bar: same
+/// glass style as every other tip, and the system handles dismissal.
 @MainActor
-final class MiniBarTipPresenter {
-    static let shared = MiniBarTipPresenter()
-    weak var bar: UIView?
-    var canShow: () -> Bool = { false }
-    private var started = false
-    private weak var shown: UIViewController?
+final class MiniBarFrame: ObservableObject {
+    static let shared = MiniBarFrame()
+    @Published private(set) var frame: CGRect = .null
+    weak var bar: UIView? { didSet { start() } }
+    private var timer: Timer?
 
-    func start() {
-        guard !started else { return }
-        started = true
-        Task { await run(MiniBarTip()) }
+    private func start() {
+        guard timer == nil else { return }
+        // Polled: the bar moves when it docks into the tab bar on scroll.
+        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.update() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+        update()
     }
 
-    private func run<T: Tip>(_ tip: T) async {
-        while true {
-            if case .invalidated = tip.status { shown?.dismiss(animated: true); return }
-            let ok = canShow() && tip.shouldDisplay
-            if ok, shown == nil, let bar, let window = bar.window, var top = window.rootViewController {
-                while let next = top.presentedViewController { top = next }
-                // A hosted SwiftUI TipView (not TipUIPopoverViewController) so the
-                // centred-icon style applies here too.
-                let width = min(bar.window?.bounds.width ?? 390, 420) - 32
-                // Clear card background: the popover's own glass is the only surface
-                // (the card drew a second dark box inside it). Size = the tip's
-                // natural size, kept in sync by the hosting controller.
-                let host = UIHostingController(rootView: TipView(tip)
-                    .tipViewStyle(CenteredIconTipStyle())
-                    .tipBackground(Color.clear)
-                    .frame(width: width))
-                host.sizingOptions = [.preferredContentSize]
-                host.view.backgroundColor = .clear
-                host.modalPresentationStyle = .popover
-                if let pop = host.popoverPresentationController {
-                    pop.backgroundColor = .clear   // glass only, no dark fill (owner)
-                    pop.sourceView = bar
-                    pop.sourceRect = bar.bounds
-                    pop.permittedArrowDirections = .down
-                    pop.delegate = PopoverStaysPopover.shared
-                }
-                // Freeze the size once shown: when ✕ hides the tip, the content
-                // collapses and a live-sizing popover ballooned while fading out.
-                top.present(host, animated: true) { host.sizingOptions = [] }
-                shown = host
-            } else if !ok, let current = shown {
-                current.dismiss(animated: true)
-                shown = nil
-            }
-            // Quick while showing, so ✕ closes it at once; relaxed otherwise.
-            try? await Task.sleep(nanoseconds: shown == nil ? 700_000_000 : 120_000_000)
+    private func update() {
+        guard let bar, bar.window != nil, !bar.isHidden, bar.alpha > 0.01 else {
+            if !frame.isNull { frame = .null }
+            return
         }
+        let f = bar.convert(bar.bounds, to: nil).integral
+        if f != frame { frame = f }
+    }
+}
+
+struct MiniBarTipAnchor: View {
+    @ObservedObject private var bar = MiniBarFrame.shared
+    let enabled: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let origin = geo.frame(in: .global).origin
+            if enabled, !bar.frame.isNull, bar.frame.width > 40 {
+                Color.clear
+                    .frame(width: bar.frame.width, height: bar.frame.height)
+                    .position(x: bar.frame.midX - origin.x, y: bar.frame.midY - origin.y)
+                    .allowsHitTesting(false)
+                    .popoverTip(MiniBarTip(), arrowEdge: .bottom)
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
     }
 }
