@@ -19,7 +19,7 @@ struct ModulesView: View {
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(registry.installed) { module in
-                            moduleRow(module)
+                            NavigationLink { ModuleSettingsView(module: module) } label: { moduleRow(module) }
                                 .swipeActions {
                                     Button(role: .destructive) {
                                         registry.uninstall(moduleID: module.moduleID)
@@ -31,40 +31,31 @@ struct ModulesView: View {
                     }
                 }
 
-                Section("Module Library") {
-                    Text("Plaintext 8SPINE modules — sources add search + streaming to the Search tab; artwork modules feed animated lock-screen covers.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                Section {
                     ForEach(ModuleRegistry.catalog) { entry in
                         catalogRow(entry)
                     }
+                } header: {
+                    Text("Module Library")
+                } footer: {
+                    Text("Source modules add search and streaming to the Search tab. Artwork modules provide animated covers.")
                 }
 
-                Section("Add by URL") {
+                Section {
                     TextField("https://…/module.8spine", text: $customURL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(.go)
                         .onSubmit { addCustom() }
-                    Button {
-                        addCustom()
-                    } label: {
-                        Label("Add Module", systemImage: "plus.circle")
-                    }
+                    Button("Add Module") { addCustom() }
                     .disabled(customURL.trimmingCharacters(in: .whitespaces).isEmpty
                         || registry.isBusy)
-                }
-
-                if let message {
-                    Section {
-                        Text(message)
-                            .font(.footnote)
-                            .foregroundStyle(message.hasPrefix("Installed")
-                                ? .green : .orange)
-                    }
+                } header: {
+                    Text("Add by URL")
+                } footer: {
+                    if let message { Text(message) }
                 }
             }
-            .scrollContentBackground(.hidden)
             .navigationTitle("Modules")
             .navigationBarTitleDisplayMode(.inline)
             .usesToolbarBackgroundSetting()
@@ -79,74 +70,47 @@ struct ModulesView: View {
     }
 
     private func moduleRow(_ module: ModuleInfo) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 6) {
-                Text(module.name)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Text("v\(module.version)")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            HStack(spacing: 6) {
-                badge(module.type == "ARTWORK" ? "Artwork" : "Source")
-                ForEach(capabilityLabels(module.capabilities), id: \.self) { label in
-                    badge(label)
-                }
-                ForEach(module.labels.prefix(2), id: \.self) { label in
-                    badge(label)
-                }
-                Text((module.sourceURL.host ?? "") + module.sourceURL.path)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
-            }
+        VStack(alignment: .leading, spacing: 2) {
+            Text(module.name)
+            Text(moduleSummary(module))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
-        .padding(.vertical, 2)
+    }
+
+    /// "Source · Search, Albums" / "Artwork" — one plain secondary line.
+    private func moduleSummary(_ module: ModuleInfo) -> String {
+        let kind = module.type == "ARTWORK" ? "Artwork" : "Source"
+        let caps = capabilityLabels(module.capabilities).filter { $0 != "Animated" }
+        return caps.isEmpty ? kind : kind + " · " + caps.joined(separator: ", ")
     }
 
     private func catalogRow(_ entry: ModuleRegistry.CatalogEntry) -> some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(entry.name)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    badge(entry.kind)
-                    if entry.verified {
-                        Image(systemName: "checkmark.shield.fill")
-                            .font(.system(size: 11))
-                            .foregroundStyle(.green)
-                            .accessibilityLabel("Verified open-source module")
-                    }
-                }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.name)
                 Text(entry.description)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
-                Text(entry.source)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
             }
             Spacer(minLength: 8)
             if registry.installed.contains(where: { $0.sourceURL == entry.url }) {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                Text("Installed")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else if installingURL == entry.url {
+                ProgressView()
             } else {
-                Button {
-                    install(entry.url)
-                } label: {
-                    Text(installingURL == entry.url ? "Installing…" : "Install")
-                        .font(.system(size: 13, weight: .semibold))
-                }
-                .disabled(installingURL != nil || registry.isBusy)
-                .buttonStyle(.bordered)
-                .tint(ModSettings.themeRed)
+                Button("Get") { install(entry.url) }
+                    .font(.subheadline.weight(.semibold))
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .tint(.white)
+                    .disabled(installingURL != nil || registry.isBusy)
             }
         }
-        .padding(.vertical, 2)
     }
 
     /// Human labels for a module's derived capabilities.
