@@ -19,6 +19,10 @@ Things to do outside the current focus. Tick them off as they land.
 
 - [ ] **Search: recent searches.** Show your last 50 searches when Search opens (keyboard up). As soon as you start typing they go away and the results, or the "searching online" indicator, show instead.
 
+- [ ] **Waveform playback bar doesn't expand** like the regular bar does while dragging; it looks cropped inside a rounded pill (the regular bar's clip).
+
+- [ ] **Tall animated art blinks when tapped** (sometimes). Taps shouldn't blink it; leave swipe-to-skip untouched.
+
 ## Code review fixes (ultrareview)
 
 - [x] **PR #7 findings** (playback, library, album view, downloads, modules): https://github.com/gliddd4/AppleMusicReplica/pull/7#issuecomment-6745965014
