@@ -422,6 +422,14 @@ struct AlbumDetailView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        // Fill the page even when the album has no cover. An art-less album
+        // used to lay out narrower than a covered one: its header rule
+        // measured 35.00-354.67 against the normal 20.00-369.67 and every
+        // row sat 15pt right (004KT). Nothing in the ZStack demanded the
+        // full width once the 420pt backdrop art was absent, so the list
+        // settled at its content width and centred. The page must never
+        // depend on whether a cover exists.
+        .frame(maxWidth: .infinity)
         // Art top lands at trace y=115pt (345px). Overlay against the real
         // screenshot: with 24pt the art edge sat at 375px vs the reference's
         // 348px (9pt low, pushing the whole header down), so the gap is 15pt.
@@ -433,13 +441,13 @@ struct AlbumDetailView: View {
         .scrollBounceBehavior(.always, axes: .vertical)
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
-        .task {
-            arrived = false
-            // The grid→album zoom runs ~0.4s; taps before that land on a
-            // moving row.
-            try? await Task.sleep(nanoseconds: 450_000_000)
-            arrived = true
-        }
+        // Apple's album page keeps the iOS 26 soft fade even on iOS 27.
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        // The whole page ignores touches until the push/zoom has landed (taps
+        // mid-flight hit Play/Shuffle or a row). Ends on UIKit's own transition
+        // completion, not a guessed timer, and greys nothing.
+        .allowsHitTesting(arrived)
+        .background(TransitionEndProbe { arrived = true })
         // Store-driven changes (playlist delete/reorder from the owner) must
         // land: State survives param updates, so resync from the new album.
         .onChange(of: album.songs) { _, newSongs in
@@ -1222,92 +1230,7 @@ struct AlbumDetailView: View {
             AlbumDescription(text: description)
                 .padding(.top, 22.3)
                 .padding(.horizontal, 20)
-        } else if !isPlaylist {
-            // Apple's albums carry editorial copy here; a local library
-            // album has none, and with the slot empty the whole tracklist
-            // rode ~29pt high (the overlay put our row 1 exactly where
-            // Apple's second description line sits). Until a description
-            // source exists the slot shows the reference page's own copy,
-            // transcribed verbatim, so the type, the two lines and the
-            // MORE chip all match instead of reading as gray bars.
-            AlbumDescription(text: Self.stubDescription)
-                // Compensates the artist's +6.3 so the block stays on the
-                // reference's own 544.67 line-1 ink.
-                // Reference description ink 544.67; 16.0 put it at 545.00,
-                // and the bigger body size above shifts the ink 0.25 lower
-                // inside its own line box, so 16.0 - 0.33.
-                // 15.34: the body ink measured 545.00 against the
-                // reference's 544.67.
-                .padding(.top, 15.34)
-                .padding(.horizontal, 20)
         }
-    }
-
-    /// Placeholder description, copied off the reference screen. Replaced the
-    /// moment an album carries real editorial copy.
-    /// The album-name mention is wrapped in markdown italics because the
-    /// reference page italicises it ("four years since *Whole Lotta Red*,
-    /// appearing"); AlbumDescription parses inline markdown, so any real
-    /// editorial copy carrying the same emphasis renders indentically.
-    static let stubDescription = "Playboi Carti has hardly been absent in the roughly four years since *Whole Lotta Red*, appearing"
-
-    // MARK: - reference comparison stub (DEBUG)
-
-    /// Screenshot-comparison stub: the local test album renders with the
-    /// REFERENCE page's own album and track names, so an overlay against
-    /// IMG_0175 compares type, spacing and colour instead of content. DEBUG
-    /// only (Release compiles all of this out and shows the library's real
-    /// tags). Flip `referenceAlbumStub` off to see the library's own names.
-    static let referenceAlbumStub = true
-    static let referenceAlbumTitle = "MUSIC - SORRY 4 DA WAIT"
-    /// Track number → name, read off the reference screenshot. Extend as more
-    /// of the reference scrolls into view; unmatched rows keep their own name.
-    static let referenceSongTitles: [Int: String] = [
-        1: "POP OUT",
-        2: "CRUSH",
-        3: "K POP"
-    ]
-    /// Rows the reference marks explicit. This test album's files carry no
-    /// advisory tag, so the [E] badge would never draw and the row would
-    /// measure 6.33 wide short of Apple's.
-    static let referenceExplicitSongs: Set<Int> = [1, 2, 3]
-    /// Feature subtitles the reference shows under a title (only rows whose
-    /// artists differ from the album's carry one). The files' own artist tag
-    /// equals the album artist here, so the reference's line is stubbed.
-    static let referenceSongArtists: [Int: String] = [
-        2: "Playboi Carti & Travis Scott"
-    ]
-
-    /// Content advisory to draw for a row: the stub's while it is on.
-    static func referenceIsExplicit(_ song: Song) -> Bool {
-        #if DEBUG
-        if referenceAlbumStub { return referenceExplicitSongs.contains(song.number) }
-        #endif
-        return song.isExplicit
-    }
-
-    /// Feature subtitle to draw for a row: the stub's while it is on.
-    static func referenceArtists(_ song: Song) -> String? {
-        #if DEBUG
-        if referenceAlbumStub, let stub = referenceSongArtists[song.number] { return stub }
-        #endif
-        return song.artists
-    }
-
-    /// The album name to draw: the stub's while it is on.
-    private var displayTitle: String {
-        #if DEBUG
-        if Self.referenceAlbumStub { return Self.referenceAlbumTitle }
-        #endif
-        return album.title
-    }
-
-    /// Per-row title override for the stub, or nil to use the file's own tag.
-    static func referenceTitle(for song: Song) -> String? {
-        #if DEBUG
-        if referenceAlbumStub { return referenceSongTitles[song.number] }
-        #endif
-        return nil
     }
 
     /// The album-detail backdrop: a neutral dark gray the cover only TINTS.
@@ -1329,10 +1252,18 @@ struct AlbumDetailView: View {
             if let url = album.artworkURL {
                 ArtworkView(url: url, size: 420)
                     .blur(radius: 70)
-                    .saturation(1.4)
-                    // White (255) -> ~115; at 0.45 over black that lands on
-                    // 52, the reference's own top-of-page value.
-                    .brightness(-0.55)
+                    // 1.8, not 1.4: a 70pt blur pulls most of the chroma out,
+                    // so the tint needs the extra push to survive it.
+                    .saturation(1.8)
+                    // MULTIPLY, not a -0.55 brightness offset. The offset was
+                    // absolute: it clamped every cover darker than 55% to
+                    // pure black, which is why only a white cover (I AM
+                    // MUSIC) ever showed a tint while MUSIC [V2] and Whole
+                    // Lotta Red [V4] read as a black page. ×0.20 keeps the
+                    // reference's own top-of-page 52 for white (255 → 51 at
+                    // 0.45 over #323232) and lets a dark cover keep its
+                    // colour as a ~#1E-#25 tint instead of dying at zero.
+                    .colorMultiply(Color(white: 0.20))
                     .opacity(0.45)
                     // 420 * 2.6 = 1092pt: the blur has to over-scan the
                     // whole 852pt page. It used to be 420 * 1.4 = 588pt
@@ -1343,6 +1274,15 @@ struct AlbumDetailView: View {
                     .scaleEffect(2.6)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
+            } else {
+                // Same 420pt floor the artwork gives this ZStack. An album
+                // with NO cover had nothing that wide inside the page, so the
+                // ZStack (and with it the list) collapsed to its content
+                // width and centred: every row sat 15pt right and the first
+                // rule ended 15pt short (004KT, 35.00-354.67 against
+                // 20.00-369.67). Invisible; it only reserves the width.
+                Color.clear
+                    .frame(width: 420, height: 420)
             }
             // Deepening 52 -> 45, the reference's own ramp (flat from
             // ~600pt down, so the last stretch holds one value).
@@ -1397,6 +1337,7 @@ struct AlbumDetailView: View {
                                 if let url = related.artworkURL {
                                     ArtworkView(url: url, size: 120)
                                         .clipShape(RoundedRectangle(cornerRadius: 8))
+                                        .animatedCover(album: related.title, artist: related.artists, cornerRadius: 8)
                                 } else {
                                     RoundedRectangle(cornerRadius: 8)
                                         .fill(Palette.controlBackground)
@@ -1431,8 +1372,19 @@ struct AlbumDetailView: View {
         Color(red: 186 / 255, green: 186 / 255, blue: 192 / 255)
     }
 
+    /// Mirrors the accessory HStack in `row(for:)`: dots ink (+28 past the
+    /// row's 20pt pad), offline disc (+26) or progress ring (+36), duplicate
+    /// badge (+38). Keep in step with that HStack.
+    private func trailingReserve(for song: Song) -> CGFloat {
+        guard !song.pending else { return 0 }
+        var w: CGFloat = 28
+        if isOfflineNow(song) { w += 26 } else if rowDownloadProgress(song) != nil { w += 36 }
+        if song.isDuplicate { w += 38 }
+        return w
+    }
+
     @ViewBuilder
-    private func dotsMenu(for song: Song, lift: CGFloat = 0) -> some View {
+    private func dotsMenu(for song: Song) -> some View {
         if !song.pending {
             Menu {
                 rowActions(for: song)
@@ -1448,13 +1400,6 @@ struct AlbumDetailView: View {
             // 15pt section inset, so the inset that lands them there is 12.0
             // (27 put our dots at 348.33, i.e. 14.67 short).
             .padding(.trailing, 12)
-            // Centred between its dividers, measured: the ellipsis ink sits
-            // on the ZStack's centre with no bias, so a one-line row wants
-            // +0.33 (row 1's ink centred 624.00 against Apple's 624.00 on a
-            // 23.34-to-centre cell) and the old -6.34 put every row's dots
-            // 3.66 high. `lift` is the two-line correction: those rows hang
-            // the dots off the TITLE line (6.33 up), not the taller cell.
-            .offset(y: 0.33 - lift)
         }
     }
 
@@ -1713,6 +1658,20 @@ private struct ActionPill: View {
     }
 }
 
+/// The centre line of a row's TITLE, published by `SongRow` and consumed by
+/// `row(for:)` so trailing controls ride the title instead of the cell. A
+/// cell-centred control has to be told how much to move for a two-line row
+/// (the old `lift`), which is exactly the assumption that breaks when the
+/// title wraps or the text scales.
+extension VerticalAlignment {
+    private enum TitleLineID: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat {
+            context[VerticalAlignment.center]
+        }
+    }
+    static let titleLine = VerticalAlignment(TitleLineID.self)
+}
+
 private struct SongRow: View {
     let song: Song
     var dividerStyle: DividerStyle = .indented
@@ -1721,15 +1680,15 @@ private struct SongRow: View {
     var isActive: Bool = false
     /// Animates the wavetable while playing; frozen low bars on pause.
     var isPlaying: Bool = true
-    /// Display-only title (the DEBUG comparison stub). The library's own tag
-    /// is never modified — only what this row draws.
-    var titleOverride: String? = nil
-
-    /// Content advisory / feature subtitle as DRAWN. The library's own tag is
-    /// the default; the DEBUG comparison stub can supply the reference
-    /// page's values (see `referenceIsExplicit` / `referenceArtists`).
-    private var showsExplicit: Bool { AlbumDetailView.referenceIsExplicit(song) }
-    private var subtitle: String? { AlbumDetailView.referenceArtists(song) }
+    /// Width the trailing accessories (offline disc / ring, duplicate badge,
+    /// dots) cover beyond the row's own 20pt pad. They are layered OVER the
+    /// row, so the title must stop short of them or it runs underneath.
+    var trailingReserve: CGFloat = 0
+    /// Height a wrapped title adds over one line. The row grows by exactly
+    /// this, so the gap under the text matches a one-line row.
+    @State private var titleExtra: CGFloat = 0
+    private var showsExplicit: Bool { song.isExplicit }
+    private var subtitle: String? { song.artists }
 
     enum DividerStyle { case indented, full }
 
@@ -2171,4 +2130,106 @@ struct AlbumMenuAction: Identifiable {
         AlbumDetailView(album: .multiDiscSample)
     }
     .preferredColorScheme(.dark)
+}
+
+
+/// Per-track quality of the album's own files (opens from the header quality).
+private struct QualityPopover: View {
+    let quality: AlbumQuality
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(Array(quality.rows.enumerated()), id: \.offset) { _, row in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(row.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                        Text(row.detail).font(.system(size: 13)).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(width: 300)
+        .frame(maxHeight: 360)
+    }
+}
+
+
+/// Calls `onEnd` once the navigation transition that brought this view on
+/// screen finishes (immediately when none is running). Reads the hosting
+/// controller's `transitionCoordinator`, so it tracks the real animation,
+/// interactive or not.
+private struct TransitionEndProbe: UIViewRepresentable {
+    let onEnd: () -> Void
+    func makeUIView(context: Context) -> ProbeView { ProbeView(onEnd: onEnd) }
+    func updateUIView(_ uiView: ProbeView, context: Context) {}
+
+    final class ProbeView: UIView {
+        let onEnd: () -> Void
+        private var fired = false
+        init(onEnd: @escaping () -> Void) {
+            self.onEnd = onEnd
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+        }
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil, !fired else { return }
+            // Next runloop turn: the push has begun by then, so its coordinator exists.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !self.fired else { return }
+                var responder: UIResponder? = self
+                while let r = responder, !(r is UIViewController) { responder = r.next }
+                let vc = responder as? UIViewController
+                let coordinator = vc?.navigationController?.transitionCoordinator
+                    ?? vc?.transitionCoordinator
+                guard let coordinator else { return self.fire() }
+                coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.fire() }
+            }
+        }
+
+        private func fire() {
+            guard !fired else { return }
+            fired = true
+            onEnd()
+        }
+    }
+}
+
+/// Track title as a plain UILabel: SF 16 white, up to 2 lines, with UIKit's
+/// orphan "push-out" turned off so it wraps exactly like Apple Music's list.
+private struct TrackTitleLabel: UIViewRepresentable {
+    let text: String
+
+    /// One line's height, measured the same way the label sizes itself.
+    static let oneLineHeight: CGFloat = {
+        let label = UILabel()
+        label.font = .systemFont(ofSize: 16)
+        label.text = "A"
+        return label.sizeThatFits(CGSize(width: 1000, height: 1000)).height
+    }()
+
+    func makeUIView(context: Context) -> UILabel {
+        let label = UILabel()
+        label.font = .systemFont(ofSize: 16)
+        label.textColor = .white
+        label.numberOfLines = 2
+        label.lineBreakMode = .byTruncatingTail
+        label.lineBreakStrategy = []
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return label
+    }
+
+    func updateUIView(_ label: UILabel, context: Context) {
+        label.text = text
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView label: UILabel, context: Context) -> CGSize? {
+        let width = proposal.width ?? .greatestFiniteMagnitude
+        let fit = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: min(fit.width, width), height: fit.height)
+    }
 }

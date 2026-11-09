@@ -1035,6 +1035,10 @@ final class PlaybackCoordinator: ObservableObject {
     // MARK: - Transport controls
 
     func togglePlayPause() {
+        // Placeholder state (audio gone): transport is inert everywhere — bar,
+        // Now Playing, lock screen. Acting here pruned the queue to empty and
+        // took the whole bar down.
+        guard !currentTrackMissing else { return }
         guard let player = avPlayer else {
             // No engine: this is a session restored from disk and not yet
             // started. Start it at the restored position — without this the
@@ -1166,6 +1170,7 @@ final class PlaybackCoordinator: ObservableObject {
     /// ~2 seconds, the previous button restarts it from 0 instead of
     /// skipping to the previous track in the queue.
     func skipToPrevious() {
+        guard !currentTrackMissing else { return } // see togglePlayPause
         guard !queue.isEmpty else { return }
         // Apple behavior: well into the song (>3s), back restarts it;
         // near the start it goes to the previous track.
