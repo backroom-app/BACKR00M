@@ -38,7 +38,7 @@ Things to do outside the current focus. Tick them off as they land.
   - [x] Auto Download problems: resumed when off, undid removals and deletes, checked free space only once, could download the same song twice. Fixed (own batches tagged and dropped when off; opt-outs; skips cancelled and in-flight songs; free space checked per batch).
   - [x] Partly downloaded albums hid their remaining songs. Fixed: the remaining songs fold into the downloaded tile.
   - (Already fixed: debrid API key moved to the Keychain.)
-- [ ] **PR #8 findings** (Now Playing, flight, backdrop, animated covers, library UI): https://github.com/gliddd4/AppleMusicReplica/pull/8#issuecomment-6746123866
+- [x] **PR #8 findings** (Now Playing, flight, backdrop, animated covers, library UI): https://github.com/gliddd4/AppleMusicReplica/pull/8#issuecomment-6746123866
   Highlights:
   - [x] The flight log wrote to a file every animation frame, even in Release builds. Now Debug-only.
   - [x] Animated cover players kept decoding while Now Playing was closed. They now pause until an open starts.
@@ -47,8 +47,8 @@ Things to do outside the current focus. Tick them off as they land.
   - [x] A network blip turned off an album's animated cover until relaunch. Misses now expire after 15 minutes.
   - [x] The cache cleanup could delete covers in use. Cache hits now refresh the file's date.
   - [x] Covers stayed blurry after a grid resize. They re-decode when the size changes.
-  - A cover-slot leak stops grid animation.
-  - The menu "heal" can cancel a gesture you're in the middle of.
+  - [x] A cover-slot leak stopped grid animation. The slot is now released when a tile changes album.
+  - [x] The menu "heal" could cancel a gesture you were in the middle of. It now skips gestures with a finger down, and windows under a live sheet.
 
 ## Features
 
