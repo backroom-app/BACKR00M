@@ -7,11 +7,17 @@ Things to do outside the current focus. Tick them off as they land.
 - [x] **Music bar is blank.** Fixed: the tip anchor sat inside the popup content and overwrote the bar's items. Moved onto the tab view.
 - [ ] **The + button doesn't animate.** Pressing + on an album should animate to a checkmark ("it's in your library"), then turn into the download button, so you can download it if you want.
 
+- [ ] **Stats: page swipe needs too much force.** Lower the threshold.
+- [ ] **Stats > Artists: the time-range button isn't a pill.**
+- [ ] **Stats: the red arrows aren't fully red (or blue).**
+- [ ] **Stats (main tab): drop the "Song" label.** It only shows songs, so the label is redundant.
+- [ ] **Stats: Liquid Glass page dots.** Show which swipe page you're on. They sit above the music bar and dissolve when the bar collapses, to show more content.
+
 ## Code review fixes (ultrareview)
 
 - [ ] **PR #7 findings** (playback, library, album view, downloads, modules): https://github.com/gliddd4/AppleMusicReplica/pull/7#issuecomment-6745965014
   Highlights:
-  - "Delete download" can permanently delete your own imported files.
+  - [x] "Delete download" could permanently delete your own imported files. Fixed: fuzzy matches are kept apart from real downloads, and removal archives instead of deleting.
   - A single-song download plus an album download of the same song can erase it.
   - A deadlock: the database save posts a notification while holding its lock.
   - Auto Download problems: resumes when off, undoes removals and deletes, checks free space only once, can download the same song twice.

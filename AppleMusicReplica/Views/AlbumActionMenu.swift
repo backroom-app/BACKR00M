@@ -239,9 +239,13 @@ enum AlbumOfflineCopies {
         for path in paths {
             // Never touch anything outside the app's own Documents tree.
             guard path.contains("/Documents/") else { continue }
+            // Archive, not delete: older builds recorded fuzzy matches against
+            // the owner's OWN imports in the download index, and those entries
+            // can't be told apart now. Archive keeps any such file restorable
+            // (Settings > Archived Songs), where it can also be deleted for good.
+            guard (try? LibraryScanner.archiveFile(at: URL(fileURLWithPath: path))) != nil else { continue }
             removedPaths.append(path)
             OfflineDownloadManager.forgetDownload(localPath: path)
-            try? FileManager.default.removeItem(atPath: path)
         }
         for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
         let retired = OfflineDownloadManager.takeRetiredStreamRows(matching: restoreIDs)

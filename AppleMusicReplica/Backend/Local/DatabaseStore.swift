@@ -863,6 +863,32 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     /// Nonisolated for the same reason as `recordRemap`.
+    // MARK: fuzzy-match pairings (NOT downloads)
+
+    /// Title+artist matches between a stream and a file the owner imported.
+    /// Kept apart from the download index on purpose: that index decides what
+    /// "Delete download" may delete, and these files were never downloaded
+    /// (review PR #7: owner's own imports could be deleted).
+    private nonisolated static let fallbackKey = "amr.offlineFallbackMatch.v1"
+
+    nonisolated static func recordFallbackMatch(remoteID: String, localURL: URL) {
+        guard !remoteID.isEmpty else { return }
+        remapLock.lock()
+        defer { remapLock.unlock() }
+        var map = UserDefaults.standard.dictionary(forKey: fallbackKey) as? [String: String] ?? [:]
+        map[remoteID] = localURL.path
+        UserDefaults.standard.set(map, forKey: fallbackKey)
+    }
+
+    /// Playback only: the owner's own file previously matched to this stream.
+    nonisolated static func fallbackMatchURL(forRemoteID remoteID: String) -> URL? {
+        guard !remoteID.isEmpty else { return nil }
+        let map = UserDefaults.standard.dictionary(forKey: fallbackKey) as? [String: String] ?? [:]
+        guard let path = map[remoteID], !path.isEmpty,
+              FileManager.default.fileExists(atPath: path) else { return nil }
+        return URL(fileURLWithPath: path)
+    }
+
     nonisolated static func localURL(forRemoteID remoteID: String) -> URL? {
         guard !remoteID.isEmpty else { return nil }
         let map: [String: String]? = loadRemap()
