@@ -47,7 +47,7 @@
 	}
 	else
 	{
-		self.transitionView.shadow = self.popupBar.imageView.shadow.copy;
+		[self amrRunArtShadowOpening:YES];
 	}
 }
 
@@ -62,10 +62,7 @@
 	{
 		self.view.shadow = _originalShadow;
 	}
-	else
-	{
-		self.transitionView.shadow = _originalShadow;
-	}
+	// AMR: !supportsShadow keeps the art shadow started in beforeAnyAnimation.
 	
 	self.crossfadeView.cornerRadius = self.view.cornerRadius;
 }

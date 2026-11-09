@@ -9,6 +9,10 @@ re/objc-dump.txt
 .DS_Store
 build/
 
+# scratch: decoded video frames + working numbers for motion analysis. Large
+# and regenerable (scripts/motion-extract/extract.py), never committed.
+.amrtmp/
+
 # remote dev loop: build artifacts and logs, never committed
 ota/*.ipa
 ota/uploads/

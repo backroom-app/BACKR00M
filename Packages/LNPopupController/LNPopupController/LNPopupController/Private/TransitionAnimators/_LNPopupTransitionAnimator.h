@@ -68,6 +68,31 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic, readonly) LNPopupPresentationState targetState;
 
+/// AMR: the running flight's duration, and the art shadow that rides the moving art.
+@property (nonatomic, readonly) NSTimeInterval amrFlightDuration;
+- (void)amrRunArtShadowOpening:(BOOL)opening;
+/// AMR: full-bleed (tall cover) flight. What flies is Now Playing's whole background
+/// (blur + tall cover, screen-sized), inside the box UNDER the UI copy, scaled uniformly.
+@property (nonatomic, readonly) BOOL amrFullBleed;
+/// Full-bleed: the art's end frame in the box's (wrapper's) coordinates.
+@property (nonatomic, readonly) CGRect amrArtTarget;
 @end
+
+// Full-bleed: the static square thumbnail stays SQUARE on the screen-ratio piece, at its TOP
+// (where the cover is), centred horizontally.
+static inline CGRect AMRTopSquare(CGSize s)
+{
+	CGFloat side = MIN(s.width, s.height);
+	return CGRectMake((s.width - side) / 2, 0, side, side);
+}
+
+// Full-bleed: aspect-fill a `content`-sized source into a `box`, cropping only the BOTTOM (the tall
+// video's top must never be cut). The portal centres its content, so shift it down to the top.
+static inline CGAffineTransform AMRTopFill(CGSize content, CGSize box)
+{
+	CGFloat s = MAX(box.width / content.width, box.height / content.height);
+	CGFloat ty = (content.height * s - box.height) / 2;
+	return CGAffineTransformConcat(CGAffineTransformMakeScale(s, s), CGAffineTransformMakeTranslation(0, ty));
+}
 
 NS_ASSUME_NONNULL_END
