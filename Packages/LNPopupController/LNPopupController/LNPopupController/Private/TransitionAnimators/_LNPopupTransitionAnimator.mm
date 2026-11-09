@@ -22,6 +22,7 @@ static const void* _LNPopupOpenCloseTransitionViewKey = &_LNPopupOpenCloseTransi
 // Documents/amr-tx.log (pull with devicectl). Debug instrumentation only.
 static void AMRTxWrite(NSString* line)
 {
+#if DEBUG
 	NSString* dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
 	NSString* path = [dir stringByAppendingPathComponent:@"amr-tx.log"];
 	NSData* data = [[line stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding];
@@ -30,6 +31,7 @@ static void AMRTxWrite(NSString* line)
 	[h seekToEndOfFile];
 	[h writeData:data];
 	[h closeFile];
+#endif
 }
 
 static NSString* AMRTxRect(CGRect r)
@@ -625,6 +627,9 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 			});
 		});
 	}
+	// Per-frame flight log: Debug only (review PR #8: it did synchronous file I/O on
+	// the main thread every frame of every flight in Release, and never truncated).
+#if DEBUG
 	_amrTxLog = [_AMRTxLog new];
 	_amrTxLog.owner = self;
 	_amrTxLog.t0 = CACurrentMediaTime();
@@ -636,6 +641,7 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 	if(@available(iOS 15.0, *)) { _amrTxLog.link.preferredFrameRateRange = CAFrameRateRangeMake(60, 120, 120); }
 	[_amrTxLog.link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 	[_amrTxLog tick:_amrTxLog.link];
+#endif
 }
 
 - (CGRect)sourceFrame
