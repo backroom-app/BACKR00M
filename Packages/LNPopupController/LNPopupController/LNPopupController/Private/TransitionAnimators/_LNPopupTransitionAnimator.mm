@@ -374,11 +374,56 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 		
 		if(_wantsContentTransition)
 		{
-			[self.popupContentView.superview addSubview:_contentTransitionWrapperView];
+			if(_amrFullBleed)
+			{
+				// Full-bleed: the REAL Now Playing UI draws on top of the box for the whole flight
+				// (its sheet rides the box and clips to it). Real views draw plus-lighter natively,
+				// so the additive controls look the same in flight as after landing: no swap.
+				_contentTransitionWrapperView.tag = 0x414D52;   // keep-below marker for LNPopup's re-stacking
+				// LNPopup re-stacks these subviews during the flight (log: the box went back on top on
+				// frame 2), so pin the order where it can't be undone: the sheet's layer sorts above.
+				self.popupContentView.layer.zPosition = 1;
+				[self.popupContentView.superview insertSubview:_contentTransitionWrapperView belowSubview:self.popupContentView];
+				[_contentViewTransitionView amrSetHidesSource:NO];
+				_contentViewTransitionView.hidden = YES;
+			}
+			else
+			{
+				[self.popupContentView.superview addSubview:_contentTransitionWrapperView];
+			}
 		}
 		if(_transitionView != nil)
 		{
-			[self.popupContentView.window addSubview:_transitionView];
+			if(_amrFullBleed)
+			{
+				// Full-bleed: the background flies INSIDE the box, under the UI copy, so the
+				// title and controls are always on top. Frames are in the box's coordinates.
+				// It flies in the box, UNDER the real Now Playing sheet (a mirror inside the sheet,
+				// of the sheet's own content, drew nothing).
+				UIWindow* window = self.popupContentView.window;
+				CGRect artInWrapper = [_contentTransitionWrapperView convertRect:self.sourceFrame fromView:window];
+				CGRect targetInWindow = [_contentTransitionWrapperView.superview convertRect:self.targetContentFrame toView:window];
+				_amrArtTarget = CGRectOffset(self.targetFrame, -targetInWindow.origin.x, -targetInWindow.origin.y);
+				_transitionView.autoresizingMask = UIViewAutoresizingNone;
+				[_contentTransitionEffectView.contentView addSubview:_transitionView];
+				// The UI copy must never draw the background over the flying one.
+				[_transitionView amrSetHidesSourceInOtherPortals:YES];
+				_crossfadeView.autoresizingMask = UIViewAutoresizingNone;
+				_crossfadeView.frame = AMRTopSquare(artInWrapper.size);
+				_transitionView.frame = artInWrapper;
+			}
+			else if(amrCloseSprings)
+			{
+				// Close: the art rides the glass (its top spring) and adds its own move on the size spring.
+				CGRect artInWrapper = [_contentTransitionWrapperView convertRect:self.sourceFrame fromView:self.popupContentView.window];
+				_transitionView.autoresizingMask = UIViewAutoresizingNone;
+				[_contentTransitionWrapperView addSubview:_transitionView];
+				_transitionView.frame = artInWrapper;
+			}
+			else
+			{
+				[self.popupContentView.window addSubview:_transitionView];
+			}
 		}
 		[self performBeforeAdditionalAnimations];
 	}];
