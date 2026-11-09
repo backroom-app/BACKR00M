@@ -351,7 +351,9 @@ final class ModuleRegistry: ObservableObject {
             return cached
         }
         let info = installed.first { $0.moduleID == moduleID }
-        let quality = info?.settings.first { $0.key == "quality" }?.defaultValue
+        // The user's pick wins; the module's declared default otherwise.
+        let quality = ModuleEngine.settingValue(moduleID: moduleID, key: "quality")
+            ?? info?.settings.first { $0.key == "quality" }?.defaultValue
         let result = try await engine.streamURL(moduleID: moduleID, trackID: trackID,
                                                 quality: quality)
         if let bitrate = result.bitrate {
