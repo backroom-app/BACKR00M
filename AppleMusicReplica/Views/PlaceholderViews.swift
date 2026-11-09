@@ -15,6 +15,82 @@ import SwiftUI
 // populated from audio files the user drags into the app's own folder in the
 // Files app (On My iPhone → Music), parsed from their real tags. Tap a tile
 // to play the album.
+// Carries the scroll-driven toolbar fade for the Library tab.
+//
+// Why an object instead of `@State var headerHidden` on LibraryView: a
+// `@State` read inside `LibraryView.body` puts the whole body in the
+// invalidation graph of the fade. Every flip (drag past the 4pt trigger and
+// back) then re-evaluated `ForEach(library.recentAlbums)` and rebuilt every
+// visible albumCell — a main-thread hitch right when the user is dragging.
+// Nothing in the grid depends on the fade, so only the two toolbar items
+// observe this object and only they re-render.
+//
+// `withAnimation` lives in `setHidden` so the transaction is created once,
+// where the change originates, and the observing items inherit it.
+//
+// Main-actor only: every read and write happens from SwiftUI's main-thread
+// body evaluation and scroll action, so `@unchecked Sendable` is sound for
+// the same reason it is on `PopupBarMinimizationWatch` (ContentView.swift).
+final class LibraryChromeState: ObservableObject, @unchecked Sendable {
+    /// ONE instance for the app, not a `@StateObject` owned by LibraryView.
+    ///
+    /// This is the difference between a fade and a stutter. `@StateObject`
+    /// makes its OWNER subscribe to `objectWillChange`, so every chrome flip
+    /// re-evaluated `LibraryView.body` — re-running `ForEach(recentAlbums)`
+    /// and rebuilding every visible album cell. Measured on device: exactly
+    /// one body eval + ~8 cell evals per threshold crossing, 500-1200ms of
+    /// main-thread stall each, in both directions (scroll down past the top,
+    /// scroll back up to it). Only the two toolbar items may observe this.
+    ///
+    /// A plain `let` to a shared instance gives the view stable identity
+    /// without putting it in the invalidation graph.
+    static let shared = LibraryChromeState()
+
+    @Published private(set) var hidden = false
+
+    func setHidden(_ newValue: Bool, duration: Double) {
+        guard newValue != hidden else { return }
+        withAnimation(.easeOut(duration: duration)) { hidden = newValue }
+    }
+}
+
+/// Leading "Library" title. Isolated so the fade observation stops here
+/// instead of reaching LibraryView.body.
+private struct LibraryTitleItem: View {
+    @ObservedObject var chrome: LibraryChromeState
+    let fadeSeconds: Double
+
+    var body: some View {
+        Text("Library")
+            .font(.system(size: 34, weight: .bold))
+            .foregroundStyle(.white)
+            .fixedSize()
+            .opacity(chrome.hidden ? 0 : 1)
+            // Not strictly needed now that setHidden opens the transaction,
+            // but harmless and keeps the fade correct if the value ever
+            // arrives from a non-animated path.
+            .animation(.easeOut(duration: fadeSeconds), value: chrome.hidden)
+    }
+}
+
+/// Trailing ellipsis. Same isolation as the title.
+private struct LibraryTrailingItem: View {
+    @ObservedObject var chrome: LibraryChromeState
+    let fadeSeconds: Double
+    let openSettings: () -> Void
+
+    var body: some View {
+        Button {
+            openSettings()
+        } label: {
+            Image(systemName: "ellipsis")
+        }
+        .circularEllipsisChrome()
+        .opacity(chrome.hidden ? 0 : 1)
+        .animation(.easeOut(duration: fadeSeconds), value: chrome.hidden)
+    }
+}
+
 struct LibraryView: View {
     // Music-style chrome: big leading "Library" + trailing buttons as plain
     // toolbar items; fixed-length fade fired by scroll start.
@@ -24,49 +100,19 @@ struct LibraryView: View {
     // a slow drag can't stretch it). Fast-attack easeOut so the fade reads
     // immediately (easeInOut's slow attack reads as holding then flipping).
     // Opacity-only, all elements share one curve. Layout never changes.
-    @State private var headerHidden = false
-    @State private var barHidden = false
+    //
+    // This lives on `chrome`, NOT in `@State` here. It used to be
+    // `@State var headerHidden`, read inside this body — so every scroll
+    // flip (drag past the 4pt trigger, drag back) re-evaluated the whole
+    // LibraryView body, which re-ran `ForEach(library.recentAlbums)` and
+    // rebuilt every visible albumCell. That is the mid-scroll hitch the
+    // toolbar show/hide caused: the hitches tracked the flip, not the
+    // scroll. Only the two toolbar items observe `chrome`, so the grid is
+    // now out of the invalidation graph entirely.
+    /// NOT `@StateObject`: see `LibraryChromeState.shared`. A `@StateObject`
+    /// here subscribes LibraryView to every fade flip, which is the stall.
+    private let chrome = LibraryChromeState.shared
     @State private var albumPendingDeletion: LocalAlbum?
-    /// Mirror of LocalAlbumView's signal: delete confirmed but no file
-    /// moved (see its comment). Needs its own state here, not the item
-    /// binding (which nils on confirm and would swallow the follow-up).
-    @State private var deleteNothingFound = false
-    /// Bool gate over the pending album (SwiftUI has no
-    /// `alert(_:item:actions:message:)` — the item overload takes no
-    /// message, and the message is what matches the clear-archive wording).
-    private var albumDeletePresented: Binding<Bool> {
-        Binding(
-            get: { albumPendingDeletion != nil },
-            set: { if !$0 { albumPendingDeletion = nil } }
-        )
-    }
-
-    private func deleteAlbumActions(for album: LocalAlbum) -> some View {
-        Group {
-            Button("Move to Archive", role: .destructive) {
-                // Same ordering as the album-view delete: database rows go
-                // first (instant hide), forced scan reconciles after. Same
-                // no-op signal when nothing moved.
-                let moved = LibraryScanner.archiveAlbum(tracks: album.tracks)
-                if moved.isEmpty {
-                    deleteNothingFound = true
-                    return
-                }
-                DatabaseStore.deleteFromDatabase(itemIDs: Set(moved.map(\.id)))
-                Task { await library.refresh(forceScan: true) }
-            }
-            Button("Cancel", role: .cancel) {}
-        }
-    }
-
-    private func deleteAlbumMessage(for album: LocalAlbum) -> Text {
-        let n = album.tracks.filter {
-            if case .localFile(let url) = $0.source,
-               FileManager.default.fileExists(atPath: url.path) { return true }
-            return false
-        }.count
-        return Text("Moves all \(n) downloaded audio file(s) from “\(album.title)” to Archive. They stay there until the archive is cleared.")
-    }
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
     @StateObject private var library = MediaLibrary.shared
@@ -534,74 +580,114 @@ struct RadioView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var goToAlbum: LocalAlbum?
     @State private var showGoToAlbum = false
-    /// iOS 27 toolbar background fade, shared by all four pages (only the
-    /// visible page scrolls, so one state is enough). Set from each page's
-    /// ScrollView geometry; animated so the edge effect cross-fades.
-    @State private var toolbarScrolledDown = false
+    /// Toolbar fade, shared by all four pages (only the visible page
+    /// scrolls). Lives on StatsChromeState so only the toolbar re-renders.
+    /// Observed here only so the system pill's glass can hide with the fade
+    /// (toolbar items alone can't reach it). Stats is light enough for this.
+    @ObservedObject private var chrome = StatsChromeState.shared
     private func setToolbarScrolled(_ down: Bool) {
-        if down != toolbarScrolledDown {
-            withAnimation(.easeOut(duration: 0.15)) { toolbarScrolledDown = down }
-        }
+        StatsChromeState.shared.setHidden(down)
     }
     @ObservedObject private var mod = ModSettings.shared
-    /// Stats bar background. The paged TabView kills the scroll-edge effect
-    /// the other tabs use, so this page draws the bar's OWN standard blur
-    /// instead (visible at top, fading out on scroll, hidden outright by the
-    /// setting) — same behavior, different layer.
-    private var statsBarVisibility: Visibility {
-        (mod.hideToolbarBackground || toolbarScrolledDown) ? .hidden : .visible
-    }
-    /// Per-page toolbar chrome. The outer paged TabView breaks the
-    /// scroll-edge effect (it keys off the horizontal pager, so an outer bar
-    /// never draws glass and reads solid black) — so each page owns its bar:
-    /// title + trailing buttons + the same hidden/fade treatment the other
-    /// tabs get, driven by that page's own vertical ScrollView.
-    private func statsPage<Page: View>(title: String,
-                                       summary: PlayHistoryStore.StatsSummary,
-                                       @ViewBuilder page: () -> Page) -> some View {
-        page()
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text(title)
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.white)
-                        .fixedSize()
-                }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .topBarTrailing) {
-                    statsTrailingButtons(summary)
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
-            .toolbarBackgroundVisibility(statsBarVisibility, for: .navigationBar)
-            .usesToolbarBackgroundSetting(hideScrollBlur: true)
+    /// Horizontal page swipe: the page follows the finger, then slides out
+    /// and the neighbour slides in. Only clearly horizontal drags count, so
+    /// vertical scrolling is untouched.
+    @State private var dragX: CGFloat = 0
+    @State private var pageWidth: CGFloat = 390
+    @State private var swipeIsHorizontal: Bool?
+
+    @State private var armed = false
+    private let armHaptic = UIImpactFeedbackGenerator(style: .rigid)
+
+    /// Publishes the drag to the title (fraction of a page) and its neighbour.
+    private func syncTitle() {
+        let swipe = StatsSwipeState.shared
+        swipe.neighborTitle = neighborPage.map(title(of:))
+        swipe.progress = pageWidth > 0 ? max(-1, min(1, dragX / pageWidth)) : 0
     }
 
-    private func statsTrailingButtons(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        // TWO separate glass circles (owner: share disconnected
-        // from the 3-dots reads better than one fused pill).
-        HStack(spacing: 8) {
-            Button {
-                exportStatsCard(summary)
-            } label: {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
+    private func swipeChanged(_ dx: CGFloat) {
+        if swipeIsHorizontal == nil { swipeIsHorizontal = true; armHaptic.prepare() }
+        let pages = Page.allCases
+        let index = pages.firstIndex(of: page) ?? 0
+        let canMove = dx < 0 ? index < pages.count - 1 : index > 0
+        // Edge pages resist (rubber band) instead of moving freely.
+        dragX = canMove ? dx : dx / 4
+        // Now Playing's skip semantics: the haptic marks the point where
+        // letting go commits; backing off below 60% disarms.
+        let armAt = pageWidth / 4
+        if canMove, !armed, abs(dx) >= armAt {
+            armed = true
+            armHaptic.impactOccurred()
+        } else if armed, abs(dx) < armAt * 0.6 {
+            armed = false
+        }
+        syncTitle()
+    }
+
+    private func swipeEnded() {
+        defer { swipeIsHorizontal = nil; armed = false }
+        let pages = Page.allCases
+        let index = pages.firstIndex(of: page) ?? 0
+        let target = armed ? index + (dragX < 0 ? 1 : -1) : index
+        guard target != index, pages.indices.contains(target) else {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                dragX = 0
+                StatsSwipeState.shared.progress = 0
             }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .circle)
-            Button { showSettings = true } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
+            return
+        }
+        let direction: CGFloat = target > index ? -1 : 1
+        // Slide until the neighbour sits exactly in place, then make it the
+        // page — no second slide-in.
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.9)) {
+            dragX = direction * pageWidth
+            StatsSwipeState.shared.progress = direction
+        } completion: {
+            var instant = Transaction(); instant.disablesAnimations = true
+            withTransaction(instant) {
+                page = pages[target]
+                dragX = 0
+                StatsSwipeState.shared.progress = 0
+                StatsSwipeState.shared.neighborTitle = nil
             }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .circle)
+            StatsChromeState.shared.setHidden(false) // new page opens at its top
+        }
+    }
+
+    /// The page beside the current one in the drag's direction, if any.
+    private var neighborPage: Page? {
+        guard dragX != 0 else { return nil }
+        let pages = Page.allCases
+        let index = (pages.firstIndex(of: page) ?? 0) + (dragX < 0 ? 1 : -1)
+        return pages.indices.contains(index) ? pages[index] : nil
+    }
+
+    private func title(of page: Page) -> String {
+        switch page {
+        case .overview: "Stats"
+        case .artists: "Artists"
+        case .albums: "Albums"
+        case .songs: "Songs"
+        }
+    }
+
+    @ViewBuilder
+    private func currentPage(_ summary: PlayHistoryStore.StatsSummary, _ page: Page) -> some View {
+        switch page {
+        case .overview: overviewPage(summary)
+        case .artists: artistsPage(summary)
+        case .albums: albumsPage(summary)
+        case .songs: songsPage(summary)
+        }
+    }
+
+    private var pageTitle: String {
+        switch page {
+        case .overview: "Stats"
+        case .artists: "Artists"
+        case .albums: "Albums"
+        case .songs: "Songs"
         }
     }
 
@@ -2492,5 +2578,41 @@ struct FavoritesView: View {
     private func playAt(_ index: Int) {
         guard items.indices.contains(index) else { return }
         Task { try? await player.play(items[index], queue: items) }
+    }
+}
+
+
+/// Horizontal-only page swipe as a real UIKit pan (Now Playing's skip swipe
+/// works the same way). It begins only when the drag is clearly horizontal,
+/// and `cancelsTouchesInView` then cancels the touch in whatever row the
+/// finger started on, so a swipe never ends as a tap. Vertical drags fail it
+/// immediately and the scroll view scrolls as usual.
+private struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
+    let onChanged: (CGFloat) -> Void
+    let onEnded: () -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.cancelsTouchesInView = true
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
+        switch pan.state {
+        case .began, .changed: onChanged(pan.translation(in: pan.view).x)
+        case .ended, .cancelled, .failed: onEnded()
+        default: break
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            guard let pan = gesture as? UIPanGestureRecognizer else { return true }
+            let v = pan.velocity(in: pan.view)
+            return abs(v.x) > abs(v.y) * 1.3
+        }
     }
 }

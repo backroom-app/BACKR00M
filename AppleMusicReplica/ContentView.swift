@@ -784,6 +784,14 @@ private final class PopupBarMinimizationWatch: ObservableObject, @unchecked Send
             self.timer?.invalidate()
             self.bar = bar
             self.check(bar)
+            // Immediate: the bar calls back the moment its minimized trait
+            // flips, inside the system's own layout pass. The poll below
+            // stays only as a fallback — on its own it collapsed the skip
+            // button ~0.15s late, so the title faded out (no room) and back
+            // in (the blink).
+            bar.registerForTraitChanges([LNPopupBar.EnvironmentTrait.self]) { [weak self] (bar: LNPopupBar, _: UITraitCollection) in
+                self?.check(bar)
+            }
             let timer = Timer(timeInterval: 0.15, repeats: true) { [weak self, weak bar] _ in
                 MainActor.assumeIsolated {
                     guard let self, let bar else { return }
