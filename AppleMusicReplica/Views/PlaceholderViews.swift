@@ -15,6 +15,82 @@ import SwiftUI
 // populated from audio files the user drags into the app's own folder in the
 // Files app (On My iPhone → Music), parsed from their real tags. Tap a tile
 // to play the album.
+// Carries the scroll-driven toolbar fade for the Library tab.
+//
+// Why an object instead of `@State var headerHidden` on LibraryView: a
+// `@State` read inside `LibraryView.body` puts the whole body in the
+// invalidation graph of the fade. Every flip (drag past the 4pt trigger and
+// back) then re-evaluated `ForEach(library.recentAlbums)` and rebuilt every
+// visible albumCell — a main-thread hitch right when the user is dragging.
+// Nothing in the grid depends on the fade, so only the two toolbar items
+// observe this object and only they re-render.
+//
+// `withAnimation` lives in `setHidden` so the transaction is created once,
+// where the change originates, and the observing items inherit it.
+//
+// Main-actor only: every read and write happens from SwiftUI's main-thread
+// body evaluation and scroll action, so `@unchecked Sendable` is sound for
+// the same reason it is on `PopupBarMinimizationWatch` (ContentView.swift).
+final class LibraryChromeState: ObservableObject, @unchecked Sendable {
+    /// ONE instance for the app, not a `@StateObject` owned by LibraryView.
+    ///
+    /// This is the difference between a fade and a stutter. `@StateObject`
+    /// makes its OWNER subscribe to `objectWillChange`, so every chrome flip
+    /// re-evaluated `LibraryView.body` — re-running `ForEach(recentAlbums)`
+    /// and rebuilding every visible album cell. Measured on device: exactly
+    /// one body eval + ~8 cell evals per threshold crossing, 500-1200ms of
+    /// main-thread stall each, in both directions (scroll down past the top,
+    /// scroll back up to it). Only the two toolbar items may observe this.
+    ///
+    /// A plain `let` to a shared instance gives the view stable identity
+    /// without putting it in the invalidation graph.
+    static let shared = LibraryChromeState()
+
+    @Published private(set) var hidden = false
+
+    func setHidden(_ newValue: Bool, duration: Double) {
+        guard newValue != hidden else { return }
+        withAnimation(.easeOut(duration: duration)) { hidden = newValue }
+    }
+}
+
+/// Leading "Library" title. Isolated so the fade observation stops here
+/// instead of reaching LibraryView.body.
+private struct LibraryTitleItem: View {
+    @ObservedObject var chrome: LibraryChromeState
+    let fadeSeconds: Double
+
+    var body: some View {
+        Text("Library")
+            .font(.system(size: 34, weight: .bold))
+            .foregroundStyle(.white)
+            .fixedSize()
+            .opacity(chrome.hidden ? 0 : 1)
+            // Not strictly needed now that setHidden opens the transaction,
+            // but harmless and keeps the fade correct if the value ever
+            // arrives from a non-animated path.
+            .animation(.easeOut(duration: fadeSeconds), value: chrome.hidden)
+    }
+}
+
+/// Trailing ellipsis. Same isolation as the title.
+private struct LibraryTrailingItem: View {
+    @ObservedObject var chrome: LibraryChromeState
+    let fadeSeconds: Double
+    let openSettings: () -> Void
+
+    var body: some View {
+        Button {
+            openSettings()
+        } label: {
+            Image(systemName: "ellipsis")
+        }
+        .circularEllipsisChrome()
+        .opacity(chrome.hidden ? 0 : 1)
+        .animation(.easeOut(duration: fadeSeconds), value: chrome.hidden)
+    }
+}
+
 struct LibraryView: View {
     // Music-style chrome: big leading "Library" + trailing buttons as plain
     // toolbar items; fixed-length fade fired by scroll start.
@@ -24,49 +100,19 @@ struct LibraryView: View {
     // a slow drag can't stretch it). Fast-attack easeOut so the fade reads
     // immediately (easeInOut's slow attack reads as holding then flipping).
     // Opacity-only, all elements share one curve. Layout never changes.
-    @State private var headerHidden = false
-    @State private var barHidden = false
+    //
+    // This lives on `chrome`, NOT in `@State` here. It used to be
+    // `@State var headerHidden`, read inside this body — so every scroll
+    // flip (drag past the 4pt trigger, drag back) re-evaluated the whole
+    // LibraryView body, which re-ran `ForEach(library.recentAlbums)` and
+    // rebuilt every visible albumCell. That is the mid-scroll hitch the
+    // toolbar show/hide caused: the hitches tracked the flip, not the
+    // scroll. Only the two toolbar items observe `chrome`, so the grid is
+    // now out of the invalidation graph entirely.
+    /// NOT `@StateObject`: see `LibraryChromeState.shared`. A `@StateObject`
+    /// here subscribes LibraryView to every fade flip, which is the stall.
+    private let chrome = LibraryChromeState.shared
     @State private var albumPendingDeletion: LocalAlbum?
-    /// Mirror of LocalAlbumView's signal: delete confirmed but no file
-    /// moved (see its comment). Needs its own state here, not the item
-    /// binding (which nils on confirm and would swallow the follow-up).
-    @State private var deleteNothingFound = false
-    /// Bool gate over the pending album (SwiftUI has no
-    /// `alert(_:item:actions:message:)` — the item overload takes no
-    /// message, and the message is what matches the clear-archive wording).
-    private var albumDeletePresented: Binding<Bool> {
-        Binding(
-            get: { albumPendingDeletion != nil },
-            set: { if !$0 { albumPendingDeletion = nil } }
-        )
-    }
-
-    private func deleteAlbumActions(for album: LocalAlbum) -> some View {
-        Group {
-            Button("Move to Archive", role: .destructive) {
-                // Same ordering as the album-view delete: database rows go
-                // first (instant hide), forced scan reconciles after. Same
-                // no-op signal when nothing moved.
-                let moved = LibraryScanner.archiveAlbum(tracks: album.tracks)
-                if moved.isEmpty {
-                    deleteNothingFound = true
-                    return
-                }
-                DatabaseStore.deleteFromDatabase(itemIDs: Set(moved.map(\.id)))
-                Task { await library.refresh(forceScan: true) }
-            }
-            Button("Cancel", role: .cancel) {}
-        }
-    }
-
-    private func deleteAlbumMessage(for album: LocalAlbum) -> Text {
-        let n = album.tracks.filter {
-            if case .localFile(let url) = $0.source,
-               FileManager.default.fileExists(atPath: url.path) { return true }
-            return false
-        }.count
-        return Text("Moves all \(n) downloaded audio file(s) from “\(album.title)” to Archive. They stay there until the archive is cleared.")
-    }
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
     @StateObject private var library = MediaLibrary.shared
@@ -76,10 +122,13 @@ struct LibraryView: View {
     // play next / play last / shuffle / playlist / share), so the view needs
     // the live player and the same deferred playlist-add sheet SearchView
     // uses.
-    @ObservedObject private var player = MusicBackend.shared.player
-    /// Re-renders grid cells as download jobs progress (the progress
-    /// slider) and finish (the red done mark).
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
+    /// NOT observed: the Library body reads neither the player's published
+    /// state nor the download jobs — the cells observe what they draw
+    /// themselves (AlbumDownloadIcon). Observing them here rebuilt the whole
+    /// grid and every tile on each playback/download change, which is exactly
+    /// the scroll hitch that made the Library feel heavy.
+    private let player = MusicBackend.shared.player
+    private let downloader = OfflineDownloadManager.shared
     @State private var pendingAdd: PendingPlaylistAdd?
     /// REAL grid content width, measured on the LazyVGrid itself. UIScreen
     /// width is not it: landscape safe-area insets (~47pt/side) shrink the
@@ -94,7 +143,7 @@ struct LibraryView: View {
     @Namespace private var zoomNS
 
     var body: some View {
-        NavigationStack {
+        return NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
                     navRows
@@ -126,7 +175,13 @@ struct LibraryView: View {
             // system default background (separate circles, fading with content).
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .usesToolbarBackgroundSetting(scrolledDown: headerHidden, hideScrollBlur: true)   // layer 2: the shared glass
+            // Constant, NOT `scrolledDown: headerHidden`: with hideScrollBlur
+            // already true the first branch wins either way, so passing the
+            // scroll state only changed the modifier's stored value — which
+            // made SwiftUI tear down and re-apply toolbarBackgroundVisibility
+            // and the scroll-edge effect on every hide/show flip. That was
+            // one of the two chrome animations landing in the same frame.
+            .usesToolbarBackgroundSetting(hideScrollBlur: true)   // layer 2: the shared glass
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
             } action: { _, offset in
@@ -135,43 +190,27 @@ struct LibraryView: View {
                 // carry their own explicit animation, and this transaction
                 // is what cross-fades the iOS 27 edge effect instead of
                 // popping it.
-                if hidden != headerHidden {
-                    withAnimation(.easeOut(duration: fadeSeconds)) { headerHidden = hidden }
-                }
-            }
-            .onChange(of: headerHidden) { _, hidden in
-                if hidden {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + fadeSeconds) {
-                        if headerHidden { barHidden = true }
-                    }
-                } else {
-                    barHidden = false
-                }
+                //
+                // Assigning through the object invalidates only the two
+                // toolbar item subviews that OBSERVE it. This body holds a
+                // plain `let` reference, not a `@StateObject`: a `@StateObject`
+                // owner is itself subscribed to `objectWillChange`, so every
+                // fade flip re-ran this body and rebuilt all the album cells
+                // (measured: one body eval + ~8 cell evals per threshold
+                // crossing, 500-1200ms of main-thread stall in each
+                // direction — the top-of-Library scroll lag).
+                chrome.setHidden(hidden, duration: fadeSeconds)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Text("Library")
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.white)
-                        .fixedSize()
-                        .opacity(headerHidden ? 0 : 1)
-                        .animation(
-                            .easeOut(duration: fadeSeconds),
-                            value: headerHidden
-                        )
+                    LibraryTitleItem(chrome: chrome, fadeSeconds: fadeSeconds)
                 }
                 // Title keeps its own hidden background (unchanged).
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showSettings = true } label: {
-                        Image(systemName: "ellipsis")
+                    LibraryTrailingItem(chrome: chrome, fadeSeconds: fadeSeconds) {
+                        showSettings = true
                     }
-                    .circularEllipsisChrome()
-                    .opacity(headerHidden ? 0 : 1)
-                    .animation(
-                        .easeOut(duration: fadeSeconds),
-                        value: headerHidden
-                    )
                 }
                 // The ellipsis draws its own circular glass (see
                 // ToolbarChrome.swift), so the system shared background —
@@ -182,22 +221,7 @@ struct LibraryView: View {
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
             }
-            // Same shape as the clear-archive confirmation: "Are you sure?"
-            // + what moves where + destructive confirm + cancel. Actions and
-            // message live in helpers below: inline closures here pushed the
-            // body past the solver limit (46:25).
-            .alert("Are you sure?", isPresented: albumDeletePresented,
-                   actions: {
-                       if let album = albumPendingDeletion { deleteAlbumActions(for: album) }
-                   },
-                   message: {
-                       if let album = albumPendingDeletion { deleteAlbumMessage(for: album) }
-                   })
-            .alert("Nothing to delete", isPresented: $deleteNothingFound) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("No audio files for this album are on this device — there is nothing to move to Archive.")
-            }
+            .albumDeleteAlerts($albumPendingDeletion)
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
             }
@@ -305,9 +329,9 @@ struct LibraryView: View {
                     .tracking(0) // box 466x48 = 155.33x16
                     .foregroundStyle(.white)
                 Spacer()
-                if library.isScanning {
-                    ProgressView().controlSize(.small)
-                }
+                // No scan spinner: the library is already on screen from the
+                // cached snapshot, so a progress control in the header only
+                // announced work nobody asked to watch (Apple shows none).
             }
             .padding(.top, 25.0)
             .padding(.horizontal, 20.0)
@@ -330,7 +354,8 @@ struct LibraryView: View {
                         // is squared so the art's top corners read square.
                         .contentShape(.contextMenuPreview, Rectangle())
                         .contextMenu {
-                            albumMenu(album)
+                            LocalAlbumMenu(album: album, onAddToPlaylist: presentAddToPlaylist,
+                                           onDelete: { albumPendingDeletion = $0 })
                         }
                         .plainMenuTint()
                     }
@@ -386,120 +411,11 @@ struct LibraryView: View {
     }
 
     private func albumCell(_ album: LocalAlbum) -> some View {
-        // 4 columns: covers only. 2/3 columns: names scaled proportionately
-        // to the cell (baseline 13pt at the old 169pt tile).
-        let cell = albumCellWidth
-        // 4-column portrait tiles (~78pt) keep mini names now: hide them
-        // only below 70pt. Tight tiles also get tighter gaps.
-        let showLabels = cell >= 70
-        let tight = cell < 100
-        // Labels shrink with the tile but not without limit: a 3-column tile
-        // keeps ~9.8pt names instead of the raw ratio's 8.4pt.
-        let labelScale = max(0.75, cell / 169.0)
-        return VStack(alignment: .leading, spacing: tight ? 4 : 0) {
-            // Grid tile: Apple's traced corner is +1pt rounder than the
-            // proportional ratio at 169pt (measured 19px vs our 16px on the
-            // top-left arc; user: "blue corner radius +1, peaks out behind pink").
-            ArtworkView(url: album.artworkURL, size: cell, cornerRadius: cell * 0.04 + 1)
-            // Album name/artist VStack in an HStack with the trailing
-            // download icon (Library is where download lives — not the
-            // album screen). Three states live in AlbumDownloadIcon.
-            if showLabels {
-                HStack(alignment: .top, spacing: 6) {
-                    if let progress = meanDownloadProgress(for: album.tracks) {
-                        // Downloading: a progress slider stands in for the
-                        // names until the tracks land (then names + the red
-                        // done mark return). Names never truncate — they wrap
-                        // as far down as they need.
-                        Slider(value: .constant(progress), in: 0...1)
-                            .tint(Palette.pillIcon)
-                            .disabled(true)
-                    } else {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(album.title)
-                                .font(.system(size: 13 * labelScale, weight: .medium))
-                                .foregroundStyle(.white)
-                            Text(album.artistName)
-                                .font(.system(size: 13 * labelScale))
-                                .foregroundStyle(Palette.gridSubtitle)
-                                .padding(.top, 2)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    AlbumDownloadIcon(tracks: album.tracks, label: album.title)
-                }
-                .padding(.top, tight ? 0 : 7)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, tight ? 10 : 18)
+        // 4-column portrait tiles (~78pt) keep mini names; hide only below 70pt.
+        LibraryAlbumCell(album: album, width: albumCellWidth, showLabels: albumCellWidth >= 70)
     }
 
     // MARK: - Album cell context menu (long-press)
-
-    /// Apple's library-album long-press menu: Play / Play Next / Play Last /
-    /// Shuffle on the album's tracks in order, then Add to Playlist… and
-    /// Share. Play Next/Last run through PlaybackCoordinator's queue
-    /// insertion (playNext inserts after the playing track, playLast
-    /// appends); both fall back to starting the album when nothing plays.
-    private func albumMenu(_ album: LocalAlbum) -> some View {
-        Group {
-            Button {
-                start(album.tracks, shuffled: false)
-            } label: {
-                Label("Play", systemImage: "play.fill")
-            }
-            Button {
-                player.playNext(album.tracks)
-            } label: {
-                Label("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward")
-            }
-            Button {
-                start(album.tracks, shuffled: true)
-            } label: {
-                Label("Shuffle", systemImage: "shuffle")
-            }
-            Divider()
-            Button {
-                presentAddToPlaylist(album.tracks)
-            } label: {
-                Label("Add to Playlist…", systemImage: "text.badge.plus")
-            }
-            Button {
-                Task {
-                    await OfflineDownloadManager.shared.downloadBatch(album.tracks, label: album.title)
-                }
-            } label: {
-                Label("Download Offline", systemImage: "arrow.down.circle")
-            }
-            Button {
-                // No vendor link exists for a local album — share a text card
-                // with the FULL numbered tracklist in canonical play order
-                // (owner request: title line alone wasn't enough).
-                let ordered = AlbumPresentation.canonicalOrder(album.tracks)
-                let list = ordered.enumerated()
-                    .map { "\($0.offset + 1). \($0.element.title)" }
-                    .joined(separator: "\n")
-                ShareKit.present(["\(album.title) — \(album.artistName)\n\n\(list)"])
-            } label: {
-                Label("Share Album", systemImage: "square.and.arrow.up")
-            }
-            // Bottom of the menu, past a divider (mirrors the album view's
-            // header 3-dot menu): moves this album's local files to Archive.
-            // Streaming-only albums get no entry.
-            if LibraryScanner.albumHasLocalFiles(album.tracks) {
-                Divider()
-                Button(role: .destructive) {
-                    albumPendingDeletion = album
-                } label: {
-                    // Destructive stays system red (explicit beats the
-                    // monochrome menu tint; role alone whitens).
-                    Label("Delete Album", systemImage: "trash")
-                        .foregroundStyle(.red)
-                }
-            }
-        }
-    }
 
     /// Play (or shuffle-play) an album's tracks in order — same semantics as
     /// the album view's own start (shuffle reorders the queue, then a random
@@ -534,6 +450,111 @@ struct HomeView: View {
     }
 }
 
+/// Stats toolbar fade state — same pattern as `LibraryChromeState`: a shared
+/// object only the toolbar observes (a parent @State doesn't reliably reach
+/// toolbar content, which is why the fade never ran).
+final class StatsChromeState: ObservableObject, @unchecked Sendable {
+    static let shared = StatsChromeState()
+    @Published private(set) var hidden = false
+    func setHidden(_ newValue: Bool) {
+        guard newValue != hidden else { return }
+        withAnimation(.easeOut(duration: 0.15)) { hidden = newValue }
+    }
+}
+
+/// Title swipe, Now Playing style: the current title rides the finger and
+/// the incoming one follows beside it. Observed only by the title item, so a
+/// drag never re-renders the toolbar.
+final class StatsSwipeState: ObservableObject, @unchecked Sendable {
+    static let shared = StatsSwipeState()
+    /// -1...1: fraction of a full page swipe (negative = toward next).
+    @Published var progress: CGFloat = 0
+    @Published var neighborTitle: String?
+    /// Screen width, so titles travel edge to edge like the pages do.
+    var pageWidth: CGFloat = 390
+}
+
+/// Stats toolbar items, built exactly like Library's: each item is a small
+/// VIEW that observes the fade state itself (a ToolbarContent observing it
+/// never re-rendered the items, so nothing faded).
+private struct StatsTitleItem: View {
+    @ObservedObject var swipe = StatsSwipeState.shared
+    let title: String
+    let hidden: Bool
+    /// The title's own screen x, so the edge fades sit on the screen edges.
+    @State private var originX: CGFloat = 16
+    private static let edgeFade: CGFloat = 28
+
+    var body: some View {
+        // Travel = from here to the right screen edge: the incoming title
+        // enters from the edge (under the toolbar glass), not mid-screen.
+        let travel = swipe.pageWidth - originX
+        let x = swipe.progress * travel
+        ZStack(alignment: .leading) {
+            titleText(title).offset(x: x)
+            if let neighbor = swipe.neighborTitle, swipe.progress != 0 {
+                titleText(neighbor).offset(x: x + (swipe.progress < 0 ? travel : -travel))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Soft fades at BOTH screen edges (Now Playing's text window), drawn
+        // in screen space so text never hard-cuts at the item's bounds.
+        .mask(alignment: .leading) {
+            HStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: Self.edgeFade)
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: Self.edgeFade)
+            }
+            .frame(width: swipe.pageWidth)
+            .offset(x: -originX)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { originX = $0 }
+        .transaction(value: title) { $0.animation = nil } // page switch: instant
+        .opacity(hidden ? 0 : 1)
+        .animation(.easeOut(duration: 0.15), value: hidden)
+    }
+
+    private func titleText(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 34, weight: .bold))
+            .foregroundStyle(.white)
+            .fixedSize()
+    }
+}
+
+/// System toolbar items (iOS groups share + more into its own pill with its
+/// own spacing). `hidden` comes from RadioView, which observes the chrome, so
+/// the pill's glass hides together with the icons.
+private struct StatsToolbar: ToolbarContent {
+    let title: String
+    let hidden: Bool
+    let share: () -> Void
+    let openSettings: () -> Void
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            StatsTitleItem(title: title, hidden: hidden)
+        }
+        .sharedBackgroundVisibility(.hidden)
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            // Plain symbols: iOS sizes and spaces them itself (custom label
+            // views threw the pill's padding off).
+            Button(action: share) { Image(systemName: "square.and.arrow.up").foregroundStyle(.white) }
+                .accessibilityLabel("Share Stats")
+                .tint(.white)
+                .opacity(hidden ? 0 : 1)
+            Button(action: openSettings) { Image(systemName: "ellipsis").foregroundStyle(.white) }
+                .accessibilityLabel("Settings")
+                .tint(.white)
+                .opacity(hidden ? 0 : 1)
+        }
+        .sharedBackgroundVisibility(hidden ? .hidden : .visible)
+        // Tab tint is red; these stay white.
+    }
+}
+
 struct RadioView: View {
     @State private var showSettings = false
     @ObservedObject private var history = PlayHistoryStore.shared
@@ -559,74 +580,114 @@ struct RadioView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var goToAlbum: LocalAlbum?
     @State private var showGoToAlbum = false
-    /// iOS 27 toolbar background fade, shared by all four pages (only the
-    /// visible page scrolls, so one state is enough). Set from each page's
-    /// ScrollView geometry; animated so the edge effect cross-fades.
-    @State private var toolbarScrolledDown = false
+    /// Toolbar fade, shared by all four pages (only the visible page
+    /// scrolls). Lives on StatsChromeState so only the toolbar re-renders.
+    /// Observed here only so the system pill's glass can hide with the fade
+    /// (toolbar items alone can't reach it). Stats is light enough for this.
+    @ObservedObject private var chrome = StatsChromeState.shared
     private func setToolbarScrolled(_ down: Bool) {
-        if down != toolbarScrolledDown {
-            withAnimation(.easeOut(duration: 0.15)) { toolbarScrolledDown = down }
-        }
+        StatsChromeState.shared.setHidden(down)
     }
     @ObservedObject private var mod = ModSettings.shared
-    /// Stats bar background. The paged TabView kills the scroll-edge effect
-    /// the other tabs use, so this page draws the bar's OWN standard blur
-    /// instead (visible at top, fading out on scroll, hidden outright by the
-    /// setting) — same behavior, different layer.
-    private var statsBarVisibility: Visibility {
-        (mod.hideToolbarBackground || toolbarScrolledDown) ? .hidden : .visible
-    }
-    /// Per-page toolbar chrome. The outer paged TabView breaks the
-    /// scroll-edge effect (it keys off the horizontal pager, so an outer bar
-    /// never draws glass and reads solid black) — so each page owns its bar:
-    /// title + trailing buttons + the same hidden/fade treatment the other
-    /// tabs get, driven by that page's own vertical ScrollView.
-    private func statsPage<Page: View>(title: String,
-                                       summary: PlayHistoryStore.StatsSummary,
-                                       @ViewBuilder page: () -> Page) -> some View {
-        page()
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text(title)
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.white)
-                        .fixedSize()
-                }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .topBarTrailing) {
-                    statsTrailingButtons(summary)
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
-            .toolbarBackgroundVisibility(statsBarVisibility, for: .navigationBar)
-            .usesToolbarBackgroundSetting(hideScrollBlur: true)
+    /// Horizontal page swipe: the page follows the finger, then slides out
+    /// and the neighbour slides in. Only clearly horizontal drags count, so
+    /// vertical scrolling is untouched.
+    @State private var dragX: CGFloat = 0
+    @State private var pageWidth: CGFloat = 390
+    @State private var swipeIsHorizontal: Bool?
+
+    @State private var armed = false
+    private let armHaptic = UIImpactFeedbackGenerator(style: .rigid)
+
+    /// Publishes the drag to the title (fraction of a page) and its neighbour.
+    private func syncTitle() {
+        let swipe = StatsSwipeState.shared
+        swipe.neighborTitle = neighborPage.map(title(of:))
+        swipe.progress = pageWidth > 0 ? max(-1, min(1, dragX / pageWidth)) : 0
     }
 
-    private func statsTrailingButtons(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        // TWO separate glass circles (owner: share disconnected
-        // from the 3-dots reads better than one fused pill).
-        HStack(spacing: 8) {
-            Button {
-                exportStatsCard(summary)
-            } label: {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
+    private func swipeChanged(_ dx: CGFloat) {
+        if swipeIsHorizontal == nil { swipeIsHorizontal = true; armHaptic.prepare() }
+        let pages = Page.allCases
+        let index = pages.firstIndex(of: page) ?? 0
+        let canMove = dx < 0 ? index < pages.count - 1 : index > 0
+        // Edge pages resist (rubber band) instead of moving freely.
+        dragX = canMove ? dx : dx / 4
+        // Now Playing's skip semantics: the haptic marks the point where
+        // letting go commits; backing off below 60% disarms.
+        let armAt = pageWidth / 4
+        if canMove, !armed, abs(dx) >= armAt {
+            armed = true
+            armHaptic.impactOccurred()
+        } else if armed, abs(dx) < armAt * 0.6 {
+            armed = false
+        }
+        syncTitle()
+    }
+
+    private func swipeEnded() {
+        defer { swipeIsHorizontal = nil; armed = false }
+        let pages = Page.allCases
+        let index = pages.firstIndex(of: page) ?? 0
+        let target = armed ? index + (dragX < 0 ? 1 : -1) : index
+        guard target != index, pages.indices.contains(target) else {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                dragX = 0
+                StatsSwipeState.shared.progress = 0
             }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .circle)
-            Button { showSettings = true } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
+            return
+        }
+        let direction: CGFloat = target > index ? -1 : 1
+        // Slide until the neighbour sits exactly in place, then make it the
+        // page — no second slide-in.
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.9)) {
+            dragX = direction * pageWidth
+            StatsSwipeState.shared.progress = direction
+        } completion: {
+            var instant = Transaction(); instant.disablesAnimations = true
+            withTransaction(instant) {
+                page = pages[target]
+                dragX = 0
+                StatsSwipeState.shared.progress = 0
+                StatsSwipeState.shared.neighborTitle = nil
             }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .circle)
+            StatsChromeState.shared.setHidden(false) // new page opens at its top
+        }
+    }
+
+    /// The page beside the current one in the drag's direction, if any.
+    private var neighborPage: Page? {
+        guard dragX != 0 else { return nil }
+        let pages = Page.allCases
+        let index = (pages.firstIndex(of: page) ?? 0) + (dragX < 0 ? 1 : -1)
+        return pages.indices.contains(index) ? pages[index] : nil
+    }
+
+    private func title(of page: Page) -> String {
+        switch page {
+        case .overview: "Stats"
+        case .artists: "Artists"
+        case .albums: "Albums"
+        case .songs: "Songs"
+        }
+    }
+
+    @ViewBuilder
+    private func currentPage(_ summary: PlayHistoryStore.StatsSummary, _ page: Page) -> some View {
+        switch page {
+        case .overview: overviewPage(summary)
+        case .artists: artistsPage(summary)
+        case .albums: albumsPage(summary)
+        case .songs: songsPage(summary)
+        }
+    }
+
+    private var pageTitle: String {
+        switch page {
+        case .overview: "Stats"
+        case .artists: "Artists"
+        case .albums: "Albums"
+        case .songs: "Songs"
         }
     }
 
@@ -634,25 +695,53 @@ struct RadioView: View {
         // Ranked pages always order by scrobbles (most-played first).
         let summary = history.stats(in: window, sortBy: .streams)
         return NavigationStack {
-            TabView(selection: $page) {
-                statsPage(title: "Stats", summary: summary) { overviewPage(summary) }
-                    .tag(Page.overview)
-                statsPage(title: "Artists", summary: summary) { artistsPage(summary) }
-                    .tag(Page.artists)
-                statsPage(title: "Albums", summary: summary) { albumsPage(summary) }
-                    .tag(Page.albums)
-                statsPage(title: "Songs", summary: summary) { songsPage(summary) }
-                    .tag(Page.songs)
+            // A REGULAR scroll view, like Library. The paged TabView hid
+            // each page's scroll view from iOS (no tab-bar minimize, no
+            // toolbar fade, safe-area hacks, black band under the bar). Now
+            // one page shows at a time and a horizontal swipe changes it.
+            ZStack {
+                ScrollView(showsIndicators: false) {
+                    currentPage(summary, page)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .id(page) // each page is its own scroll position, opening at the top
+                // On the scroll view ITSELF: attached to a view inside it, this
+                // watched nothing (that's why the toolbar never faded).
+                .onScrollGeometryChange(for: CGFloat.self) {
+                    $0.contentOffset.y + $0.contentInsets.top
+                } action: { _, offset in setToolbarScrolled(offset > 4) }
+                .offset(x: dragX)
+                // The neighbour rides beside it during a drag (both lists
+                // visible), at its own top — exactly where it lands.
+                if let neighbor = neighborPage {
+                    ScrollView(showsIndicators: false) {
+                        currentPage(summary, neighbor)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .id("neighbor-\(neighbor.rawValue)")
+                    .scrollDisabled(true)
+                    .allowsHitTesting(false)
+                    .offset(x: dragX + (dragX < 0 ? pageWidth : -pageWidth))
+                }
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            // The pager is laid out BELOW the nav bar, so no page content
-            // ever slides under it: the bar blur samples black and the
-            // scroll-edge (manual or native) has nothing to key off — the
-            // toolbar neither fades nor draws, worst mid-swipe. Extend the
-            // pager under the bar; pages keep their own insets, so headers
-            // still start below it and only slide underneath on scroll.
-            .ignoresSafeArea(.container, edges: .top)
+            // UIKit pan, like Now Playing's skip swipe: begins only for a
+            // horizontal drag and then CANCELS the touch in the rows (no
+            // accidental taps); a vertical drag makes it fail at once, so the
+            // scroll view keeps vertical scrolling.
+            .gesture(HorizontalPageSwipe(onChanged: swipeChanged, onEnded: swipeEnded))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
+                pageWidth = $0
+                StatsSwipeState.shared.pageWidth = $0
+            }
             .background(Color.black.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                StatsToolbar(title: pageTitle, hidden: chrome.hidden,
+                             share: { exportStatsCard(summary) },
+                             openSettings: { showSettings = true })
+            }
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .usesToolbarBackgroundSetting(hideScrollBlur: true)
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
             }
@@ -816,14 +905,8 @@ struct RadioView: View {
     /// Page 1: the four totals, then every recently played song
     /// newest-first in the search-row format.
     private func overviewPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 22) {
                 overviewHeader(summary)
-                    // Toolbar fade probe: any view inside the page's
-                    // ScrollView observes it — only this page scrolls.
-                    .onScrollGeometryChange(for: CGFloat.self) {
-                        $0.contentOffset.y + $0.contentInsets.top
-                    } action: { _, offset in setToolbarScrolled(offset > 4) }
                 recentPlays
                 // The only footer in the tab: on the main page, only
                 // until a stats.fm account is linked.
@@ -838,7 +921,6 @@ struct RadioView: View {
             }
             .padding(.top, 8)
             .padding(.bottom, 60)
-        }
     }
 
     /// Page 1 totals in the ranked pages' compact header language — all
@@ -863,15 +945,11 @@ struct RadioView: View {
     /// default, list on the switcher.
     @ViewBuilder
     private func artistsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
                 rankedHeader(scrobbles: summary.totalStreams,
                              unitCount: summary.uniqueArtists,
                              unitName: "Artists",
                              layout: $artistsLayout)
-                    .onScrollGeometryChange(for: CGFloat.self) {
-                        $0.contentOffset.y + $0.contentInsets.top
-                    } action: { _, offset in setToolbarScrolled(offset > 4) }
                 if summary.topArtists.isEmpty {
                     emptyHint("Listen to songs to see your top artists.")
                 } else if artistsLayout == .grid {
@@ -882,7 +960,6 @@ struct RadioView: View {
             }
             .padding(.top, 8)
             .padding(.bottom, 60)
-        }
     }
 
     private func artistsGrid(top: [PlayHistoryStore.ArtistStats]) -> some View {
@@ -941,15 +1018,11 @@ struct RadioView: View {
     /// Page 3: identical treatment for albums (grid by default).
     @ViewBuilder
     private func albumsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
                 rankedHeader(scrobbles: summary.totalStreams,
                              unitCount: summary.uniqueAlbums,
                              unitName: "Albums",
                              layout: $albumsLayout)
-                    .onScrollGeometryChange(for: CGFloat.self) {
-                        $0.contentOffset.y + $0.contentInsets.top
-                    } action: { _, offset in setToolbarScrolled(offset > 4) }
                 if summary.topAlbums.isEmpty {
                     emptyHint("Your most-played albums will rank here.")
                 } else if albumsLayout == .grid {
@@ -960,7 +1033,6 @@ struct RadioView: View {
             }
             .padding(.top, 8)
             .padding(.bottom, 60)
-        }
     }
 
     private func albumsGrid(top: [PlayHistoryStore.AlbumStats]) -> some View {
@@ -1047,15 +1119,11 @@ struct RadioView: View {
     /// Page 4: identical treatment for songs — but the list first.
     @ViewBuilder
     private func songsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
                 rankedHeader(scrobbles: summary.totalStreams,
                              unitCount: summary.uniqueSongs,
                              unitName: "Tracks",
                              layout: $songsLayout)
-                    .onScrollGeometryChange(for: CGFloat.self) {
-                        $0.contentOffset.y + $0.contentInsets.top
-                    } action: { _, offset in setToolbarScrolled(offset > 4) }
                 if summary.topSongs.isEmpty {
                     emptyHint("Your most-played tracks will rank here.")
                 } else if songsLayout == .grid {
@@ -1066,7 +1134,6 @@ struct RadioView: View {
             }
             .padding(.top, 8)
             .padding(.bottom, 60)
-        }
     }
 
     private func songsList(top: [PlayHistoryStore.SongStats]) -> some View {
@@ -1215,7 +1282,7 @@ struct RadioView: View {
             .map { "\($0.offset + 1). \($0.element.track.title) — \($0.element.track.artistName) (\($0.element.playCount)x)" }
             .joined(separator: "\n")
         let card = """
-        📊 Listening Stats (\(window.rawValue))
+        Listening Stats (\(window.rawValue))
         • \(summary.totalMinutes) minutes (\(summary.totalStreams) streams)
         • \(summary.uniqueSongs) songs · \(summary.uniqueArtists) artists · \(summary.streakDays)d-day streak
 
@@ -1394,6 +1461,8 @@ struct SearchView: View {
     /// Shared with ContentView: in the detached-search mode the query is
     /// typed into the tab-chrome morph field, not a field in this view.
     @Binding var query: String
+    /// Field focus, raised by re-tapping the Search tab (ContentView).
+    @Binding var fieldActive: Bool
     /// Search-field ownership follows the merged-tab setting (relaunch
     /// applied, read directly like the role itself). Joined pill: this
     /// stack owns a pinned top field (drawer, always visible). Detached
@@ -1402,16 +1471,17 @@ struct SearchView: View {
     /// a search entry — current tab, music bar, search.
     private struct ConnectedSearchField: ViewModifier {
         @Binding var query: String
+        @Binding var active: Bool
         func body(content: Content) -> some View {
             if ModSettings.shared.connectedSearchTab {
                 content
-                    .searchable(text: $query, prompt: "Search your library and online")
+                    .searchable(text: $query, isPresented: $active, prompt: "Search your library and online")
             } else {
                 // Pinned top search (drawer, always visible): bottom
                 // placement crowds the tab bar + mini-player stack, so the
                 // joined tab uses the Apple Music top pattern instead.
                 content
-                    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your library and online")
+                    .searchable(text: $query, isPresented: $active, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your library and online")
             }
         }
     }
@@ -1497,7 +1567,6 @@ struct SearchView: View {
                 if moduleSearching || catalog.isSearching {
                     Section {
                         HStack {
-                            ProgressView()
                             Text("Searching online…")
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
@@ -1569,15 +1638,13 @@ struct SearchView: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button {
-                            showModuleManager = true
-                        } label: {
-                            Label("Manage Sources…", systemImage: "square.stack.3d.up")
-                        }
+                    // One action, so no menu: the tap opens Modules directly.
+                    Button {
+                        showModuleManager = true
                     } label: {
                         Image(systemName: "ellipsis")
                     }
+                    .accessibilityLabel("Manage Sources")
                     .circularEllipsisChrome()
                     .opacity(toolbarScrolled ? 0 : 1)
                     .animation(.easeOut(duration: 0.25), value: toolbarScrolled)
@@ -1633,7 +1700,7 @@ struct SearchView: View {
         // applied): joined pill = pinned top drawer; detached tab = inner
         // field driving the tab-chrome morph, with tabViewSearchActivation
         // on the TabView routing taps to it (see ContentView.TabChromeSearch).
-        .modifier(ConnectedSearchField(query: $query))
+        .modifier(ConnectedSearchField(query: $query, active: $fieldActive))
     }
 
     /// True when the current scope has nothing to show, so the list can say so
@@ -2009,7 +2076,7 @@ struct SearchView: View {
                 // Matching a catalog row to a full-length source costs one
                 // upstream search, so show it rather than look frozen.
                 if resolvingItemID == song.id {
-                    ProgressView().controlSize(.small)
+                    Color.clear.frame(width: 20, height: 20)
                 }
                 // MENU OVERHAUL: search rows follow the catalog spec —
                 // [Add to Library | Share] strip, then Go to Album. Add to
@@ -2511,5 +2578,41 @@ struct FavoritesView: View {
     private func playAt(_ index: Int) {
         guard items.indices.contains(index) else { return }
         Task { try? await player.play(items[index], queue: items) }
+    }
+}
+
+
+/// Horizontal-only page swipe as a real UIKit pan (Now Playing's skip swipe
+/// works the same way). It begins only when the drag is clearly horizontal,
+/// and `cancelsTouchesInView` then cancels the touch in whatever row the
+/// finger started on, so a swipe never ends as a tap. Vertical drags fail it
+/// immediately and the scroll view scrolls as usual.
+private struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
+    let onChanged: (CGFloat) -> Void
+    let onEnded: () -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.cancelsTouchesInView = true
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
+        switch pan.state {
+        case .began, .changed: onChanged(pan.translation(in: pan.view).x)
+        case .ended, .cancelled, .failed: onEnded()
+        default: break
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            guard let pan = gesture as? UIPanGestureRecognizer else { return true }
+            let v = pan.velocity(in: pan.view)
+            return abs(v.x) > abs(v.y) * 1.3
+        }
     }
 }

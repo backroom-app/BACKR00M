@@ -250,6 +250,8 @@ struct LibraryAlbumsView: View {
     /// landscape safe-area insets shave ~94pt off, and a screen-derived tile
     /// overflowed its flexible column (the overlapping albums).
     @State private var gridWidth: CGFloat = 0
+    @State private var removeSaved: LocalAlbum?
+    @State private var pendingAdd: PendingPlaylistAdd?
 
     /// Landscape (compact height) doubles the portrait column setting
     /// (cap 6) — the wide screen fits twice the tiles at the same size.
@@ -290,7 +292,7 @@ struct LibraryAlbumsView: View {
                                 LocalAlbumView(album: album)
                                     .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
                         } label: {
-                            LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70)
+                            LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70, rowGap: 12)
                                 .matchedTransitionSource(id: album.id, in: zoomNS)
                         }
                         .buttonStyle(.plain)
@@ -299,13 +301,12 @@ struct LibraryAlbumsView: View {
                         // is squared so the art's top corners read square.
                         .contentShape(.contextMenuPreview, Rectangle())
                         .contextMenu {
-                            Button {
-                                Task {
-                                    await OfflineDownloadManager.shared.downloadBatch(album.tracks, label: album.title)
-                                }
-                            } label: {
-                                Label("Download Offline", systemImage: "arrow.down.circle")
-                            }
+                            LocalAlbumMenu(album: album,
+                                           onAddToPlaylist: { items in
+                                               // Defer: the menu's own dismissal cancels a same-tick sheet.
+                                               DispatchQueue.main.async { pendingAdd = PendingPlaylistAdd(items: items) }
+                                           },
+                                           onDelete: { removeSaved = $0 })
                         }
                         .plainMenuTint()
                         }
@@ -317,6 +318,8 @@ struct LibraryAlbumsView: View {
             }
         }
         .background(Color.black)
+        .albumDeleteAlerts($removeSaved)
+        .sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }
         .navigationTitle("Albums")
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
@@ -324,54 +327,58 @@ struct LibraryAlbumsView: View {
     }
 }
 
-/// Grid cell matching LibraryView's traced tile (same artwork ratio, title
-/// + artist below) extracted so both grids share it.
+/// The one Library album tile (Library tab grid + Albums list), traced from
+/// Apple's: title 13pt medium white, artist 13pt `Palette.gridSubtitle`.
 struct LibraryAlbumCell: View {
     let album: LocalAlbum
-    /// Tile width (flexible grid) + whether names show (4 columns = art
-    /// only). Defaults preserve the old fixed 169pt two-column tile.
+    /// Tile width (the grid column's exact width) + whether names show.
     var width: CGFloat = 169
     var showLabels: Bool = true
+    /// Space under a full-size tile (the grids differ in their row spacing).
+    var rowGap: CGFloat = 18
     /// Re-renders the cell as download jobs progress and finish.
     @ObservedObject private var downloader = OfflineDownloadManager.shared
 
     var body: some View {
-        // Names scale with the tile (baseline 13pt at the 169pt tile).
-        let labelScale = max(0.75, width / 169.0)
-        // Tight (4-column) tiles: smaller gaps, same content.
         let tight = width < 100
-        VStack(alignment: .leading, spacing: tight ? 4 : 6) {
-            ArtworkView(url: album.artworkURL, size: width, cornerRadius: width * 0.04 + 1)
+        // Labels shrink with the tile but not without limit: a 3-column tile
+        // keeps ~9.8pt names instead of the raw ratio's 8.4pt.
+        let labelScale = max(0.75, width / 169.0)
+        // Apple's traced corner is +1pt rounder than the proportional ratio
+        // at 169pt (measured 19px vs our 16px on the top-left arc).
+        let corner = width * 0.04 + 1
+        VStack(alignment: .leading, spacing: tight ? 4 : 0) {
+            ArtworkView(url: album.artworkURL, size: width, cornerRadius: corner)
+                .animatedCover(album: album.title, artist: album.artistName, cornerRadius: corner)
             if showLabels {
-                // Album name/artist VStack in an HStack with the trailing
-                // download icon (Library is where download lives — not the
-                // album screen). Downloading itself lives in the cell's
-                // long-press menu; the icon is only ring / red done mark.
-                // Names never truncate — they wrap as far down as they need.
+                // Library is where download lives (not the album screen);
+                // the icon's three states live in AlbumDownloadIcon.
                 HStack(alignment: .top, spacing: 6) {
                     if let progress = meanDownloadProgress(for: album.tracks) {
                         // Downloading: a progress slider stands in for the
-                        // names until the tracks land.
+                        // names until the tracks land. Names never truncate.
                         Slider(value: .constant(progress), in: 0...1)
                             .tint(Palette.pillIcon)
                             .disabled(true)
                     } else {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 0) {
                             Text(album.title)
                                 .font(.system(size: 13 * labelScale, weight: .medium))
                                 .foregroundStyle(.white)
                             Text(album.artistName)
-                                .font(.system(size: 12 * labelScale))
-                                .foregroundStyle(.secondary)
+                                .font(.system(size: 13 * labelScale))
+                                .foregroundStyle(Palette.gridSubtitle)
+                                .padding(.top, 2)
                         }
                     }
                     Spacer(minLength: 0)
                     AlbumDownloadIcon(tracks: album.tracks, label: album.title)
                 }
+                .padding(.top, tight ? 0 : 7)
             }
         }
         .frame(width: width, alignment: .leading)
-        .padding(.bottom, tight ? 10 : 12)
+        .padding(.bottom, tight ? 10 : rowGap)
     }
 }
 
