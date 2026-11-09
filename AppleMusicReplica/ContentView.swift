@@ -32,6 +32,10 @@ struct ContentView: View {
     /// detached-search mode binds it to the TabView-level searchable field
     /// (the tab-chrome morph) through TabChromeSearch below.
     @State private var tabSearchQuery = ""
+    /// Search field focus. Set only by RE-tapping the selected Search tab:
+    /// the first tap just opens the tab (keyboard stayed up and covered the
+    /// toolbar's module menu).
+    @State private var searchFieldActive = false
 
     /// Search-activation wiring for the detached iOS 26 search tab only
     /// (connectedSearchTab ON; relaunch-applied like the role itself).
@@ -45,8 +49,10 @@ struct ContentView: View {
     private struct TabChromeSearch: ViewModifier {
         func body(content: Content) -> some View {
             if ModSettings.shared.connectedSearchTab {
+                // NOT `.searchTabSelection`: that opened the field + keyboard on
+                // every selection. Re-tapping the tab focuses it instead (see
+                // the selection binding).
                 content
-                    .tabViewSearchActivation(.searchTabSelection)
             } else {
                 content
             }
@@ -75,14 +81,47 @@ struct ContentView: View {
     @ObservedObject private var player = MusicBackend.shared.player
     @Environment(\.scenePhase) private var scenePhase
     /// Watches the real popup-bar frame (see PopupBarFrameWatch below).
-    @StateObject private var minimizationWatch = PopupBarMinimizationWatch()
+    // @State, not @StateObject: owned but NOT observed here. Observing it
+    // re-rendered this whole tree on every minimize/expand and re-sent every
+    // bar item, which blinked the title/artist. Only PopupBarTransport (the
+    // buttons) observes `minimized`.
+    @State private var minimizationWatch = PopupBarMinimizationWatch()
+    /// LATched "Now Playing is built" flag — see `popupContent`.
+    ///
+    /// This exists to keep the launch saving WITHOUT the close-path flicker.
+    /// Building the tree only while `isPopupOpen || progress > 0 ||
+    /// transitioning` was too eager at the TEARDOWN end: on a close the three
+    /// flags all drop to false at the moment the animation settles, so SwiftUI
+    /// destroyed the whole Now Playing subtree in the same frame the popup
+    /// controller was finishing its own dismantle and the tab bar was
+    /// re-appearing. That is a large structural change landing on a settling
+    /// layout — the tab bar visibly flickers. Latching keeps the cost where it
+    /// actually helped (nothing is built before the first open) and moves the
+    /// teardown out of the close entirely.
+    @State private var nowPlayingMounted = false
 
     // FIX(build): extracted from body — the compiler cannot type-check
     // the full TabView + .task + .popup expression as one unit in Release
     // ("unable to type-check this expression in reasonable time").
     private var popupContent: some View {
         Group {
-            if let track = player.currentTrack {
+            // The popup's content view exists from launch (a restored session
+            // keeps the bar up), but the traced Now Playing tree — thousands
+            // of views, plus its Metal backdrop — is NOT built until the popup
+            // is actually opening. Building it at launch cost ~3.9s before the
+            // Library's first frame (measured build 44), i.e. the app was
+            // unresponsive while assembling a screen nobody could see.
+            //
+            // The gate is the live flags OR'd with a STICKY latch
+            // (`nowPlayingMounted`). Before the first open that is exactly the
+            // old condition, so first-open timing is unchanged (no empty
+            // popup flash); from the first open onward the latch holds the
+            // tree up, so the close can never tear it down. See the state's
+            // own comment for why the teardown was the flicker.
+            if player.currentTrack != nil,
+               nowPlayingMounted || isPopupOpen
+                   || transition.progress > 0 || transition.transitioning,
+               let track = player.currentTrack {
                 // The traced Now Playing screen, fed with the real backend
                 // track + controls.
                 let index = player.queuePosition

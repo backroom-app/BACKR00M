@@ -1406,6 +1406,9 @@ final class OfflineDownloadManager: ObservableObject {
             // offline (or on an expired link) while the download sits there.
             // The local scan re-adds the file under its own id right after.
             if item.source.isCatalogTrack || item.source.isModuleTrack {
+                // Keep the row's data first: Remove Download restores it, so
+                // deleting the files can never take the album with them.
+                Self.stashRetiredStreamRow(item)
                 // Batched retires ride the flush; singles delete inline.
                 if let writes {
                     writes.retiredIDs.insert(item.id)
@@ -1465,13 +1468,106 @@ final class OfflineDownloadManager: ObservableObject {
     /// rate-limit, so this stays small — still ~4x a sequential batch.
     private static let downloadConcurrency = 4
 
+    // MARK: resumable batches
+
+    private struct PendingBatch: Codable {
+        let id: UUID
+        let label: String
+        let items: [MediaItem]
+    }
+    private nonisolated static let pendingBatchesKey = "amr.pendingDownloadBatches.v1"
+
+    private nonisolated static func pendingBatches() -> [PendingBatch] {
+        UserDefaults.standard.data(forKey: pendingBatchesKey)
+            .flatMap { try? JSONDecoder().decode([PendingBatch].self, from: $0) } ?? []
+    }
+
+    private nonisolated static func storePendingBatches(_ batches: [PendingBatch]) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(batches), forKey: pendingBatchesKey)
+    }
+
+    private static func savePendingBatch(label: String, items: [MediaItem]) -> UUID {
+        let batch = PendingBatch(id: UUID(), label: label, items: items)
+        storePendingBatches(pendingBatches() + [batch])
+        return batch.id
+    }
+
+    private static func removePendingBatch(_ id: UUID) {
+        storePendingBatches(pendingBatches().filter { $0.id != id })
+    }
+
+    // MARK: cancellation (songs removed from the library mid-download)
+
+    private nonisolated(unsafe) static var cancelledIDs = Set<String>()
+    private nonisolated static let cancelLock = NSLock()
+
+    nonisolated static func isCancelled(_ id: String) -> Bool {
+        cancelLock.lock(); defer { cancelLock.unlock() }
+        return cancelledIDs.contains(id)
+    }
+
+    /// Songs left the library: stop their downloads everywhere. In-flight
+    /// workers bail (and drop a file that already landed), saved batches
+    /// forget them so a relaunch can't resume them, and their rings clear.
+    /// Called from `DatabaseStore.deleteFromDatabase`, so every delete path
+    /// gets it (deleted songs used to come back on the next launch).
+    nonisolated static func cancelDownloads(ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        cancelLock.lock(); cancelledIDs.formUnion(ids); cancelLock.unlock()
+        storePendingBatches(pendingBatches().compactMap { batch in
+            let kept = batch.items.filter { !ids.contains($0.id) }
+            return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept)
+        })
+        Task { @MainActor in shared.clearJobs(ids) }
+    }
+
+    /// Back in the library (+ or a new download): downloads may run again.
+    nonisolated static func uncancel(ids: [String]) {
+        cancelLock.lock(); cancelledIDs.subtract(ids); cancelLock.unlock()
+    }
+
+    private func clearJobs(_ ids: Set<String>) {
+        jobsLock.lock()
+        for id in ids where jobs[id]?.isCompleted != true { jobs.removeValue(forKey: id) }
+        jobsLock.unlock()
+    }
+
+    /// Call once at launch: finish any batch the app was killed in the middle of.
+    /// shortcut: a track that was mid-transfer restarts from byte 0 (at most 4);
+    /// upgrade to a `.part` file + Range resume if tracks are large.
+    func resumePendingBatches() async {
+        for batch in Self.pendingBatches() {
+            await downloadBatch(batch.items, label: batch.label, keepLatestOnly: false, resuming: batch.id)
+        }
+    }
+
     func downloadBatch(_ items: [MediaItem],
                        resolvedURLs: [String: URL] = [:],
                        label: String,
                        refreshAfter: Bool = true,
-                       keepLatestOnly: Bool = true) async {
-        let items = keepLatestOnly ? Self.filterLatestVersions(items) : items
+                       keepLatestOnly: Bool = true,
+                       resuming resumeID: UUID? = nil) async {
+        let filtered = keepLatestOnly ? Self.filterLatestVersions(items) : items
+        // A fresh request re-enables its songs; a resumed batch skips any
+        // that were deleted since it was saved.
+        if resumeID == nil { Self.uncancel(ids: filtered.map(\.id)) }
+        let items = filtered.filter { !Self.isCancelled($0.id) }
         guard !items.isEmpty else { return }
+        // Saved so a kill mid-download resumes on next launch instead of leaving a
+        // half album (finished tracks are skipped by `download`).
+        let batchID = resumeID ?? Self.savePendingBatch(label: label, items: items)
+        // Downloading implies Add to Library (Apple's flow): every streamed
+        // song joins the library BEFORE fetching, so its row exists to show
+        // progress. Without this, a download started outside the library
+        // added each song only as its file landed (album looked "complete"
+        // with songs missing, no rings). One index read; files already
+        // downloaded are skipped (their stream row would only be retired).
+        let index = Self.loadRemap()
+        DatabaseStore.addToLibrary(items.filter { item in
+            guard item.source.isCatalogTrack || item.source.isModuleTrack else { return false }
+            guard let path = index[item.id] else { return true }
+            return !FileManager.default.fileExists(atPath: path)
+        })
         // The batch's single database persist (see DownloadBatchWrites):
         // workers stage override/repair/retire rows, the flush writes once.
         let writes = DownloadBatchWrites()

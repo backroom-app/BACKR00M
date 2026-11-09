@@ -163,15 +163,6 @@ struct ModulesView: View {
         }
     }
 
-    private func badge(_ text: String) -> some View {
-        Text(text.uppercased())
-            .font(.system(size: 9, weight: .bold))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(Capsule().fill(.white.opacity(0.1)))
-            .foregroundStyle(.secondary)
-    }
-
     private func install(_ url: URL) {
         message = nil
         installingURL = url
@@ -179,7 +170,7 @@ struct ModulesView: View {
             do {
                 let info = try await registry.installModule(from: url)
                 installingURL = nil
-                message = "Installed \(info.name). Find it in Search → source chips."
+                message = "Installed \(info.name)."
             } catch {
                 installingURL = nil
                 message = error.localizedDescription
@@ -195,9 +186,138 @@ struct ModulesView: View {
             do {
                 let info = try await registry.addModule(urlString: text)
                 customURL = ""
-                message = "Installed \(info.name). Find it in Search → source chips."
+                message = "Installed \(info.name)."
             } catch {
                 message = error.localizedDescription
+            }
+        }
+    }
+}
+
+
+/// A module's declared settings, rendered by type and handed back to the
+/// module on every call as `context.settings.<key>.value`.
+private struct ModuleSettingsView: View {
+    let module: ModuleInfo
+    @State private var values: [String: String] = [:]
+    @State private var verifyResult: [String: String] = [:]
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Form {
+            Section {
+                LabeledContent("Version", value: module.version)
+                if let author = module.author, !author.isEmpty {
+                    LabeledContent("Author", value: author)
+                }
+                if webPage(for: module.sourceURL) == nil {
+                    LabeledContent("Source", value: "Built in")
+                }
+            } header: {
+                Text("About")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    if let description = module.description, !description.isEmpty { Text(description) }
+                    // The source as a plain footer link in the app accent.
+                    if let web = webPage(for: module.sourceURL) {
+                        Link("View source on \(web.host ?? "the web")", destination: web)
+                            .tint(ModSettings.themeRed)
+                    }
+                }
+            }
+
+            ForEach(module.settings, id: \.key) { setting in
+                Section {
+                    control(for: setting)
+                } footer: {
+                    if setting.description != nil || verifyResult[setting.key] != nil {
+                        Text([setting.description, verifyResult[setting.key]]
+                            .compactMap { $0 }.joined(separator: "\n"))
+                    }
+                }
+            }
+
+            Section {
+                Button("Remove Module", role: .destructive) {
+                    ModuleRegistry.shared.uninstall(moduleID: module.moduleID)
+                    dismiss()
+                }
+            }
+        }
+        .navigationTitle(module.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            for setting in module.settings {
+                values[setting.key] = ModuleEngine.settingValue(moduleID: module.moduleID, key: setting.key)
+                    ?? setting.defaultValue ?? ""
+            }
+        }
+    }
+
+    /// Where the module came from, as a page worth opening: GitHub raw files
+    /// map to their normal file page; other http(s) URLs open as-is; bundled
+    /// modules (bundled://) have none.
+    private func webPage(for url: URL) -> URL? {
+        guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return nil }
+        if url.host == "raw.githubusercontent.com" {
+            let parts = url.path.split(separator: "/").map(String.init) // user, repo, branch, path…
+            if parts.count >= 4 {
+                return URL(string: "https://github.com/\(parts[0])/\(parts[1])/blob/" + parts[2...].joined(separator: "/"))
+            }
+        }
+        return url
+    }
+
+    private func binding(_ key: String) -> Binding<String> {
+        Binding(get: { values[key] ?? "" }, set: { new in
+            values[key] = new
+            ModuleEngine.setSettingValue(new, moduleID: module.moduleID, key: key)
+            ModuleRegistry.shared.clearStreamCache() // e.g. a new quality must re-resolve
+        })
+    }
+
+    @ViewBuilder
+    private func control(for setting: ModuleSetting) -> some View {
+        switch setting.type {
+        case "toggle":
+            Toggle(setting.label, isOn: Binding(
+                get: { values[setting.key] == "true" },
+                set: { binding(setting.key).wrappedValue = $0 ? "true" : "false" }))
+        case "text":
+            TextField(setting.label, text: binding(setting.key))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+        case "debrid":
+            SecureField(setting.label, text: binding(setting.key))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            if let action = setting.verifyAction {
+                Button("Verify") { verify(setting, action: action) }
+                    .disabled((values[setting.key] ?? "").isEmpty)
+            }
+        default: // "selector" and anything unknown that ships options
+            if setting.options.isEmpty {
+                TextField(setting.label, text: binding(setting.key))
+            } else {
+                Picker(setting.label, selection: binding(setting.key)) {
+                    ForEach(setting.options, id: \.value) { Text($0.label).tag($0.value) }
+                }
+            }
+        }
+    }
+
+    private func verify(_ setting: ModuleSetting, action: String) {
+        let key = values[setting.key] ?? ""
+        verifyResult[setting.key] = "Checking…"
+        Task { @MainActor in
+            do {
+                let result = try await ModuleEngine.shared.callAny(
+                    moduleID: module.moduleID, method: action, args: [key])
+                let ok = (result as? Bool) ?? ((result as? [String: Any])?["valid"] as? Bool) ?? (result != nil)
+                verifyResult[setting.key] = ok ? "Key verified." : "The module rejected this key."
+            } catch {
+                verifyResult[setting.key] = error.localizedDescription
             }
         }
     }
