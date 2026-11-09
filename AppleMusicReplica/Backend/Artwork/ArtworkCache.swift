@@ -100,8 +100,46 @@ final class ArtworkCache {
     /// the 254 pt header then has to upscale).
     func remember(_ url: URL, pixels: Int) async {
         guard storedPixels(for: url) < pixels else { return }
-        guard let image = await Self.fetch(url, pixels: pixels) else { return }
-        store(image, for: url, pixels: pixels)
+        // One download per URL at a time: search lists show the same album
+        // cover on many rows, and each row used to fetch + decode its own.
+        if let running = inflight[url], running.pixels >= pixels {
+            if let image = await running.task.value { store(image, for: url, pixels: running.pixels) }
+            return
+        }
+        let task = Task.detached(priority: .userInitiated) { await ArtworkCache.fetch(url, pixels: pixels) }
+        inflight[url] = (pixels, task)
+        let image = await task.value
+        if inflight[url]?.task == task { inflight[url] = nil }
+        if let image { store(image, for: url, pixels: pixels) }
+    }
+
+    private var inflight: [URL: (pixels: Int, task: Task<UIImage?, Never>)] = [:]
+
+    /// Load a list's covers so they appear top to bottom: every download runs
+    /// in parallel, but each one resolves only after the cover above it, so a
+    /// fast cover lower down waits instead of popping in out of order. Views
+    /// asking for the same URL (`remember`) share these tasks, so they reveal
+    /// in the same order. Duplicate URLs load once.
+    func loadInOrder(_ urls: [URL], pixels: Int) {
+        var previous: Task<UIImage?, Never>?
+        var seen = Set<URL>()
+        for url in urls where !url.isFileURL && seen.insert(url).inserted {
+            if storedPixels(for: url) >= pixels { continue }
+            if let running = inflight[url], running.pixels >= pixels { previous = running.task; continue }
+            let prior = previous
+            let task = Task.detached(priority: .userInitiated) { () -> UIImage? in
+                let image = await ArtworkCache.fetch(url, pixels: pixels)
+                _ = await prior?.value
+                return image
+            }
+            inflight[url] = (pixels, task)
+            previous = task
+            Task { @MainActor in
+                let image = await task.value
+                if self.inflight[url]?.task == task { self.inflight[url] = nil }
+                if let image { self.store(image, for: url, pixels: pixels) }
+            }
+        }
     }
 
     /// Fetch `urls` in parallel, downsampled to `pixels`, and give up after
@@ -152,12 +190,43 @@ final class ArtworkCache {
     /// main-actor state, which is why the decode happens here and the store
     /// there.
     private nonisolated static func fetch(_ url: URL, pixels: Int) async -> UIImage? {
-        var request = URLRequest(url: url)
+        var request = URLRequest(url: sizedForFetch(url, pixels: pixels))
         request.timeoutInterval = 8
         request.cachePolicy = .returnCacheDataElseLoad
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode ?? 200 < 400 else { return nil }
         return downsample(data, to: pixels)
+    }
+
+    /// Ask the image CDN for (about) the size we draw instead of the large
+    /// render the URL names: a 56 pt search row needs 168 px, and catalog
+    /// URLs are upsized to 600-1200 px for headers — several times the bytes
+    /// and decode work per row. Only Apple (mzstatic) and Deezer (dzcdn)
+    /// templates are rewritten, and only ever DOWN; the cache still keys by
+    /// the original URL, so a bigger view fetches its own bigger render.
+    nonisolated static func sizedForFetch(_ url: URL, pixels: Int) -> URL {
+        guard let host = url.host?.lowercased() else { return url }
+        let target = max(100, ((pixels + 99) / 100) * 100) // round up to a CDN-friendly size
+        var text = url.absoluteString
+        let pattern: String
+        if host.hasSuffix("mzstatic.com") {
+            pattern = "([0-9]{2,5})x([0-9]{2,5})([a-z]{2}\\.(?:jpg|jpeg|png|webp))$"
+        } else if host.contains("dzcdn.net") {
+            pattern = "/([0-9]{2,5})x([0-9]{2,5})(-)"
+        } else {
+            return url
+        }
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let match = regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).last,
+              let wRange = Range(match.range(at: 1), in: text),
+              let current = Int(text[wRange]), current > target,
+              let hRange = Range(match.range(at: 2), in: text), let height = Int(text[hRange]),
+              let whole = Range(match.range, in: text),
+              let tail = Range(match.range(at: 3), in: text) else { return url }
+        let prefix = host.contains("dzcdn.net") ? "/" : ""
+        let scaledHeight = max(1, Int((Double(height) * Double(target) / Double(current)).rounded()))
+        text.replaceSubrange(whole, with: "\(prefix)\(target)x\(scaledHeight)\(text[tail])")
+        return URL(string: text) ?? url
     }
 
     /// Decode straight to the size we need. `kCGImageSourceShouldCacheImmediately`

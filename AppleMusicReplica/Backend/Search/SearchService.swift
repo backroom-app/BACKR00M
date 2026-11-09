@@ -65,7 +65,15 @@ final class SearchService: ObservableObject {
     /// This replaced two sections — an "Albums" block and a separate results
     /// block — because the Music app shows one list, and `top-search-section`
     /// is already a single ranked order across all those kinds.
-    @Published private(set) var rows: [SearchRow] = []
+    @Published private(set) var rows: [SearchRow] = [] {
+        // Covers reveal top to bottom; started here, before any row's own
+        // loader, so the rows join these ordered downloads.
+        didSet {
+            guard rows != oldValue else { return }
+            ArtworkCache.shared.loadInOrder(rows.compactMap(\.artworkURL),
+                                            pixels: ArtworkCache.pixels(for: 56))
+        }
+    }
 
     /// Search suggestions — the terms Apple Music prints above the results.
     ///
@@ -110,6 +118,14 @@ final class SearchService: ObservableObject {
         /// but we have nothing to play for it yet, so the row carries a menu
         /// rather than pretending to be tappable.
         case ranked(AppleSearchRanking.CatalogItem)
+
+        var artworkURL: URL? {
+            switch self {
+            case .song(let item): return item.artworkURL
+            case .album(let album): return album.artworkURL
+            case .ranked(let item): return item.artworkURL
+            }
+        }
 
         var id: String {
             switch self {

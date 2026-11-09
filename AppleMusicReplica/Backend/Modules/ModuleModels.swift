@@ -51,10 +51,13 @@ struct ModuleSetting: Hashable, Sendable {
 
     let key: String
     let label: String
-    let type: String // "selector" (the only type seen in the wild)
+    /// "selector" (options), "text", "toggle", or "debrid" (API key, with
+    /// an optional `verifyAction` method the host can call to check it).
+    let type: String
     let description: String?
     let options: [Option]
     let defaultValue: String?
+    var verifyAction: String? = nil
 }
 
 /// Installed module metadata (persisted + shown in Settings). The JS instance

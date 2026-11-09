@@ -757,7 +757,7 @@ struct QueueHeaderOverlay: View {
             // FIX(queue-collapse): bottom-ANCHORED growth — 272 -> 421 keeps
             // the viewport bottom at the same traced cutoff while the chrome
             // above folds away (see continuePlayingList).
-            .frame(height: collapsed ? 421 : 272)
+            .frame(height: collapsed ? 413 : 264)
             .animation(.easeOut(duration: 0.22), value: collapsed)
             // FIX(lyrics-collapse): only the queue pane's own scroll folds
             // the header — the outgoing pane's detector firing mid-transition
@@ -821,7 +821,7 @@ struct QueueHeaderOverlay: View {
             // its new position instead of the chrome folding away beneath it.
             // FIX(lyrics-collapse): same gate as the queue list — a hidden
             // header never leaks into the lyrics pane mid-transition.
-            .frame(height: collapsed ? 421 : 272)
+            .frame(height: collapsed ? 413 : 264)
                 .animation(.easeOut(duration: 0.22), value: collapsed)
                 .scrollCollapseDetector(onCollapseChange: { if tab == .history { self.collapsed = $0 } })
                 .scrollEdgeTracker(onEdgeChange: { top, bottom in
@@ -1512,11 +1512,11 @@ private struct LyricsPane: View {
                 // height, so its scroll ran UNDER the playback bar (bar glass
                 // over lyric text, no fade — a clipped line rendered as a
                 // translucent ghost over the bar). Give the lyrics the queue
-                // list's EXACT bottom cutoff: 538 (just above the bar at ~549)
+                // list's EXACT bottom cutoff: 530 (just above the bar at ~541)
                 // with the same ListFadeMask fade the queue uses. The lyrics
                 // slot has NO pills row (pane sits straight under the header),
-                // so its own top is 79+72+41.3 ≈ 192 → 346pt reaches 538.
-                .frame(height: 346, alignment: .top)
+                // so its own top is 79+72+41.3 ≈ 192 → 338pt reaches 530.
+                .frame(height: 338, alignment: .top)
                 .scrollEdgeTracker(onEdgeChange: { top, bottom in
                     atTop = top
                     atBottom = bottom
@@ -1902,7 +1902,6 @@ struct AttachLyricsSheet: View {
                             Text(isSearching ? "Searching…" : "Search LRCLIB & QQ Music")
                             if isSearching {
                                 Spacer()
-                                ProgressView().controlSize(.small)
                             }
                         }
                     }

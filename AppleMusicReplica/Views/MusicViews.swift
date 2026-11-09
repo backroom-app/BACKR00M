@@ -1,6 +1,7 @@
 import ArtistGridKit
 import AVFoundation
 import CoreMedia
+import ImageIO
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -49,6 +50,10 @@ struct LocalAlbumView: View {
     /// frozen on the previous song.
     @State private var playbackError: String?
     @State private var confirmDeleteAlbum = false
+    @State private var removeSaved: LocalAlbum?
+    @State private var quality: AlbumQuality?
+    /// Apple's header line + notes for a saved iTunes album (rows keep only the track id).
+    @State private var facts: AppleSearchSuggestions.AlbumFacts?
     /// Shown when Delete confirms but no file moved (stale rows, already
     /// archived, paths gone): previously this dismissed silently and read
     /// as "delete doesn't do shit" with no signal about which half failed.
@@ -71,13 +76,20 @@ struct LocalAlbumView: View {
         // not `album` — so the menu reflects the library as it is now (e.g.
         // the other copy still exists after an earlier archive lands).
         let duplicateMap = library.duplicateCopies(in: library.albums)
-        let display = AlbumPresentation
-            .makeAlbum(title: currentAlbum.title,
-                       artists: currentAlbum.artistName,
-                       artworkURL: currentAlbum.artworkURL,
-                       tracks: tracks)
-            // The yellow row badge comes from the same live map.
-            .markingDuplicates(Set(duplicateMap.keys))
+        let shownFacts = facts ?? AlbumFactsStore.facts(title: currentAlbum.title, artist: currentAlbum.artistName)
+        let display: Album = {
+            var d = AlbumPresentation
+                .makeAlbum(title: currentAlbum.title,
+                           artists: currentAlbum.artistName,
+                           artworkURL: currentAlbum.artworkURL,
+                           tracks: tracks,
+                           fallbackGenreYear: shownFacts?.headerLine)
+                // The yellow row badge comes from the same live map.
+                .markingDuplicates(Set(duplicateMap.keys))
+            d.description = shownFacts?.notes
+            d.quality = quality
+            return d
+        }()
         // File-backed tracks that still exist on disk: the only thing the
         // album Delete entry can move. Streaming-only albums get no entry.
         let deletable = tracks.filter {
@@ -89,6 +101,7 @@ struct LocalAlbumView: View {
             album: display,
             onPlay: { start(tracks, shuffled: false) },
             onShuffle: { start(tracks, shuffled: true) },
+            onPlayAfter: { player.playAfter(tracks) },
             onSelectSong: { index in playAt(tracks, index) },
             menuActions: [
                 // MENU OVERHAUL: Apple's album 3-dot menu shape — Play Next
@@ -145,11 +158,18 @@ struct LocalAlbumView: View {
             // Bottom of the header 3-dot menu, past a divider: moves this
             // album's local files to Archive (never trashed). Streaming-only
             // albums get no entry.
-            deleteAlbumAction: deletable.isEmpty ? nil : AlbumMenuAction(
-                title: "Delete Album",
+            deleteAlbumAction: AlbumMenuAction(
+                title: "Delete from Library",
                 systemImage: "trash",
                 role: .destructive
-            ) { confirmDeleteAlbum = true },
+            ) {
+                // Saved-from-search albums have no files to archive.
+                if deletable.isEmpty { removeSaved = currentAlbum } else { confirmDeleteAlbum = true }
+            },
+            // The second choice behind the checkmark: the same Archive move
+            // as Delete Album, plus the download bookkeeping, with no second
+            // confirmation (the prompt WAS the confirmation).
+            onDeleteAlbumFromLibrary: { deleteFromLibrary(deletable) },
             activeSourceID: player.currentTrack?.id,
             activeIsPlaying: player.isPlaying,
             // Library albums show the download circle (Apple's third
@@ -172,8 +192,9 @@ struct LocalAlbumView: View {
         )
         // Same shape as the clear-archive confirmation: "Are you sure?" +
         // what moves where + destructive confirm + cancel.
+        .albumDeleteAlerts($removeSaved) { dismiss() }
         .alert("Are you sure?", isPresented: $confirmDeleteAlbum) {
-            Button("Move to Archive", role: .destructive) {
+            Button("Delete from Library", role: .destructive) {
                 // Drop the rows from the database FIRST so the album hides
                 // at once (a bare rescan leaves the stale snapshot up, and
                 // streaming fallback keeps playing — "delete didn't work").
@@ -215,6 +236,22 @@ struct LocalAlbumView: View {
         } message: {
             Text(playbackError ?? "This couldn't be played.")
         }
+        .task(id: album.tracks.map(\.id)) {
+            quality = await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks))
+        }
+        .task(id: album.id) {
+            // Saved from search: the rows still carry the iTunes track id.
+            let id = album.tracks.lazy.compactMap { track -> String? in
+                if case .catalogTrack("itunes", let id, _) = track.source { return id }
+                return nil
+            }.first
+            guard let id,
+                  AlbumFactsStore.facts(title: album.title, artist: album.artistName) == nil,
+                  let fetched = await AppleSearchSuggestions.shared.albumFacts(forTrackID: id) else { return }
+            facts = fetched
+            AlbumFactsStore.save(fetched, title: album.title, artist: album.artistName)
+            await AlbumFactsStore.applyArtwork(fetched, title: album.title, artist: album.artistName)
+        }
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
@@ -238,6 +275,31 @@ struct LocalAlbumView: View {
                 .presentationDetents([.height(380), .large])
                 .presentationDragIndicator(.visible)
         }
+    }
+
+    /// "Delete from Library" in the downloaded album's checkmark prompt. Same
+    /// semantics as the menu's Delete Album (files move to Archive — this app
+    /// never trashes), plus what a downloaded album needs: its remote->local
+    /// pairings are dropped and the retired stream rows are DISCARDED instead
+    /// of restored, so the album leaves the Library instead of falling back
+    /// to streaming the moment its files go.
+    private func deleteFromLibrary(_ deletable: [MediaItem]) {
+        let ids = deletable.map(\.id)
+        let moved = LibraryScanner.archiveAlbum(tracks: deletable)
+        for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
+        for item in moved {
+            if let path = item.localFileURL?.path {
+                OfflineDownloadManager.forgetDownload(localPath: path)
+            }
+        }
+        _ = OfflineDownloadManager.takeRetiredStreamRows(matching: ids)
+        guard !moved.isEmpty else {
+            deleteNothingFound = true
+            return
+        }
+        DatabaseStore.deleteFromDatabase(itemIDs: Set(moved.map(\.id)))
+        Task { await library.refresh(forceScan: true) }
+        dismiss()
     }
 
     /// Swipe-delete target: moves the song's file into Documents/Archive and
@@ -333,11 +395,13 @@ func meanDownloadProgress(for tracks: [MediaItem]) -> Double? {
 }
 
 /// Album download state icon for LIBRARY album cells (the Recently Added
-/// grid + the Albums grid): a trailing ring while downloading, the red
-/// filled mark when everything is file-backed. Downloading itself lives in
-/// the cell's long-press menu now — there is no idle button. The success
-/// haptic on completion lives in ContentView, gated on the Library tab
-/// being frontmost with Now Playing closed.
+/// grid + the Albums grid): a trailing ring while downloading, an orange mark
+/// only when the last attempt failed. Apple's own grid shows NOTHING for an
+/// album that is already offline — the tile is the same tile whether its
+/// songs stream or play from disk — so the red "downloaded" mark is gone.
+/// Downloading itself lives in the cell's long-press menu. The success haptic
+/// on completion lives in ContentView, gated on the Library tab being
+/// frontmost with Now Playing closed.
 struct AlbumDownloadIcon: View {
     let tracks: [MediaItem]
     let label: String
@@ -364,13 +428,6 @@ struct AlbumDownloadIcon: View {
                 .frame(width: 20, height: 20)
                 .frame(width: 32, height: 32)
                 .accessibilityLabel("Downloading for offline")
-            } else if isDownloaded {
-                // Downloaded: red filled mark — the done-indicator.
-                Image(systemName: "arrow.down.circle.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(Palette.pillIcon)
-                    .frame(width: 32, height: 32)
-                    .accessibilityLabel("Downloaded for offline")
             } else if hasDownloadError {
                 // Failed: orange mark keeps the reason one tap away (the
                 // idle download action lives in the cell's long-press menu).
@@ -409,19 +466,6 @@ struct AlbumDownloadIcon: View {
     /// The first failure reason, so the alert names the cause.
     private var firstDownloadError: String? {
         tracks.compactMap { downloader.state(for: $0.id)?.error }.first
-    }
-
-    private var isDownloaded: Bool {
-        !tracks.isEmpty && tracks.allSatisfy { track in
-            if case .localFile(let url) = track.source {
-                return FileManager.default.fileExists(atPath: url.path)
-            }
-            if OfflineDownloadManager.localURL(forRemoteID: track.id) != nil { return true }
-            if case .catalogTrack(_, let trackID, _) = track.source {
-                return OfflineDownloadManager.localURL(forRemoteID: trackID) != nil
-            }
-            return false
-        }
     }
 }
 
@@ -480,25 +524,36 @@ struct ArtworkView: View {
     /// cached — whatever the grid shows, the bar can load, so the two paths
     /// can no longer disagree (restored queues with dead-container URLs
     /// placeholdered the bar while every ArtworkView rebased fine).
-    static func resolvedFileImage(_ url: URL) -> UIImage? {
+    /// Decoded cover for a file URL, downsampled to `maxPixel`.
+    ///
+    /// The covers on this device run to 2.3 MB and several thousand pixels a
+    /// side, and `UIImage(contentsOfFile:)` decodes ALL of that at draw time:
+    /// the Library's first frame paid ~3.5s decoding a dozen tiles at full
+    /// size (measured build 43). ImageIO's thumbnail decode produces only the
+    /// pixels the tile can show, so the same frame costs a few ms per tile.
+    /// The cache is keyed by path + size bucket, so a 78pt tile and the 254pt
+    /// album header each keep their own right-sized copy of one file.
+    static func resolvedFileImage(_ url: URL, maxPixel: CGFloat = 1400) -> UIImage? {
         // Container-proofing: a persisted row may name a dead container
         // (see ArtworkStore.rebasedArtworkURL) — resolve before reading.
         let live = ArtworkStore.rebasedArtworkURL(url) ?? url
+        let bucket = max(64, Int(maxPixel.rounded(.up)))
+        let key = Self.fileCacheKey(path: live.path, bucket: bucket)
         // Recurring existence check: the cache holds a decoded image per
         // path, but a cover file deleted (or moved) after caching must read
         // as gone — albums, songs and managers fall back to the next cover
         // instead of showing a dead image.
         if FileManager.default.fileExists(atPath: live.path) {
-            if let cached = Self.fileCache[live.path] { return cached }
+            if let cached = Self.fileCache[key] { return cached }
         } else {
-            Self.fileCache.removeValue(forKey: live.path)
+            Self.fileCache = Self.fileCache.filter { !$0.key.hasPrefix(live.path + "#") }
             Self.holdLastShown.removeValue(forKey: url)
             if Self.loggedArtFailures.insert(live.path).inserted {
                 ArtworkDiary.note("ArtworkView file gone: \(live.lastPathComponent)")
             }
             return nil
         }
-        guard let image = UIImage(contentsOfFile: live.path) else {
+        guard let image = Self.downsampledImage(atPath: live.path, maxPixel: bucket) else {
             if Self.loggedArtFailures.insert(live.path).inserted {
                 let fm = FileManager.default
                 ArtworkDiary.note(
@@ -508,17 +563,65 @@ struct ArtworkView: View {
             }
             return nil
         }
-        Self.fileCache[live.path] = image
+        Self.fileCache[key] = image
         return image
     }
 
+    nonisolated private static func fileCacheKey(path: String, bucket: Int) -> String {
+        "\(path)#\(bucket)"
+    }
+
+    /// UIImage across an actor boundary. Decoded bitmaps are immutable once
+    /// produced here, which is all the sendability checker needs to know.
+    private struct SendableImage: @unchecked Sendable {
+        let image: UIImage?
+        init(_ image: UIImage?) { self.image = image }
+    }
+
+    /// ImageIO thumbnail decode: only `maxPixel`-sized pixels are ever
+    /// produced, so a 4000px cover costs a tile's worth of memory and time.
+    /// `ShouldCacheImmediately` forces the decode here (still a few ms at
+    /// these sizes) instead of on the first draw, which is what made scrolling
+    /// hitch when a new tile appeared.
+    nonisolated private static func downsampledImage(atPath path: String, maxPixel: Int) -> UIImage? {
+        let url = URL(fileURLWithPath: path) as CFURL
+        guard let source = CGImageSourceCreateWithURL(url, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return nil
+        }
+        return UIImage(cgImage: cgImage)
+    }
+
+    /// Cache HIT only — never a decode. A cold cover decodes in the `.task`
+    /// below, off the main thread; the tile shows its placeholder for one
+    /// frame instead. That is the difference between a usable launch and a
+    /// frozen one: a cold grid used to decode every cover synchronously inside
+    /// layout (12 tiles, measured 394ms -> 1,476ms before the first one even
+    /// finished, with the whole commit landing 2.3s later).
     private var image: UIImage? {
         guard let url, url.isFileURL else { return nil }
-        guard let resolved = Self.resolvedFileImage(url) else {
+        guard let resolved = Self.cachedFileImage(url,
+                                                  maxPixel: CGFloat(ArtworkCache.pixels(for: size))) else {
             Self.holdLastShown.removeValue(forKey: url)
             return nil
         }
         return resolved
+    }
+
+    /// Decoded cover already in the cache (no file I/O beyond the existence
+    /// check the resolver does), or nil when it still has to be produced.
+    static func cachedFileImage(_ url: URL, maxPixel: CGFloat) -> UIImage? {
+        let live = ArtworkStore.rebasedArtworkURL(url) ?? url
+        let bucket = max(64, Int(maxPixel.rounded(.up)))
+        guard let cached = fileCache[fileCacheKey(path: live.path, bucket: bucket)],
+              FileManager.default.fileExists(atPath: live.path) else { return nil }
+        return cached
     }
 
     /// The effective image for this pass. Local: sync fast path. Remote:
@@ -542,24 +645,10 @@ struct ArtworkView: View {
                 Image(uiImage: shown)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
-            } else if let url {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .task {
-                                await ArtworkCache.shared.remember(
-                                    url, pixels: ArtworkCache.pixels(for: size))
-                            }
-                    case .failure:
-                        placeholder
-                    default:
-                        ZStack { placeholder; ProgressView() }
-                    }
-                }
             } else {
+                // Remote misses load through the retry task below (shared,
+                // de-duplicated cache). An AsyncImage here fetched every cover
+                // a second time, per view.
                 placeholder
             }
         }
@@ -581,7 +670,7 @@ struct ArtworkView: View {
                 Self.holdLastShown[newURL] = img
             } else if let oldURL,
                       let img = ArtworkCache.shared.image(for: oldURL)
-                      ?? Self.fileCache[oldURL.path]
+                      ?? Self.cachedFileImage(oldURL, maxPixel: CGFloat(ArtworkCache.pixels(for: size)))
                       ?? Self.lastShownFor(oldURL) {
                 Self.holdLastShown[newURL] = img
             }
@@ -597,12 +686,35 @@ struct ArtworkView: View {
         // soon as it exists rather than leaving the placeholder.
         .task(id: url) {
             guard let url, url.isFileURL else { return }
+            if let hit = image {
+                loadedImage = hit
+                return
+            }
+            // Decode off the main thread, then publish. No polling loop: a
+            // cover that lands late (a growing scan writes it moments after
+            // the row appears) re-runs this task because the view is rebuilt
+            // when the library publishes, and the retry below covers the
+            // window in between.
+            let maxPixel = max(64, ArtworkCache.pixels(for: size))
+            let live = ArtworkStore.rebasedArtworkURL(url) ?? url
+            let decoded: UIImage? = await Task.detached(priority: .userInitiated) { () -> SendableImage in
+                guard FileManager.default.fileExists(atPath: live.path) else { return SendableImage(nil) }
+                return SendableImage(Self.downsampledImage(atPath: live.path, maxPixel: maxPixel))
+            }.value.image
+            guard !Task.isCancelled else { return }
+            if let decoded {
+                Self.fileCache[Self.fileCacheKey(path: live.path, bucket: maxPixel)] = decoded
+                loadedImage = decoded
+                return
+            }
+            // Not on disk yet: retry briefly, exactly as the old poll did.
             for _ in 0..<30 {
-                if let img = image {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                if Task.isCancelled { return }
+                if let img = Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel)) {
                     loadedImage = img
                     return
                 }
-                try? await Task.sleep(nanoseconds: 200_000_000)
             }
         }
         // Remote retry: AsyncImage never retries, so one failed fetch
@@ -687,13 +799,19 @@ enum ArtworkLoader {
         } else {
             // Bar/palette art had the same one-shot disease as the grid:
             // a single failed fetch blanked the bar for the whole song.
-            for attempt in 0..<3 {
+            // Disk first: survives relaunch (shared with the lock-screen store).
+            if let data = await NowPlayingArtworkStore.shared.cachedCoverData(for: url),
+               let decoded = UIImage(data: data) {
+                image = decoded
+            }
+            for attempt in 0..<3 where image == nil {
                 if attempt > 0 {
                     try? await Task.sleep(nanoseconds: 400_000_000)
                 }
                 if let (data, _) = try? await URLSession.shared.data(from: url),
                    let decoded = UIImage(data: data) {
                     image = decoded
+                    await NowPlayingArtworkStore.shared.storeCoverData(data, for: url)
                     break
                 }
             }
@@ -913,6 +1031,13 @@ struct BackendSettingsView: View {
             } message: {
                 Text("Re-reads every audio file's tags from scratch and rebuilds Library Database.json. Albums already on screen stay visible while the background scan runs.")
             }
+            // Cancel must read as Cancel, not as an app-accent action: the
+            // app-wide `.tint(ModSettings.themeRed)` is scoped onto the TabView
+            // and reaches alert buttons, painting Cancel red (or blue when the
+            // theme is blue). Apple's own alerts tint only the DESTRUCTIVE
+            // button; the rest are neutral. `.tint(.primary)` here is scoped to
+            // this alert only, so the destructive Regenerate stays red.
+            .tint(.primary)
             .alert("Database", isPresented: Binding(
                 get: { databaseMessage != nil },
                 set: { if !$0 { databaseMessage = nil } }
@@ -1003,11 +1128,6 @@ struct BackendSettingsView: View {
                 if mod.pinAnimatedArtwork {
                     pinnedCoverRow
                 }
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Toggle("Track volume normalization", isOn: $mod.loudnessNormalization)
-                    .tint(.green)
-                settingDescription("Makes quiet songs louder and loud songs quiter.")
             }
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Waveform playback bar in Now Playing", isOn: $mod.waveformScrubber)
@@ -1130,9 +1250,7 @@ struct BackendSettingsView: View {
                 HStack {
                     settingsLabel("Manage missing songs", icon: "externaldrive")
                     Spacer()
-                    if library.isScanning {
-                        ProgressView().controlSize(.small)
-                    } else if missingTracks.isEmpty {
+                    if !library.isScanning, missingTracks.isEmpty {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundStyle(.green)
                     } else {
@@ -1150,19 +1268,13 @@ struct BackendSettingsView: View {
             .buttonStyle(.plain)
             .disabled(library.isScanning)
             if library.isScanning {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Scanning files…")
-                        .foregroundStyle(.secondary)
-                }
+                Text("Scanning files…")
+                    .foregroundStyle(.secondary)
                 // While the first scan is still running, every file looks
                 // "missing" — say so instead of flashing the whole library
                 // orange. The real missing list lands when the scan ends.
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Reloading songs…")
-                        .foregroundStyle(.secondary)
-                }
+                Text("Reloading songs…")
+                    .foregroundStyle(.secondary)
             } else {
                 ForEach(missingTracks) { song in
                     missingRow(song)
@@ -1172,6 +1284,27 @@ struct BackendSettingsView: View {
                         deleteMissing(Set(missingTracks.map(\.id)))
                     }
                 }
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Auto Download Library", isOn: $mod.autoDownloadLibrary)
+                    .tint(.green)
+                settingDescription("Downloads every streamed song in your library and playlists to this device, and keeps downloading new ones as they appear. Uses cellular data when Wi-Fi isn't available.")
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Picker("Songs to preload", selection: $mod.preloadWindow) {
+                    Text("Off").tag(0)
+                    Text("1").tag(1)
+                    Text("3").tag(3)
+                    Text("5").tag(5)
+                    Text("10").tag(10)
+                }
+                .pickerStyle(.segmented)
+                settingDescription("How many streamed songs before and after the current one are downloaded ahead of time, so skipping and reopening the app start instantly. They are kept for the session and cleaned up next launch.")
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
+                    .tint(.green)
+                settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload.")
             }
         } header: {
             Text("Library Management")
@@ -1522,11 +1655,8 @@ struct TrimManagerView: View {
                         }
                     } else if scanning {
                         Section {
-                            HStack(spacing: 8) {
-                                ProgressView().controlSize(.small)
-                                Text("Listening for dead air… \(scannedCount)/\(songs.count)")
-                                    .foregroundStyle(.secondary)
-                            }
+                            Text("Listening for dead air… \(scannedCount)/\(songs.count)")
+                                .foregroundStyle(.secondary)
                         }
                     }
                     if !silenceSongs.isEmpty {
@@ -1706,7 +1836,9 @@ struct TrimManagerView: View {
     private func trimControl(_ song: MediaItem, state: TrimRowState) -> some View {
         switch state {
         case .analyzing, .trimming:
-            ProgressView().controlSize(.small)
+            // Apple has no spinner here: the control simply has no verdict
+            // yet, and appears when there is one.
+            Color.clear.frame(width: 34, height: 9)
         case .ready(let r):
             if r.isAllSilent {
                 Image(systemName: "exclamationmark.circle")
@@ -2170,7 +2302,6 @@ extension BackendSettingsView {
         guard !ids.isEmpty else { return }
         DatabaseStore.deleteFromDatabase(itemIDs: ids)
         missingTracks = DatabaseStore.missingTracks()
-        Task { await library.refresh() }
     }
 
     /// Full rebuild: wipe the database + extracted artwork, then force a scan
@@ -2688,7 +2819,6 @@ struct AlbumMergerView: View {
                                               intoTitle: group[0].title,
                                               albumArtist: group[0].artistName)
                     mergeRecords = DatabaseStore.loadMergeRecords()
-                    Task { await library.refresh() }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
@@ -2703,7 +2833,6 @@ struct AlbumMergerView: View {
                     unmergingRecord = nil
                     DatabaseStore.unmergeAlbums(recordID: record.id)
                     mergeRecords = DatabaseStore.loadMergeRecords()
-                    Task { await library.refresh() }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
@@ -2952,7 +3081,6 @@ struct TrackInfoPopoverView: View {
         var estimatedBitrateKbps: Int?
         var peakDB: Float?
         var rmsDB: Float?
-        var recommendedGain: Float?
         var filePath: String?
     }
 
@@ -3073,7 +3201,6 @@ struct TrackInfoPopoverView: View {
                 if env.rawRMS > 0 {
                     out.rmsDB = 20.0 * log10(env.rawRMS)
                 }
-                out.recommendedGain = env.recommendedGain
             }
         case .catalogTrack(let provider, _, let streamURL):
             out.formatName = "\(provider.uppercased()) Stream (\(streamURL.pathExtension.uppercased()))"
@@ -3166,10 +3293,6 @@ private struct TrackInfoBody: View {
                     }
                     if let rms = specs.rmsDB {
                         LabeledContent("Average RMS", value: String(format: "%+.1f dBFS", rms))
-                    }
-                    if let gain = specs.recommendedGain {
-                        let gainDB = 20.0 * log10(max(0.01, gain))
-                        LabeledContent("Auto-Norm Gain", value: String(format: "%.2f× (%+.1f dB)", gain, gainDB))
                     }
                 }
             }
@@ -3568,5 +3691,252 @@ extension BackendSettingsView {
         guard !fresh.isEmpty else { return (0, skipped, ids, discCounts) }
         await OfflineDownloadManager.shared.downloadBatch(fresh, resolvedURLs: batchResolved, label: "\(albumArtist) — \(albumTitle)", refreshAfter: false, keepLatestOnly: false)
         return (fresh.count, skipped, ids, discCounts)
+    }
+}
+
+// MARK: - Context-menu survival across the Now Playing transition
+
+/// Heals the wedging that made context menus DEAD after opening Now Playing:
+/// the regression the owner reports as "the context menu in album view is
+/// not clickable again".
+///
+/// WHY THIS EXISTS (and why it came BACK): a menu dismissed, or open, at the
+/// moment the popup transition starts gets its dismissal HIJACKED. The
+/// proven failure mode, captured live before this was automated, was:
+///
+///     _UIContextMenuActionsOnlyViewController
+///       frame=[-390,0,56x36]   <-- parked a full screen-width to the LEFT
+///       [dismissing][coordinator] forever
+///
+/// That VC never finishes dismissing, so it is never deallocated and keeps a
+/// dead interaction alive. `dismiss(animated:)` is a NO-OP on it, and
+/// toggling `isEnabled` does not move its recognizers: they are private
+/// continuous `_UIFlex`/selection pans, and once wedged in `.began`/`.changed`
+/// they swallow every later menu touch until the app is restarted. The
+/// user-visible symptom is exactly the report — items highlight grey and
+/// never fire, or the menu refuses to appear, and the FIRST tap after
+/// returning from Now Playing is always the one that dies.
+///
+/// THE FIX is therefore not "dismiss harder": find those wedged objects and
+/// EUTHANIZE them (rip the view out, `removeGestureRecognizer` rather than
+/// toggle) at every point where the leak can form — transition start,
+/// transition settle, popup open, and 2s/6s after close. Everything is
+/// scoped by class name to menu machinery and the popup bar's own long-press;
+/// scroll views and every other recognizer are never touched, because a broad
+/// sweep would break scrolling and is not needed.
+///
+/// Restored from 9cd57a5^ (where it shipped working) after commit 9cd57a5
+/// dropped it while rewriting this file. Only the HEALING is restored: the
+/// original's menu-health log, screenshot capture and Settings UI stayed out,
+/// so this writes nothing to disk and draws nothing.
+enum MenuHealth {
+    /// Every window, not just the key window: a context menu frequently
+    /// lives in its own window, so a keyWindow-only scan misses both the
+    /// stuck VC and its wedged recognizers entirely.
+    private static func allWindows() -> [UIWindow] {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+    }
+
+    /// Is this context-menu VC actually visible on screen?
+    ///
+    /// The parked-bug signature is a VC that claims to be alive (view
+    /// loaded, not hidden) while sitting entirely off-screen and tiny, so
+    /// geometry — not presentation flags — is what distinguishes a healthy
+    /// menu from a dead one.
+    private static func contextGeometry(_ vc: UIViewController) -> (frame: CGRect, onScreen: Bool) {
+        guard let v = vc.viewIfLoaded, let w = v.window else { return (.zero, false) }
+        let screen = w.windowScene?.screen.bounds ?? UIScreen.main.bounds
+        func toScreen(_ rectInWindow: CGRect) -> CGRect {
+            CGRect(origin: CGPoint(x: w.frame.origin.x + rectInWindow.origin.x,
+                                   y: w.frame.origin.y + rectInWindow.origin.y),
+                   size: rectInWindow.size)
+        }
+        // Inner menu content first: the VC root is usually full-screen even
+        // when the visible menu is a tiny parked box. Largest platter, not
+        // a cell — cells are small even in a healthy menu.
+        if let inner = largestMenuContentFrame(in: v, window: w) {
+            let f = toScreen(inner)
+            let tiny = f.width < 80 && f.height < 80
+            let on = !f.isNull && !f.isEmpty && !v.isHidden && v.alpha >= 0.01
+                && screen.intersects(f) && !tiny
+            return (f, on)
+        }
+        let inWindow = v.convert(v.bounds, to: w)
+        let f = toScreen(inWindow)
+        let tiny = f.width < 80 && f.height < 80
+        let on = !f.isNull && !f.isEmpty && !v.isHidden && v.alpha >= 0.01
+            && screen.intersects(f) && !tiny
+        return (f, on)
+    }
+
+    /// Window-frame of the largest menu-platter-like subview (the visible
+    /// menu box), nil when none found. Largest, not smallest: cells are
+    /// small even in a healthy menu. Class-name based so this file needs no
+    /// private UIKit imports.
+    private static func largestMenuContentFrame(in root: UIView,
+                                                window: UIWindow) -> CGRect? {
+        var best: CGRect?
+        var bestArea: CGFloat = 0
+        var visited = 0
+        func walk(_ view: UIView) {
+            guard visited < 4000 else { return }
+            visited += 1
+            let n = String(describing: type(of: view))
+            let isPlatter = n.contains("ContextMenu") && !n.contains("Cell")
+            if isPlatter, let superview = view.superview {
+                let f = superview.convert(view.bounds, to: window)
+                if f.width > 20, f.height > 20, f.width * f.height > bestArea {
+                    bestArea = f.width * f.height
+                    best = f
+                }
+            }
+            for sub in view.subviews { walk(sub) }
+        }
+        walk(root)
+        return best
+    }
+
+    /// Heal everything wedged. Idempotent and cheap when healthy: it walks
+    /// the presented chains and gesture lists and changes nothing unless it
+    /// finds one of the specific failure shapes above.
+    ///
+    /// - Parameters:
+    ///   - force: dismiss ANY context-menu VC, on-screen included. Used at
+    ///     transition start, where no menu may legitimately survive.
+    ///   - aggressiveWindowPans: allow REMOVING window-level menu pans. Off
+    ///     at menu-open time, where the opening menu's own pans are
+    ///     installed and ripping them would break the menu being opened.
+    /// - Returns: whether anything was actually healed.
+    @discardableResult
+    static func healIfStuck(force: Bool = false,
+                            aggressiveWindowPans: Bool = true) -> Bool {
+        let windows = allWindows()
+        guard !windows.isEmpty else { return false }
+        var healed = false
+        var zombies: [UIViewController] = []
+        var healthyMenuOpen = false
+        for window in windows {
+            var vc = window.rootViewController
+            var depth = 0
+            while let current = vc, depth < 8 {
+                let next = current.presentedViewController
+                let name = String(describing: type(of: current))
+                if name.contains("ContextMenu") {
+                    if current.isBeingDismissed || current.transitionCoordinator != nil {
+                        let geo = contextGeometry(current)
+                        // A legit animated dismissal stays on-screen near its
+                        // source rect; the wedge parks fully off-screen and
+                        // tiny and never completes.
+                        if current.isBeingDismissed && !geo.onScreen {
+                            zombies.append(current)
+                        }
+                    } else if force || !contextGeometry(current).onScreen {
+                        current.dismiss(animated: false)
+                        healed = true
+                    } else {
+                        healthyMenuOpen = true
+                    }
+                }
+                vc = next
+                depth += 1
+            }
+        }
+        for z in zombies {
+            if euthanize(z) { healed = true }
+        }
+        // A stuck dimmed tint reads exactly like the report: menu items flat
+        // gray as if disabled, no touch-selection highlight, yet taps
+        // sometimes going through. UIKit dims the presenting window while a
+        // sheet/menu is up; a leaked presentation leaves it dimmed forever.
+        for w in windows where w.tintAdjustmentMode == .dimmed {
+            w.tintAdjustmentMode = .automatic
+            healed = true
+        }
+        // Began/changed recognizers that never settle. The menu window is
+        // NOT the key window, so every window is walked. Scoped to menu
+        // machinery + the popup bar's own wedged long-press — never scrolls.
+        var visited = 0
+        func walk(_ view: UIView) {
+            guard visited < 12000 else { return }
+            visited += 1
+            let vn = String(describing: type(of: view))
+            for g in view.gestureRecognizers ?? [] {
+                guard g.state == .began || g.state == .changed else { continue }
+                let n = String(describing: type(of: g))
+                let menuMachinery = n.contains("Flex") || n.contains("ContextMenu") ||
+                    n.contains("Selection") || n.contains("Preview") || n.contains("Menu")
+                // Plain container pan wedged changed, on menu views only.
+                let containerPan = n == "UIPanGestureRecognizer"
+                    && (vn.contains("ContextMenu") || vn.contains("Menu"))
+                // The bar's own long-press wedged began by the transition.
+                let barPress = n.contains("LongPress") && vn.contains("PopupBar")
+                guard menuMachinery || containerPan || barPress else { continue }
+                if view is UIWindow, !healthyMenuOpen, aggressiveWindowPans,
+                   menuMachinery || containerPan {
+                    // Owner is dead (no healthy menu needs it): removal, not
+                    // toggle — toggles demonstrably don't move these private
+                    // continuous pans once wedged.
+                    view.removeGestureRecognizer(g)
+                } else {
+                    g.isEnabled = false
+                    g.isEnabled = true
+                }
+                healed = true
+            }
+            for sub in view.subviews { walk(sub) }
+        }
+        // Menu/other windows first (cheap, where zombies live), the big key
+        // window tree last so the visit budget is spent where it matters.
+        let ordered = windows.filter { !$0.isKeyWindow } + windows.filter { $0.isKeyWindow }
+        for w in ordered { walk(w) }
+        return healed
+    }
+
+    /// A context-menu VC stuck mid-dismissal whose coordinator never
+    /// completes: dismiss() no-ops on it, so its view (the tiny parked box)
+    /// is ripped out and its subtree gestures detached. The presenter
+    /// re-dismiss is best-effort and skipped while the presenter itself is
+    /// mid-transition.
+    private static func euthanize(_ vc: UIViewController) -> Bool {
+        var did = false
+        if let v = vc.viewIfLoaded {
+            detachMenuGestures(in: v)
+            did = true
+            // Belt and suspenders: a dead coordinator can re-insert the view
+            // (frames keep changing between samples). Hidden + zero alpha +
+            // detached from the hierarchy = harmless either way.
+            v.isHidden = true
+            v.alpha = 0
+            if v.superview != nil { v.removeFromSuperview() }
+        }
+        if vc.presentingViewController?.transitionCoordinator == nil {
+            vc.presentingViewController?.dismiss(animated: false)
+        }
+        return did
+    }
+
+    /// Detach (not toggle) the dead interaction's recognizers inside the
+    /// zombie's subtree. Plain pans only on menu/container views — scrolls
+    /// are never touched.
+    private static func detachMenuGestures(in root: UIView) {
+        var visited = 0
+        func walk(_ view: UIView) {
+            guard visited < 4000 else { return }
+            visited += 1
+            let vn = String(describing: type(of: view))
+            for g in view.gestureRecognizers ?? [] {
+                let n = String(describing: type(of: g))
+                if n.contains("Flex") || n.contains("ContextMenu") ||
+                    n.contains("Selection") || n.contains("Preview") || n.contains("Menu") ||
+                    (n == "UIPanGestureRecognizer" &&
+                     (vn.contains("ContextMenu") || vn.contains("Menu"))) {
+                    view.removeGestureRecognizer(g)
+                }
+            }
+            for sub in view.subviews { walk(sub) }
+        }
+        walk(root)
     }
 }

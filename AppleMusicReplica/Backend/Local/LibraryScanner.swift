@@ -94,7 +94,6 @@ enum LibraryScanner {
     static func scanIncremental(
         onProgress: @MainActor @Sendable ([MediaItem]) async -> Void = { _ in }
     ) async -> [MediaItem] {
-        let scanT0 = CFAbsoluteTimeGetCurrent()
         ensureVisibleFolder()
 
         // Synchronous enumerator pass (DirectoryEnumerator is unusable inside
@@ -210,7 +209,8 @@ enum LibraryScanner {
         // chosen cover (user assignment, or the cover most of its songs
         // carry), and the Registry/choices files are refreshed.
         let artBefore = byPath.mapValues { $0.item.artworkURL }
-        if ArtworkStore.reconcileArtwork(&byPath) {
+        let artChanged = ArtworkStore.reconcileArtwork(&byPath)
+        if artChanged {
             changed = true
         }
         // Rows the artwork pass moved (not freshly parsed) still commit —
@@ -228,7 +228,6 @@ enum LibraryScanner {
                     referenced: ArtworkStore.artworkKeepSet(entries: byPath))
             }
         }
-        print("[Perf] scan \(parsed.count) parsed + \(plan.removedPaths.count) removed in \(Int((CFAbsoluteTimeGetCurrent() - scanT0) * 1000))ms")
         return byPath.values.map(\.item)
     }
 
@@ -376,7 +375,9 @@ enum LibraryScanner {
         guard trackNumber == nil else { return title }
         guard let dash = title.firstIndex(of: "-"),
               title[..<dash].trimmingCharacters(in: .whitespaces).allSatisfy(\.isNumber),
-              !title[..<dash].isEmpty else { return title }
+              !title[..<dash].isEmpty,
+              // Debris is "01 - Title"; "1-800-273-8255" is a real title.
+              title[title.index(after: dash)...].first?.isWhitespace == true else { return title }
         let rest = title[title.index(after: dash)...].trimmingCharacters(in: .whitespaces)
         return rest.isEmpty ? title : rest
     }
@@ -472,21 +473,17 @@ enum LibraryScanner {
             if y < 1900 || y > thisYear { year = nil }
         }
 
+        // "Disc 0" is not a disc: taggers write 0 for "no disc set", and a
+        // stored 0 both invented a Disc 0 section (I AM MUSIC [V3] had two
+        // files tagged 0 against one tagged 1) and wrote their art into a
+        // separate _d0_ slot that the album then used as its cover. Treat
+        // anything below 1 as untagged.
+        if let d = discNumber, d < 1 { discNumber = nil }
+
         // Cache artwork to a file so domain MediaItems can carry a plain URL:
         // one shared file per (album, disc) — keyed by the disc tag when
         // present so multi-disc albums with per-disc covers keep them.
-        var artworkURL: URL?
-        if let artworkData, let album = trimmed(album) {
-            artworkURL = ArtworkStore.storeSlotArtwork(
-                data: artworkData,
-                key: album.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
-                disc: discNumber ?? 1
-            )
-        } else if let artworkData {
-            artworkURL = ArtworkStore.storeFileArtwork(data: artworkData, for: url.path)
-        }
-
-        let parsedItem = MediaItem(
+        var parsedItem = MediaItem(
             id: "local.\(url.path)",
             title: trimmed(title).map { stripTrackNumberPrefix($0, trackNumber: trackNumber) }
                 ?? stripTrackNumberPrefix(fallbackTitle, trackNumber: nil),
@@ -494,7 +491,7 @@ enum LibraryScanner {
             albumTitle: trimmed(album),
             albumArtistName: trimmed(albumArtist),
             duration: duration.isFinite ? duration : nil,
-            artworkURL: artworkURL,
+            artworkURL: nil,
             source: .localFile(fileURL: url),
             discNumber: discNumber,
             trackNumber: trackNumber,
@@ -502,6 +499,16 @@ enum LibraryScanner {
             year: year,
             dateAdded: dateAdded
         )
+        // Slot under the same album key the grid and the cover pass use
+        // (title-only keys merged same-titled albums by different artists).
+        if let artworkData {
+            if let key = ArtworkStore.albumKey(for: parsedItem) {
+                parsedItem.artworkURL = ArtworkStore.storeSlotArtwork(
+                    data: artworkData, key: key, disc: discNumber ?? 1)
+            } else {
+                parsedItem.artworkURL = ArtworkStore.storeFileArtwork(data: artworkData, for: url.path)
+            }
+        }
         return DatabaseStore.applyingOverride(to: parsedItem)
     }
 
