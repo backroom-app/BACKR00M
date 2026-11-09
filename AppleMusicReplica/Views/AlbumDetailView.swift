@@ -488,6 +488,205 @@ struct AlbumDetailView: View {
             }
             Button("Cancel", role: .cancel) { songPendingDeletion = nil }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // MARK: - album 3-dot menu
+
+    /// Apple's album menu. The trick for the top row inside a REGULAR
+    /// (system) context menu is `ControlGroup`: it lays its buttons out in a
+    /// horizontal strip of icon-over-label buttons, which is exactly the
+    /// Download / Favorite / Share row. Everything under the divider is a
+    /// plain vertical list, and each `Divider()` is one of Apple's four
+    /// rules (above Pin Album, above Play Next, above Suggest Less, above
+    /// Delete from Library).
+    @ViewBuilder
+    private var albumMenuContent: some View {
+        ControlGroup {
+            if onDownloadAlbum != nil {
+                Button {
+                    beginAlbumDownload()
+                } label: {
+                    Label("Download", systemImage: "arrow.down.circle")
+                }
+            }
+            let favoriteIDs = songs.compactMap(\.sourceID)
+            if !favoriteIDs.isEmpty {
+                let allFavorite = favoriteIDs.allSatisfy { favorites.isFavorite(songID: $0) }
+                Button {
+                    // One tap marks (or clears) the whole album — Apple's
+                    // album favorite is the album, not a single row.
+                    let target = !allFavorite
+                    for id in favoriteIDs where favorites.isFavorite(songID: id) != target {
+                        favorites.toggle(songID: id)
+                    }
+                } label: {
+                    Label("Favorite", systemImage: allFavorite ? "star.fill" : "star")
+                }
+            }
+            if let share = onShareAlbum {
+                Button {
+                    share()
+                } label: {
+                    Label("Share", systemImage: "square.and.arrow.up")
+                }
+            }
+        }
+
+        Divider()
+
+        let pinned = pins.isPinned(albumKey)
+        Button {
+            pins.toggle(albumKey)
+        } label: {
+            Label(pinned ? "Unpin Album" : "Pin Album",
+                  systemImage: pinned ? "pin.fill" : "pin")
+        }
+
+        // Add to Playlist (and this app's own album actions) from the
+        // owner's menu entries; Play Next and Share are placed below/top.
+        ForEach(menuActions.filter {
+            $0.title != "Play Next" && !($0.title == "Share Album" && onShareAlbum != nil)
+        }) { action in
+            Button(role: action.role) {
+                action.action()
+            } label: {
+                Label(action.title.replacingOccurrences(of: "…", with: ""),
+                      systemImage: action.systemImage)
+            }
+        }
+
+        Divider()
+
+        if let next = menuActions.first(where: { $0.title == "Play Next" }) {
+            Button {
+                next.action()
+            } label: {
+                Label("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward")
+            }
+        }
+        if let playAfter = onPlayAfter {
+            Button {
+                playAfter()
+            } label: {
+                Label("Play After", systemImage: "text.line.last.and.arrowtriangle.forward")
+            }
+        }
+
+        Divider()
+
+        // Apple's feedback entry: there is no recommendation backend to feed,
+        // so it only closes the menu.
+        Button {} label: {
+            Label("Suggest Less", systemImage: "hand.thumbsdown")
+        }
+
+        if let del = deleteAlbumAction {
+            Divider()
+            Button(role: .destructive) {
+                del.action()
+            } label: {
+                DeleteFromLibraryLabel()
+            }
+        }
+    }
+
+    private var albumKey: String {
+        AlbumPinStore.key(title: album.title, artists: album.artists)
+    }
+
+    // MARK: - album download state
+
+    /// Aggregate download progress (0...1) across the album's playable rows.
+    /// This row's live download fraction, or nil when the track has no job
+    /// running. Apple rings EVERY row while an album downloads (the 2026-10-28
+    /// 4:38 capture), so the row accessory asks this before falling back to
+    /// the offline disc.
+    /// Offline as of right now: the snapshot flag, or a download job that
+    /// just finished (the snapshot only refreshes when the whole batch ends,
+    /// so each row's disc waited for the last song).
+    private func isOfflineNow(_ song: Song) -> Bool {
+        if song.isOffline { return true }
+        guard let id = song.sourceID, let job = downloads.state(for: id) else { return false }
+        return job.isCompleted && job.error == nil
+    }
+
+    private func rowDownloadProgress(_ song: Song) -> Double? {
+        guard let id = song.sourceID, let job = downloads.state(for: id),
+              !job.isCompleted, job.error == nil else { return nil }
+        return job.progress
+    }
+
+    private var liveDownloadFraction: Double {
+        let tracks = songs.filter { $0.sourceID != nil && !$0.pending }
+        guard !tracks.isEmpty else { return 1 }
+        var total = 0.0
+        for song in tracks {
+            if isOfflineNow(song) { total += 1; continue }
+            guard let id = song.sourceID, let job = downloads.jobs[id] else { continue }
+            total += job.isCompleted ? 1 : max(0.02, job.progress)
+        }
+        return min(1, total / Double(tracks.count))
+    }
+
+    /// What the header circle draws. Until the owner taps Download this is
+    /// derived from what is actually on disk (an album whose files are all
+    /// local is already downloaded), then the tapped sequence owns it.
+    private var displayedDownloadPhase: AlbumDownloadPhase {
+        if let downloadPhase { return downloadPhase }
+        let running = songs.contains { song in
+            guard let id = song.sourceID, let job = downloads.jobs[id] else { return false }
+            return !job.isCompleted
+        }
+        if running { return .downloading }
+        if songs.contains(where: { !$0.pending }),
+           songs.allSatisfy({ $0.pending || isOfflineNow($0) }) {
+            return .downloaded
+        }
+        return .idle
+    }
+
+    /// "Remove Download" behind the checkmark: delete this album's offline
+    /// copies and forget their index entries so every row streams again.
+    /// Only files the downloader made are touched — `isDownloadedCopy`
+    /// refuses anything the owner put in the library, so a fully-local album
+    /// is never erased by this button.
+    private func removeAlbumDownloads() {
+        let ids = songs.compactMap(\.sourceID)
+        Task { @MainActor in
+            // Shared with the Library's album menu (AlbumOfflineCopies), so
+            // both routes delete exactly the same files and restore the same
+            // retired stream rows.
+            await AlbumOfflineCopies.remove(ids)
+            withAnimation(.easeOut(duration: 0.2)) { downloadPhase = .idle }
+        }
+    }
+
+    /// Download, then the traced sequence: a spinning quarter ring while the
+    /// app works out what it is fetching, the real arc plus the rounded
+    /// square during the transfer (25% floor), a full ring, then the
+    /// checkmark drawn on. The 1.5s estimating beat is the recording's own
+    /// (ring at 00:01:23, the square joining at 00:01:53).
+    private func beginAlbumDownload() {
+        guard onDownloadAlbum != nil else { return }
+        downloadTask?.cancel()
+        withAnimation(.easeOut(duration: 0.15)) { downloadPhase = .estimating }
+        onDownloadAlbum?()
+        downloadTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            if Task.isCancelled { return }
+            withAnimation(.easeOut(duration: 0.15)) { downloadPhase = .downloading }
+            var waited = 0.0
+            while liveDownloadFraction < 1 && waited < 90 {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                if Task.isCancelled { return }
+                waited += 0.1
+            }
+            // Hold the completed ring briefly before swapping to the tick.
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            if Task.isCancelled { return }
+            withAnimation(.easeOut(duration: 0.22)) { downloadPhase = .downloaded }
+        }
     }
 
     private var ellipsisGlyph: some View {
@@ -1755,10 +1954,25 @@ private struct SongRow: View {
                         // fill ratio, ours 11.67pt at 0.38-0.41 — the same
                         // height at a clearly heavier stroke. Apple's
                         // tracklist has never been bold (owner).
-                        Text(song.pending ? "" : (titleOverride ?? song.title))
-                            .font(.system(size: 16))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
+                        // UILabel, not Text: SwiftUI's line breaking pushes a word
+                        // down to avoid a one-word last line ("Bring Me" /
+                        // "The Horizon)"); Apple's tracklist doesn't, and only
+                        // UIKit exposes that switch (lineBreakStrategy).
+                        TrackTitleLabel(text: song.pending ? "" : song.title)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                                titleExtra = max(0, $0 - TrackTitleLabel.oneLineHeight)
+                            }
+                            // Publishes the title's centre so the row's dots can
+                            // align to the line they belong to (see `row(for:)`).
+                            // -0.34 is the line box vs INK centre: SF's line box
+                            // sits half a pixel lower than the glyphs, and
+                            // Apple centres its ellipsis on the ink. It is one
+                            // font-metric constant for every row — unlike the
+                            // per-row `lift` it replaced, it does not depend on
+                            // whether the title wraps or how tall the cell is.
+                            .alignmentGuide(.titleLine) {
+                                $0[VerticalAlignment.center] - 0.34
+                            }
                         if showsExplicit {
                             // Baseline-anchored, not line-box centred: in a
                             // two-line row the centred chip landed on 667.67
@@ -1769,7 +1983,12 @@ private struct SongRow: View {
                             // between a one-line row (0.34 low) and a
                             // two-line one (0.33 high) instead of 0.33/0.66.
                             ExplicitBadge()
-                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+                                // The 0.33 that used to be an offset on the
+                                // badge itself, folded into the baseline the
+                                // chip is anchored by — same ink, but the
+                                // anchor now carries the correction, so the
+                                // chip keeps it at any text size.
+                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 0.33 }
                         }
                     }
                     // Apple's feature rule: no subtitle for bare
@@ -1785,7 +2004,7 @@ private struct SongRow: View {
                 // A pending row is a shell, not a song: its real title is
                 // still on the wire. Trailing clearance is only for the
                 // duplicate badge (a tappable Menu sibling).
-                .padding(.trailing, song.isDuplicate && !song.pending ? 38 : 0)
+                .padding(.trailing, trailingReserve)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .foregroundStyle(.white)
