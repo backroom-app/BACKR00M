@@ -1157,10 +1157,6 @@ struct AlbumDetailView: View {
             // The header's bottom pad delivers the traced gap header box
             // bottom(586.33) -> first song box top(622.67) = 36.33; row
             // cells stay one uniform height (see sectionHeader).
-            if isFirstSection {
-                TipView(TrackSwipeTip())
-                    .listRowSeparator(.hidden)
-            }
             ForEach(Array(section.songs.enumerated()), id: \.element.id) { index, song in
                 row(for: song,
                     // Reference separators are inset to the TITLE column,
@@ -1170,6 +1166,7 @@ struct AlbumDetailView: View {
                     dividerStyle: isLastSection && index == section.songs.count - 1
                         ? .full : .indented,
                     isActive: song.sourceID != nil && song.sourceID == activeSourceID)
+                .popoverTip(isFirstSection && index == 0 ? TrackSwipeTip() : nil, arrowEdge: .top)
             }
             .onMove(perform: onReorderSongs != nil
                 ? { from, to in performMove(fromOffsets: from, toOffset: to) }

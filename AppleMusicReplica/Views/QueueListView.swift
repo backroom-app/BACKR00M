@@ -708,11 +708,6 @@ struct QueueHeaderOverlay: View {
             // gap From box bottom ~254.3 -> first row art-top 273 = 18.7
             ScrollView(showsIndicators: false) {
                 LazyVStack(spacing: 0) {
-                    if !queueRows.isEmpty {
-                        TipView(QueueSwipeTip())
-                            .padding(.horizontal, 20)
-                            .padding(.bottom, 10)
-                    }
                     ForEach(queueRows) { row in
                         UpNextInteractiveRow(
                             item: row.item,
@@ -747,6 +742,7 @@ struct QueueHeaderOverlay: View {
                             onDragEnded: { queueDragEnded() }
                         )
                         .zIndex(draggedRowID == row.uid ? 10 : 0)
+                        .popoverTip(row.uid == queueRows.first?.uid ? QueueSwipeTip() : nil, arrowEdge: .top)
                     }
                 }
                 .padding(.top, 18.7)
@@ -1487,12 +1483,10 @@ private struct LyricsPane: View {
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 0) {
-                        if lyrics.lines.contains(where: { $0.meaning != nil }) {
-                            TipView(LyricMeaningTip())
-                                .padding(.bottom, 12)
-                        }
+                        let firstMeaning = lyrics.lines.firstIndex { $0.meaning != nil }
                         ForEach(Array(lyrics.lines.enumerated()), id: \.element.id) { index, line in
                             lyricLine(line, index: index, isActive: index == activeIndex)
+                                .popoverTip(index == firstMeaning ? LyricMeaningTip() : nil, arrowEdge: .top)
                                 .id(index)
                             // The annotation bubble renders INLINE, right under
                             // its line, rather than as an overlay pinned over

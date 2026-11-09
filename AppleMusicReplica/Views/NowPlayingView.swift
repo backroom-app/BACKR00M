@@ -727,6 +727,9 @@ struct NowPlayingView: View {
                         }
                     }
                         .frame(height: 23.555, alignment: .top)
+                        // Onboarding: on the title, which is always visible (in tall-cover mode
+                        // the square art is hidden, and the tip pointed at nothing near the top).
+                        .popoverTip(isOpen && !showQueue ? npTips.currentTip as? NowPlayingSwipeTip : nil, arrowEdge: .bottom)
                     // Apple's secondary controls ADD a fixed brightness to whatever is behind them
                     // Additive (plusLighter), like every translucent Now Playing control.
                     let artistWidth = Self.textWidth(shownArtists, size: 19.85, weight: .regular)
@@ -984,8 +987,7 @@ struct NowPlayingView: View {
                 .onTapGesture {
                     if currentTrack != nil && !showQueue { showVitrineFullscreen = true }
                 }
-                // Onboarding (only while Now Playing is open and the queue isn't).
-                .popoverTip(isOpen && !showQueue ? npTips.currentTip as? NowPlayingSwipeTip : nil, arrowEdge: .bottom)
+
                 // Scroll-collapse (IMG_2457): once the queue list scrolls down,
                 // the compact header — including the flying album art — folds
                 // away so the pills rise to the top and more rows show. The

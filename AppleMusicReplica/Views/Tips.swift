@@ -1,5 +1,6 @@
 import SwiftUI
 import TipKit
+import UIKit
 
 // Onboarding hints for hidden gestures (owner's picks, docs/HIDDEN-FEATURES.md).
 // TipKit shows each tip once, only on the screen it belongs to; popovers point at
@@ -81,20 +82,42 @@ enum AppTips {
     }
 }
 
-/// The mini bar is LNPopup's UIKit view: a popover can't anchor to it cleanly
-/// (on device it covered the bar, off-centre). An inline card floating just
-/// above the bar, arrow pointing down at it, lands in a predictable place.
-struct MiniBarTipAnchor: View {
-    @State private var tips = TipGroup(.ordered) {
-        MiniBarOpenTip()
-        MiniBarSwipeTip()
+/// The mini bar is LNPopup's UIKit view, so its tips use TipKit's UIKit popover
+/// anchored to the real bar (a SwiftUI popover on a guessed spot landed over the
+/// bar, off-centre). Shown one after the other, only while the bar has a song
+/// and Now Playing is closed.
+@MainActor
+final class MiniBarTipPresenter {
+    static let shared = MiniBarTipPresenter()
+    weak var bar: UIView?
+    var canShow: () -> Bool = { false }
+    private var started = false
+    private weak var shown: UIViewController?
+
+    func start() {
+        guard !started else { return }
+        started = true
+        Task {
+            await run(MiniBarOpenTip())
+            await run(MiniBarSwipeTip())
+        }
     }
 
-    var body: some View {
-        if let tip = tips.currentTip {
-            TipView(tip, arrowEdge: .bottom)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 150)
+    private func run<T: Tip>(_ tip: T) async {
+        while true {
+            if case .invalidated = tip.status { shown?.dismiss(animated: true); return }
+            let ok = canShow() && tip.shouldDisplay
+            if ok, shown == nil, let bar, let window = bar.window, var top = window.rootViewController {
+                while let next = top.presentedViewController { top = next }
+                let popover = TipUIPopoverViewController(tip, sourceItem: bar)
+                popover.popoverPresentationController?.permittedArrowDirections = .down
+                top.present(popover, animated: true)
+                shown = popover
+            } else if !ok, let current = shown {
+                current.dismiss(animated: true)
+                shown = nil
+            }
+            try? await Task.sleep(nanoseconds: 700_000_000)
         }
     }
 }

@@ -225,9 +225,10 @@ struct ContentView: View {
         // is exactly what made the app feel heavy while music played.
         .background(PopupBarProgressSink(clock: player.clock,
                                          duration: player.duration))
-        // Onboarding: the mini bar's tap/swipe tips (only while the bar shows).
-        .overlay(alignment: .bottom) {
-            if player.currentTrack != nil && !isPopupOpen { MiniBarTipAnchor() }
+        // Onboarding: the mini bar's tap/swipe tips, as popovers on the real bar.
+        .task {
+            MiniBarTipPresenter.shared.canShow = { [player] in player.currentTrack != nil && !isPopupOpen }
+            MiniBarTipPresenter.shared.start()
         }
     }
 
@@ -512,7 +513,10 @@ struct ContentView: View {
         // environment, read from the wrapper's context — so they live here,
         // AFTER .popup(), never inside popupContent (modifiers there never
         // reach the proxy).
-        .popupBarCustomizer { [minimizationWatch] bar in minimizationWatch.watch(bar) }
+        .popupBarCustomizer { [minimizationWatch] bar in
+            minimizationWatch.watch(bar)
+            MiniBarTipPresenter.shared.bar = bar
+        }
         // Solid popup backing: kills LNPopupContentView's internal glass so
         // there's no blur lagging behind the pull-to-dismiss drag.
         .popupContentViewCustomizer { contentView in
