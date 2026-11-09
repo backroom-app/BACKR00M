@@ -1,6 +1,6 @@
 // POST { track_id }                 (signed in: your own track)
 // POST { track_id, share_token }    (anyone with a valid, unexpired share link)
-//  -> { play_url }   (presigned GET, 1 hour)
+//  -> { play_url }   (presigned GET, 1 hour). Taken-down tracks never play.
 import { adminClient, cors, json, presign, userClient } from "../_shared/r2.ts";
 
 Deno.serve(async (req) => {
@@ -20,14 +20,14 @@ Deno.serve(async (req) => {
       .select("drop_id, expires_at").eq("token", share_token).maybeSingle();
     if (!link || (link.expires_at && new Date(link.expires_at) < new Date())) return json({ error: "link invalid or expired" }, 403);
     const { data: track } = await admin.from("tracks")
-      .select("r2_key").eq("id", track_id).eq("drop_id", link.drop_id).eq("uploaded", true).maybeSingle();
+      .select("r2_key").eq("id", track_id).eq("drop_id", link.drop_id).eq("uploaded", true).is("removed_at", null).maybeSingle();
     key = track?.r2_key ?? null;
   } else {
     const db = userClient(req);
     const { data: { user } } = await db.auth.getUser();
     if (!user) return json({ error: "sign in first" }, 401);
     const { data: track } = await db.from("tracks")
-      .select("r2_key").eq("id", track_id).eq("uploaded", true).maybeSingle();   // RLS: own tracks only
+      .select("r2_key").eq("id", track_id).eq("uploaded", true).is("removed_at", null).maybeSingle();   // RLS: own tracks only
     key = track?.r2_key ?? null;
   }
   if (!key) return json({ error: "track not found" }, 404);
