@@ -1510,6 +1510,8 @@ final class OfflineDownloadManager: ObservableObject {
         let id: UUID
         let label: String
         let items: [MediaItem]
+        /// Started by Auto Download Library (nil in batches saved by older builds).
+        var automatic: Bool? = nil
     }
     private nonisolated static let pendingBatchesKey = "amr.pendingDownloadBatches.v1"
 
@@ -1522,8 +1524,8 @@ final class OfflineDownloadManager: ObservableObject {
         UserDefaults.standard.set(try? JSONEncoder().encode(batches), forKey: pendingBatchesKey)
     }
 
-    private static func savePendingBatch(label: String, items: [MediaItem]) -> UUID {
-        let batch = PendingBatch(id: UUID(), label: label, items: items)
+    private static func savePendingBatch(label: String, items: [MediaItem], automatic: Bool) -> UUID {
+        let batch = PendingBatch(id: UUID(), label: label, items: items, automatic: automatic)
         storePendingBatches(pendingBatches() + [batch])
         return batch.id
     }
@@ -1552,7 +1554,7 @@ final class OfflineDownloadManager: ObservableObject {
         cancelLock.lock(); cancelledIDs.formUnion(ids); cancelLock.unlock()
         storePendingBatches(pendingBatches().compactMap { batch in
             let kept = batch.items.filter { !ids.contains($0.id) }
-            return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept)
+            return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic)
         })
         Task { @MainActor in shared.clearJobs(ids) }
     }
@@ -1573,8 +1575,26 @@ final class OfflineDownloadManager: ObservableObject {
     /// upgrade to a `.part` file + Range resume if tracks are large.
     func resumePendingBatches() async {
         for batch in Self.pendingBatches() {
-            await downloadBatch(batch.items, label: batch.label, keepLatestOnly: false, resuming: batch.id)
+            // Auto Download's own batches only resume while the setting is on
+            // (review PR #7: turning it off still resumed them on relaunch).
+            if batch.automatic == true, !ModSettings.shared.autoDownloadLibrary {
+                Self.removePendingBatch(batch.id)
+                continue
+            }
+            await downloadBatch(batch.items, label: batch.label, keepLatestOnly: false,
+                                resuming: batch.id, automatic: batch.automatic == true)
         }
+    }
+
+    /// Auto Download turned off: forget its saved batches so nothing resumes.
+    static func discardAutomaticBatches() {
+        storePendingBatches(pendingBatches().filter { $0.automatic != true })
+    }
+
+    /// Ids with a download in flight right now (not finished, not failed).
+    func isDownloading(_ id: String) -> Bool {
+        guard let job = state(for: id) else { return false }
+        return !job.isCompleted && job.error == nil
     }
 
     func downloadBatch(_ items: [MediaItem],
@@ -1582,16 +1602,21 @@ final class OfflineDownloadManager: ObservableObject {
                        label: String,
                        refreshAfter: Bool = true,
                        keepLatestOnly: Bool = true,
-                       resuming resumeID: UUID? = nil) async {
+                       resuming resumeID: UUID? = nil,
+                       automatic: Bool = false) async {
         let filtered = keepLatestOnly ? Self.filterLatestVersions(items) : items
         // A fresh request re-enables its songs; a resumed batch skips any
-        // that were deleted since it was saved.
-        if resumeID == nil { Self.uncancel(ids: filtered.map(\.id)) }
+        // that were deleted since it was saved. Auto Download never re-enables:
+        // a song the user deleted must stay deleted (review PR #7).
+        if resumeID == nil, !automatic {
+            Self.uncancel(ids: filtered.map(\.id))
+            AutoLibraryDownloader.allowAgain(ids: filtered.map(\.id))
+        }
         let items = filtered.filter { !Self.isCancelled($0.id) }
         guard !items.isEmpty else { return }
         // Saved so a kill mid-download resumes on next launch instead of leaving a
         // half album (finished tracks are skipped by `download`).
-        let batchID = resumeID ?? Self.savePendingBatch(label: label, items: items)
+        let batchID = resumeID ?? Self.savePendingBatch(label: label, items: items, automatic: automatic)
         // Downloading implies Add to Library (Apple's flow): every streamed
         // song joins the library BEFORE fetching, so its row exists to show
         // progress. Without this, a download started outside the library

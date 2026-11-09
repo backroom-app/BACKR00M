@@ -248,6 +248,8 @@ enum AlbumOfflineCopies {
             OfflineDownloadManager.forgetDownload(localPath: path)
         }
         for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
+        // The user chose streaming for these: Auto Download must not re-fetch them.
+        AutoLibraryDownloader.optOut(ids: restoreIDs)
         let retired = OfflineDownloadManager.takeRetiredStreamRows(matching: restoreIDs)
         if !retired.isEmpty { DatabaseStore.addToLibrary(retired) }
         guard !removedPaths.isEmpty else { return }
