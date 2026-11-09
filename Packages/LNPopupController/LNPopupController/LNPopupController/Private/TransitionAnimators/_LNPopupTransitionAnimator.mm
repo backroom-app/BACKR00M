@@ -260,6 +260,9 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 		{
 			_transitionView = [[_LNPopupTransitionView alloc] initWithSourceView:self.view];
 		}
+		id<AMRFlightCoverHook> amrFB = _AMRFlightCover();
+		_amrFullBleed = _wantsContentTransition && _transitionView != nil && [amrFB respondsToSelector:@selector(isFullBleedNow)] && [amrFB isFullBleedNow];
+		if(_amrFullBleed) { AMRDisableDisplayCompositing(_transitionView.sourceLayer); }
 		
 		if(_wantsContentTransition)
 		{
