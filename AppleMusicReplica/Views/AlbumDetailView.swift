@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import TipKit
 import UIKit
 
 // Rebuilt from the two Album View traces (~/Downloads/Untitled.zip, 1170x2532
@@ -323,7 +324,7 @@ struct AlbumDetailView: View {
             // from the `songs` state, so a confirmed delete re-sections the
             // remaining rows immediately.
             ForEach(sections) { section in
-                songSection(section, isLastSection: section.id == sections.last?.id)
+                songSection(section, isFirstSection: section.id == sections.first?.id, isLastSection: section.id == sections.last?.id)
             }
 
             // Catalog-style bottom rails (trace 0177-0179): Other Versions
@@ -982,7 +983,12 @@ struct AlbumDetailView: View {
             }
         }
         .contentShape(Rectangle())
-        .onTapGesture { if quality != nil { showQuality = true } }
+        .onTapGesture {
+            guard quality != nil else { return }
+            QualityTip().invalidate(reason: .actionPerformed)
+            showQuality = true
+        }
+        .popoverTip(quality != nil ? QualityTip() : nil, arrowEdge: .top)
         .popover(isPresented: $showQuality) {
             if let quality {
                 QualityPopover(quality: quality)
@@ -1143,7 +1149,7 @@ struct AlbumDetailView: View {
     /// song-name edge; only the LAST divider of the LAST section stretches
     /// all the way to the left (trace note). Each SongRow carries its own
     /// bottom divider so the 19.67/19.33 gaps are exact.
-    private func songSection(_ section: AlbumSection, isLastSection: Bool) -> some View {
+    private func songSection(_ section: AlbumSection, isFirstSection: Bool = false, isLastSection: Bool) -> some View {
         Section {
             if let header = section.header {
                 sectionHeader(header, songs: section.songs)
@@ -1151,6 +1157,10 @@ struct AlbumDetailView: View {
             // The header's bottom pad delivers the traced gap header box
             // bottom(586.33) -> first song box top(622.67) = 36.33; row
             // cells stay one uniform height (see sectionHeader).
+            if isFirstSection {
+                TipView(TrackSwipeTip())
+                    .listRowSeparator(.hidden)
+            }
             ForEach(Array(section.songs.enumerated()), id: \.element.id) { index, song in
                 row(for: song,
                     // Reference separators are inset to the TITLE column,

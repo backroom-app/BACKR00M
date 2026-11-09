@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import UIKit
 import AVKit
 import LNPopupUI // .popupTransitionTarget() — popup bar artwork handoff
@@ -88,6 +89,11 @@ struct NowPlayingView: View {
     /// Scrubbing position in seconds while the finger is down; nil = live.
     @State private var volExpanded = false
     @State private var showQueue = false
+    /// Onboarding tips for Now Playing's hidden gestures, one at a time.
+    @State private var npTips = TipGroup(.ordered) {
+        NowPlayingSwipeTip()
+        ArtistMenuTip()
+    }
     /// Vitrine animated fullscreen art + time-synced lyrics (tap the cover).
     @State private var showVitrineFullscreen = false
     /// Last layout frame reported by the art slot's `onGeometryChange`.
@@ -736,6 +742,7 @@ struct NowPlayingView: View {
                         .frame(height: 22.377, alignment: .top)
                         .blendMode(.plusLighter)
                         .opacity(artistInButton ? 0 : 1)
+                        .popoverTip(isOpen && !showQueue ? npTips.currentTip as? ArtistMenuTip : nil, arrowEdge: .top)
                         // Tap the artist: Apple's Go to Album / Go to Artist menu. Covers the text only.
                         .overlay(alignment: .topLeading) {
                             TapMenuButton(children: artistMenuRows,
@@ -977,6 +984,8 @@ struct NowPlayingView: View {
                 .onTapGesture {
                     if currentTrack != nil && !showQueue { showVitrineFullscreen = true }
                 }
+                // Onboarding (only while Now Playing is open and the queue isn't).
+                .popoverTip(isOpen && !showQueue ? npTips.currentTip as? NowPlayingSwipeTip : nil, arrowEdge: .bottom)
                 // Scroll-collapse (IMG_2457): once the queue list scrolls down,
                 // the compact header — including the flying album art — folds
                 // away so the pills rise to the top and more rows show. The
