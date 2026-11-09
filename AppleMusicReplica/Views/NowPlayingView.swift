@@ -89,6 +89,10 @@ struct NowPlayingView: View {
     /// Scrubbing position in seconds while the finger is down; nil = live.
     @State private var volExpanded = false
     @State private var showQueue = false
+    /// Cover videos pause while Now Playing sits closed (review PR #8: they kept
+    /// decoding in the background all session). They resume as soon as an open
+    /// starts, so the flight still draws a running cover.
+    private var coversAtRestClosed: Bool { !isOpen && transition.progress <= 0.001 }
     /// Onboarding tips for Now Playing's hidden gestures, one at a time.
     @State private var npTips = TipGroup(.ordered) {
         NowPlayingSwipeTip()
@@ -884,7 +888,7 @@ struct NowPlayingView: View {
                                    // art fade. Fading it here too made a second crossfade at the
                                    // landing. Frozen while dragged (`paused`).
                                    active: true,
-                                   paused: transition.interactiveDragActive,
+                                   paused: transition.interactiveDragActive || coversAtRestClosed,
                                    nowPlaying: true,
                                    storeID: currentTrack?.appleStoreID)
             } else {
@@ -1147,7 +1151,8 @@ struct NowPlayingView: View {
                 let r = showQueue
                     ? lastArtFrame.offsetBy(dx: -origin.x, dy: -origin.y)
                     : CGRect(x: 0, y: 0, width: geo.size.width, height: geo.size.width / 0.75)
-                FrameVideoView(url: tallCoverURL, paused: transition.interactiveDragActive, nowPlaying: true)
+                FrameVideoView(url: tallCoverURL, paused: transition.interactiveDragActive || coversAtRestClosed,
+                               nowPlaying: true)
                     .frame(width: r.width, height: r.height)
                     .clipped()
                     // The fade dissolves as it shrinks (a solid layer's opacity animates, stops don't).
