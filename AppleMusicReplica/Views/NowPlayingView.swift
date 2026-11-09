@@ -1225,13 +1225,20 @@ struct NowPlayingView: View {
             // and their top edges line up (Q6/Q7/Q38).
             ZStack {
                 GlassPane()
-                ChoreographedBackdrop(
-                    artworkURL: artworkURL,
-                    // No bundled debug art: empty falls back to the
-                    // shader's flat gray (BackdropEngine guards !isEmpty).
-                    fallbackName: "",
-                    audioFileURL: backdropAudioURL,
-                    isPlaying: isPlaying)
+                // Backdrop + tall cover are ONE piece: in full-bleed the open/close flight
+                // morphs it (screen-sized) to the bar thumb, under the UI.
+                ZStack(alignment: .topLeading) {
+                    ChoreographedBackdrop(
+                        artworkURL: artworkURL,
+                        // No bundled debug art: empty falls back to the
+                        // shader's flat gray (BackdropEngine guards !isEmpty).
+                        fallbackName: "",
+                        audioFileURL: backdropAudioURL,
+                        isPlaying: isPlaying)
+                    tallCoverLayer
+                }
+                .popupTransitionTarget(fullBleedActive)
+                .animation(.easeInOut(duration: 0.45), value: fullBleedActive)
             }
         }
         // The deterministic skip drag lives on a transparent landmark view
