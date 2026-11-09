@@ -24,3 +24,6 @@ ota/Payload/
 # are captured third-party API responses. Local-only, never commit either.
 .mitmproxy/
 api_*__*
+
+# Local Claude Code settings (per machine)
+.claude/settings.local.json
