@@ -32,6 +32,10 @@ struct ContentView: View {
     /// detached-search mode binds it to the TabView-level searchable field
     /// (the tab-chrome morph) through TabChromeSearch below.
     @State private var tabSearchQuery = ""
+    /// Search field focus. Set only by RE-tapping the selected Search tab:
+    /// the first tap just opens the tab (keyboard stayed up and covered the
+    /// toolbar's module menu).
+    @State private var searchFieldActive = false
 
     /// Search-activation wiring for the detached iOS 26 search tab only
     /// (connectedSearchTab ON; relaunch-applied like the role itself).
@@ -45,8 +49,10 @@ struct ContentView: View {
     private struct TabChromeSearch: ViewModifier {
         func body(content: Content) -> some View {
             if ModSettings.shared.connectedSearchTab {
+                // NOT `.searchTabSelection`: that opened the field + keyboard on
+                // every selection. Re-tapping the tab focuses it instead (see
+                // the selection binding).
                 content
-                    .tabViewSearchActivation(.searchTabSelection)
             } else {
                 content
             }
@@ -75,14 +81,47 @@ struct ContentView: View {
     @ObservedObject private var player = MusicBackend.shared.player
     @Environment(\.scenePhase) private var scenePhase
     /// Watches the real popup-bar frame (see PopupBarFrameWatch below).
-    @StateObject private var minimizationWatch = PopupBarMinimizationWatch()
+    // @State, not @StateObject: owned but NOT observed here. Observing it
+    // re-rendered this whole tree on every minimize/expand and re-sent every
+    // bar item, which blinked the title/artist. Only PopupBarTransport (the
+    // buttons) observes `minimized`.
+    @State private var minimizationWatch = PopupBarMinimizationWatch()
+    /// LATched "Now Playing is built" flag — see `popupContent`.
+    ///
+    /// This exists to keep the launch saving WITHOUT the close-path flicker.
+    /// Building the tree only while `isPopupOpen || progress > 0 ||
+    /// transitioning` was too eager at the TEARDOWN end: on a close the three
+    /// flags all drop to false at the moment the animation settles, so SwiftUI
+    /// destroyed the whole Now Playing subtree in the same frame the popup
+    /// controller was finishing its own dismantle and the tab bar was
+    /// re-appearing. That is a large structural change landing on a settling
+    /// layout — the tab bar visibly flickers. Latching keeps the cost where it
+    /// actually helped (nothing is built before the first open) and moves the
+    /// teardown out of the close entirely.
+    @State private var nowPlayingMounted = false
 
     // FIX(build): extracted from body — the compiler cannot type-check
     // the full TabView + .task + .popup expression as one unit in Release
     // ("unable to type-check this expression in reasonable time").
     private var popupContent: some View {
         Group {
-            if let track = player.currentTrack {
+            // The popup's content view exists from launch (a restored session
+            // keeps the bar up), but the traced Now Playing tree — thousands
+            // of views, plus its Metal backdrop — is NOT built until the popup
+            // is actually opening. Building it at launch cost ~3.9s before the
+            // Library's first frame (measured build 44), i.e. the app was
+            // unresponsive while assembling a screen nobody could see.
+            //
+            // The gate is the live flags OR'd with a STICKY latch
+            // (`nowPlayingMounted`). Before the first open that is exactly the
+            // old condition, so first-open timing is unchanged (no empty
+            // popup flash); from the first open onward the latch holds the
+            // tree up, so the close can never tear it down. See the state's
+            // own comment for why the teardown was the flicker.
+            if player.currentTrack != nil,
+               nowPlayingMounted || isPopupOpen
+                   || transition.progress > 0 || transition.transitioning,
+               let track = player.currentTrack {
                 // The traced Now Playing screen, fed with the real backend
                 // track + controls.
                 let index = player.queuePosition
@@ -123,8 +162,10 @@ struct ContentView: View {
                     skipGate: skipGate,
                     swipeNext: swipeNext,
                     swipePrevious: swipePrevious,
-                    songID: track.id,
-                    currentTrack: track,
+                    songID: missingSong ? nil : track.id,
+                    // nil = the view's placeholder state: no animated/tall
+                    // cover, no lyrics/menu, transport disabled.
+                    currentTrack: missingSong ? nil : track,
                     // Frames for the art slot when the row is a music video
                     // (nil for every song) — see PlaybackCoordinator.videoPlayer.
                     videoPlayer: player.videoPlayer,
@@ -152,40 +193,48 @@ struct ContentView: View {
                         Task { try? await player.play(item) }
                     }
                 )
-                // TOP RESTING BAR (user spec): now framework-true — the REAL
-                // popup bar parks just above the screen top while the popup
-                // is open (_frameForOpenPopupBar) at 0 opacity (chrome driver
-                // hides it at rest-open), which IS the "rests at the top of
-                // the view" destination. The hand-rolled TopRestingBar
-                // duplicate collapsed into the real bar at a different spot
-                // (device round-5) and is removed.
-                //
-                // THE GRAY SHEET (device round-4 root cause): this used to
-                // paint the content backing solid `Palette.controlBackground`
-                // — an opaque layer UNDER the entire choreography that never
-                // faded, masked the liquid glass, and made the backdrop's
-                // fade read as dead. nil = translucent backing (the
-                // framework's own documented path); the framework's
-                // systemBackground effect view is hidden by the driver.
-                .popupContentBackgroundColor(nil)
-                .popupItems(selection: queueTrackID) {
-                    player.queue.indices.map { popupItem(at: $0) }
-                }
-                // Keep the bar's thin progress line live off the clock alone:
-                // the 5 Hz rebuild of this whole tree (and every popup item)
-                // is exactly what made the app feel heavy while music played.
-                .background(PopupBarProgressSink(clock: player.clock,
-                                                 duration: player.duration))
             } else {
                 Color.black
             }
         }
+        // Applied to the Group, NOT inside the `if` above: the bar's items
+        // (title, subtitle, art) must exist from launch. Inside the branch they
+        // only appeared after the first open, so a restored session showed an
+        // empty bar until Now Playing had been opened and dismissed once.
+        // TOP RESTING BAR (user spec): now framework-true — the REAL
+        // popup bar parks just above the screen top while the popup
+        // is open (_frameForOpenPopupBar) at 0 opacity (chrome driver
+        // hides it at rest-open), which IS the "rests at the top of
+        // the view" destination. The hand-rolled TopRestingBar
+        // duplicate collapsed into the real bar at a different spot
+        // (device round-5) and is removed.
+        //
+        // THE GRAY SHEET (device round-4 root cause): this used to
+        // paint the content backing solid `Palette.controlBackground`
+        // — an opaque layer UNDER the entire choreography that never
+        // faded, masked the liquid glass, and made the backdrop's
+        // fade read as dead. nil = translucent backing (the
+        // framework's own documented path); the framework's
+        // systemBackground effect view is hidden by the driver.
+        .popupContentBackgroundColor(nil)
+        .popupItems(selection: queueTrackID) {
+            player.queue.indices.map { popupItem(at: $0) }
+        }
+        // Keep the bar's thin progress line live off the clock alone:
+        // the 5 Hz rebuild of this whole tree (and every popup item)
+        // is exactly what made the app feel heavy while music played.
+        .background(PopupBarProgressSink(clock: player.clock,
+                                         duration: player.duration))
     }
 
     var body: some View {
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
-        TabView(selection: $selection) {
+        TabView(selection: Binding(get: { selection }, set: { tapped in
+            // Re-tap of the tab you're on: Search focuses its field.
+            if tapped == selection, tapped == .search { searchFieldActive = true }
+            selection = tapped
+        })) {
             Tab("Home", systemImage: "house", value: AppTab.home) {
                 HomeExploreView()
             }
@@ -209,7 +258,7 @@ struct ContentView: View {
                 // connected tab (the default).
                 role: ModSettings.shared.connectedSearchTab ? .search : nil
             ) {
-                SearchView(query: $tabSearchQuery)
+                SearchView(query: $tabSearchQuery, fieldActive: $searchFieldActive)
             }
         }
         // Every tab minimizes on scroll-down, search included: the
@@ -238,6 +287,38 @@ struct ContentView: View {
             // One Apple Music auth prompt at launch + flush any Last.fm
             // scrobbles cached while the app was closed.
             await MusicBackend.shared.warmUp()
+            // Finish any album download the app was killed in the middle of.
+            Task { await OfflineDownloadManager.shared.resumePendingBatches() }
+            // Build Now Playing in the background shortly after launch, so the first open
+            // flies like the later ones (its cover player and art zoom are already live).
+            Task {
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                if player.currentTrack != nil, !nowPlayingMounted { nowPlayingMounted = true }
+            }
+            #if DEBUG
+            // FLIGHT FREEZE TEST: AMR_FREEZEOPEN=1 opens Now Playing on the restored track 5s after
+            // launch; LNPopup's animator holds the open at 97% for 6s, then lands (screenshot both).
+            if ProcessInfo.processInfo.environment["AMR_FREEZEOPEN"] != nil {
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                if player.currentTrack != nil { isPopupOpen = true }
+            }
+            // UNATTENDED NOW PLAYING CAPTURE: AMR_NPCAPTURE="<album substring>" plays that album's
+            // first track muted, pauses it at 0:00 and opens the player, ready for
+            // `pymobiledevice3 developer dvt screenshot`. Replaces the queue, so test launches only.
+            if let needle = ProcessInfo.processInfo.environment["AMR_NPCAPTURE"]?.lowercased() {
+                await MediaLibrary.shared.refresh()
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                if let album = MediaLibrary.shared.albums.first(where: { $0.title.lowercased().contains(needle) }),
+                   let track = album.tracks.first {
+                    player.setVolume(0)
+                    try? await player.play(track, queue: album.tracks)
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    player.pause()
+                    player.seek(to: 0)
+                    isPopupOpen = true
+                }
+            }
+            #endif
             // UNATTENDED ALBUM CAPTURE: `-AMR-autoalbum "<album substring>"`
             // opens that album page on launch, waits for the list to settle and
             // writes Documents/snapshots/auto-latest.png — the same file the
@@ -300,11 +381,16 @@ struct ContentView: View {
                         return
                     }
                     NSLog("[AMR-VERIFY] album=\(pick?.title ?? "?") track=\(t.title) needle=\(needle ?? "<first>")")
-                    player.setVolume(0)
+                    player.setVolume(Float(UserDefaults.standard.double(forKey: "AMR-volume"))) // default 0 = muted
                     Task { try? await player.play(t) }
                 }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 await MainActor.run { if player.currentTrack != nil { isPopupOpen = true } }
+                // `-AMR-resume YES`: make sure playback is RUNNING (volume stays whatever -AMR-volume says, default 0).
+                if UserDefaults.standard.bool(forKey: "AMR-resume") {
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    await MainActor.run { if !player.isPlaying { player.togglePlayPause() }; NSLog("[AMR-RESUME] isPlaying=\(player.isPlaying)") }
+                }
             }
             // ROUND 47 autonomous-probe hook: `-AMR-cycle` runs a full
             // open→dismiss→open→dismiss→open cycle (muted) so the transition
@@ -412,7 +498,7 @@ struct ContentView: View {
         .popupCloseButtonStyle(.none) // no red X in Now Playing
         // framework haptics: fires once at the start of open (soft) — left/right
         // item paging keeps its own haptic via allowHapticFeedbackGenerationOnItemPaging
-        .popupHapticFeedbackEnabled(true)
+        .popupHapticFeedbackEnabled(false)   // owner: no haptic on tap-open
         // Formal minimization into the tab bar (scroll-down): without this
         // the bar never docks — it just sits there while the tab bar
         // collapses around it. Defaults true, but explicit beats sorry.
@@ -433,28 +519,34 @@ struct ContentView: View {
             // it off, both paths run the framework's classic translate of
             // the content view, and the owner's choreography rides that one
             // shared motion (tap ≡ swipe, invariant 1).
-            contentView.allowsContentTransition = false
+            contentView.allowsContentTransition = amrFrameworkTransition
             // ONE shared progress drives the whole choreography (blur ease,
             // art morph, bar-content blanking). Attached while closed so the
             // observer learns the bar-state frame.
+            // TEST 1e: attached for read-only progress (drag bar, blur fade); with
+            // amrFrameworkTransition the tick publishes progress and does nothing else.
             PopupTransitionProgress.shared.attach(contentView: contentView)
-            PopupTransitionProgress.shared.barArtProvider = {
-                // ContentView is a struct — plain capture (a copy) reads the
-                // live @State backing; no weak applies.
-                guard let bar = minimizationWatch.currentBar else { return nil }
-                // GEOMETRY from the bar's real image view (public API), in
-                // window coordinates. The driver only calls this while the
-                // popup is QUIESCENT and sanity-checks the frame — v1's
-                // mid-relayout y=-20 capture is impossible now.
-                let iv = bar.imageView
-                let frame = iv.convert(iv.bounds, to: nil)
-                return (frame, barArt)
-            }
-            // The BAR view itself, for the chrome choreography: mid-flight
-            // the bar hides (it sits above the blur in the framework's
-            // z-order) and reappears at ¼ dismissal per the spec.
-            PopupTransitionProgress.shared.barViewProvider = {
-                minimizationWatch.currentBar
+            // Rounded top corners while dragging down (screen radius; invisible at rest).
+            if amrFrameworkTransition { contentView.ln_amrSetGlassCornerRadius(-2) }
+            if !amrFrameworkTransition {
+                PopupTransitionProgress.shared.barArtProvider = {
+                    // ContentView is a struct — plain capture (a copy) reads the
+                    // live @State backing; no weak applies.
+                    guard let bar = minimizationWatch.currentBar else { return nil }
+                    // GEOMETRY from the bar's real image view (public API), in
+                    // window coordinates. The driver only calls this while the
+                    // popup is QUIESCENT and sanity-checks the frame — v1's
+                    // mid-relayout y=-20 capture is impossible now.
+                    let iv = bar.imageView
+                    let frame = iv.convert(iv.bounds, to: nil)
+                    return (frame, barArt)
+                }
+                // The BAR view itself, for the chrome choreography: mid-flight
+                // the bar hides (it sits above the blur in the framework's
+                // z-order) and reappears at ¼ dismissal per the spec.
+                PopupTransitionProgress.shared.barViewProvider = {
+                    minimizationWatch.currentBar
+                }
             }
         }
         // ANIMATION SPEC: the morph carries FULL-RESOLUTION artwork — the
@@ -470,17 +562,59 @@ struct ContentView: View {
                 await ArtworkCache.shared.remember(url, pixels: ArtworkCache.pixels(for: 249.33))
             }
         }
+        // Before Now Playing is mounted nothing publishes the morph's end size,
+        // so the FIRST open flew to the traced paused box (249pt) even while the
+        // art is zoomed to 342pt. Publish it from here until the view exists and
+        // takes over (portrait only; landscape keeps the view's own correction).
+        .onChange(of: player.currentTrack?.id, initial: true) { _, _ in
+            // Have the animated cover's player ready before the bar is tapped.
+            if let t = player.currentTrack, let album = t.albumTitle {
+                FlightVideoPrewarm.shared.prepare(AnimatedArtworkService.shared.cachedAlbumMotionVideo(
+                    albumTitle: album, artist: t.albumArtistName ?? t.artistName))
+            } else {
+                FlightVideoPrewarm.shared.prepare(nil)
+            }
+        }
+        .onChange(of: player.isPlaying, initial: true) { _, playing in
+            guard !nowPlayingMounted,
+                  UIScreen.main.bounds.height > UIScreen.main.bounds.width else { return }
+            PopupTransitionProgress.shared.npArtSide = playing ? 342.0 : 249.33
+        }
         .onChange(of: transition.transitioning) { _, t in
-            if !t {
+            if t {
+                // Build (or rather: keep) the Now Playing tree from the moment
+                // a transition starts. Once set it is never cleared — the tree
+                // costs nothing while the popup is shut, and NOT unmounting it
+                // on close is what keeps the close-path teardown off the tab
+                // bar's settling frame. See `nowPlayingMounted`.
+                nowPlayingMounted = true
+                // A menu dismissing exactly as the transition starts is the
+                // one whose dismissal gets hijacked into an off-screen
+                // zombie, so rip it before it can park. See MenuHealth.
+                MenuHealth.healIfStuck(force: true)
+            } else {
                 let cap = TransitionFrameCapture.shared.recordedFrames
                 TransitionFrameCapture.shared.saveLatest()
                 if cap > 0 {
                     NSLog("[AMR] settle cap=\(cap)")
                 }
+                // Settle: the first tap after returning from Now Playing is
+                // the one that used to die, so heal before the user can make
+                // it (wedged pans are left behind by the transition itself).
+                MenuHealth.healIfStuck()
             }
         }
         .onChange(of: isPopupOpen) { _, open in
-            if !open {
+            if open {
+                // Belt to the transitioning edge's braces: a tap-open can
+                // commit `isPopupOpen` without a transition pass having run
+                // first. Sticky, so it also survives the close. See
+                // `nowPlayingMounted`.
+                nowPlayingMounted = true
+                // No menu survives the transition: one left open across it
+                // wedges and eats menu-item touches until restart.
+                MenuHealth.healIfStuck(force: true)
+            } else {
                 // Two backstops: save the full post-landing trajectory for
                 // the width/bottom investigation, plus the bar's rest chrome
                 // (what the overlay's end state hands off to).
@@ -488,6 +622,11 @@ struct ContentView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                         if !isPopupOpen {
                             TransitionFrameCapture.shared.saveLatest()
+                            // Backstop the settle heal: anything that wedges
+                            // as the dismissal finishes lands after the
+                            // transition-changing edge, and nothing else
+                            // samples it until a manual check.
+                            MenuHealth.healIfStuck()
                         }
                     }
                 }
@@ -506,12 +645,19 @@ struct ContentView: View {
                 guard player.queue.indices.contains(player.queuePosition) else { return "" }
                 return player.queue[player.queuePosition].id
             },
-            // Bar-driven pages land here (swiping the mini bar pages the
-            // item list). Deliberately a no-op: skipping from the mini bar
-            // is disabled by owner request — fullscreen Now Playing keeps
-            // its own working transport. Nothing else writes this binding
-            // (playback drives queuePosition; the bar only reads it back).
-            set: { _ in }
+            // Bar-driven pages land here (swiping the mini bar pages the item
+            // list, then LNPopup writes the new id): that IS the skip. It was a
+            // no-op, so the bar paged to the next song's title while the audio
+            // stayed put. Duplicates of one track share an id, so prefer the
+            // queue neighbour the user actually swiped to over the first copy.
+            set: { id in
+                let queue = player.queue
+                let position = player.queuePosition
+                guard queue.indices.contains(position), queue[position].id != id else { return }
+                let target = [position + 1, position - 1].first { queue.indices.contains($0) && queue[$0].id == id }
+                    ?? queue.firstIndex { $0.id == id }
+                if let target { player.playAtQueueIndex(target) }
+            }
         )
     }
 
@@ -532,49 +678,7 @@ struct ContentView: View {
             image: Image(uiImage: missing ? ArtworkLoader.barPlaceholder : (barArt ?? ArtworkLoader.barPlaceholder)),
             progress: player.duration > 0 ? Float(player.clock.time / player.duration) : 0
         ) {
-            ToolbarItemGroup(placement: .popupBar) {
-                // play/pause first, then skip-forward (Apple Music order).
-                // Minimized (docked in the tab bar): the original tight
-                // layout — play button alone, no fast-forward. Same 44pt
-                // frame + trailing 2 as the floating buttons, so the right
-                // side keeps its exact spacing when the bar docks instead
-                // of compressing. Floating: adjacent 44pt buttons whose
-                // glyph centers sit 43.67 apart (trace ink: play 276->289.67,
-                // FF 314->339), spacing 0. Trailing pad: FF center on 326.5
-                // (S+P = 13.2 with the framework's own inset S) — P = 2.
-                if minimizationWatch.minimized {
-                    Button { player.togglePlayPause() } label: {
-                        Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                            .foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
-                    }
-                    .padding(.trailing, 2)
-                    // Bar contents vanish almost immediately on open (Q5)
-                    // and come back with the bar UI at ¼ dismissal — timing
-                    // owned by the chrome driver (barViewProvider path).
-                } else {
-                    HStack(spacing: 0) {
-                        Button { player.togglePlayPause() } label: {
-                            Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                        }
-                        // Mini-bar skip: enabled exactly when an up-next song
-                        // exists (owner revision — the blanket disable is
-                        // gone). Still in place when disabled so the bar
-                        // spacing never shifts; swipe paging stays neutered.
-                        Button { player.skipToNext() } label: {
-                            Image(systemName: "forward.fill")
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                        }
-                        .disabled(!player.canSkipNext())
-                        .opacity(player.canSkipNext() ? 1 : 0.35)
-                    }
-                    .padding(.trailing, 2)
-                    // Timing owned by the chrome driver (see minimized arm).
-                }
-            }
+            PopupBarTransport(minimized: minimizationWatch, player: player)
         }
     }
 
@@ -584,6 +688,65 @@ struct ContentView: View {
         return track.albumTitle ?? ""
     }
 
+}
+
+/// The mini player's transport buttons (play/pause, and skip-forward when the
+/// bar is floating).
+///
+/// Extracted for one reason: `minimized` used to be read inside
+/// `ContentView.body` (via `popupItem(at:)`), so every flip of the docking
+/// state re-evaluated the ENTIRE app body — including the Library album grid.
+/// That flip is driven by a 0.15s poll and happens exactly at the scroll
+/// threshold where the bar docks, which is why the FPS drop showed up as a
+/// "scroll threshold" hitch and not as a general scroll cost. Observing the
+/// watch here keeps the invalidation in the bar, where the state is used.
+private struct PopupBarTransport: ToolbarContent {
+    let minimized: PopupBarMinimizationWatch
+    @ObservedObject var player: PlaybackCoordinator
+
+    var body: some ToolbarContent {
+        ToolbarItemGroup(placement: .popupBar) {
+            PopupBarButtons(watch: minimized, player: player)
+        }
+    }
+}
+
+/// Play + forward. Minimized (inline, docked in the tab bar) collapses the
+/// forward button. It reads the bar's placement from the ENVIRONMENT, which
+/// updates in the same layout pass as the system's minimize animation. The
+/// old 0.15s poll changed the layout after that animation finished, so the
+/// title faded out (no room) and then back in once the button collapsed —
+/// the blink. Floating: adjacent 44pt buttons, glyph centers 43.67 apart
+/// (trace ink: play 276->289.67, FF 314->339), trailing pad 2.
+private struct PopupBarButtons: View {
+    /// Trait-driven (see PopupBarMinimizationWatch.watch): flips in the same
+    /// pass as the system's minimize. The environment value is also read in
+    /// case it does reach this view.
+    @ObservedObject var watch: PopupBarMinimizationWatch
+    @ObservedObject var player: PlaybackCoordinator
+    @Environment(\.popupBarPlacement) private var placement
+
+    var body: some View {
+        let minimized = watch.minimized || placement == .inline
+        HStack(spacing: 0) {
+            Button { player.togglePlayPause() } label: {
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+            }
+            // Mini-bar skip: enabled exactly when an up-next song exists.
+            Button { player.skipToNext() } label: {
+                Image(systemName: "forward.fill")
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+            }
+            .disabled(!player.canSkipNext() || minimized)
+            .opacity(minimized ? 0 : (player.canSkipNext() ? 1 : 0.35))
+            .frame(width: minimized ? 0 : 44)
+            .clipped()
+        }
+        .padding(.trailing, 2)
+    }
 }
 
 
@@ -621,6 +784,14 @@ private final class PopupBarMinimizationWatch: ObservableObject, @unchecked Send
             self.timer?.invalidate()
             self.bar = bar
             self.check(bar)
+            // Immediate: the bar calls back the moment its minimized trait
+            // flips, inside the system's own layout pass. The poll below
+            // stays only as a fallback — on its own it collapsed the skip
+            // button ~0.15s late, so the title faded out (no room) and back
+            // in (the blink).
+            bar.registerForTraitChanges([LNPopupBar.EnvironmentTrait.self]) { [weak self] (bar: LNPopupBar, _: UITraitCollection) in
+                self?.check(bar)
+            }
             let timer = Timer(timeInterval: 0.15, repeats: true) { [weak self, weak bar] _ in
                 MainActor.assumeIsolated {
                     guard let self, let bar else { return }

@@ -82,6 +82,7 @@ public class LNPopupContentHostingController<PopupContent: View> : UIHostingCont
 	
 	@objc(_ln_transitionViewForPopupTransitionFromPresentationState:toPresentationState:view:) internal
 	func transitionViewForPopupTransition(from fromState: UIViewController.PopupPresentationState, to toState: UIViewController.PopupPresentationState, view outView: UnsafeMutablePointer<LNPopupTransitionView>) -> UIView? {
+		amrTxLog("TX hosting asked for transition view \(fromState.rawValue)->\(toState.rawValue)")
 		guard #available(iOS 26, *) else {
 			return viewBasedTransitionViewForPopupTransition(from: fromState, to: toState, view: outView)
 		}

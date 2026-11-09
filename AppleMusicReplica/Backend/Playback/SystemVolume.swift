@@ -15,14 +15,21 @@ enum SystemVolume {
     private static var volumeSlider: UISlider?
 
     private static func ensure() -> (MPVolumeView, UISlider)? {
-        if let view = volumeView, let slider = volumeSlider {
+        // Cached only while still attached: a slider left in a window that was
+        // since replaced (launch-time window) stops tracking the system volume
+        // and silently ignores set(), so rebuild it in the live window.
+        if let view = volumeView, let slider = volumeSlider, view.window != nil {
             return (view, slider)
         }
+        volumeView?.removeFromSuperview()
+        volumeView = nil
+        volumeSlider = nil
         let view = MPVolumeView(frame: CGRect(x: -2000, y: -2000, width: 1, height: 1))
         view.isHidden = true
         guard let windowScene = UIApplication.shared.connectedScenes
             .compactMap({ $0 as? UIWindowScene }).first,
-              let window = windowScene.windows.first else {
+              let window = windowScene.windows.first(where: \.isKeyWindow)
+                ?? windowScene.windows.first else {
             return nil
         }
         window.addSubview(view)
