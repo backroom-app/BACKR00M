@@ -367,20 +367,31 @@ enum DatabaseStore {
         let map = loadTagOverrides()
         var updates: [String: TagOverride?] = [:]
         for member in record.members {
-            guard var ov = map[member.key] else { continue }
+            guard var ov = map[canonicalOverrideKey(member.key)] else { continue }
             guard (ov.albumTitle ?? "") == record.targetTitle else { continue }
             if let targetArtist = record.targetArtist, !targetArtist.isEmpty {
                 guard (ov.albumArtistName ?? "") == targetArtist else { continue }
             }
             ov.albumTitle = member.previousAlbumTitle
             ov.albumArtistName = member.previousAlbumArtist
-            updates[member.key] = (ov == TagOverride()) ? nil : ov
+            updates[canonicalOverrideKey(member.key)] = (ov == TagOverride()) ? nil : ov
         }
         if !updates.isEmpty { setTagOverrides(updates) }
     }
 
+    /// Every row (fresh scans and database loads) funnels through here, so
+    /// this is also where nonsense tags are normalized.
     static func applyingOverride(to item: MediaItem,
                                  overrides: [String: TagOverride]? = nil) -> MediaItem {
+        var item = applyingOverrideRaw(to: item, overrides: overrides)
+        // Legacy rows stored disc 0 before the scanner stopped writing it;
+        // a stored 0 invented a "Disc 0" section and its own art slot.
+        if let d = item.discNumber, d < 1 { item.discNumber = nil }
+        return item
+    }
+
+    private static func applyingOverrideRaw(to item: MediaItem,
+                                            overrides: [String: TagOverride]? = nil) -> MediaItem {
         let map = overrides ?? loadTagOverrides()
         let key = overrideKey(for: item)
         var ov = map[key]
@@ -403,8 +414,9 @@ enum DatabaseStore {
         }
         var customArtURL = item.artworkURL
         if let ov {
-            if let artPath = ov.customArtworkPath, !artPath.isEmpty {
-                let url = URL(fileURLWithPath: artPath)
+            // Rebased: the stored path names the container it was set in.
+            if let artPath = ov.customArtworkPath, !artPath.isEmpty,
+               let url = ArtworkStore.rebasedArtworkURL(URL(fileURLWithPath: artPath)) {
                 if FileManager.default.fileExists(atPath: url.path) {
                     customArtURL = url
                 }
@@ -415,42 +427,18 @@ enum DatabaseStore {
         // of loaded rows (grid, detail, bar, lock screen) gets a live URL.
         // Runs for every row, override or not.
         customArtURL = ArtworkStore.rebasedArtworkURL(customArtURL)
-        guard let ov else {
-            guard customArtURL != item.artworkURL else { return item }
-            return MediaItem(
-                id: item.id,
-                title: item.title,
-                artistName: item.artistName,
-                albumTitle: item.albumTitle,
-                albumArtistName: item.albumArtistName,
-                duration: item.duration,
-                artworkURL: customArtURL,
-                source: item.source,
-                discNumber: item.discNumber,
-                trackNumber: item.trackNumber,
-                genre: item.genre,
-                year: item.year,
-                dateAdded: item.dateAdded,
-                isExplicit: item.isExplicit,
-                isrc: item.isrc
-            )
-        }
-        return MediaItem(
-            id: item.id,
-            title: MediaItem.coalesce(ov.title, item.title) ?? item.title,
-            artistName: MediaItem.coalesce(ov.artistName, item.artistName) ?? item.artistName,
-            albumTitle: MediaItem.coalesce(ov.albumTitle, item.albumTitle),
-            albumArtistName: MediaItem.coalesce(ov.albumArtistName, item.albumArtistName),
-            duration: item.duration,
-            artworkURL: customArtURL,
-            source: item.source,
-            discNumber: ov.discNumber ?? item.discNumber,
-            trackNumber: ov.trackNumber ?? item.trackNumber,
-            genre: MediaItem.coalesce(ov.genre, item.genre),
-            year: ov.year ?? item.year,
-            dateAdded: item.dateAdded,
-            isExplicit: item.isExplicit
-        )
+        var out = item
+        out.artworkURL = customArtURL
+        guard let ov else { return out }
+        out.title = MediaItem.coalesce(ov.title, item.title) ?? item.title
+        out.artistName = MediaItem.coalesce(ov.artistName, item.artistName) ?? item.artistName
+        out.albumTitle = MediaItem.coalesce(ov.albumTitle, item.albumTitle)
+        out.albumArtistName = MediaItem.coalesce(ov.albumArtistName, item.albumArtistName)
+        out.discNumber = ov.discNumber ?? item.discNumber
+        out.trackNumber = ov.trackNumber ?? item.trackNumber
+        out.genre = MediaItem.coalesce(ov.genre, item.genre)
+        out.year = ov.year ?? item.year
+        return out
     }
 
     // MARK: - Instant cached read (no parsing)
@@ -557,6 +545,7 @@ enum DatabaseStore {
     /// waiting on a network fetch for a just-added album's cover is silly,
     /// and the scan's promotion used to be the only path that wrote it down.
     static func addToLibrary(_ items: [MediaItem]) {
+        OfflineDownloadManager.uncancel(ids: items.map(\.id))
         dbWriteLock.lock()
         defer { dbWriteLock.unlock() }
         _ = loadEntries()
@@ -576,6 +565,7 @@ enum DatabaseStore {
             try data.write(to: databaseURL, options: .atomic)
             decodedRows = rows
             decodedByPath = nil // re-derive with the new rows on next read
+            NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil)
         } catch {
             // Disk write failed — the in-memory mirror stays authoritative
             // for this launch; the save retries on the next add.
@@ -606,23 +596,7 @@ enum DatabaseStore {
                   let file = stored[remote] else { continue }
             updated[key] = StoredEntry(
                 modified: entry.modified,
-                item: MediaItem(
-                    id: entry.item.id,
-                    title: entry.item.title,
-                    artistName: entry.item.artistName,
-                    albumTitle: entry.item.albumTitle,
-                    albumArtistName: entry.item.albumArtistName,
-                    duration: entry.item.duration,
-                    artworkURL: file,
-                    source: entry.item.source,
-                    discNumber: entry.item.discNumber,
-                    trackNumber: entry.item.trackNumber,
-                    genre: entry.item.genre,
-                    year: entry.item.year,
-                    dateAdded: entry.item.dateAdded,
-                    isExplicit: entry.item.isExplicit,
-                    isrc: entry.item.isrc
-                ),
+                item: entry.item.withArtwork(file),
                 version: entry.version
             )
             changed = true
@@ -702,6 +676,7 @@ enum DatabaseStore {
             decodedRows = sorted
             decodedByPath = entries
             mirrorLock.unlock()
+            NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil)
             print("[Perf] persist \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
             return true
         } catch {
@@ -1397,7 +1372,8 @@ final class OfflineDownloadManager: ObservableObject {
             genre: MediaItem.coalesce(item.genre, existing?.genre),
             year: item.year ?? existing?.year,
             dateAdded: existing?.dateAdded ?? Date(),
-            isExplicit: existing?.isExplicit ?? item.isExplicit
+            isExplicit: existing?.isExplicit ?? item.isExplicit,
+            isrc: item.isrc ?? existing?.isrc
         )
         return (repaired, mtime)
     }
@@ -1524,5 +1500,8 @@ extension Notification.Name {
     /// file deleted/archived under the current track flips the bar +
     /// Now Playing to the missing-song fallback immediately.
     static let AMRLibraryDidRefresh = Notification.Name("AMRLibraryDidRefresh")
+    /// Posted by every successful database write (`persist`, `addToLibrary`).
+    /// MediaLibrary republishes on it, so writers never call refresh by hand.
+    static let AMRDatabaseDidChange = Notification.Name("AMRDatabaseDidChange")
 }
 

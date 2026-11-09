@@ -283,9 +283,9 @@ struct LibraryView: View {
                     .tracking(0) // box 466x48 = 155.33x16
                     .foregroundStyle(.white)
                 Spacer()
-                if library.isScanning {
-                    ProgressView().controlSize(.small)
-                }
+                // No scan spinner: the library is already on screen from the
+                // cached snapshot, so a progress control in the header only
+                // announced work nobody asked to watch (Apple shows none).
             }
             .padding(.top, 25.0)
             .padding(.horizontal, 20.0)
@@ -308,7 +308,8 @@ struct LibraryView: View {
                         // is squared so the art's top corners read square.
                         .contentShape(.contextMenuPreview, Rectangle())
                         .contextMenu {
-                            albumMenu(album)
+                            LocalAlbumMenu(album: album, onAddToPlaylist: presentAddToPlaylist,
+                                           onDelete: { albumPendingDeletion = $0 })
                         }
                         .plainMenuTint()
                     }
@@ -364,120 +365,11 @@ struct LibraryView: View {
     }
 
     private func albumCell(_ album: LocalAlbum) -> some View {
-        // 4 columns: covers only. 2/3 columns: names scaled proportionately
-        // to the cell (baseline 13pt at the old 169pt tile).
-        let cell = albumCellWidth
-        // 4-column portrait tiles (~78pt) keep mini names now: hide them
-        // only below 70pt. Tight tiles also get tighter gaps.
-        let showLabels = cell >= 70
-        let tight = cell < 100
-        // Labels shrink with the tile but not without limit: a 3-column tile
-        // keeps ~9.8pt names instead of the raw ratio's 8.4pt.
-        let labelScale = max(0.75, cell / 169.0)
-        return VStack(alignment: .leading, spacing: tight ? 4 : 0) {
-            // Grid tile: Apple's traced corner is +1pt rounder than the
-            // proportional ratio at 169pt (measured 19px vs our 16px on the
-            // top-left arc; user: "blue corner radius +1, peaks out behind pink").
-            ArtworkView(url: album.artworkURL, size: cell, cornerRadius: cell * 0.04 + 1)
-            // Album name/artist VStack in an HStack with the trailing
-            // download icon (Library is where download lives — not the
-            // album screen). Three states live in AlbumDownloadIcon.
-            if showLabels {
-                HStack(alignment: .top, spacing: 6) {
-                    if let progress = meanDownloadProgress(for: album.tracks) {
-                        // Downloading: a progress slider stands in for the
-                        // names until the tracks land (then names + the red
-                        // done mark return). Names never truncate — they wrap
-                        // as far down as they need.
-                        Slider(value: .constant(progress), in: 0...1)
-                            .tint(Palette.pillIcon)
-                            .disabled(true)
-                    } else {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(album.title)
-                                .font(.system(size: 13 * labelScale, weight: .medium))
-                                .foregroundStyle(.white)
-                            Text(album.artistName)
-                                .font(.system(size: 13 * labelScale))
-                                .foregroundStyle(Palette.gridSubtitle)
-                                .padding(.top, 2)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    AlbumDownloadIcon(tracks: album.tracks, label: album.title)
-                }
-                .padding(.top, tight ? 0 : 7)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, tight ? 10 : 18)
+        // 4-column portrait tiles (~78pt) keep mini names; hide only below 70pt.
+        LibraryAlbumCell(album: album, width: albumCellWidth, showLabels: albumCellWidth >= 70)
     }
 
     // MARK: - Album cell context menu (long-press)
-
-    /// Apple's library-album long-press menu: Play / Play Next / Play Last /
-    /// Shuffle on the album's tracks in order, then Add to Playlist… and
-    /// Share. Play Next/Last run through PlaybackCoordinator's queue
-    /// insertion (playNext inserts after the playing track, playLast
-    /// appends); both fall back to starting the album when nothing plays.
-    private func albumMenu(_ album: LocalAlbum) -> some View {
-        Group {
-            Button {
-                start(album.tracks, shuffled: false)
-            } label: {
-                Label("Play", systemImage: "play.fill")
-            }
-            Button {
-                player.playNext(album.tracks)
-            } label: {
-                Label("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward")
-            }
-            Button {
-                start(album.tracks, shuffled: true)
-            } label: {
-                Label("Shuffle", systemImage: "shuffle")
-            }
-            Divider()
-            Button {
-                presentAddToPlaylist(album.tracks)
-            } label: {
-                Label("Add to Playlist…", systemImage: "text.badge.plus")
-            }
-            Button {
-                Task {
-                    await OfflineDownloadManager.shared.downloadBatch(album.tracks, label: album.title)
-                }
-            } label: {
-                Label("Download Offline", systemImage: "arrow.down.circle")
-            }
-            Button {
-                // No vendor link exists for a local album — share a text card
-                // with the FULL numbered tracklist in canonical play order
-                // (owner request: title line alone wasn't enough).
-                let ordered = AlbumPresentation.canonicalOrder(album.tracks)
-                let list = ordered.enumerated()
-                    .map { "\($0.offset + 1). \($0.element.title)" }
-                    .joined(separator: "\n")
-                ShareKit.present(["\(album.title) — \(album.artistName)\n\n\(list)"])
-            } label: {
-                Label("Share Album", systemImage: "square.and.arrow.up")
-            }
-            // Bottom of the menu, past a divider (mirrors the album view's
-            // header 3-dot menu): moves this album's local files to Archive.
-            // Streaming-only albums get no entry.
-            if LibraryScanner.albumHasLocalFiles(album.tracks) {
-                Divider()
-                Button(role: .destructive) {
-                    albumPendingDeletion = album
-                } label: {
-                    // Destructive stays system red (explicit beats the
-                    // monochrome menu tint; role alone whitens).
-                    Label("Delete Album", systemImage: "trash")
-                        .foregroundStyle(.red)
-                }
-            }
-        }
-    }
 
     /// Play (or shuffle-play) an album's tracks in order — same semantics as
     /// the album view's own start (shuffle reorders the queue, then a random

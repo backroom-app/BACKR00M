@@ -472,21 +472,17 @@ enum LibraryScanner {
             if y < 1900 || y > thisYear { year = nil }
         }
 
+        // "Disc 0" is not a disc: taggers write 0 for "no disc set", and a
+        // stored 0 both invented a Disc 0 section (I AM MUSIC [V3] had two
+        // files tagged 0 against one tagged 1) and wrote their art into a
+        // separate _d0_ slot that the album then used as its cover. Treat
+        // anything below 1 as untagged.
+        if let d = discNumber, d < 1 { discNumber = nil }
+
         // Cache artwork to a file so domain MediaItems can carry a plain URL:
         // one shared file per (album, disc) — keyed by the disc tag when
         // present so multi-disc albums with per-disc covers keep them.
-        var artworkURL: URL?
-        if let artworkData, let album = trimmed(album) {
-            artworkURL = ArtworkStore.storeSlotArtwork(
-                data: artworkData,
-                key: album.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
-                disc: discNumber ?? 1
-            )
-        } else if let artworkData {
-            artworkURL = ArtworkStore.storeFileArtwork(data: artworkData, for: url.path)
-        }
-
-        let parsedItem = MediaItem(
+        var parsedItem = MediaItem(
             id: "local.\(url.path)",
             title: trimmed(title).map { stripTrackNumberPrefix($0, trackNumber: trackNumber) }
                 ?? stripTrackNumberPrefix(fallbackTitle, trackNumber: nil),
@@ -494,7 +490,7 @@ enum LibraryScanner {
             albumTitle: trimmed(album),
             albumArtistName: trimmed(albumArtist),
             duration: duration.isFinite ? duration : nil,
-            artworkURL: artworkURL,
+            artworkURL: nil,
             source: .localFile(fileURL: url),
             discNumber: discNumber,
             trackNumber: trackNumber,
@@ -502,6 +498,16 @@ enum LibraryScanner {
             year: year,
             dateAdded: dateAdded
         )
+        // Slot under the same album key the grid and the cover pass use
+        // (title-only keys merged same-titled albums by different artists).
+        if let artworkData {
+            if let key = ArtworkStore.albumKey(for: parsedItem) {
+                parsedItem.artworkURL = ArtworkStore.storeSlotArtwork(
+                    data: artworkData, key: key, disc: discNumber ?? 1)
+            } else {
+                parsedItem.artworkURL = ArtworkStore.storeFileArtwork(data: artworkData, for: url.path)
+            }
+        }
         return DatabaseStore.applyingOverride(to: parsedItem)
     }
 
