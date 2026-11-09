@@ -152,8 +152,10 @@ extension LNPopupContentHostingController {
 
 // AMR TEST 1c diagnostics: why the art transition target is not found.
 internal func amrTxLog(_ line: String) {
+	#if DEBUG
 	guard let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
 	let url = dir.appendingPathComponent("amr-tx.log")
 	let data = Data((line + "\n").utf8)
 	if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(data); try? h.close() } else { try? data.write(to: url) }
+	#endif
 }

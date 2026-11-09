@@ -217,6 +217,10 @@ final class FrameVideoSource: ObservableObject {
     deinit {
         amrCoverLog("source deinit \(url.lastPathComponent)")
         player.pause()
+        // Drop this video's cached frame (review PR #8: one full-size frame per
+        // album ever opened stayed in memory for the session).
+        let key = url
+        Task { @MainActor in FrameVideoSource.latestFrames.removeValue(forKey: key) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         lifecycleObservers.forEach(NotificationCenter.default.removeObserver)
     }

@@ -31,9 +31,9 @@ Things to do outside the current focus. Tick them off as they land.
   - (Already fixed: debrid API key moved to the Keychain.)
 - [ ] **PR #8 findings** (Now Playing, flight, backdrop, animated covers, library UI): https://github.com/gliddd4/AppleMusicReplica/pull/8#issuecomment-6746123866
   Highlights:
-  - The flight log writes to a file every animation frame, even in Release builds.
-  - Animated cover players keep decoding while Now Playing is closed.
-  - The decoded-frame cache never shrinks.
+  - [x] The flight log wrote to a file every animation frame, even in Release builds. Now Debug-only.
+  - [x] Animated cover players kept decoding while Now Playing was closed. They now pause until an open starts.
+  - [x] The decoded-frame cache never shrank. A video's frame is now dropped when its player goes away.
   - "Delete from Library" leaves an album's streaming rows behind.
   - A network blip turns off an album's animated cover until relaunch.
   - The cache cleanup can delete covers that are in use.
