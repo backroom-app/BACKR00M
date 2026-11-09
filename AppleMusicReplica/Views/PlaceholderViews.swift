@@ -1365,7 +1365,6 @@ struct SearchView: View {
                 if moduleSearching || catalog.isSearching {
                     Section {
                         HStack {
-                            ProgressView()
                             Text("Searching online…")
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
@@ -1437,15 +1436,13 @@ struct SearchView: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button {
-                            showModuleManager = true
-                        } label: {
-                            Label("Manage Sources…", systemImage: "square.stack.3d.up")
-                        }
+                    // One action, so no menu: the tap opens Modules directly.
+                    Button {
+                        showModuleManager = true
                     } label: {
                         Image(systemName: "ellipsis")
                     }
+                    .accessibilityLabel("Manage Sources")
                     .circularEllipsisChrome()
                     .opacity(toolbarScrolled ? 0 : 1)
                     .animation(.easeOut(duration: 0.25), value: toolbarScrolled)
@@ -1501,7 +1498,7 @@ struct SearchView: View {
         // applied): joined pill = pinned top drawer; detached tab = inner
         // field driving the tab-chrome morph, with tabViewSearchActivation
         // on the TabView routing taps to it (see ContentView.TabChromeSearch).
-        .modifier(ConnectedSearchField(query: $query))
+        .modifier(ConnectedSearchField(query: $query, active: $fieldActive))
     }
 
     /// True when the current scope has nothing to show, so the list can say so
@@ -1877,7 +1874,7 @@ struct SearchView: View {
                 // Matching a catalog row to a full-length source costs one
                 // upstream search, so show it rather than look frozen.
                 if resolvingItemID == song.id {
-                    ProgressView().controlSize(.small)
+                    Color.clear.frame(width: 20, height: 20)
                 }
                 // MENU OVERHAUL: search rows follow the catalog spec —
                 // [Add to Library | Share] strip, then Go to Album. Add to
