@@ -696,7 +696,10 @@ struct ArtworkView: View {
         // First-scan case: the cover file may be written a moment after this
         // row first renders (a growing scan). Re-check so the art appears as
         // soon as it exists rather than leaving the placeholder.
-        .task(id: url) {
+        // Keyed on the size bucket too: a tile that grows (grid 4 -> 2 columns,
+        // rotation) re-decodes sharp instead of upscaling the small bitmap
+        // (review PR #8).
+        .task(id: "\(url?.absoluteString ?? "")|\(ArtworkCache.pixels(for: size))") {
             guard let url, url.isFileURL else { return }
             if let hit = image {
                 loadedImage = hit
