@@ -80,7 +80,7 @@ final class AnimatedArtworkService {
     /// Kick off (or refresh) resolution for the now-playing track. Single-
     /// flight: a track change mid-prepare is remembered and processed after.
     func prepare(for track: MediaItem) async {
-        guard PlaybackCoordinator.preferredAnimatedArtworkKey != nil else { return }
+        guard Self.enabled else { return }
         await Self.pruneStaleEntriesIfNeeded()
         // Pin with a choice: resolve the CHOSEN track, not the playing one.
         let target = effectiveTrackOverride ?? track
@@ -154,6 +154,66 @@ final class AnimatedArtworkService {
         }
     }
 
+    // MARK: - Album view cover (independent of the lock-screen slot)
+
+    private static let albumMotionKey = "AMRAlbumMotion.v1"
+    /// Animated covers are on (3-dot menu toggle) and this iOS can show them.
+    static var enabled: Bool {
+        ModSettings.shared.animatedCovers && PlaybackCoordinator.preferredAnimatedArtworkKey != nil
+    }
+    /// Albums Apple has no square motion cover for, this launch (a miss is retried next launch).
+    private var noMotion = Set<String>()
+
+    /// The saved square motion cover, or nil: no network, no search. Grids and
+    /// rails use this so scrolling never fans out requests; an album gets its
+    /// video the first time it is opened (albumMotionVideo).
+    func cachedAlbumMotionVideo(albumTitle: String, artist: String, type: String = "square") -> URL? {
+        guard Self.enabled,
+              let id = (UserDefaults.standard.dictionary(forKey: Self.albumMotionKey) as? [String: String])?[
+                "\(albumTitle.lowercased())|\(artist.lowercased())"] else { return nil }
+        let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
+        return FileManager.default.fileExists(atPath: file.path) ? file : nil
+    }
+
+    /// The square motion cover for an album, saved on disk: instant on every
+    /// open after the first, and shown without anything playing. Never touches
+    /// the now-playing slot. Album title AND artist must match Apple's album.
+    /// `type` "tall" is the 3:4 cover Now Playing shows full-screen when Apple has one.
+    /// `storeID`: the playing song's Apple store id, when it has one (search plays).
+    func albumMotionVideo(albumTitle: String, artist: String, type: String = "square",
+                          storeID: String? = nil) async -> URL? {
+        guard Self.enabled else { return nil }
+        let key = "\(albumTitle.lowercased())|\(artist.lowercased())"
+        let missKey = "\(key)|\(type)"
+        guard !noMotion.contains(missKey) else { return nil }
+        var saved = UserDefaults.standard.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
+        func cachedFile(_ id: String) -> URL? {
+            let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
+            return FileManager.default.fileExists(atPath: file.path) ? file : nil
+        }
+        if let id = saved[key], let file = cachedFile(id) { return file }
+
+        var albumID: String?
+        if let storeID { albumID = await resolveAppleAlbumID(storeID: storeID) }
+        if albumID == nil { albumID = await resolveAppleAlbumID(album: albumTitle, artist: artist) }
+        guard let module = await ensureArtworkModule(), let albumID else {
+            noMotion.insert(missKey)
+            return nil
+        }
+        // Each type at its own aspect: cropping square to the lock screen's 3:4 would zoom the art.
+        let result = try? await ModuleEngine.shared.callAny(
+            moduleID: module.moduleID, method: "getAnimatedArtwork", args: [albumID, "us", type])
+        guard let remote = result.flatMap(Self.videoURL(in:)),
+              let local = await Self.localizeVideo(remote, aspect: type == "tall" ? 0.75 : 1.0,
+                                                   name: "\(albumID)_\(type)") else {
+            noMotion.insert(missKey)
+            return nil
+        }
+        saved[key] = albumID
+        UserDefaults.standard.set(saved, forKey: Self.albumMotionKey)
+        return local
+    }
+
     private func clear() {
         // The local movie file is deliberately NOT deleted: the system holds
         // the `MPMediaItemAnimatedArtwork` we already published, and its video
@@ -186,12 +246,27 @@ final class AnimatedArtworkService {
     // MARK: - Apple catalog id resolution (iTunes Search API, no auth)
 
     private func resolveAppleAlbumID(for track: MediaItem) async -> String? {
-        let term: String
-        if let album = track.albumTitle, !album.isEmpty {
-            term = "\(album) \(track.artistName)"
-        } else {
-            term = "\(track.title) \(track.artistName)"
-        }
+        if let storeID = track.appleStoreID, let id = await resolveAppleAlbumID(storeID: storeID) { return id }
+        guard let album = track.albumTitle, !album.isEmpty else { return nil }
+        return await resolveAppleAlbumID(album: album, artist: track.artistName)
+    }
+
+    /// Exact album for an Apple catalog row (anything played from search): `lookup` by the
+    /// song's store id. The title search below misses songs its index doesn't carry.
+    private func resolveAppleAlbumID(storeID: String) async -> String? {
+        let key = "id:\(storeID)"
+        if let cached = appleAlbumCache.value(for: key) { return cached }
+        guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)"),
+              let (data, _) = try? await URLSession.shared.data(from: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let id = ((json["results"] as? [[String: Any]])?.first?["collectionId"]).map({ "\($0)" })
+        else { return nil }
+        appleAlbumCache.set(id, for: key)
+        return id
+    }
+
+    private func resolveAppleAlbumID(album albumTitle: String, artist artistName: String) async -> String? {
+        let term = "\(albumTitle) \(artistName)"
         if let cached = appleAlbumCache.value(for: term) { return cached }
 
         var components = URLComponents(string: "https://itunes.apple.com/search")!
@@ -212,10 +287,8 @@ final class AnimatedArtworkService {
             // strangers' records; the old first-result fallback pinned some
             // random artist's motion cover onto our track and cached it.
             // No match = nil = the static cover (correct behavior).
-            guard let album = track.albumTitle?.lowercased(), !album.isEmpty else {
-                return nil
-            }
-            let artist = track.artistName.lowercased()
+            let album = albumTitle.lowercased()
+            let artist = artistName.lowercased()
             let id = results.first {
                 guard ($0["collectionName"] as? String)?.lowercased() == album else {
                     return false

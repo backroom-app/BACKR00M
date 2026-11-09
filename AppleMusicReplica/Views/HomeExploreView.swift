@@ -54,7 +54,6 @@ struct HomeExploreView: View {
             Group {
                 if loading {
                     VStack(spacing: 10) {
-                        ProgressView()
                         Text("Opening the archive…")
                             .font(.system(size: 14))
                             .foregroundStyle(.secondary)
@@ -297,7 +296,6 @@ struct ArtistCatalogView: View {
         Group {
             if loading {
                 VStack(spacing: 10) {
-                    ProgressView()
                     Text("Loading \(artist.name)…")
                         .font(.system(size: 14))
                         .foregroundStyle(.secondary)
@@ -318,8 +316,6 @@ struct ArtistCatalogView: View {
                             // background — the list is live underneath.
                             if checkingTotal > 0, !checkingComplete {
                                 HStack(spacing: 8) {
-                                    ProgressView()
-                                        .scaleEffect(0.7)
                                     Text("Checking links \(checkedCount)/\(checkingTotal)…")
                                         .font(.system(size: 12))
                                         .foregroundStyle(.secondary)
@@ -757,8 +753,6 @@ struct ArtistCatalogView: View {
     private func eraPendingRow(rows: [CatalogRow]) -> some View {
         let done = rows.filter { resolvedURLs[$0.track.stableID] != nil }.count
         HStack(spacing: 10) {
-            ProgressView()
-                .scaleEffect(0.7)
             Text("Checking \(done)/\(rows.count)…")
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
@@ -861,9 +855,7 @@ struct ArtistCatalogView: View {
                 .foregroundStyle(Palette.trackNumber)
                 .frame(minWidth: 14, alignment: .center)
             if resolvingIDs.contains(row.track.stableID) {
-                ProgressView()
-                    .scaleEffect(0.7)
-                    .frame(width: 20, height: 20)
+                Color.clear.frame(width: 20, height: 20)
             }
             Text(row.track.name.title)
                 .font(.system(size: 17))
@@ -979,7 +971,6 @@ struct ArtistCatalogView: View {
         }
         let filtered = OfflineDownloadManager.filterLatestVersions(items)
         DatabaseStore.addToLibrary(filtered)
-        Task { await MediaLibrary.shared.refresh() }
     }
 
     /// "#rrggbb" from the tracker's era fields → Color. (Kept for the era
