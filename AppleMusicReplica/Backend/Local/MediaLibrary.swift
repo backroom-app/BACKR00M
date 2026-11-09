@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import QuartzCore
 
 /// An album as shown in the UI: local tracks grouped by their album tag.
 struct LocalAlbum: Identifiable, Equatable, Sendable {
@@ -83,6 +84,24 @@ final class MediaLibrary: ObservableObject {
             albums = Self.group(intoAlbums: cached)
             publishedFingerprint = Self.fingerprint(of: cached)
         }
+        // Any database write republishes the library (coalesced), so no
+        // writer has to remember a refresh call.
+        NotificationCenter.default.addObserver(
+            forName: .AMRDatabaseDidChange, object: nil, queue: .main
+        ) { _ in
+            Task { @MainActor in MediaLibrary.shared.scheduleRepublish() }
+        }
+    }
+
+    private var republishPending = false
+    private func scheduleRepublish() {
+        guard !republishPending else { return }
+        republishPending = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 50_000_000) // fold a burst of writes into one regroup
+            republishPending = false
+            await refreshAfterTagEdit()
+        }
     }
 
     /// Refresh in two phases:
@@ -152,9 +171,27 @@ final class MediaLibrary: ObservableObject {
         let growing = LibraryScanAccumulator(cached)
         let tracks = await LibraryScanner.scanIncremental { batch in
             growing.tracks.append(contentsOf: batch)
-            guard Date().timeIntervalSince(growing.lastPublish) > 0.33 else { return }
+            // Half the rate it used to be, and OFF the main actor: grouping a
+            // few hundred rows measured 508ms per publish, and this callback
+            // runs on the main actor — three of those was the "can't scroll
+            // for ten seconds" at launch (build 42). The grid only needs to
+            // grow visibly, not every 0.33s.
+            guard Date().timeIntervalSince(growing.lastPublish) > 1.0 else { return }
             growing.lastPublish = Date()
-            albums = Self.group(intoAlbums: growing.tracks)
+            let snapshot = growing.tracks
+            let grouped = await Task.detached(priority: .userInitiated) {
+                Self.group(intoAlbums: snapshot)
+            }.value
+            // Only publish a genuinely DIFFERENT grid. The growing set is
+            // rebuilt from the cached rows on every refresh, so a rescan that
+            // re-parses files without changing a single row used to publish
+            // identical arrays, one per second — and each publish re-rendered
+            // the Library body and every visible album cell (measured:
+            // bodyEvals +1 and cellEvals +8 per publish, with a 400-1200ms
+            // main-thread stall on the same frame, for the whole scan).
+            // `LocalAlbum` is Equatable, so this is a cheap array compare
+            // against exactly what the grid already shows.
+            if grouped != albums { albums = grouped }
         }
         // The final pass applies the album-view disc artwork + rebuilds the
         // search index. Skip both when the folder produced the exact same
@@ -190,7 +227,7 @@ final class MediaLibrary: ObservableObject {
     /// pure (no UI state), so this keeps the main thread free while a large
     /// cached library is prepared.
     private static func groupAndApplyAlbumArt(_ tracks: [MediaItem]) async -> [LocalAlbum] {
-        await Task.detached(priority: .userInitiated) {
+        return await Task.detached(priority: .userInitiated) {
             applyAlbumViewArtwork(Self.group(intoAlbums: tracks))
         }.value
     }
@@ -215,16 +252,9 @@ final class MediaLibrary: ObservableObject {
     /// Identity + every grouping/display tag. Two snapshots with equal
     /// fingerprints group identically, so refresh can safely skip.
     nonisolated static func fingerprint(of tracks: [MediaItem]) -> Set<String> {
-        Set(tracks.map {
-            [$0.id, $0.title, $0.albumTitle ?? "", $0.albumArtistName ?? "",
-             $0.artistName, String(describing: $0.discNumber),
-             String(describing: $0.trackNumber),
-             String(describing: $0.duration),
-             $0.artworkURL?.absoluteString ?? "",
-             // Grouping inputs are display inputs: a regroup with
-             // identical tags (title-only → title+artist) must republish.
-             Self.groupingKey(for: $0)].joined(separator: "\0")
-        })
+        // Whole-row hash: every field counts (genre/year edits used to be
+        // skipped). Grouping inputs are display inputs too, so the key rides along.
+        Set(tracks.map { "\($0.hashValue)\0\(Self.groupingKey(for: $0))" })
     }
 
     /// Whether the full incremental folder scan ran this session.
