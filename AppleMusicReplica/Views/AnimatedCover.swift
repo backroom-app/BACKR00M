@@ -88,9 +88,12 @@ private struct AnimatedCoverModifier: ViewModifier {
                     if fetch { shown = activeNow }
                     return
                 }
-                // New album: drop the previous one's video before resolving this one.
+                // New album: drop the previous one's video (and its pool slot: a tile
+                // that changes album while on screen re-acquired without releasing,
+                // and after 4 leaks no grid cover animated again, review PR #8).
                 url = nil
                 shown = false
+                if holdsSlot { AnimatedCoverPool.active -= 1; holdsSlot = false }
                 let found = fetch
                     ? await service.albumMotionVideo(albumTitle: album, artist: artist, storeID: storeID)
                     : service.cachedAlbumMotionVideo(albumTitle: album, artist: artist)
