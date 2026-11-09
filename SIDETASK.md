@@ -17,15 +17,17 @@ Things to do outside the current focus. Tick them off as they land.
 - [ ] **Home: "Links work" on every artist** is pointless. Drop it, or only show the status when something's wrong.
 - [ ] **BIG: Home takes forever to load.** Profile it and make it fast.
 
+- [ ] **Search: recent searches.** Show your last 50 searches when Search opens (keyboard up). As soon as you start typing they go away and the results, or the "searching online" indicator, show instead.
+
 ## Code review fixes (ultrareview)
 
-- [ ] **PR #7 findings** (playback, library, album view, downloads, modules): https://github.com/gliddd4/AppleMusicReplica/pull/7#issuecomment-6745965014
+- [x] **PR #7 findings** (playback, library, album view, downloads, modules): https://github.com/gliddd4/AppleMusicReplica/pull/7#issuecomment-6745965014
   Highlights:
   - [x] "Delete download" could permanently delete your own imported files. Fixed: fuzzy matches are kept apart from real downloads, and removal archives instead of deleting.
   - [x] A single-song download plus an album download of the same song could erase it. Fixed: retiring the stream row no longer marks the song as cancelled.
   - [x] Deadlock: the database save posted a notification while holding its lock. Fixed: it posts asynchronously.
   - [x] Auto Download problems: resumed when off, undid removals and deletes, checked free space only once, could download the same song twice. Fixed (own batches tagged and dropped when off; opt-outs; skips cancelled and in-flight songs; free space checked per batch).
-  - Partly downloaded albums hide their remaining songs.
+  - [x] Partly downloaded albums hid their remaining songs. Fixed: the remaining songs fold into the downloaded tile.
   - (Already fixed: debrid API key moved to the Keychain.)
 - [ ] **PR #8 findings** (Now Playing, flight, backdrop, animated covers, library UI): https://github.com/gliddd4/AppleMusicReplica/pull/8#issuecomment-6746123866
   Highlights:
