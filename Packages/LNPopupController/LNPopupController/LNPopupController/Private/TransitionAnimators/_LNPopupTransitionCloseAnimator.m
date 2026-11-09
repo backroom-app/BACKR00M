@@ -7,6 +7,7 @@
 //
 
 #import "_LNPopupTransitionCloseAnimator.h"
+#import "_AMRFlightCoverHook.h"
 #import "UIViewController+LNPopupSupportPrivate.h"
 
 @implementation _LNPopupTransitionCloseAnimator
@@ -31,7 +32,7 @@
 
 - (CGRect)sourceFrame
 {
-	return [self.popupContentView.window.layer convertRect:self.transitionView.sourceLayer.bounds fromLayer:self.transitionView.sourceLayer];
+	return AMRZoomedArtFrame([self.popupContentView.window.layer convertRect:self.transitionView.sourceLayer.bounds fromLayer:self.transitionView.sourceLayer]);
 }
 
 - (CGRect)targetFrame
@@ -51,6 +52,11 @@
 
 - (CGFloat)scaledBarImageViewCornerRadius
 {
+	if(self.amrFullBleed)
+	{
+		// Matches the uniform width-based scale of the full-bleed piece.
+		return self.popupBar.imageView.cornerRadius * self.sourceFrame.size.width / self.popupBar.imageView.bounds.size.width;
+	}
 	return MAX(self.popupBar.imageView.cornerRadius * self.sourceFrame.size.width / self.popupBar.imageView.bounds.size.width, self.popupBar.imageView.cornerRadius * self.sourceFrame.size.height / self.popupBar.imageView.bounds.size.height);
 }
 
@@ -120,8 +126,31 @@
 {
 	[super performAdditionalAnimations];
 	
-	[self.transitionView setTargetFrameUpdatingTransform:self.targetFrame];
+	// With the content transition, the base animator moves the art on the glass's springs.
+	if(self.wantsContentTransition == NO)
+	{
+		[self.transitionView setTargetFrameUpdatingTransform:self.targetFrame];
+	}
 	self.crossfadeView.cornerRadius = self.popupBar.imageView.cornerRadius;
+	// AMR: the thumbnail <-> art crossfade runs the WHOLE flight (it used to finish in the first
+	// 10-15%). Linear keyframe on the animator's own clock; relative times are in u.
+	if(self.amrFullBleed)
+	{
+		// Full-bleed, on the same spring as everything else: the static square appears (no fade)
+		// as the piece reaches the bar, and the UI fades out as it settles onto the bar.
+		UIView* xf = self.crossfadeView;
+		UIView* ui = self.popupContentView.contentView;   // the real UI (the copy is hidden)
+		[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:0 animations:^{
+			[UIView addKeyframeWithRelativeStartTime:0.90 relativeDuration:0.005 animations:^{ xf.alpha = 1.0; }];
+			[UIView addKeyframeWithRelativeStartTime:0.70 relativeDuration:0.25 animations:^{ ui.alpha = 0.0; }];
+		} completion:nil];
+	}
+	else
+	{
+		[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:UIViewKeyframeAnimationOptionCalculationModeLinear animations:^{
+			[UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:1.0 animations:^{ self.crossfadeView.alpha = 1.0; }];
+		} completion:nil];
+	}
 	
 	if(self.popupContentView._currentEffect.ln_isGlass)
 	{
@@ -134,14 +163,13 @@
 	[super performAdditionalDelayed015Animations];
 	
 	self.popupBarTransitionView.alpha = 1.0;
-	self.contentViewTransitionView.alpha = 0.0;
+	// Full-bleed: the UI stays on top of the flying background longer (faded in the second half).
+	if(self.amrFullBleed == NO) { self.contentViewTransitionView.alpha = 0.0; }
 }
 
 - (void)performAdditional04Delayed015Animations
 {
 	[super performAdditional04Delayed015Animations];
-	
-	self.crossfadeView.alpha = 1.0;
 	
 	// AMR (owner spec Q13/Q14, invariant 5): the NP UI and the background
 	// blur are ONE connected layer that SLIDES down — they must never fade.

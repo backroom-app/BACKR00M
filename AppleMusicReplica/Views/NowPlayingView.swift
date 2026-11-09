@@ -98,6 +98,22 @@ struct NowPlayingView: View {
     /// Cache the layout frame and re-derive the endpoint whenever the visual
     /// size inputs change.
     @State private var lastArtFrame: CGRect = .zero
+    /// Apple's tall animated cover for this album, when it has one. It replaces the square art:
+    /// full-screen behind the UI, shrunk (center-cropped) into the queue/lyrics header slot.
+    @State private var tallCoverURL: URL?
+    @State private var airplayPressed = false
+    /// Tall -> static: the tall video fades out in place as the square fades in.
+    @State private var tallExiting = false
+    /// Page opened from the artist menu.
+    @State private var destination: TrackDestination?
+    /// Volume while dragged. Writing the player's published volume on every touch event re-rendered
+    /// the whole player and drove the system slider per event, so the drag lagged the finger.
+    @State private var volumeDrag: CGFloat?
+    @State private var volumePushedAt = Date.distantPast
+    @ObservedObject private var modSettings = ModSettings.shared
+    private var fullBleedActive: Bool {
+        tallCoverURL != nil && modSettings.animatedCovers && !isLandscapeNP && videoPlayer == nil
+    }
 
     /// Push the art slot's REAL on-screen visual box to the morph endpoint.
     ///
@@ -128,6 +144,8 @@ struct NowPlayingView: View {
     /// button lands directly on `.lyrics`.
     @State private var queueTab: QueueTab = .queue
     @ObservedObject private var transition = PopupTransitionProgress.shared
+    /// Progress at the moment a dismiss drag was released (1 for a tap close).
+    @State private var dragBarReleaseP: CGFloat = 1
     @Environment(\.verticalSizeClass) private var vSize
     /// iPhone landscape (compact height): Now Playing splits into
     /// art-left / controls-right. Queue state keeps the portrait stack
@@ -231,7 +249,7 @@ struct NowPlayingView: View {
     /// sits in between so the control never blinks out on a track change.
     private var lyricsOpacity: Double {
         switch lyricsAvailable {
-        case true: 0.65
+        case true: 0.45
         case false: 0.1
         case nil: 0.35
         }
@@ -306,13 +324,13 @@ struct NowPlayingView: View {
                 }
                 .buttonStyle(.plain)
                 .offset(y: -0.5)
-                .padding(.trailing, 73)
+                .padding(.trailing, 69.67) // gives Apple's 73 ink gap, play and pause alike
                 Button(action: { firePulse(\.pulsePlay); onTogglePlay() }) {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                        // FIX(np-pause): official pause ink 39.67pt vs ours 35.67
-                        // (ratio 1.112) -> 44.1*1.112 = 49.0. Frame stays 35.7
-                        // (no clip, layout-neutral); frame growth TBD by measure.
-                        .font(.system(size: 49.0))
+                        // FIX(np-pause): official pause ink 39.67pt -> 49.0. Frame stays
+                        // 35.7 (no clip, layout-neutral). Play is smaller: Apple's ink
+                        // is 31.67 x 35.67, and 49 drew it 36 x 40.33.
+                        .font(.system(size: isPlaying ? 49.0 : 43.3))
                         .frame(width: 31.7, height: 35.7)
                         // Built-in play↔pause morph (the disappear/appear):
                         // the replace symbol effect at 2x (Apple Music's
@@ -336,7 +354,7 @@ struct NowPlayingView: View {
                 // circle lives in .background so the traced 31.7x35.7 layout
                 // slot (and the 73/69.33 ink gaps) never move.
                 .buttonStyle(PlayCirclePressStyle())
-                .padding(.trailing, 69.33)
+                .padding(.trailing, 69.66) // gives Apple's 69.33 ink gap
                 Button(action: { firePulse(\.pulseNext); onNext() }) {
                     Image(systemName: "forward.fill")
                         .font(.system(size: 29.9))
@@ -352,7 +370,46 @@ struct NowPlayingView: View {
             }
             .foregroundStyle(.white)
             .buttonStyle(.plain)
-            .padding(.top, compact ? 0 : 44.14)
+            .disabled(currentTrack == nil) // placeholder: nothing to play
+            .padding(.top, compact ? 0 : 42.64)
+    }
+
+    /// Apple's artist-line menu: each row names where it goes underneath.
+    private func artistMenuRows() -> [UIMenuElement] { artistMenuRows(albumSymbol: "square.stack") }
+
+    /// The 3-dot menu draws Go to Album with a note-in-square; the artist menu uses square.stack.
+    private func artistMenuRows(albumSymbol: String) -> [UIMenuElement] {
+        guard let track = currentTrack else { return [] }
+        var rows: [UIMenuElement] = []
+        if let album = track.albumTitle, !album.isEmpty {
+            rows.append(UIAction(title: "Go to Album", subtitle: album,
+                                 image: UIImage(systemName: albumSymbol) ?? UIImage(systemName: "square.stack")) { _ in
+                Task { destination = await TrackDestination.album(for: track) }
+            })
+        }
+        rows.append(UIAction(title: "Go to Artist", subtitle: track.artistName,
+                             image: UIImage(systemName: "microphone.dynamic.on.stand")
+                                ?? UIImage(systemName: "music.mic")) { _ in
+            Task { destination = await TrackDestination.artist(for: track) }
+        })
+        return rows
+    }
+
+    // shortcut: copies the backdrop's eased crossfade (MediaCoreUI curve 0,0,.3,1), not yet read
+    // from Music's own NP code; replace once the binary gives the real values.
+    static let coverSwap = Animation.timingCurve(0, 0, 0.3, 1, duration: 0.4)
+
+    private var volumeDragBinding: Binding<CGFloat> {
+        Binding(
+            get: { volumeDrag ?? volumeProgress.wrappedValue },
+            set: { v in
+                volumeDrag = v
+                // 20 Hz to the device is still a smooth ramp to the ear.
+                if Date().timeIntervalSince(volumePushedAt) > 0.05 {
+                    volumePushedAt = Date()
+                    volumeProgress.wrappedValue = v
+                }
+            })
     }
 
     /// Volume row, split out of `body` (solver timeout).
@@ -363,16 +420,17 @@ struct NowPlayingView: View {
                     // FIX(speaker-white): full white whenever the volume bar is
                     // expanded (traced Apple behavior) — playback state only
                     // dims the collapsed row.
-                    .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.5))
+                    .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.45))
+                    .blendMode(.plusLighter)
                     // Grow OUTWARD, away from the bar: the bar-facing edge stays
                     // put (anchor trailing) so expansion pushes toward the screen
                     // edge, not into the slider.
                     .scaleEffect(volExpanded ? 1.35 : 1, anchor: UnitPoint(x: 1, y: 0.5))
                     .frame(width: 8.3, height: 12.3)
                 ProgressBarView(
-                    progress: volumeProgress,
+                    progress: volumeDragBinding,
                     expanded: $volExpanded,
-                    width: 265.3,
+                    width: 267.3,
                     expandedWidth: 278.6667,
                     expandedHeight: 17.3333
                 )
@@ -381,27 +439,35 @@ struct NowPlayingView: View {
                 // see FIX(vol-push)). The collapsed capsule centers inside it,
                 // which is what makes its own gaps read 14.7/13.0.
                 .padding(.leading, 8)
-                .padding(.trailing, 6.33)
+                .padding(.trailing, 7.33)
                 Image(systemName: "speaker.wave.3.fill")
                     .font(.system(size: 13.9))
                     // FIX(speaker-white): full white whenever the volume bar is
                     // expanded (traced Apple behavior) — playback state only
                     // dims the collapsed row.
-                    .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.5))
+                    .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.45))
+                    .blendMode(.plusLighter)
                     // Grow OUTWARD, away from the bar (anchor leading here so
                     // the bar-facing edge stays put and it pushes right).
                     .scaleEffect(volExpanded ? 1.35 : 1, anchor: UnitPoint(x: 0, y: 0.5))
                     .frame(width: 18.3, height: 13.7)
             }
             .padding(.leading, 35)
-            .padding(.trailing, 35.37)
+            .padding(.trailing, 34.37)
             // FIX(bar-push): the bar slot is now always 17.33 tall (was 13.7
             // when collapsed) — shave 1.8pt here and 1.8pt above the bottom
             // row so every row keeps its traced position.
             // FIX(np-gap1): measured transport->volume centre gap 83.5 vs 85.5
             // official -> +2.0 here (was 56.37).
-            .padding(.top, compact ? 0 : 58.37)
+            .padding(.top, compact ? 0 : 61.37)
             .animation(spring, value: volExpanded)
+            // Release: land the exact final value, then hand the bar back to the device volume.
+            .onChange(of: volExpanded) { _, expanded in
+                if !expanded, let v = volumeDrag {
+                    volumeProgress.wrappedValue = v
+                    volumeDrag = nil
+                }
+            }
     }
 
     /// Bottom action row, split out of `body` (solver timeout).
@@ -414,21 +480,33 @@ struct NowPlayingView: View {
                     // keeps one set of chrome and the header follows along.
                     showPane(.lyrics)
                 }) {
-                    Image(systemName: "quote.bubble")
-                        .font(.system(size: 20.6))
-                        .frame(width: 22.3, height: 21)
+                    lyricsGlyph("quote.bubble")
                         // Dimmed to a ghost when the track has no lyrics, the
                         // same as any other unavailable control. The state is
                         // known in advance because lookups are warmed for the
                         // playing track and its neighbours.
-                        .foregroundStyle(lyricsActive
-                                         ? .black.opacity(0.75)
-                                         : .white.opacity(lyricsOpacity))
+                        .foregroundStyle(.white.opacity(lyricsOpacity))
+                        .blendMode(.plusLighter)
+                        .opacity(lyricsActive ? 0 : 1)
+                        // Active (Apple): the disc and the quotes are filled; the bubble, outline
+                        // and all, is open.
                         .background(
                             Circle()
-                                .fill(.white.opacity(lyricsActive ? 0.6 : 0))
+                                .fill(.white.opacity(0.6))
                                 .frame(width: 38, height: 38)
+                                .mask {
+                                    // The whole bubble (outline included) is cut out of the disc;
+                                    // the fill glyph's quotes are its holes, so they stay filled.
+                                    ZStack {
+                                        Rectangle()
+                                        lyricsGlyph("quote.bubble.fill").blendMode(.destinationOut)
+                                    }
+                                    .compositingGroup()
+                                }
+                                .opacity(lyricsActive ? 1 : 0)
                         )
+                        // Apple swaps the two states instantly; showPane's animation faded them.
+                        .transaction { $0.animation = nil }
                         // FIX(lyrics-tap): the glyph frame (~22x21) was the
                         // whole hit area, next to the queue button's 44pt
                         // circle — the button felt dead. The hit shape expands
@@ -439,8 +517,15 @@ struct NowPlayingView: View {
                         // layout change.
                         .contentShape(Rectangle().inset(by: -11))
                 }
-                .buttonStyle(InstantPressStyle())
+                .buttonStyle(DimPressStyle())
                 .disabled(currentTrack == nil)
+    }
+
+    /// Semibold: Apple's bubble stroke measured 1.34x ours at regular (IMG_0404).
+    private func lyricsGlyph(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 20.6, weight: .semibold))
+            .frame(width: 22.3, height: 21)
     }
 
     private var airplayButton: some View {
@@ -450,9 +535,12 @@ struct NowPlayingView: View {
                 ZStack {
                     Image(systemName: "airplay.audio")
                         .font(.system(size: 20.3))
-                        .foregroundStyle(.white.opacity(0.65))
+                        .foregroundStyle(.white.opacity(0.56))
+                        .blendMode(.plusLighter)
                         .frame(width: 44, height: 44)
-                    AirPlayRoutePicker()
+                        .opacity(airplayPressed ? DimPressStyle.pressedOpacity : 1)
+                        .animation(.easeOut(duration: 0.08), value: airplayPressed)
+                    AirPlayRoutePicker(pressed: $airplayPressed)
                         .frame(width: 44, height: 44)
                         .opacity(0.02)
                 }
@@ -465,16 +553,18 @@ struct NowPlayingView: View {
                     Image(systemName: "list.bullet")
                         .font(.system(size: 21.0))
                         .foregroundStyle(showQueue && queueTab == .queue
-                                         ? .black.opacity(0.75) : .white.opacity(0.55))
-                        .frame(width: 44, height: 44)
+                                         ? .black.opacity(0.75) : .white.opacity(0.45))
+                        .blendMode(showQueue && queueTab == .queue ? .normal : .plusLighter)
+                                                .frame(width: 44, height: 44)
                         .background(
                             Circle()
                                 .fill(.white.opacity(showQueue && queueTab == .queue ? 0.6 : 0))
                                 .frame(width: 38, height: 38)
                         )
+                        .transaction { $0.animation = nil }
                         .contentShape(Circle())
                 }
-                .buttonStyle(InstantPressStyle())
+                .buttonStyle(DimPressStyle())
                 .sensoryFeedback(.impact(weight: .light), trigger: showQueue)
     }
 
@@ -495,18 +585,34 @@ struct NowPlayingView: View {
             // FIX(bar-push): matches the 1.8pt shave above the volume row.
             // FIX(np-gap2): measured volume->bottom centre gap 54.0 vs 43.85
             // official -> -10.15 here (was 23.37, already incl. 1.8 bar-push shave).
-            .padding(.top, compact ? 8 : 13.22)
+            .padding(.top, compact ? 8 : 21.05)
             .padding(.bottom, compact ? 0 : 56.67) // trace bottom row ends 2362px; screen 2532px
     }
 
     /// Drag grabber, split out of `body` (solver timeout). Always visible,
     /// including the queue state — hiding it left the queue with no grabber.
+    private var dragBarOpacity: CGFloat {
+        let p = transition.progress
+        guard transition.isDismissing else { return max(0, min(1, (p - 0.5) / 0.5)) }
+        if transition.interactiveDragActive { return 1 }
+        return max(0, min(1, p / dragBarReleaseP))
+    }
+
     private var dragBar: some View {
         RoundedRectangle(cornerRadius: 2.5)
-            .fill(.white.opacity(0.8))
-            .frame(width: 60, height: 5)
-            .padding(.top, 53)
-            .opacity(Double(max(0, min(1, (transition.progress - 0.5) / 0.5))))
+            .fill(.white.opacity(0.28))
+            .frame(width: 60, height: 4)
+            .blendMode(.plusLighter)
+            .padding(.top, 54)
+            // Open: hidden until halfway. Dismiss: solid while the finger is down, then
+            // fades over the remaining travel after release (owner).
+            .opacity(Double(dragBarOpacity))
+            .onChange(of: transition.interactiveDragActive) { _, down in
+                if !down, transition.isDismissing { dragBarReleaseP = max(transition.progress, 0.001) }
+            }
+            .onChange(of: transition.transitioning) { _, inFlight in
+                if inFlight { dragBarReleaseP = 1 }
+            }
     }
 
     /// Now Playing art slot (video / cover / neutral placeholder), split
@@ -519,14 +625,14 @@ struct NowPlayingView: View {
                         if let songID { favorites.toggle(songID: songID) }
                     } label: {
                         Image(systemName: songFavorited ? "star.fill" : "star")
-                            .font(.system(size: 17.5))
+                            // Semibold: Apple's stroke measured 1.29x ours at regular (IMG_0404).
+                            .font(.system(size: 20.5, weight: .semibold))
                             .foregroundStyle(.white)
                             // FIX(star-center): the SF star glyph carries
-                            // extra whitespace below its optical center —
-                            // nudge up so it reads centered in the circle.
+                            // extra whitespace below its optical center.
                             .offset(y: -0.75)
                             .frame(width: 32, height: 32)
-                            .background(Circle().fill(.white.opacity(0.1)))
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(songID == nil)
@@ -547,7 +653,10 @@ struct NowPlayingView: View {
                         },
                         onTrackInfo: {
                             if let track = currentTrack { infoTrackItem = track }
-                        }
+                        },
+                        plain: true,
+                        track: currentTrack,
+                        navRows: { artistMenuRows(albumSymbol: "music.note.square") }
                     )
                 .frame(width: 32, height: 32)
                 // Original D5 presentation: a genuine SwiftUI popover with
@@ -587,7 +696,7 @@ struct NowPlayingView: View {
     /// Title/star/3-dot row, split out of `body` (solver timeout).
     /// Base title/artist column, split out of `titleRow` (solver timeout).
     private var baseTitleColumn: some View {
-                VStack(alignment: .leading, spacing: 1.41) {
+                VStack(alignment: .leading, spacing: 0.9) {
                     // BASE text — ALWAYS mounted, NEVER hidden. Touch-down used
                     // to swap in overlay copies, remounting MarqueeText and
                     // snapping mid-scroll long titles back to 0 (the "reset
@@ -595,24 +704,62 @@ struct NowPlayingView: View {
                     // ride the finger via offset; only the incoming card
                     // mounts/unmounts. Non-drag swaps (transport button /
                     // auto-next) animate via .id + .transition as before.
-                    MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
-                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                    // The badge sits right after the text; a long title scrolls in what's left of the window.
+                    let explicit = currentTrack?.isExplicit == true
+                    let titleWidth = Self.textWidth(shownTitle, size: 20, weight: .semibold).rounded(.up)
+                    let badgedWindow = Self.textWindowWidth - 21.67
+                    HStack(spacing: 6.67) {
+                        MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
+                                    restInset: 32.67,
+                                    visibleWidth: explicit ? min(titleWidth, badgedWindow) : Self.textWindowWidth,
+                                    // A window hugging a short badged title must not fade its last letters.
+                                    edgeFade: explicit && titleWidth <= badgedWindow ? 0 : 18,
+                                    resetTrigger: isOpen)
+                        if explicit {
+                            ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
+                                          fill: .white.opacity(0.85))
+                        }
+                    }
                         .frame(height: 23.555, alignment: .top)
-                    MarqueeText(text: shownArtists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                    // Apple's secondary controls ADD a fixed brightness to whatever is behind them
+                    // Additive (plusLighter), like every translucent Now Playing control.
+                    let artistWidth = Self.textWidth(shownArtists, size: 19.85, weight: .regular)
+                    // A name that fits is drawn by the menu button itself (so it lifts like the
+                    // 3-dot when the menu opens); a scrolling one stays with the marquee.
+                    // Always the SwiftUI marquee (additive like every other
+                    // translucent control). The UIKit button's own label never
+                    // rendered its plusL filter, so the artist alone stayed
+                    // plain; the button is now only the tap target.
+                    let artistInButton = false
+                    MarqueeText(text: shownArtists, size: 19.85, weight: .regular, color: .white.opacity(0.45),
                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                         .frame(height: 22.377, alignment: .top)
+                        .blendMode(.plusLighter)
+                        .opacity(artistInButton ? 0 : 1)
+                        // Tap the artist: Apple's Go to Album / Go to Artist menu. Covers the text only.
+                        .overlay(alignment: .topLeading) {
+                            TapMenuButton(children: artistMenuRows,
+                                          text: artistInButton ? shownArtists : nil,
+                                          fontSize: 19.85, whiteAlpha: 0.45)
+                                .frame(width: min(artistWidth, 240.33))
+                                // The skip-swipe band covers this line; it lets taps here through.
+                                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                                    skipGate.artistTapRect = $0
+                                }
+                        }
                 }
     }
 
     /// Incoming drag card column, split out of `titleRow` (solver timeout).
     private func incomingTitleColumn(next: SwipePreview) -> some View {
-                                VStack(alignment: .leading, spacing: 1.41) {
+                                VStack(alignment: .leading, spacing: 0.9) {
                                     MarqueeText(text: next.title, size: 20, weight: .semibold, color: .white,
                                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                                             .frame(height: 23.555, alignment: .top)
-                                    MarqueeText(text: next.artists, size: 19, weight: .regular, color: .white.opacity(0.6),
+                                    MarqueeText(text: next.artists, size: 19.85, weight: .regular, color: .white.opacity(0.45),
                                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                                             .frame(height: 22.377, alignment: .top)
+                                            .blendMode(.plusLighter)
                                 }
     }
 
@@ -658,9 +805,9 @@ struct NowPlayingView: View {
                 titleActions
                 .offset(y: 0.67) // circle centers 499pt vs text-block center 498.33pt
             }
-            .padding(.leading, 32.67)
+            .padding(.leading, 32)
             .padding(.trailing, 32)
-            .padding(.top, compact ? 0 : 87)
+            .padding(.top, compact ? 0 : 90.33)
             // Queue open: the song/artist/2-dot row fades OUT with a short
             // 45pt upward drift — NOT a long linear slide. Apple's actual
             // behavior (measured frame-by-frame from a 60fps recording): the
@@ -699,6 +846,21 @@ struct NowPlayingView: View {
             } else if let artworkURL {
                 ArtworkView(url: artworkURL, size: 249.33,
                             cornerRadius: showQueue ? queueHeaderCornerRadius : nil)
+                    // Apple's animated cover for the playing track's exact album
+                    // (title + artist must match; fetched on first sight, then saved).
+                    .animatedCover(album: tallCoverURL == nil && modSettings.animatedCovers ? currentTrack?.albumTitle : nil,
+                                   artist: currentTrack?.albumArtistName ?? currentTrack?.artistName,
+                                   cornerRadius: showQueue ? queueHeaderCornerRadius : 10,
+                                   fetch: true,
+                                   // Crossfade static -> animated as the player opens, back on close.
+                                   // Always on once loaded: the flight mirrors this art (portal), so
+                                   // the static -> animated crossfade is the flight's own thumb ->
+                                   // art fade. Fading it here too made a second crossfade at the
+                                   // landing. Frozen while dragged (`paused`).
+                                   active: true,
+                                   paused: transition.interactiveDragActive,
+                                   nowPlaying: true,
+                                   storeID: currentTrack?.appleStoreID)
             } else {
                 // Neutral placeholder via the shared view (nil URL) — a
                 // single call, no inference load, never the debug asset.
@@ -765,8 +927,24 @@ struct NowPlayingView: View {
             // mirror (next frame), NOT by the flag directly: the flag flips
             // in the same tick as the art hide, and sharing that transaction
             // stretched the art's 1-frame hide into a visible fade-out.
-            .shadow(color: .black.opacity(shadowLanded ? 0.4 : 0), radius: 30, y: 10)
+            // TEST 1i (owner): with the framework transition the shadow rides the art and
+            // never fades in. Minimized (paused) art = half the shadow (0.2 vs 0.4).
+            // Flattened first: otherwise the static art and the animated cover each cast one, and
+            // the doubled shadow (measured 0.38 for 0.2) jumped against the flight's at landing.
+            .compositingGroup()
+            // Paused values fitted to Apple's screenshot; the flight mirrors both in amrRunArtShadow.
+            .shadow(color: .black.opacity(amrFrameworkTransition
+                                          ? (isPlaying ? 0.4 : 0.1)
+                                          : (shadowLanded ? 0.4 : 0)),
+                    radius: isPlaying ? 30 : 6, y: isPlaying ? 10 : 5)
+            // 0.001, not 0: SwiftUI stops hit-testing at 0 and the tap on the cover opens Vitrine.
+            .opacity(fullBleedActive && !tallExiting ? 0.001 : 1)
+            // Faded with the tall cover only while Now Playing is open: a fade started while it was
+            // closed froze part way off screen and left the art dim after the flight.
+            .animation(isOpen ? Self.coverSwap : nil, value: fullBleedActive)
+            .animation(isOpen ? Self.coverSwap : nil, value: tallExiting)
             .animation(.easeOut(duration: 0.35), value: shadowLanded)
+            .animation(.bouncy, value: isPlaying)
             .onChange(of: transition.transitioning) { _, inFlight in
                 shadowTask?.cancel()
                 shadowTask = Task { @MainActor in
@@ -784,12 +962,13 @@ struct NowPlayingView: View {
                 .scaleEffect((showQueue
                              ? 72.0 / 249.33
                              : (isPlaying ? 342.0 / 249.33 : 1)) * artScaleFactor)
-                .animation(spring, value: isPlaying)
+                // Owner: a basic SwiftUI bounce on pause/unpause.
+                .animation(.bouncy, value: isPlaying)
                 // Queue state: the big art shrinks to 72pt and flies up-left into
                 // the compact header slot (32..104 x, 79..151 y). Layout slot is
-                // reserved so nothing below ever moves. Centers: big (195, 263),
-                // header (68, 115) -> offset (-127, -148).
-                .offset(x: showQueue ? -127 : 0, y: showQueue ? -148 : 0)
+                // reserved so nothing below ever moves. Centers: big (195, 251),
+                // header (68, 115) -> offset (-127, -136).
+                .offset(x: showQueue ? -127 : 0, y: showQueue ? -136 : 0)
                 // Vitrine entry: a plain tap on the cover opens the animated
                 // fullscreen art + synced lyrics. Guarded to the Now Playing
                 // state (queue owns taps while open) and to real tracks.
@@ -835,7 +1014,7 @@ struct NowPlayingView: View {
             // drag bar box: 495,159 180x15 -> 60x5pt, top at y=53.
             dragBar
             artFlight
-                .padding(.top, 80.33)
+                .padding(.top, 68.33)
 
             titleRow()
 
@@ -932,12 +1111,92 @@ struct NowPlayingView: View {
         .padding(.horizontal, 24)
     }
 
+    /// The tall cover: behind the UI, above the backdrop. Full-screen it fades into the backdrop at
+    /// its bottom edge; with the queue/lyrics open it shrinks onto the (invisible) square slot's frame.
+    @ViewBuilder private var tallCoverLayer: some View {
+        if fullBleedActive, let tallCoverURL {
+            GeometryReader { geo in
+                let origin = geo.frame(in: .global).origin
+                let r = showQueue
+                    ? lastArtFrame.offsetBy(dx: -origin.x, dy: -origin.y)
+                    : CGRect(x: 0, y: 0, width: geo.size.width, height: geo.size.width / 0.75)
+                FrameVideoView(url: tallCoverURL, paused: transition.interactiveDragActive, nowPlaying: true)
+                    .frame(width: r.width, height: r.height)
+                    .clipped()
+                    // The fade dissolves as it shrinks (a solid layer's opacity animates, stops don't).
+                    .mask {
+                        ZStack {
+                            LinearGradient(stops: [.init(color: .black, location: 0.8),
+                                                   .init(color: .clear, location: 1)],
+                                           startPoint: .top, endPoint: .bottom)
+                            Color.black.opacity(showQueue ? 1 : 0)
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: showQueue ? 10 : 0))
+                    .offset(x: r.minX, y: r.minY)
+                    .opacity(showQueue && queueCollapsed || tallExiting ? 0 : 1)
+                    // New identity per video (its player is @StateObject: without this the next
+                    // album kept the previous cover), so a song change crossfades old -> new.
+                    .id(tallCoverURL)
+                    .transition(.opacity)
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .animation(.easeOut(duration: 0.22), value: queueCollapsed)
+            .animation(.spring(response: 0.3, dampingFraction: 0.85), value: showQueue)
+            .transition(.opacity)
+        }
+    }
+
     var body: some View {
         Group {
             if isLandscapeNP { landscapeStack } else { portraitStack }
         }
+        // Landed = open AND the measured flight position at the top (the
+        // `transitioning` flag lags a few frames, which flashed before).
         .frame(maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
+        .animation(.easeInOut(duration: 0.45), value: fullBleedActive)
+        .task(id: "\(currentTrack?.albumTitle ?? "")|\(currentTrack?.albumArtistName ?? currentTrack?.artistName ?? "")|\(modSettings.animatedCovers)") {
+            // The old cover stays until the next is known, then they crossfade (like the backdrop).
+            var found: URL?
+            if let track = currentTrack, let album = track.albumTitle, !album.isEmpty {
+                // Saved on disk: swap now, before the static cover gets a frame on screen.
+                let artist = track.albumArtistName ?? track.artistName
+                if let cached = AnimatedArtworkService.shared.cachedAlbumMotionVideo(
+                    albumTitle: album, artist: artist, type: "tall"), cached != tallCoverURL {
+                    withAnimation(Self.coverSwap) { tallExiting = false; tallCoverURL = cached }
+                }
+                found = await AnimatedArtworkService.shared.albumMotionVideo(
+                    albumTitle: album, artist: track.albumArtistName ?? track.artistName, type: "tall",
+                    storeID: track.appleStoreID)
+            }
+            guard !Task.isCancelled, found != tallCoverURL else { return }
+            if found == nil, tallCoverURL != nil, isOpen {
+                // Tall -> static: crossfade, then drop the video.
+                withAnimation(Self.coverSwap) { tallExiting = true }
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                guard !Task.isCancelled else { return }
+                tallCoverURL = nil
+                tallExiting = false
+                return
+            }
+            withAnimation(Self.coverSwap) {
+                tallExiting = false
+                tallCoverURL = found
+            }
+        }
+        .onChange(of: fullBleedActive, initial: true) { _, now in
+            FrameVideoSource.fullBleedActive = now
+            amrCoverLog("fullBleed=\(now) tall=\(tallCoverURL?.lastPathComponent ?? "nil")")
+        }
+        .onChange(of: tallCoverURL) { old, new in
+            amrCoverLog("tall \(old?.lastPathComponent ?? "nil") -> \(new?.lastPathComponent ?? "nil") track=\(currentTrack?.title ?? "nil")")
+        }
+        .sheet(item: $destination) { dest in
+            NavigationStack { dest.page }
+                .preferredColorScheme(.dark)
+        }
         // Horizontal swipes are owned by a UIKit pan installed on the popup
         // CONTENT VIEW itself (see LNPopupSkipInstaller in ContentView's
         // popupContentViewCustomizer). Attaching it here via SwiftUI gestures
@@ -966,13 +1225,20 @@ struct NowPlayingView: View {
             // and their top edges line up (Q6/Q7/Q38).
             ZStack {
                 GlassPane()
-                ChoreographedBackdrop(
-                    artworkURL: artworkURL,
-                    // No bundled debug art: empty falls back to the
-                    // shader's flat gray (BackdropEngine guards !isEmpty).
-                    fallbackName: "",
-                    audioFileURL: backdropAudioURL,
-                    isPlaying: isPlaying)
+                // Backdrop + tall cover are ONE piece: in full-bleed the open/close flight
+                // morphs it (screen-sized) to the bar thumb, under the UI.
+                ZStack(alignment: .topLeading) {
+                    ChoreographedBackdrop(
+                        artworkURL: artworkURL,
+                        // No bundled debug art: empty falls back to the
+                        // shader's flat gray (BackdropEngine guards !isEmpty).
+                        fallbackName: "",
+                        audioFileURL: backdropAudioURL,
+                        isPlaying: isPlaying)
+                    tallCoverLayer
+                }
+                .popupTransitionTarget(fullBleedActive)
+                .animation(.easeInOut(duration: 0.45), value: fullBleedActive)
             }
         }
         // The deterministic skip drag lives on a transparent landmark view
@@ -1061,6 +1327,7 @@ struct NowPlayingView: View {
             // The player advanced (art swipe, bar paging, transport button,
             // or auto-next): animate the OLD text out and the NEW text in.
             guard newKey != shownTextKey else { return }
+            amrCoverLog("SKIP NP landed commitInFlight=\(commitInFlight)")
             // Commit landing: the pose already parked the preview card at
             // center — snap the base to the REAL track instantly (no
             // crossfade back) and drop the pose. When the preview was right
@@ -1068,15 +1335,19 @@ struct NowPlayingView: View {
             if commitInFlight {
                 shownTitle = song.title
                 shownArtists = artists
-                commitInFlight = false
                 commitPreview = nil
                 skipGate.dragging = false
                 skipGate.dragDirection = nil
                 skipGate.lastArmedDirection = nil
                 skipGate.commitToken = 0
-                skipGate.dragX = 0
                 oldSlide = 0
                 newSlide = 0
+                // dragX = 0 fires the $dragX handler synchronously; with
+                // commitInFlight still true its guard skips the "released
+                // early" spring-back, which otherwise slid the landed title in
+                // from the opposite side. Clear the flag only afterwards.
+                skipGate.dragX = 0
+                commitInFlight = false
                 return
             }
             performTextSwap()
@@ -1162,6 +1433,7 @@ struct NowPlayingView: View {
                 return
             }
             commitInFlight = true
+            amrCoverLog("SKIP swipe commit")
             // Snapshot the preview BEFORE firing the transport: advance()
             // moves queuePosition synchronously, so live previews would
             // recompute to next-next mid-pose. The card rides this frozen
@@ -1182,7 +1454,9 @@ struct NowPlayingView: View {
             if dir == .next { onNext() } else { onPrevious() }
             // Timeout: nothing landed (slow resolve that outlasts the pose,
             // or a failed skip) — drop the pose and glide home truthfully.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            // 2.5s: a search track resolves its stream first, and landing after 1.2s fell through
+            // to the plain swap, which crossfades the text.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
                 guard commitInFlight else { return }
                 commitInFlight = false
                 commitPreview = nil
@@ -1245,6 +1519,7 @@ struct NowPlayingView: View {
 /// spring expansion on touch — nothing changed visually.
 private struct ProgressBarView: View {
     @Binding var progress: CGFloat
+
     @Binding var expanded: Bool
     let width: CGFloat
     let expandedWidth: CGFloat
@@ -1267,10 +1542,18 @@ private struct ProgressBarView: View {
     var body: some View {
         let w: CGFloat = expanded ? expandedWidth : width
         let h: CGFloat = expanded ? expandedHeight : 7
-        return ZStack(alignment: .leading) {
-            Capsule()
-                .fill(.white.opacity(0.25))
-                .frame(width: w, height: h)
+        return Capsule()
+            // Additive like the icons: Apple's tracks add a constant 0.184 white over backgrounds
+            // from 18 to 157 (IMG_0396, IMG_0404); a plain opacity drifted 0.20-0.32 across them.
+            .fill(.white.opacity(0.184))
+            .blendMode(.plusLighter)
+            .frame(width: w, height: h)
+            // The fill is an OVERLAY, not a ZStack sibling: its layout width
+            // is 40 + w*progress, which passes the track width at ~85% and
+            // used to widen the stack, so the centering frame below slid the
+            // whole track left (up to ~20pt at 100%). An overlay never changes
+            // the track's size.
+            .overlay(alignment: .leading) {
             // The fill's moving edge is a straight vertical cut (Apple
             // Music's collapsed scrubber), NOT a rounded cap: the capsule mask
             // below rounds only the ends that touch the track's own caps.
@@ -1292,11 +1575,13 @@ private struct ProgressBarView: View {
             Rectangle()
                 .fill(expanded ? .white : .white.opacity(0.65))
                 .frame(
-                    width: 40 + min(max(w * progress, 0), w) + barFillOverhang,
+                    // The overhang fades to 0 with the fill: at 0:00 / 0% a full
+                    // 1.5pt of it stuck out past the track start as a sliver.
+                    width: 40 + min(max(w * progress, 0), w) + min(barFillOverhang, max(w * progress, 0)),
                     height: h + barFillOverhang * 2
                 )
                 .offset(x: -40)
-        }
+            }
         // FIX(bar-push): the layout slot is ALWAYS the expanded size — the
         // capsule grows visually inside it in ALL directions (symmetric
         // around a fixed center, exactly like the trace: collapsed 7pt
@@ -1454,7 +1739,7 @@ private struct PlaybackBarRow: View {
                     )
                 }
             }
-            .padding(.top, 27)
+            .padding(.top, 28.18)
             .task(id: songKey) {
                 if let url = audioFileURL, let env = await AudioEnvelope.load(url: url), !env.waveformBars.isEmpty {
                     waveformBars = env.waveformBars
@@ -1489,19 +1774,21 @@ private struct PlaybackBarRow: View {
                     // Brightness rides the row's spring below, so it FADES to
                     // white on expand.
                     .contentTransition(.identity)
-                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : (isPlaying ? 0.65 : 0.35)))
+                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : 0.25))
+                    .blendMode(.plusLighter)
                     // Trace "Expanded Playback Bar.svg" (1171x2534 @3x):
                     // "1:25" ink box h29px = 9.67pt; 9.67 / SF cap 0.696 =
                     // 13.5pt visual from the 12pt base => scale 1.125.
                     .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 1, y: 0))
                     .frame(height: 14.133, alignment: .top)
                 Spacer()
-                Text("-\(clockString(max(0, duration - displayTime)))")
+                Text("\u{2212}\(clockString(max(0, duration - displayTime)))")
                     .font(.system(size: 12, weight: .semibold))
                     .monospacedDigit()
                     .lineLimit(1)
                     .contentTransition(.identity)
-                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : (isPlaying ? 0.65 : 0.35)))
+                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : 0.25))
+                    .blendMode(.plusLighter)
                     .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 0, y: 0))
                     .frame(height: 14.133, alignment: .top)
             }
@@ -1683,8 +1970,28 @@ struct SpeedPitchPopoverView: View {
 // FIX(airplay): native route picker. Tapping it opens the system AirPlay
 // menu automatically — no action closure needed.
 private struct AirPlayRoutePicker: UIViewRepresentable {
+    /// The picker eats the touch, so its inner button reports press state for the glyph's dim.
+    @Binding var pressed: Bool
+
+    final class Coordinator: NSObject {
+        var pressed: Binding<Bool>
+        init(pressed: Binding<Bool>) { self.pressed = pressed }
+        @objc func down() { pressed.wrappedValue = true }
+        @objc func up() { pressed.wrappedValue = false }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(pressed: $pressed) }
+
     func makeUIView(context: Context) -> AVRoutePickerView {
         let picker = AVRoutePickerView(frame: .zero)
+        // shortcut: relies on AVRoutePickerView's private inner UIButton; if a future iOS drops it,
+        // the glyph just stops dimming on press (the picker still works).
+        DispatchQueue.main.async {
+            guard let button = picker.subviews.compactMap({ $0 as? UIButton }).first else { return }
+            button.addTarget(context.coordinator, action: #selector(Coordinator.down), for: .touchDown)
+            button.addTarget(context.coordinator, action: #selector(Coordinator.up),
+                             for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
+        }
         picker.activeTintColor = .white
         picker.tintColor = .white
         picker.backgroundColor = .clear
@@ -1731,6 +2038,16 @@ struct PlayCirclePressStyle: ButtonStyle {
 // FIX(queue-hit): instant touch-down feedback, no spring fade.
 // Plain style gives zero press indication, so taps feel dead until
 // release. This scales immediately while pressed and snaps back.
+/// Lyrics / AirPlay / queue: Apple's dim on press, never a size change (0.5 is the owner's estimate).
+struct DimPressStyle: ButtonStyle {
+    static let pressedOpacity = 0.5
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? Self.pressedOpacity : 1)
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+    }
+}
+
 struct InstantPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -1757,6 +2074,9 @@ private struct MarqueeText: View {
     var restInset: CGFloat = 0   // distance from screen edge to rest position
     var visibleWidth: CGFloat    // width available at rest (to the right edge)
     var delay: TimeInterval = 4
+    /// Apple's `-[MarqueeView _applyMarqueeFade]`: a linear edge fade, only when the text doesn't
+    /// fit. The binary gets the width from its caller; 18pt is measured from Apple's screenshot.
+    var edgeFade: CGFloat = 18
     var resetTrigger: Bool = false // bump to restart the rest delay (popup open)
 
     private static let gap: CGFloat = 40 // space between end and wrapped start
@@ -1797,7 +2117,13 @@ private struct MarqueeText: View {
         // clip window extends LEFT past the layout slot to the screen edge:
         // mask is wider than the frame, right-aligned so it reaches -restInset
         .mask(alignment: .trailing) {
-            Rectangle().frame(width: visibleWidth + restInset)
+            HStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                    // +1: a title that only just fits still fades on Apple's (measured).
+                    .frame(width: textWidth + 1 > visibleWidth ? edgeFade : 0)
+            }
+            .frame(width: visibleWidth + restInset)
         }
         .onAppear { restart() }
         .onChange(of: text) { _ in offset = 0; restart() }
@@ -1855,14 +2181,91 @@ struct AnimatedArtworkBackground: View {
     /// Local audio file of the playing track (decoded audio pulse source).
     var audioFileURL: URL? = nil
     var isPlaying: Bool = true
+    /// False while the surface is off screen: the Metal renderer is only
+    /// built once this turns true (see AppleBackdropView.isActive) — the
+    /// popup content is mounted at launch, so building eagerly cost seconds
+    /// of shader compilation before the Library was usable.
+    var isActive: Bool = true
 
     var body: some View {
-        AppleBackdropView(
-            artworkURL: artworkURL,
-            fallbackName: fallbackName,
-            audioFileURL: audioFileURL,
-            isPlaying: isPlaying
-        )
+        Group {
+            if NativeBackdrop.available {
+                // Built only while the popup is open (same launch-cost rule as isActive).
+                if isActive { NativeBackdropView(artworkURL: artworkURL, fallbackName: fallbackName) }
+            } else {
+                AppleBackdropView(
+                    artworkURL: artworkURL,
+                    fallbackName: fallbackName,
+                    audioFileURL: audioFileURL,
+                    isPlaying: isPlaying,
+                    isActive: isActive
+                )
+            }
+        }
         .ignoresSafeArea()
     }
 }
+
+/// Where the artist menu goes: the library page when the library has it, else Apple's page,
+/// found exactly through the song's store id (search plays).
+enum TrackDestination: Identifiable {
+    case localAlbum(LocalAlbum)
+    case onlineAlbum(OnlineAlbum)
+    case localArtist(String)
+    case onlineArtist(OnlineArtist)
+
+    var id: String {
+        switch self {
+        case .localAlbum(let a): "la:\(a.id)"
+        case .onlineAlbum(let a): "oa:\(a.id)"
+        case .localArtist(let n): "lr:\(n)"
+        case .onlineArtist(let a): "or:\(a.id)"
+        }
+    }
+
+    @MainActor @ViewBuilder var page: some View {
+        switch self {
+        case .localAlbum(let a): LocalAlbumView(album: a)
+        case .onlineAlbum(let a): OnlineAlbumView(album: a)
+        case .localArtist(let n): LocalArtistCatalogView(artistName: n)
+        case .onlineArtist(let a): OnlineArtistView(artist: a)
+        }
+    }
+
+    @MainActor static func album(for track: MediaItem) async -> TrackDestination? {
+        let key = ArtworkStore.albumKey(for: track) ?? ""
+        if let local = MediaLibrary.shared.albums.first(where: { $0.id == "album.\(key)" }) {
+            return .localAlbum(local)
+        }
+        guard let song = await appleSong(track), let id = song["collectionId"] else { return nil }
+        return .onlineAlbum(OnlineAlbum(
+            provider: .itunes, albumID: "\(id)",
+            title: song["collectionName"] as? String ?? track.albumTitle ?? "",
+            artistName: song["artistName"] as? String ?? track.artistName,
+            artworkURL: track.artworkURL, trackCount: song["trackCount"] as? Int, year: track.year))
+    }
+
+    @MainActor static func artist(for track: MediaItem) async -> TrackDestination? {
+        let name = track.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let inLibrary = LocalSearchIndex.shared.songs.contains {
+            $0.artistName.caseInsensitiveCompare(name) == .orderedSame
+                || $0.albumArtistName?.caseInsensitiveCompare(name) == .orderedSame
+        }
+        if inLibrary { return .localArtist(name) }
+        let id = await appleSong(track)?["artistId"].map { "\($0)" } ?? name
+        return .onlineArtist(OnlineArtist(provider: .itunes, artistID: id, name: name,
+                                          artworkURL: nil, subtitle: "Artist"))
+    }
+
+    /// The iTunes `lookup` row for a catalog song, or nil (library files, other providers).
+    private static func appleSong(_ track: MediaItem) async -> [String: Any]? {
+        guard let storeID = track.appleStoreID,
+              let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)"),
+              let (data, _) = try? await URLSession.shared.data(from: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return (json["results"] as? [[String: Any]])?.first
+    }
+}
+
+
+

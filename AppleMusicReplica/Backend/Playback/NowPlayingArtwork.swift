@@ -189,6 +189,18 @@ final class NowPlayingArtworkStore {
         order.append(id)
     }
 
+    /// Shared with `ArtworkLoader`: a remote cover fetched for the backdrop /
+    /// Now Playing is kept on disk here, so a relaunch doesn't fetch it again.
+    func cachedCoverData(for url: URL) -> Data? {
+        try? Data(contentsOf: diskURL(for: url))
+    }
+
+    func storeCoverData(_ data: Data, for url: URL) {
+        try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
+        guard (try? data.write(to: diskURL(for: url), options: .atomic)) != nil else { return }
+        Self.pruneDiskCache()
+    }
+
     /// Synchronous lookup used while publishing now-playing info. Local covers
     /// decode here (once per track); remote covers only return if `prepare`
     /// has already cached them, so this never blocks on the network.
