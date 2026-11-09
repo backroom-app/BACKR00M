@@ -867,10 +867,10 @@ struct RadioView: View {
             .foregroundStyle(Color(white: 0.50))
     }
 
-    /// Search's "Song · Artist" subtitle wording, local copy for the same
-    /// reason.
+    /// Just the artist: Stats only ever lists songs here, so a "Song ·" kind
+    /// prefix (Search's wording) said nothing (owner).
     private func songSubtitle(_ track: MediaItem) -> String {
-        track.artistName.isEmpty ? "Song" : "Song · \(track.displayArtist)"
+        track.artistName.isEmpty ? "" : track.displayArtist
     }
 
     /// "35 mins ago" / "3 hours ago" / "13 Oct 5:14 PM" — relative while
