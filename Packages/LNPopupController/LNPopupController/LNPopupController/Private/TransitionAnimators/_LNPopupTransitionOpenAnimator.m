@@ -122,13 +122,24 @@
 	
 	if(self.amrFullBleed)
 	{
-		// Reach full size and lock to the sheet by 75% of the (front-loaded) spring, so the slow
-		// settle moves background and UI as one: nothing shifts under the additive artist line
-		// as it lands (measured: the background under it dropped 61 -> 54 in the last ~0.1s).
+		// Owner's trace of Apple's tall-art open (np-trace-hd (4).json f44-50): the art sits inside the
+		// glass with an inset that closes to 0 at full screen (~9pt * (1 - box/screen)); it turns from
+		// the square thumb into a tall piece by the time the box is ~100pt tall (f46: 54x84), then grows
+		// with the box (f47 153x309, f50 270x574). Box height is linear in the spring's progress u.
 		_LNPopupTransitionView* tv = self.transitionView;
 		CGRect target = self.amrArtTarget;
-		[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:0 animations:^{
-			[UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:0.75 animations:^{
+		CGFloat H = self.targetContentFrame.size.height, barH = self.sourceContentFrame.size.height;
+		CGFloat u1 = MAX(0.01, MIN(0.3, (100.0 - barH) / (H - barH)));
+		CGFloat i1 = 9.0 * (1.0 - 100.0 / H);
+		CGFloat h1 = 100.0 - 2 * i1;
+		CGRect k1 = CGRectMake(i1, i1, h1 * 0.64, h1);
+		CGSize content = target.size;
+		[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:UIViewKeyframeAnimationOptionCalculationModeLinear animations:^{
+			[UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:u1 animations:^{
+				tv.frame = k1;
+				tv.sourceViewTransform = AMRTopFill(content, k1.size);
+			}];
+			[UIView addKeyframeWithRelativeStartTime:u1 relativeDuration:1.0 - u1 animations:^{
 				tv.frame = target;
 				tv.sourceViewTransform = CGAffineTransformIdentity;
 			}];
