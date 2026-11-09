@@ -26,6 +26,8 @@ Things to do outside the current focus. Tick them off as they land.
 
 - [ ] **Now Playing ⋯ menu looks wrong while the queue or lyrics are open.**
 
+- [ ] **Album row download ring sits too far left.** The progress ring should sit exactly where the downloaded indicator sits.
+
 ## Code review fixes (ultrareview)
 
 - [x] **PR #7 findings** (playback, library, album view, downloads, modules): https://github.com/gliddd4/AppleMusicReplica/pull/7#issuecomment-6745965014
@@ -42,9 +44,9 @@ Things to do outside the current focus. Tick them off as they land.
   - [x] Animated cover players kept decoding while Now Playing was closed. They now pause until an open starts.
   - [x] The decoded-frame cache never shrank. A video's frame is now dropped when its player goes away.
   - [x] "Delete from Library" left an album's streaming rows behind. Now the whole album is removed, and its retired stream rows are actually discarded.
-  - A network blip turns off an album's animated cover until relaunch.
-  - The cache cleanup can delete covers that are in use.
-  - Covers stay blurry after a grid resize.
+  - [x] A network blip turned off an album's animated cover until relaunch. Misses now expire after 15 minutes.
+  - [x] The cache cleanup could delete covers in use. Cache hits now refresh the file's date.
+  - [x] Covers stayed blurry after a grid resize. They re-decode when the size changes.
   - A cover-slot leak stops grid animation.
   - The menu "heal" can cancel a gesture you're in the middle of.
 
