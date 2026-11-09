@@ -1,0 +1,56 @@
+// Shared helpers: Cloudflare R2 presigning (S3 API) and Supabase clients.
+// R2 keys only ever live in Edge Function secrets, never in the app:
+//   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET
+import { AwsClient } from "npm:aws4fetch@1.0.20";
+import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
+
+const env = (k: string) => {
+  const v = Deno.env.get(k);
+  if (!v) throw new Error(`missing secret ${k}`);
+  return v;
+};
+
+const r2 = () =>
+  new AwsClient({
+    accessKeyId: env("R2_ACCESS_KEY_ID"),
+    secretAccessKey: env("R2_SECRET_ACCESS_KEY"),
+    service: "s3",
+    region: "auto",
+  });
+
+const objectURL = (key: string) =>
+  `https://${env("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com/${env("R2_BUCKET")}/${
+    key.split("/").map(encodeURIComponent).join("/")
+  }`;
+
+/** A presigned URL for one object, valid `seconds`. */
+export async function presign(method: "GET" | "PUT", key: string, seconds: number): Promise<string> {
+  const req = new Request(`${objectURL(key)}?X-Amz-Expires=${seconds}`, { method });
+  const signed = await r2().sign(req, { aws: { signQuery: true } });
+  return signed.url;
+}
+
+export async function deleteObject(key: string): Promise<void> {
+  const res = await r2().fetch(objectURL(key), { method: "DELETE" });
+  if (!res.ok && res.status !== 404) throw new Error(`R2 delete ${res.status}`);
+}
+
+/** A client acting as the caller (row-level security applies). */
+export function userClient(req: Request): SupabaseClient {
+  return createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), {
+    global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+  });
+}
+
+/** Full access: only for checks the caller can't do under RLS (share tokens, account deletion). */
+export function adminClient(): SupabaseClient {
+  return createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
+}
+
+export const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+export const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
