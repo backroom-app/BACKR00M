@@ -1,5 +1,6 @@
 import ArtistGridKit
 import SwiftUI
+import TipKit
 import UniformTypeIdentifiers
 
 // In-place queue state of Now Playing (Frame 3, ~/Downloads/Frame 3.svg,
@@ -707,6 +708,11 @@ struct QueueHeaderOverlay: View {
             // gap From box bottom ~254.3 -> first row art-top 273 = 18.7
             ScrollView(showsIndicators: false) {
                 LazyVStack(spacing: 0) {
+                    if !queueRows.isEmpty {
+                        TipView(QueueSwipeTip())
+                            .padding(.horizontal, 20)
+                            .padding(.bottom, 10)
+                    }
                     ForEach(queueRows) { row in
                         UpNextInteractiveRow(
                             item: row.item,
@@ -1481,6 +1487,10 @@ private struct LyricsPane: View {
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 0) {
+                        if lyrics.lines.contains(where: { $0.meaning != nil }) {
+                            TipView(LyricMeaningTip())
+                                .padding(.bottom, 12)
+                        }
                         ForEach(Array(lyrics.lines.enumerated()), id: \.element.id) { index, line in
                             lyricLine(line, index: index, isActive: index == activeIndex)
                                 .id(index)

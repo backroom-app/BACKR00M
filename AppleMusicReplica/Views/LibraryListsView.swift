@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 // The three Library nav lists (Artists / Albums / Songs) — pushed from
 // LibraryView's nav rows, which were dead buttons. Apple Music's Library tab
@@ -284,6 +285,9 @@ struct LibraryAlbumsView: View {
                                        description: Text("Import music to see albums here."))
             } else {
                 ScrollView {
+                    TipView(LongPressTip())
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 12)
                     LazyVGrid(columns: gridColumns, spacing: 0) {
                         ForEach(library.albums.sorted {
                             $0.title.localizedStandardCompare($1.title) == .orderedAscending

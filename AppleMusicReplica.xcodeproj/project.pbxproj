@@ -82,6 +82,7 @@
 		95B5093D506A336AF27C3CA0 /* AlbumDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07F1919D5482E7CE6670369E /* AlbumDetailView.swift */; };
 		97335019253C9A36BEC8173F /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 973799A401D9151923DFDCCB /* FavoritesStore.swift */; };
 		98D702B9BEFB54471193512B /* ArtistGridKit in Frameworks */ = {isa = PBXBuildFile; productRef = DDFF4CC00F536070D4E4FA62 /* ArtistGridKit */; };
+		A0386F02608BDF301E31068F /* Tips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17B1C1EB27CF857EDB50F506 /* Tips.swift */; };
 		A34BA4F0148521B5C7677367 /* MiniBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2327351D8C556E5FB28718E /* MiniBarView.swift */; };
 		A533C4C81C47699DB0CEFA6D /* LyricLockScreenService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A931E79D5CF12E9774B3EC3 /* LyricLockScreenService.swift */; };
 		A757C6A0AFE42465F83E52DA /* SpotifySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE543014AEC7BF43598CFF9A /* SpotifySettings.swift */; };
@@ -172,6 +173,7 @@
 		1593E2F2A8ECA5D6BF70618F /* youtubeMusicDirect.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = youtubeMusicDirect.js; sourceTree = "<group>"; };
 		17136BB2A6030728B66CDAD1 /* AppleMusicReplica.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AppleMusicReplica.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1782376483DE12700D2D6044 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		17B1C1EB27CF857EDB50F506 /* Tips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tips.swift; sourceTree = "<group>"; };
 		18218D5312B7B7E8CE9C3B2D /* LNPopupSkipInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LNPopupSkipInstaller.swift; sourceTree = "<group>"; };
 		1DE8587E3225908E2B324033 /* ToolbarChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarChrome.swift; sourceTree = "<group>"; };
 		1FF4B63BABABF7EBD9BE2925 /* SheetState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetState.swift; sourceTree = "<group>"; };
@@ -355,6 +357,7 @@
 				36F256FB228E6DF0E8BF38C0 /* PlaylistsView.swift */,
 				B4DC5E6B09B23D70936D51B5 /* PopupTransition.swift */,
 				C4136F99E5E10286DB18DD39 /* QueueListView.swift */,
+				17B1C1EB27CF857EDB50F506 /* Tips.swift */,
 				1DE8587E3225908E2B324033 /* ToolbarChrome.swift */,
 				34193E3CCE982021BC316077 /* OwnSheet */,
 			);
@@ -816,6 +819,7 @@
 				EEAE74AA9531AE2CEF8E06D6 /* SystemVolume.swift in Sources */,
 				BDDD0FF297B1BFB26C6300DE /* TTMLParser.swift in Sources */,
 				74A52167B88D51437C67D1B9 /* Theme.swift in Sources */,
+				A0386F02608BDF301E31068F /* Tips.swift in Sources */,
 				25C1B57892D501B66C4E67D5 /* ToolbarChrome.swift in Sources */,
 				14B4F6BC26A06A7E6F141E07 /* VitrineFluidClip.m in Sources */,
 				BE0818B69FB4668EF28C7992 /* VitrineFullscreenPlayer.swift in Sources */,

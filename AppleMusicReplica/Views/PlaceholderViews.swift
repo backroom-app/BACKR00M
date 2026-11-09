@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 // Rebuilt from the Library tab trace (~/Downloads/Untitled.zip, 1170x2532 px
 // @3x = 390x844 pt; pt = px / 3). System navigation bar (large title =
@@ -729,6 +730,11 @@ struct RadioView: View {
             // accidental taps); a vertical drag makes it fail at once, so the
             // scroll view keeps vertical scrolling.
             .gesture(HorizontalPageSwipe(onChanged: swipeChanged, onEnded: swipeEnded))
+            .overlay(alignment: .top) {
+                TipView(StatsSwipeTip())
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+            }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
                 pageWidth = $0
                 StatsSwipeState.shared.pageWidth = $0
