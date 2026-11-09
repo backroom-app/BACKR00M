@@ -183,6 +183,11 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 	
 	if(self)
 	{
+		AMRTxWrite([NSString stringWithFormat:@"TX init userView=%@ transitionView=%@ customBar=%d imageHidden=%d contentTransition=%d", view == nil ? @"nil" : NSStringFromClass(view.class), transitionView == nil ? @"nil" : @"yes", popupBar.customBarViewController != nil, popupBar.imageView.isHidden, allowContentTransition]);
+		id<AMRFlightCoverHook> amrHook = _AMRFlightCover();
+		// AMR: full-bleed (tall cover) flies too now — the tall view is the
+		// transition target then, so it morphs to the bar like the square art.
+		(void)amrHook;
 		if(popupBar.customBarViewController != nil || popupBar.imageView.isHidden)
 		{
 			transitionView = nil;
