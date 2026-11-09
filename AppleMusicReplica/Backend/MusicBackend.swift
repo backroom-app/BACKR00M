@@ -177,5 +177,8 @@ final class MusicBackend: ObservableObject {
         // Restore the last session so the bar already shows the track the
         // user was on. Loads from disk, costs nothing, and never plays.
         player.restoreLastSession()
+        // Resolver + modules are ready now: build/restore the disk preload slots.
+        player.warmPreloads()
+        AutoLibraryDownloader.shared.start()
     }
 }

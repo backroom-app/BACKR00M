@@ -42,6 +42,12 @@ enum DatabaseStore {
         var genre: String?
         var year: Int?
         var customArtworkPath: String?
+
+        var filledFieldCount: Int {
+            [title, artistName, albumTitle, albumArtistName, genre, customArtworkPath]
+                .compactMap { $0 }.count
+                + [discNumber, trackNumber, year].compactMap { $0 }.count
+        }
     }
 
     /// One track inside a merge: which override row it was, plus the album
@@ -99,14 +105,16 @@ enum DatabaseStore {
             cachedOverrides = [:]
             return [:]
         }
-        // Canonicalize legacy keys once at load (older builds wrote
-        // `/var/...`, live paths read `/private/var/...`). First wins;
-        // later writes persist the canonical form.
+        // Canonicalize legacy keys once at load (absolute paths from old
+        // containers, `/var` vs `/private/var`). Several old containers can
+        // collapse onto one key: keep the fullest entry (deterministic, unlike
+        // dictionary order). Later writes persist the canonical form.
         var map: [String: TagOverride] = [:]
         map.reserveCapacity(raw.count)
         for (k, v) in raw {
             let ck = canonicalOverrideKey(k)
-            if map[ck] == nil { map[ck] = v }
+            if let held = map[ck], held.filledFieldCount >= v.filledFieldCount { continue }
+            map[ck] = v
         }
         cachedOverrides = map
         return map
@@ -127,8 +135,18 @@ enum DatabaseStore {
     /// on the main thread at launch, i.e. the 0x8BADF00D watchdog kill.
     /// Canonicalize both sides (writes via `overrideKey`, reads via
     /// `loadTagOverrides`) so exact hits actually hit.
+    ///
+    /// File keys are stored RELATIVE to the app's Documents folder: absolute
+    /// paths embed the data-container id, which changes on every reinstall,
+    /// so old keys never hit and a file with entries from two old containers
+    /// failed the filename fallback as "ambiguous" (Pink Tape's "Aye" lost
+    /// its album). Item-id keys (catalog rows) pass through.
     static func canonicalOverrideKey(_ key: String) -> String {
-        if key.hasPrefix("/private/var/") { return key }
+        guard key.hasPrefix("/") else { return key }
+        if let r = key.range(of: "/Containers/Data/Application/") {
+            let tail = key[r.upperBound...]
+            if let slash = tail.firstIndex(of: "/") { return String(tail[tail.index(after: slash)...]) }
+        }
         if key.hasPrefix("/var/") { return "/private" + key }
         return key
     }
@@ -164,7 +182,8 @@ enum DatabaseStore {
         dbWriteLock.lock()
         defer { dbWriteLock.unlock() }
         var map = loadTagOverrides()
-        for (key, value) in updates {
+        for (rawKey, value) in updates {
+            let key = canonicalOverrideKey(rawKey)
             if let value {
                 map[key] = value
             } else {
@@ -280,7 +299,7 @@ enum DatabaseStore {
         // Without this, tapping Merge again before the post-merge refresh
         // lands writes a second identical record (same tags, cloned undo).
         let alreadyThere = members.allSatisfy { member in
-            let ov = current[member.key]
+            let ov = current[canonicalOverrideKey(member.key)]
             let title = ov?.albumTitle ?? ""
             let artist = ov?.albumArtistName ?? ""
             return title == cleanTitle
@@ -367,20 +386,31 @@ enum DatabaseStore {
         let map = loadTagOverrides()
         var updates: [String: TagOverride?] = [:]
         for member in record.members {
-            guard var ov = map[member.key] else { continue }
+            guard var ov = map[canonicalOverrideKey(member.key)] else { continue }
             guard (ov.albumTitle ?? "") == record.targetTitle else { continue }
             if let targetArtist = record.targetArtist, !targetArtist.isEmpty {
                 guard (ov.albumArtistName ?? "") == targetArtist else { continue }
             }
             ov.albumTitle = member.previousAlbumTitle
             ov.albumArtistName = member.previousAlbumArtist
-            updates[member.key] = (ov == TagOverride()) ? nil : ov
+            updates[canonicalOverrideKey(member.key)] = (ov == TagOverride()) ? nil : ov
         }
         if !updates.isEmpty { setTagOverrides(updates) }
     }
 
+    /// Every row (fresh scans and database loads) funnels through here, so
+    /// this is also where nonsense tags are normalized.
     static func applyingOverride(to item: MediaItem,
                                  overrides: [String: TagOverride]? = nil) -> MediaItem {
+        var item = applyingOverrideRaw(to: item, overrides: overrides)
+        // Legacy rows stored disc 0 before the scanner stopped writing it;
+        // a stored 0 invented a "Disc 0" section and its own art slot.
+        if let d = item.discNumber, d < 1 { item.discNumber = nil }
+        return item
+    }
+
+    private static func applyingOverrideRaw(to item: MediaItem,
+                                            overrides: [String: TagOverride]? = nil) -> MediaItem {
         let map = overrides ?? loadTagOverrides()
         let key = overrideKey(for: item)
         var ov = map[key]
@@ -403,8 +433,9 @@ enum DatabaseStore {
         }
         var customArtURL = item.artworkURL
         if let ov {
-            if let artPath = ov.customArtworkPath, !artPath.isEmpty {
-                let url = URL(fileURLWithPath: artPath)
+            // Rebased: the stored path names the container it was set in.
+            if let artPath = ov.customArtworkPath, !artPath.isEmpty,
+               let url = ArtworkStore.rebasedArtworkURL(URL(fileURLWithPath: artPath)) {
                 if FileManager.default.fileExists(atPath: url.path) {
                     customArtURL = url
                 }
@@ -415,42 +446,18 @@ enum DatabaseStore {
         // of loaded rows (grid, detail, bar, lock screen) gets a live URL.
         // Runs for every row, override or not.
         customArtURL = ArtworkStore.rebasedArtworkURL(customArtURL)
-        guard let ov else {
-            guard customArtURL != item.artworkURL else { return item }
-            return MediaItem(
-                id: item.id,
-                title: item.title,
-                artistName: item.artistName,
-                albumTitle: item.albumTitle,
-                albumArtistName: item.albumArtistName,
-                duration: item.duration,
-                artworkURL: customArtURL,
-                source: item.source,
-                discNumber: item.discNumber,
-                trackNumber: item.trackNumber,
-                genre: item.genre,
-                year: item.year,
-                dateAdded: item.dateAdded,
-                isExplicit: item.isExplicit,
-                isrc: item.isrc
-            )
-        }
-        return MediaItem(
-            id: item.id,
-            title: MediaItem.coalesce(ov.title, item.title) ?? item.title,
-            artistName: MediaItem.coalesce(ov.artistName, item.artistName) ?? item.artistName,
-            albumTitle: MediaItem.coalesce(ov.albumTitle, item.albumTitle),
-            albumArtistName: MediaItem.coalesce(ov.albumArtistName, item.albumArtistName),
-            duration: item.duration,
-            artworkURL: customArtURL,
-            source: item.source,
-            discNumber: ov.discNumber ?? item.discNumber,
-            trackNumber: ov.trackNumber ?? item.trackNumber,
-            genre: MediaItem.coalesce(ov.genre, item.genre),
-            year: ov.year ?? item.year,
-            dateAdded: item.dateAdded,
-            isExplicit: item.isExplicit
-        )
+        var out = item
+        out.artworkURL = customArtURL
+        guard let ov else { return out }
+        out.title = MediaItem.coalesce(ov.title, item.title) ?? item.title
+        out.artistName = MediaItem.coalesce(ov.artistName, item.artistName) ?? item.artistName
+        out.albumTitle = MediaItem.coalesce(ov.albumTitle, item.albumTitle)
+        out.albumArtistName = MediaItem.coalesce(ov.albumArtistName, item.albumArtistName)
+        out.discNumber = ov.discNumber ?? item.discNumber
+        out.trackNumber = ov.trackNumber ?? item.trackNumber
+        out.genre = MediaItem.coalesce(ov.genre, item.genre)
+        out.year = ov.year ?? item.year
+        return out
     }
 
     // MARK: - Instant cached read (no parsing)
@@ -557,6 +564,7 @@ enum DatabaseStore {
     /// waiting on a network fetch for a just-added album's cover is silly,
     /// and the scan's promotion used to be the only path that wrote it down.
     static func addToLibrary(_ items: [MediaItem]) {
+        OfflineDownloadManager.uncancel(ids: items.map(\.id))
         dbWriteLock.lock()
         defer { dbWriteLock.unlock() }
         _ = loadEntries()
@@ -576,6 +584,7 @@ enum DatabaseStore {
             try data.write(to: databaseURL, options: .atomic)
             decodedRows = rows
             decodedByPath = nil // re-derive with the new rows on next read
+            NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil)
         } catch {
             // Disk write failed — the in-memory mirror stays authoritative
             // for this launch; the save retries on the next add.
@@ -606,23 +615,7 @@ enum DatabaseStore {
                   let file = stored[remote] else { continue }
             updated[key] = StoredEntry(
                 modified: entry.modified,
-                item: MediaItem(
-                    id: entry.item.id,
-                    title: entry.item.title,
-                    artistName: entry.item.artistName,
-                    albumTitle: entry.item.albumTitle,
-                    albumArtistName: entry.item.albumArtistName,
-                    duration: entry.item.duration,
-                    artworkURL: file,
-                    source: entry.item.source,
-                    discNumber: entry.item.discNumber,
-                    trackNumber: entry.item.trackNumber,
-                    genre: entry.item.genre,
-                    year: entry.item.year,
-                    dateAdded: entry.item.dateAdded,
-                    isExplicit: entry.item.isExplicit,
-                    isrc: entry.item.isrc
-                ),
+                item: entry.item.withArtwork(file),
                 version: entry.version
             )
             changed = true
@@ -630,6 +623,21 @@ enum DatabaseStore {
         guard changed else { return false }
         persist(entries: updated)
         return true
+    }
+
+    /// Re-point every row `match` accepts at `file` (locked load -> persist).
+    static func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {
+        dbWriteLock.lock()
+        defer { dbWriteLock.unlock() }
+        var updated = loadEntries()
+        var changed = false
+        for (key, entry) in updated where match(entry.item) && entry.item.artworkURL != file {
+            updated[key] = StoredEntry(modified: entry.modified,
+                                       item: entry.item.withArtwork(file),
+                                       version: entry.version)
+            changed = true
+        }
+        if changed { persist(entries: updated) }
     }
 
     static func cacheLibraryArtwork(ids: [String]) async {
@@ -652,9 +660,7 @@ enum DatabaseStore {
                     // slot the scan's promotion would have chosen).
                     let sampleKey = byURL[remote]!.first!
                     let sample = loadEntries()[sampleKey]?.item
-                    let key = (sample?.albumTitle?
-                        .trimmingCharacters(in: .whitespacesAndNewlines)
-                        .lowercased()).flatMap { $0.isEmpty ? nil : $0 } ?? "singles"
+                    let key = sample.flatMap(ArtworkStore.albumKey(for:)) ?? "singles"
                     guard let data = await ArtworkStore.fetchRemoteArtwork(from: remote),
                           !data.isEmpty,
                           let file = ArtworkStore.storeSlotArtwork(
@@ -689,6 +695,7 @@ enum DatabaseStore {
             decodedRows = sorted
             decodedByPath = entries
             mirrorLock.unlock()
+            NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil)
             print("[Perf] persist \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
             return true
         } catch {
@@ -755,6 +762,7 @@ enum DatabaseStore {
     /// Remove specific cached entries (by MediaItem id) from the database.
     static func deleteFromDatabase(itemIDs: Set<String>) {
         guard !itemIDs.isEmpty else { return }
+        OfflineDownloadManager.cancelDownloads(ids: itemIDs)
         dbWriteLock.lock()
         defer { dbWriteLock.unlock() }
         var entries = loadEntries()
@@ -807,6 +815,26 @@ final class OfflineDownloadManager: ObservableObject {
 
     private nonisolated static let remapKey = "amr.offlineRemap.v1"
 
+    /// The remote->local index with every path pointed at THIS container.
+    /// Paths are stored absolute and the container id changes on reinstall,
+    /// so raw values named dead folders ("is downloaded" / Remove Download
+    /// missed every file). Rebased by the part under Documents/.
+    nonisolated static func loadRemap() -> [String: String] {
+        let raw = UserDefaults.standard.dictionary(forKey: remapKey) as? [String: String] ?? [:]
+        let docs = DatabaseStore.folder.path
+        // Current container id (the component after /Application/). Paths in
+        // this container stay byte-identical (/var vs /private/var callers
+        // compare against them); only other containers' paths are rebased.
+        guard let app = docs.range(of: "/Application/") else { return raw }
+        let current = docs[app.upperBound...].prefix { $0 != "/" }
+        return raw.mapValues { path in
+            guard !path.contains("/Application/\(current)/"),
+                  path.contains("/Containers/Data/Application/"),
+                  let r = path.range(of: "/Documents/") else { return path }
+            return docs + "/" + path[r.upperBound...]
+        }
+    }
+
     private init() {}
 
     /// RemoteID (catalogTrack trackID / item.id) -> local file path. Lets streaming
@@ -817,18 +845,111 @@ final class OfflineDownloadManager: ObservableObject {
         guard !remoteID.isEmpty else { return }
         remapLock.lock()
         defer { remapLock.unlock() }
-        var map = UserDefaults.standard.dictionary(forKey: remapKey) as? [String: String] ?? [:]
+        var map = loadRemap()
         map[remoteID] = localURL.path
         UserDefaults.standard.set(map, forKey: remapKey)
+    }
+
+    /// The WHOLE remote->local index in one decode, for passes that ask about
+    /// many ids at once (grouping the library asks about every streaming row).
+    /// `localURL(forRemoteID:)` decodes the entire plist per call, which made
+    /// grouping 333 rows cost 540ms on the main thread (measured build 42);
+    /// callers here do the file-existence check themselves, once per distinct
+    /// path, so nothing is stat'ed twice either.
+    nonisolated static func remoteIDIndexSnapshot() -> [String: String] {
+        remapLock.lock()
+        defer { remapLock.unlock() }
+        return loadRemap()
     }
 
     /// Nonisolated for the same reason as `recordRemap`.
     nonisolated static func localURL(forRemoteID remoteID: String) -> URL? {
         guard !remoteID.isEmpty else { return nil }
-        let map = UserDefaults.standard.dictionary(forKey: remapKey) as? [String: String]
+        let map: [String: String]? = loadRemap()
         guard let path = map?[remoteID], !path.isEmpty,
               FileManager.default.fileExists(atPath: path) else { return nil }
         return URL(fileURLWithPath: path)
+    }
+
+    /// Forget one download pairing (album "Remove Download"): the caller
+    /// deletes the file, this drops the index entry so nothing points at it
+    /// and the row goes back to streaming.
+    nonisolated static func forgetDownload(remoteID: String) {
+        guard !remoteID.isEmpty else { return }
+        remapLock.lock()
+        defer { remapLock.unlock() }
+        var map = loadRemap()
+        guard map.removeValue(forKey: remoteID) != nil else { return }
+        UserDefaults.standard.set(map, forKey: remapKey)
+    }
+
+    /// Same, found from the file side: a downloaded copy that the library
+    /// also scanned as its own row is addressed by path, not by remote id.
+    nonisolated static func forgetDownload(localPath: String) {
+        guard !localPath.isEmpty else { return }
+        remapLock.lock()
+        defer { remapLock.unlock() }
+        let map = loadRemap()
+        let kept = map.filter { $0.value != localPath }
+        guard kept.count != map.count else { return }
+        UserDefaults.standard.set(kept, forKey: remapKey)
+    }
+
+    /// Every remote id that currently points at this local file (both the
+    /// item id and the catalog track id were recorded at download time).
+    nonisolated static func remoteIDs(forLocalPath path: String) -> [String] {
+        guard !path.isEmpty else { return [] }
+        let map = loadRemap()
+        return map.filter { $0.value == path }.map(\.key)
+    }
+
+    /// True when this file is an offline copy the downloader made (a value in
+    /// the remote->local index), NOT a file the owner put in the library —
+    /// only those may be deleted by "Remove Download".
+    nonisolated static func isDownloadedCopy(localPath: String) -> Bool {
+        guard !localPath.isEmpty else { return false }
+        let map = loadRemap()
+        return map.values.contains(localPath)
+    }
+
+    // MARK: retired stream rows
+
+    /// Stream rows deleted when their download landed, kept aside so
+    /// "Remove Download" can put the album back to streaming. Without this,
+    /// the download is the ONLY row the album has left: deleting its files
+    /// emptied the album out of the Library entirely (004KT disappeared).
+    private nonisolated static let retiredRowsKey = "amr.retiredStreamRows.v1"
+
+    nonisolated static func stashRetiredStreamRow(_ item: MediaItem) {
+        guard let data = try? JSONEncoder().encode(item) else { return }
+        remapLock.lock()
+        defer { remapLock.unlock() }
+        var map = UserDefaults.standard.dictionary(forKey: retiredRowsKey) as? [String: Data] ?? [:]
+        map[item.id] = data
+        UserDefaults.standard.set(map, forKey: retiredRowsKey)
+    }
+
+    /// Pull retired rows back for the given ids (a row id or a catalog track
+    /// id — callers pass both). Returns the rows to re-add, and forgets them.
+    nonisolated static func takeRetiredStreamRows(matching ids: [String]) -> [MediaItem] {
+        guard !ids.isEmpty else { return [] }
+        remapLock.lock()
+        defer { remapLock.unlock() }
+        let map = UserDefaults.standard.dictionary(forKey: retiredRowsKey) as? [String: Data] ?? [:]
+        var matched: [String: MediaItem] = [:]
+        for (key, data) in map {
+            guard let item = try? JSONDecoder().decode(MediaItem.self, from: data) else { continue }
+            var trackID: String?
+            if case .catalogTrack(_, let id, _) = item.source { trackID = id }
+            if ids.contains(key) || trackID.map({ ids.contains($0) }) == true {
+                matched[key] = item
+            }
+        }
+        guard !matched.isEmpty else { return [] }
+        var kept = map
+        for key in matched.keys { kept.removeValue(forKey: key) }
+        UserDefaults.standard.set(kept, forKey: retiredRowsKey)
+        return Array(matched.values)
     }
 
     /// Fuzzy fallback for tracks downloaded BEFORE the remote->local index
@@ -865,15 +986,7 @@ final class OfflineDownloadManager: ObservableObject {
     /// Strip `[v#]` markers + emoji/pictographs from a title for *downloaded* metadata.
     /// Preview/streaming keeps the original; only the file/tags are cleaned.
     /// Pure string work — nonisolated so both actors can use it.
-    ///
-    /// Digit-only titles ("530 [V37]") keep their digits when `keepDigits`
-    /// is set: digits carry NO semantic weight for dedupe keys (every [v#]
-    /// has them), but for a title that is NOTHING but digits they are the
-    /// entire name. Stripping them yields "" and the raw-title fallback
-    /// then keeps the [v#] in the key, so takes never group. The dedupe
-    /// keys below always pass `keepDigits: true`; filenames/metadata keep
-    /// the old stripped form.
-    nonisolated static func sanitizedDownloadTitle(_ raw: String, keepDigits: Bool = false) -> String {
+    nonisolated static func sanitizedDownloadTitle(_ raw: String) -> String {
         var s = raw
         // Remove [v12], (v3), v7-style version markers.
         if let rx = try? NSRegularExpression(pattern: "(?i)\\s*[\\(\\[]\\s*v\\s*\\d+\\s*[\\)\\]]", options: []) {
@@ -889,13 +1002,11 @@ final class OfflineDownloadManager: ObservableObject {
             if (0x2B00...0x2BFF).contains(sc.value) { return false }
             if (0xFE00...0xFE0F).contains(sc.value) { return false }
             if sc.value == 0x200D || sc.value == 0x20E3 { return false }
-            // Digits are Emoji=Yes (keycap sequences) but must NOT vanish
-            // when they are all the name has — see `keepDigits`.
-            if sc.properties.isEmoji {
-                if keepDigits, ("0"..."9").contains(Character(sc)) { return true }
-                return false
-            }
-            return true
+            // ASCII is never an emoji on its own: 0-9, # and * are Emoji=Yes only
+            // as keycap bases (their FE0F/20E3 tails are dropped above), and
+            // stripping them erased every number from downloaded titles.
+            if sc.isASCII { return true }
+            return !sc.properties.isEmoji
         }
         s = String(String.UnicodeScalarView(filtered))
         // Collapse whitespace.
@@ -909,10 +1020,9 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     /// Base key for version grouping: lowercased title without [v#] + emoji.
-    /// Digits survive (see `keepDigits`) so digit-only titles ("530 [V37]")
-    /// still group on their digits instead of falling back to raw + [v#].
+    /// Digits survive, so digit-only titles ("530 [V37]") group on their digits.
     nonisolated static func versionBaseKey(_ title: String) -> String {
-        sanitizedDownloadTitle(title, keepDigits: true).lowercased()
+        sanitizedDownloadTitle(title).lowercased()
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -1137,16 +1247,39 @@ final class OfflineDownloadManager: ObservableObject {
             return existing
         }
 
+        // Already downloaded (a resumed batch re-walks the whole list): keep the
+        // file, and let this batch's flush retire the stream row it supersedes.
+        if let done = Self.localURL(forRemoteID: item.id) {
+            setJob(id: item.id, JobProgress(progress: 1.0, isCompleted: true, localURL: done))
+            if item.source.isCatalogTrack || item.source.isModuleTrack { writes?.retiredIDs.insert(item.id) }
+            return done
+        }
+
+        if writes == nil { Self.uncancel(ids: [item.id]) } // explicit single download
+        guard !Self.isCancelled(item.id) else { return nil }
+        // Standalone song download implies Add to Library (batches already did).
+        if writes == nil, item.source.isCatalogTrack || item.source.isModuleTrack {
+            DatabaseStore.addToLibrary([item])
+        }
         setJob(id: item.id, JobProgress(progress: 0.02, isCompleted: false))
         do {
+            // Already streamed for playback/skips (same source): reuse that
+            // file instead of fetching the song a second time.
+            let preloaded = PreloadStore.fileURL(for: item.id)
             let streamURL: URL
-            if let resolvedStreamURL {
+            if let preloaded {
+                streamURL = preloaded
+            } else if let resolvedStreamURL {
                 streamURL = resolvedStreamURL
             } else {
                 streamURL = try await MusicBackend.shared.player.resolveStreamURL(for: item)
             }
 
-            let ext = TrackDownloader.fileExtension(for: streamURL)
+            // googlevideo answers 403 to a plain GET and only serves closed byte
+            // ranges (StreamAssetLoader documents it); its audio is AAC in MP4.
+            let gated = preloaded == nil && StreamAssetLoader.localURL(for: streamURL) != nil
+            let ext = preloaded?.pathExtension
+                ?? (gated ? "m4a" : TrackDownloader.fileExtension(for: streamURL))
             let cleanTitle = Self.sanitizedDownloadTitle(item.title.isEmpty ? "Track" : item.title)
             let artistFolder = Self.sanitizePathComponent(item.displayAlbumArtist)
             let albumFolder = Self.sanitizePathComponent(
@@ -1165,11 +1298,38 @@ final class OfflineDownloadManager: ObservableObject {
             let destURL = destDir.appendingPathComponent("\(prefix)\(fileStem).\(ext)")
 
             let itemID = item.id
-            let savedURL = try await TrackDownloader.download(from: streamURL, to: destURL) { fraction in
+            let onProgress: @Sendable (Double) -> Void = { fraction in
                 Task { @MainActor in
                     OfflineDownloadManager.shared.updateProgress(id: itemID, fraction: fraction)
                 }
             }
+            let savedURL: URL
+            if let preloaded {
+                // Copy, not move: the player may have the cache file open.
+                try FileManager.default.createDirectory(at: destDir, withIntermediateDirectories: true)
+                try? FileManager.default.removeItem(at: destURL)
+                try FileManager.default.copyItem(at: preloaded, to: destURL)
+                savedURL = destURL
+            } else if gated {
+                savedURL = try await RangedDownload.download(from: streamURL, to: destURL, progress: onProgress)
+            } else {
+                savedURL = try await TrackDownloader.download(from: streamURL, to: destURL, progress: onProgress)
+            }
+
+            // Deleted while it was downloading: drop the file before anything
+            // (index, overrides, scan) can bring the song back.
+            if Self.isCancelled(item.id) {
+                try? FileManager.default.removeItem(at: savedURL)
+                clearJobs([item.id])
+                return nil
+            }
+
+            // Re-downloadable, so keep it out of iCloud backups (a whole library
+            // of audio would otherwise bloat every backup).
+            var noBackup = URLResourceValues()
+            noBackup.isExcludedFromBackup = true
+            var excludable = savedURL
+            try? excludable.setResourceValues(noBackup)
 
             // Cache remote cover art to disk if present so offline local tracks keep their cover.
             // Retried: one transient blip used to mean a permanently coverless download.
@@ -1246,6 +1406,9 @@ final class OfflineDownloadManager: ObservableObject {
             // offline (or on an expired link) while the download sits there.
             // The local scan re-adds the file under its own id right after.
             if item.source.isCatalogTrack || item.source.isModuleTrack {
+                // Keep the row's data first: Remove Download restores it, so
+                // deleting the files can never take the album with them.
+                Self.stashRetiredStreamRow(item)
                 // Batched retires ride the flush; singles delete inline.
                 if let writes {
                     writes.retiredIDs.insert(item.id)
@@ -1305,13 +1468,106 @@ final class OfflineDownloadManager: ObservableObject {
     /// rate-limit, so this stays small — still ~4x a sequential batch.
     private static let downloadConcurrency = 4
 
+    // MARK: resumable batches
+
+    private struct PendingBatch: Codable {
+        let id: UUID
+        let label: String
+        let items: [MediaItem]
+    }
+    private nonisolated static let pendingBatchesKey = "amr.pendingDownloadBatches.v1"
+
+    private nonisolated static func pendingBatches() -> [PendingBatch] {
+        UserDefaults.standard.data(forKey: pendingBatchesKey)
+            .flatMap { try? JSONDecoder().decode([PendingBatch].self, from: $0) } ?? []
+    }
+
+    private nonisolated static func storePendingBatches(_ batches: [PendingBatch]) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(batches), forKey: pendingBatchesKey)
+    }
+
+    private static func savePendingBatch(label: String, items: [MediaItem]) -> UUID {
+        let batch = PendingBatch(id: UUID(), label: label, items: items)
+        storePendingBatches(pendingBatches() + [batch])
+        return batch.id
+    }
+
+    private static func removePendingBatch(_ id: UUID) {
+        storePendingBatches(pendingBatches().filter { $0.id != id })
+    }
+
+    // MARK: cancellation (songs removed from the library mid-download)
+
+    private nonisolated(unsafe) static var cancelledIDs = Set<String>()
+    private nonisolated static let cancelLock = NSLock()
+
+    nonisolated static func isCancelled(_ id: String) -> Bool {
+        cancelLock.lock(); defer { cancelLock.unlock() }
+        return cancelledIDs.contains(id)
+    }
+
+    /// Songs left the library: stop their downloads everywhere. In-flight
+    /// workers bail (and drop a file that already landed), saved batches
+    /// forget them so a relaunch can't resume them, and their rings clear.
+    /// Called from `DatabaseStore.deleteFromDatabase`, so every delete path
+    /// gets it (deleted songs used to come back on the next launch).
+    nonisolated static func cancelDownloads(ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        cancelLock.lock(); cancelledIDs.formUnion(ids); cancelLock.unlock()
+        storePendingBatches(pendingBatches().compactMap { batch in
+            let kept = batch.items.filter { !ids.contains($0.id) }
+            return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept)
+        })
+        Task { @MainActor in shared.clearJobs(ids) }
+    }
+
+    /// Back in the library (+ or a new download): downloads may run again.
+    nonisolated static func uncancel(ids: [String]) {
+        cancelLock.lock(); cancelledIDs.subtract(ids); cancelLock.unlock()
+    }
+
+    private func clearJobs(_ ids: Set<String>) {
+        jobsLock.lock()
+        for id in ids where jobs[id]?.isCompleted != true { jobs.removeValue(forKey: id) }
+        jobsLock.unlock()
+    }
+
+    /// Call once at launch: finish any batch the app was killed in the middle of.
+    /// shortcut: a track that was mid-transfer restarts from byte 0 (at most 4);
+    /// upgrade to a `.part` file + Range resume if tracks are large.
+    func resumePendingBatches() async {
+        for batch in Self.pendingBatches() {
+            await downloadBatch(batch.items, label: batch.label, keepLatestOnly: false, resuming: batch.id)
+        }
+    }
+
     func downloadBatch(_ items: [MediaItem],
                        resolvedURLs: [String: URL] = [:],
                        label: String,
                        refreshAfter: Bool = true,
-                       keepLatestOnly: Bool = true) async {
-        let items = keepLatestOnly ? Self.filterLatestVersions(items) : items
+                       keepLatestOnly: Bool = true,
+                       resuming resumeID: UUID? = nil) async {
+        let filtered = keepLatestOnly ? Self.filterLatestVersions(items) : items
+        // A fresh request re-enables its songs; a resumed batch skips any
+        // that were deleted since it was saved.
+        if resumeID == nil { Self.uncancel(ids: filtered.map(\.id)) }
+        let items = filtered.filter { !Self.isCancelled($0.id) }
         guard !items.isEmpty else { return }
+        // Saved so a kill mid-download resumes on next launch instead of leaving a
+        // half album (finished tracks are skipped by `download`).
+        let batchID = resumeID ?? Self.savePendingBatch(label: label, items: items)
+        // Downloading implies Add to Library (Apple's flow): every streamed
+        // song joins the library BEFORE fetching, so its row exists to show
+        // progress. Without this, a download started outside the library
+        // added each song only as its file landed (album looked "complete"
+        // with songs missing, no rings). One index read; files already
+        // downloaded are skipped (their stream row would only be retired).
+        let index = Self.loadRemap()
+        DatabaseStore.addToLibrary(items.filter { item in
+            guard item.source.isCatalogTrack || item.source.isModuleTrack else { return false }
+            guard let path = index[item.id] else { return true }
+            return !FileManager.default.fileExists(atPath: path)
+        })
         // The batch's single database persist (see DownloadBatchWrites):
         // workers stage override/repair/retire rows, the flush writes once.
         let writes = DownloadBatchWrites()
@@ -1335,6 +1591,7 @@ final class OfflineDownloadManager: ObservableObject {
             }
         }
         activeBatchStatus = nil
+        if !Task.isCancelled { Self.removePendingBatch(batchID) }
         // One persist for the whole batch (no-op when nothing staged).
         // Overrides need no flush: every track already wrote the overrides
         // file, so the flush's loadEntries() derives them.
@@ -1383,7 +1640,8 @@ final class OfflineDownloadManager: ObservableObject {
             genre: MediaItem.coalesce(item.genre, existing?.genre),
             year: item.year ?? existing?.year,
             dateAdded: existing?.dateAdded ?? Date(),
-            isExplicit: existing?.isExplicit ?? item.isExplicit
+            isExplicit: existing?.isExplicit ?? item.isExplicit,
+            isrc: item.isrc ?? existing?.isrc
         )
         return (repaired, mtime)
     }
@@ -1510,5 +1768,8 @@ extension Notification.Name {
     /// file deleted/archived under the current track flips the bar +
     /// Now Playing to the missing-song fallback immediately.
     static let AMRLibraryDidRefresh = Notification.Name("AMRLibraryDidRefresh")
+    /// Posted by every successful database write (`persist`, `addToLibrary`).
+    /// MediaLibrary republishes on it, so writers never call refresh by hand.
+    static let AMRDatabaseDidChange = Notification.Name("AMRDatabaseDidChange")
 }
 
