@@ -120,9 +120,13 @@ enum ArtworkStore {
         try? FileManager.default.createDirectory(
             at: artworkFolder, withIntermediateDirectories: true
         )
-        let file = slotArtworkFile(key: key, disc: disc,
+        // A disc below 1 is "no disc": it shares the first disc's slot so a
+        // 0-tagged file can never create a second cover for the album.
+        let file = slotArtworkFile(key: key, disc: max(1, disc),
                                    contentID: stableHash(data),
-                                   ext: ext ?? artworkFileExtension(for: data))
+                                   // artworkFileExtension includes the dot; the slot name adds its own
+                                   // (a double dot made "<id>." a second content id for the same bytes).
+                                   ext: ext ?? String(artworkFileExtension(for: data).dropFirst()))
         if FileManager.default.fileExists(atPath: file.path) { return file }
         guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
         return file
@@ -181,22 +185,6 @@ enum ArtworkStore {
             }
         }
         return nil
-    }
-
-    /// MediaItem is immutable — rebuild one row with a different artwork URL.
-    private static func withArtwork(_ item: MediaItem, _ url: URL?) -> MediaItem {
-        MediaItem(
-            id: item.id,
-            title: item.title,
-            artistName: item.artistName,
-            albumTitle: item.albumTitle,
-            albumArtistName: item.albumArtistName,
-            duration: item.duration,
-            artworkURL: url,
-            source: item.source,
-            discNumber: item.discNumber,
-            trackNumber: item.trackNumber
-        )
     }
 
     private static func artworkFileExtension(for data: Data) -> String {
@@ -409,18 +397,21 @@ enum ArtworkStore {
 
                 // Resolve the target file. An assignment can reference a cover
                 // whose songs now live on another disc — copy it over.
-                var targetURL: URL?
-                if let id = targetID {
-                    let ext = byContent[id]?.ext ?? registryExtension(id, in: registry)
-                    if let ext {
-                        let url = slotArtworkFile(key: albumKey, disc: disc,
-                                                  contentID: id, ext: ext)
-                        if FileManager.default.fileExists(atPath: url.path) {
-                            targetURL = url
-                        } else {
-                            targetURL = materializeContent(contentID: id, into: albumKey, disc: disc)
-                        }
-                    }
+                func resolve(_ id: String) -> URL? {
+                    guard let ext = byContent[id]?.ext ?? registryExtension(id, in: registry)
+                    else { return nil }
+                    let url = slotArtworkFile(key: albumKey, disc: disc, contentID: id, ext: ext)
+                    if FileManager.default.fileExists(atPath: url.path) { return url }
+                    return materializeContent(contentID: id, into: albumKey, disc: disc)
+                }
+                var targetURL = targetID.flatMap(resolve)
+                // No row carries art (files re-downloaded or retagged without an
+                // embedded cover): keep the disc's known cover instead of wiping
+                // every row to nil (Pink Tape lost its cover in every view this way).
+                if targetURL == nil {
+                    targetURL = registry[albumKey]?.discs.first { $0.disc == disc }?.candidates
+                        .sorted { $0.byteCount > $1.byteCount }
+                        .lazy.compactMap { resolve($0.contentID) }.first
                 }
 
                 // Point every row of the disc at the target cover.
@@ -429,7 +420,7 @@ enum ArtworkStore {
                     guard entry.item.artworkURL != targetURL else { continue }
                     entries[path] = DatabaseStore.StoredEntry(
                         modified: entry.modified,
-                        item: withArtwork(entry.item, targetURL),
+                        item: entry.item.withArtwork(targetURL),
                         version: entry.version
                     )
                     didChange = true

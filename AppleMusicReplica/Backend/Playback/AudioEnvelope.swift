@@ -19,20 +19,12 @@ struct AudioEnvelope: @unchecked Sendable {
     let low: [Float]
     let mid: [Float]
     let high: [Float]
-    /// 75th-percentile active broadband RMS before peak normalization (0...1),
-    /// used by loudness normalization to balance quiet leaks/demos and loud masters.
+    /// 75th-percentile active broadband RMS before peak normalization (0...1), for Track Info specs.
     var rawRMS: Float = 0.16
     /// Peak absolute sample observed during decode (0...1), for Track Info specs.
     var rawPeak: Float = 0.95
     /// Downsampled 68-bar waveform profile (0.18...1.0) for the Now Playing waveform scrubber.
     var waveformBars: [Float] = []
-
-    /// Recommended linear gain multiplier for loudness normalization toward -16 dBFS (0.16 RMS).
-    var recommendedGain: Float {
-        let target: Float = 0.16
-        let safeRMS = max(rawRMS, 0.025)
-        return min(max(target / safeRMS, 0.35), 2.2)
-    }
 
     /// SIMD4(x, y, z, w) at playback time `t` (seconds), linearly interpolated.
     /// Mapping (Apple's band mapping is not decodable): x = low, y = mid,
@@ -181,85 +173,4 @@ struct AudioEnvelope: @unchecked Sendable {
         return out
     }
 
-    // MARK: - Loudness Normalization AudioMix (AVPlayerItem)
-
-    private final class GainTapContext: @unchecked Sendable {
-        let gain: Float
-        var isFloat32 = false
-        init(gain: Float) { self.gain = gain }
-    }
-
-    /// Builds an `AVAudioMix` applying `gain` to `asset`'s audio track.
-    /// Uses `setVolume` for attenuation (`<= 1.0`) and `MTAudioProcessingTap`
-    /// with a soft-clipping `tanh` ceiling for amplification (`> 1.0`).
-    static func makeLoudnessAudioMix(for asset: AVAsset, gain: Float) async -> AVAudioMix? {
-        guard abs(gain - 1.0) > 0.03 else { return nil }
-        guard let audioTrack = (try? await asset.loadTracks(withMediaType: .audio))?.first else {
-            return nil
-        }
-        let params = AVMutableAudioMixInputParameters(track: audioTrack)
-        if gain <= 1.0 {
-            params.setVolume(max(0.1, gain), at: .zero)
-        } else {
-            let clampedGain = min(gain, 2.2)
-            let ctx = Unmanaged.passRetained(GainTapContext(gain: clampedGain)).toOpaque()
-            var callbacks = MTAudioProcessingTapCallbacks(
-                version: kMTAudioProcessingTapCallbacksVersion_0,
-                clientInfo: ctx,
-                init: { _, clientInfo, tapStorageOut in
-                    tapStorageOut.pointee = clientInfo
-                },
-                finalize: { tap in
-                    let storage = MTAudioProcessingTapGetStorage(tap)
-                    Unmanaged<GainTapContext>.fromOpaque(storage).release()
-                },
-                prepare: { tap, _, processingFormat in
-                    let storage = MTAudioProcessingTapGetStorage(tap)
-                    let c = Unmanaged<GainTapContext>.fromOpaque(storage).takeUnretainedValue()
-                    let fmt = processingFormat.pointee
-                    c.isFloat32 = (fmt.mFormatID == kAudioFormatLinearPCM)
-                        && ((fmt.mFormatFlags & kAudioFormatFlagIsFloat) != 0)
-                        && (fmt.mBitsPerChannel == 32)
-                },
-                unprepare: { _ in },
-                process: { tap, numberFrames, _, bufferListInOut, numberFramesOut, flagsOut in
-                    let status = MTAudioProcessingTapGetSourceAudio(
-                        tap, numberFrames, bufferListInOut, flagsOut, nil, numberFramesOut)
-                    guard status == noErr else { return }
-                    let storage = MTAudioProcessingTapGetStorage(tap)
-                    let c = Unmanaged<GainTapContext>.fromOpaque(storage).takeUnretainedValue()
-                    guard c.isFloat32 else { return }
-                    let g = c.gain
-                    let buffers = UnsafeMutableAudioBufferListPointer(bufferListInOut)
-                    for buf in buffers {
-                        guard let data = buf.mData else { continue }
-                        let count = Int(buf.mDataByteSize) / MemoryLayout<Float>.size
-                        let samples = data.assumingMemoryBound(to: Float.self)
-                        for i in 0..<count {
-                            let x = samples[i] * g
-                            if x > 0.95 {
-                                samples[i] = 0.95 + 0.05 * tanh((x - 0.95) / 0.05)
-                            } else if x < -0.95 {
-                                samples[i] = -0.95 + 0.05 * tanh((x + 0.95) / 0.05)
-                            } else {
-                                samples[i] = x
-                            }
-                        }
-                    }
-                }
-            )
-            var tap: MTAudioProcessingTap?
-            if MTAudioProcessingTapCreate(
-                kCFAllocatorDefault, &callbacks,
-                kMTAudioProcessingTapCreationFlag_PreEffects, &tap
-            ) == noErr, let tap {
-                params.audioTapProcessor = tap
-            } else {
-                Unmanaged<GainTapContext>.fromOpaque(ctx).release()
-            }
-        }
-        let mix = AVMutableAudioMix()
-        mix.inputParameters = [params]
-        return mix
-    }
 }
