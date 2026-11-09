@@ -66,7 +66,7 @@ targets:
         # back without a dedicated profile + a new App ID.
         PRODUCT_BUNDLE_IDENTIFIER: music.replica
         PRODUCT_NAME: AppleMusicReplica
-        INFOPLIST_KEY_CFBundleDisplayName: "Spin Spin"
+        INFOPLIST_KEY_CFBundleDisplayName: Xenoglossy
         SWIFT_OBJC_BRIDGING_HEADER: AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h
         # Apple's own Now Playing backdrop (private MediaCoreUI.BackdropView), declared by
         # the interface-only stub in Stubs/ and WEAK-linked: if the OS lacks it the app
