@@ -2674,7 +2674,8 @@ private struct StatsPageDots: View {
         GeometryReader { geo in
             let origin = geo.frame(in: .global).origin
             // Above the bar when it shows; otherwise above where the tab bar sits.
-            let anchorY = bar.frame.isNull ? geo.size.height - 96 : bar.frame.minY - origin.y - 20
+            // 8pt gap: the same as between the bar and the tab bar (measured); 23 = pill height.
+            let anchorY = bar.frame.isNull ? geo.size.height - 96 : bar.frame.minY - origin.y - 8 - 23 / 2
             HStack(spacing: 7) {
                 ForEach(0..<count, id: \.self) { i in
                     Circle()
