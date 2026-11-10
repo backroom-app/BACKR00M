@@ -1278,6 +1278,10 @@ struct AlbumDetailView: View {
                         isActive: isActive, isPlaying: activeIsPlaying,
                         trailingReserve: trailingReserve(for: song),
                         showSwipeTip: showSwipeTip)
+                // Inside the label: a plain Button only hits what its label DRAWS.
+                // The title is a UIKit label (not drawn by SwiftUI) and the gaps are
+                // empty, so only the track number played (owner).
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .contentShape(Rectangle())
