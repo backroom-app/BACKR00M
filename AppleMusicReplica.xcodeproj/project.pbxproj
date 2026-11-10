@@ -96,6 +96,7 @@
 		ADC5284C91A9C0F5A0FF1362 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 04F6D324EEB89BA05F082B2B /* README.md */; };
 		AEAC51DC6D320A566A497FFB /* NetworkPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A796FA2519CD68C758F796 /* NetworkPath.swift */; };
 		AF1AF95FF0C91A345D4411A2 /* ScrobbleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA52313C42D07429917FFDD2 /* ScrobbleService.swift */; };
+		AF2C61708A6E07A71737C360 /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A092D2D042B3DCA30BF25C /* FavoritesView.swift */; };
 		B4C2D1F64ADB971982123F21 /* PlaybackSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7B01EC10E766F52237702F /* PlaybackSessionStore.swift */; };
 		B5AB3365A7B8C70EFC33BEF4 /* NativeBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B797722A14DE0ADB1AF25F /* NativeBackdrop.swift */; };
 		B95A1942B8A53E72E68B4530 /* MenuLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75E56EAB3109818463F99BDB /* MenuLabView.swift */; };
@@ -265,6 +266,7 @@
 		A4E70EDD8346F7852ED6E8C6 /* LocalAlbumView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalAlbumView.swift; sourceTree = "<group>"; };
 		A5649ADCD79C392A44393B26 /* ModuleRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleRegistry.swift; sourceTree = "<group>"; };
 		A72D7D9E0667CBF15CC11AE4 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A7A092D2D042B3DCA30BF25C /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesView.swift; sourceTree = "<group>"; };
 		A81C253B34E74966A81A19D5 /* ArrowPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrowPopover.swift; sourceTree = "<group>"; };
 		A985DB7F99C5C07204D0653E /* RoadmapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoadmapView.swift; sourceTree = "<group>"; };
 		AB729D8601B5959B63377EA4 /* AppleSearchRanking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSearchRanking.swift; sourceTree = "<group>"; };
@@ -381,6 +383,7 @@
 				0E9775CA134FDED40DA545D5 /* BackdropEngine.swift */,
 				6D7CFA43F08463AF924D1DF8 /* BackdropShaders.metal */,
 				3ED0568B6D1FAFFFCEEFD71D /* CreateView.swift */,
+				A7A092D2D042B3DCA30BF25C /* FavoritesView.swift */,
 				FE60B46E30CBC843C9BC6C23 /* HomeExploreView.swift */,
 				16D12A16B26A9DCC6DA6A8CF /* IconBox.swift */,
 				40B2F5A3AB01704E699B1E7C /* LibraryListsView.swift */,
@@ -811,6 +814,7 @@
 				331CC20029712B27F2184071 /* DebugSnapshot.swift in Sources */,
 				5292933CDF22457354B79951 /* DirectoryListingView.swift in Sources */,
 				97335019253C9A36BEC8173F /* FavoritesStore.swift in Sources */,
+				AF2C61708A6E07A71737C360 /* FavoritesView.swift in Sources */,
 				6226F2EE30DB26485410BA8D /* HomeExploreView.swift in Sources */,
 				5F82056D751DC1609D6BDD0E /* IconBox.swift in Sources */,
 				36FB7241C258E36B0A7B6D75 /* ImpressionistPalette.swift in Sources */,
