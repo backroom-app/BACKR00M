@@ -31,7 +31,7 @@ import TipKit
 //
 // Main-actor only: every read and write happens from SwiftUI's main-thread
 // body evaluation and scroll action, so `@unchecked Sendable` is sound for
-// the same reason it is on `PopupBarMinimizationWatch` (ContentView.swift).
+// the same reason it is on `PopupBarMinimizationWatch` (PopupBar.swift).
 final class LibraryChromeState: ObservableObject, @unchecked Sendable {
     /// ONE instance for the app, not a `@StateObject` owned by LibraryView.
     ///
