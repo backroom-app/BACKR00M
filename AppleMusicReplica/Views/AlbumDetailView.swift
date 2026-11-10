@@ -1597,7 +1597,7 @@ struct AlbumDetailView: View {
     private func trailingReserve(for song: Song) -> CGFloat {
         guard !song.pending else { return 0 }
         var w: CGFloat = 28
-        if isOfflineNow(song) { w += 26 } else if rowDownloadProgress(song) != nil { w += 36 }
+        if isOfflineNow(song) || rowDownloadProgress(song) != nil { w += 26 }
         if song.isDuplicate { w += 38 }
         return w
     }
