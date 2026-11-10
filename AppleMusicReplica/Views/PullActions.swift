@@ -213,7 +213,10 @@ private struct TopPullGesture: UIGestureRecognizerRepresentable {
         let zone = context.coordinator.zone
         switch pan.state {
         case .changed:
-            onChange(zone, pan.translation(in: view), pan.location(in: view), view.bounds.size)
+            // Local SwiftUI coordinates (not the UIKit host view's), so the
+            // picker overlay and the finger share one origin.
+            onChange(zone, pan.translation(in: view), context.converter.localLocation ?? pan.location(in: view),
+                     view.bounds.size)
         case .ended, .cancelled, .failed:
             onEnd(zone, pan.translation(in: view), view.bounds.size)
         default:
