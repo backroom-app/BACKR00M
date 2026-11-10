@@ -5,6 +5,16 @@
 	<!-- HTTPS only: exempt from export-compliance paperwork. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- sideshow://auth-callback: Supabase sign-in links land back in the app. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>music.replica.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array><string>sideshow</string></array>
+		</dict>
+	</array>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>Music needs access to your Apple Music library so you can search, play, and manage your music.</string>
 	<key>UIBackgroundModes</key>

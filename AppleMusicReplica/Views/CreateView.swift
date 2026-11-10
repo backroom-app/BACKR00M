@@ -16,6 +16,7 @@ struct CreateView: View {
 }
 
 private struct CreateSignInView: View {
+    @ObservedObject private var service = CreateService.shared
     @State private var email = ""
     @State private var code = ""
     @State private var codeSent = false
@@ -38,7 +39,7 @@ private struct CreateSignInView: View {
                         .autocorrectionDisabled()
                 }
             } footer: {
-                Text(codeSent ? "Enter the code we emailed to \(email), or long-press the email's link, copy it and paste it here. Don't tap the link."
+                Text(codeSent ? "Tap the link in the email we sent to \(email) on this phone. It opens the app signed in."
                               : "Upload your own tracks and play them anywhere. We email you a sign-in code.")
             }
             Section {
@@ -48,7 +49,7 @@ private struct CreateSignInView: View {
                     Button("Use a Different Email") { codeSent = false; code = "" }
                 }
             }
-            if let error {
+            if let error = error ?? service.callbackError {
                 Section { Text(error).foregroundStyle(.red) }
             }
         }

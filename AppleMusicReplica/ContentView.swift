@@ -252,6 +252,12 @@ struct ContentView: View {
         // collapse search into its own minimized entry — current tab,
         // music bar, search — instead of dropping it.
         .tabBarMinimizeBehavior(.onScrollDown)
+        // Sign-in email link (sideshow://auth-callback#access_token=…).
+        .onOpenURL { url in
+            guard url.scheme == "sideshow" else { return }
+            selection = .create
+            CreateService.shared.handleCallback(url)
+        }
         // Scoped tab tint (plan B): the appearance proxy never recolored the
         // live glass bar, so the tint is back — on the TabView only, with
         // every previously-painted site explicitly neutralized (white

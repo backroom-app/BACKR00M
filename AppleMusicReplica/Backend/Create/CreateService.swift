@@ -54,7 +54,32 @@ final class CreateService: ObservableObject {
     // MARK: - Auth (email one-time code)
 
     func sendCode(to email: String) async throws {
-        _ = try await call("auth/v1/otp", body: ["email": email, "create_user": true], auth: false)
+        _ = try await call("auth/v1/otp?redirect_to=\(Self.callback)",
+                           body: ["email": email, "create_user": true], auth: false)
+    }
+
+    /// Where the email's link lands: Auth verifies it, then redirects here
+    /// with the session in the fragment (allow-listed in Auth → URL Configuration).
+    static let callback = "sideshow://auth-callback"
+    @Published var callbackError: String?
+
+    func handleCallback(_ url: URL) {
+        var f = URLComponents()
+        f.query = url.fragment
+        let v = { (k: String) in f.queryItems?.first(where: { $0.name == k })?.value
+            ?? URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == k })?.value }
+        guard let access = v("access_token"), let refresh = v("refresh_token") else {
+            callbackError = v("error_description") ?? "That sign-in link didn't work. Send a new one."
+            return
+        }
+        let s = Session(accessToken: access, refreshToken: refresh,
+                        expiresAt: Date().addingTimeInterval(Double(v("expires_in") ?? "") ?? 3600),
+                        email: nil)
+        session = s
+        callbackError = nil
+        if let json = try? JSONEncoder().encode(s) {
+            KeychainStore.save(String(decoding: json, as: UTF8.self), account: Self.keychainAccount)
+        }
     }
 
     /// `code` is the emailed 6-digit code, or the email's whole sign-in link
