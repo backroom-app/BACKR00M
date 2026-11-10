@@ -5,7 +5,7 @@ Things to do outside the current focus. Tick them off as they land.
 ## Bugs
 
 - [x] **Music bar is blank.** Fixed: the tip anchor sat inside the popup content and overwrote the bar's items. Moved onto the tab view.
-- [ ] **The + button doesn't animate.** Pressing + on an album should animate to a checkmark ("it's in your library"), then turn into the download button, so you can download it if you want.
+- [x] **The + button doesn't animate.** Pressing + on an album should animate to a checkmark ("it's in your library"), then turn into the download button, so you can download it if you want.
 
 - [x] **Stats: page swipe needed too much force.** It now commits at 15% of the width.
 - [x] **Stats: a swipe made while the previous one was finishing was ignored.** You can now catch a sliding page and push it on or pull it back.
