@@ -29,36 +29,12 @@ struct ContentView: View {
     /// tab red with the redesign, basic blue without — same convention as
     /// the artwork-selection ring in MusicViews).
     @ObservedObject private var mod = ModSettings.shared
-    /// Shared search text: SearchView binds it for results, and the
-    /// detached-search mode binds it to the TabView-level searchable field
-    /// (the tab-chrome morph) through TabChromeSearch below.
+    /// Search text, owned here so it survives tab switches; SearchView binds it.
     @State private var tabSearchQuery = ""
     /// Search field focus. Set only by RE-tapping the selected Search tab:
     /// the first tap just opens the tab (keyboard stayed up and covered the
     /// toolbar's module menu).
     @State private var searchFieldActive = false
-
-    /// Search-activation wiring for the detached iOS 26 search tab only
-    /// (connectedSearchTab ON; relaunch-applied like the role itself).
-    /// System pattern per the iOS 26 docs: `.searchable` lives INSIDE the
-    /// search tab's NavigationStack (see SearchView's ConnectedSearchField)
-    /// so the detached button morphs into the field when selected — and the
-    /// minimized pill keeps its search entry. The TabView itself only gets
-    /// `.tabViewSearchActivation`, which routes tab-bar search taps to the
-    /// search tab. With the joined pill (OFF) there is no search-role tab,
-    /// so this applies nothing and no stray field appears on other tabs.
-    private struct TabChromeSearch: ViewModifier {
-        func body(content: Content) -> some View {
-            if ModSettings.shared.connectedSearchTab {
-                // NOT `.searchTabSelection`: that opened the field + keyboard on
-                // every selection. Re-tapping the tab focuses it instead (see
-                // the selection binding).
-                content
-            } else {
-                content
-            }
-        }
-    }
 
     /// Snapshot hook for the comparison rig: launching the simulator build with
     /// `-snapshotTab search` opens straight onto Search, so a capture needs no
@@ -259,17 +235,9 @@ struct ContentView: View {
                 LibraryView()
             }
 
-            Tab("Search", systemImage: "magnifyingglass", value: AppTab.search,
-                // `.role: .search` (TabRole.search) is the DETACHED search
-                // button — the system draws it apart from the other tabs, which
-                // is the iOS 26 "separate search tab" look. `nil` is the plain
-                // tab that sits in the bar with Home / Radio / Library, i.e.
-                // the iOS 27 search tab.
-                //
-                // OWNER SETTING: ON = the iOS 26 separate tab, OFF = the iOS 27
-                // connected tab (the default).
-                role: ModSettings.shared.connectedSearchTab ? .search : nil
-            ) {
+            // No `role: .search`: Search is a plain tab in the bar (the detached
+            // iOS 26 search button was an owner setting, removed Nov 9 2026).
+            Tab("Search", systemImage: "magnifyingglass", value: AppTab.search) {
                 SearchView(query: $tabSearchQuery, fieldActive: $searchFieldActive)
             }
         }
@@ -287,7 +255,6 @@ struct ContentView: View {
         // If anything OUTSIDE the tab bar changes color with that switch, the
         // screen is missing a neutralizer — report it.
         .tint(ModSettings.themeRed)
-        .modifier(TabChromeSearch())
         // Album page the `-AMR-autoalbum` probe opens (nil in every normal run).
         .fullScreenCover(item: $autoAlbum) { album in
             NavigationStack { LocalAlbumView(album: album) }
