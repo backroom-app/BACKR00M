@@ -104,6 +104,25 @@ final class CreateService: ObservableObject {
         let data = try await call("auth/v1/token?grant_type=password",
                                   body: ["email": email, "password": password], auth: false)
         try store(tokenResponse: data, email: email)
+        remember(email: email, password: password)
+    }
+
+    /// Pre-fills the sign-in form with the last credentials that worked.
+    /// The password is kept only in Debug builds (a testing convenience).
+    var savedEmail: String { KeychainStore.read(account: "create.email") ?? "" }
+    var savedPassword: String {
+        #if DEBUG
+        KeychainStore.read(account: "create.password") ?? ""
+        #else
+        ""
+        #endif
+    }
+
+    private func remember(email: String, password: String) {
+        KeychainStore.save(email, account: "create.email")
+        #if DEBUG
+        KeychainStore.save(password, account: "create.password")
+        #endif
     }
 
     /// With "Confirm email" off in Auth (no mail needed while testing) the
@@ -114,6 +133,7 @@ final class CreateService: ObservableObject {
             throw APIError(message: "Check your email to confirm the account, then sign in.")
         }
         try store(tokenResponse: data, email: email)
+        remember(email: email, password: password)
     }
 
     func signOut() {

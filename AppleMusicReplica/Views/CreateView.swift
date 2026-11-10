@@ -17,10 +17,11 @@ struct CreateView: View {
 
 private struct CreateSignInView: View {
     @ObservedObject private var service = CreateService.shared
-    @State private var email = ""
-    @State private var password = ""
+    @State private var email = CreateService.shared.savedEmail
+    @State private var password = CreateService.shared.savedPassword
     @State private var code = ""
     @State private var linkSent = false
+    @State private var showCodePad = false
     @State private var busy = false
     @State private var error: String?
 
@@ -44,10 +45,20 @@ private struct CreateSignInView: View {
                     .disabled(busy || email.isEmpty || password.count < 6)
             }
             Section {
-                Button("Email Me a Sign-In Link") {
-                    run { try await service.sendCode(to: $0); linkSent = true }
+                Button("Email Me a Sign-In Code") {
+                    run { try await service.sendCode(to: $0); linkSent = true; showCodePad = true }
                 }
                 .disabled(busy || email.isEmpty)
+                .popover(isPresented: $showCodePad) {
+                    CodePad { entered in
+                        run { try await service.verify(email: $0, code: entered); showCodePad = false }
+                    }
+                    .presentationCompactAdaptation(.popover)
+                    .presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
+                }
+                if linkSent {
+                    Button("Enter Code") { showCodePad = true }
+                }
                 if linkSent {
                     TextField("Or paste the email's link", text: $code)
                         .textInputAutocapitalization(.never)
@@ -80,6 +91,65 @@ private struct CreateSignInView: View {
                     self.error = error.localizedDescription
                 }
             }
+        }
+    }
+}
+
+/// Six digit boxes over a glass phone keypad. Calls `onComplete` as soon as
+/// the sixth digit lands, then clears so a wrong code can be retyped.
+private struct CodePad: View {
+    let onComplete: (String) -> Void
+    @State private var digits = ""
+
+    private let keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"]
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Text("Enter Code").font(.headline)
+            HStack(spacing: 8) {
+                ForEach(0..<6, id: \.self) { i in
+                    let ch = i < digits.count ? String(digits[digits.index(digits.startIndex, offsetBy: i)]) : ""
+                    Text(ch)
+                        .font(.title2.monospacedDigit().weight(.semibold))
+                        .frame(width: 36, height: 46)
+                        .glassEffect(.regular.tint(i == digits.count ? .accentColor.opacity(0.35) : .clear),
+                                     in: .rect(cornerRadius: 10))
+                }
+            }
+            .accessibilityElement()
+            .accessibilityLabel("Code, \(digits.count) of 6 digits entered")
+            Grid(horizontalSpacing: 14, verticalSpacing: 12) {
+                ForEach(0..<4, id: \.self) { row in
+                    GridRow {
+                        ForEach(0..<3, id: \.self) { col in key(keys[row * 3 + col]) }
+                    }
+                }
+            }
+        }
+        .padding(22)
+        .frame(width: 290)
+    }
+
+    @ViewBuilder private func key(_ label: String) -> some View {
+        if label.isEmpty {
+            Color.clear.frame(width: 66, height: 66)
+        } else {
+            Button {
+                if label == "⌫" { if !digits.isEmpty { digits.removeLast() } ; return }
+                guard digits.count < 6 else { return }
+                digits.append(label)
+                if digits.count == 6 { let code = digits; digits = ""; onComplete(code) }
+            } label: {
+                Group {
+                    if label == "⌫" { Image(systemName: "delete.left") } else { Text(label) }
+                }
+                .font(.title.weight(.medium))
+                .frame(width: 66, height: 66)
+                .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .circle)
+            .accessibilityLabel(label == "⌫" ? "Delete" : label)
         }
     }
 }
