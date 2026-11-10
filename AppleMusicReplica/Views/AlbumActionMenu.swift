@@ -181,6 +181,8 @@ struct DownloadedTrackDisc: View {
                     .font(.system(size: 7.4, weight: .bold))
                     .foregroundStyle(.black)
                     .blendMode(.destinationOut)
+                    // The glyph's ink sat 1px left and 0.5px low of the disc's centre (measured @3x).
+                    .offset(x: 1.0 / 3, y: -0.5 / 3)
             }
             .compositingGroup()
     }
