@@ -30,12 +30,14 @@ private struct PullActionsModifier: ViewModifier {
     /// relative to these at half the circle pitch (less finger travel).
     @State private var armX: CGFloat = 0
     @State private var armIndex = 0
-    /// Reachability: how far the content sits lowered (0 or a third of the
-    /// screen once settled; follows the finger while dragging).
+    /// Reachability: how far the content sits lowered (follows the finger 1:1
+    /// while dragging; settles with the view's quarter line under the finger).
     @State private var drop: CGFloat = 0
     /// Finger height during a toolbar pull: the picker rides just above it.
     @State private var fingerY: CGFloat = 0
     @State private var reached = false
+    /// Where the lowered content settled (the finger's release point).
+    @State private var settledDrop: CGFloat = 0
     @Namespace private var glass
 
     /// Pull distance that splits the circle and arms the picker.
@@ -109,10 +111,11 @@ private struct PullActionsModifier: ViewModifier {
         switch zone {
         case .toolbar: break
         case .reach:
-            drop = min(size.height / 3, max(0, translation.y))
+            // 1:1 with the finger; the quarter-line alignment happens on release.
+            drop = min(size.height * 0.6, max(0, translation.y))
             return
         case .raise:
-            drop = max(0, size.height / 3 + min(0, translation.y))
+            drop = max(0, settledDrop + min(0, translation.y))
             return
         case .inert:
             return
@@ -135,20 +138,26 @@ private struct PullActionsModifier: ViewModifier {
         }
     }
 
-    private func ended(_ zone: PullZone, _ translation: CGPoint, _ size: CGSize) {
+    /// Lowering that puts the view's quarter line under the finger.
+    private func reachTarget(_ fingerY: CGFloat, _ size: CGSize) -> CGFloat {
+        min(size.height * 0.6, max(0, fingerY - size.height / 4))
+    }
+
+    private func ended(_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) {
         switch zone {
         case .reach:
-            // Always settles exactly a third down (or back up on a tiny pull).
+            // Settles with the quarter line under the release point (or back up on a tiny pull).
             if translation.y > 40 {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(.spring(duration: 0.35, bounce: 0.15)) { drop = size.height / 3; reached = true }
+                settledDrop = reachTarget(location.y, size)
+                withAnimation(.spring(duration: 0.35, bounce: 0.15)) { drop = settledDrop; reached = true }
             } else {
                 raise()
             }
             return
         case .raise:
             if translation.y < -40 { raise() } else {
-                withAnimation(.spring(duration: 0.3)) { drop = size.height / 3 }
+                withAnimation(.spring(duration: 0.3)) { drop = settledDrop }
             }
             return
         case .inert:
@@ -194,7 +203,7 @@ private enum PullZone {
 private struct TopPullGesture: UIGestureRecognizerRepresentable {
     let isReached: Bool
     let onChange: (_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) -> Void
-    let onEnd: (_ zone: PullZone, _ translation: CGPoint, _ size: CGSize) -> Void
+    let onEnd: (_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) -> Void
 
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
 
@@ -218,7 +227,8 @@ private struct TopPullGesture: UIGestureRecognizerRepresentable {
             onChange(zone, pan.translation(in: view), context.converter.localLocation ?? pan.location(in: view),
                      view.bounds.size)
         case .ended, .cancelled, .failed:
-            onEnd(zone, pan.translation(in: view), view.bounds.size)
+            onEnd(zone, pan.translation(in: view), context.converter.localLocation ?? pan.location(in: view),
+                  view.bounds.size)
         default:
             break
         }
