@@ -10,14 +10,14 @@ struct PullAction: Identifiable {
 }
 
 extension View {
-    /// Replaces toolbar buttons with an edge picker, plus Reachability.
+    /// Replaces toolbar buttons with an edge menu, plus Reachability.
     ///
-    /// - Picker: drag in from the right edge (upper two thirds). A ••• glass
-    ///   circle follows the thumb in; past `threshold` (haptic) it splits into
-    ///   an ✕ plus one circle per action, fanned over a 150° arc left of
-    ///   where the drag started. Point the thumb at a circle to pick it (it
-    ///   grows, color unchanged; a tick per change) and release to run it.
-    ///   Bringing the thumb back to where it started picks ✕: release closes.
+    /// - Menu: drag in from the right edge within a band 1/8 of the screen
+    ///   tall centered 1/3 down. One glass panel opens left of the thumb, a
+    ///   row per action (icon + title), leaving a free column for the thumb.
+    ///   The row level with the thumb is picked (tick per change); release
+    ///   runs it. Back toward the edge, or above/below the panel: nothing is
+    ///   picked and release just closes.
     /// - Reachability: at the top of the scroll, a downward swipe starting in
     ///   the middle third lowers the content so the view's quarter line sits
     ///   at the release point; tap the freed area or swipe up to raise it. A
@@ -32,10 +32,9 @@ private struct PullActionsModifier: ViewModifier {
 
     @State private var pull: CGFloat = 0
     @State private var armed = false
-    /// Picked action index; nil = nothing (release closes).
+    /// Picked row; nil = nothing (release closes).
     @State private var selected: Int?
-    /// Thumb position now, and where the edge drag started (the arc's center).
-    @State private var finger: CGPoint = .zero
+    /// Where the edge drag started; the panel is centered on its height.
     @State private var origin: CGPoint = .zero
     /// Reachability: how far the content sits lowered. Swipe only: nothing
     /// moves while dragging; on release it settles with the view's quarter
@@ -44,17 +43,14 @@ private struct PullActionsModifier: ViewModifier {
     @State private var reached = false
     @State private var settledDrop: CGFloat = 0
     @State private var viewHeight: CGFloat = 0
-    @Namespace private var glass
 
-    /// Inward drag that splits the circle and arms the picker.
-    private let threshold: CGFloat = 40
-    private let small: CGFloat = 52
-    private let large: CGFloat = 62
-    private let radius: CGFloat = 120
-    /// The actions span this arc, centered on pointing straight left.
-    private let span: Double = 150
-    /// Within this distance of the start, nothing is picked.
-    private let deadZone: CGFloat = 30
+    /// Inward drag that opens the panel; also how far from the edge the thumb
+    /// must stay for a row to count.
+    private let threshold: CGFloat = 24
+    private let rowHeight: CGFloat = 50
+    private let panelWidth: CGFloat = 220
+    /// Free column between the panel and the screen edge for the thumb.
+    private let thumbColumn: CGFloat = 64
 
     func body(content: Content) -> some View {
         content
@@ -69,81 +65,47 @@ private struct PullActionsModifier: ViewModifier {
                 }
             }
             .gesture(EdgePickerGesture(isReached: reached, onChange: changed, onEnd: ended))
-            .overlay { picker }
+            .overlay(alignment: .topTrailing) { panel }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewHeight = $0 }
     }
 
-    // MARK: Picker
+    // MARK: Panel
 
-    /// The arc's center: the drag's start on the edge, kept far enough from
-    /// the top and bottom for the whole semicircle.
-    private var center: CGPoint {
-        let margin = radius + large / 2 + 6
-        let y = viewHeight > 2 * margin ? min(max(origin.y, margin), viewHeight - margin) : origin.y
-        return CGPoint(x: origin.x, y: y)
+    /// Top of the panel: centered on the drag's start, kept on screen.
+    private var panelTop: CGFloat {
+        let height = rowHeight * CGFloat(actions.count)
+        return min(max(origin.y - height / 2, 12), max(12, viewHeight - height - 12))
     }
 
-    /// Where the arc starts (top) — 180° is straight left.
-    private var startDegrees: Double { 180 - span / 2 }
-
-    /// Action angles, top to bottom across `span`.
-    private func angle(_ index: Int) -> Double {
-        let step = span / Double(max(actions.count, 1))
-        return (startDegrees + (Double(index) + 0.5) * step) * .pi / 180
-    }
-
-    private var picker: some View {
-        let progress = min(pull / threshold, 1)
-        let c = center
-        // The ✕, nudged in off the edge, is the arc's true center.
-        let hub = CGPoint(x: c.x - large / 2 - 6, y: c.y)
-        return GlassEffectContainer(spacing: 24) {
-            ZStack {
-                if armed {
-                    ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
-                        let picked = selected == index
-                        let size = picked ? large : small
-                        // Outer edges trace one circle around the ✕: a picked
-                        // circle grows inward, never past the rim.
-                        let r = radius + small / 2 - size / 2
-                        circle(action.systemImage, size: size, picked: picked)
-                            .glassEffectID(action.id, in: glass)
-                            .position(x: hub.x + r * cos(angle(index)), y: hub.y - r * sin(angle(index)))
+    private var panel: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
+                HStack(spacing: 12) {
+                    IconBox(systemName: action.systemImage)
+                    Text(action.title)
+                    Spacer(minLength: 0)
+                }
+                .font(.body.weight(.medium))
+                .padding(.horizontal, 16)
+                .frame(height: rowHeight)
+                .background {
+                    if selected == index {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(.white.opacity(0.18))
+                            .padding(4)
                     }
-                    // ✕ at the arc's center (nudged in off the edge): picked
-                        // while the thumb stays near where the drag started.
-                    circle("xmark", size: selected == nil ? large : small, picked: selected == nil)
-                        .glassEffectID("more", in: glass)
-                        .position(hub)
-                    if let selected {
-                        Text(actions[selected].title)
-                            .font(.footnote.weight(.semibold))
-                            .fixedSize()
-                            .position(x: hub.x - radius - large * 1.1, y: hub.y)
-                    }
-                } else {
-                    circle("ellipsis", size: small, picked: false)
-                        .glassEffectID("more", in: glass) // morphs into the ✕
-                        .scaleEffect(0.6 + 0.4 * progress)
-                        .position(finger)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .frame(width: panelWidth)
+        .glassEffect(.regular, in: .rect(cornerRadius: 18, style: .continuous))
         .foregroundStyle(.white)
-        .opacity(pull > 4 ? Double(min(1, progress * 1.5)) : 0)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewHeight = $0 }
+        .padding(.top, panelTop)
+        .padding(.trailing, thumbColumn)
+        .scaleEffect(armed ? 1 : 0.85, anchor: .trailing)
+        .opacity(armed ? 1 : 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    /// A glass circle whose glass follows its frame (so it stays centered on
-    /// the icon while growing); only the glyph scales.
-    private func circle(_ symbol: String, size: CGFloat, picked: Bool) -> some View {
-        Image(systemName: symbol)
-            .font(.system(size: 17, weight: .semibold))
-            .scaleEffect(picked ? 1.15 : 1)
-            .frame(width: size, height: size)
-            .glassEffect(.regular, in: .circle)
     }
 
     // MARK: Gesture
@@ -151,31 +113,25 @@ private struct PullActionsModifier: ViewModifier {
     private func changed(_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) {
         // Reachability is swipe only: nothing moves until release.
         guard zone == .edge else { return }
-        finger = location
         origin = CGPoint(x: location.x - translation.x, y: location.y - translation.y)
         pull = max(0, -translation.x)
         if !armed, pull >= threshold {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            selected = pick(for: location)
-            withAnimation(.spring(duration: 0.35, bounce: 0.3)) { armed = true }
-        } else if armed {
-            let new = pick(for: location)
-            if new != selected {
-                UISelectionFeedbackGenerator().selectionChanged()
-                withAnimation(.spring(duration: 0.25, bounce: 0.3)) { selected = new }
-            }
+            withAnimation(.spring(duration: 0.3, bounce: 0.25)) { armed = true }
+        }
+        guard armed else { return }
+        let new = pick(for: location)
+        if new != selected {
+            UISelectionFeedbackGenerator().selectionChanged()
+            withAnimation(.spring(duration: 0.2)) { selected = new }
         }
     }
 
-    /// The action the thumb points at from the drag's start (nil near it).
+    /// The row level with the thumb, unless it's back at the edge or outside the panel.
     private func pick(for location: CGPoint) -> Int? {
-        let dx = location.x - origin.x, dy = location.y - origin.y
-        guard !actions.isEmpty, hypot(dx, dy) > deadZone else { return nil }
-        var degrees = atan2(-dy, dx) * 180 / .pi
-        if degrees < 0 { degrees += 360 }
-        degrees = min(startDegrees + span, max(startDegrees, degrees))
-        let step = span / Double(actions.count)
-        return min(actions.count - 1, max(0, Int((degrees - startDegrees) / step)))
+        guard origin.x - location.x >= threshold else { return nil }
+        let row = Int(floor((location.y - panelTop) / rowHeight))
+        return actions.indices.contains(row) ? row : nil
     }
 
     /// Lowering that puts the view's quarter line under the finger.
@@ -187,9 +143,10 @@ private struct PullActionsModifier: ViewModifier {
         switch zone {
         case .edge:
             if armed, let selected, actions.indices.contains(selected) { actions[selected].perform() }
-            withAnimation(.spring(duration: 0.3)) {
+            withAnimation(.spring(duration: 0.25)) {
                 armed = false
                 pull = 0
+                selected = nil
             }
         case .reach:
             // A swipe settles the quarter line under the release point.
@@ -214,7 +171,7 @@ private struct PullActionsModifier: ViewModifier {
 
 /// Where a drag started, decided once when the pan begins.
 private enum PullZone {
-    /// Right edge, upper two thirds, moving inward: the action picker.
+    /// Right edge, in the band 1/8 tall centered a third down, moving inward: the menu.
     case edge
     /// Middle third, scrolled to the top, moving down: Reachability.
     case reach
@@ -273,7 +230,9 @@ private struct EdgePickerGesture: UIGestureRecognizerRepresentable {
             let v = pan.velocity(in: view)
             let bounds = view.bounds
             let third = bounds.height / 3
-            if start.x > bounds.width - EdgePickerGesture.edgeWidth, start.y < third * 2,
+            // Edge band: 1/8 of the height, centered a third down.
+            if start.x > bounds.width - EdgePickerGesture.edgeWidth,
+               abs(start.y - third) < bounds.height / 16,
                v.x < 0, -v.x > abs(v.y) {
                 zone = .edge
                 return true
