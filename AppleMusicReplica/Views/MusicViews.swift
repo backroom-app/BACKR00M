@@ -3217,6 +3217,9 @@ struct TrackInfoPopoverView: View {
         case .moduleTrack(let moduleID, let trackID):
             out.formatName = "Module (\(moduleID))"
             out.filePath = trackID
+        case .createTrack(let trackID):
+            out.formatName = "Create upload"
+            out.filePath = trackID
         }
         specs = out
         loading = false

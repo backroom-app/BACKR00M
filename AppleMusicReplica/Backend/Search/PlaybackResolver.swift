@@ -81,7 +81,7 @@ final class PlaybackResolver {
     /// rows are already playable and pass straight through.
     func resolveFullLength(_ item: MediaItem) async throws -> MediaItem {
         switch item.source {
-        case .localFile, .moduleTrack:
+        case .localFile, .moduleTrack, .createTrack:
             return item
         case .catalogTrack:
             break
@@ -157,7 +157,7 @@ final class PlaybackResolver {
     /// or the player reads as.
     private func resolve(_ candidate: MediaItem, presentingAs display: MediaItem) async throws -> MediaItem {
         switch candidate.source {
-        case .localFile, .moduleTrack:
+        case .localFile, .moduleTrack, .createTrack:
             // Already playable: a bundled-module row needs no lookup.
             return candidate.id == display.id ? candidate : Self.rebadge(candidate, as: display)
         case .catalogTrack:

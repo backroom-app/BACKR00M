@@ -634,6 +634,8 @@ final class PlaybackCoordinator: ObservableObject {
                 throw PlaybackError(reason: "No module stream resolver is set.")
             }
             return try await resolver(track)
+        case .createTrack(let trackID):
+            return try await CreateService.shared.playURL(trackID: trackID)
         case .catalogTrack(let provider, _, let streamURL):
             // A music video plays as-is. Apple's lookup hands out the whole m4v
             // from its video CDN (never a 30 s preview), and the full-length

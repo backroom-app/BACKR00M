@@ -484,7 +484,7 @@ extension MediaItem {
     /// Best audio this row can produce. See `AudioQuality`.
     var audioQuality: AudioQuality {
         switch source {
-        case .localFile:
+        case .localFile, .createTrack:
             return .localFile
         case .moduleTrack:
             return .lossyLow
@@ -504,7 +504,7 @@ extension MediaItem {
     /// row reads as Apple Music while the bits come from YouTube.
     var audioSourceLabel: String {
         switch source {
-        case .localFile, .moduleTrack:
+        case .localFile, .moduleTrack, .createTrack:
             return sourceLabel
         case .catalogTrack(let provider, _, _):
             return provider == SearchProviderID.audius.rawValue
@@ -518,6 +518,8 @@ extension MediaItem {
         switch source {
         case .localFile:
             return "Library"
+        case .createTrack:
+            return "Create"
         case .moduleTrack(let moduleID, _):
             let lowered = moduleID.lowercased()
             if lowered.contains("youtube") || lowered.contains("ytm") {
@@ -532,7 +534,7 @@ extension MediaItem {
     /// Metadata preference when two rows tie on audio quality.
     var metadataPriority: Int {
         switch source {
-        case .localFile:
+        case .localFile, .createTrack:
             return -1
         case .moduleTrack:
             return SearchProviderID.youtube.metadataPriority

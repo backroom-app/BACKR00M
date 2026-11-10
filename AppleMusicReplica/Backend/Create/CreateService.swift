@@ -1,0 +1,227 @@
+import AVFoundation
+import Foundation
+
+/// The Create tab's backend: Supabase Auth, its REST API and the three Edge
+/// Functions (`sign-upload`, `sign-play`, `delete-account`), over plain
+/// URLSession — the whole contract is a handful of JSON calls, so no SDK.
+/// Audio lives in Cloudflare R2; the functions hand out short-lived URLs.
+@MainActor
+final class CreateService: ObservableObject {
+    static let shared = CreateService()
+
+    // Public by design: RLS on every table is what protects the data.
+    private let base = URL(string: "https://vijczwrpucywnpjxfoex.supabase.co")!
+    private let apiKey = "sb_publishable_ewKOm3nu2vOjjPqr2zwmZg_lqT7ieyb"
+
+    struct Session: Codable {
+        var accessToken: String
+        var refreshToken: String
+        var expiresAt: Date
+        var email: String?
+    }
+
+    struct Drop: Codable, Identifiable, Hashable {
+        let id: String
+        let title: String
+    }
+
+    struct Track: Codable, Identifiable, Hashable {
+        let id: String
+        let drop_id: String
+        let title: String
+        let artist_text: String?
+        let duration_s: Double?
+    }
+
+    struct APIError: LocalizedError {
+        let message: String
+        var errorDescription: String? { message }
+    }
+
+    @Published private(set) var session: Session?
+
+    private static let keychainAccount = "create.session"
+
+    private init() {
+        if let raw = KeychainStore.read(account: Self.keychainAccount),
+           let saved = try? JSONDecoder().decode(Session.self, from: Data(raw.utf8)) {
+            session = saved
+        }
+    }
+
+    var isSignedIn: Bool { session != nil }
+
+    // MARK: - Auth (email one-time code)
+
+    func sendCode(to email: String) async throws {
+        _ = try await call("auth/v1/otp", body: ["email": email, "create_user": true], auth: false)
+    }
+
+    func verify(email: String, code: String) async throws {
+        let data = try await call("auth/v1/verify",
+                                  body: ["type": "email", "email": email, "token": code], auth: false)
+        try store(tokenResponse: data, email: email)
+    }
+
+    func signOut() {
+        session = nil
+        KeychainStore.delete(account: Self.keychainAccount)
+    }
+
+    /// App Review 5.1.1(v): removes the R2 audio, the auth user and (by
+    /// cascade) every row, then forgets the local session.
+    func deleteAccount() async throws {
+        _ = try await call("functions/v1/delete-account", body: [String: String]())
+        signOut()
+    }
+
+    private func store(tokenResponse data: Data, email: String?) throws {
+        struct Token: Decodable {
+            let access_token: String
+            let refresh_token: String
+            let expires_in: Double
+            let user: User?
+            struct User: Decodable { let email: String? }
+        }
+        let t = try JSONDecoder().decode(Token.self, from: data)
+        let s = Session(accessToken: t.access_token, refreshToken: t.refresh_token,
+                        expiresAt: Date().addingTimeInterval(t.expires_in),
+                        email: t.user?.email ?? email ?? session?.email)
+        session = s
+        if let json = try? JSONEncoder().encode(s) {
+            KeychainStore.save(String(decoding: json, as: UTF8.self), account: Self.keychainAccount)
+        }
+    }
+
+    private var refreshing: Task<Void, Error>?
+
+    /// One refresh at a time: concurrent calls wait on the same task, because
+    /// Supabase rotates refresh tokens and a second use of the old one fails.
+    private func refresh() async throws {
+        if let refreshing { return try await refreshing.value }
+        guard let token = session?.refreshToken else { throw APIError(message: "Sign in first.") }
+        let task = Task { @MainActor in
+            defer { self.refreshing = nil }
+            do {
+                let data = try await self.call("auth/v1/token?grant_type=refresh_token",
+                                                body: ["refresh_token": token], auth: false)
+                try self.store(tokenResponse: data, email: nil)
+            } catch let e as APIError where e.message.contains("(400)") || e.message.contains("(401)") {
+                self.signOut() // refresh token revoked or expired: back to the sign-in screen
+                throw e
+            }
+        }
+        refreshing = task
+        try await task.value
+    }
+
+    // MARK: - Data
+
+    func drops() async throws -> [Drop] {
+        try await get("rest/v1/drops?select=id,title&order=created_at.desc")
+    }
+
+    func createDrop(title: String) async throws -> Drop {
+        let data = try await call("rest/v1/drops", body: ["title": title],
+                                  extraHeaders: ["Prefer": "return=representation"])
+        guard let drop = try JSONDecoder().decode([Drop].self, from: data).first else {
+            throw APIError(message: "The drop was not created.")
+        }
+        return drop
+    }
+
+    func tracks(in dropID: String) async throws -> [Track] {
+        try await get("rest/v1/tracks?select=id,drop_id,title,artist_text,duration_s"
+                      + "&drop_id=eq.\(dropID)&uploaded=eq.true&removed_at=is.null&order=created_at")
+    }
+
+    /// Audio types `sign-upload` accepts, keyed by file extension.
+    static let mimeByExtension = ["mp3": "audio/mpeg", "m4a": "audio/mp4",
+                                  "wav": "audio/wav", "flac": "audio/flac"]
+
+    /// Asks `sign-upload` for a presigned PUT, sends the file straight to R2
+    /// (from disk, so a 500 MB file is never held in memory), then marks the
+    /// row uploaded so it lists and plays.
+    func upload(fileAt url: URL, to dropID: String) async throws {
+        let ext = url.pathExtension.lowercased()
+        guard let mime = Self.mimeByExtension[ext] else {
+            throw APIError(message: "Only MP3, M4A, WAV and FLAC files can be uploaded.")
+        }
+        let bytes = (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        let title = url.deletingPathExtension().lastPathComponent
+        let duration = try? await AVURLAsset(url: url).load(.duration).seconds
+
+        struct Signed: Decodable { let track_id: String; let upload_url: URL }
+        let signedData = try await call("functions/v1/sign-upload", body: [
+            "drop_id": dropID, "title": title, "filename": url.lastPathComponent,
+            "mime": mime, "bytes": bytes,
+        ] as [String: Any])
+        let signed = try JSONDecoder().decode(Signed.self, from: signedData)
+
+        var put = URLRequest(url: signed.upload_url)
+        put.httpMethod = "PUT"
+        put.setValue(mime, forHTTPHeaderField: "Content-Type")
+        let (_, response) = try await URLSession.shared.upload(for: put, fromFile: url)
+        guard (response as? HTTPURLResponse)?.statusCode ?? 0 < 300 else {
+            throw APIError(message: "The upload failed (\((response as? HTTPURLResponse)?.statusCode ?? 0)).")
+        }
+
+        var fields: [String: Any] = ["uploaded": true]
+        if let duration, duration.isFinite, duration > 0 { fields["duration_s"] = duration }
+        _ = try await call("rest/v1/tracks?id=eq.\(signed.track_id)", method: "PATCH", body: fields)
+    }
+
+    /// A fresh presigned GET (valid one hour), fetched at play time so a queue
+    /// left paused overnight never hands the player an expired link.
+    func playURL(trackID: String) async throws -> URL {
+        struct Play: Decodable { let play_url: URL }
+        let data = try await call("functions/v1/sign-play", body: ["track_id": trackID])
+        return try JSONDecoder().decode(Play.self, from: data).play_url
+    }
+
+    func mediaItem(_ track: Track, dropTitle: String) -> MediaItem {
+        MediaItem(id: "create.\(track.id)", title: track.title,
+                  artistName: track.artist_text ?? session?.email ?? "Me",
+                  albumTitle: dropTitle, albumArtistName: nil,
+                  duration: track.duration_s, artworkURL: nil,
+                  source: .createTrack(trackID: track.id))
+    }
+
+    // MARK: - HTTP
+
+    private func get<T: Decodable>(_ path: String) async throws -> T {
+        try JSONDecoder().decode(T.self, from: try await call(path, method: "GET", body: nil))
+    }
+
+    /// One request with the API key and (when `auth`) the user's bearer token,
+    /// refreshed first when it is about to expire and once more on a 401.
+    private func call(_ path: String, method: String = "POST", body: Any?,
+                      auth: Bool = true, extraHeaders: [String: String] = [:],
+                      retried: Bool = false) async throws -> Data {
+        if auth, let s = session, s.expiresAt < Date().addingTimeInterval(60) { try await refresh() }
+        if auth, session == nil { throw APIError(message: "Sign in first.") }
+
+        var req = URLRequest(url: URL(string: path, relativeTo: base)!)
+        req.httpMethod = method
+        req.setValue(apiKey, forHTTPHeaderField: "apikey")
+        req.setValue("Bearer \(auth ? session!.accessToken : apiKey)", forHTTPHeaderField: "Authorization")
+        for (k, v) in extraHeaders { req.setValue(v, forHTTPHeaderField: k) }
+        if let body {
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        }
+        let (data, response) = try await URLSession.shared.data(for: req)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if status == 401, auth, !retried {
+            try await refresh()
+            return try await call(path, method: method, body: body, auth: auth,
+                                  extraHeaders: extraHeaders, retried: true)
+        }
+        guard (200..<300).contains(status) else {
+            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            let text = (json?["error_description"] ?? json?["msg"] ?? json?["message"] ?? json?["error"]) as? String
+            throw APIError(message: "\(text ?? "Request failed") (\(status))")
+        }
+        return data
+    }
+}
