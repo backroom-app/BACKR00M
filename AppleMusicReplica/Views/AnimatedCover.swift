@@ -192,6 +192,14 @@ struct LoopingVideoView: UIViewRepresentable {
 /// as they do to the static cover.
 final class FrameVideoSource: ObservableObject {
     private static let context = CIContext()
+    /// Builds the CIContext (Metal device, pipelines) off the main thread at launch:
+    /// done lazily, the first cover frame paid ~130ms of main-thread stall (measured).
+    static func prewarm() {
+        Task.detached(priority: .utility) {
+            let pixel = CIImage(color: .black).cropped(to: CGRect(x: 0, y: 0, width: 1, height: 1))
+            _ = context.createCGImage(pixel, from: pixel.extent)
+        }
+    }
     /// Last decoded frame per video file, so a flight can show the cover without a player.
     @MainActor static var latestFrames: [URL: CGImage] = [:]
     /// Most recent last: the cache keeps 4 videos' frames. Dropping a frame when its
