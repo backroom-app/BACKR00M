@@ -72,13 +72,15 @@ private struct PullActionsModifier: ViewModifier {
                 HStack(spacing: pitch - large) {
                     if armed {
                         ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
-                            let size = index == selected ? large : small
+                            // One rendering at the large size, scaled down when not
+                            // picked: icon and glass shrink/grow together and animate
+                            // smoothly (a font-size change would jump).
                             Image(systemName: action.systemImage)
-                                .font(.system(size: index == selected ? 22 : 18, weight: .semibold))
-                                .frame(width: size, height: size)
+                                .font(.system(size: 22, weight: .semibold))
+                                .frame(width: large, height: large)
                                 .glassEffect(.regular, in: .circle)
                                 .glassEffectID(action.id, in: glass)
-                                .frame(width: large, height: large) // fixed pitch: growing never shifts neighbours
+                                .scaleEffect(index == selected ? 1 : small / large)
                         }
                     } else {
                         Image(systemName: "ellipsis")
