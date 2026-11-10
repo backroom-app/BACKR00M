@@ -32,7 +32,7 @@ struct QueueSwipeTip: Tip {
 
 struct LyricMeaningTip: Tip {
     var title: Text { Text("Lyric meanings") }
-    var message: Text? { Text("Tap an underlined lyric to see what it means.") }
+    var message: Text? { Text("Hold an underlined lyric to see what it means.") }
     var image: Image? { Image(systemName: "text.quote") }
 }
 
