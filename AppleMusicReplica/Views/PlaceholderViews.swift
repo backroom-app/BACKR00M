@@ -617,12 +617,16 @@ struct RadioView: View {
     @State private var dragBase: CGFloat = 0
     @State private var slideStart = Date.distantPast
     @State private var slideDirection: CGFloat = 0
+    /// This drag caught a sliding page; its finger direction decides the landing.
+    @State private var caught = false
+    @State private var rawDx: CGFloat = 0
 
     private func swipeChanged(_ dx: CGFloat) {
         if swipeIsHorizontal == nil {
             swipeIsHorizontal = true
             armHaptic.prepare()
             dragBase = 0
+            caught = pendingPage != nil
             // Caught mid-slide: stop the page where it is (estimated from the
             // spring's progress) and let this drag carry on from there, either way.
             if pendingPage != nil {
@@ -632,6 +636,7 @@ struct RadioView: View {
                 dragBase = slideDirection * pageWidth * CGFloat(min(1, travelled))
             }
         }
+        rawDx = dx
         let dx = dragBase + dx
         let pages = Page.allCases
         let index = pages.firstIndex(of: page) ?? 0
@@ -652,11 +657,15 @@ struct RadioView: View {
     }
 
     private func swipeEnded() {
-        defer { swipeIsHorizontal = nil; armed = false }
+        defer { swipeIsHorizontal = nil; armed = false; caught = false }
         if armed { StatsSwipeTip().invalidate(reason: .actionPerformed) }
         let pages = Page.allCases
         let index = pages.firstIndex(of: page) ?? 0
-        let target = armed ? index + (dragX < 0 ? 1 : -1) : index
+        // A caught page goes back if the finger moved against its slide
+        // (owner: "cant pull it back"); otherwise it carries on.
+        let target = caught
+            ? (rawDx * slideDirection < -8 ? index : index + (slideDirection < 0 ? 1 : -1))
+            : (armed ? index + (dragX < 0 ? 1 : -1) : index)
         guard target != index, pages.indices.contains(target) else {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                 dragX = 0
