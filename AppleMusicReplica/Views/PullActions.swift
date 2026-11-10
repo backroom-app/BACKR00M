@@ -13,7 +13,7 @@ extension View {
     /// Replaces toolbar buttons with an edge menu, plus Reachability.
     ///
     /// - Menu: drag in from the right edge within a band 1/8 of the screen
-    ///   tall centered 1/3 down. One glass panel opens left of the thumb, a
+    ///   tall centered vertically. One glass panel opens left of the thumb, a
     ///   row per action (icon + title), leaving a free column for the thumb.
     ///   The row level with the thumb is picked (tick per change); release
     ///   runs it. Back toward the edge, or above/below the panel: nothing is
@@ -47,8 +47,12 @@ private struct PullActionsModifier: ViewModifier {
     /// Inward drag that opens the panel; also how far from the edge the thumb
     /// must stay for a row to count.
     private let threshold: CGFloat = 24
-    private let rowHeight: CGFloat = 50
-    private let panelWidth: CGFloat = 220
+    /// The music bar's height (LNPopup floating-compact bar, LNPopupBar.mm).
+    private let rowHeight: CGFloat = 48
+    /// Space between the panel's edge and its rows = the 9pt the music bar
+    /// leaves around its artwork (48pt bar, 30pt art). Concentric corners.
+    private let inset: CGFloat = 9
+    @Namespace private var glass
     /// Free column between the panel and the screen edge for the thumb.
     private let thumbColumn: CGFloat = 64
 
@@ -71,36 +75,41 @@ private struct PullActionsModifier: ViewModifier {
 
     // MARK: Panel
 
-    /// Top of the panel: centered on the drag's start, kept on screen.
+    /// Top of the rows: centered on the drag's start, kept on screen.
     private var panelTop: CGFloat {
         let height = rowHeight * CGFloat(actions.count)
-        return min(max(origin.y - height / 2, 12), max(12, viewHeight - height - 12))
+        return min(max(origin.y - height / 2, 12 + inset), max(12 + inset, viewHeight - height - 12 - inset))
     }
 
+    /// Built like the tab bar: rows in one glass capsule-cornered panel, the
+    /// picked row marked by a glass capsule that slides between rows.
     private var panel: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
-                HStack(spacing: 12) {
-                    IconBox(systemName: action.systemImage)
-                    Text(action.title)
-                    Spacer(minLength: 0)
-                }
-                .font(.body.weight(.medium))
-                .padding(.horizontal, 16)
-                .frame(height: rowHeight)
-                .background {
-                    if selected == index {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(.white.opacity(0.18))
-                            .padding(4)
+        GlassEffectContainer {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
+                    HStack(spacing: 12) {
+                        IconBox(systemName: action.systemImage)
+                        Text(action.title).fixedSize()
+                    }
+                    .font(.body.weight(.medium))
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: rowHeight, alignment: .leading)
+                    .background {
+                        if selected == index {
+                            Capsule()
+                                .fill(.clear)
+                                .glassEffect(.regular.interactive(), in: .capsule)
+                                .glassEffectID("selection", in: glass)
+                        }
                     }
                 }
             }
+            .padding(inset)
+            .fixedSize()
+            .glassEffect(.regular, in: .rect(cornerRadius: rowHeight / 2 + inset, style: .continuous))
         }
-        .frame(width: panelWidth)
-        .glassEffect(.regular, in: .rect(cornerRadius: 18, style: .continuous))
         .foregroundStyle(.white)
-        .padding(.top, panelTop)
+        .padding(.top, panelTop - inset)
         .padding(.trailing, thumbColumn)
         .scaleEffect(armed ? 1 : 0.85, anchor: .trailing)
         .opacity(armed ? 1 : 0)
@@ -171,7 +180,7 @@ private struct PullActionsModifier: ViewModifier {
 
 /// Where a drag started, decided once when the pan begins.
 private enum PullZone {
-    /// Right edge, in the band 1/8 tall centered a third down, moving inward: the menu.
+    /// Right edge, in the band 1/8 tall centered on the screen, moving inward: the menu.
     case edge
     /// Middle third, scrolled to the top, moving down: Reachability.
     case reach
@@ -230,9 +239,9 @@ private struct EdgePickerGesture: UIGestureRecognizerRepresentable {
             let v = pan.velocity(in: view)
             let bounds = view.bounds
             let third = bounds.height / 3
-            // Edge band: 1/8 of the height, centered a third down.
+            // Edge band: 1/8 of the height, centered on the screen.
             if start.x > bounds.width - EdgePickerGesture.edgeWidth,
-               abs(start.y - third) < bounds.height / 16,
+               abs(start.y - bounds.height / 2) < bounds.height / 16,
                v.x < 0, -v.x > abs(v.y) {
                 zone = .edge
                 return true
