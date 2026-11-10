@@ -619,6 +619,10 @@ struct RadioView: View {
     @State private var slideDirection: CGFloat = 0
     /// This drag caught a sliding page; its finger direction decides the landing.
     @State private var caught = false
+    /// The neighbour kept on screen while a page slides back: dragX's target is
+    /// already 0 then, which would drop it (it faded out instead of moving, owner).
+    @State private var heldNeighbor: Page?
+    @State private var heldSide: CGFloat = 0
     @State private var rawDx: CGFloat = 0
 
     private func swipeChanged(_ dx: CGFloat) {
@@ -627,6 +631,7 @@ struct RadioView: View {
             armHaptic.prepare()
             dragBase = 0
             caught = pendingPage != nil
+            heldNeighbor = nil
             // Caught mid-slide: stop the page where it is (estimated from the
             // spring's progress) and let this drag carry on from there, either way.
             if pendingPage != nil {
@@ -667,9 +672,13 @@ struct RadioView: View {
             ? (rawDx * slideDirection < -8 ? index : index + (slideDirection < 0 ? 1 : -1))
             : (armed ? index + (dragX < 0 ? 1 : -1) : index)
         guard target != index, pages.indices.contains(target) else {
+            heldNeighbor = neighborPage
+            heldSide = dragX < 0 ? 1 : -1
             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                 dragX = 0
                 StatsSwipeState.shared.progress = 0
+            } completion: {
+                if dragX == 0 { heldNeighbor = nil }
             }
             return
         }
@@ -755,7 +764,8 @@ struct RadioView: View {
                 .offset(x: dragX)
                 // The neighbour rides beside it during a drag (both lists
                 // visible), at its own top — exactly where it lands.
-                if let neighbor = neighborPage {
+                if let neighbor = neighborPage ?? heldNeighbor {
+                    let side: CGFloat = dragX == 0 ? heldSide : (dragX < 0 ? 1 : -1)
                     ScrollView(showsIndicators: false) {
                         currentPage(summary, neighbor)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -763,7 +773,8 @@ struct RadioView: View {
                     .id("neighbor-\(neighbor.rawValue)")
                     .scrollDisabled(true)
                     .allowsHitTesting(false)
-                    .offset(x: dragX + (dragX < 0 ? pageWidth : -pageWidth))
+                    .offset(x: dragX + side * pageWidth)
+                    .transition(.identity)
                 }
             }
             // UIKit pan, like Now Playing's skip swipe: begins only for a
