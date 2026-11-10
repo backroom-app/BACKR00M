@@ -290,10 +290,14 @@ final class AppleSearchSuggestions {
     }
 
     func albumFacts(albumID: String) async -> AlbumFacts? {
-        var facts = await ampData("albums/\(albumID)").flatMap { Self.albumFacts(in: $0) }
+        // Both at once: they are independent, and one after the other cost a
+        // full extra round trip on every album opened for the first time.
+        async let amp = ampData("albums/\(albumID)")
         // The notes and cover are on the public album page even when the
         // amp-api answers without them (or not at all).
-        if let html = await text(at: "https://music.apple.com/\(storefront)/album/\(albumID)", timeout: 10) {
+        async let page = text(at: "https://music.apple.com/\(storefront)/album/\(albumID)", timeout: 10)
+        var facts = await amp.flatMap { Self.albumFacts(in: $0) }
+        if let html = await page {
             let notes = Self.pageNotes(in: html)
             let art = Self.pageArtwork(in: html)
             if notes != nil || art != nil {
