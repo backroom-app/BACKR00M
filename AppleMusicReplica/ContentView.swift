@@ -468,6 +468,12 @@ struct ContentView: View {
                     NSLog("[AMR-SEARCHTEST] final top: %@", songs.prefix(3).map { "\($0.title) — \($0.artistName)" }.joined(separator: " | "))
                     guard let first = songs.first else { continue }
                     NSLog("[AMR-SEARCHTEST] playing \"%@\"", first.title)
+                    if let id = first.appleStoreID {
+                        let f0 = CFAbsoluteTimeGetCurrent()
+                        let facts = await AppleSearchSuggestions.shared.albumFacts(forTrackID: id)
+                        NSLog("[AMR-SEARCHTEST] album facts fetched in %dms (%@)",
+                              Int((CFAbsoluteTimeGetCurrent() - f0) * 1000), facts == nil ? "none" : "ok")
+                    }
                     await MainActor.run { Task { try? await player.play(first, queue: songs) } }
                     try? await Task.sleep(nanoseconds: 9_000_000_000)
                 }
