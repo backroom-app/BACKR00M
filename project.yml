@@ -112,6 +112,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica.tests
+        # `@testable import AppleMusicReplica` re-resolves the app's imports,
+        # including the stub-only MediaCoreUI module (see the app target).
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Stubs
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1"
         # MusicKit: uncomment CODE_SIGN_ENTITLEMENTS below ONLY after enabling
