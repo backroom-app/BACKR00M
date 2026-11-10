@@ -229,6 +229,9 @@ struct LibraryView: View {
             .sheet(isPresented: $showRowEditor) {
                 LibraryRowEditor(orderRaw: $rowOrderRaw)
             }
+            #if DEBUG
+            .task { if ProcessInfo.processInfo.environment["AMR_SHOW"] == "libedit" { showRowEditor = true } }
+            #endif
             .albumDeleteAlerts($albumPendingDeletion)
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
@@ -1709,6 +1712,14 @@ struct SearchView: View {
             }
             .onChange(of: query) { _, newValue in apply(newValue) }
             .onSubmit(of: .search) { rememberSearch(query) }
+            #if DEBUG
+            .task {
+                guard ProcessInfo.processInfo.environment["AMR_SHOW"] == "recents" else { return }
+                if recentSearches.isEmpty { ["money trees", "blinding lights", "nights"].reversed().forEach(rememberSearch) }
+                try? await Task.sleep(for: .seconds(1))
+                fieldActive = true
+            }
+            #endif
             .task {
                 #if DEBUG
                 // Snapshot hook: `-snapshotQuery "music"` types a query for us,
