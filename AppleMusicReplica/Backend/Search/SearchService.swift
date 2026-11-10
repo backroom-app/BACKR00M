@@ -174,7 +174,7 @@ final class SearchService: ObservableObject {
     private static func appleRanked(_ query: String) async -> (AppleSearchRanking.Order, [MediaItem]) {
         let t0 = CFAbsoluteTimeGetCurrent()
         let order = await AppleSearchRanking.shared.order(for: query)
-        NSLog("[AMR][timing] search apple order alone %dms", Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))
+        amrTimingLog("search apple order alone \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
         return (order, await AppleStoreLookup.shared.rows(for: order.appleIDs))
     }
 
@@ -243,7 +243,7 @@ final class SearchService: ObservableObject {
             async let appleSuggestions = AppleSearchSuggestions.shared.suggestions(for: query)
 
             let t0 = CFAbsoluteTimeGetCurrent()
-            func lap(_ step: String) { NSLog("[AMR][timing] search %@ at %dms", step, Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)) }
+            func lap(_ step: String) { amrTimingLog("search \(step) at \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms") }
             let outcomes = await self.fanOut(query: query, limit: limit)
             lap("providers")
             guard !Task.isCancelled else { return }
