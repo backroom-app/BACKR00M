@@ -27,6 +27,7 @@
 		276C78071FDCA73A02F0D60D /* AppleStoreLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A03078CE36A231AB25FB143E /* AppleStoreLookup.swift */; };
 		2938680C0A918B8B1ADB7265 /* LyricClipRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA517CE35EF1ACB4492DDD5 /* LyricClipRenderer.swift */; };
 		2972FBC111B92BC83880CFA7 /* StreamAssetLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A5C577EB64B96C78D7076BE /* StreamAssetLoader.swift */; };
+		2BA4ED24EF3EFCA29B2CD764 /* ArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DE673672D89568B1A55D9CA /* ArtworkView.swift */; };
 		2C36189CB3D539D5E67D2266 /* CreateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D77A308931755F24B535D6FA /* CreateService.swift */; };
 		2CA57CEA7BD3FB92BFFB9FB4 /* PanacheDirect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D81DBC3427491E2110D9C66 /* PanacheDirect.swift */; };
 		2D820704B044AB116168678F /* LyricsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815F94EEBED0BB9D7E66B3A0 /* LyricsService.swift */; };
@@ -229,6 +230,7 @@
 		6942B3AC8483C058B20018B8 /* ArchiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveView.swift; sourceTree = "<group>"; };
 		697536BF3583418BAE0A85BF /* VitrineMotionStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineMotionStore.m; sourceTree = "<group>"; };
 		6D7CFA43F08463AF924D1DF8 /* BackdropShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = BackdropShaders.metal; sourceTree = "<group>"; };
+		6DE673672D89568B1A55D9CA /* ArtworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkView.swift; sourceTree = "<group>"; };
 		6E9F398D3CB43A24622F9E14 /* AppleSeeAllViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSeeAllViews.swift; sourceTree = "<group>"; };
 		703878CBD643546E26A1D440 /* LyricVideoRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricVideoRenderer.swift; sourceTree = "<group>"; };
 		74205E47A5568B25846324EC /* AutoLibraryDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoLibraryDownloader.swift; sourceTree = "<group>"; };
@@ -369,6 +371,7 @@
 				2D6ADC082F5983C9EA46F1ED /* AnimatedCover.swift */,
 				6E9F398D3CB43A24622F9E14 /* AppleSeeAllViews.swift */,
 				A81C253B34E74966A81A19D5 /* ArrowPopover.swift */,
+				6DE673672D89568B1A55D9CA /* ArtworkView.swift */,
 				0E9775CA134FDED40DA545D5 /* BackdropEngine.swift */,
 				6D7CFA43F08463AF924D1DF8 /* BackdropShaders.metal */,
 				3ED0568B6D1FAFFFCEEFD71D /* CreateView.swift */,
@@ -783,6 +786,7 @@
 				88F60B038F57D1D43BAE89EF /* ArtworkCache.swift in Sources */,
 				95125199EEC7F60926BFC270 /* ArtworkManagerView.swift in Sources */,
 				D5B98BCF834C9BF0764240AE /* ArtworkStore.swift in Sources */,
+				2BA4ED24EF3EFCA29B2CD764 /* ArtworkView.swift in Sources */,
 				1F275E16CF6A4C28AB066092 /* AudioEnvelope.swift in Sources */,
 				E8A61F9C064455976E9DC4CB /* AutoLibraryDownloader.swift in Sources */,
 				6CA18F54038E09E2B38D9FF7 /* BackdropBlurMask.swift in Sources */,
