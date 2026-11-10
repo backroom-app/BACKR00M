@@ -24,8 +24,8 @@ final class MusicBackend: ObservableObject {
         player.streamResolver = { [modules] track in
             let t0 = CFAbsoluteTimeGetCurrent()
             let playable = try await PlaybackResolver.shared.resolveFullLength(track)
-            NSLog("[AMR][timing] match %dms", Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))
-            defer { NSLog("[AMR][timing] stream link %dms", Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)) }
+            amrTimingLog("match \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
+            defer { amrTimingLog("stream link \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms") }
             // The resolver may have switched to a different source from the one
             // that supplied the row — it plays the best *audio*, not the best
             // metadata — and an Audius row already carries a whole-song URL.
@@ -129,7 +129,7 @@ final class MusicBackend: ObservableObject {
                 var t = CFAbsoluteTimeGetCurrent()
                 func lap(_ step: String) {
                     let now = CFAbsoluteTimeGetCurrent()
-                    NSLog("[AMR][timing] started-hook %@ %dms", step, Int((now - t) * 1000)); t = now
+                    amrTimingLog("started-hook \(step) \(Int((now - t) * 1000))ms"); t = now
                 }
                 if let player {
                     LyricLockScreenService.shared.startMonitoring(player: player, track: track)

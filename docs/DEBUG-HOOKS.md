@@ -1,0 +1,89 @@
+# Debug hooks
+
+Launch-time switches for hands-off testing and measurement. None of them has a
+UI; all are inert unless set. Written from the code on Nov 10 2026: grep the
+hook name to find the implementation.
+
+## How to pass them on a device
+
+`devicectl` forwards any variable prefixed `DEVICECTL_CHILD_` into the app's
+environment (prefix stripped). Use that for the `AMR_*` hooks:
+
+    DEVICECTL_CHILD_AMR_PLAYTEST="rodeo" \
+    xcrun devicectl device process launch --device <id> \
+        --terminate-existing --console music.replica
+
+`--console` keeps the launch attached and prints the app's NSLog lines.
+`music.replica` is the Debug bundle id (see project.yml).
+
+Launch ARGUMENTS (`-AMR-...`) go after the bundle id. `devicectl` has been
+seen to swallow a leading-dash argument as one of its own options (see the note
+at `bleedReferenceFill` in BackdropEngine.swift), so prefer the environment
+form where one exists (that is why `AMR_AUTOALBUM` exists). Otherwise try them
+after a `--` separator (not verified here), or set them in the Xcode scheme:
+
+    xcrun devicectl device process launch --device <id> --terminate-existing \
+        music.replica -- -AMR-openplayer YES -AMR-album "rodeo"
+
+Arguments written `-name value` are read through `UserDefaults` (the argument
+domain), so `-AMR-volume 0.3` is `UserDefaults.standard.double(forKey: "AMR-volume")`.
+
+Several hooks can be combined in one launch, for example
+`AMR_STALLS=1` with `AMR_SEARCHTEST`.
+
+## Environment hooks
+
+All Debug builds only (`#if DEBUG`) unless marked otherwise.
+
+| Variable | What it does | Where |
+|---|---|---|
+| `AMR_PLAYTEST="<album substring>"` | Plays that library album's first 6 songs muted, 5 s apart, as if tapped. Read tap-to-audible from the `[AMR][timing]` lines. Also starts a main-thread stall watchdog (`[AMR][stall]`). Logs `[AMR-PLAYTEST]`. | ContentView.swift |
+| `AMR_SEARCHTEST="query\|query"` | Searches each query, logs time to results and the final top 3, times a fresh album-facts fetch, then plays the top song muted for 9 s. Logs `[AMR-SEARCHTEST]`. | ContentView.swift |
+| `AMR_TAB=home\|radio\|library\|search` | Opens that tab at launch (hands-off screenshots). Same as `-snapshotTab`. | ContentView.swift (`snapshotTab`) |
+| `AMR_STALLS=1` | Main-thread watchdog from process start: logs `[AMR][stall] main blocked Nms at +Nms` for any gap over 120 ms. | AppleMusicReplicaApp.swift (`LaunchProbe`) |
+| `AMR_SHOW=libedit` | Opens the Library row editor sheet. | PlaceholderViews.swift (LibraryView) |
+| `AMR_SHOW=recents` | Seeds three recent searches if there are none and focuses the search field after 1 s. | PlaceholderViews.swift (SearchView) |
+| `AMR_AUTOALBUM="<album substring>"` | Opens that album page full screen, waits 2.5 s, writes `Documents/snapshots/auto-latest.png` (snapshot is Debug only). Same as `-AMR-autoalbum`. **The page-open part is compiled in Release too.** | ContentView.swift |
+| `AMR_NPCAPTURE="<album substring>"` | Plays the album's first track muted, pauses at 0:00 and opens Now Playing, ready for a screenshot. Replaces the queue. | ContentView.swift |
+| `AMR_FREEZEOPEN=1` | Opens Now Playing on the restored track 5 s after launch (flight freeze test). | ContentView.swift |
+| `AMR_RESET_TIPS=1` | Resets TipKit so every tip shows again. | Views/Tips.swift |
+| `AMR_ZOOM_OPEN=1` | A/B switch for the alternative zoom-open choreography. Also `defaults write <bundle> zoomOpen -bool YES`. **Compiled in Release too.** | Views/NativeMorphDriver.swift |
+| `AMR_BLEED_REFERENCE_FILL=1` | Draws black in place of the backdrop, to isolate the artwork bleed in a capture. **Compiled in Release too.** | Views/BackdropEngine.swift |
+
+## Launch arguments
+
+These are NOT behind `#if DEBUG` unless noted: they are inert without the
+argument, but they do ship.
+
+| Argument | What it does | Where |
+|---|---|---|
+| `-AMR-autoalbum "<substring>"` | Argument form of `AMR_AUTOALBUM`. | ContentView.swift |
+| `-AMR-openplayer YES` | Loads the first library track and opens Now Playing. Volume is `-AMR-volume` (default 0, muted). | ContentView.swift |
+| `-AMR-album "<substring>"` | With `-AMR-openplayer`: which album to pick. | ContentView.swift |
+| `-AMR-volume <0...1>` | With `-AMR-openplayer`: playback volume. | ContentView.swift |
+| `-AMR-resume YES` | With `-AMR-openplayer`: make sure playback is running. | ContentView.swift |
+| `-AMR-cycle` | Runs open, dismiss, open, dismiss, open on Now Playing (muted) to exercise the transition unattended. Logs `[AMR-CYCLE]`. | ContentView.swift |
+| `-AMR-capture` | Turns on transition frame capture (`TransitionFrameCapture`). | Views/PopupTransition.swift |
+| `-AMR-slowmo` | Runs key-window animations at quarter speed. | Views/PopupTransition.swift |
+| `-AMR-stall` | Installs the SIGUSR1 main-thread stall backtrace watchdog for popup flights. | AppleMusicReplicaApp.swift |
+| `-AMR-crash` | Installs a crash handler that writes the backtrace into the container's tmp. | AppleMusicReplicaApp.swift |
+| `-AMR-menu-lab` | Shows `MenuLabView` instead of the app (used by MenuLabUITests). | AppleMusicReplicaApp.swift |
+| `-AMR-instrument YES` | Enables the backdrop's per-frame UserDefaults override channel and GPU probe. | Views/BackdropEngine.swift |
+| `-AMR-nopanache YES` | With `-AMR-instrument`: skips the Panache direct path. | Views/BackdropEngine.swift |
+| `-AMR-bd*` (`bdmask`, `bdnointensity`, `bdlegib`, `bdoverscan`, `bdnogradient`, `bdfx`, `bdsize N`, `bdpinch`, `bdwarp`, `bdspec [secs]`, `bddump`, `bdlayer`, `bdmem`, `bdsyms`, `bdaddrs`) | A/B switches and diagnostics for the hosted Apple backdrop. Each is documented at its read site. | Views/NativeBackdrop.swift |
+| `-snapshotTab <tab>` (Debug) | Argument form of `AMR_TAB`. | ContentView.swift |
+| `-snapshotQuery "<text>"` (Debug) | Types a search query at launch. | PlaceholderViews.swift (SearchView) |
+| `-snapshotSuggestions "a,b,c"` (Debug) | Poses the suggestion rows. | PlaceholderViews.swift |
+| `-snapshotRows "<spec>"` (Debug) | Poses the result rows and keeps them posed. | PlaceholderViews.swift |
+| `-snapshotHideKinds "playlist"` (Debug) | Leaves ranked kinds out of the results. | PlaceholderViews.swift |
+| `-dumpRows 1` (Debug) | Prints every result row's kind, title and explicitness to stderr. | PlaceholderViews.swift |
+
+## Log channels
+
+| Prefix | Meaning | Build |
+|---|---|---|
+| `[AMR][timing]` | Tap to URL, engine start, audible; search laps; album facts. All go through `amrTimingLog`. | Debug only |
+| `[AMR][launch]` | Launch milestones in ms since process start (`LaunchProbe.mark`). | Debug only |
+| `[AMR][stall]` | Main thread blocked over 120 ms (`AMR_STALLS`, `AMR_PLAYTEST`). | Debug only |
+| `[AMR][preload]`, `[AMR][autodl]`, `[AMR][volume]`, `[AMR]` | Preload cache, auto-download, volume sync, misc. | All builds |
+| `Documents/amr-tx.log` | Transition flight trace plus `COVER` lines from `amrCoverLog`. Pull it with `devicectl device copy from`. | Debug only for `COVER` lines |

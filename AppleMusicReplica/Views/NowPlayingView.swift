@@ -1972,40 +1972,6 @@ private struct WaveformScrubBarView: View {
     }
 }
 
-/// Compact popover for Playback Speed (0.5x–2.0x). One slider on purpose:
-/// pitch rides the rate (`.varispeed` tape/slowed/nightcore), so a second
-/// pitch bar would just fight this one.
-struct SpeedPitchPopoverView: View {
-    @ObservedObject private var player = MusicBackend.shared.player
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Speed")
-                    .font(.system(size: 13, weight: .semibold))
-                Spacer()
-                Text(String(format: "%.2f×", player.playbackRate))
-                    .font(.system(size: 13, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-            }
-            Slider(
-                value: Binding(
-                    get: { Double(player.playbackRate) },
-                    set: { player.setPlaybackRate(Float($0)) }
-                ),
-                in: 0.5...2.0,
-                step: 0.05
-            )
-        }
-        .padding(16)
-        .frame(minWidth: 220)
-        .preferredColorScheme(.dark)
-    }
-
-}
-
 // FIX(airplay): native route picker. Tapping it opens the system AirPlay
 // menu automatically — no action closure needed.
 private struct AirPlayRoutePicker: UIViewRepresentable {
