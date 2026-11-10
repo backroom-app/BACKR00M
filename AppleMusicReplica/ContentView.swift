@@ -19,6 +19,18 @@ enum AppTab: Hashable {
     case search
 }
 
+/// The root: the five tabs plus the LNPopup mini bar / Now Playing wiring.
+///
+/// What this view owns, and nothing else should: the selected tab, the search
+/// text and focus (so they survive tab switches), whether the popup is open
+/// (`isPopupOpen`), the bar's baked artwork, and the latch that keeps the Now
+/// Playing tree mounted. Playback state is the coordinator's
+/// (`MusicBackend.shared.player`); this view only reads it.
+///
+/// Modifier order in `body` is load-bearing in two places, both commented
+/// where they sit: everything LNPopup reads from the environment must come
+/// AFTER `.popup(...)`, and the popup items must be on the Group in
+/// `popupContent`, outside its `if`.
 struct ContentView: View {
     @State private var selection: AppTab = LaunchHooks.tab ?? .library
     /// `-AMR-autoalbum <substring>`: presents that album on launch and writes a
@@ -28,7 +40,7 @@ struct ContentView: View {
     @State private var autoAlbum: LocalAlbum? = nil
     /// Observed so the tab tint follows the redesign switch live (selected
     /// tab red with the redesign, basic blue without — same convention as
-    /// the artwork-selection ring in MusicViews).
+    /// the artwork-selection ring in Settings).
     @ObservedObject private var mod = ModSettings.shared
     /// Search text, owned here so it survives tab switches; SearchView binds it.
     @State private var tabSearchQuery = ""
@@ -47,7 +59,8 @@ struct ContentView: View {
     @State private var skipGate = LNPopupSkipGate()
     @ObservedObject private var player = MusicBackend.shared.player
     @Environment(\.scenePhase) private var scenePhase
-    /// Watches the real popup-bar frame (see PopupBarFrameWatch below).
+    /// Watches the real popup bar for docking (PopupBarMinimizationWatch,
+    /// Views/PopupBar.swift).
     // @State, not @StateObject: owned but NOT observed here. Observing it
     // re-rendered this whole tree on every minimize/expand and re-sent every
     // bar item, which blinked the title/artist. Only PopupBarTransport (the
@@ -364,7 +377,7 @@ struct ContentView: View {
         // collapses around it. Defaults true, but explicit beats sorry.
         .popupBarInheritsBottomBarMetrics(true)
         // Minimization watch: polls the real bar, feeds
-        // minimizationWatch.minimized (toolbar above). Customizers are
+        // minimizationWatch.minimized (read by PopupBarButtons). Customizers are
         // environment, read from the wrapper's context — so they live here,
         // AFTER .popup(), never inside popupContent (modifiers there never
         // reach the proxy).

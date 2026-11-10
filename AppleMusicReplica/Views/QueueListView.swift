@@ -159,7 +159,7 @@ struct QueueHeaderOverlay: View {
     /// "Delete from Library" only applies to the current track when its file
     /// actually lives in the library — streaming/module rows have nothing to
     /// remove, so the menu disables itself for them (the swipe machinery in
-    /// MusicViews follows the same rule).
+    /// LocalAlbumView follows the same rule).
     private var canDeleteCurrent: Bool {
         if case .localFile = currentTrack?.source { return true }
         return false
