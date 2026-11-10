@@ -113,6 +113,7 @@
 		D3F6C2B56C7978532AC73843 /* OnlineArtistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C95BA28A27996669F1CD8643 /* OnlineArtistView.swift */; };
 		D5B98BCF834C9BF0764240AE /* ArtworkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40D00962D272FE6DA77BA9B /* ArtworkStore.swift */; };
 		D8FAB45AEF31BEC2D204119B /* ResolverMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39EEFAF76D6939E198D69BA7 /* ResolverMatchTests.swift */; };
+		DE4CB08823E3C57BE0B473EB /* TagEditorPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E1889D74AFCB2B7BDEB70D2 /* TagEditorPopoverView.swift */; };
 		DF810F7555162F6DCB35E99C /* VitrineMotionClip.m in Sources */ = {isa = PBXBuildFile; fileRef = A485749A37C38B58AC0516F5 /* VitrineMotionClip.m */; };
 		E29920154347482AD2540DE1 /* ModuleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF6FFB61CFD55F7D5B8910E /* ModuleModels.swift */; };
 		E5DC4B900D3A332EEBD0A1A1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A72D7D9E0667CBF15CC11AE4 /* PrivacyInfo.xcprivacy */; };
@@ -181,6 +182,7 @@
 		17B1C1EB27CF857EDB50F506 /* Tips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tips.swift; sourceTree = "<group>"; };
 		18218D5312B7B7E8CE9C3B2D /* LNPopupSkipInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LNPopupSkipInstaller.swift; sourceTree = "<group>"; };
 		1DE8587E3225908E2B324033 /* ToolbarChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarChrome.swift; sourceTree = "<group>"; };
+		1E1889D74AFCB2B7BDEB70D2 /* TagEditorPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagEditorPopoverView.swift; sourceTree = "<group>"; };
 		20F8E13CFA8F7FF14FB339E7 /* VitrineFullscreenPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitrineFullscreenPlayer.swift; sourceTree = "<group>"; };
 		261C48119AF7393F1C8A9304 /* ModulesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModulesView.swift; sourceTree = "<group>"; };
 		2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -378,6 +380,7 @@
 				36F256FB228E6DF0E8BF38C0 /* PlaylistsView.swift */,
 				B4DC5E6B09B23D70936D51B5 /* PopupTransition.swift */,
 				C4136F99E5E10286DB18DD39 /* QueueListView.swift */,
+				1E1889D74AFCB2B7BDEB70D2 /* TagEditorPopoverView.swift */,
 				17B1C1EB27CF857EDB50F506 /* Tips.swift */,
 				1DE8587E3225908E2B324033 /* ToolbarChrome.swift */,
 				8141A25345A816955434B341 /* TrackInfoPopoverView.swift */,
@@ -840,6 +843,7 @@
 				2972FBC111B92BC83880CFA7 /* StreamAssetLoader.swift in Sources */,
 				EEAE74AA9531AE2CEF8E06D6 /* SystemVolume.swift in Sources */,
 				BDDD0FF297B1BFB26C6300DE /* TTMLParser.swift in Sources */,
+				DE4CB08823E3C57BE0B473EB /* TagEditorPopoverView.swift in Sources */,
 				74A52167B88D51437C67D1B9 /* Theme.swift in Sources */,
 				A0386F02608BDF301E31068F /* Tips.swift in Sources */,
 				25C1B57892D501B66C4E67D5 /* ToolbarChrome.swift in Sources */,
