@@ -32,12 +32,13 @@ private struct CreateSignInView: View {
                     .autocorrectionDisabled()
                     .disabled(codeSent)
                 if codeSent {
-                    TextField("6-digit code", text: $code)
+                    TextField("Code, or paste the email's link", text: $code)
                         .textContentType(.oneTimeCode)
-                        .keyboardType(.numberPad)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
                 }
             } footer: {
-                Text(codeSent ? "Enter the code we emailed to \(email)."
+                Text(codeSent ? "Enter the code we emailed to \(email), or long-press the email's link, copy it and paste it here. Don't tap the link."
                               : "Upload your own tracks and play them anywhere. We email you a sign-in code.")
             }
             Section {
