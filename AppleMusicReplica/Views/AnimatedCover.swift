@@ -135,6 +135,20 @@ func amrCoverLog(_ line: @autoclosure () -> String) {
 }
 
 /// Muted, looping, aspect-fill video (the animated cover).
+/// Where each cover video was when its player went away, so a cover that leaves the
+/// screen (tab switch, back) resumes there instead of restarting (owner: like Now Playing).
+@MainActor enum CoverPlayhead {
+    static var times: [URL: CMTime] = [:]
+    static func save(_ player: AVPlayer, for url: URL) {
+        let t = player.currentTime()
+        if t.isValid, t.seconds > 0 { times[url] = t }
+    }
+    static func restore(_ player: AVPlayer, for url: URL) {
+        guard let t = times[url] else { return }
+        player.seek(to: t, toleranceBefore: .zero, toleranceAfter: .zero)
+    }
+}
+
 struct LoopingVideoView: UIViewRepresentable {
     let url: URL
 
@@ -157,12 +171,19 @@ struct LoopingVideoView: UIViewRepresentable {
         let layer = view.layer as! AVPlayerLayer
         layer.player = player
         layer.videoGravity = .resizeAspectFill
+        CoverPlayhead.restore(player, for: url)
         player.play()
         view.watchForeground()
         return view
     }
 
     func updateUIView(_ view: PlayerView, context: Context) {}
+
+    static func dismantleUIView(_ view: PlayerView, coordinator: ()) {
+        guard let player = (view.layer as? AVPlayerLayer)?.player,
+              let url = (player.currentItem?.asset as? AVURLAsset)?.url else { return }
+        CoverPlayhead.save(player, for: url)
+    }
 }
 
 /// Looping video drawn as a SwiftUI image (AVPlayerItemVideoOutput -> CGImage on a
@@ -196,6 +217,8 @@ final class FrameVideoSource: ObservableObject {
         player.isMuted = true
         player.actionAtItemEnd = .none
         player.replaceCurrentItem(with: item)
+        nonisolated(unsafe) let fresh = player  // not yet shared: init runs on main
+        MainActor.assumeIsolated { CoverPlayhead.restore(fresh, for: url) }
         endObserver = NotificationCenter.default.addObserver(
             forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main
         ) { [weak self] _ in
@@ -218,8 +241,11 @@ final class FrameVideoSource: ObservableObject {
     }
 
     deinit {
+        let key0 = url
         amrCoverLog("source deinit \(url.lastPathComponent)")
         player.pause()
+        let player = player
+        Task { @MainActor in CoverPlayhead.save(player, for: key0) }
         // Drop this video's cached frame (review PR #8: one full-size frame per
         // album ever opened stayed in memory for the session).
         let key = url
