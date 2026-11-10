@@ -444,7 +444,7 @@ struct ContentView: View {
                 try? await Task.sleep(nanoseconds: 3_000_000_000) // modules warm up
                 for query in list.split(separator: "|").map(String.init) {
                     let t0 = CFAbsoluteTimeGetCurrent()
-                    let before = await MainActor.run { SearchService.shared.rows.first?.id }
+                    let before = await MainActor.run { SearchService.shared.rows.map(\.id) }
                     await MainActor.run { SearchService.shared.search(query) }
                     var songs: [MediaItem] = []
                     for _ in 0..<100 {
@@ -452,11 +452,20 @@ struct ContentView: View {
                         songs = await MainActor.run {
                             SearchService.shared.rows.compactMap { if case .song(let s) = $0 { return s }; return nil }
                         }
-                        let head = await MainActor.run { SearchService.shared.rows.first?.id }
+                        let head = await MainActor.run { SearchService.shared.rows.map(\.id) }
                         if !songs.isEmpty, head != before { break }
                     }
                     NSLog("[AMR-SEARCHTEST] \"%@\" results in %dms (%d songs)", query,
                           Int((CFAbsoluteTimeGetCurrent() - t0) * 1000), songs.count)
+                    // Settle: the final (ranked) list is what a real tap gets.
+                    for _ in 0..<60 {
+                        if await MainActor.run(body: { !SearchService.shared.isSearching }) { break }
+                        try? await Task.sleep(nanoseconds: 100_000_000)
+                    }
+                    songs = await MainActor.run {
+                        SearchService.shared.rows.compactMap { if case .song(let s) = $0 { return s }; return nil }
+                    }
+                    NSLog("[AMR-SEARCHTEST] final top: %@", songs.prefix(3).map { "\($0.title) — \($0.artistName)" }.joined(separator: " | "))
                     guard let first = songs.first else { continue }
                     NSLog("[AMR-SEARCHTEST] playing \"%@\"", first.title)
                     await MainActor.run { Task { try? await player.play(first, queue: songs) } }
