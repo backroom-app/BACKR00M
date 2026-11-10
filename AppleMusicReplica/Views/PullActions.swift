@@ -10,11 +10,12 @@ struct PullAction: Identifiable {
 }
 
 extension View {
-    /// Replaces toolbar buttons with a pull-down picker: pull down from the
-    /// top third of the screen and a ••• glass circle grows in; past the
-    /// threshold (haptic) it splits into one glass circle per action. Slide
-    /// left/right to pick (the picked circle grows, color unchanged; a tick
-    /// per change), let go to run it. Releasing before the split cancels.
+    /// Replaces toolbar buttons with a pull-down radial picker: pull down from
+    /// the top third and a ••• glass circle grows in above the thumb; past
+    /// the threshold (haptic) it splits into an ✕ (close) with the actions
+    /// fanned in a semicircle over it. Push the thumb toward a circle to pick
+    /// it (it grows, color unchanged; a tick per change); release runs it.
+    /// Releasing with the thumb near where the picker opened picks ✕.
     func pullActions(_ actions: [PullAction]) -> some View {
         modifier(PullActionsModifier(actions: actions))
     }
@@ -25,27 +26,29 @@ private struct PullActionsModifier: ViewModifier {
 
     @State private var pull: CGFloat = 0
     @State private var armed = false
-    @State private var selected = 0
-    /// Finger x and picked index when the picker armed; later picks move
-    /// relative to these at half the circle pitch (less finger travel).
-    @State private var armX: CGFloat = 0
-    @State private var armIndex = 0
+    /// Picked action index; nil = ✕.
+    @State private var selected: Int?
+    /// Thumb position now, and where the picker opened (picks are read from
+    /// the thumb's direction relative to the latter).
+    @State private var finger: CGPoint = .zero
+    @State private var armPoint: CGPoint = .zero
     /// Reachability: how far the content sits lowered (follows the finger 1:1
     /// while dragging; settles with the view's quarter line under the finger).
     @State private var drop: CGFloat = 0
-    /// Finger height during a toolbar pull: the picker rides just above it.
-    @State private var fingerY: CGFloat = 0
     @State private var reached = false
     /// Where the lowered content settled (the finger's release point).
     @State private var settledDrop: CGFloat = 0
+    @State private var viewWidth: CGFloat = 0
     @Namespace private var glass
 
     /// Pull distance that splits the circle and arms the picker.
     private let threshold: CGFloat = 90
-    /// Circle sizes and the distance between circle centers.
     private let small: CGFloat = 48
     private let large: CGFloat = 60
-    private var pitch: CGFloat { large + 14 }
+    /// Arc radius, the ✕'s height above the thumb, and the dead zone that keeps ✕ picked.
+    private let radius: CGFloat = 100
+    private let lift: CGFloat = 70
+    private let deadZone: CGFloat = 28
 
     func body(content: Content) -> some View {
         content
@@ -60,50 +63,66 @@ private struct PullActionsModifier: ViewModifier {
                 }
             }
             .gesture(TopPullGesture(isReached: reached, onChange: changed, onEnd: ended))
-            .overlay(alignment: .top) { picker }
+            .overlay { picker }
     }
 
     // MARK: Picker
 
+    /// The ✕ sits above the thumb, kept far enough from the edges for the arc.
+    private var center: CGPoint {
+        let anchor = armed ? armPoint : finger
+        let margin = radius + large / 2 + 6
+        let x = viewWidth > 2 * margin ? min(max(anchor.x, margin), viewWidth - margin) : anchor.x
+        return CGPoint(x: x, y: anchor.y - lift)
+    }
+
+    private func angle(_ index: Int) -> Double {
+        let step = 180.0 / Double(max(actions.count, 1))
+        return (180 - (Double(index) + 0.5) * step) * .pi / 180
+    }
+
     private var picker: some View {
         let progress = min(pull / threshold, 1)
-        return VStack(spacing: 8) {
-            GlassEffectContainer(spacing: 24) {
-                HStack(spacing: pitch - large) {
-                    if armed {
-                        ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
-                            // One rendering at the large size, scaled down when not
-                            // picked: icon and glass shrink/grow together and animate
-                            // smoothly (a font-size change would jump).
-                            Image(systemName: action.systemImage)
-                                .font(.system(size: 22, weight: .semibold))
-                                .frame(width: large, height: large)
-                                .glassEffect(.regular, in: .circle)
-                                .glassEffectID(action.id, in: glass)
-                                .scaleEffect(index == selected ? 1 : small / large)
-                        }
-                    } else {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 20, weight: .semibold))
-                            .frame(width: small, height: small)
-                            .glassEffect(.regular, in: .circle)
-                            .glassEffectID(actions.indices.contains(actions.count / 2) ? actions[actions.count / 2].id : "more", in: glass)
-                            .scaleEffect(0.6 + 0.4 * progress)
+        let c = center
+        return GlassEffectContainer(spacing: 30) {
+            ZStack {
+                if armed {
+                    ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
+                        let picked = selected == index
+                        circle(action.systemImage, size: picked ? large : small, picked: picked)
+                            .glassEffectID(action.id, in: glass)
+                            .position(x: c.x + radius * cos(angle(index)), y: c.y - radius * sin(angle(index)))
                     }
+                    circle("xmark", size: selected == nil ? large : small, picked: selected == nil)
+                        .glassEffectID("close", in: glass)
+                        .position(c)
+                    Text(selected.map { actions[$0].title } ?? "Close")
+                        .font(.footnote.weight(.semibold))
+                        .position(x: c.x, y: c.y - radius - large / 2 - 18)
+                } else {
+                    circle("ellipsis", size: small, picked: false)
+                        .glassEffectID("close", in: glass)
+                        .scaleEffect(0.6 + 0.4 * progress)
+                        .position(c)
                 }
             }
-            if armed, actions.indices.contains(selected) {
-                Text(actions[selected].title)
-                    .font(.footnote.weight(.semibold))
-                    .transition(.opacity)
-            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .foregroundStyle(.white)
-        // Circles' bottom (plus label) sits ~30pt above the thumb.
-        .padding(.top, max(8, fingerY - large - 60))
         .opacity(pull > 4 ? Double(min(1, progress * 1.5)) : 0)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewWidth = $0 }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// A glass circle whose glass follows its frame (so it stays centered on
+    /// the icon while growing); only the glyph scales.
+    private func circle(_ symbol: String, size: CGFloat, picked: Bool) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 20, weight: .semibold))
+            .scaleEffect(picked ? 1.15 : 1)
+            .frame(width: size, height: size)
+            .glassEffect(.regular, in: .circle)
     }
 
     // MARK: Gesture
@@ -123,21 +142,28 @@ private struct PullActionsModifier: ViewModifier {
             return
         }
         pull = max(0, translation.y)
-        fingerY = location.y
+        finger = location
         if !armed, pull >= threshold {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            selected = index(at: location.x, width: width)
-            armX = location.x
-            armIndex = selected
+            armPoint = location
+            selected = nil
             withAnimation(.spring(duration: 0.35, bounce: 0.3)) { armed = true }
         } else if armed {
-            let step = pitch / 2
-            let new = min(actions.count - 1, max(0, armIndex + Int(((location.x - armX) / step).rounded())))
+            let new = pick(for: location)
             if new != selected {
                 UISelectionFeedbackGenerator().selectionChanged()
                 withAnimation(.spring(duration: 0.25, bounce: 0.3)) { selected = new }
             }
         }
+    }
+
+    /// The action the thumb points at from where the picker opened (nil = ✕).
+    private func pick(for location: CGPoint) -> Int? {
+        let dx = location.x - armPoint.x, dy = location.y - armPoint.y
+        guard actions.count > 0, hypot(dx, dy) > deadZone else { return nil }
+        let degrees = min(180, max(0, atan2(-dy, dx) * 180 / .pi))
+        let step = 180 / Double(actions.count)
+        return min(actions.count - 1, max(0, Int((180 - degrees) / step)))
     }
 
     /// Lowering that puts the view's quarter line under the finger.
@@ -167,7 +193,7 @@ private struct PullActionsModifier: ViewModifier {
         case .toolbar:
             break
         }
-        if armed, actions.indices.contains(selected) { actions[selected].perform() }
+        if armed, let selected, actions.indices.contains(selected) { actions[selected].perform() }
         withAnimation(.spring(duration: 0.3)) {
             armed = false
             pull = 0
@@ -176,14 +202,6 @@ private struct PullActionsModifier: ViewModifier {
 
     private func raise() {
         withAnimation(.spring(duration: 0.35, bounce: 0.1)) { drop = 0; reached = false }
-    }
-
-    /// The circle under the finger: circles sit centered on screen at `pitch`.
-    private func index(at x: CGFloat, width: CGFloat) -> Int {
-        let n = actions.count
-        guard n > 0 else { return 0 }
-        let raw = (x - width / 2) / pitch + CGFloat(n - 1) / 2
-        return min(n - 1, max(0, Int(raw.rounded())))
     }
 }
 
