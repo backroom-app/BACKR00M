@@ -14,10 +14,10 @@ extension View {
     ///
     /// - Picker: drag in from the right edge (upper two thirds). A ••• glass
     ///   circle follows the thumb in; past `threshold` (haptic) it splits into
-    ///   one circle per action, fanned in a semicircle left of where the drag
-    ///   started. Point the thumb at a circle to pick it (it grows, color
-    ///   unchanged; a tick per change) and release to run it. Bringing the
-    ///   thumb back to where it started picks nothing: release closes.
+    ///   an ✕ plus one circle per action, fanned over a 135° arc left of
+    ///   where the drag started. Point the thumb at a circle to pick it (it
+    ///   grows, color unchanged; a tick per change) and release to run it.
+    ///   Bringing the thumb back to where it started picks ✕: release closes.
     /// - Reachability: at the top of the scroll, a downward swipe starting in
     ///   the middle third lowers the content so the view's quarter line sits
     ///   at the release point; tap the freed area or swipe up to raise it. A
@@ -48,9 +48,11 @@ private struct PullActionsModifier: ViewModifier {
 
     /// Inward drag that splits the circle and arms the picker.
     private let threshold: CGFloat = 40
-    private let small: CGFloat = 40
-    private let large: CGFloat = 50
-    private let radius: CGFloat = 90
+    private let small: CGFloat = 52
+    private let large: CGFloat = 62
+    private let radius: CGFloat = 120
+    /// The actions span this arc, centered on pointing straight left.
+    private let span: Double = 135
     /// Within this distance of the start, nothing is picked.
     private let deadZone: CGFloat = 30
 
@@ -80,10 +82,13 @@ private struct PullActionsModifier: ViewModifier {
         return CGPoint(x: origin.x, y: y)
     }
 
-    /// Action angles, top to bottom across the left half (90°…270°).
+    /// Where the arc starts (top) — 180° is straight left.
+    private var startDegrees: Double { 180 - span / 2 }
+
+    /// Action angles, top to bottom across `span`.
     private func angle(_ index: Int) -> Double {
-        let step = 180.0 / Double(max(actions.count, 1))
-        return (90 + (Double(index) + 0.5) * step) * .pi / 180
+        let step = span / Double(max(actions.count, 1))
+        return (startDegrees + (Double(index) + 0.5) * step) * .pi / 180
     }
 
     private var picker: some View {
@@ -98,15 +103,20 @@ private struct PullActionsModifier: ViewModifier {
                             .glassEffectID(action.id, in: glass)
                             .position(x: c.x + radius * cos(angle(index)), y: c.y - radius * sin(angle(index)))
                     }
+                    // ✕ at the arc's center (nudged in off the edge): picked
+                        // while the thumb stays near where the drag started.
+                    circle("xmark", size: selected == nil ? large : small, picked: selected == nil)
+                        .glassEffectID("more", in: glass)
+                        .position(x: c.x - large / 2 - 6, y: c.y)
                     if let selected {
                         Text(actions[selected].title)
                             .font(.footnote.weight(.semibold))
                             .fixedSize()
-                            .position(x: c.x - radius - large, y: c.y)
+                            .position(x: c.x - radius - large * 1.2, y: c.y)
                     }
                 } else {
                     circle("ellipsis", size: small, picked: false)
-                        .glassEffectID("more", in: glass)
+                        .glassEffectID("more", in: glass) // morphs into the ✕
                         .scaleEffect(0.6 + 0.4 * progress)
                         .position(finger)
                 }
@@ -157,9 +167,9 @@ private struct PullActionsModifier: ViewModifier {
         guard !actions.isEmpty, hypot(dx, dy) > deadZone else { return nil }
         var degrees = atan2(-dy, dx) * 180 / .pi
         if degrees < 0 { degrees += 360 }
-        degrees = min(270, max(90, degrees))
-        let step = 180 / Double(actions.count)
-        return min(actions.count - 1, max(0, Int((degrees - 90) / step)))
+        degrees = min(startDegrees + span, max(startDegrees, degrees))
+        let step = span / Double(actions.count)
+        return min(actions.count - 1, max(0, Int((degrees - startDegrees) / step)))
     }
 
     /// Lowering that puts the view's quarter line under the finger.
