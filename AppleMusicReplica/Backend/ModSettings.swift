@@ -18,7 +18,6 @@ final class ModSettings: ObservableObject {
         static let pinAnimatedArtwork = "AMRModPinAnimatedArtwork"
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
         static let hideToolbarBackground = "AMRHideToolbarBackground"
-        static let connectedSearchTab = "AMRConnectedSearchTab"
         static let accentColor = "AMRAccentColor"
         static let waveformScrubber = "AMRModWaveformScrubber"
         static let downloadLatestVersion = "AMRModDownloadLatestVersion"
@@ -71,16 +70,6 @@ final class ModSettings: ObservableObject {
     /// usesToolbarBackgroundSetting().
     @Published var hideToolbarBackground: Bool {
         didSet { defaults.set(hideToolbarBackground, forKey: Key.hideToolbarBackground) }
-    }
-    /// `Tab(role: .search)` draws Search as its OWN detached button instead of
-    /// a tab in the bar — the iOS 26 "separate search tab". On = that; Off =
-    /// the plain in-bar tab (the iOS 27 look, and the default).
-    @Published var connectedSearchTab: Bool {
-        didSet {
-            guard oldValue != connectedSearchTab else { return }
-            defaults.set(connectedSearchTab, forKey: Key.connectedSearchTab)
-            relaunchForTabRoleChange()
-        }
     }
     /// The app's accent (button tints, markers, library icons). Replaces the
     /// old red/blue "Hide iOS 27 redesign" switch (owner, Nov 9 2026); red by
@@ -145,27 +134,6 @@ final class ModSettings: ObservableObject {
     /// Same unset-vs-off problem, same seeded-default-ON treatment.
     private static let plainContextMenusSeeded = "AMRModPlainContextMenusSeeded"
 
-    /// Quit, so the next launch builds the tab bar the way the setting asks.
-    /// Used ONLY where the OS gives no live alternative: `Tab(role:)` is fixed
-    /// when the TabView is built, and SwiftUI will not rebuild it for us.
-    ///
-    /// `exit(0)`, not `fatalError`/`abort`: a controlled termination drops the
-    /// user back to Springboard cleanly — no crash report, no "reopen" dialog.
-    /// The app didn't crash, it quit on purpose. (The toggle's own value is
-    /// written to UserDefaults first, so the next launch is already correct.)
-    private func relaunchForTabRoleChange() {
-        NSLog("[AMR] relaunching for a setting that cannot be applied live")
-        // Force the just-written value to disk before terminating. `exit(0)`
-        // does not run UserDefaults' own flush, so the write could be lost and
-        // the setting would appear to snap back to its old value on relaunch
-        // (reported as "turning it off turns it on").
-        defaults.synchronize()
-        // Let the Settings sheet finish dismissing first, so the flash isn't
-        // mid-animation.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            exit(0)
-        }
-    }
     /// "Title — Artist" for the Settings row.
     var pinnedArtworkLabel: String? {
         guard let track = pinnedArtworkTrack else { return nil }
@@ -206,8 +174,7 @@ final class ModSettings: ObservableObject {
         // The merged-tab-bar setting is gone (owner, Nov 9 2026: Apple Music has 5
         // tabs, we have 4, and it never worked properly). Always the standard
         // layout; a value saved by older builds is cleared.
-        connectedSearchTab = false
-        defaults.removeObject(forKey: Key.connectedSearchTab)
+        defaults.removeObject(forKey: "AMRConnectedSearchTab")
         // Default OFF: the basic blue look. `object(forKey:)` tells unset
         // apart from off (`bool(forKey:)` cannot).
         accentColor = Self.storedAccent()
