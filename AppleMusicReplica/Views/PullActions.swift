@@ -52,7 +52,11 @@ private struct PullActionsModifier: ViewModifier {
     /// Space between the panel's edge and its rows = the 9pt the music bar
     /// leaves around its artwork (48pt bar, 30pt art). Concentric corners.
     private let inset: CGFloat = 9
-    @Namespace private var glass
+    /// The panel draws this far above the rows' hit bands, so it sits above
+    /// the thumb instead of under it.
+    private let lift: CGFloat = 40
+    /// Last picked row, so the lens fades out in place instead of jumping.
+    @State private var lastSelected = 0
     /// Free column between the panel and the screen edge for the thumb.
     private let thumbColumn: CGFloat = 64
 
@@ -94,22 +98,23 @@ private struct PullActionsModifier: ViewModifier {
                     .font(.body.weight(.medium))
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, minHeight: rowHeight, alignment: .leading)
-                    .background {
-                        if selected == index {
-                            Capsule()
-                                .fill(.clear)
-                                .glassEffect(.regular.interactive(), in: .capsule)
-                                .glassEffectID("selection", in: glass)
-                        }
-                    }
                 }
+            }
+            // One glass capsule that slides to the picked row (tab-bar lens).
+            .background(alignment: .top) {
+                Capsule()
+                    .fill(.clear)
+                    .frame(height: rowHeight)
+                    .glassEffect(.regular.interactive(), in: .capsule)
+                    .offset(y: CGFloat(selected ?? lastSelected) * rowHeight)
+                    .opacity(selected == nil ? 0 : 1)
             }
             .padding(inset)
             .fixedSize()
             .glassEffect(.regular, in: .rect(cornerRadius: rowHeight / 2 + inset, style: .continuous))
         }
         .foregroundStyle(.white)
-        .padding(.top, panelTop - inset)
+        .padding(.top, panelTop - inset - lift)
         .padding(.trailing, thumbColumn)
         .scaleEffect(armed ? 1 : 0.85, anchor: .trailing)
         .opacity(armed ? 1 : 0)
@@ -132,7 +137,8 @@ private struct PullActionsModifier: ViewModifier {
         let new = pick(for: location)
         if new != selected {
             UISelectionFeedbackGenerator().selectionChanged()
-            withAnimation(.spring(duration: 0.2)) { selected = new }
+            if let new { lastSelected = new }
+            withAnimation(.spring(duration: 0.3, bounce: 0.2)) { selected = new }
         }
     }
 
