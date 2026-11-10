@@ -8,8 +8,13 @@ hooks used to measure all of this. Paths are under `AppleMusicReplica/`.
 
 - `AppleMusicReplicaApp.swift` is `@main`. It shows `ContentView` (or
   `MenuLabView` under `-AMR-menu-lab`).
-- `ContentView.swift` is the root `TabView` (Home, Radio, Library, Search) and
-  owns the LNPopup presentation of the mini bar and Now Playing.
+- `ContentView.swift` is the root `TabView` (Home, Stats, Library, Create,
+  Search) and owns the LNPopup presentation of the mini bar and Now Playing.
+  The bar's own pieces (buttons, docking watch, progress feed) are in
+  `Views/PopupBar.swift`.
+- `LaunchHooks.swift` holds the hands-off test hooks that need the tab, the
+  player or the popup (`docs/DEBUG-HOOKS.md` is their index). ContentView
+  calls it once, last, from its launch `.task`.
 - `Backend/MusicBackend.swift` is the composition root: it builds the shared
   `PlaybackCoordinator` and wires its hooks (`streamResolver`, started-hook) to
   the resolver, modules, lyrics and scrobbling.
@@ -18,6 +23,78 @@ hooks used to measure all of this. Paths are under `AppleMusicReplica/`.
   Everything under `Views/` is on screen.
 - Most services are `@MainActor` singletons (`X.shared`). Work that must not
   block the main thread is `nonisolated static` (see the remap index below).
+
+## Where the screens live
+
+One screen (or one shared piece) per file. `Views/`:
+
+| File | What |
+|---|---|
+| `HomeExploreView.swift` | Home tab: the ArtistGrid artist grid. |
+| `ArtistCatalogView.swift` | One artist's tracker page and its era download confirmation. Also pushed from the queue. |
+| `RadioView.swift` | Stats tab (`RadioView` is its historical name) with its chrome/swipe state objects, page swipe and page dots. |
+| `LibraryView.swift` | Library tab: `LibraryChromeState`, `LibraryView`, `LibraryRow` and the row editor. |
+| `LibraryListsView.swift`, `PlaylistsView.swift`, `FavoritesView.swift` | Library drill-downs. |
+| `SearchView.swift` | Search tab. |
+| `LocalAlbumView.swift` | Library album page (feeds the traced `AlbumDetailView`), `AlbumDownloadIcon`, `meanDownloadProgress`. |
+| `ArtworkView.swift` | `ArtworkView` (every cover) and `ArtworkLoader` (bar image bake, placeholder). |
+| `TagEditorPopoverView.swift`, `AlbumMergerView.swift`, `TrackInfoPopoverView.swift` | Editors and info presented from album pages and menus. |
+| `QueueListView.swift` | Now Playing's queue/history overlay. |
+| `LyricsPane.swift` | The lyrics pane in that overlay, the meaning and offset popovers, the attach-lyrics sheet. |
+| `ShareKit.swift`, `NativeDotsMenu.swift`, `MenuHealth.swift` | Shared UIKit helpers: share sheet from menu actions, the three-dot menu button, context-menu repair after a popup transition. |
+| `Settings/BackendSettingsView.swift` | The Settings sheet. |
+| `Settings/ArchiveView.swift`, `TrimManagerView.swift`, `ArtworkManagerView.swift`, `DirectoryListingView.swift`, `RoadmapView.swift` | Screens Settings pushes. |
+| `Settings/DebugEraStaging.swift` | TEMP DEBUG era staging (an extension of the Settings view). Delete the file, its Section and its two `@State` flags together. |
+
+Rules that used to live on views and are now plain types under `Backend/`
+(the first three have tests in `AppleMusicReplicaTests/`):
+
+- `Backend/Tracker/TrackerRules.swift`: how a tracker row is read (recording
+  and quality filters, title/artist/year/cover). Shared by the artist page and
+  the era staging.
+- `Backend/Local/AlbumMergeSuggestions.swift`: which library albums look like
+  one album split in two. Shared by Settings and the merger.
+- `Backend/Search/RecentSearches.swift`: the recent-search list rules.
+- `Backend/Modules/ModuleSearchFanout.swift`: `ModuleRegistry.searchSections`,
+  the concurrent per-module search with its 12 s timeout.
+
+## State: who owns what
+
+- Services own app state and are `@MainActor` singletons. Views observe them
+  with `@ObservedObject private var x = X.shared` and call their methods;
+  nothing is injected through the environment. The player is always
+  `MusicBackend.shared.player`.
+- `ContentView` owns the selected tab, the search text and focus, whether the
+  popup is open, and the latch that keeps Now Playing mounted.
+- A screen owns its own presentation state (`@State` booleans and items for
+  its sheets, popovers and alerts).
+- Toolbar fades use small shared objects (`LibraryChromeState`,
+  `StatsChromeState`, `StatsSwipeState`) instead of `@State` on the screen, so
+  only the toolbar items re-render. `PlaybackClock` and
+  `PopupBarMinimizationWatch` exist for the same reason: observe the fast
+  thing in the smallest view that needs it.
+- The two persisted UI lists are `@AppStorage` in the view that uses them
+  (`amr.libraryRowOrder.v1` in LibraryView, `amr.recentSearches.v1` in
+  SearchView); owner switches are in `Backend/ModSettings.swift`.
+
+## Presentation
+
+- No central router. Each screen declares its own `.sheet` / `.popover` /
+  `.alert` next to the state that drives it. The only app-level cover is
+  ContentView's `fullScreenCover(item: $autoAlbum)`, used by the autoalbum
+  launch hook.
+- Settings is the same `BackendSettingsView` sheet, presented separately by
+  Home, Stats and Library from their toolbar ellipsis.
+- "Add to Playlist" is the same pattern on every screen:
+  `@State pendingAdd: PendingPlaylistAdd?` plus
+  `.sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }`. When a
+  menu action triggers it, set it one main-queue turn later (see the note on
+  `PendingPlaylistAdd` in `Views/PlaylistsView.swift`).
+- Shared alert pairs are view modifiers (`albumDeleteAlerts` in
+  `Views/AlbumActionMenu.swift`).
+- Tabs are `AppTab` in `ContentView.swift`. Apart from a tap, the tab is
+  only set by the Create sign-in callback (`onOpenURL`) and, at launch, by
+  `LaunchHooks.tab`.
 
 ## Playback
 
@@ -151,6 +228,10 @@ screen; `Vitrine/` is the ported fullscreen now-playing engine.
 - `project.yml` is the source of truth for the Xcode project. After adding or
   removing a file run `xcodegen generate` and commit the `project.pbxproj`
   change with it.
+- One screen or one shared piece per file, named for its main type. A screen
+  Settings pushes goes in `Views/Settings/`. Logic that does not need a view
+  (parsing, filtering, list rules) goes under `Backend/` as a plain type, not
+  as statics on the view.
 - Debug-only code goes behind `#if DEBUG`; timing lines go through
   `amrTimingLog`, launch milestones through `LaunchProbe.mark`.
 - Owner-facing switches live in `Backend/ModSettings.swift`.

@@ -94,4 +94,11 @@ final class AlbumGroupingTests: XCTestCase {
         let albums = MediaLibrary.group(intoAlbums: tracks)
         XCTAssertEqual(albums.count, 2)
     }
+
+    /// Merge suggestions key: version noise in brackets must not split one
+    /// album into several suggestion buckets.
+    func testMergeSuggestionKeyStripsVersionNoise() {
+        XCTAssertEqual(AlbumMergeSuggestions.foldAlbumTitle("Rodeo [V2] (Deluxe)"), "rodeo")
+        XCTAssertEqual(AlbumMergeSuggestions.foldAlbumTitle("16*29"), "1629")
+    }
 }
