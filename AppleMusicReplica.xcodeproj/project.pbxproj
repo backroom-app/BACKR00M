@@ -64,7 +64,6 @@
 		806CD4F7D267165921A9F3DD /* LyricsParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CEDAA49E619EB4F23B8E1C4 /* LyricsParsingTests.swift */; };
 		8161626D6ECB745010755C89 /* BackdropBlurMask.zlib in Resources */ = {isa = PBXBuildFile; fileRef = A3B98E92EB9749A46ECDE954 /* BackdropBlurMask.zlib */; };
 		8561C70F85DF71BED62912F6 /* MusicBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = B27AE2766C3E263F2FAE6549 /* MusicBackend.swift */; };
-		85DA3006697D1164232BD89C /* PlaybackState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F370ED91FFF8BF1EC652B9FC /* PlaybackState.swift */; };
 		88F60B038F57D1D43BAE89EF /* ArtworkCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B7E1BB6BB7BAEE62159DF6 /* ArtworkCache.swift */; };
 		8B0245443A9F101EBE542888 /* SilenceTrimmer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 776EF00B24932CD80C1C27F0 /* SilenceTrimmer.swift */; };
 		8B9DF4A97B883D761D9FD652 /* ModuleRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5649ADCD79C392A44393B26 /* ModuleRegistry.swift */; };
@@ -270,7 +269,6 @@
 		F05CCDFEAA9166CE5C6D551A /* PlaybackClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackClock.swift; sourceTree = "<group>"; };
 		F0A796FA2519CD68C758F796 /* NetworkPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkPath.swift; sourceTree = "<group>"; };
 		F18537BD4A7DE9DCD68EFB8D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		F370ED91FFF8BF1EC652B9FC /* PlaybackState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackState.swift; sourceTree = "<group>"; };
 		F634F36C44EBD4A99BA6A99A /* DebugSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugSnapshot.swift; sourceTree = "<group>"; };
 		F6B797722A14DE0ADB1AF25F /* NativeBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeBackdrop.swift; sourceTree = "<group>"; };
 		F8F5D7F78AE8A6C7074625AA /* LastFMTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMTests.swift; sourceTree = "<group>"; };
@@ -451,7 +449,6 @@
 				2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */,
 				7D1CC65F9E8C57E0486B97AA /* ImpressionistPalette.swift */,
 				1782376483DE12700D2D6044 /* Models.swift */,
-				F370ED91FFF8BF1EC652B9FC /* PlaybackState.swift */,
 				7FCD240335D6E06DD0682DC0 /* Theme.swift */,
 				00658150E60BA55889E79FC6 /* Backend */,
 				99DB3F4C740E28985BD7DEBA /* Resources */,
@@ -778,7 +775,6 @@
 				C20FEDC5BA491EA7616E9F1D /* PlaybackMenuContent.swift in Sources */,
 				C2A8041C90FED37AA55D9C2C /* PlaybackResolver.swift in Sources */,
 				B4C2D1F64ADB971982123F21 /* PlaybackSessionStore.swift in Sources */,
-				85DA3006697D1164232BD89C /* PlaybackState.swift in Sources */,
 				39FB0845885CC4C42F40A615 /* PlaylistStore.swift in Sources */,
 				3FB8D001216B8278121556AA /* PlaylistsView.swift in Sources */,
 				1D51EA3C13A1DE8C80EE012D /* PopupTransition.swift in Sources */,

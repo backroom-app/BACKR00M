@@ -437,16 +437,6 @@ struct LibraryView: View {
 
 // MARK: - Home / stats.fm (RadioView hosts the in-app stats.fm Listening Stats dashboard)
 
-struct HomeView: View {
-    var body: some View {
-        NavigationStack {
-            Color.black.ignoresSafeArea()
-                .navigationTitle("Home")
-                .usesToolbarBackgroundSetting(hideScrollBlur: true)
-        }
-    }
-}
-
 /// Stats toolbar fade state — same pattern as `LibraryChromeState`: a shared
 /// object only the toolbar observes (a parent @State doesn't reliably reach
 /// toolbar content, which is why the fade never ran).
