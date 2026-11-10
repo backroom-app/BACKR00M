@@ -491,6 +491,9 @@ private struct StatsTitleItem: View {
         // enters from the edge (under the toolbar glass), not mid-screen.
         let travel = swipe.pageWidth - originX
         let x = swipe.progress * travel
+        // The edge fades show only while swiping: at rest the left one dimmed the
+        // title's first letters (owner). Full width, ramping in over 10% of a swipe.
+        let edge = Color.black.opacity(1 - min(1, Double(abs(swipe.progress)) * 10))
         ZStack(alignment: .leading) {
             titleText(title)
                 // Onboarding: points at the page title (on the page body it covered the bars).
@@ -505,10 +508,10 @@ private struct StatsTitleItem: View {
         // in screen space so text never hard-cuts at the item's bounds.
         .mask(alignment: .leading) {
             HStack(spacing: 0) {
-                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                LinearGradient(colors: [edge, .black], startPoint: .leading, endPoint: .trailing)
                     .frame(width: Self.edgeFade)
                 Color.black
-                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                LinearGradient(colors: [.black, edge], startPoint: .leading, endPoint: .trailing)
                     .frame(width: Self.edgeFade)
             }
             .frame(width: swipe.pageWidth)
