@@ -169,6 +169,15 @@ final class SearchService: ObservableObject {
     // MARK: - Search
 
     /// Run a search. Cancels any in-flight one (typing is a stream of these).
+    @MainActor private final class AppleRankedBox { var done = false }
+
+    private static func appleRanked(_ query: String) async -> (AppleSearchRanking.Order, [MediaItem]) {
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let order = await AppleSearchRanking.shared.order(for: query)
+        NSLog("[AMR][timing] search apple order alone %dms", Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))
+        return (order, await AppleStoreLookup.shared.rows(for: order.appleIDs))
+    }
+
     func search(_ rawQuery: String, limit: Int = 25) {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         searchTask?.cancel()
@@ -212,50 +221,67 @@ final class SearchService: ObservableObject {
             // have real budgets (iTunes allows roughly 20 requests/minute).
             // Cancellation from the next keystroke ends this sleep, so only
             // the last query in a burst actually hits the network.
-            try? await Task.sleep(nanoseconds: 300_000_000)
+            try? await Task.sleep(nanoseconds: 200_000_000)
             guard !Task.isCancelled else { return }
 
             // The ordering authority is fetched alongside the catalog rather
             // than before it, so ranking never delays the results themselves.
             // It supplies no rows — only the order they appear in.
-            async let appleOrder = AppleSearchRanking.shared.order(for: query)
+            // Apple's order AND the lookup of its ranked rows run as one chain,
+            // started now: the lookup used to wait for the provider search as
+            // well, which put ~0.5-1s of serial wait before the first paint.
+            let appleBox = AppleRankedBox()
+            let appleTask = Task { () -> (AppleSearchRanking.Order, [MediaItem]) in
+                let result = await Self.appleRanked(query)
+                appleBox.done = true
+                return result
+            }
             async let spotifyOrder = SpotifyClient.shared.ranking(for: query, limit: limit)
             // Suggestions are the terms printed above the results, so they are
             // fetched alongside everything else and replaced when they land —
             // never awaited before the results, which must not wait on them.
             async let appleSuggestions = AppleSearchSuggestions.shared.suggestions(for: query)
 
+            let t0 = CFAbsoluteTimeGetCurrent()
+            func lap(_ step: String) { NSLog("[AMR][timing] search %@ at %dms", step, Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)) }
             let outcomes = await self.fanOut(query: query, limit: limit)
+            lap("providers")
             guard !Task.isCancelled else { return }
 
-            // Apple's ranking is awaited here rather than later so its ids can
-            // start resolving rows while the album search is still in flight;
-            // the lookup then costs no wall-clock time of its own.
-            let apple = await appleOrder
-            async let rankedRows = AppleStoreLookup.shared.rows(
-                for: apple.appleIDs,
-                // Every id Apple's *search* API already returned is a row we
-                // already have, byte for byte — both surfaces map through the
-                // same `ITunesProvider.item`. Only the ids search missed are
-                // worth a request, and when nothing is missing, none is made.
-                excluding: Set((outcomes.first { $0.id == .itunes }?.hits ?? [])
-                    .compactMap(\.appleStoreID))
-            )
-
+            // Apple's order is a page scrape (1-2s measured) and usually lands after
+            // the songs (0.8-1.4s). Give it 0.25s; if it is still out, paint the
+            // songs now and reorder when it lands (owner: search results faster).
+            // Polled, not raced: awaiting a Task's value can't be cancelled, so a
+            // task-group race waited for the scrape anyway (measured).
+            for _ in 0..<5 where !appleBox.done { try? await Task.sleep(nanoseconds: 50_000_000) }
+            if !appleBox.done, !Task.isCancelled {
+                var quick: [SearchProviderID: [MediaItem]] = [:]
+                for outcome in outcomes { if let hits = outcome.hits, !hits.isEmpty { quick[outcome.id] = hits } }
+                if !quick.isEmpty {
+                    // Not stored: the cache keeps only the fully ranked round.
+                    let built = Self.buildSections(from: quick, query: query,
+                                                   ranking: self.cache.peek(query)?.ranking ?? AppleSearchRanking.Order())
+                    self.sections = built.sections
+                    self.alternateSources = built.alternates
+                    self.rows = Self.buildRows(ranked: [], songs: built.songs, albums: self.albums)
+                    lap("early paint")
+                }
+            }
+            let (apple, rankedAll) = await withTaskCancellationHandler {
+                await appleTask.value
+            } onCancel: { appleTask.cancel() }
+            lap("appleOrder")
+            // Every id Apple's *search* API already returned is a row we already
+            // have, byte for byte (same `ITunesProvider.item` mapping): drop those.
+            let known = Set((outcomes.first { $0.id == .itunes }?.hits ?? []).compactMap(\.appleStoreID))
             async let albumResults = self.albumFanOut(query: query, limit: limit)
-            // Rows are painted BEFORE the albums land. The album search is the
-            // slowest pass in the chain (up to 8s, by design, per provider),
-            // and every row it can contribute is an album row that Apple's
-            // ranked list — or the songs that arrive first — already covers.
-            // Holding the whole result set behind it is what made search feel
-            // like it "takes forever to load". Structured (async let) so a
-            // superseded keystroke cancels the fan-out with the search task
-            // instead of leaving 2-3 provider requests running per character.
-            let ranked = await rankedRows
+            let ranked = rankedAll.filter { !known.contains($0.appleStoreID ?? "") }
+            lap("rankedRows")
 
             // Spotify wins when it is configured, because setting it up was a
             // deliberate act; otherwise Apple's own app ordering leads.
             let spotify = await spotifyOrder
+            lap("spotify")
             var ranking = apple
             if !spotify.isEmpty {
                 // Apple's ids still ride along: they are what the rows are
@@ -309,6 +335,7 @@ final class SearchService: ObservableObject {
             let order = ranking.isEmpty ? (self.cache.peek(query)?.ranking ?? ranking) : ranking
 
             let rankedList = await AppleSearchRanking.shared.list(for: query)
+            lap("rankedList")
             // Cancelled during the ranked-list fetch: the newer query owns the
             // screen — never publish over it.
             guard !Task.isCancelled else { return }
@@ -648,7 +675,7 @@ final class SearchService: ObservableObject {
 
         let merged = CatalogMerge.merge(combined, query: query)
         let contributing = order.filter { !(results[$0]?.isEmpty ?? true) }
-        let songs = rank(merged.rows, query: query, ranking: ranking)
+        let songs = demoteVariants(rank(merged.rows, query: query, ranking: ranking))
 
         let section = Section(
             id: "catalog",
@@ -657,6 +684,28 @@ final class SearchService: ObservableObject {
             hits: songs
         )
         return ([section], merged.alternates, songs)
+    }
+
+    /// A "(Mixed)" / remix / sped-up / live cut goes below its plain twin when the
+    /// plain one is in the results too: the top row is what a tap plays, and it
+    /// was a DJ-mix version for several hits (owner: "it's playing remixes").
+    static func demoteVariants(_ songs: [MediaItem]) -> [MediaItem] {
+        let plain = Set(songs.filter { !isVariant($0) }.map(variantKey))
+        let demote = { (s: MediaItem) in isVariant(s) && plain.contains(variantKey(s)) }
+        return songs.filter { !demote($0) } + songs.filter(demote)
+    }
+
+    /// Title without bracketed parts or a " - …" suffix, plus the artist.
+    static func variantKey(_ song: MediaItem) -> String {
+        var t = song.title.lowercased()
+        t = t.replacingOccurrences(of: #"\s*[\(\[][^\)\]]*[\)\]]"#, with: "", options: .regularExpression)
+        if let dash = t.range(of: " - ") { t = String(t[..<dash.lowerBound]) }
+        return t.trimmingCharacters(in: .whitespaces) + "|" + song.artistName.lowercased()
+    }
+
+    static func isVariant(_ song: MediaItem) -> Bool {
+        song.title.range(of: #"(?i)[\(\[\-][^\)\]]*\b(mixed|remix|sped up|slowed|live|instrumental|acapella|a cappella|edit)\b"#,
+                         options: .regularExpression) != nil
     }
 
     /// Assemble the one list.
@@ -697,8 +746,13 @@ final class SearchService: ObservableObject {
         for item in ranked {
             switch item.kind {
             case "song":
-                guard let song = songsByStore[item.id] ?? songsByKey[item.key],
-                      usedSongs.insert(song.id).inserted else { continue }
+                guard var song = songsByStore[item.id] ?? songsByKey[item.key] else { continue }
+                // Apple's slot names a mixed/remix cut while the plain song is in
+                // our rows: the slot gets the plain one (owner: remixes played).
+                if isVariant(song), let twin = songs.first(where: {
+                    !isVariant($0) && variantKey($0) == variantKey(song) && !usedSongs.contains($0.id)
+                }) { song = twin }
+                guard usedSongs.insert(song.id).inserted else { continue }
                 rows.append(.song(song))
             case "album":
                 guard let album = albumsByID[item.id] ?? albumsByKey[item.key],
