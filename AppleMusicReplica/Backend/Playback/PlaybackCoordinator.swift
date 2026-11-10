@@ -402,8 +402,7 @@ final class PlaybackCoordinator: ObservableObject {
         let tapAt = CFAbsoluteTimeGetCurrent()
         let url = try await playbackURL(for: track)
         amrCoverLog("SKIP url ready local=\(url.isFileURL)")
-        NSLog("[AMR][timing] \"%@\" url in %dms (local=%d)", track.title,
-              Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000), url.isFileURL ? 1 : 0)
+        amrTimingLog("\"\(track.title)\" url in \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms (local=\(url.isFileURL ? 1 : 0))")
         guard myGen == playGeneration else { return }
         // Crossfade ON + switching tracks mid-playback: overlap instead of
         // cutting (auto handoffs use the tick-driven 5s window; manual skips
@@ -413,8 +412,7 @@ final class PlaybackCoordinator: ObservableObject {
         cancelOverlap()
         try await startEngine(for: track, url: url, startAt: startAt)
         amrCoverLog("SKIP engine started")
-        NSLog("[AMR][timing] \"%@\" engine started at %dms", track.title,
-              Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))
+        amrTimingLog("\"\(track.title)\" engine started at \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms")
         timingTapAt = tapAt
         guard myGen == playGeneration else { return }
         ensureShuffleNext()
@@ -1636,12 +1634,11 @@ final class PlaybackCoordinator: ObservableObject {
         if playing != isPlaying { isPlaying = playing }
         // Tap -> audible, logged once per play (timing the search-result delay).
         if let tapAt = timingTapAt, player.timeControlStatus != .playing {
-            NSLog("[AMR][timing] tick %dms waiting: %@", Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000),
-                  player.reasonForWaitingToPlay?.rawValue ?? "paused")
+            amrTimingLog("tick \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms waiting: \(player.reasonForWaitingToPlay?.rawValue ?? "paused")")
         }
         if let tapAt = timingTapAt, player.timeControlStatus == .playing {
             timingTapAt = nil
-            NSLog("[AMR][timing] audible at %dms", Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))
+            amrTimingLog("audible at \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms")
         }
 
         // Reflect hardware volume-button changes into the Now Playing bar
