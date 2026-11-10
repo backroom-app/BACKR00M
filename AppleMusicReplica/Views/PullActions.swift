@@ -54,7 +54,8 @@ private struct PullActionsModifier: ViewModifier {
     private let inset: CGFloat = 9
     /// The panel draws this far above the rows' hit bands, so it sits above
     /// the thumb instead of under it.
-    private let lift: CGFloat = 40
+    /// Half a row: the picked row's bottom edge sits at the thumb.
+    private var lift: CGFloat { rowHeight / 2 }
     /// Last picked row, so the lens fades out in place instead of jumping.
     @State private var lastSelected = 0
     /// Free column between the panel and the screen edge for the thumb.
