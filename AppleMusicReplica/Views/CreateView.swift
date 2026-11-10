@@ -45,9 +45,10 @@ private struct CreateSignInView: View {
             ScreenVignette()
             // 7 between the two pills; 14 (twice that) above them.
             VStack(spacing: 7) {
-                Text("Create").font(.largeTitle.bold())
+                Text("Create").font(.headline)
                 Text("Upload your own tracks and play them anywhere.")
-                    .foregroundStyle(.secondary)
+                    .font(.body)
+                    .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .padding(.bottom, 7)
                 // Apple's own button (HIG). Sign-in itself waits for the paid
@@ -63,7 +64,7 @@ private struct CreateSignInView: View {
                 }
                 Button { signingIn.toggle() } label: {
                     (Text(signingIn ? "Don't have an account? " : "Already have an account? ")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.white)
                      + Text(signingIn ? "Sign Up" : "Sign In").bold()
                         .foregroundStyle(ModSettings.storedAccent()))
                         .font(.footnote)
@@ -177,7 +178,7 @@ private struct CodeSheet: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("Enter Code").font(.title3.bold())
+            Text("Enter Code").font(.headline)
             Text("Sent to \(email)").font(.subheadline).foregroundStyle(.secondary)
             ZStack {
                 TextField("", text: $code)
