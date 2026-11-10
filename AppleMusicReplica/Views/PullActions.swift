@@ -157,6 +157,7 @@ private struct PullActionsModifier: ViewModifier {
     private func ended(_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) {
         switch zone {
         case .edge:
+            TouchLog.log("edge menu END armed=\(armed) selected=\(selected.map(String.init) ?? "none")")
             if armed, let selected, actions.indices.contains(selected) { actions[selected].perform() }
             withAnimation(.spring(duration: 0.25)) {
                 armed = false
@@ -250,7 +251,11 @@ private struct EdgePickerGesture: UIGestureRecognizerRepresentable {
                abs(start.y - bounds.height / 2) < bounds.height / 16,
                v.x < 0, -v.x > abs(v.y) {
                 zone = .edge
+                TouchLog.log("edge menu BEGIN start=(\(Int(start.x)),\(Int(start.y))) v=(\(Int(v.x)),\(Int(v.y)))")
                 return true
+            }
+            if start.x > bounds.width - 60 {
+                TouchLog.log("edge menu REJECT start=(\(Int(start.x)),\(Int(start.y))) v=(\(Int(v.x)),\(Int(v.y))) bounds=\(Int(bounds.width))x\(Int(bounds.height))")
             }
             if isReached {
                 guard v.y < 0, -v.y > abs(v.x) else { return false }

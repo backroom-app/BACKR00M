@@ -1,0 +1,126 @@
+import Combine
+import SwiftUI
+import UIKit
+
+/// Taps that land while a navigation pop is still animating never reach the
+/// screen underneath: during the zoom-back the tapped tile isn't in the view
+/// hierarchy yet (measured: window touch-downs at 8.1–8.7s, pop finished at
+/// 8.86s, no tile tap). This relay watches the window, notices a tap made
+/// during a pop, and replays its point once the pop lands, so a grid can open
+/// the tile that was tapped (see `reopensTilesTappedDuringPop`).
+@MainActor
+final class TransitionTapRelay {
+    static let shared = TransitionTapRelay()
+    /// Window-coordinate points of taps made during a pop that then completed.
+    let replays = PassthroughSubject<CGPoint, Never>()
+
+    /// Install once at the app root: `.background(TransitionTapRelay.Installer())`.
+    struct Installer: UIViewRepresentable {
+        func makeUIView(context: Context) -> UIView { HostView() }
+        func updateUIView(_ uiView: UIView, context: Context) {}
+    }
+
+    private final class HostView: UIView {
+        private let watcher = TapWatcher()
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard let window, window.gestureRecognizers?.contains(watcher) != true else { return }
+            window.addGestureRecognizer(watcher)
+        }
+    }
+
+    /// Observes touches without ever recognizing or blocking anything.
+    private final class TapWatcher: UIGestureRecognizer {
+        private var start: (point: CGPoint, time: TimeInterval)?
+
+        init() {
+            super.init(target: nil, action: nil)
+            cancelsTouchesInView = false
+            delaysTouchesBegan = false
+            delaysTouchesEnded = false
+        }
+
+        override func canPrevent(_ other: UIGestureRecognizer) -> Bool { false }
+        override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            guard touches.count == 1, let t = touches.first, let w = view else { state = .failed; return }
+            start = (t.location(in: w), t.timestamp)
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+            defer { state = .failed }
+            guard let start, let t = touches.first, let window = view as? UIWindow else { return }
+            let end = t.location(in: window)
+            guard t.timestamp - start.time < 0.4, hypot(end.x - start.point.x, end.y - start.point.y) < 12 else { return }
+            for nav in Self.navigationControllers(in: window.rootViewController) {
+                guard let coordinator = nav.transitionCoordinator,
+                      let from = coordinator.viewController(forKey: .from) else { continue }
+                coordinator.animate(alongsideTransition: nil) { context in
+                    // Popped (not cancelled, not a push): replay the tap.
+                    guard !context.isCancelled, !nav.viewControllers.contains(from) else { return }
+                    DispatchQueue.main.async { TransitionTapRelay.shared.replays.send(end) }
+                }
+                TouchLog.log("tap during pop queued at (\(Int(end.x)), \(Int(end.y)))")
+                return
+            }
+        }
+
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { state = .failed }
+
+        override func reset() { start = nil }
+
+        private static func navigationControllers(in vc: UIViewController?) -> [UINavigationController] {
+            guard let vc else { return [] }
+            var out: [UINavigationController] = []
+            if let nav = vc as? UINavigationController { out.append(nav) }
+            for child in vc.children { out += navigationControllers(in: child) }
+            out += navigationControllers(in: vc.presentedViewController)
+            return out
+        }
+    }
+}
+
+/// Tile frames (window coordinates) for one grid. A plain reference so frame
+/// updates while scrolling never re-render the grid.
+final class TileFrames {
+    var frames: [AnyHashable: CGRect] = [:]
+}
+
+extension View {
+    /// Records this tile's on-screen frame for `reopensTilesTappedDuringPop`.
+    func tileFrame(_ id: AnyHashable, in frames: TileFrames) -> some View {
+        onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frames.frames[id] = $0 }
+    }
+
+    /// When a pop lands after a tap that hit one of this grid's tiles, push
+    /// that tile's destination (only while this grid is the visible screen).
+    func reopensTilesTappedDuringPop<Item: Identifiable, Destination: View>(
+        _ items: [Item], frames: TileFrames,
+        @ViewBuilder destination: @escaping (Item) -> Destination
+    ) -> some View {
+        modifier(ReopenTappedTile(items: items, frames: frames, destination: destination))
+    }
+}
+
+private struct ReopenTappedTile<Item: Identifiable, Destination: View>: ViewModifier {
+    let items: [Item]
+    let frames: TileFrames
+    let destination: (Item) -> Destination
+    @State private var visible = false
+    @State private var reopen: Item?
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { visible = true }
+            .onDisappear { visible = false }
+            .onReceive(TransitionTapRelay.shared.replays) { point in
+                guard visible else { return }
+                reopen = items.first { frames.frames[AnyHashable($0.id)]?.contains(point) == true }
+            }
+            .navigationDestination(isPresented: Binding(get: { reopen != nil },
+                                                        set: { if !$0 { reopen = nil } })) {
+                if let reopen { destination(reopen) }
+            }
+    }
+}
