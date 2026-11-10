@@ -137,6 +137,7 @@
 		F38564B4C2C640D2F8B87210 /* SpotifyClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1C541E81A46DE14F416A6CB /* SpotifyClient.swift */; };
 		FA2826DBB660CAA94323CDF1 /* DebugEraStaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B5C882F6B4A340325CF4A6A /* DebugEraStaging.swift */; };
 		FCC319110307E763CC194D19 /* ArrowPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81C253B34E74966A81A19D5 /* ArrowPopover.swift */; };
+		FF9E45F733C19C02849C26E4 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CF00E95B84910E2FA259A24 /* SearchView.swift */; };
 		FFDA789B90FA7DAF802BC219 /* AlbumFactsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D36031C6FD217C28121B44 /* AlbumFactsStore.swift */; };
 /* End PBXBuildFile section */
 
@@ -233,6 +234,7 @@
 		68C92445140F8D3B0D0B6E8F /* SearchLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchLogicTests.swift; sourceTree = "<group>"; };
 		6942B3AC8483C058B20018B8 /* ArchiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveView.swift; sourceTree = "<group>"; };
 		697536BF3583418BAE0A85BF /* VitrineMotionStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineMotionStore.m; sourceTree = "<group>"; };
+		6CF00E95B84910E2FA259A24 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		6D7CFA43F08463AF924D1DF8 /* BackdropShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = BackdropShaders.metal; sourceTree = "<group>"; };
 		6DE673672D89568B1A55D9CA /* ArtworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkView.swift; sourceTree = "<group>"; };
 		6E9F398D3CB43A24622F9E14 /* AppleSeeAllViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSeeAllViews.swift; sourceTree = "<group>"; };
@@ -404,6 +406,7 @@
 				36F256FB228E6DF0E8BF38C0 /* PlaylistsView.swift */,
 				B4DC5E6B09B23D70936D51B5 /* PopupTransition.swift */,
 				C4136F99E5E10286DB18DD39 /* QueueListView.swift */,
+				6CF00E95B84910E2FA259A24 /* SearchView.swift */,
 				1E1889D74AFCB2B7BDEB70D2 /* TagEditorPopoverView.swift */,
 				17B1C1EB27CF857EDB50F506 /* Tips.swift */,
 				1DE8587E3225908E2B324033 /* ToolbarChrome.swift */,
@@ -868,6 +871,7 @@
 				AF1AF95FF0C91A345D4411A2 /* ScrobbleService.swift in Sources */,
 				1AD09EA41E3473B7A365BF9D /* SearchProvider.swift in Sources */,
 				525363407182DDBD9084E7D5 /* SearchService.swift in Sources */,
+				FF9E45F733C19C02849C26E4 /* SearchView.swift in Sources */,
 				8B0245443A9F101EBE542888 /* SilenceTrimmer.swift in Sources */,
 				F38564B4C2C640D2F8B87210 /* SpotifyClient.swift in Sources */,
 				A757C6A0AFE42465F83E52DA /* SpotifySettings.swift in Sources */,
