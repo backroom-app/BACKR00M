@@ -114,4 +114,20 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(LibraryRow.order(from: "bogus,songs,songs,favorites"),
                        [.songs, .favorites, .playlists, .artists, .albums])
     }
+
+    // MARK: RecentSearches
+
+    func testRememberingMovesATermToTheFrontIgnoringCase() {
+        XCTAssertEqual(RecentSearches.remembering(" Nights ", in: "rodeo\nnights"), "Nights\nrodeo")
+        XCTAssertEqual(RecentSearches.remembering("rodeo", in: ""), "rodeo")
+    }
+
+    func testRememberingSkipsShortTermsAndKeepsFifty() {
+        XCTAssertNil(RecentSearches.remembering(" a ", in: "rodeo"))
+        let full = (1...50).map { "term \($0)" }.joined(separator: "\n")
+        let updated = RecentSearches.remembering("new", in: full)
+        XCTAssertEqual(updated.map(RecentSearches.list(from:))?.count, 50)
+        XCTAssertEqual(updated.map(RecentSearches.list(from:))?.first, "new")
+        XCTAssertEqual(updated.map(RecentSearches.list(from:))?.last, "term 49")
+    }
 }

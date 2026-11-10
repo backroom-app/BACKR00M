@@ -1,0 +1,200 @@
+import PhotosUI
+import SwiftUI
+
+// MARK: - Artwork manager (pushed, not inline)
+
+/// Album artwork choices, out of the main Settings screen. Reloads on
+/// open, so covers changed or deleted elsewhere show current state — and
+/// a cover file that's gone on disk reads as gone here (no art = the
+/// album falls back to its next cover everywhere).
+struct ArtworkManagerView: View {
+    @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
+    /// Every expanded album stays expanded — several dropdowns open at
+    /// once, each toggling independently.
+    @State private var expandedArtworkAlbums: Set<String> = []
+
+    var body: some View {
+        Group {
+            if artworkAlbums.isEmpty {
+                ContentUnavailableView("No artwork choices", systemImage: "photo.on.rectangle.angled",
+                    description: Text("Albums with more than one cover show up here."))
+            } else {
+                List {
+                    ForEach(artworkAlbums) { album in
+                        VStack(alignment: .leading, spacing: 0) {
+                            Button {
+                                withAnimation {
+                                    if expandedArtworkAlbums.contains(album.key) {
+                                        expandedArtworkAlbums.remove(album.key)
+                                    } else {
+                                        expandedArtworkAlbums.insert(album.key)
+                                    }
+                                }
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(album.title)
+                                            .foregroundStyle(.white)
+                                            .lineLimit(1)
+                                        Text(artworkSubtitle(album))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer(minLength: 4)
+                                    Image(systemName: "chevron.down")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                        .rotationEffect(.degrees(expandedArtworkAlbums.contains(album.key) ? 180 : 0))
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            if expandedArtworkAlbums.contains(album.key) {
+                                AlbumArtworkEditor(
+                                    albumKey: album.key,
+                                    album: album,
+                                    onChanged: { reloadArtworkOptions() }
+                                )
+                                .padding(.top, 10)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Album artwork")
+        .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
+        .task { reloadArtworkOptions() }
+    }
+
+    private func artworkSubtitle(_ album: ArtworkStore.AlbumArtworkOptions) -> String {
+        let covers = album.discs.reduce(0) { $0 + $1.options.count }
+        let live = album.discs.reduce(0) { $0 + $1.options.filter { $0.fileURL != nil }.count }
+        let discLabel = album.discs.count == 1 ? "disc" : "discs"
+        let gone = covers - live
+        var s = "\(covers) cover\(covers == 1 ? "" : "s") across \(album.discs.count) \(discLabel)"
+        if gone > 0 { s += " (\(gone) missing)" }
+        return s
+    }
+
+    private func reloadArtworkOptions() {
+        artworkAlbums = ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
+    }
+}
+
+// MARK: - Per-album artwork picker (Settings)
+
+/// Pick which disc's cover an album shows and assign the covers its discs
+/// use. Unassigned discs keep the cover most of their songs carry (set at
+/// scan time). Every change re-points the affected disc's rows and refreshes
+/// the library, so the grid/header/Now Playing update immediately.
+/// The inline per-album cover editor (expanded inside the artwork
+/// section — no pushed view). Same pickers the old sheet had: display
+/// disc + per-disc cover grids. Everything applies instantly.
+private struct AlbumArtworkEditor: View {
+    private let albumKey: String
+    @State private var album: ArtworkStore.AlbumArtworkOptions
+    @ObservedObject private var library = MediaLibrary.shared
+    var onChanged: () -> Void = {}
+
+    init(albumKey: String, album: ArtworkStore.AlbumArtworkOptions,
+         onChanged: @escaping () -> Void = {}) {
+        self.albumKey = albumKey
+        _album = State(initialValue: album)
+        self.onChanged = onChanged
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if album.discs.count > 1 {
+                Picker("Show in album view", selection: Binding(
+                    get: { album.albumViewDisc },
+                    set: { disc in
+                        ArtworkStore.setAlbumViewDisc(albumKey: albumKey, disc: disc)
+                        refresh()
+                    }
+                )) {
+                    ForEach(album.discs, id: \.disc) { disc in
+                        Text("Disc \(disc.disc)").tag(disc.disc)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+
+            ForEach(album.discs.filter { $0.options.count > 1 }, id: \.disc) { disc in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Disc \(disc.disc)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    coverChoices(for: disc)
+                    if disc.assignedContentID != nil {
+                        Button {
+                            apply(contentID: nil, disc: disc.disc)
+                        } label: {
+                            Label("Use automatic (most common)", systemImage: "wand.and.stars")
+                        }
+                        .font(.footnote)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func coverChoices(for disc: ArtworkStore.DiscArtworkOptions) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
+            ForEach(disc.options) { option in
+                let selected = option.contentID == disc.currentContentID
+                Button {
+                    apply(contentID: option.contentID, disc: disc.disc)
+                } label: {
+                    VStack(spacing: 6) {
+                        ZStack(alignment: .topTrailing) {
+                            ArtworkView(url: option.fileURL, size: 100)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                            RoundedRectangle(cornerRadius: 8)
+                                .strokeBorder(selected ? ModSettings.shared.accentColor : Color.clear, lineWidth: 3)
+                                .frame(width: 100, height: 100)
+                            if selected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 20))
+                                    .foregroundStyle(ModSettings.shared.accentColor)
+                                    .background(Circle().fill(.black.opacity(0.65)))
+                                    .padding(4)
+                            }
+                        }
+                        Text("\(option.rows) \(option.rows == 1 ? "song" : "songs")")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .listRowBackground(Color.clear)
+    }
+
+    private func apply(contentID: String?, disc: Int) {
+        Task { @MainActor in
+            ArtworkStore.chooseDiscArtwork(albumKey: albumKey, disc: disc, contentID: contentID)
+            await library.refresh()
+            reload()
+        }
+    }
+
+    private func refresh() {
+        Task { @MainActor in
+            await library.refresh()
+            reload()
+            onChanged()
+        }
+    }
+
+    private func reload() {
+        if let fresh = ArtworkStore.artworkChoicesModel().first(where: { $0.key == albumKey }) {
+            album = fresh
+        }
+    }
+}
