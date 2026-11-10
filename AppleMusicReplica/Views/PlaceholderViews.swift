@@ -2664,8 +2664,7 @@ private struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
 
 
 /// Which Stats page is showing: Liquid Glass dots resting just above the music
-/// bar (owner). They dissolve when the bar collapses into the tab bar, so the
-/// page gets the room back.
+/// bar (owner), following it down into the tab bar and back up.
 private struct StatsPageDots: View {
     let count: Int
     let index: Int
@@ -2687,10 +2686,8 @@ private struct StatsPageDots: View {
             .padding(.vertical, 8)
             .glassEffect(.regular, in: .capsule)
             .position(x: geo.size.width / 2, y: anchorY)
-            .opacity(bar.minimized ? 0 : 1)
-            .blur(radius: bar.minimized ? 6 : 0)
-            .scaleEffect(bar.minimized ? 0.9 : 1)
-            .animation(.easeOut(duration: 0.25), value: bar.minimized)
+            // Always visible; rides down and up with the bar (owner).
+            .animation(.smooth(duration: 0.35), value: anchorY)
             .animation(.snappy(duration: 0.2), value: index)
         }
         .ignoresSafeArea()
