@@ -71,8 +71,10 @@ private struct CreateSignInView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 6)
             }
-            .frame(maxWidth: 360)
-            .padding(.horizontal, 24)
+            .padding(24)
+            .glassEffect(.regular, in: .rect(cornerRadius: 32, style: .continuous))
+            .frame(maxWidth: 380)
+            .padding(.horizontal, 16)
         }
         .sheet(isPresented: $showCode) {
             CodeSheet(email: email, busy: busy, error: error,
@@ -249,7 +251,8 @@ private struct SolidGlassButtonStyle<S: Shape>: PrimitiveButtonStyle {
 /// (private `_displayCornerRadius`, so it matches every iPhone's screen).
 private struct ScreenVignette: View {
     private let radius = (UIScreen.main.value(forKey: "_displayCornerRadius") as? CGFloat) ?? 47
-    private let inset: CGFloat = 30  // > 2 × blur, so the very edge stays 100% black
+    // Inset == blur: ~100% black exactly at the edge, clear ~24pt in, no solid band.
+    private let inset: CGFloat = 12
     private let blur: CGFloat = 12
 
     var body: some View {
