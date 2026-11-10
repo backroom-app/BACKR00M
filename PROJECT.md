@@ -60,7 +60,6 @@ this.
 | `ContentView.swift` | 493 | The root `TabView`: Home, Radio, Library, Search, with `.tabBarMinimizeBehavior(.onScrollDown)`. Owns the **tab-bar setting** (`Tab(role: .search)` vs a plain tab), the LNPopupUI presentation of the mini bar + Now Playing, and `snapshotTab` (a launch-argument hook that opens straight onto a tab). |
 | `Models.swift` | 160 | The original traced value types: `Song`, `Album`, `AlbumSection` (+ `Album` helpers). Older than `MediaItem`; still used by the traced screens. |
 | `Theme.swift` | 53 | `Palette`, `Color(hex:)`, and small `View` conveniences. The app is dark-mode only. |
-| `PlaybackState.swift` | 10 | Tiny `ObservableObject` holding playback state for views that must not observe the whole coordinator. |
 | `BackdropBlurMask.swift` | 174 | Blur-mask geometry used by the backdrop pipeline. |
 | `BackdropLUT.swift` | 1180 | The decoded backdrop model: `BackdropBlob` and `BackdropLUT` — the colour lookup table and gaussian-blob description reproduced from Apple's own render. |
 | `ImpressionistPalette.swift` | 790 | Colour extraction from artwork (`ImpressionistPalette`, `ImpressionistColorCount`) — feeds tinted backgrounds and the animated artwork. |
@@ -196,10 +195,6 @@ this.
 | `PanacheDirect.swift` | 189 | Loads **Apple's own** `Panache.metallib` and renders it unmodified through a 688-byte uniform block (`PanacheField`, `PanacheUniformBuffer`). The golden rule: run Apple's bytes, never transcribe them. |
 | `BackdropEngine.swift` | 2744 | The animated backdrop: `BackdropRenderer` (MTKViewDelegate), `BackdropTextureStore`, `AppleBackdropView`, and `BackdropTuning` / `BackdropTimingFunction`. |
 | `BackdropShaders.metal` | 693 | The Metal shaders for that engine. |
-| `OwnSheet/SheetState.swift` | 59 | Observable state for the app's own sheet presentation. |
-| `OwnSheet/SheetContainer.swift` | 131 | The sheet chrome. |
-| `OwnSheet/GlassLayout.swift` | 74 | `GlassBox`, `GlassLayout`, `MorphNamespaceKey` — the shared glass geometry. |
-| `OwnSheet/MiniBarView.swift` | 84 | The floating mini bar. |
 
 ### `Views/Vitrine/`
 
