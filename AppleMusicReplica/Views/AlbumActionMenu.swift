@@ -161,7 +161,9 @@ struct RowDownloadRing: View {
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: 12.67, height: 12.67)
-        .frame(width: 32, height: 32)
+        // Same slot as the downloaded disc (12.5 wide): the old 32pt cell centred the
+        // ring ~10pt left of where the disc lands (owner).
+        .frame(width: 12.5, height: 32)
         .accessibilityLabel("Downloading for offline")
     }
 }
