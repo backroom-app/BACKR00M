@@ -14,7 +14,7 @@ Things to do outside the current focus. Tick them off as they land.
 - [x] **Stats (main tab): drop the "Song" label.** It only shows songs, so the label is redundant.
 - [x] **Stats: Liquid Glass page dots.** Show which swipe page you're on. They sit above the music bar and dissolve when the bar collapses, to show more content.
 
-- [ ] **Home: the spacing above "All Artists"** doesn't match the spacing above Library's "Recently Added" heading.
+- [x] **Home: the spacing above "All Artists"** doesn't match the spacing above Library's "Recently Added" heading.
 - [x] **Home: "Links work" on every artist.** Now only "Links partial" shows, when something is wrong.
 - [ ] **BIG: Home takes forever to load.** Profile it and make it fast.
 
@@ -26,7 +26,7 @@ Things to do outside the current focus. Tick them off as they land.
 
 - [ ] **Now Playing ⋯ menu looks wrong while the queue or lyrics are open.**
 
-- [ ] **Album row download ring sits too far left.** The progress ring should sit exactly where the downloaded indicator sits.
+- [x] **Album row download ring sits too far left.** The progress ring should sit exactly where the downloaded indicator sits.
 
 ## Code review fixes (ultrareview)
 
