@@ -157,7 +157,9 @@ struct HomeExploreView: View {
         loading = true
         failure = nil
         do {
+            LaunchProbe.mark("home load start")
             artists = try await ArtistGridAPI.shared.fetchArtists()
+            LaunchProbe.mark("home artists (\(artists.count))")
         } catch {
             // Task cancellation (navigate away / reload) is normal — never
             // surface it as a failure. Only real network errors set failure.
