@@ -1482,6 +1482,34 @@ private struct LyricsPane: View {
         .accessibilityLabel("Adjust lyric timing offset")
     }
 
+    private func meaningIndices(_ lyrics: Lyrics) -> [Int] {
+        lyrics.lines.indices.filter { lyrics.lines[$0].meaning != nil }
+    }
+
+    private func openMeaning(at index: Int) {
+        guard let lyrics, lyrics.lines.indices.contains(index),
+              let meaning = lyrics.lines[index].meaning else { return }
+        LyricMeaningTip().invalidate(reason: .actionPerformed)
+        selectedMeaning = OpenMeaning(lineIndex: index, text: meaning)
+    }
+
+    /// Previous/next annotated line: the popover moves to that line.
+    private func stepMeaning(from index: Int, by delta: Int) {
+        guard let lyrics else { return }
+        let all = meaningIndices(lyrics)
+        guard let at = all.firstIndex(of: index), all.indices.contains(at + delta) else { return }
+        selectedMeaning = nil
+        let next = all[at + delta]
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { openMeaning(at: next) }
+    }
+
+    private var geniusSearchURL: URL? {
+        guard let track else { return nil }
+        var c = URLComponents(string: "https://genius.com/search")
+        c?.queryItems = [URLQueryItem(name: "q", value: "\(track.title) \(track.artistName)")]
+        return c?.url
+    }
+
     @ViewBuilder
     private var content: some View {
         if let lyrics, !lyrics.lines.isEmpty {
@@ -1493,23 +1521,6 @@ private struct LyricsPane: View {
                             lyricLine(line, index: index, isActive: index == activeIndex)
                                 .popoverTip(index == firstMeaning ? LyricMeaningTip() : nil, arrowEdge: .top)
                                 .id(index)
-                            // The annotation bubble renders INLINE, right under
-                            // its line, rather than as an overlay pinned over
-                            // the pane: an overlay would have to map the tapped
-                            // row's scrolled position into pane space, fight the
-                            // auto-recenter scroll below, and get clipped by the
-                            // fade mask. Inline content just flows — a card
-                            // taller than the 272pt viewport simply scrolls.
-                            if let selected = selectedMeaning, selected.lineIndex == index {
-                                MeaningBubble(text: selected.text) {
-                                    withAnimation(.easeInOut(duration: 0.18)) {
-                                        selectedMeaning = nil
-                                    }
-                                }
-                                .padding(.top, 2)
-                                .padding(.bottom, 8)
-                                .transition(.opacity)
-                            }
                         }
                     }
                     .padding(.top, 18.7)
@@ -1592,18 +1603,9 @@ private struct LyricsPane: View {
         // undiscoverable next to these .plain buttons and duplicates the tap.)
         // Tapping the open line again closes its bubble. Unsynced text stays
         // inert unless it carries a meaning.
-        Button {
-            if let meaning = line.meaning {
-                LyricMeaningTip().invalidate(reason: .actionPerformed)
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    selectedMeaning = selectedMeaning?.lineIndex == index
-                        ? nil
-                        : OpenMeaning(lineIndex: index, text: meaning)
-                }
-            } else if let time = line.time {
-                onSeek(time)
-            }
-        } label: {
+        // Tap seeks (every synced line, annotated or not); HOLD an underlined
+        // line for its Genius meaning in a glass popover (owner).
+        Group {
             // Background/accent vocals (a line that is entirely parenthesized
             // like "(808 Mafia)" or bracketed like "[hook]") sit on their
             // own line, right-aligned — Apple's own backing-vocal treatment.
@@ -1636,10 +1638,24 @@ private struct LyricsPane: View {
             .padding(.vertical, 2)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .disabled(line.time == nil && line.meaning == nil)
+        .onTapGesture { if let time = line.time { onSeek(time) } }
+        .onLongPressGesture(minimumDuration: 0.35) { openMeaning(at: index) }
+        .popover(isPresented: Binding(
+            get: { selectedMeaning?.lineIndex == index },
+            set: { if !$0, selectedMeaning?.lineIndex == index { selectedMeaning = nil } }
+        )) {
+            if let lyrics, let meaning = line.meaning {
+                MeaningPopover(meaning: meaning,
+                               position: meaningIndices(lyrics).firstIndex(of: index).map { $0 + 1 } ?? 1,
+                               count: meaningIndices(lyrics).count,
+                               geniusURL: geniusSearchURL,
+                               step: { stepMeaning(from: index, by: $0) })
+                    .presentationCompactAdaptation(.popover)
+            }
+        }
         .animation(.easeInOut(duration: 0.22), value: isActive)
-        .accessibilityHint(line.meaning == nil ? "" : "Shows what this line means")
+        .accessibilityAddTraits(line.time != nil ? .isButton : [])
+        .accessibilityAction(named: "Show meaning") { openMeaning(at: index) }
     }
 
     /// The line as styled text: word-synced fill-in plus the Genius dotted
@@ -1782,34 +1798,58 @@ private struct LyricsPane: View {
 /// lyrics and can never be clipped by the fixed viewport or the fade mask. The
 /// full annotation text is kept — a long one just makes the card taller inside
 /// the pane's scroll, rather than needing a scroller inside the scroller.
-private struct MeaningBubble: View {
-    let text: String
-    let onClose: () -> Void
+/// A lyric's Genius meaning: glass popover, height fits the text, Open in Genius,
+/// and previous/next when the song has more annotated lines (owner).
+private struct MeaningPopover: View {
+    let meaning: String
+    let position: Int
+    let count: Int
+    let geniusURL: URL?
+    let step: (Int) -> Void
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            // Attribution: the text is Genius's, and the tag quietly explains
-            // where the underlines came from.
-            Text("Genius")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.45))
-            HStack(alignment: .top, spacing: 10) {
-                Text(text)
-                    .font(.system(size: 13))
-                    .foregroundStyle(.white.opacity(0.9))
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Genius")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if count > 1 {
+                    Button { step(-1) } label: { Image(systemName: "chevron.left") }
+                        .disabled(position <= 1)
+                    Text("\(position) of \(count)")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                    Button { step(1) } label: { Image(systemName: "chevron.right") }
+                        .disabled(position >= count)
+                }
+            }
+            .buttonStyle(.plain)
+            .font(.system(size: 14, weight: .semibold))
+            ScrollView {
+                Text(meaning)
+                    .font(.system(size: 15))
                     .lineSpacing(3)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button(action: onClose) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 15))
-                        .foregroundStyle(.white.opacity(0.55))
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: 320)
+            .fixedSize(horizontal: false, vertical: true)
+            if let geniusURL {
+                Button { openURL(geniusURL) } label: {
+                    Label("Open in Genius", systemImage: "arrow.up.right.square")
+                        .font(.system(size: 15, weight: .semibold))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Close annotation")
+                .foregroundStyle(ModSettings.storedAccent())
             }
         }
-        .padding(12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .padding(16)
+        .frame(width: 300)
+        .fixedSize(horizontal: false, vertical: true)
+        .presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
     }
 }
 
