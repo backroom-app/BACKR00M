@@ -366,8 +366,10 @@ final class ModuleRegistry: ObservableObject {
         // The user's pick wins; the module's declared default otherwise.
         let quality = ModuleEngine.settingValue(moduleID: moduleID, key: "quality")
             ?? info?.settings.first { $0.key == "quality" }?.defaultValue
+        let t0 = CFAbsoluteTimeGetCurrent()
         let result = try await engine.streamURL(moduleID: moduleID, trackID: trackID,
                                                 quality: quality)
+        NSLog("[AMR][timing] module streamURL %dms", Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))
         if let bitrate = result.bitrate {
             os_log(.info, "[Stream] %{public}@ %{public}@ → %d bps (%{public}@)",
                    moduleID, trackID, bitrate, result.declaredQuality ?? "-")
@@ -393,11 +395,21 @@ final class ModuleRegistry: ObservableObject {
                               moduleID: String,
                               trackID: String,
                               quality: String?) async -> URL {
-        if await StreamAssetLoader.servesWholeFile(stream) { return stream }
-        if let download = try? await engine.downloadURL(moduleID: moduleID,
-                                                       trackID: trackID,
-                                                       quality: quality),
-           await StreamAssetLoader.servesWholeFile(download) {
+        // The fallback is fetched AT THE SAME TIME as the stream is checked: on
+        // YouTube the check fails nearly every time, and doing them one after the
+        // other cost ~1s per search play (measured).
+        let fallback = Task { @MainActor [engine] () -> URL? in
+            guard let download = try? await engine.downloadURL(moduleID: moduleID,
+                                                                trackID: trackID,
+                                                                quality: quality),
+                  await StreamAssetLoader.servesWholeFile(download) else { return nil }
+            return download
+        }
+        if await StreamAssetLoader.servesWholeFile(stream) {
+            fallback.cancel()
+            return stream
+        }
+        if let download = await fallback.value {
             os_log(.info, "[Stream] %{public}@ capped by the CDN — falling back to the module's whole-file URL",
                    trackID)
             return download

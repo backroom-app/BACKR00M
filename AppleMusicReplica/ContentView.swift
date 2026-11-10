@@ -437,6 +437,7 @@ struct ContentView: View {
                 try? await Task.sleep(nanoseconds: 3_000_000_000) // modules warm up
                 for query in list.split(separator: "|").map(String.init) {
                     let t0 = CFAbsoluteTimeGetCurrent()
+                    let before = await MainActor.run { SearchService.shared.rows.first?.id }
                     await MainActor.run { SearchService.shared.search(query) }
                     var songs: [MediaItem] = []
                     for _ in 0..<100 {
@@ -444,7 +445,8 @@ struct ContentView: View {
                         songs = await MainActor.run {
                             SearchService.shared.rows.compactMap { if case .song(let s) = $0 { return s }; return nil }
                         }
-                        if !songs.isEmpty { break }
+                        let head = await MainActor.run { SearchService.shared.rows.first?.id }
+                        if !songs.isEmpty, head != before { break }
                     }
                     NSLog("[AMR-SEARCHTEST] \"%@\" results in %dms (%d songs)", query,
                           Int((CFAbsoluteTimeGetCurrent() - t0) * 1000), songs.count)
