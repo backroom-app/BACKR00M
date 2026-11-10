@@ -67,6 +67,7 @@
 		7F4E98DFA98AC64D8A6E1C28 /* PlaceholderViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7120507193140FE6A837247 /* PlaceholderViews.swift */; };
 		806CD4F7D267165921A9F3DD /* LyricsParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CEDAA49E619EB4F23B8E1C4 /* LyricsParsingTests.swift */; };
 		8161626D6ECB745010755C89 /* BackdropBlurMask.zlib in Resources */ = {isa = PBXBuildFile; fileRef = A3B98E92EB9749A46ECDE954 /* BackdropBlurMask.zlib */; };
+		84D3358883AECB5B717C3DE5 /* AlbumMergerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E580413BF98A9CFACBC67B6F /* AlbumMergerView.swift */; };
 		8561C70F85DF71BED62912F6 /* MusicBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = B27AE2766C3E263F2FAE6549 /* MusicBackend.swift */; };
 		88F60B038F57D1D43BAE89EF /* ArtworkCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B7E1BB6BB7BAEE62159DF6 /* ArtworkCache.swift */; };
 		8B0245443A9F101EBE542888 /* SilenceTrimmer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 776EF00B24932CD80C1C27F0 /* SilenceTrimmer.swift */; };
@@ -276,6 +277,7 @@
 		DA7B01EC10E766F52237702F /* PlaybackSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSessionStore.swift; sourceTree = "<group>"; };
 		DE4D37EDF7AE533E657107EE /* CatalogMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogMerge.swift; sourceTree = "<group>"; };
 		E1C541E81A46DE14F416A6CB /* SpotifyClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyClient.swift; sourceTree = "<group>"; };
+		E580413BF98A9CFACBC67B6F /* AlbumMergerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumMergerView.swift; sourceTree = "<group>"; };
 		E5A97E04C22534C6403A0206 /* BakeSelfTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BakeSelfTest.swift; sourceTree = "<group>"; };
 		E688558B60034383F92548D1 /* ScanDiffTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanDiffTests.swift; sourceTree = "<group>"; };
 		E72148BD4B8910B76FF5AB32 /* VitrineNowPlayingAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitrineNowPlayingAdapter.swift; sourceTree = "<group>"; };
@@ -348,6 +350,7 @@
 			children = (
 				9BDDD195459A1644AA3C55AA /* AlbumActionMenu.swift */,
 				07F1919D5482E7CE6670369E /* AlbumDetailView.swift */,
+				E580413BF98A9CFACBC67B6F /* AlbumMergerView.swift */,
 				3DE3FBE3F7C6709A05A7AF17 /* AlbumPresentation.swift */,
 				2D6ADC082F5983C9EA46F1ED /* AnimatedCover.swift */,
 				6E9F398D3CB43A24622F9E14 /* AppleSeeAllViews.swift */,
@@ -749,6 +752,7 @@
 				D0E004E51E8851E13F541421 /* AlbumActionMenu.swift in Sources */,
 				95B5093D506A336AF27C3CA0 /* AlbumDetailView.swift in Sources */,
 				FFDA789B90FA7DAF802BC219 /* AlbumFactsStore.swift in Sources */,
+				84D3358883AECB5B717C3DE5 /* AlbumMergerView.swift in Sources */,
 				0891588B3A6CE00A3499A5E1 /* AlbumPresentation.swift in Sources */,
 				8E149394D2B5D1A5B0D56D9D /* AlbumQuality.swift in Sources */,
 				52F82F1463F6F858B1CA0557 /* AnimatedArtworkService.swift in Sources */,
