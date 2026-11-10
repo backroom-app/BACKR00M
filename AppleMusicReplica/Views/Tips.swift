@@ -157,7 +157,10 @@ final class MiniBarFrame: ObservableObject {
     static let shared = MiniBarFrame()
     @Published private(set) var frame: CGRect = .null
     /// The bar has collapsed into the tab bar (scrolled down). Set by ContentView's watcher.
-    @Published var minimized = false
+    @Published var minimized = false {
+        // Read the new frame now, not on the next poll, so the Stats dots move with the bar.
+        didSet { if minimized != oldValue { DispatchQueue.main.async { self.update() } } }
+    }
     weak var bar: UIView? { didSet { start() } }
     private var timer: Timer?
 
