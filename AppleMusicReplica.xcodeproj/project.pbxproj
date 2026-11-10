@@ -23,6 +23,7 @@
 		1D51EA3C13A1DE8C80EE012D /* PopupTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4DC5E6B09B23D70936D51B5 /* PopupTransition.swift */; };
 		1F275E16CF6A4C28AB066092 /* AudioEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98C12C9760A4EEA4A6871933 /* AudioEnvelope.swift */; };
 		217925B4F6EE268A652D0AC7 /* BackdropEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E9775CA134FDED40DA545D5 /* BackdropEngine.swift */; };
+		220D78BC2A6A31E1A8E02BC1 /* RadioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC064BE22EA575208C62FB9B /* RadioView.swift */; };
 		25C1B57892D501B66C4E67D5 /* ToolbarChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DE8587E3225908E2B324033 /* ToolbarChrome.swift */; };
 		276C78071FDCA73A02F0D60D /* AppleStoreLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A03078CE36A231AB25FB143E /* AppleStoreLookup.swift */; };
 		2938680C0A918B8B1ADB7265 /* LyricClipRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA517CE35EF1ACB4492DDD5 /* LyricClipRenderer.swift */; };
@@ -294,6 +295,7 @@
 		D7120507193140FE6A837247 /* PlaceholderViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderViews.swift; sourceTree = "<group>"; };
 		D77A308931755F24B535D6FA /* CreateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateService.swift; sourceTree = "<group>"; };
 		DA7B01EC10E766F52237702F /* PlaybackSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSessionStore.swift; sourceTree = "<group>"; };
+		DC064BE22EA575208C62FB9B /* RadioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioView.swift; sourceTree = "<group>"; };
 		DE4D37EDF7AE533E657107EE /* CatalogMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogMerge.swift; sourceTree = "<group>"; };
 		E1C541E81A46DE14F416A6CB /* SpotifyClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyClient.swift; sourceTree = "<group>"; };
 		E580413BF98A9CFACBC67B6F /* AlbumMergerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumMergerView.swift; sourceTree = "<group>"; };
@@ -406,6 +408,7 @@
 				36F256FB228E6DF0E8BF38C0 /* PlaylistsView.swift */,
 				B4DC5E6B09B23D70936D51B5 /* PopupTransition.swift */,
 				C4136F99E5E10286DB18DD39 /* QueueListView.swift */,
+				DC064BE22EA575208C62FB9B /* RadioView.swift */,
 				6CF00E95B84910E2FA259A24 /* SearchView.swift */,
 				1E1889D74AFCB2B7BDEB70D2 /* TagEditorPopoverView.swift */,
 				17B1C1EB27CF857EDB50F506 /* Tips.swift */,
@@ -866,6 +869,7 @@
 				1D51EA3C13A1DE8C80EE012D /* PopupTransition.swift in Sources */,
 				08C536C810AE61B0F5CAB1DE /* PreloadStore.swift in Sources */,
 				B977112C1A7494A08CAFE752 /* QueueListView.swift in Sources */,
+				220D78BC2A6A31E1A8E02BC1 /* RadioView.swift in Sources */,
 				17BDE4BF7B1E0995EC2812DC /* RangedDownload.swift in Sources */,
 				6C67829CB8F200306E66876E /* RoadmapView.swift in Sources */,
 				AF1AF95FF0C91A345D4411A2 /* ScrobbleService.swift in Sources */,
