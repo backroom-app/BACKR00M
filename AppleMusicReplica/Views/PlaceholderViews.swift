@@ -1,5 +1,6 @@
 import SwiftUI
 import TipKit
+import UniformTypeIdentifiers
 
 // Rebuilt from the Library tab trace (~/Downloads/Untitled.zip, 1170x2532 px
 // @3x = 390x844 pt; pt = px / 3). System navigation bar (large title =
@@ -71,24 +72,6 @@ private struct LibraryTitleItem: View {
             // but harmless and keeps the fade correct if the value ever
             // arrives from a non-animated path.
             .animation(.easeOut(duration: fadeSeconds), value: chrome.hidden)
-    }
-}
-
-/// Trailing ellipsis. Same isolation as the title.
-private struct LibraryTrailingItem: View {
-    @ObservedObject var chrome: LibraryChromeState
-    let fadeSeconds: Double
-    let openSettings: () -> Void
-
-    var body: some View {
-        Button {
-            openSettings()
-        } label: {
-            Image(systemName: "ellipsis")
-        }
-        .circularEllipsisChrome()
-        .opacity(chrome.hidden ? 0 : 1)
-        .animation(.easeOut(duration: fadeSeconds), value: chrome.hidden)
     }
 }
 
@@ -209,20 +192,22 @@ struct LibraryView: View {
                 }
                 // Title keeps its own hidden background (unchanged).
                 .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Edit") { showRowEditor = true }
-                        .opacity(chrome.hidden ? 0 : 1)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    LibraryTrailingItem(chrome: chrome, fadeSeconds: fadeSeconds) {
-                        showSettings = true
+                // Edit / Settings moved to the pull-down actions below.
+            }
+            .pullActions([
+                PullAction(id: "edit", title: "Edit Library", systemImage: "list.bullet") { showRowEditor = true },
+                PullAction(id: "add", title: "Add Music", systemImage: "plus") { showAddMusic = true },
+                PullAction(id: "shuffle", title: "Shuffle All", systemImage: "shuffle") { shuffleAll() },
+                PullAction(id: "settings", title: "Settings", systemImage: "gearshape") { showSettings = true },
+            ])
+            .fileImporter(isPresented: $showAddMusic, allowedContentTypes: [.audio],
+                          allowsMultipleSelection: true) { result in
+                if case .success(let urls) = result {
+                    Task {
+                        await library.importFiles(at: urls)
+                        await library.refresh()
                     }
                 }
-                // The ellipsis draws its own circular glass (see
-                // ToolbarChrome.swift), so the system shared background —
-                // which is a pill — must always be off. The fade on scroll
-                // is carried by the item's own opacity above.
-                .sharedBackgroundVisibility(.hidden)
             }
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
@@ -247,6 +232,15 @@ struct LibraryView: View {
     @AppStorage("amr.libraryRowOrder.v1") private var rowOrderRaw = LibraryRow.defaultOrder
     private var rowOrder: [LibraryRow] { LibraryRow.order(from: rowOrderRaw) }
     @State private var showRowEditor = false
+    @State private var showAddMusic = false
+
+    private func shuffleAll() {
+        let player = MusicBackend.shared.player
+        let tracks = library.albums.flatMap(\.tracks)
+        guard let first = tracks.randomElement() else { return }
+        if !player.isShuffled { player.toggleShuffle() }
+        Task { try? await player.play(first, queue: tracks) }
+    }
 
     private var navRows: some View {
         VStack(spacing: 0) {
