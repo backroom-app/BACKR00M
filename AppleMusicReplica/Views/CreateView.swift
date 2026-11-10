@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -18,68 +19,13 @@ struct CreateView: View {
 private struct CreateSignInView: View {
     @ObservedObject private var service = CreateService.shared
     @State private var signingIn = false
-    @State private var showEmail = false
-    @State private var sheetSide: CGFloat = 370
-
-    var body: some View {
-        ZStack {
-            ArtMarquee().ignoresSafeArea()
-            ScreenVignette()
-            VStack(spacing: 14) {
-                Text("Create").font(.largeTitle.bold())
-                Text("Upload your own tracks and play them anywhere.")
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.bottom, 10)
-                // Apple sign-in waits for the paid developer account.
-                Button {} label: {
-                    Label(signingIn ? "Sign in with Apple" : "Sign up with Apple", systemImage: "apple.logo")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.glassProminent)
-                .tint(.white)
-                .foregroundStyle(.black)
-                Button { showEmail = true } label: {
-                    Label(signingIn ? "Sign in with Email" : "Sign up with Email", systemImage: "envelope.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.glass)
-                if let error = service.callbackError {
-                    Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
-                }
-                Button { signingIn.toggle() } label: {
-                    (Text(signingIn ? "Don't have an account? " : "Already have an account? ")
-                        .foregroundStyle(.secondary)
-                     + Text(signingIn ? "Sign Up" : "Sign In").bold()
-                        .foregroundStyle(ModSettings.storedAccent()))
-                        .font(.footnote)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 6)
-            }
-            .controlSize(.large)
-            .buttonBorderShape(.capsule)
-            .frame(maxWidth: 360)
-            .padding(.horizontal, 24)
-        }
-        .sheet(isPresented: $showEmail) {
-            EmailCodeSheet(signingIn: signingIn)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { sheetSide = $0 }
-                .presentationDetents([.height(sheetSide)])
-                .presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
-        }
-    }
-}
-
-/// Email, then the 6-digit code — for sign-up and sign-in alike.
-private struct EmailCodeSheet: View {
-    let signingIn: Bool
-    @ObservedObject private var service = CreateService.shared
-    @Environment(\.dismiss) private var dismiss
+    @State private var typingEmail = false
     @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
-    @State private var codeStep = false
+    @State private var showCode = false
+    @State private var sheetSide: CGFloat = 370
     @State private var busy = false
     @State private var error: String?
+    @FocusState private var emailFocused: Bool
 
     // shortcut: Debug sign-in is pseudo — no email is sent, any 6 digits pass,
     // and the pre-filled test account is signed into (created on first use).
@@ -95,48 +41,100 @@ private struct EmailCodeSheet: View {
     #endif
 
     var body: some View {
-        VStack(spacing: 12) {
-            if codeStep {
-                Text("We sent a code to \(email)").font(.subheadline).foregroundStyle(.secondary)
-                CodePad { verify($0) }
-                    .disabled(busy)
-                Button("Use a different email") { codeStep = false; error = nil }
-                    .font(.footnote.weight(.semibold))
-                    .buttonStyle(.glassProminent)
-                    .buttonBorderShape(.capsule)
-                    .tint(.white)
-                    .foregroundStyle(.black)
-            } else {
-                Text(signingIn ? "Sign in with Email" : "Sign up with Email").font(.title3.bold())
+        ZStack {
+            ArtMarquee().ignoresSafeArea()
+            ScreenVignette()
+            VStack(spacing: 14) {
+                Text("Create").font(.largeTitle.bold())
+                Text("Upload your own tracks and play them anywhere.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, 10)
+                // Apple's own button (HIG). Sign-in itself waits for the paid
+                // developer account, so the result is ignored for now.
+                SignInWithAppleButton(signingIn ? .signIn : .signUp, onRequest: { _ in }, onCompletion: { _ in })
+                    .signInWithAppleButtonStyle(.white)
+                    .frame(height: 50)
+                    .clipShape(.capsule)
+                    .glassEffect(.regular.interactive(), in: .capsule)
+                    .id(signingIn) // the label is fixed at creation
+                emailButton
+                if let message = error ?? service.callbackError {
+                    Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
+                }
+                Button { signingIn.toggle() } label: {
+                    (Text(signingIn ? "Don't have an account? " : "Already have an account? ")
+                        .foregroundStyle(.secondary)
+                     + Text(signingIn ? "Sign Up" : "Sign In").bold()
+                        .foregroundStyle(ModSettings.storedAccent()))
+                        .font(.footnote)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 6)
+            }
+            .frame(maxWidth: 360)
+            .padding(.horizontal, 24)
+        }
+        .sheet(isPresented: $showCode) {
+            CodeSheet(email: email, busy: busy, error: error,
+                      onCode: verify,
+                      onChangeEmail: {
+                          showCode = false
+                          typingEmail = true
+                          emailFocused = true
+                      })
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { sheetSide = $0 }
+                .presentationDetents([.height(sheetSide)])
+        }
+    }
+
+    /// The gray email pill turns into the email field in place.
+    @ViewBuilder private var emailButton: some View {
+        if typingEmail {
+            HStack {
                 TextField("Email", text: $email)
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .textFieldStyle(.roundedBorder)
-                Button { send() } label: {
-                    Text("Continue").frame(maxWidth: .infinity)
+                    .submitLabel(.continue)
+                    .focused($emailFocused)
+                    .onSubmit(send)
+                Button(action: send) {
+                    Image(systemName: "arrow.right.circle.fill").font(.title2)
                 }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
-                .controlSize(.large)
                 .disabled(busy || !email.contains("@"))
+                .accessibilityLabel("Continue")
             }
-            if let error {
-                Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
+            .padding(.leading, 20)
+            .padding(.trailing, 8)
+            .frame(height: 50)
+            .background(Color(.systemGray5), in: .capsule)
+            .glassEffect(.regular.interactive(), in: .capsule)
+        } else {
+            Button {
+                typingEmail = true
+                emailFocused = true
+            } label: {
+                Label(signingIn ? "Sign in with Email" : "Sign up with Email", systemImage: "envelope.fill")
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Color(.systemGray5), in: .capsule)
             }
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .capsule)
         }
-        .padding(16)
-        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private var address: String { email.trimmingCharacters(in: .whitespaces) }
 
     private func send() {
-        if Self.pseudo { codeStep = true; return }
+        guard address.contains("@") else { return }
+        emailFocused = false
+        if Self.pseudo { showCode = true; return }
         run {
             try await service.sendCode(to: address, create: !signingIn)
-            codeStep = true
+            showCode = true
         }
     }
 
@@ -148,7 +146,7 @@ private struct EmailCodeSheet: View {
             } else {
                 try await service.verify(email: address, code: code)
             }
-            dismiss()
+            showCode = false
         }
     }
 
@@ -165,6 +163,68 @@ private struct EmailCodeSheet: View {
     }
 }
 
+/// The 6-digit code: boxes over the system number pad (one-time-code
+/// content type, so iOS offers the code from Mail/Messages above the keys).
+private struct CodeSheet: View {
+    let email: String
+    let busy: Bool
+    let error: String?
+    let onCode: (String) -> Void
+    let onChangeEmail: () -> Void
+    @State private var code = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text("Enter Code").font(.title3.bold())
+            Text("Sent to \(email)").font(.subheadline).foregroundStyle(.secondary)
+            ZStack {
+                TextField("", text: $code)
+                    .keyboardType(.numberPad)
+                    .textContentType(.oneTimeCode)
+                    .focused($focused)
+                    .opacity(0.02)
+                    .onChange(of: code) { _, new in
+                        let digits = String(new.filter(\.isNumber).prefix(6))
+                        if digits != new { code = digits }
+                        if digits.count == 6 { onCode(digits); code = "" }
+                    }
+                HStack(spacing: 8) {
+                    ForEach(0..<6, id: \.self) { i in
+                        let chars = Array(code)
+                        Text(i < chars.count ? String(chars[i]) : "")
+                            .font(.title2.monospacedDigit().weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .background(Color(.systemGray5), in: .rect(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12)
+                                .stroke(i == chars.count && focused ? ModSettings.storedAccent() : .clear, lineWidth: 2))
+                    }
+                }
+                .allowsHitTesting(false)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { focused = true }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Code, \(code.count) of 6 digits entered")
+            if let error {
+                Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
+            }
+            Button(action: onChangeEmail) {
+                Text("Use a Different Email")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.black)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(.white, in: .capsule)
+            }
+            .buttonStyle(.plain)
+            .disabled(busy)
+        }
+        .padding(24)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .onAppear { focused = true }
+    }
+}
+
 /// Edges fade into the background along the display's own rounded corners
 /// (private `_displayCornerRadius`, so it matches every iPhone's screen).
 private struct ScreenVignette: View {
@@ -172,8 +232,8 @@ private struct ScreenVignette: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .strokeBorder(Color(.systemBackground), lineWidth: 70)
-            .blur(radius: 40)
+            .stroke(Color(.systemBackground), lineWidth: 40)
+            .blur(radius: 18)
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -226,63 +286,6 @@ private struct PlaceholderArt: View {
                                                 saturation: 0.7, brightness: 0.55)],
                                  startPoint: .topLeading, endPoint: .bottomTrailing))
             .overlay(Image(systemName: "music.note").font(.title).foregroundStyle(.white.opacity(0.55)))
-    }
-}
-
-/// Six digit boxes over a glass phone keypad. Calls `onComplete` as soon as
-/// the sixth digit lands, then clears so a wrong code can be retyped.
-private struct CodePad: View {
-    let onComplete: (String) -> Void
-    @State private var digits = ""
-
-    private let keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"]
-
-    var body: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 8) {
-                ForEach(0..<6, id: \.self) { i in
-                    let ch = i < digits.count ? String(digits[digits.index(digits.startIndex, offsetBy: i)]) : ""
-                    Text(ch)
-                        .font(.title2.monospacedDigit().weight(.semibold))
-                        .frame(width: 36, height: 42)
-                        .glassEffect(.regular.tint(i == digits.count ? .accentColor.opacity(0.35) : .clear),
-                                     in: .rect(cornerRadius: 10))
-                }
-            }
-            .accessibilityElement()
-            .accessibilityLabel("Code, \(digits.count) of 6 digits entered")
-            Grid(horizontalSpacing: 20, verticalSpacing: 6) {
-                ForEach(0..<4, id: \.self) { row in
-                    GridRow {
-                        ForEach(0..<3, id: \.self) { col in key(keys[row * 3 + col]) }
-                    }
-                }
-            }
-        }
-        .frame(width: 290)
-    }
-
-    @ViewBuilder private func key(_ label: String) -> some View {
-        if label.isEmpty {
-            Color.clear.frame(width: 46, height: 46)
-        } else {
-            Button {
-                if label == "⌫" { if !digits.isEmpty { digits.removeLast() } ; return }
-                guard digits.count < 6 else { return }
-                digits.append(label)
-                if digits.count == 6 { let code = digits; digits = ""; onComplete(code) }
-            } label: {
-                Group {
-                    if label == "⌫" { Image(systemName: "delete.left") } else { Text(label) }
-                }
-                .font(.title2.weight(.medium))
-                .frame(width: 46, height: 46)
-                .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .circle)
-            .accessibilityLabel(label == "⌫" ? "Delete" : label)
-        }
     }
 }
 
