@@ -1599,7 +1599,9 @@ struct SearchView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if isLanding {
+                if isLanding, fieldActive, !recentSearches.isEmpty {
+                    recentSearchesList
+                } else if isLanding {
                     genreLanding
                 } else {
                     List {
@@ -1713,6 +1715,7 @@ struct SearchView: View {
                 .sharedBackgroundVisibility(.hidden)
             }
             .onChange(of: query) { _, newValue in apply(newValue) }
+            .onSubmit(of: .search) { rememberSearch(query) }
             .task {
                 #if DEBUG
                 // Snapshot hook: `-snapshotQuery "music"` types a query for us,
@@ -1875,6 +1878,56 @@ struct SearchView: View {
     // (1170 @3x): 169x95 tiles, rx14, 12pt gaps, 20pt margins, fills below
     // in trace order. Tiles carry their own traced 10%-white 1px stroke
     // (rx41.5 on rx42 = centered hairline -> 1/3pt).
+    /// Last 50 searches, newest first (owner): shown while the field is up and empty.
+    @AppStorage("amr.recentSearches.v1") private var recentSearchesRaw = ""
+    private var recentSearches: [String] {
+        recentSearchesRaw.split(separator: "\n").map(String.init)
+    }
+    private func rememberSearch(_ text: String) {
+        let term = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard term.count >= 2 else { return }
+        let rest = recentSearches.filter { $0.caseInsensitiveCompare(term) != .orderedSame }
+        recentSearchesRaw = ([term] + rest).prefix(50).joined(separator: "\n")
+    }
+
+    private var recentSearchesList: some View {
+        List {
+            Section {
+                ForEach(recentSearches, id: \.self) { term in
+                    Button {
+                        query = term
+                        catalog.search(term)
+                        rememberSearch(term)
+                    } label: {
+                        HStack(spacing: 9) {
+                            Image(systemName: "clock.arrow.circlepath")
+                                .font(.system(size: 17))
+                                .foregroundStyle(.secondary)
+                            Text(term).font(.system(size: 17)).lineLimit(1)
+                            Spacer(minLength: 0)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .onDelete { offsets in
+                    var list = recentSearches
+                    list.remove(atOffsets: offsets)
+                    recentSearchesRaw = list.joined(separator: "\n")
+                }
+            } header: {
+                HStack {
+                    Text("Recent Searches")
+                    Spacer()
+                    Button("Clear") { recentSearchesRaw = "" }
+                        .font(.system(size: 15))
+                }
+            }
+        }
+        .listStyle(.plain)
+        .scrollDismissesKeyboard(.immediately)
+    }
+
     private var isLanding: Bool {
         query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -1975,6 +2028,7 @@ struct SearchView: View {
 
     private func play(_ song: MediaItem, queue: [MediaItem],
                       errorSink: @escaping (String?) -> Void) {
+        rememberSearch(query)
         Task {
             do { try await MusicBackend.shared.player.play(song, queue: queue) }
             catch { errorSink((error as? PlaybackCoordinator.PlaybackError)?.reason ?? error.localizedDescription) }
@@ -2047,6 +2101,7 @@ struct SearchView: View {
             // here slammed the keyboard shut on every tap.
             query = term
             catalog.search(term)
+            rememberSearch(term)
         } label: {
             HStack(spacing: 9) {
                 Image(systemName: "magnifyingglass")
