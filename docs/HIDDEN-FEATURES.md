@@ -34,7 +34,7 @@ Visible but confusing (no labels or hints):
 Not included, checked:
 
 - No long-press action on the bar was found in code. MusicViews.swift:3874 only heals a wedged LongPress on a PopupBar after transitions.
-- MiniBarView.swift (Views/OwnSheet/) is defined but never referenced, so it is not a live feature.
+- Views/OwnSheet (MiniBarView and friends) was never referenced and has since been deleted.
 - ContentView.swift:500 mentions `allowHapticFeedbackGenerationOnItemPaging`, but no code calls it.
 - Framework-default behaviour (tap and drag to open, tap a docked bar to expand) is inferred from LNPopup configuration, not verified on device.
 - Debug hooks `-AMR-autoalbum` and `AMR_AUTOALBUM` (ContentView.swift:326-346) open an album page, not the bar, so they are excluded.
@@ -83,7 +83,7 @@ Paths are under /Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/. "NP" = 
 Total: 29 rows (21 user-facing, 8 debug-only). The "Repeat-one, queue-open and landscape gates" row is a note, not a separate feature.
 
 Visible but confusing:
-- The star and the three-dot icon have no labels. The star has no long-press menu: StarMenuButton (PMC:102) is defined but never instantiated. SpeedPitchPopoverView (NP:1939) and SpeedPitchPopoverContent (PMC:48) are also never referenced, so the speed popover is unreachable. Do not tip either.
+- The star and the three-dot icon have no labels. The star has no long-press menu, and there is no speed popover: the unused StarMenuButton, SpeedPitchPopoverView and SpeedPitchPopoverContent have since been deleted. Do not tip either.
 - The volume bar and the progress bar show no value or label until touched, then grow. Only the time labels brighten when expanded.
 - The SleepSlider doc comment says 5-minute steps (PMC:361-363), but sleepChanged rounds to 15-minute steps (PMC:477-480). Tips should follow the code.
 
