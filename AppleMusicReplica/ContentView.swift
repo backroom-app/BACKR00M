@@ -396,6 +396,27 @@ struct ContentView: View {
                     await MainActor.run { if !player.isPlaying { player.togglePlayPause() }; NSLog("[AMR-RESUME] isPlaying=\(player.isPlaying)") }
                 }
             }
+            #if DEBUG
+            // Load-time test, hands-off: AMR_PLAYTEST="<album substring>" plays that
+            // album's first 6 songs MUTED, 5s apart, as if tapped; the [AMR][timing]
+            // lines in the console give tap -> audible per song.
+            if let needle = ProcessInfo.processInfo.environment["AMR_PLAYTEST"]?.lowercased() {
+                await MediaLibrary.shared.refresh()
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                let tracks: [MediaItem] = await MainActor.run {
+                    let albums = MediaLibrary.shared.albums
+                    let pick = albums.first { $0.title.lowercased().contains(needle) } ?? albums.first
+                    NSLog("[AMR-PLAYTEST] album=\(pick?.title ?? "none")")
+                    player.setVolume(0)
+                    return pick?.tracks ?? []
+                }
+                for t in tracks.prefix(6) {
+                    await MainActor.run { Task { try? await player.play(t, queue: tracks) } }
+                    try? await Task.sleep(nanoseconds: 5_000_000_000)
+                }
+                NSLog("[AMR-PLAYTEST] done")
+            }
+            #endif
             // ROUND 47 autonomous-probe hook: `-AMR-cycle` runs a full
             // open→dismiss→open→dismiss→open cycle (muted) so the transition
             // driver's trace can be verified END-TO-END without hands on the
