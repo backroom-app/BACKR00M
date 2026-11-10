@@ -303,25 +303,6 @@ enum MusicVideoPlayer {
     }
 }
 
-/// Artist header art straight from Apple: the artist page's `og:image` is a
-/// 1200×630 banner from Apple's own artist-images bucket — the same picture
-/// the Music app headers with. No API, no token: the same Safari-UA page
-/// fetch the search ranking already uses. Falls back to nil (callers keep
-/// the catalog thumb) when the page has none, e.g. Ye's blank identity.
-///
-/// NOTE: the app's *video* headers (Uzi's motion banner) never appear in this
-/// HTML — they stream through Apple's private API after launch. The still is
-/// all any key-free source carries.
-enum AppleArtistArtwork {
-    static func bannerURL(artistID: String) async -> URL? {
-        guard let html = await AppleArtistPageFetch.html(artistID: artistID) else { return nil }
-        guard let range = html.range(of: "property=\"og:image\" content=\"") else { return nil }
-        let rest = html[range.upperBound...]
-        guard let end = rest.firstIndex(of: "\"") else { return nil }
-        return URL(string: String(rest[..<end]))
-    }
-}
-
 /// One card scraped from an artist page shelf: album, playlist, video, or
 /// artist. Taps resolve internally when the URL carries a store ID, else open
 /// the Apple URL (playlists, videos, appears-on have no lookup API).

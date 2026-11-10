@@ -249,13 +249,12 @@ struct LocalAlbumView: View {
             }.first
             let t0 = CFAbsoluteTimeGetCurrent()
             if AlbumFactsStore.facts(title: album.title, artist: album.artistName) != nil {
-                NSLog("[AMR][timing] album facts \"%@\": cached", album.title)
+                amrTimingLog("album facts \"\(album.title)\": cached")
             }
             guard let id,
                   AlbumFactsStore.facts(title: album.title, artist: album.artistName) == nil,
                   let fetched = await AppleSearchSuggestions.shared.albumFacts(forTrackID: id) else { return }
-            NSLog("[AMR][timing] album facts \"%@\": fetched in %dms", album.title,
-                  Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))
+            amrTimingLog("album facts \"\(album.title)\": fetched in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
             facts = fetched
             AlbumFactsStore.save(fetched, title: album.title, artist: album.artistName)
             await AlbumFactsStore.applyArtwork(fetched, title: album.title, artist: album.artistName)

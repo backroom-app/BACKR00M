@@ -437,16 +437,6 @@ struct LibraryView: View {
 
 // MARK: - Home / stats.fm (RadioView hosts the in-app stats.fm Listening Stats dashboard)
 
-struct HomeView: View {
-    var body: some View {
-        NavigationStack {
-            Color.black.ignoresSafeArea()
-                .navigationTitle("Home")
-                .usesToolbarBackgroundSetting(hideScrollBlur: true)
-        }
-    }
-}
-
 /// Stats toolbar fade state — same pattern as `LibraryChromeState`: a shared
 /// object only the toolbar observes (a parent @State doesn't reliably reach
 /// toolbar content, which is why the fade never ran).
@@ -1518,26 +1508,15 @@ struct SearchView: View {
     @Binding var query: String
     /// Field focus, raised by re-tapping the Search tab (ContentView).
     @Binding var fieldActive: Bool
-    /// Search-field ownership follows the merged-tab setting (relaunch
-    /// applied, read directly like the role itself). Joined pill: this
-    /// stack owns a pinned top field (drawer, always visible). Detached
-    /// search tab: the field lives INSIDE the tab per the Apple pattern,
-    /// so the detached button morphs into it and the minimized pill keeps
-    /// a search entry — current tab, music bar, search.
+    /// Pinned top search (drawer, always visible): bottom placement crowds
+    /// the tab bar + mini-player stack, so Search uses the Apple Music top
+    /// pattern instead.
     private struct ConnectedSearchField: ViewModifier {
         @Binding var query: String
         @Binding var active: Bool
         func body(content: Content) -> some View {
-            if ModSettings.shared.connectedSearchTab {
-                content
-                    .searchable(text: $query, isPresented: $active, prompt: "Search your library and online")
-            } else {
-                // Pinned top search (drawer, always visible): bottom
-                // placement crowds the tab bar + mini-player stack, so the
-                // joined tab uses the Apple Music top pattern instead.
-                content
-                    .searchable(text: $query, isPresented: $active, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your library and online")
-            }
+            content
+                .searchable(text: $query, isPresented: $active, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your library and online")
         }
     }
     @ObservedObject private var index = LocalSearchIndex.shared
@@ -1762,10 +1741,6 @@ struct SearchView: View {
             .sheet(isPresented: $showModuleManager) { ModulesView() }
             .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         }
-        // Field ownership follows the merged-tab setting (relaunch
-        // applied): joined pill = pinned top drawer; detached tab = inner
-        // field driving the tab-chrome morph, with tabViewSearchActivation
-        // on the TabView routing taps to it (see ContentView.TabChromeSearch).
         .modifier(ConnectedSearchField(query: $query, active: $fieldActive))
     }
 
