@@ -65,7 +65,14 @@ struct ContentView: View {
     /// human tapping. Debug only — the phone build ignores it.
     static var snapshotTab: AppTab? {
         #if DEBUG
-        return UserDefaults.standard.string(forKey: "snapshotTab") == "search" ? .search : nil
+        // AMR_TAB=home|radio|library|search opens that tab (hands-off screenshots).
+        switch ProcessInfo.processInfo.environment["AMR_TAB"] ?? UserDefaults.standard.string(forKey: "snapshotTab") {
+        case "home": return .home
+        case "radio": return .radio
+        case "library": return .library
+        case "search": return .search
+        default: return nil
+        }
         #else
         return nil
         #endif
