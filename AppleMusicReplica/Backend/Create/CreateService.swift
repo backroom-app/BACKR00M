@@ -22,7 +22,11 @@ final class CreateService: ObservableObject {
 
     struct Drop: Codable, Identifiable, Hashable {
         let id: String
-        let title: String
+        var title: String
+        /// PostgREST embedded count of uploaded tracks: `[{"count": n}]`.
+        var tracks: [Count]? = nil
+        struct Count: Codable, Hashable { let count: Int }
+        var trackCount: Int { tracks?.first?.count ?? 0 }
     }
 
     struct Track: Codable, Identifiable, Hashable {
@@ -192,7 +196,12 @@ final class CreateService: ObservableObject {
     // MARK: - Data
 
     func drops() async throws -> [Drop] {
-        try await get("rest/v1/drops?select=id,title&order=created_at.desc")
+        try await get("rest/v1/drops?select=id,title,tracks(count)&tracks.uploaded=eq.true"
+                      + "&tracks.removed_at=is.null&order=created_at.desc")
+    }
+
+    func renameDrop(_ id: String, to title: String) async throws {
+        _ = try await call("rest/v1/drops?id=eq.\(id)", method: "PATCH", body: ["title": title])
     }
 
     func createDrop(title: String) async throws -> Drop {

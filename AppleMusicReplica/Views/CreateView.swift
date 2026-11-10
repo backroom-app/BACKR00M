@@ -330,6 +330,8 @@ private struct PlaceholderArt: View {
     }
 }
 
+/// Signed in: your drops as Library → Playlists' tile grid (same columns,
+/// margins and type), "New Drop" first. Account actions sit top-left.
 private struct CreateDropsView: View {
     @ObservedObject private var service = CreateService.shared
     @State private var drops: [CreateService.Drop] = []
@@ -338,30 +340,41 @@ private struct CreateDropsView: View {
     @State private var newTitle = ""
     @State private var confirmDelete = false
 
+    private let columns: [GridItem] = [
+        GridItem(.fixed(169), spacing: 12, alignment: .leading),
+        GridItem(.fixed(169), spacing: 12, alignment: .leading),
+    ]
+
     var body: some View {
-        List {
-            if let error { Text(error).foregroundStyle(.red) }
-            ForEach(drops) { drop in
-                NavigationLink(drop.title, value: drop)
+        ScrollView {
+            if let error {
+                Text(error).font(.footnote).foregroundStyle(.red).padding(.horizontal, 21.33)
             }
-        }
-        .overlay {
-            if drops.isEmpty, error == nil {
-                ContentUnavailableView("No Drops", systemImage: "square.and.arrow.up",
-                                       description: Text("Make a drop, then upload tracks into it."))
+            LazyVGrid(columns: columns, spacing: 0) {
+                newDropTile
+                ForEach(drops) { drop in
+                    NavigationLink(value: drop) { dropCell(drop) }
+                        .buttonStyle(.plain)
+                }
             }
+            .padding(.horizontal, 21.33)
+            .padding(.top, 18.33)
         }
+        .background(Color.black)
         .navigationTitle("Create")
-        .navigationDestination(for: CreateService.Drop.self) { CreateDropView(drop: $0) }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("New Drop", systemImage: "plus") { newTitle = ""; naming = true }
+        .navigationBarTitleDisplayMode(.large)
+        .usesToolbarBackgroundSetting()
+        .navigationDestination(for: CreateService.Drop.self) { drop in
+            CreateDropView(drop: drop) { renamed in
+                if let i = drops.firstIndex(where: { $0.id == drop.id }) { drops[i].title = renamed }
             }
+        }
+        .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Menu("Account", systemImage: "person.crop.circle") {
                     if let email = service.session?.email { Text(email) }
-                    Button("Sign Out") { service.signOut() }
-                    Button("Delete Account…", role: .destructive) { confirmDelete = true }
+                    Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") { service.signOut() }
+                    Button("Delete Account…", systemImage: "trash", role: .destructive) { confirmDelete = true }
                 }
             }
         }
@@ -377,6 +390,46 @@ private struct CreateDropsView: View {
         }
         .task { await load() }
         .refreshable { await load() }
+    }
+
+    private var newDropTile: some View {
+        Button { newTitle = ""; naming = true } label: {
+            VStack(spacing: 0) {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Palette.controlBackground)
+                    .frame(width: 169, height: 169)
+                    .overlay(Image(systemName: "plus")
+                        .font(.system(size: 34, weight: .semibold))
+                        .foregroundStyle(Palette.pillIcon))
+                Text("New Drop")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .padding(.top, 8)
+                Text(" ").font(.system(size: 13)).padding(.top, 2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 18)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func dropCell(_ drop: CreateService.Drop) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ArtworkView(url: nil, size: 169)
+            Text(drop.title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .padding(.top, 8)
+            Text(drop.trackCount == 0 ? "No songs" : "\(drop.trackCount) \(drop.trackCount == 1 ? "song" : "songs")")
+                .font(.system(size: 13))
+                .foregroundStyle(Palette.gridSubtitle)
+                .lineLimit(1)
+                .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 18)
     }
 
     private func load() async {
@@ -395,45 +448,75 @@ private struct CreateDropsView: View {
     }
 }
 
+/// A drop is shown the way a playlist is: the album screen fed through
+/// AlbumPresentation, with Upload and Rename in its … menu.
 private struct CreateDropView: View {
     let drop: CreateService.Drop
+    let onRename: (String) -> Void
+    @ObservedObject private var player = MusicBackend.shared.player
+    @State private var title: String
     @State private var tracks: [CreateService.Track] = []
     @State private var error: String?
     @State private var importing = false
     @State private var uploading = 0
+    @State private var renaming = false
+    @State private var draftTitle = ""
+
+    init(drop: CreateService.Drop, onRename: @escaping (String) -> Void) {
+        self.drop = drop
+        self.onRename = onRename
+        _title = State(initialValue: drop.title)
+    }
+
+    private var items: [MediaItem] { tracks.map { CreateService.shared.mediaItem($0, dropTitle: title) } }
 
     var body: some View {
-        List {
-            if let error { Text(error).foregroundStyle(.red) }
-            if uploading > 0 {
-                HStack { ProgressView(); Text("Uploading \(uploading)…").foregroundStyle(.secondary) }
-            }
-            ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
-                Button { play(index) } label: {
-                    VStack(alignment: .leading) {
-                        Text(track.title).foregroundStyle(.primary)
-                        if let artist = track.artist_text { Text(artist).font(.subheadline).foregroundStyle(.secondary) }
-                    }
+        let items = items
+        AlbumDetailView(
+            album: AlbumPresentation.makePlaylistAlbum(name: title, artworkURL: nil, tracks: items),
+            onPlay: { start(items, shuffled: false) },
+            onShuffle: { start(items, shuffled: true) },
+            onSelectSong: { index in
+                guard items.indices.contains(index) else { return }
+                Task { try? await player.play(items[index], queue: items) }
+            },
+            menuActions: [
+                AlbumMenuAction(title: "Upload Tracks", systemImage: "square.and.arrow.up") { importing = true },
+                AlbumMenuAction(title: "Rename", systemImage: "pencil") { draftTitle = title; renaming = true },
+            ],
+            activeSourceID: player.currentTrack?.id,
+            activeIsPlaying: player.isPlaying
+        )
+        .safeAreaInset(edge: .top) {
+            if uploading > 0 || error != nil {
+                HStack(spacing: 8) {
+                    if uploading > 0 { ProgressView(); Text("Uploading \(uploading)…") }
+                    if let error { Text(error).foregroundStyle(.red) }
                 }
+                .font(.footnote)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity)
+                .background(.bar)
             }
-        }
-        .overlay {
-            if tracks.isEmpty, uploading == 0, error == nil {
-                ContentUnavailableView("No Tracks", systemImage: "music.note",
-                                       description: Text("Upload MP3, M4A, WAV or FLAC files."))
-            }
-        }
-        .navigationTitle(drop.title)
-        .toolbar {
-            Button("Upload", systemImage: "square.and.arrow.up") { importing = true }
         }
         .fileImporter(isPresented: $importing,
                       allowedContentTypes: [.mp3, .mpeg4Audio, .wav, UTType("org.xiph.flac") ?? .audio],
                       allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { Task { await upload(urls) } }
         }
+        .alert("Rename Drop", isPresented: $renaming) {
+            TextField("Title", text: $draftTitle)
+            Button("Cancel", role: .cancel) {}
+            Button("Rename") { Task { await rename() } }
+        }
         .task { await load() }
-        .refreshable { await load() }
+    }
+
+    private func start(_ items: [MediaItem], shuffled: Bool) {
+        guard !items.isEmpty else { return }
+        if shuffled && !player.isShuffled { player.toggleShuffle() }
+        let first = shuffled ? Int.random(in: 0..<items.count) : 0
+        Task { try? await player.play(items[first], queue: items) }
     }
 
     private func load() async {
@@ -441,8 +524,19 @@ private struct CreateDropView: View {
         catch { self.error = error.localizedDescription }
     }
 
+    private func rename() async {
+        let new = draftTitle.trimmingCharacters(in: .whitespaces)
+        guard !new.isEmpty, new != title else { return }
+        do {
+            try await CreateService.shared.renameDrop(drop.id, to: new)
+            title = new
+            onRename(new)
+        } catch { self.error = error.localizedDescription }
+    }
+
     private func upload(_ urls: [URL]) async {
         uploading = urls.count
+        error = nil
         for url in urls {
             defer { uploading -= 1 }
             // Picked files are security-scoped: copy out while access is open,
@@ -463,10 +557,5 @@ private struct CreateDropView: View {
             }
         }
         await load()
-    }
-
-    private func play(_ index: Int) {
-        let items = tracks.map { CreateService.shared.mediaItem($0, dropTitle: drop.title) }
-        Task { try? await MusicBackend.shared.player.play(items[index], queue: items) }
     }
 }
