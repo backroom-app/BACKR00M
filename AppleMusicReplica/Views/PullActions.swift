@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// One action in a screen's pull-down toolbar.
+/// One action in a screen's edge picker (replaces its toolbar buttons).
 struct PullAction: Identifiable {
     let id: String
     let title: String
@@ -10,12 +10,18 @@ struct PullAction: Identifiable {
 }
 
 extension View {
-    /// Replaces toolbar buttons with a pull-down radial picker: pull down from
-    /// the top third and a ••• glass circle grows in above the thumb; past
-    /// the threshold (haptic) it splits into an ✕ (close) with the actions
-    /// fanned in a semicircle over it. Push the thumb toward a circle to pick
-    /// it (it grows, color unchanged; a tick per change); release runs it.
-    /// Releasing with the thumb near where the picker opened picks ✕.
+    /// Replaces toolbar buttons with an edge picker, plus Reachability.
+    ///
+    /// - Picker: drag in from the right edge (upper two thirds). A ••• glass
+    ///   circle follows the thumb in; past `threshold` (haptic) it splits into
+    ///   one circle per action, fanned in a semicircle left of where the drag
+    ///   started. Point the thumb at a circle to pick it (it grows, color
+    ///   unchanged; a tick per change) and release to run it. Bringing the
+    ///   thumb back to where it started picks nothing: release closes.
+    /// - Reachability: at the top of the scroll, a downward swipe starting in
+    ///   the middle third lowers the content so the view's quarter line sits
+    ///   at the release point; tap the freed area or swipe up to raise it. A
+    ///   downward swipe from the bottom third does nothing there.
     func pullActions(_ actions: [PullAction]) -> some View {
         modifier(PullActionsModifier(actions: actions))
     }
@@ -26,30 +32,27 @@ private struct PullActionsModifier: ViewModifier {
 
     @State private var pull: CGFloat = 0
     @State private var armed = false
-    /// Picked action index; nil = ✕.
+    /// Picked action index; nil = nothing (release closes).
     @State private var selected: Int?
-    /// Thumb position now, and where the picker opened (picks are read from
-    /// the thumb's direction relative to the latter).
+    /// Thumb position now, and where the edge drag started (the arc's center).
     @State private var finger: CGPoint = .zero
-    @State private var armPoint: CGPoint = .zero
+    @State private var origin: CGPoint = .zero
     /// Reachability: how far the content sits lowered. Swipe only: nothing
     /// moves while dragging; on release it settles with the view's quarter
     /// line under the finger.
     @State private var drop: CGFloat = 0
     @State private var reached = false
-    /// Where the lowered content settled (the finger's release point).
     @State private var settledDrop: CGFloat = 0
-    @State private var viewWidth: CGFloat = 0
+    @State private var viewHeight: CGFloat = 0
     @Namespace private var glass
 
-    /// Pull distance that splits the circle and arms the picker.
-    private let threshold: CGFloat = 90
-    private let small: CGFloat = 48
-    private let large: CGFloat = 60
-    /// Arc radius, the ✕'s height above the thumb, and the dead zone that keeps ✕ picked.
-    private let radius: CGFloat = 100
-    private let lift: CGFloat = 70
-    private let deadZone: CGFloat = 28
+    /// Inward drag that splits the circle and arms the picker.
+    private let threshold: CGFloat = 40
+    private let small: CGFloat = 40
+    private let large: CGFloat = 50
+    private let radius: CGFloat = 90
+    /// Within this distance of the start, nothing is picked.
+    private let deadZone: CGFloat = 30
 
     func body(content: Content) -> some View {
         content
@@ -63,29 +66,30 @@ private struct PullActionsModifier: ViewModifier {
                         .onTapGesture { raise() }
                 }
             }
-            .gesture(TopPullGesture(isReached: reached, onChange: changed, onEnd: ended))
+            .gesture(EdgePickerGesture(isReached: reached, onChange: changed, onEnd: ended))
             .overlay { picker }
     }
 
     // MARK: Picker
 
-    /// The ✕ sits above the thumb, kept far enough from the edges for the arc.
+    /// The arc's center: the drag's start on the edge, kept far enough from
+    /// the top and bottom for the whole semicircle.
     private var center: CGPoint {
-        let anchor = armed ? armPoint : finger
         let margin = radius + large / 2 + 6
-        let x = viewWidth > 2 * margin ? min(max(anchor.x, margin), viewWidth - margin) : anchor.x
-        return CGPoint(x: x, y: anchor.y - lift)
+        let y = viewHeight > 2 * margin ? min(max(origin.y, margin), viewHeight - margin) : origin.y
+        return CGPoint(x: origin.x, y: y)
     }
 
+    /// Action angles, top to bottom across the left half (90°…270°).
     private func angle(_ index: Int) -> Double {
         let step = 180.0 / Double(max(actions.count, 1))
-        return (180 - (Double(index) + 0.5) * step) * .pi / 180
+        return (90 + (Double(index) + 0.5) * step) * .pi / 180
     }
 
     private var picker: some View {
         let progress = min(pull / threshold, 1)
         let c = center
-        return GlassEffectContainer(spacing: 30) {
+        return GlassEffectContainer(spacing: 24) {
             ZStack {
                 if armed {
                     ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
@@ -94,24 +98,24 @@ private struct PullActionsModifier: ViewModifier {
                             .glassEffectID(action.id, in: glass)
                             .position(x: c.x + radius * cos(angle(index)), y: c.y - radius * sin(angle(index)))
                     }
-                    circle("xmark", size: selected == nil ? large : small, picked: selected == nil)
-                        .glassEffectID("close", in: glass)
-                        .position(c)
-                    Text(selected.map { actions[$0].title } ?? "Close")
-                        .font(.footnote.weight(.semibold))
-                        .position(x: c.x, y: c.y - radius - large / 2 - 18)
+                    if let selected {
+                        Text(actions[selected].title)
+                            .font(.footnote.weight(.semibold))
+                            .fixedSize()
+                            .position(x: c.x - radius - large, y: c.y)
+                    }
                 } else {
                     circle("ellipsis", size: small, picked: false)
-                        .glassEffectID("close", in: glass)
+                        .glassEffectID("more", in: glass)
                         .scaleEffect(0.6 + 0.4 * progress)
-                        .position(c)
+                        .position(finger)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .foregroundStyle(.white)
         .opacity(pull > 4 ? Double(min(1, progress * 1.5)) : 0)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewWidth = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewHeight = $0 }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -120,7 +124,7 @@ private struct PullActionsModifier: ViewModifier {
     /// the icon while growing); only the glyph scales.
     private func circle(_ symbol: String, size: CGFloat, picked: Bool) -> some View {
         Image(systemName: symbol)
-            .font(.system(size: 20, weight: .semibold))
+            .font(.system(size: 17, weight: .semibold))
             .scaleEffect(picked ? 1.15 : 1)
             .frame(width: size, height: size)
             .glassEffect(.regular, in: .circle)
@@ -129,21 +133,14 @@ private struct PullActionsModifier: ViewModifier {
     // MARK: Gesture
 
     private func changed(_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) {
-        let width = size.width
-        switch zone {
-        case .toolbar: break
-        case .reach, .raise:
-            // Swipe only: the content stays put until release, then animates.
-            return
-        case .inert:
-            return
-        }
-        pull = max(0, translation.y)
+        // Reachability is swipe only: nothing moves until release.
+        guard zone == .edge else { return }
         finger = location
+        origin = CGPoint(x: location.x - translation.x, y: location.y - translation.y)
+        pull = max(0, -translation.x)
         if !armed, pull >= threshold {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            armPoint = location
-            selected = nil
+            selected = pick(for: location)
             withAnimation(.spring(duration: 0.35, bounce: 0.3)) { armed = true }
         } else if armed {
             let new = pick(for: location)
@@ -154,13 +151,15 @@ private struct PullActionsModifier: ViewModifier {
         }
     }
 
-    /// The action the thumb points at from where the picker opened (nil = ✕).
+    /// The action the thumb points at from the drag's start (nil near it).
     private func pick(for location: CGPoint) -> Int? {
-        let dx = location.x - armPoint.x, dy = location.y - armPoint.y
-        guard actions.count > 0, hypot(dx, dy) > deadZone else { return nil }
-        let degrees = min(180, max(0, atan2(-dy, dx) * 180 / .pi))
+        let dx = location.x - origin.x, dy = location.y - origin.y
+        guard !actions.isEmpty, hypot(dx, dy) > deadZone else { return nil }
+        var degrees = atan2(-dy, dx) * 180 / .pi
+        if degrees < 0 { degrees += 360 }
+        degrees = min(270, max(90, degrees))
         let step = 180 / Double(actions.count)
-        return min(actions.count - 1, max(0, Int((180 - degrees) / step)))
+        return min(actions.count - 1, max(0, Int((degrees - 90) / step)))
     }
 
     /// Lowering that puts the view's quarter line under the finger.
@@ -170,6 +169,12 @@ private struct PullActionsModifier: ViewModifier {
 
     private func ended(_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) {
         switch zone {
+        case .edge:
+            if armed, let selected, actions.indices.contains(selected) { actions[selected].perform() }
+            withAnimation(.spring(duration: 0.3)) {
+                armed = false
+                pull = 0
+            }
         case .reach:
             // A swipe settles the quarter line under the release point.
             if translation.y > 30 {
@@ -179,19 +184,10 @@ private struct PullActionsModifier: ViewModifier {
             } else {
                 raise()
             }
-            return
         case .raise:
             if translation.y < -30 { raise() }
-            return
         case .inert:
-            return
-        case .toolbar:
             break
-        }
-        if armed, let selected, actions.indices.contains(selected) { actions[selected].perform() }
-        withAnimation(.spring(duration: 0.3)) {
-            armed = false
-            pull = 0
         }
     }
 
@@ -200,25 +196,28 @@ private struct PullActionsModifier: ViewModifier {
     }
 }
 
-/// Where a pull started, decided once when the pan begins.
+/// Where a drag started, decided once when the pan begins.
 private enum PullZone {
-    /// Top third: the action picker (anywhere in the scroll).
-    case toolbar
-    /// Middle third, scrolled to the top: lower the content (Reachability).
+    /// Right edge, upper two thirds, moving inward: the action picker.
+    case edge
+    /// Middle third, scrolled to the top, moving down: Reachability.
     case reach
-    /// Bottom third, scrolled to the top: swallowed, does nothing.
+    /// Bottom third, scrolled to the top, moving down: swallowed.
     case inert
-    /// Content lowered: an upward swipe raises it again.
+    /// Content lowered, moving up: raise it.
     case raise
 }
 
-/// A pan that claims downward pulls by zone (see `PullZone`) and wins over
-/// the content's scroll for them (the scroll view's pan waits for this one
-/// to fail); anything else fails at once and the scroll proceeds normally.
-private struct TopPullGesture: UIGestureRecognizerRepresentable {
+/// A pan that claims drags by zone (see `PullZone`) and wins over the
+/// content's scroll for them (the scroll view's pan waits for this one to
+/// fail); anything else fails at once and the scroll proceeds normally.
+private struct EdgePickerGesture: UIGestureRecognizerRepresentable {
     let isReached: Bool
     let onChange: (_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) -> Void
     let onEnd: (_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) -> Void
+
+    /// How close to the right edge a picker drag must start.
+    static let edgeWidth: CGFloat = 28
 
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
 
@@ -235,15 +234,14 @@ private struct TopPullGesture: UIGestureRecognizerRepresentable {
     func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
         guard let view = pan.view else { return }
         let zone = context.coordinator.zone
+        // Local SwiftUI coordinates (not the UIKit host view's), so the
+        // picker overlay and the finger share one origin.
+        let location = context.converter.localLocation ?? pan.location(in: view)
         switch pan.state {
         case .changed:
-            // Local SwiftUI coordinates (not the UIKit host view's), so the
-            // picker overlay and the finger share one origin.
-            onChange(zone, pan.translation(in: view), context.converter.localLocation ?? pan.location(in: view),
-                     view.bounds.size)
+            onChange(zone, pan.translation(in: view), location, view.bounds.size)
         case .ended, .cancelled, .failed:
-            onEnd(zone, pan.translation(in: view), context.converter.localLocation ?? pan.location(in: view),
-                  view.bounds.size)
+            onEnd(zone, pan.translation(in: view), location, view.bounds.size)
         default:
             break
         }
@@ -251,21 +249,26 @@ private struct TopPullGesture: UIGestureRecognizerRepresentable {
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var isReached = false
-        var zone: PullZone = .toolbar
+        var zone: PullZone = .edge
 
         func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
             guard let pan = g as? UIPanGestureRecognizer, let view = pan.view else { return false }
             let start = pan.location(in: view)
             let v = pan.velocity(in: view)
-            let third = view.bounds.height / 3
+            let bounds = view.bounds
+            let third = bounds.height / 3
+            if start.x > bounds.width - EdgePickerGesture.edgeWidth, start.y < third * 2,
+               v.x < 0, -v.x > abs(v.y) {
+                zone = .edge
+                return true
+            }
             if isReached {
                 guard v.y < 0, -v.y > abs(v.x) else { return false }
                 zone = .raise
                 return true
             }
-            guard v.y > 0, v.y > abs(v.x) else { return false }
-            if start.y < third { zone = .toolbar; return true }
-            guard Self.scrolledToTop(at: start, in: view) else { return false }
+            guard v.y > 0, v.y > abs(v.x), start.y >= third,
+                  Self.scrolledToTop(at: start, in: view) else { return false }
             zone = start.y < third * 2 ? .reach : .inert
             return true
         }
