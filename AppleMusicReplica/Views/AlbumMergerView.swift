@@ -25,7 +25,7 @@ struct AlbumMergerView: View {
 
     /// Fuzzy groups from the same title-fold the Settings row counts.
     private var suggestions: [[LocalAlbum]] {
-        BackendSettingsView.suggestionGroups(in: library.albums)
+        AlbumMergeSuggestions.suggestionGroups(in: library.albums)
     }
 
     var body: some View {

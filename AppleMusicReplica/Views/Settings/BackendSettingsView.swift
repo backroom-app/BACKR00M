@@ -412,35 +412,7 @@ struct BackendSettingsView: View {
     /// Fuzzy split-album groups for the Merge row's trailing status
     /// (same title-fold as the merger sheet's suggestions).
     private var mergeSuggestionGroups: [[LocalAlbum]] {
-        Self.suggestionGroups(in: library.albums)
-    }
-
-    /// Fuzzy split-album detection, same idea as the download dedupe's
-    /// version grouping: albums whose titles fold to the same key probably
-    /// came from one era split across uploads. The merge itself is always
-    /// user-confirmed, so near-misses are safe to suggest.
-    static func suggestionGroups(in albums: [LocalAlbum]) -> [[LocalAlbum]] {
-        var buckets: [String: [LocalAlbum]] = [:]
-        for album in albums {
-            buckets[foldAlbumTitle(album.title), default: []].append(album)
-        }
-        return buckets.values.filter { $0.count > 1 }
-            .sorted { $0[0].title < $1[0].title }
-    }
-
-    /// Lowercase letters+digits only, with bracketed/parenthetical suffixes
-    /// ([v2], (Disc 2), (Deluxe)…) stripped — the version noise that splits
-    /// one album into several rows.
-    static func foldAlbumTitle(_ title: String) -> String {
-        var s = title.lowercased()
-        // Strip bracketed runs first, then parenthesized ones.
-        while let open = s.firstIndex(of: "["), let close = s[open...].firstIndex(of: "]") {
-            s.removeSubrange(open...close)
-        }
-        while let open = s.firstIndex(of: "("), let close = s[open...].firstIndex(of: ")") {
-            s.removeSubrange(open...close)
-        }
-        return s.filter { $0.isLetter || $0.isNumber }
+        AlbumMergeSuggestions.suggestionGroups(in: library.albums)
     }
 
     // MARK: - Archive Manager (list lives in ArchiveView, pushed — the

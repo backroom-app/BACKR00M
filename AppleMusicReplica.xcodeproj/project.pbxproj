@@ -35,6 +35,7 @@
 		2BA4ED24EF3EFCA29B2CD764 /* ArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DE673672D89568B1A55D9CA /* ArtworkView.swift */; };
 		2C36189CB3D539D5E67D2266 /* CreateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D77A308931755F24B535D6FA /* CreateService.swift */; };
 		2CA57CEA7BD3FB92BFFB9FB4 /* PanacheDirect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D81DBC3427491E2110D9C66 /* PanacheDirect.swift */; };
+		2D4ADD2E9FEF71833532BBF9 /* AlbumMergeSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBD6B14B64F2CF7C9E522D3 /* AlbumMergeSuggestions.swift */; };
 		2D820704B044AB116168678F /* LyricsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815F94EEBED0BB9D7E66B3A0 /* LyricsService.swift */; };
 		3044AD06E018DEF0040F1BA1 /* PlayHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 265DA06E71BD7150D452330F /* PlayHistoryStore.swift */; };
 		32CDD9AB3DA1D0E8AAEF107C /* OnlineAlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BF7193CEEB583C1254F798 /* OnlineAlbumView.swift */; };
@@ -277,6 +278,7 @@
 		91CC01D99C0CA5CEBF6776A2 /* NowPlayingArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingArtwork.swift; sourceTree = "<group>"; };
 		973799A401D9151923DFDCCB /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
 		98C12C9760A4EEA4A6871933 /* AudioEnvelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEnvelope.swift; sourceTree = "<group>"; };
+		9BBD6B14B64F2CF7C9E522D3 /* AlbumMergeSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumMergeSuggestions.swift; sourceTree = "<group>"; };
 		9BDDD195459A1644AA3C55AA /* AlbumActionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumActionMenu.swift; sourceTree = "<group>"; };
 		9F45D03C2A294FECC00A72D0 /* NativeDotsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDotsMenu.swift; sourceTree = "<group>"; };
 		A03078CE36A231AB25FB143E /* AppleStoreLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleStoreLookup.swift; sourceTree = "<group>"; };
@@ -660,6 +662,7 @@
 		C12FF3D65F70CADEC492F784 /* Local */ = {
 			isa = PBXGroup;
 			children = (
+				9BBD6B14B64F2CF7C9E522D3 /* AlbumMergeSuggestions.swift */,
 				2750E99688E92D96B142FC9C /* AlbumQuality.swift */,
 				D40D00962D272FE6DA77BA9B /* ArtworkStore.swift */,
 				74205E47A5568B25846324EC /* AutoLibraryDownloader.swift */,
@@ -817,6 +820,7 @@
 				D0E004E51E8851E13F541421 /* AlbumActionMenu.swift in Sources */,
 				95B5093D506A336AF27C3CA0 /* AlbumDetailView.swift in Sources */,
 				FFDA789B90FA7DAF802BC219 /* AlbumFactsStore.swift in Sources */,
+				2D4ADD2E9FEF71833532BBF9 /* AlbumMergeSuggestions.swift in Sources */,
 				84D3358883AECB5B717C3DE5 /* AlbumMergerView.swift in Sources */,
 				0891588B3A6CE00A3499A5E1 /* AlbumPresentation.swift in Sources */,
 				8E149394D2B5D1A5B0D56D9D /* AlbumQuality.swift in Sources */,
