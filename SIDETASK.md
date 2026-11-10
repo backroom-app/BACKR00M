@@ -15,7 +15,7 @@ Things to do outside the current focus. Tick them off as they land.
 - [x] **Stats: Liquid Glass page dots.** Show which swipe page you're on. They sit above the music bar and dissolve when the bar collapses, to show more content.
 
 - [ ] **Home: the spacing above "All Artists"** doesn't match the spacing above Library's "Recently Added" heading.
-- [ ] **Home: "Links work" on every artist** is pointless. Drop it, or only show the status when something's wrong.
+- [x] **Home: "Links work" on every artist.** Now only "Links partial" shows, when something is wrong.
 - [ ] **BIG: Home takes forever to load.** Profile it and make it fast.
 
 - [ ] **Search: recent searches.** Show your last 50 searches when Search opens (keyboard up). As soon as you start typing they go away and the results, or the "searching online" indicator, show instead.
