@@ -1,0 +1,64 @@
+import SwiftUI
+import UIKit
+
+/// Debug-only touch diagnostics: appends lines to Documents/amr-touch.log
+/// (pull with `pymobiledevice3 apps pull`/afc). Used to find where a touch
+/// is lost while something is closing. No-ops in Release.
+enum TouchLog {
+    #if DEBUG
+    private static let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("amr-touch.log")
+    private static let start = CFAbsoluteTimeGetCurrent()
+    #endif
+
+    static func log(_ line: String) {
+        #if DEBUG
+        let text = String(format: "%8.3f ", CFAbsoluteTimeGetCurrent() - start) + line + "\n"
+        print("[touch] " + line)
+        guard let data = text.data(using: .utf8) else { return }
+        if let handle = try? FileHandle(forWritingTo: url) {
+            defer { try? handle.close() }
+            _ = try? handle.seekToEnd()
+            try? handle.write(contentsOf: data)
+        } else {
+            try? data.write(to: url)
+        }
+        #endif
+    }
+}
+
+#if DEBUG
+/// Logs every finger-down the window receives, without consuming anything.
+/// Attach once (`.background(TouchLogProbe())`).
+struct TouchLogProbe: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView { ProbeView() }
+    func updateUIView(_ uiView: UIView, context: Context) {}
+
+    private final class ProbeView: UIView {
+        private let watcher = Watcher()
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard let window, window.gestureRecognizers?.contains(watcher) != true else { return }
+            window.addGestureRecognizer(watcher)
+        }
+    }
+
+    /// Never recognizes; just observes touches and lets everything through.
+    private final class Watcher: UIGestureRecognizer {
+        init() {
+            super.init(target: nil, action: nil)
+            cancelsTouchesInView = false
+            delaysTouchesBegan = false
+            delaysTouchesEnded = false
+        }
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            if let t = touches.first, let w = view {
+                let p = t.location(in: w)
+                TouchLog.log("window touch-down (\(Int(p.x)), \(Int(p.y))) ignoringEvents=\(!w.isUserInteractionEnabled)")
+            }
+            state = .failed
+        }
+        override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+    }
+}
+#endif
