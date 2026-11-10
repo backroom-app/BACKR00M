@@ -2679,7 +2679,7 @@ private struct StatsPageDots: View {
             HStack(spacing: 7) {
                 ForEach(0..<count, id: \.self) { i in
                     Circle()
-                        .fill(.white.opacity(i == index ? 0.95 : 0.35))
+                        .fill(i == index ? ModSettings.storedAccent() : .white.opacity(0.35))
                         .frame(width: 7, height: 7)
                 }
             }
