@@ -1330,7 +1330,8 @@ struct NowPlayingView: View {
                 tab: $queueTab,
                 currentTrack: currentTrack,
                 clock: clock,
-                onSeek: onScrub
+                onSeek: onScrub,
+                menuNavRows: { artistMenuRows(albumSymbol: "music.note.square") }
             )
             .frame(maxHeight: 844 - 104, alignment: .top)
             // Hidden queue state must never intercept: in landscape this
