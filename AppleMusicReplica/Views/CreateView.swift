@@ -17,8 +17,21 @@ struct CreateView: View {
 
 private struct CreateSignInView: View {
     @ObservedObject private var service = CreateService.shared
-    @State private var email = CreateService.shared.savedEmail
-    @State private var password = CreateService.shared.savedPassword
+    @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
+    @State private var password = CreateService.shared.savedPassword.isEmpty ? Self.pseudoPassword : CreateService.shared.savedPassword
+
+    // shortcut: Debug sign-in is pseudo — no email, any 6 digits pass, and the
+    // pre-filled test account is signed into (created on first use). Release
+    // runs the real email-code flow; needs Confirm email off in Auth.
+    #if DEBUG
+    static let pseudo = true
+    static let pseudoEmail = "tester@sideshow.test"
+    static let pseudoPassword = "sideshow-debug-1"
+    #else
+    static let pseudo = false
+    static let pseudoEmail = ""
+    static let pseudoPassword = ""
+    #endif
     @State private var code = ""
     @State private var linkSent = false
     @State private var showCodePad = false
@@ -46,12 +59,21 @@ private struct CreateSignInView: View {
             }
             Section {
                 Button("Email Me a Sign-In Code") {
+                    if Self.pseudo { linkSent = true; showCodePad = true; return }
                     run { try await service.sendCode(to: $0); linkSent = true; showCodePad = true }
                 }
                 .disabled(busy || email.isEmpty)
                 .popover(isPresented: $showCodePad) {
                     CodePad { entered in
-                        run { try await service.verify(email: $0, code: entered); showCodePad = false }
+                        run { address in
+                            if Self.pseudo {
+                                do { try await service.signIn(email: address, password: password) }
+                                catch { try await service.signUp(email: address, password: password) }
+                            } else {
+                                try await service.verify(email: address, code: entered)
+                            }
+                            showCodePad = false
+                        }
                     }
                     .presentationCompactAdaptation(.popover)
                     .presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
