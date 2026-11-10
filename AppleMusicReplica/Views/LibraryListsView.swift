@@ -305,9 +305,6 @@ struct LibraryAlbumsView: View {
                         // is squared so the art's top corners read square.
                         .contentShape(.contextMenuPreview, Rectangle())
                         .popoverTip(album.id == firstAlbumID ? LongPressTip() : nil, arrowEdge: .top)
-                        .simultaneousGesture(LongPressGesture(minimumDuration: 0.35).onEnded { _ in
-                            LongPressTip().invalidate(reason: .actionPerformed)
-                        })
                         .contextMenu {
                             LocalAlbumMenu(album: album,
                                            onAddToPlaylist: { items in
@@ -315,6 +312,9 @@ struct LibraryAlbumsView: View {
                                                DispatchQueue.main.async { pendingAdd = PendingPlaylistAdd(items: items) }
                                            },
                                            onDelete: { removeSaved = $0 })
+                            // The tip retires when the menu opens. (A simultaneous long-press
+                            // on the tile did it before and swallowed taps, owner.)
+                            .onAppear { LongPressTip().invalidate(reason: .actionPerformed) }
                         }
                         .plainMenuTint()
                         }
