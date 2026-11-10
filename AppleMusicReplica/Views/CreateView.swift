@@ -45,7 +45,7 @@ private struct CreateSignInView: View {
             ScreenVignette()
             // 7 between the two pills; 14 (twice that) above them.
             VStack(spacing: 7) {
-                Text("Create").font(.headline)
+                Text("Create").font(.largeTitle.bold())
                 Text("Upload your own tracks and play them anywhere.")
                     .font(.body)
                     .foregroundStyle(.white)
@@ -72,10 +72,11 @@ private struct CreateSignInView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 6)
             }
-            .padding(24)
+            // 21pt = the music bar's side margin (measured on device), used
+            // outside the card and between the card and its content.
+            .padding(21)
             .glassEffect(.regular, in: .rect(cornerRadius: 32, style: .continuous))
-            .frame(maxWidth: 380)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 21)
         }
         .sheet(isPresented: $showCode) {
             CodeSheet(email: email, busy: busy, error: error,
@@ -178,7 +179,7 @@ private struct CodeSheet: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("Enter Code").font(.headline)
+            Text("Enter Code").font(.largeTitle.bold())
             Text("Sent to \(email)").font(.subheadline).foregroundStyle(.secondary)
             ZStack {
                 TextField("", text: $code)
