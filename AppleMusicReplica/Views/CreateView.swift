@@ -19,6 +19,7 @@ private struct CreateSignInView: View {
     @ObservedObject private var service = CreateService.shared
     @State private var signingIn = false
     @State private var showEmail = false
+    @State private var sheetSide: CGFloat = 370
 
     var body: some View {
         ZStack {
@@ -35,25 +36,25 @@ private struct CreateSignInView: View {
                     Label(signingIn ? "Sign in with Apple" : "Sign up with Apple", systemImage: "apple.logo")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .tint(.white)
                 .foregroundStyle(.black)
                 Button { showEmail = true } label: {
                     Label(signingIn ? "Sign in with Email" : "Sign up with Email", systemImage: "envelope.fill")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Color(.systemGray4))
-                .foregroundStyle(.primary)
+                .buttonStyle(.glass)
                 if let error = service.callbackError {
                     Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
                 }
                 Button { signingIn.toggle() } label: {
-                    Text(signingIn ? "Don't have an account? **Sign Up**" : "Already have an account? **Sign In**")
+                    (Text(signingIn ? "Don't have an account? " : "Already have an account? ")
+                        .foregroundStyle(.secondary)
+                     + Text(signingIn ? "Sign Up" : "Sign In").bold()
+                        .foregroundStyle(ModSettings.storedAccent()))
                         .font(.footnote)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
                 .padding(.top, 6)
             }
             .controlSize(.large)
@@ -63,7 +64,8 @@ private struct CreateSignInView: View {
         }
         .sheet(isPresented: $showEmail) {
             EmailCodeSheet(signingIn: signingIn)
-                .presentationDetents([.height(UIScreen.main.bounds.width)])
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { sheetSide = $0 }
+                .presentationDetents([.height(sheetSide)])
                 .presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
         }
     }
@@ -99,7 +101,11 @@ private struct EmailCodeSheet: View {
                 CodePad { verify($0) }
                     .disabled(busy)
                 Button("Use a different email") { codeStep = false; error = nil }
-                    .font(.footnote)
+                    .font(.footnote.weight(.semibold))
+                    .buttonStyle(.glassProminent)
+                    .buttonBorderShape(.capsule)
+                    .tint(.white)
+                    .foregroundStyle(.black)
             } else {
                 Text(signingIn ? "Sign in with Email" : "Sign up with Email").font(.title3.bold())
                 TextField("Email", text: $email)
@@ -120,7 +126,7 @@ private struct EmailCodeSheet: View {
                 Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
             }
         }
-        .padding(20)
+        .padding(16)
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
@@ -217,20 +223,20 @@ private struct CodePad: View {
     private let keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"]
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 12) {
             HStack(spacing: 8) {
                 ForEach(0..<6, id: \.self) { i in
                     let ch = i < digits.count ? String(digits[digits.index(digits.startIndex, offsetBy: i)]) : ""
                     Text(ch)
                         .font(.title2.monospacedDigit().weight(.semibold))
-                        .frame(width: 36, height: 46)
+                        .frame(width: 36, height: 42)
                         .glassEffect(.regular.tint(i == digits.count ? .accentColor.opacity(0.35) : .clear),
                                      in: .rect(cornerRadius: 10))
                 }
             }
             .accessibilityElement()
             .accessibilityLabel("Code, \(digits.count) of 6 digits entered")
-            Grid(horizontalSpacing: 18, verticalSpacing: 8) {
+            Grid(horizontalSpacing: 20, verticalSpacing: 6) {
                 ForEach(0..<4, id: \.self) { row in
                     GridRow {
                         ForEach(0..<3, id: \.self) { col in key(keys[row * 3 + col]) }
@@ -243,7 +249,7 @@ private struct CodePad: View {
 
     @ViewBuilder private func key(_ label: String) -> some View {
         if label.isEmpty {
-            Color.clear.frame(width: 52, height: 52)
+            Color.clear.frame(width: 46, height: 46)
         } else {
             Button {
                 if label == "⌫" { if !digits.isEmpty { digits.removeLast() } ; return }
@@ -255,7 +261,7 @@ private struct CodePad: View {
                     if label == "⌫" { Image(systemName: "delete.left") } else { Text(label) }
                 }
                 .font(.title2.weight(.medium))
-                .frame(width: 52, height: 52)
+                .frame(width: 46, height: 46)
                 .contentShape(Circle())
             }
             .buttonStyle(.plain)
