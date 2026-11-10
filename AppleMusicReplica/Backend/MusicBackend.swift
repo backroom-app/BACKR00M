@@ -139,9 +139,6 @@ final class MusicBackend: ObservableObject {
                     player?.republishNowPlaying()
                 }
                 lap("artwork")
-                // shortcut: the motion prep blocks the main thread ~1.2s, which held the
-                // new song silent; it waits until the audio is up. Fix the block itself.
-                try? await Task.sleep(for: .milliseconds(500))
                 await AnimatedArtworkService.shared.prepare(for: track)
                 player?.republishNowPlaying()
                 lap("motion")
