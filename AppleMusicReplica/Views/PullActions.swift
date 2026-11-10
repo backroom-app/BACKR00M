@@ -26,6 +26,10 @@ private struct PullActionsModifier: ViewModifier {
     @State private var pull: CGFloat = 0
     @State private var armed = false
     @State private var selected = 0
+    /// Finger x and picked index when the picker armed; later picks move
+    /// relative to these at half the circle pitch (less finger travel).
+    @State private var armX: CGFloat = 0
+    @State private var armIndex = 0
     @Namespace private var glass
 
     /// Pull distance that splits the circle and arms the picker.
@@ -88,9 +92,12 @@ private struct PullActionsModifier: ViewModifier {
         if !armed, pull >= threshold {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             selected = index(at: location.x, width: width)
+            armX = location.x
+            armIndex = selected
             withAnimation(.spring(duration: 0.35, bounce: 0.3)) { armed = true }
         } else if armed {
-            let new = index(at: location.x, width: width)
+            let step = pitch / 2
+            let new = min(actions.count - 1, max(0, armIndex + Int(((location.x - armX) / step).rounded())))
             if new != selected {
                 UISelectionFeedbackGenerator().selectionChanged()
                 withAnimation(.spring(duration: 0.25, bounce: 0.3)) { selected = new }
