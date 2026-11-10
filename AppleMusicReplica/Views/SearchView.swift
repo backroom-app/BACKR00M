@@ -378,15 +378,14 @@ struct SearchView: View {
     // in trace order. Tiles carry their own traced 10%-white 1px stroke
     // (rx41.5 on rx42 = centered hairline -> 1/3pt).
     /// Last 50 searches, newest first (owner): shown while the field is up and empty.
-    @AppStorage("amr.recentSearches.v1") private var recentSearchesRaw = ""
+    @AppStorage(RecentSearches.storageKey) private var recentSearchesRaw = ""
     private var recentSearches: [String] {
-        recentSearchesRaw.split(separator: "\n").map(String.init)
+        RecentSearches.list(from: recentSearchesRaw)
     }
     private func rememberSearch(_ text: String) {
-        let term = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard term.count >= 2 else { return }
-        let rest = recentSearches.filter { $0.caseInsensitiveCompare(term) != .orderedSame }
-        recentSearchesRaw = ([term] + rest).prefix(50).joined(separator: "\n")
+        if let updated = RecentSearches.remembering(text, in: recentSearchesRaw) {
+            recentSearchesRaw = updated
+        }
     }
 
     private var recentSearchesList: some View {
