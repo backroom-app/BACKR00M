@@ -162,6 +162,10 @@ struct AppleMusicReplicaApp: App {
             } else {
                 ContentView()
                     .preferredColorScheme(.dark)
+                    .background(TransitionTapRelay.Installer())
+                    #if DEBUG
+                    .background(TouchLogProbe())
+                    #endif
             }
         }
     }
