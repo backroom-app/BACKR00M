@@ -27,6 +27,7 @@
 		276C78071FDCA73A02F0D60D /* AppleStoreLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A03078CE36A231AB25FB143E /* AppleStoreLookup.swift */; };
 		2938680C0A918B8B1ADB7265 /* LyricClipRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA517CE35EF1ACB4492DDD5 /* LyricClipRenderer.swift */; };
 		2972FBC111B92BC83880CFA7 /* StreamAssetLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A5C577EB64B96C78D7076BE /* StreamAssetLoader.swift */; };
+		2C36189CB3D539D5E67D2266 /* CreateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D77A308931755F24B535D6FA /* CreateService.swift */; };
 		2CA57CEA7BD3FB92BFFB9FB4 /* PanacheDirect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D81DBC3427491E2110D9C66 /* PanacheDirect.swift */; };
 		2D820704B044AB116168678F /* LyricsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815F94EEBED0BB9D7E66B3A0 /* LyricsService.swift */; };
 		3044AD06E018DEF0040F1BA1 /* PlayHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 265DA06E71BD7150D452330F /* PlayHistoryStore.swift */; };
@@ -115,6 +116,7 @@
 		E8F9364DC0E2F651051DA5B1 /* SearchLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68C92445140F8D3B0D0B6E8F /* SearchLogicTests.swift */; };
 		E96905AA5B24DDB6CCDAF8AF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F18537BD4A7DE9DCD68EFB8D /* Assets.xcassets */; };
 		EEAE74AA9531AE2CEF8E06D6 /* SystemVolume.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5495E3A0D289EC8B59E1C1CC /* SystemVolume.swift */; };
+		EF43A41B3341F04BF899FED0 /* CreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ED0568B6D1FAFFFCEEFD71D /* CreateView.swift */; };
 		F076382494044C2AC901555C /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1782376483DE12700D2D6044 /* Models.swift */; };
 		F07822D96DFCCFC07BBFB17B /* CatalogProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DFD9DBFCFD1674F25F6D12B /* CatalogProviders.swift */; };
 		F31557032CC709B1785C1784 /* DatabaseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB73847BF4B413782E3D6F8C /* DatabaseStore.swift */; };
@@ -190,6 +192,7 @@
 		3B9B50588FBB62AC67679DF5 /* VitrineMotionCatalog.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VitrineMotionCatalog.h; sourceTree = "<group>"; };
 		3D6D2693AEB3398966117F1D /* PreloadStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreloadStore.swift; sourceTree = "<group>"; };
 		3DE3FBE3F7C6709A05A7AF17 /* AlbumPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPresentation.swift; sourceTree = "<group>"; };
+		3ED0568B6D1FAFFFCEEFD71D /* CreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateView.swift; sourceTree = "<group>"; };
 		40102FAC2C70D235E65200AD /* VitrineMotionClip.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VitrineMotionClip.h; sourceTree = "<group>"; };
 		409C7A3F3B16E698CDA07FEA /* VitrineLyricsClip.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineLyricsClip.m; sourceTree = "<group>"; };
 		40B2F5A3AB01704E699B1E7C /* LibraryListsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryListsView.swift; sourceTree = "<group>"; };
@@ -259,6 +262,7 @@
 		D1D36031C6FD217C28121B44 /* AlbumFactsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumFactsStore.swift; sourceTree = "<group>"; };
 		D40D00962D272FE6DA77BA9B /* ArtworkStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkStore.swift; sourceTree = "<group>"; };
 		D7120507193140FE6A837247 /* PlaceholderViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderViews.swift; sourceTree = "<group>"; };
+		D77A308931755F24B535D6FA /* CreateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateService.swift; sourceTree = "<group>"; };
 		DA7B01EC10E766F52237702F /* PlaybackSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSessionStore.swift; sourceTree = "<group>"; };
 		DE4D37EDF7AE533E657107EE /* CatalogMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogMerge.swift; sourceTree = "<group>"; };
 		E1C541E81A46DE14F416A6CB /* SpotifyClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyClient.swift; sourceTree = "<group>"; };
@@ -300,6 +304,7 @@
 				B27AE2766C3E263F2FAE6549 /* MusicBackend.swift */,
 				3879683973976A81048AF082 /* Artwork */,
 				2E251F2EC18D2FFA978DF386 /* Audio */,
+				5A0B72B146E234B699F9AC23 /* Create */,
 				8364E614BF08870BF6C336AD /* LastFM */,
 				C12FF3D65F70CADEC492F784 /* Local */,
 				435CEFDF9D6425A95ECAD84E /* Lyrics */,
@@ -331,6 +336,7 @@
 				A81C253B34E74966A81A19D5 /* ArrowPopover.swift */,
 				0E9775CA134FDED40DA545D5 /* BackdropEngine.swift */,
 				6D7CFA43F08463AF924D1DF8 /* BackdropShaders.metal */,
+				3ED0568B6D1FAFFFCEEFD71D /* CreateView.swift */,
 				FE60B46E30CBC843C9BC6C23 /* HomeExploreView.swift */,
 				40B2F5A3AB01704E699B1E7C /* LibraryListsView.swift */,
 				18218D5312B7B7E8CE9C3B2D /* LNPopupSkipInstaller.swift */,
@@ -422,6 +428,14 @@
 				A5649ADCD79C392A44393B26 /* ModuleRegistry.swift */,
 			);
 			path = Modules;
+			sourceTree = "<group>";
+		};
+		5A0B72B146E234B699F9AC23 /* Create */ = {
+			isa = PBXGroup;
+			children = (
+				D77A308931755F24B535D6FA /* CreateService.swift */,
+			);
+			path = Create;
 			sourceTree = "<group>";
 		};
 		6D996CB9FE6DE1757E373CCF /* Packages */ = {
@@ -734,6 +748,8 @@
 				C1BA69BC6BCE2D59FA45F008 /* CatalogMerge.swift in Sources */,
 				F07822D96DFCCFC07BBFB17B /* CatalogProviders.swift in Sources */,
 				BFEDBB190B75D3720338FEC1 /* ContentView.swift in Sources */,
+				2C36189CB3D539D5E67D2266 /* CreateService.swift in Sources */,
+				EF43A41B3341F04BF899FED0 /* CreateView.swift in Sources */,
 				F31557032CC709B1785C1784 /* DatabaseStore.swift in Sources */,
 				331CC20029712B27F2184071 /* DebugSnapshot.swift in Sources */,
 				97335019253C9A36BEC8173F /* FavoritesStore.swift in Sources */,

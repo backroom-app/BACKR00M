@@ -15,6 +15,7 @@ enum AppTab: Hashable {
     case home
     case radio
     case library
+    case create
     case search
 }
 
@@ -41,11 +42,12 @@ struct ContentView: View {
     /// human tapping. Debug only — the phone build ignores it.
     static var snapshotTab: AppTab? {
         #if DEBUG
-        // AMR_TAB=home|radio|library|search opens that tab (hands-off screenshots).
+        // AMR_TAB=home|radio|library|create|search opens that tab (hands-off screenshots).
         switch ProcessInfo.processInfo.environment["AMR_TAB"] ?? UserDefaults.standard.string(forKey: "snapshotTab") {
         case "home": return .home
         case "radio": return .radio
         case "library": return .library
+        case "create": return .create
         case "search": return .search
         default: return nil
         }
@@ -233,6 +235,10 @@ struct ContentView: View {
 
             Tab("Library", systemImage: libraryIcon, value: AppTab.library) {
                 LibraryView()
+            }
+
+            Tab("Create", systemImage: "square.and.arrow.up.on.square", value: AppTab.create) {
+                CreateView()
             }
 
             // No `role: .search`: Search is a plain tab in the bar (the detached
