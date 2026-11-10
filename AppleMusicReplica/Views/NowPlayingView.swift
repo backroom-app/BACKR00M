@@ -1908,8 +1908,11 @@ private struct WaveformScrubBarView: View {
         // spring overshoots past the ends for a frame, and without the mask
         // the played fill renders outside the track — which is why the
         // waveform's press/release never read the same.
+        // A rectangle, not the plain bar's capsule: the capsule rounded off the end
+        // bars and shaved the tall ones, so the expanded waveform looked cropped
+        // inside a pill (owner). The ends still crop the spring's overshoot.
         .mask {
-            Capsule().frame(width: w, height: h)
+            Rectangle().frame(width: w, height: h)
         }
         .frame(width: w, height: expandedHeight, alignment: .center)
         .frame(width: max(width, expandedWidth), height: expandedHeight, alignment: .center)
