@@ -35,6 +35,28 @@ final class PlaybackResolver {
     /// past the bound.
     private func cacheResolved(_ resolved: MediaItem, for id: String) {
         cache.set(resolved, for: id)
+        saved[id] = resolved
+        if saved.count > 400 { saved.removeValue(forKey: saved.keys.first!) }
+        persistSoon()
+    }
+
+    // Matches survive relaunch (a match is a YouTube id: stable, unlike stream
+    // links). Replaying a search song skipped ~0.5-0.9s of module search (measured).
+    nonisolated private static let savedURL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("resolved-matches.json")
+    private lazy var saved: [String: MediaItem] = {
+        (try? Data(contentsOf: Self.savedURL))
+            .flatMap { try? JSONDecoder().decode([String: MediaItem].self, from: $0) } ?? [:]
+    }()
+    private var persistTask: Task<Void, Never>?
+    private func persistSoon() {
+        persistTask?.cancel()
+        let snapshot = saved
+        persistTask = Task.detached(priority: .utility) {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard !Task.isCancelled, let data = try? JSONEncoder().encode(snapshot) else { return }
+            try? data.write(to: Self.savedURL, options: .atomic)
+        }
     }
     private let engine = ModuleEngine.shared
     private let registry = ModuleRegistry.shared
@@ -65,7 +87,7 @@ final class PlaybackResolver {
             break
         }
 
-        if let cached = cache.value(for: item.id) { return cached }
+        if let cached = cache.value(for: item.id) ?? saved[item.id] { return cached }
 
         registry.warmUp()
         guard playbackModule() != nil else { throw ResolveError.noSource }
