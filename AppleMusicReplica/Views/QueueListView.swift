@@ -70,6 +70,8 @@ struct QueueHeaderOverlay: View {
     let clock: PlaybackClock
     /// Tap-a-lyric-line → seek there.
     var onSeek: (TimeInterval) -> Void = { _ in }
+    /// Now Playing's Go to Album / Go to Artist rows, so this ⋯ menu matches its own.
+    var menuNavRows: (() -> [UIMenuElement])? = nil
     /// Live playback state for the mode pills (shuffle / repeat / crossfade).
     @ObservedObject private var player = MusicBackend.shared.player
 
@@ -226,7 +228,8 @@ struct QueueHeaderOverlay: View {
                         },
                         onAddToPlaylist: { track in
                             pendingAdd = PendingPlaylistAdd(items: [track])
-                        }
+                        },
+                        navRows: menuNavRows
                     )
                     // Track Info covers tags — the Edit Tags row is gone.
                 }

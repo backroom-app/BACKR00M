@@ -307,6 +307,7 @@ struct PlayerDotMenuButton: View {
     var favorited: Bool = false
     var onToggleFavorite: (() -> Void)?
     var onAddToPlaylist: ((MediaItem) -> Void)?
+    var navRows: (() -> [UIMenuElement])? = nil
 
     @State private var infoTrackItem: MediaItem?
 
@@ -320,7 +321,12 @@ struct PlayerDotMenuButton: View {
             },
             onTrackInfo: {
                 if let track { infoTrackItem = track }
-            }
+            },
+            // The same menu as Now Playing's own ⋯ (owner: it looked wrong with the
+            // queue/lyrics open): without the track the Add/Favorite/Share strip
+            // shrank to a lone Favorite, and Go to Album/Artist were missing.
+            track: track,
+            navRows: navRows
         )
         .frame(width: 32, height: 32)
         // Same item-based popover as Now Playing: a genuine SwiftUI popover
