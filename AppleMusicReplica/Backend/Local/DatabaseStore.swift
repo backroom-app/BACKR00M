@@ -830,6 +830,25 @@ final class OfflineDownloadManager: ObservableObject {
     /// so raw values named dead folders ("is downloaded" / Remove Download
     /// missed every file). Rebased by the part under Documents/.
     nonisolated static func loadRemap() -> [String: String] {
+        // Memoized: rebuilding (bridge + rebase every path) on each lookup cost
+        // ~1s of main thread per song start (syncDiskSlots asks once per kept id).
+        remapCacheLock.lock(); defer { remapCacheLock.unlock() }
+        if let remapCache { return remapCache }
+        let built = buildRemap()
+        remapCache = built
+        return built
+    }
+
+    private nonisolated(unsafe) static var remapCache: [String: String]?
+    private nonisolated(unsafe) static let remapCacheLock = NSLock()
+
+    /// Every write to the index goes through here, so the memo can't go stale.
+    private nonisolated static func storeRemap(_ value: [String: String]) {
+        UserDefaults.standard.set(value, forKey: remapKey)
+        remapCacheLock.lock(); remapCache = nil; remapCacheLock.unlock()
+    }
+
+    private nonisolated static func buildRemap() -> [String: String] {
         let raw = UserDefaults.standard.dictionary(forKey: remapKey) as? [String: String] ?? [:]
         let docs = DatabaseStore.folder.path
         // Current container id (the component after /Application/). Paths in
@@ -857,7 +876,7 @@ final class OfflineDownloadManager: ObservableObject {
         defer { remapLock.unlock() }
         var map = loadRemap()
         map[remoteID] = localURL.path
-        UserDefaults.standard.set(map, forKey: remapKey)
+        storeRemap(map)
     }
 
     /// The WHOLE remote->local index in one decode, for passes that ask about
@@ -916,7 +935,7 @@ final class OfflineDownloadManager: ObservableObject {
         defer { remapLock.unlock() }
         var map = loadRemap()
         guard map.removeValue(forKey: remoteID) != nil else { return }
-        UserDefaults.standard.set(map, forKey: remapKey)
+        storeRemap(map)
     }
 
     /// Same, found from the file side: a downloaded copy that the library
@@ -928,7 +947,7 @@ final class OfflineDownloadManager: ObservableObject {
         let map = loadRemap()
         let kept = map.filter { $0.value != localPath }
         guard kept.count != map.count else { return }
-        UserDefaults.standard.set(kept, forKey: remapKey)
+        storeRemap(kept)
     }
 
     /// Every remote id that currently points at this local file (both the
