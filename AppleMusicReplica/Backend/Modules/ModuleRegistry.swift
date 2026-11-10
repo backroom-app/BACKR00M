@@ -366,10 +366,17 @@ final class ModuleRegistry: ObservableObject {
         // The user's pick wins; the module's declared default otherwise.
         let quality = ModuleEngine.settingValue(moduleID: moduleID, key: "quality")
             ?? info?.settings.first { $0.key == "quality" }?.defaultValue
-        let t0 = CFAbsoluteTimeGetCurrent()
+        // This module's stream links were capped earlier this session: go straight
+        // to its whole-file link (saves the stream call and its check, ~0.5s).
+        if cappedModules.contains(moduleID),
+           let download = try? await engine.downloadURL(moduleID: moduleID, trackID: trackID,
+                                                        quality: quality),
+           await StreamAssetLoader.servesWholeFile(download) {
+            streamCache["\(moduleID):\(trackID)"] = download
+            return download
+        }
         let result = try await engine.streamURL(moduleID: moduleID, trackID: trackID,
                                                 quality: quality)
-        NSLog("[AMR][timing] module streamURL %dms", Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))
         if let bitrate = result.bitrate {
             os_log(.info, "[Stream] %{public}@ %{public}@ → %d bps (%{public}@)",
                    moduleID, trackID, bitrate, result.declaredQuality ?? "-")
@@ -407,9 +414,11 @@ final class ModuleRegistry: ObservableObject {
         }
         if await StreamAssetLoader.servesWholeFile(stream) {
             fallback.cancel()
+            cappedModules.remove(moduleID)
             return stream
         }
         if let download = await fallback.value {
+            cappedModules.insert(moduleID)
             os_log(.info, "[Stream] %{public}@ capped by the CDN — falling back to the module's whole-file URL",
                    trackID)
             return download
@@ -419,6 +428,8 @@ final class ModuleRegistry: ObservableObject {
     }
 
     private var streamCache: [String: URL] = [:]
+    /// Modules whose stream links the CDN capped this session (see wholeFileURL).
+    private var cappedModules: Set<String> = []
 
     func clearStreamCache() {
         streamCache.removeAll()
