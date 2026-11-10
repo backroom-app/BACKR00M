@@ -209,6 +209,10 @@ struct LibraryView: View {
                 // Title keeps its own hidden background (unchanged).
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button("Edit") { showRowEditor = true }
+                        .opacity(chrome.hidden ? 0 : 1)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     LibraryTrailingItem(chrome: chrome, fadeSeconds: fadeSeconds) {
                         showSettings = true
                     }
@@ -222,6 +226,9 @@ struct LibraryView: View {
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
             }
+            .sheet(isPresented: $showRowEditor) {
+                LibraryRowEditor(orderRaw: $rowOrderRaw)
+            }
             .albumDeleteAlerts($albumPendingDeletion)
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
@@ -232,42 +239,28 @@ struct LibraryView: View {
 
     // MARK: - nav rows (Playlists / Artists / Albums / Songs / Favorites)
 
+    /// The five rows in the owner's order (Edit in the toolbar reorders them).
+    @AppStorage("amr.libraryRowOrder.v1") private var rowOrderRaw = LibraryRow.defaultOrder
+    private var rowOrder: [LibraryRow] { LibraryRow.order(from: rowOrderRaw) }
+    @State private var showRowEditor = false
+
     private var navRows: some View {
         VStack(spacing: 0) {
-            // Playlists pushes the user-playlist grid.
-            NavigationLink {
-                PlaylistsView()
-            } label: {
-                navRowContent(icon: "music.note.list", label: "Playlists")
+            ForEach(rowOrder) { row in
+                // Every row Apple Music's Library tab owns pushes a real list.
+                NavigationLink {
+                    switch row {
+                    case .playlists: PlaylistsView()
+                    case .artists: LibraryArtistsView()
+                    case .albums: LibraryAlbumsView()
+                    case .songs: LibrarySongsView()
+                    case .favorites: FavoritesView()
+                    }
+                } label: {
+                    navRowContent(icon: row.icon, label: row.title)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
-            // The three library lists were dead buttons — every row Apple
-            // Music's Library tab owns now pushes a real list.
-            NavigationLink {
-                LibraryArtistsView()
-            } label: {
-                navRowContent(icon: "music.mic", label: "Artists") // mic-on-stand glyph
-            }
-            .buttonStyle(.plain)
-            NavigationLink {
-                LibraryAlbumsView()
-            } label: {
-                navRowContent(icon: "square.stack", label: "Albums")
-            }
-            .buttonStyle(.plain)
-            NavigationLink {
-                LibrarySongsView()
-            } label: {
-                navRowContent(icon: "music.note", label: "Songs")
-            }
-            .buttonStyle(.plain)
-            // Favorites (star) pushes the favorited-songs list.
-            NavigationLink {
-                FavoritesView()
-            } label: {
-                navRowContent(icon: "star", label: "Favorites")
-            }
-            .buttonStyle(.plain)
         }
     }
 
@@ -2764,5 +2757,72 @@ private struct StatsPageDots: View {
         .allowsHitTesting(false)
         .accessibilityElement()
         .accessibilityLabel("Page \(index + 1) of \(count)")
+    }
+}
+
+
+/// The Library tab's five rows (owner: reorderable from the toolbar's Edit).
+enum LibraryRow: String, CaseIterable, Identifiable {
+    case playlists, artists, albums, songs, favorites
+    var id: String { rawValue }
+    static let defaultOrder = allCases.map(\.rawValue).joined(separator: ",")
+    /// Stored order, healed: unknown keys dropped, missing rows appended.
+    static func order(from raw: String) -> [LibraryRow] {
+        var rows: [LibraryRow] = []
+        for key in raw.split(separator: ",") {
+            if let row = LibraryRow(rawValue: String(key)), !rows.contains(row) { rows.append(row) }
+        }
+        return rows + allCases.filter { !rows.contains($0) }
+    }
+    var title: String {
+        switch self {
+        case .playlists: "Playlists"
+        case .artists: "Artists"
+        case .albums: "Albums"
+        case .songs: "Songs"
+        case .favorites: "Favorites"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .playlists: "music.note.list"
+        case .artists: "music.mic"
+        case .albums: "square.stack"
+        case .songs: "music.note"
+        case .favorites: "star"
+        }
+    }
+}
+
+private struct LibraryRowEditor: View {
+    @Binding var orderRaw: String
+    @Environment(\.dismiss) private var dismiss
+    @State private var rows: [LibraryRow] = []
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(rows) { row in
+                    Label(row.title, systemImage: row.icon)
+                }
+                .onMove { rows.move(fromOffsets: $0, toOffset: $1) }
+            }
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle("Library")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        orderRaw = rows.map(\.rawValue).joined(separator: ",")
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Reset") { rows = LibraryRow.allCases }
+                }
+            }
+            .onAppear { rows = LibraryRow.order(from: orderRaw) }
+        }
+        .presentationDetents([.medium])
     }
 }
