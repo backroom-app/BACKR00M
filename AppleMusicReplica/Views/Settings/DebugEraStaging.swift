@@ -182,7 +182,7 @@ extension BackendSettingsView {
         if let eras = response.eras, !eras.isEmpty {
             for era in eras where keywords.contains(where: { fold(era.name).contains($0) }) {
                 guard seen.insert(fold(era.name)).inserted else { continue }
-                out.append((era.name, era.tracks, ArtistCatalogView.eraArtworkURL(era)))
+                out.append((era.name, era.tracks, TrackerRules.eraArtworkURL(era)))
             }
         } else if let flat = response.tracks, !flat.isEmpty {
             let byEra = Dictionary(grouping: flat, by: \.era)
@@ -203,7 +203,7 @@ extension BackendSettingsView {
     fileprivate static func downloadEraGroup(artist: Artist, eraName: String, tracks: [V3Track], cover: URL?, alreadyHave: Set<String>, keepLatestOnly: Bool = true) async -> (downloaded: Int, skipped: Int, ids: [String]) {
         var ordered: [(track: V3Track, index: Int)] = []
         var position = 0
-        for track in tracks where !ArtistCatalogView.isLowQuality(track.quality) && ArtistCatalogView.isRecording(track) {
+        for track in tracks where !TrackerRules.isLowQuality(track.quality) && TrackerRules.isRecording(track) {
             ordered.append((track, position))
             position += 1
         }
@@ -233,16 +233,16 @@ extension BackendSettingsView {
             guard let url = resolved[track.stableID] else { return nil }
             return MediaItem(
                 id: "artistgrid.\(artist.sheetId).\(track.stableID)",
-                title: ArtistCatalogView.cleanTrackTitle(track.name.title),
-                artistName: ArtistCatalogView.trackArtistName(track, trackerArtist: artist.name),
+                title: TrackerRules.cleanTrackTitle(track.name.title),
+                artistName: TrackerRules.trackArtistName(track, trackerArtist: artist.name),
                 albumTitle: eraName,
                 albumArtistName: artist.name,
-                duration: ArtistCatalogView.seconds(track.trackLength),
+                duration: TrackerRules.seconds(track.trackLength),
                 artworkURL: cover,
                 source: .catalogTrack(provider: "artistgrid", trackID: track.stableID, streamURL: url),
                 discNumber: 1,
                 trackNumber: index + 1,
-                year: ArtistCatalogView.trackYear(track))
+                year: TrackerRules.trackYear(track))
         }
         let final = keepLatestOnly ? OfflineDownloadManager.filterLatestVersions(items) : items
         // Dupe guard: the same song shows up in several eras (and re-runs
@@ -276,7 +276,7 @@ extension BackendSettingsView {
     fileprivate static func downloadMergedAlbum(pools: [(artist: Artist, tracks: [V3Track], cover: URL?)], albumTitle: String, alreadyHave: Set<String>) async -> (downloaded: Int, skipped: Int, ids: [String], discCounts: [Int: Int]) {
         var ordered: [(artist: Artist, track: V3Track, poolIdx: Int)] = []
         for pool in pools {
-            for track in pool.tracks where !ArtistCatalogView.isLowQuality(track.quality) && ArtistCatalogView.isRecording(track) {
+            for track in pool.tracks where !TrackerRules.isLowQuality(track.quality) && TrackerRules.isRecording(track) {
                 ordered.append((pool.artist, track, ordered.count))
             }
         }
@@ -316,18 +316,18 @@ extension BackendSettingsView {
             guard resolved[entry.track.stableID] != nil else { continue }
             let item = MediaItem(
                 id: "artistgrid.\(entry.artist.sheetId).\(entry.track.stableID)",
-                title: ArtistCatalogView.cleanTrackTitle(entry.track.name.title),
-                artistName: ArtistCatalogView.trackArtistName(entry.track, trackerArtist: entry.artist.name),
+                title: TrackerRules.cleanTrackTitle(entry.track.name.title),
+                artistName: TrackerRules.trackArtistName(entry.track, trackerArtist: entry.artist.name),
                 albumTitle: albumTitle,
                 albumArtistName: albumArtist,
-                duration: ArtistCatalogView.seconds(entry.track.trackLength),
+                duration: TrackerRules.seconds(entry.track.trackLength),
                 artworkURL: cover,
                 source: .catalogTrack(provider: "artistgrid", trackID: entry.track.stableID, streamURL: resolved[entry.track.stableID]!),
-                year: ArtistCatalogView.trackYear(entry.track))
+                year: TrackerRules.trackYear(entry.track))
             poolItems.append(item)
             originByID[item.id] = (entry.artist.sheetId, entry.track.stableID, entry.poolIdx)
-            if let leak = ArtistCatalogView.trackerDate(entry.track.leakDate) { leakByID[item.id] = leak }
-            if let file = ArtistCatalogView.trackerDate(entry.track.fileDate) { fileByID[item.id] = file }
+            if let leak = TrackerRules.trackerDate(entry.track.leakDate) { leakByID[item.id] = leak }
+            if let file = TrackerRules.trackerDate(entry.track.fileDate) { fileByID[item.id] = file }
         }
         // One winner per song across BOTH trackers, each carrying its
         // song's earliest leak date (else earliest file/upload date).
