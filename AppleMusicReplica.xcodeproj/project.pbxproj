@@ -70,6 +70,7 @@
 		8161626D6ECB745010755C89 /* BackdropBlurMask.zlib in Resources */ = {isa = PBXBuildFile; fileRef = A3B98E92EB9749A46ECDE954 /* BackdropBlurMask.zlib */; };
 		84D3358883AECB5B717C3DE5 /* AlbumMergerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E580413BF98A9CFACBC67B6F /* AlbumMergerView.swift */; };
 		8561C70F85DF71BED62912F6 /* MusicBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = B27AE2766C3E263F2FAE6549 /* MusicBackend.swift */; };
+		88EF57A06E7D89408DA954F7 /* ArchiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6942B3AC8483C058B20018B8 /* ArchiveView.swift */; };
 		88F60B038F57D1D43BAE89EF /* ArtworkCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B7E1BB6BB7BAEE62159DF6 /* ArtworkCache.swift */; };
 		8B0245443A9F101EBE542888 /* SilenceTrimmer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 776EF00B24932CD80C1C27F0 /* SilenceTrimmer.swift */; };
 		8B9DF4A97B883D761D9FD652 /* ModuleRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5649ADCD79C392A44393B26 /* ModuleRegistry.swift */; };
@@ -225,6 +226,7 @@
 		66DE540554DE8E8979203CF8 /* PlaybackMenuContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackMenuContent.swift; sourceTree = "<group>"; };
 		68BAF61FB0405EBAAAB803C6 /* VitrineWordTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitrineWordTiming.swift; sourceTree = "<group>"; };
 		68C92445140F8D3B0D0B6E8F /* SearchLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchLogicTests.swift; sourceTree = "<group>"; };
+		6942B3AC8483C058B20018B8 /* ArchiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveView.swift; sourceTree = "<group>"; };
 		697536BF3583418BAE0A85BF /* VitrineMotionStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineMotionStore.m; sourceTree = "<group>"; };
 		6D7CFA43F08463AF924D1DF8 /* BackdropShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = BackdropShaders.metal; sourceTree = "<group>"; };
 		6E9F398D3CB43A24622F9E14 /* AppleSeeAllViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSeeAllViews.swift; sourceTree = "<group>"; };
@@ -340,6 +342,7 @@
 		0721FE773CDE0A24356CD04F /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				6942B3AC8483C058B20018B8 /* ArchiveView.swift */,
 				6080EF9E1F8CD01621E5C3E6 /* ArtworkManagerView.swift */,
 				ABE297D44AEECD7FC00F8D4C /* DirectoryListingView.swift */,
 				A985DB7F99C5C07204D0653E /* RoadmapView.swift */,
@@ -775,6 +778,7 @@
 				7941FC0A02C7572E5D489B51 /* AppleSearchSuggestions.swift in Sources */,
 				4E9F26A9DCC9CD0BB7E3BB4A /* AppleSeeAllViews.swift in Sources */,
 				276C78071FDCA73A02F0D60D /* AppleStoreLookup.swift in Sources */,
+				88EF57A06E7D89408DA954F7 /* ArchiveView.swift in Sources */,
 				FCC319110307E763CC194D19 /* ArrowPopover.swift in Sources */,
 				88F60B038F57D1D43BAE89EF /* ArtworkCache.swift in Sources */,
 				95125199EEC7F60926BFC270 /* ArtworkManagerView.swift in Sources */,
