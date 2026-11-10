@@ -18,7 +18,7 @@ Things to do outside the current focus. Tick them off as they land.
 - [x] **Home: "Links work" on every artist.** Now only "Links partial" shows, when something is wrong.
 - [x] **BIG: Home takes forever to load.** Measured: the artists show 0.45-0.58s after launch (cache, 50-80ms), photos on the first frame. The waits were the app-wide ~1s main-thread stalls (download index rebuilt on every lookup), fixed.
 
-- [ ] **Search: recent searches.** Show your last 50 searches when Search opens (keyboard up). As soon as you start typing they go away and the results, or the "searching online" indicator, show instead.
+- [x] **Search: recent searches.** Show your last 50 searches when Search opens (keyboard up). As soon as you start typing they go away and the results, or the "searching online" indicator, show instead.
 
 - [ ] **Waveform playback bar doesn't expand** like the regular bar does while dragging; it looks cropped inside a rounded pill (the regular bar's clip).
 
