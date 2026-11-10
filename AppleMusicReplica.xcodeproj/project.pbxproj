@@ -40,6 +40,7 @@
 		3F91B38F13691833A1C526F5 /* AppleMusicReplicaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 055B1BA73C65D5991920964E /* AppleMusicReplicaApp.swift */; };
 		3FB8D001216B8278121556AA /* PlaylistsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36F256FB228E6DF0E8BF38C0 /* PlaylistsView.swift */; };
 		443ECDBD7C91C29967BAEDE6 /* LRUCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893C1B1DC1D5452D5338E1F7 /* LRUCache.swift */; };
+		4444E0697131804C92E6BA8B /* MenuHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8596027E32E0FB91A3D28780 /* MenuHealth.swift */; };
 		4E9F26A9DCC9CD0BB7E3BB4A /* AppleSeeAllViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E9F398D3CB43A24622F9E14 /* AppleSeeAllViews.swift */; };
 		4ED021F7D7941B437E9282E3 /* AlbumGroupingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E37242E3DC0C31AE01047E2 /* AlbumGroupingTests.swift */; };
 		525363407182DDBD9084E7D5 /* SearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09BA562ADA25B0DE0594DB21 /* SearchService.swift */; };
@@ -230,6 +231,7 @@
 		7FCD240335D6E06DD0682DC0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		7FEF1C11D158FBEC2977DC0B /* OnlinePlaylistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlinePlaylistView.swift; sourceTree = "<group>"; };
 		815F94EEBED0BB9D7E66B3A0 /* LyricsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsService.swift; sourceTree = "<group>"; };
+		8596027E32E0FB91A3D28780 /* MenuHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuHealth.swift; sourceTree = "<group>"; };
 		893C1B1DC1D5452D5338E1F7 /* LRUCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRUCache.swift; sourceTree = "<group>"; };
 		8A5C577EB64B96C78D7076BE /* StreamAssetLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamAssetLoader.swift; sourceTree = "<group>"; };
 		8C7B0FB1E20C418B39F5C6D6 /* PlaylistStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistStore.swift; sourceTree = "<group>"; };
@@ -345,6 +347,7 @@
 				16D12A16B26A9DCC6DA6A8CF /* IconBox.swift */,
 				40B2F5A3AB01704E699B1E7C /* LibraryListsView.swift */,
 				18218D5312B7B7E8CE9C3B2D /* LNPopupSkipInstaller.swift */,
+				8596027E32E0FB91A3D28780 /* MenuHealth.swift */,
 				75E56EAB3109818463F99BDB /* MenuLabView.swift */,
 				261C48119AF7393F1C8A9304 /* ModulesView.swift */,
 				794DF43926CEB8BD40450D56 /* MusicViews.swift */,
@@ -776,6 +779,7 @@
 				95933D08748CC48EE101966F /* LyricVideoRenderer.swift in Sources */,
 				2D820704B044AB116168678F /* LyricsService.swift in Sources */,
 				0BBA9CD7D8330C93F660DEFD /* MediaLibrary.swift in Sources */,
+				4444E0697131804C92E6BA8B /* MenuHealth.swift in Sources */,
 				B95A1942B8A53E72E68B4530 /* MenuLabView.swift in Sources */,
 				8FC261681E55C4D85C10579C /* ModSettings.swift in Sources */,
 				F076382494044C2AC901555C /* Models.swift in Sources */,
