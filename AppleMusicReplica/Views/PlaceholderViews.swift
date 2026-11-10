@@ -197,7 +197,6 @@ struct LibraryView: View {
             .pullActions([
                 PullAction(id: "edit", title: "Edit Library", systemImage: "list.bullet") { showRowEditor = true },
                 PullAction(id: "add", title: "Add Music", systemImage: "plus") { showAddMusic = true },
-                PullAction(id: "shuffle", title: "Shuffle All", systemImage: "shuffle") { shuffleAll() },
                 PullAction(id: "settings", title: "Settings", systemImage: "gearshape") { showSettings = true },
             ])
             .fileImporter(isPresented: $showAddMusic, allowedContentTypes: [.audio],
@@ -233,14 +232,6 @@ struct LibraryView: View {
     private var rowOrder: [LibraryRow] { LibraryRow.order(from: rowOrderRaw) }
     @State private var showRowEditor = false
     @State private var showAddMusic = false
-
-    private func shuffleAll() {
-        let player = MusicBackend.shared.player
-        let tracks = library.albums.flatMap(\.tracks)
-        guard let first = tracks.randomElement() else { return }
-        if !player.isShuffled { player.toggleShuffle() }
-        Task { try? await player.play(first, queue: tracks) }
-    }
 
     private var navRows: some View {
         VStack(spacing: 0) {
