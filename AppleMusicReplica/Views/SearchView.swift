@@ -46,7 +46,7 @@ struct SearchView: View {
     @ObservedObject private var catalog = SearchService.shared
     @State private var songHits: [MediaItem] = []
     @State private var albumHits: [LocalAlbum] = []
-    @State private var moduleSections: [ModuleSection] = []
+    @State private var moduleSections: [ModuleSearchSection] = []
     @State private var moduleSearching = false
     /// Catalog row currently being matched to a full-length source.
     @State private var resolvingItemID: String?
@@ -82,13 +82,6 @@ struct SearchView: View {
         .pickerStyle(.segmented)
         .controlSize(.large)
         .padding(.horizontal, 20)
-    }
-
-    private struct ModuleSection: Identifiable {
-        var id: String { moduleID }
-        let moduleID: String
-        let name: String
-        let hits: [MediaItem]
     }
 
     var body: some View {
@@ -321,52 +314,7 @@ struct SearchView: View {
         moduleSearching = true
         // Keep previous sections visible while the new query flies.
         searchTask = Task {
-            // Fan-out concurrently; each source is isolated — one failing
-            // (Qobuz/TorBox/Cerberus without keys, etc.) never blocks the
-            // others and never shows an error. Timeout 12s per source.
-            var collected: [ModuleSection] = []
-            await withTaskGroup(of: ModuleSection?.self) { group in
-                for module in sources {
-                    group.addTask {
-                        // Per-module timeout race
-                        await withTaskGroup(of: [MediaItem]?.self) { inner in
-                            inner.addTask {
-                                do { return try await modules.search(query: trimmed, module: module) }
-                                catch { return nil }
-                            }
-                            inner.addTask {
-                                try? await Task.sleep(nanoseconds: 12_000_000_000)
-                                return nil as [MediaItem]? // sentinel for timeout
-                            }
-                            var result: [MediaItem]? = nil
-                            var gotReal = false
-                            for await value in inner {
-                                if !gotReal {
-                                    // First completion: if it's an array it's the real search;
-                                    // if the sleep won first, treat as timeout (nil).
-                                    // We detect by checking if task that completed was sleep's nil
-                                    // vs search's nil-on-error. Both are nil here, so we need
-                                    // a different signal — use isCancelled trick: prefer non-nil,
-                                    // but on timeout we return nil and cancel.
-                                    result = value
-                                    gotReal = true
-                                    inner.cancelAll()
-                                }
-                            }
-                            guard let hits = result, !hits.isEmpty else { return nil }
-                            return ModuleSection(moduleID: module.moduleID, name: module.name, hits: hits)
-                        }
-                    }
-                }
-                for await section in group {
-                    if Task.isCancelled { break }
-                    if let section { collected.append(section) }
-                }
-            }
-            guard !Task.isCancelled else { return }
-            // Keep catalog order
-            let order = sources.map(\.moduleID)
-            collected.sort { (order.firstIndex(of: $0.moduleID) ?? 999) < (order.firstIndex(of: $1.moduleID) ?? 999) }
+            guard let collected = await modules.searchSections(query: trimmed, sources: sources) else { return }
             moduleSections = collected
             moduleSearching = false
         }
@@ -481,7 +429,7 @@ struct SearchView: View {
         play(song, queue: albumTracks ?? [song], errorSink: { playbackError = $0 })
     }
 
-    private func playModule(_ song: MediaItem, in section: ModuleSection) {
+    private func playModule(_ song: MediaItem, in section: ModuleSearchSection) {
         playbackError = nil
         // Queue the whole result page for that source so next/previous flows
         // through those search results (stream URLs resolve lazily per track).
