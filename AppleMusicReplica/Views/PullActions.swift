@@ -14,7 +14,7 @@ extension View {
     ///
     /// - Picker: drag in from the right edge (upper two thirds). A ••• glass
     ///   circle follows the thumb in; past `threshold` (haptic) it splits into
-    ///   an ✕ plus one circle per action, fanned over a 135° arc left of
+    ///   an ✕ plus one circle per action, fanned over a 150° arc left of
     ///   where the drag started. Point the thumb at a circle to pick it (it
     ///   grows, color unchanged; a tick per change) and release to run it.
     ///   Bringing the thumb back to where it started picks ✕: release closes.
@@ -52,7 +52,7 @@ private struct PullActionsModifier: ViewModifier {
     private let large: CGFloat = 62
     private let radius: CGFloat = 120
     /// The actions span this arc, centered on pointing straight left.
-    private let span: Double = 135
+    private let span: Double = 150
     /// Within this distance of the start, nothing is picked.
     private let deadZone: CGFloat = 30
 
@@ -94,25 +94,31 @@ private struct PullActionsModifier: ViewModifier {
     private var picker: some View {
         let progress = min(pull / threshold, 1)
         let c = center
+        // The ✕, nudged in off the edge, is the arc's true center.
+        let hub = CGPoint(x: c.x - large / 2 - 6, y: c.y)
         return GlassEffectContainer(spacing: 24) {
             ZStack {
                 if armed {
                     ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
                         let picked = selected == index
-                        circle(action.systemImage, size: picked ? large : small, picked: picked)
+                        let size = picked ? large : small
+                        // Outer edges trace one circle around the ✕: a picked
+                        // circle grows inward, never past the rim.
+                        let r = radius + small / 2 - size / 2
+                        circle(action.systemImage, size: size, picked: picked)
                             .glassEffectID(action.id, in: glass)
-                            .position(x: c.x + radius * cos(angle(index)), y: c.y - radius * sin(angle(index)))
+                            .position(x: hub.x + r * cos(angle(index)), y: hub.y - r * sin(angle(index)))
                     }
                     // ✕ at the arc's center (nudged in off the edge): picked
                         // while the thumb stays near where the drag started.
                     circle("xmark", size: selected == nil ? large : small, picked: selected == nil)
                         .glassEffectID("more", in: glass)
-                        .position(x: c.x - large / 2 - 6, y: c.y)
+                        .position(hub)
                     if let selected {
                         Text(actions[selected].title)
                             .font(.footnote.weight(.semibold))
                             .fixedSize()
-                            .position(x: c.x - radius - large * 1.2, y: c.y)
+                            .position(x: hub.x - radius - large * 1.1, y: hub.y)
                     }
                 } else {
                     circle("ellipsis", size: small, picked: false)
