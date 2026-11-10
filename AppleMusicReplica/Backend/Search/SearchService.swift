@@ -319,7 +319,10 @@ final class SearchService: ObservableObject {
             // best-metadata row per recording, so the ranked release rather than
             // some other pressing becomes the row.
             if !ranked.isEmpty {
-                merged[.itunes] = ranked + (merged[.itunes] ?? [])
+                // Plain before mixed/remix cuts: the merge keeps the FIRST row per
+                // recording, and Apple's ranked page can name the "(Mixed)" one,
+                // which then hid the original (owner: "Pink + White (Mixed)").
+                merged[.itunes] = Self.demoteVariants(ranked + (merged[.itunes] ?? []))
             }
 
             guard !merged.isEmpty else {
