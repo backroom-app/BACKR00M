@@ -176,7 +176,7 @@ private struct PullActionsModifier: ViewModifier {
         case .reach:
             // Settles with the quarter line under the release point (or back up on a tiny pull).
             if translation.y > 40 {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.5)
                 settledDrop = reachTarget(location.y, size)
                 withAnimation(.spring(duration: 0.35, bounce: 0.15)) { drop = settledDrop; reached = true }
             } else {
