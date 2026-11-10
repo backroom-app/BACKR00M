@@ -107,7 +107,8 @@ private struct CenteredTipCard: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Close tip")
         }
-        .padding(14)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 18)   // 14 read tight above the title / below the text (owner)
         // Natural height only: without this the popover stretched the card tall.
         .fixedSize(horizontal: false, vertical: true)
         // Liquid Glass instead of the popover's flat dark fill (owner).
