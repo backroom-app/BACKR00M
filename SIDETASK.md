@@ -10,7 +10,7 @@ Things to do outside the current focus. Tick them off as they land.
 - [x] **Stats: page swipe needed too much force.** It now commits at 15% of the width.
 - [x] **Stats: a swipe made while the previous one was finishing was ignored.** You can now catch a sliding page and push it on or pull it back.
 - [x] **Stats > Artists: the time-range button wasn't a pill.**
-- [ ] **Stats: the red arrows aren't fully red (or blue).** (Need to know which arrows: nothing in Stats draws accent-colored arrows.)
+- [x] **Stats: the time-range arrows weren't the full accent color.** Now pure accent, no opacity.
 - [x] **Stats (main tab): drop the "Song" label.** It only shows songs, so the label is redundant.
 - [x] **Stats: Liquid Glass page dots.** Show which swipe page you're on. They sit above the music bar and dissolve when the bar collapses, to show more content.
 
