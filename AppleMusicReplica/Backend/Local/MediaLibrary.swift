@@ -585,7 +585,10 @@ extension MediaLibrary {
     /// + per-group sorts run once per library change, not once per album
     /// render (LocalAlbumView re-renders on player ticks).
     func duplicateCopies(in albums: [LocalAlbum]) -> [String: [DuplicateCopy]] {
-        let key = Set(albums.flatMap { [$0.id] + $0.tracks.map(\.id) })
+        // Every caller passes `self.albums`, whose didSet clears the key: an
+        // album count + first/last id is enough to tell. Hashing every track id
+        // on each call cost the album page on every player tick (it observes it).
+        let key: Set<String> = ["\(albums.count)", albums.first?.id ?? "", albums.last?.id ?? ""]
         if dupCacheKey == key { return dupCache }
         let copies = Self.computeDuplicateCopies(in: albums)
         dupCacheKey = key
