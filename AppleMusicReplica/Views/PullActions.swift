@@ -11,7 +11,7 @@ struct PullAction: Identifiable {
 
 extension View {
     /// Replaces toolbar buttons with a pull-down picker: pull down from the
-    /// top quarter of the screen and a ••• glass circle grows in; past the
+    /// top third of the screen and a ••• glass circle grows in; past the
     /// threshold (haptic) it splits into one glass circle per action. Slide
     /// left/right to pick (the picked circle grows, color unchanged; a tick
     /// per change), let go to run it. Releasing before the split cancels.
@@ -116,7 +116,7 @@ private struct PullActionsModifier: ViewModifier {
 }
 
 /// A pan that only begins for a mostly-downward drag starting in the top
-/// quarter of the view, and wins over the content's scroll there (the
+/// third of the view, and wins over the content's scroll there (the
 /// scroll view's pan waits for this one to fail).
 private struct TopPullGesture: UIGestureRecognizerRepresentable {
     let onChange: (_ translation: CGPoint, _ location: CGPoint, _ width: CGFloat) -> Void
@@ -147,7 +147,7 @@ private struct TopPullGesture: UIGestureRecognizerRepresentable {
             guard let pan = g as? UIPanGestureRecognizer, let view = pan.view else { return false }
             let start = pan.location(in: view)
             let v = pan.velocity(in: view)
-            return start.y < view.bounds.height / 4 && v.y > 0 && v.y > abs(v.x)
+            return start.y < view.bounds.height / 3 && v.y > 0 && v.y > abs(v.x)
         }
 
         func gestureRecognizer(_ g: UIGestureRecognizer,
