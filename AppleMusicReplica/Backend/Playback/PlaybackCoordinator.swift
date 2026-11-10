@@ -1001,6 +1001,9 @@ final class PlaybackCoordinator: ObservableObject {
         // placeholder instead of streaming plain AirPlay audio.
         player.allowsExternalPlayback = false
         player.usesExternalPlaybackWhileExternalScreenIsActive = false
+        // Start on the first playable audio instead of AVFoundation's ~2s
+        // "evaluating buffering rate" wait on every stream (measured).
+        player.automaticallyWaitsToMinimizeStalling = false
         avPlayer = player
         currentPlayerItem = item
         overlapExhaustedTrackID = nil
