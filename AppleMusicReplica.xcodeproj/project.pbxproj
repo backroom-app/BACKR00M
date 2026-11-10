@@ -134,6 +134,7 @@
 		F07822D96DFCCFC07BBFB17B /* CatalogProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DFD9DBFCFD1674F25F6D12B /* CatalogProviders.swift */; };
 		F31557032CC709B1785C1784 /* DatabaseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB73847BF4B413782E3D6F8C /* DatabaseStore.swift */; };
 		F38564B4C2C640D2F8B87210 /* SpotifyClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1C541E81A46DE14F416A6CB /* SpotifyClient.swift */; };
+		FA2826DBB660CAA94323CDF1 /* DebugEraStaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B5C882F6B4A340325CF4A6A /* DebugEraStaging.swift */; };
 		FCC319110307E763CC194D19 /* ArrowPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81C253B34E74966A81A19D5 /* ArrowPopover.swift */; };
 		FFDA789B90FA7DAF802BC219 /* AlbumFactsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D36031C6FD217C28121B44 /* AlbumFactsStore.swift */; };
 /* End PBXBuildFile section */
@@ -216,6 +217,7 @@
 		42DEF2F6FD3F35A24F799170 /* AppleMusicReplicaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AppleMusicReplicaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		44B015006D84904C819CD941 /* PlaybackResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackResolver.swift; sourceTree = "<group>"; };
 		469FC3F56E658DFF4AEF936F /* MenuLabTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuLabTests.swift; sourceTree = "<group>"; };
+		4B5C882F6B4A340325CF4A6A /* DebugEraStaging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugEraStaging.swift; sourceTree = "<group>"; };
 		4CEDAA49E619EB4F23B8E1C4 /* LyricsParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsParsingTests.swift; sourceTree = "<group>"; };
 		4D43F982B797D2A69425EE36 /* ArtistGridKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ArtistGridKit; path = Packages/ArtistGridKit; sourceTree = SOURCE_ROOT; };
 		4DFD9DBFCFD1674F25F6D12B /* CatalogProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogProviders.swift; sourceTree = "<group>"; };
@@ -349,6 +351,7 @@
 				6942B3AC8483C058B20018B8 /* ArchiveView.swift */,
 				6080EF9E1F8CD01621E5C3E6 /* ArtworkManagerView.swift */,
 				EBD609DC88A2AA2793C8CF2B /* BackendSettingsView.swift */,
+				4B5C882F6B4A340325CF4A6A /* DebugEraStaging.swift */,
 				ABE297D44AEECD7FC00F8D4C /* DirectoryListingView.swift */,
 				A985DB7F99C5C07204D0653E /* RoadmapView.swift */,
 				16326DB6A41028607A344C47 /* TrimManagerView.swift */,
@@ -804,6 +807,7 @@
 				2C36189CB3D539D5E67D2266 /* CreateService.swift in Sources */,
 				EF43A41B3341F04BF899FED0 /* CreateView.swift in Sources */,
 				F31557032CC709B1785C1784 /* DatabaseStore.swift in Sources */,
+				FA2826DBB660CAA94323CDF1 /* DebugEraStaging.swift in Sources */,
 				331CC20029712B27F2184071 /* DebugSnapshot.swift in Sources */,
 				5292933CDF22457354B79951 /* DirectoryListingView.swift in Sources */,
 				97335019253C9A36BEC8173F /* FavoritesStore.swift in Sources */,
