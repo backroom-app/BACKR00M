@@ -194,6 +194,16 @@ final class FrameVideoSource: ObservableObject {
     private static let context = CIContext()
     /// Last decoded frame per video file, so a flight can show the cover without a player.
     @MainActor static var latestFrames: [URL: CGImage] = [:]
+    /// Most recent last: the cache keeps 4 videos' frames. Dropping a frame when its
+    /// player went away (review PR #8) left a rebuilt cover blank until its first
+    /// decode, a one-frame blink on tap (owner); a small cap bounds memory instead.
+    @MainActor private static var frameOrder: [URL] = []
+    @MainActor static func storeFrame(_ frame: CGImage, for url: URL) {
+        latestFrames[url] = frame
+        frameOrder.removeAll { $0 == url }
+        frameOrder.append(url)
+        while frameOrder.count > 4 { latestFrames[frameOrder.removeFirst()] = nil }
+    }
     /// Now Playing's source: the flight draws its frames from this running player.
     @MainActor static weak var nowPlaying: FrameVideoSource?
     /// Now Playing is showing a full-screen tall cover, so there is no square art to fly.
@@ -246,10 +256,6 @@ final class FrameVideoSource: ObservableObject {
         player.pause()
         let player = player
         Task { @MainActor in CoverPlayhead.save(player, for: key0) }
-        // Drop this video's cached frame (review PR #8: one full-size frame per
-        // album ever opened stayed in memory for the session).
-        let key = url
-        Task { @MainActor in FrameVideoSource.latestFrames.removeValue(forKey: key) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         lifecycleObservers.forEach(NotificationCenter.default.removeObserver)
     }
@@ -275,7 +281,7 @@ final class FrameVideoSource: ObservableObject {
             last = Self.context.createCGImage(image, from: image.extent)
             if let frame = last {
                 let key = url
-                Task { @MainActor in Self.latestFrames[key] = frame }
+                Task { @MainActor in Self.storeFrame(frame, for: key) }
             }
         }
         return last
