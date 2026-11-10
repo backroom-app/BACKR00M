@@ -43,12 +43,14 @@ private struct CreateSignInView: View {
         ZStack {
             ArtMarquee().ignoresSafeArea()
             ScreenVignette()
-            VStack(spacing: 14) {
+            // 7 between the two pills; 14 (twice that) above them.
+            VStack(spacing: 7) {
                 Text("Create").font(.largeTitle.bold())
+                    .padding(.bottom, 7)
                 Text("Upload your own tracks and play them anywhere.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .padding(.bottom, 10)
+                    .padding(.bottom, 7)
                 // Apple's own button (HIG). Sign-in itself waits for the paid
                 // developer account, so the result is ignored for now.
                 Button {} label: {
@@ -106,7 +108,7 @@ private struct CreateSignInView: View {
                     Image(systemName: "arrow.right")
                         .font(.body.weight(.bold))
                         .foregroundStyle(.white)
-                        .frame(width: 42, height: 42)
+                        .frame(width: 36, height: 36) // 7pt inset all round in the 50pt pill
                         .background(ModSettings.storedAccent(), in: .circle)
                 }
                 .buttonStyle(PressScale())
@@ -114,7 +116,7 @@ private struct CreateSignInView: View {
                 .accessibilityLabel("Continue")
             }
             .padding(.leading, 20)
-            .padding(.trailing, 4)
+            .padding(.trailing, 7)
             .frame(height: 50)
             .background(Color(.systemGray5), in: .capsule)
             .glassEffect(.regular, in: .capsule)
@@ -249,8 +251,8 @@ private struct ScreenVignette: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .stroke(Color(.systemBackground), lineWidth: 40)
-            .blur(radius: 18)
+            .stroke(Color(.systemBackground), lineWidth: 90)
+            .blur(radius: 24)
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
