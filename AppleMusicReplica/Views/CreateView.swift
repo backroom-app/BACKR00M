@@ -54,7 +54,7 @@ private struct CreateSignInView: View {
                 // Apple's own button (HIG). Sign-in itself waits for the paid
                 // developer account, so the result is ignored for now.
                 Button {} label: {
-                    Label(signingIn ? "Sign in with Apple" : "Sign up with Apple", systemImage: "apple.logo")
+                    HStack { IconBox(systemName: "apple.logo"); Text(signingIn ? "Sign in with Apple" : "Sign up with Apple") }
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()))
@@ -122,7 +122,7 @@ private struct CreateSignInView: View {
                 typingEmail = true
                 emailFocused = true
             } label: {
-                Label(signingIn ? "Sign in with Email" : "Sign up with Email", systemImage: "envelope.fill")
+                HStack { IconBox(systemName: "envelope.fill"); Text(signingIn ? "Sign in with Email" : "Sign up with Email") }
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(SolidGlassButtonStyle(fill: Color(.systemGray4), text: .white, shape: Capsule()))
