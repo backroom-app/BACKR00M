@@ -1983,6 +1983,10 @@ private struct SongRow: View {
                         // "The Horizon)"); Apple's tracklist doesn't, and only
                         // UIKit exposes that switch (lineBreakStrategy).
                         TrackTitleLabel(text: song.pending ? "" : song.title)
+                            // A UIKit view takes the touch itself, so taps on the title
+                            // never reached the row's Button (owner: track number plays,
+                            // title doesn't). Let them fall through to the row.
+                            .allowsHitTesting(false)
                             // The tip points at the title TEXT (an invisible copy at the
                             // label's 16pt), not the whole row or the label's full width.
                             .overlay(alignment: .topLeading) {
