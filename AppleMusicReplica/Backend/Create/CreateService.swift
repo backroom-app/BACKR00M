@@ -53,9 +53,10 @@ final class CreateService: ObservableObject {
 
     // MARK: - Auth (email one-time code)
 
-    func sendCode(to email: String) async throws {
+    /// `create: false` for sign-in, so a typo'd address doesn't make a new account.
+    func sendCode(to email: String, create: Bool = true) async throws {
         _ = try await call("auth/v1/otp?redirect_to=\(Self.callback)",
-                           body: ["email": email, "create_user": true], auth: false)
+                           body: ["email": email, "create_user": create], auth: false)
     }
 
     /// Where the email's link lands: Auth verifies it, then redirects here

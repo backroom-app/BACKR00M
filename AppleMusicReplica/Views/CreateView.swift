@@ -17,12 +17,71 @@ struct CreateView: View {
 
 private struct CreateSignInView: View {
     @ObservedObject private var service = CreateService.shared
-    @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
-    @State private var password = CreateService.shared.savedPassword.isEmpty ? Self.pseudoPassword : CreateService.shared.savedPassword
+    @State private var signingIn = false
+    @State private var showEmail = false
 
-    // shortcut: Debug sign-in is pseudo — no email, any 6 digits pass, and the
-    // pre-filled test account is signed into (created on first use). Release
-    // runs the real email-code flow; needs Confirm email off in Auth.
+    var body: some View {
+        ZStack {
+            ArtMarquee().ignoresSafeArea()
+            Color(.systemBackground).opacity(0.7).ignoresSafeArea()
+            VStack(spacing: 14) {
+                Text("Create").font(.largeTitle.bold())
+                Text("Upload your own tracks and play them anywhere.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, 10)
+                // Apple sign-in waits for the paid developer account.
+                Button {} label: {
+                    Label(signingIn ? "Sign in with Apple" : "Sign up with Apple", systemImage: "apple.logo")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.white)
+                .foregroundStyle(.black)
+                Button { showEmail = true } label: {
+                    Label(signingIn ? "Sign in with Email" : "Sign up with Email", systemImage: "envelope.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(.systemGray4))
+                .foregroundStyle(.primary)
+                if let error = service.callbackError {
+                    Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
+                }
+                Button { signingIn.toggle() } label: {
+                    Text(signingIn ? "Don't have an account? **Sign Up**" : "Already have an account? **Sign In**")
+                        .font(.footnote)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .padding(.top, 6)
+            }
+            .controlSize(.large)
+            .buttonBorderShape(.capsule)
+            .frame(maxWidth: 360)
+            .padding(.horizontal, 24)
+        }
+        .sheet(isPresented: $showEmail) {
+            EmailCodeSheet(signingIn: signingIn)
+                .presentationDetents([.height(UIScreen.main.bounds.width)])
+                .presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
+        }
+    }
+}
+
+/// Email, then the 6-digit code — for sign-up and sign-in alike.
+private struct EmailCodeSheet: View {
+    let signingIn: Bool
+    @ObservedObject private var service = CreateService.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
+    @State private var codeStep = false
+    @State private var busy = false
+    @State private var error: String?
+
+    // shortcut: Debug sign-in is pseudo — no email is sent, any 6 digits pass,
+    // and the pre-filled test account is signed into (created on first use).
+    // Release runs the real email-code flow (needs custom SMTP for the code).
     #if DEBUG
     static let pseudo = true
     static let pseudoEmail = "tester@sideshow.test"
@@ -32,88 +91,120 @@ private struct CreateSignInView: View {
     static let pseudoEmail = ""
     static let pseudoPassword = ""
     #endif
-    @State private var code = ""
-    @State private var linkSent = false
-    @State private var showCodePad = false
-    @State private var busy = false
-    @State private var error: String?
 
     var body: some View {
-        Form {
-            Section {
+        VStack(spacing: 12) {
+            if codeStep {
+                Text("We sent a code to \(email)").font(.subheadline).foregroundStyle(.secondary)
+                CodePad { verify($0) }
+                    .disabled(busy)
+                Button("Use a different email") { codeStep = false; error = nil }
+                    .font(.footnote)
+            } else {
+                Text(signingIn ? "Sign in with Email" : "Sign up with Email").font(.title3.bold())
                 TextField("Email", text: $email)
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                SecureField("Password", text: $password)
-                    .textContentType(.password)
-            } footer: {
-                Text("Upload your own tracks and play them anywhere.")
+                    .textFieldStyle(.roundedBorder)
+                Button { send() } label: {
+                    Text("Continue").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+                .disabled(busy || !email.contains("@"))
             }
-            Section {
-                Button("Sign In") { run { try await service.signIn(email: $0, password: password) } }
-                    .disabled(busy || email.isEmpty || password.isEmpty)
-                Button("Create Account") { run { try await service.signUp(email: $0, password: password) } }
-                    .disabled(busy || email.isEmpty || password.count < 6)
-            }
-            Section {
-                Button("Email Me a Sign-In Code") {
-                    if Self.pseudo { linkSent = true; showCodePad = true; return }
-                    run { try await service.sendCode(to: $0); linkSent = true; showCodePad = true }
-                }
-                .disabled(busy || email.isEmpty)
-                .popover(isPresented: $showCodePad) {
-                    CodePad { entered in
-                        run { address in
-                            if Self.pseudo {
-                                do { try await service.signIn(email: address, password: password) }
-                                catch { try await service.signUp(email: address, password: password) }
-                            } else {
-                                try await service.verify(email: address, code: entered)
-                            }
-                            showCodePad = false
-                        }
-                    }
-                    .presentationCompactAdaptation(.popover)
-                    .presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
-                }
-                if linkSent {
-                    Button("Enter Code") { showCodePad = true }
-                }
-                if linkSent {
-                    TextField("Or paste the email's link", text: $code)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    Button("Sign In with Link") { run { try await service.verify(email: $0, code: code) } }
-                        .disabled(busy || code.isEmpty)
-                }
-            } footer: {
-                if linkSent { Text("Tap the link in the email on this phone. It opens the app signed in.") }
-            }
-            if let error = error ?? service.callbackError {
-                Section { Text(error).foregroundStyle(.red) }
+            if let error {
+                Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
             }
         }
-        .navigationTitle("Create")
+        .padding(20)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
-    private func run(_ action: @escaping (String) async throws -> Void) {
+    private var address: String { email.trimmingCharacters(in: .whitespaces) }
+
+    private func send() {
+        if Self.pseudo { codeStep = true; return }
+        run {
+            try await service.sendCode(to: address, create: !signingIn)
+            codeStep = true
+        }
+    }
+
+    private func verify(_ code: String) {
+        run {
+            if Self.pseudo {
+                do { try await service.signIn(email: address, password: Self.pseudoPassword) }
+                catch { try await service.signUp(email: address, password: Self.pseudoPassword) }
+            } else {
+                try await service.verify(email: address, code: code)
+            }
+            dismiss()
+        }
+    }
+
+    private func run(_ action: @escaping () async throws -> Void) {
         busy = true; error = nil
-        let address = email.trimmingCharacters(in: .whitespaces)
         Task {
             defer { busy = false }
-            do { try await action(address) } catch {
-                // Built-in mailer allows ~2 emails/hour: an earlier email's
-                // link still works, so offer the paste box anyway.
-                if error.localizedDescription.contains("(429)") {
-                    linkSent = true
-                    self.error = "Too many emails right now. Use a password, or paste the link from the last email."
-                } else {
-                    self.error = error.localizedDescription
+            do { try await action() } catch {
+                self.error = error.localizedDescription.contains("(429)")
+                    ? "Too many emails right now. Try again in a few minutes."
+                    : error.localizedDescription
+            }
+        }
+    }
+}
+
+/// Rows of placeholder album squares drifting left and right (sign-in backdrop).
+private struct ArtMarquee: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let size: CGFloat = 96
+    private let gap: CGFloat = 10
+
+    var body: some View {
+        TimelineView(.animation(paused: reduceMotion)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            GeometryReader { geo in
+                let step = size + gap
+                let count = Int(geo.size.width * 1.4 / step) + 3
+                VStack(spacing: gap) {
+                    ForEach(0..<Int(geo.size.height / step) + 2, id: \.self) { row in
+                        let dir: Double = row.isMultiple(of: 2) ? 1 : -1
+                        let travelled = t * (12 + Double(row % 3) * 5)
+                        let whole = Int(travelled / step)
+                        let shift = CGFloat(travelled.truncatingRemainder(dividingBy: step)) * dir
+                        HStack(spacing: gap) {
+                            ForEach(0..<count, id: \.self) { i in
+                                PlaceholderArt(seed: row * 41 + i - whole * Int(dir))
+                                    .frame(width: size, height: size)
+                            }
+                        }
+                        .offset(x: shift - step * 1.5)
+                    }
                 }
             }
         }
+        .rotationEffect(.degrees(-10))
+        .scaleEffect(1.25)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct PlaceholderArt: View {
+    let seed: Int
+    var body: some View {
+        let h = Double(((seed * 37) % 100 + 100) % 100) / 100
+        RoundedRectangle(cornerRadius: 12)
+            .fill(LinearGradient(colors: [Color(hue: h, saturation: 0.55, brightness: 0.85),
+                                          Color(hue: (h + 0.12).truncatingRemainder(dividingBy: 1),
+                                                saturation: 0.7, brightness: 0.55)],
+                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay(Image(systemName: "music.note").font(.title).foregroundStyle(.white.opacity(0.55)))
     }
 }
 
@@ -127,7 +218,6 @@ private struct CodePad: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Text("Enter Code").font(.headline)
             HStack(spacing: 8) {
                 ForEach(0..<6, id: \.self) { i in
                     let ch = i < digits.count ? String(digits[digits.index(digits.startIndex, offsetBy: i)]) : ""
@@ -140,7 +230,7 @@ private struct CodePad: View {
             }
             .accessibilityElement()
             .accessibilityLabel("Code, \(digits.count) of 6 digits entered")
-            Grid(horizontalSpacing: 14, verticalSpacing: 12) {
+            Grid(horizontalSpacing: 18, verticalSpacing: 8) {
                 ForEach(0..<4, id: \.self) { row in
                     GridRow {
                         ForEach(0..<3, id: \.self) { col in key(keys[row * 3 + col]) }
@@ -148,13 +238,12 @@ private struct CodePad: View {
                 }
             }
         }
-        .padding(22)
         .frame(width: 290)
     }
 
     @ViewBuilder private func key(_ label: String) -> some View {
         if label.isEmpty {
-            Color.clear.frame(width: 66, height: 66)
+            Color.clear.frame(width: 52, height: 52)
         } else {
             Button {
                 if label == "⌫" { if !digits.isEmpty { digits.removeLast() } ; return }
@@ -165,8 +254,8 @@ private struct CodePad: View {
                 Group {
                     if label == "⌫" { Image(systemName: "delete.left") } else { Text(label) }
                 }
-                .font(.title.weight(.medium))
-                .frame(width: 66, height: 66)
+                .font(.title2.weight(.medium))
+                .frame(width: 52, height: 52)
                 .contentShape(Circle())
             }
             .buttonStyle(.plain)
