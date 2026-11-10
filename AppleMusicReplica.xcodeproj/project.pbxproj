@@ -27,6 +27,7 @@
 		220D78BC2A6A31E1A8E02BC1 /* RadioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC064BE22EA575208C62FB9B /* RadioView.swift */; };
 		25C1B57892D501B66C4E67D5 /* ToolbarChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DE8587E3225908E2B324033 /* ToolbarChrome.swift */; };
 		276C78071FDCA73A02F0D60D /* AppleStoreLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A03078CE36A231AB25FB143E /* AppleStoreLookup.swift */; };
+		28834B448D00980B5401FE67 /* PopupBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0043EC1F12579BF56453D5 /* PopupBar.swift */; };
 		2938680C0A918B8B1ADB7265 /* LyricClipRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA517CE35EF1ACB4492DDD5 /* LyricClipRenderer.swift */; };
 		2972FBC111B92BC83880CFA7 /* StreamAssetLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A5C577EB64B96C78D7076BE /* StreamAssetLoader.swift */; };
 		2BA4ED24EF3EFCA29B2CD764 /* ArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DE673672D89568B1A55D9CA /* ArtworkView.swift */; };
@@ -229,6 +230,7 @@
 		4DFD9DBFCFD1674F25F6D12B /* CatalogProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogProviders.swift; sourceTree = "<group>"; };
 		5495E3A0D289EC8B59E1C1CC /* SystemVolume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemVolume.swift; sourceTree = "<group>"; };
 		5A0745175785F316AA140B03 /* BackdropLUT.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackdropLUT.swift; sourceTree = "<group>"; };
+		5C0043EC1F12579BF56453D5 /* PopupBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupBar.swift; sourceTree = "<group>"; };
 		5FDE48B65E8F36E8198BFE5C /* AppleSearchSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSearchSuggestions.swift; sourceTree = "<group>"; };
 		6080EF9E1F8CD01621E5C3E6 /* ArtworkManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkManagerView.swift; sourceTree = "<group>"; };
 		63813ABE2E7F8750254FD72F /* ModuleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleEngine.swift; sourceTree = "<group>"; };
@@ -411,6 +413,7 @@
 				7D81DBC3427491E2110D9C66 /* PanacheDirect.swift */,
 				66DE540554DE8E8979203CF8 /* PlaybackMenuContent.swift */,
 				36F256FB228E6DF0E8BF38C0 /* PlaylistsView.swift */,
+				5C0043EC1F12579BF56453D5 /* PopupBar.swift */,
 				B4DC5E6B09B23D70936D51B5 /* PopupTransition.swift */,
 				C4136F99E5E10286DB18DD39 /* QueueListView.swift */,
 				DC064BE22EA575208C62FB9B /* RadioView.swift */,
@@ -873,6 +876,7 @@
 				B4C2D1F64ADB971982123F21 /* PlaybackSessionStore.swift in Sources */,
 				39FB0845885CC4C42F40A615 /* PlaylistStore.swift in Sources */,
 				3FB8D001216B8278121556AA /* PlaylistsView.swift in Sources */,
+				28834B448D00980B5401FE67 /* PopupBar.swift in Sources */,
 				1D51EA3C13A1DE8C80EE012D /* PopupTransition.swift in Sources */,
 				08C536C810AE61B0F5CAB1DE /* PreloadStore.swift in Sources */,
 				B977112C1A7494A08CAFE752 /* QueueListView.swift in Sources */,
