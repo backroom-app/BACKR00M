@@ -1,4 +1,3 @@
-import AuthenticationServices
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -52,12 +51,15 @@ private struct CreateSignInView: View {
                     .padding(.bottom, 10)
                 // Apple's own button (HIG). Sign-in itself waits for the paid
                 // developer account, so the result is ignored for now.
-                SignInWithAppleButton(signingIn ? .signIn : .signUp, onRequest: { _ in }, onCompletion: { _ in })
-                    .signInWithAppleButtonStyle(.white)
-                    .frame(height: 50)
-                    .clipShape(.capsule)
-                    .glassEffect(.regular.interactive(), in: .capsule)
-                    .id(signingIn) // the label is fixed at creation
+                Button {} label: {
+                    Label(signingIn ? "Sign in with Apple" : "Sign up with Apple", systemImage: "apple.logo")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.black)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(.white, in: .capsule)
+                }
+                .buttonStyle(PressScale())
+                .glassEffect(.regular, in: .capsule)
                 emailButton
                 if let message = error ?? service.callbackError {
                     Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
@@ -101,16 +103,21 @@ private struct CreateSignInView: View {
                     .focused($emailFocused)
                     .onSubmit(send)
                 Button(action: send) {
-                    Image(systemName: "arrow.right.circle.fill").font(.title2)
+                    Image(systemName: "arrow.right")
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 42, height: 42)
+                        .background(ModSettings.storedAccent(), in: .circle)
                 }
+                .buttonStyle(PressScale())
                 .disabled(busy || !email.contains("@"))
                 .accessibilityLabel("Continue")
             }
             .padding(.leading, 20)
-            .padding(.trailing, 8)
+            .padding(.trailing, 4)
             .frame(height: 50)
             .background(Color(.systemGray5), in: .capsule)
-            .glassEffect(.regular.interactive(), in: .capsule)
+            .glassEffect(.regular, in: .capsule)
         } else {
             Button {
                 typingEmail = true
@@ -121,8 +128,8 @@ private struct CreateSignInView: View {
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(Color(.systemGray5), in: .capsule)
             }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .capsule)
+            .buttonStyle(PressScale())
+            .glassEffect(.regular, in: .capsule)
         }
     }
 
@@ -216,12 +223,22 @@ private struct CodeSheet: View {
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(.white, in: .capsule)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScale())
+            .glassEffect(.regular, in: .capsule)
             .disabled(busy)
         }
         .padding(24)
         .frame(maxHeight: .infinity, alignment: .top)
         .onAppear { focused = true }
+    }
+}
+
+/// Press feedback without a color change: a slight shrink only.
+private struct PressScale: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.spring(duration: 0.2), value: configuration.isPressed)
     }
 }
 
