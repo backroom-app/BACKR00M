@@ -21,7 +21,7 @@ private struct CreateSignInView: View {
     @State private var typingEmail = false
     @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
     @State private var showCode = false
-    @State private var sheetSide: CGFloat = 370
+    @State private var sheetSide: CGFloat = 260 // replaced by the measured content height
     @State private var busy = false
     @State private var error: String?
     @FocusState private var emailFocused: Bool
@@ -82,7 +82,8 @@ private struct CreateSignInView: View {
                           typingEmail = true
                           emailFocused = true
                       })
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { sheetSide = $0 }
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheetSide = $0 }
                 .presentationDetents([.height(sheetSide)])
         }
     }
@@ -193,7 +194,7 @@ private struct CodeSheet: View {
                         Text(i < chars.count ? String(chars[i]) : "")
                             .font(.title2.monospacedDigit().weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(Color(.systemGray5), in: .rect(cornerRadius: 12))
+                            .glassEffect(.regular, in: .rect(cornerRadius: 12))
                             .overlay(RoundedRectangle(cornerRadius: 12)
                                 .stroke(i == chars.count && focused ? ModSettings.storedAccent() : .clear, lineWidth: 2))
                     }
@@ -214,7 +215,6 @@ private struct CodeSheet: View {
             .disabled(busy)
         }
         .padding(24)
-        .frame(maxHeight: .infinity, alignment: .top)
         .onAppear { focused = true }
     }
 }
