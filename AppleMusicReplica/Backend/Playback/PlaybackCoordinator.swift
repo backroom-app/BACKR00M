@@ -1632,6 +1632,10 @@ final class PlaybackCoordinator: ObservableObject {
         }
         if playing != isPlaying { isPlaying = playing }
         // Tap -> audible, logged once per play (timing the search-result delay).
+        if let tapAt = timingTapAt, player.timeControlStatus != .playing {
+            NSLog("[AMR][timing] tick %dms waiting: %@", Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000),
+                  player.reasonForWaitingToPlay?.rawValue ?? "paused")
+        }
         if let tapAt = timingTapAt, player.timeControlStatus == .playing {
             timingTapAt = nil
             NSLog("[AMR][timing] audible at %dms", Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))
