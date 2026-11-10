@@ -18,8 +18,9 @@ struct CreateView: View {
 private struct CreateSignInView: View {
     @ObservedObject private var service = CreateService.shared
     @State private var email = ""
+    @State private var password = ""
     @State private var code = ""
-    @State private var codeSent = false
+    @State private var linkSent = false
     @State private var busy = false
     @State private var error: String?
 
@@ -31,23 +32,31 @@ private struct CreateSignInView: View {
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .disabled(codeSent)
-                if codeSent {
-                    TextField("Code, or paste the email's link", text: $code)
-                        .textContentType(.oneTimeCode)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                }
+                SecureField("Password", text: $password)
+                    .textContentType(.password)
             } footer: {
-                Text(codeSent ? "Tap the link in the email we sent to \(email) on this phone. It opens the app signed in."
-                              : "Upload your own tracks and play them anywhere. We email you a sign-in code.")
+                Text("Upload your own tracks and play them anywhere.")
             }
             Section {
-                Button(codeSent ? "Sign In" : "Send Code") { submit() }
-                    .disabled(busy || email.isEmpty || (codeSent && code.count < 6))
-                if codeSent {
-                    Button("Use a Different Email") { codeSent = false; code = "" }
+                Button("Sign In") { run { try await service.signIn(email: $0, password: password) } }
+                    .disabled(busy || email.isEmpty || password.isEmpty)
+                Button("Create Account") { run { try await service.signUp(email: $0, password: password) } }
+                    .disabled(busy || email.isEmpty || password.count < 6)
+            }
+            Section {
+                Button("Email Me a Sign-In Link") {
+                    run { try await service.sendCode(to: $0); linkSent = true }
                 }
+                .disabled(busy || email.isEmpty)
+                if linkSent {
+                    TextField("Or paste the email's link", text: $code)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    Button("Sign In with Link") { run { try await service.verify(email: $0, code: code) } }
+                        .disabled(busy || code.isEmpty)
+                }
+            } footer: {
+                if linkSent { Text("Tap the link in the email on this phone. It opens the app signed in.") }
             }
             if let error = error ?? service.callbackError {
                 Section { Text(error).foregroundStyle(.red) }
@@ -56,25 +65,19 @@ private struct CreateSignInView: View {
         .navigationTitle("Create")
     }
 
-    private func submit() {
+    private func run(_ action: @escaping (String) async throws -> Void) {
         busy = true; error = nil
+        let address = email.trimmingCharacters(in: .whitespaces)
         Task {
             defer { busy = false }
-            do {
-                let address = email.trimmingCharacters(in: .whitespaces)
-                if codeSent {
-                    try await CreateService.shared.verify(email: address, code: code)
+            do { try await action(address) } catch {
+                // Built-in mailer allows ~2 emails/hour: an earlier email's
+                // link still works, so offer the paste box anyway.
+                if error.localizedDescription.contains("(429)") {
+                    linkSent = true
+                    self.error = "Too many emails right now. Use a password, or paste the link from the last email."
                 } else {
-                    try await CreateService.shared.sendCode(to: address)
-                    codeSent = true
-                }
-            } catch {
-                self.error = error.localizedDescription
-                // Rate-limited (built-in mailer: ~2 emails/hour): an earlier
-                // email still works, so offer the box to paste its link.
-                if !codeSent, error.localizedDescription.contains("(429)") {
-                    codeSent = true
-                    self.error = "Too many emails right now. Paste the link or code from the last email you got."
+                    self.error = error.localizedDescription
                 }
             }
         }

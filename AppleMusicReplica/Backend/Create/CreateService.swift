@@ -100,6 +100,22 @@ final class CreateService: ObservableObject {
         try store(tokenResponse: data, email: email)
     }
 
+    func signIn(email: String, password: String) async throws {
+        let data = try await call("auth/v1/token?grant_type=password",
+                                  body: ["email": email, "password": password], auth: false)
+        try store(tokenResponse: data, email: email)
+    }
+
+    /// With "Confirm email" off in Auth (no mail needed while testing) the
+    /// response carries a session; with it on, the user must confirm first.
+    func signUp(email: String, password: String) async throws {
+        let data = try await call("auth/v1/signup", body: ["email": email, "password": password], auth: false)
+        guard (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["access_token"] != nil else {
+            throw APIError(message: "Check your email to confirm the account, then sign in.")
+        }
+        try store(tokenResponse: data, email: email)
+    }
+
     func signOut() {
         session = nil
         KeychainStore.delete(account: Self.keychainAccount)
