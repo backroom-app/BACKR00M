@@ -91,6 +91,9 @@ struct HomeExploreView: View {
                             .padding(.horizontal, 20)
                     } else {
                         sectionHeader(isSearching ? "Results" : "All Artists")
+                            // Library's gap above "Recently Added": 30.33pt from the rule to
+                            // the cap top; here it measured 14.67 from the search field.
+                            .padding(.top, 15.67)
                         LazyVGrid(columns: artistGridColumns, spacing: 0) {
                             ForEach(matches) { artist in
                                 NavigationLink(value: artist) {
