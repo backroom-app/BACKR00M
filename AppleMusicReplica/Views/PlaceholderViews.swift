@@ -823,10 +823,11 @@ struct RadioView: View {
                     .foregroundStyle(.secondary)
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            // Same height and fill as the List/Grid switcher beside it (measured: 32pt, 28,28,31).
+            .frame(height: 32)
             .background(
                 Capsule()   // a pill (owner), not a rounded rectangle
-                    .fill(Color.white.opacity(0.07))
+                    .fill(Color(uiColor: .tertiarySystemFill))
             )
         }
     }
