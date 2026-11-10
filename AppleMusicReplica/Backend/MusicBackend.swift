@@ -126,14 +126,22 @@ final class MusicBackend: ObservableObject {
                 // of the previous one (wordless cover flashed into the animated
                 // box for a frame). The lyrics fetch and the artwork prepares
                 // then also race in parallel rather than serial.
+                var t = CFAbsoluteTimeGetCurrent()
+                func lap(_ step: String) {
+                    let now = CFAbsoluteTimeGetCurrent()
+                    NSLog("[AMR][timing] started-hook %@ %dms", step, Int((now - t) * 1000)); t = now
+                }
                 if let player {
                     LyricLockScreenService.shared.startMonitoring(player: player, track: track)
                 }
+                lap("lyricsMonitor")
                 if await NowPlayingArtworkStore.shared.prepare(for: track) {
                     player?.republishNowPlaying()
                 }
+                lap("artwork")
                 await AnimatedArtworkService.shared.prepare(for: track)
                 player?.republishNowPlaying()
+                lap("motion")
                 // Lock-screen lyrics watch the new track (renders per line
                 // change; no-op when the Mod Settings switch is off).
                 if let player {
@@ -155,9 +163,11 @@ final class MusicBackend: ObservableObject {
                     // video is rendered while this one plays — preloading the
                     // lyrics and the art it needs, exactly like the lyrics pane
                     // prefetches. Only the first song of a session ever waits.
+                    lap("lyricVideo")
                     if let next = player.previewNext() {
                         LyricVideoStore.shared.preloadNext(track: next)
                     }
+                    lap("preloadNext")
                     LyricVideoStore.shared.cancel(exceptTrackIDs: Set([track.id,
                                                                        player.previewNext()?.id].compactMap { $0 }))
                 }
