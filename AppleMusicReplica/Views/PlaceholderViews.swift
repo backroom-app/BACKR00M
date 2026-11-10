@@ -2701,7 +2701,8 @@ private struct StatsPageDots: View {
             .padding(.vertical, 8)
             .glassEffect(.regular, in: .capsule)
             .position(x: geo.size.width / 2, y: anchorY)
-            // Always visible; follows the bar's live frame, so no animation of its own (owner).
+            // Always visible; rides down and up with the bar (owner).
+            .animation(.smooth(duration: 0.35), value: anchorY)
             .animation(.snappy(duration: 0.2), value: index)
         }
         .ignoresSafeArea()
