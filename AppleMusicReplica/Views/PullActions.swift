@@ -30,6 +30,10 @@ private struct PullActionsModifier: ViewModifier {
     /// relative to these at half the circle pitch (less finger travel).
     @State private var armX: CGFloat = 0
     @State private var armIndex = 0
+    /// Reachability: how far the content sits lowered (0 or a third of the
+    /// screen once settled; follows the finger while dragging).
+    @State private var drop: CGFloat = 0
+    @State private var reached = false
     @Namespace private var glass
 
     /// Pull distance that splits the circle and arms the picker.
@@ -41,7 +45,17 @@ private struct PullActionsModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .gesture(TopPullGesture(onChange: changed, onEnd: ended))
+            .offset(y: drop)
+            .overlay(alignment: .top) {
+                // Lowered: tapping the freed top area raises the content again.
+                if reached {
+                    Color.clear
+                        .frame(height: drop)
+                        .contentShape(Rectangle())
+                        .onTapGesture { raise() }
+                }
+            }
+            .gesture(TopPullGesture(isReached: reached, onChange: changed, onEnd: ended))
             .overlay(alignment: .top) { picker }
     }
 
@@ -87,7 +101,19 @@ private struct PullActionsModifier: ViewModifier {
 
     // MARK: Gesture
 
-    private func changed(_ translation: CGPoint, _ location: CGPoint, _ width: CGFloat) {
+    private func changed(_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) {
+        let width = size.width
+        switch zone {
+        case .toolbar: break
+        case .reach:
+            drop = min(size.height / 3, max(0, translation.y))
+            return
+        case .raise:
+            drop = max(0, size.height / 3 + min(0, translation.y))
+            return
+        case .inert:
+            return
+        }
         pull = max(0, translation.y)
         if !armed, pull >= threshold {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -105,12 +131,36 @@ private struct PullActionsModifier: ViewModifier {
         }
     }
 
-    private func ended() {
+    private func ended(_ zone: PullZone, _ translation: CGPoint, _ size: CGSize) {
+        switch zone {
+        case .reach:
+            // Always settles exactly a third down (or back up on a tiny pull).
+            if translation.y > 40 {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                withAnimation(.spring(duration: 0.35, bounce: 0.15)) { drop = size.height / 3; reached = true }
+            } else {
+                raise()
+            }
+            return
+        case .raise:
+            if translation.y < -40 { raise() } else {
+                withAnimation(.spring(duration: 0.3)) { drop = size.height / 3 }
+            }
+            return
+        case .inert:
+            return
+        case .toolbar:
+            break
+        }
         if armed, actions.indices.contains(selected) { actions[selected].perform() }
         withAnimation(.spring(duration: 0.3)) {
             armed = false
             pull = 0
         }
+    }
+
+    private func raise() {
+        withAnimation(.spring(duration: 0.35, bounce: 0.1)) { drop = 0; reached = false }
     }
 
     /// The circle under the finger: circles sit centered on screen at `pitch`.
@@ -122,12 +172,25 @@ private struct PullActionsModifier: ViewModifier {
     }
 }
 
-/// A pan that only begins for a mostly-downward drag starting in the top
-/// third of the view, and wins over the content's scroll there (the
-/// scroll view's pan waits for this one to fail).
+/// Where a pull started, decided once when the pan begins.
+private enum PullZone {
+    /// Top third: the action picker (anywhere in the scroll).
+    case toolbar
+    /// Middle third, scrolled to the top: lower the content (Reachability).
+    case reach
+    /// Bottom third, scrolled to the top: swallowed, does nothing.
+    case inert
+    /// Content lowered: an upward swipe raises it again.
+    case raise
+}
+
+/// A pan that claims downward pulls by zone (see `PullZone`) and wins over
+/// the content's scroll for them (the scroll view's pan waits for this one
+/// to fail); anything else fails at once and the scroll proceeds normally.
 private struct TopPullGesture: UIGestureRecognizerRepresentable {
-    let onChange: (_ translation: CGPoint, _ location: CGPoint, _ width: CGFloat) -> Void
-    let onEnd: () -> Void
+    let isReached: Bool
+    let onChange: (_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) -> Void
+    let onEnd: (_ zone: PullZone, _ translation: CGPoint, _ size: CGSize) -> Void
 
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
 
@@ -137,29 +200,60 @@ private struct TopPullGesture: UIGestureRecognizerRepresentable {
         return pan
     }
 
+    func updateUIGestureRecognizer(_ pan: UIPanGestureRecognizer, context: Context) {
+        context.coordinator.isReached = isReached
+    }
+
     func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
         guard let view = pan.view else { return }
+        let zone = context.coordinator.zone
         switch pan.state {
         case .changed:
-            onChange(pan.translation(in: view), pan.location(in: view), view.bounds.width)
+            onChange(zone, pan.translation(in: view), pan.location(in: view), view.bounds.size)
         case .ended, .cancelled, .failed:
-            onEnd()
+            onEnd(zone, pan.translation(in: view), view.bounds.size)
         default:
             break
         }
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var isReached = false
+        var zone: PullZone = .toolbar
+
         func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
             guard let pan = g as? UIPanGestureRecognizer, let view = pan.view else { return false }
             let start = pan.location(in: view)
             let v = pan.velocity(in: view)
-            return start.y < view.bounds.height / 3 && v.y > 0 && v.y > abs(v.x)
+            let third = view.bounds.height / 3
+            if isReached {
+                guard v.y < 0, -v.y > abs(v.x) else { return false }
+                zone = .raise
+                return true
+            }
+            guard v.y > 0, v.y > abs(v.x) else { return false }
+            if start.y < third { zone = .toolbar; return true }
+            guard Self.scrolledToTop(at: start, in: view) else { return false }
+            zone = start.y < third * 2 ? .reach : .inert
+            return true
         }
 
         func gestureRecognizer(_ g: UIGestureRecognizer,
                                shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
             other.view is UIScrollView
+        }
+
+        /// The scroll view under the finger is at its top (or there is none).
+        private static func scrolledToTop(at point: CGPoint, in view: UIView) -> Bool {
+            var v = view.hitTest(point, with: nil)
+            while let current = v {
+                if let scroll = current as? UIScrollView, scroll.isScrollEnabled,
+                   scroll.contentSize.height > scroll.bounds.height - scroll.adjustedContentInset.top {
+                    return scroll.contentOffset.y <= -scroll.adjustedContentInset.top + 1
+                }
+                v = current.superview
+            }
+            return true
         }
     }
 }
