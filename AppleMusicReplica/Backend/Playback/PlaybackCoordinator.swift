@@ -399,8 +399,11 @@ final class PlaybackCoordinator: ObservableObject {
         // next never agreed — the "shows a wrong song then corrects" bug).
         // Shuffle order is built once in toggleShuffle() and stays stable;
         // the next pick is drawn ahead into shuffleNext (see ensureShuffleNext).
+        let tapAt = CFAbsoluteTimeGetCurrent()
         let url = try await playbackURL(for: track)
         amrCoverLog("SKIP url ready local=\(url.isFileURL)")
+        NSLog("[AMR][timing] \"%@\" url in %dms (local=%d)", track.title,
+              Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000), url.isFileURL ? 1 : 0)
         guard myGen == playGeneration else { return }
         // Crossfade ON + switching tracks mid-playback: overlap instead of
         // cutting (auto handoffs use the tick-driven 5s window; manual skips
@@ -410,6 +413,9 @@ final class PlaybackCoordinator: ObservableObject {
         cancelOverlap()
         try await startEngine(for: track, url: url, startAt: startAt)
         amrCoverLog("SKIP engine started")
+        NSLog("[AMR][timing] \"%@\" engine started at %dms", track.title,
+              Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))
+        timingTapAt = tapAt
         guard myGen == playGeneration else { return }
         ensureShuffleNext()
         wireRemoteCommandsIfNeeded()
@@ -1604,6 +1610,8 @@ final class PlaybackCoordinator: ObservableObject {
         }
     }
 
+    private var timingTapAt: CFAbsoluteTime?
+
     private func tick() {
         guard currentTrack != nil else { return }
         guard let player = avPlayer else { return }
@@ -1623,6 +1631,11 @@ final class PlaybackCoordinator: ObservableObject {
             playing = player.timeControlStatus == .playing
         }
         if playing != isPlaying { isPlaying = playing }
+        // Tap -> audible, logged once per play (timing the search-result delay).
+        if let tapAt = timingTapAt, player.timeControlStatus == .playing {
+            timingTapAt = nil
+            NSLog("[AMR][timing] audible at %dms", Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))
+        }
 
         // Reflect hardware volume-button changes into the Now Playing bar
         // while something is loaded (value-guarded so equal assignments don't

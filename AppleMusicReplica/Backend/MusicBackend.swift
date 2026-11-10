@@ -22,7 +22,10 @@ final class MusicBackend: ObservableObject {
         // asked for the stream — so skipping through a queue resolves each
         // track the same way tapping the first one did.
         player.streamResolver = { [modules] track in
+            let t0 = CFAbsoluteTimeGetCurrent()
             let playable = try await PlaybackResolver.shared.resolveFullLength(track)
+            NSLog("[AMR][timing] match %dms", Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))
+            defer { NSLog("[AMR][timing] stream link %dms", Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)) }
             // The resolver may have switched to a different source from the one
             // that supplied the row — it plays the best *audio*, not the best
             // metadata — and an Audius row already carries a whole-song URL.
