@@ -257,7 +257,14 @@ final class FrameVideoSource: ObservableObject {
     func setPaused(_ paused: Bool) {
         if paused != heldPaused { amrCoverLog("source paused=\(paused) \(url.lastPathComponent)") }
         heldPaused = paused
-        paused ? player.pause() : player.play()
+        if paused {
+            player.pause()
+            // Keep the decoder primed while paused, so resuming shows motion at once
+            // instead of after a warm-up (owner: delay before the tall art resumes).
+            if player.currentItem?.status == .readyToPlay { player.preroll(atRate: 1) }
+        } else {
+            player.playImmediately(atRate: 1)
+        }
     }
 
     func frame() -> CGImage? {
