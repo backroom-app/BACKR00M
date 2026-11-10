@@ -57,9 +57,21 @@ final class CreateService: ObservableObject {
         _ = try await call("auth/v1/otp", body: ["email": email, "create_user": true], auth: false)
     }
 
+    /// `code` is the emailed 6-digit code, or the email's whole sign-in link
+    /// pasted in: the link's `token` is a token hash Auth verifies directly,
+    /// so it works without the link ever opening (it redirects to the
+    /// project's Site URL, which a phone can't reach).
     func verify(email: String, code: String) async throws {
-        let data = try await call("auth/v1/verify",
-                                  body: ["type": "email", "email": email, "token": code], auth: false)
+        let input = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        let body: [String: String]
+        if let items = URLComponents(string: input)?.queryItems,
+           let hash = items.first(where: { $0.name == "token" })?.value {
+            let type = items.first(where: { $0.name == "type" })?.value ?? "magiclink"
+            body = ["type": type, "token_hash": hash]
+        } else {
+            body = ["type": "email", "email": email, "token": input]
+        }
+        let data = try await call("auth/v1/verify", body: body, auth: false)
         try store(tokenResponse: data, email: email)
     }
 
