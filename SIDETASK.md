@@ -22,7 +22,7 @@ Things to do outside the current focus. Tick them off as they land.
 
 - [x] **Waveform playback bar doesn't expand** like the regular bar does while dragging; it looks cropped inside a rounded pill (the regular bar's clip).
 
-- [ ] **Tall animated art blinks when tapped** (sometimes). Taps shouldn't blink it; leave swipe-to-skip untouched.
+- [x] **Tall animated art blinks when tapped** (likely cause fixed, needs your eye: a rebuilt cover showed blank until its first decoded frame, because review PR #8 dropped cached frames; now the last 4 are kept) (sometimes). Taps shouldn't blink it; leave swipe-to-skip untouched.
 
 - [ ] **Now Playing ⋯ menu looks wrong while the queue or lyrics are open.**
 
