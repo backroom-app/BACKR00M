@@ -634,15 +634,14 @@ struct NowPlayingView: View {
                     Button {
                         if let songID { favorites.toggle(songID: songID) }
                     } label: {
-                        Image(systemName: songFavorited ? "star.fill" : "star")
-                            // Semibold: Apple's stroke measured 1.29x ours at regular (IMG_0404).
-                            .font(.system(size: 20.5, weight: .semibold))
+                        // Semibold: Apple's stroke measured 1.29x ours at regular (IMG_0404).
+                        // FIX(star-center): the SF star glyph carries extra
+                        // whitespace below its optical center (offsetY).
+                        IconBox(systemName: songFavorited ? "star.fill" : "star",
+                                size: 32,
+                                font: .system(size: 20.5, weight: .semibold),
+                                offsetY: -0.75)
                             .foregroundStyle(.white)
-                            // FIX(star-center): the SF star glyph carries
-                            // extra whitespace below its optical center.
-                            .offset(y: -0.75)
-                            .frame(width: 32, height: 32)
-                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(songID == nil)
