@@ -136,6 +136,9 @@ enum TrackSource: Hashable, Sendable, Codable {
     /// playable with no module installed and no account. `provider`/`trackID`
     /// stay attached so a later full-length resolver can upgrade the row.
     case catalogTrack(provider: String, trackID: String, streamURL: URL)
+    /// The user's own upload in the Create tab. No URL is stored: `sign-play`
+    /// hands out a fresh, short-lived one each time it plays.
+    case createTrack(trackID: String)
 
     var isLocalFile: Bool {
         if case .localFile = self { return true }
