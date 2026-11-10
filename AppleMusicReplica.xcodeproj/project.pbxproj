@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0054AC0BDAD53E79164EC80C /* ShareKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80297E9F5F25D1E953C5E704 /* ShareKit.swift */; };
 		0189D8FB83D31736C09C37FF /* LNPopupSkipInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18218D5312B7B7E8CE9C3B2D /* LNPopupSkipInstaller.swift */; };
 		0307F8FB9E26CE6B39E776CD /* LastFMTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F5D7F78AE8A6C7074625AA /* LastFMTests.swift */; };
 		0494D2BC7DA3B02B6853A451 /* KaraokeAndLockScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D04108212FC6A2A3AC7E191 /* KaraokeAndLockScreenTests.swift */; };
@@ -251,6 +252,7 @@
 		7D81DBC3427491E2110D9C66 /* PanacheDirect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanacheDirect.swift; sourceTree = "<group>"; };
 		7FCD240335D6E06DD0682DC0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		7FEF1C11D158FBEC2977DC0B /* OnlinePlaylistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlinePlaylistView.swift; sourceTree = "<group>"; };
+		80297E9F5F25D1E953C5E704 /* ShareKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareKit.swift; sourceTree = "<group>"; };
 		8141A25345A816955434B341 /* TrackInfoPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackInfoPopoverView.swift; sourceTree = "<group>"; };
 		815F94EEBED0BB9D7E66B3A0 /* LyricsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsService.swift; sourceTree = "<group>"; };
 		8596027E32E0FB91A3D28780 /* MenuHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuHealth.swift; sourceTree = "<group>"; };
@@ -413,6 +415,7 @@
 				C4136F99E5E10286DB18DD39 /* QueueListView.swift */,
 				DC064BE22EA575208C62FB9B /* RadioView.swift */,
 				6CF00E95B84910E2FA259A24 /* SearchView.swift */,
+				80297E9F5F25D1E953C5E704 /* ShareKit.swift */,
 				1E1889D74AFCB2B7BDEB70D2 /* TagEditorPopoverView.swift */,
 				17B1C1EB27CF857EDB50F506 /* Tips.swift */,
 				1DE8587E3225908E2B324033 /* ToolbarChrome.swift */,
@@ -880,6 +883,7 @@
 				1AD09EA41E3473B7A365BF9D /* SearchProvider.swift in Sources */,
 				525363407182DDBD9084E7D5 /* SearchService.swift in Sources */,
 				FF9E45F733C19C02849C26E4 /* SearchView.swift in Sources */,
+				0054AC0BDAD53E79164EC80C /* ShareKit.swift in Sources */,
 				8B0245443A9F101EBE542888 /* SilenceTrimmer.swift in Sources */,
 				F38564B4C2C640D2F8B87210 /* SpotifyClient.swift in Sources */,
 				A757C6A0AFE42465F83E52DA /* SpotifySettings.swift in Sources */,
