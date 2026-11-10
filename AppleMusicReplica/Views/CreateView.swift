@@ -313,13 +313,19 @@ private struct ArtMarquee: View {
 
 private struct PlaceholderArt: View {
     let seed: Int
+    // The Search tab's genre tile colors (SearchView.genreColors), minus its
+    // black tile, which would vanish against the black backdrop.
+    private static let palette: [Color] = [
+        Color(hex: 0xECB200), Color(hex: 0xFF4C8A), Color(hex: 0x558DF6),
+        Color(hex: 0xEB7F00), Color(hex: 0x00C170), Color(hex: 0xFF4F2B),
+        Color(hex: 0xFF1384), Color(hex: 0x9972E6), Color(hex: 0xFF8702),
+        Color(hex: 0x584256), Color(hex: 0xFF0036),
+    ]
+
     var body: some View {
-        let h = Double(((seed * 37) % 100 + 100) % 100) / 100
+        let n = Self.palette.count
         RoundedRectangle(cornerRadius: 12)
-            .fill(LinearGradient(colors: [Color(hue: h, saturation: 0.55, brightness: 0.85),
-                                          Color(hue: (h + 0.12).truncatingRemainder(dividingBy: 1),
-                                                saturation: 0.7, brightness: 0.55)],
-                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+            .fill(Self.palette[((seed * 7) % n + n) % n])
             .overlay(Image(systemName: "music.note").font(.title).foregroundStyle(.white.opacity(0.55)))
     }
 }
