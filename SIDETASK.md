@@ -24,7 +24,7 @@ Things to do outside the current focus. Tick them off as they land.
 
 - [x] **Tall animated art blinks when tapped** (likely cause fixed, needs your eye: a rebuilt cover showed blank until its first decoded frame, because review PR #8 dropped cached frames; now the last 4 are kept) (sometimes). Taps shouldn't blink it; leave swipe-to-skip untouched.
 
-- [ ] **Now Playing ⋯ menu looks wrong while the queue or lyrics are open.**
+- [x] **Now Playing ⋯ menu looks wrong while the queue or lyrics are open.** It was a reduced copy: no track (the Add/Favorite/Share strip shrank to a lone Favorite) and no Go to Album/Artist. Now the same menu. Needs your eye.
 
 - [x] **Album row download ring sits too far left.** The progress ring should sit exactly where the downloaded indicator sits.
 
