@@ -33,6 +33,8 @@ private struct PullActionsModifier: ViewModifier {
     /// Reachability: how far the content sits lowered (0 or a third of the
     /// screen once settled; follows the finger while dragging).
     @State private var drop: CGFloat = 0
+    /// Finger height during a toolbar pull: the picker rides just above it.
+    @State private var fingerY: CGFloat = 0
     @State private var reached = false
     @Namespace private var glass
 
@@ -93,7 +95,8 @@ private struct PullActionsModifier: ViewModifier {
             }
         }
         .foregroundStyle(.white)
-        .padding(.top, 8 + min(pull, threshold) * 0.4)
+        // Circles' bottom (plus label) sits ~30pt above the thumb.
+        .padding(.top, max(8, fingerY - large - 60))
         .opacity(pull > 4 ? Double(min(1, progress * 1.5)) : 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -115,6 +118,7 @@ private struct PullActionsModifier: ViewModifier {
             return
         }
         pull = max(0, translation.y)
+        fingerY = location.y
         if !armed, pull >= threshold {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             selected = index(at: location.x, width: width)
