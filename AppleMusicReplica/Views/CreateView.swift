@@ -56,7 +56,7 @@ private struct CreateSignInView: View {
                     Label(signingIn ? "Sign in with Apple" : "Sign up with Apple", systemImage: "apple.logo")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(FancyButtonStyle(color: .white, shape: Capsule()))
+                .buttonStyle(SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()))
                 emailButton
                 if let message = error ?? service.callbackError {
                     Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
@@ -102,13 +102,15 @@ private struct CreateSignInView: View {
                 Button(action: send) {
                     Image(systemName: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16) // + 10 padding = 36pt circle
                 }
-                .buttonStyle(FancyButtonStyle(color: ModSettings.storedAccent(), shape: Circle(), useFullWidth: false, padding: 10))
+                .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.storedAccent(), text: .white, shape: Circle(), useFullWidth: false, padding: 10))
                 .disabled(busy || !email.contains("@"))
                 .accessibilityLabel("Continue")
             }
             .padding(.leading, 20)
             .padding(.trailing, 7)
             .frame(height: 50)
+            .background(Color(.systemGray4))
+            .clipShape(.capsule)
             .glassEffect(.regular, in: .capsule)
         } else {
             Button {
@@ -118,7 +120,7 @@ private struct CreateSignInView: View {
                 Label(signingIn ? "Sign in with Email" : "Sign up with Email", systemImage: "envelope.fill")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(FancyButtonStyle(color: Color(.systemGray), shape: Capsule()))
+            .buttonStyle(SolidGlassButtonStyle(fill: Color(.systemGray4), text: .white, shape: Capsule()))
         }
     }
 
@@ -208,7 +210,7 @@ private struct CodeSheet: View {
             Button(action: onChangeEmail) {
                 Text("Use a Different Email").frame(maxWidth: .infinity)
             }
-            .buttonStyle(FancyButtonStyle(color: .white, shape: Capsule()))
+            .buttonStyle(SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()))
             .disabled(busy)
         }
         .padding(24)
@@ -217,11 +219,13 @@ private struct CodeSheet: View {
     }
 }
 
-/// Glass button: label in `color` over interactive glass tinted 20% with it.
-/// Taken from PartyUI's FancyButtonStyle (jailbreakdotparty/PartyUI, MIT,
-/// by lunginspector); a PrimitiveButtonStyle so the system press-dim never runs.
-private struct FancyButtonStyle<S: Shape>: PrimitiveButtonStyle {
-    var color: Color
+/// Solid glass button: an opaque `fill` clipped to the shape with
+/// interactive glass on top. From PartyUI's GlassyPlatter (old branch of
+/// jailbreakdotparty/PartyUI, MIT, by lunginspector); a PrimitiveButtonStyle
+/// so the system press-dim never runs.
+private struct SolidGlassButtonStyle<S: Shape>: PrimitiveButtonStyle {
+    var fill: Color
+    var text: Color
     var shape: S
     var useFullWidth = true
     var padding: CGFloat = 14 // 22pt body line + 28 = the 50pt pill
@@ -230,12 +234,13 @@ private struct FancyButtonStyle<S: Shape>: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.medium))
-            .foregroundStyle(isEnabled ? color : .gray)
+            .foregroundStyle(text)
             .frame(maxWidth: useFullWidth ? .infinity : nil)
             .padding(padding)
+            .background(isEnabled ? fill : Color(.systemGray3))
+            .clipShape(shape)
+            .glassEffect(isEnabled ? .regular.interactive() : .regular, in: shape)
             .contentShape(shape)
-            .glassEffect(.regular.interactive().tint(isEnabled ? color.opacity(0.2) : Color(.systemGray).opacity(0.2)),
-                         in: AnyShape(shape))
             .onTapGesture(perform: configuration.trigger)
     }
 }
