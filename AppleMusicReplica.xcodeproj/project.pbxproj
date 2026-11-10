@@ -49,6 +49,7 @@
 		59521900A5A69D31A0D46AF5 /* MusicModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E598B9EE24FFD857429E43F /* MusicModels.swift */; };
 		595DB6F5294CFBBE2EA6F30B /* ApplePlaylist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28598DD94F059A757AEE13B6 /* ApplePlaylist.swift */; };
 		5C4609E8B1F1076AFB1B50A0 /* MenuLabTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 469FC3F56E658DFF4AEF936F /* MenuLabTests.swift */; };
+		5DD9214C03AFE4D2B61DDE7B /* PullActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44B4E7B152ECF9FFCBC3FF03 /* PullActions.swift */; };
 		5F029B0DE1E154CE48450820 /* VitrineNowPlayingAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E72148BD4B8910B76FF5AB32 /* VitrineNowPlayingAdapter.swift */; };
 		5F82056D751DC1609D6BDD0E /* IconBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16D12A16B26A9DCC6DA6A8CF /* IconBox.swift */; };
 		5FA478109C6353756D8044A3 /* Panache.metallib in Resources */ = {isa = PBXBuildFile; fileRef = B3132EE109A25E7FABE52E28 /* Panache.metallib */; };
@@ -202,6 +203,7 @@
 		42BF7193CEEB583C1254F798 /* OnlineAlbumView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlineAlbumView.swift; sourceTree = "<group>"; };
 		42DEF2F6FD3F35A24F799170 /* AppleMusicReplicaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AppleMusicReplicaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		44B015006D84904C819CD941 /* PlaybackResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackResolver.swift; sourceTree = "<group>"; };
+		44B4E7B152ECF9FFCBC3FF03 /* PullActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PullActions.swift; sourceTree = "<group>"; };
 		469FC3F56E658DFF4AEF936F /* MenuLabTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuLabTests.swift; sourceTree = "<group>"; };
 		4CEDAA49E619EB4F23B8E1C4 /* LyricsParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsParsingTests.swift; sourceTree = "<group>"; };
 		4D43F982B797D2A69425EE36 /* ArtistGridKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ArtistGridKit; path = Packages/ArtistGridKit; sourceTree = SOURCE_ROOT; };
@@ -359,6 +361,7 @@
 				66DE540554DE8E8979203CF8 /* PlaybackMenuContent.swift */,
 				36F256FB228E6DF0E8BF38C0 /* PlaylistsView.swift */,
 				B4DC5E6B09B23D70936D51B5 /* PopupTransition.swift */,
+				44B4E7B152ECF9FFCBC3FF03 /* PullActions.swift */,
 				C4136F99E5E10286DB18DD39 /* QueueListView.swift */,
 				17B1C1EB27CF857EDB50F506 /* Tips.swift */,
 				1DE8587E3225908E2B324033 /* ToolbarChrome.swift */,
@@ -806,6 +809,7 @@
 				3FB8D001216B8278121556AA /* PlaylistsView.swift in Sources */,
 				1D51EA3C13A1DE8C80EE012D /* PopupTransition.swift in Sources */,
 				08C536C810AE61B0F5CAB1DE /* PreloadStore.swift in Sources */,
+				5DD9214C03AFE4D2B61DDE7B /* PullActions.swift in Sources */,
 				B977112C1A7494A08CAFE752 /* QueueListView.swift in Sources */,
 				17BDE4BF7B1E0995EC2812DC /* RangedDownload.swift in Sources */,
 				AF1AF95FF0C91A345D4411A2 /* ScrobbleService.swift in Sources */,
