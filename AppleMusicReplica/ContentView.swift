@@ -232,6 +232,7 @@ struct ContentView: View {
     }
 
     var body: some View {
+        let _ = LaunchProbe.mark("first content body")
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
         TabView(selection: Binding(get: { selection }, set: { tapped in
@@ -427,6 +428,32 @@ struct ContentView: View {
                     try? await Task.sleep(nanoseconds: 5_000_000_000)
                 }
                 NSLog("[AMR-PLAYTEST] done")
+            }
+            // AMR_SEARCHTEST="query|query|…": search each, play the top song MUTED,
+            // as a tap on a search result would; [AMR][timing] gives match/link/audible.
+            if let list = ProcessInfo.processInfo.environment["AMR_SEARCHTEST"] {
+                LaunchProbe.mark("searchtest")
+                await MainActor.run { player.setVolume(0) }
+                try? await Task.sleep(nanoseconds: 3_000_000_000) // modules warm up
+                for query in list.split(separator: "|").map(String.init) {
+                    let t0 = CFAbsoluteTimeGetCurrent()
+                    await MainActor.run { SearchService.shared.search(query) }
+                    var songs: [MediaItem] = []
+                    for _ in 0..<100 {
+                        try? await Task.sleep(nanoseconds: 100_000_000)
+                        songs = await MainActor.run {
+                            SearchService.shared.rows.compactMap { if case .song(let s) = $0 { return s }; return nil }
+                        }
+                        if !songs.isEmpty { break }
+                    }
+                    NSLog("[AMR-SEARCHTEST] \"%@\" results in %dms (%d songs)", query,
+                          Int((CFAbsoluteTimeGetCurrent() - t0) * 1000), songs.count)
+                    guard let first = songs.first else { continue }
+                    NSLog("[AMR-SEARCHTEST] playing \"%@\"", first.title)
+                    await MainActor.run { Task { try? await player.play(first, queue: songs) } }
+                    try? await Task.sleep(nanoseconds: 9_000_000_000)
+                }
+                NSLog("[AMR-SEARCHTEST] done")
             }
             #endif
             // ROUND 47 autonomous-probe hook: `-AMR-cycle` runs a full

@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct AppleMusicReplicaApp: App {
     init() {
+        LaunchProbe.mark("app init")
         AppTips.configure()
         // Headless bake benchmark (see BakeSelfTest): runs on launch when
         // the flag file is on the device. No playback, no user needed.
@@ -270,3 +271,42 @@ enum AMRFileListDump {
     }
 }
 #endif
+
+/// Debug launch timing: ms since the PROCESS started (not since init), plus a
+/// main-thread stall watchdog when AMR_STALLS is set. Release: no-ops.
+enum LaunchProbe {
+    #if DEBUG
+    private static let processStart: Double = {
+        var info = kinfo_proc(); var size = MemoryLayout<kinfo_proc>.stride
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
+        sysctl(&mib, 4, &info, &size, nil, 0)
+        let t = info.kp_proc.p_starttime
+        return Double(t.tv_sec) + Double(t.tv_usec) / 1e6
+    }()
+    nonisolated(unsafe) private static var seen = Set<String>()
+    private static let watchdog: Void = {
+        guard ProcessInfo.processInfo.environment["AMR_STALLS"] != nil else { return }
+        Thread.detachNewThread {
+            while true {
+                let sent = CFAbsoluteTimeGetCurrent()
+                let done = DispatchSemaphore(value: 0)
+                DispatchQueue.main.async { done.signal() }
+                done.wait()
+                let lag = CFAbsoluteTimeGetCurrent() - sent
+                if lag > 0.12 { NSLog("[AMR][stall] main blocked %dms at +%dms", Int(lag * 1000), sinceStart()) }
+                Thread.sleep(forTimeInterval: 0.05)
+            }
+        }
+    }()
+    private static func sinceStart() -> Int { Int((Date().timeIntervalSince1970 - processStart) * 1000) }
+    /// Logs the first time each milestone is reached.
+    static func mark(_ milestone: String) {
+        _ = watchdog
+        guard !seen.contains(milestone) else { return }
+        seen.insert(milestone)
+        NSLog("[AMR][launch] %@ at +%dms", milestone, sinceStart())
+    }
+    #else
+    @inline(__always) static func mark(_ milestone: String) {}
+    #endif
+}

@@ -39,6 +39,7 @@ final class MediaLibrary: ObservableObject {
 
     @Published private(set) var albums: [LocalAlbum] = [] {
         didSet {
+            if !albums.isEmpty { LaunchProbe.mark("library albums published (\(albums.count))") }
             // Both derived views below are read on every Library/album
             // render (player ticks included) — drop them with the source.
             recentCache = nil
