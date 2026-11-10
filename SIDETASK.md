@@ -52,5 +52,5 @@ Things to do outside the current focus. Tick them off as they land.
 
 ## Features
 
-- [ ] **Edit button in the Library toolbar** to reorder the five rows (Playlists, Artists, Albums, Songs, Favorites).
+- [x] **Edit button in the Library toolbar** to reorder the five rows (Playlists, Artists, Albums, Songs, Favorites).
 - [ ] **Hold an underlined lyric for its meaning:** a glass popover with the meaning, an "Open in Genius" button, a height that adapts to the text, and previous/next buttons when there are more meanings. Then change the lyric tip's message to "Hold an underlined lyric to see what it means."
