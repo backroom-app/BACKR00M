@@ -2,6 +2,25 @@
 
 Generated Nov 9 2026 by one Haiku agent per screen, read-only scans of the code. Line numbers are approximate. Rows marked debug-only are dev hooks and get no tip.
 
+**File names changed on Nov 10 2026.** `MusicViews.swift` and `PlaceholderViews.swift` no longer exist, and parts of `ContentView.swift`, `QueueListView.swift` and `HomeExploreView.swift` moved. The rows below still cite the old files and line numbers; find the code by the symbol or string the row names. Where things went:
+
+| Cited as | Now in |
+|---|---|
+| `PlaceholderViews.swift`: LibraryView, LibraryRow | `Views/LibraryView.swift` |
+| `PlaceholderViews.swift`: RadioView, Stats toolbar, page swipe | `Views/RadioView.swift` |
+| `PlaceholderViews.swift`: SearchView and the `snapshot*` / `dumpRows` hooks | `Views/SearchView.swift` |
+| `PlaceholderViews.swift`: FavoritesView, ShareKit, NativeDotsMenu | `Views/FavoritesView.swift`, `Views/ShareKit.swift`, `Views/NativeDotsMenu.swift` |
+| `MusicViews.swift`: LocalAlbumView, AlbumDownloadIcon | `Views/LocalAlbumView.swift` |
+| `MusicViews.swift`: BackendSettingsView (Settings rows and toggles) | `Views/Settings/BackendSettingsView.swift` |
+| `MusicViews.swift`: archive, trim, artwork manager, folder browser | `Views/Settings/` (one file each) |
+| `MusicViews.swift`: TEMP DEBUG era staging | `Views/Settings/DebugEraStaging.swift` |
+| `MusicViews.swift`: tag editor, album merger, track info | `Views/TagEditorPopoverView.swift`, `Views/AlbumMergerView.swift`, `Views/TrackInfoPopoverView.swift` |
+| `MusicViews.swift`: MenuHealth (popup-bar long-press heal) | `Views/MenuHealth.swift` |
+| `ContentView.swift`: `snapshotTab` and the `AMR_*` launch hooks | `LaunchHooks.swift` |
+| `ContentView.swift`: mini bar buttons | `Views/PopupBar.swift` |
+| `QueueListView.swift`: lyrics | `Views/LyricsPane.swift` |
+| `HomeExploreView.swift`: ArtistCatalogView | `Views/ArtistCatalogView.swift` |
+
 ---
 
 ## Mini player bar: hidden and non-obvious features
