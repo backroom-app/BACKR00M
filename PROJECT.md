@@ -57,7 +57,8 @@ this.
 | File | LOC | What it is |
 |---|---|---|
 | `AppleMusicReplicaApp.swift` | 204 | `@main`. Also carries two sideload-only debug hooks: `amrInstallStallWatchdog()` (watchdog for a stalled launch) and `amrInstallCrashHandler()`, plus `-vitrineSelfTest=` / `-vitrinePlay=` / `-AMR-stall` / `-AMR-crash` launch arguments. |
-| `ContentView.swift` | 493 | The root `TabView`: Home, Radio, Library, Search, with `.tabBarMinimizeBehavior(.onScrollDown)`. Owns the **tab-bar setting** (`Tab(role: .search)` vs a plain tab), the LNPopupUI presentation of the mini bar + Now Playing, and `snapshotTab` (a launch-argument hook that opens straight onto a tab). |
+| `ContentView.swift` | 493 | The root `TabView`: Home, Radio, Library, Search, with `.tabBarMinimizeBehavior(.onScrollDown)`. Owns the **tab-bar setting** (`Tab(role: .search)` vs a plain tab), the LNPopupUI presentation of the mini bar + Now Playing, the mini bar pieces are in `Views/PopupBar.swift`. |
+| `LaunchHooks.swift` | 251 | Hands-off launch hooks that need the tab, the player or the popup (`AMR_*`, `-AMR-*`, `-snapshotTab`). Index: `docs/DEBUG-HOOKS.md`. |
 | `Models.swift` | 160 | The original traced value types: `Song`, `Album`, `AlbumSection` (+ `Album` helpers). Older than `MediaItem`; still used by the traced screens. |
 | `Theme.swift` | 53 | `Palette`, `Color(hex:)`, and small `View` conveniences. The app is dark-mode only. |
 | `BackdropBlurMask.swift` | 174 | Blur-mask geometry used by the backdrop pipeline. |
@@ -171,18 +172,28 @@ this.
 |---|---|---|
 | `AlbumDetailView.swift` | 812 | The traced album screen (toolbar chevron + ⋯, 254 pt art, title/artists/genre·year), plus row menus (`AlbumMenuAction`). |
 | `AlbumPresentation.swift` | 146 | Adapts a `LocalAlbum` or `OnlineAlbum` into one presentation type so the traced album screen can draw either. |
-| `HomeExploreView.swift` | 662 | Home tab (Apple's "Home" cards) and `ArtistCatalogView`. |
+| `HomeExploreView.swift` | 215 | Home tab: the ArtistGrid artist grid. |
+| `ArtistCatalogView.swift` | 1054 | One artist's tracker page. Its row rules are `Backend/Tracker/TrackerRules.swift`. |
 | `LibraryListsView.swift` | 305 | Library drill-downs: songs, artists, albums, and `LibraryAlbumCell`. |
-| `PlaceholderViews.swift` | 1596 | The biggest grab-bag: `LibraryView`, `HomeView`, `RadioView`, **`SearchView`** (landing genre grid, suggestions, results, scope switcher, the search field), `ShareKit`, `NativeDotsMenu`. |
+| `LibraryView.swift` | 504 | Library tab: `LibraryChromeState`, `LibraryView`, `LibraryRow` and the row editor. |
+| `RadioView.swift` | 978 | Stats tab (`RadioView`), its toolbar state objects, page swipe and page dots. |
+| `SearchView.swift` | 1047 | **`SearchView`** (landing genre grid, suggestions, results, scope switcher, the search field). |
+| `FavoritesView.swift` | 96 | Favorited songs as an album-style page. |
+| `ShareKit.swift`, `NativeDotsMenu.swift` | 46, 96 | Share sheet from menu actions; the UIKit three-dot menu button. |
 | `NowPlayingView.swift` | 1470 | The Now Playing screen: art, transport, lyrics, queue hooks, `AnimatedArtworkBackground`. |
-| `QueueListView.swift` | 1218 | The queue sheet: `QueueTab`, `QueueHeaderOverlay`, `ListFadeMask`. |
+| `QueueListView.swift` | 1231 | Now Playing's queue/history overlay: `QueueTab`, `QueueHeaderOverlay`, `ListFadeMask`. |
+| `LyricsPane.swift` | 860 | The lyrics pane of that overlay, its popovers and the attach-lyrics sheet. |
 | `PlaylistsView.swift` | 378 | Playlists list/detail, `MosaicArtworkView`, `AddToPlaylistSheet`. |
 | `OnlineAlbumView.swift` | 158 | Catalog album screen (thin wrapper over the traced album view). |
 | `OnlineArtistView.swift` | 1005 | Catalog artist page, including `ArtistMotionHeader` and the always-on logo lettering. |
 | `OnlinePlaylistView.swift` | 127 | Catalog playlist screen. |
 | `AppleSeeAllViews.swift` | 300 | "See all" grids for Apple's Home cards and top songs. |
 | `ModulesView.swift` | 203 | Module browser/installer UI. |
-| `MusicViews.swift` | 871 | Backend-bound glue and the **Settings sheet**: `LocalAlbumView`, `ArtworkView`, `ArtworkLoader`, `BackendSettingsView` (Last.fm, Spotify, Mod sections, artwork, database). |
+| `LocalAlbumView.swift` | 476 | Library album page feeding the traced album view; `AlbumDownloadIcon`. |
+| `ArtworkView.swift` | 441 | `ArtworkView`, `ArtworkLoader`. |
+| `TagEditorPopoverView.swift`, `AlbumMergerView.swift`, `TrackInfoPopoverView.swift` | 242, 232, 249 | Tag/artwork editor, album merger, track info. |
+| `MenuHealth.swift` | 256 | Repairs context menus wedged by a popup transition. |
+| `Settings/BackendSettingsView.swift` | 598 | The **Settings sheet** (Last.fm, Spotify, Mod sections, library management). The screens it pushes and the TEMP DEBUG era staging are the other files in `Settings/`. |
 
 ### Chrome, transitions and the popup
 
