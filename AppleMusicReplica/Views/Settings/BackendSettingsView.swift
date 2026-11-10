@@ -1,15 +1,10 @@
 import ArtistGridKit
-import AVFoundation
-import CoreMedia
-import ImageIO
-import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-// Backend-bound presentation glue: the traced AlbumDetailView and the cover
-// artwork helpers, plus the Last.fm settings screen. The Now Playing /
-// album screens are the traced designs (AlbumDetailView, NowPlayingView)
-// fed with real MediaItems via AlbumPresentation.
+// The Settings sheet (opened from each tab's ellipsis). The screens it pushes
+// live beside it in Views/Settings/: ArchiveView, TrimManagerView,
+// ArtworkManagerView, DirectoryListingView, RoadmapView.
 
 // MARK: - Last.fm settings (credentials set by the user, persisted)
 
