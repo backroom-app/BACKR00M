@@ -24,7 +24,7 @@ private struct CreateSignInView: View {
     var body: some View {
         ZStack {
             ArtMarquee().ignoresSafeArea()
-            Color(.systemBackground).opacity(0.7).ignoresSafeArea()
+            ScreenVignette()
             VStack(spacing: 14) {
                 Text("Create").font(.largeTitle.bold())
                 Text("Upload your own tracks and play them anywhere.")
@@ -162,6 +162,21 @@ private struct EmailCodeSheet: View {
                     : error.localizedDescription
             }
         }
+    }
+}
+
+/// Edges fade into the background along the display's own rounded corners
+/// (private `_displayCornerRadius`, so it matches every iPhone's screen).
+private struct ScreenVignette: View {
+    private let radius = (UIScreen.main.value(forKey: "_displayCornerRadius") as? CGFloat) ?? 47
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .strokeBorder(Color(.systemBackground), lineWidth: 70)
+            .blur(radius: 40)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
