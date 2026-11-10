@@ -1,7 +1,9 @@
 import Foundation
 
 struct Song: Identifiable, Hashable {
-    let id = UUID()
+    /// Stable across rebuilds (was a fresh UUID each time, so every rebuild tore
+    /// down and recreated every row). The backend id when there is one.
+    var id: String { sourceID.map { "s:\($0)" } ?? "n:\(discNumber ?? 0):\(number):\(title)" }
     let number: Int
     let title: String
     let durationSeconds: Int
