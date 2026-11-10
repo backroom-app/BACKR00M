@@ -1012,6 +1012,8 @@ struct AlbumDetailView: View {
     /// action row. The third circle is download when the owner wired
     /// album-level offline (online), else + for add-to-library; local
     /// albums show neither (their files are already local).
+    @State private var justAddedToLibrary = false
+
     private var pillsRow: some View {
         // Traced gaps (IMG_0231 + the 2026-10-27 reference): the two side
         // circles sit 14.33pt off the pill, not 25 — with 25 the row ran
@@ -1020,7 +1022,11 @@ struct AlbumDetailView: View {
         HStack(spacing: 14.33) {
             CircleActionButton(icon: "shuffle") { onShuffle?() }
             ActionPill(icon: "play.fill", title: "Play") { onPlay?() }
-            if onDownloadAlbum != nil {
+            if justAddedToLibrary {
+                // + -> checkmark ("it's in your Library") -> download arrow (owner).
+                CircleActionButton(icon: "checkmark") {}
+                    .transition(.blurReplace)
+            } else if onDownloadAlbum != nil {
                 // Apple's third circle is stateful: arrow -> spinning ring ->
                 // ring + square (live progress) -> checkmark. Same 48pt
                 // circle in every state, so the row never shifts.
@@ -1042,6 +1048,7 @@ struct AlbumDetailView: View {
                 // Always white (not the red/blue accent, not the menu setting): Cancel is
                 // the plain default action; only the destructive roles stay red.
                 .tint(.white)
+                .transition(.blurReplace)
                 // Apple's own wording, options in its order: remove just the offline
                 // copies, or take the album out of the Library (destructive), with
                 // the system Cancel at the bottom of the sheet.
@@ -1061,7 +1068,15 @@ struct AlbumDetailView: View {
                     Button("Cancel", role: .cancel) {}
                 }
             } else if onAddAlbumToLibrary != nil {
-                CircleActionButton(icon: "plus") { onAddAlbumToLibrary?() }
+                CircleActionButton(icon: "plus") {
+                    withAnimation(.snappy) { justAddedToLibrary = true }
+                    onAddAlbumToLibrary?()
+                    Task {
+                        try? await Task.sleep(for: .seconds(1.2))
+                        withAnimation(.snappy) { justAddedToLibrary = false }
+                    }
+                }
+                .transition(.blurReplace)
             }
         }
         // Buttons top at 478.0 in the reference, and they measure exactly
