@@ -196,10 +196,6 @@ this.
 | `PanacheDirect.swift` | 189 | Loads **Apple's own** `Panache.metallib` and renders it unmodified through a 688-byte uniform block (`PanacheField`, `PanacheUniformBuffer`). The golden rule: run Apple's bytes, never transcribe them. |
 | `BackdropEngine.swift` | 2744 | The animated backdrop: `BackdropRenderer` (MTKViewDelegate), `BackdropTextureStore`, `AppleBackdropView`, and `BackdropTuning` / `BackdropTimingFunction`. |
 | `BackdropShaders.metal` | 693 | The Metal shaders for that engine. |
-| `OwnSheet/SheetState.swift` | 59 | Observable state for the app's own sheet presentation. |
-| `OwnSheet/SheetContainer.swift` | 131 | The sheet chrome. |
-| `OwnSheet/GlassLayout.swift` | 74 | `GlassBox`, `GlassLayout`, `MorphNamespaceKey` — the shared glass geometry. |
-| `OwnSheet/MiniBarView.swift` | 84 | The floating mini bar. |
 
 ### `Views/Vitrine/`
 
