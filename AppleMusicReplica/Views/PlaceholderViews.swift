@@ -163,6 +163,7 @@ struct LibraryView: View {
             }
             // "Open in Music" from Files/Share sheet:
             .onOpenURL { url in
+                guard url.isFileURL else { return } // sideshow:// links are sign-in, handled in ContentView
                 Task {
                     await library.importFiles(at: [url])
                     await library.refresh()
