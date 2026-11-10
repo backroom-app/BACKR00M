@@ -1,0 +1,213 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The Create tab: a private locker for your own audio. Sign in with an
+/// email code, make drops (folders), upload files into them, play them
+/// through the normal player. Share links, Report and Block come with the
+/// listener side; nothing here shows anyone else's uploads yet.
+struct CreateView: View {
+    @ObservedObject private var service = CreateService.shared
+
+    var body: some View {
+        NavigationStack {
+            if service.isSignedIn { CreateDropsView() } else { CreateSignInView() }
+        }
+    }
+}
+
+private struct CreateSignInView: View {
+    @State private var email = ""
+    @State private var code = ""
+    @State private var codeSent = false
+    @State private var busy = false
+    @State private var error: String?
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("Email", text: $email)
+                    .textContentType(.emailAddress)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .disabled(codeSent)
+                if codeSent {
+                    TextField("6-digit code", text: $code)
+                        .textContentType(.oneTimeCode)
+                        .keyboardType(.numberPad)
+                }
+            } footer: {
+                Text(codeSent ? "Enter the code we emailed to \(email)."
+                              : "Upload your own tracks and play them anywhere. We email you a sign-in code.")
+            }
+            Section {
+                Button(codeSent ? "Sign In" : "Send Code") { submit() }
+                    .disabled(busy || email.isEmpty || (codeSent && code.count < 6))
+                if codeSent {
+                    Button("Use a Different Email") { codeSent = false; code = "" }
+                }
+            }
+            if let error {
+                Section { Text(error).foregroundStyle(.red) }
+            }
+        }
+        .navigationTitle("Create")
+    }
+
+    private func submit() {
+        busy = true; error = nil
+        Task {
+            defer { busy = false }
+            do {
+                let address = email.trimmingCharacters(in: .whitespaces)
+                if codeSent {
+                    try await CreateService.shared.verify(email: address, code: code)
+                } else {
+                    try await CreateService.shared.sendCode(to: address)
+                    codeSent = true
+                }
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+}
+
+private struct CreateDropsView: View {
+    @ObservedObject private var service = CreateService.shared
+    @State private var drops: [CreateService.Drop] = []
+    @State private var error: String?
+    @State private var naming = false
+    @State private var newTitle = ""
+    @State private var confirmDelete = false
+
+    var body: some View {
+        List {
+            if let error { Text(error).foregroundStyle(.red) }
+            ForEach(drops) { drop in
+                NavigationLink(drop.title, value: drop)
+            }
+        }
+        .overlay {
+            if drops.isEmpty, error == nil {
+                ContentUnavailableView("No Drops", systemImage: "square.and.arrow.up",
+                                       description: Text("Make a drop, then upload tracks into it."))
+            }
+        }
+        .navigationTitle("Create")
+        .navigationDestination(for: CreateService.Drop.self) { CreateDropView(drop: $0) }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("New Drop", systemImage: "plus") { newTitle = ""; naming = true }
+            }
+            ToolbarItem(placement: .topBarLeading) {
+                Menu("Account", systemImage: "person.crop.circle") {
+                    if let email = service.session?.email { Text(email) }
+                    Button("Sign Out") { service.signOut() }
+                    Button("Delete Account…", role: .destructive) { confirmDelete = true }
+                }
+            }
+        }
+        .alert("New Drop", isPresented: $naming) {
+            TextField("Title", text: $newTitle)
+            Button("Cancel", role: .cancel) {}
+            Button("Create") { Task { await create() } }
+        }
+        .confirmationDialog("Delete your account?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete Account and Uploads", role: .destructive) { Task { await deleteAccount() } }
+        } message: {
+            Text("Every track you uploaded is deleted, and this can't be undone.")
+        }
+        .task { await load() }
+        .refreshable { await load() }
+    }
+
+    private func load() async {
+        do { drops = try await service.drops(); error = nil } catch { self.error = error.localizedDescription }
+    }
+
+    private func create() async {
+        let title = newTitle.trimmingCharacters(in: .whitespaces)
+        guard !title.isEmpty else { return }
+        do { drops.insert(try await service.createDrop(title: title), at: 0) }
+        catch { self.error = error.localizedDescription }
+    }
+
+    private func deleteAccount() async {
+        do { try await service.deleteAccount() } catch { self.error = error.localizedDescription }
+    }
+}
+
+private struct CreateDropView: View {
+    let drop: CreateService.Drop
+    @State private var tracks: [CreateService.Track] = []
+    @State private var error: String?
+    @State private var importing = false
+    @State private var uploading = 0
+
+    var body: some View {
+        List {
+            if let error { Text(error).foregroundStyle(.red) }
+            if uploading > 0 {
+                HStack { ProgressView(); Text("Uploading \(uploading)…").foregroundStyle(.secondary) }
+            }
+            ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
+                Button { play(index) } label: {
+                    VStack(alignment: .leading) {
+                        Text(track.title).foregroundStyle(.primary)
+                        if let artist = track.artist_text { Text(artist).font(.subheadline).foregroundStyle(.secondary) }
+                    }
+                }
+            }
+        }
+        .overlay {
+            if tracks.isEmpty, uploading == 0, error == nil {
+                ContentUnavailableView("No Tracks", systemImage: "music.note",
+                                       description: Text("Upload MP3, M4A, WAV or FLAC files."))
+            }
+        }
+        .navigationTitle(drop.title)
+        .toolbar {
+            Button("Upload", systemImage: "square.and.arrow.up") { importing = true }
+        }
+        .fileImporter(isPresented: $importing,
+                      allowedContentTypes: [.mp3, .mpeg4Audio, .wav, UTType("org.xiph.flac") ?? .audio],
+                      allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result { Task { await upload(urls) } }
+        }
+        .task { await load() }
+        .refreshable { await load() }
+    }
+
+    private func load() async {
+        do { tracks = try await CreateService.shared.tracks(in: drop.id); error = nil }
+        catch { self.error = error.localizedDescription }
+    }
+
+    private func upload(_ urls: [URL]) async {
+        uploading = urls.count
+        for url in urls {
+            defer { uploading -= 1 }
+            // Picked files are security-scoped: copy out while access is open,
+            // then upload from the copy (streamed from disk, never in memory).
+            let copy = FileManager.default.temporaryDirectory.appendingPathComponent(url.lastPathComponent)
+            let ok = url.startAccessingSecurityScopedResource()
+            let copied = Result {
+                try? FileManager.default.removeItem(at: copy)
+                try FileManager.default.copyItem(at: url, to: copy)
+            }
+            if ok { url.stopAccessingSecurityScopedResource() }
+            do {
+                defer { try? FileManager.default.removeItem(at: copy) }
+                try copied.get()
+                try await CreateService.shared.upload(fileAt: copy, to: drop.id)
+            } catch {
+                self.error = "\(url.lastPathComponent): \(error.localizedDescription)"
+            }
+        }
+        await load()
+    }
+
+    private func play(_ index: Int) {
+        let items = tracks.map { CreateService.shared.mediaItem($0, dropTitle: drop.title) }
+        Task { try? await MusicBackend.shared.player.play(items[index], queue: items) }
+    }
+}
