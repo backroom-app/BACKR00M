@@ -63,6 +63,7 @@
 		682CE6C2EF2C0EF4E81C86D7 /* LibraryListsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40B2F5A3AB01704E699B1E7C /* LibraryListsView.swift */; };
 		6C67829CB8F200306E66876E /* RoadmapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A985DB7F99C5C07204D0653E /* RoadmapView.swift */; };
 		6CA18F54038E09E2B38D9FF7 /* BackdropBlurMask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33F147F072DAFAD0A309AB6E /* BackdropBlurMask.swift */; };
+		725879F8B8EEA3EEB85A3D3B /* NativeDotsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F45D03C2A294FECC00A72D0 /* NativeDotsMenu.swift */; };
 		72D4B65CBA5A69E4DB5A375C /* AppleSearchRanking.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB729D8601B5959B63377EA4 /* AppleSearchRanking.swift */; };
 		74A52167B88D51437C67D1B9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FCD240335D6E06DD0682DC0 /* Theme.swift */; };
 		76574D1C88F68053F44F56B2 /* AnimatedCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D6ADC082F5983C9EA46F1ED /* AnimatedCover.swift */; };
@@ -263,6 +264,7 @@
 		973799A401D9151923DFDCCB /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
 		98C12C9760A4EEA4A6871933 /* AudioEnvelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEnvelope.swift; sourceTree = "<group>"; };
 		9BDDD195459A1644AA3C55AA /* AlbumActionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumActionMenu.swift; sourceTree = "<group>"; };
+		9F45D03C2A294FECC00A72D0 /* NativeDotsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDotsMenu.swift; sourceTree = "<group>"; };
 		A03078CE36A231AB25FB143E /* AppleStoreLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleStoreLookup.swift; sourceTree = "<group>"; };
 		A3B98E92EB9749A46ECDE954 /* BackdropBlurMask.zlib */ = {isa = PBXFileReference; path = BackdropBlurMask.zlib; sourceTree = "<group>"; };
 		A485749A37C38B58AC0516F5 /* VitrineMotionClip.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineMotionClip.m; sourceTree = "<group>"; };
@@ -397,6 +399,7 @@
 				75E56EAB3109818463F99BDB /* MenuLabView.swift */,
 				261C48119AF7393F1C8A9304 /* ModulesView.swift */,
 				F6B797722A14DE0ADB1AF25F /* NativeBackdrop.swift */,
+				9F45D03C2A294FECC00A72D0 /* NativeDotsMenu.swift */,
 				6453DDD262808FBDBC515CFE /* NativeMorphDriver.swift */,
 				CA09ED4AA8AB29C2C595FA91 /* NowPlayingView.swift */,
 				42BF7193CEEB583C1254F798 /* OnlineAlbumView.swift */,
@@ -849,6 +852,7 @@
 				8561C70F85DF71BED62912F6 /* MusicBackend.swift in Sources */,
 				59521900A5A69D31A0D46AF5 /* MusicModels.swift in Sources */,
 				B5AB3365A7B8C70EFC33BEF4 /* NativeBackdrop.swift in Sources */,
+				725879F8B8EEA3EEB85A3D3B /* NativeDotsMenu.swift in Sources */,
 				06EFCD5891DB59FD4A23CCC2 /* NativeMorphDriver.swift in Sources */,
 				AEAC51DC6D320A566A497FFB /* NetworkPath.swift in Sources */,
 				7DCA94C7D657EF03E65AD4B5 /* NowPlayingArtwork.swift in Sources */,
