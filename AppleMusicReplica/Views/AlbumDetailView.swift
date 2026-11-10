@@ -1914,6 +1914,12 @@ private struct SongRow: View {
     /// Height a wrapped title adds over one line. The row grows by exactly
     /// this, so the gap under the text matches a one-line row.
     @State private var titleExtra: CGFloat = 0
+    /// The measured extra title height, kept across row rebuilds: Song.id is a fresh
+    /// UUID each time the list is rebuilt (every play), so @State reset to 0 and
+    /// two-line rows jumped to one line and back (owner).
+    @MainActor private static var extraCache: [String: CGFloat] = [:]
+    private var extraKey: String { "\(song.title)|\(trailingReserve)" }
+    private var shownExtra: CGFloat { Self.extraCache[extraKey] ?? titleExtra }
     private var showsExplicit: Bool { song.isExplicit }
     private var subtitle: String? { song.artists }
 
@@ -2006,6 +2012,7 @@ private struct SongRow: View {
                             }
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
                                 titleExtra = max(0, $0 - TrackTitleLabel.oneLineHeight)
+                                Self.extraCache[extraKey] = titleExtra
                             }
                             // Publishes the title's centre so the row's dots can
                             // align to the line they belong to (see `row(for:)`).
@@ -2102,7 +2109,7 @@ private struct SongRow: View {
             // to the frame's top, which is where the 4.86 pad + line-box
             // slack already measured 21.00 — and keeps the row's height
             // fixed regardless of how the row's own content sizes itself.
-            .frame(height: (subtitle == nil ? 51.0 : 59.65) + titleExtra, alignment: .top)
+            .frame(height: (subtitle == nil ? 51.0 : 59.65) + shownExtra, alignment: .top)
             // The row's 1pt rule is no longer drawn here: it is the LIST's own
             // separator (see `row(for:)`), because UIKit paints separators
             // outside the cell. That is what keeps the long-press highlight
