@@ -46,7 +46,6 @@ private struct CreateSignInView: View {
             // 7 between the two pills; 14 (twice that) above them.
             VStack(spacing: 7) {
                 Text("Create").font(.largeTitle.bold())
-                    .padding(.bottom, 7)
                 Text("Upload your own tracks and play them anywhere.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -55,13 +54,9 @@ private struct CreateSignInView: View {
                 // developer account, so the result is ignored for now.
                 Button {} label: {
                     Label(signingIn ? "Sign in with Apple" : "Sign up with Apple", systemImage: "apple.logo")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.black)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(.white, in: .capsule)
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PressScale())
-                .glassEffect(.regular, in: .capsule)
+                .buttonStyle(FancyButtonStyle(color: .white, shape: Capsule()))
                 emailButton
                 if let message = error ?? service.callbackError {
                     Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
@@ -105,20 +100,15 @@ private struct CreateSignInView: View {
                     .focused($emailFocused)
                     .onSubmit(send)
                 Button(action: send) {
-                    Image(systemName: "arrow.right")
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 36, height: 36) // 7pt inset all round in the 50pt pill
-                        .background(ModSettings.storedAccent(), in: .circle)
+                    Image(systemName: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16) // + 10 padding = 36pt circle
                 }
-                .buttonStyle(PressScale())
+                .buttonStyle(FancyButtonStyle(color: ModSettings.storedAccent(), shape: Circle(), useFullWidth: false, padding: 10))
                 .disabled(busy || !email.contains("@"))
                 .accessibilityLabel("Continue")
             }
             .padding(.leading, 20)
             .padding(.trailing, 7)
             .frame(height: 50)
-            .background(Color(.systemGray5), in: .capsule)
             .glassEffect(.regular, in: .capsule)
         } else {
             Button {
@@ -126,12 +116,9 @@ private struct CreateSignInView: View {
                 emailFocused = true
             } label: {
                 Label(signingIn ? "Sign in with Email" : "Sign up with Email", systemImage: "envelope.fill")
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Color(.systemGray5), in: .capsule)
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(PressScale())
-            .glassEffect(.regular, in: .capsule)
+            .buttonStyle(FancyButtonStyle(color: Color(.systemGray), shape: Capsule()))
         }
     }
 
@@ -219,14 +206,9 @@ private struct CodeSheet: View {
                 Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
             }
             Button(action: onChangeEmail) {
-                Text("Use a Different Email")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.black)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(.white, in: .capsule)
+                Text("Use a Different Email").frame(maxWidth: .infinity)
             }
-            .buttonStyle(PressScale())
-            .glassEffect(.regular, in: .capsule)
+            .buttonStyle(FancyButtonStyle(color: .white, shape: Capsule()))
             .disabled(busy)
         }
         .padding(24)
@@ -235,12 +217,26 @@ private struct CodeSheet: View {
     }
 }
 
-/// Press feedback without a color change: a slight shrink only.
-private struct PressScale: ButtonStyle {
+/// Glass button: label in `color` over interactive glass tinted 20% with it.
+/// Taken from PartyUI's FancyButtonStyle (jailbreakdotparty/PartyUI, MIT,
+/// by lunginspector); a PrimitiveButtonStyle so the system press-dim never runs.
+private struct FancyButtonStyle<S: Shape>: PrimitiveButtonStyle {
+    var color: Color
+    var shape: S
+    var useFullWidth = true
+    var padding: CGFloat = 14 // 22pt body line + 28 = the 50pt pill
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.spring(duration: 0.2), value: configuration.isPressed)
+            .font(.body.weight(.medium))
+            .foregroundStyle(isEnabled ? color : .gray)
+            .frame(maxWidth: useFullWidth ? .infinity : nil)
+            .padding(padding)
+            .contentShape(shape)
+            .glassEffect(.regular.interactive().tint(isEnabled ? color.opacity(0.2) : Color(.systemGray).opacity(0.2)),
+                         in: AnyShape(shape))
+            .onTapGesture(perform: configuration.trigger)
     }
 }
 
@@ -248,11 +244,21 @@ private struct PressScale: ButtonStyle {
 /// (private `_displayCornerRadius`, so it matches every iPhone's screen).
 private struct ScreenVignette: View {
     private let radius = (UIScreen.main.value(forKey: "_displayCornerRadius") as? CGFloat) ?? 47
+    private let inset: CGFloat = 30  // > 2 × blur, so the very edge stays 100% black
+    private let blur: CGFloat = 12
 
     var body: some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .stroke(Color(.systemBackground), lineWidth: 90)
-            .blur(radius: 24)
+        Color.black
+            .mask {
+                ZStack {
+                    Rectangle()
+                    RoundedRectangle(cornerRadius: max(radius - inset, 0), style: .continuous)
+                        .padding(inset)
+                        .blur(radius: blur)
+                        .blendMode(.destinationOut)
+                }
+                .compositingGroup()
+            }
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
