@@ -154,35 +154,34 @@ enum AppTips {
 /// the tip can be a normal SwiftUI popover on an invisible box over the bar: same
 /// glass style as every other tip, and the system handles dismissal.
 @MainActor
-final class MiniBarFrame: NSObject, ObservableObject {
+final class MiniBarFrame: ObservableObject {
     static let shared = MiniBarFrame()
     @Published private(set) var frame: CGRect = .null
     /// The bar has collapsed into the tab bar (scrolled down). Set by ContentView's watcher.
-    @Published var minimized = false
+    @Published var minimized = false {
+        // Read the new frame now, not on the next poll, so the Stats dots move with the bar.
+        didSet { if minimized != oldValue { DispatchQueue.main.async { self.update() } } }
+    }
     weak var bar: UIView? { didSet { start() } }
-    private var link: CADisplayLink?
+    private var timer: Timer?
 
     private func start() {
-        guard link == nil else { return }
-        // Every frame, so the Stats dots ride the bar's docking animation with it;
-        // publishes only when the frame actually changes.
-        let link = CADisplayLink(target: self, selector: #selector(tick))
-        link.add(to: .main, forMode: .common)
-        self.link = link
+        guard timer == nil else { return }
+        // Polled: the bar moves when it docks into the tab bar on scroll.
+        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.update() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
         update()
     }
-
-    @objc private func tick() { update() }
 
     private func update() {
         guard let bar, bar.window != nil, !bar.isHidden, bar.alpha > 0.01 else {
             if !frame.isNull { frame = .null }
             return
         }
-        // The on-screen (presentation) frame, mid-animation included.
-        guard let window = bar.window else { return }
-        let layer = bar.layer.presentation() ?? bar.layer
-        let f = layer.convert(layer.bounds, to: window.layer.presentation() ?? window.layer).integral
+        let f = bar.convert(bar.bounds, to: nil).integral
         if f != frame { frame = f }
     }
 }
