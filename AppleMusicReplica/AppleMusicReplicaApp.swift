@@ -311,3 +311,11 @@ enum LaunchProbe {
     @inline(__always) static func mark(_ milestone: String) {}
     #endif
 }
+
+/// `[AMR][timing]` console lines (tap -> audible, search laps, album facts).
+/// DEBUG only: in Release the message is never even built.
+@inline(__always) func amrTimingLog(_ line: @autoclosure () -> String) {
+    #if DEBUG
+    NSLog("[AMR][timing] %@", line())
+    #endif
+}
