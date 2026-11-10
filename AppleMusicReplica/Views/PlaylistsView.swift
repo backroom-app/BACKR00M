@@ -196,6 +196,15 @@ struct PlaylistDetailView: View {
 /// Identifiable wrapper so `.sheet(item:)` can present an "add these tracks to
 /// a playlist" flow with a non-Identifiable payload (used by album row menus,
 /// search result rows, and playlist screens).
+///
+/// Every screen that offers "Add to Playlist…" keeps its own
+/// `@State pendingAdd: PendingPlaylistAdd?` and its own
+/// `.sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }`.
+/// `id` is a fresh UUID per value, so each request is its own sheet item.
+///
+/// When the trigger is a menu action, set it one main-queue turn later (see
+/// `presentAddToPlaylist` in LibraryView / SearchView / RadioView):
+/// presenting on the same tick is cancelled by the menu's own dismissal.
 struct PendingPlaylistAdd: Identifiable {
     let id = UUID()
     let items: [MediaItem]
