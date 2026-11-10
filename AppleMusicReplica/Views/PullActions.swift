@@ -32,8 +32,9 @@ private struct PullActionsModifier: ViewModifier {
     /// the thumb's direction relative to the latter).
     @State private var finger: CGPoint = .zero
     @State private var armPoint: CGPoint = .zero
-    /// Reachability: how far the content sits lowered (follows the finger 1:1
-    /// while dragging; settles with the view's quarter line under the finger).
+    /// Reachability: how far the content sits lowered. Swipe only: nothing
+    /// moves while dragging; on release it settles with the view's quarter
+    /// line under the finger.
     @State private var drop: CGFloat = 0
     @State private var reached = false
     /// Where the lowered content settled (the finger's release point).
@@ -131,12 +132,8 @@ private struct PullActionsModifier: ViewModifier {
         let width = size.width
         switch zone {
         case .toolbar: break
-        case .reach:
-            // 1:1 with the finger; the quarter-line alignment happens on release.
-            drop = min(size.height * 0.6, max(0, translation.y))
-            return
-        case .raise:
-            drop = max(0, settledDrop + min(0, translation.y))
+        case .reach, .raise:
+            // Swipe only: the content stays put until release, then animates.
             return
         case .inert:
             return
@@ -174,8 +171,8 @@ private struct PullActionsModifier: ViewModifier {
     private func ended(_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) {
         switch zone {
         case .reach:
-            // Settles with the quarter line under the release point (or back up on a tiny pull).
-            if translation.y > 40 {
+            // A swipe settles the quarter line under the release point.
+            if translation.y > 30 {
                 UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.5)
                 settledDrop = reachTarget(location.y, size)
                 withAnimation(.spring(duration: 0.35, bounce: 0.15)) { drop = settledDrop; reached = true }
@@ -184,9 +181,7 @@ private struct PullActionsModifier: ViewModifier {
             }
             return
         case .raise:
-            if translation.y < -40 { raise() } else {
-                withAnimation(.spring(duration: 0.3)) { drop = settledDrop }
-            }
+            if translation.y < -30 { raise() }
             return
         case .inert:
             return
