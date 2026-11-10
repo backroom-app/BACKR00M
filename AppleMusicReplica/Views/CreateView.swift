@@ -67,7 +67,15 @@ private struct CreateSignInView: View {
                     try await CreateService.shared.sendCode(to: address)
                     codeSent = true
                 }
-            } catch { self.error = error.localizedDescription }
+            } catch {
+                self.error = error.localizedDescription
+                // Rate-limited (built-in mailer: ~2 emails/hour): an earlier
+                // email still works, so offer the box to paste its link.
+                if !codeSent, error.localizedDescription.contains("(429)") {
+                    codeSent = true
+                    self.error = "Too many emails right now. Paste the link or code from the last email you got."
+                }
+            }
         }
     }
 }
