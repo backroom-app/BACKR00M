@@ -54,3 +54,33 @@ Things to do outside the current focus. Tick them off as they land.
 
 - [x] **Edit button in the Library toolbar** to reorder the five rows (Playlists, Artists, Albums, Songs, Favorites).
 - [x] **Hold an underlined lyric for its meaning:** a glass popover with the meaning, an "Open in Genius" button, a height that adapts to the text, and previous/next buttons when there are more meanings. Then change the lyric tip's message to "Hold an underlined lyric to see what it means."
+
+## Nov 10 2026 list
+
+- [x] **Can't close Now Playing.** The tap relay's window watcher never failed, and LNPopup's dismiss drag waits for every other gesture to fail. Fixed (428e8df).
+- [ ] **Lyrics that aren't highlighted move up and down a tiny bit.** They should stay still.
+- [ ] **Opacity change when Now Playing opens is back.** Only on the UI elements that use it.
+- [ ] **Waveform bar: still cropped in a pill, and it snaps.** Never finished (the tick above was wrong).
+
+### Popovers
+- [ ] **One shared arrow-popover style** (same padding, same font sizes). Intended ones: album description, audio quality (album view).
+- [ ] **Audio quality popover text is gray**, should be white.
+- [ ] **Hold an underlined lyric:** opens a popover at the bottom of the screen, not an arrow popover. Fix its padding; bigger buttons.
+- [ ] **Lyric timing offset:** an arrow popover in the track info (toolbar) style, not full screen. That's a second shared style with a toolbar.
+- [ ] **Attach lyrics:** half the screen by default, Liquid Glass.
+- [ ] **Attach lyrics and Settings sheets** get the Settings-chosen toolbar treatment (iOS 26 fade or iOS 27 rectangle).
+
+### Lyrics buttons
+- [ ] **Say what the lyrics reload button does.**
+- [ ] **A tip for each of the 4 lyrics buttons** (text from you).
+- [ ] **Lyric offset and Attach lyrics only for downloaded/offline files.**
+- [ ] **Lyrics favorite hidden while streaming.**
+- [ ] **Settings toggle: fetch lyrics for offline tracks.**
+
+### App data in the Files folder
+- [ ] **All app data lives in the app's Files folder** (not audio, not tiny settings), so deleting it there really deletes it.
+- [ ] **Backup of app data** (minus audio, cover art, lyrics).
+- [ ] **On open, detect files changed while the app was closed** and ask with a general confirmation ("Did you mean to delete your local-only streaming history?"), offering a revert.
+- [ ] **One registry of tracked files**, so new data joins the check automatically.
+- [ ] **settings.json** backing the Settings view.
+- [ ] **Cover art file names match the album name**, and include the album's disc.
