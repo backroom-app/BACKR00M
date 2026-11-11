@@ -919,8 +919,9 @@ struct NowPlayingView: View {
     /// (mini player slot or `nativeArtSource`) like Apple's ArtworkView (isSource: false).
     @ViewBuilder private var nativeArtFollower: some View {
         if let m = nativeMorph, nativeMorphActive {
+            // Apple's ArtworkView order: Color.clear.overlay(art)...matchedGeometryEffect LAST,
+            // so the whole art takes the slot's frame (effect first = art sized to the screen).
             Color.clear
-                .matchedGeometryEffect(id: NativeMorph.artID, in: m.namespace, isSource: false)
                 .overlay {
                     GeometryReader { g in
                         artSlot
@@ -933,6 +934,7 @@ struct NowPlayingView: View {
                     }
                 }
                 .shadow(color: .black.opacity(m.state.style == .fullScreen ? 0.4 : 0), radius: 30, y: 10)
+                .matchedGeometryEffect(id: NativeMorph.artID, in: m.namespace, isSource: false)
                 .allowsHitTesting(false)
         }
     }
