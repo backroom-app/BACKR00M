@@ -1,6 +1,6 @@
 import AVFoundation
-import CoreImage
 import SwiftUI
+import VideoToolbox
 
 /// At most this many cached covers play at once (grids, rails); the rest stay
 /// static. Prominent covers (album page) are exempt: there is one on screen.
@@ -191,15 +191,6 @@ struct LoopingVideoView: UIViewRepresentable {
 /// so scale/clip/opacity animations (Now Playing's play-zoom) apply to it exactly
 /// as they do to the static cover.
 final class FrameVideoSource: ObservableObject {
-    private static let context = CIContext()
-    /// Builds the CIContext (Metal device, pipelines) off the main thread at launch:
-    /// done lazily, the first cover frame paid ~130ms of main-thread stall (measured).
-    static func prewarm() {
-        Task.detached(priority: .utility) {
-            let pixel = CIImage(color: .black).cropped(to: CGRect(x: 0, y: 0, width: 1, height: 1))
-            _ = context.createCGImage(pixel, from: pixel.extent)
-        }
-    }
     /// Last decoded frame per video file, so a flight can show the cover without a player.
     @MainActor static var latestFrames: [URL: CGImage] = [:]
     /// Most recent last: the cache keeps 4 videos' frames. Dropping a frame when its
@@ -285,9 +276,13 @@ final class FrameVideoSource: ObservableObject {
         let time = output.itemTime(forHostTime: CACurrentMediaTime())
         if output.hasNewPixelBuffer(forItemTime: time),
            let buffer = output.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) {
-            let image = CIImage(cvPixelBuffer: buffer)
-            last = Self.context.createCGImage(image, from: image.extent)
-            if let frame = last {
+            // Wraps the decoded frame as-is. CIContext.createCGImage rendered it on the GPU and
+            // read it back to the CPU on the main thread, 30 times a second: on a full-screen
+            // tall cover that starved Now Playing's open flight (owner: "horrible vs static").
+            var image: CGImage?
+            VTCreateCGImageFromCVPixelBuffer(buffer, options: nil, imageOut: &image)
+            last = image ?? last
+            if let frame = image {
                 let key = url
                 Task { @MainActor in Self.storeFrame(frame, for: key) }
             }
