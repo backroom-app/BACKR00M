@@ -1070,11 +1070,10 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 			// AMR close (HD trace f106-135): tap and swipe are ONE spring, zeta 0.8 (bounce 0.2) —
 			// the same value NativeMorphDriver's glass frame spring uses. A swipe only adds the
 			// finger's velocity, normalized by the travel left.
-			// Nov 10 2026, owner's recordings frame by frame: Apple's close (from release) fits an
-			// ease-out cubic over 0.27s (u = 0.20/0.48/0.67/0.83/0.91 at frames 1/3/5/7/9). The 0.5s
-			// spring docked ~9 frames later with the tall art hanging near the top (owner: "closes slower").
-			animationDuration = 0.27;
-			parameters = [[UICubicTimingParameters alloc] initWithControlPoint1:CGPointMake(0.215, 0.61) controlPoint2:CGPointMake(0.355, 1.0)];
+			CGFloat travel = MAX(44.0, _containerController.view.bounds.size.height - self.popupContentView.frame.origin.y); // the bar rides the sheet, so measure to the container bottom (~ the dock)
+			CGVector vector = CGVectorMake(0.0, triggeredByGesture ? velocity.y / travel : 0.0);
+			animationDuration = 0.50;
+			parameters = [[UISpringTimingParameters alloc] initWithDampingRatio:0.8 initialVelocity:vector];
 		}
 		if(stateAtStart == LNPopupPresentationStateBarPresented && state == LNPopupPresentationStateOpen)
 		{
