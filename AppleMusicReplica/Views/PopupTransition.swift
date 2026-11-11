@@ -1054,7 +1054,11 @@ final class PopupTransitionProgress: ObservableObject {
                     // unattended open/dismiss/open run.
                     UIApplication.shared.connectedScenes
                         .compactMap { $0 as? UIWindowScene }
-                        .first?.keyWindow?.layer.speed = 0.25
+                        // `-AMR-slowmo 0.02` picks the speed; a bare flag / YES = quarter speed.
+                        .first?.keyWindow?.layer.speed = {
+                            let s = UserDefaults.standard.double(forKey: "AMR-slowmo")
+                            return Float(s > 0 && s < 1 ? s : 0.25)
+                        }()
                 }
             }
             if self.contentView !== contentView {
