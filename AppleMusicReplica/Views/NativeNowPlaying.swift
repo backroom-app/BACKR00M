@@ -19,8 +19,17 @@ enum NativeNowPlaying {
 /// layout or the full layout; flipping it inside the sheet spring is the open/close morph.
 enum NativePlayerStyle { case mini, fullScreen }
 
+/// Apple's `NowPlayingViewModel.Lifecycle.TransitionPhase` (raw values match MediaCoreUI).
+enum NativeTransitionPhase: Int {
+    case expanding, expandingAfterCancelledDismissal, expanded, dismissingInteractively,
+         collapsing, collapsed
+}
+
 @Observable final class NativeMorphState {
     var style: NativePlayerStyle = .mini
+    var phase: NativeTransitionPhase = .collapsed
+    /// Apple's BackdropConditionObserver: the backdrop runs only when expanded + full screen.
+    var backdropRuns: Bool { style == .fullScreen && phase == .expanded }
 }
 
 /// Namespace + style shared by the mini layout, the full layout and the one artwork.
@@ -258,6 +267,11 @@ final class NowPlayingAnimationController: _UISheetAnimationController {
         let animator = super.interruptibleAnimator(using: ctx)
         if !addedMorph, let morph {
             addedMorph = true
+            if isReversed {
+                addNoninteractiveCompletion { _ in
+                    morph.phase = .collapsed
+                }
+            }
             let target: NativePlayerStyle = isReversed ? .mini : .fullScreen
             addNoninteractiveAnimations {
                 let p = _UIPresentationControllerDefaultVisualStyleProvider.sharedInstance()
@@ -275,7 +289,8 @@ final class NowPlayingAnimationController: _UISheetAnimationController {
 /// Presents Now Playing the way MediaCoreUI does (expand, 0x1ce1b61e8): a form sheet made
 /// full screen with the private sheet flags, growing from the mini player.
 @MainActor
-final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDelegate {
+final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDelegate,
+                                       UISheetPresentationControllerDelegate {
     static let shared = NativeNowPlayingPresenter()
 
     /// The mini player's view in the tab accessory (set by `MiniPlayerFrameProbe`).
@@ -297,6 +312,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
         while let p = top.presentedViewController { top = p }
 
         morph.style = .mini
+        morph.phase = .expanding
         let host = UIHostingController(rootView: NowPlayingScreen(
             player: player, isOpen: true, skipGate: skipGate,
             onDismiss: { [weak self] in self?.collapse() },
@@ -307,6 +323,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
         host.modalPresentationStyle = .formSheet
         host.transitioningDelegate = self
         if let sheet = host.sheetPresentationController {
+            sheet.delegate = self
             sheet._setWantsFullScreen(true)
             sheet._setAllowsInteractiveDismiss(whenFullScreen: false)   // on after landing
             sheet._setShouldDismiss(whenTappedOutside: true)
@@ -329,12 +346,70 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
         host.view.insertSubview(companion, at: 0)
 
         presented = host
-        top.present(host, animated: true) {
-            host.sheetPresentationController?._setAllowsInteractiveDismiss(whenFullScreen: true)
+        companionGlass = companion
+        top.present(host, animated: true) { [weak self] in self?.landed(host) }
+    }
+
+    private weak var companionGlass: UIView?
+
+    /// MediaCoreUI's present completion (0x1ce1b6ea8): phase expanded, companion glass removed,
+    /// sheet backgrounds back to UIKit's default, swipe-to-dismiss on, style full screen.
+    private func landed(_ host: UIViewController) {
+        morph.phase = .expanded
+        companionGlass?.removeFromSuperview()
+        let sheet = host.sheetPresentationController
+        sheet?._setNonLargeBackground(nil)
+        sheet?._setLargeBackground(nil)
+        sheet?._setAllowsInteractiveDismiss(whenFullScreen: true)
+        if morph.style != .fullScreen { morph.style = .fullScreen }
+    }
+
+    /// Mode 1 of MediaCoreUI 0x1ce1b6a6c: for the collapse the sheet's OWN background is the
+    /// glass, so the shrinking sheet is glass all the way into the mini player.
+    private func useSheetGlass(_ vc: UIViewController) {
+        guard let sheet = vc.sheetPresentationController else { return }
+        let glass = _UIViewGlass(variant: 0, smoothness: 6)
+        glass.setFlexible(true)
+        glass.setAdaptiveStyle(vc.traitCollection.userInterfaceStyle)
+        sheet._setLargeBackground(glass)
+        sheet._setNonLargeBackground(glass)
+    }
+
+    /// Tap / grabber / onDismiss: MediaCoreUI "triggering collapse" -> dismiss.
+    func collapse() {
+        guard let vc = presented else { return }
+        morph.phase = .collapsing
+        useSheetGlass(vc)
+        vc.dismiss(animated: true)
+    }
+
+    // Swipe down (MediaCoreUI 0x1ce1b74d0 / 0x1ce1b782c): dismissingInteractively while the
+    // finger drives the sheet; on release collapsing (+ sheet glass) or, if cancelled,
+    // expandingAfterCancelledDismissal then expanded again.
+    func presentationControllerWillDismiss(_ pc: UIPresentationController) {
+        morph.phase = .dismissingInteractively
+        guard let coordinator = pc.presentedViewController.transitionCoordinator else { return }
+        coordinator.notifyWhenInteractionChanges { [weak self] ctx in
+            guard let self, !ctx.isInteractive else { return }
+            if ctx.isCancelled {
+                self.morph.phase = .expandingAfterCancelledDismissal
+            } else {
+                self.morph.phase = .collapsing
+                self.useSheetGlass(pc.presentedViewController)
+            }
+        }
+        coordinator.animate(alongsideTransition: nil) { [weak self] ctx in
+            if ctx.isCancelled { self?.morph.phase = .expanded }
         }
     }
 
-    func collapse() { presented?.dismiss(animated: true) }
+    func presentationControllerDidDismiss(_ pc: UIPresentationController) { finishCollapse() }
+
+    /// Collapse ended: Apple moves the view back into the accessory and is .mini/.collapsed.
+    private func finishCollapse() {
+        morph.phase = .collapsed
+        morph.style = .mini
+    }
 
     func animationController(forPresented presented: UIViewController, presenting: UIViewController,
                              source: UIViewController) -> UIViewControllerAnimatedTransitioning? {
