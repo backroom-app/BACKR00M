@@ -363,7 +363,10 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 			_crossfadeView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
 			_crossfadeView.frame = _transitionView.bounds;
 			[_transitionView addSubview:_crossfadeView];
-			[_transitionView amrSetOpaqueBacking];
+			// Square art only. On a tall close the picture and its frame travel slightly different
+			// paths, and this black backing showed beside and below it near the end (owner's
+			// recording 22:19, frames 128-137: a hard-edged black slab right of the art).
+			if(!_amrFullBleed) { [_transitionView amrSetOpaqueBacking]; }
 
 			// AMR: the animated cover, as a plain layer whose contents are swapped every frame (a frozen
 			// frame first), sized by the same autoresizing as the static art above. Its contents are
