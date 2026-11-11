@@ -49,6 +49,9 @@ struct NativeMiniPlayer: View {
     // art 30pt r6 continuous, 8pt to the titles, title 13 semibold / subtitle 12 regular
     // secondary, one line each, buttons 44x44 with 0 spacing and 2pt trailing.
     static let artSide: CGFloat = 30
+    /// Apple's mini player transport symbols (MediaCoreUI 0x1ce03665c / 0x1ce036768):
+    /// .system(size: 19, weight: .bold) below a 56pt-tall mini player (26 / 14 above).
+    static let buttonFont = Font.system(size: 19, weight: .bold)
 
     var body: some View {
         let minimized = placement == .inline
@@ -81,12 +84,14 @@ struct NativeMiniPlayer: View {
             HStack(spacing: 0) {
                 Button { player.togglePlayPause() } label: {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                        .font(Self.buttonFont)
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
                 }
                 // Skip: enabled exactly when an up-next song exists; hidden when inline.
                 Button { player.skipToNext() } label: {
                     Image(systemName: "forward.fill")
+                        .font(Self.buttonFont)
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
                 }
