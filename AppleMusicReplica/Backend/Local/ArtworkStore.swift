@@ -300,7 +300,7 @@ enum ArtworkStore {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .trimmingCharacters(in: CharacterSet(charactersIn: ",;-/\\"))
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        return (stripped.isEmpty ? raw : stripped).lowercased()
+        return ArtistCredits.primary(stripped.isEmpty ? raw : stripped).lowercased()
     }
 
     /// Curated-folder artist for the key (`Artist/Album/` depth only —
