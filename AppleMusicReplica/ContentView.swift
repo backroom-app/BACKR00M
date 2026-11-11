@@ -285,9 +285,12 @@ struct ContentView: View {
         // open flies like the later ones. Its own task: behind warmUp (auth + a network
         // scrobble flush) it ran too late, the first open built the tree mid-flight (log:
         // userView=nil) and the see-through time labels blinked as the parts arrived.
+        // No real delay: any open before the build flies a black placeholder (owner hit it
+        // opening within 1s of launch). The build costs ~140ms on the main thread now
+        // (AMR_STALLS, Nov 10 2026), not the old 3.9s; one short wait lets the Library draw first.
         .task(id: player.currentTrack != nil) {
             guard player.currentTrack != nil, !nowPlayingMounted else { return }
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            try? await Task.sleep(nanoseconds: 50_000_000)
             if !Task.isCancelled { nowPlayingMounted = true }
         }
         // Scrobbles send automatically while listening AND when the app goes
