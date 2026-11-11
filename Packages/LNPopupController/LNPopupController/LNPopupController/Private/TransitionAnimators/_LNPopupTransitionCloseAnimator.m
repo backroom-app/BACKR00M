@@ -139,7 +139,10 @@
 		// Full-bleed, on the same spring as everything else: the static square appears (no fade)
 		// as the piece reaches the bar, and the UI fades out as it settles onto the bar.
 		UIView* xf = self.crossfadeView;
-		UIView* ui = self.popupContentView.contentView;   // the real UI (the copy is hidden)
+		// The WHOLE sheet, not just its UI: the sheet sits on top of the box in full-bleed, and with
+		// only the UI faded its opaque backing stayed over the landing box: the owner's "black at the
+		// end" (log Nov 10 2026: cv op 0.94->0 while pcv a=1.00 at the bar's y).
+		UIView* ui = self.popupContentView;
 		[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:0 animations:^{
 			[UIView addKeyframeWithRelativeStartTime:0.90 relativeDuration:0.005 animations:^{ xf.alpha = 1.0; }];
 			[UIView addKeyframeWithRelativeStartTime:0.70 relativeDuration:0.25 animations:^{ ui.alpha = 0.0; }];
