@@ -15,6 +15,25 @@ enum NativeNowPlaying {
     }()
 }
 
+/// Apple's `NowPlayingViewModel.PlayerStyle`: the one Now Playing view draws the mini
+/// layout or the full layout; flipping it inside the sheet spring is the open/close morph.
+enum NativePlayerStyle { case mini, fullScreen }
+
+@Observable final class NativeMorphState {
+    var style: NativePlayerStyle = .mini
+}
+
+/// Namespace + style shared by the mini layout, the full layout and the one artwork.
+struct NativeMorph {
+    static let artID = "np.artwork"
+    let namespace: Namespace.ID
+    let state: NativeMorphState
+}
+
+extension EnvironmentValues {
+    @Entry var nativeMorph: NativeMorph? = nil
+}
+
 /// Step 1: the mini player as the tab bar's real bottom accessory (Apple: MediaCoreUI
 /// `CollapsedTabAccessoryViewController` via `setBottomAccessory:animated:`). Layout follows
 /// Apple's `MiniPlayerContentView`: HStack { artwork, titles, trailing buttons }.
@@ -22,14 +41,22 @@ struct NativeMiniPlayer: View {
     @ObservedObject var player: PlaybackCoordinator
     let artwork: UIImage?
     var onExpand: () -> Void = {}
+    /// Set inside the Now Playing sheet: the art is a matched slot (the one artwork follows it).
+    var morph: NativeMorph? = nil
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(uiImage: artwork ?? ArtworkLoader.barPlaceholder)
-                .resizable()
-                .aspectRatio(1, contentMode: .fill)
-                .frame(width: 32, height: 32)
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            if let morph {
+                Color.clear.frame(width: 32, height: 32)
+                    .matchedGeometryEffect(id: NativeMorph.artID, in: morph.namespace,
+                                           isSource: morph.state.style == .mini)
+            } else {
+                Image(uiImage: artwork ?? ArtworkLoader.barPlaceholder)
+                    .resizable()
+                    .aspectRatio(1, contentMode: .fill)
+                    .frame(width: 32, height: 32)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            }
             VStack(alignment: .leading, spacing: 0) {
                 Text(player.currentTrack?.title ?? "Not Playing")
                     .font(.subheadline.weight(.medium))
@@ -50,7 +77,7 @@ struct NativeMiniPlayer: View {
         .font(.title3)
         .padding(.horizontal, 12)
         .contentShape(Rectangle())
-        .background(MiniPlayerFrameProbe())
+        .background { if morph == nil { MiniPlayerFrameProbe() } }
         .onTapGesture { onExpand() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Mini Player")
@@ -83,8 +110,30 @@ struct NowPlayingScreen: View {
     let isOpen: Bool
     let skipGate: LNPopupSkipGate
     let onDismiss: () -> Void
+    /// Native sheet only: Apple's one-view structure (mini layout + full layout + one art).
+    var morphState: NativeMorphState? = nil
+    var miniHeight: CGFloat = 0
+    var miniArtwork: UIImage? = nil
+    @Namespace private var namespace
 
     var body: some View {
+        if let morphState {
+            let morph = NativeMorph(namespace: namespace, state: morphState)
+            ZStack(alignment: .top) {
+                screen.environment(\.nativeMorph, morph)
+                // Mini layout at the top of the sheet: at the start of the open the sheet IS the
+                // mini player's frame, so this sits exactly where the accessory was.
+                NativeMiniPlayer(player: player, artwork: miniArtwork, morph: morph)
+                    .frame(height: miniHeight)
+                    .opacity(morphState.style == .mini ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
+        } else {
+            screen
+        }
+    }
+
+    @ViewBuilder private var screen: some View {
         if let track = player.currentTrack {
             // The traced Now Playing screen, fed with the real backend
             // track + controls.
@@ -167,7 +216,29 @@ struct NowPlayingScreen: View {
 /// subclass that sets `sourceFrame` (mini player frame, window space) and `isReversed`.
 /// UIKit then animates the sheet's frame sourceFrame <-> full on its sheet spring.
 /// Step 3 adds the override (interruptibleAnimator + addNoninteractiveAnimations).
-final class NowPlayingAnimationController: _UISheetAnimationController {}
+final class NowPlayingAnimationController: _UISheetAnimationController {
+    var morph: NativeMorphState?
+    private var addedMorph = false
+
+    /// Apple (MediaCoreUI 0x1ce1bbc4c): super, then a non-interactive block that flips
+    /// playerStyle inside withTransaction(sheet spring) (0x1ce1bc3c4 -> 0x1ce1b9f0c).
+    override func interruptibleAnimator(using ctx: UIViewControllerContextTransitioning) -> UIViewImplicitlyAnimating {
+        let animator = super.interruptibleAnimator(using: ctx)
+        if !addedMorph, let morph {
+            addedMorph = true
+            let target: NativePlayerStyle = isReversed ? .mini : .fullScreen
+            addNoninteractiveAnimations {
+                let p = _UIPresentationControllerDefaultVisualStyleProvider.sharedInstance()
+                    .defaultSheetMetrics().transitionSpringParametersHighSpeed(false)
+                withTransaction(Transaction(animation: .spring(response: p._response,
+                                                               dampingFraction: p._dampingRatio))) {
+                    morph.style = target
+                }
+            }
+        }
+        return animator
+    }
+}
 
 /// Presents Now Playing the way MediaCoreUI does (expand, 0x1ce1b61e8): a form sheet made
 /// full screen with the private sheet flags, growing from the mini player.
@@ -178,6 +249,8 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
     /// The mini player's view in the tab accessory (set by `MiniPlayerFrameProbe`).
     weak var miniPlayerView: UIView?
     private weak var presented: UIViewController?
+    private let morph = NativeMorphState()
+    var miniArtwork: UIImage?
 
     private var miniPlayerFrame: CGRect {
         guard let v = miniPlayerView, v.window != nil else { return .null }
@@ -191,9 +264,13 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
               var top = window.rootViewController else { return }
         while let p = top.presentedViewController { top = p }
 
+        morph.style = .mini
         let host = UIHostingController(rootView: NowPlayingScreen(
             player: player, isOpen: true, skipGate: skipGate,
-            onDismiss: { [weak self] in self?.collapse() }))
+            onDismiss: { [weak self] in self?.collapse() },
+            morphState: morph,
+            miniHeight: miniPlayerFrame.isNull ? 56 : miniPlayerFrame.height,
+            miniArtwork: miniArtwork))
         host.view.backgroundColor = .clear
         host.modalPresentationStyle = .formSheet
         host.transitioningDelegate = self
@@ -217,6 +294,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
                              source: UIViewController) -> UIViewControllerAnimatedTransitioning? {
         let a = NowPlayingAnimationController()
         a.sourceFrame = miniPlayerFrame
+        a.morph = morph
         return a
     }
 
@@ -224,6 +302,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
         let a = NowPlayingAnimationController()
         a.isReversed = true
         a.sourceFrame = miniPlayerFrame
+        a.morph = morph
         return a
     }
 }
