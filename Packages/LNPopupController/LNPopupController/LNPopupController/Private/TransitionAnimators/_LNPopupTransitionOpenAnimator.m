@@ -178,11 +178,10 @@
 		// opacity would flatten its additive controls to plain. The rising sheet reveals it.
 		return;
 	}
-	[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:0 animations:^{
-		[UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:0.25 animations:^{ npc.alpha = target * 0.0625; }];
-		[UIView addKeyframeWithRelativeStartTime:0.25 relativeDuration:0.25 animations:^{ npc.alpha = target * 0.25; }];
-		[UIView addKeyframeWithRelativeStartTime:0.5 relativeDuration:0.25 animations:^{ npc.alpha = target * 0.5625; }];
-		[UIView addKeyframeWithRelativeStartTime:0.75 relativeDuration:0.25 animations:^{ npc.alpha = target; }];
+	// Nov 10 2026 (owner's recordings): the u^2 fill left the box empty black for ~4 frames (a black
+	// flash); Apple's UI is nearly in by frame 3. Straight fade, full by 30% of the flight.
+	[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:UIViewKeyframeAnimationOptionCalculationModeLinear animations:^{
+		[UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:0.3 animations:^{ npc.alpha = target; }];
 	} completion:nil];
 }
 
