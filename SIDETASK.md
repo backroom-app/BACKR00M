@@ -61,6 +61,8 @@ Things to do outside the current focus. Tick them off as they land.
 - [x] **Lyrics that aren't highlighted move up and down a tiny bit.** They should stay still.
 - [x] **Opacity change when Now Playing opens is back.** Only on the UI elements that use it.
 - [x] **Waveform bar: still cropped in a pill, and it snaps.** Never finished (the tick above was wrong).
+- [x] **Time labels blink on the first open after launch.** Now Playing's background pre-build waited behind warm-up, so the first open built it mid-flight. Fixed (cc1c6f0), confirmed.
+- [x] **Black flash when Now Playing opens.** The UI faded in on a u² curve, leaving the black box empty ~4 frames (Apple: ~2, hidden by the art). Straight fade, full by 30% (03465ac). Needs your eye.
 
 ### Popovers
 - [ ] **One shared arrow-popover style** (same padding, same font sizes). Intended ones: album description, audio quality (album view).
