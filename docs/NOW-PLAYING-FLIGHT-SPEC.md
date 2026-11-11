@@ -190,3 +190,21 @@ and `(h == 56) ? 14 : 19` bold (skip) (0x1ce03665c / 0x1ce036768); frames are co
 Dismiss grabber (`HeaderDismissButton`, zIndex 1000): borderless Button, lift hover,
 "dismissalGrabber", shape filled with `Material.thin` (separate high-contrast variant), size
 from the sheet's grabber metrics via WindowProperties; tap dismisses.
+
+## Round 3 (Nov 11 2026)
+
+- UIKit adds NOTHING alongside: `addAlongsideAnimations:forSheetTransition:context:` on the
+  default sheet metrics (UIKitCore 0x185ab9b1c) is an empty method. No dimming / presenting-view
+  scale for Now Playing; the flight is the sheet frame + MediaCoreUI's own SwiftUI state flips.
+- Phase writes, verified (value in w0 before the 0x1ce18f6c8 log call): expand -> expanding;
+  landing 0x1ce1b6ea8 -> expanded; swipe start 0x1ce1b74d0 -> dismissingInteractively;
+  0x1ce1b782c -> expandingAfterCancelledDismissal (cancelled) / collapsing; 0x1ce1b7cf4 ->
+  expanded (cancel finished); collapse 0x1ce1b8270, collapse began 0x1ce1b8fc4, animator block
+  0x1ce1bc3c4 -> collapsing; collapse ended 0x1ce1b9694 -> collapsed.
+- Accessory glass: MiniPlayerContainer.hidesBackground (0x1ce1baa98) stashes
+  `container._background` and sets nil; restore (0x1ce1ba970) puts it back. Hidden from the
+  sheet animator block (0x1ce1bc360), restored after the collapse (0x1ce1c2c38).
+- AnimationController override order: add the non-interactive block FIRST (0x1ce1bbc78), then
+  call super (0x1ce1bbc84).
+- tabBarSnapshot / miniPlayerSnapshotView are only ever removed in MediaCoreUI (landing,
+  0x1ce1bc718, 0x1cdeec340); nothing in MediaCoreUI creates them.
