@@ -465,15 +465,8 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 				_crossfadeView.autoresizingMask = UIViewAutoresizingNone;
 				_crossfadeView.frame = AMRTopSquare(artInWrapper.size);
 				_transitionView.frame = artInWrapper;
-				if(amrCloseSprings)
-				{
-					// Close: it rides LNPopup's one spring (the UI's), not the box's two, so it sits
-					// beside the box under the sheet, in its superview's coordinates.
-					UIView* sup = self.popupContentView.superview;
-					[sup insertSubview:_transitionView aboveSubview:_contentTransitionWrapperView];
-					_transitionView.frame = [sup convertRect:self.sourceFrame fromView:window];
-					_crossfadeView.frame = AMRTopSquare(_transitionView.frame.size);
-				}
+				// Close: it stays INSIDE the box like the square art, so it gets the box's own springs
+				// (owner: placed beside the box on its own spring, it lagged the glass).
 			}
 			else if(amrCloseSprings)
 			{
@@ -511,6 +504,8 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 				CGRect artTarget = CGRectOffset(self.targetFrame, -targetInWindow.origin.x, -targetInWindow.origin.y);
 				CGFloat v = animator.timingParameters.springTimingParameters.initialVelocity.dy;
 				BOOL fullBleed = _amrFullBleed;
+				CGSize tallContent = _transitionView.frame.size;
+				UIView* xf = _crossfadeView;
 				dispatch_async(dispatch_get_main_queue(), ^{
 					// Two springs on center: UIKit runs them additively, one per axis.
 					[UIView animateWithSpringDuration:0.34 bounce:0.2 initialSpringVelocity:v delay:0 options:0 animations:^{
@@ -525,6 +520,14 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 							[art setTargetFrameUpdatingTransform:artTarget];
 							art.cornerRadius = self.popupBar.imageView.cornerRadius;
 						}
+						else
+						{
+							// Tall art: same spring and same box as the square art (the static close).
+							art.frame = artTarget;
+							art.sourceViewTransform = AMRTopFill(tallContent, artTarget.size);
+							art.cornerRadius = self.popupBar.imageView.cornerRadius;
+							xf.frame = AMRTopSquare(artTarget.size);
+						}
 					} completion:nil];
 				});
 			}
@@ -538,25 +541,10 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 		_transitionView.alpha = self.targetImageAlpha;
 		if(_amrFullBleed && amrCloseSprings)
 		{
-			// Nov 10 2026 (owner: "close speed in static is perfect, just match it"): the tall art rides
-			// the same 0.40s spring as the box, started the same way, like the square art does. The
-			// traced keyframes it used (np-trace-hd (4).json f97-121) ran on the main animator's slower
-			// 0.5s clock, so the art hung near the top while the box was already leaving.
-			UIView* sup = self.popupContentView.superview;
-			CGRect T = [sup convertRect:self.targetFrame fromView:self.popupContentView.window];
-			CGFloat thumbR = self.popupBar.imageView.cornerRadius;
-			_LNPopupTransitionView* art = _transitionView;
-			UIView* xf = _crossfadeView;
-			CGSize content = _transitionView.frame.size;
-			CGFloat v = animator.timingParameters.springTimingParameters.initialVelocity.dy;
-			dispatch_async(dispatch_get_main_queue(), ^{
-				[UIView animateWithSpringDuration:0.40 bounce:0.06 initialSpringVelocity:v delay:0 options:0 animations:^{
-					art.frame = T;
-					art.sourceViewTransform = AMRTopFill(content, T.size);
-					art.cornerRadius = thumbR;
-					xf.frame = AMRTopSquare(T.size);
-				} completion:nil];
-			});
+			// Nov 10 2026 (owner: "close speed in static is perfect, just match it"): the tall art no
+			// longer follows the traced keyframes (np-trace-hd (4).json f97-121) on the main animator's
+			// slower 0.5s clock, where it hung near the top. It moves inside the box with the square
+			// art's springs; see the close block above.
 		}
 		else
 		{
