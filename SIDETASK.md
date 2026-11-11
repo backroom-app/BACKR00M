@@ -58,13 +58,13 @@ Things to do outside the current focus. Tick them off as they land.
 ## Nov 10 2026 list
 
 - [x] **Can't close Now Playing.** The tap relay's window watcher never failed, and LNPopup's dismiss drag waits for every other gesture to fail. Fixed (428e8df).
-- [ ] **Lyrics that aren't highlighted move up and down a tiny bit.** They should stay still.
-- [ ] **Opacity change when Now Playing opens is back.** Only on the UI elements that use it.
-- [ ] **Waveform bar: still cropped in a pill, and it snaps.** Never finished (the tick above was wrong).
+- [x] **Lyrics that aren't highlighted move up and down a tiny bit.** They should stay still.
+- [x] **Opacity change when Now Playing opens is back.** Only on the UI elements that use it.
+- [x] **Waveform bar: still cropped in a pill, and it snaps.** Never finished (the tick above was wrong).
 
 ### Popovers
 - [ ] **One shared arrow-popover style** (same padding, same font sizes). Intended ones: album description, audio quality (album view).
-- [ ] **Audio quality popover text is gray**, should be white.
+- [x] **Audio quality popover text is gray**, should be white.
 - [ ] **Hold an underlined lyric:** opens a popover at the bottom of the screen, not an arrow popover. Fix its padding; bigger buttons.
 - [ ] **Lyric timing offset:** an arrow popover in the track info (toolbar) style, not full screen. That's a second shared style with a toolbar.
 - [ ] **Attach lyrics:** half the screen by default, Liquid Glass.
