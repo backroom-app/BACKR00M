@@ -145,7 +145,9 @@
 		UIView* ui = self.popupContentView;
 		[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:0 animations:^{
 			[UIView addKeyframeWithRelativeStartTime:0.90 relativeDuration:0.005 animations:^{ xf.alpha = 1.0; }];
-			[UIView addKeyframeWithRelativeStartTime:0.70 relativeDuration:0.25 animations:^{ ui.alpha = 0.0; }];
+			// 0-30%, not 70-95%: log Nov 10 2026, the sheet was still 75%->27% visible while the box sat
+			// near the bar (0.31-0.46s); Apple's UI is gone ~4 frames after release (owner's recording).
+			[UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:0.30 animations:^{ ui.alpha = 0.0; }];
 		} completion:nil];
 	}
 	else
