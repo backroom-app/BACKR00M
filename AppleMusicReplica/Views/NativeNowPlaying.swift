@@ -267,7 +267,8 @@ final class NowPlayingAnimationController: _UISheetAnimationController {
     /// Apple (MediaCoreUI 0x1ce1bbc4c): super, then a non-interactive block that flips
     /// playerStyle inside withTransaction(sheet spring) (0x1ce1bc3c4 -> 0x1ce1b9f0c).
     override func interruptibleAnimator(using ctx: UIViewControllerContextTransitioning) -> UIViewImplicitlyAnimating {
-        let animator = super.interruptibleAnimator(using: ctx)
+        // Apple's order (MediaCoreUI 0x1ce1bbc78 then 0x1ce1bbc84): add the non-interactive block
+        // FIRST, then call super - super schedules the non-interactive animations it already has.
         if !addedMorph, let morph {
             addedMorph = true
             if isReversed {
@@ -286,7 +287,7 @@ final class NowPlayingAnimationController: _UISheetAnimationController {
                 }
             }
         }
-        return animator
+        return super.interruptibleAnimator(using: ctx)
     }
 }
 
@@ -370,7 +371,31 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
     private weak var accessoryBackgroundView: UIView?
     private var stashedAccessoryBackground: Any?
 
+    /// Diagnostic: the accessory's view chain, to see where UIKit keeps its glass.
+    /// Written to Documents/amr-native.log (pull with devicectl, no relaunch needed).
+    private func dumpAccessoryTree() {
+        func bg(_ v: UIView) -> String {
+            guard v.responds(to: NSSelectorFromString("_background")), let b = v._background() else { return "-" }
+            return String(describing: type(of: b as AnyObject))
+        }
+        var lines = ["== \(Date())"]
+        var v = miniPlayerView
+        var depth = 0
+        while let view = v, depth < 30 {
+            lines.append("\(depth) \(type(of: view)) frame=\(view.frame.integral) bg=\(bg(view)) layer=\(type(of: view.layer))")
+            for s in view.subviews where s !== (depth == 0 ? nil : miniPlayerView) {
+                lines.append("    sub \(type(of: s)) frame=\(s.frame.integral) bg=\(bg(s)) alpha=\(s.alpha) hidden=\(s.isHidden)")
+            }
+            v = view.superview; depth += 1
+            if view is UIWindow { break }
+        }
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("amr-native.log")
+        try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
+    }
+
     private func hideAccessoryBackground() {
+        dumpAccessoryTree()
         guard accessoryBackgroundView == nil else { return }
         var v = miniPlayerView?.superview
         while let view = v, !(view is UIWindow) {
