@@ -290,7 +290,9 @@ enum LaunchProbe {
     }()
     nonisolated(unsafe) private static var seen = Set<String>()
     private static let watchdog: Void = {
-        guard ProcessInfo.processInfo.environment["AMR_STALLS"] != nil else { return }
+        guard let raw = ProcessInfo.processInfo.environment["AMR_STALLS"] else { return }
+        // AMR_STALLS=25 reports blocks over 25ms; "1" (or any value under 10) keeps 120ms.
+        let limit = (Double(raw).flatMap { $0 >= 10 ? $0 : nil } ?? 120) / 1000
         Thread.detachNewThread {
             while true {
                 let sent = CFAbsoluteTimeGetCurrent()
@@ -298,8 +300,8 @@ enum LaunchProbe {
                 DispatchQueue.main.async { done.signal() }
                 done.wait()
                 let lag = CFAbsoluteTimeGetCurrent() - sent
-                if lag > 0.12 { NSLog("[AMR][stall] main blocked %dms at +%dms", Int(lag * 1000), sinceStart()) }
-                Thread.sleep(forTimeInterval: 0.05)
+                if lag > limit { NSLog("[AMR][stall] main blocked %dms at +%dms", Int(lag * 1000), sinceStart()) }
+                Thread.sleep(forTimeInterval: limit < 0.05 ? 0.005 : 0.05)
             }
         }
     }()
