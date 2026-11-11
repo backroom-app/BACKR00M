@@ -12,6 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface _UISheetAnimationController : NSObject <UIViewControllerAnimatedTransitioning>
 @property (nonatomic) CGRect sourceFrame;          // window space; CGRectNull = default slide
 @property (nonatomic) BOOL isReversed;             // YES for the dismissal
+- (id<UIViewImplicitlyAnimating>)interruptibleAnimatorForTransition:(id<UIViewControllerContextTransitioning>)transitionContext;
 - (void)addNoninteractiveAnimations:(void (^)(void))animations;
 - (void)addNoninteractiveCompletion:(void (^)(BOOL finished))completion;
 @end

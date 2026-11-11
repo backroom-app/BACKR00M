@@ -186,6 +186,7 @@ struct ContentView: View {
         .modifier(NativeMiniPlayerAccessory(enabled: NativeNowPlaying.enabled && player.currentTrack != nil,
                                             player: player, artwork: barArt,
                                             onExpand: { [skipGate] in
+                                                NativeNowPlayingPresenter.shared.miniArtwork = barArt
                                                 NativeNowPlayingPresenter.shared.expand(player: player, skipGate: skipGate)
                                             }))
         // Sign-in email link (sideshow://auth-callback#access_token=…).
