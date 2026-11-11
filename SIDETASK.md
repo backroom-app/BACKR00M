@@ -83,4 +83,4 @@ Things to do outside the current focus. Tick them off as they land.
 - [ ] **On open, detect files changed while the app was closed** and ask with a general confirmation ("Did you mean to delete your local-only streaming history?"), offering a revert.
 - [ ] **One registry of tracked files**, so new data joins the check automatically.
 - [ ] **settings.json** backing the Settings view.
-- [ ] **Cover art file names match the album name**, and include the album's disc.
+- [ ] **Cover art file names match the album name.** Today `A<album hash>_d<disc>_<content hash>.<ext>` (ArtworkStore.slotArtworkFile); becomes e.g. `Pink Tape - Disc 2 - 3f9a.jpg`. Keep a short content id (a disc can hold several covers for the per-disc picker). Existing files must be renamed through the `rebasedArtworkURL` funnel.
