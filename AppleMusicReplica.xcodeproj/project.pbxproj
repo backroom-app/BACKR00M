@@ -147,6 +147,7 @@
 		EF43A41B3341F04BF899FED0 /* CreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ED0568B6D1FAFFFCEEFD71D /* CreateView.swift */; };
 		F076382494044C2AC901555C /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1782376483DE12700D2D6044 /* Models.swift */; };
 		F07822D96DFCCFC07BBFB17B /* CatalogProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DFD9DBFCFD1674F25F6D12B /* CatalogProviders.swift */; };
+		F2F6E60C58F2381A51E45FD9 /* NativeNowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = E44B79BCADE5B73B3A15426E /* NativeNowPlaying.swift */; };
 		F31557032CC709B1785C1784 /* DatabaseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB73847BF4B413782E3D6F8C /* DatabaseStore.swift */; };
 		F38564B4C2C640D2F8B87210 /* SpotifyClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1C541E81A46DE14F416A6CB /* SpotifyClient.swift */; };
 		FA2826DBB660CAA94323CDF1 /* DebugEraStaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B5C882F6B4A340325CF4A6A /* DebugEraStaging.swift */; };
@@ -305,6 +306,7 @@
 		B27AE2766C3E263F2FAE6549 /* MusicBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicBackend.swift; sourceTree = "<group>"; };
 		B3132EE109A25E7FABE52E28 /* Panache.metallib */ = {isa = PBXFileReference; lastKnownFileType = "archive.metal-library"; path = Panache.metallib; sourceTree = "<group>"; };
 		B4DC5E6B09B23D70936D51B5 /* PopupTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupTransition.swift; sourceTree = "<group>"; };
+		B5A28BCA843AD94F6955C956 /* AMRPrivateUIKit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AMRPrivateUIKit.h; sourceTree = "<group>"; };
 		B648EC9AEEE3F2071E6DA8D2 /* LastFMClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMClient.swift; sourceTree = "<group>"; };
 		BBF6FFB61CFD55F7D5B8910E /* ModuleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleModels.swift; sourceTree = "<group>"; };
 		BE25F096156B70BF450AB651 /* ModSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModSettings.swift; sourceTree = "<group>"; };
@@ -323,6 +325,7 @@
 		DC064BE22EA575208C62FB9B /* RadioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioView.swift; sourceTree = "<group>"; };
 		DE4D37EDF7AE533E657107EE /* CatalogMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogMerge.swift; sourceTree = "<group>"; };
 		E1C541E81A46DE14F416A6CB /* SpotifyClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyClient.swift; sourceTree = "<group>"; };
+		E44B79BCADE5B73B3A15426E /* NativeNowPlaying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeNowPlaying.swift; sourceTree = "<group>"; };
 		E4633F67E7E2D0B875F8B1D0 /* ArtistCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistCatalogView.swift; sourceTree = "<group>"; };
 		E580413BF98A9CFACBC67B6F /* AlbumMergerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumMergerView.swift; sourceTree = "<group>"; };
 		E5A97E04C22534C6403A0206 /* BakeSelfTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BakeSelfTest.swift; sourceTree = "<group>"; };
@@ -439,6 +442,7 @@
 				F6B797722A14DE0ADB1AF25F /* NativeBackdrop.swift */,
 				9F45D03C2A294FECC00A72D0 /* NativeDotsMenu.swift */,
 				6453DDD262808FBDBC515CFE /* NativeMorphDriver.swift */,
+				E44B79BCADE5B73B3A15426E /* NativeNowPlaying.swift */,
 				CA09ED4AA8AB29C2C595FA91 /* NowPlayingView.swift */,
 				42BF7193CEEB583C1254F798 /* OnlineAlbumView.swift */,
 				C95BA28A27996669F1CD8643 /* OnlineArtistView.swift */,
@@ -611,6 +615,7 @@
 		94385B4899A9B68571B51073 /* Vitrine */ = {
 			isa = PBXGroup;
 			children = (
+				B5A28BCA843AD94F6955C956 /* AMRPrivateUIKit.h */,
 				04F6D324EEB89BA05F082B2B /* README.md */,
 				02BD0DC0AB576101000ABDFC /* Vitrine-Bridging-Header.h */,
 				8F86E51D2B0A928EC1D3F3C4 /* VitrineCoreShim.h */,
@@ -907,6 +912,7 @@
 				B5AB3365A7B8C70EFC33BEF4 /* NativeBackdrop.swift in Sources */,
 				725879F8B8EEA3EEB85A3D3B /* NativeDotsMenu.swift in Sources */,
 				06EFCD5891DB59FD4A23CCC2 /* NativeMorphDriver.swift in Sources */,
+				F2F6E60C58F2381A51E45FD9 /* NativeNowPlaying.swift in Sources */,
 				AEAC51DC6D320A566A497FFB /* NetworkPath.swift in Sources */,
 				7DCA94C7D657EF03E65AD4B5 /* NowPlayingArtwork.swift in Sources */,
 				1878F74E082E6C035262969D /* NowPlayingView.swift in Sources */,

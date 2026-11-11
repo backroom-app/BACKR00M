@@ -251,6 +251,10 @@ struct ContentView: View {
         // collapse search into its own minimized entry — current tab,
         // music bar, search — instead of dropping it.
         .tabBarMinimizeBehavior(.onScrollDown)
+        // Native Now Playing (off by default): the mini player is the tab bar's real
+        // bottom accessory instead of the LNPopup bar. docs/NOW-PLAYING-FLIGHT-SPEC.md
+        .modifier(NativeMiniPlayerAccessory(enabled: NativeNowPlaying.enabled && player.currentTrack != nil,
+                                            player: player, artwork: barArt))
         // Sign-in email link (sideshow://auth-callback#access_token=…).
         .onOpenURL { url in
             guard url.scheme == "sideshow" else { return }
@@ -361,7 +365,8 @@ struct ContentView: View {
             // LNPopup bar restored: the real bar presents while a track is
             // loaded; MiniBar/SheetContainer are out.
             isBarPresented: Binding(
-                get: { player.currentTrack != nil },
+                // Native Now Playing replaces the LNPopup bar when enabled.
+                get: { player.currentTrack != nil && !NativeNowPlaying.enabled },
                 set: { if !$0 && player.currentTrack == nil { isPopupOpen = false } }
             ),
             isPopupOpen: $isPopupOpen
