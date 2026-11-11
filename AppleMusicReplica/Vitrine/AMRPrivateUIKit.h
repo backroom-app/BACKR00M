@@ -1,0 +1,46 @@
+// Private UIKit used by the native Now Playing presentation, declared so Swift sees it as
+// typed API. Every name here was read from Apple's iOS 27.0.1 code (MediaCoreUI presents
+// Now Playing this way; see docs/NOW-PLAYING-FLIGHT-SPEC.md). UIKit exports these symbols
+// (checked against the SDK stub and the 24A446 shared cache). If an iOS update renames one,
+// this is the only file to fix.
+#import <UIKit/UIKit.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// UIKit's sheet transition animator. Animates the presented view's frame from `sourceFrame`
+/// to its full frame on the sheet spring; MediaCoreUI subclasses it for Now Playing.
+@interface _UISheetAnimationController : NSObject <UIViewControllerAnimatedTransitioning>
+@property (nonatomic) CGRect sourceFrame;          // window space; CGRectNull = default slide
+@property (nonatomic) BOOL isReversed;             // YES for the dismissal
+- (void)addNoninteractiveAnimations:(void (^)(void))animations;
+- (void)addNoninteractiveCompletion:(void (^)(BOOL finished))completion;
+@end
+
+/// Spring parameters object returned by the sheet metrics (`_response`, `_dampingRatio`).
+@interface NSObject (AMRSheetSpring)
+@property (nonatomic, readonly) double _response;
+@property (nonatomic, readonly) double _dampingRatio;
+@end
+
+@interface _UIPresentationControllerDefaultVisualStyleProvider : NSObject
++ (instancetype)sharedInstance;
+/// The sheet metrics object (class not exported; typed as NSObject).
+- (NSObject *)defaultSheetMetrics;
+@end
+
+@interface NSObject (AMRSheetMetrics)
+/// NO -> dampingRatio 1.0, response 0.3441442326 on iOS 27.0.1.
+- (NSObject *)transitionSpringParametersHighSpeed:(BOOL)highSpeed;
+@end
+
+@interface UISheetPresentationController (AMRPrivate)
+- (void)_setWantsFullScreen:(BOOL)wantsFullScreen;
+- (void)_setAllowsInteractiveDismissWhenFullScreen:(BOOL)allows;
+- (void)_setShouldDismissWhenTappedOutside:(BOOL)dismiss;
+- (void)_setCornerRadiusForPresentationAndDismissal:(CGFloat)radius;
+- (void)_setLargeBackground:(nullable id)background;
+- (void)_setNonLargeBackground:(nullable id)background;
+@property (nonatomic, readonly) CGFloat _grabberTopSpacing;
+@end
+
+NS_ASSUME_NONNULL_END
