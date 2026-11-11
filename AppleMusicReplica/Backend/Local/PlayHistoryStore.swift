@@ -278,8 +278,7 @@ final class PlayHistoryStore: ObservableObject {
             }
 
             // Artist bucket
-            let rawArtist = (entry.item.albumArtistName?.isEmpty == false ? entry.item.albumArtistName! : entry.item.artistName)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let rawArtist = entry.item.libraryArtist // same primary-artist rule as Library > Artists
             if !rawArtist.isEmpty {
                 let aKey = rawArtist.lowercased()
                 if var ab = artistBuckets[aKey] {
