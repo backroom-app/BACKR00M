@@ -390,6 +390,7 @@ struct LyricsPane: View {
             let isBackdrop = Self.isBackdropVocal(line.text)
             VStack(alignment: isBackdrop ? .trailing : .leading, spacing: 2) {
                 lineText(line, isActive: isActive)
+                    .textRenderer(LiftRenderer())
                     // Word-landing smooth: the sung count ticks per word, so
                     // the newly-sung word's color + lift interpolate instead
                     // of snapping (other lines' counts never change, so only
@@ -469,9 +470,11 @@ struct LyricsPane: View {
                 // light, not color.
                 .foregroundColor(.white.opacity(sung ? 1 : 0.42))
                 // FIX(lyrics-raise): the subtle per-word lift Apple's lyrics
-                // do as each word lands. baselineOffset is a Text-level
-                // attribute, so it composes through the concatenation.
-                .baselineOffset(sung ? 2.5 : 0)
+                // do as each word lands. Drawn by LiftRenderer, not
+                // baselineOffset: an offset made the line taller, so every
+                // line below it moved down and back (owner: "inactive lyrics
+                // moving up and down").
+                .customAttribute(LiftedWord(lifted: sung))
         }
         return composed
     }
@@ -856,5 +859,24 @@ struct AttachLyricsSheet: View {
         LyricsService.setLyricOverride(sheet, for: track)
         onAttached(sheet)
         dismiss()
+    }
+}
+
+/// Marks a sung word on the active lyric line (see `LiftRenderer`).
+private struct LiftedWord: TextAttribute {
+    let lifted: Bool
+}
+
+/// Draws sung words 2.5pt higher without touching layout, so the line's height
+/// (and every line below it) never changes as words land.
+private struct LiftRenderer: TextRenderer {
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        for line in layout {
+            for run in line {
+                var c = context
+                if run[LiftedWord.self]?.lifted == true { c.translateBy(x: 0, y: -2.5) }
+                c.draw(run)
+            }
+        }
     }
 }
