@@ -1886,7 +1886,7 @@ private struct WaveformScrubBarView: View {
         let w: CGFloat = expanded ? expandedWidth : width
         let h: CGFloat = expanded ? expandedHeight : 9.5
         return ZStack(alignment: .leading) {
-            waveformShape(width: w, height: h)
+            WaveformShape(bars: bars)
                 .fill(.white.opacity(0.25))
                 .frame(width: w, height: h)
 
@@ -1894,7 +1894,7 @@ private struct WaveformScrubBarView: View {
             // fill goes full white while the finger is down and eases back
             // to 0.65 on release, on the same spring as the geometry — so
             // brightness and size can't desync mid-flight.
-            waveformShape(width: w, height: h)
+            WaveformShape(bars: bars)
                 .fill(.white)
                 .opacity(expanded ? 1.0 : 0.65)
                 .animation(spring, value: expanded)
@@ -1904,16 +1904,10 @@ private struct WaveformScrubBarView: View {
                         .frame(width: min(max(w * progress, 0), w), height: h + 4)
                 }
         }
-        // Crop to the bar's own capsule like the plain bar: the release
-        // spring overshoots past the ends for a frame, and without the mask
-        // the played fill renders outside the track — which is why the
-        // waveform's press/release never read the same.
-        // A rectangle, not the plain bar's capsule: the capsule rounded off the end
-        // bars and shaved the tall ones, so the expanded waveform looked cropped
-        // inside a pill (owner). The ends still crop the spring's overshoot.
-        .mask {
-            Rectangle().frame(width: w, height: h)
-        }
+        // No outer mask: both layers are the same shape at the same animated
+        // frame, so the played fill can't leave the track. The old mask grew on
+        // the spring around bars already drawn at full size (a fixed Path),
+        // which cropped them into a pill and made them snap (owner).
         .frame(width: w, height: expandedHeight, alignment: .center)
         .frame(width: max(width, expandedWidth), height: expandedHeight, alignment: .center)
         .animation(spring, value: expanded)
@@ -1953,19 +1947,27 @@ private struct WaveformScrubBarView: View {
         }
     }
 
-    private func waveformShape(width: CGFloat, height: CGFloat) -> Path {
+}
+
+/// The waveform's bars, laid out from the frame it's given, so an animated
+/// frame redraws them at every in-between size (a fixed `Path` jumped to the
+/// final size at once).
+private struct WaveformShape: Shape {
+    let bars: [Float]
+
+    func path(in rect: CGRect) -> Path {
         Path { path in
-            let count = max(bars.count, 1)
+            guard !bars.isEmpty else { return }
+            let count = bars.count
             let gap: CGFloat = 2.0
-            let barW = max(1.6, (width - CGFloat(count - 1) * gap) / CGFloat(count))
+            let barW = max(1.6, (rect.width - CGFloat(count - 1) * gap) / CGFloat(count))
             let step = barW + gap
-            let midY = height / 2.0
             for i in 0..<count {
                 let amp = CGFloat(min(max(bars[i], 0.16), 1.0))
-                let barH = max(2.5, height * amp)
-                let x = CGFloat(i) * step
-                let rect = CGRect(x: x, y: midY - barH / 2.0, width: barW, height: barH)
-                path.addRoundedRect(in: rect, cornerSize: CGSize(width: barW / 2, height: barW / 2))
+                let barH = max(2.5, rect.height * amp)
+                let bar = CGRect(x: rect.minX + CGFloat(i) * step, y: rect.midY - barH / 2.0,
+                                 width: barW, height: barH)
+                path.addRoundedRect(in: bar, cornerSize: CGSize(width: barW / 2, height: barW / 2))
             }
         }
     }
