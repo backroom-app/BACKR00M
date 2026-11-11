@@ -468,10 +468,15 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 				_crossfadeView.autoresizingMask = UIViewAutoresizingNone;
 				_crossfadeView.frame = AMRTopSquare(artInWrapper.size);
 				_transitionView.frame = artInWrapper;
-				// Close: directly in the box view, exactly like the square art, so it gets the box's own
-				// springs (owner: beside the box it lagged the glass; inside the box's effect view it slid
-				// up out of the shrinking box and left black at the end; log Nov 10 2026).
-				if(amrCloseSprings) { [_contentTransitionWrapperView addSubview:_transitionView]; }
+				// Close: beside the box under the sheet, in its superview's coordinates, flying Apple's
+				// traced shape on the same animator as the box (see the close block).
+				if(amrCloseSprings)
+				{
+					UIView* sup = self.popupContentView.superview;
+					[sup insertSubview:_transitionView aboveSubview:_contentTransitionWrapperView];
+					_transitionView.frame = [sup convertRect:self.sourceFrame fromView:window];
+					_crossfadeView.frame = AMRTopSquare(_transitionView.frame.size);
+				}
 			}
 			else if(amrCloseSprings)
 			{
@@ -512,32 +517,75 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 				CGRect artTarget = CGRectOffset(self.targetFrame, -targetInWindow.origin.x, -targetInWindow.origin.y);
 				CGFloat v = animator.timingParameters.springTimingParameters.initialVelocity.dy;
 				BOOL fullBleed = _amrFullBleed;
-				CGSize tallContent = _transitionView.frame.size;
 				UIView* xf = _crossfadeView;
 				UIViewAnimationOptions amrOwnTiming = UIViewAnimationOptionOverrideInheritedDuration | UIViewAnimationOptionOverrideInheritedCurve | UIViewAnimationOptionOverrideInheritedOptions;
-				// Two springs on center: UIKit runs them additively, one per axis.
-				[UIView animateWithSpringDuration:0.34 bounce:0.2 initialSpringVelocity:v delay:0 options:amrOwnTiming animations:^{
-					wrapper.center = CGPointMake(wrapper.center.x, CGRectGetMinY(target));
-				} completion:nil];
-				[UIView animateWithSpringDuration:0.40 bounce:0.06 initialSpringVelocity:v delay:0 options:amrOwnTiming animations:^{
-					wrapper.center = CGPointMake(CGRectGetMidX(target), CGRectGetMinY(target));
-					wrapper.bounds = (CGRect){CGPointZero, target.size};
-					[wrapper layoutIfNeeded];
-					if(!fullBleed)
-					{
-						[art setTargetFrameUpdatingTransform:artTarget];
-						art.cornerRadius = self.popupBar.imageView.cornerRadius;
-					}
-					else
-					{
-						// Tall art: same spring and same box as the square art (the static close). It stays
-						// narrow, like Apple's.
-						art.frame = artTarget;
-						art.sourceViewTransform = AMRTopFill(tallContent, artTarget.size);
-						art.cornerRadius = self.popupBar.imageView.cornerRadius;
-						xf.frame = AMRTopSquare(artTarget.size);
-					}
-				} completion:nil];
+				if(fullBleed)
+				{
+					// Tall close, Apple's way (Nov 10 2026, owner: "we are implementing this like Apple"):
+					// box and art share ONE animator with Apple's measured close timing (0.178s cubic
+					// (0.42,0.39,0.52,0.80), fitted to the box top per frame in the owner's Apple recording
+					// 22-05-47, rmse 0.006: nearly linear, easing only at the end), and the art flies the traced
+					// shape from np-trace-hd (4).json f97-121: bottom on the screen's bottom edge while it
+					// shrinks, w/h widening toward the thumb, centre drifting to it.
+					UIView* sup = self.popupContentView.superview;
+					UIWindow* window = self.popupContentView.window;
+					CGRect S = art.frame;
+					CGRect T = [sup convertRect:self.targetFrame fromView:window];
+					CGFloat H = CGRectGetMaxY([sup convertRect:window.bounds fromView:window]);
+					CGFloat W = S.size.width, screenR = self.sourceContentCornerRadius.leftTop.width, thumbR = self.popupBar.imageView.cornerRadius;
+					CGSize content = S.size;
+					CGRect (^rectAt)(CGFloat, CGFloat, CGFloat) = ^CGRect(CGFloat p, CGFloat ratio, CGFloat cfrac) {
+						CGFloat h = H - p * (H - T.size.height);
+						CGFloat w = h * ratio;
+						CGFloat cx = W / 2 + (CGRectGetMidX(T) - W / 2) * cfrac;
+						CGFloat bottom = p <= 0.8 ? H : H + (CGRectGetMaxY(T) - H) * (p - 0.8) / 0.2;
+						return CGRectMake(cx - w / 2, bottom - h, w, h);
+					};
+					CGFloat (^radiusFor)(CGFloat) = ^CGFloat(CGFloat w) { return MIN(screenR, thumbR + 0.2 * (w - T.size.width)); };
+					// (p, w/h, centre fraction) read off the trace: f108, f112, f116.
+					NSArray<NSArray<NSNumber*>*>* pts = @[@[@0.41, @0.595, @0.24], @[@0.76, @0.716, @0.65], @[@0.94, @0.90, @0.88]];
+					UICubicTimingParameters* curve = [[UICubicTimingParameters alloc] initWithControlPoint1:CGPointMake(0.42, 0.39) controlPoint2:CGPointMake(0.52, 0.80)];
+					UIViewPropertyAnimator* tallClose = [[UIViewPropertyAnimator alloc] initWithDuration:0.178 timingParameters:curve];
+					[tallClose addAnimations:^{
+						wrapper.center = CGPointMake(CGRectGetMidX(target), CGRectGetMinY(target));
+						wrapper.bounds = (CGRect){CGPointZero, target.size};
+						[wrapper layoutIfNeeded];
+						[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:UIViewKeyframeAnimationOptionCalculationModeLinear animations:^{
+							CGFloat prev = 0;
+							for(int k = 0; k < 4; k++)
+							{
+								CGFloat p = k < 3 ? pts[k][0].doubleValue : 1.0;
+								CGRect r = k < 3 ? rectAt(p, pts[k][1].doubleValue, pts[k][2].doubleValue) : T;
+								CGFloat rad = k < 3 ? radiusFor(r.size.width) : thumbR;
+								[UIView addKeyframeWithRelativeStartTime:prev relativeDuration:p - prev animations:^{
+									art.frame = r;
+									art.sourceViewTransform = AMRTopFill(content, r.size);
+									art.cornerRadius = rad;
+									xf.frame = AMRTopSquare(r.size);
+								}];
+								prev = p;
+							}
+						} completion:nil];
+					}];
+					[tallClose startAnimation];
+				}
+				else
+				{
+					// Two springs on center: UIKit runs them additively, one per axis.
+					[UIView animateWithSpringDuration:0.34 bounce:0.2 initialSpringVelocity:v delay:0 options:amrOwnTiming animations:^{
+						wrapper.center = CGPointMake(wrapper.center.x, CGRectGetMinY(target));
+					} completion:nil];
+					[UIView animateWithSpringDuration:0.40 bounce:0.06 initialSpringVelocity:v delay:0 options:amrOwnTiming animations:^{
+						wrapper.center = CGPointMake(CGRectGetMidX(target), CGRectGetMinY(target));
+						wrapper.bounds = (CGRect){CGPointZero, target.size};
+						[wrapper layoutIfNeeded];
+						if(!fullBleed)
+						{
+							[art setTargetFrameUpdatingTransform:artTarget];
+							art.cornerRadius = self.popupBar.imageView.cornerRadius;
+						}
+					} completion:nil];
+				}
 			}
 			else
 			{
