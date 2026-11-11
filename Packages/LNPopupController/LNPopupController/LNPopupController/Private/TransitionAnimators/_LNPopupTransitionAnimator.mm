@@ -498,35 +498,22 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 		{
 			if(amrCloseSprings)
 			{
-				// Apple's close (traces of both recordings): the top dips ~10pt past the bar on a bouncy
-				// spring. Everything else is one near-critical size spring: glass x/w and art x/w match
-				// the same progress within 0.01 on all 5 traced frames, and art y - glass top is a straight
-				// line in it. The bottom runs offscreen and returns because the height lags the top.
-				// Both settle within 0.2pt by the main animator's 0.5s, when the wrapper is removed.
-				// Async: a spring nested in this block could inherit the main animator's timing.
+				// Nov 10 2026: the box rides the main animator (Apple's close: one 0.27s ease-out, measured
+				// from the owner's recording). The two async springs it used before (0.34s/0.40s, built to
+				// dip the top past the bar) started a few frames late, so the close sat still after release.
 				CGRect target = self.targetContentFrame;
 				UIView* wrapper = _contentTransitionWrapperView;
 				_LNPopupTransitionView* art = _transitionView;
 				CGRect targetInWindow = [wrapper.superview convertRect:target toView:self.popupContentView.window];
 				CGRect artTarget = CGRectOffset(self.targetFrame, -targetInWindow.origin.x, -targetInWindow.origin.y);
-				CGFloat v = animator.timingParameters.springTimingParameters.initialVelocity.dy;
-				BOOL fullBleed = _amrFullBleed;
-				dispatch_async(dispatch_get_main_queue(), ^{
-					// Two springs on center: UIKit runs them additively, one per axis.
-					[UIView animateWithSpringDuration:0.34 bounce:0.2 initialSpringVelocity:v delay:0 options:0 animations:^{
-						wrapper.center = CGPointMake(wrapper.center.x, CGRectGetMinY(target));
-					} completion:nil];
-					[UIView animateWithSpringDuration:0.40 bounce:0.06 initialSpringVelocity:v delay:0 options:0 animations:^{
-						wrapper.center = CGPointMake(CGRectGetMidX(target), CGRectGetMinY(target));
-						wrapper.bounds = (CGRect){CGPointZero, target.size};
-						[wrapper layoutIfNeeded];
-						if(!fullBleed)
-						{
-							[art setTargetFrameUpdatingTransform:artTarget];
-							art.cornerRadius = self.popupBar.imageView.cornerRadius;
-						}
-					} completion:nil];
-				});
+				wrapper.center = CGPointMake(CGRectGetMidX(target), CGRectGetMinY(target));
+				wrapper.bounds = (CGRect){CGPointZero, target.size};
+				[wrapper layoutIfNeeded];
+				if(!_amrFullBleed)
+				{
+					[art setTargetFrameUpdatingTransform:artTarget];
+					art.cornerRadius = self.popupBar.imageView.cornerRadius;
+				}
 			}
 			else
 			{
