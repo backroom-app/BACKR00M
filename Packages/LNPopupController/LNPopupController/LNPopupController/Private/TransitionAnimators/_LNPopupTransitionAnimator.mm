@@ -264,7 +264,10 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 		}
 		id<AMRFlightCoverHook> amrFB = _AMRFlightCover();
 		_amrFullBleed = _wantsContentTransition && _transitionView != nil && [amrFB respondsToSelector:@selector(isFullBleedNow)] && [amrFB isFullBleedNow];
-		if(_amrFullBleed) { AMRDisableDisplayCompositing(_transitionView.sourceLayer); }
+		// Every flight, not only full-bleed: the square-cover open flies the same blur under the
+		// same see-through controls, so it showed the same change at landing. The whole content tree
+		// holds the backdrop in both layouts; the property sticks, so later walks are no-ops.
+		if(_wantsContentTransition) { AMRDisableDisplayCompositing(self.popupContentView.layer); }
 		
 		if(_wantsContentTransition)
 		{
