@@ -926,6 +926,10 @@ struct NowPlayingView: View {
                         artSlot
                             .scaleEffect(g.size.width / 249.33)
                             .frame(width: g.size.width, height: g.size.height)
+                            // The slot's own radius scales with it (~1pt at mini size); keep at
+                            // least the mini player's 6pt, the full radius once it is big.
+                            .clipShape(RoundedRectangle(cornerRadius: max(6, 10 * g.size.width / 249.33),
+                                                        style: .continuous))
                     }
                 }
                 .shadow(color: .black.opacity(m.state.style == .fullScreen ? 0.4 : 0), radius: 30, y: 10)
