@@ -48,6 +48,14 @@ enum LaunchHooks {
                                 setPopupOpen: @escaping @MainActor (Bool) -> Void,
                                 presentAlbum: @escaping @MainActor (LocalAlbum?) -> Void) async {
         #if DEBUG
+        // NATIVE NOW PLAYING: AMR_NATIVE_OPEN=1 opens the native sheet on the restored track
+        // 4s after launch (needs AMR_NATIVE_NP on), for hands-off screenshots.
+        if ProcessInfo.processInfo.environment["AMR_NATIVE_OPEN"] != nil {
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            if player.currentTrack != nil {
+                NativeNowPlayingPresenter.shared.expand(player: player, skipGate: LNPopupSkipGate())
+            }
+        }
         // SHEET SPIKE: AMR_SHEETSPIKE=source|stock presents a plain test screen the way Apple's
         // MediaCoreUI presents Now Playing (iOS 27 disassembly, reverse/dsc-tools): formSheet +
         // private sheet flags + UIKit's own _UISheetAnimationController growing from the bar's
