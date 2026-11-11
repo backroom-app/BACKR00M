@@ -1081,8 +1081,11 @@ static inline CGFloat LNPopupAMRShapedPercent(CGFloat percent, BOOL dismissing)
 			// the owner's HD trace (99% at 0.44s, matching the ~0.47s visible end). Expressed as a FIXED
 			// 0.50s cubic (rmse 0.003 vs that exponential). 1g's mass/stiffness spring reported duration
 			// NaN and was cut off at ~0.32s / 92% — the "snap at the end".
-			animationDuration = 0.50;
-			parameters = [[UICubicTimingParameters alloc] initWithControlPoint1:CGPointMake(0.16, 0.85) controlPoint2:CGPointMake(0.38, 1.0)];
+			// Nov 10 2026, owner's recordings frame by frame (box top, 60 fps): Apple's open is an
+			// ease-out cubic over ~0.40s (u = 0.09/0.31/0.51/0.79/0.92 at frames 1/3/5/9/13). The old
+			// 0.50s (0.16,0.85,0.38,1) curve ran ahead for 4 frames, then crawled ~25pt behind.
+			animationDuration = 0.40;
+			parameters = [[UICubicTimingParameters alloc] initWithControlPoint1:CGPointMake(0.215, 0.61) controlPoint2:CGPointMake(0.355, 1.0)];
 		}
 		
 //		if(triggeredByGesture && vector.dy != 0.0)
