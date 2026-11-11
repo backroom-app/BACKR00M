@@ -64,7 +64,11 @@ targets:
         # id suffix (verified on device 2026-10-11 with `music.test`). So this
         # id gets its own container and leaves Spotify alone. Do not change it
         # back without a dedicated profile + a new App ID.
-        PRODUCT_BUNDLE_IDENTIFIER: music.replica
+        # Nov 11 2026: that profile (Ms Ruoyu Ma) expired and music.replica can't move to
+        # the owner's team, so Debug now signs normally under LZ47QLAB4J with its own App ID
+        # (owner's choice; new container, empty library). Install with xcodebuild
+        # -allowProvisioningUpdates + devicectl, not sign-install.sh's re-signing.
+        PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica
         PRODUCT_NAME: AppleMusicReplica
         INFOPLIST_KEY_CFBundleDisplayName: Sideshow
         SWIFT_OBJC_BRIDGING_HEADER: AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h
