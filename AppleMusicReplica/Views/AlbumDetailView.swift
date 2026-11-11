@@ -2341,6 +2341,10 @@ private struct QualityPopover: View {
         }
         .frame(width: 300)
         .frame(maxHeight: 360)
+        // Popover content inherits the genre line's gray and tracking (they're
+        // applied after `.popover` there); this popover is white text.
+        .foregroundStyle(.white)
+        .tracking(0)
     }
 }
 
