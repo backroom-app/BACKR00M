@@ -48,6 +48,22 @@ enum LaunchHooks {
                                 setPopupOpen: @escaping @MainActor (Bool) -> Void,
                                 presentAlbum: @escaping @MainActor (LocalAlbum?) -> Void) async {
         #if DEBUG
+        // SHEET SPIKE: AMR_SHEETSPIKE=source|stock presents a plain test screen the way Apple's
+        // MediaCoreUI presents Now Playing (iOS 27 disassembly, reverse/dsc-tools): formSheet +
+        // private sheet flags + UIKit's own _UISheetAnimationController growing from the bar's
+        // frame ("source") or UIKit's default sheet animator ("stock"). Tap it or swipe down.
+        if let mode = ProcessInfo.processInfo.environment["AMR_SHEETSPIKE"] {
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            // Loops: each close (tap / swipe down) re-opens it 1 s later, so it can be watched repeatedly.
+            while true {
+                SheetSpike.present(useSourceFrame: mode != "stock")
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                while SheetSpike.current?.sheetVC?.presentingViewController != nil {
+                    try? await Task.sleep(nanoseconds: 200_000_000)
+                }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+        }
         // FLIGHT FREEZE TEST: AMR_FREEZEOPEN=1 opens Now Playing on the restored track 5s after
         // launch; LNPopup's animator holds the open at 97% for 6s, then lands (screenshot both).
         if ProcessInfo.processInfo.environment["AMR_FREEZEOPEN"] != nil {
@@ -249,3 +265,128 @@ enum LaunchHooks {
         }
     }
 }
+
+#if DEBUG
+/// AMR_SHEETSPIKE (see runPlayerProbes): Apple's Now Playing presentation recipe on a plain
+/// screen, to see what UIKit's sheet flight does by itself before porting Now Playing onto it.
+/// Logs `[AMR][sheet]` lines: the runtime sheet spring, then the sheet frame every frame.
+@MainActor
+final class SheetSpike: NSObject, UIViewControllerTransitioningDelegate {
+    static var current: SheetSpike?
+    let useSourceFrame: Bool
+    var sourceFrame: CGRect = .zero
+    var link: CADisplayLink?
+    weak var sheetVC: UIViewController?
+    var t0: CFTimeInterval = 0
+
+    init(useSourceFrame: Bool) { self.useSourceFrame = useSourceFrame }
+
+    static func present(useSourceFrame: Bool) {
+        guard let window = UIApplication.shared.connectedScenes
+                .compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first,
+              var top = window.rootViewController else { NSLog("[AMR][sheet] no window"); return }
+        while let p = top.presentedViewController { top = p }
+        let spike = SheetSpike(useSourceFrame: useSourceFrame)
+        current = spike
+        // Source = the mini player's frame in window space (Apple: AnimationController.sourceFrame).
+        spike.sourceFrame = barFrame(in: window) ?? CGRect(x: 16, y: window.bounds.maxY - 120, width: window.bounds.width - 32, height: 56)
+        spike.logSpring()
+
+        let vc = UIViewController()
+        vc.view.backgroundColor = .systemPink
+        let label = UILabel()
+        label.text = useSourceFrame ? "sheet spike: sourceFrame" : "sheet spike: stock"
+        label.font = .boldSystemFont(ofSize: 22)
+        label.sizeToFit(); label.center = CGPoint(x: window.bounds.midX, y: 200)
+        vc.view.addSubview(label)
+        vc.view.addGestureRecognizer(UITapGestureRecognizer(target: spike, action: #selector(tapped)))
+        spike.sheetVC = vc
+
+        // Apple's order (MediaCoreUI 0x1ce1b61e8): style, delegate, then the sheet's private flags.
+        vc.modalPresentationStyle = .formSheet
+        vc.transitioningDelegate = spike
+        if let sheet = vc.sheetPresentationController {
+            sheet.setValue(true, forKey: "wantsFullScreen")                       // _setWantsFullScreen:
+            sheet.setValue(false, forKey: "allowsInteractiveDismissWhenFullScreen") // flipped on after landing
+            sheet.setValue(true, forKey: "shouldDismissWhenTappedOutside")
+            // Apple: 0.5 * a stored height (probably the mini player's); bar height / 2 here.
+            sheet.setValue(spike.sourceFrame.height * 0.5, forKey: "cornerRadiusForPresentationAndDismissal")
+        }
+        spike.startLog()
+        top.present(vc, animated: true) {
+            vc.sheetPresentationController?.setValue(true, forKey: "allowsInteractiveDismissWhenFullScreen")
+        }
+    }
+
+    /// The LNPopup bar is the stand-in for Apple's tab accessory mini player.
+    static func barFrame(in window: UIWindow) -> CGRect? {
+        func find(_ v: UIView) -> UIView? {
+            if NSStringFromClass(type(of: v)) == "LNPopupBar" { return v }
+            for s in v.subviews { if let f = find(s) { return f } }
+            return nil
+        }
+        guard let bar = find(window) else { return nil }
+        return bar.convert(bar.bounds, to: nil)
+    }
+
+    func logSpring() {
+        guard let cls = NSClassFromString("_UIPresentationControllerDefaultVisualStyleProvider") as? NSObject.Type,
+              let shared = cls.value(forKey: "sharedInstance") as? NSObject,
+              let metrics = shared.value(forKey: "defaultSheetMetrics") as? NSObject else {
+            NSLog("[AMR][sheet] no sheet metrics"); return
+        }
+        for high in [false, true] {
+            // BOOL arg: nil passes NO, any object passes YES.
+            let p = metrics.perform(NSSelectorFromString("transitionSpringParametersHighSpeed:"), with: high ? metrics : nil)?
+                .takeUnretainedValue() as? NSObject
+            NSLog("[AMR][sheet] spring highSpeed=%d response=%@ dampingRatio=%@", high ? 1 : 0,
+                  String(describing: p?.value(forKey: "response") ?? "?"),
+                  String(describing: p?.value(forKey: "dampingRatio") ?? "?"))
+        }
+    }
+
+    func animator(reversed: Bool) -> UIViewControllerAnimatedTransitioning? {
+        guard useSourceFrame, let cls = NSClassFromString("_UISheetAnimationController") as? NSObject.Type else { return nil }
+        let a = cls.init()
+        a.setValue(NSValue(cgRect: sourceFrame), forKey: "sourceFrame")
+        a.setValue(reversed, forKey: "isReversed")
+        return unsafeBitCast(a, to: UIViewControllerAnimatedTransitioning.self)
+    }
+
+    func animationController(forPresented presented: UIViewController, presenting: UIViewController,
+                             source: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+        animator(reversed: false)
+    }
+
+    func animationController(forDismissed dismissed: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+        if let w = dismissed.view.window, let f = Self.barFrame(in: w) { sourceFrame = f }
+        startLog()
+        return animator(reversed: true)
+    }
+
+    @objc func tapped() { sheetVC?.dismiss(animated: true) }
+
+    func startLog() {
+        link?.invalidate()
+        t0 = CACurrentMediaTime()
+        let l = CADisplayLink(target: self, selector: #selector(tick))
+        l.add(to: .main, forMode: .common)
+        link = l
+    }
+
+    @objc func tick() {
+        let dt = CACurrentMediaTime() - t0
+        guard let v = sheetVC?.view, let w = v.window else {
+            if dt > 2 { link?.invalidate() }
+            return
+        }
+        // Presentation-layer frame of the sheet's top container, in window space.
+        var top: UIView = v
+        while let s = top.superview, !(s is UIWindow), s.superview != nil, !(s.superview is UIWindow) { top = s }
+        let f = top.layer.presentation()?.frame ?? top.frame
+        NSLog("[AMR][sheet] t=%.3f x=%.1f y=%.1f w=%.1f h=%.1f", dt, f.minX, f.minY, f.width, f.height)
+        if dt > 1.5 { link?.invalidate() }
+        _ = w
+    }
+}
+#endif
