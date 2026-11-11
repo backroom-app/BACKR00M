@@ -185,7 +185,7 @@ struct LibraryArtistsView: View {
 
     private var rows: [ArtistRow] {
         var counts: [String: Int] = [:]
-        for song in index.songs { counts[song.artistName, default: 0] += 1 }
+        for song in index.songs { counts[song.libraryArtist, default: 0] += 1 }
         return counts
             .map { ArtistRow(name: $0.key, count: $0.value) }
             .sorted {
@@ -233,7 +233,7 @@ struct LibraryArtistsView: View {
     }
 
     private func artwork(for artist: String) -> URL? {
-        index.songs.first { $0.artistName == artist }?.artworkURL
+        index.songs.first { $0.libraryArtist == artist }?.artworkURL
     }
 }
 
@@ -422,8 +422,10 @@ struct LocalArtistCatalogView: View {
 
     private var artistTracks: [MediaItem] {
         let target = artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let primary = ArtistCredits.primary(artistName).lowercased()
         return index.songs.filter {
-            $0.artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target
+            $0.libraryArtist.lowercased() == primary
+            || $0.artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target
             || ($0.albumArtistName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target)
         }
     }
