@@ -484,50 +484,6 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 		[self performBeforeAdditionalAnimations];
 	}];
 	
-	if(_wantsContentTransition && amrCloseSprings)
-	{
-		// Apple's close (traces of both recordings): the top dips ~10pt past the bar on a bouncy
-		// spring. Everything else is one near-critical size spring: glass x/w and art x/w match
-		// the same progress within 0.01 on all 5 traced frames, and art y - glass top is a straight
-		// line in it. The bottom runs offscreen and returns because the height lags the top.
-		// Both settle within 0.2pt by the main animator's 0.5s, when the wrapper is removed.
-		// Started HERE, outside LNPopup's animator block, so they keep their own timing and reach Core
-		// Animation in the same commit as the flight setup. They used to be dispatch_async'd from inside
-		// the block (to dodge its timing), which queued them behind the main thread: the owner's
-		// recordings showed the box frozen ~6 frames after release while Apple's moves at once.
-		CGRect target = self.targetContentFrame;
-		UIView* wrapper = _contentTransitionWrapperView;
-		_LNPopupTransitionView* art = _transitionView;
-		CGRect targetInWindow = [wrapper.superview convertRect:target toView:self.popupContentView.window];
-		CGRect artTarget = CGRectOffset(self.targetFrame, -targetInWindow.origin.x, -targetInWindow.origin.y);
-		CGFloat v = animator.timingParameters.springTimingParameters.initialVelocity.dy;
-		BOOL fullBleed = _amrFullBleed;
-		CGSize tallContent = _transitionView.frame.size;
-		UIView* xf = _crossfadeView;
-		// Two springs on center: UIKit runs them additively, one per axis.
-		[UIView animateWithSpringDuration:0.34 bounce:0.2 initialSpringVelocity:v delay:0 options:0 animations:^{
-			wrapper.center = CGPointMake(wrapper.center.x, CGRectGetMinY(target));
-		} completion:nil];
-		[UIView animateWithSpringDuration:0.40 bounce:0.06 initialSpringVelocity:v delay:0 options:0 animations:^{
-			wrapper.center = CGPointMake(CGRectGetMidX(target), CGRectGetMinY(target));
-			wrapper.bounds = (CGRect){CGPointZero, target.size};
-			[wrapper layoutIfNeeded];
-			if(!fullBleed)
-			{
-				[art setTargetFrameUpdatingTransform:artTarget];
-				art.cornerRadius = self.popupBar.imageView.cornerRadius;
-			}
-			else
-			{
-				// Tall art: same spring and same box as the square art (the static close).
-				art.frame = artTarget;
-				art.sourceViewTransform = AMRTopFill(tallContent, artTarget.size);
-				art.cornerRadius = self.popupBar.imageView.cornerRadius;
-				xf.frame = AMRTopSquare(artTarget.size);
-			}
-		} completion:nil];
-	}
-
 	[animator addAnimations:otherAnimations];
 	
 	[animator addAnimations:^{
@@ -535,7 +491,47 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 		{
 			if(amrCloseSprings)
 			{
-				// The close box and art run on their own springs, started below outside this block.
+				// Apple's close (traces of both recordings): the top dips ~10pt past the bar on a bouncy
+				// spring. Everything else is one near-critical size spring: glass x/w and art x/w match
+				// the same progress within 0.01 on all 5 traced frames, and art y - glass top is a straight
+				// line in it. The bottom runs offscreen and returns because the height lags the top.
+				// Both settle within 0.2pt by the main animator's 0.5s, when the wrapper is removed.
+				// Started directly (Override options keep LNPopup's timing off them), not dispatch_async'd:
+				// async queued them behind the main thread's flight-start work, and the owner's recordings
+				// showed the box frozen ~6 frames after release while Apple's moves at once. They must start
+				// in THIS block: before it, targetContentFrame is the bar still riding the dragged sheet.
+				CGRect target = self.targetContentFrame;
+				UIView* wrapper = _contentTransitionWrapperView;
+				_LNPopupTransitionView* art = _transitionView;
+				CGRect targetInWindow = [wrapper.superview convertRect:target toView:self.popupContentView.window];
+				CGRect artTarget = CGRectOffset(self.targetFrame, -targetInWindow.origin.x, -targetInWindow.origin.y);
+				CGFloat v = animator.timingParameters.springTimingParameters.initialVelocity.dy;
+				BOOL fullBleed = _amrFullBleed;
+				CGSize tallContent = _transitionView.frame.size;
+				UIView* xf = _crossfadeView;
+				UIViewAnimationOptions amrOwnTiming = UIViewAnimationOptionOverrideInheritedDuration | UIViewAnimationOptionOverrideInheritedCurve | UIViewAnimationOptionOverrideInheritedOptions;
+				// Two springs on center: UIKit runs them additively, one per axis.
+				[UIView animateWithSpringDuration:0.34 bounce:0.2 initialSpringVelocity:v delay:0 options:amrOwnTiming animations:^{
+					wrapper.center = CGPointMake(wrapper.center.x, CGRectGetMinY(target));
+				} completion:nil];
+				[UIView animateWithSpringDuration:0.40 bounce:0.06 initialSpringVelocity:v delay:0 options:amrOwnTiming animations:^{
+					wrapper.center = CGPointMake(CGRectGetMidX(target), CGRectGetMinY(target));
+					wrapper.bounds = (CGRect){CGPointZero, target.size};
+					[wrapper layoutIfNeeded];
+					if(!fullBleed)
+					{
+						[art setTargetFrameUpdatingTransform:artTarget];
+						art.cornerRadius = self.popupBar.imageView.cornerRadius;
+					}
+					else
+					{
+						// Tall art: same spring and same box as the square art (the static close).
+						art.frame = artTarget;
+						art.sourceViewTransform = AMRTopFill(tallContent, artTarget.size);
+						art.cornerRadius = self.popupBar.imageView.cornerRadius;
+						xf.frame = AMRTopSquare(artTarget.size);
+					}
+				} completion:nil];
 			}
 			else
 			{
