@@ -1223,7 +1223,7 @@
 					"-weak_framework",
 					MediaCoreUI,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = music.replica;
+				PRODUCT_BUNDLE_IDENTIFIER = com.thirdparty.musicreplica;
 				PRODUCT_NAME = AppleMusicReplica;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = incremental;

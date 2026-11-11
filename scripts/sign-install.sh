@@ -19,7 +19,7 @@ CONFIG=${CONFIG:-Release}
 # fine and then refuses to launch — so the path is the wrong thing to key on,
 # and it already moved once (Downloads -> Downloads/o/).
 PROFILE_DIRS="$HOME/Downloads/o $HOME/Downloads $HOME/Library/MobileDevice/Provisioning Profiles"
-IDENT=3BA3A9D0E92E56F982BA374B2DB9F459B07F8DCA   # iPhone Distribution: Ms Ruoyu Ma (MUMYA32UL3)
+IDENT=${AMR_IDENT:-3BA3A9D0E92E56F982BA374B2DB9F459B07F8DCA}   # default: iPhone Distribution: Ms Ruoyu Ma (MUMYA32UL3), expired 2026-11-11; override with AMR_IDENT
 DEVICE=FF21BA15-09C3-540F-83CC-702FA21B0F90      # Adam iphone (iPhone 13)
 # Do NOT hardcode the bundle id here. It must be the id of the app we actually
 # install, or this script installs one app and launches another -- which is
