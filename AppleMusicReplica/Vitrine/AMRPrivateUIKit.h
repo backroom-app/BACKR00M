@@ -44,4 +44,17 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) CGFloat _grabberTopSpacing;
 @end
 
+/// UIKit's glass material object (Swift SPI `_Glass`). MediaCoreUI builds the Now Playing
+/// sheet surface as variant 0, smoothness 6, flexible, adaptive to the interface style.
+@interface _UIViewGlass : NSObject
+- (instancetype)initWithVariant:(NSInteger)variant smoothness:(CGFloat)smoothness;
+- (void)setFlexible:(BOOL)flexible;
+- (void)setAdaptiveStyle:(UIUserInterfaceStyle)style;
+@end
+
+@interface UIView (AMRPrivateBackground)
+/// Swift SPI `UIView._background`: draws a material (e.g. `_UIViewGlass`) as the view's background.
+- (void)_setBackground:(nullable id)background;
+@end
+
 NS_ASSUME_NONNULL_END

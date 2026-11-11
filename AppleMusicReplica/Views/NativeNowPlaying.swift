@@ -314,6 +314,20 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
             let h = miniPlayerFrame.isNull ? 0 : miniPlayerFrame.height
             sheet._setCornerRadius(forPresentationAndDismissal: h * 0.5)
         }
+        // Apple's sheet surface for the open (MediaCoreUI 0x1ce1b6a6c, mode 0): sheet
+        // backgrounds clear, and a companion view at index 0 with flexible glass that
+        // resizes with the presented view, so the glass itself grows from the mini player.
+        host.sheetPresentationController?._setLargeBackground(UIColor.clear)
+        host.sheetPresentationController?._setNonLargeBackground(UIColor.clear)
+        let glass = _UIViewGlass(variant: 0, smoothness: 6)
+        glass.setFlexible(true)
+        glass.setAdaptiveStyle(window.traitCollection.userInterfaceStyle)
+        let companion = UIView(frame: host.view.bounds)
+        companion.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        companion.isUserInteractionEnabled = false
+        companion._setBackground(glass)
+        host.view.insertSubview(companion, at: 0)
+
         presented = host
         top.present(host, animated: true) {
             host.sheetPresentationController?._setAllowsInteractiveDismiss(whenFullScreen: true)

@@ -1301,7 +1301,8 @@ struct NowPlayingView: View {
             // the popup content view, so they ride its motion with the NP UI
             // and their top edges line up (Q6/Q7/Q38).
             ZStack {
-                GlassPane()
+                // Native path: the sheet's own glass (companion view) replaces the pane.
+                if !nativeMorphActive { GlassPane() }
                 // Backdrop + tall cover are ONE piece: in full-bleed the open/close flight
                 // morphs it (screen-sized) to the bar thumb, under the UI.
                 ZStack(alignment: .topLeading) {
@@ -1316,6 +1317,8 @@ struct NowPlayingView: View {
                 }
                 .popupTransitionTarget(fullBleedActive)
                 .animation(.easeInOut(duration: 0.45), value: fullBleedActive)
+                // Native path: the blur fades in with the style flip (sheet spring) over the glass.
+                .opacity(nativeMorphActive && nativeMorph?.state.style != .fullScreen ? 0 : 1)
             }
         }
         // The deterministic skip drag lives on a transparent landmark view
