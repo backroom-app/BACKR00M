@@ -115,13 +115,47 @@ static CGFloat AMRTxRadius(CALayer* l)
 // (MediaCoreUI 0x2e0d68); the SwiftUI wrapper we host turns it ON. On, the layer can go straight to the
 // display and is drawn darker than its own mirror: measured, the blur was ~10 levels brighter in flight
 // than at rest, so every see-through control over it "changed transparency" on landing.
-static void AMRDisableDisplayCompositing(CALayer* layer)
+// AMR (Nov 10 2026): the per-flight walk below can't reach a backdrop that doesn't exist yet. On the
+// first open after launch it is built DURING the flight (log: metal=0 on that open), with compositing
+// on, so the see-through time labels blinked at landing. Every CAMetalLayer now starts with it off
+// and can't be turned back on; off only means normal compositing for the app's other Metal views.
+static void (*AMROrigSetADC)(id, SEL, BOOL);
+static id (*AMROrigMetalInit)(id, SEL);
+static void AMRSetADC(id self, SEL _cmd, BOOL on) { AMROrigSetADC(self, _cmd, NO); }
+static id AMRMetalInit(id self, SEL _cmd)
 {
+	id layer = AMROrigMetalInit(self, _cmd);
+	if(layer && AMROrigSetADC) { AMROrigSetADC(layer, @selector(setAllowsDisplayCompositing:), NO); }
+	return layer;
+}
+__attribute__((constructor)) static void AMRInstallMetalCompositingOff(void)
+{
+	Class cls = NSClassFromString(@"CAMetalLayer");
+	SEL setSel = @selector(setAllowsDisplayCompositing:);
+	Method set = cls ? class_getInstanceMethod(cls, setSel) : NULL;
+	Method init = cls ? class_getInstanceMethod(cls, @selector(init)) : NULL;
+	if(set == NULL || init == NULL) { return; }   // property gone on this OS: the flight walk still runs
+	AMROrigSetADC = (void (*)(id, SEL, BOOL))method_getImplementation(set);
+	AMROrigMetalInit = (id (*)(id, SEL))method_getImplementation(init);
+	// replace, not exchange: CAMetalLayer may inherit -init from CALayer, which must stay untouched.
+	class_replaceMethod(cls, setSel, (IMP)AMRSetADC, method_getTypeEncoding(set));
+	class_replaceMethod(cls, @selector(init), (IMP)AMRMetalInit, method_getTypeEncoding(init));
+}
+
+/// Returns how many Metal layers it found; `*switched` counts the ones that were still ON.
+static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switched)
+{
+	NSUInteger found = 0;
 	if([layer isKindOfClass:NSClassFromString(@"CAMetalLayer")])
 	{
-		@try { [layer setValue:@NO forKey:@"allowsDisplayCompositing"]; } @catch(NSException* e) {}
+		found = 1;
+		@try {
+			if([[layer valueForKey:@"allowsDisplayCompositing"] boolValue]) { (*switched)++; }
+			[layer setValue:@NO forKey:@"allowsDisplayCompositing"];
+		} @catch(NSException* e) {}
 	}
-	for(CALayer* sub in layer.sublayers) { AMRDisableDisplayCompositing(sub); }
+	for(CALayer* sub in layer.sublayers) { found += AMRDisableDisplayCompositing(sub, switched); }
+	return found;
 }
 
 @implementation _LNPopupTransitionAnimator
@@ -267,7 +301,12 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 		// Every flight, not only full-bleed: the square-cover open flies the same blur under the
 		// same see-through controls, so it showed the same change at landing. The whole content tree
 		// holds the backdrop in both layouts; the property sticks, so later walks are no-ops.
-		if(_wantsContentTransition) { AMRDisableDisplayCompositing(self.popupContentView.layer); }
+		if(_wantsContentTransition)
+		{
+			NSUInteger switched = 0;
+			NSUInteger found = AMRDisableDisplayCompositing(self.popupContentView.layer, &switched);
+			AMRTxWrite([NSString stringWithFormat:@"TX compositing metal=%lu switchedOff=%lu open=%d", (unsigned long)found, (unsigned long)switched, self.targetState == LNPopupPresentationStateOpen]);
+		}
 		
 		if(_wantsContentTransition)
 		{
