@@ -157,6 +157,10 @@ struct NowPlayingView: View {
     /// Progress at the moment a dismiss drag was released (1 for a tap close).
     @State private var dragBarReleaseP: CGFloat = 1
     @Environment(\.verticalSizeClass) private var vSize
+    /// Native Now Playing morph (nil on the LNPopup path): the art is drawn ONCE as a
+    /// follower and this layout only holds its slot. docs/NOW-PLAYING-FLIGHT-SPEC.md
+    @Environment(\.nativeMorph) private var nativeMorph
+    private var nativeMorphActive: Bool { nativeMorph != nil && !isLandscapeNP }
     /// iPhone landscape (compact height): Now Playing splits into
     /// art-left / controls-right. Queue state keeps the portrait stack
     /// (its header-slot choreography has no landscape mapping).
@@ -900,6 +904,35 @@ struct NowPlayingView: View {
         }
     }
 
+    /// Native morph: the full layout's art slot at the art's VISUAL size (342 playing,
+    /// 249.33 paused). Outside artFlight's scaleEffect so the frame is the real one.
+    @ViewBuilder private var nativeArtSource: some View {
+        if let m = nativeMorph, nativeMorphActive {
+            let side: CGFloat = isPlaying ? 342 : 249.33
+            Color.clear.frame(width: side, height: side)
+                .matchedGeometryEffect(id: NativeMorph.artID, in: m.namespace,
+                                       isSource: m.state.style == .fullScreen)
+        }
+    }
+
+    /// Native morph: THE artwork (animated cover included), following the active slot
+    /// (mini player slot or `nativeArtSource`) like Apple's ArtworkView (isSource: false).
+    @ViewBuilder private var nativeArtFollower: some View {
+        if let m = nativeMorph, nativeMorphActive {
+            Color.clear
+                .matchedGeometryEffect(id: NativeMorph.artID, in: m.namespace, isSource: false)
+                .overlay {
+                    GeometryReader { g in
+                        artSlot
+                            .scaleEffect(g.size.width / 249.33)
+                            .frame(width: g.size.width, height: g.size.height)
+                    }
+                }
+                .shadow(color: .black.opacity(m.state.style == .fullScreen ? 0.4 : 0), radius: 30, y: 10)
+                .allowsHitTesting(false)
+        }
+    }
+
     /// The art slot + its full flight chain (hide/show, geometry publish,
     /// shadow, play-zoom, queue choreography) WITHOUT the portrait top
     /// padding — portrait and landscape share it, each adding its own.
@@ -922,7 +955,7 @@ struct NowPlayingView: View {
             //
             // If a bleed is ever wanted again it needs a captured reference,
             // not a guess — see GOAL.md ROUND 45T for the blocked measurement.
-            artSlot
+            Group { if nativeMorphActive { Color.clear.frame(width: 249.33, height: 249.33) } else { artSlot } }
             // ANIMATION SPEC (now-playing-animation.md): during the open/
             // dismiss transition the art is carried by the window-level
             // ArtMorphController (curved path, never clipped, above glass and
@@ -1044,6 +1077,7 @@ struct NowPlayingView: View {
             // drag bar box: 495,159 180x15 -> 60x5pt, top at y=53.
             dragBar
             artFlight
+                .overlay { nativeArtSource }
                 .padding(.top, 68.33)
 
             titleRow()
@@ -1183,10 +1217,13 @@ struct NowPlayingView: View {
         Group {
             if isLandscapeNP { landscapeStack } else { portraitStack }
         }
+        // Native morph: the full-player UI shows only in .fullScreen (the art is not in here).
+        .opacity(nativeMorphActive && nativeMorph?.state.style != .fullScreen ? 0 : 1)
         // Landed = open AND the measured flight position at the top (the
         // `transitioning` flag lags a few frames, which flashed before).
         .frame(maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
+        .overlay { nativeArtFollower }
         // Now Playing lives in LNPopup's own hosting controller: give its tips the style too.
         .tipViewStyle(CenteredIconTipStyle())
         .tipBackground(Color.clear)
