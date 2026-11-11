@@ -115,6 +115,9 @@ struct NativeMiniPlayer: View {
         .padding(.leading, 16)
         .contentShape(Rectangle())
         .background { if morph == nil { MiniPlayerFrameProbe() } }
+        // Apple has ONE mini player: its hosting view moves into the sheet while Now Playing is
+        // up, leaving the accessory empty. The accessory copy hides until the collapse ends.
+        .opacity(morph == nil && NativeNowPlayingPresenter.shared.morph.phase != .collapsed ? 0 : 1)
         .onTapGesture { onExpand() }
         // Apple's mini player (MediaCoreUI ExpandsNowPlayingModifier): swipe up >= 50pt opens.
         .simultaneousGesture(DragGesture(minimumDistance: 50).onEnded { v in
@@ -296,7 +299,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
     /// The mini player's view in the tab accessory (set by `MiniPlayerFrameProbe`).
     weak var miniPlayerView: UIView?
     private weak var presented: UIViewController?
-    private let morph = NativeMorphState()
+    let morph = NativeMorphState()
     var miniArtwork: UIImage?
 
     private var miniPlayerFrame: CGRect {
