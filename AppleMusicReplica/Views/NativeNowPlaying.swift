@@ -43,42 +43,69 @@ struct NativeMiniPlayer: View {
     var onExpand: () -> Void = {}
     /// Set inside the Now Playing sheet: the art is a matched slot (the one artwork follows it).
     var morph: NativeMorph? = nil
+    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
+
+    // Metrics ported from the LNPopup bar (LNPopupBar.mm floating compact + PopupBar.swift):
+    // art 30pt r6 continuous, 8pt to the titles, title 13 semibold / subtitle 12 regular
+    // secondary, one line each, buttons 44x44 with 0 spacing and 2pt trailing.
+    static let artSide: CGFloat = 30
 
     var body: some View {
-        HStack(spacing: 10) {
+        let minimized = placement == .inline
+        HStack(spacing: 8) {
             if let morph {
-                Color.clear.frame(width: 32, height: 32)
+                Color.clear.frame(width: Self.artSide, height: Self.artSide)
                     .matchedGeometryEffect(id: NativeMorph.artID, in: morph.namespace,
                                            isSource: morph.state.style == .mini)
             } else {
                 Image(uiImage: artwork ?? ArtworkLoader.barPlaceholder)
                     .resizable()
-                    .aspectRatio(1, contentMode: .fill)
-                    .frame(width: 32, height: 32)
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(width: Self.artSide, height: Self.artSide)
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .shadow(color: .black.opacity(0.12), radius: 1.5)
             }
             VStack(alignment: .leading, spacing: 0) {
                 Text(player.currentTrack?.title ?? "Not Playing")
-                    .font(.subheadline.weight(.medium))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.primary)
                     .lineLimit(1)
-                if let artist = player.currentTrack?.artistName, !artist.isEmpty {
-                    Text(artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                if let artist = player.currentTrack.map(ContentView.subtitle(for:)), !artist.isEmpty {
+                    Text(artist)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Button { player.togglePlayPause() } label: {
-                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+            HStack(spacing: 0) {
+                Button { player.togglePlayPause() } label: {
+                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                        .foregroundStyle(.white)
+                        .frame(width: 44, height: 44)
+                }
+                // Skip: enabled exactly when an up-next song exists; hidden when inline.
+                Button { player.skipToNext() } label: {
+                    Image(systemName: "forward.fill")
+                        .foregroundStyle(.white)
+                        .frame(width: 44, height: 44)
+                }
+                .disabled(!player.canSkipNext() || minimized)
+                .opacity(minimized ? 0 : (player.canSkipNext() ? 1 : 0.35))
+                .frame(width: minimized ? 0 : 44)
+                .clipped()
             }
-            Button { player.skipToNext() } label: {
-                Image(systemName: "forward.fill")
-            }
+            .padding(.trailing, 2)
         }
         .buttonStyle(.plain)
-        .font(.title3)
-        .padding(.horizontal, 12)
+        .padding(.leading, 16)
         .contentShape(Rectangle())
         .background { if morph == nil { MiniPlayerFrameProbe() } }
         .onTapGesture { onExpand() }
+        // Apple's mini player (MediaCoreUI ExpandsNowPlayingModifier): swipe up >= 50pt opens.
+        .simultaneousGesture(DragGesture(minimumDistance: 50).onEnded { v in
+            if v.translation.height < 0 { onExpand() }
+        })
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Mini Player")
     }
