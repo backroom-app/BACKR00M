@@ -1312,7 +1312,8 @@ struct NowPlayingView: View {
                         // shader's flat gray (BackdropEngine guards !isEmpty).
                         fallbackName: "",
                         audioFileURL: backdropAudioURL,
-                        isPlaying: isPlaying)
+                        // Native path: Apple pauses the backdrop unless expanded + full screen.
+                        isPlaying: isPlaying && (nativeMorph.map { $0.state.backdropRuns } ?? true))
                     tallCoverLayer
                 }
                 .popupTransitionTarget(fullBleedActive)
