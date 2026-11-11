@@ -465,8 +465,10 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 				_crossfadeView.autoresizingMask = UIViewAutoresizingNone;
 				_crossfadeView.frame = AMRTopSquare(artInWrapper.size);
 				_transitionView.frame = artInWrapper;
-				// Close: it stays INSIDE the box like the square art, so it gets the box's own springs
-				// (owner: placed beside the box on its own spring, it lagged the glass).
+				// Close: directly in the box view, exactly like the square art, so it gets the box's own
+				// springs (owner: beside the box it lagged the glass; inside the box's effect view it slid
+				// up out of the shrinking box and left black at the end; log Nov 10 2026).
+				if(amrCloseSprings) { [_contentTransitionWrapperView addSubview:_transitionView]; }
 			}
 			else if(amrCloseSprings)
 			{
@@ -525,7 +527,8 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 					}
 					else
 					{
-						// Tall art: same spring and same box as the square art (the static close).
+						// Tall art: same spring and same box as the square art (the static close). It stays
+						// narrow, like Apple's.
 						art.frame = artTarget;
 						art.sourceViewTransform = AMRTopFill(tallContent, artTarget.size);
 						art.cornerRadius = self.popupBar.imageView.cornerRadius;
