@@ -18,6 +18,56 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
     }
 }
 
+/// Library-level artist identity for comma-joined credits ("Playboi Carti, Lil
+/// Uzi Vert"). The credit string stays on the track row; Library grouping uses
+/// `primary`.
+enum ArtistCredits {
+    private static let lock = NSLock()
+    private static nonisolated(unsafe) var known: Set<String> = []
+
+    /// Remember every single-name artist/album-artist value in the library.
+    static func learn(from tracks: [MediaItem]) {
+        var names = Set<String>()
+        for t in tracks {
+            for raw in [t.artistName, t.albumArtistName ?? ""] {
+                let n = fold(raw)
+                if !n.isEmpty, !n.contains(", ") { names.insert(n) }
+            }
+        }
+        lock.lock(); known = names; lock.unlock()
+    }
+
+    /// Rule: split a ", " credit only after the longest leading part that is
+    /// itself a standalone artist elsewhere in the library; otherwise keep it
+    /// whole, so "Tyler, The Creator" / "Earth, Wind & Fire" never lose a half.
+    static func primary(_ credit: String, known override: Set<String>? = nil) -> String {
+        let trimmed = credit.trimmingCharacters(in: .whitespacesAndNewlines)
+        let parts = trimmed.components(separatedBy: ", ")
+        guard parts.count > 1 else { return trimmed }
+        lock.lock(); let names = override ?? known; lock.unlock()
+        for n in stride(from: parts.count - 1, through: 1, by: -1) {
+            let head = parts[..<n].joined(separator: ", ")
+            if names.contains(fold(head)) { return head }
+        }
+        return trimmed
+    }
+
+    private static func fold(_ s: String) -> String {
+        s.trimmingCharacters(in: .whitespacesAndNewlines)
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    }
+}
+
+extension MediaItem {
+    /// The artist this track files under in Library > Artists: the album artist
+    /// when present (not a "Various Artists" compilation), else the track artist.
+    var libraryArtist: String {
+        let aa = albumArtistName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let useAA = !aa.isEmpty && aa.caseInsensitiveCompare("Various Artists") != .orderedSame
+        return ArtistCredits.primary(useAA ? aa : artistName)
+    }
+}
+
 /// Main-actor box that accumulates tracks as an incremental scan progresses,
 /// so the progress callback can republish a growing library without racing.
 @MainActor
@@ -346,6 +396,7 @@ final class MediaLibrary: ObservableObject {
         // album detail never show the SAME FILE twice. (Scan hygiene, not
         // the duplicate-song feature: a file that legitimately also lives in
         // another album is `duplicateGroups(in:)`' territory, below.)
+        ArtistCredits.learn(from: tracks) // before any albumKey: keys depend on it
         var seen = Set<String>()
         let deduped = tracks.filter { seen.insert($0.id).inserted }
 
@@ -401,8 +452,9 @@ final class MediaLibrary: ObservableObject {
                 title = folderAlbumName(for: albumTracks[0])
                     ?? MediaItem.unknownAlbum
             }
-            let albumArtist = Set(albumTracks.compactMap(\.albumArtistName))
-            let trackArtists = Set(albumTracks.map(\.artistName).filter { !$0.isEmpty })
+            // Features ("A, B" on one track) must not make the album multi-artist.
+            let albumArtist = Set(albumTracks.compactMap(\.albumArtistName).map { ArtistCredits.primary($0) })
+            let trackArtists = Set(albumTracks.map(\.artistName).filter { !$0.isEmpty }.map { ArtistCredits.primary($0) })
             let artistName: String
             if albumArtist.count == 1, let artist = albumArtist.first {
                 artistName = artist
@@ -414,8 +466,7 @@ final class MediaLibrary: ObservableObject {
                 // lineLimit truncates the tail.
                 var seen: [String] = []
                 for t in albumTracks {
-                    let a = t.artistName.trimmingCharacters(
-                        in: .whitespacesAndNewlines)
+                    let a = ArtistCredits.primary(t.artistName)
                     if !a.isEmpty && !seen.contains(a) { seen.append(a) }
                 }
                 artistName = seen.isEmpty

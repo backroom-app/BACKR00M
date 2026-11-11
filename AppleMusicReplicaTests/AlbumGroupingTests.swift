@@ -101,4 +101,32 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(AlbumMergeSuggestions.foldAlbumTitle("Rodeo [V2] (Deluxe)"), "rodeo")
         XCTAssertEqual(AlbumMergeSuggestions.foldAlbumTitle("16*29"), "1629")
     }
+
+    // MARK: - Comma-joined artist credits
+
+    private let known: Set<String> = ["playboi carti", "lil uzi vert"]
+
+    func testFeaturesCollapseToKnownLeadArtist() {
+        XCTAssertEqual(ArtistCredits.primary("Playboi Carti, Lil Uzi Vert", known: known), "Playboi Carti")
+        XCTAssertEqual(ArtistCredits.primary("Playboi Carti, Kanye West, Ty Dolla Sign", known: known), "Playboi Carti")
+        XCTAssertEqual(ArtistCredits.primary("Lil Uzi Vert", known: known), "Lil Uzi Vert")
+    }
+
+    func testCommaNamesStayWhole() {
+        XCTAssertEqual(ArtistCredits.primary("Tyler, The Creator", known: known), "Tyler, The Creator")
+        XCTAssertEqual(ArtistCredits.primary("Earth, Wind & Fire", known: known), "Earth, Wind & Fire")
+    }
+
+    func testAlbumKeyIgnoresFeatureCredit() {
+        ArtistCredits.learn(from: [creditItem("Playboi Carti"), creditItem("Playboi Carti, Drake")])
+        XCTAssertEqual(ArtworkStore.albumKey(for: creditItem("Playboi Carti, Drake")),
+                       ArtworkStore.albumKey(for: creditItem("Playboi Carti")))
+        XCTAssertEqual(creditItem("Playboi Carti, Drake").libraryArtist, "Playboi Carti")
+    }
+
+    private func creditItem(_ credit: String) -> MediaItem {
+        MediaItem(id: UUID().uuidString, title: "S", artistName: credit, albumTitle: "Album",
+                  albumArtistName: credit, duration: 1, artworkURL: nil,
+                  source: .localFile(fileURL: URL(fileURLWithPath: "/tmp/x.mp3")))
+    }
 }
