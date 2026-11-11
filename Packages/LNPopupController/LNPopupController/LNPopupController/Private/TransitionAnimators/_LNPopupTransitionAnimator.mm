@@ -538,44 +538,25 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 		_transitionView.alpha = self.targetImageAlpha;
 		if(_amrFullBleed && amrCloseSprings)
 		{
-			// Owner's trace of Apple's tall-art close (np-trace-hd (4).json f97-121): one motion; the
-			// bottom stays on the screen's bottom edge while it shrinks, width/height and corner radius
-			// follow the traced frames, centre drifts to the thumb. p = fraction of the size change.
+			// Nov 10 2026 (owner: "close speed in static is perfect, just match it"): the tall art rides
+			// the same 0.40s spring as the box, started the same way, like the square art does. The
+			// traced keyframes it used (np-trace-hd (4).json f97-121) ran on the main animator's slower
+			// 0.5s clock, so the art hung near the top while the box was already leaving.
 			UIView* sup = self.popupContentView.superview;
-			UIWindow* window = self.popupContentView.window;
-			CGRect S = _transitionView.frame;
-			CGRect T = [sup convertRect:self.targetFrame fromView:window];
-			CGFloat H = CGRectGetMaxY([sup convertRect:window.bounds fromView:window]);
-			CGFloat W = S.size.width, screenR = self.sourceContentCornerRadius.leftTop.width, thumbR = self.popupBar.imageView.cornerRadius;
+			CGRect T = [sup convertRect:self.targetFrame fromView:self.popupContentView.window];
+			CGFloat thumbR = self.popupBar.imageView.cornerRadius;
 			_LNPopupTransitionView* art = _transitionView;
 			UIView* xf = _crossfadeView;
-			CGSize content = S.size;
-			CGRect (^rectAt)(CGFloat, CGFloat, CGFloat) = ^CGRect(CGFloat p, CGFloat ratio, CGFloat cfrac) {
-				CGFloat h = H - p * (H - T.size.height);
-				CGFloat w = h * ratio;
-				CGFloat cx = W / 2 + (CGRectGetMidX(T) - W / 2) * cfrac;
-				CGFloat bottom = p <= 0.8 ? H : H + (CGRectGetMaxY(T) - H) * (p - 0.8) / 0.2;
-				return CGRectMake(cx - w / 2, bottom - h, w, h);
-			};
-			CGFloat (^radiusFor)(CGFloat) = ^CGFloat(CGFloat w) { return MIN(screenR, thumbR + 0.2 * (w - T.size.width)); };
-			// (p, w/h, centre fraction) read off the trace: f108, f112, f116.
-			NSArray<NSArray<NSNumber*>*>* pts = @[@[@0.41, @0.595, @0.24], @[@0.76, @0.716, @0.65], @[@0.94, @0.90, @0.88]];
-			[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:UIViewKeyframeAnimationOptionCalculationModeLinear animations:^{
-				CGFloat prev = 0;
-				for(int k = 0; k < 4; k++)
-				{
-					CGFloat p = k < 3 ? pts[k][0].doubleValue : 1.0;
-					CGRect r = k < 3 ? rectAt(p, pts[k][1].doubleValue, pts[k][2].doubleValue) : T;
-					CGFloat rad = k < 3 ? radiusFor(r.size.width) : thumbR;
-					[UIView addKeyframeWithRelativeStartTime:prev relativeDuration:p - prev animations:^{
-						art.frame = r;
-						art.sourceViewTransform = AMRTopFill(content, r.size);
-						art.cornerRadius = rad;
-						xf.frame = AMRTopSquare(r.size);
-					}];
-					prev = p;
-				}
-			} completion:nil];
+			CGSize content = _transitionView.frame.size;
+			CGFloat v = animator.timingParameters.springTimingParameters.initialVelocity.dy;
+			dispatch_async(dispatch_get_main_queue(), ^{
+				[UIView animateWithSpringDuration:0.40 bounce:0.06 initialSpringVelocity:v delay:0 options:0 animations:^{
+					art.frame = T;
+					art.sourceViewTransform = AMRTopFill(content, T.size);
+					art.cornerRadius = thumbR;
+					xf.frame = AMRTopSquare(T.size);
+				} completion:nil];
+			});
 		}
 		else
 		{
