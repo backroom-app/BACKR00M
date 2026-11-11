@@ -55,7 +55,13 @@ struct ContentView: View {
     @State private var barArt: UIImage?
     // ANIMATION SPEC: shared open/dismiss progress — drives the bar-content
     // blanking here and (via the controller) the art morph.
-    @ObservedObject private var transition = PopupTransitionProgress.shared
+    // NOT observed: `progress` publishes every frame of a flight, and observing the
+    // object re-ran this whole body (Now Playing + every bar item) per frame, 30-60ms
+    // each (AMR_STALLS=25, Nov 10 2026). Only these edges are mirrored, see onReceive.
+    private let transition = PopupTransitionProgress.shared
+    @State private var inFlight = false
+    @State private var transitioning = false
+    @State private var dismissing = false
     @State private var skipGate = LNPopupSkipGate()
     @ObservedObject private var player = MusicBackend.shared.player
     @Environment(\.scenePhase) private var scenePhase
@@ -99,8 +105,7 @@ struct ContentView: View {
             // tree up, so the close can never tear it down. See the state's
             // own comment for why the teardown was the flicker.
             if player.currentTrack != nil,
-               nowPlayingMounted || isPopupOpen
-                   || transition.progress > 0 || transition.transitioning,
+               nowPlayingMounted || isPopupOpen || inFlight || transitioning,
                let track = player.currentTrack {
                 // The traced Now Playing screen, fed with the real backend
                 // track + controls.
@@ -462,7 +467,11 @@ struct ContentView: View {
                   UIScreen.main.bounds.height > UIScreen.main.bounds.width else { return }
             PopupTransitionProgress.shared.npArtSide = playing ? 342.0 : 249.33
         }
-        .onChange(of: transition.transitioning) { _, t in
+        // removeDuplicates: the per-frame progress only reaches this body when an edge flips.
+        .onReceive(transition.$progress.map { $0 > 0 }.removeDuplicates()) { inFlight = $0 }
+        .onReceive(transition.$transitioning.removeDuplicates()) { transitioning = $0 }
+        .onReceive(transition.$isDismissing.removeDuplicates()) { dismissing = $0 }
+        .onChange(of: transitioning) { _, t in
             if t {
                 // Build (or rather: keep) the Now Playing tree from the moment
                 // a transition starts. Once set it is never cleared — the tree
@@ -551,7 +560,7 @@ struct ContentView: View {
         // whole bar UI (text included) reappears IMMEDIATELY, no fade, at ¼
         // of the way down — the chrome driver owns that timing, so here the
         // text just blanks for the whole open-transition window.
-        let blank = transition.transitioning && !transition.isDismissing
+        let blank = transitioning && !dismissing
         // Missing audio: placeholder art, no artist, title "Now Playing".
         let missing = player.isTrackMissing(track)
         return PopupItem(
