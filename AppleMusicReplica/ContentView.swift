@@ -274,18 +274,21 @@ struct ContentView: View {
             await MusicBackend.shared.warmUp()
             // Finish any album download the app was killed in the middle of.
             Task { await OfflineDownloadManager.shared.resumePendingBatches() }
-            // Build Now Playing in the background shortly after launch, so the first open
-            // flies like the later ones (its cover player and art zoom are already live).
-            Task {
-                try? await Task.sleep(nanoseconds: 3_000_000_000)
-                if player.currentTrack != nil, !nowPlayingMounted { nowPlayingMounted = true }
-            }
             // Hands-off launch hooks (AMR_* variables, -AMR-* arguments): nothing
             // runs unless one is set. Kept last in this task: `-AMR-cycle` ends it.
             await LaunchHooks.runPlayerProbes(
                 player: player,
                 setPopupOpen: { isPopupOpen = $0 },
                 presentAlbum: { autoAlbum = $0 })
+        }
+        // Build Now Playing in the background shortly after a track is loaded, so the first
+        // open flies like the later ones. Its own task: behind warmUp (auth + a network
+        // scrobble flush) it ran too late, the first open built the tree mid-flight (log:
+        // userView=nil) and the see-through time labels blinked as the parts arrived.
+        .task(id: player.currentTrack != nil) {
+            guard player.currentTrack != nil, !nowPlayingMounted else { return }
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            if !Task.isCancelled { nowPlayingMounted = true }
         }
         // Scrobbles send automatically while listening AND when the app goes
         // to the background — anything still cached goes out right away.
