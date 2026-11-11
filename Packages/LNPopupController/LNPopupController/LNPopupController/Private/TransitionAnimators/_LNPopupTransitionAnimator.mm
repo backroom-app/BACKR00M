@@ -301,6 +301,13 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 		// Every flight, not only full-bleed: the square-cover open flies the same blur under the
 		// same see-through controls, so it showed the same change at landing. The whole content tree
 		// holds the backdrop in both layouts; the property sticks, so later walks are no-ops.
+		// Tall-cover open: the box shows beside the narrow art for the first frames; Apple's shows
+		// the cover's tinted blur there, ours showed black (owner: "a bunch of black on the right").
+		if(_amrFullBleed && self.targetState == LNPopupPresentationStateOpen && [amrFB respondsToSelector:@selector(flightBoxColor)])
+		{
+			UIColor* boxColor = [amrFB flightBoxColor];
+			if(boxColor != nil) { _contentTransitionEffectView.backgroundColor = boxColor; }
+		}
 		if(_wantsContentTransition)
 		{
 			NSUInteger switched = 0;
