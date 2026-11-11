@@ -769,6 +769,7 @@ static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switc
 		if(_amrFullBleed)
 		{
 			self.popupContentView.contentView.alpha = 1.0;
+			self.popupContentView.alpha = 1.0;   // the close fades the whole sheet
 			self.popupContentView.layer.zPosition = 0;
 		}
 		if(_wantsContentTransition)
