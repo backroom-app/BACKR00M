@@ -105,79 +105,9 @@ struct ContentView: View {
             // tree up, so the close can never tear it down. See the state's
             // own comment for why the teardown was the flicker.
             if player.currentTrack != nil,
-               nowPlayingMounted || isPopupOpen || inFlight || transitioning,
-               let track = player.currentTrack {
-                // The traced Now Playing screen, fed with the real backend
-                // track + controls.
-                let index = player.queuePosition
-                // Missing audio (file deleted/archived): placeholder art,
-                // no artist, title "Now Playing" — never stale metadata.
-                let song = AlbumPresentation.makeSong(from: track, index: index)
-                let missingSong = player.currentTrackMissing
-                // Up-next rows for the queue state's Continue Playing list
-                // (everything after the current position in the play queue).
-                let nextStart = player.queuePosition + 1
-                let upNext = player.queue.indices.contains(nextStart)
-                    ? Array(player.queue[nextStart...])
-                    : []
-                // Deterministic-swipe previews: the track a committed swipe
-                // lands on (nil = no card). Drawn from the coordinator's
-                // peek model — the SAME pick advance() will consume — so the
-                // card, the handoff, and the track always agree (never a
-                // fresh random per reader). Repeat-one has no next card
-                // (it replays); previous wraps to the tail under repeat-all.
-                let swipePrevious = player.previewPrevious().map {
-                    SwipePreview(title: $0.title, artists: subtitle(for: $0))
-                }
-                let swipeNext = player.previewNext().map {
-                    SwipePreview(title: $0.title, artists: subtitle(for: $0))
-                }
-                NowPlayingView(
-                    song: missingSong ? Song(number: song.number, title: "Now Playing", durationSeconds: song.durationSeconds, backendIndex: song.backendIndex, sourceID: song.sourceID, discNumber: song.discNumber, unnumbered: song.unnumbered) : song,
-                    artists: missingSong ? "" : subtitle(for: track),
-                    artworkURL: missingSong ? nil : track.artworkURL,
-                    isPlaying: Binding(
-                        get: { player.isPlaying },
-                        set: { player.setPlaying($0) }
-                    ),
-                    onTogglePlay: { player.togglePlayPause() },
-                    onNext: { player.skipToNext() },
-                    onPrevious: { player.skipToPrevious() },
-                    onDismiss: { isPopupOpen = false },
-                    skipGate: skipGate,
-                    swipeNext: swipeNext,
-                    swipePrevious: swipePrevious,
-                    songID: missingSong ? nil : track.id,
-                    // nil = the view's placeholder state: no animated/tall
-                    // cover, no lyrics/menu, transport disabled.
-                    currentTrack: missingSong ? nil : track,
-                    // Frames for the art slot when the row is a music video
-                    // (nil for every song) — see PlaybackCoordinator.videoPlayer.
-                    videoPlayer: player.videoPlayer,
-                    // Live time feed for the play bar + labels (observed only
-                    // by the scrub row, never by this whole view).
-                    clock: player.clock,
-                    duration: player.duration,
-                    // Scrub commit: seek to the snapped whole second.
-                    onScrub: { player.seek(to: $0) },
-                    // Volume bar: real device output volume.
-                    volumeProgress: Binding(
-                        get: { CGFloat(player.volume) },
-                        set: { player.setVolume(Float($0)) }
-                    ),
-                    isOpen: isPopupOpen,
-                    repeatOne: player.repeatMode == .one,
-                    upNext: upNext,
-                    queueSourceLabel: track.albumTitle ?? track.albumArtistName,
-                    onPlayUpNext: { row in
-                        player.playAtQueueIndex(nextStart + row)
-                    },
-                    history: PlayHistoryStore.shared.entries,
-                    onClearHistory: { PlayHistoryStore.shared.clear() },
-                    onPlayHistory: { item in
-                        Task { try? await player.play(item) }
-                    }
-                )
+               nowPlayingMounted || isPopupOpen || inFlight || transitioning {
+                NowPlayingScreen(player: player, isOpen: isPopupOpen, skipGate: skipGate,
+                                 onDismiss: { isPopupOpen = false })
             } else {
                 Color.black
             }
@@ -254,7 +184,10 @@ struct ContentView: View {
         // Native Now Playing (off by default): the mini player is the tab bar's real
         // bottom accessory instead of the LNPopup bar. docs/NOW-PLAYING-FLIGHT-SPEC.md
         .modifier(NativeMiniPlayerAccessory(enabled: NativeNowPlaying.enabled && player.currentTrack != nil,
-                                            player: player, artwork: barArt))
+                                            player: player, artwork: barArt,
+                                            onExpand: { [skipGate] in
+                                                NativeNowPlayingPresenter.shared.expand(player: player, skipGate: skipGate)
+                                            }))
         // Sign-in email link (sideshow://auth-callback#access_token=…).
         .onOpenURL { url in
             guard url.scheme == "sideshow" else { return }
@@ -571,7 +504,7 @@ struct ContentView: View {
         return PopupItem(
             id: track.id,
             title: blank ? "" : (missing ? "Now Playing" : track.title),
-            subtitle: blank ? "" : (missing ? "" : subtitle(for: track)),
+            subtitle: blank ? "" : (missing ? "" : Self.subtitle(for: track)),
             image: Image(uiImage: missing ? ArtworkLoader.barPlaceholder : (barArt ?? ArtworkLoader.barPlaceholder)),
             progress: player.duration > 0 ? Float(player.clock.time / player.duration) : 0
         ) {
@@ -579,7 +512,7 @@ struct ContentView: View {
         }
     }
 
-    private func subtitle(for track: MediaItem) -> String {
+    static func subtitle(for track: MediaItem) -> String {
         if !track.artistName.isEmpty { return track.artistName }
         if let albumArtist = track.albumArtistName, !albumArtist.isEmpty { return albumArtist }
         return track.albumTitle ?? ""
