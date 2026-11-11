@@ -44,8 +44,20 @@ final class TransitionTapRelay {
         override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-            guard touches.count == 1, let t = touches.first, let w = view else { state = .failed; return }
+            // Fail at once unless a navigation transition is running: a watcher left
+            // in .possible blocks every pan that waits for others to fail
+            // (LNPopup's Now Playing dismiss drag requires all of them to).
+            guard touches.count == 1, let t = touches.first, let w = view as? UIWindow,
+                  Self.navigationControllers(in: w.rootViewController).contains(where: { $0.transitionCoordinator != nil })
+            else { state = .failed; return }
             start = (t.location(in: w), t.timestamp)
+        }
+
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+            // No longer a tap: stop holding other gestures up.
+            guard let start, let t = touches.first, let w = view else { state = .failed; return }
+            let p = t.location(in: w)
+            if hypot(p.x - start.point.x, p.y - start.point.y) >= 12 { state = .failed }
         }
 
         override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
