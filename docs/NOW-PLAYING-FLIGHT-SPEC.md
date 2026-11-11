@@ -159,3 +159,34 @@ Matched geometry sources/followers (verified): `ArtworkPlaceholder` = Color.clea
 
 Still inferred: the exact `transitionPhase` case written at each site; that zIndex 200 is the
 mini player (by content); the mini/full fade curves (not decoded).
+
+## Round 2 (Nov 11 2026): surface, timing, backdrop, mini player
+
+Sheet surface (0x1ce1b6a6c, arg = mode): expand passes 0 -> sheet `_setLarge/NonLargeBackground`
+clear + companion UIView at index 0 of the presented view with
+`_background = _Glass(.adaptive(style: userInterfaceStyle), smoothness: 6).flexible(true)`
+(resizes with the sheet, so the glass grows from the mini player). Interaction changed
+(0x1ce1b782c) and collapse began (0x1ce1b8fc4) pass 1 -> the sheet's own background =
+`_UIViewGlass(variant: 0, smoothness: 6)`, flexible, adaptiveStyle. Other -> removed.
+
+Timing: every animation in the flight is the sheet spring. UIKit frame; playerStyle flip
+(withTransaction); `MiniPlayerArtworkOpacityAnimation` (0x1ce014dfc -> 0x1ce014be0) also reads
+`transitionSpringParametersHighSpeed:NO` and animates the art's opacity on it (keyed to the
+artwork treatment). No separate durations found.
+
+Backdrop (`BackdropConditionObserver`, 0x1cdeb648c): paused (not removed) when
+playerStyle != .fullScreen ("player not expanded"), or transitionPhase is expanding(0) /
+expandingAfterCancelledDismissal(1) / dismissingInteractively(3) / collapsing(4), an active
+hosted-content transition, thermal pressure, full-screen video, or full-bleed art covering it.
+It animates only once `expanded` (2). Phase raw values: expanding 0,
+expandingAfterCancelledDismissal 1, expanded 2, dismissingInteractively 3, collapsing 4,
+collapsed 5.
+
+Mini player: gestures only in `ExpandsNowPlayingModifier` - tap expands; simultaneous
+`DragGesture(minimumDistance: 50)` expands on release when translation.height < 0. No
+swipe-to-skip. Transport symbols `.system(size: (h < 56) ? 19 : 26, weight: .bold)` (play)
+and `(h == 56) ? 14 : 19` bold (skip) (0x1ce03665c / 0x1ce036768); frames are computed.
+
+Dismiss grabber (`HeaderDismissButton`, zIndex 1000): borderless Button, lift hover,
+"dismissalGrabber", shape filled with `Material.thin` (separate high-contrast variant), size
+from the sheet's grabber metrics via WindowProperties; tap dismisses.
