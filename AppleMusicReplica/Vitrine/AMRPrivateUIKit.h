@@ -55,6 +55,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface UIView (AMRPrivateBackground)
 /// Swift SPI `UIView._background`: draws a material (e.g. `_UIViewGlass`) as the view's background.
 - (void)_setBackground:(nullable id)background;
+- (nullable id)_background;
 @end
 
 NS_ASSUME_NONNULL_END

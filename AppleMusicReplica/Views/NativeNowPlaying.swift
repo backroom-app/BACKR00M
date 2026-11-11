@@ -273,6 +273,7 @@ final class NowPlayingAnimationController: _UISheetAnimationController {
             if isReversed {
                 addNoninteractiveCompletion { _ in
                     morph.phase = .collapsed
+                    NativeNowPlayingPresenter.shared.restoreAccessoryBackground()
                 }
             }
             let target: NativePlayerStyle = isReversed ? .mini : .fullScreen
@@ -323,9 +324,18 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
             miniHeight: miniPlayerFrame.isNull ? 56 : miniPlayerFrame.height,
             miniArtwork: miniArtwork))
         host.view.backgroundColor = .clear
-        host.modalPresentationStyle = .formSheet
-        host.transitioningDelegate = self
-        if let sheet = host.sheetPresentationController {
+        // Apple's ExpandedViewController: a container whose view holds the companion glass at
+        // index 0 with the SwiftUI hosting controller as a child ABOVE it.
+        let container = UIViewController()
+        container.view.backgroundColor = .clear
+        container.addChild(host)
+        host.view.frame = container.view.bounds
+        host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        container.view.addSubview(host.view)
+        host.didMove(toParent: container)
+        container.modalPresentationStyle = .formSheet
+        container.transitioningDelegate = self
+        if let sheet = container.sheetPresentationController {
             sheet.delegate = self
             sheet._setWantsFullScreen(true)
             sheet._setAllowsInteractiveDismiss(whenFullScreen: false)   // on after landing
@@ -337,20 +347,47 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
         // Apple's sheet surface for the open (MediaCoreUI 0x1ce1b6a6c, mode 0): sheet
         // backgrounds clear, and a companion view at index 0 with flexible glass that
         // resizes with the presented view, so the glass itself grows from the mini player.
-        host.sheetPresentationController?._setLargeBackground(UIColor.clear)
-        host.sheetPresentationController?._setNonLargeBackground(UIColor.clear)
+        container.sheetPresentationController?._setLargeBackground(UIColor.clear)
+        container.sheetPresentationController?._setNonLargeBackground(UIColor.clear)
         let glass = _UIViewGlass(variant: 0, smoothness: 6)
         glass.setFlexible(true)
         glass.setAdaptiveStyle(window.traitCollection.userInterfaceStyle)
-        let companion = UIView(frame: host.view.bounds)
+        let companion = UIView(frame: container.view.bounds)
         companion.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         companion.isUserInteractionEnabled = false
         companion._setBackground(glass)
-        host.view.insertSubview(companion, at: 0)
+        container.view.insertSubview(companion, at: 0)
 
-        presented = host
+        presented = container
         companionGlass = companion
-        top.present(host, animated: true) { [weak self] in self?.landed(host) }
+        hideAccessoryBackground()
+        top.present(container, animated: true) { [weak self] in self?.landed(container) }
+    }
+
+    // MediaCoreUI MiniPlayerContainer.hidesBackground (0x1ce1baa98 / 0x1ce1ba970): while Now
+    // Playing is up the accessory's own glass is stashed and removed (one glass on screen),
+    // restored when the collapse ends.
+    private weak var accessoryBackgroundView: UIView?
+    private var stashedAccessoryBackground: Any?
+
+    private func hideAccessoryBackground() {
+        guard accessoryBackgroundView == nil else { return }
+        var v = miniPlayerView?.superview
+        while let view = v, !(view is UIWindow) {
+            if view.responds(to: NSSelectorFromString("_background")), let bg = view._background() {
+                stashedAccessoryBackground = bg
+                accessoryBackgroundView = view
+                view._setBackground(nil)
+                return
+            }
+            v = view.superview
+        }
+    }
+
+    func restoreAccessoryBackground() {
+        accessoryBackgroundView?._setBackground(stashedAccessoryBackground)
+        accessoryBackgroundView = nil
+        stashedAccessoryBackground = nil
     }
 
     private weak var companionGlass: UIView?
@@ -412,6 +449,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
     private func finishCollapse() {
         morph.phase = .collapsed
         morph.style = .mini
+        restoreAccessoryBackground()
     }
 
     func animationController(forPresented presented: UIViewController, presenting: UIViewController,
