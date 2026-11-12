@@ -28,6 +28,8 @@ enum NativeTransitionPhase: Int {
 @Observable final class NativeMorphState {
     var style: NativePlayerStyle = .mini
     var phase: NativeTransitionPhase = .collapsed
+    /// Height of the accessory slot (the mini layout's height inside the one hosting view).
+    var miniHeight: CGFloat = 48
     /// Apple's BackdropConditionObserver: the backdrop runs only when expanded + full screen.
     var backdropRuns: Bool { style == .fullScreen && phase == .expanded }
 }
@@ -114,7 +116,6 @@ struct NativeMiniPlayer: View {
         .buttonStyle(.plain)
         .padding(.leading, 16)
         .contentShape(Rectangle())
-        .background { if morph == nil { MiniPlayerFrameProbe() } }
         .onTapGesture { onExpand() }
         // Apple's mini player (MediaCoreUI ExpandsNowPlayingModifier): swipe up >= 50pt opens.
         .simultaneousGesture(DragGesture(minimumDistance: 50).onEnded { v in
@@ -125,18 +126,17 @@ struct NativeMiniPlayer: View {
     }
 }
 
-/// Installs `NativeMiniPlayer` as the tab bar's bottom accessory while `enabled`.
+/// Installs the mini player slot as the tab bar's bottom accessory while `enabled`.
 /// (`tabViewBottomAccessory(isEnabled:)` is iOS 26.1+; the app targets 26.0.)
 struct NativeMiniPlayerAccessory: ViewModifier {
     let enabled: Bool
     @ObservedObject var player: PlaybackCoordinator
-    let artwork: UIImage?
-    var onExpand: () -> Void = {}
+    let skipGate: LNPopupSkipGate
 
     func body(content: Content) -> some View {
         if #available(iOS 26.1, *) {
             content.tabViewBottomAccessory(isEnabled: enabled) {
-                NativeMiniPlayer(player: player, artwork: artwork, onExpand: onExpand)
+                MiniPlayerSlot(player: player, skipGate: skipGate)
             }
         } else {
             content
@@ -153,22 +153,27 @@ struct NowPlayingScreen: View {
     let onDismiss: () -> Void
     /// Native sheet only: Apple's one-view structure (mini layout + full layout + one art).
     var morphState: NativeMorphState? = nil
-    var miniHeight: CGFloat = 0
-    var miniArtwork: UIImage? = nil
+    var onExpand: () -> Void = {}
     @Namespace private var namespace
 
     var body: some View {
         if let morphState {
             let morph = NativeMorph(namespace: namespace, state: morphState)
-            ZStack(alignment: .top) {
-                screen.environment(\.nativeMorph, morph)
-                // Mini layout at the top of the sheet: at the start of the open the sheet IS the
-                // mini player's frame, so this sits exactly where the accessory was.
-                NativeMiniPlayer(player: player, artwork: miniArtwork, morph: morph)
-                    .frame(height: miniHeight)
-                    .opacity(morphState.style == .mini ? 1 : 0)
-                    .allowsHitTesting(false)
-            }
+            // Base fills the proposal; both layers pin to its TOP. In the 48pt accessory the full
+            // layout is taller than the slot, and a ZStack would be centred (mini pushed out).
+            Color.clear
+                .overlay(alignment: .top) {
+                    screen.environment(\.nativeMorph, morph)
+                        .allowsHitTesting(morphState.style == .fullScreen)
+                }
+                // Mini layout at the top: collapsed this view IS the accessory's content, and at
+                // the start of the open the sheet is the accessory's frame.
+                .overlay(alignment: .top) {
+                    NativeMiniPlayer(player: player, artwork: nil, onExpand: onExpand, morph: morph)
+                        .frame(height: morphState.miniHeight)
+                        .opacity(morphState.style == .mini ? 1 : 0)
+                        .allowsHitTesting(morphState.phase == .collapsed)
+                }
         } else {
             screen
         }
@@ -268,17 +273,23 @@ final class NowPlayingAnimationController: _UISheetAnimationController {
         // FIRST, then call super - super schedules the non-interactive animations it already has.
         if !addedMorph, let morph {
             addedMorph = true
-            // Apple hides the accessory from the sheet animator block (0x1ce1bc360), so the
-            // swap to the sheet's copy lands in the same frame as the sheet itself.
-            if !isReversed { NativeNowPlayingPresenter.shared.hideAccessoryBackground() }
-            if isReversed {
+            let presenter = NativeNowPlayingPresenter.shared
+            let reversed = isReversed
+            if reversed {
+                // Collapse end (0x1ce1b9694): the host goes back into the accessory - never on a
+                // cancelled swipe (the sheet stays up).
                 addNoninteractiveCompletion { _ in
-                    morph.phase = .collapsed
-                    NativeNowPlayingPresenter.shared.restoreAccessoryBackground()
+                    if !ctx.transitionWasCancelled { presenter.finishCollapse() }
                 }
             }
-            let target: NativePlayerStyle = isReversed ? .mini : .fullScreen
+            let target: NativePlayerStyle = reversed ? .mini : .fullScreen
             addNoninteractiveAnimations {
+                if !reversed {
+                    // 0x1ce1bbe84: the ONE hosting controller moves into the sheet without
+                    // animation (0x1ce1c26ec), and the accessory glass is stashed (0x1ce1bc360).
+                    UIView.performWithoutAnimation { presenter.moveHostIntoSheet() }
+                    presenter.hideAccessoryBackground()
+                }
                 let p = _UIPresentationControllerDefaultVisualStyleProvider.sharedInstance()
                     .defaultSheetMetrics().transitionSpringParametersHighSpeed(false)
                 withTransaction(Transaction(animation: .spring(response: p._response,
@@ -298,11 +309,54 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
                                        UISheetPresentationControllerDelegate {
     static let shared = NativeNowPlayingPresenter()
 
-    /// The mini player's view in the tab accessory (set by `MiniPlayerFrameProbe`).
-    weak var miniPlayerView: UIView?
+    /// The accessory slot (Apple: CollapsedTabAccessoryViewController) and the ONE hosting
+    /// controller that moves between it and the sheet.
+    private weak var slot: UIViewController?
+    private var host: UIHostingController<NowPlayingScreen>?
+    var miniPlayerView: UIView? { slot?.view }
     private weak var presented: UIViewController?
     let morph = NativeMorphState()
-    var miniArtwork: UIImage?
+
+    func installSlot(_ vc: UIViewController, player: PlaybackCoordinator, skipGate: LNPopupSkipGate) {
+        slot = vc
+        let h = host ?? makeHost(player: player, skipGate: skipGate)
+        if morph.phase == .collapsed { move(h, into: vc) }
+    }
+
+    // shortcut: isOpen stays true, so the animated cover keeps running in the accessory;
+    // drive it from morph.style if that costs battery.
+    private func makeHost(player: PlaybackCoordinator, skipGate: LNPopupSkipGate) -> UIHostingController<NowPlayingScreen> {
+        let h = UIHostingController(rootView: NowPlayingScreen(
+            player: player, isOpen: true, skipGate: skipGate,
+            onDismiss: { [weak self] in self?.collapse() },
+            morphState: morph,
+            onExpand: { [weak self] in self?.expand(player: player, skipGate: skipGate) }))
+        h.view.backgroundColor = .clear
+        host = h
+        return h
+    }
+
+    /// MediaCoreUI 0x1ce1b57ec (+ 0x1ce1bdf84): leave the old parent, add the view, adopt.
+    private func move(_ h: UIViewController, into parent: UIViewController) {
+        guard h.parent !== parent else { return }
+        if h.parent != nil {
+            h.willMove(toParent: nil)
+            h.removeFromParent()
+        }
+        h.view.removeFromSuperview()
+        h.view.frame = parent.view.bounds
+        h.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        // In the accessory the (invisible) full layout must not draw outside the capsule.
+        h.view.clipsToBounds = parent === slot
+        parent.view.addSubview(h.view)
+        parent.view.setNeedsLayout()
+        parent.addChild(h)
+        h.didMove(toParent: parent)
+    }
+
+    func moveHostIntoSheet() {
+        if let host, let presented { move(host, into: presented) }
+    }
 
     private var miniPlayerFrame: CGRect {
         guard let v = miniPlayerView, v.window != nil else { return .null }
@@ -310,6 +364,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
     }
 
     func expand(player: PlaybackCoordinator, skipGate: LNPopupSkipGate) {
+        if host == nil { _ = makeHost(player: player, skipGate: skipGate) }
         guard presented == nil,
               let window = miniPlayerView?.window ?? UIApplication.shared.connectedScenes
                 .compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first,
@@ -318,22 +373,10 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
 
         morph.style = .mini
         morph.phase = .expanding
-        let host = UIHostingController(rootView: NowPlayingScreen(
-            player: player, isOpen: true, skipGate: skipGate,
-            onDismiss: { [weak self] in self?.collapse() },
-            morphState: morph,
-            miniHeight: miniPlayerFrame.isNull ? 56 : miniPlayerFrame.height,
-            miniArtwork: miniArtwork))
-        host.view.backgroundColor = .clear
         // Apple's ExpandedViewController: a container whose view holds the companion glass at
-        // index 0 with the SwiftUI hosting controller as a child ABOVE it.
+        // index 0; the hosting controller is moved in ABOVE it by the sheet animator.
         let container = UIViewController()
         container.view.backgroundColor = .clear
-        container.addChild(host)
-        host.view.frame = container.view.bounds
-        host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        container.view.addSubview(host.view)
-        host.didMove(toParent: container)
         container.modalPresentationStyle = .formSheet
         container.transitioningDelegate = self
         if let sheet = container.sheetPresentationController {
@@ -370,9 +413,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
     private weak var accessoryBackgroundView: UIView?
     private var stashedAccessoryBackground: Any?
 
-    /// Also hides the accessory's own mini player (alpha, in UIKit): Apple has ONE mini player
-    /// whose hosting view moves into the sheet, so there is never a frame with zero or two.
-    /// The view holding the glass is UIKitTabBarBottomAccessory, which draws the SwiftUI bar.
+    /// The view holding the glass is UIKitTabBarBottomAccessory (above the slot).
     func hideAccessoryBackground() {
         guard accessoryBackgroundView == nil else { return }
         var v = miniPlayerView?.superview
@@ -381,7 +422,6 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
                 stashedAccessoryBackground = bg
                 accessoryBackgroundView = view
                 view._setBackground(nil)
-                view.alpha = 0
                 return
             }
             v = view.superview
@@ -389,7 +429,6 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
     }
 
     func restoreAccessoryBackground() {
-        accessoryBackgroundView?.alpha = 1
         accessoryBackgroundView?._setBackground(stashedAccessoryBackground)
         accessoryBackgroundView = nil
         stashedAccessoryBackground = nil
@@ -450,10 +489,12 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
 
     func presentationControllerDidDismiss(_ pc: UIPresentationController) { finishCollapse() }
 
-    /// Collapse ended: Apple moves the view back into the accessory and is .mini/.collapsed.
-    private func finishCollapse() {
+    /// Collapse ended (0x1ce1b9694): the host back into the accessory, .mini/.collapsed.
+    /// Reached from the animator completion and the swipe path; the second call is a no-op.
+    func finishCollapse() {
         morph.phase = .collapsed
         morph.style = .mini
+        if let host, let slot { move(host, into: slot) }
         restoreAccessoryBackground()
     }
 
@@ -474,16 +515,25 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
     }
 }
 
-/// Reports the mini player's backing UIView to the presenter (its window frame is the
-/// sheet's sourceFrame).
-struct MiniPlayerFrameProbe: UIViewRepresentable {
-    func makeUIView(context: Context) -> UIView {
-        let v = UIView()
-        v.isUserInteractionEnabled = false
-        NativeNowPlayingPresenter.shared.miniPlayerView = v
-        return v
+/// The tab accessory's content: the slot the ONE Now Playing hosting controller lives in while
+/// collapsed (Apple: CollapsedTabAccessoryViewController). Its window frame is the sourceFrame.
+struct MiniPlayerSlot: UIViewControllerRepresentable {
+    let player: PlaybackCoordinator
+    let skipGate: LNPopupSkipGate
+
+    func makeUIViewController(context: Context) -> MiniPlayerSlotController {
+        let vc = MiniPlayerSlotController()
+        NativeNowPlayingPresenter.shared.installSlot(vc, player: player, skipGate: skipGate)
+        return vc
     }
-    func updateUIView(_ uiView: UIView, context: Context) {
-        NativeNowPlayingPresenter.shared.miniPlayerView = uiView
+    func updateUIViewController(_ vc: MiniPlayerSlotController, context: Context) {}
+}
+
+final class MiniPlayerSlotController: UIViewController {
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let morph = NativeNowPlayingPresenter.shared.morph
+        let h = view.bounds.height
+        if morph.phase == .collapsed, h > 0, morph.miniHeight != h { morph.miniHeight = h }
     }
 }
