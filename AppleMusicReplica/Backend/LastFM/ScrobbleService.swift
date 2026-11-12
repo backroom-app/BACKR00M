@@ -50,6 +50,8 @@ final class ScrobbleService: ObservableObject {
 
     func playbackStarted(track: MediaItem, at date: Date = Date()) {
         active = nil
+        // Create uploads are the owner's own files, not Last.fm plays.
+        guard !track.source.isCreateTrack else { return }
         guard isConfigured,
               !track.title.isEmpty, !track.artistName.isEmpty,
               let duration = track.duration else { return }
