@@ -10,9 +10,12 @@ Date: Nov 8, 2026. Status: plan only, nothing built yet.
   build this means:
   - the bundled `youtubeMusicDirect` module moves out of the binary into a repo;
   - the Home tab's tracker data (ArtistGrid) becomes a repo;
-  - the core features that call Apple's private web API need either the official Apple Music API
-    (developer token, MusicKit) or a repo. Those are search suggestions, album facts and notes, and
-    animated covers.
+  - **everything in the Search tab becomes an importable repo (decided Nov 12 2026).** That covers all
+    the Apple private web API uses (search suggestions, search ranking, artist pages, playlist pages,
+    artist logos, album and artist facts, animated covers) and every catalog source behind Search
+    (Apple/iTunes lookup, Deezer, Audius, Genius bios). The store build with no repos installed searches
+    only the local library. The module contract needs new host calls first: today it supports only
+    `searchTracks`, stream/download URLs and animated artwork.
 - **Private APIs: accepted risk** (owner's call). Note that App Review checks with an automated symbol
   scan, so intent doesn't factor in. If a build is rejected under 2.5.1, the LNPopup obfuscated names and
   `_UIPortalView` are where to look first.
