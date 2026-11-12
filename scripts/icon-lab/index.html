@@ -168,7 +168,7 @@ for (const s of STYLES){ const b = document.createElement("button"); b.textConte
 for (const k of keys) $(k).addEventListener("input", () => draw(true));
 $("live").onclick = () => { live = !live; $("live").textContent = `Live static: ${live ? "on" : "off"}`; $("live").className = live ? "on" : ""; };
 $("export").onclick = () => { const a = document.createElement("a"); a.download = "backroom-half-split-1024.png"; a.href = art.toDataURL("image/png"); a.click(); };
-// Icon Composer layers, bottom to top: glass background, noise half, centre line.
+// Icon Composer layers, bottom to top: glass background, noise button.
 // Transparent PNGs so Icon Composer can put its own glass between and over them.
 $("layers").onclick = async () => {
   const p = P(), layer = paint => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
