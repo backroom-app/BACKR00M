@@ -38,6 +38,7 @@
   <label>Brightness spread <b id="lightV"></b><input id="light" type="range" min="0" max="45" value="20"></label>
   <label>Hue centre (Hue band only) <b id="hueV"></b><input id="hue" type="range" min="0" max="359" value="350"></label>
   <label>Hue spread (Hue band only) <b id="spreadV"></b><input id="spread" type="range" min="0" max="180" value="45"></label>
+  <label>Inset (button margin) <b id="insetV"></b><input id="inset" type="range" min="0" max="160" value="70"></label>
   <label>Lift (3D button) <b id="liftV"></b><input id="lift" type="range" min="0" max="120" value="60"></label>
   <label>Seed <b id="seedV"></b><input id="seed" type="range" min="1" max="999" value="7"></label>
   <div class="row"><button id="live">Live static: off</button><button id="export">Export 1024 PNG</button><button id="layers">Export layers (Icon Composer)</button></div>
@@ -54,7 +55,7 @@
 const S = 1024, $ = id => document.getElementById(id);
 const STYLES = ["RGB static", "Full spectrum", "Hue band"];
 let style = "RGB static", live = false, frame = 0;
-const keys = ["grain","sat","black","light","hue","spread","lift","seed"];
+const keys = ["grain","sat","black","light","hue","spread","inset","lift","seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
@@ -90,31 +91,34 @@ function glass(ctx){
   ctx.fillStyle = sheen; ctx.fillRect(0,0,S,S);
 }
 
-/// The noise half as a raised button: shadow cast onto the glass, the static, then a bevel
-/// (lit top/left, shaded bottom/right) and a faint sheen. `lift` scales all of it.
+/// The noise as a raised rounded button on the left half: cast shadow, static, a bevel
+/// lit from the top left, and a glossy top. `inset` is the margin, `lift` the height.
 function noisePanel(ctx, p){
-  const W = S/2, lift = p.lift, bevel = lift*0.7;
+  const m = p.inset, x = m, y = m, w = S/2 - m*1.5, h = S - m*2, rad = Math.min(w,h)*0.22 + m*0.3;
+  const shape = () => { ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); };
+  const lift = p.lift, k = lift/120;
   if (lift > 0){
-    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.85)"; ctx.shadowBlur = lift*1.1;
-    ctx.shadowOffsetX = lift*0.45; ctx.shadowOffsetY = lift*0.55;
-    ctx.fillStyle = "#000"; ctx.fillRect(0,0,W,S); ctx.restore();
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.9)"; ctx.shadowBlur = lift*1.2;
+    ctx.shadowOffsetX = lift*0.35; ctx.shadowOffsetY = lift*0.6;
+    ctx.fillStyle = "#000"; shape(); ctx.fill(); ctx.restore();
   }
-  ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,S); ctx.clip();
+  ctx.save(); shape(); ctx.clip();
   const r = rng(p.seed + frame*7919), size = Math.max(1,p.grain);
-  for (let y=0;y<S;y+=size) for (let x=0;x<W;x+=size){ ctx.fillStyle = cellColor(r,p); ctx.fillRect(x,y,size,size); }
+  for (let yy=0; yy<S; yy+=size) for (let xx=0; xx<S/2; xx+=size){ ctx.fillStyle = cellColor(r,p); ctx.fillRect(xx,yy,size,size); }
   if (lift > 0){
-    const edge = (x0,y0,x1,y1,color,a) => { const g = ctx.createLinearGradient(x0,y0,x1,y1);
-      g.addColorStop(0,`rgba(${color},${a})`); g.addColorStop(1,`rgba(${color},0)`); ctx.fillStyle = g; };
-    const k = lift/120;
-    edge(0,0,0,bevel,"255,255,255",.75*k); ctx.fillRect(0,0,W,bevel);          // top: lit
-    edge(0,0,bevel,0,"255,255,255",.5*k);  ctx.fillRect(0,0,bevel,S);          // left: lit
-    edge(W,0,W-bevel,0,"0,0,0",.8*k);      ctx.fillRect(W-bevel,0,bevel,S);    // right: shaded
-    edge(0,S,0,S-bevel,"0,0,0",.85*k);     ctx.fillRect(0,S-bevel,W,bevel);    // bottom: shaded
-    const sheen = ctx.createRadialGradient(W*.3,S*.15,0,W*.3,S*.15,S*.6);
-    sheen.addColorStop(0,`rgba(255,255,255,${.22*k})`); sheen.addColorStop(1,"rgba(255,255,255,0)");
-    ctx.fillStyle = sheen; ctx.fillRect(0,0,W,S);
+    // Bevel: a wide stroke on the edge (half of it lands inside the clip), light top-left to dark bottom-right.
+    const bevel = ctx.createLinearGradient(x, y, x+w, y+h);
+    bevel.addColorStop(0, `rgba(255,255,255,${.85*k})`); bevel.addColorStop(.45, "rgba(255,255,255,0)");
+    bevel.addColorStop(.55, "rgba(0,0,0,0)"); bevel.addColorStop(1, `rgba(0,0,0,${.9*k})`);
+    ctx.strokeStyle = bevel; ctx.lineWidth = lift*0.9; ctx.filter = `blur(${lift*0.12}px)`; shape(); ctx.stroke(); ctx.filter = "none";
+    // Gloss on the upper part.
+    const gloss = ctx.createLinearGradient(0, y, 0, y + h*0.45);
+    gloss.addColorStop(0, `rgba(255,255,255,${.35*k})`); gloss.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gloss; ctx.fillRect(x, y, w, h*0.45);
   }
   ctx.restore();
+  // Thin crisp rim so the edge reads at home-screen size.
+  ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${.35*k + .1})`; ctx.lineWidth = 3; shape(); ctx.stroke(); ctx.restore();
 }
 
 function render(ctx, p){
