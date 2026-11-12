@@ -107,9 +107,17 @@ function noisePanel(ctx, p){
   const shape = () => { ctx.beginPath(); ctx.roundRect(x, y, w, h, corners); };
   const lift = p.lift, k = lift/120;
   if (lift > 0){
-    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.9)"; ctx.shadowBlur = lift*1.2;
-    ctx.shadowOffsetX = lift*0.35; ctx.shadowOffsetY = lift*0.6;
-    ctx.fillStyle = "#000"; shape(); ctx.fill(); ctx.restore();
+    // Shadow only (the shape is drawn off-canvas and its shadow shifted back in), then faded
+    // top to bottom: the light is top-left, so it's faint near the top and darkest at the bottom.
+    const sh = document.createElement("canvas"); sh.width = sh.height = S; const sx = sh.getContext("2d");
+    sx.shadowColor = "rgba(0,0,0,.9)"; sx.shadowBlur = lift*1.2;
+    sx.shadowOffsetX = lift*0.35 + S*2; sx.shadowOffsetY = lift*0.6;
+    sx.fillStyle = "#000"; sx.beginPath(); sx.roundRect(x - S*2, y, w, h, corners); sx.fill();
+    sx.globalCompositeOperation = "destination-in";
+    const fade = sx.createLinearGradient(0, 0, 0, S);
+    fade.addColorStop(0, "rgba(0,0,0,.25)"); fade.addColorStop(1, "rgba(0,0,0,1)");
+    sx.fillStyle = fade; sx.fillRect(0, 0, S, S);
+    ctx.drawImage(sh, 0, 0);
   }
   ctx.save(); shape(); ctx.clip();
   ctx.drawImage(balloon(p, Math.round(w), Math.round(h)), x, y);
