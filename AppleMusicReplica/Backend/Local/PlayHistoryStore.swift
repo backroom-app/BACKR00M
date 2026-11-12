@@ -98,6 +98,15 @@ final class PlayHistoryStore: ObservableObject {
         persistSoon()
     }
 
+    /// Drops the entries `isRemoved` matches (a signed-out account's uploads).
+    func removeEntries(where isRemoved: (PlayHistoryEntry) -> Bool) {
+        let count = entries.count
+        entries.removeAll(where: isRemoved)
+        guard entries.count != count else { return }
+        statsRevision += 1
+        persistSoon()
+    }
+
     private static func load() -> [PlayHistoryEntry] {
         guard let data = try? Data(contentsOf: fileURL),
               let entries = try? JSONDecoder().decode([PlayHistoryEntry].self, from: data) else {
