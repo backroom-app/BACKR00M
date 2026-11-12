@@ -606,6 +606,8 @@ struct NowPlayingView: View {
     /// Drag grabber, split out of `body` (solver timeout). Always visible,
     /// including the queue state — hiding it left the queue with no grabber.
     private var dragBarOpacity: CGFloat {
+        // Native morph: LNPopup progress is never driven (stays 0); body's style gate fades it.
+        if nativeMorphActive { return 1 }
         let p = transition.progress
         guard transition.isDismissing else { return max(0, min(1, (p - 0.5) / 0.5)) }
         if transition.interactiveDragActive { return 1 }
