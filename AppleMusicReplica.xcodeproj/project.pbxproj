@@ -73,6 +73,7 @@
 		6CA18F54038E09E2B38D9FF7 /* BackdropBlurMask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33F147F072DAFAD0A309AB6E /* BackdropBlurMask.swift */; };
 		725879F8B8EEA3EEB85A3D3B /* NativeDotsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F45D03C2A294FECC00A72D0 /* NativeDotsMenu.swift */; };
 		72D4B65CBA5A69E4DB5A375C /* AppleSearchRanking.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB729D8601B5959B63377EA4 /* AppleSearchRanking.swift */; };
+		73AD33289CF3E5032DF43851 /* Tour.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53C408719628A8A507817EB9 /* Tour.swift */; };
 		74A52167B88D51437C67D1B9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FCD240335D6E06DD0682DC0 /* Theme.swift */; };
 		76574D1C88F68053F44F56B2 /* AnimatedCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D6ADC082F5983C9EA46F1ED /* AnimatedCover.swift */; };
 		7941FC0A02C7572E5D489B51 /* AppleSearchSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FDE48B65E8F36E8198BFE5C /* AppleSearchSuggestions.swift */; };
@@ -248,6 +249,7 @@
 		4D43F982B797D2A69425EE36 /* ArtistGridKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ArtistGridKit; path = Packages/ArtistGridKit; sourceTree = SOURCE_ROOT; };
 		4DFD9DBFCFD1674F25F6D12B /* CatalogProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogProviders.swift; sourceTree = "<group>"; };
 		4F530CDE6E9F26BFA73E2A0A /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		53C408719628A8A507817EB9 /* Tour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tour.swift; sourceTree = "<group>"; };
 		5495E3A0D289EC8B59E1C1CC /* SystemVolume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemVolume.swift; sourceTree = "<group>"; };
 		56AD3B89ADA3C10EC259311B /* TrackerRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerRulesTests.swift; sourceTree = "<group>"; };
 		5A0745175785F316AA140B03 /* BackdropLUT.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackdropLUT.swift; sourceTree = "<group>"; };
@@ -464,6 +466,7 @@
 				17B1C1EB27CF857EDB50F506 /* Tips.swift */,
 				1DE8587E3225908E2B324033 /* ToolbarChrome.swift */,
 				1FE05A94AC9E58692B300A51 /* TouchLog.swift */,
+				53C408719628A8A507817EB9 /* Tour.swift */,
 				8141A25345A816955434B341 /* TrackInfoPopoverView.swift */,
 				FF3C682BA847F1DCA92B11A5 /* TransitionTapRelay.swift */,
 				0721FE773CDE0A24356CD04F /* Settings */,
@@ -957,6 +960,7 @@
 				A0386F02608BDF301E31068F /* Tips.swift in Sources */,
 				25C1B57892D501B66C4E67D5 /* ToolbarChrome.swift in Sources */,
 				96BD3B1E191366EF58A30807 /* TouchLog.swift in Sources */,
+				73AD33289CF3E5032DF43851 /* Tour.swift in Sources */,
 				ED51ACB53FCBE0783BBE2EA2 /* TrackInfoPopoverView.swift in Sources */,
 				9754981CBA5C2CA0A140CFEF /* TrackerRules.swift in Sources */,
 				0B04F93F9E0EF486830FDAAA /* TransitionTapRelay.swift in Sources */,
