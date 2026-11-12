@@ -38,7 +38,7 @@
   <label>Brightness spread <b id="lightV"></b><input id="light" type="range" min="0" max="45" value="20"></label>
   <label>Hue centre (Hue band only) <b id="hueV"></b><input id="hue" type="range" min="0" max="359" value="350"></label>
   <label>Hue spread (Hue band only) <b id="spreadV"></b><input id="spread" type="range" min="0" max="180" value="45"></label>
-  <label>Inset (button margin) <b id="insetV"></b><input id="inset" type="range" min="0" max="160" value="70"></label>
+  <label>Inset (button margin) <b id="insetV"></b><input id="inset" type="range" min="0" max="160" value="0"></label>
   <label>Lift (3D button) <b id="liftV"></b><input id="lift" type="range" min="0" max="120" value="60"></label>
   <label>Seed <b id="seedV"></b><input id="seed" type="range" min="1" max="999" value="7"></label>
   <div class="row"><button id="live">Live static: off</button><button id="export">Export 1024 PNG</button><button id="layers">Export layers (Icon Composer)</button></div>
@@ -94,8 +94,10 @@ function glass(ctx){
 /// The noise as a raised rounded button on the left half: cast shadow, static, a bevel
 /// lit from the top left, and a glossy top. `inset` is the margin, `lift` the height.
 function noisePanel(ctx, p){
-  const m = p.inset, x = m, y = m, w = S/2 - m*1.5, h = S - m*2, rad = Math.min(w,h)*0.22 + m*0.3;
-  const shape = () => { ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); };
+  const m = p.inset, x = m, y = m, w = S/2 - m*1.5 - (m === 0 ? 24 : 0), h = S - m*2, rad = Math.min(w,h)*0.22 + m*0.3;
+  // Flush (inset 0): the outer corners are left square for the icon mask to round; the inner edge keeps its curve.
+  const corners = m === 0 ? [0, rad*0.6, rad*0.6, 0] : rad;
+  const shape = () => { ctx.beginPath(); ctx.roundRect(x, y, w, h, corners); };
   const lift = p.lift, k = lift/120;
   if (lift > 0){
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.9)"; ctx.shadowBlur = lift*1.2;
@@ -124,8 +126,6 @@ function noisePanel(ctx, p){
 function render(ctx, p){
   glass(ctx);
   noisePanel(ctx, p);
-  ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 10; ctx.shadowColor = "#fff"; ctx.shadowBlur = 24;
-  ctx.beginPath(); ctx.moveTo(S/2,0); ctx.lineTo(S/2,S); ctx.stroke(); ctx.restore();
 }
 
 const art = document.createElement("canvas"); art.width = art.height = S;
@@ -174,9 +174,7 @@ $("layers").onclick = async () => {
   const p = P(), layer = paint => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
   const background = layer(glass);
   const noiseLayer = layer(ctx => noisePanel(ctx, p));
-  const line = layer(ctx => { ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 10; ctx.shadowColor = "#fff"; ctx.shadowBlur = 24;
-    ctx.beginPath(); ctx.moveTo(S/2,0); ctx.lineTo(S/2,S); ctx.stroke(); });
-  for (const [name, c] of [["1-background", background], ["2-noise", noiseLayer], ["3-line", line]]){
+  for (const [name, c] of [["1-background", background], ["2-noise", noiseLayer]]){
     const a = document.createElement("a"); a.download = `backroom-${name}.png`; a.href = c.toDataURL("image/png"); a.click();
     await new Promise(res => setTimeout(res, 300));  // browsers drop rapid back-to-back downloads
   }
