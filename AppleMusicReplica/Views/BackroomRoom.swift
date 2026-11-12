@@ -21,9 +21,10 @@ struct BackroomRoom: View {
                 let push = Float(min(t / 7, 1))
                 let eased = 1 - (1 - push) * (1 - push)
                 let sway = Float(sin(t * 0.14)) * 0.42
-                root.position = [0, -0.95, -3.5 + 0.85 * eased]
-                root.orientation = simd_quatf(angle: sway, axis: [0, 1, 0])
-                    * simd_quatf(angle: 0.16, axis: [1, 0, 0])
+                // Wide enough to keep the vinyl wall and the sign in frame behind the table.
+                root.position = [0, -1.15, -4.4 + 0.9 * eased]
+                root.orientation = simd_quatf(angle: sway * 0.8, axis: [0, 1, 0])
+                    * simd_quatf(angle: 0.1, axis: [1, 0, 0])
             }
         }
         .background(Color(red: 0.03, green: 0.01, blue: 0.015))
@@ -121,7 +122,157 @@ private enum BackroomScene {
             sleeve.orientation = simd_quatf(angle: slot.1, axis: [0, 1, 0])
             root.addChild(sleeve)
         }
+        addDecor(to: root, covers: covers)
         return root
+    }
+
+    // MARK: Decor
+
+    static let leather = UIColor(red: 0.10, green: 0.04, blue: 0.045, alpha: 1)
+    static let amber = UIColor(red: 0.96, green: 0.52, blue: 0.16, alpha: 1)
+    static let neon = UIColor(red: 1.0, green: 0.16, blue: 0.24, alpha: 1)
+
+    private static func pbr(_ color: UIColor, roughness: Float = 0.6) -> PhysicallyBasedMaterial {
+        var m = PhysicallyBasedMaterial()
+        m.baseColor = .init(tint: color)
+        m.roughness = .init(floatLiteral: roughness)
+        return m
+    }
+
+    private static func box(_ w: Float, _ h: Float, _ d: Float, at p: SIMD3<Float>,
+                            _ material: RealityKit.Material, radius: Float = 0) -> ModelEntity {
+        let e = ModelEntity(mesh: .generateBox(width: w, height: h, depth: d, cornerRadius: radius),
+                            materials: [material])
+        e.position = p
+        return e
+    }
+
+    private static func addDecor(to root: Entity, covers: [RealityKit.Material]) {
+        // Rug under the table.
+        let rug = ModelEntity(mesh: .generatePlane(width: 3.0, depth: 2.0),
+                              materials: [pbr(UIColor(red: 0.29, green: 0.04, blue: 0.06, alpha: 1), roughness: 1)])
+        rug.position = [0, 0.003, 0]
+        root.addChild(rug)
+
+        // Couch against the back wall.
+        let hide = pbr(leather, roughness: 0.35)
+        root.addChild(box(2.0, 0.4, 0.8, at: [0, 0.2, -1.95], hide, radius: 0.05))
+        root.addChild(box(2.0, 0.55, 0.2, at: [0, 0.62, -2.28], hide, radius: 0.05))
+        for x in [-1.0, 1.0] as [Float] { root.addChild(box(0.2, 0.55, 0.8, at: [x, 0.45, -1.95], hide, radius: 0.05)) }
+
+        // Neon sign above the couch.
+        if let sign = neonSign("BACKROOM") {
+            sign.position = [0, 2.3, -2.36]
+            root.addChild(sign)
+        }
+        let glow = PointLight()
+        glow.light = PointLightComponent(color: neon, intensity: 2200, attenuationRadius: 3)
+        glow.position = [0, 2.2, -1.9]
+        root.addChild(glow)
+        let wash = PointLight()
+        wash.light = PointLightComponent(color: lamp, intensity: 1400, attenuationRadius: 4)
+        wash.position = [0, 1.4, -1.2]
+        root.addChild(wash)
+
+        // Vinyl wall: two 3x2 blocks either side of the sign, sleeves and bare records alternating.
+        var slot = 0
+        for side in [-1, 1] as [Float] {
+            for row in 0..<2 {
+                for column in 0..<3 {
+                    let x = side * (0.95 + Float(column) * 0.42)
+                    let y = 1.55 + Float(row) * 0.45
+                    let piece = slot.isMultiple(of: 2)
+                        ? wallSleeve(material: covers[(slot / 2) % covers.count])
+                        : record(label: slot % 4 == 1 ? lamp : amber)
+                    piece.position = [x, y, -2.37]
+                    root.addChild(piece)
+                    slot += 1
+                }
+            }
+        }
+
+        // Tall speakers either side of the table.
+        let cabinet = pbr(UIColor(white: 0.04, alpha: 1), roughness: 0.5)
+        let cone = pbr(UIColor(white: 0.13, alpha: 1), roughness: 0.7)
+        for x in [-1.55, 1.55] as [Float] {
+            let speaker = box(0.36, 1.05, 0.36, at: [x, 0.525, -1.2], cabinet, radius: 0.01)
+            for (y, r) in [(0.28, 0.12), (-0.05, 0.12), (-0.33, 0.06)] as [(Float, Float)] {
+                let driver = ModelEntity(mesh: .generateCylinder(height: 0.02, radius: r), materials: [cone])
+                driver.orientation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
+                driver.position = [0, y, 0.18]
+                speaker.addChild(driver)
+            }
+            root.addChild(speaker)
+        }
+
+        // Record shelf on the left wall, packed with spines.
+        let wood = pbr(UIColor(red: 0.12, green: 0.06, blue: 0.05, alpha: 1), roughness: 0.7)
+        let shelf = box(0.36, 1.0, 1.3, at: [-2.4, 0.5, -0.5], wood)
+        root.addChild(shelf)
+        let spineColors: [UIColor] = [lamp, paper, wall, amber, UIColor(white: 0.08, alpha: 1), leather]
+        var rng = SeededGenerator(seed: 7)
+        for level in 0..<2 {
+            for i in 0..<34 {
+                let color = spineColors[Int(rng.next() % UInt64(spineColors.count))]
+                let spine = box(0.3, 0.31, 0.012, at: [0.02, -0.25 + Float(level) * 0.45, -0.6 + Float(i) * 0.036],
+                                pbr(color, roughness: 0.8))
+                shelf.addChild(spine)
+            }
+        }
+
+        // Turntable on a low cabinet to the right.
+        let console = box(0.7, 0.62, 0.5, at: [2.1, 0.31, -0.3], wood, radius: 0.01)
+        let deck = box(0.46, 0.06, 0.36, at: [0, 0.34, 0], cabinet, radius: 0.01)
+        console.addChild(deck)
+        let platter = ModelEntity(mesh: .generateCylinder(height: 0.01, radius: 0.15),
+                                  materials: [pbr(UIColor(white: 0.03, alpha: 1), roughness: 0.25)])
+        platter.position = [-0.05, 0.04, 0]
+        deck.addChild(platter)
+        let label = ModelEntity(mesh: .generateCylinder(height: 0.012, radius: 0.05), materials: [UnlitMaterial(color: lamp)])
+        platter.addChild(label)
+        let arm = box(0.012, 0.012, 0.22, at: [0.17, 0.05, 0.02], pbr(UIColor(white: 0.7, alpha: 1), roughness: 0.2))
+        arm.orientation = simd_quatf(angle: 0.35, axis: [0, 1, 0])
+        deck.addChild(arm)
+        root.addChild(console)
+    }
+
+    /// A glossy black record facing the room, with a coloured label.
+    private static func record(label color: UIColor) -> Entity {
+        let disc = ModelEntity(mesh: .generateCylinder(height: 0.006, radius: 0.17),
+                               materials: [pbr(UIColor(white: 0.02, alpha: 1), roughness: 0.22)])
+        disc.orientation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
+        let center = ModelEntity(mesh: .generateCylinder(height: 0.008, radius: 0.055),
+                                 materials: [UnlitMaterial(color: color)])
+        disc.addChild(center)
+        return disc
+    }
+
+    /// A sleeve hung on the wall with its record sliding out of the right side.
+    private static func wallSleeve(material: RealityKit.Material) -> Entity {
+        let holder = Entity()
+        let disc = record(label: lamp)
+        disc.position = [0.1, 0, -0.006]
+        holder.addChild(disc)
+        let back = ModelEntity(mesh: .generateBox(width: 0.34, height: 0.34, depth: 0.006),
+                               materials: [UnlitMaterial(color: .black)])
+        holder.addChild(back)
+        let art = ModelEntity(mesh: .generatePlane(width: 0.34, height: 0.34), materials: [material])
+        art.position = [0, 0, 0.0035]
+        holder.addChild(art)
+        return holder
+    }
+
+    /// Glowing extruded text, centred on its origin.
+    private static func neonSign(_ text: String) -> Entity? {
+        let mesh = MeshResource.generateText(text, extrusionDepth: 0.02,
+                                             font: .systemFont(ofSize: 0.2, weight: .heavy),
+                                             containerFrame: .zero, alignment: .center, lineBreakMode: .byClipping)
+        let sign = ModelEntity(mesh: mesh, materials: [UnlitMaterial(color: neon)])
+        let bounds = sign.visualBounds(relativeTo: nil)
+        sign.position = -bounds.center
+        let holder = Entity()
+        holder.addChild(sign)
+        return holder
     }
 
     private static func plane(width: Float, depth: Float, color: UIColor, roughness: Float) -> ModelEntity {
