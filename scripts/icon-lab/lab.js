@@ -99,17 +99,15 @@ function glass(ctx){
 function shadow(ctx, p){
   if (!p.lift) return;
   const reach = p.lift * (0.6 + p.bulge/100);   // a puffier balloon throws a longer shadow
-  const layer = (blur, dx, dy, alpha, fadeTop) => {
+  // The panel's silhouette, blurred and shifted (canvas shadowBlur on an off-canvas shape gets culled).
+  const layer = (blur, dx, dy, alpha) => {
     const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
-    x.shadowColor = `rgba(0,0,0,${alpha})`; x.shadowBlur = blur; x.shadowOffsetX = dx + S*2; x.shadowOffsetY = dy;
-    x.translate(-S*2, 0); panelPath(x); x.fill(); x.setTransform(1, 0, 0, 1, 0, 0);
-    x.globalCompositeOperation = "destination-in";
-    const fade = x.createLinearGradient(0, 0, 0, S); fade.addColorStop(0, `rgba(0,0,0,${fadeTop})`); fade.addColorStop(1, "#000");
-    x.fillStyle = fade; x.fillRect(0, 0, S, S);
-    ctx.drawImage(c, 0, 0);
+    x.fillStyle = `rgba(0,0,0,${alpha})`; panelPath(x); x.fill();
+    ctx.save(); ctx.filter = `blur(${blur/2}px)`; ctx.drawImage(c, dx, dy); ctx.restore();
   };
-  layer(reach*1.4, reach*0.45, reach*0.7, .85, .2);   // cast
-  layer(reach*0.18, reach*0.06, reach*0.08, .95, .6); // contact
+  // Straight: offset sideways only, so the shadow runs parallel to the inner edge, even top to bottom.
+  layer(reach*1.1, reach*0.5, 0, .6);   // cast: soft, clearly there
+  layer(reach*0.3, reach*0.1, 0, .5);   // contact: soft line where it meets the glass
 }
 
 /// The noise layer on its own (transparent around it): shadow, balloon, thin rim.
