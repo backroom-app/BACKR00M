@@ -8,23 +8,21 @@ import UIKit
 /// drifts in a slow, low arc; a film-grain layer sits on top.
 struct BackroomRoom: View {
     var animated: Bool
+    /// When the fly-through began; moving it back by `introDuration` skips to the end.
+    var start: Date
 
     var body: some View {
         TimelineView(.animation(paused: !animated)) { context in
-            let t = animated ? context.date.timeIntervalSince(BackroomRoom.start) : 4
+            let t = animated ? context.date.timeIntervalSince(start) : Self.introDuration
             RealityView { content in
                 content.camera = .virtual
                 content.add(await BackroomScene.make())
             } update: { content in
                 guard let root = content.entities.first else { return }
-                // Push in over the first 7 s, then hold; sway ±24° around the table.
-                let push = Float(min(t / 7, 1))
-                let eased = 1 - (1 - push) * (1 - push)
-                let sway = Float(sin(t * 0.14)) * 0.42
-                // Wide enough to keep the vinyl wall and the sign in frame behind the table.
-                root.position = [0, -1.15, -4.4 + 0.9 * eased]
-                root.orientation = simd_quatf(angle: sway * 0.8, axis: [0, 1, 0])
-                    * simd_quatf(angle: 0.1, axis: [1, 0, 0])
+                let (eye, target) = Self.camera(at: t)
+                // The view's camera sits at the origin looking down -Z, so the room
+                // is moved by the inverse of where the camera should be.
+                root.transform = Transform(matrix: Self.lookAt(eye: eye, target: target).inverse)
             }
         }
         .background(Color(red: 0.03, green: 0.01, blue: 0.015))
@@ -32,7 +30,54 @@ struct BackroomRoom: View {
         .accessibilityHidden(true)
     }
 
-    private static let start = Date()
+    // MARK: Fly-through
+
+    private struct Shot { var eye: SIMD3<Float>; var target: SIMD3<Float> }
+
+    /// Establishing wide, then the sign, the vinyl wall, the cash, the covers,
+    /// the turntable and the shelf, ending back on the wide shot.
+    private static let shots: [Shot] = [
+        Shot(eye: [0, 1.7, 3.6], target: [0, 1.1, -1.0]),
+        Shot(eye: [0.25, 2.15, -0.7], target: [0, 2.3, -2.36]),
+        Shot(eye: [-0.8, 1.8, -1.1], target: [-1.4, 1.75, -2.37]),
+        Shot(eye: [0.55, 1.05, 0.75], target: [0.05, 0.8, 0]),
+        Shot(eye: [-0.15, 0.97, 1.35], target: [-0.2, 0.9, 0.41]),
+        Shot(eye: [1.45, 1.15, 0.45], target: [2.1, 0.68, -0.3]),
+        Shot(eye: [-1.35, 1.05, 0.5], target: [-2.3, 0.62, -0.5]),
+        Shot(eye: [0, 1.4, 3.1], target: [0, 0.95, -0.5]),
+    ]
+    /// Each shot holds, then the camera travels to the next one.
+    private static let hold = 0.9, travel = 1.9
+    static var introDuration: Double { (hold + travel) * Double(shots.count - 1) }
+
+    private static func camera(at t: Double) -> (SIMD3<Float>, SIMD3<Float>) {
+        let drift = SIMD3<Float>(Float(sin(t * 0.7)) * 0.025, Float(cos(t * 0.5)) * 0.018, 0)
+        guard t < introDuration else {
+            // After the tour: a slow orbit around the table from the wide shot.
+            let last = shots[shots.count - 1]
+            let angle = Float(sin((t - introDuration) * 0.14)) * 0.33
+            let offset = last.eye - last.target
+            let turned = SIMD3<Float>(offset.x * cos(angle) + offset.z * sin(angle), offset.y,
+                                      -offset.x * sin(angle) + offset.z * cos(angle))
+            return (last.target + turned, last.target)
+        }
+        let segment = hold + travel
+        let index = min(Int(t / segment), shots.count - 2)
+        let local = t - Double(index) * segment
+        let progress = Float(max(0, min((local - hold) / travel, 1)))
+        let eased = progress * progress * (3 - 2 * progress)
+        let a = shots[index], b = shots[index + 1]
+        return (simd_mix(a.eye, b.eye, SIMD3(repeating: eased)) + drift,
+                simd_mix(a.target, b.target, SIMD3(repeating: eased)))
+    }
+
+    /// Camera-to-world matrix for a camera at `eye` looking at `target` (-Z forward, +Y up).
+    private static func lookAt(eye: SIMD3<Float>, target: SIMD3<Float>) -> simd_float4x4 {
+        let z = simd_normalize(eye - target)
+        let x = simd_normalize(simd_cross([0, 1, 0], z))
+        let y = simd_cross(z, x)
+        return simd_float4x4(columns: (SIMD4(x, 0), SIMD4(y, 0), SIMD4(z, 0), SIMD4(eye, 1)))
+    }
 }
 
 // MARK: - Scene
