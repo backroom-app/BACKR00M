@@ -39,6 +39,7 @@
   <label>Hue centre (Hue band only) <b id="hueV"></b><input id="hue" type="range" min="0" max="359" value="350"></label>
   <label>Hue spread (Hue band only) <b id="spreadV"></b><input id="spread" type="range" min="0" max="180" value="45"></label>
   <label>Inset (button margin) <b id="insetV"></b><input id="inset" type="range" min="0" max="160" value="0"></label>
+  <label>Bulge (balloon warp) <b id="bulgeV"></b><input id="bulge" type="range" min="0" max="100" value="70"></label>
   <label>Lift (3D button) <b id="liftV"></b><input id="lift" type="range" min="0" max="120" value="60"></label>
   <label>Seed <b id="seedV"></b><input id="seed" type="range" min="1" max="999" value="7"></label>
   <div class="row"><button id="live">Live static: off</button><button id="export">Export 1024 PNG</button><button id="layers">Export layers (Icon Composer)</button></div>
@@ -55,7 +56,7 @@
 const S = 1024, $ = id => document.getElementById(id);
 const STYLES = ["RGB static", "Full spectrum", "Hue band"];
 let style = "RGB static", live = false, frame = 0;
-const keys = ["grain","sat","black","light","hue","spread","inset","lift","seed"];
+const keys = ["grain","sat","black","light","hue","spread","inset","bulge","lift","seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
@@ -69,17 +70,23 @@ function squircle(ctx, size){
   ctx.closePath();
 }
 
-function cellColor(r, p){
-  if (r()*100 < p.black) return "#000";
+function hsl2rgb(h, sat, l){
+  sat /= 100; l /= 100; const k = n => (n + h/30) % 12, a = sat * Math.min(l, 1 - l);
+  const f = n => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)));
+  return [f(0), f(8), f(4)];
+}
+
+function cellRGB(r, p){
+  if (r()*100 < p.black) return [0,0,0];
   if (style === "RGB static") {
     // Channels slammed to 0 or 255, then pulled toward grey by the saturation slider.
     const ch = () => r() < .5 ? 0 : 255, mix = p.sat/100;
     const [a,b,c] = [ch(), ch(), ch()], g = (a+b+c)/3;
-    return `rgb(${g+(a-g)*mix},${g+(b-g)*mix},${g+(c-g)*mix})`;
+    return [g+(a-g)*mix, g+(b-g)*mix, g+(c-g)*mix];
   }
   const spread = style === "Full spectrum" ? 180 : p.spread;
-  const h = (p.hue + (r()*2-1)*spread + 360) % 360, l = 50 + (r()*2-1)*p.light;
-  return `hsl(${h},${p.sat}%,${l}%)`;
+  const h = (p.hue + (r()*2-1)*spread + 360) % 360, l = Math.max(0, Math.min(100, 50 + (r()*2-1)*p.light));
+  return hsl2rgb(h, p.sat, l);
 }
 
 /// The dark Big Sur-style glass: a top-to-bottom gradient with a soft highlight from the top left.
@@ -105,22 +112,51 @@ function noisePanel(ctx, p){
     ctx.fillStyle = "#000"; shape(); ctx.fill(); ctx.restore();
   }
   ctx.save(); shape(); ctx.clip();
-  const r = rng(p.seed + frame*7919), size = Math.max(1,p.grain);
-  for (let yy=0; yy<S; yy+=size) for (let xx=0; xx<S/2; xx+=size){ ctx.fillStyle = cellColor(r,p); ctx.fillRect(xx,yy,size,size); }
-  if (lift > 0){
-    // Bevel: a wide stroke on the edge (half of it lands inside the clip), light top-left to dark bottom-right.
-    const bevel = ctx.createLinearGradient(x, y, x+w, y+h);
-    bevel.addColorStop(0, `rgba(255,255,255,${.85*k})`); bevel.addColorStop(.45, "rgba(255,255,255,0)");
-    bevel.addColorStop(.55, "rgba(0,0,0,0)"); bevel.addColorStop(1, `rgba(0,0,0,${.9*k})`);
-    ctx.strokeStyle = bevel; ctx.lineWidth = lift*0.9; ctx.filter = `blur(${lift*0.12}px)`; shape(); ctx.stroke(); ctx.filter = "none";
-    // Gloss on the upper part.
-    const gloss = ctx.createLinearGradient(0, y, 0, y + h*0.45);
-    gloss.addColorStop(0, `rgba(255,255,255,${.35*k})`); gloss.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = gloss; ctx.fillRect(x, y, w, h*0.45);
-  }
+  ctx.drawImage(balloon(p, Math.round(w), Math.round(h)), x, y);
   ctx.restore();
   // Thin crisp rim so the edge reads at home-screen size.
   ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${.35*k + .1})`; ctx.lineWidth = 3; shape(); ctx.stroke(); ctx.restore();
+}
+
+/// Static printed on an inflated pillow, w x h pixels. Each axis curves like q-superellipse
+/// (flat middle, steep edges); the texture is squeezed where the surface turns away (asin
+/// of the screen position) and the surface is lit from the top left with one highlight.
+function balloon(p, w, h){
+  const b = p.bulge/100, size = Math.max(1, p.grain);
+  const cols = Math.ceil(w/size) + 1, rows = Math.ceil(h/size) + 1, r = rng(p.seed + frame*7919);
+  const cells = new Array(cols*rows); for (let i=0;i<cells.length;i++) cells[i] = cellRGB(r, p);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d"), img = ctx.createImageData(w, h), d = img.data;
+  const q = 4, prof = t => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), q)), 0.5);
+  const warp = t => (1 - b) * t + b * Math.asin(Math.max(-1, Math.min(1, t))) * 2 / Math.PI;
+  const L = [-0.45, -0.6, 0.66], Ln = Math.hypot(...L); L[0] /= Ln; L[1] /= Ln; L[2] /= Ln;
+  const H = [L[0], L[1], L[2] + 1], Hn = Math.hypot(...H); H[0] /= Hn; H[1] /= Hn; H[2] /= Hn;
+  const flat = 0.35 + 0.75 * L[2], depth = 1.6 * b, e = 0.004;
+  // Per-axis tables: texture coordinate, height and slope along each axis.
+  const axis = n => { const tx = new Float32Array(n), z = new Float32Array(n), dz = new Float32Array(n);
+    for (let i=0;i<n;i++){ const t = (i + .5)/n*2 - 1; tx[i] = (warp(t) + 1)/2;
+      z[i] = prof(t); dz[i] = (prof(Math.min(1, t+e)) - prof(Math.max(-1, t-e)))/(2*e); }
+    return { tx, z, dz }; };
+  const U = axis(w), V = axis(h);
+  for (let py=0; py<h; py++){
+    const row = Math.min(rows-1, Math.floor(V.tx[py]*h/size));
+    for (let px=0; px<w; px++){
+      const col = Math.min(cols-1, Math.floor(U.tx[px]*w/size)), rgb = cells[row*cols + col];
+      // Height z = zu*zv, so its slopes are dzu*zv and zu*dzv.
+      let nx = -U.dz[px]*V.z[py]*depth, ny = -U.z[px]*V.dz[py]*depth, nz = 1;
+      const nn = Math.hypot(nx, ny, nz); nx /= nn; ny /= nn; nz /= nn;
+      const diff = Math.max(0, nx*L[0] + ny*L[1] + nz*L[2]);
+      const shade = (0.35 + 0.75*diff) / flat;
+      const spec = Math.pow(Math.max(0, nx*H[0] + ny*H[1] + nz*H[2]), 40) * 0.8 * b;
+      const o = (py*w + px)*4;
+      d[o]   = Math.min(255, rgb[0]*shade + 255*spec);
+      d[o+1] = Math.min(255, rgb[1]*shade + 255*spec);
+      d[o+2] = Math.min(255, rgb[2]*shade + 255*spec);
+      d[o+3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
 }
 
 function render(ctx, p){
