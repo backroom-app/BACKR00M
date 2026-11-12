@@ -264,7 +264,7 @@ final class CreateService: ObservableObject {
 
     func mediaItem(_ track: Track, dropTitle: String) -> MediaItem {
         MediaItem(id: "create.\(track.id)", title: track.title,
-                  artistName: track.artist_text ?? session?.email ?? "Me",
+                  artistName: track.artist_text ?? "Me",
                   albumTitle: dropTitle, albumArtistName: nil,
                   duration: track.duration_s, artworkURL: nil,
                   source: .createTrack(trackID: track.id))
