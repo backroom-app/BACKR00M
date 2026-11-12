@@ -24,6 +24,15 @@ struct OnboardingView: View {
             OnboardingBackdrop(animated: !reduceMotion)
                 .ignoresSafeArea()
 
+            // Page one opens on the 3D room; the other pages keep the mesh.
+            BackroomRoom(animated: !reduceMotion && page == 0)
+                .overlay {
+                    LinearGradient(colors: [.clear, .black.opacity(0.85)],
+                                   startPoint: .center, endPoint: .bottom)
+                }
+                .ignoresSafeArea()
+                .opacity(page == 0 ? 1 : 0)
+
             TabView(selection: $page) {
                 HeroPage(visible: page == 0, animated: !reduceMotion).tag(0)
                 ListeningPage(visible: page == 1).tag(1)
@@ -128,77 +137,27 @@ private struct HeroPage: View {
     @State private var shown = false
 
     var body: some View {
-        VStack(spacing: 36) {
+        VStack(spacing: 10) {
             Spacer()
-            GlassRecord(spinning: animated)
-                .frame(width: 250, height: 250)
-                .scaleEffect(shown ? 1 : 0.86)
-                .opacity(shown ? 1 : 0)
-            VStack(spacing: 10) {
-                Text("Backroom")
-                    .font(.system(size: 52, weight: .bold, design: .default))
-                    .tracking(-1)
-                Text("Your music, every version.")
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-            }
-            .multilineTextAlignment(.center)
-            .offset(y: shown ? 0 : 14)
-            .opacity(shown ? 1 : 0)
-            Spacer()
-            Spacer()
+            Text("Backroom")
+                .font(.system(size: 52, weight: .bold))
+                .tracking(-1)
+            Text("Your music, every version.")
+                .font(.title3)
+                .foregroundStyle(.secondary)
+            Spacer().frame(height: 170)
         }
+        .multilineTextAlignment(.center)
+        .offset(y: shown ? 0 : 14)
+        .opacity(shown ? 1 : 0)
         .padding(.horizontal, 32)
         .onAppear { reveal() }
         .onChange(of: visible) { _, now in if now { reveal() } }
     }
 
     private func reveal() {
-        withAnimation(.spring(duration: 0.9, bounce: 0.25)) { shown = true }
-    }
-}
-
-/// A slowly turning record made of glass: grooves, a warm label, a waveform.
-private struct GlassRecord: View {
-    var spinning: Bool
-
-    var body: some View {
-        TimelineView(.animation(paused: !spinning)) { context in
-            let angle = spinning ? context.date.timeIntervalSinceReferenceDate * 9 : 0
-            ZStack {
-                Color.clear
-                    .glassEffect(.regular.tint(OnboardingPalette.oxblood.opacity(0.25)), in: .circle)
-                ForEach(0..<7) { ring in
-                    Circle()
-                        .strokeBorder(.white.opacity(0.06 + Double(ring % 2) * 0.04), lineWidth: 1)
-                        .padding(CGFloat(18 + ring * 11))
-                }
-                // A highlight that sweeps as the record turns.
-                Circle()
-                    .trim(from: 0.0, to: 0.18)
-                    .stroke(
-                        LinearGradient(colors: [.white.opacity(0), .white.opacity(0.35)],
-                                       startPoint: .leading, endPoint: .trailing),
-                        style: StrokeStyle(lineWidth: 46, lineCap: .round)
-                    )
-                    .padding(48)
-                    .blur(radius: 6)
-                    .rotationEffect(.degrees(angle))
-                Circle()
-                    .fill(
-                        RadialGradient(colors: [OnboardingPalette.amber, OnboardingPalette.ember],
-                                       center: .center, startRadius: 4, endRadius: 52)
-                    )
-                    .frame(width: 92, height: 92)
-                    .overlay {
-                        Image(systemName: "waveform")
-                            .font(.system(size: 34, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.92))
-                    }
-                    .shadow(color: OnboardingPalette.amber.opacity(0.55), radius: 24)
-            }
-        }
-        .accessibilityHidden(true)
+        // Let the camera start its push-in before the title lands.
+        withAnimation(.spring(duration: 1.0, bounce: 0.2).delay(animated ? 1.2 : 0)) { shown = true }
     }
 }
 
