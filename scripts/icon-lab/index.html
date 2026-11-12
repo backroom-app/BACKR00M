@@ -120,7 +120,7 @@ function noisePanel(ctx, p){
     ctx.drawImage(sh, 0, 0);
   }
   ctx.save(); shape(); ctx.clip();
-  ctx.drawImage(balloon(p, Math.round(w), Math.round(h)), x, y);
+  ctx.drawImage(balloon(p, Math.round(w), Math.round(h), m === 0, m === 0 ? rad*0.6 : rad), x, y);
   ctx.restore();
   // Thin crisp rim so the edge reads at home-screen size.
   ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${.35*k + .1})`; ctx.lineWidth = 3; shape(); ctx.stroke(); ctx.restore();
@@ -131,18 +131,29 @@ function noisePanel(ctx, p){
 /// one-to-one (cells stay exact grain-size squares) and only curving areas squeeze and bend.
 /// Height depends on both axes, so the squeeze differs per row and column and the grid curves.
 /// Lit from the top left with one highlight.
-function balloon(p, w, h){
+function balloon(p, w, h, flush, radius){
   const b = p.bulge/100, size = Math.max(1, p.grain), seed = p.seed + frame*7919;
-  const q = 4, prof = t => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), q)), 0.5);
-  const dprof = t => { const e = 0.004; return (prof(Math.min(1, t+e)) - prof(Math.max(-1, t-e)))/(2*e); };
-  // Per-axis height and slope (per pixel, in pixels), clamped where the edge goes vertical.
-  const heightPx = b * Math.min(w, h) * 0.45, MAXS = 30;
-  const axis = n => { const z = new Float32Array(n), dz = new Float32Array(n);
-    for (let i=0;i<n;i++){ const t = (i + .5)/n*2 - 1; z[i] = prof(t); dz[i] = dprof(t) * (2/n) * heightPx; }
-    return { z, dz }; };
-  const U = axis(w), V = axis(h);
-  const slopeU = (px, py) => Math.max(-MAXS, Math.min(MAXS, U.dz[px]*V.z[py]));
-  const slopeV = (px, py) => Math.max(-MAXS, Math.min(MAXS, U.z[px]*V.dz[py]));
+  // Height falls off only near the panel's free edges. Flush: the outer edges are the icon's own
+  // edge, so only the inner edge and its two rounded corners curve; the squircle corners stay flat.
+  const R = Math.max(1, radius);
+  const edgeDistance = (x, y) => {
+    if (flush){
+      if (x > w - R && y < R) return Math.max(0, R - Math.hypot(x - (w - R), y - R));
+      if (x > w - R && y > h - R) return Math.max(0, R - Math.hypot(x - (w - R), y - (h - R)));
+      return Math.max(0, w - x);
+    }
+    // Floating button: inside distance to a rounded rect, all sides.
+    const qx = Math.abs(x - w/2) - (w/2 - R), qy = Math.abs(y - h/2) - (h/2 - R);
+    return Math.max(0, R - (Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0)));
+  };
+  const falloff = Math.max(40, Math.min(w, h) * 0.5), heightPx = b * Math.min(w, h) * 0.45, MAXS = 30;
+  const prof = t => Math.pow(Math.max(0, 1 - Math.pow(t, 4)), 0.5);   // t: 0 flat .. 1 at the edge
+  const z = new Float32Array(w*h);
+  for (let py=0; py<h; py++) for (let px=0; px<w; px++)
+    z[py*w+px] = heightPx * prof(1 - Math.min(1, edgeDistance(px + .5, py + .5) / falloff));
+  const at = (px, py) => z[Math.max(0, Math.min(h-1, py))*w + Math.max(0, Math.min(w-1, px))];
+  const slopeU = (px, py) => Math.max(-MAXS, Math.min(MAXS, (at(px+1, py) - at(px-1, py)) / 2));
+  const slopeV = (px, py) => Math.max(-MAXS, Math.min(MAXS, (at(px, py+1) - at(px, py-1)) / 2));
   // Arc length from the centre, per row (texU) and per column (texV).
   const texU = new Float32Array(w*h), texV = new Float32Array(w*h), cx = Math.floor(w/2), cy = Math.floor(h/2);
   for (let py=0; py<h; py++){
