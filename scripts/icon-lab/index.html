@@ -41,7 +41,7 @@
   <label>Border width <b id="borderV"></b><input id="border" type="range" min="0" max="160" value="70"></label>
   <label>Border blur <b id="blurV"></b><input id="blur" type="range" min="0" max="120" value="45"></label>
   <label>Seed <b id="seedV"></b><input id="seed" type="range" min="1" max="999" value="7"></label>
-  <div class="row"><button id="live">Live static: off</button><button id="export">Export 1024 PNG</button></div>
+  <div class="row"><button id="live">Live static: off</button><button id="export">Export 1024 PNG</button><button id="layers">Export layers (Icon Composer)</button></div>
 </aside>
 <main>
   <canvas id="big" width="1024" height="1024"></canvas>
@@ -134,6 +134,24 @@ for (const s of STYLES){ const b = document.createElement("button"); b.textConte
 for (const k of keys) $(k).addEventListener("input", () => draw(true));
 $("live").onclick = () => { live = !live; $("live").textContent = `Live static: ${live ? "on" : "off"}`; $("live").className = live ? "on" : ""; };
 $("export").onclick = () => { const a = document.createElement("a"); a.download = "backroom-half-split-1024.png"; a.href = art.toDataURL("image/png"); a.click(); };
+// Icon Composer layers, bottom to top: glass background, noise half, centre line.
+// Transparent PNGs so Icon Composer can put its own glass between and over them.
+$("layers").onclick = async () => {
+  const p = P(), layer = paint => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
+  const background = layer(ctx => { const g = ctx.createLinearGradient(0,0,0,S); g.addColorStop(0,"#202026"); g.addColorStop(1,"#060608"); ctx.fillStyle = g; ctx.fillRect(0,0,S,S); });
+  const noiseLayer = layer(ctx => {
+    const r = rng(p.seed + frame*7919), size = Math.max(1,p.grain);
+    ctx.beginPath(); ctx.rect(0,0,S/2,S); ctx.clip();
+    for (let y=0;y<S;y+=size) for (let x=0;x<S/2;x+=size){ ctx.fillStyle = cellColor(r,p); ctx.fillRect(x,y,size,size); }
+    if (p.border > 0){ ctx.filter = `blur(${p.blur}px)`; ctx.strokeStyle = "#000"; ctx.lineWidth = p.border*2; ctx.strokeRect(0,0,S/2,S); }
+  });
+  const line = layer(ctx => { ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 10; ctx.shadowColor = "#fff"; ctx.shadowBlur = 24;
+    ctx.beginPath(); ctx.moveTo(S/2,0); ctx.lineTo(S/2,S); ctx.stroke(); });
+  for (const [name, c] of [["1-background", background], ["2-noise", noiseLayer], ["3-line", line]]){
+    const a = document.createElement("a"); a.download = `backroom-${name}.png`; a.href = c.toDataURL("image/png"); a.click();
+    await new Promise(res => setTimeout(res, 300));  // browsers drop rapid back-to-back downloads
+  }
+};
 draw(true); requestAnimationFrame(tick);
 </script>
 </body>
