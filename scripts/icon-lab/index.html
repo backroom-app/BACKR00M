@@ -136,20 +136,26 @@ function balloon(p, w, h){
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const ctx = c.getContext("2d"), img = ctx.createImageData(w, h), d = img.data;
   const q = 4, prof = t => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), q)), 0.5);
-  const warp = t => (1 - b) * t + b * Math.asin(Math.max(-1, Math.min(1, t))) * 2 / Math.PI;
+  // Texture follows the surface: the angle from the centre line through the point, against the
+  // local height. Height depends on both axes, so rows and columns bend instead of staying straight.
+  const lift0 = 0.25, edgeAngle = Math.atan2(1, lift0);
+  const wrap = (t, z) => (1 - b) * t + b * Math.atan2(t, lift0 + z) / edgeAngle;
   const L = [-0.45, -0.6, 0.66], Ln = Math.hypot(...L); L[0] /= Ln; L[1] /= Ln; L[2] /= Ln;
   const H = [L[0], L[1], L[2] + 1], Hn = Math.hypot(...H); H[0] /= Hn; H[1] /= Hn; H[2] /= Hn;
   const flat = 0.35 + 0.75 * L[2], depth = 1.6 * b, e = 0.004;
   // Per-axis tables: texture coordinate, height and slope along each axis.
   const axis = n => { const tx = new Float32Array(n), z = new Float32Array(n), dz = new Float32Array(n);
-    for (let i=0;i<n;i++){ const t = (i + .5)/n*2 - 1; tx[i] = (warp(t) + 1)/2;
+    for (let i=0;i<n;i++){ const t = (i + .5)/n*2 - 1; tx[i] = t;
       z[i] = prof(t); dz[i] = (prof(Math.min(1, t+e)) - prof(Math.max(-1, t-e)))/(2*e); }
     return { tx, z, dz }; };
   const U = axis(w), V = axis(h);
   for (let py=0; py<h; py++){
-    const row = Math.min(rows-1, Math.floor(V.tx[py]*h/size));
     for (let px=0; px<w; px++){
-      const col = Math.min(cols-1, Math.floor(U.tx[px]*w/size)), rgb = cells[row*cols + col];
+      const z = U.z[px]*V.z[py];
+      const tu = (wrap(U.tx[px], z) + 1)/2, tv = (wrap(V.tx[py], z) + 1)/2;
+      const col = Math.max(0, Math.min(cols-1, Math.floor(tu*w/size)));
+      const row = Math.max(0, Math.min(rows-1, Math.floor(tv*h/size)));
+      const rgb = cells[row*cols + col];
       // Height z = zu*zv, so its slopes are dzu*zv and zu*dzv.
       let nx = -U.dz[px]*V.z[py]*depth, ny = -U.z[px]*V.dz[py]*depth, nz = 1;
       const nn = Math.hypot(nx, ny, nz); nx /= nn; ny /= nn; nz /= nn;
