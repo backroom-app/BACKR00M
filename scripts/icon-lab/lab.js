@@ -58,9 +58,8 @@ function balloon(p){
   const cells = new Map();
   const cell = (c, r) => { const key = c*100003 + r; let v = cells.get(key);
     if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ p.seed), p); cells.set(key, v); } return v; };
-  // Low ambient so the sides turned away from the top-left light fall off into shadow.
-  const AMB = 0.15, DIF = 1.0;
-  const L = norm([-0.45, -0.6, 0.66]), H = norm([L[0], L[1], L[2] + 1]), flatShade = AMB + DIF*L[2];
+  // No shading: the static keeps full brightness to the edge; only a top-left highlight.
+  const L = norm([-0.45, -0.6, 0.66]), H = norm([L[0], L[1], L[2] + 1]);
   const out = document.createElement("canvas"); out.width = W; out.height = S;
   const ctx = out.getContext("2d"), img = ctx.createImageData(W, S), d = img.data;
   for (let py = 0; py < S; py++) for (let px = 0; px < W; px++){
@@ -73,7 +72,7 @@ function balloon(p){
       const texR = ri + band*arc*t/14; tx = cx + dx*texR; ty = cy + dy*texR; m = slope(t, band);
     }
     const rgb = cell(Math.floor(tx/size), Math.floor(ty/size)), n = norm([-m*dx, -m*dy, 1]);
-    const shade = (AMB + DIF*Math.max(0, dot(n, L))) / flatShade, spec = Math.max(0, dot(n, H))**40 * 0.8 * b;
+    const shade = 1, spec = Math.max(0, dot(n, H))**40 * 0.8 * b;
     const o = (py*W + px)*4;
     for (let c = 0; c < 3; c++) d[o + c] = Math.min(255, rgb[c]*shade + 255*spec);
     d[o + 3] = 255;
