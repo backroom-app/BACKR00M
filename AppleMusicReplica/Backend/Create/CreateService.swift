@@ -65,7 +65,7 @@ final class CreateService: ObservableObject {
 
     /// Where the email's link lands: Auth verifies it, then redirects here
     /// with the session in the fragment (allow-listed in Auth → URL Configuration).
-    static let callback = "sideshow://auth-callback"
+    static let callback = "backroom://auth-callback"
     @Published var callbackError: String?
 
     func handleCallback(_ url: URL) {
