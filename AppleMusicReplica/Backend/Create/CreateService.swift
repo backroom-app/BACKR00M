@@ -141,9 +141,56 @@ final class CreateService: ObservableObject {
         remember(email: email, password: password)
     }
 
-    func signOut() {
+    /// `purge: false` is for an expired session: the user didn't ask to leave,
+    /// so their history and playlists stay as they are.
+    func signOut(purge: Bool = true) {
+        let token = session?.accessToken
+        let email = session?.email
         session = nil
         KeychainStore.delete(account: Self.keychainAccount)
+        if let token {
+            // Not `call`: it refreshes an expiring token, and refresh() calls signOut() on failure.
+            var req = URLRequest(url: URL(string: "auth/v1/logout?scope=local", relativeTo: base)!)
+            req.httpMethod = "POST"
+            req.setValue(apiKey, forHTTPHeaderField: "apikey")
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            Task { [req] in _ = try? await URLSession.shared.data(for: req) } // best effort, never blocks sign-out
+        }
+        if purge { purgeLocalCreateData(artist: email) }
+    }
+
+    /// Removes this account's uploads from the device: queue, saved session,
+    /// history, playlists, cached audio and queued scrobbles. Playback stops
+    /// first if it is an upload.
+    func purgeLocalCreateData(artist email: String?) {
+        let player = MusicBackend.shared.player
+        let isCreate: (MediaItem) -> Bool = { $0.source.isCreateTrack }
+
+        let known: [MediaItem] = player.queue + PlayHistoryStore.shared.entries.map(\.item)
+        let playlistItems: [MediaItem] = PlaylistStore.shared.playlists.flatMap(\.items)
+        for id in Set((known + playlistItems).filter(isCreate).map(\.id)) {
+            if let file = PreloadStore.fileURL(for: id) { PreloadStore.remove(file) }
+        }
+
+        if let current = player.currentTrack, isCreate(current) { player.reset() }
+        if player.queue.contains(where: isCreate) {
+            let position = player.queue.prefix(player.queuePosition).filter { !isCreate($0) }.count
+            player.setQueue(player.queue.filter { !isCreate($0) }, position: position)
+            player.persistSession()
+        }
+        if let saved = PlaybackSessionStore.shared.load(),
+           saved.track.source.isCreateTrack || saved.queue.contains(where: isCreate) {
+            PlaybackSessionStore.shared.clear()
+        }
+
+        PlayHistoryStore.shared.removeEntries { isCreate($0.item) }
+        for playlist in PlaylistStore.shared.playlists {
+            for item in playlist.items where isCreate(item) {
+                PlaylistStore.shared.remove(itemID: item.id, from: playlist.id)
+            }
+        }
+        // Only the old email-as-artist scrobbles can be told apart in the queue.
+        if let email { MusicBackend.shared.scrobbleService.dropPending(artist: email) }
     }
 
     /// App Review 5.1.1(v): removes the R2 audio, the auth user and (by
@@ -185,7 +232,7 @@ final class CreateService: ObservableObject {
                                                 body: ["refresh_token": token], auth: false)
                 try self.store(tokenResponse: data, email: nil)
             } catch let e as APIError where e.message.contains("(400)") || e.message.contains("(401)") {
-                self.signOut() // refresh token revoked or expired: back to the sign-in screen
+                self.signOut(purge: false) // refresh token revoked or expired: back to the sign-in screen
                 throw e
             }
         }
