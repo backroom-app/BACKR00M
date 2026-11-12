@@ -131,6 +131,7 @@
 		D0E004E51E8851E13F541421 /* AlbumActionMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDDD195459A1644AA3C55AA /* AlbumActionMenu.swift */; };
 		D3F6C2B56C7978532AC73843 /* OnlineArtistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C95BA28A27996669F1CD8643 /* OnlineArtistView.swift */; };
 		D5B98BCF834C9BF0764240AE /* ArtworkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40D00962D272FE6DA77BA9B /* ArtworkStore.swift */; };
+		D7FD52B39C437B97C96A244F /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F530CDE6E9F26BFA73E2A0A /* OnboardingView.swift */; };
 		D8D2DDB3ACB991B00F158461 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E677F5DD90C8E8B49E4FA7C /* LibraryView.swift */; };
 		D8FAB45AEF31BEC2D204119B /* ResolverMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39EEFAF76D6939E198D69BA7 /* ResolverMatchTests.swift */; };
 		DE4CB08823E3C57BE0B473EB /* TagEditorPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E1889D74AFCB2B7BDEB70D2 /* TagEditorPopoverView.swift */; };
@@ -246,6 +247,7 @@
 		4CEDAA49E619EB4F23B8E1C4 /* LyricsParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsParsingTests.swift; sourceTree = "<group>"; };
 		4D43F982B797D2A69425EE36 /* ArtistGridKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ArtistGridKit; path = Packages/ArtistGridKit; sourceTree = SOURCE_ROOT; };
 		4DFD9DBFCFD1674F25F6D12B /* CatalogProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogProviders.swift; sourceTree = "<group>"; };
+		4F530CDE6E9F26BFA73E2A0A /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		5495E3A0D289EC8B59E1C1CC /* SystemVolume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemVolume.swift; sourceTree = "<group>"; };
 		56AD3B89ADA3C10EC259311B /* TrackerRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerRulesTests.swift; sourceTree = "<group>"; };
 		5A0745175785F316AA140B03 /* BackdropLUT.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackdropLUT.swift; sourceTree = "<group>"; };
@@ -444,6 +446,7 @@
 				6453DDD262808FBDBC515CFE /* NativeMorphDriver.swift */,
 				E44B79BCADE5B73B3A15426E /* NativeNowPlaying.swift */,
 				CA09ED4AA8AB29C2C595FA91 /* NowPlayingView.swift */,
+				4F530CDE6E9F26BFA73E2A0A /* OnboardingView.swift */,
 				42BF7193CEEB583C1254F798 /* OnlineAlbumView.swift */,
 				C95BA28A27996669F1CD8643 /* OnlineArtistView.swift */,
 				7FEF1C11D158FBEC2977DC0B /* OnlinePlaylistView.swift */,
@@ -916,6 +919,7 @@
 				AEAC51DC6D320A566A497FFB /* NetworkPath.swift in Sources */,
 				7DCA94C7D657EF03E65AD4B5 /* NowPlayingArtwork.swift in Sources */,
 				1878F74E082E6C035262969D /* NowPlayingView.swift in Sources */,
+				D7FD52B39C437B97C96A244F /* OnboardingView.swift in Sources */,
 				32CDD9AB3DA1D0E8AAEF107C /* OnlineAlbumView.swift in Sources */,
 				D3F6C2B56C7978532AC73843 /* OnlineArtistView.swift in Sources */,
 				558D83C62EFE117F72747914 /* OnlinePlaylistView.swift in Sources */,
@@ -1165,7 +1169,7 @@
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Stubs";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Sideshow;
+				INFOPLIST_KEY_CFBundleDisplayName = Backroom;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = (
@@ -1206,7 +1210,7 @@
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Stubs";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Sideshow;
+				INFOPLIST_KEY_CFBundleDisplayName = Backroom;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = (

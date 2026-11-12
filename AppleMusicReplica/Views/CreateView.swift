@@ -31,7 +31,7 @@ private struct CreateSignInView: View {
     // Release runs the real email-code flow (needs custom SMTP for the code).
     #if DEBUG
     static let pseudo = true
-    static let pseudoEmail = "tester@sideshow.test"
+    static let pseudoEmail = "tester@backroom.test"
     static let pseudoPassword = "sideshow-debug-1"
     #else
     static let pseudo = false
