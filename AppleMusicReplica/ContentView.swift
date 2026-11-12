@@ -23,7 +23,7 @@ enum AppTab: Hashable {
 ///
 /// What this view owns, and nothing else should: the selected tab, the search
 /// text and focus (so they survive tab switches), whether the popup is open
-/// (`isPopupOpen`), the bar's baked artwork, and the latch that keeps the Now
+/// (`router.isPopupOpen`), the bar's baked artwork, and the latch that keeps the Now
 /// Playing tree mounted. Playback state is the coordinator's
 /// (`MusicBackend.shared.player`); this view only reads it.
 ///
@@ -32,7 +32,8 @@ enum AppTab: Hashable {
 /// AFTER `.popup(...)`, and the popup items must be on the Group in
 /// `popupContent`, outside its `if`.
 struct ContentView: View {
-    @State private var selection: AppTab = LaunchHooks.tab ?? .library
+    /// Tab, Now Playing and search text live in the router so the guided tour can drive them.
+    @ObservedObject private var router = AppRouter.shared
     /// `-AMR-autoalbum <substring>`: presents that album on launch and writes a
     /// snapshot, so an album page can be captured and measured without anyone
     /// tapping the camera or navigating to it. Never set without the launch
@@ -42,16 +43,13 @@ struct ContentView: View {
     /// tab red with the redesign, basic blue without — same convention as
     /// the artwork-selection ring in Settings).
     @ObservedObject private var mod = ModSettings.shared
-    /// Search text, owned here so it survives tab switches; SearchView binds it.
-    @State private var tabSearchQuery = ""
     /// Search field focus. Set only by RE-tapping the selected Search tab:
     /// the first tap just opens the tab (keyboard stayed up and covered the
     /// toolbar's module menu).
     @State private var searchFieldActive = false
 
     // LNPopup owns the bar + sheet again (OwnSheet MiniBar reverted —
-    // LNPopupBar is the mini player). isPopupOpen is the sheet state.
-    @State private var isPopupOpen = false
+    // LNPopupBar is the mini player). router.isPopupOpen is the sheet state.
     @State private var barArt: UIImage?
     // ANIMATION SPEC: shared open/dismiss progress — drives the bar-content
     // blanking here and (via the controller) the art morph.
@@ -75,7 +73,7 @@ struct ContentView: View {
     /// LATched "Now Playing is built" flag — see `popupContent`.
     ///
     /// This exists to keep the launch saving WITHOUT the close-path flicker.
-    /// Building the tree only while `isPopupOpen || progress > 0 ||
+    /// Building the tree only while `router.isPopupOpen || progress > 0 ||
     /// transitioning` was too eager at the TEARDOWN end: on a close the three
     /// flags all drop to false at the moment the animation settles, so SwiftUI
     /// destroyed the whole Now Playing subtree in the same frame the popup
@@ -105,9 +103,9 @@ struct ContentView: View {
             // tree up, so the close can never tear it down. See the state's
             // own comment for why the teardown was the flicker.
             if player.currentTrack != nil,
-               nowPlayingMounted || isPopupOpen || inFlight || transitioning {
-                NowPlayingScreen(player: player, isOpen: isPopupOpen, skipGate: skipGate,
-                                 onDismiss: { isPopupOpen = false })
+               nowPlayingMounted || router.isPopupOpen || inFlight || transitioning {
+                NowPlayingScreen(player: player, isOpen: router.isPopupOpen, skipGate: skipGate,
+                                 onDismiss: { router.isPopupOpen = false })
             } else {
                 Color.black
             }
@@ -140,7 +138,7 @@ struct ContentView: View {
         // is exactly what made the app feel heavy while music played.
         .background(PopupBarProgressSink(clock: player.clock,
                                          duration: player.duration))
-        .onChange(of: isPopupOpen) { _, open in
+        .onChange(of: router.isPopupOpen) { _, open in
             if open { MiniBarTip().invalidate(reason: .actionPerformed) }   // opened the player
         }
     }
@@ -149,10 +147,10 @@ struct ContentView: View {
         let _ = LaunchProbe.mark("first content body")
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
-        TabView(selection: Binding(get: { selection }, set: { tapped in
+        TabView(selection: Binding(get: { router.tab }, set: { tapped in
             // Re-tap of the tab you're on: Search focuses its field.
-            if tapped == selection, tapped == .search { searchFieldActive = true }
-            selection = tapped
+            if tapped == router.tab, tapped == .search { searchFieldActive = true }
+            router.tab = tapped
         })) {
             Tab("Home", systemImage: "house", value: AppTab.home) {
                 HomeExploreView()
@@ -173,7 +171,7 @@ struct ContentView: View {
             // No `role: .search`: Search is a plain tab in the bar (the detached
             // iOS 26 search button was an owner setting, removed Nov 9 2026).
             Tab("Search", systemImage: "magnifyingglass", value: AppTab.search) {
-                SearchView(query: $tabSearchQuery, fieldActive: $searchFieldActive)
+                SearchView(query: $router.searchQuery, fieldActive: $searchFieldActive)
             }
         }
         // Every tab minimizes on scroll-down, search included: the
@@ -188,7 +186,7 @@ struct ContentView: View {
         // Sign-in email link (backroom://auth-callback#access_token=…).
         .onOpenURL { url in
             guard url.scheme == "backroom" else { return }
-            selection = .create
+            router.tab = .create
             CreateService.shared.handleCallback(url)
         }
         // Scoped tab tint (plan B): the appearance proxy never recolored the
@@ -217,7 +215,7 @@ struct ContentView: View {
             // runs unless one is set. Kept last in this task: `-AMR-cycle` ends it.
             await LaunchHooks.runPlayerProbes(
                 player: player,
-                setPopupOpen: { isPopupOpen = $0 },
+                setPopupOpen: { router.isPopupOpen = $0 },
                 presentAlbum: { autoAlbum = $0 })
         }
         // Build Now Playing in the background shortly after a track is loaded, so the first
@@ -280,15 +278,15 @@ struct ContentView: View {
         }
         // Download success haptic — ONLY when the Library tab is actually
         // visible. Now Playing open with Library behind it doesn't count
-        // (isPopupOpen), and neither do other tabs.
+        // (router.isPopupOpen), and neither do other tabs.
         .onReceive(NotificationCenter.default.publisher(for: .AMRDownloadBatchCompleted)) { _ in
-            guard selection == .library, !isPopupOpen else { return }
+            guard router.tab == .library, !router.isPopupOpen else { return }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
         // Onboarding: on the TAB view, outside the popup. Inside the popup content
         // this overlay's empty popup-items preference overwrote the real ones and
         // the music bar went blank.
-        .overlay { MiniBarTipAnchor(enabled: player.currentTrack != nil && !isPopupOpen) }
+        .overlay { MiniBarTipAnchor(enabled: player.currentTrack != nil && !router.isPopupOpen) }
         .tipViewStyle(CenteredIconTipStyle())
         .tipBackground(Color.clear)   // tips are glass only, no dark fill (owner)
         .popup(
@@ -297,9 +295,9 @@ struct ContentView: View {
             isBarPresented: Binding(
                 // Native Now Playing replaces the LNPopup bar when enabled.
                 get: { player.currentTrack != nil && !NativeNowPlaying.enabled },
-                set: { if !$0 && player.currentTrack == nil { isPopupOpen = false } }
+                set: { if !$0 && player.currentTrack == nil { router.isPopupOpen = false } }
             ),
-            isPopupOpen: $isPopupOpen
+            isPopupOpen: $router.isPopupOpen
         ) {
             popupContent
         }
@@ -430,10 +428,10 @@ struct ContentView: View {
                 MenuHealth.healIfStuck()
             }
         }
-        .onChange(of: isPopupOpen) { _, open in
+        .onChange(of: router.isPopupOpen) { _, open in
             if open {
                 // Belt to the transitioning edge's braces: a tap-open can
-                // commit `isPopupOpen` without a transition pass having run
+                // commit `router.isPopupOpen` without a transition pass having run
                 // first. Sticky, so it also survives the close. See
                 // `nowPlayingMounted`.
                 nowPlayingMounted = true
@@ -446,7 +444,7 @@ struct ContentView: View {
                 // (what the overlay's end state hands off to).
                 for delay in [2.0, 6.0] {
                     DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                        if !isPopupOpen {
+                        if !router.isPopupOpen {
                             TransitionFrameCapture.shared.saveLatest()
                             // Backstop the settle heal: anything that wedges
                             // as the dismissal finishes lands after the
