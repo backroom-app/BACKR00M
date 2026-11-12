@@ -165,7 +165,19 @@ struct AppleMusicReplicaApp: App {
                     .preferredColorScheme(.dark)
                     .background(TransitionTapRelay.Installer())
                     .fullScreenCover(isPresented: $showOnboarding) {
-                        OnboardingView { showOnboarding = false }
+                        OnboardingView {
+                            showOnboarding = false
+                            // The guided tour picks up once the cover has gone.
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .milliseconds(700))
+                                TourController.shared.start()
+                            }
+                        }
+                    }
+                    .task {
+                        guard TourController.forcedAtLaunch, !showOnboarding else { return }
+                        try? await Task.sleep(for: .seconds(2))
+                        TourController.shared.start()
                     }
                     #if DEBUG
                     .background(TouchLogProbe())
