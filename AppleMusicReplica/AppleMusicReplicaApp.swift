@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct AppleMusicReplicaApp: App {
+    @State private var showOnboarding = OnboardingView.shouldShow
+
     init() {
         LaunchProbe.mark("app init")
         AppTips.configure()
@@ -162,6 +164,9 @@ struct AppleMusicReplicaApp: App {
                 ContentView()
                     .preferredColorScheme(.dark)
                     .background(TransitionTapRelay.Installer())
+                    .fullScreenCover(isPresented: $showOnboarding) {
+                        OnboardingView { showOnboarding = false }
+                    }
                     #if DEBUG
                     .background(TouchLogProbe())
                     #endif
