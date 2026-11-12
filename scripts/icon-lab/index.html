@@ -126,43 +126,53 @@ function noisePanel(ctx, p){
   ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${.35*k + .1})`; ctx.lineWidth = 3; shape(); ctx.stroke(); ctx.restore();
 }
 
-/// Static printed on an inflated pillow, w x h pixels. Each axis curves like q-superellipse
-/// (flat middle, steep edges); the texture is squeezed where the surface turns away (asin
-/// of the screen position) and the surface is lit from the top left with one highlight.
+/// Static printed on an inflated pillow, w x h pixels. The texture coordinate of a pixel is
+/// its distance from the centre measured along the surface (arc length), so flat areas map
+/// one-to-one (cells stay exact grain-size squares) and only curving areas squeeze and bend.
+/// Height depends on both axes, so the squeeze differs per row and column and the grid curves.
+/// Lit from the top left with one highlight.
 function balloon(p, w, h){
-  const b = p.bulge/100, size = Math.max(1, p.grain);
-  const cols = Math.ceil(w/size) + 1, rows = Math.ceil(h/size) + 1, r = rng(p.seed + frame*7919);
-  const cells = new Array(cols*rows); for (let i=0;i<cells.length;i++) cells[i] = cellRGB(r, p);
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const ctx = c.getContext("2d"), img = ctx.createImageData(w, h), d = img.data;
+  const b = p.bulge/100, size = Math.max(1, p.grain), seed = p.seed + frame*7919;
   const q = 4, prof = t => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), q)), 0.5);
-  // Texture follows the surface: the angle from the centre line through the point, against the
-  // local height. Height depends on both axes, so rows and columns bend instead of staying straight.
-  const lift0 = 0.25, edgeAngle = Math.atan2(1, lift0);
-  const wrap = (t, z) => (1 - b) * t + b * Math.atan2(t, lift0 + z) / edgeAngle;
+  const dprof = t => { const e = 0.004; return (prof(Math.min(1, t+e)) - prof(Math.max(-1, t-e)))/(2*e); };
+  // Per-axis height and slope (per pixel, in pixels), clamped where the edge goes vertical.
+  const heightPx = b * Math.min(w, h) * 0.45, MAXS = 30;
+  const axis = n => { const z = new Float32Array(n), dz = new Float32Array(n);
+    for (let i=0;i<n;i++){ const t = (i + .5)/n*2 - 1; z[i] = prof(t); dz[i] = dprof(t) * (2/n) * heightPx; }
+    return { z, dz }; };
+  const U = axis(w), V = axis(h);
+  const slopeU = (px, py) => Math.max(-MAXS, Math.min(MAXS, U.dz[px]*V.z[py]));
+  const slopeV = (px, py) => Math.max(-MAXS, Math.min(MAXS, U.z[px]*V.dz[py]));
+  // Arc length from the centre, per row (texU) and per column (texV).
+  const texU = new Float32Array(w*h), texV = new Float32Array(w*h), cx = Math.floor(w/2), cy = Math.floor(h/2);
+  for (let py=0; py<h; py++){
+    const o = py*w; texU[o+cx] = cx;
+    for (let px=cx+1; px<w; px++){ const m = slopeU(px, py); texU[o+px] = texU[o+px-1] + Math.sqrt(1 + m*m); }
+    for (let px=cx-1; px>=0; px--){ const m = slopeU(px, py); texU[o+px] = texU[o+px+1] - Math.sqrt(1 + m*m); }
+  }
+  for (let px=0; px<w; px++){
+    texV[cy*w+px] = cy;
+    for (let py=cy+1; py<h; py++){ const m = slopeV(px, py); texV[py*w+px] = texV[(py-1)*w+px] + Math.sqrt(1 + m*m); }
+    for (let py=cy-1; py>=0; py--){ const m = slopeV(px, py); texV[py*w+px] = texV[(py+1)*w+px] - Math.sqrt(1 + m*m); }
+  }
+  // Cells are hashed from their grid position, so the texture can run past the panel edge.
+  const cache = new Map();
+  const cell = (c, r) => { const key = c*100003 + r; let v = cache.get(key);
+    if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ seed), p); cache.set(key, v); } return v; };
   const L = [-0.45, -0.6, 0.66], Ln = Math.hypot(...L); L[0] /= Ln; L[1] /= Ln; L[2] /= Ln;
   const H = [L[0], L[1], L[2] + 1], Hn = Math.hypot(...H); H[0] /= Hn; H[1] /= Hn; H[2] /= Hn;
-  const flat = 0.35 + 0.75 * L[2], depth = 1.6 * b, e = 0.004;
-  // Per-axis tables: texture coordinate, height and slope along each axis.
-  const axis = n => { const tx = new Float32Array(n), z = new Float32Array(n), dz = new Float32Array(n);
-    for (let i=0;i<n;i++){ const t = (i + .5)/n*2 - 1; tx[i] = t;
-      z[i] = prof(t); dz[i] = (prof(Math.min(1, t+e)) - prof(Math.max(-1, t-e)))/(2*e); }
-    return { tx, z, dz }; };
-  const U = axis(w), V = axis(h);
+  const flat = 0.35 + 0.75 * L[2];
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d"), img = ctx.createImageData(w, h), d = img.data;
   for (let py=0; py<h; py++){
     for (let px=0; px<w; px++){
-      const z = U.z[px]*V.z[py];
-      const tu = (wrap(U.tx[px], z) + 1)/2, tv = (wrap(V.tx[py], z) + 1)/2;
-      const col = Math.max(0, Math.min(cols-1, Math.floor(tu*w/size)));
-      const row = Math.max(0, Math.min(rows-1, Math.floor(tv*h/size)));
-      const rgb = cells[row*cols + col];
-      // Height z = zu*zv, so its slopes are dzu*zv and zu*dzv.
-      let nx = -U.dz[px]*V.z[py]*depth, ny = -U.z[px]*V.dz[py]*depth, nz = 1;
+      const i = py*w + px, rgb = cell(Math.floor(texU[i]/size), Math.floor(texV[i]/size));
+      let nx = -slopeU(px, py), ny = -slopeV(px, py), nz = 1;
       const nn = Math.hypot(nx, ny, nz); nx /= nn; ny /= nn; nz /= nn;
       const diff = Math.max(0, nx*L[0] + ny*L[1] + nz*L[2]);
       const shade = (0.35 + 0.75*diff) / flat;
       const spec = Math.pow(Math.max(0, nx*H[0] + ny*H[1] + nz*H[2]), 40) * 0.8 * b;
-      const o = (py*w + px)*4;
+      const o = i*4;
       d[o]   = Math.min(255, rgb[0]*shade + 255*spec);
       d[o+1] = Math.min(255, rgb[1]*shade + 255*spec);
       d[o+2] = Math.min(255, rgb[2]*shade + 255*spec);
