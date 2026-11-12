@@ -58,30 +58,26 @@ function balloon(p){
   const cells = new Map();
   const cell = (c, r) => { const key = c*100003 + r; let v = cells.get(key);
     if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ p.seed), p); cells.set(key, v); } return v; };
-  // No shading: the static keeps full brightness to the edge; only a top-left highlight.
-  const L = norm([-0.45, -0.6, 0.66]), H = norm([L[0], L[1], L[2] + 1]);
+  // No shading or highlight: the static keeps full brightness; only the warp shapes it.
   const out = document.createElement("canvas"); out.width = W; out.height = S;
   const ctx = out.getContext("2d"), img = ctx.createImageData(W, S), d = img.data;
   for (let py = 0; py < S; py++) for (let px = 0; px < W; px++){
     const vx = px + .5 - cx, vy = py + .5 - cy, r = Math.hypot(vx, vy), dx = r ? vx/r : 0, dy = r ? vy/r : 0;
     const ang = Math.atan2(vy, vx), ro = rOuter[Math.round((ang < 0 ? ang + 2*Math.PI : ang)/(2*Math.PI)*N) % N], ri = ro*k;
-    let tx = px + .5, ty = py + .5, m = 0;
+    let tx = px + .5, ty = py + .5;
     if (r > ri && ro > ri){
       const band = ro - ri, t = Math.min(1, (r - ri)/band); let arc = 0;
       for (let s = 0; s < 14; s++){ const sl = slope((s + .5)/14*t, band); arc += Math.sqrt(1 + sl*sl); }
-      const texR = ri + band*arc*t/14; tx = cx + dx*texR; ty = cy + dy*texR; m = slope(t, band);
+      const texR = ri + band*arc*t/14; tx = cx + dx*texR; ty = cy + dy*texR;
     }
-    const rgb = cell(Math.floor(tx/size), Math.floor(ty/size)), n = norm([-m*dx, -m*dy, 1]);
-    const shade = 1, spec = Math.max(0, dot(n, H))**40 * 0.8 * b;
+    const rgb = cell(Math.floor(tx/size), Math.floor(ty/size));
     const o = (py*W + px)*4;
-    for (let c = 0; c < 3; c++) d[o + c] = Math.min(255, rgb[c]*shade + 255*spec);
+    for (let c = 0; c < 3; c++) d[o + c] = rgb[c];
     d[o + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
   return out;
 }
-function norm(v){ const n = Math.hypot(...v); return v.map(x => x/n); }
-function dot(a, b){ return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
 
 /// Dark Big Sur glass: top-to-bottom gradient with a soft top-left highlight.
 function glass(ctx){
