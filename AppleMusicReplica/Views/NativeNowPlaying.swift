@@ -115,9 +115,6 @@ struct NativeMiniPlayer: View {
         .padding(.leading, 16)
         .contentShape(Rectangle())
         .background { if morph == nil { MiniPlayerFrameProbe() } }
-        // Apple has ONE mini player: its hosting view moves into the sheet while Now Playing is
-        // up, leaving the accessory empty. The accessory copy hides until the collapse ends.
-        .opacity(morph == nil && NativeNowPlayingPresenter.shared.morph.phase != .collapsed ? 0 : 1)
         .onTapGesture { onExpand() }
         // Apple's mini player (MediaCoreUI ExpandsNowPlayingModifier): swipe up >= 50pt opens.
         .simultaneousGesture(DragGesture(minimumDistance: 50).onEnded { v in
@@ -271,6 +268,9 @@ final class NowPlayingAnimationController: _UISheetAnimationController {
         // FIRST, then call super - super schedules the non-interactive animations it already has.
         if !addedMorph, let morph {
             addedMorph = true
+            // Apple hides the accessory from the sheet animator block (0x1ce1bc360), so the
+            // swap to the sheet's copy lands in the same frame as the sheet itself.
+            if !isReversed { NativeNowPlayingPresenter.shared.hideAccessoryBackground() }
             if isReversed {
                 addNoninteractiveCompletion { _ in
                     morph.phase = .collapsed
@@ -361,7 +361,6 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
 
         presented = container
         companionGlass = companion
-        hideAccessoryBackground()
         top.present(container, animated: true) { [weak self] in self?.landed(container) }
     }
 
@@ -371,31 +370,10 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
     private weak var accessoryBackgroundView: UIView?
     private var stashedAccessoryBackground: Any?
 
-    /// Diagnostic: the accessory's view chain, to see where UIKit keeps its glass.
-    /// Written to Documents/amr-native.log (pull with devicectl, no relaunch needed).
-    private func dumpAccessoryTree() {
-        func bg(_ v: UIView) -> String {
-            guard v.responds(to: NSSelectorFromString("_background")), let b = v._background() else { return "-" }
-            return String(describing: type(of: b as AnyObject))
-        }
-        var lines = ["== \(Date())"]
-        var v = miniPlayerView
-        var depth = 0
-        while let view = v, depth < 30 {
-            lines.append("\(depth) \(type(of: view)) frame=\(view.frame.integral) bg=\(bg(view)) layer=\(type(of: view.layer))")
-            for s in view.subviews where s !== (depth == 0 ? nil : miniPlayerView) {
-                lines.append("    sub \(type(of: s)) frame=\(s.frame.integral) bg=\(bg(s)) alpha=\(s.alpha) hidden=\(s.isHidden)")
-            }
-            v = view.superview; depth += 1
-            if view is UIWindow { break }
-        }
-        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("amr-native.log")
-        try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
-    }
-
-    private func hideAccessoryBackground() {
-        dumpAccessoryTree()
+    /// Also hides the accessory's own mini player (alpha, in UIKit): Apple has ONE mini player
+    /// whose hosting view moves into the sheet, so there is never a frame with zero or two.
+    /// The view holding the glass is UIKitTabBarBottomAccessory, which draws the SwiftUI bar.
+    func hideAccessoryBackground() {
         guard accessoryBackgroundView == nil else { return }
         var v = miniPlayerView?.superview
         while let view = v, !(view is UIWindow) {
@@ -403,6 +381,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
                 stashedAccessoryBackground = bg
                 accessoryBackgroundView = view
                 view._setBackground(nil)
+                view.alpha = 0
                 return
             }
             v = view.superview
@@ -410,6 +389,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
     }
 
     func restoreAccessoryBackground() {
+        accessoryBackgroundView?.alpha = 1
         accessoryBackgroundView?._setBackground(stashedAccessoryBackground)
         accessoryBackgroundView = nil
         stashedAccessoryBackground = nil
