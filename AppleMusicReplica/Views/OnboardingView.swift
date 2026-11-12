@@ -16,6 +16,9 @@ struct OnboardingView: View {
     var onFinish: () -> Void
 
     @State private var page = 0
+    /// The fly-through plays first with no chrome; a tap skips it.
+    @State private var introDone = false
+    @State private var introStart = Date()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let lastPage = 2
 
@@ -25,7 +28,7 @@ struct OnboardingView: View {
                 .ignoresSafeArea()
 
             // Page one opens on the 3D room; the other pages keep the mesh.
-            BackroomRoom(animated: !reduceMotion && page == 0)
+            BackroomRoom(animated: !reduceMotion && page == 0, start: introStart)
                 .overlay {
                     LinearGradient(colors: [.clear, .black.opacity(0.85)],
                                    startPoint: .center, endPoint: .bottom)
@@ -34,11 +37,22 @@ struct OnboardingView: View {
                 .opacity(page == 0 ? 1 : 0)
 
             TabView(selection: $page) {
-                HeroPage(visible: page == 0, animated: !reduceMotion).tag(0)
+                HeroPage(visible: page == 0 && introDone).tag(0)
                 ListeningPage(visible: page == 1).tag(1)
                 CreatePage(visible: page == 2).tag(2)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
+
+            if !introDone {
+                // Takes the touches during the fly-through: no swiping ahead, a tap skips.
+                Color.clear
+                    .contentShape(Rectangle())
+                    .ignoresSafeArea()
+                    .onTapGesture { endIntro(skipped: true) }
+                    .accessibilityElement()
+                    .accessibilityLabel("Skip intro")
+                    .accessibilityAddTraits(.isButton)
+            }
 
             VStack {
                 HStack {
@@ -54,9 +68,23 @@ struct OnboardingView: View {
                 controls
             }
             .padding(.bottom, 8)
+            .opacity(introDone ? 1 : 0)
+            .allowsHitTesting(introDone)
         }
         .preferredColorScheme(.dark)
         .animation(.smooth, value: page)
+        .animation(.easeInOut(duration: 0.8), value: introDone)
+        .task {
+            if reduceMotion { introDone = true; return }
+            try? await Task.sleep(for: .seconds(BackroomRoom.introDuration))
+            endIntro(skipped: false)
+        }
+    }
+
+    private func endIntro(skipped: Bool) {
+        guard !introDone else { return }
+        if skipped { introStart = Date().addingTimeInterval(-BackroomRoom.introDuration) }
+        introDone = true
     }
 
     private var controls: some View {
@@ -133,7 +161,6 @@ private struct OnboardingBackdrop: View {
 
 private struct HeroPage: View {
     var visible: Bool
-    var animated: Bool
     @State private var shown = false
 
     var body: some View {
@@ -151,13 +178,12 @@ private struct HeroPage: View {
         .offset(y: shown ? 0 : 14)
         .opacity(shown ? 1 : 0)
         .padding(.horizontal, 32)
-        .onAppear { reveal() }
+        .onAppear { if visible { reveal() } }
         .onChange(of: visible) { _, now in if now { reveal() } }
     }
 
     private func reveal() {
-        // Let the camera start its push-in before the title lands.
-        withAnimation(.spring(duration: 1.0, bounce: 0.2).delay(animated ? 1.2 : 0)) { shown = true }
+        withAnimation(.spring(duration: 1.0, bounce: 0.2)) { shown = true }
     }
 }
 
