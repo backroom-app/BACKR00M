@@ -1,7 +1,7 @@
 // Backroom icon lab: half split, balloon noise on the left, dark glass on the right.
 const S = 1024, W = S/2 - 24, R = 0.13 * S;   // noise panel width, its inner corner radius
 const $ = id => document.getElementById(id);
-const keys = ["grain", "sat", "black", "light", "flat", "bulge", "lift", "seed"];
+const keys = ["grain", "sat", "black", "light", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 let style = "RGB static";
 
@@ -93,28 +93,10 @@ function glass(ctx){
   ctx.fillStyle = sheen; ctx.fillRect(0, 0, S, S);
 }
 
-/// Shadows on the glass (light from top-left): a long soft cast shadow that grows with the
-/// balloon's height, faint at the top and darkest at the bottom, plus a tight contact shadow
-/// where the balloon touches the glass.
-function shadow(ctx, p){
-  if (!p.lift) return;
-  const reach = p.lift * (0.6 + p.bulge/100);   // a puffier balloon throws a longer shadow
-  // The panel's silhouette, blurred and shifted (canvas shadowBlur on an off-canvas shape gets culled).
-  const layer = (blur, dx, dy, alpha) => {
-    const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
-    x.fillStyle = `rgba(0,0,0,${alpha})`; panelPath(x); x.fill();
-    ctx.save(); ctx.filter = `blur(${blur/2}px)`; ctx.drawImage(c, dx, dy); ctx.restore();
-  };
-  // Straight: offset sideways only, so the shadow runs parallel to the inner edge, even top to bottom.
-  layer(reach*1.1, reach*0.5, 0, .6);   // cast: soft, clearly there
-  layer(reach*0.3, reach*0.1, 0, .5);   // contact: soft line where it meets the glass
-}
-
-/// The noise layer on its own (transparent around it): shadow, balloon, thin rim.
+/// The noise layer on its own (transparent around it): balloon and a thin rim.
 function noiseLayer(ctx, p){
-  shadow(ctx, p);
   ctx.save(); panelPath(ctx); ctx.clip(); ctx.drawImage(balloon(p), 0, 0); ctx.restore();
-  ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${.35*p.lift/120 + .1})`; ctx.lineWidth = 3; panelPath(ctx); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; panelPath(ctx); ctx.stroke(); ctx.restore();
 }
 
 const canvas = (paint) => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
