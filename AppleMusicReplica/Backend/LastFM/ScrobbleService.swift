@@ -129,6 +129,12 @@ final class ScrobbleService: ObservableObject {
         lastError = nil
     }
 
+    /// Drops queued scrobbles for one artist name (a signed-out account's uploads).
+    func dropPending(artist: String) {
+        cache.removeAll { $0.artist == artist }
+        persist()
+    }
+
     // MARK: - Private
 
     private func submitScrobble() {
