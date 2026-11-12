@@ -161,6 +161,11 @@ enum TrackSource: Hashable, Sendable, Codable {
         if case .catalogTrack = self { return true }
         return false
     }
+
+    var isCreateTrack: Bool {
+        if case .createTrack = self { return true }
+        return false
+    }
 }
 
 // MARK: - ArtistGrid linkage
