@@ -35,6 +35,25 @@ export async function deleteObject(key: string): Promise<void> {
   if (!res.ok && res.status !== 404) throw new Error(`R2 delete ${res.status}`);
 }
 
+/** Every object key under `prefix`, following ListObjectsV2 pages (1000 keys each). */
+export async function listKeys(prefix: string): Promise<string[]> {
+  const keys: string[] = [];
+  let token: string | undefined;
+  do {
+    const query = new URLSearchParams({ "list-type": "2", prefix });
+    if (token) query.set("continuation-token", token);
+    const res = await r2().fetch(
+      `https://${env("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com/${env("R2_BUCKET")}?${query.toString()}`,
+    );
+    if (!res.ok) throw new Error(`R2 list ${res.status}`);
+    const xml = await res.text();
+    // Keys are our own UUID paths, so no XML unescaping is needed.
+    for (const m of xml.matchAll(/<Key>([^<]+)<\/Key>/g)) keys.push(m[1]);
+    token = xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/)?.[1];
+  } while (token);
+  return keys;
+}
+
 /** A client acting as the caller (row-level security applies). */
 export function userClient(req: Request): SupabaseClient {
   return createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), {
