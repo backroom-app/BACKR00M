@@ -185,9 +185,9 @@ struct ContentView: View {
         // bottom accessory instead of the LNPopup bar. docs/NOW-PLAYING-FLIGHT-SPEC.md
         .modifier(NativeMiniPlayerAccessory(enabled: NativeNowPlaying.enabled && player.currentTrack != nil,
                                             player: player, skipGate: skipGate))
-        // Sign-in email link (sideshow://auth-callback#access_token=…).
+        // Sign-in email link (backroom://auth-callback#access_token=…).
         .onOpenURL { url in
-            guard url.scheme == "sideshow" else { return }
+            guard url.scheme == "backroom" else { return }
             selection = .create
             CreateService.shared.handleCallback(url)
         }
