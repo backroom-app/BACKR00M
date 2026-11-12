@@ -52,7 +52,7 @@ function balloon(p){
     for (let it = 0; it < 26; it++){ const mid = (lo + hi)/2; insidePanel(cx + dx*mid, cy + dy*mid) ? lo = mid : hi = mid; }
     rOuter[i] = lo;
   }
-  const height = b * W * 0.3, MAXS = 30;
+  const height = b * W * 0.7, MAXS = 60;
   const prof = t => Math.sqrt(Math.max(0, 1 - t**4));
   const slope = (t, band) => Math.max(-MAXS, height * (-2*t**3 / Math.max(1e-6, prof(t))) / band);
   const cells = new Map();
