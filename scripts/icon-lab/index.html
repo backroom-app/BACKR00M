@@ -5,273 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Icon Lab</title>
 <style>
-  :root { --bg:#0b0b0d; --panel:#16161a; --line:#2a2a30; --text:#ececf1; --dim:#8b8b95; --accent:#ff2d55; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; }
-  .wrap { display:grid; grid-template-columns:280px 1fr; min-height:100vh; }
-  @media (max-width:820px){ .wrap{ grid-template-columns:1fr; } }
-  aside { background:var(--panel); border-right:1px solid var(--line); padding:18px; display:flex; flex-direction:column; gap:14px; }
-  aside h1 { font-size:16px; margin:0 0 4px; }
-  label { display:flex; flex-direction:column; gap:4px; color:var(--dim); font-size:12px; }
-  label b { color:var(--text); font-weight:500; font-variant-numeric:tabular-nums; }
-  input[type=range] { width:100%; accent-color:var(--accent); }
-  .row { display:flex; gap:6px; flex-wrap:wrap; }
-  button { background:#24242a; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 10px; cursor:pointer; font:inherit; }
-  button.on { background:var(--accent); border-color:var(--accent); }
-  main { padding:24px; display:flex; flex-direction:column; gap:24px; align-items:center; overflow:hidden; }
-  #big { width:min(480px, 90vw); aspect-ratio:1; }
-  .home { position:relative; width:100%; max-width:720px; height:130px; border-radius:18px; overflow:hidden; background:#0d0d10; border:1px solid var(--line); }
-  .track { position:absolute; top:30px; left:0; display:flex; gap:30px; will-change:transform; }
-  .track > * { width:60px; height:60px; flex:none; }
-  .sizes { display:flex; gap:22px; align-items:center; padding:16px 22px; border-radius:16px; background:#0d0d10; border:1px solid var(--line); }
-  .h { font-size:12px; color:var(--dim); align-self:flex-start; max-width:720px; width:100%; }
+  body { margin:0; background:#0b0b0d; color:#ececf1; font:14px/1.4 -apple-system, sans-serif; display:grid; grid-template-columns:260px 1fr; min-height:100vh; }
+  aside { background:#16161a; padding:18px; display:flex; flex-direction:column; gap:12px; }
+  label { display:flex; flex-direction:column; gap:3px; color:#8b8b95; font-size:12px; }
+  input { accent-color:#ff2d55; }
+  button { background:#24242a; color:inherit; border:1px solid #2a2a30; border-radius:8px; padding:6px 10px; font:inherit; cursor:pointer; }
+  main { padding:24px; display:flex; flex-direction:column; gap:20px; align-items:center; }
+  #big { width:min(460px, 90vw); }
+  .strip { width:100%; max-width:720px; height:120px; position:relative; overflow:hidden; border-radius:16px; background:#0d0d10; }
+  #track { position:absolute; top:30px; display:flex; gap:30px; }
+  #track > * { width:60px; height:60px; flex:none; }
 </style>
 </head>
 <body>
-<div class="wrap">
 <aside>
-  <h1>Half split: noise</h1>
-  <div class="row" id="styles"></div>
-  <label>Grain (px at 1024) <b id="grainV"></b><input id="grain" type="range" min="1" max="32" value="6"></label>
-  <label>Saturation <b id="satV"></b><input id="sat" type="range" min="0" max="100" value="100"></label>
-  <label>Black amount <b id="blackV"></b><input id="black" type="range" min="0" max="90" value="0"></label>
-  <label>Brightness spread <b id="lightV"></b><input id="light" type="range" min="0" max="45" value="20"></label>
-  <label>Hue centre (Hue band only) <b id="hueV"></b><input id="hue" type="range" min="0" max="359" value="350"></label>
-  <label>Hue spread (Hue band only) <b id="spreadV"></b><input id="spread" type="range" min="0" max="180" value="45"></label>
-  <label>Inset (button margin) <b id="insetV"></b><input id="inset" type="range" min="0" max="160" value="0"></label>
-  <label>Flat zone (inner shape scale) <b id="flatV"></b><input id="flat" type="range" min="20" max="95" value="65"></label>
-  <label>Bulge (balloon warp) <b id="bulgeV"></b><input id="bulge" type="range" min="0" max="100" value="70"></label>
-  <label>Lift (3D button) <b id="liftV"></b><input id="lift" type="range" min="0" max="120" value="60"></label>
-  <label>Seed <b id="seedV"></b><input id="seed" type="range" min="1" max="999" value="7"></label>
-  <div class="row"><button id="guides">Show guides</button><button id="live">Live static: off</button><button id="export">Export 1024 PNG</button><button id="layers">Export layers (Icon Composer)</button></div>
+  <button id="style">RGB static</button>
+  <label>Grain <input id="grain" type="range" min="1" max="32" value="6"></label>
+  <label>Saturation <input id="sat" type="range" min="0" max="100" value="100"></label>
+  <label>Black amount <input id="black" type="range" min="0" max="90" value="0"></label>
+  <label>Brightness spread <input id="light" type="range" min="0" max="45" value="20"></label>
+  <label>Flat zone <input id="flat" type="range" min="20" max="95" value="65"></label>
+  <label>Bulge <input id="bulge" type="range" min="0" max="100" value="70"></label>
+  <label>Lift <input id="lift" type="range" min="0" max="120" value="60"></label>
+  <label>Seed <input id="seed" type="range" min="1" max="999" value="7"></label>
+  <button id="export">Export 1024 PNG</button>
+  <button id="layers">Export layers (Icon Composer)</button>
 </aside>
 <main>
   <canvas id="big" width="1024" height="1024"></canvas>
-  <div class="h">Home-screen size (60 pt, 40 pt)</div>
-  <div class="sizes" id="sizes"></div>
-  <div class="h">Moving, sub-pixel steps (watch the shimmer)</div>
-  <div class="home"><div class="track" id="track"></div></div>
+  <div class="strip"><div id="track"></div></div>
 </main>
-</div>
-<script>
-const S = 1024, $ = id => document.getElementById(id);
-const STYLES = ["RGB static", "Full spectrum", "Hue band"];
-let style = "RGB static", live = false, frame = 0;
-const keys = ["grain","sat","black","light","hue","spread","inset","flat","bulge","lift","seed"];
-const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
-
-function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-
-function squircle(ctx, size){
-  const n = 5, r = size/2; ctx.beginPath();
-  for (let i=0;i<=360;i++){ const a = i*Math.PI/180, c = Math.cos(a), s = Math.sin(a);
-    const x = r + r*Math.sign(c)*Math.pow(Math.abs(c),2/n), y = r + r*Math.sign(s)*Math.pow(Math.abs(s),2/n);
-    i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); }
-  ctx.closePath();
-}
-
-function hsl2rgb(h, sat, l){
-  sat /= 100; l /= 100; const k = n => (n + h/30) % 12, a = sat * Math.min(l, 1 - l);
-  const f = n => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)));
-  return [f(0), f(8), f(4)];
-}
-
-function cellRGB(r, p){
-  if (r()*100 < p.black) return [0,0,0];
-  if (style === "RGB static") {
-    // Channels slammed to 0 or 255, then pulled toward grey by the saturation slider.
-    const ch = () => r() < .5 ? 0 : 255, mix = p.sat/100;
-    const [a,b,c] = [ch(), ch(), ch()], g = (a+b+c)/3;
-    return [g+(a-g)*mix, g+(b-g)*mix, g+(c-g)*mix];
-  }
-  const spread = style === "Full spectrum" ? 180 : p.spread;
-  const h = (p.hue + (r()*2-1)*spread + 360) % 360, l = Math.max(0, Math.min(100, 50 + (r()*2-1)*p.light));
-  return hsl2rgb(h, p.sat, l);
-}
-
-/// The dark Big Sur-style glass: a top-to-bottom gradient with a soft highlight from the top left.
-function glass(ctx){
-  const g = ctx.createLinearGradient(0,0,0,S); g.addColorStop(0,"#202026"); g.addColorStop(1,"#060608");
-  ctx.fillStyle = g; ctx.fillRect(0,0,S,S);
-  const sheen = ctx.createRadialGradient(S*.25,S*.1,0,S*.25,S*.1,S*.7);
-  sheen.addColorStop(0,"rgba(255,255,255,.10)"); sheen.addColorStop(1,"rgba(255,255,255,0)");
-  ctx.fillStyle = sheen; ctx.fillRect(0,0,S,S);
-}
-
-/// The noise as a raised rounded button on the left half: cast shadow, static, a bevel
-/// lit from the top left, and a glossy top. `inset` is the margin, `lift` the height.
-function noisePanel(ctx, p){
-  const m = p.inset, x = m, y = m, w = S/2 - m*1.5 - (m === 0 ? 24 : 0), h = S - m*2, rad = Math.min(w,h)*0.22 + m*0.3;
-  // Flush (inset 0): the outer corners are left square for the icon mask to round; the inner edge keeps its curve.
-  const corners = m === 0 ? [0, rad*0.6, rad*0.6, 0] : rad;
-  const shape = () => { ctx.beginPath(); ctx.roundRect(x, y, w, h, corners); };
-  const lift = p.lift, k = lift/120;
-  if (lift > 0){
-    // Shadow only (the shape is drawn off-canvas and its shadow shifted back in), then faded
-    // top to bottom: the light is top-left, so it's faint near the top and darkest at the bottom.
-    const sh = document.createElement("canvas"); sh.width = sh.height = S; const sx = sh.getContext("2d");
-    sx.shadowColor = "rgba(0,0,0,.9)"; sx.shadowBlur = lift*1.2;
-    sx.shadowOffsetX = lift*0.35 + S*2; sx.shadowOffsetY = lift*0.6;
-    sx.fillStyle = "#000"; sx.beginPath(); sx.roundRect(x - S*2, y, w, h, corners); sx.fill();
-    sx.globalCompositeOperation = "destination-in";
-    const fade = sx.createLinearGradient(0, 0, 0, S);
-    fade.addColorStop(0, "rgba(0,0,0,.25)"); fade.addColorStop(1, "rgba(0,0,0,1)");
-    sx.fillStyle = fade; sx.fillRect(0, 0, S, S);
-    ctx.drawImage(sh, 0, 0);
-  }
-  ctx.save(); shape(); ctx.clip();
-  ctx.drawImage(balloon(p, x, y, Math.round(w), Math.round(h), corners), x, y);
-  ctx.restore();
-  // Thin crisp rim so the edge reads at home-screen size.
-  ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${.35*k + .1})`; ctx.lineWidth = 3; shape(); ctx.stroke(); ctx.restore();
-}
-
-/// True if (x, y), in panel-local pixels, is inside a w x h rounded rect with per-corner radii [tl, tr, br, bl].
-function insideRoundRect(x, y, w, h, radii){
-  if (x < 0 || y < 0 || x > w || y > h) return false;
-  const [tl, tr, br, bl] = Array.isArray(radii) ? radii : [radii, radii, radii, radii];
-  const corner = (cx, cy, r) => Math.hypot(x - cx, y - cy) <= r;
-  if (tl && x < tl && y < tl) return corner(tl, tl, tl);
-  if (tr && x > w - tr && y < tr) return corner(w - tr, tr, tr);
-  if (br && x > w - br && y > h - br) return corner(w - br, h - br, br);
-  if (bl && x < bl && y > h - bl) return corner(bl, h - bl, bl);
-  return true;
-}
-const insideSquircle = (x, y) => Math.pow(Math.abs(2*x/S - 1), 5) + Math.pow(Math.abs(2*y/S - 1), 5) <= 1;
-
-let lastGuides = null;
-
-/// Static printed on a balloon whose outline is the real noise shape: the panel's rounded rect
-/// cut by the icon's squircle. The outline is traced as a radius per angle around the panel
-/// centre; scaled by `flat` it gives the inner outline. Inside the inner outline there is no
-/// warp (texture = pixel, square cells). Between the outlines the surface rolls off along the
-/// line from the outer to the inner outline, and the texture follows its arc length there, so
-/// the static squeezes toward the edge and bends where the lines fan out.
-function balloon(p, ox, oy, w, h, radii){
-  const b = p.bulge/100, size = Math.max(1, p.grain), seed = p.seed + frame*7919, k = p.flat/100;
-  const cx = w/2, cy = h/2, N = 1440, rOuter = new Float32Array(N);
-  const inside = (x, y) => insideRoundRect(x, y, w, h, radii) && insideSquircle(x + ox, y + oy);
-  for (let i=0;i<N;i++){
-    const a = i/N*2*Math.PI, dx = Math.cos(a), dy = Math.sin(a);
-    let lo = 0, hi = Math.hypot(w, h);
-    for (let it=0; it<26; it++){ const mid = (lo + hi)/2; inside(cx + dx*mid, cy + dy*mid) ? lo = mid : hi = mid; }
-    rOuter[i] = lo;
-  }
-  lastGuides = { cx: cx + ox, cy: cy + oy, N, rOuter, k };
-  const heightPx = b * Math.min(w, h) * 0.3, MAXS = 30;
-  const prof = t => Math.sqrt(Math.max(0, 1 - Math.pow(t, 4)));                    // 1 at the inner outline, 0 at the edge
-  const dprof = t => t >= 1 ? -1e9 : -2*Math.pow(t, 3) / Math.max(1e-6, prof(t));   // d prof / dt
-  const cache = new Map();
-  const cell = (c, r) => { const key = c*100003 + r; let v = cache.get(key);
-    if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ seed), p); cache.set(key, v); } return v; };
-  const L = [-0.45, -0.6, 0.66], Ln = Math.hypot(...L); L[0] /= Ln; L[1] /= Ln; L[2] /= Ln;
-  const H = [L[0], L[1], L[2] + 1], Hn = Math.hypot(...H); H[0] /= Hn; H[1] /= Hn; H[2] /= Hn;
-  const flatShade = 0.35 + 0.75 * L[2];
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const ctx = c.getContext("2d"), img = ctx.createImageData(w, h), d = img.data;
-  for (let py=0; py<h; py++){
-    for (let px=0; px<w; px++){
-      const x = px + .5, y = py + .5, vx = x - cx, vy = y - cy, r = Math.hypot(vx, vy);
-      const a = Math.atan2(vy, vx), bin = ((Math.round((a < 0 ? a + 2*Math.PI : a) / (2*Math.PI) * N)) % N + N) % N;
-      const ro = rOuter[bin], ri = ro * k, dx = r ? vx/r : 0, dy = r ? vy/r : 0;
-      let tx = x, ty = y, m = 0;
-      if (r > ri && ro > ri){
-        const band = ro - ri, t = Math.min(1, (r - ri)/band);
-        // Arc length along the roll-off, so the texture squeezes where the surface turns away.
-        let arc = 0; const steps = 14;
-        for (let s=0; s<steps; s++){ const u = (s + .5)/steps * t, sl = Math.max(-MAXS, heightPx*dprof(u)/band); arc += Math.sqrt(1 + sl*sl); }
-        const texR = ri + band * arc * t / steps;
-        tx = cx + dx*texR; ty = cy + dy*texR;
-        m = Math.max(-MAXS, heightPx*dprof(t)/band);   // slope along the line, negative going out
-      }
-      const rgb = cell(Math.floor((tx + ox)/size), Math.floor((ty + oy)/size));
-      let nx = -m*dx, ny = -m*dy, nz = 1; const nn = Math.hypot(nx, ny, nz); nx /= nn; ny /= nn; nz /= nn;
-      const diff = Math.max(0, nx*L[0] + ny*L[1] + nz*L[2]), shade = (0.35 + 0.75*diff) / flatShade;
-      const spec = Math.pow(Math.max(0, nx*H[0] + ny*H[1] + nz*H[2]), 40) * 0.8 * b;
-      const o = (py*w + px)*4;
-      d[o]   = Math.min(255, rgb[0]*shade + 255*spec);
-      d[o+1] = Math.min(255, rgb[1]*shade + 255*spec);
-      d[o+2] = Math.min(255, rgb[2]*shade + 255*spec);
-      d[o+3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  return c;
-}
-
-/// Outer outline (traced shape), inner outline (no-warp zone) and the warp lines between them.
-function drawGuides(ctx, g){
-  const pt = (i, scale) => { const a = i/g.N*2*Math.PI, r = g.rOuter[i]*scale; return [g.cx + Math.cos(a)*r, g.cy + Math.sin(a)*r]; };
-  const loop = (scale, color) => { ctx.beginPath(); for (let i=0;i<=g.N;i+=4){ const [x, y] = pt(i % g.N, scale); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-    ctx.closePath(); ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke(); };
-  ctx.save();
-  ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2;
-  for (let i=0;i<g.N;i+=g.N/48){ const [x0, y0] = pt(i, 1), [x1, y1] = pt(i, g.k); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
-  loop(1, "#00e5ff"); loop(g.k, "#ffd60a");
-  ctx.restore();
-}
-
-function render(ctx, p){
-  glass(ctx);
-  noisePanel(ctx, p);
-}
-
-const art = document.createElement("canvas"); art.width = art.height = S;
-function masked(size){
-  const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d");
-  squircle(x,size); x.clip(); x.drawImage(art,0,0,size,size); return c;
-}
-
-function draw(rebuildStrip){
-  for (const k of keys) $(k+"V").textContent = $(k).value;
-  render(art.getContext("2d"), P());
-  const big = $("big").getContext("2d"); big.clearRect(0,0,S,S); big.save(); squircle(big,S); big.clip(); big.drawImage(art,0,0); big.restore();
-  if (showGuides && lastGuides) drawGuides(big, lastGuides);
-  const dpr = devicePixelRatio || 1;
-  $("sizes").replaceChildren(...[60,40].map(pt => { const im = new Image(); im.src = masked(Math.round(pt*dpr)).toDataURL(); im.style.width = im.style.height = pt+"px"; return im; }));
-  if (rebuildStrip) buildStrip();
-}
-
-function buildStrip(){
-  const dpr = devicePixelRatio || 1, src = masked(Math.round(60*dpr)).toDataURL(), kids = [];
-  const dummies = ["#34c759","#0a84ff","#ff9f0a","#ffffff"];
-  for (let i=0;i<24;i++){
-    if (i % 2 === 0){ const im = new Image(); im.src = src; kids.push(im); }
-    else { const c = document.createElement("canvas"); c.width = c.height = 120; const x = c.getContext("2d"); squircle(x,120); x.fillStyle = dummies[i%4]; x.fill(); kids.push(c); }
-  }
-  $("track").replaceChildren(...kids);
-}
-
-let pos = 0, last = performance.now(), lastLive = 0;
-function tick(now){
-  pos -= 18 * (now - last)/1000; last = now;
-  const w = $("track").scrollWidth/2; if (-pos > w) pos += w;
-  $("track").style.transform = `translateX(${pos}px)`;
-  if (live && now - lastLive > 83){ frame++; lastLive = now; draw(true); }  // ~12 fps static
-  requestAnimationFrame(tick);
-}
-
-const row = $("styles");
-for (const s of STYLES){ const b = document.createElement("button"); b.textContent = s; if (s === style) b.className = "on";
-  b.onclick = () => { style = s; [...row.children].forEach(c => c.className = c === b ? "on" : ""); draw(true); }; row.appendChild(b); }
-for (const k of keys) $(k).addEventListener("input", () => draw(true));
-let showGuides = false;
-$("guides").onclick = () => { showGuides = !showGuides; $("guides").className = showGuides ? "on" : ""; draw(false); };
-$("live").onclick = () => { live = !live; $("live").textContent = `Live static: ${live ? "on" : "off"}`; $("live").className = live ? "on" : ""; };
-$("export").onclick = () => { const a = document.createElement("a"); a.download = "backroom-half-split-1024.png"; a.href = art.toDataURL("image/png"); a.click(); };
-// Icon Composer layers, bottom to top: glass background, noise button.
-// Transparent PNGs so Icon Composer can put its own glass between and over them.
-$("layers").onclick = async () => {
-  const p = P(), layer = paint => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
-  const background = layer(glass);
-  const noiseLayer = layer(ctx => noisePanel(ctx, p));
-  for (const [name, c] of [["1-background", background], ["2-noise", noiseLayer]]){
-    const a = document.createElement("a"); a.download = `backroom-${name}.png`; a.href = c.toDataURL("image/png"); a.click();
-    await new Promise(res => setTimeout(res, 300));  // browsers drop rapid back-to-back downloads
-  }
-};
-draw(true); requestAnimationFrame(tick);
-</script>
+<script src="lab.js"></script>
 </body>
 </html>
