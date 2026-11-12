@@ -47,6 +47,7 @@ All Debug builds only (`#if DEBUG`) unless marked otherwise.
 |---|---|---|
 | `AMR_PLAYTEST="<album substring>"` | Plays that library album's first 6 songs muted, 5 s apart, as if tapped. Read tap-to-audible from the `[AMR][timing]` lines. Also starts a main-thread stall watchdog (`[AMR][stall]`). Logs `[AMR-PLAYTEST]`. | LaunchHooks.swift |
 | `AMR_SEARCHTEST="query\|query"` | Searches each query, logs time to results and the final top 3, times a fresh album-facts fetch, then plays the top song muted for 9 s. Logs `[AMR-SEARCHTEST]`. | LaunchHooks.swift |
+| `AMR_ONBOARDING=1` (Debug) | Shows the first-launch onboarding on every launch, even after it was completed. | OnboardingView.swift (`shouldShow`) |
 | `AMR_TAB=home\|radio\|library\|search` | Opens that tab at launch (hands-off screenshots). Same as `-snapshotTab`. | LaunchHooks.swift (`tab`) |
 | `AMR_STALLS=1` | Main-thread watchdog from process start: logs `[AMR][stall] main blocked Nms at +Nms` for any gap over 120 ms. | AppleMusicReplicaApp.swift (`LaunchProbe`) |
 | `AMR_SHOW=libedit` | Opens the Library row editor sheet. | Views/LibraryView.swift |
