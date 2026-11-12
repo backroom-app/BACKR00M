@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icon Lab</title>
+<style>
+  :root { --bg:#0b0b0d; --panel:#16161a; --line:#2a2a30; --text:#ececf1; --dim:#8b8b95; --accent:#ff2d55; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  header { padding:16px 20px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  header p { margin:0; color:var(--dim); }
+  .wrap { display:grid; grid-template-columns:300px 1fr; min-height:calc(100vh - 58px); }
+  @media (max-width:900px){ .wrap{ grid-template-columns:1fr; } }
+  aside { background:var(--panel); border-right:1px solid var(--line); padding:16px; display:flex; flex-direction:column; gap:14px; }
+  label { display:flex; flex-direction:column; gap:4px; color:var(--dim); font-size:12px; }
+  label span.v { color:var(--text); font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .row { display:flex; gap:6px; flex-wrap:wrap; }
+  button { background:#24242a; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 10px; cursor:pointer; font:inherit; }
+  button.on { background:var(--accent); border-color:var(--accent); }
+  main { padding:20px; display:flex; flex-direction:column; gap:24px; overflow:hidden; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:18px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .card.sel { outline:2px solid var(--accent); }
+  .card h3 { margin:0; font-size:13px; display:flex; justify-content:space-between; }
+  .card h3 small { color:var(--dim); font-weight:400; }
+  .big { width:100%; aspect-ratio:1; border-radius:22%; }
+  .smalls { display:flex; align-items:center; gap:14px; padding:10px; border-radius:10px; }
+  .smalls img { width:60px; height:60px; }
+  .smalls img.s40 { width:40px; height:40px; }
+  .yn { display:flex; gap:6px; }
+  .yn button { flex:1; }
+  .home { position:relative; height:160px; border-radius:18px; overflow:hidden; border:1px solid var(--line); }
+  .home .track { position:absolute; top:40px; left:0; display:flex; gap:28px; will-change:transform; }
+  .home .track img, .home .track .dummy { width:60px; height:60px; flex:none; }
+  .home .track .label { font-size:11px; text-align:center; color:#fff; margin-top:4px; text-shadow:0 1px 2px #000; }
+  h2 { font-size:14px; margin:0 0 8px; color:var(--dim); font-weight:600; }
+  .note { color:var(--dim); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Backroom Icon Lab</h1>
+  <p>Six very different tests. Mark each Y or N; tune the noise on the left. Tinted and Clear are rough simulations, so confirm on the phone.</p>
+</header>
+<div class="wrap">
+<aside>
+  <label>Grain size at 1024 (px) <span class="v" id="grainV"></span><input id="grain" type="range" min="1" max="24" value="6"></label>
+  <label>Hue centre <span class="v" id="hueV"></span><input id="hue" type="range" min="0" max="359" value="350"></label>
+  <label>Hue spread (keep neighbours: under ~70) <span class="v" id="spreadV"></span><input id="spread" type="range" min="0" max="180" value="45"></label>
+  <label>Lightness range (tinted needs contrast) <span class="v" id="lightV"></span><input id="light" type="range" min="0" max="45" value="22"></label>
+  <label>Black border width <span class="v" id="borderV"></span><input id="border" type="range" min="0" max="160" value="70"></label>
+  <label>Border blur <span class="v" id="blurV"></span><input id="blur" type="range" min="0" max="120" value="45"></label>
+  <label>Seed <span class="v" id="seedV"></span><input id="seed" type="range" min="1" max="999" value="7"></label>
+  <div>
+    <h2>Wallpaper</h2>
+    <div class="row" id="walls"></div>
+  </div>
+  <div>
+    <h2>Appearance</h2>
+    <div class="row" id="modes"></div>
+  </div>
+  <div>
+    <h2>Simulate system glass rim</h2>
+    <div class="row"><button id="rim" class="on">On</button></div>
+  </div>
+  <div>
+    <h2>Scroll test</h2>
+    <label>Speed (px/s, sub-pixel steps) <span class="v" id="speedV"></span><input id="speed" type="range" min="0" max="120" value="18"></label>
+  </div>
+  <button id="export">Export selected as 1024 PNG</button>
+  <p class="note">Click a card to select it. Y/N marks are kept in this browser.</p>
+</aside>
+<main>
+  <section>
+    <h2>Home screen, moving (60 pt icons; watch the grain shimmer)</h2>
+    <div class="home" id="home"><div class="track" id="track"></div></div>
+  </section>
+  <section class="grid" id="grid"></section>
+</main>
+</div>
+
+<script>
+const S = 1024;
+const TESTS = [
+  { id:"T1", name:"Half split", note:"noise left half, black border + blur, glass line, clean glass right" },
+  { id:"T2", name:"Narrow strip", note:"thin noise band on the left, same border + blur" },
+  { id:"T3", name:"Diagonal", note:"noise lower-left triangle, hard diagonal glass line, no blur" },
+  { id:"T4", name:"Inverted window", note:"noise everywhere, clean glass oval centre" },
+  { id:"T5", name:"Dark base", note:"near-black noise with hot specks, left half" },
+  { id:"T6", name:"Clean control", note:"no noise: black glass, one saturated line" },
+];
+const WALLS = {
+  "Dark": ctx => { ctx.fillStyle = "#0d0d10"; ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height); },
+  "Light": ctx => { ctx.fillStyle = "#e9e6e1"; ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height); },
+  "Busy": ctx => {
+    const w = ctx.canvas.width, h = ctx.canvas.height, g = ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,"#2b5cff"); g.addColorStop(.5,"#ffb347"); g.addColorStop(1,"#1fbf8f");
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+    for (let i=0;i<9;i++){ ctx.fillStyle = `hsla(${i*40},80%,60%,.5)`; ctx.beginPath(); ctx.arc((i*137)%w,(i*71)%h,60,0,7); ctx.fill(); }
+  },
+};
+const MODES = ["Default", "Dark", "Tinted", "Clear"];
+const state = { wall:"Dark", mode:"Default", rim:true, selected:"T1", marks: load() };
+
+function load(){ try { return JSON.parse(localStorage.getItem("iconlab.marks")||"{}"); } catch { return {}; } }
+function save(){ try { localStorage.setItem("iconlab.marks", JSON.stringify(state.marks)); } catch {} }
+const $ = id => document.getElementById(id);
+const P = () => ({ grain:+$("grain").value, hue:+$("hue").value, spread:+$("spread").value, light:+$("light").value,
+                   border:+$("border").value, blur:+$("blur").value, seed:+$("seed").value });
+
+// Seeded PRNG (mulberry32).
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// Apple-like continuous corner: superellipse, n≈5.
+function squircle(ctx, size){
+  const n = 5, r = size/2; ctx.beginPath();
+  for (let i=0;i<=360;i++){ const a = i*Math.PI/180, c = Math.cos(a), s = Math.sin(a);
+    const x = r + r*Math.sign(c)*Math.pow(Math.abs(c), 2/n), y = r + r*Math.sign(s)*Math.pow(Math.abs(s), 2/n);
+    i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); }
+  ctx.closePath();
+}
+
+function glass(ctx){
+  const g = ctx.createLinearGradient(0,0,0,S);
+  g.addColorStop(0,"#202026"); g.addColorStop(1,"#060608");
+  ctx.fillStyle = g; ctx.fillRect(0,0,S,S);
+  const sheen = ctx.createRadialGradient(S*.25,S*.1,0,S*.25,S*.1,S*.7);
+  sheen.addColorStop(0,"rgba(255,255,255,.10)"); sheen.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle = sheen; ctx.fillRect(0,0,S,S);
+}
+
+function noise(ctx, p, dark){
+  const r = rng(p.seed), g = Math.max(1,p.grain);
+  for (let y=0;y<S;y+=g) for (let x=0;x<S;x+=g){
+    if (dark && r() > 0.07) { ctx.fillStyle = `hsl(${p.hue},30%,${3+r()*6}%)`; }
+    else {
+      const h = (p.hue + (r()*2-1)*p.spread + 360) % 360, l = 50 + (r()*2-1)*p.light;
+      ctx.fillStyle = `hsl(${h},100%,${l}%)`;
+    }
+    ctx.fillRect(x,y,g,g);
+  }
+}
+
+// Fills `path` with noise, then a blurred black border along its edge.
+function noiseRegion(ctx, p, path, {dark=false, border=true}={}){
+  ctx.save(); path(ctx); ctx.clip(); noise(ctx, p, dark);
+  if (border && p.border > 0){
+    ctx.filter = `blur(${p.blur}px)`; ctx.strokeStyle = "#000"; ctx.lineWidth = p.border*2;
+    path(ctx); ctx.stroke(); ctx.filter = "none";
+  }
+  ctx.restore();
+}
+
+function glassLine(ctx, draw, color="rgba(255,255,255,.55)"){
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 10; ctx.shadowColor = color; ctx.shadowBlur = 24;
+  ctx.beginPath(); draw(ctx); ctx.stroke(); ctx.restore();
+}
+
+function render(id, p){
+  const c = document.createElement("canvas"); c.width = c.height = S; const ctx = c.getContext("2d");
+  glass(ctx);
+  const rect = (x,y,w,h) => ctx2 => { ctx2.beginPath(); ctx2.rect(x,y,w,h); };
+  if (id === "T1"){ noiseRegion(ctx,p,rect(0,0,S/2,S)); glassLine(ctx,c=>{c.moveTo(S/2,0);c.lineTo(S/2,S);}); }
+  if (id === "T2"){ noiseRegion(ctx,p,rect(0,0,S*.2,S)); glassLine(ctx,c=>{c.moveTo(S*.2,0);c.lineTo(S*.2,S);}); }
+  if (id === "T3"){ noiseRegion(ctx,p,c=>{c.beginPath();c.moveTo(0,0);c.lineTo(0,S);c.lineTo(S,S);c.closePath();},{border:false});
+                    glassLine(ctx,c=>{c.moveTo(0,0);c.lineTo(S,S);}); }
+  if (id === "T4"){ noiseRegion(ctx,p,rect(0,0,S,S),{border:false});
+                    const oval = c=>{c.beginPath();c.ellipse(S/2,S/2,S*.27,S*.27,0,0,7);};
+                    ctx.save(); oval(ctx); ctx.clip(); glass(ctx); ctx.restore();
+                    if (p.border>0){ ctx.save(); ctx.filter=`blur(${p.blur}px)`; ctx.strokeStyle="#000"; ctx.lineWidth=p.border*2; oval(ctx); ctx.stroke(); ctx.restore(); }
+                    glassLine(ctx,c=>{c.ellipse(S/2,S/2,S*.27,S*.27,0,0,7);}); }
+  if (id === "T5"){ noiseRegion(ctx,p,rect(0,0,S/2,S),{dark:true}); glassLine(ctx,c=>{c.moveTo(S/2,0);c.lineTo(S/2,S);}); }
+  if (id === "T6"){ ctx.save(); ctx.filter=`blur(${Math.max(p.blur,20)}px)`; ctx.strokeStyle="#000"; ctx.lineWidth=Math.max(p.border,40)*2; ctx.strokeRect(0,0,S,S); ctx.restore();
+                    glassLine(ctx,c=>{c.moveTo(S/2,S*.18);c.lineTo(S/2,S*.82);},`hsl(${p.hue},100%,55%)`); }
+  return c;
+}
+
+// Applies the system look at `size`: squircle mask, optional rim, then the appearance mode over a wallpaper.
+function present(src, size){
+  const c = document.createElement("canvas"); c.width = c.height = size; const ctx = c.getContext("2d");
+  WALLS[state.wall](ctx);
+  const icon = document.createElement("canvas"); icon.width = icon.height = size; const ic = icon.getContext("2d");
+  ic.save(); squircle(ic,size); ic.clip(); ic.drawImage(src,0,0,size,size);
+  if (state.rim){ const g = ic.createLinearGradient(0,0,size,size); g.addColorStop(0,"rgba(255,255,255,.55)"); g.addColorStop(.5,"rgba(255,255,255,0)"); g.addColorStop(1,"rgba(255,255,255,.25)");
+    ic.strokeStyle = g; ic.lineWidth = Math.max(1,size*.012); squircle(ic,size); ic.stroke(); }
+  ic.restore();
+  if (state.mode === "Tinted" || state.mode === "Clear" || state.mode === "Dark"){
+    const d = ic.getImageData(0,0,size,size), a = d.data;
+    for (let i=0;i<a.length;i+=4){
+      if (!a[i+3]) continue;
+      const lum = .2126*a[i] + .7152*a[i+1] + .0722*a[i+2];
+      if (state.mode === "Tinted"){ a[i] = lum*1.0; a[i+1] = lum*.55; a[i+2] = lum*.35; }      // amber-tinted mono
+      else if (state.mode === "Clear"){ a[i] = a[i+1] = a[i+2] = 255; a[i+3] = Math.min(255, 40 + lum*.8); } // frosted white by luminance
+      else { a[i] *= .85; a[i+1] *= .85; a[i+2] *= .85; }                                   // dark mode dims slightly
+    }
+    ic.putImageData(d,0,0);
+  }
+  if (state.mode === "Clear"){ ctx.save(); squircle(ctx,size); ctx.clip(); ctx.filter = `blur(${size*.04}px)`; WALLS[state.wall](ctx); ctx.restore(); }
+  ctx.drawImage(icon,0,0);
+  return c;
+}
+
+let cache = {};
+function draw(){
+  const p = P();
+  for (const k of ["grain","hue","spread","light","border","blur","seed","speed"]) $(k+"V").textContent = $(k).value;
+  cache = {}; for (const t of TESTS) cache[t.id] = render(t.id, p);
+  const grid = $("grid"); grid.innerHTML = "";
+  for (const t of TESTS){
+    const card = document.createElement("div"); card.className = "card" + (state.selected === t.id ? " sel" : "");
+    const mark = state.marks[t.id];
+    card.innerHTML = `<h3>${t.id} · ${t.name} <small>${mark ? mark : ""}</small></h3><div class="note">${t.note}</div>`;
+    const big = present(cache[t.id], 512); big.className = "big"; card.appendChild(big);
+    const smalls = document.createElement("div"); smalls.className = "smalls";
+    const wall = document.createElement("canvas"); wall.width = wall.height = 4; WALLS[state.wall](wall.getContext("2d"));
+    smalls.style.background = `url(${wall.toDataURL()}) center/cover`;
+    for (const [px, cls] of [[180,""],[120,"s40"]]){ const im = new Image(); im.src = present(cache[t.id], px).toDataURL(); if (cls) im.className = cls; smalls.appendChild(im); }
+    card.appendChild(smalls);
+    const yn = document.createElement("div"); yn.className = "yn";
+    for (const v of ["Y","N"]){ const b = document.createElement("button"); b.textContent = v; if (mark === v) b.className = "on";
+      b.onclick = e => { e.stopPropagation(); state.marks[t.id] = mark === v ? undefined : v; save(); draw(); }; yn.appendChild(b); }
+    card.appendChild(yn);
+    card.onclick = () => { state.selected = t.id; draw(); };
+    grid.appendChild(card);
+  }
+  buildHome();
+}
+
+function buildHome(){
+  const home = $("home"), track = $("track"); track.innerHTML = "";
+  const wall = document.createElement("canvas"); wall.width = 400; wall.height = 160; WALLS[state.wall](wall.getContext("2d"));
+  home.style.background = `url(${wall.toDataURL()}) center/cover`;
+  const dummies = ["#34c759","#0a84ff","#ff9f0a","#ffffff","#5e5ce6"];
+  for (let i=0;i<3;i++) for (const t of TESTS){
+    const cell = document.createElement("div");
+    // Device-pixel icon (60 pt at the screen's scale), resampled by the browser as it moves.
+    const im = new Image(); im.src = present(cache[t.id], Math.round(60*devicePixelRatio)).toDataURL(); cell.appendChild(im);
+    const lab = document.createElement("div"); lab.className = "label"; lab.textContent = t.id; cell.appendChild(lab);
+    track.appendChild(cell);
+    const d = document.createElement("div"); const dc = document.createElement("canvas"); dc.width = dc.height = 120;
+    const dx = dc.getContext("2d"); squircle(dx,120); dx.fillStyle = dummies[(i+t.id.charCodeAt(1))%dummies.length]; dx.fill();
+    dc.className = "dummy"; d.appendChild(dc); const l2 = document.createElement("div"); l2.className = "label"; l2.textContent = "App"; d.appendChild(l2);
+    track.appendChild(d);
+  }
+}
+
+let x = 0, last = performance.now();
+function tick(now){
+  const dt = (now - last)/1000; last = now; const track = $("track");
+  x -= +$("speed").value * dt; const w = track.scrollWidth/3; if (-x > w) x += w;
+  track.style.transform = `translateX(${x}px)`;  // sub-pixel steps on purpose
+  requestAnimationFrame(tick);
+}
+
+function setupButtons(id, options, key){
+  const row = $(id);
+  for (const o of options){ const b = document.createElement("button"); b.textContent = o; if (state[key] === o) b.className = "on";
+    b.onclick = () => { state[key] = o; [...row.children].forEach(c => c.className = c === b ? "on" : ""); draw(); }; row.appendChild(b); }
+}
+
+setupButtons("walls", Object.keys(WALLS), "wall");
+setupButtons("modes", MODES, "mode");
+$("rim").onclick = () => { state.rim = !state.rim; $("rim").className = state.rim ? "on" : ""; $("rim").textContent = state.rim ? "On" : "Off"; draw(); };
+for (const k of ["grain","hue","spread","light","border","blur","seed"]) $(k).addEventListener("input", draw);
+$("speed").addEventListener("input", () => $("speedV").textContent = $("speed").value);
+$("export").onclick = () => {
+  // Full-bleed square: iOS applies the mask itself.
+  const a = document.createElement("a"); a.download = `backroom-${state.selected}-1024.png`; a.href = cache[state.selected].toDataURL("image/png"); a.click();
+};
+draw(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
