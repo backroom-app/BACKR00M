@@ -54,6 +54,10 @@ enum LaunchHooks {
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             if player.currentTrack != nil {
                 NativeNowPlayingPresenter.shared.expand(player: player, skipGate: LNPopupSkipGate())
+                if ProcessInfo.processInfo.environment["AMR_NATIVE_CLOSE"] != nil {
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    NativeNowPlayingPresenter.shared.collapse()
+                }
             }
         }
         // SHEET SPIKE: AMR_SHEETSPIKE=source|stock presents a plain test screen the way Apple's
