@@ -173,7 +173,14 @@ struct NowPlayingScreen: View {
                         .frame(height: morphState.miniHeight)
                         .opacity(morphState.style == .mini ? 1 : 0)
                         .allowsHitTesting(morphState.phase == .collapsed)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                            print("[AMR][mini] \($0.integral) phase=\(morphState.phase)")
+                        }
                 }
+                // Apple (MediaCoreUI 0x1cdedd86c): Color.clear.overlay(alignment: .top){...}
+                // .ignoresSafeArea(.all) - the mini layout sits at the sheet's TOP edge, not 47pt
+                // below it under the full-screen safe area.
+                .ignoresSafeArea()
         } else {
             screen
         }
