@@ -58,7 +58,9 @@ function balloon(p){
   const cells = new Map();
   const cell = (c, r) => { const key = c*100003 + r; let v = cells.get(key);
     if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ p.seed), p); cells.set(key, v); } return v; };
-  const L = norm([-0.45, -0.6, 0.66]), H = norm([L[0], L[1], L[2] + 1]), flatShade = 0.35 + 0.75*L[2];
+  // Low ambient so the sides turned away from the top-left light fall off into shadow.
+  const AMB = 0.15, DIF = 1.0;
+  const L = norm([-0.45, -0.6, 0.66]), H = norm([L[0], L[1], L[2] + 1]), flatShade = AMB + DIF*L[2];
   const out = document.createElement("canvas"); out.width = W; out.height = S;
   const ctx = out.getContext("2d"), img = ctx.createImageData(W, S), d = img.data;
   for (let py = 0; py < S; py++) for (let px = 0; px < W; px++){
@@ -71,7 +73,7 @@ function balloon(p){
       const texR = ri + band*arc*t/14; tx = cx + dx*texR; ty = cy + dy*texR; m = slope(t, band);
     }
     const rgb = cell(Math.floor(tx/size), Math.floor(ty/size)), n = norm([-m*dx, -m*dy, 1]);
-    const shade = (0.35 + 0.75*Math.max(0, dot(n, L))) / flatShade, spec = Math.max(0, dot(n, H))**40 * 0.8 * b;
+    const shade = (AMB + DIF*Math.max(0, dot(n, L))) / flatShade, spec = Math.max(0, dot(n, H))**40 * 0.8 * b;
     const o = (py*W + px)*4;
     for (let c = 0; c < 3; c++) d[o + c] = Math.min(255, rgb[c]*shade + 255*spec);
     d[o + 3] = 255;
@@ -91,21 +93,28 @@ function glass(ctx){
   ctx.fillStyle = sheen; ctx.fillRect(0, 0, S, S);
 }
 
-/// Shadow cast onto the glass, faint at the top and darkest at the bottom (light from top-left).
-function shadow(ctx, lift){
-  if (!lift) return;
-  const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
-  x.shadowColor = "rgba(0,0,0,.9)"; x.shadowBlur = lift*1.2; x.shadowOffsetX = lift*0.35 + S*2; x.shadowOffsetY = lift*0.6;
-  x.translate(-S*2, 0); panelPath(x); x.fill(); x.setTransform(1, 0, 0, 1, 0, 0);
-  x.globalCompositeOperation = "destination-in";
-  const fade = x.createLinearGradient(0, 0, 0, S); fade.addColorStop(0, "rgba(0,0,0,.25)"); fade.addColorStop(1, "#000");
-  x.fillStyle = fade; x.fillRect(0, 0, S, S);
-  ctx.drawImage(c, 0, 0);
+/// Shadows on the glass (light from top-left): a long soft cast shadow that grows with the
+/// balloon's height, faint at the top and darkest at the bottom, plus a tight contact shadow
+/// where the balloon touches the glass.
+function shadow(ctx, p){
+  if (!p.lift) return;
+  const reach = p.lift * (0.6 + p.bulge/100);   // a puffier balloon throws a longer shadow
+  const layer = (blur, dx, dy, alpha, fadeTop) => {
+    const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
+    x.shadowColor = `rgba(0,0,0,${alpha})`; x.shadowBlur = blur; x.shadowOffsetX = dx + S*2; x.shadowOffsetY = dy;
+    x.translate(-S*2, 0); panelPath(x); x.fill(); x.setTransform(1, 0, 0, 1, 0, 0);
+    x.globalCompositeOperation = "destination-in";
+    const fade = x.createLinearGradient(0, 0, 0, S); fade.addColorStop(0, `rgba(0,0,0,${fadeTop})`); fade.addColorStop(1, "#000");
+    x.fillStyle = fade; x.fillRect(0, 0, S, S);
+    ctx.drawImage(c, 0, 0);
+  };
+  layer(reach*1.4, reach*0.45, reach*0.7, .85, .2);   // cast
+  layer(reach*0.18, reach*0.06, reach*0.08, .95, .6); // contact
 }
 
 /// The noise layer on its own (transparent around it): shadow, balloon, thin rim.
 function noiseLayer(ctx, p){
-  shadow(ctx, p.lift);
+  shadow(ctx, p);
   ctx.save(); panelPath(ctx); ctx.clip(); ctx.drawImage(balloon(p), 0, 0); ctx.restore();
   ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${.35*p.lift/120 + .1})`; ctx.lineWidth = 3; panelPath(ctx); ctx.stroke(); ctx.restore();
 }
