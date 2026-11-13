@@ -41,7 +41,7 @@ Several hooks can be combined in one launch, for example
 
 ## Environment hooks
 
-All Debug builds only (`#if DEBUG`) unless marked otherwise.
+All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
 
 | Variable | What it does | Where |
 |---|---|---|
@@ -53,17 +53,17 @@ All Debug builds only (`#if DEBUG`) unless marked otherwise.
 | `AMR_STALLS=1` | Main-thread watchdog from process start: logs `[AMR][stall] main blocked Nms at +Nms` for any gap over 120 ms. | AppleMusicReplicaApp.swift (`LaunchProbe`) |
 | `AMR_SHOW=libedit` | Opens the Library row editor sheet. | Views/LibraryView.swift |
 | `AMR_SHOW=recents` | Seeds three recent searches if there are none and focuses the search field after 1 s. | Views/SearchView.swift |
-| `AMR_AUTOALBUM="<album substring>"` | Opens that album page full screen, waits 2.5 s, writes `Documents/snapshots/auto-latest.png` (snapshot is Debug only). Same as `-AMR-autoalbum`. **The page-open part is compiled in Release too.** | LaunchHooks.swift |
+| `AMR_AUTOALBUM="<album substring>"` | Opens that album page full screen, waits 2.5 s, writes `Documents/snapshots/auto-latest.png` (snapshot is Debug only). Same as `-AMR-autoalbum`. | LaunchHooks.swift |
 | `AMR_NPCAPTURE="<album substring>"` | Plays the album's first track muted, pauses at 0:00 and opens Now Playing, ready for a screenshot. Replaces the queue. | LaunchHooks.swift |
 | `AMR_FREEZEOPEN=1` | Opens Now Playing on the restored track 5 s after launch (flight freeze test). | LaunchHooks.swift |
 | `AMR_RESET_TIPS=1` | Resets TipKit so every tip shows again. | Views/Tips.swift |
-| `AMR_ZOOM_OPEN=1` | A/B switch for the alternative zoom-open choreography. Also `defaults write <bundle> zoomOpen -bool YES`. **Compiled in Release too.** | Views/NativeMorphDriver.swift |
-| `AMR_BLEED_REFERENCE_FILL=1` | Draws black in place of the backdrop, to isolate the artwork bleed in a capture. **Compiled in Release too.** | Views/BackdropEngine.swift |
+| `AMR_ZOOM_OPEN=1` | A/B switch for the alternative zoom-open choreography. Also `defaults write <bundle> zoomOpen -bool YES`. | Views/NativeMorphDriver.swift |
+| `AMR_BLEED_REFERENCE_FILL=1` | Draws black in place of the backdrop, to isolate the artwork bleed in a capture. | Views/BackdropEngine.swift |
 
 ## Launch arguments
 
-These are NOT behind `#if DEBUG` unless noted: they are inert without the
-argument, but they do ship.
+Release builds ignore all of them: each one checks `LaunchHooks.enabled`,
+which is false outside Debug. `AMR_NATIVE_NP` is a feature flag, not a hook, and still ships.
 
 | Argument | What it does | Where |
 |---|---|---|
