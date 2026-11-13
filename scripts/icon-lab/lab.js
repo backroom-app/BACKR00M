@@ -4,7 +4,8 @@ const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
 const keys = ["grain", "sat", "black", "light", "pad", "block", "curve", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
-let style = "RGB static";
+const STYLES = ["RGB primaries", "RGB static", "Full spectrum"];
+let style = STYLES[0];
 
 function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -46,6 +47,11 @@ function hsl2rgb(h, s, l){
 }
 function cellRGB(r, p){
   if (r()*100 < p.black) return [0, 0, 0];
+  if (style === "RGB primaries"){
+    // One pure primary per cell: on screen each cell lights a single subpixel colour.
+    const c = [[255, 0, 0], [0, 255, 0], [0, 0, 255]][Math.floor(r()*3)], mix = p.sat/100, gr = 85;
+    return c.map(v => gr + (v - gr)*mix);
+  }
   if (style === "RGB static"){
     const ch = () => r() < .5 ? 0 : 255, mix = p.sat/100, c = [ch(), ch(), ch()], gr = (c[0] + c[1] + c[2])/3;
     return c.map(v => gr + (v - gr)*mix);
@@ -147,7 +153,7 @@ let pos = 0, last = performance.now();
 })(last);
 
 const save = (name, c) => { const a = document.createElement("a"); a.download = name; a.href = c.toDataURL("image/png"); a.click(); };
-$("style").onclick = () => { style = style === "RGB static" ? "Full spectrum" : "RGB static"; $("style").textContent = style; draw(); };
+$("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
 for (const k of keys) $(k).addEventListener("input", draw);
 $("export").onclick = () => save("backroom-1024.png", art);
 // Icon Composer layers, bottom to top: glass, noise. Transparent so it can add its own glass.
