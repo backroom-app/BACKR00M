@@ -1,5 +1,5 @@
 // Backroom icon lab: the song's spectrogram (or static), balloon-warped, fanning out off the bottom
-// edge; a frosted glass square over the top part; a glass whole note on top; dark glass behind.
+// edge, frosted more and more toward the bottom; a glass whole note on top; dark glass behind.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
 const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "frost", "note", "flat", "bulge", "seed"];
@@ -37,8 +37,7 @@ function squircle(ctx, size){
 /// Layout, laid out pointing right (drawn rotated 90° clockwise): the noise runs from xL (the
 /// icon's top, padded) to x1 = S (off the bottom edge), half-height H, corner radius R.
 /// Bottom fan: over the last `fanlen`% of the length the sides flare out on a curve, to
-/// 1 + bulge times the half-height at the bottom edge. The glass square covers xL to x0, the
-/// start of the fan: its bottom edge is the line between frosted and clear.
+/// 1 + bulge times the half-height at the bottom edge.
 function geometry(p){
   const xL = p.pad, x1 = S, H = S/2 - p.pad, L = Math.max(1, (x1 - xL)*p.fanlen/100), x0 = x1 - L;
   const spread = x => { const f = Math.min(1, Math.max(0, (x - x0)/L)); return 1 + p.bulge/100*f*f; };
@@ -57,17 +56,6 @@ function shapePath(g){
   for (let x = g.xL + g.R; x < g.x1; x += 4) path.lineTo(x, CY - g.half(x));
   path.lineTo(g.x1, CY - g.half(g.x1)); path.lineTo(g.x1, CY + g.half(g.x1));
   for (let x = g.x1 - 4; x >= g.xL + g.R; x -= 4) path.lineTo(x, CY + g.half(x));
-  path.closePath();
-  return path;
-}
-
-/// The glass square: the noise's top part down to the fan, squircle corners on all four.
-function squarePath(g){
-  const path = new Path2D();
-  corner(path, g.R, g.x0 - g.R, CY + g.H - g.R, 0);
-  corner(path, g.R, g.xL + g.R, CY + g.H - g.R, Math.PI/2);
-  corner(path, g.R, g.xL + g.R, CY - g.H + g.R, Math.PI);
-  corner(path, g.R, g.x0 - g.R, CY - g.H + g.R, 1.5*Math.PI);
   path.closePath();
   return path;
 }
@@ -115,10 +103,8 @@ const warpMap = new Float32Array(S*S*2);
 /// the texture. Holes are what the icon lost. Shows the result and the share recovered.
 function unwarp(p){
   const g = geometry(p), T = 512, out = $("unwarp"), x = out.getContext("2d");
-  const pcs = noisePieces(p), sq = pcs.square.getContext("2d").getImageData(0, 0, S, S).data;
-  const shown = pcs.fan.getContext("2d").getImageData(0, 0, S, S).data;
-  if (p.frost) frost(sq, p, true);   // un-frost: replay the swaps backwards
-  for (let i = 3; i < sq.length; i += 4) if (sq[i] === 255) for (let c = -3; c <= 0; c++) shown[i + c] = sq[i + c];
+  const shown = noiseCanvas(p).getContext("2d").getImageData(0, 0, S, S).data;
+  if (p.frost) frost(shown, p, true);   // un-frost: replay the swaps backwards
   const rec = x.createImageData(T, T), d = rec.data; let filled = 0;
   for (let Y = 0; Y < S; Y++) for (let X = 0; X < S; X++){
     const o = (Y*S + X)*4, u = (X + .5)/(S/2) - 1, v = (Y + .5)/(S/2) - 1;
@@ -196,11 +182,11 @@ function glass(ctx){
 const rotated = ctx => { ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2); };
 
 /// Frosted glass that can be undone: real frost scatters light rather than averaging it, so this
-/// scatters pixels. Each pixel of the square layer swaps with a seeded random neighbour up to `frost`
-/// px away, the reach growing (squared) from nothing at the top to full at the square's bottom edge. Swaps only
+/// scatters pixels. Each pixel of the noise swaps with a seeded random neighbour up to `frost`
+/// px away, the reach growing (squared) from nothing at the top to full at the bottom edge. Swaps only
 /// move pixels, never mix them, so replaying them backwards (`inverse`) restores every pixel.
 function frost(d, p, inverse = false){
-  const g = geometry(p), top = g.xL, span = g.x0 - g.xL, idx = [];   // screen y = unrotated x
+  const g = geometry(p), top = g.xL, span = g.x1 - g.xL, idx = [];   // screen y = unrotated x
   for (let i = 0; i < S*S; i++) if (d[i*4 + 3] === 255) idx.push(i);
   if (inverse) idx.reverse();
   for (const i of idx){
@@ -208,30 +194,22 @@ function frost(d, p, inverse = false){
     if (!reach) continue;
     const r = rng((i*2654435761) ^ (p.seed*40503)), dx = Math.round((r()*2 - 1)*reach), dy = Math.round((r()*2 - 1)*reach);
     const X = i % S + dx, Y2 = Y + dy; if (X < 0 || X >= S || Y2 < 0 || Y2 >= S) continue;
-    const j = Y2*S + X; if (d[j*4 + 3] !== 255) continue;                 // partners stay inside the square
+    const j = Y2*S + X; if (d[j*4 + 3] !== 255) continue;                 // partners stay inside the shape
     for (let c = 0; c < 3; c++){ const v = d[i*4 + c]; d[i*4 + c] = d[j*4 + c]; d[j*4 + c] = v; }
   }
 }
 
-/// The noise cut along the square: "square" (frosted, under the glass square) and "fan" (the clear
-/// rest). In Icon Composer they are two layers of one glass group, so iOS draws its glass edge
-/// around the square and along the line between them.
-function noisePieces(p, step = 1){
-  const g = geometry(p), shape = shapePath(g), sq = squarePath(g), img = noiseImage(p, g, step);
-  const piece = clip => canvas(x => { rotated(x); clip(x); x.drawImage(img, 0, 0); x.restore(); });
-  const square = piece(x => { x.clip(shape); x.clip(sq); });
-  const rest = new Path2D(); rest.addPath(shape); rest.addPath(sq);           // shape minus square
-  const fan = piece(x => x.clip(rest, "evenodd"));
-  if (p.frost && step === 1){ const sx = square.getContext("2d"), im = sx.getImageData(0, 0, S, S); frost(im.data, p); sx.putImageData(im, 0, 0); }
-  return { square, fan };
+/// The noise layer on its own (transparent around it): warped, clipped, frosted. The preview adds
+/// a thin rim; the Icon Composer export leaves it out, Liquid Glass draws its own edge.
+function noiseCanvas(p, step = 1){
+  const g = geometry(p), path = shapePath(g), img = noiseImage(p, g, step);
+  const c = canvas(x => { rotated(x); x.clip(path); x.drawImage(img, 0, 0); x.restore(); });
+  if (p.frost && step === 1){ const cx = c.getContext("2d"), im = cx.getImageData(0, 0, S, S); frost(im.data, p); cx.putImageData(im, 0, 0); }
+  return c;
 }
-
-/// Both pieces as the icon shows them; the preview adds thin rims (Liquid Glass draws its own).
 function noiseLayer(ctx, p, rim = true, step = 1){
-  const { square, fan } = noisePieces(p, step);
-  ctx.drawImage(fan, 0, 0); ctx.drawImage(square, 0, 0);
-  if (rim){ const g = geometry(p); rotated(ctx); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3;
-    ctx.stroke(shapePath(g)); ctx.stroke(squarePath(g)); ctx.restore(); }
+  ctx.drawImage(noiseCanvas(p, step), 0, 0);
+  if (rim){ rotated(ctx); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(shapePath(geometry(p))); ctx.restore(); }
 }
 
 /// A whole note: an oval with a tilted oval hole, `note`% of the icon wide, centred. Its own glass
@@ -265,11 +243,11 @@ function draw(step = 1){
 const save = (name, c) => { const a = document.createElement("a"); a.download = name; a.href = c.toDataURL("image/png"); a.click(); };
 // Hands both layers to the local receiver (port 8766) for the next phone build.
 $("send").onclick = async () => {
-  const p = P(), pcs = noisePieces(p), send = async (name, c) => {
+  const p = P(), send = async (name, c) => {
     const blob = await new Promise(r => c.toBlob(r, "image/png"));
     return (await fetch(`http://127.0.0.1:8766/${name}`, { method: "POST", body: blob })).text();
   };
-  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("square.png", pcs.square), await send("fan.png", pcs.fan), await send("note.png", canvas(ctx => noteLayer(ctx, p, false)))].join(", "); }
+  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("noise.png", noiseCanvas(p)), await send("note.png", canvas(ctx => noteLayer(ctx, p, false)))].join(", "); }
   catch { $("status").textContent = "receiver not running"; }
 };
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
@@ -281,13 +259,11 @@ for (const k of keys){
   $(k).addEventListener("change", () => { cancelAnimationFrame(frame); frame = 0; draw(); });
 }
 $("export").onclick = () => save("backroom-1024.png", art);
-// Icon Composer layers, bottom to top: glass, fan + square (one glass group), note. Transparent so it can add its own glass.
+// Icon Composer layers, bottom to top: glass, noise, note. Transparent so it can add its own glass.
 $("layers").onclick = () => {
   const p = P();
   save("backroom-1-glass.png", canvas(glass));
-  const pcs = noisePieces(p);
-  setTimeout(() => save("backroom-2-fan.png", pcs.fan), 300);
-  setTimeout(() => save("backroom-3-square.png", pcs.square), 450);
+  setTimeout(() => save("backroom-2-noise.png", noiseCanvas(p)), 300);
   setTimeout(() => save("backroom-3-note.png", canvas(ctx => noteLayer(ctx, p, false))), 600);
 };
 draw();
