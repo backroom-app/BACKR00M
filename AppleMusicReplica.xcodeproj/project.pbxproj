@@ -1177,7 +1177,7 @@
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Stubs";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Backroom;
+				INFOPLIST_KEY_CFBundleDisplayName = BACKROOM;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = (
@@ -1218,7 +1218,7 @@
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Stubs";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Backroom;
+				INFOPLIST_KEY_CFBundleDisplayName = BACKROOM;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = (
