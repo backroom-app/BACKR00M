@@ -168,10 +168,11 @@ $("send").onclick = async () => {
 };
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
 // While dragging: one coarse frame per display frame, dropping stale ones. On release: full res.
-let pending = false;
+let frame = 0;
 for (const k of keys){
-  $(k).addEventListener("input", () => { if (!pending){ pending = true; requestAnimationFrame(() => { pending = false; draw(2); }); } });
-  $(k).addEventListener("change", () => draw());
+  $(k).addEventListener("input", () => { frame ||= requestAnimationFrame(() => { frame = 0; draw(2); }); });
+  // Drop any preview still queued, or it would land after (and replace) the full-res draw.
+  $(k).addEventListener("change", () => { cancelAnimationFrame(frame); frame = 0; draw(); });
 }
 $("export").onclick = () => save("backroom-1024.png", art);
 // Icon Composer layers, bottom to top: glass, noise. Transparent so it can add its own glass.
