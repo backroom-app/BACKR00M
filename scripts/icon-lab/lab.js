@@ -71,7 +71,7 @@ function cellRGB(r, p, v = 0.5){
 /// 2. Balloon: on that straightened band (block plus funnel length), the outline is traced as
 ///    a radius per angle; scaled by `flat` it is the no-warp zone. Between the outlines the
 ///    texture follows the arc length of a rolled-off surface, so it squeezes toward the edge.
-function noiseImage(p, g){
+function noiseImage(p, g, step = 1){
   const b = p.bulge/100, size = Math.max(1, p.grain), k = p.flat/100;
   const bx0 = g.xL, bx1 = g.x1, cx = (bx0 + bx1)/2, H = g.H, R = g.R;
   const insideBand = (x, y) => {
@@ -94,7 +94,7 @@ function noiseImage(p, g){
   const out = document.createElement("canvas"); out.width = out.height = S;
   const ctx = out.getContext("2d"), img = ctx.createImageData(S, S), d = img.data;
   const yTop = Math.floor(CY - H), yBot = Math.ceil(CY + H);
-  for (let py = yTop; py < yBot; py++) for (let px = Math.floor(g.xL); px < Math.ceil(g.x1); px++){
+  for (let py = yTop; py < yBot; py += step) for (let px = Math.floor(g.xL); px < Math.ceil(g.x1); px += step){
     const x = px + .5, hh = g.half(x);
     if (Math.abs(py + .5 - CY) > hh + 1) continue;            // outside the funnel (the path clips the rest)
     const y = CY + (py + .5 - CY) * H / Math.max(hh, 0.5);    // 1. funnel
@@ -110,8 +110,10 @@ function noiseImage(p, g){
     // cut-off dithers cell by cell; `falloff` > 1 keeps the tip clean longer, < 1 darkens sooner.
     const dist = Math.min(1, Math.hypot(x - g.x1, py + .5 - CY)/(g.x1 - g.xL));
     const c = cell(Math.floor(tx/size), Math.floor(ty/size)), dark = c.k < p.ramp/100 * dist**p.falloff;
-    const rgb = dark ? [0, 0, 0] : c, o = (py*S + px)*4;
-    d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255;
+    const rgb = dark ? [0, 0, 0] : c;
+    // `step` > 1 is the drag preview: one sample fills a step x step block.
+    for (let yy = py; yy < Math.min(py + step, S); yy++) for (let xx = px; xx < Math.min(px + step, S); xx++){
+      const o = (yy*S + xx)*4; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255; }
   }
   ctx.putImageData(img, 0, 0);
   return out;
@@ -128,11 +130,11 @@ function glass(ctx){
 
 /// The noise layer on its own (transparent around it): warped static, plus a thin rim in the
 /// preview. The Icon Composer export leaves the rim out; Liquid Glass draws its own edge.
-function noiseLayer(ctx, p, rim = true){
+function noiseLayer(ctx, p, rim = true, step = 1){
   const g = geometry(p), path = shapePath(g);
   // Drawn rotated 90° clockwise: wide end at the top, tip pointing down.
   ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2);
-  ctx.save(); ctx.clip(path); ctx.drawImage(noiseImage(p, g), 0, 0); ctx.restore();
+  ctx.save(); ctx.clip(path); ctx.drawImage(noiseImage(p, g, step), 0, 0); ctx.restore();
   if (rim){ ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore(); }
   ctx.restore();
 }
@@ -144,10 +146,10 @@ function masked(size){
   squircle(x, size); x.clip(); x.drawImage(art, 0, 0, size, size); return c;
 }
 
-function draw(){
+function draw(step = 1){
   const p = P();
   for (const k of keys) $(k).nextElementSibling.textContent = $(k).value;
-  art = canvas(ctx => { glass(ctx); noiseLayer(ctx, p); });
+  art = canvas(ctx => { glass(ctx); noiseLayer(ctx, p, true, step); });
   const big = $("big").getContext("2d"); big.clearRect(0, 0, S, S);
   big.save(); squircle(big, S); big.clip(); big.drawImage(art, 0, 0); big.restore();
   const px = Math.round(60*(devicePixelRatio || 1)), small = $("small");
@@ -165,7 +167,12 @@ $("send").onclick = async () => {
   catch { $("status").textContent = "receiver not running"; }
 };
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
-for (const k of keys) $(k).addEventListener("input", draw);
+// While dragging: one coarse frame per display frame, dropping stale ones. On release: full res.
+let pending = false;
+for (const k of keys){
+  $(k).addEventListener("input", () => { if (!pending){ pending = true; requestAnimationFrame(() => { pending = false; draw(2); }); } });
+  $(k).addEventListener("change", () => draw());
+}
 $("export").onclick = () => save("backroom-1024.png", art);
 // Icon Composer layers, bottom to top: glass, noise. Transparent so it can add its own glass.
 $("layers").onclick = () => {
