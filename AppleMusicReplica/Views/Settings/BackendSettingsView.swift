@@ -231,7 +231,7 @@ struct BackendSettingsView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Toggle("Disable colorful context menus", isOn: $mod.plainContextMenus)
                     .tint(.green)
-                settingDescription("Context menus render monochrome white like Apple Music instead of the red/blue accent color.")
+                settingDescription("Context menus render monochrome white instead of the red/blue accent color.")
             }
             VStack(alignment: .leading, spacing: 3) {
                 Picker("Library grid", selection: $mod.libraryGridColumns) {
