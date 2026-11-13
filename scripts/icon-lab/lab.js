@@ -110,11 +110,12 @@ function glass(ctx){
   ctx.fillStyle = sheen; ctx.fillRect(0, 0, S, S);
 }
 
-/// The noise layer on its own (transparent around it): warped static and a thin rim.
-function noiseLayer(ctx, p){
+/// The noise layer on its own (transparent around it): warped static, plus a thin rim in the
+/// preview. The Icon Composer export leaves the rim out; Liquid Glass draws its own edge.
+function noiseLayer(ctx, p, rim = true){
   const g = geometry(p), path = shapePath(g);
   ctx.save(); ctx.clip(path); ctx.drawImage(noiseImage(p, g), 0, 0); ctx.restore();
-  ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore();
+  if (rim){ ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore(); }
 }
 
 const canvas = paint => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
@@ -153,6 +154,6 @@ $("export").onclick = () => save("backroom-1024.png", art);
 $("layers").onclick = () => {
   const p = P();
   save("backroom-1-glass.png", canvas(glass));
-  setTimeout(() => save("backroom-2-noise.png", canvas(ctx => noiseLayer(ctx, p))), 300);
+  setTimeout(() => save("backroom-2-noise.png", canvas(ctx => noiseLayer(ctx, p, false))), 300);
 };
 draw();
