@@ -4,7 +4,7 @@ const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
 const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
-const STYLES = ["RGB primaries", "RGB static", "Full spectrum"];
+const STYLES = ["RGB primaries", "Spectrogram", "RGB static", "Full spectrum"];
 let style = STYLES[0];
 
 function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
@@ -63,6 +63,14 @@ function cellRGB(r, p, v = 0.5, u = 1){
     let pick = r()*total, idx = 0; while (idx < 2 && pick > w[idx]){ pick -= w[idx]; idx++; }
     const c = [[255, 0, 0], [0, 255, 0], [0, 0, 255]][idx], mix = p.sat/100, gr = 85;
     return c.map(x => gr + (x - gr)*mix);
+  }
+  if (style === "Spectrogram"){
+    // Inferno-style heat scale: black, purple, magenta-red, orange, yellow-white. Each cell's heat is
+    // random, pushed hotter toward the bottom (`u`), so the quiet top stays dark and the bottom glows.
+    const t = Math.min(1, Math.max(0, r()*0.7 + u*0.45 - 0.1)) * p.sat/100;
+    const stops = [[0, 0, 4], [40, 11, 84], [101, 21, 110], [159, 42, 99], [212, 72, 66], [245, 125, 21], [250, 193, 39], [252, 255, 164]];
+    const s = t*(stops.length - 1), i = Math.min(stops.length - 2, Math.floor(s)), f = s - i;
+    return stops[i].map((c, j) => c + (stops[i + 1][j] - c)*f);
   }
   if (style === "RGB static"){
     const ch = () => r() < .5 ? 0 : 255, mix = p.sat/100, c = [ch(), ch(), ch()], gr = (c[0] + c[1] + c[2])/3;
