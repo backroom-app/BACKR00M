@@ -7,8 +7,9 @@ const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "Song", "Spectrogram", "RGB static", "Full spectrum"];
 let style = "Song";
 
-// "Song": the real spectrogram of the intro of "Backroom" (0:00-0:45, 1.5x the icon's resolution), made with
-//   ffmpeg -ss 0 -t 45 -i BackRoom.mp3 -lavfi "showspectrumpic=s=1536x1536:legend=0:color=magma:scale=log:fscale=log:mode=combined:drange=45" spectrogram.png
+// "Song": the real spectrogram of the intro of "Backroom" (45 s from 0:03.48, where the 808 comes in;
+// before that the bottom of the spectrogram is empty), 1.5x the icon's resolution, made with
+//   ffmpeg -ss 3.48 -t 45 -i BackRoom.mp3 -lavfi "showspectrumpic=s=1536x1536:legend=0:color=magma:scale=log:fscale=log:mode=combined:drange=45" spectrogram.png
 // High frequencies on top (mostly black), bass at the bottom (bright), time left to right.
 let song = null;
 { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
