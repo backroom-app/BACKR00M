@@ -65,16 +65,17 @@ You can report any shared track, drop, comment or profile from inside the app, a
 aim to act on reports within 24 hours. Rights holders can use our [Copyright Policy](COPYRIGHT.md). We close
 the accounts of repeat infringers as that policy describes.
 
-## 6. Repos and third-party sources
+## 6. Modules
 
-Backroom plays files on your device and files you upload. You can also add **repos**: modules published
-by third parties that add sources or features. Repos are not made, hosted, reviewed or controlled by
-us. When you use a repo, your device connects directly to the services that repo uses.
+Backroom plays files on your device and files you upload. You can also add any **module** you like by
+pasting its address: a module is a script published by someone else, anywhere on the internet, that adds
+sources or features. Backroom doesn't include, list, recommend or install any module. Which modules you
+add, and what you do with them, is up to you.
 
-- You add repos by your own choice and at your own risk.
-- You are responsible for having the right to access and play whatever a repo gives you, and for
+- You add modules by your own choice and at your own risk.
+- You are responsible for having the right to access and play whatever a module gives you, and for
   following the terms of the services it connects to.
-- We may block a repo, or remove the ability to add repos, at any time, for example after a valid
+- We may block a module, or remove the ability to add modules, at any time, for example after a valid
   complaint from a rights holder.
 
 ## 7. Our app and brand
@@ -92,8 +93,8 @@ music service, or any artist or label. Other names and marks belong to their own
 ## 8. Changes, suspension and ending
 
 We may change, add, pause or remove parts of the Service, including features. We may need to pause it
-for maintenance or repairs. For a material change to these terms, we'll tell you in the app before it
-takes effect. Using the Service after that means you accept the change. If we stop the Service
+for maintenance or repairs. For a material change to these terms, we'll email you before it takes
+effect. Using the Service after that means you accept the change. If we stop the Service
 altogether, we'll try to tell you in the app first, and you can ask for a copy of your uploads as the
 [Privacy Policy](PRIVACY.md) describes.
 

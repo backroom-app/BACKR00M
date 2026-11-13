@@ -70,3 +70,10 @@ Search for `{{` and replace every one:
     Ask the lawyer.
 10. **Keep TERMS 12 as drafted.** It holds Apple's minimum terms; check it against Apple's current
     standard EULA before launch.
+
+## Later (owner, Nov 13 2026)
+
+- Promises not built yet: terms acceptance record (version + date), Sign in with Apple revocation on
+  delete, handles/profile pictures, share-link expiry and download toggle, Report (no Block).
+- Reporting from outside the app (web listeners of a share link) once a web player exists.
+- Ban evasion via new emails is accepted as-is.
