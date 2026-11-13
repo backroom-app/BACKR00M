@@ -76,8 +76,8 @@ To appeal a strike, email {{CONTACT_EMAIL}}. You can also send a counter-notice 
 For trademark complaints, or for rights holders outside the DMCA process, email {{CONTACT_EMAIL}} with
 the same details as a takedown notice. We review these case by case.
 
-## 6. Repos
+## 6. Modules
 
-Repos are published and hosted by third parties, not by us. For material served by a repo, contact the
-repo's publisher or host. If you show us that a repo exists mainly to distribute infringing material, we
-may block it in the app.
+Modules are published and hosted by third parties, not by us, and users add them themselves. For
+material served by a module, contact the module's publisher or host. If you show us that a module exists
+mainly to distribute infringing material, we may block it in the app.
