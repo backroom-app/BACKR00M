@@ -55,56 +55,6 @@ final class ModuleRegistry: ObservableObject {
         let verified: Bool
     }
 
-    // MARK: - Bundled modules
-
-    /// Modules that ship inside the app bundle. This is the *playback engine*:
-    /// search rows come from the native catalog providers, but a whole song has
-    /// to come from a source that serves full-length audio, and YouTube is the
-    /// only free one. Bundling it means a fresh install can play a search
-    /// result immediately, and — unlike every remote catalog entry — it cannot
-    /// 404, be renamed, or turn into an `8SM1.` blob the engine can't read.
-    private struct BundledModule {
-        /// Resource name (no extension) inside `Resources/BundledModules`.
-        let resource: String
-        /// What the UI calls it when Settings lists it.
-        let name: String
-        /// Module id declared by the script, used to recognise it after the
-        /// user installs a newer copy from the catalog.
-        let moduleID: String
-    }
-
-    // App Store builds bundle no source module: unlicensed sources ship only as
-    // repos the user adds (owner decision, docs/APP-STORE-PLAN.md).
-    #if DEBUG
-    private static let bundledModules: [BundledModule] = [
-        BundledModule(resource: "youtubeMusicDirect",
-                      name: "YouTube Music Direct (bundled)",
-                      moduleID: "youtube-music-direct"),
-    ]
-    #else
-    private static let bundledModules: [BundledModule] = []
-    #endif
-
-    /// Resource names the user explicitly removed; respected so a deleted
-    /// bundled module does not silently reappear on the next launch.
-    private static var disabledBundledURL: URL {
-        DatabaseStore.folder.appendingPathComponent("Bundled Modules Disabled.json")
-    }
-
-    private func loadDisabledBundled() -> Set<String> {
-        guard let data = try? Data(contentsOf: Self.disabledBundledURL),
-              let names = try? JSONDecoder().decode([String].self, from: data) else { return [] }
-        return Set(names)
-    }
-
-    private func setBundledDisabled(_ resource: String, disabled: Bool) {
-        var names = loadDisabledBundled()
-        if disabled { names.insert(resource) } else { names.remove(resource) }
-        if let data = try? JSONEncoder().encode(Array(names).sorted()) {
-            try? data.write(to: Self.disabledBundledURL, options: .atomic)
-        }
-    }
-
     /// Modules offered in the Modules screen. Every entry here was checked
     /// against its live backend, not just its download URL — a module file can
     /// keep returning 200 long after the service it talks to has gone. The
@@ -121,7 +71,7 @@ final class ModuleRegistry: ObservableObject {
     ///   no API behind it any more.
     /// * All-In-One's download URL is itself 404.
     ///
-    /// What is left is what actually works: the artwork module, the bundled
+    /// What is left is what actually works: the artwork module, the YouTube
     /// playback module, and TorBox (account-gated but alive — not dead, just
     /// paid).
     ///
@@ -173,45 +123,6 @@ final class ModuleRegistry: ObservableObject {
                        record.url, error.localizedDescription)
             }
         }
-        installBundledModules()
-    }
-
-    /// Install any bundled playback module that is not already present. Runs
-    /// on every launch, so a module the user never installed still works — the
-    /// point is that full-length playback is never a scavenger hunt.
-    private func installBundledModules() {
-        let disabled = loadDisabledBundled()
-        for bundled in Self.bundledModules where !disabled.contains(bundled.resource) {
-            if installed.contains(where: { $0.moduleID == bundled.moduleID }) { continue }
-            guard let url = Bundle.main.url(forResource: bundled.resource, withExtension: "js"),
-                  let script = try? String(contentsOf: url, encoding: .utf8) else {
-                os_log(.error, "[Modules] bundled module missing from bundle: %{public}@",
-                       bundled.resource)
-                continue
-            }
-            do {
-                let source = URL(string: "bundled://\(bundled.resource)")!
-                let info = try engine.install(script: script, sourceURL: source)
-                saveScript(info.moduleID, script)
-                var records = loadRecords()
-                records.removeAll { $0.moduleID == info.moduleID }
-                records.append(StoredRecord(url: source.absoluteString,
-                                            moduleID: info.moduleID,
-                                            installedAt: Date(),
-                                            enabled: true))
-                saveRecords(records)
-                installed.append(info)
-                os_log(.info, "[Modules] installed bundled source %{public}@", info.moduleID)
-            } catch {
-                os_log(.error, "[Modules] bundled install failed for %{public}@: %{public}@",
-                       bundled.resource, error.localizedDescription)
-            }
-        }
-    }
-
-    /// True when this module came from the app bundle rather than a URL.
-    func isBundled(moduleID: String) -> Bool {
-        Self.bundledModules.contains { $0.moduleID == moduleID }
     }
 
     /// Fetch + install a module from a URL. Persists the script and record so
@@ -252,11 +163,6 @@ final class ModuleRegistry: ObservableObject {
         records.removeAll { $0.moduleID == moduleID }
         saveRecords(records)
         installed.removeAll { $0.moduleID == moduleID }
-        // Remember the choice: a bundled module must not silently reinstall
-        // itself behind the user's back on the next launch.
-        if let bundled = Self.bundledModules.first(where: { $0.moduleID == moduleID }) {
-            setBundledDisabled(bundled.resource, disabled: true)
-        }
     }
 
     /// Install by pasteable module URL; simple validation that it resolved.
