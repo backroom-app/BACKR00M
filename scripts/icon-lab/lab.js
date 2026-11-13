@@ -244,6 +244,16 @@ function noteLayer(ctx, p, preview = true){
   ctx.fill("evenodd"); ctx.restore();
 }
 
+// The same note as noteLayer, as vector paths so Icon Composer renders the glass on the true shape.
+function noteSVG(p){
+  const k = S*p.note/100, c = S/2, f = n => +n.toFixed(3);
+  // Full ellipse as two half arcs from (c±dx, c±dy); `deg` is the arc's own rotation, so the hole tilts like ctx.ellipse(-0.9).
+  const ring = (rx, ry, rad) => { const dx = rx*Math.cos(rad), dy = rx*Math.sin(rad), deg = f(rad*180/Math.PI);
+    return `M${f(c+dx)} ${f(c+dy)}A${f(rx)} ${f(ry)} ${deg} 1 0 ${f(c-dx)} ${f(c-dy)}A${f(rx)} ${f(ry)} ${deg} 1 0 ${f(c+dx)} ${f(c+dy)}Z`; };
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">`
+    + `<path fill="#fff" fill-rule="evenodd" d="${ring(0.5*k, 0.33*k, 0)}${ring(0.2*k, 0.3*k, -0.9)}"/></svg>`;
+}
+
 const canvas = paint => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
 let art;
 function masked(size){
@@ -263,13 +273,13 @@ function draw(step = 1){
 }
 
 const save = (name, c) => { const a = document.createElement("a"); a.download = name; a.href = c.toDataURL("image/png"); a.click(); };
-// Hands both layers to the local receiver (port 8766) for the next phone build.
+// Hands the noise PNG and note SVG to the local receiver (port 8766) for the next phone build.
 $("send").onclick = async () => {
   const p = P(), send = async (name, c) => {
-    const blob = await new Promise(r => c.toBlob(r, "image/png"));
+    const blob = typeof c === "string" ? new Blob([c], { type: "image/svg+xml" }) : await new Promise(r => c.toBlob(r, "image/png"));
     return (await fetch(`http://127.0.0.1:8766/${name}`, { method: "POST", body: blob })).text();
   };
-  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("noise.png", noiseCanvas(p)), await send("note.png", canvas(ctx => noteLayer(ctx, p, false)))].join(", "); }
+  try { $("status").textContent = [await send("noise.png", noiseCanvas(p)), await send("note.svg", noteSVG(p))].join(", "); }
   catch { $("status").textContent = "receiver not running"; }
 };
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
@@ -281,11 +291,10 @@ for (const k of keys){
   $(k).addEventListener("change", () => { cancelAnimationFrame(frame); frame = 0; draw(); });
 }
 $("export").onclick = () => save("backroom-1024.png", art);
-// Icon Composer layers, bottom to top: glass, noise, note. Transparent so it can add its own glass.
+// Icon Composer layers, bottom to top: noise, note (vector). The background is the icon's own fill, not a layer.
 $("layers").onclick = () => {
   const p = P();
-  save("backroom-1-glass.png", canvas(glass));
-  setTimeout(() => save("backroom-2-noise.png", noiseCanvas(p)), 300);
-  setTimeout(() => save("backroom-3-note.png", canvas(ctx => noteLayer(ctx, p, false))), 600);
+  save("backroom-1-noise.png", noiseCanvas(p));
+  setTimeout(() => { const a = document.createElement("a"); a.download = "backroom-2-note.svg"; a.href = URL.createObjectURL(new Blob([noteSVG(p)], { type: "image/svg+xml" })); a.click(); }, 300);
 };
 draw();

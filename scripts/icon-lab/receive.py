@@ -1,5 +1,5 @@
-# Receives "Send layers" from the icon lab (POST /<name>.png on 127.0.0.1:8766) and writes each PNG
-# straight into the app icon's Assets folder. Localhost only; PNG names only, no paths.
+# Receives "Send layers" (PNG or SVG) from the icon lab (POST /<name>.png on 127.0.0.1:8766) and writes each PNG
+# straight into the app icon's Assets folder. Localhost only; PNG/SVG names only, no paths.
 #   python3 scripts/icon-lab/receive.py
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -18,7 +18,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         name = os.path.basename(self.path.strip("/"))
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
-        if not name.endswith(".png") or not body.startswith(b"\x89PNG"):
+        if not ((name.endswith(".png") and body.startswith(b"\x89PNG")) or (name.endswith(".svg") and body.lstrip().startswith(b"<svg"))):
             self.send_response(400); self._cors(); self.end_headers(); return
         with open(os.path.join(OUT, name), "wb") as f:
             f.write(body)

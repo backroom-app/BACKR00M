@@ -1,12 +1,14 @@
 {
-  "fill": "automatic",
+  "fill": {
+    "automatic-gradient": "srgb:0.12549,0.12549,0.14902,1.00000"
+  },
   "groups": [
     {
       "name": "Note",
       "layers": [
         {
           "name": "note",
-          "image-name": "note.png",
+          "image-name": "note.svg",
           "glass": true
         }
       ],
@@ -38,16 +40,6 @@
         "value": 0.4
       },
       "specular": true
-    },
-    {
-      "name": "Background",
-      "layers": [
-        {
-          "name": "background",
-          "image-name": "background.png",
-          "glass": false
-        }
-      ]
     }
   ],
   "supported-platforms": {
