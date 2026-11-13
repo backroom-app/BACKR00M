@@ -11,8 +11,9 @@ don't use the Service.
 
 ## 1. Who we are
 
-Backroom is an independent, fan-run music player and community library for unreleased, rare and archival
-music. Members add and credit what they find, and we keep it organised.
+Backroom is an independent music player and community library. Members add and credit music, and we
+keep it organised. We respect copyright and remove material when a rights holder asks (see the
+[Copyright Policy](COPYRIGHT.md)).
 
 Backroom is not affiliated with, endorsed by or sponsored by Apple Inc., any music service, or any
 artist, label or brand whose work appears in it. Artist and album names are used only to describe and
