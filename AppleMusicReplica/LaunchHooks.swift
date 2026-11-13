@@ -13,6 +13,17 @@ import SwiftUI
 /// hooks ship in Release on purpose (see the doc); keep each one's
 /// `#if DEBUG` exactly as it is when editing.
 enum LaunchHooks {
+    /// False in Release: every hook checks this first, so App Store builds run none of them.
+    static let enabled: Bool = {
+        #if DEBUG
+        return true
+        #else
+        return false
+        #endif
+    }()
+    static func flag(_ key: String) -> Bool { enabled && UserDefaults.standard.bool(forKey: key) }
+    static func int(_ key: String) -> Int { enabled ? UserDefaults.standard.integer(forKey: key) : 0 }
+
     /// Snapshot hook for the comparison rig: launching the simulator build with
     /// `-snapshotTab search` opens straight onto Search, so a capture needs no
     /// human tapping. Debug only — the phone build ignores it.
@@ -47,6 +58,7 @@ enum LaunchHooks {
     static func runPlayerProbes(player: PlaybackCoordinator,
                                 setPopupOpen: @escaping @MainActor (Bool) -> Void,
                                 presentAlbum: @escaping @MainActor (LocalAlbum?) -> Void) async {
+        guard enabled else { return }
         #if DEBUG
         // NATIVE NOW PLAYING: AMR_NATIVE_OPEN=1 opens the native sheet on the restored track
         // 4s after launch (needs AMR_NATIVE_NP on), for hands-off screenshots.
