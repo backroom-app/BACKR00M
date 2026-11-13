@@ -7,8 +7,8 @@ const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "Song", "Spectrogram", "RGB static", "Full spectrum"];
 let style = "Song";
 
-// "Song": the real spectrogram of "Backroom" (30 s from 0:40), made with
-//   ffmpeg -ss 40 -t 30 -i BackRoom.mp3 -lavfi "showspectrumpic=s=1024x1024:legend=0:color=magma:scale=log:fscale=log:mode=combined:drange=45" spectrogram.png
+// "Song": the real spectrogram of the intro of "Backroom" (0:00-0:45, 1.5x the icon's resolution), made with
+//   ffmpeg -ss 0 -t 45 -i BackRoom.mp3 -lavfi "showspectrumpic=s=1536x1536:legend=0:color=magma:scale=log:fscale=log:mode=combined:drange=45" spectrogram.png
 // High frequencies on top (mostly black), bass at the bottom (bright), time left to right.
 let song = null;
 { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
@@ -94,6 +94,30 @@ function songAt(tx, ty, g){
   const o = (iy*song.w + ix)*4; return [song.d[o], song.d[o + 1], song.d[o + 2]];
 }
 
+// Texture point (tx, ty) each unrotated pixel sampled on the last full-res draw; NaN = none.
+const warpMap = new Float32Array(S*S*2);
+
+/// Reverse the warp: take the finished noise exactly as the icon shows it (rotated, clipped to the
+/// shape and to the icon's squircle mask) and put every visible pixel back where it came from in
+/// the texture. Holes are what the icon lost. Shows the result and the share recovered.
+function unwarp(p){
+  const g = geometry(p), T = 512, out = $("unwarp"), x = out.getContext("2d");
+  const shown = canvas(ctx => noiseLayer(ctx, p, false)).getContext("2d").getImageData(0, 0, S, S).data;
+  const rec = x.createImageData(T, T), d = rec.data; let filled = 0;
+  for (let Y = 0; Y < S; Y++) for (let X = 0; X < S; X++){
+    const o = (Y*S + X)*4, u = (X + .5)/(S/2) - 1, v = (Y + .5)/(S/2) - 1;
+    if (shown[o + 3] < 255 || Math.abs(u)**5 + Math.abs(v)**5 > 1) continue;   // not visible in the icon
+    const px = Y, py = S - 1 - X, tx = warpMap[(py*S + px)*2], ty = warpMap[(py*S + px)*2 + 1];  // undo the rotation
+    if (Number.isNaN(tx)) continue;
+    const ix = Math.floor((CY + g.H - ty)/(2*g.H)*T), iy = Math.floor((tx - g.xL)/(g.x1 - g.xL)*T);
+    if (ix < 0 || iy < 0 || ix >= T || iy >= T) continue;
+    const q = (iy*T + ix)*4; if (!d[q + 3]) filled++;
+    d[q] = shown[o]; d[q + 1] = shown[o + 1]; d[q + 2] = shown[o + 2]; d[q + 3] = 255;
+  }
+  out.width = out.height = T; x.putImageData(rec, 0, 0);
+  $("unwarpinfo").textContent = `unwarped: ${(100*filled/(T*T)).toFixed(1)}% of the texture recovered at ${T}px`;
+}
+
 /// Balloon warp: the block outline is traced as a radius per angle; scaled by `flat` it is the no-warp zone. Between the outlines the
 ///    texture follows the arc length of a rolled-off surface, so it squeezes toward the edge.
 function noiseImage(p, g, step = 1){
@@ -119,6 +143,7 @@ function noiseImage(p, g, step = 1){
   const out = document.createElement("canvas"); out.width = out.height = S;
   const ctx = out.getContext("2d"), img = ctx.createImageData(S, S), d = img.data;
   const yTop = 0, yBot = S;
+  if (step === 1) warpMap.fill(NaN);
   for (let py = yTop; py < yBot; py += step) for (let px = Math.floor(g.xL); px < Math.ceil(g.x1); px += step){
     const x = px + .5, hh = g.half(x);
     if (Math.abs(py + .5 - CY) > hh + 1) continue;               // outside the flared sides
@@ -133,6 +158,7 @@ function noiseImage(p, g, step = 1){
       const hx = cx + dx*ro, w = Math.min(1, Math.max(0, (hx - (bx1 - H/2))/(H/2)));
       const texR = r + (ri + band*arc*t/14 - r)*(1 - w); tx = cx + dx*texR; ty = CY + dy*texR;
     }
+    if (step === 1){ warpMap[(py*S + px)*2] = tx; warpMap[(py*S + px)*2 + 1] = ty; }
     const rgb = style === "Song" && song ? songAt(tx, ty, g) : cell(Math.floor(tx/size), Math.floor(ty/size));
     // `step` > 1 is the drag preview: one sample fills a step x step block.
     for (let yy = py; yy < Math.min(py + step, S); yy++) for (let xx = px; xx < Math.min(px + step, S); xx++){
@@ -178,6 +204,7 @@ function draw(step = 1){
   big.save(); squircle(big, S); big.clip(); big.drawImage(art, 0, 0); big.restore();
   const px = Math.round(60*(devicePixelRatio || 1)), small = $("small");
   small.width = small.height = px; small.getContext("2d").drawImage(masked(px), 0, 0);
+  if (step === 1) unwarp(p);
 }
 
 const save = (name, c) => { const a = document.createElement("a"); a.download = name; a.href = c.toDataURL("image/png"); a.click(); };
