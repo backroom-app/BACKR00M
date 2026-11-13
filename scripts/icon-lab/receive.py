@@ -10,6 +10,7 @@ class Handler(BaseHTTPRequestHandler):
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "http://127.0.0.1:8765")
         self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")  # the browser checks this before every send
 
     def do_OPTIONS(self):
         self.send_response(204); self._cors(); self.end_headers()
