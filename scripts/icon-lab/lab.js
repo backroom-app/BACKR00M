@@ -254,6 +254,13 @@ function noteSVG(p){
     + `<path fill="#fff" fill-rule="evenodd" d="${ring(0.5*k, 0.33*k, 0)}${ring(0.2*k, 0.3*k, -0.9)}"/></svg>`;
 }
 
+// Exported noise has the note's ring cut out, so the glass note sits over the plain fill, not the spectrogram.
+function noiseLayerOut(p){
+  const c = noiseCanvas(p), x = c.getContext("2d");
+  x.globalCompositeOperation = "destination-out"; noteLayer(x, p, false);
+  return c;
+}
+
 const canvas = paint => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
 let art;
 function masked(size){
@@ -279,7 +286,7 @@ $("send").onclick = async () => {
     const blob = typeof c === "string" ? new Blob([c], { type: "image/svg+xml" }) : await new Promise(r => c.toBlob(r, "image/png"));
     return (await fetch(`http://127.0.0.1:8766/${name}`, { method: "POST", body: blob })).text();
   };
-  try { $("status").textContent = [await send("noise.png", noiseCanvas(p)), await send("note.svg", noteSVG(p))].join(", "); }
+  try { $("status").textContent = [await send("noise.png", noiseLayerOut(p)), await send("note.svg", noteSVG(p))].join(", "); }
   catch { $("status").textContent = "receiver not running"; }
 };
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
@@ -294,7 +301,7 @@ $("export").onclick = () => save("backroom-1024.png", art);
 // Icon Composer layers, bottom to top: noise, note (vector). The background is the icon's own fill, not a layer.
 $("layers").onclick = () => {
   const p = P();
-  save("backroom-1-noise.png", noiseCanvas(p));
+  save("backroom-1-noise.png", noiseLayerOut(p));
   setTimeout(() => { const a = document.createElement("a"); a.download = "backroom-2-note.svg"; a.href = URL.createObjectURL(new Blob([noteSVG(p)], { type: "image/svg+xml" })); a.click(); }, 300);
 };
 draw();
