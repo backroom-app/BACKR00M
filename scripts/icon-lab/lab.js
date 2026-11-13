@@ -1,8 +1,8 @@
-// Backroom icon lab: one block of balloon-warped static on dark glass, padded at the top and
-// sides and running off the bottom edge, with squircle top corners.
+// Backroom icon lab: a squircle square of the song's spectrogram (or static), balloon-warped and
+// frosted, under a glass music note, on dark glass.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "frost", "note", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "Song", "Spectrogram", "RGB static", "Full spectrum"];
 let style = "Song";
@@ -34,28 +34,22 @@ function squircle(ctx, size){
   ctx.closePath();
 }
 
-/// Layout, laid out pointing right (drawn rotated 90° clockwise): the block runs from xL (the
-/// icon's top, padded) to x1 = S (off the bottom edge), half-height H, corner radius R.
-/// Bottom fan: over the last `fanlen`% of the length the sides flare out on a curve, to
-/// 1 + bulge times the half-height at the bottom edge; the noise lines spread with them.
+/// Layout, laid out pointing right (drawn rotated 90° clockwise): a padded square from xL to x1,
+/// half-height H, squircle corner radius R.
 function geometry(p){
-  const xL = p.pad, x1 = S, H = S/2 - p.pad, L = Math.max(1, (x1 - xL)*p.fanlen/100);
-  const spread = x => { const f = Math.min(1, Math.max(0, (x - (x1 - L))/L)); return 1 + p.bulge/100*f*f; };
-  return { xL, x1, H, R: Math.min(0.16*S, H), spread, half: x => H*spread(x) };
+  const xL = p.pad, x1 = S - p.pad, H = S/2 - p.pad;
+  return { xL, x1, H, R: Math.min(0.16*S, H) };
 }
 
-/// The outline: squircle corners (superellipse, like the icon mask) at the top, square at the bottom.
+/// The outline: a square with squircle corners (superellipse, like the icon mask) on all four.
 function shapePath(g){
   const path = new Path2D(), q = 30;
-  const corner = (cx, cy, a0, a1) => { for (let i = 0; i <= q; i++){ const a = a0 + (a1 - a0)*i/q, c = Math.cos(a), s = Math.sin(a);
+  const corner = (cx, cy, a0) => { for (let i = 0; i <= q; i++){ const a = a0 + Math.PI/2*i/q, c = Math.cos(a), s = Math.sin(a);
     path.lineTo(cx + g.R*Math.sign(c)*Math.abs(c)**0.4, cy + g.R*Math.sign(s)*Math.abs(s)**0.4); } };
-  path.moveTo(g.xL + g.R, CY - g.H);
-  corner(g.xL + g.R, CY - g.H + g.R, 1.5*Math.PI, Math.PI);
-  corner(g.xL + g.R, CY + g.H - g.R, Math.PI, 0.5*Math.PI);
-  // The two long sides (left and right once rotated), flaring out with the fan.
-  for (let x = g.xL + g.R; x < g.x1; x += 4) path.lineTo(x, CY + g.half(x));
-  path.lineTo(g.x1, CY + g.half(g.x1)); path.lineTo(g.x1, CY - g.half(g.x1));
-  for (let x = g.x1 - 4; x >= g.xL + g.R; x -= 4) path.lineTo(x, CY - g.half(x));
+  corner(g.x1 - g.R, CY + g.H - g.R, 0);
+  corner(g.xL + g.R, CY + g.H - g.R, Math.PI/2);
+  corner(g.xL + g.R, CY - g.H + g.R, Math.PI);
+  corner(g.x1 - g.R, CY - g.H + g.R, 1.5*Math.PI);
   path.closePath();
   return path;
 }
@@ -104,6 +98,7 @@ const warpMap = new Float32Array(S*S*2);
 function unwarp(p){
   const g = geometry(p), T = 512, out = $("unwarp"), x = out.getContext("2d");
   const shown = canvas(ctx => noiseLayer(ctx, p, false)).getContext("2d").getImageData(0, 0, S, S).data;
+  if (p.frost) frost(shown, p, true);   // un-frost: replay the swaps backwards
   const rec = x.createImageData(T, T), d = rec.data; let filled = 0;
   for (let Y = 0; Y < S; Y++) for (let X = 0; X < S; X++){
     const o = (Y*S + X)*4, u = (X + .5)/(S/2) - 1, v = (Y + .5)/(S/2) - 1;
@@ -126,7 +121,8 @@ function noiseImage(p, g, step = 1){
   const bx0 = g.xL, bx1 = g.x1, cx = (bx0 + bx1)/2, H = g.H, R = g.R;
   const insideBand = (x, y) => {
     if (x < bx0 || x > bx1 || Math.abs(y - CY) > H) return false;
-    if (x < bx0 + R && Math.abs(y - CY) > H - R) return Math.hypot(x - (bx0 + R), Math.abs(y - CY) - (H - R)) <= R;
+    const ex = x < bx0 + R ? bx0 + R : x > bx1 - R ? bx1 - R : x;   // rounded corners at both ends
+    if (ex !== x && Math.abs(y - CY) > H - R) return Math.hypot(x - ex, Math.abs(y - CY) - (H - R)) <= R;
     return true;
   };
   const N = 1440, rOuter = new Float32Array(N);
@@ -146,18 +142,15 @@ function noiseImage(p, g, step = 1){
   const yTop = 0, yBot = S;
   if (step === 1) warpMap.fill(NaN);
   for (let py = yTop; py < yBot; py += step) for (let px = Math.floor(g.xL); px < Math.ceil(g.x1); px += step){
-    const x = px + .5, hh = g.half(x);
-    if (Math.abs(py + .5 - CY) > hh + 1) continue;               // outside the flared sides
-    const y = CY + (py + .5 - CY)/g.spread(x);                   // undo the fan, then the balloon
+    const x = px + .5, y = py + .5;
+    if (Math.abs(y - CY) > H + 1) continue;                      // outside the square (the path clips the rest)
     const vx = x - cx, vy = y - CY, r = Math.hypot(vx, vy), dx = r ? vx/r : 0, dy = r ? vy/r : 0;
     const ang = Math.atan2(vy, vx), ro = rOuter[Math.round((ang < 0 ? ang + 2*Math.PI : ang)/(2*Math.PI)*N) % N], ri = ro*k;
     let tx = x, ty = y;
     if (r > ri && ro > ri){
       const band = ro - ri, t = Math.min(1, (r - ri)/band); let arc = 0;
       for (let s = 0; s < 14; s++){ const sl = slope((s + .5)/14*t, band); arc += Math.sqrt(1 + sl*sl); }
-      // The roll-off fades out toward the bottom edge (`w`, over the last half-height of the sides).
-      const hx = cx + dx*ro, w = Math.min(1, Math.max(0, (hx - (bx1 - H/2))/(H/2)));
-      const texR = r + (ri + band*arc*t/14 - r)*(1 - w); tx = cx + dx*texR; ty = CY + dy*texR;
+      const texR = ri + band*arc*t/14; tx = cx + dx*texR; ty = CY + dy*texR;
     }
     if (step === 1){ warpMap[(py*S + px)*2] = tx; warpMap[(py*S + px)*2 + 1] = ty; }
     const rgb = style === "Song" && song ? songAt(tx, ty, g) : cell(Math.floor(tx/size), Math.floor(ty/size));
@@ -178,16 +171,46 @@ function glass(ctx){
   ctx.fillStyle = sheen; ctx.fillRect(0, 0, S, S);
 }
 
-/// The noise layer on its own (transparent around it): warped static, plus a thin rim in the
-/// preview. The Icon Composer export leaves the rim out; Liquid Glass draws its own edge.
+const rotated = ctx => { ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2); };
+
+/// Frosted glass that can be undone: real frost scatters light rather than averaging it, so this
+/// scatters pixels. Each pixel inside the square swaps with a seeded random neighbour up to `frost`
+/// px away, the reach growing (squared) from nothing at the top to full at the bottom. Swaps only
+/// move pixels, never mix them, so replaying them backwards (`inverse`) restores every pixel.
+function frost(d, p, inverse = false){
+  const top = p.pad, span = S - 2*p.pad, idx = [];
+  for (let i = 0; i < S*S; i++) if (d[i*4 + 3] === 255) idx.push(i);
+  if (inverse) idx.reverse();
+  for (const i of idx){
+    const Y = Math.floor(i/S), t = Math.min(1, Math.max(0, (Y - top)/span)), reach = Math.round(p.frost*t*t);
+    if (!reach) continue;
+    const r = rng((i*2654435761) ^ (p.seed*40503)), dx = Math.round((r()*2 - 1)*reach), dy = Math.round((r()*2 - 1)*reach);
+    const X = i % S + dx, Y2 = Y + dy; if (X < 0 || X >= S || Y2 < 0 || Y2 >= S) continue;
+    const j = Y2*S + X; if (d[j*4 + 3] !== 255) continue;                 // partners stay inside the square
+    for (let c = 0; c < 3; c++){ const v = d[i*4 + c]; d[i*4 + c] = d[j*4 + c]; d[j*4 + c] = v; }
+  }
+}
+
+/// The noise layer on its own (transparent around it): warped, clipped, frosted. The preview adds
+/// a thin rim; the Icon Composer export leaves it out, Liquid Glass draws its own edge.
 function noiseLayer(ctx, p, rim = true, step = 1){
   const g = geometry(p), path = shapePath(g);
-  // Drawn rotated 90° clockwise: padded end at the top, open end off the bottom.
-  ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2);
-  ctx.save(); ctx.clip(path);
-  ctx.drawImage(noiseImage(p, g, step), 0, 0); ctx.restore();
-  if (rim){ ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore(); }
-  ctx.restore();
+  const layer = canvas(x => { rotated(x); x.clip(path); x.drawImage(noiseImage(p, g, step), 0, 0); x.restore(); });
+  if (p.frost && step === 1){ const lx = layer.getContext("2d"), im = lx.getImageData(0, 0, S, S); frost(im.data, p); lx.putImageData(im, 0, 0); }
+  ctx.drawImage(layer, 0, 0);
+  if (rim){ rotated(ctx); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore(); }
+}
+
+/// A beamed pair of eighth notes (♫), `note`% of the icon wide, centred. Its own glass layer on top.
+function noteLayer(ctx, p, preview = true){
+  const k = S*p.note/100, ox = S/2 - 0.535*k, oy = S/2 - 0.5*k, P2 = (x, y) => [ox + x*k, oy + y*k];
+  ctx.save(); ctx.fillStyle = preview ? "rgba(255,255,255,.9)" : "#fff"; ctx.beginPath();
+  for (const [x, y] of [[0.27, 0.80], [0.86, 0.70]]){ const [cx, cy] = P2(x, y); ctx.moveTo(cx + 0.17*k, cy); ctx.ellipse(cx, cy, 0.17*k, 0.12*k, -0.35, 0, 2*Math.PI); }
+  const poly = pts => { pts.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](...P2(x, y))); ctx.closePath(); };
+  poly([[0.38, 0.22], [0.44, 0.21], [0.44, 0.80], [0.38, 0.81]]);           // left stem
+  poly([[0.97, 0.10], [1.03, 0.09], [1.03, 0.70], [0.97, 0.71]]);           // right stem
+  poly([[0.38, 0.20], [1.03, 0.07], [1.03, 0.23], [0.38, 0.36]]);           // beam
+  ctx.fill(); ctx.restore();
 }
 
 const canvas = paint => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
@@ -200,7 +223,7 @@ function masked(size){
 function draw(step = 1){
   const p = P();
   for (const k of keys) $(k).nextElementSibling.textContent = $(k).value;
-  art = canvas(ctx => { glass(ctx); noiseLayer(ctx, p, true, step); });
+  art = canvas(ctx => { glass(ctx); noiseLayer(ctx, p, true, step); noteLayer(ctx, p); });
   const big = $("big").getContext("2d"); big.clearRect(0, 0, S, S);
   big.save(); squircle(big, S); big.clip(); big.drawImage(art, 0, 0); big.restore();
   const px = Math.round(60*(devicePixelRatio || 1)), small = $("small");
@@ -215,7 +238,7 @@ $("send").onclick = async () => {
     const blob = await new Promise(r => c.toBlob(r, "image/png"));
     return (await fetch(`http://127.0.0.1:8766/${name}`, { method: "POST", body: blob })).text();
   };
-  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("noise.png", canvas(ctx => noiseLayer(ctx, p, false)))].join(", "); }
+  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("noise.png", canvas(ctx => noiseLayer(ctx, p, false))), await send("note.png", canvas(ctx => noteLayer(ctx, p, false)))].join(", "); }
   catch { $("status").textContent = "receiver not running"; }
 };
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
@@ -232,5 +255,6 @@ $("layers").onclick = () => {
   const p = P();
   save("backroom-1-glass.png", canvas(glass));
   setTimeout(() => save("backroom-2-noise.png", canvas(ctx => noiseLayer(ctx, p, false))), 300);
+  setTimeout(() => save("backroom-3-note.png", canvas(ctx => noteLayer(ctx, p, false))), 600);
 };
 draw();
