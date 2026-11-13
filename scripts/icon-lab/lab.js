@@ -2,7 +2,7 @@
 // along curved sides into a point, drawn rotated so the point is at the bottom edge.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "falloff", "vmix", "vreps", "sat", "black", "light", "pad", "block", "corner", "rblur", "rdark", "wedge", "curve", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "falloff", "vmix", "vreps", "sat", "black", "light", "pad", "block", "corner", "wedge", "curve", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "RGB static", "Full spectrum"];
 let style = STYLES[0];
@@ -135,31 +135,14 @@ const rotated = ctx => { ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI
 
 /// One piece of the noise, cut where the block ends: "block" (top rectangle, the mailbox opening)
 /// or "funnel". Each is its own glass layer in Icon Composer, so iOS draws a glass edge on each and
-/// along the seam. The glass rim only reads over dark pixels, so the pieces are shaded: the block
-/// darkens from its top edge down (`rblur` deep, following the rounded corners, plus `rdark`
-/// overall) so it looks recessed; the funnel gets a thin blurred black border (`wedge`).
+/// along the seam. The glass rim only reads over dark pixels: the block is dark at its far edge
+/// already; the funnel gets a thin blurred black border (`wedge`).
 function piece(img, g, path, part, p){
   const region = ctx => { ctx.clip(path); ctx.beginPath();
     part === "block" ? ctx.rect(0, 0, g.x0, S) : ctx.rect(g.x0, 0, S - g.x0, S); ctx.clip(); };
   const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
   x.save(); region(x); x.drawImage(img, 0, 0); x.restore();
-  if (part === "block"){
-    // Unrotated, the icon's top is the left edge: per row, find where the shape starts and fade
-    // from black there to clear `rblur` px in (smoothstep), then darken everything by `rdark`.
-    const im = x.getImageData(0, 0, S, S), d = im.data, keep = 1 - p.rdark/100;
-    for (let y = 0; y < S; y++){
-      let x0 = -1; for (let i = 0; i < S; i++) if (d[(y*S + i)*4 + 3]){ x0 = i; break; }
-      if (x0 < 0) continue;
-      for (let i = x0; i < S; i++){
-        const o = (y*S + i)*4; if (!d[o + 3]) break;
-        const t = p.rblur ? Math.min(1, (i - x0)/p.rblur) : 1, f = keep * t*t*(3 - 2*t);
-        d[o] *= f; d[o + 1] *= f; d[o + 2] *= f;
-      }
-    }
-    x.putImageData(im, 0, 0);
-    return c;
-  }
-  const blur = p.wedge;
+  const blur = part === "funnel" ? p.wedge : 0;
   x.globalCompositeOperation = "source-atop";
   if (blur){
     const o = document.createElement("canvas"); o.width = o.height = S; const y = o.getContext("2d");
