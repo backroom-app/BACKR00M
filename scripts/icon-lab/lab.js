@@ -2,7 +2,7 @@
 // along curved sides into a point, drawn rotated so the point is at the bottom edge.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "falloff", "vmix", "vreps", "sat", "black", "light", "pad", "block", "omargin", "curve", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "falloff", "vmix", "vreps", "sat", "black", "light", "pad", "block", "omargin", "corner", "curve", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "RGB static", "Full spectrum"];
 let style = STYLES[0];
@@ -20,7 +20,7 @@ function squircle(ctx, size){
 
 /// Layout from the sliders: block from xL to x0 (half-height H), funnel from x0 to the point at x1.
 function geometry(p){
-  const xL = p.pad, H = S/2 - p.pad, x1 = S - p.pad, x0 = xL + (x1 - xL) * p.block/100, R = Math.min(0.16*S, H);
+  const xL = p.pad, H = S/2 - p.pad, x1 = S - p.pad, x0 = xL + (x1 - xL) * p.block/100, R = Math.min(p.corner, H);
   // Funnel half-height: full at x0, zero at the point; the power curves the sides inward like a horn.
   const half = x => x <= x0 ? H : H * Math.max(0, 1 - (x - x0)/(x1 - x0)) ** p.curve;
   return { xL, x0, x1, H, R, half };
@@ -136,13 +136,19 @@ const rotated = ctx => { ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI
 /// The mailbox opening: the block (wide end, up to where the funnel starts) grown by `omargin`.
 /// Its own Icon Composer layer under the noise; the preview fakes the glass with a tint and rim,
 /// the export is a flat translucent white that Icon Composer turns into glass.
-function openingLayer(ctx, p, preview = true){
+function openingPath(p){
   const g = geometry(p), m = p.omargin, path = new Path2D();
-  path.roundRect(g.xL - m, CY - g.H - m, g.x0 - g.xL + 2*m, 2*(g.H + m), g.R + m);
+  path.roundRect(g.xL - m, CY - g.H - m, g.x0 - g.xL + 2*m, 2*(g.H + m), g.R ? g.R + m : 0);
+  return path;
+}
+function openingLayer(ctx, p, preview = true){
   rotated(ctx);
-  ctx.fillStyle = preview ? "rgba(255,255,255,.10)" : "rgba(255,255,255,.35)"; ctx.fill(path);
-  if (preview){ ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 3; ctx.stroke(path); }
+  ctx.fillStyle = preview ? "rgba(255,255,255,.14)" : "rgba(255,255,255,.35)"; ctx.fill(openingPath(p));
   ctx.restore();
+}
+/// Preview only: the opening's outline drawn over the noise, so the edge where it ends shows.
+function openingOutline(ctx, p){
+  rotated(ctx); ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 3; ctx.stroke(openingPath(p)); ctx.restore();
 }
 
 function noiseLayer(ctx, p, rim = true, step = 1){
@@ -163,7 +169,7 @@ function masked(size){
 function draw(step = 1){
   const p = P();
   for (const k of keys) $(k).nextElementSibling.textContent = $(k).value;
-  art = canvas(ctx => { glass(ctx); openingLayer(ctx, p); noiseLayer(ctx, p, true, step); });
+  art = canvas(ctx => { glass(ctx); openingLayer(ctx, p); noiseLayer(ctx, p, true, step); openingOutline(ctx, p); });
   const big = $("big").getContext("2d"); big.clearRect(0, 0, S, S);
   big.save(); squircle(big, S); big.clip(); big.drawImage(art, 0, 0); big.restore();
   const px = Math.round(60*(devicePixelRatio || 1)), small = $("small");
