@@ -113,8 +113,7 @@ function noiseImage(p, g, step = 1){
     const rgb = dark ? [0, 0, 0] : c;
     // `step` > 1 is the drag preview: one sample fills a step x step block.
     for (let yy = py; yy < Math.min(py + step, S); yy++) for (let xx = px; xx < Math.min(px + step, S); xx++){
-      // Black cells are holes, not paint: the dark background and the opening slot show through.
-      const o = (yy*S + xx)*4; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = rgb[0] + rgb[1] + rgb[2] ? 255 : 0; }
+      const o = (yy*S + xx)*4; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255; }
   }
   ctx.putImageData(img, 0, 0);
   return out;
@@ -135,8 +134,8 @@ function glass(ctx){
 const rotated = ctx => { ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2); };
 
 /// The mailbox opening: a thin slot across the shape where the block ends and the funnel starts,
-/// `othick` thick, sticking out `omargin` past each side. Its own Icon Composer layer between the
-/// noise and the background (seen through the noise's black holes); exported as translucent white that Icon Composer turns into glass.
+/// `othick` thick, sticking out `omargin` past each side. Its own Icon Composer layer on top of the
+/// noise; exported as translucent white that Icon Composer turns into glass.
 function openingLayer(ctx, p, preview = true){
   const g = geometry(p), t = p.othick, m = p.omargin, path = new Path2D();
   path.roundRect(g.x0 - t/2, CY - g.H - m, t, 2*(g.H + m), t/2);
@@ -161,7 +160,7 @@ function masked(size){
 function draw(step = 1){
   const p = P();
   for (const k of keys) $(k).nextElementSibling.textContent = $(k).value;
-  art = canvas(ctx => { glass(ctx); openingLayer(ctx, p); noiseLayer(ctx, p, true, step); });
+  art = canvas(ctx => { glass(ctx); noiseLayer(ctx, p, true, step); openingLayer(ctx, p); });
   const big = $("big").getContext("2d"); big.clearRect(0, 0, S, S);
   big.save(); squircle(big, S); big.clip(); big.drawImage(art, 0, 0); big.restore();
   const px = Math.round(60*(devicePixelRatio || 1)), small = $("small");
@@ -175,7 +174,7 @@ $("send").onclick = async () => {
     const blob = await new Promise(r => c.toBlob(r, "image/png"));
     return (await fetch(`http://127.0.0.1:8766/${name}`, { method: "POST", body: blob })).text();
   };
-  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("opening.png", canvas(ctx => openingLayer(ctx, p, false))), await send("noise.png", canvas(ctx => noiseLayer(ctx, p, false)))].join(", "); }
+  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("noise.png", canvas(ctx => noiseLayer(ctx, p, false))), await send("opening.png", canvas(ctx => openingLayer(ctx, p, false)))].join(", "); }
   catch { $("status").textContent = "receiver not running"; }
 };
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
@@ -187,11 +186,11 @@ for (const k of keys){
   $(k).addEventListener("change", () => { cancelAnimationFrame(frame); frame = 0; draw(); });
 }
 $("export").onclick = () => save("backroom-1024.png", art);
-// Icon Composer layers, bottom to top: glass, opening, noise. Transparent so it can add its own glass.
+// Icon Composer layers, bottom to top: glass, noise, opening. Transparent so it can add its own glass.
 $("layers").onclick = () => {
   const p = P();
   save("backroom-1-glass.png", canvas(glass));
-  setTimeout(() => save("backroom-2-opening.png", canvas(ctx => openingLayer(ctx, p, false))), 300);
-  setTimeout(() => save("backroom-3-noise.png", canvas(ctx => noiseLayer(ctx, p, false))), 600);
+  setTimeout(() => save("backroom-2-noise.png", canvas(ctx => noiseLayer(ctx, p, false))), 300);
+  setTimeout(() => save("backroom-3-opening.png", canvas(ctx => openingLayer(ctx, p, false))), 600);
 };
 draw();
