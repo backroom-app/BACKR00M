@@ -20,12 +20,15 @@
 <body>
 <aside>
   <button id="style">RGB static</button>
-  <label>Grain <input id="grain" type="range" min="1" max="32" value="6"></label>
+  <label>Grain <input id="grain" type="range" min="1" max="48" value="20"></label>
   <label>Saturation <input id="sat" type="range" min="0" max="100" value="100"></label>
   <label>Black amount <input id="black" type="range" min="0" max="90" value="0"></label>
   <label>Brightness spread <input id="light" type="range" min="0" max="45" value="20"></label>
-  <label>Flat zone <input id="flat" type="range" min="5" max="95" value="30"></label>
-  <label>Bulge <input id="bulge" type="range" min="0" max="100" value="85"></label>
+  <label>Padding <input id="pad" type="range" min="20" max="240" value="110"></label>
+  <label>Funnel starts <input id="block" type="range" min="10" max="80" value="40"></label>
+  <label>Funnel curve <input id="curve" type="range" min="0.6" max="4" step="0.1" value="2.2"></label>
+  <label>Flat zone <input id="flat" type="range" min="5" max="95" value="25"></label>
+  <label>Bulge <input id="bulge" type="range" min="0" max="100" value="100"></label>
   <label>Seed <input id="seed" type="range" min="1" max="999" value="7"></label>
   <button id="export">Export 1024 PNG</button>
   <button id="layers">Export layers (Icon Composer)</button>
