@@ -4,8 +4,17 @@ const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
 const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
-const STYLES = ["RGB primaries", "Spectrogram", "RGB static", "Full spectrum"];
+const STYLES = ["RGB primaries", "Song", "Spectrogram", "RGB static", "Full spectrum"];
 let style = STYLES[0];
+
+// "Song": the real spectrogram of "Backroom" (30 s from 0:40), made with
+//   ffmpeg -ss 40 -t 30 -i BackRoom.mp3 -lavfi "showspectrumpic=s=1024x1024:legend=0:color=magma:scale=log:fscale=log:mode=combined:drange=45" spectrogram.png
+// High frequencies on top (mostly black), bass at the bottom (bright), time left to right.
+let song = null;
+{ const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+    const x = c.getContext("2d"); x.drawImage(im, 0, 0); song = { w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data };
+    if (style === "Song") draw(); };
+  im.src = "spectrogram.png"; }
 // RGB primaries: each cell lights a single subpixel colour. Spectrogram: the hot end of a heat
 // scale (purple, magenta, red, orange, yellow), which sits on black like a real spectrogram.
 const PALETTES = {
@@ -77,6 +86,14 @@ function cellRGB(r, p, v = 0.5, u = 1){
   return hsl2rgb(r()*360, p.sat, Math.max(0, Math.min(100, 50 + (r()*2 - 1)*p.light)));
 }
 
+/// The spectrogram pixel at texture point (tx, ty), placed so it reads upright once the layout
+/// is rotated clockwise: screen x = S - ty, screen y = tx.
+function songAt(tx, ty, g){
+  const ix = Math.min(song.w - 1, Math.max(0, Math.floor((CY + g.H - ty)/(2*g.H)*song.w)));
+  const iy = Math.min(song.h - 1, Math.max(0, Math.floor((tx - g.xL)/(g.x1 - g.xL)*song.h)));
+  const o = (iy*song.w + ix)*4; return [song.d[o], song.d[o + 1], song.d[o + 2]];
+}
+
 /// Balloon warp: the block outline is traced as a radius per angle; scaled by `flat` it is the no-warp zone. Between the outlines the
 ///    texture follows the arc length of a rolled-off surface, so it squeezes toward the edge.
 function noiseImage(p, g, step = 1){
@@ -116,7 +133,7 @@ function noiseImage(p, g, step = 1){
       const hx = cx + dx*ro, w = Math.min(1, Math.max(0, (hx - (bx1 - H/2))/(H/2)));
       const texR = r + (ri + band*arc*t/14 - r)*(1 - w); tx = cx + dx*texR; ty = CY + dy*texR;
     }
-    const rgb = cell(Math.floor(tx/size), Math.floor(ty/size));
+    const rgb = style === "Song" && song ? songAt(tx, ty, g) : cell(Math.floor(tx/size), Math.floor(ty/size));
     // `step` > 1 is the drag preview: one sample fills a step x step block.
     for (let yy = py; yy < Math.min(py + step, S); yy++) for (let xx = px; xx < Math.min(px + step, S); xx++){
       const o = (yy*S + xx)*4; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255; }
