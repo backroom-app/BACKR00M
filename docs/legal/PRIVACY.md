@@ -21,7 +21,7 @@ We collect the data below. Some of it applies only if you sign in or use Create,
 | Handle and profile picture | Show who shared a drop or wrote a comment | Contract |
 | Files you upload, with titles, artist text, artwork, versions and waveforms | Store and play them for you and the people you share with | Contract |
 | Share links and comments | Run the sharing features you use | Contract |
-| Reports and blocks you make, and reports about you | Keep the Service safe; meet App Store and legal duties | Legitimate interest; legal obligation |
+| Reports you make, and reports about you | Keep the Service safe; meet App Store and legal duties | Legitimate interest; legal obligation |
 | Your acceptance of the Terms (version and date) | Record that you agreed | Legal obligation; legitimate interest |
 | IP address, device type and request logs kept by our hosting providers | Deliver the Service, stop abuse, fix faults | Legitimate interest |
 
