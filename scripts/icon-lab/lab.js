@@ -113,7 +113,8 @@ function noiseImage(p, g, step = 1){
     const rgb = dark ? [0, 0, 0] : c;
     // `step` > 1 is the drag preview: one sample fills a step x step block.
     for (let yy = py; yy < Math.min(py + step, S); yy++) for (let xx = px; xx < Math.min(px + step, S); xx++){
-      const o = (yy*S + xx)*4; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255; }
+      // Black cells are holes, not paint: the dark background and the opening slot show through.
+      const o = (yy*S + xx)*4; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = rgb[0] + rgb[1] + rgb[2] ? 255 : 0; }
   }
   ctx.putImageData(img, 0, 0);
   return out;
@@ -135,11 +136,11 @@ const rotated = ctx => { ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI
 
 /// The mailbox opening: a thin slot across the shape where the block ends and the funnel starts,
 /// `othick` thick, sticking out `omargin` past each side. Its own Icon Composer layer between the
-/// noise and the background; exported as translucent white that Icon Composer turns into glass.
+/// noise and the background (seen through the noise's black holes); exported as translucent white that Icon Composer turns into glass.
 function openingLayer(ctx, p, preview = true){
   const g = geometry(p), t = p.othick, m = p.omargin, path = new Path2D();
   path.roundRect(g.x0 - t/2, CY - g.H - m, t, 2*(g.H + m), t/2);
-  rotated(ctx); ctx.fillStyle = preview ? "rgba(255,255,255,.45)" : "rgba(255,255,255,.6)"; ctx.fill(path); ctx.restore();
+  rotated(ctx); ctx.fillStyle = preview ? "rgba(255,255,255,.3)" : "rgba(255,255,255,.6)"; ctx.fill(path); ctx.restore();
 }
 
 function noiseLayer(ctx, p, rim = true, step = 1){
