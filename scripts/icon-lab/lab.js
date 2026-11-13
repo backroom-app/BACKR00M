@@ -1,7 +1,8 @@
-// Backroom icon lab: half split, balloon noise on the left, dark glass on the right.
-const S = 1024, W = S/2 - 24, R = 0.13 * S;   // noise panel width, its inner corner radius
+// Backroom icon lab: a padded block of balloon-warped static on dark glass, funnelling
+// along curved sides into a point at the right edge, vertically centred.
+const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "sat", "black", "light", "flat", "bulge", "seed"];
+const keys = ["grain", "sat", "black", "light", "pad", "block", "curve", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 let style = "RGB static";
 
@@ -9,7 +10,6 @@ function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.im
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 // Apple-like continuous corner: superellipse, n = 5.
-const insideSquircle = (x, y) => Math.abs(2*x/S - 1)**5 + Math.abs(2*y/S - 1)**5 <= 1;
 function squircle(ctx, size){
   const r = size/2; ctx.beginPath();
   for (let i = 0; i <= 360; i++){ const a = i*Math.PI/180, c = Math.cos(a), s = Math.sin(a);
@@ -17,14 +17,27 @@ function squircle(ctx, size){
   ctx.closePath();
 }
 
-// The noise panel: left of x = W, flush to the icon, inner corners rounded by R.
-function insidePanel(x, y){
-  if (x < 0 || y < 0 || x > W || y > S || !insideSquircle(x, y)) return false;
-  if (x > W - R && y < R) return Math.hypot(x - (W - R), y - R) <= R;
-  if (x > W - R && y > S - R) return Math.hypot(x - (W - R), y - (S - R)) <= R;
-  return true;
+/// Layout from the sliders: block from xL to x0 (half-height H), funnel from x0 to the point at x1.
+function geometry(p){
+  const xL = p.pad, H = S/2 - p.pad, x1 = S - p.pad, x0 = xL + (x1 - xL) * p.block/100, R = Math.min(0.16*S, H);
+  // Funnel half-height: full at x0, zero at the point; the power curves the sides inward like a horn.
+  const half = x => x <= x0 ? H : H * Math.max(0, 1 - (x - x0)/(x1 - x0)) ** p.curve;
+  return { xL, x0, x1, H, R, half };
 }
-const panelPath = ctx => { ctx.beginPath(); ctx.roundRect(0, 0, W, S, [0, R, R, 0]); };
+
+/// The visible outline: rounded left corners, straight block top/bottom, curved funnel into the point.
+function shapePath(g){
+  const path = new Path2D(), steps = 120;
+  path.moveTo(g.xL + g.R, CY - g.H);
+  for (let i = 0; i <= steps; i++){ const x = g.x0 + (g.x1 - g.x0)*i/steps; path.lineTo(x, CY - g.half(x)); }
+  for (let i = steps; i >= 0; i--){ const x = g.x0 + (g.x1 - g.x0)*i/steps; path.lineTo(x, CY + g.half(x)); }
+  path.lineTo(g.xL + g.R, CY + g.H);
+  path.arcTo(g.xL, CY + g.H, g.xL, CY + g.H - g.R, g.R);
+  path.lineTo(g.xL, CY - g.H + g.R);
+  path.arcTo(g.xL, CY - g.H, g.xL + g.R, CY - g.H, g.R);
+  path.closePath();
+  return path;
+}
 
 function hsl2rgb(h, s, l){
   s /= 100; l /= 100; const k = n => (n + h/30) % 12, a = s * Math.min(l, 1 - l);
@@ -34,46 +47,55 @@ function hsl2rgb(h, s, l){
 function cellRGB(r, p){
   if (r()*100 < p.black) return [0, 0, 0];
   if (style === "RGB static"){
-    const ch = () => r() < .5 ? 0 : 255, mix = p.sat/100, c = [ch(), ch(), ch()], g = (c[0] + c[1] + c[2])/3;
-    return c.map(v => g + (v - g)*mix);
+    const ch = () => r() < .5 ? 0 : 255, mix = p.sat/100, c = [ch(), ch(), ch()], gr = (c[0] + c[1] + c[2])/3;
+    return c.map(v => gr + (v - gr)*mix);
   }
   return hsl2rgb(r()*360, p.sat, Math.max(0, Math.min(100, 50 + (r()*2 - 1)*p.light)));
 }
 
-/// Static printed on a balloon. The panel outline is traced as a radius per angle from its
-/// centre; scaled by `flat` it is the inner outline. Inside that there is no warp (square
-/// cells). Between the outlines the surface rolls off along the line from the outer to the
-/// inner outline, and the texture follows its arc length, so it squeezes toward the edge.
-function balloon(p){
-  const b = p.bulge/100, size = Math.max(1, p.grain), k = p.flat/100, cx = W/2, cy = S/2;
+/// Two warps, applied in order from screen to texture:
+/// 1. Funnel: a pixel in the funnel is stretched back to the block's full height
+///    (y scaled by H / half-height), so the static squeezes into the point.
+/// 2. Balloon: on that straightened band (block plus funnel length), the outline is traced as
+///    a radius per angle; scaled by `flat` it is the no-warp zone. Between the outlines the
+///    texture follows the arc length of a rolled-off surface, so it squeezes toward the edge.
+function noiseImage(p, g){
+  const b = p.bulge/100, size = Math.max(1, p.grain), k = p.flat/100;
+  const bx0 = g.xL, bx1 = g.x1, cx = (bx0 + bx1)/2, H = g.H, R = g.R;
+  const insideBand = (x, y) => {
+    if (x < bx0 || x > bx1 || Math.abs(y - CY) > H) return false;
+    if (x < bx0 + R && Math.abs(y - CY) > H - R) return Math.hypot(x - (bx0 + R), Math.abs(y - CY) - (H - R)) <= R;
+    return true;
+  };
   const N = 1440, rOuter = new Float32Array(N);
   for (let i = 0; i < N; i++){
     const a = i/N*2*Math.PI, dx = Math.cos(a), dy = Math.sin(a); let lo = 0, hi = S;
-    for (let it = 0; it < 26; it++){ const mid = (lo + hi)/2; insidePanel(cx + dx*mid, cy + dy*mid) ? lo = mid : hi = mid; }
+    for (let it = 0; it < 26; it++){ const mid = (lo + hi)/2; insideBand(cx + dx*mid, CY + dy*mid) ? lo = mid : hi = mid; }
     rOuter[i] = lo;
   }
-  const height = b * W * 0.7, MAXS = 60;
+  const height = b * H * 0.9, MAXS = 60;
   const prof = t => Math.sqrt(Math.max(0, 1 - t**4));
   const slope = (t, band) => Math.max(-MAXS, height * (-2*t**3 / Math.max(1e-6, prof(t))) / band);
   const cells = new Map();
   const cell = (c, r) => { const key = c*100003 + r; let v = cells.get(key);
     if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ p.seed), p); cells.set(key, v); } return v; };
-  // No shading or highlight: the static keeps full brightness; only the warp shapes it.
-  const out = document.createElement("canvas"); out.width = W; out.height = S;
-  const ctx = out.getContext("2d"), img = ctx.createImageData(W, S), d = img.data;
-  for (let py = 0; py < S; py++) for (let px = 0; px < W; px++){
-    const vx = px + .5 - cx, vy = py + .5 - cy, r = Math.hypot(vx, vy), dx = r ? vx/r : 0, dy = r ? vy/r : 0;
+  const out = document.createElement("canvas"); out.width = out.height = S;
+  const ctx = out.getContext("2d"), img = ctx.createImageData(S, S), d = img.data;
+  const yTop = Math.floor(CY - H), yBot = Math.ceil(CY + H);
+  for (let py = yTop; py < yBot; py++) for (let px = Math.floor(g.xL); px < Math.ceil(g.x1); px++){
+    const x = px + .5, hh = g.half(x);
+    if (Math.abs(py + .5 - CY) > hh + 1) continue;            // outside the funnel (the path clips the rest)
+    const y = CY + (py + .5 - CY) * H / Math.max(hh, 0.5);    // 1. funnel
+    const vx = x - cx, vy = y - CY, r = Math.hypot(vx, vy), dx = r ? vx/r : 0, dy = r ? vy/r : 0;
     const ang = Math.atan2(vy, vx), ro = rOuter[Math.round((ang < 0 ? ang + 2*Math.PI : ang)/(2*Math.PI)*N) % N], ri = ro*k;
-    let tx = px + .5, ty = py + .5;
-    if (r > ri && ro > ri){
+    let tx = x, ty = y;
+    if (r > ri && ro > ri){                                    // 2. balloon
       const band = ro - ri, t = Math.min(1, (r - ri)/band); let arc = 0;
       for (let s = 0; s < 14; s++){ const sl = slope((s + .5)/14*t, band); arc += Math.sqrt(1 + sl*sl); }
-      const texR = ri + band*arc*t/14; tx = cx + dx*texR; ty = cy + dy*texR;
+      const texR = ri + band*arc*t/14; tx = cx + dx*texR; ty = CY + dy*texR;
     }
-    const rgb = cell(Math.floor(tx/size), Math.floor(ty/size));
-    const o = (py*W + px)*4;
-    for (let c = 0; c < 3; c++) d[o + c] = rgb[c];
-    d[o + 3] = 255;
+    const rgb = cell(Math.floor(tx/size), Math.floor(ty/size)), o = (py*S + px)*4;
+    d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
   return out;
@@ -81,20 +103,21 @@ function balloon(p){
 
 /// Dark Big Sur glass: top-to-bottom gradient with a soft top-left highlight.
 function glass(ctx){
-  const g = ctx.createLinearGradient(0, 0, 0, S); g.addColorStop(0, "#202026"); g.addColorStop(1, "#060608");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  const gr = ctx.createLinearGradient(0, 0, 0, S); gr.addColorStop(0, "#202026"); gr.addColorStop(1, "#060608");
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, S, S);
   const sheen = ctx.createRadialGradient(S*.25, S*.1, 0, S*.25, S*.1, S*.7);
   sheen.addColorStop(0, "rgba(255,255,255,.10)"); sheen.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = sheen; ctx.fillRect(0, 0, S, S);
 }
 
-/// The noise layer on its own (transparent around it): balloon and a thin rim.
+/// The noise layer on its own (transparent around it): warped static and a thin rim.
 function noiseLayer(ctx, p){
-  ctx.save(); panelPath(ctx); ctx.clip(); ctx.drawImage(balloon(p), 0, 0); ctx.restore();
-  ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; panelPath(ctx); ctx.stroke(); ctx.restore();
+  const g = geometry(p), path = shapePath(g);
+  ctx.save(); ctx.clip(path); ctx.drawImage(noiseImage(p, g), 0, 0); ctx.restore();
+  ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore();
 }
 
-const canvas = (paint) => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
+const canvas = paint => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
 let art;
 function masked(size){
   const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d");
