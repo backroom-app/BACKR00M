@@ -2,7 +2,7 @@
 // along curved sides into a point, drawn rotated so the point is at the bottom edge.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "falloff", "vmix", "vreps", "sat", "black", "light", "pad", "block", "corner", "curve", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "falloff", "vmix", "vreps", "sat", "black", "light", "pad", "block", "corner", "rblur", "rdark", "wedge", "curve", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "RGB static", "Full spectrum"];
 let style = STYLES[0];
@@ -133,16 +133,33 @@ function glass(ctx){
 // Everything is laid out pointing right, then drawn rotated 90° clockwise: wide end on top, tip down.
 const rotated = ctx => { ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2); };
 
-/// `part` cuts the noise where the block ends: "block" (top rectangle, the mailbox opening) or
-/// "funnel". They are separate glass layers in Icon Composer, so iOS draws a glass edge on each,
-/// and the seam between them is the mailbox line.
+/// One piece of the noise, cut where the block ends: "block" (top rectangle, the mailbox opening)
+/// or "funnel". Each is its own glass layer in Icon Composer, so iOS draws a glass edge on each and
+/// along the seam. The glass rim only reads over dark pixels, so each piece gets a blurred black
+/// shade fading in from its edges: heavy on the block (`rblur`, plus `rdark` overall) so it looks
+/// recessed, a thin border on the funnel (`wedge`) so its rim shows.
+function piece(img, g, path, part, p){
+  const region = ctx => { ctx.clip(path); ctx.beginPath();
+    part === "block" ? ctx.rect(0, 0, g.x0, S) : ctx.rect(g.x0, 0, S - g.x0, S); ctx.clip(); };
+  const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
+  x.save(); region(x); x.drawImage(img, 0, 0); x.restore();
+  const [blur, dark] = part === "block" ? [p.rblur, p.rdark] : [p.wedge, 0];
+  x.globalCompositeOperation = "source-atop";
+  if (dark){ x.fillStyle = `rgba(0,0,0,${dark/100})`; x.fillRect(0, 0, S, S); }
+  if (blur){
+    const o = document.createElement("canvas"); o.width = o.height = S; const y = o.getContext("2d");
+    y.fillRect(0, 0, S, S); y.save(); region(y); y.clearRect(0, 0, S, S); y.restore();  // black outside the piece
+    x.filter = `blur(${blur}px)`; x.drawImage(o, 0, 0); x.drawImage(o, 0, 0); x.filter = "none";
+  }
+  return c;
+}
+
+/// The noise as drawn in the icon (both pieces, or one for the Icon Composer layers).
 function noiseLayer(ctx, p, rim = true, step = 1, part = "all"){
-  const g = geometry(p), path = shapePath(g);
+  const g = geometry(p), path = shapePath(g), img = noiseImage(p, g, step);
   rotated(ctx);
-  ctx.save(); ctx.clip(path);
-  if (part === "block"){ ctx.beginPath(); ctx.rect(0, 0, g.x0, S); ctx.clip(); }
-  if (part === "funnel"){ ctx.beginPath(); ctx.rect(g.x0, 0, S - g.x0, S); ctx.clip(); } ctx.drawImage(noiseImage(p, g, step), 0, 0); ctx.restore();
-  if (rim){ ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore(); }
+  for (const pt of part === "all" ? ["block", "funnel"] : [part]) ctx.drawImage(piece(img, g, path, pt, p), 0, 0);
+  if (rim){ ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); }
   ctx.restore();
 }
 
