@@ -84,7 +84,7 @@ struct ModulesView: View {
 
     /// "Source · Search, Albums" / "Artwork" — one plain secondary line.
     private func moduleSummary(_ module: ModuleInfo) -> String {
-        let kind = module.type == "ARTWORK" ? "Artwork" : "Source"
+        let kind = module.type == "ARTWORK" ? "Artwork" : module.type == "LYRICS" ? "Lyrics" : "Source"
         let caps = capabilityLabels(module.capabilities).filter { $0 != "Animated" }
         return caps.isEmpty ? kind : kind + " · " + caps.joined(separator: ", ")
     }
