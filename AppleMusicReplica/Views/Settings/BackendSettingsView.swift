@@ -427,6 +427,11 @@ struct BackendSettingsView: View {
             } label: {
                 settingsLabel("App roadmap", icon: "map")
             }
+            NavigationLink {
+                LegalListView()
+            } label: {
+                settingsLabel("Legal", icon: "doc.text")
+            }
             // Placeholder address — swap for the real support inbox.
             if let url = URL(string: "mailto:developer@example.com?subject=Feedback") {
                 Link(destination: url) {
