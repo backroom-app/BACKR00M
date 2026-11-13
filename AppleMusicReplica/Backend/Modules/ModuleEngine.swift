@@ -449,6 +449,9 @@ final class ModuleEngine {
         if type == "MODULE", !capabilities.contains("search") {
             throw ModuleError.loadFailed("\(name): a source module must export `searchTracks`.")
         }
+        if type == "LYRICS", !capabilities.contains("lyrics") {
+            throw ModuleError.loadFailed("\(name): a lyrics module must export `getLyrics`.")
+        }
         if type == "ARTWORK", !capabilities.contains("animatedArtwork") {
             throw ModuleError.loadFailed("\(name): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
         }
@@ -490,6 +493,7 @@ final class ModuleEngine {
         if has("getAnimatedArtwork") || has("getAnimatedArtistArtwork") {
             capabilities.append("animatedArtwork")
         }
+        if has("getLyrics") { capabilities.append("lyrics") }
         return capabilities
     }
 

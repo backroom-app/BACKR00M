@@ -101,6 +101,12 @@ final class ModuleRegistry: ObservableObject {
                      description: "YouTube Music search with direct audio playback + download support.",
                      url: URL(string: "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/youtubeMusicDirect.js")!,
                      verified: true),
+        CatalogEntry(name: "Lyrics",
+                     kind: "Lyrics",
+                     source: "gliddd4/backroom-lyrics (GitHub)",
+                     description: "Synced lyrics (Unison, Bini, QQ Music, KuGou, LRCLIB, lyrics.ovh) and Genius meanings.",
+                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/backroom-lyrics/main/modules/lyrics.js")!,
+                     verified: true),
     ]
     #else
     static let catalog: [CatalogEntry] = []
@@ -191,6 +197,31 @@ final class ModuleRegistry: ObservableObject {
 
     /// Source modules the Search tab offers (any module with a search
     /// capability — modules whose strict install check required `searchTracks`).
+    /// Installed modules that answer `getLyrics`. None by default: the app fetches no lyrics on its own.
+    var lyricsSources: [ModuleInfo] { installed.filter { $0.hasCapability("lyrics") } }
+
+    /// Every lyrics module's sheets for `query` (title, artist, album, duration, isrc, youtubeId, mode),
+    /// best first, each `{source, format: lrc|ttml|plain, body, translation?}`.
+    func lyricsSheets(_ query: [String: Any]) async -> [[String: Any]] {
+        warmUp()
+        var out: [[String: Any]] = []
+        for module in lyricsSources {
+            let sheets = try? await engine.callAny(moduleID: module.moduleID, method: "getLyrics", args: [query])
+            out += sheets as? [[String: Any]] ?? []
+        }
+        return out
+    }
+
+    /// Genius-style line annotations `{fragment, meaning}` from the first lyrics module that has any.
+    func meanings(_ query: [String: Any]) async -> [[String: Any]] {
+        warmUp()
+        for module in lyricsSources {
+            let found = try? await engine.callAny(moduleID: module.moduleID, method: "getMeanings", args: [query])
+            if let rows = found as? [[String: Any]], !rows.isEmpty { return rows }
+        }
+        return []
+    }
+
     var searchSources: [ModuleInfo] {
         installed.filter { $0.hasCapability("search") && !Self.retiredModuleIDs.contains($0.moduleID) }
     }
