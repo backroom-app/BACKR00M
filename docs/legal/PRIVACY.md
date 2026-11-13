@@ -8,7 +8,7 @@ processes it, and the choices you have. {{OPERATOR}} ("we", "us") is responsible
 
 ## 1. What stays on your device
 
-Your music library, play history, playlists, settings, downloaded files and the repos you add are stored
+Your music library, play history, playlists, settings, downloaded files and the modules you add are stored
 on your device. We don't receive them. Deleting the app removes them from your device.
 
 ## 2. What we collect, and why
@@ -41,12 +41,12 @@ contractual clauses or an equivalent safeguard. We disclose data to others only 
 it, to protect people's safety or rights, or as part of a merger or sale of the Service. In that case,
 this policy continues to apply.
 
-## 4. Repos and third-party services
+## 4. Modules and third-party services
 
-Repos you add, and some features, connect your device directly to third-party services (for example, to
-search or fetch audio and artwork). Those services receive your IP address and the requests the repo
+Modules you add, and some features, connect your device directly to third-party services (for example,
+to search or fetch audio and artwork). Those services receive your IP address and the requests the module
 makes, under their own privacy policies. We don't receive that traffic. Read the privacy policies of a
-repo and the services it connects to before you add it.
+module and the services it connects to before you add it.
 
 ## 5. How long we keep it
 
