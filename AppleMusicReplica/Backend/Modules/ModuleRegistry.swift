@@ -97,9 +97,9 @@ final class ModuleRegistry: ObservableObject {
                      verified: true),
         CatalogEntry(name: "YouTube Music Direct",
                      kind: "Source",
-                     source: "nvmindl/8spine-ytmusic (GitHub)",
+                     source: "gliddd4/backroom-ytmusic (GitHub)",
                      description: "YouTube Music search with direct audio playback + download support.",
-                     url: URL(string: "https://raw.githubusercontent.com/nvmindl/8spine-ytmusic/main/modules/youtubeMusicDirect.8spine")!,
+                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/youtubeMusicDirect.js")!,
                      verified: true),
     ]
     #else

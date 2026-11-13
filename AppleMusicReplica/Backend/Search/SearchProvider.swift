@@ -33,7 +33,7 @@ enum SearchProviderID: String, CaseIterable, Sendable, Codable {
         switch self {
         case .itunes: return "Apple's public search API — no key, no account"
         case .deezer: return "Deezer's public API — no key, no account"
-        case .youtube: return "Full-length audio via the bundled source module"
+        case .youtube: return "Full-length audio via a source module you add"
         case .audius: return "Independent artists — free, full-length playback"
         }
     }
