@@ -109,7 +109,7 @@ function noiseImage(p, g, step = 1){
     // Blacker the further the pixel is from the point: each cell has a fixed random `k`, so the
     // cut-off dithers cell by cell; `falloff` > 1 keeps the tip clean longer, < 1 darkens sooner.
     const dist = Math.min(1, Math.hypot(x - g.x1, py + .5 - CY)/(g.x1 - g.xL));
-    const c = cell(Math.floor(tx/size), Math.floor(ty/size)), dark = c.k < p.ramp/100 * dist**p.falloff;
+    const c = cell(Math.floor(tx/size), Math.floor(ty/size)), dark = x < g.x0 && c.k < p.ramp/100 * dist**p.falloff;  // rectangle only: the warp stays dense to its edges
     const rgb = dark ? [0, 0, 0] : c;
     // `step` > 1 is the drag preview: one sample fills a step x step block.
     for (let yy = py; yy < Math.min(py + step, S); yy++) for (let xx = px; xx < Math.min(px + step, S); xx++){
