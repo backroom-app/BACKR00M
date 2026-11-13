@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "Song", "Spectrogram", "RGB static", "Full spectrum"];
-let style = STYLES[0];
+let style = "Song";
 
 // "Song": the real spectrogram of "Backroom" (30 s from 0:40), made with
 //   ffmpeg -ss 40 -t 30 -i BackRoom.mp3 -lavfi "showspectrumpic=s=1024x1024:legend=0:color=magma:scale=log:fscale=log:mode=combined:drange=45" spectrogram.png
