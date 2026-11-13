@@ -23,7 +23,7 @@ We don't sell personal data and don't use it for advertising or tracking.
 
 Our hosting providers (Supabase for accounts and data, Cloudflare for files) and Apple (sign-in and
 distribution). We may disclose data when the law requires it or to protect our rights, or to a successor
-if the Service is transferred. Data may be processed in the United States and other countries.
+if the Service is transferred.
 
 Features you use, and modules you add, may connect your device directly to third-party services (for
 example music catalogs or lyrics sites). Those services see your IP address and requests and are
@@ -36,8 +36,8 @@ keep it by law.
 
 ## Your choices
 
-You can delete your account in Settings. Depending on where you live, you may have rights to access,
-correct, delete or export your data, or to object; email {{CONTACT_EMAIL}}.
+You can delete your account in Settings. For anything else about your data, email {{CONTACT_EMAIL}}. The
+app doesn't respond to browser "Do Not Track" signals.
 
 ## Children
 
