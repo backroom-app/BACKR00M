@@ -88,7 +88,7 @@ struct AppleMusicReplicaApp: App {
         // resolves the Apple Music animated cover headlessly at launch and
         // reports to stderr (visible in `devicectl --console`). No playback,
         // no taps, no UI touched. Release-safe: inert without the argument.
-        if let spec = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("-vitrineSelfTest=") }) {
+        if LaunchHooks.enabled, let spec = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("-vitrineSelfTest=") }) {
             let query = String(spec.dropFirst("-vitrineSelfTest=".count))
             let parts = query.components(separatedBy: " /// ")
             if parts.count == 2 {
@@ -109,7 +109,7 @@ struct AppleMusicReplicaApp: App {
         // headlessly, plays the first song row, and reports to stderr.
         // (devicectl can launch with arguments but cannot tap the screen.)
         // Release-safe: inert without the argument.
-        if let spec = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("-vitrinePlay=") }) {
+        if LaunchHooks.enabled, let spec = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("-vitrinePlay=") }) {
             let query = String(spec.dropFirst("-vitrinePlay=".count))
             Task { @MainActor in
                 let backend = MusicBackend.shared
@@ -158,7 +158,7 @@ struct AppleMusicReplicaApp: App {
         WindowGroup {
             // Menu-slider rendering lab for the MenuLabUITests suite (see
             // MenuLabView). Release-safe: inert without the argument.
-            if ProcessInfo.processInfo.arguments.contains("-AMR-menu-lab") {
+            if LaunchHooks.enabled, ProcessInfo.processInfo.arguments.contains("-AMR-menu-lab") {
                 MenuLabView()
             } else {
                 ContentView()
@@ -193,7 +193,7 @@ struct AppleMusicReplicaApp: App {
 /// glass freezes, chrome never re-shows, no overshoot). Frames alone can't say
 /// WHERE that time goes; this can. Inert without -AMR-stall.
 func amrInstallStallWatchdog() {
-    guard ProcessInfo.processInfo.arguments.contains("-AMR-stall") else { return }
+    guard LaunchHooks.enabled, ProcessInfo.processInfo.arguments.contains("-AMR-stall") else { return }
     let mainThread = pthread_self()
     signal(SIGUSR1) { _ in
         let text = "MAIN THREAD STALL\n" + Thread.callStackSymbols.joined(separator: "\n")
@@ -223,7 +223,7 @@ func amrInstallStallWatchdog() {
 /// Writes the crash backtrace into the app container's tmp, which is the one
 /// place `devicectl device copy from` can read. Inert without -AMR-crash.
 func amrInstallCrashHandler() {
-    guard ProcessInfo.processInfo.arguments.contains("-AMR-crash") else { return }
+    guard LaunchHooks.enabled, ProcessInfo.processInfo.arguments.contains("-AMR-crash") else { return }
 
     NSSetUncaughtExceptionHandler { ex in
         let text = "NSEXCEPTION \(ex.name.rawValue): \(ex.reason ?? "<no reason>")\n"

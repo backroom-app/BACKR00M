@@ -195,6 +195,7 @@ enum BackdropTuning {
     ///
     /// Default off. Remove once 45U has a fitted answer.
     nonisolated(unsafe) static let bleedReferenceFill: Bool = {
+        guard LaunchHooks.enabled else { return false }
         if let v = ProcessInfo.processInfo.environment["AMR_BLEED_REFERENCE_FILL"] {
             return v != "0" && v.lowercased() != "no" && v.lowercased() != "false"
         }
@@ -1793,7 +1794,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // and showed up as a laggy backdrop. The whole override channel (and the
         // GPU probe below) is now gated behind -AMR-instrument, so a normal run
         // pays nothing for it.
-        let instrumenting = UserDefaults.standard.bool(forKey: "AMR-instrument")
+        let instrumenting = LaunchHooks.flag("AMR-instrument")
         var ovr: [String: Any] = [:]
         if instrumenting { ovr = UserDefaults.standard.dictionaryRepresentation() }
         // LIVE OVERRIDE FILE, always available (ROUND 42V). It used to be gated behind
@@ -1804,7 +1805,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // must never quietly change a normal run (that footgun cost a whole round).
         overrideTick += 1
         if overrideTick % 30 == 0 || !overrideSeen {
-            if let uf = Self.unifOverrideFile,
+            if LaunchHooks.enabled, let uf = Self.unifOverrideFile,
                let attrs = try? FileManager.default.attributesOfItem(atPath: uf.path),
                let stamp = attrs[.modificationDate] as? Date, stamp != lastOverrideStamp {
                 lastOverrideStamp = stamp
@@ -2301,7 +2302,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // ---- PANACHE DIRECT PATH (ROUND 40): Apple's own gs4 shaders, verbatim
         // metallib, 688-byte uniform block at reflected offsets. One fullscreen
         // draw straight to the drawable; no artwork texture anywhere in the path.
-        if BackdropTuning.panacheEnabled, !(instrumenting && UserDefaults.standard.bool(forKey: "AMR-nopanache")), let direct = panacheDirectPipeline {
+        if BackdropTuning.panacheEnabled, !(instrumenting && LaunchHooks.flag("AMR-nopanache")), let direct = panacheDirectPipeline {
             if let drawable = view.currentDrawable {
                 let rp = MTLRenderPassDescriptor()
                 rp.colorAttachments[0].texture = drawable.texture

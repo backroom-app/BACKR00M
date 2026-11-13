@@ -1041,11 +1041,11 @@ final class PopupTransitionProgress: ObservableObject {
         MainActor.assumeIsolated {
             if !self.captureConfigured {
                 self.captureConfigured = true
-                if ProcessInfo.processInfo.arguments.contains("-AMR-capture") {
+                if LaunchHooks.enabled, ProcessInfo.processInfo.arguments.contains("-AMR-capture") {
                     self.captureFrames = true
                     TransitionFrameCapture.shared.enabled = true
                 }
-                if ProcessInfo.processInfo.arguments.contains("-AMR-slowmo") {
+                if LaunchHooks.enabled, ProcessInfo.processInfo.arguments.contains("-AMR-slowmo") {
                     // DEBUG: run every animation on the key window at a quarter
                     // speed. An OPEN is animated by the framework (only a
                     // dismissal is dragged 1:1 by the finger), so this is the

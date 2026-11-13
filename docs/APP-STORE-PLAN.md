@@ -65,7 +65,7 @@ doesn't fix any of them, so decide on these (or on a different distribution path
 - [ ] In-app account deletion (5.1.1(v)). Deletes the Supabase user and their R2 objects through an Edge Function.
 - [ ] `ITSAppUsesNonExemptEncryption = NO` (HTTPS only).
 - [ ] A real bundle id under team `LZ47QLAB4J` (today it's `music.replica`), app icon, launch screen, version and build numbers.
-- [ ] Release config: strip debug hooks (`AMR_AUTOALBUM`, the snapshot rigs, the `amr-tx.log` and `amr-blink.log` writers, the `DebugSnapshot` gesture).
+- [x] Release config: strip debug hooks (`AMR_AUTOALBUM`, the snapshot rigs, the `amr-tx.log` and `amr-blink.log` writers, the `DebugSnapshot` gesture).
 - [ ] The MusicKit entitlement is commented out in `project.yml`. Keep it that way unless MusicKit is actually used.
 
 ## 3. Backend architecture
