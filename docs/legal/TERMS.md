@@ -9,7 +9,7 @@ accept them, don't use the Service.
 
 ## 1. Eligibility and accounts
 
-You must be at least 13, and have a parent or guardian's permission if you are a minor where you live.
+You must be at least 13, and have a parent or guardian's permission if you are under 18.
 You are responsible for your account and everything done with it.
 
 ## 2. Your content
@@ -46,7 +46,7 @@ data won't be lost.
 To the fullest extent the law allows, we are not liable for any indirect, incidental, special,
 consequential or punitive damages, or for lost data, profits or goodwill, and our total liability for
 all claims is limited to the amount you paid us in the 12 months before the claim (zero for a free
-service). Some places don't allow these limits; there they apply as far as the law allows.
+service).
 
 ## 8. Indemnity
 
@@ -55,9 +55,9 @@ from your content, your use of the Service or modules, or your breach of these t
 
 ## 9. Law and disputes
 
-These terms are governed by the laws of {{JURISDICTION}}. Disputes go to its courts, except where the law
-where you live gives you a non-waivable right to sue locally. Claims may only be brought individually,
-not as part of a class or representative action, to the extent the law allows.
+These terms are governed by the laws of {{STATE}}, USA, and US federal law. Disputes go to the state or
+federal courts in {{STATE}}. Claims may only be brought individually, not as part of a class or
+representative action.
 
 ## 10. Apple
 
