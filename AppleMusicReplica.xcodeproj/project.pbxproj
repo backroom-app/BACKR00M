@@ -144,6 +144,7 @@
 		E8A61F9C064455976E9DC4CB /* AutoLibraryDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74205E47A5568B25846324EC /* AutoLibraryDownloader.swift */; };
 		E8F9364DC0E2F651051DA5B1 /* SearchLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68C92445140F8D3B0D0B6E8F /* SearchLogicTests.swift */; };
 		E96905AA5B24DDB6CCDAF8AF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F18537BD4A7DE9DCD68EFB8D /* Assets.xcassets */; };
+		EB45307169EA3FEF8942412D /* Backroom.icon in Resources */ = {isa = PBXBuildFile; fileRef = 995D968A7E90441AD1F12177 /* Backroom.icon */; };
 		ED51ACB53FCBE0783BBE2EA2 /* TrackInfoPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8141A25345A816955434B341 /* TrackInfoPopoverView.swift */; };
 		EEAE74AA9531AE2CEF8E06D6 /* SystemVolume.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5495E3A0D289EC8B59E1C1CC /* SystemVolume.swift */; };
 		EF43A41B3341F04BF899FED0 /* CreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ED0568B6D1FAFFFCEEFD71D /* CreateView.swift */; };
@@ -291,6 +292,7 @@
 		91CC01D99C0CA5CEBF6776A2 /* NowPlayingArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingArtwork.swift; sourceTree = "<group>"; };
 		973799A401D9151923DFDCCB /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
 		98C12C9760A4EEA4A6871933 /* AudioEnvelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEnvelope.swift; sourceTree = "<group>"; };
+		995D968A7E90441AD1F12177 /* Backroom.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = Backroom.icon; sourceTree = "<group>"; };
 		9BBD6B14B64F2CF7C9E522D3 /* AlbumMergeSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumMergeSuggestions.swift; sourceTree = "<group>"; };
 		9BDDD195459A1644AA3C55AA /* AlbumActionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumActionMenu.swift; sourceTree = "<group>"; };
 		9F45D03C2A294FECC00A72D0 /* NativeDotsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDotsMenu.swift; sourceTree = "<group>"; };
@@ -577,6 +579,7 @@
 				F18537BD4A7DE9DCD68EFB8D /* Assets.xcassets */,
 				33F147F072DAFAD0A309AB6E /* BackdropBlurMask.swift */,
 				5A0745175785F316AA140B03 /* BackdropLUT.swift */,
+				995D968A7E90441AD1F12177 /* Backroom.icon */,
 				2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */,
 				7D1CC65F9E8C57E0486B97AA /* ImpressionistPalette.swift */,
 				19600D3C36C0CDF706D4B840 /* LaunchHooks.swift */,
@@ -829,6 +832,7 @@
 				E96905AA5B24DDB6CCDAF8AF /* Assets.xcassets in Resources */,
 				8161626D6ECB745010755C89 /* BackdropBlurMask.zlib in Resources */,
 				BB4C54EAFDE39F32FC0F739A /* BackdropLUT.zlib in Resources */,
+				EB45307169EA3FEF8942412D /* Backroom.icon in Resources */,
 				5FA478109C6353756D8044A3 /* Panache.metallib in Resources */,
 				E5DC4B900D3A332EEBD0A1A1 /* PrivacyInfo.xcprivacy in Resources */,
 				ADC5284C91A9C0F5A0FF1362 /* README.md in Resources */,
@@ -1167,7 +1171,7 @@
 		A62FC46A80378379284EA8A1 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Backroom;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Stubs";
@@ -1208,7 +1212,7 @@
 		A665D5E2E4B2810A70584ABD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Backroom;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Stubs";
