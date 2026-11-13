@@ -1,8 +1,8 @@
 // Backroom icon lab: a padded block of balloon-warped static on dark glass, funnelling
-// along curved sides into a point at the right edge, vertically centred.
+// along curved sides into a point, drawn rotated so the point is at the bottom edge.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "vmix", "vreps", "sat", "black", "light", "pad", "block", "curve", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "block", "curve", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "RGB static", "Full spectrum"];
 let style = STYLES[0];
@@ -45,9 +45,11 @@ function hsl2rgb(h, s, l){
   const f = n => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)));
   return [f(0), f(8), f(4)];
 }
-/// `v` is the cell's height in the unwarped texture, 0 at the top and 1 at the bottom.
-function cellRGB(r, p, v = 0.5){
-  if (r()*100 < p.black) return [0, 0, 0];
+/// `v` is the cell's height in the unwarped texture, 0 at the top and 1 at the bottom;
+/// `u` its position along the shape, 0 at the wide end and 1 at the tip.
+function cellRGB(r, p, v = 0.5, u = 1){
+  // Noise thickens toward the tip: at the wide end `ramp`% more of the cells are black.
+  if (r()*100 < p.black + (100 - p.black) * p.ramp/100 * (1 - u)) return [0, 0, 0];
   if (style === "RGB primaries"){
     // One pure primary per cell (each cell lights a single subpixel colour). The odds shift
     // with height: red at the top, green in the middle, blue at the bottom, `vreps` times over.
@@ -90,7 +92,7 @@ function noiseImage(p, g){
   const slope = (t, band) => Math.max(-MAXS, height * (-2*t**3 / Math.max(1e-6, prof(t))) / band);
   const cells = new Map();
   const cell = (c, r) => { const key = c*100003 + r; let v = cells.get(key);
-    if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ p.seed), p, (r*size - (CY - H))/(2*H)); cells.set(key, v); } return v; };
+    if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ p.seed), p, (r*size - (CY - H))/(2*H), Math.min(1, Math.max(0, (c*size - g.xL)/(g.x1 - g.xL)))); cells.set(key, v); } return v; };
   const out = document.createElement("canvas"); out.width = out.height = S;
   const ctx = out.getContext("2d"), img = ctx.createImageData(S, S), d = img.data;
   const yTop = Math.floor(CY - H), yBot = Math.ceil(CY + H);
@@ -126,8 +128,11 @@ function glass(ctx){
 /// preview. The Icon Composer export leaves the rim out; Liquid Glass draws its own edge.
 function noiseLayer(ctx, p, rim = true){
   const g = geometry(p), path = shapePath(g);
+  // Drawn rotated 90° clockwise: wide end at the top, tip pointing down.
+  ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2);
   ctx.save(); ctx.clip(path); ctx.drawImage(noiseImage(p, g), 0, 0); ctx.restore();
   if (rim){ ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore(); }
+  ctx.restore();
 }
 
 const canvas = paint => { const c = document.createElement("canvas"); c.width = c.height = S; paint(c.getContext("2d")); return c; };
