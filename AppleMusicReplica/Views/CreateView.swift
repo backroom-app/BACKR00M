@@ -24,6 +24,7 @@ private struct CreateSignInView: View {
     @State private var sheetSide: CGFloat = 260 // replaced by the measured content height
     @State private var busy = false
     @State private var error: String?
+    @State private var legalDoc: LegalDoc?
     @FocusState private var emailFocused: Bool
 
     // shortcut: Debug sign-in is pseudo — no email is sent, any 6 digits pass,
@@ -62,6 +63,16 @@ private struct CreateSignInView: View {
                 if let message = error ?? service.callbackError {
                     Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
                 }
+                // Terms acceptance (guideline 1.2): continuing with either button accepts them.
+                Text("By continuing you agree to the [Terms of Use](backroom-legal://TERMS) and [Privacy Policy](backroom-legal://PRIVACY).")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .tint(ModSettings.storedAccent())
+                    .multilineTextAlignment(.center)
+                    .environment(\.openURL, OpenURLAction { url in
+                        legalDoc = LegalDoc(link: url)
+                        return legalDoc == nil ? .systemAction : .handled
+                    })
                 Button { signingIn.toggle() } label: {
                     (Text(signingIn ? "Don't have an account? " : "Already have an account? ")
                         .foregroundStyle(.white)
@@ -77,6 +88,9 @@ private struct CreateSignInView: View {
             .padding(21)
             .glassEffect(.regular, in: .rect(cornerRadius: 32, style: .continuous))
             .padding(.horizontal, 21)
+        }
+        .sheet(item: $legalDoc) { doc in
+            NavigationStack { LegalDocView(doc: doc) }
         }
         .sheet(isPresented: $showCode) {
             CodeSheet(email: email, busy: busy, error: error,

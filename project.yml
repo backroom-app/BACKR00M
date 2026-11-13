@@ -44,6 +44,10 @@ targets:
     platform: iOS
     sources:
       - AppleMusicReplica
+      # The legal docs ship as-is so the app and the hosted pages never drift.
+      - path: docs/legal
+        buildPhase: resources
+        excludes: [README.md]
     dependencies:
       - package: LNPopupUI
         product: LNPopupUI
