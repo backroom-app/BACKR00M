@@ -76,5 +76,4 @@ terms and may enforce them against you.
 ## 11. General
 
 These terms are the whole agreement between us. If part can't be enforced, the rest still applies. Not
-enforcing a term isn't a waiver. You can't transfer these terms; we can. Contact: {{CONTACT_EMAIL}}. EU
-point of contact and legal representative under the Digital Services Act: {{EU_REP}}.
+enforcing a term isn't a waiver. You can't transfer these terms; we can. Contact: {{CONTACT_EMAIL}}.
