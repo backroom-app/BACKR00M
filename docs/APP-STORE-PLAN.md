@@ -67,6 +67,8 @@ doesn't fix any of them, so decide on these (or on a different distribution path
 - [ ] A real bundle id under team `LZ47QLAB4J` (today it's `music.replica`), app icon, launch screen, version and build numbers.
 - [x] Release config: strip debug hooks (`AMR_AUTOALBUM`, the snapshot rigs, the `amr-tx.log` and `amr-blink.log` writers, the `DebugSnapshot` gesture).
 - [ ] The MusicKit entitlement is commented out in `project.yml`. Keep it that way unless MusicKit is actually used.
+- [ ] Availability: untick the EU countries and the UK (Pricing and Availability). The legal docs are US-only, and EU listing needs DSA "trader" status, which publishes an address, phone and email on the EU product page.
+- [ ] Enroll the developer account as an organization (LLC + free D-U-N-S number) so the store shows the company name, not the owner's legal name. Use a registered-agent address for anything public (DMCA agent, any later EU listing).
 
 ## 3. Backend architecture
 
