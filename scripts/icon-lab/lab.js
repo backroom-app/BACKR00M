@@ -2,7 +2,7 @@
 // edge, frosted more and more toward the bottom; a glass whole note on top; dark glass behind.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "frost", "note", "liftfrom", "liftto", "lift", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "frost", "note", "liftfrom", "liftto", "liftedge", "liftwidth", "lift", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "Song", "Spectrogram", "RGB static", "Full spectrum"];
 let style = "Song";
@@ -102,10 +102,16 @@ function songAt(tx, ty, g, f = 0){
 
 /// How much of the lifted (lower-threshold) spectrogram to use at screen height Y: none below
 /// `liftfrom`% of the icon (where the warp still shows on its own), rising smoothly to `lift`% at
-/// `liftto`% (where the warp stops; 50 = the whole note's middle), then fading out over 60 px above it.
-function liftAt(Y, p){
-  const ya = S*p.liftfrom/100, yb = Math.min(ya, S*p.liftto/100), ss = t => { t = Math.min(1, Math.max(0, t)); return t*t*(3 - 2*t); };
-  const f = Y >= yb ? ss((ya - Y)/Math.max(1, ya - yb)) : 1 - ss((yb - Y)/60);
+/// `liftto`% (where the warp stops; 50 = the whole note's middle). Above that it carries on only
+/// along the left and right edges, `liftedge`% of the icon further: two bands hugging the sides,
+/// starting `liftwidth`% of the half-width wide (the warped edge zone) and narrowing (squared) to
+/// nothing; the middle fades out over 60 px. `e` is the pixel's distance in from the side, `half`
+/// the row's half-width; the bands' inner edge is softened over 24 px.
+function liftAt(Y, e, half, p){
+  const ya = S*p.liftfrom/100, yb = Math.min(ya, S*p.liftto/100), yc = yb - S*p.liftedge/100;
+  const ss = t => { t = Math.min(1, Math.max(0, t)); return t*t*(3 - 2*t); };
+  const t = Math.max(0, (Y - yc)/Math.max(1, yb - yc)), w = half*p.liftwidth/100*t*t;
+  const f = Y >= yb ? ss((ya - Y)/Math.max(1, ya - yb)) : Math.max(t > 0 ? 1 - ss((e - w)/24) : 0, 1 - ss((yb - Y)/60));
   return f*p.lift/100;
 }
 
@@ -175,7 +181,7 @@ function noiseImage(p, g, step = 1){
       const texR = r + (ri + band*arc*t/14 - r)*(1 - w); tx = cx + dx*texR; ty = CY + dy*texR;
     }
     if (step === 1){ warpMap[(py*S + px)*2] = tx; warpMap[(py*S + px)*2 + 1] = ty; }
-    const rgb = style === "Song" && song ? songAt(tx, ty, g, liftAt(px + .5, p)) : cell(Math.floor(tx/size), Math.floor(ty/size));
+    const rgb = style === "Song" && song ? songAt(tx, ty, g, liftAt(px + .5, g.half(x) - Math.abs(py + .5 - CY), g.half(x), p)) : cell(Math.floor(tx/size), Math.floor(ty/size));
     // `step` > 1 is the drag preview: one sample fills a step x step block.
     for (let yy = py; yy < Math.min(py + step, S); yy++) for (let xx = px; xx < Math.min(px + step, S); xx++){
       const o = (yy*S + xx)*4; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255; }
