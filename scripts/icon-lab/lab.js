@@ -1,8 +1,8 @@
-// Backroom icon lab: a padded block of balloon-warped static on dark glass, funnelling
-// along curved sides into a point, drawn rotated so the point is at the bottom edge.
+// Backroom icon lab: one block of balloon-warped static on dark glass, padded at the top and
+// sides and running off the bottom edge, with squircle top corners.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "block", "curve", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "RGB static", "Full spectrum"];
 let style = STYLES[0];
@@ -18,24 +18,22 @@ function squircle(ctx, size){
   ctx.closePath();
 }
 
-/// Layout from the sliders: block from xL to x0 (half-height H), funnel from x0 to the point at x1.
+/// Layout, laid out pointing right (drawn rotated 90° clockwise): the block runs from xL (the
+/// icon's top, padded) to x1 = S (off the bottom edge), half-height H, corner radius R.
 function geometry(p){
-  const xL = p.pad, H = S/2 - p.pad, x1 = S - p.pad, x0 = xL + (x1 - xL) * p.block/100, R = Math.min(0.16*S, H);
-  // Funnel half-height: full at x0, zero at the point; the power curves the sides inward like a horn.
-  const half = x => x <= x0 ? H : H * Math.max(0, 1 - (x - x0)/(x1 - x0)) ** p.curve;
-  return { xL, x0, x1, H, R, half };
+  const xL = p.pad, H = S/2 - p.pad;
+  return { xL, x1: S, H, R: Math.min(0.16*S, H) };
 }
 
-/// The visible outline: rounded left corners, straight block top/bottom, curved funnel into the point.
+/// The outline: squircle corners (superellipse, like the icon mask) at the top, square at the bottom.
 function shapePath(g){
-  const path = new Path2D(), steps = 120;
-  path.moveTo(g.xL + g.R, CY - g.H);
-  for (let i = 0; i <= steps; i++){ const x = g.x0 + (g.x1 - g.x0)*i/steps; path.lineTo(x, CY - g.half(x)); }
-  for (let i = steps; i >= 0; i--){ const x = g.x0 + (g.x1 - g.x0)*i/steps; path.lineTo(x, CY + g.half(x)); }
-  path.lineTo(g.xL + g.R, CY + g.H);
-  path.arcTo(g.xL, CY + g.H, g.xL, CY + g.H - g.R, g.R);
-  path.lineTo(g.xL, CY - g.H + g.R);
-  path.arcTo(g.xL, CY - g.H, g.xL + g.R, CY - g.H, g.R);
+  const path = new Path2D(), q = 30;
+  const corner = (cx, cy, a0, a1) => { for (let i = 0; i <= q; i++){ const a = a0 + (a1 - a0)*i/q, c = Math.cos(a), s = Math.sin(a);
+    path.lineTo(cx + g.R*Math.sign(c)*Math.abs(c)**0.4, cy + g.R*Math.sign(s)*Math.abs(s)**0.4); } };
+  path.moveTo(g.x1, CY - g.H);
+  corner(g.xL + g.R, CY - g.H + g.R, 1.5*Math.PI, Math.PI);
+  corner(g.xL + g.R, CY + g.H - g.R, Math.PI, 0.5*Math.PI);
+  path.lineTo(g.x1, CY + g.H);
   path.closePath();
   return path;
 }
@@ -46,9 +44,9 @@ function hsl2rgb(h, s, l){
   return [f(0), f(8), f(4)];
 }
 /// `v` is the cell's height in the unwarped texture, 0 at the top and 1 at the bottom;
-/// `u` its position along the shape, 0 at the wide end and 1 at the tip.
+/// `u` its position along the shape, 0 at the top and 1 at the bottom edge.
 function cellRGB(r, p, v = 0.5, u = 1){
-  // Noise thickens toward the tip: at the wide end `ramp`% more of the cells are black.
+  // Noise thickens downward: at the top `ramp`% more of the cells are black.
   if (r()*100 < p.black + (100 - p.black) * p.ramp/100 * (1 - u)) return [0, 0, 0];
   if (style === "RGB primaries"){
     // One pure primary per cell (each cell lights a single subpixel colour). The odds shift
@@ -67,11 +65,7 @@ function cellRGB(r, p, v = 0.5, u = 1){
   return hsl2rgb(r()*360, p.sat, Math.max(0, Math.min(100, 50 + (r()*2 - 1)*p.light)));
 }
 
-/// Two warps, applied in order from screen to texture:
-/// 1. Funnel: a pixel in the funnel is stretched back to the block's full height
-///    (y scaled by H / half-height), so the static squeezes into the point.
-/// 2. Balloon: on that straightened band (block plus funnel length), the outline is traced as
-///    a radius per angle; scaled by `flat` it is the no-warp zone. Between the outlines the
+/// Balloon warp: the block outline is traced as a radius per angle; scaled by `flat` it is the no-warp zone. Between the outlines the
 ///    texture follows the arc length of a rolled-off surface, so it squeezes toward the edge.
 function noiseImage(p, g, step = 1){
   const b = p.bulge/100, size = Math.max(1, p.grain), k = p.flat/100;
@@ -97,13 +91,11 @@ function noiseImage(p, g, step = 1){
   const ctx = out.getContext("2d"), img = ctx.createImageData(S, S), d = img.data;
   const yTop = Math.floor(CY - H), yBot = Math.ceil(CY + H);
   for (let py = yTop; py < yBot; py += step) for (let px = Math.floor(g.xL); px < Math.ceil(g.x1); px += step){
-    const x = px + .5, hh = g.half(x);
-    if (Math.abs(py + .5 - CY) > hh + 1) continue;            // outside the funnel (the path clips the rest)
-    const y = CY + (py + .5 - CY) * H / Math.max(hh, 0.5);    // 1. funnel
+    const x = px + .5, y = py + .5;
     const vx = x - cx, vy = y - CY, r = Math.hypot(vx, vy), dx = r ? vx/r : 0, dy = r ? vy/r : 0;
     const ang = Math.atan2(vy, vx), ro = rOuter[Math.round((ang < 0 ? ang + 2*Math.PI : ang)/(2*Math.PI)*N) % N], ri = ro*k;
     let tx = x, ty = y;
-    if (r > ri && ro > ri){                                    // 2. balloon
+    if (r > ri && ro > ri){
       const band = ro - ri, t = Math.min(1, (r - ri)/band); let arc = 0;
       for (let s = 0; s < 14; s++){ const sl = slope((s + .5)/14*t, band); arc += Math.sqrt(1 + sl*sl); }
       const texR = ri + band*arc*t/14; tx = cx + dx*texR; ty = CY + dy*texR;
@@ -128,14 +120,11 @@ function glass(ctx){
 
 /// The noise layer on its own (transparent around it): warped static, plus a thin rim in the
 /// preview. The Icon Composer export leaves the rim out; Liquid Glass draws its own edge.
-/// `part` cuts the noise where the block ends: "block" (top rectangle) or "funnel". They are
-/// separate glass layers in Icon Composer, so iOS draws a glass edge on each and along the seam.
-function noiseLayer(ctx, p, rim = true, step = 1, part = "all"){
+function noiseLayer(ctx, p, rim = true, step = 1){
   const g = geometry(p), path = shapePath(g);
-  // Drawn rotated 90° clockwise: wide end at the top, tip pointing down.
+  // Drawn rotated 90° clockwise: padded end at the top, open end off the bottom.
   ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2);
   ctx.save(); ctx.clip(path);
-  if (part !== "all"){ ctx.beginPath(); part === "block" ? ctx.rect(0, 0, g.x0, S) : ctx.rect(g.x0, 0, S - g.x0, S); ctx.clip(); }
   ctx.drawImage(noiseImage(p, g, step), 0, 0); ctx.restore();
   if (rim){ ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore(); }
   ctx.restore();
@@ -165,7 +154,7 @@ $("send").onclick = async () => {
     const blob = await new Promise(r => c.toBlob(r, "image/png"));
     return (await fetch(`http://127.0.0.1:8766/${name}`, { method: "POST", body: blob })).text();
   };
-  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("block.png", canvas(ctx => noiseLayer(ctx, p, false, 1, "block"))), await send("funnel.png", canvas(ctx => noiseLayer(ctx, p, false, 1, "funnel")))].join(", "); }
+  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("noise.png", canvas(ctx => noiseLayer(ctx, p, false)))].join(", "); }
   catch { $("status").textContent = "receiver not running"; }
 };
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
@@ -181,7 +170,6 @@ $("export").onclick = () => save("backroom-1024.png", art);
 $("layers").onclick = () => {
   const p = P();
   save("backroom-1-glass.png", canvas(glass));
-  setTimeout(() => save("backroom-2-funnel.png", canvas(ctx => noiseLayer(ctx, p, false, 1, "funnel"))), 300);
-  setTimeout(() => save("backroom-3-block.png", canvas(ctx => noiseLayer(ctx, p, false, 1, "block"))), 600);
+  setTimeout(() => save("backroom-2-noise.png", canvas(ctx => noiseLayer(ctx, p, false))), 300);
 };
 draw();
