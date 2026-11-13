@@ -105,14 +105,14 @@ function songAt(tx, ty, g, f = 0){
 /// `liftto`% (where the warp stops; 50 = the whole note's middle). Above that it carries on only
 /// along the left and right edges, `liftedge`% of the icon further: two bands hugging the sides,
 /// `liftwidth`% of the half-width wide (the warped edge zone) for the lower half of their height,
-/// then curving to a point over the upper half along u^`lifttaper` (1 = straight); the middle fades out over
-/// 60 px. `e` is the pixel's distance in from the side, `half` the row's half-width; the bands'
+/// then curving to a point over the upper half along u^`lifttaper` (1 = straight, 0 = none); the middle
+/// fades out over 16 px, so only the bands rise above the line. `e` is the pixel's distance in from the side, `half` the row's half-width; the bands'
 /// inner edge is softened by half their width.
 function liftAt(Y, e, half, p){
   const ya = S*p.liftfrom/100, yb = Math.min(ya, S*p.liftto/100), yc = yb - S*p.liftedge/100;
   const ss = t => { t = Math.min(1, Math.max(0, t)); return t*t*(3 - 2*t); };
   const t = Math.min(1, Math.max(0, (Y - yc)/Math.max(1, yb - yc))), w = half*p.liftwidth/100*Math.min(1, 2*t)**p.lifttaper;
-  const f = Y >= yb ? ss((ya - Y)/Math.max(1, ya - yb)) : Math.max(t > 0 ? 1 - ss((e - w)/(1 + w/2)) : 0, 1 - ss((yb - Y)/60));
+  const f = Y >= yb ? ss((ya - Y)/Math.max(1, ya - yb)) : Math.max(t > 0 ? 1 - ss((e - w)/(1 + w/2)) : 0, 1 - ss((yb - Y)/16));
   return f*p.lift/100;
 }
 
