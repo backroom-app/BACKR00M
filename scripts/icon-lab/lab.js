@@ -2,7 +2,7 @@
 // along curved sides into a point, drawn rotated so the point is at the bottom edge.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "falloff", "vmix", "vreps", "sat", "black", "light", "pad", "block", "corner", "wedge", "curve", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "block", "curve", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "RGB static", "Full spectrum"];
 let style = STYLES[0];
@@ -20,7 +20,7 @@ function squircle(ctx, size){
 
 /// Layout from the sliders: block from xL to x0 (half-height H), funnel from x0 to the point at x1.
 function geometry(p){
-  const xL = p.pad, H = S/2 - p.pad, x1 = S - p.pad, x0 = xL + (x1 - xL) * p.block/100, R = Math.min(p.corner, H);
+  const xL = p.pad, H = S/2 - p.pad, x1 = S - p.pad, x0 = xL + (x1 - xL) * p.block/100, R = Math.min(0.16*S, H);
   // Funnel half-height: full at x0, zero at the point; the power curves the sides inward like a horn.
   const half = x => x <= x0 ? H : H * Math.max(0, 1 - (x - x0)/(x1 - x0)) ** p.curve;
   return { xL, x0, x1, H, R, half };
@@ -45,9 +45,11 @@ function hsl2rgb(h, s, l){
   const f = n => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)));
   return [f(0), f(8), f(4)];
 }
-/// `v` is the cell's height in the unwarped texture, 0 at the top and 1 at the bottom.
-function cellRGB(r, p, v = 0.5){
-  if (r()*100 < p.black) return [0, 0, 0];
+/// `v` is the cell's height in the unwarped texture, 0 at the top and 1 at the bottom;
+/// `u` its position along the shape, 0 at the wide end and 1 at the tip.
+function cellRGB(r, p, v = 0.5, u = 1){
+  // Noise thickens toward the tip: at the wide end `ramp`% more of the cells are black.
+  if (r()*100 < p.black + (100 - p.black) * p.ramp/100 * (1 - u)) return [0, 0, 0];
   if (style === "RGB primaries"){
     // One pure primary per cell (each cell lights a single subpixel colour). The odds shift
     // with height: red at the top, green in the middle, blue at the bottom, `vreps` times over.
@@ -90,7 +92,7 @@ function noiseImage(p, g, step = 1){
   const slope = (t, band) => Math.max(-MAXS, height * (-2*t**3 / Math.max(1e-6, prof(t))) / band);
   const cells = new Map();
   const cell = (c, r) => { const key = c*100003 + r; let v = cells.get(key);
-    if (!v){ const rr = rng((c*73856093) ^ (r*19349663) ^ p.seed); v = cellRGB(rr, p, (r*size - (CY - H))/(2*H)); v.k = rr(); cells.set(key, v); } return v; };
+    if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ p.seed), p, (r*size - (CY - H))/(2*H), Math.min(1, Math.max(0, (c*size - g.xL)/(g.x1 - g.xL)))); cells.set(key, v); } return v; };
   const out = document.createElement("canvas"); out.width = out.height = S;
   const ctx = out.getContext("2d"), img = ctx.createImageData(S, S), d = img.data;
   const yTop = Math.floor(CY - H), yBot = Math.ceil(CY + H);
@@ -106,11 +108,7 @@ function noiseImage(p, g, step = 1){
       for (let s = 0; s < 14; s++){ const sl = slope((s + .5)/14*t, band); arc += Math.sqrt(1 + sl*sl); }
       const texR = ri + band*arc*t/14; tx = cx + dx*texR; ty = CY + dy*texR;
     }
-    // Blacker the further the pixel is from the point: each cell has a fixed random `k`, so the
-    // cut-off dithers cell by cell; `falloff` > 1 keeps the tip clean longer, < 1 darkens sooner.
-    const dist = Math.min(1, Math.hypot(x - g.x1, py + .5 - CY)/(g.x1 - g.xL));
-    const c = cell(Math.floor(tx/size), Math.floor(ty/size)), dark = x < g.x0 && c.k < p.ramp/100 * dist**p.falloff;  // rectangle only: the warp stays dense to its edges
-    const rgb = dark ? [0, 0, 0] : c;
+    const rgb = cell(Math.floor(tx/size), Math.floor(ty/size));
     // `step` > 1 is the drag preview: one sample fills a step x step block.
     for (let yy = py; yy < Math.min(py + step, S); yy++) for (let xx = px; xx < Math.min(px + step, S); xx++){
       const o = (yy*S + xx)*4; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255; }
@@ -130,34 +128,16 @@ function glass(ctx){
 
 /// The noise layer on its own (transparent around it): warped static, plus a thin rim in the
 /// preview. The Icon Composer export leaves the rim out; Liquid Glass draws its own edge.
-// Everything is laid out pointing right, then drawn rotated 90° clockwise: wide end on top, tip down.
-const rotated = ctx => { ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2); };
-
-/// One piece of the noise, cut where the block ends: "block" (top rectangle, the mailbox opening)
-/// or "funnel". Each is its own glass layer in Icon Composer, so iOS draws a glass edge on each and
-/// along the seam. The glass rim only reads over dark pixels: the block is dark at its far edge
-/// already; the funnel gets a thin blurred black border (`wedge`).
-function piece(img, g, path, part, p){
-  const region = ctx => { ctx.clip(path); ctx.beginPath();
-    part === "block" ? ctx.rect(0, 0, g.x0, S) : ctx.rect(g.x0, 0, S - g.x0, S); ctx.clip(); };
-  const c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
-  x.save(); region(x); x.drawImage(img, 0, 0); x.restore();
-  const blur = part === "funnel" ? p.wedge : 0;
-  x.globalCompositeOperation = "source-atop";
-  if (blur){
-    const o = document.createElement("canvas"); o.width = o.height = S; const y = o.getContext("2d");
-    y.fillRect(0, 0, S, S); y.save(); region(y); y.clearRect(0, 0, S, S); y.restore();  // black outside the piece
-    x.filter = `blur(${blur}px)`; x.drawImage(o, 0, 0); x.drawImage(o, 0, 0); x.filter = "none";
-  }
-  return c;
-}
-
-/// The noise as drawn in the icon (both pieces, or one for the Icon Composer layers).
+/// `part` cuts the noise where the block ends: "block" (top rectangle) or "funnel". They are
+/// separate glass layers in Icon Composer, so iOS draws a glass edge on each and along the seam.
 function noiseLayer(ctx, p, rim = true, step = 1, part = "all"){
-  const g = geometry(p), path = shapePath(g), img = noiseImage(p, g, step);
-  rotated(ctx);
-  for (const pt of part === "all" ? ["block", "funnel"] : [part]) ctx.drawImage(piece(img, g, path, pt, p), 0, 0);
-  if (rim){ ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); }
+  const g = geometry(p), path = shapePath(g);
+  // Drawn rotated 90° clockwise: wide end at the top, tip pointing down.
+  ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2);
+  ctx.save(); ctx.clip(path);
+  if (part !== "all"){ ctx.beginPath(); part === "block" ? ctx.rect(0, 0, g.x0, S) : ctx.rect(g.x0, 0, S - g.x0, S); ctx.clip(); }
+  ctx.drawImage(noiseImage(p, g, step), 0, 0); ctx.restore();
+  if (rim){ ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore(); }
   ctx.restore();
 }
 
@@ -189,15 +169,15 @@ $("send").onclick = async () => {
   catch { $("status").textContent = "receiver not running"; }
 };
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
-// While dragging: one coarse frame per display frame, dropping stale ones. On release: full res.
+// While dragging: one coarse frame per display frame. On release: cancel any queued preview
+// (it would land after and replace the full-res draw), then draw full res.
 let frame = 0;
 for (const k of keys){
   $(k).addEventListener("input", () => { frame ||= requestAnimationFrame(() => { frame = 0; draw(2); }); });
-  // Drop any preview still queued, or it would land after (and replace) the full-res draw.
   $(k).addEventListener("change", () => { cancelAnimationFrame(frame); frame = 0; draw(); });
 }
 $("export").onclick = () => save("backroom-1024.png", art);
-// Icon Composer: background, then one glass group holding the funnel and block noise layers. Transparent so it can add its own glass.
+// Icon Composer layers, bottom to top: glass, noise. Transparent so it can add its own glass.
 $("layers").onclick = () => {
   const p = P();
   save("backroom-1-glass.png", canvas(glass));
