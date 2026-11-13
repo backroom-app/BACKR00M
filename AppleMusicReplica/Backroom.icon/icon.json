@@ -1,56 +1,56 @@
 {
-  "fill" : "automatic",
-  "groups" : [
+  "fill": "automatic",
+  "groups": [
     {
-      "name" : "Note",
-      "layers" : [
+      "name": "Note",
+      "layers": [
         {
-          "name" : "note",
-          "image-name" : "note.png",
-          "glass" : true
+          "name": "note",
+          "image-name": "note.png",
+          "glass": true
         }
       ],
-      "shadow" : {
-        "kind" : "layer-color",
-        "opacity" : 0.6
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.6
       },
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0.4
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
       },
-      "specular" : true
+      "specular": true
     },
     {
-      "name" : "Noise",
-      "layers" : [
+      "name": "Noise",
+      "layers": [
         {
-          "name" : "noise",
-          "image-name" : "noise.png",
-          "glass" : true
+          "name": "noise",
+          "image-name": "noise.png",
+          "glass": true
         }
       ],
-      "shadow" : {
-        "kind" : "layer-color",
-        "opacity" : 0.6
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.6
       },
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0.4
+      "translucency": {
+        "enabled": false,
+        "value": 0.4
       },
-      "specular" : true
+      "specular": true
     },
     {
-      "name" : "Background",
-      "layers" : [
+      "name": "Background",
+      "layers": [
         {
-          "name" : "background",
-          "image-name" : "background.png",
-          "glass" : false
+          "name": "background",
+          "image-name": "background.png",
+          "glass": false
         }
       ]
     }
   ],
-  "supported-platforms" : {
-    "squares" : "shared"
+  "supported-platforms": {
+    "squares": "shared"
   }
 }
