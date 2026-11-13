@@ -2,7 +2,7 @@
 // sides and running off the bottom edge, with squircle top corners.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "RGB static", "Full spectrum"];
 let style = STYLES[0];
@@ -20,9 +20,12 @@ function squircle(ctx, size){
 
 /// Layout, laid out pointing right (drawn rotated 90° clockwise): the block runs from xL (the
 /// icon's top, padded) to x1 = S (off the bottom edge), half-height H, corner radius R.
+/// Bottom fan: over the last `fanlen`% of the length the sides flare out on a curve, to
+/// 1 + bulge times the half-height at the bottom edge; the noise lines spread with them.
 function geometry(p){
-  const xL = p.pad, H = S/2 - p.pad;
-  return { xL, x1: S, H, R: Math.min(0.16*S, H) };
+  const xL = p.pad, x1 = S, H = S/2 - p.pad, L = Math.max(1, (x1 - xL)*p.fanlen/100);
+  const spread = x => { const f = Math.min(1, Math.max(0, (x - (x1 - L))/L)); return 1 + p.bulge/100*f*f; };
+  return { xL, x1, H, R: Math.min(0.16*S, H), spread, half: x => H*spread(x) };
 }
 
 /// The outline: squircle corners (superellipse, like the icon mask) at the top, square at the bottom.
@@ -30,10 +33,13 @@ function shapePath(g){
   const path = new Path2D(), q = 30;
   const corner = (cx, cy, a0, a1) => { for (let i = 0; i <= q; i++){ const a = a0 + (a1 - a0)*i/q, c = Math.cos(a), s = Math.sin(a);
     path.lineTo(cx + g.R*Math.sign(c)*Math.abs(c)**0.4, cy + g.R*Math.sign(s)*Math.abs(s)**0.4); } };
-  path.moveTo(g.x1, CY - g.H);
+  path.moveTo(g.xL + g.R, CY - g.H);
   corner(g.xL + g.R, CY - g.H + g.R, 1.5*Math.PI, Math.PI);
   corner(g.xL + g.R, CY + g.H - g.R, Math.PI, 0.5*Math.PI);
-  path.lineTo(g.x1, CY + g.H);
+  // The two long sides (left and right once rotated), flaring out with the fan.
+  for (let x = g.xL + g.R; x < g.x1; x += 4) path.lineTo(x, CY + g.half(x));
+  path.lineTo(g.x1, CY + g.half(g.x1)); path.lineTo(g.x1, CY - g.half(g.x1));
+  for (let x = g.x1 - 4; x >= g.xL + g.R; x -= 4) path.lineTo(x, CY - g.half(x));
   path.closePath();
   return path;
 }
@@ -89,9 +95,11 @@ function noiseImage(p, g, step = 1){
     if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ p.seed), p, (r*size - (CY - H))/(2*H), Math.min(1, Math.max(0, (c*size - g.xL)/(g.x1 - g.xL)))); cells.set(key, v); } return v; };
   const out = document.createElement("canvas"); out.width = out.height = S;
   const ctx = out.getContext("2d"), img = ctx.createImageData(S, S), d = img.data;
-  const yTop = Math.floor(CY - H), yBot = Math.ceil(CY + H);
+  const yTop = 0, yBot = S;
   for (let py = yTop; py < yBot; py += step) for (let px = Math.floor(g.xL); px < Math.ceil(g.x1); px += step){
-    const x = px + .5, y = py + .5;
+    const x = px + .5, hh = g.half(x);
+    if (Math.abs(py + .5 - CY) > hh + 1) continue;               // outside the flared sides
+    const y = CY + (py + .5 - CY)/g.spread(x);                   // undo the fan, then the balloon
     const vx = x - cx, vy = y - CY, r = Math.hypot(vx, vy), dx = r ? vx/r : 0, dy = r ? vy/r : 0;
     const ang = Math.atan2(vy, vx), ro = rOuter[Math.round((ang < 0 ? ang + 2*Math.PI : ang)/(2*Math.PI)*N) % N], ri = ro*k;
     let tx = x, ty = y;
@@ -102,9 +110,6 @@ function noiseImage(p, g, step = 1){
       const hx = cx + dx*ro, w = Math.min(1, Math.max(0, (hx - (bx1 - H/2))/(H/2)));
       const texR = r + (ri + band*arc*t/14 - r)*(1 - w); tx = cx + dx*texR; ty = CY + dy*texR;
     }
-    // Bottom fan: over the last H the lines spread apart on curves (up to 1 + bulge at the edge),
-    // so they open out into an arc instead of meeting at a point.
-    const f = Math.min(1, Math.max(0, (x - (bx1 - H))/H)); ty = CY + (ty - CY)/(1 + b*f*f);
     const rgb = cell(Math.floor(tx/size), Math.floor(ty/size));
     // `step` > 1 is the drag preview: one sample fills a step x step block.
     for (let yy = py; yy < Math.min(py + step, S); yy++) for (let xx = px; xx < Math.min(px + step, S); xx++){
