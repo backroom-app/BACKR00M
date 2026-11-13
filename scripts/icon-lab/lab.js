@@ -2,7 +2,7 @@
 // edge, frosted more and more toward the bottom; a glass whole note on top; dark glass behind.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "frost", "note", "liftfrom", "liftto", "liftedge", "liftwidth", "lift", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "frost", "note", "liftfrom", "liftto", "liftedge", "liftwidth", "lifttaper", "lift", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "Song", "Spectrogram", "RGB static", "Full spectrum"];
 let style = "Song";
@@ -104,14 +104,14 @@ function songAt(tx, ty, g, f = 0){
 /// `liftfrom`% of the icon (where the warp still shows on its own), rising smoothly to `lift`% at
 /// `liftto`% (where the warp stops; 50 = the whole note's middle). Above that it carries on only
 /// along the left and right edges, `liftedge`% of the icon further: two bands hugging the sides,
-/// starting `liftwidth`% of the half-width wide (the warped edge zone) and narrowing to a sharp
-/// point at the top (t^1.5: half width 37.5% of the way up); the middle fades out over
+/// starting `liftwidth`% of the half-width wide (the warped edge zone) and narrowing to a point at
+/// the top along t^`lifttaper` (higher = skinnier sooner, 1 = straight); the middle fades out over
 /// 60 px. `e` is the pixel's distance in from the side, `half` the row's half-width; the bands'
 /// inner edge is softened by half their width.
 function liftAt(Y, e, half, p){
   const ya = S*p.liftfrom/100, yb = Math.min(ya, S*p.liftto/100), yc = yb - S*p.liftedge/100;
   const ss = t => { t = Math.min(1, Math.max(0, t)); return t*t*(3 - 2*t); };
-  const t = Math.min(1, Math.max(0, (Y - yc)/Math.max(1, yb - yc))), w = half*p.liftwidth/100*t**1.5;
+  const t = Math.min(1, Math.max(0, (Y - yc)/Math.max(1, yb - yc))), w = half*p.liftwidth/100*t**p.lifttaper;
   const f = Y >= yb ? ss((ya - Y)/Math.max(1, ya - yb)) : Math.max(t > 0 ? 1 - ss((e - w)/(1 + w/2)) : 0, 1 - ss((yb - Y)/60));
   return f*p.lift/100;
 }
