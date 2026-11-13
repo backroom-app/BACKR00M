@@ -2,7 +2,7 @@
 // along curved sides into a point at the right edge, vertically centred.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "sat", "black", "light", "pad", "block", "curve", "flat", "bulge", "seed"];
+const keys = ["grain", "vmix", "vreps", "sat", "black", "light", "pad", "block", "curve", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "RGB static", "Full spectrum"];
 let style = STYLES[0];
@@ -45,12 +45,18 @@ function hsl2rgb(h, s, l){
   const f = n => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)));
   return [f(0), f(8), f(4)];
 }
-function cellRGB(r, p){
+/// `v` is the cell's height in the unwarped texture, 0 at the top and 1 at the bottom.
+function cellRGB(r, p, v = 0.5){
   if (r()*100 < p.black) return [0, 0, 0];
   if (style === "RGB primaries"){
-    // One pure primary per cell: on screen each cell lights a single subpixel colour.
-    const c = [[255, 0, 0], [0, 255, 0], [0, 0, 255]][Math.floor(r()*3)], mix = p.sat/100, gr = 85;
-    return c.map(v => gr + (v - gr)*mix);
+    // One pure primary per cell (each cell lights a single subpixel colour). The odds shift
+    // with height: red at the top, green in the middle, blue at the bottom, `vreps` times over.
+    const phase = ((v * p.vreps) % 1) * 3, m = p.vmix/100;
+    const band = i => Math.max(0, 1 - Math.min(Math.abs(phase - i), 3 - Math.abs(phase - i)));
+    const w = [0, 1, 2].map(i => (1 - m)/3 + m*band(i)), total = w[0] + w[1] + w[2];
+    let pick = r()*total, idx = 0; while (idx < 2 && pick > w[idx]){ pick -= w[idx]; idx++; }
+    const c = [[255, 0, 0], [0, 255, 0], [0, 0, 255]][idx], mix = p.sat/100, gr = 85;
+    return c.map(x => gr + (x - gr)*mix);
   }
   if (style === "RGB static"){
     const ch = () => r() < .5 ? 0 : 255, mix = p.sat/100, c = [ch(), ch(), ch()], gr = (c[0] + c[1] + c[2])/3;
@@ -84,7 +90,7 @@ function noiseImage(p, g){
   const slope = (t, band) => Math.max(-MAXS, height * (-2*t**3 / Math.max(1e-6, prof(t))) / band);
   const cells = new Map();
   const cell = (c, r) => { const key = c*100003 + r; let v = cells.get(key);
-    if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ p.seed), p); cells.set(key, v); } return v; };
+    if (!v){ v = cellRGB(rng((c*73856093) ^ (r*19349663) ^ p.seed), p, (r*size - (CY - H))/(2*H)); cells.set(key, v); } return v; };
   const out = document.createElement("canvas"); out.width = out.height = S;
   const ctx = out.getContext("2d"), img = ctx.createImageData(S, S), d = img.data;
   const yTop = Math.floor(CY - H), yBot = Math.ceil(CY + H);
@@ -133,26 +139,24 @@ function masked(size){
 
 function draw(){
   const p = P();
+  for (const k of keys) $(k).nextElementSibling.textContent = $(k).value;
   art = canvas(ctx => { glass(ctx); noiseLayer(ctx, p); });
   const big = $("big").getContext("2d"); big.clearRect(0, 0, S, S);
   big.save(); squircle(big, S); big.clip(); big.drawImage(art, 0, 0); big.restore();
-  const src = masked(Math.round(60*(devicePixelRatio || 1))).toDataURL(), others = ["#34c759", "#0a84ff", "#ff9f0a", "#fff"];
-  $("track").replaceChildren(...Array.from({ length: 24 }, (_, i) => {
-    if (i % 2 === 0){ const im = new Image(); im.src = src; return im; }
-    return canvas(x => { x.canvas.width = x.canvas.height = 120; squircle(x, 120); x.fillStyle = others[i % 4]; x.fill(); });
-  }));
+  const px = Math.round(60*(devicePixelRatio || 1)), small = $("small");
+  small.width = small.height = px; small.getContext("2d").drawImage(masked(px), 0, 0);
 }
 
-// Sub-pixel drift so the grain's shimmer shows.
-let pos = 0, last = performance.now();
-(function tick(now){
-  pos -= 18*(now - last)/1000; last = now;
-  const t = $("track"), half = t.scrollWidth/2; if (-pos > half) pos += half;
-  t.style.transform = `translateX(${pos}px)`;
-  requestAnimationFrame(tick);
-})(last);
-
 const save = (name, c) => { const a = document.createElement("a"); a.download = name; a.href = c.toDataURL("image/png"); a.click(); };
+// Hands both layers to the local receiver (port 8766) for the next phone build.
+$("send").onclick = async () => {
+  const p = P(), send = async (name, c) => {
+    const blob = await new Promise(r => c.toBlob(r, "image/png"));
+    return (await fetch(`http://127.0.0.1:8766/${name}`, { method: "POST", body: blob })).text();
+  };
+  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("noise.png", canvas(ctx => noiseLayer(ctx, p, false)))].join(", "); }
+  catch { $("status").textContent = "receiver not running"; }
+};
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
 for (const k of keys) $(k).addEventListener("input", draw);
 $("export").onclick = () => save("backroom-1024.png", art);
