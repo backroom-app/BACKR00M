@@ -8,9 +8,9 @@ you upload, share or post: audio, artwork, titles, profiles and comments. They a
 
 ## Not allowed
 
-- **Material you don't have the rights to share.** This includes leaked or unreleased recordings, and
-  edits or remixes of them, unless the rights holder has allowed it. Material that is fine to keep
-  privately may still not be shared.
+- **Misleading uploads.** Label fan edits, snippets and AI-generated tracks as what they are, and keep
+  credits as accurate as you can. Material a rights holder asks us to remove comes down (see the
+  [Copyright Policy](COPYRIGHT.md)).
 - **Sexual content involving minors.** We remove it, close the account, and report it to the National
   Center for Missing & Exploited Children (NCMEC) and to law enforcement as the law requires.
 - **Sexually explicit artwork or images.** Explicit lyrics in music are fine.
@@ -27,11 +27,9 @@ you upload, share or post: audio, artwork, titles, profiles and comments. They a
 - **Other people's private information** shared without their consent.
 - **Illegal activity** of any kind.
 
-## Reporting and blocking
+## Reporting
 
-Use **Report** on any shared track, drop, comment or profile, and **Block** on any user. Blocking hides
-their content and comments from you and stops them from interacting with your drops. A person reviews
-each report, and we aim to act on reports within 24 hours. Copyright owners can also use the
+Use **Report** on any track, drop, share link or profile. A person reviews each report. Copyright owners can also use the
 [Copyright Policy](COPYRIGHT.md).
 
 ## What we do
