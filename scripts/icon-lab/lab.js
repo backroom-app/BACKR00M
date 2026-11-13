@@ -133,21 +133,15 @@ function glass(ctx){
 // Everything is laid out pointing right, then drawn rotated 90° clockwise: wide end on top, tip down.
 const rotated = ctx => { ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2); };
 
-/// Glass shape over the noise: the shape split where the block ends, "block" (top rectangle,
-/// the mailbox opening) or "funnel" (bottom). Separate Icon Composer glass groups, so iOS draws
-/// its glass edge along the cut: that seam is the mailbox line. Faint white so the noise shows.
-function glassShape(ctx, p, part){
-  const g = geometry(p);
-  rotated(ctx); ctx.clip(shapePath(g));
-  ctx.fillStyle = "rgba(255,255,255,.15)";
-  part === "block" ? ctx.fillRect(0, 0, g.x0, S) : ctx.fillRect(g.x0, 0, S - g.x0, S);
-  ctx.restore();
-}
-
-function noiseLayer(ctx, p, rim = true, step = 1){
+/// `part` cuts the noise where the block ends: "block" (top rectangle, the mailbox opening) or
+/// "funnel". They are separate glass layers in Icon Composer, so iOS draws a glass edge on each,
+/// and the seam between them is the mailbox line.
+function noiseLayer(ctx, p, rim = true, step = 1, part = "all"){
   const g = geometry(p), path = shapePath(g);
   rotated(ctx);
-  ctx.save(); ctx.clip(path); ctx.drawImage(noiseImage(p, g, step), 0, 0); ctx.restore();
+  ctx.save(); ctx.clip(path);
+  if (part === "block"){ ctx.beginPath(); ctx.rect(0, 0, g.x0, S); ctx.clip(); }
+  if (part === "funnel"){ ctx.beginPath(); ctx.rect(g.x0, 0, S - g.x0, S); ctx.clip(); } ctx.drawImage(noiseImage(p, g, step), 0, 0); ctx.restore();
   if (rim){ ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore(); }
   ctx.restore();
 }
@@ -176,7 +170,7 @@ $("send").onclick = async () => {
     const blob = await new Promise(r => c.toBlob(r, "image/png"));
     return (await fetch(`http://127.0.0.1:8766/${name}`, { method: "POST", body: blob })).text();
   };
-  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("noise.png", canvas(ctx => noiseLayer(ctx, p, false))), await send("block.png", canvas(ctx => glassShape(ctx, p, "block"))), await send("funnel.png", canvas(ctx => glassShape(ctx, p, "funnel")))].join(", "); }
+  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("block.png", canvas(ctx => noiseLayer(ctx, p, false, 1, "block"))), await send("funnel.png", canvas(ctx => noiseLayer(ctx, p, false, 1, "funnel")))].join(", "); }
   catch { $("status").textContent = "receiver not running"; }
 };
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
@@ -188,12 +182,11 @@ for (const k of keys){
   $(k).addEventListener("change", () => { cancelAnimationFrame(frame); frame = 0; draw(); });
 }
 $("export").onclick = () => save("backroom-1024.png", art);
-// Icon Composer layers, bottom to top: background, noise, funnel glass, block glass. Transparent so it can add its own glass.
+// Icon Composer: background, then one glass group holding the funnel and block noise layers. Transparent so it can add its own glass.
 $("layers").onclick = () => {
   const p = P();
   save("backroom-1-glass.png", canvas(glass));
-  setTimeout(() => save("backroom-2-noise.png", canvas(ctx => noiseLayer(ctx, p, false))), 300);
-  setTimeout(() => save("backroom-3-funnel.png", canvas(ctx => glassShape(ctx, p, "funnel"))), 600);
-  setTimeout(() => save("backroom-4-block.png", canvas(ctx => glassShape(ctx, p, "block"))), 900);
+  setTimeout(() => save("backroom-2-funnel.png", canvas(ctx => noiseLayer(ctx, p, false, 1, "funnel"))), 300);
+  setTimeout(() => save("backroom-3-block.png", canvas(ctx => noiseLayer(ctx, p, false, 1, "block"))), 600);
 };
 draw();
