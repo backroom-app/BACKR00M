@@ -98,7 +98,10 @@ function noiseImage(p, g, step = 1){
     if (r > ri && ro > ri){
       const band = ro - ri, t = Math.min(1, (r - ri)/band); let arc = 0;
       for (let s = 0; s < 14; s++){ const sl = slope((s + .5)/14*t, band); arc += Math.sqrt(1 + sl*sl); }
-      const texR = ri + band*arc*t/14; tx = cx + dx*texR; ty = CY + dy*texR;
+      // Toward the bottom edge the warp flips: the texture swells outward instead of rolling away.
+      // `w` blends from 0 to 1 over the last half-height of the sides, so the corners stay smooth.
+      const hx = cx + dx*ro, w = Math.min(1, Math.max(0, (hx - (bx1 - H/2))/(H/2)));
+      const texR = r + (ri + band*arc*t/14 - r)*(1 - 2*w); tx = cx + dx*texR; ty = CY + dy*texR;
     }
     const rgb = cell(Math.floor(tx/size), Math.floor(ty/size));
     // `step` > 1 is the drag preview: one sample fills a step x step block.
