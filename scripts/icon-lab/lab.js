@@ -6,6 +6,12 @@ const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", 
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "Spectrogram", "RGB static", "Full spectrum"];
 let style = STYLES[0];
+// RGB primaries: each cell lights a single subpixel colour. Spectrogram: the hot end of a heat
+// scale (purple, magenta, red, orange, yellow), which sits on black like a real spectrogram.
+const PALETTES = {
+  "RGB primaries": [[255, 0, 0], [0, 255, 0], [0, 0, 255]],
+  "Spectrogram": [[110, 0, 200], [225, 0, 130], [255, 30, 0], [255, 140, 0], [255, 235, 0]],
+};
 
 function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -54,23 +60,15 @@ function hsl2rgb(h, s, l){
 function cellRGB(r, p, v = 0.5, u = 1){
   // Noise thickens downward: at the top `ramp`% more of the cells are black.
   if (r()*100 < p.black + (100 - p.black) * p.ramp/100 * (1 - u)) return [0, 0, 0];
-  if (style === "RGB primaries"){
-    // One pure primary per cell (each cell lights a single subpixel colour). The odds shift
-    // with height: red at the top, green in the middle, blue at the bottom, `vreps` times over.
-    const phase = ((v * p.vreps) % 1) * 3, m = p.vmix/100;
-    const band = i => Math.max(0, 1 - Math.min(Math.abs(phase - i), 3 - Math.abs(phase - i)));
-    const w = [0, 1, 2].map(i => (1 - m)/3 + m*band(i)), total = w[0] + w[1] + w[2];
-    let pick = r()*total, idx = 0; while (idx < 2 && pick > w[idx]){ pick -= w[idx]; idx++; }
-    const c = [[255, 0, 0], [0, 255, 0], [0, 0, 255]][idx], mix = p.sat/100, gr = 85;
-    return c.map(x => gr + (x - gr)*mix);
-  }
-  if (style === "Spectrogram"){
-    // Inferno-style heat scale: black, purple, magenta-red, orange, yellow-white. Each cell's heat is
-    // random, pushed hotter toward the bottom (`u`), so the quiet top stays dark and the bottom glows.
-    const t = Math.min(1, Math.max(0, r()*0.7 + u*0.45 - 0.1)) * p.sat/100;
-    const stops = [[0, 0, 4], [40, 11, 84], [101, 21, 110], [159, 42, 99], [212, 72, 66], [245, 125, 21], [250, 193, 39], [252, 255, 164]];
-    const s = t*(stops.length - 1), i = Math.min(stops.length - 2, Math.floor(s)), f = s - i;
-    return stops[i].map((c, j) => c + (stops[i + 1][j] - c)*f);
+  if (style in PALETTES){
+    // One solid palette colour per cell (no blending). The odds shift with height through the
+    // palette in order, `vreps` times over; `vmix` is how strongly the bands win over random.
+    const pal = PALETTES[style], n = pal.length, phase = ((v * p.vreps) % 1) * n, m = p.vmix/100;
+    const band = i => Math.max(0, 1 - Math.min(Math.abs(phase - i), n - Math.abs(phase - i)));
+    const w = pal.map((_, i) => (1 - m)/n + m*band(i)), total = w.reduce((a, b) => a + b);
+    let pick = r()*total, idx = 0; while (idx < n - 1 && pick > w[idx]){ pick -= w[idx]; idx++; }
+    const mix = p.sat/100, gr = 85;
+    return pal[idx].map(x => gr + (x - gr)*mix);
   }
   if (style === "RGB static"){
     const ch = () => r() < .5 ? 0 : 255, mix = p.sat/100, c = [ch(), ch(), ch()], gr = (c[0] + c[1] + c[2])/3;
