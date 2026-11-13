@@ -2,7 +2,7 @@
 // edge, frosted more and more toward the bottom; a glass whole note on top; dark glass behind.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "frost", "note", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "frost", "note", "liftfrom", "lift", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "Song", "Spectrogram", "RGB static", "Full spectrum"];
 let style = "Song";
@@ -11,11 +11,15 @@ let style = "Song";
 // at 0:03.5; before that the bottom of the spectrogram is empty), 1.5x the icon's resolution, made with
 //   ffmpeg -ss 4 -t 45 -i BackRoom.mp3 -lavfi "showspectrumpic=s=1536x1536:legend=0:color=magma:scale=log:fscale=log:mode=combined:drange=45" spectrogram.png
 // High frequencies on top (mostly black), bass at the bottom (bright), time left to right.
-let song = null;
-{ const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
-    const x = c.getContext("2d"); x.drawImage(im, 0, 0); song = { w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data };
+// "Lift": the same clip with drange=90 (spectrogram-lift.png), so quieter sounds show; blended in
+// by height to keep the warp visible where the high frequencies go sparse (see `liftAt`).
+let song = null, lift = null;
+const loadImage = (src, done) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+    const x = c.getContext("2d"); x.drawImage(im, 0, 0); done({ w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data });
     if (style === "Song") draw(); };
-  im.src = "spectrogram.png"; }
+  im.src = src; };
+loadImage("spectrogram.png", s => song = s);
+loadImage("spectrogram-lift.png", s => lift = s);
 // RGB primaries: each cell lights a single subpixel colour. Spectrogram: the hot end of a heat
 // scale (purple, magenta, red, orange, yellow), which sits on black like a real spectrogram.
 const PALETTES = {
@@ -89,10 +93,20 @@ function cellRGB(r, p, v = 0.5, u = 1){
 
 /// The spectrogram pixel at texture point (tx, ty), placed so it reads upright once the layout
 /// is rotated clockwise: screen x = S - ty, screen y = tx.
-function songAt(tx, ty, g){
+function songAt(tx, ty, g, f = 0){
   const ix = Math.min(song.w - 1, Math.max(0, Math.floor((CY + g.H - ty)/(2*g.H)*song.w)));
   const iy = Math.min(song.h - 1, Math.max(0, Math.floor((tx - g.xL)/(g.x1 - g.xL)*song.h)));
-  const o = (iy*song.w + ix)*4; return [song.d[o], song.d[o + 1], song.d[o + 2]];
+  const o = (iy*song.w + ix)*4, a = song.d, b = f && lift ? lift.d : a;
+  return [0, 1, 2].map(c => a[o + c] + (b[o + c] - a[o + c])*f);
+}
+
+/// How much of the lifted (lower-threshold) spectrogram to use at screen height Y: none below
+/// `liftfrom`% of the icon (where the warp still shows on its own), rising smoothly to `lift`% at
+/// the middle of the whole note (S/2), then fading out over 60 px above it.
+function liftAt(Y, p){
+  const ya = S*p.liftfrom/100, ss = t => { t = Math.min(1, Math.max(0, t)); return t*t*(3 - 2*t); };
+  const f = Y >= S/2 ? ss((ya - Y)/Math.max(1, ya - S/2)) : 1 - ss((S/2 - Y)/60);
+  return f*p.lift/100;
 }
 
 // Texture point (tx, ty) each unrotated pixel sampled on the last full-res draw; NaN = none.
@@ -161,7 +175,7 @@ function noiseImage(p, g, step = 1){
       const texR = r + (ri + band*arc*t/14 - r)*(1 - w); tx = cx + dx*texR; ty = CY + dy*texR;
     }
     if (step === 1){ warpMap[(py*S + px)*2] = tx; warpMap[(py*S + px)*2 + 1] = ty; }
-    const rgb = style === "Song" && song ? songAt(tx, ty, g) : cell(Math.floor(tx/size), Math.floor(ty/size));
+    const rgb = style === "Song" && song ? songAt(tx, ty, g, liftAt(px + .5, p)) : cell(Math.floor(tx/size), Math.floor(ty/size));
     // `step` > 1 is the drag preview: one sample fills a step x step block.
     for (let yy = py; yy < Math.min(py + step, S); yy++) for (let xx = px; xx < Math.min(px + step, S); xx++){
       const o = (yy*S + xx)*4; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255; }
