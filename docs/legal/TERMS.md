@@ -17,7 +17,8 @@ You are responsible for your account and everything done with it.
 You are solely responsible for what you upload, share or link, and you confirm you have the rights to
 do so. You keep ownership, and give us a worldwide, royalty-free licence to host, copy, convert, stream
 and display it as needed to run the Service. We don't review content before it appears and we are not
-its publisher. We may remove any content or account at any time, for any reason or none.
+its publisher. We may remove any content or restrict any account. Where the law requires, we tell you
+why and you can contest the decision by emailing {{CONTACT_EMAIL}}.
 
 ## 3. Rules
 
@@ -46,7 +47,7 @@ data won't be lost.
 To the fullest extent the law allows, we are not liable for any indirect, incidental, special,
 consequential or punitive damages, or for lost data, profits or goodwill, and our total liability for
 all claims is limited to the amount you paid us in the 12 months before the claim (zero for a free
-service).
+service). Nothing in these terms limits rights you have under mandatory consumer law where you live.
 
 ## 8. Indemnity
 
@@ -56,8 +57,9 @@ from your content, your use of the Service or modules, or your breach of these t
 ## 9. Law and disputes
 
 These terms are governed by the laws of {{STATE}}, USA, and US federal law. Disputes go to the state or
-federal courts in {{STATE}}. Claims may only be brought individually, not as part of a class or
-representative action.
+federal courts in {{STATE}}, except that consumers outside the US may sue where they live if their law
+gives them that right. Claims may only be brought individually, not as part of a class or representative
+action, where the law allows.
 
 ## 10. Apple
 
@@ -74,4 +76,5 @@ terms and may enforce them against you.
 ## 11. General
 
 These terms are the whole agreement between us. If part can't be enforced, the rest still applies. Not
-enforcing a term isn't a waiver. You can't transfer these terms; we can. Contact: {{CONTACT_EMAIL}}.
+enforcing a term isn't a waiver. You can't transfer these terms; we can. Contact: {{CONTACT_EMAIL}}. EU
+point of contact and legal representative under the Digital Services Act: {{EU_REP}}.

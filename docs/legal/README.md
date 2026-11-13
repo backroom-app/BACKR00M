@@ -19,6 +19,8 @@ Search for `{{` and replace every one:
 - `{{ADDRESS}}`: a postal address for the DMCA agent. A PO box or registered-agent address works.
 - `{{CONTACT_EMAIL}}`, `{{DMCA_EMAIL}}`: dedicated addresses, not a personal inbox.
 - `{{DMCA_PHONE}}`: a telephone number for the DMCA agent. The DMCA requires one.
+- `{{EU_REP}}`: an EU (and UK) representative service, required for a non-EU app under GDPR art. 27 and
+  DSA art. 13 (paid services, roughly a few hundred a year).
 - `{{STATE}}`: the US state whose law and courts govern (for example "California").
 - `{{EFFECTIVE_DATE}}`.
 
@@ -28,7 +30,8 @@ Bare legal minimum, no voluntary promises (no response times, notice periods, ap
 or "we tell you why"). What stays because it is required: the Apple EULA section, an objectionable-content
 rule plus in-app Report (App Store 1.2), the DMCA agent / notice / counter-notice / repeat-infringer
 policy (safe harbour), under-13 handling (COPPA), and an accurate privacy policy (FTC, CalOPPA incl. the
-Do Not Track line). US law only; no EU/UK terms. The privacy policy must stay true: update it if the app starts collecting anything new.
+Do Not Track line), plus the minimal EU/UK pieces for global distribution: GDPR bases/rights/transfers,
+mandatory consumer-law carve-outs, DSA statement of reasons + contest by email, and an EU representative. The privacy policy must stay true: update it if the app starts collecting anything new.
 
 ## Later (owner, Nov 13 2026)
 
