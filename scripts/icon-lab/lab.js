@@ -2,7 +2,7 @@
 // edge, frosted more and more toward the bottom; a glass whole note on top; dark glass behind.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "frost", "note", "liftfrom", "lift", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "vmix", "vreps", "sat", "black", "light", "pad", "fanlen", "frost", "note", "liftfrom", "liftto", "lift", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "Song", "Spectrogram", "RGB static", "Full spectrum"];
 let style = "Song";
@@ -102,10 +102,10 @@ function songAt(tx, ty, g, f = 0){
 
 /// How much of the lifted (lower-threshold) spectrogram to use at screen height Y: none below
 /// `liftfrom`% of the icon (where the warp still shows on its own), rising smoothly to `lift`% at
-/// the middle of the whole note (S/2), then fading out over 60 px above it.
+/// `liftto`% (where the warp stops; 50 = the whole note's middle), then fading out over 60 px above it.
 function liftAt(Y, p){
-  const ya = S*p.liftfrom/100, ss = t => { t = Math.min(1, Math.max(0, t)); return t*t*(3 - 2*t); };
-  const f = Y >= S/2 ? ss((ya - Y)/Math.max(1, ya - S/2)) : 1 - ss((S/2 - Y)/60);
+  const ya = S*p.liftfrom/100, yb = Math.min(ya, S*p.liftto/100), ss = t => { t = Math.min(1, Math.max(0, t)); return t*t*(3 - 2*t); };
+  const f = Y >= yb ? ss((ya - Y)/Math.max(1, ya - yb)) : 1 - ss((yb - Y)/60);
   return f*p.lift/100;
 }
 
