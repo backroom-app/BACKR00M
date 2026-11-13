@@ -193,14 +193,6 @@ function noiseImage(p, g, step = 1){
 }
 
 /// Dark Big Sur glass: top-to-bottom gradient with a soft top-left highlight.
-function glass(ctx){
-  const gr = ctx.createLinearGradient(0, 0, 0, S); gr.addColorStop(0, "#202026"); gr.addColorStop(1, "#060608");
-  ctx.fillStyle = gr; ctx.fillRect(0, 0, S, S);
-  const sheen = ctx.createRadialGradient(S*.25, S*.1, 0, S*.25, S*.1, S*.7);
-  sheen.addColorStop(0, "rgba(255,255,255,.10)"); sheen.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = sheen; ctx.fillRect(0, 0, S, S);
-}
-
 const rotated = ctx => { ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2); };
 
 /// Frosted glass that can be undone: real frost scatters light rather than averaging it, so this
@@ -221,17 +213,13 @@ function frost(d, p, inverse = false){
   }
 }
 
-/// The noise layer on its own (transparent around it): warped, clipped, frosted. The preview adds
-/// a thin rim; the Icon Composer export leaves it out, Liquid Glass draws its own edge.
+/// The noise layer on its own (transparent around it): warped, clipped, frosted. No painted rim:
+/// Liquid Glass draws every edge.
 function noiseCanvas(p, step = 1){
   const g = geometry(p), path = shapePath(g), img = noiseImage(p, g, step);
   const c = canvas(x => { rotated(x); x.clip(path); x.drawImage(img, 0, 0); x.restore(); });
   if (p.frost && step === 1){ const cx = c.getContext("2d"), im = cx.getImageData(0, 0, S, S); frost(im.data, p); cx.putImageData(im, 0, 0); }
   return c;
-}
-function noiseLayer(ctx, p, rim = true, step = 1){
-  ctx.drawImage(noiseCanvas(p, step), 0, 0);
-  if (rim){ rotated(ctx); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(shapePath(geometry(p))); ctx.restore(); }
 }
 
 /// A whole note: an oval with a tilted oval hole, `note`% of the icon wide, centred. Its own glass
@@ -271,7 +259,7 @@ function masked(size){
 function draw(step = 1){
   const p = P();
   for (const k of keys) $(k).nextElementSibling.textContent = $(k).value;
-  art = canvas(ctx => { glass(ctx); noiseLayer(ctx, p, true, step); noteLayer(ctx, p); });
+  art = canvas(ctx => { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, S, S); ctx.drawImage(noiseCanvas(p, step), 0, 0); noteLayer(ctx, p); });  // white = icon.json fill
   const big = $("big").getContext("2d"); big.clearRect(0, 0, S, S);
   big.save(); squircle(big, S); big.clip(); big.drawImage(art, 0, 0); big.restore();
   const px = Math.round(60*(devicePixelRatio || 1)), small = $("small");
