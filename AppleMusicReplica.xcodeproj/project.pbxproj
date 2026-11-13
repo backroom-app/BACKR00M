@@ -119,7 +119,6 @@
 		BFEDBB190B75D3720338FEC1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */; };
 		C1BA69BC6BCE2D59FA45F008 /* CatalogMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4D37EDF7AE533E657107EE /* CatalogMerge.swift */; };
 		C20FEDC5BA491EA7616E9F1D /* PlaybackMenuContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66DE540554DE8E8979203CF8 /* PlaybackMenuContent.swift */; };
-		C244C6E26547B26BE74B1321 /* youtubeMusicDirect.js in Resources */ = {isa = PBXBuildFile; fileRef = 1593E2F2A8ECA5D6BF70618F /* youtubeMusicDirect.js */; };
 		C2A8041C90FED37AA55D9C2C /* PlaybackResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44B015006D84904C819CD941 /* PlaybackResolver.swift */; };
 		C383B80B72B5258E9DB97508 /* ArtistCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4633F67E7E2D0B875F8B1D0 /* ArtistCatalogView.swift */; };
 		C4F401C3A87F5A8CB8814F08 /* ModulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 261C48119AF7393F1C8A9304 /* ModulesView.swift */; };
@@ -204,7 +203,6 @@
 		0FF1E77C3DF66A7E4F4DA172 /* LNPopupUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LNPopupUI; path = Packages/LNPopupUI; sourceTree = SOURCE_ROOT; };
 		1429E13B6B6AA5F93E8433E6 /* TrackerRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerRules.swift; sourceTree = "<group>"; };
 		1445EB6CAC506561E0615EF5 /* MenuLabUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MenuLabUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		1593E2F2A8ECA5D6BF70618F /* youtubeMusicDirect.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = youtubeMusicDirect.js; sourceTree = "<group>"; };
 		16326DB6A41028607A344C47 /* TrimManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrimManagerView.swift; sourceTree = "<group>"; };
 		16D12A16B26A9DCC6DA6A8CF /* IconBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconBox.swift; sourceTree = "<group>"; };
 		17136BB2A6030728B66CDAD1 /* AppleMusicReplica.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AppleMusicReplica.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -644,21 +642,12 @@
 			path = Vitrine;
 			sourceTree = "<group>";
 		};
-		997A062B73361DD7885BCAC8 /* BundledModules */ = {
-			isa = PBXGroup;
-			children = (
-				1593E2F2A8ECA5D6BF70618F /* youtubeMusicDirect.js */,
-			);
-			path = BundledModules;
-			sourceTree = "<group>";
-		};
 		99DB3F4C740E28985BD7DEBA /* Resources */ = {
 			isa = PBXGroup;
 			children = (
 				A3B98E92EB9749A46ECDE954 /* BackdropBlurMask.zlib */,
 				27865DF2D72086F1117D5B50 /* BackdropLUT.zlib */,
 				B3132EE109A25E7FABE52E28 /* Panache.metallib */,
-				997A062B73361DD7885BCAC8 /* BundledModules */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -836,7 +825,6 @@
 				5FA478109C6353756D8044A3 /* Panache.metallib in Resources */,
 				E5DC4B900D3A332EEBD0A1A1 /* PrivacyInfo.xcprivacy in Resources */,
 				ADC5284C91A9C0F5A0FF1362 /* README.md in Resources */,
-				C244C6E26547B26BE74B1321 /* youtubeMusicDirect.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
