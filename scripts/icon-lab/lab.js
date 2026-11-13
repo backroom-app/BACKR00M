@@ -2,7 +2,7 @@
 // along curved sides into a point, drawn rotated so the point is at the bottom edge.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
-const keys = ["grain", "ramp", "falloff", "vmix", "vreps", "sat", "black", "light", "pad", "block", "curve", "flat", "bulge", "seed"];
+const keys = ["grain", "ramp", "falloff", "vmix", "vreps", "sat", "black", "light", "pad", "block", "omargin", "curve", "flat", "bulge", "seed"];
 const P = () => Object.fromEntries(keys.map(k => [k, +$(k).value]));
 const STYLES = ["RGB primaries", "RGB static", "Full spectrum"];
 let style = STYLES[0];
@@ -130,10 +130,24 @@ function glass(ctx){
 
 /// The noise layer on its own (transparent around it): warped static, plus a thin rim in the
 /// preview. The Icon Composer export leaves the rim out; Liquid Glass draws its own edge.
+// Everything is laid out pointing right, then drawn rotated 90° clockwise: wide end on top, tip down.
+const rotated = ctx => { ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2); };
+
+/// The mailbox opening: the block (wide end, up to where the funnel starts) grown by `omargin`.
+/// Its own Icon Composer layer under the noise; the preview fakes the glass with a tint and rim,
+/// the export is a flat translucent white that Icon Composer turns into glass.
+function openingLayer(ctx, p, preview = true){
+  const g = geometry(p), m = p.omargin, path = new Path2D();
+  path.roundRect(g.xL - m, CY - g.H - m, g.x0 - g.xL + 2*m, 2*(g.H + m), g.R + m);
+  rotated(ctx);
+  ctx.fillStyle = preview ? "rgba(255,255,255,.10)" : "rgba(255,255,255,.35)"; ctx.fill(path);
+  if (preview){ ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 3; ctx.stroke(path); }
+  ctx.restore();
+}
+
 function noiseLayer(ctx, p, rim = true, step = 1){
   const g = geometry(p), path = shapePath(g);
-  // Drawn rotated 90° clockwise: wide end at the top, tip pointing down.
-  ctx.save(); ctx.translate(S/2, S/2); ctx.rotate(Math.PI/2); ctx.translate(-S/2, -S/2);
+  rotated(ctx);
   ctx.save(); ctx.clip(path); ctx.drawImage(noiseImage(p, g, step), 0, 0); ctx.restore();
   if (rim){ ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.stroke(path); ctx.restore(); }
   ctx.restore();
@@ -149,7 +163,7 @@ function masked(size){
 function draw(step = 1){
   const p = P();
   for (const k of keys) $(k).nextElementSibling.textContent = $(k).value;
-  art = canvas(ctx => { glass(ctx); noiseLayer(ctx, p, true, step); });
+  art = canvas(ctx => { glass(ctx); openingLayer(ctx, p); noiseLayer(ctx, p, true, step); });
   const big = $("big").getContext("2d"); big.clearRect(0, 0, S, S);
   big.save(); squircle(big, S); big.clip(); big.drawImage(art, 0, 0); big.restore();
   const px = Math.round(60*(devicePixelRatio || 1)), small = $("small");
@@ -163,7 +177,7 @@ $("send").onclick = async () => {
     const blob = await new Promise(r => c.toBlob(r, "image/png"));
     return (await fetch(`http://127.0.0.1:8766/${name}`, { method: "POST", body: blob })).text();
   };
-  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("noise.png", canvas(ctx => noiseLayer(ctx, p, false)))].join(", "); }
+  try { $("status").textContent = [await send("background.png", canvas(glass)), await send("opening.png", canvas(ctx => openingLayer(ctx, p, false))), await send("noise.png", canvas(ctx => noiseLayer(ctx, p, false)))].join(", "); }
   catch { $("status").textContent = "receiver not running"; }
 };
 $("style").onclick = () => { style = STYLES[(STYLES.indexOf(style) + 1) % STYLES.length]; $("style").textContent = style; draw(); };
@@ -175,10 +189,11 @@ for (const k of keys){
   $(k).addEventListener("change", () => { cancelAnimationFrame(frame); frame = 0; draw(); });
 }
 $("export").onclick = () => save("backroom-1024.png", art);
-// Icon Composer layers, bottom to top: glass, noise. Transparent so it can add its own glass.
+// Icon Composer layers, bottom to top: glass, opening, noise. Transparent so it can add its own glass.
 $("layers").onclick = () => {
   const p = P();
   save("backroom-1-glass.png", canvas(glass));
-  setTimeout(() => save("backroom-2-noise.png", canvas(ctx => noiseLayer(ctx, p, false))), 300);
+  setTimeout(() => save("backroom-2-opening.png", canvas(ctx => openingLayer(ctx, p, false))), 300);
+  setTimeout(() => save("backroom-3-noise.png", canvas(ctx => noiseLayer(ctx, p, false))), 600);
 };
 draw();
