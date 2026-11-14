@@ -15,11 +15,7 @@ before launch.
 
 Search for `{{` and replace every one:
 
-- `{{OPERATOR}}`: you or your company, the legal party users contract with.
-- `{{ADDRESS}}`: a postal address for the DMCA agent. A PO box or registered-agent address works.
-- `{{CONTACT_EMAIL}}`, `{{DMCA_EMAIL}}`: dedicated addresses, not a personal inbox.
-- `{{DMCA_PHONE}}`: a telephone number for the DMCA agent. The DMCA requires one.
-- `{{STATE}}`: the US state whose law and courts govern (for example "California").
+- Filled: operator "Backroom", contact/DMCA email backr00m@proton.me. Address, phone and state were dropped (no registered DMCA agent, owner's call: no safe harbor).
 - `{{EFFECTIVE_DATE}}`.
 
 ## Stance (owner, Nov 13 2026)
@@ -34,6 +30,6 @@ competitors). The privacy policy must stay true: update it if the app starts col
 
 ## Later (owner, Nov 13 2026)
 
-- Report in the app (no Block). Register the DMCA agent with the US Copyright Office (~$6).
+- Report in the app (no Block). DMCA agent NOT registered (owner's call); remove reported content within a day or two.
 - Reporting from outside the app (web listeners of a share link) once a web player exists.
 - Ban evasion via new emails is accepted as-is.
