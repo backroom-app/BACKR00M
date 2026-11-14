@@ -240,29 +240,11 @@ final class AppleSearchRanking {
     // MARK: - Scrape
 
     private func scrape(_ query: String) async -> Snapshot? {
-        var components = URLComponents(string: "https://music.apple.com/us/search")
-        components?.queryItems = [URLQueryItem(name: "term", value: query)]
-        guard let url = components?.url else { return nil }
-
-        var request = URLRequest(url: url)
-        // Apple serves a different shell to obvious non-browsers.
-        request.setValue(
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
-            + "(KHTML, like Gecko) Version/17.0 Safari/605.1.15",
-            forHTTPHeaderField: "User-Agent"
-        )
-        request.setValue("en-US,en;q=0.9", forHTTPHeaderField: "Accept-Language")
-        request.timeoutInterval = 10
-
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode),
-                  let html = String(data: data, encoding: .utf8) else { return nil }
-            return Self.snapshot(in: html)
-        } catch {
-            os_log(.info, "[AppleSearch] unreachable: %{public}@", error.localizedDescription)
-            return nil
-        }
+        var components = URLComponents()
+        components.queryItems = [URLQueryItem(name: "term", value: query)]
+        guard let q = components.percentEncodedQuery,
+              let html = await ModuleRegistry.shared.webPage("us/search?\(q)") else { return nil }
+        return Self.snapshot(in: html)
     }
 
     /// Read both the ordering and the list out of one payload.
