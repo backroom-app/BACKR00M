@@ -6,6 +6,10 @@ struct BackroomApp: App {
 
     init() {
         LaunchProbe.mark("app init")
+        // Animated covers ask the catalog only through an added web module (Web Catalog's ampGet).
+        SGSetCatalogFetch { path, done in
+            Task { @MainActor in done(await ModuleRegistry.shared.ampGet(path)) }
+        }
         AppTips.configure()
         // Headless bake benchmark (see BakeSelfTest): runs on launch when
         // the flag file is on the device. No playback, no user needed.
