@@ -31,13 +31,13 @@ packages:
   # against Packages/ before any update.
   LNPopupUI:
     path: Packages/LNPopupUI
-  # The ArtistGrid tracker client (catalog CSV, per-artist trackers, fuzzy
+  # The Tracker tracker client (catalog CSV, per-artist trackers, fuzzy
   # search, link resolver, ETag cache). VENDORED, not referenced from a sibling
-  # checkout: it used to be `path: ../ArtistGridKit`, which meant a fresh clone
+  # checkout: it used to be `path: ../TrackerKit`, which meant a fresh clone
   # of this repo could not build, and the package itself was in no repository at
-  # all. Source lives in Packages/ArtistGridKit with its own README.
-  ArtistGridKit:
-    path: Packages/ArtistGridKit
+  # all. Source lives in Packages/TrackerKit with its own README.
+  TrackerKit:
+    path: Packages/TrackerKit
 targets:
   AppleMusicReplica:
     type: application
@@ -52,11 +52,11 @@ targets:
       - package: LNPopupUI
         product: LNPopupUI
         embed: true   # required — without this dyld kills the app at launch
-      - package: ArtistGridKit
-        product: ArtistGridKit
+      - package: TrackerKit
+        product: TrackerKit
         # NOT embedded: the kit builds as a static library, so there is no
         # product file for an embed phase to copy — `embed: true` failed the
-        # build with "lstat(...ArtistGridKit): No such file or directory".
+        # build with "lstat(...TrackerKit): No such file or directory".
         # Static linking is the default and what we want.
     settings:
       base:

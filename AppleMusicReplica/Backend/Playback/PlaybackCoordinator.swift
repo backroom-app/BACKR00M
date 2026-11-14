@@ -1,4 +1,4 @@
-import ArtistGridKit
+import TrackerKit
 import AVFoundation
 import Combine
 import Foundation
@@ -577,7 +577,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     /// The audio URL for a track: the file itself for local rows, or the
     /// module's resolved stream for module rows. Expose publicly so the
-    /// 1-Tap Offline Downloader can resolve any catalog/module/ArtistGrid
+    /// 1-Tap Offline Downloader can resolve any catalog/module/Tracker
     /// track to a downloadable stream URL.
     func resolveStreamURL(for track: MediaItem) async throws -> URL {
         try await playbackURL(for: track, bypassPreload: true)
@@ -644,13 +644,13 @@ final class PlaybackCoordinator: ObservableObject {
             // did not pick.
             if track.isMusicVideo { return streamURL }
             // Audius hands out whole tracks, so its rows are playable as-is.
-            // Same for ArtistGrid: the tracker row was resolved to a
+            // Same for Tracker: the tracker row was resolved to a
             // full-length direct audio URL (pillows/R2/…) at tap time.
             // The mainstream catalog providers (Apple/Deezer) only license a
             // 30-second preview, and a preview is not playback — those rows go
             // through the resolver to be matched to a full-length source.
             if provider == SearchProviderID.audius.rawValue
-                || provider == "artistgrid" { return streamURL }
+                || MediaItem.isTrackerProvider(provider) { return streamURL }
             guard let resolver = streamResolver else {
                 throw PlaybackError(reason: "No full-length source resolver is set.")
             }
