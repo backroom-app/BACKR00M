@@ -16,7 +16,7 @@ report in the audit skill's format to `docs/ponytail/round1/worker-N.md`.
 
 | Worker | Area | Files |
 |---|---|---|
-| 1 | App shell, palette, build config | `AppleMusicReplicaApp.swift`, `ContentView.swift`, `Models.swift`, `PlaybackState.swift`, `Theme.swift`, `BackdropBlurMask.swift`, `BackdropLUT.swift`, `ImpressionistPalette.swift`, `project.yml`, `Info.plist`, `AppleMusicReplica.entitlements`, `AppleMusicReplica.xcodeproj/project.pbxproj` |
+| 1 | App shell, palette, build config | `BackroomApp.swift`, `ContentView.swift`, `Models.swift`, `PlaybackState.swift`, `Theme.swift`, `BackdropBlurMask.swift`, `BackdropLUT.swift`, `ImpressionistPalette.swift`, `project.yml`, `Info.plist`, `AppleMusicReplica.entitlements`, `AppleMusicReplica.xcodeproj/project.pbxproj` |
 | 2 | Popup transition, morph, own sheet | `Views/PopupTransition.swift`, `Views/NativeMorphDriver.swift`, `Views/OwnSheet/*.swift` |
 | 3 | Now playing, queue, playback menu | `Views/NowPlayingView.swift`, `Views/QueueListView.swift`, `Views/PlaybackMenuContent.swift` |
 | 4 | Music views and album screens | `Views/MusicViews.swift`, `Views/AlbumDetailView.swift`, `Views/AlbumPresentation.swift` |
