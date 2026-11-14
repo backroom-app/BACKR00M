@@ -6,7 +6,7 @@ hooks used to measure all of this. Paths are under `AppleMusicReplica/`.
 
 ## Shape of the app
 
-- `AppleMusicReplicaApp.swift` is `@main`. It shows `ContentView` (or
+- `BackroomApp.swift` is `@main`. It shows `ContentView` (or
   `MenuLabView` under `-AMR-menu-lab`).
 - `ContentView.swift` is the root `TabView` (Home, Stats, Library, Create,
   Search) and owns the LNPopup presentation of the mini bar and Now Playing.

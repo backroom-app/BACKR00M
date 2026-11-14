@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppleMusicReplica
+@testable import Backroom
 
 /// The incremental scanner's diff rules — pure once `planScan` is fed the
 /// folder's URLs + modification times. These are the behaviors the review

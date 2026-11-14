@@ -7,7 +7,7 @@ import SwiftUI
 ///
 /// Hooks that only flip one screen's own state stay in that screen
 /// (`AMR_SHOW` in LibraryView / SearchView, `-snapshotQuery` and friends in
-/// SearchView); process-level ones are in AppleMusicReplicaApp.swift.
+/// SearchView); process-level ones are in BackroomApp.swift.
 ///
 /// Everything here is inert unless its variable or argument is set. Some
 /// hooks ship in Release on purpose (see the doc); keep each one's

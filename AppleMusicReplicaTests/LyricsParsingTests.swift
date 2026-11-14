@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppleMusicReplica
+@testable import Backroom
 
 /// The LRC parser is the lyric path shared by sidecar files and LRCLIB —
 /// pure text in, `Lyrics` out. These lock the shapes the review called out:

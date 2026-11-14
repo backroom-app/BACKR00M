@@ -11,7 +11,7 @@ import Security
 /// UserDefaults — only secrets move here.
 enum KeychainStore {
     private static var service: String {
-        Bundle.main.bundleIdentifier ?? "music.replica"
+        Bundle.main.bundleIdentifier ?? "backroom"
     }
 
     private static func query(account: String) -> [String: Any] {

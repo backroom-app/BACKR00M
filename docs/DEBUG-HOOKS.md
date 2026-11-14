@@ -8,7 +8,7 @@ Where they live: hooks that drive the tab, the player or the Now Playing popup
 are all in `LaunchHooks.swift` (`LaunchHooks.tab` and
 `LaunchHooks.runPlayerProbes`, which ContentView calls once from its launch
 task; its doc comment gives the order they run in). Process-level
-hooks are in `AppleMusicReplicaApp.swift`. A hook that only flips one screen's
+hooks are in `BackroomApp.swift`. A hook that only flips one screen's
 own state stays in that screen. Add a new hook to the matching place and to
 this file.
 
@@ -50,7 +50,7 @@ All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
 | `AMR_ONBOARDING=1` (Debug) | Shows the first-launch onboarding on every launch, even after it was completed. | OnboardingView.swift (`shouldShow`) |
 | `AMR_TOUR=1` (Debug) | Starts the guided tour 2 s after launch (when onboarding isn't showing). | Tour.swift (`TourController.forcedAtLaunch`) |
 | `AMR_TAB=home\|radio\|library\|search` | Opens that tab at launch (hands-off screenshots). Same as `-snapshotTab`. | LaunchHooks.swift (`tab`) |
-| `AMR_STALLS=1` | Main-thread watchdog from process start: logs `[AMR][stall] main blocked Nms at +Nms` for any gap over 120 ms. | AppleMusicReplicaApp.swift (`LaunchProbe`) |
+| `AMR_STALLS=1` | Main-thread watchdog from process start: logs `[AMR][stall] main blocked Nms at +Nms` for any gap over 120 ms. | BackroomApp.swift (`LaunchProbe`) |
 | `AMR_SHOW=libedit` | Opens the Library row editor sheet. | Views/LibraryView.swift |
 | `AMR_SHOW=recents` | Seeds three recent searches if there are none and focuses the search field after 1 s. | Views/SearchView.swift |
 | `AMR_AUTOALBUM="<album substring>"` | Opens that album page full screen, waits 2.5 s, writes `Documents/snapshots/auto-latest.png` (snapshot is Debug only). Same as `-AMR-autoalbum`. | LaunchHooks.swift |
@@ -75,9 +75,9 @@ which is false outside Debug. `AMR_NATIVE_NP` is a feature flag, not a hook, and
 | `-AMR-cycle` | Runs open, dismiss, open, dismiss, open on Now Playing (muted) to exercise the transition unattended. Logs `[AMR-CYCLE]`. | LaunchHooks.swift |
 | `-AMR-capture` | Turns on transition frame capture (`TransitionFrameCapture`). | Views/PopupTransition.swift |
 | `-AMR-slowmo` | Runs key-window animations at quarter speed. | Views/PopupTransition.swift |
-| `-AMR-stall` | Installs the SIGUSR1 main-thread stall backtrace watchdog for popup flights. | AppleMusicReplicaApp.swift |
-| `-AMR-crash` | Installs a crash handler that writes the backtrace into the container's tmp. | AppleMusicReplicaApp.swift |
-| `-AMR-menu-lab` | Shows `MenuLabView` instead of the app (used by MenuLabUITests). | AppleMusicReplicaApp.swift |
+| `-AMR-stall` | Installs the SIGUSR1 main-thread stall backtrace watchdog for popup flights. | BackroomApp.swift |
+| `-AMR-crash` | Installs a crash handler that writes the backtrace into the container's tmp. | BackroomApp.swift |
+| `-AMR-menu-lab` | Shows `MenuLabView` instead of the app (used by MenuLabUITests). | BackroomApp.swift |
 | `-AMR-instrument YES` | Enables the backdrop's per-frame UserDefaults override channel and GPU probe. | Views/BackdropEngine.swift |
 | `-AMR-nopanache YES` | With `-AMR-instrument`: skips the Panache direct path. | Views/BackdropEngine.swift |
 | `-AMR-bd*` (`bdmask`, `bdnointensity`, `bdlegib`, `bdoverscan`, `bdnogradient`, `bdfx`, `bdsize N`, `bdpinch`, `bdwarp`, `bdspec [secs]`, `bddump`, `bdlayer`, `bdmem`, `bdsyms`, `bdaddrs`) | A/B switches and diagnostics for the hosted Apple backdrop. Each is documented at its read site. | Views/NativeBackdrop.swift |

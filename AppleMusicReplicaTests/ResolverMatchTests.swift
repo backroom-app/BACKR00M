@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppleMusicReplica
+@testable import Backroom
 
 /// Locks in the module match rules: a catalog row resolves to full-length
 /// audio only when the candidate shares a TITLE word AND an ARTIST word.
