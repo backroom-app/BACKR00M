@@ -851,7 +851,7 @@ enum GeniusBio {
 struct AudiusProvider: SearchProvider {
     let id = SearchProviderID.audius
 
-    private static let appName = "AppleMusicReplica"
+    private static let appName = "Backroom"
     /// Verified live 2026-10: `api.audius.co` fronts every discovery node, so
     /// there is no host-discovery round trip to get wrong.
     private static let base = "https://api.audius.co/v1"
