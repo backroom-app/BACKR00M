@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct AppleMusicReplicaApp: App {
+struct BackroomApp: App {
     @State private var showOnboarding = OnboardingView.shouldShow
 
     init() {

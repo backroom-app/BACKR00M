@@ -17,7 +17,7 @@ enum NativeBackdrop {
             "$s11MediaCoreUI12BackdropViewVMn",
         ]
         let ok = symbols.allSatisfy { dlsym(UnsafeMutableRawPointer(bitPattern: -2), $0) != nil } // RTLD_DEFAULT
-        print("[BD] backdrop path: \(ok ? "APPLE MediaCoreUI" : "replica (MediaCoreUI symbols missing)")")
+        print("[BD] backdrop path: \(ok ? "APPLE MediaCoreUI" : "fallback (MediaCoreUI symbols missing)")")
         return ok
     }()
 

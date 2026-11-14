@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppleMusicReplica
+@testable import Backroom
 
 /// Pure search/library logic that had no coverage: the variant demotion that
 /// keeps a remix from being the row a tap plays, the identity key that merges

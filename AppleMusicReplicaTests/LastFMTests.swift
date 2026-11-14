@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppleMusicReplica
+@testable import Backroom
 
 /// The two Last.fm regressions the code review found: transport garbage was
 /// classified as a permanent rejection (wiping the offline scrobble cache),

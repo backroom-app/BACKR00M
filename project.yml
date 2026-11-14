@@ -74,6 +74,8 @@ targets:
         # -allowProvisioningUpdates + devicectl, not sign-install.sh's re-signing.
         PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica
         PRODUCT_NAME: AppleMusicReplica
+        # Swift module name (shows in the binary's symbols); the Debug .app keeps its old file name.
+        PRODUCT_MODULE_NAME: Backroom
         INFOPLIST_KEY_CFBundleDisplayName: BACKROOM
         SWIFT_OBJC_BRIDGING_HEADER: AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h
         # Apple's own Now Playing backdrop (private MediaCoreUI.BackdropView), declared by
@@ -103,9 +105,8 @@ targets:
           # above so the on-device library/container is untouched; Sign in with Apple only
           # works under the owner's own team with this App ID's capability enabled.
           PRODUCT_BUNDLE_IDENTIFIER: backroom.backroom.backroom
-          # The shipped binary is Backroom.app; the Swift module keeps its name so imports don't change.
+          # The shipped binary is Backroom.app.
           PRODUCT_NAME: Backroom
-          PRODUCT_MODULE_NAME: AppleMusicReplica
           # Incremental even in Release: whole-module made every one-file edit
           # recompile all ~84 files in ONE single-threaded frontend (5-10 min,
           # and it is why a stray brace cost a full build). -O stays on; only
