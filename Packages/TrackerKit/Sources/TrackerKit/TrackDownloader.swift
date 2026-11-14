@@ -52,7 +52,7 @@ public enum TrackDownloader {
         let (temporaryURL, response) = try await session.download(for: URLRequest(url: url), delegate: delegate)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             let status = (response as? HTTPURLResponse)?.statusCode ?? -1
-            throw ArtistGridError.httpStatus(status)
+            throw TrackerError.httpStatus(status)
         }
 
         try FileManager.default.createDirectory(
