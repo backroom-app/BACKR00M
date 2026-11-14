@@ -117,18 +117,26 @@ final class ArtistGridKitTests: XCTestCase {
         XCTAssertEqual(TrackLinkResolver.source(for: "https://example.com/x.mp3"), .unknown)
     }
 
-    func testStaticLinkResolution() async {
-        let pillows = await TrackLinkResolver.resolve("https://pillows.su/f/47bf0495be0f1af721cfb718834c48f3")
-        XCTAssertEqual(pillows?.absoluteString, "https://api.pillows.su/api/download/47bf0495be0f1af721cfb718834c48f3")
+    func testResolutionGoesThroughTheModule() async {
+        TrackLinkResolver.linkResolver = nil
+        let none = await TrackLinkResolver.resolve("https://pixeldrain.com/u/AbC123")
+        XCTAssertNil(none, "no tracker module: nothing resolves")
 
-        let pixeldrain = await TrackLinkResolver.resolve("https://pixeldrain.com/u/AbC123")
-        XCTAssertEqual(pixeldrain?.absoluteString, "https://fuck-unvaulted.artistgrid.cx/AbC123")
+        TrackLinkResolver.linkResolver = { urls in URL(string: "https://example.com/\(urls.count)") }
+        let one = await TrackLinkResolver.resolve("https://pixeldrain.com/u/AbC123")
+        XCTAssertEqual(one?.absoluteString, "https://example.com/1")
+        TrackLinkResolver.linkResolver = nil
+    }
 
-        let drive = await TrackLinkResolver.resolve("https://drive.google.com/file/d/XYZ_-1/view")
-        XCTAssertEqual(drive?.absoluteString, "https://fuck-unvaulted.artistgrid.cx/gd/XYZ_-1")
-
-        let youtube = await TrackLinkResolver.resolve("https://youtu.be/abc")
-        XCTAssertNil(youtube)
+    func testUnconfiguredAPIIsUnavailable() async {
+        let api = ArtistGridAPI()
+        do {
+            _ = try await api.fetchArtists()
+            XCTFail("an unconfigured API must not fetch")
+        } catch ArtistGridError.unavailable {
+        } catch {
+            XCTFail("expected .unavailable, got \(error)")
+        }
     }
 
     // MARK: - Search
@@ -260,6 +268,10 @@ final class ArtistGridLiveTests: XCTestCase {
 
     private func requireLive() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["ARTISTGRID_LIVE"] == "1", "Set ARTISTGRID_LIVE=1 to run")
+        ArtistGridAPI.shared = ArtistGridAPI(configuration: .init(
+            trackerBaseURL: URL(string: "https://trackerapi.artistgrid.cx"),
+            artistsCSVURL: URL(string: "https://artists.artistgrid.cx/artists.csv"),
+            assetsBaseURL: URL(string: "https://assets.artistgrid.cx")))
     }
 
     func testLiveArtistCatalog() async throws {
