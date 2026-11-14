@@ -28,3 +28,9 @@ NSString *SGMotionNameKey(NSString *name);
 NSString *SGMotionSearchName(NSString *name);
 NSString *SGMotionStreamIn(NSString *master, CGFloat pixels);
 NSString *SGMotionWholeFileIn(NSString *media);
+
+/// Catalog requests: path-and-query under the catalog API (e.g. "us/search?term=…") -> JSON, or nil.
+/// Set by the app from an added web module; nil means the catalog is never asked.
+typedef void (^SGCatalogFetcher)(NSString *_Nonnull pathAndQuery, void (^_Nonnull done)(NSData *_Nullable json));
+FOUNDATION_EXPORT void SGSetCatalogFetch(SGCatalogFetcher _Nullable fetcher);
+
