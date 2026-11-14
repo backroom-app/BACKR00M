@@ -212,6 +212,25 @@ final class ModuleRegistry: ObservableObject {
         return out
     }
 
+    /// Catalog web pages and the web catalog API come only from an added web module
+    /// (`applePage(path)` -> HTML, `ampGet(pathAndQuery)` -> JSON text). None installed: nil.
+    func webPage(_ path: String) async -> String? {
+        await webCall("applePage", path)
+    }
+
+    func ampGet(_ pathAndQuery: String) async -> Data? {
+        await webCall("ampGet", pathAndQuery).map { Data($0.utf8) }
+    }
+
+    private func webCall(_ method: String, _ arg: String) async -> String? {
+        warmUp()
+        for module in installed where module.hasCapability("web") {
+            if let text = try? await engine.callAny(moduleID: module.moduleID, method: method, args: [arg]) as? String,
+               !text.isEmpty { return text }
+        }
+        return nil
+    }
+
     /// Genius-style line annotations `{fragment, meaning}` from the first lyrics module that has any.
     func meanings(_ query: [String: Any]) async -> [[String: Any]] {
         warmUp()
