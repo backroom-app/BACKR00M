@@ -1,4 +1,4 @@
-import ArtistGridKit
+import TrackerKit
 import Combine
 import Foundation
 
@@ -220,7 +220,7 @@ enum DatabaseStore {
 
     // MARK: - Artist link cache
 
-    /// Resolved ArtistGrid links per artist (`Documents/Link Cache.json`),
+    /// Resolved Tracker links per artist (`Documents/Link Cache.json`),
     /// keyed by `Artist.id`. Lets an artist screen paint instantly on
     /// reopen instead of re-checking hundreds of links; the Refresh menu
     /// item is the escape hatch (clears + re-runs). Failures are cached
@@ -797,7 +797,7 @@ enum DatabaseStore {
 
 // MARK: - 1-Tap Offline Downloader
 
-/// Downloads online tracks (ArtistGrid eras/rows, Search catalog songs,
+/// Downloads online tracks (Tracker eras/rows, Search catalog songs,
 /// Online Albums, Online Playlists) straight into `Documents/<Artist>/<Album>/`,
 /// writes `Tag Overrides.json` so untagged leaks still group cleanly under
 /// their Artist/Era/Album with remote cover art cached locally, and triggers
@@ -1292,7 +1292,7 @@ final class OfflineDownloadManager: ObservableObject {
         jobsLock.unlock()
     }
 
-    /// Download a single `MediaItem` (ArtistGrid, Search catalog, or module track)
+    /// Download a single `MediaItem` (Tracker, Search catalog, or module track)
     /// into `Documents/<Artist>/<Album>/<Track>.mp3` and register its tags + cover art.
     @discardableResult
     func download(_ item: MediaItem, resolvedStreamURL: URL? = nil, refreshAfter: Bool = true, writes: DownloadBatchWrites? = nil) async -> URL? {
@@ -1515,7 +1515,7 @@ final class OfflineDownloadManager: ObservableObject {
         var retiredIDs: Set<String> = []
     }
 
-    /// Download a batch of tracks (an entire ArtistGrid Era, Online Album, or Online Playlist).
+    /// Download a batch of tracks (an entire Tracker Era, Online Album, or Online Playlist).
     /// Bounded worker pool (4): N tracks download at once; the coordinator
     /// (this task) owns progress + status. Metadata/DB writes inside
     /// download() are serialized by DatabaseStore.dbWriteLock, so workers

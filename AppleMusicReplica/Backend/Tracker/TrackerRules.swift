@@ -1,7 +1,7 @@
-import ArtistGridKit
+import TrackerKit
 import Foundation
 
-/// How an ArtistGrid tracker row is read: which rows count as recordings,
+/// How an Tracker tracker row is read: which rows count as recordings,
 /// which are too low quality to keep, and how a row's free-form title, date
 /// and cover columns become a title, artist, year and artwork URL.
 ///
@@ -85,7 +85,7 @@ enum TrackerRules {
             return url.absoluteString.hasPrefix("http") ? url : nil
         }
         // Same host the tracker module serves sheets from.
-        guard let base = ArtistGridAPI.shared.configuration.trackerBaseURL,
+        guard let base = TrackerAPI.shared.configuration.trackerBaseURL,
               let resolved = URL(string: cover, relativeTo: base) else { return nil }
         return resolved.absoluteURL.absoluteString.hasPrefix("http") ? resolved : nil
     }
