@@ -71,7 +71,7 @@ with mini-bar.
    (`AppleMusicReplica.xcodeproj/project.pbxproj:102,177,326,688`)
    - **What this is:** `Views/MusicViews2.txt` (38KB, Oct 13) is a member of
      the Resources build phase, and `ContentView.swift.orig` /
-     `AppleMusicReplicaApp.swift.orig` are tracked in git.
+     `BackroomApp.swift.orig` are tracked in git.
    - **Problem:** Notes and backup copies ride into the release bundle and
      the repo; the next person diffs against a stale `.orig` and loses.
    - **Fix:** Delete the three files and their project refs. Nothing
