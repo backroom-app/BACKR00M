@@ -38,6 +38,7 @@ struct AlbumDetailView: View {
     var onEditSongTags: ((Song) -> Void)? = nil
     /// When set, row 3-dot menus gain "Track Info & Specs…".
     var onShowSongInfo: ((Song) -> Void)? = nil
+    var onReportSong: ((Song) -> Void)? = nil
     /// When set this view is a playlist: confirming a swipe-delete removes the
     /// song from the playlist via this callback instead of only hiding it.
     var onDeleteSong: ((Song) -> Void)? = nil
@@ -156,6 +157,7 @@ struct AlbumDetailView: View {
          onDownloadSong: ((Song) -> Void)? = nil,
          onEditSongTags: ((Song) -> Void)? = nil,
          onShowSongInfo: ((Song) -> Void)? = nil,
+         onReportSong: ((Song) -> Void)? = nil,
          onDeleteSong: ((Song) -> Void)? = nil,
          onArchiveSong: ((Song) -> Bool)? = nil,
          onReorderSongs: (([String]) -> Void)? = nil,
@@ -186,6 +188,7 @@ struct AlbumDetailView: View {
         self.onDownloadSong = onDownloadSong
         self.onEditSongTags = onEditSongTags
         self.onShowSongInfo = onShowSongInfo
+        self.onReportSong = onReportSong
         self.onDeleteSong = onDeleteSong
         self.onArchiveSong = onArchiveSong
         self.onReorderSongs = onReorderSongs
@@ -1406,6 +1409,13 @@ struct AlbumDetailView: View {
                     onEditSongTags?(song)
                 } label: {
                     Label("Edit Tags…", systemImage: "tag")
+                }
+            }
+            if onReportSong != nil {
+                Button(role: .destructive) {
+                    onReportSong?(song)
+                } label: {
+                    Label("Report…", systemImage: "flag")
                 }
             }
             if onShowSongInfo != nil {
