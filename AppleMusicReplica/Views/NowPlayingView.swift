@@ -99,7 +99,9 @@ struct NowPlayingView: View {
         ArtistMenuTip()
     }
     /// Vitrine animated fullscreen art + time-synced lyrics (tap the cover).
+    #if DEBUG
     @State private var showVitrineFullscreen = false
+    #endif
     /// Last layout frame reported by the art slot's `onGeometryChange`.
     /// The play-zoom is a `scaleEffect`, which does NOT change layout — so
     /// the geometry callback never re-fires when `isPlaying` flips, and the
@@ -1045,7 +1047,9 @@ struct NowPlayingView: View {
                 // Safe beside the skip layer: taps never travel far enough to
                 // arm a skip, and the art slot holds no other tap action.
                 .onTapGesture {
+                    #if DEBUG
                     if currentTrack != nil && !showQueue { showVitrineFullscreen = true }
+                    #endif
                 }
 
                 // Scroll-collapse (IMG_2457): once the queue list scrolls down,
@@ -1560,6 +1564,7 @@ struct NowPlayingView: View {
         // Vitrine animated fullscreen album art (Apple Music motion cover,
         // fluid fallback) with time-synced lyrics over it. Clock-observed so
         // the sung line tracks the music; seek goes through the real scrub.
+        #if DEBUG
         .fullScreenCover(isPresented: $showVitrineFullscreen) {
             if let track = currentTrack {
                 VitrineNowPlayingHost(
@@ -1572,6 +1577,7 @@ struct NowPlayingView: View {
                 )
             }
         }
+        #endif
     }
 
     // MARK: - Art swipe → text swap

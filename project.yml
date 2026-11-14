@@ -107,6 +107,9 @@ targets:
           PRODUCT_BUNDLE_IDENTIFIER: backroom.backroom.backroom
           # The shipped binary is Backroom.app.
           PRODUCT_NAME: Backroom
+          # Vitrine is a GPL-3.0 port: Debug only, never in a store build. Animated covers in
+          # Release come from AnimatedArtworkService + an artwork module.
+          EXCLUDED_SOURCE_FILE_NAMES: "Vitrine* README.md"
           # Incremental even in Release: whole-module made every one-file edit
           # recompile all ~84 files in ONE single-threaded frontend (5-10 min,
           # and it is why a stray brace cost a full build). -O stays on; only

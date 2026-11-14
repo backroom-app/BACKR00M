@@ -7,9 +7,11 @@ struct BackroomApp: App {
     init() {
         LaunchProbe.mark("app init")
         // Animated covers ask the catalog only through an added web module (Web Catalog's ampGet).
+        #if DEBUG
         SGSetCatalogFetch { path, done in
             Task { @MainActor in done(await ModuleRegistry.shared.ampGet(path)) }
         }
+        #endif
         AppTips.configure()
         // Headless bake benchmark (see BakeSelfTest): runs on launch when
         // the flag file is on the device. No playback, no user needed.
@@ -88,6 +90,7 @@ struct BackroomApp: App {
             AMRFileListDump.run()
         }
         #endif
+        #if DEBUG
         // Vitrine engine self-test: -vitrineSelfTest="Artist /// Album"
         // resolves the Apple Music animated cover headlessly at launch and
         // reports to stderr (visible in `devicectl --console`). No playback,
@@ -109,6 +112,8 @@ struct BackroomApp: App {
                 }
             }
         }
+        #endif
+        #if DEBUG
         // Remote autoplay: -vitrinePlay="search terms" searches the catalog
         // headlessly, plays the first song row, and reports to stderr.
         // (devicectl can launch with arguments but cannot tap the screen.)
@@ -140,6 +145,7 @@ struct BackroomApp: App {
                 }
             }
         }
+        #endif
 
         #if DEBUG
         // `-probeSuggestions "music"`: read Apple's suggestions once at launch
