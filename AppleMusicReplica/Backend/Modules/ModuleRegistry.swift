@@ -261,6 +261,17 @@ final class ModuleRegistry: ObservableObject {
         return nil
     }
 
+    /// Plain-text artist bio from the first module answering `getArtistBio({name})`. None installed: nil.
+    func artistBio(_ name: String) async -> String? {
+        warmUp()
+        for module in installed where module.hasCapability("artistBio") {
+            if let bio = try? await engine.callAny(moduleID: module.moduleID, method: "getArtistBio",
+                                                   args: [["name": name]]) as? String,
+               !bio.isEmpty { return bio }
+        }
+        return nil
+    }
+
     /// Genius-style line annotations `{fragment, meaning}` from the first lyrics module that has any.
     func meanings(_ query: [String: Any]) async -> [[String: Any]] {
         warmUp()
