@@ -393,14 +393,7 @@ enum AppleArtistPageFetch {
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 
     static func html(artistID: String) async -> String? {
-        var components = URLComponents(string: "https://music.apple.com/us/artist/x/\(artistID)")!
-        components.queryItems = [URLQueryItem(name: "uo", value: "4")]
-        guard let url = components.url else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 12
-        request.setValue(safariUA, forHTTPHeaderField: "User-Agent")
-        guard let (data, _) = try? await URLSession.shared.data(for: request),
-              let html = String(data: data, encoding: .utf8),
+        guard let html = await ModuleRegistry.shared.webPage("us/artist/x/\(artistID)?uo=4"),
               html.count > 50_000 else { return nil }
         return html
     }
