@@ -84,9 +84,9 @@ enum TrackerRules {
         if let url = URL(string: cover), url.scheme != nil {
             return url.absoluteString.hasPrefix("http") ? url : nil
         }
-        // Same host ArtistGridKit fetches sheets from.
-        let base = URL(string: "https://trackerapi.artistgrid.cx")!
-        guard let resolved = URL(string: cover, relativeTo: base) else { return nil }
+        // Same host the tracker module serves sheets from.
+        guard let base = ArtistGridAPI.shared.configuration.trackerBaseURL,
+              let resolved = URL(string: cover, relativeTo: base) else { return nil }
         return resolved.absoluteURL.absoluteString.hasPrefix("http") ? resolved : nil
     }
 

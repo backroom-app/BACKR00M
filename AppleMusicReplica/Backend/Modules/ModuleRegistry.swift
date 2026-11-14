@@ -1,3 +1,4 @@
+import ArtistGridKit
 import Combine
 import Foundation
 import os
@@ -113,6 +114,12 @@ final class ModuleRegistry: ObservableObject {
                      description: "Search ranking, playlists, album notes and artist pages from the catalog website.",
                      url: URL(string: "https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js")!,
                      verified: true),
+        CatalogEntry(name: "Trackers",
+                     kind: "Trackers",
+                     source: "gliddd4/trackers (GitHub)",
+                     description: "Community music trackers on Home and artist pages, with playable links.",
+                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/trackers/main/modules/trackers.js")!,
+                     verified: true),
     ]
     #else
     static let catalog: [CatalogEntry] = []
@@ -135,6 +142,7 @@ final class ModuleRegistry: ObservableObject {
                        record.url, error.localizedDescription)
             }
         }
+        applyTracker()
     }
 
     /// Fetch + install a module from a URL. Persists the script and record so
@@ -159,6 +167,7 @@ final class ModuleRegistry: ObservableObject {
             if !installed.contains(where: { $0.moduleID == info.moduleID }) {
                 installed.append(info)
             }
+            applyTracker()
             lastError = nil
             return info
         } catch {
@@ -175,6 +184,7 @@ final class ModuleRegistry: ObservableObject {
         records.removeAll { $0.moduleID == moduleID }
         saveRecords(records)
         installed.removeAll { $0.moduleID == moduleID }
+        applyTracker()
     }
 
     /// Install by pasteable module URL; simple validation that it resolved.
@@ -216,6 +226,32 @@ final class ModuleRegistry: ObservableObject {
             out += sheets as? [[String: Any]] ?? []
         }
         return out
+    }
+
+    /// Points ArtistGridKit at the first added tracker module (its addresses + `resolveLinks`),
+    /// or leaves it unconfigured: no artists, trackers, images or link resolving.
+    private func applyTracker() {
+        guard let module = installed.first(where: { $0.hasCapability("tracker") }),
+              let object = try? engine.moduleObject(module.moduleID) else {
+            ArtistGridAPI.shared = ArtistGridAPI()
+            TrackLinkResolver.linkResolver = nil
+            return
+        }
+        func url(_ key: String) -> URL? {
+            guard let value = object.objectForKeyedSubscript(key), value.isString else { return nil }
+            return URL(string: value.toString())
+        }
+        ArtistGridAPI.shared = ArtistGridAPI(configuration: .init(
+            trackerBaseURL: url("trackerBaseURL"),
+            artistsCSVURL: url("artistsCSVURL"),
+            assetsBaseURL: url("assetsBaseURL")))
+        let id = module.moduleID
+        TrackLinkResolver.linkResolver = { urls in await ModuleRegistry.shared.resolveLinks(moduleID: id, urls) }
+    }
+
+    func resolveLinks(moduleID: String, _ urls: [String]) async -> URL? {
+        let resolved = try? await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
+        return (resolved as? String).flatMap(URL.init(string:))
     }
 
     /// Catalog web pages and the web catalog API come only from an added web module
