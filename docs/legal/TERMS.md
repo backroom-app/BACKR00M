@@ -2,7 +2,7 @@
 
 Effective {{EFFECTIVE_DATE}}
 
-These terms are an agreement between you and {{OPERATOR}} ("we", "us") about the Backroom app and its
+These terms are an agreement between you and Backroom ("we", "us") about the Backroom app and its
 online services (the "Service"). By using the Service you accept them, our [Privacy Policy](PRIVACY.md),
 [Community Guidelines](COMMUNITY-GUIDELINES.md) and [Copyright Policy](COPYRIGHT.md). If you don't
 accept them, don't use the Service.
@@ -18,7 +18,7 @@ You are solely responsible for what you upload, share or link, and you confirm y
 do so. You keep ownership, and give us a worldwide, royalty-free licence to host, copy, convert, stream
 and display it as needed to run the Service. We don't review content before it appears and we are not
 its publisher. We may remove any content or restrict any account. Where the law requires, we tell you
-why and you can contest the decision by emailing {{CONTACT_EMAIL}}.
+why and you can contest the decision by emailing backr00m@proton.me.
 
 ## 3. Rules
 
@@ -56,8 +56,7 @@ from your content, your use of the Service or modules, or your breach of these t
 
 ## 9. Law and disputes
 
-These terms are governed by the laws of {{STATE}}, USA, and US federal law. Disputes go to the state or
-federal courts in {{STATE}}, except that consumers outside the US may sue where they live if their law
+These terms are governed by US federal law and the law of the place we operate from. Disputes go to the courts there, except that consumers outside the US may sue where they live if their law
 gives them that right. Claims may only be brought individually, not as part of a class or representative
 action, where the law allows.
 
@@ -76,4 +75,4 @@ terms and may enforce them against you.
 ## 11. General
 
 These terms are the whole agreement between us. If part can't be enforced, the rest still applies. Not
-enforcing a term isn't a waiver. You can't transfer these terms; we can. Contact: {{CONTACT_EMAIL}}.
+enforcing a term isn't a waiver. You can't transfer these terms; we can. Contact: backr00m@proton.me.
