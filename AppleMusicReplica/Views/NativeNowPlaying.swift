@@ -291,6 +291,7 @@ final class NowPlayingAnimationController: _UISheetAnimationController {
             }
             let target: NativePlayerStyle = reversed ? .mini : .fullScreen
             addNoninteractiveAnimations {
+                if reversed { presenter.dropSafeArea() }
                 if !reversed {
                     // 0x1ce1bbe84: the ONE hosting controller moves into the sheet without
                     // animation (0x1ce1c26ec), and the accessory glass is stashed (0x1ce1bc360).
@@ -362,8 +363,13 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
     }
 
     func moveHostIntoSheet() {
+        host?.safeAreaRegions = .all
         if let host, let presented { move(host, into: presented) }
     }
+
+    /// While the sheet shrinks UIKit keeps giving it the full-screen insets (47/34 on a 48pt
+    /// view), which pushed the mini layout 47pt down over the tab bar. Measured Nov 13 2026.
+    func dropSafeArea() { host?.safeAreaRegions = [] }
 
     private var miniPlayerFrame: CGRect {
         guard let v = miniPlayerView, v.window != nil else { return .null }
@@ -484,7 +490,9 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
             guard let self, !ctx.isInteractive else { return }
             if ctx.isCancelled {
                 self.morph.phase = .expandingAfterCancelledDismissal
+                self.host?.safeAreaRegions = .all
             } else {
+                self.dropSafeArea()
                 self.morph.phase = .collapsing
                 self.useSheetGlass(pc.presentedViewController)
             }
