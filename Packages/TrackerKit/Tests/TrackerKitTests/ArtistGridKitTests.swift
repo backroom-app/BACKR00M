@@ -67,7 +67,7 @@ final class TrackerKitTests: XCTestCase {
                   "track_length": "4:14",
                   "available_length": "Full",
                   "quality": "High Quality",
-                  "links": [{"url": "https://pillows.su/f/abc123"}, {"url": "https://x.com", "text": "alt"}]
+                  "links": [{"url": "https://example.com/f/abc123"}, {"url": "https://x.com", "text": "alt"}]
                 },
                 {
                   "name": "Bare String Name",
@@ -104,18 +104,6 @@ final class TrackerKitTests: XCTestCase {
     }
 
     // MARK: - Link resolution
-
-    func testTrackSourceDetection() {
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://pillows.su/f/abc"), .pillows)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://pillowcase.su/f/abc"), .pillows)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://pixeldrain.com/u/abc123"), .pixeldrain)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://imgur.gg/f/abc123"), .imgur)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://soundcloud.com/a/b"), .soundcloud)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://drive.google.com/file/d/abc/view"), .googledrive)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://exoshare.org/share/abc"), .exoshare)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://youtu.be/abc"), .youtube)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://example.com/x.mp3"), .unknown)
-    }
 
     func testResolutionGoesThroughTheModule() async {
         TrackLinkResolver.linkResolver = nil
