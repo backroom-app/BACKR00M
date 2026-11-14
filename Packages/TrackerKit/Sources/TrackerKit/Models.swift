@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Errors
 
-public enum ArtistGridError: Error, LocalizedError, Sendable {
+public enum TrackerError: Error, LocalizedError, Sendable {
     case invalidURL(String)
     case invalidResponse
     case httpStatus(Int)

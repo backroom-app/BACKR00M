@@ -396,7 +396,7 @@ struct LibraryAlbumCell: View {
     }
 }
 
-// MARK: - Rich Local Artist Catalog View (1:1 ArtistGrid layout for local artists)
+// MARK: - Rich Local Artist Catalog View (1:1 Tracker layout for local artists)
 
 /// Local artist screen modeled 1:1 on `ArtistCatalogView` (HomeExploreView.swift):
 /// pinned top search bar, era/album sections with a 320pt centered square

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Image formats offered by the ArtistGrid asset CDN.
+/// Image formats offered by the Tracker asset CDN.
 public enum AssetFormat: String, Sendable, CaseIterable {
     case webp, jpg, jxl
 }
@@ -12,7 +12,7 @@ public enum AssetFormat: String, Sendable, CaseIterable {
 /// Responses are cached with ETag revalidation (memory + disk). Tracker payloads
 /// can be multiple megabytes, so prefer the per-tab / per-gid endpoints when you
 /// only need one tab.
-public actor ArtistGridAPI {
+public actor TrackerAPI {
     public struct Configuration: Sendable {
         public var trackerBaseURL: URL?
         public var artistsCSVURL: URL?
@@ -29,7 +29,7 @@ public actor ArtistGridAPI {
             trackerBaseURL: URL? = nil,
             artistsCSVURL: URL? = nil,
             assetsBaseURL: URL? = nil,
-            userAgent: String = "ArtistGridKit/1.0 (iOS)",
+            userAgent: String = "TrackerKit/1.0 (iOS)",
             catalogFreshness: TimeInterval = 30 * 60,
             trackerFreshness: TimeInterval = 30 * 60
         ) {
@@ -43,7 +43,7 @@ public actor ArtistGridAPI {
     }
 
     /// Replaced by the app when a tracker module is added or removed.
-    nonisolated(unsafe) public static var shared = ArtistGridAPI()
+    nonisolated(unsafe) public static var shared = TrackerAPI()
 
     public nonisolated let configuration: Configuration
     private let cache: HTTPCache
@@ -64,7 +64,7 @@ public actor ArtistGridAPI {
     /// The list is small (a few hundred KB) and ETag-revalidated, so it's cheap
     /// to call on launch and then search locally.
     public func fetchArtists(allowCache: Bool = true) async throws -> [Artist] {
-        guard let url = configuration.artistsCSVURL else { throw ArtistGridError.unavailable }
+        guard let url = configuration.artistsCSVURL else { throw TrackerError.unavailable }
         let data = try await cache.data(
             for: url,
             headers: requestHeaders,
@@ -72,7 +72,7 @@ public actor ArtistGridAPI {
             freshness: configuration.catalogFreshness
         )
         guard let text = String(data: data, encoding: .utf8) else {
-            throw ArtistGridError.decoding("Artists CSV was not valid UTF-8")
+            throw TrackerError.decoding("Artists CSV was not valid UTF-8")
         }
         return Self.parseArtistsCSV(text)
     }
@@ -95,9 +95,9 @@ public actor ArtistGridAPI {
     }
 
     private func fetchTracker(path: String, allowCache: Bool) async throws -> V3Response {
-        guard let base = configuration.trackerBaseURL else { throw ArtistGridError.unavailable }
+        guard let base = configuration.trackerBaseURL else { throw TrackerError.unavailable }
         guard let url = URL(string: path, relativeTo: base) else {
-            throw ArtistGridError.invalidURL(path)
+            throw TrackerError.invalidURL(path)
         }
         let data = try await cache.data(
             for: url,
@@ -108,7 +108,7 @@ public actor ArtistGridAPI {
         do {
             return try Self.decoder.decode(V3Response.self, from: data)
         } catch {
-            throw ArtistGridError.decoding(String(describing: error))
+            throw TrackerError.decoding(String(describing: error))
         }
     }
 

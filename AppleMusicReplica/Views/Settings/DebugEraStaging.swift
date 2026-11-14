@@ -1,4 +1,4 @@
-import ArtistGridKit
+import TrackerKit
 import SwiftUI
 
 // MARK: - TEMP DEBUG (owner): stage named eras → Library + offline
@@ -78,7 +78,7 @@ extension BackendSettingsView {
                 filterNote = " (Version filter was OFF — turned back ON.)"
             }
             do {
-                let artists = try await ArtistGridAPI.shared.fetchArtists()
+                let artists = try await TrackerAPI.shared.fetchArtists()
                 // Merged albums (16*29): accumulate every contributing
                 // era's takes across targets, then stage the pool once.
                 var mergedPools: [String: [(artist: Artist, tracks: [V3Track], cover: URL?)]] = [:]
@@ -90,7 +90,7 @@ extension BackendSettingsView {
                     var matched = false
                     for artist in candidates {
                         if Task.isCancelled { break }
-                        guard let response = try? await ArtistGridAPI.shared.fetchTracker(for: artist) else { continue }
+                        guard let response = try? await TrackerAPI.shared.fetchTracker(for: artist) else { continue }
                         let groups = Self.matchingEraGroups(in: response, keywords: target.eraKeywords)
                         if groups.isEmpty { continue }
                         // First artist that owns these eras wins: one keyword
@@ -232,14 +232,14 @@ extension BackendSettingsView {
         let items: [MediaItem] = ordered.compactMap { (track, index) in
             guard let url = resolved[track.stableID] else { return nil }
             return MediaItem(
-                id: "artistgrid.\(artist.sheetId).\(track.stableID)",
+                id: "tracker.\(artist.sheetId).\(track.stableID)",
                 title: TrackerRules.cleanTrackTitle(track.name.title),
                 artistName: TrackerRules.trackArtistName(track, trackerArtist: artist.name),
                 albumTitle: eraName,
                 albumArtistName: artist.name,
                 duration: TrackerRules.seconds(track.trackLength),
                 artworkURL: cover,
-                source: .catalogTrack(provider: "artistgrid", trackID: track.stableID, streamURL: url),
+                source: .catalogTrack(provider: "tracker", trackID: track.stableID, streamURL: url),
                 discNumber: 1,
                 trackNumber: index + 1,
                 year: TrackerRules.trackYear(track))
@@ -315,14 +315,14 @@ extension BackendSettingsView {
         for entry in ordered {
             guard resolved[entry.track.stableID] != nil else { continue }
             let item = MediaItem(
-                id: "artistgrid.\(entry.artist.sheetId).\(entry.track.stableID)",
+                id: "tracker.\(entry.artist.sheetId).\(entry.track.stableID)",
                 title: TrackerRules.cleanTrackTitle(entry.track.name.title),
                 artistName: TrackerRules.trackArtistName(entry.track, trackerArtist: entry.artist.name),
                 albumTitle: albumTitle,
                 albumArtistName: albumArtist,
                 duration: TrackerRules.seconds(entry.track.trackLength),
                 artworkURL: cover,
-                source: .catalogTrack(provider: "artistgrid", trackID: entry.track.stableID, streamURL: resolved[entry.track.stableID]!),
+                source: .catalogTrack(provider: "tracker", trackID: entry.track.stableID, streamURL: resolved[entry.track.stableID]!),
                 year: TrackerRules.trackYear(entry.track))
             poolItems.append(item)
             originByID[item.id] = (entry.artist.sheetId, entry.track.stableID, entry.poolIdx)
@@ -353,14 +353,14 @@ extension BackendSettingsView {
             let discPrefix = r.disc > 1 ? "d\(r.disc)." : ""
             guard let origin = originByID[r.item.id], let url = resolved[origin.stableID] else { continue }
             let item = MediaItem(
-                id: "artistgrid.\(origin.sheet).\(discPrefix)\(origin.stableID)",
+                id: "tracker.\(origin.sheet).\(discPrefix)\(origin.stableID)",
                 title: r.item.title,
                 artistName: r.item.artistName,
                 albumTitle: albumTitle,
                 albumArtistName: albumArtist,
                 duration: r.item.duration,
                 artworkURL: r.item.artworkURL,
-                source: .catalogTrack(provider: "artistgrid", trackID: "\(discPrefix)\(origin.stableID)", streamURL: url),
+                source: .catalogTrack(provider: "tracker", trackID: "\(discPrefix)\(origin.stableID)", streamURL: url),
                 discNumber: r.disc,
                 trackNumber: n,
                 year: r.item.year)

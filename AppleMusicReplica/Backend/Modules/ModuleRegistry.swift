@@ -1,4 +1,4 @@
-import ArtistGridKit
+import TrackerKit
 import Combine
 import Foundation
 import os
@@ -228,12 +228,12 @@ final class ModuleRegistry: ObservableObject {
         return out
     }
 
-    /// Points ArtistGridKit at the first added tracker module (its addresses + `resolveLinks`),
+    /// Points TrackerKit at the first added tracker module (its addresses + `resolveLinks`),
     /// or leaves it unconfigured: no artists, trackers, images or link resolving.
     private func applyTracker() {
         guard let module = installed.first(where: { $0.hasCapability("tracker") }),
               let object = try? engine.moduleObject(module.moduleID) else {
-            ArtistGridAPI.shared = ArtistGridAPI()
+            TrackerAPI.shared = TrackerAPI()
             TrackLinkResolver.linkResolver = nil
             return
         }
@@ -241,7 +241,7 @@ final class ModuleRegistry: ObservableObject {
             guard let value = object.objectForKeyedSubscript(key), value.isString else { return nil }
             return URL(string: value.toString())
         }
-        ArtistGridAPI.shared = ArtistGridAPI(configuration: .init(
+        TrackerAPI.shared = TrackerAPI(configuration: .init(
             trackerBaseURL: url("trackerBaseURL"),
             artistsCSVURL: url("artistsCSVURL"),
             assetsBaseURL: url("assetsBaseURL")))

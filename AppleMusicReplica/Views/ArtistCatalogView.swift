@@ -1,4 +1,4 @@
-import ArtistGridKit
+import TrackerKit
 import SwiftUI
 
 // MARK: - Artist catalog (tracker)
@@ -11,7 +11,7 @@ import SwiftUI
 /// list only ever shows rows that PLAY; tapping a row starts it instantly.
 struct ArtistCatalogView: View {
     let artist: Artist
-    /// "Go to Album" from a playing ArtistGrid stream passes the row's era
+    /// "Go to Album" from a playing Tracker stream passes the row's era
     /// here so the tracker jumps straight to it once content loads. Nil =
     /// normal top-of-tracker entry.
     var jumpToEra: String? = nil
@@ -213,7 +213,7 @@ struct ArtistCatalogView: View {
         loading = true
         failure = nil
         do {
-            let fetched = try await ArtistGridAPI.shared.fetchTracker(for: artist)
+            let fetched = try await TrackerAPI.shared.fetchTracker(for: artist)
             response = fetched
             loading = false
             hydrateLinkCache()
@@ -899,14 +899,14 @@ struct ArtistCatalogView: View {
     /// (REQ 8), threaded through CatalogRow at row construction.
     private func makeItem(_ row: CatalogRow, url: URL) -> MediaItem {
         MediaItem(
-            id: "artistgrid.\(artist.sheetId).\(row.track.stableID)",
+            id: "tracker.\(artist.sheetId).\(row.track.stableID)",
             title: TrackerRules.cleanTrackTitle(row.track.name.title),
             artistName: TrackerRules.trackArtistName(row.track, trackerArtist: artist.name),
             albumTitle: row.eraName,
             albumArtistName: artist.name,
             duration: TrackerRules.seconds(row.track.trackLength),
             artworkURL: row.coverURL,
-            source: .catalogTrack(provider: "artistgrid",
+            source: .catalogTrack(provider: "tracker",
                                   trackID: row.track.stableID,
                                   streamURL: url),
             trackNumber: row.indexInEra + 1,

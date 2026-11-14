@@ -299,7 +299,7 @@ enum LyricsService {
 
     /// Carry already-resolved lyrics from a stream item onto its downloaded
     /// local copy: the autosaved JSON is keyed by track id, and a download
-    /// changes the id ("artistgrid.…" → "local.<path>"), so without this
+    /// changes the id ("tracker.…" → "local.<path>"), so without this
     /// the local file's lyrics would need a fresh network lookup — i.e. no
     /// lyrics offline. Copies the JSON under the local id AND writes the
     /// sidecar `.lrc` next to the audio file (the offline resolve path reads
@@ -446,7 +446,7 @@ enum LyricsService {
 
     // MARK: - Title sanitizing (emoji + [v#])
 
-    /// Strips ArtistGrid-style version tags: `[v7]`, `(v5)`, `{V12}`, or a
+    /// Strips Tracker-style version tags: `[v7]`, `(v5)`, `{V12}`, or a
     /// trailing `v7`. Case-insensitive.
     static nonisolated func stripVersionTag(_ raw: String) -> String {
         var out = raw

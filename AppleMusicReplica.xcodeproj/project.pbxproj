@@ -104,7 +104,7 @@
 		96BD3B1E191366EF58A30807 /* TouchLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FE05A94AC9E58692B300A51 /* TouchLog.swift */; };
 		97335019253C9A36BEC8173F /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 973799A401D9151923DFDCCB /* FavoritesStore.swift */; };
 		9754981CBA5C2CA0A140CFEF /* TrackerRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1429E13B6B6AA5F93E8433E6 /* TrackerRules.swift */; };
-		98D702B9BEFB54471193512B /* ArtistGridKit in Frameworks */ = {isa = PBXBuildFile; productRef = DDFF4CC00F536070D4E4FA62 /* ArtistGridKit */; };
+		98D702B9BEFB54471193512B /* TrackerKit in Frameworks */ = {isa = PBXBuildFile; productRef = F493F3C2E0BED2325BDE8C8B /* TrackerKit */; };
 		9D0732D08E6E07D11EAD0339 /* LegalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0AB65522E34F7D102B7F63 /* LegalView.swift */; };
 		A0386F02608BDF301E31068F /* Tips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17B1C1EB27CF857EDB50F506 /* Tips.swift */; };
 		A533C4C81C47699DB0CEFA6D /* LyricLockScreenService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A931E79D5CF12E9774B3EC3 /* LyricLockScreenService.swift */; };
@@ -252,7 +252,6 @@
 		469FC3F56E658DFF4AEF936F /* MenuLabTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuLabTests.swift; sourceTree = "<group>"; };
 		4B5C882F6B4A340325CF4A6A /* DebugEraStaging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugEraStaging.swift; sourceTree = "<group>"; };
 		4CEDAA49E619EB4F23B8E1C4 /* LyricsParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsParsingTests.swift; sourceTree = "<group>"; };
-		4D43F982B797D2A69425EE36 /* ArtistGridKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ArtistGridKit; path = Packages/ArtistGridKit; sourceTree = SOURCE_ROOT; };
 		4DFD9DBFCFD1674F25F6D12B /* CatalogProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogProviders.swift; sourceTree = "<group>"; };
 		4F530CDE6E9F26BFA73E2A0A /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		53C408719628A8A507817EB9 /* Tour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tour.swift; sourceTree = "<group>"; };
@@ -263,6 +262,7 @@
 		5FDE48B65E8F36E8198BFE5C /* AppleSearchSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSearchSuggestions.swift; sourceTree = "<group>"; };
 		6080EF9E1F8CD01621E5C3E6 /* ArtworkManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkManagerView.swift; sourceTree = "<group>"; };
 		63813ABE2E7F8750254FD72F /* ModuleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleEngine.swift; sourceTree = "<group>"; };
+		6439D60C6AC4C7476B0D135D /* TrackerKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TrackerKit; path = Packages/TrackerKit; sourceTree = SOURCE_ROOT; };
 		6453DDD262808FBDBC515CFE /* NativeMorphDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMorphDriver.swift; sourceTree = "<group>"; };
 		66DE540554DE8E8979203CF8 /* PlaybackMenuContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackMenuContent.swift; sourceTree = "<group>"; };
 		68BAF61FB0405EBAAAB803C6 /* VitrineWordTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitrineWordTiming.swift; sourceTree = "<group>"; };
@@ -370,7 +370,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E83FD834AE57EFABBA59E8DE /* LNPopupUI in Frameworks */,
-				98D702B9BEFB54471193512B /* ArtistGridKit in Frameworks */,
+				98D702B9BEFB54471193512B /* TrackerKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -571,8 +571,8 @@
 		6D996CB9FE6DE1757E373CCF /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				4D43F982B797D2A69425EE36 /* ArtistGridKit */,
 				0FF1E77C3DF66A7E4F4DA172 /* LNPopupUI */,
+				6439D60C6AC4C7476B0D135D /* TrackerKit */,
 			);
 			path = Packages;
 			sourceTree = "<group>";
@@ -759,7 +759,7 @@
 			name = AppleMusicReplica;
 			packageProductDependencies = (
 				E178B7B725B569139D95A983 /* LNPopupUI */,
-				DDFF4CC00F536070D4E4FA62 /* ArtistGridKit */,
+				F493F3C2E0BED2325BDE8C8B /* TrackerKit */,
 			);
 			productName = AppleMusicReplica;
 			productReference = 17136BB2A6030728B66CDAD1 /* AppleMusicReplica.app */;
@@ -832,8 +832,8 @@
 			mainGroup = 31708F85B961F9EB9F0FCC1C;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				FFE5564F28948FCF7FE12BDB /* XCLocalSwiftPackageReference "Packages/ArtistGridKit" */,
 				82E594BDB48D3D91A5B4FF94 /* XCLocalSwiftPackageReference "Packages/LNPopupUI" */,
+				324D309E8A495DABA8AEC24E /* XCLocalSwiftPackageReference "Packages/TrackerKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DAC9E401F7BFEEFE76483750 /* Products */;
@@ -1379,24 +1379,24 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		324D309E8A495DABA8AEC24E /* XCLocalSwiftPackageReference "Packages/TrackerKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/TrackerKit;
+		};
 		82E594BDB48D3D91A5B4FF94 /* XCLocalSwiftPackageReference "Packages/LNPopupUI" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/LNPopupUI;
 		};
-		FFE5564F28948FCF7FE12BDB /* XCLocalSwiftPackageReference "Packages/ArtistGridKit" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/ArtistGridKit;
-		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		DDFF4CC00F536070D4E4FA62 /* ArtistGridKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = ArtistGridKit;
-		};
 		E178B7B725B569139D95A983 /* LNPopupUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = LNPopupUI;
+		};
+		F493F3C2E0BED2325BDE8C8B /* TrackerKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TrackerKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

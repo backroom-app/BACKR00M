@@ -1,10 +1,10 @@
-import ArtistGridKit
+import TrackerKit
 import SwiftUI
 
-/// The Home tab: the ArtistGrid explorer.
+/// The Home tab: the Tracker explorer.
 ///
-/// ArtistGrid is a community archive of artist trackers — spreadsheets of
-/// eras, unreleased songs, comps and yedits per artist — and ArtistGridKit
+/// Tracker is a community archive of artist trackers — spreadsheets of
+/// eras, unreleased songs, comps and yedits per artist — and TrackerKit
 /// (a sibling project, built against their live endpoints) is its client.
 /// Home renders that catalog the Apple Music way: a plain grid of artist
 /// cards plus local fuzzy search over the whole archive (the site has no
@@ -35,7 +35,7 @@ struct HomeExploreView: View {
 
     /// The Library grid's fixed tile columns; artist cards share the album
     /// tile's exact sizing (169 / 12 / 12).
-    private let artistGridColumns: [GridItem] = [
+    private let trackerColumns: [GridItem] = [
         GridItem(.fixed(169), spacing: 12, alignment: .leading),
         GridItem(.fixed(169), spacing: 12, alignment: .leading),
     ]
@@ -99,10 +99,10 @@ struct HomeExploreView: View {
                             // Library's gap above "Recently Added": 30.33pt from the rule to
                             // the cap top; here it measured 14.67 from the search field.
                             .padding(.top, 15.67)
-                        LazyVGrid(columns: artistGridColumns, spacing: 0) {
+                        LazyVGrid(columns: trackerColumns, spacing: 0) {
                             ForEach(matches) { artist in
                                 NavigationLink(value: artist) {
-                                    ArtistCard(artist: artist, imageURL: ArtistGridAPI.shared.artistImageURL(for: artist))
+                                    ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist))
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -164,14 +164,14 @@ struct HomeExploreView: View {
         failure = nil
         do {
             LaunchProbe.mark("home load start")
-            artists = try await ArtistGridAPI.shared.fetchArtists()
+            artists = try await TrackerAPI.shared.fetchArtists()
             LaunchProbe.mark("home artists (\(artists.count))")
         } catch {
             // Task cancellation (navigate away / reload) is normal — never
             // surface it as a failure. Only real network errors set failure.
             if error is CancellationError { loading = false; return }
             if (error as? URLError)?.code == .cancelled { loading = false; return }
-            if case .unavailable? = error as? ArtistGridError {
+            if case .unavailable? = error as? TrackerError {
                 failure = "Add a Trackers module in Settings → Modules to see artists here."
             } else {
                 failure = "Couldn't load trackers: \(error.localizedDescription)"

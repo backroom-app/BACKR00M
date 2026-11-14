@@ -1,9 +1,9 @@
-# ArtistGridKit
+# TrackerKit
 
-A dependency-free Swift package for the (unofficial) ArtistGrid / TrackerHub HTTP services:
+A dependency-free Swift package for the (unofficial) Tracker / TrackerHub HTTP services:
 artist catalog, per-artist trackers (eras + tracks), fuzzy search, link resolution and downloads.
 
-> ⚠️ These endpoints are undocumented and driven by the ArtistGrid web app. They can change
+> ⚠️ These endpoints are undocumented and driven by the Tracker web app. They can change
 > at any time and are rate-limited. Cache aggressively (the package does this for you) and be
 > polite to the upstream services.
 
@@ -17,7 +17,7 @@ artist catalog, per-artist trackers (eras + tracks), fuzzy search, link resoluti
 | Single tab (gid) | `GET https://trackerapi.artistgrid.cx/sh/{sheetId}/gid/{gid}` |
 | Artist image | `https://assets.artistgrid.cx/{webp\|jpg\|jxl}/{filename}` |
 
-Responses are cached in memory + `Caches/ArtistGridKit` and revalidated with `ETag` /
+Responses are cached in memory + `Caches/TrackerKit` and revalidated with `ETag` /
 `If-None-Match`. Tracker payloads can be several megabytes, so prefer the per-tab endpoints.
 
 ## Install
@@ -26,7 +26,7 @@ Responses are cached in memory + `Caches/ArtistGridKit` and revalidated with `ET
 
 **Package.swift:**
 ```swift
-.package(path: "../ArtistGridKit")
+.package(path: "../TrackerKit")
 ```
 
 Requires iOS 16 / macOS 13+.
@@ -35,9 +35,9 @@ Requires iOS 16 / macOS 13+.
 
 ### Load the catalog and search artists
 ```swift
-import ArtistGridKit
+import TrackerKit
 
-let api = ArtistGridAPI.shared
+let api = TrackerAPI.shared
 let artists = try await api.fetchArtists()               // cached + ETag-revalidated
 
 let matches = TrackSearch.artists(artists, matching: "kanye")
@@ -99,7 +99,7 @@ struct ArtistListView: View {
             }
             .searchable(text: $query)
             .task {
-                artists = (try? await ArtistGridAPI.shared.fetchArtists()) ?? []
+                artists = (try? await TrackerAPI.shared.fetchArtists()) ?? []
             }
         }
     }
@@ -120,7 +120,7 @@ struct TrackerView: View {
             }
         }
         .task {
-            tracker = try? await ArtistGridAPI.shared.fetchTracker(sheetId: artist.sheetId)
+            tracker = try? await TrackerAPI.shared.fetchTracker(sheetId: artist.sheetId)
         }
     }
 }
