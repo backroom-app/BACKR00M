@@ -8,10 +8,12 @@ public enum ArtistGridError: Error, LocalizedError, Sendable {
     case httpStatus(Int)
     case decoding(String)
     case noTrackerId(String)
+    case unavailable
 
     public var errorDescription: String? {
         switch self {
         case .invalidURL(let value): "Invalid URL: \(value)"
+        case .unavailable: "No tracker module is added."
         case .invalidResponse: "The server returned an invalid response."
         case .httpStatus(let code): "The server returned HTTP \(code)."
         case .decoding(let message): "Failed to decode response: \(message)"
