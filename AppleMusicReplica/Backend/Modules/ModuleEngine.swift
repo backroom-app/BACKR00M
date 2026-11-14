@@ -449,6 +449,9 @@ final class ModuleEngine {
         if type == "MODULE", !capabilities.contains("search") {
             throw ModuleError.loadFailed("\(name): a source module must export `searchTracks`.")
         }
+        if type == "WEB", !capabilities.contains("web") {
+            throw ModuleError.loadFailed("\(name): a web module must export `applePage` or `ampGet`.")
+        }
         if type == "LYRICS", !capabilities.contains("lyrics") {
             throw ModuleError.loadFailed("\(name): a lyrics module must export `getLyrics`.")
         }
@@ -494,6 +497,7 @@ final class ModuleEngine {
             capabilities.append("animatedArtwork")
         }
         if has("getLyrics") { capabilities.append("lyrics") }
+        if has("applePage") || has("ampGet") { capabilities.append("web") }
         return capabilities
     }
 
