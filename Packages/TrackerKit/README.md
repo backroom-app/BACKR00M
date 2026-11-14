@@ -126,18 +126,9 @@ struct TrackerView: View {
 }
 ```
 
-## Link resolution map
+## Link resolution
 
-| Host in `links[].url` | Resolved to |
-|---|---|
-| `pillows.su/f/{id}` (or `pillowcase.su`) | `https://api.pillows.su/api/download/{id}` |
-| `pixeldrain.com/[du]/{id}` | `https://fuck-unvaulted.artistgrid.cx/{id}` |
-| `imgur.gg/…/{id}` | `https://imgur.gg/api/file/{id}` → `cdnUrl` |
-| `soundcloud.com/{path}` | `https://sc.monochrome.tf/_/restream/{path}` |
-| `drive.google.com/file/d/{id}` | `https://fuck-unvaulted.artistgrid.cx/gd/{id}` |
-| `exoshare.org/share/{id}` | `https://fuck-unvaulted.artistgrid.cx/exo/{id}` → `…/files/{fileId}` |
-| `juicewrldapi.com/…` | direct |
-| YouTube | not resolvable (no file) |
+Done by the tracker module (`resolveLinks(urls)`), set via `TrackLinkResolver.linkResolver`.
 
 ## Testing
 
