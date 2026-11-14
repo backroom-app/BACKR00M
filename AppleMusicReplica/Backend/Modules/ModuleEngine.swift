@@ -502,6 +502,7 @@ final class ModuleEngine {
         if has("getLyrics") { capabilities.append("lyrics") }
         if has("applePage") || has("ampGet") { capabilities.append("web") }
         if has("resolveLinks") { capabilities.append("tracker") }
+        if has("getArtistBio") { capabilities.append("artistBio") }
         return capabilities
     }
 
