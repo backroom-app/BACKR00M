@@ -45,7 +45,7 @@ struct ModulesView: View {
                 }
 
                 Section {
-                    TextField("https://…/module.8spine", text: $customURL)
+                    TextField("https://…/module.js", text: $customURL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(.go)

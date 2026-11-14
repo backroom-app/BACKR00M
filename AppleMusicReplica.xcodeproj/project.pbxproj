@@ -1228,7 +1228,8 @@
 					MediaCoreUI,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = backroom.backroom.backroom;
-				PRODUCT_NAME = AppleMusicReplica;
+				PRODUCT_MODULE_NAME = AppleMusicReplica;
+				PRODUCT_NAME = Backroom;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = incremental;
 				SWIFT_OBJC_BRIDGING_HEADER = "AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h";

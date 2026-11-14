@@ -350,7 +350,7 @@ enum SearchHTTP {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 8
         configuration.timeoutIntervalForResource = 12
-        configuration.httpAdditionalHeaders = ["User-Agent": "AppleMusicReplica/1.0 (iOS)"]
+        configuration.httpAdditionalHeaders = ["User-Agent": "Backroom/1.0 (iOS)"]
         return URLSession(configuration: configuration)
     }()
 
