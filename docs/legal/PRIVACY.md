@@ -2,7 +2,7 @@
 
 Effective {{EFFECTIVE_DATE}}
 
-{{OPERATOR}} ("we") runs Backroom. Contact: {{CONTACT_EMAIL}}.
+Backroom ("we") runs Backroom. Contact: backr00m@proton.me.
 
 ## What we collect
 
@@ -36,14 +36,14 @@ keep it by law.
 
 ## Your choices
 
-You can delete your account in Settings. For anything else about your data, email {{CONTACT_EMAIL}}. The
+You can delete your account in Settings. For anything else about your data, email backr00m@proton.me. The
 app doesn't respond to browser "Do Not Track" signals.
 
 ## EU, EEA and UK users
 
 We process your data because it is needed to provide the Service (contract), for our legitimate
 interests in running and securing it, and to meet legal obligations. You can ask to access, correct,
-delete, export or restrict your data, or object to processing, by emailing {{CONTACT_EMAIL}}, and you can
+delete, export or restrict your data, or object to processing, by emailing backr00m@proton.me, and you can
 complain to your data protection authority. Your data is processed in the United States; our providers
 protect transfers with standard contractual clauses.
 

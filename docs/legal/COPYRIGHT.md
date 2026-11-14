@@ -2,15 +2,15 @@
 
 Effective {{EFFECTIVE_DATE}}
 
-We respond to copyright notices under the US Digital Millennium Copyright Act (17 U.S.C. § 512).
+We respond to copyright notices in the manner of the US Digital Millennium Copyright Act (17 U.S.C. § 512).
 
-## Designated agent
+## Where to send notices
 
-{{OPERATOR}}, {{ADDRESS}}. Telephone {{DMCA_PHONE}}. Email {{DMCA_EMAIL}}.
+Email backr00m@proton.me.
 
 ## Takedown notice
 
-Send the agent a written notice with: (1) your physical or electronic signature; (2) the copyrighted
+Email us a written notice with: (1) your physical or electronic signature; (2) the copyrighted
 work; (3) the material and where it is (for example the share link); (4) your name, address, telephone
 number and email; (5) a statement that you believe in good faith the use is not authorised by the
 owner, its agent or the law; and (6) a statement that the notice is accurate and, under penalty of
@@ -21,7 +21,7 @@ We remove or disable access to material in response to a valid notice and may no
 
 ## Counter-notice
 
-If your material was removed by mistake or misidentification, send the agent: (1) your physical or
+If your material was removed by mistake or misidentification, email us: (1) your physical or
 electronic signature; (2) the material removed and where it was; (3) a statement under penalty of
 perjury that you believe in good faith it was removed by mistake or misidentification; and (4) your
 name, address and telephone number, your consent to the jurisdiction of the US federal district court
