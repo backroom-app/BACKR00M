@@ -19,6 +19,7 @@ import SwiftUI
 /// instantly. Skip and auto-advance ride the stored URLs for free.
 struct HomeExploreView: View {
     @State private var artists: [Artist] = []
+    @ObservedObject private var modules = ModuleRegistry.shared
     @State private var loading = true
     @State private var failure: String?
     @State private var query = ""
@@ -71,6 +72,10 @@ struct HomeExploreView: View {
             }
             .background(Color.black)
             .task { await load() }
+            .onChange(of: modules.installed.map(\.moduleID)) {
+                artists = []
+                Task { await load() }
+            }
         }
         // Pinned top search (navigation-bar drawer, always visible): the
         // iOS 26 bottom placement crowds the tab bar + mini-player stack
@@ -154,6 +159,7 @@ struct HomeExploreView: View {
 
     private func load() async {
         guard artists.isEmpty else { return }
+        ModuleRegistry.shared.warmUp()
         loading = true
         failure = nil
         do {
@@ -165,7 +171,11 @@ struct HomeExploreView: View {
             // surface it as a failure. Only real network errors set failure.
             if error is CancellationError { loading = false; return }
             if (error as? URLError)?.code == .cancelled { loading = false; return }
-            failure = "Couldn't reach ArtistGrid: \(error.localizedDescription)"
+            if case .unavailable? = error as? ArtistGridError {
+                failure = "Add a Trackers module in Settings → Modules to see artists here."
+            } else {
+                failure = "Couldn't load trackers: \(error.localizedDescription)"
+            }
         }
         loading = false
     }
