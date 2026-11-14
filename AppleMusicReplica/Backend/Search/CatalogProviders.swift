@@ -402,10 +402,10 @@ enum AppleArtistPageFetch {
     /// caller falls back to iTunes-only data.
     static func fetch(artistID: String, artistName: String) async -> AppleArtistPage {
         async let html = html(artistID: artistID)
-        async let geniusBio = GeniusBio.fetch(artistName: artistName)
+        async let moduleBio = ModuleRegistry.shared.artistBio(artistName)
         var page = AppleArtistPage()
         guard let html = await html else {
-            page.bio = await geniusBio
+            page.bio = await moduleBio
             return page
         }
         if let range = html.range(of: "property=\"og:image\" content=\"") {
@@ -429,11 +429,11 @@ enum AppleArtistPageFetch {
         page.artistLogoHeight = logo.height
         let appleBio = parseBio(html)
         // ?? is an autoclosure — an async let can't be awaited inside it, so
-        // branch instead. Genius only blocks the page when Apple has no bio.
+        // branch instead. The module bio only blocks the page when Apple has no bio.
         if let appleBio {
             page.bio = appleBio
         } else {
-            page.bio = await geniusBio
+            page.bio = await moduleBio
         }
         page.genres = parseGenres(html)
         // The ⓘ facts ride on one amp-api call — Born/From only exist there,
@@ -782,63 +782,6 @@ enum AppleArtistPageFetch {
             out.removeSubrange(a...b)
         }
         return out
-    }
-}
-
-/// Best-effort artist bio from Genius's unofficial browser-UA endpoints (the
-/// same ones the lyrics-meaning study uses). No token. Nil on any miss.
-enum GeniusBio {
-    static let ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
-
-    static func fetch(artistName: String) async -> String? {
-        guard let id = await artistID(for: artistName) else { return nil }
-        guard let url = URL(string: "https://genius.com/api/artists/\(id)?text_format=plain") else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 10
-        request.setValue(ua, forHTTPHeaderField: "User-Agent")
-        guard let (data, _) = try? await URLSession.shared.data(for: request),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let response = json["response"] as? [String: Any],
-              let artist = response["artist"] as? [String: Any],
-              let desc = artist["description"] as? [String: Any],
-              let plain = desc["plain"] as? String, !plain.isEmpty else { return nil }
-        return plain
-    }
-
-    static func artistID(for name: String) async -> Int? {
-        var components = URLComponents(string: "https://genius.com/api/search/multi")!
-        components.queryItems = [URLQueryItem(name: "q", value: name),
-                                 URLQueryItem(name: "per_page", value: "5")]
-        guard let url = components.url else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 10
-        request.setValue(ua, forHTTPHeaderField: "User-Agent")
-        guard let (data, _) = try? await URLSession.shared.data(for: request),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let response = json["response"] as? [String: Any],
-              let sections = response["sections"] as? [[String: Any]] else { return nil }
-        let target = name.lowercased()
-        for section in sections {
-            guard let hits = section["hits"] as? [[String: Any]] else { continue }
-            for hit in hits {
-                guard let result = hit["result"] as? [String: Any] else { continue }
-                if let artist = result["primary_artist"] as? [String: Any],
-                   let artistName = artist["name"] as? String,
-                   let id = artist["id"] as? Int,
-                   artistName.lowercased() == target { return id }
-            }
-        }
-        // Fallback: first artist hit of any kind.
-        for section in sections {
-            guard let hits = section["hits"] as? [[String: Any]] else { continue }
-            for hit in hits {
-                guard let result = hit["result"] as? [String: Any],
-                      let artist = result["primary_artist"] as? [String: Any],
-                      let id = artist["id"] as? Int else { continue }
-                return id
-            }
-        }
-        return nil
     }
 }
 
