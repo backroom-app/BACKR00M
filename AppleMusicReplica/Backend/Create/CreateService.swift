@@ -251,6 +251,11 @@ final class CreateService: ObservableObject {
         _ = try await call("rest/v1/drops?id=eq.\(id)", method: "PATCH", body: ["title": title])
     }
 
+    /// Files a report (App Store 1.2); `reports` is insert-only under RLS.
+    func report(trackID: String, reason: String) async throws {
+        _ = try await call("rest/v1/reports", body: ["track_id": trackID, "reason": String(reason.prefix(1000))])
+    }
+
     func createDrop(title: String) async throws -> Drop {
         let data = try await call("rest/v1/drops", body: ["title": title],
                                   extraHeaders: ["Prefer": "return=representation"])

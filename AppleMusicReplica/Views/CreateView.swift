@@ -475,6 +475,7 @@ private struct CreateDropView: View {
     @State private var uploading = 0
     @State private var renaming = false
     @State private var draftTitle = ""
+    @State private var reporting: CreateService.Track?
 
     init(drop: CreateService.Drop, onRename: @escaping (String) -> Void) {
         self.drop = drop
@@ -498,6 +499,10 @@ private struct CreateDropView: View {
                 AlbumMenuAction(title: "Upload Tracks", systemImage: "square.and.arrow.up") { importing = true },
                 AlbumMenuAction(title: "Rename", systemImage: "pencil") { draftTitle = title; renaming = true },
             ],
+            onReportSong: { song in
+                // sourceID is "create.<track id>" (see mediaItem)
+                reporting = tracks.first { "create.\($0.id)" == song.sourceID }
+            },
             activeSourceID: player.currentTrack?.id,
             activeIsPlaying: player.isPlaying
         )
@@ -523,6 +528,7 @@ private struct CreateDropView: View {
             Button("Cancel", role: .cancel) {}
             Button("Rename") { Task { await rename() } }
         }
+        .sheet(item: $reporting) { ReportSheet(track: $0) }
         .task { await load() }
     }
 
