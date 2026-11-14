@@ -139,15 +139,12 @@ final class SearchService: ObservableObject {
     /// Everything the Settings → Sources list renders. `.youtube` is in here
     /// because the bundled playback module is a first-class source, not a
     /// private implementation detail of the resolver.
-    static let allProviders: [SearchProviderID] = [.itunes, .deezer, .youtube, .audius]
+    static let allProviders: [SearchProviderID] = [.itunes, .youtube]
 
-    /// Providers queried over HTTP. YouTube is queried through the module
-    /// engine instead (see `moduleHits`), and Audius serves whole songs
-    /// directly — all four land in the same merged list.
+    /// Providers queried over HTTP. Everything else (YouTube, Audius, …) is an
+    /// added module, queried through the module engine (see `moduleHits`).
     private let providers: [any SearchProvider] = [
         ITunesProvider(),
-        DeezerProvider(),
-        AudiusProvider(),
     ]
 
     /// Last-known-good results per query, so the tab survives an outage.
