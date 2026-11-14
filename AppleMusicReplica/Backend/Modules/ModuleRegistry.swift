@@ -107,6 +107,12 @@ final class ModuleRegistry: ObservableObject {
                      description: "Synced lyrics (Unison, Bini, QQ Music, KuGou, LRCLIB, lyrics.ovh) and Genius meanings.",
                      url: URL(string: "https://raw.githubusercontent.com/gliddd4/backroom-lyrics/main/modules/lyrics.js")!,
                      verified: true),
+        CatalogEntry(name: "Web Catalog",
+                     kind: "Web",
+                     source: "gliddd4/web-catalog (GitHub)",
+                     description: "Search ranking, playlists, album notes and artist pages from the catalog website.",
+                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js")!,
+                     verified: true),
     ]
     #else
     static let catalog: [CatalogEntry] = []
