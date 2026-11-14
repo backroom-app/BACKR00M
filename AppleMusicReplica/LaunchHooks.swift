@@ -65,9 +65,11 @@ enum LaunchHooks {
         if ProcessInfo.processInfo.environment["AMR_NATIVE_OPEN"] != nil {
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             if player.currentTrack != nil {
+                FlightRecorder.record("open")
                 NativeNowPlayingPresenter.shared.expand(player: player, skipGate: LNPopupSkipGate())
                 if ProcessInfo.processInfo.environment["AMR_NATIVE_CLOSE"] != nil {
-                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                    FlightRecorder.record("close")
                     NativeNowPlayingPresenter.shared.collapse()
                 }
             }
@@ -411,6 +413,63 @@ final class SheetSpike: NSObject, UIViewControllerTransitioningDelegate {
         NSLog("[AMR][sheet] t=%.3f x=%.1f y=%.1f w=%.1f h=%.1f", dt, f.minX, f.minY, f.width, f.height)
         if dt > 1.5 { link?.invalidate() }
         _ = w
+    }
+}
+#endif
+
+#if DEBUG
+/// AMR_FLIGHTREC=1 (with AMR_NATIVE_OPEN/CLOSE): grabs the composited screen every frame for
+/// `seconds` and writes Documents/flight/<tag>_<ms>.jpg, so the open/close can be read frame
+/// by frame without a screen recording. drawHierarchy snapshots our own windows
+/// (_UICreateScreenUIImage returns black in a sandboxed app).
+@MainActor final class FlightRecorder: NSObject {
+    static var on: Bool { ProcessInfo.processInfo.environment["AMR_FLIGHTREC"] != nil }
+    private static var live: FlightRecorder?
+    private let tag: String, start = CACurrentMediaTime(), seconds: Double
+    private var frames: [(Int, UIImage)] = []
+    private var link: CADisplayLink?
+
+    static func record(_ tag: String, seconds: Double = 1.0) {
+        guard on else { return }
+        if tag == "open" { try? FileManager.default.removeItem(at: dir) }   // one run per folder
+        let r = FlightRecorder(tag: tag, seconds: seconds)
+        live = r
+        r.tick()   // frame 0 before anything moves
+        r.link = CADisplayLink(target: r, selector: #selector(tick))
+        r.link?.add(to: .main, forMode: .common)
+    }
+
+    private static var dir: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("flight")
+    }
+
+    private init(tag: String, seconds: Double) { self.tag = tag; self.seconds = seconds }
+
+    @objc private func tick() {
+        let t = CACurrentMediaTime() - start
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).filter { !$0.isHidden }
+        guard t < seconds, let size = windows.first?.bounds.size else { return finish() }
+        // 1x points: ~1.3 MB per frame in memory instead of 12 MB.
+        let f = UIGraphicsImageRendererFormat(); f.scale = 1
+        let img = UIGraphicsImageRenderer(size: size, format: f).image { _ in
+            for w in windows { w.drawHierarchy(in: w.frame, afterScreenUpdates: false) }
+        }
+        frames.append((Int(t * 1000), img))
+    }
+
+    private func finish() {
+        link?.invalidate(); link = nil
+        let dir = Self.dir
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for (i, (ms, img)) in frames.enumerated() {
+            try? img.jpegData(compressionQuality: 0.8)?
+                .write(to: dir.appendingPathComponent(String(format: "%@_%02d_%04dms.jpg", tag, i, ms)))
+        }
+        print("[AMR][flightrec] \(tag): \(frames.count) frames")
+        frames = []
+        if Self.live === self { Self.live = nil }
+        if tag == "close" { exit(0) }   // run done: quit so the owner gets the phone back
     }
 }
 #endif
