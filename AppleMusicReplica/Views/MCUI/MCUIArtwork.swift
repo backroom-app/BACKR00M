@@ -360,7 +360,15 @@ extension MCUI {
 //           .stroke(shapeStyle, style: StrokeStyle(lineWidth: lineWidth))   // cap .butt, join .miter, miterLimit 10, dash [] (0x1ce0a8e08..0x1ce0a8e18)
 //   }
 // ArtworkMacHoverEffect (descriptor 0x1ce243b44): body 0x1ce0abae4 UNREAD (Body has NowPlayingExpansionGlyph overlay; name says Mac)
-// StrokeStyle: ShapeStyle (descriptor 0x1ce243b60): isArtworkFloating: Bool, playerStyle: PlayerStyle; resolve UNREAD
+// StrokeStyle: ShapeStyle (descriptor 0x1ce243b60): isArtworkFloating: Bool, playerStyle: PlayerStyle
+//   resolve(in environment:) -> AnyShapeStyle  (0x1ce0ac660 -> 0x1ce0ac3ac):
+//     if isArtworkFloating {                                                  // byte +0 (0x1ce0ac4c4)
+//         AnyShapeStyle(Color.white.opacity(0.2).blendMode(.plusLighter))       // 0.2 @0x1ce1eccd8; BlendMode.plusLighter
+//     } else if environment.colorScheme == .dark && playerStyle == .mini {      // 0x1ce0ac5b4, byte +1 == 0 (0x1ce0ac5ec)
+//         AnyShapeStyle(Color.white.opacity(0.12))                              // 0x1ce1f8fa0
+//     } else {
+//         AnyShapeStyle(Color.black.opacity(0.08))                              // 0x1ce1f9190
+//     }
 //
 // ArtworkShadowModifier (descriptor 0x1ce243a88): shadow: ArtworkShadow, @Environment(\.artworkCornerStyle) cornerStyle
 //   body(content:) (0x1ce0ab624 -> background builder 0x1ce0ab214):
