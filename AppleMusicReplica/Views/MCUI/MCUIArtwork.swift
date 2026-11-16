@@ -20,7 +20,7 @@ extension MCUI {
     /// NowPlayingArtwork.Placement, descriptor 0x1ce23f478.
     enum ArtworkPlacement: Hashable { case `default`, background, header, metadata, miniPlayer }
     /// ArtworkCornerStyle, descriptor 0x1ce2439b8 (a struct, not an enum).
-    struct ArtworkCornerStyle: Hashable { var radius: CGFloat; var style: RoundedCornerStyle }
+    struct ArtworkCornerStyle: Equatable { var radius: CGFloat; var style: RoundedCornerStyle }   // Equatable only (allconf); Key default 0x1ce0ac988
 }
 
 // MARK: - Observable models (field lists; initial values UNREAD)
