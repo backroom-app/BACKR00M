@@ -37,7 +37,7 @@ enum ModuleRole: String, CaseIterable, Identifiable {
     /// Exported-method capabilities (ModuleInfo.capabilities) that put a module in this role.
     var capabilities: Set<String> {
         switch self {
-        case .catalog: ["web", "album", "artist", "playlist", "artistBio", "animatedArtwork"]
+        case .catalog: ["web", "artistBio", "animatedArtwork"]   // album/artist/playlist pages belong to the streaming source that returned the song
         case .streaming: ["search"]
         case .lyrics: ["lyrics"]
         case .trackers: ["tracker"]
