@@ -161,7 +161,34 @@ extension MCUI {
 // @Environment(Artwork.DefaultArtwork.self); @Environment(Presentation.self);
 // @EnvironmentObject lifecycle; @State cornerStyle: ArtworkCornerStyle (initial via 0x1ce0a93e4)
 // (helper 0x1cdee9044)
-// body: UNREAD
+// struct ArtworkCornerStyle { var radius: CGFloat; var style: RoundedCornerStyle }   // descriptor 0x1ce2439b8
+// Body type: _ViewModifier_Content + _EnvironmentKeyWritingModifier<ArtworkCornerStyle> + _AppearanceActionModifier
+//   + onChange(DeviceMetrics.Layout?) + onChange(TransitionPhase) + onChange(Placement) + onChange(Bool)
+// body(content:) (0x1cded78ac -> 0x1cdebce64):
+//   content
+//     .environment(\.artworkCornerStyle, cornerStyle)                    // LazyState.wrappedValue 0x1cdebd144
+//     .onAppear { cornerStyle = cornerStyle(for: activeArtworkPlacement, layout: layout) }   // action -> 0x1ce0a9b10
+//     .onChange(of: layout, initial: true) { <same 0x1ce0a9b10> }        // 0x1cdebd2d0, w1 = 1  (closure 0x1ce0ae268)
+//     .onChange(of: lifecycle.transitionPhase, initial: false) { <0x1ce0a9c40> }   // 0x1cdebd454   UNREAD body
+//     .onChange(of: activeArtworkPlacement, initial: false) { old, new in <0x1ce0a9fec> }  // 0x1cdebd534  UNREAD body
+//     .onChange(of: defaultArtwork.isExpanded, initial: false) { <0x1ce0aa650 / 0x1ce0aa894> }  // 0x1cdebd68c  UNREAD body
+//
+// cornerStyle(for placement:, layout:) (0x1ce0a9860):
+//   switch placement {
+//   case .default:                                                        // raw 0 (0x1ce0a98f4)
+//       if isVideo, defaultArtwork.isExpanded,                            // self+0 (0x1ce0a98f8); DefaultArtwork +0x10 (0x1ce0a997c)
+//          layout == .compact || layout == .regular {                     // (raw & ~2) == 0 (0x1ce0a9984..0x1ce0a998c)
+//           return .init(radius: 0, style: .circular)                     // static once 0x1ce0a9144
+//       }
+//       return .init(radius: 10, style: .circular)                        // 0x4024000000000000, global 0x1e01083c0 (0x1ce0a9994)
+//   case .background:                                                     // raw 1 -> static once 0x1ce0a907c
+//       return .init(radius: UITraitCollection.current.displayCornerRadius, style: .continuous)
+//   case .header, .metadata:                                              // raw 2, 3 (0x1ce0a9894)
+//       return .init(radius: 6.5, style: .continuous)                     // 0x401a000000000000, global 0x1e01083b0
+//   case .miniPlayer:                                                     // raw 4 (0x1ce0a99ec)
+//       return .init(radius: layout == .compact ? 5 : 7, style: .continuous)
+//   }
+// DefaultArtwork (@Observable, descriptor 0x1ce23fdb8): isExpanded: Bool (+0x10)
 
 // MARK: - PrimaryArtworkView (descriptor 0x1ce23f68c; body witness 0x1ce014b50 -> 0x1ce013160)
 // init 0x1ce01023c stores, in order:
