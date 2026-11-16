@@ -2224,7 +2224,7 @@ private struct AlbumDescription: View {
                         .padding(16)
                 }
                 .frame(idealWidth: 340, maxHeight: 420)
-                .presentationCompactAdaptation(.popover)
+                .arrowPopoverStyle(padding: 0)
             }
         }
     }
@@ -2355,6 +2355,7 @@ private struct QualityPopover: View {
         // applied after `.popover` there); this popover is white text.
         .foregroundStyle(.white)
         .tracking(0)
+        .arrowPopoverStyle(padding: 0)
     }
 }
 

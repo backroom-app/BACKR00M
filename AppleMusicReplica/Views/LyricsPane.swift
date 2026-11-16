@@ -641,10 +641,7 @@ private struct MeaningPopover: View {
                 .foregroundStyle(ModSettings.storedAccent())
             }
         }
-        .padding(16)
-        .frame(width: 300)
-        .fixedSize(horizontal: false, vertical: true)
-        .presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
+        .arrowPopoverStyle(width: 300)
     }
 }
 
@@ -690,10 +687,7 @@ private struct LyricOffsetPopoverView: View {
                 }
             }
         }
-        .padding(16)
-        .frame(width: 290)
-        .background(Color(hex: 0x1C1C1E))
-        .preferredColorScheme(.dark)
+        .arrowPopoverStyle(width: 290)
     }
 }
 
