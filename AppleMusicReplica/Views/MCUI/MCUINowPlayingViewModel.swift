@@ -63,16 +63,20 @@ enum NPVM {
     // 0x1ce23a3d8 enum MiniPlayerMetadata.ContentState
     enum MiniPlayerMetadataContentState { case empty, loading, populated }
     // 0x1ce23a244 enum MiniPlayerSubtitle.CopyField
-    enum MiniPlayerSubtitleCopyField { case primaryEyebrow, primarySubtitle }
+    enum MiniPlayerSubtitleCopyField: Hashable { case primaryEyebrow, primarySubtitle }   // Hashable per allconf (0x1cdf37604)
     // 0x1ce23a384 enum MiniPlayerTitle.CopyField.Value ; 0x1ce23a20c struct MiniPlayerTitle.CopyField{value}
     enum MiniPlayerTitleCopyFieldValue { case primaryTitle }
     struct MiniPlayerTitleCopyField { var value: MiniPlayerTitleCopyFieldValue }
     // 0x1ce23a3a0 enum MiniPlayerTitle.Value ; 0x1ce23a1f0 struct MiniPlayerTitle{value}
     enum MiniPlayerTitleValue { case text(String), copy(MiniPlayerTitleCopyFieldValue) }
     struct MiniPlayerTitle { var value: MiniPlayerTitleValue }
-    // 0x1ce23a368 MiniPlayerSubtitle.Value {text:String; customView:NowPlayingLookupID; copy:CopyField} -> needs NowPlayingLookupID (other file)
-    // 0x1ce23a34c MiniPlayerSubtitle.Value.Resolved {text:String; customView:NowPlayingLookupID} -> needs NowPlayingLookupID
-    // 0x1ce23a228 struct MiniPlayerSubtitle { value: MiniPlayerSubtitle.Value }  -> needs the above
+    // 0x1ce23a368 enum MiniPlayerSubtitle.Value {text:String; customView:NowPlayingLookupID; copy:CopyField}; Equatable 0x1cdf7b368
+    // customView payload type: field record ref resolves to MediaCoreUI.NowPlayingLookupID (descriptor _$s11MediaCoreUI18NowPlayingLookupIDVMn).
+    enum MiniPlayerSubtitleValue: Equatable { case text(String), customView(NowPlayingLookupID), copy(MiniPlayerSubtitleCopyField) }
+    // 0x1ce23a34c enum MiniPlayerSubtitle.Value.Resolved {text:String; customView:NowPlayingLookupID}; Equatable 0x1cdf7b364 (same inference)
+    enum MiniPlayerSubtitleValueResolved: Equatable { case text(String), customView(NowPlayingLookupID) }
+    // 0x1ce23a228 struct MiniPlayerSubtitle { value }; Equatable 0x1cdf7b3e8
+    struct MiniPlayerSubtitle: Equatable { var value: MiniPlayerSubtitleValue }
     // 0x1ce23a3bc EyebrowConfiguration.Value {text:String; lookup:NowPlayingLookupID; none; empty}; 0x1ce23a1d4 struct EyebrowConfiguration{value} -> needs NowPlayingLookupID
     // 0x1ce23ea6c HostedContent.Transition struct {from: NowPlayingHostedContentID?; to: NowPlayingHostedContentID?} -> needs NowPlayingHostedContentID
     // 0x1ce23f9e8 TrackSections.RelativePlayheadPosition
@@ -549,10 +553,45 @@ extension MCUI.NPVM {
         // 0x1ce1309ec = isLive setter: if old != new { withMutation(keyPath: \.isLive) { _isLive = new } } else { _isLive = new } (the @Observable macro's own code)
     }
     #endif
-    // UNREAD 0x1cded00f8 MiniPlayerMetadata. Init (inline in top-level init 0x1cdec8688..0x1cdec86e4, size 0x48) read so far:
-    //   +0x10 contentState=0 (.empty); +0x18 title = copy of global 0x1e7926888 (notPlayingTitle); +0x28..+0x38 subtitle = nil (tag byte +0x38=0xfe);
-    //   +0x39 interaction = 2 (.none); +0x3a canMarquee = true; +0x40 copyFields = [:] (0x1cdef0260). Not yet coded: needs MiniPlayerSubtitle.Value.Resolved
-    //   (customView NowPlayingLookupID) declared first, then the class + its methods.
+    // 0x1ce23a260 class MiniPlayerMetadata (ObservableObject; 0x1cded00f8 is only its ObjC metaclass accessor, no other methods found in the image).
+    // Init inline in top-level init 0x1cdec8688..0x1cdec86e4, size 0x48:
+    final class MiniPlayerMetadata: ObservableObject {
+        @MCUI.PublishedOnChange var contentState: MiniPlayerMetadataContentState = .empty           // +0x10 = 0
+        @MCUI.PublishedOnChange var title: String = MCUI.NPVM.notPlayingTitle                       // +0x18 copy of global 0x1e7926888
+        @MCUI.PublishedOnChange var subtitle: MiniPlayerSubtitleValueResolved? = nil                // +0x28..+0x38 (tag byte +0x38 = 0xfe)
+        @MCUI.PublishedOnChange var interaction: MetadataInteraction = MetadataInteraction(value: .none)   // +0x39 = 2
+        @MCUI.PublishedOnChange var canMarquee: Bool = true                                         // +0x3a = 1
+        var copyFields: [MiniPlayerSubtitleCopyField: String?] = [:]                                // +0x40 (0x1cdef0260 empty dict)
+    }
+    // 0x1ce249a20 enum MiniPlayerContentPosition (case order from field record); Hashable/Equatable per allconf
+    enum MiniPlayerContentPosition: Hashable { case above, `default`, below }
+    // 0x1ce249a44 struct NoticeSession {id; lookupID; duration} (anonymous parent 0x1ce249a3c = file-private in Apple's file).
+    // Field types resolved from the field record: Foundation.UUID, MediaCoreUI.NowPlayingLookupID, Swift.Duration.
+    struct NoticeSession: CustomStringConvertible {
+        var id: UUID
+        var lookupID: MCUI.NowPlayingLookupID
+        var duration: Duration
+        // 0x1ce155b14: "[" + id + ", lookupID: " + lookupID + ", duration: " + duration + "]"
+        var description: String {
+            var s = "["
+            s += id.description
+            s += ", lookupID: "
+            print(lookupID, terminator: "", to: &s)
+            s += ", duration: "
+            s += duration.description
+            s += "]"
+            return s
+        }
+    }
+    // 0x1ce2499d0 class MiniPlayerNotice, @Observable. init inline 0x1cdec8774..0x1cdec87e0.
+    @Observable final class MiniPlayerNotice {
+        var noticeSession: NoticeSession? = nil                                  // 0x578 (nil via storeEnumTagSinglePayload)
+        var miniPlayerContentPosition: MiniPlayerContentPosition = .default      // 0x628 = 1 (w24 = 1)
+        var hideTask: Task<Void, Never>? = nil                                    // 0x568 = 0 (field "_hideTask" = observation-tracked: ScTyyt<Never>GSg = Task<Void, Never>? resolvedGSg; failure type unresolved, Never INFERRED)
+        // UNREAD 0x1ce156378 show(lookupID, duration, animated) (logs "Showing mini player notice: %{public}s. animated: %{bool}d", guards duration > .zero,
+        //   creates NoticeSession(id: UUID(), ...), cancels hideTask); other methods UNREAD (0x1ce1560d8..0x1ce158xxx observable accessors are macro-generated).
+    }
+    // UNREAD next: WindowProperties, TrackSections, AppIntents, VolumeControl, TransportControls, HostedContent, BackgroundArtwork, top-level class.
 }
 
 // ===== Top-level MediaCoreUI types needed by TimeControl (read: field records + rawValue getters 0x1ce073424 / 0x1ce1d8f28)
