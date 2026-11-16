@@ -129,4 +129,75 @@ extension MCUI {
 //   presentationStyle: PresentationStyle               (+0x2a)
 //   @RootController<T> var controller                  (+0x30/+0x38, built by 0x1cdebdf88 -> Environment(Observable) init)
 //   @Environment(HostedContent.self) var hostedContent (+0x40/+0x48)
-// body: UNREAD (partly read: .opacity 0x1ce013824; .modifier(MiniPlayerArtworkOpacityAnimation) 0x1ce013954)
+// body (0x1ce013160), Body type 0x1ce2258f9:
+//   Color.clear                                                          // 0x1ce013688
+//     .overlay(alignment: .center) {                                     // 0x1ce0136f0, closure 0x1ce0166b4 -> 0x1ce01399c
+//         if let lookup = (artworkTreatment as? any NowPlayingLookupArtworkTreatment)?.primaryArtwork {
+//                                                                        // 0x1cdeed468: VWT copy, cast 0x1cdeed538,
+//                                                                        // witness[1]; nil tag 0xff (0x1ce013e6c)
+//             <view built from lookup + controller: 0x1cded78c8 (controller env), treatment witness +0x30,
+//              0x1cdeebf70>                                              // UNREAD
+//               .aspectRatio(primaryArtworkAspectRatio(artworkTreatment), contentMode: .fit)  // 0x1ce013f7c, w2 = 0
+//               .modifier(ArtworkStyleModifier())                        // helper 0x1cdec13f8
+//               .onTapGesture(count: 1) {                                // 0x1ce01408c, action 0x1ce016714 -> 0x1ce01420c
+//                   guard layout != .regularExtended else { return }      // self+0x28 == 3 -> return (0x1ce0142ac)
+//                   if hostedContent.displayedContent != nil {            // keypath 0x1ce1fd758, +0x48 bridge word (0x1ce014344)
+//                       logger.log("Dismissing selected content because artwork was tapped")  // default level (0x1ce0143dc)
+//                       hostedContent.<setSelectedContent 0x1cdff8f38>(nil, reason: .layoutDependent)  // x1 = 0, w2 = 1 (0x1ce01446c)
+//                   }
+//               }
+//               .modifier(AutomationModifier(identifier: "artwork", attributes: []))  // 0x1cdee9428; "artwork" = small
+//                                                                        //   string 0x006b726f77747261 (0x1ce0140e0)
+//               .modifier(ArtworkCornerModifier(isVideo: false))         // 0x1cdee9044, w0 = 0 (0x1ce014168)
+//         }                                                              // else nil (0x1ce0141a0)
+//     }
+//     .opacity(miniPlayerStillArtwork(artworkTreatment) == nil ? 1 : (playerStyle == .mini ? 0 : 1))  // 0x1ce013708..0x1ce013824
+//     .overlay(alignment: .center) {                                     // 0x1ce0138e0, closure 0x1ce0166c0 -> 0x1ce0144b0
+//         if let still = miniPlayerStillArtwork(artworkTreatment) {      // 0x1ce014814, nil tag 0xff (0x1ce01481c)
+//             <view for `still` from controller (same path as closure A)> // 0x1cded78c8, 0x1cdeebf70  UNREAD
+//               .aspectRatio(miniPlayerStillAspectRatio(artworkTreatment), contentMode: .fit)  // 0x1ce014984, w2 = 0
+//               .modifier(ArtworkStyleModifier())                        // 0x1cdec13f8
+//               .opacity(playerStyle == .mini ? 1 : 0)                   // self+0x29 (0x1ce014a14..0x1ce014a24)
+//               .modifier(ArtworkCornerModifier(isVideo: false))         // 0x1cdee9044, w0 = 0 (0x1ce014aac)
+//         }                                                              // else nil (0x1ce014ae0)
+//     }
+//     .modifier(MiniPlayerArtworkOpacityAnimation(playerStyle: playerStyle,    // 0x1ce011770 (x0 = self+0x29)
+//                                                 presentationStyle: presentationStyle))  // self+0x2a (0x1ce013904)
+//
+// primaryArtworkAspectRatio (0x1cdee96e0):
+//   guard let s = <treatment witness +0x10 value> as? NowPlayingStandardArtworkTreatment  // cast 0x1cdee97a4
+//   else { return nil }
+//   return max(min(s.primaryArtworkIdealAspectRatio, 1.7777777777777777), 0.5625)       // const 0x1ce1f68b0; fcsel gt / ls
+//
+// miniPlayerStillArtwork (0x1ce012d8c) -> NowPlayingLookupID?:
+//   if let v = t as? NowPlayingMPCVideoOutputArtworkTreatment, v.videoOffTreatment == nil {   // 0x1ce012e54, 0x1cdfcc72c
+//       return (t as? any NowPlayingLookupArtworkTreatment)?.miniPlayerArtwork               // 0x1cdec2b70 (witness[2])
+//   }
+//   guard let mini = (t as? any NowPlayingLookupArtworkTreatment)?.miniPlayerArtwork else { return nil }  // 0x1ce012ef0
+//   return mini != (t as? any NowPlayingLookupArtworkTreatment)?.primaryArtwork ? mini : nil  // 0x1ce012f20.., 0x1ce013104
+//
+// miniPlayerStillAspectRatio (0x1cdede3d8) -> CGFloat?:
+//   guard let s = t as? NowPlayingStandardArtworkTreatment else { return nil }               // cast 0x1cdede4a0
+//   return s.primaryArtwork == s.miniPlayerArtwork ? primaryArtworkAspectRatio(t) : nil      // 0x1cdede4d0.., 0x1cdede6b0
+//
+// NowPlayingMPCVideoOutputArtworkTreatment (descriptor 0x1ce23ced8) fields: videoSource: VideoSource,
+//   primaryArtwork, miniPlayerArtwork, metadataArtwork: NowPlayingLookupID?,
+//   videoOffTreatment: VideoOffArtworkTreatment?, placements: Set<Placement>
+//   (MiniPlayerArtworkOpacityAnimation's "flag" 0x1cdfcc72c = videoOffTreatment == nil)
+//
+// protocol NowPlayingLookupArtworkTreatment (descriptor 0x1ce23ce70), witness order read from
+// NowPlayingStandardArtworkTreatment's table 0x1ee6a37d8:
+//   [1] primaryArtwork: NowPlayingLookupID?     (Standard: returns +0x00, 0x1cdeedaf0)
+//   [2] miniPlayerArtwork: NowPlayingLookupID?  (Standard: returns +0x18, 0x1cdee9320)
+//   [3] metadataArtwork: NowPlayingLookupID?    (Standard: returns +0x30, 0x1cdfcc194)
+//   (requirement names are not stored in the binary; named after the Standard fields they return)
+// struct NowPlayingStandardArtworkTreatment { primaryArtwork, miniPlayerArtwork, metadataArtwork: NowPlayingLookupID?
+//   (16 bytes + tag each); primaryArtworkIdealAspectRatio: CGFloat (+0x48) }
+//   static func standard(primaryArtwork:miniPlayerArtwork:metadataArtwork:) sets the ratio to 1.0 (0x1cdfcc1f0)
+// NowPlayingLookupID: a key into the HOST's view registry (ViewProvider / NowPlayingViewProviderProxy.register,
+//   exports 0x1cdeb03b8 / 0x1cdeb05a8): the art image itself is a view supplied by the app, not MediaCoreUI.
+//
+// ArtworkStyleModifier (descriptor 0x1ce2439e8) fields: @Environment(\.activeArtworkPlacement),
+//   @Environment(\.deviceMetrics), @Environment(Presentation.self), @Environment(MiniPlayerAppearance.self),
+//   @Environment(\.pixelLength), @Environment(Artwork.DefaultArtwork.self)   body: UNREAD
+// AutomationModifier (descriptor 0x1ce24a858): identifier: String, attributes: [String], @Environment placement  body: UNREAD
