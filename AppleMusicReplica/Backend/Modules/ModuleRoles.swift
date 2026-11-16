@@ -4,51 +4,43 @@ import Foundation
 /// capabilities it exports (one module can feed several), and the user turns
 /// each role on or off per module and orders modules inside a role.
 enum ModuleRole: String, CaseIterable, Identifiable {
-    case lyrics, search, trackers, streaming, metadata, albumArt
+    case catalog, streaming, lyrics, trackers
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .lyrics: "Lyrics"
-        case .search: "Search"
-        case .trackers: "Trackers"
+        case .catalog: "Search & metadata"
         case .streaming: "Streaming sources"
-        case .metadata: "Metadata"
-        case .albumArt: "Album art"
+        case .lyrics: "Lyrics"
+        case .trackers: "Trackers"
         }
     }
 
     var icon: String {
         switch self {
-        case .lyrics: "text.quote"
-        case .search: "magnifyingglass"
-        case .trackers: "list.bullet.rectangle"
+        case .catalog: "magnifyingglass"
         case .streaming: "dot.radiowaves.left.and.right"
-        case .metadata: "info.circle"
-        case .albumArt: "photo.on.rectangle"
+        case .lyrics: "text.quote"
+        case .trackers: "list.bullet.rectangle"
         }
     }
 
     var blurb: String {
         switch self {
-        case .lyrics: "Synced lyrics and lyric meanings. First module with an answer wins."
-        case .search: "Catalog search and suggestions."
-        case .trackers: "Artist lists and link resolving for leaked and unreleased music."
-        case .streaming: "Where songs are found and played from. Results appear in this order."
-        case .metadata: "Album and artist facts, bios, and playlists."
-        case .albumArt: "Animated covers."
+        case .catalog: "The Search tab's engine, plus album and artist info and album art."
+        case .streaming: "Plays the songs you find in Search."
+        case .lyrics: "Synced lyrics and lyric meanings."
+        case .trackers: "Powers everything on the Home tab."
         }
     }
 
     /// Exported-method capabilities (ModuleInfo.capabilities) that put a module in this role.
     var capabilities: Set<String> {
         switch self {
-        case .lyrics: ["lyrics"]
-        case .search: ["web"]
-        case .trackers: ["tracker"]
+        case .catalog: ["web", "album", "artist", "playlist", "artistBio", "animatedArtwork"]
         case .streaming: ["search"]
-        case .metadata: ["album", "artist", "playlist", "artistBio", "web"]
-        case .albumArt: ["animatedArtwork"]
+        case .lyrics: ["lyrics"]
+        case .trackers: ["tracker"]
         }
     }
 }
@@ -90,6 +82,9 @@ enum ModuleRoles {
     static func active(_ role: ModuleRole, in installed: [ModuleInfo]) -> [ModuleInfo] {
         eligible(role, in: installed).filter { isOn($0.moduleID, role) }
     }
+
+    /// True once the user has ranked this role at least once.
+    static func hasOrder(_ role: ModuleRole) -> Bool { !(map(orderKey)[role.rawValue] ?? []).isEmpty }
 
     static func setOrder(_ ids: [String], role: ModuleRole) {
         var all = map(orderKey)

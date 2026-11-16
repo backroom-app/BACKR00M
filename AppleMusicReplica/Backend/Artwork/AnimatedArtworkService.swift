@@ -250,7 +250,7 @@ final class AnimatedArtworkService {
         registry.warmUp()
         if registry.installed.contains(where: { $0.hasCapability("animatedArtwork") }) {
             // Added but switched off in Settings > Modules: respect it, never re-install.
-            return ModuleRoles.active(.albumArt, in: registry.installed).first
+            return ModuleRoles.active(.catalog, in: registry.installed).first { $0.hasCapability("animatedArtwork") }
         }
         guard let entry = ModuleRegistry.catalog.first(where: { $0.kind == "Artwork" }) else {
             return nil

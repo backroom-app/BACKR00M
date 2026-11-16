@@ -1,105 +1,121 @@
 import SwiftUI
 import TipKit
 
-/// Module manager sheet (opened from the Search toolbar): installed modules,
-/// the built-in open-source catalog, and paste-a-URL installs.
+/// The Modules screen as a sheet (Search tab). Same screen as Settings > Modules.
 struct ModulesView: View {
     @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ModulesScreen()
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
+                    }
+                }
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
+/// The one Modules screen. One section per job (Search & metadata, Streaming
+/// sources, Lyrics, Trackers). Inside a section the modules are ranked: the top
+/// one is asked first, and a module that can't do the job never appears there.
+/// Library modules not added yet are listed under the jobs they do.
+struct ModulesScreen: View {
     @ObservedObject private var registry = ModuleRegistry.shared
     @State private var customURL = ""
     @State private var installingURL: URL?
     @State private var message: String?
+    @State private var detail: ModuleInfo?
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section("Installed") {
-                    if registry.installed.isEmpty {
-                        Text("No modules installed. Pick one from the library below or add a module URL.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(registry.installed) { module in
-                            NavigationLink { ModuleSettingsView(module: module) } label: { moduleRow(module) }
-                                .popoverTip(module.id == registry.installed.first?.id ? ModuleSwipeTip() : nil, arrowEdge: .top)
-                                .swipeActions {
-                                    Button(role: .destructive) {
-                                        ModuleSwipeTip().invalidate(reason: .actionPerformed)
-                                        registry.uninstall(moduleID: module.moduleID)
-                                    } label: {
-                                        Label("Remove", systemImage: "trash")
-                                    }
-                                }
-                        }
-                    }
+        List {
+            ForEach(ModuleRole.allCases) { role in
+                let added = ModuleRoles.eligible(role, in: registry.installed)
+                let more = ModuleRegistry.catalog.filter { entry in
+                    entry.roles.contains(role) && !registry.installed.contains { $0.sourceURL == entry.url }
                 }
-
-                // The library, by job. A module that does several jobs is listed under each.
-                ForEach(ModuleRole.allCases) { role in
-                    let entries = ModuleRegistry.catalog.filter { $0.roles.contains(role) }
-                    if !entries.isEmpty {
-                        Section {
-                            ForEach(entries) { entry in catalogRow(entry, in: role) }
-                        } header: {
-                            Label(role.title, systemImage: role.icon)
-                        } footer: {
-                            Text(role.blurb)
-                        }
-                    }
-                }
-                if ModuleRegistry.catalog.isEmpty {
-                    Section("Module Library") {
-                        Text("No modules are listed. Add one by URL below.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-
                 Section {
-                    TextField("https://…/module.js", text: $customURL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .submitLabel(.go)
-                        .onSubmit { addCustom() }
-                    Button("Add Module") { addCustom() }
-                    .disabled(customURL.trimmingCharacters(in: .whitespaces).isEmpty
-                        || registry.isBusy)
+                    if added.isEmpty && more.isEmpty {
+                        Text("No module does this yet. Add one by URL below.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(Array(added.enumerated()), id: \.element.moduleID) { index, module in
+                        moduleRow(module, role: role, rank: index + 1)
+                    }
+                    .onMove { from, to in
+                        var ids = added.map(\.moduleID)
+                        ids.move(fromOffsets: from, toOffset: to)
+                        ModuleRoles.setOrder(ids, role: role)
+                        registry.rolesChanged()
+                    }
+                    ForEach(more) { entry in
+                        libraryRow(entry, role: role).moveDisabled(true)
+                    }
                 } header: {
-                    Text("Add by URL")
+                    Label(role.title, systemImage: role.icon)
                 } footer: {
-                    if let message { Text(message) }
+                    Text(role.blurb + (added.count > 1 ? " Drag to rank: the top one is asked first." : ""))
                 }
             }
-            .navigationTitle("Modules")
-            .navigationBarTitleDisplayMode(.inline)
-            .usesToolbarBackgroundSetting()
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+
+            Section {
+                TextField("https://…/module.js", text: $customURL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.go)
+                    .onSubmit { addCustom() }
+                    .moveDisabled(true)
+                Button("Add Module") { addCustom() }
+                    .disabled(customURL.trimmingCharacters(in: .whitespaces).isEmpty || registry.isBusy)
+                    .moveDisabled(true)
+            } header: {
+                Text("Add by URL")
+            } footer: {
+                if let message { Text(message) }
+            }
+        }
+        // Drag handles stay visible: ranking is the point of this screen.
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle("Modules")
+        .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
+        .navigationDestination(item: $detail) { ModuleSettingsView(module: $0) }
+        .onAppear { registry.warmUp() }
+    }
+
+    private func moduleRow(_ module: ModuleInfo, role: ModuleRole, rank: Int) -> some View {
+        HStack(spacing: 10) {
+            Text("\(rank)")
+                .font(.system(size: 15, weight: .bold).monospacedDigit())
+                .foregroundStyle(rank == 1 ? ModSettings.storedAccent() : .secondary)
+                .frame(width: 18)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(module.name)
+                let others = module.roles.filter { $0 != role }
+                if !others.isEmpty {
+                    Text("Also: " + others.map(\.title).joined(separator: ", "))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
-            .onAppear { registry.warmUp() }
+            Spacer(minLength: 8)
+            Button { detail = module } label: { Image(systemName: "info.circle") }
+                .buttonStyle(.borderless)
+            Toggle("", isOn: Binding(
+                get: { ModuleRoles.isOn(module.moduleID, role) },
+                set: { on in
+                    ModuleRoles.setOn(on, moduleID: module.moduleID, role: role)
+                    registry.rolesChanged()
+                }))
+                .labelsHidden()
+                .tint(.green)
         }
-        .preferredColorScheme(.dark)
     }
 
-    private func moduleRow(_ module: ModuleInfo) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(module.name)
-            Text(moduleSummary(module))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
-    }
-
-    /// The jobs this module does, as one plain secondary line.
-    private func moduleSummary(_ module: ModuleInfo) -> String {
-        let jobs = module.roles.map(\.title)
-        return jobs.isEmpty ? "No jobs found" : jobs.joined(separator: ", ")
-    }
-
-    private func catalogRow(_ entry: ModuleRegistry.CatalogEntry, in role: ModuleRole) -> some View {
+    private func libraryRow(_ entry: ModuleRegistry.CatalogEntry, role: ModuleRole) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)
@@ -115,11 +131,7 @@ struct ModulesView: View {
                     .lineLimit(2)
             }
             Spacer(minLength: 8)
-            if registry.installed.contains(where: { $0.sourceURL == entry.url }) {
-                Text("Installed")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            } else if installingURL == entry.url {
+            if installingURL == entry.url {
                 ProgressView()
             } else {
                 Button("Get") { install(entry.url) }
@@ -163,6 +175,13 @@ struct ModulesView: View {
     }
 }
 
+extension ModuleInfo {
+    /// Every job this module can do.
+    var roles: [ModuleRole] {
+        ModuleRole.allCases.filter { !$0.capabilities.isDisjoint(with: Set(capabilities)) }
+    }
+}
+
 
 /// A module's declared settings, rendered by type and handed back to the
 /// module on every call as `context.settings.<key>.value`.
@@ -193,6 +212,13 @@ private struct ModuleSettingsView: View {
                         Link("View source on \(web.host ?? "the web")", destination: web)
                             .tint(ModSettings.themeRed)
                     }
+                }
+            }
+
+            Section {
+                Button("Remove module", role: .destructive) {
+                    ModuleRegistry.shared.uninstall(moduleID: module.moduleID)
+                    dismiss()
                 }
             }
 

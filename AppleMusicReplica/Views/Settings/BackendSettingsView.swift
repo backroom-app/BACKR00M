@@ -286,7 +286,7 @@ struct BackendSettingsView: View {
             }
             .buttonStyle(.plain)
             NavigationLink {
-                ModuleRolesView()
+                ModulesScreen()
             } label: {
                 settingsLabel("Modules", icon: "puzzlepiece.extension")
             }
