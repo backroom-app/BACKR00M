@@ -12,6 +12,90 @@ One SwiftUI view draws BOTH the mini player and the full player. It switches lay
 style flip animated on UIKit's sheet spring while UIKit grows the sheet's frame from the
 mini player's frame. Nothing is snapshotted or flown between two screens.
 
+## Ledger: what is proven, what is inferred, what is unknown (Nov 16 2026)
+
+PROVEN = read instruction by instruction from the iOS 27.0.1 binary (address given in the
+rounds below), or measured on the phone. INFERRED = my reading of how proven pieces combine,
+or standard SwiftUI/UIKit behaviour I have not traced inside Apple's code. UNKNOWN = not read.
+The rounds below are a log; where they disagree with this ledger, the ledger wins.
+
+### 1. Clock and sequence
+- PROVEN: sheet spring = dampingRatio 1.0, response 0.3441 s (code + runtime log). The UIKit
+  frame animation and the `playerStyle` flip (withTransaction spring with the SAME
+  response/damping) run on it. UIKit adds nothing alongside (empty method).
+- PROVEN: open order: expand flags -> present -> Apple's non-interactive block is added BEFORE
+  super -> block moves the one hosting controller into the sheet without animation, then flips
+  `playerStyle = .fullScreen` in the spring transaction. Phase values at every site (round 3).
+- PROVEN: the art's opacity is NOT on the spring: easeInOut(0.43 r = 0.148 s), delayed
+  0.196 s on close only (round 4).
+- UNKNOWN: the curves for the mini layer and the full-screen controls (titles, buttons,
+  scrubber) when they swap. They are `_ConditionalContent` / `.transition(...)` /
+  `.opacity` reads not yet decoded. Our current fades for these are guesses.
+
+### 2. Art flight (open and close)
+- PROVEN: the art is drawn by `ArtworkView` with
+  `matchedGeometryEffect(id:, properties: .frame, isSource: false)`. The slots are
+  `ArtworkPlaceholder` = Color.clear with `isSource: true`. There are slots in the mini
+  player (LeadingView) and in the full layout (ArtworkContainerView).
+- PROVEN: the same SwiftUI tree is in the accessory before the open and inside the sheet
+  during it (the hosting controller is moved, not copied). There is no snapshot and no
+  separate flight view.
+- PROVEN: on iPhone with the mini player installed, `ArtworkView` is at opacity 0 in `.mini`
+  and 1 in `.fullScreen`. It fades in over the first 0.148 s of the open and out over the last
+  0.148 s of the close (0.196 -> 0.344 s).
+- INFERRED: what moves the art. When `playerStyle` flips, the active slot changes from the
+  mini slot to the full slot, and SwiftUI animates the follower's frame between them on the
+  spring transaction. Meanwhile UIKit animates the sheet (which contains the whole tree) from
+  the mini player's frame to full screen on the same spring. The art's path on screen is
+  therefore (sheet frame) + (slot frame inside the sheet), both on one curve. This is
+  standard matchedGeometry behaviour; I have not traced which slot is present in which
+  style (the `_ConditionalContent`).
+- INFERRED: what the user sees at the ends is a crossfade. During the open the flying art
+  fades in over the mini player's own art; during the close it fades out near the end over
+  the mini art. This is why Apple's art never "disappears": something is always drawn.
+- UNKNOWN: what draws the mini player's art for static (non-video) artwork while
+  `ArtworkView` is at 0. The candidates are the unread opacity sites 0x1ce0101e4 (fn
+  0x1ce00fdec) and 0x1ce0120a0 (fn 0x1ce011dd0). Also unknown: the `ArtworkContainerView`
+  Layout math (how big the full slot is and how `scale` is applied) and the art's corner
+  radius during the flight (ArtworkCornerModifier).
+- OURS vs APPLE: our follower (`nativeArtFollower`) never fades and is also the mini bar's
+  art (`NativeMiniPlayer(artwork: nil)`). If our follower is hidden or mispositioned at the
+  start or end, nothing is under it. That fits the owner's report "art briefly disappears at
+  start of open / end of close". Not verified on device.
+
+### 3. One glass shape throughout
+- PROVEN: at expand the sheet's own large and non-large backgrounds are set clear. A
+  companion UIView at index 0 of the presented view carries
+  `_Glass(.adaptive(style:), smoothness: 6).flexible(true)`. When the interaction changes
+  (swipe) and when the collapse begins, the sheet's own background becomes
+  `_UIViewGlass(variant 0, smoothness 6)`, flexible, adaptive.
+- PROVEN: the corner radius for presentation and dismissal = 0.5 x the mini player
+  container's height (a capsule). `sourceFrame` = the mini player's frame in window space.
+- PROVEN: the accessory's own glass (`MiniPlayerContainer._background`) is stashed and set to
+  nil from the sheet animator block, and restored only after the collapse ends (0x1ce1c2c38).
+- INFERRED: "one glass shape". At the first frame the sheet sits exactly at the mini
+  player's frame with a capsule radius, and the accessory's glass is removed in the same
+  block, so exactly one glass exists and it grows. On close it shrinks back, and the
+  accessory glass returns only once the sheet is gone. I believe the companion view resizes
+  with the sheet. `.flexible(true)` is a glass property and not proof of layout; its
+  autoresizing/constraints are unread.
+- UNKNOWN: how UIKit interpolates the corner radius from the capsule to the sheet/device
+  radius (`_cornerRadiusForPresentationAndDismissal` inside UIKitCore is unread). Also
+  unknown: whether `sourceFrame` equals the accessory GLASS frame exactly (the container may
+  inset it), and the exact frame on which the glass is handed back at the end of the close.
+
+### 4. Other proven pieces
+Backdrop pausing (round 2), mini player gestures and symbol sizes, the dismiss grabber
+(Material.thin, tap dismisses), the enum cases and `Presentation` fields (round 4), and that
+the 0.4 s spring is the scrubber, not the flight.
+
+### Next to reverse, in order
+1. The static mini art (the two opacity sites above): needed before copying Apple's fade.
+2. `_ConditionalContent` in NowPlayingView body 0x1cdec7cd0: which slot and layer exists in
+   each style, and the mini/full content transitions.
+3. UIKitCore corner-radius interpolation and the companion glass view's layout.
+4. `ArtworkContainerView` Layout (body 0x1ce025460) and ArtworkCornerModifier.
+
 ## Presentation (expand, 0x1ce1b61e8, logs "NowPlayingViewController expanding")
 
 1. `dismissMenu`
@@ -61,8 +145,7 @@ phone at runtime (AMR_SHEETSPIKE log). highSpeed: YES = 0.8 / same response.
 (`transitionCoordinator.notifyWhenInteractionChanges` + `animateAlongsideTransition`; a
 cancelled swipe stops the animator and starts a new `UIViewPropertyAnimator`), collapse
 ("triggering collapse", waits on a Combine signal then `dismissViewControllerAnimated`),
-"collapse began" / "collapse ended". Which case each site writes is inferred from the
-function, not yet read from the closure bodies.
+"collapse began" / "collapse ended". Which case each site writes: proven in round 3.
 
 ## Not part of the flight
 
@@ -127,7 +210,7 @@ Mini and full layers coexist during the flight; which fades how is decided by ob
 - When `FullScreenContentView` / `MiniPlayerView` are shown or hidden (the `_ConditionalContent`).
 - `ArtworkContainerView.Layout` math (opacity curve: round 4). What the mini player shows as its art.
 - Exact case written at each `transitionPhase` site.
-- What `metrics addAlongsideAnimations:forSheetTransition:context:` adds (UIKit).
+- (alongside animations: empty, round 3.) See the ledger at the top for the current list.
 
 ## Verified sequence (read in order from the code, Nov 11 2026)
 
@@ -157,8 +240,7 @@ Matched geometry sources/followers (verified): `ArtworkPlaceholder` = Color.clea
 `_MatchedGeometryEffect(id: geometryID, properties: .frame, anchor: .center, isSource: true)`
 (0x1ce014b54); ArtworkView / VideoArtworkView follow with isSource: false.
 
-Still inferred: the exact `transitionPhase` case written at each site; that zIndex 200 is the
-mini player (by content); the mini/full fade curves (not decoded).
+Still inferred: that zIndex 200 is the mini player (by content). Phase cases: proven in round 3. Art fade: round 4. Mini/full content fades: not decoded.
 
 ## Round 2 (Nov 11 2026): surface, timing, backdrop, mini player
 
@@ -170,9 +252,8 @@ clear + companion UIView at index 0 of the presented view with
 `_UIViewGlass(variant: 0, smoothness: 6)`, flexible, adaptiveStyle. Other -> removed.
 
 Timing: every animation in the flight is the sheet spring. UIKit frame; playerStyle flip
-(withTransaction); `MiniPlayerArtworkOpacityAnimation` (0x1ce014dfc -> 0x1ce014be0) also reads
-`transitionSpringParametersHighSpeed:NO` and animates the art's opacity on it (keyed to the
-artwork treatment). No separate durations found.
+(withTransaction); `MiniPlayerArtworkOpacityAnimation` (0x1ce014dfc -> 0x1ce014be0) reads the spring only to derive
+an easeInOut duration and delay (round 4 corrects this line: the art fade is NOT the spring).
 
 Backdrop (`BackdropConditionObserver`, 0x1cdeb648c): paused (not removed) when
 playerStyle != .fullScreen ("player not expanded"), or transitionPhase is expanding(0) /
