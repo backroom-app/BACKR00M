@@ -169,9 +169,51 @@ extension MCUI {
 //     .environment(\.artworkCornerStyle, cornerStyle)                    // LazyState.wrappedValue 0x1cdebd144
 //     .onAppear { cornerStyle = cornerStyle(for: activeArtworkPlacement, layout: layout) }   // action -> 0x1ce0a9b10
 //     .onChange(of: layout, initial: true) { <same 0x1ce0a9b10> }        // 0x1cdebd2d0, w1 = 1  (closure 0x1ce0ae268)
-//     .onChange(of: lifecycle.transitionPhase, initial: false) { <0x1ce0a9c40> }   // 0x1cdebd454   UNREAD body
-//     .onChange(of: activeArtworkPlacement, initial: false) { old, new in <0x1ce0a9fec> }  // 0x1cdebd534  UNREAD body
-//     .onChange(of: defaultArtwork.isExpanded, initial: false) { <0x1ce0aa650 / 0x1ce0aa894> }  // 0x1cdebd68c  UNREAD body
+//     .onChange(of: lifecycle.transitionPhase, initial: false) {          // 0x1cdebd454 -> 0x1ce0a9c40
+//         if activeArtworkPlacement == .background,                       // == 1 (0x1ce0a9e48)
+//            (1...3).contains(lifecycle.transitionPhase.rawValue) {       // phase - 1 < 3 (0x1ce0a9ed0)
+//             cornerStyle = .init(radius: 0, style: .circular)            // static 0x1e6378598 (once 0x1ce0a9144)
+//         }
+//     }
+//     .onChange(of: activeArtworkPlacement, initial: false) { old, new in // 0x1cdebd534 -> 0x1ce0a9fec
+//         let deferred: Bool
+//         if old == .miniPlayer || new == .miniPlayer {                   // raw 4 (0x1ce0aa1f4, 0x1ce0aa2e4, 0x1ce0aa2f0)
+//             deferred = (layout == .compact || layout == .compactLandscape || layout == nil)  // mask 0x13 (0x1ce0aa230)
+//                        && presentation.isMiniPlayerInstalled           // +0x11 (0x1ce0aa2cc)
+//         } else {
+//             deferred = old == .background || new == .background         // (0x1ce0aa2dc, 0x1ce0aa2f8)
+//         }
+//         if deferred {
+//             cornerStyle = cornerStyle(for: old, layout: layout)          // 0x1ce0aa32c
+//             DispatchQueue.main.async {                                   // qos .unspecified, flags [] (0x1ce0aa54c)
+//                 animateCornerStyle(to: new)                              // block 0x1ce0addf8 -> 0x1ce0aaae8
+//             }
+//         } else {
+//             cornerStyle = cornerStyle(for: new, layout: layout)          // 0x1ce0aa5c8
+//         }
+//     }
+//     .onChange(of: defaultArtwork.isExpanded, initial: false) {          // 0x1cdebd68c -> 0x1ce0aa650
+//         guard isVideo, activeArtworkPlacement == .default,              // self+0 (0x1ce0aa6ec); env (0x1ce0aa80c)
+//               layout == .compact || layout == .regular else { return }  // 0 or 2; nil(4) returns (0x1ce0aa824..)
+//         withAnimation(.default) {                                       // 0x1ce0aa83c, 0x1ce0aa86c; body 0x1ce0aa894
+//             cornerStyle = defaultArtwork.isExpanded
+//                 ? .init(radius: 0, style: .circular)                    // static 0x1e6378598
+//                 : .init(radius: 10, style: .circular)                   // 0x4024000000000000, global 0x1e01083c0
+//         }
+//     }
+//
+// animateCornerStyle(to placement:) (0x1ce0aaae8):
+//   let p = defaultSheetMetrics.transitionSpringParameters(highSpeed: false)
+//   var t = Transaction(animation: .spring(response: p.response * 0.8,     // const 0.8 at 0x1ce1eb5c8
+//                                          dampingFraction: p.dampingRatio, blendDuration: 0))
+//   t.animationFrameInterval = Double(Float(1.0 / 120.0) / UIAnimationDragCoefficient())  // 0x3c088889 / drag, once 0x1cdfb49a8
+//   t.animationReasons = 2                                               // 0x1ce0aadc4
+//   t.addAnimationCompletion(criteria: .logicallyComplete) {             // 0x1ce0aae14, closure 0x1ce0adfd8 -> 0x1ce0ab000
+//       if placement == .background, (1...3).contains(lifecycle.transitionPhase.rawValue) {
+//           cornerStyle = .init(radius: 0, style: .circular)             // static 0x1e6378598
+//       }
+//   }
+//   withTransaction(t) { cornerStyle = cornerStyle(for: placement, layout: layout) }   // 0x1ce0aae60 -> 0x1ce0aaecc
 //
 // cornerStyle(for placement:, layout:) (0x1ce0a9860):
 //   switch placement {
