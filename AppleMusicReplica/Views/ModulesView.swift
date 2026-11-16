@@ -55,7 +55,7 @@ struct ModulesScreen: View {
                         libraryRow(entry, role: role).moveDisabled(true)
                     }
                 } header: {
-                    Label(role.title, systemImage: role.icon)
+                    Text(role.title)
                 } footer: {
                     Text(role.blurb + (added.count > 1 ? " Drag to rank: the top one is asked first." : ""))
                 }
@@ -88,22 +88,26 @@ struct ModulesScreen: View {
 
     private func moduleRow(_ module: ModuleInfo, role: ModuleRole, rank: Int) -> some View {
         HStack(spacing: 10) {
-            Text("\(rank)")
-                .font(.system(size: 15, weight: .bold).monospacedDigit())
-                .foregroundStyle(rank == 1 ? ModSettings.storedAccent() : .secondary)
-                .frame(width: 18)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(module.name)
-                let others = module.roles.filter { $0 != role }
-                if !others.isEmpty {
-                    Text("Also: " + others.map(\.title).joined(separator: ", "))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+            Button { detail = module } label: {
+                HStack(spacing: 10) {
+                    Text("\(rank)")
+                        .font(.system(size: 15, weight: .bold).monospacedDigit())
+                        .foregroundStyle(rank == 1 ? .white : .secondary)
+                        .frame(width: 18)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(module.name)
+                        let others = module.roles.filter { $0 != role }
+                        if !others.isEmpty {
+                            Text("Also: " + others.map(\.title).joined(separator: ", "))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer(minLength: 8)
                 }
+                .contentShape(Rectangle())
             }
-            Spacer(minLength: 8)
-            Button { detail = module } label: { Image(systemName: "info.circle") }
-                .buttonStyle(.borderless)
+            .buttonStyle(.plain)
             Toggle("", isOn: Binding(
                 get: { ModuleRoles.isOn(module.moduleID, role) },
                 set: { on in
@@ -123,7 +127,7 @@ struct ModulesScreen: View {
                 if !others.isEmpty {
                     Text("Also: " + others.map(\.title).joined(separator: ", "))
                         .font(.caption)
-                        .foregroundStyle(ModSettings.storedAccent())
+                        .foregroundStyle(.secondary)
                 }
                 Text(entry.description)
                     .font(.subheadline)
