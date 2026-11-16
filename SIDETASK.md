@@ -129,3 +129,11 @@ Working rules from your corrections: one commit per fix; never build (main build
 - [ ] **One TUI:** automatic main/side handoff and a Shift+Tab switch ("i want 1 tui", "i hate using the terminal"). The AI said the terminal has to do it; unresolved.
 - [ ] **Unsure what chat items "41" and "43" (marked "later", Nov 12) were.** Ask you.
 - [ ] **Subagent model rule conflicts** across chats (Sonnet only / haiku max / "i really hate haiku"). Memory says Sonnet; today you asked for Haiku to read chats.
+
+### App data system: status (Nov 16)
+- [x] Step 1 (95b13e1, not built, not wired): `Backend/Local/AppDataRegistry.swift` = the one list of tracked files + `changes()` / `snapshot()` / `revert(_:)`. Manifest + backups live in Application Support/AppData (outside Files, so deleting Files can't erase them).
+- [ ] Step 2: call `changes()` on launch; if non-empty show ONE general confirm ("Did you mean to delete your local-only streaming history?") with Keep / Revert; then `snapshot()`. Needs friendly names per file and your wording. Snapshot also after the stores save (debounced).
+- [ ] Step 3: move the UserDefaults data into Files JSON so deleting Files really deletes it: favorites, pinned albums, recent searches, album facts, lyric offsets, library row order/sort, ModSettings (-> settings.json). Spotify/Last.fm secrets and Create login stay in the Keychain, NOT in a visible file.
+- [ ] Step 4: cover art file names = album name; lyrics cache and artwork stay untracked.
+- Verified: Info.plist already sets UIFileSharingEnabled + LSSupportsOpeningDocumentsInPlace, so Documents shows in Files. No existing file hashing/watching; scanner uses mtime only.
+- Gotcha: `Play History.json` doesn't post AMRDatabaseDidChange (unverified); new file needs adding to the Xcode project if sources aren't globbed (project.yml).
