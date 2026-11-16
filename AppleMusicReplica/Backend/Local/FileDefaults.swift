@@ -8,10 +8,6 @@ import SwiftUI
 final class FileDefaults: @unchecked Sendable {
     static let shared = FileDefaults()
 
-    /// Key prefixes copied out of UserDefaults on first run (then removed there).
-    private static let migrated = ["AMRMod", "AMRAccent", "AMRHide", "AMRLyric", "AMRLibrary",
-                                   "AMRAlbumFacts", "amr.", "favorites."]
-
     private let lock = NSLock()
     private var values: [String: Any] = [:]
     private var pending: DispatchWorkItem?
@@ -21,28 +17,42 @@ final class FileDefaults: @unchecked Sendable {
         if let data = try? Data(contentsOf: url),
            let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
             values = root.mapValues(Self.decode)
-        } else {
-            let std = UserDefaults.standard
-            for (k, v) in std.dictionaryRepresentation() where Self.migrated.contains { k.hasPrefix($0) } {
-                values[k] = v
-                std.removeObject(forKey: k)
-            }
-            save()
         }
     }
 
-    // Data can't be JSON, so it travels as {"$data": base64}.
+    // Data can't be JSON, so it travels as {"$data": base64} (also nested).
     private static func decode(_ v: Any) -> Any {
-        if let d = v as? [String: Any], let s = d["$data"] as? String, let data = Data(base64Encoded: s) { return data }
+        if let d = v as? [String: Any] {
+            if d.count == 1, let s = d["$data"] as? String, let data = Data(base64Encoded: s) { return data }
+            return d.mapValues(decode)
+        }
+        if let a = v as? [Any] { return a.map(decode) }
         return v
     }
-    private static func encode(_ v: Any) -> Any { (v as? Data).map { ["$data": $0.base64EncodedString()] } ?? v }
+    private static func encode(_ v: Any) -> Any {
+        if let data = v as? Data { return ["$data": data.base64EncodedString()] }
+        if let d = v as? [String: Any] { return d.mapValues(encode) }
+        if let a = v as? [Any] { return a.map(encode) }
+        return v
+    }
 
-    private func get(_ key: String) -> Any? { lock.lock(); defer { lock.unlock() }; return values[key] }
+    /// A key this file doesn't have yet is moved over from UserDefaults once
+    /// (so an existing install keeps its data), then removed there.
+    private func get(_ key: String) -> Any? {
+        lock.lock()
+        if let v = values[key] { lock.unlock(); return v }
+        lock.unlock()
+        guard let old = UserDefaults.standard.object(forKey: key) else { return nil }
+        lock.lock(); values[key] = old; lock.unlock()
+        UserDefaults.standard.removeObject(forKey: key)
+        scheduleSave()
+        return old
+    }
 
     func object(forKey key: String) -> Any? { get(key) }
     func string(forKey key: String) -> String? { get(key) as? String }
     func stringArray(forKey key: String) -> [String]? { get(key) as? [String] }
+    func dictionary(forKey key: String) -> [String: Any]? { get(key) as? [String: Any] }
     func data(forKey key: String) -> Data? { get(key) as? Data }
     func bool(forKey key: String) -> Bool { (get(key) as? Bool) ?? false }
     func integer(forKey key: String) -> Int { (get(key) as? Int) ?? 0 }
