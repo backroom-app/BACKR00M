@@ -81,10 +81,10 @@ Things to do outside the current focus. Tick them off as they land.
 
 ### App data in the Files folder
 - [ ] **All app data lives in the app's Files folder** (not audio, not tiny settings), so deleting it there really deletes it.
-- [ ] **Backup of app data** (minus audio, cover art, lyrics).
-- [ ] **On open, detect files changed while the app was closed** and ask with a general confirmation ("Did you mean to delete your local-only streaming history?"), offering a revert.
-- [ ] **One registry of tracked files**, so new data joins the check automatically.
-- [ ] **settings.json** backing the Settings view.
+- [x] **Backup of app data** (minus audio, cover art, lyrics).
+- [x] **On open, detect files changed while the app was closed** and ask with a general confirmation ("Did you mean to delete your local-only streaming history?"), offering a revert.
+- [x] **One registry of tracked files**, so new data joins the check automatically.
+- [x] **settings.json** backing the Settings view.
 - [ ] **Cover art file names match the album name.** Today `A<album hash>_d<disc>_<content hash>.<ext>` (ArtworkStore.slotArtworkFile); becomes e.g. `Pink Tape - Disc 2 - 3f9a.jpg`. Keep a short content id (a disc can hold several covers for the per-disc picker). Existing files must be renamed through the `rebasedArtworkURL` funnel.
 
 ## Nov 16 2026 list (mined from the Nov 10-16 chats; Haiku read transcripts only, nothing verified in code)
@@ -132,8 +132,8 @@ Working rules from your corrections: one commit per fix; never build (main build
 
 ### App data system: status (Nov 16)
 - [x] Step 1 (95b13e1, not built, not wired): `Backend/Local/AppDataRegistry.swift` = the one list of tracked files + `changes()` / `snapshot()` / `revert(_:)`. Manifest + backups live in Application Support/AppData (outside Files, so deleting Files can't erase them).
-- [ ] Step 2: call `changes()` on launch; if non-empty show ONE general confirm ("Did you mean to delete your local-only streaming history?") with Keep / Revert; then `snapshot()`. Needs friendly names per file and your wording. Snapshot also after the stores save (debounced).
-- [ ] Step 3: move the UserDefaults data into Files JSON so deleting Files really deletes it: favorites, pinned albums, recent searches, album facts, lyric offsets, library row order/sort, ModSettings (-> settings.json). Spotify/Last.fm secrets and Create login stay in the Keychain, NOT in a visible file.
+- [x] Step 2 (cd1817a, wording "Are you sure?" Yes/Undo): call `changes()` on launch; if non-empty show ONE general confirm ("Did you mean to delete your local-only streaming history?") with Keep / Revert; then `snapshot()`. Needs friendly names per file and your wording. Snapshot also after the stores save (debounced).
+- [x] Step 3 (eb183c7, FileDefaults -> settings.json; not built): move the UserDefaults data into Files JSON so deleting Files really deletes it: favorites, pinned albums, recent searches, album facts, lyric offsets, library row order/sort, ModSettings (-> settings.json). Spotify/Last.fm secrets and Create login stay in the Keychain, NOT in a visible file.
 - [ ] Step 4: cover art file names = album name; lyrics cache and artwork stay untracked.
 - Verified: Info.plist already sets UIFileSharingEnabled + LSSupportsOpeningDocumentsInPlace, so Documents shows in Files. No existing file hashing/watching; scanner uses mtime only.
 - Gotcha: `Play History.json` doesn't post AMRDatabaseDidChange (unverified); new file needs adding to the Xcode project if sources aren't globbed (project.yml).
