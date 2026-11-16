@@ -546,3 +546,56 @@ extension MCUI {
     }
 }
 #endif
+
+// ===== Wave 4 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated: never compiled until finished and checked.
+#if MCUI_UNREAD
+// ---- g-accessors: 0x1ce176ca8 forwarder -> 0x1ce176b00; 0x1cded78c8 = @Environment accessor via key helper 0x1cded78b0
+// Literal port notes from MediaCoreUI disassembly. Not compiled. Callee bodies not read are marked UNREAD.
+
+// 0x1ce176ca8
+// 1ce176ca8  ldr x9, [x20]                    // x9 = *(x20)            (context/self value)
+// 1ce176cac  ldp x2, x3, [x0, #0x10]          // x2,x3 = two words at x0+0x10
+// 1ce176cb0  ldrb w1, [x20, #8]               // w1 = byte at x20+8
+// 1ce176cb4  mov x0, x9                       // x0 = x9
+// 1ce176cb8  b 0x1ce176b00                    // tail call; args x0,x1(byte),x2,x3
+// UNREAD 0x1ce176b00 why: tail-call target not in the two supplied files; its signature and body are unknown, so no Swift call can be written without guessing.
+func port_1ce176ca8_stub() {
+    // UNREAD 0x1ce176b00 (tail-call target) why: body not supplied; port blocked until it is read.
+    fatalError("UNREAD 0x1ce176b00")
+}
+
+// 0x1cded78c8  (SwiftUI @Environment accessor; returns object field at wrapped value +0x10)
+// 1cded78c8  pacibsp                           // pointer-auth prologue
+// 1cded78cc  sub sp, sp, #0x40
+// 1cded78d0  stp x20, x19, [sp, #0x20]
+// 1cded78d4  stp x29, x30, [sp, #0x30]
+// 1cded78d8  add x29, sp, #0x30
+// 1cded78dc  str x0, [sp, #0x10]              // spill arg0
+// 1cded78e0  strb w1, [sp, #0x18]             // spill arg1 (byte)
+// 1cded78e4  mov w0, #0xff                     // arg0 = 0xff
+// 1cded78e8  mov x1, x2                        // arg1 = x2
+// 1cded78ec  mov x2, x3                        // arg2 = x3
+// 1cded78f0  bl 0x1cded78b0                    // call with (0xff, x2, x3); returns x0
+// UNREAD 0x1cded78b0 why: callee not in supplied files; its meaning (key/tag derivation) is unknown.
+// 1cded78f4  mov x1, x0                        // x1 = result of 0x1cded78b0
+// 1cded78f8  mov x0, #0                        // x0 = 0
+// 1cded78fc  bl _$s7SwiftUI11EnvironmentVMa    // Environment<...> metadata accessor (x0=0, x1=type)
+// 1cded7900  add x8, sp, #8                    // indirect return slot
+// 1cded7904  add x20, sp, #0x10                // x20 = &arg0 spill
+// 1cded7908  bl _$s7SwiftUI11EnvironmentV12wrappedValuexvg   // Environment.wrappedValue getter
+// 1cded790c  ldr x20, [sp, #8]                 // x20 = wrapped value object
+// 1cded7910  ldr x19, [x20, #0x10]             // x19 = *(wrapped + 0x10)   <-- returned field
+// 1cded7914  mov x0, x19
+// 1cded7918  bl swift_unknownObjectRetain      // retain x19 (AnyObject-typed)
+// 1cded791c  bl swift_release_x20              // release wrapped value
+// 1cded7920  mov x0, x19                       // return x19
+// 1cded7924..1cded7930  epilogue, retab
+//
+// Answer to "which object/field": the accessor returns the unknown-object (AnyObject-typed) word at offset +0x10 of the value produced by Environment.wrappedValue.
+// The Swift property name ("isPlaying" / "viewModel.<object>") is NOT shown by these 29 lines. UNREAD 0x1cded78b0 why: the key/tag it builds from 0xff and x2/x3 decides which environment entry is read, so the link to isPlaying cannot be confirmed from this disassembly.
+func port_1cded78c8_stub() -> AnyObject {
+    // UNREAD 0x1cded78b0 (key derivation) why: body not supplied.
+    // UNREAD Environment wrappedValue getter 0x1d0177980 why: body not supplied.
+    fatalError("UNREAD 0x1cded78b0 / 0x1d0177980")
+}
+#endif // wave 4

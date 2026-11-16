@@ -275,3 +275,71 @@ extension MCUI {
     }
 #endif
 }
+
+// ===== Wave 4 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated: never compiled until finished and checked.
+#if MCUI_UNREAD
+// ---- 1cdeb9554: MiniPlayerContentView init: no real args; Environment + keypath + Bool false + 2 Environments (size 0x39)
+// Literal port of MediaCoreUI 0x1cdeb9554: init helper of MiniPlayerContentView<A: NowPlayingController>.
+// Shape only. Not compiled. Unclear callees are marked UNREAD and are not guessed.
+//
+// ABI: x8 = indirect result pointer (saved in x19). Incoming x0/x1 are not touched here,
+// they are forwarded unchanged to 0x1cdebdf88 at 0x1cdeb9568.
+// Result is written at sret + 0x00 ... sret + 0x38 (size 0x39 bytes as stored).
+
+// Stored layout (offset: width, source)
+//   0x00: 8  x0 returned by 0x1cdebdf88            UNREAD (0x1cdebdf88 read; inner 0x1cded78b0 and swift_getWitnessTable not read)
+//   0x08: 1  w1 returned by 0x1cdebdf88            UNREAD (same as above)
+//   0x10: 8  swift_getKeyPath(pattern @0x1ce1f9000+0xa40)   // 0x1cdeb9580
+//   0x18: 1  Bool false (wzr)                       // 0x1cdeb9584
+//   0x20: 8  SwiftUI.Environment init #1, x0         // 0x1cdeb95d8 (sym: $s7SwiftUI11EnvironmentVyACyxGxmcRlzC11Observation10ObservableRzlufC)
+//   0x28: 1  SwiftUI.Environment init #1, w1         // 0x1cdeb95dc
+//   0x30: 8  SwiftUI.Environment init #2, x0         // 0x1cdeb9630 (same symbol)
+//   0x38: 1  SwiftUI.Environment init #2, w1         // 0x1cdeb9634
+
+// 0x1cdeb9554 (prologue/epilogue 0x1cdeb9558..0x1cdeb9640 are frame setup only)
+func initHelper(x0: UnsafeRawPointer?, x1: UnsafeRawPointer?, sret: UnsafeMutableRawPointer) {
+    // 0x1cdeb9568: bl 0x1cdebdf88 (UNREAD target, see header). Result x0 -> +0x00, w1 -> +0x08.
+    let (r0, r1) = unread_0x1cdebdf88(x0, x1)
+    sret.storeBytes(of: r0, toByteOffset: 0x00, as: UInt.self)   // 0x1cdeb956c
+    sret.storeBytes(of: r1, toByteOffset: 0x08, as: UInt8.self)  // 0x1cdeb9570
+
+    // 0x1cdeb9574-0x1cdeb957c: keypath from pattern at 0x1ce1f9000 + 0xa40
+    let keyPath = swift_getKeyPath(pattern: keyPathPattern_0xa40)
+    sret.storeBytes(of: keyPath, toByteOffset: 0x10, as: UnsafeRawPointer.self) // 0x1cdeb9580
+
+    // 0x1cdeb9584
+    sret.storeBytes(of: false, toByteOffset: 0x18, as: Bool.self)
+
+    // 0x1cdeb9588: bl 0x1cdeb0e54 with x0 = 0. UNREAD: callee not read.
+    let x20 = unread_0x1cdeb0e54(0)
+
+    // 0x1cdeb9594-0x1cdeb95c4: witness via 0x1cdeb0cdc, args (metadata x20, protocol-ish ptr at 0x1e7911000+0x7a8, pacda'd 0x1ce1f9000+0x7a8).
+    // UNREAD: 0x1cdeb0cdc not read. Its result is passed as x2 below.
+    let witness1 = unread_0x1cdeb0cdc(x20, /* 0x1e7911000+0x7a8 */ nil, /* 0x1ce1f9000+0x7a8 */ nil)
+
+    // 0x1cdeb95d0-0x1cdeb95d4: Environment init #1 with x0 = x20, x1 = x20, x2 = witness1
+    let env1 = SwiftUI_Environment_init(x20, x20, witness1)      // 0x1d0148150
+    sret.storeBytes(of: env1.x0, toByteOffset: 0x20, as: UInt.self)     // 0x1cdeb95d8
+    sret.storeBytes(of: env1.w1, toByteOffset: 0x28, as: UInt8.self)    // 0x1cdeb95dc
+
+    // 0x1cdeb95e0: bl 0x1cdecf7c8 with x0 = 0. Named: NowPlayingViewModel.Presentation metadata accessor (...12PresentationCMa).
+    let presentationMeta = NowPlayingViewModel_Presentation_metadataAccessor(0)  // 0x1cdeb95e4
+    let y20 = presentationMeta
+
+    // 0x1cdeb95ec-0x1cdeb9624: witness via 0x1cdeb0cdc again, args (y20, 0x1e7910000+0xa70, 0x1cdecf000+0x7c8 / 0x1ce1ec000+0x3f0).
+    // UNREAD: 0x1cdeb0cdc (same callee as above) with these args is not separately verified here.
+    let witness2 = unread_0x1cdeb0cdc(y20, nil, nil)
+
+    // 0x1cdeb9628-0x1cdeb962c: Environment init #2 with x0 = y20, x1 = y20, x2 = witness2
+    let env2 = SwiftUI_Environment_init(y20, y20, witness2)      // 0x1d0148150
+    sret.storeBytes(of: env2.x0, toByteOffset: 0x30, as: UInt.self)     // 0x1cdeb9630
+    sret.storeBytes(of: env2.w1, toByteOffset: 0x38, as: UInt8.self)    // 0x1cdeb9634
+}
+
+// Not-read placeholders (do not implement from guesses):
+// UNREAD 0x1cdebdf88 : first 4 instructions forward x0/x1 to 0x1cded78b0 (x0=0), then swift_getWitnessTable, then tail-call Environment init. Callee 0x1cded78b0 not read.
+// UNREAD 0x1cded78b0 : why 0x1cdebdf88 calls it with x0=0 and what it returns not read.
+// UNREAD 0x1cdeb0e54 : called with x0=0 at 0x1cdeb9588 and 0x1cdeb9590; result is the type value used everywhere. Not read.
+// UNREAD 0x1cdeb0cdc : witness-table getter, called at 0x1cdeb95c4 and 0x1cdeb9618. Not read.
+// UNREAD keyPathPattern_0xa40 / protocol-ish pointers 0x1e7911000+0x7a8 and 0x1e7910000+0xa70: contents not read.
+#endif // wave 4
