@@ -3,6 +3,8 @@ import SwiftUI
 @main
 struct BackroomApp: App {
     @State private var showOnboarding = OnboardingView.shouldShow
+    @State private var dataChanges: [AppDataRegistry.Change] = []
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         LaunchProbe.mark("app init")
@@ -182,6 +184,30 @@ struct BackroomApp: App {
                                 try? await Task.sleep(for: .milliseconds(700))
                                 TourController.shared.start()
                             }
+                        }
+                    }
+                    .task {
+                        let found = await Task.detached { AppDataRegistry.changes() }.value
+                        if found.isEmpty { await Task.detached { AppDataRegistry.snapshot() }.value }
+                        else { dataChanges = found }
+                    }
+                    // Remember the accepted state when leaving, unless a question is pending.
+                    .onChange(of: scenePhase) { _, phase in
+                        guard phase == .background, dataChanges.isEmpty else { return }
+                        Task.detached { AppDataRegistry.snapshot() }
+                    }
+                    // shortcut: reverts files on disk only; stores that already loaded keep
+                    // their in-memory copy until relaunch. Upgrade: check before stores load.
+                    .alert("Are you sure?", isPresented: Binding(
+                        get: { !dataChanges.isEmpty }, set: { _ in })) {
+                        Button("Yes") {
+                            dataChanges = []
+                            Task.detached { AppDataRegistry.snapshot() }
+                        }
+                        Button("Undo", role: .cancel) {
+                            let names = dataChanges.map(\.name)
+                            dataChanges = []
+                            Task.detached { names.forEach { AppDataRegistry.revert($0) } }
                         }
                     }
                     .task {
