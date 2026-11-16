@@ -34,14 +34,25 @@ struct ModulesView: View {
                     }
                 }
 
-                Section {
-                    ForEach(ModuleRegistry.catalog) { entry in
-                        catalogRow(entry)
+                // The library, by job. A module that does several jobs is listed under each.
+                ForEach(ModuleRole.allCases) { role in
+                    let entries = ModuleRegistry.catalog.filter { $0.roles.contains(role) }
+                    if !entries.isEmpty {
+                        Section {
+                            ForEach(entries) { entry in catalogRow(entry, in: role) }
+                        } header: {
+                            Label(role.title, systemImage: role.icon)
+                        } footer: {
+                            Text(role.blurb)
+                        }
                     }
-                } header: {
-                    Text("Module Library")
-                } footer: {
-                    Text("Source modules add search and streaming to the Search tab. Artwork modules provide animated covers.")
+                }
+                if ModuleRegistry.catalog.isEmpty {
+                    Section("Module Library") {
+                        Text("No modules are listed. Add one by URL below.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 Section {
@@ -82,17 +93,22 @@ struct ModulesView: View {
         }
     }
 
-    /// "Source · Search, Albums" / "Artwork" — one plain secondary line.
+    /// The jobs this module does, as one plain secondary line.
     private func moduleSummary(_ module: ModuleInfo) -> String {
-        let kind = module.type == "ARTWORK" ? "Artwork" : module.type == "LYRICS" ? "Lyrics" : module.type == "WEB" ? "Web" : module.type == "TRACKER" ? "Trackers" : "Source"
-        let caps = capabilityLabels(module.capabilities).filter { $0 != "Animated" }
-        return caps.isEmpty ? kind : kind + " · " + caps.joined(separator: ", ")
+        let jobs = module.roles.map(\.title)
+        return jobs.isEmpty ? "No jobs found" : jobs.joined(separator: ", ")
     }
 
-    private func catalogRow(_ entry: ModuleRegistry.CatalogEntry) -> some View {
+    private func catalogRow(_ entry: ModuleRegistry.CatalogEntry, in role: ModuleRole) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)
+                let others = entry.roles.filter { $0 != role }
+                if !others.isEmpty {
+                    Text("Also: " + others.map(\.title).joined(separator: ", "))
+                        .font(.caption)
+                        .foregroundStyle(ModSettings.storedAccent())
+                }
                 Text(entry.description)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -112,20 +128,6 @@ struct ModulesView: View {
                     .buttonBorderShape(.capsule)
                     .tint(.white)
                     .disabled(installingURL != nil || registry.isBusy)
-            }
-        }
-    }
-
-    /// Human labels for a module's derived capabilities.
-    private func capabilityLabels(_ capabilities: [String]) -> [String] {
-        capabilities.compactMap { cap in
-            switch cap {
-            case "search": return "Search"
-            case "album": return "Albums"
-            case "artist": return "Artists"
-            case "playlist": return "Playlists"
-            case "animatedArtwork": return "Animated"
-            default: return nil
             }
         }
     }
