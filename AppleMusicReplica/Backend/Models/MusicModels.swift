@@ -168,31 +168,38 @@ enum TrackSource: Hashable, Sendable, Codable {
     }
 }
 
-// MARK: - ArtistGrid linkage
+// MARK: - Tracker linkage
 
-/// Streaming rows built from an ArtistGrid tracker carry their artist + era:
-/// `makeItem` threads the sheet id into `id` ("artistgrid.<sheetId>.<stableID>")
+/// Streaming rows built from a tracker carry their artist + era:
+/// `makeItem` threads the sheet id into `id` ("tracker.<sheetId>.<stableID>")
 /// and the era name into `albumTitle`. These computed props recover the link
 /// so "Go to Album" can open the artist's tracker and jump to the era — no
 /// stored fields, so Codable persistence is untouched.
 extension MediaItem {
-    var isArtistGridStream: Bool {
-        if case .catalogTrack(let provider, _, _) = source { return provider == "artistgrid" }
+    /// Provider id for tracker rows. Debug builds also read the old id the owner's library was saved with.
+    static func isTrackerProvider(_ provider: String) -> Bool {
+        #if DEBUG
+        if provider == "artistgrid" { return true }
+        #endif
+        return provider == "tracker"
+    }
+
+    var isTrackerStream: Bool {
+        if case .catalogTrack(let provider, _, _) = source { return Self.isTrackerProvider(provider) }
         return false
     }
 
-    var artistGridSheetID: String? {
-        guard isArtistGridStream else { return nil }
-        let prefix = "artistgrid."
-        guard id.hasPrefix(prefix) else { return nil }
-        let rest = id.dropFirst(prefix.count)
+    var trackerSheetID: String? {
+        guard isTrackerStream else { return nil }
+        guard let dot0 = id.firstIndex(of: ".") else { return nil }
+        let rest = id[id.index(after: dot0)...]
         guard let dot = rest.firstIndex(of: ".") else { return nil }
         let sheet = String(rest[..<dot])
         return sheet.isEmpty ? nil : sheet
     }
 
-    var artistGridEraName: String? {
-        guard isArtistGridStream else { return nil }
+    var trackerEraName: String? {
+        guard isTrackerStream else { return nil }
         return albumTitle
     }
 }

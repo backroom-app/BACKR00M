@@ -114,7 +114,7 @@ enum NowPlayingAnimatedArtwork {
 final class NowPlayingArtworkStore {
     static let shared = NowPlayingArtworkStore()
 
-    private static let log = Logger(subsystem: "music.replica",
+    private static let log = Logger(subsystem: "backroom",
                                     category: "NowPlayingArtwork")
 
     /// Decoded artwork per track id. Covers are megabytes each once decoded, so

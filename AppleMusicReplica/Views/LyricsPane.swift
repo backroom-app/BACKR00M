@@ -728,7 +728,7 @@ struct AttachLyricsSheet: View {
                         runManualSearch()
                     } label: {
                         HStack {
-                            Text(isSearching ? "Searching…" : "Search LRCLIB & QQ Music")
+                            Text(isSearching ? "Searching…" : "Search Lyrics")
                             if isSearching {
                                 Spacer()
                             }

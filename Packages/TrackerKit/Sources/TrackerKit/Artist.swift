@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Artist
 
-/// An entry in the ArtistGrid catalog (`artists.artistgrid.cx/artists.csv`).
+/// An entry in the Tracker catalog (`artists.artistgrid.cx/artists.csv`).
 public struct Artist: Codable, Sendable, Hashable, Identifiable {
     /// Display name (may include an `[Alt]` suffix for duplicate sheet names).
     public let name: String

@@ -142,7 +142,7 @@ continues, and MediaPlayer calling the artwork handlers from background queues.
     - **If we skip it:** one network request per play for exactly the tracks
       that can never succeed.
 
-11. **The bake benchmark repeats on every launch** (`Backend/Artwork/BakeSelfTest.swift:L14-L60`, `AppleMusicReplicaApp.swift:L8`)
+11. **The bake benchmark repeats on every launch** (`Backend/Artwork/BakeSelfTest.swift:L14-L60`, `BackroomApp.swift:L8`)
     - **What this is:** a flag file in Documents makes the app bake three
       motion clips at launch to measure encode speed.
     - **Problem:** the flag is never cleared and the outputs are never deleted,

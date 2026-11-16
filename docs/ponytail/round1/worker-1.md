@@ -34,7 +34,7 @@ What this repo does: An iPhone/iPad app that recreates Apple Music over the user
    - **Fix:** `@StateObject private var mod = ModSettings.shared` (or `@ObservedObject`) and read `mod.connectedSearchTab`.
    - **If we skip it:** The setting looks broken until the next redraw.
 
-6. **The crash and stall dumps can deadlock** (`AppleMusicReplicaApp.swift:L172-190,L202-220`)
+6. **The crash and stall dumps can deadlock** (`BackroomApp.swift:L172-190,L202-220`)
    - **What this is:** The signal handlers build Swift strings, call `Thread.callStackSymbols` and write files with Foundation.
    - **Problem:** Those calls allocate and take locks. A crash that happens while the allocator lock is held makes the handler hang, so `amr-crash.txt` and `amr-stall.txt` are never written — exactly when they are needed.
    - **Fix:** Open the file when the handler is installed and use `write(2)` with a fixed buffer inside the handler, then re-raise. Or drop the signal handlers and keep only `NSSetUncaughtExceptionHandler`.
@@ -48,7 +48,7 @@ What this repo does: An iPhone/iPad app that recreates Apple Music over the user
 
 ## Nice to have
 
-8. **`-vitrinePlay` runs the same search twice** (`AppleMusicReplicaApp.swift:L112,L125`)
+8. **`-vitrinePlay` runs the same search twice** (`BackroomApp.swift:L112,L125`)
    - **What this is:** The headless autoplay hook searches, waits for a song row, then searches again under a comment about warming lyrics.
    - **Problem:** The second call only repeats the catalog search; it does not fetch lyrics, so each probe sends a duplicate request and can reorder the rows being polled.
    - **Fix:** Delete the second call. If lyrics were the intent, call `LyricsService.prefetch` instead.
@@ -77,7 +77,7 @@ Verdict: Fix 1 first: without it a fresh clone does not build. Then 2 and 3, whi
 Lean: -801 Swift lines, -0 dependencies possible.
 
 Not checked: I read all twelve files in this slice in full:
-`AppleMusicReplicaApp.swift`, `ContentView.swift`, `Models.swift`, `PlaybackState.swift`,
+`BackroomApp.swift`, `ContentView.swift`, `Models.swift`, `PlaybackState.swift`,
 `Theme.swift`, `BackdropBlurMask.swift`, `BackdropLUT.swift`, `ImpressionistPalette.swift`,
 `project.yml`, `Info.plist`, `AppleMusicReplica.entitlements`,
 `AppleMusicReplica.xcodeproj/project.pbxproj`.
