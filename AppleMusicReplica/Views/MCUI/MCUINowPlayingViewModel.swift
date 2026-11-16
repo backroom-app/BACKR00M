@@ -487,7 +487,7 @@ extension MCUI.NPVM {
     //   +0xb0 activeScrubPositionSubject = timeControl.activeScrubPositionSubject (timeControl +0x78)
     //   +0xb8 pendingTransition = PassthroughSubject<TransitionDestination?, Never>()
     //   +0xc0 isLive = false ; +0xc1 isPlaying = false
-    //   +0xc8 volumeControl = VolumeControl() 0x1ce13e9d4  [UNREAD]
+    //   +0xc8 volumeControl = VolumeControl() 0x1ce13e9d4  [DONE]
     //   +0x48 artwork = Artwork() 0x1cdedffa4 [DONE]; +0x70 transportControls = TransportControls (class 0x1cded0234, inline init 0x1cdec894c..0x1cdec899c) [UNREAD]
     //   +0x78 hostedContent = HostedContent(transportControls, windowProperties) 0x1cdffd62c [UNREAD]
     //   +0x50 backgroundArtwork = BackgroundArtwork(artwork, hostedContent, windowProperties) 0x1cdf5ed04 [UNREAD]
@@ -625,7 +625,18 @@ extension MCUI.NPVM {
         var hasCurrentItem: Bool = false
         var availabilityOverride: Availability? = nil
     }
-    // UNREAD next: TrackSections, AppIntents, VolumeControl, TransportControls, HostedContent, BackgroundArtwork, top-level class.
+    /// 0x1ce248874 class VolumeControl, @Observable. init 0x1ce13e9d4 (34 lines, read whole).
+    @Observable final class VolumeControl {
+        /// Nested MiniPlayer class: alloc'd in 0x1ce13e9d4 via metadata accessor 0x1ce13efc4 (called x0=0 = metadata request).
+        /// Inline defaults 0x1ce13ea0c..0x1ce13ea18: +0x10 u8 = 0; +0x18 8 bytes = 0; +0x20 u16 = 1; +0x22 u8 = 0; registrar at
+        /// runtime offset (global 0x1e79108d8). UNREAD: field names/types (field record not read), so no fields declared.
+        @Observable final class MiniPlayer {}
+        var volume: Float = 0                  // +0x10  0x1ce13e9e8 str xzr,[x20,#0x10] (8-byte store also zeroes +0x14 payload)
+        var preMuteVolume: Float? = nil        // +0x14, tag +0x18 = 1 (0x1ce13e9ec..f0)
+        var miniPlayer = MiniPlayer()          // +0x20  0x1ce13ea2c
+        // registrar: ObservationRegistrar.init 0x1ce13ea3c at runtime offset (global 0x1e7910898): the @Observable macro's own.
+    }
+    // UNREAD next: TrackSections, AppIntents, HostedContent, BackgroundArtwork, top-level class.
 }
 
 // ===== Top-level MediaCoreUI types needed by TimeControl (read: field records + rawValue getters 0x1ce073424 / 0x1ce1d8f28)
