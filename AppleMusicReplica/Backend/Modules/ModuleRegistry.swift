@@ -208,7 +208,7 @@ final class ModuleRegistry: ObservableObject {
     /// Source modules the Search tab offers (any module with a search
     /// capability — modules whose strict install check required `searchTracks`).
     /// Installed modules that answer `getLyrics`. None by default: the app fetches no lyrics on its own.
-    var lyricsSources: [ModuleInfo] { installed.filter { $0.hasCapability("lyrics") } }
+    var lyricsSources: [ModuleInfo] { ModuleRoles.active(.lyrics, in: installed) }
 
     /// Every lyrics module's sheets for `query` (title, artist, album, duration, isrc, youtubeId, mode),
     /// best first, each `{source, format: lrc|ttml|plain, body, translation?}`.
@@ -224,8 +224,14 @@ final class ModuleRegistry: ObservableObject {
 
     /// Points TrackerKit at the first added tracker module (its addresses + `resolveLinks`),
     /// or leaves it unconfigured: no artists, trackers, images or link resolving.
+    /// The Modules screen changed a switch or an order: re-point everything that was configured once.
+    func rolesChanged() {
+        applyTracker()
+        objectWillChange.send()
+    }
+
     private func applyTracker() {
-        guard let module = installed.first(where: { $0.hasCapability("tracker") }),
+        guard let module = ModuleRoles.active(.trackers, in: installed).first,
               let object = try? engine.moduleObject(module.moduleID) else {
             TrackerAPI.shared = TrackerAPI()
             TrackLinkResolver.linkResolver = nil
@@ -260,7 +266,8 @@ final class ModuleRegistry: ObservableObject {
 
     private func webCall(_ method: String, _ arg: String) async -> String? {
         warmUp()
-        for module in installed where module.hasCapability("web") {
+        for module in installed where module.hasCapability("web")
+            && (ModuleRoles.isOn(module.moduleID, .search) || ModuleRoles.isOn(module.moduleID, .metadata)) {
             if let text = try? await engine.callAny(moduleID: module.moduleID, method: method, args: [arg]) as? String,
                !text.isEmpty { return text }
         }
@@ -270,7 +277,7 @@ final class ModuleRegistry: ObservableObject {
     /// Plain-text artist bio from the first module answering `getArtistBio({name})`. None installed: nil.
     func artistBio(_ name: String) async -> String? {
         warmUp()
-        for module in installed where module.hasCapability("artistBio") {
+        for module in ModuleRoles.active(.metadata, in: installed) where module.hasCapability("artistBio") {
             if let bio = try? await engine.callAny(moduleID: module.moduleID, method: "getArtistBio",
                                                    args: [["name": name]]) as? String,
                !bio.isEmpty { return bio }
@@ -289,7 +296,7 @@ final class ModuleRegistry: ObservableObject {
     }
 
     var searchSources: [ModuleInfo] {
-        installed.filter { $0.hasCapability("search") && !Self.retiredModuleIDs.contains($0.moduleID) }
+        ModuleRoles.active(.streaming, in: installed).filter { !Self.retiredModuleIDs.contains($0.moduleID) }
     }
 
     /// Module IDs preferred for full-length audio, best first. The bundled
