@@ -249,3 +249,12 @@ finishing at exactly r (0.344 s), while the matched-geometry frame rides the she
 In the mini state the follower art is invisible (opacity 0); what shows in the bar is the mini
 player's own art (not yet decoded). With `.sheet` style (no mini player / iPad regular) there is
 no animation: the opacity snaps.
+
+`PrimaryArtworkView` (body 0x1ce013160; fields artworkTreatment, layout +0x28, playerStyle +0x29,
+presentationStyle +0x2a, controller, hostedContent) applies the same
+`MiniPlayerArtworkOpacityAnimation` (0x1ce013954). Its own `.opacity` (0x1ce013824) is 1 unless
+the video-output helper 0x1ce012d8c returns a value (video treatment with the 0x1cdfcc72c
+flag), then `mini ? 0 : 1`. A closure (0x1ce0144b0) draws an extra aspect-fit layer with
+`.opacity(mini ? 1 : 0)` (0x1ce014a24), apparently the video case's mini still. Not yet
+found: what the bar shows for STATIC art while the follower is at 0. Unread opacity sites:
+0x1ce0101e4 (fn 0x1ce00fdec), 0x1ce0120a0 (fn 0x1ce011dd0).
