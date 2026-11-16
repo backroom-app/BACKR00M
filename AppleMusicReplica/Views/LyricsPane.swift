@@ -25,6 +25,12 @@ import UniformTypeIdentifiers
 /// context on screen, so it stays put instead of folding away on scroll.
 struct LyricsPane: View {
     let track: MediaItem?
+    @State private var lyricTips = TipGroup(.ordered) {
+        LyricsReloadTip()
+        LyricsStarTip()
+        LyricsOffsetTip()
+        LyricsAttachTip()
+    }
     // FIX(lyrics-clock): must OBSERVE the clock, not just hold it. As a
     // plain `let` the pane never subscribed to the 0.2s tick, so activeIndex
     // (and the per-word fill) only recomputed when something else happened
@@ -192,6 +198,7 @@ struct LyricsPane: View {
         .buttonStyle(.plain)
         .disabled(track == nil || refreshing)
         .accessibilityLabel("Try different lyrics")
+        .popoverTip(lyricTips.currentTip as? LyricsReloadTip, arrowEdge: .top)
     }
 
     /// Star: pin the on-screen sheet for this track forever (e.g. the
@@ -216,6 +223,7 @@ struct LyricsPane: View {
         .buttonStyle(.plain)
         .disabled(track == nil || lyrics == nil)
         .accessibilityLabel(isStarred ? "Unpin these lyrics" : "Always use these lyrics")
+        .popoverTip(lyricTips.currentTip as? LyricsStarTip, arrowEdge: .top)
     }
 
     private var isOfflineTrack: Bool { track?.localFileURL != nil }
@@ -239,6 +247,7 @@ struct LyricsPane: View {
         .buttonStyle(.plain)
         .disabled(track == nil)
         .accessibilityLabel("Attach lyrics to this song")
+        .popoverTip(lyricTips.currentTip as? LyricsAttachTip, arrowEdge: .top)
     }
 
     /// Per-track lyric timing offset button (`±s`).
@@ -262,6 +271,7 @@ struct LyricsPane: View {
         .buttonStyle(.plain)
         .disabled(track == nil || lyrics == nil)
         .accessibilityLabel("Adjust lyric timing offset")
+        .popoverTip(lyricTips.currentTip as? LyricsOffsetTip, arrowEdge: .top)
     }
 
     private func meaningIndices(_ lyrics: Lyrics) -> [Int] {

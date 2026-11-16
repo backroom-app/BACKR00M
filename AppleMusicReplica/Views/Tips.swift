@@ -43,6 +43,36 @@ struct LyricMeaningTip: Tip {
     var image: Image? { Image(systemName: "text.quote") }
 }
 
+// The four lyrics buttons (drafted copy, the owner rewrites it). Shown one at a
+// time, in this order, by a TipGroup in LyricsPane.
+struct LyricsReloadTip: Tip {
+    var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
+    var title: Text { Text("Try different lyrics") }
+    var message: Text? { Text("Each tap shows the next version found for this song, from another source.") }
+    var image: Image? { Image(systemName: "arrow.clockwise") }
+}
+
+struct LyricsStarTip: Tip {
+    var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
+    var title: Text { Text("Keep these lyrics") }
+    var message: Text? { Text("Always use this version for this song. Tap again to let the app choose.") }
+    var image: Image? { Image(systemName: "star") }
+}
+
+struct LyricsOffsetTip: Tip {
+    var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
+    var title: Text { Text("Lyrics out of sync?") }
+    var message: Text? { Text("Move them earlier or later for this song.") }
+    var image: Image? { Image(systemName: "timer") }
+}
+
+struct LyricsAttachTip: Tip {
+    var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
+    var title: Text { Text("Add your own lyrics") }
+    var message: Text? { Text("From a .lrc or .ttml file, pasted text, or a search.") }
+    var image: Image? { Image(systemName: "paperclip") }
+}
+
 struct LongPressTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("More options") }
