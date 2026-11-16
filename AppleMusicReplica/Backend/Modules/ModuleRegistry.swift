@@ -48,6 +48,9 @@ final class ModuleRegistry: ObservableObject {
         var id: String { url.absoluteString }
         let name: String
         let kind: String // "Source" or "Artwork"
+        /// The jobs this module does (browse buckets). A hint from the list; once added, the real
+        /// roles come from the functions the module exports (ModuleInfo.roles).
+        let roles: [ModuleRole]
         let source: String
         let description: String
         let url: URL
@@ -84,32 +87,26 @@ final class ModuleRegistry: ObservableObject {
     // the catalog below is Debug-only; Release users add repos themselves.
     #if DEBUG
     static let catalog: [CatalogEntry] = [
-        CatalogEntry(name: "Apple Music Animated (Web Scraper)",
-                     kind: "Artwork",
-                     source: "8SPINE module library (official)",
-                     description: "Animated Apple Music album + artist artwork (editorialVideo motion) for the lock screen and Now Playing.",
-                     url: URL(string: "https://8spine-modules.vercel.app/artworks-modules/apple_music_animated.8spine")!,
-                     verified: true),
         CatalogEntry(name: "TorBox (Torrent / Usenet)",
-                     kind: "Source",
+                     kind: "Source", roles: [.streaming],
                      source: "Jawsh777/8spine-modules (GitHub)",
                      description: "Debrid search + streaming. Needs a TorBox account, but the service is up.",
                      url: URL(string: "https://raw.githubusercontent.com/Jawsh777/8spine-modules/main/dist/torbox.8spine")!,
                      verified: true),
         CatalogEntry(name: "YouTube Music Direct",
-                     kind: "Source",
+                     kind: "Source", roles: [.streaming],
                      source: "gliddd4/backroom-ytmusic (GitHub)",
                      description: "YouTube Music search with direct audio playback + download support.",
                      url: URL(string: "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/youtubeMusicDirect.js")!,
                      verified: true),
         CatalogEntry(name: "Audius",
-                     kind: "Source",
+                     kind: "Source", roles: [.streaming],
                      source: "gliddd4/backroom-ytmusic (GitHub)",
                      description: "Independent artists: search and full-length playback.",
                      url: URL(string: "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/audius.js")!,
                      verified: true),
         CatalogEntry(name: "Web Catalog",
-                     kind: "Web",
+                     kind: "Web", roles: [.search, .metadata, .lyrics, .trackers, .albumArt],
                      source: "gliddd4/web-catalog (GitHub)",
                      description: "Catalog pages and API, synced lyrics + meanings, and community trackers in one module.",
                      url: URL(string: "https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js")!,
