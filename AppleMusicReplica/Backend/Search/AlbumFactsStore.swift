@@ -8,7 +8,7 @@ import Foundation
 enum AlbumFactsStore {
     private static let defaultsKey = "AMRAlbumFacts.v2"
     private static var cache: [String: AppleSearchSuggestions.AlbumFacts] = {
-        guard let data = UserDefaults.standard.data(forKey: defaultsKey),
+        guard let data = FileDefaults.shared.data(forKey: defaultsKey),
               let decoded = try? JSONDecoder().decode([String: AppleSearchSuggestions.AlbumFacts].self, from: data)
         else { return [:] }
         return decoded
@@ -25,7 +25,7 @@ enum AlbumFactsStore {
     static func save(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) {
         cache[key(title: title, artist: artist)] = facts
         if let data = try? JSONEncoder().encode(cache) {
-            UserDefaults.standard.set(data, forKey: defaultsKey)
+            FileDefaults.shared.set(data, forKey: defaultsKey)
         }
     }
 
