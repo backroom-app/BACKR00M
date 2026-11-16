@@ -65,19 +65,19 @@ Things to do outside the current focus. Tick them off as they land.
 - [x] **Black flash when Now Playing opens.** The UI faded in on a u² curve, leaving the black box empty ~4 frames (Apple: ~2, hidden by the art). Straight fade, full by 30% (03465ac). Needs your eye.
 
 ### Popovers
-- [ ] **One shared arrow-popover style** (same padding, same font sizes). Intended ones: album description, audio quality (album view).
+- [x] **One shared arrow-popover style** (74ee86b) (same padding, same font sizes). Intended ones: album description, audio quality (album view).
 - [x] **Audio quality popover text is gray**, should be white.
 - [ ] **Hold an underlined lyric:** opens a popover at the bottom of the screen, not an arrow popover. Fix its padding; bigger buttons.
-- [ ] **Lyric timing offset:** an arrow popover in the track info (toolbar) style, not full screen. That's a second shared style with a toolbar.
-- [ ] **Attach lyrics:** half the screen by default, Liquid Glass.
+- [x] **Lyric timing offset:** (74ee86b) an arrow popover in the track info (toolbar) style, not full screen. That's a second shared style with a toolbar.
+- [x] **Attach lyrics:** (done) half the screen by default, Liquid Glass.
 - [ ] **Attach lyrics and Settings sheets** get the Settings-chosen toolbar treatment (iOS 26 fade or iOS 27 rectangle).
 
 ### Lyrics buttons
-- [ ] **Say what the lyrics reload button does.**
-- [ ] **A tip for each of the 4 lyrics buttons** (text from you).
+- [x] **Say what the lyrics reload button does.**
+- [x] **(drafted, owner rewrites) A tip for each of the 4 lyrics buttons** (text from you).
 - [x] **Lyric offset and Attach lyrics only for downloaded/offline files.** (4f69ee5, needs your eye)
 - [x] **Lyrics favorite hidden while streaming.** (4f69ee5; the favorite is the star button)
-- [ ] **Settings toggle: fetch lyrics for offline tracks.**
+- [x] **Settings toggle: fetch lyrics for offline tracks.**
 
 ### App data in the Files folder
 - [ ] **All app data lives in the app's Files folder** (not audio, not tiny settings), so deleting it there really deletes it.
