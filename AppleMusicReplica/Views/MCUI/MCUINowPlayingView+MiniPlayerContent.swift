@@ -504,6 +504,13 @@ extension MCUI {
         // body 0x1cdecc56c (selects MiniPlayerTransportSpecs at 0x1cdecc884..0x1cdecc8e4; Button(action:label:) 0x1cdecca50, buttonStyle 0x1cdeccc10,
         //   dynamicTypeSize 0x1cdeccd28, accessibilityLabel 0x1cdeccde4, EnvironmentValues.isEnabled read 0x1cdeccfa0 / write 0x1cdeccfd0)
         // Body map read so far (0x1cdecc56c; specs selection 0x1cdecc884..0x1cdecc8e4 is MiniPlayerTransportSpecs, see below). Not yet ported as code:
+        //   Button action (thunk 0x1ce03a528 -> 0x1ce035770, read): controller.<NowPlayingController>.togglePlayback()   // RootController resolved by 0x1cded78c8 (flag byte +0x18), then 0x1ce12a8ec,
+        //     which logs os_log "NowPlayingController.togglePlayback() called, old value = %{bool}d" (global logger 0x1e79267a0) and toggles playback. Action closure object captures self.controller (+0x10..+0x18).
+        //   Button label (thunk 0x1cdee1c00 -> 0x1cdee1b1c -> 0x1cdedf9ec, read): Rectangle().mask(alignment: .center /* Alignment.center 0x1cdee1b4c */) {
+        //       Image(systemName: "play.fill") .hidden() .overlay(CAPackageView(name: "NowPlaying.PlayPauseStop" /* 0x1ce270030 */,
+        //           state: ["play", "pause", "stop"][centerState] /* tables 0x1ce200770 (small strings) / 0x1ce200788 (their discriminators); index = viewModel center-state byte at +0x31,
+        //                                                           read via keypath 0x1ce1ffa68 + Observation access 0x1cdeef7b8; = NPVM.CenterTransportButtonState play 0, pause 1, stop 2 */,
+        //           <alloc 0x20 object holding small string "MiniPlayer" (q at 0x1ce1ff690), callback 0x1ce03a7a4 -- CAPackageView operands UNREAD>)) }
         //   Button(action: <closure object alloc 0x59, captures self.viewModel/controller, 0x1cdecc990..0x1cdecc9f4>,
         //          label: <closure 0x1cdee1c00 / 0x1ce03a528: Rectangle masked by _MaskAlignmentEffect{Image hidden + CAPackageView overlay}>)   // Button.init 0x1cdecca50
         //     (reads windowProperties CGSize keypath 0x1ce1f9..7a8 +0x58 as d8, 0x1cdecc980, to size the label: UNREAD how)
