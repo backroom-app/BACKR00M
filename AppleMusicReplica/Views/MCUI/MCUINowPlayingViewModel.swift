@@ -55,11 +55,11 @@ enum NPVM {
         var sourceFrameInWindow: CGRect?
     }
     // 0x1ce23a0bc enum SubtitleStyle
-    enum SubtitleStyle { case text, menu }
+    enum SubtitleStyle: Equatable { case text, menu }
     // 0x1ce23ea88 enum HostedContent.ContentSelectionReason
     enum HostedContentSelectionReason { case explicit, layoutDependent }
     // 0x1ce23a7c8 enum Metrics.Event
-    enum MetricsEvent { case toggle }
+    enum MetricsEvent: Hashable { case toggle }
     // 0x1ce23a3d8 enum MiniPlayerMetadata.ContentState
     enum MiniPlayerMetadataContentState { case empty, loading, populated }
     // 0x1ce23a244 enum MiniPlayerSubtitle.CopyField
@@ -240,21 +240,41 @@ extension MCUI.NPVM {
         var transitionPhase: LifecycleTransitionPhase = .collapsed   // +0x10 = 5 (collapsed); +registrar
     }
 
-    // NowPlayingArtworkTreatment protocol: the four conformance records in allconf.txt list NO witnesses
-    // (Standard/BackgroundStatic/MPCVideoOutput/PlaybackSourceVideo), so it is declared without requirements.
-    // INCOMPLETE, NEXT JOB: Apple's declaration (protocol descriptor 0x1ce23ce3c: 1 signature requirement, 2 requirements):
-    //   protocol NowPlayingArtworkTreatment: Equatable {                           // base Equatable: PSQTb 0x1ce23ce60
-    //       func placements(for: DeviceMetrics) -> Set<NowPlayingArtwork.Placement> // requirement Tq 0x1ce23ce68
-    //   }
-    // Needs DeviceMetrics + every conformer's placements witness read first; until then this empty stand-in only keeps the file compiling.
-    protocol NowPlayingArtworkTreatment {}
+    // 0x1ce238bbc enum DeviceMetrics.SizeClass (field-record order)
+    enum DeviceMetricsSizeClass { case class1, class2, class3, class4, class5, class6, class7, class8, class9 }
+    // 0x1ce238b84 struct DeviceMetrics {size: CGSize?; layout: Layout?; layoutMargins: EdgeInsets; sizeClass: SizeClass?}
+    // (size: field type ref -> 0x1ce237778 = imported __C.CGSize, so CGSize?. Layout = MCUI.DeviceMetricsLayout.)
+    struct DeviceMetrics {
+        var size: CGSize?
+        var layout: MCUI.DeviceMetricsLayout?
+        var layoutMargins: EdgeInsets
+        var sizeClass: DeviceMetricsSizeClass?
+    }
+    // 0x1ce23ce3c protocol NowPlayingArtworkTreatment: Equatable (base 0x1ce23ce60);
+    // requirement 0x1ce23ce68: placements(for: DeviceMetrics) -> Set<NowPlayingArtwork.Placement> (MCUI.ArtworkPlacement, 0x1ce23f478)
+    protocol NowPlayingArtworkTreatment: Equatable {
+        func placements(for deviceMetrics: DeviceMetrics) -> Set<MCUI.ArtworkPlacement>
+    }
 
-    // 0x1ce23cea0 struct NowPlayingStandardArtworkTreatment (fields read; Equatable conformance unread, not declared)
+    // 0x1ce23cea0 struct NowPlayingStandardArtworkTreatment : NowPlayingArtworkTreatment, NowPlayingLookupArtworkTreatment (unread protocol), Equatable (== 0x1cdfcc190 -> 0x1cded649c, memberwise)
     struct NowPlayingStandardArtworkTreatment: NowPlayingArtworkTreatment {
         var primaryArtwork: MCUI.NowPlayingLookupID?
         var miniPlayerArtwork: MCUI.NowPlayingLookupID?
         var metadataArtwork: MCUI.NowPlayingLookupID?
         var primaryArtworkIdealAspectRatio: CGFloat
+
+        // placements(for:) 0x1cdfcc184: returns the constant array object 0x1ee6a3720 as a Set (via 0x1cdee21dc = Set(array));
+        // array bytes 00 02 04 = Placement raw cases default, header, miniPlayer. Ignores DeviceMetrics.
+        func placements(for deviceMetrics: DeviceMetrics) -> Set<MCUI.ArtworkPlacement> {
+            [.default, .header, .miniPlayer]
+        }
+
+        // NowPlayingLookupID: Equatable 0x1cdeedc80.
+        static func == (l: Self, r: Self) -> Bool {
+            l.primaryArtwork == r.primaryArtwork && l.miniPlayerArtwork == r.miniPlayerArtwork
+                && l.metadataArtwork == r.metadataArtwork
+                && l.primaryArtworkIdealAspectRatio == r.primaryArtworkIdealAspectRatio
+        }
     }
 
     // 0x1ce23f2f4 class Artwork, @Observable. init = 0x1cdedffa4 (called from NowPlayingViewModel.init 0x1cdec89b8)
@@ -308,3 +328,174 @@ extension MCUI.NPVM {
         }
     }
 }
+
+// ===== PublishedOnChange (struct 0x1ce24a0e8, MediaCoreUI's own; fields: value) + PrimaryMetadata (0x1ce23a0d8)
+extension MCUI {
+    /// 0x1ce24a0e8. wrappedValue get/set are Apple's assertionFailure("Fatal error", PublishedOnChange.swift:43/44) (0x1ce16490c/0x1ce164958);
+    /// the live path is `_enclosingInstance` (get 0x1ce1641d4, set 0x1ce1643a4): the setter reads the old value, and only when `old != new`
+    /// sends `objectWillChange` (dynamicCast to ObservableObjectPublisher, .send()), then writes the storage keypath.
+    @propertyWrapper struct PublishedOnChange<Value: Equatable> {
+        var value: Value                                                     // 0x1ce1649ac init(wrappedValue:)
+        init(wrappedValue: Value) { value = wrappedValue }
+        var wrappedValue: Value {
+            get { fatalError("PublishedOnChange.swift:43") }                // Apple: assertionFailure + trap, literal
+            set { fatalError("PublishedOnChange.swift:44") }
+        }
+        static subscript<Instance: ObservableObject>(
+            _enclosingInstance instance: Instance,
+            wrapped wrappedKeyPath: ReferenceWritableKeyPath<Instance, Value>,
+            storage storageKeyPath: ReferenceWritableKeyPath<Instance, PublishedOnChange<Value>>
+        ) -> Value {
+            get { instance[keyPath: storageKeyPath].value }
+            set {
+                if instance[keyPath: storageKeyPath].value != newValue {
+                    (instance.objectWillChange as? ObservableObjectPublisher)?.send()
+                    instance[keyPath: storageKeyPath].value = newValue
+                }
+            }
+        }
+    }
+}
+
+extension MCUI.NPVM {
+
+    // 0x1ce23a3bc enum EyebrowConfiguration.Value {text:String; lookup:NowPlayingLookupID; none; empty}; Equatable 0x1cdf7b228
+    // 0x1ce23a1d4 struct EyebrowConfiguration{value}
+    enum EyebrowConfigurationValue: Equatable {
+        case text(String), lookup(MCUI.NowPlayingLookupID), none, empty
+        static func == (l: Self, r: Self) -> Bool {
+            switch (l, r) {
+            case let (.text(a), .text(b)): return a == b
+            case let (.lookup(a), .lookup(b)): return a == b
+            case (.none, .none), (.empty, .empty): return true
+            default: return false
+            }
+        }
+    }
+    // 0x1ce239344 enum Interaction.Button.Value ; 0x1ce239218 struct Button{value} ; 0x1ce239360 enum Interaction.Value{button(Button); none} ;
+    // 0x1ce2391fc struct NowPlayingMetadataConfiguration.Interaction{value}. All Equatable (0x1cdece1c0/0x1cdf55080/0x1cdf55100).
+    enum MetadataInteractionButtonValue: Hashable { case singleAction, splitAction }
+    struct MetadataInteractionButton: Equatable { var value: MetadataInteractionButtonValue }
+    enum MetadataInteractionValue: Equatable { case button(MetadataInteractionButton), none }
+    struct MetadataInteraction: Equatable { var value: MetadataInteractionValue }
+
+    // 0x1ce23cfdc struct TrailingBadge {accessibilityDescription: String (+0); textView: Text (+0x18 in PublishedOnChange payload)}
+    // Equatable 0x1cdfd172c: String == then SwiftUI.Text.== ($s7SwiftUI4TextV2eeoiySbAC_ACtFZ).
+    // Static badges (explicit 0x1cdfd0428, koreaAgeRestricted 0x1cdfd0668, dolby 0x1cdfd08a0, lossless 0x1cdfd0ae0, favorite 0x1cdfd0d0c, immersive 0x1cdfd0f48, ...): UNREAD
+    struct TrailingBadge {
+        var accessibilityDescription: String
+        var textView: Text
+    }
+
+    // 0x1cdeb1574 (swift_once) static: String(localized: "Not Playing", bundle: MediaCoreUI bundle (0x1e7a6bc8), locale: .current,
+    //   comment: "Metadata label indicating no current playing item.")
+    static let notPlayingTitle = String(localized: "Not Playing", bundle: .main, comment: "Metadata label indicating no current playing item.")
+
+    // 0x1ce23a0d8 class PrimaryMetadata (ObservableObject; PublishedOnChange fields), init 0x1cdeb147c
+    final class PrimaryMetadata: ObservableObject {
+        @MCUI.PublishedOnChange var eyebrowConfiguration: EyebrowConfigurationValue = .empty     // +0x10 (payload 1, tag 0x80 = case `empty`)
+        @MCUI.PublishedOnChange var title: String = MCUI.NPVM.notPlayingTitle                      // +0x28
+        #if MCUI_APPLE_INTERNAL   // TrailingBadge: Equatable needs SwiftUI.Text.== (internal)
+        @MCUI.PublishedOnChange var titleBadges: [TrailingBadge] = []                              // +0x38
+        #endif
+        @MCUI.PublishedOnChange var subtitle: String? = nil                                        // +0x40
+        @MCUI.PublishedOnChange var subtitleStyle: SubtitleStyle = .text                           // +0x50 = 0
+        @MCUI.PublishedOnChange var interaction: MetadataInteraction = MetadataInteraction(value: .none)  // +0x51 = 2
+        @MCUI.PublishedOnChange var showsAccessories: Bool = false                                 // +0x52 = 0
+    }
+
+    // 0x1ce246594 struct NowPlayingGeometryIdentifier {matchedGeometryEffectID: String}; Hashable
+    struct NowPlayingGeometryIdentifier: Hashable { var matchedGeometryEffectID: String }
+
+    // 0x1ce2465b0 class Geometry (not a NowPlayingViewModel.* type; needed by the top-level init). ObservableObject; one field.
+    // Created at 0x1cdec85e8 (class 0x1cdeeebbc), Published(initialValue: empty Set singleton).
+    final class Geometry: ObservableObject {
+        @Published var visibleViews: Set<NowPlayingGeometryIdentifier> = []
+    }
+
+    // 0x1ce24b694 class CurrentItem: init 0x1cdec8664 region: Published(initialValue: nil)
+    final class CurrentItem: ObservableObject {
+        @Published var id: AnyHashable? = nil
+    }
+
+    // 0x1ce24b2d8 class Backdrop: init 0x1cdee05a8: Published(nil), Published(false), Published(false) (+ weak none)
+    final class Backdrop: ObservableObject {
+        @Published var image: UIImage? = nil
+        @Published var isPaused: Bool = false
+        @Published var isLegibilityOverlayShown: Bool = false
+    }
+
+    // 0x1ce23e820 struct NowPlayingHostedContentID {id: String}; Hashable (0x1cdff78c4), Equatable 0x1cded25a4
+    struct NowPlayingHostedContentID: Hashable {
+        var id: String
+        // 0x1cded45c4 static var queue: small string "queue"
+        static var queue: NowPlayingHostedContentID { NowPlayingHostedContentID(id: "queue") }
+    }
+
+    // 0x1ce247ba8 class HostedContentToggleButtonMetrics (not observable): handlers, init at 0x1cdec84fc..0x1cdec851c: alloc 0x18, +0x10 = [:]
+    final class HostedContentToggleButtonMetrics {
+        var handlers: [NowPlayingHostedContentID: [MetricsEvent: (Bool) -> Void]] = [:]
+    }
+
+    // 0x1ce23a750 class Metrics, @Observable. init inlined at 0x1cdec84e0..0x1cdec8530 (HostedContentToggleButtonMetrics() then registrar)
+    @Observable final class Metrics {
+        @ObservationIgnored var hostedContentToggleButton = HostedContentToggleButtonMetrics()   // +0x10
+        // 0x1cded39f8 func on(_ event: Event, for id: NowPlayingHostedContentID, handler: @escaping (Bool) -> Void):
+        //   modify access on hostedContentToggleButton.handlers; handlers[id, default: [:]][event] = handler
+        func on(_ event: MetricsEvent, for id: NowPlayingHostedContentID, handler: @escaping (Bool) -> Void) {
+            hostedContentToggleButton.handlers[id, default: [:]][event] = handler
+        }
+    }
+
+    // 0x1ce23de30 class ContextMenu, @Observable: _isVisible +0x10 = 0 (strb wzr 0x1cdec8700); init class 0x1cdedd664
+    @Observable final class ContextMenu {
+        var isVisible: Bool = false
+    }
+
+    // 0x1ce247230 class Banner: _isVisible PublishedOnChange<Bool> +0x10 = 0 (strb wzr 0x1cdec8758; alloc 0x11)
+    final class Banner: ObservableObject {
+        @MCUI.PublishedOnChange var isVisible: Bool = false
+    }
+
+    // 0x1ce244450 class Debug (0x1cdec87e8..0x1cdec8828): +0x10 _isEnabled, +0x11 _showGradientMasks, +0x12 _showFooterBaseline (PublishedOnChange<Bool> = 0),
+    //   _showRedBackdrop: Published<Bool>(false)  (0x1cdec8814..0x1cdec8824)
+    final class Debug: ObservableObject {
+        @MCUI.PublishedOnChange var isEnabled: Bool = false
+        @MCUI.PublishedOnChange var showGradientMasks: Bool = false
+        @MCUI.PublishedOnChange var showFooterBaseline: Bool = false
+        @Published var showRedBackdrop: Bool = false
+    }
+
+    // ===== TOP-LEVEL init 0x1cdec849c: store map read (self = x19). Order of creation / offsets:
+    //   +0x10 primaryMetadata = PrimaryMetadata()  [DONE]          +0x18 metrics = Metrics()  [DONE]
+    //   +0x20 presentation = Presentation()  [DONE]                +0x28 lifecycle = Lifecycle()  [DONE]
+    //   +0x30 geometry = Geometry()  [DONE]                         +0x38 currentItem = CurrentItem()  [DONE]
+    //   +0x40 backdrop = Backdrop()  [DONE]
+    //   (created next, in this order) timeControl +0x68 (init 0x1cdee451c) -> then:
+    //   +0x58 miniPlayerMetadata (inline init, class 0x1cded00f8, size 0x48: +0x10 contentState=0(.empty); +0x38 strh 0x02fe: _canMarquee/_interaction...;
+    //         +0x3a=1; +0x28/+0x30 = nil; +0x40 copyFields = [:] via 0x1cdef0260(emptyArray); title default via once 0x1cdeb1508 (= notPlayingTitle copy) [UNREAD fields mapping])
+    //   +0x60 contextMenu = ContextMenu()  [DONE]    +0x80 banner = Banner()  [DONE]    +0x90 debug = Debug()  [DONE]
+    //   +0x88 miniPlayerNotice (class 0x1cdee9300 area, init inline 0x1cdec8774..0x1cdec87e0)  [UNREAD]
+    //   +0x98 trackSections (inline 0x1cdec8838..0x1cdec8878): _sections=[]; _annotation=Text? nil (0x18..0x37 zero); _playheadPosition? nil (+0x38 Int 0, +0x40 tag 0xff);
+    //         _isExpanded=false (+0x41); platterFrame=.zero (+0x48..0x67)  [Cell class UNREAD, so not coded]
+    //   +0xa0 appIntents (inline 0x1cdec8890..0x1cdec88e8): _appEntityIdentifier = nil (AppIntents.EntityIdentifier?), registrar  [UNREAD type use]
+    //   +0xa8 windowProperties = WindowProperties() 0x1cdff2790  [UNREAD 0x1ce23e0cc, @Observable, 13 fields]
+    //   +0xb0 activeScrubPositionSubject = timeControl.activeScrubPositionSubject (timeControl +0x78)
+    //   +0xb8 pendingTransition = PassthroughSubject<TransitionDestination?, Never>()
+    //   +0xc0 isLive = false ; +0xc1 isPlaying = false
+    //   +0xc8 volumeControl = VolumeControl() 0x1ce13e9d4  [UNREAD]
+    //   +0x48 artwork = Artwork() 0x1cdedffa4 [DONE]; +0x70 transportControls = TransportControls (class 0x1cded0234, inline init 0x1cdec894c..0x1cdec899c) [UNREAD]
+    //   +0x78 hostedContent = HostedContent(transportControls, windowProperties) 0x1cdffd62c [UNREAD]
+    //   +0x50 backgroundArtwork = BackgroundArtwork(artwork, hostedContent, windowProperties) 0x1cdf5ed04 [UNREAD]
+    //   PublishedOnChange users still to port from their inits: MiniPlayerMetadata.
+    // UNREAD 0x1cdee451c TimeControl init (nested: TimeControl.Strings 0x1ce132ff4/0x1ce131c20, Markers 0x1ce14e320, PassthroughSubjects +0x70/+0x78, PlaybackPosition lazy)
+}
+
+#if MCUI_APPLE_INTERNAL
+extension MCUI.NPVM.TrailingBadge: Equatable {                                  // 0x1cdfd172c
+    static func == (l: Self, r: Self) -> Bool {
+        guard l.accessibilityDescription == r.accessibilityDescription else { return false }
+        return l.textView == r.textView                               // SwiftUI.Text.== $s7SwiftUI4TextV2eeoiySbAC_ACtFZ (internal symbol)
+    }
+}
+#endif
