@@ -65,4 +65,14 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)setAllowsDisplayCompositing:(BOOL)allows;
 @end
 
+/// AVFCore private class (exported by /System/Library/PrivateFrameworks/AVFCore.framework, stub tbd in Stubs/).
+/// MediaCoreUI NowPlayingViewModel.TimeControl.Strings: init, setStyle: 1 (elapsed) / 2 (remaining), stringFromSeconds:.
+@interface AVTimeFormatter : NSObject
+- (void)setStyle:(NSInteger)style;
+- (NSString *)stringFromSeconds:(double)seconds;
+@end
+
+/// AccessibilityUtilities private C function (stub tbd in Stubs/). MediaCoreUI uses it for time accessibility labels.
+FOUNDATION_EXTERN NSString * _Nullable AXDurationStringForDuration(double duration);
+
 NS_ASSUME_NONNULL_END

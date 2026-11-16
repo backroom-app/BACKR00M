@@ -510,10 +510,10 @@ extension MCUI.NPVM {
 
         var totalDuration: String = "--:--"                                                      // +0x10 (smol 0x2d2d3a2d2d)
         var totalDurationAccessibilityLabel: String = TimeControlStrings.missingTimeAccessibilityLabel              // +0x20 (0x1e7926898 copy)
-        let timeElapsed = TimestampCache(format: { TimeControlStrings.elapsedFormatter.stringFromSeconds($0) })     // +0x30 thunk 0x1ce134374 -> 0x1cdf14f64 -> 0x1ce1319f8 (elapsedFormatter)
-        let timeRemaining = TimestampCache(format: { TimeControlStrings.remainingFormatter.stringFromSeconds($0) }) // +0x38 0x1ce1319d4 (remainingFormatter)
+        let timeElapsed = TimestampCache(format: { TimeControlStrings.elapsedFormatter.string(fromSeconds: $0) })     // +0x30 thunk 0x1ce134374 -> 0x1cdf14f64 -> 0x1ce1319f8 (elapsedFormatter)
+        let timeRemaining = TimestampCache(format: { TimeControlStrings.remainingFormatter.string(fromSeconds: $0) }) // +0x38 0x1ce1319d4 (remainingFormatter)
         let timeElapsedAX = TimestampCache(format: { AXDurationStringForDuration($0) ?? TimeControlStrings.missingTimeAccessibilityLabel })     // +0x40 thunk 0x1ce134378 -> 0x1ce131a78
-        let totalDurationCache = TimestampCache(format: { TimeControlStrings.elapsedFormatter.stringFromSeconds($0) })                           // +0x48 (same as +0x30)
+        let totalDurationCache = TimestampCache(format: { TimeControlStrings.elapsedFormatter.string(fromSeconds: $0) })                           // +0x48 (same as +0x30)
         let totalDurationAccessibilityCache = TimestampCache(format: { AXDurationStringForDuration($0) ?? TimeControlStrings.missingTimeAccessibilityLabel }) // +0x50 (same as +0x40)
     }
 
