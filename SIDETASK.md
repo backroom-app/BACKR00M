@@ -137,3 +137,4 @@ Working rules from your corrections: one commit per fix; never build (main build
 - [ ] Step 4: cover art file names = album name; lyrics cache and artwork stay untracked.
 - Verified: Info.plist already sets UIFileSharingEnabled + LSSupportsOpeningDocumentsInPlace, so Documents shows in Files. No existing file hashing/watching; scanner uses mtime only.
 - Gotcha: `Play History.json` doesn't post AMRDatabaseDidChange (unverified); new file needs adding to the Xcode project if sources aren't globbed (project.yml).
+- [x] Credentials (Nov 16): all secrets (Spotify, Last.fm, Create login, module secrets) now live in `Credentials.json` in Files, AES-GCM encrypted; the key is the only thing left in the real Keychain (KeychainStore keeps its API, old Keychain items migrate on first read). Not tracked/backed up by AppDataRegistry on purpose. Not built.
