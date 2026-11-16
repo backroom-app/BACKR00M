@@ -60,7 +60,7 @@ enum KeychainStore {
 
     private static let masterAccount = "credentials.masterkey"
     private static let lock = NSLock()
-    private static var cache: [String: String]?
+    private nonisolated(unsafe) static var cache: [String: String]?   // guarded by `lock`
 
     private static var fileURL: URL { DatabaseStore.folder.appendingPathComponent("Credentials.json") }
 
