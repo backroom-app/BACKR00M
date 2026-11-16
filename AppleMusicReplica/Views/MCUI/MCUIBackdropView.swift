@@ -1,3 +1,5 @@
+// SKIPPED (owner, Nov 16): the app's background already works (NativeBackdrop hosts Apple's real BackdropView). Reference only;
+// the renderer parts are parked behind MCUI_BACKDROP_PORT (never set) because Apple's renderer internals are not exported.
 // MCUIBackdropView.swift
 // Literal port of Apple's MediaCoreUI/BackdropView.swift (iOS 27.0.1, dsc 24A446).
 // File membership evidence: string "MediaCoreUI/BackdropView.swift" referenced at 0x1ce123b2c
@@ -15,7 +17,7 @@ import QuartzCore
 import MetalKit
 import SwiftUI
 import os
-#if MCUI_APPLE_INTERNAL
+#if MCUI_BACKDROP_PORT
 import MediaCoreUI
 #endif
 
@@ -36,7 +38,7 @@ extension MCUI {
         enum Error: Swift.Error { case noMetalContext }   // descriptor 0x1ce2479cc; nesting parent unproven
 
         // slot 0x48
-#if MCUI_APPLE_INTERNAL
+#if MCUI_BACKDROP_PORT
         var renderer: MediaCoreUI.Backdrop.CompositeRenderer? = nil
 #endif
         var contentView: MTKView? = nil                              // slot 0x50
@@ -51,7 +53,7 @@ extension MCUI {
             self.image = image
             self.allowsDisplayCompositing = allowsDisplayCompositing
             super.init(frame: .zero)                                 // 0x1ce1239d0
-#if MCUI_APPLE_INTERNAL
+#if MCUI_BACKDROP_PORT
             setup()                                                  // 0x1ce1239d8
 #endif
         }
@@ -67,7 +69,7 @@ extension MCUI {
             updatePreferredFramesPerSecond()
         }
 
-#if MCUI_APPLE_INTERNAL
+#if MCUI_BACKDROP_PORT
         // 0x1ce122920
         private func setup() {
             do {
@@ -118,7 +120,7 @@ extension MCUI {
             }
         }
 
-#if MCUI_APPLE_INTERNAL
+#if MCUI_BACKDROP_PORT
         // 0x1ce12388c
         private func setRenderer(_ renderer: MediaCoreUI.Backdrop.CompositeRenderer) {
             self.renderer = renderer                                          // 0x1ce1238b0 (field 0x48; releases old)
@@ -129,7 +131,7 @@ extension MCUI {
 
         // 0x1ce12269c (internal: 0x1cdeec028 in another file calls it)
         func updateImage() {
-#if MCUI_APPLE_INTERNAL
+#if MCUI_BACKDROP_PORT
             guard let mtk = contentView, let renderer = renderer else { return }   // 0x1ce1226c8, 0x1ce1226d8
             let current = renderer.imageStorage                               // 0x1ce1226e4 (field 0x1e6365b68)
             if current == nil && image == nil { return }                      // 0x1ce122760
@@ -141,7 +143,7 @@ extension MCUI {
 
         // 0x1ce122ecc
         private func updatePreferredFramesPerSecond() {
-#if MCUI_APPLE_INTERNAL
+#if MCUI_BACKDROP_PORT
             guard let mtk = contentView, let renderer = renderer else { return }   // 0x1ce122ef0, 0x1ce122f00
             guard let device = mtk.device else { return }                     // 0x1ce122f24
             var fps = mtk.window?.windowScene?.screen.maximumFramesPerSecond ?? 0x1e   // 0x1ce122f30..0x1ce122f88
@@ -161,12 +163,12 @@ extension MCUI {
             let oldIntensity = self.intensity
             self.intensity = intensity                                            // 0x1ce1222d8
             if intensity != oldIntensity {
-#if MCUI_APPLE_INTERNAL
+#if MCUI_BACKDROP_PORT
                 // UNREAD 0x1ce12231c renderer?.<field 0x1e6365b48>.<Float @+0x40> = intensity; renderer?.<internal 0x1ce0c38dc>()
 #endif
             }
             self.crossfadeDuration = crossfadeDuration                            // 0x1ce122370
-#if MCUI_APPLE_INTERNAL
+#if MCUI_BACKDROP_PORT
             renderer?.crossfadeDuration = Float(crossfadeDuration)            // 0x1ce1223a8 (Float field 0x1e6365b58)
 #endif
             self.allowsDisplayCompositing = allowsDisplayCompositing              // 0x1ce1223f8
