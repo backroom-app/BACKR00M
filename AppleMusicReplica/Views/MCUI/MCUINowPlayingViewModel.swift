@@ -1209,3 +1209,42 @@ extension NowPlayingViewModel.BackgroundArtwork {
     }
 }
 #endif // wave 3
+
+// ===== Wave 4 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated: never compiled until finished and checked.
+#if MCUI_UNREAD
+// ---- g-hcclosures: HostedContent closures 0x1cdffd504/52c (tracking) + 0x1cdffe54c/534 (withMutation): forwarders to 0x1cdffb278/0x1cdffb8ec/0x1cdffdf24/0x1cdffde10
+// Partial port of 4 NowPlayingViewModel.HostedContent closures (MediaCoreUI, arm64).
+// Bodies are NOT ported: each closure forwards to a callee that was not read.
+// Register notes come from the disassembly only. No semantics inferred.
+
+// 0x1cdffd504 (apply closure of withObservationTracking(.didSet), from 0x1cdffb04c)
+// 0x1cdffd504 pacibsp / stp x29,x30 / mov x29,sp   (prologue, frame only)
+// 0x1cdffd510 mov x3, x0                           (x0 incoming -> x3, the WindowProperties value)
+// 0x1cdffd514 ldr x0, [x20, #0x10]                 (x20 = closure context; field at +0x10)
+// 0x1cdffd518 ldrb w2, [x20, #0x19]                (context byte at +0x19 -> w2)
+// 0x1cdffd51c ldrb w1, [x20, #0x18]                (context byte at +0x18 -> w1)
+// 0x1cdffd520 bl 0x1cdffb278                       (call with x0=field, w1, w2, x3=value)
+// 0x1cdffd524 ldp x29,x30 / 0x1cdffd528 retab      (epilogue)
+// UNREAD 0x1cdffb278 callee body not read (tool budget). Its Swift meaning is unknown.
+// UNREAD 0x1cdffd504 context layout: x20 is read as HostedContent-like at +0x10 here, but the task
+//        describes the context as weak self + one byte. Confirm which object x20 is before porting.
+
+// 0x1cdffd52c (onChange closure of withObservationTracking(.didSet))
+// 0x1cdffd52c ldr x1, [x20, #0x10]                 (context field at +0x10 -> x1)
+// 0x1cdffd530 ldrb w2, [x20, #0x18]                (context byte at +0x18 -> w2)
+// 0x1cdffd534 b 0x1cdffb8ec                        (tail branch; x0 passed through unchanged)
+// UNREAD 0x1cdffb8ec callee body not read (tool budget).
+// UNREAD 0x1cdffd52c same context-layout question as 0x1cdffd504.
+
+// 0x1cdffe54c (withMutation closure from HostedContent.init, sets _selectedContent at +0x28)
+// 0x1cdffe54c pacibsp / stp / mov x29,sp           (prologue)
+// 0x1cdffe558 bl 0x1cdffdf24                       (x0 passed through, no other args set)
+// 0x1cdffe55c ldp x29,x30 / 0x1cdffe560 retab      (epilogue)
+// UNREAD 0x1cdffdf24 callee body not read (tool budget). The write to +0x28 is not visible here.
+
+// 0x1cdffe534 (withMutation closure from HostedContent.init, sets _defaultContent at +0x18)
+// 0x1cdffe534 pacibsp / stp / mov x29,sp           (prologue)
+// 0x1cdffe540 bl 0x1cdffde10                       (x0 passed through, no other args set)
+// 0x1cdffe544 ldp x29,x30 / 0x1cdffe548 retab      (epilogue)
+// UNREAD 0x1cdffde10 callee body not read (tool budget). The write to +0x18 is not visible here.
+#endif // wave 4
