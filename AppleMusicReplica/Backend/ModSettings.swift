@@ -27,11 +27,17 @@ final class ModSettings: ObservableObject {
         static let preloadWindow = "AMRModPreloadWindow"
         static let preloadWifiOnly = "AMRModPreloadWifiOnly"
         static let animatedCovers = "AMRModAnimatedCovers"
+        static let fetchOfflineLyrics = "AMRModFetchOfflineLyrics"
     }
 
     /// Apple's animated covers everywhere (Now Playing, album pages, lock screen). Default ON.
     @Published var animatedCovers: Bool {
         didSet { defaults.set(animatedCovers, forKey: Key.animatedCovers) }
+    }
+    /// Look lyrics up online for downloaded/offline tracks. Default ON; OFF keeps
+    /// offline tracks to lyrics already on the file, saved, or attached.
+    @Published var fetchOfflineLyrics: Bool {
+        didSet { defaults.set(fetchOfflineLyrics, forKey: Key.fetchOfflineLyrics) }
     }
     /// Current lyric line as lock-screen animated artwork.
     @Published var lockScreenLyrics: Bool {
@@ -164,6 +170,7 @@ final class ModSettings: ObservableObject {
     private init() {
         animatedCovers = defaults.object(forKey: Key.animatedCovers) as? Bool ?? true
         lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
+        fetchOfflineLyrics = defaults.object(forKey: Key.fetchOfflineLyrics) as? Bool ?? true
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
         // Default OFF: keep the iOS 27 toolbar background; the owner can
