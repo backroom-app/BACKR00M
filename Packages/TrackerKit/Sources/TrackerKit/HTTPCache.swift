@@ -26,7 +26,7 @@ actor HTTPCache {
         self.session = session
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        self.directory = base.appendingPathComponent("ArtistGridKit", isDirectory: true)
+        self.directory = base.appendingPathComponent("TrackerKit", isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
@@ -65,7 +65,7 @@ actor HTTPCache {
 
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {
-            throw ArtistGridError.invalidResponse
+            throw TrackerError.invalidResponse
         }
 
         switch http.statusCode {
@@ -99,7 +99,7 @@ actor HTTPCache {
         default:
             // Serve a stale copy rather than failing outright, when we have one.
             if let entry, http.statusCode >= 500 { return entry.data }
-            throw ArtistGridError.httpStatus(http.statusCode)
+            throw TrackerError.httpStatus(http.statusCode)
         }
     }
 

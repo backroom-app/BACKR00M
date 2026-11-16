@@ -1,6 +1,6 @@
 import XCTest
 import UIKit
-@testable import AppleMusicReplica
+@testable import Backroom
 
 /// Exercises the transplanted Vitrine Objective-C engine directly:
 /// name normalization, HLS stream picking, a live Apple Music animated-cover

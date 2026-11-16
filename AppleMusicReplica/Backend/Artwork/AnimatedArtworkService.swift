@@ -22,7 +22,7 @@ import OSLog
 final class AnimatedArtworkService {
     static let shared = AnimatedArtworkService()
 
-    private static let log = Logger(subsystem: "music.replica",
+    private static let log = Logger(subsystem: "backroom",
                                     category: "AnimatedArtwork")
 
     /// Bound to the track id the cached artwork was built for.

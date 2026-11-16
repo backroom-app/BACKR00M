@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppleMusicReplica
+@testable import Backroom
 
 /// The lock-screen active-line rule, the artist-logo page-JSON parser,
 /// and the lyric version similarity grouping.

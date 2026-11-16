@@ -205,10 +205,6 @@ struct OnlineAlbumView: View {
             if let url = URL(string: "https://music.apple.com/us/album/\(album.albumID)") {
                 return url
             }
-        case .deezer:
-            if let url = URL(string: "https://www.deezer.com/album/\(album.albumID)") {
-                return url
-            }
         default:
             break
         }

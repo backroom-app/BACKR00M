@@ -1,7 +1,7 @@
 import XCTest
-@testable import ArtistGridKit
+@testable import TrackerKit
 
-final class ArtistGridKitTests: XCTestCase {
+final class TrackerKitTests: XCTestCase {
 
     // MARK: - CSV
 
@@ -12,7 +12,7 @@ final class ArtistGridKitTests: XCTestCase {
         Kanye West,abc123,"Alt, Credit",0,0,false
         Playboi Carti,,,1,1,false
         """
-        let artists = ArtistGridAPI.parseArtistsCSV(csv)
+        let artists = TrackerAPI.parseArtistsCSV(csv)
         XCTAssertEqual(artists.count, 2)
         XCTAssertEqual(artists[0].name, "Kanye West")
         XCTAssertEqual(artists[0].credit, "Nicole, Edideaur")
@@ -67,7 +67,7 @@ final class ArtistGridKitTests: XCTestCase {
                   "track_length": "4:14",
                   "available_length": "Full",
                   "quality": "High Quality",
-                  "links": [{"url": "https://pillows.su/f/abc123"}, {"url": "https://x.com", "text": "alt"}]
+                  "links": [{"url": "https://example.com/f/abc123"}, {"url": "https://x.com", "text": "alt"}]
                 },
                 {
                   "name": "Bare String Name",
@@ -105,30 +105,26 @@ final class ArtistGridKitTests: XCTestCase {
 
     // MARK: - Link resolution
 
-    func testTrackSourceDetection() {
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://pillows.su/f/abc"), .pillows)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://pillowcase.su/f/abc"), .pillows)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://pixeldrain.com/u/abc123"), .pixeldrain)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://imgur.gg/f/abc123"), .imgur)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://soundcloud.com/a/b"), .soundcloud)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://drive.google.com/file/d/abc/view"), .googledrive)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://exoshare.org/share/abc"), .exoshare)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://youtu.be/abc"), .youtube)
-        XCTAssertEqual(TrackLinkResolver.source(for: "https://example.com/x.mp3"), .unknown)
+    func testResolutionGoesThroughTheModule() async {
+        TrackLinkResolver.linkResolver = nil
+        let none = await TrackLinkResolver.resolve("https://pixeldrain.com/u/AbC123")
+        XCTAssertNil(none, "no tracker module: nothing resolves")
+
+        TrackLinkResolver.linkResolver = { urls in URL(string: "https://example.com/\(urls.count)") }
+        let one = await TrackLinkResolver.resolve("https://pixeldrain.com/u/AbC123")
+        XCTAssertEqual(one?.absoluteString, "https://example.com/1")
+        TrackLinkResolver.linkResolver = nil
     }
 
-    func testStaticLinkResolution() async {
-        let pillows = await TrackLinkResolver.resolve("https://pillows.su/f/47bf0495be0f1af721cfb718834c48f3")
-        XCTAssertEqual(pillows?.absoluteString, "https://api.pillows.su/api/download/47bf0495be0f1af721cfb718834c48f3")
-
-        let pixeldrain = await TrackLinkResolver.resolve("https://pixeldrain.com/u/AbC123")
-        XCTAssertEqual(pixeldrain?.absoluteString, "https://fuck-unvaulted.artistgrid.cx/AbC123")
-
-        let drive = await TrackLinkResolver.resolve("https://drive.google.com/file/d/XYZ_-1/view")
-        XCTAssertEqual(drive?.absoluteString, "https://fuck-unvaulted.artistgrid.cx/gd/XYZ_-1")
-
-        let youtube = await TrackLinkResolver.resolve("https://youtu.be/abc")
-        XCTAssertNil(youtube)
+    func testUnconfiguredAPIIsUnavailable() async {
+        let api = TrackerAPI()
+        do {
+            _ = try await api.fetchArtists()
+            XCTFail("an unconfigured API must not fetch")
+        } catch TrackerError.unavailable {
+        } catch {
+            XCTFail("expected .unavailable, got \(error)")
+        }
     }
 
     // MARK: - Search
@@ -209,7 +205,7 @@ final class CachingTests: XCTestCase {
         )
         MockURLProtocol.headers = ["ETag": "\"\(unique)\"", "Cache-Control": "public, max-age=1800"]
 
-        let api = ArtistGridAPI(
+        let api = TrackerAPI(
             configuration: .init(
                 artistsCSVURL: URL(string: "https://caching-a.example/\(unique)/artists.csv")!,
                 catalogFreshness: 1800
@@ -236,7 +232,7 @@ final class CachingTests: XCTestCase {
         )
         MockURLProtocol.headers = ["ETag": "\"\(unique)\"", "Cache-Control": "public, max-age=0"]
 
-        let api = ArtistGridAPI(
+        let api = TrackerAPI(
             configuration: .init(
                 artistsCSVURL: URL(string: "https://caching-b.example/\(unique)/artists.csv")!,
                 catalogFreshness: 0 // always revalidate
@@ -256,26 +252,30 @@ final class CachingTests: XCTestCase {
 // MARK: - Live integration tests
 
 /// Run with `ARTISTGRID_LIVE=1 swift test` to hit the real endpoints.
-final class ArtistGridLiveTests: XCTestCase {
+final class TrackerLiveTests: XCTestCase {
 
     private func requireLive() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["ARTISTGRID_LIVE"] == "1", "Set ARTISTGRID_LIVE=1 to run")
+        TrackerAPI.shared = TrackerAPI(configuration: .init(
+            trackerBaseURL: URL(string: "https://trackerapi.artistgrid.cx"),
+            artistsCSVURL: URL(string: "https://artists.artistgrid.cx/artists.csv"),
+            assetsBaseURL: URL(string: "https://assets.artistgrid.cx")))
     }
 
     func testLiveArtistCatalog() async throws {
         try requireLive()
-        let artists = try await ArtistGridAPI.shared.fetchArtists(allowCache: false)
+        let artists = try await TrackerAPI.shared.fetchArtists(allowCache: false)
         XCTAssertGreaterThan(artists.count, 50)
         XCTAssertTrue(artists.contains { $0.name.localizedCaseInsensitiveContains("Kanye") })
     }
 
     func testLiveTrackerFetchAndSearch() async throws {
         try requireLive()
-        let artists = try await ArtistGridAPI.shared.fetchArtists(allowCache: false)
+        let artists = try await TrackerAPI.shared.fetchArtists(allowCache: false)
         guard let artist = artists.first(where: { $0.baseName == "Kanye West" }) else {
             return XCTFail("Kanye West not found in catalog")
         }
-        let tracker = try await ArtistGridAPI.shared.fetchTracker(sheetId: artist.sheetId, allowCache: false)
+        let tracker = try await TrackerAPI.shared.fetchTracker(sheetId: artist.sheetId, allowCache: false)
         XCTAssertFalse(tracker.eras?.isEmpty ?? true)
         let hits = TrackSearch.tracks(in: tracker, matching: "benz")
         XCTAssertFalse(hits.isEmpty)

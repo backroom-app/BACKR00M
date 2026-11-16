@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppleMusicReplica
+@testable import Backroom
 
 /// The string rules that decide which tracker rows are kept and how their
 /// free-form columns are read. Pins the cases the doc comments promise.

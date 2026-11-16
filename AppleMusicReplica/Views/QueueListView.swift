@@ -1,4 +1,4 @@
-import ArtistGridKit
+import TrackerKit
 import SwiftUI
 import TipKit
 import UniformTypeIdentifiers
@@ -98,9 +98,9 @@ struct QueueHeaderOverlay: View {
     @State private var albumSheet: LocalAlbum?
     @State private var localArtistSheet: String?
     @State private var onlineArtistSheet: OnlineArtist?
-    /// ArtistGrid tracker destination for "Go to Album" on a streaming row:
+    /// Tracker tracker destination for "Go to Album" on a streaming row:
     /// the linked artist plus the era to jump to once the tracker loads.
-    @State private var artistGridSheet: ArtistGridDestination?
+    @State private var trackerSheet: TrackerDestination?
 
     /// Local row identities for Continue Playing. The player queue can hold
     /// the same song twice, so rows can't key on item id — and keying on
@@ -134,26 +134,26 @@ struct QueueHeaderOverlay: View {
 
     /// The current track's library album, for the menu's Go to Album. Nil for
     /// streaming rows (they have no local album view to open) — those fall
-    /// through to the ArtistGrid tracker destination below instead.
+    /// through to the Tracker tracker destination below instead.
     private var currentAlbum: LocalAlbum? {
         guard let track = currentTrack else { return nil }
         let key = ArtworkStore.albumKey(for: track) ?? ""
         return MediaLibrary.shared.albums.first(where: { $0.id == "album.\(key)" })
     }
 
-    /// One ArtistGrid tracker to open: the linked artist + the era to jump
+    /// One Tracker tracker to open: the linked artist + the era to jump
     /// to. Identifiable so it can own a sheet.
-    private struct ArtistGridDestination: Identifiable {
+    private struct TrackerDestination: Identifiable {
         let artist: Artist
         let eraName: String?
         var id: String { artist.id + "#" + (eraName ?? "") }
     }
 
-    /// True when the playing row is an ArtistGrid stream with a recoverable
+    /// True when the playing row is an Tracker stream with a recoverable
     /// artist link — "Go to Album" stays enabled for it and opens the
     /// artist's tracker at the right era.
-    private var canGoToArtistGrid: Bool {
-        currentTrack?.isArtistGridStream == true
+    private var canGoToTracker: Bool {
+        currentTrack?.isTrackerStream == true
     }
 
     /// "Delete from Library" only applies to the current track when its file
@@ -416,7 +416,7 @@ struct QueueHeaderOverlay: View {
             }
             .preferredColorScheme(.dark)
         }
-        .sheet(item: $artistGridSheet) { dest in
+        .sheet(item: $trackerSheet) { dest in
             NavigationStack {
                 ArtistCatalogView(artist: dest.artist, jumpToEra: dest.eraName)
             }
@@ -426,20 +426,20 @@ struct QueueHeaderOverlay: View {
 
     // MARK: - Shuffle-pill menu actions
 
-    /// "Go to Album" for an ArtistGrid stream: resolve the linked artist
+    /// "Go to Album" for an Tracker stream: resolve the linked artist
     /// (by sheet id from the row, falling back to a name match over the
     /// cached catalog) and open the tracker, jumping to the row's era.
-    private func openArtistGridForCurrentTrack() async {
-        guard let track = currentTrack, track.isArtistGridStream else { return }
-        let artists = (try? await ArtistGridAPI.shared.fetchArtists()) ?? []
+    private func openTrackerForCurrentTrack() async {
+        guard let track = currentTrack, track.isTrackerStream else { return }
+        let artists = (try? await TrackerAPI.shared.fetchArtists()) ?? []
         guard !artists.isEmpty else { return }
         // Broken into steps on purpose: the one-expression version (nil-
         // coalescing a sheet-id match with a name-match closure) blew the
         // type-checker past its limit on device builds.
-        if let sheet = track.artistGridSheetID,
+        if let sheet = track.trackerSheetID,
            let bySheet = artists.first(where: { $0.sheetId == sheet }) {
-            artistGridSheet = ArtistGridDestination(artist: bySheet,
-                                                    eraName: track.artistGridEraName)
+            trackerSheet = TrackerDestination(artist: bySheet,
+                                                    eraName: track.trackerEraName)
             return
         }
         let names: [String] = [track.albumArtistName, track.artistName].compactMap { $0 }
@@ -451,8 +451,8 @@ struct QueueHeaderOverlay: View {
                 $0.caseInsensitiveCompare(candidate.baseName) == .orderedSame
             })
             if nameHit || baseHit {
-                artistGridSheet = ArtistGridDestination(artist: candidate,
-                                                        eraName: track.artistGridEraName)
+                trackerSheet = TrackerDestination(artist: candidate,
+                                                        eraName: track.trackerEraName)
                 return
             }
         }

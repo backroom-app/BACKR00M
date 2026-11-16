@@ -115,21 +115,10 @@ final class ApplePlaylistStore {
                       && url?.path.contains("/playlist/") == true)
             ? url!
             : pageURL(id: id)
-        guard let target else { return nil }
-
-        var request = URLRequest(url: target)
-        request.setValue(AppleArtistPageFetch.safariUA, forHTTPHeaderField: "User-Agent")
-        request.setValue("en-US,en;q=0.9", forHTTPHeaderField: "Accept-Language")
-        request.timeoutInterval = 12
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode),
-                  let html = String(data: data, encoding: .utf8) else { return nil }
-            return html
-        } catch {
-            os_log(.info, "[ApplePlaylist] unreachable: %{public}@", error.localizedDescription)
-            return nil
-        }
+        guard let target, target.host?.hasSuffix("music.apple.com") == true else { return nil }
+        var path = String(target.path.drop { $0 == "/" })
+        if let query = target.query { path += "?" + query }
+        return await ModuleRegistry.shared.webPage(path)
     }
 
     /// The first whitespace-separated token of a section id — Apple appends the

@@ -1,24 +1,22 @@
 import Foundation
 
-/// Image formats offered by the ArtistGrid asset CDN.
+/// Image formats offered by the Tracker asset CDN.
 public enum AssetFormat: String, Sendable, CaseIterable {
     case webp, jpg, jxl
 }
 
-/// Async client for the (unofficial) ArtistGrid / TrackerHub HTTP services.
-///
-/// - Catalog: `https://artists.artistgrid.cx/artists.csv`
-/// - Tracker: `https://trackerapi.artistgrid.cx/sh/{sheetId}/…`
-/// - Assets:  `https://assets.artistgrid.cx/{format}/{filename}`
+/// Async client for tracker services. It has no built-in addresses: the app configures
+/// `shared` from a tracker module (catalog CSV, tracker API base, asset base). Unconfigured,
+/// every fetch throws `.unavailable` and images are nil.
 ///
 /// Responses are cached with ETag revalidation (memory + disk). Tracker payloads
 /// can be multiple megabytes, so prefer the per-tab / per-gid endpoints when you
 /// only need one tab.
-public actor ArtistGridAPI {
+public actor TrackerAPI {
     public struct Configuration: Sendable {
-        public var trackerBaseURL: URL
-        public var artistsCSVURL: URL
-        public var assetsBaseURL: URL
+        public var trackerBaseURL: URL?
+        public var artistsCSVURL: URL?
+        public var assetsBaseURL: URL?
         public var userAgent: String
 
         /// Seconds the artist catalog is served from cache **without any network request**.
@@ -28,10 +26,10 @@ public actor ArtistGridAPI {
         public var trackerFreshness: TimeInterval
 
         public init(
-            trackerBaseURL: URL = URL(string: "https://trackerapi.artistgrid.cx")!,
-            artistsCSVURL: URL = URL(string: "https://artists.artistgrid.cx/artists.csv")!,
-            assetsBaseURL: URL = URL(string: "https://assets.artistgrid.cx")!,
-            userAgent: String = "ArtistGridKit/1.0 (iOS)",
+            trackerBaseURL: URL? = nil,
+            artistsCSVURL: URL? = nil,
+            assetsBaseURL: URL? = nil,
+            userAgent: String = "TrackerKit/1.0 (iOS)",
             catalogFreshness: TimeInterval = 30 * 60,
             trackerFreshness: TimeInterval = 30 * 60
         ) {
@@ -44,9 +42,10 @@ public actor ArtistGridAPI {
         }
     }
 
-    public static let shared = ArtistGridAPI()
+    /// Replaced by the app when a tracker module is added or removed.
+    nonisolated(unsafe) public static var shared = TrackerAPI()
 
-    public let configuration: Configuration
+    public nonisolated let configuration: Configuration
     private let cache: HTTPCache
 
     public init(configuration: Configuration = Configuration(), session: URLSession = .shared) {
@@ -65,7 +64,7 @@ public actor ArtistGridAPI {
     /// The list is small (a few hundred KB) and ETag-revalidated, so it's cheap
     /// to call on launch and then search locally.
     public func fetchArtists(allowCache: Bool = true) async throws -> [Artist] {
-        let url = configuration.artistsCSVURL
+        guard let url = configuration.artistsCSVURL else { throw TrackerError.unavailable }
         let data = try await cache.data(
             for: url,
             headers: requestHeaders,
@@ -73,7 +72,7 @@ public actor ArtistGridAPI {
             freshness: configuration.catalogFreshness
         )
         guard let text = String(data: data, encoding: .utf8) else {
-            throw ArtistGridError.decoding("Artists CSV was not valid UTF-8")
+            throw TrackerError.decoding("Artists CSV was not valid UTF-8")
         }
         return Self.parseArtistsCSV(text)
     }
@@ -96,8 +95,9 @@ public actor ArtistGridAPI {
     }
 
     private func fetchTracker(path: String, allowCache: Bool) async throws -> V3Response {
-        guard let url = URL(string: path, relativeTo: configuration.trackerBaseURL) else {
-            throw ArtistGridError.invalidURL(path)
+        guard let base = configuration.trackerBaseURL else { throw TrackerError.unavailable }
+        guard let url = URL(string: path, relativeTo: base) else {
+            throw TrackerError.invalidURL(path)
         }
         let data = try await cache.data(
             for: url,
@@ -108,7 +108,7 @@ public actor ArtistGridAPI {
         do {
             return try Self.decoder.decode(V3Response.self, from: data)
         } catch {
-            throw ArtistGridError.decoding(String(describing: error))
+            throw TrackerError.decoding(String(describing: error))
         }
     }
 
@@ -121,21 +121,17 @@ public actor ArtistGridAPI {
 
     public func artistImageURL(for artist: Artist, format: AssetFormat = .webp) -> URL? {
         let filename = format == .webp ? artist.imageFilename : artist.imageFilename.replacingOccurrences(of: ".webp", with: ".\(format.rawValue)")
-        return configuration.assetsBaseURL
+        return configuration.assetsBaseURL?
             .appendingPathComponent(format.rawValue)
             .appendingPathComponent(filename)
     }
 
-    /// The public web URL for a tracker (`https://artistgrid.cx/sh/{id}`).
-    public nonisolated func trackerWebURL(sheetId: String) -> URL? {
-        URL(string: "https://artistgrid.cx/sh/\(Self.encode(sheetId))")
-    }
 
     // MARK: - Cache control
 
     public func invalidateTracker(sheetId: String) async {
         for path in ["/sh/\(Self.encode(sheetId))/"] {
-            if let url = URL(string: path, relativeTo: configuration.trackerBaseURL) {
+            if let base = configuration.trackerBaseURL, let url = URL(string: path, relativeTo: base) {
                 await cache.invalidate(url)
             }
         }

@@ -34,8 +34,6 @@ enum ShareKit {
             switch provider {
             case SearchProviderID.itunes.rawValue:
                 link = URL(string: "https://music.apple.com/us/song/\(trackID)")
-            case SearchProviderID.deezer.rawValue:
-                link = URL(string: "https://www.deezer.com/track/\(trackID)")
             default:
                 break
             }

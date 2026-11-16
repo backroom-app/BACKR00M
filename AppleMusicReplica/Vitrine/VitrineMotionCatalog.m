@@ -1,25 +1,19 @@
-// Animated album covers, artist logos and songs by ISRC from Apple Music's catalog. The catalog takes the developer
-// token Apple Music's web player carries, so the token is read out of the web player's script and
-// kept until it is about to expire. Answers are kept for the launch, and an album's for a week on disk.
+// Animated album covers, artist logos and songs by ISRC from the music catalog. Catalog requests go through
+// SGCatalogFetch, which the app points at an added web module; without one nothing is asked.
+// Answers are kept for the launch, and an album's for a week on disk.
 // Vitrine port of Shared/AnimatedArtwork/SGMotionCatalog.m (My-Name-Is-Jeff/vitrine, GPL-3.0).
 // Body verbatim; only the two imports below are retargeted to the local shim/catalog headers.
 #import "VitrineCoreShim.h"
 #import "VitrineMotionCatalog.h"
 
-static NSString *const kTokenKey = @"spotifyglass.motion.token";
-static NSString *const kBrowse = @"https://music.apple.com/us/browse";
-static NSString *const kSearch = @"https://amp-api.music.apple.com/v1/catalog/us/search";
 static NSString *const kSafari = @"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
-// A token this close to its expiry is read again rather than used.
-static const NSTimeInterval kTokenMargin = 3600;
 
 // Main queue only. NSNull is kept for an album or artist that has nothing.
 static NSMutableDictionary<NSString *, id> *sg_kept;
 static NSMutableDictionary<NSString *, NSMutableArray *> *sg_waiting;
-static NSMutableArray<void (^)(NSString *)> *sg_tokenWaiting;
 
 // An album's answer, its clip's address or that it has none, kept on disk so that an album opened before starts at
-// once after a relaunch, without the token and the search. Older answers are asked again.
+// once after a relaunch, without the search. Older answers are asked again.
 static const NSTimeInterval kAlbumAnswerLife = 7 * 24 * 3600;
 
 static NSURL *albumAnswersFile(void) {
@@ -52,7 +46,6 @@ static void setUp(void) {
             sg_kept[key] = url.length ? ([NSURL URLWithString:url] ?: NSNull.null) : NSNull.null;
         }
         sg_waiting = [NSMutableDictionary dictionary];
-        sg_tokenWaiting = [NSMutableArray array];
     });
 }
 
@@ -189,86 +182,7 @@ static void fetch(NSURLRequest *request, id (^parse)(NSData *data), void (^done)
     }] resume];
 }
 
-#pragma mark - token
-
-static NSDictionary *claimsOf(NSString *jwt) {
-    NSArray<NSString *> *parts = [jwt isKindOfClass:NSString.class] ? [jwt componentsSeparatedByString:@"."] : nil;
-    if (parts.count != 3) return nil;
-    NSMutableString *payload = [[[parts[1] stringByReplacingOccurrencesOfString:@"-" withString:@"+"]
-                                 stringByReplacingOccurrencesOfString:@"_" withString:@"/"] mutableCopy];
-    while (payload.length % 4) [payload appendString:@"="];
-    NSData *data = [[NSData alloc] initWithBase64EncodedString:payload options:0];
-    id claims = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
-    return [claims isKindOfClass:NSDictionary.class] ? claims : nil;
-}
-
-static BOOL usable(NSString *jwt) {
-    id expiry = claimsOf(jwt)[@"exp"];
-    return [expiry isKindOfClass:NSNumber.class] && [expiry doubleValue] - NSDate.date.timeIntervalSince1970 > kTokenMargin;
-}
-
-// The script holds several JWTs; the web player's own is the one the catalog takes.
-static NSString *tokenIn(NSData *script) {
-    NSString *text = textOf(script);
-    if (!text) return nil;
-    NSRegularExpression *jwt = [NSRegularExpression regularExpressionWithPattern:@"eyJ[A-Za-z0-9_-]+\\.eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+" options:0 error:nil];
-    for (NSTextCheckingResult *match in [jwt matchesInString:text options:0 range:NSMakeRange(0, text.length)]) {
-        NSString *candidate = [text substringWithRange:match.range];
-        if ([claimsOf(candidate)[@"iss"] isEqual:@"AMPWebPlay"]) return candidate;
-    }
-    return nil;
-}
-
-// The script's name carries a hash that changes with every web player release, so the page names it.
-static void readToken(void (^done)(NSString *token)) {
-    NSURL *browse = [NSURL URLWithString:kBrowse];
-    fetch(requestFor(browse), ^id(NSData *data) {
-        NSString *html = textOf(data);
-        if (!html) return nil;
-        NSRange path = [html rangeOfString:@"/assets/index[^\"'\\s>]*\\.js" options:NSRegularExpressionSearch];
-        return path.location == NSNotFound ? nil : [NSURL URLWithString:[html substringWithRange:path] relativeToURL:browse].absoluteURL;
-    }, ^(NSURL *script, NSInteger status) {
-        if (!script) {
-            SGLog(@"motion: no web player script on the browse page (%ld)", (long)status);
-            done(nil);
-            return;
-        }
-        fetch(requestFor(script), ^id(NSData *data) { return tokenIn(data); }, ^(NSString *token, NSInteger scriptStatus) {
-            SGLog(@"motion: token %@ in %@", token ? @"found" : @"not found", script.lastPathComponent);
-            done(token);
-        });
-    });
-}
-
-static void withToken(void (^use)(NSString *token)) {
-    NSString *stored = [NSUserDefaults.standardUserDefaults stringForKey:kTokenKey];
-    if (usable(stored)) {
-        use(stored);
-        return;
-    }
-    [sg_tokenWaiting addObject:[use copy]];
-    if (sg_tokenWaiting.count > 1) return;
-    readToken(^(NSString *token) {
-        if (token) [NSUserDefaults.standardUserDefaults setObject:token forKey:kTokenKey];
-        NSArray<void (^)(NSString *)> *waiting = [sg_tokenWaiting copy];
-        [sg_tokenWaiting removeAllObjects];
-        for (void (^waiter)(NSString *) in waiting) waiter(token);
-    });
-}
-
-// Another request may have read a new token since this one was sent; that one stays.
-static void forgetToken(NSString *token) {
-    if ([[NSUserDefaults.standardUserDefaults stringForKey:kTokenKey] isEqualToString:token])
-        [NSUserDefaults.standardUserDefaults removeObjectForKey:kTokenKey];
-}
-
 #pragma mark - catalog
-
-// After a 403 or a 429 the catalog is left alone this long: each lookup meanwhile finds nothing at once and is
-// not kept, so it is asked again once the pause is over. Without it every skip sent a search to a catalog that
-// had said to stop.
-static const NSTimeInterval kCatalogPause = 600;
-static NSDate *sg_catalogPausedUntil;
 
 static NSString *escaped(NSString *value) {
     NSCharacterSet *unreserved = [NSCharacterSet characterSetWithCharactersInString:
@@ -276,45 +190,28 @@ static NSString *escaped(NSString *value) {
     return [value stringByAddingPercentEncodingWithAllowedCharacters:unreserved] ?: @"";
 }
 
-// The array at `path` in the catalog's answer, empty when it has none; `answered` is NO when the catalog
-// could not be asked, so the caller does not remember the absence. A refused token is read again once.
-static void askCatalog(NSString *address, NSString *path, BOOL renew, void (^done)(NSArray *found, BOOL answered)) {
-    if (sg_catalogPausedUntil.timeIntervalSinceNow > 0) {
+static SGCatalogFetcher _Nullable SGCatalogFetch = nil;
+void SGSetCatalogFetch(SGCatalogFetcher _Nullable fetcher) { SGCatalogFetch = [fetcher copy]; }
+
+// The array at `path` in the catalog's answer for `pathAndQuery` (e.g. "us/search?term=…"), empty when it has
+// none; `answered` is NO when the catalog could not be asked, so the caller does not remember the absence.
+static void askCatalog(NSString *pathAndQuery, NSString *path, BOOL renew, void (^done)(NSArray *found, BOOL answered)) {
+    SGCatalogFetcher fetcher = SGCatalogFetch;
+    if (!fetcher) {
         dispatch_async(dispatch_get_main_queue(), ^{ done(nil, NO); });
         return;
     }
-    withToken(^(NSString *token) {
-        if (!token) {
-            done(nil, NO);
-            return;
-        }
-        NSMutableURLRequest *request = requestFor([NSURL URLWithString:address]);
-        [request setValue:[@"Bearer " stringByAppendingString:token] forHTTPHeaderField:@"Authorization"];
-        // The catalog refuses the web player's token without the web player's origin.
-        [request setValue:@"https://music.apple.com" forHTTPHeaderField:@"Origin"];
-        fetch(request, ^id(NSData *data) {
-            id json = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
-            id found = dig(json, path);
-            return [found isKindOfClass:NSArray.class] ? found : @[];
-        }, ^(NSArray *found, NSInteger status) {
-            if (status == 401 && renew) {
-                SGLog(@"motion: token refused, reading it again");
-                forgetToken(token);
-                askCatalog(address, path, NO, done);
-                return;
-            }
-            if (status == 403 || status == 429) {
-                sg_catalogPausedUntil = [NSDate dateWithTimeIntervalSinceNow:kCatalogPause];
-                SGLog(@"motion: the catalog answered %ld, not asked for %.0f minutes", (long)status, kCatalogPause / 60);
-            }
-            done(found, status == 200);
-        });
+    fetcher(pathAndQuery, ^(NSData *json) {
+        id parsed = json ? [NSJSONSerialization JSONObjectWithData:json options:0 error:nil] : nil;
+        id found = dig(parsed, path);
+        NSArray *result = parsed ? ([found isKindOfClass:NSArray.class] ? found : @[]) : nil;
+        dispatch_async(dispatch_get_main_queue(), ^{ done(result, parsed != nil); });
     });
 }
 
 // `found` is the search's results of that type.
 static void search(NSString *type, NSString *term, NSString *extend, BOOL renew, void (^done)(NSArray *found, BOOL answered)) {
-    NSString *address = [NSString stringWithFormat:@"%@?term=%@&types=%@&limit=10&extend=%@", kSearch, escaped(term), type, extend];
+    NSString *address = [NSString stringWithFormat:@"us/search?term=%@&types=%@&limit=10&extend=%@", escaped(term), type, extend];
     askCatalog(address, [NSString stringWithFormat:@"results/%@/data", type], renew, done);
 }
 
@@ -485,7 +382,7 @@ void SGMotionSongsWithISRC(NSString *isrc, void (^done)(NSArray *songs)) {
         if (![region rangeOfString:@"^[a-z]{2}$" options:NSRegularExpressionSearch].length) region = @"us";
         // filter[isrc] and fields[songs], the brackets escaped: iOS before 17 makes no URL of them bare.
         NSString *(^addressIn)(NSString *) = ^NSString *(NSString *storefront) {
-            return [NSString stringWithFormat:@"https://amp-api.music.apple.com/v1/catalog/%@/songs?filter%%5Bisrc%%5D=%@&fields%%5Bsongs%%5D=isrc,durationInMillis,hasHaptics",
+            return [NSString stringWithFormat:@"%@/songs?filter%%5Bisrc%%5D=%@&fields%%5Bsongs%%5D=isrc,durationInMillis,hasHaptics",
                     storefront, escaped(isrc)];
         };
         askCatalog(addressIn(region), @"data", YES, ^(NSArray *found, BOOL answered) {

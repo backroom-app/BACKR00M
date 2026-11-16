@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "ArtistGridKit",
+    name: "TrackerKit",
     platforms: [
         .iOS(.v16),
         .macOS(.v13),
@@ -10,10 +10,10 @@ let package = Package(
         .watchOS(.v9),
     ],
     products: [
-        .library(name: "ArtistGridKit", targets: ["ArtistGridKit"]),
+        .library(name: "TrackerKit", targets: ["TrackerKit"]),
     ],
     targets: [
-        .target(name: "ArtistGridKit"),
-        .testTarget(name: "ArtistGridKitTests", dependencies: ["ArtistGridKit"]),
+        .target(name: "TrackerKit"),
+        .testTarget(name: "TrackerKitTests", dependencies: ["TrackerKit"]),
     ]
 )
