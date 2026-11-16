@@ -20,6 +20,98 @@
 //   NowPlayingView.MiniPlayerContentView (0x1ce23e3a4), NowPlayingView.MiniPlayerNoticeView (0x1ce2384c0), MiniPlayerContentPosition (0x1ce249a20).
 import SwiftUI
 
+// MARK: - NowPlayingView (struct, descriptor 0x1ce24a454) : View   (generic over controller type A; the name A is ours)
+// bodytype (from bodytype.py NowPlayingView, verbatim; "some(X)" = opaque SwiftUI type shown by its modifier name):
+//   some(View.appEntityIdentifier(_:) opaque)<some(onChange)<
+//    ModifiedContent<ModifiedContent<some(accessibilityElement)<
+//     ModifiedContent<ZStack<TupleContent<Pack{
+//       [0] Optional<ModifiedContent<NowPlayingView.ArtworkPlaceholder<A>, _SafeAreaRegionsIgnoringLayout>>,
+//       [1] Optional<ModifiedContent<ModifiedContent<NowPlayingView.ArtworkView<A>, _SafeAreaRegionsIgnoringLayout>, _TraitWritingModifier<ZIndexTraitKey>>>,
+//       [2] _ConditionalContent<
+//             TupleContent<Pack{
+//               ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<
+//                 NowPlayingView.FullScreenContentView<A>, _TraitWritingModifier<ZIndexTraitKey>>, OpacityModifier>, AccessibilityAttachmentModifier>,
+//                 _OverlayModifier<NowPlayingView.OverlayView<A>>>, NowPlayingColorSchemeModifier>,
+//                 _BackgroundModifier<ModifiedContent<ModifiedContent<BackdropLayerView, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>>>,
+//               ModifiedContent<ModifiedContent<ModifiedContent<NowPlayingView.HeaderDismissButton<A>, OpacityModifier>, AccessibilityAttachmentModifier>, _TraitWritingModifier<ZIndexTraitKey>>}>,
+//             Color>,
+//       [3] MiniPlayerView<A>,
+//       [4] Optional<ModifiedContent<ModifiedContent<ModifiedContent<NowPlayingView.ArtworkView<A>, _EnvironmentKeyWritingModifier<ColorScheme>>, _TraitWritingModifier<ZIndexTraitKey>>, AccessibilityAttachmentModifier>>,
+//       [5] ModifiedContent<ModifiedContent<ModifiedContent<NowPlayingView.VideoArtworkView<A>,
+//             ModifiedContent<ModifiedContent<ModifiedContent<NowPlayingView.HeaderDismissButton<A>, OpacityModifier>, AccessibilityAttachmentModifier>, _TraitWritingModifier<ZIndexTraitKey>>>,
+//             _TraitWritingModifier<ZIndexTraitKey>>, AccessibilityAttachmentModifier>,
+//       [6] Optional<ModifiedContent<NowPlayingView.TrackSectionsTouchDetectionView<A>, _SafeAreaRegionsIgnoringLayout>>}>>,   // ZStack content
+//       NowPlayingView.BackdropConditionObserver<A>>>,                                                                         // .modifier(...) after the accessibilityElement
+//     PPTRunnerModifier<A>>,
+//    ModifiedContent<NowPlayingView.VideoArtworkView<A>, ModifiedContent<ModifiedContent<ModifiedContent<NowPlayingView.HeaderDismissButton<A>, OpacityModifier>, AccessibilityAttachmentModifier>, _TraitWritingModifier<ZIndexTraitKey>>>,
+//    <?1>, <_><Optional<Namespace.ID>>>, NowPlayingViewModel.PlayerStyle>
+// (outer: .onChange(of: PlayerStyle) generic over <_> Optional<Namespace.ID> ... then appEntityIdentifier; bodytype.py's placement of the
+//  trailing arguments of the opaque types is NOT resolved: UNREAD which closure/argument each trailing type belongs to.)
+
+// NowPlayingView stored properties, field descriptor order (from mang.fields(0x1ce24a454); the wrapper generic heads are unresolved
+// symbolic refs "<?>" in the mangled field types, so wrapper kinds below are only what the mangling proves):
+//   0 _namespace              <?>                 // wrapper = a property wrapper whose name is a symbolic ref (non-generic): Namespace (SwiftUI @Namespace) is the usual shape, UNREAD proof
+//   1 _controller             <?><A>              // wrapper generic over A (x = first generic param)
+//   2 _activeArtworkPlacement <?><NowPlayingArtwork.Placement>   // Environment-like wrapper over NowPlayingArtwork.Placement (ActiveArtworkPlacementKey 0x1ce24a4f8 lives in this file)
+//   3 _artworkTreatment       <?><?>_p            // wrapper over an existential (protocol) type
+//   4 _colorScheme            <?><?>              // Environment<ColorScheme> (colorScheme appears in bodytype as _EnvironmentKeyWritingModifier<ColorScheme>)
+//   5 _deviceMetrics          <?><?>              // Environment<DeviceMetrics>
+//   6 _presentation           <?><?>              // Environment<Presentation>
+//   7 _appIntents             <?><?>              // UNREAD type (wrapper over a symbolic type)
+//   8 _hostedContent          <?><?>Sg            // wrapper over Optional<...> (hosted content)
+//   9 _miniPlayerNotice       <?><?>              // Environment<MiniPlayerNotice>
+//  10 _windowProperties       <?><?>              // Environment<WindowProperties>
+// body witness: View.body getter 0x1cdec7cd0 (allconf.txt line 886), thunk to the body implementation (see MiniPlayerView: 0x1cdec7cd4 pattern).
+// BODY (read): View.body getter 0x1cdec7cd0 is `b 0x1cdeb753c`; the body function is 0x1cdeb753c (1232 insns to first ret; the first ~0x1cdeb8440
+// is metadata/witness-table computation for the generic result type and carries no layout information). Outer chain, calls in order:
+//   ZStack(alignment: .top) { <content closure, ZStack content type = TupleContent pack [0]..[6] above> }    // 0x1cdeb8458 Alignment.top, 0x1cdeb8494 ZStack.init(alignment:content:)
+//     .modifier(<M1>)                       // 0x1cdeb84d0 View.modifier(_:); M1 = NowPlayingView.BackdropConditionObserver<A> by bodytype order (modifier value built at 0x1cdecd224, init args UNREAD)
+//     .accessibilityElement(children: .contain)   // 0x1cdeb8514 AccessibilityChildBehavior.contain, 0x1cdeb8530 View.accessibilityElement(children:)
+//     .modifier(<M2>)                       // 0x1cdeb8580..0x1cdeb85a8: builder 0x1cded78c8(self+8 object, byte self+0x10) then modifier-apply 0x1cdee1c54; this is PPTRunnerModifier<A> by bodytype order (UNREAD init)
+//     .environment(<WritableKeyPath keyPath 0x1ce213960>, Namespace.wrappedValue (Namespace.ID, stored as Optional<Namespace.ID> byte tag 0 = some))
+//                                           // 0x1cdeb85d8 getKeyPath(0x1ce213960), 0x1cdeb85e4 Namespace.wrappedValue getter (self+0 = _namespace), 0x1cdeb860c View.environment(_:_:)
+//                                           // => the key is the OptionalNamespaceKey (0x1ce24a498) value Optional<Namespace.ID> (bodytype "<_><Optional<Namespace.ID>>"); keypath getter UNREAD
+//     .modifier(<M3>) / helper 0x1cdeb7478 builds a value into frame+0x1bf (the onChange `of:` value, Equatable = NowPlayingViewModel.PlayerStyle per bodytype tail)
+//     .onChange(of: <PlayerStyle>, initial: false) { <closure object 0x1ee6b7278, captures (x21,x24) = (self-bound registers)> }   // 0x1cdeb86f8 View.onChange(of:initial:_:); w1 = 0 => initial: false
+//        of: value = presentation.playerStyle read via helper 0x1cdee2480 (Environment<Presentation> object at self+[x26+0x3c], byte at +8 flag) -- bodytype ends "NowPlayingViewModel.PlayerStyle"
+//     .appEntityIdentifier(<EntityIdentifier?> from observable keyPath 0x1ce213990)   // 0x1cdeb873c getKeyPath(0x1ce213990); Observation registrar access(obj, keyPath) 0x1cdeb8794;
+//        value read at offset var 0x1e7910f28 under swift_beginAccess then copied by 0x1cdf257ac (an Optional<...>); 0x1cdeb8824 View.appEntityIdentifier(_:) (AppIntents)
+//        the object is the one loaded at self+[field offset] (= _appIntents / field 7, an Observable object) -> keyPath 0x1ce213990 is its stored property (name UNREAD)
+//   => matches bodytype: some(appEntityIdentifier)<some(onChange)<ModifiedContent<ModifiedContent<some(accessibilityElement)<...>>, PPTRunnerModifier>>>.
+// ZStack content closure: partial-apply forwarder 0x1ce177688 -> closure 0x1ce172340 (2683 insns; first ~0x1ce173340 is generic-type metadata).
+//   Reads (self = captured NowPlayingView box, x[0x2f8]); child order as bodytype Pack:
+//   [0] Optional<ArtworkPlaceholder<A>.ignoresSafeArea(.all, edges: .all)>     // gate: helper 0x1cdeb7478 byte==1 (0x1ce173374..0x1ce173380), helper 0x1cdece438 byte==1 (0x1ce173394..0x1ce17339c),
+//                                                                              // then a Bool from 0x1cded84cc(1,...) + conformance call 0x1cdeefc48 (tbz at 0x1ce173544): UNREAD what those helpers read.
+//        0x1ce1733c8 SafeAreaRegions.all, 0x1ce1733d0 Edge.Set.all, 0x1ce173428 View.ignoresSafeArea(_:edges:)
+//        ArtworkPlaceholder init args: self fields at +0x28 (x23+0x28) copied via 0x1cded7934 (UNREAD which field), and the 0x30-byte block at [self + i32(x27+0x34)] (0x1ce1734d4..0x1ce1734e4)
+//   [1] Optional<ArtworkView<A>.ignoresSafeArea(.all, edges: .all).zIndex(49.0)>   // 0x1ce173560 SafeAreaRegions.all, 0x1ce173568 Edge.Set.all, 0x1ce1735ac ignoresSafeArea,
+//                                                                              // 0x1ce17362c..0x1ce173630 x8 = 0x4048800000000000 = 49.0, 0x1ce173640 View.zIndex(_:)
+//   zIndex / sort constants found in the closure (all read): 49.0 (0x1ce173640, [1] artwork), 50.0 (0x1ce173790, [2] FullScreenContentView), accessibilitySortPriority(1.0)
+//     (0x1ce173da4/0x1ce173dbc, HeaderDismissButton) then zIndex(1000.0) (0x1ce173e00..0x1ce173e18), zIndex(200.0) at 0x1ce17420c (child [4] ArtworkView, after .colorScheme(_:) 0x1ce174148
+//     = _EnvironmentKeyWritingModifier<ColorScheme>) and zIndex(200.0) at 0x1ce1744f8 (child [5] VideoArtworkView group); accessibilityHidden(_) at 0x1ce1743a4 / 0x1ce174694;
+//     accessibilityAutomationType argument is 3 (mov w0,#3 at 0x1ce173a0c) on the FullScreenContentView chain.
+//                                                                              // gate: tbz w21 at 0x1ce173544 (result of 0x1cdeefc48(1, <array>) ) ; nil branch 0x1ce173670
+// FIELD OFFSET NOTE: x27 in this closure = NowPlayingView<A> metadata (0x1cdee94e4(0, A, wt)); 32-bit field offsets are read at [x27 + 0x20 + 4*fieldIndex]
+//   (proof: the onChange/appEntityIdentifier read at [metadata+0x3c] = field 7 _appIntents). So +0x34 = field 5 _deviceMetrics, +0x38 = field 6 _presentation,
+//   +0x3c = field 7 _appIntents, +0x40 = field 8 _hostedContent. (Inference from one consistent use, confidence medium.)
+//   [2] _ConditionalContent<TupleContent{FullScreen group, HeaderDismissButton group}, Color>   // selector at 0x1ce1736b0..0x1ce173740: object = self._presentation (field 6, +0x38; flag byte +8 -> helper 0x1cdeb0588),
+//        Observation registrar access(keyPath getKeyPath(0x1ce2139e8)) then byte [obj+0x10] == 1  (= Presentation.hasBeenPresented per MCUIArtwork.swift's Presentation layout +0x10) -> first branch (0x1ce173744..), else (b.ne 0x1ce173fa0) -> Color.clear (0x1ce173fa0 Color.clear getter)
+//        first branch, child a: FullScreenContentView<A>(...).zIndex(50.0)                 // 0x1ce17377c fmov d0 = 50.0 (printed d0=50), 0x1ce173790 View.zIndex(_:)
+//          then OpacityModifier (builder 0x1cdedd1bc, same builder as MiniPlayerView's OpacityModifier(opaqueForPlayerStyle:), byte arg from [x19+0x4f8]) via View.modifier
+//          then .accessibilityAddTraits(<traits>) 0x1ce1739b8 (traits via SetAlgebra init 0x1ce173930, a literal array), .accessibilityAutomationType(<UInt64>) 0x1ce173a1c,
+//          then .overlay(alignment: .center) { OverlayView<A> } 0x1ce173a4c Alignment.center / 0x1ce173ae4 View.overlay(alignment:content:)
+//          then NowPlayingColorSchemeModifier (0x1ce173b54 helper), then .background(alignment: .center) { BackdropLayerView.allowsHitTesting(..).accessibility..} 0x1ce173b74 center / 0x1ce173c2c background(alignment:content:)
+//        child b: HeaderDismissButton<A> .modifier(OpacityModifier 0x1ce173ca0) .accessibilityAddTraits(.isButton 0x1ce173d1c, 0x1ce173d70) .accessibilitySortPriority(_) 0x1ce173dbc .zIndex(_) 0x1ce173e18
+//   (children [2]..[6] follow from 0x1ce173660; UNREAD so far, call list for them: zIndex 0x1ce173790/0x1ce173e18, accessibilityAddTraits 0x1ce1739b8 / 0x1ce173d70 (isButton 0x1ce173d1c),
+//    accessibilityAutomationType 0x1ce173a1c, overlay(alignment: .center) 0x1ce173ae4, background(alignment: .center) 0x1ce173c2c, accessibilitySortPriority 0x1ce173dbc,
+//    Color.clear 0x1ce173fa0, colorScheme(_:) 0x1ce174148, zIndex 0x1ce17420c, accessibilityHidden 0x1ce1743a4 / 0x1ce174694, ignoresSafeArea 0x1ce174748 ...)
+//   [3] MiniPlayerView<A>(...)   // init helper 0x1cdee1948 (0x1ce173fd8), after the [2] conditional is stored (Color.clear else-branch: 0x1ce173fa0, storeEnumTagMultiPayload tag 1)
+//   [4] Optional<ArtworkView<A>.environment(\.colorScheme, <ColorScheme>).zIndex(200.0).accessibilityHidden(_)>    // ColorScheme-writing is View.colorScheme(_:) 0x1ce174148 per symbol
+//        gate: array-valued read 0x1cded7934 / 0x1cded7ea4 (self+0x28 field, 0x30-byte block at [self + 0x1cdec2854 arg]) then 0x1cdeefc48(1, array) -> tbnz w25 at 0x1ce174080 (UNREAD gate meaning)
+//        colorScheme value: byte from helper 0x1cdeb7478 == 0 -> self field 4 (_colorScheme, offset [metadata+0x30]) via helper 0x1cdeccfe0; else the Optional-witness constant (0x1ce1740c0 [+0x68])
+// UNREAD: children [5],[6] detail (calls listed above), M1/M2 initializers, onChange closure, gates' meaning (helpers 0x1cdeb7478, 0x1cdece438, 0x1cdeefc48, 0x1cdee33cc).
+// needs NowPlayingViewModel, NowPlayingArtwork.Placement, DeviceMetrics, MiniPlayerNotice, WindowProperties (other files): fields stay comments.
+
 extension MCUI {
     // MARK: - MiniPlayerView (file-private struct) 0x1ce24a558 : View
     // Generic over the controller type A (bodytype shows MiniPlayerContentView<A>); the parameter name is ours, not in the binary.
