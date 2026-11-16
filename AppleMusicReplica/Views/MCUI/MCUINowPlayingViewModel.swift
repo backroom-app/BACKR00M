@@ -591,11 +591,47 @@ extension MCUI.NPVM {
         // UNREAD 0x1ce156378 show(lookupID, duration, animated) (logs "Showing mini player notice: %{public}s. animated: %{bool}d", guards duration > .zero,
         //   creates NoticeSession(id: UUID(), ...), cancels hideTask); other methods UNREAD (0x1ce1560d8..0x1ce158xxx observable accessors are macro-generated).
     }
-    // UNREAD next: WindowProperties, TrackSections, AppIntents, VolumeControl, TransportControls, HostedContent, BackgroundArtwork, top-level class.
+    // 0x1ce23e0cc class WindowProperties, @Observable. init 0x1cdff2790 (fields resolved from field record, defaults from the init's stores).
+    // Offsets: 0x10 Bool, 0x11 Bool, 0x18 CGFloat, 0x20 EdgeInsets(32), 0x40 CGFloat, 0x48 enum(1), 0x50 CGSize, 0x60 SizeClass? ... as laid out by field order.
+    @Observable final class WindowProperties {
+        var isViewTransitioning: Bool = false                                   // +0x10 strh wzr (with +0x11)
+        var isInteractivelyResizing: Bool = false                               // +0x11
+        var grabberTopPadding: CGFloat = 0                                      // +0x18 (q0 zero)
+        var safeAreaInsets: EdgeInsets = EdgeInsets()                           // +0x20..0x3f zero
+        var displayScale: CGFloat = 1                                           // +0x40 = 0x3ff0000000000000
+        var miniPlayerPosition: MCUI.NowPlayingMiniPlayerPosition = .regular    // +0x48 strb wzr
+        var miniPlayerContainerSize: CGSize = .zero                             // +0x50 stp xzr,xzr
+        var miniPlayerHorizontalSizeClass: UserInterfaceSizeClass? = nil        // storeEnumTagSinglePayload(1, 1) = nil
+        var isFullscreen: Bool = false                                          // strb wzr
+        var toolbarHeight: CGFloat = 0                                          // str xzr
+        // deviceMetrics value = zeroed block with +0x11 = 5 = Optional<DeviceMetrics>.nil (Layout? has 4 cases; 5 is the outer extra inhabitant)
+        var deviceMetrics: DeviceMetrics? = nil
+        @ObservationIgnored let deviceMetricsPublisher = CurrentValueSubject<DeviceMetrics?, Never>(nil)   // 0x1d015e720 CurrentValueSubject.init(_:) with the same nil block
+    }
+    // 0x1ce249d1c struct LeadingTransportButtonConfiguration{image}; 0x1ce249d38 struct TrailingTransportButtonConfiguration{image}
+    // (field type resolved: MediaCoreUI.TransportButtonImage 0x1ce249d54, declared in MCUINowPlayingView+MiniPlayerContent.swift)
+    struct LeadingTransportButtonConfiguration { var image: MCUI.TransportButtonImage }
+    struct TrailingTransportButtonConfiguration { var image: MCUI.TransportButtonImage }
+    // 0x1ce2403dc class TransportControls, @Observable. init inline 0x1cdec894c..0x1cdec899c (alloc size from metaaccessor 0x1cded0234).
+    // Layout: +0x10 leading? (payload 0x20, tag +0x30), +0x31 center, +0x38 trailing? (payload 0x20, tag +0x58), +0x59 isHidden, +0x5a hasCurrentItem,
+    // +0x5b availabilityOverride? (3 Bools), registrar after. Stores: q0 zeros, tag 0xff (= nil) at +0x30/+0x58, center 0 (.play), Bools 0,
+    // availabilityOverride bytes = 2,0,0 (leading byte 2 = Optional nil via Bool extra inhabitant).
+    @Observable final class TransportControls {
+        typealias Availability = TransportControlsAvailabilityFlags              // 0x1ce24057c {leading, center, trailing}
+        var leading: LeadingTransportButtonConfiguration? = nil
+        var center: CenterTransportButtonState = .play
+        var trailing: TrailingTransportButtonConfiguration? = nil
+        var isHidden: Bool = false
+        var hasCurrentItem: Bool = false
+        var availabilityOverride: Availability? = nil
+    }
+    // UNREAD next: TrackSections, AppIntents, VolumeControl, TransportControls, HostedContent, BackgroundArtwork, top-level class.
 }
 
 // ===== Top-level MediaCoreUI types needed by TimeControl (read: field records + rawValue getters 0x1ce073424 / 0x1ce1d8f28)
 extension MCUI {
+    // 0x1ce23e364 enum NowPlayingMiniPlayerPosition (field record order: regular, inline)
+    enum NowPlayingMiniPlayerPosition { case regular, inline }
     // 0x1ce241bfc enum ScrubState: String, Hashable (rawValue getter = case names)
     enum ScrubState: String, Hashable { case idle, tracking, decelerating, animating }
     // 0x1ce24d170 struct NowPlayingTimeControlAccessory{value: Value?}; 0x1ce24d18c struct .Position{value: Position.Value}
