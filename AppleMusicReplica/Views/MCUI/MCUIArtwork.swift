@@ -112,7 +112,49 @@ extension MCUI {
 // @Environment(NowPlayingViewModel.BackgroundArtwork.self); @Environment(\.layout);
 // @EnvironmentObject lifecycle: NowPlayingViewModel.Lifecycle; @Environment(Presentation.self);
 // @Environment(WindowProperties.self)   (init 0x1ce00fc10)
-// body: UNREAD
+// Body type (from conformance): Color + _BackgroundModifier<ModifiedContent<ModifiedContent<Group<_ConditionalContent<
+//   ModifiedContent<Image,_AspectRatioLayout>, _ConditionalContent<NowPlayingBackgroundStaticArtworkTreatmentView<T>,
+//   ModifiedContent<_CALayerView<NowPlayingArtworkMirrorReplicatorLayer>, _OverlayModifier<NowPlayingArtworkBackgroundEffect>>>>>?,
+//   _OpacityEffect>, _AnimationModifier<Placement>>> + ArtworkClipShape + _EnvironmentKeyWritingModifier<Bool>
+// body (0x1ce012d88 -> 0x1ce0118cc):
+//   Color.clear
+//     .background(alignment: .top) {                                       // 0x1ce011cac, closure 0x1ce0165f0 -> 0x1ce011dd0
+//         content()                                                         // 0x1cdee2d84 calls closure 0x1ce0165fc -> 0x1ce012258
+//           .opacity(activeArtworkPlacement == .background ? 1 : 0)         // self+0x58/+0x60 (0x1ce011fc4..0x1ce011fd4)
+//           .animation(shouldAnimate                                        // 0x1ce012114 -> 0x1ce012b04
+//               ? Animation.timingCurve(0.42, 0, 0.58, 1,                   // consts 0x1ce1f1510 / 0x1ce1f1518 (0x1ce012170..0x1ce012180)
+//                     duration: activeArtworkPlacement == .background ? 0.15 : 0.2)   // 0x1ce01214c; 0.2 = 0x1ce1eccd8
+//                   .delay(activeArtworkPlacement == .background ? 0 : 0.15)          // 0x1ce012168
+//               : nil,
+//               value: activeArtworkPlacement)                              // 0x1ce01220c
+//     }
+//     .modifier(ArtworkClipShape())                                         // 0x1ce011cfc -> 0x1ce0a8720 (cornerStyle env, unresolved)
+//     .environment(\.contentTransitionAddsDrawingGroup, true)               // kp 0x1ce1fd628 (getter 0x1cdf045dc), w8 = 1 (0x1ce011d28)
+//
+//   shouldAnimate (0x1ce012b04):
+//     if lifecycle.transitionPhase == .expanded { return !windowProperties.isInteractivelyResizing }  // +0x10 == 2; WP +0x11
+//     return (layout == .compact || layout == .compactLandscape || layout == nil) && presentation.isMiniPlayerInstalled  // mask 0x13
+//
+//   content (0x1ce012258), Group { ... } :
+//     var useLookup: Bool
+//     if activeArtworkPlacement == .background, lifecycle.transitionPhase == .expanded {   // 0x1ce012558, 0x1ce0125d4
+//         if layout == .regularExtended { useLookup = true }                // == 3 (0x1ce0125f8); nil(4) falls through
+//         else { useLookup = <activeHostedContentTransition word == 1> }    // 0x1cded8b28 resolve, cmp x23 #1 (0x1ce012634)
+//     } else { useLookup = false }
+//     if !useLookup, let image = backgroundArtwork.snapshotImage {          // env +0x90; keypath 0x1ce1fd6a8 (+0x10) (0x1ce01274c)
+//         Image(uiImage: image).resizable(capInsets: .zero, resizingMode: <global 0x1e010ab90>)  // 0x1ce012768, 0x1ce0127b0
+//             .aspectRatio(nil, contentMode: .fill)                         // strh 0x0101 (0x1ce0127e4)
+//     } else if let image = treatment.image {                               // treatment +0 (0x1ce0127f0); nil -> nothing
+//         if FeatureFlags.isEnabled(MediaCoreUI/EnhancedFullBleed) {        // domain "MediaCoreUI", feature "EnhancedFullBleed" (0x1ce012874)
+//             NowPlayingBackgroundStaticArtworkTreatmentView(image: image)  // 0x1ce117fe8 -> init; body 0x1ce118b00 UNREAD
+//         } else {
+//             _CALayerView(type: NowPlayingArtworkMirrorReplicatorLayer.self) { layer in layer.<0x1ce1d6af8>(image) }  // 0x1ce012964
+//               .overlay(alignment: .center) { NowPlayingArtworkBackgroundEffect(...) }  // 0x1ce01664c; fields isBlurEnabled,
+//                                                                        //   isColorAdjustmentEnabled (env Bool keypaths 0x1ce1fd6d8/718), artworkAspectRatio
+//         }
+//     }
+// UNREAD: NowPlayingBackgroundStaticArtworkTreatmentView.body (fields image, windowProperties, layoutDirection, hostedContentID,
+//   displayScale), NowPlayingArtworkBackgroundEffect.body, NowPlayingArtworkMirrorReplicatorLayer, ArtworkClipShape.body (0x1ce0a91dc)
 
 // MARK: - ArtworkCornerModifier (descriptor 0x1ce243c00)
 // Fields: isVideo: Bool; @Environment(\.activeArtworkPlacement); @Environment(\.layout);
@@ -135,8 +177,12 @@ extension MCUI {
 //         if let lookup = (artworkTreatment as? any NowPlayingLookupArtworkTreatment)?.primaryArtwork {
 //                                                                        // 0x1cdeed468: VWT copy, cast 0x1cdeed538,
 //                                                                        // witness[1]; nil tag 0xff (0x1ce013e6c)
-//             <view built from lookup + controller: 0x1cded78c8 (controller env), treatment witness +0x30,
-//              0x1cdeebf70>                                              // UNREAD
+//             controller.<T witness +0x30>.lookup(lookup)                // UNREAD as a whole; pieces read:
+//               // controller = Environment<RootController<T>>.wrappedValue (+0x10, unknown object) (0x1cded78c8)
+//               // lookup 0x1cdeebf70 -> 0x1cdeea158 (_ViewLookupNode):
+//               //   if let i = ids.firstIndex(of: lookup) { storage.view(atIndex: i) }   // exports 0x1cdec22d0, 0x1cdee9a88
+//               //   else <empty branch>                                   // 0x1cdeea1d0
+//               // = the HOST's registered view for this NowPlayingLookupID (our art view plugs in here)
 //               .aspectRatio(primaryArtworkAspectRatio(artworkTreatment), contentMode: .fit)  // 0x1ce013f7c, w2 = 0
 //               .modifier(ArtworkStyleModifier())                        // helper 0x1cdec13f8
 //               .onTapGesture(count: 1) {                                // 0x1ce01408c, action 0x1ce016714 -> 0x1ce01420c
