@@ -812,6 +812,7 @@ struct AttachLyricsSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)   // let the sheet's glass show through
             .navigationTitle("Attach Lyrics")
             .navigationBarTitleDisplayMode(.inline)
             .usesToolbarBackgroundSetting()
@@ -834,6 +835,9 @@ struct AttachLyricsSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+        // Half the screen by default (drag up for full), Liquid Glass behind it.
+        .presentationDetents([.medium, .large])
+        .presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
     }
 
     private func runManualSearch() {
