@@ -121,6 +121,9 @@ extension MCUI {
     // fields: windowProperties(weak), hidesBackground:Bool, stashedBackground:(any ...)?, isActive:Bool, tabController:UITabBarController?(weak),
     //         subscriptions:Set<AnyCancellable>, isInstalling:Bool, resetIsInstallingTask:Task<Void,?>?, contentView:UIView?
     fileprivate final class MiniPlayerContainer: UIView {
+        // size clamp 0x1ce1be0dc (leaf; called from systemLayoutSizeFitting per agent report, caller not re-read):
+        //   width += (width <= 374 ? -32 : width <= 726 ? -40 : -68); width = min(width, 690); if width <= 400 { width = 400 }
+        //   height = min(height, 64)
         // initWithFrame: 0x1ce1be570 -> reportUnimplementedInitializer("MediaCoreUI.MiniPlayerContainer", "init(frame:)")
         // initWithCoder: 0x1ce1be02c UNREAD (calls 0x1ce1c2560 field initializer)
         // layoutSubviews 0x1cdeb1434, didMoveToWindow 0x1cdeb174c, systemLayoutSizeFitting 0x1ce1be0dc, sizeThatFits 0x1ce1c331c UNREAD
