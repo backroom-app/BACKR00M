@@ -1,6 +1,6 @@
 // Access: Apple declares the clip/shadow/inner-stroke types file-private in its artwork file; our port splits that file, so they are internal here.
 // Literal port of MediaCoreUI (iOS 27.0.1, 24A446) artwork modifiers. Every line cites the address it was read from.
-// Apple declares these fileprivate at file scope (anonymous parent context); here they sit in `MCUI` as fileprivate.
+// Apple declares these fileprivate at file scope (anonymous parent context); here they sit in `MCUI`, internal (see line 1).
 // Structure is checked against the binary by scripts/mcui-check.sh (compiled body types must match).
 // NOT in the app target yet.
 
