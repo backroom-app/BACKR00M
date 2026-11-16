@@ -389,3 +389,128 @@ func port_1cdec6c98<V: View>(_ view: V /* x20/x22 */) -> some View {
     return v2
 }
 #endif // wave 3
+
+// ===== Wave 4 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated: never compiled until finished and checked.
+#if MCUI_UNREAD
+// ---- 1ce1865a8: tap action (body 0x1ce1852a4): transition(to:animated: true) unless tap is inside the 2 excluded tap areas
+// Literal port skeleton of MediaCoreUI 0x1ce1865a8 (onTapGesture(count:1, coordinateSpace:.local) action)
+// and the body it forwards to, 0x1ce1852a4. Identifiers marked UNREAD are not established from the disassembly.
+// Only the calls named by `; sym:` notes or by the disassembly are asserted here.
+
+// 0x1ce1865a8: outer closure. Takes the tap point (v0 = x, v1 = y), fetches a context object via
+// 0x1cdee01b4 (UNREAD: what it returns), reads a byte at +0x50 to compute an aligned offset into the
+// captured context (x20), then tail-forwards (point, offset context) to the body.
+// UNREAD 0x1cdee01b4 why: unnamed call, returns the object whose +0x50 byte gives the offset.
+// UNREAD 0x1ce1865a8 offset rule: aligned-offset arithmetic `(x + 0x20) & ~x` is read literally, its meaning is not.
+
+// 0x1ce1852a4: body. point = (tapX, tapY) from the outer closure.
+func miniPlayerTapBody(point: CGPoint, context: UNREADContext /* 0x1ce1852a4 x19 = x0 */) {
+    // 0x1ce185418-0x1ce185444: flag byte at state+0x30; if != 1 read CGRect at state+0x10 (d0-d3), else zero rect.
+    //   0x1ce185444 CGRectContainsPoint(rectA, point) -> excludedA
+    // UNREAD state name: LazyState.wrappedValue (0x1d016c1a0) gives `state` at 0x1ce1853fc.
+    // UNREAD rectA meaning: "excluded tap area" per the log string.
+    let excludedA = CGRectContainsPoint(rectA, point) // sym: _CGRectContainsPoint
+
+    var excluded = excludedA
+    if !excludedA {
+        // 0x1ce185454-0x1ce185498: same check on the second rect at state+0x38, flag at state+0x58, else zero rect.
+        // UNREAD rectB meaning.
+        excluded = CGRectContainsPoint(rectB, point) // sym: _CGRectContainsPoint
+    }
+    // 0x1ce185498: stored to [x29-0xb4] as w27; w27 is the "excluded" bit, read later at 0x1ce1856c0/0x1ce1856f0.
+
+    // 0x1ce1854a0-0x1ce1854b8: os_log path. Logger (0x1d013cc00 metadata, 0x1d013cbe0 logObject) and
+    //   os_log_type default; logs "Mini player received tap at %s. Will expand = %d based on excluded tap areas: %s."
+    //   with expand = !excluded. Log formatting/logging is not part of the behavior.
+    // UNREAD 0x1cdeb13fc / 0x1cdf2437c / 0x1cdee1afc / 0x1cdebcb1c: string conversion of point and rect(s) for logging only.
+
+    if !excluded {
+        // 0x1ce1856f8-0x1ce185744: expand branch.
+        // UNREAD 0x1cded78c8(payload, byte at +8, ...) returns `viewModel` (x21); the PlayerStyle enum is built at [x29-0xa8].
+        // UNREAD the controller reference: loaded from `[x8]` where x8 = x19 + ldrsw([x19+0x24]) + captured offset (x9 = [x29-0xb0]).
+        let style: UNREADPlayerStyle = UNREAD // built from 0x1cded78c8 result
+        controller.transition(to: style, animated: true) // sym: _$s11MediaCoreUI20NowPlayingControllerPAAE10transition2to8animatedyAA0dE9ViewModelC11PlayerStyleO_SbtF (0x1ce12a50c)
+    }
+    // excluded == true: return with no transition (0x1ce185748).
+}
+// Summary: tap -> expand unless the point lies inside one of the two excluded rects.
+// The expand call is NowPlayingController.transition(to:animated:) with animated = true.
+// Not verified: the controller and style values, and the meaning of rectA/rectB. Both are UNREAD.
+// ---- g-appear: onAppear 0x1ce186624 -> 0x1ce18578c, onDisappear 0x1ce18663c -> 0x1ce18586c (bodies unread)
+// Port of MediaCoreUI mini player gesture closures (set up in 0x1cdec6c98).
+// Status: thunks resolved, real bodies NOT yet read. No Swift written (nothing to port literally yet).
+
+// 0x1ce186624 (onAppear action)
+// 0x1ce186624 adrp x16, #0x1ce185000 ; add x16, x16, #0x78c  -> x16 = 0x1ce18578c (signed pointer, pacia key 0x336)
+// 0x1ce186634 mov x0, x16 ; b 0x1ce186654 (shared pacibsp epilogue)
+// UNREAD 0x1ce18578c real body of onAppear: thunk only resolves to a signed pointer; the target was not disassembled (call budget spent on the thunk pass)
+
+// 0x1ce18663c (onDisappear action)
+// 0x1ce18663c adrp x16, #0x1ce185000 ; add x16, x16, #0x86c  -> x16 = 0x1ce18586c (signed pointer, pacia key 0x336)
+// 0x1ce18664c mov x0, x16 ; b 0x1ce186654 (shared pacibsp epilogue)
+// UNREAD 0x1ce18586c real body of onDisappear: thunk only resolves to a signed pointer; the target was not disassembled (call budget spent on the thunk pass)
+// ---- 1ce186814: drag onEnded: forwarder -> 0x1ce185930 (real logic unread)
+// 0x1ce186814 (thunk, 0x1ce186814-0x1ce1868a0): prologue pacibsp/stp x22,x21,x20,x19,x29,x30; x19=x0 (self/out pointer)
+// 0x1ce186814: x21,x22 = closure context [x20+0x10..0x20] (captured values, not named)
+// 0x1ce186814: x0=0, x1=x21, x2=x22 -> bl 0x1cdee01b4
+// 0x1ce186840: x0 = returned metadata pointer; auth check on x16 = [x0-8] (autda, brk on mismatch)
+// 0x1ce186864: w8 = byte at metadata+0x50 (field offset alignment); x8 = (x8+0x20) & ~x8 ... aligned offset
+// 0x1ce186870: x1 = x20 + aligned offset; x0=x19; x2=x21; x3=x22
+// 0x1ce186880: epilogue (ldp x29,x30 / x20,x19 / x22,x21; autibsp)
+// 0x1ce18689c: b 0x1ce185930 (tail call, forwards x0..x3 unchanged)
+
+// Fields of DragGesture.Value read by this closure: NONE in this thunk.
+// No fmov / ldr d-register float constants, no threshold, no comparison in this function.
+// translation / velocity / predictedEndTranslation are not touched here; they live in the tail-call target.
+
+// UNREAD 0x1cdee01b4 - bl callee taking (x0=0, x1=captured A, x2=captured B), returns metadata used for the field offset. Body not read; not named.
+// UNREAD 0x1ce185930 - tail-call target with (x0=self, x1=context+aligned offset, x2=A, x3=B). This is where the actual onEnded logic must be (DragGesture.Value reads, thresholds). Body not read; this is the real port target.
+// UNREAD 0x1cdec6c98 - not read; the modifier setup, so I could not confirm this thunk is the onEnded closure rather than another captured-context closure.
+// UNREAD captured-value meaning (x21, x22 at context +0x10/+0x18) - not named; cannot say which DragGesture or state values they are.
+
+// No Swift body written: the only logic here is a forwarding thunk, so there is nothing literal to port until 0x1ce185930 is read.
+// ---- g-width: width closures: 0x1cdeef3ec buckets width <594 / <640 / else; 0x1ce1530d4 partial -> 0x1ce1522b8
+// Literal port of two MediaCoreUI arm64 closures used by ApplyingWidthConstraints body (0x1cdebf4ec).
+// Text-only reference, not compiled. Callee bodies not read are marked UNREAD.
+
+// 0x1ce1530d4
+// Entry: x0 saved to x19. x20 is never written in this closure, so the base it adds at 0x1ce153120 is the CALLER's x20 (caller not read).
+func port_1ce1530d4(x0: UnsafeMutableRawPointer, x20FromCaller: UnsafeMutableRawPointer) {
+    // 0x1ce1530d8-0x1ce1530e4: prologue, x19 = x0
+    // 0x1ce1530e8-0x1ce1530ec: x0 = 0; bl 0x1cdecf38c
+    let metadata = UNREAD_0x1cdecf38c_metadataAccessor(0) // UNREAD 0x1cdecf38c: target type not known
+    // 0x1ce1530f0-0x1ce153110: vwt = metadata[-8] (PAC-authenticated, discriminator 0x2e3f), trap on mismatch (brk) -- kept as precondition
+    let vwt = metadata.load(fromByteOffset: -8, as: UnsafeRawPointer.self) // auth step omitted, see note
+    // 0x1ce153114-0x1ce15311c: alignMask = byte at vwt+0x50 (low byte of VWT flags); off = (alignMask + 0x10) & ~alignMask
+    let alignMask = UInt(vwt.load(fromByteOffset: 0x50, as: UInt8.self))
+    let off = (alignMask &+ 0x10) & ~alignMask
+    // 0x1ce153120-0x1ce153124: x1 = x20 + off; x0 = x19
+    let x1 = x20FromCaller + Int(off)
+    // 0x1ce153128-0x1ce153134: epilogue, pointer-auth return
+    // 0x1ce153140: tail call b 0x1ce1522b8
+    UNREAD_0x1ce1522b8(x0, x1) // UNREAD 0x1ce1522b8: tail-call target not read
+}
+
+// 0x1cdeef3ec
+// Entry: x0 = GeometryProxy (saved to x20), x8 = indirect result pointer (saved to x19).
+// Result is one byte, values 0/1/2. Case names of WidthConstraint NOT read, so raw values only.
+func port_1cdeef3ec(proxy: UnsafeRawPointer, out: UnsafeMutablePointer<UInt8>) {
+    // 0x1cdeef3f8-0x1cdeef404: x19 = x8 (out), x20 = x0 (proxy), bl GeometryProxy.size getter
+    let width: Double = UNREAD_0x1d01484c0_GeometryProxySizeGetter(proxy).width // d0 = size.width (AAPCS CGSize in d0,d1); getter body UNREAD
+    // 0x1cdeef408-0x1cdeef410: d1 = 594.0
+    // 0x1cdeef414-0x1cdeef418: fcmp d0, 594; cset w8, ge
+    var w8: UInt32 = (width >= 594.0) ? 1 : 0
+    // 0x1cdeef41c-0x1cdeef420: fcmp d0, 0.0; csinc w9, w8, wzr, lt (NaN sets LT on arm64, so NaN counts as lt)
+    let lt = width < 0.0 || width.isNaN
+    let w9: UInt32 = lt ? w8 : 1
+    // 0x1cdeef424-0x1cdeef42c: cmp w9, 0; mov w9, 2; csel w8, w8, w9, ne
+    if w9 == 0 { w8 = 2 }
+    // 0x1cdeef430-0x1cdeef43c: d1 = 640.0; fcmp d0, 640; csel w8, w9, w8, ge
+    if width >= 640.0 { w8 = 2 }
+    // 0x1cdeef440: strb w8, [x19]
+    out.pointee = UInt8(w8)
+    // 0x1cdeef444-0x1cdeef44c: epilogue, retab
+}
+// Net mapping (derived from the instructions above):
+//   width >= 640 -> 2; width < 0 -> 2; NaN -> 2; 594 <= width < 640 -> 1; 0 <= width < 594 -> 0.
+#endif // wave 4
