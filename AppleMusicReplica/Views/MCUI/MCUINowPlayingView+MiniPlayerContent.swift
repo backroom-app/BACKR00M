@@ -202,8 +202,11 @@ extension MCUI {
         case lookup(NowPlayingLookupID)
     }
     // MARK: - NowPlayingLookupID 0x1ce24ccb4 (struct { id: ID }), .ID 0x1ce24cd18 (enum internal(String), external(String))
-    struct NowPlayingLookupID {
-        enum ID { case `internal`(String), external(String) }
+    struct NowPlayingLookupID: Hashable {                                  // Hashable/Equatable per allconf (== 0x1cdeedc80)
+        enum ID: Hashable {                                                  // Hashable/Equatable per allconf; also CustomDebugStringConvertible (debugDescription UNREAD)
+            case `internal`(String), external(String)
+            // debugDescription: UNREAD
+        }
         var id: ID
     }
     // MARK: - NowPlayingMiniPlayerAccessoryLayout.WidthConstraint 0x1ce2497b4 (struct { value: Value }), .Value 0x1ce2497d0. Name ours (flattened).
