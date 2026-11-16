@@ -65,27 +65,43 @@ enum ArtworkStore {
         var discAssignments: [String: [Int: String]] = [:]
     }
 
-    /// Shared cover file for one (album, disc): `A<album>_d<disc>_<content>.<ext>`.
+    /// Shared cover file for one (album, disc): `<Album> - Disc <n> - <content>.<ext>`
+    /// (older builds: `A<album hash>_d<disc>_<content>.<ext>`, still read).
     private static func slotArtworkFile(key: String, disc: Int,
                                         contentID: String, ext: String) -> URL {
         artworkFolder.appendingPathComponent(
-            "A\(stableHash(key))_d\(disc)_\(contentID).\(ext)")
+            "\(fileTitle(key)) - Disc \(disc) - \(contentID).\(ext)")
     }
 
-    /// True when `url` names a per-(album, disc) cover file. Older builds
-    /// wrote plain per-song files (`<hash>.<ext>`, no prefix).
+    /// Album title for a file name. The key is lowercased, so words are
+    /// capitalised again (shortcut: "NOT LIKE US" becomes "Not Like Us").
+    private static func fileTitle(_ key: String) -> String {
+        let title = key.split(separator: "\0", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? key
+        let bad = CharacterSet(charactersIn: "/\\:?*\"<>|").union(.controlCharacters)
+        let clean = title.components(separatedBy: bad).joined(separator: "-")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return clean.isEmpty ? "Album" : String(clean.prefix(80)).capitalized
+    }
+
+    /// True when `url` names a per-(album, disc) cover file (new or old
+    /// naming). Older builds wrote plain per-song files (`<hash>.<ext>`).
     private static func isSlotArtworkFile(_ url: URL) -> Bool {
         let name = url.lastPathComponent
-        return name.hasPrefix("A") && name.contains("_d")
+        return name.contains(" - Disc ") || (name.hasPrefix("A") && name.contains("_d"))
     }
 
-    /// Pull (contentID, ext) out of a slot file name.
+    /// Pull (contentID, ext) out of a slot file name (either naming).
     private static func slotIdentity(from url: URL) -> (contentID: String, ext: String)? {
         let name = url.lastPathComponent
+        guard let dot = name.lastIndex(of: ".") else { return nil }
+        let stem = name[..<dot], ext = String(name[name.index(after: dot)...])
+        if let r = stem.range(of: " - ", options: .backwards), stem.contains(" - Disc ") {
+            return (String(stem[r.upperBound...]), ext)
+        }
         let parts = name.split(separator: "_")
         guard parts.count >= 3, let last = parts.last,
-              let dot = last.lastIndex(of: ".") else { return nil }
-        return (String(last[..<dot]), String(last[last.index(after: dot)...]))
+              let d = last.lastIndex(of: ".") else { return nil }
+        return (String(last[..<d]), String(last[last.index(after: d)...]))
     }
 
     /// Find any artwork file that carries `contentID` (folder scan — the
@@ -102,7 +118,7 @@ enum ArtworkStore {
         for file in files {
             let name = file.lastPathComponent
             guard let dot = name.lastIndex(of: "."),
-                  name[..<dot].hasSuffix("_\(contentID)") else { continue }
+                  (name[..<dot].hasSuffix("_\(contentID)") || name[..<dot].hasSuffix(" - \(contentID)")) else { continue }
             guard let data = try? Data(contentsOf: file) else { continue }
             let ext = String(name[name.index(after: dot)...])
             return storeSlotArtwork(data: data, key: key, disc: disc, ext: ext)
