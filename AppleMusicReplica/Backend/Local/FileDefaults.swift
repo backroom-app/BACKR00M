@@ -49,6 +49,13 @@ final class FileDefaults: @unchecked Sendable {
         return old
     }
 
+    /// Re-read settings.json (after a revert put an older copy back).
+    func reload() {
+        guard let data = try? Data(contentsOf: url),
+              let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
+        lock.lock(); values = root.mapValues(Self.decode); lock.unlock()
+    }
+
     func object(forKey key: String) -> Any? { get(key) }
     func string(forKey key: String) -> String? { get(key) as? String }
     func stringArray(forKey key: String) -> [String]? { get(key) as? [String] }

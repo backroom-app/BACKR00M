@@ -3,7 +3,8 @@ import SwiftUI
 @main
 struct BackroomApp: App {
     @State private var showOnboarding = OnboardingView.shouldShow
-    @State private var dataChanges: [AppDataRegistry.Change] = []
+    // Checked before ContentView exists, so no store has loaded a changed file yet.
+    @State private var dataChanges: [AppDataRegistry.Change] = AppDataRegistry.changes()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -172,6 +173,20 @@ struct BackroomApp: App {
             // MenuLabView). Release-safe: inert without the argument.
             if LaunchHooks.enabled, ProcessInfo.processInfo.arguments.contains("-AMR-menu-lab") {
                 MenuLabView()
+            } else if !dataChanges.isEmpty {
+                // A data file changed while the app was closed: ask before anything loads it.
+                Color.black.ignoresSafeArea()
+                    .alert("Are you sure?", isPresented: .constant(true)) {
+                        Button("Yes") {
+                            AppDataRegistry.snapshot()
+                            dataChanges = []
+                        }
+                        Button("Undo", role: .cancel) {
+                            dataChanges.forEach { AppDataRegistry.revert($0.name) }
+                            FileDefaults.shared.reload()
+                            dataChanges = []
+                        }
+                    }
             } else {
                 ContentView()
                     .preferredColorScheme(.dark)
@@ -186,11 +201,7 @@ struct BackroomApp: App {
                             }
                         }
                     }
-                    .task {
-                        let found = await Task.detached { AppDataRegistry.changes() }.value
-                        if found.isEmpty { await Task.detached { AppDataRegistry.snapshot() }.value }
-                        else { dataChanges = found }
-                    }
+                    .task { await Task.detached { AppDataRegistry.snapshot() }.value }
                     // Remember the accepted state when leaving, unless a question is pending.
                     .onChange(of: scenePhase) { _, phase in
                         guard phase == .background, dataChanges.isEmpty else { return }
@@ -201,20 +212,6 @@ struct BackroomApp: App {
                             try? await Task.sleep(for: .seconds(3))
                             AppDataRegistry.snapshot()
                             await MainActor.run { UIApplication.shared.endBackgroundTask(task) }
-                        }
-                    }
-                    // shortcut: reverts files on disk only; stores that already loaded keep
-                    // their in-memory copy until relaunch. Upgrade: check before stores load.
-                    .alert("Are you sure?", isPresented: Binding(
-                        get: { !dataChanges.isEmpty }, set: { _ in })) {
-                        Button("Yes") {
-                            dataChanges = []
-                            Task.detached { AppDataRegistry.snapshot() }
-                        }
-                        Button("Undo", role: .cancel) {
-                            let names = dataChanges.map(\.name)
-                            dataChanges = []
-                            Task.detached { names.forEach { AppDataRegistry.revert($0) } }
                         }
                     }
                     .task {
