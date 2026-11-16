@@ -172,7 +172,7 @@ final class AnimatedArtworkService {
     /// video the first time it is opened (albumMotionVideo).
     func cachedAlbumMotionVideo(albumTitle: String, artist: String, type: String = "square") -> URL? {
         guard Self.enabled,
-              let id = (UserDefaults.standard.dictionary(forKey: Self.albumMotionKey) as? [String: String])?[
+              let id = (FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String])?[
                 "\(albumTitle.lowercased())|\(artist.lowercased())"] else { return nil }
         let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
@@ -198,7 +198,7 @@ final class AnimatedArtworkService {
         let key = "\(albumTitle.lowercased())|\(artist.lowercased())"
         let missKey = "\(key)|\(type)"
         if let missedAt = noMotion[missKey], Date().timeIntervalSince(missedAt) < Self.missLifetime { return nil }
-        var saved = UserDefaults.standard.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
+        var saved = FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
         func cachedFile(_ id: String) -> URL? {
             let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
             guard FileManager.default.fileExists(atPath: file.path) else { return nil }
@@ -224,7 +224,7 @@ final class AnimatedArtworkService {
             return nil
         }
         saved[key] = albumID
-        UserDefaults.standard.set(saved, forKey: Self.albumMotionKey)
+        FileDefaults.shared.set(saved, forKey: Self.albumMotionKey)
         return local
     }
 

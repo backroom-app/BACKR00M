@@ -10,7 +10,7 @@ enum AppDataRegistry {
     /// Names in `DatabaseStore.folder`. Audio, artwork images and lyrics are
     /// left out on purpose (big, rebuildable).
     static let tracked: [String] = [
-        "Library Database.json", "Tag Overrides.json", "Link Cache.json",
+        "Library Database.json", "Tag Overrides.json",
         "Merge Groups.json", "Playlists.json", "Play History.json",
         "Artwork Registry.json", "Artwork Choices.json", "Scrobble Queue.json",
         "Modules.json", "settings.json",

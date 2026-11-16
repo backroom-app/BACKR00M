@@ -10,7 +10,7 @@ struct OnboardingView: View {
         #if DEBUG
         if ProcessInfo.processInfo.environment["AMR_ONBOARDING"] != nil { return true }
         #endif
-        return !UserDefaults.standard.bool(forKey: completedKey)
+        return !FileDefaults.shared.bool(forKey: completedKey)
     }
 
     var onFinish: () -> Void
@@ -78,7 +78,7 @@ struct OnboardingView: View {
     }
 
     private func finish() {
-        UserDefaults.standard.set(true, forKey: Self.completedKey)
+        FileDefaults.shared.set(true, forKey: Self.completedKey)
         onFinish()
     }
 }
