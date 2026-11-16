@@ -106,7 +106,7 @@ final class ModuleRegistry: ObservableObject {
                      url: URL(string: "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/audius.js")!,
                      verified: true),
         CatalogEntry(name: "Web Catalog",
-                     kind: "Web", roles: [.search, .metadata, .lyrics, .trackers, .albumArt],
+                     kind: "Web", roles: [.catalog, .lyrics, .trackers],
                      source: "gliddd4/web-catalog (GitHub)",
                      description: "Catalog pages and API, synced lyrics + meanings, and community trackers in one module.",
                      url: URL(string: "https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js")!,
@@ -263,8 +263,7 @@ final class ModuleRegistry: ObservableObject {
 
     private func webCall(_ method: String, _ arg: String) async -> String? {
         warmUp()
-        for module in installed where module.hasCapability("web")
-            && (ModuleRoles.isOn(module.moduleID, .search) || ModuleRoles.isOn(module.moduleID, .metadata)) {
+        for module in ModuleRoles.active(.catalog, in: installed) where module.hasCapability("web") {
             if let text = try? await engine.callAny(moduleID: module.moduleID, method: method, args: [arg]) as? String,
                !text.isEmpty { return text }
         }
@@ -274,7 +273,7 @@ final class ModuleRegistry: ObservableObject {
     /// Plain-text artist bio from the first module answering `getArtistBio({name})`. None installed: nil.
     func artistBio(_ name: String) async -> String? {
         warmUp()
-        for module in ModuleRoles.active(.metadata, in: installed) where module.hasCapability("artistBio") {
+        for module in ModuleRoles.active(.catalog, in: installed) where module.hasCapability("artistBio") {
             if let bio = try? await engine.callAny(moduleID: module.moduleID, method: "getArtistBio",
                                                    args: [["name": name]]) as? String,
                !bio.isEmpty { return bio }
@@ -310,6 +309,8 @@ final class ModuleRegistry: ObservableObject {
     /// providing full-length audio — if they did, a row could merge under one
     /// provider and then fail to resolve under another.
     var playbackSource: ModuleInfo? {
+        // The user ranked the streaming sources: the top switched-on one plays.
+        if ModuleRoles.hasOrder(.streaming), let top = searchSources.first { return top }
         for id in Self.preferredPlaybackIDs {
             if let module = searchSources.first(where: { $0.moduleID == id }) { return module }
         }
