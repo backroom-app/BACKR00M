@@ -1,3 +1,4 @@
+// Access: Apple declares the clip/shadow/inner-stroke types file-private in its artwork file; our port splits that file, so they are internal here.
 // Literal port of MediaCoreUI (iOS 27.0.1, 24A446) artwork modifiers. Every line cites the address it was read from.
 // Apple declares these fileprivate at file scope (anonymous parent context); here they sit in `MCUI` as fileprivate.
 // Structure is checked against the binary by scripts/mcui-check.sh (compiled body types must match).
@@ -46,7 +47,7 @@ extension MCUI {
 // MARK: - ArtworkClipShape (descriptor 0x1ce243b14; body 0x1ce0a91dc)
 
 extension MCUI {
-    fileprivate struct ArtworkClipShape: ViewModifier {
+    struct ArtworkClipShape: ViewModifier {
         @Environment(\.artworkCornerStyle) var cornerStyle
 
         func body(content: Content) -> some View {
@@ -59,7 +60,7 @@ extension MCUI {
 // MARK: - ArtworkShadowModifier (descriptor 0x1ce243a88; body 0x1ce0ab624 -> 0x1ce0ab214)
 
 extension MCUI {
-    fileprivate struct ArtworkShadowModifier: ViewModifier {
+    struct ArtworkShadowModifier: ViewModifier {
         let shadow: ArtworkShadow
         @Environment(\.artworkCornerStyle) var cornerStyle
 
@@ -84,7 +85,7 @@ extension MCUI {
 // MARK: - ArtworkInnerStrokeModifier (descriptor 0x1ce243ad0; body 0x1ce0a8e64 -> 0x1ce0a8a74)
 
 extension MCUI {
-    fileprivate struct ArtworkInnerStrokeModifier<S: ShapeStyle>: ViewModifier {
+    struct ArtworkInnerStrokeModifier<S: ShapeStyle>: ViewModifier {
         let shapeStyle: S
         let lineWidth: CGFloat
         @Environment(\.artworkCornerStyle) var cornerStyle
