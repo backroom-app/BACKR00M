@@ -17,7 +17,8 @@ mini player's frame. Nothing is snapshotted or flown between two screens.
 PROVEN = read instruction by instruction from the iOS 27.0.1 binary (address given in the
 rounds below), or measured on the phone. INFERRED = my reading of how proven pieces combine,
 or standard SwiftUI/UIKit behaviour I have not traced inside Apple's code. UNKNOWN = not read.
-The rounds below are a log; where they disagree with this ledger, the ledger wins.
+This is a summary and can be wrong (owner, Nov 16: "ledger will lie to you"). Before building
+on any line, re-read the cited address in the binary; never cite the ledger as evidence.
 
 ### 1. Clock and sequence
 - PROVEN: sheet spring = dampingRatio 1.0, response 0.3441 s (code + runtime log). The UIKit
@@ -26,8 +27,8 @@ The rounds below are a log; where they disagree with this ledger, the ledger win
 - PROVEN: open order: expand flags -> present -> Apple's non-interactive block is added BEFORE
   super -> block moves the one hosting controller into the sheet without animation, then flips
   `playerStyle = .fullScreen` in the spring transaction. Phase values at every site (round 3).
-- PROVEN: the art's opacity is NOT on the spring: easeInOut(0.43 r = 0.148 s), delayed
-  0.196 s on close only (round 4).
+- PROVEN: MiniPlayerArtworkOpacityAnimation is NOT on the spring: easeInOut(0.43 r = 0.148 s),
+  delayed 0.196 s on close only (round 4). It only has an effect on the video art layer (section 2).
 - UNKNOWN: the curves for the mini layer and the full-screen controls (titles, buttons,
   scrubber) when they swap. They are `_ConditionalContent` / `.transition(...)` /
   `.opacity` reads not yet decoded. Our current fades for these are guesses.
@@ -40,28 +41,39 @@ The rounds below are a log; where they disagree with this ledger, the ledger win
 - PROVEN: the same SwiftUI tree is in the accessory before the open and inside the sheet
   during it (the hosting controller is moved, not copied). There is no snapshot and no
   separate flight view.
-- PROVEN: on iPhone with the mini player installed, `ArtworkView` is at opacity 0 in `.mini`
-  and 1 in `.fullScreen`. It fades in over the first 0.148 s of the open and out over the last
-  0.148 s of the close (0.196 -> 0.344 s).
-- INFERRED: what moves the art. When `playerStyle` flips, the active slot changes from the
-  mini slot to the full slot, and SwiftUI animates the follower's frame between them on the
-  spring transaction. Meanwhile UIKit animates the sheet (which contains the whole tree) from
-  the mini player's frame to full screen on the same spring. The art's path on screen is
-  therefore (sheet frame) + (slot frame inside the sheet), both on one curve. This is
-  standard matchedGeometry behaviour; I have not traced which slot is present in which
-  style (the `_ConditionalContent`).
-- INFERRED: what the user sees at the ends is a crossfade. During the open the flying art
-  fades in over the mini player's own art; during the close it fades out near the end over
-  the mini art. This is why Apple's art never "disappears": something is always drawn.
-- UNKNOWN: what draws the mini player's art for static (non-video) artwork while
-  `ArtworkView` is at 0. The candidates are the unread opacity sites 0x1ce0101e4 (fn
-  0x1ce00fdec) and 0x1ce0120a0 (fn 0x1ce011dd0). Also unknown: the `ArtworkContainerView`
-  Layout math (how big the full slot is and how `scale` is applied) and the art's corner
-  radius during the flight (ArtworkCornerModifier).
-- OURS vs APPLE: our follower (`nativeArtFollower`) never fades and is also the mini bar's
-  art (`NativeMiniPlayer(artwork: nil)`). If our follower is hidden or mispositioned at the
-  start or end, nothing is under it. That fits the owner's report "art briefly disappears at
-  start of open / end of close". Not verified on device.
+- PROVEN (re-read Nov 16): `ArtworkView`.body = thunk 0x1cdec2844 -> 0x1cdec1990:
+  `Color.clear.background(alignment: .top){ closure 0x1ce00faf8 }
+   .background(alignment: .top){ closure 0x1ce00fdec }
+   .matchedGeometryEffect(id: geometryID, in: ns, properties: .frame, anchor: .center,
+                          isSource: false)            // w3 = 0 at 0x1cdec2060
+   .ignoresSafeArea(.all, edges: .all).compositingGroup()
+   .allowsHitTesting(<byte at +0x180 of 0x1cdee8f24's result == 1>)   // not decoded
+   .id(currentItemID)`
+  No `.opacity` in the body itself.
+- PROVEN: closure 0x1ce00fdec builds `PrimaryArtworkView` (metadata 0x1ce015f38 ->
+  descriptor 0x1ce23f68c) and applies
+  `.opacity(miniPlayerAppearance.isHidden && presentation.playerStyle == .mini ? 0 : 1)`
+  (0x1ce010178 reads `Artwork.MiniPlayerAppearance` +0x13 through keypath 0x1ce1fce58, whose
+  getter 0x1ce01551c reads +0x13; 0x1cdee8f24 reads `Presentation` +0x12 = playerStyle;
+  d8 = 0 at 0x1ce010234, else 1). The name isHidden for +0x13 comes from the declaration order
+  isSubdued, isFloating, showsExpansionIndicator, isHidden (Swift does not reorder class
+  fields).
+- So for STATIC art, the single `ArtworkView` IS the art in the mini bar and in Now Playing.
+  It is at opacity 1 in both states (unless the mini player is hidden), and its frame follows
+  the slots. `PrimaryArtworkView`'s own `.opacity` is 1 for static art (0x1ce013824; it
+  differs only for the video treatment), so the MiniPlayerArtworkOpacityAnimation it carries
+  has nothing to animate. The 0.148 s / 0.196 s fade (round 4) is real, but it only changes
+  anything on `VideoArtworkView` (mini ? 0 : 1, 0x1ce010d44) and the video case. (My guess, not
+  read: VideoArtworkView is the animated-cover layer.)
+- NOT READ: closure 0x1ce00faf8 (the first background: reads self+0xa9 == 1, then calls
+  0x1ce00fc10 / 0x1ce015f78), probably the background artwork. Also not read: the
+  `_ConditionalContent` choosing which slot exists in which style, the ArtworkContainerView
+  Layout math, ArtworkCornerModifier, and the +0x180 hit-testing flag.
+- NOT PROVEN, my reading only: the path on screen is (sheet frame animated by UIKit) +
+  (follower frame animated by SwiftUI matchedGeometry under the spring transaction).
+- OURS vs APPLE (static art): our `nativeArtFollower` is likewise the bar's art and never
+  fades. That matches the code read so far, so the owner's "art briefly disappears" is NOT
+  explained by a missing fade. Earlier text in this file claiming otherwise was wrong.
 
 ### 3. One glass shape throughout
 - PROVEN: at expand the sheet's own large and non-large backgrounds are set clear. A
@@ -298,9 +310,12 @@ regular 2 / regularExtended 3 (nil 4). `Presentation` (@Observable class) fields
 hasBeenPresented, +0x11 isMiniPlayerInstalled, +0x12 playerStyle, playerStyleSubject, isEnabled,
 overrideIcon, primaryActionHandler.
 
-`ArtworkView` (the follower art, body 0x1ce0106ec; fields activeArtworkPlacement,
-artworkTreatment, currentItemID, layout, namespace, presentation, miniPlayerAppearance,
-isBackgroundArtworkSupported, geometryID):
+CORRECTION (Nov 16, later): 0x1ce0106ec is `VideoArtworkView`.body (witness thunk 0x1ce0118c8 -> 0x1ce0106ec),
+NOT ArtworkView (ArtworkView.body = thunk 0x1cdec2844 -> 0x1cdec1990). Everything below labelled
+"ArtworkView" in this round is VideoArtworkView (fields artworkTreatment, baseArtworkTreatment,
+currentItemID, layout, namespace, presentation). The "self+0x98 = layout" assignment was made
+against the wrong field list and is unverified. The earlier spec line "0x1cdec1990 VideoArtworkView" was also swapped.
+`VideoArtworkView` body 0x1ce0106ec:
 ```
 .opacity(presentation.playerStyle == .mini ? 0 : 1)                     // 0x1ce010d30..d44
 .modifier(MiniPlayerArtworkOpacityAnimation(                             // helper 0x1ce011770
@@ -327,8 +342,7 @@ return content.animation(anim, value: playerStyle == .mini)  // _AnimationModifi
 So on iPhone with the mini player installed: OPEN fades the flying art 0 -> 1 in 0.148 s
 easeInOut starting at once; CLOSE keeps it at 1 for 0.196 s, then fades 1 -> 0 in 0.148 s,
 finishing at exactly r (0.344 s), while the matched-geometry frame rides the sheet spring.
-In the mini state the follower art is invisible (opacity 0); what shows in the bar is the mini
-player's own art (not yet decoded). With `.sheet` style (no mini player / iPad regular) there is
+(Corrected: this is VideoArtworkView, not the static art; the static art stays at 1, see the ledger section 2.) With `.sheet` style (no mini player / iPad regular) there is
 no animation: the opacity snaps.
 
 `PrimaryArtworkView` (body 0x1ce013160; fields artworkTreatment, layout +0x28, playerStyle +0x29,
