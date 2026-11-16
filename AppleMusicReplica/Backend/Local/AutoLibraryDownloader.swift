@@ -73,16 +73,16 @@ final class AutoLibraryDownloader {
     private nonisolated static let optOutKey = "amr.autoDownloadOptOut.v1"
 
     nonisolated static func optOut(ids: [String]) {
-        var set = Set(UserDefaults.standard.stringArray(forKey: optOutKey) ?? [])
+        var set = Set(FileDefaults.shared.stringArray(forKey: optOutKey) ?? [])
         set.formUnion(ids)
-        UserDefaults.standard.set(Array(set), forKey: optOutKey)
+        FileDefaults.shared.set(Array(set), forKey: optOutKey)
     }
 
     nonisolated static func allowAgain(ids: [String]) {
-        var set = Set(UserDefaults.standard.stringArray(forKey: optOutKey) ?? [])
+        var set = Set(FileDefaults.shared.stringArray(forKey: optOutKey) ?? [])
         guard !set.isDisjoint(with: ids) else { return }
         set.subtract(ids)
-        UserDefaults.standard.set(Array(set), forKey: optOutKey)
+        FileDefaults.shared.set(Array(set), forKey: optOutKey)
     }
 
     /// Debounced: refreshes and playlist edits arrive in bursts.
@@ -150,7 +150,7 @@ final class AutoLibraryDownloader {
     private func pendingItems() -> [MediaItem] {
         var seen = Set<String>()
         var pending: [MediaItem] = []
-        let optedOut = Set(UserDefaults.standard.stringArray(forKey: Self.optOutKey) ?? [])
+        let optedOut = Set(FileDefaults.shared.stringArray(forKey: Self.optOutKey) ?? [])
         let manager = OfflineDownloadManager.shared
         func consider(_ item: MediaItem) {
             guard item.source.isCatalogTrack || item.source.isModuleTrack,

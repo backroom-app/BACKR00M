@@ -194,7 +194,14 @@ struct BackroomApp: App {
                     // Remember the accepted state when leaving, unless a question is pending.
                     .onChange(of: scenePhase) { _, phase in
                         guard phase == .background, dataChanges.isEmpty else { return }
-                        Task.detached { AppDataRegistry.snapshot() }
+                        // Wait for the stores' debounced writes (0.5-1.5 s) so the snapshot
+                        // matches what is on disk, else the next launch asks for nothing.
+                        let task = UIApplication.shared.beginBackgroundTask()
+                        Task.detached {
+                            try? await Task.sleep(for: .seconds(3))
+                            AppDataRegistry.snapshot()
+                            await MainActor.run { UIApplication.shared.endBackgroundTask(task) }
+                        }
                     }
                     // shortcut: reverts files on disk only; stores that already loaded keep
                     // their in-memory copy until relaunch. Upgrade: check before stores load.

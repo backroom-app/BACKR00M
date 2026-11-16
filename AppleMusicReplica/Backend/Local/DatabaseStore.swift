@@ -844,12 +844,12 @@ final class OfflineDownloadManager: ObservableObject {
 
     /// Every write to the index goes through here, so the memo can't go stale.
     private nonisolated static func storeRemap(_ value: [String: String]) {
-        UserDefaults.standard.set(value, forKey: remapKey)
+        FileDefaults.shared.set(value, forKey: remapKey)
         remapCacheLock.lock(); remapCache = nil; remapCacheLock.unlock()
     }
 
     private nonisolated static func buildRemap() -> [String: String] {
-        let raw = UserDefaults.standard.dictionary(forKey: remapKey) as? [String: String] ?? [:]
+        let raw = FileDefaults.shared.dictionary(forKey: remapKey) as? [String: String] ?? [:]
         let docs = DatabaseStore.folder.path
         // Current container id (the component after /Application/). Paths in
         // this container stay byte-identical (/var vs /private/var callers
@@ -904,15 +904,15 @@ final class OfflineDownloadManager: ObservableObject {
         guard !remoteID.isEmpty else { return }
         remapLock.lock()
         defer { remapLock.unlock() }
-        var map = UserDefaults.standard.dictionary(forKey: fallbackKey) as? [String: String] ?? [:]
+        var map = FileDefaults.shared.dictionary(forKey: fallbackKey) as? [String: String] ?? [:]
         map[remoteID] = localURL.path
-        UserDefaults.standard.set(map, forKey: fallbackKey)
+        FileDefaults.shared.set(map, forKey: fallbackKey)
     }
 
     /// Playback only: the owner's own file previously matched to this stream.
     nonisolated static func fallbackMatchURL(forRemoteID remoteID: String) -> URL? {
         guard !remoteID.isEmpty else { return nil }
-        let map = UserDefaults.standard.dictionary(forKey: fallbackKey) as? [String: String] ?? [:]
+        let map = FileDefaults.shared.dictionary(forKey: fallbackKey) as? [String: String] ?? [:]
         guard let path = map[remoteID], !path.isEmpty,
               FileManager.default.fileExists(atPath: path) else { return nil }
         return URL(fileURLWithPath: path)
@@ -979,9 +979,9 @@ final class OfflineDownloadManager: ObservableObject {
         guard let data = try? JSONEncoder().encode(item) else { return }
         remapLock.lock()
         defer { remapLock.unlock() }
-        var map = UserDefaults.standard.dictionary(forKey: retiredRowsKey) as? [String: Data] ?? [:]
+        var map = FileDefaults.shared.dictionary(forKey: retiredRowsKey) as? [String: Data] ?? [:]
         map[item.id] = data
-        UserDefaults.standard.set(map, forKey: retiredRowsKey)
+        FileDefaults.shared.set(map, forKey: retiredRowsKey)
     }
 
     /// Pull retired rows back for the given ids (a row id or a catalog track
@@ -990,7 +990,7 @@ final class OfflineDownloadManager: ObservableObject {
         guard !ids.isEmpty else { return [] }
         remapLock.lock()
         defer { remapLock.unlock() }
-        let map = UserDefaults.standard.dictionary(forKey: retiredRowsKey) as? [String: Data] ?? [:]
+        let map = FileDefaults.shared.dictionary(forKey: retiredRowsKey) as? [String: Data] ?? [:]
         var matched: [String: MediaItem] = [:]
         for (key, data) in map {
             guard let item = try? JSONDecoder().decode(MediaItem.self, from: data) else { continue }
@@ -1003,7 +1003,7 @@ final class OfflineDownloadManager: ObservableObject {
         guard !matched.isEmpty else { return [] }
         var kept = map
         for key in matched.keys { kept.removeValue(forKey: key) }
-        UserDefaults.standard.set(kept, forKey: retiredRowsKey)
+        FileDefaults.shared.set(kept, forKey: retiredRowsKey)
         return Array(matched.values)
     }
 
@@ -1535,12 +1535,12 @@ final class OfflineDownloadManager: ObservableObject {
     private nonisolated static let pendingBatchesKey = "amr.pendingDownloadBatches.v1"
 
     private nonisolated static func pendingBatches() -> [PendingBatch] {
-        UserDefaults.standard.data(forKey: pendingBatchesKey)
+        FileDefaults.shared.data(forKey: pendingBatchesKey)
             .flatMap { try? JSONDecoder().decode([PendingBatch].self, from: $0) } ?? []
     }
 
     private nonisolated static func storePendingBatches(_ batches: [PendingBatch]) {
-        UserDefaults.standard.set(try? JSONEncoder().encode(batches), forKey: pendingBatchesKey)
+        FileDefaults.shared.set(try? JSONEncoder().encode(batches), forKey: pendingBatchesKey)
     }
 
     private static func savePendingBatch(label: String, items: [MediaItem], automatic: Bool) -> UUID {
