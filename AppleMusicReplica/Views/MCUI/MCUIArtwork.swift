@@ -154,15 +154,45 @@ extension MCUI {
 //             .aspectRatio(nil, contentMode: .fill)                         // strh 0x0101 (0x1ce0127e4)
 //     } else if let image = treatment.image {                               // treatment +0 (0x1ce0127f0); nil -> nothing
 //         if FeatureFlags.isEnabled(MediaCoreUI/EnhancedFullBleed) {        // domain "MediaCoreUI", feature "EnhancedFullBleed" (0x1ce012874)
-//             NowPlayingBackgroundStaticArtworkTreatmentView(image: image)  // 0x1ce117fe8 -> init; body 0x1ce118b00 UNREAD
+//             NowPlayingBackgroundStaticArtworkTreatmentView(image: image)  // 0x1ce117fe8 -> init; body 0x1ce118b00 (partly read, below)
 //         } else {
 //             _CALayerView(type: NowPlayingArtworkMirrorReplicatorLayer.self) { layer in layer.<0x1ce1d6af8>(image) }  // 0x1ce012964
 //               .overlay(alignment: .center) { NowPlayingArtworkBackgroundEffect(...) }  // 0x1ce01664c; fields isBlurEnabled,
 //                                                                        //   isColorAdjustmentEnabled (env Bool keypaths 0x1ce1fd6d8/718), artworkAspectRatio
 //         }
 //     }
-// UNREAD: NowPlayingBackgroundStaticArtworkTreatmentView.body (fields image, windowProperties, layoutDirection, hostedContentID,
-//   displayScale), NowPlayingArtworkBackgroundEffect.body, NowPlayingArtworkMirrorReplicatorLayer, ArtworkClipShape.body (0x1ce0a91dc)
+// NowPlayingBackgroundStaticArtworkTreatmentView (descriptor 0x1ce247128): image: UIImage,
+//   @Environment(WindowProperties.self) windowProperties, @Environment(\.layoutDirection) layoutDirection,
+//   @Environment(<key UNREAD>) hostedContentID: <type UNREAD>?, @Environment(\.displayScale) displayScale
+//   body (0x1ce118b00 -> 0x1ce11833c), from its code:
+//   Color.clear
+//       .overlay(alignment: .topLeading) { <content 0x1ce118540> }
+//       .environment(\.layoutDirection, .leftToRight)                         // SwiftUI keypath 0x1ce20ccb0
+//   content 0x1ce118540 (PARTLY READ):
+//     let size = windowProperties.deviceMetrics!.size!                        // keypath 0x1ce20cdc0; traps 0x1ce118a74/a78
+//     let scale = displayScale                                                // 0x1ce118770
+//     let safeArea = windowProperties.safeAreaInsets                          // keypath 0x1ce20cde8
+//     let margins = windowProperties.deviceMetrics!.layoutMargins             // trap 0x1ce118a7c
+//     let metrics = windowProperties.deviceMetrics!                           // trap 0x1ce118a80
+//     let hasHostedContent = hostedContentID != nil                           // 0x1cdec8c80, 0x1ce1188fc
+//     let x = <0x1cdf5f7b0>(metrics, hasHostedContent)                        // switch metrics.layout; compact -> (0, 2),
+//                                                                             //   compactLandscape -> (1, 2), regular/regularExtended ->
+//                                                                             //   max(0, ? - margins? - (<0x1cdf5e894> + 92|84 + 8 + static 0x1e6378618))  UNREAD in full
+//     let r = <0x1ce1940ac>(size, scale, safeArea, margins, x, layoutDirection, ...)  // 1802 lines, UNREAD
+//     AnimatableArtworkBackground(image: image, layoutRegion: r.<rect>, effectConfiguration: r.<+0x24>)   // 0x1ce119908
+//       .overlay(alignment: .center) {                                        // 0x1ce118a84
+//           if r.<+0x28 Bool> { NowPlayingArtworkBackgroundEffect(isBlurEnabled: Environment(0x1ce20ce18),
+//                                   isColorAdjustmentEnabled: Environment(0x1ce20ce58), artworkAspectRatio: 0) }  // else nil
+//       }
+//   AnimatableArtworkBackground (descriptor 0x1ce24716c): image, layoutRegion: CGRect,
+//     effectConfiguration: NowPlayingCustomArtworkBackgroundEffectConfiguration   body UNREAD
+// WindowProperties (descriptor 0x1ce23e0cc) fields: isViewTransitioning, isInteractivelyResizing, grabberTopPadding,
+//   safeAreaInsets, displayScale, miniPlayerPosition, miniPlayerContainerSize, miniPlayerHorizontalSizeClass, isFullscreen,
+//   toolbarHeight, deviceMetrics: DeviceMetrics?, deviceMetricsPublisher
+// DeviceMetrics (0x1ce238b84): size: CGSize? (+0), layout: Layout? (+0x11), layoutMargins: EdgeInsets (+0x18), sizeClass? (+0x38)
+// NowPlayingArtworkBackgroundEffect (0x1ce2437a4): Body = EffectLayer (UIViewRepresentable-like; fields isBlurEnabled,
+//   isColorAdjustmentEnabled, artworkAspectRatio, blurLayer, colorAdjustmentsLayer)   body 0x1ce09cab8 UNREAD
+// NowPlayingArtworkMirrorReplicatorLayer (update 0x1ce1d6af8): UNREAD
 
 // MARK: - ArtworkCornerModifier (descriptor 0x1ce243c00)
 // Fields: isVideo: Bool; @Environment(\.activeArtworkPlacement); @Environment(\.layout);
