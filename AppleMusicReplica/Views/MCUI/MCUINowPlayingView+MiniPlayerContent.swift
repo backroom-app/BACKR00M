@@ -691,3 +691,117 @@ typealias Word = UInt64
 // UNREAD 0x1ce213860 16-byte constant (value not in .s)
 // UNREAD caller 0x1ce176ca8 tail-call and its argument setup (x1 byte [x20+8], x0/x2/x3 words): not in input
 #endif // wave 5
+
+// ===== Wave 6 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
+#if MCUI_UNREAD
+// ---- 1cdeea158: Optional<Assoc> firstIndex(of:)-style lookup into sret (not a ViewProvider field writer)
+// Literal port of MediaCoreUI 0x1cdeea158 (arm64). Not compiled, not built.
+// Register-level: each arm64 register is a named local. Runtime calls keep the symbol named in the dump.
+// Entry (as read from the code, not from callers):
+//   x0  = element pointer, passed to firstIndex(of:) as the element
+//   x1  = context pointer (x21) holding the fields read below
+//   x8  = sret pointer (x19), receives an Optional<Assoc> value
+//   x20 = swiftself (self storage base), passed through to firstIndex and the witness call
+// UNREAD items are marked inline. Nothing is guessed.
+
+typealias P = UnsafeRawPointer
+
+func port_1cdeea158(x0: P, x1: P, x8: P, x20: P) {
+    // 0x1cdeea158-0x1cdeea170  pacibsp; sub sp,#0x50; stp x24..x29   (prologue, callee-saved)
+    // 0x1cdeea174  x21 = x1
+    let x21 = x1
+    // 0x1cdeea178  x22 = x0
+    var x22 = x0
+    // 0x1cdeea17c  x19 = x8   (sret)
+    let x19 = x8
+    // 0x1cdeea180  x1 = [x21+0x10]
+    let elemMeta = x21.load(fromByteOffset: 0x10, as: P.self)
+    // 0x1cdeea184  x0 = 0
+    // 0x1cdeea188  bl $sSaMa(0, elemMeta)  -> x23 = Array<Element> metadata
+    let x23 = arrayMetadata(request: 0, elem: elemMeta)
+    // 0x1cdeea18c  x23 = x0 (above)
+    // 0x1cdeea190-0x1cdeea19c  x16 = [0x1e0167000+0xa48], pacda disc 0xc6eb
+    // UNREAD: descriptor at 0x1e0167000+0xa48, symbol name in the dump is garbage ("cls:Ïúíþ"); identity not resolved.
+    let conformanceDesc = UNREAD_desc_1e0167a48
+    // 0x1cdeea1a0-0x1cdeea1a8  x0 = x16; x1 = x23; bl swift_getWitnessTable -> x2
+    let x2 = getWitnessTable(conformanceDesc, x23)   // Collection witness for Array<Element>
+    // 0x1cdeea1ac  x2 = x0 (above)
+    // 0x1cdeea1b0-0x1cdeea1b4  x8 = [x21+0x20]; x3 = [x8+8]
+    let x3 = x21.load(fromByteOffset: 0x20, as: P.self).load(fromByteOffset: 8, as: P.self)  // Equatable witness for Element
+    // 0x1cdeea1b8  x8 = sp (Optional<Int> result buffer)
+    // 0x1cdeea1bc-0x1cdeea1c0  x0 = x22 (element pointer); x1 = x23
+    // 0x1cdeea1c4  bl firstIndex(of:) with self = x20 (swiftself, untouched here), x2 = Collection witness, x3 = Equatable witness, x8 = sp
+    let (foundIndex, tag) = firstIndex(of: x22, selfMeta: x23, collWit: x2, eqWit: x3, selfCtx: x20)
+    // result: Int at sp+0, tag byte at sp+8 (Optional<Int> layout, tag 1 = empty case assumed from the Optional layout)
+
+    // 0x1cdeea1c8  w8 = [sp+8]
+    // 0x1cdeea1cc  cmp w8,#1
+    // 0x1cdeea1d0  b.ne 0x1cdeea200
+    var payloadTypeMeta: P
+    var w1Tag: UInt32
+    if tag == 1 {
+        // path A (nil; falls through from 0x1cdeea1d0)
+        // 0x1cdeea1d4  x1 = [x21+0x28]
+        let wit = x21.load(fromByteOffset: 0x28, as: P.self)
+        // 0x1cdeea1d8  x2 = [x21+0x18]
+        let conf = x21.load(fromByteOffset: 0x18, as: P.self)
+        // 0x1cdeea1dc-0x1cdeea1e8  x3 = 0x1ce248000+0x9a4; x4 = 0x1ce248000+0x9c4
+        // UNREAD: the two requirement descriptors at 0x1ce248000+0x9a4 / +0x9c4 (not read in the dump).
+        // 0x1cdeea1ec  x0 = 0
+        // 0x1cdeea1f0  bl swift_getAssociatedTypeWitness(0, wit, conf, req0, req1) -> x3
+        payloadTypeMeta = getAssociatedTypeWitness(0, wit, conf, UNREAD_req0, UNREAD_req1)
+        // 0x1cdeea1f4  x3 = x0 (above)
+        // 0x1cdeea1f8  w1 = 1   (empty case tag for the sret)
+        w1Tag = 1
+        // 0x1cdeea1fc  b 0x1cdeea25c
+    } else {
+        // path B (found; branch taken at 0x1cdeea1d0 to 0x1cdeea200)
+        // 0x1cdeea200  x0 = [sp]  (foundIndex)
+        // 0x1cdeea204  x8 = sign-extended 32-bit [x21+0x34]
+        let fieldOff = Int(x21.load(fromByteOffset: 0x34, as: Int32.self))
+        // 0x1cdeea208  x22 = [x21+0x28]
+        x22 = x21.load(fromByteOffset: 0x28, as: P.self)
+        // 0x1cdeea20c  x9 = x22
+        // 0x1cdeea210  x10 = [x9+0x30]; x9 = x9+0x30 (pre-index)
+        // 0x1cdeea214  x21 = [x21+0x18]   (x21 reassigned here, per the dump)
+        let x21b = x21.load(fromByteOffset: 0x18, as: P.self)
+        // 0x1cdeea218  x20 = x20 + x8   (self storage base advanced by the Int32 field offset)
+        let x20b = x20 + fieldOff
+        // 0x1cdeea21c  x8 = x19   (sret)
+        // 0x1cdeea220-0x1cdeea224  x1 = x21 (new); x2 = x22 (new)
+        // 0x1cdeea228-0x1cdeea230  x17 = x9 with 0xcb7e<<48 discriminator; blraa x10, x17
+        //   call witness slot +0x30 of x22 with x0 = foundIndex, x1 = x21, x2 = x22, swiftself = x20b, sret = x19
+        // UNREAD: what the witness at slot +0x30 of the conformance x22 is, and what it writes into the sret beyond the call itself.
+        witnessSlot30(foundIndex, x21b, x22, x20b, x19)
+        // 0x1cdeea234-0x1cdeea248  x3 = 0x1ce248000+0x9a4; x4 = 0x1ce248000+0x9c4; x0 = 0; x1 = x22; x2 = x21
+        // UNREAD: same two requirement descriptors as path A (0x9a4 / 0x9c4), not read in the dump.
+        payloadTypeMeta = getAssociatedTypeWitness(0, x22, x21b, UNREAD_req0, UNREAD_req1)
+        // 0x1cdeea254  x3 = x0
+        // 0x1cdeea258  w1 = 0   (payload-present tag)
+        w1Tag = 0
+    }
+
+    // common tail, 0x1cdeea25c
+    // 0x1cdeea25c  x8 = x3 (payload type metadata)
+    // 0x1cdeea260-0x1cdeea26c  x16 = [x8-8] (value witness table pointer), autda with disc x8+0x2e3f<<48
+    let vwt = payloadTypeMeta.load(fromByteOffset: -8, as: P.self)
+    // 0x1cdeea270  x8 = [x16+0x38]  (pre-index: x16 += 0x38)
+    // UNREAD: VWT slot +0x38 identity. Read from the arm64 code only: called as (x0 = sret, w1 = tag, w2 = 1).
+    //   Assumed to be the Swift runtime's storeEnumTagSinglePayload. Not checked against runtime headers.
+    // 0x1cdeea274  x0 = x19 (sret)
+    // 0x1cdeea278  w2 = 1   (number of empty cases)
+    // 0x1cdeea27c-0x1cdeea280  blraa x8, x16 (disc 0xa0d1<<48)
+    storeEnumTagSinglePayload(x19, w1Tag, 1)
+    // 0x1cdeea284-0x1cdeea298  ldp x29,x30 / x20,x19 / x22,x21 / x24,x23; add sp,#0x50; retab   (epilogue)
+}
+
+// Stubs referenced above. Signatures are inferred from the call-site registers, not checked against the runtime.
+// None of these are implemented here; this file is a reading aid, not a build target.
+// arrayMetadata(request:elem:)      <- 0x1d013da80 $sSaMa
+// getWitnessTable(_:_:)              <- 0x1d013fe10 swift_getWitnessTable
+// firstIndex(of:selfMeta:collWit:eqWit:selfCtx:)  <- 0x1d013dff0 $sSlsSQ7ElementRpzrlE10firstIndex2of0C0QzSgAB_tF
+// getAssociatedTypeWitness(_:_:_:_:_:) <- 0x1d013fcd0 swift_getAssociatedTypeWitness
+// witnessSlot30(...)                 <- indirect call through x22+0x30 (address not resolved)
+// storeEnumTagSinglePayload(_:_:_:)  <- indirect call through VWT slot +0x38 (see UNREAD above)
+// UNREAD_desc_1e0167a48, UNREAD_req0, UNREAD_req1 are unresolved placeholders for the data words named above.
+#endif // wave 6
