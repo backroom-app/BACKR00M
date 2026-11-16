@@ -85,7 +85,7 @@ Things to do outside the current focus. Tick them off as they land.
 - [x] **On open, detect files changed while the app was closed** and ask with a general confirmation ("Did you mean to delete your local-only streaming history?"), offering a revert.
 - [x] **One registry of tracked files**, so new data joins the check automatically.
 - [x] **settings.json** backing the Settings view.
-- [ ] **Cover art file names match the album name.** Today `A<album hash>_d<disc>_<content hash>.<ext>` (ArtworkStore.slotArtworkFile); becomes e.g. `Pink Tape - Disc 2 - 3f9a.jpg`. Keep a short content id (a disc can hold several covers for the per-disc picker). Existing files must be renamed through the `rebasedArtworkURL` funnel.
+- [x] **Cover art file names match the album name. (committed, not built; old files migrate on the next artwork pass via materializeContent, then cleanup removes them)** Today `A<album hash>_d<disc>_<content hash>.<ext>` (ArtworkStore.slotArtworkFile); becomes e.g. `Pink Tape - Disc 2 - 3f9a.jpg`. Keep a short content id (a disc can hold several covers for the per-disc picker). Existing files must be renamed through the `rebasedArtworkURL` funnel.
 
 ## Nov 16 2026 list (mined from the Nov 10-16 chats; Haiku read transcripts only, nothing verified in code)
 
