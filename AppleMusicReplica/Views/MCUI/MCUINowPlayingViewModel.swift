@@ -1414,3 +1414,183 @@ func port_1cdffde10( /* UNREAD: parameters pass through to 0x1cdffdf8c */ ) {
     // forward to 0x1cdffdf8c (UNREAD)
 }
 #endif // wave 5
+
+// ===== Wave 6 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
+#if MCUI_UNREAD
+// ---- 1cdff8f38: HostedContent.select(content:reason:flag:): early return if unchanged; else log, set _selectedContent + reason; if .explicit persist both UserDefaults keys + _defaultContent; tail 0x1cdff9874 (displayed/subject) UNREAD. NOTE: agent assumed 0x1cdeeeb38 is ==, wave 3 read it as != (1 = changed): recheck the withMutation branch polarity
+// Port of arm64 0x1cdff8f38 (MediaCoreUI) HostedContent.select(content:reason:flag:)
+// Source disassembly: /private/tmp/claude-503/-Users-ab/087d6bd8-adf2-4b98-8e0a-e744d5b23eb2/scratchpad/d-1cdff8f38.s
+//
+// ASSUMPTIONS (not proven inside this function):
+//   ID = String. Evidence: content is loaded as two words (0x1cdff8fe4), the two-word
+//   compare is the String == path (0x1cdff9098 _stringCompareWithSmolCheck), and the log
+//   formats it with %{public}s.
+//   ContentSelectionReason raw byte: explicit = 0, layoutDependent = 1 (given in the task).
+//   Keypath objects, inferred from access-then-read ordering:
+//     0x1ce1fa000+0xa30 = _selectedContent, 0xa58 = _selectedContentReason, 0xa08 = _defaultContent.
+//   "==" on String? is the callee 0x1cdeeeb38 (bit set = equal). Its body is UNREAD.
+//
+// DECISION LOGIC
+//   1. If content == _selectedContent AND reason == _selectedContentReason: return.
+//      No log, no store, no tail call. The flag is ignored on this path.
+//   2. Changed path. If os_log .default is enabled, log
+//      "Updated selected content. <old ?? none> -> <new ?? none>. reason: <String(describing: reason)>"
+//      before any store.
+//   3. Store selected. If content == old selected: withMutation-wrapped store.
+//      Otherwise: direct store.
+//   4. Store reason if it differs: always withMutation-wrapped.
+//   5. If the stored reason is explicit (raw 0); layoutDependent (raw 1) skips to 6:
+//      a. UserDefaults nowPlayingSelectedContentID = _selectedContent (nil removes the key).
+//      b. If _selectedContent is nil: go to 6.
+//      c. UserDefaults nowPlayingLastSelectedContentID = _selectedContent.
+//      d. If _defaultContent == _selectedContent: withMutation-wrapped store to _defaultContent.
+//         Otherwise: direct store to _defaultContent.
+//   6. Tail: 0x1cdff9874(self, flag). UNREAD (see bottom). This is the only place flag is used.
+//
+// Not referenced anywhere in this function: _contentAvailability (+0x10), _displayedContent (+0x40),
+//   _displayedContentSubject (+0x50), _activeTransition (+0x58), transportControls (+0x78),
+//   windowProperties (+0x80). Displayed-content updates must come from the UNREAD tail call.
+
+extension HostedContent {
+    func select(content: ID?, reason: ContentSelectionReason, flag: Bool) {
+        // 0x1cdff8f38-0x1cdff8f68: prologue. x20 = self (swiftself), x0 = content (indirect), w1 = reason, x2 = flag -> x27.
+        // 0x1cdff8f6c-0x1cdff8fdc: Logger metadata (0x1d013cc00), VWT size, stack temp for Logger copy.
+        //   UNREAD 0x1e8d38a30 call (0x1cdff8fc4 blraa, no args): not read.
+        // 0x1cdff8fe4-0x1cdff8fe8: content words loaded: word0 = x8, word1 = x25 (0 means nil). Saved to fp-0xa0.
+        // 0x1cdff8fec-0x1cdff9058: _$observationRegistrar.access(self, keyPath: \._selectedContent). Read-tracking only.
+        //   UNREAD observation key 0x1cdee44d4 (0x1cdff903c): not read.
+        // 0x1cdff905c-0x1cdff90b8: selected word1 nil? content nil? both nil -> equal path.
+        //   Non-nil both: bit-identical -> equal; otherwise 0x1cdff9098 _stringCompareWithSmolCheck (expecting 0).
+        // 0x1cdff90c4-0x1cdff90ec: access(_selectedContentReason) (keypath 0xa58). Read-tracking only.
+        // 0x1cdff90f0-0x1cdff90fc: reason byte compare: equal reason AND equal content -> 0x1cdff96d0 epilogue (return).
+        if content == _selectedContent && reason == _selectedContentReason {
+            return
+        }
+
+        // 0x1cdff9108-0x1cdff9124: changed path. Logger addressor 0x1cdeb13fc (UNREAD: which static Logger property; addressor at 0x1e7926000+0x7a0).
+        // 0x1cdff9128-0x1cdff9160: Logger copy (initializeWithCopy witness), logObject getter 0x1d013cbe0 (value not decoded).
+        // 0x1cdff9164-0x1cdff9178: OSLogType.default (0x1d013e0f0) and os_log_type_enabled(logObject, .default).
+        if logger.isEnabled(type: .default) {
+            // 0x1cdff9184-0x1cdff91c0: os_log argument and format buffers. The 4-byte constant at 0x1cdff91b0
+            //   (ldr d0 from 0x1ce1ec300, str s0 to buffer) is UNREAD.
+            // 0x1cdff91c4-0x1cdff91e0: observation read of _selectedContent (keypath 0xa30).
+            // 0x1cdff91e4-0x1cdff9248: old = _selectedContent. Nil becomes the smol string "none" (0x656e6f6e, count 4).
+            let oldText = _selectedContent ?? "none"
+            // 0x1cdff9270-0x1cdff92b0: new = content. Nil becomes "none" (csel on content word1 == 0).
+            //   0x1cdebcb1c (x2 = pointer to self) is the String-to-CVarArg boxing for os_log. UNREAD body.
+            let newText = content ?? "none"
+            // 0x1cdff92b8-0x1cdff92ec: reason text = String(describing: reason) (0x1d013d560).
+            // 0x1cdff92f8-0x1cdff9318: os_log_impl, format "Updated selected content. %{public}s -> %{public}s. reason: %{public}s".
+            logger.log(level: .default, "Updated selected content. \(oldText, privacy: .public) -> \(newText, privacy: .public). reason: \(String(describing: reason), privacy: .public)")
+        }
+
+        // 0x1cdff9378-0x1cdff93a4: equal = (_selectedContent == content) via 0x1cdeeeb38.
+        // 0x1cdff93bc-0x1cdff9418 (tbz bit0 set = equal): withMutation(_selectedContent) { store content }.
+        //   UNREAD closure 0x1cdffe54c (body not read; captures self and content).
+        // 0x1cdff941c-0x1cdff9428 (not equal): direct store _selectedContent = content, releasing the old word1.
+        if _selectedContent == content {
+            _$observationRegistrar.withMutation(of: self, keyPath: \._selectedContent) {
+                _selectedContent = content
+            }
+        } else {
+            _selectedContent = content
+        }
+
+        // 0x1cdff942c-0x1cdff9438: if stored reason != new reason:
+        // 0x1cdff9444-0x1cdff9484: withMutation(_selectedContentReason) { store reason }. UNREAD closure 0x1cdffe4e4.
+        if _selectedContentReason != reason {
+            _$observationRegistrar.withMutation(of: self, keyPath: \._selectedContentReason) {
+                _selectedContentReason = reason
+            }
+        }
+        // 0x1cdff9488-0x1cdff94ac: access(_selectedContentReason) (keypath 0xa58). Read-tracking only.
+
+        // 0x1cdff94b0-0x1cdff94b4: cbnz on stored reason byte. Nonzero (layoutDependent) -> tail at 0x1cdff96c4.
+        if _selectedContentReason == .explicit {
+            // 0x1cdff94b8-0x1cdff94d4: UserDefaults.standard (objc_opt_self, standardUserDefaults).
+            let defaults = UserDefaults.standard
+
+            // 0x1cdff94e4-0x1cdff9500: access(_selectedContent) (keypath 0xa30). Read-tracking only.
+            // 0x1cdff9504-0x1cdff9538: bridge _selectedContent to NSString; nil stays nil (0x1cdff952c).
+            // 0x1cdff9540-0x1cdff9558: key = "com.apple.amp.MediaCoreUI.nowPlayingSelectedContentID" (length 0x35, 53 chars).
+            // 0x1cdff9560-0x1cdff956c: setValue(value, forKey: key). A nil value removes the key.
+            defaults.setValue(_selectedContent.map { $0 as NSString }, forKey: "com.apple.amp.MediaCoreUI.nowPlayingSelectedContentID")
+
+            // 0x1cdff9580-0x1cdff95ac: access(_selectedContent) again. cbz on word1: nil -> 0x1cdff96c4 (tail).
+            if let selected = _selectedContent {
+                // 0x1cdff95b0-0x1cdff95d8: standardUserDefaults again. Value = bridge(selected).
+                // 0x1cdff95d8-0x1cdff9618: key = "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID" (length 0x39, 57 chars).
+                // 0x1cdff9620-0x1cdff9630: setValue(bridge(selected), forKey: lastKey).
+                defaults.setValue(selected as NSString, forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID")
+
+                // 0x1cdff9634-0x1cdff9650: _defaultContent (+0x18/+0x20) == selected via 0x1cdeeeb38.
+                // 0x1cdff9664-0x1cdff96b0 (equal): withMutation(_defaultContent) { store selected }. UNREAD closure 0x1cdffe534.
+                // 0x1cdff96b8-0x1cdff96c0 (not equal): direct store _defaultContent = selected, releasing the old word1 at +0x20.
+                if _defaultContent == selected {
+                    _$observationRegistrar.withMutation(of: self, keyPath: \._defaultContent) {
+                        _defaultContent = selected
+                    }
+                } else {
+                    _defaultContent = selected
+                }
+            }
+        }
+
+        // 0x1cdff96c4-0x1cdff96cc: tail. Reached from the explicit path, the layoutDependent path, the nil-selected path,
+        //   and the changed path. Not reached from the early return at 0x1cdff96d0.
+        // UNREAD 0x1cdff9874: called as (self, flag = w27 & 1). Callee not read. Body unknown; it is the only place displayed-content
+        //   and subject logic can live, since this function does not touch +0x40, +0x50 or +0x58.
+    }
+}
+
+// UNREAD summary (all callees and closures whose bodies were not read):
+//   0x1cdff9874 (tail: self, flag); 0x1cdeb13fc (Logger addressor); 0x1cdee44d4 (observation key);
+//   0x1cdeeeb38 (String? ==, assumed); 0x1cdebcb1c (os_log CVarArg boxing); 0x1cdffe54c, 0x1cdffe4e4, 0x1cdffe534
+//   (withMutation closures, inferred stores); 0x1e8d38a30 (call with no args at 0x1cdff8fc0);
+//   0x1ce1ec300 (4-byte constant in os_log buffer, 0x1cdff91b0).
+// ---- g-w6hcmut: withMutation bodies: 0x1cdf36f04 sets _selectedContent (+0x28), 0x1cdffdf8c sets _defaultContent (+0x18)
+// Literal word-level port of two MediaCoreUI arm64 withMutation closures from HostedContent.init.
+// Source: g-w6hcmut.s. Shape comes only from the asm. UNREAD: Swift declarations of HostedContent
+// fields and the Optional ID type were not read, so the 16-byte value is modeled as two raw words.
+// Closure ctx (x20): +0x10 = HostedContent instance, +0x18 = newValue word0, +0x20 = newValue word1.
+
+struct OptionalIDWords {
+    var w0: UInt        // ctx+0x18 / field+0x0 : not retained or released by either body
+    var w1: UInt        // ctx+0x20 / field+0x8 : bridge object, retained on store, old one released
+}
+
+// 0x1cdf36f04 - sets _selectedContent (host+0x28)
+// 0x1cdf36f04-0x1cdf36f14: pacibsp, save x19/x29/x30, x19 = x21 (x21 restored at 0x1cdf36f38)
+// 0x1cdf36f18-0x1cdf36f1c: x8 = ctx.host ; oldWord1 = x8[+0x30]
+// 0x1cdf36f20-0x1cdf36f28: x0 = ctx.word1 ; q0 = ctx.16bytes ; host[+0x28..+0x37] = q0 (store)
+// 0x1cdf36f2c: swift_bridgeObjectRetain(x0)   // retain new word1
+// 0x1cdf36f30-0x1cdf36f34: swift_bridgeObjectRelease(oldWord1)
+// 0x1cdf36f38-0x1cdf36f44: restore x21, x29/x30, x19, retab
+func setSelectedContent_0x1cdf36f04(host: UnsafeMutableRawPointer, newValue: OptionalIDWords) {
+    let oldWord1 = host.load(fromByteOffset: 0x30, as: UInt.self)     // ldr x21,[x8,#0x30]
+    host.storeBytes(of: newValue.w0, toByteOffset: 0x28, as: UInt.self)  // stur q0,[x8,#0x28] (low half)
+    host.storeBytes(of: newValue.w1, toByteOffset: 0x30, as: UInt.self)  // stur q0,[x8,#0x28] (high half)
+    bridgeObjectRetain(newValue.w1)                                    // bl swift_bridgeObjectRetain
+    bridgeObjectRelease(oldWord1)                                      // bl swift_bridgeObjectRelease
+}
+
+// 0x1cdffdf8c - sets _defaultContent (host+0x18)
+// 0x1cdffdf8c-0x1cdffdf98: pacibsp, save x19/x29/x30, x19 = x21 (x21 restored at 0x1cdffdfc0)
+// 0x1cdffdf9c-0x1cdffdfa4: x8 = ctx.host ; oldWord1 = x8[+0x20]
+// 0x1cdffdfa8-0x1cdffdfb0: x0 = ctx.word1 ; q0 = ctx.16bytes ; host[+0x18..+0x27] = q0 (store)
+// 0x1cdffdfb4: swift_bridgeObjectRetain(x0)   // retain new word1
+// 0x1cdffdfb8-0x1cdffdfbc: swift_bridgeObjectRelease(oldWord1)
+// 0x1cdffdfc0-0x1cdffdfcc: restore x21, x29/x30, x19, retab
+func setDefaultContent_0x1cdffdf8c(host: UnsafeMutableRawPointer, newValue: OptionalIDWords) {
+    let oldWord1 = host.load(fromByteOffset: 0x20, as: UInt.self)     // ldr x21,[x8,#0x20]
+    host.storeBytes(of: newValue.w0, toByteOffset: 0x18, as: UInt.self)  // stur q0,[x8,#0x18] (low half)
+    host.storeBytes(of: newValue.w1, toByteOffset: 0x20, as: UInt.self)  // stur q0,[x8,#0x18] (high half)
+    bridgeObjectRetain(newValue.w1)                                    // bl swift_bridgeObjectRetain
+    bridgeObjectRelease(oldWord1)                                      // bl swift_bridgeObjectRelease
+}
+
+// UNREAD: bridgeObjectRetain / bridgeObjectRelease are the runtime calls (sym _swift_bridgeObjectRetain /
+// _swift_bridgeObjectRelease at 0x1d013fad0 / 0x1d013fab0); their Swift stubs are not written here.
+// Hence the bodies above are the asm sequence, not compilable Swift.
+// Note: the asm does not retain or release word0 in either body. Whether word0 is ever a reference was not read.
+#endif // wave 6

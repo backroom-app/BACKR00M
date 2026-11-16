@@ -679,3 +679,54 @@ func port_1ce1522b8(x0: UnsafeRawPointer, x1: UnsafeMutableRawPointer) {
     _ = x20
 }
 #endif // wave 5
+
+// ===== Wave 6 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
+#if MCUI_UNREAD
+// ---- g-w6appear: 0x1ce1bdac0: weak self -> LazyState read 0x1cdf257ac, then 0x1cdebd834(self,K1,K2); 0x1ce18d59c: nil-check then 0x1ce18d5a4
+// Literal port of two arm64 functions from MediaCoreUI (mini player gesture modifier onAppear/onDisappear path).
+// Not built. Unread callees are declared only, with no body, so nothing is guessed.
+// Constants: K1 = adrp 0x1e7911000 + 0x7c0 = 0x1e79117c0 ; K2 = adrp 0x1ce217000 + 0xc78 = 0x1ce217c78
+
+// Registers on entry: x0 = self (saved to x19). x20 is NOT set in this function; it is the caller's value.
+// Weak field lives at x20 + 0x10.
+
+// UNREAD 0x1cdf257ac: args (x0 = self, x1 = &tmp at sp+8, x2 = K1, x3 = K2). Reads LazyState wrappedValue into tmp? Not verified from body.
+func UNREAD_0x1cdf257ac(_ self_: UnsafeMutableRawPointer, _ out: UnsafeMutableRawPointer, _ k1: UnsafeRawPointer, _ k2: UnsafeRawPointer) {}
+
+// UNREAD 0x1ce1baf24: args (x0 = &tmp at sp+8). Cleanup of tmp. Not verified.
+func UNREAD_0x1ce1baf24(_ tmp: UnsafeMutableRawPointer) {}
+
+// UNREAD 0x1cdebd834: args (x0 = self, x1 = K1, x2 = K2). Called on BOTH paths as the final step. Likely the register/unregister point, but its body is not read.
+func UNREAD_0x1cdebd834(_ self_: UnsafeMutableRawPointer, _ k1: UnsafeRawPointer, _ k2: UnsafeRawPointer) {}
+
+// Named in dump: _swift_unknownObjectWeakLoadStrong (0x1d0140260), _objc_release_x20 (0x1d013f710).
+
+// 0x1ce1bdac0
+func fn_0x1ce1bdac0(_ self_: UnsafeMutableRawPointer, _ x20: UnsafeMutableRawPointer) {
+    // weak load of x20 + 0x10 (swift_unknownObjectWeakLoadStrong)
+    if let obj = swift_unknownObjectWeakLoadStrong(x20 + 0x10) {
+        // obj stored in x20 (strong ref), released later via objc_release_x20
+        var tmp: UnsafeMutableRawPointer? = nil   // sp+8 slot
+        withUnsafeMutablePointer(to: &tmp) { p in
+            UNREAD_0x1cdf257ac(self_, UnsafeMutableRawPointer(p), K1, K2)
+        }
+        UNREAD_0x1ce1baf24(&tmp)
+        objc_release(obj)                          // _objc_release_x20
+    }
+    // both paths (nil and non-nil) end here
+    UNREAD_0x1cdebd834(self_, K1, K2)
+}
+
+// 0x1ce18d59c  (5 lines in dump; continuation at 0x1ce18d5a4 is NOT in the file)
+// 0x1ce18d59c: cbz x0, #0x1ce18d5a4 ; ret
+func fn_0x1ce18d59c(_ x0: UnsafeMutableRawPointer?) {
+    guard x0 == nil else { return }                // ret when x0 != 0
+    // 0x1ce18d5a4: pacibsp ... body UNREAD
+    UNREAD_0x1ce18d5a4()
+}
+
+// UNREAD 0x1ce18d5a4: first instruction is pacibsp; remaining body not in the dump.
+func UNREAD_0x1ce18d5a4() {}
+
+// Placeholders above: swift_unknownObjectWeakLoadStrong, objc_release, K1, K2 are referenced but not declared here.
+#endif // wave 6
