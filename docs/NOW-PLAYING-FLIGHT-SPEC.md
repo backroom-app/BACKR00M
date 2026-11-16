@@ -353,3 +353,40 @@ flag), then `mini ? 0 : 1`. A closure (0x1ce0144b0) draws an extra aspect-fit la
 `.opacity(mini ? 1 : 0)` (0x1ce014a24), apparently the video case's mini still. Not yet
 found: what the bar shows for STATIC art while the follower is at 0. Unread opacity sites:
 0x1ce0101e4 (fn 0x1ce00fdec), 0x1ce0120a0 (fn 0x1ce011dd0).
+
+## Exact code: ArtworkView.body (read Nov 16, addresses per line)
+
+Body type (mangled, 0x1ce2257dd): ModifiedContent chain Color -> _BackgroundModifier<Optional<BackgroundArtwork<T>>>
+-> ArtworkCornerModifier -> _BackgroundModifier<Optional<ModifiedContent<PrimaryArtworkView<T>, _OpacityEffect>>>
+-> _MatchedGeometryEffect<ArtworkGeometryID> -> _SafeAreaRegionsIgnoringLayout -> _CompositingGroupEffect
+-> _AllowsHitTestingModifier -> .id(AnyHashable?).
+```swift
+Color.clear                                                         // 0x1cdec1e48
+  .background(alignment: .top) {                                    // 0x1cdec1e54..1ea4, closure 0x1ce00faf8
+      if isBackgroundArtworkSupported,                              // self+0xa9 == 1
+         let t = artworkTreatment as? <type @0x1ee6a3990, 0x58 bytes> {  // swift_dynamicCast 0x1ce00fb68
+          BackgroundArtwork(t)  // init 0x1ce00fc10: stores t, then @Environment(\.<kp 0x1ce1fc578>),
+                                // @Environment(\.<kp 0x1ce1fce80>), @Environment(<Observable 0x1cdf5e2c0>),
+                                // @Environment(\.<kp 0x1ce1fc528>), @EnvironmentObject(<0x1cdee9f48>),
+                                // @Environment(Presentation.self), @Environment(<Observable 0x1cdeb0e54>)
+      }                                                             // else nil (0x1ce015f78 zero-fills)
+  }
+  .modifier(ArtworkCornerModifier(<enum arg> = 0, ...))             // helper 0x1cdee9044, w0 = 0 at 0x1cdec1ef0
+        // fields: arg byte, @Environment(\.<kp 0x1ce206788>), @Environment(\.<kp 0x1ce2067b0>),
+        // @Environment(<Observable 0x1cdec27d4>), @Environment(Presentation.self),
+        // @EnvironmentObject(<0x1cdee9f48>), + a stored value set via witness (w1=1,w2=1) and 0x1ce0a93e4
+  .background(alignment: .top) {                                    // 0x1cdec1f28..1fc4, closure 0x1ce00fdec
+      PrimaryArtworkView(...)                                       // metadata 0x1ce015f38 (branches before it unread)
+        .opacity(miniPlayerAppearance.isHidden && presentation.playerStyle == .mini ? 0 : 1)  // 0x1ce010178..0x1ce0101e4
+  }
+  .matchedGeometryEffect(id: geometryID, in: namespace,             // 0x1cdec2070
+                         properties: .frame, anchor: .center, isSource: false)   // w3 = 0 at 0x1cdec2060
+  .ignoresSafeArea(.all, edges: .all)                               // 0x1cdec2108
+  .compositingGroup()                                               // 0x1cdec2160
+  .allowsHitTesting(presentation.playerStyle == .fullScreen)        // 0x1cdec218c (0x1cdee8f24 = playerStyle) .. cmp #1
+  .id(currentItemID)                                                // 0x1cdec2268
+```
+Still to read for a literal port: the type names behind the `<...>` placeholders (keypaths, Observable
+types, the cast target), closure 0x1ce00fdec's branches before PrimaryArtworkView (0x1ce00fea0..0x1ce0100fc,
+`if`s on self+0x08 / layout / playerStyle), PrimaryArtworkView.body (0x1ce013160), BackgroundArtwork.body,
+ArtworkCornerModifier.body.
