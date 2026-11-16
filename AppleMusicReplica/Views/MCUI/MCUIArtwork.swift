@@ -60,8 +60,16 @@ extension MCUI {
     struct ArtworkView: View {
         // Field order = Apple's.
         // @Environment(\.activeArtworkPlacement) var activeArtworkPlacement: ArtworkPlacement  (ActiveArtworkPlacementKey)
-        // @Environment(\.artworkTreatment) var artworkTreatment: any NowPlayingArtworkTreatment  UNREAD key
-        // @Environment(\.currentItemID) var currentItemID: <UNREAD>?
+        // init(isBackgroundArtworkSupported:geometryID:) = 0x1ce01039c (callers 0x1ce17355c/0x1ce17409c/0x1ce17657c);
+        // keypath patterns it stores, with the EnvironmentKey each getter reads:
+        //   +0x00 activeArtworkPlacement   0x1ce1fc578 -> ActiveArtworkPlacementKey
+        //   +0x10 artworkTreatment         0x1ce1fc4b0 -> __Key_displayedArtworkTreatment (@Entry displayedArtworkTreatment)
+        //   +0x40 currentItemID            0x1ce1fc500 -> CurrentItemIDKey
+        //   +0x70 layout                   0x1ce1fc528 -> 2-component path; 2nd getter reads DeviceMetricsKey (deviceMetrics.layout;
+        //                                   1st component getter is ICF-folded at 0x1cded860c, name UNREAD)
+        //   +0x80 namespace                0x1ce1fc470 -> 2-component path; 2nd getter reads OptionalNamespaceKey (same caveat)
+        // @Environment(\.displayedArtworkTreatment) var artworkTreatment: any NowPlayingArtworkTreatment
+        // @Environment(\.currentItemID) var currentItemID: AnyHashable?        // field type Environment<AnyHashable?>
         // @Environment(\.layout) var layout: DeviceMetricsLayout?
         // @Environment(\.namespace) var namespace: Namespace.ID
         @Environment(Presentation.self) var presentation
@@ -77,7 +85,7 @@ extension MCUI {
                     //    let t = artworkTreatment as? NowPlayingBackgroundStaticArtworkTreatment {  // 0x1ce00fb68
                     //     BackgroundArtwork(treatment: t)                       // init 0x1ce00fc10
                     // }                                                         // else nil (0x1ce015f78)
-                    // (BackgroundArtwork: see its section below; artworkTreatment env key UNREAD)
+                    // (BackgroundArtwork: see its section below)
                 }
                 // .modifier(ArtworkCornerModifier(isVideo: false))            // helper 0x1cdee9044, w0 = 0 (0x1cdec1ef0)
                 // (ArtworkCornerModifier: see its section below)
@@ -101,7 +109,7 @@ extension MCUI {
                 .ignoresSafeArea(.all, edges: .all)                             // 0x1cdec2108
                 .compositingGroup()                                             // 0x1cdec2160
                 .allowsHitTesting(presentation.playerStyle == .fullScreen)      // 0x1cdec218c..0x1cdec2194
-                // .id(currentItemID)                                           // 0x1cdec2268 (UNREAD: currentItemID env key)
+                // .id(currentItemID)                                           // 0x1cdec2268 (AnyHashable?, CurrentItemIDKey)
         }
     }
 }
