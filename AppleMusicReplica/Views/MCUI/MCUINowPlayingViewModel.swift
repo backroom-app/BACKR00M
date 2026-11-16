@@ -86,7 +86,7 @@ enum NPVM {
     enum CenterTransportButtonState { case play, pause, stop }
     // 0x1ce249d1c Leading / 0x1ce249d38 TrailingTransportButtonConfiguration { image: TransportButtonImage } -> needs TransportButtonImage (other file)
     // 0x1ce248040 struct DurationSnapshot
-    struct DurationSnapshot {
+    struct DurationSnapshot: Equatable {   // Equatable 0x1ce132d3c
         var elapsedDuration: Double
         var duration: Double
         var bufferedDuration: Double?
@@ -488,7 +488,98 @@ extension MCUI.NPVM {
     //   +0x78 hostedContent = HostedContent(transportControls, windowProperties) 0x1cdffd62c [UNREAD]
     //   +0x50 backgroundArtwork = BackgroundArtwork(artwork, hostedContent, windowProperties) 0x1cdf5ed04 [UNREAD]
     //   PublishedOnChange users still to port from their inits: MiniPlayerMetadata.
-    // UNREAD 0x1cdee451c TimeControl init (nested: TimeControl.Strings 0x1ce132ff4/0x1ce131c20, Markers 0x1ce14e320, PassthroughSubjects +0x70/+0x78, PlaybackPosition lazy)
+    // ===== TimeControl (0x1ce247ef0). Everything below needs AVTimeFormatter / AXDurationStringForDuration (Apple-internal) -> whole group in #if.
+    #if MCUI_APPLE_INTERNAL
+    /// 0x1ce247f80 class TimestampCache {second: Int?; string: String?; format: (Double) -> String} ("SSSdc"), init(format:) = allocation 0x1ce131c78.. stores nil, nil, closure
+    final class TimestampCache {
+        var second: Int? = nil                      // +0x10 (tag +0x18 = 1)
+        var string: String? = nil                   // +0x20
+        var format: (Double) -> String              // +0x30
+        init(format: @escaping (Double) -> String) { self.format = format }
+    }
+
+    /// 0x1ce247f38 class TimeControl.Strings, @Observable. init 0x1ce131c20.
+    @Observable final class TimeControlStrings {
+        // 0x1ce131440 (swift_once 0x1e7910c90): static copy of the global at 0x1e7926848 (once 0x1cdfe9080).
+        // 0x1cdfe9080: String(localized: "Zero", table: nil, bundle: MediaCoreUI bundle, locale: .current, comment: "Accessibility label representing missing time value.")
+        static let missingTimeAccessibilityLabel = String(localized: "Zero", bundle: .main, comment: "Accessibility label representing missing time value.")
+        // 0x1ce1314ac (token 0x1e7910c80, formatter 0x1e7910c88): AVTimeFormatter(); setStyle: 1
+        static let elapsedFormatter: AVTimeFormatter = { let f = AVTimeFormatter(); f.setStyle(1); return f }()
+        // 0x1ce1314ec (formatter 0x1e6367280): AVTimeFormatter(); setStyle: 2
+        static let remainingFormatter: AVTimeFormatter = { let f = AVTimeFormatter(); f.setStyle(2); return f }()
+
+        var totalDuration: String = "--:--"                                                      // +0x10 (smol 0x2d2d3a2d2d)
+        var totalDurationAccessibilityLabel: String = TimeControlStrings.missingTimeAccessibilityLabel              // +0x20 (0x1e7926898 copy)
+        let timeElapsed = TimestampCache(format: { TimeControlStrings.elapsedFormatter.stringFromSeconds($0) })     // +0x30 thunk 0x1ce134374 -> 0x1cdf14f64 -> 0x1ce1319f8 (elapsedFormatter)
+        let timeRemaining = TimestampCache(format: { TimeControlStrings.remainingFormatter.stringFromSeconds($0) }) // +0x38 0x1ce1319d4 (remainingFormatter)
+        let timeElapsedAX = TimestampCache(format: { AXDurationStringForDuration($0) ?? TimeControlStrings.missingTimeAccessibilityLabel })     // +0x40 thunk 0x1ce134378 -> 0x1ce131a78
+        let totalDurationCache = TimestampCache(format: { TimeControlStrings.elapsedFormatter.stringFromSeconds($0) })                           // +0x48 (same as +0x30)
+        let totalDurationAccessibilityCache = TimestampCache(format: { AXDurationStringForDuration($0) ?? TimeControlStrings.missingTimeAccessibilityLabel }) // +0x50 (same as +0x40)
+    }
+
+    /// 0x1ce247fbc class PlaybackPosition: timeControl unowned ("Xo"). Methods UNREAD.
+    final class PlaybackPosition {
+        unowned let timeControl: TimeControl
+        init(timeControl: TimeControl) { self.timeControl = timeControl }
+    }
+
+    /// 0x1ce24d77c class Markers, @Observable. Init inlined in 0x1cdee451c (alloc 0x1ce1e0840).
+    @Observable final class Markers {
+        // 0x1ce1e0628 (token 0x1e790dbe8, value 0x1e790dbf0): static default = (fixedMarkerPositions: [], showSignificantPlaybackPositionMarker: false)
+        static let defaultBehavior = MCUI.NowPlayingTimeControlMarkerBehavior(fixedMarkerPositions: [], showSignificantPlaybackPositionMarker: false)
+        var behavior: MCUI.NowPlayingTimeControlMarkerBehavior = Markers.defaultBehavior   // +0x10
+        var significantPosition: Double? = nil                                      // +0x20
+        @ObservationIgnored var potentialSignificantPositionScrub: MCUI.ActiveScrub? = nil   // +0x30
+        @ObservationIgnored var visibleScrubbers: Set<UUID> = []                    // +0x48
+        @ObservationIgnored var clearSignificantPositionTask: Task<Void, Never>? = nil       // +0x50
+    }
+
+    /// 0x1ce247ef0 class TimeControl, @Observable. init 0x1cdee451c.
+    @Observable final class TimeControl {
+        var isLive: Bool = false                                                    // +0x10
+        var snapshot: DurationSnapshot? = nil                                       // +0x18 (tag +0x48 = 2)
+        var lastKnownUnpausedRate: Double? = nil                                    // +0x50 (tag +0x58 = 1)
+        let strings = TimeControlStrings()                                          // +0x60 via 0x1ce131c20
+        var customAccessories: [MCUI.NowPlayingTimeControlAccessory.Position.Value: MCUI.NowPlayingTimeControlAccessory] = [:]   // +0x68 (0x1ce14e320)
+        let pptScrubberInteractionState = PassthroughSubject<MCUI.ScrubState, Never>()   // +0x70
+        let activeScrubPositionSubject = PassthroughSubject<Double?, Never>()       // +0x78
+        let markers = Markers()                                                     // +0x80
+        @ObservationIgnored lazy var playbackPosition = PlaybackPosition(timeControl: self)   // +0x88 ($__lazy_storage_$_playbackPosition) = nil; PlaybackPosition init UNREAD
+        let jumpSubject = PassthroughSubject<Double, Never>()                       // +0x90
+        // 0x1ce1309ec = isLive setter: if old != new { withMutation(keyPath: \.isLive) { _isLive = new } } else { _isLive = new } (the @Observable macro's own code)
+    }
+    #endif
+    // UNREAD 0x1cded00f8 MiniPlayerMetadata. Init (inline in top-level init 0x1cdec8688..0x1cdec86e4, size 0x48) read so far:
+    //   +0x10 contentState=0 (.empty); +0x18 title = copy of global 0x1e7926888 (notPlayingTitle); +0x28..+0x38 subtitle = nil (tag byte +0x38=0xfe);
+    //   +0x39 interaction = 2 (.none); +0x3a canMarquee = true; +0x40 copyFields = [:] (0x1cdef0260). Not yet coded: needs MiniPlayerSubtitle.Value.Resolved
+    //   (customView NowPlayingLookupID) declared first, then the class + its methods.
+}
+
+// ===== Top-level MediaCoreUI types needed by TimeControl (read: field records + rawValue getters 0x1ce073424 / 0x1ce1d8f28)
+extension MCUI {
+    // 0x1ce241bfc enum ScrubState: String, Hashable (rawValue getter = case names)
+    enum ScrubState: String, Hashable { case idle, tracking, decelerating, animating }
+    // 0x1ce24d170 struct NowPlayingTimeControlAccessory{value: Value?}; 0x1ce24d18c struct .Position{value: Position.Value}
+    struct NowPlayingTimeControlAccessory {
+        // 0x1ce24d1a8 enum Value (cases carry no payload per field record); CustomDebugStringConvertible 0x1ce1d8eb4 UNREAD
+        enum Value { case lookup, trackDuration, currentTimeOfDay, timeAtEnd }
+        struct Position {
+            // 0x1ce24d1c4 enum Position.Value: String, Hashable (rawValue getter 0x1ce1d8f28)
+            enum Value: String, Hashable { case leading, center, trailing }
+            var value: Value
+        }
+        var value: Value?
+    }
+    // 0x1ce24d7e0 struct NowPlayingTimeControlMarkerBehavior
+    struct NowPlayingTimeControlMarkerBehavior {
+        var fixedMarkerPositions: [Double]
+        var showSignificantPlaybackPositionMarker: Bool
+    }
+    // 0x1ce24d804 struct ActiveScrub {startPlaybackPosition: Double; startLocation: CGFloat}
+    struct ActiveScrub {
+        var startPlaybackPosition: Double
+        var startLocation: CGFloat
+    }
 }
 
 #if MCUI_APPLE_INTERNAL
