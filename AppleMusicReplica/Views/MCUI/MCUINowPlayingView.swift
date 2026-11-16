@@ -162,89 +162,116 @@ extension MCUI {
 
     // MARK: - MiniPlayerView (file-private struct) 0x1ce24a558 : View
     // Generic over the controller type A (bodytype shows MiniPlayerContentView<A>); the parameter name is ours, not in the binary.
-    // Stored properties, field descriptor order:
-    //   _presentation  Environment<NowPlayingViewModel.Presentation>   (symbolic ref 0x1ce23854c)
-    //   _lifecycle     EnvironmentObject<NowPlayingViewModel.Lifecycle>
-    //   _miniPlayerNotice Environment<MiniPlayerNotice>
-    //   _windowProperties Environment<WindowProperties>
-    //   _deviceMetrics Environment<DeviceMetrics>
-    // body witness 0x1cdec7cd4 -> 0x1cdedd84c -> 0x1cdedd86c (opaque body; the closures below are what it calls)
-    fileprivate struct MiniPlayerView {
-        @Environment(Presentation.self) var presentation                // field 0
-        // @EnvironmentObject var lifecycle: NowPlayingViewModel.Lifecycle   // field 1, needs Lifecycle (other file)
-        // @Environment(MiniPlayerNotice.self) var miniPlayerNotice          // field 2, needs MiniPlayerNotice (other file)
-        // @Environment(WindowProperties.self) var windowProperties          // field 3, needs WindowProperties (other file)
-        // @Environment(<DeviceMetrics key>) var deviceMetrics               // field 4, needs DeviceMetrics (other file); Environment init form (keypath vs type) UNREAD
+    // Stored properties, field descriptor order (mang.fields(0x1ce24a558)). The field records keep the wrapper heads symbolic, so:
+    //   0 _presentation      Environment, Observable form: MCUI.NPVM.Presentation (symbolic ref 0x1ce23854c)
+    //   1 _lifecycle         EnvironmentObject<MCUI.NPVM.Lifecycle>  (indicated: its error() call is on the nil path of the disabled read, 0x1cdeb48ec)
+    //   2 _miniPlayerNotice  Environment, Observable form: MCUI.NPVM.MiniPlayerNotice
+    //   3 _windowProperties  Environment, Observable form: MCUI.NPVM.WindowProperties
+    //   4 _deviceMetrics     Environment<DeviceMetrics> in keypath form (EnvironmentValues member not in our files)
+    // CONFLICT (field 1): allconf.txt:934 records NowPlayingViewModel.Lifecycle : ObservableObject besides Observable, but
+    //   MCUINowPlayingViewModel.swift declares Lifecycle only as @Observable. EnvironmentObject needs ObservableObject, so field 1
+    //   and its users stay gated until that file adds the conformance. Not edited here.
+    // body witness 0x1cdec7cd4 -> 0x1cdedd84c -> 0x1cdedd86c (opaque body; see below)
+    fileprivate struct MiniPlayerView<A>: View {
+        @Environment(MCUI.NPVM.Presentation.self) var presentation                // field 0
+#if MCUI_NEEDS_MCUI
+        @EnvironmentObject var lifecycle: MCUI.NPVM.Lifecycle                    // field 1, see CONFLICT above
+#endif
+        @Environment(MCUI.NPVM.MiniPlayerNotice.self) var miniPlayerNotice        // field 2
+        @Environment(MCUI.NPVM.WindowProperties.self) var windowProperties        // field 3
+#if MCUI_NEEDS_MCUI
+        @Environment(\.deviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics  // field 4, keypath name not verified (see modifier)
+#endif
 
-        // bodytype:
-        //   ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<Color,
-        //     _OverlayModifier<TupleContent<Pack{
-        //        ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<NowPlayingView.MiniPlayerContentView<A>, AccessibilityAttachmentModifier>,
-        //            _EnvironmentKeyTransformModifier<Bool>>, _OffsetEffect>, AccessibilityAttachmentModifier>,
-        //        Optional<ModifiedContent<NowPlayingView.MiniPlayerNoticeView<A>, _TraitWritingModifier<TransitionTraitKey>>>}>>>,
-        //     MiniPlayerDeviceMetricsModifier<A>>, OpacityModifier>, _SafeAreaRegionsIgnoringLayout>
-        //
-        // body 0x1cdedd86c, outer chain (calls in order):
-        //   Color.clear                                                    // 0x1cdeddd2c  Color.clear getter
-        //     .overlay(alignment: .top) { <content closure> }              // 0x1cdeddd38 Alignment.top, 0x1cdeddd80 View.overlay(alignment:content:), content closure 0x1cdee71b8
-        //     .modifier(MiniPlayerDeviceMetricsModifier(...))              // 0x1cdeddd88..0x1cdedde38: Environment(WindowProperties) built via
-        //                                                                  //   Environment.init(_ : Observable.Type) 0x1cdedddd4, then View.modifier 0x1cdedde38
-        //     .modifier(OpacityModifier(opaqueForPlayerStyle: <byte 0 = PlayerStyle.mini>))   // 0x1cdedde5c (byte at frame+0x8f = 0), builder 0x1cdedd1bc:
-        //                                                                  //   stores the byte, __playerStyle = LazyState(wrappedValue:) 0x1cdedd264,
-        //                                                                  //   _presentation = Environment(Presentation) 0x1cdedd28c, then View.modifier 0x1cdedd2ac
-        //     .ignoresSafeArea(SafeAreaRegions.all, edges: Edge.Set.all)   // 0x1cdeddecc SafeAreaRegions.all, 0x1cdedded4 Edge.Set.all, 0x1cdeddf40
-        // (Swift form of the above is UNREAD-compile: needs the other-file types, kept as comment)
-        //
-        // overlay content closure 0x1cdee71b8 = thunk (loads captured box [ctx+0x20], metadata [ctx+0x10], witness [ctx+0x18]) -> generic builder 0x1cdeb39e0.
-        // Builder 0x1cdeb39e0 (ViewBuilder with two children; read parts, in call order):
-        //   child 1 = MiniPlayerContentView<A>(...)                       // init helper 0x1cdeb9554 (Environment(Presentation) 0x1cdeb95d4/0x1cdeb962c inside)
-        //     .accessibilityAddTraits(traits)                             // 0x1cdeb3ff8; traits chosen by Presentation.playerStyle (byte +0x12, keypath 0x1ce2139b8,
-        //                                                                 //   registrar access 0x1cdeb3eec): playerStyle == .mini (0) -> AccessibilityTraits.isModal getter 0x1cdeb3fb8,
-        //                                                                 //   otherwise -> AccessibilityTraits(<empty array literal>) via SetAlgebra init 0x1cdeb3fac
-        //     .accessibilityAutomationType(3)                             // 0x1cdeb4058  (mov w0,#3)
-        //     .accessibilityCustomAttribute("AXHitTestShouldFallbackToNearestChild", true)   // 0x1cdeb4078 str, 0x1cdeb40a0 (value w2=1)
-        //     .disabled(<Bool>)                                           // 0x1cdeb41b0; Bool = (byte +0x10 of the object loaded from captured box +0x10 [keypath 0x1ce213f80,
-        //                                                                 //   access 0x1cdeb4128] == 2)  (cmp w8,#2; cset eq at 0x1cdeb4134); that object's type UNREAD
-        //     .environment(<key>, <Bool>)                                 // _EnvironmentKeyTransformModifier<Bool>, key and write site UNREAD (0x1cdeb4140..0x1cdeb416c)
-        //     .offset(x: 0, y: <CGFloat>)                                 // 0x1cdeb4368 (d0 = 0 at 0x1cdeb4350 as x)
-        //        y = value d8 from: miniPlayerNotice.<CGSize via WindowProperties keypath 0x1ce213fa8>.height (ldr d8,[wp+0x58] 0x1cdeb4254, access 0x1cdeb424c);
-        //            then MiniPlayerNotice.miniPlayerContentPosition (keypath 0x1ce213fd0, access 0x1cdeb42c0, byte read at 0x1cdeb42d0):
-        //            position == .default(1)  -> 0 ; position == .above(0) -> -height ; otherwise (.below) -> height
-        //            (fcmp/fcsel at 0x1cdeb42e0..0x1cdeb42ec: eq 1 -> 0.0, eq 0 -> fneg(d8), else d8)
-        //     .accessibilityHidden(<Bool>)                                // 0x1cdeb4514; Bool computed at 0x1cdeb43cc..0x1cdeb44ac:
-        //                                                                 //   Presentation.playerStyle (keypath 0x1ce2139b8, byte +0x12) != .mini -> true (0x1cdeb43d8 cbz -> 0x1cdeb44cc skips),
-        //                                                                 //   else MiniPlayerNotice.noticeSession (keypath 0x1ce213a10, access 0x1cdeb4424) compared to nil via
-        //                                                                 //   Optional equality 0x1cdeb446c/0x1cdeb4478 and witness tag (cmp w0,#1; cset ne): hidden = (noticeSession != nil)
-        //   child 2 = Optional<MiniPlayerNoticeView<A>>.transition(...)   // 0x1cdeb46bc View.transition(AnyTransition); gated on noticeSession (keypath 0x1ce213a10 access 0x1cdeb456c,
-        //                                                                 //   Optional-equality 0x1cdeb45ac/0x1cdeb45b8, witness tag test 0x1cdeb45ec cbz -> nil child at 0x1cdeb4608);
-        //                                                                 //   transition value from static (swift_once 0x1e6360ea8 -> 0x1e63781f0 0x1cdeb466c..0x1cdeb4684)
-        //   result = TupleContent pack of the two children (0x1cdec023c at 0x1cdeb4794)
-        // UNREAD 0x1cdeb3e00..0x1cdeb4940 exact argument values of accessibilityAutomationType/offset/transition, the _EnvironmentKeyTransformModifier<Bool> key,
-        //        and which Environment fields feed each keypath root (box layout of MiniPlayerView in the closure context).
+        // bodytype: (verbatim, $PY bodytype.py MiniPlayerView)
+        // ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<Color, _OverlayModifier<TupleContent<Pack{ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<NowPlayingView.MiniPlayerContentView<A>, AccessibilityAttachmentModifier>, _EnvironmentKeyTransformModifier<Bool>>, _OffsetEffect>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<NowPlayingView.MiniPlayerNoticeView<A>, _TraitWritingModifier<TransitionTraitKey>>>}>>>, MiniPlayerDeviceMetricsModifier<A>>, OpacityModifier>, _SafeAreaRegionsIgnoringLayout>
+        var body: some View {
+            // body 0x1cdedd86c, outer chain. Call order checked with funcdis: Color.clear, overlay(alignment:content:), modifier(DeviceMetrics), modifier(Opacity), ignoresSafeArea.
+            Color.clear                                                             // 0x1cdeddd2c Color.clear getter
+                .overlay(alignment: .top) {                                         // 0x1cdeddd38 Alignment.top, 0x1cdeddd80 View.overlay(alignment:content:); content 0x1cdee71b8 -> builder 0x1cdeb39e0
+#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
+                    // builder child 1: MiniPlayerContentView<A>(...). Init arguments UNREAD (init helper 0x1cdeb9554).
+                    MiniPlayerContentView<A>(/* UNREAD init arguments */)
+                        // 0x1cdeb3ff8 accessibilityAddTraits. Byte +0x12 of the Presentation (cbz w20 at 0x1cdeb3efc): mini -> AccessibilityTraits.isModal (0x1cdeb3fb8), else AccessibilityTraits([]) (SetAlgebra init 0x1cdeb3fac)
+                        .accessibilityAddTraits(presentation.playerStyle == .mini ? .isModal : AccessibilityTraits([]))
+                        // 0x1cdeb4058 accessibilityAutomationType(_: UInt64) with mov w0,#3, and 0x1cdeb40a0 accessibilityCustomAttribute(_:value:). Both are
+                        // ModifiedContent members where Modifier == AccessibilityAttachmentModifier (no new wrapper in the bodytype). Access level not verified.
+                        .accessibilityAutomationType(3)
+                        .accessibilityCustomAttribute("AXHitTestShouldFallbackToNearestChild", true)
+                        // 0x1cdeb41b0 View.disabled(_:), which is the bodytype's _EnvironmentKeyTransformModifier<Bool>. Bool = (byte +0x10 of the EnvironmentObject == 2), see NOTES
+                        .disabled(lifecycle.transitionPhase == .expanded)
+                        // 0x1cdeb4368 View.offset(x:y:) with x = 0 (0x1cdeb434c). y is computed as described in NOTES
+                        .offset(x: 0, y: miniPlayerNotice.miniPlayerContentPosition == .above ? -windowProperties.miniPlayerContainerSize.height : (miniPlayerNotice.miniPlayerContentPosition == .default ? 0 : windowProperties.miniPlayerContainerSize.height))
+                        // 0x1cdeb4514 accessibilityHidden: playerStyle != .mini -> true (cbz at 0x1cdeb43d8 skips the noticeSession read); else noticeSession != nil
+                        .accessibilityHidden(presentation.playerStyle != .mini || miniPlayerNotice.noticeSession != nil)
+#endif
+#if MCUI_NEEDS_MCUI
+                    // builder child 2: Optional<MiniPlayerNoticeView<A>>, present when noticeSession != nil (0x1cdeb456c..0x1cdeb4608)
+                    if miniPlayerNotice.noticeSession != nil {
+                        MiniPlayerNoticeView<A>(/* UNREAD init arguments */)
+                        // MISSING .transition(<static AnyTransition, swift_once 0x1e6360ea8 -> 0x1e63781f0>) 0x1cdeb46bc: value UNREAD;
+                        // bodytype requires _TraitWritingModifier<TransitionTraitKey> here (lead review: Haiku omitted it)
+                        // .transition(<AnyTransition>)   0x1cdeb46bc View.transition(_:); the value is UNREAD, see NOTES
+                    }
+#endif
+                }
+#if MCUI_NEEDS_MCUI
+                // 0x1cdeddd88..0x1cdedde38: Environment(WindowProperties) via Environment.init(_: Observable.Type) (0x1cdedddd4), then View.modifier
+                .modifier(MiniPlayerDeviceMetricsModifier<A>(_windowProperties: Environment(MCUI.NPVM.WindowProperties.self)))
+                // 0x1cdedde5c OpacityModifier(opaqueForPlayerStyle: byte 0 = .mini), builder 0x1cdedd1bc. The init label comes from the old comment and is not checked against a symbol.
+                .modifier(OpacityModifier(opaqueForPlayerStyle: .mini))
+#endif
+                // 0x1cdeddecc SafeAreaRegions.all, 0x1cdedded4 Edge.Set.all, 0x1cdeddf40 View.ignoresSafeArea(_:edges:)
+                .ignoresSafeArea(.all, edges: .all)
+        }
+        // NOTES (MiniPlayerView, this pass; the older builder notes were replaced by the code above)
+        //  - The old `.environment(<key>, <Bool>)` step is NOT in the binary. Builder 0x1cdeb39e0 has no View.environment call, and
+        //    0x1cdeb4140..0x1cdeb416c is the keypath access for .disabled. The bodytype's _EnvironmentKeyTransformModifier<Bool> is View.disabled.
+        //  - .disabled Bool: the object comes from box x19+0xe0 at +0x10 (ldr at 0x1cdeb40b8/0x1cdeb40bc). Its nil path calls
+        //    SwiftUI.EnvironmentObject.error() (0x1cdeb48ec). Byte +0x10 is Lifecycle._transitionPhase, the only user-declared stored property at +0x10.
+        //    Raw 2 = .expanded (MCUINowPlayingViewModel.swift, LifecycleTransitionPhase). Keypath 0x1ce213f80 has a symbolic root and leaf,
+        //    so the keypath identity rests on the offset and the enum order, not on the keypath record.
+        //  - .offset y: height = WindowProperties.miniPlayerContainerSize.height (ldr d8,[wp+0x58] at 0x1cdeb4254; keypath 0x1ce213fa8 has leaf CGSize).
+        //    Position = MiniPlayerNotice.miniPlayerContentPosition (keypath 0x1ce213fd0; byte read at 0x1cdeb42d0). fcsel 0x1cdeb42e0..0x1cdeb42ec gives
+        //    (position == .above) ? -height : (position == .default ? 0 : height).
+        //  - accessibilityHidden: cbz at 0x1cdeb43d8 is the playerStyle test; the noticeSession test is read only for .mini (matches ||).
+        //  - UNREAD, kept as placeholders: MiniPlayerContentView<A> init arguments (helper 0x1cdeb9554); MiniPlayerNoticeView<A> init arguments;
+        //    the transition value (static: swift_once 0x1e6360ea8, storage 0x1e63781f0).
+        //  - Gate for child 1: MiniPlayerContentView exists only under MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
+        //    (struct MiniPlayerContentView in MCUINowPlayingView+MiniPlayerContent.swift).
     }
 }
 
 extension MCUI {
     // MARK: - MiniPlayerDeviceMetricsModifier (file-private struct) 0x1ce24a648 : ViewModifier
-    // Generic over A (bodytype MiniPlayerDeviceMetricsModifier<A>); name ours.
-    // field: _windowProperties  Environment<WindowProperties>   (field descriptor)
-    // body(content:) witness 0x1ce176aec: loads self+0 (Environment object) and self+8 (flag byte), tail-calls 0x1ce176654 with them.
-    // bodytype: ModifiedContent<_ViewModifier_Content<MiniPlayerDeviceMetricsModifier<A>>, _EnvironmentKeyWritingModifier<DeviceMetrics>>
-    //
-    // body 0x1ce176654 (read, in order):
-    //   1. wp = windowProperties (Environment read helper 0x1cdebcc98; runtime-issue text "WindowProperties" 0x1cdebcd98 if missing)
-    //   2. registrar.access(wp, keyPath 0x1ce2141b8 = WindowProperties.deviceMetrics: DeviceMetrics?)   // 0x1ce176818
-    //      raw read of the stored optional DeviceMetrics at wp+<offset var 0x1e6362260> (0x1ce17682c..0x1ce176848);
-    //      nil test: (tag & 0xff00) == 0x500 -> brk #1 (force unwrap)                                  // 0x1ce176854..0x1ce17685c
-    //   3. registrar.access(wp, keyPath 0x1ce2141e0 = WindowProperties.miniPlayerHorizontalSizeClass: UserInterfaceSizeClass?)  // 0x1ce1768a0
-    //      value read at offset var 0x1e6362248 under swift_beginAccess (0x1ce1768ac..0x1ce1768c4), copied by 0x1cdf257ac
-    //   4. sizeClass: if the optional is nil (Optional getEnumTag == 1, witness +0x30 at 0x1ce176904) -> take the UserInterfaceSizeClass
-    //      default constant (0x1e0108fc0 / witness +0x68 call 0x1ce176940), else use the stored value (witness +0x20 at 0x1ce176994)
-    //   5. layout tag = (UserInterfaceSizeClass.== (sizeClass, <constant at 0x1e0108fb0>) ? 0 : 2)       // 0x1ce1769f0 ==, 0x1ce176a24..0x1ce176a30: csel wzr/2, stored at DeviceMetrics layout byte (frame-0xcf)
-    //      i.e. DeviceMetrics.Layout.compact (0) or .regular (2) (MCUI.DeviceMetricsLayout order: compact, compactLandscape, regular, regularExtended)
-    //   6. the DeviceMetrics copy (nonoptional fields from step 2, 0x1ce1769a8..0x1ce1769c4) with the layout byte replaced is the new value
-    //   7. content.environment(\.deviceMetrics, newValue)                                                // keypath 0x1ce213a50 (getter 0x1cdee1ad4), View.environment 0x1ce176ac0
-    // Swift form UNREAD-compile: needs WindowProperties and DeviceMetrics (other files). Which UserInterfaceSizeClass constant is compared (0x1e0108fb0) is UNREAD.
-    //
-    // UNREAD 0x1ce176aec stored-property order check of Environment<WindowProperties> (obj, flag)
+    // Generic over A (bodytype MiniPlayerDeviceMetricsModifier<A>); the name is ours. No stored property uses A.
+    // field 0: _windowProperties  Environment, Observable form: MCUI.NPVM.WindowProperties (field descriptor 0x1ce24a648)
+    // bodytype: (verbatim, $PY bodytype.py MiniPlayerDeviceMetricsModifier)
+    //   ModifiedContent<_ViewModifier_Content<MiniPlayerDeviceMetricsModifier<A>>, _EnvironmentKeyWritingModifier<DeviceMetrics>>
+    // body(content:) witness 0x1ce176aec loads self+0 and self+8 and tail-calls body 0x1ce176654. Call order checked with funcdis:
+    //   Environment read 0x1cdebcc98; registrar access 0x1ce176818 (deviceMetrics) and 0x1ce1768a0 (miniPlayerHorizontalSizeClass);
+    //   swift_beginAccess 0x1ce1768c4; UserInterfaceSizeClass.== 0x1ce1769f0; View.environment 0x1ce176ac0.
+    // Gated as a whole: the last step writes the DeviceMetrics EnvironmentValues member, which is not in our files.
+    // Steps 1-6 need no UNREAD values: the two size-class constants were resolved (see steps 3-5).
+#if MCUI_NEEDS_MCUI
+    fileprivate struct MiniPlayerDeviceMetricsModifier<A>: ViewModifier {
+        @Environment(MCUI.NPVM.WindowProperties.self) var windowProperties
+
+        func body(content: Content) -> some View {
+            let wp = windowProperties                                              // step 1: Environment read (runtime issue "WindowProperties" if missing)
+            var newValue = wp.deviceMetrics!                                       // step 2: WindowProperties.deviceMetrics (0x1ce2141b8); nil -> brk #1 (force unwrap)
+            // step 3-4: sizeClass = miniPlayerHorizontalSizeClass (0x1ce2141e0); nil -> UserInterfaceSizeClass.regular.
+            //   The constant at 0x1e0108fc0 is a pointer to the symbol SwiftUI.UserInterfaceSizeClass.regular.
+            let sizeClass = wp.miniPlayerHorizontalSizeClass ?? .regular
+            // step 5: layout = (sizeClass == UserInterfaceSizeClass.compact) ? 0 (compact) : 2 (regular).
+            //   The constant at 0x1e0108fb0 is a pointer to the symbol SwiftUI.UserInterfaceSizeClass.compact. csel wzr/#2 at 0x1ce176a2c.
+            let layout: MCUI.DeviceMetricsLayout = sizeClass == .compact ? .compact : .regular
+            // step 6: the DeviceMetrics copy with the layout replaced is the new value
+            newValue.layout = layout
+            // step 7: content.environment(\.deviceMetrics, newValue); keypath 0x1ce213a50 (getter 0x1cdee1ad4). The member name comes from a
+            //   comment in MCUIArtwork.swift and is NOT verified against the binary.
+            return content.environment(\.deviceMetrics, newValue)
+        }
+    }
+#endif
 }
