@@ -198,6 +198,11 @@ struct BackendSettingsView: View {
             // OWNER REQUEST: every switch carries a one-line description of
             // what it actually does, so the section is self-documenting.
             VStack(alignment: .leading, spacing: 3) {
+                Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
+                    .tint(.green)
+                settingDescription("Look up lyrics online for downloaded songs. Off keeps only lyrics already saved, attached or in the file")
+            }
+            VStack(alignment: .leading, spacing: 3) {
                 Toggle("Lockscreen lyrics", isOn: $mod.lockScreenLyrics)
                     // Switches stay system green — never the tab tint.
                     .tint(.green)

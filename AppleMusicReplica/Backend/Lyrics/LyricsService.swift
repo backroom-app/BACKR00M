@@ -140,6 +140,9 @@ enum LyricsService {
         if let saved = loadAutoSavedLyrics(for: track) {
             return saved
         }
+        // Offline songs only go online when the Settings switch allows it.
+        if track.localFileURL != nil,
+           !(FileDefaults.shared.object(forKey: "AMRModFetchOfflineLyrics") as? Bool ?? true) { return nil }
         return await moduleSheets(track, mode: "best").first
     }
 
