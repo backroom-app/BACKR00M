@@ -33,6 +33,12 @@
 // (descriptor prefix 0x1ce2...; file-private status not yet checked.)
 
 import SwiftUI
+import Combine
+import Observation
+
+// NOTE FOR LEAD: MCUIArtwork.swift stand-ins MCUI.Presentation / MCUI.PlayerStyle / MCUI.PresentationStyle /
+// MCUI.MiniPlayerAppearance must be replaced by MCUI.NPVM.Presentation / .PlayerStyle / .PresentationStyle /
+// .Artwork.MiniPlayerAppearance declared here.
 
 extension MCUI {
 
@@ -123,10 +129,7 @@ enum NPVM {
 
 // MCUI.PlayerStyle / MCUI.PresentationStyle stand-ins: Apple cases PlayerStyle {mini, fullScreen} (0x1ce238530);
 //   PresentationStyle {sheet, morphWithArtworkTranslation} (0x1ce238640). Check stand-in order.
-// Artwork.MiniPlayerAppearance (0x1ce23f494, @Observable): _isSubdued, _isFloating, _showsExpansionIndicator, _isHidden (4 Bools +0x10..0x13), registrar
-//   Check MCUI.MiniPlayerAppearance stand-in field order against this.
-// Artwork.Transition (0x1ce23f414, @Observable): _context: Context (type unresolved: "Context", UNREAD), registrar
-// Artwork.DefaultArtwork (0x1ce23fdb8, @Observable): _isExpanded: Bool, registrar
+// Artwork.MiniPlayerAppearance / Artwork.Transition / Artwork.DefaultArtwork: real code in `extension MCUI.NPVM` below.
 // TrackSections.Cell (0x1ce23f9a0, @Observable): section: NowPlayingTrackSection; widestFormattedTimeRemaining, formattedDuration, axDurationFormatted: String; registrar
 // TimeControl.Strings (0x1ce247f38, @Observable): _totalDuration, _totalDurationAccessibilityLabel: String; timeElapsed, timeRemaining, timeElapsedAX,
 //   totalDurationCache, totalDurationAccessibilityCache: TimestampCache; registrar
@@ -162,22 +165,7 @@ enum NPVM {
 //   +0xC8 volumeControl: VolumeControl
 // Offsets above are computed from field order/types, not yet confirmed from getters.
 
-// ---- NowPlayingViewModel.Lifecycle (class, 0x1ce24b5ec): @Observable (has registrar)
-//   +0x10 _transitionPhase: TransitionPhase   // NowPlayingViewModel.Lifecycle.TransitionPhase (enum, 0x1ce24b810)
-//   +0x?? _$observationRegistrar: ObservationRegistrar
-
-// ---- NowPlayingViewModel.Presentation (class, 0x1ce23854c): @Observable.
-// MCUI.Presentation is this type; full Apple fields (see MCUIArtwork.swift stand-in):
-//   +0x10 _hasBeenPresented: Bool
-//   +0x11 _isMiniPlayerInstalled: Bool
-//   +0x12 _playerStyle: PlayerStyle           // MCUI.PlayerStyle stand-in
-//   +0x18 playerStyleSubject: PassthroughSubject<PlayerStyle, Never>   (layout)
-//   +0x20 _isEnabled: Bool            (CONFIRMED 0x1cdf35e64 ldrb / 0x1cdf35ed4 strb [x19,#0x20] in setEnabled(_:) 0x1cdf35c78)
-//   +0x28 _overrideIcon: String?      (CONFIRMED ldr [x19,#0x28]/[#0x30] in setOverrideIcon(_:) 0x1cdf35f18)
-//   +0x38 _primaryActionHandler: (@MainActor () -> Void)?  (layout; setPrimaryActionHandler 0x1cdf36208, offset not read)
-//   +0x48 _$observationRegistrar
-// Presentation init (initial values) UNREAD. +0x10/+0x11/+0x12 offsets from the stand-in, not re-confirmed here.
-// DIFFERENCE vs stand-in: stand-in lacks playerStyleSubject, _isEnabled, _overrideIcon, _primaryActionHandler.
+// ---- NowPlayingViewModel.Presentation: see `extension NPVM` below (real code).
 
 // ===== Stored properties of the other classes (fields(desc) order; offsets NOT confirmed; inits UNREAD).
 // "PublishedOnChange" = a Published-like wrapper from MediaCoreUI (type unread). `_x` names are the wrapper/@Observable backing storage.
@@ -199,9 +187,7 @@ enum NPVM {
 //   _selectedContent: NowPlayingHostedContentID?; _selectedContentReason: ContentSelectionReason; _displayedContent: NowPlayingHostedContentID?;
 //   _displayedContentSubject: PassthroughSubject<(NowPlayingHostedContentID?, NowPlayingHostedContentID?), Never> (tuple "_ACt": two same-typed elems; element labels unread);
 //   _activeTransition: HostedContent.Transition?; transportControls: TransportControls; windowProperties: WindowProperties; registrar
-// Artwork (0x1ce23f2f4): _baseTreatment: any NowPlayingArtworkTreatment; contrast: UIAccessibilityContrast; isAccessibilityTextSize: Bool;
-//   _displayedTreatment: any NowPlayingArtworkTreatment; displayedTreatmentSubject: CurrentValueSubject<any NowPlayingArtworkTreatment, Never>;
-//   default: Artwork.DefaultArtwork (field name "default"); miniPlayerAppearance: Artwork.MiniPlayerAppearance (MCUI.MiniPlayerAppearance stand-in); transition: Artwork.Transition; registrar
+// Artwork (0x1ce23f2f4): real code in `extension MCUI.NPVM` below.
 // TrackSections (0x1ce23f958): _sections: [Cell]; _annotation: Text?; _playheadPosition: RelativePlayheadPosition?; _isExpanded: Bool; platterFrame: CGRect; registrar
 // TransportControls (0x1ce2403dc): _leading: LeadingTransportButtonConfiguration?; _center: CenterTransportButtonState; _trailing: TrailingTransportButtonConfiguration?;
 //   _isHidden: Bool; _hasCurrentItem: Bool; _availabilityOverride: TransportControls.Availability?; registrar
@@ -220,4 +206,105 @@ enum NPVM {
 // AppIntents (0x1ce24b70c): _appEntityIdentifier: EntityIdentifier?; registrar
 // Markers (0x1ce24d77c): _behavior: NowPlayingTimeControlMarkerBehavior; _significantPosition: Double?; potentialSignificantPositionScrub: ActiveScrub?;
 //   visibleScrubbers: Set<UUID>; clearSignificantPositionTask: Task<Void, Never>?; registrar
+}
+
+extension MCUI.NPVM {
+    // 0x1ce238530 enum PlayerStyle (field-record case order)
+    enum PlayerStyle { case mini, fullScreen }
+    // 0x1ce238640 enum PresentationStyle
+    enum PresentationStyle { case sheet, morphWithArtworkTranslation }
+
+    // 0x1ce23854c class Presentation, @Observable. init = 0x1cdee7020 (called from NowPlayingViewModel.init 0x1cdec849c)
+    @Observable final class Presentation {
+        var hasBeenPresented: Bool                      // +0x10 strh wzr (0x10..0x11)
+        var isMiniPlayerInstalled: Bool                 // +0x11
+        var playerStyle: PlayerStyle                    // +0x12 strb wzr = case 0 (mini)
+        @ObservationIgnored let playerStyleSubject: PassthroughSubject<PlayerStyle, Never>  // +0x18 PassthroughSubject.init()
+        var isEnabled: Bool                             // +0x20 strb 1
+        var overrideIcon: String?                       // +0x28 stur q0 (nil)
+        var primaryActionHandler: (@MainActor () -> Void)?  // +0x38 stur q0 (nil)
+        // +0x48 _$observationRegistrar (macro)
+        init() {
+            hasBeenPresented = false
+            isMiniPlayerInstalled = false
+            playerStyle = .mini
+            playerStyleSubject = PassthroughSubject()
+            isEnabled = true
+            overrideIcon = nil
+            primaryActionHandler = nil
+        }
+    }
+
+    // 0x1ce24b5ec class Lifecycle, @Observable. init inlined in NowPlayingViewModel.init (0x1cdec8570: strb #5,[obj,#0x10])
+    @Observable final class Lifecycle {
+        var transitionPhase: LifecycleTransitionPhase = .collapsed   // +0x10 = 5 (collapsed); +registrar
+    }
+
+    // NowPlayingArtworkTreatment protocol: the four conformance records in allconf.txt list NO witnesses
+    // (Standard/BackgroundStatic/MPCVideoOutput/PlaybackSourceVideo), so it is declared without requirements.
+    // INCOMPLETE, NEXT JOB: Apple's declaration (protocol descriptor 0x1ce23ce3c: 1 signature requirement, 2 requirements):
+    //   protocol NowPlayingArtworkTreatment: Equatable {                           // base Equatable: PSQTb 0x1ce23ce60
+    //       func placements(for: DeviceMetrics) -> Set<NowPlayingArtwork.Placement> // requirement Tq 0x1ce23ce68
+    //   }
+    // Needs DeviceMetrics + every conformer's placements witness read first; until then this empty stand-in only keeps the file compiling.
+    protocol NowPlayingArtworkTreatment {}
+
+    // 0x1ce23cea0 struct NowPlayingStandardArtworkTreatment (fields read; Equatable conformance unread, not declared)
+    struct NowPlayingStandardArtworkTreatment: NowPlayingArtworkTreatment {
+        var primaryArtwork: MCUI.NowPlayingLookupID?
+        var miniPlayerArtwork: MCUI.NowPlayingLookupID?
+        var metadataArtwork: MCUI.NowPlayingLookupID?
+        var primaryArtworkIdealAspectRatio: CGFloat
+    }
+
+    // 0x1ce23f2f4 class Artwork, @Observable. init = 0x1cdedffa4 (called from NowPlayingViewModel.init 0x1cdec89b8)
+    @Observable final class Artwork {
+        // 0x1ce23f494 class MiniPlayerAppearance, @Observable: 4 Bools +0x10..0x13, init = `str wzr` (0x1cdee013c) -> all false.
+        @Observable final class MiniPlayerAppearance {
+            var isSubdued: Bool = false         // +0x10
+            var isFloating: Bool = false        // +0x11
+            var showsExpansionIndicator: Bool = false  // +0x12
+            var isHidden: Bool = false          // +0x13
+        }
+        // 0x1ce23f414 class Transition, @Observable: _context +0x10 = 0 (strb wzr 0x1cdee0170)
+        @Observable final class Transition {
+            // 0x1ce23f520 enum Context (field-record order)
+            enum Context { case none, videoVisibilityChange }
+            var context: Context = .none
+        }
+        // 0x1ce23fdb8 class DefaultArtwork, @Observable: _isExpanded +0x10 = 0 (strb wzr 0x1cdee010c)
+        @Observable final class DefaultArtwork {
+            var isExpanded: Bool = false
+        }
+
+        // +0x10 _baseTreatment (existential, 0x28 bytes): 0x1cdedfff4..0x1cdee0040 builds a Standard treatment:
+        //   primary = .internal("PlaceholderArtwork") (tag 0), mini = same, metadata = nil (tag 0xff), ratio = 1.0 (0x3ff0...)
+        var baseTreatment: any NowPlayingArtworkTreatment
+        @ObservationIgnored var contrast: UIAccessibilityContrast          // +0x38 = -1 (unspecified)
+        @ObservationIgnored var isAccessibilityTextSize: Bool              // +0x40 = 0
+        var displayedTreatment: any NowPlayingArtworkTreatment             // +0x48, same value as above (0x1cdee0068..0x1cdee008c)
+        @ObservationIgnored let displayedTreatmentSubject: CurrentValueSubject<any NowPlayingArtworkTreatment, Never>  // +0x70, initial = same value (0x1cdee00ec)
+        @ObservationIgnored let `default`: DefaultArtwork                  // +0x78
+        @ObservationIgnored let miniPlayerAppearance: MiniPlayerAppearance // +0x80
+        @ObservationIgnored let transition: Transition                     // +0x88
+        // +0x?? _$observationRegistrar (macro)
+
+        init() {
+            func placeholder() -> NowPlayingStandardArtworkTreatment {
+                NowPlayingStandardArtworkTreatment(
+                    primaryArtwork: MCUI.NowPlayingLookupID(id: .internal("PlaceholderArtwork")),
+                    miniPlayerArtwork: MCUI.NowPlayingLookupID(id: .internal("PlaceholderArtwork")),
+                    metadataArtwork: nil,
+                    primaryArtworkIdealAspectRatio: 1.0)
+            }
+            baseTreatment = placeholder()
+            contrast = .unspecified
+            isAccessibilityTextSize = false
+            displayedTreatment = placeholder()
+            displayedTreatmentSubject = CurrentValueSubject(placeholder())
+            `default` = DefaultArtwork()
+            miniPlayerAppearance = MiniPlayerAppearance()
+            transition = Transition()
+        }
+    }
 }
