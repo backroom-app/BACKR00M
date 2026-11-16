@@ -43,7 +43,7 @@ final class PlaybackCoordinator: ObservableObject {
     /// 1.2s overlap on manual skips — see MARK Crossfade). Persisted user
     /// preference, toggled from the queue pills.
     @Published private(set) var isCrossfadeEnabled: Bool =
-        UserDefaults.standard.bool(forKey: "AMRCrossfadeEnabled")
+        FileDefaults.shared.bool(forKey: "AMRCrossfadeEnabled")
     /// Playback speed multiplier (0.5x ... 2.0x). Default 1.0x.
     @Published private(set) var playbackRate: Float = 1.0
     /// True = `.varispeed` (pitch shifts naturally with speed: slowed/nightcore).
@@ -1488,7 +1488,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     func toggleCrossfade() {
         isCrossfadeEnabled.toggle()
-        UserDefaults.standard.set(isCrossfadeEnabled, forKey: "AMRCrossfadeEnabled")
+        FileDefaults.shared.set(isCrossfadeEnabled, forKey: "AMRCrossfadeEnabled")
     }
 
     /// Discrete repeat targets for the queue's two repeat pills (repeat-all

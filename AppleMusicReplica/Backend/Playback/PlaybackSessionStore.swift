@@ -74,16 +74,16 @@ final class PlaybackSessionStore {
     /// ticker only refreshes `elapsed`, and that is throttled by the caller.
     func save(_ session: SavedPlaybackSession) {
         guard let data = try? JSONEncoder().encode(session) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+        FileDefaults.shared.set(data, forKey: key)
     }
 
     /// Read the session back, or nil if there isn't one / it can't be decoded.
     func load() -> SavedPlaybackSession? {
-        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+        guard let data = FileDefaults.shared.data(forKey: key) else { return nil }
         return try? JSONDecoder().decode(SavedPlaybackSession.self, from: data)
     }
 
     func clear() {
-        UserDefaults.standard.removeObject(forKey: key)
+        FileDefaults.shared.removeObject(forKey: key)
     }
 }
