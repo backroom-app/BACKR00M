@@ -349,8 +349,17 @@ extension MCUI {
 //   shadow: ArtworkShadow.  body(content:) (0x1ce0ac3a8 -> 0x1ce0abc20), from its Body type:
 //   content.modifier(ArtworkMacHoverEffect(...))                                  // UNREAD
 //          .modifier(ArtworkClipShape())
-//          .modifier(ArtworkInnerStrokeModifier(style: innerStrokeStyle, width: innerStrokeWidth))   // UNREAD body
+//          .modifier(ArtworkInnerStrokeModifier(shapeStyle: innerStrokeStyle, lineWidth: innerStrokeWidth))
 //          .modifier(ArtworkShadowModifier(shadow: shadow))
+// ArtworkInnerStrokeModifier<S: ShapeStyle> (descriptor 0x1ce243ad0): shapeStyle: S, lineWidth: CGFloat,
+//   @Environment(\.artworkCornerStyle) cornerStyle
+//   body(content:) (0x1ce0a8e64 -> 0x1ce0a8a74, overlay closure 0x1ce0a8be8 -> 0x1ce0a8dc0):
+//   content.overlay(alignment: .center) {
+//       RoundedRectangle(cornerSize: CGSize(width: cornerStyle.radius, height: cornerStyle.radius),
+//                        style: cornerStyle.style)
+//           .stroke(shapeStyle, style: StrokeStyle(lineWidth: lineWidth))   // cap .butt, join .miter, miterLimit 10, dash [] (0x1ce0a8e08..0x1ce0a8e18)
+//   }
+// ArtworkMacHoverEffect (descriptor 0x1ce243b44): body 0x1ce0abae4 UNREAD (Body has NowPlayingExpansionGlyph overlay; name says Mac)
 // StrokeStyle: ShapeStyle (descriptor 0x1ce243b60): isArtworkFloating: Bool, playerStyle: PlayerStyle; resolve UNREAD
 //
 // ArtworkShadowModifier (descriptor 0x1ce243a88): shadow: ArtworkShadow, @Environment(\.artworkCornerStyle) cornerStyle
