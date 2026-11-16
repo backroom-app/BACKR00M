@@ -19,8 +19,8 @@ extension MCUI {
     enum ArtworkGeometryID: Hashable { case primary, background, header, video }
     /// NowPlayingArtwork.Placement, descriptor 0x1ce23f478.
     enum ArtworkPlacement: Hashable { case `default`, background, header, metadata, miniPlayer }
-    /// ArtworkCornerStyle: UNREAD (cases not read yet).
-    enum ArtworkCornerStyle: Hashable {}
+    /// ArtworkCornerStyle, descriptor 0x1ce2439b8 (a struct, not an enum).
+    struct ArtworkCornerStyle: Hashable { var radius: CGFloat; var style: RoundedCornerStyle }
 }
 
 // MARK: - Observable models (field lists; initial values UNREAD)
@@ -77,10 +77,10 @@ extension MCUI {
                     //    let t = artworkTreatment as? NowPlayingBackgroundStaticArtworkTreatment {  // 0x1ce00fb68
                     //     BackgroundArtwork(treatment: t)                       // init 0x1ce00fc10
                     // }                                                         // else nil (0x1ce015f78)
-                    // UNREAD: BackgroundArtwork.body, artworkTreatment env key
+                    // (BackgroundArtwork: see its section below; artworkTreatment env key UNREAD)
                 }
                 // .modifier(ArtworkCornerModifier(isVideo: false))            // helper 0x1cdee9044, w0 = 0 (0x1cdec1ef0)
-                // UNREAD: ArtworkCornerModifier.body
+                // (ArtworkCornerModifier: see its section below)
                 .background(alignment: .top) {                                  // 0x1cdec1fc4, closure 0x1ce00fdec
                     // if activeArtworkPlacement != .background {               // self+0/+8 env; raw 1 -> nil (0x1ce00feb0, 0x1ce0100c4)
                     //     PrimaryArtworkView(                                  // init 0x1ce01023c
