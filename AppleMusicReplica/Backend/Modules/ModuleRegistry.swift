@@ -1,3 +1,4 @@
+import TrackerKit
 import Combine
 import Foundation
 import os
@@ -101,11 +102,17 @@ final class ModuleRegistry: ObservableObject {
                      description: "YouTube Music search with direct audio playback + download support.",
                      url: URL(string: "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/youtubeMusicDirect.js")!,
                      verified: true),
-        CatalogEntry(name: "Lyrics",
-                     kind: "Lyrics",
-                     source: "gliddd4/backroom-lyrics (GitHub)",
-                     description: "Synced lyrics (Unison, Bini, QQ Music, KuGou, LRCLIB, lyrics.ovh) and Genius meanings.",
-                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/backroom-lyrics/main/modules/lyrics.js")!,
+        CatalogEntry(name: "Audius",
+                     kind: "Source",
+                     source: "gliddd4/backroom-ytmusic (GitHub)",
+                     description: "Independent artists: search and full-length playback.",
+                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/audius.js")!,
+                     verified: true),
+        CatalogEntry(name: "Web Catalog",
+                     kind: "Web",
+                     source: "gliddd4/web-catalog (GitHub)",
+                     description: "Catalog pages and API, synced lyrics + meanings, and community trackers in one module.",
+                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js")!,
                      verified: true),
     ]
     #else
@@ -129,6 +136,7 @@ final class ModuleRegistry: ObservableObject {
                        record.url, error.localizedDescription)
             }
         }
+        applyTracker()
     }
 
     /// Fetch + install a module from a URL. Persists the script and record so
@@ -153,6 +161,7 @@ final class ModuleRegistry: ObservableObject {
             if !installed.contains(where: { $0.moduleID == info.moduleID }) {
                 installed.append(info)
             }
+            applyTracker()
             lastError = nil
             return info
         } catch {
@@ -169,6 +178,7 @@ final class ModuleRegistry: ObservableObject {
         records.removeAll { $0.moduleID == moduleID }
         saveRecords(records)
         installed.removeAll { $0.moduleID == moduleID }
+        applyTracker()
     }
 
     /// Install by pasteable module URL; simple validation that it resolved.
@@ -210,6 +220,62 @@ final class ModuleRegistry: ObservableObject {
             out += sheets as? [[String: Any]] ?? []
         }
         return out
+    }
+
+    /// Points TrackerKit at the first added tracker module (its addresses + `resolveLinks`),
+    /// or leaves it unconfigured: no artists, trackers, images or link resolving.
+    private func applyTracker() {
+        guard let module = installed.first(where: { $0.hasCapability("tracker") }),
+              let object = try? engine.moduleObject(module.moduleID) else {
+            TrackerAPI.shared = TrackerAPI()
+            TrackLinkResolver.linkResolver = nil
+            return
+        }
+        func url(_ key: String) -> URL? {
+            guard let value = object.objectForKeyedSubscript(key), value.isString else { return nil }
+            return URL(string: value.toString())
+        }
+        TrackerAPI.shared = TrackerAPI(configuration: .init(
+            trackerBaseURL: url("trackerBaseURL"),
+            artistsCSVURL: url("artistsCSVURL"),
+            assetsBaseURL: url("assetsBaseURL")))
+        let id = module.moduleID
+        TrackLinkResolver.linkResolver = { urls in await ModuleRegistry.shared.resolveLinks(moduleID: id, urls) }
+    }
+
+    func resolveLinks(moduleID: String, _ urls: [String]) async -> URL? {
+        let resolved = try? await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
+        return (resolved as? String).flatMap(URL.init(string:))
+    }
+
+    /// Catalog web pages and the web catalog API come only from an added web module
+    /// (`applePage(path)` -> HTML, `ampGet(pathAndQuery)` -> JSON text). None installed: nil.
+    func webPage(_ path: String) async -> String? {
+        await webCall("applePage", path)
+    }
+
+    func ampGet(_ pathAndQuery: String) async -> Data? {
+        await webCall("ampGet", pathAndQuery).map { Data($0.utf8) }
+    }
+
+    private func webCall(_ method: String, _ arg: String) async -> String? {
+        warmUp()
+        for module in installed where module.hasCapability("web") {
+            if let text = try? await engine.callAny(moduleID: module.moduleID, method: method, args: [arg]) as? String,
+               !text.isEmpty { return text }
+        }
+        return nil
+    }
+
+    /// Plain-text artist bio from the first module answering `getArtistBio({name})`. None installed: nil.
+    func artistBio(_ name: String) async -> String? {
+        warmUp()
+        for module in installed where module.hasCapability("artistBio") {
+            if let bio = try? await engine.callAny(moduleID: module.moduleID, method: "getArtistBio",
+                                                   args: [["name": name]]) as? String,
+               !bio.isEmpty { return bio }
+        }
+        return nil
     }
 
     /// Genius-style line annotations `{fragment, meaning}` from the first lyrics module that has any.

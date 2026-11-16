@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppleMusicReplica
+@testable import Backroom
 
 /// Locks in the album-grouping rules: albums are grouped by ALBUM TITLE
 /// plus ARTIST (title alone merged Queen's and ABBA's "Greatest Hits").
