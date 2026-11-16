@@ -364,7 +364,7 @@ extension MCUI {
             .onChange(of: presentation.playerStyle, initial: true) { _, _ in        // keypath 0x1ce1f0598 (getter 0x1cdee877c) -> Presentation.playerStyle (+0x12); initial = 1 at 0x1cdee8514; closure thunk 0x1cdf7e4c8 -> 0x1cdf775e0
                 let isMini = presentation.playerStyle == .mini                      // cmp w26,#0 ; cset eq, 0x1cdf77700
                 viewModel.canMarquee = isMini                                       // helper 0x1ce12b064 with \MiniPlayerMetadata.canMarquee (0x1ce1f0a68) / \.$canMarquee (0x1ce1f0a90)
-                MCUI.UNREAD_logger_0x1e79267a0.log("Mini player marquee \(isMini ? "enabled" : "disabled", privacy: .public)")   // os_log default "Mini player marquee %{public}s" 0x1cdf77838; Logger global 0x1e79267a0 (once 0x1e790d268), name not found
+                MCUI.nowPlayingLogger.log("Mini player marquee \(isMini ? "enabled" : "disabled", privacy: .public)")   // os_log default "Mini player marquee %{public}s" 0x1cdf77838; Logger global 0x1e79267a0 (once 0x1e790d268), name not found
             }
             .dynamicTypeSize(...DynamicTypeSize.large)                              // GOT 0x1e01074b8 = .large; 0x1cdee8678
         }
