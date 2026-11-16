@@ -60,4 +60,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)_clearSafeAreaInsets;
 @end
 
+@interface CALayer (AMRPrivateMetal)
+/// CAMetalLayer SPI; MediaCoreUI BackdropHostView sends it to MTKView.layer (0x1ce122420).
+- (void)setAllowsDisplayCompositing:(BOOL)allows;
+@end
+
 NS_ASSUME_NONNULL_END
