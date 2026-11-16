@@ -320,30 +320,100 @@ extension MCUI {
     // NowPlayingView.MiniPlayerMetadataView 0x1ce23a550 (generic over controller A)
     struct MiniPlayerMetadataView<A>: View {
         @ObservedObject var viewModel: NPVM.MiniPlayerMetadata                      // _viewModel
-        let controller: RootController<A>                                           // _controller (wrapper kind UNREAD)
-        var routeObserver: UNREAD_RouteObserverWrapper                              // _routeObserver
-        @Environment(Presentation.self) var presentation                            // _presentation (wrapper kind UNREAD)
-        var lifecycle: UNREAD_LifecycleWrapper                                      // _lifecycle
+        let controller: RootController<A>                                           // _controller
+        @EnvironmentObject var routeObserver: NowPlayingRouteObserver               // _routeObserver (EnvironmentObject<NowPlayingRouteObserver> 0x1ce246b58); class in another file
+        @Environment(NPVM.Presentation.self) var presentation                       // _presentation (Environment<Presentation>)
+        @EnvironmentObject var lifecycle: NPVM.Lifecycle                            // _lifecycle (EnvironmentObject<NowPlayingViewModel.Lifecycle>); our NPVM.Lifecycle is @Observable, Apple reads it through the Observation registrar (0x1cdee8110)
         @Environment(\.layout) var layout: DeviceMetricsLayout?                     // _layout
         @Environment(WindowProperties.self) var windowProperties                    // _windowProperties
         // bodytype: some(dynamicTypeSize)<some(onChange)<ModifiedContent<ModifiedContent<ModifiedContent<VStack<TupleContent<Pack{Optional<ModifiedContent<ModifiedContent<Text,
         //   _EnvironmentKeyWritingModifier<Optional<Int>>>, AutomationModifier>>, MiniPlayerMetadataView.Title<A>, Optional<MiniPlayerMetadataView.Subtitle<A>>}>>,
         //   CoordinatedMarquees>, MarqueeFeatheringModifier>, _EnvironmentKeyWritingModifier<Sh<HorizontalEdge>>>, NowPlayingViewModel.PlayerStyle>, PartialRangeThrough<DynamicTypeSize>>
-        // UNREAD body (address not located)
+        // body: witness thunk 0x1cdf778f4 -> 0x1cdee79b0. Specs selection 0x1cdee7f94..0x1cdee7fe8 (same as Title: compact/compactLandscape/nil -> compactSpecs).
+        // VStack content closure thunk 0x1cdf7e4b8 -> 0x1cdf76e80 (args: self, specs, Bool flag below).
+        var body: some View {
+            let specs = (layout == nil || layout == .compact || layout == .compactLandscape)
+                ? NowPlayingMetadataViewSpecsMiniPlayer.compactSpecs : NowPlayingMetadataViewSpecsMiniPlayer.regularSpecs
+            // flag captured by the VStack content (strb w21 at 0x1cdee8194 -> closure byte +0x30): viewModel.canMarquee (+0x3a, 0x1cdee8088) and
+            // lifecycle.transitionPhase (+0x10, keypath 0x1ce1f0a40, Observation access 0x1cdee8110) is .collapsed (5, 0x1cdee811c) or .expanding (0, 0x1cdee8168)
+            let marqueeFlag = viewModel.canMarquee && (lifecycle.transitionPhase == .collapsed || lifecycle.transitionPhase == .expanding)
+            VStack(alignment: .leading, spacing: specs.titleSubtitleSpacing) {      // 0x1cdee81c4 (w2 = 0: spacing not nil; d = specs+0)
+                // closure 0x1cdf76e80
+                if let route = routeObserver.route, !route.isDeviceRoute {          // Published keypaths 0x1ce1f0ab0 (MPAVRoute?) / 0x1ce1f0ad8; -[MPAVRoute isDeviceRoute] 0x1cdf76f14, tbz -> shown iff not a device route
+                    Text(route.routeName)                                           // -[MPAVRoute routeName] 0x1cdf76f3c (bridged to String) ; Text.init 0x1cdf76f7c
+                        .font(specs.eyebrow.font)                                   // 0x1cdf76fa8; specs+0x08
+                        .foregroundStyle(specs.eyebrow.style)                       // 0x1cdf77010; specs+0x10
+                        .environment(\.lineLimit, 1)                                // keypath 0x1ce1f0b28 (_EnvironmentKeyWritingModifier<Int?>) value 1 (0x1cdf770c4..0x1cdf770cc)
+                        .modifier(AutomationModifier(identifier: "route", attributes: []))   // smol "route" 0x1cdf770d0
+                }
+                MiniPlayerMetadataViewTitle(text: viewModel.title,                  // 0x1cdf7710c (viewModel+0x18)
+                                            canMarquee: marqueeFlag,                // w25 & 1, 0x1cdf7711c
+                                            interaction: NPVM.MetadataInteraction(value: .none),   // strb 2, 0x1cdf77128
+                                            controller: controller)                 // 0x1cdf77134 (0x1cdebdf88)
+                if (routeObserver.route == nil || routeObserver.route!.isDeviceRoute),   // cbz x19 0x1cdf771a8 / isDeviceRoute 0x1cdf771b0 / cbz w20 0x1cdf771bc
+                   let subtitle = viewModel.subtitle {                              // viewModel+0x28, tag +0x38 (<= 0xfd = non-nil, 0x1cdf771d8)
+                    MiniPlayerMetadataViewSubtitle(subtitle: subtitle,              // 0x1cdf771fc
+                                                   canMarquee: marqueeFlag,         // 0x1cdf77210 (flag << 8)
+                                                   isInteractive: false,            // strb wzr 0x1cdf773b0
+                                                   controller: controller)          // 0x1cdf77228
+                }
+            }
+            .mcui.coordinatedMarquees()                                             // 0x1cdee82d4
+            .mcui.marqueeFeathering(.trailing, specs.marqueeTrailingFeathering)     // 0x1cdee835c (w0 = 1 = HorizontalEdge.trailing; specs+0x38; w2 = 0 not nil)
+            .environment(\.UNREAD_boundsRestrictedEdges_0x1ce1f0550, [.trailing])   // keypath 0x1ce1f0550 (Set<HorizontalEdge>, getter 0x1cdee8774; name not found), static array 0x1ee6a0730 = [1] (.trailing)
+            .onChange(of: presentation.playerStyle, initial: true) { _, _ in        // keypath 0x1ce1f0598 (getter 0x1cdee877c) -> Presentation.playerStyle (+0x12); initial = 1 at 0x1cdee8514; closure thunk 0x1cdf7e4c8 -> 0x1cdf775e0
+                let isMini = presentation.playerStyle == .mini                      // cmp w26,#0 ; cset eq, 0x1cdf77700
+                viewModel.canMarquee = isMini                                       // helper 0x1ce12b064 with \MiniPlayerMetadata.canMarquee (0x1ce1f0a68) / \.$canMarquee (0x1ce1f0a90)
+                MCUI.UNREAD_logger_0x1e79267a0.log("Mini player marquee \(isMini ? "enabled" : "disabled", privacy: .public)")   // os_log default "Mini player marquee %{public}s" 0x1cdf77838; Logger global 0x1e79267a0 (once 0x1e790d268), name not found
+            }
+            .dynamicTypeSize(...DynamicTypeSize.large)                              // GOT 0x1e01074b8 = .large; 0x1cdee8678
+        }
     }
 
     // NowPlayingView.MiniPlayerMetadataView.Title 0x1ce23a620
     struct MiniPlayerMetadataViewTitle<A>: View {
         let text: String
         let canMarquee: Bool
-        let interaction: UNREAD_NowPlayingMetadataConfigurationInteraction
+        let interaction: NPVM.MetadataInteraction                                   // NowPlayingMetadataConfiguration.Interaction 0x1ce2391fc; byte at +0x11
         let controller: RootController<A>
         @Environment(\.layout) var layout: DeviceMetricsLayout?
         @Environment(\.UNREAD_width_key) var width: NowPlayingMiniPlayerAccessoryLayoutWidthConstraint
         // bodytype: HStack<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<Marquee<ModifiedContent<ModifiedContent<some(dynamicTypeSize)<ModifiedContent<ModifiedContent<Text,
         //   _EnvironmentKeyWritingModifier<Optional<Int>>>, AutomationModifier>, PartialRangeThrough<DynamicTypeSize>>, MetadataInteractionModifier<A>>, _ContentShapeModifier<Rectangle>>>,
         //   _EnvironmentKeyWritingModifier<Optional<Font>>>, AccessibilityAttachmentModifier>, _EnvironmentKeyWritingModifier<MarqueeAnimationDirection>>, _TraitWritingModifier<LayoutPriorityTraitKey>>>
-        // UNREAD body
+        // body: witness thunk 0x1cdf78cb4 -> 0x1cdf778f8. Layout selection (1 << layout) & 0x13 -> NowPlayingMetadataViewSpecsMiniPlayer.compactSpecs (global 0x1e79267f0,
+        //   once 0x1e790e538) else .regularSpecs (global 0x1e6378180, once 0x1e635ff68), 0x1cdf77954..0x1cdf779a8; self.width is not read by the body.
+        // HStack content closure thunk 0x1cdf7eb70 -> 0x1cdf77e30; Marquee content closure thunk 0x1cdf7eb7c -> 0x1cdf7864c.
+        var body: some View {
+            let specs = (layout == nil || layout == .compact || layout == .compactLandscape)   // 0x1cdf77954..0x1cdf7996c
+                ? NowPlayingMetadataViewSpecsMiniPlayer.compactSpecs : NowPlayingMetadataViewSpecsMiniPlayer.regularSpecs
+            HStack(alignment: .center, spacing: nil) {                              // 0x1cdf77dc0
+                Marquee(isActive: true,                                             // w5 = 1 at 0x1cdf7837c
+                        configuration: MarqueeConfiguration(spacing: 20, rate: 30, delay: 3,   // d0/d1/d2 0x1cdf78354..0x1cdf7835c
+                                                            isAnimating: canMarquee,             // w0 = [self+0x10] 0x1cdf78308
+                                                            preferredFrameRateRange: nil,        // x1 = 0, x2 = 0x100000000 (isNil flag)
+                                                            loggingContext: "MiniPlayer-Title")) {   // 0x1cdf782f8
+                    Text(text)                                                      // 0x1cdf7885c (Text.init<S: StringProtocol>)
+                        .font(specs.title.font)                                     // 0x1cdf78884; specs+0x18
+                        .foregroundStyle(specs.title.style)                         // 0x1cdf788e8; specs+0x20 (AnyShapeStyle)
+                        .environment(\.lineLimit, 1)                                // _EnvironmentKeyWritingModifier<Int?> keypath 0x1ce1f0af8 value 1 (stur 1 at 0x1cdf7894c)
+                        .modifier(AutomationModifier(identifier: "title", attributes: []))   // fields written inline 0x1cdf78954..0x1cdf78974 (identifier "title", [], @Environment keypath 0x1ce1f06b8 = placement)
+                        .dynamicTypeSize(...DynamicTypeSize.large)                  // GOT 0x1e01074b8 = DynamicTypeSize.large; 0x1cdf78ad8
+                        .modifier(MetadataInteractionModifier<A>(transform: {       // init 0x1cdf55590 (stores the Transform byte); byte computed 0x1cdf78b38..0x1cdf78b54:
+                            switch interaction.value {                              //   Interaction byte (+0x11): 1 (button(splitAction)) -> 0, 2 (none) -> 3, 0 (button(singleAction)) -> 2
+                            case .button(let button): return button.value == .splitAction ? .button(source: .title) : .button(source: nil)
+                            case .none: return .none
+                            }
+                        }()))
+                        .contentShape(Rectangle())                                  // 0x1cdf78c6c
+                }
+                .font(specs.title.font)                                             // 0x1cdf783bc (View.font(Font?) -> _EnvironmentKeyWritingModifier<Optional<Font>>); specs+0x18
+                .accessibilityLabel(text)                                           // 0x1cdf78468 (StringProtocol overload)
+                .accessibilityRespondsToUserInteraction(true)                       // 0x1cdf784ac
+                .mcui.marqueeAnimationDirection(text.isNaturallyRTL ? .right : .left)   // -[NSString isNaturallyRTL] on text bridged 0x1cdf78560..0x1cdf78574 (byte 0/1 = left/right, field-record order); 0x1cdf78598
+                .layoutPriority(1.0)                                                // 0x1cdf78608
+            }
+        }
     }
 
     // NowPlayingView.MiniPlayerMetadataView.Subtitle 0x1ce23a5e4
@@ -353,17 +423,72 @@ extension MCUI {
         let isInteractive: Bool
         let controller: RootController<A>
         @Environment(\.layout) var layout: DeviceMetricsLayout?
-        // UNREAD body
+        // bodytype tool crashes on this type (IndexError in bodytype.py); body read directly.
+        // body: witness thunk 0x1cdf7a3c8 -> 0x1cdf78cb8. Specs selected like Title (0x1cdf79200..0x1cdf7928c; swift_once 0x1e790e538 / 0x1e635ff68).
+        // Group content closure thunk 0x1cdf7ebdc -> 0x1cdf796f8 (switch on `subtitle`); Marquee content closure thunk 0x1cdf7ec20 -> 0x1cdf79f44.
+        var body: some View {
+            let specs = (layout == nil || layout == .compact || layout == .compactLandscape)   // 0x1cdf79200..0x1cdf79264
+                ? NowPlayingMetadataViewSpecsMiniPlayer.compactSpecs : NowPlayingMetadataViewSpecsMiniPlayer.regularSpecs
+            Group {                                                                 // 0x1cdf7932c (Group.init(content:))
+                switch subtitle {                                                   // tag byte (+0x10) sign bit: 0x1cdf79c5c tbnz
+                case .text(let text):
+                    Marquee(isActive: true,                                         // w5 = 1 at 0x1cdf79d10
+                            configuration: MarqueeConfiguration(spacing: 20, rate: 30, delay: 3,   // 0x1cdf79ce0..0x1cdf79ce8
+                                                                isAnimating: canMarquee,             // [self+0x11] 0x1cdf79c68 -> w0
+                                                                preferredFrameRateRange: nil,        // x1 = 0, x2 = 0x100000000
+                                                                loggingContext: "MiniPlayer-Subtitle")) {   // 0x1cdf79c70, length 0x13
+                        Text(text)                                                  // 0x1cdf7a118 (Text.init<S: StringProtocol>)
+                            .dynamicTypeSize(...DynamicTypeSize.large)              // GOT 0x1e01074b8 = DynamicTypeSize.large; 0x1cdf7a240
+                            .modifier(MetadataInteractionModifier<A>(transform: isInteractive ? .button(source: .subtitle) : .none))   // byte = isInteractive(+0x12) ? 1 : 3, 0x1cdf7a274..0x1cdf7a280; init 0x1cdf55590
+                            .contentShape(Rectangle())                              // 0x1cdf7a384
+                    }
+                    .mcui.marqueeAnimationDirection(text.isNaturallyRTL ? .right : .left)   // 0x1cdf79d6c..0x1cdf79da8
+                case .customView(let id):                                           // branch 0x1cdf79e04..0x1cdf79f20
+                    UNREAD_customView_0x1cdf79e04(id)                               // controller (+0x18) -> 0x1cded78c8 -> witness[+0x30] ... 0x1cded7c40(id) -> witness[+0x20]; UNREAD
+                }
+            }
+            .font(specs.subtitle.font)                                              // 0x1cdf79480; specs+0x28 (global+8 + 0x20)
+            .foregroundStyle(specs.subtitle.style)                                  // 0x1cdf7951c; specs+0x30
+            .lineLimit(1)                                                           // 0x1cdf795c0 (w0 = 1, w1 = 0)
+            .modifier(AutomationModifier(identifier: "subtitle", attributes: []))   // 0x1cdf7965c (init 0x1cdee9428; smol "subtitle")
+        }
     }
 
-    // NowPlayingMetadataViewSpecs.MiniPlayer 0x1ce23a58c
+    // TextSpec 0x1ce23a698 (fields: font Font, style AnyShapeStyle; 16 bytes)
+    struct TextSpec {
+        var font: Font
+        var style: AnyShapeStyle
+    }
+
+    // NowPlayingMetadataViewSpecs.MiniPlayer 0x1ce23a58c (0x40 bytes: +0 spacing, +8 eyebrow, +0x18 title, +0x28 subtitle, +0x38 feathering; field descriptor order)
     struct NowPlayingMetadataViewSpecsMiniPlayer {
         var titleSubtitleSpacing: CGFloat
-        var eyebrow: UNREAD_TextSpec
-        var title: UNREAD_TextSpec
-        var subtitle: UNREAD_TextSpec
-        var marqueeTrailingFeathering: CGFloat                                      // type UNREAD
-        // UNREAD static instances
+        var eyebrow: TextSpec
+        var title: TextSpec
+        var subtitle: TextSpec
+        var marqueeTrailingFeathering: CGFloat
+
+        // initializer 0x1cdf7a84c (swift_once token 0x1e790e538, global 0x1e79267f0); chosen for layout compact / compactLandscape / nil
+        static let compactSpecs = NowPlayingMetadataViewSpecsMiniPlayer(
+            titleSubtitleSpacing: 1,                                                // 0x3ff0000000000000, 0x1cdf7aa84
+            eyebrow: TextSpec(font: Font.caption.leading(.tight),                   // 0x1cdf7a8e8..0x1cdf7a924; Font.Leading.tight (GOT 0x1e010a350)
+                              style: AnyShapeStyle(Color.primary)),                 // 0x1cdf7a948..0x1cdf7a970
+            title: TextSpec(font: Font.footnote.weight(.semibold).leading(.tight),  // 0x1cdf7a97c..0x1cdf7a9b8
+                            style: AnyShapeStyle(Color.primary)),                   // 0x1cdf7a9d8..0x1cdf7a9fc
+            subtitle: TextSpec(font: Font.caption.leading(.tight),                  // 0x1cdf7aa08..0x1cdf7aa30
+                               style: AnyShapeStyle(Color.primary)),                // 0x1cdf7aa50..0x1cdf7aa70
+            marqueeTrailingFeathering: 20)                                          // 0x4034000000000000, 0x1cdf7aaa0
+
+        // initializer 0x1cdf7aac8 (swift_once token 0x1e635ff68, global 0x1e6378180); chosen for regular / regularExtended
+        static let regularSpecs = NowPlayingMetadataViewSpecsMiniPlayer(
+            titleSubtitleSpacing: 0,                                                // xzr at +0, 0x1cdf7aba4
+            eyebrow: TextSpec(font: Font.subheadline,                               // 0x1cdf7aae8
+                              style: AnyShapeStyle(Color.primary)),                 // 0x1cdf7aaf0..0x1cdf7ab1c
+            title: TextSpec(font: Font.subheadline.weight(.semibold),               // 0x1cdf7ab28..0x1cdf7ab38
+                            style: AnyShapeStyle(Color.primary)),                   // 0x1cdf7ab44..0x1cdf7ab60
+            subtitle: TextSpec(font: Font.subheadline,                              // 0x1cdf7ab6c
+                               style: AnyShapeStyle(Color.primary)),                // 0x1cdf7ab74..0x1cdf7ab90
+            marqueeTrailingFeathering: 20)                                          // 0x4034000000000000, 0x1cdf7abb0
     }
 
     // NowPlayingView.TransportControlsView.MiniPlayerCenterButton 0x1ce2405d4
@@ -378,7 +503,19 @@ extension MCUI {
         //   AccessibilityAttachmentModifier>, AutomationModifier>
         // body 0x1cdecc56c (selects MiniPlayerTransportSpecs at 0x1cdecc884..0x1cdecc8e4; Button(action:label:) 0x1cdecca50, buttonStyle 0x1cdeccc10,
         //   dynamicTypeSize 0x1cdeccd28, accessibilityLabel 0x1cdeccde4, EnvironmentValues.isEnabled read 0x1cdeccfa0 / write 0x1cdeccfd0)
-        // UNREAD 0x1cdecc56c body (mostly unread: label Rectangle/_MaskAlignmentEffect/CAPackageView, button action, keypaths)
+        // Body map read so far (0x1cdecc56c; specs selection 0x1cdecc884..0x1cdecc8e4 is MiniPlayerTransportSpecs, see below). Not yet ported as code:
+        //   Button(action: <closure object alloc 0x59, captures self.viewModel/controller, 0x1cdecc990..0x1cdecc9f4>,
+        //          label: <closure 0x1cdee1c00 / 0x1ce03a528: Rectangle masked by _MaskAlignmentEffect{Image hidden + CAPackageView overlay}>)   // Button.init 0x1cdecca50
+        //     (reads windowProperties CGSize keypath 0x1ce1f9..7a8 +0x58 as d8, 0x1cdecc980, to size the label: UNREAD how)
+        //   .environment(\.font /* Optional<Font>, key 0x1ce1ff...; centerButtonFont(size) from MiniPlayerTransportSpecs */)   // UNREAD (0x1cdecca70..0x1cdeccaa0)
+        //   .environment(\.imageScale, specs.centerButtonImageScale)                                                          // UNREAD
+        //   .buttonStyle(NowPlayingTransportButtonStyle(<keypaths 0x1ce200020, 0x1ce200050, 1.0, ...>))                       // 0x1cdeccc10; inline init 0x1cdeccb18..0x1cdeccbb0 (UNREAD fields)
+        //   .foregroundStyle(TransportButtonColor(<0x1cdfff154 / 0x1ce034130 on viewModel state>))                              // UNREAD
+        //   .transformEnvironment(<keypath 0x1ce200088 (Bool)>) { <closure 0x1cdee48f8 capturing !(0x1ce034130(...) & 0x100)> }  // alloc 0x11 at 0x1cdeccc94
+        //   .dynamicTypeSize(.large)                                                                                          // 0x1cdeccd28; GOT 0x1e0107 4b8 = DynamicTypeSize.large (single value)
+        //   .accessibilityLabel(Text(<from 0x1cdec7818>))                                                                    // 0x1cdeccde4
+        //   .modifier(AutomationModifier(identifier: "playbackTransportControl", attributes: [<UNREAD>]))                    // string 0x1cdecce24; 0x1cdecce60 (0x1cdee8fe4)
+        // UNREAD 0x1cdecc9f8 Button(action:label:) operand closures, style/foreground/transformEnvironment operands (bodies of 0x1cdee1c00, 0x1ce03a528, 0x1cdee48f8, 0x1cdfff154, 0x1ce034130, 0x1cdec7818)
     }
 
     // NowPlayingView.TransportControlsView.MiniPlayerEdgeButton 0x1ce24074c
