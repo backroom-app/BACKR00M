@@ -229,7 +229,7 @@ struct LibraryView: View {
     // MARK: - nav rows (Playlists / Artists / Albums / Songs / Favorites)
 
     /// The five rows in the owner's order (Edit in the toolbar reorders them).
-    @AppStorage("amr.libraryRowOrder.v1") private var rowOrderRaw = LibraryRow.defaultOrder
+    @FileStorage("amr.libraryRowOrder.v1") private var rowOrderRaw = LibraryRow.defaultOrder
     private var rowOrder: [LibraryRow] { LibraryRow.order(from: rowOrderRaw) }
     @State private var showRowEditor = false
     @State private var showAddMusic = false

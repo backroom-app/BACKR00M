@@ -50,8 +50,8 @@ struct SpeedPitchMenuContent: View {
 /// UIKit menus: plain = white tint so rows render monochrome like
 /// Apple Music; off = inherit the tab tint (red/blue) again.
 func amrPlainMenusOn() -> Bool {
-    if UserDefaults.standard.object(forKey: "AMRModPlainContextMenus") == nil { return true }
-    return UserDefaults.standard.bool(forKey: "AMRModPlainContextMenus")
+    if FileDefaults.shared.object(forKey: "AMRModPlainContextMenus") == nil { return true }
+    return FileDefaults.shared.bool(forKey: "AMRModPlainContextMenus")
 }
 
 /// The full-player 3-dot menu as a real `UIButton` whose `UIMenu` hosts the
