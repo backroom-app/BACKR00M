@@ -86,3 +86,46 @@ Things to do outside the current focus. Tick them off as they land.
 - [ ] **One registry of tracked files**, so new data joins the check automatically.
 - [ ] **settings.json** backing the Settings view.
 - [ ] **Cover art file names match the album name.** Today `A<album hash>_d<disc>_<content hash>.<ext>` (ArtworkStore.slotArtworkFile); becomes e.g. `Pink Tape - Disc 2 - 3f9a.jpg`. Keep a short content id (a disc can hold several covers for the per-disc picker). Existing files must be renamed through the `rebasedArtworkURL` funnel.
+
+## Nov 16 2026 list (mined from the Nov 10-16 chats; Haiku read transcripts only, nothing verified in code)
+
+Working rules from your corrections: one commit per fix; never build (main builds); don't install when told not to; never claim a fix you haven't seen working; no inferring, no symptom patches (read Apple's real code); do dashboard/Supabase work yourself; bare-minimum legal; private API is fine.
+
+### Now Playing (highest priority, you reported these repeatedly)
+- [ ] **Black flash when Now Playing opens is still there** (Nov 11 "still there"; the straight-fade fix 03465ac was never confirmed).
+- [ ] **Dismiss looks unfinished:** "looks like you arent done". The mini row never fades in, the bar has no art at rest, the blur fades out too fast.
+- [ ] **"dupe glass and no album flight"** (Nov 11): the album art doesn't fly, and the glass shows twice.
+- [ ] **Pause/skip button size and spacing aren't right.**
+- [ ] **"album art still needs work".** Art "not fixed" (Nov 12).
+- [ ] **Match Apple 1 to 1:** "are we doing this like apple? will we get it 1 to 1"; "implement like apples" easing. Build it from Apple's real code (reverse/Music.zip), not symptom patches.
+- [ ] **"fix those shortcuts"** (Nov 12, unsure which; ask).
+
+### Open bugs never confirmed on your phone
+- [ ] **Library album can't be reopened while it's closing** (like the stats pull-back): "i cant reopen a library album when closing it". Fix applied Nov 10, never verified; "albums not fixed i think edge is".
+- [ ] **Album page freezes about 135-200 ms on open** ("make it draw the page faster"), plus two unexplained freezes: ~0.2-0.3 s on album open and ~13 s after launch.
+- [ ] **Needs your eye (ticked above but never confirmed):** waveform drag, + checkmark, tall-art tap blink, lyric hold, vignette "black to white".
+- [ ] **Lyric meanings: underlines are gone** because Genius returns 403 from the Mac/module. Proposed: use Genius's official API. Not done.
+
+### Features you asked for, never built
+- [ ] **Animate the noise while a song is playing** ("it would be sick..."). The AI only read the article.
+- [ ] **Lyric offset: show only when favorited** (Nov 11 wording), vs. "only for offline files" in the lyrics-buttons list above. Ask which you meant before building.
+
+### Icon (Backroom)
+- [ ] **Edge shape control "between 0 and 1"** (Nov 14, 5-hour limit hit; unsure it landed).
+- [ ] **Use real Icon Composer layers**, not hand-cut pieces ("no way thats the intended way"). Keep it simple ("its just too complicated now").
+- [ ] **"build to phone" and "i want my change on the phone"** were never answered. Clear-light background color: the AI says iOS controls it.
+- [ ] **Whole-note symbol placement** unconfirmed.
+
+### Ship / App Store
+- [ ] **"are we good to ship?" answer was "not yet".**
+- [ ] **Phone test with all modules added** (web-catalog, ytmusic, trackers, lyrics) has never been done.
+- [ ] **Sign in with Apple, Create tab, Delete Account:** "finish app store work", no completion recorded. Needs the paid dev account (task D).
+- [ ] **{{EFFECTIVE_DATE}}** in 4 legal files, at release.
+- [ ] **TIPS.md is untracked:** the AI asked whether it should go; unanswered.
+- [ ] **Unexplained 20 GB git RAM spike** (Nov 14).
+
+### Tooling
+- [ ] **`side` branch needs a merge into create-backend** (diverged; main merges, no ff).
+- [ ] **One TUI:** automatic main/side handoff and a Shift+Tab switch ("i want 1 tui", "i hate using the terminal"). The AI said the terminal has to do it; unresolved.
+- [ ] **Unsure what chat items "41" and "43" (marked "later", Nov 12) were.** Ask you.
+- [ ] **Subagent model rule conflicts** across chats (Sonnet only / haiku max / "i really hate haiku"). Memory says Sonnet; today you asked for Haiku to read chats.
