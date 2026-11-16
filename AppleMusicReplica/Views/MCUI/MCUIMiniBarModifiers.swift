@@ -514,3 +514,168 @@ func port_1cdeef3ec(proxy: UnsafeRawPointer, out: UnsafeMutablePointer<UInt8>) {
 // Net mapping (derived from the instructions above):
 //   width >= 640 -> 2; width < 0 -> 2; NaN -> 2; 594 <= width < 640 -> 1; 0 <= width < 594 -> 0.
 #endif // wave 4
+
+// ===== Wave 5 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
+#if MCUI_UNREAD
+// ---- 1ce18578c: onAppear body: LazyState read, calls 0x1ce18d59c / 0x1ce1bdac0
+// Literal port of MediaCoreUI 0x1ce18578c (mini player gesture modifier, onAppear action body).
+// Source: d-1ce18578c.s. Not compiled. Types are placeholders; nothing is inferred beyond the asm.
+// Unnamed bl targets are kept as addresses only.
+
+// 0x1ce185790-0x1ce1857a4: prologue (pacibsp, sub sp #0x70, save x19-x24, x29/x30)
+// 0x1ce1857a8-0x1ce1857b0: x19 = arg2 (x2), x21 = arg1 (x1), x20 = self (x0)
+// 0x1ce1857b4-0x1ce1857b8: x0 = 0; call 0x1cdee01b4 (unnamed) -> metadata M0
+// 0x1ce1857bc-0x1ce1857c4: x8 = Int32 load [M0 + 0x28]; x8 = self + x8
+// 0x1ce1857c4: x22, x23 = load pair [x8]  (two words of a stored property; meaning UNREAD)
+// 0x1ce1857c8-0x1ce1857d4: x0 = 0, x1 = x21, x2 = x19; call 0x1cded8670 (unnamed) -> x19
+// 0x1ce1857dc-0x1ce1857f4: x16 = pacda(0x1ce217000 + 0xaf4, disc 0xc6eb); x0 = x16, x1 = x19;
+//                          call _swift_getWitnessTable -> x3
+// 0x1ce1857fc-0x1ce185808: x0 = x22, x1 = x23, x2 = x19, x3 = witness; call 0x1ce18d59c (unnamed) -> x19
+// 0x1ce185810-0x1ce185814: x0 = 0; call 0x1cdee1afc (unnamed) -> x0
+// 0x1ce185818-0x1ce185820: x8 = 0x1ee6b7000 + 0x9e0; store (x0, x8) to sp+0x20
+// 0x1ce185824: call _swift_retain_x19 (retain x19)
+// 0x1ce185828-0x1ce185838: x0 = 0x1e790c000 + 0xfc8, x1 = 0x1ce215000 + 0x90; call 0x1cdeb0b54 (unnamed, lazy-init style)
+// 0x1ce18583c-0x1ce185840: x8 = sp+8; call $s7SwiftUI10LazyState2V12wrappedValuexvg (LazyState.wrappedValue getter)
+//                          x0 at this call is whatever 0x1cdeb0b54 returned; self-argument convention UNREAD
+// 0x1ce185844-0x1ce185850: x0 = sp+8; x20 = x19 (dead: x20 is restored from stack in epilogue);
+//                          call 0x1ce1bdac0 (unnamed); x1 at this call is not set here: UNREAD
+//                          call _swift_release_x19 (release x19)
+// 0x1ce185854-0x1ce185868: epilogue (restore x19-x24, x29/x30, add sp #0x70, retab). Returns void.
+
+// Summary of effects (from asm only):
+//   reads: self stored property pair (x22, x23) at offset from metadata field 0x28; LazyState wrappedValue
+//   calls: 0x1cdee01b4, 0x1cded8670, _swift_getWitnessTable, 0x1ce18d59c, 0x1cdee1afc,
+//          _swift_retain, 0x1cdeb0b54, LazyState.wrappedValue getter, 0x1ce1bdac0, _swift_release
+//   writes: stack only (sp+0x20, sp+8 scratch). No stores into self observed.
+//   UNREAD: 0x1ce18d59c, 0x1cded8670, 0x1cdee01b4, 0x1cdee1afc, 0x1cdeb0b54, 0x1ce1bdac0 (targets unnamed; purpose not confirmed)
+// ---- 1ce18586c: onDisappear body: calls 0x1ce18d59c / 0x1ce1bdac0
+// Literal port of arm64 function 0x1ce18586c (MediaCoreUI).
+// Source: scratchpad/d-1ce18586c.s. Role "onDisappear action of mini player gesture modifier" is from the task, NOT verified by this listing.
+// Register inputs: x0 -> x21, x1 -> x20, x2 -> x19.
+// Named symbols in the listing: _swift_getWitnessTable, _swift_retain_preservemost, _swift_release_preservemost. Everything else is unnamed.
+
+// UNREAD 0x1cdee01b4: called with x0=0; its x0 result is used as a metadata pointer (ldrsw +0x28). Body not read.
+// UNREAD 0x1cded8670: called with x0=0, x1=x20, x2=x19; result -> x19. Body not read.
+// UNREAD 0x1ce217af4: pacda-signed address (discriminator 0xc6eb), passed as x0 to _swift_getWitnessTable. Not read.
+// UNREAD 0x1ce18d59c: called with x0=x21, x1=x22, x2=x19, x3=witness table; result stored in local A. Body not read. Only possible state change in this function.
+// UNREAD 0x1ce1bdac0: called with x0=&C (32-byte zeroed local buffer). Body not read. Only other possible state change.
+
+func port_1ce18586c(x0: UnsafeRawPointer, x1: UnsafeRawPointer, x2: UnsafeRawPointer) {
+    // 0x1ce185870-0x1ce18587c: prologue, saves x19-x22, x29, x30 (stack frame 0x70).
+    // 0x1ce185880-0x1ce18588c: x21 = x0, x20 = x1, x19 = x2.
+    var x21 = x0
+    var x20 = x1
+    var x19 = x2
+
+    // 0x1ce185890-0x1ce185894: x0 = 0; call UNREAD 0x1cdee01b4 -> M0.
+    let m0 = unread_1cdee01b4(0)
+
+    // 0x1ce185898-0x1ce1858a0: off = sign-extended Int32 at M0+0x28; x8 = x21 + off; (x21, x22) = two words loaded from x8.
+    let off = load_i32_sx(m0 + 0x28)
+    let (w0, w1) = load_two_words(x21 + off)
+    x21 = w0
+    var x22 = w1
+
+    // 0x1ce1858a4-0x1ce1858b4: x0 = 0, x1 = x20, x2 = x19; call UNREAD 0x1cded8670; x19 = result.
+    x19 = unread_1cded8670(0, x20, x19)
+
+    // 0x1ce1858b8-0x1ce1858d0: x0 = pacda(0x1ce217af4, 0xc6eb), x1 = x19; call _swift_getWitnessTable -> x3.
+    let witness = swift_getWitnessTable(unread_1ce217af4_signed, x19)
+
+    // 0x1ce1858d4-0x1ce1858e4: x0 = x21, x1 = x22, x2 = x19, x3 = witness; call UNREAD 0x1ce18d59c; store result as A (sp+8).
+    let a = unread_1ce18d59c(x21, x22, x19, witness)
+
+    // 0x1ce1858e8-0x1ce1858f4: slot B (sp+0x30) = 0; buffer C (sp+0x10..0x1f) = 0 (32 bytes). Both are locals only.
+    var b: UInt = 0
+    var c = [UInt8](repeating: 0, count: 32)
+
+    // 0x1ce1858f8: x0 is still A here; call _swift_retain_preservemost(A).
+    swift_retain_preservemost(a)
+
+    // 0x1ce1858fc-0x1ce185904: x0 = &C; x20 = A (callee-saved, not passed); call UNREAD 0x1ce1bdac0(&C).
+    x20 = a
+    unread_1ce1bdac0(&c)
+
+    // 0x1ce185908-0x1ce185918: x0 = A; epilogue restores x19-x22, x29, x30, frame popped.
+    // 0x1ce18591c-0x1ce185928: pointer-auth return check (no logic).
+    // 0x1ce18592c: tail-call _swift_release_preservemost(A).
+    swift_release_preservemost(a)
+
+    // Notes: no store into self or any field of self in this function. Only effects are the UNREAD callees
+    // 0x1ce18d59c and 0x1ce1bdac0, plus the retain/release pair on A. b and x22 are dead after their stores.
+    _ = b
+}
+
+// Stubs for named or helper operations. Not real implementations.
+func unread_1cdee01b4(_ x0: UInt) -> UnsafeRawPointer { fatalError("UNREAD 0x1cdee01b4") }
+func unread_1cded8670(_ x0: UInt, _ x1: UnsafeRawPointer, _ x2: UnsafeRawPointer) -> UnsafeRawPointer { fatalError("UNREAD 0x1cded8670") }
+func unread_1ce18d59c(_ x0: UnsafeRawPointer, _ x1: UInt, _ x2: UnsafeRawPointer, _ x3: UnsafeRawPointer) -> UnsafeRawPointer { fatalError("UNREAD 0x1ce18d59c") }
+func unread_1ce1bdac0(_ buf: UnsafeMutableRawPointer) { fatalError("UNREAD 0x1ce1bdac0") }
+let unread_1ce217af4_signed: UnsafeRawPointer = fatalErrorPlaceholder() // UNREAD 0x1ce217af4
+func swift_getWitnessTable(_ desc: UnsafeRawPointer, _ metadata: UnsafeRawPointer) -> UnsafeRawPointer { fatalError("_swift_getWitnessTable") }
+func swift_retain_preservemost(_ p: UnsafeRawPointer) {}
+func swift_release_preservemost(_ p: UnsafeRawPointer) {}
+func load_i32_sx(_ p: UnsafeRawPointer) -> Int { 0 }
+func load_two_words(_ p: UnsafeRawPointer) -> (UnsafeRawPointer, UInt) { fatalError() }
+func fatalErrorPlaceholder() -> UnsafeRawPointer { fatalError() }
+// ---- 1ce185930: drag onEnded: if translation.height < 0 -> transition(to: case 1, animated: true) (swipe up expands)
+// Port of MediaCoreUI 0x1ce185930: body of DragGesture(minimumDistance: 50).onEnded
+// Only reads: DragGesture.Value.translation (height, d1). Only float constant: 0.0.
+
+// UNREAD 0x1ce185930-0x1ce185954: which of x0..x3 is the DragGesture.Value and which is the captured self.
+// x0 -> x20, x1 -> x22 (base for field load), x2 -> x21, x3 -> x19. Signature left open on purpose.
+func onEndedBody(/* UNREAD value register */ _ value: Any, /* UNREAD self register x1 */ _ selfRef: Any) {
+    // 0x1ce185958: bl DragGesture.Value.translation getter (x0..x3 unchanged). Returns CGSize: d0 = width, d1 = height.
+    // 0x1ce18595c: fcmp d1, #0.0
+    // 0x1ce185960: b.pl 0x1ce1859b8 (skip when height >= 0; NaN also takes the skip)
+    // translation.height < 0 is the only gate.
+    // guard translation.height < 0 else { return }
+    // Thresholds: none besides 0.0.
+
+    // UNREAD 0x1ce185964-0x1ce185970: bl 0x1cdee01b4 with (0, x21, x19). Result used as base for ldrsw [x0, #0x24]. Callee not symbolized.
+    // UNREAD 0x1ce185974-0x1ce185980: ldrsw x8, [x0, #0x24]; x8 = x22 + that offset; x0 = [x8] (8-byte ref), w1 = [x8+8] (1-byte tag). Field type not identified.
+    // UNREAD 0x1ce185988-0x1ce18598c: bl 0x1cded78c8 (ref, tag, x21, x19). Result kept in x20. Callee not symbolized.
+
+    // 0x1ce185994-0x1ce18599c: store 1 to a 1-byte stack temp; pass its address as x0. Enum case index 1; case name UNREAD.
+    // 0x1ce1859a0-0x1ce1859ac: w1 = 1 (animated: true), x2 = x21, x3 = x19.
+    //   bl 0x1ce12a50c = NowPlayingController protocol-extension transition(to: ViewModel.PlayerStyle, animated: Bool).
+    //   UNREAD receiver: no register in the snippet holds x20 at this call, so the self-passing convention is not resolved.
+    // 0x1ce1859b0-0x1ce1859b4: x0 = x20; bl swift_unknownObjectRelease (release of the 0x1cded78c8 result).
+    // 0x1ce1859b8-0x1ce1859c8: epilogue, returns.
+}
+// ---- 1ce1522b8: width onChange: writes the new WidthConstraint into a LazyState (likely __regularConstraint)
+// Literal port of arm64 0x1ce1522b8 (MediaCoreUI). Not compiled.
+// Unread parts are UNREAD placeholders. Nothing here is inferred.
+
+// 0x1ce1522b8-0x1ce1522cc  prologue: pacibsp, sub sp #0x40, save x19-x22, x29, x30. No Swift equivalent.
+// 0x1ce1522d0  x19 = x1  (second arg: base pointer of the object)
+// 0x1ce1522d4  w20 = *(UInt8*)x0  (first arg: pointer to a 1-byte value)
+// 0x1ce1522d8-0x1ce1522dc  x0 = call 0x1cdecf38c(0)  UNREAD 0x1cdecf38c: callee body not read
+// 0x1ce1522e0  x21 = Int32 load at [x0 + 0x18]  UNREAD 0x1ce1522e0: meaning of this offset not established
+// 0x1ce1522e4  tmp(sp+0xf) = w20  (strb)
+// 0x1ce1522e8-0x1ce1522f8  x1 = call 0x1cdeb0b54(x0 = 0x1e790c2c8, x1 = 0x1ce211720)  UNREAD: cache and accessor not read; likely type metadata, unverified
+// 0x1ce1522fc-0x1ce152300  x0 = &tmp (sp+0xf)
+// 0x1ce152304  x20 = x19 + x21  (address of the field inside x19)
+// 0x1ce152308  call _$s7SwiftUI9LazyStateV12wrappedValuexvs(x0 = &tmp, x1 = metadata)
+//              UNREAD: the self argument is not set anywhere in this excerpt (x20 is computed but not passed)
+// 0x1ce15230c-0x1ce15231c  epilogue: restore regs, add sp #0x40, retab. Returns void.
+
+func port_1ce1522b8(x0: UnsafeRawPointer, x1: UnsafeMutableRawPointer) {
+    // 0x1ce1522d0
+    let x19 = x1
+    // 0x1ce1522d4
+    let w20 = x0.load(as: UInt8.self)
+    // 0x1ce1522d8-0x1ce1522e0
+    let x21: Int = UNREAD_fieldOffset_0x1ce1522e0
+    // 0x1ce1522e4
+    var tmp: UInt8 = w20
+    // 0x1ce1522e8-0x1ce1522f8
+    let x1m: Any.Type = UNREAD_metadata_0x1ce1522e8
+    // 0x1ce152304
+    let x20 = x19 + x21
+    // 0x1ce152308
+    UNREAD_LazyState_wrappedValue_setter(newValue: &tmp, metadata: x1m, self: UNREAD_0x1ce152308_self_arg)
+    // 0x1ce15230c-0x1ce15231c: return void
+    _ = x20
+}
+#endif // wave 5

@@ -1248,3 +1248,169 @@ extension NowPlayingViewModel.BackgroundArtwork {
 // 0x1cdffe544 ldp x29,x30 / 0x1cdffe548 retab      (epilogue)
 // UNREAD 0x1cdffde10 callee body not read (tool budget). The write to +0x18 is not visible here.
 #endif // wave 4
+
+// ===== Wave 5 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
+#if MCUI_UNREAD
+// ---- 1cdffb278: HostedContent layout reaction: on WindowProperties mode change, mode 0x300 + default set + nothing selected -> select(default, .layoutDependent); left that mode with a layoutDependent selection -> select(nil, .layoutDependent)
+// Literal port of Apple arm64 function 0x1cdffb278 (MediaCoreUI): the body behind
+// HostedContent's withObservationTracking closure. Source: d-1cdffb278.s (415 lines, fully read).
+// Control flow is literal. Not compiled. Stand-in types are marked below.
+// Convention: old/new are 1-byte optionals, raw 4 == nil (0x1cdffb3c8..0x1cdffb3f4).
+
+// Stand-in: Reason raw values explicit=0, layoutDependent=1 (from the task; cmp #1 at 0x1cdffb6ec).
+enum Reason: UInt8 { case explicit = 0, layoutDependent = 1 }
+
+// Stand-in: ID? is two words. Nil test is on word1 (0x1cdffb46c, 0x1cdffb4c4, 0x1cdffb6a8).
+// UNREAD 0x1cdebcb1c: ID -> String conversion used only for the os_log %{public}s argument.
+struct ID { var word0: UInt; var word1: UInt }
+
+final class WindowProperties {
+    // +0x10 (8-byte load at 0x1cdffb3c4). Only byte1 (bits 8..15) is used by this function.
+    var word10: UInt64 = 0
+}
+
+final class HostedContent {
+    var defaultContent: ID?                         // +0x18 word0, +0x20 word1
+    var selectedContent: ID?                        // +0x28 word0, +0x30 word1
+    var selectedContentReason: Reason = .explicit   // +0x38
+    var windowProperties = WindowProperties()       // +0x80
+
+    // UNREAD 0x1cdff8f38: select body. Args: ID? by address (x0), w1 = Reason, w2 = flag (meaning UNREAD), x20 = self.
+    func select(_ id: ID?, _ reason: Reason, _ flag: Bool) {}
+
+    // UNREAD 0x1cdee44d4, 0x1cdeb1300, 0x1cdeb13fc: metadata and Logger accessors.
+    // UNREAD 0x1cdff... keypaths 0x9a8 (on WindowProperties), 0xa00/0xa08/0xa30/0xa58 (on self): names unknown.
+    // These are Observation Registrar.access calls (tracking only); modeled as no-ops.
+    private func track(_ keyPathSlot: String) {}
+
+    func react(_ old: UInt8, _ new: UInt8) {
+        // 0x1cdffb278-0x1cdffb2ac: x22 = self, x26 = old (arg1), x24 = new (arg2), w19 = old & 0xff.
+        // 0x1cdffb2b4-0x1cdffb2b8: x23 = Logger type metadata (log path only).
+        // 0x1cdffb34c-0x1cdffb35c: props = self.windowProperties (+0x80). track(props, KP 0x9a8).
+
+        // 0x1cdffb3c4-0x1cdffb3f4: early exit. Equal bytes (including nil == nil) return at 0x1cdffb888.
+        if old == new { return }
+
+        // 0x1cdffb3f8: mode = word10 & 0xff00. Compared as == 0x300 below.
+        // Value 0x300 means byte1 == 3. The name "regular extended" comes only from the os_log strings.
+        let mode = windowPropertiesMode()
+
+        // 0x1cdffb3f8-0x1cdffb468: track(self, KP 0xa08) and track(self, KP 0xa00). No logic.
+
+        // 0x1cdffb46c-0x1cdffb478: C-block when defaultContent != nil AND mode == 0x300.
+        if let defaultContent, mode == 0x300 {
+            // 0x1cdffb47c-0x1cdffb4b8: track(self, KP 0xa30). selectedContent word1 read at 0x1cdffb4b8.
+            // 0x1cdffb4c4: if selectedContent != nil, skip to 0x1cdffb670 (no change).
+            if selectedContent == nil {
+                // 0x1cdffb4c8-0x1cdffb4e4: static Logger (lazy init via swift_once token at 0x1e790d000+0x268).
+                // 0x1cdffb51c-0x1cdffb534: os_log_type_enabled(logObject, .default).
+                //   If enabled, os_log_impl with format at 0x1ce274480:
+                //   "Selecting default content (%{public}s) upon switch to regular extended."
+                //   The %s argument is the defaultContent description (UNREAD 0x1cdebcb1c).
+                // UNREAD 0x1cdffb62c-0x1cdffb658 / 0x1cdffb508-0x1cdffb628: Logger witness calls (keys 0xe3ba, 0x4f8). No logic.
+                // 0x1cdffb658-0x1cdffb66c: select(defaultContent, reason: .layoutDependent (w1 = 1), flag: false (w2 = 0)).
+                select(defaultContent, .layoutDependent, false)
+            }
+            // 0x1cdffb670-0x1cdffb674: release of retained defaultContent word1. Falls through to D.
+        }
+
+        // D-block, 0x1cdffb678-0x1cdffb6a8: track(self, KP 0xa30). Return if selectedContent == nil.
+        guard selectedContent != nil else { return }
+
+        // 0x1cdffb6ac-0x1cdffb6b0: return if mode == 0x300.
+        if mode == 0x300 { return }
+
+        // 0x1cdffb6b4-0x1cdffb6e8: track(self, KP 0xa58). selectedContent word0 loaded at 0x1cdffb6b4.
+        // 0x1cdffb6ec-0x1cdffb6f4: return unless selectedContentReason == .layoutDependent (cmp #1).
+        guard selectedContentReason == .layoutDependent else { return }
+
+        // E-block, 0x1cdffb6f8-0x1cdffb86c: os_log when enabled.
+        // Format at 0x1ce274400:
+        //   "Clearing selected content (%{public}s) upon switch away from regular extended, as user didn't adjust content selection."
+        // UNREAD 0x1cdffb720-0x1cdffb838: stack OSLogMessage buffer (size from metadata +0x40) and Logger witness calls.
+
+        // 0x1cdffb870-0x1cdffb884: stp xzr, xzr = nil ID. select(nil, reason: .layoutDependent (w1 = 1), flag: false (w2 = 0)).
+        select(nil, .layoutDependent, false)
+        // 0x1cdffb888-0x1cdffb8a8: epilogue, return.
+    }
+
+    // 0x1cdffb3c4 / 0x1cdffb3f8: WindowProperties +0x10 word, bits 8..15 kept (and x25, x8, #0xff00).
+    // Stand-in helper for the mode value. Actual source is the WindowProperties field, not a method.
+    private func windowPropertiesMode() -> UInt64 {
+        windowProperties.word10 & 0xff00
+    }
+}
+
+// Decision logic (derived from the read code):
+// 1. old == new (both nil or same byte): return.
+// 2. mode == 0x300 AND defaultContent != nil AND selectedContent == nil: select(defaultContent, .layoutDependent, false).
+// 3. selectedContent != nil AND mode != 0x300 AND selectedContentReason == .layoutDependent: select(nil, .layoutDependent, false).
+// 4. Otherwise no change.
+// UNREAD: select() body and flag meaning (0x1cdff8f38). Observation keypaths are not named.
+// ---- g-hc2: 0x1cdffb8ec Task/closure shape; 0x1cdffdf24 -> 0x1cdf36f04, 0x1cdffde10 -> 0x1cdffdf8c (forwarders)
+// Literal port of 3 MediaCoreUI arm64 functions from g-hc2.s.
+// Argument types are not in the asm. Every unresolved target is marked UNREAD.
+// Swift shapes below are literal line groups, not verified semantics.
+
+// 0x1cdffb8ec  (asm 1cdffb8ec .. 1cdffba28, 82 lines)
+//
+// Register facts:
+//   x1 -> saved x22 = arg1 (object). Retained by swift_retain_x22 at 1cdffb99c. Stored at ctx+0x20.
+//   x2 -> saved x21 = arg2. Stored as one byte (strb w21) at ctx+0x28.
+//
+// 1cdffb8ec-1cdffb900: frame prologue (pacibsp, stp, add x29). No Swift semantics.
+// 1cdffb904-1cdffb908: x21 = x2 (arg2); x22 = x1 (arg1).
+// 1cdffb90c-1cdffb91c: x0 = &global(0x1e7913000+0x7e0); x1 = 0x1ce1f3000+0xfb0; bl 0x1cdeb0b54.
+//     UNREAD 0x1cdeb0b54 why: once/accessor call; global and token not resolved.
+// 1cdffb91c-1cdffb930: x0 = metadata returned by the call; x16 = [x0-8] (VWT, ptrauth 0x2e3f); x9 = [VWT+0x40] (size).
+// 1cdffb934-1cdffb938: x8 = (size + 15) & ~15.
+// 1cdffb93c-1cdffb94c: x17 = &ptr(0x1e8d38a30); blraa x16, x17 with x8 = aligned size.
+//     UNREAD 0x1e8d38a30 why: indirect call, target not identified (likely a stack probe).
+// 1cdffb94c-1cdffb954: x19 = sp - x8; sp = x19. Dynamic stack buffer of the type's size.
+// 1cdffb958-1cdffb95c: x0 = 0; bl _$sScPMa. Result in x3.
+//     UNREAD _$sScPMa why: metadata accessor, exact type not resolved from the mangled name.
+// 1cdffb960-1cdffb97c: x8 = x0; x16 = [x8-8] (VWT); x8 = [x16+0x38] (slot 0x38).
+// 1cdffb980-1cdffb98c: x0 = x19; w1 = 1; w2 = 1; blraa x8, x16 (discriminator 0xa0d1).
+//     UNREAD slot 0x38 call why: VWT slot semantics not verified against this binary.
+// 1cdffb990-1cdffb9a0: x0 = 0; bl _$sScMMa -> x20 (MainActor metadata); bl swift_retain_x22 (retain arg1).
+// 1cdffb9a0-1cdffb9a4: bl _$sScM6sharedScMvgZ -> x20 = MainActor.shared (static getter).
+// 1cdffb9a8-1cdffb9b8: x0 = class metadata 0x1ee6a5000+0xbd8; swift_allocObject(size 0x29, align mask 7) -> x23 = ctx.
+// 1cdffb9bc-1cdffb9cc: ctx+0x10 = x20 (MainActor.shared); ctx+0x18 = [0x1e0169000+0xc68] (class word, "cls:").
+// 1cdffb9cc-1cdffb9d0: ctx+0x20 = x22 (arg1); ctx+0x28 = byte x21 (arg2).
+// 1cdffb9d4-1cdffb9e0: x5 = pacda(0x1ce1fa9e0, 0x720f). Task entry pointer.
+//     UNREAD 0x1ce1fa9e0 why: closure body not read.
+// 1cdffb9e8-1cdffb9f8: x0 = 0; x1 = 0; x2 = x19 (stack buffer); x3 = 0; x4 = 0; x6 = x23 (ctx).
+// 1cdffb9fc-1cdffba00: bl 0x1cdffd96c.
+//     UNREAD 0x1cdffd96c why: consumes (0, 0, buffer, 0, 0, entry, ctx). Presumably task creation, not verified.
+// 1cdffba04-1cdffba08: swift_release_preservemost (no operand set in this group); swift_release_x23 (ctx).
+//     UNREAD swift_release_preservemost operand why: which object it releases is not identified from these lines.
+// 1cdffba0c-1cdffba10: x0 = x19; bl 0x1cdfb3c20.
+//     UNREAD 0x1cdfb3c20 why: buffer teardown, not read.
+// 1cdffba14-1cdffba28: epilogue. No Swift semantics.
+//
+// Shape only (mapping to Task not verified):
+//   Task { @MainActor [arg1, arg2] in  /* UNREAD: entry 0x1ce1fa9e0 */ }
+func port_1cdffb8ec(_ arg1: AnyObject /* UNREAD type of x1 */, _ arg2: Bool /* UNREAD type of x2 */) {
+    // see line-group notes above
+}
+
+// 0x1cdffdf24  (asm 1cdffdf24 .. 1cdffdf38, 6 lines)
+//
+// 1cdffdf24-1cdffdf2c: prologue (pacibsp, stp x29/x30, mov x29, sp). No Swift semantics.
+// 1cdffdf30: bl 0x1cdf36f04. No argument registers are changed, so x0..x7 pass through unchanged.
+// 1cdffdf34-1cdffdf38: epilogue (ldp, retab). No Swift semantics.
+// UNREAD 0x1cdf36f04 why: callee body and signature not read. Forwarder cannot be typed without them.
+func port_1cdffdf24( /* UNREAD: parameters pass through to 0x1cdf36f04 */ ) {
+    // forward to 0x1cdf36f04 (UNREAD)
+}
+
+// 0x1cdffde10  (asm 1cdffde10 .. 1cdffde24, 5 lines)
+//
+// 1cdffde10-1cdffde18: prologue. No Swift semantics.
+// 1cdffde1c: bl 0x1cdffdf8c. No argument registers are changed, so x0..x7 pass through unchanged.
+// 1cdffde20-1cdffde24: epilogue. No Swift semantics.
+// UNREAD 0x1cdffdf8c why: callee body and signature not read. Forwarder cannot be typed without them.
+func port_1cdffde10( /* UNREAD: parameters pass through to 0x1cdffdf8c */ ) {
+    // forward to 0x1cdffdf8c (UNREAD)
+}
+#endif // wave 5

@@ -449,3 +449,66 @@ extension TrailingView.ApplyAccessibilitySortPriority {
 //   0x1cdeef228 (outlined destroy of element/constant). Named: _stringCompareWithSmolCheck (0x1d013ed40),
 //   accessibilitySortPriority (0x1d0178180), swift_bridgeObjectRelease (0x1d013fab0), swift_getWitnessTable (0x1d013fe10).
 #endif // wave 4
+
+// ===== Wave 5 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
+#if MCUI_UNREAD
+// ---- 1ce1420c0: Marquee contents (partial): ContentWithBadge + padding(.trailing, -8 / 0 / table) + appearance action 0x1ce150ed0
+// PARTIAL literal port of MediaCoreUI 0x1ce1420c0 (arm64): closure building Marquee.body ViewThatFits(in: .horizontal) contents.
+// Source: scratchpad/d-1ce1420c0.s (662 lines, all read). Not compiled, not a runnable port.
+// Known body type: ViewThatFits<TupleContent<Pack{ModifiedContent<ModifiedContent<ContentWithBadge<A,A>,_PaddingLayout>,_AppearanceActionModifier>, Optional<...>}>>
+// Float constants decoded: 8.0 (fmov d8,#8.0 @0x1ce14278c, default); -8.0 (eor sign bit @0x1ce1427bc, passed as padding length);
+//   0.0 (x1=0, w2=0 => Optional<CGFloat> present, @0x1ce14296c path / @0x1ce1427c8 entry); table value (ldr d8 @0x1ce1427ac) UNREAD (array contents not read).
+// Unannotated calls are UNREAD. No names guessed.
+
+// --- Element 0: Pack{ ModifiedContent<ModifiedContent<ContentWithBadge<A,A>, _PaddingLayout>, _AppearanceActionModifier> }
+
+// 0x1ce142120-0x1ce142128  UNREAD 0x1ce14e768 (generic-arg pack [x3,x3], request 0xff) -> T0. Inferred ContentWithBadge<A,A> only because both args are x3 and known type matches; not confirmed.
+// 0x1ce142140              T1 = ModifiedContent<T0, P0>. P0 = class at 0x1e0107000+0x3a0 (symbol shows only "P"). Known type says _PaddingLayout; not confirmed here.
+// 0x1ce142160              T2 = ModifiedContent<T1, AA>. AA = [0x1e0109000+0x888]. Known type says _AppearanceActionModifier; not confirmed here.
+
+// --- Element 1 candidate chain (feeds Optional<X>)
+
+// 0x1ce142178-0x1ce142198  UNREAD 0x1ce14e780(x3,x4) -> x27. UNREAD 0x1cdeb0ba8(desc 0x1e790c4d0+, 0x1ce210000+0x2e0) -> W1 (witness/descriptor).
+// 0x1ce1421a8              T3 = ModifiedContent<x27, W1>.
+// 0x1ce1421bc              T4 = ModifiedContent<T3, AA>.
+// 0x1ce1421c4-0x1ce1421d4  UNREAD 0x1cdeb0ba8(desc 0x1e790c488+, 0x1ce1eb000+0xd50) -> W2.
+// 0x1ce1421e0              T5 = ModifiedContent<T0, W2>.
+// 0x1ce1421f0-0x1ce1421fc  T6 = ModifiedContent<T5, C0>. C0 = class at 0x1e0104000+0xdd0 (name not read).
+
+// --- Tuple and Optional
+
+// 0x1ce142320-0x1ce142340  pack args: (T4, T6).
+// 0x1ce142348              X = UNREAD 0x1ce1ddd48(request 0xff, [T4, T6]). Identity of X not read.
+// 0x1ce142354-0x1ce14236c  Optional<X> via $sSqMa (0x1d013e280) -> O.
+// 0x1ce142378-0x1ce142380  TupleContent metadata via swift_getTupleTypeMetadata2(T2, O). Matches known outer tuple type.
+
+// --- Value construction (partly decoded)
+
+// 0x1ce142694              Edge.Set.trailing getter (0x1d014a7c0) -> E = .trailing. The arg-taking call at 0x1ce142690 (0x1cdec7280) is UNREAD.
+// 0x1ce1426a8              UNREAD 0x1ce14e738(x23,x21) -> Marquee<..> metadata (generic args not named).
+// 0x1ce1426c4              UNREAD 0x1cdedae08(field @Marquee+0x38, Bool). Branch: false -> length 0.0 path (0x1ce142718).
+// 0x1ce1426e4-0x1ce142700  UNREAD 0x1ce001be8 (field @Marquee+0x30); UNREAD 0x1ce140f20(w0=1) -> flag; UNREAD bridgeObjectRelease.
+// 0x1ce142728-0x1ce142748  UNREAD 0x1ce001db4 (field @Marquee+0x34 pair, 0x20 bytes), branch on its result.
+// 0x1ce142770-0x1ce1427b4  UNREAD 0x1ce001fa8 (field @Marquee+0x3c). If count==0: length uses 8.0 (fmov @0x1ce14278c). Else UNREAD 0x1ce095de4(w0=1) and array element d8 (table value, UNREAD).
+// 0x1ce1427b8-0x1ce1427bc  Length = -d8 (sign flip) => -8.0 on default path.
+// 0x1ce1427c8-0x1ce1427ec  padding: View.padding(_:_:) (0x1d014ba00) with edges = E (.trailing), length = Optional<CGFloat> {value = 0.0 or -8.0 or table value, tag w2=0 (present)}, self = (UNREAD receiver; x19 not traced to its producer), Self metadata = x21/x26 (not named).
+
+// --- Modifier applied after padding (onAppear)
+
+// 0x1ce142808-0x1ce142818  UNREAD 0x1ee6b5000+0xa88 heap box (size 0x20), captures [x1 original arg, x24]; not decoded further.
+// 0x1ce142824-0x1ce142830  Box fields stored; UNREAD 0x1e0107000+0x390 metadata constant.
+// 0x1ce142888-0x1ce142894  View.onAppear(perform:) (0x1d014ba40); perform fn = 0x1ce150ed0 (pacia), context = box. Closure body at 0x1ce150ed0 is UNREAD (not in this asm). Receiver not traced.
+
+// --- Branch on Marquee field byte at [x25+0x24] == 1  (0x1ce1428c8-0x1ce142960)
+// 0x1ce1428cc-0x1ce142958  if == 1: UNREAD 0x1ce1ddda4(x24 ctx, x23, x8, x25, x28, x27 closures 0x1ce150ef4 / 0x1ce150f24 signed) -> w1=0.
+// 0x1ce142960-0x1ce142968  else: w1=1.
+
+// --- Remaining (witness-table plumbing and calls, not view constants)
+// 0x1ce14296c-0x1ce142a28  UNREAD blraa witness calls on x3 (X or Pack type), UNREAD 0x1ce1ddda4 result use.
+// 0x1ce142a34-0x1ce142a64  Field read at [meta+0x30] (offset 0x30 of an UNREAD metadata) -> UNREAD.
+// 0x1ce142a74-0x1ce142a88  UNREAD 0x1cdec023c(x0=ptr,x1=2,x2,x8) (w1=2; meaning not read).
+// 0x1ce142a8c-0x1ce142aa0  UNREAD witness call on [x25+8].
+// 0x1ce142aa4-0x1ce142ab8  UNREAD witness call on [x26+8].
+// 0x1ce142abc-0x1ce142ae8  UNREAD witness calls (two more, same pattern).
+// 0x1ce142aec-0x1ce142b0c  epilogue.
+#endif // wave 5

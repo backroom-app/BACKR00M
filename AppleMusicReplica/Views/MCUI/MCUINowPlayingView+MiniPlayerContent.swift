@@ -599,3 +599,95 @@ func port_1cded78c8_stub() -> AnyObject {
     fatalError("UNREAD 0x1cded78b0 / 0x1d0177980")
 }
 #endif // wave 4
+
+// ===== Wave 5 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
+#if MCUI_UNREAD
+// ---- 1ce176b00: ViewProvider<A,B,W> build into sret via 0x1cdeebf70 (17-byte local: constant 0x1ce213860 + false)
+// Literal port of 0x1ce176b00 (MediaCoreUI, arm64). NOT compiled, never built.
+// Source: scratchpad/d-1ce176b00.s (108 lines, lines 2-107 are instructions).
+// Entry registers: x0=a0, x1=a1, x2=a2, x3=a3, x8=sret (indirect result).
+// Callees whose bodies are not in the .s file are UNREAD stubs at the bottom.
+// Addresses are Word values; "[p+k]" means a load from p+k.
+
+typealias Word = UInt64
+
+// 0x1ce176b00-0x1ce176b2c  prologue: save callee-saved regs, keep args
+// UNREAD 0x1ce176b1c sp -= 0x20 (scratch frame), modeled only as the scratch area used below
+// x21=a3, x22=a2, x20=a1, x23=a0, x19=sret
+
+// 0x1ce176b34-0x1ce176b50  x24 = 0x1ce247df0 (adrp 0x1ce247000 + 0xdf0)
+// x25 = swift_getAssociatedTypeWitness(w0=0xff, x1=a3, x2=a2 (unchanged), x3=x24)
+// UNREAD argument meaning of 0xff and of x24 (protocol/requirement descriptor, not decoded)
+
+// 0x1ce176b54-0x1ce176b58  x26 = UNREAD_0x1cdecf620(x0 = result in x25)
+// UNREAD 0x1cdecf620 body not in .s; result treated as type metadata B
+
+// 0x1ce176b5c-0x1ce176b78  x4 = 0x1ce247e00 (adrp 0x1ce247000 + 0xe00)
+// x0 = swift_getAssociatedConformanceWitness(x0=a3, x1=a2, x2=x25, x3=x24, x4=0x1ce247e00)
+// UNREAD 0x1d013fcc0 semantics; result is conformance W
+
+// 0x1ce176b7c-0x1ce176b94  build 4-word argument block on stack (x29-0x60..-0x48):
+//   [-0x60] = 0x1ee6ba000+0xa38 (descriptor, adrp+add)
+//   [-0x58] = x25 (A)
+//   [-0x50] = x26 (B)
+//   [-0x48] = x0  (W)
+// x24 = ViewProvider metadata accessor(request=0, args=&block)
+// symbol: $s11MediaCoreUI12ViewProviderVMa (name from disassembler)
+
+// 0x1ce176b98-0x1ce176bcc  x9 = x24; x8 = [x24-8]; x25 = autda(x8, discriminator x24-8)
+//   x25 is now the value witness table (VWT) of ViewProvider metadata
+
+// 0x1ce176bcc-0x1ce176be4  x16 = autda(VWT, discriminator x24-8) again
+//   size = [VWT+0x40]  (VWT size slot)
+//   x8 = (size + 15) & ~15
+
+// 0x1ce176be8-0x1ce176bf4  UNREAD call via ptr-auth slot at 0x1e8d38000+0xa30 (blraa x16, x17=slot)
+//   called with no explicit args; disassembler decoded the slot bytes as a string (" ©S"), so the callee is unidentified
+//   presumed stack probe for a dynamic buffer; NOT verified
+
+// 0x1ce176bf8-0x1ce176c00  x26 = sp - x8 ; sp = x26
+//   tmp = dynamic stack buffer of VWT size (x26)
+
+// 0x1ce176c04-0x1ce176c18  x20 = UNREAD_0x1cded78c8(x0=a0, x1=a1, x2=a2, x3=a3)
+//   a1 is used only as this argument (value passed through, not dereferenced here)
+//   return object kept in x20 (AnyObject-like, released at 0x1ce176c40)
+
+// 0x1ce176c1c-0x1ce176c30  x9 = a3 + 0x30 ; x10 = [a3+0x30] (witness entry)
+//   x8 = tmp (sret for the witness call), x0 = a2, x1 = a3
+// 0x1ce176c34-0x1ce176c38  call x10 with PAC discriminator blend(x9 = a3+0x30, 0xf8c9)
+//   i.e. witness[0x30 of a3](sret=tmp, a2, a3)
+// UNREAD identity of witness slot 0x30 (not decoded)
+
+// 0x1ce176c3c-0x1ce176c40  swift_unknownObjectRelease(x20)
+
+// 0x1ce176c44-0x1ce176c50  L = 17-byte local:
+//   L[0..15] = 16-byte constant loaded from 0x1ce213000+0x860 (q0)
+//   L[16]    = 0 (sturb wzr, Bool false)
+// UNREAD 0x1ce213860 constant bytes: not in the .s file, value NOT known
+
+// 0x1ce176c54-0x1ce176c64  x0 = &L ; x8 = sret (x19) ; x1 = x24 (ViewProvider metadata) ; x20 = tmp
+//   UNREAD_0x1cdeebf70(x0: &L, x1: metadata, x8: sret) -> writes ViewProvider value into sret (x19)
+
+// 0x1ce176c68-0x1ce176c7c  x25 = VWT + 8 ; x8 = [VWT+8] (VWT destroy slot)
+//   destroy(tmp, metadata) with PAC discriminator blend(x25, 0x4f8)
+//   tmp is the temp of witness result; destroyed after use
+
+// 0x1ce176c80-0x1ce176c88  x0,x1 = L[0..15] (ldp) ; w2 = L[16] (ldurb)
+//   UNREAD_0x1cded7c40(x0, x1, w2): result discarded (no store to x19 here)
+
+// 0x1ce176c8c-0x1ce176ca4  epilogue: restore sp, x29/x30, x19-x26; retab
+//   function returns void; its result is the value written to sret x19 by 0x1cdeebf70
+
+// ---------- UNREAD callee stubs (bodies not in d-1ce176b00.s) ----------
+// UNREAD 0x1d013fcd0 swift_getAssociatedTypeWitness (symbol only)
+// UNREAD 0x1cdecf620 (argument/return semantics unknown)
+// UNREAD 0x1d013fcc0 swift_getAssociatedConformanceWitness (symbol only)
+// UNREAD 0x1cdeb0c24 $s11MediaCoreUI12ViewProviderVMa (symbol only; metadata accessor)
+// UNREAD 0x1e8d38a30 ptr-auth call slot (purpose unverified)
+// UNREAD 0x1cded78c8 (returns unknown-object; body not read)
+// UNREAD 0x1d0140210 swift_unknownObjectRelease (symbol only)
+// UNREAD 0x1cdeebf70 (builds ViewProvider into sret; body not read)
+// UNREAD 0x1cded7c40 (takes 16-byte value + Bool, result discarded; body not read)
+// UNREAD 0x1ce213860 16-byte constant (value not in .s)
+// UNREAD caller 0x1ce176ca8 tail-call and its argument setup (x1 byte [x20+8], x0/x2/x3 words): not in input
+#endif // wave 5
