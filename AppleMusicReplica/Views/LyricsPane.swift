@@ -97,10 +97,14 @@ struct LyricsPane: View {
             // word-fill effect speaks for itself.
             subheadRow(title: lyricsTitle) {
                 HStack(spacing: 12) {
-                    offsetButton
-                    attachButton
+                    // Offset, attach and favorite only make sense for a file
+                    // on disk: a streaming track's lyrics can't be edited or pinned.
+                    if isOfflineTrack {
+                        offsetButton
+                        attachButton
+                    }
                     refreshButton
-                    starButton
+                    if isOfflineTrack { starButton }
                 }
             }
             .padding(.top, 20.3)
@@ -213,6 +217,8 @@ struct LyricsPane: View {
         .disabled(track == nil || lyrics == nil)
         .accessibilityLabel(isStarred ? "Unpin these lyrics" : "Always use these lyrics")
     }
+
+    private var isOfflineTrack: Bool { track?.localFileURL != nil }
 
     private var isStarred: Bool {
         guard let track else { return false }
