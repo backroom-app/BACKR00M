@@ -189,6 +189,92 @@ extension MCUI {
     //     weak-box(self) 0x1ce1bbd38; box(nowPlayingVC-generic payload [0x50],[0x58]) 0x1ce1bbd5c; block invoke 0x1ce1c264c (UNREAD)
     //     addNoninteractiveAnimations(block)        // 0x1ce1bbdf0 (_UISheetAnimationController method)
     //     isPrepared = true                         // 0x1ce1bbdfc
+    //
+    // ANIMATION BLOCK 0x1ce1bbe84(ctx: UIViewControllerContextTransitioning) -- READ in full (the block body itself; the closures it
+    // calls are listed below). Block is the one handed to addNoninteractiveAnimations by prepare 0x1ce1bbcbc.
+    //   guard let vc = self.nowPlayingVC (weak slot +0x10, swift_beginAccess 0x1ce1bbec4, weakLoadStrong 0x1ce1bbecc)
+    //       else { return }                                                                  // 0x1ce1bbed4 -> 0x1ce1bc074 -> 0x1ce1bc308
+    //   let view: UIView = vc.<slot +0xcc8>                       // 0x1ce1bbed8..0x1ce1bbee4 (retained, used non-optional)
+    //   let reversed: Bool = vc.isReversed                        // 0x1ce1bbef0 msgSend isReversed on vc (as annotated; receiver = x22 = vc)
+    //   var other: NowPlayingViewController? = nil                // x24
+    //   if !reversed {                                            // 0x1ce1bbefc tbnz
+    //       if let fromVC = ctx.viewControllerForKey(<global key @0x1e0160a20 deref>) {      // 0x1ce1bbf10 (key: from/to UNCONFIRMED)
+    //           if let npvc = fromVC as? NowPlayingViewController<generic metadata 0x1cdeee0bc(0)> {   // 0x1ce1bbf28..0x1ce1bbf38
+    //               if isMiniPlayerInstalled(npvc) /* 0x1ce1ba620 */ {                        // 0x1ce1bbf40
+    //                   other = npvc
+    //                   UIView.performWithoutAnimation { closure 0x1ce1c26ec(view, npvc) }   // 0x1ce1bbf50..0x1ce1bc02c, file line 0x414 col 0x38
+    //               } else {
+    //                   npvc.view?._setViewDelegateContentOverlayInsetsAreClean(false)        // 0x1ce1bc080..0x1ce1bc09c (private)
+    //               }
+    //           }
+    //       }
+    //   }
+    //   if !ctx.isInteractive {                                   // 0x1ce1bc0bc msgSend isInteractive, tbnz skips
+    //       <helper 0x1ce1ba13c>(!reversed)                       // 0x1ce1bc0c4 (eor w19,#1) -- UNREAD
+    //   }
+    //   UIView.performWithoutAnimation { closure 0x1ce1c2658(view) }               // 0x1ce1bc0cc..0x1ce1bc1a0, file line 0x438 col 0x30
+    //   UIView.performWithoutAnimation { closure 0x1ce1c26a0(reversed, ctx, view) } // 0x1ce1bc1d8..0x1ce1bc2a4, file line 0x43f col 0x30
+    //   (all three blocks go through thunk 0x1ce1b3b44 / 0x1ce1c3310; the rest is retain/release cleanup, ret 0x1ce1bc33c)
+    //   NO property is set directly in this block body: all view mutation is inside the 3 closures + helper 0x1ce1ba13c (below: UNREAD).
+    // CORRECTION: the object at vc.<slot +0xcc8> (call it `host`) is NOT a UIView: closures treat it as a UIViewController-like object
+    //   with ivars at GOT 0x1e790e898 (child VC A), 0x1e790e888 (B), 0x1e790e880, 0x1e790e8a0; read below.
+    // closure 0x1ce1c26ec = wrapper: loads (host, npvc) from its box (+0x10,+0x18), tail-calls 0x1ce1b57ec(self: host, arg: npvc):
+    //   0x1ce1b57ec READ (ivar offsets are GOT-indirect, unresolved; A=[0x1e790e898] B=[0x1e790e888] C=[0x1e790e880] D=[0x1e790e8a0]):
+    //     guard let a = host.A else { trap 0x1ce1b5a88 }
+    //     if a.parentViewController != nil { a.willMove(toParent: nil); a.removeFromParent() }          // 0x1ce1b5824..0x1ce1b5858
+    //     if let b = host.B {                                                                             // 0x1ce1b5874
+    //         let src = (npvc == (cast-class-metadata 0x1cdeee0bc(0) value) /* NSObject == */ ) ? host.C : host.B   // 0x1ce1b5894..0x1ce1b58b8, branch semantics UNCONFIRMED
+    //         call src's protocol-witness method [vtable/witness +0x78](false) ; then swap: tmp = ret.<slot e30>; ret.<slot e30> = nil;
+    //         call [+0xa0](tmp)                                                                            // 0x1ce1b58cc..0x1ce1b5950
+    //     }
+    //     helper 0x1ce1bdf84(host.D)  (twice, 0x1ce1b5900 and 0x1ce1b597c)
+    //     old = npvc.<slot e30>; npvc.<slot e30> = a.view; call npvc.[witness +0xa0](old)                  // 0x1ce1b599c..0x1ce1b59e0
+    //     if host.B === npvc { host.A.addChild(npvc); host.A.didMove(toParent: npvc) }                     // 0x1ce1b59ec..0x1ce1b5a30
+    //     npvc.[witness +0x78](true)                                                                       // 0x1ce1b5a58..0x1ce1b5a68
+    //   NOT ported as code: ivars + witness calls unresolved (needs NowPlayingViewController field layout).
+    // closure 0x1ce1c2658 (block 2) = tail call 0x1ce1bc350(host) READ (host = the NowPlayingViewController-like object, ivar names unresolved):
+    //     guard let x = host.<ivar [0x1e790e880]> else { trap }                      // 0x1ce1bc358..0x1ce1bc35c
+    //     let m = x.<slot [0x1e6368d88]>   (a weak/strong object; same +0xd88 slot noted at line ~112 'miniPlayerContainer/presentationViewModel')  // 0x1ce1bc378..0x1ce1bc384
+    //     <helper 0x1ce1baa98>(self: m, isMiniPlayerInstalled(host) /*0x1ce1ba620*/ & 1)   // 0x1ce1bc38c..0x1ce1bc398 -- helper UNREAD
+    //     return m (released)
+    // closure 0x1ce1c26a0 (block 3) = tail call 0x1ce1bc3c4(reversed: Bool, ctx, view) READ (3rd arg x2 is `view`/host object, ivars via GOT):
+    //     if reversed {                                                              // 0x1ce1bc41c tbz w0
+    //         if let d = view.<weak slot [0x1e790e788]> (swift_unknownObjectWeakLoadStrong) {      // 0x1ce1bc42c..0x1ce1bc438
+    //             d.<protocol witness at witnessTable+8>(Bool(true) /*[sp+0x10]=1*/, Bool(false) /*[sp+8]=0*/, 1 /*w2*/, Self: getObjectType(d))   // 0x1ce1bc44c..0x1ce1bc478, PAC disc 0x1827 (method identity UNRESOLVED)
+    //         }
+    //         let vm = view.nowPlayingController /*[0x1e790e a90] ivar*/ .<witness +0x28 of (x50,x58)>   // 0x1ce1bc48c..0x1ce1bc4a4
+    //         let presentation = vm.presentation (+0x28 of the result)                                 // 0x1ce1bc4ac
+    //         if presentation.<byte +0x10> == 4 { <0x1ce18f6c8>(4) on it; fall to 0x1ce1bc594 }       // 0x1ce1bc4b8..0x1ce1bc4cc (UNREAD callee)
+    //         else {                                                                                    // 0x1ce1bc4f4
+    //             // Observation registrar withMutation(of: presentation, keyPath: <keypath 0x1ce217c80>) { <closure 0x1ce1c2734> }  // 0x1ce1bc4fc..0x1ce1bc588
+    //             // sets presentation.<byte +0x10 .. (value 4 from [sp+0x28]=4)> = 4 : a PlayerStyle-like enum case 4 (what mutation does, closure 0x1ce1c2734 UNREAD)
+    //         }
+    //         if isMiniPlayerInstalled(view) /*0x1ce1ba620*/ {                                          // 0x1ce1bc594..0x1ce1bc59c
+    //             let p = _UIPresentationControllerDefaultVisualStyleProvider.sharedInstance().defaultSheetMetrics()
+    //                         .transitionSpringParametersHighSpeed(false)                               // 0x1ce1bc5a4..0x1ce1bc5d8 (same as 0x1ce1b9f0c)
+    //             let a = Animation.spring(response: p._response * <double @0x1ce1eb5c8> /*0.8 per earlier note*/, dampingFraction: p._dampingRatio, blendDuration: 0)   // 0x1ce1bc5f0..0x1ce1bc61c
+    //             withAnimation(a) { closure 0x1ce1c2714(view) }  // via 0x1ce1b35e4, 0x1ce1bc644 (body UNREAD)
+    //         }
+    //     } else {                                                                   // 0x1ce1bc4dc
+    //         if !ctx.isInteractive { <0x1ce1b9f0c>(view) }  // 0x1ce1bc4e0..0x1ce1bc4ec: the presentSheet-style spring animation already noted above
+    //     }
+    //   closure 0x1ce1c2734(presentation, byte) = 0x1ce18f984(presentation, byte): the withMutation body of the keypath-0x1ce217c80 property
+    //     (the byte at presentation+0x10, the `style` compared with 4 at 0x1ce1bc4b8; so `presentation.<style at +0x10> = 4` in the else branch). Setter body UNREAD.
+    //   closure 0x1ce1c2714(host) = 0x1ce1bc668(host, 0) READ: presentation = host.nowPlayingController.<witness +0x28>.presentation (+0x20);
+    //     presentation.playerStyle = <byte 0>   // setter 0x1cdf35360 (same setter that 0x1ce1b9f0c calls with byte 1 = .fullScreen), 0x1ce1bc6f0..0x1ce1bc6f8
+    //     => inside withAnimation(spring) the sheet animation sets playerStyle back to 0 (non-fullScreen).
+    //   So the visible motion of NP open/close is NOT direct view property sets here: it is SwiftUI state (presentation.playerStyle / style) driven by withAnimation(spring(0.8*response, damping)).
+    // helper 0x1ce1ba13c(show: Bool) on host (self = x20 = host) READ up to 0x1ce1ba2d0, tails UNREAD:
+    //     guard let o = host.<ivar [0x1e790e8a0]> else { return }                                  // 0x1ce1ba160
+    //     if isMiniPlayerInstalled(host) /*0x1ce1ba620*/ {                                         // 0x1ce1ba174
+    //         <0x1cdee76c8>(show)                                                                  // 0x1ce1ba180 UNREAD
+    //         if show { <0x1ce18b308>(o) } else { UNREAD 0x1ce1ba2d4 }                           // 0x1ce1ba184..0x1ce1ba18c
+    //     } else if show {                                                                         // 0x1ce1ba198 (else branch 0x1ce1ba2e0 UNREAD)
+    //         UIView.performWithoutAnimation { closure 0x1ce1c275c(o) }                            // 0x1ce1ba1a4..0x1ce1ba27c, file line 0x30a col 0x34, body UNREAD
+    //     }
+    //   tails READ: `show == false` in the installed case -> <0x1ce18b42c>(o) (0x1ce1ba2d8); not-installed && !show -> nothing; closure 0x1ce1c275c(o) = <0x1ce18b308>(o) (same fn as the installed&&show branch).
+    //   So: show ? 0x1ce18b308(o) : 0x1ce18b42c(o) (installed); o = host.<ivar 0x1e790e8a0> (likely the miniPlayer/backdrop-like view; callee bodies UNREAD).
+    // UNREAD 0x1ce1c2658 (superseded above), 0x1cdee76c8, 0x1ce18b308, 0x1ce18b42c, 0x1ce1baa98, 0x1ce18f984, 0x1ce1ba75c, 0x1ce18f6c8, 0x1ce1c26a0, 0x1ce1ba13c, global key @0x1e0160a20, completion blocks, remaining methods.
 }
 
 extension MCUI {
