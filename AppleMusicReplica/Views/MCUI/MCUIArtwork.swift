@@ -359,7 +359,21 @@ extension MCUI {
 //                        style: cornerStyle.style)
 //           .stroke(shapeStyle, style: StrokeStyle(lineWidth: lineWidth))   // cap .butt, join .miter, miterLimit 10, dash [] (0x1ce0a8e08..0x1ce0a8e18)
 //   }
-// ArtworkMacHoverEffect (descriptor 0x1ce243b44): body 0x1ce0abae4 UNREAD (Body has NowPlayingExpansionGlyph overlay; name says Mac)
+// ArtworkMacHoverEffect (descriptor 0x1ce243b44): @Environment(MiniPlayerAppearance) artworkAppearance,
+//   @Environment(Presentation) presentation
+//   body(content:) (0x1ce0abae4): no platform check in the body.
+//   content.animation(.interpolatingSpring(mass: 1, stiffness: 350, damping: 40)) { c in   // static, once 0x1cdfb492c
+//       c.overlay(alignment: .center) {                                         // 0x1ce0ab75c
+//           if artworkAppearance.showsExpansionIndicator                         // +0x12 (0x1ce0ab934)
+//               && presentation.playerStyle == .mini                             // +0x12 == 0 (0x1ce0ab9c8)
+//               && presentation.isEnabled {                                      // +0x20 (0x1ce0aba0c)
+//               Color.black.opacity(0.25)                                        // 0x1ce0aba24
+//               NowPlayingExpansionGlyph()                                       // @Environment(Presentation) (0x1ce0aba44); body UNREAD
+//                   .font(.title2.weight(.medium))                               // 0x1ce0aba50..60
+//                   .foregroundStyle(.white)                                     // 0x1ce0aba7c
+//           }
+//       }
+//   }
 // StrokeStyle: ShapeStyle (descriptor 0x1ce243b60): isArtworkFloating: Bool, playerStyle: PlayerStyle
 //   resolve(in environment:) -> AnyShapeStyle  (0x1ce0ac660 -> 0x1ce0ac3ac):
 //     if isArtworkFloating {                                                  // byte +0 (0x1ce0ac4c4)
