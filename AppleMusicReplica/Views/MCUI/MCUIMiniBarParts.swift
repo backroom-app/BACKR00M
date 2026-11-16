@@ -294,3 +294,158 @@ func marqueeConfigurationEqual_1ce14d11c(_ x0: UnsafeRawPointer, _ x1: UnsafeRaw
     return true
 }
 #endif // wave 3
+
+// ===== Wave 4 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated: never compiled until finished and checked.
+#if MCUI_UNREAD
+// ---- g-marquee: Marquee helpers: 0x1ce14e768/0x1ce1ddd48 = generic metadata accessors; 0x1ce14e750 -> 0x1ce150f0c -> braa 0x1ce1420c0 (contents closure)
+// Literal port of 4 arm64e thunks from MediaCoreUI (Marquee.body ViewThatFits closure building).
+// Source: scratchpad/g-marquee.s. Pointer-auth (pacia/pacda/braa) has no Swift equivalent;
+// each signed pointer is kept as its raw value plus its discriminator, with the instruction noted.
+// Nothing here is compiled or run. Symbol names are not assigned where the target is unread.
+
+// === 0x1ce14e750 (closure building the TupleContent; tail-jumps to 0x1ce150f0c)
+func thunk_0x1ce14e750(x20: UnsafeRawPointer) -> UInt {
+    // 0x1ce14e750 adrp x16, #0x1ce142000 ; add x16, x16, #0xc0  -> x16 = 0x1ce1420c0
+    var x16: UInt = 0x1ce1420c0
+    // 0x1ce14e758 mov x17, #0xa497
+    let x17: UInt = 0xa497
+    // 0x1ce14e75c pacia x16, x17   (sign with IA key, discriminator 0xa497; not expressible in Swift)
+    // 0x1ce14e760 mov x0, x16      (returns the signed pointer in x0)
+    let x0 = x16
+    // 0x1ce14e764 b 0x1ce150f0c    (tail jump; followed below in thunk_0x1ce150f0c)
+    return thunk_0x1ce150f0c(x0: x0, x20: x20)
+}
+
+// === 0x1ce150f0c (tail target of 0x1ce14e750; followed)
+// UNREAD 0x1ce1420c0 : the braa target (the signed pointer passed in x0) is the next hop; not followed
+func thunk_0x1ce150f0c(x0: UInt, x20: UnsafeRawPointer) -> UInt {
+    // 0x1ce150f0c mov x5, x0
+    let x5 = x0
+    // 0x1ce150f10 ldp x3, x4, [x20, #0x10]
+    // 0x1ce150f14 ldp x0, x1, [x20, #0x20]
+    // 0x1ce150f18 ldr x2, [x20, #0x30]
+    // (context loads from x20 are unread: the layout of x20 is not known)
+    // 0x1ce150f1c mov x16, #0xa497
+    let x16: UInt = 0xa497
+    // 0x1ce150f20 braa x5, x16     (authenticated indirect call to x5 with modifier 0xa497)
+    // UNREAD 0x1ce150f24 : block at 0x1ce150f24 (ldp x1,x2,[x20,#0x10]; ldr x0,[x20,#0x20]; b 0x1ce143284)
+    //   is not reached by braa; it is a separate path, not ported here.
+    _ = (x5, x16)
+    return 0 // placeholder: the braa result is not a value this block defines
+}
+
+// === 0x1ce14e768 (adrp+pacda, then tail jump to _swift_getGenericMetadata at 0x1d013fd70)
+func thunk_0x1ce14e768(x0: UInt, x1: UInt) -> (x0: UInt, x1: UInt, x2: UInt) {
+    // 0x1ce14e768 adrp x16, #0x1ce249000 ; add x16, x16, #0x314 -> x16 = 0x1ce249314
+    var x16: UInt = 0x1ce249314
+    // 0x1ce14e770 mov x17, #0xae86
+    let x17: UInt = 0xae86
+    // 0x1ce14e774 pacda x16, x17   (sign with DA key, discriminator 0xae86)
+    // 0x1ce14e778 mov x2, x16      (x2 = signed metadata pattern at 0x1ce249314)
+    let x2 = x16
+    // 0x1ce14e77c b _swift_getGenericMetadata (0x1d013fd70)
+    // x0 and x1 are passed through untouched. The pattern at 0x1ce249314 is UNREAD.
+    // Runtime ABI for the callee (public Swift runtime signature): (request in x0, arguments in x1, descriptor in x2).
+    return (x0, x1, x2)
+}
+
+// === 0x1ce14e780 (adrp+pacda, then tail jump to 0x1cdeb0b24)
+// UNREAD 0x1cdeb0b24 : tail-jump target; not followed (only one target was requested)
+func thunk_0x1ce14e780() -> UInt {
+    // 0x1ce14e780 adrp x16, #0x1ce249000 ; add x16, x16, #0x2ac -> x16 = 0x1ce2492ac
+    var x16: UInt = 0x1ce2492ac
+    // 0x1ce14e788 mov x17, #0xae86
+    let x17: UInt = 0xae86
+    // 0x1ce14e78c pacda x16, x17   (DA key, discriminator 0xae86)
+    // 0x1ce14e790 mov x4, x16      (x4 = signed pointer to 0x1ce2492ac)
+    let x4 = x16
+    // 0x1ce14e794 b 0x1cdeb0b24    (tail jump; target UNREAD)
+    return x4
+}
+
+// === 0x1ce1ddd48 (adrp+pacda, then tail jump to _swift_getGenericMetadata at 0x1d013fd70)
+// 0x1ce1ddd60 pacibsp belongs to the next function, not this one.
+func thunk_0x1ce1ddd48(x0: UInt, x1: UInt) -> (x0: UInt, x1: UInt, x2: UInt) {
+    // 0x1ce1ddd48 adrp x16, #0x1ce24d000 ; add x16, x16, #0x6f4 -> x16 = 0x1ce24d6f4
+    var x16: UInt = 0x1ce24d6f4
+    // 0x1ce1ddd50 mov x17, #0xae86
+    let x17: UInt = 0xae86
+    // 0x1ce1ddd54 pacda x16, x17   (DA key, discriminator 0xae86)
+    // 0x1ce1ddd58 mov x2, x16      (x2 = signed metadata pattern at 0x1ce24d6f4)
+    let x2 = x16
+    // 0x1ce1ddd5c b _swift_getGenericMetadata (0x1d013fd70)
+    // x0 and x1 pass through. The pattern at 0x1ce24d6f4 is UNREAD.
+    return (x0, x1, x2)
+}
+// ---- 1cdff6670: ApplyAccessibilitySortPriority.body: priority 1.0 if an entry named "Center", else 0
+// Literal-control-flow port of 0x1cdff6670 (MediaCoreUI TrailingView.ApplyAccessibilitySortPriority.body(content:)).
+// Source: scratchpad/d-1cdff6670.s (179 lines). 0x1cdff6930 is `b 0x1cdff6670`, not a separate body.
+// NOT compiled. Not built. Internal SwiftUI/MediaCoreUI types are shown by their symbol names only.
+import SwiftUI
+
+extension TrailingView.ApplyAccessibilitySortPriority {
+
+    // 0x1cdff6670 prologue: saves x19-x28, d8-d9; x21 = content (x0), x27 = Self metadata (x1), x22 = sret (x8)
+    func body(content: _ViewModifier_Content<Self>) -> some View {
+
+        // 0x1cdff66a0-0x1cdff66a8: x22 = sret, x0 = 0 -> EnvironmentValues metadata accessor -> x23
+        let envMetadata = EnvironmentValues.self
+
+        // 0x1cdff66ac-0x1cdff6718: value witness size (VWT +0x40) of EnvironmentValues -> stack temp at x25
+        //   0x1cdff6704 blraa through global " ©S" (x17 = 0x1e8d38a30): UNREAD, target not named.
+        // 0x1cdff6720-0x1cdff6744: self field at metadata+0x24 (ldrsw) -> x20; witness fn at [x20] (x19) called
+        //   with x0 = temp, discriminator 0xd983.
+        //   0x1cdee07b4 (unnamed) is called with x8 = temp before that: UNREAD, unnamed.
+        var envTemp = /* UNREAD 0x1cdee07b4 + witness 0xd983: fills a stack temp of EnvironmentValues */ ()
+
+        // 0x1cdff6748-0x1cdff6768: witness at (x24 + 8), disc 0x4f8, called with x0 = temp, x1 = envMetadata
+        //   -> result in stack slot x29-0x68 -> x23 (bridge object).
+        // 0x1ce11a738 (unnamed) on that bridge object -> array x20. Then swift_bridgeObjectRelease(x23).
+        let items: [TrailingEntry] = /* UNREAD 0x1ce11a738: converts the witness result to an array */ []
+        // TrailingEntry = element of stride 24: String at +0x00 (x25,x26), Int16 at +0x10 (w24, signed).
+        // Field names UNREAD: only layout and use are known from the loop.
+
+        // 0x1cdff677c: d8 = 0.0 (movi v8.2d, #0)
+        var priority: Double = 0.0
+
+        // 0x1cdff6778-0x1cdff6780: count = [array+0x10]; cbz -> skip loop (0x1cdff6898)
+        // 0x1cdff6788-0x1cdff6798: x19 = index 0; x23 = "Center" small string (bytes 43 65 6E 74 65 72);
+        //   x22 = 0xE600000000000000 (small-string discriminator for count 6)
+        for entry in items {
+            // 0x1cdff67f8-0x1cdff6800: w24 = entry.flag
+            // 0x1cdff67fc tbnz w24,#31 -> 0x1cdff67a4: negative flag -> copy/destroy and continue (0x1cdff67d4)
+            if entry.flag < 0 {
+                continue
+            }
+
+            // 0x1cdff6800-0x1cdff6808: fast raw-bits compare of entry.name with "Center" (x25==x23 && x26==x22)
+            if entry.name == "Center" {
+                // 0x1cdff6860 -> 0x1cdff6890: fmov d8, #1.0; loop exit (0x1cdff6894)
+                priority = 1.0
+                break
+            }
+
+            // 0x1cdff680c-0x1cdff6824: _stringCompareWithSmolCheck(name, "Center", expecting: w4 = 0)
+            //   -> w27 result. Enum-case mapping for raw 0 is UNREAD (not confirmed as .equal).
+            // 0x1cdff6858: tbz w27,#0 -> continue loop; otherwise 0x1cdff6890 (priority = 1.0, exit)
+            if _stringCompareWithSmolCheck(entry.name, "Center", expecting: /* UNREAD raw 0 */ 0) {
+                priority = 1.0
+                break
+            }
+        }
+
+        // 0x1cdff689c: swift_bridgeObjectRelease(x20) (the array)
+        // 0x1cdff68a0-0x1cdff68b8: _ViewModifier_Content<Self> conformance table lookups (swift_getWitnessTable)
+        //   and metadata accessor 0x1d0149f00 for _ViewModifier_Content<Self>; View witness table via page 0x1e0108000+0xe30.
+        // 0x1cdff6900-0x1cdff6904: x0 = content, x8 = x22 (sret), d0 = priority (v0 <- d8)
+        // 0x1cdff6904: bl accessibilitySortPriority(_:) with the two witness tables.
+        return content.accessibilitySortPriority(priority)
+    }
+}
+
+// UNREAD: TrailingEntry is an inferred name for the 24-byte element (String + Int16). Its real type is not named here.
+// UNREAD: the meaning of the Int16 flag (negative = skipped) is not established by this function alone.
+// Unnamed bl targets, address only: 0x1cdee07b4, 0x1ce11a738, 0x1cdeee444 (outlined copy of element),
+//   0x1cdeef228 (outlined destroy of element/constant). Named: _stringCompareWithSmolCheck (0x1d013ed40),
+//   accessibilitySortPriority (0x1d0178180), swift_bridgeObjectRelease (0x1d013fab0), swift_getWitnessTable (0x1d013fe10).
+#endif // wave 4
