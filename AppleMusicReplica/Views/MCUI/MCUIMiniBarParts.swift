@@ -512,3 +512,104 @@ extension TrailingView.ApplyAccessibilitySortPriority {
 // 0x1ce142abc-0x1ce142ae8  UNREAD witness calls (two more, same pattern).
 // 0x1ce142aec-0x1ce142b0c  epilogue.
 #endif // wave 5
+
+// ===== Wave 6 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
+#if MCUI_UNREAD
+// ---- g-w6small: 0x1cded7c40 = bridgeObjectRelease tail; 0x1cdec023c TRUNCATED dump (redo); 0x1ce150ed0 logs "Marquee did appear as RegularContent" via 0x1ce14305c
+// Literal port of g-w6small.s. Not built or compiled. Anything not in the file is marked UNREAD.
+
+// 0x1cded7c40
+// mov x0, x1
+// b _swift_bridgeObjectRelease
+@_silgen_name("swift_bridgeObjectRelease")
+func swift_bridgeObjectRelease(_ object: UnsafeMutableRawPointer?)
+
+func fn_1cded7c40(x1: UnsafeMutableRawPointer?) {
+    swift_bridgeObjectRelease(x1)  // x0 = x1, tail call: releases the bridge object, result discarded
+}
+// UNREAD 0x1cded7c48 listed after the b in the file, but not reached from the entry 0x1cded7c40; not ported as part of it
+
+// 0x1cdec023c
+// cbz x1, #0x1cdec03a0
+// pacibsp
+func fn_1cdec023c(x1: UInt) {
+    // UNREAD 0x1cdec03a0 branch target when x1 == 0; not in file
+    // pacibsp: sign LR (prologue); no Swift equivalent
+    // UNREAD 0x1cdec0244 onward: rest of body not in file, so the 0x41-byte value is not confirmed
+}
+
+// 0x1ce150ed0
+// pacibsp; stp x29, x30, [sp, #-0x10]!; mov x29, sp   (prologue, no Swift equivalent)
+// ldp x0, x1, [x20, #0x10]
+// adrp x2, 0x1ce277000; add x2, x2, #0x430   -> cstring at 0x1ce277430:
+//   "[Context: %{public}s] Marquee did appear as RegularContent"
+// bl 0x1ce14305c
+// ldp x29, x30, [sp], #0x10; retab   (epilogue, no Swift equivalent)
+func fn_1ce150ed0(x20: UnsafeRawPointer) {
+    let x0 = x20.load(fromByteOffset: 0x10, as: UInt.self)
+    let x1 = x20.load(fromByteOffset: 0x18, as: UInt.self)
+    let x2 = UnsafeRawPointer(bitPattern: 0x1ce277430)  // format string address, not dereferenced here
+    _ = (x0, x1, x2)
+    // UNREAD 0x1ce14305c callee not in file; x0, x1 (String pair from x20+0x10) and x2 (format) are passed to it; its purpose is not established
+}
+// ---- 1cdec7280: Marquee contents helper: 33-byte record (KeyPath 0x1ce210288 + zeros) after a vtable call
+// Literal port of 0x1cdec7280 (MediaCoreUI, arm64e). Not compiled.
+// Registers modeled as UInt / raw pointers. Unresolved callees are passed in as closures or marked UNREAD.
+
+typealias Reg = UInt
+
+// 0x1cdec7280-0x1cdec7298: pacibsp, sub sp,#0x60, save x19-x24/x29/x30, add x29. No Swift equivalent.
+
+// 0x1cdec729c-0x1cdec72ac: argument shuffle
+//   x19 = x4, x20 = x3, x21 = x2, x22 = x1, x1 = x0, x23 = x8 (indirect out pointer)
+//   x8 = x2
+func port_1cdec7280(
+    x0: Reg, x1: Reg, x2: UnsafeMutableRawPointer, x3: Reg, x4: Reg,
+    x8: UnsafeMutableRawPointer,
+    // UNREAD 0x1cdec72b8-0x1cdec72d4: ldr x16,[x2-8]!; autda (key 0x2e3f<<48, disc = x2-8); ldr x8,[x16,#0x20]!;
+    // blraa x8,x16 (disc 0x48d8<<48). Virtual dispatch through a vtable slot on x2. Callee not resolved.
+    // Caller supplies it: receives out=x8 (x0 in callee) and x0 (x1 in callee), self=x2.
+    vcall: (UnsafeMutableRawPointer, Reg) -> Void,
+    // UNREAD 0x1ce14e768: called with x0=0, x1=&[x22,x21,x20,x19] (4 words). Not in the .s file.
+    // Must return a pointer whose Int32 at +0x34 is read below.
+    runtimeCall: (Reg, UnsafePointer<Reg>) -> UnsafeRawPointer,
+    // UNREAD 0x1d013fd80 (swift_getKeyPath): pattern = adrp 0x1ce210000 + 0x288. The second argument (x1)
+    // is never set in this function after the bl to 0x1ce14e768, so it is undefined per the arm64 ABI.
+    getKeyPath: (UnsafeRawPointer) -> UnsafeRawPointer
+) {
+    // 0x1cdec72b4-0x1cdec72c8 and 0x1cdec72d8-0x1cdec72e0: the four saved args go to the stack array
+    //   [0]=x22(orig x1), [1]=x21(orig x2), [2]=x20(orig x3), [3]=x19(orig x4)
+    var args: [Reg] = [x1, Reg(bitPattern: x2), x3, x4]
+
+    // 0x1cdec72cc-0x1cdec72d4: out = x23 (x0 for the call), x1 for the call = orig x0
+    vcall(x8, x0)
+
+    // 0x1cdec72e4-0x1cdec72e8: x1 = sp (&args), x0 = 0, bl 0x1ce14e768
+    let meta = args.withUnsafeMutableBufferPointer { buf in
+        runtimeCall(0, UnsafePointer(buf.baseAddress!))
+    }
+
+    // 0x1cdec72ec-0x1cdec72f0: x8 = sign-extended Int32 at [meta+0x34]; x19 = x23 + x8
+    let off = Int(meta.load(fromByteOffset: 0x34, as: Int32.self))
+    let x19 = x8 + off
+
+    // 0x1cdec72f4-0x1cdec72fc: x0 = keypath pattern at 0x1ce210288; bl swift_getKeyPath
+    // UNREAD: x1 for swift_getKeyPath, see parameter note above.
+    let keyPath = getKeyPath(UnsafeRawPointer(bitPattern: 0x1ce210288)!)
+
+    // 0x1cdec7300: stp x0, xzr, [x19]   -> keyPath at +0, 0 at +8
+    x19.storeBytes(of: UInt(bitPattern: keyPath), toByteOffset: 0, as: UInt.self)
+    x19.storeBytes(of: UInt(0), toByteOffset: 8, as: UInt.self)
+    // 0x1cdec7304: stp xzr, xzr, [x19,#0x10]  -> 0 at +0x10, 0 at +0x18
+    x19.storeBytes(of: UInt(0), toByteOffset: 0x10, as: UInt.self)
+    x19.storeBytes(of: UInt(0), toByteOffset: 0x18, as: UInt.self)
+    // 0x1cdec7308: strb wzr, [x19,#0x20] -> 0 at +0x20
+    x19.storeBytes(of: UInt8(0), toByteOffset: 0x20, as: UInt8.self)
+
+    // 0x1cdec730c-0x1cdec7320: epilogue (restore x19-x24, x29/x30, retab). Returns nothing.
+}
+
+// Summary: writes the indirect out struct via a virtual call, then writes a 33-byte record
+// at out + Int32(meta+0x34): a KeyPath object at +0, zeros at +8..+0x18, and a zero flag byte at +0x20.
+// Still UNREAD: the vtable callee, the 0x1ce14e768 callee, and the swift_getKeyPath x1 argument.
+#endif // wave 6
