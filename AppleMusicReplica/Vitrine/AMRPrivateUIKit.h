@@ -56,6 +56,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// Swift SPI `UIView._background`: draws a material (e.g. `_UIViewGlass`) as the view's background.
 - (void)_setBackground:(nullable id)background;
 - (nullable id)_background;
+/// Called by MediaCoreUI ContentViewController.contentView didSet (0x1ce1bde30).
+- (void)_clearSafeAreaInsets;
 @end
 
 NS_ASSUME_NONNULL_END
