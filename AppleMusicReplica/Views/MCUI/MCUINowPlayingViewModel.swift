@@ -489,7 +489,7 @@ extension MCUI.NPVM {
     //   +0xc0 isLive = false ; +0xc1 isPlaying = false
     //   +0xc8 volumeControl = VolumeControl() 0x1ce13e9d4  [DONE]
     //   +0x48 artwork = Artwork() 0x1cdedffa4 [DONE]; +0x70 transportControls = TransportControls (class 0x1cded0234, inline init 0x1cdec894c..0x1cdec899c) [UNREAD]
-    //   +0x78 hostedContent = HostedContent(transportControls, windowProperties) 0x1cdffd62c [UNREAD]
+    //   +0x78 hostedContent = HostedContent(transportControls, windowProperties) 0x1cdffd62c [DONE, gated]
     //   +0x50 backgroundArtwork = BackgroundArtwork(artwork, hostedContent, windowProperties) 0x1cdf5ed04 [UNREAD]
     //   PublishedOnChange users still to port from their inits: MiniPlayerMetadata.
     // ===== TimeControl (0x1ce247ef0). Everything below needs AVTimeFormatter / AXDurationStringForDuration (Apple-internal) -> whole group in #if.
@@ -636,7 +636,87 @@ extension MCUI.NPVM {
         var miniPlayer = MiniPlayer()          // +0x20  0x1ce13ea2c
         // registrar: ObservationRegistrar.init 0x1ce13ea3c at runtime offset (global 0x1e7910898): the @Observable macro's own.
     }
-    // UNREAD next: TrackSections, AppIntents, HostedContent, BackgroundArtwork, top-level class.
+    /// 0x1ce23e858 class HostedContent, @Observable. init 0x1cdffd62c read whole (Haiku medium; layout checked by lead).
+    /// Gated: calls unread helpers (0x1ce14dc44, 0x1cdeeee24, 0x1cdeeeb38, 0x1cdffb04c) and Transition/NowPlayingHostedContentID types.
+    #if MCUI_UNREAD
+    @Observable final class HostedContent {
+        // Literal port of 0x1cdffd62c: NowPlayingViewModel.HostedContent.init(transportControls:windowProperties:)
+        // Stored offsets from disassembly: 0x10 contentAvailability, 0x18 (16B) defaultContent, 0x28 (16B) selectedContent,
+        // 0x38 (1B) selectedContentReason, 0x40 (16B) displayedContent, 0x50 displayedContentSubject, 0x58 (16B+16B) activeTransition (UNREAD),
+        // 0x78 transportControls, 0x80 windowProperties, registrar at self+[0x1e7910000+0xa08] (UNREAD offset value).
+        // Field names are from the prompt, not from the disassembly. Stores are literal, not interpreted.
+        init(transportControls: TransportControls, windowProperties: WindowProperties) {
+            // 0x1cdffd644-0x1cdffd654: prologue. x19 = self (entry x20), x23 = arg0 = transportControls, x21 = arg1 = windowProperties.
+
+            // 0x1cdffd658-0x1cdffd664: _contentAvailability at 0x10
+            // UNREAD 0x1ce14dc44 called with metatype cls:dyld_v1 at 0x1e0169000+0x448; result stored to 0x10. Helper not decoded.
+            _contentAvailability = UNREAD_0x1ce14dc44(/* metatype @0x1e0169000+0x448 */)
+
+            // 0x1cdffd668-0x1cdffd67c: zero-initialised stores
+            // 0x18 16B zero: _defaultContent = nil (may be overwritten in block B, 0x1cdffd92c)
+            // 0x28 16B zero: _selectedContent = nil (may be overwritten in block A, 0x1cdffd7e4)
+            // 0x38 1B zero: _selectedContentReason = .explicit
+            // 0x40 16B zero: _displayedContent = nil
+            _defaultContent = nil
+            _selectedContent = nil
+            _selectedContentReason = .explicit
+            _displayedContent = nil
+
+            // 0x1cdffd67c-0x1cdffd6a0: _displayedContentSubject at 0x50
+            // UNREAD 0x1cdeb0b54 metadata accessor (adrp 0x1e790d000+0xc0, arg 0x1ce1fa000+0xb28); returns metadata.
+            //   instance size = [meta+0x30] (w1), align mask = [meta+0x34] (h2).
+            // _swift_allocObject(meta, size, align) -> obj; PassthroughSubject init 0x1d0147540 on obj.
+            _displayedContentSubject = PassthroughSubject<(NowPlayingHostedContentID?, NowPlayingHostedContentID?), Never>()
+
+            // 0x1cdffd6a4-0x1cdffd6b4: _activeTransition storage at 0x58 (16B) and 0x68 (16B)
+            // 0x58 16B loaded from constant at 0x1ce1f4550 (UNREAD: contents not read; may be nil tag)
+            // 0x68 16B zero
+            _activeTransition = UNREAD_0x1ce1f4550 /* 16B constant; 0x68 zeroed; Optional<Transition> encoding not decoded */
+
+            // 0x1cdffd6b8-0x1cdffd6c4: _$observationRegistrar at self + [0x1e7910000+0xa08]
+            // Offset value not read (UNREAD). Init 0x1d0143960 writes in place via x8 = self+offset.
+            _$observationRegistrar = ObservationRegistrar()  // UNREAD offset @0x1e7910000+0xa08
+
+            // 0x1cdffd6c8: transportControls at 0x78, windowProperties at 0x80
+            self.transportControls = transportControls      // x23 = arg0
+            self.windowProperties = windowProperties        // x21 = arg1
+
+            // ---- Block A (0x1cdffd6cc-0x1cdffd7dc): candidate from standardUserDefaults, applied to 0x28 (_selectedContent) ----
+            // 0x1cdffd6cc-0x1cdffd6e4: x22 = NSUserDefaults class; retains.
+            // 0x1cdffd6e8-0x1cdffd704: x20 = [NSUserDefaults standardUserDefaults]; (x21, x23) = UNREAD 0x1cdeeee24(x20), an Optional
+            //   (x23 = bridge word, 0 means nil).
+            // 0x1cdffd708-0x1cdffd70c: candidate payload x20 = (x23 == 0) ? 0 : x21 (csel), bridge word = x23.
+            let candA: (payload: UInt64?, bridge: UInt64?) = UNREAD_0x1cdeeee24(standardUserDefaults)  // UNREAD 0x1cdeeee24 @0x1cdeeee24
+            // 0x1cdffd710-0x1cdffd730: old = [self+0x28] pair; x21 = UNREAD 0x1cdeeb38(old, candA) (Optional !=, bit0 = changed).
+            // 0x1cdffd744 tbz w21#0 -> 0x1cdffd7e0 (not changed):
+            //   0x1cdffd7e0-0x1cdffd7e4: _selectedContent = candA (direct store to 0x28)
+            // else (changed) 0x1cdffd748-0x1cdffd7dc: withMutation(of: keyPath 0x1ce1fa000+0xa30) { closure captures self, candA; closure body UNREAD }
+            //   UNREAD 0x1cdee44d4 (closure builder), 0x1cdeeb38 comparison, withMutation 0x1d0143920. Assumed: sets _selectedContent = candA.
+            _selectedContent = candA  // literal store, matches the 0x1cdffd7e4 path
+
+            // ---- Block B (0x1cdffd7f0-0x1cdffd934): key "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID" (57 chars, 0x39), applied to 0x18 ----
+            // 0x1cdffd7f0-0x1cdffd808: x23 = [NSUserDefaults standardUserDefaults]; key literal bridged to NSString.
+            // 0x1cdffd828-0x1cdffd838: x24 = [defaults stringForKey: key] (objc)
+            // 0x1cdffd840-0x1cdffd868: if x24 nil -> candB = nil; else candB = unconditionallyBridgeFromObjC(x24) (0x1cdeeee24 is NOT used here)
+            let candB: String? = UserDefaults.standard.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID")
+            // NAME MISMATCH: key says lastSelected, but this candidate is stored to 0x18, which the prompt lists as _defaultContent.
+            //   Block A (the 0x1cdeeee24 result) is stored to 0x28, which the prompt lists as _selectedContent. Port is literal, names are not checked.
+            // 0x1cdffd86c-0x1cdffd898: old = [self+0x18] pair; x23 = UNREAD 0x1cdeeeb38(old, candB) (Optional !=).
+            // 0x1cdffd898 tbz w23#0 -> 0x1cdffd92c (not changed): 0x1cdffd92c-0x1cdffd930: _defaultContent = candB (direct store to 0x18/0x20)
+            // else 0x1cdffd89c-0x1cdffd928: withMutation(of: keyPath 0x1ce1fa000+0xa08) { captures self, candB; closure body UNREAD }; then store.
+            //   Note: 0xa08 here is a keypath descriptor offset in 0x1ce1fa000, not the registrar ivar offset in 0x1e7910000.
+            _defaultContent = candB  // literal store
+
+            // ---- Tail (0x1cdffd938-0x1cdffd948): UNREAD call ----
+            // 0x1cdffd938: tmp: UInt8 = 4; 0x1cdffb04c(&tmp, self) (x20 = x19). UNREAD: callee not decoded.
+            //   Value 4 is not a valid ContentSelectionReason raw (explicit=0, layoutDependent=1); the field it targets is not confirmed.
+            UNREAD_0x1cdffb04c(/* &UInt8(4) */ 4, self)
+
+            // 0x1cdffd94c-0x1cdffd968: return self (x0 = x19), epilogue.
+        }
+    }
+    #endif
+    // UNREAD next: TrackSections, AppIntents, BackgroundArtwork, top-level class.
 }
 
 // ===== Top-level MediaCoreUI types needed by TimeControl (read: field records + rawValue getters 0x1ce073424 / 0x1ce1d8f28)
