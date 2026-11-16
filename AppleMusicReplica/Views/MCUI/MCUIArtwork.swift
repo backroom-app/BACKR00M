@@ -1,0 +1,132 @@
+// Literal port of Apple's MediaCoreUI (iOS 27.0.1, 24A446) Now Playing artwork views.
+// One Swift declaration = one Apple declaration; every line cites the address it was read from.
+// `UNREAD <addr>` = not read yet: left empty on purpose, never filled with a guess.
+// NOT IN THE BUILD TARGET YET: added to the pbxproj once ArtworkView and its children are complete.
+import SwiftUI
+
+enum MCUI {}
+
+// MARK: - Enums (field descriptors; case order = raw value)
+
+extension MCUI {
+    /// NowPlayingViewModel.PlayerStyle, descriptor 0x1ce238530.
+    enum PlayerStyle: Hashable { case mini, fullScreen }
+    /// PresentationStyle, descriptor 0x1ce238640.
+    enum PresentationStyle: Hashable { case sheet, morphWithArtworkTranslation }
+    /// DeviceMetrics.Layout (cases read from its field descriptor via PrimaryArtworkView.layout).
+    enum DeviceMetricsLayout: Hashable { case compact, compactLandscape, regular, regularExtended }
+    /// ArtworkGeometryID, descriptor 0x1ce23f748.
+    enum ArtworkGeometryID: Hashable { case primary, background, header, video }
+    /// NowPlayingArtwork.Placement, descriptor 0x1ce23f478.
+    enum ArtworkPlacement: Hashable { case `default`, background, header, metadata, miniPlayer }
+    /// ArtworkCornerStyle: UNREAD (cases not read yet).
+    enum ArtworkCornerStyle: Hashable {}
+}
+
+// MARK: - Observable models (field lists; initial values UNREAD)
+
+extension MCUI {
+    /// NowPlayingViewModel.Presentation (@Observable class). Offsets read at use sites.
+    @Observable final class Presentation {
+        var hasBeenPresented: Bool          // +0x10
+        var isMiniPlayerInstalled: Bool     // +0x11 (read 0x1ce010e74)
+        var playerStyle: PlayerStyle        // +0x12 (setter 0x1cdf35360, getter keypath 0x1ce1fc448)
+        // playerStyleSubject, isEnabled, overrideIcon, primaryActionHandler: UNREAD types
+        init(hasBeenPresented: Bool, isMiniPlayerInstalled: Bool, playerStyle: PlayerStyle) {
+            self.hasBeenPresented = hasBeenPresented
+            self.isMiniPlayerInstalled = isMiniPlayerInstalled
+            self.playerStyle = playerStyle
+        }
+    }
+
+    /// NowPlayingViewModel.Artwork.MiniPlayerAppearance (@Observable class).
+    @Observable final class MiniPlayerAppearance {
+        var isSubdued: Bool                 // +0x10
+        var isFloating: Bool                // +0x11
+        var showsExpansionIndicator: Bool   // +0x12
+        var isHidden: Bool                  // +0x13 (getter 0x1ce01551c)
+        init(isSubdued: Bool, isFloating: Bool, showsExpansionIndicator: Bool, isHidden: Bool) {
+            self.isSubdued = isSubdued
+            self.isFloating = isFloating
+            self.showsExpansionIndicator = showsExpansionIndicator
+            self.isHidden = isHidden
+        }
+    }
+}
+
+// MARK: - ArtworkView (descriptor 0x1ce23f5c0; body witness 0x1cdec2844 -> 0x1cdec1990)
+
+extension MCUI {
+    struct ArtworkView: View {
+        // Field order = Apple's.
+        // @Environment(\.activeArtworkPlacement) var activeArtworkPlacement: ArtworkPlacement  (ActiveArtworkPlacementKey)
+        // @Environment(\.artworkTreatment) var artworkTreatment: any NowPlayingArtworkTreatment  UNREAD key
+        // @Environment(\.currentItemID) var currentItemID: <UNREAD>?
+        // @Environment(\.layout) var layout: DeviceMetricsLayout?
+        // @Environment(\.namespace) var namespace: Namespace.ID
+        @Environment(Presentation.self) var presentation
+        @Environment(MiniPlayerAppearance.self) var miniPlayerAppearance
+        let isBackgroundArtworkSupported: Bool          // self+0xa9
+        let geometryID: ArtworkGeometryID
+        let namespace: Namespace.ID                     // stand-in for the env value above until its key is read
+
+        var body: some View {
+            Color.clear                                                         // 0x1cdec1e48
+                .background(alignment: .top) {                                  // 0x1cdec1ea4, closure 0x1ce00faf8
+                    // if isBackgroundArtworkSupported,                         // self+0xa9 == 1 (0x1ce00fb1c)
+                    //    let t = artworkTreatment as? NowPlayingBackgroundStaticArtworkTreatment {  // 0x1ce00fb68
+                    //     BackgroundArtwork(treatment: t)                       // init 0x1ce00fc10
+                    // }                                                         // else nil (0x1ce015f78)
+                    // UNREAD: BackgroundArtwork.body, artworkTreatment env key
+                }
+                // .modifier(ArtworkCornerModifier(isVideo: false))            // helper 0x1cdee9044, w0 = 0 (0x1cdec1ef0)
+                // UNREAD: ArtworkCornerModifier.body
+                .background(alignment: .top) {                                  // 0x1cdec1fc4, closure 0x1ce00fdec
+                    // if activeArtworkPlacement != .background {               // self+0/+8 env; raw 1 -> nil (0x1ce00feb0, 0x1ce0100c4)
+                    //     PrimaryArtworkView(                                  // init 0x1ce01023c
+                    //         artworkTreatment: artworkTreatment,              // self+0x10 (0x1ce00fec0)
+                    //         layout: layout ?? .compact,                      // self+0x70; nil(4) -> 0 (csel 0x1ce00fedc)
+                    //         playerStyle: presentation.playerStyle,           // 0x1cdee8f24 (0x1ce00ff00)
+                    //         presentationStyle: (layout == .compact || layout == .compactLandscape || layout == nil)
+                    //                            && presentation.isMiniPlayerInstalled   // mask 0x13 (0x1ce00ff38), +0x11 (0x1ce00ffac)
+                    //                            ? .morphWithArtworkTranslation : .sheet) // w3 = 1 / 0 (0x1ce00ffb8 / 0x1ce0100e0)
+                    //     .opacity(miniPlayerAppearance.isHidden && presentation.playerStyle == .mini ? 0 : 1)
+                    //                                                           // self+0xa0 env, +0x13 (0x1ce010178); 0x1ce010234
+                    // }
+                    // (Commented until activeArtworkPlacement / artworkTreatment / layout env keys are ported.)
+                }
+                .matchedGeometryEffect(id: geometryID, in: namespace,           // 0x1cdec2070
+                                       properties: .frame, anchor: .center,
+                                       isSource: false)                         // w3 = 0 (0x1cdec2060)
+                .ignoresSafeArea(.all, edges: .all)                             // 0x1cdec2108
+                .compositingGroup()                                             // 0x1cdec2160
+                .allowsHitTesting(presentation.playerStyle == .fullScreen)      // 0x1cdec218c..0x1cdec2194
+                // .id(currentItemID)                                           // 0x1cdec2268 (UNREAD: currentItemID env key)
+        }
+    }
+}
+
+// MARK: - BackgroundArtwork (descriptor 0x1ce23f6e8)
+// Fields: treatment: NowPlayingBackgroundStaticArtworkTreatment; @Environment(\.activeArtworkPlacement)
+// (ActiveArtworkPlacementKey); @Environment(\.activeHostedContentTransition) (ContentActiveTransitionKey);
+// @Environment(NowPlayingViewModel.BackgroundArtwork.self); @Environment(\.layout);
+// @EnvironmentObject lifecycle: NowPlayingViewModel.Lifecycle; @Environment(Presentation.self);
+// @Environment(WindowProperties.self)   (init 0x1ce00fc10)
+// body: UNREAD
+
+// MARK: - ArtworkCornerModifier (descriptor 0x1ce243c00)
+// Fields: isVideo: Bool; @Environment(\.activeArtworkPlacement); @Environment(\.layout);
+// @Environment(Artwork.DefaultArtwork.self); @Environment(Presentation.self);
+// @EnvironmentObject lifecycle; @State cornerStyle: ArtworkCornerStyle (initial via 0x1ce0a93e4)
+// (helper 0x1cdee9044)
+// body: UNREAD
+
+// MARK: - PrimaryArtworkView (descriptor 0x1ce23f68c; body witness 0x1ce014b50 -> 0x1ce013160)
+// init 0x1ce01023c stores, in order:
+//   artworkTreatment: any NowPlayingArtworkTreatment   (+0x00, existential copy 0x1cdece5d8)
+//   layout: DeviceMetricsLayout                        (+0x28)
+//   playerStyle: PlayerStyle                           (+0x29)
+//   presentationStyle: PresentationStyle               (+0x2a)
+//   @RootController<T> var controller                  (+0x30/+0x38, built by 0x1cdebdf88 -> Environment(Observable) init)
+//   @Environment(HostedContent.self) var hostedContent (+0x40/+0x48)
+// body: UNREAD (partly read: .opacity 0x1ce013824; .modifier(MiniPlayerArtworkOpacityAnimation) 0x1ce013954)
