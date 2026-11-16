@@ -94,8 +94,8 @@ Paths are under /Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/. "NP" = 
 | Launch hook: AMR_NPCAPTURE env plays an album and captures NP | Set env var "<album substring>" | ContentView.swift:305-308 | yes | None; debug-only hook. |
 | Launch hook: AMR_AUTOALBUM / -AMR-autoalbum probe | Env var or launch argument | ContentView.swift:329-336 | yes | None; debug-only hook. |
 | Launch hook: -AMR-openplayer | Launch argument | ContentView.swift:355-362 | yes | None; debug-only hook. |
-| Launch hook: -vitrinePlay="terms" remote autoplay | Launch argument (not inside #if DEBUG at lines 72-82 or 136-150) | AppleMusicReplicaApp.swift:104-109 | yes | None; debug-only hook. |
-| Launch hook: -AMR-menu-lab shows SpeedPitchMenuContent lab | Launch argument | AppleMusicReplicaApp.swift:157; MenuLabView.swift:13 | yes | None; debug-only hook. |
+| Launch hook: -vitrinePlay="terms" remote autoplay | Launch argument (not inside #if DEBUG at lines 72-82 or 136-150) | BackroomApp.swift:104-109 | yes | None; debug-only hook. |
+| Launch hook: -AMR-menu-lab shows SpeedPitchMenuContent lab | Launch argument | BackroomApp.swift:157; MenuLabView.swift:13 | yes | None; debug-only hook. |
 | Backdrop gradient kill switch | UserDefaults key AMR-bdnogradient | Views/NativeBackdrop.swift:83 | yes | None; debug-only hook. |
 | Animated cover and SKIP logging | amrCoverLog calls | Views/AnimatedCover.swift:121; NP:1191, 1194, 1330, 1436 | yes | None; debug-only logging. |
 
@@ -432,7 +432,7 @@ Scope: `Views/ModulesView.swift`, `Backend/ModSettings.swift`, `BackendSettingsV
 | Edit a song's tags | Song row menu: Edit Song Tags (onEditSongTags) | MusicViews.swift:139-143 | no | Open a song's menu to edit its tags. |
 | Snapshot artwork (3-tap or long-press on art) | Triple-tap or long-press the album artwork | AlbumDetailView.swift:1127-1136 (gesture attached always; action is `#if DEBUG`) | yes | None (debug only). |
 | TEMP DEBUG "Stage problem eras" button | Settings > "TEMP DEBUG — delete me" section (NOT `#if DEBUG`-gated, so it ships) | MusicViews.swift:943-955; stageDebugEras at 3370 | yes | None (remove before release). |
-| Env and launch-arg test hooks | `AMR_FREEZEOPEN`, `AMR_NPCAPTURE`, `AMR_AUTOALBUM` (env or `-AMR-autoalbum`), `-AMR-openplayer`, `-AMR-cycle`, `-vitrineSelfTest=`, `-AMR-menu-lab`, `-AMR-stall`, `-AMR-crash`, `-AMR-capture`, `AMR_ZOOM_OPEN`, `AMR_BLEED_REFERENCE_FILL`, `AMR-bd*` defaults | ContentView.swift:298-400 (most `#if DEBUG`); AppleMusicReplicaApp.swift:87, 157, 173, 203; NativeMorphDriver.swift:156; BackdropEngine.swift:198; NativeBackdrop.swift:42-139; PopupTransition.swift:1044-1048 | yes | None (automation and debugging only). |
+| Env and launch-arg test hooks | `AMR_FREEZEOPEN`, `AMR_NPCAPTURE`, `AMR_AUTOALBUM` (env or `-AMR-autoalbum`), `-AMR-openplayer`, `-AMR-cycle`, `-vitrineSelfTest=`, `-AMR-menu-lab`, `-AMR-stall`, `-AMR-crash`, `-AMR-capture`, `AMR_ZOOM_OPEN`, `AMR_BLEED_REFERENCE_FILL`, `AMR-bd*` defaults | ContentView.swift:298-400 (most `#if DEBUG`); BackroomApp.swift:87, 157, 173, 203; NativeMorphDriver.swift:156; BackdropEngine.swift:198; NativeBackdrop.swift:42-139; PopupTransition.swift:1044-1048 | yes | None (automation and debugging only). |
 | `-dumpRows` list dump | Launch argument | PlaceholderViews.swift:1684-1694 (`#if DEBUG`) | yes | None (debug only). |
 
 Visible-but-confusing controls:

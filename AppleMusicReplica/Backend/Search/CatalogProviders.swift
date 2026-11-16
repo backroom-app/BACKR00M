@@ -393,14 +393,7 @@ enum AppleArtistPageFetch {
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 
     static func html(artistID: String) async -> String? {
-        var components = URLComponents(string: "https://music.apple.com/us/artist/x/\(artistID)")!
-        components.queryItems = [URLQueryItem(name: "uo", value: "4")]
-        guard let url = components.url else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 12
-        request.setValue(safariUA, forHTTPHeaderField: "User-Agent")
-        guard let (data, _) = try? await URLSession.shared.data(for: request),
-              let html = String(data: data, encoding: .utf8),
+        guard let html = await ModuleRegistry.shared.webPage("us/artist/x/\(artistID)?uo=4"),
               html.count > 50_000 else { return nil }
         return html
     }
@@ -409,10 +402,10 @@ enum AppleArtistPageFetch {
     /// caller falls back to iTunes-only data.
     static func fetch(artistID: String, artistName: String) async -> AppleArtistPage {
         async let html = html(artistID: artistID)
-        async let geniusBio = GeniusBio.fetch(artistName: artistName)
+        async let moduleBio = ModuleRegistry.shared.artistBio(artistName)
         var page = AppleArtistPage()
         guard let html = await html else {
-            page.bio = await geniusBio
+            page.bio = await moduleBio
             return page
         }
         if let range = html.range(of: "property=\"og:image\" content=\"") {
@@ -436,11 +429,11 @@ enum AppleArtistPageFetch {
         page.artistLogoHeight = logo.height
         let appleBio = parseBio(html)
         // ?? is an autoclosure — an async let can't be awaited inside it, so
-        // branch instead. Genius only blocks the page when Apple has no bio.
+        // branch instead. The module bio only blocks the page when Apple has no bio.
         if let appleBio {
             page.bio = appleBio
         } else {
-            page.bio = await geniusBio
+            page.bio = await moduleBio
         }
         page.genres = parseGenres(html)
         // The ⓘ facts ride on one amp-api call — Born/From only exist there,
@@ -789,250 +782,6 @@ enum AppleArtistPageFetch {
             out.removeSubrange(a...b)
         }
         return out
-    }
-}
-
-/// Best-effort artist bio from Genius's unofficial browser-UA endpoints (the
-/// same ones the lyrics-meaning study uses). No token. Nil on any miss.
-enum GeniusBio {
-    static let ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
-
-    static func fetch(artistName: String) async -> String? {
-        guard let id = await artistID(for: artistName) else { return nil }
-        guard let url = URL(string: "https://genius.com/api/artists/\(id)?text_format=plain") else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 10
-        request.setValue(ua, forHTTPHeaderField: "User-Agent")
-        guard let (data, _) = try? await URLSession.shared.data(for: request),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let response = json["response"] as? [String: Any],
-              let artist = response["artist"] as? [String: Any],
-              let desc = artist["description"] as? [String: Any],
-              let plain = desc["plain"] as? String, !plain.isEmpty else { return nil }
-        return plain
-    }
-
-    static func artistID(for name: String) async -> Int? {
-        var components = URLComponents(string: "https://genius.com/api/search/multi")!
-        components.queryItems = [URLQueryItem(name: "q", value: name),
-                                 URLQueryItem(name: "per_page", value: "5")]
-        guard let url = components.url else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 10
-        request.setValue(ua, forHTTPHeaderField: "User-Agent")
-        guard let (data, _) = try? await URLSession.shared.data(for: request),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let response = json["response"] as? [String: Any],
-              let sections = response["sections"] as? [[String: Any]] else { return nil }
-        let target = name.lowercased()
-        for section in sections {
-            guard let hits = section["hits"] as? [[String: Any]] else { continue }
-            for hit in hits {
-                guard let result = hit["result"] as? [String: Any] else { continue }
-                if let artist = result["primary_artist"] as? [String: Any],
-                   let artistName = artist["name"] as? String,
-                   let id = artist["id"] as? Int,
-                   artistName.lowercased() == target { return id }
-            }
-        }
-        // Fallback: first artist hit of any kind.
-        for section in sections {
-            guard let hits = section["hits"] as? [[String: Any]] else { continue }
-            for hit in hits {
-                guard let result = hit["result"] as? [String: Any],
-                      let artist = result["primary_artist"] as? [String: Any],
-                      let id = artist["id"] as? Int else { continue }
-                return id
-            }
-        }
-        return nil
-    }
-}
-
-// MARK: - Audius
-
-/// Audius is a real platform with a public, key-free API serving full-length
-/// streams of independent music. It will not have major-label catalog, but it
-/// is the one provider that plays a track start-to-finish without an account,
-/// which makes it the safety net when YouTube modules break.
-struct AudiusProvider: SearchProvider {
-    let id = SearchProviderID.audius
-
-    private static let appName = "AppleMusicReplica"
-    /// Verified live 2026-10: `api.audius.co` fronts every discovery node, so
-    /// there is no host-discovery round trip to get wrong.
-    private static let base = "https://api.audius.co/v1"
-
-    func search(_ query: String, limit: Int) async throws -> [MediaItem] {
-        var components = URLComponents(string: "\(Self.base)/tracks/search")!
-        components.queryItems = [
-            URLQueryItem(name: "query", value: query),
-            URLQueryItem(name: "limit", value: String(max(1, min(limit, 50)))),
-            URLQueryItem(name: "app_name", value: Self.appName),
-        ]
-        guard let url = components.url else { throw SearchError.malformed("query") }
-
-        let payload = try await SearchHTTP.jsonObject(url)
-        guard let root = payload as? [String: Any],
-              let tracks = root["data"] as? [[String: Any]] else {
-            throw SearchError.malformed("audius data")
-        }
-
-        return tracks.compactMap { entry in
-            guard let trackID = entry.string("id"),
-                  let title = entry.string("title"),
-                  let streamURL = URL(string: "\(Self.base)/tracks/\(trackID)/stream?app_name=\(Self.appName)") else {
-                return nil
-            }
-
-            let artwork = (entry["artwork"] as? [String: Any])
-                .flatMap { $0.string("1000x1000") ?? $0.string("480x480") }
-                .flatMap(URL.init(string:))
-            let artist = (entry["user"] as? [String: Any])?.string("name")
-
-            return MediaItem.catalog(
-                provider: id,
-                trackID: trackID,
-                title: title,
-                artist: MediaItem.artistOrUnknown(artist),
-                album: entry.string("album_name"),
-                duration: entry.double("duration"),
-                artworkURL: artwork,
-                streamURL: streamURL,
-                genre: entry.string("genre"),
-                year: entry.string("release_date").flatMap { Int($0.prefix(4)) }
-            )
-        }
-    }
-}
-
-// MARK: - Deezer
-
-/// Deezer's public API. No key, and — importantly — its catalog overlaps
-/// Apple's differently, so a track missing or mis-titled at one provider
-/// usually resolves at the other. Rows carry a public 30-second preview.
-struct DeezerProvider: SearchProvider {
-    let id = SearchProviderID.deezer
-
-    func search(_ query: String, limit: Int) async throws -> [MediaItem] {
-        var components = URLComponents(string: "https://api.deezer.com/search/track")!
-        components.queryItems = [
-            URLQueryItem(name: "q", value: query),
-            URLQueryItem(name: "limit", value: String(max(1, min(limit, 50)))),
-        ]
-        guard let url = components.url else { throw SearchError.malformed("query") }
-
-        let payload = try await SearchHTTP.jsonObject(url)
-        guard let root = payload as? [String: Any],
-              let tracks = root["data"] as? [[String: Any]] else {
-            throw SearchError.malformed("deezer data")
-        }
-
-        return tracks.compactMap { entry in
-            guard let trackID = entry.int("id"),
-                  let title = entry.string("title"),
-                  let preview = entry.string("preview"),
-                  let streamURL = URL(string: preview) else { return nil }
-
-            let album = entry["album"] as? [String: Any]
-            let artwork = (album?.string("cover_xl") ?? album?.string("cover_big"))
-                .flatMap(URL.init(string:))
-
-            var item = MediaItem.catalog(
-                provider: id,
-                trackID: String(trackID),
-                title: title,
-                artist: MediaItem.artistOrUnknown((entry["artist"] as? [String: Any])?.string("name")),
-                album: album?.string("title"),
-                duration: entry.double("duration"),
-                artworkURL: artwork,
-                streamURL: streamURL
-            )
-            // Deezer search entries carry the ISRC; the album-tracks
-            // listing does not (covered by the iTunes fallback resolver).
-            item.isrc = entry.string("isrc")
-            return item
-        }
-    }
-
-    func searchAlbums(_ query: String, limit: Int) async throws -> [OnlineAlbum] {
-        var components = URLComponents(string: "https://api.deezer.com/search/album")!
-        components.queryItems = [
-            URLQueryItem(name: "q", value: query),
-            URLQueryItem(name: "limit", value: String(max(1, min(limit, 25)))),
-        ]
-        guard let url = components.url else { throw SearchError.malformed("query") }
-
-        let payload = try await SearchHTTP.jsonObject(url)
-        guard let root = payload as? [String: Any],
-              let albums = root["data"] as? [[String: Any]] else {
-            throw SearchError.malformed("deezer albums")
-        }
-
-        return albums.compactMap { entry in
-            guard let albumID = entry.int("id"), let title = entry.string("title") else { return nil }
-            return OnlineAlbum(
-                provider: id,
-                albumID: String(albumID),
-                title: title,
-                artistName: MediaItem.artistOrUnknown((entry["artist"] as? [String: Any])?.string("name")),
-                artworkURL: (entry.string("cover_xl") ?? entry.string("cover_big"))
-                    .flatMap(URL.init(string:)),
-                trackCount: entry.int("nb_tracks"),
-                year: entry.string("release_date").flatMap { Int($0.prefix(4)) }
-            )
-        }
-    }
-
-    /// Two requests, deliberately: `/album/{id}` carries the release date and
-    /// genre the album header shows, while only `/album/{id}/tracks` reports
-    /// the disc and track numbers the row numbering needs. They run
-    /// concurrently, and only when an album is actually opened.
-    func albumTracks(_ album: OnlineAlbum) async throws -> [MediaItem] {
-        guard let detailURL = URL(string: "https://api.deezer.com/album/\(album.albumID)"),
-              let tracksURL = URL(string: "https://api.deezer.com/album/\(album.albumID)/tracks?limit=200") else {
-            throw SearchError.malformed("album id")
-        }
-
-        async let detailRequest = SearchHTTP.jsonObject(detailURL)
-        async let tracksRequest = SearchHTTP.jsonObject(tracksURL)
-        let detail = (try await detailRequest) as? [String: Any] ?? [:]
-        let listing = (try await tracksRequest) as? [String: Any] ?? [:]
-
-        guard let tracks = listing["data"] as? [[String: Any]] else {
-            throw SearchError.malformed("deezer album tracks")
-        }
-
-        let artwork = album.artworkURL
-            ?? (detail.string("cover_xl") ?? detail.string("cover_big")).flatMap(URL.init(string:))
-        let title = detail.string("title") ?? album.title
-        let artistName = (detail["artist"] as? [String: Any])?.string("name") ?? album.artistName
-        let genre = ((detail["genres"] as? [String: Any])?["data"] as? [[String: Any]])?
-            .first?.string("name")
-        let year = detail.string("release_date").flatMap { Int($0.prefix(4)) }
-
-        return tracks.compactMap { entry in
-            guard let trackID = entry.int("id"),
-                  let title_ = entry.string("title"),
-                  let preview = entry.string("preview"),
-                  let streamURL = URL(string: preview) else { return nil }
-
-            var item = MediaItem.catalog(
-                provider: id,
-                trackID: String(trackID),
-                title: title_,
-                artist: (entry["artist"] as? [String: Any])?.string("name") ?? artistName,
-                album: title,
-                duration: entry.double("duration"),
-                artworkURL: artwork,
-                streamURL: streamURL,
-                genre: genre,
-                year: year
-            )
-            item.discNumber = entry.int("disk_number")
-            item.trackNumber = entry.int("track_position")
-            return item
-        }
     }
 }
 
