@@ -75,8 +75,8 @@ Things to do outside the current focus. Tick them off as they land.
 ### Lyrics buttons
 - [ ] **Say what the lyrics reload button does.**
 - [ ] **A tip for each of the 4 lyrics buttons** (text from you).
-- [ ] **Lyric offset and Attach lyrics only for downloaded/offline files.**
-- [ ] **Lyrics favorite hidden while streaming.**
+- [x] **Lyric offset and Attach lyrics only for downloaded/offline files.** (4f69ee5, needs your eye)
+- [x] **Lyrics favorite hidden while streaming.** (4f69ee5; the favorite is the star button)
 - [ ] **Settings toggle: fetch lyrics for offline tracks.**
 
 ### App data in the Files folder
