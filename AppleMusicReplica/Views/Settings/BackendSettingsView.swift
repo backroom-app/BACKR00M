@@ -286,6 +286,11 @@ struct BackendSettingsView: View {
             }
             .buttonStyle(.plain)
             NavigationLink {
+                ModuleRolesView()
+            } label: {
+                settingsLabel("Modules", icon: "puzzlepiece.extension")
+            }
+            NavigationLink {
                 DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
                     .navigationTitle("Music files")
                     .navigationBarTitleDisplayMode(.inline)

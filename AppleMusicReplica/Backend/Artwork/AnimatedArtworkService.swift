@@ -248,8 +248,9 @@ final class AnimatedArtworkService {
     private func ensureArtworkModule() async -> ModuleInfo? {
         let registry = ModuleRegistry.shared
         registry.warmUp()
-        if let installed = registry.installed.first(where: { $0.hasCapability("animatedArtwork") }) {
-            return installed
+        if registry.installed.contains(where: { $0.hasCapability("animatedArtwork") }) {
+            // Added but switched off in Settings > Modules: respect it, never re-install.
+            return ModuleRoles.active(.albumArt, in: registry.installed).first
         }
         guard let entry = ModuleRegistry.catalog.first(where: { $0.kind == "Artwork" }) else {
             return nil
