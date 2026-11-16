@@ -44,7 +44,7 @@ extension MCUI {
     //                                         "isPlaying=\(<byte at +0xc1 of the object returned by witness [+0x28] on 0x1cded78c8(...)>) ? "true" : "false")" ])   // 0x1cdebf178..0x1cdebf398
     //        (the array is a 2-element [String] built with String.append + _print_unlocked; init 0x1cdee9428, strings packed 0x1cdebf1b0..0x1cdebf2f8; the 'true'/'false' csel at 0x1cdebf304)
     //        (presentation field and the second object UNREAD: which property they are)
-    //     .environment(\.nowPlayingPlacement /* keypath 0x1ce1f9cf0, getter key '__Key_nowPlayingPlacement' */, PlayerStyle case 0 = .mini)   // 0x1cdebf3bc..0x1cdebf404
+    //     .environment(\.UNREAD_nowPlayingPlacement_0x1ce1f9cf0 /* keypath 0x1ce1f9cf0, getter key '__Key_nowPlayingPlacement' */, PlayerStyle case 0 = .mini)   // 0x1cdebf3bc..0x1cdebf404
     //        (strb wzr at 0x1cdebf3cc is the value; the presentation's own +0x12 byte is playerStyle, so "viewState=" prints presentation.playerStyle)
     // Modifier operand facts (field descriptors read):
     //   ApplyingWidthConstraints 0x1ce249810 { _layout: Environment<DeviceMetrics.Layout?> (keypath 0x1ce1f9a40), _windowProperties: Environment<WindowProperties>,
@@ -68,13 +68,54 @@ extension MCUI {
     //         .modifier(TrackingHoverState(key: keypath 0x1ce1f9d18))                                      // 0x1cdff3d1c..0x1cdff3d70
     //         .modifier(RegisterExcludedGeometryModifier(geometry: keypath 0x1ce1f9d78 /* trailing */))    // 0x1cdff3db0..0x1cdff3dec
     //   child 2's TrackingHoverState key is keypath 0x1ce1f9d18 as well (0x1cdff3b38). The closure then assembles the Optional<child1>/child2/child3 TupleContent.
-    // struct MiniPlayerContentView {
-        // var controller: RootController<A>                      // needs RootController (other file)
-        // @Environment(\.<DeviceMetrics.Layout key>) var layout: DeviceMetricsLayout?   // key UNREAD; getter via 0x1cdeb2e54
-        // @Environment(WindowProperties.self) var windowProperties  // needs WindowProperties (other file)
-    // @Environment(Presentation.self) var presentation
-        // body: needs LeadingView/CenterView/TrailingView/ExpandsNowPlayingModifier/ApplyingWidthConstraints/AutomationModifier/WindowProperties (other files); see notes above.
-    // }
+    // Gate MCUI_NEEDS_MCUI: types owned by other MCUI files that do not exist yet (RootController, WindowProperties, LeadingView, TrailingView,
+    // ExpandsNowPlayingModifier, ApplyingWidthConstraints, AutomationModifier, RegisterExcludedGeometryModifier, TapExcludedGeometries, Artwork,
+    // CenterAccessories, TimeControl, EnvironmentValues.layout / .nowPlayingPlacement keypaths). Gate MCUI_NEEDS_NPVM: NPVM.MiniPlayerMetadata.
+    // Gate MCUI_APPLE_INTERNAL: SwiftUI.LazyState (used by TrackingHoverState, which the body applies).
+    #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
+    struct MiniPlayerContentView<A>: View {                                        // 0x1ce23e3a4
+        let controller: RootController<A>                                          // descriptor 0x1ce23c554
+        @Environment(\.layout) var layout: DeviceMetricsLayout?                    // keypath 0x1ce1f9a40
+        @Environment(WindowProperties.self) var windowProperties                   // 0x1ce23e0cc
+        @Environment(Presentation.self) var presentation                           // 0x1ce23854c
+
+        // 0x1cdebdff0 (witness thunk 0x1cdedd84c)
+        var body: some View {
+            let specs = (layout == nil || layout == .compact || layout == .compactLandscape)   // (1 << layout) & 0x13, 0x1cdebec40..0x1cdebeca4
+                ? NowPlayingMiniPlayerSpecs.compactSpecs : NowPlayingMiniPlayerSpecs.regularSpecs
+            HStack(alignment: .center, spacing: nil) {                             // 0x1cdebecc4, closure 0x1cdff6d20 -> 0x1cdff321c
+                if layout == nil || layout == .regular || layout == .regularExtended {   // 0x1cdff37f8 / 0x1cdff37fc
+                    LeadingView(controller: controller)                            // 0x1cdff3838
+                        .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))   // 0x1cdff384c
+                        .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.UNREAD_0x1ce1f9d58))   // 0x1cdff38f4
+                }
+                CenterView(viewModel: controller.viewModel.UNREAD_miniPlayerMetadata_at_0x58)   // 0x1cdff39bc
+                    .padding(.leading, specs.centerViewLeadingPadding)             // 0x1cdff3a04
+                    .padding(.trailing, specs.centerViewTrailingPadding)           // 0x1cdff3a90
+                    .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))    // 0x1cdff3b38
+                    .layoutPriority(1.0)                                           // 0x1cdff3c28
+                    .accessibilitySortPriority(2.0)                                // 0x1cdff3cb0
+                TrailingView(controller: controller)                               // 0x1cdff3cf4
+                    .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))    // 0x1cdff3d1c
+                    .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.UNREAD_0x1ce1f9d78))   // 0x1cdff3db0
+            }
+            .padding(.leading, specs.padding.leading)                              // 0x1cdebed10
+            .padding(.trailing, specs.padding.trailing)                            // 0x1cdebed4c
+            .frame(width: windowProperties.miniPlayerContainerSize.width,          // keypath 0x1ce1f9c98 (CGSize at +0x50/+0x58; name by field order, offset not re-verified)
+                   height: windowProperties.miniPlayerContainerSize.height, alignment: .center)   // 0x1cdebee68..0x1cdebee9c
+            .modifier(ExpandsNowPlayingModifier(controller: controller))           // 0x1cdebeecc
+            .modifier(ApplyingWidthConstraints())                                  // 0x1cdebef30..0x1cdebefe0
+            .accessibilityElement(children: .contain)                              // 0x1cdebf024
+            .accessibilityLabel(String(localized: "Mini Player", bundle: .mediaCoreUI /* global 0x1e7926bc8 */, locale: .current,
+                                       comment: "Accessibility label for Mini Player"))   // 0x1cdebf0a0..0x1cdebf150
+            .modifier(AutomationModifier("contentView", [
+                "viewState=\(presentation.playerStyle)",                           // 0x1cdebf248 (byte +0x12)
+                "isPlaying=\(controller.viewModel.UNREAD_object_0x1cded78c8.isPlaying ? "true" : "false")"   // 0x1cdebf304
+            ]))                                                                    // 0x1cdebf178..0x1cdebf398
+            .environment(\.UNREAD_nowPlayingPlacement_0x1ce1f9cf0, PlayerStyle.mini)                  // keypath 0x1ce1f9cf0, strb wzr 0x1cdebf3cc
+        }
+    }
+    #endif
 }
 
 extension MCUI {
@@ -168,6 +209,61 @@ extension MCUI {
     //        0 -> "empty", 1 -> "loading", otherwise -> "populated"      // 0x1cdff49a0..0x1cdff49f0
 }
 
+#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
+extension MCUI.MiniPlayerContentView {
+    // CenterView 0x1ce23e464
+    struct CenterView: View {
+        @ObservedObject var viewModel: NPVM.MiniPlayerMetadata                      // descriptor 0x1ce23a260
+        @Environment(TimeControl.self) var timeControl                              // 0x1ce247ef0
+        @Environment(\.layout) var layout: MCUI.DeviceMetricsLayout?                // keypath 0x1ce1f9a40
+        @Environment(\.UNREAD_width_key) var width: MCUI.NowPlayingMiniPlayerAccessoryLayoutWidthConstraint   // 0x1ce2497b4; key UNREAD
+
+        // 0x1cdff40ec (witness 0x1cdff59ac)
+        var body: some View {
+            let specs = (layout == nil || layout == .compact || layout == .compactLandscape)   // 0x1cdff4770..0x1cdff47d4
+                ? MCUI.NowPlayingMiniPlayerSpecs.compactSpecs : MCUI.NowPlayingMiniPlayerSpecs.regularSpecs
+            let width = self.width                                                  // 0x1cdff47d8
+            let showsAccessories = layout == nil || layout == .regular || layout == .regularExtended   // 0x1cdff47f4..0x1cdff4820
+            HStack(alignment: .center, spacing: specs.artworkMetadataSpacing) {     // 0x1cdff483c
+                Artwork<A>(UNREAD_0x1cdff5220)                                      // builder 0x1cdff5220
+                    .accessibilitySortPriority(3.0)                                 // 0x1cdff500c
+                if true {                                                           // tag 0 stored unconditionally 0x1cdff50c4; original condition folded (UNREAD)
+                    HStack(alignment: .center, spacing: nil) {                      // 0x1cdff5060
+                        MiniPlayerMetadataView<A>(viewModel: viewModel)             // 0x1cdff5634
+                            .accessibilitySortPriority(2.0)                         // 0x1cdff5658
+                            ._geometryGroup()                                       // _GeometryGroupEffect 0x1cdff5734
+                            .frame(minWidth: nil, idealWidth: nil, maxWidth: nil, minHeight: nil, idealHeight: nil,
+                                   maxHeight: specs.artworkMaxHeight, alignment: .center)   // 0x1cdff57bc..0x1cdff57e0
+                        Spacer(minLength: nil)                                      // 0x1cdff58b8
+                        if showsAccessories {                                       // 0x1cdff5818
+                            CenterAccessories<A>(controller: UNREAD_0x1cdebdf88)    // 0x1cdff5830
+                        }
+                    }
+                } else {
+                    Spacer(minLength: nil)                                          // second branch per bodytype
+                }
+            }
+            .padding(.top, specs.padding.top)                                       // 0x1cdff4870
+            .padding(.bottom, specs.padding.bottom)                                 // 0x1cdff48a8
+            .accessibilityElement(children: .contain)                               // 0x1cdff48f0
+            .modifier(AutomationModifier("metadataRegion", ["state=\(viewModel.contentState)"]))   // 0x1cdff4954..0x1cdff4a6c; empty/loading/populated
+        }
+    }
+
+    // TrackingHoverState 0x1ce24c138 (SwiftUI.LazyState $s7SwiftUI9LazyStateVMn)
+    struct TrackingHoverState: ViewModifier {
+        var key: WritableKeyPath<EnvironmentValues, Bool>
+        @LazyState var isHovered = false                                            // init 0x1cdee8cd0 (LazyState(wrappedValue: false) 0x1ce1b1dbc)
+        // body(content:) 0x1cdebff44 (witness 0x1cdee337c)
+        func body(content: Content) -> some View {
+            content
+                .environment(key, isHovered)                                        // 0x1cdec00c8 / 0x1cdec010c
+                .onHover { isHovered = $0 }                                         // closure 0x1ce1b220c, 0x1cdec01f8
+        }
+    }
+}
+#endif
+
 extension MCUI {
     // MARK: - MiniPlayerTransportSpecs 0x1ce240618 (fileprivate struct, anonymous parent 0x1ce240610), NowPlayingPlatformSpec
     // Fields: centerButtonFont (CGFloat) -> Font, centerButtonImageScale Image.Scale, edgeButtonFont (TransportButtonImage, CGFloat) -> Font.
@@ -216,21 +312,93 @@ extension MCUI {
     }
 }
 
+
+// MARK: - FRAME of the remaining types (stored properties in Apple's field-descriptor order; bodies UNREAD unless noted)
+// Wrapper/type names shown as `UNREAD_` where the field descriptor's type is a symbolic reference we have not resolved.
+#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 extension MCUI {
-    // MARK: - NowPlayingView.MiniPlayerContentView.TrackingHoverState 0x1ce24c138 (ViewModifier; Apple generic over the parent's A, which it does not use)
-    // Fields: key WritableKeyPath<EnvironmentValues, Bool>, __isHovered LazyState<Bool> (SwiftUI.LazyState, internal SwiftUI type $s7SwiftUI9LazyStateVMn: not substitutable, so this modifier stays notes).
-    // Init 0x1cdee8cd0: stores `key`, then LazyState(wrappedValue: false) (0x1ce1b1dbc with x0 = 0).
-    // body(content:) 0x1cdebff44 (witness 0x1cdee337c -> b 0x1cdebff44):
-    //   content.environment(key, isHovered)            // LazyState.wrappedValue getter 0x1cdec00c8, .environment(_:_:) 0x1cdec010c
-    //          .onHover { isHovered = $0 }             // closure 0x1ce1b220c (captures the LazyState), .onHover(perform:) 0x1cdec01f8
-    // struct MiniPlayerContentViewTrackingHoverState: ViewModifier {
-    // var key: WritableKeyPath<EnvironmentValues, Bool>
-    // @State private var isHovered = false
-    // init(key: WritableKeyPath<EnvironmentValues, Bool>) { self.key = key }
-    // func body(content: Content) -> some View {
-    // content
-    // .environment(key, isHovered)
-    // .onHover { isHovered = $0 }
-    // }
-    // }
+    // NowPlayingView.MiniPlayerMetadataView 0x1ce23a550 (generic over controller A)
+    struct MiniPlayerMetadataView<A>: View {
+        @ObservedObject var viewModel: NPVM.MiniPlayerMetadata                      // _viewModel
+        let controller: RootController<A>                                           // _controller (wrapper kind UNREAD)
+        var routeObserver: UNREAD_RouteObserverWrapper                              // _routeObserver
+        @Environment(Presentation.self) var presentation                            // _presentation (wrapper kind UNREAD)
+        var lifecycle: UNREAD_LifecycleWrapper                                      // _lifecycle
+        @Environment(\.layout) var layout: DeviceMetricsLayout?                     // _layout
+        @Environment(WindowProperties.self) var windowProperties                    // _windowProperties
+        // bodytype: some(dynamicTypeSize)<some(onChange)<ModifiedContent<ModifiedContent<ModifiedContent<VStack<TupleContent<Pack{Optional<ModifiedContent<ModifiedContent<Text,
+        //   _EnvironmentKeyWritingModifier<Optional<Int>>>, AutomationModifier>>, MiniPlayerMetadataView.Title<A>, Optional<MiniPlayerMetadataView.Subtitle<A>>}>>,
+        //   CoordinatedMarquees>, MarqueeFeatheringModifier>, _EnvironmentKeyWritingModifier<Sh<HorizontalEdge>>>, NowPlayingViewModel.PlayerStyle>, PartialRangeThrough<DynamicTypeSize>>
+        // UNREAD body (address not located)
+    }
+
+    // NowPlayingView.MiniPlayerMetadataView.Title 0x1ce23a620
+    struct MiniPlayerMetadataViewTitle<A>: View {
+        let text: String
+        let canMarquee: Bool
+        let interaction: UNREAD_NowPlayingMetadataConfigurationInteraction
+        let controller: RootController<A>
+        @Environment(\.layout) var layout: DeviceMetricsLayout?
+        @Environment(\.UNREAD_width_key) var width: NowPlayingMiniPlayerAccessoryLayoutWidthConstraint
+        // bodytype: HStack<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<Marquee<ModifiedContent<ModifiedContent<some(dynamicTypeSize)<ModifiedContent<ModifiedContent<Text,
+        //   _EnvironmentKeyWritingModifier<Optional<Int>>>, AutomationModifier>, PartialRangeThrough<DynamicTypeSize>>, MetadataInteractionModifier<A>>, _ContentShapeModifier<Rectangle>>>,
+        //   _EnvironmentKeyWritingModifier<Optional<Font>>>, AccessibilityAttachmentModifier>, _EnvironmentKeyWritingModifier<MarqueeAnimationDirection>>, _TraitWritingModifier<LayoutPriorityTraitKey>>>
+        // UNREAD body
+    }
+
+    // NowPlayingView.MiniPlayerMetadataView.Subtitle 0x1ce23a5e4
+    struct MiniPlayerMetadataViewSubtitle<A>: View {
+        let subtitle: NPVM.MiniPlayerSubtitleValueResolved                          // MiniPlayerSubtitle.Value.Resolved 0x1ce23a34c
+        let canMarquee: Bool
+        let isInteractive: Bool
+        let controller: RootController<A>
+        @Environment(\.layout) var layout: DeviceMetricsLayout?
+        // UNREAD body
+    }
+
+    // NowPlayingMetadataViewSpecs.MiniPlayer 0x1ce23a58c
+    struct NowPlayingMetadataViewSpecsMiniPlayer {
+        var titleSubtitleSpacing: CGFloat
+        var eyebrow: UNREAD_TextSpec
+        var title: UNREAD_TextSpec
+        var subtitle: UNREAD_TextSpec
+        var marqueeTrailingFeathering: CGFloat                                      // type UNREAD
+        // UNREAD static instances
+    }
+
+    // NowPlayingView.TransportControlsView.MiniPlayerCenterButton 0x1ce2405d4
+    struct MiniPlayerCenterButton<A>: View {
+        @ObservedObject var viewModel: UNREAD_CenterTransportViewModel              // _viewModel
+        let controller: RootController<A>
+        @Environment(\.layout) var layout: DeviceMetricsLayout?
+        @Environment(WindowProperties.self) var windowProperties
+        // bodytype: ModifiedContent<ModifiedContent<some(dynamicTypeSize)<ModifiedContent<ModifiedContent<some(buttonStyle)<ModifiedContent<ModifiedContent<Button<ModifiedContent<Rectangle,
+        //   _MaskAlignmentEffect<ModifiedContent<ModifiedContent<Image, _HiddenModifier>, _OverlayModifier<CAPackageView>>>>>, _EnvironmentKeyWritingModifier<Optional<Font>>>,
+        //   _EnvironmentKeyWritingModifier<Image.Scale>>, NowPlayingTransportButtonStyle>, _ForegroundStyleModifier<TransportButtonColor>>, _EnvironmentKeyTransformModifier<Bool>>>,
+        //   AccessibilityAttachmentModifier>, AutomationModifier>
+        // body 0x1cdecc56c (selects MiniPlayerTransportSpecs at 0x1cdecc884..0x1cdecc8e4; Button(action:label:) 0x1cdecca50, buttonStyle 0x1cdeccc10,
+        //   dynamicTypeSize 0x1cdeccd28, accessibilityLabel 0x1cdeccde4, EnvironmentValues.isEnabled read 0x1cdeccfa0 / write 0x1cdeccfd0)
+        // UNREAD 0x1cdecc56c body (mostly unread: label Rectangle/_MaskAlignmentEffect/CAPackageView, button action, keypaths)
+    }
+
+    // NowPlayingView.TransportControlsView.MiniPlayerEdgeButton 0x1ce24074c
+    struct MiniPlayerEdgeButton<A>: View {
+        let configuration: any UNREAD_TransportButtonConfiguration                  // existential
+        let action: (NPVM.TransportButtonAction) -> Void
+        @State var isPressed: Bool                                                  // __isPressed (wrapper kind UNREAD)
+        @Environment(\.layout) var layout: DeviceMetricsLayout?
+        @Environment(WindowProperties.self) var windowProperties
+        // bodytype: ModifiedContent<some(dynamicTypeSize)<some(buttonStyle)<ModifiedContent<ModifiedContent<TransportButton<A>, _AspectRatioLayout>,
+        //   _EnvironmentKeyWritingModifier<Optional<Font>>>, NowPlayingTransportButtonStyle>>, _ForegroundStyleModifier<TransportButtonColor>>
+        // UNREAD body
+    }
+
+    // NowPlayingView.MiniPlayerAccessoryView 0x1ce24863c (generic parameters UNREAD; field descriptor order)
+    struct MiniPlayerAccessoryView<A>: View {
+        // layout: NowPlayingMiniPlayerAccessoryLayout-generic closure holder (UNREAD type), accessoryModifier: qd__ (generic), itemAlignment, spacing: CGFloat,
+        // defaultItemSize: CGFloat?, frameAlignment: Alignment, _controller: RootController<A>, _environment: Environment<UNREAD>,
+        // _deviceLayout: Environment<DeviceMetrics.Layout?>, _layoutDirection: Environment<LayoutDirection>
+        // bodytype tool crashes on this type (IndexError in bodytype.py render); UNREAD
+    }
 }
+#endif
