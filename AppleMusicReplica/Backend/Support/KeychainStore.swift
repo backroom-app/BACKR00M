@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Security
 
@@ -7,8 +8,8 @@ import Security
 /// long-lived credential that can act as the user, so it lives in Keychain
 /// under the app's service with one account per secret.
 ///
-/// Non-credential flags (enabled toggles, public IDs, usernames) stay in
-/// UserDefaults — only secrets move here.
+/// Non-credential flags (enabled toggles, public IDs, usernames) live in
+/// settings.json; secrets live in the encrypted Credentials.json (see below).
 enum KeychainStore {
     private static var service: String {
         Bundle.main.bundleIdentifier ?? "backroom"
@@ -20,7 +21,7 @@ enum KeychainStore {
          kSecAttrAccount as String: account]
     }
 
-    static func read(account: String) -> String? {
+    private static func rawRead(account: String) -> String? {
         var query = query(account: account)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -31,8 +32,8 @@ enum KeychainStore {
         return (value?.isEmpty ?? true) ? nil : value
     }
 
-    static func save(_ value: String, account: String) {
-        guard !value.isEmpty else { delete(account: account); return }
+    private static func rawSave(_ value: String, account: String) {
+        guard !value.isEmpty else { rawDelete(account: account); return }
         guard let data = value.data(using: .utf8) else { return }
         var query = query(account: account)
         let status = SecItemCopyMatching(query as CFDictionary, nil)
@@ -45,8 +46,86 @@ enum KeychainStore {
         }
     }
 
-    static func delete(account: String) {
+    private static func rawDelete(account: String) {
         SecItemDelete(query(account: account) as CFDictionary)
+    }
+
+    // MARK: - Encrypted credentials file
+    //
+    // Every secret lives in `Credentials.json` in the Files folder, AES-GCM
+    // encrypted, so deleting the app's files really deletes them. The key is
+    // the one thing kept in the real Keychain (this device only), so the file
+    // is useless on its own: shared, backed up or read in Files it is noise.
+    // shortcut: protects the file, not the running app; upgrade: Secure Enclave key.
+
+    private static let masterAccount = "credentials.masterkey"
+    private static let lock = NSLock()
+    private static var cache: [String: String]?
+
+    private static var fileURL: URL { DatabaseStore.folder.appendingPathComponent("Credentials.json") }
+
+    private static var masterKey: SymmetricKey {
+        if let b64 = rawRead(account: masterAccount), let d = Data(base64Encoded: b64), d.count == 32 {
+            return SymmetricKey(data: d)
+        }
+        let key = SymmetricKey(size: .bits256)
+        rawSave(key.withUnsafeBytes { Data($0) }.base64EncodedString(), account: masterAccount)
+        return key
+    }
+
+    /// Caller holds `lock`.
+    private static func load() -> [String: String] {
+        if let cache { return cache }
+        var out: [String: String] = [:]
+        if let file = try? Data(contentsOf: fileURL),
+           let wrap = (try? JSONSerialization.jsonObject(with: file)) as? [String: Any],
+           let b64 = wrap["data"] as? String, let blob = Data(base64Encoded: b64),
+           let box = try? AES.GCM.SealedBox(combined: blob),
+           let plain = try? AES.GCM.open(box, using: masterKey),
+           let dict = try? JSONDecoder().decode([String: String].self, from: plain) {
+            out = dict
+        }
+        cache = out
+        return out
+    }
+
+    /// Caller holds `lock`.
+    private static func store(_ dict: [String: String]) {
+        cache = dict
+        guard let plain = try? JSONEncoder().encode(dict),
+              let sealed = try? AES.GCM.seal(plain, using: masterKey).combined,
+              let file = try? JSONSerialization.data(
+                  withJSONObject: ["v": 1, "data": sealed.base64EncodedString()], options: [.prettyPrinted])
+        else { return }
+        try? file.write(to: fileURL, options: .atomic)
+    }
+
+    static func read(account: String) -> String? {
+        lock.lock(); defer { lock.unlock() }
+        var dict = load()
+        if let v = dict[account], !v.isEmpty { return v }
+        // Older builds kept it as a Keychain item: move it into the file once.
+        guard let old = rawRead(account: account), !old.isEmpty else { return nil }
+        dict[account] = old
+        store(dict)
+        rawDelete(account: account)
+        return old
+    }
+
+    static func save(_ value: String, account: String) {
+        lock.lock(); defer { lock.unlock() }
+        var dict = load()
+        if value.isEmpty { dict.removeValue(forKey: account) } else { dict[account] = value }
+        store(dict)
+        rawDelete(account: account)
+    }
+
+    static func delete(account: String) {
+        lock.lock(); defer { lock.unlock() }
+        var dict = load()
+        dict.removeValue(forKey: account)
+        store(dict)
+        rawDelete(account: account)
     }
 
     /// One-time move of a secret out of UserDefaults (builds ≤ 23 stored
