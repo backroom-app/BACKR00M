@@ -112,7 +112,54 @@ import SwiftUI
 // UNREAD: children [5],[6] detail (calls listed above), M1/M2 initializers, onChange closure, gates' meaning (helpers 0x1cdeb7478, 0x1cdece438, 0x1cdeefc48, 0x1cdee33cc).
 // needs NowPlayingViewModel, NowPlayingArtwork.Placement, DeviceMetrics, MiniPlayerNotice, WindowProperties (other files): fields stay comments.
 
+// MARK: - Environment keys declared in this file (Value = associated-type witness, defaultValue read from its witness)
+// _valuesEqual witnesses (0x1ce176d4c / 0x1ce176ec8 / 0x1ce176f2c / 0x1ce176cbc) sit in this file's code run; bodies UNREAD.
+// The EnvironmentValues property names are not exported (private): the names below are ours.
 extension MCUI {
+    struct OptionalNamespaceKey: EnvironmentKey {                    // 0x1ce24a498, Value witness 0x1ce233e83 = Namespace.ID?
+        static var defaultValue: Namespace.ID? { nil }               // 0x1cdee2784 -> 0x1cdee2788: str xzr, tag byte 1 = nil
+    }
+    struct ActiveArtworkPlacementKey: EnvironmentKey {               // 0x1ce24a4f8, Value witness 0x1ce222b01 = NowPlayingArtwork.Placement
+        static var defaultValue: ArtworkPlacement { .default }       // 0x1cdeef2a8: strb wzr = case 0 (.default)
+    }
+    struct CurrentItemIDKey: EnvironmentKey {                        // 0x1ce24a51c, Value witness 0x1ce222ae3 = AnyHashable?
+        static let defaultValue: AnyHashable? = nil                  // 0x1cdee7930 copies static storage 0x1e790c010 (40 zero bytes = nil)
+    }
+    struct WindowAspectRatio: EnvironmentKey {                       // 0x1ce24a60c, Value witness 0x1ce21d021 = CGFloat?
+        static var defaultValue: CGFloat? { nil }                    // 0x1cdee2784 (shared with OptionalNamespaceKey): nil
+    }
+}
+
+extension EnvironmentValues {
+    // keypath 0x1ce213960 (NowPlayingView body .environment) / 0x1ce1fc470 2nd component (ArtworkView init)
+    var mcuiOptionalNamespace: Namespace.ID? {
+        get { self[MCUI.OptionalNamespaceKey.self] } set { self[MCUI.OptionalNamespaceKey.self] = newValue }
+    }
+    // keypath 0x1ce1fc578 (ArtworkView init)
+    var mcuiActiveArtworkPlacement: MCUI.ArtworkPlacement {
+        get { self[MCUI.ActiveArtworkPlacementKey.self] } set { self[MCUI.ActiveArtworkPlacementKey.self] = newValue }
+    }
+    // keypath 0x1ce1fc500 (ArtworkView init)
+    var mcuiCurrentItemID: AnyHashable? {
+        get { self[MCUI.CurrentItemIDKey.self] } set { self[MCUI.CurrentItemIDKey.self] = newValue }
+    }
+    // keypath UNREAD (no reader found yet)
+    var mcuiWindowAspectRatio: CGFloat? {
+        get { self[MCUI.WindowAspectRatio.self] } set { self[MCUI.WindowAspectRatio.self] = newValue }
+    }
+}
+
+extension MCUI {
+    // MARK: - OverlayView (struct) 0x1ce24a594 : View. field: _controller (wrapper<A>).
+    // Body witness 0x1ce234099/0x1ce223139: Body = Optional<A.<ViewLookup associated type>> -> the overlay is a view the
+    // NowPlayingController supplies through its ViewLookup. Needs the NowPlayingController protocol: UNREAD (body 0x1ce176ca8).
+
+    // MARK: - MiniPlayerSnapshotView (struct) 0x1ce24a4b4 : View
+    // fields: _namespace, _deviceMetrics (Environment<DeviceMetrics>), controller: A, routeObserver, __presentation (Environment<Presentation>)
+    // Body: ModifiedContent chain over VStack { _ConditionalContent<MiniPlayerNoticeView<A>, MiniPlayerContentView<A>>, Spacer }
+    //   .overlay(Optional<ArtworkView<A>>) .modifier(MiniPlayerDeviceMetricsModifier<A>) .environment(Placement) .modifier(NowPlayingEnvironmentModifier<A>)
+    //   .environment(Optional<Namespace.ID>) .allowsHitTesting(...)   (body 0x1ce176650; UNREAD in detail)
+
     // MARK: - MiniPlayerView (file-private struct) 0x1ce24a558 : View
     // Generic over the controller type A (bodytype shows MiniPlayerContentView<A>); the parameter name is ours, not in the binary.
     // Stored properties, field descriptor order:
