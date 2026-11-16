@@ -326,7 +326,7 @@ struct SearchView: View {
     // in trace order. Tiles carry their own traced 10%-white 1px stroke
     // (rx41.5 on rx42 = centered hairline -> 1/3pt).
     /// Last 50 searches, newest first (owner): shown while the field is up and empty.
-    @AppStorage(RecentSearches.storageKey) private var recentSearchesRaw = ""
+    @FileStorage(RecentSearches.storageKey) private var recentSearchesRaw = ""
     private var recentSearches: [String] {
         RecentSearches.list(from: recentSearchesRaw)
     }

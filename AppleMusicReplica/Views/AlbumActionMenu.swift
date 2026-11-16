@@ -272,7 +272,7 @@ final class AlbumPinStore: ObservableObject {
     private static let defaultsKey = "amr.pinnedAlbums.v1"
 
     @Published private(set) var pinned: Set<String> =
-        Set(UserDefaults.standard.stringArray(forKey: AlbumPinStore.defaultsKey) ?? [])
+        Set(FileDefaults.shared.stringArray(forKey: AlbumPinStore.defaultsKey) ?? [])
 
     static func key(title: String, artists: String) -> String {
         "\(title)|\(artists)"
@@ -286,7 +286,7 @@ final class AlbumPinStore: ObservableObject {
         } else {
             pinned.insert(key)
         }
-        UserDefaults.standard.set(Array(pinned), forKey: Self.defaultsKey)
+        FileDefaults.shared.set(Array(pinned), forKey: Self.defaultsKey)
     }
 }
 

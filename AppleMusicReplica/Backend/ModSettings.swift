@@ -142,7 +142,7 @@ final class ModSettings: ObservableObject {
 
     /// Actor-free read of the accent for static contexts like `Palette`.
     nonisolated static func storedAccent() -> Color {
-        guard let hex = UserDefaults.standard.string(forKey: Key.accentColor),
+        guard let hex = FileDefaults.shared.string(forKey: Key.accentColor),
               let value = UInt(hex, radix: 16) else { return Color(hex: 0xFA2D48) }
         return Color(hex: value)
     }
@@ -159,7 +159,7 @@ final class ModSettings: ObservableObject {
     /// the redesign is on; basic blue when it's off.
     static var themePink: Color { storedAccent() }
 
-    private let defaults = UserDefaults.standard
+    private let defaults = FileDefaults.shared
 
     private init() {
         animatedCovers = defaults.object(forKey: Key.animatedCovers) as? Bool ?? true

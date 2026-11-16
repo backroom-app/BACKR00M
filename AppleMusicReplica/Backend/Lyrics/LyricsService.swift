@@ -226,7 +226,7 @@ enum LyricsService {
 
     /// The starred sheet for this track, if the owner pinned one.
     static func lyricOverride(for track: MediaItem) -> Lyrics? {
-        guard let data = UserDefaults.standard.data(
+        guard let data = FileDefaults.shared.data(
             forKey: overridePrefix + track.id),
             let sheet = try? JSONDecoder().decode(Lyrics.self, from: data)
         else { return nil }
@@ -238,11 +238,11 @@ enum LyricsService {
     static func setLyricOverride(_ sheet: Lyrics?, for track: MediaItem) {
         let key = overridePrefix + track.id
         if let sheet, let data = try? JSONEncoder().encode(sheet) {
-            UserDefaults.standard.set(data, forKey: key)
+            FileDefaults.shared.set(data, forKey: key)
             autoSaveLyrics(sheet, for: track, forceSidecarOverwrite: true)
             cacheSet(track.id, sheet)
         } else {
-            UserDefaults.standard.removeObject(forKey: key)
+            FileDefaults.shared.removeObject(forKey: key)
             cache.removeValue(forKey: track.id)
         }
         availability.resolved()
@@ -378,15 +378,15 @@ enum LyricsService {
 
     /// Per-track lyric timing offset in seconds (positive = lyrics appear earlier, negative = later).
     static nonisolated func timingOffset(for trackID: String) -> TimeInterval {
-        UserDefaults.standard.double(forKey: offsetPrefix + trackID)
+        FileDefaults.shared.double(forKey: offsetPrefix + trackID)
     }
 
     static func setTimingOffset(_ offset: TimeInterval, for trackID: String) {
         let rounded = (offset * 20).rounded() / 20
         if abs(rounded) < 0.01 {
-            UserDefaults.standard.removeObject(forKey: offsetPrefix + trackID)
+            FileDefaults.shared.removeObject(forKey: offsetPrefix + trackID)
         } else {
-            UserDefaults.standard.set(rounded, forKey: offsetPrefix + trackID)
+            FileDefaults.shared.set(rounded, forKey: offsetPrefix + trackID)
         }
         availability.resolved()
     }

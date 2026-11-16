@@ -36,7 +36,7 @@ struct LibrarySongsView: View {
     /// Sort is a plain UserDefaults string (no @AppStorage: the binding below
     /// wants a non-optional enum and @AppStorage's string bridging would
     /// store the enum raw value anyway — same key, same effect).
-    @State private var sortRaw = UserDefaults.standard.string(forKey: "AMRLibrarySongsSort") ?? Sort.recent.rawValue
+    @State private var sortRaw = FileDefaults.shared.string(forKey: "AMRLibrarySongsSort") ?? Sort.recent.rawValue
 
     private var sort: Sort {
         Sort(rawValue: sortRaw) ?? .recent
@@ -119,7 +119,7 @@ struct LibrarySongsView: View {
                     }
                 }
                 .onChange(of: sortRaw) { _, newValue in
-                    UserDefaults.standard.set(newValue, forKey: "AMRLibrarySongsSort")
+                    FileDefaults.shared.set(newValue, forKey: "AMRLibrarySongsSort")
                 }
             }
         }

@@ -14,7 +14,7 @@ final class FavoritesStore: ObservableObject {
     private let defaultsKey = "favorites.songs.v1"
 
     private init() {
-        songIDs = Set(UserDefaults.standard.stringArray(forKey: defaultsKey) ?? [])
+        songIDs = Set(FileDefaults.shared.stringArray(forKey: defaultsKey) ?? [])
     }
 
     func isFavorite(songID: String) -> Bool { songIDs.contains(songID) }
@@ -25,6 +25,6 @@ final class FavoritesStore: ObservableObject {
         } else {
             songIDs.insert(songID)
         }
-        UserDefaults.standard.set(songIDs.sorted(), forKey: defaultsKey)
+        FileDefaults.shared.set(songIDs.sorted(), forKey: defaultsKey)
     }
 }

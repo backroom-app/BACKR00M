@@ -294,7 +294,7 @@ enum AMRFileListDump {
         var total = 0
         let version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
         let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
-        let latestSetting = UserDefaults.standard.bool(forKey: "AMRModDownloadLatestVersion")
+        let latestSetting = FileDefaults.shared.bool(forKey: "AMRModDownloadLatestVersion")
         lines.append("APP v\(short) build \(version) AMRModDownloadLatestVersion=\(latestSetting)")
         let artistNames = ((try? fm.contentsOfDirectory(atPath: docs.path)) ?? []).sorted()
         for artist in artistNames where !artist.hasPrefix(".") {
