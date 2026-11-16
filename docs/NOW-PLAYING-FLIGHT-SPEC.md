@@ -125,7 +125,7 @@ Mini and full layers coexist during the flight; which fades how is decided by ob
 ## Open items
 
 - When `FullScreenContentView` / `MiniPlayerView` are shown or hidden (the `_ConditionalContent`).
-- `ArtworkContainerView.Layout` math and `MiniPlayerArtworkOpacityAnimation` curve.
+- `ArtworkContainerView.Layout` math (opacity curve: round 4). What the mini player shows as its art.
 - Exact case written at each `transitionPhase` site.
 - What `metrics addAlongsideAnimations:forSheetTransition:context:` adds (UIKit).
 
@@ -208,3 +208,44 @@ from the sheet's grabber metrics via WindowProperties; tap dismisses.
   call super (0x1ce1bbc84).
 - tabBarSnapshot / miniPlayerSnapshotView are only ever removed in MediaCoreUI (landing,
   0x1ce1bc718, 0x1cdeec340); nothing in MediaCoreUI creates them.
+
+## Round 4 (Nov 16 2026): the art's opacity
+
+Enum cases (field descriptors): `PlayerStyle` mini 0 / fullScreen 1; `PresentationStyle`
+sheet 0 / morphWithArtworkTranslation 1; `DeviceMetrics.Layout` compact 0 / compactLandscape 1 /
+regular 2 / regularExtended 3 (nil 4). `Presentation` (@Observable class) fields: +0x10
+hasBeenPresented, +0x11 isMiniPlayerInstalled, +0x12 playerStyle, playerStyleSubject, isEnabled,
+overrideIcon, primaryActionHandler.
+
+`ArtworkView` (the follower art, body 0x1ce0106ec; fields activeArtworkPlacement,
+artworkTreatment, currentItemID, layout, namespace, presentation, miniPlayerAppearance,
+isBackgroundArtworkSupported, geometryID):
+```
+.opacity(presentation.playerStyle == .mini ? 0 : 1)                     // 0x1ce010d30..d44
+.modifier(MiniPlayerArtworkOpacityAnimation(                             // helper 0x1ce011770
+    playerStyle: presentation.playerStyle,
+    presentationStyle: (layout in [.compact, .compactLandscape, nil]     // mask 0x13, 0x1ce010df0
+                        && presentation.isMiniPlayerInstalled)           // +0x11, 0x1ce010e74
+                       ? .morphWithArtworkTranslation : .sheet))
+.allowsHitTesting(presentation.playerStyle == .fullScreen)               // 0x1ce011100
+```
+(`layout` = the field read at self+0x98, assigned by field order; the other reads are direct.)
+
+`MiniPlayerArtworkOpacityAnimation.body` (0x1ce014be0; fields playerStyle, presentationStyle,
+@Environment artworkTreatment):
+```
+let r = defaultSheetMetrics.transitionSpringParameters(highSpeed: false).response  // 0.3441
+let fade = 0.43 * r                                    // const 0.43 at 0x1ce1fc0c8 -> 0.148 s
+var delay = r - fade                                   // 0.196 s
+if treatment is NowPlayingMPCVideoOutputArtworkTreatment && <its flag, 0x1cdfcc72c> { delay = 0 }
+let anim = presentationStyle == .morphWithArtworkTranslation
+    ? Animation.easeInOut(duration: fade).delay(playerStyle == .mini ? delay : 0)
+    : nil
+return content.animation(anim, value: playerStyle == .mini)  // _AnimationModifier<Bool>
+```
+So on iPhone with the mini player installed: OPEN fades the flying art 0 -> 1 in 0.148 s
+easeInOut starting at once; CLOSE keeps it at 1 for 0.196 s, then fades 1 -> 0 in 0.148 s,
+finishing at exactly r (0.344 s), while the matched-geometry frame rides the sheet spring.
+In the mini state the follower art is invisible (opacity 0); what shows in the bar is the mini
+player's own art (not yet decoded). With `.sheet` style (no mini player / iPad regular) there is
+no animation: the opacity snaps.
