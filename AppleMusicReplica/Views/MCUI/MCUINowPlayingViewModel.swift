@@ -756,3 +756,456 @@ extension MCUI.NPVM.TrailingBadge: Equatable {                                  
     }
 }
 #endif
+
+// ===== Wave 3 Haiku micro-ports (Nov 16 2026). Pseudo-Swift, gated: never compiled until each is finished and checked.
+#if MCUI_UNREAD
+// ---- 0x1ce14dc44: Dictionary literal builder for HostedContent._contentAvailability (array literal @0x1e0169448)
+// Literal port of MediaCoreUI 0x1ce14dc44 (arm64), from scratchpad/d-1ce14dc44.s.
+// Not compiled (port sketch only). Offsets are read from the instructions.
+// Behavior: walks an array-like buffer of 24-byte elements (16-byte key as two words,
+// Bool at +0x10), inserts each key/value into a freshly allocated native dictionary
+// storage, and returns that storage. If count == 0 it returns the global at 0x1e0169450.
+//
+// Unnamed externs, addresses only:
+//   0x1cdeb0b54  UNREAD: args x0=0x1e6365000+0xcb0, x1=0x1ce210000+0xd10. Result is dead
+//                (x0 is overwritten at 0x1ce14dc84 and 0x1ce14dc90). Maybe a metadata accessor.
+//   0x1cded3bf0  UNREAD: (key word0, key word1) -> (x0 = bucket, w1 bit0 = found). Used as a find.
+//   0x1ce14dd4c  UNREAD: taken when found bit is set. Not in dump, probably the duplicate-key trap.
+//   0x1ce14dd50  UNREAD: taken on count overflow (b.vs). Not in dump.
+//   0x1e0169450  UNREAD: label is "cls:dyld_v1 arm64e". Identity not confirmed. Used as the empty result.
+// Named: _DictionaryStorage.allocate(capacity:) at 0x1d013e990, _swift_retain_x20 at 0x1d0140050,
+//        _swift_bridgeObjectRetain at 0x1d013fad0, _swift_release_x20 at 0x1d013ff30.
+//
+// Storage field names (+0x10 count, +0x30 keys, +0x38 values, +0x40 bitmap) are inferred from
+// stdlib layout. UNREAD confirmation.
+
+import Foundation
+
+typealias RawPtr = UnsafeMutableRawPointer
+
+// Stubs for the unnamed or named externs. Addresses only, nothing guessed.
+func unread_1cdeb0b54(_ a: RawPtr, _ b: RawPtr) -> RawPtr { fatalError("UNREAD 0x1cdeb0b54") }
+func storageAllocate_1d013e990(capacity: Int) -> RawPtr { fatalError("0x1d013e990 DictionaryStorage.allocate") }
+func find_1cded3bf0(_ w0: UInt, _ w1: UInt) -> (bucket: Int, found: Bool) { fatalError("UNREAD 0x1cded3bf0") }
+func emptySingleton_1e0169450() -> RawPtr { fatalError("UNREAD global 0x1e0169450") }
+func retain(_ p: RawPtr) {}            // 0x1d0140050 _swift_retain_x20
+func release(_ p: RawPtr) {}           // 0x1d013ff30 _swift_release_x20
+func bridgeRetain(_ w: UInt) {}        // 0x1d013fad0 _swift_bridgeObjectRetain
+
+// Entry: x0 is the input array-like buffer.
+// Returns x0 of the function: the native storage, or the empty singleton.
+func port_1ce14dc44(_ x0: RawPtr) -> RawPtr {
+    // 0x1ce14dc64 ldr x19,[x0,#0x10]: element count
+    var x19 = x0.load(fromByteOffset: 0x10, as: Int.self)
+    // 0x1ce14dc68 cbz x19, 0x1ce14dd1c
+    if x19 == 0 {
+        // 0x1ce14dd1c adrp/ldr x20,[0x1e0169000+0x450]; 0x1ce14dd24 retain x20
+        // 0x1ce14dd28 release x20; 0x1ce14dd2c return x20
+        let x20 = emptySingleton_1e0169450()
+        retain(x20); release(x20)
+        return x20
+    }
+    // 0x1ce14dc6c mov x21,x0
+    let x21 = x0
+    // 0x1ce14dc70-0x1ce14dc80 adrp/add x0,x1; bl 0x1cdeb0b54
+    // UNREAD: result discarded (x0 overwritten at 0x1ce14dc84)
+    _ = unread_1cdeb0b54(x21, x21)
+    // 0x1ce14dc8c mov x0,x19; bl _DictionaryStorage.allocate(capacity:)
+    // 0x1ce14dc90 mov x20,x0 (storage)
+    var x20 = storageAllocate_1d013e990(capacity: x19)
+    // 0x1ce14dc94 add x23,x21,#0x20: element base
+    let x23 = x21 + 0x20
+    // 0x1ce14dc98 add x24,x0,#0x40: occupancy bitmap base in storage
+    let x24 = x20 + 0x40
+    // 0x1ce14dc9c bl _swift_retain_x20
+    retain(x20)
+    // 0x1ce14dca0 mov x25,#0 (index i); 0x1ce14dca4 mov w26,#1 (bit mask base)
+    var x25 = 0
+    let w26: UInt = 1
+    repeat {
+        // 0x1ce14dca8 add x8,x25,x25,lsl#1; 0x1ce14dcac add x9,x23,x8,lsl#3: element i (stride 24)
+        let x9 = x23 + x25 * 24
+        // 0x1ce14dcb0 ldp x21,x22,[x9]: key words; 0x1ce14dcb4 ldrb w27,[x9,#0x10]: value
+        let k0 = x9.load(as: UInt.self)
+        let k1 = x9.load(fromByteOffset: 8, as: UInt.self)
+        let w27 = x9.load(fromByteOffset: 0x10, as: UInt8.self)
+        // 0x1ce14dcb8 bl _swift_bridgeObjectRetain(x22)
+        bridgeRetain(k1)
+        // 0x1ce14dcc0-0x1ce14dcc8 bl 0x1cded3bf0 (x0=k0, x1=k1) -> bucket x0, found w1
+        let (bucket, found) = find_1cded3bf0(k0, k1)
+        // 0x1ce14dccc tbnz w1,#0,0x1ce14dd4c
+        if found {
+            // UNREAD 0x1ce14dd4c: not decoded (likely duplicate-key path)
+            fatalError("UNREAD 0x1ce14dd4c")
+        }
+        // 0x1ce14dcd0 lsr x8,x0,#3; 0x1ce14dcd4 and x8,x8,#0x1ffffffffffffff8: word byte offset = (bucket>>6)*8
+        let wordOff = (bucket >> 3) & 0x1ffffffffffffff8
+        // 0x1ce14dcd8 lsl x9,x26,x0: shift is mod 64 on arm64, so bit = bucket & 63
+        let bit = w26 << UInt(bucket & 63)
+        // 0x1ce14dcdc ldr x10,[x24,x8]; 0x1ce14dce0 orr x9,x10,x9; 0x1ce14dce4 str x9,[x24,x8]: set occupancy bit
+        let word = (x24 + wordOff).load(as: UInt.self)
+        (x24 + wordOff).storeBytes(of: word | bit, as: UInt.self)
+        // 0x1ce14dce8 ldr x8,[x20,#0x30]: keys base; 0x1ce14dcec add x9,x8,x0,lsl#4: entry (stride 16)
+        let keys = x20.load(fromByteOffset: 0x30, as: RawPtr.self)
+        // 0x1ce14dcf0 stp x21,x22,[x9]: store key words
+        (keys + bucket * 16).storeBytes(of: k0, as: UInt.self)
+        (keys + bucket * 16 + 8).storeBytes(of: k1, as: UInt.self)
+        // 0x1ce14dcf4 ldr x8,[x20,#0x38]: values base; 0x1ce14dcf8 strb w27,[x8,x0]: store Bool
+        let values = x20.load(fromByteOffset: 0x38, as: RawPtr.self)
+        (values + bucket).storeBytes(of: w27, as: UInt8.self)
+        // 0x1ce14dcfc ldr x8,[x20,#0x10]; 0x1ce14dd00 adds x8,x8,#1; 0x1ce14dd04 b.vs 0x1ce14dd50 (UNREAD trap)
+        let count = x20.load(fromByteOffset: 0x10, as: Int.self)
+        let (next, overflow) = count.addingReportingOverflow(1)
+        if overflow { fatalError("UNREAD 0x1ce14dd50") }
+        // 0x1ce14dd08 str x8,[x20,#0x10]
+        x20.storeBytes(of: next, toByteOffset: 0x10, as: Int.self)
+        // 0x1ce14dd0c add x25,x25,#1
+        x25 += 1
+        // 0x1ce14dd10 subs x19,x19,#1; 0x1ce14dd14 b.ne 0x1ce14dca8
+        x19 -= 1
+    } while x19 != 0
+    // 0x1ce14dd18 b 0x1ce14dd28
+    // 0x1ce14dd28 bl _swift_release_x20
+    release(x20)
+    // 0x1ce14dd2c mov x0,x20; epilogue (ldp x29,x30 / retab)
+    return x20
+}
+// ---- 0x1cdeeee24: selected content ID from UserDefaults (nowPlayingSelectedContentID, fallback nowPlayingSelectedFooterButton)
+import Foundation
+
+// Port of 0x1cdeeee24 (MediaCoreUI). Input: x20 = UserDefaults. Output: String? (x0,x1; x1 == 0 => nil).
+// Source: d-1cdeeee24.s (dump ends at 0x1cdeeeee4; 0x1cdeeeee8 not in dump).
+func port_1cdeeee24(_ x20: UserDefaults) -> String? {
+    // 0x1cdeeee24-0x1cdeeee34: pacibsp, stp x22/x21/x20/x19/x29/x30, add x29 -- frame setup, no Swift equivalent
+    // 0x1cdeeee38-0x1cdeeee54: x22 = 0xd000000000000035 (immortal String literal, count 0x35 = 53); x0 = same value
+    // 0x1cdeeee40-0x1cdeeee4c: x1 = literal object | 0x8000000000000000 (immortal flag); the string is
+    //                          "com.apple.amp.MediaCoreUI.nowPlayingSelectedContentID" (53 bytes, matches)
+    // 0x1cdeeee58-0x1cdeeee5c: _bridgeToObjectiveC -> NSString (x21); ARC/bridging is implicit in Swift
+    let key1 = "com.apple.amp.MediaCoreUI.nowPlayingSelectedContentID"
+
+    // 0x1cdeeee60-0x1cdeeee78: x0 = x20, x2 = key1; msgSend:stringForKey: (-[NSUserDefaults stringForKey:]);
+    //                          retainAutoreleasedReturnValue -> x19; objc_release(key1)
+    var x19 = x20.string(forKey: key1)
+
+    // 0x1cdeeee7c: cbnz x19 -> 0x1cdeeeebc (found: bridge + return)
+    if x19 == nil {
+        // 0x1cdeeee80-0x1cdeeee8c: x0 = x22 + 3 = 0xd000000000000038 (count 0x38 = 56); x1 = literal object | 0x8000000000000000
+        //                          string is "com.apple.amp.MediaCoreUI.nowPlayingSelectedFooterButton" (56 bytes, matches)
+        let key2 = "com.apple.amp.MediaCoreUI.nowPlayingSelectedFooterButton"
+
+        // 0x1cdeeee94-0x1cdeeeeb4: x19 = [x20 stringForKey: key2] (retain autoreleased); objc_release(key2)
+        x19 = x20.string(forKey: key2)
+
+        // 0x1cdeeeeb8: cbz x19 -> 0x1cdeeeee8 (nil path)
+        guard let found = x19 else {
+            // UNREAD 0x1cdeeeee8: the block this branch targets is past the end of the dump; the dump ends at 0x1cdeeeee4.
+            // Not decoded. Returning nil here is an assumption, not verified.
+            return nil
+        }
+        // falls through to 0x1cdeeeebc
+        return found
+    }
+
+    // 0x1cdeeeebc-0x1cdeeeecc: x0 = x19; _unconditionallyBridgeFromObjectiveC -> String (x0,x1); objc_release(x19)
+    // 0x1cdeeeed0-0x1cdeeeee4: x0,x1 = bridged String; epilogue restores x19-x22, retab
+    return x19
+}
+// ---- 0x1cdeeeb38: Optional<NowPlayingHostedContentID> != (1 = changed)
+// Literal port of MediaCoreUI arm64 function 0x1cdeeeb38.
+// Returns bit 0: 1 = NOT equal, 0 = equal.
+// Operands: (x0, x1) = lhs Optional guts, (x2, x3) = rhs Optional guts.
+// A bridge word (x1 / x3) of 0 is treated as nil, from the cbz tests (see UNREAD below).
+// stringCompare stands for bl 0x1d013ed40 (_$ss27_stringCompareWithSmolCheck__9expecting...),
+// called with expecting = 0 (mov w4, #0).
+// retain/release (bl 0x1d013fad0 / 0x1d013fab0) are ARC-only; they do not change the result.
+
+func port1cdeeeb38(
+    x0: UInt, x1: UInt, x2: UInt, x3: UInt,
+    stringCompare: (_ l0: UInt, _ l1: UInt, _ r0: UInt, _ r1: UInt, _ expecting: UInt32) -> Bool
+) -> UInt32 {
+    // 0x1cdeeeb38-0x1cdeeeb48: prologue; cbz x1, 0x1cdeeeb70 (lhs bridge == 0)
+    if x1 == 0 {
+        // 0x1cdeeeb70: cbz x3, 0x1cdeeeb9c (rhs bridge == 0)
+        if x3 == 0 {
+            // 0x1cdeeeb9c-0x1cdeeeba4: x19 = 0; w20 = 0; release(nil); -> return 0
+            return 0
+        }
+        // 0x1cdeeeb74-0x1cdeeeb78: w20 = 1; -> return 1 (lhs nil, rhs not nil)
+        return 1
+    }
+    // 0x1cdeeeb4c: cbz x3, 0x1cdeeeb74 (lhs not nil, rhs nil) -> return 1
+    if x3 == 0 {
+        return 1
+    }
+    // 0x1cdeeeb50: mov x19, x1
+    let x19 = x1
+    // 0x1cdeeeb54-0x1cdeeeb58: cmp x0, x2; b.ne 0x1cdeeeb7c
+    if x0 == x2 {
+        // 0x1cdeeeb5c-0x1cdeeeb60: cmp x19, x3; b.ne 0x1cdeeeb7c
+        if x19 == x3 {
+            // 0x1cdeeeb64-0x1cdeeeb6c: x0 = x19; retain; b 0x1cdeeeba0
+            // 0x1cdeeeba0: w20 = 0 -> release -> return 0 (identical words = equal)
+            return 0
+        }
+    }
+    // 0x1cdeeeb7c-0x1cdeeeb84: x1 = x19; w4 = 0; bl stringCompare(lhs, rhs, .equal)
+    let eq = stringCompare(x0, x19, x2, x3, 0)
+    // 0x1cdeeeb88: mov x20, x0 (compare result)
+    // 0x1cdeeeb8c-0x1cdeeeb90: retain x19
+    // 0x1cdeeeb94: eor w20, w20, #1 -> inverts: w20 = 1 when NOT equal
+    let w20: UInt32 = eq ? 0 : 1
+    // 0x1cdeeeba4-0x1cdeeebb0: release x19; w0 = w20 & 1 (bit 0 is the answer)
+    return w20 & 1
+}
+
+// UNREAD 0x1cdeeeb38: nil encoding of Optional<NowPlayingHostedContentID>. The asm treats bridge word == 0 as nil; the caller's nil layout was not read.
+// UNREAD 0x1d013ed40: callee body not read. Its expecting value 0 was not mapped to a Swift enum case.
+// UNREAD 0x1cdeeeb38: caller HostedContent.init (branch on bit 0 before withMutation) not read; only the bit's meaning is known here.
+// ---- 0x1cdffb04c: HostedContent: withObservationTracking(.didSet) on a WindowProperties value
+// Literal port of MediaCoreUI 0x1cdffb04c (arm64). Not compiled, per task.
+// Unnamed bl/blraa targets are left as UNREAD comments, never named.
+// Entry: x0 = UnsafePointer<UInt8> (value 4 at call site), x20 = self (HostedContent).
+
+import Observation
+
+// UNREAD 0x1cdee44d4 unnamed bl; its result is passed as x2 to Registrar.access (not confirmed what it returns).
+// UNREAD 0x1cdffb0cc unnamed blraa through data at 0x1e8d38a30; receives size in x9; role not confirmed.
+// UNREAD 0x1ce1fa9a8 key path pattern passed to swift_getKeyPath; only x0 is set, x1 is unset; key path target unknown.
+// UNREAD 0x1cdffb1e8 x6 loaded from 0x1e0168000+0xaf0 (disassembly shows garbage bytes there); x7 from +0xb20; both passed to withObservationTracking as args 6 and 7; meaning unknown.
+// UNREAD 0x1cdffb1f4 x5 = (0x1e0169430 global) + 8; meaning unknown.
+// UNREAD 0x1cdffb240 x21 is swifterror: zeroed before the call, never tested after it.
+
+extension HostedContent {
+    func port_1cdffb04c(_ p: UnsafePointer<UInt8>) {
+        // 0x1cdffb06c-0x1cdffb070: x21 = self; x20 = p
+        let x21 = self
+        let x20 = p
+
+        // 0x1cdffb078-0x1cdffb080: x0 = 0; bl Options metadata accessor; x19 = metadata
+        let x19: Any.Type = Observation.Tracking.Options.self
+
+        // 0x1cdffb084-0x1cdffb0ac: VWT = metadata[-1] (autda, disc 0x2e3f); x22 = VWT
+        // 0x1cdffb0b0-0x1cdffb0c0: authenticate again; x8 = VWT[+0x40] = size
+        let size = MemoryLayout<Observation.Tracking.Options>.size // VWT+0x40
+
+        // 0x1cdffb0c4-0x1cdffb0d4: UNREAD 0x1cdffb0cc (blraa, see header); call made with x9 = size
+        // 0x1cdffb0d8-0x1cdffb0e4: x23 = sp - roundup16(size + 15); sp = x23 (alloca of `size` bytes)
+        let x23 = UnsafeMutableRawPointer.allocate(byteCount: size, alignment: 16)
+        defer { x23.deallocate() }
+
+        // 0x1cdffb0ec: w25 = byte at x20 (= 4 at the call site)
+        let w25: UInt8 = x20.pointee
+
+        // 0x1cdffb0f0: x26 = x21[+0x80] = windowProperties
+        let x26 = x21.windowProperties
+
+        // 0x1cdffb0f4-0x1cdffb100: x24 = swift_getKeyPath(pattern 0x1ce1fa9a8)
+        // UNREAD 0x1ce1fa9a8 (see header)
+        let x24: AnyKeyPath = unreadKeyPath_1ce1fa9a8()
+
+        // 0x1cdffb104-0x1cdffb110: x20 = x26 + ivarOffset(global 0x1e7911000+0x7b0); the Registrar lives at that address
+        let x20registrar = registrarAddress(of: x26) // ivar offset from global 0x1e7911000+0x7b0
+
+        // 0x1cdffb110-0x1cdffb11c: stur x26 -> tmp[-0x60] (subject copy on stack)
+        var tmpSubject: AnyObject = x26
+
+        // 0x1cdffb114-0x1cdffb144: x0/x1/x2 set; UNREAD 0x1cdee44d4 returns x2 for access
+        let x2witness = unreadWitness_1cdee44d4()
+
+        // 0x1cdffb148-0x1cdffb158: Registrar.access(subject: tmp[-0x60], keyPath: x24), swiftself = x20registrar
+        // Observation.Registrar.access(_:keyPath:)
+        x20registrar.access(&tmpSubject, keyPath: x24, witness: x2witness)
+
+        // 0x1cdffb158: release x24 (key path)
+        _ = x24
+
+        // 0x1cdffb15c-0x1cdffb174: x9 = x26 + ivarOffset(global 0x1e6362000+0x260); x8 = [x9+0x10] (raw 64-bit)
+        let raw = fieldRaw64(of: x26, at: 0x10) // ivar offset from global 0x1e6362000+0x260
+        // 0x1cdffb174-0x1cdffb17c: if (raw & 0xff00) == 0x500 { w26 = 4 } else { w26 = (raw >> 8) }
+        let w26: UInt8 = (raw & 0xff00) == 0x500 ? 4 : UInt8(truncatingIfNeeded: raw >> 8)
+
+        // 0x1cdffb180-0x1cdffb184: x8 = x23; bl Options.didSet getter (indirect return into x23)
+        // sym _$s11Observation0A8TrackingV7OptionsV6didSetAEvgZ
+        x23.storeBytes(of: Observation.Tracking.Options.didSet, as: Observation.Tracking.Options.self)
+
+        // 0x1cdffb188-0x1cdffb190: tmp[-0x50] = x21 (self); tmp[-0x48] = w25; tmp[-0x47] = w26
+        // Not read again in this function.
+        _ = (x21, w25, w26)
+
+        // 0x1cdffb194-0x1cdffb1a4: box A = swift_allocObject(meta 0x1ee6a5000+0xb88, size 0x18, align 7); x20 = box A
+        let boxA = AllocBoxA() // header 0x10, weak slot at +0x10
+
+        // 0x1cdffb1ac-0x1cdffb1b4: swift_weakInit(&boxA+0x10, x21)
+        boxA.weakSelf = x21 // weak reference to self
+
+        // 0x1cdffb1b8-0x1cdffb1d4: box B = swift_allocObject(meta 0x1ee6a5000+0xbb0, size 0x19, align 7)
+        // box B[+0x10] = boxA; box B[+0x18] = w26
+        let boxB = AllocBoxB(boxA: boxA, flag: w26)
+
+        // 0x1cdffb1d8: swift_retain(boxA)
+        _ = boxA
+
+        // 0x1cdffb1dc-0x1cdffb234: call withObservationTracking<T>(...)
+        //   x0 = x23 (Options, indirect)           -> options
+        //   x1 = apply fn  (0x1cdffd504, pac 0x720f) -> apply closure body (UNREAD body)
+        //   x2 = &tmp[-0x60]                        -> apply context (windowProperties)
+        //   x3 = onChange fn (0x1cdffd52c, pac 0x489d) -> onChange body (UNREAD body)
+        //   x4 = boxB                               -> onChange context
+        //   x5 = (0x1e0169430 global) + 8           -> UNREAD (see header)
+        //   x6, x7                                  -> UNREAD (see header)
+        //   x21 = 0                                 -> swifterror cleared (see header)
+        var swifterror: Error? = nil
+        _ = swifterror
+        Observation.withObservationTracking(
+            { unreadApplyBody_1cdffd504(tmpSubject) },   // UNREAD apply body at 0x1cdffd504
+            options: x23.load(as: Observation.Tracking.Options.self),
+            onChange: { unreadOnChangeBody_1cdffd52c(boxB) } // UNREAD onChange body at 0x1cdffd52c
+        )
+
+        // 0x1cdffb23c: release boxB
+        _ = boxB
+        // 0x1cdffb240-0x1cdffb254: destroy Options via VWT[+0x8] (destroy), arg0 = x23, arg1 = x19
+        x23.load(as: Observation.Tracking.Options.self) // VWT destroy: no-op for trivial OptionSet
+        // 0x1cdffb258: release boxA
+        _ = boxA
+    }
+}
+
+// Placeholders for unnamed/UNREAD items. These are NOT real APIs.
+private func unreadKeyPath_1ce1fa9a8() -> AnyKeyPath { fatalError("UNREAD 0x1ce1fa9a8") }
+private func unreadWitness_1cdee44d4() -> UnsafeRawPointer? { nil } // UNREAD 0x1cdee44d4
+private func unreadApplyBody_1cdffd504(_ s: AnyObject) { } // UNREAD 0x1cdffd504
+private func unreadOnChangeBody_1cdffd52c(_ b: AnyObject) { } // UNREAD 0x1cdffd52c
+private func registrarAddress(of obj: AnyObject) -> Observation.Registrar { fatalError("UNREAD ivar 0x1e7911000+0x7b0") }
+private func fieldRaw64(of obj: AnyObject, at off: Int) -> UInt64 { fatalError("UNREAD ivar 0x1e6362000+0x260") }
+private final class AllocBoxA { var weakSelf: AnyObject? = nil } // 0x18 bytes: header + weak slot
+private final class AllocBoxB { let boxA: AllocBoxA; let flag: UInt8; init(boxA: AllocBoxA, flag: UInt8) { self.boxA = boxA; self.flag = flag } } // 0x19 bytes
+// ---- 0x1cdf5ed04: BackgroundArtwork.init (field names are placeholders by offset)
+// Port of 0x1cdf5ed04 NowPlayingViewModel.BackgroundArtwork.init(artwork:hostedContent:windowProperties:)
+// Literal line-group port from d-1cdf5ed04.s. Not compilable as-is: field names are offsets, and
+// unnamed bl targets are kept as addresses. Pointer-auth (autda/blraa/pacda) and frame/spill
+// instructions are omitted; they carry no Swift-level semantics.
+//
+// Register map: self = x20 (swiftself), copied to x19 (returned in x0 at 0x1cdf5f33c).
+// Args (signature order): artwork = x0 -> x22, hostedContent = x1 -> x25, windowProperties = x2 -> x24.
+
+extension NowPlayingViewModel.BackgroundArtwork {
+    init(artwork: ArtworkArg0, hostedContent: ArgType1, windowProperties: ArgType2) {
+        // 0x1cdf5ed28-0x1cdf5ed34 self/args into callee-saved regs (x19=self, x22=artwork, x25=hostedContent, x24=windowProperties)
+
+        // 0x1cdf5ed60-0x1cdf5ed70 bl 0x1cdeb0b54 with x0=0x1e7913000+0x7e0, x1=0x1ce1f3000+0xfb0
+        // UNREAD 0x1cdeb0b54 target not named; accessor for a global at 0x1e7913000+0x7e0 (likely a once-initialized static)
+        // 0x1cdf5ed74-0x1cdf5ed9c load metadata at [x0-8], x8 = [metadata+0x40] (instance size), witness call via [0x1e8d38a30] (" ©S")
+        // UNREAD 0x1cdf5ed98 witness at " ©S" slot; sized temp buffer of x8 bytes (16-aligned, sp-relative), x9 = x8 reused
+        // 0x1cdf5edc8-0x1cdf5edd0 second same-sized temp buffer, x27 = sp - x12 (rounded size)
+        // UNREAD 0x1cdf5edc4 second witness call with same slot (same buffer type) - intent unknown
+
+        // 0x1cdf5edd4-0x1cdf5edd8 stored-property zeroing
+        //   self.field_0x10 = 0
+        //   self.field_0x20 = 0
+        // 0x1cdf5edd8-0x1cdf5ede4 bl _swift_unknownObjectWeakInit(&self.field_0x18, nil)
+        //   => weak var field_0x18 = nil
+        // 0x1cdf5ede8        self.field_0x98 = 0
+
+        // 0x1cdf5edec-0x1cdf5edf8 self.field_0xa0 = <class ptr from 0x1e0169000+0x458 (cls:dyld_v1)>
+        //   UNREAD field_0xa0 type: stored class pointer written as first word, later used as an exclusive-access target (swift_beginAccess)
+
+        // 0x1cdf5edfc-0x1cdf5ee18 zero-fill self.field_0x28 ... field_0x88 (16-byte stores, last one at 0x81, so 0x81..0x91)
+        //   self.field_0x28 = 0; field_0x38 = 0; field_0x48 = 0; field_0x58 = 0; field_0x68 = 0; field_0x78 = 0; (0x81 partial overlap)
+
+        // 0x1cdf5ee1c-0x1cdf5ee28 self.observationRegistrar storage: x8 = self + [0x1e635f000+0x528] (field offset)
+        //   bl _$s11Observation0A9RegistrarVACycfC => self.<observation registrar> = ObservationRegistrar()
+
+        // 0x1cdf5ee2c-0x1cdf5ee4c weakBox = swift_allocObject(0x1ee69f000+0x470, size 0x18, align 7); swift_weakInit(&weakBox.value, self)
+        //   weakSelfA (x21) = weakBox
+
+        // 0x1cdf5ee50-0x1cdf5ee58 x20 = $sScMMa(0)   (metadata accessor, Concurrency; "sScM")
+        // 0x1cdf5ee5c-0x1cdf5ee70 retain x19 (self), x22 (artwork), x25 (hostedContent), x24 (windowProperties), x21 (weakSelfA)
+        // 0x1cdf5ee70 spill x20 (-> -0xd0)
+
+        // 0x1cdf5ee74 x23 = MainActor.shared   (_$sScM6sharedScMvgZ)
+
+        // 0x1cdf5ee8c-0x1cdf5eec0 closureCtxA = swift_allocObject(0x1ee69f000+0x4e8, size 0x48, align 7)
+        //   closureCtxA.+0x10 = MainActor (x23); .+0x18 = x20 (cls:  0x1e0169000+0xc68 metadata)
+        //   closureCtxA.+0x20 = artwork (x22); .+0x28 = hostedContent (x25)
+        //   closureCtxA.+0x30 = windowProperties (x24); .+0x38 = weakSelfA (x21)
+        //   closureCtxA.+0x40 = typeof(self) (self isa, x16 from 0x1cdf5ed38)
+
+        // 0x1cdf5eeb4-0x1cdf5eec0 swift_beginAccess(&self.field_0xa0, modify, nil)   (x26 = &self.field_0xa0)
+
+        // 0x1cdf5eecc-0x1cdf5eef0 x22 = $sScPMa(0)   (metadata accessor "sScP"); x24 = x25 = [x16+0x38] witness-table slot
+        // UNREAD 0x1cdf5ef24 witness at [meta+0x38] (blraa x8, x17) called with (x0=buf27, w1=1, w2=1, x3=meta)
+        //   => initializes temp buffer x27 of the protocol value; semantics not decoded
+
+        // 0x1cdf5ee8c-... (see above) second allocation:
+        // 0x1cdf5ef28-0x1cdf5ef58 closureCtxB = swift_allocObject(0x1ee69f000+0x510, size 0x30)
+        //   closureCtxB.+0x10 = MainActor (x23); .+0x18 = x20
+        //   closureCtxB.+0x20 = fnptr 0x1ce1ee918 (signed); .+0x28 = closureCtxA (x28)
+        // 0x1cdf5ef58-0x1cdf5ef78 x8 = [meta+0x30] witness; blraa(buf27, w1=1, x2=meta) -> x20 = result
+        // UNREAD 0x1cdf5ef78 witness at [x25+0x30]; result w20 is compared to 1 at 0x1cdf5ef8c (enum-like/Bool result)
+
+        // 0x1cdf5ef8c-0x1cdf5efd4 if result == 1 { x22 = 0x1c00 (task flags); if MainActor != nil { x20/x26 = MainActor.unownedExecutor (0x1cdf5efbc) } }
+        //   else { x20 = buf27; w22 = 0x1c00 | UInt8(rawValue) }
+        //   => Task priority (raw UInt8 in low byte) | 0x1c00 task flags
+        // UNREAD 0x1cdf5efdc $sScP8rawValues5UInt8Vvg: rawValue getter of the value at buf27 (type not decoded)
+
+        // 0x1cdf5efec-0x1cdf5f000 if MainActor == nil { x20 = 0; x26 = 0 }
+
+        // 0x1cdf5f000-0x1cdf5f024 taskCtxA = swift_allocObject(0x1ee69f000+0x538, size 0x20); fnptr 0x1ce1ee920 (signed), ctx weakSelfA (x21)
+
+        // 0x1cdf5f028-0x1cdf5f03c if (executor x20|x26 != 0) { options = (x20, x26) } else { options = nil }
+        // 0x1cdf5f044-0x1cdf5f068 x2 = [dyld_v1 0x1e0169000+0x430] + 8  (type descriptor / result metadata)
+        //   taskA = swift_task_create(flags = w22, options, resultType, fn = 0x1ce1ee948 signed, ctx = taskCtxA)   => x21 = taskA
+
+        // 0x1cdf5f070-0x1cdf5f084 bl 0x1cdebd834(x0 = buf27, x1 = global 0x1e7913000+0x7e0, x2 = 0x1ce1f3000+0xfb0)
+        // UNREAD 0x1cdebd834 target: called with a temp buffer and a global; not decoded
+
+        // 0x1cdf5f088-0x1cdf5f0a0 cancellableMeta = $s7Combine14AnyCancellableCMa(0); w1 = [meta+0x30]; w2 = [meta+0x34]
+        //   x20 = swift_allocObject(cancellableMeta, w1, w2)   (AnyCancellable box)
+        // 0x1cdf5f0a4                swift_retain(taskA)
+        // 0x1cdf5f0a8-0x1cdf5f0c0    cancelClosure = fnptr 0x1cdf5f538 (signed, pacia) ; AnyCancellable(cancel: cancelClosure) with x1 = taskA
+        //   => cancellableA = AnyCancellable { taskA.cancel() }    (cancel closure body at 0x1cdf5f538, UNREAD)
+
+        // 0x1cdf5f0c8-0x1cdf5f0d4 x0 = &tmpA (-0x98), x1 = cancellableA, x22 = &self.field_0xa0 (-0xc0), x20 = x22
+        // UNREAD 0x1ce074d08 assignment/store helper (dst, value) on field_0xa0 storage (not decoded)
+        // 0x1cdf5f0d8-0x1cdf5f0e4 release taskA / buf / tmpA (swift_release)
+        // 0x1cdf5f0ec swift_endAccess(&self.field_0xa0)
+
+        // 0x1cdf5f0f8-0x1cdf5f11c weakBox2 = swift_allocObject(0x1ee69f000+0x470, 0x18); swift_weakInit(&weakBox2.value, self)   (x26)
+        //   release self (x19) - balanced retain
+
+        // 0x1cdf5f124-0x1cdf5f134 x21 = MainActor.shared (0x1cdf5f128); x20 = [0x1e0169000+0xc68] metadata
+        // 0x1cdf5f13c-0x1cdf5f158 closureCtxC = swift_allocObject(0x1ee69f000+0x560, size 0x28)
+        //   .+0x10 = MainActor (x21); .+0x18 = x20; .+0x20 = weakBox2 (x26)
+        // 0x1cdf5f15c-0x1cdf5f168 swift_beginAccess(&self.field_0xa0, modify, nil)
+
+        // 0x1cdf5f170-0x1cdf5f18c witness (saved at -0xe8, discriminator x24) on buf28 (= x28 = buf27-equivalent), w1=1, w2=1, x3 = meta(x26)
+        //   UNREAD same witness as 0x1cdf5ef24 invoked again; initializes second temp buffer
+
+        // 0x1cdf5f190-0x1cdf5f1a4 closureCtxD = swift_allocObject(0x1ee69f000+0x588, size 0x30)
+        //   .+0x10 = MainActor (x21); .+0x18 = x20; .+0x20 = fnptr 0x1ce1ee938 (signed); .+0x28 = closureCtxC (x23)
+
+        // 0x1cdf5f1a8-0x1cdf5f1d4 witness (saved at -0xf0, discriminator x25) with (buf28, w1=1, x2=meta(x26)) -> x20 result
+        // 0x1cdf5f1d8-0x1cdf5f1e0 retain/release (MainActor, closureCtxC)
+        // 0x1cdf5f1e4-0x1cdf5f238 same branch as 0x1cdf5ef8c: if result == 1 -> w24 = 0x1c00 | flags, executor from MainActor;
+        //   else x20 = buf28, w24 = 0x1c00 | UInt8(rawValue(buf28))   (UNREAD 0x1cdf5f234 rawValue getter, same as above)
+
+        // 0x1cdf5f244-0x1cdf5f258 if MainActor == nil { x20 = 0; x25 = 0 }
+        // 0x1cdf5f24c-0x1cdf5f270 taskCtxB = swift_allocObject(0x1ee69f000+0x5b0, size 0x20); fnptr 0x1ce1ee940 (signed); .+0x18 = closureCtxD... see note
+        //   (actually .+0x18 = x22 = closureCtxD)
+        // 0x1cdf5f278-0x1cdf5f2b8 options = (x20, x25) if executor present else nil
+        //   taskB = swift_task_create(flags = w24, options, resultType = [0x1e0169000+0x430]+8, fn = 0x1ce1ee948 signed, ctx = taskCtxB)  => x21 = taskB
+
+        // 0x1cdf5f2c0-0x1cdf5f2d4 bl 0x1cdebd834(x0 = buf28, x1 = global 0x1e7913000+0x7e0, x2 = 0x1ce1f3000+0xfb0)   (same as 0x1cdf5f070, UNREAD)
+        // 0x1cdf5f2d8-0x1cdf5f2e4 w1/w2 = [cancellableMeta+0x30/0x34]; x20 = swift_allocObject(cancellableMeta, w1, w2)
+        // 0x1cdf5f2e8-0x1cdf5f30c cancelClosure2 = fnptr 0x1cdf5f000+0xb44 (signed); cancellableB = AnyCancellable(cancel: cancelClosure2) with x1 = taskB
+        //   UNREAD cancel closure body at 0x1cdf5f000+0xb44 = 0x1cdf5fb44 (not in this .s)
+
+        // 0x1cdf5f310-0x1cdf5f334 assign cancellableB into self.field_0xa0 storage via 0x1ce074d08 (same helper as 0x1cdf5f0d4); swift_endAccess(&self.field_0xa0)
+        // 0x1cdf5f338 release retained MainActor/ctx objects (balanced)
+
+        // 0x1cdf5f33c-0x1cdf5f35c return x0 = self (x19); epilogue
+        // UNREAD: which init fields the two AnyCancellable stores target (field_0xa0 is accessed twice; the second store replaces the first)
+    }
+}
+#endif // wave 3
