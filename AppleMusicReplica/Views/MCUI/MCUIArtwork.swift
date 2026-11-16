@@ -54,11 +54,85 @@ extension MCUI {
     }
 }
 
-// MARK: - ArtworkView (descriptor 0x1ce23f5c0; body witness 0x1cdec2844 -> 0x1cdec1990)
+// MARK: - Environment keys read by the artwork views (names ours; keys/defaults from the binary)
 
 extension MCUI {
-    struct ArtworkView: View {
-        // Field order = Apple's.
+    /// DeviceMetricsKey (allconf; Value witness 0x1ce230871). defaultValue 0x1cdeef2b0 copies a swift_once static (0x1e7911990)
+    /// built by 0x1cdf3fe88: size = nil (+0x10 tag 1), layout = nil (+0x11 = 4), layoutMargins = zeros, sizeClass = nil (+0x38 = 9).
+    struct DeviceMetricsKey: EnvironmentKey {
+        static var defaultValue: NPVM.DeviceMetrics { NPVM.DeviceMetrics(size: nil, layout: nil, layoutMargins: EdgeInsets(), sizeClass: nil) }
+    }
+    /// __Key_displayedArtworkTreatment (@Entry displayedArtworkTreatment, Value witness 0x1ce21ddc5), defaultValue 0x1cdee2894 -> 0x1cdee1d44:
+    /// boxed Standard treatment: primary = mini = .internal("PlaceholderArtwork"), metadata = nil (0xff), ratio 1.0 (0x3ff0...).
+    struct DisplayedArtworkTreatmentKey: EnvironmentKey {
+        static var defaultValue: any NPVM.NowPlayingArtworkTreatment {
+            NPVM.NowPlayingStandardArtworkTreatment(
+                primaryArtwork: NowPlayingLookupID(id: .internal("PlaceholderArtwork")),
+                miniPlayerArtwork: NowPlayingLookupID(id: .internal("PlaceholderArtwork")),
+                metadataArtwork: nil, primaryArtworkIdealAspectRatio: 1.0)
+        }
+    }
+}
+
+extension EnvironmentValues {
+    var mcuiDeviceMetrics: MCUI.NPVM.DeviceMetrics {            // getter reads DeviceMetricsKey (0x1cdeef2b0 default)
+        get { self[MCUI.DeviceMetricsKey.self] } set { self[MCUI.DeviceMetricsKey.self] = newValue }
+    }
+    var mcuiDisplayedArtworkTreatment: any MCUI.NPVM.NowPlayingArtworkTreatment {   // keypath 0x1ce1fc4b0, getter 0x1cdf03b78
+        get { self[MCUI.DisplayedArtworkTreatmentKey.self] } set { self[MCUI.DisplayedArtworkTreatmentKey.self] = newValue }
+    }
+}
+
+// MARK: - NowPlayingLookupArtworkTreatment + the lookup helpers PrimaryArtworkView calls
+
+extension MCUI.NPVM {
+    /// protocol NowPlayingLookupArtworkTreatment (descriptor 0x1ce23ce70). Requirement order read from the Standard witness
+    /// table 0x1ee6a37d8: [1] primaryArtwork, [2] miniPlayerArtwork, [3] metadataArtwork (names ours: taken from the Standard fields returned).
+    protocol NowPlayingLookupArtworkTreatment {
+        var primaryArtwork: MCUI.NowPlayingLookupID? { get }
+        var miniPlayerArtwork: MCUI.NowPlayingLookupID? { get }
+        var metadataArtwork: MCUI.NowPlayingLookupID? { get }
+    }
+}
+extension MCUI.NPVM.NowPlayingStandardArtworkTreatment: MCUI.NPVM.NowPlayingLookupArtworkTreatment {}   // allconf line 309
+
+extension MCUI {
+    /// primaryArtworkAspectRatio (0x1cdee96e0).
+    static func primaryArtworkAspectRatio(_ t: any NPVM.NowPlayingArtworkTreatment) -> CGFloat? {
+        guard let s = t as? NPVM.NowPlayingStandardArtworkTreatment else { return nil }   // cast 0x1cdee97a4
+        return max(min(s.primaryArtworkIdealAspectRatio, 1.7777777777777777), 0.5625)      // const 0x1ce1f68b0; fcsel gt / ls
+    }
+
+    /// miniPlayerStillArtwork (0x1ce012d8c).
+    static func miniPlayerStillArtwork(_ t: any NPVM.NowPlayingArtworkTreatment) -> NowPlayingLookupID? {
+        // UNREAD-port: first branch `if let v = t as? NowPlayingMPCVideoOutputArtworkTreatment, v.videoOffTreatment == nil { return
+        //   (t as? any NowPlayingLookupArtworkTreatment)?.miniPlayerArtwork }` (0x1ce012e54, 0x1cdfcc72c, 0x1cdec2b70): the MPC video
+        //   treatment type is not ported (descriptor 0x1ce23ced8, fields in the notes below).
+        guard let mini = (t as? any NPVM.NowPlayingLookupArtworkTreatment)?.miniPlayerArtwork else { return nil }   // 0x1ce012ef0
+        return mini != (t as? any NPVM.NowPlayingLookupArtworkTreatment)?.primaryArtwork ? mini : nil               // 0x1ce012f20.., 0x1ce013104
+    }
+
+    /// miniPlayerStillAspectRatio (0x1cdede3d8).
+    static func miniPlayerStillAspectRatio(_ t: any NPVM.NowPlayingArtworkTreatment) -> CGFloat? {
+        guard let s = t as? NPVM.NowPlayingStandardArtworkTreatment else { return nil }   // cast 0x1cdede4a0
+        return s.primaryArtwork == s.miniPlayerArtwork ? primaryArtworkAspectRatio(t) : nil   // 0x1cdede4d0.., 0x1cdede6b0
+    }
+}
+
+// MARK: - ArtworkView (descriptor 0x1ce23f5c0; body witness 0x1cdec2844 -> 0x1cdec1990)
+
+// Gate MCUI_NEEDS_MCUI: needs the NowPlayingController protocol (other file) via PrimaryArtworkView<A>, and ArtworkClipShape /
+//   ArtworkShadowModifier / ArtworkInnerStrokeModifier, which MCUIArtworkModifiers.swift declares fileprivate (must become internal).
+// Gate MCUI_APPLE_INTERNAL: ArtworkCornerModifier uses SwiftUI.LazyState (SwiftUIPrivate).
+// bodytype (bodytype.py NowPlayingView.ArtworkView, verbatim):
+//   IDView<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<Color,
+//   _BackgroundModifier<Optional<BackgroundArtwork<A>>>>, ArtworkCornerModifier>,
+//   _BackgroundModifier<Optional<ModifiedContent<PrimaryArtworkView<A>, _OpacityEffect>>>>, _MatchedGeometryEffect<ArtworkGeometryID>>,
+//   _SafeAreaRegionsIgnoringLayout>, _CompositingGroupEffect>, _AllowsHitTestingModifier>, Optional<AnyHashable>>
+#if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
+extension MCUI {
+    struct ArtworkView<A: NowPlayingController>: View {
+        // Field order = Apple's (field descriptor 0x1ce23f5c0; types resolved from it).
         // @Environment(\.activeArtworkPlacement) var activeArtworkPlacement: ArtworkPlacement  (ActiveArtworkPlacementKey)
         // init(isBackgroundArtworkSupported:geometryID:) = 0x1ce01039c (callers 0x1ce17355c/0x1ce17409c/0x1ce17657c);
         // keypath patterns it stores, with the EnvironmentKey each getter reads:
@@ -72,36 +146,35 @@ extension MCUI {
         // @Environment(\.currentItemID) var currentItemID: AnyHashable?        // field type Environment<AnyHashable?>
         // @Environment(\.layout) var layout: DeviceMetricsLayout?
         // @Environment(\.namespace) var namespace: Namespace.ID
-        @Environment(Presentation.self) var presentation
-        @Environment(MiniPlayerAppearance.self) var miniPlayerAppearance
+        @Environment(\.mcuiActiveArtworkPlacement) var activeArtworkPlacement           // +0x00, keypath 0x1ce1fc578
+        @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment              // +0x10, keypath 0x1ce1fc4b0
+        @Environment(\.mcuiCurrentItemID) var currentItemID                             // +0x40, keypath 0x1ce1fc500
+        @Environment(\.mcuiDeviceMetrics.layout) var layout                             // +0x70, keypath 0x1ce1fc528 (path = deviceMetrics.layout; 1st component UNREAD 0x1cded860c)
+        let namespace: Namespace.ID                                                     // +0x80 Environment<?>, keypath 0x1ce1fc470 (OptionalNamespaceKey; unwrap UNREAD 0x1cded8514); stand-in
+        @Environment(NPVM.Presentation.self) var presentation                           // +0x90
+        @Environment(NPVM.Artwork.MiniPlayerAppearance.self) var miniPlayerAppearance   // +0xa0
         let isBackgroundArtworkSupported: Bool          // self+0xa9
         let geometryID: ArtworkGeometryID
-        let namespace: Namespace.ID                     // stand-in for the env value above until its key is read
 
         var body: some View {
             Color.clear                                                         // 0x1cdec1e48
-                .background(alignment: .top) {                                  // 0x1cdec1ea4, closure 0x1ce00faf8
-                    // if isBackgroundArtworkSupported,                         // self+0xa9 == 1 (0x1ce00fb1c)
-                    //    let t = artworkTreatment as? NowPlayingBackgroundStaticArtworkTreatment {  // 0x1ce00fb68
-                    //     BackgroundArtwork(treatment: t)                       // init 0x1ce00fc10
-                    // }                                                         // else nil (0x1ce015f78)
-                    // (BackgroundArtwork: see its section below)
-                }
-                // .modifier(ArtworkCornerModifier(isVideo: false))            // helper 0x1cdee9044, w0 = 0 (0x1cdec1ef0)
-                // (ArtworkCornerModifier: see its section below)
+                // .background(alignment: .top) { Optional<BackgroundArtwork<A>> }  // 0x1cdec1ea4, closure 0x1ce00faf8. BackgroundArtwork is
+                //   comment-only below (background path not ported); on the mini path the closure yields nil:
+                //   `if isBackgroundArtworkSupported, let t = artworkTreatment as? NowPlayingBackgroundStaticArtworkTreatment`
+                //   (self+0xa9 == 1 (0x1ce00fb1c); cast 0x1ce00fb68; BackgroundArtwork init 0x1ce00fc10; else nil 0x1ce015f78)
+                .modifier(ArtworkCornerModifier(isVideo: false))                // helper 0x1cdee9044, w0 = 0 (0x1cdec1ef0)
                 .background(alignment: .top) {                                  // 0x1cdec1fc4, closure 0x1ce00fdec
-                    // if activeArtworkPlacement != .background {               // self+0/+8 env; raw 1 -> nil (0x1ce00feb0, 0x1ce0100c4)
-                    //     PrimaryArtworkView(                                  // init 0x1ce01023c
-                    //         artworkTreatment: artworkTreatment,              // self+0x10 (0x1ce00fec0)
-                    //         layout: layout ?? .compact,                      // self+0x70; nil(4) -> 0 (csel 0x1ce00fedc)
-                    //         playerStyle: presentation.playerStyle,           // 0x1cdee8f24 (0x1ce00ff00)
-                    //         presentationStyle: (layout == .compact || layout == .compactLandscape || layout == nil)
-                    //                            && presentation.isMiniPlayerInstalled   // mask 0x13 (0x1ce00ff38), +0x11 (0x1ce00ffac)
-                    //                            ? .morphWithArtworkTranslation : .sheet) // w3 = 1 / 0 (0x1ce00ffb8 / 0x1ce0100e0)
-                    //     .opacity(miniPlayerAppearance.isHidden && presentation.playerStyle == .mini ? 0 : 1)
-                    //                                                           // self+0xa0 env, +0x13 (0x1ce010178); 0x1ce010234
-                    // }
-                    // (Commented until activeArtworkPlacement / artworkTreatment / layout env keys are ported.)
+                    if activeArtworkPlacement != .background {                  // raw 1 -> nil (0x1ce00feb0, 0x1ce0100c4)
+                        PrimaryArtworkView<A>(                                  // init 0x1ce01023c
+                            artworkTreatment: artworkTreatment,                 // self+0x10 (0x1ce00fec0)
+                            layout: layout ?? .compact,                         // nil(4) -> 0 (csel 0x1ce00fedc)
+                            playerStyle: presentation.playerStyle,              // 0x1cdee8f24 (0x1ce00ff00)
+                            presentationStyle: (layout == .compact || layout == .compactLandscape || layout == nil)
+                                               && presentation.isMiniPlayerInstalled   // mask 0x13 (0x1ce00ff38), +0x11 (0x1ce00ffac)
+                                               ? .morphWithArtworkTranslation : .sheet) // w3 = 1 / 0 (0x1ce00ffb8 / 0x1ce0100e0)
+                            .opacity(miniPlayerAppearance.isHidden && presentation.playerStyle == .mini ? 0 : 1)
+                                                                                // self+0xa0 env, +0x13 (0x1ce010178); 0x1ce010234
+                    }
                 }
                 .matchedGeometryEffect(id: geometryID, in: namespace,           // 0x1cdec2070
                                        properties: .frame, anchor: .center,
@@ -109,10 +182,11 @@ extension MCUI {
                 .ignoresSafeArea(.all, edges: .all)                             // 0x1cdec2108
                 .compositingGroup()                                             // 0x1cdec2160
                 .allowsHitTesting(presentation.playerStyle == .fullScreen)      // 0x1cdec218c..0x1cdec2194
-                // .id(currentItemID)                                           // 0x1cdec2268 (AnyHashable?, CurrentItemIDKey)
+                .id(currentItemID)                                              // 0x1cdec2268 (IDView<_, AnyHashable?>, CurrentItemIDKey)
         }
     }
 }
+#endif
 
 // MARK: - BackgroundArtwork (descriptor 0x1ce23f6e8)
 // Fields: treatment: NowPlayingBackgroundStaticArtworkTreatment; @Environment(\.activeArtworkPlacement)
@@ -270,7 +344,248 @@ extension MCUI {
 //   }
 // DefaultArtwork (@Observable, descriptor 0x1ce23fdb8): isExpanded: Bool (+0x10)
 
-// MARK: - PrimaryArtworkView (descriptor 0x1ce23f68c; body witness 0x1ce014b50 -> 0x1ce013160)
+// MARK: - CODE: ArtworkCornerModifier (see the notes above for addresses)
+// Gate MCUI_APPLE_INTERNAL: __cornerStyle is SwiftUI.LazyState (import SwiftUIPrivate). Gate MCUI_NEEDS_MCUI: @EnvironmentObject lifecycle
+//   (Apple's field is EnvironmentObject; NPVM.Lifecycle is @Observable there, so its declaration/lookup must be reconciled by its owner).
+// bodytype: ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<_ViewModifier_Content<ArtworkCornerModifier>,
+//   _EnvironmentKeyWritingModifier<ArtworkCornerStyle>>, _AppearanceActionModifier>, onChange<DeviceMetrics.Layout?>>, onChange<TransitionPhase>>,
+//   onChange<Placement>>, onChange<Bool>>   (from the notes above)
+#if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
+extension MCUI {
+    struct ArtworkCornerModifier: ViewModifier {
+        let isVideo: Bool                                                                // self+0
+        @Environment(\.mcuiActiveArtworkPlacement) var activeArtworkPlacement
+        @Environment(\.mcuiDeviceMetrics.layout) var layout
+        @Environment(NPVM.Artwork.DefaultArtwork.self) var defaultArtwork
+        @Environment(NPVM.Presentation.self) var presentation
+        @EnvironmentObject var lifecycle: NPVM.Lifecycle
+        @LazyState var cornerStyle: ArtworkCornerStyle                                   // UNREAD 0x1ce0a93e4: initial value (init reads metadata at 0x1e790c368/0x1e790c370)
+
+        func body(content: Content) -> some View {                                       // 0x1cded78ac -> 0x1cdebce64
+            content
+                .environment(\.artworkCornerStyle, cornerStyle)                          // LazyState.wrappedValue 0x1cdebd144
+                .onAppear { cornerStyle = cornerStyle(for: activeArtworkPlacement, layout: layout) }   // 0x1ce0a9b10
+                .onChange(of: layout, initial: true) { cornerStyle = cornerStyle(for: activeArtworkPlacement, layout: layout) }   // 0x1cdebd2d0, w1 = 1
+                .onChange(of: lifecycle.transitionPhase, initial: false) {               // 0x1cdebd454 -> 0x1ce0a9c40
+                    if activeArtworkPlacement == .background,                            // == 1 (0x1ce0a9e48)
+                       Self.isMidTransition(lifecycle.transitionPhase) {                 // phase - 1 < 3 (0x1ce0a9ed0)
+                        cornerStyle = ArtworkCornerStyle(radius: 0, style: .circular)    // static 0x1e6378598
+                    }
+                }
+                .onChange(of: activeArtworkPlacement, initial: false) { old, new in      // 0x1cdebd534 -> 0x1ce0a9fec
+                    let deferred: Bool
+                    if old == .miniPlayer || new == .miniPlayer {                        // raw 4 (0x1ce0aa1f4, 0x1ce0aa2e4)
+                        deferred = (layout == .compact || layout == .compactLandscape || layout == nil)   // mask 0x13 (0x1ce0aa230)
+                                   && presentation.isMiniPlayerInstalled                 // +0x11 (0x1ce0aa2cc)
+                    } else {
+                        deferred = old == .background || new == .background              // (0x1ce0aa2dc, 0x1ce0aa2f8)
+                    }
+                    if deferred {
+                        cornerStyle = cornerStyle(for: old, layout: layout)              // 0x1ce0aa32c
+                        // UNREAD 0x1ce0aaae8 animateCornerStyle(to: new) dispatched with DispatchQueue.main.async (0x1ce0aa54c, block
+                        //   0x1ce0addf8): needs defaultSheetMetrics.transitionSpringParameters(highSpeed: false) (spring, notes above).
+                    } else {
+                        cornerStyle = cornerStyle(for: new, layout: layout)              // 0x1ce0aa5c8
+                    }
+                }
+                .onChange(of: defaultArtwork.isExpanded, initial: false) {               // 0x1cdebd68c -> 0x1ce0aa650
+                    guard isVideo, activeArtworkPlacement == .default,                   // self+0 (0x1ce0aa6ec); env (0x1ce0aa80c)
+                          layout == .compact || layout == .regular else { return }       // 0 or 2 (0x1ce0aa824..)
+                    withAnimation(.default) {                                            // 0x1ce0aa83c, 0x1ce0aa86c; body 0x1ce0aa894
+                        cornerStyle = defaultArtwork.isExpanded
+                            ? ArtworkCornerStyle(radius: 0, style: .circular)            // static 0x1e6378598
+                            : ArtworkCornerStyle(radius: 10, style: .circular)           // 0x4024000000000000, global 0x1e01083c0
+                    }
+                }
+        }
+
+        static func isMidTransition(_ p: NPVM.LifecycleTransitionPhase) -> Bool {         // raw 1...3 (0x1ce0a9ed0)
+            p == .expandingAfterCancelledDismissal || p == .expanded || p == .dismissingInteractively
+        }
+
+        /// cornerStyle(for:layout:) 0x1ce0a9860
+        func cornerStyle(for placement: ArtworkPlacement, layout: DeviceMetricsLayout?) -> ArtworkCornerStyle {
+            switch placement {
+            case .default:                                                               // raw 0 (0x1ce0a98f4)
+                if isVideo, defaultArtwork.isExpanded,                                   // self+0 (0x1ce0a98f8); +0x10 (0x1ce0a997c)
+                   layout == .compact || layout == .regular {                            // (raw & ~2) == 0 (0x1ce0a9984..0x1ce0a998c)
+                    return ArtworkCornerStyle(radius: 0, style: .circular)               // static once 0x1ce0a9144
+                }
+                return ArtworkCornerStyle(radius: 10, style: .circular)                  // 0x4024000000000000, global 0x1e01083c0 (0x1ce0a9994)
+            case .background:                                                            // raw 1 -> static once 0x1ce0a907c
+                return ArtworkCornerStyle(radius: UITraitCollection.current.displayCornerRadius, style: .continuous)
+            case .header, .metadata:                                                     // raw 2, 3 (0x1ce0a9894)
+                return ArtworkCornerStyle(radius: 6.5, style: .continuous)               // 0x401a000000000000, global 0x1e01083b0
+            case .miniPlayer:                                                            // raw 4 (0x1ce0a99ec)
+                return ArtworkCornerStyle(radius: layout == .compact ? 5 : 7, style: .continuous)
+            }
+        }
+    }
+}
+#endif
+
+// MARK: - CODE: ArtworkStyleModifier + AppliedArtworkStyle + StrokeStyle + ArtworkMacHoverEffect
+// Gate MCUI_NEEDS_MCUI: uses ArtworkClipShape / ArtworkInnerStrokeModifier / ArtworkShadowModifier (fileprivate in MCUIArtworkModifiers.swift)
+//   and ArtworkCornerModifier above. Gate MCUI_APPLE_INTERNAL: StrokeStyle.resolve(in:) + ShapeStyle.blendMode.
+// bodytype (bodytype.py ArtworkStyleModifier, verbatim): ModifiedContent<ModifiedContent<_ViewModifier_Content<ArtworkStyleModifier>,
+//   ArtworkStyleModifier.AppliedArtworkStyle<ArtworkStyleModifier.StrokeStyle>>, _AnimationModifier<Bool>>
+#if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
+extension MCUI {
+    struct ArtworkStyleModifier: ViewModifier {
+        @Environment(\.mcuiActiveArtworkPlacement) var activeArtworkPlacement
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics
+        @Environment(NPVM.Presentation.self) var presentation
+        @Environment(NPVM.Artwork.MiniPlayerAppearance.self) var miniPlayerAppearance
+        @Environment(\.pixelLength) var pixelLength
+        @Environment(NPVM.Artwork.DefaultArtwork.self) var defaultArtwork
+
+        func body(content: Content) -> some View {                                       // 0x1cdee2c54 -> 0x1cdeddf80
+            content
+                .modifier(AppliedArtworkStyle(
+                    innerStrokeStyle: StrokeStyle(isArtworkFloating: isArtworkFloating,  // 0x1cdec03a4
+                                                  playerStyle: presentation.playerStyle),  // +0x12 (0x1cdede130)
+                    innerStrokeWidth: innerStrokeWidth,                                   // 0x1cdede154..0x1cdede180
+                    shadow: shadow))                                                      // 0x1cdedf1e0
+                .animation(.default, value: defaultArtwork.isExpanded)                    // 0x1cdede2e0, +0x10 (0x1cdede360)
+        }
+
+        var innerStrokeWidth: CGFloat {
+            switch activeArtworkPlacement {
+            case .default: return pixelLength                                             // env read 0x1cdee2a98
+            case .background, .metadata: return 0
+            case .header, .miniPlayer: return 0.5
+            }
+        }
+
+        /// 0x1cdec03a4: miniPlayerAppearance.isFloating (+0x11) && playerStyle == .mini (+0x12) && presentation.isEnabled (+0x20)
+        var isArtworkFloating: Bool {
+            miniPlayerAppearance.isFloating && presentation.playerStyle == .mini && presentation.isEnabled
+        }
+
+        /// 0x1cdedf1e0 (statics in MCUIArtworkModifiers.swift, 0x1e63784a8..0x1e6378570)
+        var shadow: ArtworkShadow {
+            switch activeArtworkPlacement {
+            case .default:
+                if deviceMetrics.sizeClass == .class1 {                                   // DeviceMetrics +0x38, raw 0 (0x1cdedf4c0)
+                    return defaultArtwork.isExpanded ? .defaultClass1Expanded : .defaultClass1
+                } else {                                                                  // other classes and nil (9)
+                    return defaultArtwork.isExpanded ? .defaultOtherExpanded : .defaultOther
+                }
+            case .header: return .header
+            case .miniPlayer: return isArtworkFloating ? .miniPlayerFloating : .none
+            case .background, .metadata: return .none
+            }
+        }
+
+        // ArtworkStyleModifier.AppliedArtworkStyle<S> (descriptor 0x1ce243a04; body 0x1ce0ac3a8 -> 0x1ce0abc20)
+        struct AppliedArtworkStyle<S: ShapeStyle>: ViewModifier {
+            let innerStrokeStyle: S
+            let innerStrokeWidth: CGFloat
+            let shadow: ArtworkShadow
+            func body(content: Content) -> some View {
+                content
+                    .modifier(ArtworkMacHoverEffect())
+                    .modifier(ArtworkClipShape())
+                    .modifier(ArtworkInnerStrokeModifier(shapeStyle: innerStrokeStyle, lineWidth: innerStrokeWidth))
+                    .modifier(ArtworkShadowModifier(shadow: shadow))
+            }
+        }
+
+        // ArtworkStyleModifier.StrokeStyle (descriptor 0x1ce243b60): resolve(in:) 0x1ce0ac660 -> 0x1ce0ac3ac
+        struct StrokeStyle: ShapeStyle {
+            let isArtworkFloating: Bool                                                   // byte +0 (0x1ce0ac4c4)
+            let playerStyle: NPVM.PlayerStyle                                             // byte +1
+            func resolve(in environment: EnvironmentValues) -> AnyShapeStyle {
+                if isArtworkFloating {
+                    return AnyShapeStyle(Color.white.opacity(0.2).blendMode(.plusLighter))   // 0.2 @0x1ce1eccd8
+                } else if environment.colorScheme == .dark && playerStyle == .mini {      // 0x1ce0ac5b4, byte +1 == 0 (0x1ce0ac5ec)
+                    return AnyShapeStyle(Color.white.opacity(0.12))                       // 0x1ce1f8fa0
+                } else {
+                    return AnyShapeStyle(Color.black.opacity(0.08))                       // 0x1ce1f9190
+                }
+            }
+        }
+    }
+
+    // ArtworkMacHoverEffect (descriptor 0x1ce243b44; body 0x1ce0abae4)
+    struct ArtworkMacHoverEffect: ViewModifier {
+        @Environment(NPVM.Artwork.MiniPlayerAppearance.self) var artworkAppearance
+        @Environment(NPVM.Presentation.self) var presentation
+        func body(content: Content) -> some View {
+            content.animation(.interpolatingSpring(mass: 1, stiffness: 350, damping: 40)) { c in   // static, once 0x1cdfb492c
+                c.overlay(alignment: .center) {                                          // 0x1ce0ab75c
+                    if artworkAppearance.showsExpansionIndicator                          // +0x12 (0x1ce0ab934)
+                        && presentation.playerStyle == .mini                              // +0x12 == 0 (0x1ce0ab9c8)
+                        && presentation.isEnabled {                                       // +0x20 (0x1ce0aba0c)
+                        Color.black.opacity(0.25)                                         // 0x1ce0aba24
+                        // UNREAD NowPlayingExpansionGlyph() .font(.title2.weight(.medium)) .foregroundStyle(.white)   // body of the glyph UNREAD
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
+
+// MARK: - CODE: PrimaryArtworkView (descriptor 0x1ce23f68c; body witness 0x1ce014b50 -> 0x1ce013160)
+// Gate MCUI_NEEDS_MCUI: NowPlayingController protocol (+ its `Lookup: ViewLookup` associated type), RootController<A>, HostedContent, AutomationModifier.
+// bodytype (decoded from bodytype.py's raw type, Body witness 0x1ce2258f9):
+//   ModifiedContent<ModifiedContent<ModifiedContent<Color, _OverlayModifier<Optional<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<
+//     ModifiedContent<A.Lookup.Lookup, _AspectRatioLayout>, ArtworkStyleModifier>, some(onTapGesture)>, AutomationModifier>, ArtworkCornerModifier>>>>,
+//     _OpacityEffect>, _OverlayModifier<Optional<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<A.Lookup.Lookup, _AspectRatioLayout>,
+//     ArtworkStyleModifier>, _OpacityEffect>, ArtworkCornerModifier>>>>, MiniPlayerArtworkOpacityAnimation>
+// HOW THE IMAGE GETS IN: `A.Lookup` (NowPlayingController's `Lookup: ViewLookup`, a getter at witness +0x30) supplies, per NowPlayingLookupID,
+//   `view(for:) -> Optional<A.Lookup.Lookup>` (ViewLookup requirement at witness +0x30: _ViewLookupNode.view 0x1cdeea158 does
+//   `ids.firstIndex(of: id)` then `storage.view(atIndex:)`, nil when absent). The app must supply that view per lookup ID.
+#if MCUI_NEEDS_MCUI
+extension MCUI {
+    struct PrimaryArtworkView<A: NowPlayingController>: View {
+        let artworkTreatment: any NPVM.NowPlayingArtworkTreatment                        // +0x00 (copy 0x1cdece5d8)
+        let layout: DeviceMetricsLayout                                                  // +0x28
+        let playerStyle: NPVM.PlayerStyle                                                // +0x29
+        let presentationStyle: NPVM.PresentationStyle                                    // +0x2a
+        @RootController<A> var controller                                                // +0x30/+0x38 (built by 0x1cdebdf88; wrapper API UNREAD)
+        @Environment(NPVM.HostedContent.self) var hostedContent                          // +0x40/+0x48
+
+        var body: some View {                                                            // 0x1ce013160
+            Color.clear                                                                  // 0x1ce013688
+                .overlay(alignment: .center) {                                           // 0x1ce0136f0, closure 0x1ce0166b4 -> 0x1ce01399c
+                    if let lookup = (artworkTreatment as? any NPVM.NowPlayingLookupArtworkTreatment)?.primaryArtwork,   // 0x1cdeed468..0x1ce013e6c
+                       let view = controller.lookup.view(for: lookup) {                  // 0x1cded78c8 + 0x1cdeebf70 -> 0x1cdeea158 (member names UNREAD)
+                        view
+                            .aspectRatio(MCUI.primaryArtworkAspectRatio(artworkTreatment), contentMode: .fit)   // 0x1ce013f7c, w2 = 0
+                            .modifier(ArtworkStyleModifier())                            // helper 0x1cdec13f8
+                            .onTapGesture(count: 1) {                                    // 0x1ce01408c, action 0x1ce016714 -> 0x1ce01420c
+                                guard layout != .regularExtended else { return }         // self+0x28 == 3 (0x1ce0142ac)
+                                if hostedContent.displayedContent != nil {               // keypath 0x1ce1fd758 (0x1ce014344)
+                                    // UNREAD logger.log("Dismissing selected content because artwork was tapped")   // default level (0x1ce0143dc)
+                                    // UNREAD hostedContent.<0x1cdff8f38>(nil, reason: .layoutDependent)             // x1 = 0, w2 = 1 (0x1ce01446c)
+                                }
+                            }
+                            .modifier(AutomationModifier(identifier: "artwork", attributes: []))   // 0x1cdee9428, "artwork" (0x1ce0140e0)
+                            .modifier(ArtworkCornerModifier(isVideo: false))             // 0x1cdee9044, w0 = 0 (0x1ce014168)
+                    }                                                                    // else nil (0x1ce0141a0)
+                }
+                .opacity(MCUI.miniPlayerStillArtwork(artworkTreatment) == nil ? 1 : (playerStyle == .mini ? 0 : 1))   // 0x1ce013708..0x1ce013824
+                .overlay(alignment: .center) {                                           // 0x1ce0138e0, closure 0x1ce0166c0 -> 0x1ce0144b0
+                    if let still = MCUI.miniPlayerStillArtwork(artworkTreatment),        // 0x1ce014814
+                       let view = controller.lookup.view(for: still) {                   // 0x1cded78c8, 0x1cdeebf70
+                        view
+                            .aspectRatio(MCUI.miniPlayerStillAspectRatio(artworkTreatment), contentMode: .fit)   // 0x1ce014984, w2 = 0
+                            .modifier(ArtworkStyleModifier())                            // 0x1cdec13f8
+                            .opacity(playerStyle == .mini ? 1 : 0)                       // self+0x29 (0x1ce014a14..0x1ce014a24)
+                            .modifier(ArtworkCornerModifier(isVideo: false))             // 0x1cdee9044, w0 = 0 (0x1ce014aac)
+                    }                                                                    // else nil (0x1ce014ae0)
+                }
+                // UNREAD .modifier(MiniPlayerArtworkOpacityAnimation(playerStyle: playerStyle, presentationStyle: presentationStyle))
+                //   init 0x1ce011770 (stores both enums + @Environment keypath 0x1ce1fc4b0 = displayedArtworkTreatment); its
+                //   body(content:) = content.animation(<UNREAD>, value: Bool) is not read.
+        }
+    }
+}
+#endif
+
+// MARK: - PrimaryArtworkView notes (descriptor 0x1ce23f68c; body witness 0x1ce014b50 -> 0x1ce013160)
 // init 0x1ce01023c stores, in order:
 //   artworkTreatment: any NowPlayingArtworkTreatment   (+0x00, existential copy 0x1cdece5d8)
 //   layout: DeviceMetricsLayout                        (+0x28)
