@@ -314,5 +314,71 @@ extension MCUI {
 //
 // ArtworkStyleModifier (descriptor 0x1ce2439e8) fields: @Environment(\.activeArtworkPlacement),
 //   @Environment(\.deviceMetrics), @Environment(Presentation.self), @Environment(MiniPlayerAppearance.self),
-//   @Environment(\.pixelLength), @Environment(Artwork.DefaultArtwork.self)   body: UNREAD
-// AutomationModifier (descriptor 0x1ce24a858): identifier: String, attributes: [String], @Environment placement  body: UNREAD
+//   @Environment(\.pixelLength), @Environment(Artwork.DefaultArtwork.self)
+// body(content:) (0x1cdee2c54 -> 0x1cdeddf80):
+//   content
+//     .modifier(AppliedArtworkStyle(
+//         innerStrokeStyle: StrokeStyle(isArtworkFloating: isArtworkFloating,      // 0x1cdec03a4
+//                                       playerStyle: presentation.playerStyle),     // +0x12 (0x1cdede130)
+//         innerStrokeWidth: { switch activeArtworkPlacement {                       // 0x1cdede154..0x1cdede180
+//             case .default: pixelLength                                            // env read 0x1cdee2a98
+//             case .background, .metadata: 0
+//             case .header, .miniPlayer: 0.5 } }(),
+//         shadow: shadow))                                                          // 0x1cdedf1e0
+//     .animation(.default, value: defaultArtwork.isExpanded)                        // 0x1cdede2e0, +0x10 (0x1cdede360)
+//
+//   isArtworkFloating (0x1cdec03a4) = miniPlayerAppearance.isFloating             // +0x11 (0x1cdec0444)
+//       && presentation.playerStyle == .mini                                     // +0x12 (0x1cdec04d0)
+//       && presentation.isEnabled                                                // +0x20 (0x1cdec053c; name by field order)
+//
+//   shadow (0x1cdedf1e0) -> ArtworkShadow(color, opacity, radius, xOffset, yOffset)  // descriptor 0x1ce243a40
+//     switch activeArtworkPlacement {
+//     case .default:
+//         if deviceMetrics.sizeClass == .class1 {                                 // DeviceMetrics +0x38, raw 0 (0x1cdedf4c0)
+//             defaultArtwork.isExpanded ? (.black, 0.45, 24, 0, 10) : (.black, 0.15, 6, 0, 1)   // 0x1e6378520 / 0x1e63784f8
+//         } else {                                                                 // other classes and nil (9)
+//             defaultArtwork.isExpanded ? (.black, 0.45, 32, 0, 16) : (.black, 0.15, 8, 0, 4)   // 0x1e63784d0 / 0x1e63784a8
+//         }
+//     case .header: (.black, 0.3, 8, 0, 2)                                         // 0x1e6378570
+//     case .miniPlayer: isArtworkFloating ? (.black, 0.5, 4, 0, 4) : .none          // 0x1e6378548
+//     case .background, .metadata: .none                                           // .none = (.clear, 0, 0, 0, 0) 0x1e79268a8
+//     }
+//     (constants at 0x1ce205e40..0x1ce205ee0, read as (opacity, radius), (x, y) pairs)
+//
+// AppliedArtworkStyle<S: ShapeStyle> (descriptor 0x1ce243a04): innerStrokeStyle: S, innerStrokeWidth: CGFloat,
+//   shadow: ArtworkShadow.  body(content:) (0x1ce0ac3a8 -> 0x1ce0abc20), from its Body type:
+//   content.modifier(ArtworkMacHoverEffect(...))                                  // UNREAD
+//          .modifier(ArtworkClipShape())
+//          .modifier(ArtworkInnerStrokeModifier(style: innerStrokeStyle, width: innerStrokeWidth))   // UNREAD body
+//          .modifier(ArtworkShadowModifier(shadow: shadow))
+// StrokeStyle: ShapeStyle (descriptor 0x1ce243b60): isArtworkFloating: Bool, playerStyle: PlayerStyle; resolve UNREAD
+//
+// ArtworkShadowModifier (descriptor 0x1ce243a88): shadow: ArtworkShadow, @Environment(\.artworkCornerStyle) cornerStyle
+//   body(content:) (0x1ce0ab624 -> background builder 0x1ce0ab214):
+//   content
+//     .background(alignment: .center) {
+//         if shadow != .none {                                                     // Color == + 4 doubles == (0x1ce0ab360..0x1ce0ab3a0)
+//             RoundedRectangle(cornerSize: CGSize(width: cornerStyle.radius, height: cornerStyle.radius),
+//                              style: cornerStyle.style)
+//                 .inset(by: 1)                                                     // _Inset 1.0 (0x1ce0ab488)
+//                 .fill(Color.white)                                                // FillStyle 0x0100 (0x1ce0ab4c0)
+//                 .shadow(color: shadow.color.opacity(shadow.opacity), radius: shadow.radius,
+//                         x: shadow.xOffset, y: shadow.yOffset)                     // 0x1ce0ab4d0..0x1ce0ab508
+//                 .transition(AnyTransition(.identity))                             // 0x1ce0ab510, 0x1ce0ab574
+//         }
+//     }
+//     .compositingGroup()
+//
+// ArtworkClipShape (descriptor 0x1ce243b14): @Environment(\.artworkCornerStyle) cornerStyle (ArtworkCornerStyleKey)
+//   body(content:) (0x1ce0a91dc): content.clipShape(RoundedRectangle(cornerSize: CGSize(width: cornerStyle.radius,
+//       height: cornerStyle.radius), style: cornerStyle.style))                     // FillStyle 0x0100 = default
+//
+// AutomationModifier (descriptor 0x1ce24a858): identifier: String, attributes: [String],
+//   @Environment(\.playerStyle) placement: PlayerStyle
+//   body(content:) (0x1ce17c700 -> 0x1ce17c5c4):
+//     content.accessibilityIdentifier(
+//         automationID((placement == .mini ? "miniPlayer" : "nowPlaying") + "." + identifier, attributes))
+//   automationID (0x1ce0ae700): prefix + "." + id + (attributes.isEmpty ? "" : "[" + attributes.<0x1ce0aeb40>.joined(",") + "]")
+//     prefix (0x1ce0ae860) = last "."-component of Bundle.main.bundleIdentifier, else
+//       Bundle.main.executableURL?.lastPathComponent, else "MediaCoreUI"
+//     (0x1ce0aeb40 per-attribute mapping not read: attributes is [] at the only call site read)
