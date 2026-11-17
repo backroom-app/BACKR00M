@@ -67,18 +67,12 @@ private struct PopupBarButtons: View {
 /// controller sets on the bar itself (regular = floating above the tab
 /// bar, inline = docked into the collapsed tab bar).
 ///
-/// Why polling, not KVO: UIView exposes no trait-change callback (that's
-/// a UIViewController API) and UIView.frame is not KVO-compliant — both
-/// earlier detectors sat silent forever. A 0.15s main-runloop poll in
-/// .common modes fires even mid-scroll, which is when docking happens.
-///
 /// Concurrency: UIKit layout always runs on main; every touch of state
 /// goes through MainActor.assumeIsolated (traps loudly if that ever stops
 /// being true). @unchecked Sendable is sound for the same reason — main-only.
 final class PopupBarMinimizationWatch: ObservableObject, @unchecked Sendable {
     @Published var minimized = false
     private weak var bar: LNPopupBar?
-    private var timer: Timer?
 
     /// Live bar reference for the transition choreography (art-thumb capture).
     var currentBar: LNPopupBar? { bar }
@@ -87,27 +81,11 @@ final class PopupBarMinimizationWatch: ObservableObject, @unchecked Sendable {
     func watch(_ bar: LNPopupBar) {
         MainActor.assumeIsolated {
             if let current = self.bar, current === bar { return }
-            self.timer?.invalidate()
             self.bar = bar
             self.check(bar)
-            // Immediate: the bar calls back the moment its minimized trait
-            // flips, inside the system's own layout pass. The poll below
-            // stays only as a fallback — on its own it collapsed the skip
-            // button ~0.15s late, so the title faded out (no room) and back
-            // in (the blink).
             bar.registerForTraitChanges([LNPopupBar.EnvironmentTrait.self]) { [weak self] (bar: LNPopupBar, _: UITraitCollection) in
                 self?.check(bar)
             }
-            let timer = Timer(timeInterval: 0.15, repeats: true) { [weak self, weak bar] _ in
-                MainActor.assumeIsolated {
-                    guard let self, let bar else { return }
-                    self.check(bar)
-                }
-            }
-            // .common modes: the default mode stalls during scrolling, and
-            // scroll-down is precisely the gesture that minimizes the bar.
-            RunLoop.main.add(timer, forMode: .common)
-            self.timer = timer
         }
     }
 
