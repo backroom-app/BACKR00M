@@ -11,7 +11,7 @@ never_grow_past() {
     echo "note: $3 dropped to $n; lower its limit in gate.sh to $n."
   fi
 }
-never_grow_past 156 'asyncAfter' 'delayed main-queue call' 'Waiting for time hides a timing bug. Drive it from the real event (animation completion, layout, state change).'
-never_grow_past 6 'scheduledTimer|Timer\(timeInterval' 'timer' 'Use the event that actually changes, not polling.'
+never_grow_past 14 'asyncAfter' 'delayed main-queue call' 'Waiting for time hides a timing bug. Drive it from the real event (animation completion, layout, state change).'
+never_grow_past 5 'scheduledTimer|Timer\(timeInterval' 'timer' 'Use the event that actually changes, not polling.'
 never_grow_past 4 '\.(alpha|opacity) *= *0([^.0-9]|$)' 'hiding a view by alpha/opacity 0' 'Hiding a glitch is not fixing it. Find why it shows.'
 exit $fail
