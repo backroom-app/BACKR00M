@@ -154,9 +154,7 @@ private struct CenteredTipCard: View {
         // Natural height only: without this the popover stretched the card tall.
         .fixedSize(horizontal: false, vertical: true)
         // Liquid Glass instead of the popover's flat dark fill (owner).
-        .presentationBackground {
-            Rectangle().fill(.clear).glassEffect(.regular, in: .rect)
-        }
+        .glassPresentationBackground()
         // However the tip goes away (✕, tapping outside), it was seen: never again.
         .onDisappear { configuration.tip.invalidate(reason: .tipClosed) }
     }

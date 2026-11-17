@@ -9,8 +9,12 @@ extension View {
         self.padding(padding)
             .frame(width: width)
             .fixedSize(horizontal: false, vertical: width != nil)
-            .presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
+            .glassPresentationBackground()
             .presentationCompactAdaptation(.popover)
             .preferredColorScheme(.dark)
+    }
+
+    func glassPresentationBackground() -> some View {
+        presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
     }
 }
