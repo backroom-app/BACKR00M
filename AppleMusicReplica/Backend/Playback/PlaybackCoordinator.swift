@@ -1135,9 +1135,9 @@ final class PlaybackCoordinator: ObservableObject {
 
     /// Adopt the device's CURRENT output volume so the Now Playing volume bar
     /// opens where the volume actually is — never assumes 100%.
-    private func syncVolumeFromSystem() {
+    private func syncVolumeFromSystem(reported: Float? = nil) {
         guard SystemVolume.isAvailable else { return }
-        let current = SystemVolume.current
+        let current = reported ?? SystemVolume.current
         // Not while the user is dragging: the slider lags their finger and
         // would pull the bar back. Elsewhere (hardware buttons, Control
         // Center) the bar glides to the new level instead of jumping.
@@ -1148,21 +1148,14 @@ final class PlaybackCoordinator: ObservableObject {
     }
     private var lastUserVolumeAt = Date.distantPast
 
-    /// The playback tick only runs once a song has played, so before that the
-    /// bar never followed the hardware buttons / Control Center. This polls the
-    /// device volume whenever the app is active, playing or not (cheap: one
-    /// slider read at 5 Hz; syncVolumeFromSystem is value-guarded).
-    private var volumeWatch: Timer?
+    private var volumeWatch: NSKeyValueObservation?
     private func startVolumeWatch() {
         guard volumeWatch == nil else { return }
-        let timer = Timer(timeInterval: 0.2, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in self?.syncVolumeFromSystem() }
+        volumeWatch = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, change in
+            Task { @MainActor [weak self] in self?.syncVolumeFromSystem(reported: change.newValue) }
         }
-        RunLoop.main.add(timer, forMode: .common) // keeps firing while scrolling
-        volumeWatch = timer
     }
     private func stopVolumeWatch() {
-        volumeWatch?.invalidate()
         volumeWatch = nil
     }
 
