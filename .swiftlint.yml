@@ -52,3 +52,9 @@ custom_rules:
     excluded: "ArrowPopover\\.swift"
     message: "Use .glassPresentationBackground() or .arrowPopoverStyle() so every popover and sheet looks the same."
     severity: error
+  one_glass_card:
+    name: "Hand-built glass card"
+    regex: "glassEffect\\([^)]*\\.rect\\(cornerRadius:\\s*(2[4-9]|3[0-9])"
+    excluded: "ArrowPopover\\.swift|Views/MCUI/"
+    message: "Use .glassCard() so every big glass card has the same corners."
+    severity: error
