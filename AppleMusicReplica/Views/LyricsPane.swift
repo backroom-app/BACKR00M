@@ -60,9 +60,6 @@ struct LyricsPane: View {
     /// lifts): the autoplay follow stands down so the finger's pan is never
     /// hijacked by a programmatic scrollTo. FIX(lyrics-tap).
     @State private var userScrolling = false
-    /// The delayed scrollTo task (activeIndex follow). Cancelled whenever
-    /// the user touches the pane.
-    @State private var followTask: Task<Void, Never>?
     /// The currently open Genius annotation: which line it hangs under and the
     /// meaning text. A struct (not the obvious tuple) so it is `Equatable` and
     /// can drive `.animation(value:)` — only one is ever open, `nil` = closed.
@@ -129,29 +126,6 @@ struct LyricsPane: View {
                 LyricOffsetPopoverView(trackID: track.id, offset: $timingOffset)
             }
         }
-        // FIX(lyrics-tap): while the user is actually PANNING the lyrics, the
-        // autoplay follow must stand down — otherwise the 60ms-delayed
-        // scrollTo fired by an activeIndex tick DURING a drag instantly
-        // cancels the finger's pan (the old "can't scroll once lyrics load"
-        // — same touch stealing as the overlay bug). A zero-movement TAP
-        // must NOT stand it down: the tap-to-seek path depends on the
-        // follow scrolling to the tapped line.
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    guard abs(value.translation.width) > 3 || abs(value.translation.height) > 3 else { return }
-                    userScrolling = true
-                    followTask?.cancel()
-                    followTask = nil
-                }
-                .onEnded { _ in
-                    // Stand the follow back down a beat after the finger
-                    // lifts so the settle isn't interrupted mid-flight.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                        userScrolling = false
-                    }
-                }
-        )
         .task(id: track?.id) { await load() }
         // 20 Hz lyric clock: the shared playback clock ticks at 5 Hz, which
         // quantizes every line/word flip to ±0.2 s (the "late" feel). This
@@ -329,6 +303,9 @@ struct LyricsPane: View {
                 // slot has NO pills row (pane sits straight under the header),
                 // so its own top is 79+72+41.3 ≈ 192 → 338pt reaches 530.
                 .frame(height: 338, alignment: .top)
+                .onScrollPhaseChange { _, phase in
+                    userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
+                }
                 .scrollEdgeTracker(onEdgeChange: { top, bottom in
                     atTop = top
                     atBottom = bottom
@@ -350,17 +327,10 @@ struct LyricsPane: View {
                 // stayed gray and the view never re-centred. Now every tap
                 // (re)arms: the tapped line renders white immediately (its
                 // time is now), and the next line tick scrolls from it.
-                // Guarded by userScrolling (see the pane's simultaneousGesture)
-                // so a tick landing mid-pan can't cancel the finger's drag.
                 .onChange(of: activeIndex, initial: true) { _, index in
                     guard let index, !userScrolling else { return }
-                    followTask?.cancel()
-                    followTask = Task { @MainActor in
-                        try? await Task.sleep(for: .milliseconds(60))
-                        guard !Task.isCancelled else { return }
-                        withAnimation(.easeInOut(duration: 0.35)) {
-                            proxy.scrollTo(index, anchor: .center)
-                        }
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        proxy.scrollTo(index, anchor: .center)
                     }
                 }
             }
