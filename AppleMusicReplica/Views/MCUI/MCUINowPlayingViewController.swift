@@ -494,3 +494,596 @@ extension MCUI {
 
 @_silgen_name("_UIViewIgnoresTouchEvents")
 fileprivate func mcuiViewIgnoresTouchEvents(_ view: UIView) -> Bool   // 0x1d0154b30 (UIKitCore C function, called at 0x1ce1bd738)
+
+// ===== Wave 7 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
+// 0x1ce1ba75c (player style 4 path) = brk #1: Apple traps; nothing to port.
+#if MCUI_UNREAD
+// ---- 1ce1bfb68: viewWillTransitionToSize: withMutation on a model flag; coordinator animateAlongsideTransition(nil, completion:)
+// Literal port of 0x1ce1bfb68 (MediaCoreUI):
+//   -[NowPlayingViewController viewWillTransitionToSize:withTransitionCoordinator:]
+// Source: scratchpad/d-1ce1bfb68.s (130 lines). Not compiled.
+// Names below are placeholders for unread helpers, not Apple symbols.
+// Swift convention in the asm: coordinator arrives in x0, self in x20 (swiftself), size in d0/d1.
+
+import UIKit
+
+extension NowPlayingViewController {
+
+    func viewWillTransitionPort(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        // 0x1ce1bfb68-0x1ce1bfb74: prologue, frame 0xa0, saves d8/d9 and x19-x30
+        // 0x1ce1bfb88-0x1ce1bfb8c: x22 = self (x20), x19 = coordinator (x0)
+        // 0x1ce1bfb90-0x1ce1bfb94: v8 = size.height (d1), v9 = size.width (d0)
+        // 0x1ce1bfb98-0x1ce1bfb9c: x0 = 0; bl 0x1cdeee0bc (UNREAD: superclass metadata accessor, not decoded)
+        // 0x1ce1bfba0-0x1ce1bfbb8: [super viewWillTransitionToSize:size withTransitionCoordinator:coordinator]
+        //                          objc_msgSendSuper2 with selector "viewWillTransitionToSize:withTransitionCoordinator:"
+        super.viewWillTransition(to: size, with: coordinator)
+
+        // 0x1ce1bfbc0-0x1ce1bfbe8: load self's method at vtable slot 0x70 (blraa, PAC-signed), result bool in w0
+        // UNREAD 0x1ce1bfbc0 which method is at slot 0x70 (needs class vtable / symbol)
+        // 0x1ce1bfbec: tbz w0,#0 -> 0x1ce1bfd4c (epilogue, return without animating)
+        guard unreadSlot70Bool() else { return }
+
+        // 0x1ce1bfbf0-0x1ce1bfbf8: x21 = self[offset from global 0x1e6368000+0xe20]
+        // UNREAD 0x1ce1bfbf0 field name for that offset (the global symbol is named "dyld_v1", not decoded)
+        let model = unreadSelfField()
+
+        // 0x1ce1bfbfc-0x1ce1bfc0c: flag byte at model+0x10
+        if model.flagByte10 & 1 != 0 {
+            // 0x1ce1bfc04-0x1ce1bfc08: model+0x10 = 1
+            model.flagByte10 = 1
+            // 0x1ce1bfc0c: b 0x1ce1bfcac (skip the mutation, go straight to animation)
+        } else {
+            // 0x1ce1bfc10-0x1ce1bfc18: x23 = swift_getKeyPath(pattern 0x1ce217000+0xb58)
+            // UNREAD 0x1ce217000+0xb58 keypath pattern: property name not decoded, so "windowProperties" is NOT confirmed here
+            let keyPath = unreadKeyPath()
+
+            // 0x1ce1bfc20-0x1ce1bfc20: spill model to [sp+0x10]
+            // 0x1ce1bfc24-0x1ce1bfc28: w8 = 1, strb to [sp+0x18] (a Bool in the closure/inout context; use UNREAD)
+            // 0x1ce1bfc2c-0x1ce1bfc34: x20 = model + offset (global 0x1e7911000+0x7b0) = address of the Observation registrar
+            // UNREAD 0x1e7911000+0x7b0 registrar field name not decoded
+            // 0x1ce1bfc38-0x1ce1bfc38: spill model to [sp+0x38]
+            // 0x1ce1bfc3c-0x1ce1bfc6c: x0 = metadata 0x1e7911000+0x7a8, x1 = PAC fn 0x1cdeb0e54,
+            //                           x2 = PAC fn 0x1ce1f97a8, bl 0x1cdeb0dfc -> x5 (UNREAD: witness/conformance lookup)
+            // 0x1ce1bfc74-0x1ce1bfca4: x8 = metadata 0x1e0169000+0x430; x2 = PAC closure 0x1cdfaf9bc (mutation body);
+            //                          x0 = &[sp+0x38] (model, indirect); x1 = keyPath; x3 = sp; x4 = x8+8
+            //                          bl ObservationRegistrar.withMutation(of:keyPath:_:)
+            // UNREAD 0x1cdfaf9bc mutation closure body: not decoded, so the values it writes are NOT known
+            unreadWithMutation(of: model, keyPath: keyPath) { /* UNREAD 0x1cdfaf9bc */ }
+
+            // 0x1ce1bfca8: release keyPath (bl 0x1d013ff60, swift_release x23)
+        }
+
+        // 0x1ce1bfcac-0x1ce1bfcb8: heap closure context, 0x18 bytes (0x1ee6b9000+0x768), x22 (self) stored at +0x10
+        // 0x1ce1bfcc0-0x1ce1bfcd4: closure fn 0x1ce1c1000+0x6f0 (PAC) stored with the context at [sp+0x20]/[sp+0x28]
+        // 0x1ce1bfcd8-0x1ce1bfd18: stack block: isa __NSStackBlock__, flags from 0x1ce1eb000+0x58,
+        //                          invoke 0x1ce0b2000+0x1fc, descriptor 0x1ee6b9000+0x780
+        // 0x1ce1bfd20-0x1ce1bfd2c: __Block_copy -> heap block; retain self (objc_retain x22); release context
+        // UNREAD 0x1ce1c1000+0x6f0 completion closure body: not decoded, so what runs after the transition is NOT known
+        let completion: (UIViewControllerTransitionCoordinatorContext) -> Void = { _ in
+            unreadCompletionBody(self)
+        }
+
+        // 0x1ce1bfd34-0x1ce1bfd40: [coordinator animateAlongsideTransition:nil completion:block]
+        //                          x2 = 0 -> animation is nil (NO alongside-animation block);
+        //                          x3 = block -> completion is the closure above
+        coordinator.animate(alongsideTransition: nil, completion: completion)
+
+        // 0x1ce1bfd44-0x1ce1bfd48: Block_release
+        // 0x1ce1bfd4c-0x1ce1bfd64: epilogue, retab
+    }
+
+    // Placeholders for UNREAD parts. Each one must be replaced by a decode, not by a guess.
+    private func unreadSlot70Bool() -> Bool { fatalError("UNREAD 0x1ce1bfbc0") }
+    private func unreadSelfField() -> UnreadModel { fatalError("UNREAD 0x1ce1bfbf0") }
+    private func unreadKeyPath() -> AnyKeyPath { fatalError("UNREAD 0x1ce1bfc10") }
+    private func unreadWithMutation(of model: UnreadModel, keyPath: AnyKeyPath, _ body: () -> Void) { fatalError("UNREAD 0x1ce1bfc74") }
+    private func unreadCompletionBody(_ vc: NowPlayingViewController) { fatalError("UNREAD 0x1ce1c1000+0x6f0") }
+}
+
+// UNREAD model type: the class at x21 holds a flag byte at +0x10 and an Observation registrar.
+// Name and layout not decoded from this function alone.
+final class UnreadModel {
+    var flagByte10: UInt8 = 0
+}
+// ---- 1ce1be690: viewDidLoad: Observations over a self property (windowProperties?) in a MainActor Task, stored as AnyCancellable
+// Port of MediaCoreUI NowPlayingViewController.viewDidLoad, tail 0x1ce1be834 .. 0x1ce1bebf0 (end).
+// Source: d-1ce1be690.s (arm64e). Head 0x1ce1be690 .. 0x1ce1be830 is out of scope here.
+// Rules: every line group is tagged with its addresses. Symbols not resolved in the dump are
+// UNREAD and stubbed, never inferred. Items marked "inferred" follow from standard ABI layout
+// (value witness table slots, swift_task_create signature) and are not verified in this dump.
+
+import Combine
+import Observation
+import UIKit
+
+extension NowPlayingViewController {
+
+    // 0x1ce1be834 - 0x1ce1be844
+    // bl registerForTraitChanges(_:handler:) with
+    //   x0 = x19 = [any UITraitDefinition.Type] array {UITraitAccessibilityContrast}
+    //        (box 0x30 bytes: q0 at +0x10 from 0x1ce1e8ed0, metatype at +0x20, witness table at +0x28)
+    //   x1 = handler fn 0x1ce1c1000+0x6ec, x2 = 0 (no context), x3 = self (Self generic)
+    // Result x20 is released after the call; x19 (array) is released.
+    func portRegisterTraitChanges() {
+        _ = registerForTraitChanges([UITraitAccessibilityContrast.self]) { (_: NowPlayingViewController, _: UITraitCollection) in
+            // UNREAD 0x1ce1c1000+0x6ec: handler body was not read.
+        }
+    }
+
+    // 0x1ce1be848 - 0x1ce1be850
+    // x24 = self[fieldOffset], fieldOffset loaded from global 0x1e6368000+0xe20.
+    // UNREAD: which stored property this is. The task text says windowProperties; the dump does not
+    // resolve the field offset symbol, so the name is not confirmed here.
+    //
+    // 0x1ce1be854 - 0x1ce1be864
+    // x20 = MainActor metadata ($sScMMa). x19 = MainActor.shared. swift_retain(x24).
+    //
+    // 0x1ce1be86c - 0x1ce1be88c
+    // alloc 0x28 box = observationsCtx { [+0x10] = MainActor.shared, [+0x18] = x22 (UNREAD type at
+    // 0x1e0169000+0xc68), [+0x20] = x24 (the self property above) }.
+    //
+    // 0x1ce1be88c - 0x1ce1be8c4
+    // Observations.init(_:) call: x0 = closure fn 0x1ce1c1000+0x718 (pacia), x1 = observationsCtx,
+    // x2 = UNREAD metadata at 0x1e0169000+0x560, x3 = UNREAD at 0x1e0168000+0xaf0,
+    // x4 = UNREAD at 0x1e0168000+0xb20, sret x8 = x28 (observations value buffer).
+    // UNREAD 0x1ce1c1000+0x718: the tracking closure body was not read.
+    //
+    // 0x1ce1be8c8 - 0x1ce1be8ec
+    // alloc 0x18 box weakSelfBox. swift_unknownObjectWeakInit(&weakSelfBox+0x10, self).
+    // weakSelfBox is held in x24 for the rest of the function (weak capture of self).
+    //
+    // 0x1ce1be8ec - 0x1ce1be910
+    // Copy observations value x28 -> x27 via value witness slot 0x10 (inferred: initializeWithCopy).
+    // Save x28 at [x29-0xb8] for destroy at the end. swift_retain(x24).
+
+    // 0x1ce1be914 - 0x1ce1be934
+    // x19 = MainActor.shared. x20 = payload offset (aligned by VWT alignment mask at +0x50),
+    // x28 = aligned total size of task context.
+    //
+    // 0x1ce1be934 - 0x1ce1be950
+    // alloc task context (box 0x808, size x28+8) = taskCtx. [+0x10] = MainActor.shared, [+0x18] = x22.
+    //
+    // 0x1ce1be950 - 0x1ce1be978
+    // Move observations value x27 -> taskCtx+x20 via VWT slot 0x20 (inferred: initializeWithTake).
+    // taskCtx[+x28] = weakSelfBox (x24). So taskCtx = { MainActor executor, type, observations, weakSelf }.
+
+    // 0x1ce1be97c - 0x1ce1be998
+    // x27 = self + fieldOffset (UNREAD global 0x1e6368000+0xdf0, name not resolved).
+    // swift_beginAccess(x27, flags 0x21, nil). Exclusive access held until endAccess at 0x1ce1bebb8.
+
+    // 0x1ce1be99c - 0x1ce1be9d0
+    // x20 = UNREAD metadata via $sScPMa (a _Concurrency protocol type, name not resolved). x28 = its VWT.
+
+    // 0x1ce1be9d4 - 0x1ce1be9f0
+    // call VWT slot 0x38 on x23 with (x0 = x23, w1 = 1, w2 = 1, x3 = x20).
+    // UNREAD: operation (slot 0x38 call with these args was not identified).
+
+    // 0x1ce1be9f4 - 0x1ce1bea08
+    // x19 = taskCtx[+0x10] (MainActor.shared), x22 = taskCtx[+0x18].
+    //
+    // 0x1ce1bea0c - 0x1ce1bea24
+    // box30 = { [+0x10] = x19, [+0x18] = x22, [+0x20] = fn 0x1ce217000+0xbc8 (pacda),
+    //           [+0x28] = taskCtx }.
+    // UNREAD 0x1ce217000+0xbc8: body of this closure was not read.
+
+    // 0x1ce1bea28 - 0x1ce1bea44
+    // call VWT slot 0x30 on x23 with (x0 = x23, w1 = 1, x2 = x20). Result x20.
+    // UNREAD: operation. Compared with 1 below.
+
+    // 0x1ce1bea48 - 0x1ce1bea58
+    // swift_unknownObjectRetain(x19), swift_retain(x25). If result == 1 take path A, else path B.
+
+    // Path A, 0x1ce1bea5c - 0x1ce1beab0 (result == 1)
+    // w28 = 0x1c00 (task create flags base, meaning UNREAD).
+    // If x19 != nil: x23 = type of x19 via swift_getObjectType; swift_unownedExecutor getter
+    //   ($sScA15unownedExecutorScevgTj) on MainActor -> (x20, x22) executor pair.
+    // Else x20 = x22 = 0.
+    //
+    // Path B, 0x1ce1beab4 - 0x1ce1beac8 (result != 1)
+    // x20 = [x29-0xa8]. call $sScP8rawValues5UInt8Vvg (RawRepresentable.rawValue, UInt8).
+    // w28 = 0x1c00 | rawValue (low 8 bits, bfxil).
+    // Argument registers for the rawValue call were not traced, so the operand is UNREAD.
+    // If x19 != nil go back to path A's executor fetch; else x20 = x22 = 0.
+
+    // 0x1ce1bead0 - 0x1ce1beae4
+    // box20 = alloc 0x20 box { [+0x10] = fn 0x1ce217000+0xbd8 (pacda), [+0x18] = box30 }.
+    // UNREAD 0x1ce217000+0xbd8: body was not read.
+
+    // 0x1ce1beae8 - 0x1ce1beb14
+    // options x1 = 0 if (x20|x22)==0, else stack record {0, 0, x20, x22} at x29-0x98 (executor preference).
+    //
+    // 0x1ce1beb18 - 0x1ce1beb3c
+    // swift_task_create(x0 = w28 flags, x1 = options, x2 = resultType (UNREAD: [0x1e0169000+0x430]+8),
+    //                   x3 = fn 0x1ce217000+0xbe0 (pacia), x4 = box20) -> Task in x19.
+    // UNREAD 0x1ce217000+0xbe0: task entry body was not read.
+
+    // 0x1ce1beb44 - 0x1ce1beb58
+    // UNREAD: call 0x1cdebd834 with x0 = [x29-0xa8] (stack buffer from the head) and
+    // type args 0x1e7913000+0x7e0 / 0x1ce1f3000+0xfb0. Operation not identified.
+
+    // 0x1ce1beb5c - 0x1ce1beb90
+    // AnyCancellable: class metadata $s7Combine14AnyCancellableCMa -> instance size (w1 = [+0x30], w2 = [+0x34]).
+    // alloc object x20. swift_retain(task x19).
+    // cancel closure = { fn 0x1cdf5f000+0x538 (pacia), ctx = task }.
+    // UNREAD 0x1cdf5f000+0x538: closure body not read (name suggests a task cancel, not verified).
+    // AnyCancellable.init(_ cancel:) (fc, self = x20) -> AnyCancellable in x1.
+
+    // 0x1ce1beb94 - 0x1ce1beba4
+    // UNREAD: outlined helper 0x1ce074d08 with x0 = &temp(x29-0xa0), x1 = AnyCancellable, x20 = x27
+    // (the field address from 0x1ce1be97c). Its store/release semantics were not read.
+    // swift_release(task x19), swift_release(x25).
+    //
+    // 0x1ce1beba8 - 0x1ce1bebb0
+    // swift_release(x8 = old temp at x29-0xa0).
+
+    // 0x1ce1bebb4 - 0x1ce1bebb8
+    // swift_endAccess(x29-0x78). Exclusive access on the field from 0x1ce1be97c ends.
+
+    // 0x1ce1bebbc - 0x1ce1bebd0
+    // destroy observations temp: VWT slot 0x8 (inferred: destroy) on (x28 at x29-0xb8, x23 at x29-0xb0).
+    // swift_release(x24 = weakSelfBox).
+
+    // 0x1ce1bebd4 - 0x1ce1bebf0
+    // Epilogue. Function returns.
+}
+
+// Storage summary (from the dump, not from names):
+// - The Task is created by swift_task_create (0x1ce1beb3c). Its handle x19 goes only into a
+//   Combine.AnyCancellable (0x1ce1beb5c), whose cancel closure captures the task.
+// - The AnyCancellable is passed to outlined helper 0x1ce074d08 with the field address from
+//   0x1ce1be97c under swift_beginAccess. Which property that is remains UNREAD.
+// - The Observations value is copied into the task context (taskCtx), along with a weak box for self.
+// ---- 1ce1b4094: unnamed method (~900 instr): weak delegate, view.window guards, AX invert-colors log. PARTIAL
+// Partial literal port of MediaCoreUI 0x1ce1b4094 (arm64). Not built, not verified.
+// Method name UNREAD: no selector or symbol for the enclosing method appears in the
+// disassembly. The only text evidence is the log string at 0x1ce1b4620 (AX invert-colors
+// suppression set-up, window lookup). Lifecycle selector is not confirmed: no
+// viewWillAppear/viewDidLoad msgSend appears; msgSends present are view, window, traitCollection.
+
+import os
+import UIKit
+import Combine
+import Observation
+
+extension UNREAD_ENCLOSING_TYPE {
+    func UNREAD_0x1ce1b4094() {
+        // 0x1ce1b40f8-0x1ce1b4180: Logger metadata; logger global via once-accessor 0x1cdeb0b54.
+        // UNREAD: which Logger instance (subsystem/category globals 0x1e7913000+0x7e0, 0x1e790d000+0x2a8, 0x1e7926000+0x7a0).
+        let logger: Logger = UNREAD_logger
+
+        // 0x1ce1b42d0-0x1ce1b42e0: weak load of self's weak ref (ivar offset global 0x1e790e000+0xa88).
+        // UNREAD: name and type of the weak property.
+        // nil -> error path 0x1ce1b4620 (see logNoWindow below).
+        guard let weakRef = UNREAD_weakRef else { logNoWindow(logger); return }
+
+        // 0x1ce1b42e8-0x1ce1b42fc: weakRef.view (msgSend:view); nil -> brk trap (IUO force unwrap).
+        let view = weakRef.view!
+
+        // 0x1ce1b4300-0x1ce1b4318: view.window (msgSend:window); nil -> error path.
+        guard let window = view.window else { logNoWindow(logger); return }
+
+        // 0x1ce1b431c-0x1ce1b4338: window kept; self ivar 0xa90 read (ivar offset global 0x1e790e000+0xa90).
+        // UNREAD: name and type of ivar 0xa90, and what metadata field 0x50 of self's isa holds.
+        let ivarA = UNREAD_ivar_a90
+
+        // 0x1ce1b4340-0x1ce1b4370: UNREAD method call through witness/vtable on self's metadata (blraa, key 0x3906).
+        // 0x1ce1b4374-0x1ce1b4390: UNREAD result fields loaded from returned object (field 0x28, cls dyld_v1).
+
+        // 0x1ce1b4394-0x1ce1b43b8: MainActor.shared (ScM6shared) captured into a box; UNREAD box contents beyond that.
+
+        // 0x1ce1b43c0-0x1ce1b4400: UNREAD ivar/closure capture setup (adrp 0x1e0167000/0x1e0168000 cls globals).
+        // 0x1ce1b4400: Observation.Observations(_:) init (symbol $s11Observation12ObservationsVyACyxq_GxyYbq_YKYAccfC) on UNREAD closure.
+
+        // 0x1ce1b4418-0x1ce1b4430: weak-init of a box (swift_unknownObjectWeakInit) holding UNREAD object.
+
+        // 0x1ce1b4444-0x1ce1b4470: UNREAD call via blraa (key 0xe3ba) with window and UNREAD arg; then MainActor.shared again.
+
+        // 0x1ce1b4474-0x1ce1b44e8: UNREAD allocation sized from ivar 0x50 of self (ldrb w9,[x25,#0x50]); offset math only, no names.
+
+        // 0x1ce1b44ec-0x1ce1b4514: UNREAD call via blraa key 0x48d8; result stored into allocated box at offset x20.
+
+        // 0x1ce1b4518-0x1ce1b4538: swift_beginAccess (exclusive, 0x21) on UNREAD global at 0x1e790e000+0x7d0.
+
+        // 0x1ce1b453c-0x1ce1b4580: UNREAD call via blraa key 0xa0d1 on UNREAD protocol witness.
+
+        // 0x1ce1b45a0-0x1ce1b4600: UNREAD closure context alloc (size 0x30); UNREAD call via key 0x60f0 returns result in x20.
+
+        // 0x1ce1b4604-0x1ce1b4614: unownedObject retain; if result == 1 -> goto 0x1ce1b4708 (UNREAD branch body), else set w8 = 0x1c00.
+
+        // 0x1ce1b4620-0x1ce1b46e8 (error path, shared by both nil guards): log at error level.
+        // Message literal confirmed from 0x1ce278000+0x9c0. Level .error confirmed (_$sSo13os_log_type_ta0A0E5errorABvgZ).
+        // Default privacy and format string 0x1cdeaa000 not inspected; Logger.error used as the equivalent.
+
+        // 0x1ce1b4708-0x1ce1b4720: UNREAD path (cmp w20 #1 failed), rawValue-based value via $sScP8rawValues5UInt8Vvg.
+
+        // 0x1ce1b4720-0x1ce1b4768: UNREAD if-branch on x25: getObjectType, unownedExecutor (ScA15unownedExecutor).
+        // Unresolved: which object x25 is at this point.
+
+        // 0x1ce1b4774-0x1ce1b4840: swift_task_create (Task) with UNREAD closure; AnyCancellable(_ cancel:) (Combine) wraps the task; then released.
+        // UNREAD: task closure body and what the AnyCancellable is stored into.
+
+        // 0x1ce1b4844-0x1ce1b48a8: UNREAD call $s7Combine14AnyCancellable etc.; endAccess on [x29-0x70].
+        // Note: 0x1ce1c14b4 and 0x1ce1c08ac are UNREAD local functions.
+
+        // 0x1ce1b48b8-0x1ce1b48d0: UNREAD call 0x1ce1c14b4 with (ivar 0x70, self-derived object).
+        // 0x1ce1b48d8-0x1ce1b4920: UNREAD call 0x1ce1c08ac; allocate 0x40 box; UITraitUserInterfaceStyle and UITraitAccessibilityContrast metadata stored at +0x20 and +0x30.
+        // UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self are the trait types of registerForTraitChanges below.
+
+        // 0x1ce1b4938-0x1ce1b4994: window.registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { handler }.
+        // UNREAD: handler closure at 0x1ce1c2000+0xe9c; its body is not read.
+
+        // 0x1ce1b49a4-0x1ce1b49c4: window.traitCollection (msgSend:traitCollection); passed to UNREAD 0x1ce1c0948.
+
+        // 0x1ce1b49c8-0x1ce1b4a08: UNREAD 0x1ce1b49f0 path: blraa key 0x... on x8 (x23), result field 0x48, field 0x70 loaded.
+
+        // 0x1ce1b4a10-0x1ce1b4a58: UNREAD Combine publisher construction via 0x1cdebcc50 (publisher from field 0x70).
+
+        // 0x1ce1b4a58-0x1ce1b4a80: Publisher.sink(receiveValue:) (Combine, Never failure) with UNREAD closure at 0x1ce1c2000+0xea4.
+
+        // 0x1ce1b4a94-0x1ce1b4aac: swift_beginAccess on UNREAD ivar (x25); AnyCancellable.store(in: &set) (Combine $s7Combine14AnyCancellableC5store2in).
+
+        // 0x1ce1b4ac4-0x1ce1b4b74: MainActor.shared; Observation.Observations(_:) again on UNREAD closure; weak-init UNREAD box.
+
+        // 0x1ce1b4b78-0x1ce1b4bd4: UNREAD array/box construction (swift_allocObject 0x258) and UNREAD call via key 0x... on UNREAD object.
+
+        // 0x1ce1b4bd8-0x1ce1b4c20: swift_beginAccess on UNREAD ivar; UNREAD call via blraa with exclusive flag 0x21.
+
+        // 0x1ce1b4c24-0x1ce1b4c80: UNREAD closure context (size 0x30, 0x280 metadata); UNREAD call via key 0x60f0; swift_unknownObjectRetain.
+
+        // 0x1ce1b4c88-0x1ce1b4ce8: UNREAD branch: if result == 1, getObjectType/unownedExecutor on x25; else rawValue of x27.
+
+        // 0x1ce1b4cec-0x1ce1b4d74: UNREAD box (0x2a8 metadata, 0x20 size), swift_task_create (Task) with UNREAD closure; wrapped in AnyCancellable.
+
+        // 0x1ce1b4d78-0x1ce1b4de4: UNREAD cleanup: releases and endAccess on the UNREAD ivar.
+
+        // 0x1ce1b4df4-0x1ce1b4e0c: UNREAD protocol call via blraa key 0x4f8 on x0 (ivar 0xd0) with arg x20 (ivar 0xc0).
+
+        // 0x1ce1b4e10-0x1ce1b4e24: UNREAD second protocol call via blraa key 0x4f8 on x0 (ivar 0xd8) with arg x20.
+
+        // 0x1ce1b4e28: epilogue (shared return point for all paths).
+    }
+
+    // 0x1ce1b4620-0x1ce1b46e8 (error path), shared by both nil guards above.
+    private func logNoWindow(_ logger: Logger) {
+        logger.error("Unable set up AX invert colors suppression because no window was found.")
+    }
+}
+
+// 0x1ce1b4e6c-0x1ce1b4ec4 (separate function, not part of this port): UNREAD, see below.
+// UNREAD 0x1ce1b4e6c: weak load at self+0x10 then call to UNREAD 0x1ce1b6060.
+// Not ported. Only the call to 0x1ce1b6060 is known, and that function is UNREAD.
+// ---- 1cded4854: designated init: field initial values by raw offset, super.init(nibName: nil, bundle: nil); rest PARTIAL
+// Partial literal port of MediaCoreUI 0x1cded4854, NowPlayingViewController designated init.
+// Field names UNREAD: the .s only has raw offset constants, no field-descriptor names.
+// Keys below are the .s constant (page+slot), not resolved offsets.
+import UIKit
+import Combine
+
+final class NowPlayingViewController: UIViewController {
+    // Stored properties in .s store order. Initial values only.
+    var f_0x898: AnyObject? = nil                 // 0x1cded4a94 nil
+    var f_0x880: AnyObject? = nil                 // 0x1cded4aa4 nil
+    var f_0x888: AnyObject? = nil                 // 0x1cded4ab0 nil
+    var f_0x7d0: AnyObject? = nil                 // 0x1cded4ab8 = value from 0x1e0169000[0x458] (UNREAD what object)
+    var f_0x7d8: AnyObject? = nil                 // 0x1cded4ae8 = result of 0x1cded5a74 (UNREAD)
+    var f_0x790: AnyObject? = nil                 // 0x1cded4af4 nil
+    var f_0x788_weak: AnyObject? = nil            // 0x1cded4b0c weak nil, plus str xzr at +8 (UNREAD why)
+    var f_0x7c0: AnyObject? = nil                 // 0x1cded4b18 nil
+    var f_0xa88_weak: AnyObject? = nil            // 0x1cded4b2c weak nil
+    var f_0xb90: AnyObject? = nil                 // 0x1cded4b3c nil (page 0x1e6368000)
+    var f_0xb98_u16: UInt16 = 2                   // 0x1cded4b48 strh 2
+    var f_0x7b0: AnyObject? = nil                 // 0x1cded4b54 nil
+    var f_0x7b8: AnyObject? = nil                 // 0x1cded4b60 nil
+    var f_0x8a0: AnyObject? = nil                 // 0x1cded4b6c nil
+    var f_0x7c8: AnyObject? = nil                 // 0x1cded4b78 nil
+    var f_0xaa0: AnyObject? = nil                 // 0x1cded4b84 nil
+    var f_0x7a8: AnyObject? = nil                 // 0x1cded4b90 nil
+    var f_0x7a0_block: (UInt64, UInt64, UInt64, UInt64, UInt64) = (0, 0, 0, 0, 0) // 0x1cded4b9c-4ba8: 40 bytes zeroed; which field UNREAD
+    var f_0xa90: UnsafeRawPointer? = nil          // 0x1cded4bb4 = entry arg x0 (x24). Meaning UNREAD
+
+    init(nibName: String?, bundle: Bundle?) { // 0x1cded4854 entry; arg meaning UNREAD, Swift param names UNREAD
+        // 0x1cded4bb8-4bec: UNREAD (isa-masked metadata field 0x50/0x58, call 0x1cded4738)
+        // 0x1cded4bf0-4c14: super.init(nibName: nil, bundle: nil) via objc_msgSendSuper2 (selector from 0x1f5d1a000+0xa58)
+        super.init(nibName: nil, bundle: nil)
+        // 0x1cded4c18-4c58: UNREAD (vtable call on x26 metadata, 0x1cdf5b094, 0x1cdebcc50)
+        // 0x1cded4c60-4c74: UNREAD (store 0x1ee6b9000+0x720 at ctx+0x20, weak assign to ctx+0x18)
+        // 0x1cded4c7c-4cf4: UNREAD (Combine sink, AnyCancellable store, weak-init of 0x1cded4cf0 box)
+        // 0x1cded4cf8-4da4: UNREAD (sink closure box 0x1ee6b9000+0xee8/0xf10/0xf38 etc., 0x1cdebcc50)
+        // 0x1cded4db0-4de8: UNREAD (AnyCancellable store at 0x1e... +0x7d0 via exclusive access; field name UNREAD)
+        // 0x1cded4e18-4e98: UNREAD (Observation registrar access, keypath 0x1e7913000 + 0xdb0)
+        // 0x1cded4eb4-4fa4: UNREAD (DispatchQueue.main receive(on:options:) chain, 0x1cdebd834)
+        // 0x1cded4fb0-5090: UNREAD (sink box, AnyCancellable store)
+        // 0x1cded50e8-5130: UNREAD (NSNotificationCenter.default.publisher, name from 0x1e0160000+0xdd0)
+        // 0x1cded5140-5230: UNREAD (second notification publisher, name from 0x1e0160000+0xdd8)
+        // 0x1cded5330-54ec: UNREAD (third notification publisher chain, store in AnyCancellable)
+        // 0x1cded54f0-5598: UNREAD (registerForTraitChanges with UITraitUserInterfaceStyle, handler box UNREAD)
+        // 0x1cded55c0-5640: UNREAD (registerForTraitChanges with UITraitAccessibilityContrast)
+        // 0x1cded56c4-5730: UNREAD (registerForTraitChanges with UITraitPreferredContentSizeCategory)
+        // 0x1cded5744-5860: UNREAD (initial trait reads, 0x1cded617c, 0x1cdeec1e4)
+        // 0x1cded5830-58ac: UNREAD (stack keypath array, swift_arrayDestroy)
+        // 0x1cded58b0-58d0: epilogue, not a port
+    }
+}
+// ---- 1cdf3f7f4: fills window-properties struct from a view: bounds, safeAreaInsets, mode byte. NOTE f00 placeholder = bounds.width (mov v10,v9 @0x1cdf3fa4c)
+// Literal port of MediaCoreUI 0x1cdf3f7f4 (arm64). Source: d-1cdf3f7f4.s (219 lines).
+// NOT compiled. Unknown callees are injected as parameters or marked UNREAD.
+//
+// Entry: x0 = receiver (sent bounds, window, safeAreaInsets, effectiveUserInterfaceLayoutDirection),
+//        x1 = vm (windowProperties, kept in x21), x8 = sret result (kept in x19).
+//        Entry d0-d3 are not read.
+//
+// msgSend notes, in call order:
+//   self.bounds                     CGRect; width -> d9, height -> d8
+//   self.window                     nil-check, then .screen (called twice)
+//   screen.nativeScale              -> d11 (default 1.0)
+//   screen.scale                    -> d10 (default 1.0)
+//   UITraitCollection.currentTraitCollection.horizontalSizeClass -> x23 (used only in enhanced-off branch)
+//   UIDevice.currentDevice.userInterfaceIdiom                    -> x24 (used only in enhanced-off branch)
+//   __UIEnhancedLandscapeEnabled()  C bool (injected here)
+//   CGSize.aspectRatio              MediaCoreUI getter, body UNREAD (0x1cdeacd2c)
+//   self.safeAreaInsets             top -> d11, left -> d12, bottom -> [sp+0], right -> d13
+//   self.effectiveUserInterfaceLayoutDirection -> x23 (overwrites horizontalSizeClass)
+//   vm registrar access (keyPath via _swift_getKeyPath), then tracked read vm+0x18 (Double)
+//   CGRectGetMinY x2, CGRectGetMaxY x1
+//   Retain/release pairs around window, screen, traitCollection, device, and self: not ported.
+//
+// Result written at x19 (sret), layout from the stp/strb stores:
+//   +0x00 Double  bounds.width (d10 copy, taken before d9 is reused)
+//   +0x08 Double  bounds.height (d8)
+//   +0x10 UInt8   0
+//   +0x11 UInt8   mode w25 (0..3)
+//   +0x18 Double  d9
+//   +0x20 Double  d15
+//   +0x28 Double  d14 + max(8, bounds.h - maxY(C)) - bottomInset
+//   +0x30 Double  d13
+//   +0x38 UInt8   w22 (UNREAD 0x1cdf40404 result)
+
+import UIKit
+
+struct Result1cdf3f7f4 {
+    var f00: Double = 0
+    var f08: Double = 0
+    var f10: UInt8 = 0
+    var f11: UInt8 = 0
+    var f18: Double = 0
+    var f20: Double = 0
+    var f28: Double = 0
+    var f30: Double = 0
+    var f38: UInt8 = 0
+}
+
+// Injected unknowns:
+//   enhancedLandscape     <- __UIEnhancedLandscapeEnabled()
+//   vmTrackedRead18       <- registrar access on vm, then read vm+0x18 (access path UNREAD, see below)
+//   unreadRound           <- UNREAD 0x1cdf40404 (called with (round(w*r), round(h*r)), returns byte)
+//   helperRect            <- UNREAD 0x1cdfda3dc (called with d0=48.0, sret at sp+0x10, returns CGRect)
+//   rectB, rectC          <- UNREAD: sp+0x50..0x6f and sp+0x30..0x4f are never written in this function
+func port1cdf3f7f4(
+    selfView: UIView,                       // x0 (x20)
+    enhancedLandscape: Bool,                // 0x1cdf3f928 cbz w0
+    vmTrackedRead18: () -> Double,          // 0x1cdf3fa08..0x1cdf3fa40, ldr d0,[x21,#0x18]
+    unreadRound: (Double, Double) -> UInt8, // 0x1cdf3f8d0 UNREAD
+    helperRect: (Double) -> CGRect,         // 0x1cdf3f9fc UNREAD
+    rectB: CGRect,                          // UNREAD (sp+0x50)
+    rectC: CGRect                           // UNREAD (sp+0x30)
+) -> Result1cdf3f7f4 {
+    var r = Result1cdf3f7f4()
+
+    // 0x1cdf3f830 msgSend:bounds
+    let bounds = selfView.bounds
+    var d9 = bounds.size.width              // 0x1cdf3f834 mov v9,v2
+    var d8 = bounds.size.height             // 0x1cdf3f838 mov v8,v3
+
+    // 0x1cdf3f840..0x1cdf3f87c window.screen.nativeScale -> d11 (default 1.0)
+    var d10 = 1.0
+    var d11 = 1.0
+    if let w = selfView.window { d11 = w.screen.nativeScale }
+
+    // 0x1cdf3f880..0x1cdf3f8b8 window.screen.scale -> d10 (default 1.0)
+    if let w = selfView.window { d10 = w.screen.scale }
+
+    // 0x1cdf3f8bc..0x1cdf3f8d0 ratio, round, then UNREAD call
+    let ratio = d11 / d10                                              // fdiv d0,d11,d10
+    let px = (d9 * ratio).rounded(.toNearestOrAwayFromZero)            // fmul d1,d9,d0 ; frinta d0,d1
+    let py = (d8 * ratio).rounded(.toNearestOrAwayFromZero)            // fmul d2,d8,d0 ; frinta d1,d2
+    let w22 = unreadRound(px, py)                                      // 0x1cdf3f8d0 UNREAD 0x1cdf40404
+
+    // 0x1cdf3f8d8..0x1cdf3f8fc UITraitCollection.currentTraitCollection.horizontalSizeClass -> hsc
+    let hsc = UITraitCollection.current.horizontalSizeClass.rawValue
+
+    // 0x1cdf3f900..0x1cdf3f924 UIDevice.current.userInterfaceIdiom -> idiom
+    let idiom = UIDevice.current.userInterfaceIdiom.rawValue
+
+    // 0x1cdf3f928..0x1cdf3f9a4 mode (w25)
+    var w25: UInt8 = 0
+    if enhancedLandscape {
+        // 0x1cdf3f930..0x1cdf3f938 CGSize.aspectRatio, then compare against 1.25
+        let aspect = CGSize(width: d9, height: d8).aspectRatio
+        if aspect >= 1.25 {
+            // 0x1cdf3f9a8..0x1cdf3f9c4
+            w25 = d8 >= 669 ? 3 : 1
+        } else {
+            // 0x1cdf3f944..0x1cdf3f974
+            w25 = (d9 > 600 && d9 < d8 && d8 >= 1000) ? 2 : 0
+        }
+    } else {
+        // 0x1cdf3f978..0x1cdf3f9a4
+        w25 = 0
+        if idiom == 1 && hsc == 2 {                                    // iPad, regular
+            w25 = 2 + ((d9 >= 1024 && d8 < d9) ? 1 : 0)
+        }
+    }
+
+    // 0x1cdf3f9cc msgSend:safeAreaInsets (top d0, left d1, bottom d2, right d3)
+    let ins = selfView.safeAreaInsets
+    d11 = ins.top                                                      // mov v11,v0
+    var d12 = ins.left                                                 // mov v12,v1
+    let bottomInset = ins.bottom                                       // str d2,[sp]
+    var d13 = ins.right                                                // mov v13,v3
+
+    // 0x1cdf3f9e0..0x1cdf3fa04 effectiveUserInterfaceLayoutDirection -> layoutDir (overwrites hsc in x23)
+    let layoutDir = selfView.effectiveUserInterfaceLayoutDirection.rawValue
+
+    // 0x1cdf3fa00 helper call with d0=48.0, sret at sp+0x10 (CGRect A)
+    let rectA = helperRect(48.0)                                       // UNREAD 0x1cdfda3dc
+
+    // 0x1cdf3fa08..0x1cdf3fa3c keypath + registrar access on vm, then tracked read vm+0x18
+    // UNREAD: keypath pattern at 0x1ce1ed118, registrar slot 0x1e7911000+0x7b0, 0x1cdecfbd0
+    let d0a = vmTrackedRead18()                                        // ldr d0,[x21,#0x18]
+
+    // 0x1cdf3fa44..0x1cdf3faa8 mode -> d14, d13, d15
+    var d14: Double = 23
+    var d15: Double
+    switch w25 {
+    case 0:                                                            // 0x1cdf3fa58 -> 0x1cdf3fa5c
+        d13 = 32
+        d15 = d13
+    case 1:                                                            // 0x1cdf3fa78 path
+        d14 = 24                                                       // 0x1cdf3fa80
+        let inset = layoutDir == 0 ? d13 : d12                         // cmp x23,#0 ; fcsel d1,d13,d12,eq
+        let t = 24 - inset                                             // fsub d1,d14,d1
+        d13 = t <= 8 ? 8 : t                                           // fcmp d1,d2(8) ; fcsel d13,d2,d1,ls
+        d15 = 24                                                       // 0x1cdf3faac path fills d15 = 24
+    case 2:                                                            // 0x1cdf3fa6c..0x1cdf3fa74
+        d13 = 78
+        d15 = d13
+    default:                                                           // w25 == 3, 0x1cdf3fa9c
+        d14 = 16
+        d13 = 52                                                       // 0x1cdf3faa0
+        d15 = d13
+    }
+
+    // 0x1cdf3faac..0x1cdf3fab8 d9 = (vm+0x18) + 4 + 13
+    d9 = (d0a + 4) + 13
+
+    // 0x1cdf3fac4..0x1cdf3fad8 CGRectGetMinY(rectA), CGRectGetMinY(rectB)
+    let d12MinA = rectA.minY                                           // mov v12,v0 (after minY)
+    d12 = d12MinA
+    let minYB = rectB.minY
+    // 0x1cdf3fadc..0x1cdf3fae8 max(minYA, minYB) - top, then max(d9, that)
+    var d0 = d12 <= minYB ? minYB : d12                                // fcmp d12,d0 ; fcsel d0,d0,d12,ls
+    d0 = d0 - d11                                                      // fsub d0,d0,d11
+    d9 = d0 <= d9 ? d9 : d0                                            // fcmp d0,d9 ; fcsel d9,d9,d0,ls
+
+    // 0x1cdf3faec..0x1cdf3fb0c maxY(rectC): max(8, d8 - maxY) - bottomInset
+    let maxYC = rectC.maxY                                             // CGRectGetMaxY
+    d0 = d8 - maxYC                                                    // fsub d0,d8,d0
+    d0 = d0 <= 8 ? 8 : d0                                              // fcmp d0,d1(8) ; fcsel d0,d1,d0,ls
+    d0 = d0 - bottomInset                                              // fsub d0,d0,[sp]
+
+    // 0x1cdf3fb10..0x1cdf3fb2c stores to sret x19
+    r.f00 = d10 == 0 ? 0 : d9 * 0 + bounds.size.width                  // placeholder, see note below
+    // NOTE: d10 was set to d9 at 0x1cdf3fa4c (mov v10,v9) before d9 was reassigned.
+    // Replaced by the next line; kept only to show the store order.
+    r.f08 = d8                                                         // stp d10,d8,[x19]
+    r.f10 = 0                                                          // strb wzr,[x19,#0x10]
+    d0 = d14 + d0                                                      // fadd d0,d14,d0
+    r.f38 = w22                                                        // strb w22,[x19,#0x38]
+    r.f11 = w25                                                        // strb w25,[x19,#0x11]
+    r.f18 = d9                                                         // stp d9,d15,[x19,#0x18]
+    r.f20 = d15
+    r.f28 = d0                                                         // stp d0,d13,[x19,#0x28]
+    r.f30 = d13
+    return r
+}
+#endif // wave 7
