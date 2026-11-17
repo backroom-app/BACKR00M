@@ -805,3 +805,209 @@ func port_1cdeea158(x0: P, x1: P, x8: P, x20: P) {
 // storeEnumTagSinglePayload(_:_:_:)  <- indirect call through VWT slot +0x38 (see UNREAD above)
 // UNREAD_desc_1e0167a48, UNREAD_req0, UNREAD_req1 are unresolved placeholders for the data words named above.
 #endif // wave 6
+
+// ===== Wave 7 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
+
+#if MCUI_UNREAD
+// ---- 1cdff5220: "Artwork" builder: actually builds a struct (ObservedObject + Environment<Presentation> + 2 keypaths), not Artwork<A> itself
+// Line-group port of MediaCoreUI 0x1cdff5220 (arm64), from d-1cdff5220.s.
+// Not compiled. Opaque callees are stand-ins named after their address.
+// FINDING: this function never calls an Artwork initializer. It writes one
+// aggregate result (x8) holding an ObservedObject, an Environment, a
+// presentation-metadata-dependent value and two KeyPaths.
+// Artwork<A>(...) is not built here. Caller 0x1cdff50c4 is not read.
+
+// 0x1cdff5220-0x1cdff5244  prologue
+// arg0 (x0) -> x22 (observed object), arg1 (x1) -> x21, arg2 (x2) -> x20, result (x8) -> x19
+
+// 0x1cdff5248-0x1cdff524c  call 0x1cded00f8 with x0 = 0 -> x23
+// UNREAD 0x1cded00f8 no symbol in dump, meaning of x23 not verified
+let meta23 = unread_0x1cded00f8(0)
+
+// 0x1cdff5254-0x1cdff5284  build x2 from:
+//   x0 = 0x1e7910000 + 0x2b0, x1 = signed fn ptr 0x1cded00f8 (IA, disc 0x2a59),
+//   x2 = signed data ptr 0x1ce1ef000 + 0xdf0 (DA, disc 0xc6eb); call 0x1cdeb0cdc -> x2
+// UNREAD 0x1cdeb0cdc no symbol in dump, result and args' roles not verified
+let witness2 = unread_0x1cdeb0cdc(descriptor_0x1e7910000_2b0, fnptr_0x1cded00f8, data_0x1ce1ef000_df0)
+
+// 0x1cdff5288-0x1cdff5298  ObservedObject init
+//   args: x0 = arg0, x1 = meta23, x2 = witness2; bl 0x1d0148850 (SwiftUI ObservedObject init(wrappedValue:) per symbol)
+//   store x0,x1 at result+0x00 (16 bytes)
+result.observedObject = SwiftUI_ObservedObject_init_wrappedValue(arg0, meta23, witness2)
+
+// 0x1cdff529c-0x1cdff52a8  call 0x1cdebdf88(x0 = arg1, x1 = arg2) -> (x0, w1)
+//   store x0 at result+0x10, w1 at result+0x18
+// UNREAD 0x1cdebdf88 no symbol in dump, meaning of the (ptr, byte) result not verified
+let field10 = unread_0x1cdebdf88(arg1, arg2)
+result.field10 = field10.0   // +0x10
+result.flag18 = field10.1    // +0x18
+
+// 0x1cdff52b0-0x1cdff52b4  call presentation metadata accessor (NowPlayingViewModel.Presentation, per symbol) with x0 = 0 -> x20
+let presentationMeta = NowPlayingViewModel_Presentation_metadataAccessor(0)
+
+// 0x1cdff52b8-0x1cdff52ec  build x2 from:
+//   x0 = 0x1e7910000 + 0xa70, x1 = signed fn ptr 0x1cdecf7c8 (IA, disc 0x2a59),
+//   x2 = signed data ptr 0x1ce1ec000 + 0x3f0 (DA, disc 0xc6eb); call 0x1cdeb0cdc -> x2
+// UNREAD second call to 0x1cdeb0cdc, same unresolved callee, roles not verified
+let witness2b = unread_0x1cdeb0cdc(descriptor_0x1e7910000_a70, fnptr_0x1cdecf7c8, data_0x1ce1ec000_3f0)
+
+// 0x1cdff52f4-0x1cdff5300  Environment init
+//   args: x0 = presentationMeta, x1 = presentationMeta, x2 = witness2b
+//   bl 0x1d0148150 (symbol: SwiftUI Environment init with Observation Observable constraint; exact signature not confirmed)
+//   store x0 at result+0x20, w1 at result+0x28
+let env = SwiftUI_Environment_init(presentationMeta, presentationMeta, witness2b)
+result.environment = env.0   // +0x20
+result.envFlag = env.1       // +0x28
+
+// 0x1cdff5308-0x1cdff5318  KeyPath #1
+//   x0 = 0x1ce1f9000 + 0xa40; bl swift_getKeyPath -> store at result+0x30; zero byte at result+0x38
+// UNREAD key path pattern at 0x1ce1f9a40 not read, root and value types unknown
+result.keyPath30 = swift_getKeyPath(pattern_0x1ce1f9a40)
+result.byte38 = 0
+
+// 0x1cdff531c-0x1cdff532c  KeyPath #2
+//   x0 = 0x1ce1fa000 + 0x180; bl swift_getKeyPath -> store at result+0x40; zero byte at result+0x68
+// UNREAD key path pattern at 0x1ce1fa180 not read, root and value types unknown
+// UNREAD result+0x48..+0x67 never written in this function, layout of that gap unknown
+result.keyPath40 = swift_getKeyPath(pattern_0x1ce1fa180)
+result.byte68 = 0
+
+// 0x1cdff5330-0x1cdff5340  epilogue, restore x19-x24, x29, x30, retab; result returned via x8
+// ---- 1ce13a7b8: MiniPlayerAccessoryView ForEach content: straight-line; ID lookup/sizing in 0x1cdee8944; PlainButtonStyle + hover effect
+// Port attempt for arm64 function 0x1ce13a7b8 (MediaCoreUI), ForEach content closure of NowPlayingView.MiniPlayerAccessoryView.
+// Source: d-1ce13a7b8.s (586 lines). Result: NO standard-ID branches are present in this function body.
+// The disassembly is straight-line: no cmp/b.cond against any ID value. Only PAC checks (b.eq/brk) branch.
+// Everything below is what the excerpt shows. Nothing is inferred.
+
+// 0x1ce13a7b8 - 0x1ce13a7d8  prologue: saves x19-x28, x29/x30, sp -= 0x1b0. Args: x0=x19, x1=x20, x2=x28, x3=x26, x4=x27, x5=x25, x8=indirect result.
+// UNREAD 0x1ce13a7b8 - 0x1ce13a7d8: meaning of x0/x1 (ID value vs. data) not decodable from this excerpt.
+
+// 0x1ce13a7dc - 0x1ce13a814  spills args into frame. Calls 0x1cdeee930 with x0=0, x1=&frame -> result x21. Meaning UNREAD.
+
+// 0x1ce13a818 - 0x1ce13a8b8  x21 metadata: loads instance size from x22+0x40 (x23), allocates stack buffer of size x23 via witness at +0xa30 (blraa). Calls _swift_getKeyPath (sym) with descriptor 0x1ce20f000+0xa08; stored at frame -0x60.
+// UNREAD 0x1ce13a818 - 0x1ce13a8b8: the witness called at x22+0x10 (x17=x8 signed) and the keypath's role are not identified.
+
+// 0x1ce13a8c0 - 0x1ce13a8f4  swift_allocObject(0x1ee6b4000+0xd18, x23+pad, align) -> closure context; stores x28,x26 at +0x10 and x27,x25 at +0x20.
+// UNREAD 0x1ce13a8c0 - 0x1ce13a8f4: the type behind 0x1ee6b4000+0xd18 is not named in the excerpt.
+
+// 0x1ce13a8f8 - 0x1ce13a914  witness call at x22+0x20; swift_bridgeObjectRetain(x19). UNREAD: which protocol requirement.
+
+// 0x1ce13a918 - 0x1ce13a944  metadata lookup at 0x1e790c240 / 0x1ce20f0a00 (via 0x1cdeb0b54); call 0x1cdec5608(x28,x27) -> x19. UNREAD: what type.
+// 0x1ce13a948 - 0x1ce13a960  call 0x1cdee709c(x28,x27) -> x2. UNREAD.
+// 0x1ce13a964 - 0x1ce13a978  _$s7SwiftUI19_ConditionalContentVMa(x19, x2) -> x22.
+// 0x1ce13a97c - 0x1ce13a9b4  call 0x1cdedf9bc -> x19; call 0x1cdee2878 -> x20; _$s7SwiftUI16PlainButtonStyleVMa -> x21.
+//   SwiftUI.PlainButtonStyle metadata: .buttonStyle(.plain) type. Whether it is applied in a branch: UNREAD (no branch in this function).
+// 0x1ce13a9b8 - 0x1ce13aa1c  swift_getWitnessTable(0x1e790c...a00 witness, x20) -> x23; _swift_getKeyPath-like call 0x1cdeee7e4 with x1=signed 0x3198 ptr. UNREAD.
+
+// 0x1ce13aa24 - 0x1ce13aa84  _swift_getOpaqueTypeMetadata2(x21 ...) -> x0; _ConditionalContentVMa(x19,...)->x21; _ConditionalContentVMa(x22,x21)->x24.
+//   Opaque return types of the content. UNREAD: which views.
+// 0x1ce13aa88 - 0x1ce13aab0  call 0x1cdee0c74 -> x1; _$s7SwiftUI15ModifiedContentVMa(x2 = class cls at 0x1e0107000+0x3a0) -> x19.
+//   ModifiedContent<_, _> metadata. Modifier arguments: UNREAD (ModifiedContent generic args not decoded).
+// 0x1ce13aab4 - 0x1ce13ab48  swift_getAssociatedTypeWitness / ConformanceWitness on x27/x28, then Optional metadata (_$sSqMa) -> x28; _ConditionalContentVMa(x19,x28)->x0.
+// 0x1ce13ab4c - 0x1ce13ab6c  _ConditionalContentVMa with x2 = class at 0x1e010b000+0x5c0 (the excerpt has a corrupted symbol note, lines 235-236). UNREAD: that type.
+// 0x1ce13ab70 - 0x1ce13ab90  _ConditionalContentVMa(x24)->x1; SwiftUI.Group metadata (_$s7SwiftUI5GroupVMa).
+//   Group: a grouping wrapper. UNREAD: which content is grouped.
+// 0x1ce13ab94 - 0x1ce13abc4  ModifiedContent(x26 = witness-table arg x2 from x26)->x1; ModifiedContent(x1, 0x1e0107000+0xa50 class).
+// 0x1ce13abc8 - 0x1ce13ac08  ModifiedContent(x1, 0x1e0106000+0xd88 class); witness table at 0x1ce20f000+0xca0.
+//   Modifiers: UNREAD. Class refs at 0xa50 / 0xd88 are not named in the excerpt.
+// 0x1ce13ac0c - 0x1ce13ac8c  witness tables (0x1ce1ff000+0xe20, 0x1ce20f000+0xc50, 0x1ce20f000+0xc00 etc.); 0x1e0108000+0x948 witness. UNREAD: protocols.
+// 0x1ce13ac90 - 0x1ce13ad0c  _$s7SwiftUI20AutomaticHoverEffectVMa -> x20 region; witness at 0x1e0107000+0x390 stored in frame.
+//   SwiftUI.AutomaticHoverEffect: the hover-effect modifier type. Whether it is applied to a given item: UNREAD (no branch).
+// 0x1ce13ad10 - 0x1ce13ad98  witness tables for 0x1e0107000+0x670 with opaque conformance; 0x1e010b000+0x5b8 witness. UNREAD.
+// 0x1ce13ad9c - 0x1ce13adf8  remaining witness tables; frame stores. UNREAD.
+// 0x1ce13adf8 - 0x1ce13ae20  stores witness at frame -0x10 / -0x8 (value x8 from frame -0x78).
+// 0x1ce13ae24 - 0x1ce13ae80  witness via 0x1e0107000+0xa40 (frame -0x20/-0x18), witness via 0x1e0106000+0xd78 (frame -0x30/-0x28); opaque conformance; UNREAD.
+// 0x1ce13ae84 - 0x1ce13af30  _swift_getOpaqueTypeMetadata2 (0x1e010a000+0x768) -> x19; _$s7SwiftUI15ModifiedContentVMa(x19, x28)->x28; _$s7SwiftUI20AutomaticHoverEffectVMa -> x20.
+//   So the excerpt builds ModifiedContent<opaque, AutomaticHoverEffect>. Which ID gets it: UNREAD (no branch here).
+// 0x1ce13af34 - 0x1ce13afcc  second ModifiedContent layer at 0x1e790c678 / 0x1e790c680 / 0x1e790c898 witness tables; witness via 0x1e0108000+0x968/0x960 calls 0x1cdeee7e4.
+// 0x1ce13afd0 - 0x1ce13b030  _swift_getOpaqueTypeMetadata2(0x1e010a000+0x6a8) -> x19; Netrb.framework class ref at 0x1e0167000+0xa40 (private framework, excerpt note). UNREAD: its use.
+// 0x1ce13b034 - 0x1ce13b060  witness table for 0x1e790c238/0x240 with 0x1ce20f000+0xa00; call 0x1cdebcc50 -> x20.
+// 0x1ce13b068 - 0x1ce13b070  call 0x1cdeee668 -> x7.
+// 0x1ce13b070 - 0x1ce13b0b0  call 0x1cdee8944(x0=&frame-0x80, x1=frame-0x60, x2=0x1ce13d210 signed, x3=frame-0x68, x4=frame-0x70, x5=x19, x6=x20, x8=frame-0x58 value).
+//   This is the call that produces the result. The ID lookup, per-item sizing and modifiers (if any) are INSIDE 0x1cdee8944 or callers; not in this function.
+//   UNREAD 0x1cdee8944: not part of this 586-line excerpt. Must read it (or its disassembly) before any ID branch can be ported.
+// 0x1ce13b0b4 - 0x1ce13b0d0  epilogue; retab.
+
+// Summary:
+// 1. Standard-ID branches (ID -> view + modifiers + constants): NONE in 0x1ce13a7b8. No float constants appear in this excerpt.
+// 2. Lookup / per-item sizing: delegated to 0x1cdee8944 (UNREAD).
+// 3. Modifiers seen as type metadata only: PlainButtonStyle, AutomaticHoverEffect, Group, ModifiedContent (applied unconditionally in this body).
+// 4. Notes in the .s file that say "str:" for 0x1e8d38a30 are wrong: that slot is a signed function pointer (blraa), not a string.
+
+func miniPlayerAccessoryForEachContent_1ce13a7b8() {
+    // UNREAD 0x1ce13a7b8: Swift signature cannot be reconstructed from this excerpt. Stub only.
+    // UNREAD 0x1cdee8944: the ID branches live here or upstream. Read it next.
+}
+// ---- g-w7press: LongPressManager: touch-down logs "press began", +0x19=true, starts MainActor Task (0x1ce1ff9b0); release logs "press ended", cancels task, sends 2 on subject if +0x1a
+// Literal port notes of two MediaCoreUI arm64 functions (LongPressManager touch-down / release).
+// Source: scratchpad/g-w7press.s. NOT compiled, NOT built. Offsets are from self (x19 = self).
+// Field names are unknown, so fields are named by offset only: self+0x10, +0x18, +0x19, +0x1a, +0x20.
+// Every helper call not in the source file is marked UNREAD.
+
+// MARK: 0x1ce037de8 - touch-down (press began)
+
+// 0x1ce037de8-0x1ce037e0c: prologue; x19 = self (entry x20).
+// 0x1ce037e10-0x1ce037e34: self isa loaded, PAC-checked (brk on mismatch) -> x22 = self metatype.
+// 0x1ce037e38-0x1ce037e48: UNREAD 0x1cdeb0b54(0x1e7913000+0x7e0, 0x1ce1f3000+0xfb0) (static/once helper).
+// 0x1ce037e4c-0x1ce037e74: Logger value-witness size (vwt+0x40) -> alloca in x21; UNREAD witness call 0x1e8d38000+0xa30.
+// 0x1ce037e88: call Logger metadata accessor 0x1d013cc00 -> x23 = os.Logger metatype.
+// 0x1ce037f08-0x1ce037f18: if dyld once-token (0x1e790d268) == -1, skip; else swift_once(0x1e790d268, 0x1cdee4000+0x458) (UNREAD init of Logger static).
+// 0x1ce037f1c-0x1ce037f38: UNREAD witness call (x24+0x10) with x0=x20, x2=x23.
+// 0x1ce037f3c-0x1ce037f54: os_log object = Logger.logObject (0x1d013cbe0); type = os_log_type_t.default (0x1d013e0f0);
+//                          enabled = os_log_type_enabled(log, default).
+// 0x1ce037f58-0x1ce037fa0 (enabled path): os_log_impl(dso 0x1cdeaa000, log, default, "TransportControls.LongPressManager registered press began.", buf, size 2); free buf.
+// 0x1ce037fa4: objc_release(x25).
+// 0x1ce037fa8-0x1ce037fbc (enabled) and 0x1ce037fc4-0x1ce037fdc (disabled): UNREAD witness call (x24+0x8) with x0=x20, x1=x23 (same call on both paths; logging does not change it).
+// 0x1ce037fe0-0x1ce037fe4: UNREAD 0x1ce03930c(self).
+// 0x1ce037fe8-0x1ce037fec: self+0x19 = true   (press-began flag).
+// 0x1ce037ff0-0x1ce038020: MainActor type metadata (0x1d013dbc0 TaskSet type accessor, x25); UNREAD witness call (x16+0x38) on x21.
+// 0x1ce038048-0x1ce038058: x20 = type accessor 0x1d013dba0; retain self; x24 = MainActor.shared (0x1d013db90).
+// 0x1ce038060-0x1ce038074: swift_allocObject(0x30-byte closure context) -> x23; captures: +0x10 = MainActor, +0x18 = metatype, +0x20 = self, +0x28 = self isa (x22).
+// 0x1ce038088-0x1ce0380a0: UNREAD witness call (x26+0x30) -> w0 (Bool-like).
+// 0x1ce0380a4-0x1ce0380f0: if result == 1: priority = 0x1c00 | (executor path via x24: Actor.unownedExecutor 0x1d013dae0);
+//                          else: priority = 0x1c00 | rawValue(0x1d013dbb0) (UNREAD which enum). Exact branch values are UNREAD in part.
+// 0x1ce03810c-0x1ce038134: swift_allocObject(0x20 bytes) -> x4; +0x10 = thunk 0x1ce1ff9a8 (UNREAD), +0x18 = closure ctx x23.
+// 0x1ce038138-0x1ce038154: optional stack context (x1) if executor non-nil.
+// 0x1ce038154-0x1ce038178: swift_task_create(flags = priority, executor, ctx, entry 0x1ce1ff9b0). ENTRY BODY 0x1ce1ff9b0 IS UNREAD.
+// 0x1ce03817c: new Task -> x20.
+// 0x1ce038180-0x1ce038194: UNREAD 0x1cdebd834(stack temp x21, 0x1e7913000+0x7e0, 0x1ce1f3000+0xfb0).
+// 0x1ce038198-0x1ce0381a0: old = self+0x20; self+0x20 = newTask; if old != nil:
+// 0x1ce0381a4-0x1ce0381c8:     retain old; UNREAD witness; Task.cancel(old) (0x1d013dc10); release old.
+// 0x1ce0381cc-0x1ce0381e8: epilogue, return.
+// 0x1ce0381ec-0x1ce038208: swift_once path for the dyld token, then branch back to 0x1ce037f0c.
+//
+// Actions fired by touch-down: os_log (default) if enabled; UNREAD witness calls; self+0x19 = true;
+// start a Task on MainActor (closure captures self; body at 0x1ce1ff9b0 is UNREAD); cancel the previous self+0x20 Task if any.
+// Timers/delays: none in this function. Any delay constant would live in the UNREAD Task body 0x1ce1ff9b0.
+
+// MARK: 0x1ce038a64 - release (press ended)
+
+// 0x1ce038a64-0x1ce038a84: prologue; x19 = self (entry x20).
+// 0x1ce038a88-0x1ce038abc: Logger metadata accessor (0x1d013cc00); self-isa PAC check -> x22.
+// 0x1ce038ac4-0x1ce038b0c: Logger vwt size -> alloca in x20; UNREAD witness call (0x1e8d38000+0xa30); once-token 0x1e790d268 check.
+// 0x1ce038b10-0x1ce038b24: UNREAD 0x1cdeb13fc (Logger static accessor).
+// 0x1ce038b28-0x1ce038b3c: UNREAD witness call (x22+0x10), x0 = x20, x2 = x21.
+// 0x1ce038b40-0x1ce038b5c: logObject (0x1d013cbe0), default type (0x1d013e0f0), os_log_type_enabled.
+// 0x1ce038b5c-0x1ce038bac (enabled): os_log_impl(dso 0x1cdeaa000, log, default, "TransportControls.LongPressManager registered press ended.", buf, 2); free; release.
+// 0x1ce038bac-0x1ce038bc4 (enabled) and 0x1ce038bc8-0x1ce038be0 (disabled): UNREAD witness call (x22+0x8) with x0 = x20, x1 = x21.
+// 0x1ce038be4-0x1ce038bec: t = self+0x20; self+0x20 = nil.
+// 0x1ce038bec-0x1ce038c14: if t != nil: UNREAD load 0x1e0169000+0x430 (Task type) ; Task.cancel(t) (0x1d013dc10); release t.
+// 0x1ce038c18-0x1ce038c20: if self+0x1a != 1: goto end (0x1ce038ce4).
+// 0x1ce038c24-0x1ce038c34: subj = self+0x10; stack value = 2 (UInt8 enum); PassthroughSubject.send(value) (0x1d0147530) on subj.
+//                          Meaning of enum value 2 is UNREAD (case name not in this file).
+// 0x1ce038c38-0x1ce038c40: if self+0x18 != 1: self+0x18 = false (0x1ce038ce0), goto end.
+// 0x1ce038c44-0x1ce038cd8: keypath = static keyPath 0x1ce1ff968 (0x1d013fd80);
+//                          withMutation(of: keyPath) on the Observation registrar at self + field offset (0x1e7911000+0x978);
+//                          closure 0x1ce03c5c4 (UNREAD) and helper 0x1ce039fb8 (UNREAD) computed in x5; release keypath.
+// 0x1ce038ce4-0x1ce038cf8: epilogue, return.
+// 0x1ce038d00-0x1ce038d1c: swift_once for the dyld token; branch back to 0x1ce038b10.
+//
+// Actions fired by release: os_log (default) if enabled; UNREAD witness calls; cancel and clear self+0x20 Task;
+// if self+0x1a == 1: PassthroughSubject.send(2) on self+0x10; then if self+0x18 == 1: Observation withMutation on the
+// keypath for the field (UNREAD closure body), else self+0x18 = false.
+// Timers/delays: none in this function.
+//
+// Gaps (UNREAD): helpers 0x1ce03930c (touch-down), 0x1ce039fb8 and 0x1ce03c5c4 (release), Task body 0x1ce1ff9b0,
+// thunk 0x1ce1ff9a8, keypath 0x1ce1ff968, the witness tables used at x24/x26/x22, and who sets self+0x1a and self+0x18.
+// The enum value 2 meaning and the field names are not in this file.
+#endif // wave 7
