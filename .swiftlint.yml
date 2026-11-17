@@ -46,3 +46,9 @@ custom_rules:
     regex: "\\.offset\\((x|y)?:?\\s*-?[0-9]"
     message: "Don't nudge by fixed points. Lay it out right (alignment, spacing, safe area)."
     severity: error
+  one_glass_presentation_background:
+    name: "Hand-built glass background"
+    regex: "\\.presentationBackground\\s*\\{"
+    excluded: "ArrowPopover\\.swift"
+    message: "Use .glassPresentationBackground() or .arrowPopoverStyle() so every popover and sheet looks the same."
+    severity: error
