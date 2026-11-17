@@ -360,7 +360,7 @@ private struct DropCard: View {
             }
         }
         .padding(22)
-        .glassEffect(.regular, in: .rect(cornerRadius: 30, style: .continuous))
+        .glassCard()
         .accessibilityHidden(true)
     }
 }

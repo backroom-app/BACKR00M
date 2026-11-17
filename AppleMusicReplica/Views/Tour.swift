@@ -261,7 +261,7 @@ struct TourOverlay: View {
         }
         .padding(24)
         .frame(maxWidth: 340)
-        .glassEffect(.regular, in: .rect(cornerRadius: 30, style: .continuous))
+        .glassCard()
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Next") { tour.next() }
         .accessibilityAction(named: "Back") { tour.back() }

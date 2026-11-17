@@ -86,7 +86,7 @@ private struct CreateSignInView: View {
             // 21pt = the music bar's side margin (measured on device), used
             // outside the card and between the card and its content.
             .padding(21)
-            .glassEffect(.regular, in: .rect(cornerRadius: 32, style: .continuous))
+            .glassCard()
             .padding(.horizontal, 21)
         }
         .sheet(item: $legalDoc) { doc in
