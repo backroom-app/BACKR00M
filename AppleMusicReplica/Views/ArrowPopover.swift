@@ -17,4 +17,8 @@ extension View {
     func glassPresentationBackground() -> some View {
         presentationBackground { Rectangle().fill(.clear).glassEffect(.regular, in: .rect) }
     }
+
+    func glassCard() -> some View {
+        glassEffect(.regular, in: .rect(cornerRadius: 32, style: .continuous))
+    }
 }
