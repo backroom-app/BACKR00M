@@ -1,0 +1,30 @@
+included:
+  - AppleMusicReplica
+excluded:
+  - reverse
+  - build
+  - Packages
+  - scripts
+only_rules:
+  - custom_rules
+  - force_try
+  - force_cast
+custom_rules:
+  no_delayed_call:
+    name: "Delayed call"
+    regex: "\\basyncAfter\\b"
+    match_kinds: [identifier]
+    message: "Waiting for time hides a timing bug. Drive it from the real event (animation completion, layout, state change)."
+    severity: error
+  no_timer:
+    name: "Timer"
+    regex: "\\b(scheduledTimer|Timer)\\b"
+    match_kinds: [identifier, typeidentifier]
+    message: "Polling hides a missing event. React to the thing that actually changes."
+    severity: error
+  no_hide_by_invisibility:
+    name: "Hiding by alpha/opacity 0"
+    regex: "\\.(alpha|opacity)\\s*=\\s*0(\\.0)?\\b"
+    match_kinds: [identifier, number]
+    message: "Hiding a glitch is not fixing it. Find why it shows."
+    severity: error
