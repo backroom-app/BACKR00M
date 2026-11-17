@@ -182,7 +182,7 @@ enum AppTips {
     static func resetOnNextLaunch() {
         UserDefaults.standard.set(true, forKey: resetKey)
         UserDefaults.standard.synchronize()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { exit(0) }
+        exit(0)
     }
 }
 
