@@ -149,8 +149,8 @@ final class TourController: ObservableObject {
             spotlight = step.spotlight()
             isMoving = false
         }
-        // Frames move (bar minimizing, layout settling): follow them while the step shows.
-        spotlightWatch = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
+        spotlightWatch = MiniBarFrame.shared.$frame
+            .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 guard let self, self.isRunning, !self.isMoving, self.index == target else { return }
                 let rect = step.spotlight()
