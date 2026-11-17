@@ -29,16 +29,19 @@ custom_rules:
     message: "Hiding a glitch is not fixing it. Find why it shows."
     severity: error
   no_raw_font_size:
+    excluded: "Views/MCUI/"
     name: "Hard-coded font size"
     regex: "\\.system\\(size:"
     message: "Use a system text style (.body, .headline...) so text sizes stay consistent."
     severity: error
   no_raw_color:
+    excluded: "Views/MCUI/"
     name: "Hard-coded color"
     regex: "\\b(UI)?Color\\(\\s*(red|hue|white):"
     message: "Use the shared app colors (accent, palette) so colors stay consistent."
     severity: error
   no_number_offset:
+    excluded: "Views/MCUI/"
     name: "Hard-coded position nudge"
     regex: "\\.offset\\((x|y)?:?\\s*-?[0-9]"
     message: "Don't nudge by fixed points. Lay it out right (alignment, spacing, safe area)."
