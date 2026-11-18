@@ -172,6 +172,38 @@ extension MCUI.TapExcludedGeometries: CustomDebugStringConvertible {
 #endif
 // UNREAD 0x1ce185240 class initializer and PointContainable witness. Observable environment key is supplied by SwiftUI's type-based environment overload, not a named MCUI EnvironmentKey.
 
+extension MCUI {
+    static func widthConstraintRaw(width: CGFloat) -> UInt8 {
+        var raw: UInt8 = width >= 594 ? 1 : 0                                   // 0x1cdeef414
+        if (width < 0 || width.isNaN) && raw == 0 { raw = 2 }                   // 0x1cdeef41c
+        if width >= 640 { raw = 2 }                                             // 0x1cdeef430
+        return raw                                                              // 0x1cdeef440
+    }
+
+    static func miniPlayerTapExpands(point: CGPoint, first: CGRect?, second: CGRect?) -> Bool {
+        let excluded = (first ?? .zero).contains(point) || (second ?? .zero).contains(point) // 0x1ce185418
+        return !excluded                                                        // 0x1ce1856f8
+    }
+}
+
+#if MCUI_NEEDS_MCUI
+extension MCUI {
+    struct MiniPlayerSwipeModifier: ViewModifier {
+        let transition: (NPVM.PlayerStyle, Bool) -> Void
+        func body(content: Content) -> some View {
+            content.simultaneousGesture(
+                DragGesture(minimumDistance: 50, coordinateSpace: .local)       // 0x1cdec7000
+                    .onEnded { value in
+                        guard value.translation.height < 0 else { return }      // 0x1ce18595c
+                        transition(.fullScreen, true)                           // 0x1ce1859a0
+                    },
+                including: .all                                                 // 0x1cdec7110
+            )
+        }
+    }
+}
+#endif
+
 // ===== Wave 3 Haiku micro-ports (Nov 16 2026). Pseudo-Swift, gated: never compiled until each is finished and checked.
 #if MCUI_UNREAD
 // ---- 0x1cdecf388: ApplyingWidthConstraints body (thunk -> 0x1cdebf4ec): onChange(of:initial:)
@@ -491,28 +523,6 @@ func port_1ce1530d4(x0: UnsafeMutableRawPointer, x20FromCaller: UnsafeMutableRaw
     UNREAD_0x1ce1522b8(x0, x1) // UNREAD 0x1ce1522b8: tail-call target not read
 }
 
-// 0x1cdeef3ec
-// Entry: x0 = GeometryProxy (saved to x20), x8 = indirect result pointer (saved to x19).
-// Result is one byte, values 0/1/2. Case names of WidthConstraint NOT read, so raw values only.
-func port_1cdeef3ec(proxy: UnsafeRawPointer, out: UnsafeMutablePointer<UInt8>) {
-    // 0x1cdeef3f8-0x1cdeef404: x19 = x8 (out), x20 = x0 (proxy), bl GeometryProxy.size getter
-    let width: Double = UNREAD_0x1d01484c0_GeometryProxySizeGetter(proxy).width // d0 = size.width (AAPCS CGSize in d0,d1); getter body UNREAD
-    // 0x1cdeef408-0x1cdeef410: d1 = 594.0
-    // 0x1cdeef414-0x1cdeef418: fcmp d0, 594; cset w8, ge
-    var w8: UInt32 = (width >= 594.0) ? 1 : 0
-    // 0x1cdeef41c-0x1cdeef420: fcmp d0, 0.0; csinc w9, w8, wzr, lt (NaN sets LT on arm64, so NaN counts as lt)
-    let lt = width < 0.0 || width.isNaN
-    let w9: UInt32 = lt ? w8 : 1
-    // 0x1cdeef424-0x1cdeef42c: cmp w9, 0; mov w9, 2; csel w8, w8, w9, ne
-    if w9 == 0 { w8 = 2 }
-    // 0x1cdeef430-0x1cdeef43c: d1 = 640.0; fcmp d0, 640; csel w8, w9, w8, ge
-    if width >= 640.0 { w8 = 2 }
-    // 0x1cdeef440: strb w8, [x19]
-    out.pointee = UInt8(w8)
-    // 0x1cdeef444-0x1cdeef44c: epilogue, retab
-}
-// Net mapping (derived from the instructions above):
-//   width >= 640 -> 2; width < 0 -> 2; NaN -> 2; 594 <= width < 640 -> 1; 0 <= width < 594 -> 0.
 #endif // wave 4
 
 // ===== Wave 5 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
