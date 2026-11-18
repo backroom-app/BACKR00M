@@ -9,7 +9,36 @@ final class BackdropHostView: UIView {}
 final class GradientView: UIView {}
 
 // UNREAD 0x1ce24b21c
-final class VideoOverlayView: UIView {}
+final class VideoOverlayView: UIView {
+    // 0x1cdeeded0
+    func fn_1cdeeded0(_ flag: Bool) {
+        let duration: TimeInterval = flag ? 0.3 : 0                                 // 0x1cdeedf7c
+        let target: CGFloat = (unread_1e790ea60() && unread_1e790ea78() && !unread_1e790ea68() && unread_1e790ea70()) ? 0.385 : 0   // 0x1cdeedf24..0x1cdeedf74
+        UIView.animate(withDuration: duration, delay: 0, options: UIView.AnimationOptions(rawValue: 4), animations: { [weak self] in
+            self?.alpha = target
+        }, completion: nil)
+    }
+
+    // UNREAD 0x1e790ea60
+    func unread_1e790ea60() -> Bool {
+        preconditionFailure("UNREAD 0x1e790ea60")
+    }
+
+    // UNREAD 0x1e790ea68
+    func unread_1e790ea68() -> Bool {
+        preconditionFailure("UNREAD 0x1e790ea68")
+    }
+
+    // UNREAD 0x1e790ea70
+    func unread_1e790ea70() -> Bool {
+        preconditionFailure("UNREAD 0x1e790ea70")
+    }
+
+    // UNREAD 0x1e790ea78
+    func unread_1e790ea78() -> Bool {
+        preconditionFailure("UNREAD 0x1e790ea78")
+    }
+}
 
 extension MCUI.NowPlayingViewController {
     // 0x1ce24b0b4
@@ -33,7 +62,10 @@ extension MCUI.NowPlayingViewController {
             (gradient.layer as! CAGradientLayer).locations = [NSNumber(value: 0.5), NSNumber(value: 1.0)]  // 0x1cdeeae20
             gradientView = gradient                                             // 0x1cdeead7c
             super.init(frame: .zero)                                                // 0x1cdeeae3c
-            // UNREAD 0x1cdeeae84
+            addSubview(highContrastBackground)                                   // 0x1cdeeae84
+            addSubview(videoOverlayView)                                         // 0x1cdeeae98
+            addSubview(debugOverlay)                                             // 0x1cdeeaea8
+            addSubview(gradientView)                                             // 0x1cdeeaeb8
             // UNREAD 0x1cdeeaef4
             // UNREAD 0x1cdeeb9c8
             // UNREAD 0x1cdeebb84
@@ -59,17 +91,12 @@ extension MCUI.NowPlayingViewController {
         backdrop.gradientView.alpha = 0                              // 0x1ce18b468
         backdrop.highContrastBackground.alpha = 0                              // 0x1ce18b47c
         unread_1ce18b484(backdrop)                                       // 0x1ce18b484
-        unread_1cdeeded0(false)                                          // 0x1ce18b4a0
+        backdrop.videoOverlayView.fn_1cdeeded0(false)                    // 0x1ce18b4a0
     }
 
     // UNREAD 0x1ce18b484
     func unread_1ce18b484(_ backdrop: BackdropView) {
         fatalError("UNREAD 0x1ce18b484")
-    }
-
-    // UNREAD 0x1cdeeded0
-    func unread_1cdeeded0(_ flag: Bool) {
-        fatalError("UNREAD 0x1cdeeded0")
     }
 
     // UNREAD 0x1e6368b90
