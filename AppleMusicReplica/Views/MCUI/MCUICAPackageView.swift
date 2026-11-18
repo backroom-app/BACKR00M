@@ -15,11 +15,6 @@ extension MCUI {
     // swift_once initializer 0x1cdeb16c0; identifier is an address alias, not a recovered Apple source name.
     fileprivate static let bundle_0x1e7926bc8 = Bundle(identifier: "com.apple.MediaCoreUI") ?? Bundle.main
 
-    // 0x1cdeb13fc
-    fileprivate static func unread_0x1cdeb13fc() -> Logger {
-        fatalError("UNREAD 0x1cdeb13fc")
-    }
-
     // CAPackageView: struct 0x1ce245cc4, internal.
     // Stored properties (field descriptor 0x1ce260834), declaration order:
     //   [0] let packageName: String
@@ -58,7 +53,7 @@ extension MCUI {
                 }
                 state.packageName = packageName // 0x1cdee259c..0x1cdee25b0, after package's observer initializes controller/state.
                 if let loggingContext = state.loggingContext {
-                    MCUI.unread_0x1cdeb13fc().log("\(loggingContext, privacy: .public): \(packageName, privacy: .public) ViewState loaded package ") // 0x1cdee25b4
+                    MCUI.nowPlayingLogger.log("\(loggingContext, privacy: .public): \(packageName, privacy: .public) ViewState loaded package ") // 0x1cdee25b4
                 }
             }
             return content
@@ -70,15 +65,15 @@ extension MCUI {
     //   [0] let selectedState: String?
     //   [1] var _state: ObservedObject<ViewState>
     //   [2] var _colorScheme: Environment<ColorScheme>      (\.colorScheme)
-    //   [3] var _foregroundColor: Environment<Color>        (UNREAD: key path, see CAPackageViewForegroundColorKey)
+    // 0x1cded8a58
     //   [4] var _scenePhase: Environment<ScenePhase>        (\.scenePhase)
-    // body: witness 0x1cdecc560 is `b 0x1cdec7cd8` (UNREAD). bodytype:
+    // 0x1cdecc560
     //   some(onChange)<some(onChange)<ModifiedContent<_CALayerView<CAPackageViewLayer>, _AppearanceActionModifier>, Optional<String>>, ScenePhase>
     fileprivate struct _CAPackageView: View {
         let selectedState: String?
         @ObservedObject var state: ViewState
         @Environment(\.colorScheme) var colorScheme: ColorScheme
-        // UNREAD 0x1ce20a048
+        // 0x1ce20a048
         @Environment(\.mcui_0x1cded8a58) var foregroundColor: Color
         @Environment(\.scenePhase) var scenePhase: ScenePhase
 
@@ -93,21 +88,38 @@ extension MCUI {
                 unread_1cdedbf4c(layer, selectedState)
             } // 0x1cdec7f38
             let appearedContent = ModifiedContent(content: layerView, modifier: _AppearanceActionModifier(appear: {
-                unread_1ce0ec8e4(selectedState)
+                fn_1ce0ec8e4(state, selectedState)
             }, disappear: nil)) // 0x1cdec7f7c
             let firstChanged = appearedContent.onChange(of: selectedState, initial: false) { oldValue, newValue in
-                unread_1ce0ecd80(oldValue, newValue, selectedState)
+                fn_1ce0ecd80(oldValue, newValue, state)
             } // 0x1cdec8024
             return firstChanged.onChange(of: scenePhase, initial: false) {
-                unread_1cdeb6e6c(selectedState)
+                fn_1cdeb6e6c(state, scenePhase, selectedState)
             } // 0x1cdec8130
         }
     }
 
     fileprivate static func unread_1cdedbf4c(_ layer: CAPackageViewLayer, _ selectedState: String?) { fatalError("UNREAD 0x1cdedbf4c") }
-    fileprivate static func unread_1ce0ec8e4(_ selectedState: String?) { fatalError("UNREAD 0x1ce0ec8e4") }
-    fileprivate static func unread_1ce0ecd80(_ oldValue: String?, _ newValue: String?, _ selectedState: String?) { fatalError("UNREAD 0x1ce0ecd80") }
-    fileprivate static func unread_1cdeb6e6c(_ selectedState: String?) { fatalError("UNREAD 0x1cdeb6e6c") }
+    // 0x1ce0ec8e4
+    fileprivate static func fn_1ce0ec8e4(_ state: ViewState, _ selectedState: String?) {
+        if let loggingContext = state.loggingContext {
+            MCUI.nowPlayingLogger.log("\(loggingContext, privacy: .public): \(state.packageName ?? "nil", privacy: .public) CAPackageView appeared, updating state to \(selectedState ?? "nil", privacy: .public)")
+        }
+    }
+    // 0x1ce0ecd80
+    fileprivate static func fn_1ce0ecd80(_ oldValue: String?, _ newValue: String?, _ state: ViewState) {
+        // 0x1ce0ecebc
+        if let loggingContext = state.loggingContext {
+            // 0x1ce0ecf64
+            MCUI.nowPlayingLogger.log("\(loggingContext, privacy: .public): \(state.packageName ?? "nil", privacy: .public) CAPackageView selected state changed from \(oldValue ?? "nil", privacy: .public) to \(newValue ?? "nil", privacy: .public)")
+        }
+    }
+    // 0x1cdeb6e6c
+    fileprivate static func fn_1cdeb6e6c(_ state: ViewState, _ scenePhase: ScenePhase, _ selectedState: String?) {
+        if let loggingContext = state.loggingContext {
+            MCUI.nowPlayingLogger.log("\(loggingContext, privacy: .public): \(state.packageName ?? "nil", privacy: .public) CAPackageView scene phase changed to \(String(describing: scenePhase), privacy: .public), updating state to \(selectedState ?? "nil", privacy: .public)")
+        }
+    }
 
     // CAPackageViewLayer: file-private ObjC class, superclass CALayer (So7CALayerC).
     // ObjC name _TtC11MediaCoreUIP33_F4C8615D44A19A30266CA641FD3263FC18CAPackageViewLayer.
@@ -238,7 +250,7 @@ extension MCUI {
     // AnimatedCAPackageView: struct 0x1ce245d84, internal.
     // Stored properties (field descriptor 0x1ce2608c4), declaration order:
     //   [0] let packageName: String   [1] let isAnimating: Bool   [2] let selectedState: String?   [3] var _state: StateObject<AnimatedViewState>
-    // body 0x1ce0ec1b8 (UNREAD). bodytype: some(onChange)<ModifiedContent<_CAPackageView, _AppearanceActionModifier>, Bool>
+    // 0x1ce0ec1b8
     struct AnimatedCAPackageView: View {
         let packageName: String
         let isAnimating: Bool
@@ -248,13 +260,41 @@ extension MCUI {
         var body: some View { // 0x1ce0ebd50
             let content = _CAPackageView(selectedState: selectedState, state: ObservedObject(wrappedValue: state.wrappedValue)) // 0x1ce0ebe4c..0x1ce0ebf40
             let appearedContent = ModifiedContent(content: content, modifier: _AppearanceActionModifier(appear: {
-                // UNREAD 0x1ce0ede1c
+                // 0x1ce0ede1c
+                MCUI.fn_1ce0ec0b4(isAnimating: isAnimating, state: state.wrappedValue)
             }, disappear: nil)) // 0x1ce0ebfa0..0x1ce0ebfb8
             return appearedContent.onChange(of: isAnimating, initial: false) { _, _ in // 0x1ce0ec054
-                // UNREAD 0x1ce0edd0c
+                // 0x1ce0edd0c
+                MCUI.fn_1ce0ec0b4(isAnimating: isAnimating, state: state.wrappedValue)
             }
         }
     }
+
+    // 0x1ce0ec0b4
+    fileprivate static func fn_1ce0ec0b4(isAnimating: Bool, state: AnimatedViewState) {
+        if isAnimating {
+            fn_1ce0ec610(state)
+        } else {
+            let oldTimer = state.animationTimer
+            state.animationTimer = nil
+            oldTimer?.invalidate()
+        }
+    }
+
+    // 0x1ce0ec610
+    fileprivate static func fn_1ce0ec610(_ state: AnimatedViewState) {
+        let timer = Timer(timeInterval: 0.5, repeats: true) { [weak state] firedTimer in
+            unread_1ce0ec770(firedTimer, state)
+        }
+        timer.fire()
+        RunLoop.main.add(timer, forMode: unread_1ce0ec724())
+        let oldTimer = state.animationTimer
+        state.animationTimer = timer
+        oldTimer?.invalidate()
+    }
+
+    fileprivate static func unread_1ce0ec770(_ timer: Timer, _ state: AnimatedViewState?) { fatalError("UNREAD 0x1ce0ec770") }
+    fileprivate static func unread_1ce0ec724() -> RunLoop.Mode { fatalError("UNREAD 0x1ce0ec724") }
 }
 #endif
 
@@ -269,31 +309,6 @@ fileprivate extension EnvironmentValues {
 #endif
 
 #if MCUI_UNREAD
-extension CAPackageView {  // 0x1cdec7cd8
-    var body: some View {  // 0x1cdec7cd8
-        let stateCopy = selfStateField  // 0x1cdec7ee0
-        let layerType = layerTypeMetadata  // 0x1cdec7ed0
-        let layerView = _CALayerView(type: layerType, onUpdate: layerUpdateAction(captured: stateCopy))  // 0x1cdec7f38
-        let appearAction = appearActionCaptured  // 0x1cdec7f8c
-        let appearModifier = _AppearanceActionModifier(appear: appearAction, disappear: nil)  // 0x1cdec7f8c
-        let appearedContent = ModifiedContent(content: layerView, modifier: appearModifier)  // 0x1cdec7f8c
-        let firstChangeValue = stateCopy  // 0x1cdec8008
-        let firstChanged = appearedContent.onChange(of: firstChangeValue, initial: false) { oldValue, newValue in  // 0x1cdec8024
-        }  // 0x1cdec8024
-        let secondChangeValue = stateCopy  // 0x1cdec8130
-        let secondChanged = firstChanged.onChange(of: secondChangeValue, initial: false) {  // 0x1cdec8130
-        }  // 0x1cdec8130
-        return secondChanged  // 0x1cdec8170
-    }  // 0x1cdec8170
-}  // 0x1cdec7cd8
-
-extension CAPackageView {  // 0x1ce0ec1b8
-    var innerBody: some View {  // 0x1ce0ec1b8
-        let bodyInput = selfCopyForInnerBody  // 0x1ce0ec1cc
-        // UNREAD 0x1ce0ebd50
-        return innerBodyOfPackage(bodyInput)  // 0x1ce0ec1e8
-    }  // 0x1ce0ec1f8
-}  // 0x1ce0ec1b8
 extension CAPackageViewForegroundColorKey { // 0x1cdef1934
     static func _valuesEqual(lhsWord0: UInt, lhsWord1: UInt, rhsWord0: UInt, rhsWord1: UInt) -> Bool { // 0x1cdef1934
         let savedRhsWord1 = rhsWord1 // 0x1cdef194c
@@ -309,10 +324,4 @@ extension CAPackageViewForegroundColorKey { // 0x1cdef1934
         return swiftUIEnvironmentKeyValuesEqualDefault(argumentWord0, argumentWord1, argumentWord2, argumentWord3, valueTypeMetadata) // 0x1cdef1994
     } // 0x1cdef1994
 } // 0x1cdef1994
-extension Bundle { // 0x1ce0eb650
-    func loadNamedCAPackage(packageName: String) -> CAPackage? { // 0x1ce0eb650
-        guard let url = url(forResource: packageName, withExtension: "ca") else { return nil } // 0x1ce0eb734..0x1ce0eb778
-        return try? CAPackage.packageWithContentsOfURL(url, type: kCAPackageTypeCAMLBundle, options: nil) // 0x1ce0eb7e8..0x1ce0eb838
-    }
-}
 #endif
