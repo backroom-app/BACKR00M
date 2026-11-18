@@ -36,7 +36,7 @@ extension MCUI.NowPlayingViewController {
         unread_1e790e9c8(backdrop).alpha = 1                                // 0x1ce18b390..0x1ce18b3a0
         unread_1e790e9b0(backdrop).alpha = 1                                // 0x1ce18b3a4..0x1ce18b3b4
         unread_1e790ea60(unread_1e790e9d8(backdrop), true)                  // 0x1ce18b3b8..0x1ce18b3d0
-        unread_1cdeeded0(false)                                             // 0x1ce18b3d4..0x1ce18b3e0
+        backdrop.videoOverlayView.fn_1cdeeded0(false)                       // 0x1ce18b3d4..0x1ce18b3e0
         unread_1cdeedb34(backdrop.traitCollection.accessibilityContrast)    // 0x1ce18b3e4..0x1ce18b408
     }
 
