@@ -1,39 +1,37 @@
-# NowPlayingViewController field map (Nov 18 2026)
+# NowPlayingViewController field map (Nov 18 2026, corrected by wave 13 C1)
 
-Apple's field list (type record 0x1ce24c254, declaration order) and the layout Swift gives it.
-Offsets are relative to the start of NowPlayingViewController's own fields. The code reads them from
-offset slots in the 0x1e790e780..0x1e790eaa0 range; each slot's VALUE is the relative offset below.
+Apple's field list (type record 0x1ce24c254, declaration order) and the offsets the designated init 0x1cded4854 actually
+writes. Offsets are relative to the start of the object's own fields. The init writes each field through an offset slot in
+0x1e790e780..0x1e790eaa0 (and 0x1e6368b90/b98); the slot's VALUE is the offset below. Slot values were read from the cache.
 
-| rel. offset | field | type |
-|---|---|---|
-| 0x00 | nowPlayingController | A (class-bound) |
-| 0x08 | uiHostingController | UIViewController? |
-| 0x10 | collapsedVC | CollapsedTabAccessoryViewController? |
-| 0x18 | expandedVC | ExpandedViewController? |
-| 0x20 | subscriptions | Set<AnyCancellable> |
-| 0x28 | routeObserver | NowPlayingRouteObserver |
-| 0x30 | $__lazy_storage_$_videoPlayerDelegate | NowPlayingVideoPlayerDelegate? (lazy var videoPlayerDelegate) |
-| 0x38 | delegate | weak NowPlayingViewControllerDelegate? (@objc protocol, 8 bytes) |
-| 0x40 | contextMenuInteraction | UIContextMenuInteraction? |
-| 0x48 | hostingViewController | weak UIViewController? |
-| 0x50 | $__lazy_storage_$_geometryTrackingView | GeometryTrackingView? (lazy var geometryTrackingView) |
-| 0x58 | deferredMiniPlayerChange | DeferredMiniPlayerChange<A>? (kind: .installation/.uninstallation, animated: Bool) |
-| 0x70 | dismissalCancellationAnimator | UIViewPropertyAnimator? |
-| 0x78 | videoFullscreenObserver | AnyCancellable? |
-| 0x80 | backdropView | NowPlayingViewController.BackdropView<A>? |
-| 0x88 | tabBarSnapshot | UIView? |
-| 0x90 | miniPlayerSnapshotView | UIView? |
-| 0x98 | $__lazy_storage_$_tabBarBackground | UIVisualEffectView? (lazy var tabBarBackground) |
-| 0xa0 | miniPlayerAccessoryControlsGeometry | (any PointContainable)? |
+| rel. offset | field | type | how the init sets it |
+|---|---|---|---|
+| 0x08 | nowPlayingController | A (class-bound) | argument x0, stored last (0x1cded4bb4, slot e790ea90) |
+| 0x10 | uiHostingController | UIViewController? | nil (0x1cded4a94) |
+| 0x18 | collapsedVC | CollapsedTabAccessoryViewController? | nil (0x1cded4aa0) |
+| 0x20 | expandedVC | ExpandedViewController? | nil (0x1cded4aac) |
+| 0x28 | subscriptions | Set<AnyCancellable> | empty Set (0x1cded4ac0, value = the empty-Set global) |
+| 0x30 | routeObserver | NowPlayingRouteObserver | new object: metadata 0x1cded7d00 + init 0x1cded5a74 (0x1cded4ae8) |
+| 0x38 | $__lazy_storage_$_videoPlayerDelegate | NowPlayingVideoPlayerDelegate? | nil (0x1cded4af4); type not in project |
+| 0x40 | delegate | weak NowPlayingViewControllerDelegate? | weak nil, unknown-object weak init (0x1cded4b0c) |
+| 0x48 | contextMenuInteraction | UIContextMenuInteraction? | nil, plain zero (0x1cded4b04) |
+| 0x50 | $__lazy_storage_$_geometryTrackingView | GeometryTrackingView? | nil, plain zero (0x1cded4b18) |
+| 0x58 | hostingViewController | weak UIViewController? | weak nil, unknown-object weak init (0x1cded4b2c) |
+| 0x60 | deferredMiniPlayerChange | DeferredMiniPlayerChange<A>? | nil: zero at 0x60, tag 2 at 0x68 (0x1cded4b38, 0x1cded4b48) |
+| 0x70 | dismissalCancellationAnimator | UIViewPropertyAnimator? | nil (0x1cded4b54) |
+| 0x78 | videoFullscreenObserver | AnyCancellable? | nil (0x1cded4b60) |
+| 0x80 | backdropView | NowPlayingViewController.BackdropView<A>? | nil (0x1cded4b6c), declared by C3 |
+| 0x88 | tabBarSnapshot | UIView? | nil (0x1cded4b78) |
+| 0x90 | miniPlayerSnapshotView | UIView? | nil (0x1cded4b84) |
+| 0x98 | $__lazy_storage_$_tabBarBackground | UIVisualEffectView? | nil (0x1cded4b90) |
+| 0xa0 | miniPlayerAccessoryControlsGeometry | (any PointContainable)? | nil, 40 bytes zero (0x1cded4ba8) |
 
-Derived from the field list plus Swift's in-order layout (all sizes 8 except deferredMiniPlayerChange 0x18 and the last
-existential). It matches every slot value seen (0x0..0xa0 with no 0x60/0x68). Check before relying on a row: a slot
-passed to swift_weakInit/weakAssign must be 0x38 or 0x48; the init's controller argument should land in 0x00.
+Open conflict: the record lists hostingViewController (field 9) before geometryTrackingView (field 10), but the init
+weak-inits the slot at 0x58 and plain-zeroes 0x50. The table follows the stores. The Swift declaration keeps record order.
+The slot 0x1e790e7c0 (0x50) and 0x1e790ea88 (0x58) identify these two; the next pass must decide which record order is right.
 
-Slot values read from the cache:
-e780=0x0 e788=0x40 e790=0x38 e7a0=0xa0 e7a8=0x98 e7b0=0x70 e7b8=0x78 e7c0=0x50 e7c8=0x88 e7d0=0x28 e7d8=0x30
-e880=0x18 e888=0x20 e898=0x10 e8a0=0x80 ea88=0x58 ea90=0x8 eaa0=0x90 (e798, e890, ea80, ea98 = 0x0)
-e9a8..e9d8 = 0x38 0x28 0x8 0x20 0x30 0x10 0x18 (another class, likely MiniPlayerContainer)
+Previous version of this file had every row 8 bytes lower than this table (0x0 for nowPlayingController). The init stores
+the controller at 0x08, so the old rows were wrong.
 
 Other classes (field records, declaration order):
 - ContentViewController 0x1ce24c838: windowProperties: WindowProperties, isActive: Bool, contentView: UIView?, backdropView: UIView?
