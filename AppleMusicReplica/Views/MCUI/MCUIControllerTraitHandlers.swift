@@ -1,0 +1,52 @@
+#if MCUI_NEEDS_NPVM
+import UIKit
+
+extension MCUI.NowPlayingViewController {
+    // 0x1ce1b5660
+    func fn_1ce1b5660(_ previousTraitCollection: UITraitCollection) {
+        let lifecycle = nowPlayingController.viewModel.lifecycle         // 0x1ce1b5684
+        guard lifecycle.transitionPhase == .expanded else { return }     // 0x1ce1b5754
+        if traitCollection.userInterfaceStyle != previousTraitCollection.userInterfaceStyle {  // 0x1ce1b575c
+            unread_1cdeec340(true)                                       // 0x1ce1b5794
+        }
+    }
+
+    // 0x1ce1c19c8
+    func fn_1ce1c19c8() {
+        let artwork = nowPlayingController.viewModel.artwork             // 0x1ce1c19f8
+        artwork.fn_1cded617c(traitCollection.accessibilityContrast)      // 0x1ce1c1a48
+        setSystemGlass()                                                 // 0x1ce1c1a74
+    }
+
+    // 0x1ce1c1a8c
+    func fn_1ce1c1a8c() {
+        let artwork = nowPlayingController.viewModel.artwork             // 0x1ce1c1abc
+        let isAccessibilityCategory = traitCollection.preferredContentSizeCategory.isAccessibilityCategory  // 0x1ce1c1b14
+        artwork.fn_1cdeec1e4(isAccessibilityCategory)                    // 0x1ce1c1b48
+    }
+}
+
+extension MCUI.NPVM.Artwork {
+    // 0x1cded617c
+    func fn_1cded617c(_ newContrast: UIAccessibilityContrast) {
+        guard contrast != newContrast else { return }                    // 0x1cded61a0
+        unread_1cded61ac(newContrast)                                    // UNREAD 0x1cded61ac
+        contrast = newContrast                                           // 0x1cded6294
+    }
+
+    func unread_1cded61ac(_ newContrast: UIAccessibilityContrast) {
+        preconditionFailure("UNREAD 0x1cded61ac")
+    }
+
+    // 0x1cdeec1e4
+    func fn_1cdeec1e4(_ isAccessibilityCategory: Bool) {
+        guard isAccessibilityTextSize != isAccessibilityCategory else { return }  // 0x1cdeec208
+        unread_1cdeec214(isAccessibilityCategory)                        // UNREAD 0x1cdeec214
+        isAccessibilityTextSize = isAccessibilityCategory                // 0x1cdeec2fc
+    }
+
+    func unread_1cdeec214(_ isAccessibilityCategory: Bool) {
+        preconditionFailure("UNREAD 0x1cdeec214")
+    }
+}
+#endif

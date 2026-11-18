@@ -59,6 +59,50 @@ extension MCUI {
         @Published var route: MPAVRoute?                                                       // field `_route`
         var routeDidChange: AnyCancellable?                                                    // field 1
         var subscriptions: Set<AnyCancellable> = []                                            // field 2 (initial value UNREAD)
+
+        init() {                                                                               // 0x1cded5a74
+            _route = Published(initialValue: nil)                                              // 0x1cded5c94
+            routeDidChange = nil                                                               // 0x1cded5cbc
+            subscriptions = []                                                                 // 0x1cded5cd8
+            fn_1ce10efdc()                                                                     // 0x1cded5d8c
+            NotificationCenter.default.publisher(for: NSNotification.Name("MPAVRoutingControllerActiveSystemRouteDidChangeNotification"), object: nil)   // 0x1cded5dc8
+                .receive(on: DispatchQueue.main, options: nil)                                 // 0x1cded5e78
+                .sink { [weak self] _ in self?.fn_1ce10efdc() }                                // 0x1ce10f1ec
+                .store(in: &subscriptions)                                                     // 0x1cded5f9c
+            NotificationCenter.default.publisher(for: NSNotification.Name("UIApplicationDidBecomeActiveNotification"), object: nil)                             // 0x1cded5fd8
+                .receive(on: DispatchQueue.main, options: nil)                                 // 0x1cded6034
+                .sink { [weak self] _ in self?.fn_1ce10efdc() }                                // 0x1ce10f224
+                .store(in: &subscriptions)                                                     // 0x1cded60fc
+        }
+
+        private func fn_1ce10efdc() {                                                          // 0x1ce10efdc
+            unread_msgSend_getActiveRouteWithCompletion { [weak self] route in                 // 0x1ce10f0b8
+                Task { @MainActor in self?.fn_1cdecedd8(route) }                               // 0x1cdeceab8
+            }
+        }
+
+        @MainActor
+        private func fn_1cdecedd8(_ route: MPAVRoute?) {                                       // 0x1cdecedd8
+            let resolved: MPAVRoute?
+            if let route {
+                if unread_cast_MPAVEndpointRoute(route), unread_msgSend_endpointConnectionType(route) == 7 {   // 0x1cdecee54
+                    resolved = unread_msgSend_systemRoute()                                    // 0x1cdecee90
+                } else {
+                    resolved = route
+                }
+            } else {
+                resolved = unread_msgSend_systemRoute()                                        // 0x1cdeceed8
+            }
+            let oldRoute = self.route
+            self.route = resolved
+            unread_1cdece5fc(oldRoute)                                                         // 0x1cdecef70
+        }
+
+        private func unread_msgSend_getActiveRouteWithCompletion(_ completion: @escaping (MPAVRoute?) -> Void) {}   // 0x1d00e4f80
+        private func unread_msgSend_systemRoute() -> MPAVRoute? { nil }                       // 0x1d00e5460
+        private func unread_cast_MPAVEndpointRoute(_ route: MPAVRoute) -> Bool { false }      // 0x1cdecee54
+        private func unread_msgSend_endpointConnectionType(_ route: MPAVRoute) -> Int { 0 }   // 0x1d00e4f20
+        private func unread_1cdece5fc(_ oldRoute: MPAVRoute?) {}                              // 0x1cdece5fc
     }
 #endif
 

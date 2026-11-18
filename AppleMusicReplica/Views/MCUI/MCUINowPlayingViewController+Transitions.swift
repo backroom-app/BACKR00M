@@ -3,16 +3,60 @@ import UIKit
 
 extension MCUI.NowPlayingViewController {
     // 0x1ce24b0b4
-    final class BackdropView: UIView {}
+    final class BackdropView: UIView {
+        // 0x1cdeea710
+        init(_ viewModel: MCUI.NPVM.NowPlayingViewModel) {
+            unreadField0x9b8 = []                                                   // 0x1cdeeac10
+            unreadField0x9d0 = nil                                                  // 0x1cdeeac24
+            unreadField0x9a8 = viewModel                                            // 0x1cdeeac38
+            unreadField0x9d8 = VideoOverlayView()                                   // 0x1cdeeac84
+            let highContrast = UIView()                                             // 0x1cdeeaca0
+            highContrast.backgroundColor = UIColor.systemBackground                 // 0x1cdeeacec
+            highContrast.alpha = 0                                                  // 0x1cdeead00
+            unreadField0x9b0 = highContrast                                         // 0x1cdeeacb4
+            let debug = UIView()                                                    // 0x1cdeead08
+            debug.backgroundColor = UIColor.red                                     // 0x1cdeead40
+            debug.isHidden = true                                                   // 0x1cdeead54
+            unreadField0x9c0 = debug                                                // 0x1cdeead18
+            let gradient = GradientView()                                           // 0x1cdeead70
+            gradient.alpha = 0                                                      // 0x1cdeead84
+            (gradient.layer as! CAGradientLayer).locations = [NSNumber(value: 0.5), NSNumber(value: 1.0)]  // 0x1cdeeae20
+            unreadField0x9c8 = gradient                                             // 0x1cdeead7c
+            super.init(frame: .zero)                                                // 0x1cdeae3c
+            // UNREAD 0x1cdeeae84
+            // UNREAD 0x1cdeeaef4
+            // UNREAD 0x1cdeeb9c8
+            // UNREAD 0x1cdeebb84
+            // UNREAD 0x1cdeedb34
+        }
 
-    // UNREAD 0x1ce18b42c
-    func unread_1ce18b42c(_ backdrop: BackdropView) {
-        fatalError("UNREAD 0x1ce18b42c")
+        // UNREAD 0x1e790e9d0
+        var unreadField0x9d0: UIView?
+
+        // UNREAD 0x1e790e9c8
+        var unreadField0x9c8: UIView
+
+        // UNREAD 0x1e790e9b0
+        var unreadField0x9b0: UIView
     }
 
-    // UNREAD 0x1e790e888
-    var unreadField0x888: MCUI.ContentViewController? {
-        fatalError("UNREAD 0x1e790e888")
+    // 0x1ce18b42c
+    func unread_1ce18b42c(_ backdrop: BackdropView) {
+        backdrop.unreadField0x9d0?.alpha = 0                             // 0x1ce18b454
+        backdrop.unreadField0x9c8.alpha = 0                              // 0x1ce18b468
+        backdrop.unreadField0x9b0.alpha = 0                              // 0x1ce18b47c
+        unread_1ce18b484(backdrop)                                       // 0x1ce18b484
+        unread_1cdeeded0(false)                                          // 0x1ce18b4a0
+    }
+
+    // UNREAD 0x1ce18b484
+    func unread_1ce18b484(_ backdrop: BackdropView) {
+        fatalError("UNREAD 0x1ce18b484")
+    }
+
+    // UNREAD 0x1cdeeded0
+    func unread_1cdeeded0(_ flag: Bool) {
+        fatalError("UNREAD 0x1cdeeded0")
     }
 
     // UNREAD 0x1e6368b90
@@ -21,20 +65,6 @@ extension MCUI.NowPlayingViewController {
     }
 }
 
-// UNREAD 0x1ce1b57ec
-func unread_1ce1b57ec_vt78(_ controller: MCUI.ContentViewController, _ flag: Bool) -> MCUI.ContentViewController {
-    fatalError("UNREAD 0x1ce1b57ec")
-}
-
-// UNREAD 0x1ce1b57ec
-func unread_1ce1b57ec_vtA0(_ controller: MCUI.ContentViewController, _ old: UIView?) {
-    fatalError("UNREAD 0x1ce1b57ec")
-}
-
-// UNREAD 0x1ce1bdf84
-func unread_1ce1bdf84(_ value: UIView?, on controller: MCUI.ContentViewController) {
-    fatalError("UNREAD 0x1ce1bdf84")
-}
 #endif
 
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
@@ -42,53 +72,28 @@ import UIKit
 import os
 
 extension MCUI.NowPlayingViewController {
-    func collapseToMiniBar(animated: Bool) {
-        unread_1ce18b42c(backdropView!)                                  // 0x1ce1b975c
-        unread_1ce1b57ec(expandedVC!)                                    // 0x1ce1b9780
-        unread_1cdeec340(true)                                           // 0x1ce1b978c
-        let viewModel = nowPlayingController.viewModel                   // 0x1ce1b97c4
-        let presentation = viewModel.presentation                        // 0x1ce1b97cc
-        presentation.playerStyle = .mini                                 // 0x1ce1b97e0
-        // UNREAD 0x1ce1b97f8
-        let lifecycle = nowPlayingController.viewModel.lifecycle         // 0x1ce1b9854
-        if lifecycle.transitionPhase == .collapsed {                     // 0x1ce1b9874
-            lifecycle.unread_1ce18f6c8(.collapsed)                       // 0x1ce1b9884
-        } else {
-            lifecycle.transitionPhase = .collapsed                       // 0x1ce1b98b4
-        }
-        // UNREAD 0x1ce1b9a40
-        Task { @MainActor in                                             // 0x1ce1b9abc
-            // UNREAD 0x1ce217d08
-        }
-        // UNREAD 0x1ce1b9ad8
-    }
-
     func unread_1ce1b57ec(_ incoming: MCUI.ContentViewController) {
         let collapsed = collapsedVC!                                     // 0x1ce1b5814
         if collapsed.parent != nil {                                     // 0x1ce1b5824
             collapsed.willMove(toParent: nil)                            // 0x1ce1b5844
             collapsed.removeFromParent()                                 // 0x1ce1b5858
         }
-        if let b = unreadField0x888 {                                    // 0x1ce1b585c
+        if let b = expandedVC {                                          // 0x1ce1b585c
             let src: MCUI.ContentViewController? = (incoming == b) ? expandedVC : b   // 0x1ce1b5878
             if let src {
-                let r = unread_1ce1b57ec_vt78(src, false)                // 0x1ce1b58c4
-                unread_1ce1bdf84(nil, on: r)                             // 0x1ce1b58f8
-                let old = r.contentView                                  // 0x1ce1b5908
-                r.contentView = nil                                      // 0x1ce1b5910
-                unread_1ce1b57ec_vtA0(r, old)                            // 0x1ce1b5940
+                src.isActive = false                                     // 0x1ce1b58c4
+                src.backdropView = nil                                   // 0x1ce1b58f8
+                src.contentView = nil                                    // 0x1ce1b5910
             }
         }
-        unread_1ce1bdf84(backdropView, on: incoming)                     // 0x1ce1b5964
+        incoming.backdropView = backdropView                             // 0x1ce1b5964
         let view = collapsed.view                                        // 0x1ce1b5990
-        let old = incoming.contentView                                   // 0x1ce1b599c
         incoming.contentView = view                                      // 0x1ce1b59a4
-        unread_1ce1b57ec_vtA0(incoming, old)                             // 0x1ce1b59c0
-        if let b = unreadField0x888, incoming === b {                    // 0x1ce1b59ec
+        if let b = expandedVC, incoming === b {                          // 0x1ce1b59ec
             incoming.addChild(collapsed)                                 // 0x1ce1b5a10
             collapsed.didMove(toParent: incoming)                        // 0x1ce1b5a2c
         }
-        _ = unread_1ce1b57ec_vt78(incoming, true)                        // 0x1ce1b5a68
+        incoming.isActive = true                                         // 0x1ce1b5a68
     }
 
     func setSystemGlass() {
@@ -97,7 +102,7 @@ extension MCUI.NowPlayingViewController {
         let collapsed = collapsedVC!                                     // 0x1ce1b9cd4
         let contrast = collapsed.traitCollection.accessibilityContrast.rawValue  // 0x1ce1b9cdc
         let dark = phase == .expanded && contrast != 1                   // 0x1ce1b9cf8
-        // UNREAD 0x1ce1b9d64
+        // 0x1ce1b9d64
         let expanded = phase == .expanded                                // 0x1ce1b9d7c
         let highContrast = contrast == 1                                 // 0x1ce1b9d74
         MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController setting system glass to dark=\(dark, privacy: .public) because expanded=\(expanded, privacy: .public) and highContrast=\(highContrast, privacy: .public)")  // 0x1ce1b9de4

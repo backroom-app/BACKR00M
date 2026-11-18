@@ -320,17 +320,25 @@ extension MCUI.NPVM {
 
     // 0x1ce24b5ec class Lifecycle, @Observable. init inlined in NowPlayingViewModel.init (0x1cdec8570: strb #5,[obj,#0x10])
     @Observable final class Lifecycle: ObservableObject {
-        var transitionPhase: LifecycleTransitionPhase = .collapsed   // +0x10 = 5 (collapsed); +registrar
+        @ObservationIgnored var transitionPhase: LifecycleTransitionPhase = .collapsed
 
         // 0x1ce18f6c8
         func unread_1ce18f6c8(_ newValue: LifecycleTransitionPhase) {
+            access(keyPath: \.transitionPhase)
             let old = transitionPhase                                    // 0x1ce18f6ec
-            // UNREAD 0x1ce18f6f8
             if old != newValue {                                         // 0x1ce18f758
-                // UNREAD 0x1ce18f7b0
+                objectWillChange.send()                                  // 0x1ce18f7b0
             }
             transitionPhase = newValue                                   // 0x1ce18f7c0
-            // UNREAD 0x1ce18f7c8
+            fn_1ce18f328(old)                                            // 0x1ce18f7c8
+        }
+
+        // 0x1ce18f328
+        func fn_1ce18f328(_ old: LifecycleTransitionPhase) {
+            access(keyPath: \.transitionPhase)                           // 0x1ce18f434
+            if transitionPhase == old { return }                         // 0x1ce18f43c
+            access(keyPath: \.transitionPhase)                           // 0x1ce18f508
+            MCUI.nowPlayingLogger.log(level: .default, "Player transitioned to \(self.transitionPhase.rawValue, privacy: .public)")  // 0x1ce18f458
         }
     }
 
