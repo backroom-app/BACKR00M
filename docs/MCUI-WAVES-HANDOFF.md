@@ -16,8 +16,9 @@ then put MCUI files in the target behind a debug flag and run `scripts/sign-inst
    `S=<scratchpad>; $S/venv/bin/python reverse/dsc-tools/funcdis.py MediaCoreUI <hex> > $S/d-<hex>.s`
    (venv: `python3 -m venv $S/venv && $S/venv/bin/pip install capstone`). Group tiny related functions into one file.
    **Split functions > ~300 lines into address ranges** (900-1000-line ones came back mostly UNREAD at medium).
-3. Agents: `model: haiku`, `effort: medium`, background, max 2 tool calls: read the .s, write `$S/port-<id>.swift`,
-   reply ≤3 lines. Prompt gives field offsets/context in one paragraph. Cost ≈ $0.01 per agent.
+3. Agents: `model: haiku`, `effort: medium`, background, max 3 tool calls: read the .s, write `$S/port-<id>.swift`
+   (code + bare `// 0x<addr>` comments only, hook-enforced) and `$S/notes-<id>.md` (every finding in words), reply ≤3 lines.
+   Lead copies the notes into `docs/mcui-notes/waveN.md` in the wave's commit (notes = progress; never drop them). Prompt gives field offsets/context in one paragraph. Cost ≈ $0.01 per agent.
 4. Lead stays silent per returning agent ("n/N" at most); one summary at wave end.
 5. Lead appends ports gated (`#if MCUI_UNREAD` ... `#endif // wave N`, one `// ---- <addr>: <one-line finding>` header each)
    to the owning file via a python splice, inside `git stash` / `git stash pop` so other uncommitted edits stay out.
