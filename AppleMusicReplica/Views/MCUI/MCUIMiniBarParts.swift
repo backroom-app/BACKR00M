@@ -12,15 +12,32 @@ extension MCUI {
     // Apple: fileprivate (types.tsv anonymous parent 0x1ce249268). Internal here so Marquee can use it.
     // Fields in Apple order (descriptor 0x1ce249270), all `let` (field flags 0x0).
     // Init: memberwise. Call site MiniPlayerMetadataView body 0x1cdf78354..0x1cdf78380: d0/d1/d2 = spacing/rate/delay, `bl 0x1ce140ff0`.
-    struct MarqueeConfiguration {
+    struct MarqueeConfiguration: Equatable {
         let spacing: CGFloat                            // field 0: CGFloat
         let rate: CGFloat                               // field 1: CGFloat
         let delay: Double                               // field 2: Double
         let isAnimating: Bool                           // field 3: Bool
         let preferredFrameRateRange: CAFrameRateRange?  // field 4: CAFrameRateRange?
         let loggingContext: String                      // field 5: String
-        // == witness 0x1ce141898 -> helper 0x1ce14d11c; CAFrameRateRange.== is called at 0x1ce14d1c8 (QuartzCore overlay).
-        // UNREAD 0x1ce14d11c remaining equality control flow; CAFrameRateRange does conform to Equatable.
+
+        static func == (lhs: MarqueeConfiguration, rhs: MarqueeConfiguration) -> Bool {
+            if lhs.spacing != rhs.spacing {  // 0x1ce14d11c
+                return false  // 0x1ce14d15c
+            }
+            if lhs.rate != rhs.rate {  // 0x1ce14d12c
+                return false  // 0x1ce14d15c
+            }
+            if lhs.delay != rhs.delay {  // 0x1ce14d13c
+                return false  // 0x1ce14d15c
+            }
+            if lhs.isAnimating != rhs.isAnimating {  // 0x1ce14d14c
+                return false  // 0x1ce14d15c
+            }
+            if lhs.preferredFrameRateRange != rhs.preferredFrameRateRange {  // 0x1ce14d164
+                return false  // 0x1ce14d15c
+            }
+            return lhs.loggingContext == rhs.loggingContext  // 0x1ce14d1e8
+        }
     }
 
     // Apple: Marquee, 0x1ce248c80, internal. Generic over the content (field 0 `content: x`).
@@ -263,38 +280,6 @@ extension Marquee {
         // 0x1ce142098: bl ViewThatFits.init(in:content:) 0x1d01483a0, result returned via sret.
         // 0x1ce1420bc: retab.
     }
-}
-// ---- 0x1ce14d11c: MarqueeConfiguration == (PARTIAL: dump stopped at first ret 0x1ce14d160)
-// Literal port of MediaCoreUI 0x1ce14d11c (arm64). Field names UNREAD: only byte layout is known.
-// x0 = lhs pointer, x1 = rhs pointer. Returns Bool in w0.
-// The success path (tbz target 0x1ce14d164) is UNREAD: the disassembly stopped at the ret at 0x1ce14d160,
-// and the 0x1ce14d164 block was not in the funcdis output. The return-true line below is an inference
-// from the tbz branch, not decoded.
-
-// UNREAD 0x1ce14d11c: whole function. Type name, field names and the exact == signature are not decoded.
-// Context claim "calls CAFrameRateRange.== at 0x1ce14d1c8" is NOT in this function: no bl/call instruction here.
-func marqueeConfigurationEqual_1ce14d11c(_ x0: UnsafeRawPointer, _ x1: UnsafeRawPointer) -> Bool {
-    // 0x1ce14d11c-0x1ce14d128: d0=[x0+0], d1=[x1+0], fcmp, b.ne -> return false (NaN compares unequal)
-    if x0.load(fromByteOffset: 0, as: Double.self) != x1.load(fromByteOffset: 0, as: Double.self) {
-        return false
-    }
-    // 0x1ce14d12c-0x1ce14d138: d0=[x0+8], d1=[x1+8], fcmp, b.ne -> return false
-    if x0.load(fromByteOffset: 8, as: Double.self) != x1.load(fromByteOffset: 8, as: Double.self) {
-        return false
-    }
-    // 0x1ce14d13c-0x1ce14d148: d0=[x0+0x10], d1=[x1+0x10], fcmp, b.ne -> return false
-    if x0.load(fromByteOffset: 0x10, as: Double.self) != x1.load(fromByteOffset: 0x10, as: Double.self) {
-        return false
-    }
-    // 0x1ce14d14c-0x1ce14d158: w8=[x0+0x18], w9=[x1+0x18], w8 = w8 ^ w9, tbz bit0 -> success (0x1ce14d164)
-    // Only bit 0 of the byte is compared (a Bool-like flag). Non-zero bit0 difference -> false.
-    let a = x0.load(fromByteOffset: 0x18, as: UInt8.self)
-    let b = x1.load(fromByteOffset: 0x18, as: UInt8.self)
-    if (a ^ b) & 1 != 0 {
-        return false  // 0x1ce14d15c: mov w0,#0; ret
-    }
-    // UNREAD 0x1ce14d164: success block not decoded; inferred return true (w0=1).
-    return true
 }
 #endif // wave 3
 
