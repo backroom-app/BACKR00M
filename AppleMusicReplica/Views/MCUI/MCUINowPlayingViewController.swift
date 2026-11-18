@@ -731,16 +731,16 @@ extension MCUI {
                 .sink { [weak self] notification in self?.fn_1ce1b5404(notification) }
                 .store(in: &subscriptions)
             // 0x1cded54f0
-            _ = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] _, previousTraitCollection in
+            _ = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIViewController, previousTraitCollection: UITraitCollection) in
                 self?.fn_1ce1b5660(previousTraitCollection)
             }
             // 0x1cded55c0
-            _ = registerForTraitChanges([UITraitAccessibilityContrast.self]) { [weak self] _, _ in
+            _ = registerForTraitChanges([UITraitAccessibilityContrast.self]) { [weak self] (_: UIViewController, _: UITraitCollection) in
                 self?.fn_1ce1c19c8()
             }
             unread_1cded5644()
             // 0x1cded56c4
-            _ = registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { [weak self] _, _ in
+            _ = registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { [weak self] (_: UIViewController, _: UITraitCollection) in
                 self?.fn_1ce1c1a8c()
             }
             // 0x1cded5744
@@ -791,7 +791,7 @@ extension MCUI {
             // 0x1cdeecd44
             collapsedVC!.didMove(toParent: self)
             // 0x1cdeece5c
-            let rootView: any View = preconditionFailure("UNREAD 0x1cdfbfa54: root SwiftUI view (NowPlayingView + modifiers)")
+            let rootView: EmptyView = { preconditionFailure("UNREAD 0x1cdfbfa54: root SwiftUI view (NowPlayingView + modifiers)") }()
             // 0x1cdeecee4
             let hostingController = UIHostingController(rootView: rootView)
             // 0x1cdeecef0

@@ -20,3 +20,12 @@ import _SwiftConcurrencyShims
     get
   }
 }
+@available(iOS 13.0, macOS 10.15, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
+@_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
+@propertyWrapper public struct LazyState2<Value> : SwiftUICore.DynamicProperty {
+  public init(wrappedValue: @autoclosure @escaping () -> Value)
+  public var wrappedValue: Value {
+    get
+  }
+}
