@@ -10,12 +10,17 @@
 //  - NowPlayingView.MiniPlayerContentView.TrackingHoverState 0x1ce24c138 : separate descriptor region from CenterView, so likely an extension in another file (low).
 // MCUI.NowPlayingView does not exist yet in our files, so nested Apple types are declared at `extension MCUI` level with `// Apple: NowPlayingView.<Name>`.
 import SwiftUI
+import Combine
+import Observation
+#if MCUI_APPLE_INTERNAL
+import SwiftUIPrivate
+#endif
 
 extension MCUI {
     // MARK: - NowPlayingView.MiniPlayerContentView 0x1ce23e3a4
     // Apple: NowPlayingView.MiniPlayerContentView   (generic over the controller type A; parameter name ours)
     // Fields (field descriptor order):
-    //   _controller        RootController<A>                      (descriptor 0x1ce23c554; plain stored let, not a property wrapper)
+    //   _controller        RootController<A>                      (descriptor 0x1ce23c554; backing storage of @RootController var controller)
     //   _layout            Environment<DeviceMetrics.Layout?>     (DeviceMetrics.Layout 0x1ce238ba0; other file)
     //   _windowProperties  Environment<WindowProperties>          (0x1ce23e0cc; other file)
     //   _presentation      Environment<Presentation>              (0x1ce23854c; existing MCUI.Presentation)
@@ -72,11 +77,11 @@ extension MCUI {
     // ExpandsNowPlayingModifier, ApplyingWidthConstraints, AutomationModifier, RegisterExcludedGeometryModifier, TapExcludedGeometries, Artwork,
     // CenterAccessories, TimeControl, EnvironmentValues.layout / .nowPlayingPlacement keypaths). Gate MCUI_NEEDS_NPVM: NPVM.MiniPlayerMetadata.
     // Gate MCUI_APPLE_INTERNAL: SwiftUI.LazyState (used by TrackingHoverState, which the body applies).
-    #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
-    struct MiniPlayerContentView<A>: View {                                        // 0x1ce23e3a4
-        let controller: RootController<A>                                          // descriptor 0x1ce23c554
+    #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
+    struct MiniPlayerContentView<A: NowPlayingController>: View {                                        // 0x1ce23e3a4
+        @RootController<A> var controller                                          // descriptor 0x1ce23c554
         @Environment(\.layout) var layout: DeviceMetricsLayout?                    // keypath 0x1ce1f9a40
-        @Environment(WindowProperties.self) var windowProperties                   // 0x1ce23e0cc
+        @Environment(NPVM.WindowProperties.self) var windowProperties                   // 0x1ce23e0cc
         @Environment(Presentation.self) var presentation                           // 0x1ce23854c
 
         // 0x1cdebdff0 (witness thunk 0x1cdedd84c)
@@ -209,7 +214,7 @@ extension MCUI {
     //        0 -> "empty", 1 -> "loading", otherwise -> "populated"      // 0x1cdff49a0..0x1cdff49f0
 }
 
-#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
+#if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 extension MCUI.MiniPlayerContentView {
     // CenterView 0x1ce23e464
     struct CenterView: View {
@@ -315,17 +320,17 @@ extension MCUI {
 
 // MARK: - FRAME of the remaining types (stored properties in Apple's field-descriptor order; bodies UNREAD unless noted)
 // Wrapper/type names shown as `UNREAD_` where the field descriptor's type is a symbolic reference we have not resolved.
-#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
+#if MCUI_NEEDS_MCUI
 extension MCUI {
     // NowPlayingView.MiniPlayerMetadataView 0x1ce23a550 (generic over controller A)
-    struct MiniPlayerMetadataView<A>: View {
+    struct MiniPlayerMetadataView<A: NowPlayingController>: View {
         @ObservedObject var viewModel: NPVM.MiniPlayerMetadata                      // _viewModel
-        let controller: RootController<A>                                           // _controller
+        @RootController<A> var controller                                           // _controller
         @EnvironmentObject var routeObserver: NowPlayingRouteObserver               // _routeObserver (EnvironmentObject<NowPlayingRouteObserver> 0x1ce246b58); class in another file
         @Environment(NPVM.Presentation.self) var presentation                       // _presentation (Environment<Presentation>)
         @EnvironmentObject var lifecycle: NPVM.Lifecycle                            // _lifecycle (EnvironmentObject<NowPlayingViewModel.Lifecycle>); our NPVM.Lifecycle is @Observable, Apple reads it through the Observation registrar (0x1cdee8110)
         @Environment(\.layout) var layout: DeviceMetricsLayout?                     // _layout
-        @Environment(WindowProperties.self) var windowProperties                    // _windowProperties
+        @Environment(NPVM.WindowProperties.self) var windowProperties                    // _windowProperties
         // bodytype: some(dynamicTypeSize)<some(onChange)<ModifiedContent<ModifiedContent<ModifiedContent<VStack<TupleContent<Pack{Optional<ModifiedContent<ModifiedContent<Text,
         //   _EnvironmentKeyWritingModifier<Optional<Int>>>, AutomationModifier>>, MiniPlayerMetadataView.Title<A>, Optional<MiniPlayerMetadataView.Subtitle<A>>}>>,
         //   CoordinatedMarquees>, MarqueeFeatheringModifier>, _EnvironmentKeyWritingModifier<Sh<HorizontalEdge>>>, NowPlayingViewModel.PlayerStyle>, PartialRangeThrough<DynamicTypeSize>>
@@ -371,11 +376,11 @@ extension MCUI {
     }
 
     // NowPlayingView.MiniPlayerMetadataView.Title 0x1ce23a620
-    struct MiniPlayerMetadataViewTitle<A>: View {
+    struct MiniPlayerMetadataViewTitle<A: NowPlayingController>: View {
         let text: String
         let canMarquee: Bool
         let interaction: NPVM.MetadataInteraction                                   // NowPlayingMetadataConfiguration.Interaction 0x1ce2391fc; byte at +0x11
-        let controller: RootController<A>
+        @RootController<A> var controller
         @Environment(\.layout) var layout: DeviceMetricsLayout?
         @Environment(\.UNREAD_width_key) var width: NowPlayingMiniPlayerAccessoryLayoutWidthConstraint
         // bodytype: HStack<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<Marquee<ModifiedContent<ModifiedContent<some(dynamicTypeSize)<ModifiedContent<ModifiedContent<Text,
@@ -417,11 +422,11 @@ extension MCUI {
     }
 
     // NowPlayingView.MiniPlayerMetadataView.Subtitle 0x1ce23a5e4
-    struct MiniPlayerMetadataViewSubtitle<A>: View {
+    struct MiniPlayerMetadataViewSubtitle<A: NowPlayingController>: View {
         let subtitle: NPVM.MiniPlayerSubtitleValueResolved                          // MiniPlayerSubtitle.Value.Resolved 0x1ce23a34c
         let canMarquee: Bool
         let isInteractive: Bool
-        let controller: RootController<A>
+        @RootController<A> var controller
         @Environment(\.layout) var layout: DeviceMetricsLayout?
         // bodytype tool crashes on this type (IndexError in bodytype.py); body read directly.
         // body: witness thunk 0x1cdf7a3c8 -> 0x1cdf78cb8. Specs selected like Title (0x1cdf79200..0x1cdf7928c; swift_once 0x1e790e538 / 0x1e635ff68).
@@ -491,19 +496,86 @@ extension MCUI {
             marqueeTrailingFeathering: 20)                                          // 0x4034000000000000, 0x1cdf7abb0
     }
 
+    // Protocol descriptor 0x1ce249ce0. The image getter is called at witness +0x10 in 0x1cdec5048..0x1cdec5078.
+    protocol TransportButtonConfiguration {
+        var image: TransportButtonImage { get }
+        // Both configuration conformances have null witness slot +8, image getter 0x1cdee1c4c at +0x10,
+        // and _swift_deletedMethodError at +0x18 (0x181e88e18). No usable extra method is invented for those slots.
+    }
+
+    // Dependency frames from descriptors 0x1ce240724 / 0x1ce240700 / 0x1ce240810.
+    struct NowPlayingTransportButtonStyle: ButtonStyle {
+        @Environment(\.colorScheme) var colorScheme
+        @Environment(\.isEnabled) var isEnabled
+        @Environment(\.playerStyle) var placement: NPVM.PlayerStyle
+        var scale: CGFloat
+        @Binding var isPressed: Bool
+        // 0x1cdec58d0..0x1cdec5d98; witness 0x1cdedb3b8.
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .foregroundStyle(.primary) // 0x1cdec5a54..0x1cdec5a80
+                .opacity(isEnabled ? 1 : 0.5) // 0x1cdec5a84..0x1cdec5ab4
+                .onChange(of: configuration.isPressed, initial: false) { // 0x1cdec5ab8..0x1cdec5bd0; closure 0x1ce039adc
+                    isPressed = configuration.isPressed
+                }
+                .scaleEffect(configuration.isPressed ? scale * 0.8 : scale, anchor: .center) // 0x1cdec5bf4..0x1cdec5c4c
+                .animation(.easeInOut(duration: configuration.isPressed ? 0.2 : 0.47), value: configuration.isPressed) // 0x1cdec5c50..0x1cdec5ca4
+                .background(alignment: .center) { // 0x1cded7ee8..0x1cded8288
+                    Circle().fill((colorScheme == .dark ? Color.white : Color.black).opacity(0.1)) // 0x1cded7fd8..0x1cded8084
+                        .frame(width: (placement == .fullScreen ? 44 : 32) * (configuration.isPressed ? 1.2 : 1.4),
+                               height: (placement == .fullScreen ? 44 : 32) * (configuration.isPressed ? 1.2 : 1.4), alignment: .center) // 0x1cded8054..0x1cded8114
+                        .opacity(configuration.isPressed ? 1 : 0) // 0x1cded8134..0x1cded8208
+                        .animation(.easeInOut(duration: 0.2), value: configuration.isPressed) // 0x1cded81dc..0x1cded8220
+                }
+        }
+    }
+
+    struct TransportButtonColor: ShapeStyle {
+        // 0x1cdecd618..0x1cdecd78c; GOT 0x1e0106860 resolves to SwiftUI.ColorScheme.dark.
+        func resolve(in environment: EnvironmentValues) -> AnyShapeStyle {
+            AnyShapeStyle(environment.colorScheme == .dark ? Color.white : Color.black)
+        }
+        // _apply(to:) 0x1cded2b24 is SwiftUI's default witness; no custom/private implementation required.
+    }
+
+    #if MCUI_APPLE_INTERNAL
+    // Descriptor 0x1ce240448; no initializer defaults or action timing inferred.
+    @Observable final class LongPressManager {
+        let actionSubject: PassthroughSubject<NPVM.TransportButtonAction, Never>
+        var isAnimating: Bool
+        var isTouchingDown: Bool
+        var isLongPressing: Bool
+        var longPressTask: Task<Void, Never>?
+        // UNREAD initializer and task body; touch-down 0x1ce037de8, release 0x1ce038a64.
+    }
+
+    struct TransportButton<A: NowPlayingController>: View {
+        let configuration: any TransportButtonConfiguration
+        var isPressed: Bool
+        let action: (NPVM.TransportButtonAction) -> Void
+        @LazyState2 var pressManager: LongPressManager
+        // bodytype: SubscriptionView<PassthroughSubject<NowPlayingViewModel.TransportButtonAction, Never>, some(onChange)<VStack<_ConditionalContent<_ConditionalContent<SymbolTransportButton, ModifiedContent<ModifiedContent<AnimatedTransportButton, _ScaleEffect>, AccessibilityAttachmentModifier>>, NowPlayingView.LookupView<A>>>, Bool>>
+        // UNREAD 0x1ce037de8 / 0x1ce038a64: LongPressManager touch-down/release implementations, called by pressed-state onChange.
+        // body 0x1cdec2db0 (witness 0x1cdedd864) builds VStack(alignment: .center, spacing: nil),
+        // .onChange(of: isPressed, initial: false) -> 0x1ce037ac4, then .onReceive(pressManager.actionSubject) { action($0) } (0x1ce03c3d8).
+        // Image branches: symbol -> SymbolTransportButton; package -> AnimatedTransportButton, horizontal flip for a configuration cast (target UNREAD), accessibilityLabel(axLabel);
+        // lookup -> LookupView<A> built at 0x1ce1c7998. Content thunk 0x1cdee7014 -> 0x1cdec4104.
+    }
+    #endif
+
     // NowPlayingView.TransportControlsView.MiniPlayerCenterButton 0x1ce2405d4
-    struct MiniPlayerCenterButton<A>: View {
-        @ObservedObject var viewModel: UNREAD_CenterTransportViewModel              // _viewModel
-        let controller: RootController<A>
+    struct MiniPlayerCenterButton<A: NowPlayingController>: View {
+        @Environment(NPVM.TransportControls.self) var viewModel                     // _viewModel; descriptor type is Environment<TransportControls>
+        @RootController<A> var controller
         @Environment(\.layout) var layout: DeviceMetricsLayout?
-        @Environment(WindowProperties.self) var windowProperties
+        @Environment(NPVM.WindowProperties.self) var windowProperties
         // bodytype: ModifiedContent<ModifiedContent<some(dynamicTypeSize)<ModifiedContent<ModifiedContent<some(buttonStyle)<ModifiedContent<ModifiedContent<Button<ModifiedContent<Rectangle,
         //   _MaskAlignmentEffect<ModifiedContent<ModifiedContent<Image, _HiddenModifier>, _OverlayModifier<CAPackageView>>>>>, _EnvironmentKeyWritingModifier<Optional<Font>>>,
         //   _EnvironmentKeyWritingModifier<Image.Scale>>, NowPlayingTransportButtonStyle>, _ForegroundStyleModifier<TransportButtonColor>>, _EnvironmentKeyTransformModifier<Bool>>>,
         //   AccessibilityAttachmentModifier>, AutomationModifier>
         // body 0x1cdecc56c (selects MiniPlayerTransportSpecs at 0x1cdecc884..0x1cdecc8e4; Button(action:label:) 0x1cdecca50, buttonStyle 0x1cdeccc10,
         //   dynamicTypeSize 0x1cdeccd28, accessibilityLabel 0x1cdeccde4, EnvironmentValues.isEnabled read 0x1cdeccfa0 / write 0x1cdeccfd0)
-        // Body map read so far (0x1cdecc56c; specs selection 0x1cdecc884..0x1cdecc8e4 is MiniPlayerTransportSpecs, see below). Not yet ported as code:
+        // Historical body map (subsequently emitted below as code; unresolved dependent types remain gated):
         //   Button action (thunk 0x1ce03a528 -> 0x1ce035770, read): controller.<NowPlayingController>.togglePlayback()   // RootController resolved by 0x1cded78c8 (flag byte +0x18), then 0x1ce12a8ec,
         //     which logs os_log "NowPlayingController.togglePlayback() called, old value = %{bool}d" (global logger 0x1e79267a0) and toggles playback. Action closure object captures self.controller (+0x10..+0x18).
         //   Button label (thunk 0x1cdee1c00 -> 0x1cdee1b1c -> 0x1cdedf9ec, read): Rectangle().mask(alignment: .center /* Alignment.center 0x1cdee1b4c */) {
@@ -522,27 +594,126 @@ extension MCUI {
         //   .dynamicTypeSize(.large)                                                                                          // 0x1cdeccd28; GOT 0x1e0107 4b8 = DynamicTypeSize.large (single value)
         //   .accessibilityLabel(Text(<from 0x1cdec7818>))                                                                    // 0x1cdeccde4
         //   .modifier(AutomationModifier(identifier: "playbackTransportControl", attributes: [<UNREAD>]))                    // string 0x1cdecce24; 0x1cdecce60 (0x1cdee8fe4)
-        // UNREAD 0x1cdecc9f8 Button(action:label:) operand closures, style/foreground/transformEnvironment operands (bodies of 0x1cdee1c00, 0x1ce03a528, 0x1cdee48f8, 0x1cdfff154, 0x1ce034130, 0x1cdec7818)
+        // 0x1cdeef728..0x1cdeef848: CAPackageView stored operands verified: name "NowPlaying.PlayPauseStop", state ["play", "pause", "stop"][center byte +0x31],
+        // callback 0x1ce03a7a4 captures "MiniPlayer"; target 0x1ce0eb5ec allocates the ViewState object (0x48 bytes),
+        // zeroes its fields and stores that String at +0x20. CAPackageView's final flag at +0x30 is false. Exact initializer labels remain unresolved.
+        // 0x1cdee48f8..0x1cdee490c: transform closure writes currentValue && !captured; captured = !(availabilityResult & 0x100 != 0).
+        // 0x1cdecc56c, witness 0x1cdedd85c. Dependent button style/color types remain unported (MCUI_NEEDS_MCUI).
+        var body: some View {
+            let specs = (layout == nil || layout == .compact || layout == .compactLandscape)
+                ? MiniPlayerTransportSpecs.compactSpecs : MiniPlayerTransportSpecs.regularSpecs // 0x1cdecc884..0x1cdecc8e4
+            let selectedState = switch viewModel.center { // 0x1cdeef7c0..0x1cdeef7dc
+            case .play: "play"
+            case .pause: "pause"
+            case .stop: "stop"
+            }
+            let accessibilityText = switch viewModel.center { // 0x1cdec7928..0x1cdec7a54
+            case .play: Text(String(localized: "Play", bundle: .mediaCoreUI, locale: .current, comment: "Accessibility label for play button"))
+            case .pause: Text(String(localized: "Pause", bundle: .mediaCoreUI, locale: .current, comment: "Accessibility label for pause button"))
+            case .stop: Text(String(localized: "Stop", bundle: .mediaCoreUI, locale: .current, comment: "Accessibility label for stop button"))
+            }
+            let centerIsEnabled = viewModel.availabilityOverride?.center ?? true // 0x1ce034130..0x1ce034268; captured before transform closure creation
+            Button(action: { controller.togglePlayback() }) { // 0x1ce03a528 -> 0x1ce035770
+                Rectangle().mask(alignment: .center) { // 0x1cdee1b1c
+                    Image(systemName: "play.fill").hidden() // 0x1cdedf9ec
+                        .overlay(alignment: .center) {
+                            // 0x1cdeef728: reference the separately ported type; its loggingContext argument label remains UNREAD.
+                            MCUI.CAPackageView(packageName: "NowPlaying.PlayPauseStop", selectedState: selectedState, loggingContext: "MiniPlayer")
+                        }
+                }
+            }
+            .environment(\.font, specs.centerButtonFont(windowProperties.miniPlayerContainerSize.height)) // 0x1cdecc980 / 0x1cdecca54..0x1cdeccaa0
+            .environment(\.imageScale, specs.centerButtonImageScale) // 0x1cdeccaa4..0x1cdeccb10
+            // 0x1ce240724 / 0x1ce240700: style and color implementations ported above.
+            .buttonStyle(NowPlayingTransportButtonStyle(scale: 1, isPressed: .constant(false))) // 0x1cdeccb18..0x1cdeccc10
+            .foregroundStyle(TransportButtonColor()) // bodytype + stateless descriptor 0x1ce240700
+            .transformEnvironment(\.isEnabled) { // 0x1cdeccc48..0x1cdecccc0; closure 0x1cdee48f8
+                $0 = $0 && centerIsEnabled // availability getter 0x1ce034130, result bit 8
+            }
+            .dynamicTypeSize(.large) // 0x1cdeccd28
+            .accessibilityLabel(accessibilityText) // 0x1cdeccde4
+            .modifier(AutomationModifier(identifier: "playbackTransportControl", attributes: [])) // 0x1cdecce20..0x1cdecce98; GOT 0x1e0169448 -> array storage 0x1e822c0a0, count at +0x10 = 0
+        }
+        // 0x1cdec7818..0x1cdec7a6c: accessibility Text wraps localized "Play" / "Pause" / "Stop" for center cases 0 / 1 / 2;
+        // bundle global 0x1e7926bc8, locale .current, comments "Accessibility label for play button" / "Accessibility label for pause button" / "Accessibility label for stop button".
     }
 
     // NowPlayingView.TransportControlsView.MiniPlayerEdgeButton 0x1ce24074c
-    struct MiniPlayerEdgeButton<A>: View {
-        let configuration: any UNREAD_TransportButtonConfiguration                  // existential
+    #if MCUI_APPLE_INTERNAL
+    struct MiniPlayerEdgeButton<A: NowPlayingController>: View {
+        let configuration: any TransportButtonConfiguration                         // protocol descriptor 0x1ce249ce0
         let action: (NPVM.TransportButtonAction) -> Void
-        @State var isPressed: Bool                                                  // __isPressed (wrapper kind UNREAD)
+        @LazyState var isPressed: Bool                                              // __isPressed: SwiftUI.LazyState<Bool>, field descriptor verified
         @Environment(\.layout) var layout: DeviceMetricsLayout?
-        @Environment(WindowProperties.self) var windowProperties
+        @Environment(NPVM.WindowProperties.self) var windowProperties
         // bodytype: ModifiedContent<some(dynamicTypeSize)<some(buttonStyle)<ModifiedContent<ModifiedContent<TransportButton<A>, _AspectRatioLayout>,
         //   _EnvironmentKeyWritingModifier<Optional<Font>>>, NowPlayingTransportButtonStyle>>, _ForegroundStyleModifier<TransportButtonColor>>
-        // UNREAD body
+        // 0x1cdec48ec, witness 0x1cdedd860. TransportButton and button style/color dependencies remain MCUI_NEEDS_MCUI.
+        var body: some View {
+            let specs = (layout == nil || layout == .compact || layout == .compactLandscape)
+                ? MiniPlayerTransportSpecs.compactSpecs : MiniPlayerTransportSpecs.regularSpecs // 0x1cdec4e60..0x1cdec4ed4
+            TransportButton<A>(configuration: configuration, isPressed: isPressed, action: action) // 0x1cdec4f88..0x1cdec4fec
+                .aspectRatio(1, contentMode: .fit) // 0x1cdec4ff8..0x1cdec5018
+                .font(specs.edgeButtonFont(configuration.image, windowProperties.miniPlayerContainerSize.height)) // 0x1cdec4f80 / 0x1cdec503c..0x1cdec50c0
+                .buttonStyle(NowPlayingTransportButtonStyle(scale: 1, isPressed: $isPressed)) // 0x1cdec50e4..0x1cdec51c8
+                .dynamicTypeSize(.large) // 0x1cdec5204..0x1cdec5260
+                .foregroundStyle(TransportButtonColor()) // 0x1cdec52c4..0x1cdec52ec
+        }
+    }
+    #endif
+
+    // 0x1ce24cc0c..0x1ce24cc60: field-descriptor-backed layout storage. No initializer defaults inferred.
+    // MCUI_NEEDS_MCUI: NowPlayingLayoutBuilder.Component and NowPlayingMiniPlayerAccessoryID are not ported.
+    struct NowPlayingMiniPlayerAccessoryLayout {
+        var standard: Standard
+        var large: Large
+
+        struct Standard { // 0x1ce24cc28
+            var trailing: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>
+        }
+        struct Large { // 0x1ce24cc44
+            var leading: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>
+            var metadata: Metadata
+            var trailing: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>
+
+            struct Metadata { // 0x1ce24cc60
+                var trailing: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>
+                var titleSuffix: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>
+            }
+        }
     }
 
     // NowPlayingView.MiniPlayerAccessoryView 0x1ce24863c (generic parameters UNREAD; field descriptor order)
-    struct MiniPlayerAccessoryView<A>: View {
-        // layout: NowPlayingMiniPlayerAccessoryLayout-generic closure holder (UNREAD type), accessoryModifier: qd__ (generic), itemAlignment, spacing: CGFloat,
-        // defaultItemSize: CGFloat?, frameAlignment: Alignment, _controller: RootController<A>, _environment: Environment<UNREAD>,
-        // _deviceLayout: Environment<DeviceMetrics.Layout?>, _layoutDirection: Environment<LayoutDirection>
-        // bodytype tool crashes on this type (IndexError in bodytype.py render); UNREAD
+    struct MiniPlayerAccessoryView<A: NowPlayingController, AccessoryModifier: ViewModifier>: View {
+        var layout: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>
+        var accessoryModifier: AccessoryModifier
+        var itemAlignment: VerticalAlignment
+        var spacing: CGFloat
+        var defaultItemSize: CGFloat?
+        var frameAlignment: Alignment
+        @RootController<A> var controller
+        @Environment(\.self) var environment: EnvironmentValues
+        @Environment(\.layout) var deviceLayout: DeviceMetricsLayout?
+        @Environment(\.layoutDirection) var layoutDirection: LayoutDirection
+        // bodytype: tool still throws IndexError; raw associated-type witness 0x1ce2312cb resolves the outer type to
+        // HStack<ForEach<...>> -> _FlexFrameLayout -> _TraitWritingModifier<LayoutPriorityTraitKey>.
+        // 0x1cdee09d8 -> 0x1cdedfca8: layout evaluation, group preservation, RTL reversal and single wrapping.
+        // Body deliberately unfinished at ForEach content; no EmptyView substitute.
+        var body: some View {
+            let values = layout(environment).values.flatMap { value in
+                switch value {
+                case .single(let id):
+                    return [id]
+                case .group(let ids):
+                    return layoutDirection == .rightToLeft ? Array(ids.reversed()) : ids // 0x1cdedfe28..0x1cdedff00
+                }
+            }
+            // UNREAD 0x1ce13a7b8: ForEach(values) content (standard-ID branches, lookup and per-item sizing/modifiers).
+            // No HStack is returned until that content has been ported.
+        }
+        // body 0x1cdec3734, witness 0x1cdedd858: HStack(alignment: itemAlignment, spacing: spacing), content thunk 0x1ce13d200 -> 0x1ce13a7b8;
+        // .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: frameAlignment) 0x1cdec4000..0x1cdec4070;
+        // .layoutPriority(-1) 0x1cdec40b4..0x1cdec40c4. Inner ForEach content and normalization must be read before emitting the body.
     }
 }
 #endif

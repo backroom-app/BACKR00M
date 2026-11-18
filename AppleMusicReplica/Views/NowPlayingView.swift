@@ -1226,6 +1226,7 @@ struct NowPlayingView: View {
     }
 
     var body: some View {
+        let _ = nativeMorph.map { print("[AMR][npdbg] body active=\(nativeMorphActive) style=\($0.state.style) land=\(isLandscapeNP) vSize=\(String(describing: vSize))") }
         Group {
             if isLandscapeNP { landscapeStack } else { portraitStack }
         }

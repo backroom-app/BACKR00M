@@ -22,6 +22,7 @@
 //   NOT PORTED here.
 import SwiftUI
 import UIKit
+import Combine
 
 extension MCUI {
     // MARK: - PassthroughView (file-private) 0x1ce24c5d4, ObjC class _TtC11MediaCoreUIP33_0349...15PassthroughView : UIView
@@ -30,7 +31,10 @@ extension MCUI {
         // setter 0x1ce1bd468: store new value (releasing old), then if self.window != nil call the stored closure.
         var onWindowReceived: (() -> Void)? {                       // field 0
             didSet {
-                if window != nil { onWindowReceived?() }            // 0x1ce1bd4b0..0x1ce1bd4e0
+                if window != nil {
+                    onWindowReceived?()                              // 0x1ce1bd4e0
+                    onWindowReceived = nil                           // 0x1ce1bd518
+                }
             }
         }
         var onWindowChanged: ((UIWindow?) -> Void)?                 // field 1
@@ -129,8 +133,31 @@ extension MCUI {
         // miniPlayerContainer / presentationViewModel (weak slots +0xd88/+0xd90) initial values UNREAD
         // loadView 0x1ce1bde84
         override func loadView() {
-            view = MiniPlayerContainer()                            // 0x1ce1bdea4 allocWithZone, 0x1ce1bdebc init, 0x1ce1bdecc setView:
+            view = PassthroughView()                                // 0x1ce1bde9c -> 0x1cdeec5fc -> class 0x1e7905838; 0x1ce1bdecc setView:
         }
+#if MCUI_NEEDS_MCUI
+        var miniPlayerContainer: MiniPlayerContainer                // field 0, 0x1e6368d88; UNREAD designated Swift initializer
+        weak var presentationViewModel: NPVM.Presentation?          // field 1, 0x1e6368d90
+
+        // 0x1cdebd9dc: source method name unresolved. The accessory owns the container view, not this controller's root view.
+        @available(iOS 26.0, *)
+        func unread_1cdebd9dc(_ animated: Bool) {
+            if presentationViewModel?.isMiniPlayerInstalled == true { // 0x1cdebdacc..0x1cdebdb58
+                // UNREAD 0x1cdebdb5c..0x1cdebdc24 logger setup: "Not installing mini player as it is already installed".
+                return
+            }
+            let container = miniPlayerContainer                    // 0x1cdebdc28..0x1cdebdc30
+            guard let tabController = container.tabController else { return } // 0x1cdebdc34..0x1cdebdc44
+            container.isInstalling = true                           // 0x1cdebdc4c..0x1cdebdc58
+            container.resetIsInstallingTask = Task { @MainActor [container] in // 0x1cdebdc5c..0x1cdebde28; closure 0x1ce1c3144 -> 0x1ce1be158
+                try? await Task.sleep(for: .seconds(0.5), clock: .continuous) // 0x1ce1be278..0x1ce1be324 (nil tolerance); error discarded 0x1ce1be3dc
+                if !Task.isCancelled { container.isInstalling = false }      // 0x1ce1be47c..0x1ce1be490 / error path 0x1ce1be51c..0x1ce1be530
+            }
+            let accessory = UITabAccessory(contentView: container)   // 0x1cdebde2c..0x1cdebde3c: initWithContentView:
+            tabController.setBottomAccessory(accessory, animated: animated) // 0x1cdebde44..0x1cdebde50: setBottomAccessory:animated:
+            presentationViewModel?.isMiniPlayerInstalled = true     // 0x1cdebde5c..0x1cdebdf34
+        }
+#endif
         // .cxx_destruct 0x1ce1bdf38
     }
 
@@ -138,6 +165,27 @@ extension MCUI {
     // fields: windowProperties(weak), hidesBackground:Bool, stashedBackground:(any ...)?, isActive:Bool, tabController:UITabBarController?(weak),
     //         subscriptions:Set<AnyCancellable>, isInstalling:Bool, resetIsInstallingTask:Task<Void,?>?, contentView:UIView?
     fileprivate final class MiniPlayerContainer: UIView {
+#if MCUI_NEEDS_MCUI
+        weak var windowProperties: WindowProperties?               // 0x1ce1c2570..0x1ce1c2580: nil
+#endif
+        var hidesBackground = false                                // 0x1ce1c2584..0x1ce1c258c
+#if MCUI_APPLE_INTERNAL && MCUI_UNRESOLVED_UIVIEW_MATERIAL
+        var stashedBackground: (any UIView.Material)?               // 0x1ce1c2590..0x1ce1c25a4: nil; symbolic ref -> 0x18666038c
+#endif
+        var isActive = false                                       // 0x1ce1c25a8..0x1ce1c25b0
+        weak var tabController: UITabBarController?                 // 0x1ce1c25b4..0x1ce1c25c4: nil
+        var subscriptions: Set<AnyCancellable> = []                 // 0x1ce1c25c8..0x1ce1c25d8: empty set singleton
+        var isInstalling = false                                   // 0x1ce1c25dc..0x1ce1c25e4
+        var resetIsInstallingTask: Task<Void, Never>?               // 0x1ce1c25e8..0x1ce1c25f0: nil
+
+        // 0x1ce1bdccc: uninstallation (source method name unresolved).
+        @available(iOS 26.0, *)
+        func unread_1ce1bdccc(_ animated: Bool) {
+            resetIsInstallingTask?.cancel()                        // 0x1ce1bdcec..0x1ce1bdd1c
+            isInstalling = false                                   // 0x1ce1bdd24..0x1ce1bdd2c
+            tabController?.setBottomAccessory(nil, animated: animated) // 0x1ce1bdd30..0x1ce1bdd50
+        }
+
         // Sizing: all three ObjC size methods are the same clamp of the incoming size (no view state is read):
         //   systemLayoutSizeFittingSize:withHorizontalFittingPriority:verticalFittingPriority: 0x1ce1be0dc (body inline),
         //   systemLayoutSizeFittingSize: 0x1ce1c3318 and sizeThatFits: 0x1ce1c331c (both thunks -> 0x1cdf1f7f8 -> 0x1ce1be060, same body)
@@ -161,8 +209,25 @@ extension MCUI {
             clampedSize(size)                                       // 0x1ce1c331c
         }
         // initWithFrame: 0x1ce1be570 -> reportUnimplementedInitializer("MediaCoreUI.MiniPlayerContainer", "init(frame:)")
-        // initWithCoder: 0x1ce1be02c UNREAD (calls 0x1ce1c2560 field initializer)
-        // UNREAD 0x1cdeb1434 layoutSubviews (calls shared 0x1cdeb2950), UNREAD 0x1cdeb174c didMoveToWindow (both shared with another file's view class)
+        // 0x1ce1be02c -> 0x1ce1c2560: initializes fields, then traps; this is not a usable container initializer.
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented") // 0x1ce1c2600..0x1ce1c2644, source line 0x596
+        }
+#if MCUI_NEEDS_MCUI
+        override func layoutSubviews() {
+            super.layoutSubviews()                                  // 0x1cdeb2a00..0x1cdeb2a10
+            guard let window, let windowProperties else { return }   // 0x1cdeb2a14..0x1cdeb2a3c
+            if let contentView {                                    // 0x1cdeb2a44..0x1cdeb2a50
+                let x = (window.bounds.width - bounds.width) * -0.5   // 0x1cdeb2a5c..0x1cdeb2a84
+                contentView.frame = CGRect(x: x, y: 0, width: window.bounds.width, height: window.bounds.height) // 0x1cdeb2a88..0x1cdeb2adc
+            }
+            // UNREAD 0x1cdeb2ae4..0x1cdeb2d98: windowProperties geometry propagation; tabAccessoryEnvironment 2 -> position 0, 3 -> 1, otherwise 2.
+        }
+#endif
+        override func didMoveToWindow() {
+            super.didMoveToWindow() // 0x1cdeb1784
+            setNeedsLayout()         // 0x1cdeb178c
+        }
         // other fields UNREAD (types/initial values)
         var contentView: UIView? {                                  // slot +0xdd8, didSet 0x1ce1bddd4
             didSet {
@@ -235,6 +300,20 @@ extension MCUI {
         }
     }
 }
+
+#if MCUI_NEEDS_MCUI
+extension MCUI {
+    // 0x1ce24c968 / 0x1ce24c9a4: both Kind field records have a zero relative type reference (no payload).
+    struct DeferredMiniPlayerChange<Controller: NowPlayingController> {
+        var kind: Kind
+        var animated: Bool
+        enum Kind {
+            case installation
+            case uninstallation
+        }
+    }
+}
+#endif
 
 // MARK: - NowPlayingViewController.AnimationController 0x1ce24c570 : _UISheetAnimationController  (nested in NowPlayingViewController<Controller>)
 // The code is in the `#if MCUI_NEEDS_NPVM` class below (it needs the generic NowPlayingViewController, whose generic requirement is the
@@ -352,6 +431,14 @@ extension MCUI {
         // init(coder:) 0x1ce1b57b0 (ObjC) -> Swift 0x1ce1c1b78: assertionFailure("init(coder:) has not been implemented"), line 0xfa
         // init(nibName:bundle:) 0x1ce1bb9bc -> 0x1ce1c2500: reportUnimplementedInitializer("MediaCoreUI.NowPlayingViewController", "init(nibName:bundle:)")
         // designated Swift init (vtable j23, allocating 0x1ce1b3d68 = allocWithZone + call 0x1cded4854): UNREAD 0x1cded4854
+
+        // 0x1cdeec340: snapshot cleanup called by installation (source method name unresolved).
+        func unread_1cdeec340(_ removeTabBarSnapshot: Bool) {
+            tabBarSnapshot?.removeFromSuperview()                    // 0x1cdeec358..0x1cdeec364
+            if removeTabBarSnapshot { tabBarSnapshot = nil }          // 0x1cdeec368..0x1cdeec378
+            miniPlayerSnapshotView?.removeFromSuperview()            // 0x1cdeec37c..0x1cdeec388
+            miniPlayerSnapshotView = nil                             // 0x1cdeec38c..0x1cdeec398
+        }
 
         // MARK: j64 getter 0x1ce1ba620  isMiniPlayerInstalled (used by every caller below)
         var isMiniPlayerInstalled: Bool {

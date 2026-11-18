@@ -28,10 +28,21 @@ extension MCUI {
 
     // MARK: - NowPlayingInstallation (class, descriptor 0x1ce244300; generic over <NowPlayingViewController>, size 0x20 = header + 2 fields)
 
-    class NowPlayingInstallation<Controller> {   // generic parameter name is ours (not recorded); field types below: descriptor 0x1ce244300
-        // Stored properties in field-descriptor order:
-        // var nowPlayingViewController: NowPlayingViewController<Controller>   // +0x10  needs NowPlayingViewController (other file); init 0x1ce0b8a54 UNREAD
-        // var delegateAdapter: DelegateAdapter<Controller>                     // +0x18  needs DelegateAdapter (other file)
+#if MCUI_NEEDS_MCUI
+#if MCUI_NEEDS_NPVM
+    class NowPlayingInstallation<Controller: NowPlayingController> {   // generic parameter name is ours (not recorded); field types below: descriptor 0x1ce244300
+        // Stored properties in field-descriptor order (+0x10 vc, +0x18 adapter)
+        var nowPlayingViewController: NowPlayingViewController<Controller>   // +0x10 (str at 0x1ce0b8a78)
+        var delegateAdapter: DelegateAdapter<Controller>                     // +0x18 (str at 0x1ce0b8ad0)
+
+        // init(nowPlayingViewController:configuration:) 0x1ce0b8a54, called from install(in:configuration:) at 0x1cded4708.
+        // Binary order: store vc; allocate the 0x60-byte DelegateAdapter with the config copied in; store it at +0x18; vc.delegate = adapter (0x1cdeef28c).
+        // Labels come from the prior pass; no mangled name was checked for this init.
+        init(nowPlayingViewController: NowPlayingViewController<Controller>, configuration: NowPlayingInstallationConfiguration) {
+            self.nowPlayingViewController = nowPlayingViewController                          // 0x1ce0b8a78
+            self.delegateAdapter = DelegateAdapter<Controller>(configuration: configuration)  // 0x1cdedd834 metadata, allocObject(0x60, align 7), config bytes to +0x10..+0x60
+            nowPlayingViewController.delegate = self.delegateAdapter                          // 0x1cdeef28c: weak store into vc.delegate, witness 0x1ee6b0f18
+        }
 
         /// descriptor 0x1ce24435c. Case order = raw value: shown(0), notShown(1).
         enum FullWindowPlayerState {
@@ -86,7 +97,51 @@ extension MCUI {
         // __isolated_deallocating_deinit 0x1ce0b9018: deinit; swift_deallocClassInstance(size 0x20, align 7)
         // __deallocating_deinit 0x1ce0b9058: swift_task_deinitOnExecutor(self, 0x1ce0b9018, MainActor.shared.unownedExecutor)
     }
+#endif
+#endif
+
+#if MCUI_NEEDS_MCUI
+    // DelegateAdapter: generic class, descriptor 0x1ce2443f4 (after the NowPlayingInstallation descriptors in this file's run).
+    // Instance is 0x60 bytes: object header + NowPlayingInstallationConfiguration (0x50) at +0x10. The binary allocates and copies, with no init call.
+    // UNREAD 0x1ee6b0f18: NowPlayingViewControllerDelegate witness table of DelegateAdapter (requirement bodies not read yet).
+    class DelegateAdapter<Controller: NowPlayingController>: NowPlayingViewControllerDelegate {
+        let configuration: NowPlayingInstallationConfiguration   // +0x10 (let vs var not read)
+        init(configuration: NowPlayingInstallationConfiguration) { self.configuration = configuration }
+    }
+#endif
 }
+
+#if MCUI_NEEDS_MCUI
+#if MCUI_NEEDS_NPVM
+extension MCUI.NowPlayingController {
+    /// install(in:configuration:) 0x1cded4664. Self (the controller) is swiftself; the generic args are Self metadata + witness.
+    func install(in tabBarController: UITabBarController, configuration: MCUI.NowPlayingInstallationConfiguration) -> MCUI.NowPlayingInstallation<Self> {
+        // 0x1ce1b3adc with swiftself = tabBarController (0x1cded46c8): create the view controller for this controller.
+        let viewController = MCUI.NowPlayingViewController(nowPlayingController: self)   // 0x1cded4738 metadata, objc_allocWithZone, designated init 0x1cded4854 (VC file)
+        // 0x1ce1b3d9c with swiftself = tabBarController, arg = viewController. Inlined: this helper has no symbol name.
+        // The binary returns from this helper (not from install) when the weak hostingViewController already is this tab bar controller.
+        // UNREAD 0x1cdead640: lazy-global load whose result the binary discards (cbz path 0x1cdead650 not read).
+        let alreadyHosted = viewController.hostingViewController.map { $0 == tabBarController } ?? false   // 0x1ce1b3dc4..0x1ce1b3e08
+        if !alreadyHosted {
+            viewController.hostingViewController = tabBarController                       // 0x1ce1b3e0c..0x1ce1b3e24 (weak store)
+            viewController.unread_1cdeec340(true)                                         // 0x1ce1b3e28..0x1ce1b3e30 (swiftself = viewController, arg true); body in VC file
+            tabBarController.tabBar.backgroundColor = UIColor.clear                       // 0x1ce1b3e38..0x1ce1b3e70: [tabBar setBackgroundColor:[UIColor clearColor]]
+            tabBarController.tabBar._setBackgroundView(UIView())                          // 0x1ce1b3e7c..0x1ce1b3eac: PRIVATE UITabBar _setBackgroundView:
+            tabBarController.addChild(viewController)                                     // 0x1ce1b3eb8..0x1ce1b3ec0: addChildViewController:
+            if let tabBarView = tabBarController.view, let viewControllerView = viewController.view {   // 0x1ce1b3ec4..0x1ce1b3edc (nil -> return)
+                tabBarView.addSubview(viewControllerView)                                 // 0x1ce1b3ef0..0x1ce1b3efc
+                viewController.didMove(toParent: tabBarController)                        // 0x1ce1b3f08..0x1ce1b3f10
+                // 0x1ce1b3f14..0x1ce1b3f60: PRIVATE UIView _accessibilitySetSortPriority:, guarded by respondsToSelector:
+                if let probeView = viewController.view, probeView.responds(to: Selector("_accessibilitySetSortPriority:")) {
+                    probeView._accessibilitySetSortPriority(-1)
+                }
+            }
+        }
+        return MCUI.NowPlayingInstallation(nowPlayingViewController: viewController, configuration: configuration)   // 0x1ce0b8a54 (x0 = viewController, x1 = configuration)
+    }
+}
+#endif
+#endif
 
 // MARK: - NowPlayingController extension (protocol defined elsewhere). Both bodies are assertionFailure on this platform (iOS).
 extension MCUI /* NowPlayingController */ {
@@ -94,7 +149,7 @@ extension MCUI /* NowPlayingController */ {
     //   _assertionFailure("Fatal error", "makeMiniPlayer(configuration:) is not available on this platform.", file, line 0x41 (65), flags 2)
     // 0x1ce0b84d8: makeFullWindowPlayer(configuration:) -> UIView
     //   _assertionFailure("Fatal error", "makeFullWindowPlayer(configuration:) is not available on this platform.", file, line 0x47 (71), flags 2)
-    // install(in: UITabBarController, configuration:) -> NowPlayingInstallation<Self>  is at 0x1cded4664 (another file); see report.
+    // install(in:configuration:) 0x1cded4664 is ported above (this file).
 }
 
 // UNREAD 0x1ce0b90e8..: configuration destroy (releases 5 closure pairs), 0x1ce0b9170 dealloc of boxed config, 0x1ce0b91a0.. a Logger function (end of file not pinned).

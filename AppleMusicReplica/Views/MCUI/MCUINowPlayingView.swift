@@ -19,6 +19,10 @@
 //   NowPlayingViewModel.Lifecycle, NowPlayingViewModel.MiniPlayerNotice (0x1ce2499d0), DeviceMetrics, OpacityModifier (0x1ce2385f0),
 //   NowPlayingView.MiniPlayerContentView (0x1ce23e3a4), NowPlayingView.MiniPlayerNoticeView (0x1ce2384c0), MiniPlayerContentPosition (0x1ce249a20).
 import SwiftUI
+import Combine
+
+// 0x1ce18fac8 delegates Lifecycle.objectWillChange to Combine's default publisher getter.
+extension MCUI.NPVM.Lifecycle: ObservableObject {}
 
 // MARK: - NowPlayingView (struct, descriptor 0x1ce24a454) : View   (generic over controller type A; the name A is ours)
 // bodytype (from bodytype.py NowPlayingView, verbatim; "some(X)" = opaque SwiftUI type shown by its modifier name):
@@ -168,14 +172,13 @@ extension MCUI {
     //   2 _miniPlayerNotice  Environment, Observable form: MCUI.NPVM.MiniPlayerNotice
     //   3 _windowProperties  Environment, Observable form: MCUI.NPVM.WindowProperties
     //   4 _deviceMetrics     Environment<DeviceMetrics> in keypath form (EnvironmentValues member not in our files)
-    // CONFLICT (field 1): allconf.txt:934 records NowPlayingViewModel.Lifecycle : ObservableObject besides Observable, but
-    //   MCUINowPlayingViewModel.swift declares Lifecycle only as @Observable. EnvironmentObject needs ObservableObject, so field 1
-    //   and its users stay gated until that file adds the conformance. Not edited here.
+    // Lifecycle also conforms to ObservableObject (allconf.txt:934); its default publisher witness
+    // 0x1ce18fac8 is supplied by the conformance extension above. Remaining content dependencies stay gated.
     // body witness 0x1cdec7cd4 -> 0x1cdedd84c -> 0x1cdedd86c (opaque body; see below)
     fileprivate struct MiniPlayerView<A>: View {
         @Environment(MCUI.NPVM.Presentation.self) var presentation                // field 0
 #if MCUI_NEEDS_MCUI
-        @EnvironmentObject var lifecycle: MCUI.NPVM.Lifecycle                    // field 1, see CONFLICT above
+        @EnvironmentObject var lifecycle: MCUI.NPVM.Lifecycle                    // field 1; ObservableObject conformance above
 #endif
         @Environment(MCUI.NPVM.MiniPlayerNotice.self) var miniPlayerNotice        // field 2
         @Environment(MCUI.NPVM.WindowProperties.self) var windowProperties        // field 3
@@ -209,9 +212,9 @@ extension MCUI {
                     // builder child 2: Optional<MiniPlayerNoticeView<A>>, present when noticeSession != nil (0x1cdeb456c..0x1cdeb4608)
                     if miniPlayerNotice.noticeSession != nil {
                         MiniPlayerNoticeView<A>(/* UNREAD init arguments */)
-                        // MISSING .transition(<static AnyTransition, swift_once 0x1e6360ea8 -> 0x1e63781f0>) 0x1cdeb46bc: value UNREAD;
-                        // bodytype requires _TraitWritingModifier<TransitionTraitKey> here (lead review: Haiku omitted it)
-                        // .transition(<AnyTransition>)   0x1cdeb46bc View.transition(_:); the value is UNREAD, see NOTES
+                            // 0x1cdfb48d0: move(edge: 0), move(edge: 2), asymmetric(insertion:removal:).
+                            // SwiftUICore.Edge 0x18939fad4: top, leading, bottom, trailing.
+                            .transition(.asymmetric(insertion: .move(edge: .top), removal: .move(edge: .bottom)))
                     }
 #endif
                 }
@@ -235,8 +238,8 @@ extension MCUI {
         //    Position = MiniPlayerNotice.miniPlayerContentPosition (keypath 0x1ce213fd0; byte read at 0x1cdeb42d0). fcsel 0x1cdeb42e0..0x1cdeb42ec gives
         //    (position == .above) ? -height : (position == .default ? 0 : height).
         //  - accessibilityHidden: cbz at 0x1cdeb43d8 is the playerStyle test; the noticeSession test is read only for .mini (matches ||).
-        //  - UNREAD, kept as placeholders: MiniPlayerContentView<A> init arguments (helper 0x1cdeb9554); MiniPlayerNoticeView<A> init arguments;
-        //    the transition value (static: swift_once 0x1e6360ea8, storage 0x1e63781f0).
+        //  - UNREAD, kept as placeholders: MiniPlayerContentView<A> init arguments (helper 0x1cdeb9554); MiniPlayerNoticeView<A> init arguments.
+        //  - Notice transition initializer 0x1cdfb48d0 stores the asymmetric top-in/bottom-out transition at 0x1e63781f0 (once token 0x1e6360ea8).
         //  - Gate for child 1: MiniPlayerContentView exists only under MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
         //    (struct MiniPlayerContentView in MCUINowPlayingView+MiniPlayerContent.swift).
     }

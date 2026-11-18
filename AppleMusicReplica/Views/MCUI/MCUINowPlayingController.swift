@@ -70,7 +70,7 @@ extension MCUI {
         associatedtype HostedContent: View                                                     // req 0 conformance 0x1ce247df8, req 3 type 0x1ce247e10
 
         var viewModel: NPVM.NowPlayingViewModel { get }                                        // req 4  0x1ce247e18 (getter, no default)
-        var viewProvider: ViewProvider<NowPlayingLookupID, Lookup> { get }                     // req 5  0x1ce247e20 (getter; default 0x1ce12b054 in extension)
+        var viewProvider: ViewProvider<NowPlayingLookupID, Lookup> { get }                     // req 5  0x1ce247e20 (getter, no default; 0x1ce12b054 is a separate opaque-return extension overload)
         var hostedContent: ContentLookup<NPVM.NowPlayingHostedContentID, HostedContent> { get } // req 6 0x1ce247e28 (getter, no default)
         var footerButtonLayout: NowPlayingFooterLayout { get }                                 // req 7  0x1ce247e30 (default impl 0x1ce12abd8)
 
@@ -93,6 +93,14 @@ extension MCUI {
 // Protocol-extension member with no exported symbol (internal), reached from the mini bar's play/pause button.
 // `isPlaying` must be a settable member of NPVM.NowPlayingViewModel (that class is declared in no MCUI file yet; byte +0xc1).
 extension MCUI.NowPlayingController {
+    // Default witnesses 0x1ce247e58..0x1ce247e78 target 0x1cdecfed8 (ret).
+    // Exported extension bodies 0x1ce12ac7c/80/84/88/8c also each contain only ret.
+    func performTimeControlAction(_ action: MCUI.NPVM.TimeControlAction) {}
+    func performPlayheadControlAction(_ action: MCUI.NPVM.PlayheadControlAction) {}
+    func performVolumeControlAction(_ action: MCUI.NPVM.VolumeControlAction) {}
+    func metadataButtonAction() {}
+    func performMetadataButtonAction(_ action: MCUI.NPVM.MetadataButtonAction) {}
+
     // 0x1ce12a8ec: os_log default "NowPlayingController.togglePlayback() called, old value = %{bool}d" (viewModel.isPlaying),
     // then viewModel.isPlaying = !isPlaying (setter 0x1cdedc900), then re-read isPlaying ? play() [witness +0x48] : stop() [witness +0x50].
     func togglePlayback() {
@@ -103,5 +111,6 @@ extension MCUI.NowPlayingController {
 }
 #endif
 
-// UNREAD 0x1ce12abd8/0x1ce12ac90/0x1ce12acc0/0x1cdecfed8/0x1ce12b054 default implementations of the requirements above (footerButtonLayout, metadata/miniPlayer AccessoryLayout, perform*/metadataButtonAction no-op, viewProvider)
+// UNREAD 0x1ce12abd8/0x1ce12ac90/0x1ce12acc0 layout default implementations; 0x1ce12b054 separate opaque-return viewProvider overload.
+// The five no-op action defaults at 0x1cdecfed8 are implemented above.
 // UNREAD 0x1ce12a47c headerLayout, 0x1ce1343e8 sharedViews, 0x1ce12ad6c playerStyle, 0x1ce12a50c transition(to:animated:), 0x1ce12aea0 isDebugEnabled, 0x1cded4664 install(in:configuration:), 0x1ce0b847c makeMiniPlayer (partly in +Installation file): extension members the mini bar does not use

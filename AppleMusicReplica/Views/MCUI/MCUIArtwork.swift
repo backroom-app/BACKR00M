@@ -3,6 +3,10 @@
 // `UNREAD <addr>` = not read yet: left empty on purpose, never filled with a guess.
 // NOT IN THE BUILD TARGET YET: added to the pbxproj once ArtworkView and its children are complete.
 import SwiftUI
+#if MCUI_APPLE_INTERNAL
+import SwiftUIPrivate
+import UIKit
+#endif
 
 enum MCUI {}
 
@@ -75,6 +79,9 @@ extension MCUI {
 }
 
 extension EnvironmentValues {
+    var mcuiArtworkNamespace: Namespace.ID {                         // 0x1cded8504 -> 0x1cdec819c; nil traps at 0x1cdec81f8
+        self[MCUI.OptionalNamespaceKey.self]!
+    }
     var mcuiDeviceMetrics: MCUI.NPVM.DeviceMetrics {            // getter reads DeviceMetricsKey (0x1cdeef2b0 default)
         get { self[MCUI.DeviceMetricsKey.self] } set { self[MCUI.DeviceMetricsKey.self] = newValue }
     }
@@ -150,7 +157,7 @@ extension MCUI {
         @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment              // +0x10, keypath 0x1ce1fc4b0
         @Environment(\.mcuiCurrentItemID) var currentItemID                             // +0x40, keypath 0x1ce1fc500
         @Environment(\.mcuiDeviceMetrics.layout) var layout                             // +0x70, keypath 0x1ce1fc528 (path = deviceMetrics.layout; 1st component UNREAD 0x1cded860c)
-        let namespace: Namespace.ID                                                     // +0x80 Environment<?>, keypath 0x1ce1fc470 (OptionalNamespaceKey; unwrap UNREAD 0x1cded8514); stand-in
+        @Environment(\.mcuiArtworkNamespace) var namespace                               // +0x80; keypath 0x1ce1fc470, leaf 0x1cdec819c force-unwraps OptionalNamespaceKey
         @Environment(NPVM.Presentation.self) var presentation                           // +0x90
         @Environment(NPVM.Artwork.MiniPlayerAppearance.self) var miniPlayerAppearance   // +0xa0
         let isBackgroundArtworkSupported: Bool          // self+0xa9
@@ -319,7 +326,7 @@ extension MCUI {
 //   var t = Transaction(animation: .spring(response: p.response * 0.8,     // const 0.8 at 0x1ce1eb5c8
 //                                          dampingFraction: p.dampingRatio, blendDuration: 0))
 //   t.animationFrameInterval = Double(Float(1.0 / 120.0) / UIAnimationDragCoefficient())  // 0x3c088889 / drag, once 0x1cdfb49a8
-//   t.animationReasons = 2                                               // 0x1ce0aadc4
+//   t.animationReasons = 0x00290002                                      // mov w0,#2; movk w0,#0x29,lsl#16 (0x1ce0aadc4..0x1ce0aadc8)
 //   t.addAnimationCompletion(criteria: .logicallyComplete) {             // 0x1ce0aae14, closure 0x1ce0adfd8 -> 0x1ce0ab000
 //       if placement == .background, (1...3).contains(lifecycle.transitionPhase.rawValue) {
 //           cornerStyle = .init(radius: 0, style: .circular)             // static 0x1e6378598
@@ -382,8 +389,7 @@ extension MCUI {
                     }
                     if deferred {
                         cornerStyle = cornerStyle(for: old, layout: layout)              // 0x1ce0aa32c
-                        // UNREAD 0x1ce0aaae8 animateCornerStyle(to: new) dispatched with DispatchQueue.main.async (0x1ce0aa54c, block
-                        //   0x1ce0addf8): needs defaultSheetMetrics.transitionSpringParameters(highSpeed: false) (spring, notes above).
+                        DispatchQueue.main.async { animateCornerStyle(to: new) }         // 0x1ce0aa54c; block 0x1ce0addf8 -> 0x1ce0aaae8
                     } else {
                         cornerStyle = cornerStyle(for: new, layout: layout)              // 0x1ce0aa5c8
                     }
@@ -397,6 +403,26 @@ extension MCUI {
                             : ArtworkCornerStyle(radius: 10, style: .circular)           // 0x4024000000000000, global 0x1e01083c0
                     }
                 }
+        }
+
+        private static let cornerAnimationFrameInterval = Double(Float(bitPattern: 0x3c088889) / UIAnimationDragCoefficient()) // once 0x1cdfb49a8
+
+        func animateCornerStyle(to placement: ArtworkPlacement) {                        // 0x1ce0aaae8
+            let parameters = _UIPresentationControllerDefaultVisualStyleProvider.sharedInstance().defaultSheetMetrics()
+                .transitionSpringParametersHighSpeed(false)                              // 0x1ce0aac4c..0x1ce0aac84
+            var transaction = Transaction(animation: .spring(response: parameters._response * 0.8,
+                                                              dampingFraction: parameters._dampingRatio,
+                                                              blendDuration: 0))         // 0x1ce0aac98..0x1ce0aacc8
+            transaction.animationFrameInterval = Self.cornerAnimationFrameInterval        // 0x1ce0aadbc
+            transaction.animationReasons = 0x00290002                                     // mov w0,#2; movk w0,#0x29,lsl#16 (0x1ce0aadc4)
+            transaction.addAnimationCompletion(criteria: .logicallyComplete) {            // 0x1ce0aae14 -> 0x1ce0ab000
+                if placement == .background, Self.isMidTransition(lifecycle.transitionPhase) {
+                    cornerStyle = ArtworkCornerStyle(radius: 0, style: .circular)
+                }
+            }
+            withTransaction(transaction) {                                               // 0x1ce0aae60 -> 0x1ce0aaecc
+                cornerStyle = cornerStyle(for: placement, layout: layout)
+            }
         }
 
         static func isMidTransition(_ p: NPVM.LifecycleTransitionPhase) -> Bool {         // raw 1...3 (0x1ce0a9ed0)
@@ -507,6 +533,39 @@ extension MCUI {
         }
     }
 
+    // Descriptor 0x1ce23f72c; body witness 0x1ce014dfc -> 0x1ce014be0.
+    struct MiniPlayerArtworkOpacityAnimation: ViewModifier {
+        let playerStyle: NPVM.PlayerStyle
+        let presentationStyle: NPVM.PresentationStyle
+        @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment
+
+        func body(content: Content) -> some View {
+            let parameters = _UIPresentationControllerDefaultVisualStyleProvider.sharedInstance().defaultSheetMetrics()
+                .transitionSpringParametersHighSpeed(false)                              // 0x1ce014c60..0x1ce014c98
+            let response = parameters._response
+            let duration = response * 0.43                                               // 0x1ce014cc4; double at 0x1ce1fc0c8
+            let delay: Double
+            if let video = artworkTreatment as? NPVM.NowPlayingMPCVideoOutputArtworkTreatment,
+               video.videoOffTreatment == nil {                                          // 0x1ce014d04..0x1ce014d24 -> 0x1cdfcc72c
+                delay = 0
+            } else {
+                delay = response - duration                                              // 0x1ce014d28
+            }
+            return content.animation(presentationStyle == .morphWithArtworkTranslation
+                ? .easeInOut(duration: duration).delay(playerStyle == .mini ? delay : 0)
+                : nil, value: playerStyle == .mini)                                       // 0x1ce014d2c..0x1ce014df8
+        }
+    }
+
+    // Body witness 0x1ce185cf8 -> 0x1ce185b94; Body = ModifiedContent<Image, _AnimationModifier<String>>.
+    struct NowPlayingExpansionGlyph: View {
+        @Environment(NPVM.Presentation.self) var presentation
+        var body: some View {
+            Image(_internalSystemName: presentation.overrideIcon ?? "arrow.down.backward.and.arrow.up.forward") // 0x1ce185c38..0x1ce185c6c
+                .animation(nil, value: presentation.overrideIcon ?? "arrow.down.backward.and.arrow.up.forward") // 0x1ce185cb4..0x1ce185cd4
+        }
+    }
+
     // ArtworkMacHoverEffect (descriptor 0x1ce243b44; body 0x1ce0abae4)
     struct ArtworkMacHoverEffect: ViewModifier {
         @Environment(NPVM.Artwork.MiniPlayerAppearance.self) var artworkAppearance
@@ -518,7 +577,9 @@ extension MCUI {
                         && presentation.playerStyle == .mini                              // +0x12 == 0 (0x1ce0ab9c8)
                         && presentation.isEnabled {                                       // +0x20 (0x1ce0aba0c)
                         Color.black.opacity(0.25)                                         // 0x1ce0aba24
-                        // UNREAD NowPlayingExpansionGlyph() .font(.title2.weight(.medium)) .foregroundStyle(.white)   // body of the glyph UNREAD
+                        NowPlayingExpansionGlyph()                                       // 0x1ce0aba44..0x1ce0aba7c
+                            .font(.title2.weight(.medium))
+                            .foregroundStyle(.white)
                     }
                 }
             }
@@ -551,7 +612,7 @@ extension MCUI {
             Color.clear                                                                  // 0x1ce013688
                 .overlay(alignment: .center) {                                           // 0x1ce0136f0, closure 0x1ce0166b4 -> 0x1ce01399c
                     if let lookup = (artworkTreatment as? any NPVM.NowPlayingLookupArtworkTreatment)?.primaryArtwork,   // 0x1cdeed468..0x1ce013e6c
-                       let view = controller.lookup.view(for: lookup) {                  // 0x1cded78c8 + 0x1cdeebf70 -> 0x1cdeea158 (member names UNREAD)
+                       let view = controller.viewProvider.view(for: lookup) {                  // 0x1cded78c8 + 0x1cdeebf70 -> 0x1cdeea158 (member names UNREAD)
                         view
                             .aspectRatio(MCUI.primaryArtworkAspectRatio(artworkTreatment), contentMode: .fit)   // 0x1ce013f7c, w2 = 0
                             .modifier(ArtworkStyleModifier())                            // helper 0x1cdec13f8
@@ -569,7 +630,7 @@ extension MCUI {
                 .opacity(MCUI.miniPlayerStillArtwork(artworkTreatment) == nil ? 1 : (playerStyle == .mini ? 0 : 1))   // 0x1ce013708..0x1ce013824
                 .overlay(alignment: .center) {                                           // 0x1ce0138e0, closure 0x1ce0166c0 -> 0x1ce0144b0
                     if let still = MCUI.miniPlayerStillArtwork(artworkTreatment),        // 0x1ce014814
-                       let view = controller.lookup.view(for: still) {                   // 0x1cded78c8, 0x1cdeebf70
+                       let view = controller.viewProvider.view(for: still) {                   // 0x1cded78c8, 0x1cdeebf70
                         view
                             .aspectRatio(MCUI.miniPlayerStillAspectRatio(artworkTreatment), contentMode: .fit)   // 0x1ce014984, w2 = 0
                             .modifier(ArtworkStyleModifier())                            // 0x1cdec13f8
@@ -577,9 +638,8 @@ extension MCUI {
                             .modifier(ArtworkCornerModifier(isVideo: false))             // 0x1cdee9044, w0 = 0 (0x1ce014aac)
                     }                                                                    // else nil (0x1ce014ae0)
                 }
-                // UNREAD .modifier(MiniPlayerArtworkOpacityAnimation(playerStyle: playerStyle, presentationStyle: presentationStyle))
-                //   init 0x1ce011770 (stores both enums + @Environment keypath 0x1ce1fc4b0 = displayedArtworkTreatment); its
-                //   body(content:) = content.animation(<UNREAD>, value: Bool) is not read.
+                .modifier(MiniPlayerArtworkOpacityAnimation(playerStyle: playerStyle,
+                                                           presentationStyle: presentationStyle)) // 0x1ce013954 -> 0x1ce011770
         }
     }
 }
