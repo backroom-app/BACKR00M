@@ -366,7 +366,8 @@ extension MCUI {
         @Environment(NPVM.Artwork.DefaultArtwork.self) var defaultArtwork
         @Environment(NPVM.Presentation.self) var presentation
         @EnvironmentObject var lifecycle: NPVM.Lifecycle
-        @LazyState var cornerStyle: ArtworkCornerStyle                                   // UNREAD 0x1ce0a93e4: initial value (init reads metadata at 0x1e790c368/0x1e790c370)
+        // UNREAD 0x1ce0a93e4
+        @LazyState var cornerStyle: ArtworkCornerStyle                                   // 0x1ce0a93e4
 
         func body(content: Content) -> some View {                                       // 0x1cded78ac -> 0x1cdebce64
             content
