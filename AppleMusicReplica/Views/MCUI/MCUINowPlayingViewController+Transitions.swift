@@ -1,27 +1,37 @@
 #if MCUI_NEEDS_NPVM
 import UIKit
+import Combine
+
+// UNREAD 0x1ce24774c
+final class BackdropHostView: UIView {}
+
+// UNREAD 0x1ce24b1a0
+final class GradientView: UIView {}
+
+// UNREAD 0x1ce24b21c
+final class VideoOverlayView: UIView {}
 
 extension MCUI.NowPlayingViewController {
     // 0x1ce24b0b4
     final class BackdropView: UIView {
         // 0x1cdeea710
         init(_ viewModel: MCUI.NPVM.NowPlayingViewModel) {
-            unreadField0x9b8 = []                                                   // 0x1cdeeac10
-            unreadField0x9d0 = nil                                                  // 0x1cdeeac24
-            unreadField0x9a8 = viewModel                                            // 0x1cdeeac38
-            unreadField0x9d8 = VideoOverlayView()                                   // 0x1cdeeac84
+            subscriptions = []                                                   // 0x1cdeeac10
+            materialBackgroundView = nil                                                  // 0x1cdeeac24
+            self.viewModel = viewModel                                            // 0x1cdeeac38
+            videoOverlayView = VideoOverlayView()                                   // 0x1cdeeac84
             let highContrast = UIView()                                             // 0x1cdeeaca0
             highContrast.backgroundColor = UIColor.systemBackground                 // 0x1cdeeacec
             highContrast.alpha = 0                                                  // 0x1cdeead00
-            unreadField0x9b0 = highContrast                                         // 0x1cdeeacb4
+            highContrastBackground = highContrast                                         // 0x1cdeeacb4
             let debug = UIView()                                                    // 0x1cdeead08
             debug.backgroundColor = UIColor.red                                     // 0x1cdeead40
             debug.isHidden = true                                                   // 0x1cdeead54
-            unreadField0x9c0 = debug                                                // 0x1cdeead18
+            debugOverlay = debug                                                // 0x1cdeead18
             let gradient = GradientView()                                           // 0x1cdeead70
             gradient.alpha = 0                                                      // 0x1cdeead84
             (gradient.layer as! CAGradientLayer).locations = [NSNumber(value: 0.5), NSNumber(value: 1.0)]  // 0x1cdeeae20
-            unreadField0x9c8 = gradient                                             // 0x1cdeead7c
+            gradientView = gradient                                             // 0x1cdeead7c
             super.init(frame: .zero)                                                // 0x1cdeeae3c
             // UNREAD 0x1cdeeae84
             // UNREAD 0x1cdeeaef4
@@ -30,21 +40,24 @@ extension MCUI.NowPlayingViewController {
             // UNREAD 0x1cdeedb34
         }
 
-        // UNREAD 0x1e790e9d0
-        var unreadField0x9d0: UIView?
+        var subscriptions: Set<AnyCancellable>                                     // 0x1ce24b0b4
+        var materialBackgroundView: BackdropHostView?                              // 0x1ce24b0b4
+        var videoOverlayView: VideoOverlayView                                     // 0x1ce24b0b4
+        var debugOverlay: UIView                                                   // 0x1ce24b0b4
+        var highContrastBackground: UIView                                         // 0x1ce24b0b4
+        var gradientView: GradientView                                             // 0x1ce24b0b4
+        weak var viewModel: MCUI.NPVM.NowPlayingViewModel?                         // 0x1ce24b0b4
 
-        // UNREAD 0x1e790e9c8
-        var unreadField0x9c8: UIView
-
-        // UNREAD 0x1e790e9b0
-        var unreadField0x9b0: UIView
+        required init?(coder: NSCoder) {
+            fatalError("UNREAD init(coder:) 0x1ce24b0b4")
+        }
     }
 
     // 0x1ce18b42c
     func unread_1ce18b42c(_ backdrop: BackdropView) {
-        backdrop.unreadField0x9d0?.alpha = 0                             // 0x1ce18b454
-        backdrop.unreadField0x9c8.alpha = 0                              // 0x1ce18b468
-        backdrop.unreadField0x9b0.alpha = 0                              // 0x1ce18b47c
+        backdrop.materialBackgroundView?.alpha = 0                             // 0x1ce18b454
+        backdrop.gradientView.alpha = 0                              // 0x1ce18b468
+        backdrop.highContrastBackground.alpha = 0                              // 0x1ce18b47c
         unread_1ce18b484(backdrop)                                       // 0x1ce18b484
         unread_1cdeeded0(false)                                          // 0x1ce18b4a0
     }

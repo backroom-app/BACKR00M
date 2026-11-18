@@ -849,3 +849,26 @@ Left alone (not in my list, same kind of issue):
 Kept: EnvironmentValues.UNREAD_0x1ce1f9d18 key path used by TrackingHoverState (MCUITapAndWidth.swift line ~29). The TrackingHoverState error at old line ~95 disappeared when the modifier chain was fixed; no edit to TrackingHoverState itself.
 
 Checks: script flagged run = errors only in other files (none listed for MiniPlayerContent). Plain run = exit 1, errors in MCUILayoutBuilder.swift and others, none in my lines.
+
+## D1
+
+D1 notes (wave 15)
+
+1. LazyState2 added to Stubs/SwiftUIPrivate.stub.swift, same shape as LazyState: init(wrappedValue: @autoclosure), get-only wrappedValue (getter from 0x1ce18583c). No setter, no projectedValue. Fixes "unknown attribute 'LazyState2'" at MiniPlayerContent (TransportButton) and MiniBarModifiers.
+
+2. TransportButton pressManager default (MiniPlayerContent ~584): the TransportButton init at 0x1cdedd3dc stores configuration, isPressed, action, then calls 0x1cdece5d8 and 0x1cdedd358 with function pointer 0x1ce0379e4 (LongPressManager init). So the field default is LongPressManager(). Written as "@LazyState2 var pressManager: LongPressManager = LongPressManager()". This removes the "missing argument for parameter 'pressManager'" error at the call site (~683), which uses the three-argument init.
+
+3. "TransportButton does not conform to View" (~580): no separate fix made; it went away with the LazyState2 declaration and the default (flagged typecheck shows no errors in owned lines).
+
+Checks:
+- scripts/mcui-typecheck.sh (no flags): exit 0.
+- With MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM MCUI_APPLE_INTERNAL: one error, in MCUINowPlayingViewModel.swift:341 (self capture in closure, not owned). No errors in owned lines.
+
+Not checked: LazyState2 init mangled symbol name (not needed for typecheck). Not read: the 0x1cdece5d8 and 0x1cdee1ae4 helper calls in the init (they are wrapper plumbing, not ported).
+
+## Lead (end of wave)
+- Blur view (BackdropView 0x1ce24b0b4) parts named from its field record: subscriptions, materialBackgroundView: BackdropHostView?, videoOverlayView: VideoOverlayView, debugOverlay, highContrastBackground, gradientView: GradientView, weak viewModel. BackdropHostView 0x1ce24774c, GradientView 0x1ce24b1a0, VideoOverlayView 0x1ce24b21c declared as UIView subclasses with bodies UNREAD (Apple sets alpha / layer on them).
+- NowPlayingLayoutBuilder lost @resultBuilder until its build methods are read.
+- Trait-change closures typed (UIViewController, UITraitCollection); viewDidLoad root view placeholder typed EmptyView (0x1cdfbfa54 UNREAD).
+- Stubs regenerated with Stubs/gen.sh (LazyState2).
+- Unread markers in Views/MCUI: 874 at chat start (7426871), 942 after wave 15: ported functions add markers for their own callees.
