@@ -1,0 +1,36 @@
+#if MCUI_NEEDS_NPVM
+extension MCUI.CollapsedTabAccessoryViewController {
+    // 0x1cdeb92a8
+    func unread_1cdeb92a8(_ animated: Bool) {
+        preconditionFailure("UNREAD 0x1cdeb92a8")
+    }
+}
+
+extension MCUI.NowPlayingViewController {
+    // 0x1cdee1050
+    func install_1cdee1050(animated: Bool) {
+        let phase = nowPlayingController.viewModel.lifecycle.transitionPhase
+        if phase == .expanded || phase == .collapsed {
+            deferredMiniPlayerChange = nil
+            collapsedVC!.unread_1cdebd9dc(animated)
+        } else {
+            // 0x1cdee1218
+            deferredMiniPlayerChange = MCUI.DeferredMiniPlayerChange<Controller>(kind: .installation, animated: animated)
+        }
+    }
+
+    // 0x1cdee0d48
+    func uninstall_1cdee0d48(animated: Bool) {
+        if isMiniPlayerInstalled {
+            let phase = nowPlayingController.viewModel.lifecycle.transitionPhase
+            if phase != .expanded && phase != .collapsed {
+                // 0x1cdee0f38
+                deferredMiniPlayerChange = MCUI.DeferredMiniPlayerChange<Controller>(kind: .uninstallation, animated: animated)
+                return
+            }
+        }
+        deferredMiniPlayerChange = nil
+        collapsedVC!.unread_1cdeb92a8(animated)
+    }
+}
+#endif

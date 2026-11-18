@@ -41,29 +41,6 @@ func unread_1ce1bdf84(_ value: UIView?, on controller: MCUI.ContentViewControlle
 import UIKit
 import os
 
-struct NowPlayingPresentationSnapshot {
-    var f00: Double
-    var f08: Double
-    var tagWord: UInt64
-    var f18: Double
-    var f20: Double
-    var f28: Double
-    var f30: Double
-    var f38: UInt8
-}
-
-extension MCUI.NPVM.WindowProperties {
-    // UNREAD 0x260
-    var unreadSnapshot260: NowPlayingPresentationSnapshot {
-        fatalError("UNREAD 0x260")
-    }
-}
-
-// UNREAD 0x1cdf3f7f4
-func unread_1cdf3f7f4(_ host: UIView, _ windowProperties: MCUI.NPVM.WindowProperties) -> NowPlayingPresentationSnapshot {
-    fatalError("UNREAD 0x1cdf3f7f4")
-}
-
 extension MCUI.NowPlayingViewController {
     func collapseToMiniBar(animated: Bool) {
         unread_1ce18b42c(backdropView!)                                  // 0x1ce1b975c
@@ -135,22 +112,5 @@ extension MCUI.NowPlayingViewController {
         }
     }
 
-    func nowPlayingPresentationState() -> NowPlayingPresentationSnapshot {
-        let model = nowPlayingController.viewModel                       // 0x1ce1ba45c
-        let observed = model.windowProperties                            // 0x1ce1ba464
-        let snapshot = observed.unreadSnapshot260                        // 0x1ce1ba4d0
-        if snapshot.tagWord & 0xff00 != 0x500 {                          // 0x1ce1ba504
-            return snapshot                                              // 0x1ce1ba550
-        }
-        let host: UIView
-        if unread_1ce1b5df8().window == nil {                            // 0x1ce1ba514
-            let view = view!                                             // 0x1ce1ba574
-            host = (view.window as UIView?) ?? view                      // 0x1ce1ba58c
-        } else {
-            host = unreadField0xb90                                      // 0x1ce1ba538
-        }
-        let observedAgain = nowPlayingController.viewModel.windowProperties   // 0x1ce1ba5b8
-        return unread_1cdf3f7f4(host, observedAgain)                     // 0x1ce1ba5d8
-    }
 }
 #endif

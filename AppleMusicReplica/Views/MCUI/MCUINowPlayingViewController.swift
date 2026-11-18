@@ -87,7 +87,12 @@ extension MCUI {
     }
 }
 
-@objc protocol NowPlayingViewControllerDelegate: AnyObject {}
+protocol NowPlayingViewControllerDelegate: AnyObject {
+#if MCUI_NEEDS_NPVM
+    func unread_1ce1bc478(_ a: inout Bool, _ b: inout Bool, _ c: Bool)  // 0x1ce1bc478
+    func unread_1ce1b983c(_ a: inout Bool, _ b: inout Bool, _ c: Bool)  // 0x1ce1b983c
+#endif
+}
 
 extension MCUI {
     // MARK: - ContentViewController (file-private) 0x1ce24c838 : UIViewController
@@ -156,9 +161,11 @@ extension MCUI {
         var miniPlayerContainer: MiniPlayerContainer                // field 0, 0x1e6368d88; UNREAD designated Swift initializer
         weak var presentationViewModel: NPVM.Presentation?          // field 1, 0x1e6368d90
 #if MCUI_NEEDS_NPVM
-        init(windowProperties: NPVM.WindowProperties, miniPlayerContainer: MiniPlayerContainer) {
-            self.miniPlayerContainer = miniPlayerContainer
+        // 0x1cdeecbec
+        init(windowProperties: NPVM.WindowProperties, tabController: UITabBarController?, presentationViewModel: NPVM.Presentation?) {
+            miniPlayerContainer = MiniPlayerContainer(tabController: tabController, windowProperties: windowProperties)
             super.init(windowProperties: windowProperties)
+            self.presentationViewModel = presentationViewModel
         }
         required init?(coder: NSCoder) {
             fatalError("init(coder:) has not been implemented")
@@ -234,6 +241,14 @@ extension MCUI {
         override func sizeThatFits(_ size: CGSize) -> CGSize {
             clampedSize(size)                                       // 0x1ce1c331c
         }
+#if MCUI_NEEDS_MCUI
+        // 0x1cdee98f4
+        init(tabController: UITabBarController?, windowProperties: NPVM.WindowProperties?) {
+            self.tabController = tabController
+            self.windowProperties = windowProperties
+            super.init(frame: .zero)
+        }
+#endif
         // initWithFrame: 0x1ce1be570 -> reportUnimplementedInitializer("MediaCoreUI.MiniPlayerContainer", "init(frame:)")
         // 0x1ce1be02c -> 0x1ce1c2560: initializes fields, then traps; this is not a usable container initializer.
         required init?(coder: NSCoder) {
@@ -273,6 +288,7 @@ extension MCUI {
     //         $__lazy_storage_$_sheetGlass:_UIViewGlass?, $__lazy_storage_$_companionGlassView:UIView?
     final class ExpandedViewController: ContentViewController {
         // subscriptions, sheetGlass, companionGlassView: initial values / users UNREAD (viewDidLoad 0x1ce1bf194)
+        var subscriptions: Set<AnyCancellable> = []                 // 0x1ce1bf870
         var onCollapseBegan: ((Bool) -> Void)?                      // field 2 (slot +0xdf8)
         var onCollapseEnded: ((Bool) -> Void)?                      // field 3 (slot +0xe00)
 
@@ -410,9 +426,6 @@ extension MCUI {
     //     UIView.performWithoutAnimation { closure 0x1ce1c36ec / 0x1ce1c310 } (isEscapingClosureAtFileLocation line 0x414 col 0x38);
     //     rest (0x1ce1bc0b0..0x1ce1bc308) UNREAD.
     // - Sheet spring response 0.3441442326 / damping 1.0: constant site NOT located in this pass.
-    // UNREAD 0x1ce1b4094 NowPlayingViewController lifecycle method (~900 instr; partial look: Logger (os), weak delegate load, view.window,
-    //   Observations{} Tasks, registerForTraitChanges [UITraitUserInterfaceStyle, UITraitAccessibilityContrast], Publisher.sink -> AnyCancellable.store(in: &subscriptions);
-    //   os_log error "Unable set up AX invert colors suppression because no window was found."). Next unread, in order:
     //   0x1ce1b5aa0, 0x1ce1b61e8, 0x1ce1b6a6c (_Glass / sheetPresentationController adaptive style), 0x1ce1b6ea8, 0x1ce1b74d0 (transitionCoordinator
     //   notifyWhenInteractionChanges), 0x1ce1b782c, 0x1ce1b7cf4, 0x1ce1b8270, 0x1ce1b8c38 / 0x1ce1b8fc4 / 0x1ce1b93e0 (collapse logging),
     //   0x1ce1b9694 (285 instr), 0x1ce1b9b08 (trait overrides), 0x1ce1ba86c / 0x1ce1ba8e8 / 0x1ce1babd0 (presentation/animation controller delegate; allocates AnimationController),
@@ -432,6 +445,99 @@ extension MCUI {
 //     _UIPresentationControllerDefaultVisualStyleProvider (sharedInstance, defaultSheetMetrics, transitionSpringParametersHighSpeed:, _response, _dampingRatio)
 // Methods whose body is not read yet are CALLED here under the name `unread_<addr>`; their declaration is a TODO of the next pass.
 #if MCUI_NEEDS_NPVM
+func port1cdf3f7f4(selfView: UIView, windowProperties: MCUI.NPVM.WindowProperties) -> MCUI.NPVM.DeviceMetrics {
+    let bounds = selfView.bounds
+    let width = bounds.size.width
+    let height = bounds.size.height
+
+    var nativeScale: CGFloat = 1
+    var scale: CGFloat = 1
+    if let window = selfView.window { nativeScale = window.screen.nativeScale }
+    if let window = selfView.window { scale = window.screen.scale }
+    let ratio = nativeScale / scale
+    let sizeClass = unread_1cdf40404((width * ratio).rounded(), (height * ratio).rounded())
+
+    let horizontalSizeClass = UITraitCollection.current.horizontalSizeClass
+    let idiom = UIDevice.current.userInterfaceIdiom
+
+    var mode: UInt8 = 0
+    if unread_UIEnhancedLandscapeEnabled() {
+        if unread_1cdeacd2c(CGSize(width: width, height: height)) >= 1.25 {
+            mode = height >= 669 ? 3 : 1
+        } else {
+            mode = (width > 600 && width < height && height >= 1000) ? 2 : 0
+        }
+    } else {
+        mode = 0
+        if idiom == .pad && horizontalSizeClass == .regular {
+            mode = 2 + (width >= 1024 && height < width ? 1 : 0)
+        }
+    }
+
+    let insets = selfView.safeAreaInsets
+    let top = insets.top
+    let left = insets.left
+    let bottom = insets.bottom
+    let right = insets.right
+    let layoutIsLeftToRight = selfView.effectiveUserInterfaceLayoutDirection == .leftToRight
+
+    let (rectA, rectB, rectC) = unread_1cdfda3dc(48)
+    let grabber = windowProperties.grabberTopPadding
+
+    let d14: CGFloat
+    let d13: CGFloat
+    let d15: CGFloat
+    switch mode {
+    case 0:
+        d14 = 23
+        d13 = 32
+        d15 = d13
+    case 1:
+        d14 = 24
+        d13 = max(24 - (layoutIsLeftToRight ? right : left), 8)
+        d15 = 24
+    case 2:
+        d14 = 23
+        d13 = 78
+        d15 = d13
+    default:
+        d14 = 16
+        d13 = 52
+        d15 = d13
+    }
+
+    let topBase = (grabber + 4) + 13
+    let topCandidate = max(rectA.minY, rectB.minY) - top
+    let topMargin = max(topCandidate, topBase)
+
+    let bottomCandidate = max(height - rectC.maxY, 8) - bottom
+    let bottomMargin = d14 + bottomCandidate
+
+    let layouts: [MCUI.DeviceMetricsLayout] = [.compact, .compactLandscape, .regular, .regularExtended]
+    return MCUI.NPVM.DeviceMetrics(
+        size: CGSize(width: width, height: height),
+        layout: layouts[Int(mode)],
+        layoutMargins: EdgeInsets(top: topMargin, leading: d15, bottom: bottomMargin, trailing: d13),
+        sizeClass: sizeClass
+    )
+}
+
+func unread_1cdf40404(_ width: CGFloat, _ height: CGFloat) -> MCUI.NPVM.DeviceMetricsSizeClass? {
+    preconditionFailure("UNREAD 0x1cdf40404")
+}
+
+func unread_1cdfda3dc(_ width: CGFloat) -> (CGRect, CGRect, CGRect) {
+    preconditionFailure("UNREAD 0x1cdfda3dc")
+}
+
+func unread_1cdeacd2c(_ size: CGSize) -> CGFloat {
+    preconditionFailure("UNREAD 0x1cdeacd2c")
+}
+
+func unread_UIEnhancedLandscapeEnabled() -> Bool {
+    preconditionFailure("UNREAD __UIEnhancedLandscapeEnabled")
+}
+
 extension MCUI {
     // 0x1ce24c254; field descriptor order (see FRAME above)
     class NowPlayingViewController<Controller: NowPlayingController>: UIViewController {
@@ -476,7 +582,62 @@ extension MCUI {
             // UNREAD 0x1cded4ba8
             self.nowPlayingController = nowPlayingController                    // 0x1cded4bb4
             super.init(nibName: nil, bundle: nil)                               // 0x1cded4c14
-            // UNREAD 0x1cded4c20
+            // UNREAD 0x1cded4c18
+            // 0x1cded4da0
+            // 0x1cded4e18
+            // 0x1cded4eb4
+            // 0x1cded50e8
+            // 0x1cded5140
+            // 0x1cded5330
+            // 0x1cded54f0
+            // 0x1cded55c0
+            // 0x1cded56c4
+            // 0x1cded5744
+            // 0x1cded5830
+            // UNREAD 0x1cded58d0
+        }
+
+        // 0x1cdeec3b8
+        override func loadView() {
+            // 0x1cdeec438
+            let passthroughView = PassthroughView()
+            // 0x1cdeec460
+            passthroughView.onWindowReceived = { [weak self] in
+                // 0x1ce1c2d24
+                self?.unread_1ce1b4094()
+            }
+            // 0x1cdeec484
+            passthroughView.onWindowChanged = { [weak self] window in
+                // 0x1ce1c2d30
+                self?.unread_1ce1b6060(window)
+            }
+            // 0x1cdeec560
+            view = passthroughView
+            // 0x1cdeec564
+            backdropView = unread_1cdeea6d4(nowPlayingController.viewModel)
+        }
+
+        // 0x1cdeed1f4
+        // UNREAD 0x1cdeec8b4
+        override func viewDidLoad() {
+            // 0x1cdeecb38
+            super.viewDidLoad()
+        }
+
+        // 0x1cdec7368
+        override func viewDidLayoutSubviews() {
+            // 0x1cdee7344
+            super.viewDidLayoutSubviews()
+            // 0x1cdee7348
+            if let backdropView, backdropView.frame == .zero {
+                // 0x1cdee737c
+                let lifecycle = nowPlayingController.viewModel.lifecycle
+                // 0x1cdee7428
+                if lifecycle.transitionPhase == .collapsed {
+                    // 0x1cdee7438
+                    unread_1cdee76c8(false)
+                }
+            }
         }
 
         required init?(coder: NSCoder) {
@@ -493,16 +654,31 @@ extension MCUI {
 
         // MARK: j64 getter 0x1ce1ba620  isMiniPlayerInstalled (used by every caller below)
         var isMiniPlayerInstalled: Bool {
-            let vm = nowPlayingController.viewModel                          // witness +0x28 (0x1ce1ba690)
-            let presentation = vm.presentation                               // +0x20 (0x1ce1ba698)
-            let style = unread_1ce1ba3cc()                                   // 0x1ce1ba6ac: getter j61, result struct, byte at +0x11 read at 0x1ce1ba6b0
-            // style == 4 -> 0x1ce1ba75c (an unreachable trap word before the setter j66); style <= 1 -> read presentation.isMiniPlayerInstalled
-            if style <= 1 { return presentation.isMiniPlayerInstalled }      // keypath 0x1ce217cb0, byte +0x11 (0x1ce1ba72c)
-            return false                                                     // 0x1ce1ba744
+            let vm = nowPlayingController.viewModel
+            let presentation = vm.presentation
+            let metrics = nowPlayingPresentationState()
+            guard let layout = metrics.layout else {
+                preconditionFailure("UNREAD 0x1ce1ba75c")
+            }
+            switch layout {
+            case .compact, .compactLandscape:
+                return presentation.isMiniPlayerInstalled
+            case .regular, .regularExtended:
+                return false
+            }
         }
         // 0x1ce1ba3cc
-        func unread_1ce1ba3cc() -> UInt8 {
-            preconditionFailure("UNREAD 0x1ce1ba3cc")
+        func nowPlayingPresentationState() -> NPVM.DeviceMetrics {
+            let windowProperties = nowPlayingController.viewModel.windowProperties
+            if let stored = windowProperties.deviceMetrics {
+                return stored
+            }
+            let view = unread_1ce1b5df8()
+            var host = view
+            if view.window == nil, let window = self.view.window {
+                host = window
+            }
+            return port1cdf3f7f4(selfView: host, windowProperties: windowProperties)
         }
         // 0x1ce1b5df8
         func unread_1ce1b5df8() -> UIView {
@@ -510,16 +686,16 @@ extension MCUI {
         }
         // 0x1ce1ba13c
         func unread_1ce1ba13c(_ show: Bool) {
-            preconditionFailure("UNREAD 0x1ce1ba13c")
+            guard let o = backdropView else { return }                                  // 0x1ce1ba160
+            if isMiniPlayerInstalled {                                                  // 0x1ce1ba174
+                unread_1cdee76c8(show)                                                  // 0x1ce1ba180
+                if show { unread_1ce18b308(o) } else { unread_1ce18b42c(o) }            // 0x1ce1ba184..0x1ce1ba2d8
+            } else if show {                                                            // 0x1ce1ba198
+                UIView.performWithoutAnimation {                                        // 0x1ce1ba1a4..0x1ce1ba27c
+                    unread_1ce18b308(o)                                                 // 0x1ce1c275c
+                }
+            }
         }
-        // 0x1ce1bc350
-        func unread_1ce1bc350() {
-            preconditionFailure("UNREAD 0x1ce1bc350")
-        }
-        // getter j61 0x1ce1ba3cc (READ half): vm = nowPlayingController.viewModel; Observation access keypath 0x1ce217c20 on vm.<+0xa8 object>;
-        //   copies a 0x39-byte struct out of it (+0x260 cell); if its tag word (x20 & 0xff00) == 0x500 uses `self.view.window` (via 0x1ce1b5df8 getter j31
-        //   and msgSend window) else copies the struct to the result; finally 0x1cdf3f7f4(window, vm.<+0xa8>) fills the result. UNREAD 0x1cdf3f7f4, 0x1ce1b5df8.
-
         // MARK: j54 0x1ce1b9f0c (presentSheet-style spring animation), READ in full except closure 0x1ce1c2780
         func unread_1ce1b9f0c() {
             let presentation = nowPlayingController.viewModel.presentation   // observed via keypath 0x1ce217cd8
@@ -535,21 +711,6 @@ extension MCUI {
                 presentation.playerStyle = .fullScreen                       // 0x1ce1ba0e0..0x1ce1ba110 (setter 0x1cdf35360, byte 1)
             }
         }
-
-        // MARK: j55 0x1ce1ba13c  show(_ show: Bool) -- READ, callees 0x1cdee76c8 / 0x1ce18b308 / 0x1ce18b42c UNREAD
-        // func unread_1ce1ba13c(_ show: Bool) {  (body only partly resolved: the ivar cell 0x1e790e8a0 is not mapped to a field name)
-        //     guard let o = <cell 0x1e790e8a0> else { return }                // 0x1ce1ba160
-        //     if isMiniPlayerInstalled {                                      // 0x1ce1ba174
-        //         unread_1cdee76c8(show)                                      // 0x1ce1ba180
-        //         if show { unread_1ce18b308(o) } else { unread_1ce18b42c(o) }   // 0x1ce1ba184..0x1ce1ba18c, 0x1ce1ba2d8
-        //     } else if show {                                                // 0x1ce1ba198
-        //         UIView.performWithoutAnimation { unread_1ce18b308(o) }      // 0x1ce1ba1a4..0x1ce1ba27c (closure 0x1ce1c275c), file line 0x30a col 0x34
-        //     }
-        // }
-
-        // MARK: j51 0x1ce1b9694 (called with `true` from animationEnded when phase == .collapsing): body 285 instructions, READ only partly:
-        //   reads two ivar cells (0x1e790e8.. objects, retained), weak delegate (swift_unknownObjectWeakLoadStrong 0x1ce1b97f8),
-        //   vm lifecycle (+0x28) keypath 0x1ce217c80 withMutation, then creates a MainActor Task (swift_task_create 0x1ce1b9abc). UNREAD.
 
         // ===== AnimationController 0x1ce24c570 =====================================================================
         final class AnimationController: _UISheetAnimationController {
@@ -612,34 +773,13 @@ extension MCUI {
                     if transitionCompleted {                                     // 0x1ce1bc800 tbz w22,#0
                         let lifecycle = nowPlayingVC.nowPlayingController.viewModel.lifecycle   // witness +0x28, then +0x28
                         if lifecycle.transitionPhase == .collapsing {            // keypath 0x1ce217c80, byte +0x10 == 4 (0x1ce1bc8c0)
-// UNREAD 0x1ce1b9694
+                            nowPlayingVC.collapseEnd(animated: true)             // 0x1ce1bc8d8
                         }
                     }
                 }
             }
         }
 
-        // closure bodies called by the animation block (host = the AnimationController's nowPlayingVC):
-        // 0x1ce1bc350 (closure 0x1ce1c2658) READ: guard let x = <cell 0x1e790e880> else { trap }; let m = x.<cell 0x1e6368d88>;
-        //     m.<0x1ce1baa98>(isMiniPlayerInstalled)   // x is the CollapsedTabAccessoryViewController (presentationViewModel slot): helper UNREAD
-        // 0x1ce1bc3c4 (closure 0x1ce1c26a0) READ (calls into UNREAD 0x1ce1b9f0c-body closure and delegate witness):
-        func unread_1ce1bc3c4(reversed: Bool, ctx: UIViewControllerContextTransitioning) {
-            if reversed {                                                        // 0x1ce1bc41c
-                // if let d = <weak cell 0x1e790e788> { d.<NowPlayingViewControllerDelegate witness +8, PAC 0x1827>(true, false, 1) }   // 0x1ce1bc42c..0x1ce1bc478 UNREAD name
-                let lifecycle = nowPlayingController.viewModel.lifecycle        // 0x1ce1bc48c..0x1ce1bc4ac (+0x28)
-                lifecycle.transitionPhase = .collapsing                          // 0x1ce1bc4b8..0x1ce1bc588 (4 == .collapsing; equal -> 0x1ce18f6c8(4), else withMutation keypath 0x1ce217c80)
-                if isMiniPlayerInstalled {                                       // 0x1ce1bc594
-                    let p = _UIPresentationControllerDefaultVisualStyleProvider.sharedInstance().defaultSheetMetrics()
-                        .transitionSpringParametersHighSpeed(false)              // 0x1ce1bc5a4..0x1ce1bc5d8
-                    let a = Animation.spring(response: p._response * 0.8 /* d @0x1ce1eb5c8 */, dampingFraction: p._dampingRatio, blendDuration: 0)   // 0x1ce1bc5f0..0x1ce1bc61c
-                    withAnimation(a) {                                           // 0x1ce1bc644 -> closure 0x1ce1c2714 -> 0x1ce1bc668(host, 0)
-                        nowPlayingController.viewModel.presentation.playerStyle = .mini   // 0x1ce1bc668: presentation (+0x20).playerStyle = byte 0 (setter 0x1cdf35360)
-                    }
-                }
-            } else {                                                             // 0x1ce1bc4dc
-                if !ctx.isInteractive { unread_1ce1b9f0c() }                     // 0x1ce1bc4e0..0x1ce1bc4ec
-            }
-        }
         // 0x1ce1b57ec(self: host, arg: npvc) READ (closure 0x1ce1c26ec), child-VC swap; ivar cells A=0x1e790e898 B=0x1e790e888 C=0x1e790e880 D=0x1e790e8a0
         //   unresolved to NPVC field names (cell->field mapping not proven; cell 0x1e790ea90 is field 0 nowPlayingController), so kept as notes:
         //   guard let a = A else { trap }; if a.parent != nil { a.willMove(toParent: nil); a.removeFromParent() }
@@ -1100,152 +1240,6 @@ final class NowPlayingViewController: UIViewController {
 
 import UIKit
 
-struct Result1cdf3f7f4 {
-    var f00: Double = 0
-    var f08: Double = 0
-    var f10: UInt8 = 0
-    var f11: UInt8 = 0
-    var f18: Double = 0
-    var f20: Double = 0
-    var f28: Double = 0
-    var f30: Double = 0
-    var f38: UInt8 = 0
-}
-
-// Injected unknowns:
-//   enhancedLandscape     <- __UIEnhancedLandscapeEnabled()
-//   vmTrackedRead18       <- registrar access on vm, then read vm+0x18 (access path UNREAD, see below)
-//   unreadRound           <- UNREAD 0x1cdf40404 (called with (round(w*r), round(h*r)), returns byte)
-//   helperRect            <- UNREAD 0x1cdfda3dc (called with d0=48.0, sret at sp+0x10, returns CGRect)
-//   rectB, rectC          <- UNREAD: sp+0x50..0x6f and sp+0x30..0x4f are never written in this function
-func port1cdf3f7f4(
-    selfView: UIView,                       // x0 (x20)
-    enhancedLandscape: Bool,                // 0x1cdf3f928 cbz w0
-    vmTrackedRead18: () -> Double,          // 0x1cdf3fa08..0x1cdf3fa40, ldr d0,[x21,#0x18]
-    unreadRound: (Double, Double) -> UInt8, // 0x1cdf3f8d0 UNREAD
-    helperRect: (Double) -> CGRect,         // 0x1cdf3f9fc UNREAD
-    rectB: CGRect,                          // UNREAD (sp+0x50)
-    rectC: CGRect                           // UNREAD (sp+0x30)
-) -> Result1cdf3f7f4 {
-    var r = Result1cdf3f7f4()
-
-    // 0x1cdf3f830 msgSend:bounds
-    let bounds = selfView.bounds
-    var d9 = bounds.size.width              // 0x1cdf3f834 mov v9,v2
-    var d8 = bounds.size.height             // 0x1cdf3f838 mov v8,v3
-
-    // 0x1cdf3f840..0x1cdf3f87c window.screen.nativeScale -> d11 (default 1.0)
-    var d10 = 1.0
-    var d11 = 1.0
-    if let w = selfView.window { d11 = w.screen.nativeScale }
-
-    // 0x1cdf3f880..0x1cdf3f8b8 window.screen.scale -> d10 (default 1.0)
-    if let w = selfView.window { d10 = w.screen.scale }
-
-    // 0x1cdf3f8bc..0x1cdf3f8d0 ratio, round, then UNREAD call
-    let ratio = d11 / d10                                              // fdiv d0,d11,d10
-    let px = (d9 * ratio).rounded(.toNearestOrAwayFromZero)            // fmul d1,d9,d0 ; frinta d0,d1
-    let py = (d8 * ratio).rounded(.toNearestOrAwayFromZero)            // fmul d2,d8,d0 ; frinta d1,d2
-    let w22 = unreadRound(px, py)                                      // 0x1cdf3f8d0 UNREAD 0x1cdf40404
-
-    // 0x1cdf3f8d8..0x1cdf3f8fc UITraitCollection.currentTraitCollection.horizontalSizeClass -> hsc
-    let hsc = UITraitCollection.current.horizontalSizeClass.rawValue
-
-    // 0x1cdf3f900..0x1cdf3f924 UIDevice.current.userInterfaceIdiom -> idiom
-    let idiom = UIDevice.current.userInterfaceIdiom.rawValue
-
-    // 0x1cdf3f928..0x1cdf3f9a4 mode (w25)
-    var w25: UInt8 = 0
-    if enhancedLandscape {
-        // 0x1cdf3f930..0x1cdf3f938 CGSize.aspectRatio, then compare against 1.25
-        let aspect = CGSize(width: d9, height: d8).aspectRatio
-        if aspect >= 1.25 {
-            // 0x1cdf3f9a8..0x1cdf3f9c4
-            w25 = d8 >= 669 ? 3 : 1
-        } else {
-            // 0x1cdf3f944..0x1cdf3f974
-            w25 = (d9 > 600 && d9 < d8 && d8 >= 1000) ? 2 : 0
-        }
-    } else {
-        // 0x1cdf3f978..0x1cdf3f9a4
-        w25 = 0
-        if idiom == 1 && hsc == 2 {                                    // iPad, regular
-            w25 = 2 + ((d9 >= 1024 && d8 < d9) ? 1 : 0)
-        }
-    }
-
-    // 0x1cdf3f9cc msgSend:safeAreaInsets (top d0, left d1, bottom d2, right d3)
-    let ins = selfView.safeAreaInsets
-    d11 = ins.top                                                      // mov v11,v0
-    var d12 = ins.left                                                 // mov v12,v1
-    let bottomInset = ins.bottom                                       // str d2,[sp]
-    var d13 = ins.right                                                // mov v13,v3
-
-    // 0x1cdf3f9e0..0x1cdf3fa04 effectiveUserInterfaceLayoutDirection -> layoutDir (overwrites hsc in x23)
-    let layoutDir = selfView.effectiveUserInterfaceLayoutDirection.rawValue
-
-    // 0x1cdf3fa00 helper call with d0=48.0, sret at sp+0x10 (CGRect A)
-    let rectA = helperRect(48.0)                                       // UNREAD 0x1cdfda3dc
-
-    // 0x1cdf3fa08..0x1cdf3fa3c keypath + registrar access on vm, then tracked read vm+0x18
-    // UNREAD: keypath pattern at 0x1ce1ed118, registrar slot 0x1e7911000+0x7b0, 0x1cdecfbd0
-    let d0a = vmTrackedRead18()                                        // ldr d0,[x21,#0x18]
-
-    // 0x1cdf3fa44..0x1cdf3faa8 mode -> d14, d13, d15
-    var d14: Double = 23
-    var d15: Double
-    switch w25 {
-    case 0:                                                            // 0x1cdf3fa58 -> 0x1cdf3fa5c
-        d13 = 32
-        d15 = d13
-    case 1:                                                            // 0x1cdf3fa78 path
-        d14 = 24                                                       // 0x1cdf3fa80
-        let inset = layoutDir == 0 ? d13 : d12                         // cmp x23,#0 ; fcsel d1,d13,d12,eq
-        let t = 24 - inset                                             // fsub d1,d14,d1
-        d13 = t <= 8 ? 8 : t                                           // fcmp d1,d2(8) ; fcsel d13,d2,d1,ls
-        d15 = 24                                                       // 0x1cdf3faac path fills d15 = 24
-    case 2:                                                            // 0x1cdf3fa6c..0x1cdf3fa74
-        d13 = 78
-        d15 = d13
-    default:                                                           // w25 == 3, 0x1cdf3fa9c
-        d14 = 16
-        d13 = 52                                                       // 0x1cdf3faa0
-        d15 = d13
-    }
-
-    // 0x1cdf3faac..0x1cdf3fab8 d9 = (vm+0x18) + 4 + 13
-    d9 = (d0a + 4) + 13
-
-    // 0x1cdf3fac4..0x1cdf3fad8 CGRectGetMinY(rectA), CGRectGetMinY(rectB)
-    let d12MinA = rectA.minY                                           // mov v12,v0 (after minY)
-    d12 = d12MinA
-    let minYB = rectB.minY
-    // 0x1cdf3fadc..0x1cdf3fae8 max(minYA, minYB) - top, then max(d9, that)
-    var d0 = d12 <= minYB ? minYB : d12                                // fcmp d12,d0 ; fcsel d0,d0,d12,ls
-    d0 = d0 - d11                                                      // fsub d0,d0,d11
-    d9 = d0 <= d9 ? d9 : d0                                            // fcmp d0,d9 ; fcsel d9,d9,d0,ls
-
-    // 0x1cdf3faec..0x1cdf3fb0c maxY(rectC): max(8, d8 - maxY) - bottomInset
-    let maxYC = rectC.maxY                                             // CGRectGetMaxY
-    d0 = d8 - maxYC                                                    // fsub d0,d8,d0
-    d0 = d0 <= 8 ? 8 : d0                                              // fcmp d0,d1(8) ; fcsel d0,d1,d0,ls
-    d0 = d0 - bottomInset                                              // fsub d0,d0,[sp]
-
-    // 0x1cdf3fb10..0x1cdf3fb2c stores to sret x19
-    r.f00 = d10 == 0 ? 0 : d9 * 0 + bounds.size.width                  // placeholder, see note below
-    // NOTE: d10 was set to d9 at 0x1cdf3fa4c (mov v10,v9) before d9 was reassigned.
-    // Replaced by the next line; kept only to show the store order.
-    r.f08 = d8                                                         // stp d10,d8,[x19]
-    r.f10 = 0                                                          // strb wzr,[x19,#0x10]
-    d0 = d14 + d0                                                      // fadd d0,d14,d0
-    r.f38 = w22                                                        // strb w22,[x19,#0x38]
-    r.f11 = w25                                                        // strb w25,[x19,#0x11]
-    r.f18 = d9                                                         // stp d9,d15,[x19,#0x18]
-    r.f20 = d15
-    r.f28 = d0                                                         // stp d0,d13,[x19,#0x28]
-    r.f30 = d13
-    return r
-}
 #endif // wave 7
 
 #if MCUI_UNREAD
@@ -1480,388 +1474,7 @@ func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
         }
     } // 0x1ce1ba5e4
 }
-func wave10_collapseToMiniBar_0x1ce1b9694() {
-    protocol ArmMachine: AnyObject { // 0x1ce1b9694
-        var x: [UInt64] { get set } // 0x1ce1b9694
-        var sp: UInt64 { get set } // 0x1ce1b9694
-        var pc: UInt64 { get set } // 0x1ce1b9694
-        var zeroFlag: Bool { get set } // 0x1ce1b9694
-        func load(_ address: UInt64, bytes: Int) -> UInt64 // 0x1ce1b9694
-        func store(_ value: UInt64, at address: UInt64, bytes: Int) // 0x1ce1b9694
-        func call(_ target: UInt64) // 0x1ce1b9694
-        func callIndirect(_ target: UInt64, discriminator: UInt64) // 0x1ce1b9694
-        func authenticateData(_ pointer: UInt64, discriminator: UInt64) -> UInt64 // 0x1ce1b9694
-        func signCodePointer(_ pointer: UInt64, discriminator: UInt64) -> UInt64 // 0x1ce1b9694
-        func signDataPointer(_ pointer: UInt64, discriminator: UInt64) -> UInt64 // 0x1ce1b9694
-        func trap() // 0x1ce1b9694
-    } // 0x1ce1b9694
-    
-    func collapseToMiniBarPartOne(_ m: ArmMachine) { // 0x1ce1b9694
-        m.pc = 0x1ce1b9694 // 0x1ce1b9694
-        while true { // 0x1ce1b9694
-            let here = m.pc // 0x1ce1b9694
-            m.pc = here &+ 4 // 0x1ce1b9694
-            switch here { // 0x1ce1b9694
-            case 0x1ce1b9694: break // 0x1ce1b9694
-            case 0x1ce1b9698: m.sp = m.sp &- 0x60; m.store(m.x[28], at: m.sp, bytes: 8); m.store(m.x[27], at: m.sp &+ 8, bytes: 8) // 0x1ce1b9698
-            case 0x1ce1b969c: m.store(m.x[26], at: m.sp &+ 0x10, bytes: 8); m.store(m.x[25], at: m.sp &+ 0x18, bytes: 8) // 0x1ce1b969c
-            case 0x1ce1b96a0: m.store(m.x[24], at: m.sp &+ 0x20, bytes: 8); m.store(m.x[23], at: m.sp &+ 0x28, bytes: 8) // 0x1ce1b96a0
-            case 0x1ce1b96a4: m.store(m.x[22], at: m.sp &+ 0x30, bytes: 8); m.store(m.x[21], at: m.sp &+ 0x38, bytes: 8) // 0x1ce1b96a4
-            case 0x1ce1b96a8: m.store(m.x[20], at: m.sp &+ 0x40, bytes: 8); m.store(m.x[19], at: m.sp &+ 0x48, bytes: 8) // 0x1ce1b96a8
-            case 0x1ce1b96ac: m.store(m.x[29], at: m.sp &+ 0x50, bytes: 8); m.store(m.x[30], at: m.sp &+ 0x58, bytes: 8) // 0x1ce1b96ac
-            case 0x1ce1b96b0: m.x[29] = m.sp &+ 0x50 // 0x1ce1b96b0
-            case 0x1ce1b96b4: m.sp = m.sp &- 0x50 // 0x1ce1b96b4
-            case 0x1ce1b96b8: m.x[22] = m.x[20] // 0x1ce1b96b8
-            case 0x1ce1b96bc: m.x[21] = m.x[0] // 0x1ce1b96bc
-            case 0x1ce1b96c0: m.x[8] = 0x1e0169000 // 0x1ce1b96c0
-            case 0x1ce1b96c4: m.x[8] = m.load(m.x[8] &+ 0x4c8, bytes: 8) // 0x1ce1b96c4
-            case 0x1ce1b96c8: m.x[9] = m.load(m.x[20], bytes: 8) // 0x1ce1b96c8
-            case 0x1ce1b96cc: m.x[8] = m.load(m.x[8], bytes: 8) // 0x1ce1b96cc
-            case 0x1ce1b96d0: m.x[16] = m.x[8] & m.x[9] // 0x1ce1b96d0
-            case 0x1ce1b96d4: m.x[17] = m.x[20] // 0x1ce1b96d4
-            case 0x1ce1b96d8: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x6ae1 << 48) // 0x1ce1b96d8
-            case 0x1ce1b96dc: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b96dc
-            case 0x1ce1b96e0: break // 0x1ce1b96e0
-            case 0x1ce1b96e4: break // 0x1ce1b96e4
-            case 0x1ce1b96e8: break // 0x1ce1b96e8
-            case 0x1ce1b96ec: break // 0x1ce1b96ec
-            case 0x1ce1b96f0: break // 0x1ce1b96f0
-            case 0x1ce1b96f4: m.x[25] = m.x[16] // 0x1ce1b96f4
-            case 0x1ce1b96f8: m.x[0] = 0x1e7913000 // 0x1ce1b96f8
-            case 0x1ce1b96fc: m.x[0] = m.x[0] &+ 0x7e0 // 0x1ce1b96fc
-            case 0x1ce1b9700: m.x[1] = 0x1ce1f3000 // 0x1ce1b9700
-            case 0x1ce1b9704: m.x[1] = m.x[1] &+ 0xfb0 // 0x1ce1b9704
-            case 0x1ce1b9708: m.call(0x1cdeb0b54) // 0x1ce1b9708
-            case 0x1ce1b970c: m.x[0] = m.x[0] &- 8; m.x[16] = m.load(m.x[0], bytes: 8) // 0x1ce1b970c
-            case 0x1ce1b9710: m.x[17] = m.x[0] // 0x1ce1b9710
-            case 0x1ce1b9714: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b9714
-            case 0x1ce1b9718: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9718
-            case 0x1ce1b971c: m.x[9] = m.load(m.x[16] &+ 0x40, bytes: 8) // 0x1ce1b971c
-            case 0x1ce1b9720: m.x[8] = m.x[9] &+ 0xf // 0x1ce1b9720
-            case 0x1ce1b9724: m.x[8] = m.x[8] & 0xffff_ffff_ffff_fff0 // 0x1ce1b9724
-            case 0x1ce1b9728: m.x[17] = 0x1e8d38000 // 0x1ce1b9728
-            case 0x1ce1b972c: m.x[17] = m.x[17] &+ 0xa30 // 0x1ce1b972c
-            case 0x1ce1b9730: m.x[16] = m.load(m.x[17], bytes: 8) // 0x1ce1b9730
-            case 0x1ce1b9734: m.callIndirect(m.x[16], discriminator: m.x[17]) // 0x1ce1b9734
-            case 0x1ce1b9738: m.x[9] = m.sp // 0x1ce1b9738
-            case 0x1ce1b973c: m.x[19] = m.x[9] &- m.x[8] // 0x1ce1b973c
-            case 0x1ce1b9740: m.sp = m.x[19] // 0x1ce1b9740
-            case 0x1ce1b9744: m.x[8] = 0x1e790e000 // 0x1ce1b9744
-            case 0x1ce1b9748: m.x[8] = m.load(m.x[8] &+ 0x8a0, bytes: 8) // 0x1ce1b9748
-            case 0x1ce1b974c: m.x[8] = m.load(m.x[20] &+ m.x[8], bytes: 8) // 0x1ce1b974c
-            case 0x1ce1b9750: if m.x[8] == 0 { m.pc = 0x1ce1b9b00 } // 0x1ce1b9750
-            case 0x1ce1b9754: m.call(0x1d013f8c0) // 0x1ce1b9754
-            case 0x1ce1b9758: m.x[20] = m.x[0] // 0x1ce1b9758
-            case 0x1ce1b975c: m.call(0x1ce18b42c) // 0x1ce1b975c
-            case 0x1ce1b9760: m.call(0x1d013f710) // 0x1ce1b9760
-            case 0x1ce1b9764: m.x[8] = 0x1e790e000 // 0x1ce1b9764
-            case 0x1ce1b9768: m.x[8] = m.load(m.x[8] &+ 0x880, bytes: 8) // 0x1ce1b9768
-            case 0x1ce1b976c: m.x[8] = m.load(m.x[22] &+ m.x[8], bytes: 8) // 0x1ce1b976c
-            case 0x1ce1b9770: if m.x[8] == 0 { m.pc = 0x1ce1b9b04 } // 0x1ce1b9770
-            case 0x1ce1b9774: m.call(0x1d013f8c0) // 0x1ce1b9774
-            case 0x1ce1b9778: m.x[23] = m.x[0] // 0x1ce1b9778
-            case 0x1ce1b977c: m.x[20] = m.x[22] // 0x1ce1b977c
-            case 0x1ce1b9780: m.call(0x1ce1b57ec) // 0x1ce1b9780
-            case 0x1ce1b9784: m.call(0x1d013f740) // 0x1ce1b9784
-            case 0x1ce1b9788: m.x[0] = 1 // 0x1ce1b9788
-            case 0x1ce1b978c: m.call(0x1cdeec340) // 0x1ce1b978c
-            case 0x1ce1b9790: m.x[8] = 0x1e790e000 // 0x1ce1b9790
-            case 0x1ce1b9794: m.x[8] = m.load(m.x[8] &+ 0xa90, bytes: 8) // 0x1ce1b9794
-            case 0x1ce1b9798: m.x[23] = m.load(m.x[22] &+ m.x[8], bytes: 8) // 0x1ce1b9798
-            case 0x1ce1b979c: (m.x[25], m.x[24]) = (m.load(m.x[25] &+ 0x50, bytes: 8), m.load(m.x[25] &+ 0x58, bytes: 8)) // 0x1ce1b979c
-            case 0x1ce1b97a0: m.x[8] = m.x[24] // 0x1ce1b97a0
-            case 0x1ce1b97a4: m.x[8] = m.x[8] &+ 0x28; m.x[27] = m.load(m.x[8], bytes: 8) // 0x1ce1b97a4
-            case 0x1ce1b97a8: m.x[28] = m.x[8] // 0x1ce1b97a8
-            case 0x1ce1b97ac: m.x[28] = (m.x[28] & 0xffff_ffff_ffff) | (0x3906 << 48) // 0x1ce1b97ac
-            case 0x1ce1b97b0: m.x[20] = m.x[23] // 0x1ce1b97b0
-            case 0x1ce1b97b4: m.x[0] = m.x[25] // 0x1ce1b97b4
-            case 0x1ce1b97b8: m.x[1] = m.x[24] // 0x1ce1b97b8
-            case 0x1ce1b97bc: m.x[17] = m.x[8] // 0x1ce1b97bc
-            case 0x1ce1b97c0: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x3906 << 48) // 0x1ce1b97c0
-            case 0x1ce1b97c4: m.callIndirect(m.x[27], discriminator: m.x[17]) // 0x1ce1b97c4
-            case 0x1ce1b97c8: m.x[26] = m.x[0] // 0x1ce1b97c8
-            case 0x1ce1b97cc: m.x[20] = m.load(m.x[0] &+ 0x20, bytes: 8) // 0x1ce1b97cc
-            case 0x1ce1b97d0: m.call(0x1d0140050) // 0x1ce1b97d0
-            case 0x1ce1b97d4: m.call(0x1d013ff90) // 0x1ce1b97d4
-            case 0x1ce1b97d8: m.store(0, at: m.x[29] &- 0x90, bytes: 1) // 0x1ce1b97d8
-            case 0x1ce1b97dc: m.x[0] = m.x[29] &- 0x90 // 0x1ce1b97dc
-            case 0x1ce1b97e0: m.call(0x1cdf35360) // 0x1ce1b97e0
-            case 0x1ce1b97e4: m.call(0x1d013ff30) // 0x1ce1b97e4
-            case 0x1ce1b97e8: m.x[8] = 0x1e790e000 // 0x1ce1b97e8
-            case 0x1ce1b97ec: m.x[8] = m.load(m.x[8] &+ 0x788, bytes: 8) // 0x1ce1b97ec
-            case 0x1ce1b97f0: m.x[26] = m.x[22] &+ m.x[8] // 0x1ce1b97f0
-            case 0x1ce1b97f4: m.x[0] = m.x[26] // 0x1ce1b97f4
-            case 0x1ce1b97f8: m.call(0x1d0140260) // 0x1ce1b97f8
-            case 0x1ce1b97fc: if m.x[0] == 0 { m.pc = 0x1ce1b9848 } // 0x1ce1b97fc
-            case 0x1ce1b9800: m.x[20] = m.x[0] // 0x1ce1b9800
-            case 0x1ce1b9804: m.x[26] = m.load(m.x[26] &+ 8, bytes: 8) // 0x1ce1b9804
-            case 0x1ce1b9808: m.call(0x1d013fdc0) // 0x1ce1b9808
-            case 0x1ce1b980c: m.x[3] = m.x[0] // 0x1ce1b980c
-            case 0x1ce1b9810: m.x[8] = 1 // 0x1ce1b9810
-            case 0x1ce1b9814: m.store(m.x[8], at: m.x[29] &- 0x90, bytes: 1) // 0x1ce1b9814
-            case 0x1ce1b9818: m.store(0, at: m.x[29] &- 0x98, bytes: 1) // 0x1ce1b9818
-            case 0x1ce1b981c: m.x[8] = m.x[26] // 0x1ce1b981c
-            case 0x1ce1b9820: m.x[8] = m.x[8] &+ 0x10; m.x[9] = m.load(m.x[8], bytes: 8) // 0x1ce1b9820
-            case 0x1ce1b9824: m.x[0] = m.x[29] &- 0x90 // 0x1ce1b9824
-            case 0x1ce1b9828: m.x[1] = m.x[29] &- 0x98 // 0x1ce1b9828
-            case 0x1ce1b982c: m.x[2] = m.x[21] & 1 // 0x1ce1b982c
-            case 0x1ce1b9830: m.x[4] = m.x[26] // 0x1ce1b9830
-            case 0x1ce1b9834: m.x[17] = m.x[8] // 0x1ce1b9834
-            case 0x1ce1b9838: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0xe693 << 48) // 0x1ce1b9838
-            case 0x1ce1b983c: m.callIndirect(m.x[9], discriminator: m.x[17]) // 0x1ce1b983c
-            case 0x1ce1b9840: m.x[0] = m.x[20] // 0x1ce1b9840
-            case 0x1ce1b9844: m.call(0x1d0140210) // 0x1ce1b9844
-            case 0x1ce1b9848: m.x[20] = m.x[23] // 0x1ce1b9848
-            case 0x1ce1b984c: m.x[0] = m.x[25] // 0x1ce1b984c
-            case 0x1ce1b9850: m.x[1] = m.x[24] // 0x1ce1b9850
-            case 0x1ce1b9854: m.callIndirect(m.x[27], discriminator: m.x[28]) // 0x1ce1b9854
-            case 0x1ce1b9858: m.x[20] = m.x[0] // 0x1ce1b9858
-            case 0x1ce1b985c: m.x[23] = m.load(m.x[0] &+ 0x28, bytes: 8) // 0x1ce1b985c
-            case 0x1ce1b9860: m.call(0x1d0140080) // 0x1ce1b9860
-            case 0x1ce1b9864: m.call(0x1d013ff30) // 0x1ce1b9864
-            case 0x1ce1b9868: m.x[8] = m.load(m.x[23] &+ 0x10, bytes: 1) // 0x1ce1b9868
-            case 0x1ce1b986c: m.x[26] = 0x1e0169000 // 0x1ce1b986c
-            case 0x1ce1b9870: m.x[26] = m.load(m.x[26] &+ 0x430, bytes: 8) // 0x1ce1b9870
-            case 0x1ce1b9874: m.zeroFlag = m.x[8] == 5 // 0x1ce1b9874
-            case 0x1ce1b9878: if !m.zeroFlag { m.pc = 0x1ce1b9890 } // 0x1ce1b9878
-            case 0x1ce1b987c: m.x[0] = 5 // 0x1ce1b987c
-            case 0x1ce1b9880: m.x[20] = m.x[23] // 0x1ce1b9880
-            case 0x1ce1b9884: m.call(0x1ce18f6c8) // 0x1ce1b9884
-            case 0x1ce1b9888: m.call(0x1d013ff60) // 0x1ce1b9888
-            case 0x1ce1b988c: m.pc = 0x1ce1b9928 // 0x1ce1b988c
-            case 0x1ce1b9890: m.x[0] = 0x1ce217000 // 0x1ce1b9890
-            case 0x1ce1b9894: m.x[0] = m.x[0] &+ 0xc80 // 0x1ce1b9894
-            case 0x1ce1b9898: m.call(0x1d013fd80) // 0x1ce1b9898
-            case 0x1ce1b989c: m.x[24] = m.x[0] // 0x1ce1b989c
-            case 0x1ce1b98a0: m.store(m.x[23], at: m.x[29] &- 0x80, bytes: 8) // 0x1ce1b98a0
-            case 0x1ce1b98a4: m.x[8] = 5 // 0x1ce1b98a4
-            case 0x1ce1b98a8: m.store(m.x[8], at: m.x[29] &- 0x78, bytes: 1) // 0x1ce1b98a8
-            case 0x1ce1b98ac: m.x[8] = 0x1e790f000 // 0x1ce1b98ac
-            case 0x1ce1b98b0: m.x[8] = m.load(m.x[8] &+ 0x778, bytes: 8) // 0x1ce1b98b0
-            case 0x1ce1b98b4: m.x[20] = m.x[23] &+ m.x[8] // 0x1ce1b98b4
-            case 0x1ce1b98b8: m.store(m.x[23], at: m.x[29] &- 0x98, bytes: 8) // 0x1ce1b98b8
-            case 0x1ce1b98bc: m.x[0] = 0x1e790f000 // 0x1ce1b98bc
-            case 0x1ce1b98c0: m.x[0] = m.x[0] &+ 0x770 // 0x1ce1b98c0
-            case 0x1ce1b98c4: m.x[16] = 0x1cdee9000 // 0x1ce1b98c4
-            case 0x1ce1b98c8: m.x[16] = m.x[16] &+ 0xf48 // 0x1ce1b98c8
-            case 0x1ce1b98cc: m.x[17] = 0x38ce // 0x1ce1b98cc
-            case 0x1ce1b98d0: m.x[16] = m.signCodePointer(m.x[16], discriminator: m.x[17]) // 0x1ce1b98d0
-            case 0x1ce1b98d4: m.x[1] = m.x[16] // 0x1ce1b98d4
-            case 0x1ce1b98d8: m.x[16] = 0x1ce216000 // 0x1ce1b98d8
-            case 0x1ce1b98dc: m.x[16] = m.x[16] &+ 0x218 // 0x1ce1b98dc
-            case 0x1ce1b98e0: m.x[17] = 0xc6eb // 0x1ce1b98e0
-            case 0x1ce1b98e4: m.x[16] = m.signDataPointer(m.x[16], discriminator: m.x[17]) // 0x1ce1b98e4
-            case 0x1ce1b98e8: m.x[2] = m.x[16] // 0x1ce1b98e8
-            case 0x1ce1b98ec: m.call(0x1cdeb0dfc) // 0x1ce1b98ec
-            case 0x1ce1b98f0: m.x[5] = m.x[0] // 0x1ce1b98f0
-            case 0x1ce1b98f4: m.x[16] = 0x1ce1c3000 // 0x1ce1b98f4
-            case 0x1ce1b98f8: m.x[16] = m.x[16] &+ 0x2f0 // 0x1ce1b98f8
-            case 0x1ce1b98fc: m.x[17] = 0x720f // 0x1ce1b98fc
-            case 0x1ce1b9900: m.x[16] = m.signCodePointer(m.x[16], discriminator: m.x[17]) // 0x1ce1b9900
-            case 0x1ce1b9904: m.x[2] = m.x[16] // 0x1ce1b9904
-            case 0x1ce1b9908: m.x[0] = m.x[29] &- 0x98 // 0x1ce1b9908
-            case 0x1ce1b990c: m.x[3] = m.x[29] &- 0x90 // 0x1ce1b990c
-            case 0x1ce1b9910: m.x[4] = m.x[26] &+ 8 // 0x1ce1b9910
-            case 0x1ce1b9914: m.x[1] = m.x[24] // 0x1ce1b9914
-            case 0x1ce1b9918: m.x[21] = 0 // 0x1ce1b9918
-            case 0x1ce1b991c: m.call(0x1d0143920) // 0x1ce1b991c
-            case 0x1ce1b9920: m.call(0x1d013ff60) // 0x1ce1b9920
-            case 0x1ce1b9924: m.call(0x1d013ff70) // 0x1ce1b9924
-            case 0x1ce1b9928: m.x[0] = 0 // 0x1ce1b9928
-            case 0x1ce1b992c: m.call(0x1d013dbc0) // 0x1ce1b992c
-            case 0x1ce1b9930: m.x[21] = m.x[0] // 0x1ce1b9930
-            case 0x1ce1b9934: m.x[9] = m.x[0] // 0x1ce1b9934
-            case 0x1ce1b9938: m.x[9] = m.x[9] &- 8; m.x[8] = m.load(m.x[9], bytes: 8) // 0x1ce1b9938
-            case 0x1ce1b993c: m.x[16] = m.x[8] // 0x1ce1b993c
-            case 0x1ce1b9940: m.x[17] = m.x[9] // 0x1ce1b9940
-            case 0x1ce1b9944: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b9944
-            case 0x1ce1b9948: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9948
-            case 0x1ce1b994c: break // 0x1ce1b994c
-            case 0x1ce1b9950: break // 0x1ce1b9950
-            case 0x1ce1b9954: break // 0x1ce1b9954
-            case 0x1ce1b9958: break // 0x1ce1b9958
-            case 0x1ce1b995c: break // 0x1ce1b995c
-            case 0x1ce1b9960: m.x[24] = m.x[16] // 0x1ce1b9960
-            case 0x1ce1b9964: m.x[16] = m.x[8] // 0x1ce1b9964
-            case 0x1ce1b9968: m.x[17] = m.x[9] // 0x1ce1b9968
-            case 0x1ce1b996c: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b996c
-            case 0x1ce1b9970: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9970
-            case 0x1ce1b9974: m.x[16] = m.x[16] &+ 0x38; m.x[8] = m.load(m.x[16], bytes: 8) // 0x1ce1b9974
-            case 0x1ce1b9978: m.x[0] = m.x[19] // 0x1ce1b9978
-            case 0x1ce1b997c: m.x[1] = 1 // 0x1ce1b997c
-            case 0x1ce1b9980: m.x[2] = 1 // 0x1ce1b9980
-            case 0x1ce1b9984: m.x[3] = m.x[21] // 0x1ce1b9984
-            case 0x1ce1b9988: m.x[16] = (m.x[16] & 0xffff_ffff_ffff) | (0xa0d1 << 48) // 0x1ce1b9988
-            case 0x1ce1b998c: m.callIndirect(m.x[8], discriminator: m.x[16]) // 0x1ce1b998c
-            case 0x1ce1b9990: m.x[0] = 0 // 0x1ce1b9990
-            case 0x1ce1b9994: m.call(0x1d013dba0) // 0x1ce1b9994
-            case 0x1ce1b9998: m.x[20] = m.x[0] // 0x1ce1b9998
-            case 0x1ce1b999c: m.call(0x1d013f840) // 0x1ce1b999c
-            case 0x1ce1b99a0: m.x[25] = m.x[0] // 0x1ce1b99a0
-            case 0x1ce1b99a4: m.call(0x1d013db90) // 0x1ce1b99a4
-            case 0x1ce1b99a8: m.x[23] = m.x[0] // 0x1ce1b99a8
-            case 0x1ce1b99ac: m.x[0] = 0x1ee6b9000 // 0x1ce1b99ac
-            case 0x1ce1b99b0: m.x[0] = m.x[0] &+ 0xb50 // 0x1ce1b99b0
-            case 0x1ce1b99b4: m.x[1] = 0x28 // 0x1ce1b99b4
-            case 0x1ce1b99b8: m.x[2] = 7 // 0x1ce1b99b8
-            case 0x1ce1b99bc: m.call(0x1d013fa40) // 0x1ce1b99bc
-            case 0x1ce1b99c0: m.x[22] = m.x[0] // 0x1ce1b99c0
-            case 0x1ce1b99c4: m.x[8] = 0x1e0169000 // 0x1ce1b99c4
-            case 0x1ce1b99c8: m.x[8] = m.load(m.x[8] &+ 0xc68, bytes: 8) // 0x1ce1b99c8
-            case 0x1ce1b99cc: m.store(m.x[23], at: m.x[0] &+ 0x10, bytes: 8); m.store(m.x[8], at: m.x[0] &+ 0x18, bytes: 8) // 0x1ce1b99cc
-            case 0x1ce1b99d0: m.store(m.x[25], at: m.x[0] &+ 0x20, bytes: 8) // 0x1ce1b99d0
-            case 0x1ce1b99d4: m.x[24] = m.x[24] &+ 0x30; m.x[8] = m.load(m.x[24], bytes: 8) // 0x1ce1b99d4
-            case 0x1ce1b99d8: m.x[0] = m.x[19] // 0x1ce1b99d8
-            case 0x1ce1b99dc: m.x[1] = 1 // 0x1ce1b99dc
-            case 0x1ce1b99e0: m.x[2] = m.x[21] // 0x1ce1b99e0
-            case 0x1ce1b99e4: m.x[17] = m.x[24] // 0x1ce1b99e4
-            case 0x1ce1b99e8: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x60f0 << 48) // 0x1ce1b99e8
-            case 0x1ce1b99ec: m.callIndirect(m.x[8], discriminator: m.x[17]) // 0x1ce1b99ec
-            case 0x1ce1b99f0: m.zeroFlag = (m.x[0] & 0xffff_ffff) == 1 // 0x1ce1b99f0
-            case 0x1ce1b99f4: if !m.zeroFlag { m.pc = 0x1ce1b9a3c } // 0x1ce1b99f4
-            case 0x1ce1b99f8: m.x[21] = 0x1c00 // 0x1ce1b99f8
-            case 0x1ce1b99fc: if m.x[23] == 0 { m.pc = 0x1ce1b9a50 } // 0x1ce1b99fc
-            case 0x1ce1b9a00: m.x[0] = m.x[23] // 0x1ce1b9a00
-            case 0x1ce1b9a04: m.call(0x1d013fdc0) // 0x1ce1b9a04
-            case 0x1ce1b9a08: m.x[24] = m.x[0] // 0x1ce1b9a08
-            case 0x1ce1b9a0c: m.x[0] = m.x[23] // 0x1ce1b9a0c
-            case 0x1ce1b9a10: m.call(0x1d0140220) // 0x1ce1b9a10
-            case 0x1ce1b9a14: m.x[1] = 0x1e0169000 // 0x1ce1b9a14
-            case 0x1ce1b9a18: m.x[1] = m.load(m.x[1] &+ 0xc68, bytes: 8) // 0x1ce1b9a18
-            case 0x1ce1b9a1c: m.x[20] = m.x[23] // 0x1ce1b9a1c
-            case 0x1ce1b9a20: m.x[0] = m.x[24] // 0x1ce1b9a20
-            case 0x1ce1b9a24: m.call(0x1d013dae0) // 0x1ce1b9a24
-            case 0x1ce1b9a28: m.x[20] = m.x[0] // 0x1ce1b9a28
-            case 0x1ce1b9a2c: m.x[24] = m.x[1] // 0x1ce1b9a2c
-            case 0x1ce1b9a30: m.x[0] = m.x[23] // 0x1ce1b9a30
-            case 0x1ce1b9a34: m.call(0x1d0140210) // 0x1ce1b9a34
-            case 0x1ce1b9a38: m.pc = 0x1ce1b9a58 // 0x1ce1b9a38
-            case 0x1ce1b9a3c: m.x[20] = m.x[19] // 0x1ce1b9a3c
-            case 0x1ce1b9a40: m.call(0x1d013dbb0) // 0x1ce1b9a40
-            case 0x1ce1b9a44: m.x[21] = 0x1c00 // 0x1ce1b9a44
-            case 0x1ce1b9a48: m.x[21] = (m.x[21] & ~0xff) | (m.x[0] & 0xff) // 0x1ce1b9a48
-            case 0x1ce1b9a4c: if m.x[23] != 0 { m.pc = 0x1ce1b9a00 } // 0x1ce1b9a4c
-            case 0x1ce1b9a50: m.x[20] = 0 // 0x1ce1b9a50
-            case 0x1ce1b9a54: m.x[24] = 0 // 0x1ce1b9a54
-            case 0x1ce1b9a58: m.x[0] = 0x1ee6b9000 // 0x1ce1b9a58
-            case 0x1ce1b9a5c: m.x[0] = m.x[0] &+ 0xb78 // 0x1ce1b9a5c
-            case 0x1ce1b9a60: m.x[1] = 0x20 // 0x1ce1b9a60
-            case 0x1ce1b9a64: m.x[2] = 7 // 0x1ce1b9a64
-            case 0x1ce1b9a68: m.call(0x1d013fa40) // 0x1ce1b9a68
-            case 0x1ce1b9a6c: m.x[4] = m.x[0] // 0x1ce1b9a6c
-            case 0x1ce1b9a70: m.x[16] = 0x1ce217000 // 0x1ce1b9a70
-            case 0x1ce1b9a74: m.x[16] = m.x[16] &+ 0xd08 // 0x1ce1b9a74
-            case 0x1ce1b9a78: m.x[17] = 0x720f // 0x1ce1b9a78
-            case 0x1ce1b9a7c: m.x[16] = m.signDataPointer(m.x[16], discriminator: m.x[17]) // 0x1ce1b9a7c
-            case 0x1ce1b9a80: m.store(m.x[16], at: m.x[0] &+ 0x10, bytes: 8); m.store(m.x[22], at: m.x[0] &+ 0x18, bytes: 8) // 0x1ce1b9a80
-            case 0x1ce1b9a84: m.x[8] = m.x[24] | m.x[20] // 0x1ce1b9a84
-            case 0x1ce1b9a88: if m.x[8] == 0 { m.pc = 0x1ce1b9a9c } // 0x1ce1b9a88
-            case 0x1ce1b9a8c: m.store(0, at: m.x[29] &- 0x70, bytes: 8); m.store(0, at: m.x[29] &- 0x68, bytes: 8) // 0x1ce1b9a8c
-            case 0x1ce1b9a90: m.x[1] = m.x[29] &- 0x70 // 0x1ce1b9a90
-            case 0x1ce1b9a94: m.store(m.x[20], at: m.x[29] &- 0x60, bytes: 8); m.store(m.x[24], at: m.x[29] &- 0x58, bytes: 8) // 0x1ce1b9a94
-            case 0x1ce1b9a98: m.pc = 0x1ce1b9aa0 // 0x1ce1b9a98
-            case 0x1ce1b9a9c: m.x[1] = 0 // 0x1ce1b9a9c
-            case 0x1ce1b9aa0: m.x[16] = 0x1ce217000 // 0x1ce1b9aa0
-            case 0x1ce1b9aa4: m.x[16] = m.x[16] &+ 0xd10 // 0x1ce1b9aa4
-            case 0x1ce1b9aa8: m.x[17] = 0x720f // 0x1ce1b9aa8
-            case 0x1ce1b9aac: m.x[16] = m.signDataPointer(m.x[16], discriminator: m.x[17]) // 0x1ce1b9aac
-            case 0x1ce1b9ab0: m.x[3] = m.x[16] // 0x1ce1b9ab0
-            case 0x1ce1b9ab4: m.x[2] = m.x[26] &+ 8 // 0x1ce1b9ab4
-            case 0x1ce1b9ab8: m.x[0] = m.x[21] // 0x1ce1b9ab8
-            case 0x1ce1b9abc: m.call(0x1d0140180) // 0x1ce1b9abc
-            case 0x1ce1b9ac0: m.x[20] = m.x[0] // 0x1ce1b9ac0
-            case 0x1ce1b9ac4: m.x[1] = 0x1e7913000 // 0x1ce1b9ac4
-            case 0x1ce1b9ac8: m.x[1] = m.x[1] &+ 0x7e0 // 0x1ce1b9ac8
-            case 0x1ce1b9acc: m.x[2] = 0x1ce1f3000 // 0x1ce1b9acc
-            case 0x1ce1b9ad0: m.x[2] = m.x[2] &+ 0xfb0 // 0x1ce1b9ad0
-            case 0x1ce1b9ad4: m.x[0] = m.x[19] // 0x1ce1b9ad4
-            case 0x1ce1b9ad8: m.call(0x1cdebd834) // 0x1ce1b9ad8
-            case 0x1ce1b9adc: m.call(0x1d013ff30) // 0x1ce1b9adc
-            case 0x1ce1b9ae0: m.sp = m.x[29] &- 0x50 // 0x1ce1b9ae0
-            case 0x1ce1b9ae4: (m.x[29], m.x[30]) = (m.load(m.sp &+ 0x50, bytes: 8), m.load(m.sp &+ 0x58, bytes: 8)) // 0x1ce1b9ae4
-            case 0x1ce1b9ae8: (m.x[20], m.x[19]) = (m.load(m.sp &+ 0x40, bytes: 8), m.load(m.sp &+ 0x48, bytes: 8)) // 0x1ce1b9ae8
-            case 0x1ce1b9aec: (m.x[22], m.x[21]) = (m.load(m.sp &+ 0x30, bytes: 8), m.load(m.sp &+ 0x38, bytes: 8)) // 0x1ce1b9aec
-            case 0x1ce1b9af0: (m.x[24], m.x[23]) = (m.load(m.sp &+ 0x20, bytes: 8), m.load(m.sp &+ 0x28, bytes: 8)) // 0x1ce1b9af0
-            case 0x1ce1b9af4: (m.x[26], m.x[25]) = (m.load(m.sp &+ 0x10, bytes: 8), m.load(m.sp &+ 0x18, bytes: 8)) // 0x1ce1b9af4
-            case 0x1ce1b9af8: (m.x[28], m.x[27]) = (m.load(m.sp, bytes: 8), m.load(m.sp &+ 8, bytes: 8)); m.sp = m.sp &+ 0x60 // 0x1ce1b9af8
-            case 0x1ce1b9afc: return // 0x1ce1b9afc
-            case 0x1ce1b9b00: m.trap() // 0x1ce1b9b00
-            case 0x1ce1b9b04: m.trap() // 0x1ce1b9b04
-            default: m.trap() // 0x1ce1b9694
-            } // 0x1ce1b9694
-        } // 0x1ce1b9694
-    } // 0x1ce1b9694
-    
-    func traitOverridesAndLoggerScratchSetup(_ m: ArmMachine) { // 0x1ce1b9b08
-        m.pc = 0x1ce1b9b08 // 0x1ce1b9b08
-        while m.pc < 0x1ce1b9bec { // 0x1ce1b9b08
-            let here = m.pc // 0x1ce1b9b08
-            m.pc = here &+ 4 // 0x1ce1b9b08
-            switch here { // 0x1ce1b9b08
-            case 0x1ce1b9b08: break // 0x1ce1b9b08
-            case 0x1ce1b9b0c: m.sp = m.sp &- 0x60; m.store(m.x[28], at: m.sp, bytes: 8); m.store(m.x[27], at: m.sp &+ 8, bytes: 8) // 0x1ce1b9b0c
-            case 0x1ce1b9b10: m.store(m.x[26], at: m.sp &+ 0x10, bytes: 8); m.store(m.x[25], at: m.sp &+ 0x18, bytes: 8) // 0x1ce1b9b10
-            case 0x1ce1b9b14: m.store(m.x[24], at: m.sp &+ 0x20, bytes: 8); m.store(m.x[23], at: m.sp &+ 0x28, bytes: 8) // 0x1ce1b9b14
-            case 0x1ce1b9b18: m.store(m.x[22], at: m.sp &+ 0x30, bytes: 8); m.store(m.x[21], at: m.sp &+ 0x38, bytes: 8) // 0x1ce1b9b18
-            case 0x1ce1b9b1c: m.store(m.x[20], at: m.sp &+ 0x40, bytes: 8); m.store(m.x[19], at: m.sp &+ 0x48, bytes: 8) // 0x1ce1b9b1c
-            case 0x1ce1b9b20: m.store(m.x[29], at: m.sp &+ 0x50, bytes: 8); m.store(m.x[30], at: m.sp &+ 0x58, bytes: 8) // 0x1ce1b9b20
-            case 0x1ce1b9b24: m.x[29] = m.sp &+ 0x50 // 0x1ce1b9b24
-            case 0x1ce1b9b28: m.sp = m.sp &- 0x20 // 0x1ce1b9b28
-            case 0x1ce1b9b2c: m.x[22] = m.x[20] // 0x1ce1b9b2c
-            case 0x1ce1b9b30: m.x[21] = m.load(m.x[20], bytes: 8) // 0x1ce1b9b30
-            case 0x1ce1b9b34: m.x[8] = 0x1e0169000 // 0x1ce1b9b34
-            case 0x1ce1b9b38: m.x[8] = m.load(m.x[8] &+ 0x4c8, bytes: 8) // 0x1ce1b9b38
-            case 0x1ce1b9b3c: m.x[26] = m.load(m.x[8], bytes: 8) // 0x1ce1b9b3c
-            case 0x1ce1b9b40: m.x[0] = 0 // 0x1ce1b9b40
-            case 0x1ce1b9b44: m.call(0x1d0146d10) // 0x1ce1b9b44
-            case 0x1ce1b9b48: m.store(m.x[0], at: m.x[29] &- 0x68, bytes: 8) // 0x1ce1b9b48
-            case 0x1ce1b9b4c: m.x[8] = m.x[0] // 0x1ce1b9b4c
-            case 0x1ce1b9b50: m.x[8] = m.x[8] &- 8; m.x[16] = m.load(m.x[8], bytes: 8) // 0x1ce1b9b50
-            case 0x1ce1b9b54: m.x[17] = m.x[8] // 0x1ce1b9b54
-            case 0x1ce1b9b58: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b9b58
-            case 0x1ce1b9b5c: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9b5c
-            case 0x1ce1b9b60: m.x[8] = m.load(m.x[16] &+ 0x40, bytes: 8) // 0x1ce1b9b60
-            case 0x1ce1b9b64: m.x[9] = m.x[8] // 0x1ce1b9b64
-            case 0x1ce1b9b68: m.x[17] = 0x1e8d38000 // 0x1ce1b9b68
-            case 0x1ce1b9b6c: m.x[17] = m.x[17] &+ 0xa30 // 0x1ce1b9b6c
-            case 0x1ce1b9b70: m.x[16] = m.load(m.x[17], bytes: 8) // 0x1ce1b9b70
-            case 0x1ce1b9b74: m.callIndirect(m.x[16], discriminator: m.x[17]) // 0x1ce1b9b74
-            case 0x1ce1b9b78: m.x[9] = m.sp // 0x1ce1b9b78
-            case 0x1ce1b9b7c: m.x[8] = m.x[8] &+ 0xf // 0x1ce1b9b7c
-            case 0x1ce1b9b80: m.x[8] = m.x[8] & 0xffff_ffff_ffff_fff0 // 0x1ce1b9b80
-            case 0x1ce1b9b84: m.x[19] = m.x[9] &- m.x[8] // 0x1ce1b9b84
-            case 0x1ce1b9b88: m.sp = m.x[19] // 0x1ce1b9b88
-            case 0x1ce1b9b8c: m.x[0] = 0 // 0x1ce1b9b8c
-            case 0x1ce1b9b90: m.call(0x1d013cc00) // 0x1ce1b9b90
-            case 0x1ce1b9b94: m.x[23] = m.x[0] // 0x1ce1b9b94
-            case 0x1ce1b9b98: m.x[9] = m.x[0] // 0x1ce1b9b98
-            case 0x1ce1b9b9c: m.x[9] = m.x[9] &- 8; m.x[8] = m.load(m.x[9], bytes: 8) // 0x1ce1b9b9c
-            case 0x1ce1b9ba0: m.x[16] = m.x[8] // 0x1ce1b9ba0
-            case 0x1ce1b9ba4: m.x[17] = m.x[9] // 0x1ce1b9ba4
-            case 0x1ce1b9ba8: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b9ba8
-            case 0x1ce1b9bac: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9bac
-            case 0x1ce1b9bb0: break // 0x1ce1b9bb0
-            case 0x1ce1b9bb4: break // 0x1ce1b9bb4
-            case 0x1ce1b9bb8: break // 0x1ce1b9bb8
-            case 0x1ce1b9bbc: break // 0x1ce1b9bbc
-            case 0x1ce1b9bc0: break // 0x1ce1b9bc0
-            case 0x1ce1b9bc4: m.x[24] = m.x[16] // 0x1ce1b9bc4
-            case 0x1ce1b9bc8: m.x[16] = m.x[8] // 0x1ce1b9bc8
-            case 0x1ce1b9bcc: m.x[17] = m.x[9] // 0x1ce1b9bcc
-            case 0x1ce1b9bd0: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b9bd0
-            case 0x1ce1b9bd4: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9bd4
-            case 0x1ce1b9bd8: m.x[8] = m.load(m.x[16] &+ 0x40, bytes: 8) // 0x1ce1b9bd8
-            case 0x1ce1b9bdc: m.x[9] = m.x[8] // 0x1ce1b9bdc
-            case 0x1ce1b9be0: m.x[17] = 0x1e8d38000 // 0x1ce1b9be0
-            case 0x1ce1b9be4: m.x[17] = m.x[17] &+ 0xa30 // 0x1ce1b9be4
-            case 0x1ce1b9be8: m.x[16] = m.load(m.x[17], bytes: 8) // 0x1ce1b9be8
-            default: m.trap() // 0x1ce1b9b08
-            } // 0x1ce1b9b08
-        } // 0x1ce1b9b08
-    } // 0x1ce1b9b08
-}
 func wave10_collapseDarkGlassStyle_0x1ce1b9bec() {
-    // UNREAD 0x1ce1b9694
     callAuthenticated(target: x16, modifier: x17) // 0x1ce1b9bec
     x9 = sp // 0x1ce1b9bf0
     x8 = x8 + 0xf // 0x1ce1b9bf4

@@ -90,9 +90,9 @@ extension MCUI {
                 ? NowPlayingMiniPlayerSpecs.compactSpecs : NowPlayingMiniPlayerSpecs.regularSpecs
             HStack(alignment: .center, spacing: nil) {                             // 0x1cdebecc4, closure 0x1cdff6d20 -> 0x1cdff321c
                 if layout == nil || layout == .regular || layout == .regularExtended {   // 0x1cdff37f8 / 0x1cdff37fc
-                    LeadingView(controller: controller)                            // 0x1cdff3838
+                    LeadingView(_controller: RootController<A>())                  // 0x1cdff3838
                         .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))   // 0x1cdff384c
-                        .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.UNREAD_0x1ce1f9d58))   // 0x1cdff38f4
+                        .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.leadingAccessories))   // 0x1cdff38f4
                 }
                 CenterView(viewModel: controller.viewModel.UNREAD_miniPlayerMetadata_at_0x58)   // 0x1cdff39bc
                     .padding(.leading, specs.centerViewLeadingPadding)             // 0x1cdff3a04
@@ -100,24 +100,24 @@ extension MCUI {
                     .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))    // 0x1cdff3b38
                     .layoutPriority(1.0)                                           // 0x1cdff3c28
                     .accessibilitySortPriority(2.0)                                // 0x1cdff3cb0
-                TrailingView(controller: controller)                               // 0x1cdff3cf4
+                TrailingView(_controller: RootController<A>())                     // 0x1cdff3cf4
                     .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))    // 0x1cdff3d1c
-                    .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.UNREAD_0x1ce1f9d78))   // 0x1cdff3db0
+                    .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.trailingAccessories))   // 0x1cdff3db0
             }
             .padding(.leading, specs.padding.leading)                              // 0x1cdebed10
             .padding(.trailing, specs.padding.trailing)                            // 0x1cdebed4c
             .frame(width: windowProperties.miniPlayerContainerSize.width,          // keypath 0x1ce1f9c98 (CGSize at +0x50/+0x58; name by field order, offset not re-verified)
                    height: windowProperties.miniPlayerContainerSize.height, alignment: .center)   // 0x1cdebee68..0x1cdebee9c
-            .modifier(ExpandsNowPlayingModifier(controller: controller))           // 0x1cdebeecc
+            .modifier(ExpandsNowPlayingModifier<A>())                              // 0x1cdebeecc
             .modifier(ApplyingWidthConstraints())                                  // 0x1cdebef30..0x1cdebefe0
             .accessibilityElement(children: .contain)                              // 0x1cdebf024
             .accessibilityLabel(String(localized: "Mini Player", bundle: .mediaCoreUI /* global 0x1e7926bc8 */, locale: .current,
                                        comment: "Accessibility label for Mini Player"))   // 0x1cdebf0a0..0x1cdebf150
-            .modifier(AutomationModifier("contentView", [
+            .modifier(AutomationModifier(identifier: "contentView", attributes: [
                 "viewState=\(presentation.playerStyle)",                           // 0x1cdebf248 (byte +0x12)
-                "isPlaying=\(controller.viewModel.UNREAD_object_0x1cded78c8.isPlaying ? "true" : "false")"   // 0x1cdebf304
+                "isPlaying=\(unread_0x1cdebf304() ? "true" : "false")"             // 0x1cdebf304
             ]))                                                                    // 0x1cdebf178..0x1cdebf398
-            .environment(\.UNREAD_nowPlayingPlacement_0x1ce1f9cf0, PlayerStyle.mini)                  // keypath 0x1ce1f9cf0, strb wzr 0x1cdebf3cc
+            .environment(\.nowPlayingPlacement, .mini)                             // 0x1cdebf3cc
         }
     }
     #endif
@@ -217,31 +217,29 @@ extension MCUI {
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 extension MCUI.MiniPlayerContentView {
     // CenterView 0x1ce23e464
-    struct CenterView: View {
-        @ObservedObject var viewModel: NPVM.MiniPlayerMetadata                      // descriptor 0x1ce23a260
-        @Environment(TimeControl.self) var timeControl                              // 0x1ce247ef0
-        @Environment(\.layout) var layout: MCUI.DeviceMetricsLayout?                // keypath 0x1ce1f9a40
-        @Environment(\.UNREAD_width_key) var width: MCUI.NowPlayingMiniPlayerAccessoryLayoutWidthConstraint   // 0x1ce2497b4; key UNREAD
+    struct CenterView<A: NowPlayingController>: View {
+        @ObservedObject var viewModel: MCUI.NPVM.MiniPlayerMetadata                // 0x1ce23a260
+        @Environment(MCUI.NPVM.TimeControl.self) var timeControl                    // 0x1ce247ef0
+        @Environment(\.layout) var layout: MCUI.DeviceMetricsLayout?                // 0x1ce1f9a40
+        // UNREAD 0x1ce2497b4
 
         // 0x1cdff40ec (witness 0x1cdff59ac)
         var body: some View {
             let specs = (layout == nil || layout == .compact || layout == .compactLandscape)   // 0x1cdff4770..0x1cdff47d4
                 ? MCUI.NowPlayingMiniPlayerSpecs.compactSpecs : MCUI.NowPlayingMiniPlayerSpecs.regularSpecs
-            let width = self.width                                                  // 0x1cdff47d8
             let showsAccessories = layout == nil || layout == .regular || layout == .regularExtended   // 0x1cdff47f4..0x1cdff4820
             HStack(alignment: .center, spacing: specs.artworkMetadataSpacing) {     // 0x1cdff483c
-                Artwork<A>(UNREAD_0x1cdff5220)                                      // builder 0x1cdff5220
-                    .accessibilitySortPriority(3.0)                                 // 0x1cdff500c
+                // UNREAD 0x1cdff5220
                 if true {                                                           // tag 0 stored unconditionally 0x1cdff50c4; original condition folded (UNREAD)
                     HStack(alignment: .center, spacing: nil) {                      // 0x1cdff5060
-                        MiniPlayerMetadataView<A>(viewModel: viewModel)             // 0x1cdff5634
+                        MCUI.MiniPlayerMetadataView<A>(viewModel: viewModel)        // 0x1cdff5634
                             .accessibilitySortPriority(2.0)                         // 0x1cdff5658
                             ._geometryGroup()                                       // _GeometryGroupEffect 0x1cdff5734
                             .frame(minWidth: nil, idealWidth: nil, maxWidth: nil, minHeight: nil, idealHeight: nil,
                                    maxHeight: specs.artworkMaxHeight, alignment: .center)   // 0x1cdff57bc..0x1cdff57e0
                         Spacer(minLength: nil)                                      // 0x1cdff58b8
                         if showsAccessories {                                       // 0x1cdff5818
-                            CenterAccessories<A>(controller: UNREAD_0x1cdebdf88)    // 0x1cdff5830
+                            MCUI.CenterAccessories<A>()                             // 0x1cdff5830
                         }
                     }
                 } else {
@@ -251,7 +249,7 @@ extension MCUI.MiniPlayerContentView {
             .padding(.top, specs.padding.top)                                       // 0x1cdff4870
             .padding(.bottom, specs.padding.bottom)                                 // 0x1cdff48a8
             .accessibilityElement(children: .contain)                               // 0x1cdff48f0
-            .modifier(AutomationModifier("metadataRegion", ["state=\(viewModel.contentState)"]))   // 0x1cdff4954..0x1cdff4a6c; empty/loading/populated
+            .modifier(MCUI.AutomationModifier(identifier: "metadataRegion", attributes: ["state=\(viewModel.contentState)"]))   // 0x1cdff4954..0x1cdff4a6c
         }
     }
 
@@ -344,7 +342,7 @@ extension MCUI {
             let marqueeFlag = viewModel.canMarquee && (lifecycle.transitionPhase == .collapsed || lifecycle.transitionPhase == .expanding)
             VStack(alignment: .leading, spacing: specs.titleSubtitleSpacing) {      // 0x1cdee81c4 (w2 = 0: spacing not nil; d = specs+0)
                 // closure 0x1cdf76e80
-                if let route = routeObserver.route, !route.isDeviceRoute {          // Published keypaths 0x1ce1f0ab0 (MPAVRoute?) / 0x1ce1f0ad8; -[MPAVRoute isDeviceRoute] 0x1cdf76f14, tbz -> shown iff not a device route
+                if let route = routeObserver.wrappedValue.route, !route.isDeviceRoute {          // 0x1ce1f0ab0, 0x1ce1f0ad8, 0x1cdf76f14
                     Text(route.routeName)                                           // -[MPAVRoute routeName] 0x1cdf76f3c (bridged to String) ; Text.init 0x1cdf76f7c
                         .font(specs.eyebrow.font)                                   // 0x1cdf76fa8; specs+0x08
                         .foregroundStyle(specs.eyebrow.style)                       // 0x1cdf77010; specs+0x10
@@ -355,7 +353,7 @@ extension MCUI {
                                             canMarquee: marqueeFlag,                // w25 & 1, 0x1cdf7711c
                                             interaction: NPVM.MetadataInteraction(value: .none),   // strb 2, 0x1cdf77128
                                             controller: controller)                 // 0x1cdf77134 (0x1cdebdf88)
-                if (routeObserver.route == nil || routeObserver.route!.isDeviceRoute),   // cbz x19 0x1cdf771a8 / isDeviceRoute 0x1cdf771b0 / cbz w20 0x1cdf771bc
+                if (routeObserver.wrappedValue.route == nil || routeObserver.wrappedValue.route!.isDeviceRoute),   // 0x1cdf771a8
                    let subtitle = viewModel.subtitle {                              // viewModel+0x28, tag +0x38 (<= 0xfd = non-nil, 0x1cdf771d8)
                     MiniPlayerMetadataViewSubtitle(subtitle: subtitle,              // 0x1cdf771fc
                                                    canMarquee: marqueeFlag,         // 0x1cdf77210 (flag << 8)
@@ -365,7 +363,9 @@ extension MCUI {
             }
             .mcui.coordinatedMarquees()                                             // 0x1cdee82d4
             .mcui.marqueeFeathering(.trailing, specs.marqueeTrailingFeathering)     // 0x1cdee835c (w0 = 1 = HorizontalEdge.trailing; specs+0x38; w2 = 0 not nil)
-            .environment(\.UNREAD_boundsRestrictedEdges_0x1ce1f0550, [.trailing])   // keypath 0x1ce1f0550 (Set<HorizontalEdge>, getter 0x1cdee8774; name not found), static array 0x1ee6a0730 = [1] (.trailing)
+#if MCUI_UNREAD
+            .environment(\.marqueeBoundsRestrictedEdges, [.trailing])               // UNREAD 0x1ce1f0550
+#endif
             .onChange(of: presentation.playerStyle, initial: true) { _, _ in        // keypath 0x1ce1f0598 (getter 0x1cdee877c) -> Presentation.playerStyle (+0x12); initial = 1 at 0x1cdee8514; closure thunk 0x1cdf7e4c8 -> 0x1cdf775e0
                 let isMini = presentation.playerStyle == .mini                      // cmp w26,#0 ; cset eq, 0x1cdf77700
                 viewModel.canMarquee = isMini                                       // helper 0x1ce12b064 with \MiniPlayerMetadata.canMarquee (0x1ce1f0a68) / \.$canMarquee (0x1ce1f0a90)
@@ -382,7 +382,7 @@ extension MCUI {
         let interaction: NPVM.MetadataInteraction                                   // NowPlayingMetadataConfiguration.Interaction 0x1ce2391fc; byte at +0x11
         @RootController<A> var controller
         @Environment(\.layout) var layout: DeviceMetricsLayout?
-        @Environment(\.UNREAD_width_key) var width: NowPlayingMiniPlayerAccessoryLayoutWidthConstraint
+        @Environment(\.nowPlayingMiniPlayerWidthConstraint) var width: NowPlayingMiniPlayerAccessoryLayoutWidthConstraint
         // bodytype: HStack<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<Marquee<ModifiedContent<ModifiedContent<some(dynamicTypeSize)<ModifiedContent<ModifiedContent<Text,
         //   _EnvironmentKeyWritingModifier<Optional<Int>>>, AutomationModifier>, PartialRangeThrough<DynamicTypeSize>>, MetadataInteractionModifier<A>>, _ContentShapeModifier<Rectangle>>>,
         //   _EnvironmentKeyWritingModifier<Optional<Font>>>, AccessibilityAttachmentModifier>, _EnvironmentKeyWritingModifier<MarqueeAnimationDirection>>, _TraitWritingModifier<LayoutPriorityTraitKey>>>
@@ -393,12 +393,7 @@ extension MCUI {
             let specs = (layout == nil || layout == .compact || layout == .compactLandscape)   // 0x1cdf77954..0x1cdf7996c
                 ? NowPlayingMetadataViewSpecsMiniPlayer.compactSpecs : NowPlayingMetadataViewSpecsMiniPlayer.regularSpecs
             HStack(alignment: .center, spacing: nil) {                              // 0x1cdf77dc0
-                Marquee(isActive: true,                                             // w5 = 1 at 0x1cdf7837c
-                        configuration: MarqueeConfiguration(spacing: 20, rate: 30, delay: 3,   // d0/d1/d2 0x1cdf78354..0x1cdf7835c
-                                                            isAnimating: canMarquee,             // w0 = [self+0x10] 0x1cdf78308
-                                                            preferredFrameRateRange: nil,        // x1 = 0, x2 = 0x100000000 (isNil flag)
-                                                            loggingContext: "MiniPlayer-Title")) {   // 0x1cdf782f8
-                    Text(text)                                                      // 0x1cdf7885c (Text.init<S: StringProtocol>)
+                Marquee(content: Text(text)                                         // 0x1cdf7885c
                         .font(specs.title.font)                                     // 0x1cdf78884; specs+0x18
                         .foregroundStyle(specs.title.style)                         // 0x1cdf788e8; specs+0x20 (AnyShapeStyle)
                         .environment(\.lineLimit, 1)                                // _EnvironmentKeyWritingModifier<Int?> keypath 0x1ce1f0af8 value 1 (stur 1 at 0x1cdf7894c)
@@ -410,8 +405,13 @@ extension MCUI {
                             case .none: return .none
                             }
                         }()))
-                        .contentShape(Rectangle())                                  // 0x1cdf78c6c
-                }
+                        .contentShape(Rectangle()),                                 // 0x1cdf78c6c
+                        isActive: true,                                             // 0x1cdf7837c
+                        configuration: MarqueeConfiguration(spacing: 20, rate: 30, delay: 3,   // 0x1cdf78354
+                                                            isAnimating: canMarquee,            // 0x1cdf78308
+                                                            preferredFrameRateRange: nil,
+                                                            loggingContext: "MiniPlayer-Title"),   // 0x1cdf782f8
+                        legacyFeathering: nil)                                      // 0x1ce140ff0
                 .font(specs.title.font)                                             // 0x1cdf783bc (View.font(Font?) -> _EnvironmentKeyWritingModifier<Optional<Font>>); specs+0x18
                 .accessibilityLabel(text)                                           // 0x1cdf78468 (StringProtocol overload)
                 .accessibilityRespondsToUserInteraction(true)                       // 0x1cdf784ac
@@ -437,19 +437,19 @@ extension MCUI {
             Group {                                                                 // 0x1cdf7932c (Group.init(content:))
                 switch subtitle {                                                   // tag byte (+0x10) sign bit: 0x1cdf79c5c tbnz
                 case .text(let text):
-                    Marquee(isActive: true,                                         // w5 = 1 at 0x1cdf79d10
-                            configuration: MarqueeConfiguration(spacing: 20, rate: 30, delay: 3,   // 0x1cdf79ce0..0x1cdf79ce8
-                                                                isAnimating: canMarquee,             // [self+0x11] 0x1cdf79c68 -> w0
-                                                                preferredFrameRateRange: nil,        // x1 = 0, x2 = 0x100000000
-                                                                loggingContext: "MiniPlayer-Subtitle")) {   // 0x1cdf79c70, length 0x13
-                        Text(text)                                                  // 0x1cdf7a118 (Text.init<S: StringProtocol>)
-                            .dynamicTypeSize(...DynamicTypeSize.large)              // GOT 0x1e01074b8 = DynamicTypeSize.large; 0x1cdf7a240
-                            .modifier(MetadataInteractionModifier<A>(transform: isInteractive ? .button(source: .subtitle) : .none))   // byte = isInteractive(+0x12) ? 1 : 3, 0x1cdf7a274..0x1cdf7a280; init 0x1cdf55590
-                            .contentShape(Rectangle())                              // 0x1cdf7a384
-                    }
-                    .mcui.marqueeAnimationDirection(text.isNaturallyRTL ? .right : .left)   // 0x1cdf79d6c..0x1cdf79da8
-                case .customView(let id):                                           // branch 0x1cdf79e04..0x1cdf79f20
-                    UNREAD_customView_0x1cdf79e04(id)                               // controller (+0x18) -> 0x1cded78c8 -> witness[+0x30] ... 0x1cded7c40(id) -> witness[+0x20]; UNREAD
+                    Marquee(content: Text(text)                                     // 0x1cdf7a118
+                                .dynamicTypeSize(...DynamicTypeSize.large)          // 0x1cdf7a240
+                                .modifier(MetadataInteractionModifier<A>(transform: isInteractive ? .button(source: .subtitle) : .none))   // 0x1cdf7a274
+                                .contentShape(Rectangle()),                         // 0x1cdf7a384
+                            isActive: true,                                         // 0x1cdf79d10
+                            configuration: MarqueeConfiguration(spacing: 20, rate: 30, delay: 3,   // 0x1cdf79ce0
+                                                                isAnimating: canMarquee,           // 0x1cdf79c68
+                                                                preferredFrameRateRange: nil,      // 0x1cdf79d00
+                                                                loggingContext: "MiniPlayer-Subtitle"),   // 0x1cdf79c70
+                            legacyFeathering: nil)
+                    .mcui.marqueeAnimationDirection(text.isNaturallyRTL ? .right : .left)   // 0x1cdf79d6c
+                case .customView(let id):
+                    unread_1cdf79e04(id)                                            // 0x1cdf79e04
                 }
             }
             .font(specs.subtitle.font)                                              // 0x1cdf79480; specs+0x28 (global+8 + 0x20)
@@ -507,7 +507,7 @@ extension MCUI {
     struct NowPlayingTransportButtonStyle: ButtonStyle {
         @Environment(\.colorScheme) var colorScheme
         @Environment(\.isEnabled) var isEnabled
-        @Environment(\.playerStyle) var placement: NPVM.PlayerStyle
+        @Environment(\.nowPlayingPlacement) var placement: NPVM.PlayerStyle
         var scale: CGFloat
         @Binding var isPressed: Bool
         // 0x1cdec58d0..0x1cdec5d98; witness 0x1cdedb3b8.
@@ -541,13 +541,13 @@ extension MCUI {
     #if MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
     // Descriptor 0x1ce240448; no initializer defaults or action timing inferred.
     @Observable final class LongPressManager {
-        let actionSubject: PassthroughSubject<NPVM.TransportButtonAction, Never>
-        var isAnimating: Bool
-        var isTouchingDown: Bool
-        var isLongPressing: Bool
-        var longPressTask: Task<Void, Never>?
+        let actionSubject = PassthroughSubject<NPVM.TransportButtonAction, Never>()     // 0x1ce0379e4
+        var isAnimating = false                                                          // 0x1ce0379e4
+        var isTouchingDown = false                                                       // 0x1ce0379e4
+        var isLongPressing = false                                                       // 0x1ce0379e4
+        var longPressTask: Task<Void, Never>? = nil                                      // 0x1ce0379e4
 
-        func touchDown() {                                                    // 0x1ce037de8
+        func touchDown() {                                                  // 0x1ce037de8
             // UNREAD 0x1ce03930c
             isTouchingDown = true                                             // 0x1ce037fe8
             let newTask = Task { @MainActor in                                // 0x1ce038154

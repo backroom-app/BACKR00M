@@ -26,9 +26,11 @@ writes. Offsets are relative to the start of the object's own fields. The init w
 | 0x98 | $__lazy_storage_$_tabBarBackground | UIVisualEffectView? | nil (0x1cded4b90) |
 | 0xa0 | miniPlayerAccessoryControlsGeometry | (any PointContainable)? | nil, 40 bytes zero (0x1cded4ba8) |
 
-Open conflict: the record lists hostingViewController (field 9) before geometryTrackingView (field 10), but the init
-weak-inits the slot at 0x58 and plain-zeroes 0x50. The table follows the stores. The Swift declaration keeps record order.
-The slot 0x1e790e7c0 (0x50) and 0x1e790ea88 (0x58) identify these two; the next pass must decide which record order is right.
+Settled (K1, wave 14): 0x50 = geometryTrackingView, 0x58 = hostingViewController. The init stores a plain nil at 0x50 (slot
+0x1e790e7c0, value 0x50, a strong field) and a weak nil at 0x58 (slot 0x1e790ea88, value 0x58, a weak field). hostingViewController is
+the only weak field besides delegate (0x40), so it is the one at 0x58. The field record decode lists hostingViewController before
+geometryTrackingView, which would put them the other way round; that record order disagrees with the stores and is not trusted. The
+Swift declarations already list geometryTrackingView before hostingViewController and need no change. Slot values re-read from the cache.
 
 Previous version of this file had every row 8 bytes lower than this table (0x0 for nowPlayingController). The init stores
 the controller at 0x08, so the old rows were wrong.
