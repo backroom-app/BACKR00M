@@ -1,0 +1,34 @@
+// ---- 0x1ce13e9d4: NowPlayingViewModel.VolumeControl.init(); self = x20; stores fields in the order below
+// Stored properties of self (offset: initial value):
+//   +0x10: pointer-size, initial 0 // 0x1ce13e9e8
+//   +0x18: Bool, initial true // 0x1ce13e9f0
+//   +0x20: reference to the object allocated at 0x1ce13ea04 (x19), initial that object // 0x1ce13ea2c
+//   +UNREAD 0x1ce13ea30: Observation.Registrar, initial Registrar() // 0x1ce13ea3c
+init() {
+    self.p10 = 0 // 0x1ce13e9e8: str xzr, [x20, #0x10]
+    self.p18 = true // 0x1ce13e9f0: strb w21 (w21 = 1), [x20, #0x18]
+    // UNREAD 0x1ce13e9f8: bl 0x1ce13efc4 with x0 = 0; returns metadata in x0
+    // 0x1ce13e9fc: w1 = metadata[+0x30] (instance size) // 0x1ce13e9fc
+    // 0x1ce13ea00: w2 = metadata[+0x34] (alignment mask) // 0x1ce13ea00
+    // UNREAD 0x1ce13ea04: bl swift_allocObject(metadata, w1, w2) -> x0 = new object, kept as x19 // 0x1ce13ea04
+    // new object x19, its fields in order:
+    //   +0x10: Bool, initial false // 0x1ce13ea0c
+    //   +0x18: pointer-size, initial 0 // 0x1ce13ea10
+    //   +0x20: UInt16, initial 1 // 0x1ce13ea14
+    //   +0x22: Bool, initial false // 0x1ce13ea18
+    //   +UNREAD 0x1ce13ea20 offset: Observation.Registrar (offset loaded from 0x1e7910000+0x8d8), initial Registrar() via bl 0x1d0143960 // 0x1ce13ea28
+    // UNREAD 0x1ce13ea28: bl 0x1d0143960 (Observation.Registrar.init, sret x8 = x19 + offset) // 0x1ce13ea28
+    self.p20 = x19 // 0x1ce13ea2c: str x19, [x20, #0x20]
+    // UNREAD 0x1ce13ea30: offset of Registrar field loaded from 0x1e7910000+0x898 (value not in .s)
+    // UNREAD 0x1ce13ea3c: bl 0x1d0143960 (Observation.Registrar.init, sret x8 = self + offset) // 0x1ce13ea3c
+    self.observationRegistrar = Observation.Registrar() // 0x1ce13ea3c
+    // 0x1ce13ea40: x0 = self (return value) // 0x1ce13ea40
+}
+
+// ---- 0x1ce11a3d8: tiny helper; writes no object fields; returns an ObjC class object
+// Stored properties: none
+init() {
+    // UNREAD 0x1ce11a3e4: adrp+add -> class reference at 0x1e790fdf0 (name not in .s) // 0x1ce11a3e4
+    // UNREAD 0x1ce11a3ec: bl objc_opt_self(classRef) -> result in x0, returned as-is // 0x1ce11a3ec
+    // 0x1ce11a3f0: x1 = 0 (scratch, not returned) // 0x1ce11a3f0
+}
