@@ -22,7 +22,6 @@ import SwiftUI
 import Combine
 
 // 0x1ce18fac8 delegates Lifecycle.objectWillChange to Combine's default publisher getter.
-extension MCUI.NPVM.Lifecycle: ObservableObject {}
 
 // MARK: - NowPlayingView (struct, descriptor 0x1ce24a454) : View   (generic over controller type A; the name A is ours)
 // bodytype (from bodytype.py NowPlayingView, verbatim; "some(X)" = opaque SwiftUI type shown by its modifier name):
@@ -127,7 +126,7 @@ extension MCUI {
         static var defaultValue: ArtworkPlacement { .default }       // 0x1cdeef2a8: strb wzr = case 0 (.default)
     }
     struct CurrentItemIDKey: EnvironmentKey {                        // 0x1ce24a51c, Value witness 0x1ce222ae3 = AnyHashable?
-        static let defaultValue: AnyHashable? = nil                  // 0x1cdee7930 copies static storage 0x1e790c010 (40 zero bytes = nil)
+        nonisolated(unsafe) static let defaultValue: AnyHashable? = nil                  // 0x1cdee7930 copies static storage 0x1e790c010 (40 zero bytes = nil)
     }
     struct WindowAspectRatio: EnvironmentKey {                       // 0x1ce24a60c, Value witness 0x1ce21d021 = CGFloat?
         static var defaultValue: CGFloat? { nil }                    // 0x1cdee2784 (shared with OptionalNamespaceKey): nil

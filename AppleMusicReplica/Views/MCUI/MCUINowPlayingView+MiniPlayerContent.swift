@@ -280,13 +280,13 @@ extension MCUI {
         var edgeButtonFont: (TransportButtonImage, CGFloat) -> Font
 
         // initializer 0x1ce036364. Closures are the shared thunk 0x1ce03a7ac that returns its captured Font (ignores its arguments).
-        static let compactSpecs = MiniPlayerTransportSpecs(
+        nonisolated(unsafe) static let compactSpecs = MiniPlayerTransportSpecs(
             centerButtonFont: { [font = Font.body.weight(.bold)] _ in font },       // 0x1ce03647c..0x1ce036490, stored 0x1ce036538 (disc 0x3a77)
             centerButtonImageScale: .medium,                                          // GOT 0x1e010ac20 (Image.Scale.medium)
             edgeButtonFont: { [font = Font.system(size: 18, weight: .bold, design: nil)] _, _ in font })   // 0x1ce0364c0..0x1ce036510, stored 0x1ce036574 (disc 0x233b)
 
         // initializer 0x1ce036598
-        static let regularSpecs = MiniPlayerTransportSpecs(
+        nonisolated(unsafe) static let regularSpecs = MiniPlayerTransportSpecs(
             centerButtonFont: { size in Font.system(size: size < 56 ? 19 : 26, weight: .bold, design: nil) },   // closure 0x1ce03665c: fcmp d8,#56; fcsel mi -> 19 else 26
             centerButtonImageScale: .large,                                           // GOT 0x1e010ac08 (Image.Scale.large)
             edgeButtonFont: { image, size in                                          // closure 0x1ce036768: fcmp size,#56; ccmp tag(+0x20),#1 ... fcsel eq -> 14 else 19
@@ -991,6 +991,7 @@ func port_1cdeea158(x0: P, x1: P, x8: P, x20: P) {
 // 0x1cdff5220-0x1cdff5244  prologue
 // arg0 (x0) -> x22 (observed object), arg1 (x1) -> x21, arg2 (x2) -> x20, result (x8) -> x19
 
+func unreadPseudocode_1cdff5248() {
 // 0x1cdff5248-0x1cdff524c  call 0x1cded00f8 with x0 = 0 -> x23
 // UNREAD 0x1cded00f8 no symbol in dump, meaning of x23 not verified
 let meta23 = unread_0x1cded00f8(0)
@@ -1104,6 +1105,7 @@ result.byte68 = 0
 // 2. Lookup / per-item sizing: delegated to 0x1cdee8944 (UNREAD).
 // 3. Modifiers seen as type metadata only: PlainButtonStyle, AutomaticHoverEffect, Group, ModifiedContent (applied unconditionally in this body).
 // 4. Notes in the .s file that say "str:" for 0x1e8d38a30 are wrong: that slot is a signed function pointer (blraa), not a string.
+}
 
 func miniPlayerAccessoryForEachContent_1ce13a7b8() {
     // UNREAD 0x1ce13a7b8: Swift signature cannot be reconstructed from this excerpt. Stub only.
