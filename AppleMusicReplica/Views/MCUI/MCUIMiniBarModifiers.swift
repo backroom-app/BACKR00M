@@ -141,11 +141,20 @@ extension MCUI {
 // Above is bodytype.py output verbatim; its renderer does not handle the repeated CoreGraphics substitutions.
 #if MCUI_APPLE_INTERNAL
 extension MCUI {
-    struct RegisterExcludedGeometryModifier {
+    struct RegisterExcludedGeometryModifier: ViewModifier {
         let geometry: ReferenceWritableKeyPath<TapExcludedGeometries, CGRect?> // descriptor field 0
         @Environment(TapExcludedGeometries.self) var tapExcludedGeometries    // descriptor field 1; Observable environment overload
         var __frame: LazyState<CGRect?>                                      // descriptor field 2
+        // UNREAD 0x1cdec119c
+        func body(content: Content) -> some View {
+            unread_0x1cdec119c(content)
+        }
     }
+}
+
+// UNREAD 0x1cdec119c
+func unread_0x1cdec119c<V: View>(_ content: V) -> AnyView {
+    fatalError("UNREAD 0x1cdec119c")
 }
 #endif
 // 0x1cdec119c builds geometry transform 0x1cdee28dc and action 0x1ce186374.
