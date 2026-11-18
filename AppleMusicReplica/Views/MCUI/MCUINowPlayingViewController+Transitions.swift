@@ -22,7 +22,7 @@ extension MCUI.NowPlayingViewController {
             gradient.alpha = 0                                                      // 0x1cdeead84
             (gradient.layer as! CAGradientLayer).locations = [NSNumber(value: 0.5), NSNumber(value: 1.0)]  // 0x1cdeeae20
             unreadField0x9c8 = gradient                                             // 0x1cdeead7c
-            super.init(frame: .zero)                                                // 0x1cdeae3c
+            super.init(frame: .zero)                                                // 0x1cdeeae3c
             // UNREAD 0x1cdeeae84
             // UNREAD 0x1cdeeaef4
             // UNREAD 0x1cdeeb9c8
