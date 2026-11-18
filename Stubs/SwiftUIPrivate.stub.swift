@@ -15,3 +15,13 @@ public struct LazyState<Value>: DynamicProperty {
   }
   public var projectedValue: Binding<Value> { fatalError() }                        // ...projectedValueAA7BindingVyxGvg
 }
+
+@available(iOS 13.0, macOS 10.15, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 13.0, macOS 10.15)
+@propertyWrapper
+public struct LazyState2<Value>: DynamicProperty {
+  public init(wrappedValue: @autoclosure @escaping () -> Value) { fatalError() }
+  public var wrappedValue: Value {
+    get { fatalError() }
+  }
+}
