@@ -1595,3 +1595,551 @@ func setDefaultContent_0x1cdffdf8c(host: UnsafeMutableRawPointer, newValue: Opti
 // Hence the bodies above are the asm sequence, not compilable Swift.
 // Note: the asm does not retain or release word0 in either body. Whether word0 is ever a reference was not read.
 #endif // wave 6
+
+#if MCUI_UNREAD
+func wave9_viewModelInitPartA_0x1cdec849c() {
+    let vm = self  // 0x1cdec84b8
+    let primaryMetadata = PrimaryMetadata()  // 0x1cdec84d4
+    vm[0x10] = primaryMetadata  // 0x1cdec84d8
+    let metrics = Metrics()  // 0x1cdec84ec
+    // UNREAD 0x1cdec84f8
+    let metricsInner = ClassAt_0x1cdeee5d4()  // 0x1cdec8504
+    // UNREAD 0x1cdec8518
+    metricsInner[0x10] = Result_0x1cdef0360(ClassRef_0x1cdec8510)  // 0x1cdec851c
+    metrics[0x10] = metricsInner  // 0x1cdec8520
+    // UNREAD 0x1cdec8528
+    metrics[Offset_0x1e790f000_0x938] = Observation.Registrar()  // 0x1cdec8530
+    vm[0x18] = metrics  // 0x1cdec8534
+    let presentation = Presentation()  // 0x1cdec8550
+    vm[0x20] = presentation  // 0x1cdec8554
+    // UNREAD 0x1cdec855c
+    let objAt28 = ClassAt_0x1cdee9f48()  // 0x1cdec8568
+    objAt28[0x10] = 5  // 0x1cdec8574
+    // UNREAD 0x1cdec857c
+    objAt28[Offset_0x1e790f000_0x778] = Observation.Registrar()  // 0x1cdec8584
+    vm[0x28] = objAt28  // 0x1cdec8588
+    // UNREAD 0x1cdec8590
+    let objAt30 = ClassAt_0x1cdeeebbc()  // 0x1cdec859c
+    // UNREAD 0x1cdec85a8
+    let slotAt6c8 = objAt30.address(Offset_0x1e790d000_0x6c8)  // 0x1cdec85ac
+    // UNREAD 0x1cdec85b4
+    let initialValueE = Value_0x1e0169000_0x458  // 0x1cdec85b8
+    // UNREAD 0x1cdec85cc
+    let type_0x1cdec85cc = call_0x1cdeb0b54(Ptr_0x1e790c208, Ptr_0x1ce215b70)  // 0x1cdec85d0
+    slotAt6c8 = Published<type_0x1cdec85cc>(initialValue: initialValueE)  // 0x1cdec85dc
+    vm[0x30] = objAt30  // 0x1cdec85e0
+    // UNREAD 0x1cdec85e8
+    let objAt38 = ClassAt_0x1cdee62dc()  // 0x1cdec85f4
+    // UNREAD 0x1cdec8600
+    let slotAtD90 = objAt38.address(Offset_0x1e7910000_0xd90)  // 0x1cdec8604
+    var tempSp30 = zeroBytes(40)  // 0x1cdec8610
+    var tempSp8 = Stack_0x1cdec8628  // 0x1cdec8628
+    // UNREAD 0x1cdec8634
+    call_0x1cdf257ac(tempSp30, tempSp8, Ptr_0x1e790c010, Ptr_0x1ce1f53e0)  // 0x1cdec8634
+    // UNREAD 0x1cdec8640
+    let type_0x1cdec8640 = call_0x1cdeb0b54(Ptr_0x1e790c010, Ptr_0x1ce1f53e0)  // 0x1cdec8644
+    // UNREAD 0x1cdec8648
+    let initialValueF = tempSp8  // 0x1cdec8648
+    slotAtD90 = Published<type_0x1cdec8640>(initialValue: initialValueF)  // 0x1cdec8650
+    // UNREAD 0x1cdec8660
+    call_0x1cdebd834(tempSp30, Ptr_0x1e790c010, Ptr_0x1ce1f53e0)  // 0x1cdec8660
+    vm[0x38] = objAt38  // 0x1cdec8664
+    // UNREAD 0x1cdec866c
+    let objAt40 = ClassAt_0x1cdee6518()  // 0x1cdec8678
+    vm[0x40] = Init_0x1cdee05a8(objAt40)  // 0x1cdec8684
+    // UNREAD 0x1cdec868c
+    let objH = ClassAt_0x1cded00f8()  // 0x1cdec8698
+    objH[0x10] = 0  // 0x1cdec86a0
+    // UNREAD 0x1cdec86bc
+    objH[0x18] = Word_0x1e7926888_0  // 0x1cdec86c0
+    objH[0x20] = Word_0x1e7926888_8  // 0x1cdec86c0
+    objH[0x28] = 0  // 0x1cdec86c4
+    objH[0x30] = 0  // 0x1cdec86c4
+    objH[0x38] = 0x2fe  // 0x1cdec86cc
+    objH[0x3a] = 1  // 0x1cdec86d4
+    // UNREAD 0x1cdec86dc
+    objH[0x40] = call_0x1cdef0260(ClassRef_0x1cdec8510)  // 0x1cdec86e0
+    vm[0x58] = objH  // 0x1cdec86e4
+    // UNREAD 0x1cdec86ec
+    let objI = ClassAt_0x1cdedd664()  // 0x1cdec86f8
+    objI[0x10] = 0  // 0x1cdec8700
+    // UNREAD 0x1cdec8708
+    let slotAtE58 = objI.address(Offset_0x1e7910000_0xe58)  // 0x1cdec870c
+    slotAtE58 = Observation.Registrar()  // 0x1cdec871c
+    vm[0x60] = objI  // 0x1cdec8720
+    // UNREAD 0x1cdec8728
+    let objJ = ClassAt_0x1cdeee720()  // 0x1cdec8734
+    vm[0x68] = Init_0x1cdee451c(objJ)  // 0x1cdec8740
+    // UNREAD 0x1cdec8748
+    let objK = ClassAt_0x1ce11a3d8()  // 0x1cdec8754
+    objK[0x10] = 0  // 0x1cdec8758
+    vm[0x80] = objK  // 0x1cdec875c
+    // UNREAD 0x1cdec8764
+}
+func wave9_viewModelInitPartB_0x1cdec8770() {
+    var obj20 = allocObject(x0, x1, x2) // 0x1cdec8774
+    var field22 = obj20 + offset0578 // 0x1cdec8780
+    // UNREAD 0x1cdec8788
+    field22.storeEnumTagSinglePayload(tag: 1, emptyCases: 1, type: unreadType3) // 0x1cdec87b8
+    obj20.storeByte(offset0628, w24) // 0x1cdec87c4
+    obj20.storeWord(offset0568, 0) // 0x1cdec87d0
+    obj20.registrar570 = Registrar() // 0x1cdec87e0
+    self19.sub88 = obj20 // 0x1cdec87e4
+    // UNREAD 0x1cdec87ec
+    var obj2 = allocObject(x0, x1, x2) // 0x1cdec87fc
+    obj2.u16at10 = 0 // 0x1cdec8800
+    obj2.u8at12 = 0 // 0x1cdec8804
+    var temp30: UInt8 = 0 // 0x1cdec8814
+    // UNREAD 0x1cdec8818
+    obj2.publishedFd8 = Published(initialValue: temp30) // 0x1cdec8824
+    self19.sub90 = obj2 // 0x1cdec8828
+    // UNREAD 0x1cdec8830
+    var obj3 = allocObject(x0, x1, x2) // 0x1cdec8840
+    obj3.fieldAt10 = x21 // 0x1cdec8844
+    obj3.zeroAt18 = 0 // 0x1cdec884c
+    obj3.zeroAt28 = 0 // 0x1cdec8850
+    obj3.zeroAt38 = 0 // 0x1cdec8854
+    var w22: UInt16 = 0x00ff // 0x1cdec8858
+    obj3.u16at40 = w22 // 0x1cdec885c
+    obj3.zeroAt48 = 0 // 0x1cdec8860
+    obj3.zeroAt58 = 0 // 0x1cdec8864
+    obj3.registrar9c0 = Registrar() // 0x1cdec8874
+    self19.sub98 = obj3 // 0x1cdec8878
+    // UNREAD 0x1cdec8880
+    var obj4 = allocObject(x0, x1, x2) // 0x1cdec8890
+    var field21 = obj4 + offsetOf0f28 // 0x1cdec889c
+    field21.storeEnumTagSinglePayload(tag: 1, emptyCases: 1, type: AppIntentsEntityIdentifier) // 0x1cdec88d4
+    obj4.registrarF20 = Registrar() // 0x1cdec88e4
+    self19.subA0 = obj4 // 0x1cdec88e8
+    // UNREAD 0x1cdec88fc
+    var obj5 = allocObject(x0, x1, x2) // 0x1cdec8908
+    var subject5 = PassthroughSubject(obj5) // 0x1cdec8910
+    self19.subB8 = subject5 // 0x1cdec8914
+    self19.u16atC0 = 0 // 0x1cdec8918
+    var obj6 = allocObject(VolumeControlMetadata) // 0x1cdec892c
+    // UNREAD 0x1cdec8934
+    self19.subC8 = unreadVolumeControlInit // 0x1cdec8938
+    var field68 = self19.field68 // 0x1cdec893c
+    var x23 = field68.field78 // 0x1cdec8940
+    self19.subB0 = x23 // 0x1cdec8944
+    // UNREAD 0x1cdec894c
+    var obj7 = allocObject(x0, x1, x2) // 0x1cdec8958
+    obj7.zeroAt10 = 0 // 0x1cdec8964
+    obj7.u16at30 = w22 // 0x1cdec8968
+    obj7.zeroAt38 = 0 // 0x1cdec896c
+    obj7.zeroAt48 = 0 // 0x1cdec8970
+    obj7.u16at58 = w22 // 0x1cdec8974
+    obj7.u8at5a = 0 // 0x1cdec8978
+    obj7.u8at5d = 0 // 0x1cdec897c
+    obj7.u16at5b = 2 // 0x1cdec8984
+    obj7.registrar3a0 = Registrar() // 0x1cdec899c
+    // UNREAD 0x1cdec89a4
+    var obj8 = allocObject(x0, x1, x2) // 0x1cdec89b0
+    // UNREAD 0x1cdec89b8
+    var sub8 = unreadSub8Init // 0x1cdec89bc
+    // UNREAD 0x1cdec89c4
+    var obj9 = allocObject(x0, x1, x2) // 0x1cdec89d0
+    // UNREAD 0x1cdec89d8
+    var sub9 = unreadSub9Init // 0x1cdec89dc
+    // UNREAD 0x1cdec89e4
+    var obj10 = allocObject(x0, x1, x2) // 0x1cdec89f4
+    // UNREAD 0x1cdec8a04
+    var field24 = unreadCallResult // 0x1cdec8a08
+    // UNREAD 0x1cdec8a14
+    var designatedSelf = allocObject(x0, x1, x2) // 0x1cdec8a24
+    // UNREAD 0x1cdec8a40
+    self19.sub48 = sub8 // 0x1cdec8a54
+    self19.sub50 = finalResult // 0x1cdec8a54
+    self19.sub70 = obj7 // 0x1cdec8a58
+    self19.sub78 = field24 // 0x1cdec8a58
+    self19.subA8 = sub9 // 0x1cdec8a5c
+    let lazyGlobal = swiftOnce(token: 0x1e7910a28, fn: 0x1cdeb1508) // 0x1cdec8a94
+    return self19 // 0x1cdec8a60
+}
+func wave9_backgroundArtworkInitPartA_0x1cdf5ed04() {
+    var arg0Kept = arg0 // 0x1cdf5ed34
+    let arg1Kept = arg1 // 0x1cdf5ed30
+    let arg2Kept = arg2 // 0x1cdf5ed2c
+    let selfIsa = self.isa // 0x1cdf5ed38
+    // UNREAD 0x1cdeb0b54
+    // UNREAD 0x1e8d38a30
+    let tmpBuf = stackBuffer(sizeFrom: globalObjectWord40) // 0x1cdf5eda0
+    self.f0x10 = nil // 0x1cdf5edd4
+    self.f0x20 = nil // 0x1cdf5edd8
+    weakInitUnknownObject(&self.f0x18, nil) // 0x1cdf5ede4
+    self.f0x98 = nil // 0x1cdf5ede8
+    // UNREAD 0x1e0169458
+    self.f0xa0 = globalObject0458 // 0x1cdf5edf8
+    self.zero16(at: 0x28) // 0x1cdf5ee00
+    self.zero16(at: 0x38) // 0x1cdf5ee04
+    self.zero16(at: 0x48) // 0x1cdf5ee08
+    self.zero16(at: 0x58) // 0x1cdf5ee0c
+    self.zero16(at: 0x68) // 0x1cdf5ee10
+    self.zero16(at: 0x78) // 0x1cdf5ee14
+    self.zero16(at: 0x81) // 0x1cdf5ee18
+    // UNREAD 0x1d0143960
+    // UNREAD 0x1e635f528
+    let weakSelfBox = swift_allocObject(0x1ee69f470, 0x18, 7) // 0x1cdf5ee3c
+    weakInit(&weakSelfBox.f0x10, self) // 0x1cdf5ee48
+    // UNREAD 0x1d013dba0
+    let mainActorMeta = metadataAccessor0(0) // 0x1cdf5ee54
+    // UNREAD 0x1d013db90
+    let mainActor = MainActor.shared // 0x1cdf5ee74
+    let ctxA = swift_allocObject(0x1ee69f4e8, 0x48, 7) // 0x1cdf5ee8c
+    // UNREAD 0x1e0169c68
+    let globalC68 = loadGlobal0c68() // 0x1cdf5ee98
+    ctxA.f0x10 = mainActor // 0x1cdf5ee9c
+    ctxA.f0x18 = globalC68 // 0x1cdf5ee9c
+    ctxA.f0x20 = arg0Kept // 0x1cdf5eea0
+    ctxA.f0x28 = arg1Kept // 0x1cdf5eea0
+    ctxA.f0x30 = arg2Kept // 0x1cdf5eea4
+    ctxA.f0x38 = weakSelfBox // 0x1cdf5eea4
+    ctxA.f0x40 = selfIsa // 0x1cdf5eeb0
+    swift_beginAccess(&self.f0xa0, accessBuf, 0x21, nil) // 0x1cdf5eec8
+    // UNREAD 0x1d013dbc0
+    let t = protocolMetadata0() // 0x1cdf5eed4
+    let wt = witnessTableOf(t) // 0x1cdf5eefc
+    // UNREAD 0x1cdf5ef24
+    let taskBody = swift_allocObject(0x1ee69f510, 0x30, 7) // 0x1cdf5ef38
+    taskBody.f0x10 = mainActor // 0x1cdf5ef40
+    taskBody.f0x18 = globalC68 // 0x1cdf5ef40
+    // UNREAD 0x1ce1ee918
+    taskBody.f0x20 = closureFn918 // 0x1cdf5ef54
+    taskBody.f0x28 = ctxA // 0x1cdf5ef54
+    // UNREAD 0x1cdf5ef78
+    let r20 = witnessResult30 // 0x1cdf5ef7c
+    var executorRef = nil // 0x1cdf5ef94
+    var executorWitness = nil // 0x1cdf5ef94
+    var taskFlags = 0 // 0x1cdf5ef94
+    if r20 == 1 { // 0x1cdf5ef90
+        taskFlags = 0x1c00 // 0x1cdf5ef94
+    } else {
+        executorRef = tmpBuf // 0x1cdf5efd8
+        // UNREAD 0x1d013dbb0
+        taskFlags = 0x1c00 | (rawValue0 & 0xff) // 0x1cdf5efe4
+    }
+    if mainActor != nil { // 0x1cdf5ef98
+        let mainActorType = swift_getObjectType(mainActor) // 0x1cdf5ef9c
+        // UNREAD 0x1d013dae0
+        (executorRef, executorWitness) = unownedExecutor(mainActorType, globalC68, mainActor) // 0x1cdf5efc4
+    } else {
+        executorRef = nil // 0x1cdf5efec
+        executorWitness = nil // 0x1cdf5eff0
+    }
+    let op = swift_allocObject(0x1ee69f538, 0x20, 7) // 0x1cdf5f00c
+    // UNREAD 0x1ce1ee920
+    op.f0x10 = closureFn920 // 0x1cdf5f024
+    op.f0x18 = taskBody // 0x1cdf5f024
+    // UNREAD 0x1cdf5f040
+}
+func wave9_backgroundArtworkInitPartB_0x1cdf5f030() {
+    func partD(x19: inout UInt, x20: inout UInt, x22: inout UInt, x24: inout UInt, x25: inout UInt, x26: inout UInt, x27: inout UInt, fp: inout [Int: UInt], FP: UInt) -> UInt { // 0x1cdf5f030
+    fp[-0x90] = 0 // 0x1cdf5f030
+    fp[-0x88] = 0 // 0x1cdf5f030
+    var x1: UInt = FP - 0x90 // 0x1cdf5f034
+    fp[-0x80] = x20 // 0x1cdf5f038
+    fp[-0x78] = x26 // 0x1cdf5f038
+    x8 = 0x1e0169000 // 0x1cdf5f044
+    x8 = ld(x8 + 0x430) // 0x1cdf5f048
+    x16 = 0x1ce1ee000 // 0x1cdf5f04c
+    x16 = x16 + 0x928 // 0x1cdf5f050
+    x17 = 0x720f // 0x1cdf5f054
+    x16 = pacda(x16, x17) // 0x1cdf5f058
+    x3 = x16 // 0x1cdf5f05c
+    x2 = x8 + 8 // 0x1cdf5f060
+    x0 = x22 // 0x1cdf5f064
+    x0 = swift_task_create(x0, x1, x2, x3) // 0x1cdf5f068
+    x21 = x0 // 0x1cdf5f06c
+    x1 = 0x1e7913000 // 0x1cdf5f070
+    x1 = x1 + 0x7e0 // 0x1cdf5f074
+    x2 = 0x1ce1f3000 // 0x1cdf5f078
+    x2 = x2 + 0xfb0 // 0x1cdf5f07c
+    x0 = x27 // 0x1cdf5f080
+    // UNREAD 0x1cdebd834
+    x27 = AnyCancellableMetadata // 0x1cdf5f090
+    w1 = ldw(x27 + 0x30) // 0x1cdf5f094
+    w2 = ldh(x27 + 0x34) // 0x1cdf5f098
+    x0 = swift_allocObject(x27, w1, w2) // 0x1cdf5f09c
+    x20 = x0 // 0x1cdf5f0a0
+    x16 = 0x1cdf5f000 // 0x1cdf5f0a8
+    x16 = x16 + 0x538 // 0x1cdf5f0ac
+    x17 = 0xf08 // 0x1cdf5f0b0
+    x16 = pacia(x16, x17) // 0x1cdf5f0b4
+    x0 = x16 // 0x1cdf5f0b8
+    x1 = x21 // 0x1cdf5f0bc
+    x0 = AnyCancellable_init(x0, x1) // 0x1cdf5f0c0
+    // UNREAD 0x1cdf5f538
+    x1 = x0 // 0x1cdf5f0c4
+    x0 = FP - 0x98 // 0x1cdf5f0c8
+    x22 = fp[-0xc0] // 0x1cdf5f0cc
+    x20 = x22 // 0x1cdf5f0d0
+    // UNREAD 0x1ce074d08
+    x0 = FP - 0x70 // 0x1cdf5f0e8
+    swift_endAccess(x0) // 0x1cdf5f0ec
+    x0 = 0x1ee69f000 // 0x1cdf5f0f8
+    x0 = x0 + 0x470 // 0x1cdf5f0fc
+    w1 = 0x18 // 0x1cdf5f100
+    w2 = 7 // 0x1cdf5f104
+    x0 = swift_allocObject(x0, w1, w2) // 0x1cdf5f108
+    x26 = x0 // 0x1cdf5f10c
+    x0 = x26 + 0x10 // 0x1cdf5f110
+    x1 = x19 // 0x1cdf5f114
+    swift_weakInit(x0, x1) // 0x1cdf5f118
+    x20 = fp[-0xd0] // 0x1cdf5f124
+    x0 = MainActor_shared() // 0x1cdf5f128
+    x21 = x0 // 0x1cdf5f12c
+    x0 = 0x1ee69f000 // 0x1cdf5f130
+    x0 = x0 + 0x560 // 0x1cdf5f134
+    w1 = 0x28 // 0x1cdf5f138
+    w2 = 7 // 0x1cdf5f13c
+    x0 = swift_allocObject(x0, w1, w2) // 0x1cdf5f140
+    x23 = x0 // 0x1cdf5f144
+    st(x21, x23 + 0x10) // 0x1cdf5f148
+    x20 = 0x1e0169000 // 0x1cdf5f14c
+    x20 = ld(x20 + 0xc68) // 0x1cdf5f150
+    st(x20, x23 + 0x18) // 0x1cdf5f154
+    st(x26, x23 + 0x20) // 0x1cdf5f154
+    fp[-0xd0] = x26 // 0x1cdf5f158
+    x1 = FP - 0x70 // 0x1cdf5f15c
+    x0 = x22 // 0x1cdf5f160
+    w2 = 0x21 // 0x1cdf5f164
+    x3 = 0 // 0x1cdf5f168
+    swift_beginAccess(x0, x1, w2, x3) // 0x1cdf5f16c
+    x28 = fp[-0xc8] // 0x1cdf5f170
+    x0 = x28 // 0x1cdf5f174
+    w1 = 1 // 0x1cdf5f178
+    w2 = 1 // 0x1cdf5f17c
+    x26 = fp[-0xd8] // 0x1cdf5f180
+    x3 = x26 // 0x1cdf5f184
+    x8 = fp[-0xe8] // 0x1cdf5f188
+    // UNREAD 0x1cdf5f18c
+    x0 = 0x1ee69f000 // 0x1cdf5f190
+    x0 = x0 + 0x588 // 0x1cdf5f194
+    w1 = 0x30 // 0x1cdf5f198
+    w2 = 7 // 0x1cdf5f19c
+    x0 = swift_allocObject(x0, w1, w2) // 0x1cdf5f1a0
+    x22 = x0 // 0x1cdf5f1a4
+    st(x21, x22 + 0x10) // 0x1cdf5f1a8
+    st(x20, x22 + 0x18) // 0x1cdf5f1a8
+    x16 = 0x1ce1ee000 // 0x1cdf5f1ac
+    x16 = x16 + 0x938 // 0x1cdf5f1b0
+    x17 = 0xf08 // 0x1cdf5f1b4
+    x16 = pacda(x16, x17) // 0x1cdf5f1b8
+    st(x16, x22 + 0x20) // 0x1cdf5f1bc
+    st(x23, x22 + 0x28) // 0x1cdf5f1bc
+    // UNREAD 0x1ce1ee938
+    x0 = x28 // 0x1cdf5f1c0
+    w1 = 1 // 0x1cdf5f1c4
+    x2 = x26 // 0x1cdf5f1c8
+    x8 = fp[-0xf0] // 0x1cdf5f1cc
+    // UNREAD 0x1cdf5f1d0
+    x20 = x0 // 0x1cdf5f1d4
+    if w20 == 1 { // 0x1cdf5f1e4
+    w24 = 0x1c00 // 0x1cdf5f1ec
+    } else { // 0x1cdf5f230
+    x20 = x28 // 0x1cdf5f230
+    // UNREAD 0x1d013dbb0
+    w24 = 0x1c00 // 0x1cdf5f238
+    x24 = (x24 & ~0xff) | (x0 & 0xff) // 0x1cdf5f23c
+    } // 0x1cdf5f240
+    if x21 != 0 { // 0x1cdf5f1f0
+    x0 = x21 // 0x1cdf5f1f4
+    x0 = swift_getObjectType(x0) // 0x1cdf5f1f8
+    x25 = x0 // 0x1cdf5f1fc
+    x0 = x21 // 0x1cdf5f200
+    x1 = 0x1e0169000 // 0x1cdf5f208
+    x1 = ld(x1 + 0xc68) // 0x1cdf5f20c
+    x20 = x21 // 0x1cdf5f210
+    x0 = x25 // 0x1cdf5f214
+    // UNREAD 0x1d013dae0
+    x20 = x0 // 0x1cdf5f21c
+    x25 = x1 // 0x1cdf5f220
+    } else { // 0x1cdf5f244
+    x20 = 0 // 0x1cdf5f244
+    x25 = 0 // 0x1cdf5f248
+    } // 0x1cdf5f24c
+    x0 = 0x1ee69f000 // 0x1cdf5f24c
+    x0 = x0 + 0x5b0 // 0x1cdf5f250
+    w1 = 0x20 // 0x1cdf5f254
+    w2 = 7 // 0x1cdf5f258
+    x0 = swift_allocObject(x0, w1, w2) // 0x1cdf5f25c
+    x4 = x0 // 0x1cdf5f260
+    x16 = 0x1ce1ee000 // 0x1cdf5f264
+    x16 = x16 + 0x940 // 0x1cdf5f268
+    x17 = 0x720f // 0x1cdf5f26c
+    x16 = pacda(x16, x17) // 0x1cdf5f270
+    st(x16, x4 + 0x10) // 0x1cdf5f274
+    st(x22, x4 + 0x18) // 0x1cdf5f274
+    // UNREAD 0x1ce1ee940
+    x8 = x25 | x20 // 0x1cdf5f278
+    if x8 != 0 { // 0x1cdf5f27c
+    fp[-0xb8] = 0 // 0x1cdf5f280
+    fp[-0xb0] = 0 // 0x1cdf5f280
+    x1 = FP - 0xb8 // 0x1cdf5f284
+    fp[-0xa8] = x20 // 0x1cdf5f288
+    fp[-0xa0] = x25 // 0x1cdf5f288
+    } else { // 0x1cdf5f290
+    x1 = 0 // 0x1cdf5f290
+    } // 0x1cdf5f294
+    x16 = 0x1ce1ee000 // 0x1cdf5f294
+    x16 = x16 + 0x948 // 0x1cdf5f298
+    x17 = 0x720f // 0x1cdf5f29c
+    x16 = pacda(x16, x17) // 0x1cdf5f2a0
+    x3 = x16 // 0x1cdf5f2a4
+    x8 = 0x1e0169000 // 0x1cdf5f2a8
+    x8 = ld(x8 + 0x430) // 0x1cdf5f2ac
+    x2 = x8 + 8 // 0x1cdf5f2b0
+    x0 = x24 // 0x1cdf5f2b4
+    // UNREAD 0x1ce1ee948
+    x0 = swift_task_create(x0, x1, x2, x3) // 0x1cdf5f2b8
+    x21 = x0 // 0x1cdf5f2bc
+    x1 = 0x1e7913000 // 0x1cdf5f2c0
+    x1 = x1 + 0x7e0 // 0x1cdf5f2c4
+    x2 = 0x1ce1f3000 // 0x1cdf5f2c8
+    x2 = x2 + 0xfb0 // 0x1cdf5f2cc
+    x0 = x28 // 0x1cdf5f2d0
+    // UNREAD 0x1cdebd834
+    w1 = ldw(x27 + 0x30) // 0x1cdf5f2d8
+    w2 = ldh(x27 + 0x34) // 0x1cdf5f2dc
+    x0 = x27 // 0x1cdf5f2e0
+    x0 = swift_allocObject(x0, w1, w2) // 0x1cdf5f2e4
+    x20 = x0 // 0x1cdf5f2e8
+    x16 = 0x1cdf5f000 // 0x1cdf5f2f0
+    x16 = x16 + 0xb44 // 0x1cdf5f2f4
+    x17 = 0xf08 // 0x1cdf5f2f8
+    x16 = pacia(x16, x17) // 0x1cdf5f2fc
+    x0 = x16 // 0x1cdf5f300
+    x1 = x21 // 0x1cdf5f304
+    x0 = AnyCancellable_init(x0, x1) // 0x1cdf5f308
+    // UNREAD 0x1cdf5fb44
+    x1 = x0 // 0x1cdf5f30c
+    x0 = FP - 0x98 // 0x1cdf5f310
+    x20 = fp[-0xc0] // 0x1cdf5f314
+    // UNREAD 0x1ce074d08
+    x0 = FP - 0x70 // 0x1cdf5f32c
+    swift_endAccess(x0) // 0x1cdf5f330
+    return x19 // 0x1cdf5f33c
+    } // 0x1cdf5f358
+}
+final class Wave9_volumeControlInit_0x1ce13e9d4 {
+    //   +0x10: pointer-size, initial 0 // 0x1ce13e9e8
+    //   +0x18: Bool, initial true // 0x1ce13e9f0
+    //   +0x20: reference to the object allocated at 0x1ce13ea04 (x19), initial that object // 0x1ce13ea2c
+    //   +UNREAD 0x1ce13ea30: Observation.Registrar, initial Registrar() // 0x1ce13ea3c
+    init() {
+        self.p10 = 0
+        self.p18 = true
+        // 0x1ce13e9fc: w1 = metadata[+0x30] (instance size) // 0x1ce13e9fc
+        // 0x1ce13ea00: w2 = metadata[+0x34] (alignment mask) // 0x1ce13ea00
+        // UNREAD 0x1ce13ea04: bl swift_allocObject(metadata, w1, w2) -> x0 = new object, kept as x19 // 0x1ce13ea04
+        //   +0x10: Bool, initial false // 0x1ce13ea0c
+        //   +0x18: pointer-size, initial 0 // 0x1ce13ea10
+        //   +0x20: UInt16, initial 1 // 0x1ce13ea14
+        //   +0x22: Bool, initial false // 0x1ce13ea18
+        //   +UNREAD 0x1ce13ea20 offset: Observation.Registrar (offset loaded from 0x1e7910000+0x8d8), initial Registrar() via bl 0x1d0143960 // 0x1ce13ea28
+        // UNREAD 0x1ce13ea28: bl 0x1d0143960 (Observation.Registrar.init, sret x8 = x19 + offset) // 0x1ce13ea28
+        self.p20 = x19
+        // UNREAD 0x1ce13ea3c: bl 0x1d0143960 (Observation.Registrar.init, sret x8 = self + offset) // 0x1ce13ea3c
+        self.observationRegistrar = Observation.Registrar() // 0x1ce13ea3c
+        // 0x1ce13ea40: x0 = self (return value) // 0x1ce13ea40
+    }
+
+    init() {
+        // UNREAD 0x1ce11a3e4: adrp+add -> class reference at 0x1e790fdf0 (name not in .s) // 0x1ce11a3e4
+        // UNREAD 0x1ce11a3ec: bl objc_opt_self(classRef) -> result in x0, returned as-is // 0x1ce11a3ec
+        // 0x1ce11a3f0: x1 = 0 (scratch, not returned) // 0x1ce11a3f0
+    }
+}
+final class Wave9_timeControlInit_0x1cdee451c {
+    init() { // 0x1cdee451c
+        let x19 = self // 0x1cdee4530
+        self.field0x10 = false
+        let q0: (UInt64, UInt64) = (0, 0) // 0x1cdee4538
+        self.field0x18 = q0
+        self.field0x28 = q0
+        self.field0x38 = q0
+        self.field0x48 = 2
+        self.field0x50 = 0
+        self.field0x58 = true
+        let obj60 = swiftAllocObject(meta60) // 0x1cdee456c
+        self.field0x60 = obj60
+        self.field0x68 = unread_1cdee4588
+        self.field0x70 = PassthroughSubject() // 0x1cdee45d4
+        self.field0x78 = PassthroughSubject() // 0x1cdee4600
+        let obj80 = swiftAllocObject(meta80) // 0x1cdee4618
+        let g0 = 0x1e790dbf0
+        let g0b = 0x1e790dbf8
+        obj80.field0x10 = g0 // 0x1cdee463c
+        obj80.field0x18 = g0b // 0x1cdee4640
+        obj80.field0x20 = 0 // 0x1cdee4644
+        obj80.field0x28 = true // 0x1cdee4648
+        obj80.field0x30 = 0 // 0x1cdee464c
+        obj80.field0x38 = 0 // 0x1cdee464c
+        obj80.field0x40 = true // 0x1cdee4650
+        let ref48 = 0x1e0169458
+        obj80.field0x48 = ref48 // 0x1cdee465c
+        obj80.field0x50 = 0 // 0x1cdee465c
+        let x21 = obj80 + fieldOffset_0x1e790fa38
+        obj80.registrar = Observation.Registrar() // 0x1cdee4674
+        self.field0x80 = obj80 // 0x1cdee4678
+        self.field0x88 = 0 // 0x1cdee4678
+        self.field0x90 = PassthroughSubject() // 0x1cdee46a4
+        let x8 = self + fieldOffset_0x1e7910c98
+        self.registrar = Observation.Registrar() // 0x1cdee46b4
+        return self // 0x1cdee46b8
+    }
+}
+func wave9_windowPropertiesInit_0x1cdff2790() {
+    final class SubObject1cdff2790 { // 0x1cdff2790
+        var f_0x10: Bool
+        var f_0x11: Bool
+        var f_0x18: (UInt64, UInt64)
+        var f_0x28: (UInt64, UInt64)
+        var f_0x38: UInt64
+        var f_0x40: UInt64
+        var f_0x48: UInt8
+        var f_0x50: (UInt64, UInt64)
+        var f_dyn248: UserInterfaceSizeClass?
+        var f_dyn250: Bool
+        var f_dyn258: UInt64
+        var f_dyn260_0x00: (UInt64, UInt64)
+        var f_dyn260_0x10: UInt64
+        var f_dyn260_0x18: (UInt64, UInt64)
+        var f_dyn260_0x28: (UInt64, UInt64)
+        var f_dyn260_0x38: UInt8
+        var f_dyn320: AnyObject
+        var f_dyn7b0: ObservationRegistrar
+
+        init() { // 0x1cdff2790
+            f_0x10 = false // 0x1cdff27ac
+            f_0x11 = false // 0x1cdff27ac
+            f_0x18 = (UInt64(0), UInt64(0)) // 0x1cdff27b4
+            f_0x28 = (UInt64(0), UInt64(0)) // 0x1cdff27b8
+            f_0x38 = UInt64(0) // 0x1cdff27c0
+            f_0x40 = UInt64(0x3ff0000000000000) // 0x1cdff27c0
+            f_0x48 = UInt8(0) // 0x1cdff27c4
+            f_0x50 = (UInt64(0), UInt64(0)) // 0x1cdff27c8
+            _ = UserInterfaceSizeClass.self // 0x1cdff27dc
+            f_dyn250 = false // 0x1cdff2818
+            f_dyn258 = UInt64(0) // 0x1cdff2824
+            f_dyn260_0x00 = (UInt64(0), UInt64(0)) // 0x1cdff2834
+            let v500 = UInt64(0x500) // 0x1cdff2838
+            f_dyn260_0x10 = v500 // 0x1cdff283c
+            f_dyn260_0x18 = (UInt64(0), UInt64(0)) // 0x1cdff2844
+            f_dyn260_0x28 = (UInt64(0), UInt64(0)) // 0x1cdff2848
+            f_dyn260_0x38 = UInt8(0) // 0x1cdff284c
+            var tmp_0x00: (UInt64, UInt64) = (UInt64(0), UInt64(0)) // 0x1cdff2858
+            var tmp_0x10 = UInt64(0x500) // 0x1cdff285c
+            var tmp_0x18: (UInt64, UInt64) = (UInt64(0), UInt64(0)) // 0x1cdff2860
+            var tmp_0x28: (UInt64, UInt64) = (UInt64(0), UInt64(0)) // 0x1cdff2864
+            var tmp_0x38 = UInt8(0) // 0x1cdff2868
+            let size = returnedMetadataSize // 0x1cdff2880
+            let alignMask = returnedMetadataAlignMask // 0x1cdff2884
+            let allocated = swift_allocObject(returnedMetadata, size, alignMask) // 0x1cdff2888
+            f_dyn320 = publisherFromCall // 0x1cdff2898
+            f_dyn7b0 = ObservationRegistrar() // 0x1cdff28a8
+            return // 0x1cdff28ac
+        }
+    }
+}
+#endif
