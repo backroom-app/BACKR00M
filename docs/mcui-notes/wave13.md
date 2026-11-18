@@ -331,3 +331,100 @@ File ported: AppleMusicReplica/Views/MCUI/MCUINowPlayingView+MiniPlayerContent.s
 ## Typecheck (last run)
 - No-flag run: exit 0, no output.
 - Flagged run (MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM MCUI_APPLE_INTERNAL): 6 errors, all in other owners' files (MCUINowPlayingViewController+Transitions.swift etc.); none in MCUIMiniBarParts.swift. Output: $S/w13-M2-flagged.txt
+# K5 notes: 0x1ce1b4094 (NowPlayingViewController lifecycle method)
+
+Identity: no vtable slot, no ObjC selector, no caller found. Header of MCUINowPlayingViewController.swift calls it "lifecycle".
+Written as unread_1ce1b4094 in an extension of MCUI.NowPlayingViewController. Not an override.
+Dump: $S/d-1ce1b4094.s (913 lines, read fully). Ends at 0x1ce1b4ec4; 0x1ce1b4e6c-0x1ce1b4ec4 is a separate function (not part of this).
+
+Ported (read and written):
+- 0x1ce1b40f8-0x1ce1b417c: Logger static accessor (global 0x1e7926000+0x7a0). Written as stub unread_1ce1b4630_logger(); the Logger instance name is unread.
+- 0x1ce1b42d0-0x1ce1b42e0: weak load of field 0x58 (hostingViewController, slot 0x1e790ea88). The controller field map says 0x58 = weak hostingViewController. The old partial said "weak delegate". The map is the better source, but the slot-to-field link is not checked against the cache here.
+- 0x1ce1b42e8-0x1ce1b42fc: hostingController.view, force unwrapped (brk trap if nil).
+- 0x1ce1b4300-0x1ce1b4318: view.window; nil goes to the error path.
+- 0x1ce1b4620-0x1ce1b46e8 (error path): logger.error("Unable set up AX invert colors suppression because no window was found."). The string is read from 0x1ce278000+0x9c0.
+
+Not ported (unread, present only as stub call):
+- 0x1ce1b431c-0x1ce1b4374: field 0x08 nowPlayingController -> viewModel witness (+0x28) -> lifecycle (+0x28 of NPVM). Read, but the code using it is unread. Stub unread_1ce1b4340(window) holds the rest.
+- 0x1ce1b4374-0x1ce1b4538: Observations context (MainActor.shared + lifecycle), Observations.init, closure 0x1ce1c2d40 (unread). Element type unknown, so not written.
+- 0x1ce1b4540-0x1ce1b4620: witness/tail calls (key 0x4f8, 0x60f0, 0xa0d1) on types not identified.
+- 0x1ce1b4718-0x1ce1b4840: task spawn (swift_task_create) and AnyCancellable(...) with 0x1ce074d08 (unread helper), store into field 0x78 path (videoFullscreenObserver?) not resolved.
+- 0x1ce1b48d0-0x1ce1b48d8: calls 0x1ce1c14b4 and 0x1ce1c08ac (unread); result x28 is used as the trait handler context.
+- 0x1ce1b4910-0x1ce1b4990: registerForTraitChanges on the window with [UITraitUserInterfaceStyle, UITraitAccessibilityContrast], handler 0x1ce1c1000+0xe9c (unread body). Not written: depends on x28 (unread).
+- 0x1ce1b49a8-0x1ce1b49d0: window.traitCollection -> 0x1ce1c0948 (unread).
+- 0x1ce1b49d4-0x1ce1b4a08: field 0x70 read (dismissalCancellationAnimator?), protocol call with key 0x3906/0x48d8; not resolved.
+- 0x1ce1b4a0c-0x1ce1b4aa8: Publisher.sink (0x1cdead640 unread, closure 0x1ce1c1000+0xea4 unread) -> AnyCancellable.store(in: &subscriptions) (field 0x28, read via 0x1ce1b4a94 swift_beginAccess on x25+0x... unresolved).
+- 0x1ce1b4ab8-0x1ce1b4c20: second Observations with weak self box (weakinit of self, 0x1ce1b4400 block), closure 0x1ce1c1000+0xeac (unread).
+- 0x1ce1b4c20-0x1ce1b4d58: AnimationController-like context and a second swift_task_create (0x1ce1b4d58), handler 0x1ce1c1000+0xe80 (unread).
+- 0x1ce1b4d78-0x1ce1b4e24: AnyCancellable store and final witness calls (key 0x4f8) on field offset 0xd8 (unread).
+- 0x1ce1b4e48-0x1ce1b4e64: swift_once path for the logger global (0x1e790d000+0x268).
+
+Other notes:
+- Generic parameter: Controller in the stubs is not needed; the stubs take only UIWindow.
+- Two helper names exist in the controller file: logNoWindow in a separate MCUI_UNREAD-gated extension of UNREAD_ENCLOSING_TYPE (line ~1007) and the placeholder UNREAD_0x1ce1b4094 (line ~909) in the same gated block. My port defines its own private logNoWindow in a different type, so there is no clash, but the placeholder is a duplicate and should be deleted by the owner. Not touched (edit-nothing-else rule).
+- Typecheck was not run (system rule: never compile). Not verified.
+- Removed controller comment lines "UNREAD 0x1ce1b4094 ..." (the 3-line block at the top of the "Next unread" list). The next-unread addresses list is kept.
+
+## w14 K2 (source edits, no build)
+- j61 0x1ce1ba3cc is ported as nowPlayingPresentationState() -> NPVM.DeviceMetrics (the 0x39-byte struct is DeviceMetrics?; keypath root WindowProperties leaf DeviceMetrics?). Fallback needs j31 (0x1ce1b5df8, still UNREAD).
+- j64 isMiniPlayerInstalled uses it: layout nil traps, compact/compactLandscape reads presentation, else false.
+- port1cdf3f7f4 (0x1cdf3f7f4) fully ported; its helpers 0x1cdf40404, 0x1cdfda3dc, 0x1cdeacd2c and __UIEnhancedLandscapeEnabled are unread_ stubs.
+- Full list of what is still unread: $S/notes-w14-K2.md (scratchpad).
+
+## K4 (wave 14): collapse end
+
+## What was done
+- New file AppleMusicReplica/Views/MCUI/MCUIControllerCollapseEnd.swift (gated MCUI_NEEDS_NPVM): extension of MCUI.NowPlayingViewController with
+  - unread_1ce1bc350(): literal port. Sets miniPlayerContainer.hidesBackground to isMiniPlayerInstalled.
+  - unread_1ce1bc3c4(reversed:ctx:): literal port of closure 0x1ce1bc3c4 (reversed branch: delegate call, phase = collapsing, spring animation to mini style; else branch: unread_1ce1b9f0c when not interactive).
+  - collapseEnd(animated:): literal port of j51 0x1ce1b9694 (the old placeholder was "UNREAD 0x1ce1b9694"). Called from AnimationController.animationEnded at 0x1ce1bc8d8 (animationEnded calls it with w0 = 1 when the phase is 4 = collapsing).
+  - unread_1ce1b9694_priority() and unread_1ce1b9694_body(): placeholders for the Task pieces that are not read.
+  - extension NowPlayingViewControllerDelegate: default bodies (preconditionFailure) for the two requirements, so DelegateAdapter still conforms.
+- Controller file MCUINowPlayingViewController.swift:
+  - Protocol NowPlayingViewControllerDelegate: @objc removed (inout Bool args cannot be @objc). Two requirements added, gated MCUI_NEEDS_NPVM.
+  - Deleted: placeholder unread_1ce1bc350 in the class body; unread_1ce1bc3c4 with its sketch (moved); the j51 "MARK" sketch comment; the "closure bodies" sketch comment; the "// UNREAD 0x1ce1b9694" marker in animationEnded (replaced by the call) and the stray marker in wave10_collapseDarkGlassStyle; the whole wave10_collapseToMiniBar_0x1ce1b9694 machine sketch (inside #if MCUI_UNREAD).
+  - Kept: the 0x1ce1b57ec comment (still unread).
+
+## Field cells (checked by reading the cache slot values)
+- 0x1e790e880 = 0x18 = collapsedVC
+- 0x1e790e888 = 0x20 = expandedVC
+- 0x1e790e898 = 0x10 = uiHostingController
+- 0x1e790e8a0 = 0x80 = backdropView
+- 0x1e790e788 = 0x40 = delegate (weak)
+- 0x1e790ea90 = 0x08 = nowPlayingController
+- 0x1e6368d88 = 0x410 = miniPlayerContainer, offset inside the CollapsedTabAccessoryViewController object
+- 0x1e6368e20 = 0x3f0 = windowProperties (ContentViewController)
+- Spring constant: d @0x1ce1eb5c8 = 0.8 (read from cache).
+
+## Function reading
+- 0x1ce1bc350: guard collapsedVC else trap; container = collapsed.miniPlayerContainer (cell 0x1e6368d88); container setter 0x1ce1baa98 with getter 0x1ce1ba620 (isMiniPlayerInstalled). The setter is hidesBackground (name taken from the NativeNowPlaying.swift note, 0x1ce1baa98 / 0x1ce1ba970; not re-checked here).
+- 0x1ce1bc3c4 (closure): reversed (bit 0 of w0): weak delegate load at self+0x40; if non-nil, call witness at WT+8 with (&true, &false, true); then lifecycle = vm.lifecycle; transitionPhase = 4 (collapsing) (the setter 0x1ce18f6c8 when the old value is already 4, else withMutation keypath 0x1ce217c80 as for any setter); if isMiniPlayerInstalled: spring(response: sheetMetrics.transitionSpringParametersHighSpeed(false)._response * 0.8, damping: ._dampingRatio, blend 0), withAnimation { presentation.playerStyle = .mini }. Not reversed: if !ctx.isInteractive -> unread_1ce1b9f0c().
+- 0x1ce1b9694 (j51), 0x1ce1b9694..0x1ce1b9afc (0x468 bytes). Traps (brk #1) at 0x1ce1b9b00 / 0x1ce1b9b04 are the two guard-lets (backdropView, collapsedVC). Order:
+  1. backdropView! -> unread_1ce18b42c(backdrop) (0x1ce1b975c)
+  2. collapsedVC! -> unread_1ce1b57ec(collapsed) (0x1ce1b9780). NOTE: the old Transitions.swift collapseToMiniBar passes expandedVC here; the asm loads cell 0x880 (= collapsedVC). Asm wins.
+  3. unread_1cdeec340(true) (0x1ce1b978c)
+  4. presentation.playerStyle = .mini (setter 0x1cdf35360, byte 0)
+  5. weak delegate: if non-nil, witness at WT+0x10 with (&true, &false, animated) (0x1ce1b983c)
+  6. lifecycle.transitionPhase = .collapsed (5) (setter 0x1ce18f6c8 when already 5, else withMutation keypath 0x1ce217c80)
+  7. Task: Task(priority: TaskPriority?) { @MainActor, captures self (strong) and MainActor.shared } (swift_task_create at 0x1ce1b9abc). Nothing is logged here.
+  Logger copies (alloca and copy of global 0x1e7913000+0x7e0 via 0x1cdeb0b54 / 0x1cdebd834) have no Swift-visible effect except as the Task priority source (below).
+
+## Still UNREAD
+- Task priority: the global at 0x1e7913000+0x7e0 is Optional<TaskPriority> (proven: the asm calls Swift.TaskPriority.rawValue getter at 0x1ce1b9a40 and the VWT tests for nil). Its Swift name is not decoded. Code: unread_1ce1b9694_priority().
+- Task body: swift_task_create gets AsyncFunctionPointer 0x1ce217d10 (-> forwarder 0x1cded1a98 -> async body 0x1cded18e8, NOT READ), and the closure context holds AsyncFunctionPointer 0x1ce217d08 (-> forwarder 0x1ce1c27a4 -> 0x1ce1b7424, which calls swift_task_switch to MainActor with continuation 0x1ce1c3314, NOT READ). Code: unread_1ce1b9694_body().
+- Delegate requirements (see below).
+- 0x1ce1ba620 (isMiniPlayerInstalled) is already in the file and is used as is.
+
+## NowPlayingViewControllerDelegate requirement names
+- Not found. The two call sites are:
+  - WT+8, call instruction 0x1ce1bc478 (in closure 0x1ce1bc3c4): args (indirect Bool true, indirect Bool false, direct 1).
+  - WT+0x10, call instruction 0x1ce1b983c (in j51 0x1ce1b9694): args (indirect Bool true, indirect Bool false, animated).
+- The two indirect Bool args are inferred to be inout (a non-generic Bool passed by address). Not proven.
+- Requirements are named by call address: unread_1ce1bc478 and unread_1ce1b983c. Rename them once the real names are read (DelegateAdapter in MCUINowPlayingController+Installation.swift is UNREAD, so it needs the same names).
+- Symbol scan (reverse/dsc-24A446/.../dyld_shared_cache_arm64e.symbols, scratchpad w14-k4-scan.py): done, 16 strings. Only the MediaCoreUI type symbol (_symbolic $s11MediaCoreUI32NowPlayingViewControllerDelegateP) and ObjC protocol symbols of other frameworks (MRU, NA, CPU). No Swift requirement or dispatch-thunk names for MediaCoreUI, so the names are NOT recoverable from the symbol table.
+
+## Notes for the owner
+- Transitions.swift collapseToMiniBar(animated:) (MCUINowPlayingViewController+Transitions.swift) is an older port of the same j51 function. It is not in my file and I did not touch it. It should be deleted once collapseEnd(animated:) is in. Its differences: expandedVC for 0x1ce1b57ec, and an empty Task.
+- Spring code (sheet metrics -> Animation.spring) now appears in unread_1ce1b9f0c and in unread_1ce1bc3c4. One shared helper would fit the one-way-to-do-it rule; not done here.
+- The #if MCUI_UNREAD wave10 sketches are not compiled. Only the j51 sketch was removed; the others are untouched.
+- Typecheck: no-flag run prints nothing, exit 0. With MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM MCUI_APPLE_INTERNAL: 56 errors, all in MCUINowPlayingView+MiniPlayerContent.swift, MCUIMetadataCustomView.swift, MCUIMiniBarModifiers.swift, MCUIMetadataParts.swift. 0 in MCUIControllerCollapseEnd.swift, MCUINowPlayingViewController.swift, MCUINowPlayingController+Installation.swift.

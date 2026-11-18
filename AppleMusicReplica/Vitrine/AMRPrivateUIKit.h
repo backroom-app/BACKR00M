@@ -73,6 +73,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSString *)stringFromSeconds:(double)seconds;
 @end
 
+@interface MPAVRoute : NSObject
+@property (nonatomic, readonly) BOOL isDeviceRoute;
+@property (nonatomic, readonly) NSString *routeName;
+@end
+
 /// AccessibilityUtilities private C function (stub tbd in Stubs/). MediaCoreUI uses it for time accessibility labels.
 FOUNDATION_EXTERN NSString * _Nullable AXDurationStringForDuration(double duration);
 
