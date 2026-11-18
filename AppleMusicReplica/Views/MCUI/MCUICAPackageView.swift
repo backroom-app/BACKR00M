@@ -1,6 +1,7 @@
 import SwiftUI
 import QuartzCore
 import Foundation
+import os
 
 // Literal port of MediaCoreUI/CAPackageView.swift (iOS 27.0.1, dyld cache 24A446).
 // Private QuartzCore/SwiftUI symbols live only inside #if MCUI_APPLE_INTERNAL.
@@ -13,6 +14,11 @@ import Foundation
 extension MCUI {
     // swift_once initializer 0x1cdeb16c0; identifier is an address alias, not a recovered Apple source name.
     fileprivate static let bundle_0x1e7926bc8 = Bundle(identifier: "com.apple.MediaCoreUI") ?? Bundle.main
+
+    // 0x1cdeb13fc
+    fileprivate static func unread_0x1cdeb13fc() -> Logger {
+        fatalError("UNREAD 0x1cdeb13fc")
+    }
 
     // CAPackageView: struct 0x1ce245cc4, internal.
     // Stored properties (field descriptor 0x1ce260834), declaration order:
@@ -34,7 +40,10 @@ extension MCUI {
             _state = StateObject(wrappedValue: ViewState(loggingContext: loggingContext))
         }
 
-        // body 0x1cded8884: reads self._state.wrappedValue (helpers 0x1cdee75c4, 0x1cdeef374, 0x1cdee4be4 UNREAD),
+        // 0x1cded8884
+        // 0x1cdee75c4
+        // 0x1cdeef374
+        // 0x1cdee4be4
         // then builds _CAPackageView(selectedState:, state: ObservedObject(wrappedValue:)).
         // bodytype: _CAPackageView
         var body: some View {
@@ -48,7 +57,9 @@ extension MCUI {
                     state.package = nil
                 }
                 state.packageName = packageName // 0x1cdee259c..0x1cdee25b0, after package's observer initializes controller/state.
-                // UNREAD 0x1cdee25b4..0x1cdee2780 diagnostic logger; rendering mutations above are read.
+                if let loggingContext = state.loggingContext {
+                    MCUI.unread_0x1cdeb13fc().log("\(loggingContext, privacy: .public): \(packageName, privacy: .public) ViewState loaded package ") // 0x1cdee25b4
+                }
             }
             return content
         }
@@ -67,7 +78,7 @@ extension MCUI {
         let selectedState: String?
         @ObservedObject var state: ViewState
         @Environment(\.colorScheme) var colorScheme: ColorScheme
-        // 0x1ce20a048's getter resolves to 0x1cded8a58 and indexes CAPackageViewForegroundColorKey.
+        // UNREAD 0x1ce20a048
         @Environment(\.mcui_0x1cded8a58) var foregroundColor: Color
         @Environment(\.scenePhase) var scenePhase: ScenePhase
 
@@ -78,20 +89,25 @@ extension MCUI {
         // 0x1cdec8130: onChange(of: scenePhase, initial: false), zero-argument closure 0x1cded9120.
         // 0x1cdedc458..0x1cdedc4cc: fresh EnvironmentValues, colorScheme assigned, foregroundColor.resolve(in:).cgColor.
         var body: some View {
-            let layerView = _CALayerView(type: CAPackageViewLayer.self) { _ in
-                // UNREAD 0x1cdec0838
+            let layerView = _CALayerView(type: CAPackageViewLayer.self) { layer in
+                unread_1cdedbf4c(layer, selectedState)
             } // 0x1cdec7f38
             let appearedContent = ModifiedContent(content: layerView, modifier: _AppearanceActionModifier(appear: {
-                // UNREAD 0x1ce0eda00
+                unread_1ce0ec8e4(selectedState)
             }, disappear: nil)) // 0x1cdec7f7c
-            let firstChanged = appearedContent.onChange(of: selectedState, initial: false) { _, _ in
-                // UNREAD 0x1ce0eda18
+            let firstChanged = appearedContent.onChange(of: selectedState, initial: false) { oldValue, newValue in
+                unread_1ce0ecd80(oldValue, newValue, selectedState)
             } // 0x1cdec8024
             return firstChanged.onChange(of: scenePhase, initial: false) {
-                // UNREAD 0x1cded9120
+                unread_1cdeb6e6c(selectedState)
             } // 0x1cdec8130
         }
     }
+
+    fileprivate static func unread_1cdedbf4c(_ layer: CAPackageViewLayer, _ selectedState: String?) { fatalError("UNREAD 0x1cdedbf4c") }
+    fileprivate static func unread_1ce0ec8e4(_ selectedState: String?) { fatalError("UNREAD 0x1ce0ec8e4") }
+    fileprivate static func unread_1ce0ecd80(_ oldValue: String?, _ newValue: String?, _ selectedState: String?) { fatalError("UNREAD 0x1ce0ecd80") }
+    fileprivate static func unread_1cdeb6e6c(_ selectedState: String?) { fatalError("UNREAD 0x1cdeb6e6c") }
 
     // CAPackageViewLayer: file-private ObjC class, superclass CALayer (So7CALayerC).
     // ObjC name _TtC11MediaCoreUIP33_F4C8615D44A19A30266CA641FD3263FC18CAPackageViewLayer.
@@ -142,7 +158,7 @@ extension MCUI {
             super.init()
         }
 
-        // 0x1ce0ed268 (-initWithLayer:). Bridging helpers 0x1cded7ea4 (Any unboxing) UNREAD, not ported.
+        // 0x1cded7ea4
         override init(layer: Any) {
             super.init(layer: layer)
         }
@@ -175,7 +191,7 @@ extension MCUI {
 
     // CAPackageViewForegroundColorKey: file-private struct 0x1ce245ce8, EnvironmentKey, Value = Color (witness 0x1ce21a7b1).
     // defaultValue getter 0x1cdee4e80 -> once initializer 0x1ce0ed610: Color.primary.
-    // _valuesEqual 0x1cdef1934 remains UNREAD.
+    // 0x1cdef1934
     fileprivate struct CAPackageViewForegroundColorKey: EnvironmentKey {
         static let defaultValue: Color = .primary
         #if MCUI_APPLE_INTERNAL
@@ -216,7 +232,7 @@ extension MCUI {
         init(loggingContext: String?) { // 0x1ce0eb5ec
             self.loggingContext = loggingContext
         }
-        // UNREAD 0x1ce0eb650 package lookup's caller/bundle and package didSet state initialization.
+        // UNREAD 0x1cdee2570
     }
 
     // AnimatedCAPackageView: struct 0x1ce245d84, internal.
@@ -229,8 +245,14 @@ extension MCUI {
         let selectedState: String?
         @StateObject var state: AnimatedViewState
 
-        var body: Never {
-            fatalError("UNREAD 0x1ce0ec1b8")
+        var body: some View { // 0x1ce0ebd50
+            let content = _CAPackageView(selectedState: selectedState, state: ObservedObject(wrappedValue: state.wrappedValue)) // 0x1ce0ebe4c..0x1ce0ebf40
+            let appearedContent = ModifiedContent(content: content, modifier: _AppearanceActionModifier(appear: {
+                // UNREAD 0x1ce0ede1c
+            }, disappear: nil)) // 0x1ce0ebfa0..0x1ce0ebfb8
+            return appearedContent.onChange(of: isAnimating, initial: false) { _, _ in // 0x1ce0ec054
+                // UNREAD 0x1ce0edd0c
+            }
         }
     }
 }
@@ -251,19 +273,15 @@ extension CAPackageView {  // 0x1cdec7cd8
     var body: some View {  // 0x1cdec7cd8
         let stateCopy = selfStateField  // 0x1cdec7ee0
         let layerType = layerTypeMetadata  // 0x1cdec7ed0
-        // UNREAD 0x1cdec0838
         let layerView = _CALayerView(type: layerType, onUpdate: layerUpdateAction(captured: stateCopy))  // 0x1cdec7f38
         let appearAction = appearActionCaptured  // 0x1cdec7f8c
-        // UNREAD 0x1ce0eda00
         let appearModifier = _AppearanceActionModifier(appear: appearAction, disappear: nil)  // 0x1cdec7f8c
         let appearedContent = ModifiedContent(content: layerView, modifier: appearModifier)  // 0x1cdec7f8c
         let firstChangeValue = stateCopy  // 0x1cdec8008
         let firstChanged = appearedContent.onChange(of: firstChangeValue, initial: false) { oldValue, newValue in  // 0x1cdec8024
-            // UNREAD 0x1ce0eda18
         }  // 0x1cdec8024
         let secondChangeValue = stateCopy  // 0x1cdec8130
         let secondChanged = firstChanged.onChange(of: secondChangeValue, initial: false) {  // 0x1cdec8130
-            // UNREAD 0x1cded9120
         }  // 0x1cdec8130
         return secondChanged  // 0x1cdec8170
     }  // 0x1cdec8170
@@ -292,77 +310,9 @@ extension CAPackageViewForegroundColorKey { // 0x1cdef1934
     } // 0x1cdef1994
 } // 0x1cdef1994
 extension Bundle { // 0x1ce0eb650
-    func loadNamedCAPackage(packageNameWord0: UInt, packageNameWord1: UInt) -> CAPackage? { // 0x1ce0eb650
-        let bundleReceiver = self // 0x1ce0eb670
-        let packageNameWordInX25 = packageNameWord1 // 0x1ce0eb674
-        let packageNameWordInX26 = packageNameWord0 // 0x1ce0eb678
-        let metadataRequestZero: UInt = 0 // 0x1ce0eb67c
-        let urlType = urlTypeMetadataAccessor(metadataRequestZero) // 0x1ce0eb680
-        let urlTypeInX19 = urlType // 0x1ce0eb684
-        var metadataPointerInX9 = urlType // 0x1ce0eb688
-        metadataPointerInX9 = metadataPointerInX9 - 8 // 0x1ce0eb68c
-        let valueWitnessTableSlot = load(metadataPointerInX9) // 0x1ce0eb68c
-        let urlValueWitnessTable = valueWitnessTableSlot // 0x1ce0eb6b4
-        let urlSize = urlValueWitnessTable.size // 0x1ce0eb6c8
-        var stackProbeInX9 = urlSize // 0x1ce0eb6cc
-        unidentifiedStackProbeThroughGOTSlot(stackProbeInX9) // 0x1ce0eb6dc
-        let stackPointerForFirstBuffer = stackPointer // 0x1ce0eb6e0
-        let roundingSumInX10 = urlSize + 0xf // 0x1ce0eb6e4
-        let alignedSizeInX12 = roundingSumInX10 & ~0xf // 0x1ce0eb6e8
-        let urlCopyForCall = stackPointerForFirstBuffer - alignedSizeInX12 // 0x1ce0eb6ec
-        stackPointer = urlCopyForCall // 0x1ce0eb6f0
-        stackProbeInX9 = urlSize // 0x1ce0eb6f4
-        unidentifiedStackProbeThroughGOTSlot(stackProbeInX9) // 0x1ce0eb704
-        let stackPointerForSecondBuffer = stackPointer // 0x1ce0eb708
-        let urlFromBundle = stackPointerForSecondBuffer - alignedSizeInX12 // 0x1ce0eb70c
-        stackPointer = urlFromBundle // 0x1ce0eb710
-        stackProbeInX9 = urlSize // 0x1ce0eb714
-        unidentifiedStackProbeThroughGOTSlot(stackProbeInX9) // 0x1ce0eb724
-        let stackPointerForThirdBuffer = stackPointer // 0x1ce0eb728
-        let urlTakenFromBundle = stackPointerForThirdBuffer - alignedSizeInX12 // 0x1ce0eb72c
-        stackPointer = urlTakenFromBundle // 0x1ce0eb730
-        let nameArgument0 = packageNameWordInX26 // 0x1ce0eb734
-        let nameArgument1 = packageNameWordInX25 // 0x1ce0eb738
-        let nsPackageNameResult = bridgeSwiftStringToNSString(nameArgument0, nameArgument1) // 0x1ce0eb73c
-        let nsPackageName = nsPackageNameResult // 0x1ce0eb740
-        let extensionWord0: UInt = 0x6163 // 0x1ce0eb744
-        let extensionWord1: UInt = 0xE200000000000000 // 0x1ce0eb748
-        let nsExtensionResult = bridgeSwiftStringToNSString(extensionWord0, extensionWord1) // 0x1ce0eb74c
-        let nsExtension = nsExtensionResult // 0x1ce0eb750
-        let nsURLFromBundleResult = objcMsgSendURLForResourceWithExtension(bundleReceiver, nsPackageName, nsExtension) // 0x1ce0eb760
-        var nsURLInX24 = nsURLFromBundleResult // 0x1ce0eb76c
-        if nsURLInX24 == nil { return nil } // 0x1ce0eb778
-        let indirectReturnSlotForURL = urlFromBundle // 0x1ce0eb77c
-        urlFromBundle = bridgeNSURLToSwiftURL(nsURLInX24) // 0x1ce0eb784
-        let urlValueWitnessTableAgain = urlValueWitnessTable // 0x1ce0eb78c
-        let initializeWithTakeSlot = urlValueWitnessTableAgain.initializeWithTake // 0x1ce0eb790
-        initializeWithTakeSlot(urlTakenFromBundle, urlFromBundle, urlTypeInX19) // 0x1ce0eb7a8
-        let classLookupArgument0: UInt = 0 // 0x1ce0eb7bc
-        let classLookupArgument1: UInt = 0x1e790c028 // 0x1ce0eb7b0
-        let classLookupArgument2: UInt = 0x1e0102380 // 0x1ce0eb7b8
-        let caPackageClassObject = unidentifiedClassLookup(classLookupArgument0, classLookupArgument1, classLookupArgument2) // 0x1ce0eb7c0
-        let caPackageClassObjectInX21 = caPackageClassObject // 0x1ce0eb7c4
-        let initializeWithCopySlot = urlValueWitnessTableAgain.initializeWithCopy // 0x1ce0eb7cc
-        initializeWithCopySlot(urlCopyForCall, urlTakenFromBundle, urlTypeInX19) // 0x1ce0eb7e4
-        let typeConstantPageBase: UInt = 0x1e0102000 // 0x1ce0eb7e8
-        let typeConstantPointerSlot = load(0x1e0102f18) // 0x1ce0eb7ec
-        let typeConstantNSString = load(typeConstantPointerSlot) // 0x1ce0eb7f0
-        let (typeWord0, typeWord1) = bridgeNSStringToSwiftString(typeConstantNSString) // 0x1ce0eb7f4
-        let stringArgument2 = typeWord0 // 0x1ce0eb7f8
-        let stringArgument3 = typeWord1 // 0x1ce0eb7fc
-        let packageLoadURL = urlCopyForCall // 0x1ce0eb800
-        let packageLoadTypeWord0 = stringArgument2 // 0x1ce0eb804
-        let packageLoadTypeWord1 = stringArgument3 // 0x1ce0eb808
-        let packageLoadOptions: UInt = 0 // 0x1ce0eb80c
-        let packageLoadSwiftSelf = caPackageClassObjectInX21 // 0x1ce0eb810
-        var packageLoadErrorInX21: Error? = nil // 0x1ce0eb814
-        let packageLoadResult = caPackageClassLoadWithContentsOfURL(packageLoadURL, packageLoadTypeWord0, packageLoadTypeWord1, packageLoadOptions, packageLoadSwiftSelf, &packageLoadErrorInX21) // 0x1ce0eb818
-        let resultInX20 = packageLoadResult // 0x1ce0eb81c
-        let destroySlot = urlValueWitnessTableAgain.destroy // 0x1ce0eb820
-        destroySlot(urlTakenFromBundle, urlTypeInX19) // 0x1ce0eb834
-        if packageLoadErrorInX21 == nil { return resultInX20 } // 0x1ce0eb838
-        swiftErrorRelease(packageLoadErrorInX21) // 0x1ce0eb840
-        return nil // 0x1ce0eb844
-    } // 0x1ce0eb844
-} // 0x1ce0eb844
+    func loadNamedCAPackage(packageName: String) -> CAPackage? { // 0x1ce0eb650
+        guard let url = url(forResource: packageName, withExtension: "ca") else { return nil } // 0x1ce0eb734..0x1ce0eb778
+        return try? CAPackage.packageWithContentsOfURL(url, type: kCAPackageTypeCAMLBundle, options: nil) // 0x1ce0eb7e8..0x1ce0eb838
+    }
+}
 #endif

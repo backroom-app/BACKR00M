@@ -43,32 +43,36 @@ extension MCUI.NowPlayingViewController {
     }
 
     // 0x1ce1b9694
-    func collapseEnd(animated: Bool) {
-        unread_1ce18b42c(backdropView!)                               // 0x1ce1b9744..0x1ce1b975c
-        unread_1ce1b57ec(collapsedVC!)                                // 0x1ce1b9764..0x1ce1b9780
-        unread_1cdeec340(true)                                        // 0x1ce1b9788..0x1ce1b978c
-        let presentation = nowPlayingController.viewModel.presentation  // 0x1ce1b9790..0x1ce1b97cc
-        presentation.playerStyle = .mini                              // 0x1ce1b97d8..0x1ce1b97e0
-        if let d = delegate {                                         // 0x1ce1b97e8..0x1ce1b97fc
-            var a = true                                              // 0x1ce1b9814
-            var b = false                                             // 0x1ce1b9818
-            d.unread_1ce1b983c(&a, &b, animated)                      // 0x1ce1b981c..0x1ce1b983c
+    func collapseToMiniBar(animated: Bool) {
+        unread_1ce18b42c(backdropView!)                                 // 0x1ce1b9744
+        unread_1ce1b57ec(collapsedVC!)                                  // 0x1ce1b9764
+        unread_1cdeec340(true)                                          // 0x1ce1b9788
+        let presentation = nowPlayingController.viewModel.presentation  // 0x1ce1b9790
+        presentation.playerStyle = .mini                                // 0x1ce1b97d8
+        if let d = delegate {                                           // 0x1ce1b97e8
+            var a = true                                                // 0x1ce1b9814
+            var b = false                                               // 0x1ce1b9818
+            d.unread_1ce1b983c(&a, &b, animated)                        // 0x1ce1b981c
         }
-        let lifecycle = nowPlayingController.viewModel.lifecycle      // 0x1ce1b9848..0x1ce1b9868
-        lifecycle.transitionPhase = .collapsed                        // 0x1ce1b9868..0x1ce1b9924
-        Task(priority: unread_1ce1b9694_priority()) { @MainActor [self] in   // 0x1ce1b9928..0x1ce1b9abc
-            await unread_1ce1b9694_body()                             // 0x1ce217d10, 0x1ce217d08
+        let lifecycle = nowPlayingController.viewModel.lifecycle        // 0x1ce1b9848
+        if lifecycle.transitionPhase == .collapsed {                    // 0x1ce1b9874
+            lifecycle.unread_1ce18f6c8(.collapsed)                      // 0x1ce1b9884
+        } else {
+            lifecycle.transitionPhase = .collapsed                      // 0x1ce1b98b4
+        }
+        Task(priority: nil) { @MainActor [self] in                      // 0x1ce1b9928
+            await unread_1ce1b9694_body()                               // 0x1ce217d10, 0x1ce217d08
         }
     }
 
-    // 0x1ce1b9694
-    func unread_1ce1b9694_priority() -> TaskPriority? {
-        preconditionFailure("UNREAD 0x1ce1b9694 priority")
+    // 0x1ce1b61b0
+    func unread_1ce1b61b0() {
+        preconditionFailure("UNREAD 0x1ce1b61b0")
     }
 
     // 0x1ce217d10
     func unread_1ce1b9694_body() async {
-        preconditionFailure("UNREAD 0x1ce1b9694 body")
+        unread_1ce1b61b0()                                            // 0x1ce1b8190
     }
 }
 #endif

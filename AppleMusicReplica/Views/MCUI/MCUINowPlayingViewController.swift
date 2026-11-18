@@ -298,9 +298,22 @@ extension MCUI {
             registerForTraitChanges([UITraitAccessibilityContrast.self]) { (viewController: Self, _: UITraitCollection) in   // 0x1ce1be800..0x1ce1be834, handler 0x1ce1c16ec
                 viewController.setNeedsStatusBarAppearanceUpdate()  // 0x1ce1c16ec (tail msgSend)
             }
-            // UNREAD 0x1ce1be84c..0x1ce1bebd0: `Observations { ... }` (Observation.Observations.init, metadata cell 0x560) over self.windowProperties (cell 0xe20),
-            //   run in a Task on MainActor (swift_task_create 0x1ce1beb3c, closure 0x1ce1c06.. UNREAD), wrapped in AnyCancellable {...}
-            //   and stored into `subscriptions` (cell 0x1e6368df0, AnyCancellable.store(in:) 0x1ce1beba4 region). Glass views (sheetGlass/companionGlassView) are not touched here.
+#if MCUI_NEEDS_NPVM
+            let windowProperties = self.windowProperties                                    // 0x1ce1be84c
+            let padding = Observations { windowProperties.grabberTopPadding }               // 0x1ce1be854
+            let task = Task { @MainActor [weak self] in                                     // 0x1ce1be8c8
+                for await value in padding {                                                // 0x1ce1bedf0
+                    self?.unread_1ce1beea0(value)                                           // UNREAD 0x1ce1beea0
+                }
+            }
+            AnyCancellable { task.cancel() }                                                // 0x1ce1beb5c
+                .store(in: &subscriptions)                                                  // 0x1ce1be97c
+#endif
+        }
+
+        // UNREAD 0x1ce1beea0
+        func unread_1ce1beea0(_ value: CGFloat) {
+            fatalError("UNREAD 0x1ce1beea0")
         }
 
         // viewDidLayoutSubviews 0x1ce1bf650 (thunk) -> body 0x1ce1bf1dc. READ in full.
@@ -481,7 +494,7 @@ func port1cdf3f7f4(selfView: UIView, windowProperties: MCUI.NPVM.WindowPropertie
     let right = insets.right
     let layoutIsLeftToRight = selfView.effectiveUserInterfaceLayoutDirection == .leftToRight
 
-    let (rectA, rectB, rectC) = unread_1cdfda3dc(48)
+    let (rectA, rectB, rectC) = unread_1cdfda3dc(selfView, 48)
     let grabber = windowProperties.grabberTopPadding
 
     let d14: CGFloat
@@ -523,19 +536,117 @@ func port1cdf3f7f4(selfView: UIView, windowProperties: MCUI.NPVM.WindowPropertie
 }
 
 func unread_1cdf40404(_ width: CGFloat, _ height: CGFloat) -> MCUI.NPVM.DeviceMetricsSizeClass? {
-    preconditionFailure("UNREAD 0x1cdf40404")
+    let minSide = min(width, height)
+    let maxSide = max(width, height)
+    let index: Int
+    if minSide >= 744 {
+        if minSide <= 744 { index = 0 }
+        else if minSide <= 768 { index = 1 }
+        else if minSide <= 810 { index = 2 }
+        else if minSide <= 820 { index = 3 }
+        else if minSide <= 834 { index = maxSide <= 1112 ? 4 : 5 }
+        else { index = 6 }
+    } else if minSide <= 375 {
+        index = maxSide > 667 ? 1 : 0
+    } else if minSide <= 393 {
+        index = maxSide <= 844 ? 2 : 3
+    } else if minSide <= 414 {
+        index = 4
+    } else {
+        index = minSide <= 428 ? 5 : 6
+    }
+    let classes: [MCUI.NPVM.DeviceMetricsSizeClass] = [.class1, .class2, .class3, .class4, .class5, .class6, .class7]
+    return classes[index]
 }
 
-func unread_1cdfda3dc(_ width: CGFloat) -> (CGRect, CGRect, CGRect) {
-    preconditionFailure("UNREAD 0x1cdfda3dc")
+// 0x1cdfda3dc
+func unread_1cdfda3dc(_ view: UIView, _ extent: CGFloat) -> (CGRect, CGRect, CGRect) {
+    let bounds1 = view.bounds
+    let region1 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 2), extent)
+    let insets1 = unread_1d01784b0(view, region1)
+    let rectA = unread_1cdeac8ec(bounds1, insets1)
+
+    let bounds2 = view.bounds
+    let region2 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 4), extent)
+    let insets2 = unread_1d01784b0(view, region2)
+    let rectB = unread_1cdeac8ec(bounds2, insets2)
+
+    let bounds3 = view.bounds
+    let region3 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 8), extent)
+    let insets3 = unread_1d01784b0(view, region3)
+    let rectC = unread_1cdeac8ec(bounds3, insets3)
+    return (rectA, rectB, rectC)
 }
 
+// 0x1cdeacd2c
 func unread_1cdeacd2c(_ size: CGSize) -> CGFloat {
-    preconditionFailure("UNREAD 0x1cdeacd2c")
+    let width = size.width
+    let height = size.height
+    if height == 0 { return 0 }
+    let magnitude = Double(height).magnitude
+    if magnitude.bitPattern > 0x7fef_ffff_ffff_ffff { return width / height }
+    let minimum = max(magnitude * 0x1p-52, Double.leastNonzeroMagnitude)
+    if magnitude <= minimum { return 0 }
+    return width / height
+}
+
+// 0x1d01784d0
+func unread_1d01784d0(_ edge: NSDirectionalRectEdge, _ extent: CGFloat) -> UIView.LayoutRegion {
+    preconditionFailure("UNREAD 0x1d01784d0")
+}
+
+// 0x1d01784b0
+func unread_1d01784b0(_ view: UIView, _ region: UIView.LayoutRegion) -> UIEdgeInsets {
+    preconditionFailure("UNREAD 0x1d01784b0")
+}
+
+// 0x1cdeac8ec
+func unread_1cdeac8ec(_ bounds: CGRect, _ insets: UIEdgeInsets) -> CGRect {
+    preconditionFailure("UNREAD 0x1cdeac8ec")
 }
 
 func unread_UIEnhancedLandscapeEnabled() -> Bool {
-    preconditionFailure("UNREAD __UIEnhancedLandscapeEnabled")
+    mcuiUIEnhancedLandscapeEnabled!()
+}
+
+func unread_1e0160dd8() -> Notification.Name {
+    preconditionFailure("UNREAD 0x1e0160dd8 (notification name, symbol not resolved)")
+}
+
+func unread_1e0160dd0() -> Notification.Name {
+    preconditionFailure("UNREAD 0x1e0160dd0 (notification name, symbol not resolved)")
+}
+
+func unread_1cded4c54(_ viewModel: Any, _ owner: AnyObject) {
+    preconditionFailure("UNREAD 0x1cded4c54")
+}
+
+func unread_1cdf5b094(_ owner: AnyObject) {
+    preconditionFailure("UNREAD 0x1cdf5b094")
+}
+
+func unread_1cded4cac(_ viewModel: Any) -> AnyPublisher<UInt8, Never> {
+    preconditionFailure("UNREAD 0x1cded4cac")
+}
+
+func unread_1cded4e18(_ viewModel: Any) {
+    preconditionFailure("UNREAD 0x1cded4e18")
+}
+
+func unread_1ce1c2b84(_ value: UInt8) {
+    preconditionFailure("UNREAD 0x1ce1c2b84")
+}
+
+func unread_1cded5644() {
+    preconditionFailure("UNREAD 0x1cded5644")
+}
+
+func unread_1cded5744() {
+    preconditionFailure("UNREAD 0x1cded5744")
+}
+
+func unread_1cded5830() {
+    preconditionFailure("UNREAD 0x1cded5830")
 }
 
 extension MCUI {
@@ -588,13 +699,54 @@ extension MCUI {
             // 0x1cded4eb4
             // 0x1cded50e8
             // 0x1cded5140
+            // 0x1cded4c18
+            let viewModel = nowPlayingController.viewModel
+            // 0x1cded4c54
+            unread_1cded4c54(viewModel, self)
+            // 0x1cded4c80
+            unread_1cdf5b094(self)
+            // 0x1cded4cac
+            let statePublisher: AnyPublisher<UInt8, Never> = unread_1cded4cac(viewModel)
+            // 0x1cded4da0
+            statePublisher
+                .sink { [weak self] value in self?.fn_1ce1b4f9c(value) }
+                .store(in: &subscriptions)
+            // 0x1cded4e18
+            unread_1cded4e18(viewModel)
+            // 0x1cded4f8c
+            statePublisher
+                .receive(on: DispatchQueue.main)
+                .sink { value in unread_1ce1c2b84(value) }
+                .store(in: &subscriptions)
+            // 0x1cded5124
+            NotificationCenter.default
+                .publisher(for: unread_1e0160dd0(), object: nil)
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] notification in self?.fn_1ce1b51a8(notification) }
+                .store(in: &subscriptions)
             // 0x1cded5330
+            NotificationCenter.default
+                .publisher(for: unread_1e0160dd8(), object: nil)
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] notification in self?.fn_1ce1b5404(notification) }
+                .store(in: &subscriptions)
             // 0x1cded54f0
+            _ = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] _, previousTraitCollection in
+                self?.fn_1ce1b5660(previousTraitCollection)
+            }
             // 0x1cded55c0
+            _ = registerForTraitChanges([UITraitAccessibilityContrast.self]) { [weak self] _, _ in
+                self?.fn_1ce1c19c8()
+            }
+            unread_1cded5644()
             // 0x1cded56c4
+            _ = registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { [weak self] _, _ in
+                self?.fn_1ce1c1a8c()
+            }
             // 0x1cded5744
+            unread_1cded5744()
             // 0x1cded5830
-            // UNREAD 0x1cded58d0
+            unread_1cded5830()
         }
 
         // 0x1cdeec3b8
@@ -618,10 +770,42 @@ extension MCUI {
         }
 
         // 0x1cdeed1f4
-        // UNREAD 0x1cdeec8b4
+        // 0x1cdeec8b4
         override func viewDidLoad() {
             // 0x1cdeecb38
             super.viewDidLoad()
+            // 0x1cdeecb3c
+            let viewModel = nowPlayingController.viewModel
+            // 0x1cdeecb78
+            expandedVC = ExpandedViewController(windowProperties: viewModel.windowProperties)
+            // 0x1cdeecba8
+            let tabController = hostingViewController as? UITabBarController
+            // 0x1cdeecbe8
+            collapsedVC = CollapsedTabAccessoryViewController(windowProperties: viewModel.windowProperties, tabController: tabController, presentationViewModel: viewModel.presentation)
+            // 0x1cdeeccd0
+            addChild(collapsedVC!)
+            // 0x1cdeeccec
+            collapsedVC!.view.translatesAutoresizingMaskIntoConstraints = false
+            // 0x1cdeecd2c
+            view.addSubview(collapsedVC!.view)
+            // 0x1cdeecd44
+            collapsedVC!.didMove(toParent: self)
+            // 0x1cdeece5c
+            let rootView: any View = preconditionFailure("UNREAD 0x1cdfbfa54: root SwiftUI view (NowPlayingView + modifiers)")
+            // 0x1cdeecee4
+            let hostingController = UIHostingController(rootView: rootView)
+            // 0x1cdeecef0
+            hostingController.safeAreaRegions = .container
+            // 0x1cdeecefc
+            hostingController.view.backgroundColor = .clear
+            // 0x1cdeecf40
+            uiHostingController = hostingController
+            // 0x1cdeecf64
+            unread_1ce1b57ec(collapsedVC!)
+            // 0x1cdeecf78
+            preconditionFailure("UNREAD 0x1ce1b8e0c: self method, not ported")
+            // UNREAD 0x1cdeecf98
+            // UNREAD 0x1cdeed000
         }
 
         // 0x1cdec7368
@@ -658,7 +842,7 @@ extension MCUI {
             let presentation = vm.presentation
             let metrics = nowPlayingPresentationState()
             guard let layout = metrics.layout else {
-                preconditionFailure("UNREAD 0x1ce1ba75c")
+                preconditionFailure("brk #1 at 0x1ce1ba75c")
             }
             switch layout {
             case .compact, .compactLandscape:
@@ -773,7 +957,7 @@ extension MCUI {
                     if transitionCompleted {                                     // 0x1ce1bc800 tbz w22,#0
                         let lifecycle = nowPlayingVC.nowPlayingController.viewModel.lifecycle   // witness +0x28, then +0x28
                         if lifecycle.transitionPhase == .collapsing {            // keypath 0x1ce217c80, byte +0x10 == 4 (0x1ce1bc8c0)
-                            nowPlayingVC.collapseEnd(animated: true)             // 0x1ce1bc8d8
+                            nowPlayingVC.collapseToMiniBar(animated: true)             // 0x1ce1bc8d8
                         }
                     }
                 }
@@ -794,6 +978,10 @@ extension MCUI {
 private let mcuiUIViewIgnoresTouchEvents = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "_UIViewIgnoresTouchEvents")
     .map { unsafeBitCast($0, to: (@convention(c) (UIView) -> Bool).self) }
 fileprivate func mcuiViewIgnoresTouchEvents(_ view: UIView) -> Bool { mcuiUIViewIgnoresTouchEvents!(view) }
+
+// 0x1d0178620
+private let mcuiUIEnhancedLandscapeEnabled = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "__UIEnhancedLandscapeEnabled")
+    .map { unsafeBitCast($0, to: (@convention(c) () -> Bool).self) }
 
 // ===== Wave 7 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
 // 0x1ce1ba75c (player style 4 path) = brk #1: Apple traps; nothing to port.

@@ -2,7 +2,19 @@
 extension MCUI.CollapsedTabAccessoryViewController {
     // 0x1cdeb92a8
     func unread_1cdeb92a8(_ animated: Bool) {
-        preconditionFailure("UNREAD 0x1cdeb92a8")
+        if !unread_1cdeea098() {
+            // UNREAD 0x1cdeb9414
+            return
+        }
+        if let presentation = presentationViewModel, presentation.isMiniPlayerInstalled { // 0x1cdeb9358..0x1cdeb9368
+            presentation.isMiniPlayerInstalled = false          // 0x1cdeb9384..0x1cdeb9410
+        }
+        miniPlayerContainer.unread_1ce1bdccc(animated)          // 0x1cdeb9508..0x1cdeb9518
+    }
+
+    // UNREAD 0x1cdeea098
+    func unread_1cdeea098() -> Bool {
+        preconditionFailure("UNREAD 0x1cdeea098")
     }
 }
 
