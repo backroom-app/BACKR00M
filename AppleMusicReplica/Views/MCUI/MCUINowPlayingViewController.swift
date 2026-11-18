@@ -95,7 +95,7 @@ extension MCUI {
         // needs WindowProperties (0x1ce23e0cc, @Observable class of another file; fields _isViewTransitioning, _isInteractivelyResizing,
         //   _grabberTopPadding, _safeAreaInsets, _displayScale, _miniPlayerPosition, _miniPlayerContainerSize, _miniPlayerHorizontalSizeClass, _isFullscreen,
         //   _toolbarHeight, _deviceMetrics, deviceMetricsPublisher, registrar)
-        var windowProperties: WindowProperties                      // field 0, cell 0x1e6368e20
+        var windowProperties: NPVM.WindowProperties                      // 0x1e6368e20
         var isActive: Bool                                          // field 1; Swift init + initial values UNREAD
 
         // viewWillTransitionToSize:withTransitionCoordinator: thunk 0x1ce1bfe4c -> body 0x1ce1bfb68
@@ -166,7 +166,7 @@ extension MCUI {
     //         subscriptions:Set<AnyCancellable>, isInstalling:Bool, resetIsInstallingTask:Task<Void,?>?, contentView:UIView?
     fileprivate final class MiniPlayerContainer: UIView {
 #if MCUI_NEEDS_MCUI
-        weak var windowProperties: WindowProperties?               // 0x1ce1c2570..0x1ce1c2580: nil
+        weak var windowProperties: NPVM.WindowProperties?               // 0x1ce1c2570..0x1ce1c2580
 #endif
         var hidesBackground = false                                // 0x1ce1c2584..0x1ce1c258c
 #if MCUI_APPLE_INTERNAL && MCUI_UNRESOLVED_UIVIEW_MATERIAL
@@ -1176,3 +1176,1077 @@ func port1cdf3f7f4(
     return r
 }
 #endif // wave 7
+
+#if MCUI_UNREAD
+extension NowPlayingViewController {
+    init(nowPlayingController: NowPlayingControllerRef) { // 0x1cded4854
+        let selfRef = self // 0x1cded4878
+        let controllerArg = nowPlayingController // 0x1cded487c
+        let selfMetatype = swiftGetObjectType(selfRef) // 0x1cded4884
+        let selfIsa = loadWord(selfRef, 0) // 0x1cded4890
+        let pointerAuthMask = loadWord(loadGlobalPointer(0x1e0169000 + 0x4c8), 0) // 0x1cded489c
+        let publisherMetatype = NSNotificationCenterPublisherMetadata(0) // 0x1cded48a4
+        // UNREAD 0x1cded4930
+        // UNREAD 0x1cded49bc
+        // UNREAD 0x1cded4a0c
+        storeNil(selfRef, slot_1e790e898) // 0x1cded4a94
+        storeNil(selfRef, slot_1e790e880) // 0x1cded4aa0
+        storeNil(selfRef, slot_1e790e888) // 0x1cded4aac
+        storeWord(selfRef, slot_1e790e7d0, loadGlobalPointer(0x1e0169458)) // 0x1cded4ac0
+        let helperSlot = slot_1e790e7d8 // 0x1cded4ac8
+        // UNREAD 0x1cded4ad0
+        let helperObject = swiftAllocObject(helperMetatype, helperMetatype.instanceSize, helperMetatype.alignMask) // 0x1cded4adc
+        // UNREAD 0x1cded4ae4
+        storeWord(selfRef, helperSlot, helperInitResult) // 0x1cded4ae8
+        storeNil(selfRef, slot_1e790e790) // 0x1cded4af4
+        zeroWord(selfRef, slot_1e790e788 + 8) // 0x1cded4b04
+        weakInitNil(selfRef, slot_1e790e788) // 0x1cded4b0c
+        storeNil(selfRef, slot_1e790e7c0) // 0x1cded4b18
+        weakInitNil(selfRef, slot_1e790ea88) // 0x1cded4b2c
+        storeNil(selfRef, slot_1e6368b90) // 0x1cded4b38
+        storeInt16(selfRef, slot_1e6368b98, 2) // 0x1cded4b48
+        storeNil(selfRef, slot_1e790e7b0) // 0x1cded4b54
+        storeNil(selfRef, slot_1e790e7b8) // 0x1cded4b60
+        storeNil(selfRef, slot_1e790e8a0) // 0x1cded4b6c
+        storeNil(selfRef, slot_1e790e7c8) // 0x1cded4b78
+        storeNil(selfRef, slot_1e790eaa0) // 0x1cded4b84
+        storeNil(selfRef, slot_1e790e7a8) // 0x1cded4b90
+        zeroBytes(selfRef, slot_1e790e7a0, 40) // 0x1cded4ba4
+        storeWord(selfRef, slot_1e790ea90, controllerArg) // 0x1cded4bb4
+        let genericFieldA = loadWord(authMetadata(selfIsa & pointerAuthMask), 0x50) // 0x1cded4bc8
+        let genericFieldB = loadWord(authMetadata(selfIsa & pointerAuthMask), 0x58) // 0x1cded4bdc
+        // UNREAD 0x1cded4be8
+        let superInfo = ObjCSuperInfo(receiver: selfRef, superclass: superclassFromGenerics) // 0x1cded4bf0
+        let initSelector = "initWithNibName:bundle:" // 0x1cded4bf8
+        super.init(nibName: nil, bundle: nil) // 0x1cded4c14
+        let witnessFunction = loadWord(genericFieldB, 0x28) // 0x1cded4c1c
+        let selfAfterSuperInit = self // 0x1cded4c28
+        let controllerHolder = controllerArg // 0x1cded4c2c
+        // UNREAD 0x1cded4c40
+        let witnessResult = witnessCallResult // 0x1cded4c50
+        let closureContext = loadWord(witnessResult, 0x50) // 0x1cded4c54
+        storeWord(closureContext, 0x20, codeAddress_1ee6b9720) // 0x1cded4c68
+        let subscriberSlot = closureContext + 0x18 // 0x1cded4c6c
+        let subscriberOwner = selfAfterSuperInit // 0x1cded4c70
+    }
+}
+func wave10_controllerInitPart2_0x1cded4c74() {
+    swift_unknownObjectWeakAssign(carriedX0, carriedX1) // 0x1cded4c74
+    call_1cdf5b094(selfObject) // 0x1cded4c80
+    let ownerFromRange1 = carriedX22 // 0x1cded4c94
+    let objFromCall = methodPtrX25(carriedX22, carriedX26) // 0x1cded4cac
+    let ownerField = objFromCall.field0xb8 // 0x1cded4cbc
+    let weakSelfBox = swift_allocObject(boxMetadata0xba0, 0x18, 7) // 0x1cded4cdc
+    swift_unknownObjectWeakInit(weakSelfBox.field0x10, selfObject) // 0x1cded4cf4
+    let closureCtx1 = swift_allocObject(ctxMetadata0xee8, 0x30, 7) // 0x1cded4d08
+    closureCtx1.field0x10 = ownerFromRange1 // 0x1cded4d10
+    closureCtx1.field0x18 = carriedX26 // 0x1cded4d10
+    closureCtx1.field0x20 = weakSelfBox // 0x1cded4d18
+    closureCtx1.field0x28 = carriedX24 // 0x1cded4d18
+    let publisherMetadata = call_1cdeb0b54(metadataDesc0xe0, metadataDesc0xb80) // 0x1cded4d48
+    let gotPointer0x188 = loadSigned(0x1e00e4000 + 0x188) // 0x1cded4d5c
+    let publisherWitness = call_1cdebcc50(descriptor0xf0, publisherMetadata, conformance0xb80, gotPointer0x188) // 0x1cded4d78
+    let closureFn1 = functionPointer(0x1ce1c2000 + 0xb78) // 0x1cded4d88
+    let cancellable1 = Publisher.sink(receiveValue: closureFn1, context: closureCtx1, selfType: publisherMetadata, witness: publisherWitness, indirectSelf: ownerField) // 0x1cded4da0
+    let cancellablesFieldAddress = selfObject + fieldOffset(0x1e790e000 + 0x7d0) // 0x1cded4db8
+    beginAccess(cancellablesFieldAddress, 0x21, 0) // 0x1cded4dd4
+    AnyCancellable.store(cancellable1, in: cancellablesFieldAddress) // 0x1cded4ddc
+    endAccess(cancellablesFieldAddress) // 0x1cded4de4
+    let obj2 = methodPtrX28(ownerFromRange1, carriedX26) // 0x1cded4e0c
+    let obj2Field = obj2.field0x78 // 0x1cded4e14
+    let keyPath = swift_getKeyPath(pattern0x1ce217000_0xdb0) // 0x1cded4e28
+    let registrarAddress = obj2Field + fieldOffset(0x1e7910000 + 0xa08) // 0x1cded4e38
+    let accessMetadataSubject = 0x1e7910000 + 0xa00 // 0x1cded4e40
+    let accessWitnessSigned = signedPtr(0x1cdeb1000 + 0x300, 0x38ce) // 0x1cded4e48
+    let accessMetadata = call_1cdeb0dfc(accessMetadataSubject, accessWitnessSigned, signedPtr(0x1ce1fa000 + 0x960, 0xc6eb)) // 0x1cded4e70
+    ObservationRegistrar.access(indirectSubject: obj2Field, keyPath: keyPath, subjectMetadata: accessMetadata) // 0x1cded4e80
+    let observedValue = obj2Field.field0x50 // 0x1cded4e88
+    let schedulerMetadata = call_1cdead640(0, metadata0x1e7913000_0x790, metadata0x1e016a000_0xce0) // 0x1cded4eac
+    let mainQueue = DispatchQueue.main // 0x1cded4eb8
+    let schedulerOptionsMetadata = call_1d014d270(0) // 0x1cded4ec8
+    let schedulerOptionsValueWitnessSlot = schedulerOptionsMetadata.valueWitness0x38 // 0x1cded4eec
+    schedulerOptionsValueWitnessSlot(publisherFromRange1, 1, 1) // 0x1cded4f14
+    let typeMetadataA = call_1cdeb0b54(metadataDesc0xc0, conformance0xb28) // 0x1cded4f30
+    let receiveOnWitness = call_1cdebcc50(descriptor0xc8, metadataDesc0xc0, conformance0xb28, gotPointer0x188) // 0x1cded4f4c
+    let helperResult = call_1cded7d94() // 0x1cded4f54
+    let receivedPublisher = Publisher.receive(on: mainQueue, publisher: publisherFromRange1, schedulerMetadata: typeMetadataA, scheduler: schedulerMetadata, options: receiveOnWitness, optionsValue: helperResult) // 0x1cded4f8c
+    call_1cdebd834(publisherFromRange1, metadata0x1e7913000_0x7b0, metadata0x1ce1f3000_0x9d0) // 0x1cded4f90
+    let weakSelfBox2 = swift_allocObject(boxMetadata0xba0, 0x18, 7) // 0x1cded4fc0
+    swift_unknownObjectWeakInit(weakSelfBox2.field0x10, selfObject) // 0x1cded4fd8
+    let closureCtx2 = swift_allocObject(ctxMetadata0xf10, 0x28, 7) // 0x1cded4fec
+    closureCtx2.field0x10 = ownerFromRange1 // 0x1cded4ff8
+    closureCtx2.field0x18 = carriedX26 // 0x1cded4ff8
+    closureCtx2.field0x20 = weakSelfBox2 // 0x1cded4ffc
+    let closureCtx3 = swift_allocObject(ctxMetadata0xf38, 0x20, 7) // 0x1cded5010
+    let closureFn3 = functionPointer(0x1ce1c2000 + 0xb84) // 0x1cded5018
+    closureCtx3.field0x10 = closureFn3 // 0x1cded5028
+    closureCtx3.field0x18 = closureCtx2 // 0x1cded5028
+    let gotPointer0xc8 = loadSigned(0x1e00e4000 + 0xc8) // 0x1cded5040
+    let receiveWitness = call_1cdebcc50(descriptor0x1b0, metadata0x1a0, conformance0xda0, gotPointer0xc8) // 0x1cded5058
+    let closureFn2 = functionPointer(0x1ce1c2000 + 0xb90) // 0x1cded5070
+    let cancellable2 = Publisher.sink(receiveValue: closureFn2, context: closureCtx3, selfType: spilledX22_0x170, witness: receiveWitness, indirectSelf: receivedPublisher) // 0x1cded508c
+}
+
+extension NowPlayingViewController {
+    func initRangeThree(slot168: AnyObject, slot22: AnyObject, slot20: AnyCancellable, cancellables: inout Set<AnyCancellable>) {
+        let observedValue = slot168 // 0x1cded509c
+        observedValue.method8(self, slot22) // 0x1cded50b4
+        let cancellableSlot = slot20 // 0x1cded50c0
+        cancellableSlot.store(in: &cancellables) // 0x1cded50d8
+        let notificationCenterType = NSNotificationCenter.self // 0x1cded50f0
+        let defaultCenter = NotificationCenter.default // 0x1cded50f8
+        let notificationName = globalNotificationNameA // 0x1cded5110
+        let namePublisher = defaultCenter.publisher(for: notificationName, object: nil) // 0x1cded5124
+        let slot88 = x25 // 0x1cded5134
+        let mainQueue = DispatchQueue.main // 0x1cded5138
+        let receiverSlot = slot_e0 // 0x1cded5144
+        unnamedWitness(receiverSlot, 1, 1, slot8, slot10, slot28) // 0x1cded5174
+        let scheduledPublisher = unnamedCall_1cdebd834(receiverSlot) // 0x1cded51fc
+        let slot70 = slot_stored_at_0x200 // 0x1cded5200
+        slot70.method8(slot22, x25) // 0x1cded5224
+        let inlineClosureContext = allocateClosureContext(size: 0x18) // 0x1cded523c
+        let weakBoxA = inlineClosureContext // 0x1cded5244
+        weakBoxA.weakInit(x24) // 0x1cded5248
+        let closureContextB = allocateClosureContext(size: 0x28) // 0x1cded5260
+        closureContextB.capture(x23, x26) // 0x1cded5270
+        closureContextB.capture(weakBoxA) // 0x1cded5274
+        let sinkClosureA = closureFunctionA_0x1ce1c2000 // 0x1cded5284
+        let sinkResultA = unnamedCall_1cdebcc50(sinkClosureA, closureContextB, x19) // 0x1cded5294
+        let sinkCancellableA = sinkResultA // 0x1cded529c
+        let sinkSubscriberA = sinkCancellableA.sink(receiveValue: closureFunctionB_0x1ce1c2000) // 0x1cded52cc
+        let observationA = sinkSubscriberA // 0x1cded52d0
+        let slot80Method = slot_stored_at_0x2e8 // 0x1cded52dc
+        slot80Method.method8(slot28, x24) // 0x1cded52fc
+        let slot19Cancellable = slot19 // 0x1cded5308
+        slot19Cancellable.store(in: &cancellables) // 0x1cded5320
+        let secondDefaultCenter = NotificationCenter.default // 0x1cded5338
+        let namePublisherB = secondDefaultCenter.publisher(for: globalNotificationNameB, object: nil) // 0x1cded5358
+        let slot88Second = slot88 // 0x1cded5368
+        let mainQueueSecond = DispatchQueue.main // 0x1cded5370
+        let receiverSlotSecond = slot_e0 // 0x1cded537c
+        unnamedWitness(receiverSlotSecond, 1, 1, slot8, slot10, slot28) // 0x1cded53ac
+        let scheduledPublisherSecond = unnamedCall_1cdebd834(receiverSlotSecond) // 0x1cded53f4
+        let slot70Second = slot70 // 0x1cded53f8
+        slot70Second.method8(slot22, x23) // 0x1cded5414
+        let inlineClosureContextB = allocateClosureContext(size: 0x18) // 0x1cded542c
+        let weakBoxB = inlineClosureContextB // 0x1cded5430
+        weakBoxB.weakInit(slot58) // 0x1cded5444
+        let closureContextC = allocateClosureContext(size: 0x28) // 0x1cded5460
+        closureContextC.capture(slot_e8, x27) // 0x1cded546c
+        closureContextC.capture(weakBoxB) // 0x1cded5470
+        let sinkClosureB = closureFunctionC_0x1ce1c2000 // 0x1cded5484
+        let sinkResultB = unnamedCall_1cdebcc50(sinkClosureB, closureContextC, slot78) // 0x1cded5498
+        let sinkCancellableB = sinkResultB // 0x1cded54a0
+        let slot80Second = slot_stored_at_0x2e8 // 0x1cded54b8
+// UNREAD 0x1cded54bc
+}
+}
+func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
+    func nowPlayingPresentationState<Controller>(_ viewController: NowPlayingViewController<Controller>) -> NowPlayingPresentationSnapshot { // 0x1ce1ba3cc
+        let controllerSelf = viewController // 0x1ce1ba3f0
+        var resultSnapshot = NowPlayingPresentationSnapshot() // 0x1ce1ba3f4
+        let controllerClassObject = viewController.isa // 0x1ce1ba3f8
+        let unusedControllerIvar = viewController.ivarAtGlobalOffset0xa90 // 0x1ce1ba410
+        let genericMetadata = controllerClassObject.metadataAt0x58 // 0x1ce1ba424
+        let witnessFunctionPointer = genericMetadata.functionAt0x50 // 0x1ce1ba42c
+        let genericWitnessTable = controllerClassObject.metadataAt0x50 // 0x1ce1ba440
+        let calleeSelf = genericWitnessTable // 0x1ce1ba448
+        let calleeMetadata = genericMetadata // 0x1ce1ba44c
+        let spilledWitnessFunctionPointer = witnessFunctionPointer // 0x1ce1ba450
+        // UNREAD 0x1ce1ba45c
+        let controllerModel = unreadCallResult // 0x1ce1ba460
+        let observedModel = controllerModel.field0xa8 // 0x1ce1ba464
+        let keyPathPattern = keyPathPatternAt0x1ce217c20 // 0x1ce1ba468
+        let keyPathForAccess = swiftGetKeyPath(keyPathPattern) // 0x1ce1ba470
+        let registrarOffset = ivarOffsetFromGlobal0x7b0 // 0x1ce1ba478
+        let registrarFieldAddress = observedModel + registrarOffset // 0x1ce1ba480
+        var observedModelForAccess = observedModel // 0x1ce1ba484
+        let accessMetadataArgument = typeMetadataGlobal0x1e7911000_0x7a8 // 0x1ce1ba488
+        let accessFunctionArgument = accessorFunction0x1cdeb0e54 // 0x1ce1ba490
+        let accessContextArgument = accessorContext0x1ce1f97a8 // 0x1ce1ba4a4
+        // UNREAD 0x1ce1ba4b8
+        let keyPathValueWitness = unreadAccessorResult // 0x1ce1ba4bc
+        ObservationRegistrar.access(&observedModelForAccess, keyPath: keyPathForAccess, witness: keyPathValueWitness) // 0x1ce1ba4c8
+        let presentationStateOffset = ivarOffsetFromGlobal0x260 // 0x1ce1ba4d0
+        let presentationStatePointer = observedModel + presentationStateOffset // 0x1ce1ba4d8
+        let presentationStateHead = presentationStatePointer.bytes0to15 // 0x1ce1ba4dc
+        let presentationStateTagWord = presentationStatePointer.bytes16to23 // 0x1ce1ba4e4
+        let presentationStateMiddle = presentationStatePointer.bytes24to39 // 0x1ce1ba4e8
+        let presentationStateTail = presentationStatePointer.bytes40to55 // 0x1ce1ba4f0
+        let presentationStateFlag = presentationStatePointer.byte56 // 0x1ce1ba4f8
+        if (presentationStateTagWord & 0xff00) == 0x500 { // 0x1ce1ba504
+            let hostViewControllerSelf = controllerSelf // 0x1ce1ba510
+            // UNREAD 0x1ce1ba514
+            let hostCandidate = unreadHelperResult // 0x1ce1ba518
+            let hostCandidateWindow = hostCandidate.window // 0x1ce1ba51c
+            let hostForPresentation: UIView // 0x1ce1ba530
+            if hostCandidateWindow == nil { // 0x1ce1ba530
+                let selfView = controllerSelf.view // 0x1ce1ba574
+                if selfView == nil { breakpointTrap1() } // 0x1ce1ba584
+                let selfViewWindow = selfView.window // 0x1ce1ba58c
+                if selfViewWindow == nil { // 0x1ce1ba5a0
+                    let selfViewAgain = controllerSelf.view // 0x1ce1ba604
+                    if selfViewAgain == nil { breakpointTrap1() } // 0x1ce1ba614
+                    hostForPresentation = selfViewAgain // 0x1ce1ba548
+                } else {
+                    hostForPresentation = selfViewWindow // 0x1ce1ba5a0
+                }
+            } else {
+                hostForPresentation = controllerSelf.ivarAtGlobalOffset0xb90 // 0x1ce1ba538
+            }
+            // UNREAD 0x1ce1ba5b8
+            let presentationModel = unreadWitnessResult // 0x1ce1ba5bc
+            let presentationModelField = presentationModel.field0xa8 // 0x1ce1ba5c0
+            // UNREAD 0x1ce1ba5d8
+            return resultSnapshot // 0x1ce1ba5e4
+        } else {
+            resultSnapshot.bytes0to15 = presentationStateHead // 0x1ce1ba550
+            resultSnapshot.bytes16to23 = presentationStateTagWord // 0x1ce1ba558
+            resultSnapshot.bytes24to39 = presentationStateMiddle // 0x1ce1ba55c
+            resultSnapshot.bytes40to55 = presentationStateTail // 0x1ce1ba564
+            resultSnapshot.byte56 = presentationStateFlag // 0x1ce1ba568
+            return resultSnapshot // 0x1ce1ba570
+        }
+    } // 0x1ce1ba5e4
+}
+func wave10_collapseToMiniBar_0x1ce1b9694() {
+    protocol ArmMachine: AnyObject { // 0x1ce1b9694
+        var x: [UInt64] { get set } // 0x1ce1b9694
+        var sp: UInt64 { get set } // 0x1ce1b9694
+        var pc: UInt64 { get set } // 0x1ce1b9694
+        var zeroFlag: Bool { get set } // 0x1ce1b9694
+        func load(_ address: UInt64, bytes: Int) -> UInt64 // 0x1ce1b9694
+        func store(_ value: UInt64, at address: UInt64, bytes: Int) // 0x1ce1b9694
+        func call(_ target: UInt64) // 0x1ce1b9694
+        func callIndirect(_ target: UInt64, discriminator: UInt64) // 0x1ce1b9694
+        func authenticateData(_ pointer: UInt64, discriminator: UInt64) -> UInt64 // 0x1ce1b9694
+        func signCodePointer(_ pointer: UInt64, discriminator: UInt64) -> UInt64 // 0x1ce1b9694
+        func signDataPointer(_ pointer: UInt64, discriminator: UInt64) -> UInt64 // 0x1ce1b9694
+        func trap() // 0x1ce1b9694
+    } // 0x1ce1b9694
+    
+    func collapseToMiniBarPartOne(_ m: ArmMachine) { // 0x1ce1b9694
+        m.pc = 0x1ce1b9694 // 0x1ce1b9694
+        while true { // 0x1ce1b9694
+            let here = m.pc // 0x1ce1b9694
+            m.pc = here &+ 4 // 0x1ce1b9694
+            switch here { // 0x1ce1b9694
+            case 0x1ce1b9694: break // 0x1ce1b9694
+            case 0x1ce1b9698: m.sp = m.sp &- 0x60; m.store(m.x[28], at: m.sp, bytes: 8); m.store(m.x[27], at: m.sp &+ 8, bytes: 8) // 0x1ce1b9698
+            case 0x1ce1b969c: m.store(m.x[26], at: m.sp &+ 0x10, bytes: 8); m.store(m.x[25], at: m.sp &+ 0x18, bytes: 8) // 0x1ce1b969c
+            case 0x1ce1b96a0: m.store(m.x[24], at: m.sp &+ 0x20, bytes: 8); m.store(m.x[23], at: m.sp &+ 0x28, bytes: 8) // 0x1ce1b96a0
+            case 0x1ce1b96a4: m.store(m.x[22], at: m.sp &+ 0x30, bytes: 8); m.store(m.x[21], at: m.sp &+ 0x38, bytes: 8) // 0x1ce1b96a4
+            case 0x1ce1b96a8: m.store(m.x[20], at: m.sp &+ 0x40, bytes: 8); m.store(m.x[19], at: m.sp &+ 0x48, bytes: 8) // 0x1ce1b96a8
+            case 0x1ce1b96ac: m.store(m.x[29], at: m.sp &+ 0x50, bytes: 8); m.store(m.x[30], at: m.sp &+ 0x58, bytes: 8) // 0x1ce1b96ac
+            case 0x1ce1b96b0: m.x[29] = m.sp &+ 0x50 // 0x1ce1b96b0
+            case 0x1ce1b96b4: m.sp = m.sp &- 0x50 // 0x1ce1b96b4
+            case 0x1ce1b96b8: m.x[22] = m.x[20] // 0x1ce1b96b8
+            case 0x1ce1b96bc: m.x[21] = m.x[0] // 0x1ce1b96bc
+            case 0x1ce1b96c0: m.x[8] = 0x1e0169000 // 0x1ce1b96c0
+            case 0x1ce1b96c4: m.x[8] = m.load(m.x[8] &+ 0x4c8, bytes: 8) // 0x1ce1b96c4
+            case 0x1ce1b96c8: m.x[9] = m.load(m.x[20], bytes: 8) // 0x1ce1b96c8
+            case 0x1ce1b96cc: m.x[8] = m.load(m.x[8], bytes: 8) // 0x1ce1b96cc
+            case 0x1ce1b96d0: m.x[16] = m.x[8] & m.x[9] // 0x1ce1b96d0
+            case 0x1ce1b96d4: m.x[17] = m.x[20] // 0x1ce1b96d4
+            case 0x1ce1b96d8: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x6ae1 << 48) // 0x1ce1b96d8
+            case 0x1ce1b96dc: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b96dc
+            case 0x1ce1b96e0: break // 0x1ce1b96e0
+            case 0x1ce1b96e4: break // 0x1ce1b96e4
+            case 0x1ce1b96e8: break // 0x1ce1b96e8
+            case 0x1ce1b96ec: break // 0x1ce1b96ec
+            case 0x1ce1b96f0: break // 0x1ce1b96f0
+            case 0x1ce1b96f4: m.x[25] = m.x[16] // 0x1ce1b96f4
+            case 0x1ce1b96f8: m.x[0] = 0x1e7913000 // 0x1ce1b96f8
+            case 0x1ce1b96fc: m.x[0] = m.x[0] &+ 0x7e0 // 0x1ce1b96fc
+            case 0x1ce1b9700: m.x[1] = 0x1ce1f3000 // 0x1ce1b9700
+            case 0x1ce1b9704: m.x[1] = m.x[1] &+ 0xfb0 // 0x1ce1b9704
+            case 0x1ce1b9708: m.call(0x1cdeb0b54) // 0x1ce1b9708
+            case 0x1ce1b970c: m.x[0] = m.x[0] &- 8; m.x[16] = m.load(m.x[0], bytes: 8) // 0x1ce1b970c
+            case 0x1ce1b9710: m.x[17] = m.x[0] // 0x1ce1b9710
+            case 0x1ce1b9714: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b9714
+            case 0x1ce1b9718: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9718
+            case 0x1ce1b971c: m.x[9] = m.load(m.x[16] &+ 0x40, bytes: 8) // 0x1ce1b971c
+            case 0x1ce1b9720: m.x[8] = m.x[9] &+ 0xf // 0x1ce1b9720
+            case 0x1ce1b9724: m.x[8] = m.x[8] & 0xffff_ffff_ffff_fff0 // 0x1ce1b9724
+            case 0x1ce1b9728: m.x[17] = 0x1e8d38000 // 0x1ce1b9728
+            case 0x1ce1b972c: m.x[17] = m.x[17] &+ 0xa30 // 0x1ce1b972c
+            case 0x1ce1b9730: m.x[16] = m.load(m.x[17], bytes: 8) // 0x1ce1b9730
+            case 0x1ce1b9734: m.callIndirect(m.x[16], discriminator: m.x[17]) // 0x1ce1b9734
+            case 0x1ce1b9738: m.x[9] = m.sp // 0x1ce1b9738
+            case 0x1ce1b973c: m.x[19] = m.x[9] &- m.x[8] // 0x1ce1b973c
+            case 0x1ce1b9740: m.sp = m.x[19] // 0x1ce1b9740
+            case 0x1ce1b9744: m.x[8] = 0x1e790e000 // 0x1ce1b9744
+            case 0x1ce1b9748: m.x[8] = m.load(m.x[8] &+ 0x8a0, bytes: 8) // 0x1ce1b9748
+            case 0x1ce1b974c: m.x[8] = m.load(m.x[20] &+ m.x[8], bytes: 8) // 0x1ce1b974c
+            case 0x1ce1b9750: if m.x[8] == 0 { m.pc = 0x1ce1b9b00 } // 0x1ce1b9750
+            case 0x1ce1b9754: m.call(0x1d013f8c0) // 0x1ce1b9754
+            case 0x1ce1b9758: m.x[20] = m.x[0] // 0x1ce1b9758
+            case 0x1ce1b975c: m.call(0x1ce18b42c) // 0x1ce1b975c
+            case 0x1ce1b9760: m.call(0x1d013f710) // 0x1ce1b9760
+            case 0x1ce1b9764: m.x[8] = 0x1e790e000 // 0x1ce1b9764
+            case 0x1ce1b9768: m.x[8] = m.load(m.x[8] &+ 0x880, bytes: 8) // 0x1ce1b9768
+            case 0x1ce1b976c: m.x[8] = m.load(m.x[22] &+ m.x[8], bytes: 8) // 0x1ce1b976c
+            case 0x1ce1b9770: if m.x[8] == 0 { m.pc = 0x1ce1b9b04 } // 0x1ce1b9770
+            case 0x1ce1b9774: m.call(0x1d013f8c0) // 0x1ce1b9774
+            case 0x1ce1b9778: m.x[23] = m.x[0] // 0x1ce1b9778
+            case 0x1ce1b977c: m.x[20] = m.x[22] // 0x1ce1b977c
+            case 0x1ce1b9780: m.call(0x1ce1b57ec) // 0x1ce1b9780
+            case 0x1ce1b9784: m.call(0x1d013f740) // 0x1ce1b9784
+            case 0x1ce1b9788: m.x[0] = 1 // 0x1ce1b9788
+            case 0x1ce1b978c: m.call(0x1cdeec340) // 0x1ce1b978c
+            case 0x1ce1b9790: m.x[8] = 0x1e790e000 // 0x1ce1b9790
+            case 0x1ce1b9794: m.x[8] = m.load(m.x[8] &+ 0xa90, bytes: 8) // 0x1ce1b9794
+            case 0x1ce1b9798: m.x[23] = m.load(m.x[22] &+ m.x[8], bytes: 8) // 0x1ce1b9798
+            case 0x1ce1b979c: (m.x[25], m.x[24]) = (m.load(m.x[25] &+ 0x50, bytes: 8), m.load(m.x[25] &+ 0x58, bytes: 8)) // 0x1ce1b979c
+            case 0x1ce1b97a0: m.x[8] = m.x[24] // 0x1ce1b97a0
+            case 0x1ce1b97a4: m.x[8] = m.x[8] &+ 0x28; m.x[27] = m.load(m.x[8], bytes: 8) // 0x1ce1b97a4
+            case 0x1ce1b97a8: m.x[28] = m.x[8] // 0x1ce1b97a8
+            case 0x1ce1b97ac: m.x[28] = (m.x[28] & 0xffff_ffff_ffff) | (0x3906 << 48) // 0x1ce1b97ac
+            case 0x1ce1b97b0: m.x[20] = m.x[23] // 0x1ce1b97b0
+            case 0x1ce1b97b4: m.x[0] = m.x[25] // 0x1ce1b97b4
+            case 0x1ce1b97b8: m.x[1] = m.x[24] // 0x1ce1b97b8
+            case 0x1ce1b97bc: m.x[17] = m.x[8] // 0x1ce1b97bc
+            case 0x1ce1b97c0: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x3906 << 48) // 0x1ce1b97c0
+            case 0x1ce1b97c4: m.callIndirect(m.x[27], discriminator: m.x[17]) // 0x1ce1b97c4
+            case 0x1ce1b97c8: m.x[26] = m.x[0] // 0x1ce1b97c8
+            case 0x1ce1b97cc: m.x[20] = m.load(m.x[0] &+ 0x20, bytes: 8) // 0x1ce1b97cc
+            case 0x1ce1b97d0: m.call(0x1d0140050) // 0x1ce1b97d0
+            case 0x1ce1b97d4: m.call(0x1d013ff90) // 0x1ce1b97d4
+            case 0x1ce1b97d8: m.store(0, at: m.x[29] &- 0x90, bytes: 1) // 0x1ce1b97d8
+            case 0x1ce1b97dc: m.x[0] = m.x[29] &- 0x90 // 0x1ce1b97dc
+            case 0x1ce1b97e0: m.call(0x1cdf35360) // 0x1ce1b97e0
+            case 0x1ce1b97e4: m.call(0x1d013ff30) // 0x1ce1b97e4
+            case 0x1ce1b97e8: m.x[8] = 0x1e790e000 // 0x1ce1b97e8
+            case 0x1ce1b97ec: m.x[8] = m.load(m.x[8] &+ 0x788, bytes: 8) // 0x1ce1b97ec
+            case 0x1ce1b97f0: m.x[26] = m.x[22] &+ m.x[8] // 0x1ce1b97f0
+            case 0x1ce1b97f4: m.x[0] = m.x[26] // 0x1ce1b97f4
+            case 0x1ce1b97f8: m.call(0x1d0140260) // 0x1ce1b97f8
+            case 0x1ce1b97fc: if m.x[0] == 0 { m.pc = 0x1ce1b9848 } // 0x1ce1b97fc
+            case 0x1ce1b9800: m.x[20] = m.x[0] // 0x1ce1b9800
+            case 0x1ce1b9804: m.x[26] = m.load(m.x[26] &+ 8, bytes: 8) // 0x1ce1b9804
+            case 0x1ce1b9808: m.call(0x1d013fdc0) // 0x1ce1b9808
+            case 0x1ce1b980c: m.x[3] = m.x[0] // 0x1ce1b980c
+            case 0x1ce1b9810: m.x[8] = 1 // 0x1ce1b9810
+            case 0x1ce1b9814: m.store(m.x[8], at: m.x[29] &- 0x90, bytes: 1) // 0x1ce1b9814
+            case 0x1ce1b9818: m.store(0, at: m.x[29] &- 0x98, bytes: 1) // 0x1ce1b9818
+            case 0x1ce1b981c: m.x[8] = m.x[26] // 0x1ce1b981c
+            case 0x1ce1b9820: m.x[8] = m.x[8] &+ 0x10; m.x[9] = m.load(m.x[8], bytes: 8) // 0x1ce1b9820
+            case 0x1ce1b9824: m.x[0] = m.x[29] &- 0x90 // 0x1ce1b9824
+            case 0x1ce1b9828: m.x[1] = m.x[29] &- 0x98 // 0x1ce1b9828
+            case 0x1ce1b982c: m.x[2] = m.x[21] & 1 // 0x1ce1b982c
+            case 0x1ce1b9830: m.x[4] = m.x[26] // 0x1ce1b9830
+            case 0x1ce1b9834: m.x[17] = m.x[8] // 0x1ce1b9834
+            case 0x1ce1b9838: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0xe693 << 48) // 0x1ce1b9838
+            case 0x1ce1b983c: m.callIndirect(m.x[9], discriminator: m.x[17]) // 0x1ce1b983c
+            case 0x1ce1b9840: m.x[0] = m.x[20] // 0x1ce1b9840
+            case 0x1ce1b9844: m.call(0x1d0140210) // 0x1ce1b9844
+            case 0x1ce1b9848: m.x[20] = m.x[23] // 0x1ce1b9848
+            case 0x1ce1b984c: m.x[0] = m.x[25] // 0x1ce1b984c
+            case 0x1ce1b9850: m.x[1] = m.x[24] // 0x1ce1b9850
+            case 0x1ce1b9854: m.callIndirect(m.x[27], discriminator: m.x[28]) // 0x1ce1b9854
+            case 0x1ce1b9858: m.x[20] = m.x[0] // 0x1ce1b9858
+            case 0x1ce1b985c: m.x[23] = m.load(m.x[0] &+ 0x28, bytes: 8) // 0x1ce1b985c
+            case 0x1ce1b9860: m.call(0x1d0140080) // 0x1ce1b9860
+            case 0x1ce1b9864: m.call(0x1d013ff30) // 0x1ce1b9864
+            case 0x1ce1b9868: m.x[8] = m.load(m.x[23] &+ 0x10, bytes: 1) // 0x1ce1b9868
+            case 0x1ce1b986c: m.x[26] = 0x1e0169000 // 0x1ce1b986c
+            case 0x1ce1b9870: m.x[26] = m.load(m.x[26] &+ 0x430, bytes: 8) // 0x1ce1b9870
+            case 0x1ce1b9874: m.zeroFlag = m.x[8] == 5 // 0x1ce1b9874
+            case 0x1ce1b9878: if !m.zeroFlag { m.pc = 0x1ce1b9890 } // 0x1ce1b9878
+            case 0x1ce1b987c: m.x[0] = 5 // 0x1ce1b987c
+            case 0x1ce1b9880: m.x[20] = m.x[23] // 0x1ce1b9880
+            case 0x1ce1b9884: m.call(0x1ce18f6c8) // 0x1ce1b9884
+            case 0x1ce1b9888: m.call(0x1d013ff60) // 0x1ce1b9888
+            case 0x1ce1b988c: m.pc = 0x1ce1b9928 // 0x1ce1b988c
+            case 0x1ce1b9890: m.x[0] = 0x1ce217000 // 0x1ce1b9890
+            case 0x1ce1b9894: m.x[0] = m.x[0] &+ 0xc80 // 0x1ce1b9894
+            case 0x1ce1b9898: m.call(0x1d013fd80) // 0x1ce1b9898
+            case 0x1ce1b989c: m.x[24] = m.x[0] // 0x1ce1b989c
+            case 0x1ce1b98a0: m.store(m.x[23], at: m.x[29] &- 0x80, bytes: 8) // 0x1ce1b98a0
+            case 0x1ce1b98a4: m.x[8] = 5 // 0x1ce1b98a4
+            case 0x1ce1b98a8: m.store(m.x[8], at: m.x[29] &- 0x78, bytes: 1) // 0x1ce1b98a8
+            case 0x1ce1b98ac: m.x[8] = 0x1e790f000 // 0x1ce1b98ac
+            case 0x1ce1b98b0: m.x[8] = m.load(m.x[8] &+ 0x778, bytes: 8) // 0x1ce1b98b0
+            case 0x1ce1b98b4: m.x[20] = m.x[23] &+ m.x[8] // 0x1ce1b98b4
+            case 0x1ce1b98b8: m.store(m.x[23], at: m.x[29] &- 0x98, bytes: 8) // 0x1ce1b98b8
+            case 0x1ce1b98bc: m.x[0] = 0x1e790f000 // 0x1ce1b98bc
+            case 0x1ce1b98c0: m.x[0] = m.x[0] &+ 0x770 // 0x1ce1b98c0
+            case 0x1ce1b98c4: m.x[16] = 0x1cdee9000 // 0x1ce1b98c4
+            case 0x1ce1b98c8: m.x[16] = m.x[16] &+ 0xf48 // 0x1ce1b98c8
+            case 0x1ce1b98cc: m.x[17] = 0x38ce // 0x1ce1b98cc
+            case 0x1ce1b98d0: m.x[16] = m.signCodePointer(m.x[16], discriminator: m.x[17]) // 0x1ce1b98d0
+            case 0x1ce1b98d4: m.x[1] = m.x[16] // 0x1ce1b98d4
+            case 0x1ce1b98d8: m.x[16] = 0x1ce216000 // 0x1ce1b98d8
+            case 0x1ce1b98dc: m.x[16] = m.x[16] &+ 0x218 // 0x1ce1b98dc
+            case 0x1ce1b98e0: m.x[17] = 0xc6eb // 0x1ce1b98e0
+            case 0x1ce1b98e4: m.x[16] = m.signDataPointer(m.x[16], discriminator: m.x[17]) // 0x1ce1b98e4
+            case 0x1ce1b98e8: m.x[2] = m.x[16] // 0x1ce1b98e8
+            case 0x1ce1b98ec: m.call(0x1cdeb0dfc) // 0x1ce1b98ec
+            case 0x1ce1b98f0: m.x[5] = m.x[0] // 0x1ce1b98f0
+            case 0x1ce1b98f4: m.x[16] = 0x1ce1c3000 // 0x1ce1b98f4
+            case 0x1ce1b98f8: m.x[16] = m.x[16] &+ 0x2f0 // 0x1ce1b98f8
+            case 0x1ce1b98fc: m.x[17] = 0x720f // 0x1ce1b98fc
+            case 0x1ce1b9900: m.x[16] = m.signCodePointer(m.x[16], discriminator: m.x[17]) // 0x1ce1b9900
+            case 0x1ce1b9904: m.x[2] = m.x[16] // 0x1ce1b9904
+            case 0x1ce1b9908: m.x[0] = m.x[29] &- 0x98 // 0x1ce1b9908
+            case 0x1ce1b990c: m.x[3] = m.x[29] &- 0x90 // 0x1ce1b990c
+            case 0x1ce1b9910: m.x[4] = m.x[26] &+ 8 // 0x1ce1b9910
+            case 0x1ce1b9914: m.x[1] = m.x[24] // 0x1ce1b9914
+            case 0x1ce1b9918: m.x[21] = 0 // 0x1ce1b9918
+            case 0x1ce1b991c: m.call(0x1d0143920) // 0x1ce1b991c
+            case 0x1ce1b9920: m.call(0x1d013ff60) // 0x1ce1b9920
+            case 0x1ce1b9924: m.call(0x1d013ff70) // 0x1ce1b9924
+            case 0x1ce1b9928: m.x[0] = 0 // 0x1ce1b9928
+            case 0x1ce1b992c: m.call(0x1d013dbc0) // 0x1ce1b992c
+            case 0x1ce1b9930: m.x[21] = m.x[0] // 0x1ce1b9930
+            case 0x1ce1b9934: m.x[9] = m.x[0] // 0x1ce1b9934
+            case 0x1ce1b9938: m.x[9] = m.x[9] &- 8; m.x[8] = m.load(m.x[9], bytes: 8) // 0x1ce1b9938
+            case 0x1ce1b993c: m.x[16] = m.x[8] // 0x1ce1b993c
+            case 0x1ce1b9940: m.x[17] = m.x[9] // 0x1ce1b9940
+            case 0x1ce1b9944: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b9944
+            case 0x1ce1b9948: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9948
+            case 0x1ce1b994c: break // 0x1ce1b994c
+            case 0x1ce1b9950: break // 0x1ce1b9950
+            case 0x1ce1b9954: break // 0x1ce1b9954
+            case 0x1ce1b9958: break // 0x1ce1b9958
+            case 0x1ce1b995c: break // 0x1ce1b995c
+            case 0x1ce1b9960: m.x[24] = m.x[16] // 0x1ce1b9960
+            case 0x1ce1b9964: m.x[16] = m.x[8] // 0x1ce1b9964
+            case 0x1ce1b9968: m.x[17] = m.x[9] // 0x1ce1b9968
+            case 0x1ce1b996c: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b996c
+            case 0x1ce1b9970: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9970
+            case 0x1ce1b9974: m.x[16] = m.x[16] &+ 0x38; m.x[8] = m.load(m.x[16], bytes: 8) // 0x1ce1b9974
+            case 0x1ce1b9978: m.x[0] = m.x[19] // 0x1ce1b9978
+            case 0x1ce1b997c: m.x[1] = 1 // 0x1ce1b997c
+            case 0x1ce1b9980: m.x[2] = 1 // 0x1ce1b9980
+            case 0x1ce1b9984: m.x[3] = m.x[21] // 0x1ce1b9984
+            case 0x1ce1b9988: m.x[16] = (m.x[16] & 0xffff_ffff_ffff) | (0xa0d1 << 48) // 0x1ce1b9988
+            case 0x1ce1b998c: m.callIndirect(m.x[8], discriminator: m.x[16]) // 0x1ce1b998c
+            case 0x1ce1b9990: m.x[0] = 0 // 0x1ce1b9990
+            case 0x1ce1b9994: m.call(0x1d013dba0) // 0x1ce1b9994
+            case 0x1ce1b9998: m.x[20] = m.x[0] // 0x1ce1b9998
+            case 0x1ce1b999c: m.call(0x1d013f840) // 0x1ce1b999c
+            case 0x1ce1b99a0: m.x[25] = m.x[0] // 0x1ce1b99a0
+            case 0x1ce1b99a4: m.call(0x1d013db90) // 0x1ce1b99a4
+            case 0x1ce1b99a8: m.x[23] = m.x[0] // 0x1ce1b99a8
+            case 0x1ce1b99ac: m.x[0] = 0x1ee6b9000 // 0x1ce1b99ac
+            case 0x1ce1b99b0: m.x[0] = m.x[0] &+ 0xb50 // 0x1ce1b99b0
+            case 0x1ce1b99b4: m.x[1] = 0x28 // 0x1ce1b99b4
+            case 0x1ce1b99b8: m.x[2] = 7 // 0x1ce1b99b8
+            case 0x1ce1b99bc: m.call(0x1d013fa40) // 0x1ce1b99bc
+            case 0x1ce1b99c0: m.x[22] = m.x[0] // 0x1ce1b99c0
+            case 0x1ce1b99c4: m.x[8] = 0x1e0169000 // 0x1ce1b99c4
+            case 0x1ce1b99c8: m.x[8] = m.load(m.x[8] &+ 0xc68, bytes: 8) // 0x1ce1b99c8
+            case 0x1ce1b99cc: m.store(m.x[23], at: m.x[0] &+ 0x10, bytes: 8); m.store(m.x[8], at: m.x[0] &+ 0x18, bytes: 8) // 0x1ce1b99cc
+            case 0x1ce1b99d0: m.store(m.x[25], at: m.x[0] &+ 0x20, bytes: 8) // 0x1ce1b99d0
+            case 0x1ce1b99d4: m.x[24] = m.x[24] &+ 0x30; m.x[8] = m.load(m.x[24], bytes: 8) // 0x1ce1b99d4
+            case 0x1ce1b99d8: m.x[0] = m.x[19] // 0x1ce1b99d8
+            case 0x1ce1b99dc: m.x[1] = 1 // 0x1ce1b99dc
+            case 0x1ce1b99e0: m.x[2] = m.x[21] // 0x1ce1b99e0
+            case 0x1ce1b99e4: m.x[17] = m.x[24] // 0x1ce1b99e4
+            case 0x1ce1b99e8: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x60f0 << 48) // 0x1ce1b99e8
+            case 0x1ce1b99ec: m.callIndirect(m.x[8], discriminator: m.x[17]) // 0x1ce1b99ec
+            case 0x1ce1b99f0: m.zeroFlag = (m.x[0] & 0xffff_ffff) == 1 // 0x1ce1b99f0
+            case 0x1ce1b99f4: if !m.zeroFlag { m.pc = 0x1ce1b9a3c } // 0x1ce1b99f4
+            case 0x1ce1b99f8: m.x[21] = 0x1c00 // 0x1ce1b99f8
+            case 0x1ce1b99fc: if m.x[23] == 0 { m.pc = 0x1ce1b9a50 } // 0x1ce1b99fc
+            case 0x1ce1b9a00: m.x[0] = m.x[23] // 0x1ce1b9a00
+            case 0x1ce1b9a04: m.call(0x1d013fdc0) // 0x1ce1b9a04
+            case 0x1ce1b9a08: m.x[24] = m.x[0] // 0x1ce1b9a08
+            case 0x1ce1b9a0c: m.x[0] = m.x[23] // 0x1ce1b9a0c
+            case 0x1ce1b9a10: m.call(0x1d0140220) // 0x1ce1b9a10
+            case 0x1ce1b9a14: m.x[1] = 0x1e0169000 // 0x1ce1b9a14
+            case 0x1ce1b9a18: m.x[1] = m.load(m.x[1] &+ 0xc68, bytes: 8) // 0x1ce1b9a18
+            case 0x1ce1b9a1c: m.x[20] = m.x[23] // 0x1ce1b9a1c
+            case 0x1ce1b9a20: m.x[0] = m.x[24] // 0x1ce1b9a20
+            case 0x1ce1b9a24: m.call(0x1d013dae0) // 0x1ce1b9a24
+            case 0x1ce1b9a28: m.x[20] = m.x[0] // 0x1ce1b9a28
+            case 0x1ce1b9a2c: m.x[24] = m.x[1] // 0x1ce1b9a2c
+            case 0x1ce1b9a30: m.x[0] = m.x[23] // 0x1ce1b9a30
+            case 0x1ce1b9a34: m.call(0x1d0140210) // 0x1ce1b9a34
+            case 0x1ce1b9a38: m.pc = 0x1ce1b9a58 // 0x1ce1b9a38
+            case 0x1ce1b9a3c: m.x[20] = m.x[19] // 0x1ce1b9a3c
+            case 0x1ce1b9a40: m.call(0x1d013dbb0) // 0x1ce1b9a40
+            case 0x1ce1b9a44: m.x[21] = 0x1c00 // 0x1ce1b9a44
+            case 0x1ce1b9a48: m.x[21] = (m.x[21] & ~0xff) | (m.x[0] & 0xff) // 0x1ce1b9a48
+            case 0x1ce1b9a4c: if m.x[23] != 0 { m.pc = 0x1ce1b9a00 } // 0x1ce1b9a4c
+            case 0x1ce1b9a50: m.x[20] = 0 // 0x1ce1b9a50
+            case 0x1ce1b9a54: m.x[24] = 0 // 0x1ce1b9a54
+            case 0x1ce1b9a58: m.x[0] = 0x1ee6b9000 // 0x1ce1b9a58
+            case 0x1ce1b9a5c: m.x[0] = m.x[0] &+ 0xb78 // 0x1ce1b9a5c
+            case 0x1ce1b9a60: m.x[1] = 0x20 // 0x1ce1b9a60
+            case 0x1ce1b9a64: m.x[2] = 7 // 0x1ce1b9a64
+            case 0x1ce1b9a68: m.call(0x1d013fa40) // 0x1ce1b9a68
+            case 0x1ce1b9a6c: m.x[4] = m.x[0] // 0x1ce1b9a6c
+            case 0x1ce1b9a70: m.x[16] = 0x1ce217000 // 0x1ce1b9a70
+            case 0x1ce1b9a74: m.x[16] = m.x[16] &+ 0xd08 // 0x1ce1b9a74
+            case 0x1ce1b9a78: m.x[17] = 0x720f // 0x1ce1b9a78
+            case 0x1ce1b9a7c: m.x[16] = m.signDataPointer(m.x[16], discriminator: m.x[17]) // 0x1ce1b9a7c
+            case 0x1ce1b9a80: m.store(m.x[16], at: m.x[0] &+ 0x10, bytes: 8); m.store(m.x[22], at: m.x[0] &+ 0x18, bytes: 8) // 0x1ce1b9a80
+            case 0x1ce1b9a84: m.x[8] = m.x[24] | m.x[20] // 0x1ce1b9a84
+            case 0x1ce1b9a88: if m.x[8] == 0 { m.pc = 0x1ce1b9a9c } // 0x1ce1b9a88
+            case 0x1ce1b9a8c: m.store(0, at: m.x[29] &- 0x70, bytes: 8); m.store(0, at: m.x[29] &- 0x68, bytes: 8) // 0x1ce1b9a8c
+            case 0x1ce1b9a90: m.x[1] = m.x[29] &- 0x70 // 0x1ce1b9a90
+            case 0x1ce1b9a94: m.store(m.x[20], at: m.x[29] &- 0x60, bytes: 8); m.store(m.x[24], at: m.x[29] &- 0x58, bytes: 8) // 0x1ce1b9a94
+            case 0x1ce1b9a98: m.pc = 0x1ce1b9aa0 // 0x1ce1b9a98
+            case 0x1ce1b9a9c: m.x[1] = 0 // 0x1ce1b9a9c
+            case 0x1ce1b9aa0: m.x[16] = 0x1ce217000 // 0x1ce1b9aa0
+            case 0x1ce1b9aa4: m.x[16] = m.x[16] &+ 0xd10 // 0x1ce1b9aa4
+            case 0x1ce1b9aa8: m.x[17] = 0x720f // 0x1ce1b9aa8
+            case 0x1ce1b9aac: m.x[16] = m.signDataPointer(m.x[16], discriminator: m.x[17]) // 0x1ce1b9aac
+            case 0x1ce1b9ab0: m.x[3] = m.x[16] // 0x1ce1b9ab0
+            case 0x1ce1b9ab4: m.x[2] = m.x[26] &+ 8 // 0x1ce1b9ab4
+            case 0x1ce1b9ab8: m.x[0] = m.x[21] // 0x1ce1b9ab8
+            case 0x1ce1b9abc: m.call(0x1d0140180) // 0x1ce1b9abc
+            case 0x1ce1b9ac0: m.x[20] = m.x[0] // 0x1ce1b9ac0
+            case 0x1ce1b9ac4: m.x[1] = 0x1e7913000 // 0x1ce1b9ac4
+            case 0x1ce1b9ac8: m.x[1] = m.x[1] &+ 0x7e0 // 0x1ce1b9ac8
+            case 0x1ce1b9acc: m.x[2] = 0x1ce1f3000 // 0x1ce1b9acc
+            case 0x1ce1b9ad0: m.x[2] = m.x[2] &+ 0xfb0 // 0x1ce1b9ad0
+            case 0x1ce1b9ad4: m.x[0] = m.x[19] // 0x1ce1b9ad4
+            case 0x1ce1b9ad8: m.call(0x1cdebd834) // 0x1ce1b9ad8
+            case 0x1ce1b9adc: m.call(0x1d013ff30) // 0x1ce1b9adc
+            case 0x1ce1b9ae0: m.sp = m.x[29] &- 0x50 // 0x1ce1b9ae0
+            case 0x1ce1b9ae4: (m.x[29], m.x[30]) = (m.load(m.sp &+ 0x50, bytes: 8), m.load(m.sp &+ 0x58, bytes: 8)) // 0x1ce1b9ae4
+            case 0x1ce1b9ae8: (m.x[20], m.x[19]) = (m.load(m.sp &+ 0x40, bytes: 8), m.load(m.sp &+ 0x48, bytes: 8)) // 0x1ce1b9ae8
+            case 0x1ce1b9aec: (m.x[22], m.x[21]) = (m.load(m.sp &+ 0x30, bytes: 8), m.load(m.sp &+ 0x38, bytes: 8)) // 0x1ce1b9aec
+            case 0x1ce1b9af0: (m.x[24], m.x[23]) = (m.load(m.sp &+ 0x20, bytes: 8), m.load(m.sp &+ 0x28, bytes: 8)) // 0x1ce1b9af0
+            case 0x1ce1b9af4: (m.x[26], m.x[25]) = (m.load(m.sp &+ 0x10, bytes: 8), m.load(m.sp &+ 0x18, bytes: 8)) // 0x1ce1b9af4
+            case 0x1ce1b9af8: (m.x[28], m.x[27]) = (m.load(m.sp, bytes: 8), m.load(m.sp &+ 8, bytes: 8)); m.sp = m.sp &+ 0x60 // 0x1ce1b9af8
+            case 0x1ce1b9afc: return // 0x1ce1b9afc
+            case 0x1ce1b9b00: m.trap() // 0x1ce1b9b00
+            case 0x1ce1b9b04: m.trap() // 0x1ce1b9b04
+            default: m.trap() // 0x1ce1b9694
+            } // 0x1ce1b9694
+        } // 0x1ce1b9694
+    } // 0x1ce1b9694
+    
+    func traitOverridesAndLoggerScratchSetup(_ m: ArmMachine) { // 0x1ce1b9b08
+        m.pc = 0x1ce1b9b08 // 0x1ce1b9b08
+        while m.pc < 0x1ce1b9bec { // 0x1ce1b9b08
+            let here = m.pc // 0x1ce1b9b08
+            m.pc = here &+ 4 // 0x1ce1b9b08
+            switch here { // 0x1ce1b9b08
+            case 0x1ce1b9b08: break // 0x1ce1b9b08
+            case 0x1ce1b9b0c: m.sp = m.sp &- 0x60; m.store(m.x[28], at: m.sp, bytes: 8); m.store(m.x[27], at: m.sp &+ 8, bytes: 8) // 0x1ce1b9b0c
+            case 0x1ce1b9b10: m.store(m.x[26], at: m.sp &+ 0x10, bytes: 8); m.store(m.x[25], at: m.sp &+ 0x18, bytes: 8) // 0x1ce1b9b10
+            case 0x1ce1b9b14: m.store(m.x[24], at: m.sp &+ 0x20, bytes: 8); m.store(m.x[23], at: m.sp &+ 0x28, bytes: 8) // 0x1ce1b9b14
+            case 0x1ce1b9b18: m.store(m.x[22], at: m.sp &+ 0x30, bytes: 8); m.store(m.x[21], at: m.sp &+ 0x38, bytes: 8) // 0x1ce1b9b18
+            case 0x1ce1b9b1c: m.store(m.x[20], at: m.sp &+ 0x40, bytes: 8); m.store(m.x[19], at: m.sp &+ 0x48, bytes: 8) // 0x1ce1b9b1c
+            case 0x1ce1b9b20: m.store(m.x[29], at: m.sp &+ 0x50, bytes: 8); m.store(m.x[30], at: m.sp &+ 0x58, bytes: 8) // 0x1ce1b9b20
+            case 0x1ce1b9b24: m.x[29] = m.sp &+ 0x50 // 0x1ce1b9b24
+            case 0x1ce1b9b28: m.sp = m.sp &- 0x20 // 0x1ce1b9b28
+            case 0x1ce1b9b2c: m.x[22] = m.x[20] // 0x1ce1b9b2c
+            case 0x1ce1b9b30: m.x[21] = m.load(m.x[20], bytes: 8) // 0x1ce1b9b30
+            case 0x1ce1b9b34: m.x[8] = 0x1e0169000 // 0x1ce1b9b34
+            case 0x1ce1b9b38: m.x[8] = m.load(m.x[8] &+ 0x4c8, bytes: 8) // 0x1ce1b9b38
+            case 0x1ce1b9b3c: m.x[26] = m.load(m.x[8], bytes: 8) // 0x1ce1b9b3c
+            case 0x1ce1b9b40: m.x[0] = 0 // 0x1ce1b9b40
+            case 0x1ce1b9b44: m.call(0x1d0146d10) // 0x1ce1b9b44
+            case 0x1ce1b9b48: m.store(m.x[0], at: m.x[29] &- 0x68, bytes: 8) // 0x1ce1b9b48
+            case 0x1ce1b9b4c: m.x[8] = m.x[0] // 0x1ce1b9b4c
+            case 0x1ce1b9b50: m.x[8] = m.x[8] &- 8; m.x[16] = m.load(m.x[8], bytes: 8) // 0x1ce1b9b50
+            case 0x1ce1b9b54: m.x[17] = m.x[8] // 0x1ce1b9b54
+            case 0x1ce1b9b58: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b9b58
+            case 0x1ce1b9b5c: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9b5c
+            case 0x1ce1b9b60: m.x[8] = m.load(m.x[16] &+ 0x40, bytes: 8) // 0x1ce1b9b60
+            case 0x1ce1b9b64: m.x[9] = m.x[8] // 0x1ce1b9b64
+            case 0x1ce1b9b68: m.x[17] = 0x1e8d38000 // 0x1ce1b9b68
+            case 0x1ce1b9b6c: m.x[17] = m.x[17] &+ 0xa30 // 0x1ce1b9b6c
+            case 0x1ce1b9b70: m.x[16] = m.load(m.x[17], bytes: 8) // 0x1ce1b9b70
+            case 0x1ce1b9b74: m.callIndirect(m.x[16], discriminator: m.x[17]) // 0x1ce1b9b74
+            case 0x1ce1b9b78: m.x[9] = m.sp // 0x1ce1b9b78
+            case 0x1ce1b9b7c: m.x[8] = m.x[8] &+ 0xf // 0x1ce1b9b7c
+            case 0x1ce1b9b80: m.x[8] = m.x[8] & 0xffff_ffff_ffff_fff0 // 0x1ce1b9b80
+            case 0x1ce1b9b84: m.x[19] = m.x[9] &- m.x[8] // 0x1ce1b9b84
+            case 0x1ce1b9b88: m.sp = m.x[19] // 0x1ce1b9b88
+            case 0x1ce1b9b8c: m.x[0] = 0 // 0x1ce1b9b8c
+            case 0x1ce1b9b90: m.call(0x1d013cc00) // 0x1ce1b9b90
+            case 0x1ce1b9b94: m.x[23] = m.x[0] // 0x1ce1b9b94
+            case 0x1ce1b9b98: m.x[9] = m.x[0] // 0x1ce1b9b98
+            case 0x1ce1b9b9c: m.x[9] = m.x[9] &- 8; m.x[8] = m.load(m.x[9], bytes: 8) // 0x1ce1b9b9c
+            case 0x1ce1b9ba0: m.x[16] = m.x[8] // 0x1ce1b9ba0
+            case 0x1ce1b9ba4: m.x[17] = m.x[9] // 0x1ce1b9ba4
+            case 0x1ce1b9ba8: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b9ba8
+            case 0x1ce1b9bac: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9bac
+            case 0x1ce1b9bb0: break // 0x1ce1b9bb0
+            case 0x1ce1b9bb4: break // 0x1ce1b9bb4
+            case 0x1ce1b9bb8: break // 0x1ce1b9bb8
+            case 0x1ce1b9bbc: break // 0x1ce1b9bbc
+            case 0x1ce1b9bc0: break // 0x1ce1b9bc0
+            case 0x1ce1b9bc4: m.x[24] = m.x[16] // 0x1ce1b9bc4
+            case 0x1ce1b9bc8: m.x[16] = m.x[8] // 0x1ce1b9bc8
+            case 0x1ce1b9bcc: m.x[17] = m.x[9] // 0x1ce1b9bcc
+            case 0x1ce1b9bd0: m.x[17] = (m.x[17] & 0xffff_ffff_ffff) | (0x2e3f << 48) // 0x1ce1b9bd0
+            case 0x1ce1b9bd4: m.x[16] = m.authenticateData(m.x[16], discriminator: m.x[17]) // 0x1ce1b9bd4
+            case 0x1ce1b9bd8: m.x[8] = m.load(m.x[16] &+ 0x40, bytes: 8) // 0x1ce1b9bd8
+            case 0x1ce1b9bdc: m.x[9] = m.x[8] // 0x1ce1b9bdc
+            case 0x1ce1b9be0: m.x[17] = 0x1e8d38000 // 0x1ce1b9be0
+            case 0x1ce1b9be4: m.x[17] = m.x[17] &+ 0xa30 // 0x1ce1b9be4
+            case 0x1ce1b9be8: m.x[16] = m.load(m.x[17], bytes: 8) // 0x1ce1b9be8
+            default: m.trap() // 0x1ce1b9b08
+            } // 0x1ce1b9b08
+        } // 0x1ce1b9b08
+    } // 0x1ce1b9b08
+}
+func wave10_collapseDarkGlassStyle_0x1ce1b9bec() {
+    // UNREAD 0x1ce1b9694
+    callAuthenticated(target: x16, modifier: x17) // 0x1ce1b9bec
+    x9 = sp // 0x1ce1b9bf0
+    x8 = x8 + 0xf // 0x1ce1b9bf4
+    x8 = x8 & 0xfffffffffffffff0 // 0x1ce1b9bf8
+    x25 = x9 - x8 // 0x1ce1b9bfc
+    sp = x25 // 0x1ce1b9c00
+    x8 = 0x1e790e000 // 0x1ce1b9c04
+    x8 = load(x8 + 0xa90) // 0x1ce1b9c08
+    x20 = load(x20 + x8) // 0x1ce1b9c0c
+    x16 = x26 & x21 // 0x1ce1b9c10
+    x17 = x22 // 0x1ce1b9c14
+    x17 = movk(x17, 0x6ae1, lsl: 48) // 0x1ce1b9c18
+    x16 = authenticateDataAddress(x16, modifier: x17) // 0x1ce1b9c1c
+    x1 = load(x16 + 0x58) // 0x1ce1b9c20
+    x8 = x1 // 0x1ce1b9c24
+    x8 = x8 + 0x28; x9 = load(x8) // 0x1ce1b9c28
+    x16 = x26 & x21 // 0x1ce1b9c2c
+    x17 = x22 // 0x1ce1b9c30
+    x17 = movk(x17, 0x6ae1, lsl: 48) // 0x1ce1b9c34
+    x16 = authenticateDataAddress(x16, modifier: x17) // 0x1ce1b9c38
+    x0 = load(x16 + 0x50) // 0x1ce1b9c3c
+    x17 = x8 // 0x1ce1b9c40
+    x17 = movk(x17, 0x3906, lsl: 48) // 0x1ce1b9c44
+    callAuthenticated(target: x9, modifier: x17) // 0x1ce1b9c48
+    x20 = x0 // 0x1ce1b9c4c
+    x21 = load(x0 + 0x28) // 0x1ce1b9c50
+    x0 = 0x1ce217000 // 0x1ce1b9c5c
+    x0 = x0 + 0xc80 // 0x1ce1b9c60
+    x0 = swiftGetKeyPath(x0) // 0x1ce1b9c64
+    x26 = x0 // 0x1ce1b9c68
+    x8 = 0x1e790f000 // 0x1ce1b9c6c
+    x8 = load(x8 + 0x778) // 0x1ce1b9c70
+    x20 = x21 + x8 // 0x1ce1b9c74
+    store(x21, to: x29 - 0x58) // 0x1ce1b9c78
+    x0 = 0x1e790f000 // 0x1ce1b9c7c
+    x0 = x0 + 0x770 // 0x1ce1b9c80
+    x16 = 0x1cdee9000 // 0x1ce1b9c84
+    x16 = x16 + 0xf48 // 0x1ce1b9c88
+    x17 = 0x38ce // 0x1ce1b9c8c
+    x16 = pacia(x16, x17) // 0x1ce1b9c90
+    x1 = x16 // 0x1ce1b9c94
+    x16 = 0x1ce216000 // 0x1ce1b9c98
+    x16 = x16 + 0x218 // 0x1ce1b9c9c
+    x17 = 0xc6eb // 0x1ce1b9ca0
+    x16 = pacda(x16, x17) // 0x1ce1b9ca4
+    x2 = x16 // 0x1ce1b9ca8
+    x0 = call(0x1cdeb0dfc) // 0x1ce1b9cac
+    x2 = x0 // 0x1ce1b9cb0
+    x0 = x29 - 0x58 // 0x1ce1b9cb4
+    x1 = x26 // 0x1ce1b9cb8
+    observationRegistrarAccess(registrar: x0, keyPath: x1, owner: x2) // 0x1ce1b9cbc
+    w28 = loadByte(x21 + 0x10) // 0x1ce1b9cc4
+    x21 = 0x1e790e000 // 0x1ce1b9ccc
+    x8 = load(x21 + 0x898) // 0x1ce1b9cd0
+    x0 = load(x22 + x8) // 0x1ce1b9cd4
+    if x0 == 0 { breakpointTrap() } // 0x1ce1b9cd8
+    x0 = msgSend(x0, traitCollection) // 0x1ce1b9cdc
+    x20 = x0 // 0x1ce1b9ce8
+    x0 = msgSend(x0, accessibilityContrast) // 0x1ce1b9cec
+    x26 = x0 // 0x1ce1b9cf0
+    flags = compare(w28, 2) // 0x1ce1b9cf8
+    flags = conditionalCompare(x26, 1, nzcv: 4, if: .equal, flags) // 0x1ce1b9cfc
+    w8 = set(if: .notEqual, flags) // 0x1ce1b9d00
+    store(w8, to: x29 - 0x5c) // 0x1ce1b9d04
+    x8 = 0x1e790d000 // 0x1ce1b9d08
+    x8 = load(x8 + 0x268) // 0x1ce1b9d0c
+    flags = compareNegative(x8, 1) // 0x1ce1b9d10
+    if flags.notEqual { branch(to: 0x1ce1b9ee0) } // 0x1ce1b9d14
+    x1 = 0x1e7926000 // 0x1ce1b9d18
+    x1 = x1 + 0x7a0 // 0x1ce1b9d1c
+    x0 = x23 // 0x1ce1b9d20
+    x0 = call(0x1cdeb13fc) // 0x1ce1b9d24
+    x1 = x0 // 0x1ce1b9d28
+    x8 = x24 // 0x1ce1b9d2c
+    x8 = x8 + 0x10; x9 = load(x8) // 0x1ce1b9d30
+    x0 = x25 // 0x1ce1b9d34
+    x2 = x23 // 0x1ce1b9d38
+    x17 = x8 // 0x1ce1b9d3c
+    x17 = movk(x17, 0xe3ba, lsl: 48) // 0x1ce1b9d40
+    callAuthenticated(target: x9, modifier: x17) // 0x1ce1b9d44
+    x20 = x25 // 0x1ce1b9d48
+    x0 = loggerLogObject(self: x20) // 0x1ce1b9d4c
+    x20 = x0 // 0x1ce1b9d50
+    x0 = defaultOSLogType() // 0x1ce1b9d54
+    x27 = x0 // 0x1ce1b9d58
+    w1 = w0 & 0xff // 0x1ce1b9d5c
+    x0 = x20 // 0x1ce1b9d60
+    w0 = osLogTypeEnabled(x0, w1) // 0x1ce1b9d64
+    if w0 == 0 { branch(to: 0x1ce1b9e18) } // 0x1ce1b9d68
+    flags = compare(x26, 1) // 0x1ce1b9d6c
+    x21 = x19 // 0x1ce1b9d70
+    w19 = set(if: .equal, flags) // 0x1ce1b9d74
+    flags = compare(w28, 2) // 0x1ce1b9d78
+    w28 = set(if: .equal, flags) // 0x1ce1b9d7c
+    w0 = 0x14 // 0x1ce1b9d80
+    x1 = -1 // 0x1ce1b9d84
+    x0 = swiftSlowAlloc(x0, x1) // 0x1ce1b9d88
+    x26 = x0 // 0x1ce1b9d8c
+    x8 = 0x1ce217000 // 0x1ce1b9d90
+    d0 = load(x8 + 0x778) // 0x1ce1b9d94
+    storeFloat(s0, to: x0) // 0x1ce1b9d98
+    store(x23, to: x29 - 0x70) // 0x1ce1b9d9c
+    w23 = load(x29 - 0x5c) // 0x1ce1b9da0
+    storeWord(w23, to: x0 + 0x4) // 0x1ce1b9da4
+    w8 = 0x400 // 0x1ce1b9da8
+    storeHalf(w8, to: x0 + 0x8) // 0x1ce1b9dac
+    storeWord(w28, to: x0 + 0xa) // 0x1ce1b9db0
+    storeHalf(w8, to: x0 + 0xe) // 0x1ce1b9db4
+    storeWord(w19, to: x0 + 0x10) // 0x1ce1b9db8
+    x19 = x21 // 0x1ce1b9dbc
+    x21 = 0x1e790e000 // 0x1ce1b9dc0
+    x0 = 0x1cdeaa000 // 0x1ce1b9dc4
+    x0 = x0 + 0x0 // 0x1ce1b9dc8
+    x3 = 0x1ce278000 // 0x1ce1b9dcc
+    x3 = x3 + 0x740 // 0x1ce1b9dd0
+    w2 = w27 & 0xff // 0x1ce1b9dd4
+    x1 = x20 // 0x1ce1b9dd8
+    x4 = x26 // 0x1ce1b9ddc
+    w5 = 0x14 // 0x1ce1b9de0
+    osLogImpl(x0, x1, w2, x3, x4, w5) // 0x1ce1b9de4
+    x0 = x26 // 0x1ce1b9de8
+    x1 = -1 // 0x1ce1b9dec
+    x2 = -1 // 0x1ce1b9df0
+    swiftSlowDealloc(x0, x1, x2) // 0x1ce1b9df4
+    x24 = x24 + 0x8; x8 = load(x24) // 0x1ce1b9dfc
+    x0 = x25 // 0x1ce1b9e00
+    x1 = load(x29 - 0x70) // 0x1ce1b9e04
+    x17 = x24 // 0x1ce1b9e08
+    x17 = movk(x17, 0x4f8, lsl: 48) // 0x1ce1b9e0c
+    callAuthenticated(target: x8, modifier: x17) // 0x1ce1b9e10
+    branch(to: 0x1ce1b9e38) // 0x1ce1b9e14
+    x24 = x24 + 0x8; x8 = load(x24) // 0x1ce1b9e18
+    x0 = x25 // 0x1ce1b9e1c
+    x1 = x23 // 0x1ce1b9e20
+    x17 = x24 // 0x1ce1b9e24
+    x17 = movk(x17, 0x4f8, lsl: 48) // 0x1ce1b9e28
+    callAuthenticated(target: x8, modifier: x17) // 0x1ce1b9e2c
+    w23 = load(x29 - 0x5c) // 0x1ce1b9e34
+    x8 = load(x21 + 0x898) // 0x1ce1b9e38
+    x20 = load(x22 + x8) // 0x1ce1b9e3c
+    if w23 == 0 { branch(to: 0x1ce1b9e78) } // 0x1ce1b9e40
+    if x20 == 0 { breakpointTrap() } // 0x1ce1b9e44
+    x22 = x20 // 0x1ce1b9e4c
+    x8 = x19 // 0x1ce1b9e50
+    x20 = x22 // 0x1ce1b9e54
+    x0 = traitOverridesGetter(self: x20) // 0x1ce1b9e58
+    x2 = 0x1e015e000 // 0x1ce1b9e5c
+    x2 = load(x2 + 0x48) // 0x1ce1b9e60
+    w0 = 2 // 0x1ce1b9e64
+    x1 = load(x29 - 0x68) // 0x1ce1b9e68
+    x20 = x19 // 0x1ce1b9e6c
+    userInterfaceStyleSetter(x0, x1, x2, self: x20) // 0x1ce1b9e70
+    branch(to: 0x1ce1b9eb0) // 0x1ce1b9e74
+    if x20 == 0 { breakpointTrap() } // 0x1ce1b9e78
+    x0 = 0 // 0x1ce1b9e7c
+    x22 = x20 // 0x1ce1b9e8c
+    x8 = x19 // 0x1ce1b9e90
+    x20 = x22 // 0x1ce1b9e94
+    x0 = traitOverridesGetter(self: x20) // 0x1ce1b9e98
+    x1 = 0x1e015e000 // 0x1ce1b9e9c
+    x1 = load(x1 + 0x198) // 0x1ce1b9ea0
+    x0 = x21 // 0x1ce1b9ea4
+    x20 = x19 // 0x1ce1b9ea8
+    userInterfaceStyleOverrideRemove(x0, x1, self: x20) // 0x1ce1b9eac
+    x0 = x19 // 0x1ce1b9eb0
+    x20 = x22 // 0x1ce1b9eb4
+    traitOverridesSetter(x0, self: x20) // 0x1ce1b9eb8
+    sp = x29 - 0x50 // 0x1ce1b9ec0
+    x29 = load(sp + 0x50); x30 = load(sp + 0x58) // 0x1ce1b9ec4
+    x20 = load(sp + 0x40); x19 = load(sp + 0x48) // 0x1ce1b9ec8
+    x22 = load(sp + 0x30); x21 = load(sp + 0x38) // 0x1ce1b9ecc
+    x24 = load(sp + 0x20); x23 = load(sp + 0x28) // 0x1ce1b9ed0
+    x26 = load(sp + 0x10); x25 = load(sp + 0x18) // 0x1ce1b9ed4
+    x28 = load(sp); x27 = load(sp + 0x8); sp = sp + 0x60 // 0x1ce1b9ed8
+    return // 0x1ce1b9edc
+    x0 = 0x1e790d000 // 0x1ce1b9ee0
+    x0 = x0 + 0x268 // 0x1ce1b9ee4
+    x16 = 0x1cdee4000 // 0x1ce1b9ee8
+    x16 = x16 + 0x458 // 0x1ce1b9eec
+    x16 = paciza(x16) // 0x1ce1b9ef0
+    x1 = x16 // 0x1ce1b9ef4
+    swiftOnce(x0, x1) // 0x1ce1b9ef8
+    branch(to: 0x1ce1b9d18) // 0x1ce1b9efc
+}
+#endif
+#if MCUI_UNREAD
+func wave10_controllerInitPart4_0x1cded54bc() {
+    func nowPlayingInitTailRange4() -> UInt64 { // 0x1cded54bc
+    var x0, x1, x2, x3, x8, x9, x10, x16, x17, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28: UInt64 // 0x1cded54bc
+    var q0: SIMD16<UInt8> // 0x1cded54bc
+    x17 = x9 // 0x1cded54bc
+    x17 = (x17 & 0xffff_ffff_ffff) | (UInt64(0x4f8) << 48) // 0x1cded54c0
+    callAuthenticated(x8, discriminator: x17) // 0x1cded54c4
+    x1 = stackAddress(-0x90) // 0x1cded54c8
+    x0 = x19 // 0x1cded54cc
+    x2 = 0x21 // 0x1cded54d0
+    x3 = 0 // 0x1cded54d4
+    swift_beginAccess(x0, x1, x2, x3) // 0x1cded54d8
+    x0 = x19 // 0x1cded54dc
+    x0 = AnyCancellable_store(in: x0, x1) // 0x1cded54e0
+    x0 = stackAddress(-0x90) // 0x1cded54e4
+    swift_endAccess(x0) // 0x1cded54e8
+    swift_release(x20) // 0x1cded54ec
+    x0 = pageBase(0x1e7913000) // 0x1cded54f0
+    x0 = x0 + 0x3f0 // 0x1cded54f4
+    x1 = pageBase(0x1ce210000) // 0x1cded54f8
+    x1 = x1 + 0xbc0 // 0x1cded54fc
+    x0 = metadataAccessor_0x1cdeb0b54(x0, x1) // 0x1cded5500
+    x19 = x0 // 0x1cded5504
+    x1 = 0x30 // 0x1cded5508
+    x2 = 7 // 0x1cded550c
+    x0 = swift_allocObject(x0, x1, x2) // 0x1cded5510
+    x22 = x0 // 0x1cded5514
+    x8 = pageBase(0x1ce1e8000) // 0x1cded5518
+    q0 = load128(x8 + 0xed0) // 0x1cded551c
+    storeQ(stackAddress(-0xd0), q0) // 0x1cded5520
+    storeQ(x0 + 0x10, q0) // 0x1cded5524
+    x0 = 0 // 0x1cded5528
+    x0 = UITraitUserInterfaceStyle_metadata(x0) // 0x1cded552c
+    x8 = pageBase(0x1e015e000) // 0x1cded5530
+    x8 = load64(x8 + 0x198) // 0x1cded5534
+    storePair(x22 + 0x20, x0, x8) // 0x1cded5538
+    x0 = pageBase(0x1ee6b9000) // 0x1cded553c
+    x0 = x0 + 0xfb0 // 0x1cded5540
+    x1 = 0x20 // 0x1cded5544
+    x2 = 7 // 0x1cded5548
+    x0 = swift_allocObject(x0, x1, x2) // 0x1cded554c
+    x24 = x0 // 0x1cded5550
+    x8 = stackAddress(-0x60) // 0x1cded5554
+    x25 = load64(x8 - 0x100) // 0x1cded5558
+    x8 = stackAddress(-0x40) // 0x1cded555c
+    x23 = load64(x8 - 0x100) // 0x1cded5560
+    storePair(x0 + 0x10, x25, x23) // 0x1cded5564
+    x0 = objcRetainX26(x0) // 0x1cded5568
+    x20 = x0 // 0x1cded556c
+    x0 = x25 // 0x1cded5570
+    swift_unknownObjectRetain(x0) // 0x1cded5574
+    x0 = objcRetainX20(x0) // 0x1cded5578
+    x21 = x0 // 0x1cded557c
+    x16 = pageBase(0x1ce1c2000) // 0x1cded5580
+    x16 = x16 + 0xc0c // 0x1cded5584
+    x17 = 0xebca // 0x1cded5588
+    x16 = pointerAuthSign(x16, x17) // 0x1cded558c
+    x1 = x16 // 0x1cded5590
+    x0 = x22 // 0x1cded5594
+    x2 = x24 // 0x1cded5598
+    x3 = x23 // 0x1cded559c
+    x20 = x21 // 0x1cded55a0
+    x0 = UIViewController_registerForTraitChanges(x0, handler: x1, context: x2, extra: x3, selfValue: x20) // 0x1cded55a4
+    x20 = x0 // 0x1cded55a8
+    swift_release(x22) // 0x1cded55ac
+    swift_release(x24) // 0x1cded55b0
+    x0 = x20 // 0x1cded55b4
+    swift_unknownObjectRelease(x0) // 0x1cded55b8
+    x0 = x19 // 0x1cded55bc
+    x1 = 0x30 // 0x1cded55c0
+    x2 = 7 // 0x1cded55c4
+    x0 = swift_allocObject(x0, x1, x2) // 0x1cded55c8
+    x22 = x0 // 0x1cded55cc
+    q0 = loadQ(stackAddress(-0xd0)) // 0x1cded55d0
+    storeQ(x0 + 0x10, q0) // 0x1cded55d4
+    x0 = 0 // 0x1cded55d8
+    x0 = UITraitAccessibilityContrast_metadata(x0) // 0x1cded55dc
+    x8 = pageBase(0x1e015e000) // 0x1cded55e0
+    x8 = load64(x8 + 0x220) // 0x1cded55e4
+    storePair(x22 + 0x20, x0, x8) // 0x1cded55e8
+    x0 = pageBase(0x1ee6b9000) // 0x1cded55ec
+    x0 = x0 + 0xfd8 // 0x1cded55f0
+    x1 = 0x18 // 0x1cded55f4
+    x2 = 7 // 0x1cded55f8
+    x0 = swift_allocObject(x0, x1, x2) // 0x1cded55fc
+    x24 = x0 // 0x1cded5600
+    store64(x0 + 0x10, x23) // 0x1cded5604
+    x16 = pageBase(0x1ce1c2000) // 0x1cded5608
+    x16 = x16 + 0xc24 // 0x1cded560c
+    x17 = 0xebca // 0x1cded5610
+    x16 = pointerAuthSign(x16, x17) // 0x1cded5614
+    x1 = x16 // 0x1cded5618
+    x0 = x22 // 0x1cded561c
+    x2 = x24 // 0x1cded5620
+    x3 = x23 // 0x1cded5624
+    x20 = x21 // 0x1cded5628
+    x0 = UIViewController_registerForTraitChanges(x0, handler: x1, context: x2, extra: x3, selfValue: x20) // 0x1cded562c
+    x20 = x0 // 0x1cded5630
+    swift_release(x22) // 0x1cded5634
+    swift_release(x24) // 0x1cded5638
+    x0 = x20 // 0x1cded563c
+    swift_unknownObjectRelease(x0) // 0x1cded5640
+    x20 = x25 // 0x1cded5644
+    x26 = load64(stackAddress(-0xe8)) // 0x1cded5648
+    x0 = x26 // 0x1cded564c
+    x1 = x27 // 0x1cded5650
+    (x8, x28) = loadPair(stackAddress(-0x100)) // 0x1cded5654
+    x17 = x28 // 0x1cded5658
+    x17 = (x17 & 0xffff_ffff_ffff) | (UInt64(0x3906) << 48) // 0x1cded565c
+    x0 = callAuthenticated(x8, discriminator: x17) // 0x1cded5660
+    x22 = x0 // 0x1cded5664
+    x20 = load64(x0 + 0x48) // 0x1cded5668
+    swift_retain(x20) // 0x1cded566c
+    swift_release(x22) // 0x1cded5670
+    x0 = x21 // 0x1cded5674
+    x0 = msgSend_traitCollection(x0) // 0x1cded5678
+    nopMarker() // 0x1cded567c
+    x0 = objcRetainAutoreleasedReturnValue(x0) // 0x1cded5680
+    x22 = x0 // 0x1cded5684
+    objc_release(x21) // 0x1cded5688
+    x0 = x22 // 0x1cded568c
+    x0 = msgSend_accessibilityContrast(x0) // 0x1cded5690
+    x24 = x0 // 0x1cded5694
+    objc_release(x22) // 0x1cded5698
+    x0 = x24 // 0x1cded569c
+    x24 = x25 // 0x1cded56a0
+    helper_0x1cded617c(x0) // 0x1cded56a4
+    swift_release(x20) // 0x1cded56a8
+    x0 = x19 // 0x1cded56ac
+    x1 = 0x30 // 0x1cded56b0
+    x2 = 7 // 0x1cded56b4
+    x0 = swift_allocObject(x0, x1, x2) // 0x1cded56b8
+    x19 = x0 // 0x1cded56bc
+    q0 = loadQ(stackAddress(-0xd0)) // 0x1cded56c0
+    storeQ(x0 + 0x10, q0) // 0x1cded56c4
+    x0 = 0 // 0x1cded56c8
+    x0 = UITraitPreferredContentSizeCategory_metadata(x0) // 0x1cded56cc
+    x8 = pageBase(0x1e015e000) // 0x1cded56d0
+    x8 = load64(x8 + 0x3e8) // 0x1cded56d4
+    storePair(x19 + 0x20, x0, x8) // 0x1cded56d8
+    x0 = pageBase(0x1ee6ba000) // 0x1cded56dc
+    x0 = x0 + 0x0 // 0x1cded56e0
+    x1 = 0x18 // 0x1cded56e4
+    x2 = 7 // 0x1cded56e8
+    x0 = swift_allocObject(x0, x1, x2) // 0x1cded56ec
+    x22 = x0 // 0x1cded56f0
+    store64(x0 + 0x10, x23) // 0x1cded56f4
+    x16 = pageBase(0x1ce1c2000) // 0x1cded56f8
+    x16 = x16 + 0xc28 // 0x1cded56fc
+    x17 = 0xebca // 0x1cded5700
+    x16 = pointerAuthSign(x16, x17) // 0x1cded5704
+    x1 = x16 // 0x1cded5708
+    x0 = x19 // 0x1cded570c
+    x2 = x22 // 0x1cded5710
+    x3 = x23 // 0x1cded5714
+    x20 = x21 // 0x1cded5718
+    x0 = UIViewController_registerForTraitChanges(x0, handler: x1, context: x2, extra: x3, selfValue: x20) // 0x1cded571c
+    x20 = x0 // 0x1cded5720
+    swift_release(x19) // 0x1cded5724
+    swift_release(x22) // 0x1cded5728
+    x0 = x20 // 0x1cded572c
+    swift_unknownObjectRelease(x0) // 0x1cded5730
+    x20 = x25 // 0x1cded5734
+    x23 = x26 // 0x1cded5738
+    x0 = x26 // 0x1cded573c
+    x1 = x27 // 0x1cded5740
+    x25 = x27 // 0x1cded5744
+    x27 = x28 // 0x1cded5748
+    x9 = load64(stackAddress(-0x100)) // 0x1cded574c
+    x26 = x9 // 0x1cded5750
+    x17 = x28 // 0x1cded5754
+    x17 = (x17 & 0xffff_ffff_ffff) | (UInt64(0x3906) << 48) // 0x1cded5758
+    x0 = callAuthenticated(x9, discriminator: x17) // 0x1cded575c
+    x19 = x0 // 0x1cded5760
+    x20 = load64(x0 + 0x48) // 0x1cded5764
+    swift_retain(x20) // 0x1cded5768
+    swift_release(x19) // 0x1cded576c
+    x0 = x21 // 0x1cded5770
+    x0 = msgSend_traitCollection(x0) // 0x1cded5774
+    nopMarker() // 0x1cded5778
+    x0 = objcRetainAutoreleasedReturnValue(x0) // 0x1cded577c
+    x19 = x0 // 0x1cded5780
+    objc_release(x21) // 0x1cded5784
+    x0 = x19 // 0x1cded5788
+    x0 = msgSend_preferredContentSizeCategory(x0) // 0x1cded578c
+    nopMarker() // 0x1cded5790
+    x0 = objcRetainAutoreleasedReturnValue(x0) // 0x1cded5794
+    x22 = x0 // 0x1cded5798
+    objc_release(x19) // 0x1cded579c
+    x0 = x22 // 0x1cded57a0
+    x0 = UIContentSizeCategory_isAccessibilityCategory_getter(x0) // 0x1cded57a4
+    x19 = x0 // 0x1cded57a8
+    objc_release(x22) // 0x1cded57ac
+    x22 = x23 // 0x1cded57b0
+    w0 = x19 & 1 // 0x1cded57b4
+    helper_0x1cdeec1e4(x0) // 0x1cded57b8
+    swift_release(x20) // 0x1cded57bc
+    x1 = x25 // 0x1cded57c0
+    x9 = x25 // 0x1cded57c4
+    x9 = x9 + 0x38 // 0x1cded57c8
+    x10 = load64(x9) // 0x1cded57c8
+    x8 = stackAddress(-0x90) // 0x1cded57cc
+    x20 = x24 // 0x1cded57d0
+    x0 = x23 // 0x1cded57d4
+    x17 = x9 // 0x1cded57d8
+    x17 = (x17 & 0xffff_ffff_ffff) | (UInt64(0x4b7) << 48) // 0x1cded57dc
+    callAuthenticated(x10, discriminator: x17) // 0x1cded57e0
+    x23 = load64(stackAddress(-0x90)) // 0x1cded57e4
+    x19 = load64(stackAddress(-0x88)) // 0x1cded57e4
+    x8 = load64(stackAddress(-0x78)) // 0x1cded57e8
+    swift_release(x8) // 0x1cded57ec
+    if x19 != 0 { // 0x1cded57f0
+    x27 = (x27 & 0xffff_ffff_ffff) | (UInt64(0x3906) << 48) // 0x1cded57f4
+    x20 = x24 // 0x1cded57f8
+    x0 = x22 // 0x1cded57fc
+    x1 = x25 // 0x1cded5800
+    x22 = callAuthenticated(x26, discriminator: x27, x0, x1) // 0x1cded5804
+    x22 = x0 // 0x1cded5808
+    x20 = load64(x0 + 0x78) // 0x1cded580c
+    swift_retain(x20) // 0x1cded5810
+    swift_release(x22) // 0x1cded5814
+    storePair(stackAddress(-0x90), x23, x19) // 0x1cded5818
+    x0 = stackAddress(-0x90) // 0x1cded581c
+    helper_0x1cdff9710(x0) // 0x1cded5820
+    x0 = x19 // 0x1cded5824
+    swift_bridgeObjectRelease(x0) // 0x1cded5828
+    swift_release(x20) // 0x1cded582c
+    } // 0x1cded582c
+    x0 = pageBase(0x1e7913000) // 0x1cded5830
+    x0 = x0 + 0x3e0 // 0x1cded5834
+    x1 = pageBase(0x1ce1ed000) // 0x1cded5838
+    x1 = x1 + 0x360 // 0x1cded583c
+    x0 = metadataAccessor_0x1cdeb0b54(x0, x1) // 0x1cded5840
+    x1 = stackAddress(-0xc0) // 0x1cded5844
+    x0 = swift_initStackObject(x0, x1) // 0x1cded5848
+    x19 = x0 // 0x1cded584c
+    x8 = pageBase(0x1ce1ed000) // 0x1cded5850
+    q0 = load128(x8 + 0x250) // 0x1cded5854
+    storeQ(x0 + 0x10, q0) // 0x1cded5858
+    x0 = pageBase(0x1ce217000) // 0x1cded585c
+    x0 = x0 + 0xdd8 // 0x1cded5860
+    x0 = swift_getKeyPath(x0) // 0x1cded5864
+    x20 = x19 // 0x1cded5868
+    x20 = x20 + 0x20 // 0x1cded586c
+    store64(x20, x0) // 0x1cded586c
+    x0 = pageBase(0x1ce217000) // 0x1cded5870
+    x0 = x0 + 0xe00 // 0x1cded5874
+    x0 = swift_getKeyPath(x0) // 0x1cded5878
+    store64(x19 + 0x28, x0) // 0x1cded587c
+    x0 = x19 // 0x1cded5880
+    helper_0x1cdeea448(x0) // 0x1cded5884
+    x0 = x24 // 0x1cded5888
+    swift_unknownObjectRelease(x0) // 0x1cded588c
+    x0 = x19 // 0x1cded5890
+    swift_setDeallocating(x0) // 0x1cded5894
+    x1 = load64(x19 + 0x10) // 0x1cded5898
+    x8 = pageBase(0x1e0169000) // 0x1cded589c
+    x8 = load64(x8 + 0x420) // 0x1cded58a0
+    x2 = x8 + 8 // 0x1cded58a4
+    x0 = x20 // 0x1cded58a8
+    swift_arrayDestroy(x0, x1, x2) // 0x1cded58ac
+    x0 = x21 // 0x1cded58b0
+    x29 = restoreFramePointerAndStackPointer() // 0x1cded58b4
+    (x29, x30) = loadPair(stackAddress(0x50)) // 0x1cded58b8
+    (x20, x19) = loadPair(stackAddress(0x40)) // 0x1cded58bc
+    (x22, x21) = loadPair(stackAddress(0x30)) // 0x1cded58c0
+    (x24, x23) = loadPair(stackAddress(0x20)) // 0x1cded58c4
+    (x26, x25) = loadPair(stackAddress(0x10)) // 0x1cded58c8
+    (x28, x27) = loadPair(stackAddress(0x0)) // 0x1cded58cc
+    return authenticatedReturn(x0) // 0x1cded58d0
+    } // 0x1cded58d0
+}
+#endif

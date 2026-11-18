@@ -826,3 +826,66 @@ extension MCUI {
 //     prefix (0x1ce0ae860) = last "."-component of Bundle.main.bundleIdentifier, else
 //       Bundle.main.executableURL?.lastPathComponent, else "MediaCoreUI"
 //     (0x1ce0aeb40 per-attribute mapping not read: attributes is [] at the only call site read)
+
+#if MCUI_UNREAD
+func wave10_artworkCornerStyleInitial_0x1ce0a93e4() {
+    func artworkCornerStyleLazyStateSetup(receiver: UnsafeMutableRawPointer, resultBuffer: UnsafeMutableRawPointer) { // 0x1ce0a93e4
+        let receiverSaved = receiver // 0x1ce0a9408
+        let resultBufferSaved = resultBuffer // 0x1ce0a940c
+        let typeAMetadata = typeMetadata(cacheSlot: 0x1e790c368, descriptor: 0x1ce206800) // 0x1ce0a9420
+        let typeAInstanceSize = instanceSize(of: typeAMetadata) // 0x1ce0a9440
+        let typeAScratch = stackScratch(bytes: typeAInstanceSize) // 0x1ce0a9460
+        let typeBMetadata = typeMetadata(cacheSlot: 0x1e790c370, descriptor: 0x1ce206808) // 0x1ce0a9478
+        let typeBInstanceSize = instanceSize(of: typeBMetadata) // 0x1ce0a94bc
+        let typeBScratch = stackScratch(bytes: typeBInstanceSize) // 0x1ce0a94e0
+        // UNREAD 0x1ce0a94ec
+        let sharedScratch = stackScratch(bytes: instanceSize(of: sharedMetadata)) // 0x1ce0a952c
+        let typeCMetadata = typeMetadata(cacheSlot: 0x1e790c3f0, descriptor: 0x1ce206780) // 0x1ce0a9544
+        let typeCScratch = stackScratch(bytes: instanceSize(of: typeCMetadata)) // 0x1ce0a9578
+        let typeDMetadata = typeMetadata(cacheSlot: 0x1e790c3f8, descriptor: 0x1ce2067f8) // 0x1ce0a9590
+        let typeDValue = typeDMetadata // 0x1ce0a9594
+        let typeDWitnessCheck = witnessAt(typeDMetadata, 0x30)(receiverSaved, 1, typeDValue) // 0x1ce0a95c4
+        if typeDWitnessCheck == 1 { // 0x1ce0a95c8
+            let defaultCornerStyleValue = defaultCornerStyleClosure // 0x1ce0a95d0
+            let lazyStateResult = resultBufferSaved // 0x1ce0a95e4
+            lazyStateInit(wrappedValue: defaultCornerStyleValue, into: lazyStateResult, valueType: sharedMetadata) // 0x1ce0a95f0
+        } else { // 0x1ce0a95f8
+            let existingResult = resultBufferSaved // 0x1ce0a95f8
+            // UNREAD 0x1ce0a9618
+            let copyCheck = witnessAt(typeDMetadata, 0x30)(typeCScratch, 1, typeDValue) // 0x1ce0a9628
+            if copyCheck == 1 { // 0x1ce0a9630
+                trapBreakpoint(1) // 0x1ce0a9790
+            } // 0x1ce0a9630
+            swiftUIStateWrappedValueGet(into: sharedScratch, from: typeDValue) // 0x1ce0a963c
+            let unknownAccessorPointer = pointerTo1cdece110() // 0x1ce0a9664
+            // UNREAD 0x1ce0a9674
+            let dyldFlag = loadWord(globalPointer(0x1e010b000, slot: 0x5f8)) // 0x1ce0a9678
+            witnessAt(typeBMetadata, 0x68)(typeBScratch, dyldFlag, typeCScratch) // 0x1ce0a96a0
+            let typeAFieldOffset = typeAMetadata.fieldOffset(0x30) // 0x1ce0a96a8
+            let typeAFieldStorage = typeAScratch + typeAFieldOffset // 0x1ce0a96ac
+            witnessAt(typeBMetadata, 0x20)(typeAScratch, typeBScratch, typeCScratch) // 0x1ce0a96c8
+            typeAFieldStorage.initialize(to: 0) // 0x1ce0a96cc
+            let typeEMetadata = typeMetadata(cacheSlot: 0x1e790c300, descriptor: 0x1ce206810) // 0x1ce0a96e0
+            if typeAInstanceSize != instanceSize(of: typeEMetadata) { // 0x1ce0a9700
+                trapBreakpoint(1) // 0x1ce0a978c
+            } // 0x1ce0a9700
+            // UNREAD 0x1ce0a971c
+            let unknownAccessorPointerAlt = pointerTo1cdece110Alt() // 0x1ce0a9738
+            // UNREAD 0x1ce0a9750
+        } // 0x1ce0a95f8
+        return // 0x1ce0a9788
+    } // 0x1ce0a9788
+    
+    func defaultCornerStyleClosure(into resultBuffer: UnsafeMutableRawPointer) { // 0x1ce0a9794
+        let closureResult = resultBuffer // 0x1ce0a97a8
+        closureResult.initialize(to: 0) // 0x1ce0a97ac
+        // UNREAD 0x1ce0a97b4
+        let storedFieldOffset = loadInt32(zeroArgumentMetadata, offset: 0x14) // 0x1ce0a97b8
+        let caseIndexPointer = globalPointer(0x1e0108000, slot: 0x3c0) // 0x1ce0a97bc
+        let caseIndex = caseIndexPointer.load(as: Int32.self) // 0x1ce0a97c4
+        let roundedCornerStyleMetadata = swiftUIRoundedCornerStyleMetadata() // 0x1ce0a97cc
+        let storeWitness = witnessAt(roundedCornerStyleMetadata, 0x68) // 0x1ce0a97e8
+        storeWitness(closureResult + storedFieldOffset, caseIndex, roundedCornerStyleMetadata) // 0x1ce0a9814
+    } // 0x1ce0a9814
+}
+#endif

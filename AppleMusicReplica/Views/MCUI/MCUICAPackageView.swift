@@ -234,3 +234,124 @@ fileprivate extension EnvironmentValues {
     var mcui_0x1cded8a58: Color { self[MCUI.CAPackageViewForegroundColorKey.self] }
 }
 #endif
+
+#if MCUI_UNREAD
+extension CAPackageView {  // 0x1cdec7cd8
+    var body: some View {  // 0x1cdec7cd8
+        let stateCopy = selfStateField  // 0x1cdec7ee0
+        let layerType = layerTypeMetadata  // 0x1cdec7ed0
+        // UNREAD 0x1cdec0838
+        let layerView = _CALayerView(type: layerType, onUpdate: layerUpdateAction(captured: stateCopy))  // 0x1cdec7f38
+        let appearAction = appearActionCaptured  // 0x1cdec7f8c
+        // UNREAD 0x1ce0eda00
+        let appearModifier = _AppearanceActionModifier(appear: appearAction, disappear: nil)  // 0x1cdec7f8c
+        let appearedContent = ModifiedContent(content: layerView, modifier: appearModifier)  // 0x1cdec7f8c
+        let firstChangeValue = stateCopy  // 0x1cdec8008
+        let firstChanged = appearedContent.onChange(of: firstChangeValue, initial: false) { oldValue, newValue in  // 0x1cdec8024
+            // UNREAD 0x1ce0eda18
+        }  // 0x1cdec8024
+        let secondChangeValue = stateCopy  // 0x1cdec8130
+        let secondChanged = firstChanged.onChange(of: secondChangeValue, initial: false) {  // 0x1cdec8130
+            // UNREAD 0x1cded9120
+        }  // 0x1cdec8130
+        return secondChanged  // 0x1cdec8170
+    }  // 0x1cdec8170
+}  // 0x1cdec7cd8
+
+extension CAPackageView {  // 0x1ce0ec1b8
+    var innerBody: some View {  // 0x1ce0ec1b8
+        let bodyInput = selfCopyForInnerBody  // 0x1ce0ec1cc
+        // UNREAD 0x1ce0ebd50
+        return innerBodyOfPackage(bodyInput)  // 0x1ce0ec1e8
+    }  // 0x1ce0ec1f8
+}  // 0x1ce0ec1b8
+extension CAPackageViewForegroundColorKey { // 0x1cdef1934
+    static func _valuesEqual(lhsWord0: UInt, lhsWord1: UInt, rhsWord0: UInt, rhsWord1: UInt) -> Bool { // 0x1cdef1934
+        let savedRhsWord1 = rhsWord1 // 0x1cdef194c
+        let savedRhsWord0 = rhsWord0 // 0x1cdef1950
+        let savedLhsWord1 = lhsWord1 // 0x1cdef1954
+        let savedLhsWord0 = lhsWord0 // 0x1cdef1958
+        let valueTypeMetadataResult = valueTypeMetadataAccessor() // 0x1cdef195c
+        let valueTypeMetadata = valueTypeMetadataResult // 0x1cdef1960
+        let argumentWord0 = savedLhsWord0 // 0x1cdef1964
+        let argumentWord1 = savedLhsWord1 // 0x1cdef1968
+        let argumentWord2 = savedRhsWord0 // 0x1cdef196c
+        let argumentWord3 = savedRhsWord1 // 0x1cdef1970
+        return swiftUIEnvironmentKeyValuesEqualDefault(argumentWord0, argumentWord1, argumentWord2, argumentWord3, valueTypeMetadata) // 0x1cdef1994
+    } // 0x1cdef1994
+} // 0x1cdef1994
+extension Bundle { // 0x1ce0eb650
+    func loadNamedCAPackage(packageNameWord0: UInt, packageNameWord1: UInt) -> CAPackage? { // 0x1ce0eb650
+        let bundleReceiver = self // 0x1ce0eb670
+        let packageNameWordInX25 = packageNameWord1 // 0x1ce0eb674
+        let packageNameWordInX26 = packageNameWord0 // 0x1ce0eb678
+        let metadataRequestZero: UInt = 0 // 0x1ce0eb67c
+        let urlType = urlTypeMetadataAccessor(metadataRequestZero) // 0x1ce0eb680
+        let urlTypeInX19 = urlType // 0x1ce0eb684
+        var metadataPointerInX9 = urlType // 0x1ce0eb688
+        metadataPointerInX9 = metadataPointerInX9 - 8 // 0x1ce0eb68c
+        let valueWitnessTableSlot = load(metadataPointerInX9) // 0x1ce0eb68c
+        let urlValueWitnessTable = valueWitnessTableSlot // 0x1ce0eb6b4
+        let urlSize = urlValueWitnessTable.size // 0x1ce0eb6c8
+        var stackProbeInX9 = urlSize // 0x1ce0eb6cc
+        unidentifiedStackProbeThroughGOTSlot(stackProbeInX9) // 0x1ce0eb6dc
+        let stackPointerForFirstBuffer = stackPointer // 0x1ce0eb6e0
+        let roundingSumInX10 = urlSize + 0xf // 0x1ce0eb6e4
+        let alignedSizeInX12 = roundingSumInX10 & ~0xf // 0x1ce0eb6e8
+        let urlCopyForCall = stackPointerForFirstBuffer - alignedSizeInX12 // 0x1ce0eb6ec
+        stackPointer = urlCopyForCall // 0x1ce0eb6f0
+        stackProbeInX9 = urlSize // 0x1ce0eb6f4
+        unidentifiedStackProbeThroughGOTSlot(stackProbeInX9) // 0x1ce0eb704
+        let stackPointerForSecondBuffer = stackPointer // 0x1ce0eb708
+        let urlFromBundle = stackPointerForSecondBuffer - alignedSizeInX12 // 0x1ce0eb70c
+        stackPointer = urlFromBundle // 0x1ce0eb710
+        stackProbeInX9 = urlSize // 0x1ce0eb714
+        unidentifiedStackProbeThroughGOTSlot(stackProbeInX9) // 0x1ce0eb724
+        let stackPointerForThirdBuffer = stackPointer // 0x1ce0eb728
+        let urlTakenFromBundle = stackPointerForThirdBuffer - alignedSizeInX12 // 0x1ce0eb72c
+        stackPointer = urlTakenFromBundle // 0x1ce0eb730
+        let nameArgument0 = packageNameWordInX26 // 0x1ce0eb734
+        let nameArgument1 = packageNameWordInX25 // 0x1ce0eb738
+        let nsPackageNameResult = bridgeSwiftStringToNSString(nameArgument0, nameArgument1) // 0x1ce0eb73c
+        let nsPackageName = nsPackageNameResult // 0x1ce0eb740
+        let extensionWord0: UInt = 0x6163 // 0x1ce0eb744
+        let extensionWord1: UInt = 0xE200000000000000 // 0x1ce0eb748
+        let nsExtensionResult = bridgeSwiftStringToNSString(extensionWord0, extensionWord1) // 0x1ce0eb74c
+        let nsExtension = nsExtensionResult // 0x1ce0eb750
+        let nsURLFromBundleResult = objcMsgSendURLForResourceWithExtension(bundleReceiver, nsPackageName, nsExtension) // 0x1ce0eb760
+        var nsURLInX24 = nsURLFromBundleResult // 0x1ce0eb76c
+        if nsURLInX24 == nil { return nil } // 0x1ce0eb778
+        let indirectReturnSlotForURL = urlFromBundle // 0x1ce0eb77c
+        urlFromBundle = bridgeNSURLToSwiftURL(nsURLInX24) // 0x1ce0eb784
+        let urlValueWitnessTableAgain = urlValueWitnessTable // 0x1ce0eb78c
+        let initializeWithTakeSlot = urlValueWitnessTableAgain.initializeWithTake // 0x1ce0eb790
+        initializeWithTakeSlot(urlTakenFromBundle, urlFromBundle, urlTypeInX19) // 0x1ce0eb7a8
+        let classLookupArgument0: UInt = 0 // 0x1ce0eb7bc
+        let classLookupArgument1: UInt = 0x1e790c028 // 0x1ce0eb7b0
+        let classLookupArgument2: UInt = 0x1e0102380 // 0x1ce0eb7b8
+        let caPackageClassObject = unidentifiedClassLookup(classLookupArgument0, classLookupArgument1, classLookupArgument2) // 0x1ce0eb7c0
+        let caPackageClassObjectInX21 = caPackageClassObject // 0x1ce0eb7c4
+        let initializeWithCopySlot = urlValueWitnessTableAgain.initializeWithCopy // 0x1ce0eb7cc
+        initializeWithCopySlot(urlCopyForCall, urlTakenFromBundle, urlTypeInX19) // 0x1ce0eb7e4
+        let typeConstantPageBase: UInt = 0x1e0102000 // 0x1ce0eb7e8
+        let typeConstantPointerSlot = load(0x1e0102f18) // 0x1ce0eb7ec
+        let typeConstantNSString = load(typeConstantPointerSlot) // 0x1ce0eb7f0
+        let (typeWord0, typeWord1) = bridgeNSStringToSwiftString(typeConstantNSString) // 0x1ce0eb7f4
+        let stringArgument2 = typeWord0 // 0x1ce0eb7f8
+        let stringArgument3 = typeWord1 // 0x1ce0eb7fc
+        let packageLoadURL = urlCopyForCall // 0x1ce0eb800
+        let packageLoadTypeWord0 = stringArgument2 // 0x1ce0eb804
+        let packageLoadTypeWord1 = stringArgument3 // 0x1ce0eb808
+        let packageLoadOptions: UInt = 0 // 0x1ce0eb80c
+        let packageLoadSwiftSelf = caPackageClassObjectInX21 // 0x1ce0eb810
+        var packageLoadErrorInX21: Error? = nil // 0x1ce0eb814
+        let packageLoadResult = caPackageClassLoadWithContentsOfURL(packageLoadURL, packageLoadTypeWord0, packageLoadTypeWord1, packageLoadOptions, packageLoadSwiftSelf, &packageLoadErrorInX21) // 0x1ce0eb818
+        let resultInX20 = packageLoadResult // 0x1ce0eb81c
+        let destroySlot = urlValueWitnessTableAgain.destroy // 0x1ce0eb820
+        destroySlot(urlTakenFromBundle, urlTypeInX19) // 0x1ce0eb834
+        if packageLoadErrorInX21 == nil { return resultInX20 } // 0x1ce0eb838
+        swiftErrorRelease(packageLoadErrorInX21) // 0x1ce0eb840
+        return nil // 0x1ce0eb844
+    } // 0x1ce0eb844
+} // 0x1ce0eb844
+#endif
