@@ -579,8 +579,10 @@ extension MCUI {
 }
 #endif
 
-@_silgen_name("_UIViewIgnoresTouchEvents")
-fileprivate func mcuiViewIgnoresTouchEvents(_ view: UIView) -> Bool   // 0x1d0154b30 (UIKitCore C function, called at 0x1ce1bd738)
+// 0x1d0154b30 _UIViewIgnoresTouchEvents (UIKitCore C function, called at 0x1ce1bd738); not in the SDK's UIKit.tbd, so resolved at run time.
+private let mcuiUIViewIgnoresTouchEvents = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "_UIViewIgnoresTouchEvents")
+    .map { unsafeBitCast($0, to: (@convention(c) (UIView) -> Bool).self) }
+fileprivate func mcuiViewIgnoresTouchEvents(_ view: UIView) -> Bool { mcuiUIViewIgnoresTouchEvents!(view) }
 
 // ===== Wave 7 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
 // 0x1ce1ba75c (player style 4 path) = brk #1: Apple traps; nothing to port.
