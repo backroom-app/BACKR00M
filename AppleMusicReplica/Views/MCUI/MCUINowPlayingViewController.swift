@@ -98,7 +98,22 @@ extension MCUI {
         //   _grabberTopPadding, _safeAreaInsets, _displayScale, _miniPlayerPosition, _miniPlayerContainerSize, _miniPlayerHorizontalSizeClass, _isFullscreen,
         //   _toolbarHeight, _deviceMetrics, deviceMetricsPublisher, registrar)
         var windowProperties: NPVM.WindowProperties                      // 0x1e6368e20
-        var isActive: Bool                                          // field 1; Swift init + initial values UNREAD
+        var isActive: Bool
+
+        // 0x1ce1bf870
+        init(windowProperties: NPVM.WindowProperties) {
+            // 0x1ce1bf90c
+            self.windowProperties = windowProperties
+            // 0x1ce1bf8e8
+            self.isActive = false
+            // 0x1ce1bf914
+            super.init(nibName: nil, bundle: nil)
+        }
+
+        // 0x1ce1bfae8
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented")
+        }
 
         // viewWillTransitionToSize:withTransitionCoordinator: thunk 0x1ce1bfe4c -> body 0x1ce1bfb68
         override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
@@ -140,6 +155,15 @@ extension MCUI {
 #if MCUI_NEEDS_MCUI
         var miniPlayerContainer: MiniPlayerContainer                // field 0, 0x1e6368d88; UNREAD designated Swift initializer
         weak var presentationViewModel: NPVM.Presentation?          // field 1, 0x1e6368d90
+#if MCUI_NEEDS_NPVM
+        init(windowProperties: NPVM.WindowProperties, miniPlayerContainer: MiniPlayerContainer) {
+            self.miniPlayerContainer = miniPlayerContainer
+            super.init(windowProperties: windowProperties)
+        }
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented")
+        }
+#endif
 
         // 0x1cdebd9dc: source method name unresolved. The accessory owns the container view, not this controller's root view.
         @available(iOS 26.0, *)
@@ -411,28 +435,53 @@ extension MCUI {
 extension MCUI {
     // 0x1ce24c254; field descriptor order (see FRAME above)
     class NowPlayingViewController<Controller: NowPlayingController>: UIViewController {
-        var nowPlayingController: Controller                                     // field 0
-        var uiHostingController: UIViewController?                              // 1
-        var collapsedVC: CollapsedTabAccessoryViewController?       // 0x1e790e898
-        var expandedVC: ExpandedViewController?                     // 0x1e790e880
-        var subscriptions: Set<AnyCancellable>                                  // 4
-        // routeObserver (5), lazy videoPlayerDelegate (6) : type names unresolved in the field descriptor ("<?>") UNREAD
-        weak var delegate: (any NowPlayingViewControllerDelegate)?              // 7
-        var contextMenuInteraction: UIContextMenuInteraction?                   // 8
-        weak var hostingViewController: UIViewController?                       // 9
-        fileprivate lazy var geometryTrackingView: GeometryTrackingView? = nil  // 10 (initializer UNREAD)
-        var deferredMiniPlayerChange: DeferredMiniPlayerChange<Controller>?     // 11 (type UNREAD, see below)
-        var dismissalCancellationAnimator: UIViewPropertyAnimator?              // 12
-        // videoFullscreenObserver (13): type UNREAD
-        // backdropView: NowPlayingViewController<Controller>.BackdropView? (14) (BackdropView class 0x1ce24b0b4 is in another file)
-        var tabBarSnapshot: UIView?                                             // 15
-        var miniPlayerSnapshotView: UIView?                                     // 16
-        lazy var tabBarBackground: UIVisualEffectView? = nil                    // 17 (initializer UNREAD)
-        // miniPlayerAccessoryControlsGeometry: (any <protocol UNREAD>)?       // 18
+        var nowPlayingController: Controller                                    // 0x1cded4bb4
+        var uiHostingController: UIViewController?                              // 0x1cded4a94
+        var collapsedVC: CollapsedTabAccessoryViewController?                   // 0x1cded4aa0
+        var expandedVC: ExpandedViewController?                                 // 0x1cded4aac
+        var subscriptions: Set<AnyCancellable>                                  // 0x1cded4ac0
+        var routeObserver: NowPlayingRouteObserver                              // 0x1cded4ae8
+        // UNREAD 0x1cded4af4
+        weak var delegate: (any NowPlayingViewControllerDelegate)?              // 0x1cded4b0c
+        var contextMenuInteraction: UIContextMenuInteraction?                   // 0x1cded4b04
+        fileprivate lazy var geometryTrackingView: GeometryTrackingView? = nil  // 0x1cded4b18
+        weak var hostingViewController: UIViewController?                       // 0x1cded4b2c
+        var deferredMiniPlayerChange: DeferredMiniPlayerChange<Controller>?     // 0x1cded4b38
+        var dismissalCancellationAnimator: UIViewPropertyAnimator?              // 0x1cded4b54
+        var videoFullscreenObserver: AnyCancellable?                            // 0x1cded4b60
+        var backdropView: BackdropView?                                         // 0x1cded4b6c
+        var tabBarSnapshot: UIView?                                             // 0x1cded4b78
+        var miniPlayerSnapshotView: UIView?                                     // 0x1cded4b84
+        lazy var tabBarBackground: UIVisualEffectView? = nil                    // 0x1cded4b90
+        // UNREAD 0x1cded4ba8
 
-        // init(coder:) 0x1ce1b57b0 (ObjC) -> Swift 0x1ce1c1b78: assertionFailure("init(coder:) has not been implemented"), line 0xfa
-        // init(nibName:bundle:) 0x1ce1bb9bc -> 0x1ce1c2500: reportUnimplementedInitializer("MediaCoreUI.NowPlayingViewController", "init(nibName:bundle:)")
-        // designated Swift init (vtable j23, allocating 0x1ce1b3d68 = allocWithZone + call 0x1cded4854): UNREAD 0x1cded4854
+        init(nowPlayingController: Controller) {
+            uiHostingController = nil                                           // 0x1cded4a94
+            collapsedVC = nil                                                   // 0x1cded4aa0
+            expandedVC = nil                                                    // 0x1cded4aac
+            subscriptions = []                                                  // 0x1cded4ac0
+            routeObserver = NowPlayingRouteObserver()                           // 0x1cded4ae8
+            // UNREAD 0x1cded4af4
+            contextMenuInteraction = nil                                        // 0x1cded4b04
+            delegate = nil                                                      // 0x1cded4b0c
+            geometryTrackingView = nil                                          // 0x1cded4b18
+            hostingViewController = nil                                         // 0x1cded4b2c
+            deferredMiniPlayerChange = nil                                      // 0x1cded4b38
+            dismissalCancellationAnimator = nil                                 // 0x1cded4b54
+            videoFullscreenObserver = nil                                       // 0x1cded4b60
+            // UNREAD 0x1cded4b6c
+            tabBarSnapshot = nil                                                // 0x1cded4b78
+            miniPlayerSnapshotView = nil                                        // 0x1cded4b84
+            tabBarBackground = nil                                              // 0x1cded4b90
+            // UNREAD 0x1cded4ba8
+            self.nowPlayingController = nowPlayingController                    // 0x1cded4bb4
+            super.init(nibName: nil, bundle: nil)                               // 0x1cded4c14
+            // UNREAD 0x1cded4c20
+        }
+
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented")
+        }
 
         // 0x1cdeec340: snapshot cleanup called by installation (source method name unresolved).
         func unread_1cdeec340(_ removeTabBarSnapshot: Bool) {
@@ -450,6 +499,22 @@ extension MCUI {
             // style == 4 -> 0x1ce1ba75c (an unreachable trap word before the setter j66); style <= 1 -> read presentation.isMiniPlayerInstalled
             if style <= 1 { return presentation.isMiniPlayerInstalled }      // keypath 0x1ce217cb0, byte +0x11 (0x1ce1ba72c)
             return false                                                     // 0x1ce1ba744
+        }
+        // 0x1ce1ba3cc
+        func unread_1ce1ba3cc() -> UInt8 {
+            preconditionFailure("UNREAD 0x1ce1ba3cc")
+        }
+        // 0x1ce1b5df8
+        func unread_1ce1b5df8() -> UIView {
+            preconditionFailure("UNREAD 0x1ce1b5df8")
+        }
+        // 0x1ce1ba13c
+        func unread_1ce1ba13c(_ show: Bool) {
+            preconditionFailure("UNREAD 0x1ce1ba13c")
+        }
+        // 0x1ce1bc350
+        func unread_1ce1bc350() {
+            preconditionFailure("UNREAD 0x1ce1bc350")
         }
         // getter j61 0x1ce1ba3cc (READ half): vm = nowPlayingController.viewModel; Observation access keypath 0x1ce217c20 on vm.<+0xa8 object>;
         //   copies a 0x39-byte struct out of it (+0x260 cell); if its tag word (x20 & 0xff00) == 0x500 uses `self.view.window` (via 0x1ce1b5df8 getter j31
@@ -492,7 +557,11 @@ extension MCUI {
             var completionBlocks: [(Bool) -> Void] = []                          // field 1, cell 0x1e6368cd0 (bridgeObjectRelease in .cxx_destruct)
             var isPrepared: Bool = false                                         // field 2, cell 0x1e6368cd8
             // init() 0x1ce1bc9c8 -> reportUnimplementedInitializer("MediaCoreUI.AnimationController", "init()") (0x1ce1c2530)
-            // designated Swift init (stores nowPlayingVC): UNREAD (not in the ObjC list)
+            // 0x1ce1ba7f4
+            init(nowPlayingVC: NowPlayingViewController<Controller>) {
+                self.nowPlayingVC = nowPlayingVC
+                super.init()
+            }
 
             // interruptibleAnimatorForTransition: thunk 0x1ce1bbe1c -> Swift 0x1ce1bbc4c
             override func interruptibleAnimator(using transitionContext: UIViewControllerContextTransitioning) -> UIViewImplicitlyAnimating {

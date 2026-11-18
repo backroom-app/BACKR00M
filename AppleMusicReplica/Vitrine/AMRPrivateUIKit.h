@@ -58,6 +58,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable id)_background;
 /// Called by MediaCoreUI ContentViewController.contentView didSet (0x1ce1bde30).
 - (void)_clearSafeAreaInsets;
+- (void)_setViewDelegateContentOverlayInsetsAreClean:(BOOL)clean;
 @end
 
 @interface CALayer (AMRPrivateMetal)
