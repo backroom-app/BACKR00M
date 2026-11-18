@@ -129,6 +129,84 @@ enum NPVM {
         var variant: BackgroundArtworkVariant
     }
     // 0x1ce247f80 class TimeControl.Strings.TimestampCache {second: Int?; string: String?; format: (Int) -> String? ("SSSdc" = closure, exact sig UNREAD)} class: init UNREAD
+
+@Observable final class BackgroundArtwork {}
+@Observable final class TrackSections {}
+@Observable final class AppIntents {}
+
+class NowPlayingViewModel {
+    let primaryMetadata: PrimaryMetadata
+    let metrics: Metrics
+    let presentation: Presentation
+    let lifecycle: Lifecycle
+    let geometry: Geometry
+    let currentItem: CurrentItem
+    let backdrop: Backdrop
+    let artwork: Artwork
+    #if MCUI_UNREAD
+    let backgroundArtwork: BackgroundArtwork
+    #endif
+    let miniPlayerMetadata: MiniPlayerMetadata
+    let contextMenu: ContextMenu
+    #if MCUI_APPLE_INTERNAL
+    let timeControl: TimeControl
+    #endif
+    let transportControls: TransportControls
+    #if MCUI_UNREAD
+    let hostedContent: HostedContent
+    #endif
+    let banner: Banner
+    let miniPlayerNotice: MiniPlayerNotice
+    let debug: Debug
+    #if MCUI_UNREAD
+    let trackSections: TrackSections
+    let appIntents: AppIntents
+    #endif
+    let windowProperties: WindowProperties
+    let activeScrubPositionSubject: PassthroughSubject<Double?, Never>
+    let pendingTransition: PassthroughSubject<TransitionDestination?, Never>
+    #if MCUI_UNREAD
+    let isLive: Bool
+    let isPlaying: Bool
+    #endif
+    let volumeControl: VolumeControl
+
+    init() {
+        primaryMetadata = PrimaryMetadata() // 0x1cdec84d4
+        metrics = Metrics() // 0x1cdec84ec
+        presentation = Presentation() // 0x1cdec8550
+        lifecycle = Lifecycle() // 0x1cdec8574
+        geometry = Geometry() // 0x1cdec859c
+        currentItem = CurrentItem() // 0x1cdec85f4
+        backdrop = Backdrop() // 0x1cdec8680
+        miniPlayerMetadata = MiniPlayerMetadata() // 0x1cdec8698
+        contextMenu = ContextMenu() // 0x1cdec86f8
+        #if MCUI_APPLE_INTERNAL
+        timeControl = TimeControl() // 0x1cdec873c
+        #endif
+        banner = Banner() // 0x1cdec8754
+        miniPlayerNotice = MiniPlayerNotice() // 0x1cdec8774
+        debug = Debug() // 0x1cdec87ec
+        #if MCUI_UNREAD
+        // UNREAD 0x1cdec8830
+        // UNREAD 0x1cdec88a4
+        #endif
+        activeScrubPositionSubject = PassthroughSubject<Double?, Never>() // 0x1cdec8910
+        pendingTransition = PassthroughSubject<TransitionDestination?, Never>() // 0x1cdec8910
+        volumeControl = VolumeControl() // 0x1cdec8920
+        let transportControls = TransportControls() // 0x1cdec894c
+        self.transportControls = transportControls
+        let artwork = Artwork() // 0x1cdec89b8
+        self.artwork = artwork
+        let windowProperties = WindowProperties() // 0x1cdec89d8
+        self.windowProperties = windowProperties
+        #if MCUI_UNREAD
+        let hostedContent = HostedContent(transportControls: transportControls, windowProperties: windowProperties) // 0x1cdec8a04
+        self.hostedContent = hostedContent
+        // UNREAD 0x1cdec8a40
+        #endif
+    }
+}
 }
 
 // MCUI.PlayerStyle / MCUI.PresentationStyle stand-ins: Apple cases PlayerStyle {mini, fullScreen} (0x1ce238530);
@@ -210,6 +288,7 @@ enum NPVM {
 // AppIntents (0x1ce24b70c): _appEntityIdentifier: EntityIdentifier?; registrar
 // Markers (0x1ce24d77c): _behavior: NowPlayingTimeControlMarkerBehavior; _significantPosition: Double?; potentialSignificantPositionScrub: ActiveScrub?;
 //   visibleScrubbers: Set<UUID>; clearSignificantPositionTask: Task<Void, Never>?; registrar
+
 }
 
 extension MCUI.NPVM {
