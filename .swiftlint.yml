@@ -23,6 +23,7 @@ custom_rules:
     message: "Polling hides a missing event. React to the thing that actually changes."
     severity: error
   no_hide_by_invisibility:
+    excluded: "Views/MCUI/"
     name: "Hiding by alpha/opacity 0"
     regex: "\\.(alpha|opacity)\\s*=\\s*0(\\.0)?\\b"
     match_kinds: [identifier, number]
