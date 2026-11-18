@@ -61,7 +61,7 @@ enum NPVM {
     // 0x1ce23a7c8 enum Metrics.Event
     enum MetricsEvent: Hashable { case toggle }
     // 0x1ce23a3d8 enum MiniPlayerMetadata.ContentState
-    enum MiniPlayerMetadataContentState { case empty, loading, populated }
+    enum MiniPlayerMetadataContentState: Hashable { case empty, loading, populated }
     // 0x1ce23a244 enum MiniPlayerSubtitle.CopyField
     enum MiniPlayerSubtitleCopyField: Hashable { case primaryEyebrow, primarySubtitle }   // Hashable per allconf (0x1cdf37604)
     // 0x1ce23a384 enum MiniPlayerTitle.CopyField.Value ; 0x1ce23a20c struct MiniPlayerTitle.CopyField{value}
@@ -87,7 +87,7 @@ enum NPVM {
     struct TransportControlsAvailabilityFlags { var leading: Bool; var center: Bool; var trailing: Bool }
     struct TransportControlsAvailability { var override: TransportControlsAvailabilityFlags? }
     // 0x1ce249d70 enum CenterTransportButtonState
-    enum CenterTransportButtonState { case play, pause, stop }
+    enum CenterTransportButtonState: String, Hashable { case play, pause, stop }
     // 0x1ce249d1c Leading / 0x1ce249d38 TrailingTransportButtonConfiguration { image: TransportButtonImage } -> needs TransportButtonImage (other file)
     // 0x1ce248040 struct DurationSnapshot
     struct DurationSnapshot: Equatable {   // Equatable 0x1ce132d3c
@@ -108,7 +108,7 @@ enum NPVM {
     // 0x1ce24b7f4 enum TransitionDestination
     enum TransitionDestination { case fullScreenPlayer(animated: Bool), miniPlayer(animated: Bool) }
     // 0x1ce24b810 enum Lifecycle.TransitionPhase
-    enum LifecycleTransitionPhase {
+    enum LifecycleTransitionPhase: String, Hashable {
         case expanding, expandingAfterCancelledDismissal, expanded, dismissingInteractively, collapsing, collapsed
     }
     // 0x1ce239954 struct BackgroundArtwork.ViewGeometry
@@ -214,9 +214,9 @@ enum NPVM {
 
 extension MCUI.NPVM {
     // 0x1ce238530 enum PlayerStyle (field-record case order)
-    enum PlayerStyle { case mini, fullScreen }
+    enum PlayerStyle: Hashable { case mini, fullScreen }
     // 0x1ce238640 enum PresentationStyle
-    enum PresentationStyle { case sheet, morphWithArtworkTranslation }
+    enum PresentationStyle: Hashable { case sheet, morphWithArtworkTranslation }
 
     // 0x1ce23854c class Presentation, @Observable. init = 0x1cdee7020 (called from NowPlayingViewModel.init 0x1cdec849c)
     @Observable final class Presentation {
@@ -240,12 +240,12 @@ extension MCUI.NPVM {
     }
 
     // 0x1ce24b5ec class Lifecycle, @Observable. init inlined in NowPlayingViewModel.init (0x1cdec8570: strb #5,[obj,#0x10])
-    @Observable final class Lifecycle {
+    @Observable final class Lifecycle: ObservableObject {
         var transitionPhase: LifecycleTransitionPhase = .collapsed   // +0x10 = 5 (collapsed); +registrar
     }
 
     // 0x1ce238bbc enum DeviceMetrics.SizeClass (field-record order)
-    enum DeviceMetricsSizeClass { case class1, class2, class3, class4, class5, class6, class7, class8, class9 }
+    enum DeviceMetricsSizeClass: Hashable { case class1, class2, class3, class4, class5, class6, class7, class8, class9 }
     // 0x1ce238b84 struct DeviceMetrics {size: CGSize?; layout: Layout?; layoutMargins: EdgeInsets; sizeClass: SizeClass?}
     // (size: field type ref -> 0x1ce237778 = imported __C.CGSize, so CGSize?. Layout = MCUI.DeviceMetricsLayout.)
     struct DeviceMetrics {
@@ -282,7 +282,7 @@ extension MCUI.NPVM {
     }
 
     // 0x1ce23f2f4 class Artwork, @Observable. init = 0x1cdedffa4 (called from NowPlayingViewModel.init 0x1cdec89b8)
-    @Observable final class Artwork {
+    @Observable final class Artwork: ObservableObject {
         // 0x1ce23f494 class MiniPlayerAppearance, @Observable: 4 Bools +0x10..0x13, init = `str wzr` (0x1cdee013c) -> all false.
         @Observable final class MiniPlayerAppearance {
             var isSubdued: Bool = false         // +0x10
@@ -342,8 +342,8 @@ extension MCUI {
         var value: Value                                                     // 0x1ce1649ac init(wrappedValue:)
         init(wrappedValue: Value) { value = wrappedValue }
         var wrappedValue: Value {
-            get { fatalError("PublishedOnChange.swift:43") }                // Apple: assertionFailure + trap, literal
-            set { fatalError("PublishedOnChange.swift:44") }
+            get { fatalError("", file: "MediaCoreUI/PublishedOnChange.swift", line: 43) }
+            set { fatalError("", file: "MediaCoreUI/PublishedOnChange.swift", line: 44) }
         }
         static subscript<Instance: ObservableObject>(
             _enclosingInstance instance: Instance,
@@ -625,6 +625,7 @@ extension MCUI.NPVM {
         var hasCurrentItem: Bool = false
         var availabilityOverride: Availability? = nil
     }
+
     /// 0x1ce248874 class VolumeControl, @Observable. init 0x1ce13e9d4 (34 lines, read whole).
     @Observable final class VolumeControl {
         /// Nested MiniPlayer class: alloc'd in 0x1ce13e9d4 via metadata accessor 0x1ce13efc4 (called x0=0 = metadata request).
