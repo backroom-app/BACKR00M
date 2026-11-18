@@ -77,8 +77,19 @@ extension MCUI {
         // 0x1cdec8024: onChange(of: selectedState, initial: false), old/new closure 0x1ce0eda18.
         // 0x1cdec8130: onChange(of: scenePhase, initial: false), zero-argument closure 0x1cded9120.
         // 0x1cdedc458..0x1cdedc4cc: fresh EnvironmentValues, colorScheme assigned, foregroundColor.resolve(in:).cgColor.
-        var body: Never {
-            fatalError("UNREAD 0x1cdec7cd8 closure operands")
+        var body: some View {
+            let layerView = _CALayerView(type: CAPackageViewLayer.self) { _ in
+                // UNREAD 0x1cdec0838
+            } // 0x1cdec7f38
+            let appearedContent = ModifiedContent(content: layerView, modifier: _AppearanceActionModifier(appear: {
+                // UNREAD 0x1ce0eda00
+            }, disappear: nil)) // 0x1cdec7f7c
+            let firstChanged = appearedContent.onChange(of: selectedState, initial: false) { _, _ in
+                // UNREAD 0x1ce0eda18
+            } // 0x1cdec8024
+            return firstChanged.onChange(of: scenePhase, initial: false) {
+                // UNREAD 0x1cded9120
+            } // 0x1cdec8130
         }
     }
 
@@ -169,7 +180,7 @@ extension MCUI {
         static let defaultValue: Color = .primary
         #if MCUI_APPLE_INTERNAL
         static func _valuesEqual(_ lhs: Color, _ rhs: Color) -> Bool {
-            fatalError("UNREAD 0x1cdef1934 CAPackageViewForegroundColorKey._valuesEqual")
+            lhs == rhs // 0x1cdef1994
         }
         #endif
     }
