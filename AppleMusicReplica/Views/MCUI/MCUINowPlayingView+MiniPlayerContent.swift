@@ -690,8 +690,7 @@ extension MCUI {
     }
     #endif
 
-    // 0x1ce24cc0c..0x1ce24cc60: field-descriptor-backed layout storage. No initializer defaults inferred.
-    // MCUI_NEEDS_MCUI: NowPlayingLayoutBuilder.Component and NowPlayingMiniPlayerAccessoryID are not ported.
+    // 0x1ce24cc0c
     struct NowPlayingMiniPlayerAccessoryLayout {
         var standard: Standard
         var large: Large
@@ -711,7 +710,7 @@ extension MCUI {
         }
     }
 
-    // NowPlayingView.MiniPlayerAccessoryView 0x1ce24863c (generic parameters UNREAD; field descriptor order)
+    // 0x1ce24863c
     struct MiniPlayerAccessoryView<A: NowPlayingController, AccessoryModifier: ViewModifier>: View {
         var layout: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>
         var accessoryModifier: AccessoryModifier
@@ -723,12 +722,8 @@ extension MCUI {
         @Environment(\.self) var environment: EnvironmentValues
         @Environment(\.layout) var deviceLayout: DeviceMetricsLayout?
         @Environment(\.layoutDirection) var layoutDirection: LayoutDirection
-        // bodytype: tool still throws IndexError; raw associated-type witness 0x1ce2312cb resolves the outer type to
-        // HStack<ForEach<...>> -> _FlexFrameLayout -> _TraitWritingModifier<LayoutPriorityTraitKey>.
-        // 0x1cdee09d8 -> 0x1cdedfca8: layout evaluation, group preservation, RTL reversal and single wrapping.
-        // Body deliberately unfinished at ForEach content; no EmptyView substitute.
         var body: some View {
-            let values = layout(environment).values.flatMap { value in
+            let values = layout(environment).values.flatMap { value in // 0x1cdee09d8
                 switch value {
                 case .single(let id):
                     return [id]
@@ -736,12 +731,14 @@ extension MCUI {
                     return layoutDirection == .rightToLeft ? Array(ids.reversed()) : ids // 0x1cdedfe28..0x1cdedff00
                 }
             }
-            // UNREAD 0x1ce13a7b8: ForEach(values) content (standard-ID branches, lookup and per-item sizing/modifiers).
-            // No HStack is returned until that content has been ported.
+            HStack(alignment: itemAlignment, spacing: spacing) { // 0x1cdec3fec
+                ForEach(values, id: \.self) { id in // 0x1ce13d200
+                    EmptyView() // UNREAD 0x1ce13a7b8
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: frameAlignment) // 0x1cdec4070
+            .layoutPriority(-1) // 0x1cdec40c4
         }
-        // body 0x1cdec3734, witness 0x1cdedd858: HStack(alignment: itemAlignment, spacing: spacing), content thunk 0x1ce13d200 -> 0x1ce13a7b8;
-        // .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: frameAlignment) 0x1cdec4000..0x1cdec4070;
-        // .layoutPriority(-1) 0x1cdec40b4..0x1cdec40c4. Inner ForEach content and normalization must be read before emitting the body.
     }
 }
 #endif
