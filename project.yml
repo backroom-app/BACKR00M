@@ -44,7 +44,6 @@ targets:
     platform: iOS
     sources:
       - path: AppleMusicReplica
-        excludes: ["Views/MCUI/**"]
       # The legal docs ship as-is so the app and the hosted pages never drift.
       - path: docs/legal
         buildPhase: resources
