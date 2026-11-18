@@ -92,7 +92,7 @@ extension MCUI {
 extension MCUI {
     // MARK: - ContentViewController (file-private) 0x1ce24c838 : UIViewController
     // fields: windowProperties:<WindowProperties?>, isActive:Bool, contentView:UIView?, backdropView:UIView?
-    fileprivate class ContentViewController: UIViewController {
+    class ContentViewController: UIViewController {
 #if MCUI_NEEDS_NPVM
         // needs WindowProperties (0x1ce23e0cc, @Observable class of another file; fields _isViewTransitioning, _isInteractivelyResizing,
         //   _grabberTopPadding, _safeAreaInsets, _displayScale, _miniPlayerPosition, _miniPlayerContainerSize, _miniPlayerHorizontalSizeClass, _isFullscreen,
@@ -131,7 +131,7 @@ extension MCUI {
 
     // MARK: - CollapsedTabAccessoryViewController (file-private) 0x1ce24c728 : ContentViewController
     // fields: miniPlayerContainer:MiniPlayerContainer, presentationViewModel:(weak ?)
-    fileprivate final class CollapsedTabAccessoryViewController: ContentViewController {
+    final class CollapsedTabAccessoryViewController: ContentViewController {
         // miniPlayerContainer / presentationViewModel (weak slots +0xd88/+0xd90) initial values UNREAD
         // loadView 0x1ce1bde84
         override func loadView() {
@@ -166,7 +166,7 @@ extension MCUI {
     // MARK: - CollapsedTabAccessoryViewController.MiniPlayerContainer 0x1ce24c7b0 : UIView
     // fields: windowProperties(weak), hidesBackground:Bool, stashedBackground:(any ...)?, isActive:Bool, tabController:UITabBarController?(weak),
     //         subscriptions:Set<AnyCancellable>, isInstalling:Bool, resetIsInstallingTask:Task<Void,?>?, contentView:UIView?
-    fileprivate final class MiniPlayerContainer: UIView {
+    final class MiniPlayerContainer: UIView {
 #if MCUI_NEEDS_MCUI
         weak var windowProperties: NPVM.WindowProperties?               // 0x1ce1c2570..0x1ce1c2580
 #endif
@@ -247,7 +247,7 @@ extension MCUI {
     // MARK: - ExpandedViewController (file-private) 0x1ce24c7f4 : ContentViewController
     // fields: lastSeenBounds:CGRect, subscriptions:Set<AnyCancellable>, onCollapseBegan:((Bool)->Void)?, onCollapseEnded:((Bool)->Void)?,
     //         $__lazy_storage_$_sheetGlass:_UIViewGlass?, $__lazy_storage_$_companionGlassView:UIView?
-    fileprivate final class ExpandedViewController: ContentViewController {
+    final class ExpandedViewController: ContentViewController {
         // subscriptions, sheetGlass, companionGlassView: initial values / users UNREAD (viewDidLoad 0x1ce1bf194)
         var onCollapseBegan: ((Bool) -> Void)?                      // field 2 (slot +0xdf8)
         var onCollapseEnded: ((Bool) -> Void)?                      // field 3 (slot +0xe00)
@@ -413,8 +413,8 @@ extension MCUI {
     class NowPlayingViewController<Controller: NowPlayingController>: UIViewController {
         var nowPlayingController: Controller                                     // field 0
         var uiHostingController: UIViewController?                              // 1
-        fileprivate var collapsedVC: CollapsedTabAccessoryViewController?       // 2
-        fileprivate var expandedVC: ExpandedViewController?                     // 3
+        var collapsedVC: CollapsedTabAccessoryViewController?       // 0x1e790e898
+        var expandedVC: ExpandedViewController?                     // 0x1e790e880
         var subscriptions: Set<AnyCancellable>                                  // 4
         // routeObserver (5), lazy videoPlayerDelegate (6) : type names unresolved in the field descriptor ("<?>") UNREAD
         weak var delegate: (any NowPlayingViewControllerDelegate)?              // 7
