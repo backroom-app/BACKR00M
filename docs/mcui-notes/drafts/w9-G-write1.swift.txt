@@ -1,0 +1,62 @@
+// ---- 1cdff2790: init of an unidentified MediaCoreUI sub-object; best fit WindowProperties (not confirmed: it stores a CurrentValueSubject, an ObservationRegistrar and a UserInterfaceSizeClass? slot)
+final class SubObject1cdff2790 { // 0x1cdff2790
+    var f_0x10: Bool // 0x1cdff27ac (initial false)
+    var f_0x11: Bool // 0x1cdff27ac (initial false)
+    var f_0x18: (UInt64, UInt64) // 0x1cdff27b4 (initial 0, 0)
+    var f_0x28: (UInt64, UInt64) // 0x1cdff27b8 (initial 0, 0)
+    var f_0x38: UInt64 // 0x1cdff27c0 (initial 0)
+    var f_0x40: UInt64 // 0x1cdff27c0 (initial 0x3ff0000000000000)
+    var f_0x48: UInt8 // 0x1cdff27c4 (initial 0)
+    var f_0x50: (UInt64, UInt64) // 0x1cdff27c8 (initial 0, 0)
+    var f_dyn248: UserInterfaceSizeClass? // 0x1cdff280c (initial set by UNREAD call below)
+    var f_dyn250: Bool // 0x1cdff2818 (initial false)
+    var f_dyn258: UInt64 // 0x1cdff2824 (initial 0)
+    var f_dyn260_0x00: (UInt64, UInt64) // 0x1cdff2834 (initial 0, 0)
+    var f_dyn260_0x10: UInt64 // 0x1cdff283c (initial 0x500)
+    var f_dyn260_0x18: (UInt64, UInt64) // 0x1cdff2844 (initial 0, 0)
+    var f_dyn260_0x28: (UInt64, UInt64) // 0x1cdff2848 (initial 0, 0)
+    var f_dyn260_0x38: UInt8 // 0x1cdff284c (initial 0)
+    var f_dyn320: AnyObject // 0x1cdff2898 (CurrentValueSubject, generic args not read)
+    var f_dyn7b0: ObservationRegistrar // 0x1cdff28a8 (initial ObservationRegistrar())
+
+    init() { // 0x1cdff2790
+        f_0x10 = false // 0x1cdff27ac
+        f_0x11 = false // 0x1cdff27ac
+        f_0x18 = (UInt64(0), UInt64(0)) // 0x1cdff27b4
+        f_0x28 = (UInt64(0), UInt64(0)) // 0x1cdff27b8
+        f_0x38 = UInt64(0) // 0x1cdff27c0
+        f_0x40 = UInt64(0x3ff0000000000000) // 0x1cdff27c0
+        f_0x48 = UInt8(0) // 0x1cdff27c4
+        f_0x50 = (UInt64(0), UInt64(0)) // 0x1cdff27c8
+        // UNREAD 0x1cdff27d0: field offset read from global page 0x1e6362000 + 0x248, value not resolved
+        _ = UserInterfaceSizeClass.self // 0x1cdff27dc
+        // UNREAD 0x1cdff280c: value-witness slot +0x38 of the UserInterfaceSizeClass metadata, called on the field address with w1=1, w2=1; reads as writing nil to f_dyn248 (not verified)
+        // UNREAD 0x1cdff2814: field offset read from global page 0x1e6362000 + 0x250, value not resolved
+        f_dyn250 = false // 0x1cdff2818
+        // UNREAD 0x1cdff281c: field offset read from global page 0x1e6362000 + 0x258, value not resolved
+        f_dyn258 = UInt64(0) // 0x1cdff2824
+        // UNREAD 0x1cdff282c: field offset read from global page 0x1e6362000 + 0x260, value not resolved
+        f_dyn260_0x00 = (UInt64(0), UInt64(0)) // 0x1cdff2834
+        let v500 = UInt64(0x500) // 0x1cdff2838
+        f_dyn260_0x10 = v500 // 0x1cdff283c
+        f_dyn260_0x18 = (UInt64(0), UInt64(0)) // 0x1cdff2844
+        f_dyn260_0x28 = (UInt64(0), UInt64(0)) // 0x1cdff2848
+        f_dyn260_0x38 = UInt8(0) // 0x1cdff284c
+        // UNREAD 0x1cdff2854: field offset read from global page 0x1e6378000 + 0x320, value not resolved
+        var tmp_0x00: (UInt64, UInt64) = (UInt64(0), UInt64(0)) // 0x1cdff2858
+        var tmp_0x10 = UInt64(0x500) // 0x1cdff285c
+        var tmp_0x18: (UInt64, UInt64) = (UInt64(0), UInt64(0)) // 0x1cdff2860
+        var tmp_0x28: (UInt64, UInt64) = (UInt64(0), UInt64(0)) // 0x1cdff2864
+        var tmp_0x38 = UInt8(0) // 0x1cdff2868
+        // UNREAD 0x1cdff287c: call with x0 = global page 0x1e790d000 + 0x88 and x1 = global page 0x1ce1f9000 + 0x9d0; returns a metadata pointer in x0
+        let size = returnedMetadataSize // 0x1cdff2880: 32-bit field at +0x30 of that pointer
+        let alignMask = returnedMetadataAlignMask // 0x1cdff2884: 16-bit field at +0x34 of that pointer
+        let allocated = swift_allocObject(returnedMetadata, size, alignMask) // 0x1cdff2888
+        // 0x1cdff288c: allocated object kept in x20 and never read again in this function
+        // UNREAD 0x1cdff2894: CurrentValueSubject allocating init called with the temp value passed by address (x0 = sp); the generic metadata argument is not set at this site; result in x0
+        f_dyn320 = publisherFromCall // 0x1cdff2898
+        // UNREAD 0x1cdff289c: field offset read from global page 0x1e7911000 + 0x7b0, value not resolved
+        f_dyn7b0 = ObservationRegistrar() // 0x1cdff28a8
+        return // 0x1cdff28ac: returns self
+    }
+}
