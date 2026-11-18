@@ -216,6 +216,7 @@ extension MCUI {
 private let backdropLogger = Logger(subsystem: "com.apple.amp.MediaCoreUI", category: "BackdropView")
 
 // EnvironmentValues entries for the four keys (setter use proven at 0x1ce1231f0 keypath 0x1ce20dcd8 and 0x1ce1232f0).
+#if MCUI_BACKDROP_PORT
 extension EnvironmentValues {
     var backdropIsPaused: Bool { get { self[MCUI.BackdropIsPausedKey.self] } set { self[MCUI.BackdropIsPausedKey.self] = newValue } }
     var backdropIntensity: Float { get { self[MCUI.BackdropIntensityKey.self] } set { self[MCUI.BackdropIntensityKey.self] = newValue } }
@@ -232,3 +233,4 @@ extension View {
     func backdropCrossfadeDuration(_ value: Double) -> some View { environment(\.backdropCrossfadeDuration, value) }
     func backdropAllowsDisplayCompositing(_ value: Bool) -> some View { environment(\.backdropAllowsDisplayCompositing, value) }
 }
+#endif
