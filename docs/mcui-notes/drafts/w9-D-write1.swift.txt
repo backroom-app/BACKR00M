@@ -1,0 +1,199 @@
+// ---- 1cdf5f030 (part D): two Tasks start (second one on MainActor's executor), each wrapped in an AnyCancellable and passed to 0x1ce074d08; a weak-self box and a closure box are built; 0x1cdebd834 is called twice
+// legend (not Swift): ld(a) = 64-bit load at a; ldw/ldh = 32/16-bit load; st(v, a) = 64-bit store; pacda/pacia(p, d) = PAC-signed pointer; fp[k] = saved frame slot at x29+k; FP = x29
+// locals are UInt, declared at first write in this part; retain/release calls and the release-only loads that feed them are dropped (plumbing); the AnyCancellable metadata accessor is dropped, its result kept as x27
+// live-in from part C: x19 (self, returned at 0x1cdf5f33c), x20, x22, x24, x25, x26, x27, fp, FP; access buffer FP-0x70 was begun in part C and is ended at 0x1cdf5f0ec and again at 0x1cdf5f330
+func partD(x19: inout UInt, x20: inout UInt, x22: inout UInt, x24: inout UInt, x25: inout UInt, x26: inout UInt, x27: inout UInt, fp: inout [Int: UInt], FP: UInt) -> UInt { // 0x1cdf5f030
+    fp[-0x90] = 0 // 0x1cdf5f030
+    fp[-0x88] = 0 // 0x1cdf5f030
+    var x1: UInt = FP - 0x90 // 0x1cdf5f034
+    fp[-0x80] = x20 // 0x1cdf5f038
+    fp[-0x78] = x26 // 0x1cdf5f038
+    // 0x1cdf5f03c: b 0x1cdf5f044 (skips the next line)
+    // 0x1cdf5f040: x1 = 0 only when entered here from outside this range (alternate entry)
+    x8 = 0x1e0169000 // 0x1cdf5f044
+    x8 = ld(x8 + 0x430) // 0x1cdf5f048
+    x16 = 0x1ce1ee000 // 0x1cdf5f04c
+    x16 = x16 + 0x928 // 0x1cdf5f050
+    x17 = 0x720f // 0x1cdf5f054
+    x16 = pacda(x16, x17) // 0x1cdf5f058
+    x3 = x16 // 0x1cdf5f05c
+    x2 = x8 + 8 // 0x1cdf5f060
+    x0 = x22 // 0x1cdf5f064
+    x0 = swift_task_create(x0, x1, x2, x3) // 0x1cdf5f068
+    x21 = x0 // 0x1cdf5f06c
+    x1 = 0x1e7913000 // 0x1cdf5f070
+    x1 = x1 + 0x7e0 // 0x1cdf5f074
+    x2 = 0x1ce1f3000 // 0x1cdf5f078
+    x2 = x2 + 0xfb0 // 0x1cdf5f07c
+    x0 = x27 // 0x1cdf5f080
+    // UNREAD 0x1cdebd834: first call at 0x1cdf5f084 with x0 = x27 (live-in from part C), x1 = 0x1e79137e0 (data address), x2 = 0x1ce1f3fb0 (function address); no result used
+    x27 = AnyCancellableMetadata // 0x1cdf5f090 (accessor call at 0x1cdf5f08c dropped as metadata plumbing)
+    w1 = ldw(x27 + 0x30) // 0x1cdf5f094
+    w2 = ldh(x27 + 0x34) // 0x1cdf5f098
+    x0 = swift_allocObject(x27, w1, w2) // 0x1cdf5f09c
+    x20 = x0 // 0x1cdf5f0a0
+    x16 = 0x1cdf5f000 // 0x1cdf5f0a8
+    x16 = x16 + 0x538 // 0x1cdf5f0ac
+    x17 = 0xf08 // 0x1cdf5f0b0
+    x16 = pacia(x16, x17) // 0x1cdf5f0b4
+    x0 = x16 // 0x1cdf5f0b8
+    x1 = x21 // 0x1cdf5f0bc
+    x0 = AnyCancellable_init(x0, x1) // 0x1cdf5f0c0 (symbol $s7Combine14AnyCancellableCyACyyccfc)
+    // UNREAD 0x1cdf5f538: cancel closure of AnyCancellable #1 (signed fn pointer from 0x1cdf5f0a8), context = x21 (Task #1 from 0x1cdf5f068); body not read
+    x1 = x0 // 0x1cdf5f0c4
+    x0 = FP - 0x98 // 0x1cdf5f0c8
+    x22 = fp[-0xc0] // 0x1cdf5f0cc
+    x20 = x22 // 0x1cdf5f0d0
+    // UNREAD 0x1ce074d08: called at 0x1cdf5f0d4 with x0 = FP-0x98 (indirect result slot), x1 = AnyCancellable #1, x20 (swiftself) = x22 = fp[-0xc0]; the old value in the result slot is released (dropped)
+    x0 = FP - 0x70 // 0x1cdf5f0e8
+    swift_endAccess(x0) // 0x1cdf5f0ec
+    x0 = 0x1ee69f000 // 0x1cdf5f0f8
+    x0 = x0 + 0x470 // 0x1cdf5f0fc
+    w1 = 0x18 // 0x1cdf5f100
+    w2 = 7 // 0x1cdf5f104
+    x0 = swift_allocObject(x0, w1, w2) // 0x1cdf5f108
+    x26 = x0 // 0x1cdf5f10c
+    x0 = x26 + 0x10 // 0x1cdf5f110
+    x1 = x19 // 0x1cdf5f114
+    swift_weakInit(x0, x1) // 0x1cdf5f118
+    // 0x1cdf5f11c and 0x1cdf5f120: retain/release of x19 and x26, dropped
+    x20 = fp[-0xd0] // 0x1cdf5f124
+    x0 = MainActor_shared() // 0x1cdf5f128 (symbol _$sScM6sharedScMvgZ)
+    x21 = x0 // 0x1cdf5f12c
+    x0 = 0x1ee69f000 // 0x1cdf5f130
+    x0 = x0 + 0x560 // 0x1cdf5f134
+    w1 = 0x28 // 0x1cdf5f138
+    w2 = 7 // 0x1cdf5f13c
+    x0 = swift_allocObject(x0, w1, w2) // 0x1cdf5f140
+    x23 = x0 // 0x1cdf5f144
+    st(x21, x23 + 0x10) // 0x1cdf5f148
+    x20 = 0x1e0169000 // 0x1cdf5f14c
+    x20 = ld(x20 + 0xc68) // 0x1cdf5f150
+    st(x20, x23 + 0x18) // 0x1cdf5f154
+    st(x26, x23 + 0x20) // 0x1cdf5f154
+    fp[-0xd0] = x26 // 0x1cdf5f158
+    x1 = FP - 0x70 // 0x1cdf5f15c
+    x0 = x22 // 0x1cdf5f160
+    w2 = 0x21 // 0x1cdf5f164
+    x3 = 0 // 0x1cdf5f168
+    swift_beginAccess(x0, x1, w2, x3) // 0x1cdf5f16c
+    x28 = fp[-0xc8] // 0x1cdf5f170
+    x0 = x28 // 0x1cdf5f174
+    w1 = 1 // 0x1cdf5f178
+    w2 = 1 // 0x1cdf5f17c
+    x26 = fp[-0xd8] // 0x1cdf5f180
+    x3 = x26 // 0x1cdf5f184
+    x8 = fp[-0xe8] // 0x1cdf5f188
+    // UNREAD 0x1cdf5f18c: indirect call through the value loaded at 0x1cdf5f188 (fp[-0xe8]), discriminator x24; args x0 = x28, w1 = 1, w2 = 1, x3 = x26; result not used
+    x0 = 0x1ee69f000 // 0x1cdf5f190
+    x0 = x0 + 0x588 // 0x1cdf5f194
+    w1 = 0x30 // 0x1cdf5f198
+    w2 = 7 // 0x1cdf5f19c
+    x0 = swift_allocObject(x0, w1, w2) // 0x1cdf5f1a0
+    x22 = x0 // 0x1cdf5f1a4
+    st(x21, x22 + 0x10) // 0x1cdf5f1a8
+    st(x20, x22 + 0x18) // 0x1cdf5f1a8
+    x16 = 0x1ce1ee000 // 0x1cdf5f1ac
+    x16 = x16 + 0x938 // 0x1cdf5f1b0
+    x17 = 0xf08 // 0x1cdf5f1b4
+    x16 = pacda(x16, x17) // 0x1cdf5f1b8
+    st(x16, x22 + 0x20) // 0x1cdf5f1bc
+    st(x23, x22 + 0x28) // 0x1cdf5f1bc
+    // UNREAD 0x1ce1ee938: closure stored at x22+0x20 with captures (x21, x20, x23); not called in this part
+    x0 = x28 // 0x1cdf5f1c0
+    w1 = 1 // 0x1cdf5f1c4
+    x2 = x26 // 0x1cdf5f1c8
+    x8 = fp[-0xf0] // 0x1cdf5f1cc
+    // UNREAD 0x1cdf5f1d0: indirect call through the value loaded at 0x1cdf5f1cc (fp[-0xf0]), discriminator x25; args x0 = x28, w1 = 1, x2 = x26; its x0 result is read next
+    x20 = x0 // 0x1cdf5f1d4
+    if w20 == 1 { // 0x1cdf5f1e4 (cmp), branch 0x1cdf5f1e8
+        w24 = 0x1c00 // 0x1cdf5f1ec
+    } else { // 0x1cdf5f230
+        x20 = x28 // 0x1cdf5f230
+        // UNREAD 0x1d013dbb0: rawValue getter (symbol $sScP8rawValues5UInt8Vvg, returns UInt8 in x0); called at 0x1cdf5f234 with x0 as left by the dropped swift_unknownObjectRetain of x21 at 0x1cdf5f1dc
+        w24 = 0x1c00 // 0x1cdf5f238
+        x24 = (x24 & ~0xff) | (x0 & 0xff) // 0x1cdf5f23c
+    } // 0x1cdf5f240
+    if x21 != 0 { // 0x1cdf5f1f0 (eq path) or 0x1cdf5f240 (ne path)
+        x0 = x21 // 0x1cdf5f1f4
+        x0 = swift_getObjectType(x0) // 0x1cdf5f1f8
+        x25 = x0 // 0x1cdf5f1fc
+        x0 = x21 // 0x1cdf5f200
+        // 0x1cdf5f204: swift_unknownObjectRetain of x21, dropped
+        x1 = ld(0x1e0169000 + 0xc68) // 0x1cdf5f208
+        x20 = x21 // 0x1cdf5f210
+        x0 = x25 // 0x1cdf5f214
+        x0 = Actor_unownedExecutor(x0, x1) // 0x1cdf5f218 (symbol $sScA15unownedExecutorScevgTj)
+        x20 = x0 // 0x1cdf5f21c
+        x25 = x1 // 0x1cdf5f220
+        // 0x1cdf5f224: swift_unknownObjectRelease of x21, dropped
+    } else { // 0x1cdf5f244
+        x20 = 0 // 0x1cdf5f244
+        x25 = 0 // 0x1cdf5f248
+    } // 0x1cdf5f24c
+    x0 = 0x1ee69f000 // 0x1cdf5f24c
+    x0 = x0 + 0x5b0 // 0x1cdf5f250
+    w1 = 0x20 // 0x1cdf5f254
+    w2 = 7 // 0x1cdf5f258
+    x0 = swift_allocObject(x0, w1, w2) // 0x1cdf5f25c
+    x4 = x0 // 0x1cdf5f260
+    x16 = 0x1ce1ee000 // 0x1cdf5f264
+    x16 = x16 + 0x940 // 0x1cdf5f268
+    x17 = 0x720f // 0x1cdf5f26c
+    x16 = pacda(x16, x17) // 0x1cdf5f270
+    st(x16, x4 + 0x10) // 0x1cdf5f274
+    st(x22, x4 + 0x18) // 0x1cdf5f274
+    // UNREAD 0x1ce1ee940: function stored at x4+0x10 with capture x22 (x4 is a 0x20-byte box); not called in this part
+    x8 = x25 | x20 // 0x1cdf5f278
+    if x8 != 0 { // 0x1cdf5f27c
+        fp[-0xb8] = 0 // 0x1cdf5f280
+        fp[-0xb0] = 0 // 0x1cdf5f280
+        x1 = FP - 0xb8 // 0x1cdf5f284
+        fp[-0xa8] = x20 // 0x1cdf5f288
+        fp[-0xa0] = x25 // 0x1cdf5f288
+    } else { // 0x1cdf5f290
+        x1 = 0 // 0x1cdf5f290
+    } // 0x1cdf5f294
+    x16 = 0x1ce1ee000 // 0x1cdf5f294
+    x16 = x16 + 0x948 // 0x1cdf5f298
+    x17 = 0x720f // 0x1cdf5f29c
+    x16 = pacda(x16, x17) // 0x1cdf5f2a0
+    x3 = x16 // 0x1cdf5f2a4
+    x8 = 0x1e0169000 // 0x1cdf5f2a8
+    x8 = ld(x8 + 0x430) // 0x1cdf5f2ac
+    x2 = x8 + 8 // 0x1cdf5f2b0
+    x0 = x24 // 0x1cdf5f2b4
+    x0 = swift_task_create(x0, x1, x2, x3) // 0x1cdf5f2b8
+    // UNREAD 0x1ce1ee948: task function passed as x3 for Task #2 (call at 0x1cdf5f2b8); the context x4 from 0x1cdf5f25c is not in this call's argument list
+    x21 = x0 // 0x1cdf5f2bc
+    x1 = 0x1e7913000 // 0x1cdf5f2c0
+    x1 = x1 + 0x7e0 // 0x1cdf5f2c4
+    x2 = 0x1ce1f3000 // 0x1cdf5f2c8
+    x2 = x2 + 0xfb0 // 0x1cdf5f2cc
+    x0 = x28 // 0x1cdf5f2d0
+    // UNREAD 0x1cdebd834: second call at 0x1cdf5f2d4 with x0 = x28 (set at 0x1cdf5f170), x1 = 0x1e79137e0, x2 = 0x1ce1f3fb0; no result used
+    w1 = ldw(x27 + 0x30) // 0x1cdf5f2d8
+    w2 = ldh(x27 + 0x34) // 0x1cdf5f2dc
+    x0 = x27 // 0x1cdf5f2e0
+    x0 = swift_allocObject(x0, w1, w2) // 0x1cdf5f2e4
+    x20 = x0 // 0x1cdf5f2e8
+    // 0x1cdf5f2ec: swift_retain of x21, dropped
+    x16 = 0x1cdf5f000 // 0x1cdf5f2f0
+    x16 = x16 + 0xb44 // 0x1cdf5f2f4
+    x17 = 0xf08 // 0x1cdf5f2f8
+    x16 = pacia(x16, x17) // 0x1cdf5f2fc
+    x0 = x16 // 0x1cdf5f300
+    x1 = x21 // 0x1cdf5f304
+    x0 = AnyCancellable_init(x0, x1) // 0x1cdf5f308 (symbol $s7Combine14AnyCancellableCyACyyccfc)
+    // UNREAD 0x1cdf5fb44: cancel closure of AnyCancellable #2 (signed fn pointer from 0x1cdf5f2f0), context = x21 (Task #2 from 0x1cdf5f2b8); body not read
+    x1 = x0 // 0x1cdf5f30c
+    x0 = FP - 0x98 // 0x1cdf5f310
+    x20 = fp[-0xc0] // 0x1cdf5f314
+    // UNREAD 0x1ce074d08: second call at 0x1cdf5f318 with x0 = FP-0x98, x1 = AnyCancellable #2, x20 (swiftself) = fp[-0xc0]; old value in result slot released (dropped)
+    x0 = FP - 0x70 // 0x1cdf5f32c
+    swift_endAccess(x0) // 0x1cdf5f330
+    // 0x1cdf5f334: release of fp[-0xd0] value, dropped
+    x0 = x19 // 0x1cdf5f33c
+    // 0x1cdf5f340-0x1cdf5f35c: epilogue (frame restore), not ported
+    return x0 // 0x1cdf5f33c
+} // 0x1cdf5f358

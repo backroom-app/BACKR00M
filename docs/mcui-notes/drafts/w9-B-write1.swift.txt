@@ -1,0 +1,83 @@
+// ---- 1cdec8770 (part B): builds sub-objects 1-10 (inline or by init), stores each into self (x19), then calls 0x1cdf5ed04 with x0=sub-object 8, x1=result of 0x1cdffd62c, x2=sub-object 9, swiftself=object from 0x1cdf5e2c0
+var x20 = swift_allocObject(/* x0,x1,x2 set in part A */) // 0x1cdec8770
+var x22 = x20 + fieldOffset(0x578) // 0x1cdec8780
+// UNREAD 0x1cdec8788: metadata accessor 0x1cdee33cc(0), result in x3 // 0x1cdec8788
+x22.storeEnumTagSinglePayload(tag: 1, emptyCases: 1, type: x3) // 0x1cdec87b8
+x20.storeByte(at: fieldOffset(0x628), w24) // 0x1cdec87c4
+x20.storeWord(at: fieldOffset(0x568), 0) // 0x1cdec87d0
+x20.storeRegistrar(at: fieldOffset(0x570)) // Observation.Registrar() init 0x1d0143960 // 0x1cdec87e0
+x19.store(0x88, x20) // 0x1cdec87e4
+// UNREAD 0x1cdec87ec: metadata accessor 0x1ce0b9ff4(0), size at +0x30 and align at +0x34 // 0x1cdec87ec
+var x20 = swift_allocObject(size: x0.size, align: x0.alignMask) // 0x1cdec87fc
+x20.storeU16(at: 0x10, 0) // 0x1cdec8800
+x20.storeU8(at: 0x12, 0) // 0x1cdec8804
+var x8 = x20 + fieldOffset(0xfd8) // 0x1cdec8810
+var sp30: UInt8 = 0 // 0x1cdec8814
+// UNREAD 0x1cdec8818: type T = metadata at global 0x1e0167000+0xa70 (not named) // 0x1cdec8818
+x20.storePublished(at: fieldOffset(0xfd8), Published<T>(initialValue: sp30)) // 0x1cdec8824
+x19.store(0x90, x20) // 0x1cdec8828
+// UNREAD 0x1cdec8830: metadata accessor 0x1cded3764(0), size at +0x30 and align at +0x34 // 0x1cdec8830
+var x20 = swift_allocObject(size: x0.size, align: x0.alignMask) // 0x1cdec8840
+x20.store(0x10, x21) // 0x1cdec8844
+x20.storeZero(at: 0x18, bytes: 16) // 0x1cdec884c
+x20.storeZero(at: 0x28, bytes: 16) // 0x1cdec8850
+x20.storeZero(at: 0x38, bytes: 8) // 0x1cdec8854
+var w22: UInt16 = 0x00ff // 0x1cdec8858
+x20.storeU16(at: 0x40, w22) // 0x1cdec885c
+x20.storeZero(at: 0x48, bytes: 16) // 0x1cdec8860
+x20.storeZero(at: 0x58, bytes: 16) // 0x1cdec8864
+x20.storeRegistrar(at: fieldOffset(0x9c0)) // Observation.Registrar() init 0x1d0143960 // 0x1cdec8874
+x19.store(0x98, x20) // 0x1cdec8878
+// UNREAD 0x1cdec8880: metadata accessor 0x1cdeebf50(0), size at +0x30 and align at +0x34 // 0x1cdec8880
+var x20 = swift_allocObject(size: x0.size, align: x0.alignMask) // 0x1cdec8890
+var x21 = x20 + fieldOffset(0xf28) // 0x1cdec889c
+// AppIntents.EntityIdentifier metadata accessor 0x1d01408d0(0) -> x0, x3 = metadata // 0x1cdec88a4
+x21.storeEnumTagSinglePayload(tag: 1, emptyCases: 1, type: x3) // 0x1cdec88d4
+x20.storeRegistrar(at: fieldOffset(0xf20)) // Observation.Registrar() init 0x1d0143960 // 0x1cdec88e4
+x19.store(0xa0, x20) // 0x1cdec88e8
+// UNREAD 0x1cdec88fc: metadata accessor 0x1cdeb0b54(x0=0x1e790d0e0, x1=0x1ce215b80), size at +0x30 and align at +0x34 // 0x1cdec88fc
+var x20 = swift_allocObject(size: x0.size, align: x0.alignMask) // 0x1cdec8908
+x0 = PassthroughSubject.init(x0) // PassthroughSubject init 0x1d0147540 // 0x1cdec8910
+x19.store(0xb8, x0) // 0x1cdec8914
+x19.storeU16(at: 0xc0, 0) // 0x1cdec8918
+// VolumeControl metadata accessor 0x1ce13ee84(0), size at +0x30 and align at +0x34 // 0x1cdec8920
+var x20 = swift_allocObject(size: x0.size, align: x0.alignMask) // 0x1cdec8930
+// UNREAD 0x1cdec8934: call 0x1ce13e9d4 with x0 = VolumeControl object above; owner rule: VolumeControl init, symbol absent // 0x1cdec8934
+x19.store(0xc8, x0) // 0x1cdec8938
+var x8 = x19.load(0x68) // 0x1cdec893c
+var x23 = x8.load(0x78) // 0x1cdec8940
+x19.store(0xb0, x23) // 0x1cdec8944
+// UNREAD 0x1cdec894c: metadata accessor 0x1cded0234(0), size at +0x30 and align at +0x34 // 0x1cdec894c
+var x21 = swift_allocObject(size: x0.size, align: x0.alignMask) // 0x1cdec8958
+x21.storeZero(at: 0x10, bytes: 32) // 0x1cdec8964
+x21.storeU16(at: 0x30, w22) // 0x1cdec8968
+x21.storeZero(at: 0x38, bytes: 16) // 0x1cdec896c
+x21.storeZero(at: 0x48, bytes: 16) // 0x1cdec8970
+x21.storeU16(at: 0x58, w22) // 0x1cdec8974
+x21.storeU8(at: 0x5a, 0) // 0x1cdec8978
+x21.storeU8(at: 0x5d, 0) // 0x1cdec897c
+x21.storeU16(at: 0x5b, 2) // 0x1cdec8984
+var x20 = x21 + fieldOffset(0x3a0) // 0x1cdec8990
+x20.storeRegistrar(at: fieldOffset(0x3a0)) // Observation.Registrar() init 0x1d0143960 // 0x1cdec899c
+// UNREAD 0x1cdec89a4: metadata accessor 0x1cdee6388(0), size at +0x30 and align at +0x34 // 0x1cdec89a4
+var x20 = swift_allocObject(size: x0.size, align: x0.alignMask) // 0x1cdec89b0
+// UNREAD 0x1cdec89b8: call 0x1cdedffa4 with x0 = object above, result to x22 // 0x1cdec89b8
+var x22 = result // 0x1cdec89bc
+// UNREAD 0x1cdec89c4: metadata accessor 0x1cdeb0e54(0), size at +0x30 and align at +0x34 // 0x1cdec89c4
+var x20 = swift_allocObject(size: x0.size, align: x0.alignMask) // 0x1cdec89d0
+// UNREAD 0x1cdec89d8: call 0x1cdff2790 with x0 = object above, result to x23 // 0x1cdec89d8
+var x23 = result // 0x1cdec89dc
+// UNREAD 0x1cdec89e4: metadata accessor 0x1cdeb1300(0), size at +0x30 and align at +0x34 // 0x1cdec89e4
+var x20 = swift_allocObject(size: x0.size, align: x0.alignMask) // 0x1cdec89f4
+// UNREAD 0x1cdec8a04: call 0x1cdffd62c with x0 = x21 (sub-object 7), x1 = x23 (sub-object 9), swiftself = object above (no init call), result to x24 // 0x1cdec8a04
+var x24 = result // 0x1cdec8a08
+// UNREAD 0x1cdec8a14: metadata accessor 0x1cdf5e2c0(0), size at +0x30 and align at +0x34 // 0x1cdec8a14
+var x20 = swift_allocObject(size: x0.size, align: x0.alignMask) // 0x1cdec8a24
+// UNREAD 0x1cdec8a40: call 0x1cdf5ed04 with x0 = x22 (sub-object 8), x1 = x24, x2 = x23, swiftself = x20 (object above), result to x20 // 0x1cdec8a40
+x19.store(0x48, x22) // 0x1cdec8a54
+x19.store(0x50, x20) // 0x1cdec8a54
+x19.store(0x70, x21) // 0x1cdec8a58
+x19.store(0x78, x24) // 0x1cdec8a58
+x19.store(0xa8, x23) // 0x1cdec8a5c
+return x19 // 0x1cdec8a60
+// lazy global tail: swift_once(token at 0x1e7910000+0xa28, init fn 0x1cdeb1508 pointer-signed), then b 0x1cdec86b4 // 0x1cdec8a7c
