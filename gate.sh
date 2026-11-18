@@ -1,3 +1,4 @@
 #!/bin/sh
 cd "$(dirname "$0")" || exit 1
+scripts/mcui-address-comments.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
