@@ -90,9 +90,9 @@ extension MCUI {
                 ? NowPlayingMiniPlayerSpecs.compactSpecs : NowPlayingMiniPlayerSpecs.regularSpecs
             HStack(alignment: .center, spacing: nil) {                             // 0x1cdebecc4, closure 0x1cdff6d20 -> 0x1cdff321c
                 if layout == nil || layout == .regular || layout == .regularExtended {   // 0x1cdff37f8 / 0x1cdff37fc
-                    LeadingView(_controller: RootController<A>())                  // 0x1cdff3838
+                    LeadingView(controller: RootController<A>())                   // 0x1cdff3838
                         .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))   // 0x1cdff384c
-                        .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.leadingAccessories))   // 0x1cdff38f4
+                        .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.leadingAccessories, __frame: LazyState(wrappedValue: nil)))   // 0x1cdff38f4
                 }
                 CenterView(viewModel: controller.viewModel.UNREAD_miniPlayerMetadata_at_0x58)   // 0x1cdff39bc
                     .padding(.leading, specs.centerViewLeadingPadding)             // 0x1cdff3a04
@@ -217,7 +217,7 @@ extension MCUI {
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 extension MCUI.MiniPlayerContentView {
     // CenterView 0x1ce23e464
-    struct CenterView<A: NowPlayingController>: View {
+    struct CenterView<A: MCUI.NowPlayingController>: View {
         @ObservedObject var viewModel: MCUI.NPVM.MiniPlayerMetadata                // 0x1ce23a260
         @Environment(MCUI.NPVM.TimeControl.self) var timeControl                    // 0x1ce247ef0
         @Environment(\.layout) var layout: MCUI.DeviceMetricsLayout?                // 0x1ce1f9a40
@@ -234,7 +234,7 @@ extension MCUI.MiniPlayerContentView {
                     HStack(alignment: .center, spacing: nil) {                      // 0x1cdff5060
                         MCUI.MiniPlayerMetadataView<A>(viewModel: viewModel)        // 0x1cdff5634
                             .accessibilitySortPriority(2.0)                         // 0x1cdff5658
-                            ._geometryGroup()                                       // _GeometryGroupEffect 0x1cdff5734
+                            .modifier(_GeometryGroupEffect())                       // 0x1cdff5734
                             .frame(minWidth: nil, idealWidth: nil, maxWidth: nil, minHeight: nil, idealHeight: nil,
                                    maxHeight: specs.artworkMaxHeight, alignment: .center)   // 0x1cdff57bc..0x1cdff57e0
                         Spacer(minLength: nil)                                      // 0x1cdff58b8
@@ -581,7 +581,7 @@ extension MCUI {
         let configuration: any TransportButtonConfiguration
         var isPressed: Bool
         let action: (NPVM.TransportButtonAction) -> Void
-        @LazyState2 var pressManager: LongPressManager
+        @LazyState2 var pressManager: LongPressManager = LongPressManager()           // 0x1cdedd3dc, 0x1ce0379e4
         // bodytype: SubscriptionView<PassthroughSubject<NowPlayingViewModel.TransportButtonAction, Never>, some(onChange)<VStack<_ConditionalContent<_ConditionalContent<SymbolTransportButton, ModifiedContent<ModifiedContent<AnimatedTransportButton, _ScaleEffect>, AccessibilityAttachmentModifier>>, NowPlayingView.LookupView<A>>>, Bool>>
         // UNREAD 0x1ce037de8 / 0x1ce038a64: LongPressManager touch-down/release implementations, called by pressed-state onChange.
         // body 0x1cdec2db0 (witness 0x1cdedd864) builds VStack(alignment: .center, spacing: nil),
