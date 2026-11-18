@@ -15,6 +15,13 @@ extension MCUI {
     // swift_once initializer 0x1cdeb16c0; identifier is an address alias, not a recovered Apple source name.
     fileprivate static let bundle_0x1e7926bc8 = Bundle(identifier: "com.apple.MediaCoreUI") ?? Bundle.main
 
+    // 0x1cdeb13fc
+    fileprivate static func fn_0x1cdeb13fc() -> Logger {
+        logger_0x1e7926788
+    }
+    // 0x1ce0ed66c
+    fileprivate static let logger_0x1e7926788 = Logger(subsystem: "com.apple.amp.MediaCoreUI", category: "CAPackageView")
+
     // CAPackageView: struct 0x1ce245cc4, internal.
     // Stored properties (field descriptor 0x1ce260834), declaration order:
     //   [0] let packageName: String
@@ -85,7 +92,7 @@ extension MCUI {
         // 0x1cdedc458..0x1cdedc4cc: fresh EnvironmentValues, colorScheme assigned, foregroundColor.resolve(in:).cgColor.
         var body: some View {
             let layerView = _CALayerView(type: CAPackageViewLayer.self) { layer in
-                unread_1cdedbf4c(layer, selectedState)
+                fn_1cdedbf4c(layer, state, colorScheme, foregroundColor)
             } // 0x1cdec7f38
             let appearedContent = ModifiedContent(content: layerView, modifier: _AppearanceActionModifier(appear: {
                 fn_1ce0ec8e4(state, selectedState)
@@ -99,7 +106,18 @@ extension MCUI {
         }
     }
 
-    fileprivate static func unread_1cdedbf4c(_ layer: CAPackageViewLayer, _ selectedState: String?) { fatalError("UNREAD 0x1cdedbf4c") }
+    // 0x1cdedbf4c
+    fileprivate static func fn_1cdedbf4c(_ layer: CAPackageViewLayer, _ state: ViewState, _ colorScheme: ColorScheme, _ foregroundColor: Color) {
+        guard let package = state.package, let rootLayer = package.rootLayer else { return }
+        if let loggingContext = state.loggingContext {
+            let currentStateName = state.stateController?.stateOfLayer(rootLayer)?.name ?? "nil"
+            fn_0x1cdeb13fc().log("\(loggingContext, privacy: .public): \(state.packageName ?? "nil", privacy: .public) CAPackageView _CALayerView update closure called with state \(currentStateName, privacy: .public)")
+        }
+        var environment = EnvironmentValues()
+        environment.colorScheme = colorScheme
+        layer.foregroundColor = foregroundColor.resolve(in: environment).cgColor
+        layer.packageLayer = rootLayer
+    }
     // 0x1ce0ec8e4
     fileprivate static func fn_1ce0ec8e4(_ state: ViewState, _ selectedState: String?) {
         if let loggingContext = state.loggingContext {
@@ -244,7 +262,18 @@ extension MCUI {
         init(loggingContext: String?) { // 0x1ce0eb5ec
             self.loggingContext = loggingContext
         }
-        // UNREAD 0x1cdee2570
+        // 0x1cdee2570
+        func fn_1cdee2570(packageName: String, bundle: Bundle) {
+            if let url = bundle.url(forResource: packageName, withExtension: "ca") {
+                package = try? CAPackage.packageWithContentsOfURL(url, type: kCAPackageTypeCAMLBundle, options: nil)
+            } else {
+                package = nil
+            }
+            self.packageName = packageName
+            if let loggingContext {
+                MCUI.fn_0x1cdeb13fc().log("\(loggingContext, privacy: .public): \(packageName, privacy: .public) ViewState loaded package ")
+            }
+        }
     }
 
     // AnimatedCAPackageView: struct 0x1ce245d84, internal.
