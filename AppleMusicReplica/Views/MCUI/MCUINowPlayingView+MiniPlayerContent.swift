@@ -538,7 +538,7 @@ extension MCUI {
         // _apply(to:) 0x1cded2b24 is SwiftUI's default witness; no custom/private implementation required.
     }
 
-    #if MCUI_APPLE_INTERNAL
+    #if MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
     // Descriptor 0x1ce240448; no initializer defaults or action timing inferred.
     @Observable final class LongPressManager {
         let actionSubject: PassthroughSubject<NPVM.TransportButtonAction, Never>
@@ -546,7 +546,35 @@ extension MCUI {
         var isTouchingDown: Bool
         var isLongPressing: Bool
         var longPressTask: Task<Void, Never>?
-        // UNREAD initializer and task body; touch-down 0x1ce037de8, release 0x1ce038a64.
+
+        func touchDown() {                                                    // 0x1ce037de8
+            // UNREAD 0x1ce03930c
+            isTouchingDown = true                                             // 0x1ce037fe8
+            let newTask = Task { @MainActor in                                // 0x1ce038154
+                // UNREAD 0x1ce1ff9b0
+            }
+            // UNREAD 0x1cdebd834
+            let previousTask = longPressTask                                  // 0x1ce038198
+            longPressTask = newTask                                           // 0x1ce038198
+            previousTask?.cancel()                                            // 0x1ce0381a4
+        }
+
+        func touchUp() {                                                      // 0x1ce038a64
+            // UNREAD 0x1cdeb13fc
+            // UNREAD 0x1ce038b28
+            // UNREAD 0x1ce038b5c
+            let task = longPressTask                                          // 0x1ce038be4
+            longPressTask = nil                                               // 0x1ce038be4
+            task?.cancel()                                                    // 0x1ce038bec
+            if isLongPressing {                                               // 0x1ce038c18
+                // UNREAD 0x1ce038c24
+            }
+            if isAnimating {                                                  // 0x1ce038c38
+                // UNREAD 0x1ce038c44
+            } else {
+                isAnimating = false                                           // 0x1ce038c40
+            }
+        }
     }
 
     struct TransportButton<A: NowPlayingController>: View {
@@ -1111,76 +1139,4 @@ func miniPlayerAccessoryForEachContent_1ce13a7b8() {
     // UNREAD 0x1ce13a7b8: Swift signature cannot be reconstructed from this excerpt. Stub only.
     // UNREAD 0x1cdee8944: the ID branches live here or upstream. Read it next.
 }
-// ---- g-w7press: LongPressManager: touch-down logs "press began", +0x19=true, starts MainActor Task (0x1ce1ff9b0); release logs "press ended", cancels task, sends 2 on subject if +0x1a
-// Literal port notes of two MediaCoreUI arm64 functions (LongPressManager touch-down / release).
-// Source: scratchpad/g-w7press.s. NOT compiled, NOT built. Offsets are from self (x19 = self).
-// Field names are unknown, so fields are named by offset only: self+0x10, +0x18, +0x19, +0x1a, +0x20.
-// Every helper call not in the source file is marked UNREAD.
-
-// MARK: 0x1ce037de8 - touch-down (press began)
-
-// 0x1ce037de8-0x1ce037e0c: prologue; x19 = self (entry x20).
-// 0x1ce037e10-0x1ce037e34: self isa loaded, PAC-checked (brk on mismatch) -> x22 = self metatype.
-// 0x1ce037e38-0x1ce037e48: UNREAD 0x1cdeb0b54(0x1e7913000+0x7e0, 0x1ce1f3000+0xfb0) (static/once helper).
-// 0x1ce037e4c-0x1ce037e74: Logger value-witness size (vwt+0x40) -> alloca in x21; UNREAD witness call 0x1e8d38000+0xa30.
-// 0x1ce037e88: call Logger metadata accessor 0x1d013cc00 -> x23 = os.Logger metatype.
-// 0x1ce037f08-0x1ce037f18: if dyld once-token (0x1e790d268) == -1, skip; else swift_once(0x1e790d268, 0x1cdee4000+0x458) (UNREAD init of Logger static).
-// 0x1ce037f1c-0x1ce037f38: UNREAD witness call (x24+0x10) with x0=x20, x2=x23.
-// 0x1ce037f3c-0x1ce037f54: os_log object = Logger.logObject (0x1d013cbe0); type = os_log_type_t.default (0x1d013e0f0);
-//                          enabled = os_log_type_enabled(log, default).
-// 0x1ce037f58-0x1ce037fa0 (enabled path): os_log_impl(dso 0x1cdeaa000, log, default, "TransportControls.LongPressManager registered press began.", buf, size 2); free buf.
-// 0x1ce037fa4: objc_release(x25).
-// 0x1ce037fa8-0x1ce037fbc (enabled) and 0x1ce037fc4-0x1ce037fdc (disabled): UNREAD witness call (x24+0x8) with x0=x20, x1=x23 (same call on both paths; logging does not change it).
-// 0x1ce037fe0-0x1ce037fe4: UNREAD 0x1ce03930c(self).
-// 0x1ce037fe8-0x1ce037fec: self+0x19 = true   (press-began flag).
-// 0x1ce037ff0-0x1ce038020: MainActor type metadata (0x1d013dbc0 TaskSet type accessor, x25); UNREAD witness call (x16+0x38) on x21.
-// 0x1ce038048-0x1ce038058: x20 = type accessor 0x1d013dba0; retain self; x24 = MainActor.shared (0x1d013db90).
-// 0x1ce038060-0x1ce038074: swift_allocObject(0x30-byte closure context) -> x23; captures: +0x10 = MainActor, +0x18 = metatype, +0x20 = self, +0x28 = self isa (x22).
-// 0x1ce038088-0x1ce0380a0: UNREAD witness call (x26+0x30) -> w0 (Bool-like).
-// 0x1ce0380a4-0x1ce0380f0: if result == 1: priority = 0x1c00 | (executor path via x24: Actor.unownedExecutor 0x1d013dae0);
-//                          else: priority = 0x1c00 | rawValue(0x1d013dbb0) (UNREAD which enum). Exact branch values are UNREAD in part.
-// 0x1ce03810c-0x1ce038134: swift_allocObject(0x20 bytes) -> x4; +0x10 = thunk 0x1ce1ff9a8 (UNREAD), +0x18 = closure ctx x23.
-// 0x1ce038138-0x1ce038154: optional stack context (x1) if executor non-nil.
-// 0x1ce038154-0x1ce038178: swift_task_create(flags = priority, executor, ctx, entry 0x1ce1ff9b0). ENTRY BODY 0x1ce1ff9b0 IS UNREAD.
-// 0x1ce03817c: new Task -> x20.
-// 0x1ce038180-0x1ce038194: UNREAD 0x1cdebd834(stack temp x21, 0x1e7913000+0x7e0, 0x1ce1f3000+0xfb0).
-// 0x1ce038198-0x1ce0381a0: old = self+0x20; self+0x20 = newTask; if old != nil:
-// 0x1ce0381a4-0x1ce0381c8:     retain old; UNREAD witness; Task.cancel(old) (0x1d013dc10); release old.
-// 0x1ce0381cc-0x1ce0381e8: epilogue, return.
-// 0x1ce0381ec-0x1ce038208: swift_once path for the dyld token, then branch back to 0x1ce037f0c.
-//
-// Actions fired by touch-down: os_log (default) if enabled; UNREAD witness calls; self+0x19 = true;
-// start a Task on MainActor (closure captures self; body at 0x1ce1ff9b0 is UNREAD); cancel the previous self+0x20 Task if any.
-// Timers/delays: none in this function. Any delay constant would live in the UNREAD Task body 0x1ce1ff9b0.
-
-// MARK: 0x1ce038a64 - release (press ended)
-
-// 0x1ce038a64-0x1ce038a84: prologue; x19 = self (entry x20).
-// 0x1ce038a88-0x1ce038abc: Logger metadata accessor (0x1d013cc00); self-isa PAC check -> x22.
-// 0x1ce038ac4-0x1ce038b0c: Logger vwt size -> alloca in x20; UNREAD witness call (0x1e8d38000+0xa30); once-token 0x1e790d268 check.
-// 0x1ce038b10-0x1ce038b24: UNREAD 0x1cdeb13fc (Logger static accessor).
-// 0x1ce038b28-0x1ce038b3c: UNREAD witness call (x22+0x10), x0 = x20, x2 = x21.
-// 0x1ce038b40-0x1ce038b5c: logObject (0x1d013cbe0), default type (0x1d013e0f0), os_log_type_enabled.
-// 0x1ce038b5c-0x1ce038bac (enabled): os_log_impl(dso 0x1cdeaa000, log, default, "TransportControls.LongPressManager registered press ended.", buf, 2); free; release.
-// 0x1ce038bac-0x1ce038bc4 (enabled) and 0x1ce038bc8-0x1ce038be0 (disabled): UNREAD witness call (x22+0x8) with x0 = x20, x1 = x21.
-// 0x1ce038be4-0x1ce038bec: t = self+0x20; self+0x20 = nil.
-// 0x1ce038bec-0x1ce038c14: if t != nil: UNREAD load 0x1e0169000+0x430 (Task type) ; Task.cancel(t) (0x1d013dc10); release t.
-// 0x1ce038c18-0x1ce038c20: if self+0x1a != 1: goto end (0x1ce038ce4).
-// 0x1ce038c24-0x1ce038c34: subj = self+0x10; stack value = 2 (UInt8 enum); PassthroughSubject.send(value) (0x1d0147530) on subj.
-//                          Meaning of enum value 2 is UNREAD (case name not in this file).
-// 0x1ce038c38-0x1ce038c40: if self+0x18 != 1: self+0x18 = false (0x1ce038ce0), goto end.
-// 0x1ce038c44-0x1ce038cd8: keypath = static keyPath 0x1ce1ff968 (0x1d013fd80);
-//                          withMutation(of: keyPath) on the Observation registrar at self + field offset (0x1e7911000+0x978);
-//                          closure 0x1ce03c5c4 (UNREAD) and helper 0x1ce039fb8 (UNREAD) computed in x5; release keypath.
-// 0x1ce038ce4-0x1ce038cf8: epilogue, return.
-// 0x1ce038d00-0x1ce038d1c: swift_once for the dyld token; branch back to 0x1ce038b10.
-//
-// Actions fired by release: os_log (default) if enabled; UNREAD witness calls; cancel and clear self+0x20 Task;
-// if self+0x1a == 1: PassthroughSubject.send(2) on self+0x10; then if self+0x18 == 1: Observation withMutation on the
-// keypath for the field (UNREAD closure body), else self+0x18 = false.
-// Timers/delays: none in this function.
-//
-// Gaps (UNREAD): helpers 0x1ce03930c (touch-down), 0x1ce039fb8 and 0x1ce03c5c4 (release), Task body 0x1ce1ff9b0,
-// thunk 0x1ce1ff9a8, keypath 0x1ce1ff968, the witness tables used at x24/x26/x22, and who sets self+0x1a and self+0x18.
-// The enum value 2 meaning and the field names are not in this file.
 #endif // wave 7
