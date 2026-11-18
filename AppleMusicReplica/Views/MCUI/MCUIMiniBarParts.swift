@@ -219,66 +219,12 @@ extension MCUI {
 // The view values come from closure 0x1ce14e750, which is not in the listing: UNREAD.
 // Not compiled. Not verified against the binary beyond the listing.
 
-extension Marquee {
+extension MCUI.Marquee: View where Content: View {
+    // 0x1ce141d4c
     var body: some View {
-        // 0x1ce141d4c-0x1ce141d74: prologue. self (x0) kept in x19. sret x8 saved to sp+0x18. Self metadata x20 live.
-        // UNREAD 0x1ce141d78-0x1ce141d80: ldrsw [self+0x28] gives an offset from x20; pair at +0x30 loaded to x21,x22. Meaning not decoded.
-
-        // 0x1ce141d84: bl Axis.Set.horizontal getter, result w0 kept at sp+0x14 (ViewThatFits axis).
-        let axis: Axis.Set = .horizontal
-
-        // 0x1ce141d8c-0x1ce141d90: x20,x21,x22 stashed in frame (x29-0x70, x29-0x60). Not used later.
-
-        // 0x1ce141d94-0x1ce141da8: two words a = self+0x10, b = second word (x19 = b, x20 = a). Stored as [a,a,b,b] at sp+0x90 via st2.
-
-        // 0x1ce141db8: bl 0x1ce14e768(buffer [a,a,b,b]) -> T1.
-        // UNREAD 0x1ce14e768: unnamed. Result T1 is used as ContentWithBadge-like content. Name not confirmed (body type says ContentWithBadge<A, A>).
-
-        // 0x1ce141dc0-0x1ce141dec: M1 = ModifiedContent<T1, P>.
-        //   P = [0x1e0107000+0x3a0] (symbol label "P"; body type says _PaddingLayout, not confirmed by symbol).
-
-        // 0x1ce141df0-0x1ce141e04: M2 = ModifiedContent<M1, Q>.
-        //   Q = [0x1e0109000+0x888] (body type says _AppearanceActionModifier, not confirmed by symbol).
-        //   M2 is tuple element 0.
-
-        // 0x1ce141e04: bl 0x1ce14e780(a, b) -> Tb.
-        // UNREAD 0x1ce14e780: unnamed two-argument helper. Tb not named.
-
-        // 0x1ce141e0c-0x1ce141e2c: R1 = concrete type via accessor 0x1cdeb0ba8 (descriptor 0x1e790c4d0, arg 0x1ce2102e0). Name not known.
-
-        // 0x1ce141e34-0x1ce141e4c: M3a = ModifiedContent<Tb, R1>; M3 = ModifiedContent<M3a, Q>.
-
-        // 0x1ce141e50-0x1ce141e68: R2 = concrete type via accessor 0x1cdeb0ba8 (descriptor 0x1e790c488, arg 0x1ce1eb0d50). Name not known.
-
-        // 0x1ce141e6c-0x1ce141e90: M4a = ModifiedContent<T1, R2>.
-        //   M4 = ModifiedContent<M4a, R3>, R3 = [0x1e0104000+0xdd0]. Name not known.
-
-        // 0x1ce141e94-0x1ce141eac: witness table (ViewBuilder/View conformance) via swift_getWitnessTable for Tb.
-        // 0x1ce141eb4-0x1ce141f24: remaining witness tables for M1/M2/M3/M4 and their View conformances.
-        //   Witness tables are not named here beyond swift_getWitnessTable calls.
-
-        // 0x1ce141f94-0x1ce141f9c: pack buffer at sp+0x90 = (M3, M4), with their witness tables at sp+0xa0.
-
-        // 0x1ce141fa8: bl 0x1ce1ddd48(pack [M3, M4]) -> X.
-        // UNREAD 0x1ce1ddd48: unnamed result builder helper. X not named.
-
-        // 0x1ce141fb8-0x1ce141fc0: Optional<X> metadata via $sSqMa. Stored at x29-0x98.
-
-        // 0x1ce141fc8-0x1ce141fd0: TupleContent<Pack{M2, Optional<X>}> metadata, arity 2 (x29-0xa0 = M2, x29-0x98 = Optional<X>).
-        //   Matches the known body type shape: TupleContent<Pack{ModifiedContent<ModifiedContent<...>, ...>, Optional<...>}>.
-
-        // 0x1ce141ff0-0x1ce14204c: witness tables for the tuple elements and Optional<X>.
-
-        // 0x1ce14205c-0x1ce142074: witness table for TupleContent<...>.
-
-        // 0x1ce142078-0x1ce14209c: closure fn ptr 0x1ce14e750 (pacia-signed), context at x29-0x90, sret = sp+0x18 (x8), axis, TupleContent type metadata.
-
-        return ViewThatFits(in: axis) {
-            // UNREAD 0x1ce14e750: closure body. Not in listing. Builds the TupleContent value {M2, Optional<X>} from captured values.
-            // UNREAD x29-0x90 (closure context): bytes there are not written in the listing.
+        ViewThatFits(in: .horizontal) {
+            unread_1ce14e750(self)                              // UNREAD 0x1ce14e750
         }
-        // 0x1ce142098: bl ViewThatFits.init(in:content:) 0x1d01483a0, result returned via sret.
-        // 0x1ce1420bc: retab.
     }
 }
 #endif // wave 3
