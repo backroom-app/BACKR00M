@@ -87,6 +87,8 @@ extension MCUI {
     }
 }
 
+@objc protocol NowPlayingViewControllerDelegate: AnyObject {}
+
 extension MCUI {
     // MARK: - ContentViewController (file-private) 0x1ce24c838 : UIViewController
     // fields: windowProperties:<WindowProperties?>, isActive:Bool, contentView:UIView?, backdropView:UIView?
@@ -502,17 +504,17 @@ extension MCUI {
             private func prepare(using transitionContext: UIViewControllerContextTransitioning) {
                 guard !isPrepared else { return }                                // 0x1ce1bbd14
                 // weak box of self (0x1ce1bbd38), generic payload box (0x1ce1bbd5c); block invoke 0x1ce1c264c -> body 0x1ce1bbe84
-                addNoninteractiveAnimations { [weak self] ctx in                 // 0x1ce1bbdf0
+                addNoninteractiveAnimations { [weak self] in                     // 0x1ce1bbdf0
                     guard let self else { return }                               // weak slot +0x10 of the box, 0x1ce1bbec4..0x1ce1bbed4
                     let host = self.nowPlayingVC                                 // 0x1ce1bbed8..0x1ce1bbee4 (cell 0x1e6368cc8)
                     let reversed = self.isReversed                               // 0x1ce1bbef0
                     if !reversed {                                               // 0x1ce1bbefc
                         // key = *_UITransitionContextToViewControllerKey (GOT 0x1e0160a20 -> UIKitCore 0x1e05ecd58), 0x1ce1bbf00..0x1ce1bbf10
-                        if let to = ctx.viewController(forKey: .to) {
+                        if let to = transitionContext.viewController(forKey: .to) {
                             if let npvc = to as? NowPlayingViewController<Controller> {     // swift_dynamicCastClass 0x1ce1bbf34
                                 if npvc.isMiniPlayerInstalled {                  // 0x1ce1bbf40 (0x1ce1ba620)
                                     UIView.performWithoutAnimation {             // closure 0x1ce1c26ec, file line 0x414 col 0x38
-                                        host.unread_1ce1b57ec(npvc)              // 0x1ce1c26ec -> 0x1ce1b57ec(self: host, arg: npvc): child-VC swap, UNREAD as code (see notes below)
+                                        // UNREAD 0x1ce1b57ec
                                     }
                                 } else {
                                     npvc.view?._setViewDelegateContentOverlayInsetsAreClean(false)   // 0x1ce1bc080..0x1ce1bc09c
@@ -520,14 +522,14 @@ extension MCUI {
                             }
                         }
                     }
-                    if !ctx.isInteractive {                                      // 0x1ce1bc0bc
+                    if !transitionContext.isInteractive {                        // 0x1ce1bc0bc
                         host.unread_1ce1ba13c(!reversed)                         // 0x1ce1bc0c4 (eor w19,#1)
                     }
                     UIView.performWithoutAnimation {                             // closure 0x1ce1c2658, file line 0x438 col 0x30
                         host.unread_1ce1bc350()                                  // 0x1ce1bc350, see below
                     }
                     UIView.performWithoutAnimation {                             // closure 0x1ce1c26a0, file line 0x43f col 0x30
-                        host.unread_1ce1bc3c4(reversed: reversed, ctx: ctx)      // 0x1ce1bc3c4
+                        host.unread_1ce1bc3c4(reversed: reversed, ctx: transitionContext) // 0x1ce1bc3c4
                     }
                 }
                 isPrepared = true                                                // 0x1ce1bbdfc
@@ -541,7 +543,7 @@ extension MCUI {
                     if transitionCompleted {                                     // 0x1ce1bc800 tbz w22,#0
                         let lifecycle = nowPlayingVC.nowPlayingController.viewModel.lifecycle   // witness +0x28, then +0x28
                         if lifecycle.transitionPhase == .collapsing {            // keypath 0x1ce217c80, byte +0x10 == 4 (0x1ce1bc8c0)
-                            nowPlayingVC.unread_1ce1b9694(true)                  // 0x1ce1bc8d8
+// UNREAD 0x1ce1b9694
                         }
                     }
                 }
