@@ -132,6 +132,9 @@ extension MCUI {
         struct ApplyAccessibilitySortPriority {
             var layout: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>
             @Environment(\.self) var environment
+            static func priority(_ entries: [(name: String, flag: Int16)]) -> Double {
+                entries.contains { $0.flag >= 0 && $0.name == "Center" } ? 1.0 : 0.0 // 0x1cdff6670
+            }
             // UNREAD 0x1cdff6930 body(content:).
         }
     }
