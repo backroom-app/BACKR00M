@@ -54,6 +54,25 @@ custom_rules:
     excluded: "UniversalButton\\.swift"
     message: "Use .buttonStyle(.universal) or .universalCompact so every action button looks the same."
     severity: error
+  no_custom_row_chevron:
+    name: "Custom row chevron"
+    regex: "systemName: \"chevron\\.(up|down)\""
+    included: "Views/Settings/"
+    excluded: "ArtworkManagerView\\.swift"
+    message: "Rows use the default chevron (RowChevron or NavigationLink)."
+    severity: error
+  one_setting_row:
+    name: "Hand-built setting row"
+    regex: "VStack\\(alignment: \\.leading, spacing: 3\\)"
+    included: "Views/Settings/BackendSettingsView\\.swift"
+    message: "Wrap a setting and its description in SettingRow so the spacing stays the same."
+    severity: error
+  no_leak_wording:
+    name: "Leak wording"
+    regex: "\"[^\"]*\\b[Ll]eak(ed|s)?\\b[^\"]*\""
+    match_kinds: [string]
+    message: "Don't call files leaks in the app."
+    severity: error
   one_glass_presentation_background:
     name: "Hand-built glass background"
     regex: "\\.presentationBackground\\s*\\{"

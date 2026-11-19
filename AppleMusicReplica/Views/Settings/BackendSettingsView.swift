@@ -213,27 +213,29 @@ struct BackendSettingsView: View {
         Section {
             // OWNER REQUEST: every switch carries a one-line description of
             // what it actually does, so the section is self-documenting.
-            VStack(alignment: .leading, spacing: 3) {
+            SettingRow {
                 Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
                     .tint(.green)
                 settingDescription("Look up lyrics online for downloaded songs. Off keeps only lyrics already saved, attached or in the file")
             }
-            VStack(alignment: .leading, spacing: 3) {
+            SettingRow {
                 Toggle("Lockscreen lyrics", isOn: $mod.lockScreenLyrics)
                     // Switches stay system green — never the tab tint.
                     .tint(.green)
                 settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
             }
-            VStack(alignment: .leading, spacing: 3) {
+            SettingPreview(keys: [ModSettings.Key.hideToolbarBackground]) { PreviewLibraryScreen() }
+            SettingRow {
                 Toggle("Hide iOS 27 toolbar background", isOn: $mod.hideToolbarBackground)
                     .tint(.green)
                 settingDescription("Hides the rectangle background behind the toolbar across the app")
             }
-            VStack(alignment: .leading, spacing: 3) {
+            SettingPreview(keys: [ModSettings.Key.accentColor]) { PreviewLibraryScreen() }
+            SettingRow {
                 // The system color picker: a plain row with the standard color well.
                 ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
             }
-            VStack(alignment: .leading, spacing: 3) {
+            SettingRow {
                 Toggle("Use animated album art as wallpaper", isOn: $mod.pinAnimatedArtwork)
                     .tint(.green)
                 settingDescription("Whenever the app is open it displays the same animated album art regardless of what song is playing")
@@ -241,23 +243,21 @@ struct BackendSettingsView: View {
                     pinnedCoverRow
                 }
             }
-            VStack(alignment: .leading, spacing: 3) {
+            SettingRow {
                 Toggle("Waveform playback bar in Now Playing", isOn: $mod.waveformScrubber)
                     .tint(.green)
             }
-            VStack(alignment: .leading, spacing: 3) {
+            SettingRow {
                 Toggle("Skip downloads for older track [v#] versions", isOn: $mod.downloadLatestVersion)
                     .tint(.green)
             }
-            VStack(alignment: .leading, spacing: 3) {
+            SettingRow {
                 Toggle("Disable colorful context menus", isOn: $mod.plainContextMenus)
                     .tint(.green)
                 settingDescription("Context menus render monochrome white instead of the red/blue accent color.")
             }
-            LibraryPreviewCardView()
-                .frame(height: 220)
-                .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
-            VStack(alignment: .leading, spacing: 3) {
+            SettingPreview(keys: [ModSettings.Key.libraryGridColumns]) { PreviewLibraryScreen() }
+            SettingRow(title: "Library grid") {
                 Picker("Library grid", selection: $mod.libraryGridColumns) {
                     Text("2 columns").tag(2)
                     Text("3 columns").tag(3)
@@ -295,10 +295,7 @@ struct BackendSettingsView: View {
                 HStack {
                     settingsLabel("Import audio, folders, or zip files", icon: "square.and.arrow.down.on.square")
                     Spacer()
-                    // A popover, not a push — points up, not right.
-                    Image(systemName: "chevron.up")
-                        .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
+                    RowChevron()
                 }
             }
             .buttonStyle(.plain)
@@ -315,12 +312,12 @@ struct BackendSettingsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            VStack(alignment: .leading, spacing: 3) {
+            SettingRow {
                 Toggle("Auto Download Library", isOn: $mod.autoDownloadLibrary)
                     .tint(.green)
                 settingDescription("Downloads every streamed song in your library and playlists to this device, and keeps downloading new ones as they appear. Uses cellular data when Wi-Fi isn't available.")
             }
-            VStack(alignment: .leading, spacing: 3) {
+            SettingRow(title: "Songs to preload") {
                 Picker("Songs to preload", selection: $mod.preloadWindow) {
                     Text("Off").tag(0)
                     Text("1").tag(1)
@@ -331,13 +328,13 @@ struct BackendSettingsView: View {
                 .pickerStyle(.segmented)
                 settingDescription("How many streamed songs before and after the current one are downloaded ahead of time, so skipping and reopening the app start instantly. They are kept for the session and cleaned up next launch.")
             }
-            VStack(alignment: .leading, spacing: 3) {
+            SettingRow {
                 Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
                     .tint(.green)
                 settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload.")
             }
         } footer: {
-            Text("Import single songs, folders, or leaked .zip archives. Each file's parsed tags live in Library Database.json, inside this app's Files folder.")
+            Text("Import single songs, folders, or .zip archives. Each file's parsed tags live in Library Database.json, inside this app's Files folder.")
         }
     }
 
@@ -385,12 +382,7 @@ struct BackendSettingsView: View {
                         Text("\(missingTracks.count) missing")
                             .foregroundStyle(.orange)
                     }
-                    // Buttons get no automatic chevron — add one so it
-                    // reads as tappable like the rows around it. An action,
-                    // not a push, so it points down.
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
+                    RowChevron()
                 }
             }
             .buttonStyle(.plain)
