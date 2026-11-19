@@ -147,13 +147,12 @@ final class ModSettings: ObservableObject {
     }
 
     /// Actor-free read of the accent for static contexts like `Palette`.
-    nonisolated static func storedAccent() -> Color {
+    nonisolated static var accent: Color {
         guard let hex = FileDefaults.shared.string(forKey: Key.accentColor),
               let value = UInt(hex, radix: 16) else { return Color(hex: 0xFA2D48) }
         return Color(hex: value)
     }
     /// The accent (button tints, markers). Name kept from the red/blue era.
-    static var themeRed: Color { storedAccent() }
 
     nonisolated private static func hex(_ color: Color) -> String {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
@@ -163,7 +162,7 @@ final class ModSettings: ObservableObject {
     }
     /// Signature pink (play button, MORE/LESS, pinned-lyrics star) when
     /// the redesign is on; basic blue when it's off.
-    static var themePink: Color { storedAccent() }
+    static var themePink: Color { accent }
 
     private let defaults = FileDefaults.shared
 
@@ -184,7 +183,7 @@ final class ModSettings: ObservableObject {
         defaults.removeObject(forKey: "AMRConnectedSearchTab")
         // Default OFF: the basic blue look. `object(forKey:)` tells unset
         // apart from off (`bool(forKey:)` cannot).
-        accentColor = Self.storedAccent()
+        accentColor = Self.accent
         defaults.removeObject(forKey: "AMRHideRedesign")   // the old red/blue switch
         waveformScrubber = defaults.bool(forKey: Key.waveformScrubber)
         autoDownloadLibrary = defaults.bool(forKey: Key.autoDownloadLibrary)

@@ -92,7 +92,7 @@ struct TrimManagerView: View {
                                         Text("Trim gaps over 1s (\(bigGapSongs.count))")
                                             .foregroundStyle(.white)
                                     } icon: {
-                                        Image(systemName: "scissors").foregroundStyle(ModSettings.themeRed)
+                                        Image(systemName: "scissors").foregroundStyle(ModSettings.accent)
                                     }
                                 }
                                 .buttonStyle(.plain)
@@ -106,7 +106,7 @@ struct TrimManagerView: View {
                                     Text("Trim all (\(silenceSongs.count))")
                                         .foregroundStyle(.white)
                                 } icon: {
-                                    Image(systemName: "scissors").foregroundStyle(ModSettings.themeRed)
+                                    Image(systemName: "scissors").foregroundStyle(ModSettings.accent)
                                 }
                             }
                             .buttonStyle(.plain)
