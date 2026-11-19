@@ -1,10 +1,10 @@
 import UIKit
 
 final class SGRSettingsPreviewStack: NSObject {
-    var _page: UIView?
+    var _page: UIView!
     var _top: Double = 0
-    var _parts: NSMutableArray?
-    var _heights: NSMutableArray?
+    var _parts: NSMutableArray!
+    var _heights: NSMutableArray!
 
 
     init(page: UIView, top: Double) {

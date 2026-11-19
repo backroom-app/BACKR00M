@@ -1,9 +1,11 @@
 import UIKit
 
 final class SGRMenuRow: UIControl {
-    var _glyph: UIImageView?
-    var _word: UILabel?
-    var _pill: UIView?
+    var _glyph: UIImageView!
+    var _word: UILabel!
+    var _pill: UIView!
+
+    required init?(coder: NSCoder) { fatalError() }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
