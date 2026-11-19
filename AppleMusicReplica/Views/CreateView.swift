@@ -58,7 +58,7 @@ private struct CreateSignInView: View {
                     HStack { IconBox(systemName: "apple.logo"); Text(signingIn ? "Sign in with Apple" : "Sign up with Apple") }
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()))
+                .buttonStyle(.universal)
                 emailButton
                 if let message = error ?? service.callbackError {
                     Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
@@ -229,37 +229,11 @@ private struct CodeSheet: View {
             Button(action: onChangeEmail) {
                 Text("Use a Different Email").frame(maxWidth: .infinity)
             }
-            .buttonStyle(SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()))
+            .buttonStyle(.universal)
             .disabled(busy)
         }
         .padding(24)
         .onAppear { focused = true }
-    }
-}
-
-/// Solid glass button: an opaque `fill` clipped to the shape with
-/// interactive glass on top. From PartyUI's GlassyPlatter (old branch of
-/// jailbreakdotparty/PartyUI, MIT, by lunginspector); a PrimitiveButtonStyle
-/// so the system press-dim never runs.
-private struct SolidGlassButtonStyle<S: Shape>: PrimitiveButtonStyle {
-    var fill: Color
-    var text: Color
-    var shape: S
-    var useFullWidth = true
-    var padding: CGFloat = 14 // 22pt body line + 28 = the 50pt pill
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.body.weight(.medium))
-            .foregroundStyle(text)
-            .frame(maxWidth: useFullWidth ? .infinity : nil)
-            .padding(padding)
-            .background(isEnabled ? fill : Color(.systemGray3))
-            .clipShape(shape)
-            .glassEffect(isEnabled ? .regular.interactive() : .regular, in: shape)
-            .contentShape(shape)
-            .onTapGesture(perform: configuration.trigger)
     }
 }
 

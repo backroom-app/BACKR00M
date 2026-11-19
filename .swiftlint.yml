@@ -48,6 +48,12 @@ custom_rules:
     regex: "\\.offset\\((x|y)?:?\\s*-?[0-9]"
     message: "Don't nudge by fixed points. Lay it out right (alignment, spacing, safe area)."
     severity: error
+  one_action_button:
+    name: "Hand-built action button"
+    regex: "buttonStyle\\(\\.(bordered|borderedProminent)\\)|SolidGlassButtonStyle\\(fill: \\.white"
+    excluded: "UniversalButton\\.swift"
+    message: "Use .buttonStyle(.universal) or .universalCompact so every action button looks the same."
+    severity: error
   one_glass_presentation_background:
     name: "Hand-built glass background"
     regex: "\\.presentationBackground\\s*\\{"
