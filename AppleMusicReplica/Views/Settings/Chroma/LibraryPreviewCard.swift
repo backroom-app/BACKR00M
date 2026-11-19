@@ -64,10 +64,7 @@ struct PreviewLibraryScreen: View {
 
     var body: some View {
         NavigationStack {
-            LibraryAlbumsView()
-                .navigationTitle("Albums")
-                .navigationBarTitleDisplayMode(.inline)
-                .usesToolbarBackgroundSetting()
+            LibraryView()
         }
         .tint(mod.accentColor)
     }
