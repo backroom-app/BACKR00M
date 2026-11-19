@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 final class ScreenPreviewCard: SGRSettingsPreview {
-    private let host: UIHostingController<AnyView>
+    let host: UIHostingController<AnyView>
 
     init(keys: [String], screen: AnyView) {
         host = UIHostingController(rootView: screen)
@@ -23,29 +23,32 @@ final class ScreenPreviewCard: SGRSettingsPreview {
     required init?(coder: NSCoder) { nil }
 }
 
-struct ScreenPreview<Screen: View>: UIViewRepresentable {
+struct ScreenPreview<Screen: View>: UIViewControllerRepresentable {
     let keys: [String]
     @ViewBuilder var screen: Screen
 
-    func makeUIView(context: Context) -> UIView {
-        let frame = UIView()
+    func makeUIViewController(context: Context) -> UIViewController {
+        let container = UIViewController()
+        let frame = container.view!
         frame.backgroundColor = .black
         frame.layer.cornerRadius = 20.0
         frame.layer.cornerCurve = .continuous
         frame.clipsToBounds = true
         let card = ScreenPreviewCard(keys: keys, screen: AnyView(screen))
+        container.addChild(card.host)
         card.translatesAutoresizingMaskIntoConstraints = false
         frame.addSubview(card)
+        card.host.didMove(toParent: container)
         NSLayoutConstraint.activate([
             card.leadingAnchor.constraint(equalTo: frame.leadingAnchor),
             card.trailingAnchor.constraint(equalTo: frame.trailingAnchor),
             card.topAnchor.constraint(equalTo: frame.topAnchor),
             card.bottomAnchor.constraint(equalTo: frame.bottomAnchor)
         ])
-        return frame
+        return container
     }
 
-    func updateUIView(_ uiView: UIView, context: Context) {}
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
 
 struct SettingPreview<Screen: View>: View {
