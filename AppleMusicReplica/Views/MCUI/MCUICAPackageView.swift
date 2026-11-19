@@ -312,17 +312,56 @@ extension MCUI {
     // 0x1ce0ec610
     fileprivate static func fn_1ce0ec610(_ state: AnimatedViewState) {
         let timer = Timer(timeInterval: 0.5, repeats: true) { [weak state] firedTimer in
-            unread_1ce0ec770(firedTimer, state)
+            fn_1ce0ec770(firedTimer, state)
         }
         timer.fire()
-        RunLoop.main.add(timer, forMode: unread_1ce0ec724())
+        RunLoop.main.add(timer, forMode: .common) // 0x1ce0ec724
         let oldTimer = state.animationTimer
         state.animationTimer = timer
         oldTimer?.invalidate()
     }
 
-    fileprivate static func unread_1ce0ec770(_ timer: Timer, _ state: AnimatedViewState?) { fatalError("UNREAD 0x1ce0ec770") }
-    fileprivate static func unread_1ce0ec724() -> RunLoop.Mode { fatalError("UNREAD 0x1ce0ec724") }
+    // 0x1ce0ec7e0
+    fileprivate static func fn_1ce0ec7e0(_ state: ViewState?) -> Bool {
+        guard let state else { return true }
+        fn_1ce0ec1fc(state)
+        return false
+    }
+
+    // 0x1ce0ec1fc
+    fileprivate static func fn_1ce0ec1fc(_ state: ViewState) {
+        guard let currentState = state.currentState else { return }
+        guard let index = ((state.package?.rootLayer?.states as? [Any]).flatMap { fn_1ce0eba0c($0) } ?? [])
+            .firstIndex(of: currentState) else { return }
+        let count = ((state.package?.rootLayer?.states as? [Any]).flatMap { fn_1ce0eba0c($0) } ?? []).count
+        let next = (index + 1) % count
+        let nextState = ((state.package?.rootLayer?.states as? [Any]).flatMap { fn_1ce0eba0c($0) } ?? [])[next]
+        fn_1ce0ebb24(state, nextState)
+    }
+
+    // 0x1ce0ebb24
+    fileprivate static func fn_1ce0ebb24(_ state: ViewState, _ newValue: CAState?) {
+        state.currentState = newValue
+    }
+
+    // 0x1ce0eba0c
+    fileprivate static func fn_1ce0eba0c(_ values: [Any]) -> [CAState]? {
+        var result: [CAState] = []
+        result.reserveCapacity(values.count)
+        for value in values {
+            guard let element = value as? CAState else { return nil }
+            result.append(element)
+        }
+        return result
+    }
+
+    // 0x1ce0ec770
+    fileprivate static func fn_1ce0ec770(_ timer: Timer, _ state: AnimatedViewState?) {
+        _ = MainActor.assumeIsolated({
+            // 0x1ce0ed43c
+            fn_1ce0ec7e0(state)
+        }, file: "MediaCoreUI/CAPackageView.swift", line: 175) // 0x1ce0eb2a8
+    }
 }
 #endif
 
