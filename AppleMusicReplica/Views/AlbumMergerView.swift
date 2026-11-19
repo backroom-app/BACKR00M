@@ -172,9 +172,7 @@ struct AlbumMergerView: View {
             Button("Merge") {
                 suggestedMerge = group
             }
-            .buttonStyle(.borderedProminent)
-            .tint(ModSettings.themeRed)
-            .controlSize(.small)
+            .buttonStyle(.universalCompact)
             // Refresh is still re-grouping after a merge — tapping again
             // in that window used to stack duplicate merges/records.
             .disabled(library.isScanning)
@@ -199,9 +197,7 @@ struct AlbumMergerView: View {
             Button("Unmerge") {
                 unmergingRecord = record
             }
-            .buttonStyle(.bordered)
-            .tint(ModSettings.themeRed)
-            .controlSize(.small)
+            .buttonStyle(.universalCompact)
         }
     }
 
