@@ -8,7 +8,7 @@ locks="${${TMPDIR:-/tmp}:A}/mcui-typecheck"
 mkdir -p "$locks"
 if [[ -z "${MCUI_TC_SLOT:-}" ]]; then
   while true; do
-    for i in 1 2 3 4; do
+    for i in 1 2; do
       MCUI_TC_SLOT=$i lockf -k -t 0 "$locks/slot$i" "${0:A}" "$@" 2>/dev/null
       rc=$?
       [[ $rc -ne 75 ]] && exit $rc
