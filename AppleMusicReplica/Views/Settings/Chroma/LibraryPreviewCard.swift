@@ -1,21 +1,21 @@
 import SwiftUI
 import UIKit
 
-final class LibraryPreviewCard: SGRSettingsPreview {
-    private let host = UIHostingController(rootView: NavigationStack { LibraryAlbumsView() })
+final class ScreenPreviewCard: SGRSettingsPreview {
+    private let host: UIHostingController<AnyView>
 
-    init() {
-        super.init(cardHeight: 220.0, screenHeight: 280.0, background: .black)!
+    init(keys: [String], screen: AnyView) {
+        host = UIHostingController(rootView: screen)
+        super.init(cardHeight: 402.0, screenHeight: 402.0, background: .black)!
         host.view.backgroundColor = .black
-        host.view.frame = CGRect(x: 0, y: 0, width: 402.0, height: 280.0)
+        host.view.frame = CGRect(x: 0, y: 0, width: 402.0, height: 402.0)
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         _screen.addSubview(host.view)
-        watchKeys([ModSettings.Key.libraryGridColumns] as NSArray, changed: { [weak self] (_: Any) in
+        watchKeys(keys as NSArray, changed: { [weak self] (_: Any) in
             guard let self else { return }
             self.ringSoon({ [weak self] in
                 guard let self else { return .null }
-                let s = self.scale()
-                return CGRect(x: 8.0 * s, y: 60.0 * s, width: self.bounds.width - 16.0 * s, height: self.bounds.height - 68.0 * s)
+                return self.bounds.insetBy(dx: 6.0, dy: 6.0)
             }, in: self)
         } as (Any) -> Void)
     }
@@ -23,14 +23,17 @@ final class LibraryPreviewCard: SGRSettingsPreview {
     required init?(coder: NSCoder) { nil }
 }
 
-struct LibraryPreviewCardView: UIViewRepresentable {
+struct ScreenPreview<Screen: View>: UIViewRepresentable {
+    let keys: [String]
+    @ViewBuilder var screen: Screen
+
     func makeUIView(context: Context) -> UIView {
         let frame = UIView()
         frame.backgroundColor = .black
         frame.layer.cornerRadius = 20.0
         frame.layer.cornerCurve = .continuous
         frame.clipsToBounds = true
-        let card = LibraryPreviewCard()
+        let card = ScreenPreviewCard(keys: keys, screen: AnyView(screen))
         card.translatesAutoresizingMaskIntoConstraints = false
         frame.addSubview(card)
         NSLayoutConstraint.activate([
@@ -43,4 +46,29 @@ struct LibraryPreviewCardView: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: UIView, context: Context) {}
+}
+
+struct SettingPreview<Screen: View>: View {
+    let keys: [String]
+    @ViewBuilder var screen: Screen
+
+    var body: some View {
+        ScreenPreview(keys: keys) { screen }
+            .aspectRatio(1, contentMode: .fit)
+            .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+    }
+}
+
+struct PreviewLibraryScreen: View {
+    @ObservedObject private var mod = ModSettings.shared
+
+    var body: some View {
+        NavigationStack {
+            LibraryAlbumsView()
+                .navigationTitle("Albums")
+                .navigationBarTitleDisplayMode(.inline)
+                .usesToolbarBackgroundSetting()
+        }
+        .tint(mod.accentColor)
+    }
 }
