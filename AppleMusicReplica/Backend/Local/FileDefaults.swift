@@ -7,6 +7,7 @@ import SwiftUI
 /// stay out of here on purpose: this file is readable in Files.
 final class FileDefaults: @unchecked Sendable {
     static let shared = FileDefaults()
+    static let didChangeNotification = Notification.Name("FileDefaultsDidChange")
 
     private let lock = NSLock()
     private var values: [String: Any] = [:]
@@ -68,6 +69,7 @@ final class FileDefaults: @unchecked Sendable {
     func set(_ value: Any?, forKey key: String) {
         lock.lock(); values[key] = value; lock.unlock()
         scheduleSave()
+        NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
     }
     func removeObject(forKey key: String) { set(nil, forKey: key) }
 
