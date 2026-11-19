@@ -94,7 +94,7 @@ extension MCUI {
                         .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))   // 0x1cdff384c
                         .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.leadingAccessories, __frame: LazyState(wrappedValue: nil)))   // 0x1cdff38f4
                 }
-                CenterView(viewModel: controller.viewModel.UNREAD_miniPlayerMetadata_at_0x58)   // 0x1cdff39bc
+                CenterView(viewModel: controller.viewModel.miniPlayerMetadata)   // 0x1cdff39bc
                     .padding(.leading, specs.centerViewLeadingPadding)             // 0x1cdff3a04
                     .padding(.trailing, specs.centerViewTrailingPadding)           // 0x1cdff3a90
                     .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))    // 0x1cdff3b38
@@ -108,7 +108,7 @@ extension MCUI {
             .padding(.trailing, specs.padding.trailing)                            // 0x1cdebed4c
             .frame(width: windowProperties.miniPlayerContainerSize.width,          // keypath 0x1ce1f9c98 (CGSize at +0x50/+0x58; name by field order, offset not re-verified)
                    height: windowProperties.miniPlayerContainerSize.height, alignment: .center)   // 0x1cdebee68..0x1cdebee9c
-            .modifier(ExpandsNowPlayingModifier<A>())                              // 0x1cdebeecc
+            .modifier(ExpandsNowPlayingModifier<A>(_tapExcludedGeometries: LazyState2<TapExcludedGeometries>(wrappedValue: TapExcludedGeometries())))   // 0x1cdebeecc
             .modifier(ApplyingWidthConstraints())                                  // 0x1cdebef30..0x1cdebefe0
             .accessibilityElement(children: .contain)                              // 0x1cdebf024
             .accessibilityLabel(String(localized: "Mini Player", bundle: .mediaCoreUI /* global 0x1e7926bc8 */, locale: .current,
