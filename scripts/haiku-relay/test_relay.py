@@ -22,6 +22,10 @@ def parse_sse(chunks):
 
 
 class TranslateRequestTests(unittest.TestCase):
+    def test_reasoning_effort_max(self):
+        out = relay.anthropic_to_openai({"model": "claude-haiku-5-5", "max_tokens": 10, "messages": [{"role": "user", "content": "x"}]})
+        self.assertEqual(out["reasoning_effort"], "max")
+
     def test_large_max_tokens_kept(self):
         out = relay.anthropic_to_openai({"model": "claude-haiku-5-5", "max_tokens": 32000, "messages": [{"role": "user", "content": "x"}]})
         self.assertEqual(out["max_tokens"], 32000)

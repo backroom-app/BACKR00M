@@ -12,6 +12,7 @@ ANTHROPIC_HOST = "api.anthropic.com"
 LITHOS_HOST = "api.lithosai.cloud"
 LITHOS_PATH = "/v1/chat/completions"
 LITHOS_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash"
+REASONING_EFFORT = os.environ.get("HAIKU_RELAY_EFFORT", "max")
 CREDS_FILE = os.path.expanduser("~/.dsh/agent/creds.env")
 HOP_BY_HOP = {
     "connection",
@@ -145,6 +146,7 @@ def anthropic_to_openai(body):
     out = {
         "model": LITHOS_MODEL,
         "messages": convert_messages(body.get("messages", []), body.get("system")),
+        "reasoning_effort": REASONING_EFFORT,
     }
     if "max_tokens" in body:
         out["max_tokens"] = max(body["max_tokens"], 4096)
