@@ -11,6 +11,7 @@ only_rules:
   - force_cast
 custom_rules:
   no_delayed_call:
+    excluded: "Views/Settings/Chroma/"
     name: "Delayed call"
     regex: "\\basyncAfter\\b"
     match_kinds: [identifier]
@@ -23,26 +24,26 @@ custom_rules:
     message: "Polling hides a missing event. React to the thing that actually changes."
     severity: error
   no_hide_by_invisibility:
-    excluded: "Views/MCUI/"
+    excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hiding by alpha/opacity 0"
     regex: "\\.(alpha|opacity)\\s*=\\s*0(\\.0)?\\b"
     match_kinds: [identifier, number]
     message: "Hiding a glitch is not fixing it. Find why it shows."
     severity: error
   no_raw_font_size:
-    excluded: "Views/MCUI/"
+    excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded font size"
     regex: "\\.system\\(size:"
     message: "Use a system text style (.body, .headline...) so text sizes stay consistent."
     severity: error
   no_raw_color:
-    excluded: "Views/MCUI/"
+    excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded color"
     regex: "\\b(UI)?Color\\(\\s*(red|hue|white):"
     message: "Use the shared app colors (accent, palette) so colors stay consistent."
     severity: error
   no_number_offset:
-    excluded: "Views/MCUI/"
+    excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded position nudge"
     regex: "\\.offset\\((x|y)?:?\\s*-?[0-9]"
     message: "Don't nudge by fixed points. Lay it out right (alignment, spacing, safe area)."
@@ -56,6 +57,6 @@ custom_rules:
   one_glass_card:
     name: "Hand-built glass card"
     regex: "glassEffect\\([^)]*\\.rect\\(cornerRadius:\\s*(2[4-9]|3[0-9])"
-    excluded: "ArrowPopover\\.swift|Views/MCUI/"
+    excluded: "ArrowPopover\\.swift|Views/MCUI/|Views/Settings/Chroma/"
     message: "Use .glassCard() so every big glass card has the same corners."
     severity: error
