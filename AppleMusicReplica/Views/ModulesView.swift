@@ -57,7 +57,7 @@ struct ModulesScreen: View {
                 } header: {
                     Text(role.title)
                 } footer: {
-                    Text(role.blurb + (added.count > 1 ? " Drag to rank: the top one is asked first." : ""))
+                    Text(role.blurb + (added.count > 1 ? " Touch and hold a module, then drag to rank it: the top one is asked first." : ""))
                 }
             }
 
@@ -69,16 +69,16 @@ struct ModulesScreen: View {
                     .onSubmit { addCustom() }
                     .moveDisabled(true)
                 Button("Add Module") { addCustom() }
+                    .buttonStyle(.universal)
                     .disabled(customURL.trimmingCharacters(in: .whitespaces).isEmpty || registry.isBusy)
                     .moveDisabled(true)
+                    .universalButtonRow()
             } header: {
                 Text("Add by URL")
             } footer: {
                 if let message { Text(message) }
             }
         }
-        // Drag handles stay visible: ranking is the point of this screen.
-        .environment(\.editMode, .constant(.active))
         .navigationTitle("Modules")
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
@@ -211,16 +211,9 @@ private struct ModuleSettingsView: View {
                     if let description = module.description, !description.isEmpty { Text(description) }
                     // The source as a plain footer link in the app accent.
                     if let web = webPage(for: module.sourceURL) {
-                        Link("View source on \(web.host ?? "the web")", destination: web)
+                        Text(.init("[View source on \(web.host ?? "the web")](\(web.absoluteString))"))
                             .tint(ModSettings.themeRed)
                     }
-                }
-            }
-
-            Section {
-                Button("Remove module", role: .destructive) {
-                    ModuleRegistry.shared.uninstall(moduleID: module.moduleID)
-                    dismiss()
                 }
             }
 
