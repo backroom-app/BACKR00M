@@ -237,8 +237,6 @@ private struct CodeSheet: View {
     }
 }
 
-/// Edges fade into the background along the display's own rounded corners
-/// (private `_displayCornerRadius`, so it matches every iPhone's screen).
 private struct ScreenVignette: View {
     private let radius = (UIScreen.main.value(forKey: "_displayCornerRadius") as? CGFloat) ?? 47
     // Inset == blur: ~100% black exactly at the edge, clear ~24pt in, no solid band.
