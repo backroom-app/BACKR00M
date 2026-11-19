@@ -6,7 +6,7 @@ extension MCUI {
         let namespaced: A
     }
 
-    // 0x1ce141264
+    // 0x1ce248d78
     enum MarqueeAnimationDirection {
         case left
         case right
@@ -26,8 +26,8 @@ extension EnvironmentValues {
     }
 }
 
-// 0x1cdead5d8
 extension View {
+    // 0x1cdead5d8
     var mcui: MCUI.MCUINamespace<Self> { MCUI.MCUINamespace(namespaced: self) }
 }
 
@@ -64,7 +64,7 @@ extension MCUI.Marquee: View where Content: View {
 }
 
 // 0x1cdf5563c
-extension MCUI.MetadataInteractionModifier: ViewModifier where A: NowPlayingController {
+extension MCUI.MetadataInteractionModifier: ViewModifier where A: MCUI.NowPlayingController {
     func body(content: Content) -> some View {
         switch transform {
         case .none:
