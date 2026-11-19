@@ -8,6 +8,36 @@ extension MCUI.NPVM {
         var _metadataArtwork: MCUI.NowPlayingLookupID?
         var videoOffTreatment: NowPlayingMPCVideoOutputArtworkTreatment.VideoOffArtworkTreatment?
         var placements: Set<MCUI.ArtworkPlacement>
+
+        // 0x1ce23cfb4
+        enum VideoSource: Equatable {
+            case media(MCUI.NowPlayingVideoMediaItem)
+
+            static func == (lhs: VideoSource, rhs: VideoSource) -> Bool {
+                switch (lhs, rhs) {
+                case let (.media(a), .media(b)):
+                    return a.mediaID == b.mediaID && a.isExternalPlaybackActive == b.isExternalPlaybackActive
+                }
+            }
+        }
+
+        // 0x1ce23cf98
+        struct VideoOffArtworkTreatment: Equatable {
+            var value: any NowPlayingArtworkTreatment
+
+            static func == (lhs: VideoOffArtworkTreatment, rhs: VideoOffArtworkTreatment) -> Bool {
+                fn_1cded7514(lhs.value, rhs.value)
+            }
+        }
+    }
+
+    // 0x1cded7514
+    static func fn_1cded7514(_ lhs: any NowPlayingArtworkTreatment, _ rhs: any NowPlayingArtworkTreatment) -> Bool {
+        func open<T: NowPlayingArtworkTreatment>(_ a: T) -> Bool {
+            guard let b = rhs as? T else { return false }
+            return a == b
+        }
+        return open(lhs)
     }
 }
 #endif
