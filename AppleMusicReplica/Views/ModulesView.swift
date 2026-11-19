@@ -140,9 +140,7 @@ struct ModulesScreen: View {
             } else {
                 Button("Get") { install(entry.url) }
                     .font(.subheadline.weight(.semibold))
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
-                    .tint(.white)
+                    .buttonStyle(.universalCompact)
                     .disabled(installingURL != nil || registry.isBusy)
             }
         }
