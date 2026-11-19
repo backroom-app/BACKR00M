@@ -342,7 +342,7 @@ extension MCUI {
             let marqueeFlag = viewModel.canMarquee && (lifecycle.transitionPhase == .collapsed || lifecycle.transitionPhase == .expanding)
             VStack(alignment: .leading, spacing: specs.titleSubtitleSpacing) {      // 0x1cdee81c4 (w2 = 0: spacing not nil; d = specs+0)
                 // closure 0x1cdf76e80
-                if let route = routeObserver.wrappedValue.route, !route.isDeviceRoute {          // 0x1ce1f0ab0, 0x1ce1f0ad8, 0x1cdf76f14
+                if let route = routeObserver.route, !route.isDeviceRoute {          // 0x1ce1f0ab0, 0x1ce1f0ad8, 0x1cdf76f14
                     Text(route.routeName)                                           // -[MPAVRoute routeName] 0x1cdf76f3c (bridged to String) ; Text.init 0x1cdf76f7c
                         .font(specs.eyebrow.font)                                   // 0x1cdf76fa8; specs+0x08
                         .foregroundStyle(specs.eyebrow.style)                       // 0x1cdf77010; specs+0x10
@@ -353,7 +353,7 @@ extension MCUI {
                                             canMarquee: marqueeFlag,                // w25 & 1, 0x1cdf7711c
                                             interaction: NPVM.MetadataInteraction(value: .none),   // strb 2, 0x1cdf77128
                                             controller: controller)                 // 0x1cdf77134 (0x1cdebdf88)
-                if (routeObserver.wrappedValue.route == nil || routeObserver.wrappedValue.route!.isDeviceRoute),   // 0x1cdf771a8
+                if (routeObserver.route == nil || routeObserver.route!.isDeviceRoute),   // 0x1cdf771a8
                    let subtitle = viewModel.subtitle {                              // viewModel+0x28, tag +0x38 (<= 0xfd = non-nil, 0x1cdf771d8)
                     MiniPlayerMetadataViewSubtitle(subtitle: subtitle,              // 0x1cdf771fc
                                                    canMarquee: marqueeFlag,         // 0x1cdf77210 (flag << 8)
