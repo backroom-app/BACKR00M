@@ -27,52 +27,5 @@ extension MCUI.NowPlayingViewController {
         preconditionFailure("UNREAD 0x1cdee78d8")
     }
 
-    // 0x1ce18b308
-    func unread_1ce18b308(_ backdrop: BackdropView) {
-        if let hostView = unread_1e790e9d0(backdrop) {                      // 0x1ce18b320..0x1ce18b32c
-            hostView.alpha = 1                                              // 0x1ce18b330..0x1ce18b334
-            unread_1ce18b338(hostView)                                      // 0x1ce18b338..0x1ce18b38c
-        }
-        unread_1e790e9c8(backdrop).alpha = 1                                // 0x1ce18b390..0x1ce18b3a0
-        unread_1e790e9b0(backdrop).alpha = 1                                // 0x1ce18b3a4..0x1ce18b3b4
-        unread_1e790ea60(unread_1e790e9d8(backdrop), true)                  // 0x1ce18b3b8..0x1ce18b3d0
-        backdrop.videoOverlayView.fn_1cdeeded0(false)                       // 0x1ce18b3d4..0x1ce18b3e0
-        unread_1cdeedb34(backdrop.traitCollection.accessibilityContrast)    // 0x1ce18b3e4..0x1ce18b408
-    }
-
-    // UNREAD 0x1e790e9d0
-    func unread_1e790e9d0(_ backdrop: BackdropView) -> UIView? {
-        preconditionFailure("UNREAD 0x1e790e9d0")
-    }
-
-    // UNREAD 0x1ce18b338
-    func unread_1ce18b338(_ hostView: UIView) {
-        preconditionFailure("UNREAD 0x1ce18b338")
-    }
-
-    // UNREAD 0x1e790e9c8
-    func unread_1e790e9c8(_ backdrop: BackdropView) -> UIView {
-        preconditionFailure("UNREAD 0x1e790e9c8")
-    }
-
-    // UNREAD 0x1e790e9b0
-    func unread_1e790e9b0(_ backdrop: BackdropView) -> UIView {
-        preconditionFailure("UNREAD 0x1e790e9b0")
-    }
-
-    // UNREAD 0x1e790e9d8
-    func unread_1e790e9d8(_ backdrop: BackdropView) -> AnyObject {
-        preconditionFailure("UNREAD 0x1e790e9d8")
-    }
-
-    // UNREAD 0x1e790ea60
-    func unread_1e790ea60(_ object: AnyObject, _ value: Bool) {
-        preconditionFailure("UNREAD 0x1e790ea60")
-    }
-
-    // UNREAD 0x1cdeedb34
-    func unread_1cdeedb34(_ contrast: UIAccessibilityContrast) {
-        preconditionFailure("UNREAD 0x1cdeedb34")
-    }
 }
 #endif

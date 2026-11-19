@@ -44,7 +44,7 @@ extension MCUI.NowPlayingViewController {
 
     // 0x1ce1b9694
     func collapseToMiniBar(animated: Bool) {
-        unread_1ce18b42c(backdropView!)                                 // 0x1ce1b9744
+        backdropView!.fn_1ce18b42c()                                    // 0x1ce1b9744
         unread_1ce1b57ec(collapsedVC!)                                  // 0x1ce1b9764
         unread_1cdeec340(true)                                          // 0x1ce1b9788
         let presentation = nowPlayingController.viewModel.presentation  // 0x1ce1b9790
