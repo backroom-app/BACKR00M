@@ -385,7 +385,7 @@ struct RadioView: View {
                     .foregroundStyle(.white)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(ModSettings.storedAccent()) // pure accent, no opacity (owner)
+                    .foregroundStyle(ModSettings.accent) // pure accent, no opacity (owner)
             }
             .padding(.horizontal, 12)
             // Same height and fill as the List/Grid switcher beside it (measured: 32pt, 28,28,31).

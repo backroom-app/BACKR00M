@@ -196,11 +196,11 @@ struct RoadmapView: View {
             VStack(spacing: 0) {
                 Image(systemName: done ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20))
-                    .foregroundStyle(ModSettings.themeRed)
+                    .foregroundStyle(ModSettings.accent)
                     .padding(.top, 2)
                 if !isLast {
                     Rectangle()
-                        .fill(ModSettings.themeRed.opacity(0.4))
+                        .fill(ModSettings.accent.opacity(0.4))
                         .frame(maxHeight: .infinity)
                         .frame(width: 2)
                         .padding(.vertical, 4)

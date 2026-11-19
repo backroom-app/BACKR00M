@@ -3,7 +3,7 @@ import SwiftUI
 enum Palette {
     static let accent = Color(hex: 0xFF0040)
     /// The user's accent (Settings > Accent Color; red by default).
-    static var pillIcon: Color { ModSettings.storedAccent() }
+    static var pillIcon: Color { ModSettings.accent }
     static let controlBackground = Color(hex: 0x1C1C1E)
     static let secondaryText = Color(hex: 0x8D8D94)
     /// Track numbers in the album song list (#808080 per trace eyedropper).

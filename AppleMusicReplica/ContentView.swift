@@ -194,10 +194,10 @@ struct ContentView: View {
         // every previously-painted site explicitly neutralized (white
         // settings x, green switches, white Track Info buttons, monochrome
         // menus via plainMenuTint, explicit system-red destructives). Same
-        // single source as every other red/blue switch: ModSettings.themeRed.
+        // single source as every other red/blue switch: ModSettings.accent.
         // If anything OUTSIDE the tab bar changes color with that switch, the
         // screen is missing a neutralizer — report it.
-        .tint(ModSettings.themeRed)
+        .tint(ModSettings.accent)
         // Album page the `-AMR-autoalbum` probe opens (nil in every normal run).
         .fullScreenCover(item: $autoAlbum) { album in
             NavigationStack { LocalAlbumView(album: album) }

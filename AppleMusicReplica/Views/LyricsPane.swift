@@ -608,7 +608,7 @@ private struct MeaningPopover: View {
                         .font(.system(size: 15, weight: .semibold))
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(ModSettings.storedAccent())
+                .foregroundStyle(ModSettings.accent)
             }
         }
         .arrowPopoverStyle(width: 300)

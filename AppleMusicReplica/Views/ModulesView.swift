@@ -115,7 +115,7 @@ struct ModulesScreen: View {
                     registry.rolesChanged()
                 }))
                 .labelsHidden()
-                .tint(.green)
+                .tint(ModSettings.accent)
         }
     }
 
@@ -211,7 +211,7 @@ private struct ModuleSettingsView: View {
                     if let description = module.description, !description.isEmpty { Text(description) }
                     if let web = webPage(for: module.sourceURL) {
                         Text(.init("[View source on \(web.host ?? "the web")](\(web.absoluteString))"))
-                            .tint(ModSettings.themeRed)
+                            .tint(ModSettings.accent)
                     }
                 }
             }
