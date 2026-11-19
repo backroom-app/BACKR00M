@@ -117,10 +117,40 @@ extension MCUI {
 // bodytype: bodytype.py failed with IndexError on a generic substitution (associated witness 0x1ce2349cf).
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 extension MCUI {
-    struct ExpandsNowPlayingModifier<A: NowPlayingController> {
+    struct ExpandsNowPlayingModifier<A: NowPlayingController>: ViewModifier {
         var _tapExcludedGeometries: LazyState2<TapExcludedGeometries>           // field 0; exact SwiftUIPrivate symbol
         @RootController<A> var controller                                     // field 1, init 0x1cdedced8
         @EnvironmentObject var viewController: NowPlayingViewControllerProxy<A> // field 2, init 0x1cdedcf24
+
+        // 0x1cdec6414
+        func body(content: Content) -> some View {
+            let tapExcludedGeometries = _tapExcludedGeometries.wrappedValue       // 0x1cdec6b58
+            return content
+                .environment(tapExcludedGeometries)                              // 0x1cdec6b80
+                .contentShape(Rectangle())                                       // 0x1cdec6bb8
+                .onTapGesture(count: 1, coordinateSpace: .local) { point in       // 0x1cdec6cc4
+                    let excluded = (tapExcludedGeometries.leadingAccessories ?? .zero).contains(point)   // 0x1ce185444
+                        || (tapExcludedGeometries.trailingAccessories ?? .zero).contains(point)          // 0x1ce185494
+                    MCUI.nowPlayingLogger.log("Mini player received tap at \(String(describing: point), privacy: .public). Will expand = \(!excluded, privacy: .public) based on excluded tap areas: \(String(describing: tapExcludedGeometries), privacy: .public).")   // 0x1ce185664
+                    if !excluded {                                           // 0x1ce1856c0
+                        controller.transition(to: .fullScreen, animated: true)   // 0x1ce18573c
+                    }
+                }
+                .coordinateSpace(name: tapExcludedGeometries)                    // 0x1cdec6d94
+                .onAppear {                                                      // 0x1cdec6ec4
+                    _tapExcludedGeometries.wrappedValue = tapExcludedGeometries    // 0x1ce185840
+                }
+                .onDisappear {                                                   // 0x1cdec6fb0
+                    // UNREAD 0x1ce18586c
+                }
+                .simultaneousGesture(                                            // 0x1cdec7198
+                    DragGesture(minimumDistance: 50, coordinateSpace: .local)    // 0x1cdec7014
+                        .onEnded { value in                                      // 0x1cdec70e8
+                            guard value.translation.height < 0 else { return }    // 0x1ce18595c
+                            controller.transition(to: .fullScreen, animated: true)   // 0x1ce1859ac
+                        },
+                    including: .all)                                             // 0x1cdec7110
+        }
     }
 }
 #endif
