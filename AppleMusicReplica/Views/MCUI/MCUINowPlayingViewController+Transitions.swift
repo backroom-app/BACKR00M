@@ -47,7 +47,26 @@ extension MCUI.NowPlayingViewController {
             addSubview(videoOverlayView)                                         // 0x1cdeeae98
             addSubview(debugOverlay)                                             // 0x1cdeeaea8
             addSubview(gradientView)                                             // 0x1cdeeaeb8
-            // UNREAD 0x1cdeeaef4
+            viewModel.backdrop.$image                                            // 0x1cdeeaf08
+                .receive(on: DispatchQueue.main, options: nil)                   // 0x1cdeeb004
+                .sink { [weak self] image in self?.fn_1cdeebfac(image) }         // 0x1cdeeb0e8
+                .store(in: &subscriptions)                                       // 0x1cdeeb134
+            Publishers.CombineLatest(viewModel.presentation.playerStyleSubject, viewModel.artwork.displayedTreatmentSubject)  // 0x1cdeeb21c
+                .receive(on: DispatchQueue.main, options: nil)                   // 0x1cdeeb2c0
+                .sink { [weak self] value in self?.fn_1ce18b114(value.0, value.1) }  // 0x1cdeeb3c4
+                .store(in: &subscriptions)                                       // 0x1cdeeb408
+            viewModel.debug.$showRedBackdrop                                     // 0x1cdeeb460
+                .receive(on: DispatchQueue.main, options: nil)                   // 0x1cdeeb500
+                .sink { [weak self] flag in self?.fn_1cdeedbec(flag) }           // 0x1cdeeb5e0
+                .store(in: &subscriptions)                                       // 0x1cdeeb62c
+            viewModel.backdrop.$isPaused                                         // 0x1cdeeb668
+                .receive(on: DispatchQueue.main, options: nil)                   // 0x1cdeeb6d0
+                .sink { [weak self] flag in self?.fn_1cded25d4(flag) }           // 0x1cdeeb788
+                .store(in: &subscriptions)                                       // 0x1cdeeb7cc
+            let legibilityPipeline = viewModel.backdrop.$isLegibilityOverlayShown  // 0x1cdeeb808
+                .receive(on: DispatchQueue.main, options: nil)                   // 0x1cdeeb868
+                .scan((false as Bool?, nil as Bool?)) { BackdropView.fn_1cded27f8($0, $1) }  // 0x1cdeeb900
+                .compactMap { BackdropView.fn_1cded2820($0) }                    // 0x1cdeeb988
             // UNREAD 0x1cdeeb9c8
             // UNREAD 0x1cdeebb84
             // UNREAD 0x1cdeedb34
@@ -64,6 +83,41 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce18d6c8
         required init?(coder: NSCoder) {
             fatalError("init(coder:) has not been implemented", file: "MediaCoreUI/NowPlayingBackdropView.swift", line: 223)
+        }
+
+        // 0x1ce18b114
+        func fn_1ce18b114(_ flag: Bool, _ value: Any) {
+            let isTreatment = value is MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment   // 0x1cdfcca24
+            videoOverlayView.isUnderneathVideo = isTreatment                                  // 0x1ce18b1f8
+            videoOverlayView.fn_1cdeeded0(true)                                               // 0x1ce18b204
+            videoOverlayView.isFullscreen = flag                                              // 0x1ce18b210
+            videoOverlayView.fn_1cdeeded0(false)                                              // 0x1ce18b234
+            var overrides = highContrastBackground.traitOverrides                             // 0x1ce18b2b4
+            if isTreatment && flag {                                                          // 0x1ce18b260
+                overrides.userInterfaceStyle = .dark                                          // 0x1ce18b290
+            } else {
+                overrides.remove(UITraitUserInterfaceStyle.self)                              // 0x1ce18b2d0
+            }
+            highContrastBackground.traitOverrides = overrides                                 // 0x1ce18b2dc
+        }
+
+        // 0x1cded25d4
+        func fn_1cded25d4(_ flag: Bool) {
+            guard let host = materialBackgroundView else { return }                           // 0x1cded2630
+            host.isPaused = flag                                                              // 0x1cded2640
+            guard let contentView = host.contentView else { return }                          // 0x1cded2650
+            contentView.isPaused = flag                                                       // 0x1cded2660
+            contentView.enableSetNeedsDisplay = host.isPaused                                 // 0x1cded2664
+        }
+
+        // 0x1cded27f8
+        static func fn_1cded27f8(_ acc: (Bool?, Bool?), _ value: Bool) -> (Bool?, Bool?) {
+            return (acc.1, value)                                                             // 0x1cded2800
+        }
+
+        // 0x1cded2820
+        static func fn_1cded2820(_ value: (Bool?, Bool?)) -> (Bool?, Bool?)? {
+            return value                                                                      // 0x1cded2820
         }
 
         // 0x1cdeebfac
