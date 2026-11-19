@@ -9,6 +9,26 @@ extension MCUI.NPVM {
         var videoOffTreatment: NowPlayingMPCVideoOutputArtworkTreatment.VideoOffArtworkTreatment?
         var placements: Set<MCUI.ArtworkPlacement>
 
+        // 0x1cdfcc9bc
+        func placements(for deviceMetrics: DeviceMetrics) -> Set<MCUI.ArtworkPlacement> {
+            placements
+        }
+
+        // 0x1cdfcc9cc
+        var primaryArtwork: MCUI.NowPlayingLookupID? {
+            _primaryArtwork
+        }
+
+        // 0x1cdfcc9e8
+        var miniPlayerArtwork: MCUI.NowPlayingLookupID? {
+            _miniPlayerArtwork
+        }
+
+        // 0x1cdfcca04
+        var metadataArtwork: MCUI.NowPlayingLookupID? {
+            _metadataArtwork
+        }
+
         // 0x1ce23cfb4
         enum VideoSource: Equatable {
             case media(MCUI.NowPlayingVideoMediaItem)
