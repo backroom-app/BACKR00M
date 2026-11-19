@@ -278,6 +278,7 @@ extension MCUI {
     // 0x1ce245bc4
     fileprivate class AnimatedViewState: ViewState {
         var animationTimer: Timer?
+        var currentStateIndex: Int = 0 // 0x1ce0ebd18
     }
 
     // AnimatedCAPackageView: struct 0x1ce245d84, internal.

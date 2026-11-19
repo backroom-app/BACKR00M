@@ -172,13 +172,8 @@ extension MCUI.NowPlayingViewController {
         // 0x1cdeed2bc
         func fn_1cdeed2bc(_ alphaB: CGFloat, _ alphaA: CGFloat) {
             let layer = gradientView.layer as! CAGradientLayer                      // 0x1cdeec7d4
-            // UNREAD 0x1cdeed340
-            unread_1cdeed340(layer, alphaB, alphaA)
-        }
-
-        // UNREAD 0x1cdeed340
-        func unread_1cdeed340(_ layer: CAGradientLayer, _ alphaB: CGFloat, _ alphaA: CGFloat) {
-            fatalError("UNREAD 0x1cdeed340")
+            // 0x1cdeed340
+            layer.colors = [UIColor.black.withAlphaComponent(alphaB).cgColor, UIColor.black.withAlphaComponent(alphaA).cgColor]
         }
 
         // 0x1cdeebfac
