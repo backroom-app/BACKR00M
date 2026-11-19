@@ -7,11 +7,11 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b6078
         guard let window else { return }
         // 0x1ce1b6080
-        let host = unread_1ce1b5df8()
+        let host = geometryTrackingView
         // 0x1ce1b6088
         if let hostWindow = host.window, hostWindow === window { return }
         // 0x1ce1b60ac
-        let overlay = unreadField0xb90
+        let overlay = geometryTrackingView
         // 0x1ce1b60c0
         overlay.removeFromSuperview()
         // 0x1ce1b60c8
