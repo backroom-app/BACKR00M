@@ -21,6 +21,7 @@ struct BackendSettingsView: View {
     @State private var password = ""
     @State private var message: String?
     @State private var busy = false
+    @State private var spotifyBusy = false
 
     @ObservedObject private var library = MediaLibrary.shared
     @State private var missingTracks: [MediaItem] = []
@@ -187,7 +188,9 @@ struct BackendSettingsView: View {
                 Button(busy ? "Connecting…" : "Connect") {
                     connect()
                 }
+                .buttonStyle(.universal)
                 .disabled(!settings.isConfigured || busy)
+                .universalButtonRow()
                 if !settings.isConfigured {
                     Text("Fill in API key & Secret")
                         .font(.footnote)
@@ -197,7 +200,7 @@ struct BackendSettingsView: View {
         } header: {
             Text("Last.fm")
         } footer: {
-            Text("Create a key/secret: [last.fm/api/account](https://www.last.fm/api/account)")
+            Text("Logs every song you play to your Last.fm profile (scrobbling). Create an API key and secret at [last.fm/api/account](https://www.last.fm/api/account)")
                 .tint(ModSettings.themeRed)
         }
     }
@@ -514,25 +517,29 @@ struct BackendSettingsView: View {
             SecureField("Client Secret", text: $spotify.clientSecret)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-            Toggle("Use Spotify search result ranking", isOn: $spotify.isEnabled)
-                    .tint(.green)
-                .disabled(!spotify.hasCredentials)
-
-            if spotify.isConfigured {
-                if let error = spotifyClient.lastError {
+            if spotify.isConfigured, spotifyClient.lastError == nil {
+                Label("Connected", systemImage: "checkmark.circle")
+                    .foregroundStyle(.green)
+                Button("Disconnect", role: .destructive) {
+                    spotify.isEnabled = false
+                }
+            } else {
+                if let error = spotifyClient.lastError, spotify.isEnabled || spotifyBusy {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .font(.footnote)
                         .foregroundStyle(.orange)
-                } else {
-                    Label("Connected", systemImage: "checkmark.circle")
-                        .font(.footnote)
-                        .foregroundStyle(.green)
                 }
+                Button(spotifyBusy ? "Connecting…" : "Connect") {
+                    connectSpotify()
+                }
+                .buttonStyle(.universal)
+                .disabled(spotifyBusy)
+                .universalButtonRow()
             }
         } header: {
-            Text("Spotify — result ordering")
+            Text("Spotify")
         } footer: {
-            Text("Create a client id/secret: [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)")
+            Text("Orders your search results the way Spotify ranks them, so the song you meant shows up first. Nothing plays from Spotify. Create a client ID and secret at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)")
                 .tint(ModSettings.themeRed)
         }
     }
@@ -592,6 +599,14 @@ extension BackendSettingsView {
             let count = library.albums.count
             let trackCount = library.albums.reduce(0) { $0 + $1.tracks.count }
             databaseMessage = "Database regenerated — \(count) album\(count == 1 ? "" : "s"), \(trackCount) track(s) rescanned."
+        }
+    }
+
+    private func connectSpotify() {
+        spotifyBusy = true
+        Task {
+            spotify.isEnabled = await spotifyClient.connect()
+            spotifyBusy = false
         }
     }
 
