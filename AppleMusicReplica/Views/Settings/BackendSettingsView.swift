@@ -39,6 +39,24 @@ struct BackendSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection }
+                    settingsPage("Customization", icon: "paintpalette.fill") { modSettingsSection }
+                    NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") }
+                }
+                Section {
+                    settingsPage("Files", icon: "folder.fill") { filesSection }
+                    settingsPage("Metadata", icon: "tag.fill") { metadataSection }
+                    NavigationLink { ArchiveView() } label: { settingsTile("Deleted Songs", icon: "trash.fill", detail: archivedFiles.isEmpty ? "" : "\(archivedFiles.count)") }
+                    settingsPage("Fix Songs", icon: "wrench.and.screwdriver.fill") { fixSongsSection }
+                }
+                Section {
+                    NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") }
+                    NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") }
+                    if let url = URL(string: "mailto:developer@example.com?subject=Feedback") {
+                        Link(destination: url) { settingsTile("Suggest a feature/change", icon: "envelope.fill") }
+                    }
+                }
                 // TEMP DEBUG (owner): one-tap staging of the problem-era
                 // list → Library + offline. Delete with the state above +
                 // the extension at the bottom of this file when done.
@@ -55,56 +73,6 @@ struct BackendSettingsView: View {
                 } header: {
                     Text("TEMP DEBUG — delete me")
                 }
-                Section {
-                    // Last.fm: ONE section, not two. Credentials and the
-                    // account sign-in used to be separate sections, with
-                    // Spotify / Mod / artwork wedged between them, so the
-                    // whole Last.fm flow was scattered across the screen.
-                    TextField("API key", text: $settings.apiKey)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    SecureField("Secret", text: $settings.apiSecret)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-
-                    if let username = scrobbles.username {
-                        LabeledContent("Connected as", value: username)
-                        Button("Sign out", role: .destructive) {
-                            Task {
-                                await LastFMClient().signOut()
-                                message = "Signed out."
-                            }
-                        }
-                    } else {
-                        TextField("last.fm username", text: $username)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                        SecureField("last.fm password", text: $password)
-                        Button(busy ? "Connecting…" : "Connect") {
-                            connect()
-                        }
-                        .disabled(!settings.isConfigured || busy)
-                        if !settings.isConfigured {
-                            Text("Fill in API key & Secret")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                } header: {
-                    Text("Last.fm")
-                } footer: {
-                    Text("Create a key/secret: [last.fm/api/account](https://www.last.fm/api/account)")
-                        .tint(ModSettings.themeRed)
-                }
-
-                spotifySection
-
-                modSettingsSection
-
-                libraryManagementSection
-
-                moreSection
-
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -190,6 +158,51 @@ struct BackendSettingsView: View {
 
     // MARK: - Mod Settings
 
+    private var lastFMSection: some View {
+        Section {
+            // Last.fm: ONE section, not two. Credentials and the
+            // account sign-in used to be separate sections, with
+            // Spotify / Mod / artwork wedged between them, so the
+            // whole Last.fm flow was scattered across the screen.
+            TextField("API key", text: $settings.apiKey)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            SecureField("Secret", text: $settings.apiSecret)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+
+            if let username = scrobbles.username {
+                LabeledContent("Connected as", value: username)
+                Button("Sign out", role: .destructive) {
+                    Task {
+                        await LastFMClient().signOut()
+                        message = "Signed out."
+                    }
+                }
+            } else {
+                TextField("last.fm username", text: $username)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                SecureField("last.fm password", text: $password)
+                Button(busy ? "Connecting…" : "Connect") {
+                    connect()
+                }
+                .disabled(!settings.isConfigured || busy)
+                if !settings.isConfigured {
+                    Text("Fill in API key & Secret")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("Last.fm")
+        } footer: {
+            Text("Create a key/secret: [last.fm/api/account](https://www.last.fm/api/account)")
+                .tint(ModSettings.themeRed)
+        }
+    }
+
+
     /// The feature switches the owner asked for, in one place:
     /// lock-screen lyrics, artist logos, animated-cover pin — plus the
     /// stem-cache management.
@@ -271,9 +284,7 @@ struct BackendSettingsView: View {
         }
     }
 
-    /// Library Management: imports, files, merges, covers, trims, archive
-    /// and missing songs — everything that touches what's in the library.
-    private var libraryManagementSection: some View {
+    private var filesSection: some View {
         Section {
             Button {
                 showFileImporter = true
@@ -289,11 +300,6 @@ struct BackendSettingsView: View {
             }
             .buttonStyle(.plain)
             NavigationLink {
-                ModulesScreen()
-            } label: {
-                settingsLabel("Modules", icon: "puzzlepiece.extension")
-            }
-            NavigationLink {
                 DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
                     .navigationTitle("Music files")
                     .navigationBarTitleDisplayMode(.inline)
@@ -303,6 +309,44 @@ struct BackendSettingsView: View {
                     settingsLabel("Manage Music files", icon: "folder")
                     Spacer()
                     Text("\(songCount) song\(songCount == 1 ? "" : "s")")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Auto Download Library", isOn: $mod.autoDownloadLibrary)
+                    .tint(.green)
+                settingDescription("Downloads every streamed song in your library and playlists to this device, and keeps downloading new ones as they appear. Uses cellular data when Wi-Fi isn't available.")
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Picker("Songs to preload", selection: $mod.preloadWindow) {
+                    Text("Off").tag(0)
+                    Text("1").tag(1)
+                    Text("3").tag(3)
+                    Text("5").tag(5)
+                    Text("10").tag(10)
+                }
+                .pickerStyle(.segmented)
+                settingDescription("How many streamed songs before and after the current one are downloaded ahead of time, so skipping and reopening the app start instantly. They are kept for the session and cleaned up next launch.")
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
+                    .tint(.green)
+                settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload.")
+            }
+        } footer: {
+            Text("Import single songs, folders, or leaked .zip archives. Each file's parsed tags live in Library Database.json, inside this app's Files folder.")
+        }
+    }
+
+    private var metadataSection: some View {
+        Section {
+            NavigationLink {
+                ArtworkManagerView()
+            } label: {
+                HStack {
+                    settingsLabel("Album artwork", icon: "photo.on.rectangle.angled")
+                    Spacer()
+                    Text(artworkAlbums.isEmpty ? "" : "\(artworkAlbums.count)")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -320,34 +364,11 @@ struct BackendSettingsView: View {
                     }
                 }
             }
-            NavigationLink {
-                ArtworkManagerView()
-            } label: {
-                HStack {
-                    settingsLabel("Album artwork", icon: "photo.on.rectangle.angled")
-                    Spacer()
-                    Text(artworkAlbums.isEmpty ? "" : "\(artworkAlbums.count)")
-                        .foregroundStyle(.secondary)
-                }
-            }
-            // No icon here on purpose — this row never had one.
-            NavigationLink {
-                TrimManagerView()
-            } label: {
-                HStack {
-                    settingsLabel("Trim silence", icon: "scissors")
-                }
-            }
-            NavigationLink {
-                ArchiveView()
-            } label: {
-                HStack {
-                    settingsLabel("Archived Songs", icon: "archivebox")
-                    Spacer()
-                    Text(archivedFiles.isEmpty ? "Empty" : "\(archivedFiles.count)")
-                        .foregroundStyle(.secondary)
-                }
-            }
+        }
+    }
+
+    private var fixSongsSection: some View {
+        Section {
             Button {
                 confirmRegenerate = true
             } label: {
@@ -389,31 +410,39 @@ struct BackendSettingsView: View {
                     }
                 }
             }
-            VStack(alignment: .leading, spacing: 3) {
-                Toggle("Auto Download Library", isOn: $mod.autoDownloadLibrary)
-                    .tint(.green)
-                settingDescription("Downloads every streamed song in your library and playlists to this device, and keeps downloading new ones as they appear. Uses cellular data when Wi-Fi isn't available.")
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Picker("Songs to preload", selection: $mod.preloadWindow) {
-                    Text("Off").tag(0)
-                    Text("1").tag(1)
-                    Text("3").tag(3)
-                    Text("5").tag(5)
-                    Text("10").tag(10)
+            NavigationLink {
+                TrimManagerView()
+            } label: {
+                HStack {
+                    settingsLabel("Trim silence", icon: "scissors")
                 }
-                .pickerStyle(.segmented)
-                settingDescription("How many streamed songs before and after the current one are downloaded ahead of time, so skipping and reopening the app start instantly. They are kept for the session and cleaned up next launch.")
             }
-            VStack(alignment: .leading, spacing: 3) {
-                Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
-                    .tint(.green)
-                settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload.")
+        }
+    }
+
+    private func settingsPage<Content: View>(_ title: String, icon: String, @ViewBuilder content: @escaping () -> Content) -> some View {
+        NavigationLink {
+            Form { content() }
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .usesToolbarBackgroundSetting()
+        } label: {
+            settingsTile(title, icon: icon)
+        }
+    }
+
+    private func settingsTile(_ title: String, icon: String, detail: String = "") -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 29, height: 29)
+                .background(ModSettings.themeRed, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            Text(title).foregroundStyle(.white)
+            Spacer()
+            if !detail.isEmpty {
+                Text(detail).foregroundStyle(.secondary)
             }
-        } header: {
-            Text("Library Management")
-        } footer: {
-            Text("Import single songs, folders, or leaked .zip archives · browse the folder hierarchy · merge splits · pick covers · trim dead air. Deleted songs wait in Archive; each file's parsed tags live in Library Database.json, inside this app's Files folder.")
         }
     }
 
@@ -432,38 +461,6 @@ struct BackendSettingsView: View {
     // main Settings screen only shows the count row).
 
     // MARK: - More (roadmap + suggestions)
-
-    private var moreSection: some View {
-        Section {
-            NavigationLink {
-                RoadmapView()
-            } label: {
-                settingsLabel("App roadmap", icon: "map")
-            }
-            NavigationLink {
-                LegalListView()
-            } label: {
-                settingsLabel("Legal", icon: "doc.text")
-            }
-            // Placeholder address — swap for the real support inbox.
-            if let url = URL(string: "mailto:developer@example.com?subject=Feedback") {
-                Link(destination: url) {
-                    HStack {
-                        settingsLabel("Suggest a feature/change", icon: "envelope")
-                        Spacer()
-                        // A mail sheet, not a push — points up.
-                        Image(systemName: "chevron.up")
-                            .font(.system(size: 13))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-        } header: {
-            Text("More")
-        } footer: {
-            Text("Found a bug? Want an era staged? Got an idea that would make this app insane? Send it in — every message gets read.")
-        }
-    }
 
     /// The grey explanatory line under a Mod Settings toggle.
     private func settingDescription(_ text: String) -> some View {
