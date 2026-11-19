@@ -94,7 +94,7 @@ extension MCUI {
                         .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))   // 0x1cdff384c
                         .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.leadingAccessories, __frame: LazyState(wrappedValue: nil)))   // 0x1cdff38f4
                 }
-                CenterView(viewModel: controller.viewModel.miniPlayerMetadata)   // 0x1cdff39bc
+                CenterView<A>(viewModel: controller.viewModel.miniPlayerMetadata)   // 0x1cdff39bc
                     .padding(.leading, specs.centerViewLeadingPadding)             // 0x1cdff3a04
                     .padding(.trailing, specs.centerViewTrailingPadding)           // 0x1cdff3a90
                     .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))    // 0x1cdff3b38
@@ -583,11 +583,27 @@ extension MCUI {
         let action: (NPVM.TransportButtonAction) -> Void
         @LazyState2 var pressManager: LongPressManager = LongPressManager()           // 0x1cdedd3dc, 0x1ce0379e4
         // bodytype: SubscriptionView<PassthroughSubject<NowPlayingViewModel.TransportButtonAction, Never>, some(onChange)<VStack<_ConditionalContent<_ConditionalContent<SymbolTransportButton, ModifiedContent<ModifiedContent<AnimatedTransportButton, _ScaleEffect>, AccessibilityAttachmentModifier>>, NowPlayingView.LookupView<A>>>, Bool>>
-        // UNREAD 0x1ce037de8 / 0x1ce038a64: LongPressManager touch-down/release implementations, called by pressed-state onChange.
-        // body 0x1cdec2db0 (witness 0x1cdedd864) builds VStack(alignment: .center, spacing: nil),
-        // .onChange(of: isPressed, initial: false) -> 0x1ce037ac4, then .onReceive(pressManager.actionSubject) { action($0) } (0x1ce03c3d8).
-        // Image branches: symbol -> SymbolTransportButton; package -> AnimatedTransportButton, horizontal flip for a configuration cast (target UNREAD), accessibilityLabel(axLabel);
-        // lookup -> LookupView<A> built at 0x1ce1c7998. Content thunk 0x1cdee7014 -> 0x1cdec4104.
+        // 0x1cdec2db0
+        var body: some View {
+            VStack(alignment: .center, spacing: nil) {                              // 0x1d014c2d0
+                unread_1cdec4104(self)                                              // 0x1cdee7014
+            }
+            .onChange(of: isPressed, initial: false) { isPressed in                 // 0x1cdedd43c
+                if isPressed {
+                    pressManager.touchDown()                                        // 0x1ce037b1c, 0x1ce037de8
+                } else {
+                    pressManager.touchUp()                                          // 0x1ce037b38, 0x1ce038a64
+                }
+            }
+            .onReceive(pressManager.actionSubject) { actionValue in                 // 0x1d014bb60, 0x1ce03c3d8
+                action(actionValue)                                                 // 0x1ce03c438
+            }
+        }
+    }
+
+    // 0x1cdec4104
+    func unread_1cdec4104<A: NowPlayingController>(_ button: TransportButton<A>) -> some View {
+        fatalError("UNREAD 0x1cdec4104")
     }
     #endif
 
