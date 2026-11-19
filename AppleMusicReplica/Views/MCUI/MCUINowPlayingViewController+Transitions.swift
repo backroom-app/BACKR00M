@@ -2,8 +2,14 @@
 import UIKit
 import Combine
 
-// UNREAD 0x1ce24b1a0
-final class GradientView: UIView {}
+// 0x1ce24b1a0
+final class GradientView<A: MCUI.NowPlayingController>: UIView {
+    // 0x1cdeec79c
+    override class var layerClass: AnyClass { CAGradientLayer.self }
+
+    // 0x1cdeec7d4
+    var fn_1cdeec7d4: CAGradientLayer { layer as! CAGradientLayer }
+}
 
 final class VideoOverlayView: UIView {
     var isEnabled = false                                                       // 0x1e790ea60
@@ -70,8 +76,13 @@ extension MCUI.NowPlayingViewController {
             legibilityPipeline
                 .sink { [weak self] value in BackdropView.fn_1cded282c(value, self) }  // 0x1cdeeb9c8
                 .store(in: &subscriptions)                                       // 0x1cdeebae8
-            // UNREAD 0x1cdeebb84
-            // UNREAD 0x1cdeedb34
+            // 0x1cdeebb84
+            _ = registerForTraitChanges([UITraitAccessibilityContrast.self]) { (view: BackdropView, _: UITraitCollection) in
+                view.fn_1ce18ac94()
+                view.fn_1cdeedb34(view.traitCollection.accessibilityContrast)
+            }
+            // 0x1cdeebbc8
+            fn_1cdeedb34(traitCollection.accessibilityContrast)
         }
 
         var subscriptions: Set<AnyCancellable>                                     // 0x1ce24b0b4
@@ -87,8 +98,33 @@ extension MCUI.NowPlayingViewController {
             fatalError("init(coder:) has not been implemented", file: "MediaCoreUI/NowPlayingBackdropView.swift", line: 223)
         }
 
+        // 0x1ce18ac94
+        func fn_1ce18ac94() {
+            guard materialBackgroundView == nil else { return }                       // 0x1ce18acc0
+            guard traitCollection.accessibilityContrast == .unspecified else { return }   // 0x1ce18ace4
+            let image = viewModel!.backdrop.image                                     // 0x1ce18acf4
+            let host = MCUI.BackdropHostView(image: image, allowsDisplayCompositing: false)   // 0x1ce18ad70
+            let paused = viewModel!.backdrop.isPaused                                 // 0x1ce18adc4
+            host.isPaused = paused                                                    // 0x1ce18adec
+            if let contentView = host.contentView {                                   // 0x1ce18adfc
+                contentView.isPaused = paused                                         // 0x1ce18ae08
+                contentView.enableSetNeedsDisplay = host.isPaused                     // 0x1ce18ae18
+            }
+            materialBackgroundView = host                                             // 0x1ce18ae20
+            host.backgroundColor = UIColor.black                                      // 0x1ce18ae6c
+            let windowProperties = viewModel!.windowProperties                        // 0x1ce18ae88
+            let layout = windowProperties.deviceMetrics!.layout!                      // 0x1ce18af14
+            if layout == .compact || layout == .compactLandscape {                    // 0x1ce18af30
+                let presentation = viewModel!.presentation                            // 0x1ce18af4c
+                if presentation.playerStyle == .mini {                                // 0x1ce18afc4
+                    host.alpha = 0                                                    // 0x1ce18afd4
+                }
+            }
+            insertSubview(host, at: 0)                                                // 0x1ce18afe8
+        }
+
         // 0x1ce18b114
-        func fn_1ce18b114(_ flag: Bool, _ value: Any) {
+        func fn_1ce18b114(_ style: MCUI.NPVM.PlayerStyle, _ value: any MCUI.NPVM.NowPlayingArtworkTreatment) {
             let isTreatment = value is MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment   // 0x1cdfcca24
             videoOverlayView.isUnderneathVideo = isTreatment                                  // 0x1ce18b1f8
             videoOverlayView.fn_1cdeeded0(true)                                               // 0x1ce18b204
@@ -198,10 +234,6 @@ extension MCUI.NowPlayingViewController {
         }
     }
 
-    // UNREAD 0x1e6368b90
-    var unreadField0xb90: UIView {
-        fatalError("UNREAD 0x1e6368b90")
-    }
 }
 
 #endif
