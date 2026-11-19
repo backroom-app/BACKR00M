@@ -2134,7 +2134,7 @@ private struct EqualizerBars: View {
             HStack(alignment: .center, spacing: 1) {
                 ForEach(0..<5, id: \.self) { i in
                     RoundedRectangle(cornerRadius: 1)
-                        .fill(ModSettings.themeRed)
+                        .fill(ModSettings.accent)
                         .frame(width: 2, height: barHeight(i, at: context.date))
                 }
             }

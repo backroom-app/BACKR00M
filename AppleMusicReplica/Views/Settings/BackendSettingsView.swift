@@ -100,7 +100,7 @@ struct BackendSettingsView: View {
                 Text("Re-reads every audio file's tags from scratch and rebuilds Library Database.json. Albums already on screen stay visible while the background scan runs.")
             }
             // Cancel must read as Cancel, not as an app-accent action: the
-            // app-wide `.tint(ModSettings.themeRed)` is scoped onto the TabView
+            // app-wide `.tint(ModSettings.accent)` is scoped onto the TabView
             // and reaches alert buttons, painting Cancel red (or blue when the
             // theme is blue). Apple's own alerts tint only the DESTRUCTIVE
             // button; the rest are neutral. `.tint(.primary)` here is scoped to
@@ -176,23 +176,18 @@ struct BackendSettingsView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 SecureField("last.fm password", text: $password)
-                Button(busy ? "Connecting…" : "Connect") {
+                Button(busy ? "Connecting…" : settings.isConfigured ? "Connect" : "Fill in API key & Secret") {
                     connect()
                 }
                 .buttonStyle(.universal)
                 .disabled(!settings.isConfigured || busy)
                 .universalButtonRow()
-                if !settings.isConfigured {
-                    Text("Fill in API key & Secret")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
             }
         } header: {
             Text("Last.fm")
         } footer: {
             Text("Logs every song you play to your Last.fm profile (scrobbling). Create an API key and secret at [last.fm/api/account](https://www.last.fm/api/account)")
-                .tint(ModSettings.themeRed)
+                .tint(ModSettings.accent)
         }
     }
 
@@ -260,7 +255,7 @@ struct BackendSettingsView: View {
         Label {
             Text(title).foregroundStyle(.white)
         } icon: {
-            Image(systemName: icon).foregroundStyle(ModSettings.themeRed)
+            Image(systemName: icon).foregroundStyle(ModSettings.accent)
         }
     }
 
@@ -407,7 +402,7 @@ struct BackendSettingsView: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white)
                 .frame(width: 29, height: 29)
-                .background(ModSettings.themeRed, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .background(ModSettings.accent, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             Text(title).foregroundStyle(.white)
             Spacer()
             if !detail.isEmpty {
@@ -504,7 +499,7 @@ struct BackendSettingsView: View {
             Text("Spotify")
         } footer: {
             Text("Orders your search results the way Spotify ranks them, so the song you meant shows up first. Nothing plays from Spotify. Create a client ID and secret at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)")
-                .tint(ModSettings.themeRed)
+                .tint(ModSettings.accent)
         }
     }
 }

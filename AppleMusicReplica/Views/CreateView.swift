@@ -58,7 +58,7 @@ private struct CreateSignInView: View {
                     HStack { IconBox(systemName: "apple.logo"); Text(signingIn ? "Sign in with Apple" : "Sign up with Apple") }
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.universal)
+                .buttonStyle(.appleSignIn)
                 emailButton
                 if let message = error ?? service.callbackError {
                     Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
@@ -67,7 +67,7 @@ private struct CreateSignInView: View {
                 Text("By continuing you agree to the [Terms of Use](backroom-legal://TERMS) and [Privacy Policy](backroom-legal://PRIVACY).")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.7))
-                    .tint(ModSettings.storedAccent())
+                    .tint(ModSettings.accent)
                     .multilineTextAlignment(.center)
                     .environment(\.openURL, OpenURLAction { url in
                         legalDoc = LegalDoc(link: url)
@@ -77,7 +77,7 @@ private struct CreateSignInView: View {
                     (Text(signingIn ? "Don't have an account? " : "Already have an account? ")
                         .foregroundStyle(.white)
                      + Text(signingIn ? "Sign Up" : "Sign In").bold()
-                        .foregroundStyle(ModSettings.storedAccent()))
+                        .foregroundStyle(ModSettings.accent))
                         .font(.footnote)
                 }
                 .buttonStyle(.plain)
@@ -121,7 +121,7 @@ private struct CreateSignInView: View {
                 Button(action: send) {
                     Image(systemName: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16) // + 10 padding = 36pt circle
                 }
-                .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.storedAccent(), text: .white, shape: Circle(), useFullWidth: false, padding: 10))
+                .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
                 .disabled(busy || !email.contains("@"))
                 .accessibilityLabel("Continue")
             }
@@ -214,7 +214,7 @@ private struct CodeSheet: View {
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .glassEffect(.regular, in: .rect(cornerRadius: 12))
                             .overlay(RoundedRectangle(cornerRadius: 12)
-                                .stroke(i == chars.count && focused ? ModSettings.storedAccent() : .clear, lineWidth: 2))
+                                .stroke(i == chars.count && focused ? ModSettings.accent : .clear, lineWidth: 2))
                     }
                 }
                 .allowsHitTesting(false)

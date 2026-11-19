@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingRow<Content: View>: View {
+    @ObservedObject private var mod = ModSettings.shared
     var title: String?
     @ViewBuilder var content: Content
 
@@ -12,7 +13,7 @@ struct SettingRow<Content: View>: View {
             content
         }
         .padding(.vertical, 4)
-        .tint(.green)
+        .tint(mod.accentColor)
     }
 }
 
