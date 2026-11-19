@@ -67,7 +67,9 @@ extension MCUI.NowPlayingViewController {
                 .receive(on: DispatchQueue.main, options: nil)                   // 0x1cdeeb868
                 .scan((false as Bool?, nil as Bool?)) { BackdropView.fn_1cded27f8($0, $1) }  // 0x1cdeeb900
                 .compactMap { BackdropView.fn_1cded2820($0) }                    // 0x1cdeeb988
-            // UNREAD 0x1cdeeb9c8
+            legibilityPipeline
+                .sink { [weak self] value in BackdropView.fn_1cded282c(value, self) }  // 0x1cdeeb9c8
+                .store(in: &subscriptions)                                       // 0x1cdeebae8
             // UNREAD 0x1cdeebb84
             // UNREAD 0x1cdeedb34
         }
@@ -118,6 +120,29 @@ extension MCUI.NowPlayingViewController {
         // 0x1cded2820
         static func fn_1cded2820(_ value: (Bool?, Bool?)) -> (Bool?, Bool?)? {
             return value                                                                      // 0x1cded2820
+        }
+
+        // 0x1cded282c
+        static func fn_1cded282c(_ value: (Bool?, Bool?), _ backdrop: BackdropView?) {
+            guard value.0 == nil || value.0! != (value.1 == true) else { return }   // 0x1cded2864
+            let duration: TimeInterval = value.0 == nil ? 0 : 0.2                   // 0x1cded289c
+            let alphaA: CGFloat = value.1 == true ? 0.5 : 0.4                       // 0x1cded287c
+            let alphaB: CGFloat = value.1 == true ? 0.1 : 0                         // 0x1cded288c
+            UIView.animate(withDuration: duration, animations: { [weak backdrop] in
+                backdrop?.fn_1cdeed2bc(alphaB, alphaA)                              // 0x1cdeebe60
+            })
+        }
+
+        // 0x1cdeed2bc
+        func fn_1cdeed2bc(_ alphaB: CGFloat, _ alphaA: CGFloat) {
+            let layer = gradientView.layer as! CAGradientLayer                      // 0x1cdeec7d4
+            // UNREAD 0x1cdeed340
+            unread_1cdeed340(layer, alphaB, alphaA)
+        }
+
+        // UNREAD 0x1cdeed340
+        func unread_1cdeed340(_ layer: CAGradientLayer, _ alphaB: CGFloat, _ alphaA: CGFloat) {
+            fatalError("UNREAD 0x1cdeed340")
         }
 
         // 0x1cdeebfac

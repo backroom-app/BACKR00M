@@ -873,10 +873,10 @@ extension MCUI {
             guard let o = backdropView else { return }                                  // 0x1ce1ba160
             if isMiniPlayerInstalled {                                                  // 0x1ce1ba174
                 unread_1cdee76c8(show)                                                  // 0x1ce1ba180
-                if show { unread_1ce18b308(o) } else { unread_1ce18b42c(o) }            // 0x1ce1ba184..0x1ce1ba2d8
+                if show { o.fn_1ce18b308() } else { o.fn_1ce18b42c() }                  // 0x1ce1ba184..0x1ce1ba2d8
             } else if show {                                                            // 0x1ce1ba198
                 UIView.performWithoutAnimation {                                        // 0x1ce1ba1a4..0x1ce1ba27c
-                    unread_1ce18b308(o)                                                 // 0x1ce1c275c
+                    o.fn_1ce18b308()                                                    // 0x1ce1c275c
                 }
             }
         }
