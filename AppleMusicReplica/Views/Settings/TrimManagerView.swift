@@ -308,9 +308,7 @@ struct TrimManagerView: View {
                     .foregroundStyle(.secondary)
             } else if r.cutsAnything {
                 Button("Trim") { cut(song, result: r, refreshAfter: true) }
-                    .buttonStyle(.borderedProminent)
-                    .tint(ModSettings.themeRed)
-                    .controlSize(.small)
+                    .buttonStyle(.universalCompact)
             } else {
                 Image(systemName: "checkmark.circle")
                     .foregroundStyle(.secondary)
@@ -320,9 +318,7 @@ struct TrimManagerView: View {
                 .foregroundStyle(.green)
         case .failed:
             Button("Retry") { analyze(song) }
-                .buttonStyle(.bordered)
-                .tint(ModSettings.themeRed)
-                .controlSize(.small)
+                .buttonStyle(.universalCompact)
         }
     }
 
