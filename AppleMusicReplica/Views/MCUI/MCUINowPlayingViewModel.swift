@@ -695,7 +695,7 @@ extension MCUI.NPVM {
         var isViewTransitioning: Bool = false                                   // +0x10 strh wzr (with +0x11)
         var isInteractivelyResizing: Bool = false                               // +0x11
         var grabberTopPadding: CGFloat = 0                                      // +0x18 (q0 zero)
-        var safeAreaInsets: EdgeInsets = EdgeInsets()                           // +0x20..0x3f zero
+        var safeAreaInsets: EdgeInsets = EdgeInsets() { didSet { fn_1cdfefc94(oldValue) } }                           // +0x20..0x3f zero
         var displayScale: CGFloat = 1                                           // +0x40 = 0x3ff0000000000000
         var miniPlayerPosition: MCUI.NowPlayingMiniPlayerPosition = .regular    // +0x48 strb wzr
         var miniPlayerContainerSize: CGSize = .zero                             // +0x50 stp xzr,xzr
@@ -703,7 +703,7 @@ extension MCUI.NPVM {
         var isFullscreen: Bool = false                                          // strb wzr
         var toolbarHeight: CGFloat = 0                                          // str xzr
         // deviceMetrics value = zeroed block with +0x11 = 5 = Optional<DeviceMetrics>.nil (Layout? has 4 cases; 5 is the outer extra inhabitant)
-        var deviceMetrics: DeviceMetrics? = nil
+        var deviceMetrics: DeviceMetrics? = nil { didSet { fn_1cdeb21f0(oldValue) } }
         @ObservationIgnored let deviceMetricsPublisher = CurrentValueSubject<DeviceMetrics?, Never>(nil)   // 0x1d015e720 CurrentValueSubject.init(_:) with the same nil block
     }
     // 0x1ce249d1c struct LeadingTransportButtonConfiguration{image}; 0x1ce249d38 struct TrailingTransportButtonConfiguration{image}
