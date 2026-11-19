@@ -148,7 +148,7 @@ class SGRSettingsPreview: UIView {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(defaultsChanged),
-            name: UserDefaults.didChangeNotification,
+            name: FileDefaults.didChangeNotification,
             object: nil
         )
     }
@@ -184,7 +184,7 @@ class SGRSettingsPreview: UIView {
     private func readDefaults(for keys: NSArray) -> NSMutableDictionary {
         let values = NSMutableDictionary()
         for case let key as String in keys {
-            values[key] = UserDefaults.standard.object(forKey: key) ?? NSNull()
+            values[key] = FileDefaults.shared.object(forKey: key) ?? NSNull()
         }
         return values
     }
