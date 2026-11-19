@@ -165,6 +165,12 @@ final class SpotifyClient: ObservableObject {
 
     /// A cached bearer token, minted on demand and shared between concurrent
     /// callers.
+    func connect() async -> Bool {
+        token = nil
+        tokenExpiry = nil
+        return await accessToken() != nil
+    }
+
     private func accessToken() async -> String? {
         if let token, let expiry = tokenExpiry, expiry > Date() { return token }
         if let inFlight = tokenTask { return await inFlight.value }
