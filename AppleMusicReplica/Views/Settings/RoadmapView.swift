@@ -4,24 +4,6 @@ import SwiftUI
 
 /// What's shipped and what's next. Update the NEXT list as plans change.
 struct RoadmapView: View {
-    // REMOTE ROADMAP (not wired up yet): publish a JSON file shaped like
-    //   { "shipped": [{"title": "...", "detail": "..."}],
-    //     "next": [{"title": "...", "detail": "..."}] }
-    // point the URL below at its raw file, then swap the two lists above
-    // for the fetched ones (keep these as the offline fallback).
-    // private let roadmapURL = URL(string: "https://raw.githubusercontent.com/<owner>/<repo>/main/roadmap.json")
-    //
-    // private func fetchRemoteRoadmap() async rethrows ->
-    //     (shipped: [(String, String)], next: [(String, String)])? {
-    //     let (data, _) = try await URLSession.shared.data(from: roadmapURL!)
-    //     let decoded = try JSONDecoder().decode(RemoteRoadmap.self, from: data)
-    //     return (decoded.shipped.map { ($0.title, $0.detail) },
-    //             decoded.next.map { ($0.title, $0.detail) })
-    // }
-    // private struct RemoteRoadmap: Decodable {
-    //     struct Entry: Decodable { let title: String; let detail: String }
-    //     let shipped: [Entry]; let next: [Entry]
-    // }
     private let shipped: [(String, String)] = [
         ("One take per song", "Song groups keep the newest take + keepers, never hundreds of dupes."),
         ("16*29 collab pool", "Uzi + Carti eras merge into one album; discs split by year."),

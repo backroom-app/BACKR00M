@@ -163,8 +163,6 @@ final class SpotifyClient: ObservableObject {
         }
     }
 
-    /// A cached bearer token, minted on demand and shared between concurrent
-    /// callers.
     func connect() async -> Bool {
         token = nil
         tokenExpiry = nil
