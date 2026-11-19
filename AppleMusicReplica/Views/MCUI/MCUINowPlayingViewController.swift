@@ -69,9 +69,18 @@ extension MCUI {
     // field: onGeometryChanged: ySo6UIViewCScMYcc = @MainActor (UIView) -> Void, stored at slot +0xd78
     // initWithFrame: 0x1ce1bd9d4 -> _swift_stdlib_reportUnimplementedInitializer("MediaCoreUI.GeometryTrackingView", "init(frame:)")
     // initWithCoder: 0x1ce1bd868 -> assertionFailure, line 0x4cd; .cxx_destruct 0x1ce1bda04
-    fileprivate final class GeometryTrackingView: UIView {
-        // // Swift init(onGeometryChanged:) UNREAD (not in the ObjC method list)
-        // let onGeometryChanged: @MainActor (UIView) -> Void   // non-optional; set by the UNREAD Swift init, so these members stay comments
+    final class GeometryTrackingView: UIView {
+        let onGeometryChanged: @MainActor (UIView) -> Void                  // 0x1ce1b5ee0
+
+        init(onGeometryChanged: @escaping @MainActor (UIView) -> Void) {    // 0x1ce1b5e98..0x1ce1b5ee0
+            self.onGeometryChanged = onGeometryChanged
+            super.init(frame: .zero)                                        // 0x1ce1b5ee8..0x1ce1b5f0c
+        }
+
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented", file: "MediaCoreUI/NowPlayingViewController.swift", line: 1229)  // 0x1ce1bd868
+        }
+
         // override func safeAreaInsetsDidChange() {                   // 0x1ce1bd8c4 (shared thunk 0x1ce1bd8dc)
         // super.safeAreaInsetsDidChange()                         // 0x1ce1bd918
         // onGeometryChanged(self)                                 // 0x1ce1bd934
@@ -660,10 +669,16 @@ extension MCUI {
         var routeObserver: NowPlayingRouteObserver                              // 0x1cded4ae8
         // UNREAD 0x1cded4af4
         weak var delegate: (any NowPlayingViewControllerDelegate)?              // 0x1cded4b0c
-        var contextMenuInteraction: UIContextMenuInteraction?                   // 0x1cded4b04
-        fileprivate lazy var geometryTrackingView: GeometryTrackingView? = nil  // 0x1cded4b18
+        var contextMenuInteraction: UIContextMenuInteraction?                   // 0x1cded4b18
+        lazy var geometryTrackingView: GeometryTrackingView = {                 // 0x1ce1b5df8
+            let view = GeometryTrackingView(onGeometryChanged: { [weak self] geometryView in self?.fn_1ce1b5fa0(geometryView) })  // 0x1ce1b5e48..0x1ce1b5ee0
+            view.isUserInteractionEnabled = false                               // 0x1ce1b5f20
+            view.backgroundColor = .clear                                       // 0x1ce1b5f24..0x1ce1b5f48
+            view.autoresizingMask = [.flexibleWidth, .flexibleHeight]           // 0x1ce1b5f54
+            return view                                                         // 0x1ce1b5f68..0x1ce1b5f84
+        }()
         weak var hostingViewController: UIViewController?                       // 0x1cded4b2c
-        var deferredMiniPlayerChange: DeferredMiniPlayerChange<Controller>?     // 0x1cded4b38
+        var deferredMiniPlayerChange: DeferredMiniPlayerChange<Controller>?     // 0x1cded4b48
         var dismissalCancellationAnimator: UIViewPropertyAnimator?              // 0x1cded4b54
         var videoFullscreenObserver: AnyCancellable?                            // 0x1cded4b60
         var backdropView: BackdropView?                                         // 0x1cded4b6c
@@ -679,11 +694,11 @@ extension MCUI {
             subscriptions = []                                                  // 0x1cded4ac0
             routeObserver = NowPlayingRouteObserver()                           // 0x1cded4ae8
             // UNREAD 0x1cded4af4
-            contextMenuInteraction = nil                                        // 0x1cded4b04
+            contextMenuInteraction = nil                                        // 0x1cded4b18
             delegate = nil                                                      // 0x1cded4b0c
-            geometryTrackingView = nil                                          // 0x1cded4b18
+            // 0x1cded4b38
             hostingViewController = nil                                         // 0x1cded4b2c
-            deferredMiniPlayerChange = nil                                      // 0x1cded4b38
+            deferredMiniPlayerChange = nil                                      // 0x1cded4b48
             dismissalCancellationAnimator = nil                                 // 0x1cded4b54
             videoFullscreenObserver = nil                                       // 0x1cded4b60
             // UNREAD 0x1cded4b6c
@@ -857,16 +872,19 @@ extension MCUI {
             if let stored = windowProperties.deviceMetrics {
                 return stored
             }
-            let view = unread_1ce1b5df8()
+            let view: UIView = geometryTrackingView
             var host = view
             if view.window == nil, let window = self.view.window {
                 host = window
             }
             return port1cdf3f7f4(selfView: host, windowProperties: windowProperties)
         }
-        // 0x1ce1b5df8
-        func unread_1ce1b5df8() -> UIView {
-            preconditionFailure("UNREAD 0x1ce1b5df8")
+        // 0x1ce1b5fa0
+        func fn_1ce1b5fa0(_ geometryView: UIView) {
+            let controller = nowPlayingController                               // 0x1ce1b5fbc
+            let viewModel = controller.viewModel                                // 0x1ce1b6008..0x1ce1b6024
+            let windowProperties = viewModel.windowProperties                   // 0x1ce1b6030
+            windowProperties.fn_1cdeb17a4(geometryView)                         // 0x1ce1b603c..0x1ce1b6040
         }
         // 0x1ce1ba13c
         func unread_1ce1ba13c(_ show: Bool) {
