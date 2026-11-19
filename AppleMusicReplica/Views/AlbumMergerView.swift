@@ -29,11 +29,11 @@ struct AlbumMergerView: View {
     }
 
     var body: some View {
-        Form {
+        List(selection: $selectedAlbumIDs) {
                 if !mergeRecords.isEmpty {
                     Section {
                         ForEach(mergeRecords) { record in
-                            mergedRow(for: record)
+                            mergedRow(for: record).selectionDisabled()
                         }
                     } header: {
                         Text("Merged")
@@ -44,7 +44,7 @@ struct AlbumMergerView: View {
                 if !suggestions.isEmpty {
                     Section {
                         ForEach(Array(suggestions.enumerated()), id: \.offset) { _, group in
-                            suggestedRow(for: group)
+                            suggestedRow(for: group).selectionDisabled()
                         }
                     } header: {
                         Text("Suggested")
@@ -52,40 +52,38 @@ struct AlbumMergerView: View {
                         Text("One tap merges the group under the first album's title and artist.")
                     }
                 }
+                Section {
+                    TextField("Album title", text: $targetTitle)
+                    TextField("Album artist", text: $targetArtist)
+                } header: {
+                    Text("Merged album name")
+                } footer: {
+                    Text("Pick two or more albums below, then tap Merge. They become one album with this title and artist. It fills in from the first album you pick.")
+                }
                 Section("Select Albums to Merge") {
                     ForEach(library.albums) { album in
-                        Button {
-                            if selectedAlbumIDs.contains(album.id) {
-                                selectedAlbumIDs.remove(album.id)
-                            } else {
-                                selectedAlbumIDs.insert(album.id)
-                                if targetTitle.isEmpty {
-                                    targetTitle = album.title
-                                    targetArtist = album.artistName
-                                }
-                            }
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: selectedAlbumIDs.contains(album.id) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(selectedAlbumIDs.contains(album.id) ? Palette.pillIcon : .secondary)
-                                ArtworkView(url: album.artworkURL, size: 42)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(album.title)
-                                        .foregroundStyle(.white)
-                                        .lineLimit(1)
-                                    Text("\(album.artistName) · \(album.tracks.count) songs")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(1)
-                                }
+                        HStack(spacing: 12) {
+                            ArtworkView(url: album.artworkURL, size: 42)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(album.title)
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                                Text("\(album.artistName) · \(album.tracks.count) songs")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
                             }
                         }
+                        .tag(album.id)
                     }
                 }
-
-                Section("Unified Album Identity") {
-                    TextField("Merged Album Title", text: $targetTitle)
-                    TextField("Merged Album Artist", text: $targetArtist)
+            }
+            .listStyle(.insetGrouped)
+            .environment(\.editMode, .constant(.active))
+            .onChange(of: selectedAlbumIDs) { _, ids in
+                if targetTitle.isEmpty, let first = library.albums.first(where: { ids.contains($0.id) }) {
+                    targetTitle = first.title
+                    targetArtist = first.artistName
                 }
             }
             .navigationTitle("Merge Albums")
@@ -130,6 +128,7 @@ struct AlbumMergerView: View {
                                               intoTitle: group[0].title,
                                               albumArtist: group[0].artistName)
                     mergeRecords = DatabaseStore.loadMergeRecords()
+                    Task { await library.refresh() }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
@@ -144,6 +143,7 @@ struct AlbumMergerView: View {
                     unmergingRecord = nil
                     DatabaseStore.unmergeAlbums(recordID: record.id)
                     mergeRecords = DatabaseStore.loadMergeRecords()
+                    Task { await library.refresh() }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
