@@ -209,7 +209,6 @@ private struct ModuleSettingsView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if let description = module.description, !description.isEmpty { Text(description) }
-                    // The source as a plain footer link in the app accent.
                     if let web = webPage(for: module.sourceURL) {
                         Text(.init("[View source on \(web.host ?? "the web")](\(web.absoluteString))"))
                             .tint(ModSettings.themeRed)

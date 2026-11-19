@@ -1,10 +1,6 @@
 import Foundation
 import SwiftUI
 
-/// A UserDefaults look-alike that keeps its values in `settings.json` in the
-/// Files folder, so deleting the app's files really deletes them. Only the
-/// calls the app uses are mirrored. Secrets (Spotify, Last.fm, Create login)
-/// stay out of here on purpose: this file is readable in Files.
 final class FileDefaults: @unchecked Sendable {
     static let shared = FileDefaults()
     static let didChangeNotification = Notification.Name("FileDefaultsDidChange")

@@ -173,8 +173,6 @@ struct AlbumMergerView: View {
                 suggestedMerge = group
             }
             .buttonStyle(.universalCompact)
-            // Refresh is still re-grouping after a merge — tapping again
-            // in that window used to stack duplicate merges/records.
             .disabled(library.isScanning)
         }
     }

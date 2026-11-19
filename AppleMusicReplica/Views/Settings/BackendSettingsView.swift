@@ -58,9 +58,6 @@ struct BackendSettingsView: View {
                         Link(destination: url) { settingsTile("Suggest a feature/change", icon: "envelope.fill") }
                     }
                 }
-                // TEMP DEBUG (owner): one-tap staging of the problem-era
-                // list → Library + offline. Delete with the state above +
-                // the extension at the bottom of this file when done.
                 Section {
                     Button(debugEraBusy ? "Staging debug eras…" : "DEBUG: Stage problem eras (offline)") {
                         stageDebugEras()
@@ -157,14 +154,8 @@ struct BackendSettingsView: View {
         .preferredColorScheme(.dark)
     }
 
-    // MARK: - Mod Settings
-
     private var lastFMSection: some View {
         Section {
-            // Last.fm: ONE section, not two. Credentials and the
-            // account sign-in used to be separate sections, with
-            // Spotify / Mod / artwork wedged between them, so the
-            // whole Last.fm flow was scattered across the screen.
             TextField("API key", text: $settings.apiKey)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -206,38 +197,27 @@ struct BackendSettingsView: View {
     }
 
 
-    /// The feature switches the owner asked for, in one place:
-    /// lock-screen lyrics, artist logos, animated-cover pin — plus the
-    /// stem-cache management.
     private var modSettingsSection: some View {
         Section {
-            // OWNER REQUEST: every switch carries a one-line description of
-            // what it actually does, so the section is self-documenting.
             SettingRow {
                 Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
-                    .tint(.green)
                 settingDescription("Look up lyrics online for downloaded songs. Off keeps only lyrics already saved, attached or in the file")
             }
             SettingRow {
                 Toggle("Lockscreen lyrics", isOn: $mod.lockScreenLyrics)
-                    // Switches stay system green — never the tab tint.
-                    .tint(.green)
                 settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
             }
             SettingPreview(keys: [ModSettings.Key.hideToolbarBackground]) { PreviewLibraryScreen() }
             SettingRow {
                 Toggle("Hide iOS 27 toolbar background", isOn: $mod.hideToolbarBackground)
-                    .tint(.green)
                 settingDescription("Hides the rectangle background behind the toolbar across the app")
             }
             SettingPreview(keys: [ModSettings.Key.accentColor]) { PreviewLibraryScreen() }
             SettingRow {
-                // The system color picker: a plain row with the standard color well.
                 ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
             }
             SettingRow {
                 Toggle("Use animated album art as wallpaper", isOn: $mod.pinAnimatedArtwork)
-                    .tint(.green)
                 settingDescription("Whenever the app is open it displays the same animated album art regardless of what song is playing")
                 if mod.pinAnimatedArtwork {
                     pinnedCoverRow
@@ -245,15 +225,12 @@ struct BackendSettingsView: View {
             }
             SettingRow {
                 Toggle("Waveform playback bar in Now Playing", isOn: $mod.waveformScrubber)
-                    .tint(.green)
             }
             SettingRow {
                 Toggle("Skip downloads for older track [v#] versions", isOn: $mod.downloadLatestVersion)
-                    .tint(.green)
             }
             SettingRow {
                 Toggle("Disable colorful context menus", isOn: $mod.plainContextMenus)
-                    .tint(.green)
                 settingDescription("Context menus render monochrome white instead of the red/blue accent color.")
             }
             SettingPreview(keys: [ModSettings.Key.libraryGridColumns]) { PreviewLibraryScreen() }
@@ -314,7 +291,6 @@ struct BackendSettingsView: View {
             }
             SettingRow {
                 Toggle("Auto Download Library", isOn: $mod.autoDownloadLibrary)
-                    .tint(.green)
                 settingDescription("Downloads every streamed song in your library and playlists to this device, and keeps downloading new ones as they appear. Uses cellular data when Wi-Fi isn't available.")
             }
             SettingRow(title: "Songs to preload") {
@@ -330,7 +306,6 @@ struct BackendSettingsView: View {
             }
             SettingRow {
                 Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
-                    .tint(.green)
                 settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload.")
             }
         } footer: {
@@ -455,9 +430,6 @@ struct BackendSettingsView: View {
     // MARK: - Archive Manager (list lives in ArchiveView, pushed — the
     // main Settings screen only shows the count row).
 
-    // MARK: - More (roadmap + suggestions)
-
-    /// The grey explanatory line under a Mod Settings toggle.
     private func settingDescription(_ text: String) -> some View {
         Text(text)
             .font(.footnote)
