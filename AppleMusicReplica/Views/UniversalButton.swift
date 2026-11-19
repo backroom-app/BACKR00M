@@ -35,6 +35,6 @@ extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
 
 extension View {
     func universalButtonRow() -> some View {
-        listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+        padding(.vertical, 6)
     }
 }
