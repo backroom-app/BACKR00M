@@ -23,9 +23,9 @@ struct RoadmapView: View {
     //     let shipped: [Entry]; let next: [Entry]
     // }
     private let shipped: [(String, String)] = [
-        ("One take per song", "Leak groups keep the newest take + keepers, never hundreds of dupes."),
-        ("16*29 collab pool", "Uzi + Carti eras merge into one album; discs split by leak year."),
-        ("Correct artists + years", "No more (prod. ...) artists; years come from leak dates, never 2026."),
+        ("One take per song", "Song groups keep the newest take + keepers, never hundreds of dupes."),
+        ("16*29 collab pool", "Uzi + Carti eras merge into one album; discs split by year."),
+        ("Correct artists + years", "No more (prod. ...) artists; years come from the real dates, never 2026."),
         ("Instant launch", "Albums + the mini player show on open, no delay."),
         ("Missing-song fallback", "Deleted audio shows placeholder art + Now Playing, everywhere."),
         ("Archive + artwork managers", "Restore/delete and cover picks live in their own screens."),
