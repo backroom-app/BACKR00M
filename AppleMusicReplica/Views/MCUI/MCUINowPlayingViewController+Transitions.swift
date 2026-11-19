@@ -44,7 +44,7 @@ extension MCUI.NowPlayingViewController {
             debug.backgroundColor = UIColor.red                                     // 0x1cdeead40
             debug.isHidden = true                                                   // 0x1cdeead54
             debugOverlay = debug                                                // 0x1cdeead18
-            let gradient = GradientView()                                           // 0x1cdeead70
+            let gradient = GradientView<Controller>()                                         // 0x1cdeead70
             gradient.alpha = 0                                                      // 0x1cdeead84
             (gradient.layer as! CAGradientLayer).locations = [NSNumber(value: 0.5), NSNumber(value: 1.0)]  // 0x1cdeeae20
             gradientView = gradient                                             // 0x1cdeead7c
@@ -90,7 +90,7 @@ extension MCUI.NowPlayingViewController {
         var videoOverlayView: VideoOverlayView                                     // 0x1ce24b0b4
         var debugOverlay: UIView                                                   // 0x1ce24b0b4
         var highContrastBackground: UIView                                         // 0x1ce24b0b4
-        var gradientView: GradientView                                             // 0x1ce24b0b4
+        var gradientView: GradientView<Controller>                                           // 0x1ce24b0b4
         weak var viewModel: MCUI.NPVM.NowPlayingViewModel?                         // 0x1ce24b0b4
 
         // 0x1ce18d6c8
@@ -128,6 +128,7 @@ extension MCUI.NowPlayingViewController {
             let isTreatment = value is MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment   // 0x1cdfcca24
             videoOverlayView.isUnderneathVideo = isTreatment                                  // 0x1ce18b1f8
             videoOverlayView.fn_1cdeeded0(true)                                               // 0x1ce18b204
+            let flag = style == .fullScreen                                                   // 0x1ce18b214
             videoOverlayView.isFullscreen = flag                                              // 0x1ce18b210
             videoOverlayView.fn_1cdeeded0(false)                                              // 0x1ce18b234
             var overrides = highContrastBackground.traitOverrides                             // 0x1ce18b2b4
