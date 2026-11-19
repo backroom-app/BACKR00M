@@ -2,41 +2,22 @@
 import UIKit
 import Combine
 
-// UNREAD 0x1ce24774c
-final class BackdropHostView: UIView {}
-
 // UNREAD 0x1ce24b1a0
 final class GradientView: UIView {}
 
-// UNREAD 0x1ce24b21c
 final class VideoOverlayView: UIView {
+    var isEnabled = false                                                       // 0x1e790ea60
+    var isUnderneathVideo = false                                               // 0x1e790ea78
+    var isHighContrast = false                                                  // 0x1e790ea68
+    var isFullscreen = false                                                    // 0x1e790ea70
+
     // 0x1cdeeded0
     func fn_1cdeeded0(_ flag: Bool) {
         let duration: TimeInterval = flag ? 0.3 : 0                                 // 0x1cdeedf7c
-        let target: CGFloat = (unread_1e790ea60() && unread_1e790ea78() && !unread_1e790ea68() && unread_1e790ea70()) ? 0.385 : 0   // 0x1cdeedf24..0x1cdeedf74
+        let target: CGFloat = (isEnabled && isUnderneathVideo && !isHighContrast && isFullscreen) ? 0.385 : 0   // 0x1cdeedf24..0x1cdeedf74
         UIView.animate(withDuration: duration, delay: 0, options: UIView.AnimationOptions(rawValue: 4), animations: { [weak self] in
             self?.alpha = target
         }, completion: nil)
-    }
-
-    // UNREAD 0x1e790ea60
-    func unread_1e790ea60() -> Bool {
-        preconditionFailure("UNREAD 0x1e790ea60")
-    }
-
-    // UNREAD 0x1e790ea68
-    func unread_1e790ea68() -> Bool {
-        preconditionFailure("UNREAD 0x1e790ea68")
-    }
-
-    // UNREAD 0x1e790ea70
-    func unread_1e790ea70() -> Bool {
-        preconditionFailure("UNREAD 0x1e790ea70")
-    }
-
-    // UNREAD 0x1e790ea78
-    func unread_1e790ea78() -> Bool {
-        preconditionFailure("UNREAD 0x1e790ea78")
     }
 }
 
@@ -73,30 +54,69 @@ extension MCUI.NowPlayingViewController {
         }
 
         var subscriptions: Set<AnyCancellable>                                     // 0x1ce24b0b4
-        var materialBackgroundView: BackdropHostView?                              // 0x1ce24b0b4
+        var materialBackgroundView: MCUI.BackdropHostView?                              // 0x1ce24b0b4
         var videoOverlayView: VideoOverlayView                                     // 0x1ce24b0b4
         var debugOverlay: UIView                                                   // 0x1ce24b0b4
         var highContrastBackground: UIView                                         // 0x1ce24b0b4
         var gradientView: GradientView                                             // 0x1ce24b0b4
         weak var viewModel: MCUI.NPVM.NowPlayingViewModel?                         // 0x1ce24b0b4
 
+        // 0x1ce18d6c8
         required init?(coder: NSCoder) {
-            fatalError("UNREAD init(coder:) 0x1ce24b0b4")
+            fatalError("init(coder:) has not been implemented", file: "MediaCoreUI/NowPlayingBackdropView.swift", line: 223)
         }
-    }
 
-    // 0x1ce18b42c
-    func unread_1ce18b42c(_ backdrop: BackdropView) {
-        backdrop.materialBackgroundView?.alpha = 0                             // 0x1ce18b454
-        backdrop.gradientView.alpha = 0                              // 0x1ce18b468
-        backdrop.highContrastBackground.alpha = 0                              // 0x1ce18b47c
-        unread_1ce18b484(backdrop)                                       // 0x1ce18b484
-        backdrop.videoOverlayView.fn_1cdeeded0(false)                    // 0x1ce18b4a0
-    }
+        // 0x1cdeebfac
+        func fn_1cdeebfac(_ image: UIImage?) {
+            guard let host = materialBackgroundView else { return }              // 0x1cdeec008
+            host.image = image                                                   // 0x1cdeec01c
+            host.updateImage()                                                   // 0x1cdeec028
+        }
 
-    // UNREAD 0x1ce18b484
-    func unread_1ce18b484(_ backdrop: BackdropView) {
-        fatalError("UNREAD 0x1ce18b484")
+        // 0x1cdeedbec
+        func fn_1cdeedbec(_ flag: Bool) {
+            debugOverlay.isHidden = !flag                                        // 0x1cdeedc50
+        }
+
+        // 0x1ce18b308
+        func fn_1ce18b308() {
+            if let hostView = materialBackgroundView {
+                hostView.alpha = 1
+                if let contentView = hostView.contentView {
+                    contentView.isPaused = hostView.isPaused
+                    contentView.enableSetNeedsDisplay = hostView.isPaused
+                }
+            }
+            gradientView.alpha = 1
+            highContrastBackground.alpha = 1
+            videoOverlayView.isEnabled = true
+            videoOverlayView.fn_1cdeeded0(false)
+            fn_1cdeedb34(traitCollection.accessibilityContrast)
+        }
+
+        // 0x1ce18b42c
+        func fn_1ce18b42c() {
+            materialBackgroundView?.alpha = 0
+            gradientView.alpha = 0
+            highContrastBackground.alpha = 0
+            fn_1ce18b484()
+        }
+
+        // 0x1ce18b484
+        func fn_1ce18b484() {
+            videoOverlayView.isEnabled = false
+            videoOverlayView.fn_1cdeeded0(false)
+            fn_1cdeedb34(traitCollection.accessibilityContrast)
+        }
+
+        // 0x1cdeedb34
+        func fn_1cdeedb34(_ contrast: UIAccessibilityContrast) {
+            gradientView.isHidden = contrast == .high
+            materialBackgroundView?.isHidden = contrast == .high
+            videoOverlayView.isHighContrast = contrast == .high
+            videoOverlayView.fn_1cdeeded0(false)
+            highContrastBackground.isHidden = contrast != .high
+        }
     }
 
     // UNREAD 0x1e6368b90
