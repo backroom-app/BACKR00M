@@ -4,11 +4,10 @@ import Foundation
 import os
 
 // Literal port of MediaCoreUI/CAPackageView.swift (iOS 27.0.1, dyld cache 24A446).
-// Private QuartzCore/SwiftUI symbols live only inside #if MCUI_APPLE_INTERNAL.
-// UNREAD markers mark every body or symbol that is not yet read.
-// 0x1ce03a7a4 -> 0x1ce0eb5ec is the StateObject creation thunk, capturing loggingContext.
-// 0x1ce0eb734..0x1ce0eb818 finds <packageName>.ca via Bundle.URLForResource:withExtension:,
-// then loads with CAPackage.packageWithContentsOfURL:type:options:error: (options nil; type constant UNREAD).
+// 0x1ce03a7a4
+// 0x1ce0eb734
+// 0x1ce0eb7e8
+// 0x1ce0eb818
 
 #if MCUI_APPLE_INTERNAL
 extension MCUI {
@@ -335,22 +334,4 @@ fileprivate extension EnvironmentValues {
     // Address alias for stripped source property name; exact getter 0x1cded8a58.
     var mcui_0x1cded8a58: Color { self[MCUI.CAPackageViewForegroundColorKey.self] }
 }
-#endif
-
-#if MCUI_UNREAD
-extension CAPackageViewForegroundColorKey { // 0x1cdef1934
-    static func _valuesEqual(lhsWord0: UInt, lhsWord1: UInt, rhsWord0: UInt, rhsWord1: UInt) -> Bool { // 0x1cdef1934
-        let savedRhsWord1 = rhsWord1 // 0x1cdef194c
-        let savedRhsWord0 = rhsWord0 // 0x1cdef1950
-        let savedLhsWord1 = lhsWord1 // 0x1cdef1954
-        let savedLhsWord0 = lhsWord0 // 0x1cdef1958
-        let valueTypeMetadataResult = valueTypeMetadataAccessor() // 0x1cdef195c
-        let valueTypeMetadata = valueTypeMetadataResult // 0x1cdef1960
-        let argumentWord0 = savedLhsWord0 // 0x1cdef1964
-        let argumentWord1 = savedLhsWord1 // 0x1cdef1968
-        let argumentWord2 = savedRhsWord0 // 0x1cdef196c
-        let argumentWord3 = savedRhsWord1 // 0x1cdef1970
-        return swiftUIEnvironmentKeyValuesEqualDefault(argumentWord0, argumentWord1, argumentWord2, argumentWord3, valueTypeMetadata) // 0x1cdef1994
-    } // 0x1cdef1994
-} // 0x1cdef1994
 #endif
