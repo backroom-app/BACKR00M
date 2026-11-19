@@ -133,12 +133,12 @@ extension MCUI {
                         || (tapExcludedGeometries.trailingAccessories ?? .zero).contains(point)          // 0x1ce185494
                     MCUI.nowPlayingLogger.log("Mini player received tap at \(String(describing: point), privacy: .public). Will expand = \(!excluded, privacy: .public) based on excluded tap areas: \(String(describing: tapExcludedGeometries), privacy: .public).")   // 0x1ce185664
                     if !excluded {                                           // 0x1ce1856c0
-                        controller.transition(to: .fullScreen, animated: true)   // 0x1ce18573c
+                        // UNREAD 0x1ce12a50c
                     }
                 }
-                .coordinateSpace(name: tapExcludedGeometries)                    // 0x1cdec6d94
+                .coordinateSpace(name: "MediaCoreUI.NowPlaying.MiniPlayer.TapExcludedGeometries")
                 .onAppear {                                                      // 0x1cdec6ec4
-                    _tapExcludedGeometries.wrappedValue = tapExcludedGeometries    // 0x1ce185840
+                    // UNREAD 0x1ce18578c
                 }
                 .onDisappear {                                                   // 0x1cdec6fb0
                     // UNREAD 0x1ce18586c
@@ -147,7 +147,7 @@ extension MCUI {
                     DragGesture(minimumDistance: 50, coordinateSpace: .local)    // 0x1cdec7014
                         .onEnded { value in                                      // 0x1cdec70e8
                             guard value.translation.height < 0 else { return }    // 0x1ce18595c
-                            controller.transition(to: .fullScreen, animated: true)   // 0x1ce1859ac
+                            // UNREAD 0x1ce12a50c
                         },
                     including: .all)                                             // 0x1cdec7110
         }
