@@ -275,6 +275,11 @@ extension MCUI {
         }
     }
 
+    // 0x1ce245bc4
+    fileprivate class AnimatedViewState: ViewState {
+        var animationTimer: Timer?
+    }
+
     // AnimatedCAPackageView: struct 0x1ce245d84, internal.
     // Stored properties (field descriptor 0x1ce2608c4), declaration order:
     //   [0] let packageName: String   [1] let isAnimating: Bool   [2] let selectedState: String?   [3] var _state: StateObject<AnimatedViewState>
@@ -322,7 +327,7 @@ extension MCUI {
     }
 
     // 0x1ce0ec7e0
-    fileprivate static func fn_1ce0ec7e0(_ state: ViewState?) -> Bool {
+    fileprivate static func fn_1ce0ec7e0(_ state: AnimatedViewState?) -> Bool {
         guard let state else { return true }
         fn_1ce0ec1fc(state)
         return false
