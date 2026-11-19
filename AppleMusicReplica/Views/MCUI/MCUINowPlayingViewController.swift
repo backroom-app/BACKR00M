@@ -816,7 +816,7 @@ extension MCUI {
             // 0x1cdeecf40
             uiHostingController = hostingController
             // 0x1cdeecf64
-            unread_1ce1b57ec(collapsedVC!)
+            fn_1ce1b57ec(collapsedVC!)
             // 0x1cdeecf78
             preconditionFailure("UNREAD 0x1ce1b8e0c: self method, not ported")
             // UNREAD 0x1cdeecf98
