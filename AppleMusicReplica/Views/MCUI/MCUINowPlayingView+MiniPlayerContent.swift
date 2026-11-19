@@ -588,7 +588,7 @@ extension MCUI {
             VStack(alignment: .center, spacing: nil) {                              // 0x1d014c2d0
                 unread_1cdec4104(self)                                              // 0x1cdee7014
             }
-            .onChange(of: isPressed, initial: false) { isPressed in                 // 0x1cdedd43c
+            .onChange(of: isPressed, initial: false) { _, isPressed in              // 0x1cdedd43c
                 if isPressed {
                     pressManager.touchDown()                                        // 0x1ce037b1c, 0x1ce037de8
                 } else {
@@ -602,7 +602,7 @@ extension MCUI {
     }
 
     // 0x1cdec4104
-    func unread_1cdec4104<A: NowPlayingController>(_ button: TransportButton<A>) -> some View {
+    static func unread_1cdec4104<A: NowPlayingController>(_ button: TransportButton<A>) -> some View {
         fatalError("UNREAD 0x1cdec4104")
     }
     #endif
