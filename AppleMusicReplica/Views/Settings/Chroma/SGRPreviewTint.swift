@@ -1,10 +1,12 @@
 import UIKit
 
 final class SGRPreviewTint: UIView {
-    var _plate: SGRPreviewPlate?
-    var _glass: UIVisualEffectView?
+    var _plate: SGRPreviewPlate!
+    var _glass: UIVisualEffectView!
     var _far: Double = 0
-    var _color: UIColor?
+    var _color: UIColor!
+
+    required init?(coder: NSCoder) { fatalError() }
 
     init(frame: CGRect, radius: Double, far: Double) {
         super.init(frame: frame)
@@ -18,12 +20,13 @@ final class SGRPreviewTint: UIView {
         (_plate.layer as? CAGradientLayer)?.startPoint = CGPoint.zero
         (_plate.layer as? CAGradientLayer)?.endPoint = CGPoint(x: 1.0, y: 1.0)
         addSubview(_plate)
-        if unread0x7958dcResult != 0 {
+        if #available(iOS 26.0, *) {
             if !UIAccessibility.isReduceTransparencyEnabled {
                 _glass = UIVisualEffectView(frame: bounds)
                 _glass.autoresizingMask = UIView.AutoresizingMask(rawValue: 0x12)
                 _glass.overrideUserInterfaceStyle = .dark
-                unread0x18353cResult(glass: _glass, d0: radius, w1: 0)
+                _glass.cornerConfiguration = .uniformCorners(radius: .fixed(radius))
+                _glass.clipsToBounds = false
                 addSubview(_glass)
             }
         }
@@ -43,10 +46,10 @@ final class SGRPreviewTint: UIView {
         }
         let colors = [color.cgColor, newColor.cgColor]
         (_plate.layer as? CAGradientLayer)?.colors = colors
-        if unread0x7958dcResult != 0 {
+        if #available(iOS 26.0, *) {
             if _glass != nil {
-                let effect = UIGlassEffect(style: UNSURE_style_1)
-                let tint = color.withAlphaComponent(UNSURE_alpha_0_35)
+                let effect = UIGlassEffect(style: .clear)
+                let tint = color.withAlphaComponent(0.35)
                 effect.tintColor = tint
                 _glass.effect = effect
             }

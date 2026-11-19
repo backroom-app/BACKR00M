@@ -1,17 +1,19 @@
 import UIKit
 
-final class SGRSettingsPreview: UIView {
+class SGRSettingsPreview: UIView {
     var _cardHeight: Double = 0
     var _screenHeight: Double = 0
-    var _keys: NSArray?
-    var _values: NSDictionary?
-    var _changed: Any?
+    var _keys: NSArray!
+    var _values: NSDictionary!
+    var _changed: Any!
     var _shown: Bool = false
     var _readPending: Bool = false
-    var _screen: UIView?
+    var _screen: UIView!
     var _pinFocus: Double = 0
-    var _ring: UIView?
+    var _ring: UIView!
     var _ringTurn: UInt64 = 0
+
+    required init?(coder: NSCoder) { fatalError() }
 
     init?(cardHeight: Double, screenHeight: Double, background: UIColor?) {
         super.init(frame: CGRect(x: 0, y: 0, width: 357.78000000000003, height: cardHeight))
@@ -28,9 +30,8 @@ final class SGRSettingsPreview: UIView {
         self.addSubview(self._screen)
     }
 
-    func dealloc() {
+    deinit {
         NotificationCenter.default.removeObserver(self)
-        super.dealloc()
     }
 
     func scale() -> Double {
@@ -45,7 +46,7 @@ final class SGRSettingsPreview: UIView {
         return cardHeight / s
     }
 
-    func layoutSubviews() {
+    override func layoutSubviews() {
         super.layoutSubviews()
         let s = self.scale()
         let screenHeight = self._screenHeight
@@ -122,6 +123,7 @@ final class SGRSettingsPreview: UIView {
             }
             let ring = _ring!
             ring.layer.removeAllAnimations()
+            ring.layer.borderColor = UIColor(ModSettings.shared.accentColor).cgColor
             ring.frame = rect
             ring.alpha = 0
             `in`.addSubview(ring)
@@ -142,7 +144,7 @@ final class SGRSettingsPreview: UIView {
     func watchKeys(_ keys: NSArray, changed: Any) {
         _keys = NSArray(array: keys as [AnyObject])
         _values = readDefaults(for: keys)
-        _changed = (changed as AnyObject).copy()
+        _changed = changed
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(defaultsChanged),
@@ -152,6 +154,14 @@ final class SGRSettingsPreview: UIView {
     }
 
     @objc func defaultsChanged() {
+        DispatchQueue.main.async {
+            if self._readPending { return }
+            self._readPending = true
+            DispatchQueue.main.async {
+                self._readPending = false
+                self.readKeys()
+            }
+        }
     }
 
     func readKeys() {
@@ -160,7 +170,7 @@ final class SGRSettingsPreview: UIView {
         for key in _keys {
             let newValue = newValues[key]
             let oldValue = _values[key]
-            let isEqual = newValue?.isEqual(oldValue) ?? false
+            let isEqual = (newValue as AnyObject?)?.isEqual(oldValue) ?? false
             if !isEqual {
                 changedKey = key
             }

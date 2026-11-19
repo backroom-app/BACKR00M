@@ -238,6 +238,9 @@ struct BackendSettingsView: View {
                     .tint(.green)
                 settingDescription("Context menus render monochrome white instead of the red/blue accent color.")
             }
+            LibraryPreviewCardView()
+                .frame(height: 220)
+                .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
             VStack(alignment: .leading, spacing: 3) {
                 Picker("Library grid", selection: $mod.libraryGridColumns) {
                     Text("2 columns").tag(2)

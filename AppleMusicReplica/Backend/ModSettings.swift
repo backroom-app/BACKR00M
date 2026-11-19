@@ -13,7 +13,7 @@ import SwiftUI
 final class ModSettings: ObservableObject {
     static let shared = ModSettings()
 
-    private enum Key {
+    enum Key {
         static let lockScreenLyrics = "AMRModLockScreenLyrics"
         static let pinAnimatedArtwork = "AMRModPinAnimatedArtwork"
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"

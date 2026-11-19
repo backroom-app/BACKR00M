@@ -1,10 +1,12 @@
 import UIKit
 
 final class SGRSettingsPreviewPlay: UIView {
-    var _glyph: UIImageView?
-    var _word: UILabel?
+    var _glyph: UIImageView!
+    var _word: UILabel!
     var _glyphOnly: Bool = false
     var _rounded: Bool = false
+
+    required init?(coder: NSCoder) { fatalError() }
 
     static var ain_x26: UIImage?
 
@@ -12,9 +14,10 @@ final class SGRSettingsPreviewPlay: UIView {
         return self._glyphOnly
     }
 
-    func initWithFrame(_ frame: CGRect) -> SGRSettingsPreviewPlay? {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
         let x19 = self
-        x19.userInteractionEnabled = false
+        x19.isUserInteractionEnabled = false
         x19.backgroundColor = UIColor.white
         let d8 = frame.size.height * 0.5
         x19.layer.cornerRadius = d8
@@ -22,7 +25,6 @@ final class SGRSettingsPreviewPlay: UIView {
         x19._word = UILabel()
         x19._word.font = UIFont.systemFont(ofSize: 17.0, weight: UIFont.Weight.semibold)
         x19.addSubview(x19._word)
-        return x19
     }
 
     @objc override func layoutSubviews() {
@@ -43,7 +45,7 @@ final class SGRSettingsPreviewPlay: UIView {
             target = self._glyph
             d3 = d9
         } else {
-            let x20 = self._word
+            let x20: UILabel = self._word
             x20.sizeToFit()
             let wb1 = x20.bounds
             d9 = wb1.size.width.rounded(.up)
@@ -54,7 +56,7 @@ final class SGRSettingsPreviewPlay: UIView {
             d0 = max(d0, 0.0)
             d0 = d0 + 4.0
             let d1 = ((d8 + -44.0) * 0.5).rounded(.toNearestOrAwayFromZero)
-            let glyph = self._glyph
+            let glyph: UIImageView = self._glyph
             glyph.frame = CGRect(x: d0, y: d1, width: 44.0, height: 44.0)
             let gf = glyph.frame
             d10 = CGRectGetMaxX(gf) + -6.0
@@ -72,7 +74,7 @@ final class SGRSettingsPreviewPlay: UIView {
     }
 
     func setContentColor(_ color: UIColor?) {
-        let x20 = self._glyph
+        let x20: UIImageView = self._glyph
         x20.tintColor = color
         self._word.textColor = color
     }
