@@ -35,7 +35,7 @@ extension MCUI.NPVM.WindowProperties {
         default:
             break
         }
-        MCUI.nowPlayingLogger.log(level: .default, "Updated device metrics: \(deviceMetrics!.fn_1cdeb2690(), privacy: .public)")
+        MCUI.nowPlayingLogger.log(level: .default, "Updated device metrics: \(self.deviceMetrics!.fn_1cdeb2690(), privacy: .public)")
         deviceMetricsPublisher.send(deviceMetrics)
     }
 }
