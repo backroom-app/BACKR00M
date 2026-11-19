@@ -3,6 +3,7 @@ import Combine
 import Observation
 import UIKit
 
+#if MCUI_NEEDS_NPVM
 extension MCUI.NPVM.WindowProperties {
     // 0x1cdeb17a4
     func fn_1cdeb17a4(_ view: UIView) {
@@ -85,3 +86,4 @@ extension MCUI.NPVM.WindowProperties {
         }
     }
 }
+#endif
