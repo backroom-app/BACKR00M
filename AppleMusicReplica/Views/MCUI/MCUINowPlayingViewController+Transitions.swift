@@ -243,7 +243,7 @@ import UIKit
 import os
 
 extension MCUI.NowPlayingViewController {
-    func unread_1ce1b57ec(_ incoming: MCUI.ContentViewController) {
+    func fn_1ce1b57ec(_ incoming: MCUI.ContentViewController) {
         let collapsed = collapsedVC!                                     // 0x1ce1b5814
         if collapsed.parent != nil {                                     // 0x1ce1b5824
             collapsed.willMove(toParent: nil)                            // 0x1ce1b5844
