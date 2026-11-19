@@ -28,13 +28,13 @@ struct SolidGlassButtonStyle<S: Shape>: PrimitiveButtonStyle {
 }
 
 extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
-    static var universal: Self { SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()) }
-    static var universalCompact: Self { SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule(), useFullWidth: false, padding: 6, horizontalPadding: 14) }
+    static var universal: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule()) }
+    static var universalCompact: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule(), useFullWidth: false, padding: 6, horizontalPadding: 14) }
+    static var appleSignIn: Self { SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()) }
 }
 
 extension View {
     func universalButtonRow() -> some View {
-        listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+        listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
     }
 }
