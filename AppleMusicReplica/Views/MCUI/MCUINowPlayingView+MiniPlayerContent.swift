@@ -586,7 +586,7 @@ extension MCUI {
         // 0x1cdec2db0
         var body: some View {
             VStack(alignment: .center, spacing: nil) {                              // 0x1d014c2d0
-                unread_1cdec4104(self)                                              // 0x1cdee7014
+                fn_1cdec4104(self)                                                  // 0x1cdee7014
             }
             .onChange(of: isPressed, initial: false) { _, isPressed in              // 0x1cdedd43c
                 if isPressed {
@@ -602,8 +602,26 @@ extension MCUI {
     }
 
     // 0x1cdec4104
-    static func unread_1cdec4104<A: NowPlayingController>(_ button: TransportButton<A>) -> some View {
-        fatalError("UNREAD 0x1cdec4104")
+    @ViewBuilder
+    static func fn_1cdec4104<A: NowPlayingController>(_ button: TransportButton<A>) -> some View {
+        let image = button.configuration.image
+        let isLookup: Bool = { switch image { case .lookup: return true; default: return false } }()
+        if !isLookup {
+            if case .symbol(let symbol) = image {
+                SymbolTransportButton(symbol: symbol, action: { fatalError("UNREAD 0x1ce03c670") })
+            } else {
+                let package: (String, String) = { switch image { case .package(let name, let axLabel): return (name, axLabel); default: fatalError() } }()
+                AnimatedTransportButton(
+                    packageName: package.0,
+                    isAnimating: button.pressManager.isAnimating,
+                    action: { fatalError("UNREAD 0x1ce03c670") })
+                    .scaleEffect(x: button.configuration is NPVM.LeadingTransportButtonConfiguration ? -1 : 1, y: 1, anchor: .center)
+                    .accessibilityLabel(package.1)
+            }
+        } else {
+            let id: NowPlayingLookupID = { switch image { case .lookup(let id): return id; default: fatalError() } }()
+            LookupView<A>(id: id)
+        }
     }
     #endif
 
