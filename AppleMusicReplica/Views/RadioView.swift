@@ -350,7 +350,7 @@ struct RadioView: View {
                              openSettings: { showSettings = true })
             }
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .usesToolbarBackgroundSetting(hideScrollBlur: true)
+            .usesToolbarBackgroundSetting()
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
             }
