@@ -24,6 +24,7 @@ struct ModulesScreen: View {
     @State private var message: String?
     @State private var detail: ModuleInfo?
     @State private var showIcons = false
+    @Environment(\.editMode) private var editMode
 
     private var installedInOrder: [ModuleInfo] {
         var seen = Set<String>()
@@ -115,16 +116,18 @@ struct ModulesScreen: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Toggle("", isOn: Binding(
-                get: { module.roles.contains { ModuleRoles.isOn(module.moduleID, $0) } },
-                set: { on in
-                    for role in module.roles {
-                        ModuleRoles.setOn(on, moduleID: module.moduleID, role: role)
-                    }
-                    registry.rolesChanged()
-                }))
-                .labelsHidden()
-                .tint(ModSettings.accent)
+            if editMode?.wrappedValue.isEditing != true {
+                Toggle("", isOn: Binding(
+                    get: { module.roles.contains { ModuleRoles.isOn(module.moduleID, $0) } },
+                    set: { on in
+                        for role in module.roles {
+                            ModuleRoles.setOn(on, moduleID: module.moduleID, role: role)
+                        }
+                        registry.rolesChanged()
+                    }))
+                    .labelsHidden()
+                    .tint(ModSettings.accent)
+            }
         }
     }
 
