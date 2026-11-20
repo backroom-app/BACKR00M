@@ -88,3 +88,12 @@ FOUNDATION_EXTERN NSNotificationName const _UIWindowSceneDidBeginLiveResizeNotif
 FOUNDATION_EXTERN NSNotificationName const _UIWindowSceneDidEndLiveResizeNotification;
 FOUNDATION_EXTERN BOOL UIViewIgnoresTouchEvents(UIView *view);
 NS_ASSUME_NONNULL_END
+
+NS_ASSUME_NONNULL_BEGIN
+@interface UITabBar (AMRPrivateMCUI)
+- (void)_setBackgroundView:(UIView *)view;
+@end
+@interface UIView (AMRPrivateMCUIAccessibility)
+- (void)_accessibilitySetSortPriority:(NSInteger)priority;
+@end
+NS_ASSUME_NONNULL_END

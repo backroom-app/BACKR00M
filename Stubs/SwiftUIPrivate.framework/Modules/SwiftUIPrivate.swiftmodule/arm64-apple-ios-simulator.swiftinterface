@@ -29,3 +29,10 @@ import _SwiftConcurrencyShims
     get
   }
 }
+@available(iOS 13.0, macOS 10.15, *)
+extension SwiftUICore.ModifiedContent where Modifier == SwiftUI.AccessibilityAttachmentModifier {
+  @_silgen_name("$s7SwiftUI15ModifiedContentVA2A31AccessibilityAttachmentModifierVRs_rlE27accessibilityAutomationTypeyACyxAEGs6UInt64VF")
+  public func accessibilityAutomationType(_ type: Swift.UInt64) -> SwiftUICore.ModifiedContent<Content, SwiftUI.AccessibilityAttachmentModifier>
+  @_silgen_name("$s7SwiftUI15ModifiedContentVA2A31AccessibilityAttachmentModifierVRs_rlE28accessibilityCustomAttribute_5valueACyxAEGSS_SbtF")
+  public func accessibilityCustomAttribute(_ name: Swift.String, value: Swift.Bool) -> SwiftUICore.ModifiedContent<Content, SwiftUI.AccessibilityAttachmentModifier>
+}

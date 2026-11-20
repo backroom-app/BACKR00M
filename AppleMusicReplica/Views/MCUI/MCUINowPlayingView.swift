@@ -200,7 +200,7 @@ extension MCUI {
                         // 0x1cdeb4058 accessibilityAutomationType(_: UInt64) with mov w0,#3, and 0x1cdeb40a0 accessibilityCustomAttribute(_:value:). Both are
                         // ModifiedContent members where Modifier == AccessibilityAttachmentModifier (no new wrapper in the bodytype). Access level not verified.
                         .accessibilityAutomationType(3)
-                        .accessibilityCustomAttribute("AXHitTestShouldFallbackToNearestChild", true)
+                        .accessibilityCustomAttribute("AXHitTestShouldFallbackToNearestChild", value: true)
                         // 0x1cdeb41b0 View.disabled(_:), which is the bodytype's _EnvironmentKeyTransformModifier<Bool>. Bool = (byte +0x10 of the EnvironmentObject == 2), see NOTES
                         .disabled(lifecycle.transitionPhase == .expanded)
                         // 0x1cdeb4368 View.offset(x:y:) with x = 0 (0x1cdeb434c). y is computed as described in NOTES
@@ -210,8 +210,8 @@ extension MCUI {
 #endif
 #if MCUI_NEEDS_MCUI
                     // builder child 2: Optional<MiniPlayerNoticeView<A>>, present when noticeSession != nil (0x1cdeb456c..0x1cdeb4608)
-                    if miniPlayerNotice.noticeSession != nil {
-                        MiniPlayerNoticeView<A>(/* UNREAD init arguments */)
+                    if let noticeSession = miniPlayerNotice.noticeSession {     // 0x1cdeb45e8
+                        MiniPlayerNoticeView<A>(lookupID: noticeSession.lookupID)   // 0x1cdeb461c, 0x1cdeb4668
                             // 0x1cdfb48d0: move(edge: 0), move(edge: 2), asymmetric(insertion:removal:).
                             // SwiftUICore.Edge 0x18939fad4: top, leading, bottom, trailing.
                             .transition(.asymmetric(insertion: .move(edge: .top), removal: .move(edge: .bottom)))
