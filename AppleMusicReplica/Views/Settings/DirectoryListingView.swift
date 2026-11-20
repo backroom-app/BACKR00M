@@ -54,22 +54,11 @@ struct DirectoryListingView: View {
             if !audioFiles.isEmpty {
                 Section("Audio Files (\(audioFiles.count))") {
                     ForEach(Array(audioFiles.enumerated()), id: \.element.path) { index, fileURL in
+                        let item = track(for: fileURL)
                         Button {
                             playFile(at: index)
                         } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "music.note")
-                                    .foregroundStyle(.secondary)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(track(for: fileURL).title)
-                                        .foregroundStyle(.white)
-                                        .lineLimit(1)
-                                    Text(fileURL.lastPathComponent)
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(1)
-                                }
-                            }
+                            SettingsSongRow(artwork: item.artworkURL, title: item.title, subtitle: fileURL.lastPathComponent)
                         }
                     }
                 }
