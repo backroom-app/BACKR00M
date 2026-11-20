@@ -212,6 +212,20 @@ extension MCUI {
         }
     }
 }
+
+extension MCUI.Artwork: View {
+    // 0x1cdede7b0
+    var body: some View {
+        let specs = (layout == nil || layout == .compact || layout == .compactLandscape)   // 0x1cdede8f0
+            ? MCUI.NowPlayingMiniPlayerSpecs.compactSpecs : MCUI.NowPlayingMiniPlayerSpecs.regularSpecs
+        let label = String(localized: LocalizationValue("Mini Player Artwork"), table: nil, bundle: nil, locale: .current,
+                           comment: "Accessibility label for Mini Player artwork")   // 0x1cdededc0
+        let treatment = unread_0x1cded78c8(controller)                                 // 0x1cdedef90
+        let layoutValue = unread_0x1cdeb2e54(layout)                                   // 0x1cdede9d4
+        let stillAspectRatio = MCUI.miniPlayerStillAspectRatio(treatment)              // 0x1cdedebe0
+        unread_0x1cdede7b0Rest(label, specs, layoutValue, stillAspectRatio)             // 0x1cdedec84
+    }
+}
 #endif
 
 // MARK: - BackgroundArtwork (descriptor 0x1ce23f6e8)
