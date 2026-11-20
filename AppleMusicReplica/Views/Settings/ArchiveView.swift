@@ -40,6 +40,8 @@ struct ArchiveView: View {
                             Button("Delete All Permanently", role: .destructive) {
                                 confirmDeleteAll = true
                             }
+                            .buttonStyle(.universal)
+                            .universalButtonRow()
                         }
                     }
                 }
