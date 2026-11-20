@@ -202,12 +202,12 @@ struct BackendSettingsView: View {
                 Toggle("Lockscreen lyrics", isOn: $mod.lockScreenLyrics)
                 settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
             }
-            SettingPreview(keys: [ModSettings.Key.hideToolbarBackground]) { PreviewLibraryScreen() }
+            LibrarySettingPreview(part: .toolbar)
             SettingRow {
                 Toggle("Hide iOS 27 toolbar background", isOn: $mod.hideToolbarBackground)
                 settingDescription("Hides the rectangle background behind the toolbar across the app")
             }
-            SettingPreview(keys: [ModSettings.Key.accentColor]) { PreviewLibraryScreen() }
+            LibrarySettingPreview(part: .accent)
             SettingRow {
                 ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
             }
@@ -228,7 +228,7 @@ struct BackendSettingsView: View {
                 Toggle("Disable colorful context menus", isOn: $mod.plainContextMenus)
                 settingDescription("Context menus render monochrome white instead of the red/blue accent color.")
             }
-            SettingPreview(keys: [ModSettings.Key.libraryGridColumns]) { PreviewLibraryScreen() }
+            LibrarySettingPreview(part: .grid)
             SettingRow(title: "Library grid") {
                 Picker("Library grid", selection: $mod.libraryGridColumns) {
                     Text("2 columns").tag(2)
