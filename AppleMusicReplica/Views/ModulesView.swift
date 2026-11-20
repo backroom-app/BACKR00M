@@ -83,12 +83,14 @@ struct ModulesScreen: View {
                 }
                 .accessibilityLabel("What the icons mean")
                 .popover(isPresented: $showIcons) {
-                    TipCard(
-                        image: Image(systemName: "questionmark.circle"),
-                        title: Text("What the icons mean"),
-                        message: Text("Doc: plays songs. List: finds songs on trackers. Order matters: modules higher up are asked first.")
-                    ) { showIcons = false }
-                    .presentationCompactAdaptation(.popover)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("What the icons mean")
+                            .font(.headline)
+                        Text("Doc: plays songs. List: finds songs on trackers. Order matters: modules higher up are asked first.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .arrowPopoverStyle(width: 300)
                 }
             }
         }

@@ -62,7 +62,7 @@ custom_rules:
   no_tip_in_button_popover:
     name: "One-time tip behind a button"
     regex: "\\.popover\\(isPresented:[^\\n]*\\{\\s*\\n\\s*TipView\\("
-    message: "A tip shows once and then stays empty; for a help button use TipCard in the popover"
+    message: "A tip shows once and then stays empty; for a help button put the text in a popover with arrowPopoverStyle"
     severity: error
   one_song_row:
     name: "Hand-built song row"
