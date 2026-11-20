@@ -40,16 +40,26 @@ extension View {
         listRowInsets(EdgeInsets(top: 6, leading: universalButtonRowInset, bottom: 6, trailing: universalButtonRowInset))
     }
 
-    func universalButtonFloating() -> some View {
-        modifier(UniversalButtonFloating())
+    func floatingUniversalButton(_ title: String, action: @escaping () -> Void) -> some View {
+        modifier(FloatingUniversalButton(title: title, action: action))
     }
 }
 
-private struct UniversalButtonFloating: ViewModifier {
+private struct FloatingUniversalButton: ViewModifier {
+    let title: String
+    let action: () -> Void
+
     func body(content: Content) -> some View {
         content
-            .padding(.horizontal, universalButtonRowInset)
-            .padding(.bottom, universalButtonRowInset)
-            .ignoresSafeArea(.container, edges: .bottom)
+            .contentMargins(.bottom, 72, for: .scrollContent)
+            .overlay(alignment: .bottom) {
+                Button(action: action) {
+                    Text(title)
+                }
+                .buttonStyle(.universal)
+                .padding(.horizontal, universalButtonRowInset)
+                .padding(.bottom, universalButtonRowInset)
+                .ignoresSafeArea(.container, edges: .bottom)
+            }
     }
 }

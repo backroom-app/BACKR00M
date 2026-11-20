@@ -82,14 +82,8 @@ struct BackendSettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .usesToolbarBackgroundSetting()
-            .safeAreaInset(edge: .bottom) {
-                Button {
-                    showFileImporter = true
-                } label: {
-                    Text("Import audio")
-                }
-                .buttonStyle(.universal)
-                .universalButtonFloating()
+            .floatingUniversalButton("Import audio") {
+                showFileImporter = true
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
