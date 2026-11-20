@@ -52,13 +52,16 @@ private struct FloatingUniversalButton: ViewModifier {
     func body(content: Content) -> some View {
         content
             .contentMargins(.bottom, 72, for: .scrollContent)
-            .overlay(alignment: .bottom) {
-                Button(action: action) {
-                    Text(title)
+            .overlay {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    Button(action: action) {
+                        Text(title)
+                    }
+                    .buttonStyle(.universal)
+                    .padding(.horizontal, universalButtonRowInset)
+                    .padding(.bottom, universalButtonRowInset)
                 }
-                .buttonStyle(.universal)
-                .padding(.horizontal, universalButtonRowInset)
-                .padding(.bottom, universalButtonRowInset)
                 .ignoresSafeArea(.container, edges: .bottom)
             }
     }
