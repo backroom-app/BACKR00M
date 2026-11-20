@@ -1,10 +1,3 @@
-// Access: Apple declares OpacityModifier, AutomationModifier and RegisterExcludedGeometryModifier file-private (types.tsv 4th column);
-// here they are internal in `MCUI` so other MCUI files can use them (same convention as MCUIArtworkModifiers.swift line 1).
-// Literal port of MediaCoreUI (iOS 27.0.1, 24A446) mini-bar ViewModifiers. Every line cites the address it was read from.
-// Gates for binary-only symbols and incomplete portions (no public substitutes):
-//   MCUI_APPLE_INTERNAL  SwiftUI.LazyState / LazyState2 via `import SwiftUIPrivate` (exact Apple symbols; no public look-alike; no #else).
-//   MCUI_NEEDS_MCUI      needs NowPlayingController / RootController / NowPlayingViewControllerProxy (declared only under that gate).
-//   MCUI_UNREAD          a frame or body that is not read yet. This code is not compiled until its read is finished.
 
 import SwiftUI
 import Observation
@@ -14,26 +7,20 @@ import os
 import SwiftUIPrivate
 #endif
 
-// MARK: - OpacityModifier (descriptor 0x1ce2385f0; Apple: fileprivate, anonymous parent 0x1ce2385e8)
-// Fields, descriptor order (types resolved through indirect refs):
-//   opaqueForPlayerStyle  NowPlayingViewModel.PlayerStyle                        1 byte at +0
-//   __playerStyle         SwiftUI.LazyState<PlayerStyle>                         (SwiftUIPrivate)
-//   _presentation         SwiftUI.Environment<NowPlayingViewModel.Presentation>  (Observable overload)
-// init 0x1cdedd1bc: strb of the indirect PlayerStyle arg into +0. LazyState(wrappedValue:) 0x1cdedd264 with autoclosure 0x1cdeef2a8
-//   (stores byte 0 = .mini). Environment(Presentation.self) 0x1cdedd28c. The init label is taken from the field name (usage at
-//   MCUINowPlayingView.swift:222 is not verified against the binary).
-// bodytype: some(onChange)<ModifiedContent<ModifiedContent<_ViewModifier_Content<OpacityModifier>, _OpacityEffect>, _AppearanceActionModifier>, NowPlayingViewModel.PlayerStyle>
-// body(content:) witness 0x1cdeb39d8 -> thunk to 0x1cdeb36d4.
+// 0x1ce2385f0, 0x1ce2385e8
+// 0x1cdedd1bc, 0x1cdedd264, 0x1cdeef2a8
+// 0x1cdedd28c
+// 0x1cdeb39d8, 0x1cdeb36d4
 #if MCUI_APPLE_INTERNAL
 extension MCUI {
     struct OpacityModifier {
         let opaqueForPlayerStyle: MCUI.NPVM.PlayerStyle
-        var __playerStyle: LazyState<MCUI.NPVM.PlayerStyle>                // Apple `_playerStyle` wrapper storage
-        @Environment(MCUI.NPVM.Presentation.self) var presentation       // storage _presentation
+        var __playerStyle: LazyState<MCUI.NPVM.PlayerStyle>
+        @Environment(MCUI.NPVM.Presentation.self) var presentation
 
         init(opaqueForPlayerStyle: MCUI.NPVM.PlayerStyle) {
-            self.opaqueForPlayerStyle = opaqueForPlayerStyle                // 0x1cdedd1d8..0x1cdedd238 (strb at +0)
-            self.__playerStyle = LazyState(wrappedValue: .mini)             // 0x1cdedd264; autoclosure 0x1cdeef2a8 returns case 0
+            self.opaqueForPlayerStyle = opaqueForPlayerStyle   // 0x1cdedd1d8, 0x1cdedd238
+            self.__playerStyle = LazyState(wrappedValue: .mini)   // 0x1cdedd264, 0x1cdeef2a8
             self._presentation = Environment(MCUI.NPVM.Presentation.self)  // 0x1cdedd28c
         }
     }
@@ -43,12 +30,12 @@ extension MCUI.OpacityModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(__playerStyle.wrappedValue == opaqueForPlayerStyle ? 1 : 0) // 0x1cdeb37f0..0x1cdeb3828
-            .onAppear {                                                        // 0x1cdeb38ac..0x1cdeb38c4; 0x1cdf371a4 -> 0x1cdf36474
+            .onAppear {   // 0x1cdeb38ac, 0x1cdeb38c4, 0x1cdf371a4, 0x1cdf36474
                 let playerStyle = presentation.playerStyle                    // 0x1cdf36580..0x1cdf365d4
                 MCUI.nowPlayingLogger.log("OpacityModifier for \(String(describing: opaqueForPlayerStyle), privacy: .public). Initial player style: \(String(describing: playerStyle), privacy: .public)") // 0x1cdf36690..0x1cdf3673c
                 __playerStyle.wrappedValue = playerStyle                       // 0x1cdf367b4..0x1cdf367dc
             }
-            .onChange(of: presentation.playerStyle, initial: false) { oldValue, newValue in // 0x1cdeb38c8..0x1cdeb399c; 0x1cdf37328 -> 0x1cdf36820
+            .onChange(of: presentation.playerStyle, initial: false) { oldValue, newValue in   // 0x1cdeb38c8, 0x1cdeb399c, 0x1cdf37328, 0x1cdf36820
                 MCUI.nowPlayingLogger.log("OpacityModifier for \(String(describing: opaqueForPlayerStyle), privacy: .public). Updated player style: \(String(describing: oldValue), privacy: .public) -> \(String(describing: newValue), privacy: .public)") // 0x1cdf36934..0x1cdf36ad0
                 __playerStyle.wrappedValue = newValue                          // 0x1cdf36b3c..0x1cdf36b64
             }
@@ -56,29 +43,27 @@ extension MCUI.OpacityModifier: ViewModifier {
 }
 #endif
 
-// MARK: - AutomationModifier (descriptor 0x1ce24a858; Apple: fileprivate, anonymous parent 0x1ce24a850)
-// Fields: identifier: String; attributes: [String]; _placement: SwiftUI.Environment<PlayerStyle> (Apple: @Environment(\.playerStyle)).
-// bodytype: ModifiedContent<_ViewModifier_Content<AutomationModifier>, AccessibilityAttachmentModifier>
-// body witness 0x1ce17c700 -> 0x1ce17c5c4; identifier construction 0x1ce0ae700; bundle prefix 0x1ce0ae860.
-// 0x1ce17c748 initializes placement with keypath 0x1ce214400 -> 0x1cdee94dc -> 0x1cdedb378.
-// Getter 0x1cdedb390 uses witness accessor 0x1cdee365c, witness 0x1ce1ec610, metadata 0x1ee69db18.
+// 0x1ce24a858, 0x1ce24a850
+// 0x1ce17c700, 0x1ce17c5c4, 0x1ce0ae700, 0x1ce0ae860
+// 0x1ce17c748, 0x1ce214400, 0x1cdee94dc, 0x1cdedb378
+// 0x1cdedb390, 0x1cdee365c, 0x1ce1ec610, 0x1ee69db18
 extension MCUI {
-    // Apple: fileprivate (anonymous parent 0x1ce2385a0); internal for the split port.
-    struct __Key_nowPlayingPlacement: EnvironmentKey {                          // descriptor 0x1ce2385a8
-        static var defaultValue: NPVM.PlayerStyle { .fullScreen }              // 0x1cdeef33c: byte 1
+    // 0x1ce2385a0
+    struct __Key_nowPlayingPlacement: EnvironmentKey {   // 0x1ce2385a8
+        static var defaultValue: NPVM.PlayerStyle { .fullScreen }   // 0x1cdeef33c
     }
 }
 extension EnvironmentValues {
     var nowPlayingPlacement: MCUI.NPVM.PlayerStyle {
         get { self[MCUI.__Key_nowPlayingPlacement.self] }                       // 0x1cdedb378..0x1cdedb3a8
-        set { self[MCUI.__Key_nowPlayingPlacement.self] = newValue }            // same writable keypath 0x1ce1f9cf0
+        set { self[MCUI.__Key_nowPlayingPlacement.self] = newValue }   // 0x1ce1f9cf0
     }
 }
 extension MCUI {
     struct AutomationModifier: ViewModifier {
         let identifier: String
         let attributes: [String]
-        // Both 0x1ce214400 and 0x1ce1f9cf0 read EnvironmentValues -> NPVM.PlayerStyle through 0x1cdedb378.
+        // 0x1ce214400, 0x1ce1f9cf0, 0x1cdedb378
         @Environment(\.nowPlayingPlacement) var placement: MCUI.NPVM.PlayerStyle
 
         func body(content: Content) -> some View {
@@ -92,35 +77,33 @@ extension MCUI {
     }
 }
 
-// MARK: - NowPlayingView.MetadataInteractionModifier<A> (descriptor 0x1ce2393d8)
-// FRAME (0x1ce2393d8): transform: Transform; enum descriptor 0x1ce239414: button(source: NPVM.MetadataButtonAction.Source?), none.
-// bodytype: _ConditionalContent<ModifiedContent<_ViewModifier_Content<NowPlayingView.MetadataInteractionModifier<A>>, ButtonModifier<A>>, _ViewModifier_Content<NowPlayingView.MetadataInteractionModifier<A>>>
+// 0x1ce2393d8
+// 0x1ce2393d8, 0x1ce239414
 #if MCUI_NEEDS_MCUI
 extension MCUI {
     struct MetadataInteractionModifier<A: NowPlayingController> {
-        enum Transform {                                                       // 0x1ce239414 (button payload tags 0/1/2; none = 3)
+        enum Transform {   // 0x1ce239414
             case button(source: NPVM.MetadataButtonAction.Source?)
             case none
         }
-        let transform: Transform                                               // field record 0x1ce2393d8
+        let transform: Transform   // 0x1ce2393d8
         init(transform: Transform) { self.transform = transform }              // 0x1cdf55590..0x1cdf55598
     }
 }
 #endif
-// Body witness 0x1cdf5563c -> 0x1cdf551f0: transform == .none returns content (0x1cdf553bc..0x1cdf55408);
-// .button(source:) applies ButtonModifier<A> built by 0x1cdf554e4 (source at +0, LazyState2 action 0x1cdf5559c, RootController() 0x1cdf55570).
-// UNREAD 0x1cdf554e4 external ButtonModifier initializer surface (owned by mini-bar buttons builder); body waits for its declaration.
+// 0x1cdf5563c, 0x1cdf551f0, 0x1cdf553bc, 0x1cdf55408
+// 0x1cdf554e4, 0x1cdf5559c, 0x1cdf55570
+// UNREAD 0x1cdf554e4
 
-// MARK: - NowPlayingView.ExpandsNowPlayingModifier<A> (descriptor 0x1ce24ab7c)
-// FRAME 0x1ce24ab7c: _tapExcludedGeometries: SwiftUI.LazyState2<TapExcludedGeometries>,
-// _controller: RootController<A>, _viewController: EnvironmentObject<NowPlayingViewControllerProxy<A>>.
-// bodytype: bodytype.py failed with IndexError on a generic substitution (associated witness 0x1ce2349cf).
+// 0x1ce24ab7c
+// 0x1ce24ab7c
+// 0x1ce2349cf
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 extension MCUI {
     struct ExpandsNowPlayingModifier<A: NowPlayingController>: ViewModifier {
-        var _tapExcludedGeometries: LazyState2<TapExcludedGeometries>           // field 0; exact SwiftUIPrivate symbol
-        @RootController<A> var controller                                     // field 1, init 0x1cdedced8
-        @EnvironmentObject var viewController: NowPlayingViewControllerProxy<A> // field 2, init 0x1cdedcf24
+        var _tapExcludedGeometries: LazyState2<TapExcludedGeometries>
+        @RootController<A> var controller   // 0x1cdedced8
+        @EnvironmentObject var viewController: NowPlayingViewControllerProxy<A>   // 0x1cdedcf24
 
         // 0x1cdec6414
         func body(content: Content) -> some View {
@@ -139,7 +122,7 @@ extension MCUI {
                 .coordinateSpace(name: "MediaCoreUI.NowPlaying.MiniPlayer.TapExcludedGeometries")
                 .onAppear {                                                      // 0x1cdec6ec4
                     // 0x1ce18578c
-                    viewController.viewController?.miniPlayerAccessoryControlsGeometry = _tapExcludedGeometries.wrappedValue
+                    fn_1ce1bdac0(viewController, _tapExcludedGeometries.wrappedValue)
                 }
                 .onDisappear {                                                   // 0x1cdec6fb0
                     fn_1ce1bdac0(viewController, nil)                            // 0x1ce18586c
@@ -156,37 +139,34 @@ extension MCUI {
     }
 }
 #endif
-// init 0x1cdedce74 takes A metadata and witness ONLY, not a controller instance; the mini content call site must use init().
-// LazyState2 builder 0x1cdedf15c captures closure 0x1ce185240; body witness 0x1cdedf7a0 -> 0x1cdec6414.
-// Body starts with .environment(tapExcludedGeometries), .contentShape(Rectangle()), then DragGesture in local space.
+// 0x1cdedce74
+// 0x1cdedf15c, 0x1ce185240, 0x1cdedf7a0, 0x1cdec6414
 // 0x1cdec6c98
 
-// MARK: - ApplyingWidthConstraints (descriptor 0x1ce249810)
-// Fields: _layout: Environment<DeviceMetrics.Layout?> (keypath; the existing \.mcuiDeviceMetrics.layout at MCUIArtwork.swift:152 is not verified against Apple's keypath 0x1ce1f9a40);
-//   _windowProperties: Environment<NPVM.WindowProperties> (Observable overload);
-//   __regularConstraint: LazyState<NowPlayingMiniPlayerAccessoryLayout.WidthConstraint> (types.tsv 791; the parent NowPlayingMiniPlayerAccessoryLayout is not declared in MCUI).
-// body witness 0x1cdecf388 is NOT READ. UNREAD.
+// 0x1ce249810
+// 0x1ce1f9a40
+// UNREAD 0x1cdecf388
 
-// MARK: - RegisterExcludedGeometryModifier (descriptor 0x1ce24abc0; Apple: fileprivate, anonymous parent 0x1ce24abb8)
-// FRAME 0x1ce24abc0: geometry, _tapExcludedGeometries, __frame (in this order).
-// bodytype: ModifiedContent <y> some(onChange)<ModifiedContent<_ViewModifier_Content<RegisterExcludedGeometryModifier>, _GeometryActionModifier<CGRect, CGRect, SQ, <?1>, <?2>, <?C>, <?o>, <?r>, <?e>>, <?r>, <?a>, <?p>, <?h>, <?i>, <?c>, <?s><<?H>, <?C>, <?g>>>, Optional<CGRect>, Optional<CGRect>, SQ, <?H>, <?P>, CGRect, SQ, _GeometryActionModifier<CGRect, CGRect, SQ, <?1>, <?2>, <?C>, <?o>, <?r>, <?e>><<?H>, <?C>, <?H>, <?C>, <?g>, <?0>>, _AppearanceActionModifier>
-// Above is bodytype.py output verbatim; its renderer does not handle the repeated CoreGraphics substitutions.
+// 0x1ce24abc0, 0x1ce24abb8
+// 0x1ce24abc0
 #if MCUI_APPLE_INTERNAL
 extension MCUI {
     struct RegisterExcludedGeometryModifier: ViewModifier {
-        let geometry: ReferenceWritableKeyPath<TapExcludedGeometries, CGRect?> // descriptor field 0
-        @Environment(TapExcludedGeometries.self) var tapExcludedGeometries    // descriptor field 1; Observable environment overload
-        var __frame: LazyState<CGRect?>                                      // descriptor field 2
+        let geometry: ReferenceWritableKeyPath<TapExcludedGeometries, CGRect?>
+        @Environment(TapExcludedGeometries.self) var tapExcludedGeometries
+        var __frame: LazyState<CGRect?>
         func body(content: Content) -> some View {
             content
                 .onGeometryChange(for: CGRect.self, of: { proxy in fn_1cdee28dc(proxy) }, action: { value in
-                    unread_1ce186374(value, tapExcludedGeometries, geometry)     // 0x1ce186374
+                    // 0x1ce186374
+                    __frame.wrappedValue = value
                 })
                 .onChange(of: __frame.wrappedValue, initial: true) { _, _ in
                     tapExcludedGeometries[keyPath: geometry] = __frame.wrappedValue // 0x1ce185a40
                 }
                 .onDisappear {
-                    unread_1ce186518()                                           // 0x1ce186518
+                    // 0x1ce186518
+                    tapExcludedGeometries[keyPath: geometry] = nil
                 }
         }
     }
@@ -197,25 +177,26 @@ func fn_1cdee28dc(_ proxy: GeometryProxy) -> CGRect {
     proxy.frame(in: .named("MediaCoreUI.NowPlaying.MiniPlayer.TapExcludedGeometries"))
 }
 
-func unread_1ce186374(_ value: CGRect, _ tapExcludedGeometries: MCUI.TapExcludedGeometries, _ geometry: ReferenceWritableKeyPath<MCUI.TapExcludedGeometries, CGRect?>) { fatalError("UNREAD 0x1ce186374") }
-func unread_1ce186518() { fatalError("UNREAD 0x1ce186518") }
 #endif
 
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 // 0x1ce1bdac0
 func fn_1ce1bdac0<A: NowPlayingController>(_ proxy: MCUI.NowPlayingViewControllerProxy<A>, _ value: MCUI.TapExcludedGeometries?) {
     if let viewController = proxy.viewController {                               // 0x1ce1bdae0
-        unread_1ce1baf24(viewController, value)                                  // 0x1ce1bdb0c, 0x1ce1bdb14
+        fn_1ce1baf24(viewController, value)                                      // 0x1ce1bdb0c, 0x1ce1bdb14
     }
 }
 
-func unread_1ce1baf24<A: NowPlayingController>(_ viewController: MCUI.NowPlayingViewController<A>, _ value: MCUI.TapExcludedGeometries?) { fatalError("UNREAD 0x1ce1baf24") }
+// 0x1ce1baf24
+func fn_1ce1baf24<A: NowPlayingController>(_ viewController: MCUI.NowPlayingViewController<A>, _ value: MCUI.TapExcludedGeometries?) {
+    viewController.miniPlayerAccessoryControlsGeometry = value
+}
 #endif
 
-// MARK: - TapExcludedGeometries (descriptor 0x1ce24aad4, class)
-// FRAME 0x1ce24aad4: leadingAccessories: CGRect?, trailingAccessories: CGRect?, _$observationRegistrar: ObservationRegistrar.
-// Debug witness 0x1ce185e6c -> 0x1ce185d04 reads the stored fields directly (no Observation access).
-// init allocation 0x1ce185240..0x1ce1852a0: both optionals nil (tag 1); ObservationRegistrar.init() at 0x1ce185290.
+// 0x1ce24aad4
+// 0x1ce24aad4
+// 0x1ce185e6c, 0x1ce185d04
+// 0x1ce185240, 0x1ce1852a0, 0x1ce185290
 #if MCUI_UNREAD
 extension MCUI.TapExcludedGeometries: CustomDebugStringConvertible {
     var debugDescription: String {                                            // 0x1ce185d04..0x1ce185e68
@@ -257,357 +238,159 @@ extension MCUI {
 }
 #endif
 
-// ===== Wave 3 Haiku micro-ports (Nov 16 2026). Pseudo-Swift, gated: never compiled until each is finished and checked.
 #if MCUI_UNREAD
-// ---- 0x1cdecf388: ApplyingWidthConstraints body (thunk -> 0x1cdebf4ec): onChange(of:initial:)
-// Port of 0x1cdecf388 (thunk) -> 0x1cdebf4ec: ApplyingWidthConstraints body witness.
-// Thunk: 0x1cdecf388 b 0x1cdebf4ec (no other logic on the path). Entry is in the target.
-// Literal register-level port; not compilable as-is. Unnamed bl targets are address-only.
+// 0x1cdecf388, 0x1cdebf4ec
+// 0x1cdecf388, 0x1cdebf4ec
+// 0x1cdecf388, 0x1cdebf4ec
 
 extension ApplyingWidthConstraints {
-    // 0x1cdebf4ec  pacibsp / prologue: saves x19-x30; x23 = self (from x20), x27 = content (x0), x28 = indirect return (x8)
+    // 0x1cdebf4ec
     func body(content: Content) -> some View {
-        // 0x1cdebf510-0x1cdebf518  x23 = self, x27 = content, x28 = return slot
+        // 0x1cdebf510, 0x1cdebf518
         // 0x1cdecf38c
 
-        // 0x1cdebf52c-0x1cdebf57c  signed-pointer (autda) loads of the metadata vtable slot at +0x40 (instance size)
-        // 0x1cdebf580-0x1cdebf590  dynamic stack alloc of size(+0x40) rounded to 16 -> x24 (value buffer)
-        // 0x1cdebf594-0x1cdeb0b54  bl with adrp targets 0x1e790c000+0xae0 / 0x1ce211000+0x7a8  // address-only: unnamed
-        // 0x1cdebf5a8-0x1cdebf5e4  second dynamic alloc of metadata size -> x22 (result buffer); x20 unchanged
-        // 0x1cdebf5e8-0x1cdeb2e54  reads _layout: x0 = [self+0], x1 = [self+8]
-        //   // UNREAD 0x1cdeb2e54: Environment<DeviceMetrics.Layout?> getter; writes tag byte to x29-0x51
+        // 0x1cdebf52c, 0x1cdebf57c
+        // 0x1cdebf580, 0x1cdebf590
+        // 0x1cdebf594, 0x1cdeb0b54, 0x1e790c000, 0x1ce211000
+        // 0x1cdebf5a8, 0x1cdebf5e4
+        // 0x1cdebf5e8, 0x1cdeb2e54
+        // UNREAD 0x1cdeb2e54
         let layoutTag = /* UNREAD 0x1cdeb2e54 */ readLayoutTag(self.layout)
 
-        var phoneOrOther: UInt8   // w20
+        var phoneOrOther: UInt8
         if layoutTag == 4 || layoutTag > 1 {
-            // 0x1cdebf674-0x1cdebf698  LazyState path
-            // x19 = [x20+0x18] (signed offset into self), x20 = self + x19
-            // 0x1cdeb0b54 (address-only), 0x1d014c880 = SwiftUI.LazyState.wrappedValue getter
-            phoneOrOther = self.regularConstraint.wrappedValue   // w20 = byte at x29-0x52
+            // 0x1cdebf674, 0x1cdebf698
+            // 0x1cdeb0b54, 0x1d014c880
+            phoneOrOther = self.regularConstraint.wrappedValue
         } else {
-            // 0x1cdebf60c-0x1cdebcc98  _windowProperties: x0 = [self+0x10], x1 = [self+0x18]
+            // 0x1cdebf60c, 0x1cdebcc98
             let windowProps = self.windowProperties   // 0x1cdebcc98
-            // 0x1cdebf620-0x1cdebf628  keypath 0x1ce211000+0x818 via swift_getKeyPath (0x1d013fd80)
-            // 0x1cdebf630-0x1cdebf63c  x20 = windowProps + [0x1e7911000+0x7b0]  (field offset)
+            // 0x1cdebf620, 0x1cdebf628, 0x1ce211000, 0x1d013fd80
+            // 0x1cdebf630, 0x1cdebf63c, 0x1e7911000
             // 0x1cdebf640-0x1cdebf650  0x1cdecfbd0 (UNREAD, address-only) -> ObservationRegistrar.access(keyPath:)  // 0x1d0143930
             observationAccess(keyPath: /* 0x1ce211000+0x818 */ kpWindowProps, on: windowProps)
-            // 0x1cdebf658  ldrb w19, [windowProps+0x48]  // the Bool/enum property
+            // 0x1cdebf658
             let flag = windowProps.flagAt0x48
-            // 0x1cdebf664-0x1cdebf670  cinc: w20 = (flag != 1) ? 2 : 1
+            // 0x1cdebf664, 0x1cdebf670
             phoneOrOther = flag != 1 ? 2 : 1
         }
 
-        // 0x1cdebf69c-0x1cdebf6a4  keypath 0x1ce211000+0x7b0 via swift_getKeyPath
-        // 0x1cdebf6ac-0x1cdeb0b54  metadata 0x1ce211000+0x7f0 (address-only)
-        // 0x1cdebf6c4-0x1cdebf6d8  witness load via autda, slot +0x10 -> x8   // UNREAD: witness method for DeviceMetrics/Layout key
-        // 0x1cdebf6dc-0x1cdebf6e8  blraa x8: fills x22 buffer from content (x0 = x22, x1 = x27)  // UNREAD: witness target, address unknown
+        // 0x1cdebf69c, 0x1cdebf6a4, 0x1ce211000
+        // 0x1cdebf6ac, 0x1cdeb0b54, 0x1ce211000
+        // UNREAD 0x1cdebf6c4, 0x1cdebf6d8
+        // UNREAD 0x1cdebf6dc, 0x1cdebf6e8
         let resultBuffer = /* UNREAD witness blraa */ fillBuffer(content, into: resultBuffer)
 
-        // 0x1cdebf700-0x1cdebf708  field offset from metadata +0x24 -> x8 = x22 + off
-        // 0x1cdebf708-0x1cdebf70c  store keypath pointer (x19) at [x8] and phoneOrOther (w20) at [x8+8]
-        //   // the stored pair is the onChange `of:` value (keypath + tag byte)
+        // 0x1cdebf700, 0x1cdebf708
+        // 0x1cdebf708, 0x1cdebf70c
         storeOfValue(resultBuffer, keyPath: kpWidth, value: phoneOrOther)
 
-        // 0x1cdebf710-0x1cdecf314  bl (UNREAD 0x1cdecf314): retains/copies x23 (self) and x24 (buffer)
-        // 0x1cdebf71c-0x1cdebf734  alloc size: x26 = field size (ldrb at [x26+0x50]), x27 = aligned start, x25 = closure ctx size
-        // 0x1d013fa40 = swift_allocObject(box, size, align)  -> x19
-        // 0x1cdeb0898 (address-only) copies x24 into box at x1 = x0 + x27
+        // UNREAD 0x1cdebf710, 0x1cdecf314
+        // 0x1cdebf71c, 0x1cdebf734
+        // 0x1d013fa40
+        // 0x1cdeb0898
         let actionBox = allocAndCopy(/* UNREAD 0x1cdeb0898 */ capture: resultBuffer)
 
-        // 0x1cdebf74c-0x1cdebf764  stp of a signed fn ptr (0x1cdeef000+0x3ec) with null context -> [x22 + off]  // UNREAD: fn ptr target, address-only
-        // 0x1cdebf768-0x1cdebf778  stp of signed fn ptr (0x1ce153000+0xd4) with context x19 -> [x22 + off+0x10]  // the action closure
+        // UNREAD 0x1cdebf74c, 0x1cdebf764, 0x1cdeef000
+        // 0x1cdebf768, 0x1cdebf778, 0x1ce153000
         let action = Closure(fn: /* 0x1cdeef3ec */ nil, ctx: nil,
                              fn2: /* UNREAD 0x1ce153000+0xd4 */ nil, ctx2: actionBox)
 
-        // 0x1cdebf77c  sturb w20 -> x29-0x53  (value passed by address to onChange)
+        // 0x1cdebf77c
         var ofValue = phoneOrOther
 
-        // 0x1cdebf780-0x1cdecf314  bl (UNREAD 0x1cdecf314) copies self again
-        // 0x1cdebf78c-0x1cdeb0898 : second box alloc (size x23 = aligned 0x11), x0 = box, stores w20 at [box+0x10]
-        let secondBox = allocBox(size: 0x11, store: phoneOrOther)   // 0x1d013fa40 swift_allocObject
+        // UNREAD 0x1cdebf780, 0x1cdecf314
+        // 0x1cdebf78c, 0x1cdeb0898
+        let secondBox = allocBox(size: 0x11, store: phoneOrOther)   // 0x1d013fa40
         // 0x1cdecfb18
-        // 0x1cdebf7c4-0x1cdecfa88  bl UNREAD: builds x7 = a witness/context argument
+        // UNREAD 0x1cdebf7c4, 0x1cdecfa88
         let ctxB = /* UNREAD 0x1cdecfa88 */ makeContextB()
-        // 0x1cdebf7cc-0x1cdebf7e0  x5 = 0x1ee6b5000+0xed8 (metadata), x16 = signed fn 0x1ce153000+0x144 (key path comparator)
-        // 0x1cdebf7e4-0x1cdebf800  args: x0 = &ofValue, x1 = 1 (initial: true), x2 = comparator, x3 = secondBox,
-        //                          x4 = resultBuffer metadata, x6 = ctxB, x8 = x28 (indirect return), x20 = x22
-        // 0x1cdebf804  bl 0x1d014ba60 = SwiftUI.View.onChange(of:initial:_:) (Equatable value, initial: true, action)
-        //   result: some View written to x28 (return slot)
-        // Final return is the onChange result over `content`: x28 holds `content.onChange(of: ofValue, initial: true, ...)`
+        // 0x1cdebf7cc, 0x1cdebf7e0, 0x1ee6b5000, 0x1ce153000
+        // 0x1cdebf7e4, 0x1cdebf800
+        // 0x1cdebf804, 0x1d014ba60
         return content.onChange(of: ofValue, initial: true) { _, _ in
-            // UNREAD: action body is the closure at 0x1ce153000+0xd4 (not decoded here)
+            // UNREAD 0x1ce153000
         }
-        // 0x1cdebf808-0x1cdebf810  release x19 box, deallocate x22 buffer (0x1cdeb090c)
-        // 0x1cdebf814-0x1cdebf830  epilogue, retab
+        // 0x1cdebf808, 0x1cdebf810, 0x1cdeb090c
+        // 0x1cdebf814, 0x1cdebf830
     }
 }
 
-// Notes:
-// - Unknown: exact type/name of the onChange `of:` value (x19 keypath + w20 byte); it is a 2-state value: 1 or 2.
-// - Unknown: which closure 0x1ce153000+0xd4 and 0x1cdeef000+0x3ec are (not decoded; no further disassembly done).
-// - Unknown: all unnamed bl targets (0x1cdecf38c, 0x1cdeb0b54, 0x1cdeb2e54, 0x1cdebcc98, 0x1cdecfbd0,
-//   0x1cdecf314, 0x1cdeb0898, 0x1cdecfb18, 0x1cdecfa88, 0x1cdeb090c) are address-only, not named.
-// ---- 0x1cdec6c98: mini player gesture setup: tap, coordinateSpace, onAppear/Disappear, DragGesture(min 50).onEnded, simultaneousGesture
-// Port of MediaCoreUI 0x1cdec6c98, line by line, from d-1cdec6c98.s (lines 2-347).
-// NOT compilable. Register-level detail is in comments. Unnamed closures and
-// witness calls are given by address only. Nothing guessed.
-//
-// Shape: the view value flows through a chain of modifiers in this order:
-//   tapGesture -> coordinateSpace(name:) -> onAppear -> onDisappear
-//   -> DragGesture(onEnded) -> simultaneousGesture(.all)
-// Closure bodies are not in this function; only their function pointers are.
+// 0x1ce153000, 0x1cdeef000
+// 0x1cdecf38c, 0x1cdeb0b54, 0x1cdeb2e54, 0x1cdebcc98, 0x1cdecfbd0
+// 0x1cdecf314, 0x1cdeb0898, 0x1cdecfb18, 0x1cdecfa88, 0x1cdeb090c
+// 0x1cdec6c98
+// 0x1cdec6cac
+// 0x1cdec6d94
+#endif
 
-func port_1cdec6c98<V: View>(_ view: V /* x20/x22 */) -> some View {
-
-    // 0x1cdec6c98-0x1cdec6c9c  let local = CoordinateSpace.local
-    //   bl 0x1d014a120 (CoordinateSpaceProtocol.local getter)
-    let local = CoordinateSpace.local
-
-    // 0x1cdec6cac-0x1cdec6cf4  view.onTapGesture(count: 1, coordinateSpace: local, perform: tapClosure)
-    //   w0=1 (count), x2=fn 0x1ce1865a8 (signed, perform), ctx x3=x19 x4=x26 x5=x21 x6=x27
-    //   UNREAD 0x1ce1865a8 body and meaning of captures x19/x26/x21/x27
-    var v1 = view.onTapGesture(count: 1, coordinateSpace: local,
-                               perform: { /* 0x1ce1865a8 */ _ in })   // closure body not in this function
-
-    // 0x1cdec6cf8  swift_release(x19)            // releases a capture from setup
-    // 0x1cdec6d18  blraa [x25 witness +8](x0=x25, x1=x21)
-    //   UNREAD protocol witness at slot +8; not named by the .s file
-    // 0x1cdec6d38  blraa [x20 witness +8](x0=x20, x1=x26)
-    //   UNREAD protocol witness at slot +8
-    // 0x1cdec6d3c  store (x26,x21) -> [sp-0x78], (x27,x23) -> [sp-0x68]
-    //   UNREAD: these two pairs are a local value; their type is not named here
-    let pair0 = (/* x26 */ 0, /* x21 */ 0)   // UNREAD type
-    let pair1 = (/* x27 */ 0, /* x23 */ 0)   // UNREAD type
-
-    // 0x1cdec6d54  x19 = swift_getOpaqueTypeConformance2(pair, mode 1)
-    // 0x1cdec6d5c-0x1cdec6d74  x0 = metadata 0x1e1a78e08, x2 = [0x1e0167820], x4 = [0x1e0167830]
-    //   UNREAD: the two GOT loads (x2, x4) are not named
-    // 0x1cdec6d94  v1 = v1.coordinateSpace(name: x21)    // View.coordinateSpace(name:) (Hashable)
-    //   x1 = name value x21 ([sp-0xd0]), x3 = Hashable conformance x19
-    //   UNREAD what the name value is (x21 comes from [sp-0xd0]; origin not in this function)
-    v1 = v1.coordinateSpace(name: /* x21 */ 0 as AnyHashable)
-
-    // 0x1cdec6db4  blraa [x28 witness +8](x0=x28, x1=x21)     // UNREAD
-    // 0x1cdec6dd4  blraa [x20 witness, key 0xe3ba](x0=x20, x1=[sp-0xc8], x2=x24)   // UNREAD
-    // 0x1cdec6e04  swift_allocObject(0x1ee6b7ba0, size = x22+x24, align 7)
-    // 0x1cdec6e18  store (x9=[sp-0x30], x8=[sp-0xf0]) at box+0x10, box+0x18
-    //   UNREAD: what the box captures; closure box for the next witness call
-    // 0x1cdec6e3c  blraa [x22 witness, key 0x48d8](x0=box+x22, x1=x20, x2=x23)   // UNREAD init of boxed value
-
-    // 0x1cdec6e40-0x1cdec6e6c  x0 = metadata 0x1e790c6c0, x1 = 0x1e790c6b8, x2 = 0x1ce2151e8, x3 = 0x1e0109678 (signed)
-    // 0x1cdec6e6c  bl 0x1cdebcc50 -> generic metadata accessor (unnamed)
-    //   UNREAD: 0x1cdebcc50 is an unnamed bl target; result stored as x0
-    // 0x1cdec6e70  [sp-0x98] = (x19, x0)
-    // 0x1cdec6e90  x19 = swift_getWitnessTable(x23, x25)
-
-    // 0x1cdec6ec4  v1 = v1.onAppear(perform: fn 0x1ce186624 (signed))
-    //   x0 = fn 0x1ce186624, x1 = view x21, x2 = metadata x25, x3 = conformance x19
-    //   UNREAD: the closure at 0x1ce186624 has no visible context (x20 = x26 is set, not passed)
-    v1 = v1.onAppear(perform: { /* 0x1ce186624 */ })
-    // 0x1cdec6ec8  swift_release(x21)
-    // 0x1cdec6eec  blraa [x26 witness +8](x0=x26, x1=x25)     // UNREAD
-
-    // 0x1cdec6f00-0x1cdec6f14  blraa [x9 witness, key 0xe3ba](x0=x26, x1=[sp-0xc8], x2=[sp-0x18])   // UNREAD
-    // 0x1cdec6f30  swift_allocObject(0x1ee6b7bc8, size = x20+x24, align 7)
-    // 0x1cdec6f44  store (x28, x8=[sp-0xf0]) at box+0x10, box+0x18
-    // 0x1cdec6f60  blraa [x22 witness, key 0x48d8](x0=box+x20, x1=x26, x2=x25)   // UNREAD
-
-    // 0x1cdec6f6c  [sp-0xa8] = (x19, x27 = 0x1e0109878)     // UNREAD: second conformance pair
-    // 0x1cdec6f84  x19 = swift_getWitnessTable(x23 (from [sp-0xa8]), ...)
-
-    // 0x1cdec6f98  v1 = v1.onDisappear(perform: fn 0x1ce18663c (signed))
-    //   x0 = fn 0x1ce18663c, x1 = view x21, x2 = x23, x3 = x19
-    //   Same shape as onAppear above (0x1ce186624)
-    v1 = v1.onDisappear(perform: { /* 0x1ce18663c */ })
-    // 0x1cdec6fbc  swift_release(x21)
-    // 0x1cdec6fd8  blraa [x20 witness +8](x0=x20, x1=x23)     // UNREAD
-
-    // 0x1cdec6fe8  let local2 = CoordinateSpace.local     (x21 = result)
-    let local2 = CoordinateSpace.local
-
-    // 0x1cdec7000-0x1cdec7014  let drag = DragGesture(minimumDistance: 50, coordinateSpace: local2)
-    //   d0 = 0x4049000000000000 = 50.0 (CGFloat)
-    //   bl 0x1d0148110 (DragGesture.init(minimumDistance:coordinateSpace:))
-    let drag = DragGesture(minimumDistance: 50, coordinateSpace: local2)
-
-    // 0x1cdec7024-0x1cdec7034  blraa [x9 witness, key 0xe3ba](x0=x26, x1=[sp-0xc8], x2=x25)   // UNREAD
-    // 0x1cdec7054  swift_allocObject(0x1ee6b7bf0, size = x24+x8, align 7)
-    // 0x1cdec7064  store (x28, x8=[sp-0xf0]) at box+0x10, box+0x18
-    //   UNREAD: this box is the onEnded closure's captures
-    // 0x1cdec707c  blraa [x22 witness, key 0x48d8](x0=box+x24, x1=x26, x2=x25)   // UNREAD
-
-    // 0x1cdec7088-0x1cdec70b4  x1 = fn-ptr 0x1e0104a90 (signed A), x2 = 0x1e0104a88 (signed data)
-    //   x3 = bl 0x1cdeefb1c(x1, x2)     // UNREAD: unnamed bl target
-    // 0x1cdec70c0  x0 = fn 0x1ce186814 (signed)
-    // 0x1cdec70e8  drag.onEnded(handler)   // Gesture.onEnded(_:)  (x1=drag x21, x2=x23)
-    //   handler fn 0x1ce186814; its context is the box made at 0x1cdec7054..7080
-    //   UNREAD: the handler body and the meaning of the captured box
-    let ended = drag.onEnded({ _ in /* 0x1ce186814 */ })
-    // 0x1cdec70ec  swift_release(x21)
-    // 0x1cdec70fc  blraa [x20 witness +8](x0=x20, x1=x23)     // UNREAD
-
-    // 0x1cdec7110  let mask = GestureMask.all                 // 0x1d0148160
-    let mask = GestureMask.all
-
-    // 0x1cdec7134  x19 = swift_getWitnessTable(x23 from [sp-0x88], ...)  // UNREAD which witness table
-
-    // 0x1cdec7140-0x1cdec7168  x0 = metadata 0x1e790cde0, x1 = 0x1e790cdd8, x2 = 0x1ce2151d8,
-    //   x3 = class-metadata ref 0x1e0106f98 (signed). Listing text for this symbol is garbled:
-    //   "noProtocolVersionyA2EmFWC". Treat as UNREAD.
-    // 0x1cdec7168  bl 0x1cdebcc50 -> metadata accessor, result x5     // UNREAD (same bl target as 0x1cdec6e6c)
-
-    // 0x1cdec7194  v2 = v1.simultaneousGesture(ended, including: mask)
-    //   View.simultaneousGesture<T: Gesture>(_:including:)
-    //   x0 = view x22, x1 = gesture value x20 (the GestureMask/result path), x2 = x23,
-    //   x3 = x21 ([sp-0x50]), x4 = conformance x19, x5 = metadata from 0x1cdebcc50
-    //   Note: the listing passes GestureMask.all (x20) in x1. The gesture value is [sp-0x50].
-    //   Recheck with the arg order before relying on it. UNREAD exact slot mapping.
-    let v2 = v1.simultaneousGesture(ended, including: mask)
-
-    // 0x1cdec71a4  blraa [x22 witness +8](x0=x22, x1=x21)     // UNREAD
-    // 0x1cdec71c4  blraa [x20 witness +8](x0=x20, x1=x23)     // UNREAD
-
-    // 0x1cdec71dc-0x1cdec71f8  epilogue: restore sp, x29, x30, callee-saved; retab
-    return v2
-}
-#endif // wave 3
-
-// ===== Wave 4 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated: never compiled until finished and checked.
 #if MCUI_UNREAD
-// ---- 1ce1865a8: tap action (body 0x1ce1852a4): transition(to:animated: true) unless tap is inside the 2 excluded tap areas
-// Literal port skeleton of MediaCoreUI 0x1ce1865a8 (onTapGesture(count:1, coordinateSpace:.local) action)
-// and the body it forwards to, 0x1ce1852a4. Identifiers marked UNREAD are not established from the disassembly.
-// Only the calls named by `; sym:` notes or by the disassembly are asserted here.
+// 0x1ce1865a8
+// 0x1ce1852a4
+// 0x1cdeb13fc
+// 0x1ce186624, 0x1ce18578c, 0x1ce18663c, 0x1ce18586c
+// 0x1cdec6c98
 
-// 0x1ce1865a8: outer closure. Takes the tap point (v0 = x, v1 = y), fetches a context object via
-// 0x1cdee01b4 (UNREAD: what it returns), reads a byte at +0x50 to compute an aligned offset into the
-// captured context (x20), then tail-forwards (point, offset context) to the body.
-// UNREAD 0x1cdee01b4 why: unnamed call, returns the object whose +0x50 byte gives the offset.
-// UNREAD 0x1ce1865a8 offset rule: aligned-offset arithmetic `(x + 0x20) & ~x` is read literally, its meaning is not.
+// 0x1ce186624
+// 0x1ce186624, 0x1ce185000, 0x1ce18578c
+// 0x1ce186634, 0x1ce186654
+// UNREAD 0x1ce18578c
 
-// 0x1ce1852a4: body. point = (tapX, tapY) from the outer closure.
-func miniPlayerTapBody(point: CGPoint, context: UNREADContext /* 0x1ce1852a4 x19 = x0 */) {
-    // 0x1ce185418-0x1ce185444: flag byte at state+0x30; if != 1 read CGRect at state+0x10 (d0-d3), else zero rect.
-    //   0x1ce185444 CGRectContainsPoint(rectA, point) -> excludedA
-    // UNREAD state name: LazyState.wrappedValue (0x1d016c1a0) gives `state` at 0x1ce1853fc.
-    // UNREAD rectA meaning: "excluded tap area" per the log string.
-    let excludedA = CGRectContainsPoint(rectA, point) // sym: _CGRectContainsPoint
+// 0x1ce18663c
+// 0x1ce18663c, 0x1ce185000, 0x1ce18586c
+// 0x1ce18664c, 0x1ce186654
+// 0x1ce18586c
+// 0x1ce185930
+// 0x1ce186814, 0x1ce1868a0
+// 0x1ce186814
+// 0x1ce186814, 0x1cdee01b4
+// 0x1ce186840
+// 0x1ce186864
+// 0x1ce186870
+// 0x1ce186880
+// 0x1ce18689c, 0x1ce185930
 
-    var excluded = excludedA
-    if !excludedA {
-        // 0x1ce185454-0x1ce185498: same check on the second rect at state+0x38, flag at state+0x58, else zero rect.
-        // UNREAD rectB meaning.
-        excluded = CGRectContainsPoint(rectB, point) // sym: _CGRectContainsPoint
+
+// UNREAD 0x1cdee01b4
+// UNREAD 0x1ce185930
+// UNREAD 0x1cdec6c98
+
+// 0x1ce185930
+extension ApplyingWidthConstraints {
+    // 0x1ce1530d4
+    func fn_1ce1530d4(_ newValue: NowPlayingMiniPlayerAccessoryLayout.WidthConstraint) {
+        // 0x1ce1522b8
+        __regularConstraint.wrappedValue = newValue
     }
-    // 0x1ce185498: stored to [x29-0xb4] as w27; w27 is the "excluded" bit, read later at 0x1ce1856c0/0x1ce1856f0.
-
-    // 0x1ce1854a0-0x1ce1854b8: os_log path. Logger (0x1d013cc00 metadata, 0x1d013cbe0 logObject) and
-    //   os_log_type default; logs "Mini player received tap at %s. Will expand = %d based on excluded tap areas: %s."
-    //   with expand = !excluded. Log formatting/logging is not part of the behavior.
-    // UNREAD 0x1cdeb13fc / 0x1cdf2437c / 0x1cdee1afc / 0x1cdebcb1c: string conversion of point and rect(s) for logging only.
-
-    if !excluded {
-        // 0x1ce1856f8-0x1ce185744: expand branch.
-        // UNREAD 0x1cded78c8(payload, byte at +8, ...) returns `viewModel` (x21); the PlayerStyle enum is built at [x29-0xa8].
-        // UNREAD the controller reference: loaded from `[x8]` where x8 = x19 + ldrsw([x19+0x24]) + captured offset (x9 = [x29-0xb0]).
-        let style: UNREADPlayerStyle = UNREAD // built from 0x1cded78c8 result
-        controller.transition(to: style, animated: true) // sym: _$s11MediaCoreUI20NowPlayingControllerPAAE10transition2to8animatedyAA0dE9ViewModelC11PlayerStyleO_SbtF (0x1ce12a50c)
-    }
-    // excluded == true: return with no transition (0x1ce185748).
-}
-// Summary: tap -> expand unless the point lies inside one of the two excluded rects.
-// The expand call is NowPlayingController.transition(to:animated:) with animated = true.
-// Not verified: the controller and style values, and the meaning of rectA/rectB. Both are UNREAD.
-// ---- g-appear: onAppear 0x1ce186624 -> 0x1ce18578c, onDisappear 0x1ce18663c -> 0x1ce18586c (bodies unread)
-// Port of MediaCoreUI mini player gesture closures (set up in 0x1cdec6c98).
-// Status: thunks resolved, real bodies NOT yet read. No Swift written (nothing to port literally yet).
-
-// 0x1ce186624 (onAppear action)
-// 0x1ce186624 adrp x16, #0x1ce185000 ; add x16, x16, #0x78c  -> x16 = 0x1ce18578c (signed pointer, pacia key 0x336)
-// 0x1ce186634 mov x0, x16 ; b 0x1ce186654 (shared pacibsp epilogue)
-// UNREAD 0x1ce18578c real body of onAppear: thunk only resolves to a signed pointer; the target was not disassembled (call budget spent on the thunk pass)
-
-// 0x1ce18663c (onDisappear action)
-// 0x1ce18663c adrp x16, #0x1ce185000 ; add x16, x16, #0x86c  -> x16 = 0x1ce18586c (signed pointer, pacia key 0x336)
-// 0x1ce18664c mov x0, x16 ; b 0x1ce186654 (shared pacibsp epilogue)
-// UNREAD 0x1ce18586c real body of onDisappear: thunk only resolves to a signed pointer; the target was not disassembled (call budget spent on the thunk pass)
-// ---- 1ce186814: drag onEnded: forwarder -> 0x1ce185930 (real logic unread)
-// 0x1ce186814 (thunk, 0x1ce186814-0x1ce1868a0): prologue pacibsp/stp x22,x21,x20,x19,x29,x30; x19=x0 (self/out pointer)
-// 0x1ce186814: x21,x22 = closure context [x20+0x10..0x20] (captured values, not named)
-// 0x1ce186814: x0=0, x1=x21, x2=x22 -> bl 0x1cdee01b4
-// 0x1ce186840: x0 = returned metadata pointer; auth check on x16 = [x0-8] (autda, brk on mismatch)
-// 0x1ce186864: w8 = byte at metadata+0x50 (field offset alignment); x8 = (x8+0x20) & ~x8 ... aligned offset
-// 0x1ce186870: x1 = x20 + aligned offset; x0=x19; x2=x21; x3=x22
-// 0x1ce186880: epilogue (ldp x29,x30 / x20,x19 / x22,x21; autibsp)
-// 0x1ce18689c: b 0x1ce185930 (tail call, forwards x0..x3 unchanged)
-
-// Fields of DragGesture.Value read by this closure: NONE in this thunk.
-// No fmov / ldr d-register float constants, no threshold, no comparison in this function.
-// translation / velocity / predictedEndTranslation are not touched here; they live in the tail-call target.
-
-// UNREAD 0x1cdee01b4 - bl callee taking (x0=0, x1=captured A, x2=captured B), returns metadata used for the field offset. Body not read; not named.
-// UNREAD 0x1ce185930 - tail-call target with (x0=self, x1=context+aligned offset, x2=A, x3=B). This is where the actual onEnded logic must be (DragGesture.Value reads, thresholds). Body not read; this is the real port target.
-// UNREAD 0x1cdec6c98 - not read; the modifier setup, so I could not confirm this thunk is the onEnded closure rather than another captured-context closure.
-// UNREAD captured-value meaning (x21, x22 at context +0x10/+0x18) - not named; cannot say which DragGesture or state values they are.
-
-// No Swift body written: the only logic here is a forwarding thunk, so there is nothing literal to port until 0x1ce185930 is read.
-// ---- g-width: width closures: 0x1cdeef3ec buckets width <594 / <640 / else; 0x1ce1530d4 partial -> 0x1ce1522b8
-// Literal port of two MediaCoreUI arm64 closures used by ApplyingWidthConstraints body (0x1cdebf4ec).
-// Text-only reference, not compiled. Callee bodies not read are marked UNREAD.
-
-// 0x1ce1530d4
-// Entry: x0 saved to x19. x20 is never written in this closure, so the base it adds at 0x1ce153120 is the CALLER's x20 (caller not read).
-func port_1ce1530d4(x0: UnsafeMutableRawPointer, x20FromCaller: UnsafeMutableRawPointer) {
-    // 0x1ce1530d8-0x1ce1530e4: prologue, x19 = x0
-    // 0x1ce1530e8-0x1ce1530ec: x0 = 0; bl 0x1cdecf38c
-    let metadata = UNREAD_0x1cdecf38c_metadataAccessor(0) // UNREAD 0x1cdecf38c: target type not known
-    // 0x1ce1530f0-0x1ce153110: vwt = metadata[-8] (PAC-authenticated, discriminator 0x2e3f), trap on mismatch (brk) -- kept as precondition
-    let vwt = metadata.load(fromByteOffset: -8, as: UnsafeRawPointer.self) // auth step omitted, see note
-    // 0x1ce153114-0x1ce15311c: alignMask = byte at vwt+0x50 (low byte of VWT flags); off = (alignMask + 0x10) & ~alignMask
-    let alignMask = UInt(vwt.load(fromByteOffset: 0x50, as: UInt8.self))
-    let off = (alignMask &+ 0x10) & ~alignMask
-    // 0x1ce153120-0x1ce153124: x1 = x20 + off; x0 = x19
-    let x1 = x20FromCaller + Int(off)
-    // 0x1ce153128-0x1ce153134: epilogue, pointer-auth return
-    // 0x1ce153140: tail call b 0x1ce1522b8
-    UNREAD_0x1ce1522b8(x0, x1) // UNREAD 0x1ce1522b8: tail-call target not read
 }
 
-#endif // wave 4
+#endif
 
-// ===== Wave 5 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
 #if MCUI_UNREAD
-// ---- 1ce18578c: onAppear body: LazyState read, calls 0x1ce18d59c / 0x1ce1bdac0
-// Literal port of MediaCoreUI 0x1ce18578c (mini player gesture modifier, onAppear action body).
-// Source: d-1ce18578c.s. Not compiled. Types are placeholders; nothing is inferred beyond the asm.
-// Unnamed bl targets are kept as addresses only.
+// 0x1ce18d59c, 0x1ce1bdac0
+// 0x1ce18578c
 
-// 0x1ce185790-0x1ce1857a4: prologue (pacibsp, sub sp #0x70, save x19-x24, x29/x30)
-// 0x1ce1857a8-0x1ce1857b0: x19 = arg2 (x2), x21 = arg1 (x1), x20 = self (x0)
-// 0x1ce1857b4-0x1ce1857b8: x0 = 0; call 0x1cdee01b4 (unnamed) -> metadata M0
-// 0x1ce1857bc-0x1ce1857c4: x8 = Int32 load [M0 + 0x28]; x8 = self + x8
-// 0x1ce1857c4: x22, x23 = load pair [x8]  (two words of a stored property; meaning UNREAD)
-// 0x1ce1857c8-0x1ce1857d4: x0 = 0, x1 = x21, x2 = x19; call 0x1cded8670 (unnamed) -> x19
-// 0x1ce1857dc-0x1ce1857f4: x16 = pacda(0x1ce217000 + 0xaf4, disc 0xc6eb); x0 = x16, x1 = x19;
-//                          call _swift_getWitnessTable -> x3
-// 0x1ce1857fc-0x1ce185808: x0 = x22, x1 = x23, x2 = x19, x3 = witness; call 0x1ce18d59c (unnamed) -> x19
-// 0x1ce185810-0x1ce185814: x0 = 0; call 0x1cdee1afc (unnamed) -> x0
-// 0x1ce185818-0x1ce185820: x8 = 0x1ee6b7000 + 0x9e0; store (x0, x8) to sp+0x20
-// 0x1ce185824: call _swift_retain_x19 (retain x19)
-// 0x1ce185828-0x1ce185838: x0 = 0x1e790c000 + 0xfc8, x1 = 0x1ce215000 + 0x90; call 0x1cdeb0b54 (unnamed, lazy-init style)
-// 0x1ce18583c-0x1ce185840: x8 = sp+8; call $s7SwiftUI10LazyState2V12wrappedValuexvg (LazyState.wrappedValue getter)
-//                          x0 at this call is whatever 0x1cdeb0b54 returned; self-argument convention UNREAD
-// 0x1ce185844-0x1ce185850: x0 = sp+8; x20 = x19 (dead: x20 is restored from stack in epilogue);
-//                          call 0x1ce1bdac0 (unnamed); x1 at this call is not set here: UNREAD
-//                          call _swift_release_x19 (release x19)
-// 0x1ce185854-0x1ce185868: epilogue (restore x19-x24, x29/x30, add sp #0x70, retab). Returns void.
+// 0x1ce185790, 0x1ce1857a4
+// 0x1ce1857a8, 0x1ce1857b0
+// 0x1ce1857b4, 0x1ce1857b8, 0x1cdee01b4
+// 0x1ce1857bc, 0x1ce1857c4
+// UNREAD 0x1ce1857c4
+// 0x1ce1857c8, 0x1ce1857d4, 0x1cded8670
+// 0x1ce1857dc, 0x1ce1857f4, 0x1ce217000
+// 0x1ce1857fc, 0x1ce185808, 0x1ce18d59c
+// 0x1ce185810, 0x1ce185814, 0x1cdee1afc
+// 0x1ce185818, 0x1ce185820, 0x1ee6b7000
+// 0x1ce185824
+// 0x1ce185828, 0x1ce185838, 0x1e790c000, 0x1ce215000, 0x1cdeb0b54
+// 0x1ce18583c, 0x1ce185840
+// UNREAD 0x1cdeb0b54
+// 0x1ce185844, 0x1ce185850
+// UNREAD 0x1ce1bdac0
+// 0x1ce185854, 0x1ce185868
 
-// Summary of effects (from asm only):
-//   reads: self stored property pair (x22, x23) at offset from metadata field 0x28; LazyState wrappedValue
-//   calls: 0x1cdee01b4, 0x1cded8670, _swift_getWitnessTable, 0x1ce18d59c, 0x1cdee1afc,
-//          _swift_retain, 0x1cdeb0b54, LazyState.wrappedValue getter, 0x1ce1bdac0, _swift_release
-//   writes: stack only (sp+0x20, sp+8 scratch). No stores into self observed.
-//   UNREAD: 0x1ce18d59c, 0x1cded8670, 0x1cdee01b4, 0x1cdee1afc, 0x1cdeb0b54, 0x1ce1bdac0 (targets unnamed; purpose not confirmed)
+// 0x1cdee01b4, 0x1cded8670, 0x1ce18d59c, 0x1cdee1afc
+// 0x1cdeb0b54, 0x1ce1bdac0
+// UNREAD 0x1ce18d59c, 0x1cded8670, 0x1cdee01b4, 0x1cdee1afc, 0x1cdeb0b54, 0x1ce1bdac0
 // 0x1ce18586c
 // 0x1cdee01b4
 // 0x1cded8670
@@ -617,7 +400,7 @@ func port_1ce1530d4(x0: UnsafeMutableRawPointer, x20FromCaller: UnsafeMutableRaw
 // 0x1ce185988
 // 0x1ce1522b8
 // 0x1ce1522e0
-#endif // wave 5
+#endif
 
 // 0x1ce18d59c
 // 0x1ce18d5a4
