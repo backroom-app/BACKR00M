@@ -65,7 +65,6 @@ struct BackroomApp: App {
         ]
         UISegmentedControl.appearance().setTitleTextAttributes(switcherTitles, for: .normal)
         UISegmentedControl.appearance().setTitleTextAttributes(switcherTitles, for: .selected)
-        UINavigationBar.appearance().tintColor = .white
         // ROUND 45U: log the bleed-reference capture mode at launch, not just
         // when Now Playing appears — otherwise there is no way to tell whether
         // the DEVICECTL_CHILD_ env var actually reached the app until someone

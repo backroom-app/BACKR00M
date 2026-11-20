@@ -154,24 +154,29 @@ struct ContentView: View {
         })) {
             Tab("Home", systemImage: "house", value: AppTab.home) {
                 HomeExploreView()
+                    .tint(.white)
             }
 
             Tab("Stats", systemImage: "chart.bar.xaxis", value: AppTab.radio) {
                 RadioView()
+                    .tint(.white)
             }
 
             Tab("Library", systemImage: libraryIcon, value: AppTab.library) {
                 LibraryView()
+                    .tint(.white)
             }
 
             Tab("Create", systemImage: "square.and.arrow.up.on.square", value: AppTab.create) {
                 CreateView()
+                    .tint(.white)
             }
 
             // No `role: .search`: Search is a plain tab in the bar (the detached
             // iOS 26 search button was an owner setting, removed Nov 9 2026).
             Tab("Search", systemImage: "magnifyingglass", value: AppTab.search) {
                 SearchView(query: $router.searchQuery, fieldActive: $searchFieldActive)
+                    .tint(.white)
             }
         }
         // Every tab minimizes on scroll-down, search included: the
@@ -189,14 +194,6 @@ struct ContentView: View {
             router.tab = .create
             CreateService.shared.handleCallback(url)
         }
-        // Scoped tab tint (plan B): the appearance proxy never recolored the
-        // live glass bar, so the tint is back — on the TabView only, with
-        // every previously-painted site explicitly neutralized (white
-        // settings x, green switches, white Track Info buttons, monochrome
-        // menus via plainMenuTint, explicit system-red destructives). Same
-        // single source as every other red/blue switch: ModSettings.accent.
-        // If anything OUTSIDE the tab bar changes color with that switch, the
-        // screen is missing a neutralizer — report it.
         .tint(ModSettings.accent)
         // Album page the `-AMR-autoalbum` probe opens (nil in every normal run).
         .fullScreenCover(item: $autoAlbum) { album in
