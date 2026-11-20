@@ -621,11 +621,6 @@ func uiEnhancedLandscapeEnabled() -> Bool {
     mcuiUIEnhancedLandscapeEnabled!()
 }
 
-// 0x1e0160dd0
-private let mcuiWindowSceneDidBeginLiveResize = Notification.Name(rawValue: dlsym(UnsafeMutableRawPointer(bitPattern: -2), "_UIWindowSceneDidBeginLiveResizeNotification")!.assumingMemoryBound(to: NSString.self).pointee as String)
-
-// 0x1e0160dd8
-private let mcuiWindowSceneDidEndLiveResize = Notification.Name(rawValue: dlsym(UnsafeMutableRawPointer(bitPattern: -2), "_UIWindowSceneDidEndLiveResizeNotification")!.assumingMemoryBound(to: NSString.self).pointee as String)
 
 func unread_1cded4c54(_ viewModel: Any, _ owner: AnyObject) {
     preconditionFailure("UNREAD 0x1cded4c54")
@@ -736,13 +731,13 @@ extension MCUI {
                 .store(in: &subscriptions)
             // 0x1cded5124
             NotificationCenter.default
-                .publisher(for: mcuiWindowSceneDidBeginLiveResize, object: nil)
+                .publisher(for: _UIWindowSceneDidBeginLiveResizeNotification, object: nil)   // 0x1e0160dd0
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] notification in self?.fn_1ce1b51a8(notification) }
                 .store(in: &subscriptions)
             // 0x1cded5330
             NotificationCenter.default
-                .publisher(for: mcuiWindowSceneDidEndLiveResize, object: nil)
+                .publisher(for: _UIWindowSceneDidEndLiveResizeNotification, object: nil)   // 0x1e0160dd8
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] notification in self?.fn_1ce1b5404(notification) }
                 .store(in: &subscriptions)
@@ -993,13 +988,11 @@ extension MCUI {
 }
 #endif
 
-// 0x1d0154b30 _UIViewIgnoresTouchEvents (UIKitCore C function, called at 0x1ce1bd738); not in the SDK's UIKit.tbd, so resolved at run time.
-private let mcuiUIViewIgnoresTouchEvents = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "_UIViewIgnoresTouchEvents")
-    .map { unsafeBitCast($0, to: (@convention(c) (UIView) -> Bool).self) }
-fileprivate func mcuiViewIgnoresTouchEvents(_ view: UIView) -> Bool { mcuiUIViewIgnoresTouchEvents!(view) }
+// 0x1d0154b30
+fileprivate func mcuiViewIgnoresTouchEvents(_ view: UIView) -> Bool { UIViewIgnoresTouchEvents(view) }
 
 // 0x1d0178620
-private let mcuiUIEnhancedLandscapeEnabled = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "__UIEnhancedLandscapeEnabled")
+private let mcuiUIEnhancedLandscapeEnabled = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "_UIEnhancedLandscapeEnabled")
     .map { unsafeBitCast($0, to: (@convention(c) () -> Bool).self) }
 
 // ===== Wave 7 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
