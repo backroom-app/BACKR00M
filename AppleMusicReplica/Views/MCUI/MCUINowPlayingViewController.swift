@@ -622,18 +622,22 @@ func uiEnhancedLandscapeEnabled() -> Bool {
 }
 
 
-func unread_1cded4c54(_ viewModel: Any, _ owner: AnyObject) {
-    preconditionFailure("UNREAD 0x1cded4c54")
+// UNREAD 0x1cded4c58
+func unread_1cded4c58(_ viewModel: Any, _ owner: AnyObject) -> AnyObject {
+    preconditionFailure("UNREAD 0x1cded4c58")
 }
 
-func unread_1cdf5b094(_ owner: AnyObject) {
+// UNREAD 0x1cdf5b094
+func unread_1cdf5b094(_ backgroundArtwork: AnyObject) {
     preconditionFailure("UNREAD 0x1cdf5b094")
 }
 
-func unread_1cded4cac(_ viewModel: Any) -> AnyPublisher<UInt8, Never> {
-    preconditionFailure("UNREAD 0x1cded4cac")
+// UNREAD 0x1cded4cb8
+func unread_1cded4cb8(_ viewModel: Any) -> AnyPublisher<UInt8, Never> {
+    preconditionFailure("UNREAD 0x1cded4cb8")
 }
 
+// UNREAD 0x1cded4e18
 func unread_1cded4e18(_ viewModel: Any) {
     preconditionFailure("UNREAD 0x1cded4e18")
 }
@@ -642,16 +646,19 @@ func unread_1ce1c2b84(_ value: UInt8) {
     preconditionFailure("UNREAD 0x1ce1c2b84")
 }
 
-func unread_1cded5644() {
-    preconditionFailure("UNREAD 0x1cded5644")
+// UNREAD 0x1cded5668
+func unread_1cded5668(_ artwork: Any) {
+    preconditionFailure("UNREAD 0x1cded5668")
 }
 
-func unread_1cded5744() {
-    preconditionFailure("UNREAD 0x1cded5744")
+// UNREAD 0x1cded5764
+func unread_1cded5764(_ artwork: Any) {
+    preconditionFailure("UNREAD 0x1cded5764")
 }
 
-func unread_1cded5830() {
-    preconditionFailure("UNREAD 0x1cded5830")
+// UNREAD 0x1cded5820
+func unread_1cded5820() {
+    preconditionFailure("UNREAD 0x1cded5820")
 }
 
 extension MCUI {
@@ -713,11 +720,11 @@ extension MCUI {
             // 0x1cded4c18
             let viewModel = nowPlayingController.viewModel
             // 0x1cded4c54
-            unread_1cded4c54(viewModel, self)
+            let backgroundArtwork = unread_1cded4c58(viewModel, self)
             // 0x1cded4c80
-            unread_1cdf5b094(self)
+            unread_1cdf5b094(backgroundArtwork)
             // 0x1cded4cac
-            let statePublisher: AnyPublisher<UInt8, Never> = unread_1cded4cac(viewModel)
+            let statePublisher: AnyPublisher<UInt8, Never> = unread_1cded4cb8(viewModel)
             // 0x1cded4da0
             statePublisher
                 .sink { [weak self] value in self?.fn_1ce1b4f9c(value) }
@@ -749,15 +756,15 @@ extension MCUI {
             _ = registerForTraitChanges([UITraitAccessibilityContrast.self]) { [weak self] (_: UIViewController, _: UITraitCollection) in
                 self?.fn_1ce1c19c8()
             }
-            unread_1cded5644()
+            unread_1cded5668(viewModel.artwork)
             // 0x1cded56c4
             _ = registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { [weak self] (_: UIViewController, _: UITraitCollection) in
                 self?.fn_1ce1c1a8c()
             }
             // 0x1cded5744
-            unread_1cded5744()
+            unread_1cded5764(viewModel.artwork)
             // 0x1cded5830
-            unread_1cded5830()
+            unread_1cded5820()
         }
 
         // 0x1cdeec3b8
