@@ -98,8 +98,8 @@ extension MCUI {
 
 protocol NowPlayingViewControllerDelegate: AnyObject {
 #if MCUI_NEEDS_NPVM
-    func unread_1ce1bc478(_ a: inout Bool, _ b: inout Bool, _ c: Bool)  // 0x1ce1bc478
-    func unread_1ce1b983c(_ a: inout Bool, _ b: inout Bool, _ c: Bool)  // 0x1ce1b983c
+    func willTransition(from: MCUI.NPVM.PlayerStyle, to: MCUI.NPVM.PlayerStyle, animated: Bool)  // 0x1ce0b91a0
+    func didTransition(from: MCUI.NPVM.PlayerStyle, to: MCUI.NPVM.PlayerStyle, animated: Bool)  // 0x1ce0b9498
 #endif
 }
 
@@ -675,6 +675,38 @@ func unread_1cded5820() {
     preconditionFailure("UNREAD 0x1cded5820")
 }
 
+// UNREAD 0x1cdee4964
+func unread_1cdee4964(_ owner: AnyObject) -> AnyPublisher<UInt8, Never> {
+    preconditionFailure("UNREAD 0x1cdee4964")
+}
+
+// UNREAD 0x1ce1b5aa0
+func unread_1ce1b5aa0(_ value: UInt8, _ owner: AnyObject?, _ hostingController: UIViewController) {
+    preconditionFailure("UNREAD 0x1ce1b5aa0")
+}
+
+// UNREAD 0x1e790c390
+func unread_1e790c390() -> Animation? {
+    preconditionFailure("UNREAD 0x1e790c390")
+}
+
+#if MCUI_NEEDS_NPVM
+extension NPVM.WindowProperties {
+    // 0x1cdff1384
+    func fn_1cdff1384(animated: Bool, size: CGSize, position: NPVM.NowPlayingMiniPlayerPosition?) {
+        if miniPlayerContainerSize != size {                        // 0x1cdff14cc
+            MCUI.nowPlayingLogger.log(level: .default, "Updating mini player container size: <w: \(size.width.description); h: \(size.height.description)>. animated: \(animated, privacy: .public).") // 0x1cdff1624
+            miniPlayerContainerSize = size                          // 0x1cdff16e0
+        }
+        guard let position else { return }                          // 0x1cdff1754
+        if miniPlayerPosition != position {                         // 0x1cdff1784
+            MCUI.nowPlayingLogger.log(level: .default, "Updating mini player position: \(String(describing: position), privacy: .public). animated: \(animated, privacy: .public)") // 0x1cdff1890
+            miniPlayerPosition = position                           // 0x1cdff1974
+        }
+    }
+}
+#endif
+
 extension MCUI {
     // 0x1ce24c254; field descriptor order (see FRAME above)
     class NowPlayingViewController<Controller: NowPlayingController>: UIViewController {
@@ -684,7 +716,7 @@ extension MCUI {
         var expandedVC: ExpandedViewController?                                 // 0x1cded4aac
         var subscriptions: Set<AnyCancellable>                                  // 0x1cded4ac0
         var routeObserver: NowPlayingRouteObserver                              // 0x1cded4ae8
-        // UNREAD 0x1cded4af4
+        // 0x1cded4af4
         weak var delegate: (any NowPlayingViewControllerDelegate)?              // 0x1cded4b0c
         var contextMenuInteraction: UIContextMenuInteraction?                   // 0x1cded4b18
         lazy var geometryTrackingView: GeometryTrackingView = {                 // 0x1ce1b5df8
@@ -710,8 +742,8 @@ extension MCUI {
             expandedVC = nil                                                    // 0x1cded4aac
             subscriptions = []                                                  // 0x1cded4ac0
             routeObserver = NowPlayingRouteObserver()                           // 0x1cded4ae8
-            // UNREAD 0x1cded4af4
-            contextMenuInteraction = nil                                        // 0x1cded4b18
+            // 0x1cded4af4
+            contextMenuInteraction = nil                                       // 0x1cded4b18
             delegate = nil                                                      // 0x1cded4b0c
             // 0x1cded4b38
             hostingViewController = nil                                         // 0x1cded4b2c
@@ -788,7 +820,7 @@ extension MCUI {
             // 0x1cdeec460
             passthroughView.onWindowReceived = { [weak self] in
                 // 0x1ce1c2d24
-                self?.unread_1ce1b4094()
+                self?.fn_1ce1b4094()
             }
             // 0x1cdeec484
             passthroughView.onWindowChanged = { [weak self] window in
@@ -837,7 +869,11 @@ extension MCUI {
             // 0x1cdeecf78
             preconditionFailure("UNREAD 0x1ce1b8e0c: self method, not ported")
             // UNREAD 0x1cdeecf98
-            // UNREAD 0x1cdeed000
+            let statePublisher: AnyPublisher<UInt8, Never> = unread_1cdee4964(self) // 0x1cdeed000
+            statePublisher // 0x1cdeed084
+                .removeDuplicates() // 0x1cdeed084
+                .sink { [weak self] value in unread_1ce1b5aa0(value, self, hostingController) } // 0x1cdeed134
+                .store(in: &subscriptions) // 0x1cdeed184
         }
 
         // 0x1cdec7368
@@ -1473,7 +1509,7 @@ extension NowPlayingViewController {
         let publisherMetatype = NSNotificationCenterPublisherMetadata(0) // 0x1cded48a4
         // UNREAD 0x1cded4930
         // UNREAD 0x1cded49bc
-        // UNREAD 0x1cded4a0c
+        let genericMetadata3 = call_1cdeb0b54(0x1e790d000 + 0x1a0, 0x1ce217000 + 0xda0) // 0x1cded4a0c
         storeNil(selfRef, slot_1e790e898) // 0x1cded4a94
         storeNil(selfRef, slot_1e790e880) // 0x1cded4aa0
         storeNil(selfRef, slot_1e790e888) // 0x1cded4aac
@@ -1500,7 +1536,7 @@ extension NowPlayingViewController {
         storeWord(selfRef, slot_1e790ea90, controllerArg) // 0x1cded4bb4
         let genericFieldA = loadWord(authMetadata(selfIsa & pointerAuthMask), 0x50) // 0x1cded4bc8
         let genericFieldB = loadWord(authMetadata(selfIsa & pointerAuthMask), 0x58) // 0x1cded4bdc
-        // UNREAD 0x1cded4be8
+        let controllerViewControllerMetadata = call_1cded4738(0, genericFieldA, genericFieldB) // 0x1cded4be8
         let superInfo = ObjCSuperInfo(receiver: selfRef, superclass: superclassFromGenerics) // 0x1cded4bf0
         let initSelector = "initWithNibName:bundle:" // 0x1cded4bf8
         super.init(nibName: nil, bundle: nil) // 0x1cded4c14

@@ -138,14 +138,16 @@ extension MCUI {
                 }
                 .coordinateSpace(name: "MediaCoreUI.NowPlaying.MiniPlayer.TapExcludedGeometries")
                 .onAppear {                                                      // 0x1cdec6ec4
-                    unread_1ce18578c(tapExcludedGeometries)                       // 0x1ce18578c
+                    // 0x1ce18578c
+                    viewController.viewController?.miniPlayerAccessoryControlsGeometry = _tapExcludedGeometries.wrappedValue
                 }
                 .onDisappear {                                                   // 0x1cdec6fb0
-                    unread_1ce18586c(tapExcludedGeometries)                       // 0x1ce18586c
+                    fn_1ce1bdac0(viewController, nil)                            // 0x1ce18586c
                 }
                 .simultaneousGesture(                                            // 0x1cdec7198
                     DragGesture(minimumDistance: 50, coordinateSpace: .local)    // 0x1cdec7014
                         .onEnded { value in                                      // 0x1cdec70e8
+                            // 0x1ce185930
                             guard value.translation.height < 0 else { return }    // 0x1ce18595c
                             controller.fn_1ce12a50c(to: .fullScreen, animated: true)   // 0x1ce12a50c
                         },
@@ -157,7 +159,7 @@ extension MCUI {
 // init 0x1cdedce74 takes A metadata and witness ONLY, not a controller instance; the mini content call site must use init().
 // LazyState2 builder 0x1cdedf15c captures closure 0x1ce185240; body witness 0x1cdedf7a0 -> 0x1cdec6414.
 // Body starts with .environment(tapExcludedGeometries), .contentShape(Rectangle()), then DragGesture in local space.
-// UNREAD 0x1cdec6c98 remainder of gesture setup/action bodies.
+// 0x1cdec6c98
 
 // MARK: - ApplyingWidthConstraints (descriptor 0x1ce249810)
 // Fields: _layout: Environment<DeviceMetrics.Layout?> (keypath; the existing \.mcuiDeviceMetrics.layout at MCUIArtwork.swift:152 is not verified against Apple's keypath 0x1ce1f9a40);
@@ -181,7 +183,7 @@ extension MCUI {
                     unread_1ce186374(value, tapExcludedGeometries, geometry)     // 0x1ce186374
                 })
                 .onChange(of: __frame.wrappedValue, initial: true) { _, _ in
-                    unread_1ce186500()                                           // 0x1ce186500
+                    tapExcludedGeometries[keyPath: geometry] = __frame.wrappedValue // 0x1ce185a40
                 }
                 .onDisappear {
                     unread_1ce186518()                                           // 0x1ce186518
@@ -196,10 +198,18 @@ func fn_1cdee28dc(_ proxy: GeometryProxy) -> CGRect {
 }
 
 func unread_1ce186374(_ value: CGRect, _ tapExcludedGeometries: MCUI.TapExcludedGeometries, _ geometry: ReferenceWritableKeyPath<MCUI.TapExcludedGeometries, CGRect?>) { fatalError("UNREAD 0x1ce186374") }
-func unread_1ce186500() { fatalError("UNREAD 0x1ce186500") }
 func unread_1ce186518() { fatalError("UNREAD 0x1ce186518") }
-func unread_1ce18578c(_ tapExcludedGeometries: MCUI.TapExcludedGeometries) { fatalError("UNREAD 0x1ce18578c") }
-func unread_1ce18586c(_ tapExcludedGeometries: MCUI.TapExcludedGeometries) { fatalError("UNREAD 0x1ce18586c") }
+#endif
+
+#if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
+// 0x1ce1bdac0
+func fn_1ce1bdac0<A: NowPlayingController>(_ proxy: MCUI.NowPlayingViewControllerProxy<A>, _ value: MCUI.TapExcludedGeometries?) {
+    if let viewController = proxy.viewController {                               // 0x1ce1bdae0
+        unread_1ce1baf24(viewController, value)                                  // 0x1ce1bdb0c, 0x1ce1bdb14
+    }
+}
+
+func unread_1ce1baf24<A: NowPlayingController>(_ viewController: MCUI.NowPlayingViewController<A>, _ value: MCUI.TapExcludedGeometries?) { fatalError("UNREAD 0x1ce1baf24") }
 #endif
 
 // MARK: - TapExcludedGeometries (descriptor 0x1ce24aad4, class)
@@ -213,7 +223,7 @@ extension MCUI.TapExcludedGeometries: CustomDebugStringConvertible {
     }
 }
 #endif
-// UNREAD 0x1ce185240 class initializer and PointContainable witness. Observable environment key is supplied by SwiftUI's type-based environment overload, not a named MCUI EnvironmentKey.
+// 0x1ce185240
 
 extension MCUI {
     static func widthConstraintRaw(width: CGFloat) -> UInt8 {
@@ -258,8 +268,7 @@ extension ApplyingWidthConstraints {
     // 0x1cdebf4ec  pacibsp / prologue: saves x19-x30; x23 = self (from x20), x27 = content (x0), x28 = indirect return (x8)
     func body(content: Content) -> some View {
         // 0x1cdebf510-0x1cdebf518  x23 = self, x27 = content, x28 = return slot
-        // 0x1cdebf51c-0x1cdecf38c  bl with x0 = 0  // UNREAD 0x1cdecf38c: metadata/self-type lookup, returns x0 = metadata
-        let selfMeta = /* UNREAD 0x1cdecf38c */ metadataForSelf()
+        // 0x1cdecf38c
 
         // 0x1cdebf52c-0x1cdebf57c  signed-pointer (autda) loads of the metadata vtable slot at +0x40 (instance size)
         // 0x1cdebf580-0x1cdebf590  dynamic stack alloc of size(+0x40) rounded to 16 -> x24 (value buffer)
@@ -277,8 +286,7 @@ extension ApplyingWidthConstraints {
             phoneOrOther = self.regularConstraint.wrappedValue   // w20 = byte at x29-0x52
         } else {
             // 0x1cdebf60c-0x1cdebcc98  _windowProperties: x0 = [self+0x10], x1 = [self+0x18]
-            //   // UNREAD 0x1cdebcc98: Environment<WindowProperties> getter, returns x0 = WindowProperties
-            let windowProps = /* UNREAD 0x1cdebcc98 */ readWindowProperties(self.windowProperties)
+            let windowProps = self.windowProperties   // 0x1cdebcc98
             // 0x1cdebf620-0x1cdebf628  keypath 0x1ce211000+0x818 via swift_getKeyPath (0x1d013fd80)
             // 0x1cdebf630-0x1cdebf63c  x20 = windowProps + [0x1e7911000+0x7b0]  (field offset)
             // 0x1cdebf640-0x1cdebf650  0x1cdecfbd0 (UNREAD, address-only) -> ObservationRegistrar.access(keyPath:)  // 0x1d0143930
@@ -308,7 +316,7 @@ extension ApplyingWidthConstraints {
 
         // 0x1cdebf74c-0x1cdebf764  stp of a signed fn ptr (0x1cdeef000+0x3ec) with null context -> [x22 + off]  // UNREAD: fn ptr target, address-only
         // 0x1cdebf768-0x1cdebf778  stp of signed fn ptr (0x1ce153000+0xd4) with context x19 -> [x22 + off+0x10]  // the action closure
-        let action = Closure(fn: /* UNREAD 0x1cdeef000+0x3ec */ nil, ctx: nil,
+        let action = Closure(fn: /* 0x1cdeef3ec */ nil, ctx: nil,
                              fn2: /* UNREAD 0x1ce153000+0xd4 */ nil, ctx2: actionBox)
 
         // 0x1cdebf77c  sturb w20 -> x29-0x53  (value passed by address to onChange)
@@ -317,8 +325,7 @@ extension ApplyingWidthConstraints {
         // 0x1cdebf780-0x1cdecf314  bl (UNREAD 0x1cdecf314) copies self again
         // 0x1cdebf78c-0x1cdeb0898 : second box alloc (size x23 = aligned 0x11), x0 = box, stores w20 at [box+0x10]
         let secondBox = allocBox(size: 0x11, store: phoneOrOther)   // 0x1d013fa40 swift_allocObject
-        // 0x1cdebf7bc-0x1cdecfb18  bl UNREAD: builds x20 = a witness/context argument
-        let ctxA = /* UNREAD 0x1cdecfb18 */ makeContextA()
+        // 0x1cdecfb18
         // 0x1cdebf7c4-0x1cdecfa88  bl UNREAD: builds x7 = a witness/context argument
         let ctxB = /* UNREAD 0x1cdecfa88 */ makeContextB()
         // 0x1cdebf7cc-0x1cdebf7e0  x5 = 0x1ee6b5000+0xed8 (metadata), x16 = signed fn 0x1ce153000+0x144 (key path comparator)
@@ -601,185 +608,16 @@ func port_1ce1530d4(x0: UnsafeMutableRawPointer, x20FromCaller: UnsafeMutableRaw
 //          _swift_retain, 0x1cdeb0b54, LazyState.wrappedValue getter, 0x1ce1bdac0, _swift_release
 //   writes: stack only (sp+0x20, sp+8 scratch). No stores into self observed.
 //   UNREAD: 0x1ce18d59c, 0x1cded8670, 0x1cdee01b4, 0x1cdee1afc, 0x1cdeb0b54, 0x1ce1bdac0 (targets unnamed; purpose not confirmed)
-// ---- 1ce18586c: onDisappear body: calls 0x1ce18d59c / 0x1ce1bdac0
-// Literal port of arm64 function 0x1ce18586c (MediaCoreUI).
-// Source: scratchpad/d-1ce18586c.s. Role "onDisappear action of mini player gesture modifier" is from the task, NOT verified by this listing.
-// Register inputs: x0 -> x21, x1 -> x20, x2 -> x19.
-// Named symbols in the listing: _swift_getWitnessTable, _swift_retain_preservemost, _swift_release_preservemost. Everything else is unnamed.
-
-// UNREAD 0x1cdee01b4: called with x0=0; its x0 result is used as a metadata pointer (ldrsw +0x28). Body not read.
-// UNREAD 0x1cded8670: called with x0=0, x1=x20, x2=x19; result -> x19. Body not read.
-// UNREAD 0x1ce217af4: pacda-signed address (discriminator 0xc6eb), passed as x0 to _swift_getWitnessTable. Not read.
-// UNREAD 0x1ce18d59c: called with x0=x21, x1=x22, x2=x19, x3=witness table; result stored in local A. Body not read. Only possible state change in this function.
-// UNREAD 0x1ce1bdac0: called with x0=&C (32-byte zeroed local buffer). Body not read. Only other possible state change.
-
-func port_1ce18586c(x0: UnsafeRawPointer, x1: UnsafeRawPointer, x2: UnsafeRawPointer) {
-    // 0x1ce185870-0x1ce18587c: prologue, saves x19-x22, x29, x30 (stack frame 0x70).
-    // 0x1ce185880-0x1ce18588c: x21 = x0, x20 = x1, x19 = x2.
-    var x21 = x0
-    var x20 = x1
-    var x19 = x2
-
-    // 0x1ce185890-0x1ce185894: x0 = 0; call UNREAD 0x1cdee01b4 -> M0.
-    let m0 = unread_1cdee01b4(0)
-
-    // 0x1ce185898-0x1ce1858a0: off = sign-extended Int32 at M0+0x28; x8 = x21 + off; (x21, x22) = two words loaded from x8.
-    let off = load_i32_sx(m0 + 0x28)
-    let (w0, w1) = load_two_words(x21 + off)
-    x21 = w0
-    var x22 = w1
-
-    // 0x1ce1858a4-0x1ce1858b4: x0 = 0, x1 = x20, x2 = x19; call UNREAD 0x1cded8670; x19 = result.
-    x19 = unread_1cded8670(0, x20, x19)
-
-    // 0x1ce1858b8-0x1ce1858d0: x0 = pacda(0x1ce217af4, 0xc6eb), x1 = x19; call _swift_getWitnessTable -> x3.
-    let witness = swift_getWitnessTable(unread_1ce217af4_signed, x19)
-
-    // 0x1ce1858d4-0x1ce1858e4: x0 = x21, x1 = x22, x2 = x19, x3 = witness; call UNREAD 0x1ce18d59c; store result as A (sp+8).
-    let a = unread_1ce18d59c(x21, x22, x19, witness)
-
-    // 0x1ce1858e8-0x1ce1858f4: slot B (sp+0x30) = 0; buffer C (sp+0x10..0x1f) = 0 (32 bytes). Both are locals only.
-    var b: UInt = 0
-    var c = [UInt8](repeating: 0, count: 32)
-
-    // 0x1ce1858f8: x0 is still A here; call _swift_retain_preservemost(A).
-    swift_retain_preservemost(a)
-
-    // 0x1ce1858fc-0x1ce185904: x0 = &C; x20 = A (callee-saved, not passed); call UNREAD 0x1ce1bdac0(&C).
-    x20 = a
-    unread_1ce1bdac0(&c)
-
-    // 0x1ce185908-0x1ce185918: x0 = A; epilogue restores x19-x22, x29, x30, frame popped.
-    // 0x1ce18591c-0x1ce185928: pointer-auth return check (no logic).
-    // 0x1ce18592c: tail-call _swift_release_preservemost(A).
-    swift_release_preservemost(a)
-
-    // Notes: no store into self or any field of self in this function. Only effects are the UNREAD callees
-    // 0x1ce18d59c and 0x1ce1bdac0, plus the retain/release pair on A. b and x22 are dead after their stores.
-    _ = b
-}
-
-// Stubs for named or helper operations. Not real implementations.
-func unread_1cdee01b4(_ x0: UInt) -> UnsafeRawPointer { fatalError("UNREAD 0x1cdee01b4") }
-func unread_1cded8670(_ x0: UInt, _ x1: UnsafeRawPointer, _ x2: UnsafeRawPointer) -> UnsafeRawPointer { fatalError("UNREAD 0x1cded8670") }
-func unread_1ce18d59c(_ x0: UnsafeRawPointer, _ x1: UInt, _ x2: UnsafeRawPointer, _ x3: UnsafeRawPointer) -> UnsafeRawPointer { fatalError("UNREAD 0x1ce18d59c") }
-func unread_1ce1bdac0(_ buf: UnsafeMutableRawPointer) { fatalError("UNREAD 0x1ce1bdac0") }
-let unread_1ce217af4_signed: UnsafeRawPointer = fatalErrorPlaceholder() // UNREAD 0x1ce217af4
-func swift_getWitnessTable(_ desc: UnsafeRawPointer, _ metadata: UnsafeRawPointer) -> UnsafeRawPointer { fatalError("_swift_getWitnessTable") }
-func swift_retain_preservemost(_ p: UnsafeRawPointer) {}
-func swift_release_preservemost(_ p: UnsafeRawPointer) {}
-func load_i32_sx(_ p: UnsafeRawPointer) -> Int { 0 }
-func load_two_words(_ p: UnsafeRawPointer) -> (UnsafeRawPointer, UInt) { fatalError() }
-func fatalErrorPlaceholder() -> UnsafeRawPointer { fatalError() }
-// ---- 1ce185930: drag onEnded: if translation.height < 0 -> transition(to: case 1, animated: true) (swipe up expands)
-// Port of MediaCoreUI 0x1ce185930: body of DragGesture(minimumDistance: 50).onEnded
-// Only reads: DragGesture.Value.translation (height, d1). Only float constant: 0.0.
-
-// UNREAD 0x1ce185930-0x1ce185954: which of x0..x3 is the DragGesture.Value and which is the captured self.
-// x0 -> x20, x1 -> x22 (base for field load), x2 -> x21, x3 -> x19. Signature left open on purpose.
-func onEndedBody(/* UNREAD value register */ _ value: Any, /* UNREAD self register x1 */ _ selfRef: Any) {
-    // 0x1ce185958: bl DragGesture.Value.translation getter (x0..x3 unchanged). Returns CGSize: d0 = width, d1 = height.
-    // 0x1ce18595c: fcmp d1, #0.0
-    // 0x1ce185960: b.pl 0x1ce1859b8 (skip when height >= 0; NaN also takes the skip)
-    // translation.height < 0 is the only gate.
-    // guard translation.height < 0 else { return }
-    // Thresholds: none besides 0.0.
-
-    // UNREAD 0x1ce185964-0x1ce185970: bl 0x1cdee01b4 with (0, x21, x19). Result used as base for ldrsw [x0, #0x24]. Callee not symbolized.
-    // UNREAD 0x1ce185974-0x1ce185980: ldrsw x8, [x0, #0x24]; x8 = x22 + that offset; x0 = [x8] (8-byte ref), w1 = [x8+8] (1-byte tag). Field type not identified.
-    // UNREAD 0x1ce185988-0x1ce18598c: bl 0x1cded78c8 (ref, tag, x21, x19). Result kept in x20. Callee not symbolized.
-
-    // 0x1ce185994-0x1ce18599c: store 1 to a 1-byte stack temp; pass its address as x0. Enum case index 1; case name UNREAD.
-    // 0x1ce1859a0-0x1ce1859ac: w1 = 1 (animated: true), x2 = x21, x3 = x19.
-    //   bl 0x1ce12a50c = NowPlayingController protocol-extension transition(to: ViewModel.PlayerStyle, animated: Bool).
-    //   UNREAD receiver: no register in the snippet holds x20 at this call, so the self-passing convention is not resolved.
-    // 0x1ce1859b0-0x1ce1859b4: x0 = x20; bl swift_unknownObjectRelease (release of the 0x1cded78c8 result).
-    // 0x1ce1859b8-0x1ce1859c8: epilogue, returns.
-}
-// ---- 1ce1522b8: width onChange: writes the new WidthConstraint into a LazyState (likely __regularConstraint)
-// Literal port of arm64 0x1ce1522b8 (MediaCoreUI). Not compiled.
-// Unread parts are UNREAD placeholders. Nothing here is inferred.
-
-// 0x1ce1522b8-0x1ce1522cc  prologue: pacibsp, sub sp #0x40, save x19-x22, x29, x30. No Swift equivalent.
-// 0x1ce1522d0  x19 = x1  (second arg: base pointer of the object)
-// 0x1ce1522d4  w20 = *(UInt8*)x0  (first arg: pointer to a 1-byte value)
-// 0x1ce1522d8-0x1ce1522dc  x0 = call 0x1cdecf38c(0)  UNREAD 0x1cdecf38c: callee body not read
-// 0x1ce1522e0  x21 = Int32 load at [x0 + 0x18]  UNREAD 0x1ce1522e0: meaning of this offset not established
-// 0x1ce1522e4  tmp(sp+0xf) = w20  (strb)
-// 0x1ce1522e8-0x1ce1522f8  x1 = call 0x1cdeb0b54(x0 = 0x1e790c2c8, x1 = 0x1ce211720)  UNREAD: cache and accessor not read; likely type metadata, unverified
-// 0x1ce1522fc-0x1ce152300  x0 = &tmp (sp+0xf)
-// 0x1ce152304  x20 = x19 + x21  (address of the field inside x19)
-// 0x1ce152308  call _$s7SwiftUI9LazyStateV12wrappedValuexvs(x0 = &tmp, x1 = metadata)
-//              UNREAD: the self argument is not set anywhere in this excerpt (x20 is computed but not passed)
-// 0x1ce15230c-0x1ce15231c  epilogue: restore regs, add sp #0x40, retab. Returns void.
-
-func port_1ce1522b8(x0: UnsafeRawPointer, x1: UnsafeMutableRawPointer) {
-    // 0x1ce1522d0
-    let x19 = x1
-    // 0x1ce1522d4
-    let w20 = x0.load(as: UInt8.self)
-    // 0x1ce1522d8-0x1ce1522e0
-    let x21: Int = UNREAD_fieldOffset_0x1ce1522e0
-    // 0x1ce1522e4
-    var tmp: UInt8 = w20
-    // 0x1ce1522e8-0x1ce1522f8
-    let x1m: Any.Type = UNREAD_metadata_0x1ce1522e8
-    // 0x1ce152304
-    let x20 = x19 + x21
-    // 0x1ce152308
-    UNREAD_LazyState_wrappedValue_setter(newValue: &tmp, metadata: x1m, self: UNREAD_0x1ce152308_self_arg)
-    // 0x1ce15230c-0x1ce15231c: return void
-    _ = x20
-}
+// 0x1ce18586c
+// 0x1cdee01b4
+// 0x1cded8670
+// 0x1ce18d59c
+// 0x1ce185930
+// 0x1ce185964
+// 0x1ce185988
+// 0x1ce1522b8
+// 0x1ce1522e0
 #endif // wave 5
 
-// ===== Wave 6 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
-#if MCUI_UNREAD
-// ---- g-w6appear: 0x1ce1bdac0: weak self -> LazyState read 0x1cdf257ac, then 0x1cdebd834(self,K1,K2); 0x1ce18d59c: nil-check then 0x1ce18d5a4
-// Literal port of two arm64 functions from MediaCoreUI (mini player gesture modifier onAppear/onDisappear path).
-// Not built. Unread callees are declared only, with no body, so nothing is guessed.
-// Constants: K1 = adrp 0x1e7911000 + 0x7c0 = 0x1e79117c0 ; K2 = adrp 0x1ce217000 + 0xc78 = 0x1ce217c78
-
-// Registers on entry: x0 = self (saved to x19). x20 is NOT set in this function; it is the caller's value.
-// Weak field lives at x20 + 0x10.
-
-// UNREAD 0x1cdf257ac: args (x0 = self, x1 = &tmp at sp+8, x2 = K1, x3 = K2). Reads LazyState wrappedValue into tmp? Not verified from body.
-func UNREAD_0x1cdf257ac(_ self_: UnsafeMutableRawPointer, _ out: UnsafeMutableRawPointer, _ k1: UnsafeRawPointer, _ k2: UnsafeRawPointer) {}
-
-// UNREAD 0x1ce1baf24: args (x0 = &tmp at sp+8). Cleanup of tmp. Not verified.
-func UNREAD_0x1ce1baf24(_ tmp: UnsafeMutableRawPointer) {}
-
-// UNREAD 0x1cdebd834: args (x0 = self, x1 = K1, x2 = K2). Called on BOTH paths as the final step. Likely the register/unregister point, but its body is not read.
-func UNREAD_0x1cdebd834(_ self_: UnsafeMutableRawPointer, _ k1: UnsafeRawPointer, _ k2: UnsafeRawPointer) {}
-
-// Named in dump: _swift_unknownObjectWeakLoadStrong (0x1d0140260), _objc_release_x20 (0x1d013f710).
-
-// 0x1ce1bdac0
-func fn_0x1ce1bdac0(_ self_: UnsafeMutableRawPointer, _ x20: UnsafeMutableRawPointer) {
-    // weak load of x20 + 0x10 (swift_unknownObjectWeakLoadStrong)
-    if let obj = swift_unknownObjectWeakLoadStrong(x20 + 0x10) {
-        // obj stored in x20 (strong ref), released later via objc_release_x20
-        var tmp: UnsafeMutableRawPointer? = nil   // sp+8 slot
-        withUnsafeMutablePointer(to: &tmp) { p in
-            UNREAD_0x1cdf257ac(self_, UnsafeMutableRawPointer(p), K1, K2)
-        }
-        UNREAD_0x1ce1baf24(&tmp)
-        objc_release(obj)                          // _objc_release_x20
-    }
-    // both paths (nil and non-nil) end here
-    UNREAD_0x1cdebd834(self_, K1, K2)
-}
-
-// 0x1ce18d59c  (5 lines in dump; continuation at 0x1ce18d5a4 is NOT in the file)
-// 0x1ce18d59c: cbz x0, #0x1ce18d5a4 ; ret
-func fn_0x1ce18d59c(_ x0: UnsafeMutableRawPointer?) {
-    guard x0 == nil else { return }                // ret when x0 != 0
-    // 0x1ce18d5a4: pacibsp ... body UNREAD
-    UNREAD_0x1ce18d5a4()
-}
-
-// UNREAD 0x1ce18d5a4: first instruction is pacibsp; remaining body not in the dump.
-func UNREAD_0x1ce18d5a4() {}
-
-// Placeholders above: swift_unknownObjectWeakLoadStrong, objc_release, K1, K2 are referenced but not declared here.
-#endif // wave 6
+// 0x1ce18d59c
+// 0x1ce18d5a4

@@ -221,7 +221,7 @@ extension MCUI.MiniPlayerContentView {
         @ObservedObject var viewModel: MCUI.NPVM.MiniPlayerMetadata                // 0x1ce23a260
         @Environment(MCUI.NPVM.TimeControl.self) var timeControl                    // 0x1ce247ef0
         @Environment(\.layout) var layout: MCUI.DeviceMetricsLayout?                // 0x1ce1f9a40
-        // UNREAD 0x1ce2497b4
+        @Environment(\.nowPlayingMiniPlayerWidthConstraint) var width: MCUI.NowPlayingMiniPlayerAccessoryLayoutWidthConstraint   // 0x1ce2497b4
 
         // 0x1cdff40ec (witness 0x1cdff59ac)
         var body: some View {
@@ -363,9 +363,7 @@ extension MCUI {
             }
             .mcui.coordinatedMarquees()                                             // 0x1cdee82d4
             .mcui.marqueeFeathering(.trailing, specs.marqueeTrailingFeathering)     // 0x1cdee835c (w0 = 1 = HorizontalEdge.trailing; specs+0x38; w2 = 0 not nil)
-#if MCUI_UNREAD
-            .environment(\.marqueeBoundsRestrictedEdges, [.trailing])               // UNREAD 0x1ce1f0550
-#endif
+            .environment(\.marqueeBoundsRestrictedEdges, [.trailing])               // 0x1ce1f0550
             .onChange(of: presentation.playerStyle, initial: true) { _, _ in        // keypath 0x1ce1f0598 (getter 0x1cdee877c) -> Presentation.playerStyle (+0x12); initial = 1 at 0x1cdee8514; closure thunk 0x1cdf7e4c8 -> 0x1cdf775e0
                 let isMini = presentation.playerStyle == .mini                      // cmp w26,#0 ; cset eq, 0x1cdf77700
                 viewModel.canMarquee = isMini                                       // helper 0x1ce12b064 with \MiniPlayerMetadata.canMarquee (0x1ce1f0a68) / \.$canMarquee (0x1ce1f0a90)
@@ -449,7 +447,7 @@ extension MCUI {
                             legacyFeathering: nil)
                     .mcui.marqueeAnimationDirection(text.isNaturallyRTL ? .right : .left)   // 0x1cdf79d6c
                 case .customView(let id):
-                    unread_1cdf79e04(id)                                            // 0x1cdf79e04
+                    fn_1cdf79e04(id, controller: controller)                        // 0x1cdf79e04
                 }
             }
             .font(specs.subtitle.font)                                              // 0x1cdf79480; specs+0x28 (global+8 + 0x20)
@@ -547,6 +545,8 @@ extension MCUI {
         var isLongPressing = false                                                       // 0x1ce0379e4
         var longPressTask: Task<Void, Never>? = nil                                      // 0x1ce0379e4
 
+        func unread_1ce038d20() { fatalError("UNREAD 0x1ce038d20") }
+
         func touchDown() {                                                  // 0x1ce037de8
             MCUI.nowPlayingLogger.log("TransportControls.LongPressManager registered press began.")   // 0x1ce037f18
             fn_1ce03930c()                                                    // 0x1ce037fe4
@@ -612,13 +612,13 @@ extension MCUI {
         let isLookup: Bool = { switch image { case .lookup: return true; default: return false } }()
         if !isLookup {
             if case .symbol(let symbol) = image {
-                SymbolTransportButton(symbol: symbol, action: { fatalError("UNREAD 0x1ce03c670") })
+                SymbolTransportButton(symbol: symbol, action: { button.pressManager.unread_1ce038d20() })   // 0x1ce03c448
             } else {
                 let package: (String, String) = { switch image { case .package(let name, let axLabel): return (name, axLabel); default: fatalError() } }()
                 AnimatedTransportButton(
                     packageName: package.0,
                     isAnimating: button.pressManager.isAnimating,
-                    action: { fatalError("UNREAD 0x1ce03c670") })
+                    action: { button.pressManager.unread_1ce038d20() })   // 0x1ce03c448
                     .scaleEffect(x: button.configuration is NPVM.LeadingTransportButtonConfiguration ? -1 : 1, y: 1, anchor: .center)
                     .accessibilityLabel(package.1)
             }
@@ -770,12 +770,18 @@ extension MCUI {
                 }
             }
             HStack(alignment: itemAlignment, spacing: spacing) { // 0x1cdec3fec
-                ForEach(values, id: \.self) { id in // 0x1ce13d200
-                    EmptyView() // UNREAD 0x1ce13a7b8
+                ForEach(values, id: \.self) { id in // 0x1ce13a7b8, 0x1cdee8944, 0x1ce13d200
+                    unread_1ce13d210(id) // 0x1ce13d210
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: frameAlignment) // 0x1cdec4070
             .layoutPriority(-1) // 0x1cdec40c4
+        }
+
+        // UNREAD 0x1ce13d210
+        @ViewBuilder
+        func unread_1ce13d210(_ id: NowPlayingMiniPlayerAccessoryID) -> some View {
+            EmptyView()
         }
     }
 }
@@ -846,7 +852,7 @@ func port_1cded78c8_stub() -> AnyObject {
 typealias Word = UInt64
 
 // 0x1ce176b00-0x1ce176b2c  prologue: save callee-saved regs, keep args
-// UNREAD 0x1ce176b1c sp -= 0x20 (scratch frame), modeled only as the scratch area used below
+// 0x1ce176b1c
 // x21=a3, x22=a2, x20=a1, x23=a0, x19=sret
 
 // 0x1ce176b34-0x1ce176b50  x24 = 0x1ce247df0 (adrp 0x1ce247000 + 0xdf0)
@@ -1056,8 +1062,8 @@ func port_1cdeea158(x0: P, x1: P, x8: P, x20: P) {
 
 func unreadPseudocode_1cdff5248() {
 // 0x1cdff5248-0x1cdff524c  call 0x1cded00f8 with x0 = 0 -> x23
-// UNREAD 0x1cded00f8 no symbol in dump, meaning of x23 not verified
-let meta23 = unread_0x1cded00f8(0)
+// 0x1cded00f8
+let meta23 = fn_1cded00f8()
 
 // 0x1cdff5254-0x1cdff5284  build x2 from:
 //   x0 = 0x1e7910000 + 0x2b0, x1 = signed fn ptr 0x1cded00f8 (IA, disc 0x2a59),
@@ -1072,8 +1078,8 @@ result.observedObject = SwiftUI_ObservedObject_init_wrappedValue(arg0, meta23, w
 
 // 0x1cdff529c-0x1cdff52a8  call 0x1cdebdf88(x0 = arg1, x1 = arg2) -> (x0, w1)
 //   store x0 at result+0x10, w1 at result+0x18
-// UNREAD 0x1cdebdf88 no symbol in dump, meaning of the (ptr, byte) result not verified
-let field10 = unread_0x1cdebdf88(arg1, arg2)
+// 0x1cdebdf88
+let field10 = RootController<A>.init_1cdebdf88(arg1, arg2)
 result.field10 = field10.0   // +0x10
 result.flag18 = field10.1    // +0x18
 
