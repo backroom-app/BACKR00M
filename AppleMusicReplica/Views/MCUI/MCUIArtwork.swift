@@ -13,8 +13,6 @@ enum MCUI {}
 // MARK: - Enums (field descriptors; case order = raw value)
 
 extension MCUI {
-    /// NowPlayingViewModel.PlayerStyle, descriptor 0x1ce238530.
-    enum PlayerStyle: Hashable { case mini, fullScreen }
     /// PresentationStyle, descriptor 0x1ce238640.
     enum PresentationStyle: Hashable { case sheet, morphWithArtworkTranslation }
     /// DeviceMetrics.Layout (cases read from its field descriptor via PrimaryArtworkView.layout).
@@ -34,9 +32,9 @@ extension MCUI {
     @Observable final class Presentation {
         var hasBeenPresented: Bool          // +0x10
         var isMiniPlayerInstalled: Bool     // +0x11 (read 0x1ce010e74)
-        var playerStyle: PlayerStyle        // +0x12 (setter 0x1cdf35360, getter keypath 0x1ce1fc448)
+        var playerStyle: NPVM.PlayerStyle        // 0x1cdf35360, 0x1ce1fc448
         // playerStyleSubject, isEnabled, overrideIcon, primaryActionHandler: UNREAD types
-        init(hasBeenPresented: Bool, isMiniPlayerInstalled: Bool, playerStyle: PlayerStyle) {
+        init(hasBeenPresented: Bool, isMiniPlayerInstalled: Bool, playerStyle: NPVM.PlayerStyle) {
             self.hasBeenPresented = hasBeenPresented
             self.isMiniPlayerInstalled = isMiniPlayerInstalled
             self.playerStyle = playerStyle
