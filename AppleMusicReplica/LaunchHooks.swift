@@ -61,7 +61,7 @@ enum LaunchHooks {
         guard enabled else { return }
         #if DEBUG
         // NATIVE NOW PLAYING: AMR_NATIVE_OPEN=1 opens the native sheet on the restored track
-        // 4s after launch (needs AMR_NATIVE_NP on), for hands-off screenshots.
+        // 4s after launch (needs the native host on), for hands-off screenshots.
         if ProcessInfo.processInfo.environment["AMR_NATIVE_OPEN"] != nil {
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             if player.currentTrack != nil {
