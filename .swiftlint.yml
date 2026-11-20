@@ -64,6 +64,11 @@ custom_rules:
     regex: "\\.popover\\(isPresented:[^\\n]*\\{\\s*\\n\\s*TipView\\("
     message: "A tip shows once and then stays empty; for a help button put the text in a popover with arrowPopoverStyle"
     severity: error
+  tracked_file_write:
+    name: "Data file written around the change check"
+    regex: "\\.write\\(to: (Self\\.)?(tagOverridesURL|mergeGroupsURL|databaseURL|artworkRegistryURL|artworkChoicesURL|recordsURL)"
+    message: "Write app data files with AppDataRegistry.write so the launch check knows the app made the change"
+    severity: error
   one_song_row:
     name: "Hand-built song row"
     regex: "Image\\(systemName: \"music\\.note\"\\)"

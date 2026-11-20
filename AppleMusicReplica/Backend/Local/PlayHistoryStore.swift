@@ -131,7 +131,7 @@ final class PlayHistoryStore: ObservableObject {
             let fileURL = Self.fileURL
             await Task.detached(priority: .utility) {
                 if let data = try? JSONEncoder().encode(snapshot) {
-                    try? data.write(to: fileURL, options: .atomic)
+                    try? AppDataRegistry.write(data, to: fileURL)
                 }
             }.value
         }
@@ -139,7 +139,7 @@ final class PlayHistoryStore: ObservableObject {
 
     private func persist() {
         if let data = try? JSONEncoder().encode(entries) {
-            try? data.write(to: Self.fileURL, options: .atomic)
+            try? AppDataRegistry.write(data, to: Self.fileURL)
         }
     }
 
