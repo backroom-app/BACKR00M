@@ -141,7 +141,7 @@ struct HomeExploreView: View {
             .sharedBackgroundVisibility(.hidden)
         }
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-        .usesToolbarBackgroundSetting(scrolledDown: toolbarScrolledDown, hideScrollBlur: true)
+        .usesToolbarBackgroundSetting()
         .sheet(isPresented: $showSettings) {
             BackendSettingsView()
         }

@@ -161,13 +161,7 @@ struct LibraryView: View {
             // system default background (separate circles, fading with content).
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            // Constant, NOT `scrolledDown: headerHidden`: with hideScrollBlur
-            // already true the first branch wins either way, so passing the
-            // scroll state only changed the modifier's stored value — which
-            // made SwiftUI tear down and re-apply toolbarBackgroundVisibility
-            // and the scroll-edge effect on every hide/show flip. That was
-            // one of the two chrome animations landing in the same frame.
-            .usesToolbarBackgroundSetting(hideScrollBlur: true)   // layer 2: the shared glass
+            .usesToolbarBackgroundSetting()   // layer 2: the shared glass
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
             } action: { _, offset in

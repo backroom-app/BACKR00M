@@ -83,6 +83,11 @@ custom_rules:
     regex: "\\.tint\\(\\.green\\)"
     message: "Controls use the user's accent color (ModSettings.accent)."
     severity: error
+  no_hidden_scroll_blur:
+    name: "Hidden scroll blur"
+    regex: "scrollEdgeEffectHidden\\(\\s*true"
+    message: "Keep the iOS 26 soft blur at the top; hide only the toolbar background (usesToolbarBackgroundSetting)."
+    severity: error
   one_glass_presentation_background:
     name: "Hand-built glass background"
     regex: "\\.presentationBackground\\s*\\{"
