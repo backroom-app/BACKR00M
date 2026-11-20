@@ -97,13 +97,13 @@ struct DirectoryListingView: View {
             options: [.skipsHiddenFiles]
         ) else { return }
 
-        let systemSkip: Set<String> = ["Artwork", "Archive"]
+        let systemSkip: Set<String> = ["artwork", "archive", "lyrics", "flight", "snapshots"]
         var dirs: [URL] = []
         var files: [URL] = []
         for url in urls {
             let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
             if isDir {
-                if isRoot && systemSkip.contains(url.lastPathComponent) { continue }
+                if isRoot && systemSkip.contains(url.lastPathComponent.lowercased()) { continue }
                 dirs.append(url)
             } else if LibraryScanner.supportedExtensions.contains(url.pathExtension.lowercased()) {
                 files.append(url)
