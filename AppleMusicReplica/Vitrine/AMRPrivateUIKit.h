@@ -82,3 +82,9 @@ NS_ASSUME_NONNULL_BEGIN
 FOUNDATION_EXTERN NSString * _Nullable AXDurationStringForDuration(double duration);
 
 NS_ASSUME_NONNULL_END
+
+NS_ASSUME_NONNULL_BEGIN
+FOUNDATION_EXTERN NSNotificationName const _UIWindowSceneDidBeginLiveResizeNotification;
+FOUNDATION_EXTERN NSNotificationName const _UIWindowSceneDidEndLiveResizeNotification;
+FOUNDATION_EXTERN BOOL UIViewIgnoresTouchEvents(UIView *view);
+NS_ASSUME_NONNULL_END
