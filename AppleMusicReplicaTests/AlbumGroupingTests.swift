@@ -124,6 +124,29 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(creditItem("Playboi Carti, Drake").libraryArtist, "Playboi Carti")
     }
 
+    private func foldered(_ path: String, album: String, artist: String) -> MediaItem {
+        MediaItem(id: UUID().uuidString, title: "Song", artistName: artist, albumTitle: album,
+                  albumArtistName: artist, duration: 180, artworkURL: nil,
+                  source: .localFile(fileURL: DatabaseStore.folder.appendingPathComponent(path)))
+    }
+
+    func testMergedFolderTracksGroupTogether() {
+        let a = foldered("A/Album1/x.m4a", album: "Album1", artist: "A")
+        let b = foldered("B/Album2/y.m4a", album: "Album2", artist: "B")
+        let merged = DatabaseStore.TagOverride(albumTitle: "Merged", albumArtistName: "Various")
+        let keyA = DatabaseStore.overrideKey(for: a)
+        let keyB = DatabaseStore.overrideKey(for: b)
+        DatabaseStore.writeTagOverridesFile([keyA: merged, keyB: merged])
+        defer { DatabaseStore.writeTagOverridesFile([keyA: nil, keyB: nil]) }
+        XCTAssertEqual(MediaLibrary.groupingKey(for: a), MediaLibrary.groupingKey(for: b))
+    }
+
+    func testFolderTracksWithSameTagsStayApart() {
+        let a = foldered("A/Album1/x.m4a", album: "Same", artist: "Same")
+        let b = foldered("B/Album2/y.m4a", album: "Same", artist: "Same")
+        XCTAssertNotEqual(MediaLibrary.groupingKey(for: a), MediaLibrary.groupingKey(for: b))
+    }
+
     private func creditItem(_ credit: String) -> MediaItem {
         MediaItem(id: UUID().uuidString, title: "S", artistName: credit, albumTitle: "Album",
                   albumArtistName: credit, duration: 1, artworkURL: nil,
