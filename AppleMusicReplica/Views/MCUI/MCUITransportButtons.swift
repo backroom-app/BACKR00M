@@ -23,8 +23,8 @@ extension MCUI {
         @Environment(\.font) var font
         // 0x1ce039978
         var body: some View {
-            Button(action: { unread_1ce03c7b0() }) {   // 0x1ce03c81c, 0x1cded8714
-                unread_1ce039978_label(self)
+            Button(action: action) {   // 0x1ce03c7b0, 0x1ce03c81c, 0x1cded8714
+                unread_1ce0397ac(self)   // 0x1ce03c814
             }
         }
     }
@@ -37,13 +37,9 @@ extension MCUI {
     static func unread_1cdedfb10(_ image: Image) -> some View {
         fatalError("UNREAD 0x1cdedfb10")
     }
-    // UNREAD 0x1ce03c7b0
-    static func unread_1ce03c7b0() {
-        fatalError("UNREAD 0x1ce03c7b0")
-    }
-    // UNREAD 0x1ce039978
-    static func unread_1ce039978_label(_ view: AnimatedTransportButton) -> some View {
-        fatalError("UNREAD 0x1ce039978")
+    // UNREAD 0x1ce0397ac
+    static func unread_1ce0397ac(_ view: AnimatedTransportButton) -> some View {
+        fatalError("UNREAD 0x1ce0397ac")
     }
 }
 #endif
