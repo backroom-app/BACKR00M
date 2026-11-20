@@ -211,24 +211,6 @@ extension MCUI {
     #endif
 }
 
-// ===== Wave 3 Haiku micro-ports (Nov 16 2026). Pseudo-Swift, gated: never compiled until each is finished and checked.
-#if MCUI_UNREAD
-// ---- 0x1ce141d4c: Marquee.body: ViewThatFits(in: .horizontal) shell; contents in unread 0x1ce14e750
-// Port of MediaCoreUI Marquee<Content>.body, arm64 0x1ce141d4c (witness 0x1ce149b14).
-// Source: scratchpad/d-1ce141d4c.s (223 lines). Type-level skeleton only.
-// The view values come from closure 0x1ce14e750, which is not in the listing: UNREAD.
-// Not compiled. Not verified against the binary beyond the listing.
-
-extension MCUI.Marquee: View where Content: View {
-    // 0x1ce141d4c
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            unread_1ce14e750(self)                              // UNREAD 0x1ce14e750
-        }
-    }
-}
-#endif // wave 3
-
 // ===== Wave 4 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated: never compiled until finished and checked.
 #if MCUI_UNREAD
 // ---- g-marquee: Marquee helpers: 0x1ce14e768/0x1ce1ddd48 = generic metadata accessors; 0x1ce14e750 -> 0x1ce150f0c -> braa 0x1ce1420c0 (contents closure)

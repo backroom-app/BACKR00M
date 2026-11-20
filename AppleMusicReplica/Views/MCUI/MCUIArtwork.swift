@@ -193,6 +193,27 @@ extension MCUI {
 }
 #endif
 
+// 0x1ce23e5c8
+#if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
+extension MCUI {
+    struct Artwork<A: NowPlayingController> {
+        @ObservedObject var metadataModel: NPVM.MiniPlayerMetadata                  // 0x1ce23a260
+        @RootController<A> var controller                                           // 0x1cdebdf88
+        @Environment(NPVM.Presentation.self) var presentation                       // 0x1d0148150
+        @Environment(\.layout) var layout: DeviceMetricsLayout?                     // 0x1ce1f9a40
+        // UNREAD 0x1ce1fa180
+
+        // 0x1cdff5220
+        init(metadataModel: NPVM.MiniPlayerMetadata) {
+            _metadataModel = ObservedObject(wrappedValue: metadataModel)            // 0x1d0148850
+            _controller = RootController<A>()                                       // 0x1cdebdf88
+            _presentation = Environment(NPVM.Presentation.self)                     // 0x1d0148150
+            _layout = Environment(\.layout)                                         // 0x1ce1f9a40
+        }
+    }
+}
+#endif
+
 // MARK: - BackgroundArtwork (descriptor 0x1ce23f6e8)
 // Fields: treatment: NowPlayingBackgroundStaticArtworkTreatment; @Environment(\.activeArtworkPlacement)
 // (ActiveArtworkPlacementKey); @Environment(\.activeHostedContentTransition) (ContentActiveTransitionKey);
