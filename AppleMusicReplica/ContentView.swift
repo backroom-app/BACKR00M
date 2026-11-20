@@ -186,7 +186,7 @@ struct ContentView: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         // Native Now Playing (off by default): the mini player is the tab bar's real
         // bottom accessory instead of the LNPopup bar. docs/NOW-PLAYING-FLIGHT-SPEC.md
-        .modifier(NativeMiniPlayerAccessory(enabled: NativeNowPlaying.enabled && player.currentTrack != nil,
+        .modifier(NativeMiniPlayerAccessory(enabled: NowPlayingHost.current == .native && player.currentTrack != nil,
                                             player: player, skipGate: skipGate))
         // Sign-in email link (backroom://auth-callback#access_token=…).
         .onOpenURL { url in
@@ -291,7 +291,7 @@ struct ContentView: View {
             // loaded; MiniBar/SheetContainer are out.
             isBarPresented: Binding(
                 // Native Now Playing replaces the LNPopup bar when enabled.
-                get: { player.currentTrack != nil && !NativeNowPlaying.enabled },
+                get: { player.currentTrack != nil && NowPlayingHost.current != .native },
                 set: { if !$0 && player.currentTrack == nil { router.isPopupOpen = false } }
             ),
             isPopupOpen: $router.isPopupOpen
