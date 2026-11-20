@@ -18,65 +18,55 @@ struct ModulesView: View {
     }
 }
 
-/// The one Modules screen. One section per job (Search & metadata, Streaming
-/// sources, Lyrics, Trackers). Inside a section the modules are ranked: the top
-/// one is asked first, and a module that can't do the job never appears there.
-/// Library modules not added yet are listed under the jobs they do.
 struct ModulesScreen: View {
     @ObservedObject private var registry = ModuleRegistry.shared
     @State private var customURL = ""
     @State private var installingURL: URL?
     @State private var message: String?
     @State private var detail: ModuleInfo?
+    @State private var showIcons = false
+
+    private var installedInOrder: [ModuleInfo] {
+        var seen = Set<String>()
+        var list: [ModuleInfo] = []
+        for role in ModuleRole.allCases {
+            for module in ModuleRoles.eligible(role, in: registry.installed) where seen.insert(module.moduleID).inserted {
+                list.append(module)
+            }
+        }
+        return list + registry.installed.filter { !seen.contains($0.moduleID) }
+    }
+
+    private var libraryEntries: [ModuleRegistry.CatalogEntry] {
+        ModuleRegistry.catalog.filter { entry in !registry.installed.contains { $0.sourceURL == entry.url } }
+    }
 
     var body: some View {
         List {
-            ForEach(ModuleRole.allCases) { role in
-                let added = ModuleRoles.eligible(role, in: registry.installed)
-                let more = ModuleRegistry.catalog.filter { entry in
-                    entry.roles.contains(role) && !registry.installed.contains { $0.sourceURL == entry.url }
-                }
-                Section {
-                    if added.isEmpty && more.isEmpty {
-                        Text("No module does this yet. Add one by URL below.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    ForEach(Array(added.enumerated()), id: \.element.moduleID) { index, module in
-                        moduleRow(module, role: role, rank: index + 1)
-                    }
-                    .onMove { from, to in
-                        var ids = added.map(\.moduleID)
-                        ids.move(fromOffsets: from, toOffset: to)
-                        ModuleRoles.setOrder(ids, role: role)
-                        registry.rolesChanged()
-                    }
-                    ForEach(more) { entry in
-                        libraryRow(entry, role: role).moveDisabled(true)
-                    }
-                } header: {
-                    Text(role.title)
-                } footer: {
-                    Text(role.blurb + (added.count > 1 ? " Touch and hold a module, then drag to rank it: the top one is asked first." : ""))
-                }
-            }
-
             Section {
                 TextField("https://…/module.js", text: $customURL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .submitLabel(.go)
                     .onSubmit { addCustom() }
-                    .moveDisabled(true)
                 Button("Add Module") { addCustom() }
                     .buttonStyle(.universal)
                     .disabled(customURL.trimmingCharacters(in: .whitespaces).isEmpty || registry.isBusy)
-                    .moveDisabled(true)
                     .universalButtonRow()
             } header: {
                 Text("Add by URL")
             } footer: {
                 if let message { Text(message) }
+            }
+
+            Section {
+                ForEach(Array(installedInOrder.enumerated()), id: \.element.moduleID) { index, module in
+                    moduleRow(module, rank: index + 1)
+                }
+                .onMove { from, to in moveModules(from: from, to: to) }
+                ForEach(libraryEntries) { entry in
+                    libraryRow(entry)
+                }
             }
         }
         .navigationTitle("Modules")
@@ -84,24 +74,37 @@ struct ModulesScreen: View {
         .usesToolbarBackgroundSetting()
         .navigationDestination(item: $detail) { ModuleSettingsView(module: $0) }
         .onAppear { registry.warmUp() }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                EditButton()
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showIcons = true } label: {
+                    Image(systemName: "questionmark.circle")
+                }
+                .accessibilityLabel("What the icons mean")
+                .popover(isPresented: $showIcons) {
+                    TipView(ModuleIconsTip(), arrowEdge: .top)
+                        .tipViewStyle(CenteredIconTipStyle())
+                        .presentationCompactAdaptation(.popover)
+                }
+            }
+        }
     }
 
-    private func moduleRow(_ module: ModuleInfo, role: ModuleRole, rank: Int) -> some View {
-        HStack(spacing: 10) {
+    private func moduleRow(_ module: ModuleInfo, rank: Int) -> some View {
+        let art = module.hasCapability("animatedArtwork")
+        return HStack(spacing: 10) {
             Button { detail = module } label: {
                 HStack(spacing: 10) {
                     Text("\(rank)")
-                        .font(.system(size: 15, weight: .bold).monospacedDigit())
-                        .foregroundStyle(rank == 1 ? .white : .secondary)
+                        .font(.footnote.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.white)
                         .frame(width: 18)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(module.name)
-                        let others = module.roles.filter { $0 != role }
-                        if !others.isEmpty {
-                            Text("Also: " + others.map(\.title).joined(separator: ", "))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+                        descriptionText(summary(module.description, roles: module.roles, art: art))
+                        jobIcons(module.roles, art: art)
                     }
                     Spacer(minLength: 8)
                 }
@@ -109,9 +112,11 @@ struct ModulesScreen: View {
             }
             .buttonStyle(.plain)
             Toggle("", isOn: Binding(
-                get: { ModuleRoles.isOn(module.moduleID, role) },
+                get: { module.roles.contains { ModuleRoles.isOn(module.moduleID, $0) } },
                 set: { on in
-                    ModuleRoles.setOn(on, moduleID: module.moduleID, role: role)
+                    for role in module.roles {
+                        ModuleRoles.setOn(on, moduleID: module.moduleID, role: role)
+                    }
                     registry.rolesChanged()
                 }))
                 .labelsHidden()
@@ -119,20 +124,12 @@ struct ModulesScreen: View {
         }
     }
 
-    private func libraryRow(_ entry: ModuleRegistry.CatalogEntry, role: ModuleRole) -> some View {
+    private func libraryRow(_ entry: ModuleRegistry.CatalogEntry) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)
-                let others = entry.roles.filter { $0 != role }
-                if !others.isEmpty {
-                    Text("Also: " + others.map(\.title).joined(separator: ", "))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Text(entry.description)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                descriptionText(entry.description)
+                jobIcons(entry.roles, art: entry.kind == "Artwork")
             }
             Spacer(minLength: 8)
             if installingURL == entry.url {
@@ -144,6 +141,37 @@ struct ModulesScreen: View {
                     .disabled(installingURL != nil || registry.isBusy)
             }
         }
+    }
+
+    private func moveModules(from: IndexSet, to: Int) {
+        var ids = installedInOrder.map(\.moduleID)
+        ids.move(fromOffsets: from, toOffset: to)
+        for role in ModuleRole.allCases {
+            let roleIDs = Set(ModuleRoles.eligible(role, in: registry.installed).map(\.moduleID))
+            ModuleRoles.setOrder(ids.filter { roleIDs.contains($0) }, role: role)
+        }
+        registry.rolesChanged()
+    }
+
+    private func summary(_ description: String?, roles: [ModuleRole], art: Bool) -> String {
+        if let description, !description.isEmpty { return description }
+        return (roles.map(\.shortName) + (art ? ["Album art"] : [])).joined(separator: ", ")
+    }
+
+    private func descriptionText(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .lineLimit(2)
+    }
+
+    private func jobIcons(_ roles: [ModuleRole], art: Bool) -> some View {
+        HStack(spacing: 6) {
+            ForEach(roles) { Image(systemName: $0.icon) }
+            if art { Image(systemName: "photo") }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 
     private func install(_ url: URL) {
@@ -173,6 +201,24 @@ struct ModulesScreen: View {
             } catch {
                 message = error.localizedDescription
             }
+        }
+    }
+}
+
+struct ModuleIconsTip: Tip {
+    var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
+    var title: Text { Text("What the icons mean") }
+    var message: Text? { Text("Doc: plays songs. List: finds songs on trackers. Order matters: modules higher up are asked first.") }
+    var image: Image? { Image(systemName: "questionmark.circle") }
+}
+
+private extension ModuleRole {
+    var shortName: String {
+        switch self {
+        case .catalog: "Search"
+        case .streaming: "Streaming"
+        case .lyrics: "Lyrics"
+        case .trackers: "Trackers"
         }
     }
 }
