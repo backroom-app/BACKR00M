@@ -137,7 +137,7 @@ struct TrimManagerView: View {
                                 trimRow(song)
                             }
                         } header: {
-                            Text("Checked · \(cleanSongs.count)")
+                            Text("No silence found · \(cleanSongs.count)")
                         } footer: {
                             Text("Silence means quieter than −45dB; trims keep 0.05s of breathing room. Originals always move to Archive first.")
                         }
@@ -275,7 +275,7 @@ struct TrimManagerView: View {
             case (false, true):
                 return "\(fmt(r.tailCut)) end"
             case (false, false):
-                return "Clean — starts and ends tight"
+                return ""
             }
         case .trimming:
             return "Cutting…"
