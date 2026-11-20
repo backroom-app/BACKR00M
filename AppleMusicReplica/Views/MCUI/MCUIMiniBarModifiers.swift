@@ -195,11 +195,11 @@ func fn_1cdee28dc(_ proxy: GeometryProxy) -> CGRect {
     proxy.frame(in: .named("MediaCoreUI.NowPlaying.MiniPlayer.TapExcludedGeometries"))
 }
 
-func unread_1ce186374(_ value: CGRect, _ tapExcludedGeometries: TapExcludedGeometries, _ geometry: ReferenceWritableKeyPath<TapExcludedGeometries, CGRect?>) { fatalError("UNREAD 0x1ce186374") }
+func unread_1ce186374(_ value: CGRect, _ tapExcludedGeometries: MCUI.TapExcludedGeometries, _ geometry: ReferenceWritableKeyPath<MCUI.TapExcludedGeometries, CGRect?>) { fatalError("UNREAD 0x1ce186374") }
 func unread_1ce186500() { fatalError("UNREAD 0x1ce186500") }
 func unread_1ce186518() { fatalError("UNREAD 0x1ce186518") }
-func unread_1ce18578c(_ tapExcludedGeometries: TapExcludedGeometries) { fatalError("UNREAD 0x1ce18578c") }
-func unread_1ce18586c(_ tapExcludedGeometries: TapExcludedGeometries) { fatalError("UNREAD 0x1ce18586c") }
+func unread_1ce18578c(_ tapExcludedGeometries: MCUI.TapExcludedGeometries) { fatalError("UNREAD 0x1ce18578c") }
+func unread_1ce18586c(_ tapExcludedGeometries: MCUI.TapExcludedGeometries) { fatalError("UNREAD 0x1ce18586c") }
 #endif
 
 // MARK: - TapExcludedGeometries (descriptor 0x1ce24aad4, class)
@@ -207,12 +207,6 @@ func unread_1ce18586c(_ tapExcludedGeometries: TapExcludedGeometries) { fatalErr
 // Debug witness 0x1ce185e6c -> 0x1ce185d04 reads the stored fields directly (no Observation access).
 // init allocation 0x1ce185240..0x1ce1852a0: both optionals nil (tag 1); ObservationRegistrar.init() at 0x1ce185290.
 #if MCUI_UNREAD
-extension MCUI {
-    @Observable final class TapExcludedGeometries {
-        var leadingAccessories: CGRect? = nil                                // 0x1ce18526c..0x1ce185274
-        var trailingAccessories: CGRect? = nil                               // 0x1ce185278..0x1ce185280
-    }
-}
 extension MCUI.TapExcludedGeometries: CustomDebugStringConvertible {
     var debugDescription: String {                                            // 0x1ce185d04..0x1ce185e68
         "(leadingAccessories: \(leadingAccessories.map { String(describing: $0) } ?? "nil"), trailingAccessories: \(trailingAccessories.map { String(describing: $0) } ?? "nil"))"
