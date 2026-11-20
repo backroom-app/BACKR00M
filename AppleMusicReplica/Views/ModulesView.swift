@@ -1,5 +1,4 @@
 import SwiftUI
-import TipKit
 
 /// The Modules screen as a sheet (Search tab). Same screen as Settings > Modules.
 struct ModulesView: View {
@@ -84,9 +83,12 @@ struct ModulesScreen: View {
                 }
                 .accessibilityLabel("What the icons mean")
                 .popover(isPresented: $showIcons) {
-                    TipView(ModuleIconsTip(), arrowEdge: .top)
-                        .tipViewStyle(CenteredIconTipStyle())
-                        .presentationCompactAdaptation(.popover)
+                    TipCard(
+                        image: Image(systemName: "questionmark.circle"),
+                        title: Text("What the icons mean"),
+                        message: Text("Doc: plays songs. List: finds songs on trackers. Order matters: modules higher up are asked first.")
+                    ) { showIcons = false }
+                    .presentationCompactAdaptation(.popover)
                 }
             }
         }
@@ -203,13 +205,6 @@ struct ModulesScreen: View {
             }
         }
     }
-}
-
-struct ModuleIconsTip: Tip {
-    var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
-    var title: Text { Text("What the icons mean") }
-    var message: Text? { Text("Doc: plays songs. List: finds songs on trackers. Order matters: modules higher up are asked first.") }
-    var image: Image? { Image(systemName: "questionmark.circle") }
 }
 
 private extension ModuleRole {

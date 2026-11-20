@@ -59,6 +59,11 @@ custom_rules:
     regex: "if (mod|ModSettings\\.shared)\\.[A-Za-z]+ \\{\\s*\\n\\s*content"
     message: "Don't branch on a setting around content: it rebuilds the screen and loses scroll position. Pass the setting as a modifier value instead"
     severity: error
+  no_tip_in_button_popover:
+    name: "One-time tip behind a button"
+    regex: "\\.popover\\(isPresented:[^\\n]*\\{\\s*\\n\\s*TipView\\("
+    message: "A tip shows once and then stays empty; for a help button use TipCard in the popover"
+    severity: error
   one_song_row:
     name: "Hand-built song row"
     regex: "Image\\(systemName: \"music\\.note\"\\)"
