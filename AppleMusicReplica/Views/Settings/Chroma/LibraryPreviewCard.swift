@@ -49,35 +49,23 @@ final class PreviewStage {
 
 final class ScreenPreviewCard: SGRSettingsPreview {
     private let stageID: String
-    private let ownKey: String
     private let scrollY: CGFloat
     private let make: () -> AnyView
     private let focus: CGRect
-    private let ringRect: CGRect
     private let image = UIImageView()
     private var stage: PreviewStage?
 
-    init(stageID: String, key: String, focus: CGRect, ring: CGRect, scrollY: CGFloat, make: @escaping () -> AnyView) {
+    init(stageID: String, key: String, focus: CGRect, scrollY: CGFloat, make: @escaping () -> AnyView) {
         self.stageID = stageID
-        self.ownKey = key
         self.scrollY = scrollY
         self.make = make
         self.focus = focus
-        self.ringRect = ring
         super.init(cardHeight: 201.0, screenHeight: 201.0, background: .black)!
         image.frame = CGRect(x: 0.0, y: 0.0, width: 402.0, height: 201.0)
         image.contentMode = .scaleToFill
         _screen.addSubview(image)
-        watchKeys([key, ModSettings.Key.accentColor] as NSArray, changed: { [weak self] (changed: Any) in
-            guard let self else { return }
-            self.refresh()
-            guard (changed as? String) == self.ownKey else { return }
-            self.ringSoon({ [weak self] in
-                guard let self else { return .null }
-                let s = self.scale()
-                let r = self.ringRect.offsetBy(dx: -self.focus.minX, dy: -self.focus.minY)
-                return CGRect(x: r.minX * s, y: r.minY * s, width: r.width * s, height: r.height * s)
-            }, in: self)
+        watchKeys([key, ModSettings.Key.accentColor] as NSArray, changed: { [weak self] (_: Any) in
+            self?.refresh()
         } as (Any) -> Void)
     }
 
@@ -105,7 +93,6 @@ struct ScreenPreview: UIViewRepresentable {
     let stageID: String
     let key: String
     let focus: CGRect
-    let ring: CGRect
     let scrollY: CGFloat
     let make: () -> AnyView
 
@@ -115,7 +102,7 @@ struct ScreenPreview: UIViewRepresentable {
         frame.layer.cornerRadius = 16.0
         frame.layer.cornerCurve = .continuous
         frame.clipsToBounds = true
-        let card = ScreenPreviewCard(stageID: stageID, key: key, focus: focus, ring: ring, scrollY: scrollY, make: make)
+        let card = ScreenPreviewCard(stageID: stageID, key: key, focus: focus, scrollY: scrollY, make: make)
         card.translatesAutoresizingMaskIntoConstraints = false
         frame.addSubview(card)
         NSLayoutConstraint.activate([
@@ -137,13 +124,6 @@ enum LibraryPreviewPart {
         switch self {
         case .toolbar: CGRect(x: 0.0, y: 0.0, width: 402.0, height: 201.0)
         case .grid: CGRect(x: 0.0, y: 380.0, width: 402.0, height: 201.0)
-        }
-    }
-
-    var ring: CGRect {
-        switch self {
-        case .toolbar: CGRect(x: 6.0, y: 50.0, width: 390.0, height: 60.0)
-        case .grid: CGRect(x: 8.0, y: 420.0, width: 386.0, height: 155.0)
         }
     }
 
@@ -173,7 +153,7 @@ struct LibrarySettingPreview: View {
     let part: LibraryPreviewPart
 
     var body: some View {
-        ScreenPreview(stageID: part.stageID, key: part.key, focus: part.focus, ring: part.ring, scrollY: part.scrollY) {
+        ScreenPreview(stageID: part.stageID, key: part.key, focus: part.focus, scrollY: part.scrollY) {
             AnyView(PreviewLibraryScreen())
         }
         .aspectRatio(2.0, contentMode: .fit)
