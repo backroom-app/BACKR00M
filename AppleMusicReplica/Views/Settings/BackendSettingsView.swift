@@ -86,11 +86,10 @@ struct BackendSettingsView: View {
                 Button {
                     showFileImporter = true
                 } label: {
-                    Text("Import any kind of audio")
+                    Text("Import audio")
                 }
                 .buttonStyle(.universal)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
+                .universalButtonFloating()
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
