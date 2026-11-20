@@ -4,19 +4,23 @@ import SwiftUI
 
 extension MCUI.NowPlayingViewController {
     // 0x1ce1bc350
-    func unread_1ce1bc350() {
+    func fn_1ce1bc350() {
         let container = collapsedVC!.miniPlayerContainer              // 0x1ce1bc35c..0x1ce1bc384
         container.hidesBackground = isMiniPlayerInstalled             // 0x1ce1bc38c..0x1ce1bc398
     }
 
     // 0x1ce1bc3c4
-    func unread_1ce1bc3c4(reversed: Bool, ctx: UIViewControllerContextTransitioning) {
+    func fn_1ce1bc3c4(reversed: Bool, ctx: UIViewControllerContextTransitioning) {
         if reversed {                                                 // 0x1ce1bc41c
             if let d = delegate {                                     // 0x1ce1bc42c..0x1ce1bc438
                 d.willTransition(from: .fullScreen, to: .mini, animated: true)   // 0x1ce1bc450..0x1ce1bc478
             }
             let lifecycle = nowPlayingController.viewModel.lifecycle  // 0x1ce1bc48c..0x1ce1bc4ac
-            lifecycle.transitionPhase = .collapsing                   // 0x1ce1bc4b8..0x1ce1bc588
+            if lifecycle.transitionPhase == .collapsing {             // 0x1ce1bc4b8
+                lifecycle.fn_1ce18f6c8(.collapsing)                   // 0x1ce1bc4cc
+            } else {
+                lifecycle.transitionPhase = .collapsing               // 0x1ce1bc588
+            }
             if isMiniPlayerInstalled {                                // 0x1ce1bc594..0x1ce1bc59c
                 let p = _UIPresentationControllerDefaultVisualStyleProvider.sharedInstance().defaultSheetMetrics()
                     .transitionSpringParametersHighSpeed(false)       // 0x1ce1bc5a0..0x1ce1bc5d8
@@ -47,18 +51,25 @@ extension MCUI.NowPlayingViewController {
             lifecycle.transitionPhase = .collapsed                      // 0x1ce1b98b4
         }
         Task(priority: nil) { @MainActor [self] in                      // 0x1ce1b9928
-            await unread_1ce1b9694_body()                               // 0x1ce217d10, 0x1ce217d08
+            await fn_1ce1b8190()                               // 0x1ce217d10, 0x1ce217d08
         }
     }
 
     // 0x1ce1b61b0
-    func unread_1ce1b61b0() {
-        preconditionFailure("UNREAD 0x1ce1b61b0")
+    func fn_1ce1b61b0() {
+        guard let change = deferredMiniPlayerChange else { return }   // 0x1ce1b61c0
+        deferredMiniPlayerChange = nil                                // 0x1ce1b61d0
+        switch change.kind {
+        case .uninstallation:                                         // 0x1ce1b61d8
+            uninstall_1cdee0d48(animated: change.animated)            // 0x1ce1b61e0
+        case .installation:
+            install_1cdee1050(animated: change.animated)              // 0x1ce1b61e4
+        }
     }
 
     // 0x1ce217d10
-    func unread_1ce1b9694_body() async {
-        unread_1ce1b61b0()                                            // 0x1ce1b8190
+    func fn_1ce1b8190() async {
+        fn_1ce1b61b0()                                            // 0x1ce1b8190
     }
 }
 #endif

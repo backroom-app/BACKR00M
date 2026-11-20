@@ -22,10 +22,35 @@ extension MCUI {
         }
 
         // 0x1ce13bf00
+        @ViewBuilder
         func fn_1ce13bf00() -> some View {
-            // UNREAD 0x1ce13bf00
             Group {
-                EmptyView()
+                if id == NowPlayingMiniPlayerAccessoryID(value: .standard("Backwards")) { // 0x1ce13c878
+                    BackwardsTransportButton<A>() // 0x1ce13d0d0
+                } else if id == NowPlayingMiniPlayerAccessoryID(value: .standard("Center")) { // 0x1ce13c998
+                    MiniPlayerCenterButton<A>() // 0x1ce035878
+                } else if id == NowPlayingMiniPlayerAccessoryID(value: .standard("Forwards")) { // 0x1ce13ca64
+                    ForwardsTransportButton<A>() // 0x1ce13d0d0
+                } else if id == NowPlayingMiniPlayerAccessoryID(value: .standard("ContextMenu")) { // 0x1ce13cbb8
+                    ContextMenuView<A>() // 0x1cdfecea8
+                        .buttonStyle(PlainButtonStyle()) // 0x1d014af40
+                } else if id == NowPlayingMiniPlayerAccessoryID(value: .standard("LiveBadge")) { // 0x1ce13cd54
+                    LiveBadge() // 0x1ce13d170
+                        .padding(.trailing, nil) // 0x1d014ba00
+                } else if case .lookup(let lookupID) = id.value { // 0x1ce13ce74
+                    fn_1cdeea158(lookupID) // 0x1cdeea158
+                } else {
+                    EmptyView() // 0x1ce13ce94
+                }
+            }
+        }
+
+        // 0x1cdeea158
+        @ViewBuilder
+        func fn_1cdeea158(_ lookupID: NowPlayingLookupID) -> some View {
+            let provider = accessory.controller.viewProvider // 0x1cded78c8
+            if let index = provider.ids.firstIndex(of: lookupID) { // 0x1cdeea1c4
+                provider.lookup.view(atIndex: index) // 0x1cdeea230
             }
         }
 
