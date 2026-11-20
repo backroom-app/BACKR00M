@@ -174,7 +174,7 @@ extension MCUI {
     // Lifecycle also conforms to ObservableObject (allconf.txt:934); its default publisher witness
     // 0x1ce18fac8 is supplied by the conformance extension above. Remaining content dependencies stay gated.
     // body witness 0x1cdec7cd4 -> 0x1cdedd84c -> 0x1cdedd86c (opaque body; see below)
-    fileprivate struct MiniPlayerView<A>: View {
+    fileprivate struct MiniPlayerView<A: NowPlayingController>: View {
         @Environment(MCUI.NPVM.Presentation.self) var presentation                // field 0
 #if MCUI_NEEDS_MCUI
         @EnvironmentObject var lifecycle: MCUI.NPVM.Lifecycle                    // field 1; ObservableObject conformance above
@@ -182,7 +182,7 @@ extension MCUI {
         @Environment(MCUI.NPVM.MiniPlayerNotice.self) var miniPlayerNotice        // field 2
         @Environment(MCUI.NPVM.WindowProperties.self) var windowProperties        // field 3
 #if MCUI_NEEDS_MCUI
-        @Environment(\.deviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics  // field 4, keypath name not verified (see modifier)
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics  // 0x1ce213a50
 #endif
 
         // bodytype: (verbatim, $PY bodytype.py MiniPlayerView)
@@ -192,8 +192,8 @@ extension MCUI {
             Color.clear                                                             // 0x1cdeddd2c Color.clear getter
                 .overlay(alignment: .top) {                                         // 0x1cdeddd38 Alignment.top, 0x1cdeddd80 View.overlay(alignment:content:); content 0x1cdee71b8 -> builder 0x1cdeb39e0
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
-                    // builder child 1: MiniPlayerContentView<A>(...). Init arguments UNREAD (init helper 0x1cdeb9554).
-                    MiniPlayerContentView<A>(/* UNREAD init arguments */)
+                    // 0x1cdeb9554
+                    MiniPlayerContentView<A>(controller: RootController<A>())
                         // 0x1cdeb3ff8 accessibilityAddTraits. Byte +0x12 of the Presentation (cbz w20 at 0x1cdeb3efc): mini -> AccessibilityTraits.isModal (0x1cdeb3fb8), else AccessibilityTraits([]) (SetAlgebra init 0x1cdeb3fac)
                         .accessibilityAddTraits(presentation.playerStyle == .mini ? .isModal : AccessibilityTraits([]))
                         // 0x1cdeb4058 accessibilityAutomationType(_: UInt64) with mov w0,#3, and 0x1cdeb40a0 accessibilityCustomAttribute(_:value:). Both are
@@ -219,7 +219,7 @@ extension MCUI {
                 }
 #if MCUI_NEEDS_MCUI
                 // 0x1cdeddd88..0x1cdedde38: Environment(WindowProperties) via Environment.init(_: Observable.Type) (0x1cdedddd4), then View.modifier
-                .modifier(MiniPlayerDeviceMetricsModifier<A>(_windowProperties: Environment(MCUI.NPVM.WindowProperties.self)))
+                .modifier(MiniPlayerDeviceMetricsModifier<A>(windowProperties: Environment(MCUI.NPVM.WindowProperties.self)))
                 // 0x1cdedde5c OpacityModifier(opaqueForPlayerStyle: byte 0 = .mini), builder 0x1cdedd1bc. The init label comes from the old comment and is not checked against a symbol.
                 .modifier(OpacityModifier(opaqueForPlayerStyle: .mini))
 #endif
@@ -272,7 +272,7 @@ extension MCUI {
             newValue.layout = layout
             // step 7: content.environment(\.deviceMetrics, newValue); keypath 0x1ce213a50 (getter 0x1cdee1ad4). The member name comes from a
             //   comment in MCUIArtwork.swift and is NOT verified against the binary.
-            return content.environment(\.deviceMetrics, newValue)
+            return content.environment(\.mcuiDeviceMetrics, newValue)
         }
     }
 #endif
