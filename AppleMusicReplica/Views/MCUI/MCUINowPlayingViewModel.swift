@@ -2241,3 +2241,20 @@ func wave9_windowPropertiesInit_0x1cdff2790() {
     }
 }
 #endif
+
+#if MCUI_NEEDS_MCUI
+extension MCUI {
+    // 0x1ce24d7c4
+    enum NowPlayingTimeControlMarkerKind: Hashable { case fixed, significantPlaybackPosition }
+}
+
+extension MCUI.NPVM {
+    // 0x1ce248078
+    enum PlayheadControlAction {
+        case seekTo(Double)
+        case markerTapped(kind: MCUI.NowPlayingTimeControlMarkerKind, position: Double)
+        case leadingAccessoryTapped
+        case trailingAccessoryTapped
+    }
+}
+#endif
