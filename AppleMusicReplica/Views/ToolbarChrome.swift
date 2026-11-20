@@ -65,15 +65,6 @@ extension View {
 /// state: nothing ever rendered from it, and scheduling the old main-queue
 /// hop on every fade flip cost a frame of chrome work).
 ///
-/// SCROLL FADE (liquid-glass behavior): when the setting leaves the
-/// background visible, screens that opt in pass `scrolledDown` from their
-/// own ScrollView geometry (offset past top). While scrolled down the edge
-/// effect hides and the bar goes clean; back at top it returns. The caller
-/// sets the state inside `withAnimation` so the system cross-fades the edge
-/// effect instead of popping it (if the OS does not animate it, it simply
-/// hides — same end state). Never pass `true` while the setting hides the
-/// background: there is nothing to fade and the branch below already covers
-/// it.
 /// "Disable colorful context menus" (default ON): menus render monochrome
 /// white like Apple Music instead of inheriting the tab tint (red with
 /// the redesign, basic blue without). Off = menus take the tab tint again.
@@ -103,12 +94,6 @@ extension View {
 
 struct ToolbarBackgroundSettingModifier: ViewModifier {
     @ObservedObject private var mod = ModSettings.shared
-    var scrolledDown = false
-    var hideScrollBlur = false
-    /// Full hide (bar background AND scroll-edge blur) vs readable hide
-    /// (bar background only — scrolled content still blurs under the bar).
-    /// Pushed screens keep the blur so titles stay readable over artwork;
-    /// the main tabs hide everything.
 
     func body(content: Content) -> some View {
         // Off = no change at all: whoever calls this keeps whatever
@@ -125,16 +110,10 @@ struct ToolbarBackgroundSettingModifier: ViewModifier {
                     // scroll-edge effect, hard by default there. See the
                     // note above. Kept unless the caller asks: it is the
                     // blur that keeps titles readable over artwork.
-                    .scrollEdgeEffectHidden(hideScrollBlur, for: .top)
                     // The iOS 27 "box" IS the hard edge style; hiding the
                     // background means the iOS 26 soft fade, on every screen
                     // (pushed screens kept the hard box, so the toggle looked dead).
                     .scrollEdgeEffectStyle(.soft, for: .top)
-            } else if scrolledDown {
-                // Setting leaves the background up, but the user scrolled:
-                // fade the rectangle out until they return to the top.
-                content
-                    .scrollEdgeEffectHidden(true, for: .top)
             } else {
                 content
             }
@@ -146,15 +125,8 @@ extension View {
     /// Applies the "hide the iOS 27 toolbar background" setting to a tab's
     /// NavigationStack content (layer 1: the bar itself).
     ///
-    /// Pass the screen's scrolled-down state to fade the background out on
-    /// scroll (liquid glass) instead of leaving the rectangle up. Defaults
-    /// to `false` = today's behavior.
-    ///
-    /// Pass `hideScrollBlur: true` only where the design wants zero chrome
-    /// (the main tabs over black). Everywhere else the scroll blur stays so
-    /// titles stay readable over scrolled-under artwork.
-    func usesToolbarBackgroundSetting(scrolledDown: Bool = false, hideScrollBlur: Bool = false) -> some View {
-        modifier(ToolbarBackgroundSettingModifier(scrolledDown: scrolledDown, hideScrollBlur: hideScrollBlur))
+    func usesToolbarBackgroundSetting() -> some View {
+        modifier(ToolbarBackgroundSettingModifier())
     }
 }
 

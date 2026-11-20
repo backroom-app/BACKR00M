@@ -207,7 +207,6 @@ struct BackendSettingsView: View {
                 Toggle("Hide iOS 27 toolbar background", isOn: $mod.hideToolbarBackground)
                 settingDescription("Hides the rectangle background behind the toolbar across the app")
             }
-            LibrarySettingPreview(part: .accent)
             SettingRow {
                 ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
             }

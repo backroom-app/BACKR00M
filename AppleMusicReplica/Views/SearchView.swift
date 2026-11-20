@@ -173,7 +173,7 @@ struct SearchView: View {
             // so the bar only hides its background — and the scope switcher
             // keeps its top-docked slot.
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .usesToolbarBackgroundSetting(scrolledDown: toolbarScrolled, hideScrollBlur: true)
+            .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Text("Search")
