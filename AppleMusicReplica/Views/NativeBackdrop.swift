@@ -11,12 +11,12 @@ import MediaCoreUI // interface-only stub in Stubs/, weak-linked (project.yml)
 enum NativeBackdrop {
     static let available: Bool = {
         let symbols = [
-            "$s11MediaCoreUI12BackdropViewV05SwiftC00E0AAMc",
-            "$s11MediaCoreUI12BackdropViewV5image7useMaskACSo7UIImageCSg_SbtcfC",
-            "$s11MediaCoreUI12BackdropViewVMa",
-            "$s11MediaCoreUI12BackdropViewVMn",
+            privateSymbol("$s11MediaCoreUI12BackdropViewV05SwiftC00E0AAMc"),
+            privateSymbol("$s11MediaCoreUI12BackdropViewV5image7useMaskACSo7UIImageCSg_SbtcfC"),
+            privateSymbol("$s11MediaCoreUI12BackdropViewVMa"),
+            privateSymbol("$s11MediaCoreUI12BackdropViewVMn"),
         ]
-        let ok = symbols.allSatisfy { dlsym(UnsafeMutableRawPointer(bitPattern: -2), $0) != nil } // RTLD_DEFAULT
+        let ok = symbols.allSatisfy { $0 != nil }
         print("[BD] backdrop path: \(ok ? "APPLE MediaCoreUI" : "fallback (MediaCoreUI symbols missing)")")
         return ok
     }()
@@ -24,10 +24,10 @@ enum NativeBackdrop {
     /// Checked apart from `available`: a missing modifier should lose only the intensity, not the whole backdrop.
     static let hasIntensity: Bool = {
         let symbols = [
-            "$s7SwiftUI4ViewP09MediaCoreB0E17backdropIntensityyQrSfF",
-            "$s7SwiftUI4ViewP09MediaCoreB0E17backdropIntensityyQrSfFQOMQ",
+            privateSymbol("$s7SwiftUI4ViewP09MediaCoreB0E17backdropIntensityyQrSfF"),
+            privateSymbol("$s7SwiftUI4ViewP09MediaCoreB0E17backdropIntensityyQrSfFQOMQ"),
         ]
-        let ok = symbols.allSatisfy { dlsym(UnsafeMutableRawPointer(bitPattern: -2), $0) != nil } // RTLD_DEFAULT
+        let ok = symbols.allSatisfy { $0 != nil }
         print("[BD] intensity modifier: \(ok ? "available" : "MISSING, running at the wrapper's default")")
         return ok
     }()
@@ -138,11 +138,11 @@ struct NativeBackdropView: View {
         if LaunchHooks.flag("AMR-bdmem") { readMemoryList() }
         if LaunchHooks.flag("AMR-bdsyms") {
             // Real iOS 27.0.1 addresses of SwiftUI's gradient APIs, so BL targets in the code dump can be matched to them.
-            for n in ["$s7SwiftUI14LinearGradientV8gradient10startPoint03endG0AcA0D0V_AA04UnitG0VAJtcfC",
-                      "$s7SwiftUI8GradientV4StopV5color8locationAeA5ColorV_12CoreGraphics7CGFloatVtcfC",
-                      "$s7SwiftUI8GradientV5stopsACSayAC4StopVG_tcfC",
-                      "$s7SwiftUI8GradientV6colorsACSayAA5ColorVG_tcfC"] {
-                let a = dlsym(UnsafeMutableRawPointer(bitPattern: -2), n).map { UInt(bitPattern: $0) & 0x7FFFFFFFFF }
+            for (n, p) in [("$s7SwiftUI14LinearGradientV8gradient10startPoint03endG0AcA0D0V_AA04UnitG0VAJtcfC", privateSymbol("$s7SwiftUI14LinearGradientV8gradient10startPoint03endG0AcA0D0V_AA04UnitG0VAJtcfC")),
+                           ("$s7SwiftUI8GradientV4StopV5color8locationAeA5ColorV_12CoreGraphics7CGFloatVtcfC", privateSymbol("$s7SwiftUI8GradientV4StopV5color8locationAeA5ColorV_12CoreGraphics7CGFloatVtcfC")),
+                           ("$s7SwiftUI8GradientV5stopsACSayAC4StopVG_tcfC", privateSymbol("$s7SwiftUI8GradientV5stopsACSayAC4StopVG_tcfC")),
+                           ("$s7SwiftUI8GradientV6colorsACSayAA5ColorVG_tcfC", privateSymbol("$s7SwiftUI8GradientV6colorsACSayAA5ColorVG_tcfC"))] {
+                let a = p.map { UInt(bitPattern: $0) & 0x7FFFFFFFFF }
                 print("[BDSYM] \(a.map { "0x" + String($0, radix: 16) } ?? "nil") \(n)")
             }
         }
@@ -155,7 +155,7 @@ struct NativeBackdropView: View {
             }
         }
         var info = Dl_info()
-        if let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "$s11MediaCoreUI12BackdropViewVMa"),
+        if let sym = privateSymbol("$s11MediaCoreUI12BackdropViewVMa"),
            dladdr(sym, &info) != 0, let img = info.dli_fname {
             print("[BDDUMP] image \(String(cString: img))")
             var n: UInt32 = 0
@@ -172,7 +172,7 @@ struct NativeBackdropView: View {
     /// cache and exists nowhere on disk) to Documents. Copy-only, never overwrites; unreadable pages are skipped.
     private static func dumpImageSegments() {
         var info = Dl_info()
-        guard let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "$s11MediaCoreUI12BackdropViewVMa"),
+        guard let sym = privateSymbol("$s11MediaCoreUI12BackdropViewVMa"),
               dladdr(sym, &info) != 0, let base = info.dli_fbase else { return }
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let hdr = base.assumingMemoryBound(to: mach_header_64.self)
@@ -215,7 +215,7 @@ struct NativeBackdropView: View {
     /// Methods (with live code addresses), ivars and superclass of the scrim/blur/effect classes.
     private static func dumpClasses() {
         var info = Dl_info()
-        guard let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "$s11MediaCoreUI12BackdropViewVMa"),
+        guard let sym = privateSymbol("$s11MediaCoreUI12BackdropViewVMa"),
               dladdr(sym, &info) != 0, let img = info.dli_fname else { return }
         var n: UInt32 = 0
         guard let names = objc_copyClassNamesForImage(img, &n) else { return }

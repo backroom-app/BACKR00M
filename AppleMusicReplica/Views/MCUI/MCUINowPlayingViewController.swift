@@ -992,8 +992,7 @@ extension MCUI {
 fileprivate func mcuiViewIgnoresTouchEvents(_ view: UIView) -> Bool { UIViewIgnoresTouchEvents(view) }
 
 // 0x1d0178620
-private let mcuiUIEnhancedLandscapeEnabled = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "_UIEnhancedLandscapeEnabled")
-    .map { unsafeBitCast($0, to: (@convention(c) () -> Bool).self) }
+private let mcuiUIEnhancedLandscapeEnabled = privateSymbol("_UIEnhancedLandscapeEnabled", as: (@convention(c) () -> Bool).self)
 
 // ===== Wave 7 Haiku micro-ports (Nov 16 2026). Pseudo-Swift / notes, gated.
 // 0x1ce1ba75c (player style 4 path) = brk #1: Apple traps; nothing to port.
