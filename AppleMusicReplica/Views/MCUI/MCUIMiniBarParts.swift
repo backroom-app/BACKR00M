@@ -131,7 +131,7 @@ extension MCUI {
             let accessoryLayout = (layout == .compact || layout == .compactLandscape)
                 ? controller.miniPlayerAccessoryLayout.standard.trailing
                 : controller.miniPlayerAccessoryLayout.large.trailing
-            MiniPlayerAccessoryView<A, NowPlayingMiniPlayerAccessoryForegroundStyle.Primary>(
+            let accessory = MiniPlayerAccessoryView<A, NowPlayingMiniPlayerAccessoryForegroundStyle.Primary>(
                 layout: accessoryLayout,
                 accessoryModifier: NowPlayingMiniPlayerAccessoryForegroundStyle.Primary(),
                 itemAlignment: .center, spacing: specs.trailingAccessorySpacing,
@@ -140,9 +140,15 @@ extension MCUI {
                 .font(specs.trailingAccessoryFont)                 // 0x1cdeb9074
                 .imageScale(specs.trailingAccessoryScale)          // 0x1cdeb90c4
                 .labelStyle(IconOnlyLabelStyle())                   // 0x1cdeb913c
-                .modifier(ApplyAccessibilitySortPriority(layout: accessoryLayout)) // 0x1cdeb9198..0x1cdeb91e4
+            #if MCUI_UNREAD
+            // UNREAD 0x1cdeb9198
+            return accessory.modifier(ApplyAccessibilitySortPriority(layout: accessoryLayout)) // 0x1cdeb9198..0x1cdeb91e4
+            #else
+            return accessory
+            #endif
         }
 
+        #if MCUI_UNREAD
         // Apple: TrailingView.ApplyAccessibilitySortPriority, descriptor 0x1ce23e604.
         // FRAME (Apple order): layout: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>;
         // _environment: Environment<EnvironmentValues>. Init: memberwise layout closure.
@@ -154,6 +160,7 @@ extension MCUI {
             }
             // UNREAD 0x1cdff6930 body(content:).
         }
+        #endif
     }
 
     // Apple: fileprivate CenterAccessories (descriptor 0x1ce23e56c, anonymous parent 0x1ce23e54c).
@@ -165,18 +172,31 @@ extension MCUI {
         var body: some View {
             let specs = (layout == nil || layout == .compact || layout == .compactLandscape)
                 ? NowPlayingMiniPlayerSpecs.compactSpecs : NowPlayingMiniPlayerSpecs.regularSpecs // 0x1cdff5dd4..0x1cdff5e34
-            MiniPlayerAccessoryView<A, EmptyModifier>(
+            let accessory = MiniPlayerAccessoryView<A, EmptyModifier>(
                 layout: controller.miniPlayerAccessoryLayout.large.metadata.trailing, // 0x1cdff5e48..0x1cdff5e84
                 accessoryModifier: EmptyModifier(), itemAlignment: .center, spacing: 0,
                 defaultItemSize: specs.trailingAccessorySize,
                 frameAlignment: .trailing)                         // 0x1cdff5eb8..0x1cdff5f00
                 .font(specs.trailingAccessoryFont)                 // 0x1cdff5f34
-                .buttonStyle(NowPlayingMiniPlayerMacButtonStyle(isActive: true,
+            #if MCUI_UNREAD
+            // UNREAD 0x1ce1b2490
+            let styled = accessory.buttonStyle(NowPlayingMiniPlayerMacButtonStyle(isActive: true,
                                                               isPressed: .constant(false))) // 0x1cdff5f98..0x1cdff5fec
+            #else
+            let styled = accessory
+            #endif
+            return styled
                 .frame(height: 1, alignment: .center)               // 0x1cdff609c
                 .layoutPriority(-1)                                // 0x1cdff6108
         }
     }
+#if MCUI_UNREAD
+    struct NowPlayingMiniPlayerMacButtonStyle: ButtonStyle { // 0x1ce24c1c8
+        var isActive: Bool
+        @Binding var isPressed: Bool
+        @Environment(\.colorScheme) var colorScheme
+    }
+#endif
     // Apple: NowPlayingMiniPlayerAccessoryForegroundStyle, descriptor 0x1ce23e640 (empty namespace enum).
     enum NowPlayingMiniPlayerAccessoryForegroundStyle {
         // Apple: NowPlayingMiniPlayerAccessoryForegroundStyle.Primary, descriptor 0x1ce23e65c; FRAME: no fields, init().
