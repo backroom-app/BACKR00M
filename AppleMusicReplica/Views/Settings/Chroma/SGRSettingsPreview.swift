@@ -10,8 +10,6 @@ class SGRSettingsPreview: UIView {
     var _readPending: Bool = false
     var _screen: UIView!
     var _pinFocus: Double = 0
-    var _ring: UIView!
-    var _ringTurn: UInt64 = 0
 
     required init?(coder: NSCoder) { fatalError() }
 
@@ -67,15 +65,6 @@ class SGRSettingsPreview: UIView {
         self._pinFocus = focus
     }
 
-    func ring() -> UIView? {
-        return self._ring
-    }
-
-    func ringTurn() -> UInt64 {
-        return self._ringTurn
-    }
-
-
     override func didMoveToSuperview() {
         super.didMoveToSuperview()
         guard let sv = self.superview, sv.clipsToBounds else { return }
@@ -96,49 +85,6 @@ class SGRSettingsPreview: UIView {
 
     func firstShown() {
     }
-
-    @objc func ringOff() {
-        _ringTurn += 1
-        let ring = _ring
-        UIView.animate(withDuration: 0.15, animations: {
-            ring?.alpha = 0
-        })
-    }
-
-    @objc func ringSoon(_ soon: @escaping () -> CGRect, in `in`: UIView) {
-        ringOff()
-        let oldTurn = _ringTurn
-        DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + .nanoseconds(350000000)) { [weak self, weak `in`] in
-            guard let self = self, let `in` = `in` else { return }
-            guard self._ringTurn == oldTurn else { return }
-            let rect = soon()
-            if rect.isNull { return }
-            if rect.height < 12.0 { return }
-            if _ring == nil {
-                _ring = UIView()
-                _ring!.isUserInteractionEnabled = false
-                _ring!.layer.borderWidth = 4.0
-                _ring!.layer.cornerRadius = 18.0
-                _ring!.layer.cornerCurve = CALayerCornerCurve.continuous
-            }
-            let ring = _ring!
-            ring.layer.removeAllAnimations()
-            ring.layer.borderColor = UIColor(ModSettings.shared.accentColor).cgColor
-            ring.frame = rect
-            ring.alpha = 0
-            `in`.addSubview(ring)
-            UIView.animate(withDuration: 0.2, animations: {
-                ring.alpha = 1
-            }, completion: { _ in
-                UIView.animate(withDuration: 0.45, delay: 1.6, options: UIView.AnimationOptions(rawValue: 4), animations: {
-                    if self._ringTurn == oldTurn {
-                        ring.alpha = 0
-                    }
-                }, completion: nil)
-            })
-        }
-    }
-
 
     @objc(watchKeys:changed:)
     func watchKeys(_ keys: NSArray, changed: Any) {
