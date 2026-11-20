@@ -3,7 +3,6 @@ import QuartzCore
 import Foundation
 import os
 
-// Literal port of MediaCoreUI/CAPackageView.swift (iOS 27.0.1, dyld cache 24A446).
 // 0x1ce03a7a4
 // 0x1ce0eb734
 // 0x1ce0eb7e8
@@ -11,7 +10,7 @@ import os
 
 #if MCUI_APPLE_INTERNAL
 extension MCUI {
-    // swift_once initializer 0x1cdeb16c0; identifier is an address alias, not a recovered Apple source name.
+    // 0x1cdeb16c0
     fileprivate static let bundle_0x1e7926bc8 = Bundle(identifier: "com.apple.MediaCoreUI") ?? Bundle.main
 
     // 0x1cdeb13fc
@@ -21,20 +20,16 @@ extension MCUI {
     // 0x1ce0ed66c
     fileprivate static let logger_0x1e7926788 = Logger(subsystem: "com.apple.amp.MediaCoreUI", category: "CAPackageView")
 
-    // CAPackageView: struct 0x1ce245cc4, internal.
-    // Stored properties (field descriptor 0x1ce260834), declaration order:
-    //   [0] let packageName: String
-    //   [1] var selectedState: String?
-    //   [2] _state: StateObject<ViewState>   (17 bytes: autoclosure thunk 16 + Bool 1; access level not in metadata)
-    // body: witness 0x1cdedd868 is `b 0x1cded8884`; real body 0x1cded8884.
+    // 0x1ce245cc4
+    // 0x1ce260834
+    // 0x1cdedd868, 0x1cded8884
     struct CAPackageView: View {
         let packageName: String
         var selectedState: String?
         @StateObject fileprivate var state: ViewState
 
-        // 0x1cdeef728: packageName, selectedState, StateObject autoclosure in that order.
-        // The thunk 0x1ce03a7a4 calls 0x1ce0eb5ec with captured loggingContext.
-        // These initializer labels are explicit local port API; stripped source labels cannot be recovered.
+        // 0x1cdeef728
+        // 0x1ce03a7a4, 0x1ce0eb5ec
         init(packageName: String, selectedState: String?, loggingContext: String) {
             self.packageName = packageName
             self.selectedState = selectedState
@@ -45,19 +40,17 @@ extension MCUI {
         // 0x1cdee75c4
         // 0x1cdeef374
         // 0x1cdee4be4
-        // then builds _CAPackageView(selectedState:, state: ObservedObject(wrappedValue:)).
-        // bodytype: _CAPackageView
         var body: some View {
             let content = _CAPackageView(selectedState: selectedState, state: state) // 0x1cded88a4..0x1cded89e4
-            // 0x1cded89e8..0x1cded8a0c -> 0x1cdee249c; retry while package is nil, not on packageName changes.
+            // 0x1cded89e8, 0x1cded8a0c, 0x1cdee249c
             if state.package == nil {
-                // 0x1cdee2570 -> 0x1ce0eb650; Bundle lookup then throwing CAPackage bridge 0x1ce0ed458.
+                // 0x1cdee2570, 0x1ce0eb650, 0x1ce0ed458
                 if let url = MCUI.bundle_0x1e7926bc8.url(forResource: packageName, withExtension: "ca") {
                     state.package = try? CAPackage.packageWithContentsOfURL(url, type: kCAPackageTypeCAMLBundle, options: nil)
                 } else {
                     state.package = nil
                 }
-                state.packageName = packageName // 0x1cdee259c..0x1cdee25b0, after package's observer initializes controller/state.
+                state.packageName = packageName   // 0x1cdee259c, 0x1cdee25b0
                 if let loggingContext = state.loggingContext {
                     MCUI.nowPlayingLogger.log("\(loggingContext, privacy: .public): \(packageName, privacy: .public) ViewState loaded package ") // 0x1cdee25b4
                 }
@@ -66,15 +59,10 @@ extension MCUI {
         }
     }
 
-    // _CAPackageView: file-private struct 0x1ce245d0c.
-    // Stored properties (field descriptor 0x1ce260878), declaration order:
-    //   [0] let selectedState: String?
-    //   [1] var _state: ObservedObject<ViewState>
-    //   [2] var _colorScheme: Environment<ColorScheme>      (\.colorScheme)
+    // 0x1ce245d0c
+    // 0x1ce260878
     // 0x1cded8a58
-    //   [4] var _scenePhase: Environment<ScenePhase>        (\.scenePhase)
     // 0x1cdecc560
-    //   some(onChange)<some(onChange)<ModifiedContent<_CALayerView<CAPackageViewLayer>, _AppearanceActionModifier>, Optional<String>>, ScenePhase>
     fileprivate struct _CAPackageView: View {
         let selectedState: String?
         @ObservedObject var state: ViewState
@@ -83,12 +71,11 @@ extension MCUI {
         @Environment(\.mcui_0x1cded8a58) var foregroundColor: Color
         @Environment(\.scenePhase) var scenePhase: ScenePhase
 
-        // bodytype: some(onChange)<some(onChange)<ModifiedContent<_CALayerView<CAPackageViewLayer>, _AppearanceActionModifier>, Optional<String>>, ScenePhase>
-        // 0x1cdec7f38: _CALayerView(type: CAPackageViewLayer.self, onUpdate:), exported by SwiftUICore.
-        // 0x1cdec7f7c: onAppear closure 0x1ce0eda00 -> 0x1ce0ec8e4.
-        // 0x1cdec8024: onChange(of: selectedState, initial: false), old/new closure 0x1ce0eda18.
-        // 0x1cdec8130: onChange(of: scenePhase, initial: false), zero-argument closure 0x1cded9120.
-        // 0x1cdedc458..0x1cdedc4cc: fresh EnvironmentValues, colorScheme assigned, foregroundColor.resolve(in:).cgColor.
+        // 0x1cdec7f38
+        // 0x1cdec7f7c, 0x1ce0eda00, 0x1ce0ec8e4
+        // 0x1cdec8024, 0x1ce0eda18
+        // 0x1cdec8130, 0x1cded9120
+        // 0x1cdedc458, 0x1cdedc4cc
         var body: some View {
             let layerView = _CALayerView(type: CAPackageViewLayer.self) { layer in
                 fn_1cdedbf4c(layer, state, colorScheme, foregroundColor)
@@ -138,18 +125,15 @@ extension MCUI {
         }
     }
 
-    // CAPackageViewLayer: file-private ObjC class, superclass CALayer (So7CALayerC).
-    // ObjC name _TtC11MediaCoreUIP33_F4C8615D44A19A30266CA641FD3263FC18CAPackageViewLayer.
-    // Ivars (ObjC order): packageLayer (CALayer?, So7CALayerCSg), foregroundColor (CGColor?, Optional<CGColor>).
-    // Methods: init 0x1ce0ed20c, initWithLayer: 0x1ce0ed268, initWithCoder: 0x1ce0ed31c, layoutSublayers 0x1cded2028 -> 0x1cded1e48.
-    // .cxx_destruct 0x1ce0ed3e8 is compiler-generated ivar release, not ported.
+    // 0x1ce0ed20c, 0x1ce0ed268, 0x1ce0ed31c, 0x1cded2028, 0x1cded1e48
+    // 0x1ce0ed3e8
     fileprivate class CAPackageViewLayer: CALayer {
         var packageLayer: CALayer? {
             didSet {
-                // 0x1cdedc4f8..0x1cdedc534: setter removes old, adds new, then calls 0x1cdee597c.
+                // 0x1cdedc4f8, 0x1cdedc534, 0x1cdee597c
                 oldValue?.removeFromSuperlayer()
                 if let packageLayer { addSublayer(packageLayer) }
-                // 0x1cdee597c, inlined to avoid inventing a source helper name.
+                // 0x1cdee597c
                 CATransaction.begin()
                 CATransaction.setDisableActions(true)
                 if let foregroundColor {
@@ -166,7 +150,7 @@ extension MCUI {
         }
         var foregroundColor: CGColor? {
             didSet {
-                // 0x1cdedc4d0..0x1cdedc4f0 -> 0x1cdee597c; all constants exported by QuartzCore.
+                // 0x1cdedc4d0, 0x1cdedc4f0, 0x1cdee597c
                 CATransaction.begin()
                 CATransaction.setDisableActions(true)
                 if let foregroundColor {
@@ -182,7 +166,7 @@ extension MCUI {
             }
         }
 
-        // 0x1ce0ed20c: packageLayer = nil; foregroundColor = nil; [super init]
+        // 0x1ce0ed20c
         override init() {
             super.init()
         }
@@ -192,15 +176,12 @@ extension MCUI {
             super.init(layer: layer)
         }
 
-        // 0x1ce0ed31c (-initWithCoder:): packageLayer = nil; foregroundColor = nil; [super initWithCoder:]
+        // 0x1ce0ed31c
         required init?(coder: NSCoder) {
             super.init(coder: coder)
         }
 
-        // 0x1cded2028 -> 0x1cded1e48. [super layoutSublayers]; if packageLayer != nil, fit it to self:
-        // aspect(self) = w/h, aspect(pkg) = w/h; scale = (aspect(self) >= aspect(pkg)) ? selfH/pkgH : selfW/pkgW;
-        // packageLayer.transform = CATransform3DMakeAffineTransform(CGAffineTransformMakeScale(scale, scale));
-        // packageLayer.position = (CGRectGetMidX(bounds), CGRectGetMidY(bounds)).
+        // 0x1cded2028, 0x1cded1e48
         override func layoutSublayers() {
             super.layoutSublayers()
             if let packageLayer {
@@ -218,8 +199,8 @@ extension MCUI {
         }
     }
 
-    // CAPackageViewForegroundColorKey: file-private struct 0x1ce245ce8, EnvironmentKey, Value = Color (witness 0x1ce21a7b1).
-    // defaultValue getter 0x1cdee4e80 -> once initializer 0x1ce0ed610: Color.primary.
+    // 0x1ce245ce8, 0x1ce21a7b1
+    // 0x1cdee4e80, 0x1ce0ed610
     // 0x1cdef1934
     fileprivate struct CAPackageViewForegroundColorKey: EnvironmentKey {
         static let defaultValue: Color = .primary
@@ -230,16 +211,15 @@ extension MCUI {
         #endif
     }
 
-    // ViewState support class 0x1ce245ae0; fields in descriptor order (0x10..0x40).
-    // StateObject thunk 0x1ce03a7a4 -> initializer 0x1ce0eb5ec: all fields nil, then loggingContext assigned.
-    // Source initializer labels are stripped; loggingContext is the local port's explicit API label.
+    // 0x1ce245ae0
+    // 0x1ce03a7a4, 0x1ce0eb5ec
     fileprivate class ViewState: ObservableObject {
         var packageName: String?
         var loggingContext: String?
         var stateController: CAStateController?
         var package: CAPackage? {
             didSet {
-                // 0x1ce0eb870..0x1ce0eba08: initialize controller; cast the entire states array, then select first.
+                // 0x1ce0eb870, 0x1ce0eba08
                 guard let rootLayer = package?.rootLayer else {
                     stateController = nil
                     return
@@ -250,7 +230,7 @@ extension MCUI {
         }
         var currentState: CAState? {
             didSet {
-                // 0x1ce0ebb24..0x1ce0ebc7c: NSObject equality (not identity); nil never applies a state.
+                // 0x1ce0ebb24, 0x1ce0ebc7c
                 guard currentState != oldValue, let currentState else { return }
                 let animationsEnabled = UIView.areAnimationsEnabled
                 stateController?.setState(currentState, ofLayer: package?.rootLayer,
@@ -281,9 +261,8 @@ extension MCUI {
         var currentStateIndex: Int = 0 // 0x1ce0ebd18
     }
 
-    // AnimatedCAPackageView: struct 0x1ce245d84, internal.
-    // Stored properties (field descriptor 0x1ce2608c4), declaration order:
-    //   [0] let packageName: String   [1] let isAnimating: Bool   [2] let selectedState: String?   [3] var _state: StateObject<AnimatedViewState>
+    // 0x1ce245d84
+    // 0x1ce2608c4
     // 0x1ce0ec1b8
     struct AnimatedCAPackageView: View {
         let packageName: String
@@ -371,12 +350,11 @@ extension MCUI {
 }
 #endif
 
-// 0x1ce0eb7e8: type is QuartzCore's exported kCAPackageTypeCAMLBundle (GOT 0x1e0102f18).
-// 0x1ce0ed458 is the compiler's throwing bridge for +[CAPackage packageWithContentsOfURL:type:options:error:].
-// No standalone loading helper is added: the observed caller passes options nil.
+// 0x1ce0eb7e8, 0x1e0102f18
+// 0x1ce0ed458
 #if MCUI_APPLE_INTERNAL
 fileprivate extension EnvironmentValues {
-    // Address alias for stripped source property name; exact getter 0x1cded8a58.
+    // 0x1cded8a58
     var mcui_0x1cded8a58: Color { self[MCUI.CAPackageViewForegroundColorKey.self] }
 }
 #endif

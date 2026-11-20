@@ -21,7 +21,7 @@ extension MCUI.NowPlayingViewController {
     }
 
     // 0x1cdeea6d4
-    func unread_1cdeea6d4(_ viewModel: MCUI.NPVM.NowPlayingViewModel) -> BackdropView {
+    func fn_1cdeea6d4(_ viewModel: MCUI.NPVM.NowPlayingViewModel) -> BackdropView {
         BackdropView(viewModel)
     }
 }
