@@ -92,19 +92,12 @@ struct ArchiveView: View {
 
     private func row(_ file: LibraryScanner.ArchivedAudioFile) -> some View {
         let info = tags[file.id]
-        return HStack(spacing: 12) {
-            ArtworkView(url: info?.artworkURL, size: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(info?.title ?? file.url.deletingPathExtension().lastPathComponent)
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Text([info?.artist, ByteCountFormatter.string(fromByteCount: file.byteSize, countStyle: .file)]
-                    .compactMap { $0 }.joined(separator: " · "))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-        }
+        return SettingsSongRow(
+            artwork: info?.artworkURL,
+            title: info?.title ?? file.url.deletingPathExtension().lastPathComponent,
+            subtitle: [info?.artist, ByteCountFormatter.string(fromByteCount: file.byteSize, countStyle: .file)]
+                .compactMap { $0 }.joined(separator: " · ")
+        )
         .tag(file.id)
         .task(id: file.id) {
             if tags[file.id] == nil {
