@@ -86,10 +86,7 @@ struct BackendSettingsView: View {
                 Button {
                     showFileImporter = true
                 } label: {
-                    VStack(spacing: 2) {
-                        Text("Import audio")
-                        Text("Import any kind of audio").font(.footnote)
-                    }
+                    Text("Import any kind of audio")
                 }
                 .buttonStyle(.universal)
                 .padding(.horizontal, 16)
