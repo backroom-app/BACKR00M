@@ -168,6 +168,6 @@ final class ScrobbleService: ObservableObject {
     private func persist() {
         pendingCount = cache.count
         guard let data = try? JSONEncoder().encode(cache) else { return }
-        try? data.write(to: cacheURL, options: .atomic)
+        try? AppDataRegistry.write(data, to: cacheURL)
     }
 }
