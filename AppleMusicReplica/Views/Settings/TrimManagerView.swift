@@ -252,17 +252,8 @@ struct TrimManagerView: View {
 
     private func trimRow(_ song: MediaItem) -> some View {
         let state = states[song.id] ?? .analyzing
-        return HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(song.displayTitle)
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Text(trimSubtitle(song, state: state))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 4)
+        return SettingsSongRow(artwork: song.artworkURL, title: song.displayTitle,
+                               subtitle: trimSubtitle(song, state: state)) {
             trimControl(song, state: state)
         }
     }
