@@ -621,6 +621,12 @@ func uiEnhancedLandscapeEnabled() -> Bool {
     mcuiUIEnhancedLandscapeEnabled!()
 }
 
+// 0x1e0160dd0
+private let mcuiWindowSceneDidBeginLiveResize = Notification.Name(rawValue: dlsym(UnsafeMutableRawPointer(bitPattern: -2), "_UIWindowSceneDidBeginLiveResizeNotification")!.assumingMemoryBound(to: NSString.self).pointee as String)
+
+// 0x1e0160dd8
+private let mcuiWindowSceneDidEndLiveResize = Notification.Name(rawValue: dlsym(UnsafeMutableRawPointer(bitPattern: -2), "_UIWindowSceneDidEndLiveResizeNotification")!.assumingMemoryBound(to: NSString.self).pointee as String)
+
 func unread_1cded4c54(_ viewModel: Any, _ owner: AnyObject) {
     preconditionFailure("UNREAD 0x1cded4c54")
 }
@@ -730,13 +736,13 @@ extension MCUI {
                 .store(in: &subscriptions)
             // 0x1cded5124
             NotificationCenter.default
-                .publisher(for: UIWindowSceneDidBeginLiveResizeNotification, object: nil)
+                .publisher(for: mcuiWindowSceneDidBeginLiveResize, object: nil)
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] notification in self?.fn_1ce1b51a8(notification) }
                 .store(in: &subscriptions)
             // 0x1cded5330
             NotificationCenter.default
-                .publisher(for: UIWindowSceneDidEndLiveResizeNotification, object: nil)
+                .publisher(for: mcuiWindowSceneDidEndLiveResize, object: nil)
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] notification in self?.fn_1ce1b5404(notification) }
                 .store(in: &subscriptions)
