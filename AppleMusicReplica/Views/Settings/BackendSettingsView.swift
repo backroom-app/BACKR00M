@@ -42,11 +42,18 @@ struct BackendSettingsView: View {
             Form {
                 Section {
                     settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection }
-                    settingsPage("Customization", icon: "paintpalette.fill") { modSettingsSection }
+                    settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection }
                     NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") }
                 }
                 Section {
-                    settingsPage("Files", icon: "folder.fill") { filesSection }
+                    NavigationLink {
+                        DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
+                            .navigationTitle("Files")
+                            .navigationBarTitleDisplayMode(.inline)
+                            .usesToolbarBackgroundSetting()
+                    } label: {
+                        settingsTile("Files", icon: "folder.fill", detail: "\(songCount) song\(songCount == 1 ? "" : "s")")
+                    }
                     settingsPage("Metadata", icon: "tag.fill") { metadataSection }
                     NavigationLink { ArchiveView() } label: { settingsTile("Deleted Songs", icon: "trash.fill", detail: archivedFiles.isEmpty ? "" : "\(archivedFiles.count)") }
                     settingsPage("Fix Songs", icon: "wrench.and.screwdriver.fill") { fixSongsSection }
@@ -75,6 +82,19 @@ struct BackendSettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .usesToolbarBackgroundSetting()
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    showFileImporter = true
+                } label: {
+                    VStack(spacing: 2) {
+                        Text("Import audio")
+                        Text("Import any kind of audio").font(.footnote)
+                    }
+                }
+                .buttonStyle(.universal)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: {
@@ -195,20 +215,22 @@ struct BackendSettingsView: View {
     private var modSettingsSection: some View {
         Section {
             SettingRow {
-                Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
-                settingDescription("Look up lyrics online for downloaded songs. Off keeps only lyrics already saved, attached or in the file")
-            }
-            SettingRow {
                 Toggle("Lockscreen lyrics", isOn: $mod.lockScreenLyrics)
                 settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
             }
-            LibrarySettingPreview(part: .toolbar)
             SettingRow {
-                Toggle("Hide iOS 27 toolbar background", isOn: $mod.hideToolbarBackground)
-                settingDescription("Hides the rectangle background behind the toolbar across the app")
+                Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
+                settingDescription("Look up lyrics online for downloaded songs. Off keeps only lyrics already saved, attached or in the file")
             }
-            SettingRow {
-                ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
+            LibrarySettingPreview(part: .grid)
+            SettingRow(title: "Library grid") {
+                Picker("Library grid", selection: $mod.libraryGridColumns) {
+                    Text("2 columns").tag(2)
+                    Text("3 columns").tag(3)
+                    Text("4 columns").tag(4)
+                }
+                .pickerStyle(.segmented)
+                settingDescription("2 columns show album + artist names under each cover. 3 columns show shrunken names. 4 columns show mini names.")
             }
             SettingRow {
                 Toggle("Use animated album art as wallpaper", isOn: $mod.pinAnimatedArtwork)
@@ -222,66 +244,6 @@ struct BackendSettingsView: View {
             }
             SettingRow {
                 Toggle("Skip downloads for older track [v#] versions", isOn: $mod.downloadLatestVersion)
-            }
-            SettingRow {
-                Toggle("Disable colorful context menus", isOn: $mod.plainContextMenus)
-                settingDescription("Context menus render monochrome white instead of the red/blue accent color.")
-            }
-            LibrarySettingPreview(part: .grid)
-            SettingRow(title: "Library grid") {
-                Picker("Library grid", selection: $mod.libraryGridColumns) {
-                    Text("2 columns").tag(2)
-                    Text("3 columns").tag(3)
-                    Text("4 columns").tag(4)
-                }
-                .pickerStyle(.segmented)
-                settingDescription("2 columns show album + artist names under each cover. 3 columns show shrunken names. 4 columns show mini names.")
-            }
-        } header: {
-            Text("Mod settings")
-        } footer: {
-            Text("Lyrics display with no account.")
-        }
-    }
-
-    // MARK: - Files, Imports & Folder Browser
-
-    // MARK: - Files & Organization
-
-    /// Red icon + white text, the Settings-wide row language. Only for
-    /// rows that already had an icon — icon-less rows stay icon-less.
-    private func settingsLabel(_ title: String, icon: String) -> some View {
-        Label {
-            Text(title).foregroundStyle(.white)
-        } icon: {
-            Image(systemName: icon).foregroundStyle(ModSettings.accent)
-        }
-    }
-
-    private var filesSection: some View {
-        Section {
-            Button {
-                showFileImporter = true
-            } label: {
-                HStack {
-                    settingsLabel("Import audio, folders, or zip files", icon: "square.and.arrow.down.on.square")
-                    Spacer()
-                    RowChevron()
-                }
-            }
-            .buttonStyle(.plain)
-            NavigationLink {
-                DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
-                    .navigationTitle("Music files")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .usesToolbarBackgroundSetting()
-            } label: {
-                HStack {
-                    settingsLabel("Manage Music files", icon: "folder")
-                    Spacer()
-                    Text("\(songCount) song\(songCount == 1 ? "" : "s")")
-                        .foregroundStyle(.secondary)
-                }
             }
             SettingRow {
                 Toggle("Auto Download Library", isOn: $mod.autoDownloadLibrary)
@@ -302,8 +264,43 @@ struct BackendSettingsView: View {
                 Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
                 settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload.")
             }
+        } header: {
+            Text("Mod settings")
         } footer: {
-            Text("Import single songs, folders, or .zip archives. Each file's parsed tags live in Library Database.json, inside this app's Files folder.")
+            Text("Lyrics display with no account.")
+        }
+    }
+
+    private var appearanceSection: some View {
+        Section {
+            SettingRow {
+                ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
+            }
+            SettingRow {
+                Toggle("Disable colorful context menus", isOn: $mod.plainContextMenus)
+                settingDescription("Context menus render monochrome white instead of the red/blue accent color.")
+            }
+            LibrarySettingPreview(part: .toolbar)
+            SettingRow {
+                Toggle("Hide iOS 27 toolbar background", isOn: $mod.hideToolbarBackground)
+                settingDescription("Hides the rectangle background behind the toolbar across the app")
+            }
+        } header: {
+            Text("Accent Color")
+        }
+    }
+
+    // MARK: - Files, Imports & Folder Browser
+
+    // MARK: - Files & Organization
+
+    /// Red icon + white text, the Settings-wide row language. Only for
+    /// rows that already had an icon — icon-less rows stay icon-less.
+    private func settingsLabel(_ title: String, icon: String) -> some View {
+        Label {
+            Text(title).foregroundStyle(.white)
+        } icon: {
+            Image(systemName: icon).foregroundStyle(ModSettings.accent)
         }
     }
 
