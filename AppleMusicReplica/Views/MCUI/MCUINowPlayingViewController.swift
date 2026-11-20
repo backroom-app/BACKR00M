@@ -271,7 +271,21 @@ extension MCUI {
                 let x = (window.bounds.width - bounds.width) * -0.5   // 0x1cdeb2a5c..0x1cdeb2a84
                 contentView.frame = CGRect(x: x, y: 0, width: window.bounds.width, height: window.bounds.height) // 0x1cdeb2a88..0x1cdeb2adc
             }
-            // UNREAD 0x1cdeb2ae4..0x1cdeb2d98: windowProperties geometry propagation; tabAccessoryEnvironment 2 -> position 0, 3 -> 1, otherwise 2.
+            let containerWidth = bounds.width                       // 0x1cdeb2b54
+            let containerHeight = bounds.height                     // 0x1cdeb2b58
+            let environment = traitCollection.tabAccessoryEnvironment.rawValue // 0x1cdeb2b78
+            let position: NPVM.NowPlayingMiniPlayerPosition? = environment == 2 ? .regular : (environment == 3 ? .inline : nil) // 0x1cdeb2b94
+            windowProperties.miniPlayerHorizontalSizeClass = UserInterfaceSizeClass(traitCollection.horizontalSizeClass) // 0x1cdeb2bc0
+            if traitCollection.horizontalSizeClass == .compact {    // 0x1cdeb2be8
+                if isInstalling { windowProperties.fn_1cdff1384(animated: false, size: CGSize(width: containerWidth, height: containerHeight), position: position); return } // 0x1cdeb2c20
+                if (windowProperties.miniPlayerContainerSize.width != 0 || windowProperties.miniPlayerContainerSize.height != 0) && (containerWidth != 0 || containerHeight != 0) && !windowProperties.isInteractivelyResizing && !windowProperties.isViewTransitioning { // 0x1cdeb2cdc
+                    withAnimation(unread_1e790c390()) {             // 0x1cdeb2d2c
+                        windowProperties.fn_1cdff1384(animated: true, size: CGSize(width: containerWidth, height: containerHeight), position: position) // 0x1cdff19e0
+                    }
+                    return
+                }
+            }
+            windowProperties.fn_1cdff1384(animated: false, size: CGSize(width: containerWidth, height: containerHeight), position: position) // 0x1cdeb2d78
         }
 #endif
         override func didMoveToWindow() {
