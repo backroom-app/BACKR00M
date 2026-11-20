@@ -377,6 +377,11 @@ final class MediaLibrary: ObservableObject {
     /// tag-agreeing files of one album always merge. A file in the WRONG
     /// folder joins that folder (owner's curation wins over tags).
     nonisolated static func groupingKey(for item: MediaItem) -> String {
+        if let ov = DatabaseStore.tagOverride(for: item), ov.albumTitle != nil {
+            let merged = DatabaseStore.applyingOverride(
+                to: item, overrides: [DatabaseStore.overrideKey(for: item): ov])
+            return ArtworkStore.albumKey(for: merged) ?? ""
+        }
         if let folder = folderAlbumName(for: item),
            let folderArtist = folderAlbumArtist(for: item) {
             return (folderArtist + "\0" + folder).lowercased()
