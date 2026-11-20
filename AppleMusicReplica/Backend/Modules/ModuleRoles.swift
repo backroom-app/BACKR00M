@@ -19,9 +19,9 @@ enum ModuleRole: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .catalog: "magnifyingglass"
-        case .streaming: "dot.radiowaves.left.and.right"
-        case .lyrics: "text.quote"
-        case .trackers: "list.bullet.rectangle"
+        case .streaming: "doc"
+        case .lyrics: "quote.bubble"
+        case .trackers: "list.bullet"
         }
     }
 
