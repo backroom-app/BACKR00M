@@ -14,7 +14,7 @@ struct ArchiveView: View {
         Group {
             if files.isEmpty {
                 ContentUnavailableView("No deleted songs", systemImage: "trash",
-                    description: Text("Songs you delete wait here until you put them back or delete them permanently."))
+                    description: Text("Songs you delete wait here until you recover them or delete them permanently."))
             } else {
                 List(selection: $selection) {
                     Section {
@@ -27,13 +27,13 @@ struct ArchiveView: View {
                                 }
                                 .swipeActions(edge: .leading) {
                                     Button { putBack([file.id]) } label: {
-                                        Label("Put Back", systemImage: "arrow.uturn.backward")
+                                        Label("Recover", systemImage: "arrow.uturn.backward")
                                     }
                                     .tint(ModSettings.accent)
                                 }
                         }
                     } footer: {
-                        Text("Swipe right to put a song back in your library, swipe left to delete it permanently. Tap Edit to pick several.")
+                        Text("Swipe right to recover a song to your library, swipe left to delete it permanently. Tap Edit to pick several.")
                     }
                     if !editMode.isEditing {
                         Section {
@@ -58,7 +58,7 @@ struct ArchiveView: View {
             }
             if editMode.isEditing {
                 ToolbarItemGroup(placement: .bottomBar) {
-                    Button("Put Back") { putBack(selection) }
+                    Button("Recover") { putBack(selection) }
                         .disabled(selection.isEmpty)
                     Spacer()
                     Button("Delete", role: .destructive) { confirmDelete = selection }
