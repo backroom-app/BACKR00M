@@ -33,8 +33,54 @@ extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
     static var appleSignIn: Self { SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()) }
 }
 
+private let universalButtonRowInset: CGFloat = 8
+
 extension View {
     func universalButtonRow() -> some View {
-        listRowInsets(EdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 8))
+        listRowInsets(EdgeInsets(top: 6, leading: universalButtonRowInset, bottom: 6, trailing: universalButtonRowInset))
+    }
+
+    func universalButtonFloating() -> some View {
+        modifier(UniversalButtonFloating())
+    }
+}
+
+private struct UniversalButtonFloating: ViewModifier {
+    @State private var listMargin: CGFloat = 16
+
+    func body(content: Content) -> some View {
+        let edge = listMargin + universalButtonRowInset
+        content
+            .padding(.horizontal, edge)
+            .padding(.bottom, edge)
+            .background(ListMarginReader(margin: $listMargin).frame(width: 0, height: 0))
+            .ignoresSafeArea(.container, edges: .bottom)
+    }
+}
+
+private struct ListMarginReader: UIViewRepresentable {
+    @Binding var margin: CGFloat
+
+    func makeUIView(context: Context) -> ListMarginProbe {
+        let probe = ListMarginProbe()
+        probe.onMargin = { value in
+            if value != margin { margin = value }
+        }
+        return probe
+    }
+
+    func updateUIView(_ uiView: ListMarginProbe, context: Context) {}
+}
+
+final class ListMarginProbe: UIView {
+    var onMargin: ((CGFloat) -> Void)?
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        var responder: UIResponder? = self
+        while let next = responder?.next, !(next is UIViewController) { responder = next }
+        guard let controller = responder?.next as? UIViewController else { return }
+        let value = controller.systemMinimumLayoutMargins.leading
+        DispatchQueue.main.async { [weak self] in self?.onMargin?(value) }
     }
 }
