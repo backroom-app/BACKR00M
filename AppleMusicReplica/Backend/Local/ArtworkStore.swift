@@ -256,7 +256,7 @@ enum ArtworkStore {
         prefsLock.unlock()
         let list = albums.values.sorted { $0.key < $1.key }
         if let data = try? JSONEncoder().encode(list) {
-            try? data.write(to: artworkRegistryURL, options: .atomic)
+            try? AppDataRegistry.write(data, to: artworkRegistryURL)
         }
     }
 
@@ -277,7 +277,7 @@ enum ArtworkStore {
         choicesCache = choices
         prefsLock.unlock()
         if let data = try? JSONEncoder().encode(choices) {
-            try? data.write(to: artworkChoicesURL, options: .atomic)
+            try? AppDataRegistry.write(data, to: artworkChoicesURL)
         }
     }
 

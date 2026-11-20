@@ -5,7 +5,6 @@ struct BackroomApp: App {
     @State private var showOnboarding = OnboardingView.shouldShow
     // Checked before ContentView exists, so no store has loaded a changed file yet.
     @State private var dataChanges: [AppDataRegistry.Change] = AppDataRegistry.changes()
-    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         LaunchProbe.mark("app init")
@@ -201,18 +200,9 @@ struct BackroomApp: App {
                             }
                         }
                     }
-                    .task { await Task.detached { AppDataRegistry.snapshot() }.value }
-                    // Remember the accepted state when leaving, unless a question is pending.
-                    .onChange(of: scenePhase) { _, phase in
-                        guard phase == .background, dataChanges.isEmpty else { return }
-                        // Wait for the stores' debounced writes (0.5-1.5 s) so the snapshot
-                        // matches what is on disk, else the next launch asks for nothing.
-                        let task = UIApplication.shared.beginBackgroundTask()
-                        Task.detached {
-                            try? await Task.sleep(for: .seconds(3))
-                            AppDataRegistry.snapshot()
-                            await MainActor.run { UIApplication.shared.endBackgroundTask(task) }
-                        }
+                    .task {
+                        guard !AppDataRegistry.hasManifest else { return }
+                        await Task.detached { AppDataRegistry.snapshot() }.value
                     }
                     .task {
                         guard TourController.forcedAtLaunch, !showOnboarding else { return }

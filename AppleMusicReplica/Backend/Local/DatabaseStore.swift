@@ -193,7 +193,7 @@ enum DatabaseStore {
         overridesLock.lock()
         cachedOverrides = map
         if let data = try? JSONEncoder().encode(map) {
-            try? data.write(to: tagOverridesURL, options: .atomic)
+            try? AppDataRegistry.write(data, to: tagOverridesURL)
         }
         overridesLock.unlock()
     }
@@ -336,7 +336,7 @@ enum DatabaseStore {
         dbWriteLock.lock()
         defer { dbWriteLock.unlock() }
         if let data = try? JSONEncoder().encode(records) {
-            try? data.write(to: mergeGroupsURL, options: .atomic)
+            try? AppDataRegistry.write(data, to: mergeGroupsURL)
         }
     }
 
@@ -581,7 +581,7 @@ enum DatabaseStore {
         }
         guard changed, let data = try? JSONEncoder().encode(rows) else { return }
         do {
-            try data.write(to: databaseURL, options: .atomic)
+            try AppDataRegistry.write(data, to: databaseURL)
             decodedRows = rows
             decodedByPath = nil // re-derive with the new rows on next read
             // Async: callers still hold dbWriteLock here, and a synchronous post to
@@ -693,7 +693,7 @@ enum DatabaseStore {
         let sorted = entries.values.sorted { $0.item.id < $1.item.id }
         guard let data = try? JSONEncoder().encode(sorted) else { return false }
         do {
-            try data.write(to: databaseURL, options: .atomic)
+            try AppDataRegistry.write(data, to: databaseURL)
             mirrorLock.lock()
             decodedRows = sorted
             decodedByPath = entries

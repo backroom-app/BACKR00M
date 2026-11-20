@@ -455,7 +455,7 @@ final class ModuleRegistry: ObservableObject {
 
     private func saveRecords(_ records: [StoredRecord]) {
         if let data = try? JSONEncoder().encode(records) {
-            try? data.write(to: Self.recordsURL, options: .atomic)
+            try? AppDataRegistry.write(data, to: Self.recordsURL)
         }
     }
 

@@ -133,7 +133,7 @@ final class PlaylistStore: ObservableObject {
 
     private func persist() {
         if let data = try? JSONEncoder().encode(playlists) {
-            try? data.write(to: Self.fileURL, options: .atomic)
+            try? AppDataRegistry.write(data, to: Self.fileURL)
         }
     }
 }

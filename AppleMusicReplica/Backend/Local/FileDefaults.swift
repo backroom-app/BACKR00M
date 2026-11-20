@@ -83,7 +83,7 @@ final class FileDefaults: @unchecked Sendable {
         guard JSONSerialization.isValidJSONObject(snapshot),
               let data = try? JSONSerialization.data(withJSONObject: snapshot, options: [.prettyPrinted, .sortedKeys])
         else { return }
-        try? data.write(to: url, options: .atomic)
+        try? AppDataRegistry.write(data, to: url)
     }
 }
 
