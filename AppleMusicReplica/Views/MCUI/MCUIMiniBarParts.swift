@@ -146,7 +146,7 @@ extension MCUI {
         // Apple: TrailingView.ApplyAccessibilitySortPriority, descriptor 0x1ce23e604.
         // FRAME (Apple order): layout: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>;
         // _environment: Environment<EnvironmentValues>. Init: memberwise layout closure.
-        struct ApplyAccessibilitySortPriority {
+        struct ApplyAccessibilitySortPriority: ViewModifier {
             var layout: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>
             @Environment(\.self) var environment
             static func priority(_ entries: [(name: String, flag: Int16)]) -> Double {
