@@ -155,21 +155,37 @@ extension MCUI.NowPlayingController {
 
     // 0x1ce12a50c
     func fn_1ce12a50c(to style: MCUI.NPVM.PlayerStyle, animated: Bool) {
-        let current = unread_1ce12ad6c(self)
+        let current = fn_1ce12ad6c()
         MCUI.nowPlayingLogger.log("NowPlayingController requested transition to player style \(String(describing: style), privacy: .public). Animated = \(animated, privacy: .public), current style = \(String(describing: current))")
         var flags: Int32 = animated ? 1 : 0
         if style == .mini {
             flags |= -0x80
         } else {
-            unread_1ce12a7a0(viewModel.presentation)
+            fn_1ce12a7a0(viewModel.presentation)
         }
-        unread_1ce12ae34(flags, self)
+        fn_1ce12ae34(flags)
+    }
+
+    // 0x1ce12ad6c
+    func fn_1ce12ad6c() -> MCUI.NPVM.PlayerStyle {
+        viewModel.presentation.playerStyle
+    }
+
+    // 0x1ce12a7a0
+    func fn_1ce12a7a0(_ presentation: MCUI.NPVM.Presentation) {
+        if !presentation.hasBeenPresented {
+            presentation.hasBeenPresented = true
+        }
+    }
+
+    // 0x1ce12ae34
+    func fn_1ce12ae34(_ flags: Int32) {
+        viewModel.pendingTransition.send(unread_1ce12ae34_destination(UInt8(truncatingIfNeeded: flags)))
     }
 }
 
-func unread_1ce12ad6c<C: MCUI.NowPlayingController>(_ c: C) -> MCUI.NPVM.PlayerStyle { fatalError("UNREAD 0x1ce12ad6c") }
-func unread_1ce12a7a0(_ presentation: AnyObject) { fatalError("UNREAD 0x1ce12a7a0") }
-func unread_1ce12ae34<C: MCUI.NowPlayingController>(_ flags: Int32, _ c: C) { fatalError("UNREAD 0x1ce12ae34") }
+// UNREAD 0x1ce12ae34
+func unread_1ce12ae34_destination(_ raw: UInt8) -> MCUI.NPVM.TransitionDestination? { fatalError("UNREAD 0x1ce12ae34") }
 #endif
 
 // UNREAD 0x1ce12abd8/0x1ce12ac90/0x1ce12acc0 layout default implementations; 0x1ce12b054 separate opaque-return viewProvider overload.

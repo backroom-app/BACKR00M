@@ -41,17 +41,40 @@ extension MCUI {
             // 0x1ce13bb3c
             unread_1cdee2d84([x2, x3], x2Second)
             // 0x1ce13bb64
-            return unread_1ce13b0d4_chain(x22, x22Second, x24, x1Third, x27, elementAfterLookup, w1Frame0xc)
+            return unread_1ce13b0d4_base(x22, x22Second, x24, x1Third, x27, elementAfterLookup, w1Frame0xc)
+                // UNREAD 0x1d014ba30
+                .modifier(unread_1ce13b0d4_modifier())
+                // UNREAD 0x1d014b8f0
+                .frame(alignment: .center)
+                // 0x1d014b250
+                .dynamicTypeSize(unread_1ce13b0d4_dynamicTypeSize())
+                // 0x1d014afa0
+                .hoverEffect(unread_1ce13b0d4_hoverEffect(), isEnabled: true)
         }
     }
 }
 
 // UNREAD 0x1ce13b0d4
-func unread_1ce13b0d4_chain(
+func unread_1ce13b0d4_base(
     _ x22: UInt, _ x22Second: UInt, _ x24: UInt, _ x1Third: UInt,
     _ x27: UInt, _ elementAfterLookup: UInt, _ w1Frame0xc: UInt32
 ) -> AnyView {
-    fatalError("UNREAD 0x1ce13b0d4 chain")
+    fatalError("UNREAD 0x1ce13b0d4")
+}
+
+// UNREAD 0x1d014ba30
+func unread_1ce13b0d4_modifier<M: ViewModifier>() -> M {
+    fatalError("UNREAD 0x1d014ba30")
+}
+
+// UNREAD 0x1d014b250
+func unread_1ce13b0d4_dynamicTypeSize() -> DynamicTypeSize {
+    fatalError("UNREAD 0x1d014b250")
+}
+
+// UNREAD 0x1d014afa0
+func unread_1ce13b0d4_hoverEffect<E: CustomHoverEffect>() -> E {
+    fatalError("UNREAD 0x1d014afa0")
 }
 
 // UNREAD 0x1cdec5608
