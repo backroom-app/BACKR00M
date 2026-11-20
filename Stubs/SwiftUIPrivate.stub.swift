@@ -25,3 +25,11 @@ public struct LazyState2<Value>: DynamicProperty {
     get { fatalError() }
   }
 }
+
+@available(iOS 13.0, macOS 10.15, *)
+extension ModifiedContent where Modifier == AccessibilityAttachmentModifier {
+  @_silgen_name("$s7SwiftUI15ModifiedContentVA2A31AccessibilityAttachmentModifierVRs_rlE27accessibilityAutomationTypeyACyxAEGs6UInt64VF")
+  public func accessibilityAutomationType(_ type: UInt64) -> ModifiedContent<Content, AccessibilityAttachmentModifier> { fatalError() }
+  @_silgen_name("$s7SwiftUI15ModifiedContentVA2A31AccessibilityAttachmentModifierVRs_rlE28accessibilityCustomAttribute_5valueACyxAEGSS_SbtF")
+  public func accessibilityCustomAttribute(_ name: String, value: Bool) -> ModifiedContent<Content, AccessibilityAttachmentModifier> { fatalError() }
+}
