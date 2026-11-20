@@ -9,7 +9,7 @@ extension MCUI.CollapsedTabAccessoryViewController {
         if let presentation = presentationViewModel, presentation.isMiniPlayerInstalled { // 0x1cdeb9358..0x1cdeb9368
             presentation.isMiniPlayerInstalled = false          // 0x1cdeb9384..0x1cdeb9410
         }
-        miniPlayerContainer.unread_1ce1bdccc(animated)          // 0x1cdeb9508..0x1cdeb9518
+        miniPlayerContainer.fn_1ce1bdccc(animated)              // 0x1cdeb9508..0x1cdeb9518
     }
 
     // UNREAD 0x1cdeea098
@@ -24,7 +24,7 @@ extension MCUI.NowPlayingViewController {
         let phase = nowPlayingController.viewModel.lifecycle.transitionPhase
         if phase == .expanded || phase == .collapsed {
             deferredMiniPlayerChange = nil
-            collapsedVC!.unread_1cdebd9dc(animated)
+            collapsedVC!.fn_1cdebd9dc(animated)
         } else {
             // 0x1cdee1218
             deferredMiniPlayerChange = MCUI.DeferredMiniPlayerChange<Controller>(kind: .installation, animated: animated)
