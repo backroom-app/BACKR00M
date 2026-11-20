@@ -1,20 +1,5 @@
 import SwiftUI
 
-/// Native Now Playing (the rebuild of the open/close the way Apple's MediaCoreUI does it:
-/// docs/NOW-PLAYING-FLIGHT-SPEC.md). Off by default; LNPopup stays the live path until the
-/// owner signs off. Turn on with `AMR_NATIVE_NP=1` at launch (also persisted, so a home-screen
-/// launch keeps it) and off with `AMR_NATIVE_NP=0`.
-enum NativeNowPlaying {
-    private static let key = "AMRNativeNowPlaying"
-
-    static let enabled: Bool = {
-        if let v = ProcessInfo.processInfo.environment["AMR_NATIVE_NP"] {
-            UserDefaults.standard.set(v == "1", forKey: key)
-        }
-        return UserDefaults.standard.bool(forKey: key)
-    }()
-}
-
 /// Apple's `NowPlayingViewModel.PlayerStyle`: the one Now Playing view draws the mini
 /// layout or the full layout; flipping it inside the sheet spring is the open/close morph.
 enum NativePlayerStyle { case mini, fullScreen }
