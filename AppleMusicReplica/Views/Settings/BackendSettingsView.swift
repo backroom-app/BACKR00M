@@ -332,13 +332,15 @@ struct BackendSettingsView: View {
                     settingsLabel("Manage missing songs", icon: "externaldrive")
                     Spacer()
                     if !library.isScanning, missingTracks.isEmpty {
-                        Image(systemName: "checkmark.circle.fill")
+                        Image(systemName: "checkmark")
+                            .font(.footnote.weight(.bold))
                             .foregroundStyle(.green)
+                            .frame(width: 26, height: 26)
+                            .glassEffect(.regular, in: .circle)
                     } else {
                         Text("\(missingTracks.count) missing")
                             .foregroundStyle(.orange)
                     }
-                    RowChevron()
                 }
             }
             .buttonStyle(.plain)
