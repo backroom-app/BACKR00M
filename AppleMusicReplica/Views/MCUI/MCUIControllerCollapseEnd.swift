@@ -38,7 +38,7 @@ extension MCUI.NowPlayingViewController {
                 }
             }
         } else {                                                      // 0x1ce1bc4dc
-            if !ctx.isInteractive { unread_1ce1b9f0c() }              // 0x1ce1bc4e0..0x1ce1bc4ec
+            if !ctx.isInteractive { fn_1ce1b9f0c() }              // 0x1ce1bc4e0..0x1ce1bc4ec
         }
     }
 
@@ -46,7 +46,7 @@ extension MCUI.NowPlayingViewController {
     func collapseToMiniBar(animated: Bool) {
         backdropView!.fn_1ce18b42c()                                    // 0x1ce1b9744
         fn_1ce1b57ec(collapsedVC!)                                  // 0x1ce1b9764
-        unread_1cdeec340(true)                                          // 0x1ce1b9788
+        fn_1cdeec340(true)                                        // 0x1ce1b9788
         let presentation = nowPlayingController.viewModel.presentation  // 0x1ce1b9790
         presentation.playerStyle = .mini                                // 0x1ce1b97d8
         if let d = delegate {                                           // 0x1ce1b97e8

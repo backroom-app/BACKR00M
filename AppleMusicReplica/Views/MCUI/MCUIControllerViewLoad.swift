@@ -3,7 +3,7 @@ import UIKit
 
 extension MCUI.NowPlayingViewController {
     // 0x1ce1b6060
-    func unread_1ce1b6060(_ window: UIWindow?) {
+    func fn_1ce1b6060(_ window: UIWindow?) {
         // 0x1ce1b6078
         guard let window else { return }
         // 0x1ce1b6080

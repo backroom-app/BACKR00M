@@ -124,7 +124,7 @@ extension MCUI.NowPlayingController {
         let alreadyHosted = viewController.hostingViewController.map { $0 == tabBarController } ?? false   // 0x1ce1b3dc4..0x1ce1b3e08
         if !alreadyHosted {
             viewController.hostingViewController = tabBarController                       // 0x1ce1b3e0c..0x1ce1b3e24 (weak store)
-            viewController.unread_1cdeec340(true)                                         // 0x1ce1b3e28..0x1ce1b3e30 (swiftself = viewController, arg true); body in VC file
+            viewController.fn_1cdeec340(true)                                       // 0x1ce1b3e28
             tabBarController.tabBar.backgroundColor = UIColor.clear                       // 0x1ce1b3e38..0x1ce1b3e70: [tabBar setBackgroundColor:[UIColor clearColor]]
             tabBarController.tabBar._setBackgroundView(UIView())                          // 0x1ce1b3e7c..0x1ce1b3eac: PRIVATE UITabBar _setBackgroundView:
             tabBarController.addChild(viewController)                                     // 0x1ce1b3eb8..0x1ce1b3ec0: addChildViewController:

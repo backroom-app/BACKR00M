@@ -181,11 +181,11 @@ extension MCUI {
         }
 #endif
 
-        // 0x1cdebd9dc: source method name unresolved. The accessory owns the container view, not this controller's root view.
+        // 0x1cdebd9dc
         @available(iOS 26.0, *)
-        func unread_1cdebd9dc(_ animated: Bool) {
+        func fn_1cdebd9dc(_ animated: Bool) {
             if presentationViewModel?.isMiniPlayerInstalled == true { // 0x1cdebdacc..0x1cdebdb58
-                // UNREAD 0x1cdebdb5c..0x1cdebdc24 logger setup: "Not installing mini player as it is already installed".
+                MCUI.nowPlayingLogger.log("Not installing mini player as it is already installed") // 0x1cdebdb5c..0x1cdebdc24
                 return
             }
             let container = miniPlayerContainer                    // 0x1cdebdc28..0x1cdebdc30
@@ -220,9 +220,9 @@ extension MCUI {
         var isInstalling = false                                   // 0x1ce1c25dc..0x1ce1c25e4
         var resetIsInstallingTask: Task<Void, Never>?               // 0x1ce1c25e8..0x1ce1c25f0: nil
 
-        // 0x1ce1bdccc: uninstallation (source method name unresolved).
+        // 0x1ce1bdccc
         @available(iOS 26.0, *)
-        func unread_1ce1bdccc(_ animated: Bool) {
+        func fn_1ce1bdccc(_ animated: Bool) {
             resetIsInstallingTask?.cancel()                        // 0x1ce1bdcec..0x1ce1bdd1c
             isInstalling = false                                   // 0x1ce1bdd24..0x1ce1bdd2c
             tabController?.setBottomAccessory(nil, animated: animated) // 0x1ce1bdd30..0x1ce1bdd50
@@ -477,14 +477,14 @@ func port1cdf3f7f4(selfView: UIView, windowProperties: MCUI.NPVM.WindowPropertie
     if let window = selfView.window { nativeScale = window.screen.nativeScale }
     if let window = selfView.window { scale = window.screen.scale }
     let ratio = nativeScale / scale
-    let sizeClass = unread_1cdf40404((width * ratio).rounded(), (height * ratio).rounded())
+    let sizeClass = fn_1cdf40404((width * ratio).rounded(), (height * ratio).rounded())
 
     let horizontalSizeClass = UITraitCollection.current.horizontalSizeClass
     let idiom = UIDevice.current.userInterfaceIdiom
 
     var mode: UInt8 = 0
-    if unread_UIEnhancedLandscapeEnabled() {
-        if unread_1cdeacd2c(CGSize(width: width, height: height)) >= 1.25 {
+    if uiEnhancedLandscapeEnabled() {
+        if fn_1cdeacd2c(CGSize(width: width, height: height)) >= 1.25 {
             mode = height >= 669 ? 3 : 1
         } else {
             mode = (width > 600 && width < height && height >= 1000) ? 2 : 0
@@ -503,7 +503,7 @@ func port1cdf3f7f4(selfView: UIView, windowProperties: MCUI.NPVM.WindowPropertie
     let right = insets.right
     let layoutIsLeftToRight = selfView.effectiveUserInterfaceLayoutDirection == .leftToRight
 
-    let (rectA, rectB, rectC) = unread_1cdfda3dc(selfView, 48)
+    let (rectA, rectB, rectC) = fn_1cdfda3dc(selfView, 48)
     let grabber = windowProperties.grabberTopPadding
 
     let d14: CGFloat
@@ -544,7 +544,8 @@ func port1cdf3f7f4(selfView: UIView, windowProperties: MCUI.NPVM.WindowPropertie
     )
 }
 
-func unread_1cdf40404(_ width: CGFloat, _ height: CGFloat) -> MCUI.NPVM.DeviceMetricsSizeClass? {
+// 0x1cdf40404
+func fn_1cdf40404(_ width: CGFloat, _ height: CGFloat) -> MCUI.NPVM.DeviceMetricsSizeClass {
     let minSide = min(width, height)
     let maxSide = max(width, height)
     let index: Int
@@ -569,26 +570,26 @@ func unread_1cdf40404(_ width: CGFloat, _ height: CGFloat) -> MCUI.NPVM.DeviceMe
 }
 
 // 0x1cdfda3dc
-func unread_1cdfda3dc(_ view: UIView, _ extent: CGFloat) -> (CGRect, CGRect, CGRect) {
+func fn_1cdfda3dc(_ view: UIView, _ extent: CGFloat) -> (CGRect, CGRect, CGRect) {
     let bounds1 = view.bounds
-    let region1 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 2), extent)
-    let insets1 = unread_1d01784b0(view, region1)
-    let rectA = unread_1cdeac8ec(bounds1, insets1)
+    let region1 = UIView.LayoutRegion.barOnEdge(NSDirectionalRectEdge(rawValue: 2), extent: extent)
+    let insets1 = view.edgeInsets(for: region1)
+    let rectA = fn_1cdeac8ec(bounds1, insets1)
 
     let bounds2 = view.bounds
-    let region2 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 4), extent)
-    let insets2 = unread_1d01784b0(view, region2)
-    let rectB = unread_1cdeac8ec(bounds2, insets2)
+    let region2 = UIView.LayoutRegion.barOnEdge(NSDirectionalRectEdge(rawValue: 4), extent: extent)
+    let insets2 = view.edgeInsets(for: region2)
+    let rectB = fn_1cdeac8ec(bounds2, insets2)
 
     let bounds3 = view.bounds
-    let region3 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 8), extent)
-    let insets3 = unread_1d01784b0(view, region3)
-    let rectC = unread_1cdeac8ec(bounds3, insets3)
+    let region3 = UIView.LayoutRegion.barOnEdge(NSDirectionalRectEdge(rawValue: 8), extent: extent)
+    let insets3 = view.edgeInsets(for: region3)
+    let rectC = fn_1cdeac8ec(bounds3, insets3)
     return (rectA, rectB, rectC)
 }
 
 // 0x1cdeacd2c
-func unread_1cdeacd2c(_ size: CGSize) -> CGFloat {
+func fn_1cdeacd2c(_ size: CGSize) -> CGFloat {
     let width = size.width
     let height = size.height
     if height == 0 { return 0 }
@@ -599,31 +600,25 @@ func unread_1cdeacd2c(_ size: CGSize) -> CGFloat {
     return width / height
 }
 
-// 0x1d01784d0
-func unread_1d01784d0(_ edge: NSDirectionalRectEdge, _ extent: CGFloat) -> UIView.LayoutRegion {
-    preconditionFailure("UNREAD 0x1d01784d0")
-}
-
-// 0x1d01784b0
-func unread_1d01784b0(_ view: UIView, _ region: UIView.LayoutRegion) -> UIEdgeInsets {
-    preconditionFailure("UNREAD 0x1d01784b0")
+extension UIView.LayoutRegion {
+    @_silgen_name("_$sSo6UIViewC5UIKitE12LayoutRegionV9barOnEdge_6extentAESo017NSDirectionalRectG0V_12CoreGraphics7CGFloatVtFZ")
+    static func barOnEdge(_ edge: NSDirectionalRectEdge, extent: CGFloat) -> UIView.LayoutRegion
 }
 
 // 0x1cdeac8ec
-func unread_1cdeac8ec(_ bounds: CGRect, _ insets: UIEdgeInsets) -> CGRect {
-    preconditionFailure("UNREAD 0x1cdeac8ec")
+func fn_1cdeac8ec(_ bounds: CGRect, _ insets: UIEdgeInsets) -> CGRect {
+    let horizontal = insets.left + insets.right
+    let vertical = insets.top + insets.bottom
+    return CGRect(
+        x: bounds.origin.x + insets.left,
+        y: bounds.origin.y + insets.top,
+        width: bounds.size.width - horizontal,
+        height: bounds.size.height - vertical
+    )
 }
 
-func unread_UIEnhancedLandscapeEnabled() -> Bool {
+func uiEnhancedLandscapeEnabled() -> Bool {
     mcuiUIEnhancedLandscapeEnabled!()
-}
-
-func unread_1e0160dd8() -> Notification.Name {
-    preconditionFailure("UNREAD 0x1e0160dd8 (notification name, symbol not resolved)")
-}
-
-func unread_1e0160dd0() -> Notification.Name {
-    preconditionFailure("UNREAD 0x1e0160dd0 (notification name, symbol not resolved)")
 }
 
 func unread_1cded4c54(_ viewModel: Any, _ owner: AnyObject) {
@@ -735,13 +730,13 @@ extension MCUI {
                 .store(in: &subscriptions)
             // 0x1cded5124
             NotificationCenter.default
-                .publisher(for: unread_1e0160dd0(), object: nil)
+                .publisher(for: UIWindowSceneDidBeginLiveResizeNotification, object: nil)
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] notification in self?.fn_1ce1b51a8(notification) }
                 .store(in: &subscriptions)
             // 0x1cded5330
             NotificationCenter.default
-                .publisher(for: unread_1e0160dd8(), object: nil)
+                .publisher(for: UIWindowSceneDidEndLiveResizeNotification, object: nil)
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] notification in self?.fn_1ce1b5404(notification) }
                 .store(in: &subscriptions)
@@ -776,7 +771,7 @@ extension MCUI {
             // 0x1cdeec484
             passthroughView.onWindowChanged = { [weak self] window in
                 // 0x1ce1c2d30
-                self?.unread_1ce1b6060(window)
+                self?.fn_1ce1b6060(window)
             }
             // 0x1cdeec560
             view = passthroughView
@@ -834,7 +829,7 @@ extension MCUI {
                 // 0x1cdee7428
                 if lifecycle.transitionPhase == .collapsed {
                     // 0x1cdee7438
-                    unread_1cdee76c8(false)
+                    fn_1cdee76c8(false)
                 }
             }
         }
@@ -843,8 +838,8 @@ extension MCUI {
             fatalError("init(coder:) has not been implemented")
         }
 
-        // 0x1cdeec340: snapshot cleanup called by installation (source method name unresolved).
-        func unread_1cdeec340(_ removeTabBarSnapshot: Bool) {
+        // 0x1cdeec340
+        func fn_1cdeec340(_ removeTabBarSnapshot: Bool) {
             tabBarSnapshot?.removeFromSuperview()                    // 0x1cdeec358..0x1cdeec364
             if removeTabBarSnapshot { tabBarSnapshot = nil }          // 0x1cdeec368..0x1cdeec378
             miniPlayerSnapshotView?.removeFromSuperview()            // 0x1cdeec37c..0x1cdeec388
@@ -887,10 +882,10 @@ extension MCUI {
             windowProperties.fn_1cdeb17a4(geometryView)                         // 0x1ce1b603c..0x1ce1b6040
         }
         // 0x1ce1ba13c
-        func unread_1ce1ba13c(_ show: Bool) {
+        func fn_1ce1ba13c(_ show: Bool) {
             guard let o = backdropView else { return }                                  // 0x1ce1ba160
             if isMiniPlayerInstalled {                                                  // 0x1ce1ba174
-                unread_1cdee76c8(show)                                                  // 0x1ce1ba180
+                fn_1cdee76c8(show)                                                // 0x1ce1ba180
                 if show { o.fn_1ce18b308() } else { o.fn_1ce18b42c() }                  // 0x1ce1ba184..0x1ce1ba2d8
             } else if show {                                                            // 0x1ce1ba198
                 UIView.performWithoutAnimation {                                        // 0x1ce1ba1a4..0x1ce1ba27c
@@ -898,19 +893,19 @@ extension MCUI {
                 }
             }
         }
-        // MARK: j54 0x1ce1b9f0c (presentSheet-style spring animation), READ in full except closure 0x1ce1c2780
-        func unread_1ce1b9f0c() {
-            let presentation = nowPlayingController.viewModel.presentation   // observed via keypath 0x1ce217cd8
-            if presentation.playerStyle == .fullScreen { return }            // 0x1ce1ba014..0x1ce1ba020 (+0x12 == 1)
-            if isMiniPlayerInstalled {                                       // 0x1ce1ba028
+        // 0x1ce1b9f0c
+        func fn_1ce1b9f0c() {
+            let presentation = nowPlayingController.viewModel.presentation   // 0x1ce1b9f34..0x1ce1b9fa8
+            if presentation.playerStyle == .fullScreen { return }            // 0x1ce1ba014..0x1ce1ba020
+            if isMiniPlayerInstalled {                                       // 0x1ce1ba028..0x1ce1ba030
                 let p = _UIPresentationControllerDefaultVisualStyleProvider.sharedInstance().defaultSheetMetrics()
                     .transitionSpringParametersHighSpeed(false)              // 0x1ce1ba03c..0x1ce1ba068
-                let a = Animation.spring(response: p._response * 0.8 /* d @0x1ce1eb5c8 */, dampingFraction: p._dampingRatio, blendDuration: 0)  // 0x1ce1ba09c..0x1ce1ba0ac
-                withAnimation(a) {                                           // 0x1ce1ba0d8 -> 0x1ce1b35e4, closure 0x1ce1c2780 -> 0x1ce1bc668(self, 1)
-                    nowPlayingController.viewModel.presentation.playerStyle = .fullScreen   // 0x1ce1bc668 with flag 1 (flag 0 = .mini)
+                let a = Animation.spring(response: p._response * 0.8, dampingFraction: p._dampingRatio, blendDuration: 0)  // 0x1ce1ba09c..0x1ce1ba0ac
+                withAnimation(a) {                                           // 0x1ce1ba0d8, 0x1ce1c2780
+                    nowPlayingController.viewModel.presentation.playerStyle = .fullScreen   // 0x1ce1bc668
                 }
             } else {
-                presentation.playerStyle = .fullScreen                       // 0x1ce1ba0e0..0x1ce1ba110 (setter 0x1cdf35360, byte 1)
+                presentation.playerStyle = .fullScreen                       // 0x1ce1ba0e0..0x1ce1ba110
             }
         }
 
@@ -955,7 +950,7 @@ extension MCUI {
                         }
                     }
                     if !transitionContext.isInteractive {                        // 0x1ce1bc0bc
-                        host.unread_1ce1ba13c(!reversed)                         // 0x1ce1bc0c4 (eor w19,#1)
+                        host.fn_1ce1ba13c(!reversed)                         // 0x1ce1bc0c4
                     }
                     UIView.performWithoutAnimation {                             // closure 0x1ce1c2658, file line 0x438 col 0x30
                         host.unread_1ce1bc350()                                  // 0x1ce1bc350, see below

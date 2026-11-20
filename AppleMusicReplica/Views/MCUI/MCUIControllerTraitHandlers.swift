@@ -7,7 +7,7 @@ extension MCUI.NowPlayingViewController {
         let lifecycle = nowPlayingController.viewModel.lifecycle         // 0x1ce1b5684
         guard lifecycle.transitionPhase == .expanded else { return }     // 0x1ce1b5754
         if traitCollection.userInterfaceStyle != previousTraitCollection.userInterfaceStyle {  // 0x1ce1b575c
-            unread_1cdeec340(true)                                       // 0x1ce1b5794
+            fn_1cdeec340(true)                                     // 0x1ce1b5794
         }
     }
 
