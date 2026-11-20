@@ -138,10 +138,10 @@ extension MCUI {
                 }
                 .coordinateSpace(name: "MediaCoreUI.NowPlaying.MiniPlayer.TapExcludedGeometries")
                 .onAppear {                                                      // 0x1cdec6ec4
-                    // UNREAD 0x1ce18578c
+                    unread_1ce18578c(tapExcludedGeometries)                       // 0x1ce18578c
                 }
                 .onDisappear {                                                   // 0x1cdec6fb0
-                    // UNREAD 0x1ce18586c
+                    unread_1ce18586c(tapExcludedGeometries)                       // 0x1ce18586c
                 }
                 .simultaneousGesture(                                            // 0x1cdec7198
                     DragGesture(minimumDistance: 50, coordinateSpace: .local)    // 0x1cdec7014
@@ -175,22 +175,32 @@ extension MCUI {
         let geometry: ReferenceWritableKeyPath<TapExcludedGeometries, CGRect?> // descriptor field 0
         @Environment(TapExcludedGeometries.self) var tapExcludedGeometries    // descriptor field 1; Observable environment overload
         var __frame: LazyState<CGRect?>                                      // descriptor field 2
-        // UNREAD 0x1cdec119c
         func body(content: Content) -> some View {
-            unread_0x1cdec119c(content)
+            content
+                .onGeometryChange(for: CGRect.self, of: { proxy in fn_1cdee28dc(proxy) }, action: { value in
+                    unread_1ce186374(value, tapExcludedGeometries, geometry)     // 0x1ce186374
+                })
+                .onChange(of: __frame.wrappedValue, initial: true) { _, _ in
+                    unread_1ce186500()                                           // 0x1ce186500
+                }
+                .onDisappear {
+                    unread_1ce186518()                                           // 0x1ce186518
+                }
         }
     }
 }
 
-// UNREAD 0x1cdec119c
-func unread_0x1cdec119c<V: View>(_ content: V) -> AnyView {
-    fatalError("UNREAD 0x1cdec119c")
+// 0x1cdee28dc
+func fn_1cdee28dc(_ proxy: GeometryProxy) -> CGRect {
+    proxy.frame(in: .named("MediaCoreUI.NowPlaying.MiniPlayer.TapExcludedGeometries"))
 }
+
+func unread_1ce186374(_ value: CGRect, _ tapExcludedGeometries: TapExcludedGeometries, _ geometry: ReferenceWritableKeyPath<TapExcludedGeometries, CGRect?>) { fatalError("UNREAD 0x1ce186374") }
+func unread_1ce186500() { fatalError("UNREAD 0x1ce186500") }
+func unread_1ce186518() { fatalError("UNREAD 0x1ce186518") }
+func unread_1ce18578c(_ tapExcludedGeometries: TapExcludedGeometries) { fatalError("UNREAD 0x1ce18578c") }
+func unread_1ce18586c(_ tapExcludedGeometries: TapExcludedGeometries) { fatalError("UNREAD 0x1ce18586c") }
 #endif
-// 0x1cdec119c builds geometry transform 0x1cdee28dc and action 0x1ce186374.
-// 0x1cdec1284: onChange(of: __frame.wrappedValue, initial: true), action 0x1ce186500.
-// 0x1cdec1310..0x1cdec1324: nil onAppear + onDisappear action 0x1ce186518.
-// UNREAD 0x1cdee28dc transform and closure bodies; initializer still needs verification.
 
 // MARK: - TapExcludedGeometries (descriptor 0x1ce24aad4, class)
 // FRAME 0x1ce24aad4: leadingAccessories: CGRect?, trailingAccessories: CGRect?, _$observationRegistrar: ObservationRegistrar.

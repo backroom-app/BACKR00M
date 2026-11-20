@@ -165,10 +165,15 @@ class NowPlayingViewModel {
     let windowProperties: WindowProperties
     let activeScrubPositionSubject: PassthroughSubject<Double?, Never>
     let pendingTransition: PassthroughSubject<TransitionDestination?, Never>
-    #if MCUI_UNREAD
-    let isLive: Bool
-    let isPlaying: Bool
-    #endif
+    var isLive: Bool = false // 0x1cdec8918
+    var isPlaying: Bool = false { // 0x1cdedcbfc
+        didSet { // 0x1cdedc900
+            guard oldValue != isPlaying else { return }
+            MCUI.nowPlayingLogger.log("ViewModel.isPlaying was changed from \(oldValue) to \(isPlaying)")
+            artwork.`default`.isExpanded = isPlaying
+            transportControls.center = isPlaying ? (isLive ? .stop : .pause) : .play // 0x1ce036ebc
+        }
+    }
     let volumeControl: VolumeControl
 
     init() {
