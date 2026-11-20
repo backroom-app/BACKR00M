@@ -2,7 +2,11 @@ import SwiftUI
 
 #if MCUI_NEEDS_MCUI
 // 0x1cdf79e04
-func unread_1cdf79e04(_ id: MCUI.NowPlayingLookupID) -> some View {
-    fatalError("UNREAD 0x1cdf79e04")
+@ViewBuilder
+func fn_1cdf79e04<A: MCUI.NowPlayingController>(_ id: MCUI.NowPlayingLookupID, controller: A) -> some View {
+    let provider = controller.viewProvider
+    if let index = provider.ids.firstIndex(of: id) {
+        provider.lookup.view(atIndex: index)
+    }
 }
 #endif
