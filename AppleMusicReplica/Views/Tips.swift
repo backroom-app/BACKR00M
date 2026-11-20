@@ -121,26 +121,38 @@ private struct CenteredTipCard: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        TipCard(image: configuration.image, title: configuration.title, message: configuration.message) {
+            configuration.tip.invalidate(reason: .tipClosed)
+            dismiss()
+        }
+        .onDisappear { configuration.tip.invalidate(reason: .tipClosed) }
+    }
+}
+
+struct TipCard: View {
+    let image: Image?
+    let title: Text?
+    let message: Text?
+    let onClose: () -> Void
+
+    var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            if let image = configuration.image {
+            if let image {
                 image
                     .font(.system(size: 28))
-                    .foregroundStyle(ModSettings.accent)   // the user's Accent Color
+                    .foregroundStyle(ModSettings.accent)
                     .frame(width: 34)
             }
             VStack(alignment: .leading, spacing: 3) {
-                configuration.title?
+                title?
                     .font(.headline)
-                configuration.message?
+                message?
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Button {
-                configuration.tip.invalidate(reason: .tipClosed)
-                dismiss()   // close the popover itself (invalidating alone left it up)
-            } label: {
+            Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.secondary)
@@ -150,13 +162,9 @@ private struct CenteredTipCard: View {
             .accessibilityLabel("Close tip")
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 18)   // 14 read tight above the title / below the text (owner)
-        // Natural height only: without this the popover stretched the card tall.
+        .padding(.vertical, 18)
         .fixedSize(horizontal: false, vertical: true)
-        // Liquid Glass instead of the popover's flat dark fill (owner).
         .glassPresentationBackground()
-        // However the tip goes away (✕, tapping outside), it was seen: never again.
-        .onDisappear { configuration.tip.invalidate(reason: .tipClosed) }
     }
 }
 
