@@ -148,7 +148,7 @@ extension MCUI.NowPlayingController {
     // 0x1ce12a8ec: os_log default "NowPlayingController.togglePlayback() called, old value = %{bool}d" (viewModel.isPlaying),
     // then viewModel.isPlaying = !isPlaying (setter 0x1cdedc900), then re-read isPlaying ? play() [witness +0x48] : stop() [witness +0x50].
     func togglePlayback() {
-        MCUI.nowPlayingLogger.log("NowPlayingController.togglePlayback() called, old value = \(viewModel.isPlaying)")
+        MCUI.nowPlayingLogger.log("NowPlayingController.togglePlayback() called, old value = \(self.viewModel.isPlaying)")
         viewModel.isPlaying = !viewModel.isPlaying
         if viewModel.isPlaying { play() } else { stop() }
     }
