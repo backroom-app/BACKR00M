@@ -100,9 +100,9 @@ extension MCUI {
                     .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))    // 0x1cdff3b38
                     .layoutPriority(1.0)                                           // 0x1cdff3c28
                     .accessibilitySortPriority(2.0)                                // 0x1cdff3cb0
-                TrailingView(_controller: RootController<A>())                     // 0x1cdff3cf4
+                TrailingView(controller: RootController<A>())                     // 0x1cdff3cf4
                     .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))    // 0x1cdff3d1c
-                    .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.trailingAccessories))   // 0x1cdff3db0
+                    .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.trailingAccessories, __frame: LazyState(wrappedValue: nil)))   // 0x1cdff3db0
             }
             .padding(.leading, specs.padding.leading)                              // 0x1cdebed10
             .padding(.trailing, specs.padding.trailing)                            // 0x1cdebed4c
@@ -352,13 +352,13 @@ extension MCUI {
                 MiniPlayerMetadataViewTitle(text: viewModel.title,                  // 0x1cdf7710c (viewModel+0x18)
                                             canMarquee: marqueeFlag,                // w25 & 1, 0x1cdf7711c
                                             interaction: NPVM.MetadataInteraction(value: .none),   // strb 2, 0x1cdf77128
-                                            controller: controller)                 // 0x1cdf77134 (0x1cdebdf88)
+                                            controller: RootController<A>())                 // 0x1cdf77134 (0x1cdebdf88)
                 if (routeObserver.route == nil || routeObserver.route!.isDeviceRoute),   // 0x1cdf771a8
                    let subtitle = viewModel.subtitle {                              // viewModel+0x28, tag +0x38 (<= 0xfd = non-nil, 0x1cdf771d8)
                     MiniPlayerMetadataViewSubtitle(subtitle: subtitle,              // 0x1cdf771fc
                                                    canMarquee: marqueeFlag,         // 0x1cdf77210 (flag << 8)
                                                    isInteractive: false,            // strb wzr 0x1cdf773b0
-                                                   controller: controller)          // 0x1cdf77228
+                                                   controller: RootController<A>())          // 0x1cdf77228
                 }
             }
             .mcui.coordinatedMarquees()                                             // 0x1cdee82d4
