@@ -4,7 +4,7 @@ import SwiftUI
 struct ArchiveView: View {
     @ObservedObject private var library = MediaLibrary.shared
     @State private var files: [LibraryScanner.ArchivedAudioFile] = []
-    @State private var tags: [String: ArchivedTags] = [:]
+    @State private var tags: [String: MediaItem] = [:]
     @State private var selection: Set<String> = []
     @State private var editMode: EditMode = .inactive
     @State private var confirmDelete: Set<String>?
@@ -95,15 +95,26 @@ struct ArchiveView: View {
         return SettingsSongRow(
             artwork: info?.artworkURL,
             title: info?.title ?? file.url.deletingPathExtension().lastPathComponent,
-            subtitle: [info?.artist, ByteCountFormatter.string(fromByteCount: file.byteSize, countStyle: .file)]
+            subtitle: [info?.artistName, ByteCountFormatter.string(fromByteCount: file.byteSize, countStyle: .file)]
                 .compactMap { $0 }.joined(separator: " · ")
         )
         .tag(file.id)
         .task(id: file.id) {
             if tags[file.id] == nil {
-                tags[file.id] = await ArchivedTags.load(file.url)
+                tags[file.id] = await archivedTrack(file)
             }
         }
+    }
+
+    private func archivedTrack(_ file: LibraryScanner.ArchivedAudioFile) async -> MediaItem? {
+        let name = file.url.deletingPathExtension().lastPathComponent
+        guard var item = try? await LibraryScanner.track(for: file.url, fallbackTitle: name) else { return nil }
+        if item.artworkURL == nil, let key = ArtworkStore.albumKey(for: item) {
+            item.artworkURL = library.albums.first { album in
+                album.tracks.contains { ArtworkStore.albumKey(for: $0) == key }
+            }?.artworkURL
+        }
+        return item
     }
 
     private func reload() {
@@ -127,31 +138,5 @@ struct ArchiveView: View {
         }
         selection.subtract(ids)
         reload()
-    }
-}
-
-struct ArchivedTags {
-    var title: String?
-    var artist: String?
-    var artworkURL: URL?
-
-    static func load(_ url: URL) async -> ArchivedTags {
-        var result = ArchivedTags()
-        guard let items = try? await AVURLAsset(url: url).load(.commonMetadata) else { return result }
-        for item in items {
-            switch item.commonKey {
-            case .commonKeyTitle?: result.title = try? await item.load(.stringValue)
-            case .commonKeyArtist?: result.artist = try? await item.load(.stringValue)
-            case .commonKeyArtwork?:
-                if let data = try? await item.load(.dataValue) {
-                    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("DeletedSongArt", isDirectory: true)
-                    try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                    let file = folder.appendingPathComponent(String(url.path.hashValue, radix: 36) + ".img")
-                    if (try? data.write(to: file)) != nil { result.artworkURL = file }
-                }
-            default: break
-            }
-        }
-        return result
     }
 }
