@@ -731,13 +731,13 @@ extension MCUI {
                 .store(in: &subscriptions)
             // 0x1cded5124
             NotificationCenter.default
-                .publisher(for: _UIWindowSceneDidBeginLiveResizeNotification, object: nil)   // 0x1e0160dd0
+                .publisher(for: ._UIWindowSceneDidBeginLiveResize, object: nil)   // 0x1e0160dd0
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] notification in self?.fn_1ce1b51a8(notification) }
                 .store(in: &subscriptions)
             // 0x1cded5330
             NotificationCenter.default
-                .publisher(for: _UIWindowSceneDidEndLiveResizeNotification, object: nil)   // 0x1e0160dd8
+                .publisher(for: ._UIWindowSceneDidEndLiveResize, object: nil)   // 0x1e0160dd8
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] notification in self?.fn_1ce1b5404(notification) }
                 .store(in: &subscriptions)
