@@ -1,4 +1,5 @@
 import SwiftUI
+import os
 
 extension MCUI {
     // 0x1ce249388
@@ -14,8 +15,20 @@ extension MCUI {
             var badges: [MCUI.NPVM.TrailingBadge]
             var foregroundColor: Color?
             var font: Font?
-            // UNREAD 0x1ce14e43c
+
+            // 0x1ce14e43c
+            init(badges: [MCUI.NPVM.TrailingBadge], foregroundColor: Color?, font: Font?) {
+                if badges.isEmpty {
+                    BadgeConfiguration.marqueeLogger.error("Initialized BadgeConfiguration.Display with an empty badge list; this configuration is unsupported.") // 0x1ce14e568
+                }
+                self.badges = badges
+                self.foregroundColor = foregroundColor
+                self.font = font
+            }
         }
+
+        // 0x1ce14c440
+        static let marqueeLogger = Logger(subsystem: "com.apple.amp.MediaCoreUI", category: "Marquee")
 
         var placement: Placement
         var display: Display
@@ -34,21 +47,20 @@ extension EnvironmentValues {
     }
 }
 
-#if MCUI_UNREAD
 extension MCUI {
     // 0x1ce249450
     struct __Key_badge: EnvironmentKey {
-        static var defaultValue: BadgeConfiguration? { unread_1ce02138c() }   // UNREAD 0x1ce02138c
+        static let defaultValue: BadgeConfiguration? = nil   // 0x1ce02138c
     }
 
     // 0x1ce2493ac
     struct __Key_marqueeBoundsRestrictedEdges: EnvironmentKey {
-        static var defaultValue: Set<HorizontalEdge> { unread_1cdeef354() }   // UNREAD 0x1cdeef354
+        static let defaultValue: Set<HorizontalEdge> = []   // 0x1cdeef354
     }
 
     // 0x1ce24942c
     struct __Key_marqueeFeathering: EnvironmentKey {
-        static var defaultValue: [HorizontalEdge: CGFloat] { unread_1cdeef364() }   // UNREAD 0x1cdeef364
+        static let defaultValue: [HorizontalEdge: CGFloat] = [:]   // 0x1cdeef364
     }
 }
 
@@ -68,4 +80,3 @@ extension EnvironmentValues {
         set { self[MCUI.__Key_marqueeFeathering.self] = newValue }
     }
 }
-#endif

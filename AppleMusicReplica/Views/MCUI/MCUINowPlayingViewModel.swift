@@ -328,7 +328,7 @@ extension MCUI.NPVM {
         @ObservationIgnored var transitionPhase: LifecycleTransitionPhase = .collapsed
 
         // 0x1ce18f6c8
-        func unread_1ce18f6c8(_ newValue: LifecycleTransitionPhase) {
+        func fn_1ce18f6c8(_ newValue: LifecycleTransitionPhase) {
             access(keyPath: \.transitionPhase)
             let old = transitionPhase                                    // 0x1ce18f6ec
             if old != newValue {                                         // 0x1ce18f758

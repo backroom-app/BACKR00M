@@ -56,7 +56,7 @@ extension MCUI.NowPlayingViewController {
         }
         let lifecycle = nowPlayingController.viewModel.lifecycle        // 0x1ce1b9848
         if lifecycle.transitionPhase == .collapsed {                    // 0x1ce1b9874
-            lifecycle.unread_1ce18f6c8(.collapsed)                      // 0x1ce1b9884
+            lifecycle.fn_1ce18f6c8(.collapsed)                      // 0x1ce1b9884
         } else {
             lifecycle.transitionPhase = .collapsed                      // 0x1ce1b98b4
         }
