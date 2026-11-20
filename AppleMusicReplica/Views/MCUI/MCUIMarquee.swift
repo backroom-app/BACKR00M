@@ -7,7 +7,12 @@ extension MCUI {
         let configuration: MarqueeConfiguration
 
         var body: some View {
-            unread_1ce143ec8(self)   // UNREAD 0x1ce143ec8
+            HStack(alignment: .center, spacing: nil) {
+                unread_1ce143ec8Content(self)   // UNREAD 0x1ce143ec8
+            }
+            .accessibilityElement(children: .combine)
+            .padding(.leading, unread_1ce143ec8Leading(self))   // UNREAD 0x1ce143ec8
+            .padding(.trailing, unread_1ce143ec8Trailing(self))   // UNREAD 0x1ce143ec8
         }
     }
 
@@ -17,7 +22,12 @@ extension MCUI {
 
         var body: some View {
             HStack(alignment: .center, spacing: nil) {
-                unread_1ce143670(self)   // UNREAD 0x1ce143670
+                switch unread_1ce143670Badge(self) {   // UNREAD 0x1ce143670
+                case let badge?:
+                    unread_1ce143670Badged(self, badge)   // UNREAD 0x1ce143670
+                case nil:
+                    unread_1ce143670Unbadged(self)   // UNREAD 0x1ce143670
+                }
             }
         }
     }
@@ -28,7 +38,11 @@ extension MCUI {
         let placeholder: Placeholder
 
         var body: some View {
-            unread_1ce1de0a4(self)   // UNREAD 0x1ce1de0a4
+            ZStack(alignment: .center) {
+                unread_1ce1de0a4Shown(self)   // UNREAD 0x1ce1de0a4
+            }
+            .onAppear { unread_1ce1de0a4Appear(self) }   // UNREAD 0x1ce1de0a4
+            .onDisappear { unread_1ce1de0a4Disappear(self) }   // UNREAD 0x1ce1de0a4
         }
     }
 }
@@ -37,12 +51,23 @@ extension MCUI.Marquee: View where Content: View {
     // 0x1ce141d4c
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            unread_1ce14e750(self)   // UNREAD 0x1ce14e750
+            unread_1ce1420c0Regular(self)   // UNREAD 0x1ce1420c0
+            if unread_1ce1420c0ShowsAppear(self) {   // UNREAD 0x1ce1420c0
+                unread_1ce1420c0Marquee(self)   // UNREAD 0x1ce1420c0
+            }
         }
     }
 }
 
-func unread_1ce14e750<C: View>(_ marquee: MCUI.Marquee<C>) -> some View { fatalError("UNREAD 0x1ce14e750") }
-func unread_1ce143ec8<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View { fatalError("UNREAD 0x1ce143ec8") }
-func unread_1ce143670<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View { fatalError("UNREAD 0x1ce143670") }
-func unread_1ce1de0a4<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View { fatalError("UNREAD 0x1ce1de0a4") }
+func unread_1ce1420c0Regular<C: View>(_ marquee: MCUI.Marquee<C>) -> some View { fatalError("UNREAD 0x1ce1420c0") }
+func unread_1ce1420c0ShowsAppear<C: View>(_ marquee: MCUI.Marquee<C>) -> Bool { fatalError("UNREAD 0x1ce1420c0") }
+func unread_1ce1420c0Marquee<C: View>(_ marquee: MCUI.Marquee<C>) -> some View { fatalError("UNREAD 0x1ce1420c0") }
+func unread_1ce143ec8Content<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View { fatalError("UNREAD 0x1ce143ec8") }
+func unread_1ce143ec8Leading<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGFloat { fatalError("UNREAD 0x1ce143ec8") }
+func unread_1ce143ec8Trailing<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGFloat { fatalError("UNREAD 0x1ce143ec8") }
+func unread_1ce143670Badge<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> MCUI.BadgeConfiguration? { fatalError("UNREAD 0x1ce143670") }
+func unread_1ce143670Badged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>, _ badge: MCUI.BadgeConfiguration) -> some View { fatalError("UNREAD 0x1ce143670") }
+func unread_1ce143670Unbadged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View { fatalError("UNREAD 0x1ce143670") }
+func unread_1ce1de0a4Shown<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View { fatalError("UNREAD 0x1ce1de0a4") }
+func unread_1ce1de0a4Appear<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { fatalError("UNREAD 0x1ce1de0a4") }
+func unread_1ce1de0a4Disappear<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { fatalError("UNREAD 0x1ce1de0a4") }
