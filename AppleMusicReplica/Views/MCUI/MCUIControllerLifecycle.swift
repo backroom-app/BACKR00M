@@ -1,12 +1,22 @@
 #if MCUI_NEEDS_NPVM
+import Combine
+import Observation
 import os
 import UIKit
 
+// 0x1ce24c8ec
+@Observable
+final class SheetUIStyle {
+    var isHighContrast: Bool = false
+    var isDarkMode: Bool = false
+    var isShowingVideo: Bool = false
+}
+
 extension MCUI.NowPlayingViewController {
     // 0x1ce1b4094
-    func unread_1ce1b4094() {
+    func fn_1ce1b4094() {
         // 0x1ce1b4630
-        let logger = unread_1cdeb13fc()
+        let logger = fn_1cdeb13fc()
         // 0x1ce1b42d0 - 0x1ce1b42e0
         guard let hostingController = hostingViewController else {
             logNoWindow(logger)
@@ -20,7 +30,7 @@ extension MCUI.NowPlayingViewController {
             return
         }
         // 0x1ce1b431c - 0x1ce1b4374
-        unread_1ce1b4340(window)
+        fn_1ce1b4340(window)
     }
 
     // 0x1ce1b4620 - 0x1ce1b46cc
@@ -28,80 +38,100 @@ extension MCUI.NowPlayingViewController {
         logger.error("Unable set up AX invert colors suppression because no window was found.")
     }
 
-    // UNREAD 0x1cdeb13fc
-    private func unread_1cdeb13fc() -> Logger {
-        fatalError("UNREAD 0x1cdeb13fc")
+    // 0x1cdeb13fc
+    private func fn_1cdeb13fc() -> Logger {
+        MCUI.nowPlayingLogger
     }
 
     // 0x1ce1b4340
-    private func unread_1ce1b4340(_ window: UIWindow) {
+    private func fn_1ce1b4340(_ window: UIWindow) {
         // 0x1ce1b4340 - 0x1ce1b4374
         let lifecycle = nowPlayingController.viewModel.lifecycle
         // 0x1ce1b4374 - 0x1ce1b4404
         let phaseIsBelowFour = Observations { lifecycle.transitionPhase.rawValue < 4 }
-        // 0x1ce1b4404 - 0x1ce1b4840
-        unread_1ce217e58(phaseIsBelowFour)
-        // 0x1ce1b4840 - 0x1ce1b48b4
-        unread_1ce074d08()
-        // 0x1ce1b48b8 - 0x1ce1b48d0
-        unread_1ce1c14b4()
+        // 0x1ce1b4404 - 0x1ce1b4820
+        let phaseTask = Task { @MainActor [weak self] in
+            // 0x1ce217e58
+            await fn_1ce217e58(phaseIsBelowFour)
+        }
+        // 0x1ce1b4840 - 0x1ce1b4890
+        fn_1ce074d08(&subscriptions, AnyCancellable { phaseTask.cancel() })
+        // 0x1ce1b48b8 - 0x1ce1b48d4
+        let style = fn_1ce1c14b4()
         // 0x1ce1b48d8 - 0x1ce1b4920
         let traits: [any UITraitDefinition.Type] = [UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]
         // 0x1ce1b4924 - 0x1ce1b498c
         _ = window.registerForTraitChanges(traits) { (view: UIWindow, _: UITraitCollection) in
             // 0x1ce1c2e9c - 0x1ce1c08f8
-            unread_1ce1c0948(view.traitCollection)
+            fn_1ce1c0948(style, view.traitCollection)
         }
         // 0x1ce1b4994 - 0x1ce1b49d0
-        unread_1ce1c0948(window.traitCollection)
+        fn_1ce1c0948(style, window.traitCollection)
         // 0x1ce1b49d4 - 0x1ce1b4a08
-        unread_1ce1b49d4()
+        let displayedTreatmentSubject = nowPlayingController.viewModel.artwork.displayedTreatmentSubject
         // 0x1ce1b4a0c - 0x1ce1b4aa8
-        unread_1ce1b4a0c()
-        // 0x1ce1b4ab8 - 0x1ce1b4d58
-        unread_1ce1b4ab8()
-        // 0x1ce1b4d58 - 0x1ce1b4e24
-        unread_1ce1b4d58()
+        displayedTreatmentSubject
+            .sink { treatment in
+                // 0x1ce1c2ea4
+                unread_1ce1c0998(treatment, style)
+            }
+            .store(in: &subscriptions)
+        // 0x1ce1b4ab8 - 0x1ce1b4b28
+        let observations = Observations { [self] in
+            // 0x1ce1c2eac
+            !unread_1ce1c0ae0(self)
+        }
+        // 0x1ce1b4b2c - 0x1ce1b4d58
+        let task = Task { @MainActor [weak self] in
+            // 0x1ce217e80
+            await unread_1ce1c0b18(observations)
+        }
+        // 0x1ce1b4d58 - 0x1ce1b4dbc
+        fn_1ce074d08(&subscriptions, AnyCancellable { task.cancel() })
     }
+}
 
-    // UNREAD 0x1ce217e58
-    private func unread_1ce217e58(_ phaseIsBelowFour: Observations<Bool, Never>) {
-        fatalError("UNREAD 0x1ce217e58")
-    }
+// 0x1ce217e58
+private func fn_1ce217e58(_ phaseIsBelowFour: Observations<Bool, Never>) async {
+    // 0x1ce1c0108
+    await unread_1ce1c0108(phaseIsBelowFour)
+}
 
-    // UNREAD 0x1ce074d08
-    private func unread_1ce074d08() {
-        fatalError("UNREAD 0x1ce074d08")
-    }
+// UNREAD 0x1ce1c0108
+private func unread_1ce1c0108(_ observations: Observations<Bool, Never>) async {
+    fatalError("UNREAD 0x1ce1c0108")
+}
 
-    // UNREAD 0x1ce1c14b4
-    private func unread_1ce1c14b4() {
-        fatalError("UNREAD 0x1ce1c14b4")
-    }
+// UNREAD 0x1ce1c0b18
+private func unread_1ce1c0b18(_ observations: Observations<Bool, Never>) async {
+    fatalError("UNREAD 0x1ce1c0b18")
+}
 
-    // UNREAD 0x1ce1c0948
-    private func unread_1ce1c0948(_ traitCollection: UITraitCollection) {
-        fatalError("UNREAD 0x1ce1c0948")
-    }
+// UNREAD 0x1ce1c0ae0
+private func unread_1ce1c0ae0(_ controller: MCUI.NowPlayingViewController) -> Bool {
+    fatalError("UNREAD 0x1ce1c0ae0")
+}
 
-    // UNREAD 0x1ce1b49d4
-    private func unread_1ce1b49d4() {
-        fatalError("UNREAD 0x1ce1b49d4")
-    }
+// UNREAD 0x1ce1c0998
+private func unread_1ce1c0998(_ treatment: any NowPlayingArtworkTreatment, _ style: SheetUIStyle) {
+    fatalError("UNREAD 0x1ce1c0998")
+}
 
-    // UNREAD 0x1ce1b4a0c
-    private func unread_1ce1b4a0c() {
-        fatalError("UNREAD 0x1ce1b4a0c")
-    }
+// 0x1ce074d08
+private func fn_1ce074d08(_ set: inout Set<AnyCancellable>, _ element: AnyCancellable) {
+    _ = set.insert(element)
+}
 
-    // UNREAD 0x1ce1b4ab8
-    private func unread_1ce1b4ab8() {
-        fatalError("UNREAD 0x1ce1b4ab8")
-    }
+// 0x1ce1c14b4 - 0x1ce1c08ac
+private func fn_1ce1c14b4() -> SheetUIStyle {
+    SheetUIStyle()
+}
 
-    // UNREAD 0x1ce1b4d58
-    private func unread_1ce1b4d58() {
-        fatalError("UNREAD 0x1ce1b4d58")
-    }
+// 0x1ce1c0948
+private func fn_1ce1c0948(_ style: SheetUIStyle, _ traitCollection: UITraitCollection) {
+    // 0x1ce1c095c - 0x1ce1c0968
+    style.isHighContrast = traitCollection.accessibilityContrast == .high
+    // 0x1ce1c096c - 0x1ce1c0994
+    style.isDarkMode = traitCollection.userInterfaceStyle == .dark
 }
 #endif

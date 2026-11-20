@@ -140,27 +140,36 @@ extension MCUI {
                 .font(specs.trailingAccessoryFont)                 // 0x1cdeb9074
                 .imageScale(specs.trailingAccessoryScale)          // 0x1cdeb90c4
                 .labelStyle(IconOnlyLabelStyle())                   // 0x1cdeb913c
-            #if MCUI_UNREAD
-            // UNREAD 0x1cdeb9198
-            return accessory.modifier(ApplyAccessibilitySortPriority(layout: accessoryLayout)) // 0x1cdeb9198..0x1cdeb91e4
-            #else
-            return accessory
-            #endif
+            return accessory.modifier(ApplyAccessibilitySortPriority(layout: accessoryLayout)) // 0x1cdeb9198
         }
 
-        #if MCUI_UNREAD
         // Apple: TrailingView.ApplyAccessibilitySortPriority, descriptor 0x1ce23e604.
         // FRAME (Apple order): layout: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>;
         // _environment: Environment<EnvironmentValues>. Init: memberwise layout closure.
         struct ApplyAccessibilitySortPriority: ViewModifier {
             var layout: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMiniPlayerAccessoryID>
             @Environment(\.self) var environment
-            static func priority(_ entries: [(name: String, flag: Int16)]) -> Double {
-                entries.contains { $0.flag >= 0 && $0.name == "Center" } ? 1.0 : 0.0 // 0x1cdff6670
+
+            func body(content: Content) -> some View {
+                let component = layout(environment) // 0x1cdff6730
+                let items = component.values.flatMap { value -> [NowPlayingMiniPlayerAccessoryID] in // 0x1ce11a738
+                    switch value {
+                    case .single(let id): return [id]
+                    case .group(let ids): return ids
+                    }
+                }
+                var priority: Double = 0
+                for item in items {
+                    // UNREAD 0x1cdff67fc
+                    guard case .standard(let name) = item.value else { continue }
+                    if name == "Center" { // 0x1cdff6800
+                        priority = 1
+                        break // 0x1cdff6890
+                    }
+                }
+                return content.accessibilitySortPriority(priority) // 0x1cdff6904
             }
-            // UNREAD 0x1cdff6930 body(content:).
         }
-        #endif
     }
 
     // Apple: fileprivate CenterAccessories (descriptor 0x1ce23e56c, anonymous parent 0x1ce23e54c).
@@ -285,18 +294,25 @@ func thunk_0x1ce14e768(x0: UInt, x1: UInt) -> (x0: UInt, x1: UInt, x2: UInt) {
     return (x0, x1, x2)
 }
 
-// === 0x1ce14e780 (adrp+pacda, then tail jump to 0x1cdeb0b24)
-// UNREAD 0x1cdeb0b24 : tail-jump target; not followed (only one target was requested)
-func thunk_0x1ce14e780() -> UInt {
-    // 0x1ce14e780 adrp x16, #0x1ce249000 ; add x16, x16, #0x2ac -> x16 = 0x1ce2492ac
-    var x16: UInt = 0x1ce2492ac
-    // 0x1ce14e788 mov x17, #0xae86
-    let x17: UInt = 0xae86
-    // 0x1ce14e78c pacda x16, x17   (DA key, discriminator 0xae86)
-    // 0x1ce14e790 mov x4, x16      (x4 = signed pointer to 0x1ce2492ac)
-    let x4 = x16
-    // 0x1ce14e794 b 0x1cdeb0b24    (tail jump; target UNREAD)
-    return x4
+@_silgen_name("swift_getGenericMetadata")
+func swift_getGenericMetadata(_ request: Int, _ arguments: UnsafeRawPointer, _ description: UnsafeRawPointer) -> (UnsafeRawPointer, Int)
+
+// 0x1cdeb0b24
+func fn_1cdeb0b24(_ request: Int, _ argument0: UnsafeRawPointer?, _ argument1: UnsafeRawPointer?, _ argument2: UnsafeRawPointer?, _ description: UnsafeRawPointer) -> (UnsafeRawPointer, Int) {
+    var arguments = (argument0, argument1, argument2) // 0x1cdeb0b34
+    return withUnsafePointer(to: &arguments) { // 0x1cdeb0b3c
+        swift_getGenericMetadata(request, UnsafeRawPointer($0), description) // 0x1cdeb0b44
+    }
+}
+
+// 0x1ce14e780
+func fn_1ce14e780(_ request: Int, _ argument0: UnsafeRawPointer?, _ argument1: UnsafeRawPointer?, _ argument2: UnsafeRawPointer?) -> (UnsafeRawPointer, Int) {
+    return fn_1cdeb0b24(request, argument0, argument1, argument2, UnsafeRawPointer(bitPattern: 0x1ce2492ac)!) // 0x1ce14e794
+}
+
+// 0x1ce14e738
+func fn_1ce14e738(_ request: Int, _ argument0: UnsafeRawPointer?, _ argument1: UnsafeRawPointer?, _ argument2: UnsafeRawPointer?) -> (UnsafeRawPointer, Int) {
+    return fn_1cdeb0b24(request, argument0, argument1, argument2, UnsafeRawPointer(bitPattern: 0x1ce248c80)!) // 0x1ce14e74c
 }
 
 // === 0x1ce1ddd48 (adrp+pacda, then tail jump to _swift_getGenericMetadata at 0x1d013fd70)

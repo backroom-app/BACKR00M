@@ -107,6 +107,26 @@ extension MCUI {
     class DelegateAdapter<Controller: NowPlayingController>: NowPlayingViewControllerDelegate {
         let configuration: NowPlayingInstallationConfiguration   // +0x10 (let vs var not read)
         init(configuration: NowPlayingInstallationConfiguration) { self.configuration = configuration }
+
+        // 0x1ce0b91a0
+        func willTransition(from: MCUI.NPVM.PlayerStyle, to: MCUI.NPVM.PlayerStyle, animated: Bool) {
+            MCUI.nowPlayingLogger.log(level: .default, "NowPlayingInstallation: handling willTransition(from: \(String(describing: from), privacy: .public) to: \(String(describing: to), privacy: .public) animated: \(animated, privacy: .public)")   // 0x1ce0b9384
+            if to == .fullScreen {                                                                  // 0x1ce0b93f4
+                configuration.lifecycle.willShowFullWindowPlayer?(animated)                          // 0x1ce0b943c
+            } else if from == .fullScreen {                                                         // 0x1ce0b9400
+                configuration.lifecycle.willHideFullWindowPlayer?(animated)                          // 0x1ce0b9408
+            }
+        }
+
+        // 0x1ce0b9498
+        func didTransition(from: MCUI.NPVM.PlayerStyle, to: MCUI.NPVM.PlayerStyle, animated: Bool) {
+            MCUI.nowPlayingLogger.log(level: .default, "NowPlayingInstallation: handling didTransition(from: \(String(describing: from), privacy: .public) to: \(String(describing: to), privacy: .public) animated: \(animated, privacy: .public)")   // 0x1ce0b967c
+            if to == .fullScreen {                                                                  // 0x1ce0b96ec
+                configuration.lifecycle.didShowFullWindowPlayer?(animated)                           // 0x1ce0b9734
+            } else if from == .fullScreen {                                                         // 0x1ce0b96f8
+                configuration.lifecycle.didHideFullWindowPlayer?(animated)                           // 0x1ce0b9700
+            }
+        }
     }
 #endif
 }

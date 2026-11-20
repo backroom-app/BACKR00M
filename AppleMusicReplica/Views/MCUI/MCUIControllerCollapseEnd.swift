@@ -2,16 +2,6 @@
 import UIKit
 import SwiftUI
 
-extension NowPlayingViewControllerDelegate {
-    func unread_1ce1bc478(_ a: inout Bool, _ b: inout Bool, _ c: Bool) {
-        preconditionFailure("UNREAD 0x1ce1bc478")
-    }
-
-    func unread_1ce1b983c(_ a: inout Bool, _ b: inout Bool, _ c: Bool) {
-        preconditionFailure("UNREAD 0x1ce1b983c")
-    }
-}
-
 extension MCUI.NowPlayingViewController {
     // 0x1ce1bc350
     func unread_1ce1bc350() {
@@ -23,9 +13,7 @@ extension MCUI.NowPlayingViewController {
     func unread_1ce1bc3c4(reversed: Bool, ctx: UIViewControllerContextTransitioning) {
         if reversed {                                                 // 0x1ce1bc41c
             if let d = delegate {                                     // 0x1ce1bc42c..0x1ce1bc438
-                var a = true                                          // 0x1ce1bc450
-                var b = false                                         // 0x1ce1bc454
-                d.unread_1ce1bc478(&a, &b, true)                      // 0x1ce1bc458..0x1ce1bc478
+                d.willTransition(from: .fullScreen, to: .mini, animated: true)   // 0x1ce1bc450..0x1ce1bc478
             }
             let lifecycle = nowPlayingController.viewModel.lifecycle  // 0x1ce1bc48c..0x1ce1bc4ac
             lifecycle.transitionPhase = .collapsing                   // 0x1ce1bc4b8..0x1ce1bc588
@@ -50,9 +38,7 @@ extension MCUI.NowPlayingViewController {
         let presentation = nowPlayingController.viewModel.presentation  // 0x1ce1b9790
         presentation.playerStyle = .mini                                // 0x1ce1b97d8
         if let d = delegate {                                           // 0x1ce1b97e8
-            var a = true                                                // 0x1ce1b9814
-            var b = false                                               // 0x1ce1b9818
-            d.unread_1ce1b983c(&a, &b, animated)                        // 0x1ce1b981c
+            d.didTransition(from: .fullScreen, to: .mini, animated: animated)   // 0x1ce1b9814..0x1ce1b983c
         }
         let lifecycle = nowPlayingController.viewModel.lifecycle        // 0x1ce1b9848
         if lifecycle.transitionPhase == .collapsed {                    // 0x1ce1b9874

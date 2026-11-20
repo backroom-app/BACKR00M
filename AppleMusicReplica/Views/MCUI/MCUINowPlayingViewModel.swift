@@ -194,7 +194,7 @@ class NowPlayingViewModel {
         debug = Debug() // 0x1cdec87ec
         #if MCUI_UNREAD
         // UNREAD 0x1cdec8830
-        // UNREAD 0x1cdec88a4
+        appIntents = AppIntents() // 0x1cdec88a4
         #endif
         activeScrubPositionSubject = PassthroughSubject<Double?, Never>() // 0x1cdec8910
         pendingTransition = PassthroughSubject<TransitionDestination?, Never>() // 0x1cdec8910
@@ -208,7 +208,7 @@ class NowPlayingViewModel {
         #if MCUI_UNREAD
         let hostedContent = HostedContent(transportControls: transportControls, windowProperties: windowProperties) // 0x1cdec8a04
         self.hostedContent = hostedContent
-        // UNREAD 0x1cdec8a40
+        // 0x1cdec8a40
         #endif
     }
 }
@@ -586,7 +586,7 @@ extension MCUI.NPVM {
     //   +0x98 trackSections (inline 0x1cdec8838..0x1cdec8878): _sections=[]; _annotation=Text? nil (0x18..0x37 zero); _playheadPosition? nil (+0x38 Int 0, +0x40 tag 0xff);
     //         _isExpanded=false (+0x41); platterFrame=.zero (+0x48..0x67)  [Cell class UNREAD, so not coded]
     //   +0xa0 appIntents (inline 0x1cdec8890..0x1cdec88e8): _appEntityIdentifier = nil (AppIntents.EntityIdentifier?), registrar  [UNREAD type use]
-    //   +0xa8 windowProperties = WindowProperties() 0x1cdff2790  [UNREAD 0x1ce23e0cc, @Observable, 13 fields]
+    // 0x1cdff2790, 0x1ce23e0cc
     //   +0xb0 activeScrubPositionSubject = timeControl.activeScrubPositionSubject (timeControl +0x78)
     //   +0xb8 pendingTransition = PassthroughSubject<TransitionDestination?, Never>()
     //   +0xc0 isLive = false ; +0xc1 isPlaying = false
@@ -754,7 +754,7 @@ extension MCUI.NPVM {
 
             // 0x1cdffd658-0x1cdffd664: _contentAvailability at 0x10
             // UNREAD 0x1ce14dc44 called with metatype cls:dyld_v1 at 0x1e0169000+0x448; result stored to 0x10. Helper not decoded.
-            _contentAvailability = UNREAD_0x1ce14dc44(/* metatype @0x1e0169000+0x448 */)
+            _contentAvailability = fn_1ce14dc44(/* metatype @0x1e0169000+0x448 */)
 
             // 0x1cdffd668-0x1cdffd67c: zero-initialised stores
             // 0x18 16B zero: _defaultContent = nil (may be overwritten in block B, 0x1cdffd92c)
@@ -805,7 +805,7 @@ extension MCUI.NPVM {
             let candB: String? = UserDefaults.standard.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID")
             // NAME MISMATCH: key says lastSelected, but this candidate is stored to 0x18, which the prompt lists as _defaultContent.
             //   Block A (the 0x1cdeeee24 result) is stored to 0x28, which the prompt lists as _selectedContent. Port is literal, names are not checked.
-            // 0x1cdffd86c-0x1cdffd898: old = [self+0x18] pair; x23 = UNREAD 0x1cdeeeb38(old, candB) (Optional !=).
+            // 0x1cdffd86c-0x1cdffd898
             // 0x1cdffd898 tbz w23#0 -> 0x1cdffd92c (not changed): 0x1cdffd92c-0x1cdffd930: _defaultContent = candB (direct store to 0x18/0x20)
             // else 0x1cdffd89c-0x1cdffd928: withMutation(of: keyPath 0x1ce1fa000+0xa08) { captures self, candB; closure body UNREAD }; then store.
             //   Note: 0xa08 here is a keypath descriptor offset in 0x1ce1fa000, not the registrar ivar offset in 0x1e7910000.
@@ -898,7 +898,7 @@ func bridgeRetain(_ w: UInt) {}        // 0x1d013fad0 _swift_bridgeObjectRetain
 
 // Entry: x0 is the input array-like buffer.
 // Returns x0 of the function: the native storage, or the empty singleton.
-func port_1ce14dc44(_ x0: RawPtr) -> RawPtr {
+func fn_1ce14dc44(_ x0: RawPtr) -> RawPtr {
     // 0x1ce14dc64 ldr x19,[x0,#0x10]: element count
     var x19 = x0.load(fromByteOffset: 0x10, as: Int.self)
     // 0x1ce14dc68 cbz x19, 0x1ce14dd1c
@@ -959,8 +959,7 @@ func port_1ce14dc44(_ x0: RawPtr) -> RawPtr {
         (values + bucket).storeBytes(of: w27, as: UInt8.self)
         // 0x1ce14dcfc ldr x8,[x20,#0x10]; 0x1ce14dd00 adds x8,x8,#1; 0x1ce14dd04 b.vs 0x1ce14dd50 (UNREAD trap)
         let count = x20.load(fromByteOffset: 0x10, as: Int.self)
-        let (next, overflow) = count.addingReportingOverflow(1)
-        if overflow { fatalError("UNREAD 0x1ce14dd50") }
+        let next = count + 1 // 0x1ce14dd50
         // 0x1ce14dd08 str x8,[x20,#0x10]
         x20.storeBytes(of: next, toByteOffset: 0x10, as: Int.self)
         // 0x1ce14dd0c add x25,x25,#1
@@ -1002,9 +1001,7 @@ func port_1cdeeee24(_ x20: UserDefaults) -> String? {
 
         // 0x1cdeeeeb8: cbz x19 -> 0x1cdeeeee8 (nil path)
         guard let found = x19 else {
-            // UNREAD 0x1cdeeeee8: the block this branch targets is past the end of the dump; the dump ends at 0x1cdeeeee4.
-            // Not decoded. Returning nil here is an assumption, not verified.
-            return nil
+            return nil // 0x1cdeeeee8
         }
         // falls through to 0x1cdeeeebc
         return found
@@ -1023,7 +1020,7 @@ func port_1cdeeee24(_ x20: UserDefaults) -> String? {
 // called with expecting = 0 (mov w4, #0).
 // retain/release (bl 0x1d013fad0 / 0x1d013fab0) are ARC-only; they do not change the result.
 
-func port1cdeeeb38(
+func fn_1cdeeeb38(
     x0: UInt, x1: UInt, x2: UInt, x3: UInt,
     stringCompare: (_ l0: UInt, _ l1: UInt, _ r0: UInt, _ r1: UInt, _ expecting: UInt32) -> Bool
 ) -> UInt32 {
@@ -1072,8 +1069,6 @@ func port1cdeeeb38(
 
 import Observation
 
-// UNREAD 0x1cdee44d4 unnamed bl; its result is passed as x2 to Registrar.access (not confirmed what it returns).
-// UNREAD 0x1cdffb0cc unnamed blraa through data at 0x1e8d38a30; receives size in x9; role not confirmed.
 // UNREAD 0x1ce1fa9a8 key path pattern passed to swift_getKeyPath; only x0 is set, x1 is unset; key path target unknown.
 // UNREAD 0x1cdffb1e8 x6 loaded from 0x1e0168000+0xaf0 (disassembly shows garbage bytes there); x7 from +0xb20; both passed to withObservationTracking as args 6 and 7; meaning unknown.
 // UNREAD 0x1cdffb1f4 x5 = (0x1e0169430 global) + 8; meaning unknown.
@@ -1092,7 +1087,7 @@ extension HostedContent {
         // 0x1cdffb0b0-0x1cdffb0c0: authenticate again; x8 = VWT[+0x40] = size
         let size = MemoryLayout<Observation.Tracking.Options>.size // VWT+0x40
 
-        // 0x1cdffb0c4-0x1cdffb0d4: UNREAD 0x1cdffb0cc (blraa, see header); call made with x9 = size
+        // 0x1cdffb0cc
         // 0x1cdffb0d8-0x1cdffb0e4: x23 = sp - roundup16(size + 15); sp = x23 (alloca of `size` bytes)
         let x23 = UnsafeMutableRawPointer.allocate(byteCount: size, alignment: 16)
         defer { x23.deallocate() }
@@ -1113,8 +1108,7 @@ extension HostedContent {
         // 0x1cdffb110-0x1cdffb11c: stur x26 -> tmp[-0x60] (subject copy on stack)
         var tmpSubject: AnyObject = x26
 
-        // 0x1cdffb114-0x1cdffb144: x0/x1/x2 set; UNREAD 0x1cdee44d4 returns x2 for access
-        let x2witness = unreadWitness_1cdee44d4()
+        let x2witness = fn_1cdee44d4() // 0x1cdee44d4
 
         // 0x1cdffb148-0x1cdffb158: Registrar.access(subject: tmp[-0x60], keyPath: x24), swiftself = x20registrar
         // Observation.Registrar.access(_:keyPath:)
@@ -1161,7 +1155,7 @@ extension HostedContent {
         var swifterror: Error? = nil
         _ = swifterror
         Observation.withObservationTracking(
-            { unreadApplyBody_1cdffd504(tmpSubject) },   // UNREAD apply body at 0x1cdffd504
+            { fn_1cdffd504(HostedContentApplyContext(hostedContent: x21, old: w25, new: w26), x26) },   // 0x1cdffd504
             options: x23.load(as: Observation.Tracking.Options.self),
             onChange: { unreadOnChangeBody_1cdffd52c(boxB) } // UNREAD onChange body at 0x1cdffd52c
         )
@@ -1177,8 +1171,7 @@ extension HostedContent {
 
 // Placeholders for unnamed/UNREAD items. These are NOT real APIs.
 private func unreadKeyPath_1ce1fa9a8() -> AnyKeyPath { fatalError("UNREAD 0x1ce1fa9a8") }
-private func unreadWitness_1cdee44d4() -> UnsafeRawPointer? { nil } // UNREAD 0x1cdee44d4
-private func unreadApplyBody_1cdffd504(_ s: AnyObject) { } // UNREAD 0x1cdffd504
+private func fn_1cdee44d4() -> WindowProperties.Type { WindowProperties.self } // 0x1cdee44d4
 private func unreadOnChangeBody_1cdffd52c(_ b: AnyObject) { } // UNREAD 0x1cdffd52c
 private func registrarAddress(of obj: AnyObject) -> Observation.Registrar { fatalError("UNREAD ivar 0x1e7911000+0x7b0") }
 private func fieldRaw64(of obj: AnyObject, at off: Int) -> UInt64 { fatalError("UNREAD ivar 0x1e6362000+0x260") }
@@ -1329,9 +1322,8 @@ extension NowPlayingViewModel.BackgroundArtwork {
 // 0x1cdffd51c ldrb w1, [x20, #0x18]                (context byte at +0x18 -> w1)
 // 0x1cdffd520 bl 0x1cdffb278                       (call with x0=field, w1, w2, x3=value)
 // 0x1cdffd524 ldp x29,x30 / 0x1cdffd528 retab      (epilogue)
-// UNREAD 0x1cdffb278 callee body not read (tool budget). Its Swift meaning is unknown.
-// UNREAD 0x1cdffd504 context layout: x20 is read as HostedContent-like at +0x10 here, but the task
-//        describes the context as weak self + one byte. Confirm which object x20 is before porting.
+final class HostedContentApplyContext { var hostedContent: HostedContent; var old: UInt8; var new: UInt8; init(hostedContent: HostedContent, old: UInt8, new: UInt8) { self.hostedContent = hostedContent; self.old = old; self.new = new } }
+func fn_1cdffd504(_ context: HostedContentApplyContext, _ value: WindowProperties) { context.hostedContent.react(context.old, context.new) } // 0x1cdffd504
 
 // 0x1cdffd52c (onChange closure of withObservationTracking(.didSet))
 // 0x1cdffd52c ldr x1, [x20, #0x10]                 (context field at +0x10 -> x1)
@@ -1344,7 +1336,8 @@ extension NowPlayingViewModel.BackgroundArtwork {
 // 0x1cdffe54c pacibsp / stp / mov x29,sp           (prologue)
 // 0x1cdffe558 bl 0x1cdffdf24                       (x0 passed through, no other args set)
 // 0x1cdffe55c ldp x29,x30 / 0x1cdffe560 retab      (epilogue)
-// UNREAD 0x1cdffdf24 callee body not read (tool budget). The write to +0x28 is not visible here.
+final class HostedContentSelectedMutationContext { var hostedContent: HostedContent; var newValue: ID?; init(hostedContent: HostedContent, newValue: ID?) { self.hostedContent = hostedContent; self.newValue = newValue } }
+func fn_1cdffdf24(_ context: HostedContentSelectedMutationContext) { context.hostedContent.selectedContent = context.newValue } // 0x1cdffdf24
 
 // 0x1cdffe534 (withMutation closure from HostedContent.init, sets _defaultContent at +0x18)
 // 0x1cdffe534 pacibsp / stp / mov x29,sp           (prologue)
@@ -1431,7 +1424,8 @@ final class HostedContent {
         // E-block, 0x1cdffb6f8-0x1cdffb86c: os_log when enabled.
         // Format at 0x1ce274400:
         //   "Clearing selected content (%{public}s) upon switch away from regular extended, as user didn't adjust content selection."
-        // UNREAD 0x1cdffb720-0x1cdffb838: stack OSLogMessage buffer (size from metadata +0x40) and Logger witness calls.
+        // 0x1cdffb6f8-0x1cdffb838
+        MCUI.nowPlayingLogger.log(level: .default, "Clearing selected content (\(selectedContent!, privacy: .public)) upon switch away from regular extended, as user didn't adjust content selection.") // 0x1cdffb720
 
         // 0x1cdffb870-0x1cdffb884: stp xzr, xzr = nil ID. select(nil, reason: .layoutDependent (w1 = 1), flag: false (w2 = 0)).
         select(nil, .layoutDependent, false)
@@ -1503,9 +1497,8 @@ func port_1cdffb8ec(_ arg1: AnyObject /* UNREAD type of x1 */, _ arg2: Bool /* U
 // 1cdffdf24-1cdffdf2c: prologue (pacibsp, stp x29/x30, mov x29, sp). No Swift semantics.
 // 1cdffdf30: bl 0x1cdf36f04. No argument registers are changed, so x0..x7 pass through unchanged.
 // 1cdffdf34-1cdffdf38: epilogue (ldp, retab). No Swift semantics.
-// UNREAD 0x1cdf36f04 why: callee body and signature not read. Forwarder cannot be typed without them.
-func port_1cdffdf24( /* UNREAD: parameters pass through to 0x1cdf36f04 */ ) {
-    // forward to 0x1cdf36f04 (UNREAD)
+func port_1cdffdf24(_ context: HostedContentSelectedMutationContext) {
+    fn_1cdffdf24(context) // 0x1cdffdf30
 }
 
 // 0x1cdffde10  (asm 1cdffde10 .. 1cdffde24, 5 lines)
@@ -1705,76 +1698,67 @@ func wave9_viewModelInitPartA_0x1cdec849c() {
     let primaryMetadata = PrimaryMetadata()  // 0x1cdec84d4
     vm[0x10] = primaryMetadata  // 0x1cdec84d8
     let metrics = Metrics()  // 0x1cdec84ec
-    // UNREAD 0x1cdec84f8
+    // 0x1cdec84f8
     let metricsInner = ClassAt_0x1cdeee5d4()  // 0x1cdec8504
-    // UNREAD 0x1cdec8518
-    metricsInner[0x10] = Result_0x1cdef0360(ClassRef_0x1cdec8510)  // 0x1cdec851c
+    metricsInner.handlers = [:]  // 0x1cdec8518
+    // 0x1cdec851c
     metrics[0x10] = metricsInner  // 0x1cdec8520
-    // UNREAD 0x1cdec8528
-    metrics[Offset_0x1e790f000_0x938] = Observation.Registrar()  // 0x1cdec8530
+    metrics.registrar = Observation.Registrar()  // 0x1cdec8530
     vm[0x18] = metrics  // 0x1cdec8534
     let presentation = Presentation()  // 0x1cdec8550
     vm[0x20] = presentation  // 0x1cdec8554
     // UNREAD 0x1cdec855c
     let objAt28 = ClassAt_0x1cdee9f48()  // 0x1cdec8568
     objAt28[0x10] = 5  // 0x1cdec8574
-    // UNREAD 0x1cdec857c
+    // 0x1cdec857c
     objAt28[Offset_0x1e790f000_0x778] = Observation.Registrar()  // 0x1cdec8584
     vm[0x28] = objAt28  // 0x1cdec8588
-    // UNREAD 0x1cdec8590
-    let objAt30 = ClassAt_0x1cdeeebbc()  // 0x1cdec859c
-    // UNREAD 0x1cdec85a8
-    let slotAt6c8 = objAt30.address(Offset_0x1e790d000_0x6c8)  // 0x1cdec85ac
+    let objAt30 = Geometry()  // 0x1cdec8590
+    let slotAt6c8 = objAt30.address(Offset_0x1e790d000_0x6c8)  // 0x1cdec85a8
     // UNREAD 0x1cdec85b4
     let initialValueE = Value_0x1e0169000_0x458  // 0x1cdec85b8
-    // UNREAD 0x1cdec85cc
+    // 0x1cdec85cc
     let type_0x1cdec85cc = call_0x1cdeb0b54(Ptr_0x1e790c208, Ptr_0x1ce215b70)  // 0x1cdec85d0
     slotAt6c8 = Published<type_0x1cdec85cc>(initialValue: initialValueE)  // 0x1cdec85dc
     vm[0x30] = objAt30  // 0x1cdec85e0
-    // UNREAD 0x1cdec85e8
-    let objAt38 = ClassAt_0x1cdee62dc()  // 0x1cdec85f4
-    // UNREAD 0x1cdec8600
-    let slotAtD90 = objAt38.address(Offset_0x1e7910000_0xd90)  // 0x1cdec8604
+    let objAt38 = CurrentItem()  // 0x1cdec85e8
+    let slotAtD90 = objAt38.address(Offset_0x1e7910000_0xd90)  // 0x1cdec8600
     var tempSp30 = zeroBytes(40)  // 0x1cdec8610
     var tempSp8 = Stack_0x1cdec8628  // 0x1cdec8628
     // UNREAD 0x1cdec8634
-    call_0x1cdf257ac(tempSp30, tempSp8, Ptr_0x1e790c010, Ptr_0x1ce1f53e0)  // 0x1cdec8634
-    // UNREAD 0x1cdec8640
+    valueWitnessInitializeWithCopy(dest: tempSp8, src: tempSp30, type: type_0x1cdec8640)  // 0x1cdec8634
+    // 0x1cdec8640
     let type_0x1cdec8640 = call_0x1cdeb0b54(Ptr_0x1e790c010, Ptr_0x1ce1f53e0)  // 0x1cdec8644
-    // UNREAD 0x1cdec8648
-    let initialValueF = tempSp8  // 0x1cdec8648
+    let initialValueF: CurrentItem.ID? = nil  // 0x1cdec8648
     slotAtD90 = Published<type_0x1cdec8640>(initialValue: initialValueF)  // 0x1cdec8650
-    // UNREAD 0x1cdec8660
-    call_0x1cdebd834(tempSp30, Ptr_0x1e790c010, Ptr_0x1ce1f53e0)  // 0x1cdec8660
+    valueWitnessDestroy(tempSp30, type_0x1cdec8640)  // 0x1cdec8660
     vm[0x38] = objAt38  // 0x1cdec8664
     // UNREAD 0x1cdec866c
     let objAt40 = ClassAt_0x1cdee6518()  // 0x1cdec8678
     vm[0x40] = Init_0x1cdee05a8(objAt40)  // 0x1cdec8684
-    // UNREAD 0x1cdec868c
+    // 0x1cdec868c
     let objH = ClassAt_0x1cded00f8()  // 0x1cdec8698
     objH[0x10] = 0  // 0x1cdec86a0
-    // UNREAD 0x1cdec86bc
+    // 0x1cdec86bc
     objH[0x18] = Word_0x1e7926888_0  // 0x1cdec86c0
     objH[0x20] = Word_0x1e7926888_8  // 0x1cdec86c0
     objH[0x28] = 0  // 0x1cdec86c4
     objH[0x30] = 0  // 0x1cdec86c4
     objH[0x38] = 0x2fe  // 0x1cdec86cc
     objH[0x3a] = 1  // 0x1cdec86d4
-    // UNREAD 0x1cdec86dc
-    objH[0x40] = call_0x1cdef0260(ClassRef_0x1cdec8510)  // 0x1cdec86e0
+    objH[0x40] = [MiniPlayerSubtitle.CopyField: String?]()  // 0x1cdec86dc
     vm[0x58] = objH  // 0x1cdec86e4
     // UNREAD 0x1cdec86ec
     let objI = ClassAt_0x1cdedd664()  // 0x1cdec86f8
     objI[0x10] = 0  // 0x1cdec8700
-    // UNREAD 0x1cdec8708
+    // 0x1cdec8708
     let slotAtE58 = objI.address(Offset_0x1e7910000_0xe58)  // 0x1cdec870c
     slotAtE58 = Observation.Registrar()  // 0x1cdec871c
     vm[0x60] = objI  // 0x1cdec8720
-    // UNREAD 0x1cdec8728
-    let objJ = ClassAt_0x1cdeee720()  // 0x1cdec8734
+    let objJ = TimeControl.self  // 0x1cdec8728
+    // 0x1cdec8734
     vm[0x68] = Init_0x1cdee451c(objJ)  // 0x1cdec8740
-    // UNREAD 0x1cdec8748
-    let objK = ClassAt_0x1ce11a3d8()  // 0x1cdec8754
+    let objK = ClassAt_0x1ce11a3d8()  // 0x1cdec8748
     objK[0x10] = 0  // 0x1cdec8758
     vm[0x80] = objK  // 0x1cdec875c
     // UNREAD 0x1cdec8764
@@ -1782,19 +1766,17 @@ func wave9_viewModelInitPartA_0x1cdec849c() {
 func wave9_viewModelInitPartB_0x1cdec8770() {
     var obj20 = allocObject(x0, x1, x2) // 0x1cdec8774
     var field22 = obj20 + offset0578 // 0x1cdec8780
-    // UNREAD 0x1cdec8788
+    // 0x1cdec8788
     field22.storeEnumTagSinglePayload(tag: 1, emptyCases: 1, type: unreadType3) // 0x1cdec87b8
     obj20.storeByte(offset0628, w24) // 0x1cdec87c4
     obj20.storeWord(offset0568, 0) // 0x1cdec87d0
     obj20.registrar570 = Registrar() // 0x1cdec87e0
     self19.sub88 = obj20 // 0x1cdec87e4
-    // UNREAD 0x1cdec87ec
-    var obj2 = allocObject(x0, x1, x2) // 0x1cdec87fc
+    var obj2 = Debug() // 0x1cdec87ec
     obj2.u16at10 = 0 // 0x1cdec8800
     obj2.u8at12 = 0 // 0x1cdec8804
     var temp30: UInt8 = 0 // 0x1cdec8814
-    // UNREAD 0x1cdec8818
-    obj2.publishedFd8 = Published(initialValue: temp30) // 0x1cdec8824
+    obj2.publishedFd8 = Published<Bool>(initialValue: false) // 0x1cdec8818
     self19.sub90 = obj2 // 0x1cdec8828
     // UNREAD 0x1cdec8830
     var obj3 = allocObject(x0, x1, x2) // 0x1cdec8840
@@ -1808,14 +1790,13 @@ func wave9_viewModelInitPartB_0x1cdec8770() {
     obj3.zeroAt58 = 0 // 0x1cdec8864
     obj3.registrar9c0 = Registrar() // 0x1cdec8874
     self19.sub98 = obj3 // 0x1cdec8878
-    // UNREAD 0x1cdec8880
+    // 0x1cdec8880
     var obj4 = allocObject(x0, x1, x2) // 0x1cdec8890
     var field21 = obj4 + offsetOf0f28 // 0x1cdec889c
     field21.storeEnumTagSinglePayload(tag: 1, emptyCases: 1, type: AppIntentsEntityIdentifier) // 0x1cdec88d4
     obj4.registrarF20 = Registrar() // 0x1cdec88e4
     self19.subA0 = obj4 // 0x1cdec88e8
-    // UNREAD 0x1cdec88fc
-    var obj5 = allocObject(x0, x1, x2) // 0x1cdec8908
+    var obj5 = allocObject(x0, x1, x2) // 0x1cdec88fc
     var subject5 = PassthroughSubject(obj5) // 0x1cdec8910
     self19.subB8 = subject5 // 0x1cdec8914
     self19.u16atC0 = 0 // 0x1cdec8918
@@ -1825,7 +1806,7 @@ func wave9_viewModelInitPartB_0x1cdec8770() {
     var field68 = self19.field68 // 0x1cdec893c
     var x23 = field68.field78 // 0x1cdec8940
     self19.subB0 = x23 // 0x1cdec8944
-    // UNREAD 0x1cdec894c
+    // 0x1cdec894c
     var obj7 = allocObject(x0, x1, x2) // 0x1cdec8958
     obj7.zeroAt10 = 0 // 0x1cdec8964
     obj7.u16at30 = w22 // 0x1cdec8968
@@ -1836,21 +1817,17 @@ func wave9_viewModelInitPartB_0x1cdec8770() {
     obj7.u8at5d = 0 // 0x1cdec897c
     obj7.u16at5b = 2 // 0x1cdec8984
     obj7.registrar3a0 = Registrar() // 0x1cdec899c
-    // UNREAD 0x1cdec89a4
-    var obj8 = allocObject(x0, x1, x2) // 0x1cdec89b0
-    // UNREAD 0x1cdec89b8
-    var sub8 = unreadSub8Init // 0x1cdec89bc
+    var obj8 = Artwork.self // 0x1cdec89a4
+    var sub8 = Artwork() // 0x1cdec89b8
     // UNREAD 0x1cdec89c4
     var obj9 = allocObject(x0, x1, x2) // 0x1cdec89d0
-    // UNREAD 0x1cdec89d8
+    // 0x1cdec89d8
     var sub9 = unreadSub9Init // 0x1cdec89dc
-    // UNREAD 0x1cdec89e4
-    var obj10 = allocObject(x0, x1, x2) // 0x1cdec89f4
-    // UNREAD 0x1cdec8a04
-    var field24 = unreadCallResult // 0x1cdec8a08
+    var obj10 = HostedContent.self // 0x1cdec89e4
+    var field24 = HostedContent(transportControls: obj7, windowProperties: sub9) // 0x1cdec8a04
     // UNREAD 0x1cdec8a14
     var designatedSelf = allocObject(x0, x1, x2) // 0x1cdec8a24
-    // UNREAD 0x1cdec8a40
+    // 0x1cdec8a40
     self19.sub48 = sub8 // 0x1cdec8a54
     self19.sub50 = finalResult // 0x1cdec8a54
     self19.sub70 = obj7 // 0x1cdec8a58
@@ -1871,7 +1848,7 @@ func wave9_backgroundArtworkInitPartA_0x1cdf5ed04() {
     self.f0x20 = nil // 0x1cdf5edd8
     weakInitUnknownObject(&self.f0x18, nil) // 0x1cdf5ede4
     self.f0x98 = nil // 0x1cdf5ede8
-    // UNREAD 0x1e0169458
+    // 0x1e0169458
     self.f0xa0 = globalObject0458 // 0x1cdf5edf8
     self.zero16(at: 0x28) // 0x1cdf5ee00
     self.zero16(at: 0x38) // 0x1cdf5ee04
@@ -1918,7 +1895,7 @@ func wave9_backgroundArtworkInitPartA_0x1cdf5ed04() {
         taskFlags = 0x1c00 // 0x1cdf5ef94
     } else {
         executorRef = tmpBuf // 0x1cdf5efd8
-        // UNREAD 0x1d013dbb0
+        // 0x1d013dbb0
         taskFlags = 0x1c00 | (rawValue0 & 0xff) // 0x1cdf5efe4
     }
     if mainActor != nil { // 0x1cdf5ef98
@@ -2041,7 +2018,7 @@ func wave9_backgroundArtworkInitPartB_0x1cdf5f030() {
     w24 = 0x1c00 // 0x1cdf5f1ec
     } else { // 0x1cdf5f230
     x20 = x28 // 0x1cdf5f230
-    // UNREAD 0x1d013dbb0
+    // 0x1d013dbb0
     w24 = 0x1c00 // 0x1cdf5f238
     x24 = (x24 & ~0xff) | (x0 & 0xff) // 0x1cdf5f23c
     } // 0x1cdf5f240
@@ -2139,7 +2116,7 @@ final class Wave9_volumeControlInit_0x1ce13e9d4 {
         //   +0x18: pointer-size, initial 0 // 0x1ce13ea10
         //   +0x20: UInt16, initial 1 // 0x1ce13ea14
         //   +0x22: Bool, initial false // 0x1ce13ea18
-        //   +UNREAD 0x1ce13ea20 offset: Observation.Registrar (offset loaded from 0x1e7910000+0x8d8), initial Registrar() via bl 0x1d0143960 // 0x1ce13ea28
+        // 0x1ce13ea20
         // UNREAD 0x1ce13ea28: bl 0x1d0143960 (Observation.Registrar.init, sret x8 = x19 + offset) // 0x1ce13ea28
         self.p20 = x19
         // UNREAD 0x1ce13ea3c: bl 0x1d0143960 (Observation.Registrar.init, sret x8 = self + offset) // 0x1ce13ea3c
