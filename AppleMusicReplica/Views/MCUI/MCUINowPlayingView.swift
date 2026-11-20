@@ -174,6 +174,7 @@ extension MCUI {
     // Lifecycle also conforms to ObservableObject (allconf.txt:934); its default publisher witness
     // 0x1ce18fac8 is supplied by the conformance extension above. Remaining content dependencies stay gated.
     // body witness 0x1cdec7cd4 -> 0x1cdedd84c -> 0x1cdedd86c (opaque body; see below)
+#if MCUI_NEEDS_MCUI
     fileprivate struct MiniPlayerView<A: NowPlayingController>: View {
         @Environment(MCUI.NPVM.Presentation.self) var presentation                // field 0
 #if MCUI_NEEDS_MCUI
@@ -242,6 +243,7 @@ extension MCUI {
         //  - Gate for child 1: MiniPlayerContentView exists only under MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
         //    (struct MiniPlayerContentView in MCUINowPlayingView+MiniPlayerContent.swift).
     }
+#endif
 }
 
 extension MCUI {
