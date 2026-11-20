@@ -77,11 +77,7 @@ extension View {
 struct PlainMenuTintModifier: ViewModifier {
     @ObservedObject private var mod = ModSettings.shared
     func body(content: Content) -> some View {
-        if mod.plainContextMenus {
-            content.tint(.white)
-        } else {
-            content
-        }
+        content.tint(mod.plainContextMenus ? .white : nil)
     }
 }
 
@@ -98,26 +94,9 @@ struct ToolbarBackgroundSettingModifier: ViewModifier {
     func body(content: Content) -> some View {
         // Off = no change at all: whoever calls this keeps whatever
         // toolbarBackgroundVisibility they already set.
-        Group {
-            if mod.hideToolbarBackground {
-                content
-                    // Layer 1: the bar's own background. The tabs already
-                    // hide this, so on its own it changes nothing on screen.
-                    .toolbarBackgroundVisibility(
-                        .hidden, for: .navigationBar
-                    )
-                    // Layer 2 — what actually paints on iOS 27: the
-                    // scroll-edge effect, hard by default there. See the
-                    // note above. Kept unless the caller asks: it is the
-                    // blur that keeps titles readable over artwork.
-                    // The iOS 27 "box" IS the hard edge style; hiding the
-                    // background means the iOS 26 soft fade, on every screen
-                    // (pushed screens kept the hard box, so the toggle looked dead).
-                    .scrollEdgeEffectStyle(.soft, for: .top)
-            } else {
-                content
-            }
-        }
+        content
+            .toolbarBackgroundVisibility(mod.hideToolbarBackground ? .hidden : .automatic, for: .navigationBar)
+            .scrollEdgeEffectStyle(mod.hideToolbarBackground ? .soft : .automatic, for: .top)
     }
 }
 
