@@ -11,6 +11,22 @@ extension MCUI {
             case fixed(String)                                              // 0x1ce2446c0
             case lookup(NowPlayingLookupID)                                 // 0x1ce2446c0
             case showing(NowPlayingLookupID, title: String)                 // 0x1ce2446c0
+
+            // 0x1ce0bbd58
+            var fn_1ce0bbd58: String {
+                switch self {
+                case .fixed(let text):
+                    return text                                             // 0x1ce0bbe14
+                case .lookup(let id):
+                    var result = "lookup:"                                  // 0x1ce0bbdb0
+                    print(id, terminator: "", to: &result)                  // 0x1ce0bbdf4
+                    return result
+                case .showing(let id, _):
+                    var result = "showing:"                                 // 0x1ce0bbe50
+                    print(id, terminator: "", to: &result)                  // 0x1ce0bbe94
+                    return result
+                }
+            }
         }
 
         // 0x1cdeeffa8
@@ -32,7 +48,10 @@ extension MCUI {
             NowPlayingButtonID(value: .showing(id, title: title))
         }
 
-        // UNREAD 0x1ce0bbbf8
+        // 0x1ce0bbbf8
+        var geometryID: String {
+            "nowPlayingButton." + value.fn_1ce0bbd58
+        }
     }
 #endif
 }
