@@ -54,6 +54,12 @@ custom_rules:
     excluded: "UniversalButton\\.swift"
     message: "Use .buttonStyle(.universal) or .universalCompact so every action button looks the same."
     severity: error
+  one_destructive_settings_button:
+    name: "Hand-built destructive button in a settings list"
+    regex: "Section\\s*\\{\\s*Button\\([^)]*role: \\.destructive\\)\\s*\\{[^{}]*\\}(?!\\s*\\.buttonStyle)"
+    included: "Views/Settings/"
+    message: "A destructive list button uses .buttonStyle(.universal) and .universalButtonRow() like every other action button."
+    severity: error
   no_setting_branch_swap:
     name: "Setting swaps the whole view"
     regex: "if (mod|ModSettings\\.shared)\\.[A-Za-z]+ \\{\\s*\\n\\s*content"
