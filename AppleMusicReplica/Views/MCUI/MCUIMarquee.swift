@@ -7,7 +7,7 @@ extension MCUI {
         let configuration: MarqueeConfiguration
 
         var body: some View {
-            unreadMarqueeingContentBody(self)
+            unread_1ce143ec8(self)   // UNREAD 0x1ce143ec8
         }
     }
 
@@ -16,7 +16,9 @@ extension MCUI {
         let content: Content
 
         var body: some View {
-            unreadContentWithBadgeBody(self)
+            HStack(alignment: .center, spacing: nil) {
+                unread_1ce143670(self)   // UNREAD 0x1ce143670
+            }
         }
     }
 
@@ -26,7 +28,7 @@ extension MCUI {
         let placeholder: Placeholder
 
         var body: some View {
-            unreadShownWhenAppearedBody(self)
+            unread_1ce1de0a4(self)   // UNREAD 0x1ce1de0a4
         }
     }
 }
@@ -41,6 +43,6 @@ extension MCUI.Marquee: View where Content: View {
 }
 
 func unread_1ce14e750<C: View>(_ marquee: MCUI.Marquee<C>) -> some View { fatalError("UNREAD 0x1ce14e750") }
-func unreadMarqueeingContentBody<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View { fatalError("UNREAD MarqueeingContent.body") }
-func unreadContentWithBadgeBody<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View { fatalError("UNREAD ContentWithBadge.body") }
-func unreadShownWhenAppearedBody<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View { fatalError("UNREAD ShownWhenAppeared.body") }
+func unread_1ce143ec8<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View { fatalError("UNREAD 0x1ce143ec8") }
+func unread_1ce143670<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View { fatalError("UNREAD 0x1ce143670") }
+func unread_1ce1de0a4<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View { fatalError("UNREAD 0x1ce1de0a4") }
