@@ -169,7 +169,7 @@ class NowPlayingViewModel {
     var isPlaying: Bool = false { // 0x1cdedcbfc
         didSet { // 0x1cdedc900
             guard oldValue != isPlaying else { return }
-            MCUI.nowPlayingLogger.log("ViewModel.isPlaying was changed from \(oldValue) to \(isPlaying)")
+            MCUI.nowPlayingLogger.log("ViewModel.isPlaying was changed from \(oldValue) to \(self.isPlaying)")
             artwork.`default`.isExpanded = isPlaying
             transportControls.center = isPlaying ? (isLive ? .stop : .pause) : .play // 0x1ce036ebc
         }
