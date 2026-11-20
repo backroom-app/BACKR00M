@@ -548,8 +548,9 @@ extension MCUI {
         var longPressTask: Task<Void, Never>? = nil                                      // 0x1ce0379e4
 
         func touchDown() {                                                  // 0x1ce037de8
-            // UNREAD 0x1ce03930c
-            isTouchingDown = true                                             // 0x1ce037fe8
+            MCUI.nowPlayingLogger.log("TransportControls.LongPressManager registered press began.")   // 0x1ce037f18
+            fn_1ce03930c()                                                    // 0x1ce037fe4
+            isTouchingDown = true                                            // 0x1ce037fe8
             let newTask = Task { @MainActor in                                // 0x1ce038154
                 // UNREAD 0x1ce1ff9b0
             }
@@ -560,20 +561,23 @@ extension MCUI {
         }
 
         func touchUp() {                                                      // 0x1ce038a64
-            // UNREAD 0x1cdeb13fc
-            // UNREAD 0x1ce038b28
-            // UNREAD 0x1ce038b5c
+            MCUI.nowPlayingLogger.log("TransportControls.LongPressManager registered press ended.")   // 0x1cdeb13fc, 0x1ce038b28, 0x1ce038b5c
             let task = longPressTask                                          // 0x1ce038be4
             longPressTask = nil                                               // 0x1ce038be4
             task?.cancel()                                                    // 0x1ce038bec
             if isLongPressing {                                               // 0x1ce038c18
-                // UNREAD 0x1ce038c24
+                actionSubject.send(.holdEnd)                                  // 0x1ce038c24
             }
-            if isAnimating {                                                  // 0x1ce038c38
-                // UNREAD 0x1ce038c44
-            } else {
-                isAnimating = false                                           // 0x1ce038c40
-            }
+            isAnimating = false                                               // 0x1ce038c38
+        }
+
+        func fn_1ce03930c() {                                                 // 0x1ce03930c
+            let task = longPressTask                                          // 0x1ce039324
+            longPressTask = nil                                               // 0x1ce039328
+            task?.cancel()                                                    // 0x1ce039350
+            isTouchingDown = false                                            // 0x1ce039358
+            isLongPressing = false                                            // 0x1ce039358
+            isAnimating = false                                               // 0x1ce03935c
         }
     }
 
