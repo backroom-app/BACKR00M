@@ -1281,12 +1281,7 @@ struct AlbumDetailView: View {
     /// are untouched because the badge emits nothing.
     private func row(for song: Song, dividerStyle: SongRow.DividerStyle, isActive: Bool = false,
                      showSwipeTip: Bool = false) -> some View {
-        // .titleLine, not .trailing: the dots ride the TITLE's centre line. A
-        // two-line row used to be handled by a magic `lift` of 6.33 because its
-        // cell is taller — the same arithmetic that breaks the moment a title
-        // wraps, the text scales, or the cell height changes for any reason.
-        // With the guide, the dots are placed from the title glyphs themselves.
-        ZStack(alignment: Alignment(horizontal: .trailing, vertical: .titleLine)) {
+        ZStack(alignment: Alignment(horizontal: .trailing, vertical: .center)) {
             Button {
                 if let backendIndex = song.backendIndex {
                     onSelectSong?(backendIndex)
@@ -1813,20 +1808,6 @@ private struct ActionPill: View {
     }
 }
 
-/// The centre line of a row's TITLE, published by `SongRow` and consumed by
-/// `row(for:)` so trailing controls ride the title instead of the cell. A
-/// cell-centred control has to be told how much to move for a two-line row
-/// (the old `lift`), which is exactly the assumption that breaks when the
-/// title wraps or the text scales.
-extension VerticalAlignment {
-    private enum TitleLineID: AlignmentID {
-        static func defaultValue(in context: ViewDimensions) -> CGFloat {
-            context[VerticalAlignment.center]
-        }
-    }
-    static let titleLine = VerticalAlignment(TitleLineID.self)
-}
-
 private struct SongRow: View {
     let song: Song
     var dividerStyle: DividerStyle = .indented
@@ -1943,17 +1924,6 @@ private struct SongRow: View {
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
                                 titleExtra = max(0, $0 - TrackTitleLabel.oneLineHeight)
                                 Self.extraCache[extraKey] = titleExtra
-                            }
-                            // Publishes the title's centre so the row's dots can
-                            // align to the line they belong to (see `row(for:)`).
-                            // -0.34 is the line box vs INK centre: SF's line box
-                            // sits half a pixel lower than the glyphs, and
-                            // Apple centres its ellipsis on the ink. It is one
-                            // font-metric constant for every row — unlike the
-                            // per-row `lift` it replaced, it does not depend on
-                            // whether the title wraps or how tall the cell is.
-                            .alignmentGuide(.titleLine) {
-                                $0[VerticalAlignment.center] - 0.34
                             }
                         if showsExplicit {
                             // Baseline-anchored, not line-box centred: in a
