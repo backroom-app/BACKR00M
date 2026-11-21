@@ -38,11 +38,7 @@ extension MCUI {
         let placeholder: Placeholder
 
         var body: some View {
-            ZStack(alignment: .center) {
-                unread_1ce1de0a4Shown(self)   // UNREAD 0x1ce1de0a4
-            }
-            .onAppear { unread_1ce1de0a4Appear(self) }   // UNREAD 0x1ce1de0a4
-            .onDisappear { unread_1ce1de0a4Disappear(self) }   // UNREAD 0x1ce1de0a4
+            fn_1ce1de0a4(self)   // 0x1ce1de0a4
         }
     }
 }
@@ -72,6 +68,14 @@ func unread_1ce143ec8Trailing<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGF
 func unread_1ce143670Badge<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> MCUI.BadgeConfiguration? { fatalError("UNREAD 0x1ce143670") }
 func unread_1ce143670Badged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>, _ badge: MCUI.BadgeConfiguration) -> some View { fatalError("UNREAD 0x1ce143670") }
 func unread_1ce143670Unbadged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View { fatalError("UNREAD 0x1ce143670") }
-func unread_1ce1de0a4Shown<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View { fatalError("UNREAD 0x1ce1de0a4") }
-func unread_1ce1de0a4Appear<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { fatalError("UNREAD 0x1ce1de0a4") }
-func unread_1ce1de0a4Disappear<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { fatalError("UNREAD 0x1ce1de0a4") }
+// 0x1ce1de0a4
+func fn_1ce1de0a4<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View {
+    ZStack(alignment: .center) {
+        unread_1ce1de6ec(view)   // UNREAD 0x1ce1de6ec
+    }
+    .onAppear { unread_1ce1de6fc(view) }   // UNREAD 0x1ce1de6fc
+    .onDisappear { unread_1ce1de704(view) }   // UNREAD 0x1ce1de704
+}
+func unread_1ce1de6ec<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View { fatalError("UNREAD 0x1ce1de6ec") }
+func unread_1ce1de6fc<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { fatalError("UNREAD 0x1ce1de6fc") }
+func unread_1ce1de704<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { fatalError("UNREAD 0x1ce1de704") }

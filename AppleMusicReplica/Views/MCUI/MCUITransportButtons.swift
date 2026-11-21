@@ -64,7 +64,6 @@ extension MCUI {
 
     // 0x1ce0397ac
     static func fn_1ce0397ac(_ view: AnimatedTransportButton) -> some View {
-        // UNREAD 0x1ce0397ac
         let scale = fn_1ce0394c0(view)
         return ZStack(alignment: .center) {
             AnimatedCAPackageView(
