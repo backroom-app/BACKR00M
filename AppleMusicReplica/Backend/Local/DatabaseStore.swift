@@ -21,6 +21,10 @@ enum DatabaseStore {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
 
+    static var favoritesFolder: URL {
+        folder.appendingPathComponent("Favorites", isDirectory: true)
+    }
+
     /// The user-visible metadata database (also holds the search index input).
     static var databaseURL: URL {
         folder.appendingPathComponent("Library Database.json")
@@ -743,7 +747,7 @@ enum DatabaseStore {
             guard entry.item.source.isCatalogTrack || entry.item.source.isModuleTrack else {
                 return true // local rows stay
             }
-            return OfflineDownloadManager.localURL(forRemoteID: entry.item.id) == nil
+            return OfflineDownloadManager.libraryURL(forRemoteID: entry.item.id) == nil
         }
         guard entries.count != before else { return }
         persist(entries: entries)
@@ -796,6 +800,11 @@ enum DatabaseStore {
 }
 
 // MARK: - 1-Tap Offline Downloader
+
+enum DownloadDestination {
+    case library
+    case favorites
+}
 
 /// Downloads online tracks (Tracker eras/rows, Search catalog songs,
 /// Online Albums, Online Playlists) straight into `Documents/<Artist>/<Album>/`,
@@ -924,6 +933,12 @@ final class OfflineDownloadManager: ObservableObject {
         guard let path = map?[remoteID], !path.isEmpty,
               FileManager.default.fileExists(atPath: path) else { return nil }
         return URL(fileURLWithPath: path)
+    }
+
+    nonisolated static func libraryURL(forRemoteID remoteID: String) -> URL? {
+        guard let url = localURL(forRemoteID: remoteID),
+              !url.path.hasPrefix(favoritesFolder.path + "/") else { return nil }
+        return url
     }
 
     /// Forget one download pairing (album "Remove Download"): the caller
@@ -1295,25 +1310,24 @@ final class OfflineDownloadManager: ObservableObject {
     /// Download a single `MediaItem` (Tracker, Search catalog, or module track)
     /// into `Documents/<Artist>/<Album>/<Track>.mp3` and register its tags + cover art.
     @discardableResult
-    func download(_ item: MediaItem, resolvedStreamURL: URL? = nil, refreshAfter: Bool = true, writes: DownloadBatchWrites? = nil) async -> URL? {
+    func download(_ item: MediaItem, to destination: DownloadDestination = .library, resolvedStreamURL: URL? = nil, refreshAfter: Bool = true, writes: DownloadBatchWrites? = nil) async -> URL? {
         if case .localFile(let existing) = item.source,
            FileManager.default.fileExists(atPath: existing.path) {
             setJob(id: item.id, JobProgress(progress: 1.0, isCompleted: true, localURL: existing))
             return existing
         }
 
-        // Already downloaded (a resumed batch re-walks the whole list): keep the
-        // file, and let this batch's flush retire the stream row it supersedes.
-        if let done = Self.localURL(forRemoteID: item.id) {
+        let anyCopy = Self.localURL(forRemoteID: item.id)
+        if let done = destination == .favorites ? anyCopy : Self.libraryURL(forRemoteID: item.id) {
             setJob(id: item.id, JobProgress(progress: 1.0, isCompleted: true, localURL: done))
             if item.source.isCatalogTrack || item.source.isModuleTrack { writes?.retiredIDs.insert(item.id) }
             return done
         }
+        let replacedFavoriteCopy = destination == .library ? anyCopy : nil
 
         if writes == nil { Self.uncancel(ids: [item.id]) } // explicit single download
         guard !Self.isCancelled(item.id) else { return nil }
-        // Standalone song download implies Add to Library (batches already did).
-        if writes == nil, item.source.isCatalogTrack || item.source.isModuleTrack {
+        if writes == nil, destination == .library, item.source.isCatalogTrack || item.source.isModuleTrack {
             DatabaseStore.addToLibrary([item])
         }
         setJob(id: item.id, JobProgress(progress: 0.02, isCompleted: false))
@@ -1347,7 +1361,7 @@ final class OfflineDownloadManager: ObservableObject {
             } else {
                 prefix = ""
             }
-            let destDir = DatabaseStore.folder
+            let destDir = (destination == .favorites ? DatabaseStore.favoritesFolder : DatabaseStore.folder)
                 .appendingPathComponent(artistFolder, isDirectory: true)
                 .appendingPathComponent(albumFolder, isDirectory: true)
             let destURL = destDir.appendingPathComponent("\(prefix)\(fileStem).\(ext)")
@@ -1455,12 +1469,15 @@ final class OfflineDownloadManager: ObservableObject {
             if case .catalogTrack(_, let trackID, _) = item.source {
                 Self.recordRemap(remoteID: trackID, localURL: savedURL)
             }
+            if let replacedFavoriteCopy, replacedFavoriteCopy != savedURL {
+                try? FileManager.default.removeItem(at: replacedFavoriteCopy)
+            }
             // Retire the stream reference the user may have saved via Add to
             // Library: the local file supersedes it, and leaving both shows
             // two same-titled albums — the dead stream one silently failing
             // offline (or on an expired link) while the download sits there.
             // The local scan re-adds the file under its own id right after.
-            if item.source.isCatalogTrack || item.source.isModuleTrack {
+            if destination == .library, item.source.isCatalogTrack || item.source.isModuleTrack {
                 // Keep the row's data first: Remove Download restores it, so
                 // deleting the files can never take the album with them.
                 Self.stashRetiredStreamRow(item)
@@ -1478,7 +1495,7 @@ final class OfflineDownloadManager: ObservableObject {
             // Album" with filename titles again. Field-for-field identical
             // to what `applyingOverride` would have produced. Singles plant
             // inline; batches plant every repair in the one flush.
-            if writes == nil {
+            if writes == nil, destination == .library {
                 Self.repairDatabaseRow(savedURL: savedURL,
                                        cleanTitle: cleanTitle,
                                        item: item,
