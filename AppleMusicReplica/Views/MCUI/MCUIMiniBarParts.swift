@@ -177,19 +177,19 @@ extension MCUI {
             let fill = (colorScheme == .light ? Color.white : Color.black).opacity(0.5) // 0x1ce1b27b8
             let spring = Animation.spring(response: 0.5, dampingFraction: 0.7, blendDuration: 0) // 0x1ce1b2804
             return ZStack(alignment: .center) {
-                Rectangle().fill(fill).animation(spring) { unread_1ce1b2dec($0, configuration, self) } // 0x1ce1b28b4
-                configuration.label.animation(spring) { unread_1ce1b2f38($0, configuration, self) } // 0x1ce1b296c
+                Rectangle().fill(fill).animation(spring) { MCUI.unread_1ce1b2dec($0, configuration, self) } // 0x1ce1b28b4
+                configuration.label.animation(spring) { MCUI.unread_1ce1b2f38($0, configuration, self) } // 0x1ce1b296c
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center) // 0x1ce1b29fc
-            .onChange(of: configuration.isPressed, initial: true) { unread_1ce1b3280() } // 0x1ce1b2b6c
+            .onChange(of: configuration.isPressed, initial: true) { MCUI.unread_1ce1b3280() } // 0x1ce1b2b6c
         }
     }
     // UNREAD 0x1ce1b2dec
     // UNREAD 0x1ce1b2f38
     // UNREAD 0x1ce1b3280
-    func unread_1ce1b2dec<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> some View { content }
-    func unread_1ce1b2f38<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> some View { content }
-    func unread_1ce1b3280() {}
+    static func unread_1ce1b2dec<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> Content { fatalError("UNREAD 0x1ce1b2dec") }
+    static func unread_1ce1b2f38<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> Content { fatalError("UNREAD 0x1ce1b2f38") }
+    static func unread_1ce1b3280() { fatalError("UNREAD 0x1ce1b3280") }
     // 0x1ce23e640
     enum NowPlayingMiniPlayerAccessoryForegroundStyle {
         // 0x1ce23e65c
@@ -466,20 +466,6 @@ extension MCUI {
     }
 }
 
-#if MCUI_NEEDS_MCUI
-extension MCUI.Marquee: View where Content: View {
-    // 0x1ce141d4c
-    var body: some View {
-        ViewThatFits(in: .horizontal) { // 0x1ce14209c
-            unread_1ce1420c0() // 0x1ce14e750
-        }
-    }
-
-    func unread_1ce1420c0() -> some View {
-        EmptyView()
-    }
-}
-#endif
 
 #if MCUI_NEEDS_MCUI
 extension MCUI {
