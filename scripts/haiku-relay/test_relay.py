@@ -50,6 +50,10 @@ class TranslateRequestTests(unittest.TestCase):
         limiter.acquire()
         self.assertEqual(slept, [60.0])
 
+    def test_match_off_passes_haiku_through(self):
+        with mock.patch.object(relay, "MATCH", ""):
+            self.assertEqual(relay.route_for("POST", "/v1/messages", {"model": "claude-haiku-5-5"}), "passthrough")
+
     def test_large_max_tokens_kept(self):
         out = relay.anthropic_to_openai({"model": "claude-haiku-5-5", "max_tokens": 32000, "messages": [{"role": "user", "content": "x"}]})
         self.assertEqual(out["max_tokens"], 32000)

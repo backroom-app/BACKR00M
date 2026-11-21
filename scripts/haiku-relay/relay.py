@@ -53,6 +53,7 @@ class RateLimiter:
 
 LIMITER = RateLimiter(int(os.environ.get("RELAY_RPM", "0")), 60)
 LITHOS_KEY = None
+MATCH = os.environ.get("RELAY_MATCH", "haiku")
 
 
 def load_lithos_key():
@@ -352,7 +353,7 @@ def route_for(method, path, body):
     if clean not in ("/v1/messages", "/v1/messages/count_tokens"):
         return "passthrough"
     model = body.get("model") if body else None
-    if not isinstance(model, str) or "haiku" not in model.lower():
+    if not MATCH or not isinstance(model, str) or MATCH not in model.lower():
         return "passthrough"
     return "count" if clean.endswith("count_tokens") else "translate"
 
