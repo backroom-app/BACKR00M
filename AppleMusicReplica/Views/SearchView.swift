@@ -23,10 +23,7 @@ struct SearchView: View {
     }
 
     @State private var scope: SearchScope = .appleMusic
-    /// Shared with ContentView: in the detached-search mode the query is
-    /// typed into the tab-chrome morph field, not a field in this view.
     @Binding var query: String
-    /// Field focus, raised by re-tapping the Search tab (ContentView).
     @Binding var fieldActive: Bool
     /// Pinned top search (drawer, always visible): bottom placement crowds
     /// the tab bar + mini-player stack, so Search uses the Apple Music top

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Modules screen as a sheet (Search tab). Same screen as Settings > Modules.
+/// The Modules screen as a sheet (from Search). Same screen as Settings > Modules.
 struct ModulesView: View {
     @Environment(\.dismiss) private var dismiss
 

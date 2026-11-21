@@ -16,7 +16,6 @@ enum AppTab: Hashable {
     case radio
     case library
     case create
-    case search
 }
 
 /// The root: the five tabs plus the LNPopup mini bar / Now Playing wiring.
@@ -43,10 +42,6 @@ struct ContentView: View {
     /// tab red with the redesign, basic blue without — same convention as
     /// the artwork-selection ring in Settings).
     @ObservedObject private var mod = ModSettings.shared
-    /// Search field focus. Set only by RE-tapping the selected Search tab:
-    /// the first tap just opens the tab (keyboard stayed up and covered the
-    /// toolbar's module menu).
-    @State private var searchFieldActive = false
 
     // LNPopup owns the bar + sheet again (OwnSheet MiniBar reverted —
     // LNPopupBar is the mini player). router.isPopupOpen is the sheet state.
@@ -147,11 +142,7 @@ struct ContentView: View {
         let _ = LaunchProbe.mark("first content body")
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
-        TabView(selection: Binding(get: { router.tab }, set: { tapped in
-            // Re-tap of the tab you're on: Search focuses its field.
-            if tapped == router.tab, tapped == .search { searchFieldActive = true }
-            router.tab = tapped
-        })) {
+        TabView(selection: $router.tab) {
             Tab("Home", systemImage: "house", value: AppTab.home) {
                 HomeExploreView()
                     .tint(.white)
@@ -171,18 +162,7 @@ struct ContentView: View {
                 CreateView()
                     .tint(.white)
             }
-
-            // No `role: .search`: Search is a plain tab in the bar (the detached
-            // iOS 26 search button was an owner setting, removed Nov 9 2026).
-            Tab("Search", systemImage: "magnifyingglass", value: AppTab.search) {
-                SearchView(query: $router.searchQuery, fieldActive: $searchFieldActive)
-                    .tint(.white)
-            }
         }
-        // Every tab minimizes on scroll-down, search included: the
-        // search-role tab + its inner searchable field (see SearchView)
-        // collapse search into its own minimized entry — current tab,
-        // music bar, search — instead of dropping it.
         .tabBarMinimizeBehavior(.onScrollDown)
         // Native Now Playing (off by default): the mini player is the tab bar's real
         // bottom accessory instead of the LNPopup bar. docs/NOW-PLAYING-FLIGHT-SPEC.md

@@ -6,14 +6,12 @@ import UIKit
 // MARK: - Router
 
 /// The app-level navigation state ContentView used to keep privately, lifted out
-/// so the guided tour can switch tabs, open Now Playing and type a search.
+/// so the guided tour can switch tabs, open Now Playing.
 @MainActor
 final class AppRouter: ObservableObject {
     static let shared = AppRouter()
     @Published var tab: AppTab = LaunchHooks.tab ?? .library
     @Published var isPopupOpen = false
-    /// Search text, owned here so it survives tab switches; SearchView binds it.
-    @Published var searchQuery = ""
 }
 
 // MARK: - Steps
@@ -57,9 +55,6 @@ extension TourStep {
             TourStep(symbol: "chart.bar.xaxis", title: "Stats",
                      message: "What you play most, by song, album and artist. Swipe between pages.",
                      action: { router.isPopupOpen = false; router.tab = .radio }),
-            TourStep(symbol: "magnifyingglass", title: "Search and repos",
-                     message: "Search your library, and add repos for the sources you choose.",
-                     action: { router.tab = .search }),
             TourStep(symbol: "square.and.arrow.up.on.square", title: "Create",
                      message: "Upload your own tracks, keep every version, and share them privately.",
                      action: { router.tab = .create }),
