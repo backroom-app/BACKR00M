@@ -46,7 +46,7 @@ extension MCUI {
             if state.package == nil {
                 // 0x1cdee2570, 0x1ce0eb650, 0x1ce0ed458
                 if let url = MCUI.bundle_0x1e7926bc8.url(forResource: packageName, withExtension: "ca") {
-                    state.package = try? CAPackage.packageWithContentsOfURL(url, type: kCAPackageTypeCAMLBundle, options: nil)
+                    state.package = try? CAPackage(contentsOf: url, type: kCAPackageTypeCAMLBundle, options: nil)
                 } else {
                     state.package = nil
                 }
@@ -96,7 +96,7 @@ extension MCUI {
     fileprivate static func fn_1cdedbf4c(_ layer: CAPackageViewLayer, _ state: ViewState, _ colorScheme: ColorScheme, _ foregroundColor: Color) {
         guard let package = state.package, let rootLayer = package.rootLayer else { return }
         if let loggingContext = state.loggingContext {
-            let currentStateName = state.stateController?.stateOfLayer(rootLayer)?.name ?? "nil"
+            let currentStateName = state.stateController?.state(of: rootLayer)?.name ?? "nil"
             fn_0x1cdeb13fc().log("\(loggingContext, privacy: .public): \(state.packageName ?? "nil", privacy: .public) CAPackageView _CALayerView update closure called with state \(currentStateName, privacy: .public)")
         }
         var environment = EnvironmentValues()
@@ -233,7 +233,7 @@ extension MCUI {
                 // 0x1ce0ebb24, 0x1ce0ebc7c
                 guard currentState != oldValue, let currentState else { return }
                 let animationsEnabled = UIView.areAnimationsEnabled
-                stateController?.setState(currentState, ofLayer: package?.rootLayer,
+                stateController?.setState(currentState, of: package?.rootLayer,
                                           transitionSpeed: animationsEnabled ? Float(1) : Float(0))
             }
         }
@@ -244,7 +244,7 @@ extension MCUI {
         // 0x1cdee2570
         func fn_1cdee2570(packageName: String, bundle: Bundle) {
             if let url = bundle.url(forResource: packageName, withExtension: "ca") {
-                package = try? CAPackage.packageWithContentsOfURL(url, type: kCAPackageTypeCAMLBundle, options: nil)
+                package = try? CAPackage(contentsOf: url, type: kCAPackageTypeCAMLBundle, options: nil)
             } else {
                 package = nil
             }

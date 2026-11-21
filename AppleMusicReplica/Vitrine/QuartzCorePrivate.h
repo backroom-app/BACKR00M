@@ -33,7 +33,7 @@ extern NSString * const kCAFilterInputColor;
 @end
 
 @interface CAFilter : NSObject
-+ (nullable instancetype)filterWithType:(NSString *)type;
+- (instancetype)initWithType:(NSString *)type;
 @end
 
 NS_ASSUME_NONNULL_END
