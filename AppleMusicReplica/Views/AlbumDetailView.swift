@@ -31,6 +31,7 @@ struct AlbumDetailView: View {
     /// Header … menu entries. When empty no ellipsis shows at all (albums
     /// have no header menu yet); playlists pass Rename/Delete here.
     var menuActions: [AlbumMenuAction] = []
+    var opensArtistPage: Bool = true
     /// When set, row 3-dot / long-press menus gain "Add to Playlist…"
     /// (albums bound to the live library).
     var onAddSongToPlaylist: ((Song) -> Void)? = nil
@@ -150,6 +151,7 @@ struct AlbumDetailView: View {
     var youMightAlsoLike: [RelatedAlbum]? = nil
 
     init(album: Album,
+         opensArtistPage: Bool = true,
          onPlay: (() -> Void)? = nil,
          onShuffle: (() -> Void)? = nil,
          onPlayAfter: (() -> Void)? = nil,
@@ -181,6 +183,7 @@ struct AlbumDetailView: View {
         featuredOn: [RelatedAlbum]? = nil,
         youMightAlsoLike: [RelatedAlbum]? = nil) {
         self.album = album
+        self.opensArtistPage = opensArtistPage
         self.onPlay = onPlay
         self.onShuffle = onShuffle
         self.onPlayAfter = onPlayAfter
@@ -869,7 +872,28 @@ struct AlbumDetailView: View {
     /// and 74pt here — 13 x 107.67/74 = 18.9 — and the crop makes it obvious
     /// (our red line sits visibly smaller and 4.3pt lower than Apple's blue).
     /// The frame height is the ink height so the gaps below stay box-exact.
+    @ViewBuilder
     private var artistsText: some View {
+        if opensArtistPage {
+            artistsLine
+                .contentShape(Rectangle())
+                .onTapGesture { tapArtists() }
+                .popover(isPresented: $showArtists) {
+                    AlbumArtistsPopover(names: AlbumArtistNames.split(album.artists)) { name in
+                        showArtists = false
+                        artistPage = name
+                    }
+                    .presentationCompactAdaptation(.popover)
+                }
+                .navigationDestination(item: $artistPage) { name in
+                    LocalArtistCatalogView(artistName: name)
+                }
+        } else {
+            artistsLine
+        }
+    }
+
+    private var artistsLine: some View {
         Text(album.artists)
             // Same string 1:1 ("Playboi Carti"): the reference inks 107.67
             // wide and 18.00 tall, ours measured 104.00 x 17.33 at 19pt ->
@@ -888,18 +912,6 @@ struct AlbumDetailView: View {
             // missing the 13.33 gap"). +6.34 hands back the title's own
             // upward move, -1.34 lifts the artist ink onto Apple's 425.33.
             .padding(.top, 15.2)
-            .contentShape(Rectangle())
-            .onTapGesture { tapArtists() }
-            .popover(isPresented: $showArtists) {
-                AlbumArtistsPopover(names: AlbumArtistNames.split(album.artists)) { name in
-                    showArtists = false
-                    artistPage = name
-                }
-                .presentationCompactAdaptation(.popover)
-            }
-            .navigationDestination(item: $artistPage) { name in
-                LocalArtistCatalogView(artistName: name)
-            }
     }
 
     private func tapArtists() {
