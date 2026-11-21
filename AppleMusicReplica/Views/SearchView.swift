@@ -31,11 +31,14 @@ struct SearchView: View {
     private struct ConnectedSearchField: ViewModifier {
         @Binding var query: String
         @Binding var active: Bool
+        var focus: FocusState<Bool>.Binding
         func body(content: Content) -> some View {
             content
                 .searchable(text: $query, isPresented: $active, placement: .automatic, prompt: "Search your library and online")
+                .searchFocused(focus)
         }
     }
+    @FocusState private var searchFocused: Bool
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
     /// Native, key-free catalog providers (Apple/Deezer/Audius) — searched on
@@ -251,7 +254,13 @@ struct SearchView: View {
             .sheet(isPresented: $showModuleManager) { ModulesView() }
             .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         }
-        .modifier(ConnectedSearchField(query: $query, active: $fieldActive))
+        .modifier(ConnectedSearchField(query: $query, active: $fieldActive, focus: $searchFocused))
+        .onAppear {
+            DispatchQueue.main.async {
+                fieldActive = true
+                searchFocused = true
+            }
+        }
     }
 
     /// True when the current scope has nothing to show, so the list can say so
