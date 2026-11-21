@@ -199,6 +199,7 @@ extension MCUI.Artwork: View {
             }
             .frame(maxHeight: specs.artworkMaxHeight, alignment: .center)              // 0x1cdedebf8
             .accessibilityLabel(label)                                                 // 0x1cdedee48
+            // 0x1cdeef1c8
             .accessibilityInputLabels(unread_0x1cdeef1c8())                            // 0x1cdedef00
             .accessibilityAddTraits(.isButton)                                         // 0x1cdedef30
             .accessibilityHint(unread_0x1cdedff00())                                   // UNREAD 0x1cdedff00
@@ -214,6 +215,11 @@ extension MCUI.Artwork: View {
     // UNREAD 0x1cdedff00
     func unread_0x1cdedff00() -> Text {
         fatalError("UNREAD 0x1cdedff00")
+    }
+
+    // UNREAD 0x1cdeef1c8
+    func unread_0x1cdeef1c8() -> Any {
+        fatalError("UNREAD 0x1cdeef1c8")
     }
 
     // 0x1cdedfc50
@@ -638,7 +644,12 @@ extension MCUI {
 // 0x1ce2258f9
 // 0x1cdeea158
 #if MCUI_NEEDS_MCUI
-func unread_1ce0143dc() { fatalError("UNREAD 0x1ce0143dc") }
+// UNREAD 0x1ce0143f0
+func unread_1ce0143dc_log() { fatalError("UNREAD 0x1ce0143f0") }
+// UNREAD 0x1ce014420
+func unread_1ce0143dc_witness() { fatalError("UNREAD 0x1ce014420") }
+// UNREAD 0x1cdfff504
+func unread_1cdfff504() -> Any { fatalError("UNREAD 0x1cdfff504") }
 extension MCUI {
     struct PrimaryArtworkView<A: NowPlayingController>: View {
         let artworkTreatment: any NPVM.NowPlayingArtworkTreatment   // 0x1cdece5d8
@@ -659,8 +670,10 @@ extension MCUI {
                             .onTapGesture(count: 1) {   // 0x1ce01408c, 0x1ce016714, 0x1ce01420c
                                 guard layout != .regularExtended else { return }   // 0x1ce0142ac
                                 if hostedContent.displayedContent != nil {   // 0x1ce1fd758, 0x1ce014344
-                                    unread_1ce0143dc() // 0x1ce0143dc
-                                    // UNREAD 0x1cdff8f38, 0x1ce01446c
+                                    unread_1ce0143dc_log()                  // 0x1ce0143dc
+                                    unread_1ce0143dc_witness()              // 0x1ce014430
+                                    _ = unread_1cdfff504()                  // 0x1ce014454
+                                    hostedContent.select(content: nil, reason: NPVM.HostedContentSelectionReason.explicit, flag: true)   // 0x1cdff8f38, 0x1ce01446c
                                 }
                             }
                             .modifier(AutomationModifier(identifier: "artwork", attributes: []))   // 0x1cdee9428, 0x1ce0140e0
