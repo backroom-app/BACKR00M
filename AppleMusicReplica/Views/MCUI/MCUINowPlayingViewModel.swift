@@ -769,158 +769,19 @@ import Foundation
 // UNREAD 0x1d013ff30
 // UNREAD 0x1d013fad0
 
-func fn_1ce14dc44(_ x0: RawPtr) -> RawPtr {
-    // 0x1ce14dc64
-    var x19 = x0.load(fromByteOffset: 0x10, as: Int.self)
-    // 0x1ce14dc68, 0x1ce14dd1c
-    if x19 == 0 {
-        // 0x1ce14dd1c, 0x1e0169000, 0x1ce14dd24
-        // 0x1ce14dd28, 0x1ce14dd2c
-        let x20 = emptySingleton_1e0169450()
-        retain(x20); release(x20)
-        return x20
-    }
-    // 0x1ce14dc6c
-    let x21 = x0
-    // 0x1ce14dc70, 0x1ce14dc80, 0x1cdeb0b54
-    // UNREAD 0x1ce14dc84
-    _ = fn_1cdeb0b54(UnsafeMutablePointer<RawPtr?>(bitPattern: 0x1e6365cb0)!, UnsafeRawPointer(bitPattern: 0x1ce210d10)!)
-    // 0x1ce14dc8c
-    // 0x1ce14dc90
-    var x20 = storageAllocate_1d013e990(capacity: x19)
-    // 0x1ce14dc94
-    let x23 = x21 + 0x20
-    // 0x1ce14dc98
-    let x24 = x20 + 0x40
-    // 0x1ce14dc9c
-    retain(x20)
-    // 0x1ce14dca0, 0x1ce14dca4
-    var x25 = 0
-    let w26: UInt = 1
-    repeat {
-        // 0x1ce14dca8, 0x1ce14dcac
-        let x9 = x23 + x25 * 24
-        // 0x1ce14dcb0, 0x1ce14dcb4
-        let k0 = x9.load(as: UInt.self)
-        let k1 = x9.load(fromByteOffset: 8, as: UInt.self)
-        let w27 = x9.load(fromByteOffset: 0x10, as: UInt8.self)
-        // 0x1ce14dcb8
-        bridgeRetain(k1)
-        // 0x1ce14dcc0, 0x1ce14dcc8, 0x1cded3bf0
-        let (bucket, found) = fn_1cded3bf0(String(k0, k1), seed: x20.load(fromByteOffset: 0x28, as: Int.self))
-        // 0x1ce14dccc, 0x1ce14dd4c
-        if found {
-            fatalError("Dictionary literal contains duplicate keys") // 0x1ce14dd4c
-        }
-        // 0x1ce14dcd0, 0x1ce14dcd4, 0x1ffffffffffffff8
-        let wordOff = (bucket >> 3) & 0x1ffffffffffffff8
-        // 0x1ce14dcd8
-        let bit = w26 << UInt(bucket & 63)
-        // 0x1ce14dcdc, 0x1ce14dce0, 0x1ce14dce4
-        let word = (x24 + wordOff).load(as: UInt.self)
-        (x24 + wordOff).storeBytes(of: word | bit, as: UInt.self)
-        // 0x1ce14dce8, 0x1ce14dcec
-        let keys = x20.load(fromByteOffset: 0x30, as: RawPtr.self)
-        // 0x1ce14dcf0
-        (keys + bucket * 16).storeBytes(of: k0, as: UInt.self)
-        (keys + bucket * 16 + 8).storeBytes(of: k1, as: UInt.self)
-        // 0x1ce14dcf4, 0x1ce14dcf8
-        let values = x20.load(fromByteOffset: 0x38, as: RawPtr.self)
-        (values + bucket).storeBytes(of: w27, as: UInt8.self)
-        // UNREAD 0x1ce14dcfc, 0x1ce14dd00, 0x1ce14dd04, 0x1ce14dd50
-        let count = x20.load(fromByteOffset: 0x10, as: Int.self)
-        let next = count + 1 // 0x1ce14dd50
-        // 0x1ce14dd08
-        x20.storeBytes(of: next, toByteOffset: 0x10, as: Int.self)
-        // 0x1ce14dd0c
-        x25 += 1
-        // 0x1ce14dd10, 0x1ce14dd14, 0x1ce14dca8
-        x19 -= 1
-    } while x19 != 0
-    // 0x1ce14dd18, 0x1ce14dd28
-    // 0x1ce14dd28
-    release(x20)
-    // 0x1ce14dd2c
-    return x20
-}
+// UNREAD 0x1ce14dc44
 // 0x1cdeeee24
 import Foundation
 
 // 0x1cdeeee24
 // 0x1cdeeeee4, 0x1cdeeeee8
-func fn_1cdeeee24(_ x20: UserDefaults) -> String? {
-    // 0x1cdeeee24, 0x1cdeeee34
-    // 0x1cdeeee38, 0x1cdeeee54, 0xd000000000000035
-    // 0x1cdeeee40, 0x1cdeeee4c, 0x8000000000000000
-    // 0x1cdeeee58, 0x1cdeeee5c
-    let key1 = "com.apple.amp.MediaCoreUI.nowPlayingSelectedContentID"
-
-    // 0x1cdeeee60, 0x1cdeeee78
-    var x19 = x20.string(forKey: key1)
-
-    // 0x1cdeeee7c, 0x1cdeeeebc
-    if x19 == nil {
-        // 0x1cdeeee80, 0x1cdeeee8c, 0xd000000000000038, 0x8000000000000000
-        let key2 = "com.apple.amp.MediaCoreUI.nowPlayingSelectedFooterButton"
-
-        // 0x1cdeeee94, 0x1cdeeeeb4
-        x19 = x20.string(forKey: key2)
-
-        // 0x1cdeeeeb8, 0x1cdeeeee8
-        guard let found = x19 else {
-            return nil // 0x1cdeeeee8
-        }
-        // 0x1cdeeeebc
-        return found
-    }
-
-    // 0x1cdeeeebc, 0x1cdeeeecc
-    // 0x1cdeeeed0, 0x1cdeeeee4
-    return x19
-}
+// UNREAD 0x1cdeeee24
 // 0x1cdeeeb38
 // 0x1cdeeeb38
 // 0x1d013ed40
 // 0x1d013fad0, 0x1d013fab0
 
-func fn_1cdeeeb38(
-    x0: UInt, x1: UInt, x2: UInt, x3: UInt,
-    stringCompare: (_ l0: UInt, _ l1: UInt, _ r0: UInt, _ r1: UInt, _ expecting: UInt32) -> Bool
-) -> UInt32 {
-    // 0x1cdeeeb38, 0x1cdeeeb48, 0x1cdeeeb70
-    if x1 == 0 {
-        // 0x1cdeeeb70, 0x1cdeeeb9c
-        if x3 == 0 {
-            // 0x1cdeeeb9c, 0x1cdeeeba4
-            return 0
-        }
-        // 0x1cdeeeb74, 0x1cdeeeb78
-        return 1
-    }
-    // 0x1cdeeeb4c, 0x1cdeeeb74
-    if x3 == 0 {
-        return 1
-    }
-    // 0x1cdeeeb50
-    let x19 = x1
-    // 0x1cdeeeb54, 0x1cdeeeb58, 0x1cdeeeb7c
-    if x0 == x2 {
-        // 0x1cdeeeb5c, 0x1cdeeeb60, 0x1cdeeeb7c
-        if x19 == x3 {
-            // 0x1cdeeeb64, 0x1cdeeeb6c, 0x1cdeeeba0
-            // 0x1cdeeeba0
-            return 0
-        }
-    }
-    // 0x1cdeeeb7c, 0x1cdeeeb84
-    let eq = stringCompare(x0, x19, x2, x3, 0)
-    // 0x1cdeeeb88
-    // 0x1cdeeeb8c, 0x1cdeeeb90
-    // 0x1cdeeeb94
-    let w20: UInt32 = eq ? 0 : 1
-    // 0x1cdeeeba4, 0x1cdeeebb0
-    return w20 & 1
-}
+// UNREAD 0x1cdeeeb38
 
 // 0x1cdffb04c
 // 0x1cdffb04c
@@ -933,88 +794,7 @@ import Observation
 // 0x1cdffb240
 
 extension HostedContent {
-    func port_1cdffb04c(_ p: UnsafePointer<UInt8>) {
-        // 0x1cdffb06c, 0x1cdffb070
-        let x21 = self
-        let x20 = p
-
-        // 0x1cdffb078, 0x1cdffb080
-        let x19: Any.Type = Observation.Tracking.Options.self
-
-        // 0x1cdffb084, 0x1cdffb0ac
-        // 0x1cdffb0b0, 0x1cdffb0c0
-        let size = MemoryLayout<Observation.Tracking.Options>.size
-
-        // 0x1cdffb0cc
-        // 0x1cdffb0d8, 0x1cdffb0e4
-        let x23 = UnsafeMutableRawPointer.allocate(byteCount: size, alignment: 16)
-        defer { x23.deallocate() }
-
-        // 0x1cdffb0ec
-        let w25: UInt8 = x20.pointee
-
-        // 0x1cdffb0f0
-        let x26 = x21.windowProperties
-
-        // 0x1cdffb0f4, 0x1cdffb100, 0x1ce1fa9a8
-        // UNREAD 0x1ce1fa9a8
-        let x24: AnyKeyPath = unreadKeyPath_1ce1fa9a8()
-
-        // 0x1cdffb104, 0x1cdffb110, 0x1e7911000
-        let x20registrar = registrarAddress(of: x26)   // 0x1e7911000
-
-        // 0x1cdffb110, 0x1cdffb11c
-        var tmpSubject: AnyObject = x26
-
-        let x2witness = fn_1cdee44d4() // 0x1cdee44d4
-
-        // 0x1cdffb148, 0x1cdffb158
-        x20registrar.access(&tmpSubject, keyPath: x24, witness: x2witness)
-
-        // 0x1cdffb158
-        _ = x24
-
-        // 0x1cdffb15c, 0x1cdffb174, 0x1e6362000
-        let raw = fieldRaw64(of: x26, at: 0x10)   // 0x1e6362000
-        // 0x1cdffb174, 0x1cdffb17c
-        let w26: UInt8 = (raw & 0xff00) == 0x500 ? 4 : UInt8(truncatingIfNeeded: raw >> 8)
-
-        // 0x1cdffb180, 0x1cdffb184
-        x23.storeBytes(of: Observation.Tracking.Options.didSet, as: Observation.Tracking.Options.self)
-
-        // 0x1cdffb188, 0x1cdffb190
-        _ = (x21, w25, w26)
-
-        // 0x1cdffb194, 0x1cdffb1a4, 0x1ee6a5000
-        let boxA = AllocBoxA()
-
-        // 0x1cdffb1ac, 0x1cdffb1b4
-        boxA.weakSelf = x21
-
-        // 0x1cdffb1b8, 0x1cdffb1d4, 0x1ee6a5000
-        let boxB = AllocBoxB(boxA: boxA, flag: w26)
-
-        // 0x1cdffb1d8
-        _ = boxA
-
-        // 0x1cdffb1dc, 0x1cdffb234
-        // 0x1cdffd52c
-        // UNREAD 0x1e0169430
-        var swifterror: Error? = nil
-        _ = swifterror
-        Observation.withObservationTracking(
-            { fn_1cdffd504(HostedContentApplyContext(hostedContent: x21, old: w25, new: w26), x26) },   // 0x1cdffd504
-            options: x23.load(as: Observation.Tracking.Options.self),
-            onChange: { fn_1cdffb8ec(boxB.boxA, boxB.flag != 0) }   // 0x1cdffd52c
-        )
-
-        // 0x1cdffb23c
-        _ = boxB
-        // 0x1cdffb240, 0x1cdffb254
-        x23.load(as: Observation.Tracking.Options.self)
-        // 0x1cdffb258
-        _ = boxA
-    }
+    // UNREAD 0x1cdffb04c
 }
 
 private func unreadKeyPath_1ce1fa9a8() -> AnyKeyPath { fatalError("UNREAD 0x1ce1fa9a8") }
