@@ -26,7 +26,8 @@ extension MCUI {
 
         // 0x1ce14c004
         func body(content: Content) -> some View {
-            unread_1ce14c004(content)   // UNREAD 0x1ce14c004
+            // UNREAD 0x1ce14be68
+            unread_1ce14be68(content, edge, value)
         }
     }
 }
@@ -39,7 +40,10 @@ extension MCUI {
 
         // 0x1ce14bc54
         func body(content: Content) -> some View {
-            unread_1ce14bc54(content)   // UNREAD 0x1ce14bc54
+            let maxDuration: Double = __maxDuration.wrappedValue   // 0x1ce14be00
+            unread_1ce150c90(content)                              // UNREAD 0x1ce150c90
+            unread_1ce14e688(content)                              // UNREAD 0x1ce14e688
+            return unread_1cdee8fe4(content, maxDuration)          // UNREAD 0x1cdee8fe4
         }
     }
 }
@@ -124,8 +128,12 @@ extension MCUI.MetadataInteractionModifier: ViewModifier where A: MCUI.NowPlayin
 }
 #endif
 
-func unread_1ce14c004<V: View>(_ content: V) -> V { fatalError("UNREAD 0x1ce14c004") }
+func unread_1ce14be68<V: View>(_ content: V, _ edge: HorizontalEdge, _ value: CGFloat?) -> some View { fatalError("UNREAD 0x1ce14be68") }
 
-func unread_1ce14bc54<V: View>(_ content: V) -> V { fatalError("UNREAD 0x1ce14bc54") }
+func unread_1ce150c90<V: View>(_ content: V) { fatalError("UNREAD 0x1ce150c90") }
+
+func unread_1ce14e688<V: View>(_ content: V) { fatalError("UNREAD 0x1ce14e688") }
+
+func unread_1cdee8fe4<V: View>(_ content: V, _ maxDuration: Double) -> V { fatalError("UNREAD 0x1cdee8fe4") }
 
 func unread_1cdf55fec<V: View>(_ content: V) -> V { fatalError("UNREAD 0x1cdf55fec") }
