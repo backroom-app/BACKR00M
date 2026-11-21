@@ -212,7 +212,7 @@ extension MCUI.Artwork: View {
         fatalError("UNREAD 0x1cdff6934")
     }
 
-    // UNREAD 0x1cdedff00
+    // 0x1cdedff00
     func unread_0x1cdedff00() -> Text {
         fatalError("UNREAD 0x1cdedff00")
     }
@@ -350,15 +350,19 @@ func fn_1ce09cab8<Input>(_ input: Input) -> some View {
     let fields = unread_1ce09cab8_fields(input)     // UNREAD 0x1ce09cab8
     let layerType = unread_1ce09ce48()             // UNREAD 0x1ce09ce48
     return _CALayerView(type: layerType) { layer in
-        unread_1ce09d75c(layer, fields)            // UNREAD 0x1ce09d75c
+        fn_1ce09d75c(layer, fields)  // 0x1ce09d75c
     }
 }
 // UNREAD 0x1ce09cab8
 func unread_1ce09cab8_fields<Input>(_ input: Input) -> (Any, UInt8, Any, UInt8, UInt8) { fatalError("UNREAD 0x1ce09cab8") }
 // UNREAD 0x1ce09ce48
 func unread_1ce09ce48() -> CALayer.Type { fatalError("UNREAD 0x1ce09ce48") }
-// UNREAD 0x1ce09d75c
-func unread_1ce09d75c(_ layer: CALayer, _ fields: (Any, UInt8, Any, UInt8, UInt8)) { fatalError("UNREAD 0x1ce09d75c") }
+// 0x1ce09d75c
+func fn_1ce09d75c(_ layer: CALayer, _ fields: (Any, UInt8, Any, UInt8, UInt8)) {
+    unread_1ce09b73c(layer, fields.0, fields.1, fields.2, (fields.3, fields.4))
+}
+// UNREAD 0x1ce09b73c
+func unread_1ce09b73c(_ layer: CALayer, _ a: Any, _ b: UInt8, _ c: Any, _ flags: (UInt8, UInt8)) { fatalError("UNREAD 0x1ce09b73c") }
 func fn_1ce1d6af8(_ image: UIImage?) {  // 0x1ce1d6af8
     unread_1ce1d6af8_store(image)  // 0x1e6369298
     fn_1ce1d6bd8(nil)  // 0x1ce1d6bd8
@@ -658,8 +662,8 @@ extension MCUI {
 #if MCUI_NEEDS_MCUI
 // UNREAD 0x1ce0143f0
 func unread_1ce0143dc_log() { fatalError("UNREAD 0x1ce0143f0") }
-// UNREAD 0x1ce014420
-func unread_1ce0143dc_witness() { fatalError("UNREAD 0x1ce014420") }
+// UNREAD 0x1ce014430
+func unread_1ce0143dc_witness() { fatalError("UNREAD 0x1ce014430") }
 // UNREAD 0x1cdfff504
 func unread_1cdfff504() -> Any { fatalError("UNREAD 0x1cdfff504") }
 extension MCUI {
@@ -824,14 +828,14 @@ extension MCUI {
 
 #if MCUI_UNREAD
 // 0x1cdece3d4
-func fn_1cdece3d4(_ x0: Any, _ x1: Any, _ x2: (Int) -> Any) -> Any {
-    let object = x2(0)
-    unread_1cdece3d4(object, x1, x0)
-    return x1
+func fn_1cdece3d4(_ first: Any, _ second: Any, _ supply: (Int) -> Any) -> Any {
+    let object = supply(0)
+    unread_1cdece3d4(object, second, first)
+    return second
 }
 
 // UNREAD 0x1cdece3d4
-func unread_1cdece3d4(_ object: Any, _ x1: Any, _ x0: Any) { fatalError("UNREAD 0x1cdece3d4") }
+func unread_1cdece3d4(_ object: Any, _ second: Any, _ first: Any) { fatalError("UNREAD 0x1cdece3d4") }
 
 // 0x1cdee9838
 // UNREAD 0x1ce0a93e4
