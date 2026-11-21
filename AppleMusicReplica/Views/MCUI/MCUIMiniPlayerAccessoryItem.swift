@@ -71,5 +71,35 @@ extension MCUI {
                 .hoverEffect(.automatic, isEnabled: true) // 0x1d014afa0
         }
     }
+
+    // 0x1ce13d170
+    struct LiveBadge: View {
+        // UNREAD 0x1ce13d170
+        var body: some View { unread_1ce13d170() }
+
+        // UNREAD 0x1ce13d170
+        func unread_1ce13d170() -> some View { fatalError("UNREAD 0x1ce13d170") }
+    }
+
+    // 0x1ce13d0d0
+    struct BackwardsTransportButton<A: NowPlayingController>: View {
+        @RootController<A> var controller
+
+        var body: some View {
+            unread_1ce13d0d0()
+        }
+    }
+
+    // 0x1ce13d0d0
+    struct ForwardsTransportButton<A: NowPlayingController>: View {
+        @RootController<A> var controller
+
+        var body: some View {
+            unread_1ce13d0d0()
+        }
+    }
+
+    // UNREAD 0x1ce13d0d0
+    func unread_1ce13d0d0() -> EmptyView { fatalError("UNREAD 0x1ce13d0d0") }
 }
 #endif
