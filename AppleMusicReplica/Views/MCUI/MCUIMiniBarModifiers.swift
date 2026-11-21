@@ -187,14 +187,14 @@ func fn_1cdee28dc(_ proxy: GeometryProxy) -> CGRect {
 
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 // 0x1ce1bdac0
-func fn_1ce1bdac0<A: NowPlayingController>(_ proxy: MCUI.NowPlayingViewControllerProxy<A>, _ value: MCUI.TapExcludedGeometries?) {
+func fn_1ce1bdac0<A: MCUI.NowPlayingController>(_ proxy: MCUI.NowPlayingViewControllerProxy<A>, _ value: MCUI.TapExcludedGeometries?) {
     if let viewController = proxy.viewController {                               // 0x1ce1bdae0
         fn_1ce1baf24(viewController, value)                                      // 0x1ce1bdb0c, 0x1ce1bdb14
     }
 }
 
 // 0x1ce1baf24
-func fn_1ce1baf24<A: NowPlayingController>(_ viewController: MCUI.NowPlayingViewController<A>, _ value: MCUI.TapExcludedGeometries?) {
+func fn_1ce1baf24<A: MCUI.NowPlayingController>(_ viewController: MCUI.NowPlayingViewController<A>, _ value: MCUI.TapExcludedGeometries?) {
     viewController.miniPlayerAccessoryControlsGeometry = value
 }
 #endif

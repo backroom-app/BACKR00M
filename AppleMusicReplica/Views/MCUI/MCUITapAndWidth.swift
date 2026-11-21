@@ -9,6 +9,10 @@ extension MCUI {
     }
 }
 
+#if MCUI_NEEDS_NPVM
+extension MCUI.TapExcludedGeometries: MCUI.PointContainable {}
+#endif
+
 extension MCUI {
     // 0x1ce249810
     struct ApplyingWidthConstraints: ViewModifier {
