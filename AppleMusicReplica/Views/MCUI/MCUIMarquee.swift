@@ -73,9 +73,13 @@ func fn_1ce1de0a4<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> som
     ZStack(alignment: .center) {
         unread_1ce1de6ec(view)   // UNREAD 0x1ce1de6ec
     }
-    .onAppear { unread_1ce1de6fc(view) }   // UNREAD 0x1ce1de6fc
-    .onDisappear { unread_1ce1de704(view) }   // UNREAD 0x1ce1de704
+    .onAppear { fn_1ce1de6fc(view) }   // 0x1ce1de6fc
+    .onDisappear { fn_1ce1de704(view) }   // 0x1ce1de704
 }
 func unread_1ce1de6ec<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View { fatalError("UNREAD 0x1ce1de6ec") }
-func unread_1ce1de6fc<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { fatalError("UNREAD 0x1ce1de6fc") }
-func unread_1ce1de704<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { fatalError("UNREAD 0x1ce1de704") }
+// 0x1ce1de6fc
+func fn_1ce1de6fc<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { unread_1ce1de70c(true, view) }
+// UNREAD 0x1ce1de70c
+func unread_1ce1de70c<C: View, P: View>(_ appeared: Bool, _ view: MCUI.ShownWhenAppeared<C, P>) { fatalError("UNREAD 0x1ce1de70c") }
+// 0x1ce1de704
+func fn_1ce1de704<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { unread_1ce1de70c(false, view) }
