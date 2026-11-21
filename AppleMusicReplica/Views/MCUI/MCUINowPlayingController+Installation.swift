@@ -90,8 +90,8 @@ extension MCUI {
         // func hideFullWindowPlayer(animated: Bool) { <log>; transition(to: .mini, animated: animated) }         // 0x1ce0b89e4
 
         // 0x1ce0b8a30
-        func unread_0x1ce0b8a30() { unread_0x1ce1b4efc() }   // UNREAD 0x1ce1b4efc
-        func unread_0x1ce1b4efc() {}   // UNREAD 0x1ce1b4efc
+        func unread_0x1ce0b8a30() { fatalError("UNREAD 0x1ce0b8a30") }
+        func unread_0x1ce1b4efc() { fatalError("UNREAD 0x1ce1b4efc") }
 
         // 0x1ce0b8b40
         // 0x1ce0b8d08

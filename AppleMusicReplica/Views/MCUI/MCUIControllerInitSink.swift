@@ -15,12 +15,12 @@ extension MCUI.NowPlayingViewController {
 
     // 0x1ce1b61e8
     func unread_1ce1b61e8(_ flag: Bool) {
-        preconditionFailure("UNREAD 0x1ce1b61e8")
+        fatalError("UNREAD 0x1ce1b61e8")
     }
 
     // 0x1ce1b8270
     func unread_1ce1b8270(_ flag: Bool) {
-        preconditionFailure("UNREAD 0x1ce1b8270")
+        fatalError("UNREAD 0x1ce1b8270")
     }
 }
 #endif
