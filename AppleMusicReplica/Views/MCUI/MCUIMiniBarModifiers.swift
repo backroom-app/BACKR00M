@@ -77,6 +77,13 @@ extension MCUI {
     }
 }
 
+extension View {
+    // 0x1cdee9428
+    func fn_1cdee9428(_ identifier: String, attributes: [String]) -> some View {
+        modifier(MCUI.AutomationModifier(identifier: identifier, attributes: attributes))
+    }
+}
+
 // 0x1ce2393d8
 // 0x1ce2393d8, 0x1ce239414
 #if MCUI_NEEDS_MCUI
