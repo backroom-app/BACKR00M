@@ -271,14 +271,14 @@ extension MCUI {
         @StateObject var state: AnimatedViewState
 
         var body: some View { // 0x1ce0ebd50
-            let content = _CAPackageView(selectedState: selectedState, state: ObservedObject(wrappedValue: state.wrappedValue)) // 0x1ce0ebe4c..0x1ce0ebf40
+            let content = _CAPackageView(selectedState: selectedState, state: state) // 0x1ce0ebe4c..0x1ce0ebf40
             let appearedContent = ModifiedContent(content: content, modifier: _AppearanceActionModifier(appear: {
                 // 0x1ce0ede1c
-                MCUI.fn_1ce0ec0b4(isAnimating: isAnimating, state: state.wrappedValue)
+                MCUI.fn_1ce0ec0b4(isAnimating: isAnimating, state: state)
             }, disappear: nil)) // 0x1ce0ebfa0..0x1ce0ebfb8
             return appearedContent.onChange(of: isAnimating, initial: false) { _, _ in // 0x1ce0ec054
                 // 0x1ce0edd0c
-                MCUI.fn_1ce0ec0b4(isAnimating: isAnimating, state: state.wrappedValue)
+                MCUI.fn_1ce0ec0b4(isAnimating: isAnimating, state: state)
             }
         }
     }
