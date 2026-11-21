@@ -26,6 +26,17 @@ class TranslateRequestTests(unittest.TestCase):
         out = relay.anthropic_to_openai({"model": "claude-haiku-5-5", "max_tokens": 10, "messages": [{"role": "user", "content": "x"}]})
         self.assertEqual(out["reasoning_effort"], "max")
 
+    def test_reasoning_object_style(self):
+        with mock.patch.object(relay, "REASONING_STYLE", "object"), mock.patch.object(relay, "REASONING_EFFORT", "high"):
+            out = relay.anthropic_to_openai({"model": "claude-haiku-5-5", "max_tokens": 10, "messages": [{"role": "user", "content": "x"}]})
+        self.assertEqual(out["reasoning"], {"effort": "high"})
+        self.assertNotIn("reasoning_effort", out)
+
+    def test_upstream_error_body_logged(self):
+        with mock.patch.object(relay.sys, "stderr") as err:
+            relay.log_line("lithos", "/v1/messages", 503, "no capacity")
+        self.assertIn("no capacity", "".join(c.args[0] for c in err.write.call_args_list))
+
     def test_large_max_tokens_kept(self):
         out = relay.anthropic_to_openai({"model": "claude-haiku-5-5", "max_tokens": 32000, "messages": [{"role": "user", "content": "x"}]})
         self.assertEqual(out["max_tokens"], 32000)
