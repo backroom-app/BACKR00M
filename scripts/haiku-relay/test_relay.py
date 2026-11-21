@@ -37,6 +37,19 @@ class TranslateRequestTests(unittest.TestCase):
             relay.log_line("lithos", "/v1/messages", 503, "no capacity")
         self.assertIn("no capacity", "".join(c.args[0] for c in err.write.call_args_list))
 
+    def test_rate_limit_waits_instead_of_exceeding(self):
+        clock = [0.0]
+        slept = []
+        def sleep(s):
+            slept.append(s)
+            clock[0] += s
+        limiter = relay.RateLimiter(3, 60, now=lambda: clock[0], sleep=sleep)
+        for _ in range(3):
+            limiter.acquire()
+        self.assertEqual(slept, [])
+        limiter.acquire()
+        self.assertEqual(slept, [60.0])
+
     def test_large_max_tokens_kept(self):
         out = relay.anthropic_to_openai({"model": "claude-haiku-5-5", "max_tokens": 32000, "messages": [{"role": "user", "content": "x"}]})
         self.assertEqual(out["max_tokens"], 32000)
