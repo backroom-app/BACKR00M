@@ -390,6 +390,23 @@ final class MediaLibrary: ObservableObject {
             ?? folderAlbumName(for: item)?.lowercased() ?? ""
     }
 
+    nonisolated static func fillingAlbumArtist(_ tracks: [MediaItem]) -> [MediaItem] {
+        var artistsByTitle: [String: Set<String>] = [:]
+        for t in tracks {
+            guard let album = t.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !album.isEmpty, let artist = t.albumArtistName, !artist.isEmpty else { continue }
+            artistsByTitle[album.lowercased(), default: []].insert(ArtistCredits.primary(artist))
+        }
+        return tracks.map { t in
+            guard t.albumArtistName == nil,
+                  let album = t.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+                  let artists = artistsByTitle[album], artists.count == 1 else { return t }
+            var filled = t
+            filled.albumArtistName = artists.first
+            return filled
+        }
+    }
+
     nonisolated static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
         // Dedup by track id BEFORE grouping: the incremental-scan accumulator
         // seeds with the cached rows, then the progress callback appends
@@ -442,7 +459,7 @@ final class MediaLibrary: ObservableObject {
         // junk embedded tags (song-title-as-album like "XTCY"), the folder
         // structure is the owner's real curation. Files sitting directly
         // in the library root have no folder to name them and keep "".
-        let grouped = Dictionary(grouping: unshadowed) {
+        let grouped = Dictionary(grouping: Self.fillingAlbumArtist(unshadowed)) {
             Self.groupingKey(for: $0)
         }
         let albums = grouped.values.map { albumTracks in
