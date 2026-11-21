@@ -73,6 +73,19 @@ func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
 // UNREAD 0x1cdeb7478, 0x1cdece438, 0x1cdee33cc
 // 0x1cdeefc48
 
+// 0x1cdeb7478
+func fn_1cdeb7478(_ owner: Any) -> Bool {
+    let observed = unread_1cdeb7478_observed(owner)   // UNREAD 0x1cdeb7478
+    unread_1cdeb7478_access(observed)                 // UNREAD 0x1cdeb7478
+    return unread_1cdeb7478_flag(observed)            // UNREAD 0x1cdeb7478
+}
+// UNREAD 0x1cdeb7478
+func unread_1cdeb7478_observed(_ owner: Any) -> Any { fatalError("UNREAD 0x1cdeb7478") }
+// UNREAD 0x1cdeb7478
+func unread_1cdeb7478_access(_ observed: Any) { fatalError("UNREAD 0x1cdeb7478") }
+// UNREAD 0x1cdeb7478
+func unread_1cdeb7478_flag(_ observed: Any) -> Bool { fatalError("UNREAD 0x1cdeb7478") }
+
 // 0x1ce176d4c
 // UNREAD 0x1ce177fc0
 // UNREAD 0x1d01486a0

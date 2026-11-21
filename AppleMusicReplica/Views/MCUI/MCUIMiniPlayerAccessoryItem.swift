@@ -74,6 +74,9 @@ extension MCUI {
 
     // 0x1ce13d170
     struct LiveBadge: View {
+        @Environment(\.colorSchemeContrast) var contrast
+        @Environment(\.accessibilityReduceTransparency) var reduceTransparency
+
         // UNREAD 0x1ce13d170
         var body: some View { unread_1ce13d170() }
 
@@ -83,7 +86,13 @@ extension MCUI {
 
     // 0x1ce13d0d0
     struct BackwardsTransportButton<A: NowPlayingController>: View {
+        @Environment(MCUI.NPVM.TransportControls.self) var transportControls
         @RootController<A> var controller
+
+        init() {
+            _transportControls = Environment(MCUI.NPVM.TransportControls.self)
+            _controller = RootController<A>()
+        }
 
         var body: some View {
             MCUI.unread_1ce13d0d0()
@@ -92,7 +101,13 @@ extension MCUI {
 
     // 0x1ce13d0d0
     struct ForwardsTransportButton<A: NowPlayingController>: View {
+        @Environment(MCUI.NPVM.TransportControls.self) var transportControls
         @RootController<A> var controller
+
+        init() {
+            _transportControls = Environment(MCUI.NPVM.TransportControls.self)
+            _controller = RootController<A>()
+        }
 
         var body: some View {
             MCUI.unread_1ce13d0d0()

@@ -4,7 +4,7 @@ extension MCUI {
 #if MCUI_NEEDS_MCUI
     // 0x1ce2472f4
     struct NowPlayingFooterLayout {
-        var layout: Layout                                                                     // UNREAD 0x1ce2472f4
+        var layout: Layout
 
         // 0x1ce247428
         enum Layout {
