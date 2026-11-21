@@ -1365,58 +1365,7 @@ extension NowPlayingViewController {
 // UNREAD 0x1cded4c74
 
 extension NowPlayingViewController {
-    func initRangeThree(slot168: AnyObject, slot22: AnyObject, slot20: AnyCancellable, cancellables: inout Set<AnyCancellable>) {
-        let observedValue = slot168 // 0x1cded509c
-        observedValue.method8(self, slot22) // 0x1cded50b4
-        let cancellableSlot = slot20 // 0x1cded50c0
-        cancellableSlot.store(in: &cancellables) // 0x1cded50d8
-        let notificationCenterType = NSNotificationCenter.self // 0x1cded50f0
-        let defaultCenter = NotificationCenter.default // 0x1cded50f8
-        let notificationName = globalNotificationNameA // 0x1cded5110
-        let namePublisher = defaultCenter.publisher(for: notificationName, object: nil) // 0x1cded5124
-        let slot88 = x25 // 0x1cded5134
-        let mainQueue = DispatchQueue.main // 0x1cded5138
-        let receiverSlot = slot_e0 // 0x1cded5144
-        unnamedWitness(receiverSlot, 1, 1, slot8, slot10, slot28) // 0x1cded5174
-        let scheduledPublisher = unnamedCall_1cdebd834(receiverSlot) // 0x1cded51fc
-        let slot70 = slot_stored_at_0x200 // 0x1cded5200
-        slot70.method8(slot22, x25) // 0x1cded5224
-        let inlineClosureContext = allocateClosureContext(size: 0x18) // 0x1cded523c
-        let weakBoxA = inlineClosureContext // 0x1cded5244
-        weakBoxA.weakInit(x24) // 0x1cded5248
-        let closureContextB = allocateClosureContext(size: 0x28) // 0x1cded5260
-        closureContextB.capture(x23, x26) // 0x1cded5270
-        closureContextB.capture(weakBoxA) // 0x1cded5274
-        let sinkClosureA = closureFunctionA_0x1ce1c2000 // 0x1cded5284
-        let sinkResultA = unnamedCall_1cdebcc50(sinkClosureA, closureContextB, x19) // 0x1cded5294
-        let sinkCancellableA = sinkResultA // 0x1cded529c
-        let sinkSubscriberA = sinkCancellableA.sink(receiveValue: closureFunctionB_0x1ce1c2000) // 0x1cded52cc
-        let observationA = sinkSubscriberA // 0x1cded52d0
-        let slot80Method = slot_stored_at_0x2e8 // 0x1cded52dc
-        slot80Method.method8(slot28, x24) // 0x1cded52fc
-        let slot19Cancellable = slot19 // 0x1cded5308
-        slot19Cancellable.store(in: &cancellables) // 0x1cded5320
-        let secondDefaultCenter = NotificationCenter.default // 0x1cded5338
-        let namePublisherB = secondDefaultCenter.publisher(for: globalNotificationNameB, object: nil) // 0x1cded5358
-        let slot88Second = slot88 // 0x1cded5368
-        let mainQueueSecond = DispatchQueue.main // 0x1cded5370
-        let receiverSlotSecond = slot_e0 // 0x1cded537c
-        unnamedWitness(receiverSlotSecond, 1, 1, slot8, slot10, slot28) // 0x1cded53ac
-        let scheduledPublisherSecond = unnamedCall_1cdebd834(receiverSlotSecond) // 0x1cded53f4
-        let slot70Second = slot70 // 0x1cded53f8
-        slot70Second.method8(slot22, x23) // 0x1cded5414
-        let inlineClosureContextB = allocateClosureContext(size: 0x18) // 0x1cded542c
-        let weakBoxB = inlineClosureContextB // 0x1cded5430
-        weakBoxB.weakInit(slot58) // 0x1cded5444
-        let closureContextC = allocateClosureContext(size: 0x28) // 0x1cded5460
-        closureContextC.capture(slot_e8, x27) // 0x1cded546c
-        closureContextC.capture(weakBoxB) // 0x1cded5470
-        let sinkClosureB = closureFunctionC_0x1ce1c2000 // 0x1cded5484
-        let sinkResultB = unnamedCall_1cdebcc50(sinkClosureB, closureContextC, slot78) // 0x1cded5498
-        let sinkCancellableB = sinkResultB // 0x1cded54a0
-        let slot80Second = slot_stored_at_0x2e8 // 0x1cded54b8
-// 0x1cded54bc
-}
+    // UNREAD 0x1cded509c
 }
 func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
     func nowPlayingPresentationState<Controller>(_ viewController: NowPlayingViewController<Controller>) -> NowPlayingPresentationSnapshot { // 0x1ce1ba3cc
