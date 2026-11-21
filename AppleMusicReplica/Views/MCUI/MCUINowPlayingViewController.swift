@@ -252,7 +252,7 @@ extension MCUI {
             let containerWidth = bounds.width                       // 0x1cdeb2b54
             let containerHeight = bounds.height                     // 0x1cdeb2b58
             let environment = traitCollection.tabAccessoryEnvironment.rawValue // 0x1cdeb2b78
-            let position: NPVM.NowPlayingMiniPlayerPosition? = environment == 2 ? .regular : (environment == 3 ? .inline : nil) // 0x1cdeb2b94
+            let position: MCUI.NowPlayingMiniPlayerPosition? = environment == 2 ? .regular : (environment == 3 ? .inline : nil) // 0x1cdeb2b94
             windowProperties.miniPlayerHorizontalSizeClass = UserInterfaceSizeClass(traitCollection.horizontalSizeClass) // 0x1cdeb2bc0
             if traitCollection.horizontalSizeClass == .compact {    // 0x1cdeb2be8
                 if isInstalling { windowProperties.fn_1cdff1384(animated: false, size: CGSize(width: containerWidth, height: containerHeight), position: position); return } // 0x1cdeb2c20
@@ -633,9 +633,9 @@ func unread_1e790c390() -> Animation? {
 }
 
 #if MCUI_NEEDS_NPVM
-extension NPVM.WindowProperties {
+extension MCUI.NPVM.WindowProperties {
     // 0x1cdff1384
-    func fn_1cdff1384(animated: Bool, size: CGSize, position: NPVM.NowPlayingMiniPlayerPosition?) {
+    func fn_1cdff1384(animated: Bool, size: CGSize, position: MCUI.NowPlayingMiniPlayerPosition?) {
         if miniPlayerContainerSize != size {                        // 0x1cdff14cc
             MCUI.nowPlayingLogger.log(level: .default, "Updating mini player container size: <w: \(size.width.description); h: \(size.height.description)>. animated: \(animated, privacy: .public).") // 0x1cdff1624
             miniPlayerContainerSize = size                          // 0x1cdff16e0
@@ -723,7 +723,7 @@ extension MCUI {
             // 0x1cded4f8c
             statePublisher
                 .receive(on: DispatchQueue.main)
-                .sink { [weak self] a, b in self?.fn_1ce1b50dc(a, b) }   // 0x1ce1c2b84
+                .sink { [weak self] a in self?.unread_1ce1c2b84(a) }   // 0x1ce1c2b84
                 .store(in: &subscriptions)
             // 0x1cded5124
             NotificationCenter.default
@@ -922,6 +922,10 @@ extension MCUI {
             var a = a
             var b = b
             delegate?.unread_1ce1b5180(&a, &b)   // 0x1ce1b5180
+        }
+        // UNREAD 0x1ce1c2b84
+        func unread_1ce1c2b84(_ a: UInt8) {
+            preconditionFailure("UNREAD 0x1ce1c2b84")
         }
         // 0x1ce1b5fa0
         func fn_1ce1b5fa0(_ geometryView: UIView) {
