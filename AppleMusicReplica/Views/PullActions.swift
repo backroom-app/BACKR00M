@@ -10,7 +10,7 @@ struct PullAction: Identifiable {
 }
 
 extension View {
-    /// Replaces toolbar buttons with an edge menu, plus Reachability.
+    /// Replaces toolbar buttons with an edge menu.
     ///
     /// - Menu: drag in from the right edge within a band 1/8 of the screen
     ///   tall centered vertically. One glass panel opens left of the thumb, a
@@ -18,10 +18,6 @@ extension View {
     ///   The row level with the thumb is picked (tick per change); release
     ///   runs it. Back toward the edge, or above/below the panel: nothing is
     ///   picked and release just closes.
-    /// - Reachability: at the top of the scroll, a downward swipe starting in
-    ///   the middle third lowers the content so the view's quarter line sits
-    ///   at the release point; tap the freed area or swipe up to raise it. A
-    ///   downward swipe from the bottom third does nothing there.
     func pullActions(_ actions: [PullAction]) -> some View {
         modifier(PullActionsModifier(actions: actions))
     }
@@ -36,12 +32,6 @@ private struct PullActionsModifier: ViewModifier {
     @State private var selected: Int?
     /// Where the edge drag started; the panel is centered on its height.
     @State private var origin: CGPoint = .zero
-    /// Reachability: how far the content sits lowered. Swipe only: nothing
-    /// moves while dragging; on release it settles with the view's quarter
-    /// line under the finger.
-    @State private var drop: CGFloat = 0
-    @State private var reached = false
-    @State private var settledDrop: CGFloat = 0
     @State private var viewHeight: CGFloat = 0
 
     /// Inward drag that opens the panel; also how far from the edge the thumb
@@ -62,17 +52,7 @@ private struct PullActionsModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .offset(y: drop)
-            .overlay(alignment: .top) {
-                // Lowered: tapping the freed top area raises the content again.
-                if reached {
-                    Color.clear
-                        .frame(height: drop)
-                        .contentShape(Rectangle())
-                        .onTapGesture { raise() }
-                }
-            }
-            .gesture(EdgePickerGesture(isReached: reached, onChange: changed, onEnd: ended))
+            .gesture(EdgePickerGesture(onChange: changed, onEnd: ended))
             .overlay(alignment: .topTrailing) { panel }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewHeight = $0 }
     }
@@ -124,9 +104,7 @@ private struct PullActionsModifier: ViewModifier {
 
     // MARK: Gesture
 
-    private func changed(_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) {
-        // Reachability is swipe only: nothing moves until release.
-        guard zone == .edge else { return }
+    private func changed(_ translation: CGPoint, _ location: CGPoint) {
         origin = CGPoint(x: location.x - translation.x, y: location.y - translation.y)
         pull = max(0, -translation.x)
         if !armed, pull >= threshold {
@@ -149,61 +127,23 @@ private struct PullActionsModifier: ViewModifier {
         return actions.indices.contains(row) ? row : nil
     }
 
-    /// Lowering that puts the view's quarter line under the finger.
-    private func reachTarget(_ fingerY: CGFloat, _ size: CGSize) -> CGFloat {
-        min(size.height * 0.6, max(0, fingerY - size.height / 4))
-    }
-
-    private func ended(_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) {
-        switch zone {
-        case .edge:
-            TouchLog.log("edge menu END armed=\(armed) selected=\(selected.map(String.init) ?? "none")")
-            if armed, let selected, actions.indices.contains(selected) { actions[selected].perform() }
-            withAnimation(.spring(duration: 0.25)) {
-                armed = false
-                pull = 0
-                selected = nil
-            }
-        case .reach:
-            // A swipe settles the quarter line under the release point.
-            if translation.y > 30 {
-                UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.5)
-                settledDrop = reachTarget(location.y, size)
-                withAnimation(.spring(duration: 0.35, bounce: 0.15)) { drop = settledDrop; reached = true }
-            } else {
-                raise()
-            }
-        case .raise:
-            if translation.y < -30 { raise() }
-        case .inert:
-            break
+    private func ended() {
+        TouchLog.log("edge menu END armed=\(armed) selected=\(selected.map(String.init) ?? "none")")
+        if armed, let selected, actions.indices.contains(selected) { actions[selected].perform() }
+        withAnimation(.spring(duration: 0.25)) {
+            armed = false
+            pull = 0
+            selected = nil
         }
     }
-
-    private func raise() {
-        withAnimation(.spring(duration: 0.35, bounce: 0.1)) { drop = 0; reached = false }
-    }
 }
 
-/// Where a drag started, decided once when the pan begins.
-private enum PullZone {
-    /// Right edge, in the band 1/8 tall centered on the screen, moving inward: the menu.
-    case edge
-    /// Middle third, scrolled to the top, moving down: Reachability.
-    case reach
-    /// Bottom third, scrolled to the top, moving down: swallowed.
-    case inert
-    /// Content lowered, moving up: raise it.
-    case raise
-}
-
-/// A pan that claims drags by zone (see `PullZone`) and wins over the
-/// content's scroll for them (the scroll view's pan waits for this one to
-/// fail); anything else fails at once and the scroll proceeds normally.
+/// A pan that claims right-edge drags and wins over the content's scroll for
+/// them (the scroll view's pan waits for this one to fail); anything else
+/// fails at once and the scroll proceeds normally.
 private struct EdgePickerGesture: UIGestureRecognizerRepresentable {
-    let isReached: Bool
-    let onChange: (_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) -> Void
-    let onEnd: (_ zone: PullZone, _ translation: CGPoint, _ location: CGPoint, _ size: CGSize) -> Void
+    let onChange: (_ translation: CGPoint, _ location: CGPoint) -> Void
+    let onEnd: () -> Void
 
     /// How close to the right edge a picker drag must start.
     static let edgeWidth: CGFloat = 28
@@ -216,74 +156,43 @@ private struct EdgePickerGesture: UIGestureRecognizerRepresentable {
         return pan
     }
 
-    func updateUIGestureRecognizer(_ pan: UIPanGestureRecognizer, context: Context) {
-        context.coordinator.isReached = isReached
-    }
-
     func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
         guard let view = pan.view else { return }
-        let zone = context.coordinator.zone
         // Local SwiftUI coordinates (not the UIKit host view's), so the
         // picker overlay and the finger share one origin.
         let location = context.converter.localLocation ?? pan.location(in: view)
         switch pan.state {
         case .changed:
-            onChange(zone, pan.translation(in: view), location, view.bounds.size)
+            onChange(pan.translation(in: view), location)
         case .ended, .cancelled, .failed:
-            onEnd(zone, pan.translation(in: view), location, view.bounds.size)
+            onEnd()
         default:
             break
         }
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        var isReached = false
-        var zone: PullZone = .edge
-
         func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
             guard let pan = g as? UIPanGestureRecognizer, let view = pan.view else { return false }
             let start = pan.location(in: view)
             let v = pan.velocity(in: view)
             let bounds = view.bounds
-            let third = bounds.height / 3
             // Edge band: 1/8 of the height, centered on the screen.
             if start.x > bounds.width - EdgePickerGesture.edgeWidth,
                abs(start.y - bounds.height / 2) < bounds.height / 16,
                v.x < 0, -v.x > abs(v.y) {
-                zone = .edge
                 TouchLog.log("edge menu BEGIN start=(\(Int(start.x)),\(Int(start.y))) v=(\(Int(v.x)),\(Int(v.y)))")
                 return true
             }
             if start.x > bounds.width - 60 {
                 TouchLog.log("edge menu REJECT start=(\(Int(start.x)),\(Int(start.y))) v=(\(Int(v.x)),\(Int(v.y))) bounds=\(Int(bounds.width))x\(Int(bounds.height))")
             }
-            if isReached {
-                guard v.y < 0, -v.y > abs(v.x) else { return false }
-                zone = .raise
-                return true
-            }
-            guard v.y > 0, v.y > abs(v.x), start.y >= third,
-                  Self.scrolledToTop(at: start, in: view) else { return false }
-            zone = start.y < third * 2 ? .reach : .inert
-            return true
+            return false
         }
 
         func gestureRecognizer(_ g: UIGestureRecognizer,
                                shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
             other.view is UIScrollView
-        }
-
-        /// The scroll view under the finger is at its top (or there is none).
-        private static func scrolledToTop(at point: CGPoint, in view: UIView) -> Bool {
-            var v = view.hitTest(point, with: nil)
-            while let current = v {
-                if let scroll = current as? UIScrollView, scroll.isScrollEnabled,
-                   scroll.contentSize.height > scroll.bounds.height - scroll.adjustedContentInset.top {
-                    return scroll.contentOffset.y <= -scroll.adjustedContentInset.top + 1
-                }
-                v = current.superview
-            }
-            return true
         }
     }
 }
