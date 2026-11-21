@@ -92,6 +92,9 @@ struct SearchView: View {
                 } else if isLanding {
                     genreLanding
                 } else {
+                    VStack(spacing: 0) {
+                    scopeSwitcher
+                        .padding(.bottom, 10)
                     List {
                 if scope == .library { librarySections }
                 if scope == .appleMusic {
@@ -146,6 +149,7 @@ struct SearchView: View {
                 // than like a settings screen.
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
+                .listRowBackground(Color.clear)
                 // A drag moves the keyboard with the list instead of
                 // dismissing it outright (Apple Music's behaviour), so the
                 // field cannot silently lose focus on a small scroll.
@@ -162,11 +166,11 @@ struct SearchView: View {
                 // underneath it, blurring behind the glass like Apple Music.
                 // The 10 pt bottom padding preserves the measured gap between
                 // the switcher and the first row below it.
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    scopeSwitcher
-                        .padding(.bottom, 10)
+                .frame(height: resultsPanelHeight)
+                .background { Color.clear.glassCardSurface() }
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.horizontal, 20)
                 }
-
                 }
             }
             // The field lives at the bottom now (safe-area insets below),
@@ -384,6 +388,23 @@ struct SearchView: View {
         query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// The results panel shows five rows at a time and shrinks to fit fewer.
+    private let resultRowHeight: CGFloat = 76
+
+    private var resultsPanelHeight: CGFloat {
+        CGFloat(max(1, min(resultRowCount, 5))) * resultRowHeight
+    }
+
+    private var resultRowCount: Int {
+        switch scope {
+        case .library:
+            return albumHits.count + songHits.count
+        case .appleMusic:
+            return catalog.suggestions.count + catalog.rows.count
+                + moduleSections.reduce(0) { $0 + $1.hits.count }
+        }
+    }
+
     private var genreColumns: [GridItem] {
         [
             GridItem(.fixed(169), spacing: 12, alignment: .leading),
@@ -537,13 +558,6 @@ struct SearchView: View {
         }
     }
 
-    private var glassCard: some View {
-        Color.clear
-            .glassEffect(.regular, in: .rect(cornerRadius: 14, style: .continuous))
-            .padding(.horizontal, 12)
-            .padding(.vertical, 3)
-    }
-
     /// One suggestion row: magnifier, term, 52 pt tall so the list's own
     /// separator lands on the row boundary the trace draws it on.
     private func suggestionRow(_ term: String) -> some View {
@@ -582,7 +596,6 @@ struct SearchView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .listRowBackground(glassCard)
         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
         // Without this a plain list insets the separator to the row's text
         // (x=45.3 here); the trace's dividers start at the row's own leading
@@ -867,7 +880,6 @@ struct SearchView: View {
                         }
                     }
                     .plainMenuTint()
-                    .listRowBackground(glassCard)
                 }
             }
         }
@@ -889,7 +901,6 @@ struct SearchView: View {
                         }
                     }
                     .plainMenuTint()
-                    .listRowBackground(glassCard)
                 }
             }
         }
@@ -914,7 +925,6 @@ struct SearchView: View {
         Section {
             ForEach(catalog.rows) { row in
                 rowView(row)
-                    .listRowBackground(glassCard)
                     // The trace has rows starting at 20 pt (artwork at x=60 px);
                     // a plain list insets to 16.
                     .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
@@ -941,7 +951,6 @@ struct SearchView: View {
                         }
                     }
                     .plainMenuTint()
-                    .listRowBackground(glassCard)
                 }
             }
         }
