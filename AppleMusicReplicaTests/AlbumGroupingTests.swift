@@ -86,6 +86,15 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(albums.count, 1)
     }
 
+    func testDiscWithoutAlbumArtistTagJoinsItsAlbum() {
+        var disc1 = item(artist: "Artist", albumArtist: "Artist", album: "16*29")
+        disc1.discNumber = 1
+        var disc2 = item(artist: "Guest", albumArtist: nil, album: "16*29")
+        disc2.discNumber = 2
+        let albums = MediaLibrary.group(intoAlbums: [disc1, disc2])
+        XCTAssertEqual(albums.count, 1)
+    }
+
     func testGroupSplitsSameTitleAcrossArtists() {
         let tracks = [
             item(artist: "Queen", albumArtist: "Queen", album: "Greatest Hits"),
