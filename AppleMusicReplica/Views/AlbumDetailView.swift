@@ -1495,7 +1495,7 @@ struct AlbumDetailView: View {
                     .blur(radius: 70)
                     // 1.8, not 1.4: a 70pt blur pulls most of the chroma out,
                     // so the tint needs the extra push to survive it.
-                    .saturation(1.8)
+                    .saturation(2.2)
                     // MULTIPLY, not a -0.55 brightness offset. The offset was
                     // absolute: it clamped every cover darker than 55% to
                     // pure black, which is why only a white cover (I AM
@@ -1504,8 +1504,7 @@ struct AlbumDetailView: View {
                     // reference's own top-of-page 52 for white (255 → 51 at
                     // 0.45 over #323232) and lets a dark cover keep its
                     // colour as a ~#1E-#25 tint instead of dying at zero.
-                    .colorMultiply(Color(white: 0.20))
-                    .opacity(0.9)
+                    .colorMultiply(Palette.albumArtworkMultiplier)
                     // 420 * 2.6 = 1092pt: the blur has to over-scan the
                     // whole 852pt page. It used to be 420 * 1.4 = 588pt
                     // pinned to the TOP, so the tint ended exactly where

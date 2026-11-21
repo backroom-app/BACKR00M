@@ -17,6 +17,7 @@ enum Palette {
     // The previously coded #2A2A2C was a trace overlay guess; #2A2A2B is the
     // actual rendered pixel.
     static let separator = Color(hex: 0x2A2A2B)
+    static let albumArtworkMultiplier = Color(hex: 0x616161)
 }
 
 extension Color {
