@@ -878,18 +878,7 @@ typealias Word = UInt64
 // 0x1ce13a7dc
 // UNREAD 0x1ce13a814, 0x1cdeee930
 
-// 0x1ce13a818
-// 0x1ce20f000
-let selfMeta = unread_1ce13a818_selfMetadata(self)
-// 0x1ce13a84c, 0x1ce13a85c
-let selfBox = unread_1ce13a818_selfBox(selfMeta)
-let instanceSize = unread_1ce13a818_instanceSize(selfBox)
-// 0x1ce13a860, 0x1ce13a880
-let contextTemp = unread_1ce13a818_stackAlloc(instanceSize)
-// 0x1ce13a894, 0x1ce13a89c
-let miniPlayerKeyPath = unread_1ce13a818_keyPath(pattern_1ce20f000_a08)
-// 0x1ce13a8a0, 0x1ce13a8bc
-unread_1ce13a818_viewModelCall(contextTemp, arg1, arg2)
+// UNREAD 0x1ce13a818
 // 0x1ce13a8b8
 // UNREAD 0x1ce13a8b8
 
@@ -942,7 +931,6 @@ func fn_1ce13a948() -> some View {
 // 0x1ce13a7b8
 // UNREAD 0x1cdee8944
 // 0x1e8d38a30
-}
 
 // UNREAD 0x1cdee8944
 
