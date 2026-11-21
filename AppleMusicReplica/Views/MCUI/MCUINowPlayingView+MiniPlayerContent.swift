@@ -519,10 +519,14 @@ extension MCUI {
             if isLongPressing { return }                                                 // 0x1ce038f70
             actionSubject.send(.tap)                                                     // 0x1ce038fac
             if !isAnimating { isAnimating = true }                                       // 0x1ce038fb0
-            DispatchQueue.main.async { self.unread_1ce03a000() }                         // 0x1ce039060..0x1ce0391a4
+            DispatchQueue.main.async { self.fn_1ce03a000() }                             // 0x1ce039060..0x1ce0391a4
         }
 
-        func unread_1ce03a000() { fatalError("UNREAD 0x1ce03a000") }
+        // 0x1ce03a000
+        func fn_1ce03a000() { unread_1ce039230() }
+
+        // UNREAD 0x1ce039230
+        func unread_1ce039230() { fatalError("UNREAD 0x1ce039230") }
 
         func touchDown() {                                                  // 0x1ce037de8
             MCUI.nowPlayingLogger.log("TransportControls.LongPressManager registered press began.")   // 0x1ce037f18
@@ -630,7 +634,8 @@ extension MCUI {
         // UNREAD 0x1ce1f9, 0x1cdecc980
         // UNREAD 0x1ce1ff, 0x1cdecca70, 0x1cdeccaa0
         // 0x1ce200020
-        // UNREAD 0x1ce200050, 0x1cdeccc10, 0x1cdeccb18, 0x1cdeccbb0
+        // 0x1ce200050
+        // UNREAD 0x1cdeccc10, 0x1cdeccb18, 0x1cdeccbb0
         // 0x1cdfff154
         // UNREAD 0x1ce034130
         // 0x1ce200088, 0x1cdee48f8, 0x1ce034130, 0x1cdeccc94
@@ -776,32 +781,31 @@ func fn_1ce176b00(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x8: Any) {
     _ = fn_1cded78c8(x0, x1, x2, x3)                        // 0x1cded78c8
     let buffer = unread_1ce176c38(x2, x3)                   // UNREAD 0x1ce176c38
     let lookup = unread_1ce213860()                         // UNREAD 0x1ce213860
-    unread_1cdeebf70(lookup, x8)                            // UNREAD 0x1cdeebf70
+    _ = fn_1cdeebf70(lookup)                                // 0x1cdeebf70
     unread_1ce176c7c(buffer)                                // UNREAD 0x1ce176c7c
-    unread_1cded7c40(lookup)                                // UNREAD 0x1cded7c40
+    // 0x1cded7c40
 }
 // UNREAD 0x1ce176c38
 func unread_1ce176c38(_ x2: Any, _ x3: Any) -> Any { fatalError("UNREAD 0x1ce176c38") }
-// UNREAD 0x1ce213860
-func unread_1ce213860() -> Any { fatalError("UNREAD 0x1ce213860") }
+// 0x1ce213860
 // UNREAD 0x1ce176c7c
 func unread_1ce176c7c(_ buffer: Any) { fatalError("UNREAD 0x1ce176c7c") }
-// UNREAD 0x1cded7c40
-func unread_1cded7c40(_ value: Any) { fatalError("UNREAD 0x1cded7c40") }
 // 0x1cded78c8
 func fn_1cded78c8(_ environment: Any, _ flag: Any, _ keyPathArgument: Any, _ typeArgument: Any) -> AnyObject {
     let valueMetadata = unread_1cded78b0(0xff, keyPathArgument, typeArgument)
     let wrappedValue = unread_1d0177980(environment, flag, valueMetadata)
     return unread_1cded78c8_offset10(wrappedValue)
 }
-// UNREAD 0x1cded78b0
+// 0x1cded78b0
 func unread_1cded78b0(_ tag: UInt32, _ keyPathArgument: Any, _ typeArgument: Any) -> Any { fatalError("UNREAD 0x1cded78b0") }
 // UNREAD 0x1d0177980
 func unread_1d0177980(_ environment: Any, _ flag: Any, _ valueMetadata: Any) -> Any { fatalError("UNREAD 0x1d0177980") }
 // UNREAD 0x1cded78c8
 func unread_1cded78c8_offset10(_ wrappedValue: Any) -> AnyObject { fatalError("UNREAD 0x1cded78c8") }
-// UNREAD 0x1cdeebf70
-func unread_1cdeebf70(_ lookup: Any, _ x8: Any) { fatalError("UNREAD 0x1cdeebf70") }
+// 0x1cdeebf70
+func fn_1cdeebf70(_ lookupID: NowPlayingLookupID) -> some View {
+    fn_1cdeea158(lookupID) // 0x1cdeea158
+}
 // 0x1cded7c40
 
 #endif
@@ -831,7 +835,7 @@ typealias Word = UInt64
 
 // 0x1ce176bcc, 0x1ce176be4
 
-// UNREAD 0x1ce176be8, 0x1ce176bf4, 0x1e8d38000
+// 0x1ce176be8, 0x1ce176bf4
 
 // 0x1ce176bf8, 0x1ce176c00
 
@@ -875,7 +879,7 @@ typealias Word = UInt64
 // 0x1cdeea158
 
 // UNREAD 0x1cdeebf70
-// UNREAD 0x1cdeea158
+// 0x1cdeea158
 
 // 0x1d013da80
 // 0x1d013fe10
