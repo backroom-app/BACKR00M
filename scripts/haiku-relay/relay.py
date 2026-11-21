@@ -9,9 +9,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 ANTHROPIC_HOST = "api.anthropic.com"
-LITHOS_HOST = "api.lithosai.cloud"
-LITHOS_PATH = "/v1/chat/completions"
-LITHOS_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash"
+LITHOS_HOST = os.environ.get("RELAY_HOST", "api.lithosai.cloud")
+LITHOS_PATH = os.environ.get("RELAY_PATH", "/v1/chat/completions")
+LITHOS_MODEL = os.environ.get("RELAY_MODEL", "deepseek-ai/DeepSeek-V4.1-Flash")
+KEY_NAME = os.environ.get("RELAY_KEY_NAME", "LITHOSAI_API_KEY")
 REASONING_EFFORT = os.environ.get("HAIKU_RELAY_EFFORT", "max")
 CREDS_FILE = os.path.expanduser("~/.dsh/agent/creds.env")
 HOP_BY_HOP = {
@@ -31,7 +32,7 @@ LITHOS_KEY = None
 
 
 def load_lithos_key():
-    key = os.environ.get("LITHOSAI_API_KEY")
+    key = os.environ.get(KEY_NAME)
     if key:
         return key.strip()
     try:
@@ -44,7 +45,7 @@ def load_lithos_key():
         if line.startswith("export "):
             line = line[len("export "):].strip()
         name, sep, value = line.partition("=")
-        if sep and name.strip() == "LITHOSAI_API_KEY":
+        if sep and name.strip() == KEY_NAME:
             return value.strip().strip("'\"") or None
     return None
 
@@ -414,7 +415,7 @@ class Relay(BaseHTTPRequestHandler):
 
     def haiku_messages(self, body):
         if not LITHOS_KEY:
-            return self.send_error_json(500, "LITHOSAI_API_KEY not found")
+            return self.send_error_json(500, KEY_NAME + " not found")
         streaming = bool(body.get("stream"))
         payload = anthropic_to_openai(body)
         if streaming:
@@ -497,7 +498,7 @@ def main():
     global LITHOS_KEY
     LITHOS_KEY = load_lithos_key()
     if not LITHOS_KEY:
-        sys.stderr.write("warning: LITHOSAI_API_KEY not found, haiku requests will fail\n")
+        sys.stderr.write("warning: %s not found, haiku requests will fail\n" % KEY_NAME)
     port = int(os.environ.get("HAIKU_RELAY_PORT", "8765"))
     server = ThreadingHTTPServer(("127.0.0.1", port), Relay)
     server.daemon_threads = True
