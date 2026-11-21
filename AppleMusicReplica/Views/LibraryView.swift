@@ -136,6 +136,10 @@ struct LibraryView: View {
                 }
             }
             .background(Color.black)
+            .refreshable {
+                searchFieldActive = true
+                showSearch = true
+            }
             // Files-app folder drops happen while the app is backgrounded or
             // the Files sheet is up — rescan every time we come back to the
             // foreground (cheap: reads tags of new files only when seen).
@@ -206,6 +210,9 @@ struct LibraryView: View {
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
             }
+            .sheet(isPresented: $showSearch) {
+                SearchView(query: $searchQuery, fieldActive: $searchFieldActive)
+            }
             .sheet(isPresented: $showRowEditor) {
                 LibraryRowEditor(orderRaw: $rowOrderRaw)
             }
@@ -227,6 +234,9 @@ struct LibraryView: View {
     private var rowOrder: [LibraryRow] { LibraryRow.order(from: rowOrderRaw) }
     @State private var showRowEditor = false
     @State private var showAddMusic = false
+    @State private var showSearch = false
+    @State private var searchQuery = ""
+    @State private var searchFieldActive = false
 
     private var navRows: some View {
         VStack(spacing: 0) {
