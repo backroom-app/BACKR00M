@@ -5,3 +5,4 @@
 #import "VitrineMotionClip.h"
 #import "VitrineMotionCatalog.h"
 #import "AMRPrivateUIKit.h"
+#import "QuartzCorePrivate.h"
