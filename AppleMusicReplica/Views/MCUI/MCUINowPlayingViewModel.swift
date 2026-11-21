@@ -760,44 +760,14 @@ extension MCUI.NPVM.TrailingBadge: Equatable {                                  
 
 import Foundation
 
-typealias RawPtr = UnsafeMutableRawPointer
-
-@_silgen_name("swift_getTypeByMangledNameInContext2")
-func swift_getTypeByMangledNameInContext2(_ name: UnsafeRawPointer?, _ length: Int, _ context: UnsafeRawPointer?, _ args: UnsafeRawPointer?) -> RawPtr?
-
-func fn_1cdeb0b54(_ cache: UnsafeMutablePointer<RawPtr?>, _ nameRef: UnsafeRawPointer) -> RawPtr? {
-    let cached = cache.pointee
-    if cached != nil, UInt(bitPattern: cached) & 1 == 0 { return cached } // 0x1cdeb0b78
-    let word = nameRef.load(as: Int64.self) // 0x1cdeb0b7c
-    let name = nameRef + Int(Int32(truncatingIfNeeded: word)) // 0x1cdeb0b84
-    cache.pointee = swift_getTypeByMangledNameInContext2(name, Int(word >> 32), nil, nil) // 0x1cdeb0b94
-    return cache.pointee
-}
-func storageAllocate_1d013e990(capacity: Int) -> RawPtr { fatalError("0x1d013e990 DictionaryStorage.allocate") }
-func unread_1cded3f28(_ key: String, _ hashValue: Int) -> (bucket: Int, found: Bool) { fatalError("UNREAD 0x1cded3f28") }
-func fn_1cded3f28(_ storage: RawPtr, _ key: String, _ hashValue: Int) -> (bucket: Int, found: Bool) {  // 0x1cded3f28
-    let scale = storage.load(fromByteOffset: 0x20, as: UInt8.self)
-    let bucketMask = (1 << Int(scale)) - 1
-    var bucket = hashValue & bucketMask
-    let occupancyWords = storage + 0x40
-    let keys = storage.load(fromByteOffset: 0x30, as: RawPtr.self)
-    while true {
-        let word = occupancyWords.load(fromByteOffset: (bucket >> 3) & ~7, as: UInt.self)
-        if (word >> (bucket & 63)) & 1 == 0 { return (bucket, false) }
-        let stored = (keys + bucket * 16).load(as: String.self)
-        if stored == key { return (bucket, true) }
-        bucket = (bucket + 1) & bucketMask
-    }
-}
-func fn_1cded3bf0(_ key: String, seed: Int) -> (bucket: Int, found: Bool) {
-    var hasher = Hasher(_seed: seed) // 0x1cded3c38
-    key.hash(into: &hasher) // 0x1cded3c48
-    return unread_1cded3f28(key, hasher._finalize()) // 0x1cded3c50
-}
-func emptySingleton_1e0169450() -> RawPtr { fatalError("UNREAD global 0x1e0169450") }
-func retain(_ p: RawPtr) {}   // 0x1d0140050
-func release(_ p: RawPtr) {}   // 0x1d013ff30
-func bridgeRetain(_ w: UInt) {}   // 0x1d013fad0
+// UNREAD 0x1cdeb0b54
+// UNREAD 0x1d013e990
+// UNREAD 0x1cded3f28
+// UNREAD 0x1cded3bf0
+// UNREAD 0x1e0169450
+// UNREAD 0x1d0140050
+// UNREAD 0x1d013ff30
+// UNREAD 0x1d013fad0
 
 func fn_1ce14dc44(_ x0: RawPtr) -> RawPtr {
     // 0x1ce14dc64
