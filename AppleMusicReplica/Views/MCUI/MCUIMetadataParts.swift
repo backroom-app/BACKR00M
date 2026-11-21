@@ -1,4 +1,7 @@
 import SwiftUI
+#if MCUI_APPLE_INTERNAL
+import SwiftUIPrivate
+#endif
 
 extension MCUI {
     // 0x1ce23db5c
