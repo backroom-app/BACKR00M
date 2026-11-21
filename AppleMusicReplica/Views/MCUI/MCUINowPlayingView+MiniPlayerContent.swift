@@ -26,14 +26,46 @@ extension MCUI {
     static func fn_1cdff6d20(_ context: Any) -> Any {
         let firstPair = unread_1cdff6d20_offset10(context)
         let secondPair = unread_1cdff6d20_offset20(context)
-        return unread_1cdff321c(secondPair.0, secondPair.1, firstPair.0, firstPair.1)
+        return fn_1cdff321c(secondPair.0, secondPair.1, firstPair.0, firstPair.1)
     }
     // UNREAD 0x1cdff6d20
     static func unread_1cdff6d20_offset10(_ context: Any) -> (Any, Any) { fatalError("UNREAD 0x1cdff6d20") }
     // UNREAD 0x1cdff6d20
     static func unread_1cdff6d20_offset20(_ context: Any) -> (Any, Any) { fatalError("UNREAD 0x1cdff6d20") }
+    // 0x1cdff321c
+    static func fn_1cdff321c(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any {
+        // 0x1cdeb2e54
+        let layoutTag = unread_1cdeb2e54(a, b)
+        // 0x1cdedd630
+        let controlA = unread_1cdedd630(c, d)
+        // 0x1cdec63ac
+        let controlB = unread_1cdec63ac(c, d)
+        // 0x1cdee0590
+        let controlC = unread_1cdee0590(c, d)
+        // 0x1cdedff2c
+        let controlD = unread_1cdedff2c(c, d)
+        // 0x1cdff382c
+        let leading: Any? = unread_1cdff382c(layoutTag, controlA, controlB)
+        // 0x1cdff3998
+        let center = unread_1cdff3998(controlC, controlD)
+        return unread_1cdff321c_tail(leading, center)
+    }
+    // UNREAD 0x1cdeb2e54
+    static func unread_1cdeb2e54(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdeb2e54") }
+    // UNREAD 0x1cdedd630
+    static func unread_1cdedd630(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdedd630") }
+    // UNREAD 0x1cdec63ac
+    static func unread_1cdec63ac(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdec63ac") }
+    // UNREAD 0x1cdee0590
+    static func unread_1cdee0590(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee0590") }
+    // UNREAD 0x1cdedff2c
+    static func unread_1cdedff2c(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdedff2c") }
+    // UNREAD 0x1cdff382c
+    static func unread_1cdff382c(_ layoutTag: Any, _ a: Any, _ b: Any) -> Any? { fatalError("UNREAD 0x1cdff382c") }
+    // UNREAD 0x1cdff3998
+    static func unread_1cdff3998(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff321c
-    static func unread_1cdff321c(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any { fatalError("UNREAD 0x1cdff321c") }
+    static func unread_1cdff321c_tail(_ leading: Any?, _ center: Any) -> Any { fatalError("UNREAD 0x1cdff321c") }
     // 0x1cdebed10, 0x1cdebed2c
     // 0x1cdebed4c, 0x1cdebed6c
     //     .frame(width: wp[CGSize keypath 0x1ce1f9c98].width (+0x50), height: .height (+0x58), alignment: .center)   // 0x1cdebee68..0x1cdebee9c
@@ -842,7 +874,7 @@ func fn_1ce176b00(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x8: Any) {
 // 0x1ce176c38, 0x1ce176c3c, 0x1ce176c40
 // 0x1ce176c44, 0x1ce176c48, 0x1ce176c4c, 0x1ce176c50
 func fn_1ce176c38(_ x2: Any, _ x3: Any) -> some View {
-    let buffer = unread_1ce213860()                         // UNREAD 0x1ce213860
+    let buffer = unread_1ce213860()                         // 0x1ce213860
     // 0x1ce176c54, 0x1ce176c58, 0x1ce176c5c, 0x1ce176c60
     let view = fn_1cdeebf70(buffer)                         // 0x1cdeebf70
     // 0x1ce176c64, 0x1ce176c68, 0x1ce176c6c, 0x1ce176c70, 0x1ce176c74, 0x1ce176c78
@@ -866,7 +898,7 @@ func fn_1cded78c8(_ environment: Any, _ flag: Any, _ keyPathArgument: Any, _ typ
     return unread_1cded78c8_offset10(wrappedValue)
 }
 // 0x1cded78b0
-// UNREAD 0x1d0177980
+// 0x1d0177980
 func unread_1d0177980(_ environment: Any, _ flag: Any) -> Any { fatalError("UNREAD 0x1d0177980") }
 // UNREAD 0x1cded78c8
 func unread_1cded78c8_offset10(_ wrappedValue: Any) -> AnyObject { fatalError("UNREAD 0x1cded78c8") }
@@ -986,14 +1018,11 @@ func fn_1ce13a814(_ capturedFirst: Any, _ capturedSecond: Any) -> Any {
 // UNREAD 0x1ce13a814
 func unread_1ce13a814_foreach() -> Any { fatalError("UNREAD 0x1ce13a814") }
 // 0x1cdec5608
-func unread_0x1cdec5608(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdec5608") }
 // 0x1cdee709c
 // 0x1cdedf9bc
-func unread_0x1cdedf9bc(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdedf9bc") }
 // 0x1cdee2878
 func unread_0x1cdee2878(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee2878") }
 // 0x1cdee0c74
-func unread_0x1cdee0c74(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee0c74") }
 // 0x1cdee8944
 func unread_0x1cdee8944(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any) -> Any { fatalError("UNREAD 0x1cdee8944") }
 
@@ -1010,7 +1039,7 @@ func unread_1ce13a8c0() -> some View { fatalError("UNREAD 0x1ce13a8c0") }
 // 0x1ce13a8f8, 0x1ce13a914
 
 // 0x1ce13a918
-// UNREAD 0x1ce13a944, 0x1e790c240, 0x1ce20f0a00, 0x1cdeb0b54, 0x1cdec5608
+// UNREAD 0x1ce13a944, 0x1e790c240, 0x1ce20f0a00, 0x1cdeb0b54
 // 0x1ce13a948
 func fn_1ce13a948() -> some View {
     // 0x1cdebcc50
