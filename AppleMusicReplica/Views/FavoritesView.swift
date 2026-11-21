@@ -14,7 +14,17 @@ struct FavoritesView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
 
     private var items: [MediaItem] {
-        index.songs.filter { favorites.isFavorite(songID: $0.id) }
+        let libraryByID = Dictionary(index.songs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var listed = Set<String>()
+        var result: [MediaItem] = []
+        for stored in favorites.storedItems where favorites.isFavorite(songID: stored.id) {
+            listed.insert(stored.id)
+            result.append(libraryByID[stored.id] ?? stored)
+        }
+        for song in index.songs where favorites.isFavorite(songID: song.id) && !listed.contains(song.id) {
+            result.append(song)
+        }
+        return result
     }
 
     /// The favorites list rendered as an ordered playlist-style album: rows
