@@ -317,20 +317,41 @@ extension TrailingView.ApplyAccessibilitySortPriority {
 
 
 // UNREAD 0x1ce142694, 0x1d014a7c0, 0x1ce142690, 0x1cdec7280
+// 0x1ce142694
+func fn_1ce142694<Content: View>(_ marquee: MCUI.Marquee<Content>) -> some View {
+    let edges: Edge.Set = .trailing
+    let length = unread_1ce142694_length(marquee)
+    return unread_1ce142694_body(marquee, edges, length)
+}
+// UNREAD 0x1ce142694
+func unread_1ce142694_length<Content: View>(_ marquee: MCUI.Marquee<Content>) -> CGFloat? { fatalError("UNREAD 0x1ce142694") }
+// UNREAD 0x1ce142694
+func unread_1ce142694_body<Content: View>(_ marquee: MCUI.Marquee<Content>, _ edges: Edge.Set, _ length: CGFloat?) -> some View { fatalError("UNREAD 0x1ce142694") }
 // UNREAD 0x1ce1426a8, 0x1ce14e738
 // UNREAD 0x1ce1426c4, 0x1cdedae08, 0x1ce142718
-static func unread_1ce1426c4(_ input: Any) { fatalError("UNREAD 0x1ce1426c4") }
 // 0x1ce1426e4, 0x1ce142700, 0x1ce001be8
 // 0x1ce140f20
 // UNREAD 0x1ce142728, 0x1ce142748, 0x1ce001db4
 // 0x1ce142770, 0x1ce1427b4, 0x1ce001fa8, 0x1ce14278c
 // 0x1ce095de4
 // 0x1ce1427b8, 0x1ce1427bc
-// UNREAD 0x1ce1427c8, 0x1ce1427ec, 0x1d014ba00
+// 0x1ce1427c8
+func fn_1ce1427c8<Content: View>(_ content: Content, _ loggingContext: String) -> some View {
+    MCUI.fn_1ce142888(unread_1ce1427ec(content), loggingContext) // 0x1ce142808
+}
+// UNREAD 0x1ce1427ec
+func unread_1ce1427ec<Content: View>(_ content: Content) -> some View { fatalError("UNREAD 0x1ce1427ec") }
 
 
 // UNREAD 0x1ce142808, 0x1ce142818, 0x1ee6b5000
-// UNREAD 0x1ce142824, 0x1ce142830, 0x1e0107000
+// 0x1ce142824
+func fn_1ce142824<V: View>(_ view: V, _ loggingContext: String, _ state: Any) {
+    let appeared = view.onAppear { MCUI.fn_1ce150ed0(loggingContext) } // 0x1ce142894
+    unread_1ce142824_tail(state, appeared) // 0x1ce1428c8..0x1ce142b0c
+}
+// UNREAD 0x1ce1428c8
+func unread_1ce142824_tail(_ state: Any, _ appeared: Any) { fatalError("UNREAD 0x1ce1428c8") }
+// 0x1ce142830, 0x1e0107000
 // UNREAD 0x1ce142888, 0x1ce142894, 0x1d014ba40, 0x1ce150ed0
 
 // 0x1ce1428c8, 0x1ce142960
@@ -383,6 +404,8 @@ extension MCUI {
     // UNREAD 0x1ce143284
     static func unread_1ce143284<Content>(_ content: Content, _ loggingContext: String) { fatalError("UNREAD 0x1ce143284") }
 
+    // UNREAD 0x1ce1426c4
+    static func unread_1ce1426c4(_ input: Any) { fatalError("UNREAD 0x1ce1426c4") }
     // 0x1ce001be8
     static func fn_1ce001be8(_ keyPath: KeyPath<EnvironmentValues, Set<HorizontalEdge>>, _ isInstalled: Bool) -> Set<HorizontalEdge> {
         if isInstalled {
@@ -397,7 +420,7 @@ extension MCUI {
         if isInstalled {
             return unread_1ce003bb8(keyPath, true) // 0x1ce002050
         }
-        // UNREAD 0x1ce002060
+        // 0x1ce002060
         return EnvironmentValues()[keyPath: keyPath] // 0x1ce002120..0x1ce002134
     }
     // 0x1ce003bb8
@@ -424,8 +447,8 @@ extension MCUI {
         return result
     }
 
-    // UNREAD 0x1cdeb0ba8
-    // UNREAD 0x1cded7c48
+    // 0x1cdeb0ba8
+    // 0x1cded7c48
     // UNREAD 0x1cdec023c
     static func unread_1cdec023c(_ values: [Any], _ types: [Any]) -> Any { fatalError("UNREAD 0x1cdec023c") }
 

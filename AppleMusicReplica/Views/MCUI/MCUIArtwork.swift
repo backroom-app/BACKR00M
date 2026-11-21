@@ -198,7 +198,7 @@ extension MCUI.Artwork: View {
         Color.clear                                                                    // 0x1cdedebac
             .overlay(alignment: .center) {                                             // 0x1cdedec84
                 // 0x1cdff7624
-                unread_0x1cdff6934()                                                   // UNREAD 0x1cdff6934
+                fn_1cdff6934(unread_1cdff6934_owner(), unread_1cdff6934_x1(), unread_1cdff6934_x2())                                                   // UNREAD 0x1cdff6934
             }
             .frame(maxHeight: specs.artworkMaxHeight, alignment: .center)              // 0x1cdedebf8
             .accessibilityLabel(label)                                                 // 0x1cdedee48
@@ -211,7 +211,71 @@ extension MCUI.Artwork: View {
     }
 
     // 0x1cdff6934
-    func unread_0x1cdff6934() -> EmptyView {
+    func fn_1cdff6934(_ owner: Any, _ x1: Any, _ x2: Any) -> AnyView {
+        let observed = unread_1cdeb0588(unread_1cdff6934_field20(owner), unread_1cdff6934_field28(owner)) // 0x1cdeb0588
+        if unread_1cdff6934_flag12(observed) { // 0x1cdff69e0
+            return AnyView(unread_1cdff6934_flagged()) // 0x1cdff69ec
+        }
+        let kind0 = unread_1cded84cc(0, x1, x2) // 0x1cded84cc
+        let kind1 = unread_1cded84cc(1, x1, x2) // 0x1cded84cc
+        let kind3 = unread_1cded84cc(3, x1, x2) // 0x1cded84cc
+        unread_1cdeb08f4(0, x1, x2) // 0x1cdeb08f4
+        // 0x1cdeeeab4, 0x1cdeb48f4
+        return AnyView(MCUI.unread_1cdec023c([kind0, kind1, kind3], unread_1cdff6934_types()) as! any View) // 0x1cdec023c
+    }
+
+    // UNREAD 0x1cdeb0588
+    func unread_1cdeb0588(_ object: Any, _ flag: Any) -> Any {
+        fatalError("UNREAD 0x1cdeb0588")
+    }
+
+    // UNREAD 0x1cded84cc
+    func unread_1cded84cc(_ kind: Int, _ x1: Any, _ x2: Any) -> (Any, Any, Any) {
+        fatalError("UNREAD 0x1cded84cc")
+    }
+
+    // UNREAD 0x1cdeb08f4
+    func unread_1cdeb08f4(_ tag: Int, _ x1: Any, _ x2: Any) {
+        fatalError("UNREAD 0x1cdeb08f4")
+    }
+
+    // UNREAD 0x1cdff6934
+    func unread_1cdff6934_owner() -> Any {
+        fatalError("UNREAD 0x1cdff6934")
+    }
+
+    // UNREAD 0x1cdff6934
+    func unread_1cdff6934_x1() -> Any {
+        fatalError("UNREAD 0x1cdff6934")
+    }
+
+    // UNREAD 0x1cdff6934
+    func unread_1cdff6934_x2() -> Any {
+        fatalError("UNREAD 0x1cdff6934")
+    }
+
+    // UNREAD 0x1cdff6934
+    func unread_1cdff6934_field20(_ owner: Any) -> Any {
+        fatalError("UNREAD 0x1cdff6934")
+    }
+
+    // UNREAD 0x1cdff6934
+    func unread_1cdff6934_field28(_ owner: Any) -> Any {
+        fatalError("UNREAD 0x1cdff6934")
+    }
+
+    // UNREAD 0x1cdff6934
+    func unread_1cdff6934_flag12(_ observed: Any) -> Bool {
+        fatalError("UNREAD 0x1cdff6934")
+    }
+
+    // UNREAD 0x1cdff6934
+    func unread_1cdff6934_flagged() -> some View {
+        fatalError("UNREAD 0x1cdff6934")
+    }
+
+    // UNREAD 0x1cdff6934
+    func unread_1cdff6934_types() -> [Any] {
         fatalError("UNREAD 0x1cdff6934")
     }
 
