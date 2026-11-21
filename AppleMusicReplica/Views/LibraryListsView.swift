@@ -622,13 +622,6 @@ struct LocalArtistCatalogView: View {
             + customStore.groups(for: artistName).map { ArtistPage.custom($0.id) }
     }
 
-    private func title(of page: ArtistPage) -> String {
-        switch page {
-        case .group(let group): group.rawValue
-        case .custom(let id): customStore.groups(for: artistName).first { $0.id == id }?.name ?? ""
-        }
-    }
-
     private func sections(for page: ArtistPage, in all: [EraSection]) -> [EraSection] {
         switch page {
         case .group(let group):
@@ -715,7 +708,7 @@ struct LocalArtistCatalogView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .background(Color.black)
-        .navigationTitle(shown.map(title(of:)) ?? artistName)
+        .navigationTitle(artistName)
         .navigationBarTitleDisplayMode(.large)
         .usesToolbarBackgroundSetting()
         .toolbar {
