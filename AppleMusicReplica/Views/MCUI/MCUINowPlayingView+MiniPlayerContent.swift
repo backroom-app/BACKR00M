@@ -266,6 +266,9 @@ extension MCUI.MiniPlayerContentView {
             .accessibilityElement(children: .contain)                               // 0x1cdff48f0
             .modifier(MCUI.AutomationModifier(identifier: "metadataRegion", attributes: ["state=\(viewModel.contentState)"]))   // 0x1cdff4954..0x1cdff4a6c
         }
+
+        // UNREAD 0x1cdff50c4
+        private func unread_1cdff50c4_condition() -> Bool { fatalError("UNREAD 0x1cdff50c4") }
     }
 
     // 0x1ce24c138
@@ -1082,7 +1085,8 @@ func unread_1ce13a8f8() {
 func fn_1cdfff154<Value>(_ value: Value, isInstalled: Bool) -> Value {
     if isInstalled { return value }
     unread_0x1cdfff154_warning()                            // UNREAD 0x1cdfff204
-    return unread_0x1cdfff154_default(value)
+    let values = EnvironmentValues()                        // 0x1cdfff2c8
+    return unread_0x1cdfff154_default(values, value)        // UNREAD 0x1cdfff2d8
 }
 
 // UNREAD 0x1cdfff204
