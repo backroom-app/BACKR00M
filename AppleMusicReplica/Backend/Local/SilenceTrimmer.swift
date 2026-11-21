@@ -6,10 +6,7 @@ import Foundation
 /// The original always moves to Archive first, so a bad trim is one tap
 /// away from restore.
 enum SilenceTrimmer {
-    /// Seconds of silence are anything quieter than this. Leaks are usually
-    /// true digital zeroes; −45dB keeps tape hiss / vinyl crackle while
-    /// catching real dead air.
-    static let thresholdDB: Float = -45
+    static let thresholdDB: Float = -80
     /// Breathing room kept on each side of the first/last audible sample.
     static let paddingSeconds: Double = 0.05
     /// Loudness window. ~46ms at 44.1kHz: catches gaps without reacting to
