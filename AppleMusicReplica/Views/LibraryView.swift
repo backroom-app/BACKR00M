@@ -326,14 +326,9 @@ struct LibraryView: View {
                     .tracking(0) // box 466x48 = 155.33x16
                     .foregroundStyle(.white)
                 Spacer()
-                Button {
+                HeaderTrailingIcon(systemName: "arrow.clockwise") {
                     Task { await library.refresh(forceScan: true) }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(Palette.pillIcon)
                 }
-                .buttonStyle(.plain)
             }
             .padding(.top, 25.0)
             .padding(.horizontal, 20.0)
