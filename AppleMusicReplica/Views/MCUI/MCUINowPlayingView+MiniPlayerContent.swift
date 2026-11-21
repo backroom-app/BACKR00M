@@ -507,8 +507,13 @@ extension MCUI {
             fn_1ce03930c()                                                    // 0x1ce037fe4
             isTouchingDown = true                                            // 0x1ce037fe8
             let newTask = Task { @MainActor in                                // 0x1ce038154
-                // UNREAD 0x1ce1ff9b0
-            }
+                try? await Task.sleep(for: .seconds(0.5), clock: .continuous)   // 0x1ce03820c, 0x1ce03835c, 0x1ce038438
+                if Task.isCancelled { return }                                   // 0x1ce038560, 0x1ce0387d4
+                MCUI.nowPlayingLogger.log("TransportControls.LongPressManager long-press threshold reached.")   // 0x1ce038560
+                self.isLongPressing = true                                       // 0x1ce038698
+                if !self.isAnimating { self.isAnimating = true }                 // 0x1ce0386a0, 0x1ce0386b4
+                self.actionSubject.send(.holdBegin)                              // 0x1ce03874c
+            }                                                                    // 0x1ce1ff9b0
             let previousTask = longPressTask                                  // 0x1ce038198
             longPressTask = newTask                                           // 0x1ce038198
             previousTask?.cancel()                                            // 0x1ce0381a4
@@ -748,11 +753,6 @@ func fn_1cded78b0(_ request: Int, _ argument0: UnsafeRawPointer?, _ argument1: U
     return fn_1cdeb0b24(request, argument0, argument1, argument2, UnsafeRawPointer(bitPattern: 0x1ce23c4f8)!) // 0x1cded78c4
 }
 
-func port_1cded78c8_stub() -> AnyObject {
-    // UNREAD 0x1cded78b0
-    // UNREAD 0x1d0177980
-    fatalError("UNREAD 0x1cded78b0 / 0x1d0177980")
-}
 #endif
 
 #if MCUI_UNREAD
