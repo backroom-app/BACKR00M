@@ -203,12 +203,12 @@ extension MCUI.Artwork: View {
             .accessibilityAddTraits(.isButton)                                         // 0x1cdedef30
             .accessibilityHint(unread_0x1cdedff00())                                   // UNREAD 0x1cdedff00
             .modifier(unread_0x1cdee9428())                                            // UNREAD 0x1cdeded48
-            .modifier(unread_0x1cdedfc50())                                            // 0x1cdedf044
+            // 0x1cdedf044
     }
 
     // 0x1cdff6934
-    func unread_0x1cdff6934() -> some View {
-        EmptyView()
+    func unread_0x1cdff6934() -> EmptyView {
+        fatalError("UNREAD 0x1cdff6934")
     }
 
     // UNREAD 0x1cdedff00
@@ -217,9 +217,6 @@ extension MCUI.Artwork: View {
     }
 
     // 0x1cdedfc50
-    func unread_0x1cdedfc50<Value>(_ value: Value) -> Value {
-        fatalError("UNREAD 0x1cdedfc50")
-    }
 }
 #endif
 
