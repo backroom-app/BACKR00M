@@ -321,6 +321,7 @@ extension MCUI.NPVM {
         @ObservationIgnored let miniPlayerAppearance: MiniPlayerAppearance
         @ObservationIgnored let transition: Transition
 
+        // 0x1cdedffa4
         init() {
             func placeholder() -> NowPlayingStandardArtworkTreatment {
                 NowPlayingStandardArtworkTreatment(
@@ -478,7 +479,11 @@ extension MCUI.NPVM {
     // 0x1cdec849c
     // 0x1cdee451c
     // 0x1cded00f8
-    // UNREAD 0x1cdef0260, 0x1cdeb1508
+    // UNREAD 0x1cdeb1508
+    // 0x1cdef0260
+    func fn_1cdef0260(_ pairs: [(MiniPlayerSubtitleCopyField, String?)]) -> [MiniPlayerSubtitleCopyField: String?] {
+        Dictionary(uniqueKeysWithValues: pairs)
+    }
     // UNREAD 0x1cdec8774, 0x1cdec87e0
     // 0x1cdee9300
     func fn_1cdee9300() -> Any.Type { MiniPlayerNotice.self }
@@ -486,7 +491,7 @@ extension MCUI.NPVM {
     // UNREAD 0x1cdec8890, 0x1cdec88e8
     // 0x1cdff2790, 0x1ce23e0cc
     // 0x1ce13e9d4
-    // UNREAD 0x1cdedffa4, 0x1cded0234, 0x1cdec894c, 0x1cdec899c
+    // UNREAD 0x1cded0234, 0x1cdec894c, 0x1cdec899c
     // 0x1cdffd62c
     // UNREAD 0x1cdf5ed04
     // 0x1ce247ef0
@@ -690,9 +695,11 @@ extension MCUI.NPVM {
             // 0x1ce1fa000, 0x1e7910000
             _defaultContent = candB
 
-            // UNREAD 0x1cdffd938, 0x1cdffd948
-            // UNREAD 0x1cdffd938, 0x1cdffb04c
-            UNREAD_0x1cdffb04c(/* &UInt8(4) */ 4, self)
+            // 0x1cdffd938, 0x1cdffd940
+            var tag4: UInt8 = 4
+            func unread_1cdffb04c(_ p: UnsafePointer<UInt8>) { fatalError("UNREAD 0x1cdffb04c") }
+            withUnsafePointer(to: &tag4) { p in unread_1cdffb04c(p) }   // 0x1cdffd948
+            // 0x1cdffd94c, 0x1cdffd968
 
             // 0x1cdffd94c, 0x1cdffd968
         }
@@ -768,6 +775,20 @@ func fn_1cdeb0b54(_ cache: UnsafeMutablePointer<RawPtr?>, _ nameRef: UnsafeRawPo
 }
 func storageAllocate_1d013e990(capacity: Int) -> RawPtr { fatalError("0x1d013e990 DictionaryStorage.allocate") }
 func unread_1cded3f28(_ key: String, _ hashValue: Int) -> (bucket: Int, found: Bool) { fatalError("UNREAD 0x1cded3f28") }
+func fn_1cded3f28(_ storage: RawPtr, _ key: String, _ hashValue: Int) -> (bucket: Int, found: Bool) {  // 0x1cded3f28
+    let scale = storage.load(fromByteOffset: 0x20, as: UInt8.self)
+    let bucketMask = (1 << Int(scale)) - 1
+    var bucket = hashValue & bucketMask
+    let occupancyWords = storage + 0x40
+    let keys = storage.load(fromByteOffset: 0x30, as: RawPtr.self)
+    while true {
+        let word = occupancyWords.load(fromByteOffset: (bucket >> 3) & ~7, as: UInt.self)
+        if (word >> (bucket & 63)) & 1 == 0 { return (bucket, false) }
+        let stored = (keys + bucket * 16).load(as: String.self)
+        if stored == key { return (bucket, true) }
+        bucket = (bucket + 1) & bucketMask
+    }
+}
 func fn_1cded3bf0(_ key: String, seed: Int) -> (bucket: Int, found: Bool) {
     var hasher = Hasher(_seed: seed) // 0x1cded3c38
     key.hash(into: &hasher) // 0x1cded3c48
@@ -1410,7 +1431,7 @@ extension HostedContent {
                 defaults.setValue(selected as NSString, forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID")
 
                 // 0x1cdff9634, 0x1cdff9650, 0x1cdeeeb38
-                // UNREAD 0x1cdff9664, 0x1cdff96b0, 0x1cdffe534
+                // 0x1cdff9664, 0x1cdff96b0
                 // 0x1cdff96b8, 0x1cdff96c0
                 if _defaultContent == selected {
                     _$observationRegistrar.withMutation(of: self, keyPath: \._defaultContent) {

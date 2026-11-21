@@ -720,17 +720,17 @@ extension MCUI {
             }
             HStack(alignment: itemAlignment, spacing: spacing) { // 0x1cdec3fec
                 ForEach(values, id: \.self) { id in // 0x1ce13a7b8, 0x1cdee8944, 0x1ce13d200
-                    MiniPlayerAccessoryItem(id: id, accessory: self) // 0x1ce13d210
+                    fn_1ce13d210(id)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: frameAlignment) // 0x1cdec4070
             .layoutPriority(-1) // 0x1cdec40c4
         }
 
-        // UNREAD 0x1ce13d210
+        // 0x1ce13d210
         @ViewBuilder
-        func unread_1ce13d210(_ id: NowPlayingMiniPlayerAccessoryID) -> some View {
-            EmptyView()
+        func fn_1ce13d210(_ id: NowPlayingMiniPlayerAccessoryID) -> some View {
+            MiniPlayerAccessoryItem(id: id, accessory: self) // 0x1ce13b0d4
         }
     }
 }
@@ -823,7 +823,7 @@ typealias Word = UInt64
 // 0x1cdeebf70
 // 0x1cded7c40
 // UNREAD 0x1ce213860
-// UNREAD 0x1ce176ca8
+// 0x1ce176ca8
 #endif
 
 #if MCUI_UNREAD

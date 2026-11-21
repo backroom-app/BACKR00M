@@ -89,15 +89,34 @@ extension MCUI {
         // func showFullWindowPlayer(animated: Bool) { <log>; transition(to: .fullScreen, animated: animated) }   // 0x1ce0b89e4
         // func hideFullWindowPlayer(animated: Bool) { <log>; transition(to: .mini, animated: animated) }         // 0x1ce0b89e4
 
-        // UNREAD 0x1ce0b8a30, 0x1ce1b4efc
+        // 0x1ce0b8a30
+        func unread_0x1ce0b8a30() { unread_0x1ce1b4efc() }   // UNREAD 0x1ce1b4efc
+        func unread_0x1ce1b4efc() {}   // UNREAD 0x1ce1b4efc
 
         // 0x1ce0b8b40
         // 0x1ce0b8d08
         //        hideFullWindowPlayer(animated: false)                              // 0x1ce0b8d80
         // 0x1ce0b8e10
-        // UNREAD 0x1cdeee378
+        func fn_1cdeee378(_ animated: Bool) {  // 0x1cdeee378
+            // UNREAD 0x1cdee0d48
+            unread_1cdec53c4(animated, "NowPlayingInstallation: hideMiniPlayer. animated: %{bool}d")  // 0x1cdec53c4
+        }
+        func unread_1cdec53c4(_ animated: Bool, _ format: StaticString) { fatalError("UNREAD 0x1cdec53c4") }
         // 0x1ce0b8f08
-        // UNREAD 0x1ce1b5d44
+        // 0x1ce1b5d44
+        func fn_1ce1b5d44(_ viewController: UIViewController) -> UIView? {
+            if viewController.parent == nil { return nil }                 // 0x1ce1b5d58..0x1ce1b5d68
+            viewController.willMove(toParent: nil)                         // 0x1ce1b5d70..0x1ce1b5d78
+            viewController.view!.removeFromSuperview()                     // 0x1ce1b5d7c..0x1ce1b5d94
+            viewController.removeFromParent()                              // 0x1ce1b5d9c..0x1ce1b5da0
+            // UNREAD 0x1ce1b5df8
+            let hostedView = unread_1ce1b5df8(viewController)              // 0x1ce1b5da4
+            hostedView?.removeFromSuperview()                              // 0x1ce1b5dac
+            return hostedView                                              // 0x1ce1b5db0
+        }
+
+        // UNREAD 0x1ce1b5df8
+        func unread_1ce1b5df8(_ viewController: UIViewController) -> UIView?
         // 0x1ce0b9018
         // 0x1ce0b9058, 0x1ce0b9018
     }
