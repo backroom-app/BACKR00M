@@ -21,7 +21,8 @@ extension MCUI {
     // 0x1ce23854c
     // 0x1cdedd84c, 0x1cdebdff0, 0x1cdebf460, 0x1cdedd86c
     // 0x1cdebec60, 0x1cdebf460
-    // UNREAD 0x1cdebecc4, 0x1cdff6d20
+    // 0x1cdebecc4
+    // UNREAD 0x1cdff6d20
     // 0x1cdebed10, 0x1cdebed2c
     // 0x1cdebed4c, 0x1cdebed6c
     //     .frame(width: wp[CGSize keypath 0x1ce1f9c98].width (+0x50), height: .height (+0x58), alignment: .center)   // 0x1cdebee68..0x1cdebee9c
@@ -740,8 +741,32 @@ extension MCUI {
 // 0x1ce176ca8, 0x1ce176b00, 0x1cded78c8, 0x1cded78b0
 
 // UNREAD 0x1ce176ca8
-// UNREAD 0x1ce176b00
+// 0x1ce176b00
+// UNREAD 0x1ce176b50
 // UNREAD 0x1cded78b0
+
+// UNREAD 0x1ce176b00
+func unread_1ce176b00(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x8: Any) {
+    let associatedTypeWitness = unread_1ce176b50(x3)                       // UNREAD 0x1ce176b50
+    let witnessEntry = unread_1cdecf620()                                 // UNREAD 0x1cdecf620
+    let providerMetadata = unread_1ce176b94(associatedTypeWitness)        // UNREAD 0x1ce176b94
+    let providerResult = unread_1cded78c8(x0, x1, x2, x3)                 // UNREAD 0x1cded78c8
+    unread_1cdeebf70(x8, providerMetadata, providerResult, witnessEntry)  // UNREAD 0x1cdeebf70
+    unread_1cded7c40(providerResult, witnessEntry)                        // UNREAD 0x1cded7c40
+}
+
+// UNREAD 0x1ce176b50
+func unread_1ce176b50(_ x3: Any) -> Any { fatalError("UNREAD 0x1ce176b50") }
+// UNREAD 0x1cdecf620
+func unread_1cdecf620() -> Any { fatalError("UNREAD 0x1cdecf620") }
+// UNREAD 0x1ce176b94
+func unread_1ce176b94(_ associatedTypeWitness: Any) -> Any { fatalError("UNREAD 0x1ce176b94") }
+// UNREAD 0x1cded78c8
+func unread_1cded78c8(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any) -> Any { fatalError("UNREAD 0x1cded78c8") }
+// UNREAD 0x1cdeebf70
+func unread_1cdeebf70(_ x8: Any, _ providerMetadata: Any, _ providerResult: Any, _ witnessEntry: Any) { fatalError("UNREAD 0x1cdeebf70") }
+// UNREAD 0x1cded7c40
+func unread_1cded7c40(_ providerResult: Any, _ witnessEntry: Any) { fatalError("UNREAD 0x1cded7c40") }
 
 #endif
 
@@ -756,8 +781,8 @@ typealias Word = UInt64
 
 // 0x1ce176b34, 0x1ce176b50, 0x1ce247df0, 0x1ce247000
 
-// UNREAD 0x1ce176b54, 0x1ce176b58, 0x1cdecf620
-// UNREAD 0x1cdecf620
+// UNREAD 0x1ce176b54, 0x1ce176b58
+// 0x1cdecf620
 
 // 0x1ce176b5c, 0x1ce176b78, 0x1ce247e00, 0x1ce247000
 // 0x1ce247e00
@@ -798,7 +823,7 @@ typealias Word = UInt64
 // 0x1cdeebf70
 
 // 0x1d013fcd0
-// UNREAD 0x1cdecf620
+// 0x1cdecf620
 // UNREAD 0x1d013fcc0
 // 0x1cdeb0c24
 // 0x1e8d38a30
@@ -860,11 +885,14 @@ unread_1ce13a818_viewModelCall(contextTemp, arg1, arg2)
 
 // 0x1ce13a8f8, 0x1ce13a914
 
-// UNREAD 0x1ce13a918, 0x1ce13a944, 0x1e790c240, 0x1ce20f0a00, 0x1cdeb0b54, 0x1cdec5608
+// 0x1ce13a918
+// UNREAD 0x1ce13a944, 0x1e790c240, 0x1ce20f0a00, 0x1cdeb0b54, 0x1cdec5608
 // UNREAD 0x1ce13a948, 0x1ce13a960, 0x1cdee709c
 // 0x1ce13a964, 0x1ce13a978
 // 0x1ce13a97c, 0x1ce13a9b4, 0x1cdedf9bc, 0x1cdee2878
-// UNREAD 0x1ce13a9b8, 0x1ce13aa1c, 0x1e790c, 0x1cdeee7e4
+// 0x1ce13a9b8
+// 0x1ce13aa1c
+// UNREAD 0x1cdeee7e4
 
 // 0x1ce13aa24, 0x1ce13aa84
 // 0x1ce13aa88, 0x1ce13aab0, 0x1cdee0c74, 0x1e0107000
@@ -876,7 +904,8 @@ unread_1ce13a818_viewModelCall(contextTemp, arg1, arg2)
 // 0x1ce13ac0c
 // UNREAD 0x1ce13ac8c, 0x1ce1ff000, 0x1ce20f000, 0x1e0108000
 // 0x1ce13ac90, 0x1ce13ad0c, 0x1e0107000
-// UNREAD 0x1ce13ad10, 0x1ce13ad98, 0x1e0107000, 0x1e010b000
+// 0x1ce13ad10
+// UNREAD 0x1ce13ad98, 0x1e0107000, 0x1e010b000
 // 0x1ce13ad9c
 // UNREAD 0x1ce13adf8
 // 0x1ce13adf8, 0x1ce13ae20
