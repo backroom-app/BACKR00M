@@ -199,7 +199,7 @@ struct QueueHeaderOverlay: View {
                     let isFav = currentTrack.map { favorites.isFavorite(songID: $0.id) } ?? false
                     Button {
                         if let track = currentTrack {
-                            favorites.toggle(songID: track.id, item: track)
+                            favorites.toggle(track)
                         }
                     } label: {
                         Image(systemName: isFav ? "star.fill" : "star")
@@ -223,7 +223,7 @@ struct QueueHeaderOverlay: View {
                         favorited: isFav,
                         onToggleFavorite: {
                             if let track = currentTrack {
-                                favorites.toggle(songID: track.id, item: track)
+                                favorites.toggle(track)
                             }
                         },
                         onAddToPlaylist: { track in
