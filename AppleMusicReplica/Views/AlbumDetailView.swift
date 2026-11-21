@@ -511,7 +511,7 @@ struct AlbumDetailView: View {
                 Button {
                     beginAlbumDownload()
                 } label: {
-                    Label("Download", systemImage: "arrow.down.circle")
+                    Label("Download", systemImage: DownloadMenuSymbol.name)
                 }
             }
             let favoriteItems = songs.compactMap(\.sourceID).compactMap { favorites.item(forSourceID: $0) }
@@ -1403,7 +1403,7 @@ struct AlbumDetailView: View {
                 Button {
                     onDownloadSong?(song)
                 } label: {
-                    Label("Download Offline", systemImage: "arrow.down.circle")
+                    Label("Download Offline", systemImage: DownloadMenuSymbol.name)
                 }
             }
             if onEditSongTags != nil {

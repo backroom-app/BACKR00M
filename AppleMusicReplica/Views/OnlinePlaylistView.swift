@@ -55,7 +55,7 @@ struct OnlinePlaylistView: View {
                             DatabaseStore.addToLibrary(tracks)
                         },
                         AlbumMenuAction(title: "Download Offline",
-                                        systemImage: "arrow.down.circle") {
+                                        systemImage: DownloadMenuSymbol.name) {
                             let items = tracks
                             let title = page?.title ?? playlist.title
                             Task {
