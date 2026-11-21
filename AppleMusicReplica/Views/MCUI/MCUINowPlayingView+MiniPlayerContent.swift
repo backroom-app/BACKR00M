@@ -976,17 +976,15 @@ func unread_1cdff5248(_ objectArgument: Any, _ objectFlag: Any) -> Never { fatal
 func fn_1ce13a814(_ capturedFirst: Any, _ capturedSecond: Any) -> Any {
     // 0x1cdeee930
     // 0x1cdec5608
-    let first = unread_0x1cdec5608(0xff, capturedFirst, capturedSecond)
     // 0x1cdee709c
     // 0x1cdedf9bc
-    let third = unread_0x1cdedf9bc(0xff, capturedFirst, capturedSecond)
     // 0x1cdee2878
-    let fourth = unread_0x1cdee2878(0xff, capturedFirst, capturedSecond)
     // 0x1cdee0c74
-    let fifth = unread_0x1cdee0c74(0xff, capturedFirst, capturedSecond)
     // 0x1cdee8944
-    return unread_0x1cdee8944(first, third, fourth, fifth)
+    return unread_1ce13a814_foreach()
 }
+// UNREAD 0x1ce13a814
+func unread_1ce13a814_foreach() -> Any { fatalError("UNREAD 0x1ce13a814") }
 // 0x1cdec5608
 func unread_0x1cdec5608(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdec5608") }
 // 0x1cdee709c
@@ -1024,17 +1022,23 @@ func unread_1ce13a944() -> some View { fatalError("UNREAD 0x1ce13a944") }
 
 // 0x1ce13a960
 func fn_1ce13a960(_ capturedFirst: Any, _ capturedSecond: Any) -> Any {
-    // 0x1cdedf9bc
-    let first = unread_0x1cdedf9bc(0xff, capturedFirst, capturedSecond)
-    // 0x1cdee2878
-    let second = unread_0x1cdee2878(0xff, capturedFirst, capturedSecond)
-    // 0x1cdee0c74
-    let third = unread_0x1cdee0c74(0xff, capturedFirst, capturedSecond)
-    // 0x1cdee8944
-    return unread_1ce13a960_foreach(first, second, third)
+    // 0x1ce13a964, 0x1ce13a96c, 0x1ce13a974, 0x1ce13a978
+    // 0x1cdedf9bc, 0x1cdee2878, 0x1cdee0c74
+    // 0x1ce13aa84, 0x1ce13aab4, 0x1ce13ab48
+    // 0x1cdeee668, 0x1cdebcc50, 0x1cdeee7e4
+    // 0x1ce13b0b0
+    return unread_0x1cdee8944(unread_1ce13a960_data(), unread_1ce13a960_key(), unread_1ce13a960_content(), unread_1ce13a960_metadata(), unread_1ce13a960_cached())
 }
 // UNREAD 0x1ce13a960
-func unread_1ce13a960_foreach(_ first: Any, _ second: Any, _ third: Any) -> Any { fatalError("UNREAD 0x1ce13a960") }
+func unread_1ce13a960_data() -> Any { fatalError("UNREAD 0x1ce13a960") }
+// UNREAD 0x1ce13a960
+func unread_1ce13a960_key() -> Any { fatalError("UNREAD 0x1ce13a960") }
+// UNREAD 0x1ce13a960
+func unread_1ce13a960_content() -> Any { fatalError("UNREAD 0x1ce13a960") }
+// UNREAD 0x1ce13a960
+func unread_1ce13a960_metadata() -> Any { fatalError("UNREAD 0x1ce13a960") }
+// UNREAD 0x1ce13a960
+func unread_1ce13a960_cached() -> Any { fatalError("UNREAD 0x1ce13a960") }
 // 0x1ce13a964, 0x1ce13a978
 // 0x1ce13a97c, 0x1ce13a9b4, 0x1cdedf9bc, 0x1cdee2878
 // 0x1ce13a9b8
