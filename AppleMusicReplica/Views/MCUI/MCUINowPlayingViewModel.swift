@@ -985,8 +985,73 @@ final class HostedContent {
     var selectedContentReason: Reason = .explicit
     var windowProperties = WindowProperties()
 
-    // UNREAD 0x1cdff8f38
-    func select(_ id: ID?, _ reason: Reason, _ flag: Bool) {}
+    // 0x1cdff8f38
+    func select(_ id: ID?, _ reason: Reason, _ flag: Bool) {
+        // 0x1cdff9098, 0x1cdff90bc, 0x1cdff90f0
+        if id == selectedContent {
+            // 0x1cdff90fc
+            if reason == selectedContentReason { return }
+        }
+
+        // 0x1cdff9108, 0x1cdff9128, 0x1cdff9178
+        let logger = MCUI.nowPlayingLogger
+        if logger.isEnabled(type: .default) {
+            // 0x1cdff9184, 0x1cdff92b8
+            let oldText = selectedContent ?? "none"
+            let newText = id ?? "none"
+            // 0x1cdff92f8, 0x1cdff9318
+            logger.log(level: .default, "Updated selected content. \(oldText, privacy: .public) -> \(newText, privacy: .public). reason: \(String(describing: reason), privacy: .public)")
+        }
+
+        // 0x1cdff9378, 0x1cdff93a4
+        if unread_1cdeeeb38(selectedContent, id) {
+            // 0x1cdff93c0, 0x1cdff9418
+            _$observationRegistrar.withMutation(of: self, keyPath: \.selectedContent) {
+                selectedContent = id
+            }
+        } else {
+            // 0x1cdff941c
+            selectedContent = id
+        }
+
+        // 0x1cdff9428, 0x1cdff9444
+        if selectedContentReason != reason {
+            _$observationRegistrar.withMutation(of: self, keyPath: \.selectedContentReason) {
+                selectedContentReason = reason
+            }
+        }
+
+        // 0x1cdff94b0, 0x1cdff94b8
+        if selectedContentReason == .explicit {
+            // 0x1cdff94d4, 0x1cdff9538
+            let defaults = UserDefaults.standard
+            defaults.setValue(selectedContent.map { $0 as NSString }, forKey: "com.apple.amp.MediaCoreUI.nowPlayingSelectedContentID")
+
+            // 0x1cdff95a8, 0x1cdff95ac
+            if let selected = selectedContent {
+                // 0x1cdff95d0, 0x1cdff9620
+                defaults.setValue(selected as NSString, forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID")
+
+                // 0x1cdff9634, 0x1cdff9660
+                let lastSelected = unread_1cdff8f38_lastSelectedContent()
+                if unread_1cdeeeb38(lastSelected, selected) {
+                    // 0x1cdff9664, 0x1cdff96b4
+                    unread_1cdff8f38_setLastSelectedContent(selected, notify: true)
+                } else {
+                    // 0x1cdff96b8
+                    unread_1cdff8f38_setLastSelectedContent(selected, notify: false)
+                }
+            }
+        }
+
+        // 0x1cdff96c4, 0x1cdff96c8
+        unread_1cdff9874(flag)
+    }
+
+    private func unread_1cdff8f38_lastSelectedContent() -> ID? { fatalError("UNREAD 0x1cdff8f38") }
+    private func unread_1cdff8f38_setLastSelectedContent(_ value: ID, notify: Bool) { fatalError("UNREAD 0x1cdff8f38") }
+    private func unread_1cdeeeb38(_ a: ID?, _ b: ID?) -> Bool { fatalError("UNREAD 0x1cdeeeb38") }
+    private func unread_1cdff9874(_ flag: Bool) { fatalError("UNREAD 0x1cdff9874") }
 
     // UNREAD 0x1cdee44d4, 0x1cdeb1300, 0x1cdeb13fc
     private func track(_ keyPathSlot: String) {}
@@ -1046,7 +1111,7 @@ final class HostedContent {
     }
 }
 
-// UNREAD 0x1cdff8f38
+// 0x1cdff8f38
 // 0x1cdffb8ec, 0x1cdffdf24, 0x1cdf36f04, 0x1cdffde10, 0x1cdffdf8c
 
 // 0x1cdffb8ec
