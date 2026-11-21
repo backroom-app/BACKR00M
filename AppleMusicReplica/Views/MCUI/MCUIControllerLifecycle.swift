@@ -79,7 +79,7 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b4ab8 - 0x1ce1b4b28
         let observations = Observations { [self] in
             // 0x1ce1c2eac
-            !unread_1ce1c0ae0(self)
+            !fn_1ce1c0ae0(self)
         }
         // 0x1ce1b4b2c - 0x1ce1b4d58
         let task = Task { @MainActor [weak self] in
@@ -107,9 +107,33 @@ private func unread_1ce1c0b18(_ observations: Observations<Bool, Never>) async {
     fatalError("UNREAD 0x1ce1c0b18")
 }
 
-// UNREAD 0x1ce1c0ae0
-private func unread_1ce1c0ae0(_ controller: MCUI.NowPlayingViewController<some MCUI.NowPlayingController>) -> Bool {
-    fatalError("UNREAD 0x1ce1c0ae0")
+// 0x1ce1c0ae0
+private func fn_1ce1c0ae0(_ controller: MCUI.NowPlayingViewController<some MCUI.NowPlayingController>) -> Bool {
+    // 0x1ce1c0aec - 0x1ce1c0af0
+    guard unread_1ce1c0f94(controller) else {
+        return false
+    }
+    // 0x1ce1c0af4 - 0x1ce1c0af8
+    if unread_1ce1c1248(controller) {
+        return false
+    }
+    // 0x1ce1c0b04 - 0x1ce1c0b08
+    return !unread_1ce1c13ac(controller)
+}
+
+// UNREAD 0x1ce1c0f94
+private func unread_1ce1c0f94(_ controller: MCUI.NowPlayingViewController<some MCUI.NowPlayingController>) -> Bool {
+    fatalError("UNREAD 0x1ce1c0f94")
+}
+
+// UNREAD 0x1ce1c1248
+private func unread_1ce1c1248(_ controller: MCUI.NowPlayingViewController<some MCUI.NowPlayingController>) -> Bool {
+    fatalError("UNREAD 0x1ce1c1248")
+}
+
+// UNREAD 0x1ce1c13ac
+private func unread_1ce1c13ac(_ controller: MCUI.NowPlayingViewController<some MCUI.NowPlayingController>) -> Bool {
+    fatalError("UNREAD 0x1ce1c13ac")
 }
 
 // 0x1ce1c0998

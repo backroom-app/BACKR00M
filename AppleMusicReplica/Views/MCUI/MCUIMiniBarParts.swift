@@ -460,7 +460,7 @@ extension MCUI {
     // 0x1cdeb0ba8
     // 0x1cded7c48
     // UNREAD 0x1cdec023c
-    static func unread_1cdec023c(_ values: [Any], _ types: [Any]) -> Any { fatalError("UNREAD 0x1cdec023c") }
+    static func unread_1cdec023c(_ values: [Any], _ types: [Any]) -> AnyView { fatalError("UNREAD 0x1cdec023c") }
 
     // 0x1cdec028c
     // 0x1cdec0244

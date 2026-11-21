@@ -80,8 +80,8 @@ extension MCUI {
             // 0x1ce122ca4
             let renderer = MediaCoreUI.Backdrop.CompositeRenderer(context: context,
                                                                   configuration: MediaCoreUI.Backdrop.ViewConfiguration(useMask: false))   // 0x1ce122ce0, 0x1ce0c3544
-            // UNREAD 0x1ce122d0c, 0x1ce122d14, 0x1e6365b48
-            // UNREAD 0x1ce122d18, 0x1ce0c38dc
+            renderer.unread_1ce122d0c()   // UNREAD 0x1ce122d0c, 0x1ce122d14
+            renderer.unread_1ce0c38dc()   // 0x1ce122d18
             renderer.setPlaceholderColor(UIColor.systemGray, animated: false)   // 0x1ce122d28, 0x1ce122d3c, 0x1ce0c5714
             renderer.colorPixelFormat = context.pixelFormat   // 0x1ce122d48, 0x1ce0c1fbc, 0x1e6365b30
             // 0x1ce122d54, 0x1ce122d74, 0x1ce0c2bd8
@@ -114,8 +114,15 @@ extension MCUI {
         // 0x1ce12388c
         private func setRenderer(_ renderer: MediaCoreUI.Backdrop.CompositeRenderer) {
             self.renderer = renderer   // 0x1ce1238b0
-            // UNREAD 0x1ce1238d0, 0x1ce1238f8, 0x1e6365b48
+            if let current = self.renderer {
+                unread_1ce1238d0(current, intensity)   // 0x1ce1238d0, 0x1ce1238f8
+            }
             updateImage()                                                     // 0x1ce1238fc
+        }
+
+        // UNREAD 0x1ce1238d0
+        func unread_1ce1238d0(_ renderer: MediaCoreUI.Backdrop.CompositeRenderer, _ intensity: Float) {
+            fatalError("UNREAD 0x1ce1238d0")
         }
 #endif
 
@@ -126,7 +133,7 @@ extension MCUI {
             let current = renderer.imageStorage   // 0x1ce1226e4, 0x1e6365b68
             if current == nil && image == nil { return }                      // 0x1ce122760
             if let current = current, let image = image, current == image { return }   // 0x1ce122740, 0x1ce122750
-            // UNREAD 0x1ce0c2bd8 (internal, unnamed) called as (image, false, !isPaused, nil, nil)   // 0x1ce1227a4
+            renderer.unread_1ce0c2bd8(image, false, !isPaused, nil, nil)   // 0x1ce1227a4, 0x1ce0c2bd8
             if isPaused { mtk.setNeedsDisplay() }                             // 0x1ce1227ac..0x1ce1227bc
 #endif
         }
@@ -154,7 +161,8 @@ extension MCUI {
             self.intensity = intensity                                            // 0x1ce1222d8
             if intensity != oldIntensity {
 #if MCUI_BACKDROP_PORT
-                // UNREAD 0x1ce12231c, 0x1e6365b48, 0x1ce0c38dc
+                // UNREAD 0x1ce12231c
+                unread_1ce0c38dc()
 #endif
             }
             self.crossfadeDuration = crossfadeDuration                            // 0x1ce122370
@@ -166,6 +174,9 @@ extension MCUI {
                 cur.layer.setAllowsDisplayCompositing(allowsDisplayCompositing)   // 0x1ce122408, 0x1ce122420
             }
         }
+
+        // UNREAD 0x1ce0c38dc
+        func unread_1ce0c38dc() { fatalError("UNREAD 0x1ce0c38dc") }
     }
 
     // 0x1ce247730, 0x1ce122084
@@ -221,5 +232,22 @@ extension View {
     func backdropIntensity(_ value: Float) -> some View { environment(\.backdropIntensity, value) }
     func backdropCrossfadeDuration(_ value: Double) -> some View { environment(\.backdropCrossfadeDuration, value) }
     func backdropAllowsDisplayCompositing(_ value: Bool) -> some View { environment(\.backdropAllowsDisplayCompositing, value) }
+}
+
+extension MediaCoreUI.Backdrop.CompositeRenderer {
+    // UNREAD 0x1ce122d0c
+    func unread_1ce122d0c() {
+        fatalError("UNREAD 0x1ce122d0c")
+    }
+
+    // UNREAD 0x1ce0c38dc
+    func unread_1ce0c38dc() {
+        fatalError("UNREAD 0x1ce0c38dc")
+    }
+
+    // 0x1ce0c2bd8
+    func unread_1ce0c2bd8(_ image: UIImage?, _ a: Bool, _ b: Bool, _ completion: (() -> Void)?, _ completionContext: AnyObject?) {
+        fatalError("UNREAD 0x1ce0c2bd8")
+    }
 }
 #endif

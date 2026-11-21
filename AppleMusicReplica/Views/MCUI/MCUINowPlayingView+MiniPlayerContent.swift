@@ -9,6 +9,7 @@
 import SwiftUI
 import Combine
 import Observation
+import os
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
 #endif
@@ -1119,23 +1120,19 @@ func unread_1ce13a8f8() {
 // 0x1cdfff154
 func fn_1cdfff154<Value>(_ storedValue: Value, isInstalled: Bool) -> Value {
     if isInstalled { return storedValue }
-    unread_1cdfff204()
+    fn_1cdfff204()                                          // 0x1cdfff204
     let values = EnvironmentValues()                        // 0x1cdfff2c8
     return unread_1cdfff2d8(values, storedValue)
 }
 
-// UNREAD 0x1cdfff204
-func unread_1cdfff204() {
-    // 0x1cdfff204, 0x1cdfff20c, 0x1cdfff210, 0x1cdfff218, 0x1cdfff21c
-    // 0x1cdfff220, 0x1cdfff224, 0x1cdfff228, 0x1cdfff22c, 0x1cdfff230
-    // 0x1cdfff234, 0x1cdfff238, 0x1cdfff240, 0x1cdfff244, 0x1cdfff248
-    // 0x1cdfff24c, 0x1cdfff250, 0x1cdfff254, 0x1cdfff25c, 0x1cdfff260
-    // 0x1cdfff264, 0x1cdfff26c, 0x1cdfff270, 0x1cdfff274, 0x1cdfff27c
-    // 0x1cdfff280, 0x1cdfff284, 0x1cdfff288, 0x1cdfff28c, 0x1cdfff290
-    // 0x1cdfff294, 0x1cdfff298, 0x1cdfff29c, 0x1cdfff2a0, 0x1cdfff2a4
-    // 0x1cdfff2a8, 0x1cdfff2ac, 0x1cdfff2b0, 0x1cdfff2b4, 0x1cdfff2b8
-    // 0x1cdfff2bc, 0x1cdfff2c0
-    fatalError("UNREAD 0x1cdfff204")
+// 0x1cdfff204
+func fn_1cdfff204() {
+    os_log(.fault, log: unread_1cdfff20c(), "Accessing Environment<\("BackgroundArtwork", privacy: .public)>'s value outside of being installed on a View. This will always read the default value and will not update.")
+}
+
+// UNREAD 0x1cdfff20c
+func unread_1cdfff20c() -> OSLog {
+    fatalError("UNREAD 0x1cdfff20c")
 }
 
 // UNREAD 0x1ce13ae24

@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
 import UIKit
@@ -146,7 +147,7 @@ extension MCUI {
                             playerStyle: presentation.playerStyle,   // 0x1cdee8f24, 0x1ce00ff00
                             presentationStyle: (layout == .compact || layout == .compactLandscape || layout == nil)
                                                && presentation.isMiniPlayerInstalled   // 0x1ce00ff38, 0x1ce00ffac
-                                               ? .morphWithArtworkTranslation : .sheet)   // 0x1ce00ffb8, 0x1ce0100e0
+                                               ? NPVM.PresentationStyle.morphWithArtworkTranslation : NPVM.PresentationStyle.sheet)   // 0x1ce00ffb8, 0x1ce0100e0
                             .opacity(miniPlayerAppearance.isHidden && presentation.playerStyle == .mini ? 0 : 1)
                                                                                 // 0x1ce010178, 0x1ce010234
                     }
@@ -184,7 +185,7 @@ extension MCUI {
 }
 
 // UNREAD 0x1cded78c8
-func unread_0x1cded78c8<A: NowPlayingController>(_ controller: A) -> any MCUI.NPVM.NowPlayingArtworkTreatment { fatalError("UNREAD 0x1cded78c8") }
+func unread_0x1cded78c8<A: MCUI.NowPlayingController>(_ controller: A) -> any MCUI.NPVM.NowPlayingArtworkTreatment { fatalError("UNREAD 0x1cded78c8") }
 
 extension MCUI.Artwork: View {
     // 0x1cdede7b0
@@ -216,12 +217,12 @@ extension MCUI.Artwork: View {
         if unread_1cdff6934_flag12(observed) { // 0x1cdff69e0
             return AnyView(unread_1cdff6934_flagged()) // 0x1cdff69ec
         }
-        let kind0 = unread_1cded84cc(0, x1, x2) // 0x1cded84cc
-        let kind1 = unread_1cded84cc(1, x1, x2) // 0x1cded84cc
-        let kind3 = unread_1cded84cc(3, x1, x2) // 0x1cded84cc
-        unread_1cdeb08f4(0, x1, x2) // 0x1cdeb08f4
+        let kind0 = fn_1cded84cc(0)                 // 0x1cded84cc
+        let kind1 = fn_1cded84cc(1)                 // 0x1cded84cc
+        let kind3 = fn_1cded84cc(3)                 // 0x1cded84cc
+        // 0x1cdeb08f4
         // 0x1cdeeeab4, 0x1cdeb48f4
-        return AnyView(MCUI.unread_1cdec023c([kind0, kind1, kind3], unread_1cdff6934_types()) as! any View) // 0x1cdec023c
+        return MCUI.unread_1cdec023c([kind0, kind1, kind3], unread_1cdff6934_types()) // 0x1cdec023c
     }
 
     // 0x1cdeb0588
@@ -234,15 +235,8 @@ extension MCUI.Artwork: View {
         fatalError("UNREAD 0x1cdeb3038")
     }
 
-    // UNREAD 0x1cded84cc
-    func unread_1cded84cc(_ kind: Int, _ x1: Any, _ x2: Any) -> (Any, Any, Any) {
-        fatalError("UNREAD 0x1cded84cc")
-    }
+    // 0x1cded84cc
 
-    // UNREAD 0x1cdeb08f4
-    func unread_1cdeb08f4(_ tag: Int, _ x1: Any, _ x2: Any) {
-        fatalError("UNREAD 0x1cdeb08f4")
-    }
 
     // UNREAD 0x1cdff6934
     func unread_1cdff6934_owner() -> Any {
@@ -520,6 +514,10 @@ func unread_1ce1d6bd8_owner() -> CALayer { fatalError("UNREAD 0x1ce1d6bd8 owner"
 // 0x1ce23fdb8
 
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
+extension UITraitCollection {
+    // UNREAD 0x1ce0a907c
+    var displayCornerRadius: CGFloat { fatalError("UNREAD 0x1ce0a907c") }
+}
 extension MCUI {
     struct ArtworkCornerModifier: ViewModifier {
         let isVideo: Bool
@@ -768,7 +766,7 @@ func unread_1cdeb3038_warning(_ typeName: String) { fatalError("UNREAD 0x1cdeb30
 // UNREAD 0x1cdeb3038
 func unread_1cdeb3038_default<Value>(_ value: Value) -> Value { fatalError("UNREAD 0x1cdeb3038") }
 // UNREAD 0x1ce014454
-func unread_1ce014454_value() -> NPVM.HostedContent { fatalError("UNREAD 0x1ce014454") }
+func unread_1ce014454_value() -> MCUI.NPVM.HostedContent { fatalError("UNREAD 0x1ce014454") }
 // UNREAD 0x1ce014454
 func unread_1ce014454_isInstalled() -> Bool { fatalError("UNREAD 0x1ce014454") }
 extension MCUI {
