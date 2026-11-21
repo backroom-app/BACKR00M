@@ -51,10 +51,12 @@ extension MCUI {
     }
     // 0x1cdee01b4
     func unread_1cdee01b4(_ tag: Int, _ controller: Any, _ value: Any) -> Any { fatalError("UNREAD 0x1cdee01b4") }
+#if MCUI_NEEDS_MCUI
     // 0x1cdebdf88
     func fn_1cdebdf88<A: NowPlayingController>(_: A.Type) -> Environment<NowPlayingControllerContainer<A>> {
         Environment(NowPlayingControllerContainer<A>.self)
     }
+#endif
     // UNREAD 0x1cdebdf88
     func unread_1cdebdf88(_ controller: Any, _ value: Any) -> (Any, Bool) { fatalError("UNREAD 0x1cdebdf88") }
     // 0x1cded8670
