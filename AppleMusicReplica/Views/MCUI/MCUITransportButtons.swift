@@ -71,7 +71,7 @@ extension MCUI {
                 packageName: view.packageName,
                 isAnimating: view.isAnimating,
                 selectedState: nil,
-                state: StateObject(wrappedValue: AnimatedViewState(loggingContext: nil))   // 0x1ce0ebd18
+                state: AnimatedViewState(loggingContext: nil)   // 0x1ce0ebd18
             )
             .scaleEffect(x: scale, y: scale, anchor: .center)
         }
