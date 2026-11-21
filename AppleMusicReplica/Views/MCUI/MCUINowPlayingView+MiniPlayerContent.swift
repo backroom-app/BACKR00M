@@ -134,14 +134,7 @@ extension MCUI {
     #endif
 }
 
-// 0x1ce034130
-func fn_1ce034130(_ b5a: UInt8, _ b5b: UInt8, _ b5c: UInt8, _ b5d: UInt8) -> UInt32 {
-    let w23 = UInt32(b5b) | UInt32(b5c) << 8 | UInt32(b5d) << 16
-    if w23 & 0xff == 2 {
-        return 0x100 | UInt32(b5a & 1) | (b5a != 0 ? 0x10000 : 0)
-    }
-    return (w23 & 0x100) | (w23 & 1) | ((w23 >> 16) & 1 != 0 ? 0x10000 : 0)
-}
+// UNREAD 0x1ce034130
 
 extension MCUI {
     // 0x1ce23e3e0
