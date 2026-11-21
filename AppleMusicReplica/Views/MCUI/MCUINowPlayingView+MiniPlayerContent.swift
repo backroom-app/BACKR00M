@@ -245,7 +245,7 @@ extension MCUI.MiniPlayerContentView {
             HStack(alignment: .center, spacing: specs.artworkMetadataSpacing) {     // 0x1cdff483c
                 MCUI.Artwork<A>(metadataModel: viewModel)   // 0x1cdff5220
                     .accessibilitySortPriority(3.0)         // 0x1cdff500c
-                if true {   // UNREAD 0x1cdff50c4
+                if unread_1cdff50c4_condition() {   // UNREAD 0x1cdff50c4
                     HStack(alignment: .center, spacing: nil) {                      // 0x1cdff5060
                         MCUI.MiniPlayerMetadataView<A>(viewModel: viewModel)        // 0x1cdff5634
                             .accessibilitySortPriority(2.0)                         // 0x1cdff5658
@@ -558,10 +558,10 @@ extension MCUI {
         }
 
         // 0x1ce03a000
-        func fn_1ce03a000() { unread_1ce039230() }
+        func fn_1ce03a000() { fn_1ce039230() }
 
         // 0x1ce039230
-        func unread_1ce039230() {
+        func fn_1ce039230() {
             if unread_1ce039230_flagIsOne() {
                 unread_1ce039230_withMutation()
             } else {
@@ -686,7 +686,7 @@ extension MCUI {
         // 0x1ce200020
         // 0x1ce200050
         // 0x1cdeccc10
-        // UNREAD 0x1cdeccb18, 0x1cdeccbb0
+        // 0x1cdeccb18, 0x1cdeccbb0
         // 0x1cdfff154
         // 0x1ce034130
         // 0x1ce200088, 0x1cdee48f8, 0x1ce034130, 0x1cdeccc94
@@ -831,36 +831,38 @@ extension MCUI {
 func fn_1ce176b00(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x8: Any) {
     // 0x1ce176b58
     _ = fn_1cded78c8(x0, x1, x2, x3)                        // 0x1cded78c8
-    unread_1ce176c38(x2, x3)                                // UNREAD 0x1ce176c38
+    _ = fn_1ce176c38(x2, x3)                                // 0x1ce176c38
     // 0x1cded7c40
 }
-// UNREAD 0x1ce176c38
-func unread_1ce176c38(_ x2: Any, _ x3: Any) {
-    // 0x1ce176c38, 0x1ce176c3c, 0x1ce176c40
-    // 0x1ce176c44, 0x1ce176c48, 0x1ce176c4c, 0x1ce176c50
+// 0x1ce176c38, 0x1ce176c3c, 0x1ce176c40
+// 0x1ce176c44, 0x1ce176c48, 0x1ce176c4c, 0x1ce176c50
+func fn_1ce176c38(_ x2: Any, _ x3: Any) -> some View {
     let buffer = unread_1ce213860()                         // UNREAD 0x1ce213860
     // 0x1ce176c54, 0x1ce176c58, 0x1ce176c5c, 0x1ce176c60
-    _ = fn_1cdeebf70(buffer)                                // 0x1cdeebf70
+    let view = fn_1cdeebf70(buffer)                         // 0x1cdeebf70
     // 0x1ce176c64, 0x1ce176c68, 0x1ce176c6c, 0x1ce176c70, 0x1ce176c74, 0x1ce176c78
-    unread_1ce176c7c(buffer)                                // UNREAD 0x1ce176c7c
+    unread_1ce176c7c(unread_1ce176c38_x26(), unread_1ce176c38_x24())   // UNREAD 0x1ce176c7c
     // 0x1ce176c80, 0x1ce176c84, 0x1ce176c88
     // 0x1cded7c40
+    return view
 }
-// UNREAD 0x1ce213860
-func unread_1ce213860() -> NowPlayingLookupID { fatalError("UNREAD 0x1ce213860") }
+// UNREAD 0x1ce176c38
+func unread_1ce176c38_x26() -> Any { fatalError("UNREAD 0x1ce176c38") }
+// UNREAD 0x1ce176c38
+func unread_1ce176c38_x24() -> Any { fatalError("UNREAD 0x1ce176c38") }
 // 0x1ce213860
+func unread_1ce213860() -> NowPlayingLookupID { fatalError("UNREAD 0x1ce213860") }
 // UNREAD 0x1ce176c7c
-func unread_1ce176c7c(_ buffer: Any) { fatalError("UNREAD 0x1ce176c7c") }
+func unread_1ce176c7c(_ x0: Any, _ x1: Any) { fatalError("UNREAD 0x1ce176c7c") }
 // 0x1cded78c8
 func fn_1cded78c8(_ environment: Any, _ flag: Any, _ keyPathArgument: Any, _ typeArgument: Any) -> AnyObject {
-    let valueMetadata = unread_1cded78b0(0xff, keyPathArgument, typeArgument)
-    let wrappedValue = unread_1d0177980(environment, flag, valueMetadata)
+    // 0x1cded78b0
+    let wrappedValue = unread_1d0177980(environment, flag)
     return unread_1cded78c8_offset10(wrappedValue)
 }
 // 0x1cded78b0
-func unread_1cded78b0(_ tag: UInt32, _ keyPathArgument: Any, _ typeArgument: Any) -> Any { fatalError("UNREAD 0x1cded78b0") }
 // UNREAD 0x1d0177980
-func unread_1d0177980(_ environment: Any, _ flag: Any, _ valueMetadata: Any) -> Any { fatalError("UNREAD 0x1d0177980") }
+func unread_1d0177980(_ environment: Any, _ flag: Any) -> Any { fatalError("UNREAD 0x1d0177980") }
 // UNREAD 0x1cded78c8
 func unread_1cded78c8_offset10(_ wrappedValue: Any) -> AnyObject { fatalError("UNREAD 0x1cded78c8") }
 // 0x1cdeebf70
@@ -968,11 +970,9 @@ func unread_1cdff5248(_ objectArgument: Any, _ objectFlag: Any) -> Never { fatal
 // 0x1ce13a814
 func fn_1ce13a814(_ capturedFirst: Any, _ capturedSecond: Any) -> Any {
     // 0x1cdeee930
-    _ = unread_0x1cdeee930()
     // 0x1cdec5608
     let first = unread_0x1cdec5608(0xff, capturedFirst, capturedSecond)
     // 0x1cdee709c
-    let second = unread_0x1cdee709c(0xff, capturedFirst, capturedSecond)
     // 0x1cdedf9bc
     let third = unread_0x1cdedf9bc(0xff, capturedFirst, capturedSecond)
     // 0x1cdee2878
@@ -980,21 +980,18 @@ func fn_1ce13a814(_ capturedFirst: Any, _ capturedSecond: Any) -> Any {
     // 0x1cdee0c74
     let fifth = unread_0x1cdee0c74(0xff, capturedFirst, capturedSecond)
     // 0x1cdee8944
-    return unread_0x1cdee8944(first, second, third, fourth, fifth)
+    return unread_0x1cdee8944(first, third, fourth, fifth)
 }
-// UNREAD 0x1cdeee930
-func unread_0x1cdeee930() -> Any { fatalError("UNREAD 0x1cdeee930") }
-// UNREAD 0x1cdec5608
+// 0x1cdec5608
 func unread_0x1cdec5608(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdec5608") }
-// UNREAD 0x1cdee709c
-func unread_0x1cdee709c(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee709c") }
-// UNREAD 0x1cdedf9bc
+// 0x1cdee709c
+// 0x1cdedf9bc
 func unread_0x1cdedf9bc(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdedf9bc") }
-// UNREAD 0x1cdee2878
+// 0x1cdee2878
 func unread_0x1cdee2878(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee2878") }
-// UNREAD 0x1cdee0c74
+// 0x1cdee0c74
 func unread_0x1cdee0c74(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee0c74") }
-// UNREAD 0x1cdee8944
+// 0x1cdee8944
 func unread_0x1cdee8944(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any) -> Any { fatalError("UNREAD 0x1cdee8944") }
 
 // UNREAD 0x1ce13a818
@@ -1052,8 +1049,12 @@ func unread_1ce13a960_foreach(_ first: Any, _ second: Any, _ third: Any) -> Any 
 // 0x1ce13ad10
 // 0x1ce13ad98
 // 0x1ce13ad9c
-// UNREAD 0x1ce13adf8
-func unread_0x1ce13adf8(_ x0: Any) -> some View { fatalError("UNREAD 0x1ce13adf8") }
+// 0x1ce13adf8
+func fn_1ce13adf8<Item: Hashable, Content: View>(_ values: [Item], _ content: @escaping (Item) -> Content) -> some View {
+    ForEach(values, id: \.self) { id in
+        content(id)
+    }
+}
 // 0x1ce13adf8, 0x1ce13ae20
 // UNREAD 0x1ce13ae24, 0x1ce13ae80, 0x1e0107000, 0x1e0106000
 // 0x1ce13ae84, 0x1ce13af30, 0x1e010a000

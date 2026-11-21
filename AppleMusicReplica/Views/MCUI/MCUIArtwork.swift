@@ -281,7 +281,7 @@ extension MCUI.Artwork: View {
 // 0x1e6378618
 // 0x1cdf5e894
 func fn_1cdf5e894<Input>(_ input: Input) -> Double {
-    let base = fn_1ce12b58c(input)
+    let base = unread_1ce12b58c(input)
     let tail = unread_1ce0ba210(input)
     let kind = unread_1cdf5e894_byte11(input)
     let value = unread_1cdf5e894_byte38(input)
@@ -302,32 +302,8 @@ func fn_1cdf5e894<Input>(_ input: Input) -> Double {
 }
 func unread_1cdf5e894_byte11<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1cdf5e894") }
 func unread_1cdf5e894_byte38<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1cdf5e894") }
-// 0x1ce12b58c
-func fn_1ce12b58c<Input>(_ input: Input) -> Double {
-    let byte11 = unread_1ce12b58c_byte11(input)
-    let byte38 = unread_1ce12b58c_byte38(input)
-    if byte11 <= 1 {
-        if byte11 == 1 {
-            return 0
-        }
-        if byte38 >= 6 {
-            return 24
-        }
-        let table0: [Double] = [-10, 5, 10, 14, 17, 23]
-        return table0[Int(byte38)]
-    }
-    if byte11 == 2 {
-        if byte38 >= 6 {
-            return 19
-        }
-        let table2: [Double] = [41, -10, -10, 27, -10, 27]
-        return table2[Int(byte38)]
-    }
-    let d1: Double = byte38 == 0 || byte38 == 5 ? -11 : -10
-    return byte11 == 3 ? d1 : 0
-}
-func unread_1ce12b58c_byte11<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
-func unread_1ce12b58c_byte38<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
+// UNREAD 0x1ce12b58c
+func unread_1ce12b58c<Input>(_ input: Input) -> Double { fatalError("UNREAD 0x1ce12b58c") }
 // UNREAD 0x1ce0ba210
 func unread_1ce0ba210<Input>(_ input: Input) -> Double { fatalError("UNREAD 0x1ce0ba210") }
 // UNREAD 0x1ce1940ac
@@ -657,15 +633,25 @@ extension MCUI {
 // UNREAD 0x1ce0143f0
 func unread_1ce0143dc_log() { fatalError("UNREAD 0x1ce0143f0") }
 // UNREAD 0x1ce014430
-func unread_1ce0143dc_witness() { fatalError("UNREAD 0x1ce014430") }
+func unread_1ce014430_witness() { fatalError("UNREAD 0x1ce014430") }
 // 0x1cdfff504
 func fn_1cdfff504<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
-    unread_1cdeb3038(value, isInstalled, "HostedContent")
+    fn_1cdeb3038(value, isInstalled, "HostedContent")
 }
 // UNREAD 0x1cdeb3038
-func unread_1cdeb3038<Value>(_ value: Value, _ isInstalled: Bool, _ typeName: String) -> Value { fatalError("UNREAD 0x1cdeb3038") }
+func fn_1cdeb3038<Value>(_ value: Value, _ isInstalled: Bool, _ typeName: String) -> Value {
+    if isInstalled {
+        return value
+    }
+    unread_1cdeb3038_warning(typeName)
+    return unread_1cdeb3038_default(value)
+}
+// UNREAD 0x1cdeb3038
+func unread_1cdeb3038_warning(_ typeName: String) { fatalError("UNREAD 0x1cdeb3038") }
+// UNREAD 0x1cdeb3038
+func unread_1cdeb3038_default<Value>(_ value: Value) -> Value { fatalError("UNREAD 0x1cdeb3038") }
 // UNREAD 0x1ce014454
-func unread_1ce014454_value() -> Any { fatalError("UNREAD 0x1ce014454") }
+func unread_1ce014454_value() -> NPVM.HostedContent { fatalError("UNREAD 0x1ce014454") }
 // UNREAD 0x1ce014454
 func unread_1ce014454_isInstalled() -> Bool { fatalError("UNREAD 0x1ce014454") }
 extension MCUI {
@@ -689,9 +675,8 @@ extension MCUI {
                                 guard layout != .regularExtended else { return }   // 0x1ce0142ac
                                 if hostedContent.displayedContent != nil {   // 0x1ce1fd758, 0x1ce014344
                                     unread_1ce0143dc_log()                  // 0x1ce0143dc
-                                    unread_1ce0143dc_witness()              // 0x1ce014430
-                                    _ = fn_1cdfff504(unread_1ce014454_value(), unread_1ce014454_isInstalled())   // 0x1ce014454
-                                    hostedContent.select(content: nil, reason: NPVM.HostedContentSelectionReason.explicit, flag: true)   // 0x1cdff8f38, 0x1ce01446c
+                                    unread_1ce014430_witness()              // 0x1ce014430
+                                    fn_1cdfff504(unread_1ce014454_value(), unread_1ce014454_isInstalled()).select(content: nil, reason: NPVM.HostedContentSelectionReason.explicit, flag: true)   // 0x1ce014454, 0x1cdff8f38, 0x1ce01446c
                                 }
                             }
                             .modifier(AutomationModifier(identifier: "artwork", attributes: []))   // 0x1cdee9428, 0x1ce0140e0
@@ -842,27 +827,54 @@ func unread_1cdece3d4(_ object: Any, _ second: Any, _ first: Any) { fatalError("
 // 0x1cdee9838
 // 0x1ce0a93e4
 func fn_1ce0a93e4(_ owner: Any, _ result: Any) {
-    let objectA = unread_1cdece110(0)
+    let objectA = fn_1cdece110(0)
     let flag = unread_1ce0a95c4(owner, objectA)
     if flag == 1 {
-        unread_1ce0a9794(result)
+        fn_1ce0a9794(result)
     } else {
-        unread_1cdf257ac(owner, result, objectA, owner)
-        unread_1cdebd834(owner, result, objectA)
+        // 0x1cdf257ac
+        fn_1cdebd834(owner, result, objectA)
         unread_1cdee9838(owner, result)
     }
-    unread_1cdebd834(owner, result, objectA)
+    fn_1cdebd834(owner, result, objectA)
 }
-// UNREAD 0x1cdece110
-func unread_1cdece110(_ index: Int) -> Any { fatalError("UNREAD 0x1cdece110") }
+// 0x1cdece110
+func fn_1cdece110(_ index: Int) -> Any { ArtworkCornerStyle.self }
 // UNREAD 0x1ce0a95c4
 func unread_1ce0a95c4(_ owner: Any, _ objectA: Any) -> Int { fatalError("UNREAD 0x1ce0a95c4") }
-// UNREAD 0x1ce0a9794
-func unread_1ce0a9794(_ result: Any) { fatalError("UNREAD 0x1ce0a9794") }
-// UNREAD 0x1cdf257ac
-func unread_1cdf257ac(_ owner: Any, _ result: Any, _ objectA: Any, _ extra: Any) { fatalError("UNREAD 0x1cdf257ac") }
-// UNREAD 0x1cdebd834
-func unread_1cdebd834(_ owner: Any, _ result: Any, _ objectA: Any) { fatalError("UNREAD 0x1cdebd834") }
+// 0x1ce0a9794
+func fn_1ce0a9794(_ result: Any) {
+    unread_1ce0a9794_clearFirstWord(result)
+    let objectA = fn_1cdece110(0)
+    let offset = unread_1ce0a9794_offset14(objectA)
+    let initial = unread_1ce0a9794_initialValue()
+    unread_1ce0a9794_witnessInit(result, offset, initial, RoundedCornerStyle.self)
+}
+func unread_1ce0a9794_clearFirstWord(_ result: Any) { fatalError("UNREAD 0x1ce0a9794") }
+func unread_1ce0a9794_offset14(_ object: Any) -> Int { fatalError("UNREAD 0x1ce0a9794") }
+func unread_1ce0a9794_initialValue() -> Int32 { fatalError("UNREAD 0x1ce0a9794") }
+func unread_1ce0a9794_witnessInit(_ result: Any, _ offset: Int, _ initial: Int32, _ style: Any.Type) { fatalError("UNREAD 0x1ce0a9794") }
+// 0x1cdf257ac
+@discardableResult
+func fn_1cdebd834(_ owner: Any, _ result: Any, _ objectA: Any) -> Any {  // 0x1cdebd834
+    let type_ = unread_1cdeb0b54(result, objectA)  // 0x1cdeb0b54
+    unread_1cdebd834_witness(owner, type_)  // 0x1cdebd878
+    return owner  // 0x1cdebd87c
+}
+// 0x1cdeb0b54
+func unread_1cdeb0b54(_ cell: Any, _ name: Any) -> Any { fatalError("UNREAD 0x1cdeb0b54") }
+// UNREAD 0x1cdebd878
+func unread_1cdebd834_witness(_ owner: Any, _ type_: Any) { fatalError("UNREAD 0x1cdebd878") }
 // UNREAD 0x1cdee9838
 func unread_1cdee9838(_ owner: Any, _ result: Any) { fatalError("UNREAD 0x1cdee9838") }
+
+// 0x1cdee9838
+func fn_1cdee9838(_ first: Any, _ supply: (Int) -> Any) -> Any {
+    let object = supply(0)
+    unread_1cdee9838_slot(object, first)
+    return first
+}
+
+// UNREAD 0x1cdee9838
+func unread_1cdee9838_slot(_ object: Any, _ first: Any) { fatalError("UNREAD 0x1cdee9838") }
 #endif
