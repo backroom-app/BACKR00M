@@ -740,10 +740,16 @@ extension MCUI {
 // 0x1ce176ca8, 0x1ce176b00, 0x1cded78c8, 0x1cded78b0
 
 // 0x1ce176ca8
-// 0x1ce176b00
+func fn_1ce176ca8(x0: UnsafeRawPointer, x8: UnsafeMutableRawPointer, x20: UnsafeRawPointer) {
+    let x20Pointer = x20.load(as: UnsafeRawPointer.self)
+    let x20Flag = x20.load(fromByteOffset: 8, as: UInt8.self)
+    let x0Word2 = x0.load(fromByteOffset: 0x10, as: UInt.self)
+    let x0Word3 = x0.load(fromByteOffset: 0x18, as: UInt.self)
+    unread_1ce176b00(x0: x20Pointer, x1: x20Flag, x2: x0Word2, x3: x0Word3, x8: x8) // 0x1ce176cb8
+}
+
 // UNREAD 0x1ce176b00
-func port_1ce176ca8_stub() {
-    // UNREAD 0x1ce176b00
+func unread_1ce176b00(x0: UnsafeRawPointer, x1: UInt8, x2: UInt, x3: UInt, x8: UnsafeMutableRawPointer) {
     fatalError("UNREAD 0x1ce176b00")
 }
 
