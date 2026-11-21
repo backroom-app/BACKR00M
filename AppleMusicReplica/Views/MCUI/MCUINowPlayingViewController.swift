@@ -723,7 +723,7 @@ extension MCUI {
             // 0x1cded4f8c
             statePublisher
                 .receive(on: DispatchQueue.main)
-                .sink { [weak self] a in self?.unread_1ce1c2b84(a) }   // 0x1ce1c2b84
+                .sink { [weak self] a in self?.fn_1ce1c2b84(a) }   // 0x1ce1c2b84
                 .store(in: &subscriptions)
             // 0x1cded5124
             NotificationCenter.default
@@ -923,8 +923,13 @@ extension MCUI {
             var b = b
             delegate?.unread_1ce1b5180(&a, &b)   // 0x1ce1b5180
         }
+        // 0x1ce1c2b84
+        func fn_1ce1c2b84(_ a: UInt8) {
+            let fields = unread_1ce1c2b84_fields()
+            fn_1ce1b50dc(a, fields)
+        }
         // UNREAD 0x1ce1c2b84
-        func unread_1ce1c2b84(_ a: UInt8) {
+        func unread_1ce1c2b84_fields() -> (Any, Any, Any) {
             fatalError("UNREAD 0x1ce1c2b84")
         }
         // 0x1ce1b5fa0
