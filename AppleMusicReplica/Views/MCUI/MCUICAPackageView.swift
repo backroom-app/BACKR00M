@@ -213,7 +213,7 @@ extension MCUI {
 
     // 0x1ce245ae0
     // 0x1ce03a7a4, 0x1ce0eb5ec
-    fileprivate class ViewState: ObservableObject {
+    class ViewState: ObservableObject {
         var packageName: String?
         var loggingContext: String?
         var stateController: CAStateController?
@@ -256,7 +256,7 @@ extension MCUI {
     }
 
     // 0x1ce245bc4
-    fileprivate class AnimatedViewState: ViewState {
+    class AnimatedViewState: ViewState {
         var animationTimer: Timer?
         var currentStateIndex: Int = 0 // 0x1ce0ebd18
     }
