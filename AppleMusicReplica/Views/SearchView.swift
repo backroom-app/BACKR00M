@@ -63,25 +63,9 @@ struct SearchView: View {
     @State private var openAlbum: OnlineAlbum?
     @State private var pendingAdd: PendingPlaylistAdd?
 
-    /// Scope switcher: the plain SwiftUI segmented control, floating over the
-    /// results via the List's top safe-area inset — rows scroll underneath it
-    /// and the inset draws no background, so it reads like Apple Music's
-    /// glass. Same 350×48 footprint, 20 pt side margins, 10 pt gap below.
-    ///
-    /// Nothing is layered on top of it. iOS 26/27's segmented control IS the
-    /// Liquid Glass switcher; the earlier version added a second
-    /// `.glassEffect(.regular, in: .capsule)` plus a `glassEffectUnion`, and
-    /// that hand-built track is exactly the non-Apple look the owner flagged.
-    /// A basic glass switcher does not need a second glass layer.
     private var scopeSwitcher: some View {
-        Picker("Scope", selection: $scope) {
-            ForEach(SearchScope.allCases) { option in
-                Text(option.title).font(.system(size: 20)).tag(option)
-            }
-        }
-        .pickerStyle(.segmented)
-        .controlSize(.large)
-        .padding(.horizontal, 20)
+        GlassSegmentedControl(options: SearchScope.allCases, label: { $0.title }, selection: $scope)
+            .padding(.horizontal, 20)
     }
 
     var body: some View {
