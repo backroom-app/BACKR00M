@@ -22,7 +22,18 @@ extension MCUI {
     // 0x1cdedd84c, 0x1cdebdff0, 0x1cdebf460, 0x1cdedd86c
     // 0x1cdebec60, 0x1cdebf460
     // 0x1cdebecc4
+    // 0x1cdff6d20
+    static func fn_1cdff6d20(_ context: Any) -> Any {
+        let firstPair = unread_1cdff6d20_offset10(context)
+        let secondPair = unread_1cdff6d20_offset20(context)
+        return unread_1cdff321c(secondPair.0, secondPair.1, firstPair.0, firstPair.1)
+    }
     // UNREAD 0x1cdff6d20
+    static func unread_1cdff6d20_offset10(_ context: Any) -> (Any, Any) { fatalError("UNREAD 0x1cdff6d20") }
+    // UNREAD 0x1cdff6d20
+    static func unread_1cdff6d20_offset20(_ context: Any) -> (Any, Any) { fatalError("UNREAD 0x1cdff6d20") }
+    // UNREAD 0x1cdff321c
+    static func unread_1cdff321c(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any { fatalError("UNREAD 0x1cdff321c") }
     // 0x1cdebed10, 0x1cdebed2c
     // 0x1cdebed4c, 0x1cdebed6c
     //     .frame(width: wp[CGSize keypath 0x1ce1f9c98].width (+0x50), height: .height (+0x58), alignment: .center)   // 0x1cdebee68..0x1cdebee9c
@@ -613,7 +624,7 @@ extension MCUI {
         // 0x1ce200770, 0x1ce200788
         // 0x1ce1ffa68, 0x1cdeef7b8
         // 0x1ce1ff690
-        // UNREAD 0x1ce03a7a4
+        // 0x1ce03a7a4
         // 0x1cdecc990, 0x1cdecc9f4
         // 0x1cdee1c00, 0x1ce03a528, 0x1cdecca50
         // UNREAD 0x1ce1f9, 0x1cdecc980
@@ -763,7 +774,7 @@ extension MCUI {
 func unread_1ce176b00(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x8: Any) {
     let associatedTypeWitness = unread_1ce176b50(x3)                       // UNREAD 0x1ce176b50
     let witnessEntry = unread_1cdecf620()                                 // 0x1cdecf620
-    let providerMetadata = unread_1ce176b94(associatedTypeWitness)        // UNREAD 0x1ce176b94
+    let providerMetadata = unread_1ce176b94()        // 0x1ce176b94
     let providerResult = fn_1cded78c8(x0, x1, x2, x3)                     // 0x1cded78c8
     unread_1cdeebf70(x8, providerMetadata, providerResult, witnessEntry)  // UNREAD 0x1cdeebf70
     // 0x1cded7c40
@@ -773,8 +784,8 @@ func unread_1ce176b00(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x8: Any) {
 func unread_1ce176b50(_ x3: Any) -> Any { fatalError("UNREAD 0x1ce176b50") }
 // 0x1cdecf620
 func unread_1cdecf620() -> Any { fatalError("UNREAD 0x1cdecf620") }
-// UNREAD 0x1ce176b94
-func unread_1ce176b94(_ associatedTypeWitness: Any) -> Any { fatalError("UNREAD 0x1ce176b94") }
+// 0x1ce176b94
+func unread_1ce176b94() -> Any { fatalError("UNREAD 0x1ce176b94") }
 // 0x1cded78c8
 func fn_1cded78c8(_ environment: Any, _ flag: Any, _ keyPathArgument: Any, _ typeArgument: Any) -> AnyObject {
     let valueMetadata = unread_1cded78b0(0xff, keyPathArgument, typeArgument)
@@ -901,7 +912,8 @@ typealias Word = UInt64
 // UNREAD 0x1ce13a944, 0x1e790c240, 0x1ce20f0a00, 0x1cdeb0b54, 0x1cdec5608
 // 0x1ce13a948
 func fn_1ce13a948() -> some View {
-    unread_0x1cdee8944(unread_0x1cdeee7e4(), unread_0x1ce13d210(), unread_0x1cdebcc50())
+    // 0x1cdebcc50
+    unread_0x1cdee8944(unread_0x1cdeee7e4(), unread_0x1ce13d210())
 }
 
 // UNREAD 0x1ce13a960, 0x1cdee709c

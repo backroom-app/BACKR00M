@@ -101,5 +101,20 @@ extension MCUI {
 
     // UNREAD 0x1ce13d0d0
     func unread_1ce13d0d0() -> EmptyView { fatalError("UNREAD 0x1ce13d0d0") }
+
+    // 0x1cdfecea8
+    struct ContextMenuView<A: NowPlayingController>: View {
+        @RootController<A> var controller
+        @Environment(NPVM.ContextMenu.self) var viewModel
+
+        init() {
+            _controller = RootController<A>()
+            _viewModel = Environment(NPVM.ContextMenu.self)
+        }
+
+        var body: some View {
+            fatalError("UNREAD ContextMenuView body")
+        }
+    }
 }
 #endif

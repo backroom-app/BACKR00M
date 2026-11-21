@@ -264,24 +264,28 @@ extension MCUI.Artwork: View {
 // 0x1cdf5f7b0
 // 0x1e6378618
 // 0x1cdf5e894
-func fn_1cdf5e894<Input, Kind: BinaryInteger, Value: BinaryInteger>(_ input: Input, kind: Kind, value: Value) -> Double {
+func fn_1cdf5e894<Input>(_ input: Input) -> Double {
     let base = fn_1ce12b58c(input)
     let tail = fn_1ce0ba210(input)
+    let kind = unread_1cdf5e894_byte11(input)
+    let value = unread_1cdf5e894_byte38(input)
     var extra: Double = 0
     if kind <= 1 {
-        var d2: Double = 2
-        var d3: Double = value == 3 ? 4 : 2
-        d3 = value == 0 ? 10 : d3
-        d2 = value == 9 ? 2 : d3
+        let d3a: Double = value == 3 ? 4 : 2
+        let d3: Double = value == 0 ? 10 : d3a
+        let d2: Double = value == 9 ? 2 : d3
         extra = kind == 0 ? d2 : 0
     } else if kind == 2 {
         extra = value == 9 ? 28 : (value == 6 ? 26 : 28)
     } else if kind == 3 {
         let index = Int(value) - 2
-        extra = index >= 0 && index <= 4 ? unread_1cdf5e894_table(index) : 9
+        let table: [Double] = [16, 9, 20, 9, 4]
+        extra = index >= 0 && index <= 4 ? table[index] : 9
     }
     return base + 40 + 8 + 100 + tail + 8 + 30 + extra
 }
+func unread_1cdf5e894_byte11<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1cdf5e894") }
+func unread_1cdf5e894_byte38<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1cdf5e894") }
 // 0x1ce12b58c
 func fn_1ce12b58c<Input>(_ input: Input) -> Double {
     let byte11 = unread_1ce12b58c_byte11(input)
@@ -329,8 +333,6 @@ func unread_1ce0ba210_kind<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 
 func unread_1ce0ba210_index<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce0ba210") }
 func unread_1ce0ba210_table0(_ index: UInt8) -> Double { fatalError("UNREAD 0x1ce0ba210") }
 func unread_1ce0ba210_table2(_ index: UInt8) -> Double { fatalError("UNREAD 0x1ce0ba210") }
-// 0x1ce1ee000
-func unread_1cdf5e894_table(_ index: Int) -> Double { fatalError() }
 // UNREAD 0x1ce1940ac
 //     AnimatableArtworkBackground(image: image, layoutRegion: r.<rect>, effectConfiguration: r.<+0x24>)   // 0x1ce119908
 //       .overlay(alignment: .center) {                                        // 0x1ce118a84
@@ -341,6 +343,7 @@ func unread_1cdf5e894_table(_ index: Int) -> Double { fatalError() }
 // 0x1ce238b84
 // 0x1ce2437a4
 // UNREAD 0x1ce09cab8
+func unread_1ce09cab8<Input>(_ input: Input) -> some View { fatalError("UNREAD 0x1ce09cab8") }
 func fn_1ce1d6af8(_ image: UIImage?) {  // 0x1ce1d6af8
     unread_1ce1d6af8_store(image)  // 0x1e6369298
     fn_1ce1d6bd8(nil)  // 0x1ce1d6bd8
