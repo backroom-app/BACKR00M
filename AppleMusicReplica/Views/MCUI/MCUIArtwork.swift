@@ -183,6 +183,9 @@ extension MCUI {
     }
 }
 
+// UNREAD 0x1cded78c8
+func unread_0x1cded78c8<A: NowPlayingController>(_ controller: A) -> any MCUI.NPVM.NowPlayingArtworkTreatment { fatalError("UNREAD 0x1cded78c8") }
+
 extension MCUI.Artwork: View {
     // 0x1cdede7b0
     var body: some View {
@@ -347,14 +350,12 @@ func unread_1ce0ba210_table2(_ index: UInt8) -> Double { fatalError("UNREAD 0x1c
 // 0x1ce2437a4
 // 0x1ce09cab8
 func fn_1ce09cab8<Input>(_ input: Input) -> some View {
-    let fields = unread_1ce09cab8_fields(input)     // UNREAD 0x1ce09cab8
-    let layerType = fn_1ce09ce48()
-    return _CALayerView(type: layerType) { layer in
-        fn_1ce09d75c(layer, fields)  // 0x1ce09d75c
+    _CALayerView(type: fn_1ce09ce48()) { layer in
+        unread_1ce09cab8_fields(layer, input)  // UNREAD 0x1ce09cab8, 0x1ce09d75c
     }
 }
 // UNREAD 0x1ce09cab8
-func unread_1ce09cab8_fields<Input>(_ input: Input) -> (Any, UInt8, Any, UInt8, UInt8) { fatalError("UNREAD 0x1ce09cab8") }
+func unread_1ce09cab8_fields<Input>(_ layer: CALayer, _ input: Input) { fatalError("UNREAD 0x1ce09cab8") }
 // 0x1ce09ce48
 func fn_1ce09ce48() -> CALayer.Type {
     NSClassFromString("_TtCV11MediaCoreUI33NowPlayingArtworkBackgroundEffect11EffectLayer") as! CALayer.Type
