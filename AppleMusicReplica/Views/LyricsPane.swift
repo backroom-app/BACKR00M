@@ -142,7 +142,7 @@ struct LyricsPane: View {
     /// so each tap is a new text, not the same words from another source).
     /// The pick sticks for the session; star persists it across launches.
     private var refreshButton: some View {
-        Button {
+        HeaderTrailingIcon(systemName: "arrow.clockwise") {
             guard let track else { return }
             refreshing = true
             Task {
@@ -161,15 +161,8 @@ struct LyricsPane: View {
                 }
                 refreshing = false
             }
-        } label: {
-            Image(systemName: "arrow.clockwise")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 22, height: 21, alignment: .trailing)
-                .contentShape(Rectangle())
-                .opacity(refreshing ? 0.4 : 1.0)
         }
-        .buttonStyle(.plain)
+        .opacity(refreshing ? 0.4 : 1.0)
         .disabled(track == nil || refreshing)
         .accessibilityLabel("Try different lyrics")
         .popoverTip(lyricTips.currentTip as? LyricsReloadTip, arrowEdge: .top)
@@ -179,7 +172,7 @@ struct LyricsPane: View {
     /// unreleased version's words over the released version's). Tap again
     /// to unpin and let the provider chain decide.
     private var starButton: some View {
-        Button {
+        HeaderTrailingIcon(systemName: isStarred ? "star.fill" : "star", tint: isStarred ? ModSettings.themePink : .white) {
             guard let track, let shown = lyrics else { return }
             if LyricsService.lyricOverride(for: track) != nil {
                 LyricsService.setLyricOverride(nil, for: track)
@@ -187,14 +180,7 @@ struct LyricsPane: View {
             } else {
                 LyricsService.setLyricOverride(shown, for: track)
             }
-        } label: {
-            Image(systemName: isStarred ? "star.fill" : "star")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(isStarred ? ModSettings.themePink : .white)
-                .frame(width: 22, height: 21, alignment: .trailing)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
         .disabled(track == nil || lyrics == nil)
         .accessibilityLabel(isStarred ? "Unpin these lyrics" : "Always use these lyrics")
         .popoverTip(lyricTips.currentTip as? LyricsStarTip, arrowEdge: .top)
@@ -209,16 +195,9 @@ struct LyricsPane: View {
 
     /// Attach custom lyrics (.lrc / .ttml file, clipboard paste, or manual query).
     private var attachButton: some View {
-        Button {
+        HeaderTrailingIcon(systemName: "paperclip") {
             showAttachLyrics = true
-        } label: {
-            Image(systemName: "paperclip")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 22, height: 21, alignment: .trailing)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
         .disabled(track == nil)
         .accessibilityLabel("Attach lyrics to this song")
         .popoverTip(lyricTips.currentTip as? LyricsAttachTip, arrowEdge: .top)
