@@ -189,6 +189,17 @@ extension MCUI.NowPlayingViewController {
             debugOverlay.isHidden = !flag                                        // 0x1cdeedc50
         }
 
+        // 0x1ce18b034
+        func fn_1ce18b034(_ width: CGFloat, _ height: CGFloat, _ c: Bool) {
+            guard !c, let host = materialBackgroundView else { return }
+            host.frame = CGRect(origin: host.frame.origin, size: CGSize(width: width, height: height))
+            guard let contentView = host.contentView else { return }
+            contentView.enableSetNeedsDisplay = false
+            host.setNeedsLayout()
+            host.layoutIfNeeded()
+            contentView.draw()
+        }
+
         // 0x1ce18b308
         func fn_1ce18b308() {
             if let hostView = materialBackgroundView {

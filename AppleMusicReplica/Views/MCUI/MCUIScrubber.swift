@@ -49,6 +49,12 @@ extension MCUI {
 //   sections = param                                                                     // 0x1ce061698
 //   markers = [] (empty array storage constant, slot 0x1e0169448)                        // 0x1ce0616a8
 //   field at +0x70 (customCenterAccessory) = result of calling a @ViewBuilder closure    // 0x1ce0616c0
+// 0x1ce05d890
+func fn_1ce05d890<T>(_ state: State<T>) -> T {
+    // 0x1cdeb0b54
+    return state.wrappedValue
+}
+
 // 0x1ce079b20
 func fn_1ce079b20(_ owner: Any, _ source: Any) -> Any {
     // 0x1ce079b44

@@ -110,9 +110,7 @@ class NowPlayingViewModel {
     let timeControl: TimeControl
     #endif
     let transportControls: TransportControls
-    #if MCUI_UNREAD
     let hostedContent: HostedContent
-    #endif
     let banner: Banner
     let miniPlayerNotice: MiniPlayerNotice
     let debug: Debug
@@ -163,9 +161,9 @@ class NowPlayingViewModel {
         self.artwork = artwork
         let windowProperties = WindowProperties() // 0x1cdec89d8
         self.windowProperties = windowProperties
-        #if MCUI_UNREAD
         let hostedContent = HostedContent(transportControls: transportControls, windowProperties: windowProperties) // 0x1cdec8a04
         self.hostedContent = hostedContent
+        #if MCUI_UNREAD
         // 0x1cdec8a40
         #endif
     }
@@ -635,76 +633,42 @@ extension MCUI.NPVM {
     }
     // 0x1ce23e858, 0x1cdffd62c
     // 0x1ce14dc44, 0x1cdeeee24, 0x1cdeeeb38, 0x1cdffb04c
-    #if MCUI_UNREAD
     @Observable final class HostedContent {
+        // 0x1ce23ea6c
+        struct Transition { var from: NowPlayingHostedContentID?; var to: NowPlayingHostedContentID? }
+        var contentAvailability: [NowPlayingHostedContentID: Bool]   // 0x1cdffd664
+        var defaultContent: NowPlayingHostedContentID?   // 0x1cdffd66c
+        var selectedContent: NowPlayingHostedContentID?   // 0x1cdffd670
+        var selectedContentReason: HostedContentSelectionReason   // 0x1cdffd674
+        var displayedContent: NowPlayingHostedContentID?   // 0x1cdffd678
+        var displayedContentSubject: PassthroughSubject<(NowPlayingHostedContentID?, NowPlayingHostedContentID?), Never>   // 0x1cdffd6a4
+        var activeTransition: Transition?   // 0x1cdffd6b0
+        @ObservationIgnored let transportControls: TransportControls   // 0x1cdffd6c8
+        @ObservationIgnored let windowProperties: WindowProperties   // 0x1cdffd6c8
+
+        func unread_1cdffb04c(_ reason: UInt8) { fatalError("UNREAD 0x1cdffb04c") }
+
         // 0x1cdffd62c
-        // UNREAD 0x1e7910000
         init(transportControls: TransportControls, windowProperties: WindowProperties) {
-            // 0x1cdffd644, 0x1cdffd654
+            contentAvailability = Dictionary(uniqueKeysWithValues: [(NowPlayingHostedContentID, Bool)]())   // 0x1cdffd660, 0x1ce14dc44
+            defaultContent = nil   // 0x1cdffd668
+            selectedContent = nil   // 0x1cdffd670
+            selectedContentReason = .explicit   // 0x1cdffd674
+            displayedContent = nil   // 0x1cdffd678
+            displayedContentSubject = PassthroughSubject<(NowPlayingHostedContentID?, NowPlayingHostedContentID?), Never>()   // 0x1cdffd6a0
+            activeTransition = nil   // 0x1cdffd6b0
+            self.transportControls = transportControls   // 0x1cdffd6c8
+            self.windowProperties = windowProperties   // 0x1cdffd6c8
+            selectedContent = HostedContent.fn_1cdeeee24(UserDefaults.standard).map { NowPlayingHostedContentID(id: $0) }   // 0x1cdffd6f8, 0x1cdffd72c
+            defaultContent = UserDefaults.standard.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID").map { NowPlayingHostedContentID(id: $0) }   // 0x1cdffd82c, 0x1cdffd888
+            unread_1cdffb04c(4)   // 0x1cdffd948
+        }
 
-            // 0x1cdffd658, 0x1cdffd664
-            // UNREAD 0x1ce14dc44, 0x1e0169000
-            _contentAvailability = fn_1ce14dc44(/* metatype @0x1e0169000+0x448 */)
-
-            // 0x1cdffd668, 0x1cdffd67c
-            // 0x1cdffd92c
-            // 0x1cdffd7e4
-            _defaultContent = nil
-            _selectedContent = nil
-            _selectedContentReason = .explicit
-            _displayedContent = nil
-
-            // 0x1cdffd67c, 0x1cdffd6a0
-            // UNREAD 0x1cdeb0b54, 0x1e790d000, 0x1ce1fa000
-            // 0x1d0147540
-            _displayedContentSubject = PassthroughSubject<(NowPlayingHostedContentID?, NowPlayingHostedContentID?), Never>()
-
-            // 0x1cdffd6a4, 0x1cdffd6b4
-            // UNREAD 0x1ce1f4550
-            _activeTransition = UNREAD_0x1ce1f4550 /* 16B constant; 0x68 zeroed; Optional<Transition> encoding not decoded */
-
-            // 0x1cdffd6b8, 0x1cdffd6c4, 0x1e7910000
-            // 0x1d0143960
-            _$observationRegistrar = ObservationRegistrar()   // UNREAD 0x1e7910000
-
-            // 0x1cdffd6c8
-            self.transportControls = transportControls
-            self.windowProperties = windowProperties
-
-            // 0x1cdffd6cc, 0x1cdffd7dc
-            // 0x1cdffd6cc, 0x1cdffd6e4
-            // UNREAD 0x1cdffd6e8, 0x1cdffd704, 0x1cdeeee24
-            // 0x1cdffd708, 0x1cdffd70c
-            let candA = fn_1cdeeee24(standardUserDefaults)  // 0x1cdeeee24
-            // UNREAD 0x1cdffd710, 0x1cdffd730, 0x1cdeeb38
-            // 0x1cdffd744, 0x1cdffd7e0
-            // 0x1cdffd7e0, 0x1cdffd7e4
-            // UNREAD 0x1cdffd748, 0x1cdffd7dc, 0x1ce1fa000
-            // UNREAD 0x1cdee44d4, 0x1cdeeb38, 0x1d0143920
-            _selectedContent = candA   // 0x1cdffd7e4
-
-            // 0x1cdffd7f0, 0x1cdffd934
-            // 0x1cdffd7f0, 0x1cdffd808
-            // 0x1cdffd828, 0x1cdffd838
-            // 0x1cdffd840, 0x1cdffd868, 0x1cdeeee24
-            let candB: String? = UserDefaults.standard.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID")
-            // 0x1cdeeee24
-            // 0x1cdffd86c-0x1cdffd898
-            // 0x1cdffd898, 0x1cdffd92c, 0x1cdffd930
-            // UNREAD 0x1cdffd89c, 0x1cdffd928, 0x1ce1fa000
-            // 0x1ce1fa000, 0x1e7910000
-            _defaultContent = candB
-
-            // 0x1cdffd938, 0x1cdffd940
-            var tag4: UInt8 = 4
-            func unread_1cdffb04c(_ p: UnsafePointer<UInt8>) { fatalError("UNREAD 0x1cdffb04c") }
-            withUnsafePointer(to: &tag4) { p in unread_1cdffb04c(p) }   // 0x1cdffd948
-            // 0x1cdffd94c, 0x1cdffd968
-
-            // 0x1cdffd94c, 0x1cdffd968
+        // 0x1cdeeee24
+        static func fn_1cdeeee24(_ defaults: UserDefaults) -> String? {
+            defaults.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingSelectedContentID") ?? defaults.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingSelectedFooterButton")   // 0x1cdeeee68, 0x1cdeeeea4
         }
     }
-    #endif
 }
 
 // 0x1ce073424, 0x1ce1d8f28

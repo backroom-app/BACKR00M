@@ -988,6 +988,21 @@ func fn_1cdee9838(_ first: Any, _ supply: (Int) -> Any) -> Any {
 
 // UNREAD 0x1cdee9838
 func unread_1cdee9838_slot(_ object: Any, _ first: Any) { fatalError("UNREAD 0x1cdee9838") }
+
+// 0x1cdeea448
+func fn_1cdeea448<Value>(_ keyPaths: [AnyKeyPath]) {  // 0x1cdeea448
+    for keyPath in keyPaths {
+        let value: Value = unread_1cdeea448(keyPath)
+        // 0x1cdeea610
+        _ = unread_1d0145790(value)
+        // 0x1cdebcad8
+    }
+}
+
+// UNREAD 0x1cdeea448
+func unread_1cdeea448<Value>(_ keyPath: AnyKeyPath) -> Value { fatalError("UNREAD 0x1cdeea448") }
+// UNREAD 0x1d0145790
+func unread_1d0145790<Key>(_ key: Key) -> Bool { fatalError("UNREAD 0x1d0145790") }
 #endif
 
 func unread_1ce0aadc4(_ transaction: inout Transaction) { fatalError("UNREAD 0x1ce0aadc4") }

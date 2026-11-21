@@ -485,13 +485,14 @@ extension MCUI {
 
     // 0x1ce095de4
     static func fn_1ce095de4(_ edge: HorizontalEdge, _ edges: Set<HorizontalEdge>) -> Bool {
-        return edges.contains(edge) // 0x1ce095e0c..0x1ce095e34
+        return edges.contains(edge) // 0x1ce095e0c..0x1ce095e34, 0x1ce0968c8
     }
 
     // 0x1ce1ddda4
     static func fn_1ce1ddda4<First, Second>(_ first: () -> First, _ second: () -> Second) -> (First, Second) {
         let firstValue = first() // 0x1ce1ddde8
         let secondValue = second() // 0x1ce1dde14
+        // 0x1ce1ddd48
         // UNREAD 0x1ce1dde48
         return (firstValue, secondValue)
     }
