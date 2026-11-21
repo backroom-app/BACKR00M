@@ -1,10 +1,11 @@
 import AVFoundation
+import CryptoKit
 import Foundation
 
 /// Audio quality of an album's own files (local / downloaded-offline only:
 /// catalog previews and streams are never scanned or labelled).
-struct AlbumQuality: Equatable, Sendable {
-    struct Row: Equatable, Sendable {
+struct AlbumQuality: Codable, Equatable, Sendable {
+    struct Row: Codable, Equatable, Sendable {
         let title: String
         let detail: String
     }
@@ -16,12 +17,26 @@ struct AlbumQuality: Equatable, Sendable {
 
 @MainActor
 enum AlbumQualityScanner {
-    private static var cache: [String: (label: String, detail: String)] = [:]
+    private static var albums: [String: AlbumQuality] = [:]
+    private static var loadedAlbums = false
+    private static let storeURL: URL = FileManager.default
+        .urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("album-quality.json")
+
+    /// Synchronous lookup for first paint. Nil when these files were never scanned
+    /// or changed since (the key is each file's path, modified date and the track count).
+    static func cached(_ tracks: [MediaItem]) -> AlbumQuality? {
+        loadIfNeeded()
+        return albums[signature(tracks)]
+    }
 
     /// Scan every file-backed track (in the order given) and report the
     /// majority label. Nil when no track is a readable local file.
     // Reflect this change in now playing in the future
     static func scan(_ tracks: [MediaItem]) async -> AlbumQuality? {
+        loadIfNeeded()
+        let key = signature(tracks)
+        if let hit = albums[key] { return hit }
         var rows: [AlbumQuality.Row] = []
         var counts: [String: Int] = [:]
         for track in tracks {
@@ -35,11 +50,40 @@ enum AlbumQualityScanner {
         guard let best = counts.max(by: {
             ($0.value, rank[$0.key] ?? 0) < ($1.value, rank[$1.key] ?? 0)
         }) else { return nil }
-        return AlbumQuality(label: best.key, rows: rows)
+        let result = AlbumQuality(label: best.key, rows: rows)
+        albums[key] = result
+        save()
+        return result
+    }
+
+    private static func signature(_ tracks: [MediaItem]) -> String {
+        let text = tracks.map { track -> String in
+            guard case .localFile(let url) = track.source else { return "-" }
+            return stamp(url)
+        }.joined(separator: "\n")
+        return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func stamp(_ url: URL) -> String {
+        let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
+            .contentModificationDate?.timeIntervalSince1970 ?? 0
+        return "\(url.path)|\(modified)"
+    }
+
+    private static func loadIfNeeded() {
+        guard !loadedAlbums else { return }
+        loadedAlbums = true
+        guard let data = try? Data(contentsOf: storeURL),
+              let decoded = try? JSONDecoder().decode([String: AlbumQuality].self, from: data) else { return }
+        albums = decoded
+    }
+
+    private static func save() {
+        guard let data = try? JSONEncoder().encode(albums) else { return }
+        try? data.write(to: storeURL, options: .atomic)
     }
 
     private static func quality(of url: URL) async -> (label: String, detail: String)? {
-        if let hit = cache[url.path] { return hit }
         let asset = AVURLAsset(url: url)
         guard let audio = (try? await asset.loadTracks(withMediaType: .audio))?.first,
               let desc = (try? await audio.load(.formatDescriptions))?.first,
@@ -69,7 +113,6 @@ enum AlbumQualityScanner {
             }
             result = (codec, detail)
         }
-        cache[url.path] = result
         return result
     }
 }

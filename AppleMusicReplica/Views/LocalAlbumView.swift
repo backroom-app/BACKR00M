@@ -51,6 +51,11 @@ struct LocalAlbumView: View {
 
     @ObservedObject private var library = MediaLibrary.shared
 
+    init(album: LocalAlbum) {
+        self.album = album
+        _quality = State(initialValue: AlbumQualityScanner.cached(AlbumPresentation.canonicalOrder(album.tracks)))
+    }
+
     var body: some View {
         // Prefer the freshest version of this album from `library.albums` so
         // tag edits update the screen immediately without popping first.
