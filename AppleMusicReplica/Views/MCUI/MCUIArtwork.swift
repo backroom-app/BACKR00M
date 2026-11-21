@@ -859,5 +859,29 @@ func fn_1cdece3d4(_ first: Any, _ second: Any, _ supply: (Int) -> Any) -> Any {
 func unread_1cdece3d4(_ object: Any, _ second: Any, _ first: Any) { fatalError("UNREAD 0x1cdece3d4") }
 
 // 0x1cdee9838
-// UNREAD 0x1ce0a93e4
+// 0x1ce0a93e4
+func fn_1ce0a93e4(_ owner: Any, _ result: Any) {
+    let objectA = unread_1cdece110(0)
+    let flag = unread_1ce0a95c4(owner, objectA)
+    if flag == 1 {
+        unread_1ce0a9794(result)
+    } else {
+        unread_1cdf257ac(owner, result, objectA, owner)
+        unread_1cdebd834(owner, result, objectA)
+        unread_1cdee9838(owner, result)
+    }
+    unread_1cdebd834(owner, result, objectA)
+}
+// UNREAD 0x1cdece110
+func unread_1cdece110(_ index: Int) -> Any { fatalError("UNREAD 0x1cdece110") }
+// UNREAD 0x1ce0a95c4
+func unread_1ce0a95c4(_ owner: Any, _ objectA: Any) -> Int { fatalError("UNREAD 0x1ce0a95c4") }
+// UNREAD 0x1ce0a9794
+func unread_1ce0a9794(_ result: Any) { fatalError("UNREAD 0x1ce0a9794") }
+// UNREAD 0x1cdf257ac
+func unread_1cdf257ac(_ owner: Any, _ result: Any, _ objectA: Any, _ extra: Any) { fatalError("UNREAD 0x1cdf257ac") }
+// UNREAD 0x1cdebd834
+func unread_1cdebd834(_ owner: Any, _ result: Any, _ objectA: Any) { fatalError("UNREAD 0x1cdebd834") }
+// UNREAD 0x1cdee9838
+func unread_1cdee9838(_ owner: Any, _ result: Any) { fatalError("UNREAD 0x1cdee9838") }
 #endif
