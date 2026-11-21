@@ -425,22 +425,6 @@ extension MCUI {
     // UNREAD 0x1cdeb0ba8
     // UNREAD 0x1cded7c48
     // UNREAD 0x1cdec023c
-}
-
-#if MCUI_NEEDS_MCUI
-extension MCUI.Marquee: View where Content: View {
-    // 0x1ce141d4c
-    var body: some View {
-        ViewThatFits(in: .horizontal) { // 0x1ce14209c
-            unread_1ce1420c0() // 0x1ce14e750
-        }
-    }
-
-    func unread_1ce1420c0() -> some View {
-        EmptyView()
-    }
-}
-#endif
 
     // UNREAD 0x1cdec028c
     // UNREAD 0x1cdec0244
@@ -481,6 +465,21 @@ extension MCUI.Marquee: View where Content: View {
         content.onAppear { fn_1ce150ed0(loggingContext) } // 0x1ee6b5000
     }
 }
+
+#if MCUI_NEEDS_MCUI
+extension MCUI.Marquee: View where Content: View {
+    // 0x1ce141d4c
+    var body: some View {
+        ViewThatFits(in: .horizontal) { // 0x1ce14209c
+            unread_1ce1420c0() // 0x1ce14e750
+        }
+    }
+
+    func unread_1ce1420c0() -> some View {
+        EmptyView()
+    }
+}
+#endif
 
 #if MCUI_NEEDS_MCUI
 extension MCUI {
