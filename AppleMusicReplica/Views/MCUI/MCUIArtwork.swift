@@ -345,8 +345,20 @@ func unread_1ce0ba210_table2(_ index: UInt8) -> Double { fatalError("UNREAD 0x1c
 // 0x1ce23e0cc
 // 0x1ce238b84
 // 0x1ce2437a4
+// 0x1ce09cab8
+func fn_1ce09cab8<Input>(_ input: Input) -> some View {
+    let fields = unread_1ce09cab8_fields(input)     // UNREAD 0x1ce09cab8
+    let layerType = unread_1ce09ce48()             // UNREAD 0x1ce09ce48
+    return _CALayerView(type: layerType) { layer in
+        unread_1ce09d75c(layer, fields)            // UNREAD 0x1ce09d75c
+    }
+}
 // UNREAD 0x1ce09cab8
-func unread_1ce09cab8<Input>(_ input: Input) -> some View { fatalError("UNREAD 0x1ce09cab8") }
+func unread_1ce09cab8_fields<Input>(_ input: Input) -> (Any, UInt8, Any, UInt8, UInt8) { fatalError("UNREAD 0x1ce09cab8") }
+// UNREAD 0x1ce09ce48
+func unread_1ce09ce48() -> CALayer.Type { fatalError("UNREAD 0x1ce09ce48") }
+// UNREAD 0x1ce09d75c
+func unread_1ce09d75c(_ layer: CALayer, _ fields: (Any, UInt8, Any, UInt8, UInt8)) { fatalError("UNREAD 0x1ce09d75c") }
 func fn_1ce1d6af8(_ image: UIImage?) {  // 0x1ce1d6af8
     unread_1ce1d6af8_store(image)  // 0x1e6369298
     fn_1ce1d6bd8(nil)  // 0x1ce1d6bd8
