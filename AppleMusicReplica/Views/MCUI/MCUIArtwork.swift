@@ -210,6 +210,16 @@ extension MCUI.Artwork: View {
     func unread_0x1cdff6934() -> some View {
         EmptyView()
     }
+
+    // UNREAD 0x1cdedebf8
+    func unread_0x1cdedebf8() -> CGFloat? {
+        fatalError("UNREAD 0x1cdedebf8")
+    }
+
+    // UNREAD 0x1cdedfc50
+    func unread_0x1cdedfc50<Value>(_ value: Value) -> Value {
+        fatalError("UNREAD 0x1cdedfc50")
+    }
 }
 #endif
 
@@ -302,7 +312,7 @@ func fn_1ce1d6af8(_ image: UIImage?) -> UIImage? {  // 0x1ce1d6af8
 }
 func unread_1ce1d6af8_store(_ image: UIImage?) { fatalError("UNREAD 0x1ce1d6af8 field store") }
 func unread_1ce1d6bd8(_ layer: CALayer?) { fatalError("UNREAD 0x1ce1d6bd8") }
-// UNREAD 0x1cdece110
+// 0x1cdece110
 
 // 0x1ce243c00
 // 0x1ce0a93e4
