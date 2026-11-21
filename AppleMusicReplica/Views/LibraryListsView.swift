@@ -401,6 +401,25 @@ struct LibraryAlbumCell: View {
 /// pinned top search bar, era/album sections with a 320pt centered square
 /// cover banner, 22pt bold white section headers, centered subtitle metadata,
 /// and traced AlbumDetailView song rows.
+enum ArtistAlbumGroup: String, CaseIterable, Identifiable {
+    case albums = "Albums"
+    case singles = "Singles and EPs"
+    case compilations = "Compilations"
+    case featured = "Featured on"
+
+    var id: String { rawValue }
+
+    static let epTrackLimit = 6
+
+    static func of(_ album: LocalAlbum, artist: String) -> ArtistAlbumGroup {
+        let owner = ArtistCredits.primary(album.artistName).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let target = ArtistCredits.primary(artist).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if owner == "various artists" { return .compilations }
+        guard owner == target else { return .featured }
+        return album.tracks.count <= epTrackLimit ? .singles : .albums
+    }
+}
+
 struct LocalArtistCatalogView: View {
     let artistName: String
 
@@ -410,6 +429,9 @@ struct LocalArtistCatalogView: View {
     @ObservedObject private var favorites = FavoritesStore.shared
     @State private var filter = ""
     @State private var pendingAdd: PendingPlaylistAdd?
+    @State private var selected: ArtistAlbumGroup = .albums
+    @State private var dragX: CGFloat = 0
+    @State private var pageWidth: CGFloat = 390
 
     private struct EraSection: Identifiable {
         let id: String
@@ -417,26 +439,32 @@ struct LocalArtistCatalogView: View {
         let subtitle: String
         let coverURL: URL?
         let tracks: [MediaItem]
+        let group: ArtistAlbumGroup
+    }
+
+    private func isBy(_ track: MediaItem) -> Bool {
+        let target = artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let primary = ArtistCredits.primary(artistName).lowercased()
+        return track.libraryArtist.lowercased() == primary
+            || track.artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target
+            || (track.albumArtistName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target)
     }
 
     private var artistTracks: [MediaItem] {
-        let target = artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let primary = ArtistCredits.primary(artistName).lowercased()
-        return index.songs.filter {
-            $0.libraryArtist.lowercased() == primary
-            || $0.artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target
-            || ($0.albumArtistName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target)
-        }
+        index.songs.filter(isBy)
     }
 
-    private var sections: [EraSection] {
+    private var searchedTracks: [MediaItem] {
         let needle = filter.trimmingCharacters(in: .whitespacesAndNewlines)
-        let matching = artistTracks.filter { track in
+        return artistTracks.filter { track in
             guard !needle.isEmpty else { return true }
             return track.title.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil
                 || (track.albumTitle?.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil)
         }
-        let grouped = Dictionary(grouping: matching) { track -> String in
+    }
+
+    private func sections(from tracks: [MediaItem]) -> [EraSection] {
+        let grouped = Dictionary(grouping: tracks) { track -> String in
             let trimmed = track.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             return trimmed.isEmpty ? "Singles & Unsorted" : trimmed
         }
@@ -456,17 +484,55 @@ struct LocalArtistCatalogView: View {
             let year = ordered.compactMap(\.year).first.map(String.init)
             let countLabel = "\(ordered.count) \(ordered.count == 1 ? "song" : "songs")"
             let sub = [genre, year, countLabel].compactMap { $0 }.joined(separator: " · ")
-            return EraSection(id: key, name: key, subtitle: sub, coverURL: cover, tracks: ordered)
+            let group = index.albums
+                .first { $0.title == key && $0.tracks.contains(where: isBy) }
+                .map { ArtistAlbumGroup.of($0, artist: artistName) } ?? .albums
+            return EraSection(id: key, name: key, subtitle: sub, coverURL: cover,
+                              tracks: ordered, group: group)
         }
     }
 
-    var body: some View {
-        ScrollView(showsIndicators: false) {
+    private var pageGroups: [ArtistAlbumGroup] {
+        let present = Set(sections(from: artistTracks).map(\.group))
+        return ArtistAlbumGroup.allCases.filter(present.contains)
+    }
+
+    private func swipeChanged(_ dx: CGFloat) {
+        let pages = pageGroups
+        let index = pages.firstIndex(of: selected) ?? 0
+        let canMove = dx < 0 ? index < pages.count - 1 : index > 0
+        dragX = canMove ? dx : dx / 4
+    }
+
+    private func swipeEnded() {
+        let pages = pageGroups
+        let index = pages.firstIndex(of: selected) ?? 0
+        let step = dragX < -pageWidth * 0.15 ? 1 : (dragX > pageWidth * 0.15 ? -1 : 0)
+        let target = index + step
+        guard step != 0, pages.indices.contains(target) else {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { dragX = 0 }
+            return
+        }
+        withAnimation(.spring(response: 0.2, dampingFraction: 0.9)) {
+            dragX = CGFloat(-step) * pageWidth
+        } completion: {
+            var instant = Transaction()
+            instant.disablesAnimations = true
+            withTransaction(instant) {
+                selected = pages[target]
+                dragX = 0
+            }
+        }
+    }
+
+    private func pageScroll(_ group: ArtistAlbumGroup, _ all: [EraSection]) -> some View {
+        let list = all.filter { $0.group == group }
+        return ScrollView(showsIndicators: false) {
             LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(sections) { section in
+                ForEach(list) { section in
                     eraSectionView(section)
                 }
-                if sections.isEmpty {
+                if list.isEmpty {
                     Text(filter.isEmpty ? "No songs for this artist." : "No tracks matched “\(filter)”.")
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
@@ -475,8 +541,33 @@ struct LocalArtistCatalogView: View {
             }
             .padding(.bottom, 60)
         }
+        .id(group)
+    }
+
+    var body: some View {
+        let pages = pageGroups
+        let index = pages.firstIndex(of: selected) ?? 0
+        let shown = pages.indices.contains(index) ? pages[index] : .albums
+        let shownSections = sections(from: searchedTracks)
+        let neighborIndex = index + (dragX < 0 ? 1 : -1)
+        return ZStack {
+            pageScroll(shown, shownSections)
+                .offset(x: dragX)
+            if dragX != 0, pages.indices.contains(neighborIndex) {
+                pageScroll(pages[neighborIndex], shownSections)
+                    .offset(x: dragX + (dragX < 0 ? pageWidth : -pageWidth))
+                    .allowsHitTesting(false)
+            }
+        }
+        .gesture(HorizontalPageSwipe(onChanged: swipeChanged, onEnded: swipeEnded))
+        .overlay {
+            if pages.count > 1 {
+                StatsPageDots(count: pages.count, index: index)
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .background(Color.black)
-        .navigationTitle(artistName)
+        .navigationTitle(pages.isEmpty ? artistName : shown.rawValue)
         .navigationBarTitleDisplayMode(.large)
         .usesToolbarBackgroundSetting()
         .searchable(text: $filter,

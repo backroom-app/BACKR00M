@@ -911,7 +911,7 @@ struct RadioView: View {
 /// and `cancelsTouchesInView` then cancels the touch in whatever row the
 /// finger started on, so a swipe never ends as a tap. Vertical drags fail it
 /// immediately and the scroll view scrolls as usual.
-private struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
+struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
     let onChanged: (CGFloat) -> Void
     let onEnded: () -> Void
 
@@ -944,7 +944,7 @@ private struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
 
 /// Which Stats page is showing: Liquid Glass dots resting just above the music
 /// bar (owner), following it down into the tab bar and back up.
-private struct StatsPageDots: View {
+struct StatsPageDots: View {
     let count: Int
     let index: Int
     @ObservedObject private var bar = MiniBarFrame.shared
