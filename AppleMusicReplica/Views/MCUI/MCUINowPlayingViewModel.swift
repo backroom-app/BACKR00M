@@ -479,7 +479,9 @@ extension MCUI.NPVM {
     // 0x1cdee451c
     // 0x1cded00f8
     // UNREAD 0x1cdef0260, 0x1cdeb1508
-    // UNREAD 0x1cdee9300, 0x1cdec8774, 0x1cdec87e0
+    // UNREAD 0x1cdec8774, 0x1cdec87e0
+    // 0x1cdee9300
+    func fn_1cdee9300() -> Any.Type { MiniPlayerNotice.self }
     // 0x1cdec8838, 0x1cdec8878
     // UNREAD 0x1cdec8890, 0x1cdec88e8
     // 0x1cdff2790, 0x1ce23e0cc
