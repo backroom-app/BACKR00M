@@ -35,7 +35,8 @@ extension MCUI.NPVM.Artwork {
     }
 
     func unread_1cded61ac(_ newContrast: UIAccessibilityContrast) {
-        preconditionFailure("UNREAD 0x1cded61ac")
+        // UNREAD 0x1cded6208
+        unread_1cded6c74(newContrast, isAccessibilityTextSize)           // 0x1cded6280
     }
 
     // 0x1cdeec1e4
@@ -46,7 +47,13 @@ extension MCUI.NPVM.Artwork {
     }
 
     func unread_1cdeec214(_ isAccessibilityCategory: Bool) {
-        preconditionFailure("UNREAD 0x1cdeec214")
+        // UNREAD 0x1cdeec254
+        unread_1cded6c74(contrast, isAccessibilityCategory)              // 0x1cdeec2e8
+    }
+
+    // UNREAD 0x1cded6c74
+    func unread_1cded6c74(_ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
+        preconditionFailure("UNREAD 0x1cded6c74")
     }
 }
 #endif
