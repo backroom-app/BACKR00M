@@ -636,8 +636,8 @@ extension MCUI.NPVM {
             // 0x1cdffd644, 0x1cdffd654
 
             // 0x1cdffd658, 0x1cdffd664
-            // 0x1ce14dc44, 0x1e0169000, 0x1e0169448
-            _contentAvailability = fn_1ce14dc44(_contentAvailability)
+            // UNREAD 0x1ce14dc44, 0x1e0169000
+            _contentAvailability = fn_1ce14dc44(/* metatype @0x1e0169000+0x448 */)
 
             // 0x1cdffd668, 0x1cdffd67c
             // 0x1cdffd92c
@@ -1106,7 +1106,7 @@ extension NowPlayingViewModel.BackgroundArtwork {
         // 0x1ce1ee948
 
         // 0x1cdf5f070, 0x1cdf5f084, 0x1cdebd834, 0x1e7913000, 0x1ce1f3000
-        // UNREAD 0x1cdebd834
+        // 0x1cdebd834
 
         // 0x1cdf5f088, 0x1cdf5f0a0
         // 0x1cdf5f0a4
@@ -1279,7 +1279,7 @@ final class HostedContent {
 // 0x1e7913000, 0x1ce1f3000, 0x1cdeb0b54
 // UNREAD 0x1cdeb0b54
 // 0x1e8d38a30
-// UNREAD 0x1e8d38a30
+// 0x1e8d38a30
 // 0x1ee6a5000
 // 0x1e0169000
 // 0x1ce1fa9e0
@@ -1337,7 +1337,8 @@ extension HostedContent {
     func select(content: ID?, reason: ContentSelectionReason, flag: Bool) {
         // 0x1cdff8f38, 0x1cdff8f68
         // 0x1cdff8f6c, 0x1cdff8fdc, 0x1d013cc00
-        // UNREAD 0x1e8d38a30, 0x1cdff8fc4
+        // 0x1e8d38a30
+        // UNREAD 0x1cdff8fc4
         // 0x1cdff8fe4, 0x1cdff8fe8
         // 0x1cdff8fec, 0x1cdff9058
         // UNREAD 0x1cdee44d4, 0x1cdff903c
@@ -1662,7 +1663,7 @@ func wave9_backgroundArtworkInitPartA_0x1cdf5ed04() {
     self.registrar = Observation.Registrar() // 0x1e635f528
     let weakSelfBox = swift_allocObject(0x1ee69f470, 0x18, 7) // 0x1cdf5ee3c
     weakInit(&weakSelfBox.f0x10, self) // 0x1cdf5ee48
-    // UNREAD 0x1d013dba0
+    // 0x1d013dba0
     let mainActorMeta = metadataAccessor0(0) // 0x1cdf5ee54
     let mainActor = MainActor.shared // 0x1d013db90
     let ctxA = swift_allocObject(0x1ee69f4e8, 0x48, 7) // 0x1cdf5ee8c
