@@ -801,7 +801,16 @@ extension MCUI {
 // 0x1ce0aeb40
 
 #if MCUI_UNREAD
+// 0x1cdece3d4
+func fn_1cdece3d4(_ x0: Any, _ x1: Any, _ x2: (Int) -> Any) -> Any {
+    let object = x2(0)
+    unread_1cdece3d4(object, x1, x0)
+    return x1
+}
+
+// UNREAD 0x1cdece3d4
+func unread_1cdece3d4(_ object: Any, _ x1: Any, _ x0: Any) { fatalError("UNREAD 0x1cdece3d4") }
+
 // 0x1cdee9838
-func unread_1cdece3d4() { fatalError("UNREAD 0x1cdece3d4") }
 // UNREAD 0x1ce0a93e4
 #endif
