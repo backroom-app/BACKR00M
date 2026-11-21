@@ -99,6 +99,7 @@ struct LibraryView: View {
     @State private var albumPendingDeletion: LocalAlbum?
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
+    private let pullSearchDistance: CGFloat = 60
     @StateObject private var library = MediaLibrary.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.verticalSizeClass) private var vSize
@@ -136,9 +137,13 @@ struct LibraryView: View {
                 }
             }
             .background(Color.black)
-            .refreshable {
-                searchFieldActive = true
-                showSearch = true
+            .onScrollGeometryChange(for: Bool.self) {
+                $0.contentOffset.y + $0.contentInsets.top < -pullSearchDistance
+            } action: { _, pulled in
+                if pulled && !showSearch {
+                    searchFieldActive = true
+                    showSearch = true
+                }
             }
             // Files-app folder drops happen while the app is backgrounded or
             // the Files sheet is up — rescan every time we come back to the
@@ -317,9 +322,14 @@ struct LibraryView: View {
                     .tracking(0) // box 466x48 = 155.33x16
                     .foregroundStyle(.white)
                 Spacer()
-                // No scan spinner: the library is already on screen from the
-                // cached snapshot, so a progress control in the header only
-                // announced work nobody asked to watch (Apple shows none).
+                Button {
+                    Task { await library.refresh(forceScan: true) }
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Palette.pillIcon)
+                }
+                .buttonStyle(.plain)
             }
             .padding(.top, 25.0)
             .padding(.horizontal, 20.0)
