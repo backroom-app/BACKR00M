@@ -172,6 +172,16 @@ struct LibrarySongsView: View {
 
 // MARK: - Artists
 
+struct ArtistAvatar: View {
+    let name: String
+    @ObservedObject private var index = LocalSearchIndex.shared
+
+    var body: some View {
+        ArtworkView(url: index.songs.first { $0.libraryArtist == name }?.artworkURL,
+                    size: 44, circular: true)
+    }
+}
+
 /// One row per artist name across the local library, most tracks first —
 /// opening it filters the Songs list to that artist.
 struct LibraryArtistsView: View {
@@ -209,7 +219,7 @@ struct LibraryArtistsView: View {
                                 // Circle-cropped artist art like the app's
                                 // artist rows, falling back to the first
                                 // track's cover.
-                                ArtworkView(url: artwork(for: row.name), size: 44, circular: true)
+                                ArtistAvatar(name: row.name)
                                 Text(row.name).foregroundStyle(.white).lineLimit(1)
                                 Spacer(minLength: 8)
                                 Text("\(row.count)")
@@ -232,9 +242,6 @@ struct LibraryArtistsView: View {
         .preferredColorScheme(.dark)
     }
 
-    private func artwork(for artist: String) -> URL? {
-        index.songs.first { $0.libraryArtist == artist }?.artworkURL
-    }
 }
 
 // MARK: - Albums
