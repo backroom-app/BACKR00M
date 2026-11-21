@@ -206,13 +206,23 @@ extension MCUI.Artwork: View {
             .accessibilityInputLabels(unread_0x1cdeef1c8())                            // 0x1cdedef00
             .accessibilityAddTraits(.isButton)                                         // 0x1cdedef30
             .accessibilityHint(unread_0x1cdedff00())                                   // UNREAD 0x1cdedff00
-            .modifier(unread_0x1cdee9428())                                            // UNREAD 0x1cdeded48
+            .fn_1cdee9428(unread_0x1cdeded48_identifier(), attributes: unread_0x1cdeded48_attributes())  // UNREAD 0x1cdeded48
             // 0x1cdedf044
     }
 
     // 0x1cdff6934
     func unread_0x1cdff6934() -> EmptyView {
         fatalError("UNREAD 0x1cdff6934")
+    }
+
+    // UNREAD 0x1cdeded48
+    func unread_0x1cdeded48_identifier() -> String {
+        fatalError("UNREAD 0x1cdeded48")
+    }
+
+    // UNREAD 0x1cdeded48
+    func unread_0x1cdeded48_attributes() -> [String] {
+        fatalError("UNREAD 0x1cdeded48")
     }
 
     // 0x1cdedff00

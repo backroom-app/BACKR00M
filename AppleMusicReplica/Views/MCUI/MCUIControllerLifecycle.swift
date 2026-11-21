@@ -48,7 +48,7 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b4340 - 0x1ce1b4374
         let lifecycle = nowPlayingController.viewModel.lifecycle
         // 0x1ce1b4374 - 0x1ce1b4404
-        let phaseIsBelowFour = Observations { lifecycle.transitionPhase.rawValue < 4 }
+        let phaseIsBelowFour = Observations { [.expanding, .expandingAfterCancelledDismissal, .expanded, .dismissingInteractively].contains(lifecycle.transitionPhase) }
         // 0x1ce1b4404 - 0x1ce1b4820
         let phaseTask = Task { @MainActor [weak self] in
             // 0x1ce217e58
@@ -108,12 +108,12 @@ private func unread_1ce1c0b18(_ observations: Observations<Bool, Never>) async {
 }
 
 // UNREAD 0x1ce1c0ae0
-private func unread_1ce1c0ae0(_ controller: MCUI.NowPlayingViewController) -> Bool {
+private func unread_1ce1c0ae0(_ controller: MCUI.NowPlayingViewController<some NowPlayingController>) -> Bool {
     fatalError("UNREAD 0x1ce1c0ae0")
 }
 
 // 0x1ce1c0998
-private func fn_1ce1c0998(_ treatment: any NowPlayingArtworkTreatment, _ style: SheetUIStyle) {
+private func fn_1ce1c0998(_ treatment: any MCUI.NPVM.NowPlayingArtworkTreatment, _ style: SheetUIStyle) {
     // 0x1ce1c09b0 - 0x1ce1c09d0
     let isMPCVideoOutput = treatment is MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment   // 0x1cdfcca24
     // 0x1ce1c09d4 - 0x1ce1c09d8
