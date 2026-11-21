@@ -355,6 +355,8 @@ enum LibraryScanner {
             if rp == archiveResolvedBase || rp.hasPrefix(archiveResolvedPrefix) { continue }
             if p.hasPrefix(folderPath),
                p.dropFirst(folderPath.count).hasPrefix("/Archive/") { continue }
+            if p.hasPrefix(folderPath),
+               p.dropFirst(folderPath.count).hasPrefix("/Favorites/") { continue }
             urls.append(url)
         }
         return urls
