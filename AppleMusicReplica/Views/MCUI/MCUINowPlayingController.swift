@@ -78,6 +78,7 @@ extension MCUI {
 
         @MainActor
         private func fn_1cdecedd8(_ route: MPAVRoute?) {                                       // 0x1cdecedd8
+            guard unread_weakLoad_1cdecee2c(unread_field_1cdecee0c()) != nil else { return }   // 0x1cdecee2c
             let resolved: MPAVRoute?
             if let route {
                 if let endpointRoute = unread_cast_MPAVEndpointRoute(route), unread_msgSend_connectionType(unread_msgSend_endpointObject(endpointRoute)!) == 7 {   // 0x1cdecee54
@@ -90,16 +91,23 @@ extension MCUI {
             }
             let oldRoute = self.route
             self.route = resolved
-            unread_1cdece5fc(oldRoute)                                                         // 0x1cdecef70
+            fn_1cdece5fc(oldRoute)                                                         // 0x1cdecef70
         }
 
+        // 0x1cdecee0c
+        private func unread_field_1cdecee0c() -> AnyObject { fatalError("UNREAD 0x1cdecee0c") }
+        private func unread_weakLoad_1cdecee2c(_ box: AnyObject) -> AnyObject? { fatalError("UNREAD 0x1cdecee2c") }
         private func unread_msgSend_getActiveRouteWithCompletion(_ completion: @escaping (MPAVRoute?) -> Void) { fatalError("UNREAD 0x1d00e4f80") }
         private func unread_msgSend_systemRoute() -> MPAVRoute? { fatalError("UNREAD 0x1d00e5460") }
         private func unread_cast_MPAVEndpointRoute(_ route: MPAVRoute) -> MPAVEndpointRoute? { fatalError("UNREAD 0x1cdecee54") }
         // 0x1d00e4f20
         private func unread_msgSend_endpointObject(_ endpointRoute: MPAVEndpointRoute) -> AnyObject? { fatalError("UNREAD 0x1d00e4f20") }
         private func unread_msgSend_connectionType(_ endpointObject: AnyObject) -> Int { fatalError("UNREAD 0x1d0075210") }
-        private func unread_1cdece5fc(_ oldRoute: MPAVRoute?) { fatalError("UNREAD 0x1cdece5fc") }
+        private func fn_1cdece5fc(_ oldRoute: MPAVRoute?) {                                    // 0x1cdece5fc
+            if route == oldRoute { return }
+            unread_1cdece5fc_rest(oldRoute)
+        }
+        private func unread_1cdece5fc_rest(_ oldRoute: MPAVRoute?) { fatalError("UNREAD 0x1cdece5fc") }
     }
 #endif
 
