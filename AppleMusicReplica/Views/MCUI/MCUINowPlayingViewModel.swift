@@ -636,8 +636,8 @@ extension MCUI.NPVM {
             // 0x1cdffd644, 0x1cdffd654
 
             // 0x1cdffd658, 0x1cdffd664
-            // UNREAD 0x1ce14dc44, 0x1e0169000
-            _contentAvailability = fn_1ce14dc44(/* metatype @0x1e0169000+0x448 */)
+            // 0x1ce14dc44, 0x1e0169000, 0x1e0169448
+            _contentAvailability = fn_1ce14dc44(_contentAvailability)
 
             // 0x1cdffd668, 0x1cdffd67c
             // 0x1cdffd92c
@@ -657,7 +657,7 @@ extension MCUI.NPVM {
             _activeTransition = UNREAD_0x1ce1f4550 /* 16B constant; 0x68 zeroed; Optional<Transition> encoding not decoded */
 
             // 0x1cdffd6b8, 0x1cdffd6c4, 0x1e7910000
-            // UNREAD 0x1d0143960
+            // 0x1d0143960
             _$observationRegistrar = ObservationRegistrar()   // UNREAD 0x1e7910000
 
             // 0x1cdffd6c8
@@ -1005,14 +1005,14 @@ extension HostedContent {
         _ = boxA
 
         // 0x1cdffb1dc, 0x1cdffb234
-        // UNREAD 0x1cdffd52c
+        // 0x1cdffd52c
         // UNREAD 0x1e0169430
         var swifterror: Error? = nil
         _ = swifterror
         Observation.withObservationTracking(
             { fn_1cdffd504(HostedContentApplyContext(hostedContent: x21, old: w25, new: w26), x26) },   // 0x1cdffd504
             options: x23.load(as: Observation.Tracking.Options.self),
-            onChange: { unreadOnChangeBody_1cdffd52c(boxB) }   // UNREAD 0x1cdffd52c
+            onChange: { fn_1cdffb8ec(boxB.boxA, boxB.flag != 0) }   // 0x1cdffd52c
         )
 
         // 0x1cdffb23c
@@ -1026,7 +1026,6 @@ extension HostedContent {
 
 private func unreadKeyPath_1ce1fa9a8() -> AnyKeyPath { fatalError("UNREAD 0x1ce1fa9a8") }
 private func fn_1cdee44d4() -> WindowProperties.Type { WindowProperties.self } // 0x1cdee44d4
-private func unreadOnChangeBody_1cdffd52c(_ b: AnyObject) { } // UNREAD 0x1cdffd52c
 private func registrarAddress(of obj: AnyObject) -> Observation.Registrar { fatalError("UNREAD ivar 0x1e7911000+0x7b0") }
 private func fieldRaw64(of obj: AnyObject, at off: Int) -> UInt64 { fatalError("UNREAD ivar 0x1e6362000+0x260") }
 private final class AllocBoxA { var weakSelf: AnyObject? = nil }
@@ -1173,7 +1172,8 @@ func fn_1cdffd504(_ context: HostedContentApplyContext, _ value: WindowPropertie
 // 0x1cdffd530
 // 0x1cdffd534, 0x1cdffb8ec
 // UNREAD 0x1cdffb8ec
-// UNREAD 0x1cdffd52c, 0x1cdffd504
+// 0x1cdffd52c
+// UNREAD 0x1cdffd504
 
 // 0x1cdffe54c
 // 0x1cdffe54c
@@ -1919,7 +1919,6 @@ final class Wave9_volumeControlInit_0x1ce13e9d4 {
         // 0x1ce13ea20
         let innerRegistrar = Observation.Registrar() // 0x1ce13ea28
         self.p20 = x19
-        // UNREAD 0x1ce13ea3c: bl 0x1d0143960 (Observation.Registrar.init, sret x8 = self + offset) // 0x1ce13ea3c
         self.observationRegistrar = Observation.Registrar() // 0x1ce13ea3c
         // 0x1ce13ea40: x0 = self (return value) // 0x1ce13ea40
     }
