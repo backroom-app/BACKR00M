@@ -937,7 +937,7 @@ final class OfflineDownloadManager: ObservableObject {
 
     nonisolated static func libraryURL(forRemoteID remoteID: String) -> URL? {
         guard let url = localURL(forRemoteID: remoteID),
-              !url.path.hasPrefix(favoritesFolder.path + "/") else { return nil }
+              !url.path.hasPrefix(DatabaseStore.favoritesFolder.path + "/") else { return nil }
         return url
     }
 
