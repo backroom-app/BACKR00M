@@ -406,9 +406,9 @@ struct SearchView: View {
         ScrollView {
             LazyVGrid(columns: genreColumns, spacing: 12) {
                 ForEach(genreColors.indices, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(genreColors[i])
+                    Color.clear
                         .frame(width: 169, height: 95)
+                        .glassCardSurface(tint: genreColors[i])
                         .overlay(
                             // Inner stroke like the trace (rx41.5 on rx42).
                             RoundedRectangle(cornerRadius: 14 - 1.0 / 6.0)

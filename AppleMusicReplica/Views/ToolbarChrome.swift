@@ -171,3 +171,12 @@ struct HeaderTrailingIcon: View {
         .buttonStyle(.plain)
     }
 }
+
+extension View {
+    /// The one card surface: Liquid Glass in a 14 pt continuous rounded
+    /// rectangle, optionally tinted.
+    func glassCardSurface(tint: Color? = nil) -> some View {
+        let glass: Glass = tint.map { Glass.regular.tint($0) } ?? .regular
+        return glassEffect(glass, in: .rect(cornerRadius: 14, style: .continuous))
+    }
+}
