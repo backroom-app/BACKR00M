@@ -14,6 +14,7 @@ LITHOS_PATH = os.environ.get("RELAY_PATH", "/v1/chat/completions")
 LITHOS_MODEL = os.environ.get("RELAY_MODEL", "deepseek-ai/DeepSeek-V4.1-Flash")
 KEY_NAME = os.environ.get("RELAY_KEY_NAME", "LITHOSAI_API_KEY")
 REASONING_EFFORT = os.environ.get("HAIKU_RELAY_EFFORT", "max")
+REASONING_STYLE = os.environ.get("RELAY_REASONING_STYLE", "field")
 CREDS_FILE = os.path.expanduser("~/.dsh/agent/creds.env")
 HOP_BY_HOP = {
     "connection",
@@ -147,8 +148,11 @@ def anthropic_to_openai(body):
     out = {
         "model": LITHOS_MODEL,
         "messages": convert_messages(body.get("messages", []), body.get("system")),
-        "reasoning_effort": REASONING_EFFORT,
     }
+    if REASONING_STYLE == "object":
+        out["reasoning"] = {"effort": REASONING_EFFORT}
+    else:
+        out["reasoning_effort"] = REASONING_EFFORT
     if "max_tokens" in body:
         out["max_tokens"] = max(body["max_tokens"], 4096)
     for key in ("temperature", "top_p"):
@@ -362,8 +366,8 @@ def upstream_message(raw):
     return "Upstream error"
 
 
-def log_line(route, path, status):
-    sys.stderr.write("%s %s %s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), route, path, status))
+def log_line(route, path, status, detail=""):
+    sys.stderr.write("%s %s %s %s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), route, path, status, detail))
     sys.stderr.flush()
 
 
@@ -433,7 +437,9 @@ class Relay(BaseHTTPRequestHandler):
             return self.send_error_json(502, "Lithos request failed: %s" % exc)
         try:
             if resp.status != 200:
-                return self.send_error_json(resp.status, upstream_message(resp.read()))
+                message = upstream_message(resp.read())
+                log_line("upstream", LITHOS_MODEL, resp.status, message[:300])
+                return self.send_error_json(resp.status, message)
             if not streaming:
                 try:
                     data = json.loads(resp.read())
