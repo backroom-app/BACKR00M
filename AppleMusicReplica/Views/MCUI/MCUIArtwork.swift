@@ -205,7 +205,7 @@ extension MCUI.Artwork: View {
             // 0x1cdeef1c8
             .accessibilityInputLabels(unread_0x1cdeef1c8())                            // 0x1cdedef00
             .accessibilityAddTraits(.isButton)                                         // 0x1cdedef30
-            .accessibilityHint(unread_0x1cdedff00())                                   // UNREAD 0x1cdedff00
+            .accessibilityHint(unread_0x1e7926858())                                   // UNREAD 0x1cdedefcc
             .fn_1cdee9428(unread_0x1cdeded48_identifier(), attributes: unread_0x1cdeded48_attributes())  // UNREAD 0x1cdeded48
             // 0x1cdedf044
     }
@@ -225,9 +225,9 @@ extension MCUI.Artwork: View {
         fatalError("UNREAD 0x1cdeded48")
     }
 
-    // 0x1cdedff00
-    func unread_0x1cdedff00() -> Text {
-        fatalError("UNREAD 0x1cdedff00")
+    // UNREAD 0x1e7926858
+    func unread_0x1e7926858() -> String {
+        fatalError("UNREAD 0x1e7926858")
     }
 
     // 0x1cdeef1c8
