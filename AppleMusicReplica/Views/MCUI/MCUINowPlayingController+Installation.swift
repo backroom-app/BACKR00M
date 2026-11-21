@@ -116,7 +116,7 @@ extension MCUI {
         }
 
         // UNREAD 0x1ce1b5df8
-        func unread_1ce1b5df8(_ viewController: UIViewController) -> UIView?
+        func unread_1ce1b5df8(_ viewController: UIViewController) -> UIView? { fatalError("UNREAD 0x1ce1b5df8") }
         // 0x1ce0b9018
         // 0x1ce0b9058, 0x1ce0b9018
     }
@@ -149,6 +149,9 @@ extension MCUI {
                 configuration.lifecycle.didHideFullWindowPlayer?(animated)                           // 0x1ce0b9700
             }
         }
+
+        // UNREAD 0x1ce1b5180
+        func unread_1ce1b5180<A, B>(_ a: inout A, _ b: inout B) { fatalError("UNREAD 0x1ce1b5180") }
     }
 #endif
 }
