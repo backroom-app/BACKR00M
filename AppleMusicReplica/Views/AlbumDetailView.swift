@@ -2165,8 +2165,9 @@ private struct CircleActionButton: View {
                 .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 48, height: 48)
-                .background(Color(hex: 0x454545))
+                .background(Color(hex: 0x454545).opacity(0.6))
                 .clipShape(Circle())
+                .overlay { Circle().stroke(Color.white.opacity(0.3), lineWidth: 1) }
         }
         .buttonStyle(.plain)
     }
