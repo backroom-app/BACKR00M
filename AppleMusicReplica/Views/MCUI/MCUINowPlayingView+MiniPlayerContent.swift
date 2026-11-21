@@ -56,13 +56,13 @@ extension MCUI {
         Environment(NowPlayingControllerContainer<A>.self)
     }
     // UNREAD 0x1cdebdf88
-    func unread_1cdebdf88(_ controller: Any, _ value: Any) -> Any { fatalError("UNREAD 0x1cdebdf88") }
+    func unread_1cdebdf88(_ controller: Any, _ value: Any) -> (Any, Bool) { fatalError("UNREAD 0x1cdebdf88") }
     // 0x1cded8670
     func unread_1cded8670(_ tag: Int, _ controller: Any, _ value: Any) -> Any { fatalError("UNREAD 0x1cded8670") }
     // 0x1d0148f80
     func unread_1d0148f80(_ metadata: Any) -> Any { fatalError("UNREAD 0x1d0148f80") }
     // UNREAD 0x1cdedce74
-    func unread_1cdedce74_fields(_ metadata: Any, _ controller: Any, _ environmentObject: Any) -> Any { fatalError("UNREAD 0x1cdedce74") }
+    func unread_1cdedce74_fields(_ metadata: Any, _ controller: (Any, Bool), _ environmentObject: Any) -> Any { fatalError("UNREAD 0x1cdedce74") }
     //     .modifier(ApplyingWidthConstraints(key: keypath 0x1ce1f9a40, environment: Environment(<Observable type from 0x1cdeb0e54>), lazyState via LazyState.init(wrappedValue: closure 0x1cdeef348))) // 0x1cdebef30..0x1cdebefe0
     // 0x1cdebefe0
     //     .accessibilityElement(children: .contain)                                       // 0x1cdebf024
@@ -965,7 +965,37 @@ func unread_1cdff5248(_ objectArgument: Any, _ objectFlag: Any) -> Never { fatal
 // 0x1ce13a7b8, 0x1ce13a7d8
 
 // 0x1ce13a7dc
-// UNREAD 0x1ce13a814, 0x1cdeee930
+// 0x1ce13a814
+func fn_1ce13a814(_ capturedFirst: Any, _ capturedSecond: Any) -> Any {
+    // 0x1cdeee930
+    _ = unread_0x1cdeee930()
+    // 0x1cdec5608
+    let first = unread_0x1cdec5608(0xff, capturedFirst, capturedSecond)
+    // 0x1cdee709c
+    let second = unread_0x1cdee709c(0xff, capturedFirst, capturedSecond)
+    // 0x1cdedf9bc
+    let third = unread_0x1cdedf9bc(0xff, capturedFirst, capturedSecond)
+    // 0x1cdee2878
+    let fourth = unread_0x1cdee2878(0xff, capturedFirst, capturedSecond)
+    // 0x1cdee0c74
+    let fifth = unread_0x1cdee0c74(0xff, capturedFirst, capturedSecond)
+    // 0x1cdee8944
+    return unread_0x1cdee8944(first, second, third, fourth, fifth)
+}
+// UNREAD 0x1cdeee930
+func unread_0x1cdeee930() -> Any { fatalError("UNREAD 0x1cdeee930") }
+// UNREAD 0x1cdec5608
+func unread_0x1cdec5608(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdec5608") }
+// UNREAD 0x1cdee709c
+func unread_0x1cdee709c(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee709c") }
+// UNREAD 0x1cdedf9bc
+func unread_0x1cdedf9bc(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdedf9bc") }
+// UNREAD 0x1cdee2878
+func unread_0x1cdee2878(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee2878") }
+// UNREAD 0x1cdee0c74
+func unread_0x1cdee0c74(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee0c74") }
+// UNREAD 0x1cdee8944
+func unread_0x1cdee8944(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any) -> Any { fatalError("UNREAD 0x1cdee8944") }
 
 // UNREAD 0x1ce13a818
 func unread_1ce13a818() -> some View { fatalError("UNREAD 0x1ce13a818") }
@@ -986,6 +1016,9 @@ func fn_1ce13a948() -> some View {
     // 0x1cdebcc50
     unread_0x1cdee8944(unread_0x1cdeee7e4(), unread_0x1ce13d210())
 }
+
+// UNREAD 0x1ce13a944
+func unread_1ce13a944() -> some View { fatalError("UNREAD 0x1ce13a944") }
 
 // UNREAD 0x1ce13a960, 0x1cdee709c
 func unread_0x1ce13a960() -> some View { fatalError("UNREAD 0x1ce13a960") }
