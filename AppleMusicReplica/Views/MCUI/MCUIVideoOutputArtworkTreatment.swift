@@ -60,4 +60,12 @@ extension MCUI.NPVM {
         return open(lhs)
     }
 }
+
+extension MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment {
+    // 0x1cdfcc72c
+    func fn_1cdfcc72c() -> Bool {
+        // 0x1cdfceeac, 0x1cdfcfb14, 0x1cdfcfb7c, 0x1cdfcfbb4, 0x1cded7ea4, 0x1cdebd834, 0x1cded7514
+        videoOffTreatment == nil
+    }
+}
 #endif
