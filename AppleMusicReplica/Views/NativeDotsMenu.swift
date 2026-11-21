@@ -46,7 +46,7 @@ struct NativeDotsMenu: UIViewRepresentable {
             if let downloadOffline {
                 inlineChildren.append(
                     UIAction(title: "Download Offline",
-                             image: UIImage(systemName: "arrow.down.circle")) { _ in
+                             image: UIImage(systemName: DownloadMenuSymbol.name)) { _ in
                         downloadOffline()
                     }
                 )
