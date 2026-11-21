@@ -215,8 +215,12 @@ struct LibraryView: View {
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
             }
-            .sheet(isPresented: $showSearch) {
+            .fullScreenCover(isPresented: $showSearch) {
                 SearchView(query: $searchQuery, fieldActive: $searchFieldActive)
+                    .presentationBackground(.clear)
+            }
+            .onChange(of: searchFieldActive) { _, active in
+                if !active { showSearch = false }
             }
             .sheet(isPresented: $showRowEditor) {
                 LibraryRowEditor(orderRaw: $rowOrderRaw)

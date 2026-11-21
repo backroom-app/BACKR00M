@@ -33,7 +33,7 @@ struct SearchView: View {
         @Binding var active: Bool
         func body(content: Content) -> some View {
             content
-                .searchable(text: $query, isPresented: $active, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your library and online")
+                .searchable(text: $query, isPresented: $active, placement: .automatic, prompt: "Search your library and online")
         }
     }
     @ObservedObject private var index = LocalSearchIndex.shared
