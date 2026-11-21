@@ -139,6 +139,7 @@ extension MCUI {
 }
 
 // UNREAD 0x1ce034130
+func unread_1ce034130(_ owner: Any) -> UInt32 { fatalError("UNREAD 0x1ce034130") }
 
 extension MCUI {
     // 0x1ce23e3e0
@@ -684,7 +685,8 @@ extension MCUI {
         // UNREAD 0x1ce1ff, 0x1cdecca70, 0x1cdeccaa0
         // 0x1ce200020
         // 0x1ce200050
-        // UNREAD 0x1cdeccc10, 0x1cdeccb18, 0x1cdeccbb0
+        // 0x1cdeccc10
+        // UNREAD 0x1cdeccb18, 0x1cdeccbb0
         // 0x1cdfff154
         // 0x1ce034130
         // 0x1ce200088, 0x1cdee48f8, 0x1ce034130, 0x1cdeccc94
@@ -1001,9 +1003,10 @@ func unread_0x1ce13a960() -> some View { fatalError("UNREAD 0x1ce13a960") }
 // 0x1ce13ac8c, 0x1ce1ff000, 0x1ce20f000, 0x1e0108000
 // 0x1ce13ac90, 0x1ce13ad0c, 0x1e0107000
 // 0x1ce13ad10
-// UNREAD 0x1ce13ad98, 0x1e0107000, 0x1e010b000
+// 0x1ce13ad98
 // 0x1ce13ad9c
 // UNREAD 0x1ce13adf8
+func unread_0x1ce13adf8(_ x0: Any) -> some View { fatalError("UNREAD 0x1ce13adf8") }
 // 0x1ce13adf8, 0x1ce13ae20
 // UNREAD 0x1ce13ae24, 0x1ce13ae80, 0x1e0107000, 0x1e0106000
 // 0x1ce13ae84, 0x1ce13af30, 0x1e010a000
