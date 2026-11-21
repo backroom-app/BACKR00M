@@ -46,7 +46,8 @@ extension MCUI {
             let maxDuration: Double = __maxDuration.wrappedValue   // 0x1ce14be00
             unread_1ce150c90(content)                              // UNREAD 0x1ce150c90
             unread_1ce14e688(content)                              // UNREAD 0x1ce14e688
-            return fn_1cdee8fe4(content, maxDuration)
+            let out = unread_1ce14bc54_out()                       // 0x1ce14be1c
+            return fn_1cdee8fe4(content, out)
         }
     }
 }
@@ -136,6 +137,9 @@ func unread_1ce14be68<V: View>(_ content: V, _ edge: HorizontalEdge, _ value: CG
 func unread_1ce150c90<V: View>(_ content: V) { fatalError("UNREAD 0x1ce150c90") }
 
 func unread_1ce14e688<V: View>(_ content: V) { fatalError("UNREAD 0x1ce14e688") }
+
+// UNREAD 0x1ce14bc54
+func unread_1ce14bc54_out() -> some View { fatalError("UNREAD 0x1ce14bc54") }
 
 // 0x1cdee8fe4
 func fn_1cdee8fe4<A, B>(_ x0: A, _ x1: B) -> B {
