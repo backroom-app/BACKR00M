@@ -55,16 +55,12 @@ extension MCUI {
         }
 
         // 0x1ce13bb84
-        var fn_1ce13bb84: Bool {
-            // UNREAD 0x1ce13bb84
-            let tag = withUnsafeBytes(of: id) { $0.loadUnaligned(fromByteOffset: 0x10, as: UInt16.self) }
-            return (tag & 0xff00) == 0x8100
-        }
+        func unread_1ce13bb84() -> Bool { fatalError("UNREAD 0x1ce13bb84") }
 
         // 0x1ce13b0d4
         var body: some View {
             let size = fn_1cdee2dac() // 0x1cdee2dac
-            let isWide = fn_1ce13bb84 // 0x1ce13bb84
+            let isWide = unread_1ce13bb84()
             fn_1cdee2d84 { fn_1ce13bf00() } // 0x1cdee2d84
                 .modifier(accessory.accessoryModifier) // 0x1d014ba30
                 .fixedSize(horizontal: isWide, vertical: false) // 0x1d014baf0

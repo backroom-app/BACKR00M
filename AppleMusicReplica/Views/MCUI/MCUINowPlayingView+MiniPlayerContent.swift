@@ -739,25 +739,9 @@ extension MCUI {
 #if MCUI_UNREAD
 // 0x1ce176ca8, 0x1ce176b00, 0x1cded78c8, 0x1cded78b0
 
-// 0x1ce176ca8
-func fn_1ce176ca8(x0: UnsafeRawPointer, x8: UnsafeMutableRawPointer, x20: UnsafeRawPointer) {
-    let x20Pointer = x20.load(as: UnsafeRawPointer.self)
-    let x20Flag = x20.load(fromByteOffset: 8, as: UInt8.self)
-    let x0Word2 = x0.load(fromByteOffset: 0x10, as: UInt.self)
-    let x0Word3 = x0.load(fromByteOffset: 0x18, as: UInt.self)
-    unread_1ce176b00(x0: x20Pointer, x1: x20Flag, x2: x0Word2, x3: x0Word3, x8: x8) // 0x1ce176cb8
-}
-
+// UNREAD 0x1ce176ca8
 // UNREAD 0x1ce176b00
-func unread_1ce176b00(x0: UnsafeRawPointer, x1: UInt8, x2: UInt, x3: UInt, x8: UnsafeMutableRawPointer) {
-    fatalError("UNREAD 0x1ce176b00")
-}
-
-// 0x1cded78c8
-// 0x1cded78b0
-func fn_1cded78b0(_ request: Int, _ argument0: UnsafeRawPointer?, _ argument1: UnsafeRawPointer?, _ argument2: UnsafeRawPointer?) -> (UnsafeRawPointer, Int) {
-    return fn_1cdeb0b24(request, argument0, argument1, argument2, UnsafeRawPointer(bitPattern: 0x1ce23c4f8)!) // 0x1cded78c4
-}
+// UNREAD 0x1cded78b0
 
 #endif
 
@@ -829,95 +813,8 @@ typealias Word = UInt64
 #if MCUI_UNREAD
 // 0x1cdeea158
 
-typealias P = UnsafeRawPointer
-
-// 0x1cdeebf70
-func fn_1cdeebf70(x0: P, x1: P, x8: P, x20: P) {
-    port_1cdeea158(x0: x0, x1: x1, x8: x8, x20: x20) // 0x1cdeebf74
-}
-
-func port_1cdeea158(x0: P, x1: P, x8: P, x20: P) {
-    // 0x1cdeea158, 0x1cdeea170
-    // 0x1cdeea174
-    let x21 = x1
-    // 0x1cdeea178
-    var x22 = x0
-    // 0x1cdeea17c
-    let x19 = x8
-    // 0x1cdeea180
-    let elemMeta = x21.load(fromByteOffset: 0x10, as: P.self)
-    // 0x1cdeea184
-    // 0x1cdeea188
-    let x23 = arrayMetadata(request: 0, elem: elemMeta)
-    // 0x1cdeea18c
-    // 0x1cdeea190, 0x1cdeea19c, 0x1e0167000
-    // UNREAD 0x1e0167000
-    let conformanceDesc = UNREAD_desc_1e0167a48
-    // 0x1cdeea1a0, 0x1cdeea1a8
-    let x2 = getWitnessTable(conformanceDesc, x23)
-    // 0x1cdeea1ac
-    // 0x1cdeea1b0, 0x1cdeea1b4
-    let x3 = x21.load(fromByteOffset: 0x20, as: P.self).load(fromByteOffset: 8, as: P.self)
-    // 0x1cdeea1b8
-    // 0x1cdeea1bc, 0x1cdeea1c0
-    // 0x1cdeea1c4
-    let (foundIndex, tag) = firstIndex(of: x22, selfMeta: x23, collWit: x2, eqWit: x3, selfCtx: x20)
-
-    // 0x1cdeea1c8
-    // 0x1cdeea1cc
-    // 0x1cdeea1d0, 0x1cdeea200
-    var payloadTypeMeta: P
-    var w1Tag: UInt32
-    if tag == 1 {
-        // 0x1cdeea1d0
-        // 0x1cdeea1d4
-        let wit = x21.load(fromByteOffset: 0x28, as: P.self)
-        // 0x1cdeea1d8
-        let conf = x21.load(fromByteOffset: 0x18, as: P.self)
-        // 0x1cdeea1dc, 0x1cdeea1e8, 0x1ce248000
-        // UNREAD 0x1ce248000
-        // 0x1cdeea1ec
-        // 0x1cdeea1f0
-        payloadTypeMeta = getAssociatedTypeWitness(0, wit, conf, UNREAD_req0, UNREAD_req1)
-        // 0x1cdeea1f4
-        // 0x1cdeea1f8
-        w1Tag = 1
-        // 0x1cdeea1fc, 0x1cdeea25c
-    } else {
-        // 0x1cdeea1d0, 0x1cdeea200
-        // 0x1cdeea200
-        // 0x1cdeea204
-        let fieldOff = Int(x21.load(fromByteOffset: 0x34, as: Int32.self))
-        // 0x1cdeea208
-        x22 = x21.load(fromByteOffset: 0x28, as: P.self)
-        // 0x1cdeea20c
-        // 0x1cdeea210
-        // 0x1cdeea214
-        let x21b = x21.load(fromByteOffset: 0x18, as: P.self)
-        // 0x1cdeea218
-        let x20b = x20 + fieldOff
-        // 0x1cdeea21c
-        // 0x1cdeea220, 0x1cdeea224
-        // 0x1cdeea228, 0x1cdeea230
-        witnessSlot30(foundIndex, x21b, x22, x20b, x19)
-        // 0x1cdeea234, 0x1cdeea248, 0x1ce248000
-        payloadTypeMeta = getAssociatedTypeWitness(0, x22, x21b, UNREAD_req0, UNREAD_req1)
-        // 0x1cdeea254
-        // 0x1cdeea258
-        w1Tag = 0
-    }
-
-    // 0x1cdeea25c
-    // 0x1cdeea25c
-    // 0x1cdeea260, 0x1cdeea26c
-    let vwt = payloadTypeMeta.load(fromByteOffset: -8, as: P.self)
-    // 0x1cdeea270
-    // 0x1cdeea274
-    // 0x1cdeea278
-    // 0x1cdeea27c, 0x1cdeea280
-    storeEnumTagSinglePayload(x19, w1Tag, 1)
-    // 0x1cdeea284, 0x1cdeea298
-}
+// UNREAD 0x1cdeebf70
+// UNREAD 0x1cdeea158
 
 // 0x1d013da80
 // 0x1d013fe10
@@ -932,70 +829,36 @@ func port_1cdeea158(x0: P, x1: P, x8: P, x20: P) {
 
 // 0x1cdff5220, 0x1cdff5244
 
-func unreadPseudocode_1cdff5248() {
-// 0x1cdff5248, 0x1cdff524c, 0x1cded00f8
-// 0x1cded00f8
-let meta23 = unread_1e7910150()
-
-// 0x1cdff5254, 0x1cdff5284
-// 0x1e7910000, 0x1cded00f8
-// 0x1ce1ef000, 0x1cdeb0cdc
-// UNREAD 0x1cdeb0cdc
-let witness2 = unread_0x1cdeb0cdc(descriptor_0x1e7910000_2b0, fnptr_0x1cded00f8, data_0x1ce1ef000_df0)
-
-// 0x1cdff5288, 0x1cdff5298
-// 0x1d0148850
-result.observedObject = SwiftUI_ObservedObject_init_wrappedValue(arg0, meta23, witness2)
-
-// 0x1cdff529c, 0x1cdff52a8, 0x1cdebdf88
-// 0x1cdebdf88
-let field10 = RootController<A>()
-result.field10 = field10.0
-result.flag18 = field10.1
-
-// 0x1cdff52b0, 0x1cdff52b4
-let presentationMeta = NowPlayingViewModel_Presentation_metadataAccessor(0)
-
-// 0x1cdff52b8, 0x1cdff52ec
-// 0x1e7910000, 0x1cdecf7c8
-// 0x1ce1ec000, 0x1cdeb0cdc
-// UNREAD 0x1cdeb0cdc
-let witness2b = unread_0x1cdeb0cdc(descriptor_0x1e7910000_a70, fnptr_0x1cdecf7c8, data_0x1ce1ec000_3f0)
-
-// 0x1cdff52f4, 0x1cdff5300
-// 0x1d0148150
-let env = SwiftUI_Environment_init(presentationMeta, presentationMeta, witness2b)
-result.environment = env.0
-result.envFlag = env.1
-
-// 0x1cdff5308, 0x1cdff5318
-// 0x1ce1f9000
-// UNREAD 0x1ce1f9a40
-result.keyPath30 = swift_getKeyPath(pattern_0x1ce1f9a40)
-result.byte38 = 0
-
-// 0x1cdff531c, 0x1cdff532c
-// 0x1ce1fa000
-// UNREAD 0x1ce1fa180
-result.keyPath40 = swift_getKeyPath(pattern_0x1ce1fa180)
-result.byte68 = 0
+// UNREAD 0x1cdff5248
 
 // 0x1cdff5330, 0x1cdff5340
 // 0x1cdee8944
 // 0x1ce13a7b8
 
 // 0x1ce13a7b8, 0x1ce13a7d8
-// UNREAD 0x1ce13a7b8, 0x1ce13a7d8
 
-// UNREAD 0x1ce13a7dc, 0x1ce13a814, 0x1cdeee930
+// 0x1ce13a7dc
+// UNREAD 0x1ce13a814, 0x1cdeee930
 
-// 0x1ce13a818, 0x1ce13a8b8, 0x1ce20f000
-// UNREAD 0x1ce13a818, 0x1ce13a8b8
+// 0x1ce13a818
+// 0x1ce20f000
+let selfMeta = unread_1ce13a818_selfMetadata(self)
+// 0x1ce13a84c, 0x1ce13a85c
+let selfBox = unread_1ce13a818_selfBox(selfMeta)
+let instanceSize = unread_1ce13a818_instanceSize(selfBox)
+// 0x1ce13a860, 0x1ce13a880
+let contextTemp = unread_1ce13a818_stackAlloc(instanceSize)
+// 0x1ce13a894, 0x1ce13a89c
+let miniPlayerKeyPath = unread_1ce13a818_keyPath(pattern_1ce20f000_a08)
+// 0x1ce13a8a0, 0x1ce13a8bc
+unread_1ce13a818_viewModelCall(contextTemp, arg1, arg2)
+// 0x1ce13a8b8
+// UNREAD 0x1ce13a8b8
 
 // 0x1ce13a8c0, 0x1ce13a8f4, 0x1ee6b4000
 // UNREAD 0x1ce13a8c0, 0x1ce13a8f4, 0x1ee6b4000
 
-// UNREAD 0x1ce13a8f8, 0x1ce13a914
+// 0x1ce13a8f8, 0x1ce13a914
 
 // UNREAD 0x1ce13a918, 0x1ce13a944, 0x1e790c240, 0x1ce20f0a00, 0x1cdeb0b54, 0x1cdec5608
 // UNREAD 0x1ce13a948, 0x1ce13a960, 0x1cdee709c
@@ -1010,10 +873,12 @@ result.byte68 = 0
 // 0x1ce13ab70, 0x1ce13ab90
 // 0x1ce13ab94, 0x1ce13abc4, 0x1e0107000
 // 0x1ce13abc8, 0x1ce13ac08, 0x1e0106000, 0x1ce20f000
-// UNREAD 0x1ce13ac0c, 0x1ce13ac8c, 0x1ce1ff000, 0x1ce20f000, 0x1e0108000
+// 0x1ce13ac0c
+// UNREAD 0x1ce13ac8c, 0x1ce1ff000, 0x1ce20f000, 0x1e0108000
 // 0x1ce13ac90, 0x1ce13ad0c, 0x1e0107000
 // UNREAD 0x1ce13ad10, 0x1ce13ad98, 0x1e0107000, 0x1e010b000
-// UNREAD 0x1ce13ad9c, 0x1ce13adf8
+// 0x1ce13ad9c
+// UNREAD 0x1ce13adf8
 // 0x1ce13adf8, 0x1ce13ae20
 // UNREAD 0x1ce13ae24, 0x1ce13ae80, 0x1e0107000, 0x1e0106000
 // 0x1ce13ae84, 0x1ce13af30, 0x1e010a000
@@ -1031,8 +896,10 @@ result.byte68 = 0
 // 0x1e8d38a30
 }
 
-func miniPlayerAccessoryForEachContent_1ce13a7b8() {
-    // UNREAD 0x1ce13a7b8
-    // UNREAD 0x1cdee8944
+// UNREAD 0x1cdee8944
+
+// UNREAD 0x1ce13a8f8
+func unread_1ce13a8f8() {
+    fatalError("UNREAD 0x1ce13a8f8")
 }
 #endif
