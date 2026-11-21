@@ -1510,7 +1510,7 @@ struct AlbumDetailView: View {
                     // 0.45 over #323232) and lets a dark cover keep its
                     // colour as a ~#1E-#25 tint instead of dying at zero.
                     .colorMultiply(Color(white: 0.20))
-                    .opacity(0.45)
+                    .opacity(0.9)
                     // 420 * 2.6 = 1092pt: the blur has to over-scan the
                     // whole 852pt page. It used to be 420 * 1.4 = 588pt
                     // pinned to the TOP, so the tint ended exactly where
