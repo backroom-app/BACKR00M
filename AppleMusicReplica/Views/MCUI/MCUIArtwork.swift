@@ -349,10 +349,35 @@ func fn_1ce09ce48() -> CALayer.Type {
 }
 // 0x1ce09d75c
 func fn_1ce09d75c(_ layer: CALayer, _ fields: (Any, UInt8, Any, UInt8, UInt8)) {
-    unread_1ce09b73c(layer, fields.0, fields.1, fields.2, (fields.3, fields.4))
+    fn_1ce09b73c(layer, (fields.0, fields.1), (fields.2, fields.3), fields.4)
 }
+// 0x1ce09b73c
+func fn_1ce09b73c(_ layer: CALayer, _ first: (Any, Any), _ second: (Any, Any), _ flag: UInt8) {
+    let firstFlag = unread_1cdedae08(first.0, first.1)
+    unread_1ce09b73c_setFirstFlag(layer, firstFlag)
+    unread_1ce09b7f0(layer)
+    let secondFlag = unread_1cdedae08(second.0, second.1)
+    unread_1ce09b73c_setSecondFlag(layer, secondFlag)
+    unread_1ce09b7f0(layer)
+    let oldFlag = unread_1ce09b73c_flag(layer)
+    unread_1ce09b73c_setFlag(layer, flag)
+    if oldFlag != flag {
+        unread_1ce09b7f0(layer)
+        layer.setNeedsLayout()
+    }
+}
+// UNREAD 0x1cdedae08
+func unread_1cdedae08(_ a: Any, _ b: Any) -> Bool { fatalError("UNREAD 0x1cdedae08") }
+// UNREAD 0x1ce09b7f0
+func unread_1ce09b7f0(_ layer: CALayer) { fatalError("UNREAD 0x1ce09b7f0") }
 // UNREAD 0x1ce09b73c
-func unread_1ce09b73c(_ layer: CALayer, _ a: Any, _ b: UInt8, _ c: Any, _ flags: (UInt8, UInt8)) { fatalError("UNREAD 0x1ce09b73c") }
+func unread_1ce09b73c_setFirstFlag(_ layer: CALayer, _ value: Bool) { fatalError("UNREAD 0x1ce09b73c") }
+// UNREAD 0x1ce09b73c
+func unread_1ce09b73c_setSecondFlag(_ layer: CALayer, _ value: Bool) { fatalError("UNREAD 0x1ce09b73c") }
+// UNREAD 0x1ce09b73c
+func unread_1ce09b73c_flag(_ layer: CALayer) -> UInt8 { fatalError("UNREAD 0x1ce09b73c") }
+// UNREAD 0x1ce09b73c
+func unread_1ce09b73c_setFlag(_ layer: CALayer, _ value: UInt8) { fatalError("UNREAD 0x1ce09b73c") }
 func fn_1ce1d6af8(_ image: UIImage?) {  // 0x1ce1d6af8
     unread_1ce1d6af8_store(image)  // 0x1e6369298
     fn_1ce1d6bd8(nil)  // 0x1ce1d6bd8
