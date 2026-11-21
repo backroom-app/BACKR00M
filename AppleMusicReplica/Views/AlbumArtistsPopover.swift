@@ -24,7 +24,7 @@ struct AlbumArtistsPopover: View {
                 ForEach(names, id: \.self) { name in
                     Button { onPick(name) } label: {
                         HStack(spacing: 12) {
-                            ArtworkView(url: artwork(for: name), size: 44, circular: true)
+                            ArtistAvatar(name: name)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(name).font(.subheadline.weight(.semibold)).lineLimit(1)
                                 Text("Artist").font(.footnote).foregroundStyle(.secondary)
@@ -44,9 +44,5 @@ struct AlbumArtistsPopover: View {
         .foregroundStyle(.white)
         .tracking(0)
         .arrowPopoverStyle(padding: 0)
-    }
-
-    private func artwork(for artist: String) -> URL? {
-        LocalSearchIndex.shared.songs.first { $0.libraryArtist == artist }?.artworkURL
     }
 }
