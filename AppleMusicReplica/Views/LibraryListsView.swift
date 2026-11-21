@@ -574,7 +574,7 @@ struct LocalArtistCatalogView: View {
             Menu {
                 let isFav = favorites.isFavorite(songID: track.id)
                 Button {
-                    favorites.toggle(songID: track.id, item: track)
+                    favorites.toggle(track)
                 } label: {
                     Label(isFav ? "Unfavorite" : "Favorite",
                           systemImage: isFav ? "star.slash" : "star")

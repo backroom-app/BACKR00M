@@ -25,16 +25,21 @@ final class FavoritesStore: ObservableObject {
 
     func isFavorite(songID: String) -> Bool { songIDs.contains(songID) }
 
-    func toggle(songID: String, item: MediaItem? = nil) {
-        storedItems.removeAll { $0.id == songID }
-        if songIDs.contains(songID) {
-            songIDs.remove(songID)
+    /// The only way a screen favorites or unfavorites a song. Always keeps the full item.
+    func toggle(_ item: MediaItem) {
+        storedItems.removeAll { $0.id == item.id }
+        if songIDs.contains(item.id) {
+            songIDs.remove(item.id)
         } else {
-            songIDs.insert(songID)
-            let known = (item?.id == songID ? item : nil) ?? LocalSearchIndex.shared.songs.first { $0.id == songID }
-            if let known { storedItems.insert(known, at: 0) }
+            songIDs.insert(item.id)
+            storedItems.insert(item, at: 0)
         }
         FileDefaults.shared.set(songIDs.sorted(), forKey: defaultsKey)
         FileDefaults.shared.set(try? JSONEncoder().encode(storedItems), forKey: itemsKey)
+    }
+
+    /// The one resolver from a row's backend id to its MediaItem: library first, then stored favorites.
+    func item(forSourceID id: String) -> MediaItem? {
+        LocalSearchIndex.shared.songs.first { $0.id == id } ?? storedItems.first { $0.id == id }
     }
 }

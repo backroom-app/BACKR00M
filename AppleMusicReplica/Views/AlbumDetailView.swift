@@ -514,15 +514,15 @@ struct AlbumDetailView: View {
                     Label("Download", systemImage: "arrow.down.circle")
                 }
             }
-            let favoriteIDs = songs.compactMap(\.sourceID)
-            if !favoriteIDs.isEmpty {
-                let allFavorite = favoriteIDs.allSatisfy { favorites.isFavorite(songID: $0) }
+            let favoriteItems = songs.compactMap(\.sourceID).compactMap { favorites.item(forSourceID: $0) }
+            if !favoriteItems.isEmpty {
+                let allFavorite = favoriteItems.allSatisfy { favorites.isFavorite(songID: $0.id) }
                 Button {
                     // One tap marks (or clears) the whole album — Apple's
                     // album favorite is the album, not a single row.
                     let target = !allFavorite
-                    for id in favoriteIDs where favorites.isFavorite(songID: id) != target {
-                        favorites.toggle(songID: id)
+                    for item in favoriteItems where favorites.isFavorite(songID: item.id) != target {
+                        favorites.toggle(item)
                     }
                 } label: {
                     Label("Favorite", systemImage: allFavorite ? "star.fill" : "star")
@@ -1384,12 +1384,14 @@ struct AlbumDetailView: View {
     private func rowActions(for song: Song) -> some View {
         if let sourceID = song.sourceID {
             let isFavorite = favorites.isFavorite(songID: sourceID)
+            let item = favorites.item(forSourceID: sourceID)
             Button {
-                favorites.toggle(songID: sourceID)
+                if let item { favorites.toggle(item) }
             } label: {
                 Label(isFavorite ? "Unfavorite" : "Favorite",
                       systemImage: isFavorite ? "star.slash" : "star")
             }
+            .disabled(item == nil)
             if onAddSongToPlaylist != nil {
                 Button {
                     onAddSongToPlaylist?(song)

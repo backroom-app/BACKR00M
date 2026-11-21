@@ -640,7 +640,7 @@ struct NowPlayingView: View {
                 HStack(spacing: 16) {
                     // Favorite star for the CURRENT song (per-track, persisted).
                     Button {
-                        if let songID { favorites.toggle(songID: songID, item: currentTrack) }
+                        if let currentTrack { favorites.toggle(currentTrack) }
                     } label: {
                         // Semibold: Apple's stroke measured 1.29x ours at regular (IMG_0404).
                         // FIX(star-center): the SF star glyph carries extra
@@ -663,7 +663,7 @@ struct NowPlayingView: View {
                         favorited: songFavorited,
                         enabled: songID != nil && currentTrack != nil,
                         onToggleFavorite: {
-                            if let songID { favorites.toggle(songID: songID, item: currentTrack) }
+                            if let currentTrack { favorites.toggle(currentTrack) }
                         },
                         onAddToPlaylist: {
                             if let track = currentTrack { pendingAdd = PendingPlaylistAdd(items: [track]) }
