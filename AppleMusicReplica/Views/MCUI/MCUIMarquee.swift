@@ -6,8 +6,9 @@ extension MCUI {
         let content: Content
         let configuration: MarqueeConfiguration
 
+        // 0x1ce143ec8
         var body: some View {
-            HStack(alignment: .center, spacing: nil) {
+            HStack(alignment: .center, spacing: 0) {
                 unread_1ce143ec8Content(self)   // UNREAD 0x1ce143ec8
             }
             .accessibilityElement(children: .combine)
@@ -63,8 +64,8 @@ func unread_1ce1420c0LogRegular<C: View>(_ marquee: MCUI.Marquee<C>) { fatalErro
 func unread_1ce1420c0ShowsAppear<C: View>(_ marquee: MCUI.Marquee<C>) -> Bool { fatalError("UNREAD 0x1ce1420c0") }
 func unread_1ce1420c0Marquee<C: View>(_ marquee: MCUI.Marquee<C>) -> some View { fatalError("UNREAD 0x1ce1420c0") }
 func unread_1ce143ec8Content<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View { fatalError("UNREAD 0x1ce143ec8") }
-func unread_1ce143ec8Leading<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGFloat { fatalError("UNREAD 0x1ce143ec8") }
-func unread_1ce143ec8Trailing<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGFloat { fatalError("UNREAD 0x1ce143ec8") }
+func unread_1ce143ec8Leading<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGFloat? { fatalError("UNREAD 0x1ce143ec8") }
+func unread_1ce143ec8Trailing<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGFloat? { fatalError("UNREAD 0x1ce143ec8") }
 func unread_1ce143670Badge<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> MCUI.BadgeConfiguration? { fatalError("UNREAD 0x1ce143670") }
 func unread_1ce143670Badged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>, _ badge: MCUI.BadgeConfiguration) -> some View { fatalError("UNREAD 0x1ce143670") }
 func unread_1ce143670Unbadged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View { fatalError("UNREAD 0x1ce143670") }

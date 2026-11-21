@@ -36,10 +36,11 @@ import Combine
 // UNREAD 0x1ce213990
 // 0x1ce177688, 0x1ce172340, 0x1ce173340
 // 0x1cdeb7478, 0x1ce173374, 0x1ce173380, 0x1cdece438, 0x1ce173394, 0x1ce17339c
-// UNREAD 0x1cdeefc48, 0x1ce173544
+// 0x1cdeefc48
+// UNREAD 0x1ce173544
 // 0x1cded84cc
-func fn_1cded84cc<Flag>(_ flag: Flag) -> (Flag, AnyKeyPath) {
-    (flag, unread_1ce1fc470())
+func fn_1cded84cc<Flag>(_ flag: Flag) -> (Flag, AnyKeyPath, Bool) {
+    (flag, unread_1ce1fc470(), false)
 }
 // UNREAD 0x1ce1fc470
 func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
@@ -66,11 +67,13 @@ func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
 // 0x1ce173fa0, 0x1ce174148, 0x1ce17420c, 0x1ce1743a4, 0x1ce174694, 0x1ce174748
 // 0x1cdee1948, 0x1ce173fd8, 0x1ce173fa0
 // 0x1ce174148
-// UNREAD 0x1cded7934, 0x1cded7ea4, 0x1cdec2854, 0x1cdeefc48, 0x1ce174080
+// UNREAD 0x1cded7ea4, 0x1cdec2854, 0x1ce174080
+// 0x1cdeefc48
 // 0x1cdeb7478, 0x1cdeccfe0, 0x1ce1740c0
-// UNREAD 0x1cdeb7478, 0x1cdece438, 0x1cdeefc48, 0x1cdee33cc
+// UNREAD 0x1cdeb7478, 0x1cdece438, 0x1cdee33cc
+// 0x1cdeefc48
 
-// UNREAD 0x1ce176d4c
+// 0x1ce176d4c
 // UNREAD 0x1ce177fc0
 // UNREAD 0x1d01486a0
 
@@ -216,8 +219,8 @@ extension MCUI {
 // 0x1cdeb9554
 // 0x1cdebdf88, 0x1cdeb9568
 
-// UNREAD 0x1cdebdf88, 0x1cded78b0
 // UNREAD 0x1cdebdf88
+// 0x1cded78b0
 //   0x18: 1  Bool false (wzr)                       // 0x1cdeb9584
 // 0x1cdeb95d8
 //   0x28: 1  SwiftUI.Environment init #1, w1         // 0x1cdeb95dc
@@ -227,11 +230,14 @@ extension MCUI {
 // 0x1cdeb9554, 0x1cdeb9558, 0x1cdeb9640
 // UNREAD 0x1cdeb9554
 
-// UNREAD 0x1cdebdf88, 0x1cded78b0
-// UNREAD 0x1cded78b0, 0x1cdebdf88
+// UNREAD 0x1cdebdf88
+// 0x1cded78b0
 // 0x1cdeb0e54
 // UNREAD 0x1cdeb9588, 0x1cdeb9590
 // 0x1cdeb0cdc
-// UNREAD 0x1cdeb95c4, 0x1cdeb9618
+// 0x1cdeb95c4, 0x1cdeb9618
+func fn_1cdeb95c4() -> (Environment<MCUI.Presentation>, Environment<MCUI.Presentation>) {
+    return (Environment(MCUI.Presentation.self), Environment(MCUI.Presentation.self))
+}
 // UNREAD 0x1e7911000, 0x1e7910000
 #endif
