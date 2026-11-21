@@ -1,6 +1,7 @@
 #!/bin/sh
 cd "$(dirname "$0")" || exit 1
 scripts/mcui-address-comments.sh || exit 1
+scripts/mcui-no-raw-memory.sh || exit 1
 scripts/private-symbols.sh || exit 1
 scripts/mcui-single-types.sh || exit 1
 scripts/np-host-fence.sh || exit 1
