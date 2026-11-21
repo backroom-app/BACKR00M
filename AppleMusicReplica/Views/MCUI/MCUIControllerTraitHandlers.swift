@@ -47,7 +47,7 @@ extension MCUI.NPVM.Artwork {
     }
 
     func unread_1cdeec214(_ isAccessibilityCategory: Bool) {
-        // UNREAD 0x1cdeec254
+        // UNREAD 0x1cdeec284
         unread_1cded6c74(contrast, isAccessibilityCategory)              // 0x1cdeec2e8
     }
 
