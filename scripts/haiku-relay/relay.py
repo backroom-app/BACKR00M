@@ -404,7 +404,7 @@ class Relay(BaseHTTPRequestHandler):
         raw = read_request_body(self)
         body = parse_body(raw)
         route = route_for(self.command, self.path, body)
-        names = {"translate": "lithos", "count": "local", "passthrough": "anthropic"}
+        names = {"translate": "helper", "count": "local", "passthrough": "anthropic"}
         try:
             if route == "translate":
                 self.haiku_messages(body)
@@ -434,7 +434,7 @@ class Relay(BaseHTTPRequestHandler):
             resp = conn.getresponse()
         except (OSError, http.client.HTTPException) as exc:
             conn.close()
-            return self.send_error_json(502, "Lithos request failed: %s" % exc)
+            return self.send_error_json(502, "Helper model request failed: %s" % exc)
         try:
             if resp.status != 200:
                 message = upstream_message(resp.read())
@@ -444,7 +444,7 @@ class Relay(BaseHTTPRequestHandler):
                 try:
                     data = json.loads(resp.read())
                 except ValueError:
-                    return self.send_error_json(502, "Lithos returned invalid JSON")
+                    return self.send_error_json(502, "Helper model returned invalid JSON")
                 return self.send_json(200, openai_to_anthropic(data, body["model"]))
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
