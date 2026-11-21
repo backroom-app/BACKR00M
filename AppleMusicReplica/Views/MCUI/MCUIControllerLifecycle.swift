@@ -108,7 +108,7 @@ private func unread_1ce1c0b18(_ observations: Observations<Bool, Never>) async {
 }
 
 // UNREAD 0x1ce1c0ae0
-private func unread_1ce1c0ae0(_ controller: MCUI.NowPlayingViewController<some NowPlayingController>) -> Bool {
+private func unread_1ce1c0ae0(_ controller: MCUI.NowPlayingViewController<some MCUI.NowPlayingController>) -> Bool {
     fatalError("UNREAD 0x1ce1c0ae0")
 }
 
