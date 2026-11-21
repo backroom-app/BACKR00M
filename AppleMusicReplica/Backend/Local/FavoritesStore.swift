@@ -33,6 +33,7 @@ final class FavoritesStore: ObservableObject {
         } else {
             songIDs.insert(item.id)
             storedItems.insert(item, at: 0)
+            Task { await OfflineDownloadManager.shared.download(item) }
         }
         FileDefaults.shared.set(songIDs.sorted(), forKey: defaultsKey)
         FileDefaults.shared.set(try? JSONEncoder().encode(storedItems), forKey: itemsKey)
