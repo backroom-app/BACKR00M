@@ -17,6 +17,8 @@ struct AlbumDetailView: View {
     @ObservedObject private var downloads = OfflineDownloadManager.shared
     @ObservedObject private var pins = AlbumPinStore.shared
     @State private var showQuality = false
+    @State private var showArtists = false
+    @State private var artistPage: String?
     /// Called by the Play/Shuffle pills and on row taps — bound to the
     /// backend player by the presenting screen. Row taps pass the tapped
     /// song's `backendIndex` (its position in the source track list).
@@ -886,6 +888,28 @@ struct AlbumDetailView: View {
             // missing the 13.33 gap"). +6.34 hands back the title's own
             // upward move, -1.34 lifts the artist ink onto Apple's 425.33.
             .padding(.top, 15.2)
+            .contentShape(Rectangle())
+            .onTapGesture { tapArtists() }
+            .popover(isPresented: $showArtists) {
+                AlbumArtistsPopover(names: AlbumArtistNames.split(album.artists)) { name in
+                    showArtists = false
+                    artistPage = name
+                }
+                .presentationCompactAdaptation(.popover)
+            }
+            .navigationDestination(item: $artistPage) { name in
+                LocalArtistCatalogView(artistName: name)
+            }
+    }
+
+    private func tapArtists() {
+        guard !isPlaylist else { return }
+        let names = AlbumArtistNames.split(album.artists)
+        if names.count > 1 {
+            showArtists = true
+        } else if let name = names.first {
+            artistPage = name
+        }
     }
 
     private var metadataText: some View {
