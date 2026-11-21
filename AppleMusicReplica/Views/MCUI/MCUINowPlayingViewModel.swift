@@ -1158,9 +1158,7 @@ func port_1cdffdf24(_ context: HostedContentSelectedMutationContext) {
 
 // 0x1cdffde10
 // 0x1cdffdf8c
-func fn_1cdffde10(host: UnsafeMutableRawPointer, newValue: OptionalIDWords) {
-    setDefaultContent_0x1cdffdf8c(host: host, newValue: newValue) // 0x1cdffde1c
-}
+// UNREAD 0x1cdffde10
 #endif
 
 #if MCUI_UNREAD
@@ -1298,13 +1296,7 @@ struct OptionalIDWords {
 // 0x1cdf36f2c
 // 0x1cdf36f30, 0x1cdf36f34
 // 0x1cdf36f38, 0x1cdf36f44
-func setSelectedContent_0x1cdf36f04(host: UnsafeMutableRawPointer, newValue: OptionalIDWords) {
-    let oldWord1 = host.load(fromByteOffset: 0x30, as: UInt.self)
-    host.storeBytes(of: newValue.w0, toByteOffset: 0x28, as: UInt.self)
-    host.storeBytes(of: newValue.w1, toByteOffset: 0x30, as: UInt.self)
-    bridgeObjectRetain(newValue.w1)
-    bridgeObjectRelease(oldWord1)
-}
+// UNREAD 0x1cdf36f04
 
 // 0x1cdffdf8c
 // 0x1cdffdf8c, 0x1cdffdf98, 0x1cdffdfc0
@@ -1313,13 +1305,7 @@ func setSelectedContent_0x1cdf36f04(host: UnsafeMutableRawPointer, newValue: Opt
 // 0x1cdffdfb4
 // 0x1cdffdfb8, 0x1cdffdfbc
 // 0x1cdffdfc0, 0x1cdffdfcc
-func setDefaultContent_0x1cdffdf8c(host: UnsafeMutableRawPointer, newValue: OptionalIDWords) {
-    let oldWord1 = host.load(fromByteOffset: 0x20, as: UInt.self)
-    host.storeBytes(of: newValue.w0, toByteOffset: 0x18, as: UInt.self)
-    host.storeBytes(of: newValue.w1, toByteOffset: 0x20, as: UInt.self)
-    bridgeObjectRetain(newValue.w1)
-    bridgeObjectRelease(oldWord1)
-}
+// UNREAD 0x1cdffdf8c
 
 // 0x1d013fad0, 0x1d013fab0
 #endif
@@ -1405,153 +1391,8 @@ func wave9_viewModelInitPartA_0x1cdec849c() {
     // 0x1cdec8764
     let objAt88Type = MiniPlayerNotice.self  // 0x1cdec8764
 }
-func wave9_viewModelInitPartB_0x1cdec8770() {
-    var obj20 = allocObject(x0, x1, x2) // 0x1cdec8774
-    var field22 = obj20 + offset0578 // 0x1cdec8780
-    // 0x1cdec8788
-    field22.storeEnumTagSinglePayload(tag: 1, emptyCases: 1, type: unreadType3) // 0x1cdec87b8
-    obj20.storeByte(offset0628, w24) // 0x1cdec87c4
-    obj20.storeWord(offset0568, 0) // 0x1cdec87d0
-    obj20.registrar570 = Registrar() // 0x1cdec87e0
-    self19.sub88 = obj20 // 0x1cdec87e4
-    var obj2 = Debug() // 0x1cdec87ec
-    obj2.u16at10 = 0 // 0x1cdec8800
-    obj2.u8at12 = 0 // 0x1cdec8804
-    var temp30: UInt8 = 0 // 0x1cdec8814
-    obj2.publishedFd8 = Published<Bool>(initialValue: false) // 0x1cdec8818
-    self19.sub90 = obj2 // 0x1cdec8828
-    // 0x1cdec8830
-    var obj3 = TrackSections() // 0x1cdec8840
-    obj3.fieldAt10 = x21 // 0x1cdec8844
-    obj3.zeroAt18 = 0 // 0x1cdec884c
-    obj3.zeroAt28 = 0 // 0x1cdec8850
-    obj3.zeroAt38 = 0 // 0x1cdec8854
-    var w22: UInt16 = 0x00ff // 0x1cdec8858
-    obj3.u16at40 = w22 // 0x1cdec885c
-    obj3.zeroAt48 = 0 // 0x1cdec8860
-    obj3.zeroAt58 = 0 // 0x1cdec8864
-    obj3.registrar9c0 = Registrar() // 0x1cdec8874
-    self19.sub98 = obj3 // 0x1cdec8878
-    // 0x1cdec8880
-    var obj4 = allocObject(x0, x1, x2) // 0x1cdec8890
-    var field21 = obj4 + offsetOf0f28 // 0x1cdec889c
-    field21.storeEnumTagSinglePayload(tag: 1, emptyCases: 1, type: AppIntentsEntityIdentifier) // 0x1cdec88d4
-    obj4.registrarF20 = Registrar() // 0x1cdec88e4
-    self19.subA0 = obj4 // 0x1cdec88e8
-    var obj5 = allocObject(x0, x1, x2) // 0x1cdec88fc
-    var subject5 = PassthroughSubject(obj5) // 0x1cdec8910
-    self19.subB8 = subject5 // 0x1cdec8914
-    self19.u16atC0 = 0 // 0x1cdec8918
-    var obj6 = allocObject(VolumeControlMetadata) // 0x1cdec892c
-    // 0x1cdec8934
-    self19.subC8 = VolumeControl() // 0x1cdec8938
-    var field68 = self19.field68 // 0x1cdec893c
-    var x23 = field68.field78 // 0x1cdec8940
-    self19.subB0 = x23 // 0x1cdec8944
-    // 0x1cdec894c
-    var obj7 = allocObject(x0, x1, x2) // 0x1cdec8958
-    obj7.zeroAt10 = 0 // 0x1cdec8964
-    obj7.u16at30 = w22 // 0x1cdec8968
-    obj7.zeroAt38 = 0 // 0x1cdec896c
-    obj7.zeroAt48 = 0 // 0x1cdec8970
-    obj7.u16at58 = w22 // 0x1cdec8974
-    obj7.u8at5a = 0 // 0x1cdec8978
-    obj7.u8at5d = 0 // 0x1cdec897c
-    obj7.u16at5b = 2 // 0x1cdec8984
-    obj7.registrar3a0 = Registrar() // 0x1cdec899c
-    var obj8 = Artwork.self // 0x1cdec89a4
-    var sub8 = Artwork() // 0x1cdec89b8
-    // 0x1cdec89c4
-    var obj9 = WindowProperties.self // 0x1cdec89d0
-    // 0x1cdec89d8
-    var sub9 = unreadSub9Init // 0x1cdec89dc
-    var obj10 = HostedContent.self // 0x1cdec89e4
-    var field24 = HostedContent(transportControls: obj7, windowProperties: sub9) // 0x1cdec8a04
-    // 0x1cdec8a14
-    var designatedSelf = BackgroundArtwork.self // 0x1cdec8a24
-    // 0x1cdec8a40
-    self19.sub48 = sub8 // 0x1cdec8a54
-    self19.sub50 = finalResult // 0x1cdec8a54
-    self19.sub70 = obj7 // 0x1cdec8a58
-    self19.sub78 = field24 // 0x1cdec8a58
-    self19.subA8 = sub9 // 0x1cdec8a5c
-    let lazyGlobal = swiftOnce(token: 0x1e7910a28, fn: 0x1cdeb1508) // 0x1cdec8a94
-    return self19 // 0x1cdec8a60
-}
-func wave9_backgroundArtworkInitPartA_0x1cdf5ed04() {
-    var arg0Kept = arg0 // 0x1cdf5ed34
-    let arg1Kept = arg1 // 0x1cdf5ed30
-    let arg2Kept = arg2 // 0x1cdf5ed2c
-    let selfIsa = self.isa // 0x1cdf5ed38
-    // UNREAD 0x1cdeb0b54
-    // 0x1e8d38a30
-    let tmpBuf = stackBuffer(sizeFrom: globalObjectWord40) // 0x1cdf5eda0
-    self.f0x10 = nil // 0x1cdf5edd4
-    self.f0x20 = nil // 0x1cdf5edd8
-    weakInitUnknownObject(&self.f0x18, nil) // 0x1cdf5ede4
-    self.f0x98 = nil // 0x1cdf5ede8
-    // 0x1e0169458
-    self.f0xa0 = globalObject0458 // 0x1cdf5edf8
-    self.zero16(at: 0x28) // 0x1cdf5ee00
-    self.zero16(at: 0x38) // 0x1cdf5ee04
-    self.zero16(at: 0x48) // 0x1cdf5ee08
-    self.zero16(at: 0x58) // 0x1cdf5ee0c
-    self.zero16(at: 0x68) // 0x1cdf5ee10
-    self.zero16(at: 0x78) // 0x1cdf5ee14
-    self.zero16(at: 0x81) // 0x1cdf5ee18
-    self.registrar = Observation.Registrar() // 0x1e635f528
-    let weakSelfBox = swift_allocObject(0x1ee69f470, 0x18, 7) // 0x1cdf5ee3c
-    weakInit(&weakSelfBox.f0x10, self) // 0x1cdf5ee48
-    // 0x1d013dba0
-    let mainActorMeta = metadataAccessor0(0) // 0x1cdf5ee54
-    let mainActor = MainActor.shared // 0x1d013db90
-    let ctxA = swift_allocObject(0x1ee69f4e8, 0x48, 7) // 0x1cdf5ee8c
-    // UNREAD 0x1e0169c68
-    let globalC68 = loadGlobal0c68() // 0x1cdf5ee98
-    ctxA.f0x10 = mainActor // 0x1cdf5ee9c
-    ctxA.f0x18 = globalC68 // 0x1cdf5ee9c
-    ctxA.f0x20 = arg0Kept // 0x1cdf5eea0
-    ctxA.f0x28 = arg1Kept // 0x1cdf5eea0
-    ctxA.f0x30 = arg2Kept // 0x1cdf5eea4
-    ctxA.f0x38 = weakSelfBox // 0x1cdf5eea4
-    ctxA.f0x40 = selfIsa // 0x1cdf5eeb0
-    swift_beginAccess(&self.f0xa0, accessBuf, 0x21, nil) // 0x1cdf5eec8
-    // UNREAD 0x1d013dbc0
-    let t = protocolMetadata0() // 0x1cdf5eed4
-    let wt = witnessTableOf(t) // 0x1cdf5eefc
-    // UNREAD 0x1cdf5ef24
-    let taskBody = swift_allocObject(0x1ee69f510, 0x30, 7) // 0x1cdf5ef38
-    taskBody.f0x10 = mainActor // 0x1cdf5ef40
-    taskBody.f0x18 = globalC68 // 0x1cdf5ef40
-    // UNREAD 0x1ce1ee918
-    taskBody.f0x20 = closureFn918 // 0x1cdf5ef54
-    taskBody.f0x28 = ctxA // 0x1cdf5ef54
-    // UNREAD 0x1cdf5ef78
-    let r20 = witnessResult30 // 0x1cdf5ef7c
-    var executorRef = nil // 0x1cdf5ef94
-    var executorWitness = nil // 0x1cdf5ef94
-    var taskFlags = 0 // 0x1cdf5ef94
-    if r20 == 1 { // 0x1cdf5ef90
-        taskFlags = 0x1c00 // 0x1cdf5ef94
-    } else {
-        executorRef = tmpBuf // 0x1cdf5efd8
-        // 0x1d013dbb0
-        taskFlags = 0x1c00 | (rawValue0 & 0xff) // 0x1cdf5efe4
-    }
-    if mainActor != nil { // 0x1cdf5ef98
-        let mainActorType = swift_getObjectType(mainActor) // 0x1cdf5ef9c
-        // UNREAD 0x1d013dae0
-        (executorRef, executorWitness) = unownedExecutor(mainActorType, globalC68, mainActor) // 0x1cdf5efc4
-    } else {
-        executorRef = nil // 0x1cdf5efec
-        executorWitness = nil // 0x1cdf5eff0
-    }
-    let op = swift_allocObject(0x1ee69f538, 0x20, 7) // 0x1cdf5f00c
-    // UNREAD 0x1ce1ee920
-    op.f0x10 = closureFn920 // 0x1cdf5f024
-    op.f0x18 = taskBody // 0x1cdf5f024
-    // UNREAD 0x1cdf5f040
-}
+// UNREAD 0x1cdec8770
+// UNREAD 0x1cdf5ed04
 // UNREAD 0x1cdf5f030
 // UNREAD 0x1ce13e9d4
 // UNREAD 0x1ce11a3e4
