@@ -37,8 +37,8 @@ extension MCUI {
     }
 
     // 0x1ce248c80
-    // UNREAD 0x1ce248c80
-    // UNREAD 0x1ce249388, 0x1ce249380
+    // 0x1ce249388
+    // UNREAD 0x1ce249380
     // 0x1cdf7837c
     // 0x1ce141d4c, 0x1ce149b14
     struct Marquee<Content> {
@@ -181,15 +181,24 @@ extension MCUI {
                 configuration.label.animation(spring) { MCUI.unread_1ce1b2f38($0, configuration, self) } // 0x1ce1b296c
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center) // 0x1ce1b29fc
-            .onChange(of: configuration.isPressed, initial: true) { MCUI.unread_1ce1b3280() } // 0x1ce1b2b6c
+            .onChange(of: configuration.isPressed, initial: true) { MCUI.fn_1ce1b3280() } // 0x1ce1b2b6c
         }
     }
     // UNREAD 0x1ce1b2dec
     // UNREAD 0x1ce1b2f38
-    // UNREAD 0x1ce1b3280
     static func unread_1ce1b2dec<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> Content { fatalError("UNREAD 0x1ce1b2dec") }
     static func unread_1ce1b2f38<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> Content { fatalError("UNREAD 0x1ce1b2f38") }
-    static func unread_1ce1b3280() { fatalError("UNREAD 0x1ce1b3280") }
+    // 0x1ce1b3280
+    static func fn_1ce1b3280() {
+        // 0x1ce1b2324, 0x1ce1b2d8c
+        unread_1ce1b2d8c(unread_1ce1b3280_first(), unread_1ce1b3280_second())
+    }
+    // UNREAD 0x1ce1b3280
+    static func unread_1ce1b3280_first() -> Any { fatalError("UNREAD 0x1ce1b3280") }
+    // UNREAD 0x1ce1b3280
+    static func unread_1ce1b3280_second() -> Any { fatalError("UNREAD 0x1ce1b3280") }
+    // UNREAD 0x1ce1b2d8c
+    static func unread_1ce1b2d8c(_ first: Any, _ second: Any) { fatalError("UNREAD 0x1ce1b2d8c") }
     // 0x1ce23e640
     enum NowPlayingMiniPlayerAccessoryForegroundStyle {
         // 0x1ce23e65c
@@ -226,11 +235,11 @@ extension MCUI {
 // 0x1ce14e768, 0x1ce1ddd48, 0x1ce14e750, 0x1ce150f0c, 0x1ce1420c0
 
 // 0x1ce14e750
-// UNREAD 0x1ce150f0c
-// UNREAD 0x1ce14e768
-// UNREAD 0x1ce1ddd48
+// 0x1ce150f0c
+// 0x1ce14e768
+// 0x1ce1ddd48
 // 0x1cdeb0b24
-// UNREAD 0x1ce14e780
+// 0x1ce14e780
 // 0x1ce14e738
 
 // 0x1cdff6670
@@ -301,7 +310,8 @@ extension TrailingView.ApplyAccessibilitySortPriority {
 // 0x1ce142160, 0x1e0109000
 
 
-// UNREAD 0x1ce142178, 0x1ce142198, 0x1ce14e780
+// UNREAD 0x1ce142178, 0x1ce142198
+// 0x1ce14e780
 // 0x1cdeb0ba8, 0x1e790c4d0, 0x1ce210000
 // 0x1ce1421a8
 // 0x1ce1421bc
