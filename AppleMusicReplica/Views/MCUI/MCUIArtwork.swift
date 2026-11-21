@@ -126,7 +126,7 @@ extension MCUI {
         @Environment(\.mcuiActiveArtworkPlacement) var activeArtworkPlacement   // 0x1ce1fc578
         @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment   // 0x1ce1fc4b0
         @Environment(\.mcuiCurrentItemID) var currentItemID   // 0x1ce1fc500
-        @Environment(\.mcuiDeviceMetrics.layout) var layout   // UNREAD 0x1cded860c
+        @Environment(\.mcuiDeviceMetrics.layout) var layout   // 0x1cded860c
         @Environment(\.mcuiArtworkNamespace) var namespace   // 0x1ce1fc470, 0x1cdec819c
         @Environment(NPVM.Presentation.self) var presentation
         @Environment(NPVM.Artwork.MiniPlayerAppearance.self) var miniPlayerAppearance
@@ -197,7 +197,7 @@ extension MCUI.Artwork: View {
                 // 0x1cdff7624
                 unread_0x1cdff6934()                                                   // UNREAD 0x1cdff6934
             }
-            .frame(maxHeight: unread_0x1cdedebf8(), alignment: .center)                // UNREAD 0x1cdedebf8
+            .frame(maxHeight: specs.artworkMaxHeight, alignment: .center)              // 0x1cdedebf8
             .accessibilityLabel(label)                                                 // 0x1cdedee48
             .accessibilityInputLabels(unread_0x1cdeef1c8())                            // 0x1cdedef00
             .accessibilityAddTraits(.isButton)                                         // 0x1cdedef30
@@ -211,12 +211,12 @@ extension MCUI.Artwork: View {
         EmptyView()
     }
 
-    // UNREAD 0x1cdedebf8
-    func unread_0x1cdedebf8() -> CGFloat? {
-        fatalError("UNREAD 0x1cdedebf8")
+    // UNREAD 0x1cdedff00
+    func unread_0x1cdedff00() -> Text {
+        fatalError("UNREAD 0x1cdedff00")
     }
 
-    // UNREAD 0x1cdedfc50
+    // 0x1cdedfc50
     func unread_0x1cdedfc50<Value>(_ value: Value) -> Value {
         fatalError("UNREAD 0x1cdedfc50")
     }
@@ -282,27 +282,32 @@ func fn_1cdf5e894<Input, Kind: BinaryInteger, Value: BinaryInteger>(_ input: Inp
     }
     return base + 40 + 8 + 100 + tail + 8 + 30 + extra
 }
-// UNREAD 0x1ce12b58c
+// 0x1ce12b58c
 func fn_1ce12b58c<Input>(_ input: Input) -> Double {
-    let kind = unread_1ce12b58c_kind(input)
-    let index = unread_1ce12b58c_index(input)
-    switch kind {
-    case 0:
-        return index < 6 ? unread_1ce12b58c_table0(index) : 24
-    case 1:
-        return 0
-    case 2:
-        return index < 6 ? unread_1ce12b58c_table2(index) : 19
-    case 3:
-        return index == 0 || index == 5 ? -11 : -10
-    default:
-        return 0
+    let byte11 = unread_1ce12b58c_byte11(input)
+    let byte38 = unread_1ce12b58c_byte38(input)
+    if byte11 <= 1 {
+        if byte11 == 1 {
+            return 0
+        }
+        if byte38 >= 6 {
+            return 24
+        }
+        let table0: [Double] = [-10, 5, 10, 14, 17, 23]
+        return table0[Int(byte38)]
     }
+    if byte11 == 2 {
+        if byte38 >= 6 {
+            return 19
+        }
+        let table2: [Double] = [41, -10, -10, 27, -10, 27]
+        return table2[Int(byte38)]
+    }
+    let d1: Double = byte38 == 0 || byte38 == 5 ? -11 : -10
+    return byte11 == 3 ? d1 : 0
 }
-func unread_1ce12b58c_kind<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
-func unread_1ce12b58c_index<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
-func unread_1ce12b58c_table0(_ index: UInt8) -> Double { fatalError("UNREAD 0x1ce12b58c") }
-func unread_1ce12b58c_table2(_ index: UInt8) -> Double { fatalError("UNREAD 0x1ce12b58c") }
+func unread_1ce12b58c_byte11<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
+func unread_1ce12b58c_byte38<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
 // 0x1ce0ba210
 func fn_1ce0ba210<Input>(_ input: Input) -> Double {
     let kind = unread_1ce0ba210_kind(input)
@@ -336,20 +341,25 @@ func unread_1cdf5e894_table(_ index: Int) -> Double { fatalError() }
 // 0x1ce238b84
 // 0x1ce2437a4
 // UNREAD 0x1ce09cab8
-func fn_1ce1d6af8(_ image: UIImage?) -> UIImage? {  // 0x1ce1d6af8
+func fn_1ce1d6af8(_ image: UIImage?) {  // 0x1ce1d6af8
     unread_1ce1d6af8_store(image)  // 0x1e6369298
-    unread_1ce1d6bd8(nil)  // 0x1ce1d6bd8
+    fn_1ce1d6bd8(nil)  // 0x1ce1d6bd8
     if let image {
         let layer = CALayer()
         layer.isOpaque = true
         layer.drawsAsynchronously = true
         layer.contents = image.cgImage
-        unread_1ce1d6bd8(layer)  // 0x1ce1d6bd8
+        fn_1ce1d6bd8(layer)  // 0x1ce1d6bd8
     }
-    return image
 }
 func unread_1ce1d6af8_store(_ image: UIImage?) { fatalError("UNREAD 0x1ce1d6af8 field store") }
-func unread_1ce1d6bd8(_ layer: CALayer?) { fatalError("UNREAD 0x1ce1d6bd8") }
+func fn_1ce1d6bd8(_ layer: CALayer?) {  // 0x1ce1d6bd8
+    unread_1ce1d6bd8_store(layer)  // 0x1e63692a0
+    layer?.removeFromSuperlayer()
+    if let layer { unread_1ce1d6bd8_owner().addSublayer(layer) }  // 0x1ce1d6c30
+}
+func unread_1ce1d6bd8_store(_ layer: CALayer?) { fatalError("UNREAD 0x1ce1d6bd8 field store") }
+func unread_1ce1d6bd8_owner() -> CALayer { fatalError("UNREAD 0x1ce1d6bd8 owner") }
 // 0x1cdece110
 
 // 0x1ce243c00
