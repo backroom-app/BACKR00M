@@ -427,6 +427,26 @@ extension MCUI {
 }
 
 #if MCUI_NEEDS_NPVM
+extension MCUI {
+    // 0x1ce1b9b08
+    static func fn_1ce1b9b08<Controller: NowPlayingController>(_ selfRef: NowPlayingViewController<Controller>) {
+        let lifecycle = selfRef.nowPlayingController.viewModel.lifecycle   // 0x1ce1b9c0c..0x1ce1b9cc8
+        let expanded = lifecycle.transitionPhase == .expanded   // 0x1ce1b9cc4..0x1ce1b9cc8
+        let host = selfRef.uiHostingController!   // 0x1ce1b9cd4..0x1ce1b9cd8
+        let contrast = host.traitCollection.accessibilityContrast   // 0x1ce1b9cdc..0x1ce1b9cf4
+        let dark = expanded && contrast != .high   // 0x1ce1b9cf8..0x1ce1b9d04
+        let highContrast = contrast == .high   // 0x1ce1b9d6c..0x1ce1b9d78
+        MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController setting system glass to dark=\(dark) because expanded=\(expanded) and highContrast=\(highContrast)")   // 0x1ce1b9d18..0x1ce1b9e10
+        var overrides = host.traitOverrides   // 0x1ce1b9e50..0x1ce1b9e58, 0x1ce1b9e8c..0x1ce1b9e98
+        if dark {
+            overrides.userInterfaceStyle = .dark   // 0x1ce1b9e5c..0x1ce1b9e70
+        } else {
+            overrides.remove(UITraitUserInterfaceStyle.self)   // 0x1ce1b9ea0..0x1ce1b9eac
+        }
+        host.traitOverrides = overrides   // 0x1ce1b9eb0..0x1ce1b9eb8
+    }
+}
+
 func port1cdf3f7f4(selfView: UIView, windowProperties: MCUI.NPVM.WindowProperties) -> MCUI.NPVM.DeviceMetrics {
     let bounds = selfView.bounds
     let width = bounds.size.width
