@@ -969,17 +969,13 @@ func unread_1ce0a9794_clearFirstWord(_ result: Any) { fatalError("UNREAD 0x1ce0a
 func unread_1ce0a9794_offset14(_ object: Any) -> Int { fatalError("UNREAD 0x1ce0a9794") }
 func unread_1ce0a9794_initialValue() -> Int32 { fatalError("UNREAD 0x1ce0a9794") }
 func unread_1ce0a9794_witnessInit(_ result: Any, _ offset: Int, _ initial: Int32, _ style: Any.Type) { fatalError("UNREAD 0x1ce0a9794") }
-// 0x1cdf257ac
+// 0x1cdebd834
 @discardableResult
 func fn_1cdebd834(_ owner: Any, _ result: Any, _ objectA: Any) -> Any {  // 0x1cdebd834
-    let type_ = unread_1cdeb0b54(result, objectA)  // 0x1cdeb0b54
-    unread_1cdebd834_witness(owner, type_)  // 0x1cdebd878
+    // 0x1cdeb0b54
+    // 0x1cdebd878
     return owner  // 0x1cdebd87c
 }
-// 0x1cdeb0b54
-func unread_1cdeb0b54(_ cell: Any, _ name: Any) -> Any { fatalError("UNREAD 0x1cdeb0b54") }
-// UNREAD 0x1cdebd878
-func unread_1cdebd834_witness(_ owner: Any, _ type_: Any) { fatalError("UNREAD 0x1cdebd878") }
 // UNREAD 0x1ce0a9634
 func unread_1ce0a93e4_stateValue() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
 
