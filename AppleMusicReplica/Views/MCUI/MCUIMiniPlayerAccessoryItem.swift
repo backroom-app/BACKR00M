@@ -86,7 +86,7 @@ extension MCUI {
         @RootController<A> var controller
 
         var body: some View {
-            unread_1ce13d0d0()
+            MCUI.unread_1ce13d0d0()
         }
     }
 
@@ -95,12 +95,12 @@ extension MCUI {
         @RootController<A> var controller
 
         var body: some View {
-            unread_1ce13d0d0()
+            MCUI.unread_1ce13d0d0()
         }
     }
 
     // UNREAD 0x1ce13d0d0
-    func unread_1ce13d0d0() -> EmptyView { fatalError("UNREAD 0x1ce13d0d0") }
+    static func unread_1ce13d0d0() -> EmptyView { fatalError("UNREAD 0x1ce13d0d0") }
 
     // 0x1cdfecea8
     struct ContextMenuView<A: NowPlayingController>: View {
