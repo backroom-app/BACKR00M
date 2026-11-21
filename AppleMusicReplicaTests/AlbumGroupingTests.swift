@@ -156,6 +156,30 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertNotEqual(MediaLibrary.groupingKey(for: a), MediaLibrary.groupingKey(for: b))
     }
 
+    func testGuestCreditTracksJoinTheirBaseAlbum() {
+        let base = "Playboi Carti, Lil Uzi Vert"
+        var tracks: [MediaItem] = []
+        for n in 1...21 {
+            var t = foldered("\(base)/16_29/\(n).m4a", album: "16*29", artist: base)
+            t.discNumber = n <= 15 ? 1 : 2
+            tracks.append(t)
+        }
+        for guest in ["Chief Keef", "Gunna", "Travis Scott", "Young Thug"] {
+            let credit = "\(base), \(guest)"
+            tracks.append(foldered("\(credit)/16_29/1-01.m4a", album: "16*29", artist: credit))
+        }
+        let albums = MediaLibrary.group(intoAlbums: tracks)
+        XCTAssertEqual(albums.count, 1)
+    }
+
+    func testSameTitleNonPrefixCreditsStaySeparate() {
+        let solo = foldered("Lil Uzi Vert/16_29/a.m4a", album: "16*29", artist: "Lil Uzi Vert")
+        let duo = foldered("Playboi Carti, Lil Uzi Vert/16_29/b.m4a", album: "16*29",
+                           artist: "Playboi Carti, Lil Uzi Vert")
+        let albums = MediaLibrary.group(intoAlbums: [solo, duo])
+        XCTAssertEqual(albums.count, 2)
+    }
+
     private func creditItem(_ credit: String) -> MediaItem {
         MediaItem(id: UUID().uuidString, title: "S", artistName: credit, albumTitle: "Album",
                   albumArtistName: credit, duration: 1, artworkURL: nil,
