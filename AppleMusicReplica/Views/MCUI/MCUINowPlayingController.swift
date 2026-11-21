@@ -92,11 +92,11 @@ extension MCUI {
             unread_1cdece5fc(oldRoute)                                                         // 0x1cdecef70
         }
 
-        private func unread_msgSend_getActiveRouteWithCompletion(_ completion: @escaping (MPAVRoute?) -> Void) {}   // 0x1d00e4f80
-        private func unread_msgSend_systemRoute() -> MPAVRoute? { nil }                       // 0x1d00e5460
-        private func unread_cast_MPAVEndpointRoute(_ route: MPAVRoute) -> Bool { false }      // 0x1cdecee54
-        private func unread_msgSend_endpointConnectionType(_ route: MPAVRoute) -> Int { 0 }   // 0x1d00e4f20
-        private func unread_1cdece5fc(_ oldRoute: MPAVRoute?) {}                              // 0x1cdece5fc
+        private func unread_msgSend_getActiveRouteWithCompletion(_ completion: @escaping (MPAVRoute?) -> Void) { fatalError("UNREAD 0x1d00e4f80") }
+        private func unread_msgSend_systemRoute() -> MPAVRoute? { fatalError("UNREAD 0x1d00e5460") }
+        private func unread_cast_MPAVEndpointRoute(_ route: MPAVRoute) -> Bool { fatalError("UNREAD 0x1cdecee54") }
+        private func unread_msgSend_endpointConnectionType(_ route: MPAVRoute) -> Int { fatalError("UNREAD 0x1d00e4f20") }
+        private func unread_1cdece5fc(_ oldRoute: MPAVRoute?) { fatalError("UNREAD 0x1cdece5fc") }
     }
 #endif
 

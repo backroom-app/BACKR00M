@@ -380,7 +380,7 @@ extension MCUI {
     static func fn_1ce150f24<Content>(_ content: Content, _ loggingContext: String) {
         unread_1ce143284(content, loggingContext) // 0x1ce150f2c
     }
-    static func unread_1ce143284<Content>(_ content: Content, _ loggingContext: String) {}
+    static func unread_1ce143284<Content>(_ content: Content, _ loggingContext: String) { fatalError("UNREAD 0x1ce143284") }
 
     // 0x1ce001be8
     static func fn_1ce001be8(_ keyPath: KeyPath<EnvironmentValues, Set<HorizontalEdge>>, _ isInstalled: Bool) -> Set<HorizontalEdge> {
@@ -400,7 +400,7 @@ extension MCUI {
         return EnvironmentValues()[keyPath: keyPath] // 0x1ce002120..0x1ce002134
     }
     static func unread_1ce003bb8<T>(_ keyPath: KeyPath<EnvironmentValues, T>, _ isInstalled: Bool) -> T {
-        EnvironmentValues()[keyPath: keyPath]
+        fatalError("UNREAD 0x1ce003bb8")
     }
 
     // 0x1cdee07b4

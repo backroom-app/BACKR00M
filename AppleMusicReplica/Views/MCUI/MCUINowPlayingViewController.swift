@@ -584,52 +584,52 @@ func uiEnhancedLandscapeEnabled() -> Bool {
 
 // UNREAD 0x1cded4c58
 func unread_1cded4c58(_ viewModel: Any, _ owner: AnyObject) -> AnyObject {
-    preconditionFailure("UNREAD 0x1cded4c58")
+    fatalError("UNREAD 0x1cded4c58")
 }
 
 // UNREAD 0x1cdf5b094
 func unread_1cdf5b094(_ backgroundArtwork: AnyObject) {
-    preconditionFailure("UNREAD 0x1cdf5b094")
+    fatalError("UNREAD 0x1cdf5b094")
 }
 
 // UNREAD 0x1cded4cb8
 func unread_1cded4cb8(_ viewModel: Any) -> AnyPublisher<UInt8, Never> {
-    preconditionFailure("UNREAD 0x1cded4cb8")
+    fatalError("UNREAD 0x1cded4cb8")
 }
 
 // UNREAD 0x1cded4e18
 func unread_1cded4e18(_ viewModel: Any) {
-    preconditionFailure("UNREAD 0x1cded4e18")
+    fatalError("UNREAD 0x1cded4e18")
 }
 
 // UNREAD 0x1cded5668
 func unread_1cded5668(_ artwork: Any) {
-    preconditionFailure("UNREAD 0x1cded5668")
+    fatalError("UNREAD 0x1cded5668")
 }
 
 // UNREAD 0x1cded5764
 func unread_1cded5764(_ artwork: Any) {
-    preconditionFailure("UNREAD 0x1cded5764")
+    fatalError("UNREAD 0x1cded5764")
 }
 
 // UNREAD 0x1cded5820
 func unread_1cded5820() {
-    preconditionFailure("UNREAD 0x1cded5820")
+    fatalError("UNREAD 0x1cded5820")
 }
 
 // UNREAD 0x1cdee4964
 func unread_1cdee4964(_ owner: AnyObject) -> AnyPublisher<UInt8, Never> {
-    preconditionFailure("UNREAD 0x1cdee4964")
+    fatalError("UNREAD 0x1cdee4964")
 }
 
 // UNREAD 0x1ce1b5aa0
 func unread_1ce1b5aa0(_ value: UInt8, _ owner: AnyObject?, _ hostingController: UIViewController) {
-    preconditionFailure("UNREAD 0x1ce1b5aa0")
+    fatalError("UNREAD 0x1ce1b5aa0")
 }
 
 // UNREAD 0x1e790c390
 func unread_1e790c390() -> Animation? {
-    preconditionFailure("UNREAD 0x1e790c390")
+    fatalError("UNREAD 0x1e790c390")
 }
 
 #if MCUI_NEEDS_NPVM
@@ -867,12 +867,12 @@ extension MCUI {
 
         // UNREAD 0x1ce1b8fc4
         func unread_1ce1b8fc4(_ animated: Bool) {
-            preconditionFailure("UNREAD 0x1ce1b8fc4")
+            fatalError("UNREAD 0x1ce1b8fc4")
         }
 
         // UNREAD 0x1ce1b93e0
         func unread_1ce1b93e0(_ animated: Bool) {
-            preconditionFailure("UNREAD 0x1ce1b93e0")
+            fatalError("UNREAD 0x1ce1b93e0")
         }
 
         // 0x1cdeec340
@@ -925,7 +925,7 @@ extension MCUI {
         }
         // UNREAD 0x1ce1c2b84
         func unread_1ce1c2b84(_ a: UInt8) {
-            preconditionFailure("UNREAD 0x1ce1c2b84")
+            fatalError("UNREAD 0x1ce1c2b84")
         }
         // 0x1ce1b5fa0
         func fn_1ce1b5fa0(_ geometryView: UIView) {
@@ -1726,276 +1726,5 @@ func wave10_collapseDarkGlassStyle_0x1ce1b9bec() {
 }
 #endif
 #if MCUI_UNREAD
-func wave10_controllerInitPart4_0x1cded54bc() {
-    func nowPlayingInitTailRange4() -> UInt64 { // 0x1cded54bc
-    var x0, x1, x2, x3, x8, x9, x10, x16, x17, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28: UInt64 // 0x1cded54bc
-    var q0: SIMD16<UInt8> // 0x1cded54bc
-    x17 = x9 // 0x1cded54bc
-    x17 = (x17 & 0xffff_ffff_ffff) | (UInt64(0x4f8) << 48) // 0x1cded54c0
-    callAuthenticated(x8, discriminator: x17) // 0x1cded54c4
-    x1 = stackAddress(-0x90) // 0x1cded54c8
-    x0 = x19 // 0x1cded54cc
-    x2 = 0x21 // 0x1cded54d0
-    x3 = 0 // 0x1cded54d4
-    swift_beginAccess(x0, x1, x2, x3) // 0x1cded54d8
-    x0 = x19 // 0x1cded54dc
-    x0 = AnyCancellable_store(in: x0, x1) // 0x1cded54e0
-    x0 = stackAddress(-0x90) // 0x1cded54e4
-    swift_endAccess(x0) // 0x1cded54e8
-    swift_release(x20) // 0x1cded54ec
-    x0 = pageBase(0x1e7913000) // 0x1cded54f0
-    x0 = x0 + 0x3f0 // 0x1cded54f4
-    x1 = pageBase(0x1ce210000) // 0x1cded54f8
-    x1 = x1 + 0xbc0 // 0x1cded54fc
-    x0 = metadataAccessor_0x1cdeb0b54(x0, x1) // 0x1cded5500
-    x19 = x0 // 0x1cded5504
-    x1 = 0x30 // 0x1cded5508
-    x2 = 7 // 0x1cded550c
-    x0 = swift_allocObject(x0, x1, x2) // 0x1cded5510
-    x22 = x0 // 0x1cded5514
-    x8 = pageBase(0x1ce1e8000) // 0x1cded5518
-    q0 = load128(x8 + 0xed0) // 0x1cded551c
-    storeQ(stackAddress(-0xd0), q0) // 0x1cded5520
-    storeQ(x0 + 0x10, q0) // 0x1cded5524
-    x0 = 0 // 0x1cded5528
-    x0 = UITraitUserInterfaceStyle_metadata(x0) // 0x1cded552c
-    x8 = pageBase(0x1e015e000) // 0x1cded5530
-    x8 = load64(x8 + 0x198) // 0x1cded5534
-    storePair(x22 + 0x20, x0, x8) // 0x1cded5538
-    x0 = pageBase(0x1ee6b9000) // 0x1cded553c
-    x0 = x0 + 0xfb0 // 0x1cded5540
-    x1 = 0x20 // 0x1cded5544
-    x2 = 7 // 0x1cded5548
-    x0 = swift_allocObject(x0, x1, x2) // 0x1cded554c
-    x24 = x0 // 0x1cded5550
-    x8 = stackAddress(-0x60) // 0x1cded5554
-    x25 = load64(x8 - 0x100) // 0x1cded5558
-    x8 = stackAddress(-0x40) // 0x1cded555c
-    x23 = load64(x8 - 0x100) // 0x1cded5560
-    storePair(x0 + 0x10, x25, x23) // 0x1cded5564
-    x0 = objcRetainX26(x0) // 0x1cded5568
-    x20 = x0 // 0x1cded556c
-    x0 = x25 // 0x1cded5570
-    swift_unknownObjectRetain(x0) // 0x1cded5574
-    x0 = objcRetainX20(x0) // 0x1cded5578
-    x21 = x0 // 0x1cded557c
-    x16 = pageBase(0x1ce1c2000) // 0x1cded5580
-    x16 = x16 + 0xc0c // 0x1cded5584
-    x17 = 0xebca // 0x1cded5588
-    x16 = pointerAuthSign(x16, x17) // 0x1cded558c
-    x1 = x16 // 0x1cded5590
-    x0 = x22 // 0x1cded5594
-    x2 = x24 // 0x1cded5598
-    x3 = x23 // 0x1cded559c
-    x20 = x21 // 0x1cded55a0
-    x0 = UIViewController_registerForTraitChanges(x0, handler: x1, context: x2, extra: x3, selfValue: x20) // 0x1cded55a4
-    x20 = x0 // 0x1cded55a8
-    swift_release(x22) // 0x1cded55ac
-    swift_release(x24) // 0x1cded55b0
-    x0 = x20 // 0x1cded55b4
-    swift_unknownObjectRelease(x0) // 0x1cded55b8
-    x0 = x19 // 0x1cded55bc
-    x1 = 0x30 // 0x1cded55c0
-    x2 = 7 // 0x1cded55c4
-    x0 = swift_allocObject(x0, x1, x2) // 0x1cded55c8
-    x22 = x0 // 0x1cded55cc
-    q0 = loadQ(stackAddress(-0xd0)) // 0x1cded55d0
-    storeQ(x0 + 0x10, q0) // 0x1cded55d4
-    x0 = 0 // 0x1cded55d8
-    x0 = UITraitAccessibilityContrast_metadata(x0) // 0x1cded55dc
-    x8 = pageBase(0x1e015e000) // 0x1cded55e0
-    x8 = load64(x8 + 0x220) // 0x1cded55e4
-    storePair(x22 + 0x20, x0, x8) // 0x1cded55e8
-    x0 = pageBase(0x1ee6b9000) // 0x1cded55ec
-    x0 = x0 + 0xfd8 // 0x1cded55f0
-    x1 = 0x18 // 0x1cded55f4
-    x2 = 7 // 0x1cded55f8
-    x0 = swift_allocObject(x0, x1, x2) // 0x1cded55fc
-    x24 = x0 // 0x1cded5600
-    store64(x0 + 0x10, x23) // 0x1cded5604
-    x16 = pageBase(0x1ce1c2000) // 0x1cded5608
-    x16 = x16 + 0xc24 // 0x1cded560c
-    x17 = 0xebca // 0x1cded5610
-    x16 = pointerAuthSign(x16, x17) // 0x1cded5614
-    x1 = x16 // 0x1cded5618
-    x0 = x22 // 0x1cded561c
-    x2 = x24 // 0x1cded5620
-    x3 = x23 // 0x1cded5624
-    x20 = x21 // 0x1cded5628
-    x0 = UIViewController_registerForTraitChanges(x0, handler: x1, context: x2, extra: x3, selfValue: x20) // 0x1cded562c
-    x20 = x0 // 0x1cded5630
-    swift_release(x22) // 0x1cded5634
-    swift_release(x24) // 0x1cded5638
-    x0 = x20 // 0x1cded563c
-    swift_unknownObjectRelease(x0) // 0x1cded5640
-    x20 = x25 // 0x1cded5644
-    x26 = load64(stackAddress(-0xe8)) // 0x1cded5648
-    x0 = x26 // 0x1cded564c
-    x1 = x27 // 0x1cded5650
-    (x8, x28) = loadPair(stackAddress(-0x100)) // 0x1cded5654
-    x17 = x28 // 0x1cded5658
-    x17 = (x17 & 0xffff_ffff_ffff) | (UInt64(0x3906) << 48) // 0x1cded565c
-    x0 = callAuthenticated(x8, discriminator: x17) // 0x1cded5660
-    x22 = x0 // 0x1cded5664
-    x20 = load64(x0 + 0x48) // 0x1cded5668
-    swift_retain(x20) // 0x1cded566c
-    swift_release(x22) // 0x1cded5670
-    x0 = x21 // 0x1cded5674
-    x0 = msgSend_traitCollection(x0) // 0x1cded5678
-    nopMarker() // 0x1cded567c
-    x0 = objcRetainAutoreleasedReturnValue(x0) // 0x1cded5680
-    x22 = x0 // 0x1cded5684
-    objc_release(x21) // 0x1cded5688
-    x0 = x22 // 0x1cded568c
-    x0 = msgSend_accessibilityContrast(x0) // 0x1cded5690
-    x24 = x0 // 0x1cded5694
-    objc_release(x22) // 0x1cded5698
-    x0 = x24 // 0x1cded569c
-    x24 = x25 // 0x1cded56a0
-    helper_0x1cded617c(x0) // 0x1cded56a4
-    swift_release(x20) // 0x1cded56a8
-    x0 = x19 // 0x1cded56ac
-    x1 = 0x30 // 0x1cded56b0
-    x2 = 7 // 0x1cded56b4
-    x0 = swift_allocObject(x0, x1, x2) // 0x1cded56b8
-    x19 = x0 // 0x1cded56bc
-    q0 = loadQ(stackAddress(-0xd0)) // 0x1cded56c0
-    storeQ(x0 + 0x10, q0) // 0x1cded56c4
-    x0 = 0 // 0x1cded56c8
-    x0 = UITraitPreferredContentSizeCategory_metadata(x0) // 0x1cded56cc
-    x8 = pageBase(0x1e015e000) // 0x1cded56d0
-    x8 = load64(x8 + 0x3e8) // 0x1cded56d4
-    storePair(x19 + 0x20, x0, x8) // 0x1cded56d8
-    x0 = pageBase(0x1ee6ba000) // 0x1cded56dc
-    x0 = x0 + 0x0 // 0x1cded56e0
-    x1 = 0x18 // 0x1cded56e4
-    x2 = 7 // 0x1cded56e8
-    x0 = swift_allocObject(x0, x1, x2) // 0x1cded56ec
-    x22 = x0 // 0x1cded56f0
-    store64(x0 + 0x10, x23) // 0x1cded56f4
-    x16 = pageBase(0x1ce1c2000) // 0x1cded56f8
-    x16 = x16 + 0xc28 // 0x1cded56fc
-    x17 = 0xebca // 0x1cded5700
-    x16 = pointerAuthSign(x16, x17) // 0x1cded5704
-    x1 = x16 // 0x1cded5708
-    x0 = x19 // 0x1cded570c
-    x2 = x22 // 0x1cded5710
-    x3 = x23 // 0x1cded5714
-    x20 = x21 // 0x1cded5718
-    x0 = UIViewController_registerForTraitChanges(x0, handler: x1, context: x2, extra: x3, selfValue: x20) // 0x1cded571c
-    x20 = x0 // 0x1cded5720
-    swift_release(x19) // 0x1cded5724
-    swift_release(x22) // 0x1cded5728
-    x0 = x20 // 0x1cded572c
-    swift_unknownObjectRelease(x0) // 0x1cded5730
-    x20 = x25 // 0x1cded5734
-    x23 = x26 // 0x1cded5738
-    x0 = x26 // 0x1cded573c
-    x1 = x27 // 0x1cded5740
-    x25 = x27 // 0x1cded5744
-    x27 = x28 // 0x1cded5748
-    x9 = load64(stackAddress(-0x100)) // 0x1cded574c
-    x26 = x9 // 0x1cded5750
-    x17 = x28 // 0x1cded5754
-    x17 = (x17 & 0xffff_ffff_ffff) | (UInt64(0x3906) << 48) // 0x1cded5758
-    x0 = callAuthenticated(x9, discriminator: x17) // 0x1cded575c
-    x19 = x0 // 0x1cded5760
-    x20 = load64(x0 + 0x48) // 0x1cded5764
-    swift_retain(x20) // 0x1cded5768
-    swift_release(x19) // 0x1cded576c
-    x0 = x21 // 0x1cded5770
-    x0 = msgSend_traitCollection(x0) // 0x1cded5774
-    nopMarker() // 0x1cded5778
-    x0 = objcRetainAutoreleasedReturnValue(x0) // 0x1cded577c
-    x19 = x0 // 0x1cded5780
-    objc_release(x21) // 0x1cded5784
-    x0 = x19 // 0x1cded5788
-    x0 = msgSend_preferredContentSizeCategory(x0) // 0x1cded578c
-    nopMarker() // 0x1cded5790
-    x0 = objcRetainAutoreleasedReturnValue(x0) // 0x1cded5794
-    x22 = x0 // 0x1cded5798
-    objc_release(x19) // 0x1cded579c
-    x0 = x22 // 0x1cded57a0
-    x0 = UIContentSizeCategory_isAccessibilityCategory_getter(x0) // 0x1cded57a4
-    x19 = x0 // 0x1cded57a8
-    objc_release(x22) // 0x1cded57ac
-    x22 = x23 // 0x1cded57b0
-    w0 = x19 & 1 // 0x1cded57b4
-    helper_0x1cdeec1e4(x0) // 0x1cded57b8
-    swift_release(x20) // 0x1cded57bc
-    x1 = x25 // 0x1cded57c0
-    x9 = x25 // 0x1cded57c4
-    x9 = x9 + 0x38 // 0x1cded57c8
-    x10 = load64(x9) // 0x1cded57c8
-    x8 = stackAddress(-0x90) // 0x1cded57cc
-    x20 = x24 // 0x1cded57d0
-    x0 = x23 // 0x1cded57d4
-    x17 = x9 // 0x1cded57d8
-    x17 = (x17 & 0xffff_ffff_ffff) | (UInt64(0x4b7) << 48) // 0x1cded57dc
-    callAuthenticated(x10, discriminator: x17) // 0x1cded57e0
-    x23 = load64(stackAddress(-0x90)) // 0x1cded57e4
-    x19 = load64(stackAddress(-0x88)) // 0x1cded57e4
-    x8 = load64(stackAddress(-0x78)) // 0x1cded57e8
-    swift_release(x8) // 0x1cded57ec
-    if x19 != 0 { // 0x1cded57f0
-    x27 = (x27 & 0xffff_ffff_ffff) | (UInt64(0x3906) << 48) // 0x1cded57f4
-    x20 = x24 // 0x1cded57f8
-    x0 = x22 // 0x1cded57fc
-    x1 = x25 // 0x1cded5800
-    x22 = callAuthenticated(x26, discriminator: x27, x0, x1) // 0x1cded5804
-    x22 = x0 // 0x1cded5808
-    x20 = load64(x0 + 0x78) // 0x1cded580c
-    swift_retain(x20) // 0x1cded5810
-    swift_release(x22) // 0x1cded5814
-    storePair(stackAddress(-0x90), x23, x19) // 0x1cded5818
-    x0 = stackAddress(-0x90) // 0x1cded581c
-    helper_0x1cdff9710(x0) // 0x1cded5820
-    x0 = x19 // 0x1cded5824
-    swift_bridgeObjectRelease(x0) // 0x1cded5828
-    swift_release(x20) // 0x1cded582c
-    } // 0x1cded582c
-    x0 = pageBase(0x1e7913000) // 0x1cded5830
-    x0 = x0 + 0x3e0 // 0x1cded5834
-    x1 = pageBase(0x1ce1ed000) // 0x1cded5838
-    x1 = x1 + 0x360 // 0x1cded583c
-    x0 = metadataAccessor_0x1cdeb0b54(x0, x1) // 0x1cded5840
-    x1 = stackAddress(-0xc0) // 0x1cded5844
-    x0 = swift_initStackObject(x0, x1) // 0x1cded5848
-    x19 = x0 // 0x1cded584c
-    x8 = pageBase(0x1ce1ed000) // 0x1cded5850
-    q0 = load128(x8 + 0x250) // 0x1cded5854
-    storeQ(x0 + 0x10, q0) // 0x1cded5858
-    x0 = pageBase(0x1ce217000) // 0x1cded585c
-    x0 = x0 + 0xdd8 // 0x1cded5860
-    x0 = swift_getKeyPath(x0) // 0x1cded5864
-    x20 = x19 // 0x1cded5868
-    x20 = x20 + 0x20 // 0x1cded586c
-    store64(x20, x0) // 0x1cded586c
-    x0 = pageBase(0x1ce217000) // 0x1cded5870
-    x0 = x0 + 0xe00 // 0x1cded5874
-    x0 = swift_getKeyPath(x0) // 0x1cded5878
-    store64(x19 + 0x28, x0) // 0x1cded587c
-    x0 = x19 // 0x1cded5880
-    helper_0x1cdeea448(x0) // 0x1cded5884
-    x0 = x24 // 0x1cded5888
-    swift_unknownObjectRelease(x0) // 0x1cded588c
-    x0 = x19 // 0x1cded5890
-    swift_setDeallocating(x0) // 0x1cded5894
-    x1 = load64(x19 + 0x10) // 0x1cded5898
-    x8 = pageBase(0x1e0169000) // 0x1cded589c
-    x8 = load64(x8 + 0x420) // 0x1cded58a0
-    x2 = x8 + 8 // 0x1cded58a4
-    x0 = x20 // 0x1cded58a8
-    swift_arrayDestroy(x0, x1, x2) // 0x1cded58ac
-    x0 = x21 // 0x1cded58b0
-    x29 = restoreFramePointerAndStackPointer() // 0x1cded58b4
-    (x29, x30) = loadPair(stackAddress(0x50)) // 0x1cded58b8
-    (x20, x19) = loadPair(stackAddress(0x40)) // 0x1cded58bc
-    (x22, x21) = loadPair(stackAddress(0x30)) // 0x1cded58c0
-    (x24, x23) = loadPair(stackAddress(0x20)) // 0x1cded58c4
-    (x26, x25) = loadPair(stackAddress(0x10)) // 0x1cded58c8
-    (x28, x27) = loadPair(stackAddress(0x0)) // 0x1cded58cc
-    return authenticatedReturn(x0) // 0x1cded58d0
-    } // 0x1cded58d0
-}
+// UNREAD 0x1cded54bc
 #endif
