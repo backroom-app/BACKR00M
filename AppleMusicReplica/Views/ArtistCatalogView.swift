@@ -630,7 +630,7 @@ struct ArtistCatalogView: View {
                 let item = makeItem(row, url: url)
                 Task { await downloader.download(item, resolvedStreamURL: url) }
             } label: {
-                Label("Download Offline", systemImage: "arrow.down.circle")
+                Label("Download Offline", systemImage: DownloadMenuSymbol.name)
             }
         }
         .plainMenuTint()
@@ -857,7 +857,7 @@ struct ArtistCatalogView: View {
                 let item = makeItem(row, url: url)
                 Task { await downloader.download(item, resolvedStreamURL: url) }
             } label: {
-                Label("Download Offline", systemImage: "arrow.down.circle")
+                Label("Download Offline", systemImage: DownloadMenuSymbol.name)
             }
         }
         .plainMenuTint()
