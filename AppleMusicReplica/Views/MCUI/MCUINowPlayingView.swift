@@ -88,7 +88,7 @@ func unread_1cdeb7478_flag(_ observed: Any) -> Bool { fatalError("UNREAD 0x1cdeb
 
 // 0x1ce176d4c
 // 0x1ce177fc0
-// UNREAD 0x1d01486a0
+// 0x1d01486a0
 
 // UNREAD 0x1ce176f2c, 0x1ce176cbc
 extension MCUI {
@@ -252,5 +252,6 @@ extension MCUI {
 func fn_1cdeb95c4() -> (Environment<MCUI.NPVM.WindowProperties>, Environment<MCUI.NPVM.Presentation>) {
     return (Environment(MCUI.NPVM.WindowProperties.self), Environment(MCUI.NPVM.Presentation.self))
 }
-// UNREAD 0x1e7911000, 0x1e7910000
+// 0x1e7911000
+// UNREAD 0x1e7910000
 #endif
