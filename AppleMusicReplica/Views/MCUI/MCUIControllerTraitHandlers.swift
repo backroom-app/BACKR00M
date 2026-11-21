@@ -30,12 +30,13 @@ extension MCUI.NPVM.Artwork {
     // 0x1cded617c
     func fn_1cded617c(_ newContrast: UIAccessibilityContrast) {
         guard contrast != newContrast else { return }                    // 0x1cded61a0
-        unread_1cded61ac(newContrast)                                    // UNREAD 0x1cded61ac
-        contrast = newContrast                                           // 0x1cded6294
+        fn_1cded61ac(newContrast)
     }
 
-    func unread_1cded61ac(_ newContrast: UIAccessibilityContrast) {
-        fatalError("UNREAD 0x1cded61ac")
+    // 0x1cded61ac
+    func fn_1cded61ac(_ newContrast: UIAccessibilityContrast) {
+        unread_1cded6c74(newContrast, isAccessibilityTextSize)           // UNREAD 0x1cded6c74
+        contrast = newContrast                                           // 0x1cded6294
     }
 
     // 0x1cdeec1e4
