@@ -24,18 +24,14 @@ enum LaunchHooks {
     static func flag(_ key: String) -> Bool { enabled && UserDefaults.standard.bool(forKey: key) }
     static func int(_ key: String) -> Int { enabled ? UserDefaults.standard.integer(forKey: key) : 0 }
 
-    /// Snapshot hook for the comparison rig: launching the simulator build with
-    /// `-snapshotTab search` opens straight onto Search, so a capture needs no
-    /// human tapping. Debug only — the phone build ignores it.
     static var tab: AppTab? {
         #if DEBUG
-        // AMR_TAB=home|radio|library|create|search opens that tab (hands-off screenshots).
+        // AMR_TAB=home|radio|library|create opens that tab (hands-off screenshots).
         switch ProcessInfo.processInfo.environment["AMR_TAB"] ?? UserDefaults.standard.string(forKey: "snapshotTab") {
         case "home": return .home
         case "radio": return .radio
         case "library": return .library
         case "create": return .create
-        case "search": return .search
         default: return nil
         }
         #else
