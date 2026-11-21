@@ -51,6 +51,10 @@ extension MCUI {
         let center = unread_1cdff3998(controlC, controlD)
         return unread_1cdff321c_tail(leading, center)
     }
+    static func fn_1cdeb3038<Value>(_ value: Value, _ isInstalled: Bool, _ typeName: String) -> Value {
+        print("TEMP STUB fn_1cdeb3038 added by the main chat so the app builds; the real port is not done")
+        return value
+    }
     // 0x1cdeb2e54
     static func fn_1cdeb2e54<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
         fn_1cdeb3038(value, isInstalled, "Optional<Layout>")
