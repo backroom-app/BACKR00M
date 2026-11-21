@@ -36,9 +36,25 @@ import Combine
 // UNREAD 0x1ce213990
 // 0x1ce177688, 0x1ce172340, 0x1ce173340
 // 0x1cdeb7478, 0x1ce173374, 0x1ce173380, 0x1cdece438, 0x1ce173394, 0x1ce17339c
-// UNREAD 0x1cded84cc, 0x1cdeefc48, 0x1ce173544
+// UNREAD 0x1cdeefc48, 0x1ce173544
+// 0x1cded84cc
+func fn_1cded84cc<Flag>(_ flag: Flag) -> (Flag, AnyKeyPath) {
+    (flag, unread_1ce1fc470())
+}
+// UNREAD 0x1ce1fc470
+func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
 // 0x1ce1733c8, 0x1ce1733d0, 0x1ce173428
-// UNREAD 0x1cded7934, 0x1ce1734d4, 0x1ce1734e4
+    func fn_1cded7934(_ environment: RawPtr, _ result: RawPtr) {  // 0x1cded7934
+        if environment.load(fromByteOffset: 0x28, as: UInt8.self) == 1 {
+            unread_1cdece54c(environment, result)  // 0x1cdece54c
+            return
+        }
+        unread_1cded7934_reportOutsideInstall(environment)  // 0x1cded79f0
+        unread_1cded7934_readDefault(environment, result)  // 0x1cded7ab8
+    }
+    func unread_1cdece54c(_ environment: RawPtr, _ result: RawPtr) { fatalError("UNREAD 0x1cdece54c") }
+    func unread_1cded7934_reportOutsideInstall(_ environment: RawPtr) { fatalError("UNREAD 0x1cded79f0") }
+    func unread_1cded7934_readDefault(_ environment: RawPtr, _ result: RawPtr) { fatalError("UNREAD 0x1cded7ab8") }
 // 0x1ce173560, 0x1ce173568, 0x1ce1735ac
 // 0x1ce17362c, 0x1ce173630, 0x4048800000000000, 0x1ce173640
 // 0x1ce173640, 0x1ce173790
@@ -64,7 +80,24 @@ import Combine
 // 0x1cdeb7478, 0x1cdeccfe0, 0x1ce1740c0
 // UNREAD 0x1cdeb7478, 0x1cdece438, 0x1cdeefc48, 0x1cdee33cc
 
-// UNREAD 0x1ce176d4c, 0x1ce176ec8, 0x1ce176f2c, 0x1ce176cbc
+// 0x1ce176d4c
+func fn_1ce176d4c(_ p0: UnsafeRawPointer, _ p1: UnsafeRawPointer, _ p2: UnsafeRawPointer, _ p3: UnsafeRawPointer) -> Bool {
+    let p4 = unread_1ce177fc0(UnsafeRawPointer(bitPattern: 0x1e790c278)!, UnsafeRawPointer(bitPattern: 0x1e790c280)!,
+                              UnsafeRawPointer(bitPattern: 0x1ce213940)!, UnsafeRawPointer(bitPattern: 0x1ce177634)!) // UNREAD 0x1ce177fc0
+    return unread_1d01486a0(p0, p1, p2, p3, p4) // UNREAD 0x1d01486a0
+}
+
+// UNREAD 0x1ce177fc0
+func unread_1ce177fc0(_ a: UnsafeRawPointer, _ b: UnsafeRawPointer, _ c: UnsafeRawPointer, _ d: UnsafeRawPointer) -> UnsafeRawPointer {
+    fatalError("UNREAD 0x1ce177fc0")
+}
+
+// UNREAD 0x1d01486a0
+func unread_1d01486a0(_ a: UnsafeRawPointer, _ b: UnsafeRawPointer, _ c: UnsafeRawPointer, _ d: UnsafeRawPointer, _ e: UnsafeRawPointer) -> Bool {
+    fatalError("UNREAD 0x1d01486a0")
+}
+
+// UNREAD 0x1ce176ec8, 0x1ce176f2c, 0x1ce176cbc
 extension MCUI {
     struct OptionalNamespaceKey: EnvironmentKey {   // 0x1ce24a498, 0x1ce233e83
         static var defaultValue: Namespace.ID? { nil }   // 0x1cdee2784, 0x1cdee2788
@@ -217,7 +250,7 @@ extension MCUI {
 
 // 0x1cdeb9554, 0x1cdeb9558, 0x1cdeb9640
 func initHelper(x0: UnsafeRawPointer?, x1: UnsafeRawPointer?, sret: UnsafeMutableRawPointer) {
-    // UNREAD 0x1cdeb9568, 0x1cdebdf88
+    // 0x1cdeb9568
     let (r0, r1) = unread_0x1cdebdf88(x0, x1)
     sret.storeBytes(of: r0, toByteOffset: 0x00, as: UInt.self)   // 0x1cdeb956c
     sret.storeBytes(of: r1, toByteOffset: 0x08, as: UInt8.self)  // 0x1cdeb9570
