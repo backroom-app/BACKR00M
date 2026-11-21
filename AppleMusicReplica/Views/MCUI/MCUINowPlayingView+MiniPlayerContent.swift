@@ -134,6 +134,14 @@ extension MCUI {
         @Environment(NPVM.WindowProperties.self) var windowProperties                   // 0x1ce23e0cc
         @Environment(Presentation.self) var presentation                           // 0x1ce23854c
 
+        // 0x1cdeb9554
+        init() {
+            _controller = RootController<A>()
+            _layout = Environment(\.layout)
+            _windowProperties = Environment(NPVM.WindowProperties.self)
+            _presentation = Environment(Presentation.self)
+        }
+
         // 0x1cdebdff0, 0x1cdedd84c
         var body: some View {
             let specs = (layout == nil || layout == .compact || layout == .compactLandscape)   // 0x1cdebec40, 0x1cdebeca4

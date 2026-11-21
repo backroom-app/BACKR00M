@@ -597,11 +597,6 @@ func unread_1cded4cb8(_ viewModel: Any) -> AnyPublisher<UInt8, Never> {
     fatalError("UNREAD 0x1cded4cb8")
 }
 
-// UNREAD 0x1cded4e18
-func unread_1cded4e18(_ viewModel: Any) {
-    fatalError("UNREAD 0x1cded4e18")
-}
-
 // UNREAD 0x1cded5668
 func unread_1cded5668(_ artwork: Any) {
     fatalError("UNREAD 0x1cded5668")
@@ -719,11 +714,9 @@ extension MCUI {
                 .sink { [weak self] value in self?.fn_1ce1b4f9c(value) }
                 .store(in: &subscriptions)
             // 0x1cded4e18
-            unread_1cded4e18(viewModel)
-            // 0x1cded4f8c
-            statePublisher
+            viewModel.hostedContent.displayedContentSubject
                 .receive(on: DispatchQueue.main)
-                .sink { [weak self] a in self?.fn_1ce1c2b84(a, viewModel: viewModel, controllerType: Controller.self) }   // 0x1ce1c2b84
+                .sink { [weak self] value in self?.fn_1ce1b50dc(value.0, value.1) }   // 0x1ce1c2b84
                 .store(in: &subscriptions)
             // 0x1cded5124
             NotificationCenter.default
@@ -922,14 +915,6 @@ extension MCUI {
             var a = a
             var b = b
             delegate?.unread_1ce1b5180(&a, &b)   // 0x1ce1b5180
-        }
-        // 0x1ce1c2b84
-        func fn_1ce1c2b84(_ a: UInt8, viewModel: NPVM.NowPlayingViewModel, controllerType: Controller.Type) {
-            fn_1ce1b50dc(a, (unread_1ce1c2b84_weakSelf(), viewModel, controllerType))
-        }
-        // UNREAD 0x1ce1c2b84
-        func unread_1ce1c2b84_weakSelf() -> Any {
-            fatalError("UNREAD 0x1ce1c2b84")
         }
         // 0x1ce1b5fa0
         func fn_1ce1b5fa0(_ geometryView: UIView) {
