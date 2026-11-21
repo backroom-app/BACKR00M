@@ -516,15 +516,16 @@ extension MCUI {
         if count == 0 { // 0x1cdec023c
             return fn_1cdec03a0()
         }
+        let typeWords = UnsafePointer<UInt>(bitPattern: UInt(bitPattern: types) & 0xfffffffffffffffe)! // 0x1cdec0270
         for index in 0..<count { // 0x1cdec02bc
-            let type = types[index] & 0xfffffffffffffffe // 0x1cdec0270
+            let type = UnsafeRawPointer(bitPattern: typeWords[index])! // 0x1cdec02bc
             let source = sources[index] // 0x1cdec02c0
-            if count == 1 { // 0x1cdec02c4
-                // UNREAD 0x1cdec0284
-            } else {
-                // UNREAD 0x1cdec0368
+            var offset = 0 // 0x1cdec0280
+            if count != 1 { // 0x1cdec02c4
+                let tuple = swift_getTupleTypeMetadata(0, count, UnsafeRawPointer(typeWords).assumingMemoryBound(to: UnsafeRawPointer.self), nil, nil) // 0x1cdec0368
+                offset = Int(tuple.0.load(fromByteOffset: 0x18 + index * 16 + 8, as: Int32.self)) // 0x1cdec0378
             }
-            _ = (type, source, destination)
+            initializeWithTake(destination + offset, source, type) // 0x1cdec0284
         }
     }
 }

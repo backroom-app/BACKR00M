@@ -1181,6 +1181,7 @@ func fn_1cdffd504(_ context: HostedContentApplyContext, _ value: WindowPropertie
 // 0x1cdffe55c, 0x1cdffe560
 final class HostedContentSelectedMutationContext { var hostedContent: HostedContent; var newValue: ID?; init(hostedContent: HostedContent, newValue: ID?) { self.hostedContent = hostedContent; self.newValue = newValue } }
 func fn_1cdffdf24(_ context: HostedContentSelectedMutationContext) { context.hostedContent.selectedContent = context.newValue } // 0x1cdffdf24
+func fn_1cdffe54c(_ context: HostedContentSelectedMutationContext) { fn_1cdffdf24(context) } // 0x1cdffe54c
 
 // 0x1cdffe534
 // 0x1cdffe534

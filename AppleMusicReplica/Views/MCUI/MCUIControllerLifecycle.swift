@@ -73,7 +73,7 @@ extension MCUI.NowPlayingViewController {
         displayedTreatmentSubject
             .sink { treatment in
                 // 0x1ce1c2ea4
-                unread_1ce1c0998(treatment, style)
+                fn_1ce1c0998(treatment, style)
             }
             .store(in: &subscriptions)
         // 0x1ce1b4ab8 - 0x1ce1b4b28
@@ -112,9 +112,21 @@ private func unread_1ce1c0ae0(_ controller: MCUI.NowPlayingViewController) -> Bo
     fatalError("UNREAD 0x1ce1c0ae0")
 }
 
-// UNREAD 0x1ce1c0998
-private func unread_1ce1c0998(_ treatment: any NowPlayingArtworkTreatment, _ style: SheetUIStyle) {
-    fatalError("UNREAD 0x1ce1c0998")
+// 0x1ce1c0998
+private func fn_1ce1c0998(_ treatment: any NowPlayingArtworkTreatment, _ style: SheetUIStyle) {
+    // 0x1ce1c09b0 - 0x1ce1c09d0
+    let isMPCVideoOutput = treatment is MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment   // 0x1cdfcca24
+    // 0x1ce1c09d4 - 0x1ce1c09d8
+    fn_1ce1c09ec(isMPCVideoOutput, style)
+}
+
+// 0x1ce1c09ec
+private func fn_1ce1c09ec(_ isShowingVideo: Bool, _ style: SheetUIStyle) {
+    // 0x1ce1c0a34 - 0x1ce1c0a64
+    if style.isShowingVideo != isShowingVideo {
+        // 0x1ce1c0a70 - 0x1ce1c0ac4
+        style.isShowingVideo = isShowingVideo
+    }
 }
 
 // 0x1ce074d08
