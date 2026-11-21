@@ -154,3 +154,20 @@ struct DoneCheckBadge: View {
             }
     }
 }
+
+struct HeaderTrailingIcon: View {
+    let systemName: String
+    var tint: Color = .white
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(tint)
+                .frame(width: 22, height: 21, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
