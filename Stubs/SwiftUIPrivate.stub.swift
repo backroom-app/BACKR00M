@@ -27,6 +27,14 @@ public struct LazyState2<Value>: DynamicProperty {
 }
 
 @available(iOS 13.0, macOS 10.15, *)
+extension Transaction {
+  public var animationFrameInterval: Double? {
+    get { fatalError() }
+    set { fatalError() }
+  }
+}
+
+@available(iOS 13.0, macOS 10.15, *)
 extension ModifiedContent where Modifier == AccessibilityAttachmentModifier {
   @_silgen_name("$s7SwiftUI15ModifiedContentVA2A31AccessibilityAttachmentModifierVRs_rlE27accessibilityAutomationTypeyACyxAEGs6UInt64VF")
   public func accessibilityAutomationType(_ type: UInt64) -> ModifiedContent<Content, AccessibilityAttachmentModifier> { fatalError() }

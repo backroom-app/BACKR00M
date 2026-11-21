@@ -7,6 +7,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+extern CGFloat UIAnimationDragCoefficient(void);
+
 /// UIKit's sheet transition animator. Animates the presented view's frame from `sourceFrame`
 /// to its full frame on the sheet spring; MediaCoreUI subclasses it for Now Playing.
 @interface _UISheetAnimationController : NSObject <UIViewControllerAnimatedTransitioning>
