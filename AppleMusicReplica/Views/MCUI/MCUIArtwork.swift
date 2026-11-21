@@ -348,15 +348,17 @@ func unread_1ce0ba210_table2(_ index: UInt8) -> Double { fatalError("UNREAD 0x1c
 // 0x1ce09cab8
 func fn_1ce09cab8<Input>(_ input: Input) -> some View {
     let fields = unread_1ce09cab8_fields(input)     // UNREAD 0x1ce09cab8
-    let layerType = unread_1ce09ce48()             // UNREAD 0x1ce09ce48
+    let layerType = fn_1ce09ce48()
     return _CALayerView(type: layerType) { layer in
         fn_1ce09d75c(layer, fields)  // 0x1ce09d75c
     }
 }
 // UNREAD 0x1ce09cab8
 func unread_1ce09cab8_fields<Input>(_ input: Input) -> (Any, UInt8, Any, UInt8, UInt8) { fatalError("UNREAD 0x1ce09cab8") }
-// UNREAD 0x1ce09ce48
-func unread_1ce09ce48() -> CALayer.Type { fatalError("UNREAD 0x1ce09ce48") }
+// 0x1ce09ce48
+func fn_1ce09ce48() -> CALayer.Type {
+    NSClassFromString("_TtCV11MediaCoreUI33NowPlayingArtworkBackgroundEffect11EffectLayer") as! CALayer.Type
+}
 // 0x1ce09d75c
 func fn_1ce09d75c(_ layer: CALayer, _ fields: (Any, UInt8, Any, UInt8, UInt8)) {
     unread_1ce09b73c(layer, fields.0, fields.1, fields.2, (fields.3, fields.4))
@@ -664,8 +666,16 @@ extension MCUI {
 func unread_1ce0143dc_log() { fatalError("UNREAD 0x1ce0143f0") }
 // UNREAD 0x1ce014430
 func unread_1ce0143dc_witness() { fatalError("UNREAD 0x1ce014430") }
-// UNREAD 0x1cdfff504
-func unread_1cdfff504() -> Any { fatalError("UNREAD 0x1cdfff504") }
+// 0x1cdfff504
+func fn_1cdfff504<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
+    unread_1cdeb3038(value, isInstalled, "HostedContent")
+}
+// UNREAD 0x1cdeb3038
+func unread_1cdeb3038<Value>(_ value: Value, _ isInstalled: Bool, _ typeName: String) -> Value { fatalError("UNREAD 0x1cdeb3038") }
+// UNREAD 0x1ce014454
+func unread_1ce014454_value() -> Any { fatalError("UNREAD 0x1ce014454") }
+// UNREAD 0x1ce014454
+func unread_1ce014454_isInstalled() -> Bool { fatalError("UNREAD 0x1ce014454") }
 extension MCUI {
     struct PrimaryArtworkView<A: NowPlayingController>: View {
         let artworkTreatment: any NPVM.NowPlayingArtworkTreatment   // 0x1cdece5d8
@@ -688,7 +698,7 @@ extension MCUI {
                                 if hostedContent.displayedContent != nil {   // 0x1ce1fd758, 0x1ce014344
                                     unread_1ce0143dc_log()                  // 0x1ce0143dc
                                     unread_1ce0143dc_witness()              // 0x1ce014430
-                                    _ = unread_1cdfff504()                  // 0x1ce014454
+                                    _ = fn_1cdfff504(unread_1ce014454_value(), unread_1ce014454_isInstalled())   // 0x1ce014454
                                     hostedContent.select(content: nil, reason: NPVM.HostedContentSelectionReason.explicit, flag: true)   // 0x1cdff8f38, 0x1ce01446c
                                 }
                             }
