@@ -929,8 +929,6 @@ func fn_1cdeeeb38(
     return w20 & 1
 }
 
-// UNREAD 0x1cdeeeb38
-// UNREAD 0x1cdeeeb38
 // 0x1cdffb04c
 // 0x1cdffb04c
 
@@ -1287,7 +1285,24 @@ final class HostedContent {
 // 0x1ce1fa9e0
 // UNREAD 0x1ce1fa9e0
 // 0x1cdffd96c
-// UNREAD 0x1cdffd96c
+// 0x1cdffd9f4
+func fn_1cdffd96c(priority: TaskPriority?, operation: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+    // 0x1cdffd9ac, 0x1cdffd9b0, 0x1cdffd9b4
+    // 0x1cdffd9f4, 0x1cdffd9f8, 0x1cdffda0c
+    let isCurrent: Bool = unread_1cdffd9f4()
+    // 0x1cdffdaa0, 0x1cdffdb2c
+    let task = Task(priority: priority, operation: operation)
+    // 0x1cdffdb38, 0x1cdffdb4c
+    if isCurrent {
+        unread_1cdffdb4c(task)
+    }
+    // 0x1cdffdb50
+    return task
+}
+
+private func unread_1cdffd9f4() -> Bool { fatalError("UNREAD 0x1cdffd9f4") }
+private func unread_1cdffdb4c(_ task: Task<Void, Never>) { fatalError("UNREAD 0x1cdffdb4c") }
+
 // 0x1cdfb3c20
 // UNREAD 0x1cdfb3c20
 // UNREAD 0x1ce1fa9e0
