@@ -3,6 +3,7 @@ import json
 import os
 import ssl
 import sys
+import threading
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -29,6 +30,28 @@ HOP_BY_HOP = {
 }
 STOP_REASONS = {"stop": "end_turn", "length": "max_tokens", "tool_calls": "tool_use"}
 TLS = ssl.create_default_context()
+
+
+class RateLimiter:
+    def __init__(self, limit, window, now=time.monotonic, sleep=time.sleep):
+        self.limit, self.window, self.now, self.sleep = limit, window, now, sleep
+        self.sent = []
+        self.lock = threading.Lock()
+
+    def acquire(self):
+        if self.limit <= 0:
+            return
+        with self.lock:
+            while True:
+                t = self.now()
+                self.sent = [x for x in self.sent if t - x < self.window]
+                if len(self.sent) < self.limit:
+                    self.sent.append(t)
+                    return
+                self.sleep(self.window - (t - self.sent[0]))
+
+
+LIMITER = RateLimiter(int(os.environ.get("RELAY_RPM", "0")), 60)
 LITHOS_KEY = None
 
 
@@ -425,6 +448,7 @@ class Relay(BaseHTTPRequestHandler):
         if streaming:
             payload["stream"] = True
             payload["stream_options"] = {"include_usage": True}
+        LIMITER.acquire()
         conn = http.client.HTTPSConnection(LITHOS_HOST, 443, context=TLS, timeout=600)
         try:
             conn.request("POST", LITHOS_PATH, body=json.dumps(payload).encode("utf-8"), headers={
