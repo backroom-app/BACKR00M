@@ -1,5 +1,5 @@
 // 0x1ce0b84b0, 0x1ce0b850c, 0x1ce0b8c5c
-// UNREAD 0x1ce0b8444, 0x1ce0b9300
+// UNREAD 0x1ce0b9300
 import UIKit
 
 extension MCUI {
@@ -98,7 +98,7 @@ extension MCUI {
         //        hideFullWindowPlayer(animated: false)                              // 0x1ce0b8d80
         // 0x1ce0b8e10
         func fn_1cdeee378(_ animated: Bool) {  // 0x1cdeee378
-            // UNREAD 0x1cdee0d48
+            // 0x1cdee0d48
             unread_1cdec53c4(animated, "NowPlayingInstallation: hideMiniPlayer. animated: %{bool}d")  // 0x1cdec53c4
         }
         func unread_1cdec53c4(_ animated: Bool, _ format: StaticString) { fatalError("UNREAD 0x1cdec53c4") }
