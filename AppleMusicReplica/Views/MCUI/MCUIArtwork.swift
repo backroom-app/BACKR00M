@@ -574,7 +574,7 @@ extension MCUI {
                                                               dampingFraction: parameters._dampingRatio,
                                                               blendDuration: 0))         // 0x1ce0aac98..0x1ce0aacc8
             transaction.animationFrameInterval = Self.cornerAnimationFrameInterval        // 0x1ce0aadbc
-            transaction.animationReasons = 0x00290002   // 0x1ce0aadc4
+            unread_1ce0aadc4(&transaction)   // UNREAD 0x1ce0aadc4
             transaction.addAnimationCompletion(criteria: .logicallyComplete) {   // 0x1ce0aae14, 0x1ce0ab000
                 if placement == .background, Self.isMidTransition(lifecycle.transitionPhase) {
                     cornerStyle = ArtworkCornerStyle(radius: 0, style: .circular)
@@ -993,3 +993,5 @@ func fn_1cdee9838(_ first: Any, _ supply: (Int) -> Any) -> Any {
 // UNREAD 0x1cdee9838
 func unread_1cdee9838_slot(_ object: Any, _ first: Any) { fatalError("UNREAD 0x1cdee9838") }
 #endif
+
+func unread_1ce0aadc4(_ transaction: inout Transaction) { fatalError("UNREAD 0x1ce0aadc4") }
