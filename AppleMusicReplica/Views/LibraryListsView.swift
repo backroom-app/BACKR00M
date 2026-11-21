@@ -269,12 +269,12 @@ struct LibraryAlbumsView: View {
     private var gridColumnCount: Int { [2, 3, 4].contains(mod.libraryGridColumns) ? mod.libraryGridColumns : 2 }
     private var gridColumns: [GridItem] {
         Array(
-            repeating: GridItem(.flexible(), spacing: 12, alignment: .leading),
+            repeating: GridItem(.flexible(), spacing: LibraryAlbumCell.gridGap, alignment: .leading),
             count: effectiveColumnCount
         )
     }
     private var cellWidth: CGFloat {
-        let spacing = 12.0 * CGFloat(effectiveColumnCount - 1)
+        let spacing = LibraryAlbumCell.gridGap * CGFloat(effectiveColumnCount - 1)
         let available = gridWidth > 1 ? gridWidth : (UIScreen.main.bounds.width - 40.0)
         return (available - spacing) / CGFloat(effectiveColumnCount)
     }
@@ -289,7 +289,7 @@ struct LibraryAlbumsView: View {
                     $0.title.localizedStandardCompare($1.title) == .orderedAscending
                 }?.id
                 ScrollView {
-                    LazyVGrid(columns: gridColumns, spacing: 0) {
+                    LazyVGrid(columns: gridColumns, spacing: LibraryAlbumCell.gridGap) {
                         ForEach(library.albums.sorted {
                             $0.title.localizedStandardCompare($1.title) == .orderedAscending
                         }) { album in
@@ -297,7 +297,7 @@ struct LibraryAlbumsView: View {
                                 LocalAlbumView(album: album)
                                     .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
                         } label: {
-                            LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70, rowGap: 12)
+                            LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70)
                                 .matchedTransitionSource(id: album.id, in: zoomNS)
                                 .tileFrame(album.id, in: tileFrames)
                         }
@@ -348,8 +348,8 @@ struct LibraryAlbumCell: View {
     /// Tile width (the grid column's exact width) + whether names show.
     var width: CGFloat = 169
     var showLabels: Bool = true
-    /// Space under a full-size tile (the grids differ in their row spacing).
-    var rowGap: CGFloat = 18
+    /// The one gap between album tiles, across and down, in every album grid.
+    static let gridGap: CGFloat = 12
     /// Re-renders the cell as download jobs progress and finish.
     @ObservedObject private var downloader = OfflineDownloadManager.shared
 
@@ -392,7 +392,6 @@ struct LibraryAlbumCell: View {
             }
         }
         .frame(width: width, alignment: .leading)
-        .padding(.bottom, tight ? 10 : rowGap)
     }
 }
 
