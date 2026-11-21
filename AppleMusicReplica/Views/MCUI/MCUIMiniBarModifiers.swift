@@ -203,13 +203,11 @@ func fn_1ce1baf24<A: MCUI.NowPlayingController>(_ viewController: MCUI.NowPlayin
 // 0x1ce24aad4
 // 0x1ce185e6c, 0x1ce185d04
 // 0x1ce185240, 0x1ce1852a0, 0x1ce185290
-#if MCUI_UNREAD
 extension MCUI.TapExcludedGeometries: CustomDebugStringConvertible {
     var debugDescription: String {                                            // 0x1ce185d04..0x1ce185e68
         "(leadingAccessories: \(leadingAccessories.map { String(describing: $0) } ?? "nil"), trailingAccessories: \(trailingAccessories.map { String(describing: $0) } ?? "nil"))"
     }
 }
-#endif
 // 0x1ce185240
 
 extension MCUI {
