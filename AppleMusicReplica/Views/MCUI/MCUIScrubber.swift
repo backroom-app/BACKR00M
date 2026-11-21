@@ -27,7 +27,7 @@ extension MCUI {
             // 0x1ce06d690, 0x1ce202c60, 0x1cdf09588
             // 0x1ce06d708, 0x1ce202c88, 0x1cdf095bc
             // 0x1ce06d744, 0x1ce06d7b0
-            // UNREAD 0x1ce202c88
+            // 0x1ce202c88
             // UNREAD 0x1ce06d7d0
 
 // 0x1ce241f70, 0x1ce06da74
@@ -49,7 +49,67 @@ extension MCUI {
 //   sections = param                                                                     // 0x1ce061698
 //   markers = [] (empty array storage constant, slot 0x1e0169448)                        // 0x1ce0616a8
 //   field at +0x70 (customCenterAccessory) = result of calling a @ViewBuilder closure    // 0x1ce0616c0
+// 0x1ce079b20
+func fn_1ce079b20(_ owner: Any, _ source: Any) -> Any {
+    // 0x1ce079b44
+    // 0x1ce079cc8
+    let firstObject = unread_1ce079b20_firstObject(owner)
+    // 0x1ce079cdc
+    unread_1ce079b20_storeInitialFields(owner, firstObject)
+    // 0x1ce079d4c
+    let subject = unread_1ce079b20_passthroughSubject()
+    // 0x1ce079d64
+    unread_1ce079b20_storeSubject(owner, subject)
+    // 0x1ce079d6c
+    unread_1ce079b20_storeConstants(owner)
+    // 0x1ce079d88
+    let registrar = unread_1ce079b20_registrar(owner)
+    // 0x1ce079d98
+    let observedKeyPath = unread_1ce079b20_observedKeyPath()
+    // 0x1ce079da8
+    unread_1ce079b20_withMutation(registrar, observedKeyPath, owner, source)
+    // 0x1ce079e24
+    let runLoop = unread_1ce079b20_mainRunLoopHalfSecond()
+    // 0x1ce079ea4
+    let observedPublisher = unread_1ce079b20_observedPublisher(observedKeyPath, owner)
+    // 0x1ce079ed4
+    let throttled = unread_1ce079b20_throttle(observedPublisher, runLoop)
+    // 0x1ce079f44
+    let deduplicated = unread_1ce079b20_removeDuplicates(throttled)
+    // 0x1ce079f80
+    let cancellable = unread_1ce079b20_sink(deduplicated, owner)
+    // 0x1ce07a000
+    unread_1ce079b20_storeCancellable(owner, cancellable)
+    return owner
+}
 // UNREAD 0x1ce079b20
+func unread_1ce079b20_firstObject(_ owner: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_storeInitialFields(_ owner: Any, _ firstObject: Any) { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_passthroughSubject() -> Any { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_storeSubject(_ owner: Any, _ subject: Any) { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_storeConstants(_ owner: Any) { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_registrar(_ owner: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_observedKeyPath() -> Any { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_withMutation(_ registrar: Any, _ keyPath: Any, _ owner: Any, _ source: Any) { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_mainRunLoopHalfSecond() -> Any { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_observedPublisher(_ keyPath: Any, _ owner: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_throttle(_ publisher: Any, _ runLoop: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_removeDuplicates(_ publisher: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_sink(_ publisher: Any, _ owner: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_storeCancellable(_ owner: Any, _ cancellable: Any) { fatalError("UNREAD 0x1ce079b20") }
 // 0x1ce05dd60
 // UNREAD 0x1ce05ecd0, 0x1ce05e658, 0x1ce05e688, 0x1ce2012e8, 0x1ce05e5b8, 0x1ce05e624
 // 0x1ce05e6e0, 0x1ce201, 0x1ce05e694
@@ -58,14 +118,16 @@ extension MCUI {
 //   .modifier(ScrubberStateChangeModifier(viewModel:duration:loadingConfiguration:playbackRate:sections:markers:proxy:))  // 0x1ce05ebd0
 //   .onGeometryChange(for: CGFloat.self) { <UNREAD transform> } action: { <closure 0x1ce07ac60 thunk, UNREAD> }  // 0x1ce05eb28
 // 0x1ce05ebd0
-// UNREAD 0x1ce201350, 0x1ce05ec6c
+// 0x1ce201350
+// UNREAD 0x1ce05ec6c
 // 0x1ce060f68
 // 0x1ce061040, 0x1ce06104c
 // UNREAD 0x1ce080d78, 0x1ce06108c, 0x1ce0610c4
 // 0x1ce061044
 // UNREAD 0x1ce05ecd0
 
-// UNREAD 0x1ce24203c, 0x1ce064eb4, 0x1ce2425f8, 0x1ce064da0, 0x1ce06523c, 0x1ce0654a4
+// 0x1ce24203c
+// UNREAD 0x1ce064eb4, 0x1ce2425f8, 0x1ce064da0, 0x1ce06523c, 0x1ce0654a4
 // 0x1ce0660b0, 0x1ce066454, 0x1ce067b3c, 0x1ce066b28
 // 0x1ce068a84, 0x1ce067b40, 0x1ce068a88, 0x1ce068e44, 0x1ce0692b4
 // 0x1ce069ff8, 0x1ce069dfc, 0x1ce06adc4, 0x1ce06ab9c
