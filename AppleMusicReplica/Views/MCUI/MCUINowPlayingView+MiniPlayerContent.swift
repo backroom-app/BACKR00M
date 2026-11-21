@@ -501,7 +501,16 @@ extension MCUI {
         var isLongPressing = false                                                       // 0x1ce0379e4
         var longPressTask: Task<Void, Never>? = nil                                      // 0x1ce0379e4
 
-        func unread_1ce038d20() { fatalError("UNREAD 0x1ce038d20") }
+        // 0x1ce038d20
+        func fn_1ce038d20() {
+            MCUI.nowPlayingLogger.log("TransportControls.LongPressManager registered primary button action.")   // 0x1ce038f2c
+            if isLongPressing { return }                                                 // 0x1ce038f70
+            actionSubject.send(.tap)                                                     // 0x1ce038fac
+            if !isAnimating { isAnimating = true }                                       // 0x1ce038fb0
+            DispatchQueue.main.async { self.unread_1ce03a000() }                         // 0x1ce039060..0x1ce0391a4
+        }
+
+        func unread_1ce03a000() { fatalError("UNREAD 0x1ce03a000") }
 
         func touchDown() {                                                  // 0x1ce037de8
             MCUI.nowPlayingLogger.log("TransportControls.LongPressManager registered press began.")   // 0x1ce037f18
@@ -571,13 +580,13 @@ extension MCUI {
         let isLookup: Bool = { switch image { case .lookup: return true; default: return false } }()
         if !isLookup {
             if case .symbol(let symbol) = image {
-                SymbolTransportButton(symbol: symbol, action: { button.pressManager.unread_1ce038d20() })   // 0x1ce03c448
+                SymbolTransportButton(symbol: symbol, action: { button.pressManager.fn_1ce038d20() })   // 0x1ce03c448
             } else {
                 let package: (String, String) = { switch image { case .package(let name, let axLabel): return (name, axLabel); default: fatalError() } }()
                 AnimatedTransportButton(
                     packageName: package.0,
                     isAnimating: button.pressManager.isAnimating,
-                    action: { button.pressManager.unread_1ce038d20() })   // 0x1ce03c448
+                    action: { button.pressManager.fn_1ce038d20() })   // 0x1ce03c448
                     .scaleEffect(x: button.configuration is NPVM.LeadingTransportButtonConfiguration ? -1 : 1, y: 1, anchor: .center)
                     .accessibilityLabel(package.1)
             }
@@ -610,11 +619,13 @@ extension MCUI {
         // UNREAD 0x1ce1ff, 0x1cdecca70, 0x1cdeccaa0
         // 0x1ce200020
         // UNREAD 0x1ce200050, 0x1cdeccc10, 0x1cdeccb18, 0x1cdeccbb0
-        // UNREAD 0x1cdfff154, 0x1ce034130
+        // 0x1cdfff154
+        // UNREAD 0x1ce034130
         // 0x1ce200088, 0x1cdee48f8, 0x1ce034130, 0x1cdeccc94
         // 0x1cdeccd28, 0x1e0107
         //   .accessibilityLabel(Text(<from 0x1cdec7818>))                                                                    // 0x1cdeccde4
-        // UNREAD 0x1cdecce24, 0x1cdecce60, 0x1cdee8fe4
+        // 0x1cdecce24
+        // UNREAD 0x1cdecce60, 0x1cdee8fe4
         // 0x1cdeef728, 0x1cdeef848
         // 0x1ce03a7a4, 0x1ce0eb5ec
         // 0x1cdee48f8, 0x1cdee490c
@@ -904,7 +915,7 @@ func fn_1ce13a948() -> some View {
 // 0x1ce13aa24, 0x1ce13aa84
 // 0x1ce13aa88, 0x1ce13aab0, 0x1cdee0c74, 0x1e0107000
 // 0x1ce13aab4, 0x1ce13ab48
-// UNREAD 0x1ce13ab4c, 0x1ce13ab6c, 0x1e010b000
+// 0x1ce13ab4c, 0x1ce13ab6c, 0x1e010b000
 // 0x1ce13ab70, 0x1ce13ab90
 // 0x1ce13ab94, 0x1ce13abc4, 0x1e0107000
 // 0x1ce13abc8, 0x1ce13ac08, 0x1e0106000, 0x1ce20f000
@@ -938,5 +949,16 @@ func fn_1ce13a948() -> some View {
 // UNREAD 0x1ce13a8f8
 func unread_1ce13a8f8() {
     fatalError("UNREAD 0x1ce13a8f8")
+}
+
+// 0x1cdfff154
+func fn_1cdfff154<Value>(_ value: Value, isInstalled: Bool) -> Value {
+    if isInstalled { return value }
+    return unread_0x1cdfff154_default(value)
+}
+
+// UNREAD 0x1cdfff154
+func unread_0x1cdfff154_default<Value>(_ keyPath: Value) -> Value {
+    fatalError("UNREAD 0x1cdfff154")
 }
 #endif
