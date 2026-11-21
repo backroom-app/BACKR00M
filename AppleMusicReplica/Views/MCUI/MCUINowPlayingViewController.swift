@@ -532,17 +532,17 @@ func fn_1cdf40404(_ width: CGFloat, _ height: CGFloat) -> MCUI.NPVM.DeviceMetric
 // 0x1cdfda3dc
 func fn_1cdfda3dc(_ view: UIView, _ extent: CGFloat) -> (CGRect, CGRect, CGRect) {
     let bounds1 = view.bounds
-    let region1 = UIView.LayoutRegion.barOnEdge(NSDirectionalRectEdge(rawValue: 2), extent: extent)
+    let region1 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 2), extent: extent)
     let insets1 = view.edgeInsets(for: region1)
     let rectA = fn_1cdeac8ec(bounds1, insets1)
 
     let bounds2 = view.bounds
-    let region2 = UIView.LayoutRegion.barOnEdge(NSDirectionalRectEdge(rawValue: 4), extent: extent)
+    let region2 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 4), extent: extent)
     let insets2 = view.edgeInsets(for: region2)
     let rectB = fn_1cdeac8ec(bounds2, insets2)
 
     let bounds3 = view.bounds
-    let region3 = UIView.LayoutRegion.barOnEdge(NSDirectionalRectEdge(rawValue: 8), extent: extent)
+    let region3 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 8), extent: extent)
     let insets3 = view.edgeInsets(for: region3)
     let rectC = fn_1cdeac8ec(bounds3, insets3)
     return (rectA, rectB, rectC)
@@ -560,9 +560,9 @@ func fn_1cdeacd2c(_ size: CGSize) -> CGFloat {
     return width / height
 }
 
-extension UIView.LayoutRegion {
-    @_silgen_name("_$sSo6UIViewC5UIKitE12LayoutRegionV9barOnEdge_6extentAESo017NSDirectionalRectG0V_12CoreGraphics7CGFloatVtFZ")
-    static func barOnEdge(_ edge: NSDirectionalRectEdge, extent: CGFloat) -> UIView.LayoutRegion
+// UNREAD 0x1d01784d0
+func unread_1d01784d0(_ edge: NSDirectionalRectEdge, extent: CGFloat) -> UIView.LayoutRegion {
+    fatalError("UNREAD 0x1d01784d0")
 }
 
 // 0x1cdeac8ec
@@ -1275,7 +1275,7 @@ final class NowPlayingViewController: UIViewController {
     var f_0xaa0: AnyObject? = nil   // 0x1cded4b84
     var f_0x7a8: AnyObject? = nil   // 0x1cded4b90
     var f_0x7a0_block: (UInt64, UInt64, UInt64, UInt64, UInt64) = (0, 0, 0, 0, 0)   // UNREAD 0x1cded4b9c
-    var f_0xa90: UnsafeRawPointer? = nil   // UNREAD 0x1cded4bb4
+    // UNREAD 0x1cded4bb4
 
     init(nibName: String?, bundle: Bundle?) {   // UNREAD 0x1cded4854
         // UNREAD 0x1cded4bb8, 0x1cded4738
@@ -1362,62 +1362,7 @@ extension NowPlayingViewController {
         let subscriberOwner = selfAfterSuperInit // 0x1cded4c70
     }
 }
-func wave10_controllerInitPart2_0x1cded4c74() {
-    swift_unknownObjectWeakAssign(carriedX0, carriedX1) // 0x1cded4c74
-    call_1cdf5b094(selfObject) // 0x1cded4c80
-    let ownerFromRange1 = carriedX22 // 0x1cded4c94
-    let objFromCall = methodPtrX25(carriedX22, carriedX26) // 0x1cded4cac
-    let ownerField = objFromCall.field0xb8 // 0x1cded4cbc
-    let weakSelfBox = swift_allocObject(boxMetadata0xba0, 0x18, 7) // 0x1cded4cdc
-    swift_unknownObjectWeakInit(weakSelfBox.field0x10, selfObject) // 0x1cded4cf4
-    let closureCtx1 = swift_allocObject(ctxMetadata0xee8, 0x30, 7) // 0x1cded4d08
-    closureCtx1.field0x10 = ownerFromRange1 // 0x1cded4d10
-    closureCtx1.field0x18 = carriedX26 // 0x1cded4d10
-    closureCtx1.field0x20 = weakSelfBox // 0x1cded4d18
-    closureCtx1.field0x28 = carriedX24 // 0x1cded4d18
-    let publisherMetadata = call_1cdeb0b54(metadataDesc0xe0, metadataDesc0xb80) // 0x1cded4d48
-    let gotPointer0x188 = loadSigned(0x1e00e4000 + 0x188) // 0x1cded4d5c
-    let publisherWitness = call_1cdebcc50(descriptor0xf0, publisherMetadata, conformance0xb80, gotPointer0x188) // 0x1cded4d78
-    let closureFn1 = functionPointer(0x1ce1c2000 + 0xb78) // 0x1cded4d88
-    let cancellable1 = Publisher.sink(receiveValue: closureFn1, context: closureCtx1, selfType: publisherMetadata, witness: publisherWitness, indirectSelf: ownerField) // 0x1cded4da0
-    let cancellablesFieldAddress = selfObject + fieldOffset(0x1e790e000 + 0x7d0) // 0x1cded4db8
-    beginAccess(cancellablesFieldAddress, 0x21, 0) // 0x1cded4dd4
-    AnyCancellable.store(cancellable1, in: cancellablesFieldAddress) // 0x1cded4ddc
-    endAccess(cancellablesFieldAddress) // 0x1cded4de4
-    let obj2 = methodPtrX28(ownerFromRange1, carriedX26) // 0x1cded4e0c
-    let obj2Field = obj2.field0x78 // 0x1cded4e14
-    let keyPath = swift_getKeyPath(pattern0x1ce217000_0xdb0) // 0x1cded4e28
-    let registrarAddress = obj2Field + fieldOffset(0x1e7910000 + 0xa08) // 0x1cded4e38
-    let accessMetadataSubject = 0x1e7910000 + 0xa00 // 0x1cded4e40
-    let accessWitnessSigned = signedPtr(0x1cdeb1000 + 0x300, 0x38ce) // 0x1cded4e48
-    let accessMetadata = call_1cdeb0dfc(accessMetadataSubject, accessWitnessSigned, signedPtr(0x1ce1fa000 + 0x960, 0xc6eb)) // 0x1cded4e70
-    ObservationRegistrar.access(indirectSubject: obj2Field, keyPath: keyPath, subjectMetadata: accessMetadata) // 0x1cded4e80
-    let observedValue = obj2Field.field0x50 // 0x1cded4e88
-    let schedulerMetadata = call_1cdead640(0, metadata0x1e7913000_0x790, metadata0x1e016a000_0xce0) // 0x1cded4eac
-    let mainQueue = DispatchQueue.main // 0x1cded4eb8
-    let schedulerOptionsMetadata = call_1d014d270(0) // 0x1cded4ec8
-    let schedulerOptionsValueWitnessSlot = schedulerOptionsMetadata.valueWitness0x38 // 0x1cded4eec
-    schedulerOptionsValueWitnessSlot(publisherFromRange1, 1, 1) // 0x1cded4f14
-    let typeMetadataA = call_1cdeb0b54(metadataDesc0xc0, conformance0xb28) // 0x1cded4f30
-    let receiveOnWitness = call_1cdebcc50(descriptor0xc8, metadataDesc0xc0, conformance0xb28, gotPointer0x188) // 0x1cded4f4c
-    let helperResult = call_1cded7d94() // 0x1cded4f54
-    let receivedPublisher = Publisher.receive(on: mainQueue, publisher: publisherFromRange1, schedulerMetadata: typeMetadataA, scheduler: schedulerMetadata, options: receiveOnWitness, optionsValue: helperResult) // 0x1cded4f8c
-    call_1cdebd834(publisherFromRange1, metadata0x1e7913000_0x7b0, metadata0x1ce1f3000_0x9d0) // 0x1cded4f90
-    let weakSelfBox2 = swift_allocObject(boxMetadata0xba0, 0x18, 7) // 0x1cded4fc0
-    swift_unknownObjectWeakInit(weakSelfBox2.field0x10, selfObject) // 0x1cded4fd8
-    let closureCtx2 = swift_allocObject(ctxMetadata0xf10, 0x28, 7) // 0x1cded4fec
-    closureCtx2.field0x10 = ownerFromRange1 // 0x1cded4ff8
-    closureCtx2.field0x18 = carriedX26 // 0x1cded4ff8
-    closureCtx2.field0x20 = weakSelfBox2 // 0x1cded4ffc
-    let closureCtx3 = swift_allocObject(ctxMetadata0xf38, 0x20, 7) // 0x1cded5010
-    let closureFn3 = functionPointer(0x1ce1c2000 + 0xb84) // 0x1cded5018
-    closureCtx3.field0x10 = closureFn3 // 0x1cded5028
-    closureCtx3.field0x18 = closureCtx2 // 0x1cded5028
-    let gotPointer0xc8 = loadSigned(0x1e00e4000 + 0xc8) // 0x1cded5040
-    let receiveWitness = call_1cdebcc50(descriptor0x1b0, metadata0x1a0, conformance0xda0, gotPointer0xc8) // 0x1cded5058
-    let closureFn2 = functionPointer(0x1ce1c2000 + 0xb90) // 0x1cded5070
-    let cancellable2 = Publisher.sink(receiveValue: closureFn2, context: closureCtx3, selfType: spilledX22_0x170, witness: receiveWitness, indirectSelf: receivedPublisher) // 0x1cded508c
-}
+// UNREAD 0x1cded4c74
 
 extension NowPlayingViewController {
     func initRangeThree(slot168: AnyObject, slot22: AnyObject, slot20: AnyCancellable, cancellables: inout Set<AnyCancellable>) {
@@ -1539,191 +1484,7 @@ func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
         }
     } // 0x1ce1ba5e4
 }
-func wave10_collapseDarkGlassStyle_0x1ce1b9bec() {
-    callAuthenticated(target: x16, modifier: x17) // 0x1ce1b9bec
-    x9 = sp // 0x1ce1b9bf0
-    x8 = x8 + 0xf // 0x1ce1b9bf4
-    x8 = x8 & 0xfffffffffffffff0 // 0x1ce1b9bf8
-    x25 = x9 - x8 // 0x1ce1b9bfc
-    sp = x25 // 0x1ce1b9c00
-    x8 = 0x1e790e000 // 0x1ce1b9c04
-    x8 = load(x8 + 0xa90) // 0x1ce1b9c08
-    x20 = load(x20 + x8) // 0x1ce1b9c0c
-    x16 = x26 & x21 // 0x1ce1b9c10
-    x17 = x22 // 0x1ce1b9c14
-    x17 = movk(x17, 0x6ae1, lsl: 48) // 0x1ce1b9c18
-    x16 = authenticateDataAddress(x16, modifier: x17) // 0x1ce1b9c1c
-    x1 = load(x16 + 0x58) // 0x1ce1b9c20
-    x8 = x1 // 0x1ce1b9c24
-    x8 = x8 + 0x28; x9 = load(x8) // 0x1ce1b9c28
-    x16 = x26 & x21 // 0x1ce1b9c2c
-    x17 = x22 // 0x1ce1b9c30
-    x17 = movk(x17, 0x6ae1, lsl: 48) // 0x1ce1b9c34
-    x16 = authenticateDataAddress(x16, modifier: x17) // 0x1ce1b9c38
-    x0 = load(x16 + 0x50) // 0x1ce1b9c3c
-    x17 = x8 // 0x1ce1b9c40
-    x17 = movk(x17, 0x3906, lsl: 48) // 0x1ce1b9c44
-    callAuthenticated(target: x9, modifier: x17) // 0x1ce1b9c48
-    x20 = x0 // 0x1ce1b9c4c
-    x21 = load(x0 + 0x28) // 0x1ce1b9c50
-    x0 = 0x1ce217000 // 0x1ce1b9c5c
-    x0 = x0 + 0xc80 // 0x1ce1b9c60
-    x0 = swiftGetKeyPath(x0) // 0x1ce1b9c64
-    x26 = x0 // 0x1ce1b9c68
-    x8 = 0x1e790f000 // 0x1ce1b9c6c
-    x8 = load(x8 + 0x778) // 0x1ce1b9c70
-    x20 = x21 + x8 // 0x1ce1b9c74
-    store(x21, to: x29 - 0x58) // 0x1ce1b9c78
-    x0 = 0x1e790f000 // 0x1ce1b9c7c
-    x0 = x0 + 0x770 // 0x1ce1b9c80
-    x16 = 0x1cdee9000 // 0x1ce1b9c84
-    x16 = x16 + 0xf48 // 0x1ce1b9c88
-    x17 = 0x38ce // 0x1ce1b9c8c
-    x16 = pacia(x16, x17) // 0x1ce1b9c90
-    x1 = x16 // 0x1ce1b9c94
-    x16 = 0x1ce216000 // 0x1ce1b9c98
-    x16 = x16 + 0x218 // 0x1ce1b9c9c
-    x17 = 0xc6eb // 0x1ce1b9ca0
-    x16 = pacda(x16, x17) // 0x1ce1b9ca4
-    x2 = x16 // 0x1ce1b9ca8
-    x0 = call(0x1cdeb0dfc) // 0x1ce1b9cac
-    x2 = x0 // 0x1ce1b9cb0
-    x0 = x29 - 0x58 // 0x1ce1b9cb4
-    x1 = x26 // 0x1ce1b9cb8
-    observationRegistrarAccess(registrar: x0, keyPath: x1, owner: x2) // 0x1ce1b9cbc
-    w28 = loadByte(x21 + 0x10) // 0x1ce1b9cc4
-    x21 = 0x1e790e000 // 0x1ce1b9ccc
-    x8 = load(x21 + 0x898) // 0x1ce1b9cd0
-    x0 = load(x22 + x8) // 0x1ce1b9cd4
-    if x0 == 0 { breakpointTrap() } // 0x1ce1b9cd8
-    x0 = msgSend(x0, traitCollection) // 0x1ce1b9cdc
-    x20 = x0 // 0x1ce1b9ce8
-    x0 = msgSend(x0, accessibilityContrast) // 0x1ce1b9cec
-    x26 = x0 // 0x1ce1b9cf0
-    flags = compare(w28, 2) // 0x1ce1b9cf8
-    flags = conditionalCompare(x26, 1, nzcv: 4, if: .equal, flags) // 0x1ce1b9cfc
-    w8 = set(if: .notEqual, flags) // 0x1ce1b9d00
-    store(w8, to: x29 - 0x5c) // 0x1ce1b9d04
-    x8 = 0x1e790d000 // 0x1ce1b9d08
-    x8 = load(x8 + 0x268) // 0x1ce1b9d0c
-    flags = compareNegative(x8, 1) // 0x1ce1b9d10
-    if flags.notEqual { branch(to: 0x1ce1b9ee0) } // 0x1ce1b9d14
-    x1 = 0x1e7926000 // 0x1ce1b9d18
-    x1 = x1 + 0x7a0 // 0x1ce1b9d1c
-    x0 = x23 // 0x1ce1b9d20
-    x0 = call(0x1cdeb13fc) // 0x1ce1b9d24
-    x1 = x0 // 0x1ce1b9d28
-    x8 = x24 // 0x1ce1b9d2c
-    x8 = x8 + 0x10; x9 = load(x8) // 0x1ce1b9d30
-    x0 = x25 // 0x1ce1b9d34
-    x2 = x23 // 0x1ce1b9d38
-    x17 = x8 // 0x1ce1b9d3c
-    x17 = movk(x17, 0xe3ba, lsl: 48) // 0x1ce1b9d40
-    callAuthenticated(target: x9, modifier: x17) // 0x1ce1b9d44
-    x20 = x25 // 0x1ce1b9d48
-    x0 = loggerLogObject(self: x20) // 0x1ce1b9d4c
-    x20 = x0 // 0x1ce1b9d50
-    x0 = defaultOSLogType() // 0x1ce1b9d54
-    x27 = x0 // 0x1ce1b9d58
-    w1 = w0 & 0xff // 0x1ce1b9d5c
-    x0 = x20 // 0x1ce1b9d60
-    w0 = osLogTypeEnabled(x0, w1) // 0x1ce1b9d64
-    if w0 == 0 { branch(to: 0x1ce1b9e18) } // 0x1ce1b9d68
-    flags = compare(x26, 1) // 0x1ce1b9d6c
-    x21 = x19 // 0x1ce1b9d70
-    w19 = set(if: .equal, flags) // 0x1ce1b9d74
-    flags = compare(w28, 2) // 0x1ce1b9d78
-    w28 = set(if: .equal, flags) // 0x1ce1b9d7c
-    w0 = 0x14 // 0x1ce1b9d80
-    x1 = -1 // 0x1ce1b9d84
-    x0 = swiftSlowAlloc(x0, x1) // 0x1ce1b9d88
-    x26 = x0 // 0x1ce1b9d8c
-    x8 = 0x1ce217000 // 0x1ce1b9d90
-    d0 = load(x8 + 0x778) // 0x1ce1b9d94
-    storeFloat(s0, to: x0) // 0x1ce1b9d98
-    store(x23, to: x29 - 0x70) // 0x1ce1b9d9c
-    w23 = load(x29 - 0x5c) // 0x1ce1b9da0
-    storeWord(w23, to: x0 + 0x4) // 0x1ce1b9da4
-    w8 = 0x400 // 0x1ce1b9da8
-    storeHalf(w8, to: x0 + 0x8) // 0x1ce1b9dac
-    storeWord(w28, to: x0 + 0xa) // 0x1ce1b9db0
-    storeHalf(w8, to: x0 + 0xe) // 0x1ce1b9db4
-    storeWord(w19, to: x0 + 0x10) // 0x1ce1b9db8
-    x19 = x21 // 0x1ce1b9dbc
-    x21 = 0x1e790e000 // 0x1ce1b9dc0
-    x0 = 0x1cdeaa000 // 0x1ce1b9dc4
-    x0 = x0 + 0x0 // 0x1ce1b9dc8
-    x3 = 0x1ce278000 // 0x1ce1b9dcc
-    x3 = x3 + 0x740 // 0x1ce1b9dd0
-    w2 = w27 & 0xff // 0x1ce1b9dd4
-    x1 = x20 // 0x1ce1b9dd8
-    x4 = x26 // 0x1ce1b9ddc
-    w5 = 0x14 // 0x1ce1b9de0
-    osLogImpl(x0, x1, w2, x3, x4, w5) // 0x1ce1b9de4
-    x0 = x26 // 0x1ce1b9de8
-    x1 = -1 // 0x1ce1b9dec
-    x2 = -1 // 0x1ce1b9df0
-    swiftSlowDealloc(x0, x1, x2) // 0x1ce1b9df4
-    x24 = x24 + 0x8; x8 = load(x24) // 0x1ce1b9dfc
-    x0 = x25 // 0x1ce1b9e00
-    x1 = load(x29 - 0x70) // 0x1ce1b9e04
-    x17 = x24 // 0x1ce1b9e08
-    x17 = movk(x17, 0x4f8, lsl: 48) // 0x1ce1b9e0c
-    callAuthenticated(target: x8, modifier: x17) // 0x1ce1b9e10
-    branch(to: 0x1ce1b9e38) // 0x1ce1b9e14
-    x24 = x24 + 0x8; x8 = load(x24) // 0x1ce1b9e18
-    x0 = x25 // 0x1ce1b9e1c
-    x1 = x23 // 0x1ce1b9e20
-    x17 = x24 // 0x1ce1b9e24
-    x17 = movk(x17, 0x4f8, lsl: 48) // 0x1ce1b9e28
-    callAuthenticated(target: x8, modifier: x17) // 0x1ce1b9e2c
-    w23 = load(x29 - 0x5c) // 0x1ce1b9e34
-    x8 = load(x21 + 0x898) // 0x1ce1b9e38
-    x20 = load(x22 + x8) // 0x1ce1b9e3c
-    if w23 == 0 { branch(to: 0x1ce1b9e78) } // 0x1ce1b9e40
-    if x20 == 0 { breakpointTrap() } // 0x1ce1b9e44
-    x22 = x20 // 0x1ce1b9e4c
-    x8 = x19 // 0x1ce1b9e50
-    x20 = x22 // 0x1ce1b9e54
-    x0 = traitOverridesGetter(self: x20) // 0x1ce1b9e58
-    x2 = 0x1e015e000 // 0x1ce1b9e5c
-    x2 = load(x2 + 0x48) // 0x1ce1b9e60
-    w0 = 2 // 0x1ce1b9e64
-    x1 = load(x29 - 0x68) // 0x1ce1b9e68
-    x20 = x19 // 0x1ce1b9e6c
-    userInterfaceStyleSetter(x0, x1, x2, self: x20) // 0x1ce1b9e70
-    branch(to: 0x1ce1b9eb0) // 0x1ce1b9e74
-    if x20 == 0 { breakpointTrap() } // 0x1ce1b9e78
-    x0 = 0 // 0x1ce1b9e7c
-    x22 = x20 // 0x1ce1b9e8c
-    x8 = x19 // 0x1ce1b9e90
-    x20 = x22 // 0x1ce1b9e94
-    x0 = traitOverridesGetter(self: x20) // 0x1ce1b9e98
-    x1 = 0x1e015e000 // 0x1ce1b9e9c
-    x1 = load(x1 + 0x198) // 0x1ce1b9ea0
-    x0 = x21 // 0x1ce1b9ea4
-    x20 = x19 // 0x1ce1b9ea8
-    userInterfaceStyleOverrideRemove(x0, x1, self: x20) // 0x1ce1b9eac
-    x0 = x19 // 0x1ce1b9eb0
-    x20 = x22 // 0x1ce1b9eb4
-    traitOverridesSetter(x0, self: x20) // 0x1ce1b9eb8
-    sp = x29 - 0x50 // 0x1ce1b9ec0
-    x29 = load(sp + 0x50); x30 = load(sp + 0x58) // 0x1ce1b9ec4
-    x20 = load(sp + 0x40); x19 = load(sp + 0x48) // 0x1ce1b9ec8
-    x22 = load(sp + 0x30); x21 = load(sp + 0x38) // 0x1ce1b9ecc
-    x24 = load(sp + 0x20); x23 = load(sp + 0x28) // 0x1ce1b9ed0
-    x26 = load(sp + 0x10); x25 = load(sp + 0x18) // 0x1ce1b9ed4
-    x28 = load(sp); x27 = load(sp + 0x8); sp = sp + 0x60 // 0x1ce1b9ed8
-    return // 0x1ce1b9edc
-    x0 = 0x1e790d000 // 0x1ce1b9ee0
-    x0 = x0 + 0x268 // 0x1ce1b9ee4
-    x16 = 0x1cdee4000 // 0x1ce1b9ee8
-    x16 = x16 + 0x458 // 0x1ce1b9eec
-    x16 = paciza(x16) // 0x1ce1b9ef0
-    x1 = x16 // 0x1ce1b9ef4
-    swiftOnce(x0, x1) // 0x1ce1b9ef8
-    branch(to: 0x1ce1b9d18) // 0x1ce1b9efc
-}
+// UNREAD 0x1ce1b9bec
 #endif
 #if MCUI_UNREAD
 // UNREAD 0x1cded54bc

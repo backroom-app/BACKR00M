@@ -39,7 +39,26 @@ extension MCUI {
     //     .frame(width: wp[CGSize keypath 0x1ce1f9c98].width (+0x50), height: .height (+0x58), alignment: .center)   // 0x1cdebee68..0x1cdebee9c
     // 0x1ce1f9c98, 0x1cdebf4d4
     // UNREAD 0x1cdebeecc, 0x1cdebeef4
-    func unread_1cdedce74(_ controller: Any, _ value: Any) -> Never { fatalError("UNREAD 0x1cdedce74") }  // 0x1cdedce74
+    // 0x1cdedce74
+    func fn_1cdedce74(_ controller: Any, _ value: Any) -> Any {
+        // 0x1cdedf15c
+        let viewMetadata = unread_1cdee01b4(0, controller, value) // UNREAD 0x1cdee01b4
+        let rootController = unread_1cdebdf88(controller, value) // UNREAD 0x1cdebdf88
+        let objectMetadata = unread_1cded8670(0, controller, value) // UNREAD 0x1cded8670
+        // 0x1d013fe10
+        let environmentObject = unread_1d0148f80(objectMetadata) // 0x1d0148f80
+        return unread_1cdedce74_fields(viewMetadata, rootController, environmentObject) // UNREAD 0x1cdedce74
+    }
+    // UNREAD 0x1cdee01b4
+    func unread_1cdee01b4(_ tag: Int, _ controller: Any, _ value: Any) -> Any { fatalError("UNREAD 0x1cdee01b4") }
+    // UNREAD 0x1cdebdf88
+    func unread_1cdebdf88(_ controller: Any, _ value: Any) -> Any { fatalError("UNREAD 0x1cdebdf88") }
+    // UNREAD 0x1cded8670
+    func unread_1cded8670(_ tag: Int, _ controller: Any, _ value: Any) -> Any { fatalError("UNREAD 0x1cded8670") }
+    // 0x1d0148f80
+    func unread_1d0148f80(_ metadata: Any) -> Any { fatalError("UNREAD 0x1d0148f80") }
+    // UNREAD 0x1cdedce74
+    func unread_1cdedce74_fields(_ metadata: Any, _ controller: Any, _ environmentObject: Any) -> Any { fatalError("UNREAD 0x1cdedce74") }
     //     .modifier(ApplyingWidthConstraints(key: keypath 0x1ce1f9a40, environment: Environment(<Observable type from 0x1cdeb0e54>), lazyState via LazyState.init(wrappedValue: closure 0x1cdeef348))) // 0x1cdebef30..0x1cdebefe0
     // 0x1cdebefe0
     //     .accessibilityElement(children: .contain)                                       // 0x1cdebf024
@@ -772,7 +791,7 @@ extension MCUI {
 
 // 0x1ce176ca8
 // 0x1ce176b00
-// UNREAD 0x1ce176b50
+// 0x1ce176b50
 // 0x1cded78b0
 
 // 0x1ce176b00
@@ -786,7 +805,16 @@ func fn_1ce176b00(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x8: Any) {
     // 0x1cded7c40
 }
 // UNREAD 0x1ce176c38
-func unread_1ce176c38(_ x2: Any, _ x3: Any) -> Any { fatalError("UNREAD 0x1ce176c38") }
+func unread_1ce176c38(_ x2: Any, _ x3: Any) -> Any {
+    // 0x1ce176c38, 0x1ce176c3c, 0x1ce176c40
+    // 0x1ce176c44, 0x1ce176c48, 0x1ce176c4c, 0x1ce176c50
+    let slot = unread_1ce213860()                           // UNREAD 0x1ce213860
+    // 0x1ce176c54, 0x1ce176c58, 0x1ce176c5c, 0x1ce176c60, 0x1ce176c64
+    // 0x1ce176c68, 0x1ce176c6c, 0x1ce176c70, 0x1ce176c74, 0x1ce176c78, 0x1ce176c7c
+    // 0x1ce176c80, 0x1ce176c84, 0x1ce176c88
+    _ = slot
+    fatalError("UNREAD 0x1ce176c38")
+}
 // 0x1ce213860
 // UNREAD 0x1ce176c7c
 func unread_1ce176c7c(_ buffer: Any) { fatalError("UNREAD 0x1ce176c7c") }
@@ -894,7 +922,8 @@ typealias Word = UInt64
 
 // 0x1cdff5220, 0x1cdff5244
 
-// UNREAD 0x1cdff5248
+// 0x1cdff5248
+func unread_1cdff5248(_ objectArgument: Any, _ objectFlag: Any) -> Never { fatalError("UNREAD 0x1cdff5248") }
 
 // 0x1cdff5330, 0x1cdff5340
 // 0x1cdee8944
