@@ -282,7 +282,7 @@ extension MCUI.Artwork: View {
 // 0x1cdf5e894
 func fn_1cdf5e894<Input>(_ input: Input) -> Double {
     let base = fn_1ce12b58c(input)
-    let tail = fn_1ce0ba210(input)
+    let tail = unread_1ce0ba210(input)
     let kind = unread_1cdf5e894_byte11(input)
     let value = unread_1cdf5e894_byte38(input)
     var extra: Double = 0
@@ -328,27 +328,8 @@ func fn_1ce12b58c<Input>(_ input: Input) -> Double {
 }
 func unread_1ce12b58c_byte11<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
 func unread_1ce12b58c_byte38<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
-// 0x1ce0ba210
-func fn_1ce0ba210<Input>(_ input: Input) -> Double {
-    let kind = unread_1ce0ba210_kind(input)
-    let index = unread_1ce0ba210_index(input)
-    switch kind {
-    case 0:
-        return index < 6 ? unread_1ce0ba210_table0(index) : 30
-    case 1:
-        return 0
-    case 2:
-        return index < 6 ? unread_1ce0ba210_table2(index) : 30
-    case 3:
-        return index == 0 || index == 5 ? 5 : 4
-    default:
-        return 0
-    }
-}
-func unread_1ce0ba210_kind<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce0ba210") }
-func unread_1ce0ba210_index<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce0ba210") }
-func unread_1ce0ba210_table0(_ index: UInt8) -> Double { fatalError("UNREAD 0x1ce0ba210") }
-func unread_1ce0ba210_table2(_ index: UInt8) -> Double { fatalError("UNREAD 0x1ce0ba210") }
+// UNREAD 0x1ce0ba210
+func unread_1ce0ba210<Input>(_ input: Input) -> Double { fatalError("UNREAD 0x1ce0ba210") }
 // UNREAD 0x1ce1940ac
 //     AnimatableArtworkBackground(image: image, layoutRegion: r.<rect>, effectConfiguration: r.<+0x24>)   // 0x1ce119908
 //       .overlay(alignment: .center) {                                        // 0x1ce118a84
