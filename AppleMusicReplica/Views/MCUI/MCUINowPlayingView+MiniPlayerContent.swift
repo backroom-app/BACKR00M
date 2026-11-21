@@ -873,12 +873,12 @@ func fn_1ce176b00(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x8: Any) {
 }
 // 0x1ce176c38, 0x1ce176c3c, 0x1ce176c40
 // 0x1ce176c44, 0x1ce176c48, 0x1ce176c4c, 0x1ce176c50
-func fn_1ce176c38(_ x2: Any, _ x3: Any) -> some View {
-    let buffer = unread_1ce213860()                         // 0x1ce213860
+func fn_1ce176c38<B: ViewLookup>(_ provider: MCUI.ViewProvider<NowPlayingLookupID, B>) -> B.Lookup? {
+    let lookupID = unread_1ce213860()                       // 0x1ce213860
     // 0x1ce176c54, 0x1ce176c58, 0x1ce176c5c, 0x1ce176c60
-    let view = fn_1cdeebf70(buffer)                         // 0x1cdeebf70
+    let view = provider.view(for: lookupID)                 // 0x1cdeebf70
     // 0x1ce176c64, 0x1ce176c68, 0x1ce176c6c, 0x1ce176c70, 0x1ce176c74, 0x1ce176c78
-    unread_1ce176c7c(unread_1ce176c38_x26(), unread_1ce176c38_x24())   // UNREAD 0x1ce176c7c
+    unread_1ce176c7c(unread_1ce176c38_x26(), provider)      // UNREAD 0x1ce176c7c
     // 0x1ce176c80, 0x1ce176c84, 0x1ce176c88
     // 0x1cded7c40
     return view
@@ -1117,15 +1117,15 @@ func unread_1ce13a8f8() {
 }
 
 // 0x1cdfff154
-func fn_1cdfff154<Value>(_ value: Value, isInstalled: Bool) -> Value {
-    if isInstalled { return value }
-    unread_0x1cdfff154_warning()                            // UNREAD 0x1cdfff204
+func fn_1cdfff154<Value>(_ storedValue: Value, isInstalled: Bool) -> Value {
+    if isInstalled { return storedValue }
+    unread_1cdfff204()
     let values = EnvironmentValues()                        // 0x1cdfff2c8
-    return unread_0x1cdfff154_default(values, value)        // UNREAD 0x1cdfff2d8
+    return unread_1cdfff2d8(values, storedValue)
 }
 
 // UNREAD 0x1cdfff204
-func unread_0x1cdfff154_warning() {
+func unread_1cdfff204() {
     // 0x1cdfff204, 0x1cdfff20c, 0x1cdfff210, 0x1cdfff218, 0x1cdfff21c
     // 0x1cdfff220, 0x1cdfff224, 0x1cdfff228, 0x1cdfff22c, 0x1cdfff230
     // 0x1cdfff234, 0x1cdfff238, 0x1cdfff240, 0x1cdfff244, 0x1cdfff248
@@ -1148,8 +1148,8 @@ func unread_0x1ce13afd0() {
     fatalError("UNREAD 0x1ce13afd0")
 }
 
-// UNREAD 0x1cdfff154
-func unread_0x1cdfff154_default<Value>(_ values: EnvironmentValues, _ keyPath: Value) -> Value {
-    fatalError("UNREAD 0x1cdfff154")
+// UNREAD 0x1cdfff2d8
+func unread_1cdfff2d8<Value>(_ values: EnvironmentValues, _ keyPath: Value) -> Value {
+    fatalError("UNREAD 0x1cdfff2d8")
 }
 #endif

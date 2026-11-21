@@ -205,14 +205,14 @@ extension MCUI.Artwork: View {
             // 0x1cdeef1c8
             .accessibilityInputLabels(unread_0x1cdeef1c8())                            // 0x1cdedef00
             .accessibilityAddTraits(.isButton)                                         // 0x1cdedef30
-            .accessibilityHint(unread_0x1e7926858())                                   // UNREAD 0x1cdedefcc
+            .accessibilityHint(fn_1e7926858())                                         // 0x1cdedefcc
             .fn_1cdee9428(unread_0x1cdeded48_identifier(), attributes: unread_0x1cdeded48_attributes())  // UNREAD 0x1cdeded48
             // 0x1cdedf044
     }
 
     // 0x1cdff6934
     func fn_1cdff6934(_ owner: Any, _ x1: Any, _ x2: Any) -> AnyView {
-        let observed = unread_1cdeb0588(unread_1cdff6934_field20(owner), unread_1cdff6934_field28(owner)) // 0x1cdeb0588
+        let observed = fn_1cdeb0588(unread_1cdff6934_field20(owner), unread_1cdff6934_field28(owner)) // 0x1cdeb0588
         if unread_1cdff6934_flag12(observed) { // 0x1cdff69e0
             return AnyView(unread_1cdff6934_flagged()) // 0x1cdff69ec
         }
@@ -224,9 +224,14 @@ extension MCUI.Artwork: View {
         return AnyView(MCUI.unread_1cdec023c([kind0, kind1, kind3], unread_1cdff6934_types()) as! any View) // 0x1cdec023c
     }
 
-    // UNREAD 0x1cdeb0588
-    func unread_1cdeb0588(_ object: Any, _ flag: Any) -> Any {
-        fatalError("UNREAD 0x1cdeb0588")
+    // 0x1cdeb0588
+    func fn_1cdeb0588(_ object: Any, _ flag: Any) -> Any {
+        return unread_1cdeb3038(object, flag, "Presentation")
+    }
+
+    // UNREAD 0x1cdeb3038
+    func unread_1cdeb3038(_ object: Any, _ flag: Any, _ name: String) -> Any {
+        fatalError("UNREAD 0x1cdeb3038")
     }
 
     // UNREAD 0x1cded84cc
@@ -289,8 +294,13 @@ extension MCUI.Artwork: View {
         fatalError("UNREAD 0x1cdeded48")
     }
 
+    // 0x1e7926858
+    func fn_1e7926858() -> String {
+        String(localized: LocalizationValue("Double-tap and hold to show more options"), table: nil, bundle: unread_1e7926858_bundle(), locale: .current, comment: "Accessibility hint informing the user they can long-press the mini player to reveal a context menu of more options.")
+    }
+
     // UNREAD 0x1e7926858
-    func unread_0x1e7926858() -> String {
+    func unread_1e7926858_bundle() -> Bundle? {
         fatalError("UNREAD 0x1e7926858")
     }
 
