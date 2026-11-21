@@ -77,6 +77,7 @@ struct OnlineAlbumView: View {
             } else {
                 AlbumDetailView(
                     album: displayAlbum,
+                    opensArtistPage: false,
                     onPlay: { start(shuffled: false) },
                     onShuffle: { start(shuffled: true) },
                     onSelectSong: { index in play(at: index) },
