@@ -121,7 +121,7 @@ extension MCUI {
         // 0x1ce1fc4b0
         // 0x1ce1fc500
         // 0x1ce1fc528
-        // UNREAD 0x1cded860c
+        // 0x1cded860c
         // 0x1ce1fc470
         @Environment(\.mcuiActiveArtworkPlacement) var activeArtworkPlacement   // 0x1ce1fc578
         @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment   // 0x1ce1fc4b0
@@ -265,8 +265,8 @@ extension MCUI.Artwork: View {
 // 0x1e6378618
 // 0x1cdf5e894
 func fn_1cdf5e894<Input, Kind: BinaryInteger, Value: BinaryInteger>(_ input: Input, kind: Kind, value: Value) -> Double {
-    let base = unread_1ce12b58c(input)
-    let tail = unread_1ce0ba210(input)
+    let base = fn_1ce12b58c(input)
+    let tail = fn_1ce0ba210(input)
     var extra: Double = 0
     if kind <= 1 {
         var d2: Double = 2
@@ -635,7 +635,7 @@ extension MCUI {
         let layout: DeviceMetricsLayout
         let playerStyle: NPVM.PlayerStyle
         let presentationStyle: NPVM.PresentationStyle
-        @RootController<A> var controller   // UNREAD 0x1cdebdf88
+        @RootController<A> var controller   // 0x1cdebdf88
         @Environment(NPVM.HostedContent.self) var hostedContent
 
         var body: some View {                                                            // 0x1ce013160
@@ -788,7 +788,7 @@ extension MCUI {
 // 0x1ce0aeb40
 
 #if MCUI_UNREAD
-func unread_1cdee9838() { fatalError("UNREAD 0x1cdee9838") }
+// 0x1cdee9838
 func unread_1cdece3d4() { fatalError("UNREAD 0x1cdece3d4") }
 // UNREAD 0x1ce0a93e4
 #endif
