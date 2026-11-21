@@ -407,6 +407,46 @@ final class MediaLibrary: ObservableObject {
         }
     }
 
+    nonisolated static func creditNames(_ credit: String) -> [String] {
+        credit.components(separatedBy: ", ").map {
+            $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        }
+    }
+
+    nonisolated static func leadCredit(_ credits: Set<String>) -> String? {
+        guard let shortest = credits.min(by: { creditNames($0).count < creditNames($1).count })
+        else { return nil }
+        let lead = creditNames(shortest)
+        return credits.allSatisfy { creditNames($0).starts(with: lead) } ? shortest : nil
+    }
+
+    nonisolated static func mergingGuestCredits(_ groups: [String: [MediaItem]]) -> [String: [MediaItem]] {
+        struct Described {
+            let key: String
+            let title: String
+            let names: [String]
+        }
+        let described: [Described] = groups.compactMap { key, tracks in
+            guard let first = tracks.first,
+                  let title = first.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+                  !title.isEmpty
+            else { return nil }
+            let credit = first.albumArtistName ?? first.artistName
+            return Described(key: key, title: title, names: creditNames(credit))
+        }
+        var merged = groups
+        for group in described {
+            let bases = described.filter {
+                $0.key != group.key && $0.title == group.title
+                    && $0.names.count < group.names.count && group.names.starts(with: $0.names)
+            }
+            guard let base = bases.min(by: { $0.names.count < $1.names.count }) else { continue }
+            let moved = merged.removeValue(forKey: group.key) ?? []
+            merged[base.key, default: []] += moved
+        }
+        return merged
+    }
+
     nonisolated static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
         // Dedup by track id BEFORE grouping: the incremental-scan accumulator
         // seeds with the cached rows, then the progress callback appends
@@ -459,9 +499,9 @@ final class MediaLibrary: ObservableObject {
         // junk embedded tags (song-title-as-album like "XTCY"), the folder
         // structure is the owner's real curation. Files sitting directly
         // in the library root have no folder to name them and keep "".
-        let grouped = Dictionary(grouping: Self.fillingAlbumArtist(unshadowed)) {
+        let grouped = Self.mergingGuestCredits(Dictionary(grouping: Self.fillingAlbumArtist(unshadowed)) {
             Self.groupingKey(for: $0)
-        }
+        })
         let albums = grouped.values.map { albumTracks in
             // Title follows the same key: an overridden group shows the
             // folder name even when its first track carries a junk tag.
@@ -478,7 +518,7 @@ final class MediaLibrary: ObservableObject {
             let albumArtist = Set(albumTracks.compactMap(\.albumArtistName).map { ArtistCredits.primary($0) })
             let trackArtists = Set(albumTracks.map(\.artistName).filter { !$0.isEmpty }.map { ArtistCredits.primary($0) })
             let artistName: String
-            if albumArtist.count == 1, let artist = albumArtist.first {
+            if let artist = Self.leadCredit(albumArtist) {
                 artistName = artist
             } else if trackArtists.count == 1, let artist = trackArtists.first {
                 artistName = artist
