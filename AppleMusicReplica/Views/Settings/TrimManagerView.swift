@@ -305,8 +305,7 @@ struct TrimManagerView: View {
                     .foregroundStyle(.secondary)
             }
         case .trimmed:
-            Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+            DoneCheckBadge()
         case .failed:
             Button("Retry") { analyze(song) }
                 .buttonStyle(.universalCompact)

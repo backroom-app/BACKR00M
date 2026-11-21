@@ -137,3 +137,20 @@ extension ToolbarContent {
         )
     }
 }
+
+struct DoneCheckBadge: View {
+    var body: some View {
+        Color.clear
+            .frame(width: 26, height: 26)
+            .glassEffect(.regular.tint(Palette.success), in: .circle)
+            .mask {
+                ZStack {
+                    Rectangle()
+                    Image(systemName: "checkmark")
+                        .font(.footnote.weight(.bold))
+                        .blendMode(.destinationOut)
+                }
+                .compositingGroup()
+            }
+    }
+}
