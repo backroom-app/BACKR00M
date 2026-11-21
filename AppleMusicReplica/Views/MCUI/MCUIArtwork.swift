@@ -281,7 +281,7 @@ extension MCUI.Artwork: View {
 // 0x1e6378618
 // 0x1cdf5e894
 func fn_1cdf5e894<Input>(_ input: Input) -> Double {
-    let base = unread_1ce12b58c(input)
+    let base = fn_1ce12b58c(input)
     let tail = unread_1ce0ba210(input)
     let kind = unread_1cdf5e894_byte11(input)
     let value = unread_1cdf5e894_byte38(input)
@@ -302,8 +302,28 @@ func fn_1cdf5e894<Input>(_ input: Input) -> Double {
 }
 func unread_1cdf5e894_byte11<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1cdf5e894") }
 func unread_1cdf5e894_byte38<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1cdf5e894") }
+// 0x1ce12b58c
+func fn_1ce12b58c<Input>(_ input: Input) -> Double {
+    let kind = unread_1ce12b58c_kind(input)
+    let index = unread_1ce12b58c_index(input)
+    if kind <= 1 {
+        if kind == 1 { return 0 }
+        if index >= 6 { return 24 }
+        return [-10, 5, 10, 14, 17, 23][index]
+    }
+    if kind == 2 {
+        if index >= 6 { return 19 }
+        return [41, -10, -10, 27, -10, 27][index]
+    }
+    if kind == 3 {
+        return index == 0 || index == 5 ? -11 : -10
+    }
+    return 0
+}
 // UNREAD 0x1ce12b58c
-func unread_1ce12b58c<Input>(_ input: Input) -> Double { fatalError("UNREAD 0x1ce12b58c") }
+func unread_1ce12b58c_kind<Input>(_ input: Input) -> Int { fatalError("UNREAD 0x1ce12b58c") }
+// UNREAD 0x1ce12b58c
+func unread_1ce12b58c_index<Input>(_ input: Input) -> Int { fatalError("UNREAD 0x1ce12b58c") }
 // UNREAD 0x1ce0ba210
 func unread_1ce0ba210<Input>(_ input: Input) -> Double { fatalError("UNREAD 0x1ce0ba210") }
 // UNREAD 0x1ce1940ac
