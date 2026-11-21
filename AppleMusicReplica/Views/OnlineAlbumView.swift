@@ -90,7 +90,7 @@ struct OnlineAlbumView: View {
                             DatabaseStore.addToLibrary(tracks)
                         },
                         AlbumMenuAction(title: "Download Offline",
-                                        systemImage: "arrow.down.circle") {
+                                        systemImage: DownloadMenuSymbol.name) {
                             let items = tracks
                             let title = album.title
                             Task {
