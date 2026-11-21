@@ -23,9 +23,7 @@ extension MCUI {
     }
 
     // 0x1cded78b0
-    func fn_1cded78b0(_ request: Int, _ argument0: UnsafeRawPointer?, _ argument1: UnsafeRawPointer?, _ argument2: UnsafeRawPointer?) -> (UnsafeRawPointer, Int) {
-        return fn_1cdeb0b24(request, argument0, argument1, argument2, UnsafeRawPointer(bitPattern: 0x1ce23c4f8)!) // 0x1cded78c0
-    }
+    // UNREAD 0x1cded78b0
 
     // 0x1ce23c4f8, 0x1cded78b0
     // 0x1cded7910

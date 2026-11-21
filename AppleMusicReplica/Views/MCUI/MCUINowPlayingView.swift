@@ -218,7 +218,6 @@ extension MCUI {
 
 // UNREAD 0x1cdebdf88, 0x1cded78b0
 // UNREAD 0x1cdebdf88
-//   0x10: 8  swift_getKeyPath(pattern @0x1ce1f9000+0xa40)   // 0x1cdeb9580
 //   0x18: 1  Bool false (wzr)                       // 0x1cdeb9584
 // 0x1cdeb95d8
 //   0x28: 1  SwiftUI.Environment init #1, w1         // 0x1cdeb95dc
@@ -226,44 +225,7 @@ extension MCUI {
 //   0x38: 1  SwiftUI.Environment init #2, w1         // 0x1cdeb9634
 
 // 0x1cdeb9554, 0x1cdeb9558, 0x1cdeb9640
-func initHelper(x0: UnsafeRawPointer?, x1: UnsafeRawPointer?, sret: UnsafeMutableRawPointer) {
-    // 0x1cdeb9568
-    let (r0, r1) = unread_0x1cdebdf88(x0, x1)
-    sret.storeBytes(of: r0, toByteOffset: 0x00, as: UInt.self)   // 0x1cdeb956c
-    sret.storeBytes(of: r1, toByteOffset: 0x08, as: UInt8.self)  // 0x1cdeb9570
-
-    // 0x1cdeb9574, 0x1cdeb957c, 0x1ce1f9000
-    let keyPath = swift_getKeyPath(pattern: keyPathPattern_0xa40)
-    sret.storeBytes(of: keyPath, toByteOffset: 0x10, as: UnsafeRawPointer.self) // 0x1cdeb9580
-
-    // 0x1cdeb9584
-    sret.storeBytes(of: false, toByteOffset: 0x18, as: Bool.self)
-
-    // UNREAD 0x1cdeb9588, 0x1cdeb0e54
-    let x20 = unread_0x1cdeb0e54(0)
-
-    // 0x1cdeb9594, 0x1cdeb95c4, 0x1cdeb0cdc, 0x1e7911000, 0x1ce1f9000
-    // UNREAD 0x1cdeb0cdc
-    let witness1 = unread_0x1cdeb0cdc(x20, /* 0x1e7911000+0x7a8 */ nil, /* 0x1ce1f9000+0x7a8 */ nil)
-
-    // 0x1cdeb95d0, 0x1cdeb95d4
-    let env1 = SwiftUI_Environment_init(x20, x20, witness1)      // 0x1d0148150
-    sret.storeBytes(of: env1.x0, toByteOffset: 0x20, as: UInt.self)     // 0x1cdeb95d8
-    sret.storeBytes(of: env1.w1, toByteOffset: 0x28, as: UInt8.self)    // 0x1cdeb95dc
-
-    // 0x1cdeb95e0, 0x1cdecf7c8
-    let presentationMeta = NowPlayingViewModel_Presentation_metadataAccessor(0)  // 0x1cdeb95e4
-    let y20 = presentationMeta
-
-    // 0x1cdeb95ec, 0x1cdeb9624, 0x1cdeb0cdc, 0x1e7910000, 0x1cdecf000, 0x1ce1ec000
-    // UNREAD 0x1cdeb0cdc
-    let witness2 = unread_0x1cdeb0cdc(y20, nil, nil)
-
-    // 0x1cdeb9628, 0x1cdeb962c
-    let env2 = SwiftUI_Environment_init(y20, y20, witness2)      // 0x1d0148150
-    sret.storeBytes(of: env2.x0, toByteOffset: 0x30, as: UInt.self)     // 0x1cdeb9630
-    sret.storeBytes(of: env2.w1, toByteOffset: 0x38, as: UInt8.self)    // 0x1cdeb9634
-}
+// UNREAD 0x1cdeb9554
 
 // UNREAD 0x1cdebdf88, 0x1cded78b0
 // UNREAD 0x1cded78b0, 0x1cdebdf88
