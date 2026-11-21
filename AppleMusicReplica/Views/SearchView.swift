@@ -16,7 +16,7 @@ struct SearchView: View {
 
         var title: String {
             switch self {
-            case .appleMusic: return "Apple Music"
+            case .appleMusic: return "Search"
             case .library: return "Library"
             }
         }
