@@ -22,6 +22,11 @@ extension MCUI {
         func view(atIndex: Int) -> Lookup   // 0x1ce2489d4, 0x1ce13f440
     }
 
+    // 0x1cded78b0
+    func fn_1cded78b0(_ request: Int, _ argument0: UnsafeRawPointer?, _ argument1: UnsafeRawPointer?, _ argument2: UnsafeRawPointer?) -> (UnsafeRawPointer, Int) {
+        return fn_1cdeb0b24(request, argument0, argument1, argument2, UnsafeRawPointer(bitPattern: 0x1ce23c4f8)!) // 0x1cded78c0
+    }
+
     // 0x1ce23c4f8, 0x1cded78b0
     // 0x1cded7910
     // UNREAD 0x800000d0

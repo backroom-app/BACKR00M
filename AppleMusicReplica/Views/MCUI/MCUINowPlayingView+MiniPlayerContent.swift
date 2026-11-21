@@ -744,9 +744,10 @@ func port_1ce176ca8_stub() {
 
 // 0x1cded78c8
 // 0x1cded78b0
-// UNREAD 0x1cded78b0
-// 0x1cded78b0
-// UNREAD 0x1cded78b0
+func fn_1cded78b0(_ request: Int, _ argument0: UnsafeRawPointer?, _ argument1: UnsafeRawPointer?, _ argument2: UnsafeRawPointer?) -> (UnsafeRawPointer, Int) {
+    return fn_1cdeb0b24(request, argument0, argument1, argument2, UnsafeRawPointer(bitPattern: 0x1ce23c4f8)!) // 0x1cded78c4
+}
+
 func port_1cded78c8_stub() -> AnyObject {
     // UNREAD 0x1cded78b0
     // UNREAD 0x1d0177980
@@ -796,12 +797,12 @@ typealias Word = UInt64
 // UNREAD 0x1ce213860
 
 // 0x1ce176c54, 0x1ce176c64
-// UNREAD 0x1cdeebf70
+// 0x1cdeebf70
 
 // 0x1ce176c68, 0x1ce176c7c
 
 // 0x1ce176c80, 0x1ce176c88
-// UNREAD 0x1cded7c40
+// 0x1cded7c40
 
 // 0x1ce176c8c, 0x1ce176ca4
 // 0x1cdeebf70
@@ -813,8 +814,8 @@ typealias Word = UInt64
 // 0x1e8d38a30
 // 0x1cded78c8
 // UNREAD 0x1d0140210
-// UNREAD 0x1cdeebf70
-// UNREAD 0x1cded7c40
+// 0x1cdeebf70
+// 0x1cded7c40
 // UNREAD 0x1ce213860
 // UNREAD 0x1ce176ca8
 #endif
@@ -823,6 +824,11 @@ typealias Word = UInt64
 // 0x1cdeea158
 
 typealias P = UnsafeRawPointer
+
+// 0x1cdeebf70
+func fn_1cdeebf70(x0: P, x1: P, x8: P, x20: P) {
+    port_1cdeea158(x0: x0, x1: x1, x8: x8, x20: x20) // 0x1cdeebf74
+}
 
 func port_1cdeea158(x0: P, x1: P, x8: P, x20: P) {
     // 0x1cdeea158, 0x1cdeea170
