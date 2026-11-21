@@ -1007,7 +1007,6 @@ extension HostedContent {
         _ = boxA
 
         // 0x1cdffb1dc, 0x1cdffb234
-        // UNREAD 0x1cdffd504
         // UNREAD 0x1cdffd52c
         // UNREAD 0x1e0169430
         var swifterror: Error? = nil
@@ -1406,9 +1405,25 @@ extension HostedContent {
 
         // 0x1cdff96c4, 0x1cdff96cc
         // 0x1cdff96d0
-        // UNREAD 0x1cdff9874
+        fn_1cdff9874(flag) // 0x1cdff9874
+    }
+
+    func fn_1cdff9874(_ flag: Bool) {
+        _$observationRegistrar.access(self, keyPath: \.selectedContent) // 0x1cdff9900
+        guard let selected = selectedContent else {
+            unread_1cdff99dc(nil, flag) // 0x1cdff99bc
+            return
+        }
+        _$observationRegistrar.access(self, keyPath: \.contentAvailability) // 0x1cdff993c
+        if contentAvailability[selected] == true {
+            unread_1cdff99dc(selected, flag) // 0x1cdff998c
+        } else {
+            unread_1cdff99dc(nil, flag) // 0x1cdff99bc
+        }
     }
 }
+
+func unread_1cdff99dc(_ content: ID?, _ flag: Bool) { fatalError("UNREAD 0x1cdff99dc") }
 
 // 0x1cdff9874, 0x1cdeb13fc, 0x1cdee44d4
 // 0x1cdeeeb38, 0x1cdebcb1c, 0x1cdffe54c, 0x1cdffe4e4, 0x1cdffe534
@@ -1887,7 +1902,7 @@ final class Wave9_volumeControlInit_0x1ce13e9d4 {
         //   +0x20: UInt16, initial 1 // 0x1ce13ea14
         //   +0x22: Bool, initial false // 0x1ce13ea18
         // 0x1ce13ea20
-        // UNREAD 0x1ce13ea28: bl 0x1d0143960 (Observation.Registrar.init, sret x8 = x19 + offset) // 0x1ce13ea28
+        let innerRegistrar = Observation.Registrar() // 0x1ce13ea28
         self.p20 = x19
         // UNREAD 0x1ce13ea3c: bl 0x1d0143960 (Observation.Registrar.init, sret x8 = self + offset) // 0x1ce13ea3c
         self.observationRegistrar = Observation.Registrar() // 0x1ce13ea3c

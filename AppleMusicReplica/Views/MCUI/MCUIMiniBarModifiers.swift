@@ -253,9 +253,8 @@ extension ApplyingWidthConstraints {
         // 0x1cdebf580, 0x1cdebf590
         // 0x1cdebf594, 0x1cdeb0b54, 0x1e790c000, 0x1ce211000
         // 0x1cdebf5a8, 0x1cdebf5e4
-        // 0x1cdebf5e8, 0x1cdeb2e54
-        // UNREAD 0x1cdeb2e54
-        let layoutTag = /* UNREAD 0x1cdeb2e54 */ readLayoutTag(self.layout)
+        // 0x1cdebf5e8
+        let layoutTag = unread_1cdeb2e54(self.layout)   // 0x1cdeb2e54
 
         var phoneOrOther: UInt8
         if layoutTag == 4 || layoutTag > 1 {
@@ -289,12 +288,12 @@ extension ApplyingWidthConstraints {
         // 0x1cdebf71c, 0x1cdebf734
         // 0x1d013fa40
         // 0x1cdeb0898
-        let actionBox = allocAndCopy(/* UNREAD 0x1cdeb0898 */ capture: resultBuffer)
+        let actionBox = unread_1cdeb0898(resultBuffer)   // 0x1cdeb0898
 
         // UNREAD 0x1cdebf74c, 0x1cdebf764, 0x1cdeef000
         // 0x1cdebf768, 0x1cdebf778, 0x1ce153000
         let action = Closure(fn: /* 0x1cdeef3ec */ nil, ctx: nil,
-                             fn2: /* UNREAD 0x1ce153000+0xd4 */ nil, ctx2: actionBox)
+                             fn2: fn_1ce1530d4, ctx2: actionBox)   // 0x1ce1530d4
 
         // 0x1cdebf77c
         var ofValue = phoneOrOther
@@ -304,7 +303,7 @@ extension ApplyingWidthConstraints {
         let secondBox = allocBox(size: 0x11, store: phoneOrOther)   // 0x1d013fa40
         // 0x1cdecfb18
         // UNREAD 0x1cdebf7c4, 0x1cdecfa88
-        let ctxB = /* UNREAD 0x1cdecfa88 */ makeContextB()
+        let ctxB = unread_1cdecfa88()   // 0x1cdecfa88
         // 0x1cdebf7cc, 0x1cdebf7e0, 0x1ee6b5000, 0x1ce153000
         // 0x1cdebf7e4, 0x1cdebf800
         // 0x1cdebf804, 0x1d014ba60
@@ -334,7 +333,7 @@ extension ApplyingWidthConstraints {
 // 0x1ce186624
 // 0x1ce186624, 0x1ce185000, 0x1ce18578c
 // 0x1ce186634, 0x1ce186654
-// UNREAD 0x1ce18578c
+// 0x1ce18578c
 
 // 0x1ce18663c
 // 0x1ce18663c, 0x1ce185000, 0x1ce18586c
@@ -351,8 +350,8 @@ extension ApplyingWidthConstraints {
 // 0x1ce18689c, 0x1ce185930
 
 
-// UNREAD 0x1cdee01b4
-// UNREAD 0x1ce185930
+// 0x1cdee01b4
+// 0x1ce185930
 // UNREAD 0x1cdec6c98
 
 // 0x1ce185930
@@ -390,7 +389,8 @@ extension ApplyingWidthConstraints {
 
 // 0x1cdee01b4, 0x1cded8670, 0x1ce18d59c, 0x1cdee1afc
 // 0x1cdeb0b54, 0x1ce1bdac0
-// UNREAD 0x1ce18d59c, 0x1cded8670, 0x1cdee01b4, 0x1cdee1afc, 0x1cdeb0b54, 0x1ce1bdac0
+// UNREAD 0x1cded8670, 0x1cdee1afc, 0x1cdeb0b54, 0x1ce1bdac0
+// 0x1ce18d59c
 // 0x1ce18586c
 // 0x1cdee01b4
 // 0x1cded8670
