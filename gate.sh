@@ -1,5 +1,6 @@
 #!/bin/sh
 cd "$(dirname "$0")" || exit 1
+scripts/mcui-parse.sh || exit 1
 scripts/mcui-address-comments.sh || exit 1
 scripts/mcui-no-raw-memory.sh || exit 1
 scripts/mcui-unread-stops.sh || exit 1
