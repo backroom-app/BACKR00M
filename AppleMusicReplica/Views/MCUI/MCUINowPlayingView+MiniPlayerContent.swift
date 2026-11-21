@@ -1020,8 +1020,19 @@ func fn_1ce13a948() -> some View {
 // UNREAD 0x1ce13a944
 func unread_1ce13a944() -> some View { fatalError("UNREAD 0x1ce13a944") }
 
-// UNREAD 0x1ce13a960, 0x1cdee709c
-func unread_0x1ce13a960() -> some View { fatalError("UNREAD 0x1ce13a960") }
+// 0x1ce13a960
+func fn_1ce13a960(_ capturedFirst: Any, _ capturedSecond: Any) -> Any {
+    // 0x1cdedf9bc
+    let first = unread_0x1cdedf9bc(0xff, capturedFirst, capturedSecond)
+    // 0x1cdee2878
+    let second = unread_0x1cdee2878(0xff, capturedFirst, capturedSecond)
+    // 0x1cdee0c74
+    let third = unread_0x1cdee0c74(0xff, capturedFirst, capturedSecond)
+    // 0x1cdee8944
+    return unread_1ce13a960_foreach(first, second, third)
+}
+// UNREAD 0x1ce13a960
+func unread_1ce13a960_foreach(_ first: Any, _ second: Any, _ third: Any) -> Any { fatalError("UNREAD 0x1ce13a960") }
 // 0x1ce13a964, 0x1ce13a978
 // 0x1ce13a97c, 0x1ce13a9b4, 0x1cdedf9bc, 0x1cdee2878
 // 0x1ce13a9b8
