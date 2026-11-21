@@ -417,7 +417,6 @@ struct SearchView: View {
         .onScrollGeometryChange(for: CGFloat.self) {
             $0.contentOffset.y + $0.contentInsets.top
         } action: { _, offset in toolbarScrolled = offset > 4 }
-        .background(Color.black.ignoresSafeArea())
     }
 
     private func playLocal(_ song: MediaItem) {
@@ -529,6 +528,13 @@ struct SearchView: View {
         }
     }
 
+    private var glassCard: some View {
+        Color.clear
+            .glassEffect(.regular, in: .rect(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 3)
+    }
+
     /// One suggestion row: magnifier, term, 52 pt tall so the list's own
     /// separator lands on the row boundary the trace draws it on.
     private func suggestionRow(_ term: String) -> some View {
@@ -567,7 +573,7 @@ struct SearchView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .listRowBackground(Color.clear)
+        .listRowBackground(glassCard)
         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
         // Without this a plain list insets the separator to the row's text
         // (x=45.3 here); the trace's dividers start at the row's own leading
@@ -852,7 +858,7 @@ struct SearchView: View {
                         }
                     }
                     .plainMenuTint()
-                    .listRowBackground(Color.clear)
+                    .listRowBackground(glassCard)
                 }
             }
         }
@@ -874,7 +880,7 @@ struct SearchView: View {
                         }
                     }
                     .plainMenuTint()
-                    .listRowBackground(Color.clear)
+                    .listRowBackground(glassCard)
                 }
             }
         }
@@ -899,7 +905,7 @@ struct SearchView: View {
         Section {
             ForEach(catalog.rows) { row in
                 rowView(row)
-                    .listRowBackground(Color.clear)
+                    .listRowBackground(glassCard)
                     // The trace has rows starting at 20 pt (artwork at x=60 px);
                     // a plain list insets to 16.
                     .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
@@ -926,7 +932,7 @@ struct SearchView: View {
                         }
                     }
                     .plainMenuTint()
-                    .listRowBackground(Color.clear)
+                    .listRowBackground(glassCard)
                 }
             }
         }
