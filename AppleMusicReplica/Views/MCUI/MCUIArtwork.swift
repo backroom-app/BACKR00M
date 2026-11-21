@@ -194,15 +194,21 @@ extension MCUI.Artwork: View {
         let stillAspectRatio = MCUI.miniPlayerStillAspectRatio(treatment)              // 0x1cdedebe0
         Color.clear                                                                    // 0x1cdedebac
             .overlay(alignment: .center) {                                             // 0x1cdedec84
-                unread_0x1cdff7624()                                                   // UNREAD 0x1cdff7624
+                // 0x1cdff7624
+                unread_0x1cdff6934()                                                   // UNREAD 0x1cdff6934
             }
             .frame(maxHeight: unread_0x1cdedebf8(), alignment: .center)                // UNREAD 0x1cdedebf8
             .accessibilityLabel(label)                                                 // 0x1cdedee48
-            .accessibilityInputLabels(unread_0x1cdeef1c8())                            // UNREAD 0x1cdedef00
+            .accessibilityInputLabels(unread_0x1cdeef1c8())                            // 0x1cdedef00
             .accessibilityAddTraits(.isButton)                                         // 0x1cdedef30
             .accessibilityHint(unread_0x1cdedff00())                                   // UNREAD 0x1cdedff00
             .modifier(unread_0x1cdee9428())                                            // UNREAD 0x1cdeded48
             .modifier(unread_0x1cdedfc50())                                            // UNREAD 0x1cdedf044
+    }
+
+    // 0x1cdff6934
+    func unread_0x1cdff6934() -> some View {
+        EmptyView()
     }
 }
 #endif
@@ -246,7 +252,32 @@ extension MCUI.Artwork: View {
 // 0x1ce118a80
 //     let hasHostedContent = hostedContentID != nil                           // 0x1cdec8c80, 0x1ce1188fc
 // 0x1cdf5f7b0
-// UNREAD 0x1cdf5e894, 0x1e6378618
+// UNREAD 0x1e6378618
+// 0x1cdf5e894
+func fn_1cdf5e894<Input, Kind: BinaryInteger, Value: BinaryInteger>(_ input: Input, kind: Kind, value: Value) -> Double {
+    let base = unread_1ce12b58c(input)
+    let tail = unread_1ce0ba210(input)
+    var extra: Double = 0
+    if kind <= 1 {
+        var d2: Double = 2
+        var d3: Double = value == 3 ? 4 : 2
+        d3 = value == 0 ? 10 : d3
+        d2 = value == 9 ? 2 : d3
+        extra = kind == 0 ? d2 : 0
+    } else if kind == 2 {
+        extra = value == 9 ? 28 : (value == 6 ? 26 : 28)
+    } else if kind == 3 {
+        let index = Int(value) - 2
+        extra = index >= 0 && index <= 5 ? unread_1cdf5e894_table(index) : 9
+    }
+    return base + 40 + 8 + 100 + tail + 8 + 30 + extra
+}
+// UNREAD 0x1ce12b58c
+func unread_1ce12b58c<Input>(_ input: Input) -> Double { fatalError() }
+// UNREAD 0x1ce0ba210
+func unread_1ce0ba210<Input>(_ input: Input) -> Double { fatalError() }
+// UNREAD 0x1ce1ee000
+func unread_1cdf5e894_table(_ index: Int) -> Double { fatalError() }
 // UNREAD 0x1ce1940ac
 //     AnimatableArtworkBackground(image: image, layoutRegion: r.<rect>, effectConfiguration: r.<+0x24>)   // 0x1ce119908
 //       .overlay(alignment: .center) {                                        // 0x1ce118a84
@@ -257,7 +288,21 @@ extension MCUI.Artwork: View {
 // 0x1ce238b84
 // 0x1ce2437a4
 // UNREAD 0x1ce09cab8
-// UNREAD 0x1ce1d6af8
+func fn_1ce1d6af8(_ image: UIImage?) -> UIImage? {  // 0x1ce1d6af8
+    unread_1ce1d6af8_store(image)  // 0x1e6369298
+    unread_1ce1d6bd8(nil)  // 0x1ce1d6bd8
+    if let image {
+        let layer = CALayer()
+        layer.isOpaque = true
+        layer.drawsAsynchronously = true
+        layer.contents = image.cgImage
+        unread_1ce1d6bd8(layer)  // 0x1ce1d6bd8
+    }
+    return image
+}
+func unread_1ce1d6af8_store(_ image: UIImage?) { fatalError("UNREAD 0x1ce1d6af8 field store") }
+func unread_1ce1d6bd8(_ layer: CALayer?) { fatalError("UNREAD 0x1ce1d6bd8") }
+func unread_1cdece110() -> RawPtr { fatalError("UNREAD 0x1cdece110") }
 
 // 0x1ce243c00
 // 0x1ce0a93e4
@@ -535,6 +580,7 @@ extension MCUI {
 // 0x1ce2258f9
 // 0x1cdeea158
 #if MCUI_NEEDS_MCUI
+func unread_1ce0143dc() { fatalError("UNREAD 0x1ce0143dc") }
 extension MCUI {
     struct PrimaryArtworkView<A: NowPlayingController>: View {
         let artworkTreatment: any NPVM.NowPlayingArtworkTreatment   // 0x1cdece5d8
@@ -555,7 +601,7 @@ extension MCUI {
                             .onTapGesture(count: 1) {   // 0x1ce01408c, 0x1ce016714, 0x1ce01420c
                                 guard layout != .regularExtended else { return }   // 0x1ce0142ac
                                 if hostedContent.displayedContent != nil {   // 0x1ce1fd758, 0x1ce014344
-                                    // UNREAD 0x1ce0143dc
+                                    unread_1ce0143dc() // 0x1ce0143dc
                                     // UNREAD 0x1cdff8f38, 0x1ce01446c
                                 }
                             }
@@ -668,7 +714,7 @@ extension MCUI {
 // 0x1ce0ab9c8
 // 0x1ce0aba0c
 //               Color.black.opacity(0.25)                                        // 0x1ce0aba24
-// UNREAD 0x1ce0aba44
+// 0x1ce0aba44
 // 0x1ce0aba50
 //                   .foregroundStyle(.white)                                     // 0x1ce0aba7c
 // 0x1ce243b60
@@ -694,6 +740,8 @@ extension MCUI {
 // 0x1ce0aeb40
 
 #if MCUI_UNREAD
+func unread_1cdee9838() { fatalError("UNREAD 0x1cdee9838") }
+func unread_1cdece3d4() { fatalError("UNREAD 0x1cdece3d4") }
 func wave10_artworkCornerStyleInitial_0x1ce0a93e4() {
     func artworkCornerStyleLazyStateSetup(receiver: UnsafeMutableRawPointer, resultBuffer: UnsafeMutableRawPointer) { // 0x1ce0a93e4
         let receiverSaved = receiver // 0x1ce0a9408
@@ -724,7 +772,7 @@ func wave10_artworkCornerStyleInitial_0x1ce0a93e4() {
             } // 0x1ce0a9630
             swiftUIStateWrappedValueGet(into: sharedScratch, from: typeDValue) // 0x1ce0a963c
             let unknownAccessorPointer = pointerTo1cdece110() // 0x1ce0a9664
-            // UNREAD 0x1ce0a9674
+            unread_1cdece3d4() // 0x1ce0a9674
             let dyldFlag = loadWord(globalPointer(0x1e010b000, slot: 0x5f8)) // 0x1ce0a9678
             witnessAt(typeBMetadata, 0x68)(typeBScratch, dyldFlag, typeCScratch) // 0x1ce0a96a0
             let typeAFieldOffset = typeAMetadata.fieldOffset(0x30) // 0x1ce0a96a8
@@ -737,7 +785,8 @@ func wave10_artworkCornerStyleInitial_0x1ce0a93e4() {
             } // 0x1ce0a9700
             // UNREAD 0x1ce0a971c
             let unknownAccessorPointerAlt = pointerTo1cdece110Alt() // 0x1ce0a9738
-            // UNREAD 0x1ce0a9750
+            unread_1cdee9838() // 0x1ce0a9750
+            // UNREAD 0x1ce0a9768
         } // 0x1ce0a95f8
         return // 0x1ce0a9788
     } // 0x1ce0a9788
@@ -745,8 +794,9 @@ func wave10_artworkCornerStyleInitial_0x1ce0a93e4() {
     func defaultCornerStyleClosure(into resultBuffer: UnsafeMutableRawPointer) { // 0x1ce0a9794
         let closureResult = resultBuffer // 0x1ce0a97a8
         closureResult.initialize(to: 0) // 0x1ce0a97ac
-        // UNREAD 0x1ce0a97b4
-        let storedFieldOffset = loadInt32(zeroArgumentMetadata, offset: 0x14) // 0x1ce0a97b8
+        // 0x1ce0a97b4
+        let zeroArgumentMetadata = unread_1cdece110()  // 0x1cdece110
+        let storedFieldOffset = zeroArgumentMetadata.load(fromByteOffset: 0x14, as: Int32.self) // 0x1ce0a97b8
         let caseIndexPointer = globalPointer(0x1e0108000, slot: 0x3c0) // 0x1ce0a97bc
         let caseIndex = caseIndexPointer.load(as: Int32.self) // 0x1ce0a97c4
         let roundedCornerStyleMetadata = swiftUIRoundedCornerStyleMetadata() // 0x1ce0a97cc
