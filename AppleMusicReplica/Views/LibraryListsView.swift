@@ -420,6 +420,128 @@ enum ArtistAlbumGroup: String, CaseIterable, Identifiable {
     }
 }
 
+struct ArtistCustomGroup: Codable, Identifiable, Equatable {
+    let id: String
+    var name: String
+    var albumIDs: [String]
+}
+
+enum ArtistPage: Hashable {
+    case group(ArtistAlbumGroup)
+    case custom(String)
+
+    var customID: String? {
+        if case .custom(let id) = self { return id }
+        return nil
+    }
+}
+
+@MainActor
+final class ArtistCustomGroups: ObservableObject {
+    static let shared = ArtistCustomGroups()
+    private static let storageKey = "artist.groups.v1"
+    @Published private var byArtist: [String: [ArtistCustomGroup]]
+
+    init() {
+        let data = UserDefaults.standard.data(forKey: Self.storageKey) ?? Data()
+        byArtist = (try? JSONDecoder().decode([String: [ArtistCustomGroup]].self, from: data)) ?? [:]
+    }
+
+    func groups(for artist: String) -> [ArtistCustomGroup] {
+        byArtist[Self.key(artist)] ?? []
+    }
+
+    @discardableResult
+    func add(name: String, albumIDs: [String], for artist: String) -> String {
+        let id = UUID().uuidString
+        byArtist[Self.key(artist), default: []].append(ArtistCustomGroup(id: id, name: name, albumIDs: albumIDs))
+        save()
+        return id
+    }
+
+    func remove(id: String, for artist: String) {
+        byArtist[Self.key(artist)]?.removeAll { $0.id == id }
+        save()
+    }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(byArtist) {
+            UserDefaults.standard.set(data, forKey: Self.storageKey)
+        }
+    }
+
+    private static func key(_ artist: String) -> String {
+        ArtistCredits.primary(artist).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+}
+
+struct ArtistGroupAlbumChoice: Identifiable {
+    let id: String
+    let title: String
+    let subtitle: String
+}
+
+private struct NewArtistGroupSheet: View {
+    let choices: [ArtistGroupAlbumChoice]
+    let onSave: (String, [String]) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var picked: Set<String> = []
+
+    private var canSave: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !picked.isEmpty
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    TextField("Group name", text: $name)
+                }
+                Section("Albums") {
+                    ForEach(choices) { choice in
+                        Button {
+                            if picked.contains(choice.id) {
+                                picked.remove(choice.id)
+                            } else {
+                                picked.insert(choice.id)
+                            }
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(choice.title)
+                                    Text(choice.subtitle)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: picked.contains(choice.id) ? "checkmark.circle.fill" : "circle")
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .navigationTitle("New Group")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Save") {
+                        onSave(name.trimmingCharacters(in: .whitespacesAndNewlines),
+                               choices.map(\.id).filter(picked.contains))
+                        dismiss()
+                    }
+                    .disabled(!canSave)
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
 struct LocalArtistCatalogView: View {
     let artistName: String
 
@@ -427,9 +549,11 @@ struct LocalArtistCatalogView: View {
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var player = MusicBackend.shared.player
     @ObservedObject private var favorites = FavoritesStore.shared
+    @ObservedObject private var customStore = ArtistCustomGroups.shared
     @State private var filter = ""
     @State private var pendingAdd: PendingPlaylistAdd?
-    @State private var selected: ArtistAlbumGroup = .albums
+    @State private var selected: ArtistPage = .group(.albums)
+    @State private var showNewGroup = false
     @State private var dragX: CGFloat = 0
     @State private var pageWidth: CGFloat = 390
 
@@ -440,6 +564,7 @@ struct LocalArtistCatalogView: View {
         let coverURL: URL?
         let tracks: [MediaItem]
         let group: ArtistAlbumGroup
+        let albumID: String?
     }
 
     private func isBy(_ track: MediaItem) -> Bool {
@@ -484,32 +609,55 @@ struct LocalArtistCatalogView: View {
             let year = ordered.compactMap(\.year).first.map(String.init)
             let countLabel = "\(ordered.count) \(ordered.count == 1 ? "song" : "songs")"
             let sub = [genre, year, countLabel].compactMap { $0 }.joined(separator: " · ")
-            let group = index.albums
-                .first { $0.title == key && $0.tracks.contains(where: isBy) }
-                .map { ArtistAlbumGroup.of($0, artist: artistName) } ?? .albums
-            return EraSection(id: key, name: key, subtitle: sub, coverURL: cover,
-                              tracks: ordered, group: group)
+            let album = index.albums.first { $0.title == key && $0.tracks.contains(where: isBy) }
+            return EraSection(id: key, name: key, subtitle: sub, coverURL: cover, tracks: ordered,
+                              group: album.map { ArtistAlbumGroup.of($0, artist: artistName) } ?? .albums,
+                              albumID: album?.id)
         }
     }
 
-    private var pageGroups: [ArtistAlbumGroup] {
+    private var pages: [ArtistPage] {
         let present = Set(sections(from: artistTracks).map(\.group))
-        return ArtistAlbumGroup.allCases.filter(present.contains)
+        return ArtistAlbumGroup.allCases.filter(present.contains).map(ArtistPage.group)
+            + customStore.groups(for: artistName).map { ArtistPage.custom($0.id) }
+    }
+
+    private func title(of page: ArtistPage) -> String {
+        switch page {
+        case .group(let group): group.rawValue
+        case .custom(let id): customStore.groups(for: artistName).first { $0.id == id }?.name ?? ""
+        }
+    }
+
+    private func sections(for page: ArtistPage, in all: [EraSection]) -> [EraSection] {
+        switch page {
+        case .group(let group):
+            return all.filter { $0.group == group }
+        case .custom(let id):
+            let ids = Set(customStore.groups(for: artistName).first { $0.id == id }?.albumIDs ?? [])
+            return all.filter { $0.albumID.map(ids.contains) ?? false }
+        }
+    }
+
+    private var albumChoices: [ArtistGroupAlbumChoice] {
+        sections(from: artistTracks).compactMap { section in
+            section.albumID.map { ArtistGroupAlbumChoice(id: $0, title: section.name, subtitle: section.subtitle) }
+        }
     }
 
     private func swipeChanged(_ dx: CGFloat) {
-        let pages = pageGroups
-        let index = pages.firstIndex(of: selected) ?? 0
-        let canMove = dx < 0 ? index < pages.count - 1 : index > 0
+        let list = pages
+        let index = list.firstIndex(of: selected) ?? 0
+        let canMove = dx < 0 ? index < list.count - 1 : index > 0
         dragX = canMove ? dx : dx / 4
     }
 
     private func swipeEnded() {
-        let pages = pageGroups
-        let index = pages.firstIndex(of: selected) ?? 0
+        let list = pages
+        let index = list.firstIndex(of: selected) ?? 0
         let step = dragX < -pageWidth * 0.15 ? 1 : (dragX > pageWidth * 0.15 ? -1 : 0)
         let target = index + step
-        guard step != 0, pages.indices.contains(target) else {
+        guard step != 0, list.indices.contains(target) else {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { dragX = 0 }
             return
         }
@@ -519,14 +667,14 @@ struct LocalArtistCatalogView: View {
             var instant = Transaction()
             instant.disablesAnimations = true
             withTransaction(instant) {
-                selected = pages[target]
+                selected = list[target]
                 dragX = 0
             }
         }
     }
 
-    private func pageScroll(_ group: ArtistAlbumGroup, _ all: [EraSection]) -> some View {
-        let list = all.filter { $0.group == group }
+    private func pageScroll(_ page: ArtistPage, _ all: [EraSection]) -> some View {
+        let list = sections(for: page, in: all)
         return ScrollView(showsIndicators: false) {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(list) { section in
@@ -541,40 +689,73 @@ struct LocalArtistCatalogView: View {
             }
             .padding(.bottom, 60)
         }
-        .id(group)
+        .id(page)
     }
 
     var body: some View {
-        let pages = pageGroups
-        let index = pages.firstIndex(of: selected) ?? 0
-        let shown = pages.indices.contains(index) ? pages[index] : .albums
+        let list = pages
+        let index = list.firstIndex(of: selected) ?? 0
+        let shown: ArtistPage? = list.indices.contains(index) ? list[index] : nil
         let shownSections = sections(from: searchedTracks)
         let neighborIndex = index + (dragX < 0 ? 1 : -1)
         return ZStack {
-            pageScroll(shown, shownSections)
+            pageScroll(shown ?? .group(.albums), shownSections)
                 .offset(x: dragX)
-            if dragX != 0, pages.indices.contains(neighborIndex) {
-                pageScroll(pages[neighborIndex], shownSections)
+            if dragX != 0, list.indices.contains(neighborIndex) {
+                pageScroll(list[neighborIndex], shownSections)
                     .offset(x: dragX + (dragX < 0 ? pageWidth : -pageWidth))
                     .allowsHitTesting(false)
             }
         }
         .gesture(HorizontalPageSwipe(onChanged: swipeChanged, onEnded: swipeEnded))
         .overlay {
-            if pages.count > 1 {
-                StatsPageDots(count: pages.count, index: index)
+            if list.count > 1 {
+                StatsPageDots(count: list.count, index: index)
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .background(Color.black)
-        .navigationTitle(pages.isEmpty ? artistName : shown.rawValue)
+        .navigationTitle(shown.map(title(of:)) ?? artistName)
         .navigationBarTitleDisplayMode(.large)
         .usesToolbarBackgroundSetting()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showNewGroup = true } label: {
+                    Image(systemName: "plus")
+                }
+                .circularEllipsisChrome()
+                .accessibilityLabel("New Group")
+            }
+            .usesToolbarBackgroundSetting()
+            if let customID = shown?.customID {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button(role: .destructive) {
+                            customStore.remove(id: customID, for: artistName)
+                            selected = .group(.albums)
+                        } label: {
+                            Label("Delete Group", systemImage: "trash")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .circularEllipsisChrome()
+                    }
+                    .plainMenuTint()
+                }
+                .usesToolbarBackgroundSetting()
+            }
+        }
         .searchable(text: $filter,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search \(artistName)")
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
+        }
+        .sheet(isPresented: $showNewGroup) {
+            NewArtistGroupSheet(choices: albumChoices) { name, ids in
+                let id = customStore.add(name: name, albumIDs: ids, for: artistName)
+                selected = .custom(id)
+            }
         }
         .preferredColorScheme(.dark)
     }
