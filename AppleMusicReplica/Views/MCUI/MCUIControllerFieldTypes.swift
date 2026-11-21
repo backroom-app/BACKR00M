@@ -33,11 +33,11 @@ extension MCUI.NowPlayingViewController {
     }
 
     // 0x1cdee0d48
-    func uninstall_1cdee0d48(animated: Bool) {
+    func fn_1cdee0d48(animated: Bool) {
         if isMiniPlayerInstalled {
             let phase = nowPlayingController.viewModel.lifecycle.transitionPhase
             if phase != .expanded && phase != .collapsed {
-                // 0x1cdee0f38
+                MCUI.nowPlayingLogger.log(level: .default, "Deferring mini player uninstall until full window player transition completes")
                 deferredMiniPlayerChange = MCUI.DeferredMiniPlayerChange<Controller>(kind: .uninstallation, animated: animated)
                 return
             }

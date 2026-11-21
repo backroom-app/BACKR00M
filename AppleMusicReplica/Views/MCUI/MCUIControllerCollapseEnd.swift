@@ -61,7 +61,7 @@ extension MCUI.NowPlayingViewController {
         deferredMiniPlayerChange = nil                                // 0x1ce1b61d0
         switch change.kind {
         case .uninstallation:                                         // 0x1ce1b61d8
-            uninstall_1cdee0d48(animated: change.animated)            // 0x1ce1b61e0
+            fn_1cdee0d48(animated: change.animated)            // 0x1ce1b61e0
         case .installation:
             install_1cdee1050(animated: change.animated)              // 0x1ce1b61e4
         }

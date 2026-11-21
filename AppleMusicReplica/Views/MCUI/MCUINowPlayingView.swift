@@ -27,13 +27,13 @@ import Combine
 // UNREAD 0x1cdeb8580, 0x1cdeb85a8, 0x1cded78c8, 0x1cdee1c54
 // 0x1ce213960
 // 0x1cdeb85d8, 0x1ce213960, 0x1cdeb85e4, 0x1cdeb860c
-// UNREAD 0x1ce24a498
+// 0x1ce24a498
 // 0x1cdeb7478
 // 0x1ee6b7278, 0x1cdeb86f8
 // 0x1cdee2480
 // 0x1ce213990, 0x1cdeb873c, 0x1cdeb8794
 // 0x1e7910f28, 0x1cdf257ac, 0x1cdeb8824
-// UNREAD 0x1ce213990
+// 0x1ce213990
 // 0x1ce177688, 0x1ce172340, 0x1ce173340
 // 0x1cdeb7478, 0x1ce173374, 0x1ce173380, 0x1cdece438, 0x1ce173394, 0x1ce17339c
 // 0x1cdeefc48
@@ -42,7 +42,7 @@ import Combine
 func fn_1cded84cc<Flag>(_ flag: Flag) -> (Flag, AnyKeyPath, Bool) {
     (flag, unread_1ce1fc470(), false)
 }
-// UNREAD 0x1ce1fc470
+// 0x1ce1fc470
 func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
 // 0x1ce1733c8, 0x1ce1733d0, 0x1ce173428
 // 0x1cded7934
@@ -87,10 +87,10 @@ func unread_1cdeb7478_access(_ observed: Any) { fatalError("UNREAD 0x1cdeb7478")
 func unread_1cdeb7478_flag(_ observed: Any) -> Bool { fatalError("UNREAD 0x1cdeb7478") }
 
 // 0x1ce176d4c
-// UNREAD 0x1ce177fc0
+// 0x1ce177fc0
 // UNREAD 0x1d01486a0
 
-// UNREAD 0x1ce176ec8, 0x1ce176f2c, 0x1ce176cbc
+// UNREAD 0x1ce176f2c, 0x1ce176cbc
 extension MCUI {
     struct OptionalNamespaceKey: EnvironmentKey {   // 0x1ce24a498, 0x1ce233e83
         static var defaultValue: Namespace.ID? { nil }   // 0x1cdee2784, 0x1cdee2788
@@ -156,7 +156,7 @@ extension MCUI {
                 .overlay(alignment: .top) {   // 0x1cdeddd38, 0x1cdeddd80, 0x1cdee71b8, 0x1cdeb39e0
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
                     // 0x1cdeb9554
-                    MiniPlayerContentView<A>(controller: RootController<A>())
+                    MiniPlayerContentView<A>()
                         // 0x1cdeb3ff8, 0x1cdeb3efc, 0x1cdeb3fb8, 0x1cdeb3fac
                         .accessibilityAddTraits(presentation.playerStyle == .mini ? .isModal : AccessibilityTraits([]))
                         // 0x1cdeb4058, 0x1cdeb40a0
@@ -249,8 +249,8 @@ extension MCUI {
 // UNREAD 0x1cdeb9588, 0x1cdeb9590
 // 0x1cdeb0cdc
 // 0x1cdeb95c4, 0x1cdeb9618
-func fn_1cdeb95c4() -> (Environment<MCUI.Presentation>, Environment<MCUI.Presentation>) {
-    return (Environment(MCUI.Presentation.self), Environment(MCUI.Presentation.self))
+func fn_1cdeb95c4() -> (Environment<MCUI.NPVM.WindowProperties>, Environment<MCUI.NPVM.Presentation>) {
+    return (Environment(MCUI.NPVM.WindowProperties.self), Environment(MCUI.NPVM.Presentation.self))
 }
 // UNREAD 0x1e7911000, 0x1e7910000
 #endif

@@ -42,12 +42,13 @@ extension MCUI.NPVM.Artwork {
     // 0x1cdeec1e4
     func fn_1cdeec1e4(_ isAccessibilityCategory: Bool) {
         guard isAccessibilityTextSize != isAccessibilityCategory else { return }  // 0x1cdeec208
-        unread_1cdeec214(isAccessibilityCategory)                        // UNREAD 0x1cdeec214
-        isAccessibilityTextSize = isAccessibilityCategory                // 0x1cdeec2fc
+        fn_1cdeec214(isAccessibilityCategory)
     }
 
-    func unread_1cdeec214(_ isAccessibilityCategory: Bool) {
-        fatalError("UNREAD 0x1cdeec214")
+    // 0x1cdeec214
+    func fn_1cdeec214(_ isAccessibilityCategory: Bool) {
+        unread_1cded6c74(contrast, isAccessibilityCategory)              // UNREAD 0x1cded6c74
+        isAccessibilityTextSize = isAccessibilityCategory                // 0x1cdeec2fc
     }
 
     // UNREAD 0x1cded6c74

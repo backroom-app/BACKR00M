@@ -14,13 +14,13 @@ extension MCUI {
 
         // 0x1ce247310
         struct Standard {
-            var layout: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingButtonID> // UNREAD 0x1ce247310
+            var layout: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingButtonID>
         }
 
         // 0x1ce24732c
         struct Large {
-            var leading: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingButtonID> // UNREAD 0x1ce24732c
-            var trailing: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingButtonID> // UNREAD 0x1ce24732c
+            var leading: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingButtonID> // 0x1ce24732c
+            var trailing: (EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingButtonID> // 0x1ce24732c
         }
     }
 #endif
