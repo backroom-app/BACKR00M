@@ -44,17 +44,7 @@ func fn_1cded84cc<Flag>(_ flag: Flag) -> (Flag, AnyKeyPath) {
 // UNREAD 0x1ce1fc470
 func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
 // 0x1ce1733c8, 0x1ce1733d0, 0x1ce173428
-    func fn_1cded7934(_ environment: RawPtr, _ result: RawPtr) {  // 0x1cded7934
-        if environment.load(fromByteOffset: 0x28, as: UInt8.self) == 1 {
-            unread_1cdece54c(environment, result)  // 0x1cdece54c
-            return
-        }
-        unread_1cded7934_reportOutsideInstall(environment)  // 0x1cded79f0
-        unread_1cded7934_readDefault(environment, result)  // 0x1cded7ab8
-    }
-    func unread_1cdece54c(_ environment: RawPtr, _ result: RawPtr) { fatalError("UNREAD 0x1cdece54c") }
-    func unread_1cded7934_reportOutsideInstall(_ environment: RawPtr) { fatalError("UNREAD 0x1cded79f0") }
-    func unread_1cded7934_readDefault(_ environment: RawPtr, _ result: RawPtr) { fatalError("UNREAD 0x1cded7ab8") }
+// UNREAD 0x1cded7934
 // 0x1ce173560, 0x1ce173568, 0x1ce1735ac
 // 0x1ce17362c, 0x1ce173630, 0x4048800000000000, 0x1ce173640
 // 0x1ce173640, 0x1ce173790
