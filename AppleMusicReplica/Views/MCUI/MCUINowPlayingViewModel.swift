@@ -1645,7 +1645,7 @@ func wave9_backgroundArtworkInitPartA_0x1cdf5ed04() {
     let arg2Kept = arg2 // 0x1cdf5ed2c
     let selfIsa = self.isa // 0x1cdf5ed38
     // UNREAD 0x1cdeb0b54
-    // UNREAD 0x1e8d38a30
+    // 0x1e8d38a30
     let tmpBuf = stackBuffer(sizeFrom: globalObjectWord40) // 0x1cdf5eda0
     self.f0x10 = nil // 0x1cdf5edd4
     self.f0x20 = nil // 0x1cdf5edd8
@@ -1736,7 +1736,7 @@ func wave9_backgroundArtworkInitPartB_0x1cdf5f030() {
     x2 = 0x1ce1f3000 // 0x1cdf5f078
     x2 = x2 + 0xfb0 // 0x1cdf5f07c
     x0 = x27 // 0x1cdf5f080
-    // UNREAD 0x1cdebd834
+    // 0x1cdebd834
     x27 = AnyCancellableMetadata // 0x1cdf5f090
     w1 = ldw(x27 + 0x30) // 0x1cdf5f094
     w2 = ldh(x27 + 0x34) // 0x1cdf5f098
@@ -1879,7 +1879,7 @@ func wave9_backgroundArtworkInitPartB_0x1cdf5f030() {
     x2 = 0x1ce1f3000 // 0x1cdf5f2c8
     x2 = x2 + 0xfb0 // 0x1cdf5f2cc
     x0 = x28 // 0x1cdf5f2d0
-    // UNREAD 0x1cdebd834
+    // 0x1cdebd834
     w1 = ldw(x27 + 0x30) // 0x1cdf5f2d8
     w2 = ldh(x27 + 0x34) // 0x1cdf5f2dc
     x0 = x27 // 0x1cdf5f2e0
