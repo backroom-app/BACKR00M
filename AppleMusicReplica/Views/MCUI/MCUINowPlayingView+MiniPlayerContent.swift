@@ -51,11 +51,15 @@ extension MCUI {
         let center = unread_1cdff3998(controlC, controlD)
         return unread_1cdff321c_tail(leading, center)
     }
+    // 0x1cdeb2e54
+    static func fn_1cdeb2e54<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
+        fn_1cdeb3038(value, isInstalled, "Optional<Layout>")
+    }
     // UNREAD 0x1cdeb2e54
     static func unread_1cdeb2e54(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdeb2e54") }
     // UNREAD 0x1cdedd630
     static func unread_1cdedd630(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdedd630") }
-    // UNREAD 0x1cdec63ac
+    // 0x1cdec63ac
     static func unread_1cdec63ac(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdec63ac") }
     // UNREAD 0x1cdee0590
     static func unread_1cdee0590(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee0590") }
