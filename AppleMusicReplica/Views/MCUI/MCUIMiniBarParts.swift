@@ -39,7 +39,7 @@ extension MCUI {
     // 0x1ce248c80
     // UNREAD 0x1ce248c80
     // UNREAD 0x1ce249388, 0x1ce249380
-    // UNREAD 0x1cdf7837c
+    // 0x1cdf7837c
     // 0x1ce141d4c, 0x1ce149b14
     struct Marquee<Content> {
         let content: Content
@@ -225,11 +225,11 @@ extension MCUI {
 #if MCUI_UNREAD
 // 0x1ce14e768, 0x1ce1ddd48, 0x1ce14e750, 0x1ce150f0c, 0x1ce1420c0
 
-// UNREAD 0x1ce14e750
+// 0x1ce14e750
 // UNREAD 0x1ce150f0c
 // UNREAD 0x1ce14e768
 // UNREAD 0x1ce1ddd48
-// UNREAD 0x1cdeb0b24
+// 0x1cdeb0b24
 // UNREAD 0x1ce14e780
 // UNREAD 0x1ce14e738
 
@@ -246,7 +246,7 @@ extension TrailingView.ApplyAccessibilitySortPriority {
         let envMetadata = EnvironmentValues.self
 
         // 0x1cdff66ac, 0x1cdff6718
-        // UNREAD 0x1cdff6704, 0x1e8d38a30
+        // 0x1cdff6704, 0x1e8d38a30
         // 0x1cdff6720, 0x1cdff6744
         var envTemp = MCUI.fn_1cdee07b4(_environment) // 0x1cdee07b4
 
@@ -273,12 +273,6 @@ extension TrailingView.ApplyAccessibilitySortPriority {
                 break
             }
 
-            // 0x1cdff680c, 0x1cdff6824
-            // 0x1cdff6858, 0x1cdff6890
-            if _stringCompareWithSmolCheck(entry.name, "Center", expecting: /* UNREAD raw 0 */ 0) {
-                priority = 1.0
-                break
-            }
         }
 
         // 0x1cdff689c
@@ -366,6 +360,11 @@ extension MCUI {
     static let marqueeLogger = Logger(subsystem: "com.apple.amp.MediaCoreUI", category: "Marquee") // 0x1ce14c440
     static let marqueeLogObject = OSLog(subsystem: "com.apple.amp.MediaCoreUI", category: "Marquee") // 0x1ce14315c
 
+    // UNREAD 0x1cdec7280
+    static func unread_1cdec7280(_ a0: Any, _ a1: Any, _ a2: Any, _ a3: Any, _ a4: Any) {
+        fatalError("UNREAD 0x1cdec7280")
+    }
+
     // 0x1ce14305c
     static func fn_1ce14305c(_ context: String, _ format: StaticString) {
         os_log(.info, log: marqueeLogObject, format, context) // 0x1ce143154..0x1ce1431d4
@@ -425,6 +424,7 @@ extension MCUI {
     // UNREAD 0x1cdeb0ba8
     // UNREAD 0x1cded7c48
     // UNREAD 0x1cdec023c
+    static func unread_1cdec023c(_ values: [Any], _ types: [Any]) -> Any { fatalError("UNREAD 0x1cdec023c") }
 
     // UNREAD 0x1cdec028c
     // UNREAD 0x1cdec0244

@@ -632,8 +632,6 @@ extension MCUI {
 #if MCUI_NEEDS_MCUI
 // UNREAD 0x1ce0143f0
 func unread_1ce0143dc_log() { fatalError("UNREAD 0x1ce0143f0") }
-// UNREAD 0x1ce014430
-func unread_1ce014430_witness() { fatalError("UNREAD 0x1ce014430") }
 // 0x1cdfff504
 func fn_1cdfff504<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
     fn_1cdeb3038(value, isInstalled, "HostedContent")
@@ -675,7 +673,7 @@ extension MCUI {
                                 guard layout != .regularExtended else { return }   // 0x1ce0142ac
                                 if hostedContent.displayedContent != nil {   // 0x1ce1fd758, 0x1ce014344
                                     unread_1ce0143dc_log()                  // 0x1ce0143dc
-                                    unread_1ce014430_witness()              // 0x1ce014430
+                                    // 0x1ce014430
                                     fn_1cdfff504(unread_1ce014454_value(), unread_1ce014454_isInstalled()).select(content: nil, reason: NPVM.HostedContentSelectionReason.explicit, flag: true)   // 0x1ce014454, 0x1cdff8f38, 0x1ce01446c
                                 }
                             }
@@ -824,7 +822,6 @@ func fn_1cdece3d4(_ first: Any, _ second: Any, _ supply: (Int) -> Any) -> Any {
 // UNREAD 0x1cdece3d4
 func unread_1cdece3d4(_ object: Any, _ second: Any, _ first: Any) { fatalError("UNREAD 0x1cdece3d4") }
 
-// 0x1cdee9838
 // 0x1ce0a93e4
 func fn_1ce0a93e4(_ owner: Any, _ result: Any) {
     let objectA = fn_1cdece110(0)
@@ -834,7 +831,8 @@ func fn_1ce0a93e4(_ owner: Any, _ result: Any) {
     } else {
         // 0x1cdf257ac
         fn_1cdebd834(owner, result, objectA)
-        unread_1cdee9838(owner, result)
+        let stateValue = unread_1ce0a93e4_stateValue()  // UNREAD 0x1ce0a9634
+        _ = fn_1cdee9838(stateValue, fn_1cdece110)  // 0x1cdee9838
     }
     fn_1cdebd834(owner, result, objectA)
 }
@@ -865,8 +863,8 @@ func fn_1cdebd834(_ owner: Any, _ result: Any, _ objectA: Any) -> Any {  // 0x1c
 func unread_1cdeb0b54(_ cell: Any, _ name: Any) -> Any { fatalError("UNREAD 0x1cdeb0b54") }
 // UNREAD 0x1cdebd878
 func unread_1cdebd834_witness(_ owner: Any, _ type_: Any) { fatalError("UNREAD 0x1cdebd878") }
-// UNREAD 0x1cdee9838
-func unread_1cdee9838(_ owner: Any, _ result: Any) { fatalError("UNREAD 0x1cdee9838") }
+// UNREAD 0x1ce0a9634
+func unread_1ce0a93e4_stateValue() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
 
 // 0x1cdee9838
 func fn_1cdee9838(_ first: Any, _ supply: (Int) -> Any) -> Any {
