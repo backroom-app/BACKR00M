@@ -70,22 +70,9 @@ func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
 // 0x1cdeb7478, 0x1cdeccfe0, 0x1ce1740c0
 // UNREAD 0x1cdeb7478, 0x1cdece438, 0x1cdeefc48, 0x1cdee33cc
 
-// 0x1ce176d4c
-func fn_1ce176d4c(_ p0: UnsafeRawPointer, _ p1: UnsafeRawPointer, _ p2: UnsafeRawPointer, _ p3: UnsafeRawPointer) -> Bool {
-    let p4 = unread_1ce177fc0(UnsafeRawPointer(bitPattern: 0x1e790c278)!, UnsafeRawPointer(bitPattern: 0x1e790c280)!,
-                              UnsafeRawPointer(bitPattern: 0x1ce213940)!, UnsafeRawPointer(bitPattern: 0x1ce177634)!) // UNREAD 0x1ce177fc0
-    return unread_1d01486a0(p0, p1, p2, p3, p4) // UNREAD 0x1d01486a0
-}
-
+// UNREAD 0x1ce176d4c
 // UNREAD 0x1ce177fc0
-func unread_1ce177fc0(_ a: UnsafeRawPointer, _ b: UnsafeRawPointer, _ c: UnsafeRawPointer, _ d: UnsafeRawPointer) -> UnsafeRawPointer {
-    fatalError("UNREAD 0x1ce177fc0")
-}
-
 // UNREAD 0x1d01486a0
-func unread_1d01486a0(_ a: UnsafeRawPointer, _ b: UnsafeRawPointer, _ c: UnsafeRawPointer, _ d: UnsafeRawPointer, _ e: UnsafeRawPointer) -> Bool {
-    fatalError("UNREAD 0x1d01486a0")
-}
 
 // UNREAD 0x1ce176ec8, 0x1ce176f2c, 0x1ce176cbc
 extension MCUI {
