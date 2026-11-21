@@ -7,4 +7,6 @@ scripts/mcui-unread-stops.sh || exit 1
 scripts/private-symbols.sh || exit 1
 scripts/mcui-single-types.sh || exit 1
 scripts/np-host-fence.sh || exit 1
+scripts/no-quality-in-dialogs.sh || exit 1
+scripts/favorites-one-path.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json

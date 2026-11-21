@@ -63,7 +63,7 @@ struct FavoritesView: View {
                     },
                     onDeleteSong: { song in
                         // Swipe-to-remove = unfavorite the song.
-                        if let id = song.sourceID { favorites.toggle(songID: id) }
+                        if let id = song.sourceID, let item = favorites.item(forSourceID: id) { favorites.toggle(item) }
                     },
                     activeSourceID: player.currentTrack?.id,
                     activeIsPlaying: player.isPlaying
