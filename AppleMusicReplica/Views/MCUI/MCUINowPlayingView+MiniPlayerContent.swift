@@ -968,11 +968,14 @@ func unread_1cdff5248(_ objectArgument: Any, _ objectFlag: Any) -> Never { fatal
 // UNREAD 0x1ce13a814, 0x1cdeee930
 
 // UNREAD 0x1ce13a818
+func unread_1ce13a818() -> some View { fatalError("UNREAD 0x1ce13a818") }
+
 // 0x1ce13a8b8
 func unread_1ce13a8b8() -> some View { fatalError("UNREAD 0x1ce13a8b8") }
 
 // 0x1ce13a8c0, 0x1ce13a8f4, 0x1ee6b4000
 // UNREAD 0x1ce13a8c0, 0x1ce13a8f4, 0x1ee6b4000
+func unread_1ce13a8c0() -> some View { fatalError("UNREAD 0x1ce13a8c0") }
 
 // 0x1ce13a8f8, 0x1ce13a914
 
@@ -1049,6 +1052,11 @@ func unread_0x1cdfff154_warning() {
     // 0x1cdfff2a8, 0x1cdfff2ac, 0x1cdfff2b0, 0x1cdfff2b4, 0x1cdfff2b8
     // 0x1cdfff2bc, 0x1cdfff2c0
     fatalError("UNREAD 0x1cdfff204")
+}
+
+// UNREAD 0x1ce13ae24
+func unread_0x1ce13ae24() -> some View {
+    fatalError("UNREAD 0x1ce13ae24")
 }
 
 // UNREAD 0x1ce13afd0
