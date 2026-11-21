@@ -225,65 +225,13 @@ extension MCUI {
 #if MCUI_UNREAD
 // 0x1ce14e768, 0x1ce1ddd48, 0x1ce14e750, 0x1ce150f0c, 0x1ce1420c0
 
-// 0x1ce14e750, 0x1ce150f0c
-func thunk_0x1ce14e750(x20: UnsafeRawPointer) -> UInt {
-    // 0x1ce14e750, 0x1ce142000, 0x1ce1420c0
-    var x16: UInt = 0x1ce1420c0
-    // 0x1ce14e758
-    let x17: UInt = 0xa497
-    // 0x1ce14e75c
-    // 0x1ce14e760
-    let x0 = x16
-    // 0x1ce14e764, 0x1ce150f0c
-    return thunk_0x1ce150f0c(x0: x0, x20: x20)
-}
-
-// 0x1ce150f0c, 0x1ce14e750
-// UNREAD 0x1ce1420c0
-func thunk_0x1ce150f0c(x0: UInt, x20: UnsafeRawPointer) -> UInt {
-    // 0x1ce150f0c
-    let x5 = x0
-    // 0x1ce150f10
-    // 0x1ce150f14
-    // 0x1ce150f18
-    // 0x1ce150f1c
-    let x16: UInt = 0xa497
-    // 0x1ce150f20
-    // 0x1ce150f24, 0x1ce143284
-    _ = (x5, x16)
-    return 0
-}
-
-@_silgen_name("swift_getGenericMetadata")
-func swift_getGenericMetadata(_ request: Int, _ arguments: UnsafeRawPointer, _ description: UnsafeRawPointer) -> (UnsafeRawPointer, Int)
-
-// 0x1ce14e768
-func fn_1ce14e768(_ request: Int, _ arguments: UnsafeRawPointer) -> (UnsafeRawPointer, Int) {
-    return swift_getGenericMetadata(request, arguments, UnsafeRawPointer(bitPattern: 0x1ce249314)!) // 0x1ce14e77c
-}
-
-// 0x1ce1ddd48
-func fn_1ce1ddd48(_ request: Int, _ arguments: UnsafeRawPointer) -> (UnsafeRawPointer, Int) {
-    return swift_getGenericMetadata(request, arguments, UnsafeRawPointer(bitPattern: 0x1ce24d6f4)!) // 0x1ce1ddd5c
-}
-
-// 0x1cdeb0b24
-func fn_1cdeb0b24(_ request: Int, _ argument0: UnsafeRawPointer?, _ argument1: UnsafeRawPointer?, _ argument2: UnsafeRawPointer?, _ description: UnsafeRawPointer) -> (UnsafeRawPointer, Int) {
-    var arguments = (argument0, argument1, argument2) // 0x1cdeb0b34
-    return withUnsafePointer(to: &arguments) { // 0x1cdeb0b3c
-        swift_getGenericMetadata(request, UnsafeRawPointer($0), description) // 0x1cdeb0b44
-    }
-}
-
-// 0x1ce14e780
-func fn_1ce14e780(_ request: Int, _ argument0: UnsafeRawPointer?, _ argument1: UnsafeRawPointer?, _ argument2: UnsafeRawPointer?) -> (UnsafeRawPointer, Int) {
-    return fn_1cdeb0b24(request, argument0, argument1, argument2, UnsafeRawPointer(bitPattern: 0x1ce2492ac)!) // 0x1ce14e794
-}
-
-// 0x1ce14e738
-func fn_1ce14e738(_ request: Int, _ argument0: UnsafeRawPointer?, _ argument1: UnsafeRawPointer?, _ argument2: UnsafeRawPointer?) -> (UnsafeRawPointer, Int) {
-    return fn_1cdeb0b24(request, argument0, argument1, argument2, UnsafeRawPointer(bitPattern: 0x1ce248c80)!) // 0x1ce14e74c
-}
+// UNREAD 0x1ce14e750
+// UNREAD 0x1ce150f0c
+// UNREAD 0x1ce14e768
+// UNREAD 0x1ce1ddd48
+// UNREAD 0x1cdeb0b24
+// UNREAD 0x1ce14e780
+// UNREAD 0x1ce14e738
 
 // 0x1cdff6670
 // 0x1cdff6930, 0x1cdff6670
@@ -408,26 +356,8 @@ extension TrailingView.ApplyAccessibilitySortPriority {
 // 0x1cded7c40, 0x1cdec023c, 0x1ce150ed0, 0x1ce14305c
 
 // 0x1cded7c40
-@_silgen_name("swift_bridgeObjectRelease")
-func swift_bridgeObjectRelease(_ object: UnsafeMutableRawPointer?)
-
-func fn_1cded7c40(x1: UnsafeMutableRawPointer?) {
-    swift_bridgeObjectRelease(x1)
-}
-// 0x1cded7c48, 0x1cded7c40
-// 0x1ce210288
-// 0x1cdec7280
-
-@_silgen_name("swift_getKeyPath")
-func swift_getKeyPath(_ pattern: UnsafeRawPointer, _ arguments: UnsafeRawPointer) -> UnsafeRawPointer // 0x1d013fd80
-
-// 0x1cdec7280
-func port_1cdec7280(
-    _ source: UnsafeMutableRawPointer, _ type: UnsafeRawPointer, _ genericArguments: [UnsafeRawPointer?],
-    _ destination: UnsafeMutableRawPointer
-) {
-    MCUI.fn_1cdec72b8(source, type, genericArguments, destination)
-}
+// UNREAD 0x1cded7c40
+// UNREAD 0x1cdec7280
 #endif
 
 import os
@@ -492,42 +422,9 @@ extension MCUI {
         return result
     }
 
-    // 0x1cdeb0ba8
-    static func fn_1cdeb0ba8(_ cache: UnsafePointer<UInt>, _ mangledNameRecord: UnsafeRawPointer) -> UInt {
-        let cached = cache.pointee // 0x1cdeb0ba8
-        if cached != 0 {
-            return cached & 0xfffffffffffffffe // 0x1cdeb0bb0
-        }
-        // UNREAD 0x1cdeb0bb8
-        return 0
-    }
-
-    // 0x1cded7c48
-    static func fn_1cded7c48() -> (UnsafeRawPointer, UInt) {
-        return (UnsafeRawPointer(bitPattern: 0x1ee6b65c8)!, 0) // 0x1cded7c48..0x1cded7c54
-    }
-
-    // 0x1cdec03a0
-    static func fn_1cdec03a0() {
-    }
-
-    // 0x1cdec023c
-    static func fn_1cdec023c(_ sources: UnsafePointer<UnsafeMutableRawPointer>, _ count: Int, _ types: UnsafePointer<UInt>, _ destination: UnsafeMutableRawPointer) {
-        if count == 0 { // 0x1cdec023c
-            return fn_1cdec03a0()
-        }
-        let typeWords = UnsafePointer<UInt>(bitPattern: UInt(bitPattern: types) & 0xfffffffffffffffe)! // 0x1cdec0270
-        for index in 0..<count { // 0x1cdec02bc
-            let type = UnsafeRawPointer(bitPattern: typeWords[index])! // 0x1cdec02bc
-            let source = sources[index] // 0x1cdec02c0
-            var offset = 0 // 0x1cdec0280
-            if count != 1 { // 0x1cdec02c4
-                let tuple = swift_getTupleTypeMetadata(0, count, UnsafeRawPointer(typeWords).assumingMemoryBound(to: UnsafeRawPointer.self), nil, nil) // 0x1cdec0368
-                offset = Int(tuple.0.load(fromByteOffset: 0x18 + index * 16 + 8, as: Int32.self)) // 0x1cdec0378
-            }
-            initializeWithTake(destination + offset, source, type) // 0x1cdec0284
-        }
-    }
+    // UNREAD 0x1cdeb0ba8
+    // UNREAD 0x1cded7c48
+    // UNREAD 0x1cdec023c
 }
 
 #if MCUI_NEEDS_MCUI
@@ -545,48 +442,9 @@ extension MCUI.Marquee: View where Content: View {
 }
 #endif
 
-@_silgen_name("swift_getTupleTypeMetadata")
-func swift_getTupleTypeMetadata(_ request: Int, _ numElements: Int, _ elements: UnsafePointer<UnsafeRawPointer>?, _ labels: UnsafePointer<CChar>?, _ proposedWitnesses: UnsafeRawPointer?) -> (UnsafeRawPointer, Int)
-
-extension MCUI {
-    // 0x1cdec028c
-    static func initializeWithTake(_ destination: UnsafeMutableRawPointer, _ source: UnsafeMutableRawPointer, _ type: UnsafeRawPointer) {
-        func take<T>(_ type: T.Type) {
-            destination.assumingMemoryBound(to: T.self).moveInitialize(from: source.assumingMemoryBound(to: T.self), count: 1)
-        }
-        _openExistential(unsafeBitCast(type, to: Any.Type.self), do: take)
-    }
-
-    // 0x1cdec0244
-    static func fn_1cdec0244(_ sources: UnsafePointer<UnsafeMutableRawPointer>, _ count: Int, _ typesWord: UInt, _ destination: UnsafeMutableRawPointer) {
-        let types = UnsafePointer<UnsafeRawPointer>(bitPattern: typesWord & 0xfffffffffffffffe)! // 0x1cdec0270
-        var index = 0 // 0x1cdec026c
-        while index != count { // 0x1cdec02b4
-            let type = types[index] // 0x1cdec02bc
-            let source = sources[index] // 0x1cdec02c0
-            var offset = 0 // 0x1cdec0280
-            if count != 1 { // 0x1cdec02c4
-                let tuple = swift_getTupleTypeMetadata(0, count, types, nil, nil) // 0x1cdec0368
-                offset = Int(tuple.0.load(fromByteOffset: 0x18 + index * 16 + 8, as: Int32.self)) // 0x1cdec0378
-            }
-            initializeWithTake(destination + offset, source, type) // 0x1cdec0298
-            index += 1 // 0x1cdec02b0
-        }
-    }
-
-    // 0x1cdec72b8
-    static func fn_1cdec72b8(_ source: UnsafeMutableRawPointer, _ type: UnsafeRawPointer, _ genericArguments: [UnsafeRawPointer?], _ destination: UnsafeMutableRawPointer) {
-        initializeWithTake(destination, source, type) // 0x1cdec72d4
-        let response = genericArguments.withUnsafeBufferPointer { fn_1ce14e768(0, UnsafeRawPointer($0.baseAddress!)) } // 0x1cdec72e8
-        let offset = Int(response.0.load(fromByteOffset: 0x34, as: Int32.self)) // 0x1cdec72ec
-        let field = destination + offset // 0x1cdec72f0
-        let keyPath = swift_getKeyPath(UnsafeRawPointer(bitPattern: 0x1ce210288)!, UnsafeRawPointer(bitPattern: response.1)) // 0x1cdec72fc
-        field.storeBytes(of: UInt(bitPattern: keyPath), toByteOffset: 0, as: UInt.self) // 0x1cdec7300
-        field.storeBytes(of: 0, toByteOffset: 8, as: UInt.self)
-        field.storeBytes(of: 0, toByteOffset: 0x10, as: UInt.self) // 0x1cdec7304
-        field.storeBytes(of: 0, toByteOffset: 0x18, as: UInt.self)
-        field.storeBytes(of: 0, toByteOffset: 0x20, as: UInt8.self) // 0x1cdec7308
-    }
+    // UNREAD 0x1cdec028c
+    // UNREAD 0x1cdec0244
+    // UNREAD 0x1cdec72b8
 
     // 0x1cdedae08
     static func fn_1cdedae08(_ keyPath: KeyPath<EnvironmentValues, Bool>, _ value: Bool, _ hasValue: Bool) -> Bool {
