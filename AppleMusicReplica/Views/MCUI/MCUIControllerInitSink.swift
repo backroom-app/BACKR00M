@@ -255,28 +255,14 @@ extension MCUI.NowPlayingViewController {
 
     // 0x1cdf35360
     func fn_1cdf35360(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
-        if unread_1cdf35360_storedStyle(presentation) == value {
+        if presentation.fn_1cdf35360_storedStyle() == value {
             fn_1cdf35020(presentation, value)
-            unread_1cdf35360_storeStyle(presentation, value)
-            presentation.playerStyleSubject.send(presentation.playerStyle)
+            presentation.fn_1cdf35470_store(value)
+            presentation.access(keyPath: \.playerStyle)
+            presentation.playerStyleSubject.send(presentation.fn_1cdf35360_storedStyle())
         } else {
-            unread_1cdf35360_withMutation(presentation, value)
+            presentation.withMutation(keyPath: \.playerStyle) { fn_1cdf35470(presentation, value) }
         }
-    }
-
-    // UNREAD 0x1cdf35360
-    func unread_1cdf35360_storedStyle(_ presentation: MCUI.NPVM.Presentation) -> MCUI.NPVM.PlayerStyle {
-        fatalError("UNREAD 0x1cdf35360")
-    }
-
-    // UNREAD 0x1cdf35360
-    func unread_1cdf35360_storeStyle(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
-        fatalError("UNREAD 0x1cdf35360")
-    }
-
-    // UNREAD 0x1cdf35360
-    func unread_1cdf35360_withMutation(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
-        fatalError("UNREAD 0x1cdf35360")
     }
 
     // 0x1cdf35020
