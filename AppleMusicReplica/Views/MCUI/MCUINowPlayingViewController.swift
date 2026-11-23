@@ -575,11 +575,6 @@ func uiEnhancedLandscapeEnabled() -> Bool {
 }
 
 
-// UNREAD 0x1cded4c58
-func unread_1cded4c58(_ viewModel: Any, _ owner: AnyObject) -> MCUI.NPVM.BackgroundArtwork {
-    fatalError("UNREAD 0x1cded4c58")
-}
-
 // 0x1cdf5b094
 func fn_1cdf5b094(_ backgroundArtwork: MCUI.NPVM.BackgroundArtwork) {
     if backgroundArtwork._snapshotImage != nil {
@@ -629,36 +624,6 @@ func unread_1cdf5e5a0() -> String {
 // UNREAD 0x1ce1ee8f8
 func unread_1ce1ee8f8(_ backgroundArtwork: MCUI.NPVM.BackgroundArtwork?, _ snapshotter: UIViewController, _ inputs: MCUI.NPVM.BackgroundArtworkSnapshotInputs) async {
     fatalError("UNREAD 0x1ce1ee8f8")
-}
-
-// UNREAD 0x1cded4c54
-func unread_1cded4c54(_ viewModel: MCUI.NPVM.NowPlayingViewModel) -> MCUI.NPVM.BackgroundArtwork {
-    fatalError("UNREAD 0x1cded4c54")
-}
-
-// UNREAD 0x1cded4c60
-func unread_1cded4c60(_ backgroundArtwork: MCUI.NPVM.BackgroundArtwork, _ snapshotter: UIViewController) {
-    fatalError("UNREAD 0x1cded4c60")
-}
-
-// UNREAD 0x1ce1c2b78
-func unread_1ce1c2b78(_ value: MCUI.NPVM.TransitionDestination?) -> UInt8 {
-    fatalError("UNREAD 0x1ce1c2b78")
-}
-
-// UNREAD 0x1cded4b48
-func unread_1cded4b48(_ value: UInt16) {
-    fatalError("UNREAD 0x1cded4b48")
-}
-
-// UNREAD 0x1cded5830
-func unread_1cded5830() {
-    fatalError("UNREAD 0x1cded5830")
-}
-
-// UNREAD 0x1cded4cb8
-func unread_1cded4cb8(_ viewModel: Any) -> AnyPublisher<UInt8, Never> {
-    fatalError("UNREAD 0x1cded4cb8")
 }
 
 // 0x1cdee4964
@@ -750,77 +715,60 @@ extension MCUI {
             subscriptions = []                                                  // 0x1cded4ac0
             routeObserver = NowPlayingRouteObserver()                           // 0x1cded4ae8
             // 0x1cded4af4
-            contextMenuInteraction = nil                                       // 0x1cded4b18
             delegate = nil                                                      // 0x1cded4b0c
-            // 0x1cded4b38
+            contextMenuInteraction = nil                                        // 0x1cded4b18
             hostingViewController = nil                                         // 0x1cded4b2c
-            deferredMiniPlayerChange = nil                                      // 0x1cded4b38
-            unread_1cded4b48(2)                                                 // 0x1cded4b48
+            // 0x1cded4b38
+            deferredMiniPlayerChange = nil                                      // 0x1cded4b48
             dismissalCancellationAnimator = nil                                 // 0x1cded4b54
             videoFullscreenObserver = nil                                       // 0x1cded4b60
             backdropView = nil                                                  // 0x1cded4b6c
-            tabBarSnapshot = nil                                               // 0x1cded4b78
+            tabBarSnapshot = nil                                                // 0x1cded4b78
             miniPlayerSnapshotView = nil                                        // 0x1cded4b84
             tabBarBackground = nil                                              // 0x1cded4b90
             miniPlayerAccessoryControlsGeometry = nil                           // 0x1cded4ba8
             self.nowPlayingController = nowPlayingController                    // 0x1cded4bb4
             super.init(nibName: nil, bundle: nil)                               // 0x1cded4c14
-            // 0x1cded4da0
-            // 0x1cded4e18
-            // 0x1cded4eb4
-            // 0x1cded50e8
-            // 0x1cded5140
-            // 0x1cded4c18
-            let viewModel = nowPlayingController.viewModel
-            // 0x1cded4c54
-            let backgroundArtwork = unread_1cded4c58(viewModel, self)
-            // 0x1cded4c80
-            fn_1cdf5b094(backgroundArtwork)
-            // 0x1cded4cac
-            let statePublisher: AnyPublisher<UInt8, Never> = unread_1cded4cb8(viewModel)
-            // 0x1cded4da0
-            statePublisher
-                .sink { [weak self] value in self?.fn_1ce1b4f9c(value) }
-                .store(in: &subscriptions)
-            // 0x1cded4e18
-            viewModel.hostedContent.displayedContentSubject
-                .receive(on: DispatchQueue.main)
+            let viewModel = nowPlayingController.viewModel                      // 0x1cded4c40
+            #if MCUI_UNREAD
+            let backgroundArtwork = viewModel.backgroundArtwork                 // 0x1cded4c54
+            backgroundArtwork.snapshotter = self                                // 0x1cded4c74
+            fn_1cdf5b094(backgroundArtwork)                                     // 0x1cded4c80
+            #endif
+            nowPlayingController.viewModel.pendingTransition                    // 0x1cded4cb8
+                .sink { [weak self, nowPlayingController] destination in        // 0x1cded4da0
+                    self?.fn_1ce1b4f9c(destination, nowPlayingController)       // 0x1ce1c2b78
+                }
+                .store(in: &subscriptions)                                      // 0x1cded4ddc
+            viewModel.hostedContent.displayedContentSubject                     // 0x1cded4e14
+                .receive(on: DispatchQueue.main)                                // 0x1cded4f14
                 .sink { [weak self] value in self?.fn_1ce1b50dc(value.0, value.1) }   // 0x1ce1c2b84
-                .store(in: &subscriptions)
-            // 0x1cded5124
-            NotificationCenter.default
-                .publisher(for: ._UIWindowSceneDidBeginLiveResize, object: nil)   // 0x1e0160dd0
-                .receive(on: DispatchQueue.main)
-                .sink { [weak self] notification in self?.fn_1ce1b51a8(notification) }
-                .store(in: &subscriptions)
-            // 0x1cded5330
-            NotificationCenter.default
-                .publisher(for: ._UIWindowSceneDidEndLiveResize, object: nil)   // 0x1e0160dd8
-                .receive(on: DispatchQueue.main)
-                .sink { [weak self] notification in self?.fn_1ce1b5404(notification) }
-                .store(in: &subscriptions)
-            // 0x1cded54f0
-            _ = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIViewController, previousTraitCollection: UITraitCollection) in
-                self?.fn_1ce1b5660(previousTraitCollection)
+                .store(in: &subscriptions)                                      // 0x1cded50d8
+            NotificationCenter.default                                          // 0x1cded50f8
+                .publisher(for: ._UIWindowSceneDidBeginLiveResize, object: nil) // 0x1cded5124
+                .receive(on: DispatchQueue.main)                                // 0x1cded51e4
+                .sink { [weak self] notification in self?.fn_1ce1b51a8(notification) }   // 0x1ce1c2bbc
+                .store(in: &subscriptions)                                      // 0x1cded5320
+            NotificationCenter.default                                          // 0x1cded5338
+                .publisher(for: ._UIWindowSceneDidEndLiveResize, object: nil)   // 0x1cded535c
+                .receive(on: DispatchQueue.main)                                // 0x1cded53dc
+                .sink { [weak self] notification in self?.fn_1ce1b5404(notification) }   // 0x1ce1c2bc8
+                .store(in: &subscriptions)                                      // 0x1cded54e0
+            _ = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, previousTraitCollection: UITraitCollection) in   // 0x1cded54f0
+                self.fn_1ce1b5660(previousTraitCollection)                      // 0x1ce1c2c0c
             }
-            // 0x1cded55c0
-            _ = registerForTraitChanges([UITraitAccessibilityContrast.self]) { [weak self] (_: UIViewController, _: UITraitCollection) in
-                self?.fn_1ce1c19c8()
+            _ = registerForTraitChanges([UITraitAccessibilityContrast.self]) { (self: Self, _: UITraitCollection) in   // 0x1cded55c0
+                self.fn_1ce1c19c8()                                             // 0x1ce1c2c24
             }
-            // 0x1cded5668
-            viewModel.artwork.fn_1cded617c(traitCollection.accessibilityContrast)
-            // 0x1cded56c4
-            _ = registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { [weak self] (_: UIViewController, _: UITraitCollection) in
-                self?.fn_1ce1c1a8c()
+            viewModel.artwork.fn_1cded617c(traitCollection.accessibilityContrast)   // 0x1cded56a4
+            _ = registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _: UITraitCollection) in   // 0x1cded56c4
+                self.fn_1ce1c1a8c()                                             // 0x1ce1c2c28
             }
-            // 0x1cded5744
-            viewModel.artwork.fn_1cdeec1e4(traitCollection.preferredContentSizeCategory.isAccessibilityCategory)
-            // 0x1cded57e0
-            if let firstItemID = nowPlayingController.hostedContent.firstItemID {
-                viewModel.hostedContent.fn_1cdff9710(firstItemID)
+            viewModel.artwork.fn_1cdeec1e4(traitCollection.preferredContentSizeCategory.isAccessibilityCategory)   // 0x1cded57b8
+            if let firstItemID = nowPlayingController.hostedContent.firstItemID {   // 0x1cded57e0
+                viewModel.hostedContent.fn_1cdff9710(firstItemID)               // 0x1cded5820
             }
-            // 0x1cded5830
-            unread_1cded5830()
+            fn_1cdeea448([\MCUI.Features.Type.fn_1cded5908, \MCUI.Features.Type.fn_1cded5938])   // 0x1cded5884
         }
 
         // 0x1cdeec3b8

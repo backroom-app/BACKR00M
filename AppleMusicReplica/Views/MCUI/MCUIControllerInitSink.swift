@@ -2,15 +2,17 @@
 import Combine
 extension MCUI.NowPlayingViewController {
     // 0x1ce1b4f9c
-    func fn_1ce1b4f9c(_ value: UInt8) {
-        let playerStyle = nowPlayingController.viewModel.presentation.playerStyle
-        if value > 0xfd { return }
-        if value & 0x80 == 0 {
+    func fn_1ce1b4f9c(_ destination: MCUI.NPVM.TransitionDestination?, _ controller: Controller) {
+        let playerStyle = controller.viewModel.presentation.playerStyle
+        switch destination {
+        case nil:
+            return
+        case .fullScreenPlayer(let animated)?:
             if playerStyle == .fullScreen { return }
-            fn_1ce1b61e8(value & 1 == 1)
-        } else {
+            fn_1ce1b61e8(animated)
+        case .miniPlayer(let animated)?:
             if playerStyle == .mini { return }
-            fn_1ce1b8270(value & 1 == 1)
+            fn_1ce1b8270(animated)
         }
     }
 

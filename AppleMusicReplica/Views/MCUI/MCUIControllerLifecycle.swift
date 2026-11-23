@@ -77,14 +77,14 @@ extension MCUI.NowPlayingViewController {
             }
             .store(in: &subscriptions)
         // 0x1ce1b4ab8 - 0x1ce1b4b28
-        let observations = Observations { [self] in
+        let observations = Observations { [style] in
             // 0x1ce1c2eac
-            !fn_1ce1c0ae0(self)
+            !fn_1ce1c0ae0(style)
         }
         // 0x1ce1b4b2c - 0x1ce1b4d58
         let task = Task { @MainActor [weak self] in
             // 0x1ce217e80
-            await unread_1ce1c0b18(observations)
+            await fn_1ce1c0b18(observations)
         }
         // 0x1ce1b4d58 - 0x1ce1b4dbc
         fn_1ce074d08(&subscriptions, AnyCancellable { task.cancel() })
@@ -94,51 +94,75 @@ extension MCUI.NowPlayingViewController {
 // 0x1ce217e58
 private func fn_1ce217e58(_ phaseIsBelowFour: Observations<Bool, Never>) async {
     // 0x1ce1c0108
-    await unread_1ce1c0108(phaseIsBelowFour)
+    await fn_1ce1c0108(phaseIsBelowFour)
 }
 
-// UNREAD 0x1ce1c0108
-private func unread_1ce1c0108(_ observations: Observations<Bool, Never>) async {
-    fatalError("UNREAD 0x1ce1c0108")
+// 0x1ce1c0108
+private func fn_1ce1c0108(_ observations: Observations<Bool, Never>) async {
+    // 0x1ce1c0274
+    for await value in observations {
+        // 0x1ce1c046c
+        unread_1ce1c046c(value)
+    }
 }
 
-// UNREAD 0x1ce1c0b18
-private func unread_1ce1c0b18(_ observations: Observations<Bool, Never>) async {
-    fatalError("UNREAD 0x1ce1c0b18")
+// 0x1ce1c0b18
+private func fn_1ce1c0b18(_ observations: Observations<Bool, Never>) async {
+    // 0x1ce1c0c1c
+    for await value in observations {
+        // 0x1ce1c0e14
+        unread_1ce1c0e14(value)
+    }
+}
+
+// UNREAD 0x1ce1c046c
+private func unread_1ce1c046c(_ value: Bool) {
+    fatalError("UNREAD 0x1ce1c046c")
+}
+
+// UNREAD 0x1ce1c0e14
+private func unread_1ce1c0e14(_ value: Bool) {
+    fatalError("UNREAD 0x1ce1c0e14")
 }
 
 // 0x1ce1c0ae0
-private func fn_1ce1c0ae0(_ controller: MCUI.NowPlayingViewController<some MCUI.NowPlayingController>) -> Bool {
+private func fn_1ce1c0ae0(_ style: SheetUIStyle) -> Bool {
     // 0x1ce1c0aec - 0x1ce1c0af0
-    guard unread_1ce1c0f94(controller) else {
+    guard fn_1ce1c0f94(style) else {
         return false
     }
     // 0x1ce1c0af4 - 0x1ce1c0af8
-    if unread_1ce1c1248(controller) {
+    if fn_1ce1c1248(style) {
         return false
     }
     // 0x1ce1c0b04 - 0x1ce1c0b08
-    return !fn_1ce1c13ac(controller)
+    return !fn_1ce1c13ac(style)
 }
 
-// UNREAD 0x1ce1c0f94
-private func unread_1ce1c0f94(_ controller: MCUI.NowPlayingViewController<some MCUI.NowPlayingController>) -> Bool {
-    fatalError("UNREAD 0x1ce1c0f94")
+// 0x1ce1c0f94
+private func fn_1ce1c0f94(_ style: SheetUIStyle) -> Bool {
+    // 0x1ce1c0fe8
+    fn_1ce1c10f8(fn_1ce217f00(), style)
+    // 0x1ce1c0ff0
+    return style.isHighContrast
 }
 
-// UNREAD 0x1ce1c1248
-private func unread_1ce1c1248(_ controller: MCUI.NowPlayingViewController<some MCUI.NowPlayingController>) -> Bool {
-    fatalError("UNREAD 0x1ce1c1248")
+// 0x1ce1c1248
+private func fn_1ce1c1248(_ style: SheetUIStyle) -> Bool {
+    // 0x1ce1c129c
+    fn_1ce1c10f8(fn_1ce217ec8(), style)
+    // 0x1ce1c12a4
+    return style.isDarkMode
 }
 
 // 0x1ce1c13ac
-private func fn_1ce1c13ac<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) -> Bool {
+private func fn_1ce1c13ac(_ style: SheetUIStyle) -> Bool {
     // 0x1ce217e90
     let keyPath = fn_1ce217e90()
-    // UNREAD 0x1ce1c10f8
-    unread_1ce1c10f8(keyPath, controller)
-    // UNREAD 0x1ce1c1408
-    return unread_1ce1c1408(controller)
+    // 0x1ce1c1400
+    fn_1ce1c10f8(keyPath, style)
+    // 0x1ce1c1408
+    return fn_1ce1c1408(style)
 }
 
 // 0x1ce217e90
@@ -156,14 +180,16 @@ private func fn_1ce217f00() -> KeyPath<SheetUIStyle, Bool> {
     \SheetUIStyle.isHighContrast
 }
 
-// UNREAD 0x1ce1c10f8
-private func unread_1ce1c10f8<C: MCUI.NowPlayingController>(_ keyPath: KeyPath<SheetUIStyle, Bool>, _ controller: MCUI.NowPlayingViewController<C>) {
-    fatalError("UNREAD 0x1ce1c10f8")
+// 0x1ce1c10f8
+private func fn_1ce1c10f8(_ keyPath: KeyPath<SheetUIStyle, Bool>, _ style: SheetUIStyle) {
+    // 0x1ce1c1170
+    style.access(keyPath: keyPath)
 }
 
-// UNREAD 0x1ce1c1408
-private func unread_1ce1c1408<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) -> Bool {
-    fatalError("UNREAD 0x1ce1c1408")
+// 0x1ce1c1408
+private func fn_1ce1c1408(_ style: SheetUIStyle) -> Bool {
+    // 0x1ce1c1408
+    style.isShowingVideo
 }
 
 // 0x1ce1c0998
