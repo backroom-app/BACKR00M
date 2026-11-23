@@ -42,4 +42,8 @@ extension SwiftUICore.Transaction {
     get
     set
   }
+  public var animationReasons: Swift.UInt32 {
+    get
+    set
+  }
 }
