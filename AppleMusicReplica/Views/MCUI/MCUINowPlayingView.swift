@@ -237,9 +237,13 @@ func unread_1cdee2480_x0() -> Any { fatalError("UNREAD 0x1cdee2480") }
 // UNREAD 0x1cdee2480
 func unread_1cdee2480_x1() -> Any { fatalError("UNREAD 0x1cdee2480") }
 // UNREAD 0x1d0143930
-func unread_1d0143930(_ x0: Any, _ x1: Any, _ x2: Any) { fatalError("UNREAD 0x1d0143930") }
+func unread_1d0143930(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, receiver: Any? = nil) { fatalError("UNREAD 0x1d0143930") }
 // UNREAD 0x1cdf257ac
-func unread_1cdf257ac(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any) -> Any { fatalError("UNREAD 0x1cdf257ac") }
+func unread_1cdf257ac(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, _ x3: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cdf257ac") }
+func unread_1cded7934() -> Any { fatalError("UNREAD 0x1cded7934") }
+func unread_1cded7ea4() -> Any { fatalError("UNREAD 0x1cded7ea4") }
+func unread_1cdebcad8(receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cdebcad8") }
+func unread_1cdee33cc(_ x0: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cdee33cc") }
 // UNREAD 0x1cdf257ac
 func unread_1cdf257ac_x0() -> Any { fatalError("UNREAD 0x1cdf257ac") }
 // UNREAD 0x1cdf257ac
@@ -265,7 +269,7 @@ func unread_1cdebd834_x2() -> Any { fatalError("UNREAD 0x1cdebd834") }
 // UNREAD 0x1cdee2480
 func unread_1cdee2480(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee2480") }
 // UNREAD 0x1ce177ee8
-func unread_1ce177ee8(_ x0: Any, _ x1: Any, _ x2: Any) -> Any { fatalError("UNREAD 0x1ce177ee8") }
+func unread_1ce177ee8(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1ce177ee8") }
 // UNREAD 0x1ce177ee8
 func unread_1ce177ee8_x0() -> Any { fatalError("UNREAD 0x1ce177ee8") }
 // UNREAD 0x1ce177ee8
@@ -273,7 +277,7 @@ func unread_1ce177ee8_x1() -> Any { fatalError("UNREAD 0x1ce177ee8") }
 // UNREAD 0x1ce177ee8
 func unread_1ce177ee8_x2() -> Any { fatalError("UNREAD 0x1ce177ee8") }
 // UNREAD 0x1cdebcc50
-func unread_1cdebcc50(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any) -> Any { fatalError("UNREAD 0x1cdebcc50") }
+func unread_1cdebcc50(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, _ x3: Any? = nil) -> Any { fatalError("UNREAD 0x1cdebcc50") }
 // UNREAD 0x1cdebcc50
 func unread_1cdebcc50_x0() -> Any { fatalError("UNREAD 0x1cdebcc50") }
 // UNREAD 0x1cdebcc50
@@ -511,86 +515,150 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     // 0x1cded7ea4
     let r1ce174000 = unread_1cded7ea4() // 0x1ce174000
     // 0x1cdec2854
-    let r1ce17402c = unread_1cdec2854(r1ce174000) // 0x1ce17402c
+    _ = unread_1cdec2854(r1ce174000) // 0x1ce17402c
     let r1ce174064 = unread_1cdeefc48(1, receiver: 1) // 0x1ce174064
     // 0x1d013fab0
     // 0x1cdebcad8
     let r1ce174078 = unread_1cdebcad8(receiver: 1) // 0x1ce174078
     let r1ce17409c = unread_1ce01039c(0, 0, x1, receiver: 1) // 0x1ce17409c
     // 0x1cdeb7478
+    let r1ce1740b0 = unread_1cdeb7478(x0, r1ce173364) // 0x1ce1740b0
     let r1ce174104 = unread_1cdeccfe0() // 0x1ce174104
     // 0x1d013fe10
     let r1ce174148 = unread_1d016cde0() // 0x1ce174148
     // 0x1cdebcc50
-    // 0x1ce1741b8
+    let r1ce1741b8 = unread_1cdebcc50() // 0x1ce1741b8
     // 0x1d013fe10
     let r1ce17420c = unread_1d014b960() // 0x1ce17420c
     let r1ce174240 = unread_1cdedd46c() // 0x1ce174240
     // 0x1d013fd80
-    // 0x1ce177ee8
-    // 0x1d0143930
-    // 0x1ce1742a4
+    let r1ce174294 = unread_1ce177ee8(receiver: r1ce174240) // 0x1ce174294
+    _ = unread_1d0143930(nil, nil, r1ce174294, receiver: r1ce174240) // 0x1ce1742a4
     // 0x1d013ffa0
     // 0x1d013faa0
-    // 0x1cdf257ac
+    let r1ce1742f0 = unread_1cdf257ac(receiver: r1ce174240) // 0x1ce1742f0
     // 0x1d013ff90
-    // 0x1cdee33cc, 0x1ce1742fc
-    // 0x1cdebd834
-    // 0x1cdebcc50
-    // 0x1ce174370
+    let r1ce1742fc = unread_1cdee33cc(0, receiver: r1ce174240) // 0x1ce1742fc
+    let r1ce174340 = unread_1cdebd834() // 0x1ce174340
+    let r1ce174370 = unread_1cdebcc50() // 0x1ce174370
     // 0x1d013fe10
     let r1ce1743a4 = unread_1d014b560() // 0x1ce1743a4
-    let r1ce17440c = unread_1ce0117ec() // 0x1ce17440c
+    let r1ce17440c = unread_1ce0117ec(x1, x2, receiver: 0) // 0x1ce17440c
     // 0x1d013fe10
     let r1ce174448 = unread_1ce138b08() // 0x1ce174448
-    // 0x1ce177ee8
+    let r1ce1744a4 = unread_1ce177ee8() // 0x1ce1744a4
     // 0x1d013fe10
     let r1ce1744f8 = unread_1d014b960() // 0x1ce1744f8
     let r1ce174530 = unread_1cdedd46c() // 0x1ce174530
     // 0x1d013fd80
-    // 0x1ce177ee8
-    // 0x1d0143930
-    // 0x1ce174598
+    let r1ce174588 = unread_1ce177ee8(receiver: r1ce174530) // 0x1ce174588
+    _ = unread_1d0143930(nil, nil, r1ce174588, receiver: r1ce174530) // 0x1ce174598
     // 0x1d013ffa0
     // 0x1d013faa0
-    // 0x1cdf257ac
+    let r1ce1745e0 = unread_1cdf257ac(receiver: r1ce174530) // 0x1ce1745e0
     // 0x1d013ff90
-    // 0x1cdee33cc, 0x1ce1745ec
-    // 0x1cdebd834
-    // 0x1cdebcc50
-    // 0x1ce174660
-    // 0x1d013fe10
-    let r1ce174694 = unread_1d014b560() // 0x1ce174694
-    // 0x1cdeb7478
-    let r1ce1746e0 = unread_1ce00bb60() // 0x1ce1746e0
-    // 0x1d0148c20
-    // 0x1ce1746f0
-    let r1ce1746f8 = unread_1d014a770() // 0x1ce1746f8
-    // 0x1cdedd648 // 0x1ce17470c
-    // 0x1d013fe10
-    let r1ce174748 = unread_1d014b2b0() // 0x1ce174748
-    // 0x1d013ff40
-    // 0x1d01400e0
-    // 0x1d0148ba0
-    // 0x1d013e280
-    // 0x1d013e280
-    // 0x1cdedd2d4 // 0x1ce174970
-    // 0x1d013e280
-    // 0x1cdec023c
-    // 0x1cdeefc2c, 0x1ce174b2c
-    // 0x1cdeee82c
-    // 0x1cdeeef30, 0x1ce174b88
-    // 0x1cdeee64c
-    // 0x1cdeee64c
-    // 0x1cdeeef30, 0x1ce174c80
-    // 0x1d013fab0
+    let r1ce1745ec = unread_1cdee33cc(0, receiver: r1ce174530) // 0x1ce1745ec
+    _ = unread_indirect("0x1ce174618", r1ce174530, nil, 1, nil) // 0x1ce174618
+    _ = unread_1cdebd834(nil, nil, nil, nil) // 0x1ce174630
+    _ = unread_1cdebcc50(nil, nil, nil, nil) // 0x1ce174660
+    // 0x1ce17467c
+    _ = unread_view("0x1ce174694").accessibilityHidden(unread_bool("0x1ce174694")) // 0x1ce174694
+    _ = unread_indirect("0x1ce1746b0", nil, nil, nil, nil) // 0x1ce1746b0
+    _ = unread_1cdeb7478(x0, r1ce173364) // 0x1ce1746c0
+    let r1ce1746e0 = unread_1ce00bb60(x1, x1, x2) // 0x1ce1746e0
+    let r1ce1746f0 = SafeAreaRegions.all // 0x1ce1746f0
+    let r1ce1746f8 = Edge.Set.all // 0x1ce1746f8
+    _ = unread_1cdedd648(x1, 0, x1, x2) // 0x1ce17470c
+    // 0x1ce17472c
+    let r1ce174748 = r1ce1746e0.ignoresSafeArea(r1ce1746f0, edges: r1ce1746f8) // 0x1ce174748
+    // 0x1ce17474c
+    // 0x1ce174770
+    // 0x1ce174798
+    // 0x1ce1747a4
+    _ = unread_indirect("0x1ce1747f8", r1ce1746e0, r1ce174748, nil, nil) // 0x1ce1747f8
+    _ = unread_indirect("0x1ce174824", nil, nil, nil, nil) // 0x1ce174824
+    _ = unread_indirect("0x1ce1748b4", nil, nil, nil, nil) // 0x1ce1748b4
+    _ = unread_indirect("0x1ce1748d8", nil, nil, nil, nil) // 0x1ce1748d8
+    // 0x1ce1748e4
+    _ = unread_indirect("0x1ce174930", nil, nil, r1ce174748, nil) // 0x1ce174930
+    _ = unread_indirect("0x1ce17495c", nil, nil, nil, nil) // 0x1ce17495c
+    let r1ce174970 = unread_1cdedd2d4(nil, 0, x1, x2) // 0x1ce174970
+    _ = unread_indirect("0x1ce174a24", nil, nil, nil, nil) // 0x1ce174a24
+    _ = unread_indirect("0x1ce174a50", nil, nil, nil, nil) // 0x1ce174a50
+    // 0x1ce174a60
+    _ = unread_1cdec023c(nil, nil, 7, nil) // 0x1ce174ac0
+    _ = unread_indirect("0x1ce174b0c", nil, nil, nil, r1ce174970) // 0x1ce174b0c
+    _ = unread_1cdeefc2c(nil, 0, 0, 255) // 0x1ce174b2c
+    _ = unread_indirect("0x1ce174b48", nil, nil, r1ce1746e0, r1ce174970) // 0x1ce174b48
+    _ = unread_1cdeee82c(0, 0, 255, 0) // 0x1ce174b74
+    _ = unread_1cdeeef30(0, 0, 255, 0) // 0x1ce174b88
+    _ = unread_indirect("0x1ce174bac", 0, nil, nil, nil) // 0x1ce174bac
+    _ = unread_indirect("0x1ce174bd0", 0, nil, nil, nil) // 0x1ce174bd0
+    _ = unread_indirect("0x1ce174bf0", 0, nil, r1ce174970, nil) // 0x1ce174bf0
+    _ = unread_indirect("0x1ce174c10", 0, nil, nil, nil) // 0x1ce174c10
+    _ = unread_indirect("0x1ce174c30", nil, r1ce174748, nil, nil) // 0x1ce174c30
+    _ = unread_1cdeee64c(nil, 0, 0, 255) // 0x1ce174c54
+    _ = unread_1cdeee64c(nil, 0, 0, 255) // 0x1ce174c6c
+    _ = unread_1cdeeef30(nil, 0, 255, 0) // 0x1ce174c80
+    _ = unread_indirect("0x1ce174c9c", nil, nil, nil, nil) // 0x1ce174c9c
+    _ = unread_indirect("0x1ce174cb8", nil, nil, nil, nil) // 0x1ce174cb8
+    _ = unread_indirect("0x1ce174cd0", nil, nil, nil, nil) // 0x1ce174cd0
+    _ = unread_indirect("0x1ce174ce4", nil, nil, nil, nil) // 0x1ce174ce4
+    _ = unread_indirect("0x1ce174d00", nil, nil, r1ce174970, nil) // 0x1ce174d00
+    // 0x1ce174d28
     _ = AccessibilityTraits.isModal // 0x1ce174d30
-    // 0x1d013fab0
+    // 0x1ce174d40
     _ = AccessibilityTraits.isModal // 0x1ce174d48
     fatalError("UNREAD 0x1ce172340")
 }
+func unread_indirect(_ site: String, _ s: Any?, _ x0: Any?, _ x1: Any?, _ x2: Any?) -> Any { fatalError("UNREAD \(site)") }
+func unread_view(_ site: String) -> AnyView { fatalError("UNREAD \(site)") }
+func unread_bool(_ site: String) -> Bool { fatalError("UNREAD \(site)") }
+func unread_1cdebd834(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdebd834") }
+func unread_1cdeb7478(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdeb7478") }
+func unread_1ce00bb60(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> AnyView { fatalError("UNREAD 0x1ce00bb60") }
+func unread_1cdedd648(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdedd648") }
+func unread_1cdedd2d4(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdedd2d4") }
+func unread_1cdec023c(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdec023c") }
+func unread_1cdeefc2c(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdeefc2c") }
+func unread_1cdeee82c(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdeee82c") }
+func unread_1cdeeef30(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdeeef30") }
+func unread_1cdeee64c(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdeee64c") }
 // UNREAD 0x1cdedd2d4
 func unread_1cdedd2d4(_ x0: Any, _ x1: Any, _ x2: Any) -> Any { fatalError("UNREAD 0x1cdedd2d4") }
+// UNREAD 0x1cded84cc
+func unread_1cded84cc(_ receiver: Any, _ a: Any, _ b: Any, _ c: Any) -> any View { fatalError("UNREAD 0x1cded84cc") }
+// UNREAD 0x1cdeb08f4
+func unread_1cdeb08f4(_ receiver: Any, _ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdeb08f4") }
+// UNREAD 0x1cdeb48f4
+func unread_1cdeb48f4(_ receiver: Any? = nil, _ a: Any? = nil) { fatalError("UNREAD 0x1cdeb48f4") }
+// UNREAD 0x1cdeeeab4
+func unread_1cdeeeab4(_ receiver: Any) { fatalError("UNREAD 0x1cdeeeab4") }
+// UNREAD 0x1cded7934
+// UNREAD 0x1cded7ea4
+func unread_1cded7ea4(_ receiver: Any, _ a: Any) -> Any { fatalError("UNREAD 0x1cded7ea4") }
+// UNREAD 0x1cdec2854
+func unread_1cdec2854(_ a: Any) { fatalError("UNREAD 0x1cdec2854") }
+// UNREAD 0x1ce17351c
+func unread_1ce17351c(_ receiver: Any, _ a: Any) -> Any { fatalError("UNREAD 0x1ce17351c") }
+// UNREAD 0x1cdeefc48
+func unread_1cdeefc48(_ receiver: Any, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdeefc48") }
+// UNREAD 0x1cdebcad8
+func unread_1cdebcad8(_ receiver: Any, _ a: Any) { fatalError("UNREAD 0x1cdebcad8") }
+// UNREAD 0x1ce01039c
+func unread_1ce01039c(_ receiver: Any, _ a: Any, _ b: Any, _ c: Any) -> any View { fatalError("UNREAD 0x1ce01039c") }
+// UNREAD 0x1cdeb0588
+func unread_1cdeb0588(_ receiver: Any) -> Any { fatalError("UNREAD 0x1cdeb0588") }
+// UNREAD 0x1d0143930
+func unread_1d0143930(_ a: Any, _ b: Any) { fatalError("UNREAD 0x1d0143930") }
+// UNREAD 0x1ce134cc8
+func unread_1ce134cc8(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1ce134cc8") }
+// UNREAD 0x1cdedd1bc
+func unread_1cdedd1bc(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdedd1bc") }
+// UNREAD 0x1ce177ee8
+func unread_1ce177ee8(_ x0: Any) -> Any { fatalError("UNREAD 0x1ce177ee8") }
+// UNREAD 0x1d013e4d0
+func unread_1d013e4d0(_ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1d013e4d0") }
 // UNREAD 0x1cdedd2d4
 func unread_1cdedd2d4_x0() -> Any { fatalError("UNREAD 0x1cdedd2d4") }
 // UNREAD 0x1cdeb7a14
@@ -614,9 +682,9 @@ func unread_1d014a770() -> Any { fatalError("UNREAD 0x1d014a770") }
 // UNREAD 0x1d014b2b0
 func unread_1d014b2b0(_ receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1d014b2b0") }
 // UNREAD 0x1cdeefc48
-func unread_1cdeefc48() -> Any { fatalError("UNREAD 0x1cdeefc48") }
+func unread_1cdeefc48(_ x0: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cdeefc48") }
 // UNREAD 0x1ce01039c
-func unread_1ce01039c() -> Any { fatalError("UNREAD 0x1ce01039c") }
+func unread_1ce01039c(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1ce01039c") }
 // UNREAD 0x1d014b960
 func unread_1d014b960(_ receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1d014b960") }
 // UNREAD 0x1cdedd1bc
@@ -658,7 +726,7 @@ func unread_1cdedd46c() -> Any { fatalError("UNREAD 0x1cdedd46c") }
 // UNREAD 0x1d014b560
 func unread_1d014b560() -> Any { fatalError("UNREAD 0x1d014b560") }
 // UNREAD 0x1ce0117ec
-func unread_1ce0117ec() -> Any { fatalError("UNREAD 0x1ce0117ec") }
+func unread_1ce0117ec(_ x0: Any? = nil, _ x1: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1ce0117ec") }
 // UNREAD 0x1ce00bb60
 func unread_1ce00bb60() -> Any { fatalError("UNREAD 0x1ce00bb60") }
 // 0x1cdeb7478, 0x1ce173374, 0x1ce173380, 0x1cdece438, 0x1ce173394, 0x1ce17339c
