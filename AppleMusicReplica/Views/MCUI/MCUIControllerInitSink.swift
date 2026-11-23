@@ -1,4 +1,5 @@
 #if MCUI_NEEDS_NPVM
+import Combine
 extension MCUI.NowPlayingViewController {
     // 0x1ce1b4f9c
     func fn_1ce1b4f9c(_ value: UInt8) {
