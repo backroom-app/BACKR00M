@@ -52,7 +52,7 @@ struct DirectoryListingView: View {
                         } label: {
                             SettingsSongRow(artwork: item.artworkURL, title: item.title, subtitle: fileURL.lastPathComponent)
                         }
-                        .listRowInsets(EdgeInsets(top: 5.5, leading: 20, bottom: 5.5, trailing: 20))
+                        .listRowInsets(EdgeInsets(top: 5.5, leading: 9.5, bottom: 5.5, trailing: 20))
                     }
                 }
             }
