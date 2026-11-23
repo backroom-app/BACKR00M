@@ -244,17 +244,12 @@ extension MCUI.NowPlayingViewController {
     // 0x1cdf35360
     func fn_1cdf35360(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
         if unread_1cdf35360_storedStyle(presentation) == value {
-            fn_1cdf35470(presentation, value)
+            fn_1cdf35020(presentation, value)
+            unread_1cdf35360_storeStyle(presentation, value)
+            presentation.playerStyleSubject.send(presentation.playerStyle)
         } else {
-            unread_1cdf35360_withMutation(presentation) { fn_1cdf35470(presentation, value) }
+            unread_1cdf35360_withMutation(presentation, value)
         }
-    }
-
-    // 0x1cdf35470
-    func fn_1cdf35470(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
-        unread_1cdf35020(presentation, value)
-        unread_1cdf35470_storeStyle(presentation, value)
-        presentation.playerStyleSubject.send(presentation.playerStyle)
     }
 
     // UNREAD 0x1cdf35360
@@ -263,18 +258,30 @@ extension MCUI.NowPlayingViewController {
     }
 
     // UNREAD 0x1cdf35360
-    func unread_1cdf35360_withMutation(_ presentation: MCUI.NPVM.Presentation, _ body: () -> Void) {
+    func unread_1cdf35360_storeStyle(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
         fatalError("UNREAD 0x1cdf35360")
+    }
+
+    // UNREAD 0x1cdf35360
+    func unread_1cdf35360_withMutation(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
+        fatalError("UNREAD 0x1cdf35360")
+    }
+
+    // 0x1cdf35020
+    func fn_1cdf35020(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
+        MCUI.nowPlayingLogger.log(level: .default, "Will update player style from \(String(describing: presentation.playerStyle)) to \(String(describing: value))")
+    }
+
+    // 0x1cdf35470
+    func fn_1cdf35470(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
+        fn_1cdf35020(presentation, value)
+        unread_1cdf35470_storeStyle(presentation, value)
+        presentation.playerStyleSubject.send(presentation.playerStyle)
     }
 
     // UNREAD 0x1cdf35470
     func unread_1cdf35470_storeStyle(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
         fatalError("UNREAD 0x1cdf35470")
-    }
-
-    // UNREAD 0x1cdf35020
-    func unread_1cdf35020(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
-        fatalError("UNREAD 0x1cdf35020")
     }
 
     // 0x1ce157a74

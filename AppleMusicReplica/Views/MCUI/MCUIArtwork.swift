@@ -847,11 +847,11 @@ func fn_1ce09d75c(_ layer: CALayer, _ fields: (Any, UInt8, Any, UInt8, UInt8)) {
     fn_1ce09b73c(layer, (fields.0, fields.1), (fields.2, fields.3), fields.4)
 }
 // 0x1ce09b73c
-func fn_1ce09b73c(_ layer: CALayer, _ first: (Any, Any), _ second: (Any, Any), _ flag: UInt8) {
-    let firstFlag = unread_1cdedae08(first.0, first.1)
+func fn_1ce09b73c(_ layer: CALayer, _ first: (Any, UInt8), _ second: (Any, UInt8), _ flag: UInt8) {
+    let firstFlag = fn_1cdedae08(first.0, first.1)
     unread_1ce09b73c_setFirstFlag(layer, firstFlag)
     fn_1ce09b7f0(layer)
-    let secondFlag = unread_1cdedae08(second.0, second.1)
+    let secondFlag = fn_1cdedae08(second.0, second.1)
     unread_1ce09b73c_setSecondFlag(layer, secondFlag)
     fn_1ce09b7f0(layer)
     let oldFlag = unread_1ce09b73c_flag(layer)
@@ -861,8 +861,19 @@ func fn_1ce09b73c(_ layer: CALayer, _ first: (Any, Any), _ second: (Any, Any), _
         layer.setNeedsLayout()
     }
 }
+// 0x1cdedae08
+func fn_1cdedae08(_ word: Any, _ isInstalled: UInt8) -> Bool {
+    if isInstalled == 1 {
+        return unread_1cdedae08_word(word)
+    }
+    // UNREAD 0x1cdedaeb0
+    let keyPath = unread_1cdedae08_keyPath(word)
+    return EnvironmentValues()[keyPath: keyPath]
+}
 // UNREAD 0x1cdedae08
-func unread_1cdedae08(_ a: Any, _ b: Any) -> Bool { fatalError("UNREAD 0x1cdedae08") }
+func unread_1cdedae08_word(_ word: Any) -> Bool { fatalError("UNREAD 0x1cdedae08") }
+// UNREAD 0x1cdedae08
+func unread_1cdedae08_keyPath(_ word: Any) -> KeyPath<EnvironmentValues, Bool> { fatalError("UNREAD 0x1cdedae08") }
 // 0x1ce09b7f0
 func fn_1ce09b7f0(_ layer: CALayer) {
     fn_1ce09b5ec(layer, unread_1ce205930_keyPath(), unread_1ce09b73c_firstFlag(layer), fn_1ce09ce6c)
@@ -877,23 +888,23 @@ func fn_1ce09b7f0(_ layer: CALayer) {
     }
 }
 // 0x1ce09b5ec
-func fn_1ce09b5ec(_ layer: CALayer, _ keyPath: Any, _ flag: Bool, _ makeLayer: (Int) -> AnyClass) {
+func fn_1ce09b5ec(_ layer: CALayer, _ keyPath: ReferenceWritableKeyPath<CALayer, CALayer?>, _ flag: Bool, _ makeLayer: (Int) -> AnyClass) {
     if flag {
-        if unread_1ce09b5ec_getAt(keyPath, layer) == nil {
-            let created = unread_1ce09b5ec_create(makeLayer)
-            unread_1ce09b5ec_setAt(keyPath, layer, created)
+        if layer[keyPath: keyPath] == nil {
+            let created = (makeLayer(0) as! CALayer.Type).init()
+            layer[keyPath: keyPath] = created
             layer.addSublayer(created)
             layer.setNeedsLayout()
         }
-    } else if let sublayer = unread_1ce09b5ec_readAt(keyPath, layer) {
+    } else if let sublayer = layer[keyPath: keyPath] {
         sublayer.removeFromSuperlayer()
-        unread_1ce09b5ec_clearAt(keyPath, layer)
+        layer[keyPath: keyPath] = nil
     }
 }
 // UNREAD 0x1ce205930
-func unread_1ce205930_keyPath() -> Any { fatalError("UNREAD 0x1ce205930") }
+func unread_1ce205930_keyPath() -> ReferenceWritableKeyPath<CALayer, CALayer?> { fatalError("UNREAD 0x1ce205930") }
 // UNREAD 0x1ce205950
-func unread_1ce205950_keyPath() -> Any { fatalError("UNREAD 0x1ce205950") }
+func unread_1ce205950_keyPath() -> ReferenceWritableKeyPath<CALayer, CALayer?> { fatalError("UNREAD 0x1ce205950") }
 // 0x1ce09ce6c
 func fn_1ce09ce6c(_ _: Int) -> AnyClass { unread_1ce09ce6c_class() }
 // UNREAD 0x1ce09ce6c
@@ -914,16 +925,6 @@ func unread_1ce09b7f0_targetFlag(_ target: AnyObject) -> UInt8 { fatalError("UNR
 func unread_1ce09b7f0_setTargetFlag(_ target: AnyObject, _ value: UInt8) { fatalError("UNREAD 0x1ce09b7f0") }
 // UNREAD 0x1ce09b7f0
 func unread_1ce09b7f0_setNeedsLayout(_ target: AnyObject) { fatalError("UNREAD 0x1ce09b7f0") }
-// UNREAD 0x1ce09b5ec
-func unread_1ce09b5ec_getAt(_ keyPath: Any, _ layer: CALayer) -> AnyObject? { fatalError("UNREAD 0x1ce09b5ec") }
-// UNREAD 0x1ce09b5ec
-func unread_1ce09b5ec_readAt(_ keyPath: Any, _ layer: CALayer) -> CALayer? { fatalError("UNREAD 0x1ce09b5ec") }
-// UNREAD 0x1ce09b5ec
-func unread_1ce09b5ec_create(_ makeLayer: (Int) -> AnyClass) -> CALayer { fatalError("UNREAD 0x1ce09b5ec") }
-// UNREAD 0x1ce09b5ec
-func unread_1ce09b5ec_setAt(_ keyPath: Any, _ layer: CALayer, _ value: CALayer) { fatalError("UNREAD 0x1ce09b5ec") }
-// UNREAD 0x1ce09b5ec
-func unread_1ce09b5ec_clearAt(_ keyPath: Any, _ layer: CALayer) { fatalError("UNREAD 0x1ce09b5ec") }
 // UNREAD 0x1ce09b73c
 func unread_1ce09b73c_setFirstFlag(_ layer: CALayer, _ value: Bool) { fatalError("UNREAD 0x1ce09b73c") }
 // UNREAD 0x1ce09b73c
@@ -932,25 +933,26 @@ func unread_1ce09b73c_setSecondFlag(_ layer: CALayer, _ value: Bool) { fatalErro
 func unread_1ce09b73c_flag(_ layer: CALayer) -> UInt8 { fatalError("UNREAD 0x1ce09b73c") }
 // UNREAD 0x1ce09b73c
 func unread_1ce09b73c_setFlag(_ layer: CALayer, _ value: UInt8) { fatalError("UNREAD 0x1ce09b73c") }
-func fn_1ce1d6af8(_ image: UIImage?) {  // 0x1ce1d6af8
-    unread_1ce1d6af8_store(image)  // 0x1e6369298
-    fn_1ce1d6bd8(nil)  // 0x1ce1d6bd8
-    if let image {
+final class NowPlayingArtworkMirrorReplicatorLayer: CALayer {
+    var image: UIImage?
+    var imageLayer: CALayer?
+}
+func fn_1ce1d6af8(_ owner: NowPlayingArtworkMirrorReplicatorLayer, _ image: UIImage?) {  // 0x1ce1d6af8
+    owner.image = image
+    fn_1ce1d6bd8(owner, nil)  // 0x1ce1d6bd8
+    if let image = owner.image {
         let layer = CALayer()
         layer.isOpaque = true
         layer.drawsAsynchronously = true
         layer.contents = image.cgImage
-        fn_1ce1d6bd8(layer)  // 0x1ce1d6bd8
+        fn_1ce1d6bd8(owner, layer)  // 0x1ce1d6bd8
     }
 }
-func unread_1ce1d6af8_store(_ image: UIImage?) { fatalError("UNREAD 0x1ce1d6af8 field store") }
-func fn_1ce1d6bd8(_ layer: CALayer?) {  // 0x1ce1d6bd8
-    unread_1ce1d6bd8_store(layer)  // 0x1e63692a0
+func fn_1ce1d6bd8(_ owner: NowPlayingArtworkMirrorReplicatorLayer, _ layer: CALayer?) {  // 0x1ce1d6bd8
+    owner.imageLayer = layer
     layer?.removeFromSuperlayer()
-    if let layer { unread_1ce1d6bd8_owner().addSublayer(layer) }  // 0x1ce1d6c30
+    if let layer { owner.addSublayer(layer) }  // 0x1ce1d6c30
 }
-func unread_1ce1d6bd8_store(_ layer: CALayer?) { fatalError("UNREAD 0x1ce1d6bd8 field store") }
-func unread_1ce1d6bd8_owner() -> CALayer { fatalError("UNREAD 0x1ce1d6bd8 owner") }
 // 0x1cdece110
 
 // 0x1ce243c00
@@ -1000,10 +1002,6 @@ func unread_1ce1d6bd8_owner() -> CALayer { fatalError("UNREAD 0x1ce1d6bd8 owner"
 // 0x1ce23fdb8
 
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
-extension UITraitCollection {
-    // UNREAD 0x1ce0a907c
-    var displayCornerRadius: CGFloat { fatalError("UNREAD 0x1ce0a907c") }
-}
 extension MCUI {
     struct ArtworkCornerModifier: ViewModifier {
         let isVideo: Bool
@@ -1060,7 +1058,7 @@ extension MCUI {
                                                               dampingFraction: parameters._dampingRatio,
                                                               blendDuration: 0))         // 0x1ce0aac98..0x1ce0aacc8
             transaction.animationFrameInterval = Self.cornerAnimationFrameInterval        // 0x1ce0aadbc
-            unread_1ce0aadc4(&transaction)   // UNREAD 0x1ce0aadc4
+            unread_1ce0aadc4_setAnimationReasons(0x00290002)   // UNREAD 0x1ce0aadc4
             transaction.addAnimationCompletion(criteria: .logicallyComplete) {   // 0x1ce0aae14, 0x1ce0ab000
                 if placement == .background, Self.isMidTransition(lifecycle.transitionPhase) {
                     cornerStyle = ArtworkCornerStyle(radius: 0, style: .circular)
@@ -1406,13 +1404,17 @@ extension MCUI {
 @discardableResult
 func fn_1cdebd834(_ owner: Any, _ result: Any, _ objectA: Any) -> Any {  // 0x1cdebd834
     // 0x1cdeb0b54
-    let valueType = unread_1cdebd834_valueType(result, objectA)
     // 0x1cdebd878
-    unread_1cdebd834_destroy(owner, valueType)
     return owner  // 0x1cdebd87c
 }
-func unread_1cdebd834_valueType(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdeb0b54") }
-func unread_1cdebd834_destroy(_ owner: Any, _ type_: Any) { fatalError("UNREAD 0x1cdebd878") }
+
+// 0x1cdebd878
+func fn_1cdebd878(_ owner: Any, _ type_: Any) -> Any {
+    unread_1cdebd878_call(type_)
+    return owner  // 0x1cdebd87c
+}
+// UNREAD 0x1cdebd878
+func unread_1cdebd878_call(_ type_: Any) { fatalError("UNREAD 0x1cdebd878") }
 
 #if MCUI_UNREAD
 // 0x1cdece3d4
@@ -1527,4 +1529,4 @@ func unread_1cdeea448<Value>(_ keyPath: AnyKeyPath) -> Value { fatalError("UNREA
 func unread_1d0145790<Key>(_ key: Key) -> Bool { fatalError("UNREAD 0x1d0145790") }
 #endif
 
-func unread_1ce0aadc4(_ transaction: inout Transaction) { fatalError("UNREAD 0x1ce0aadc4") }
+func unread_1ce0aadc4_setAnimationReasons(_ reasons: UInt32?) { fatalError("UNREAD 0x1ce0aadc4") }
