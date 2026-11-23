@@ -427,7 +427,291 @@ func fn_1ce0ba210<Input>(_ input: Input) -> Double {
 func unread_1ce0ba210_byte11<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce0ba210") }
 // UNREAD 0x1ce0ba210
 func unread_1ce0ba210_byte38<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce0ba210") }
-// UNREAD 0x1ce1940ac
+struct NowPlayingCustomArtworkBackgroundEffectConfiguration {
+    var blur: Blur
+    var scrim: Scrim
+    var replica: Replica
+
+    struct EffectLength {
+        var value: Value
+
+        enum Value {
+            case length(CGFloat)
+            case toEdge
+        }
+    }
+
+    struct Blur {
+        var maxRadius: CGFloat
+        var top: Edge
+        var left: Edge
+        var bottom: Edge
+        var right: Edge
+
+        struct Edge {
+            var startInset: CGFloat
+            var length: EffectLength
+            var intensityCurve: UnitCurve
+            var maxIntensity: CGFloat
+        }
+    }
+
+    struct Scrim {
+        var color: Color
+        var intensityCurve: UnitCurve
+        var top: Edge
+        var left: Edge
+        var bottom: Edge
+        var right: Edge
+
+        struct Edge {
+            var startInset: CGFloat
+            var length: EffectLength
+            var isHidden: Bool
+            var usesLegibilityFilter: Bool
+        }
+    }
+
+    struct Replica {
+        var horizontal: AxisConfiguration
+        var vertical: AxisConfiguration
+
+        struct AxisConfiguration {
+            var minScale: CGFloat
+        }
+    }
+}
+struct fn_1ce1940ac_Layout {
+    var size: CGSize
+    var field16: CGFloat
+    var field24: CGFloat
+    var field32: CGFloat
+    var field40: CGFloat
+    var field48: CGFloat
+    var field56: CGFloat
+    var field64: CGFloat
+    var field72: CGFloat
+    var field80: CGFloat
+}
+struct fn_1ce1940ac_Result {
+    var layoutRegion: CGRect
+    var effectConfiguration: NowPlayingCustomArtworkBackgroundEffectConfiguration
+    var flag: Bool
+}
+// 0x1cdf46e40
+func fn_1cdf46e40(_ maxIntensity: CGFloat) -> NowPlayingCustomArtworkBackgroundEffectConfiguration.Blur.Edge {
+    NowPlayingCustomArtworkBackgroundEffectConfiguration.Blur.Edge(
+        startInset: 0,
+        length: .init(value: .toEdge),
+        intensityCurve: .linear,
+        maxIntensity: maxIntensity
+    )
+}
+// 0x1cdf47918
+func fn_1cdf47918() -> NowPlayingCustomArtworkBackgroundEffectConfiguration.Scrim.Edge {
+    NowPlayingCustomArtworkBackgroundEffectConfiguration.Scrim.Edge(
+        startInset: 0,
+        length: .init(value: .toEdge),
+        isHidden: true,
+        usesLegibilityFilter: false
+    )
+}
+// 0x1cdf47710
+func fn_1cdf47710() -> Color {
+    Color.black.opacity(0.4)
+}
+// UNREAD 0x1cdf47680
+func unread_1cdf47680() -> NowPlayingCustomArtworkBackgroundEffectConfiguration.Replica {
+    fatalError("UNREAD 0x1cdf47680")
+}
+// 0x1ce0f7f5c
+func fn_1ce0f7f5c() -> CGFloat {
+    51
+}
+// 0x1ce03cc94
+func fn_1ce03cc94(_ width: CGFloat, _ height: CGFloat, _ maxScale: CGFloat) -> (size: CGSize, rect: CGRect, field48: CGFloat, field56: CGFloat) {
+    let referenceRatio = fn_1cdeacd2c(CGSize(width: 1188, height: 856))
+    let ratio = fn_1cdeacd2c(CGSize(width: width, height: height))
+    let fit: CGFloat = referenceRatio < ratio ? height / 856 : width / 1188
+    let inverse = 1 / maxScale
+    let limited = inverse < fit ? inverse : fit
+    let scale = maxScale > 0 ? limited : fit
+    let rect = CGRect(x: 430 * scale, y: 350 * scale, width: 1188 * scale, height: 856 * scale)
+    return (
+        CGSize(width: 2048 * scale, height: 2732 * scale),
+        rect,
+        2048 * scale - rect.maxX,
+        2732 * scale - rect.maxY
+    )
+}
+// 0x1ce195ff8
+func fn_1ce195ff8(_ flag: Bool, _ field48: CGFloat) -> NowPlayingCustomArtworkBackgroundEffectConfiguration.Blur.Edge {
+    NowPlayingCustomArtworkBackgroundEffectConfiguration.Blur.Edge(
+        startInset: flag ? field48 : 0,
+        length: .init(value: .length(200)),
+        intensityCurve: .easeIn,
+        maxIntensity: 0.4
+    )
+}
+// UNREAD 0x1ce09cfa4
+func unread_1ce09cfa4_enhancedFullBleedEnabled() -> Bool {
+    fatalError("UNREAD 0x1ce09cfa4")
+}
+// 0x1ce09cfa4
+func fn_1ce09cfa4(_ mode: UInt8, _ width: CGFloat, _ height: CGFloat) -> CGRect {
+    if width <= 0 { return .zero }
+    let ratio = height / width
+    let value: CGFloat
+    if mode == 1 {
+        let scaled = height / 1180
+        let squared = scaled * scaled
+        let clamped = max(squared, 0.9)
+        value = (height - width) + (ratio / 1.44) * (clamped * 180)
+    } else {
+        var scale: CGFloat = 1
+        if unread_1ce09cfa4_enhancedFullBleedEnabled() {
+            var progress: CGFloat = 0
+            if height > 450 {
+                progress = 1
+                if height < 700 { progress = (height + -450) / 250 }
+            }
+            scale = (1 - progress) * 0.2 + 1
+        }
+        value = (width * 1.2295918367346939) * (ratio * 9 / 19.5) * scale
+    }
+    let rounded = value.rounded()
+    return CGRect(x: 0, y: height - rounded, width: width, height: rounded)
+}
+// UNREAD 0x1cdf82c5c
+func unread_1cdf82c5c(_ flag: Bool, _ rect: CGRect, _ second: (CGFloat, CGFloat, CGFloat, CGFloat), _ first: (CGFloat, CGFloat, CGFloat, CGFloat)) -> (CGRect, CGRect) {
+    fatalError("UNREAD 0x1cdf82c5c")
+}
+// 0x1ce1940ac
+func fn_1ce1940ac(_ layout: fn_1ce1940ac_Layout, _ payload: CGFloat, _ tag: UInt8, _ layoutDirection: LayoutDirection) -> fn_1ce1940ac_Result {
+    typealias Configuration = NowPlayingCustomArtworkBackgroundEffectConfiguration
+    let width = layout.size.width
+    let height = layout.size.height
+    let bounds = CGRect(x: 0, y: 0, width: width, height: height)
+    let isLeftToRight = layoutDirection == .leftToRight
+    let region: CGRect
+    let blur: Configuration.Blur
+    let scrim: Configuration.Scrim
+    let replica: Configuration.Replica
+    if tag == 0 {
+        let topSum = layout.field56 + layout.field24
+        let contentHeight = max(payload - topSum - 24, 0)
+        let o = fn_1ce03cc94(width - layout.field64 - layout.field80, contentHeight, layout.field16)
+        let x = (width - o.size.width) * 0.5
+        let y = (topSum - o.rect.minY) + (contentHeight - o.rect.height) * 0.5
+        region = CGRect(x: x, y: y, width: o.size.width, height: o.size.height)
+        let inset: CGFloat = region.minX > 0 ? 24 : 0
+        let edge1 = Configuration.Blur.Edge(startInset: inset, length: .init(value: .length(96)), intensityCurve: .easeIn, maxIntensity: 0.5)
+        let bottomLength = min(3 * (payload - (region.maxY - o.field56)), 200)
+        let edge2 = Configuration.Blur.Edge(startInset: o.field56, length: .init(value: .length(200)), intensityCurve: .easeIn, maxIntensity: 1.0)
+        blur = Configuration.Blur(maxRadius: 50, top: fn_1cdf46e40(0), left: edge1, bottom: edge2, right: edge1)
+        scrim = Configuration.Scrim(
+            color: fn_1cdf47710(),
+            intensityCurve: .easeInOut,
+            top: fn_1cdf47918(),
+            left: Configuration.Scrim.Edge(startInset: inset, length: .init(value: .length(100)), isHidden: false, usesLegibilityFilter: true),
+            bottom: Configuration.Scrim.Edge(startInset: o.field56, length: .init(value: .length(bottomLength)), isHidden: false, usesLegibilityFilter: true),
+            right: Configuration.Scrim.Edge(startInset: inset, length: .init(value: .length(100)), isHidden: false, usesLegibilityFilter: true)
+        )
+        replica = Configuration.Replica(horizontal: .init(minScale: 2.5), vertical: .init(minScale: 1.0))
+    } else if tag == 1 {
+        let topSum = layout.field56 + layout.field24
+        let leadSum = layout.field64 + layout.field32
+        let bottomSum = layout.field72 + layout.field40
+        let trailSum = layout.field80 + layout.field48
+        let insets = UIEdgeInsets(top: topSum, left: isLeftToRight ? leadSum : trailSum, bottom: bottomSum, right: isLeftToRight ? trailSum : leadSum)
+        let inner = fn_1cdeac8ec(bounds, insets)
+        let slice = inner.divided(atDistance: inner.width * 0.5 + -30, from: .minXEdge).slice
+        let available = payload - topSum
+        var q = CGRect(x: slice.minX, y: topSum, width: slice.width - fn_1ce0f7f5c(), height: available >= 0 ? available : 0)
+        if !isLeftToRight {
+            q = CGRect(x: bounds.maxX - q.maxX, y: q.minY, width: q.width, height: q.height)
+        }
+        let o = fn_1ce03cc94(q.width, q.height, layout.field16)
+        region = CGRect(x: q.midX - o.rect.midX, y: q.midY - o.rect.midY, width: o.size.width, height: o.size.height)
+        let leftFlag = region.minX > 0
+        let rightFlag = region.maxX < width
+        let edge = Configuration.Blur.Edge(startInset: o.field56, length: .init(value: .length(200)), intensityCurve: .easeIn, maxIntensity: 1.0)
+        blur = Configuration.Blur(maxRadius: 50, top: fn_1cdf46e40(0), left: fn_1ce195ff8(leftFlag, o.field48), bottom: edge, right: fn_1ce195ff8(rightFlag, o.field48))
+        let leftInset: CGFloat = region.minX > 0 ? o.field48 : 0
+        let rightInset: CGFloat = region.maxX < width ? o.field48 : 0
+        scrim = Configuration.Scrim(
+            color: fn_1cdf47710(),
+            intensityCurve: .easeInOut,
+            top: fn_1cdf47918(),
+            left: Configuration.Scrim.Edge(startInset: leftInset, length: .init(value: .length(100)), isHidden: false, usesLegibilityFilter: true),
+            bottom: Configuration.Scrim.Edge(startInset: o.field56, length: .init(value: .length(100)), isHidden: false, usesLegibilityFilter: true),
+            right: Configuration.Scrim.Edge(startInset: rightInset, length: .init(value: .length(100)), isHidden: false, usesLegibilityFilter: true)
+        )
+        replica = unread_1cdf47680()
+    } else if payload.native.bitPattern == 0 {
+        let r = fn_1ce09cfa4(0, width, height)
+        let top = max(layout.field56 + layout.field24, 24)
+        let o = fn_1ce03cc94(width + -48, r.minY - top, layout.field16)
+        region = CGRect(x: (width - o.size.width) * 0.5, y: min(r.minY - o.rect.maxY, 0), width: o.size.width, height: o.size.height)
+        let inset: CGFloat = region.minX > 0 ? 24 : 0
+        let edge = Configuration.Blur.Edge(startInset: inset, length: .init(value: .length(96)), intensityCurve: .easeIn, maxIntensity: 1.0)
+        blur = Configuration.Blur(maxRadius: 25, top: fn_1cdf46e40(0), left: edge, bottom: fn_1cdf46e40(0), right: edge)
+        scrim = Configuration.Scrim(
+            color: fn_1cdf47710(),
+            intensityCurve: .easeInOut,
+            top: fn_1cdf47918(),
+            left: Configuration.Scrim.Edge(startInset: inset, length: .init(value: .length(100)), isHidden: false, usesLegibilityFilter: true),
+            bottom: fn_1cdf47918(),
+            right: Configuration.Scrim.Edge(startInset: inset, length: .init(value: .length(100)), isHidden: false, usesLegibilityFilter: true)
+        )
+        replica = Configuration.Replica(horizontal: .init(minScale: 2.5), vertical: .init(minScale: 1.0))
+    } else {
+        let insets = UIEdgeInsets(
+            top: layout.field24,
+            left: isLeftToRight ? layout.field32 : layout.field48,
+            bottom: layout.field40,
+            right: isLeftToRight ? layout.field48 : layout.field32
+        )
+        let inner = fn_1cdeac8ec(bounds, insets)
+        let p = unread_1cdf82c5c(
+            true,
+            inner,
+            (layout.field56, layout.field64, layout.field72, layout.field80),
+            (layout.field24, layout.field32, layout.field40, layout.field48)
+        ).0
+        var q = p
+        if !isLeftToRight {
+            q = CGRect(x: bounds.maxX - p.maxX, y: p.minY, width: p.width, height: p.height)
+        }
+        let o = fn_1ce03cc94(q.width, q.height, layout.field16)
+        region = CGRect(x: q.midX - o.rect.midX, y: q.midY - o.rect.midY, width: o.size.width, height: o.size.height)
+        let edge1 = Configuration.Blur.Edge(startInset: o.field48, length: .init(value: .length((width - p.maxX) / 3)), intensityCurve: .easeIn, maxIntensity: 1.0)
+        let edge2 = Configuration.Blur.Edge(startInset: 20, length: .init(value: .toEdge), intensityCurve: .easeIn, maxIntensity: 1.0)
+        blur = Configuration.Blur(
+            maxRadius: 25,
+            top: region.minY > 0 ? edge2 : fn_1cdf46e40(0),
+            left: region.minX > 0 ? edge1 : fn_1cdf46e40(0),
+            bottom: region.maxY < height ? edge2 : fn_1cdf46e40(0),
+            right: region.maxX < width ? edge1 : fn_1cdf46e40(0)
+        )
+        let scrimInset = o.field48 + 50
+        let scrimEdge = Configuration.Scrim.Edge(startInset: scrimInset, length: .init(value: .length(150)), isHidden: false, usesLegibilityFilter: true)
+        scrim = Configuration.Scrim(
+            color: Color.black.opacity(0.3),
+            intensityCurve: .easeInOut,
+            top: fn_1cdf47918(),
+            left: region.minX > 0 ? scrimEdge : fn_1cdf47918(),
+            bottom: fn_1cdf47918(),
+            right: region.maxX < width ? scrimEdge : fn_1cdf47918()
+        )
+        replica = unread_1cdf47680()
+    }
+    return fn_1ce1940ac_Result(
+        layoutRegion: region,
+        effectConfiguration: Configuration(blur: blur, scrim: scrim, replica: replica),
+        flag: false
+    )
+}
 //     AnimatableArtworkBackground(image: image, layoutRegion: r.<rect>, effectConfiguration: r.<+0x24>)   // 0x1ce119908
 //       .overlay(alignment: .center) {                                        // 0x1ce118a84
 // 0x1ce20ce18
