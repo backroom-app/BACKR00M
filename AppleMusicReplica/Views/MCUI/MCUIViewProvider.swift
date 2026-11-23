@@ -17,8 +17,8 @@ extension MCUI {
         // UNREAD 0x1cdebfbdc
         unread_1cdebfbdc(owner, a3, runtimeClass)
         // 0x1cdeb04d4
-        // UNREAD 0x1cdeb0c24
-        let witness = unread_1cdeb0c24(a4)
+        // 0x1cdeb0c24
+        let witness = ViewProvider<A, B>.self
         // UNREAD 0x1cdeb03b8
         return unread_1cdeb03b8_tail(witness, a5)
     }
@@ -26,8 +26,6 @@ extension MCUI {
     static func unread_1cdecfc80() -> Any { fatalError("UNREAD 0x1cdecfc80") }
     // UNREAD 0x1cdebfbdc
     static func unread_1cdebfbdc(_ a: AnyObject, _ b: Any, _ c: Any) { fatalError("UNREAD 0x1cdebfbdc") }
-    // UNREAD 0x1cdeb0c24
-    static func unread_1cdeb0c24(_ a: Any) -> Any { fatalError("UNREAD 0x1cdeb0c24") }
     // UNREAD 0x1cdeb03b8
     static func unread_1cdeb03b8_tail(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdeb03b8") }
     // UNREAD 0x1ce1c7b54
