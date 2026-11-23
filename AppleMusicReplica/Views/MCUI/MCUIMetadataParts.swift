@@ -134,7 +134,7 @@ extension MCUI {
         }
 
         // UNREAD 0x1ce0ede38
-        func unread_1ce0ede38_geometryAction() -> some ViewModifier { fatalError("UNREAD 0x1ce0ede38") }
+        func unread_1ce0ede38_geometryAction() -> EmptyModifier { fatalError("UNREAD 0x1ce0ede38") }
     }
 }
 
