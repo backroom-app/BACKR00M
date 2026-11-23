@@ -432,7 +432,7 @@ extension MCUI {
     // 0x1cdebfe34
     static func fn_1cdebfe34(_ value20: Any) -> Any {
         // 0x1cded00f8
-        let metadata21 = unread_1cded00f8()
+        let metadata21 = fn_1cded00f8().0
         // 0x1cdeb0cdc
         let witness2 = unread_1cdebfe34_observedObjectWitness(metadata21)
         // 0x1d0148850
@@ -444,12 +444,19 @@ extension MCUI {
         // 0x1d0148150
         let environment = unread_1d0148150(metadata20, metadata20, witness20)
         // 0x1ce1f9a40
-        let keyPath20 = unread_1ce1f9a40()
+        let keyPath20 = \EnvironmentValues.layout   // 0x1ce1f9a40
         // 0x1ce1f9d98
         let keyPath30 = unread_1cdebfe34_keyPath0xd98()
         return (observedObject.0, observedObject.1, environment, (keyPath20, false), (keyPath30, false))
     }
-    static func unread_1cded00f8() -> Any { fatalError("UNREAD 0x1cded00f8") }
+    // 0x1cded00f8
+    static func fn_1cded00f8() -> (Any, Int) {
+        // 0x1cded00f8
+        let selfClass = unread_1cded00f8_classSelf()
+        return (selfClass, 0)
+    }
+    // UNREAD 0x1cded00f8
+    static func unread_1cded00f8_classSelf() -> Any { fatalError("UNREAD 0x1cded00f8") }
     static func unread_1cdebfe34_observedObjectWitness(_ metadata: Any) -> Any { fatalError("UNREAD 0x1cdeb0cdc") }
     static func unread_1cdebfe34_environmentWitness(_ metadata: Any) -> Any { fatalError("UNREAD 0x1cdeb0cdc") }
     static func unread_1cdeee720() -> Any { fatalError("UNREAD 0x1cdeee720") }

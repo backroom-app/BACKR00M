@@ -179,14 +179,10 @@ func unread_1ce14bc54_out() -> some View { fatalError("UNREAD 0x1ce14bc54") }
 // 0x1cdee8fe4
 func fn_1cdee8fe4<A, B>(_ x0: A, _ x1: B) -> B {
     // 0x1cdeb0b54
-    let receiver = unread_0x1cdeb0b54()
-    unread_1cdee8fe4_witnessCall(receiver, x1, x0)
+    unread_1cdee8fe4_witnessCall(x1, x0)
     return x1
 }
 
 // UNREAD 0x1cdee8fe4
-func unread_1cdee8fe4_witnessCall(_ receiver: Any, _ a: Any, _ b: Any) { fatalError("UNREAD 0x1cdee8fe4") }
-
-// UNREAD 0x1cdeb0b54
-func unread_0x1cdeb0b54() -> Any { fatalError("UNREAD 0x1cdeb0b54") }
+func unread_1cdee8fe4_witnessCall(_ dest: Any, _ src: Any) { fatalError("UNREAD 0x1cdee8fe4") }
 
