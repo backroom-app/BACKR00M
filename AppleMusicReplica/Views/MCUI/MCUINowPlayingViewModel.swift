@@ -668,6 +668,12 @@ extension MCUI.NPVM {
         static func fn_1cdeeee24(_ defaults: UserDefaults) -> String? {
             defaults.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingSelectedContentID") ?? defaults.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingSelectedFooterButton")   // 0x1cdeeee68, 0x1cdeeeea4
         }
+
+        // 0x1cdff9710
+        func fn_1cdff9710(_ value: NowPlayingHostedContentID) {
+            guard defaultContent == nil else { return }   // 0x1cdff97b0
+            defaultContent = value   // 0x1cdff97d8, 0x1cdff983c
+        }
     }
 }
 
