@@ -280,8 +280,8 @@ extension MCUI.NowPlayingViewController {
             }
             // 0x1ce158030
             withAnimation(.default) {
-                // UNREAD 0x1ce15877c
-                unread_1ce15877c()
+                // 0x1ce15877c
+                fn_1ce15877c()
             }
         } else {
             // 0x1ce157f6c
@@ -331,9 +331,10 @@ extension MCUI.NowPlayingViewController {
         fatalError("UNREAD 0x1ce158028")
     }
 
-    // UNREAD 0x1ce15877c
-    func unread_1ce15877c() {
-        fatalError("UNREAD 0x1ce15877c")
+    // 0x1ce15877c
+    func fn_1ce15877c() {
+        // 0x1ce1580c4
+        unread_1ce1580c4()
     }
 
     // UNREAD 0x1ce1580c4

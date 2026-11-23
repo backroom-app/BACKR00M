@@ -602,8 +602,8 @@ extension MCUI.NPVM {
                 MCUI.nowPlayingLogger.log(level: .default, "Showing mini player notice: \(session.description, privacy: .public). animated: \(animated, privacy: .public)")
                 if animated {
                     withAnimation(Animation.default) {
-                        // UNREAD 0x1ce158970
-                        unread_1ce158970(self, session)
+                        // 0x1ce158970
+                        fn_1ce158970(self, session)
                     }
                 } else {
                     // UNREAD 0x1ce156c60
@@ -615,9 +615,10 @@ extension MCUI.NPVM {
                 MCUI.nowPlayingLogger.log(level: .default, "Ignoring request to show mini player notice as duration is negative. lookupID: \(String(describing: lookupID), privacy: .public). duration: \(duration.description). animated: \(animated, privacy: .public)")
             }
         }
-        // UNREAD 0x1ce158970
-        func unread_1ce158970(_ a: MiniPlayerNotice, _ b: NoticeSession) {
-            fatalError("UNREAD 0x1ce158970")
+        // 0x1ce158970
+        func fn_1ce158970(_ a: MiniPlayerNotice, _ b: NoticeSession) {
+            // 0x1ce156c60
+            unread_1ce156c60(a, b)
         }
         // UNREAD 0x1ce156c60
         func unread_1ce156c60(_ a: MiniPlayerNotice, _ b: NoticeSession) {
