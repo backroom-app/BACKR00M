@@ -822,7 +822,7 @@ func fn_1ce14dd50(_ source: Any) -> Any {
     var index = 0
     while index < count {
         let keySlot = unread_1ce14dd50_keySlot(source, index)
-        let (bucket, found) = unread_1ce095d10(keySlot, newStorage)
+        let (bucket, found) = fn_1ce095d10(keySlot, newStorage)
         precondition(!found)
         unread_1ce14dd50_setOccupied(newStorage, bucket)
         // 0x1d013c680
@@ -852,8 +852,18 @@ func unread_1ce14dd50_copyValue(_ keySlot: Any, _ storage: Any, _ bucket: Int) {
 func unread_1ce14dd50_incrementCount(_ storage: Any) { fatalError("UNREAD 0x1ce14dd50") }
 // UNREAD 0x1d013e990
 func unread_1d013e990(_ capacity: Int) -> Any { fatalError("UNREAD 0x1d013e990") }
+// 0x1ce095d10
+func fn_1ce095d10(_ keySlot: Any, _ storage: Any) -> (bucket: Int, found: Bool) {
+    let seed = unread_1ce095d10_seed(storage)
+    let hash = unread_1ce095d10_rawHash(keySlot, seed)
+    return unread_1ce096728(keySlot, hash, storage)
+}
 // UNREAD 0x1ce095d10
-func unread_1ce095d10(_ keySlot: Any, _ storage: Any) -> (bucket: Int, found: Bool) { fatalError("UNREAD 0x1ce095d10") }
+func unread_1ce095d10_seed(_ storage: Any) -> Int { fatalError("UNREAD 0x1ce095d10") }
+// UNREAD 0x1ce095d10
+func unread_1ce095d10_rawHash(_ keySlot: Any, _ seed: Int) -> Int { fatalError("UNREAD 0x1ce095d10") }
+// UNREAD 0x1ce096728
+func unread_1ce096728(_ keySlot: Any, _ hash: Int, _ storage: Any) -> (bucket: Int, found: Bool) { fatalError("UNREAD 0x1ce096728") }
 
 // 0x1cdeb0b54
 // UNREAD 0x1d013e990
