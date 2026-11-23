@@ -27,16 +27,17 @@ extension MCUI {
     // 0x1cdebecc4
     // 0x1cdff6d20
     static func fn_1cdff6d20(_ context: Any) -> Any {
-        let firstPair = unread_1cdff6d20_offset10(context)
-        let secondPair = unread_1cdff6d20_offset20(context)
-        return fn_1cdff321c(secondPair.0, secondPair.1, firstPair.0, firstPair.1)
+        let metadata = unread_1cdff6d20_offset10(context)
+        let captured = unread_1cdff6d20_offset20(context)
+        return fn_1cdff321c(captured.0, captured.1, metadata.0, metadata.1)
     }
     // UNREAD 0x1cdff6d20
     static func unread_1cdff6d20_offset10(_ context: Any) -> (Any, Any) { fatalError("UNREAD 0x1cdff6d20") }
     // UNREAD 0x1cdff6d20
-    static func unread_1cdff6d20_offset20(_ context: Any) -> (Any, Any) { fatalError("UNREAD 0x1cdff6d20") }
+    static func unread_1cdff6d20_offset20(_ context: Any) -> (MiniPlayerContentFields, Any) { fatalError("UNREAD 0x1cdff6d20") }
+    typealias MiniPlayerContentFields = (controller: (Any, UInt8), layout: (DeviceMetricsLayout?, Bool))
     // 0x1cdff321c
-    static func fn_1cdff321c(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any {
+    static func fn_1cdff321c(_ a: MiniPlayerContentFields, _ b: Any, _ c: Any, _ d: Any) -> Any {
         // 0x1cdedd630
         // 0x1cdec63ac
         // 0x1cdee0590
@@ -48,22 +49,16 @@ extension MCUI {
         // 0x1d014a620
         // 0x1d013fe00
         // 0x1cdeb2e54
-        let layoutValue = unread_1cdff321c_field10(a)
-        let layoutInstalled = unread_1cdff321c_field18(a)
-        let layoutTag = fn_1cdeb2e54(layoutValue, layoutInstalled)
-        if unread_1cdff321c_selectsLeading(layoutTag) {
+        let layout = fn_1cdeb2e54(a.layout.0, a.layout.1)
+        switch layout {
+        case .compact, .compactLandscape:
+            // 0x1cdff3998
+            return fn_1cdff3998(unread_1cdff321c_centerBuffer(), 1)
+        case .regular, .regularExtended, nil:
             // 0x1cdff382c
-            return fn_1cdff382c(layoutTag, c, d)
+            return fn_1cdff382c(layout as Any, c, d)
         }
-        // 0x1cdff3998
-        return fn_1cdff3998(unread_1cdff321c_centerBuffer(), 1)
     }
-    // UNREAD 0x1cdff321c
-    static func unread_1cdff321c_field10(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff321c") }
-    // UNREAD 0x1cdff321c
-    static func unread_1cdff321c_field18(_ context: Any) -> Bool { fatalError("UNREAD 0x1cdff321c") }
-    // UNREAD 0x1cdff321c
-    static func unread_1cdff321c_selectsLeading(_ layout: Any) -> Bool { fatalError("UNREAD 0x1cdff321c") }
     // UNREAD 0x1cdff321c
     static func unread_1cdff321c_centerBuffer() -> Any { fatalError("UNREAD 0x1cdff321c") }
     // UNREAD 0x1cdeb3038
