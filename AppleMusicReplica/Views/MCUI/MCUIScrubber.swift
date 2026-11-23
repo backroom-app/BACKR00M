@@ -142,7 +142,9 @@ func unread_1ce079b20_storeCancellable(_ owner: Any, _ cancellable: Any) { fatal
 // UNREAD 0x1ce05ecd0
 
 // 0x1ce05ecd0
-func fn_1ce05ecd0(_ a: Int32, _ b: Any, _ c: Any.Type, _ d: Any.Type, _ e: Any.Type, _ f: Any.Type, _ g: Any.Type, _ h: Any.Type) -> Any {
+func fn_1ce05ecd0<A, B, C, D, E, F>(_ a: Bool, _ b: Any, _ c: A.Type, _ d: B.Type, _ e: C.Type, _ f: D.Type, _ g: E.Type, _ h: F.Type) -> Any {
+    let schedule = AnimationTimelineSchedule(minimumInterval: nil, paused: a)
+    // UNREAD 0x1ce060dfc, 0x1ce080d90, 0x1ce05f5a0, 0x1ce05f880, 0x1ce07b0a8
     fatalError("UNREAD 0x1ce05ecd0")
 }
 

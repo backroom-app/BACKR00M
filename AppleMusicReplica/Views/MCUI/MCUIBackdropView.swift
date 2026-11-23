@@ -133,7 +133,7 @@ extension MCUI {
             let current = renderer.imageStorage   // 0x1ce1226e4, 0x1e6365b68
             if current == nil && image == nil { return }                      // 0x1ce122760
             if let current = current, let image = image, current == image { return }   // 0x1ce122740, 0x1ce122750
-            renderer.unread_1ce0c2bd8(image, false, !isPaused, nil, nil)   // 0x1ce1227a4, 0x1ce0c2bd8
+            renderer.fn_1ce0c2bd8(image, false, !isPaused, nil)   // 0x1ce1227a4, 0x1ce0c2bd8
             if isPaused { mtk.setNeedsDisplay() }                             // 0x1ce1227ac..0x1ce1227bc
 #endif
         }
@@ -246,8 +246,69 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
     }
 
     // 0x1ce0c2bd8
-    func unread_1ce0c2bd8(_ image: UIImage?, _ a: Bool, _ b: Bool, _ completion: (() -> Void)?, _ completionContext: AnyObject?) {
-        fatalError("UNREAD 0x1ce0c2bd8")
+    func fn_1ce0c2bd8(_ image: UIImage?, _ a: Bool, _ b: Bool, _ completion: (() -> Void)?) {
+        if let image, let current = imageStorage, current == image {
+            completion?()
+            return
+        }
+        imageStorage = image
+        guard let image, let cgImage = image.cgImage else {
+            fn_1ce0c2e10(b, completion)
+            return
+        }
+        let size = unread_1ce0c2cc4()
+        guard let context = cgImage.unread_1ce0c2ee0(Int(size.0), false, Int(size.1), false) else {
+            fn_1ce0c2e10(b, completion)
+            return
+        }
+        cgImage.unread_1ce0c405c(context, a || b, self, completion, context, image, false, self, b)
+    }
+
+    // 0x1ce0c2e10
+    private func fn_1ce0c2e10(_ b: Bool, _ completion: (() -> Void)?) {
+        let placeholder = unread_1e6365b70
+        let obj = unread_1ce0c50ec(placeholder)
+        unread_1e6365ba0 = b ? 0 : 1
+        unread_1ce0c2e54(obj)
+        completion?()
+    }
+
+    // UNREAD 0x1e6365b70
+    var unread_1e6365b70: AnyObject {
+        fatalError("UNREAD 0x1e6365b70")
+    }
+
+    // UNREAD 0x1e6365ba0
+    var unread_1e6365ba0: Float {
+        get { fatalError("UNREAD 0x1e6365ba0") }
+        set { fatalError("UNREAD 0x1e6365ba0") }
+    }
+
+    // UNREAD 0x1ce0c50ec
+    func unread_1ce0c50ec(_ a: AnyObject) -> AnyObject {
+        fatalError("UNREAD 0x1ce0c50ec")
+    }
+
+    // UNREAD 0x1ce0c2e54
+    func unread_1ce0c2e54(_ a: AnyObject) {
+        fatalError("UNREAD 0x1ce0c2e54")
+    }
+
+    // UNREAD 0x1ce0c2cc4
+    func unread_1ce0c2cc4() -> (Double, Double) {
+        fatalError("UNREAD 0x1ce0c2cc4")
+    }
+}
+
+extension CGImage {
+    // UNREAD 0x1ce0c2ee0
+    func unread_1ce0c2ee0(_ a: Int, _ b: Bool, _ c: Int, _ d: Bool) -> AnyObject? {
+        fatalError("UNREAD 0x1ce0c2ee0")
+    }
+
+    // UNREAD 0x1ce0c405c
+    func unread_1ce0c405c(_ a: AnyObject, _ b: Bool, _ c: MediaCoreUI.Backdrop.CompositeRenderer, _ d: (() -> Void)?, _ e: AnyObject, _ f: UIImage, _ g: Bool, _ h: MediaCoreUI.Backdrop.CompositeRenderer, _ i: Bool) {
+        fatalError("UNREAD 0x1ce0c405c")
     }
 }
 #endif

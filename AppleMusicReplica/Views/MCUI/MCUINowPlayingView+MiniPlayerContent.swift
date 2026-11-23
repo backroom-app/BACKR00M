@@ -424,6 +424,91 @@ extension MCUI {
     // UNREAD 0x1cdebfe34
     static func unread_1cdebfe34(_ a: Any) -> Any { fatalError("UNREAD 0x1cdebfe34") }
     // UNREAD 0x1cdec6058
+    // 0x1cdec6058
+    static func fn_1cdec6058(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any {
+        // 0x1cdeb0b54
+        let metadataM1 = unread_1cdec6058_metadataM1()
+        let bufferM1 = unread_1cdec6058_buffer(metadataM1)
+        // 0x1cdeb0b54
+        let metadataM2 = unread_1cdec6058_metadataM2()
+        let bufferM2 = unread_1cdec6058_buffer(metadataM2)
+        // 0x1cdec6038
+        let metadataX27 = unread_1cdec6058_metadataX27()
+        let viewStorage = unread_1cdec6058_buffer(metadataX27)
+        // 0x1cdee1afc
+        let witnessSetup = unread_1cdec6058_witnessSetup()
+        // 0x1cdeefb1c
+        let witnessTable = unread_1cdec6058_witnessTable(witnessSetup)
+        // 0x1d0148150
+        let environment = unread_1cdec6058_environment(witnessSetup, witnessSetup, witnessTable)
+        let viewWithEnvironment = unread_1cdec6058_viewStorage(viewStorage, a, environment)
+        unread_1cdec6058_zeroed(bufferM2)
+        let wordX21 = unread_1cdec6058_globalWord()
+        unread_1cdec6058_vwtCall0x68(bufferM2, wordX21, metadataM2)
+        let fieldOffsetM1 = unread_1cdec6058_field0x30(metadataM1)
+        let fieldX20 = unread_1cdec6058_address(bufferM1, fieldOffsetM1)
+        unread_1cdec6058_vwtCall0x20(bufferM1, bufferM2, metadataM2)
+        unread_1cdec6058_zeroWord(fieldX20)
+        // 0x1cdeb0b54
+        let metadataM3 = unread_1cdec6058_metadataM3()
+        // 0x1cdec6388
+        let fieldOffsetX27 = unread_1cdec6058_field0x18(metadataX27)
+        let fieldX27 = unread_1cdec6058_address(viewStorage, fieldOffsetX27)
+        // 0x1ce185eac
+        // 0x1cdebd834
+        _ = fn_1cdebd834(bufferM1, unread_1cdec6058_cell0x1e790c318(), unread_1cdec6058_descriptor0x1ce215050())
+        unread_1cdec6058_zeroed(bufferM2)
+        unread_1cdec6058_vwtCall0x68(bufferM2, wordX21, metadataM2)
+        let fieldX21 = unread_1cdec6058_address(bufferM1, unread_1cdec6058_field0x30(metadataM1))
+        unread_1cdec6058_vwtCall0x20(bufferM1, bufferM2, metadataM2)
+        unread_1cdec6058_zeroWord(fieldX21)
+        // 0x1ce185eac
+        // 0x1cdebd834
+        _ = fn_1cdebd834(bufferM1, unread_1cdec6058_cell0x1e790c318(), unread_1cdec6058_descriptor0x1ce215050())
+        // 0x1d014ba30
+        return unread_1cdec6058_modifier(viewWithEnvironment, b, metadataX27, c, d)
+    }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_metadataM1() -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_metadataM2() -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_metadataM3() -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_metadataX27() -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_buffer(_ metadata: Any) -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_witnessSetup() -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_witnessTable(_ setup: Any) -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_environment(_ a: Any, _ b: Any, _ c: Any) -> (Any, UInt8) { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_viewStorage(_ storage: Any, _ a: Any, _ environment: (Any, UInt8)) -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_zeroed(_ buffer: Any) { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_globalWord() -> UInt32 { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_vwtCall0x68(_ dst: Any, _ word: UInt32, _ metadata: Any) { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_vwtCall0x20(_ dst: Any, _ src: Any, _ metadata: Any) { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_field0x30(_ metadata: Any) -> Int { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_field0x18(_ metadata: Any) -> Int { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_address(_ base: Any, _ offset: Int) -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_zeroWord(_ address: Any) { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_cell0x1e790c318() -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_descriptor0x1ce215050() -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
+    static func unread_1cdec6058_modifier(_ view: Any, _ modifier: Any, _ metadata: Any, _ c: Any, _ d: Any) -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // UNREAD 0x1cdec6058
     static func unread_1cdec6058(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any { fatalError("UNREAD 0x1cdec6058") }
     // UNREAD 0x1cdebcc50
     static func unread_1cdebcc50(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any { fatalError("UNREAD 0x1cdebcc50") }

@@ -51,6 +51,48 @@ extension MCUI.NPVM.Artwork {
         isAccessibilityTextSize = isAccessibilityCategory                // 0x1cdeec2fc
     }
 
+    // 0x1cded6c74
+    func fn_1cded6c74(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
+        if let oldVideo = b as? MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment,
+           let newVideo = a as? MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment,
+           unread_1cdfcc588(oldVideo, newVideo),
+           (newVideo.videoOffTreatment == nil) != (oldVideo.videoOffTreatment == nil) {
+            unread_1cded6fb0(a, b, contrast, isAccessibilityTextSize)   // UNREAD 0x1cded6fb0
+        } else {
+            unread_1cded7008(a, b, contrast, isAccessibilityTextSize)   // UNREAD 0x1cded7008
+        }
+        if contrast == .normal || isAccessibilityTextSize {
+            unread_1cded70cc(a, b, contrast, isAccessibilityTextSize)   // UNREAD 0x1cded70cc
+        } else {
+            unread_1cded722c(a, b, contrast, isAccessibilityTextSize)   // UNREAD 0x1cded722c
+        }
+    }
+
+    // UNREAD 0x1cdfcc588
+    func unread_1cdfcc588(_ a: Any, _ b: Any) -> Bool {
+        fatalError("UNREAD 0x1cdfcc588")
+    }
+
+    // UNREAD 0x1cded6fb0
+    func unread_1cded6fb0(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
+        fatalError("UNREAD 0x1cded6fb0")
+    }
+
+    // UNREAD 0x1cded7008
+    func unread_1cded7008(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
+        fatalError("UNREAD 0x1cded7008")
+    }
+
+    // UNREAD 0x1cded70cc
+    func unread_1cded70cc(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
+        fatalError("UNREAD 0x1cded70cc")
+    }
+
+    // UNREAD 0x1cded722c
+    func unread_1cded722c(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
+        fatalError("UNREAD 0x1cded722c")
+    }
+
     // UNREAD 0x1cded6c74
     func unread_1cded6c74(_ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
         fatalError("UNREAD 0x1cded6c74")
