@@ -868,14 +868,12 @@ func fn_1cdedae08(_ word: Any, _ isInstalled: UInt8) -> Bool {
     if isInstalled == 1 {
         return unread_1cdedae08_word(word)
     }
-    // 0x1cdedaeb0
-    let keyPath = unread_1cdedae08_keyPath(word)
+    MCUI.unread_1cdeb3038_warn("Bool")
+    let keyPath = word as! KeyPath<EnvironmentValues, Bool>
     return EnvironmentValues()[keyPath: keyPath]
 }
 // UNREAD 0x1cdedae08
 func unread_1cdedae08_word(_ word: Any) -> Bool { fatalError("UNREAD 0x1cdedae08") }
-// UNREAD 0x1cdedae08
-func unread_1cdedae08_keyPath(_ word: Any) -> KeyPath<EnvironmentValues, Bool> { fatalError("UNREAD 0x1cdedae08") }
 // 0x1ce09b7f0
 func fn_1ce09b7f0(_ layer: EffectLayer) {
     fn_1ce09b5ec(layer, \.blurLayer, layer.isBlurEnabled, fn_1ce09ce6c)
@@ -1393,6 +1391,8 @@ func unread_1cdebd878_call(_ type_: Any) { fatalError("UNREAD 0x1cdebd878") }
 #if MCUI_UNREAD
 // 0x1cdece3d4
 func fn_1cdece3d4(_ first: Any, _ second: Any, _ supply: (Int) -> Any) -> Any {
+    _ = supply(0)
+    // 0x1cdece420
     return second
 }
 
@@ -1474,6 +1474,8 @@ func unread_1ce0a93e4_lazyStateInit(_ out: Any, _ valueType: Any, _ thunk: (Any)
 
 // 0x1cdee9838
 func fn_1cdee9838(_ first: Any, _ supply: (Int) -> Any) -> Any {
+    _ = supply(0)
+    // 0x1cdee987c
     return first
 }
 
