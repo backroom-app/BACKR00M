@@ -738,12 +738,8 @@ extension MCUI.NPVM {
         // 0x1ce13e9d4
         func fn_1ce13e9d4() {
             volume = 0
-            unread_1ce13e9d4(true)
+            preMuteVolume = nil
             miniPlayer = MiniPlayer()
-        }
-        // UNREAD 0x1ce13e9d4
-        func unread_1ce13e9d4(_ value: Bool) {
-            fatalError("UNREAD 0x1ce13e9d4")
         }
     }
     // 0x1ce23e858, 0x1cdffd62c
@@ -761,7 +757,15 @@ extension MCUI.NPVM {
         @ObservationIgnored let transportControls: TransportControls   // 0x1cdffd6c8
         @ObservationIgnored let windowProperties: WindowProperties   // 0x1cdffd6c8
 
-        func unread_1cdffb04c(_ reason: UInt8) { fatalError("UNREAD 0x1cdffb04c") }
+        // 0x1cdffb04c
+        func fn_1cdffb04c(_ reason: UInt8) {
+            let windowProperties = self.windowProperties
+            unread_1cdffb154(registrarAddress(of: windowProperties), windowProperties, unreadKeyPath_1ce1fa9a8())
+            let boxA = AllocBoxA()
+            boxA.weakSelf = self
+            let boxB = AllocBoxB(boxA: boxA, flag: unread_1cdffb164(windowProperties))
+            unread_1cdffb234(Observation.ObservationTracking.Options.didSet, boxB, windowProperties)
+        }
 
         // 0x1cdffd62c
         init(transportControls: TransportControls, windowProperties: WindowProperties) {
@@ -776,7 +780,7 @@ extension MCUI.NPVM {
             self.windowProperties = windowProperties   // 0x1cdffd6c8
             selectedContent = HostedContent.fn_1cdeeee24(UserDefaults.standard).map { NowPlayingHostedContentID(id: $0) }   // 0x1cdffd6f8, 0x1cdffd72c
             defaultContent = UserDefaults.standard.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID").map { NowPlayingHostedContentID(id: $0) }   // 0x1cdffd82c, 0x1cdffd888
-            unread_1cdffb04c(4)   // 0x1cdffd948
+            fn_1cdffb04c(4)   // 0x1cdffd948
         }
 
         // 0x1ce14dc44
@@ -864,7 +868,8 @@ func fn_1ce14dd50(_ source: Any) -> Any {
     var index = 0
     while index < count {
         let keySlot = unread_1ce14dd50_keySlot(source, index)
-        let (bucket, found) = fn_1ce095d10(keySlot, newStorage)
+        // 0x1ce095d10
+        let (bucket, found) = unread_1ce095d10_bucketFor(keySlot)
         precondition(!found)
         unread_1ce14dd50_setOccupied(newStorage, bucket)
         // 0x1d013c680
@@ -892,20 +897,37 @@ func unread_1ce14dd50_copyKey(_ keySlot: Any, _ storage: Any, _ bucket: Int) { f
 func unread_1ce14dd50_copyValue(_ keySlot: Any, _ storage: Any, _ bucket: Int) { fatalError("UNREAD 0x1ce14dd50") }
 // UNREAD 0x1ce14dd50
 func unread_1ce14dd50_incrementCount(_ storage: Any) { fatalError("UNREAD 0x1ce14dd50") }
+// UNREAD 0x1ce095d10
+func unread_1ce095d10_bucketFor(_ keySlot: Any) -> (bucket: Int, found: Bool) { fatalError("UNREAD 0x1ce095d10") }
 // UNREAD 0x1d013e990
 func unread_1d013e990(_ capacity: Int) -> Any { fatalError("UNREAD 0x1d013e990") }
 // 0x1ce095d10
 func fn_1ce095d10(_ keySlot: Any, _ storage: Any) -> (bucket: Int, found: Bool) {
     let seed = unread_1ce095d10_seed(storage)
     let hash = unread_1ce095d10_rawHash(keySlot, seed)
-    return unread_1ce096728(keySlot, hash, storage)
+    return fn_1ce096728(keySlot, hash, storage)
 }
 // UNREAD 0x1ce095d10
 func unread_1ce095d10_seed(_ storage: Any) -> Int { fatalError("UNREAD 0x1ce095d10") }
 // UNREAD 0x1ce095d10
 func unread_1ce095d10_rawHash(_ keySlot: Any, _ seed: Int) -> Int { fatalError("UNREAD 0x1ce095d10") }
+// 0x1ce096728
+func fn_1ce096728(_ keySlot: Any, _ hash: Int, _ storage: Any) -> (bucket: Int, found: Bool) {
+    let mask = ~(-1 << unread_1ce096728_byte20(storage))
+    var bucket = hash & mask
+    guard unread_1ce096728_occupied(storage, bucket) else { return (bucket, false) }
+    while true {
+        if unread_1ce096728_keyEquals(storage, bucket, keySlot) { return (bucket, true) }
+        bucket = (bucket + 1) & mask
+        guard unread_1ce096728_occupied(storage, bucket) else { return (bucket, false) }
+    }
+}
 // UNREAD 0x1ce096728
-func unread_1ce096728(_ keySlot: Any, _ hash: Int, _ storage: Any) -> (bucket: Int, found: Bool) { fatalError("UNREAD 0x1ce096728") }
+func unread_1ce096728_byte20(_ storage: Any) -> Int { fatalError("UNREAD 0x1ce096728") }
+// UNREAD 0x1ce096728
+func unread_1ce096728_occupied(_ storage: Any, _ bucket: Int) -> Bool { fatalError("UNREAD 0x1ce096728") }
+// UNREAD 0x1ce096728
+func unread_1ce096728_keyEquals(_ storage: Any, _ bucket: Int, _ keySlot: Any) -> Bool { fatalError("UNREAD 0x1ce096728") }
 
 // 0x1cdeb0b54
 // UNREAD 0x1d013e990
@@ -989,7 +1011,10 @@ private func unreadKeyPath_1ce1fa9a8() -> AnyKeyPath { fatalError("UNREAD 0x1ce1
 // 0x1cdee44d4
 private func registrarAddress(of obj: AnyObject) -> Observation.Registrar { fatalError("UNREAD ivar 0x1e7911000+0x7b0") }
 private func fieldRaw64(of obj: AnyObject, at off: Int) -> UInt64 { fatalError("UNREAD ivar 0x1e6362000+0x260") }
-private final class AllocBoxA { var weakSelf: AnyObject? = nil }
+private final class AllocBoxA { weak var weakSelf: AnyObject? = nil }
+private func unread_1cdffb154(_ registrar: Observation.Registrar, _ subject: WindowProperties, _ keyPath: AnyKeyPath) { fatalError("UNREAD 0x1cdffb154") }
+private func unread_1cdffb164(_ windowProperties: WindowProperties) -> UInt8 { fatalError("UNREAD 0x1cdffb164") }
+private func unread_1cdffb234(_ options: Observation.ObservationTracking.Options, _ boxB: AllocBoxB, _ windowProperties: WindowProperties) { fatalError("UNREAD 0x1cdffb234") }
 private final class AllocBoxB { let boxA: AllocBoxA; let flag: UInt8; init(boxA: AllocBoxA, flag: UInt8) { self.boxA = boxA; self.flag = flag } }
 // 0x1cdf5ed04
 // 0x1cdf5ed04
