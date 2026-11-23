@@ -59,23 +59,29 @@ func fn_1ce05d890<T>(_ state: State<T>) -> T {
 // 0x1ce079b20
 func fn_1ce079b20(_ owner: Any, _ source: Any) -> Any {
     // 0x1ce079b44
-    // 0x1ce079cc8
-    let firstObject = unread_1ce079b20_firstObject(owner)
-    // 0x1ce079cdc
-    unread_1ce079b20_storeInitialFields(owner, firstObject)
+    // 0x1ce079cc8, 0x1ce07b254, 0x1ce057614
+    let interactionModel = unread_1ce079b20_makeInteractionModel()
+    // 0x1ce079cdc, 0x1ce079ce4
+    unread_1ce079b20_storeInteractionModelAndEmptyMarkers(owner, interactionModel)
+    // 0x1ce079cf8
+    unread_1ce079b20_storeDefaultOnScrub(owner)
     // 0x1ce079d0c
     unread_1ce079b20_storeGlobalPair(owner)
     // 0x1ce079d20
     unread_1ce079b20_storeFlags(owner)
+    // 0x1ce079d28, 0x1ce079d30
+    unread_1ce079b20_storeAvailableDurationNil(owner)
+    // 0x1ce079d34
+    unread_1ce079b20_storeAvailableDurationObserverNil(owner)
     // 0x1ce079d4c
-    let subject = unread_1ce079b20_passthroughSubject()
+    let subject = unread_1ce079b20_makeAvailableDurationSubject()
     // 0x1ce079d64
-    unread_1ce079b20_storeSubject(owner, subject)
+    unread_1ce079b20_storeAvailableDurationSubject(owner, subject)
     // 0x1ce079d6c
-    unread_1ce079b20_storeConstants(owner)
+    unread_1ce079b20_storeWidestTimestamps(owner)
     // 0x1ce079d88
     let registrar = ObservationRegistrar()
-    unread_1ce079b20_storeRegistrar(owner, registrar)
+    unread_1ce079b20_storeObservationRegistrar(owner, registrar)
     // 0x1ce079d98
     let observedKeyPath = unread_1ce079b20_observedKeyPath()
     // 0x1ce079da8
@@ -91,31 +97,39 @@ func fn_1ce079b20(_ owner: Any, _ source: Any) -> Any {
     // 0x1ce079f44
     let deduplicated = unread_1ce079b20_removeDuplicates(throttled)
     // 0x1ce079f80
-    let cancellable = unread_1ce079b20_sink(deduplicated, owner)
+    let weakOwner = unread_1ce079b20_makeWeakOwnerBox(owner)
     // 0x1ce07a000
+    let cancellable = unread_1ce079b20_sink(deduplicated, weakOwner)
+    // 0x1ce07a02c
     unread_1ce079b20_storeCancellable(owner, cancellable)
     return owner
 }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_firstObject(_ owner: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
+func unread_1ce079b20_makeInteractionModel() -> Any { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_storeInitialFields(_ owner: Any, _ firstObject: Any) { fatalError("UNREAD 0x1ce079b20") }
+func unread_1ce079b20_storeInteractionModelAndEmptyMarkers(_ owner: Any, _ interactionModel: Any) { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_passthroughSubject() -> Any { fatalError("UNREAD 0x1ce079b20") }
-// UNREAD 0x1ce079b20
-func unread_1ce079b20_storeSubject(_ owner: Any, _ subject: Any) { fatalError("UNREAD 0x1ce079b20") }
+func unread_1ce079b20_storeDefaultOnScrub(_ owner: Any) { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
 func unread_1ce079b20_storeGlobalPair(_ owner: Any) { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
 func unread_1ce079b20_storeFlags(_ owner: Any) { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_storeConstants(_ owner: Any) { fatalError("UNREAD 0x1ce079b20") }
+func unread_1ce079b20_storeAvailableDurationNil(_ owner: Any) { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_storeRegistrar(_ owner: Any, _ registrar: Any) { fatalError("UNREAD 0x1ce079b20") }
+func unread_1ce079b20_storeAvailableDurationObserverNil(_ owner: Any) { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_makeAvailableDurationSubject() -> Any { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_storeAvailableDurationSubject(_ owner: Any, _ subject: Any) { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_storeWidestTimestamps(_ owner: Any) { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_storeObservationRegistrar(_ owner: Any, _ registrar: ObservationRegistrar) { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
 func unread_1ce079b20_observedKeyPath() -> Any { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_withMutation(_ registrar: Any, _ keyPath: Any, _ owner: Any, _ source: Any) { fatalError("UNREAD 0x1ce079b20") }
+func unread_1ce079b20_withMutation(_ registrar: ObservationRegistrar, _ keyPath: Any, _ owner: Any, _ source: Any) { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
 func unread_1ce079b20_observedPublisher(_ keyPath: Any, _ owner: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
@@ -123,7 +137,9 @@ func unread_1ce079b20_throttle(_ publisher: Any, _ stride: Any, _ runLoop: Any) 
 // UNREAD 0x1ce079b20
 func unread_1ce079b20_removeDuplicates(_ publisher: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_sink(_ publisher: Any, _ owner: Any) -> AnyCancellable { fatalError("UNREAD 0x1ce079b20") }
+func unread_1ce079b20_makeWeakOwnerBox(_ owner: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_sink(_ publisher: Any, _ weakOwner: Any) -> AnyCancellable { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
 func unread_1ce079b20_storeCancellable(_ owner: Any, _ cancellable: AnyCancellable) { fatalError("UNREAD 0x1ce079b20") }
 // 0x1ce05dd60
