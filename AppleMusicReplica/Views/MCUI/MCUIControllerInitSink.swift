@@ -204,7 +204,7 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b7084
         let expanded = expandedVC!
         // 0x1ce1b708c
-        unread_1ce1bf778(expanded).removeFromSuperview()
+        fn_1ce1bf778().removeFromSuperview()
         // 0x1ce1b709c
         if let sheet = expanded.sheetPresentationController { sheet._setNonLargeBackground(nil) }
         // 0x1ce1b70c0
@@ -250,11 +250,6 @@ extension MCUI.NowPlayingViewController {
         glass.setFlexible(true)
         f_0xe08 = glass
         return glass
-    }
-
-    // UNREAD 0x1ce1bf778
-    func unread_1ce1bf778(_ expanded: MCUI.ExpandedViewController) -> UIView {
-        fatalError("UNREAD 0x1ce1bf778")
     }
 
     // 0x1cdf35360
@@ -329,7 +324,7 @@ extension MCUI.NowPlayingViewController {
         if subject.value {
             MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController received request to collapse while video is fullscreen. Holding collapse until video exits full")
             let controller = f_0xa88_weak
-            let cancellable = subject.filter { !$0 }.first().receive(on: DispatchQueue.main, options: nil).sink { _ in fn_1ce1c2918(controller, flag) }
+            let cancellable = subject.filter { !$0 }.first().receive(on: DispatchQueue.main, options: nil).sink { _ in self.fn_1ce1c2918(controller, flag) }
             f_0x7b8 = cancellable
         } else {
             MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController triggering collapse")
