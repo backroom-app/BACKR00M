@@ -19,9 +19,6 @@ extension ModuleRegistry {
     /// over); the caller must then leave its current sections alone.
     /// `trimmed` is the query already trimmed of whitespace.
     func searchSections(query trimmed: String, sources: [ModuleInfo]) async -> [ModuleSearchSection]? {
-        // Fan-out concurrently; each source is isolated — one failing
-        // (Qobuz/TorBox/Cerberus without keys, etc.) never blocks the
-        // others and never shows an error. Timeout 12s per source.
         var collected: [ModuleSearchSection] = []
         await withTaskGroup(of: ModuleSearchSection?.self) { group in
             for module in sources {
