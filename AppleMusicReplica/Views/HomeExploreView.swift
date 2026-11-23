@@ -11,12 +11,6 @@ import SwiftUI
 /// search endpoint; the kit fetches the artist list once and caches it by
 /// ETag, so browsing costs ~1 request per 30 minutes), then an artist screen
 /// that streams straight from the tracker's resolved hosts.
-///
-/// Playback rides the same `catalogTrack` path as Audius: the resolver hands
-/// back a full-length direct audio URL (pillows, R2, …) — resolved up front
-/// for every row while the "Checking links i/n…" pass runs, so an artist
-/// screen only ever lists songs that play, and a tap starts playback
-/// instantly. Skip and auto-advance ride the stored URLs for free.
 struct HomeExploreView: View {
     @State private var artists: [Artist] = []
     @ObservedObject private var modules = ModuleRegistry.shared

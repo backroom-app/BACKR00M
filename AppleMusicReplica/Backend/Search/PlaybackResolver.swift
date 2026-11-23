@@ -92,40 +92,8 @@ final class PlaybackResolver {
         registry.warmUp()
         guard playbackModule() != nil else { throw ResolveError.noSource }
 
-        // Walk the recording's sources best-audio-first. The screen row is the
-        // best-described source, but the audio should come from the
-        // best-sounding one — Audius' 320 kbps MP3 beats the module's 131 kbps
-        // AAC when both have the recording. Trying the rest in order also
-        // means a dead or per-track-broken stream degrades to a working lower
-        // tier instead of failing outright, which Audius does occasionally.
         var failure: Error?
         for candidate in playbackCandidates(for: item) {
-            // A direct-stream source is measured before it is trusted. Audius
-            // serves whole songs at 320 kbps, but it also serves the odd error
-            // body instead of audio, and the odd low-rate upload — so the
-            // ranking is verified here rather than assumed from the provider.
-            if case .catalogTrack(let provider, _, let streamURL) = candidate.source,
-               provider == SearchProviderID.audius.rawValue {
-                let probe = await Self.probe(streamURL, duration: candidate.duration)
-                guard probe.isAudio else {
-                    os_log(.info, "[Playback] %{public}@: %{public}@ served non-audio — trying the next source",
-                           item.title, candidate.sourceLabel)
-                    continue
-                }
-                if let bitrate = probe.bitrate, bitrate < Self.moduleBitrateFloor {
-                    os_log(.info, "[Playback] %{public}@: %{public}@ measured %d bps, under the module's %d — using the module",
-                           item.title, candidate.sourceLabel, bitrate, Self.moduleBitrateFloor)
-                    continue
-                }
-                if let bitrate = probe.bitrate {
-                    os_log(.info, "[Playback] %{public}@ → %{public}@ at %d bps",
-                           item.title, candidate.sourceLabel, bitrate)
-                }
-                let resolved = Self.rebadge(candidate, as: item)
-                cacheResolved(resolved, for: item.id)
-                return resolved
-            }
-
             do {
                 let resolved = try await resolve(candidate, presentingAs: item)
                 cacheResolved(resolved, for: item.id)
@@ -138,10 +106,6 @@ final class PlaybackResolver {
         }
         throw failure ?? ResolveError.noMatch
     }
-
-    /// What the module delivers when it is asked for `HIGH`. A direct stream
-    /// has to beat this to be worth preferring.
-    private static let moduleBitrateFloor = AudioQuality.lossyLow.nominalBitrate
 
     /// The sources to try, best audio first. Falls back to just the row itself
     /// when Search no longer holds the group (its cache is small and evicts).
@@ -163,52 +127,8 @@ final class PlaybackResolver {
         case .catalogTrack:
             // Apple and Deezer rows hold only a 30-second preview; find the
             // full-length stream for the *display* row's title and artist.
-            // Direct-stream providers are handled by the caller, which measures
-            // them before committing.
             return try await resolveViaModule(display)
         }
-    }
-
-    /// Cost of checking a direct stream: a two-byte ranged request. Two things
-    /// come back that are worth having — whether the URL really is audio, and
-    /// the total size, which divided by the known duration gives the true
-    /// bitrate rather than a per-provider guess.
-    private struct Probe {
-        let isAudio: Bool
-        /// Nil when the duration is unknown, so size cannot be turned into a
-        /// rate. The stream is still usable in that case.
-        let bitrate: Int?
-    }
-
-    private static func probe(_ url: URL, duration: TimeInterval?) async -> Probe {
-        var request = URLRequest(url: url)
-        request.setValue("bytes=0-1", forHTTPHeaderField: "Range")
-        request.timeoutInterval = 8
-        guard let (_, response) = try? await URLSession.shared.data(for: request),
-              let http = response as? HTTPURLResponse else {
-            return Probe(isAudio: false, bitrate: nil)
-        }
-        let contentType = http.value(forHTTPHeaderField: "Content-Type") ?? ""
-        guard contentType.hasPrefix("audio/") else {
-            return Probe(isAudio: false, bitrate: nil)
-        }
-        guard let duration, duration > 0 else {
-            return Probe(isAudio: true, bitrate: nil)
-        }
-        let total = Self.totalBytes(of: http)
-        guard total > 0 else { return Probe(isAudio: true, bitrate: nil) }
-        return Probe(isAudio: true, bitrate: Int(Double(total) * 8 / duration))
-    }
-
-    /// Full size of the resource behind a ranged response. A 206 puts it after
-    /// the slash in `Content-Range`; a 200 that ignored the range reports it as
-    /// the expected length.
-    private static func totalBytes(of response: HTTPURLResponse) -> Int64 {
-        if let range = response.value(forHTTPHeaderField: "Content-Range"),
-           let total = range.split(separator: "/").last, let value = Int64(total) {
-            return value
-        }
-        return response.expectedContentLength > 0 ? response.expectedContentLength : 0
     }
 
     /// The same audio source wearing `display`'s title, artist and artwork.

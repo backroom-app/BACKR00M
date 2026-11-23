@@ -22,11 +22,6 @@ enum CatalogMerge {
     /// The row is picked on **metadata**, not audio: the source that describes
     /// the song best (Apple's canonical title, album, artwork, duration, year)
     /// leads — YouTube search returns a zero duration and often no album.
-    /// Audio quality deliberately does *not* decide the row, because it does
-    /// not have to: `audioOrder` and `PlaybackResolver` play the best-sounding
-    /// source regardless of which row is on screen. Ranking on audio here
-    /// would put a 320 kbps Audius row in place of Apple's cleaner one and
-    /// lose the album name for a gain that playback already provides.
     static func merge(_ items: [MediaItem], query: String) -> Result {
         var groups: [String: [(index: Int, item: MediaItem)]] = [:]
         var keyOrder: [String] = []
@@ -66,24 +61,11 @@ enum CatalogMerge {
             if !others.isEmpty { alternates[primary.id] = others }
         }
 
-        // Order is left exactly as the providers delivered it: Apple's rows in
-        // Apple's relevance order, then whatever only Deezer, the module or
-        // Audius had, each in their own order. Re-sorting here scored the rows
-        // with a substring test and then used that to overrule the search
-        // engines that produced them, which is how "1 2 3 4 5 6" ended up
-        // ranking Kalbells above Apple's own first result. Cross-provider
-        // ranking is `SearchService.rank`, which is fed by an ordering
-        // authority rather than by our own guess.
         return Result(rows: rows, alternates: alternates)
     }
 
     /// Playback order for the sources of one recording: **best audio first**,
     /// with metadata only breaking ties between equal tiers.
-    ///
-    /// This is where "higher quality prioritized" actually lives. The merged
-    /// row keeps the best metadata while the audio comes from the best source,
-    /// so a row reading "Apple Music" plays a 320 kbps Audius stream when
-    /// Audius has the same recording.
     static func audioOrder(_ items: [MediaItem]) -> [MediaItem] {
         items.enumerated().sorted { lhs, rhs in
             let leftQuality = lhs.element.audioQuality.rawValue

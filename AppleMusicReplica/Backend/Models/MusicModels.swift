@@ -130,11 +130,6 @@ struct MediaItem: Identifiable, Hashable, Sendable, Codable {
 enum TrackSource: Hashable, Sendable, Codable {
     case localFile(fileURL: URL)
     case moduleTrack(moduleID: String, trackID: String)
-    /// A hit from one of the app's native catalog providers (Apple/Deezer/
-    /// Audius). `streamURL` is what plays — the vendor's public 30-second
-    /// preview for Apple/Deezer, the full track for Audius — so these rows are
-    /// playable with no module installed and no account. `provider`/`trackID`
-    /// stay attached so a later full-length resolver can upgrade the row.
     case catalogTrack(provider: String, trackID: String, streamURL: URL)
     /// The user's own upload in the Create tab. No URL is stored: `sign-play`
     /// hands out a fresh, short-lived one each time it plays.

@@ -17,14 +17,12 @@ enum SearchProviderID: String, CaseIterable, Sendable, Codable {
     case itunes
     case deezer
     case youtube
-    case audius
 
     var displayName: String {
         switch self {
         case .itunes: return "Apple Music"
         case .deezer: return "Deezer"
         case .youtube: return "YouTube Music"
-        case .audius: return "Audius"
         }
     }
 
@@ -34,7 +32,6 @@ enum SearchProviderID: String, CaseIterable, Sendable, Codable {
         case .itunes: return "Apple's public search API — no key, no account"
         case .deezer: return "Deezer's public API — no key, no account"
         case .youtube: return "Full-length audio via a source module you add"
-        case .audius: return "Independent artists — free, full-length playback"
         }
     }
 
@@ -47,7 +44,6 @@ enum SearchProviderID: String, CaseIterable, Sendable, Codable {
         case .itunes: return 0
         case .deezer: return 1
         case .youtube: return 2
-        case .audius: return 3
         }
     }
 }
@@ -62,14 +58,6 @@ enum SearchProviderID: String, CaseIterable, Sendable, Codable {
 ///   bps** (itag 140), or HE-AAC at 32,481 bps if asked for `LOW`. The muxed
 ///   progressive fallback is worse than either: a 142 kbps file that is mostly
 ///   video, with roughly 96 kbps of AAC inside it.
-/// * Audius serves the uploader's own MP3, measured at **320 kbps** across a
-///   sample of tracks.
-///
-/// So Audius wins on audio by a wide margin, which is why row selection and
-/// audio selection are separate concerns: the best-described source supplies
-/// the metadata, the best-sounding one supplies the audio (see
-/// `CatalogMerge.audioOrder` and `PlaybackResolver`).
-///
 /// Nothing lossless is reachable today. The case exists so that a lossless
 /// provider outranks every lossy one the moment it is added.
 enum AudioQuality: Int, Comparable, Sendable {
@@ -80,8 +68,6 @@ enum AudioQuality: Int, Comparable, Sendable {
     /// The whole song at AAC rates — YouTube, and anything that plays through
     /// the module.
     case lossyLow = 1
-    /// The whole song at MP3 rates — Audius.
-    case lossyHigh = 2
     /// The whole song, bit-perfect. No provider reaches this yet.
     case lossless = 3
     /// The user's own file — always wins.
@@ -97,7 +83,6 @@ enum AudioQuality: Int, Comparable, Sendable {
         switch self {
         case .preview: return "preview"
         case .lossyLow: return "~130 kbps"
-        case .lossyHigh: return "~320 kbps"
         case .lossless: return "lossless"
         case .localFile: return "local"
         }
@@ -111,7 +96,6 @@ enum AudioQuality: Int, Comparable, Sendable {
         switch self {
         case .preview: return 32_000
         case .lossyLow: return 131_328
-        case .lossyHigh: return 320_000
         case .lossless: return 1_411_200
         case .localFile: return .max
         }
@@ -435,10 +419,6 @@ enum SearchHTTP {
 // MARK: - Result shaping
 
 extension MediaItem {
-    /// A row from a native provider. `streamURL` is what actually plays: for
-    /// Apple/Deezer that is the vendor's public 30-second preview, for Audius
-    /// it is the full-length track. Either way the row is playable with no
-    /// module installed and no account, which is the whole point of the index.
     static func catalog(
         provider: SearchProviderID,
         trackID: String,
@@ -488,13 +468,8 @@ extension MediaItem {
             return .localFile
         case .moduleTrack:
             return .lossyLow
-        case .catalogTrack(let provider, _, _):
-            // Audius serves the uploader's own MP3 — measured at 320 kbps.
-            // Apple and Deezer rows hold a 30-second preview, and the resolver
-            // upgrades them to the module's AAC stream, so they land in the
-            // same band as a direct YouTube row. The band therefore belongs to
-            // the provider, not to the preview URL sitting on the row.
-            return provider == SearchProviderID.audius.rawValue ? .lossyHigh : .lossyLow
+        case .catalogTrack:
+            return .lossyLow
         }
     }
 
@@ -506,10 +481,8 @@ extension MediaItem {
         switch source {
         case .localFile, .moduleTrack, .createTrack:
             return sourceLabel
-        case .catalogTrack(let provider, _, _):
-            return provider == SearchProviderID.audius.rawValue
-                ? SearchProviderID.audius.displayName
-                : SearchProviderID.youtube.displayName
+        case .catalogTrack:
+            return SearchProviderID.youtube.displayName
         }
     }
 

@@ -17,10 +17,6 @@ import os
 ///    provider is down the last results still render instead of a blank tab.
 /// 5. **Surface the failure.** Per-provider health is published so the UI can
 ///    say "Unavailable" rather than silently looking empty.
-/// 6. **One catalog, no overlap.** Apple, Deezer, the full-length YouTube
-///    module and Audius all resolve to a single ranked list with one row per
-///    recording (see `CatalogMerge`); the runner-up sources are kept as
-///    alternates rather than shown as duplicates.
 @MainActor
 final class SearchService: ObservableObject {
     static let shared = SearchService()
@@ -141,8 +137,6 @@ final class SearchService: ObservableObject {
     /// private implementation detail of the resolver.
     static let allProviders: [SearchProviderID] = [.itunes, .youtube]
 
-    /// Providers queried over HTTP. Everything else (YouTube, Audius, …) is an
-    /// added module, queried through the module engine (see `moduleHits`).
     private let providers: [any SearchProvider] = [
         ITunesProvider(),
     ]
@@ -664,12 +658,7 @@ final class SearchService: ObservableObject {
         query: String,
         ranking: AppleSearchRanking.Order = AppleSearchRanking.Order()
     ) -> (sections: [Section], alternates: [String: [MediaItem]], songs: [MediaItem]) {
-        // Every provider, one list, one row per recording. Providers are fed in
-        // metadata-priority order (Apple, Deezer, YouTube, Audius) so that when
-        // two sources carry the same recording at the same quality, the one
-        // that *describes* the song best leads and the other becomes an
-        // alternate.
-        let order: [SearchProviderID] = [.itunes, .deezer, .youtube, .audius]
+        let order: [SearchProviderID] = [.itunes, .deezer, .youtube]
         let combined = order.flatMap { results[$0] ?? [] }
         guard !combined.isEmpty else { return ([], [:], []) }
 
@@ -783,12 +772,6 @@ final class SearchService: ObservableObject {
     /// the rows are exactly the recordings our own providers can play. A track
     /// only the authority knows about is a track this app cannot play, so it is
     /// never added.
-    ///
-    /// Apple rows match by **store id**, which is exact: the ranking carries the
-    /// same `storeAdamID` we indexed the row under, so "the Weeknd's Blinding
-    /// Lights" is the row Apple ranked first rather than whatever fuzzy title
-    /// match happened to agree. Deezer/YouTube/Audius rows fall back to
-    /// `CatalogMerge`'s identity key.
     ///
     /// Rows the authority didn't return keep their own relevance order and
     /// follow the matched ones: it is better at ordering songs it knows than at
