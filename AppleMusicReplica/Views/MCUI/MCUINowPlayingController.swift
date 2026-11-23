@@ -160,9 +160,14 @@ extension MCUI.NowPlayingController {
         fn_1ce12aca8()
     }
 
-    // UNREAD 0x1ce12aca8
+    // 0x1ce12aca8
     func fn_1ce12aca8() -> NowPlayingMetadataAccessoryLayout {
-        fatalError("UNREAD 0x1ce12aca8")
+        NowPlayingMetadataAccessoryLayout(layout: Self.unread_1cdfcad18)
+    }
+
+    // UNREAD 0x1cdfcad18
+    static func unread_1cdfcad18(_ environment: EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMetadataAccessoryID> {
+        fatalError("UNREAD 0x1cdfcad18")
     }
 
     // 0x1ce12a8ec
