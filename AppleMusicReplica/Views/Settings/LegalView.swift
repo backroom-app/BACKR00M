@@ -7,9 +7,9 @@ enum LegalDoc: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .terms: "Terms of Use"
-        case .privacy: "Privacy Policy"
-        case .copyright: "Copyright & DMCA"
+        case .terms: "Terms"
+        case .privacy: "Privacy"
+        case .copyright: "Copyright / Takedown"
         case .guidelines: "Community Guidelines"
         }
     }
