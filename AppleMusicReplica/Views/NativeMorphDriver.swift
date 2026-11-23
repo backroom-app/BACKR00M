@@ -154,9 +154,11 @@ import UIKit
     /// `defaults write <bundle> zoomOpen -bool YES`.
     nonisolated(unsafe) static let zoomOpenEnabled: Bool = {
         guard LaunchHooks.enabled else { return false }
+        #if DEBUG
         if let v = ProcessInfo.processInfo.environment["AMR_ZOOM_OPEN"] {
             return v != "0" && v.lowercased() != "no" && v.lowercased() != "false"
         }
+        #endif
         if UserDefaults.standard.object(forKey: "zoomOpen") != nil {
             return UserDefaults.standard.bool(forKey: "zoomOpen")
         }
