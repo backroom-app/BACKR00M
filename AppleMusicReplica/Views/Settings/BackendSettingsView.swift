@@ -66,6 +66,7 @@ struct BackendSettingsView: View {
                     settingsPage("Fix Songs", icon: "wrench.and.screwdriver.fill") { fixSongsSection }
                 }
                 regenerateSection
+                    .listSectionSpacing(.custom(17.5))
                 Section {
                     NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") }
                     NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") }
