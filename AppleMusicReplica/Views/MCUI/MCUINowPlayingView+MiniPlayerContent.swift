@@ -13,7 +13,7 @@ import os
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
 #endif
-func unread_1cdee8cd0_plain(_ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdee8cd0") }
+func unread_1cdee8cd0_plain(_ a: Any, _ b: Any = (), _ c: Any = ()) -> Any { fatalError("UNREAD 0x1cdee8cd0") }
 
 extension MCUI {
     // 0x1ce23e3a4
