@@ -39,7 +39,22 @@ final class CreateService: ObservableObject {
 
     struct APIError: LocalizedError {
         let message: String
+        var status: Int? = nil
         var errorDescription: String? { message }
+    }
+
+    enum AuthAction { case signIn, signUp, reset }
+
+    static func friendlyMessage(for error: Error, action: AuthAction) -> String {
+        if let api = error as? APIError, api.status == nil { return api.message }
+        let status = (error as? APIError)?.status
+        if status == 429 { return "Too many attempts. Try again in a few minutes." }
+        if action == .signIn, status == 400 { return "Wrong email or password." }
+        switch action {
+        case .signIn: return "Couldn't sign in. Try again."
+        case .signUp: return "Couldn't create the account. Try again."
+        case .reset: return "Couldn't send the email. Try again."
+        }
     }
 
     @Published private(set) var session: Session?
@@ -225,7 +240,7 @@ final class CreateService: ObservableObject {
                 let data = try await self.call("auth/v1/token?grant_type=refresh_token",
                                                 body: ["refresh_token": token], auth: false)
                 try self.store(tokenResponse: data, email: nil)
-            } catch let e as APIError where e.message.contains("(400)") || e.message.contains("(401)") {
+            } catch let e as APIError where e.status == 400 || e.status == 401 {
                 self.signOut(purge: false) // refresh token revoked or expired: back to the sign-in screen
                 throw e
             }
@@ -347,9 +362,7 @@ final class CreateService: ObservableObject {
                                   extraHeaders: extraHeaders, retried: true)
         }
         guard (200..<300).contains(status) else {
-            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-            let text = (json?["error_description"] ?? json?["msg"] ?? json?["message"] ?? json?["error"]) as? String
-            throw APIError(message: "\(text ?? "Request failed") (\(status))")
+            throw APIError(message: "Request failed", status: status)
         }
         return data
     }
