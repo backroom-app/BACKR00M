@@ -55,19 +55,18 @@ extension MCUI.Marquee: View where Content: View {
 func unread_1ce1420c0Regular<C: View>(_ marquee: MCUI.Marquee<C>) -> some View { fatalError("UNREAD 0x1ce1420c0") }
 // 0x1ce1420c0
 func fn_1ce1420c0TrailingLength<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat {
-    guard unread_1ce1420c0Gate1(marquee) else { return 0 }
-    if unread_1ce1420c0Gate2(marquee) { return 0 }
+    guard marquee.canExtendContentPastFrame else { return 0 }
+    if MCUI.fn_1ce140f20(.trailing, marquee.boundsRestrictedEdges) { return 0 }
     if unread_1ce1420c0Gate3(marquee) { return 0 }
-    return -(unread_1ce1420c0TrailingLookup(marquee) ?? 8)
+    return -(fn_1ce1420c0TrailingLookup(marquee) ?? 8)
 }
 // UNREAD 0x1ce1420c0
-func unread_1ce1420c0Gate1<C: View>(_ marquee: MCUI.Marquee<C>) -> Bool { fatalError("UNREAD 0x1ce1420c0") }
-// UNREAD 0x1ce1420c0
-func unread_1ce1420c0Gate2<C: View>(_ marquee: MCUI.Marquee<C>) -> Bool { fatalError("UNREAD 0x1ce1420c0") }
-// UNREAD 0x1ce1420c0
 func unread_1ce1420c0Gate3<C: View>(_ marquee: MCUI.Marquee<C>) -> Bool { fatalError("UNREAD 0x1ce1420c0") }
-// UNREAD 0x1ce1420c0
-func unread_1ce1420c0TrailingLookup<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat? { fatalError("UNREAD 0x1ce1420c0") }
+func fn_1ce1420c0TrailingLookup<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat? {
+    let lengths = marquee.feathering
+    if lengths.isEmpty { return nil }
+    return unread_1ce095de4_value(.trailing, lengths)
+}
 func unread_1ce1420c0LogRegular<C: View>(_ marquee: MCUI.Marquee<C>) { fatalError("UNREAD 0x1ce1420c0") }
 // 0x1ce1420c0
 func fn_1ce1420c0ShowsAppear<C: View>(_ marquee: MCUI.Marquee<C>) -> Bool { marquee.isActive }
