@@ -103,6 +103,9 @@ NS_ASSUME_NONNULL_BEGIN
 @interface UIView (AMRPrivateMCUIAccessibility)
 - (void)_accessibilitySetSortPriority:(NSInteger)priority;
 @end
+@interface UIWindow (AMRPrivateMCUIInvertColors)
+- (void)_accessibilitySetInvertColorsSupportsDarkWindowInvert:(BOOL)supports;
+@end
 @interface UITraitCollection (AMRPrivateMCUI)
 @property (nonatomic, readonly) CGFloat displayCornerRadius;
 @end
