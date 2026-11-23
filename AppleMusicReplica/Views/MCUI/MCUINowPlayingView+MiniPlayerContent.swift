@@ -1212,14 +1212,14 @@ extension MCUI {
         // 0x1ce039230
         func fn_1ce039230() {
             if _isAnimating {
-                unread_1ce039230_withMutation()
+                unread_1ce039230_withMutation { self._isAnimating = false }   // 0x1ce03cc5c
             } else {
                 _isAnimating = false
             }
         }
 
         // UNREAD 0x1ce039230
-        func unread_1ce039230_withMutation() { fatalError("UNREAD 0x1ce039230") }
+        func unread_1ce039230_withMutation(_ mutation: () -> Void) { fatalError("UNREAD 0x1ce039230") }
 
         func touchDown() {                                                  // 0x1ce037de8
             MCUI.nowPlayingLogger.log("TransportControls.LongPressManager registered press began.")   // 0x1ce037f18
@@ -1654,8 +1654,6 @@ func fn_1ce1b1dbc(_ a: Bool, _ b: Int) -> Any {
     let pair: (Bool, Int) = (a, b)
     // 0x1d014c0f0
     let flag = unread_1d014c0f0_wrappedValue(pair)
-    // 0x1ce1b1dbc
-    let buffer = unread_1ce1b1dbc_buffer(flag)
     // 0x1ce09f878
     // 0x1ce09f8e0
     // 0x1cdf212d0
@@ -1667,9 +1665,6 @@ func unread_1cdeef2a8() -> Any { fatalError("UNREAD 0x1cdeef2a8") }
 
 // UNREAD 0x1d014c0f0
 func unread_1d014c0f0_wrappedValue(_ pair: (Bool, Int)) -> Bool { fatalError("UNREAD 0x1d014c0f0") }
-
-// UNREAD 0x1ce1b1dbc
-func unread_1ce1b1dbc_buffer(_ flag: Bool) -> Any { fatalError("UNREAD 0x1ce1b1dbc") }
 
 // UNREAD 0x1cdf212d0
 func unread_1cdf212d0(_ a: Bool, _ b: Int) -> Any { fatalError("UNREAD 0x1cdf212d0") }
