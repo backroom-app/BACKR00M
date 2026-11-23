@@ -34,8 +34,19 @@ extension MCUI.NowPlayingViewController {
             // UNREAD 0x1ce1b6bc4
             fatalError("UNREAD 0x1ce1b6bc4")
         }
-        // UNREAD 0x1ce1b6de8
-        fatalError("UNREAD 0x1ce1b6de8")
+        // 0x1ce1b6de8
+        fn_1ce1bf778().removeFromSuperview()
+        if let sheet = sheetPresentationController { sheet._setNonLargeBackground(nil) }
+        if let sheet = sheetPresentationController { sheet._setLargeBackground(nil) }
+    }
+
+    // 0x1ce1bf778
+    func fn_1ce1bf778() -> UIView {
+        if let view = f_0xe10 { return view }
+        let view = UIView()
+        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        f_0xe10 = view
+        return view
     }
 
     // 0x1ce1b8270
