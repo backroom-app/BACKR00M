@@ -33,6 +33,7 @@ extension MCUI {
             onWindowChanged = nil
             super.init(frame: frame)
         }
+        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
         // 0x1ce1bd540
         // 0x1ce1bd814
 
@@ -150,7 +151,7 @@ extension MCUI {
     final class CollapsedTabAccessoryViewController: ContentViewController {
         // 0x1ce1bde84
         override func loadView() {
-            view = PassthroughView()   // 0x1ce1bde9c, 0x1cdeec5fc, 0x1e7905838, 0x1ce1bdecc
+            view = PassthroughView(frame: .zero)   // 0x1ce1bde9c, 0x1cdeec5fc, 0x1e7905838, 0x1ce1bdecc
         }
 #if MCUI_NEEDS_MCUI
         var miniPlayerContainer: MiniPlayerContainer   // UNREAD 0x1e6368d88
@@ -813,7 +814,7 @@ extension MCUI {
         // 0x1cdeec3b8
         override func loadView() {
             // 0x1cdeec438
-            let passthroughView = PassthroughView()
+            let passthroughView = PassthroughView(frame: .zero)
             // 0x1cdeec460
             passthroughView.onWindowReceived = { [weak self] in
                 // 0x1ce1c2d24

@@ -285,9 +285,9 @@ extension MCUI {
         unread_1cdff3998_store0xe0(context, ctxE0new)
         let ctxF8 = unread_1cdff3998_field0xf8(context)
         let ctx120 = unread_1cdff3998_field0x120(context)
-        let ctx100 = unread_1cdff3998_field0x100(context)
+        let ctx100b = unread_1cdff3998_field0x100(context)
         // 0x1cdff3e54
-        _ = unread_1cdff3998_closureCallE0a(ctxE0new, ctxF8, ctx100, ctx120)
+        _ = unread_1cdff3998_closureCallE0a(ctxE0new, ctxF8, ctx100b, ctx120)
         let ctxC0 = unread_1cdff3998_field0xc0(context)
         let ctxC0plus10 = unread_1cdff3998_closure0x10(ctxC0)
         // 0x1cdff3e5c
@@ -324,7 +324,7 @@ extension MCUI {
         let ctxF0plus8 = unread_1cdff3998_closure0x8(ctxF0)
         _ = unread_1cdff3998_closureCallF0(ctxF0plus8, ctxE8, ctx128)
         _ = unread_1cdff3998_closureCallC0(ctxC0plus8, unread_1cdff3998_field0x118(context), ctxC8)
-        _ = unread_1cdff3998_closureCall108(ctx108plus8, ctx100, ctx120)
+        _ = unread_1cdff3998_closureCall108(ctx108plus8, ctx100b, ctx120)
         return unread_1cdff3998_closureCallD8(ctxF0plus8, unread_1cdff3998_field0xd8(context), ctx128)
     }
     // UNREAD 0x1cdff3998
