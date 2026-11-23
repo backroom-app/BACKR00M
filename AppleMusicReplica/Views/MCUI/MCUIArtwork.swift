@@ -816,21 +816,11 @@ func fn_1ce1940ac(_ layout: fn_1ce1940ac_Layout, _ payload: CGFloat, _ tag: UInt
 // 0x1ce238b84
 // 0x1ce2437a4
 // 0x1ce09cab8
-func fn_1ce09cab8<Input>(_ input: Input) -> some View {
+func fn_1ce09cab8(_ input: (Any, UInt8, Any, UInt8, UInt8)) -> some View {
     _CALayerView(type: EffectLayer.self) { layer in
-        fn_1ce09d75c(layer, (unread_1ce09cab8_field0(input), unread_1ce09cab8_field8(input), unread_1ce09cab8_field16(input), unread_1ce09cab8_field24(input), unread_1ce09cab8_field25(input)))
+        fn_1ce09d75c(layer, input)
     }
 }
-// UNREAD 0x1ce09cab8
-func unread_1ce09cab8_field0<Input>(_ input: Input) -> Any { fatalError("UNREAD 0x1ce09cab8") }
-// UNREAD 0x1ce09cab8
-func unread_1ce09cab8_field8<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce09cab8") }
-// UNREAD 0x1ce09cab8
-func unread_1ce09cab8_field16<Input>(_ input: Input) -> Any { fatalError("UNREAD 0x1ce09cab8") }
-// UNREAD 0x1ce09cab8
-func unread_1ce09cab8_field24<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce09cab8") }
-// UNREAD 0x1ce09cab8
-func unread_1ce09cab8_field25<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce09cab8") }
 // 0x1ce2436c8
 final class EffectLayer: CALayer {
     var isBlurEnabled = false
