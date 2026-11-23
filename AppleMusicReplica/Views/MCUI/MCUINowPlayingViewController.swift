@@ -1376,8 +1376,40 @@ extension NowPlayingViewController {
         let witnessResult = witnessCallResult // 0x1cded4c50
         let closureContext = loadWord(witnessResult, 0x50) // 0x1cded4c54
         storeWord(closureContext, 0x20, codeAddress_1ee6b9720) // 0x1cded4c68
-        let subscriberSlot = closureContext + 0x18 // 0x1cded4c6c
-        let subscriberOwner = selfAfterSuperInit // 0x1cded4c70
+        // UNREAD 0x1cded4c74
+        unread_1cded4c74(closureContext, selfAfterSuperInit)
+        // UNREAD 0x1cdf5b094
+        unread_1cdf5b094(selfAfterSuperInit)
+        // UNREAD 0x1cded4cac
+        unread_1cded4cac(witnessResult, selfAfterSuperInit)
+        // UNREAD 0x1cded4da0
+        unread_1cded4da0(selfAfterSuperInit)
+        // UNREAD 0x1cded4e28
+        unread_1cded4e28(selfAfterSuperInit)
+        // UNREAD 0x1cded4ebc
+        unread_1cded4ebc(selfAfterSuperInit)
+        // UNREAD 0x1cded4f8c
+        unread_1cded4f8c(selfAfterSuperInit)
+        // UNREAD 0x1cded508c
+        unread_1cded508c(selfAfterSuperInit)
+        // UNREAD 0x1cded5124
+        unread_1cded5124(selfAfterSuperInit)
+        // UNREAD 0x1cded521c
+        unread_1cded521c(selfAfterSuperInit)
+        // UNREAD 0x1cded52cc
+        unread_1cded52cc(selfAfterSuperInit)
+        // UNREAD 0x1cded53dc
+        unread_1cded53dc(selfAfterSuperInit)
+        // UNREAD 0x1cded549c
+        unread_1cded549c(selfAfterSuperInit)
+        // UNREAD 0x1cded55a4
+        unread_1cded55a4(selfAfterSuperInit)
+        // UNREAD 0x1cded56a4
+        unread_1cded56a4(selfAfterSuperInit)
+        // UNREAD 0x1cded57a4
+        unread_1cded57a4(selfAfterSuperInit)
+        // UNREAD 0x1cded5844
+        unread_1cded5844(selfAfterSuperInit)
     }
 }
 // UNREAD 0x1cded4c74
