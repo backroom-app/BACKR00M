@@ -313,8 +313,8 @@ extension MCUI {
             // 0x1ce217bd8
             // 0x1ce217be0
             let task = Task { @MainActor [weak self] in   // 0x1ce1be8c8
-                for await value in padding {   // 0x1ce1bedf0
-                    self?.unread_1ce1beea0(value)   // UNREAD 0x1ce1beea0
+                for await _ in padding {   // 0x1ce1bedf0
+                    self?.fn_1ce1bef9c()   // 0x1ce1beea0
                 }
             }
             AnyCancellable { task.cancel() }   // 0x1ce1beb5c
@@ -327,9 +327,13 @@ extension MCUI {
             fn_1ce1be690()
         }
 
-        // UNREAD 0x1ce1beea0
-        func unread_1ce1beea0(_ value: CGFloat) {
-            fatalError("UNREAD 0x1ce1beea0")
+        // 0x1ce1bef9c
+        func fn_1ce1bef9c() {
+#if MCUI_NEEDS_NPVM
+            if let sheet = sheetPresentationController {
+                sheet._setCornerRadius(forPresentationAndDismissal: windowProperties.grabberTopPadding * 0.5)
+            }
+#endif
         }
 
         // 0x1ce1bf650, 0x1ce1bf1dc

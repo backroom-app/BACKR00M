@@ -34,6 +34,7 @@ extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
 }
 
 private let universalButtonRowInset: CGFloat = 8
+private let floatingButtonInset: CGFloat = 16
 
 extension View {
     func universalButtonRow() -> some View {
@@ -59,8 +60,8 @@ private struct FloatingUniversalButton: ViewModifier {
                         Text(title)
                     }
                     .buttonStyle(.universal)
-                    .padding(.horizontal, universalButtonRowInset)
-                    .padding(.bottom, universalButtonRowInset)
+                    .padding(.horizontal, floatingButtonInset)
+                    .padding(.bottom, floatingButtonInset)
                 }
                 .ignoresSafeArea(.container, edges: .bottom)
             }

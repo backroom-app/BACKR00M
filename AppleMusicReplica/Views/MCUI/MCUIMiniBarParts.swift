@@ -686,7 +686,7 @@ extension MCUI {
     }
 
     // 0x1ce1dde48
-    static func unread_1ce1dde48(_ flag: Bool, _ tag: Int) -> Never { fatalError("UNREAD 0x1ce1dde48") }
+    static func unread_1ce1dde48(_ flag: Bool, _ tag: Int) { fatalError("UNREAD 0x1ce1dde48") }
 
     // 0x1ce142888
     static func fn_1ce142888<Content: View>(_ content: Content, _ loggingContext: String) -> some View {
