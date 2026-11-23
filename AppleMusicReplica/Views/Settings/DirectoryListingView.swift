@@ -13,23 +13,13 @@ struct DirectoryListingView: View {
         List {
             if !audioFiles.isEmpty {
                 Section {
-                    HStack(spacing: 12) {
-                        Button {
-                            playDirectory(shuffled: false)
-                        } label: {
-                            Label("Play Folder", systemImage: "play.fill")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(Palette.pillIcon)
-                        }
-                        Spacer()
-                        Button {
-                            playDirectory(shuffled: true)
-                        } label: {
-                            Label("Shuffle", systemImage: "shuffle")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(Palette.pillIcon)
-                        }
+                    HStack(spacing: 14.33) {
+                        ActionPill(icon: "play.fill", title: "Play") { playDirectory(shuffled: false) }
+                        ActionPill(icon: "shuffle", title: "Shuffle") { playDirectory(shuffled: true) }
                     }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
             }
 
