@@ -654,7 +654,7 @@ extension MCUI {
     // 0x1cdebdf88, 0x1ce1f9a40, 0x1cdff5818, 0x1cdff5830, 0x1cdff5844
     // 0x1cdff4b0c
     @ViewBuilder
-    func unread_1cdff4b0c() -> some View {
+    func fn_1cdff4b0c() -> some View {
         HStack(alignment: .center, spacing: nil) { // 0x1cdff5060..0x1cdff5090
             unread_1cdff4b0c_content() // UNREAD 0x1cdff4b0c
         }
