@@ -16,6 +16,6 @@ scripts/delete-all-floating.sh || exit 1
 scripts/swipe-delete-destructive.sh || exit 1
 scripts/action-pill-one-path.sh || exit 1
 scripts/settings-dropdown-chevron.sh || exit 1
-scripts/settings-dropdown-chevron.sh || exit 1
+scripts/settings-dropdown-animation.sh || exit 1
 scripts/preview-no-divider.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
