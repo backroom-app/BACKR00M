@@ -652,9 +652,8 @@ extension MCUI.NPVM {
             fn_1ce156188(nil)
             MCUI.nowPlayingLogger.log(level: .default, "Hiding mini player notice: \(session.description, privacy: .public). animated: \(flag, privacy: .public)")
             if flag {
-                if unread_1ce157fd0() {
-                    // UNREAD 0x1ce158028
-                    unread_1ce158028()
+                if miniPlayerContentPosition != .above {
+                    miniPlayerContentPosition = .above
                 }
                 withAnimation(Animation.default) {
                     // 0x1ce15877c
@@ -663,14 +662,6 @@ extension MCUI.NPVM {
             } else {
                 fn_1ce1580c4()
             }
-        }
-        // UNREAD 0x1ce157fd0
-        func unread_1ce157fd0() -> Bool {
-            fatalError("UNREAD 0x1ce157fd0")
-        }
-        // UNREAD 0x1ce158028
-        func unread_1ce158028() {
-            fatalError("UNREAD 0x1ce158028")
         }
         // 0x1ce156188
         func fn_1ce156188(_ task: Task<Void, Never>?) {
