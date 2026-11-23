@@ -47,13 +47,18 @@ final class CreateService: ObservableObject {
     private static let keychainAccount = "create.session"
 
     private init() {
-        if let raw = KeychainStore.read(account: Self.keychainAccount),
+        if let raw = Self.keychainString(Self.keychainAccount),
            let saved = try? JSONDecoder().decode(Session.self, from: Data(raw.utf8)) {
             session = saved
         }
     }
 
     var isSignedIn: Bool { session != nil }
+
+    private static func keychainString(_ account: String) -> String? {
+        KeychainStore.moveFileValueToKeychain(account: account)
+        return KeychainStore.rawRead(account: account)
+    }
 
     // MARK: - Auth (email one-time code)
 
@@ -83,7 +88,7 @@ final class CreateService: ObservableObject {
         session = s
         callbackError = nil
         if let json = try? JSONEncoder().encode(s) {
-            KeychainStore.save(String(decoding: json, as: UTF8.self), account: Self.keychainAccount)
+            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: Self.keychainAccount)
         }
     }
 
@@ -114,7 +119,7 @@ final class CreateService: ObservableObject {
 
     /// Pre-fills the sign-in form with the last credentials that worked.
     /// The password is kept only in Debug builds (a testing convenience).
-    var savedEmail: String { KeychainStore.read(account: "create.email") ?? "" }
+    var savedEmail: String { Self.keychainString("create.email") ?? "" }
     var savedPassword: String {
         #if DEBUG
         KeychainStore.read(account: "create.password") ?? ""
@@ -123,8 +128,8 @@ final class CreateService: ObservableObject {
         #endif
     }
 
-    private func remember(email: String, password: String) {
-        KeychainStore.save(email, account: "create.email")
+    func remember(email: String, password: String) {
+        KeychainStore.rawSave(email, account: "create.email")
         #if DEBUG
         KeychainStore.save(password, account: "create.password")
         #endif
@@ -147,7 +152,7 @@ final class CreateService: ObservableObject {
         let token = session?.accessToken
         let email = session?.email
         session = nil
-        KeychainStore.delete(account: Self.keychainAccount)
+        KeychainStore.rawDelete(account: Self.keychainAccount)
         if let token {
             // Not `call`: it refreshes an expiring token, and refresh() calls signOut() on failure.
             var req = URLRequest(url: URL(string: "auth/v1/logout?scope=local", relativeTo: base)!)
@@ -200,7 +205,7 @@ final class CreateService: ObservableObject {
         signOut()
     }
 
-    private func store(tokenResponse data: Data, email: String?) throws {
+    func store(tokenResponse data: Data, email: String?) throws {
         struct Token: Decodable {
             let access_token: String
             let refresh_token: String
@@ -214,7 +219,7 @@ final class CreateService: ObservableObject {
                         email: t.user?.email ?? email ?? session?.email)
         session = s
         if let json = try? JSONEncoder().encode(s) {
-            KeychainStore.save(String(decoding: json, as: UTF8.self), account: Self.keychainAccount)
+            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: Self.keychainAccount)
         }
     }
 
