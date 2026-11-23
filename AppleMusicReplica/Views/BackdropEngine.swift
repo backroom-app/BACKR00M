@@ -196,9 +196,11 @@ enum BackdropTuning {
     /// Default off. Remove once 45U has a fitted answer.
     nonisolated(unsafe) static let bleedReferenceFill: Bool = {
         guard LaunchHooks.enabled else { return false }
+        #if DEBUG
         if let v = ProcessInfo.processInfo.environment["AMR_BLEED_REFERENCE_FILL"] {
             return v != "0" && v.lowercased() != "no" && v.lowercased() != "false"
         }
+        #endif
         return UserDefaults.standard.bool(forKey: "bleedReferenceFill")
     }()
     // Per-layer artwork-UV sample centres.
