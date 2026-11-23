@@ -764,7 +764,7 @@ extension MCUI.NPVM {
             let boxA = AllocBoxA()
             boxA.weakSelf = self
             let boxB = AllocBoxB(boxA: boxA, flag: unread_1cdffb164(windowProperties))
-            unread_1cdffb234(Observation.ObservationTracking.Options.didSet, boxB, windowProperties)
+            unread_1cdffb234(0, boxB, windowProperties)
         }
 
         // 0x1cdffd62c
@@ -782,6 +782,83 @@ extension MCUI.NPVM {
             defaultContent = UserDefaults.standard.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID").map { NowPlayingHostedContentID(id: $0) }   // 0x1cdffd82c, 0x1cdffd888
             fn_1cdffb04c(4)   // 0x1cdffd948
         }
+
+        // 0x1cdff8f38
+        func select(content: NowPlayingHostedContentID?, reason: HostedContentSelectionReason, flag: Bool) {
+            // 0x1cdff9098, 0x1cdff90bc, 0x1cdff90f0, 0x1cdff90fc
+            if content == selectedContent && reason == selectedContentReason {
+                return
+            }
+
+            // 0x1cdff9108, 0x1cdff9128, 0x1cdff9178
+            let logger = MCUI.nowPlayingLogger
+            // 0x1cdff9184, 0x1cdff92b8
+            let oldText = selectedContent?.id ?? "none"
+            let newText = content?.id ?? "none"
+            // 0x1cdff92f8, 0x1cdff9318
+            logger.log(level: .default, "Updated selected content. \(oldText, privacy: .public) -> \(newText, privacy: .public). reason: \(String(describing: reason), privacy: .public)")
+
+            // 0x1cdff9378, 0x1cdff93a4, 0x1cdeeeb38
+            if selectedContent != content {
+                // 0x1cdff93c0, 0x1cdff9418
+                _$observationRegistrar.withMutation(of: self, keyPath: \.selectedContent) {
+                    selectedContent = content
+                }
+            } else {
+                // 0x1cdff941c
+                selectedContent = content
+            }
+
+            // 0x1cdff9428, 0x1cdff9444
+            if selectedContentReason != reason {
+                _$observationRegistrar.withMutation(of: self, keyPath: \.selectedContentReason) {
+                    selectedContentReason = reason
+                }
+            }
+
+            // 0x1cdff94b0, 0x1cdff94b8
+            if selectedContentReason == .explicit {
+                // 0x1cdff94d4, 0x1cdff9538
+                let defaults = UserDefaults.standard
+                // 0x1cdff9504, 0x1cdff9538, 0x1cdff956c
+                defaults.setValue(selectedContent.map { $0.id as NSString }, forKey: "com.apple.amp.MediaCoreUI.nowPlayingSelectedContentID")
+
+                // 0x1cdff95a8, 0x1cdff95ac
+                if let selected = selectedContent {
+                    // 0x1cdff95d0, 0x1cdff9620
+                    defaults.setValue(selected.id as NSString, forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID")
+
+                    // 0x1cdff9634, 0x1cdff9660
+                    if defaultContent != selected {
+                        // 0x1cdff9664, 0x1cdff96b4
+                        _$observationRegistrar.withMutation(of: self, keyPath: \.defaultContent) {
+                            defaultContent = selected
+                        }
+                    } else {
+                        // 0x1cdff96b8
+                        defaultContent = selected
+                    }
+                }
+            }
+
+            // 0x1cdff96c4, 0x1cdff96c8
+            fn_1cdff9874(flag)
+        }
+
+        // 0x1cdff9874
+        func fn_1cdff9874(_ flag: Bool) {
+            guard let selected = selectedContent else {
+                unread_1cdff99dc(nil, flag) // 0x1cdff99bc
+                return
+            }
+            if contentAvailability[selected] == true {
+                unread_1cdff99dc(selected, flag) // 0x1cdff998c
+            } else {
+                unread_1cdff99dc(nil, flag) // 0x1cdff99bc
+            }
+        }
+
+        func unread_1cdff99dc(_ content: NowPlayingHostedContentID?, _ flag: Bool) { fatalError("UNREAD 0x1cdff99dc") }
 
         // 0x1ce14dc44
         static func fn_1ce14dc44(_ pairs: [(NowPlayingHostedContentID, Bool)]) -> [NowPlayingHostedContentID: Bool] {
@@ -1007,15 +1084,17 @@ extension HostedContent {
     // UNREAD 0x1cdffb04c
 }
 
+#endif
 private func unreadKeyPath_1ce1fa9a8() -> AnyKeyPath { fatalError("UNREAD 0x1ce1fa9a8") }
 // 0x1cdee44d4
-private func registrarAddress(of obj: AnyObject) -> Observation.Registrar { fatalError("UNREAD ivar 0x1e7911000+0x7b0") }
+private func registrarAddress(of obj: AnyObject) -> Any { fatalError("UNREAD ivar 0x1e7911000+0x7b0") }
 private func fieldRaw64(of obj: AnyObject, at off: Int) -> UInt64 { fatalError("UNREAD ivar 0x1e6362000+0x260") }
 private final class AllocBoxA { weak var weakSelf: AnyObject? = nil }
-private func unread_1cdffb154(_ registrar: Observation.Registrar, _ subject: WindowProperties, _ keyPath: AnyKeyPath) { fatalError("UNREAD 0x1cdffb154") }
-private func unread_1cdffb164(_ windowProperties: WindowProperties) -> UInt8 { fatalError("UNREAD 0x1cdffb164") }
-private func unread_1cdffb234(_ options: Observation.ObservationTracking.Options, _ boxB: AllocBoxB, _ windowProperties: WindowProperties) { fatalError("UNREAD 0x1cdffb234") }
+private func unread_1cdffb154(_ registrar: Any, _ subject: AnyObject, _ keyPath: AnyKeyPath) { fatalError("UNREAD 0x1cdffb154") }
+private func unread_1cdffb164(_ windowProperties: AnyObject) -> UInt8 { fatalError("UNREAD 0x1cdffb164") }
+private func unread_1cdffb234(_ options: Int, _ boxB: AllocBoxB, _ windowProperties: AnyObject) { fatalError("UNREAD 0x1cdffb234") }
 private final class AllocBoxB { let boxA: AllocBoxA; let flag: UInt8; init(boxA: AllocBoxA, flag: UInt8) { self.boxA = boxA; self.flag = flag } }
+#if MCUI_UNREAD
 // 0x1cdf5ed04
 // 0x1cdf5ed04
 // 0x1cdf5f33c
@@ -1030,7 +1109,7 @@ extension NowPlayingViewModel.BackgroundArtwork {
         snapshotTask = nil // 0x1cdf5ede8
         cancellables = [] // 0x1cdf5edf8
         snapshotInputs = nil // 0x1cdf5ee18
-        _$observationRegistrar = Observation.Registrar() // 0x1cdf5ee28
+        _$observationRegistrar = Any() // 0x1cdf5ee28
         let taskA = Task<Void, Never>(priority: nil) { @MainActor [weak self] in // 0x1cdf5f068
             await unread_1ce1ee948(self, artwork, hostedContent, windowProperties) // 0x1ce1ee918
         }
@@ -1534,15 +1613,20 @@ extension HostedContent {
             // 0x1cdffa1d4, 0x1cdffa1dc
             unread_1cdffa1d4_clearFlag()
         }
-        // 0x1cdffa1e4, 0x1cdffa208, 0x1cdffa218
-        if oldContent != content {
+        // 0x1cdffa1e4, 0x1cdffa208, 0x1cdeeeb38
+        if fn_1cdeeeb38(_displayedContent, content) {
+            // 0x1cdffa21c
             _$observationRegistrar.withMutation(of: self, keyPath: \._displayedContent) {
                 _displayedContent = content
             }
         } else {
-            _displayedContent = content
+            // 0x1cdffa274, 0x1cdff8610
+            unread_1cdff8610(content)
         }
     }
+
+    // 0x1cdff8610
+    func unread_1cdff8610(_ content: ID?) { fatalError("UNREAD 0x1cdff8610") }
 }
 
 func unread_1cdffa054_target(_ key: ID) -> AnyObject? { fatalError("UNREAD 0x1cdffa054") }
@@ -1605,7 +1689,7 @@ func wave9_viewModelInitPartA_0x1cdec849c() {
     metricsInner.handlers = [:]  // 0x1cdec8518
     // 0x1cdec851c
     metrics[0x10] = metricsInner  // 0x1cdec8520
-    metrics.registrar = Observation.Registrar()  // 0x1cdec8530
+    metrics.registrar = Any()  // 0x1cdec8530
     vm[0x18] = metrics  // 0x1cdec8534
     let presentation = Presentation()  // 0x1cdec8550
     vm[0x20] = presentation  // 0x1cdec8554
@@ -1613,7 +1697,7 @@ func wave9_viewModelInitPartA_0x1cdec849c() {
     let objAt28 = Lifecycle()  // 0x1cdec8568
     objAt28[0x10] = 5  // 0x1cdec8574
     // 0x1cdec857c
-    objAt28[Offset_0x1e790f000_0x778] = Observation.Registrar()  // 0x1cdec8584
+    objAt28[Offset_0x1e790f000_0x778] = Any()  // 0x1cdec8584
     vm[0x28] = objAt28  // 0x1cdec8588
     let objAt30 = Geometry()  // 0x1cdec8590
     let slotAt6c8 = objAt30.address(Offset_0x1e790d000_0x6c8)  // 0x1cdec85a8
@@ -1654,7 +1738,7 @@ func wave9_viewModelInitPartA_0x1cdec849c() {
     objI[0x10] = 0  // 0x1cdec8700
     // 0x1cdec8708
     let slotAtE58 = objI.address(Offset_0x1e7910000_0xe58)  // 0x1cdec870c
-    slotAtE58 = Observation.Registrar()  // 0x1cdec871c
+    slotAtE58 = Any()  // 0x1cdec871c
     vm[0x60] = objI  // 0x1cdec8720
     let objJ = TimeControl.self  // 0x1cdec8728
     // 0x1cdec8734
