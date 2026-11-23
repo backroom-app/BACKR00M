@@ -1011,6 +1011,18 @@ extension MCUI {
 // 0x1ce0ae860
 // 0x1ce0aeb40
 
+// 0x1cdebd834
+@discardableResult
+func fn_1cdebd834(_ owner: Any, _ result: Any, _ objectA: Any) -> Any {  // 0x1cdebd834
+    // 0x1cdeb0b54
+    let valueType = unread_1cdebd834_valueType(result, objectA)
+    // 0x1cdebd878
+    unread_1cdebd834_destroy(owner, valueType)
+    return owner  // 0x1cdebd87c
+}
+func unread_1cdebd834_valueType(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdeb0b54") }
+func unread_1cdebd834_destroy(_ owner: Any, _ type_: Any) { fatalError("UNREAD 0x1cdebd878") }
+
 #if MCUI_UNREAD
 // 0x1cdece3d4
 func fn_1cdece3d4(_ first: Any, _ second: Any, _ supply: (Int) -> Any) -> Any {
@@ -1077,17 +1089,6 @@ func unread_1ce0a9794_clearFirstWord(_ result: Any) { fatalError("UNREAD 0x1ce0a
 func unread_1ce0a9794_offset14(_ object: Any) -> Int { fatalError("UNREAD 0x1ce0a9794") }
 func unread_1ce0a9794_initialValue() -> Int32 { fatalError("UNREAD 0x1ce0a9794") }
 func unread_1ce0a9794_witnessInit(_ result: Any, _ offset: Int, _ initial: Int32, _ style: Any.Type) { fatalError("UNREAD 0x1ce0a9794") }
-// 0x1cdebd834
-@discardableResult
-func fn_1cdebd834(_ owner: Any, _ result: Any, _ objectA: Any) -> Any {  // 0x1cdebd834
-    // 0x1cdeb0b54
-    let valueType = unread_1cdebd834_valueType(result, objectA)
-    // 0x1cdebd878
-    unread_1cdebd834_destroy(owner, valueType)
-    return owner  // 0x1cdebd87c
-}
-func unread_1cdebd834_valueType(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdeb0b54") }
-func unread_1cdebd834_destroy(_ owner: Any, _ type_: Any) { fatalError("UNREAD 0x1cdebd878") }
 func unread_1ce0a93e4_metaA() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
 func unread_1ce0a93e4_metaB() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
 func unread_1ce0a93e4_metaD() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
