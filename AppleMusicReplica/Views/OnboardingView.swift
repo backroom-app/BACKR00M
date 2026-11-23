@@ -365,6 +365,77 @@ private struct DropCard: View {
     }
 }
 
+enum TermsAcceptance {
+    static let key = "terms.acceptedVersion"
+    static let currentVersion = 1
+
+    static func needsAcceptance(acceptedVersion: Int) -> Bool {
+        acceptedVersion < currentVersion
+    }
+}
+
+struct FirstLaunchView: View {
+    static var shouldShow: Bool {
+        TermsAcceptance.needsAcceptance(acceptedVersion: UserDefaults.standard.integer(forKey: TermsAcceptance.key)) || OnboardingView.shouldShow
+    }
+
+    var onFinish: () -> Void
+
+    @AppStorage(TermsAcceptance.key) private var acceptedVersion = 0
+
+    var body: some View {
+        if TermsAcceptance.needsAcceptance(acceptedVersion: acceptedVersion) {
+            TermsGate {
+                acceptedVersion = TermsAcceptance.currentVersion
+                if !OnboardingView.shouldShow { onFinish() }
+            }
+        } else {
+            OnboardingView(onFinish: onFinish)
+        }
+    }
+}
+
+private struct TermsGate: View {
+    var onAgree: () -> Void
+
+    var body: some View {
+        ZStack {
+            OnboardingBackdrop(animated: false)
+                .ignoresSafeArea()
+            VStack(spacing: 22) {
+                Spacer()
+                LegalAgreementText()
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .tint(OnboardingPalette.amber)
+                    .padding(.horizontal, 32)
+                Spacer()
+                Button("Agree", action: onAgree)
+                    .buttonStyle(.universal)
+                    .padding(.horizontal, 32)
+            }
+            .padding(.bottom, 8)
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
+struct LegalAgreementText: View {
+    @State private var legalDoc: LegalDoc?
+
+    var body: some View {
+        Text("By continuing you agree to the [Terms of Use](backroom-legal://TERMS) and [Privacy Policy](backroom-legal://PRIVACY).")
+            .multilineTextAlignment(.center)
+            .environment(\.openURL, OpenURLAction { url in
+                legalDoc = LegalDoc(link: url)
+                return legalDoc == nil ? .systemAction : .handled
+            })
+            .sheet(item: $legalDoc) { doc in
+                NavigationStack { LegalDocView(doc: doc) }
+            }
+    }
+}
+
 #Preview {
     OnboardingView {}
 }

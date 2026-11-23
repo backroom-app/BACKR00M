@@ -2,7 +2,8 @@ import SwiftUI
 
 @main
 struct BackroomApp: App {
-    @State private var showOnboarding = OnboardingView.shouldShow
+    @State private var showOnboarding = FirstLaunchView.shouldShow
+    @State private var tourAfterFirstLaunch = OnboardingView.shouldShow
     // Checked before ContentView exists, so no store has loaded a changed file yet.
     @State private var dataChanges: [AppDataRegistry.Change] = AppDataRegistry.changes()
 
@@ -190,9 +191,11 @@ struct BackroomApp: App {
                 ContentView()
                     .preferredColorScheme(.dark)
                     .background(TransitionTapRelay.Installer())
+                    .emptiedFolderAlert()
                     .fullScreenCover(isPresented: $showOnboarding) {
-                        OnboardingView {
+                        FirstLaunchView {
                             showOnboarding = false
+                            guard tourAfterFirstLaunch else { return }
                             // The guided tour picks up once the cover has gone.
                             Task { @MainActor in
                                 try? await Task.sleep(for: .milliseconds(700))
