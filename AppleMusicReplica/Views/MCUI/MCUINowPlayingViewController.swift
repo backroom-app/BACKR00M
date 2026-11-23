@@ -661,8 +661,19 @@ func unread_1cded4cb8(_ viewModel: Any) -> AnyPublisher<UInt8, Never> {
     fatalError("UNREAD 0x1cded4cb8")
 }
 
+// 0x1cdee4964
+func fn_1cdee4964<Controller: MCUI.NowPlayingController>(_ owner: MCUI.NowPlayingViewController<Controller>) -> CurrentValueSubject<Bool, Never> {
+    if let cached = owner.f_0x790 {
+        return cached as! CurrentValueSubject<Bool, Never>
+    }
+    // UNREAD 0x1cdee49d4, 0x1cdee4a24
+    let built: AnyObject = unread_1cdee4964_miss(owner)
+    owner.f_0x790 = built
+    return built as! CurrentValueSubject<Bool, Never>
+}
+
 // UNREAD 0x1cdee4964
-func unread_1cdee4964(_ owner: AnyObject) -> CurrentValueSubject<Bool, Never> {
+func unread_1cdee4964_miss<Controller: MCUI.NowPlayingController>(_ owner: MCUI.NowPlayingViewController<Controller>) -> AnyObject {
     fatalError("UNREAD 0x1cdee4964")
 }
 
@@ -877,7 +888,7 @@ extension MCUI {
                 // 0x1cdeecfec
                 contextMenuInteraction = interaction
             }
-            let statePublisher: CurrentValueSubject<Bool, Never> = unread_1cdee4964(self) // 0x1cdeed000
+            let statePublisher: CurrentValueSubject<Bool, Never> = fn_1cdee4964(self) // 0x1cdeed000
             statePublisher // 0x1cdeed084
                 .removeDuplicates() // 0x1cdeed084
                 .sink { [weak self] value in if let owner = self { fn_1ce1b5aa0(value, owner, hostingController) } } // 0x1cdeed134
@@ -1257,106 +1268,6 @@ import UIKit
 import Combine
 import Observation
 
-extension UNREAD_ENCLOSING_TYPE {
-    func UNREAD_0x1ce1b4094() {
-        // 0x1ce1b40f8, 0x1ce1b4180, 0x1cdeb0b54
-        // UNREAD 0x1e7913000, 0x1e790d000, 0x1e7926000
-        let logger: Logger = UNREAD_logger
-
-        // 0x1ce1b42d0, 0x1ce1b42e0, 0x1e790e000
-        // 0x1ce1b4620
-        guard let weakRef = UNREAD_weakRef else { logNoWindow(logger); return }
-
-        // 0x1ce1b42e8, 0x1ce1b42fc
-        let view = weakRef.view!
-
-        // 0x1ce1b4300, 0x1ce1b4318
-        guard let window = view.window else { logNoWindow(logger); return }
-
-        // 0x1ce1b431c, 0x1ce1b4338, 0x1e790e000
-        let ivarA = UNREAD_ivar_a90
-
-        // UNREAD 0x1ce1b4340, 0x1ce1b4370
-        // UNREAD 0x1ce1b4374, 0x1ce1b4390
-
-        // UNREAD 0x1ce1b4394, 0x1ce1b43b8
-
-        // 0x1e0167000
-        // UNREAD 0x1ce1b43c0, 0x1ce1b4400, 0x1e0168000
-        // UNREAD 0x1ce1b4400
-
-        // UNREAD 0x1ce1b4418, 0x1ce1b4430
-
-        // UNREAD 0x1ce1b4444, 0x1ce1b4470
-
-        // UNREAD 0x1ce1b4474, 0x1ce1b44e8
-
-        // UNREAD 0x1ce1b44ec, 0x1ce1b4514
-
-        // UNREAD 0x1ce1b4518, 0x1ce1b4538, 0x1e790e000
-
-        // UNREAD 0x1ce1b453c, 0x1ce1b4580
-
-        // UNREAD 0x1ce1b45a0, 0x1ce1b4600
-
-        // UNREAD 0x1ce1b4604, 0x1ce1b4614, 0x1ce1b4708
-
-        // 0x1ce1b4620, 0x1ce1b46e8
-        // 0x1ce278000
-        // 0x1cdeaa000
-
-        // UNREAD 0x1ce1b4708, 0x1ce1b4720
-
-        // UNREAD 0x1ce1b4720, 0x1ce1b4768
-
-        // UNREAD 0x1ce1b4774, 0x1ce1b4840
-
-        // UNREAD 0x1ce1b4844, 0x1ce1b48a8
-        // UNREAD 0x1ce1c14b4, 0x1ce1c08ac
-
-        // UNREAD 0x1ce1b48b8, 0x1ce1b48d0, 0x1ce1c14b4
-        // UNREAD 0x1ce1b48d8, 0x1ce1b4920, 0x1ce1c08ac
-
-        // 0x1ce1b4938, 0x1ce1b4994
-        // UNREAD 0x1ce1c2000
-
-        // UNREAD 0x1ce1b49a4, 0x1ce1b49c4, 0x1ce1c0948
-
-        // 0x1ce1b49f0
-
-        // UNREAD 0x1ce1b4a10, 0x1ce1b4a58, 0x1cdebcc50
-
-        // UNREAD 0x1ce1b4a58, 0x1ce1b4a80, 0x1ce1c2000
-
-        // UNREAD 0x1ce1b4a94, 0x1ce1b4aac
-
-        // UNREAD 0x1ce1b4ac4, 0x1ce1b4b74
-
-        // UNREAD 0x1ce1b4b78, 0x1ce1b4bd4
-
-        // UNREAD 0x1ce1b4bd8, 0x1ce1b4c20
-
-        // UNREAD 0x1ce1b4c24, 0x1ce1b4c80
-
-        // UNREAD 0x1ce1b4c88, 0x1ce1b4ce8
-
-        // UNREAD 0x1ce1b4cec, 0x1ce1b4d74
-
-        // UNREAD 0x1ce1b4d78, 0x1ce1b4de4
-
-        // UNREAD 0x1ce1b4df4, 0x1ce1b4e0c
-
-        // UNREAD 0x1ce1b4e10, 0x1ce1b4e24
-
-        // 0x1ce1b4e28
-    }
-
-    // 0x1ce1b4620, 0x1ce1b46e8
-    private func logNoWindow(_ logger: Logger) {
-        logger.error("Unable set up AX invert colors suppression because no window was found.")
-    }
-}
-
 // 0x1cded4854
 import UIKit
 import Combine
@@ -1552,20 +1463,8 @@ func fn_1ce1c2780<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingVie
 }
 // 0x1ce1bc668
 func fn_1ce1bc668(_ viewModel: MCUI.NPVM.NowPlayingViewModel, _ fullScreen: Bool) {
-    let holderX1 = unread_1ce1bc668_field0x58(viewModel)
-    let argX0 = unread_1ce1bc668_field0x50(viewModel)
-    let stateX23 = unread_1ce1bc668_witnessCall0x28(holderX1, argX0)
-    let observableX20 = unread_1ce1bc668_field0x20(stateX23)
-    unread_1cdf35360(observableX20, fullScreen)
+    viewModel.presentation.playerStyle = fullScreen ? .fullScreen : .mini
 }
-// UNREAD 0x1ce1bc668
-func unread_1ce1bc668_field0x58(_ viewModel: MCUI.NPVM.NowPlayingViewModel) -> Any { fatalError("UNREAD 0x1ce1bc668") }
-// UNREAD 0x1ce1bc668
-func unread_1ce1bc668_field0x50(_ viewModel: MCUI.NPVM.NowPlayingViewModel) -> Any { fatalError("UNREAD 0x1ce1bc668") }
-// UNREAD 0x1ce1bc668
-func unread_1ce1bc668_witnessCall0x28(_ holder: Any, _ arg: Any) -> Any { fatalError("UNREAD 0x1ce1bc668") }
-// UNREAD 0x1ce1bc668
-func unread_1ce1bc668_field0x20(_ state: Any) -> Any { fatalError("UNREAD 0x1ce1bc668") }
 // UNREAD 0x1cdf35360
 func unread_1cdf35360(_ observable: Any, _ value: Bool) { fatalError("UNREAD 0x1cdf35360") }
 #endif
