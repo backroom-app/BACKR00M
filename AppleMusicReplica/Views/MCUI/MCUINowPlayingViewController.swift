@@ -1216,56 +1216,6 @@ import UIKit
 import Combine
 import Observation
 
-// 0x1cded4854
-import UIKit
-import Combine
-
-final class NowPlayingViewController: UIViewController {
-    var f_0x898: AnyObject? = nil   // 0x1cded4a94
-    var f_0x880: AnyObject? = nil   // 0x1cded4aa4
-    var f_0x888: AnyObject? = nil   // 0x1cded4ab0
-    var f_0x7d0: AnyObject? = nil   // UNREAD 0x1cded4ab8, 0x1e0169000
-    var f_0x7d8: AnyObject? = nil   // UNREAD 0x1cded4ae8, 0x1cded5a74
-    var f_0x790: AnyObject? = nil   // 0x1cded4af4
-    var f_0x788_weak: AnyObject? = nil   // UNREAD 0x1cded4b0c
-    var f_0x7c0: AnyObject? = nil   // 0x1cded4b18
-    var f_0xa88_weak: AnyObject? = nil   // 0x1cded4b2c
-    var f_0xb90: AnyObject? = nil   // 0x1cded4b3c, 0x1e6368000
-    var f_0xe08: _UIViewGlass? = nil   // 0x1ce1bf7f0
-    var f_0xe10: UIView? = nil   // 0x1e6368000
-    var f_0xb98_u16: UInt16 = 2   // 0x1cded4b48
-    var f_0x7b0: AnyObject? = nil   // 0x1cded4b54
-    var f_0x7b8: AnyObject? = nil   // 0x1cded4b60
-    var f_0x8a0: AnyObject? = nil   // 0x1cded4b6c
-    var f_0x7c8: AnyObject? = nil   // 0x1cded4b78
-    var f_0xaa0: AnyObject? = nil   // 0x1cded4b84
-    var f_0x7a8: AnyObject? = nil   // 0x1cded4b90
-    var f_0x7a0_block: (UInt64, UInt64, UInt64, UInt64, UInt64) = (0, 0, 0, 0, 0)   // UNREAD 0x1cded4b9c
-    // UNREAD 0x1cded4bb4
-
-    init(nibName: String?, bundle: Bundle?) {   // UNREAD 0x1cded4854
-        // UNREAD 0x1cded4bb8, 0x1cded4738
-        // 0x1cded4bf0, 0x1f5d1a000
-        super.init(nibName: nil, bundle: nil)
-        // UNREAD 0x1cded4c18, 0x1cdf5b094, 0x1cdebcc50
-        // UNREAD 0x1cded4c60, 0x1ee6b9000
-        // UNREAD 0x1cded4c7c, 0x1cded4cf0
-        // UNREAD 0x1cded4cf8, 0x1ee6b9000, 0x1cdebcc50
-        // UNREAD 0x1cded4db0
-        // UNREAD 0x1cded4e18, 0x1e7913000
-        // UNREAD 0x1cded4eb4, 0x1cdebd834
-        // UNREAD 0x1cded4fb0
-        // UNREAD 0x1cded50e8, 0x1e0160000
-        // UNREAD 0x1cded5140, 0x1e0160000
-        // UNREAD 0x1cded5330
-        // UNREAD 0x1cded54f0
-        // UNREAD 0x1cded55c0
-        // UNREAD 0x1cded56c4
-        // UNREAD 0x1cded5744, 0x1cded617c, 0x1cdeec1e4
-        // UNREAD 0x1cded5830
-        // 0x1cded58b0
-    }
-}
 // 0x1cdf3fa4c
 // 0x1cdf3f7f4
 // 0x1cdeacd2c
@@ -1276,95 +1226,6 @@ import UIKit
 #endif
 
 #if MCUI_UNREAD
-extension NowPlayingViewController {
-    init(nowPlayingController: NowPlayingControllerRef) { // 0x1cded4854
-        let selfRef = self // 0x1cded4878
-        let controllerArg = nowPlayingController // 0x1cded487c
-        let selfMetatype = swiftGetObjectType(selfRef) // 0x1cded4884
-        let selfIsa = loadWord(selfRef, 0) // 0x1cded4890
-        let pointerAuthMask = loadWord(loadGlobalPointer(0x1e0169000 + 0x4c8), 0) // 0x1cded489c
-        let publisherMetatype = NSNotificationCenterPublisherMetadata(0) // 0x1cded48a4
-        // 0x1cded4930
-        let schedulerOptions: DispatchQueue.SchedulerOptions? = nil // 0x1cded49bc
-        let genericMetadata3 = call_1cdeb0b54(0x1e790d000 + 0x1a0, 0x1ce217000 + 0xda0) // 0x1cded4a0c
-        storeNil(selfRef, slot_1e790e898) // 0x1cded4a94
-        storeNil(selfRef, slot_1e790e880) // 0x1cded4aa0
-        storeNil(selfRef, slot_1e790e888) // 0x1cded4aac
-        storeWord(selfRef, slot_1e790e7d0, loadGlobalPointer(0x1e0169458)) // 0x1cded4ac0
-        let helperSlot = slot_1e790e7d8 // 0x1cded4ac8
-        // 0x1cded4ad0
-        let helperObject = swiftAllocObject(helperMetatype, helperMetatype.instanceSize, helperMetatype.alignMask) // 0x1cded4adc
-        let helperInitResult = NowPlayingRouteObserver() // 0x1cded4ae4
-        storeWord(selfRef, helperSlot, helperInitResult) // 0x1cded4ae8
-        storeNil(selfRef, slot_1e790e790) // 0x1cded4af4
-        zeroWord(selfRef, slot_1e790e788 + 8) // 0x1cded4b04
-        weakInitNil(selfRef, slot_1e790e788) // 0x1cded4b0c
-        storeNil(selfRef, slot_1e790e7c0) // 0x1cded4b18
-        weakInitNil(selfRef, slot_1e790ea88) // 0x1cded4b2c
-        storeNil(selfRef, slot_1e6368b90) // 0x1cded4b38
-        storeInt16(selfRef, slot_1e6368b98, 2) // 0x1cded4b48
-        storeNil(selfRef, slot_1e790e7b0) // 0x1cded4b54
-        storeNil(selfRef, slot_1e790e7b8) // 0x1cded4b60
-        storeNil(selfRef, slot_1e790e8a0) // 0x1cded4b6c
-        storeNil(selfRef, slot_1e790e7c8) // 0x1cded4b78
-        storeNil(selfRef, slot_1e790eaa0) // 0x1cded4b84
-        storeNil(selfRef, slot_1e790e7a8) // 0x1cded4b90
-        zeroBytes(selfRef, slot_1e790e7a0, 40) // 0x1cded4ba4
-        storeWord(selfRef, slot_1e790ea90, controllerArg) // 0x1cded4bb4
-        let genericFieldA = loadWord(authMetadata(selfIsa & pointerAuthMask), 0x50) // 0x1cded4bc8
-        let genericFieldB = loadWord(authMetadata(selfIsa & pointerAuthMask), 0x58) // 0x1cded4bdc
-        let controllerViewControllerMetadata = call_1cded4738(0, genericFieldA, genericFieldB) // 0x1cded4be8
-        let superInfo = ObjCSuperInfo(receiver: selfRef, superclass: superclassFromGenerics) // 0x1cded4bf0
-        let initSelector = "initWithNibName:bundle:" // 0x1cded4bf8
-        super.init(nibName: nil, bundle: nil) // 0x1cded4c14
-        let witnessFunction = loadWord(genericFieldB, 0x28) // 0x1cded4c1c
-        let selfAfterSuperInit = self // 0x1cded4c28
-        let controllerHolder = controllerArg // 0x1cded4c2c
-        let witnessCallResult = controllerHolder.viewModel // 0x1cded4c40
-        let witnessResult = witnessCallResult // 0x1cded4c50
-        let closureContext = loadWord(witnessResult, 0x50) // 0x1cded4c54
-        storeWord(closureContext, 0x20, codeAddress_1ee6b9720) // 0x1cded4c68
-        // UNREAD 0x1cded4c74
-        unread_1cded4c74(closureContext, selfAfterSuperInit)
-        // UNREAD 0x1cdf5b094
-        unread_1cdf5b094(selfAfterSuperInit)
-        // UNREAD 0x1cded4cac
-        unread_1cded4cac(witnessResult, selfAfterSuperInit)
-        // UNREAD 0x1cded4da0
-        unread_1cded4da0(selfAfterSuperInit)
-        // UNREAD 0x1cded4e28
-        unread_1cded4e28(selfAfterSuperInit)
-        // UNREAD 0x1cded4ebc
-        unread_1cded4ebc(selfAfterSuperInit)
-        // UNREAD 0x1cded4f8c
-        unread_1cded4f8c(selfAfterSuperInit)
-        // UNREAD 0x1cded508c
-        unread_1cded508c(selfAfterSuperInit)
-        // UNREAD 0x1cded5124
-        unread_1cded5124(selfAfterSuperInit)
-        // UNREAD 0x1cded521c
-        unread_1cded521c(selfAfterSuperInit)
-        // UNREAD 0x1cded52cc
-        unread_1cded52cc(selfAfterSuperInit)
-        // UNREAD 0x1cded53dc
-        unread_1cded53dc(selfAfterSuperInit)
-        // UNREAD 0x1cded549c
-        unread_1cded549c(selfAfterSuperInit)
-        // UNREAD 0x1cded55a4
-        unread_1cded55a4(selfAfterSuperInit)
-        // UNREAD 0x1cded56a4
-        unread_1cded56a4(selfAfterSuperInit)
-        // UNREAD 0x1cded57a4
-        unread_1cded57a4(selfAfterSuperInit)
-        // UNREAD 0x1cded5844
-        unread_1cded5844(selfAfterSuperInit)
-    }
-}
-// UNREAD 0x1cded4c74
-
-extension NowPlayingViewController {
-    // UNREAD 0x1cded509c
-}
 func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
     func nowPlayingPresentationState<Controller>(_ viewController: NowPlayingViewController<Controller>) -> NowPlayingPresentationSnapshot { // 0x1ce1ba3cc
         let controllerSelf = viewController // 0x1ce1ba3f0
@@ -1432,9 +1293,6 @@ func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
     } // 0x1ce1ba5e4
 }
 // UNREAD 0x1ce1b9bec
-#endif
-#if MCUI_UNREAD
-// UNREAD 0x1cded54bc
 #endif
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 // 0x1ce1c2780
