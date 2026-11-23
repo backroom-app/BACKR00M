@@ -1554,6 +1554,7 @@ func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
 #if MCUI_UNREAD
 // UNREAD 0x1cded54bc
 #endif
+#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 // 0x1ce1c2780
 func fn_1ce1c2780<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) {
     unread_1ce1bc668(controller.viewModel, true)
@@ -1562,3 +1563,4 @@ func fn_1ce1c2780<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingVie
 func unread_1ce1bc668(_ viewModel: MCUI.NPVM.NowPlayingViewModel, _ fullScreen: Bool) {
     fatalError("UNREAD 0x1ce1bc668")
 }
+#endif
