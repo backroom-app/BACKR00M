@@ -417,62 +417,58 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     let r1ce173374 = unread_1cdeb7478(x0, r1ce173364) // 0x1ce173374
     // 0x1cdece438
     let r1ce173394 = unread_1cdece438(x0) // 0x1ce173394
-    // 0x1cded84cc
-    // 0x1d0148c20
-    _ = SafeAreaRegions.all // 0x1ce1733c8
-    _ = Edge.Set.all // 0x1ce1733d0
-    // 0x1cdeb08f4
-    // 0x1d013fe10
-    let r1ce173428 = unread_1d014b2b0() // 0x1ce173428
-    // 0x1ce173434
-    // 0x1cdeeeab4
-    // 0x1cded7934
-    // 0x1ce1734ac
-    // 0x1cded7ea4
-    // 0x1ce1734c0
-    // 0x1cdec2854
-    // 0x1ce1734f8
-    let r1ce17352c = unread_1cdeefc48() // 0x1ce17352c
-    // 0x1d013fab0
-    // 0x1cdebcad8
-    // 0x1ce173540
-    let r1ce17355c = unread_1ce01039c() // 0x1ce17355c
-    // 0x1d0148c20
-    // 0x1ce173560
-    let r1ce173568 = unread_1d014a770() // 0x1ce173568
-    // 0x1d013fe10
-    let r1ce1735ac = unread_1d014b2b0(r1ce173428) // 0x1ce1735ac
-    // 0x1d0148ba0
-    // 0x1d013fe10
+    let r1ce1733b0 = unread_1cded84cc(x0, 1, x1, x2) // 0x1ce1733b0
+    let r1ce1733c8 = SafeAreaRegions.all // 0x1ce1733c8
+    let r1ce1733d0 = Edge.Set.all // 0x1ce1733d0
+    _ = unread_1cdeb08f4(x0, 0, x1, x2) // 0x1ce1733e8
+    // 0x1ce173408
+    let r1ce173428 = r1ce1733b0.ignoresSafeArea(r1ce1733c8, edges: r1ce1733d0) // 0x1ce173428
+    unread_1cdeb48f4(r1ce1733b0) // 0x1ce173434
+    unread_1cdeeeab4(r1ce1733b0) // 0x1ce173464
+    unread_1cded7934() // 0x1ce1734ac
+    let r1ce1734c0 = unread_1cded7ea4(r1ce1733b0, x2) // 0x1ce1734c0
+    unread_1cdec2854(r1ce1734c0) // 0x1ce1734f8
+    let r1ce17351c = unread_1ce17351c(r1ce1734c0, r1ce173428) // 0x1ce17351c
+    let r1ce17352c = unread_1cdeefc48(r1ce17351c, 1, r1ce17351c) // 0x1ce17352c
+    // 0x1ce173538
+    unread_1cdebcad8(r1ce17351c, r1ce1733b0) // 0x1ce173540
+    let r1ce17355c = unread_1ce01039c(r1ce17351c, 1, 1, x1) // 0x1ce17355c
+    let r1ce173560 = SafeAreaRegions.all // 0x1ce173560
+    let r1ce173568 = Edge.Set.all // 0x1ce173568
+    // 0x1ce17358c
+    let r1ce1735ac = r1ce17355c.ignoresSafeArea(r1ce173560, edges: r1ce173568) // 0x1ce1735ac
+    // 0x1ce1735d4
+    // 0x1ce1735ec
+    // 0x1ce173620
     let r1ce173640 = unread_1d014b960(r1ce1735ac) // 0x1ce173640
-    // 0x1cdeb0588
-    // 0x1d013fd80
-    // 0x1ce177ee8
-    // 0x1d0143930
-    // 0x1ce17372c
-    // 0x1d013ff80
-    // 0x1d013ff40
-    // 0x1ce134cc8
-    // 0x1d013fe10
-    let r1ce173790 = unread_1d014b960() // 0x1ce173790
-    // 0x1ce17379c
-    // 0x1cdebcc50
-    // 0x1ce1737d4
-    // 0x1d013fe10
-    let r1ce17381c = unread_1cdedd1bc() // 0x1ce17381c
-    // 0x1ce173828
-    // 0x1cdeb7478
-    let r1ce173868 = unread_1cdec8c80() // 0x1ce173868
-    // 0x1d013fab0
-    // 0x1d013fab0
-    // 0x1ce177ee8
-    // 0x1ce1738e0
-    // 0x1cdebcc50
-    // 0x1ce17390c
-    let r1ce173930 = unread_1d013e4d0() // 0x1ce173930
-    // 0x1ce177ee8
-    // 0x1d013fe10
+    // 0x1ce173668
+    let r1ce1736c4 = unread_1cdeb0588(r1ce1735ac) // 0x1ce1736c4
+    // 0x1ce1736d4
+    let r1ce17371c = unread_1ce177ee8(0x1e7910a70, 0x1cdecf7c8, 0x1ce1ec3f0) // 0x1ce17371c
+    let r1ce17372c = unread_1d0143930(r1ce1735ac, r1ce17371c) // 0x1ce17372c
+    // 0x1ce173730
+    // 0x1ce173738
+    let r1ce173750 = unread_1ce134cc8(x1, x2) // 0x1ce173750
+    // 0x1ce173770
+    let r1ce173790 = unread_1d014b960(r1ce173750) // 0x1ce173790
+    unread_1cdeb48f4(r1ce173750) // 0x1ce17379c
+    _ = unread_1cdebcc50(r1ce173750, 0x1e790c820, 0x1e790c818, 0x1ce1f1ff0) // 0x1ce1737d4
+    // 0x1ce173800
+    let r1ce17381c = unread_1cdedd1bc(r1ce173790, r1ce173750) // 0x1ce17381c
+    unread_1cdeb48f4(r1ce173790, r1ce1736c4) // 0x1ce173828
+    let r1ce173838 = unread_1cdeb7478(x0, r1ce173364) // 0x1ce173838
+    let r1ce173868 = unread_1cdec8c80(x0) // 0x1ce173868
+    // 0x1ce173874
+    // 0x1ce173880
+    _ = unread_1ce177ee8(0x1e7906668) // 0x1ce1738c0
+    let r1ce1738e0 = unread_1cdeb0b54(0x1e635ea10) // 0x1ce1738e0
+    let r1ce17390c = unread_1cdebcc50(0x1e635ea10, 0x1e7906290, 0x1e635ea10, 0x1ce1f3700) // 0x1ce17390c
+    let r1ce173930 = unread_1d013e4d0(r1ce173868, r1ce1738e0, r1ce17390c) // 0x1ce173930
+    _ = unread_1ce177ee8(0x1e7911c10, 0x1cded0214, 0x1ce1ec5c0) // 0x1ce173964
+    // 0x1ce173998
     let r1ce1739b8 = unread_1d014b6a0() // 0x1ce1739b8
+    // 0x1ce1739e4
+    // 0x1ce173a00
     let r1ce173a1c = unread_1d0177b30(3) // 0x1ce173a1c
     let r1ce173a4c = Alignment.center // 0x1ce173a4c
     // 0x1ce177ee8
@@ -511,16 +507,16 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     let r1ce173fcc = unread_1cdecc424() // 0x1ce173fcc
     _ = unread_1cdee1948(x1, x2) // 0x1ce173fdc
     // 0x1cded7934
-    // 0x1ce173fec
+    let r1ce173fec = unread_1cded7934() // 0x1ce173fec
     // 0x1cded7ea4
-    // 0x1ce174000
+    let r1ce174000 = unread_1cded7ea4() // 0x1ce174000
     // 0x1cdec2854
-    // 0x1ce17402c
-    let r1ce174064 = unread_1cdeefc48() // 0x1ce174064
+    let r1ce17402c = unread_1cdec2854(r1ce174000) // 0x1ce17402c
+    let r1ce174064 = unread_1cdeefc48(1, receiver: 1) // 0x1ce174064
     // 0x1d013fab0
     // 0x1cdebcad8
-    // 0x1ce174078
-    let r1ce17409c = unread_1ce01039c() // 0x1ce17409c
+    let r1ce174078 = unread_1cdebcad8(receiver: 1) // 0x1ce174078
+    let r1ce17409c = unread_1ce01039c(0, 0, x1, receiver: 1) // 0x1ce17409c
     // 0x1cdeb7478
     let r1ce174104 = unread_1cdeccfe0() // 0x1ce174104
     // 0x1d013fe10
