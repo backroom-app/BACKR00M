@@ -42,19 +42,39 @@ extension MCUI.Marquee: View where Content: View {
     // 0x1ce141d4c
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            fn_1ce1420c0Regular(self)   // 0x1ce1420c0
-                .padding(.trailing, fn_1ce1420c0TrailingLength(self))   // 0x1ce1420c0
-                .onAppear { unread_1ce1420c0LogRegular(self) }   // UNREAD 0x1ce1420c0
-            if fn_1ce1420c0ShowsAppear(self) {   // 0x1ce1420c0
-                unread_1ce1420c0Marquee(self)   // UNREAD 0x1ce1420c0
-            }
+            fn_1ce1420c0(self)   // 0x1ce1420c0
         }
     }
 }
 
-// 0x1ce14e780
-func fn_1ce1420c0Regular<C: View>(_ marquee: MCUI.Marquee<C>) -> some View {
-    MCUI.MarqueeingContent(content: marquee.content, configuration: marquee.configuration)
+// 0x1ce1420c0
+@ViewBuilder
+func fn_1ce1420c0<C: View>(_ marquee: MCUI.Marquee<C>) -> some View {
+    // 0x1ce14e768
+    // 0x1ce14e780
+    // 0x1cdeb0ba8
+    // 0x1cdebcc50
+    // 0x1ce14235c
+    // 0x1ce142380
+    // 0x1ce1423b8
+    // 0x1ce142428
+    // 0x1ce142458
+    // 0x1ce1424c8
+    // 0x1ce142538
+    // 0x1ce1425a8
+    unread_1ce1420c0Base(marquee)
+        // 0x1d014ba00
+        .padding(.trailing, fn_1ce1420c0TrailingLength(marquee))
+        // 0x1d013fa40
+        // 0x1d014ba40
+        .onAppear { unread_1ce1420c0LogRegular(marquee) }
+    // 0x1cdec023c
+    // 0x1cdec7280
+    // 0x1d014a7c0
+    // 0x1ce1ddda4
+    if fn_1ce1420c0ShowsAppear(marquee) {
+        unread_1ce1420c0Marquee(marquee)
+    }
 }
 // 0x1ce1420c0
 func fn_1ce1420c0TrailingLength<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat {
@@ -75,6 +95,7 @@ func unread_1ce1420c0LogRegular<C: View>(_ marquee: MCUI.Marquee<C>) { fatalErro
 // 0x1ce1420c0
 func fn_1ce1420c0ShowsAppear<C: View>(_ marquee: MCUI.Marquee<C>) -> Bool { marquee.isActive }
 func unread_1ce1420c0Marquee<C: View>(_ marquee: MCUI.Marquee<C>) -> some View { fatalError("UNREAD 0x1ce1420c0") }
+func unread_1ce1420c0Base<C: View>(_ marquee: MCUI.Marquee<C>) -> some View { fatalError("UNREAD 0x1ce1420c0") }
 func unread_1ce143ec8Content<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View { fatalError("UNREAD 0x1ce143ec8") }
 // 0x1ce143ec8
 func fn_1ce143ec8Leading<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGFloat {
