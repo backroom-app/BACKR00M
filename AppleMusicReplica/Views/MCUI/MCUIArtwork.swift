@@ -582,9 +582,6 @@ func unread_1ce1ecd8() -> CGFloat {
     fatalError("UNREAD 0x1ce1ecd8")
 }
 // UNREAD 0x1ce09cfa4
-func unread_1ce09cfa4_enhancedFullBleedEnabled() -> Bool {
-    fatalError("UNREAD 0x1ce09cfa4")
-}
 // 0x1ce09cfa4
 func fn_1ce09cfa4(_ mode: UInt8, _ width: CGFloat, _ height: CGFloat) -> CGRect {
     if width <= 0 { return .zero }
@@ -597,7 +594,7 @@ func fn_1ce09cfa4(_ mode: UInt8, _ width: CGFloat, _ height: CGFloat) -> CGRect 
         value = (height - width) + (ratio / 1.44) * (clamped * 180)
     } else {
         var scale: CGFloat = 1
-        if unread_1ce09cfa4_enhancedFullBleedEnabled() {
+        if MCUI.Features.fn_1cded5938.isEnabled {
             var progress: CGFloat = 0
             if height > 450 {
                 progress = 1
@@ -824,7 +821,7 @@ func fn_1ce1940ac(_ layout: fn_1ce1940ac_Layout, _ payload: CGFloat, _ tag: UInt
 // 0x1ce2437a4
 // 0x1ce09cab8
 func fn_1ce09cab8<Input>(_ input: Input) -> some View {
-    _CALayerView(type: fn_1ce09ce48()) { layer in
+    _CALayerView(type: EffectLayer.self) { layer in
         fn_1ce09d75c(layer, (unread_1ce09cab8_field0(input), unread_1ce09cab8_field8(input), unread_1ce09cab8_field16(input), unread_1ce09cab8_field24(input), unread_1ce09cab8_field25(input)))
     }
 }
@@ -838,24 +835,34 @@ func unread_1ce09cab8_field16<Input>(_ input: Input) -> Any { fatalError("UNREAD
 func unread_1ce09cab8_field24<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce09cab8") }
 // UNREAD 0x1ce09cab8
 func unread_1ce09cab8_field25<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce09cab8") }
-// 0x1ce09ce48
-func fn_1ce09ce48() -> CALayer.Type {
-    NSClassFromString("_TtCV11MediaCoreUI33NowPlayingArtworkBackgroundEffect11EffectLayer") as! CALayer.Type
+// 0x1ce2436c8
+final class EffectLayer: CALayer {
+    var isBlurEnabled = false
+    var isColorAdjustmentEnabled = false
+    var artworkAspectRatio: UInt8 = 0
+    var blurLayer: BlurLayer?
+    var colorAdjustmentsLayer: ColorAdjustmentsLayer?
+}
+// 0x1ce2436fc
+final class BlurLayer: CALayer {}
+// 0x1ce243730
+final class ColorAdjustmentsLayer: CALayer {
+    var artworkAspectRatio: UInt8 = 0
 }
 // 0x1ce09d75c
-func fn_1ce09d75c(_ layer: CALayer, _ fields: (Any, UInt8, Any, UInt8, UInt8)) {
+func fn_1ce09d75c(_ layer: EffectLayer, _ fields: (Any, UInt8, Any, UInt8, UInt8)) {
     fn_1ce09b73c(layer, (fields.0, fields.1), (fields.2, fields.3), fields.4)
 }
 // 0x1ce09b73c
-func fn_1ce09b73c(_ layer: CALayer, _ first: (Any, UInt8), _ second: (Any, UInt8), _ flag: UInt8) {
+func fn_1ce09b73c(_ layer: EffectLayer, _ first: (Any, UInt8), _ second: (Any, UInt8), _ flag: UInt8) {
     let firstFlag = fn_1cdedae08(first.0, first.1)
-    unread_1ce09b73c_setFirstFlag(layer, firstFlag)
+    layer.isBlurEnabled = firstFlag
     fn_1ce09b7f0(layer)
     let secondFlag = fn_1cdedae08(second.0, second.1)
-    unread_1ce09b73c_setSecondFlag(layer, secondFlag)
+    layer.isColorAdjustmentEnabled = secondFlag
     fn_1ce09b7f0(layer)
-    let oldFlag = unread_1ce09b73c_flag(layer)
-    unread_1ce09b73c_setFlag(layer, flag)
+    let oldFlag = layer.artworkAspectRatio
+    layer.artworkAspectRatio = flag
     if oldFlag != flag {
         fn_1ce09b7f0(layer)
         layer.setNeedsLayout()
@@ -875,23 +882,23 @@ func unread_1cdedae08_word(_ word: Any) -> Bool { fatalError("UNREAD 0x1cdedae08
 // UNREAD 0x1cdedae08
 func unread_1cdedae08_keyPath(_ word: Any) -> KeyPath<EnvironmentValues, Bool> { fatalError("UNREAD 0x1cdedae08") }
 // 0x1ce09b7f0
-func fn_1ce09b7f0(_ layer: CALayer) {
-    fn_1ce09b5ec(layer, unread_1ce205930_keyPath(), unread_1ce09b73c_firstFlag(layer), fn_1ce09ce6c)
-    fn_1ce09b5ec(layer, unread_1ce205950_keyPath(), unread_1ce09b73c_secondFlag(layer), fn_1ce09ce90)
-    if let target = unread_1ce09b7f0_target(layer) {
-        let newFlag = unread_1ce09b73c_flag(layer)
-        let oldFlag = unread_1ce09b7f0_targetFlag(target)
-        unread_1ce09b7f0_setTargetFlag(target, newFlag)
+func fn_1ce09b7f0(_ layer: EffectLayer) {
+    fn_1ce09b5ec(layer, \.blurLayer, layer.isBlurEnabled, fn_1ce09ce6c)
+    fn_1ce09b5ec(layer, \.colorAdjustmentsLayer, layer.isColorAdjustmentEnabled, fn_1ce09ce90)
+    if let target = layer.colorAdjustmentsLayer {
+        let newFlag = layer.artworkAspectRatio
+        let oldFlag = target.artworkAspectRatio
+        target.artworkAspectRatio = newFlag
         if oldFlag != newFlag {
-            unread_1ce09b7f0_setNeedsLayout(target)
+            target.setNeedsLayout()
         }
     }
 }
 // 0x1ce09b5ec
-func fn_1ce09b5ec(_ layer: CALayer, _ keyPath: ReferenceWritableKeyPath<CALayer, CALayer?>, _ flag: Bool, _ makeLayer: (Int) -> AnyClass) {
+func fn_1ce09b5ec<Sub: CALayer>(_ layer: EffectLayer, _ keyPath: ReferenceWritableKeyPath<EffectLayer, Sub?>, _ flag: Bool, _ makeLayer: (Int) -> AnyClass) {
     if flag {
         if layer[keyPath: keyPath] == nil {
-            let created = (makeLayer(0) as! CALayer.Type).init()
+            let created = (makeLayer(0) as! Sub.Type).init()
             layer[keyPath: keyPath] = created
             layer.addSublayer(created)
             layer.setNeedsLayout()
@@ -901,10 +908,6 @@ func fn_1ce09b5ec(_ layer: CALayer, _ keyPath: ReferenceWritableKeyPath<CALayer,
         layer[keyPath: keyPath] = nil
     }
 }
-// UNREAD 0x1ce205930
-func unread_1ce205930_keyPath() -> ReferenceWritableKeyPath<CALayer, CALayer?> { fatalError("UNREAD 0x1ce205930") }
-// UNREAD 0x1ce205950
-func unread_1ce205950_keyPath() -> ReferenceWritableKeyPath<CALayer, CALayer?> { fatalError("UNREAD 0x1ce205950") }
 // 0x1ce09ce6c
 func fn_1ce09ce6c(_ _: Int) -> AnyClass { unread_1ce09ce6c_class() }
 // UNREAD 0x1ce09ce6c
@@ -913,26 +916,6 @@ func unread_1ce09ce6c_class() -> AnyClass { fatalError("UNREAD 0x1ce09ce6c") }
 func fn_1ce09ce90(_ _: Int) -> AnyClass { unread_1ce09ce90_class() }
 // UNREAD 0x1ce09ce90
 func unread_1ce09ce90_class() -> AnyClass { fatalError("UNREAD 0x1ce09ce90") }
-// UNREAD 0x1ce09b73c
-func unread_1ce09b73c_firstFlag(_ layer: CALayer) -> Bool { fatalError("UNREAD 0x1ce09b73c") }
-// UNREAD 0x1ce09b73c
-func unread_1ce09b73c_secondFlag(_ layer: CALayer) -> Bool { fatalError("UNREAD 0x1ce09b73c") }
-// UNREAD 0x1ce09b7f0
-func unread_1ce09b7f0_target(_ layer: CALayer) -> AnyObject? { fatalError("UNREAD 0x1ce09b7f0") }
-// UNREAD 0x1ce09b7f0
-func unread_1ce09b7f0_targetFlag(_ target: AnyObject) -> UInt8 { fatalError("UNREAD 0x1ce09b7f0") }
-// UNREAD 0x1ce09b7f0
-func unread_1ce09b7f0_setTargetFlag(_ target: AnyObject, _ value: UInt8) { fatalError("UNREAD 0x1ce09b7f0") }
-// UNREAD 0x1ce09b7f0
-func unread_1ce09b7f0_setNeedsLayout(_ target: AnyObject) { fatalError("UNREAD 0x1ce09b7f0") }
-// UNREAD 0x1ce09b73c
-func unread_1ce09b73c_setFirstFlag(_ layer: CALayer, _ value: Bool) { fatalError("UNREAD 0x1ce09b73c") }
-// UNREAD 0x1ce09b73c
-func unread_1ce09b73c_setSecondFlag(_ layer: CALayer, _ value: Bool) { fatalError("UNREAD 0x1ce09b73c") }
-// UNREAD 0x1ce09b73c
-func unread_1ce09b73c_flag(_ layer: CALayer) -> UInt8 { fatalError("UNREAD 0x1ce09b73c") }
-// UNREAD 0x1ce09b73c
-func unread_1ce09b73c_setFlag(_ layer: CALayer, _ value: UInt8) { fatalError("UNREAD 0x1ce09b73c") }
 final class NowPlayingArtworkMirrorReplicatorLayer: CALayer {
     var image: UIImage?
     var imageLayer: CALayer?
@@ -1516,19 +1499,14 @@ func unread_1cdee9838_slot(_ object: Any, _ first: Any) { fatalError("UNREAD 0x1
 #endif
 
 // 0x1cdeea448
-func fn_1cdeea448(_ keyPaths: [AnyKeyPath]) {  // 0x1cdeea448
+func fn_1cdeea448(_ keyPaths: [KeyPath<MCUI.Features.Type, MCUI.Features>]) {
     for keyPath in keyPaths {
-        let value: MCUI.Features = unread_1cdeea448(keyPath)
+        let value = MCUI.Features.self[keyPath: keyPath]
         // 0x1cdeea610
-        _ = unread_1d0145790(value)
+        _ = value.isEnabled
         // 0x1cdebcad8
     }
 }
-
-// UNREAD 0x1cdeea448
-func unread_1cdeea448<Value>(_ keyPath: AnyKeyPath) -> Value { fatalError("UNREAD 0x1cdeea448") }
-// UNREAD 0x1d0145790
-func unread_1d0145790<Key>(_ key: Key) -> Bool { fatalError("UNREAD 0x1d0145790") }
 
 extension MCUI {
     // 0x1ce23dda4
@@ -1545,7 +1523,13 @@ extension MCUI {
         static var fn_1cded5938: Features {
             Features(domain: "MediaCoreUI", feature: "EnhancedFullBleed")
         }
+
+        // 0x1d0145790
+        var isEnabled: Bool { unread_1d0145790(self) }
     }
 }
+
+// UNREAD 0x1d0145790
+func unread_1d0145790<Key>(_ key: Key) -> Bool { fatalError("UNREAD 0x1d0145790") }
 
 func unread_1ce0aadc4_setAnimationReasons(_ reasons: UInt32?) { fatalError("UNREAD 0x1ce0aadc4") }
