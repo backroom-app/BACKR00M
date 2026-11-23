@@ -160,6 +160,7 @@ func unread_1ce079b20_storeCancellable(_ owner: Any, _ cancellable: AnyCancellab
 
 // 0x1ce05ecd0
 func fn_1ce05ecd0<A, B, C, D, E, F>(_ a: Bool, _ b: Any, _ c: A.Type, _ d: B.Type, _ e: C.Type, _ f: D.Type, _ g: E.Type, _ h: F.Type) -> Any {
+    // 0x1cdeb0ba8, 0x1ce07a094, 0x1d0148ba0, 0x1d013fdf0, 0x1e8d38a30
     let schedule = AnimationTimelineSchedule(minimumInterval: nil, paused: a)
     // UNREAD 0x1ce080d90
     let timeline = TimelineView(schedule) { _ in unread_1ce080d90() }
@@ -169,6 +170,7 @@ func fn_1ce05ecd0<A, B, C, D, E, F>(_ a: Bool, _ b: Any, _ c: A.Type, _ d: B.Typ
     let scale: CGFloat = unread_1ce05f958_scale(b)
     // UNREAD 0x1ce05fc34
     let animation: Animation? = unread_1ce05fc34_animation()
+    // 0x1ce07a848, 0x1ce07b0a8, 0x1cdebcc50
     let offset = timeline.offset(x: 0, y: flag ? 5 : 0)
     let animatedOffset = offset.animation(animation, value: flag)
     let scaled = animatedOffset.scaleEffect(scale, anchor: .center)
