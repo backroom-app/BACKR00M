@@ -9,23 +9,29 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="bar">
-      <a class="brand" href="index.html">Backroom</a>
-      <nav class="nav-links" aria-label="Main">
-        <a href="index.html">Home</a>
-        <a href="features.html">Features</a>
-        <a href="support.html">Support</a>
-        <a href="privacy.html">Privacy</a>
-      </nav>
-      <details class="nav-menu">
-        <summary aria-label="Menu"><span class="menu-icon" aria-hidden="true"></span></summary>
-        <nav class="nav-panel" aria-label="Menu">
-          <a href="index.html">Home</a>
+    <div class="site-header-wrap">
+      <div class="site-header-bar">
+        <div class="site-header-row">
+          <a class="wordmark" href="index.html">Backroom</a>
+          <nav class="nav-center" aria-label="Main">
+            <ul class="nav-list">
+              <li><a href="features.html">Features</a></li>
+              <li><a href="support.html">Support</a></li>
+              <li><a href="privacy.html">Privacy</a></li>
+            </ul>
+          </nav>
+          <div class="nav-right">
+            <span class="toolbar-btn btn-soon" aria-disabled="true">Coming soon</span>
+            <a class="toolbar-btn btn-primary" href="support.html">Support</a>
+          </div>
+          <button type="button" class="menu-toggle" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><span class="menu-lines" aria-hidden="true"></span></button>
+        </div>
+        <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" hidden>
           <a href="features.html">Features</a>
           <a href="support.html">Support</a>
           <a href="privacy.html">Privacy</a>
         </nav>
-      </details>
+      </div>
     </div>
   </header>
 
@@ -44,18 +50,23 @@
   </main>
 
   <footer class="site-footer">
-    <div class="wrap foot">
-      <div class="foot-left">
-        <span class="brand">Backroom</span>
-        <span>&copy; Backroom</span>
+    <div class="foot-wrap">
+      <div class="foot-grid">
+        <div class="foot-a">
+          <span class="wordmark">Backroom</span>
+          <p class="copy">&copy; 2026 Backroom. All rights reserved.</p>
+        </div>
+        <div class="foot-b">
+          <h6>Legal</h6>
+          <ul>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="copyright.html">Copyright</a></li>
+            <li><a href="guidelines.html">Community Guidelines</a></li>
+            <li><a href="mailto:support@joinbackroom.app">Contact</a></li>
+          </ul>
+        </div>
       </div>
-      <nav class="foot-links">
-        <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms</a>
-        <a href="copyright.html">Copyright</a>
-        <a href="guidelines.html">Guidelines</a>
-        <a href="mailto:support@joinbackroom.app">support@joinbackroom.app</a>
-      </nav>
     </div>
   </footer>
 
