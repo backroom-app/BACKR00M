@@ -75,6 +75,18 @@ extension MCUI {
     static func unread_1cdff3998(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff321c
     static func unread_1cdff321c_tail(_ leading: Any?, _ center: Any) -> Any { fatalError("UNREAD 0x1cdff321c") }
+    // 0x1cdff321c
+    static func fn_1cdff321c_p1<A, B>(_ a: A.Type, _ b: B.Type) {
+        // 0x1cdedd630, 0x1cdec63ac, 0x1d0148ba0, 0x1cdec6038, 0x1d013e280
+        // 0x1cdee0590, 0x1cdeb0ba8, 0x1d014a620, 0x1cdedff2c, 0x1d013fe00
+    }
+    // 0x1cdff321c
+    static func fn_1cdff321c_p2<Center: View>(_ center: Center, _ specs: NowPlayingMiniPlayerSpecs) -> some View {
+        // 0x1cdff3a04, 0x1cdff3a54
+        let leadingPadded = center.padding(.leading, specs.centerViewLeadingPadding)
+        // 0x1cdff3a90, 0x1cdff3af0
+        return leadingPadded.padding(.trailing, specs.centerViewTrailingPadding)
+    }
     // 0x1cdebed10, 0x1cdebed2c
     // 0x1cdebed4c, 0x1cdebed6c
     //     .frame(width: wp[CGSize keypath 0x1ce1f9c98].width (+0x50), height: .height (+0x58), alignment: .center)   // 0x1cdebee68..0x1cdebee9c
