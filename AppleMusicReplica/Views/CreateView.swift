@@ -28,7 +28,10 @@ private struct CreateSignInView: View {
     @State private var sheetSide: CGFloat = 260 // replaced by the measured content height
     @State private var busy = false
     @State private var error: String?
+    @State private var usePassword = false
+    @State private var password = CreateService.shared.savedPassword.isEmpty ? Self.pseudoPassword : CreateService.shared.savedPassword
     @FocusState private var emailFocused: Bool
+    @FocusState private var passwordFocused: Bool
 
     // shortcut: Debug sign-in is pseudo — no email is sent, any 6 digits pass,
     // and the pre-filled test account is signed into (created on first use).
@@ -106,28 +109,47 @@ private struct CreateSignInView: View {
     /// The gray email pill turns into the email field in place.
     @ViewBuilder private var emailButton: some View {
         if typingEmail {
-            HStack {
-                TextField("Email", text: $email)
-                    .textContentType(.emailAddress)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.continue)
-                    .focused($emailFocused)
-                    .onSubmit(send)
-                Button(action: send) {
-                    Image(systemName: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16) // + 10 padding = 36pt circle
+            VStack(spacing: 10) {
+                pill {
+                    TextField("Email", text: $email)
+                        .textContentType(.emailAddress)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(usePassword ? .next : .continue)
+                        .focused($emailFocused)
+                        .onSubmit(emailSubmit)
+                    if !usePassword {
+                        Button(action: send) {
+                            Image(systemName: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16) // + 10 padding = 36pt circle
+                        }
+                        .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
+                        .disabled(busy || !email.contains("@"))
+                        .accessibilityLabel("Continue")
+                    }
                 }
-                .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
-                .disabled(busy || !email.contains("@"))
-                .accessibilityLabel("Continue")
+                if usePassword {
+                    pill {
+                        SecureField("Password", text: $password)
+                            .textContentType(signingIn ? .password : .newPassword)
+                            .submitLabel(.go)
+                            .focused($passwordFocused)
+                            .onSubmit(submitPassword)
+                        Button(action: submitPassword) {
+                            Image(systemName: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16)
+                        }
+                        .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
+                        .disabled(busy || password.isEmpty || !email.contains("@"))
+                        .accessibilityLabel(signingIn ? "Sign In" : "Sign Up")
+                    }
+                }
+                Button { usePassword.toggle() } label: {
+                    Text(usePassword ? "Use Email Code Instead" : "Use Password Instead")
+                        .font(.footnote)
+                        .foregroundStyle(ModSettings.accent)
+                }
+                .buttonStyle(.plain)
             }
-            .padding(.leading, 20)
-            .padding(.trailing, 7)
-            .frame(height: 50)
-            .background(Color(.systemGray4))
-            .clipShape(.capsule)
-            .glassEffect(.regular, in: .capsule)
         } else {
             Button {
                 typingEmail = true
@@ -141,6 +163,29 @@ private struct CreateSignInView: View {
     }
 
     private var address: String { email.trimmingCharacters(in: .whitespaces) }
+
+    private func pill<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        HStack { content() }
+            .padding(.leading, 20)
+            .padding(.trailing, 7)
+            .frame(height: 50)
+            .background(Color(.systemGray4))
+            .clipShape(.capsule)
+            .glassEffect(.regular, in: .capsule)
+    }
+
+    private func emailSubmit() {
+        if usePassword { passwordFocused = true } else { send() }
+    }
+
+    private func submitPassword() {
+        guard address.contains("@"), !password.isEmpty else { return }
+        passwordFocused = false
+        run {
+            if signingIn { try await service.signIn(email: address, password: password) }
+            else { try await service.signUp(email: address, password: password) }
+        }
+    }
 
     private func send() {
         guard address.contains("@") else { return }
