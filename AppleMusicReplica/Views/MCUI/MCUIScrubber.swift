@@ -163,12 +163,34 @@ func fn_1ce05ecd0<A, B, C, D, E, F>(_ a: Bool, _ b: Any, _ c: A.Type, _ d: B.Typ
     let schedule = AnimationTimelineSchedule(minimumInterval: nil, paused: a)
     // UNREAD 0x1ce080d90
     let timeline = TimelineView(schedule) { _ in unread_1ce080d90() }
-    // UNREAD 0x1ce060dfc, 0x1ce07b0a8
-    fatalError("UNREAD 0x1ce05ecd0")
+    // UNREAD 0x1ce05f750
+    let flag: Bool = unread_1ce05f750_flag(b)
+    // UNREAD 0x1ce05f958
+    let scale: CGFloat = unread_1ce05f958_scale(b)
+    // UNREAD 0x1ce05fc34
+    let animation: Animation? = unread_1ce05fc34_animation()
+    let offset = timeline.offset(x: 0, y: flag ? 5 : 0)
+    let animatedOffset = offset.animation(animation, value: flag)
+    let scaled = animatedOffset.scaleEffect(scale, anchor: .center)
+    let animatedScale = scaled.animation(animation, value: scale)
+    // UNREAD 0x1ce05fbac, 0x1cdec023c
+    return unread_1cdec023c(animatedOffset, animatedScale)
 }
 
 // UNREAD 0x1ce080d90
 func unread_1ce080d90() -> some View { fatalError("UNREAD 0x1ce080d90") }
+
+// UNREAD 0x1ce05f750
+func unread_1ce05f750_flag(_ model: Any) -> Bool { fatalError("UNREAD 0x1ce05f750") }
+
+// UNREAD 0x1ce05f958
+func unread_1ce05f958_scale(_ model: Any) -> CGFloat { fatalError("UNREAD 0x1ce05f958") }
+
+// UNREAD 0x1ce05fc34
+func unread_1ce05fc34_animation() -> Animation? { fatalError("UNREAD 0x1ce05fc34") }
+
+// UNREAD 0x1cdec023c
+func unread_1cdec023c(_ first: Any, _ second: Any) -> Any { fatalError("UNREAD 0x1cdec023c") }
 
 // 0x1ce240e1c
 extension MCUI {

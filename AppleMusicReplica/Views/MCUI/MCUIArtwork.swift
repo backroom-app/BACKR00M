@@ -337,7 +337,7 @@ extension MCUI.Artwork: View {
     }
 
     // 0x1cdeef1c8
-    func unread_0x1cdeef1c8() -> Any {
+    func unread_0x1cdeef1c8() -> [String] {
         fatalError("UNREAD 0x1cdeef1c8")
     }
 
