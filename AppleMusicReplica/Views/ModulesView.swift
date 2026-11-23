@@ -2,16 +2,9 @@ import SwiftUI
 
 /// The Modules screen as a sheet (from Search). Same screen as Settings > Modules.
 struct ModulesView: View {
-    @Environment(\.dismiss) private var dismiss
-
     var body: some View {
         NavigationStack {
             ModulesScreen()
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { dismiss() }
-                    }
-                }
         }
         .preferredColorScheme(.dark)
     }
