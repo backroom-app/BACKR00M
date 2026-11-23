@@ -183,7 +183,7 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b711c
         let viewModel = nowPlayingController.viewModel
         // 0x1ce1b7140
-        unread_1ce157a74(viewModel, false)
+        viewModel.miniPlayerNotice.fn_1ce157a74(false)
         // 0x1ce1b7148
         tabBarSnapshot?.removeFromSuperview()
         // 0x1ce1b7158
@@ -236,11 +236,6 @@ extension MCUI.NowPlayingViewController {
         fatalError("UNREAD 0x1ce1b6fbc")
     }
 
-    // UNREAD 0x1ce157a74
-    func unread_1ce157a74(_ viewModel: MCUI.NPVM.NowPlayingViewModel, _ flag: Bool) {
-        fatalError("UNREAD 0x1ce157a74")
-    }
-
     // 0x1cdf35360
     func fn_1cdf35360(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
         if unread_1cdf35360_storedStyle(presentation) == value {
@@ -275,109 +270,8 @@ extension MCUI.NowPlayingViewController {
     // 0x1cdf35470
     func fn_1cdf35470(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
         fn_1cdf35020(presentation, value)
-        unread_1cdf35470_storeStyle(presentation, value)
+        presentation.fn_1cdf35470_store(value)
         presentation.playerStyleSubject.send(presentation.playerStyle)
-    }
-
-    // UNREAD 0x1cdf35470
-    func unread_1cdf35470_storeStyle(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
-        fatalError("UNREAD 0x1cdf35470")
-    }
-
-    // 0x1ce157a74
-    func fn_1ce157a74(_ flag: Bool) {
-        // 0x1ce157b84
-        let owner = unread_1cdee33cc()
-        // 0x1ce157cc8
-        let stored = unread_1ce158614(owner)
-        // 0x1ce157cd4
-        let state = unread_1ce157cd4(stored, true, owner)
-        if state == 1 {
-            // UNREAD 0x1ce157cf8
-            unread_1ce157cf8(stored)
-            // 0x1ce157d34
-            MCUI.nowPlayingLogger.log(level: .default, "Not hiding mini player notice as no notice is shown.")
-            return
-        }
-        // 0x1ce157de4
-        // 0x1ce1586c4
-        // 0x1ce156188
-        unread_1ce156188(nil)
-        // 0x1ce157e44
-        // 0x1ce158720
-        // 0x1ce0ead00
-        // 0x1ce157ec0
-        MCUI.nowPlayingLogger.log(level: .default, "Hiding mini player notice: \(unread_1ce155b14()). animated: \(flag)")
-        // 0x1ce157ef4
-        // 0x1ce157f50
-        if flag {
-            // 0x1ce157fc4
-            if unread_1ce157fd0() {
-                // UNREAD 0x1ce158028
-                unread_1ce158028()
-            }
-            // 0x1ce158030
-            withAnimation(.default) {
-                // 0x1ce15877c
-                fn_1ce15877c()
-            }
-        } else {
-            // 0x1ce157f6c
-            // UNREAD 0x1ce1580c4
-            unread_1ce1580c4()
-        }
-        // 0x1ce15805c
-    }
-
-    // UNREAD 0x1cdee33cc
-    func unread_1cdee33cc() -> Any {
-        fatalError("UNREAD 0x1cdee33cc")
-    }
-
-    // UNREAD 0x1ce158614
-    func unread_1ce158614(_ owner: Any) -> Any {
-        fatalError("UNREAD 0x1ce158614")
-    }
-
-    // UNREAD 0x1ce157cd4
-    func unread_1ce157cd4(_ value: Any, _ flag: Bool, _ owner: Any) -> UInt8 {
-        fatalError("UNREAD 0x1ce157cd4")
-    }
-
-    // UNREAD 0x1ce157cf8
-    func unread_1ce157cf8(_ value: Any) {
-        fatalError("UNREAD 0x1ce157cf8")
-    }
-
-    // UNREAD 0x1ce156188
-    func unread_1ce156188(_ value: Any?) {
-        fatalError("UNREAD 0x1ce156188")
-    }
-
-    // UNREAD 0x1ce155b14
-    func unread_1ce155b14() -> String {
-        fatalError("UNREAD 0x1ce155b14")
-    }
-
-    // UNREAD 0x1ce157fd0
-    func unread_1ce157fd0() -> Bool {
-        fatalError("UNREAD 0x1ce157fd0")
-    }
-
-    // UNREAD 0x1ce158028
-    func unread_1ce158028() {
-        fatalError("UNREAD 0x1ce158028")
-    }
-
-    // 0x1ce15877c
-    func fn_1ce15877c() {
-        // 0x1ce1580c4
-        unread_1ce1580c4()
-    }
-
-    // UNREAD 0x1ce1580c4
-    func unread_1ce1580c4() {
-        fatalError("UNREAD 0x1ce1580c4")
     }
 
     // UNREAD 0x1ce1b717c
