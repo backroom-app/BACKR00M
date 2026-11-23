@@ -23,12 +23,10 @@ struct ArtworkManagerView: View {
                     ForEach(artworkAlbums) { album in
                         VStack(alignment: .leading, spacing: 0) {
                             Button {
-                                withAnimation {
-                                    if expandedArtworkAlbums.contains(album.key) {
-                                        expandedArtworkAlbums.remove(album.key)
-                                    } else {
-                                        expandedArtworkAlbums.insert(album.key)
-                                    }
+                                if expandedArtworkAlbums.contains(album.key) {
+                                    expandedArtworkAlbums.remove(album.key)
+                                } else {
+                                    expandedArtworkAlbums.insert(album.key)
                                 }
                             } label: {
                                 HStack {
@@ -57,6 +55,7 @@ struct ArtworkManagerView: View {
                                 .padding(.top, 10)
                             }
                         }
+                        .animation(.default, value: expandedArtworkAlbums.contains(album.key))
                     }
                 }
             }
