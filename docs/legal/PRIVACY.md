@@ -6,7 +6,7 @@ Backroom ("we") runs Backroom. Contact: backr00m@proton.me.
 
 ## What we collect
 
-- **Account:** your email address, or your Sign in with Apple identifier.
+- **Account:** your email address.
 - **Your content:** files you upload and their titles, artwork and other details, and share links.
 - **Reports** you make or that are made about you.
 - **Technical data** our hosting providers log, such as IP address and requests.
@@ -21,8 +21,7 @@ We don't sell personal data and don't use it for advertising or tracking.
 
 ## Who else processes it
 
-Our hosting providers (Supabase for accounts and data, Cloudflare for files) and Apple (sign-in and
-distribution). We may disclose data when the law requires it or to protect our rights, or to a successor
+Our hosting providers (Supabase for accounts and data, Cloudflare for files) and Apple (distribution). We may disclose data when the law requires it or to protect our rights, or to a successor
 if the Service is transferred.
 
 Features you use, and modules you add, may connect your device directly to third-party services (for
