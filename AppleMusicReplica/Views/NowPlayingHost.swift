@@ -1,11 +1,11 @@
 import SwiftUI
 
 struct LaunchSwitch {
-    let environmentKey: String
+    let environmentKey: String?
     let defaultsKey: String
 
     func read() -> String? {
-        if let value = ProcessInfo.processInfo.environment[environmentKey] {
+        if let key = environmentKey, let value = ProcessInfo.processInfo.environment[key] {
             UserDefaults.standard.set(value, forKey: defaultsKey)
             return value
         }
@@ -17,11 +17,18 @@ enum NowPlayingHost: String {
     case lnPopup, native, mcui
 
     static let current: NowPlayingHost = {
-        let hostSwitch = LaunchSwitch(environmentKey: "AMR_NP_HOST", defaultsKey: "AMRNowPlayingHost")
+        #if DEBUG
+        let hostEnvKey: String? = "AMR_NP_HOST"
+        let legacyEnvKey: String? = "AMR_NATIVE_NP"
+        #else
+        let hostEnvKey: String? = nil
+        let legacyEnvKey: String? = nil
+        #endif
+        let hostSwitch = LaunchSwitch(environmentKey: hostEnvKey, defaultsKey: "AMRNowPlayingHost")
         if let raw = hostSwitch.read(), let host = NowPlayingHost(rawValue: raw) {
             return host == .mcui ? .lnPopup : host
         }
-        let legacy = LaunchSwitch(environmentKey: "AMR_NATIVE_NP", defaultsKey: "AMRNativeNowPlaying")
+        let legacy = LaunchSwitch(environmentKey: legacyEnvKey, defaultsKey: "AMRNativeNowPlaying")
         return legacy.read() == "1" ? .native : .lnPopup
     }()
 }
