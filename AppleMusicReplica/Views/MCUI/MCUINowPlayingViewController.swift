@@ -908,12 +908,27 @@ extension MCUI {
 
         // 0x1ce1bb528
         func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
-            unread_1ce1bb020(interaction, location)
+            fn_1ce1bb020(interaction, location)
         }
 
-        // UNREAD 0x1ce1bb020
-        func unread_1ce1bb020(_ interaction: UIContextMenuInteraction, _ location: CGPoint) -> UIContextMenuConfiguration? {
-            fatalError("UNREAD 0x1ce1bb020")
+        // 0x1ce1bb020
+        func fn_1ce1bb020(_ interaction: UIContextMenuInteraction, _ location: CGPoint) -> UIContextMenuConfiguration? {
+            var excludedTap = false
+            if let geometries = miniPlayerAccessoryControlsGeometry as? MCUI.TapExcludedGeometries {
+                if (geometries.leadingAccessories ?? .zero).contains(location) {
+                    excludedTap = true
+                } else {
+                    excludedTap = (geometries.trailingAccessories ?? .zero).contains(location)
+                }
+            }
+            MCUI.nowPlayingLogger.log(level: .default, "Mini player requested to show context menu preview for touch at \(String(describing: location), privacy: .public). Will expand = \(!excludedTap) based on excluded tap")
+            if excludedTap {
+                return nil
+            }
+            guard let interactionDelegate = nowPlayingController.miniPlayerContextInteractionDelegate else {
+                return nil
+            }
+            return interactionDelegate.contextMenuInteraction(interaction, configurationForMenuAtLocation: location)
         }
 
         // 0x1ce1b8e0c
