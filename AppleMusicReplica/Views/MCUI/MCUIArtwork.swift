@@ -610,9 +610,83 @@ func fn_1ce09cfa4(_ mode: UInt8, _ width: CGFloat, _ height: CGFloat) -> CGRect 
     let rounded = value.rounded()
     return CGRect(x: 0, y: height - rounded, width: width, height: rounded)
 }
-// UNREAD 0x1cdf82c5c
-func unread_1cdf82c5c(_ flag: Bool, _ rect: CGRect, _ second: (CGFloat, CGFloat, CGFloat, CGFloat), _ first: (CGFloat, CGFloat, CGFloat, CGFloat)) -> (CGRect, CGRect) {
-    fatalError("UNREAD 0x1cdf82c5c")
+// 0x1cdf40564
+func fn_1cdf40564(_ a: CGFloat, _ b: CGFloat) -> Bool {
+    if a < 852 { return false }
+    if b == 0 { return false }
+    if b.magnitude > .greatestFiniteMagnitude {
+        if a / b >= 2 { return b <= 600 }
+        return false
+    }
+    let eps = max(b.magnitude * 0x1p-52, .leastNonzeroMagnitude)
+    if b.magnitude > eps && a / b >= 2 { return b <= 600 }
+    return false
+}
+// 0x1cdf82c5c
+func fn_1cdf82c5c(_ flag: Bool, _ rect: CGRect, _ second: (CGFloat, CGFloat, CGFloat, CGFloat), _ first: (CGFloat, CGFloat, CGFloat, CGFloat)) -> (CGRect, CGRect, CGRect) {
+    let s56 = second.0
+    let s64 = second.1
+    let s72 = second.2
+    let s80 = second.3
+    let f24 = first.0
+    let f32 = first.1
+    let f40 = first.2
+    let f48 = first.3
+    let a = f48 + (f32 + rect.width)
+    let b = f40 + (f24 + rect.height)
+    let flag1 = fn_1cdf40564(a, b)
+    // 0x1ce12003c
+    let g: CGFloat = 38
+    let k = rect.width - 44 - s64 - s80
+    let p0 = s56 + f24
+    let p: CGFloat = p0 <= 38 ? 38 : p0
+    let q0 = f40 + (s72 + (g + 16))
+    let q: CGFloat = q0 <= 38 ? 38 : q0
+    let w = flag1 ? p : q
+    let pm = p - f24
+    let wm = w - f40
+    let h = (rect.height - pm) - wm
+    let half = k * 0.5
+    let m1 = half < h ? half : h
+    let v = k - m1
+    let t0 = k - 280
+    let t: CGFloat = t0 <= 100 ? 100 : t0
+    let x: CGFloat = v < 280 ? k - t : v
+    let y: CGFloat = v < 280 ? t : m1
+    let z = pm + (h - y) * 0.5
+    let top = rect.minY + z
+    let zr = (rect.maxX - s80) - x
+    let rx = rect.minX
+    let ry = rect.minY
+    let d13: CGFloat
+    let d8: CGFloat
+    let e38: CGFloat
+    let e50: CGFloat
+    let e28: CGFloat
+    if flag1 {
+        d13 = y - g
+        e38 = zr
+        e50 = top + d13
+        d8 = (f40 + rect.maxY) - e50
+        e28 = x
+    } else {
+        e38 = s64 + rx
+        e50 = rect.maxY - s72 - g
+        e28 = rect.width - s64 - s80
+        d8 = (f40 + rect.maxY) - e50
+        d13 = y
+    }
+    let r0 = CGRect(x: s64 + rx, y: pm + ry, width: y, height: h)
+    let r1: CGRect
+    let r2: CGRect
+    if flag {
+        r1 = CGRect(x: zr, y: top, width: x, height: d13)
+        r2 = CGRect(x: e38, y: e50, width: e28, height: d8)
+    } else {
+        r1 = CGRect(x: zr, y: top, width: x, height: d13 + d8)
+        r2 = CGRect(x: e38, y: e50 + d8, width: e28, height: d8)
+    }
+    return (r0, r1, r2)
 }
 // 0x1ce1940ac
 func fn_1ce1940ac(_ layout: fn_1ce1940ac_Layout, _ payload: CGFloat, _ tag: UInt8, _ layoutDirection: LayoutDirection) -> fn_1ce1940ac_Result {
@@ -701,7 +775,7 @@ func fn_1ce1940ac(_ layout: fn_1ce1940ac_Layout, _ payload: CGFloat, _ tag: UInt
             right: isLeftToRight ? layout.field48 : layout.field32
         )
         let inner = fn_1cdeac8ec(bounds, insets)
-        let p = unread_1cdf82c5c(
+        let p = fn_1cdf82c5c(
             true,
             inner,
             (layout.field56, layout.field64, layout.field72, layout.field80),
