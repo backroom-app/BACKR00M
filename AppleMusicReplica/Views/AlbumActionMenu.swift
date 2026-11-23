@@ -244,6 +244,7 @@ enum AlbumOfflineCopies {
             restoreIDs.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
         }
         var removedPaths: [String] = []
+        var emptiedFolders: [LibraryScanner.EmptiedFolder] = []
         for path in paths {
             // Never touch anything outside the app's own Documents tree.
             guard path.contains("/Documents/") else { continue }
@@ -251,10 +252,12 @@ enum AlbumOfflineCopies {
             // the owner's OWN imports in the download index, and those entries
             // can't be told apart now. Archive keeps any such file restorable
             // (Settings > Archived Songs), where it can also be deleted for good.
-            guard (try? LibraryScanner.archiveFile(at: URL(fileURLWithPath: path))) != nil else { continue }
+            guard let archived = try? LibraryScanner.archiveFile(at: URL(fileURLWithPath: path)) else { continue }
             removedPaths.append(path)
+            emptiedFolders += [archived.emptiedFolder].compactMap { $0 }
             OfflineDownloadManager.forgetDownload(localPath: path)
         }
+        EmptiedFolderPrompt.shared.offer(emptiedFolders)
         for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
         // The user chose streaming for these: Auto Download must not re-fetch them.
         AutoLibraryDownloader.optOut(ids: restoreIDs)
@@ -262,6 +265,52 @@ enum AlbumOfflineCopies {
         if !retired.isEmpty { DatabaseStore.addToLibrary(retired) }
         guard !removedPaths.isEmpty else { return }
         await MediaLibrary.shared.refresh(forceScan: true)
+    }
+}
+
+@MainActor
+final class EmptiedFolderPrompt: ObservableObject {
+    static let shared = EmptiedFolderPrompt()
+
+    @Published private(set) var pending: [LibraryScanner.EmptiedFolder] = []
+
+    func offer(_ folders: [LibraryScanner.EmptiedFolder]) {
+        pending += folders
+    }
+
+    func offer(_ folder: LibraryScanner.EmptiedFolder?) {
+        offer(folder.map { [$0] } ?? [])
+    }
+
+    func resolveFirst() {
+        if !pending.isEmpty { pending.removeFirst() }
+    }
+}
+
+extension View {
+    func emptiedFolderAlert() -> some View {
+        modifier(EmptiedFolderAlert())
+    }
+}
+
+private struct EmptiedFolderAlert: ViewModifier {
+    @ObservedObject private var prompt = EmptiedFolderPrompt.shared
+
+    func body(content: Content) -> some View {
+        content.alert(
+            prompt.pending.first.map { "Would you like to delete the empty folder “\($0.name)”?" } ?? "",
+            isPresented: Binding(
+                get: { !prompt.pending.isEmpty },
+                set: { if !$0 { prompt.resolveFirst() } }),
+            presenting: prompt.pending.first
+        ) { folder in
+            Button("Delete Folder", role: .destructive) {
+                LibraryScanner.removeEmptiedFolder(folder)
+            }
+            Button("Keep", role: .cancel) {}
+        } message: { folder in
+            Text(folder.message)
+        }
     }
 }
 
@@ -415,8 +464,9 @@ private struct AlbumDeleteAlerts: ViewModifier {
 
     private func delete(_ album: LocalAlbum) {
         if LibraryScanner.albumHasLocalFiles(album.tracks) {
-            let moved = LibraryScanner.archiveAlbum(tracks: album.tracks)
-            if moved.isEmpty { nothingFound = true; return }
+            let archived = LibraryScanner.archiveAlbum(tracks: album.tracks)
+            EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
+            if archived.moved.isEmpty { nothingFound = true; return }
             // Every row of the album goes, not just the archived files': the
             // not-yet-downloaded stream rows stayed and auto-download fetched
             // them straight back.
