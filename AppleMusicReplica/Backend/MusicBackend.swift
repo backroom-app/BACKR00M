@@ -9,9 +9,6 @@ final class MusicBackend: ObservableObject {
 
     let scrobbleService = ScrobbleService()
     let modules = ModuleRegistry.shared
-    /// Native catalog search (Apple/Deezer/Audius). Deliberately independent of
-    /// `modules`: the Search tab keeps working even if every 8SPINE source is
-    /// gone.
     let search = SearchService.shared
     lazy var player = PlaybackCoordinator(scrobbles: scrobbleService)
 
@@ -26,13 +23,6 @@ final class MusicBackend: ObservableObject {
             let playable = try await PlaybackResolver.shared.resolveFullLength(track)
             amrTimingLog("match \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
             defer { amrTimingLog("stream link \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms") }
-            // The resolver may have switched to a different source from the one
-            // that supplied the row — it plays the best *audio*, not the best
-            // metadata — and an Audius row already carries a whole-song URL.
-            if case .catalogTrack(let provider, _, let streamURL) = playable.source,
-               provider == SearchProviderID.audius.rawValue {
-                return streamURL
-            }
             return try await modules.resolvePlaybackURL(for: playable)
         }
         // iOS 26 animated lock-screen artwork: the coordinator asks the

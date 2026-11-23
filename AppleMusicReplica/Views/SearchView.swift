@@ -41,8 +41,6 @@ struct SearchView: View {
     @FocusState private var searchFocused: Bool
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
-    /// Native, key-free catalog providers (Apple/Deezer/Audius) — searched on
-    /// every keystroke regardless of which modules are installed.
     @ObservedObject private var catalog = SearchService.shared
     @State private var songHits: [MediaItem] = []
     @State private var albumHits: [LocalAlbum] = []

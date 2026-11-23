@@ -103,13 +103,6 @@ enum NowPlayingAnimatedArtwork {
 
 /// Cache backing the lock-screen artwork.
 ///
-/// `updateNowPlayingInfo` writes now-playing info several times a second, so
-/// the artwork for the current track is built once and reused. Streaming rows
-/// carry *remote* cover URLs (Apple, Deezer, Audius, YouTube) while only local
-/// library files carry `file://` URLs — and the old code published artwork only
-/// for the latter, which is why the Dynamic Island and lock screen showed no
-/// cover at all for anything being streamed or searched. Here a remote cover is
-/// fetched once, cached on disk, and then published exactly like a local one.
 @MainActor
 final class NowPlayingArtworkStore {
     static let shared = NowPlayingArtworkStore()
