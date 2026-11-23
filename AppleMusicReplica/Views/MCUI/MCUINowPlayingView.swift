@@ -97,26 +97,69 @@ func fn_1cdeb753c(_ owner: Any) -> Any {
     _ = unread_1cdebcc50(unread_1cdebcc50_x0(), unread_1cdebcc50_x1(), unread_1cdebcc50_x2(), unread_1cdebcc50_x3())
     // 0x1cdeb7ea0
     _ = unread_1cdebcc50(unread_1cdebcc50_x0(), unread_1cdebcc50_x1(), unread_1cdebcc50_x2(), unread_1cdebcc50_x3())
-    // 0x1cdedd81c, 0x1cdeb8264, 0x1cdeb82fc, 0x1d0152fa0
+    // 0x1cdedd81c
+    let v1cdedd81c = unread_1cdedd81c(unread_1cdedd81c_x0(), unread_1cdeb7a14(owner), unread_1cdeb7a14(owner))
+    // 0x1cdeb8264, 0x1cdeb82fc, 0x1d0152fa0
+    // 0x1cdeb0ba8
+    let v1cdeb0ba8 = unread_1cdeb0ba8(unread_1cdeb0ba8_x0(), unread_1cdeb0ba8_x1())
+    // 0x1cdebcc50
+    let slot0x200 = unread_1cdebcc50(unread_1cdebcc50_x0(), unread_1cdebcc50_x1(), unread_1cdebcc50_x2(), unread_1cdebcc50_x3())
     // 0x1cdef0c20
-    // 0x1d0152fb0, 0x1cdeb8444, 0x1d014c710, 0x1d014c2f0
-    unread_1cdecd224(owner, owner)
-    // 0x1d014ba30, 0x1cdeb84ec, 0x1cdeb8508, 0x1d014a440, 0x1d014b5b0, 0x1cdeb8548, 0x1cdeb8564
-    let v1cded78c8 = unread_1cded78c8(owner, owner, owner, owner)
-    unread_1cdee1c54(v1cded78c8, owner, owner, owner, owner)
-    // 0x1d0140210, 0x1cdeb85cc, 0x1d013fd80, 0x1d0178300, 0x1d014af80, 0x1d013ff60, 0x1cdeb862c
+    let v1cdef0c20 = unread_1cdef0c20(unread_1cdef0c20_x0())
+    // 0x1d0152fb0, 0x1cdeb8444
+    // 0x1d014c710
+    let v1d014c710 = unread_1d014c710(unread_1d014c710_x0())
+    // 0x1d014c2f0
+    unread_1d014c2f0(v1d014c710, unread_1d014c2f0_x2(), unread_1d014c2f0_x3(), unread_1d014c2f0_x4(), unread_1d014c2f0_x5())
+    // 0x1cdecd224
+    unread_1cdecd224(unread_1cdeb7a14(owner), unread_1cdeb7a14(owner))
+    // 0x1d014ba30
+    _ = unread_1d014ba30(unread_1d014ba30_x0(), unread_1d014ba30_x1(), v1cdebcc38, unread_1d014ba30_x3())
+    // 0x1cdeb84ec, 0x1cdeb8508
+    // 0x1d014a440
+    _ = unread_1d014a440(unread_1d014a440_x0())
+    // 0x1d014b5b0
+    _ = unread_1d014b5b0(unread_1d014b5b0_x0(), unread_1d014b5b0_x1(), unread_1d014b5b0_x2())
+    // 0x1cdeb8548, 0x1cdeb8564
+    // 0x1cdeb8580
+    let v1cded78c8 = unread_1cded78c8(unread_1cded78c8_x0(), unread_1cded78c8_x1(), unread_1cdeb7a14(owner), unread_1cdeb7a14(owner))
+    // 0x1cdeb85a8
+    unread_1cdee1c54(v1cded78c8, unread_1cdee1c54_x1(), unread_1cdeb7a14(owner), unread_1cdee1c54_x3(), unread_1cdeb7a14(owner))
+    // 0x1d0140210, 0x1cdeb85b0, 0x1cdeb85cc
+    // 0x1cdeb85d8
+    let v1cdeb85d8 = unread_1d013fd80(unread_1d013fd80_x0())
+    // 0x1cdeb85e4
+    let slot0x1c0 = unread_1d0178300(unread_1d0178300_x0())
+    // 0x1cdeb860c
+    unread_1d014af80(v1cdeb85d8, slot0x1c0, unread_1d014af80_x2(), unread_1d014af80_x3())
+    // 0x1cdeb8610, 0x1cdeb862c
+    // 0x1cdeb8640
     _ = fn_1cdeb7478(owner)
-    // 0x1cdeb8664, 0x1d013fa40, 0x1cdeb86b0, 0x1d014ba60, 0x1d013ff50, 0x1cdeb8718
-    let v1cdee2480 = unread_1cdee2480(owner, owner)
-    // 0x1d013fd80, 0x1ce177ee8, 0x1d0143930, 0x1d013ff60, 0x1d013faa0
-    // 0x1cdf257ac
-    // 0x1d013ff50, 0x1d0152fa0, 0x1d0178020
-    _ = fn_1cdebd834(owner, owner, owner)
+    // 0x1cdeb8664, 0x1cdeb868c, 0x1cdeb86b0
+    // 0x1cdeb86f8
+    unread_1d014ba60(unread_1d014ba60_x0(), unread_1d014ba60_x1(), unread_1d014ba60_x2(), unread_1d014ba60_x3(), unread_1d014ba60_x4(), unread_1d014ba60_x5())
+    // 0x1cdeb86fc, 0x1cdeb8718
+    // 0x1cdeb872c
+    let slot0x180 = unread_1cdee2480(unread_1cdee2480_x0(), unread_1cdee2480_x1())
+    // 0x1cdeb873c
+    let v1cdeb873c = unread_1d013fd80(unread_1d013fd80_x0())
+    // 0x1cdeb8784
+    let v1cdeb8784 = unread_1ce177ee8(unread_1ce177ee8_x0(), unread_1ce177ee8_x1(), unread_1ce177ee8_x2())
+    // 0x1cdeb8794
+    unread_1d0143930(slot0x180, v1cdeb873c, v1cdeb8784)
+    // 0x1cdeb8798, 0x1cdeb87b8
+    // 0x1cdeb87e0
+    _ = unread_1cdf257ac(unread_1cdf257ac_x0(), unread_1cdf257ac_x1(), unread_1cdf257ac_x2(), unread_1cdf257ac_x3())
+    // 0x1cdeb87e4, 0x1cdeb8808
+    // 0x1cdeb8824
+    unread_1d0178020(unread_1d0178020_x0(), unread_1d0178020_x1(), unread_1d0178020_x2())
+    // 0x1cdeb8834
+    _ = fn_1cdebd834(unread_1cdebd834_x0(), unread_1cdebd834_x1(), unread_1cdebd834_x2())
     // 0x1cdeb8850
     fatalError("UNREAD 0x1cdeb753c")
 }
 // UNREAD 0x1cdeb0b54
-func unread_1cdeb0b54() -> Any { fatalError("UNREAD 0x1cdeb0b54") }
+func unread_1cdeb0b54(_ receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cdeb0b54") }
 // UNREAD 0x1cdeb75ac
 func unread_1cdeb75ac(_ a: Any) -> Any { fatalError("UNREAD 0x1cdeb75ac") }
 // UNREAD 0x1cdeb7618
@@ -153,6 +196,72 @@ func unread_1cded78c8(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any { fatalErro
 func unread_1cdecd224(_ a: Any, _ b: Any) { fatalError("UNREAD 0x1cdecd224") }
 // UNREAD 0x1cdee1c54
 func unread_1cdee1c54(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any) { fatalError("UNREAD 0x1cdee1c54") }
+// UNREAD 0x1cdee1c54
+func unread_1cdee1c54_x1() -> Any { fatalError("UNREAD 0x1cdee1c54") }
+// UNREAD 0x1cdee1c54
+func unread_1cdee1c54_x3() -> Any { fatalError("UNREAD 0x1cdee1c54") }
+// UNREAD 0x1cded78c8
+func unread_1cded78c8_x0() -> Any { fatalError("UNREAD 0x1cded78c8") }
+// UNREAD 0x1cded78c8
+func unread_1cded78c8_x1() -> Any { fatalError("UNREAD 0x1cded78c8") }
+// UNREAD 0x1d013fd80
+func unread_1d013fd80(_ x0: Any) -> Any { fatalError("UNREAD 0x1d013fd80") }
+// UNREAD 0x1d013fd80
+func unread_1d013fd80_x0() -> Any { fatalError("UNREAD 0x1d013fd80") }
+// UNREAD 0x1d0178300
+func unread_1d0178300(_ x0: Any) -> Any { fatalError("UNREAD 0x1d0178300") }
+// UNREAD 0x1d0178300
+func unread_1d0178300_x0() -> Any { fatalError("UNREAD 0x1d0178300") }
+// UNREAD 0x1d014af80
+func unread_1d014af80(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any) { fatalError("UNREAD 0x1d014af80") }
+// UNREAD 0x1d014af80
+func unread_1d014af80_x2() -> Any { fatalError("UNREAD 0x1d014af80") }
+// UNREAD 0x1d014af80
+func unread_1d014af80_x3() -> Any { fatalError("UNREAD 0x1d014af80") }
+// UNREAD 0x1d014ba60
+func unread_1d014ba60(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x4: Any, _ x5: Any) { fatalError("UNREAD 0x1d014ba60") }
+// UNREAD 0x1d014ba60
+func unread_1d014ba60_x0() -> Any { fatalError("UNREAD 0x1d014ba60") }
+// UNREAD 0x1d014ba60
+func unread_1d014ba60_x1() -> Any { fatalError("UNREAD 0x1d014ba60") }
+// UNREAD 0x1d014ba60
+func unread_1d014ba60_x2() -> Any { fatalError("UNREAD 0x1d014ba60") }
+// UNREAD 0x1d014ba60
+func unread_1d014ba60_x3() -> Any { fatalError("UNREAD 0x1d014ba60") }
+// UNREAD 0x1d014ba60
+func unread_1d014ba60_x4() -> Any { fatalError("UNREAD 0x1d014ba60") }
+// UNREAD 0x1d014ba60
+func unread_1d014ba60_x5() -> Any { fatalError("UNREAD 0x1d014ba60") }
+// UNREAD 0x1cdee2480
+func unread_1cdee2480_x0() -> Any { fatalError("UNREAD 0x1cdee2480") }
+// UNREAD 0x1cdee2480
+func unread_1cdee2480_x1() -> Any { fatalError("UNREAD 0x1cdee2480") }
+// UNREAD 0x1d0143930
+func unread_1d0143930(_ x0: Any, _ x1: Any, _ x2: Any) { fatalError("UNREAD 0x1d0143930") }
+// UNREAD 0x1cdf257ac
+func unread_1cdf257ac(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any) -> Any { fatalError("UNREAD 0x1cdf257ac") }
+// UNREAD 0x1cdf257ac
+func unread_1cdf257ac_x0() -> Any { fatalError("UNREAD 0x1cdf257ac") }
+// UNREAD 0x1cdf257ac
+func unread_1cdf257ac_x1() -> Any { fatalError("UNREAD 0x1cdf257ac") }
+// UNREAD 0x1cdf257ac
+func unread_1cdf257ac_x2() -> Any { fatalError("UNREAD 0x1cdf257ac") }
+// UNREAD 0x1cdf257ac
+func unread_1cdf257ac_x3() -> Any { fatalError("UNREAD 0x1cdf257ac") }
+// UNREAD 0x1d0178020
+func unread_1d0178020(_ x0: Any, _ x1: Any, _ x2: Any) { fatalError("UNREAD 0x1d0178020") }
+// UNREAD 0x1d0178020
+func unread_1d0178020_x0() -> Any { fatalError("UNREAD 0x1d0178020") }
+// UNREAD 0x1d0178020
+func unread_1d0178020_x1() -> Any { fatalError("UNREAD 0x1d0178020") }
+// UNREAD 0x1d0178020
+func unread_1d0178020_x2() -> Any { fatalError("UNREAD 0x1d0178020") }
+// UNREAD 0x1cdebd834
+func unread_1cdebd834_x0() -> Any { fatalError("UNREAD 0x1cdebd834") }
+// UNREAD 0x1cdebd834
+func unread_1cdebd834_x1() -> Any { fatalError("UNREAD 0x1cdebd834") }
+// UNREAD 0x1cdebd834
+func unread_1cdebd834_x2() -> Any { fatalError("UNREAD 0x1cdebd834") }
 // UNREAD 0x1cdee2480
 func unread_1cdee2480(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee2480") }
 // UNREAD 0x1ce177ee8
@@ -173,6 +282,48 @@ func unread_1cdebcc50_x1() -> Any { fatalError("UNREAD 0x1cdebcc50") }
 func unread_1cdebcc50_x2() -> Any { fatalError("UNREAD 0x1cdebcc50") }
 // UNREAD 0x1cdebcc50
 func unread_1cdebcc50_x3() -> Any { fatalError("UNREAD 0x1cdebcc50") }
+// UNREAD 0x1cdedd81c
+func unread_1cdedd81c(_ x0: Any, _ x1: Any, _ x2: Any) -> Any { fatalError("UNREAD 0x1cdedd81c") }
+// UNREAD 0x1cdedd81c
+func unread_1cdedd81c_x0() -> Any { fatalError("UNREAD 0x1cdedd81c") }
+// UNREAD 0x1cdef0c20
+func unread_1cdef0c20(_ x0: Any) -> Any { fatalError("UNREAD 0x1cdef0c20") }
+// UNREAD 0x1cdef0c20
+func unread_1cdef0c20_x0() -> Any { fatalError("UNREAD 0x1cdef0c20") }
+// UNREAD 0x1d014c710
+func unread_1d014c710(_ x0: Any) -> Any { fatalError("UNREAD 0x1d014c710") }
+// UNREAD 0x1d014c710
+func unread_1d014c710_x0() -> Any { fatalError("UNREAD 0x1d014c710") }
+// UNREAD 0x1d014c2f0
+func unread_1d014c2f0(_ x0: Any, _ x2: Any, _ x3: Any, _ x4: Any, _ x5: Any) { fatalError("UNREAD 0x1d014c2f0") }
+// UNREAD 0x1d014c2f0
+func unread_1d014c2f0_x2() -> Any { fatalError("UNREAD 0x1d014c2f0") }
+// UNREAD 0x1d014c2f0
+func unread_1d014c2f0_x3() -> Any { fatalError("UNREAD 0x1d014c2f0") }
+// UNREAD 0x1d014c2f0
+func unread_1d014c2f0_x4() -> Any { fatalError("UNREAD 0x1d014c2f0") }
+// UNREAD 0x1d014c2f0
+func unread_1d014c2f0_x5() -> Any { fatalError("UNREAD 0x1d014c2f0") }
+// UNREAD 0x1d014ba30
+func unread_1d014ba30(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any) -> Any { fatalError("UNREAD 0x1d014ba30") }
+// UNREAD 0x1d014ba30
+func unread_1d014ba30_x0() -> Any { fatalError("UNREAD 0x1d014ba30") }
+// UNREAD 0x1d014ba30
+func unread_1d014ba30_x1() -> Any { fatalError("UNREAD 0x1d014ba30") }
+// UNREAD 0x1d014ba30
+func unread_1d014ba30_x3() -> Any { fatalError("UNREAD 0x1d014ba30") }
+// UNREAD 0x1d014a440
+func unread_1d014a440(_ x0: Any) -> Any { fatalError("UNREAD 0x1d014a440") }
+// UNREAD 0x1d014a440
+func unread_1d014a440_x0() -> Any { fatalError("UNREAD 0x1d014a440") }
+// UNREAD 0x1d014b5b0
+func unread_1d014b5b0(_ x0: Any, _ x1: Any, _ x2: Any) -> Any { fatalError("UNREAD 0x1d014b5b0") }
+// UNREAD 0x1d014b5b0
+func unread_1d014b5b0_x0() -> Any { fatalError("UNREAD 0x1d014b5b0") }
+// UNREAD 0x1d014b5b0
+func unread_1d014b5b0_x1() -> Any { fatalError("UNREAD 0x1d014b5b0") }
+// UNREAD 0x1d014b5b0
+func unread_1d014b5b0_x2() -> Any { fatalError("UNREAD 0x1d014b5b0") }
 // 0x1cdeb8458, 0x1cdeb8494
 // UNREAD 0x1cdeb84d0, 0x1cdecd224
 // 0x1cdeb8514, 0x1cdeb8530
@@ -322,29 +473,31 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     // 0x1ce177ee8
     // 0x1d013fe10
     let r1ce1739b8 = unread_1d014b6a0() // 0x1ce1739b8
-    let r1ce173a1c = unread_1d0177b30() // 0x1ce173a1c
-    let r1ce173a4c = unread_1d014c730() // 0x1ce173a4c
+    let r1ce173a1c = unread_1d0177b30(3) // 0x1ce173a1c
+    let r1ce173a4c = Alignment.center // 0x1ce173a4c
     // 0x1ce177ee8
     // 0x1d013fe10
-    let r1ce173ae4 = unread_1d014b9d0() // 0x1ce173ae4
+    let r1ce173ae4 = unread_1d014b9d0(r1ce173a4c) // 0x1ce173ae4
     // 0x1d013fe10
     // 0x1d013fe10
     let r1ce173b54 = unread_1ce138b08() // 0x1ce173b54
-    let r1ce173b74 = unread_1d014c730() // 0x1ce173b74
-    // 0x1ce173b90
+    let r1ce173b74 = Alignment.center // 0x1ce173b74
+    _ = unread_1cdeb0b54(r1ce173b74) // 0x1ce173b90
+    _ = unread_1ce1778cc(r1ce173b74) // 0x1ce173bec
     // 0x1ce177ee8
     // 0x1d013fe10
     // 0x1ce1778cc
-    let r1ce173c2c = unread_1d014aea0() // 0x1ce173c2c
-    let r1ce173c5c = unread_1ce136f28() // 0x1ce173c5c
+    let r1ce173c2c = unread_1d014aea0(r1ce173b74) // 0x1ce173c2c
+    let r1ce173c5c = unread_1ce136f28(x1, x2) // 0x1ce173c5c
     // 0x1d013fe10
     let r1ce173ca0 = unread_1cdedd1bc() // 0x1ce173ca0
     // 0x1cdeb7478
-    let r1ce173cfc = unread_1cdec8c80() // 0x1ce173cfc
+    _ = unread_1cdeb7478(x0, r1ce173364) // 0x1ce173cd0
+    let r1ce173cfc = unread_1cdec8c80(x0) // 0x1ce173cfc
     // 0x1d013fab0
     // 0x1d013fab0
     // 0x1d0149890
-    // 0x1ce173d1c
+    _ = AccessibilityTraits.isButton // 0x1ce173d1c
     // 0x1d013fe10
     let r1ce173d70 = unread_1d014b6a0() // 0x1ce173d70
     let r1ce173dbc = unread_1d0177b20() // 0x1ce173dbc
@@ -353,10 +506,10 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     // 0x1cdec023c
     // 0x1d0140140
     let r1ce173f8c = unread_1cdecc424() // 0x1ce173f8c
-    let r1ce173fa0 = unread_1d014be10() // 0x1ce173fa0
+    let r1ce173fa0 = Color.clear // 0x1ce173fa0
     // 0x1d0140140
     let r1ce173fcc = unread_1cdecc424() // 0x1ce173fcc
-    // 0x1cdee1948, 0x1ce173fdc
+    _ = unread_1cdee1948(x1, x2) // 0x1ce173fdc
     // 0x1cded7934
     // 0x1ce173fec
     // 0x1cded7ea4
@@ -473,29 +626,33 @@ func unread_1d014b960(_ receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1d01
 // UNREAD 0x1cdedd1bc
 func unread_1cdedd1bc() -> Any { fatalError("UNREAD 0x1cdedd1bc") }
 // UNREAD 0x1cdec8c80
-func unread_1cdec8c80() -> Any { fatalError("UNREAD 0x1cdec8c80") }
+func unread_1cdec8c80(_ receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cdec8c80") }
 // UNREAD 0x1d013e4d0
 func unread_1d013e4d0() -> Any { fatalError("UNREAD 0x1d013e4d0") }
 // UNREAD 0x1d014b6a0
 func unread_1d014b6a0() -> Any { fatalError("UNREAD 0x1d014b6a0") }
 // UNREAD 0x1d0177b30
-func unread_1d0177b30() -> Any { fatalError("UNREAD 0x1d0177b30") }
+func unread_1d0177b30(_ automationType: UInt64) -> Any { fatalError("UNREAD 0x1d0177b30") }
 // UNREAD 0x1d014c730
 func unread_1d014c730() -> Any { fatalError("UNREAD 0x1d014c730") }
 // UNREAD 0x1d014b9d0
-func unread_1d014b9d0() -> Any { fatalError("UNREAD 0x1d014b9d0") }
+func unread_1d014b9d0(_ alignment: Any? = nil) -> Any { fatalError("UNREAD 0x1d014b9d0") }
 // UNREAD 0x1ce138b08
 func unread_1ce138b08() -> Any { fatalError("UNREAD 0x1ce138b08") }
 // UNREAD 0x1d014aea0
-func unread_1d014aea0() -> Any { fatalError("UNREAD 0x1d014aea0") }
+func unread_1d014aea0(_ alignment: Any? = nil) -> Any { fatalError("UNREAD 0x1d014aea0") }
 // UNREAD 0x1ce136f28
-func unread_1ce136f28() -> Any { fatalError("UNREAD 0x1ce136f28") }
+func unread_1ce136f28(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1ce136f28") }
 // UNREAD 0x1d0177b20
 func unread_1d0177b20() -> Any { fatalError("UNREAD 0x1d0177b20") }
 // UNREAD 0x1cdecc424
 func unread_1cdecc424() -> Any { fatalError("UNREAD 0x1cdecc424") }
 // UNREAD 0x1d014be10
 func unread_1d014be10() -> Any { fatalError("UNREAD 0x1d014be10") }
+// UNREAD 0x1cdee1948
+func unread_1cdee1948(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee1948") }
+// UNREAD 0x1ce1778cc
+func unread_1ce1778cc(_ receiver: Any) -> Any { fatalError("UNREAD 0x1ce1778cc") }
 // UNREAD 0x1cdeccfe0
 func unread_1cdeccfe0() -> Any { fatalError("UNREAD 0x1cdeccfe0") }
 // UNREAD 0x1d016cde0
