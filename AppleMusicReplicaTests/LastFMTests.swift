@@ -152,3 +152,11 @@ final class CreateFriendlyMessageTests: XCTestCase {
         XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signUp), "Check your email to confirm the account, then sign in.")
     }
 }
+
+final class CreateAudioTypeTests: XCTestCase {
+    func testAIFFAndAACUploadsAreAccepted() {
+        XCTAssertEqual(CreateService.mimeByExtension["aiff"], "audio/aiff")
+        XCTAssertEqual(CreateService.mimeByExtension["aif"], "audio/aiff")
+        XCTAssertEqual(CreateService.mimeByExtension["aac"], "audio/aac")
+    }
+}

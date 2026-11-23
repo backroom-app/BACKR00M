@@ -284,8 +284,9 @@ final class CreateService: ObservableObject {
     }
 
     /// Audio types `sign-upload` accepts, keyed by file extension.
-    static let mimeByExtension = ["mp3": "audio/mpeg", "m4a": "audio/mp4",
-                                  "wav": "audio/wav", "flac": "audio/flac"]
+    static let mimeByExtension = ["mp3": "audio/mpeg", "m4a": "audio/mp4", "aac": "audio/aac",
+                                  "wav": "audio/wav", "flac": "audio/flac",
+                                  "aiff": "audio/aiff", "aif": "audio/aiff"]
 
     /// Asks `sign-upload` for a presigned PUT, sends the file straight to R2
     /// (from disk, so a 500 MB file is never held in memory), then marks the
@@ -293,7 +294,7 @@ final class CreateService: ObservableObject {
     func upload(fileAt url: URL, to dropID: String) async throws {
         let ext = url.pathExtension.lowercased()
         guard let mime = Self.mimeByExtension[ext] else {
-            throw APIError(message: "Only MP3, M4A, WAV and FLAC files can be uploaded.")
+            throw APIError(message: "Only MP3, M4A, AAC, WAV, FLAC and AIFF files can be uploaded.")
         }
         let bytes = (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
         let title = url.deletingPathExtension().lastPathComponent
