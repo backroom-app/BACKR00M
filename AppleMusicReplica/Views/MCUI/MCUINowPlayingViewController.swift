@@ -602,7 +602,7 @@ func fn_1cdf5e4ac(_ a: MCUI.NPVM.BackgroundArtworkSnapshotInputs) -> String {
     out += a.image.description
     out += "\nvariant: "
     out += String(describing: a.variant)
-    out += "\nviewGeometry: \n    size: "
+    out += "\nviewGeometry: \n    size: "  // 0x1cdf5e5a0
     var size = "<w: "
     size += a.viewGeometry.size.width.description
     size += "; h: "
