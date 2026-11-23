@@ -601,7 +601,8 @@ struct QueueHeaderOverlay: View {
     private func deleteCurrentFromLibrary() {
         guard let track = currentTrack,
               case .localFile(let fileURL) = track.source,
-              (try? LibraryScanner.archiveFile(at: fileURL)) != nil else { return }
+              let archived = try? LibraryScanner.archiveFile(at: fileURL) else { return }
+        EmptiedFolderPrompt.shared.offer(archived.emptiedFolder)
         Task { await MediaLibrary.shared.refresh() }
     }
 

@@ -38,9 +38,14 @@ enum LibraryScanner {
     /// Moves an audio file into Archive (creating it on first use),
     /// uniquifying the name on collision. Returns the new location.
     /// Throws on create/move failure — the caller keeps the row in that case.
-    static func archiveFile(at url: URL) throws -> URL {
+    static func archiveFile(at url: URL) throws -> ArchiveResult {
         try FileManager.default.createDirectory(
             at: archiveFolder, withIntermediateDirectories: true)
+        let source = url.deletingLastPathComponent()
+        let isLastFile = visibleNames(in: source) == [url.lastPathComponent]
+        let cachedContents = isLastFile && canOfferRemoval(of: source)
+            ? contentNames(of: source, in: DatabaseStore.loadEntries())
+            : nil
         let stem = url.deletingPathExtension().lastPathComponent
         let ext = url.pathExtension
         var dest = archiveFolder.appendingPathComponent(url.lastPathComponent)
@@ -50,19 +55,37 @@ enum LibraryScanner {
             n += 1
         }
         try FileManager.default.moveItem(at: url, to: dest)
-        removeFolderIfEmpty(url.deletingLastPathComponent())
-        return dest
+        return ArchiveResult(
+            archivedURL: dest,
+            emptiedFolder: cachedContents.map { EmptiedFolder(url: source, contents: $0) })
     }
 
-    private static func removeFolderIfEmpty(_ folderURL: URL) {
+    @discardableResult
+    static func removeEmptiedFolder(_ emptied: EmptiedFolder) -> Bool {
+        guard canOfferRemoval(of: emptied.url), visibleNames(in: emptied.url).isEmpty else { return false }
+        return (try? FileManager.default.removeItem(at: emptied.url)) != nil
+    }
+
+    static func canOfferRemoval(of folderURL: URL) -> Bool {
         let path = folderURL.standardizedFileURL.path
-        guard path.hasPrefix(folder.standardizedFileURL.path + "/"),
-              path != archiveFolder.standardizedFileURL.path,
-              path != DatabaseStore.favoritesFolder.standardizedFileURL.path else { return }
-        let remaining = (try? FileManager.default.contentsOfDirectory(
-            at: folderURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
-        guard remaining.isEmpty else { return }
-        try? FileManager.default.removeItem(at: folderURL)
+        guard path.hasPrefix(folder.standardizedFileURL.path + "/") else { return false }
+        let protected = [archiveFolder, DatabaseStore.favoritesFolder].map { $0.standardizedFileURL.path }
+        return !protected.contains { path == $0 || path.hasPrefix($0 + "/") }
+    }
+
+    static func contentNames(of folderURL: URL, in entries: [String: DatabaseStore.StoredEntry]) -> [String] {
+        let folderPath = folderURL.standardizedFileURL.path
+        let items = entries.values.map(\.item).filter {
+            $0.localFileURL?.deletingLastPathComponent().standardizedFileURL.path == folderPath
+        }
+        let albums = Set(items.compactMap(\.albumTitle).filter { !$0.isEmpty })
+        return albums.isEmpty ? Array(Set(items.map(\.title))).sorted() : albums.sorted()
+    }
+
+    private static func visibleNames(in folderURL: URL) -> [String] {
+        ((try? FileManager.default.contentsOfDirectory(
+            at: folderURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? [])
+            .map(\.lastPathComponent)
     }
 
     /// Whether an album has anything on disk to delete: at least one
@@ -82,12 +105,44 @@ enum LibraryScanner {
     /// caller can drop their rows from the database at once (waiting for a
     /// rescan leaves the album visible — and playable via stream fallback —
     /// which reads as "delete didn't work").
-    @discardableResult
-    static func archiveAlbum(tracks: [MediaItem]) -> [MediaItem] {
-        tracks.filter {
-            guard case .localFile(let url) = $0.source,
-                  FileManager.default.fileExists(atPath: url.path) else { return false }
-            return (try? archiveFile(at: url)) != nil
+    static func archiveAlbum(tracks: [MediaItem]) -> AlbumArchive {
+        var moved: [MediaItem] = []
+        var emptiedFolders: [EmptiedFolder] = []
+        for track in tracks {
+            guard case .localFile(let url) = track.source,
+                  FileManager.default.fileExists(atPath: url.path),
+                  let result = try? archiveFile(at: url) else { continue }
+            moved.append(track)
+            if let emptied = result.emptiedFolder { emptiedFolders.append(emptied) }
+        }
+        return AlbumArchive(moved: moved, emptiedFolders: emptiedFolders)
+    }
+
+    struct ArchiveResult {
+        let archivedURL: URL
+        let emptiedFolder: EmptiedFolder?
+    }
+
+    struct AlbumArchive {
+        let moved: [MediaItem]
+        let emptiedFolders: [EmptiedFolder]
+    }
+
+    struct EmptiedFolder: Equatable {
+        let url: URL
+        let contents: [String]
+
+        var name: String { url.lastPathComponent }
+
+        var contentsSummary: String {
+            let shown = contents.prefix(5).joined(separator: ", ")
+            let more = contents.count - 5
+            return more > 0 ? "\(shown) and \(more) more" : shown
+        }
+
+        var message: String {
+            guard !contents.isEmpty else { return "Would you like to delete the now empty folder?" }
+            return "Before you deleted these, this folder contained: \(contentsSummary). Would you like to delete the now empty folder?"
         }
     }
 

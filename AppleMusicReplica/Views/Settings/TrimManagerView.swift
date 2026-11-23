@@ -350,7 +350,7 @@ struct TrimManagerView: View {
                 do {
                     let trimmed = try await SilenceTrimmer.trim(
                         url: url, headCut: result.headCut, tailCut: result.tailCut)
-                    try LibraryScanner.archiveFile(at: url)
+                    _ = try LibraryScanner.archiveFile(at: url)
                     try FileManager.default.moveItem(at: trimmed, to: url)
                     diskCache.removeValue(forKey: url.path)
                     states[song.id] = .trimmed
@@ -373,7 +373,7 @@ struct TrimManagerView: View {
                     url: url, headCut: result.headCut, tailCut: result.tailCut)
                 // Original to Archive first — only then does the trimmed
                 // file take its exact path (same filename = same rows).
-                try LibraryScanner.archiveFile(at: url)
+                _ = try LibraryScanner.archiveFile(at: url)
                 try FileManager.default.moveItem(at: trimmed, to: url)
                 if refreshAfter { await library.refresh(forceScan: true) }
                 diskCache.removeValue(forKey: url.path)
