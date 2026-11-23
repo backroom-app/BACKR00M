@@ -68,7 +68,8 @@ func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
 // 0x1ce173fa0, 0x1ce174148, 0x1ce17420c, 0x1ce1743a4, 0x1ce174694, 0x1ce174748
 // 0x1cdee1948, 0x1ce173fd8, 0x1ce173fa0
 // 0x1ce174148
-// UNREAD 0x1cded7ea4, 0x1cdec2854, 0x1ce174080
+// 0x1cded7ea4
+// UNREAD 0x1cdec2854, 0x1ce174080
 // 0x1cdeefc48
 // 0x1cdeb7478, 0x1cdeccfe0, 0x1ce1740c0
 // UNREAD 0x1cdeb7478, 0x1cdece438, 0x1cdee33cc
@@ -77,13 +78,15 @@ func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
 // 0x1cdeb7478
 func fn_1cdeb7478(_ owner: Any) -> Bool {
     let observed = unread_1cdeb7478_observed(owner)   // UNREAD 0x1cdeb7478
-    unread_1cdeb7478_access(observed)                 // UNREAD 0x1cdeb7478
+    unread_1cdeb7478_access(observed, unread_1cdeb7478_keyPath())   // UNREAD 0x1cdeb7478
     return unread_1cdeb7478_flag(observed)            // UNREAD 0x1cdeb7478
 }
 // UNREAD 0x1cdeb7478
+func unread_1cdeb7478_keyPath() -> AnyKeyPath { fatalError("UNREAD 0x1cdeb7478") }
+// UNREAD 0x1cdeb7478
 func unread_1cdeb7478_observed(_ owner: Any) -> Any { fatalError("UNREAD 0x1cdeb7478") }
 // UNREAD 0x1cdeb7478
-func unread_1cdeb7478_access(_ observed: Any) { fatalError("UNREAD 0x1cdeb7478") }
+func unread_1cdeb7478_access(_ observed: Any, _ keyPath: AnyKeyPath) { fatalError("UNREAD 0x1cdeb7478") }
 // UNREAD 0x1cdeb7478
 func unread_1cdeb7478_flag(_ observed: Any) -> Bool { fatalError("UNREAD 0x1cdeb7478") }
 
@@ -92,19 +95,19 @@ func unread_1cdeb7478_flag(_ observed: Any) -> Bool { fatalError("UNREAD 0x1cdeb
 // 0x1d01486a0
 
 // 0x1ce177da8
-// UNREAD 0x1ce176f2c
-func unread_1ce176f2c(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Bool { fatalError("UNREAD 0x1ce176f2c") }
+func fn_1ce176f2c(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Bool {
+    // 0x1d01486a0
+    return unread_1d01486a0(a, b, c, d)
+}
 
 // 0x1ce176cbc
 func fn_1ce176cbc(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Bool {
     // 0x1ce177fc0
-    let witnessX4 = unread_1ce176cbc_witnessTable()
-    return unread_1d01486a0(a, b, c, d, witnessX4)
+    // 0x1d01486a0
+    return unread_1d01486a0(a, b, c, d)
 }
-// UNREAD 0x1ce176cbc
-func unread_1ce176cbc_witnessTable() -> Any { fatalError("UNREAD 0x1ce176cbc") }
 // UNREAD 0x1d01486a0
-func unread_1d01486a0(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any) -> Bool { fatalError("UNREAD 0x1d01486a0") }
+func unread_1d01486a0(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Bool { fatalError("UNREAD 0x1d01486a0") }
 extension MCUI {
     struct OptionalNamespaceKey: EnvironmentKey {   // 0x1ce24a498, 0x1ce233e83
         static var defaultValue: Namespace.ID? { nil }   // 0x1cdee2784, 0x1cdee2788
@@ -242,30 +245,3 @@ extension MCUI {
 #endif
 }
 
-#if MCUI_UNREAD
-// 0x1cdeb9554
-// 0x1cdebdf88, 0x1cdeb9568
-
-// UNREAD 0x1cdebdf88
-// 0x1cded78b0
-//   0x18: 1  Bool false (wzr)                       // 0x1cdeb9584
-// 0x1cdeb95d8
-//   0x28: 1  SwiftUI.Environment init #1, w1         // 0x1cdeb95dc
-// 0x1cdeb9630
-//   0x38: 1  SwiftUI.Environment init #2, w1         // 0x1cdeb9634
-
-// 0x1cdeb9554, 0x1cdeb9558, 0x1cdeb9640
-// UNREAD 0x1cdeb9554
-
-// UNREAD 0x1cdebdf88
-// 0x1cded78b0
-// 0x1cdeb0e54
-// UNREAD 0x1cdeb9588, 0x1cdeb9590
-// 0x1cdeb0cdc
-// 0x1cdeb95c4, 0x1cdeb9618
-func fn_1cdeb95c4() -> (Environment<MCUI.NPVM.WindowProperties>, Environment<MCUI.NPVM.Presentation>) {
-    return (Environment(MCUI.NPVM.WindowProperties.self), Environment(MCUI.NPVM.Presentation.self))
-}
-// 0x1e7911000
-// UNREAD 0x1e7910000
-#endif

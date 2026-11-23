@@ -133,21 +133,31 @@ private func unread_1ce1c1248(_ controller: MCUI.NowPlayingViewController<some M
 
 // 0x1ce1c13ac
 private func fn_1ce1c13ac<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) -> Bool {
-    // UNREAD 0x1ce217e90
-    let keyPath = unread_1ce217e90(controller)
+    // 0x1ce217e90
+    let keyPath = fn_1ce217e90()
     // UNREAD 0x1ce1c10f8
     unread_1ce1c10f8(keyPath, controller)
     // UNREAD 0x1ce1c1408
     return unread_1ce1c1408(controller)
 }
 
-// UNREAD 0x1ce217e90
-private func unread_1ce217e90<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) -> KeyPath<MCUI.NowPlayingViewController<C>, Bool> {
-    fatalError("UNREAD 0x1ce217e90")
+// 0x1ce217e90
+private func fn_1ce217e90() -> KeyPath<SheetUIStyle, Bool> {
+    \SheetUIStyle.isShowingVideo
+}
+
+// 0x1ce217ec8
+private func fn_1ce217ec8() -> KeyPath<SheetUIStyle, Bool> {
+    \SheetUIStyle.isDarkMode
+}
+
+// 0x1ce217f00
+private func fn_1ce217f00() -> KeyPath<SheetUIStyle, Bool> {
+    \SheetUIStyle.isHighContrast
 }
 
 // UNREAD 0x1ce1c10f8
-private func unread_1ce1c10f8<C: MCUI.NowPlayingController>(_ keyPath: KeyPath<MCUI.NowPlayingViewController<C>, Bool>, _ controller: MCUI.NowPlayingViewController<C>) {
+private func unread_1ce1c10f8<C: MCUI.NowPlayingController>(_ keyPath: KeyPath<SheetUIStyle, Bool>, _ controller: MCUI.NowPlayingViewController<C>) {
     fatalError("UNREAD 0x1ce1c10f8")
 }
 

@@ -141,7 +141,7 @@ extension MCUI {
         func performMetadataButtonAction(_ action: NPVM.MetadataButtonAction)   // 0x1ce247e78, 0x1cdecfed8
 
         var miniPlayerContextInteractionDelegate: UIContextMenuInteractionDelegate? { get }   // 0x1ce247e80
-        var metadataAccessoryLayout: NowPlayingMetadataAccessoryLayout { get }   // 0x1ce247e88, 0x1ce12ac90
+        var metadataAccessoryLayout: MCUI.NowPlayingMetadataAccessoryLayout { get }   // 0x1ce247e88, 0x1ce12ac90
         var miniPlayerAccessoryLayout: NowPlayingMiniPlayerAccessoryLayout { get }   // 0x1ce247e90, 0x1ce12acc0
     }
 }
@@ -156,17 +156,17 @@ extension MCUI.NowPlayingController {
     func performMetadataButtonAction(_ action: MCUI.NPVM.MetadataButtonAction) {}
 
     // 0x1ce12ac90
-    func fn_1ce12ac90() -> NowPlayingMetadataAccessoryLayout {
+    func fn_1ce12ac90() -> MCUI.NowPlayingMetadataAccessoryLayout {
         fn_1ce12aca8()
     }
 
     // 0x1ce12aca8
-    func fn_1ce12aca8() -> NowPlayingMetadataAccessoryLayout {
-        NowPlayingMetadataAccessoryLayout(layout: Self.unread_1cdfcad18)
+    func fn_1ce12aca8() -> MCUI.NowPlayingMetadataAccessoryLayout {
+        MCUI.NowPlayingMetadataAccessoryLayout(layout: Self.unread_1cdfcad18)
     }
 
     // UNREAD 0x1cdfcad18
-    static func unread_1cdfcad18(_ environment: EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingMetadataAccessoryID> {
+    static func unread_1cdfcad18(_ environment: EnvironmentValues) -> MCUI.NowPlayingLayoutBuilder.Component<MCUI.NowPlayingMetadataAccessoryID> {
         fatalError("UNREAD 0x1cdfcad18")
     }
 

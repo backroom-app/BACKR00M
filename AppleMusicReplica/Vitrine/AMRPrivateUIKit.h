@@ -82,6 +82,9 @@ extern CGFloat UIAnimationDragCoefficient(void);
 @property (nonatomic, readonly) NSString *routeName;
 @end
 
+@interface MPAVEndpointRoute : MPAVRoute
+@end
+
 /// AccessibilityUtilities private C function (stub tbd in Stubs/). MediaCoreUI uses it for time accessibility labels.
 FOUNDATION_EXTERN NSString * _Nullable AXDurationStringForDuration(double duration);
 
