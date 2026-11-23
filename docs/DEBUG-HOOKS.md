@@ -62,8 +62,10 @@ All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
 
 ## Launch arguments
 
-Release builds ignore all of them: each one checks `LaunchHooks.enabled`,
-which is false outside Debug. `AMR_NATIVE_NP` is a feature flag, not a hook, and still ships.
+Release builds compile all of them out (`#if DEBUG`), so no Release build reads them.
+`AMR_NP_HOST` and `AMR_NATIVE_NP` (the Now Playing host switches) are Debug-only too;
+in Release the host is chosen only by the defaults keys `AMRNowPlayingHost` and
+`AMRNativeNowPlaying`.
 
 | Argument | What it does | Where |
 |---|---|---|
