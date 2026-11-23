@@ -42,7 +42,7 @@ extension MCUI.Marquee: View where Content: View {
     // 0x1ce141d4c
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            unread_1ce1420c0Regular(self)   // UNREAD 0x1ce1420c0
+            fn_1ce1420c0Regular(self)   // 0x1ce1420c0
                 .padding(.trailing, fn_1ce1420c0TrailingLength(self))   // 0x1ce1420c0
                 .onAppear { unread_1ce1420c0LogRegular(self) }   // UNREAD 0x1ce1420c0
             if fn_1ce1420c0ShowsAppear(self) {   // 0x1ce1420c0
@@ -52,7 +52,10 @@ extension MCUI.Marquee: View where Content: View {
     }
 }
 
-func unread_1ce1420c0Regular<C: View>(_ marquee: MCUI.Marquee<C>) -> some View { fatalError("UNREAD 0x1ce1420c0") }
+// 0x1ce14e780
+func fn_1ce1420c0Regular<C: View>(_ marquee: MCUI.Marquee<C>) -> some View {
+    MCUI.MarqueeingContent(content: marquee.content, configuration: marquee.configuration)
+}
 // 0x1ce1420c0
 func fn_1ce1420c0TrailingLength<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat {
     guard marquee.canExtendContentPastFrame else { return 0 }

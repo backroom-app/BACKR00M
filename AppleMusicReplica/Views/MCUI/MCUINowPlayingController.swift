@@ -71,23 +71,23 @@ extension MCUI {
         }
 
         private func fn_1ce10efdc() {                                                          // 0x1ce10efdc
-            unread_msgSend_getActiveRouteWithCompletion { [weak self] route in                 // 0x1ce10f0b8
+            MPAVRoutingController.getActiveRoute { [weak self] route in                 // 0x1ce10f0b8
                 Task { @MainActor in self?.fn_1cdecedd8(route) }                               // 0x1cdeceab8
             }
         }
 
         @MainActor
         private func fn_1cdecedd8(_ route: MPAVRoute?) {                                       // 0x1cdecedd8
-            guard unread_weakLoad_1cdecee2c(unread_field_1cdecee0c()) != nil else { return }   // 0x1cdecee2c
+            // 0x1cdecee0c, 0x1cdecee2c
             let resolved: MPAVRoute?
             if let route {
-                if let endpointRoute = unread_cast_MPAVEndpointRoute(route), unread_msgSend_connectionType(unread_msgSend_endpointObject(endpointRoute)!) == 7 {   // 0x1cdecee54
-                    resolved = unread_msgSend_systemRoute()                                    // 0x1cdecee90
+                if let endpointRoute = route as? MPAVEndpointRoute, fn_1d0075210(fn_1d00e4f20(endpointRoute)!) == 7 {   // 0x1cdecee54
+                    resolved = fn_1d00e5460()                                                  // 0x1cdecee90
                 } else {
                     resolved = route
                 }
             } else {
-                resolved = unread_msgSend_systemRoute()                                        // 0x1cdeceed8
+                resolved = fn_1d00e5460()                                                      // 0x1cdeceed8
             }
             let oldRoute = self.route
             self.route = resolved
@@ -95,27 +95,24 @@ extension MCUI {
         }
 
         // 0x1cdecee0c
-        private func unread_field_1cdecee0c() -> AnyObject { fatalError("UNREAD 0x1cdecee0c") }
-        private func unread_weakLoad_1cdecee2c(_ box: AnyObject) -> AnyObject? { fatalError("UNREAD 0x1cdecee2c") }
-        private func unread_msgSend_getActiveRouteWithCompletion(_ completion: @escaping (MPAVRoute?) -> Void) { fatalError("UNREAD 0x1d00e4f80") }
-        private func unread_msgSend_systemRoute() -> MPAVRoute? { fatalError("UNREAD 0x1d00e5460") }
-        private func unread_cast_MPAVEndpointRoute(_ route: MPAVRoute) -> MPAVEndpointRoute? { fatalError("UNREAD 0x1cdecee54") }
+        private func fn_1d00e5460() -> MPAVRoute? {                                            // 0x1d00e5460
+            MPAVRoutingController.systemRoute()                                                // 0x1d00e5460
+        }
         // 0x1d00e4f20
-        private func unread_msgSend_endpointObject(_ endpointRoute: MPAVEndpointRoute) -> AnyObject? { fatalError("UNREAD 0x1d00e4f20") }
-        private func unread_msgSend_connectionType(_ endpointObject: AnyObject) -> Int { fatalError("UNREAD 0x1d0075210") }
+        private func fn_1d00e4f20(_ endpointRoute: MPAVEndpointRoute) -> AnyObject? {          // 0x1d00e4f20
+            endpointRoute.endpointObject                                                       // 0x1d00e4f20
+        }
+        private func fn_1d0075210(_ endpointObject: AnyObject) -> Int { (endpointObject as! NSObject).connectionType }   // 0x1d0075210
         private func fn_1cdece5fc(_ oldRoute: MPAVRoute?) {                                    // 0x1cdece5fc
             if route == oldRoute { return }                                                    // 0x1cdece7f8
             routeDidChange = NotificationCenter.default                                        // 0x1cdece7fc
                 .publisher(for: unread_name_1cdece818(), object: route)                        // 0x1cdece878
                 .receive(on: DispatchQueue.main, options: nil)                                 // 0x1cdece940
                 .sink { [weak self] _ in self?.objectWillChange.send() }                       // 0x1ce10f55c, 0x1ce10eec4
-            let dataSource = unread_msgSend_initWithGroupRoute_outputDeviceRoute(route, nil)   // 0x1cdecea54
-            unread_msgSend_setActiveDataSource(unread_msgSend_sharedController(), dataSource)  // 0x1cdecea80
+            let dataSource = MPVolumeControllerRouteDataSource(groupRoute: route, outputDeviceRoute: nil)   // 0x1cdecea54
+            MPVolumeHardwareButtonController.shared().setActiveDataSource(dataSource)  // 0x1cdecea80
         }
         private func unread_name_1cdece818() -> NSNotification.Name { fatalError("UNREAD 0x1cdece818") }
-        private func unread_msgSend_initWithGroupRoute_outputDeviceRoute(_ groupRoute: MPAVRoute?, _ outputDeviceRoute: MPAVRoute?) -> AnyObject { fatalError("UNREAD 0x1d00e4ff0") }
-        private func unread_msgSend_sharedController() -> AnyObject { fatalError("UNREAD 0x1d00ba910") }
-        private func unread_msgSend_setActiveDataSource(_ controller: AnyObject, _ dataSource: AnyObject) { fatalError("UNREAD 0x1d00e5210") }
     }
 #endif
 
