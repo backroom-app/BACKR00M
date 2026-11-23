@@ -635,6 +635,16 @@ extension MCUI.NPVM {
         var preMuteVolume: Float? = nil   // 0x1ce13e9ec
         var miniPlayer = MiniPlayer()   // 0x1ce13ea2c
         // 0x1ce13ea3c, 0x1e7910898
+        // 0x1ce13e9d4
+        func fn_1ce13e9d4() {
+            volume = 0
+            unread_1ce13e9d4(true)
+            miniPlayer = MiniPlayer()
+        }
+        // UNREAD 0x1ce13e9d4
+        func unread_1ce13e9d4(_ value: Bool) {
+            fatalError("UNREAD 0x1ce13e9d4")
+        }
     }
     // 0x1ce23e858, 0x1cdffd62c
     // 0x1ce14dc44, 0x1cdeeee24, 0x1cdeeeb38, 0x1cdffb04c
@@ -928,8 +938,13 @@ func fn_1cdffd504(_ context: HostedContentApplyContext, _ value: WindowPropertie
 // 0x1cdffe558, 0x1cdffdf24
 // 0x1cdffe55c, 0x1cdffe560
 final class HostedContentSelectedMutationContext { var hostedContent: HostedContent; var newValue: ID?; init(hostedContent: HostedContent, newValue: ID?) { self.hostedContent = hostedContent; self.newValue = newValue } }
-func fn_1cdffdf24(_ context: HostedContentSelectedMutationContext) { context.hostedContent.selectedContent = context.newValue } // 0x1cdffdf24
+func fn_1cdffdf24(_ context: HostedContentSelectedMutationContext) { context.hostedContent.selectedContent = context.newValue } // 0x1cdffdf24, 0x1cdf36f04
 func fn_1cdffe54c(_ context: HostedContentSelectedMutationContext) { fn_1cdffdf24(context) } // 0x1cdffe54c
+
+// 0x1cdffdf8c
+func fn_1cdffdf8c(_ context: HostedContentSelectedMutationContext) {
+    context.hostedContent.selectedContent = context.newValue // 0x1cdffdfa0, 0x1cdffdfa4, 0x1cdffdfa8, 0x1cdffdfac, 0x1cdffdfb0, 0x1cdffdfb4, 0x1cdffdfb8, 0x1cdffdfbc
+}
 
 // 0x1cdffe534
 // 0x1cdffe534
@@ -1022,11 +1037,10 @@ final class HostedContent {
         }
 
         // 0x1cdff96c4, 0x1cdff96c8
-        unread_1cdff9874(flag)
+        fn_1cdff9874(flag)
     }
 
     private func unread_1cdeeeb38(_ a: ID?, _ b: ID?) -> Bool { fatalError("UNREAD 0x1cdeeeb38") }
-    private func unread_1cdff9874(_ flag: Bool) { fatalError("UNREAD 0x1cdff9874") }
 
     // UNREAD 0x1cdee44d4, 0x1cdeb1300, 0x1cdeb13fc
     private func track(_ keyPathSlot: String) {}
@@ -1132,8 +1146,7 @@ func port_1cdffdf24(_ context: HostedContentSelectedMutationContext) {
 }
 
 // 0x1cdffde10
-// 0x1cdffdf8c
-// UNREAD 0x1cdffde10
+func fn_1cdffde10(_ context: HostedContentSelectedMutationContext) { fn_1cdffdf8c(context) } // 0x1cdffde1c
 #endif
 
 #if MCUI_UNREAD
@@ -1369,7 +1382,6 @@ func wave9_viewModelInitPartA_0x1cdec849c() {
 // UNREAD 0x1cdec8770
 // UNREAD 0x1cdf5ed04
 // UNREAD 0x1cdf5f030
-// UNREAD 0x1ce13e9d4
 // UNREAD 0x1ce11a3e4
 // UNREAD 0x1cdee451c
 // UNREAD 0x1cdff2790
