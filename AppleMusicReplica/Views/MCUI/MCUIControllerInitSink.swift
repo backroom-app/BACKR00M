@@ -9,13 +9,101 @@ extension MCUI.NowPlayingViewController {
             unread_1ce1b61e8(value & 1 == 1)
         } else {
             if playerStyle == .mini { return }
-            unread_1ce1b8270(value & 1 == 1)
+            fn_1ce1b8270(value & 1 == 1)
         }
     }
 
     // 0x1ce1b61e8
     func unread_1ce1b61e8(_ flag: Bool) {
         fatalError("UNREAD 0x1ce1b61e8")
+    }
+
+    // 0x1ce1b61e8
+    func fn_1ce1b61e8_p1(_ flag: Bool) -> (backdrop: BackdropView?, window: UIWindow?)? {
+        // 0x1ce1b62c8
+        if expandedVC!.isBeingPresented { return nil }
+        // 0x1ce1b62e0
+        if expandedVC!.isBeingDismissed { return nil }
+        // 0x1ce1b62f4
+        let presentation = nowPlayingController.viewModel.presentation
+        // 0x1ce1b63a4
+        guard presentation.hasBeenPresented else { return nil }
+        // 0x1ce1b63a8
+        if hostingViewController!.presentedViewController != nil { return nil }
+        // 0x1ce1b63e8
+        MCUI.nowPlayingLogger.log("NowPlayingViewController expanding")
+        // 0x1ce1b64c0
+        if let delegate {
+            var a = false
+            var b = true
+            // UNREAD 0x1ce1b64fc
+            fatalError("UNREAD 0x1ce1b64fc")
+        }
+        // 0x1ce1b6520
+        if let backdrop = backdropView {
+            // UNREAD 0x1ce18ac94
+            fatalError("UNREAD 0x1ce18ac94")
+        }
+        // 0x1ce1b654c
+        contextMenuInteraction?.dismissMenu()
+        // 0x1ce1b655c
+        expandedVC!.modalPresentationStyle = .formSheet
+        // 0x1ce1b6570
+        expandedVC!.transitioningDelegate = self
+        // 0x1ce1b6584
+        guard let sheet = expandedVC!.sheetPresentationController else { return nil }
+        // 0x1ce1b6598
+        sheet.delegate = self
+        // 0x1ce1b65a0
+        sheet._setWantsFullScreen(true)
+        // 0x1ce1b65b0
+        sheet._setAllowsInteractiveDismissWhenFullScreen(false)
+        // 0x1ce1b65c0
+        sheet._setShouldDismissWhenTappedOutside(true)
+        // 0x1ce1b65dc
+        if let presentedSheet = expandedVC!.sheetPresentationController {
+            // 0x1ce1b6678
+            presentedSheet._setCornerRadiusForPresentationAndDismissal(expandedVC!.windowProperties.miniPlayerContainerSize.height * 0.5)
+        }
+        // 0x1ce1b668c
+        let windowProperties = expandedVC!.windowProperties
+        // 0x1ce1b66b0
+        let grabberTopSpacing = sheet._grabberTopSpacing
+        // 0x1ce1b66b8
+        if windowProperties.grabberTopPadding != grabberTopSpacing {
+            windowProperties.grabberTopPadding = grabberTopSpacing
+        }
+        // 0x1ce1b6770
+        if isMiniPlayerInstalled {
+            // 0x1ce1b6780
+            let expanded = expandedVC!
+            // 0x1ce1b678c
+            let collapsed = collapsedVC!
+            // 0x1ce1b67bc
+            let style = collapsed.miniPlayerContainer.traitCollection.userInterfaceStyle
+            // UNREAD 0x1ce1b67e8
+            fatalError("UNREAD 0x1ce1b67e8")
+        }
+        // 0x1ce1b67f4
+        guard let backdrop = backdropView else { return (backdrop: nil, window: nil) }
+        // 0x1ce1b6824
+        let window = view.window
+        // 0x1ce1b6834
+        return (backdrop: backdrop, window: window)
+    }
+
+    // 0x1ce1b6838
+    func fn_1ce1b61e8_p2(_ backdrop: BackdropView?, _ window: UIWindow?) {
+        if let backdrop {
+            if let window {
+                let bounds = window.bounds
+                backdrop.fn_1ce18b034(bounds.width, bounds.height, false)
+            } else {
+                backdrop.fn_1ce18b034(0, 0, true)
+            }
+        }
+        // UNREAD 0x1ce1b6874
+        fatalError("UNREAD 0x1ce1b6874")
     }
 
     // 0x1ce1b6a6c
@@ -26,13 +114,31 @@ extension MCUI.NowPlayingViewController {
             if let sheet = sheetPresentationController { sheet._setNonLargeBackground(UIColor.clear) }
             // 0x1ce1b6c7c
             if let sheet = sheetPresentationController { sheet._setLargeBackground(UIColor.clear) }
-            // UNREAD 0x1ce1b6cc0
-            fatalError("UNREAD 0x1ce1b6cc0")
+            // 0x1ce1b6cc0
+            let hostView = fn_1ce1bf778()
+            // 0x1ce1b6cd0
+            _ = UIKit._Glass._Variant.regular
+            // 0x1ce1b6ce0
+            let variant = UIKit._Glass._Variant.adaptive(style: style)
+            // 0x1ce1b6d08
+            let glass = UIKit._Glass(variant, smoothness: 6.0)
+            // 0x1ce1b6d30
+            hostView._background = glass.flexible(true)
+            // 0x1ce1b6d6c
+            f_0xe10?.frame = view.bounds
+            // 0x1ce1b6dd4
+            view.insertSubview(f_0xe10!, at: 0)
+            return
         }
         // 0x1ce1b6bc0
         if mode == 1 {
-            // UNREAD 0x1ce1b6bc4
-            fatalError("UNREAD 0x1ce1b6bc4")
+            // 0x1ce1b6bc4
+            fn_1ce1bf7f0().setAdaptiveStyle(style)
+            if let sheet = sheetPresentationController { sheet._setLargeBackground(f_0xe08) }
+            // 0x1ce1b6c04
+            if let sheet = sheetPresentationController { sheet._setNonLargeBackground(f_0xe08) }
+            // 0x1ce1b6e3c
+            return
         }
         // 0x1ce1b6de8
         fn_1ce1bf778().removeFromSuperview()
@@ -49,9 +155,138 @@ extension MCUI.NowPlayingViewController {
         return view
     }
 
+    // 0x1ce1b6ea8
+    func fn_1ce1b6ea8(_ flag: Bool) {
+        // UNREAD 0x1ce1b6ea8
+        unread_1ce1b6ea8(flag)
+        // 0x1ce1b7084
+        let expanded = expandedVC!
+        // 0x1ce1b708c
+        unread_1ce1bf778(expanded).removeFromSuperview()
+        // 0x1ce1b709c
+        if let sheet = expanded.sheetPresentationController { sheet._setNonLargeBackground(nil) }
+        // 0x1ce1b70c0
+        if let sheet = expanded.sheetPresentationController { sheet._setLargeBackground(nil) }
+        // 0x1ce1b70e8
+        let expandedAgain = expandedVC!
+        // 0x1ce1b70f8
+        if let sheet = expandedAgain.sheetPresentationController { sheet._setAllowsInteractiveDismissWhenFullScreen(true) }
+        // UNREAD 0x1ce1b711c
+        unread_1ce1b711c()
+        // 0x1ce1b7148
+        tabBarSnapshot?.removeFromSuperview()
+        // 0x1ce1b7158
+        miniPlayerSnapshotView?.removeFromSuperview()
+        // 0x1ce1b7168
+        miniPlayerSnapshotView = nil
+        // 0x1ce1b7178
+        if !flag {
+            // UNREAD 0x1ce1b717c
+            unread_1ce1b717c()
+            // 0x1ce1b71b0
+            let backdrop = backdropView!
+            // 0x1ce1b71c8
+            unread_1ce18b308(backdrop)
+        }
+        // 0x1ce1b71d0
+        unread_1ce1b9b08()
+        // 0x1ce1b71d8
+        if let delegate = delegate {
+            // 0x1ce1b7200
+            var a = false
+            // 0x1ce1b7208
+            var b = true
+            // 0x1ce1b7214
+            unread_1ce1b721c(delegate, &a, &b, flag)
+        }
+        // UNREAD 0x1ce1b7238
+        unread_1ce1b7238()
+    }
+
+    // 0x1ce1bf7f0
+    func fn_1ce1bf7f0() -> _UIViewGlass {
+        if let glass = f_0xe08 { return glass }
+        let glass = _UIViewGlass(variant: 0, smoothness: 6)
+        glass.setFlexible(true)
+        f_0xe08 = glass
+        return glass
+    }
+
+    // UNREAD 0x1ce1b6ea8
+    func unread_1ce1b6ea8(_ flag: Bool) {
+        fatalError("UNREAD 0x1ce1b6ea8")
+    }
+
+    // UNREAD 0x1ce1bf778
+    func unread_1ce1bf778(_ expanded: ExpandedViewController) -> UIView {
+        fatalError("UNREAD 0x1ce1bf778")
+    }
+
+    // UNREAD 0x1ce1b711c
+    func unread_1ce1b711c() {
+        fatalError("UNREAD 0x1ce1b711c")
+    }
+
+    // UNREAD 0x1ce157a74
+    func unread_1ce157a74(_ flag: Bool) {
+        fatalError("UNREAD 0x1ce157a74")
+    }
+
+    // UNREAD 0x1ce1b717c
+    func unread_1ce1b717c() {
+        fatalError("UNREAD 0x1ce1b717c")
+    }
+
+    // UNREAD 0x1ce18b308
+    func unread_1ce18b308(_ backdrop: BackdropView) {
+        fatalError("UNREAD 0x1ce18b308")
+    }
+
+    // UNREAD 0x1ce1b9b08
+    func unread_1ce1b9b08() {
+        fatalError("UNREAD 0x1ce1b9b08")
+    }
+
+    // UNREAD 0x1ce1b721c
+    func unread_1ce1b721c(_ delegate: any NowPlayingViewControllerDelegate, _ a: inout Bool, _ b: inout Bool, _ flag: Bool) {
+        fatalError("UNREAD 0x1ce1b721c")
+    }
+
+    // UNREAD 0x1ce1b7238
+    func unread_1ce1b7238() {
+        fatalError("UNREAD 0x1ce1b7238")
+    }
+
     // 0x1ce1b8270
-    func unread_1ce1b8270(_ flag: Bool) {
-        fatalError("UNREAD 0x1ce1b8270")
+    func fn_1ce1b8270(_ flag: Bool) {
+        if (f_0x888 as! UIViewController).isBeingPresented { return }
+        if (f_0x888 as! UIViewController).isBeingDismissed { return }
+        let subject: CurrentValueSubject<Bool, Never> = unread_1cdee4964()
+        if subject.value {
+            MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController received request to collapse while video is fullscreen. Holding collapse until video exits full")
+            let controller = f_0xa88_weak
+            let cancellable = subject.filter { !$0 }.first().receive(on: DispatchQueue.main, options: nil).sink { _ in unread_1ce1c2918(controller, flag) }
+            f_0x7b8 = cancellable
+        } else {
+            MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController triggering collapse")
+            unread_1ce1b8a20()
+            (f_0xa88_weak as! UIViewController).dismiss(animated: flag, completion: nil)
+        }
+    }
+
+    // UNREAD 0x1cdee4964
+    func unread_1cdee4964() -> CurrentValueSubject<Bool, Never> {
+        fatalError("UNREAD 0x1cdee4964")
+    }
+
+    // UNREAD 0x1ce1c2918
+    func unread_1ce1c2918(_ controller: AnyObject?, _ flag: Bool) {
+        fatalError("UNREAD 0x1ce1c2918")
+    }
+
+    // UNREAD 0x1ce1b8a20
+    func unread_1ce1b8a20() {
+        fatalError("UNREAD 0x1ce1b8a20")
     }
 }
 #endif

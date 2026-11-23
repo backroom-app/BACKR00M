@@ -1356,6 +1356,7 @@ final class NowPlayingViewController: UIViewController {
     var f_0x7c0: AnyObject? = nil   // 0x1cded4b18
     var f_0xa88_weak: AnyObject? = nil   // 0x1cded4b2c
     var f_0xb90: AnyObject? = nil   // 0x1cded4b3c, 0x1e6368000
+    var f_0xe08: _UIViewGlass? = nil   // 0x1ce1bf7f0
     var f_0xe10: UIView? = nil   // 0x1e6368000
     var f_0xb98_u16: UInt16 = 2   // 0x1cded4b48
     var f_0x7b0: AnyObject? = nil   // 0x1cded4b54
