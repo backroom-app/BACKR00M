@@ -14,8 +14,10 @@ struct DirectoryListingView: View {
             if !audioFiles.isEmpty {
                 Section {
                     HStack(spacing: 14.33) {
-                        ActionPill(icon: "play.fill", title: "Play") { playDirectory(shuffled: false) }
-                        ActionPill(icon: "shuffle", title: "Shuffle") { playDirectory(shuffled: true) }
+                        Button { playDirectory(shuffled: false) } label: { Label("Play", systemImage: "play.fill") }
+                            .buttonStyle(.universal)
+                        Button { playDirectory(shuffled: true) } label: { Label("Shuffle", systemImage: "shuffle") }
+                            .buttonStyle(.universal)
                     }
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
