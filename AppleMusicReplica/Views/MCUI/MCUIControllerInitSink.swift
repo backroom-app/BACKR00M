@@ -107,6 +107,16 @@ extension MCUI.NowPlayingViewController {
         fatalError("UNREAD 0x1ce1b6874")
     }
 
+    // UNREAD 0x1ce1b64fc
+    func unread_1ce1b64fc(_ delegate: any NowPlayingViewControllerDelegate, _ a: inout Bool, _ b: inout Bool, _ flag: Bool) {
+        fatalError("UNREAD 0x1ce1b64fc")
+    }
+
+    // UNREAD 0x1ce1b67e8
+    func unread_1ce1b67e8(_ expanded: ExpandedViewController, _ style: UIUserInterfaceStyle, _ mode: UInt8) {
+        fatalError("UNREAD 0x1ce1b67e8")
+    }
+
     // 0x1ce1b6a6c
     func fn_1ce1b6a6c(_ style: UIUserInterfaceStyle, _ mode: UInt8) {
         // 0x1ce1b6bb0
