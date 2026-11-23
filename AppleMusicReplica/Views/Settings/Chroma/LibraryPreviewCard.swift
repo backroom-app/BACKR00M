@@ -157,7 +157,7 @@ struct LibrarySettingPreview: View {
             AnyView(PreviewLibraryScreen())
         }
         .aspectRatio(2.0, contentMode: .fit)
-        .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+        .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
         .listRowSeparator(.hidden, edges: .bottom)
     }
 }
