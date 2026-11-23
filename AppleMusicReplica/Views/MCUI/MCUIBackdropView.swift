@@ -281,7 +281,7 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
             return
         }
         let size = unread_1ce0c2cc4()
-        guard let context = cgImage.unread_1ce0c2ee0(Int(size.0), false, Int(size.1), false) else {
+        guard let context = cgImage.fn_1ce0c2ee0(Int(size.0), false, Int(size.1), false) else {
             fn_1ce0c2e10(b, completion)
             return
         }
@@ -324,14 +324,37 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
     }
 }
 
+// UNREAD 0x1ce0cbb94
+func unread_1ce0cbb94(_ a: AnyObject?, _ b: Int, _ c: Int, _ d: Int, _ e: CGColorSpace?, _ f: UInt32) -> CGContext? {
+    fatalError("UNREAD 0x1ce0cbb94")
+}
+
 extension CGImage {
-    // UNREAD 0x1ce0c2ee0
-    func unread_1ce0c2ee0(_ a: Int, _ b: Bool, _ c: Int, _ d: Bool) -> AnyObject? {
-        fatalError("UNREAD 0x1ce0c2ee0")
+    // UNREAD 0x1e79135f0
+    static var unread_1e79135f0: Logger {
+        fatalError("UNREAD 0x1e79135f0")
+    }
+
+    // 0x1ce0c2ee0
+    func fn_1ce0c2ee0(_ a: Int, _ b: Bool, _ c: Int, _ d: Bool) -> CGImage? {
+        let imageWidth = width
+        let w = min(imageWidth, b ? imageWidth : a)
+        let imageHeight = height
+        let h = min(imageHeight, d ? imageHeight : c)
+        guard colorSpace?.model?.rawValue == 0 || alphaInfo.rawValue == 6 || alphaInfo.rawValue == 2 else {
+            return self
+        }
+        let deviceRGB = CGColorSpaceCreateDeviceRGB()
+        guard let bitmap = unread_1ce0cbb94(nil, w, h, 0, deviceRGB, 5) else {
+            return self
+        }
+        CGImage.unread_1e79135f0.info("Redrawing incompatible image: \(String(describing: self))")
+        bitmap.draw(self, in: CGRect(x: 0, y: 0, width: Double(w), height: Double(h)), byTiling: false)
+        return bitmap.makeImage()
     }
 
     // UNREAD 0x1ce0c405c
-    func unread_1ce0c405c(_ a: AnyObject, _ b: Bool, _ c: MediaCoreUI.Backdrop.CompositeRenderer, _ d: (() -> Void)?, _ e: AnyObject, _ f: UIImage, _ g: Bool, _ h: MediaCoreUI.Backdrop.CompositeRenderer, _ i: Bool) {
+    func unread_1ce0c405c(_ a: CGImage, _ b: Bool, _ c: MediaCoreUI.Backdrop.CompositeRenderer, _ d: (() -> Void)?, _ e: CGImage, _ f: UIImage, _ g: Bool, _ h: MediaCoreUI.Backdrop.CompositeRenderer, _ i: Bool) {
         fatalError("UNREAD 0x1ce0c405c")
     }
 }

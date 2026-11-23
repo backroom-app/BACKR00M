@@ -1177,7 +1177,11 @@ private func unread_1cdffd9f4() -> Bool { fatalError("UNREAD 0x1cdffd9f4") }
 private func unread_1cdffdb4c(_ task: Task<Void, Never>) { fatalError("UNREAD 0x1cdffdb4c") }
 
 // 0x1cdfb3c20
-// UNREAD 0x1cdfb3c20
+func fn_1cdfb3c20(_ a: Any) -> Any {
+    // 0x1cdfb3c44
+    // 0x1cdfb3c6c
+    return a
+}
 // UNREAD 0x1ce1fa9e0
 func unread_1ce1fa9e0(_ arg1: AnyObject, _ arg2: Bool) { fatalError("UNREAD 0x1ce1fa9e0") }
 func fn_1cdffb8ec(_ arg1: AnyObject, _ arg2: Bool) {

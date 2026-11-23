@@ -411,7 +411,7 @@ func fn_1ce142178_p1(_ a: Any.Type, _ b: Any.Type, _ c: Any.Type) {
     // 0x1ce1422b0
     // 0x1ce1422dc
     // 0x1ce1422f8
-    _ = unread_1cdf6b38c()
+    // 0x1cdf6b38c
     // 0x1ce14230c
     // 0x1ce142348
     // 0x1ce14235c
@@ -420,8 +420,6 @@ func fn_1ce142178_p1(_ a: Any.Type, _ b: Any.Type, _ c: Any.Type) {
     // 0x1ce14242c
     // 0x1ce142460
 }
-// UNREAD 0x1cdf6b38c
-func unread_1cdf6b38c() -> Any { fatalError("UNREAD 0x1cdf6b38c") }
 
 
 // 0x1ce142320, 0x1ce142340
