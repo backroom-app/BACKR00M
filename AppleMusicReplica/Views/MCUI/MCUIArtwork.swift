@@ -214,6 +214,7 @@ extension MCUI.Artwork: View {
     // 0x1cdff6934
     func fn_1cdff6934(_ owner: Any, _ a: Any, _ b: Any) -> AnyView {
         let observed = fn_1cdeb0588(unread_1cdff6934_field20(owner), unread_1cdff6934_field28(owner)) // 0x1cdeb0588
+        // 0x1cdeb0cdc
         unread_1cdff6934_observationAccess(observed, unread_1cdff6934_keyPath()) // UNREAD 0x1cdff6934
         if unread_1cdff6934_flag12(observed) { // 0x1cdff69e0
             return AnyView(unread_1cdff6934_flagged()) // 0x1cdff69ec
@@ -261,7 +262,7 @@ extension MCUI.Artwork: View {
     }
 
     // UNREAD 0x1cdff6934
-    func unread_1cdff6934_field28(_ owner: Any) -> Any {
+    func unread_1cdff6934_field28(_ owner: Any) -> Bool {
         fatalError("UNREAD 0x1cdff6934")
     }
 
@@ -478,8 +479,8 @@ func fn_1ce09b73c(_ layer: CALayer, _ first: (Any, Any), _ second: (Any, Any), _
 func unread_1cdedae08(_ a: Any, _ b: Any) -> Bool { fatalError("UNREAD 0x1cdedae08") }
 // 0x1ce09b7f0
 func fn_1ce09b7f0(_ layer: CALayer) {
-    fn_1ce09b5ec(layer, unread_1ce205930_keyPath(), unread_1ce09b73c_firstFlag(layer), unread_1ce09ce6c_pointer())
-    fn_1ce09b5ec(layer, unread_1ce205950_keyPath(), unread_1ce09b73c_secondFlag(layer), unread_1ce09ce90_pointer())
+    fn_1ce09b5ec(layer, unread_1ce205930_keyPath(), unread_1ce09b73c_firstFlag(layer), fn_1ce09ce6c)
+    fn_1ce09b5ec(layer, unread_1ce205950_keyPath(), unread_1ce09b73c_secondFlag(layer), fn_1ce09ce90)
     if let target = unread_1ce09b7f0_target(layer) {
         let newFlag = unread_1ce09b73c_flag(layer)
         let oldFlag = unread_1ce09b7f0_targetFlag(target)
@@ -490,7 +491,7 @@ func fn_1ce09b7f0(_ layer: CALayer) {
     }
 }
 // 0x1ce09b5ec
-func fn_1ce09b5ec(_ layer: CALayer, _ keyPath: Any, _ flag: Bool, _ makeLayer: Any) {
+func fn_1ce09b5ec(_ layer: CALayer, _ keyPath: Any, _ flag: Bool, _ makeLayer: (Int) -> AnyClass) {
     if flag {
         if unread_1ce09b5ec_getAt(keyPath, layer) == nil {
             let created = unread_1ce09b5ec_create(makeLayer)
@@ -507,10 +508,14 @@ func fn_1ce09b5ec(_ layer: CALayer, _ keyPath: Any, _ flag: Bool, _ makeLayer: A
 func unread_1ce205930_keyPath() -> Any { fatalError("UNREAD 0x1ce205930") }
 // UNREAD 0x1ce205950
 func unread_1ce205950_keyPath() -> Any { fatalError("UNREAD 0x1ce205950") }
+// 0x1ce09ce6c
+func fn_1ce09ce6c(_ _: Int) -> AnyClass { unread_1ce09ce6c_class() }
 // UNREAD 0x1ce09ce6c
-func unread_1ce09ce6c_pointer() -> Any { fatalError("UNREAD 0x1ce09ce6c") }
+func unread_1ce09ce6c_class() -> AnyClass { fatalError("UNREAD 0x1ce09ce6c") }
+// 0x1ce09ce90
+func fn_1ce09ce90(_ _: Int) -> AnyClass { unread_1ce09ce90_class() }
 // UNREAD 0x1ce09ce90
-func unread_1ce09ce90_pointer() -> Any { fatalError("UNREAD 0x1ce09ce90") }
+func unread_1ce09ce90_class() -> AnyClass { fatalError("UNREAD 0x1ce09ce90") }
 // UNREAD 0x1ce09b73c
 func unread_1ce09b73c_firstFlag(_ layer: CALayer) -> Bool { fatalError("UNREAD 0x1ce09b73c") }
 // UNREAD 0x1ce09b73c
@@ -528,7 +533,7 @@ func unread_1ce09b5ec_getAt(_ keyPath: Any, _ layer: CALayer) -> AnyObject? { fa
 // UNREAD 0x1ce09b5ec
 func unread_1ce09b5ec_readAt(_ keyPath: Any, _ layer: CALayer) -> CALayer? { fatalError("UNREAD 0x1ce09b5ec") }
 // UNREAD 0x1ce09b5ec
-func unread_1ce09b5ec_create(_ makeLayer: Any) -> CALayer { fatalError("UNREAD 0x1ce09b5ec") }
+func unread_1ce09b5ec_create(_ makeLayer: (Int) -> AnyClass) -> CALayer { fatalError("UNREAD 0x1ce09b5ec") }
 // UNREAD 0x1ce09b5ec
 func unread_1ce09b5ec_setAt(_ keyPath: Any, _ layer: CALayer, _ value: CALayer) { fatalError("UNREAD 0x1ce09b5ec") }
 // UNREAD 0x1ce09b5ec
@@ -1038,33 +1043,37 @@ func unread_1cdece3d4(_ object: Any, _ second: Any, _ first: Any) { fatalError("
 func fn_1ce0a93e4(_ owner: Any, _ result: Any) {
     // 0x1cdeb0b54
     let metaA = unread_1ce0a93e4_metaA()
+    let bufferA = unread_1ce0a93e4_bufferA(metaA)
     // 0x1cdeb0b54
     let metaB = unread_1ce0a93e4_metaB()
+    let bufferB = unread_1ce0a93e4_bufferB(metaB)
     // 0x1cdece110
-    let objectA = fn_1cdece110(0)
+    let metaX = fn_1cdece110(0)
+    let bufferC = unread_1ce0a93e4_bufferC(metaX)
     // 0x1cdeb0b54
-    let metaD = unread_1ce0a93e4_metaD()
-    let flag = unread_1ce0a95c4(owner, metaD)
-    if flag == 1 {
-        unread_1ce0a93e4_lazyStateInit(result, objectA, fn_1ce0a9794)
+    let metaE = unread_1ce0a93e4_metaE()
+    let bufferE = unread_1ce0a93e4_bufferE(metaE)
+    // 0x1cdeb0b54
+    let metaF = unread_1ce0a93e4_metaF()
+    if unread_1ce0a93e4_enumTag(owner, 1, metaF) == 1 {
+        unread_1ce0a93e4_lazyStateInit(result, metaX, fn_1ce0a9794)
     } else {
         // 0x1cdf257ac
-        let flag2 = unread_1ce0a95c4(owner, metaD)
-        if flag2 == 1 {
+        if unread_1ce0a93e4_enumTag(bufferE, 1, metaF) == 1 {
             fatalError()
         }
-        let stateValue = unread_1ce0a93e4_stateValue(metaD)
+        // 0x1d014c0f0
+        let stateValue = unread_1ce0a93e4_stateValue(metaF, bufferC)
         // 0x1cdebd834
-        let bufferB = unread_1ce0a93e4_bufferB(metaB)
         _ = fn_1cdece3d4(stateValue, bufferB, fn_1cdece110)
         let initial = unread_1ce0a93e4_initialWord()
         unread_1ce0a93e4_witnessInit(bufferB, initial, metaB)
-        let bufferA = unread_1ce0a93e4_bufferA(metaA)
+        let fieldOffsetA = unread_1ce0a93e4_fieldOffset(metaA)
         unread_1ce0a93e4_takeInto(bufferA, bufferB, metaB)
-        unread_1ce0a93e4_zeroField(bufferA)
+        unread_1ce0a93e4_zeroField(bufferA, fieldOffsetA)
         // 0x1cdeb0b54
-        let metaF = unread_1ce0a93e4_metaF()
-        if !unread_1ce0a93e4_sameSize(metaA, metaF) {
+        let metaG = unread_1ce0a93e4_metaG()
+        if unread_1ce0a93e4_sizeOf(metaA) != unread_1ce0a93e4_sizeOf(metaG) {
             fatalError()
         }
         // 0x1cdf257ac
@@ -1075,8 +1084,6 @@ func fn_1ce0a93e4(_ owner: Any, _ result: Any) {
 }
 // 0x1cdece110
 func fn_1cdece110(_ index: Int) -> Any { ArtworkCornerStyle.self }
-// UNREAD 0x1ce0a95c4
-func unread_1ce0a95c4(_ owner: Any, _ objectA: Any) -> Int { fatalError("UNREAD 0x1ce0a95c4") }
 // 0x1ce0a9794
 func fn_1ce0a9794(_ result: Any) {
     unread_1ce0a9794_clearFirstWord(result)
@@ -1091,16 +1098,21 @@ func unread_1ce0a9794_initialValue() -> Int32 { fatalError("UNREAD 0x1ce0a9794")
 func unread_1ce0a9794_witnessInit(_ result: Any, _ offset: Int, _ initial: Int32, _ style: Any.Type) { fatalError("UNREAD 0x1ce0a9794") }
 func unread_1ce0a93e4_metaA() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
 func unread_1ce0a93e4_metaB() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_metaD() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
+func unread_1ce0a93e4_metaE() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
 func unread_1ce0a93e4_metaF() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
+func unread_1ce0a93e4_metaG() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
 func unread_1ce0a93e4_bufferA(_ meta: Any) -> Any { fatalError("UNREAD 0x1ce0a93e4") }
 func unread_1ce0a93e4_bufferB(_ meta: Any) -> Any { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_stateValue(_ meta: Any) -> Any { fatalError("UNREAD 0x1ce0a9634") }
+func unread_1ce0a93e4_bufferC(_ meta: Any) -> Any { fatalError("UNREAD 0x1ce0a93e4") }
+func unread_1ce0a93e4_bufferE(_ meta: Any) -> Any { fatalError("UNREAD 0x1ce0a93e4") }
+func unread_1ce0a93e4_enumTag(_ value: Any, _ emptyCases: Int, _ meta: Any) -> Int { fatalError("UNREAD 0x1ce0a93e4") }
+func unread_1ce0a93e4_stateValue(_ meta: Any, _ buffer: Any) -> Any { fatalError("UNREAD 0x1d014c0f0") }
 func unread_1ce0a93e4_initialWord() -> Int32 { fatalError("UNREAD 0x1ce0a93e4") }
 func unread_1ce0a93e4_witnessInit(_ value: Any, _ initial: Int32, _ meta: Any) { fatalError("UNREAD 0x1ce0a93e4") }
+func unread_1ce0a93e4_fieldOffset(_ meta: Any) -> Int { fatalError("UNREAD 0x1ce0a93e4") }
 func unread_1ce0a93e4_takeInto(_ dest: Any, _ src: Any, _ meta: Any) { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_zeroField(_ value: Any) { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_sameSize(_ a: Any, _ b: Any) -> Bool { fatalError("UNREAD 0x1ce0a93e4") }
+func unread_1ce0a93e4_zeroField(_ buffer: Any, _ offset: Int) { fatalError("UNREAD 0x1ce0a93e4") }
+func unread_1ce0a93e4_sizeOf(_ meta: Any) -> Int { fatalError("UNREAD 0x1ce0a93e4") }
 func unread_1ce0a93e4_lazyStateInit(_ out: Any, _ valueType: Any, _ thunk: (Any) -> Void) { fatalError("UNREAD 0x1ce0a93e4") }
 
 // 0x1cdee9838
