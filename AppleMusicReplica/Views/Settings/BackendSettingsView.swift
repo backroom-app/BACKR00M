@@ -65,6 +65,7 @@ struct BackendSettingsView: View {
                     NavigationLink { ArchiveView() } label: { settingsTile("Deleted Songs", icon: "trash.fill", detail: archivedFiles.isEmpty ? "" : "\(archivedFiles.count)") }
                     settingsPage("Fix Songs", icon: "wrench.and.screwdriver.fill") { fixSongsSection }
                 }
+                regenerateSection
                 Section {
                     NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") }
                     NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") }
@@ -301,21 +302,12 @@ struct BackendSettingsView: View {
         }
     }
 
-    private var fixSongsSection: some View {
+    private var regenerateSection: some View {
         Section {
             Button {
                 confirmRegenerate = true
             } label: {
-                HStack {
-                    settingsLabel("Manage missing songs", icon: "externaldrive")
-                    Spacer()
-                    if !library.isScanning, missingTracks.isEmpty {
-                        DoneCheckBadge()
-                    } else {
-                        Text("\(missingTracks.count) missing")
-                            .foregroundStyle(.orange)
-                    }
-                }
+                settingsTile("Regenerate Database", icon: "arrow.clockwise", detail: missingTracks.isEmpty ? "" : "\(missingTracks.count) missing")
             }
             .buttonStyle(.plain)
             .disabled(library.isScanning)
@@ -337,6 +329,11 @@ struct BackendSettingsView: View {
                     }
                 }
             }
+        }
+    }
+
+    private var fixSongsSection: some View {
+        Section {
             NavigationLink {
                 TrimManagerView()
             } label: {
