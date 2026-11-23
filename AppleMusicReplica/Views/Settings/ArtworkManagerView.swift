@@ -55,7 +55,6 @@ struct ArtworkManagerView: View {
                                 .padding(.top, 10)
                             }
                         }
-                        .animation(.default, value: expandedArtworkAlbums.contains(album.key))
                     }
                 }
             }
