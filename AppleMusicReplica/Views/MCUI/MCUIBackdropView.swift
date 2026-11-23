@@ -234,10 +234,19 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
         let range = unread_1ce0c38dc_range()
         let flag = range.1 < range.0
         let isOne = fn_1ce0c38dc_scale() == 1.0
+        let levels = fn_1ce0c38dc_levels(isOne, flag)
         unread_1ce0c38dc_storeFlag(flag)
-        unread_1ce0c38dc_storeLevels(isOne, flag)
+        unread_1ce0c38dc_storeLevels(levels, flag)
         unread_1ce0c38dc_storeFlagOnLayer(flag)
-        unread_1ce0c38dc_storeLevel()
+        unread_1ce0c38dc_storeLevel(levels.0)
+    }
+
+    // 0x1ce0c38dc
+    func fn_1ce0c38dc_levels(_ isOne: Bool, _ flag: Bool) -> (Float, Float) {
+        if flag {
+            return isOne ? (2.4, 120) : (2.9, 200)
+        }
+        return isOne ? (2.0, 85) : (2.4, 160)
     }
 
     // UNREAD 0x1ce0c38dc
@@ -250,13 +259,13 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
     func unread_1ce0c38dc_storeFlag(_ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }
 
     // UNREAD 0x1ce0c38dc
-    func unread_1ce0c38dc_storeLevels(_ isOne: Bool, _ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }
+    func unread_1ce0c38dc_storeLevels(_ levels: (Float, Float), _ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }
 
     // UNREAD 0x1ce0c38dc
     func unread_1ce0c38dc_storeFlagOnLayer(_ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }
 
     // UNREAD 0x1ce0c38dc
-    func unread_1ce0c38dc_storeLevel() { fatalError("UNREAD 0x1ce0c38dc") }
+    func unread_1ce0c38dc_storeLevel(_ level: Float) { fatalError("UNREAD 0x1ce0c38dc") }
 
     // 0x1ce0c2bd8
     func fn_1ce0c2bd8(_ image: UIImage?, _ a: Bool, _ b: Bool, _ completion: (() -> Void)?) {
