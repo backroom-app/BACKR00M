@@ -27,7 +27,12 @@ extension MCUI {
             }
         }
         var onWindowChanged: ((UIWindow?) -> Void)?
-        // UNREAD 0x1cdeec620
+        // 0x1cdeec620
+        override init(frame: CGRect) {
+            onWindowReceived = nil
+            onWindowChanged = nil
+            super.init(frame: frame)
+        }
         // 0x1ce1bd540
         // 0x1ce1bd814
 

@@ -81,7 +81,7 @@ extension MCUI {
             let renderer = MediaCoreUI.Backdrop.CompositeRenderer(context: context,
                                                                   configuration: MediaCoreUI.Backdrop.ViewConfiguration(useMask: false))   // 0x1ce122ce0, 0x1ce0c3544
             renderer.unread_1ce122d0c()   // UNREAD 0x1ce122d0c, 0x1ce122d14
-            renderer.unread_1ce0c38dc()   // 0x1ce122d18
+            renderer.fn_1ce0c38dc()   // 0x1ce122d18
             renderer.setPlaceholderColor(UIColor.systemGray, animated: false)   // 0x1ce122d28, 0x1ce122d3c, 0x1ce0c5714
             renderer.colorPixelFormat = context.pixelFormat   // 0x1ce122d48, 0x1ce0c1fbc, 0x1e6365b30
             // 0x1ce122d54, 0x1ce122d74, 0x1ce0c2bd8
@@ -240,10 +240,34 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
         fatalError("UNREAD 0x1ce122d0c")
     }
 
-    // UNREAD 0x1ce0c38dc
-    func unread_1ce0c38dc() {
-        fatalError("UNREAD 0x1ce0c38dc")
+    // 0x1ce0c38dc
+    func fn_1ce0c38dc() {
+        let range = unread_1ce0c38dc_range()
+        let flag = range.1 < range.0
+        let isOne = unread_1ce0c38dc_scale() == 1.0
+        unread_1ce0c38dc_storeFlag(flag)
+        unread_1ce0c38dc_storeLevels(isOne, flag)
+        unread_1ce0c38dc_storeFlagOnLayer(flag)
+        unread_1ce0c38dc_storeLevel()
     }
+
+    // UNREAD 0x1ce0c38dc
+    func unread_1ce0c38dc_range() -> (Double, Double) { fatalError("UNREAD 0x1ce0c38dc") }
+
+    // UNREAD 0x1ce0c38dc
+    func unread_1ce0c38dc_scale() -> Float { fatalError("UNREAD 0x1ce0c38dc") }
+
+    // UNREAD 0x1ce0c38dc
+    func unread_1ce0c38dc_storeFlag(_ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }
+
+    // UNREAD 0x1ce0c38dc
+    func unread_1ce0c38dc_storeLevels(_ isOne: Bool, _ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }
+
+    // UNREAD 0x1ce0c38dc
+    func unread_1ce0c38dc_storeFlagOnLayer(_ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }
+
+    // UNREAD 0x1ce0c38dc
+    func unread_1ce0c38dc_storeLevel() { fatalError("UNREAD 0x1ce0c38dc") }
 
     // 0x1ce0c2bd8
     func fn_1ce0c2bd8(_ image: UIImage?, _ a: Bool, _ b: Bool, _ completion: (() -> Void)?) {

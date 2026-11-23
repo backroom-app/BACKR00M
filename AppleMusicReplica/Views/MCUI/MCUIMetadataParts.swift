@@ -114,7 +114,7 @@ extension MCUI {
         // 0x1cdf55fec
         func body(content: Content) -> some View {
             // 0x1cdf55674
-            unread_1ce0ede38(
+            fn_1ce0ede38(
                 Button(action: { unread_1cdf56ae0(self) }) {
                     unread_1cdf56b64(content)
                 }
@@ -128,8 +128,13 @@ extension MCUI {
         // UNREAD 0x1cdf56b64
         func unread_1cdf56b64(_ content: Content) -> some View { fatalError("UNREAD 0x1cdf56b64") }
 
+        // 0x1ce0ede38
+        func fn_1ce0ede38<V: View>(_ view: V) -> some View {
+            view.modifier(unread_1ce0ede38_geometryAction())
+        }
+
         // UNREAD 0x1ce0ede38
-        func unread_1ce0ede38<V: View>(_ view: V) -> some View { fatalError("UNREAD 0x1ce0ede38") }
+        func unread_1ce0ede38_geometryAction() -> some ViewModifier { fatalError("UNREAD 0x1ce0ede38") }
     }
 }
 

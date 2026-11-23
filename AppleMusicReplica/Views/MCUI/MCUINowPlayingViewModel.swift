@@ -557,6 +557,8 @@ extension MCUI.NPVM {
         let jumpSubject = PassthroughSubject<Double, Never>()
         // 0x1ce1309ec
     }
+    // 0x1cdee451c
+    func fn_1cdee451c(_ type: TimeControl.Type) -> TimeControl { TimeControl() }
     #endif
     // 0x1ce23a260, 0x1cded00f8
     // 0x1cdec8688, 0x1cdec86e4
@@ -747,8 +749,47 @@ import Foundation
 
 // UNREAD 0x1cdeb0b54
 // UNREAD 0x1d013e990
+// 0x1cded3bf0
+func fn_1cded3bf0(_ key: String, _ storage: Any) -> (bucket: Int, found: Bool) {
+    return fn_1cded3c08(key, storage, fn_1cded3f28)
+}
+
+// 0x1cded3c08
+func fn_1cded3c08(_ key: String, _ storage: Any, _ find: (String, Int, Any) -> (bucket: Int, found: Bool)) -> (bucket: Int, found: Bool) {
+    let seed = unread_1cded3c08_seed(storage)
+    // UNREAD 0x1cded3c08
+    var hasher = unread_1cded3c08_hasher(seed)
+    key.hash(into: &hasher)
+    let hash = hasher._finalize()
+    return find(key, hash, storage)
+}
+
+// UNREAD 0x1cded3c08
+func unread_1cded3c08_seed(_ storage: Any) -> Int { fatalError("UNREAD 0x1cded3c08") }
+// UNREAD 0x1cded3c08
+func unread_1cded3c08_hasher(_ seed: Int) -> Hasher { fatalError("UNREAD 0x1cded3c08") }
+
+// 0x1cded3f28
+func fn_1cded3f28(_ key: String, _ hash: Int, _ storage: Any) -> (bucket: Int, found: Bool) {
+    let scale = unread_1cded3f28_scale(storage)
+    let notMask = -1 << Int(scale)
+    let mask = ~notMask
+    var bucket = hash & mask
+    while unread_1cded3f28_isOccupied(storage, bucket) {
+        if unread_1cded3f28_keyAt(storage, bucket) == key {
+            return (bucket: bucket, found: true)
+        }
+        bucket = (bucket + 1) & mask
+    }
+    return (bucket: bucket, found: false)
+}
+
 // UNREAD 0x1cded3f28
-// UNREAD 0x1cded3bf0
+func unread_1cded3f28_scale(_ storage: Any) -> UInt8 { fatalError("UNREAD 0x1cded3f28") }
+// UNREAD 0x1cded3f28
+func unread_1cded3f28_isOccupied(_ storage: Any, _ bucket: Int) -> Bool { fatalError("UNREAD 0x1cded3f28") }
+// UNREAD 0x1cded3f28
+func unread_1cded3f28_keyAt(_ storage: Any, _ bucket: Int) -> String { fatalError("UNREAD 0x1cded3f28") }
 // UNREAD 0x1e0169450
 // UNREAD 0x1d0140050
 // UNREAD 0x1d013ff30
@@ -783,7 +824,7 @@ extension HostedContent {
 }
 
 private func unreadKeyPath_1ce1fa9a8() -> AnyKeyPath { fatalError("UNREAD 0x1ce1fa9a8") }
-private func fn_1cdee44d4() -> WindowProperties.Type { WindowProperties.self } // 0x1cdee44d4
+// 0x1cdee44d4
 private func registrarAddress(of obj: AnyObject) -> Observation.Registrar { fatalError("UNREAD ivar 0x1e7911000+0x7b0") }
 private func fieldRaw64(of obj: AnyObject, at off: Int) -> UInt64 { fatalError("UNREAD ivar 0x1e6362000+0x260") }
 private final class AllocBoxA { var weakSelf: AnyObject? = nil }
@@ -869,7 +910,6 @@ extension NowPlayingViewModel.BackgroundArtwork {
         // 0x1cdf5f088, 0x1cdf5f0a0
         // 0x1cdf5f0a4
         // 0x1cdf5f0a8, 0x1cdf5f0c0, 0x1cdf5f538
-        // UNREAD 0x1cdf5f538
 
         // 0x1cdf5f0c8, 0x1cdf5f0d4
         // 0x1ce074d08
@@ -923,7 +963,7 @@ extension NowPlayingViewModel.BackgroundArtwork {
 // 0x1cdffd520, 0x1cdffb278
 // 0x1cdffd524, 0x1cdffd528
 final class HostedContentApplyContext { var hostedContent: HostedContent; var old: UInt8; var new: UInt8; init(hostedContent: HostedContent, old: UInt8, new: UInt8) { self.hostedContent = hostedContent; self.old = old; self.new = new } }
-func fn_1cdffd504(_ context: HostedContentApplyContext, _ value: WindowProperties) { context.hostedContent.react(context.old, context.new) } // 0x1cdffd504
+func fn_1cdffd504(_ context: HostedContentApplyContext) { context.hostedContent.react(context.old, context.new) } // 0x1cdffd504
 
 // 0x1cdffd52c
 // 0x1cdffd52c
@@ -994,7 +1034,7 @@ final class HostedContent {
         }
 
         // 0x1cdff9378, 0x1cdff93a4
-        if unread_1cdeeeb38(selectedContent, id) {
+        if fn_1cdeeeb38(selectedContent?.id, id) {
             // 0x1cdff93c0, 0x1cdff9418
             _$observationRegistrar.withMutation(of: self, keyPath: \.selectedContent) {
                 selectedContent = id
@@ -1024,7 +1064,7 @@ final class HostedContent {
 
                 // 0x1cdff9634, 0x1cdff9660
                 let lastSelected = defaultContent
-                if unread_1cdeeeb38(lastSelected, selected) {
+                if fn_1cdeeeb38(lastSelected?.id, selected) {
                     // 0x1cdff9664, 0x1cdff96b4
                     _$observationRegistrar.withMutation(of: self, keyPath: \.defaultContent) {
                         defaultContent = selected
@@ -1040,7 +1080,12 @@ final class HostedContent {
         fn_1cdff9874(flag)
     }
 
-    private func unread_1cdeeeb38(_ a: ID?, _ b: ID?) -> Bool { fatalError("UNREAD 0x1cdeeeb38") }
+    // 0x1cdeeeb38
+    private func fn_1cdeeeb38(_ a: String?, _ b: String?) -> Bool {
+        guard let a else { return b != nil }
+        guard let b else { return true }
+        return a != b
+    }
 
     // UNREAD 0x1cdee44d4, 0x1cdeb1300, 0x1cdeb13fc
     private func track(_ keyPathSlot: String) {}
@@ -1252,19 +1297,70 @@ extension HostedContent {
     func fn_1cdff9874(_ flag: Bool) {
         _$observationRegistrar.access(self, keyPath: \.selectedContent) // 0x1cdff9900
         guard let selected = selectedContent else {
-            unread_1cdff99dc(nil, flag) // 0x1cdff99bc
+            fn_1cdff99dc(nil, flag) // 0x1cdff99bc
             return
         }
         _$observationRegistrar.access(self, keyPath: \.contentAvailability) // 0x1cdff993c
         if contentAvailability[selected] == true {
-            unread_1cdff99dc(selected, flag) // 0x1cdff998c
+            fn_1cdff99dc(selected, flag) // 0x1cdff998c
         } else {
-            unread_1cdff99dc(nil, flag) // 0x1cdff99bc
+            fn_1cdff99dc(nil, flag) // 0x1cdff99bc
+        }
+    }
+
+    // 0x1cdff99dc
+    func fn_1cdff99dc(_ content: ID?, _ flag: Bool) {
+        // 0x1cdff9d50, 0x1cdff9d64
+        let oldContent = _displayedContent
+        // 0x1cdff9d80, 0x1cdff9d8c, 0x1cdffa1a4, 0x1cdffa1c8, 0x1cdffa28c
+        if oldContent == content {
+            return
+        }
+        // 0x1cdff9e14, 0x1cdff9e68, 0x1cdff9e80
+        let logger = MCUI.nowPlayingLogger
+        let oldText = oldContent ?? "nil"
+        let newText = content ?? "nil"
+        // 0x1cdff9e90, 0x1cdff9fb4
+        if logger.isEnabled(type: .default) {
+            logger.log(level: .default, "Displayed content changing from \(oldText, privacy: .public) to \(newText, privacy: .public), animated=\(flag, privacy: .public)")
+        }
+        // 0x1cdffa010, 0x1cdffa050, 0x1cdffa054
+        var target: AnyObject? = nil
+        if let oldContent {
+            target = unread_1cdffa054_target(oldContent)
+        }
+        if flag {
+            // 0x1cdffa2b8
+            unread_1cdffa2b8_flagged(target, content)
+            return
+        }
+        // 0x1cdffa0b0, 0x1cdffa0b8
+        unread_1cdffa0b8_delegateCall(target)
+        // 0x1cdffa0f0, 0x1cdffa0f4
+        if unread_1cdffa0f4_transportFlag() {
+            // 0x1cdffa10c
+            unread_1cdffa10c_setFlag()
+        } else {
+            // 0x1cdffa1d4, 0x1cdffa1dc
+            unread_1cdffa1d4_clearFlag()
+        }
+        // 0x1cdffa1e4, 0x1cdffa208, 0x1cdffa218
+        if oldContent != content {
+            _$observationRegistrar.withMutation(of: self, keyPath: \._displayedContent) {
+                _displayedContent = content
+            }
+        } else {
+            _displayedContent = content
         }
     }
 }
 
-func unread_1cdff99dc(_ content: ID?, _ flag: Bool) { fatalError("UNREAD 0x1cdff99dc") }
+func unread_1cdffa054_target(_ key: ID) -> AnyObject? { fatalError("UNREAD 0x1cdffa054") }
+func unread_1cdffa2b8_flagged(_ target: AnyObject?, _ content: ID?) { fatalError("UNREAD 0x1cdffa2b8") }
+func unread_1cdffa0b8_delegateCall(_ target: AnyObject?) { fatalError("UNREAD 0x1cdffa0b8") }
+func unread_1cdffa0f4_transportFlag() -> Bool { fatalError("UNREAD 0x1cdffa0f4") }
+func unread_1cdffa10c_setFlag() { fatalError("UNREAD 0x1cdffa10c") }
+func unread_1cdffa1d4_clearFlag() { fatalError("UNREAD 0x1cdffa1d4") }
 
 // 0x1cdff9874, 0x1cdeb13fc, 0x1cdee44d4
 // 0x1cdeeeb38, 0x1cdebcb1c, 0x1cdffe54c, 0x1cdffe4e4, 0x1cdffe534
@@ -1372,7 +1468,7 @@ func wave9_viewModelInitPartA_0x1cdec849c() {
     vm[0x60] = objI  // 0x1cdec8720
     let objJ = TimeControl.self  // 0x1cdec8728
     // 0x1cdec8734
-    vm[0x68] = Init_0x1cdee451c(objJ)  // 0x1cdec8740
+    vm[0x68] = fn_1cdee451c(objJ)  // 0x1cdec8740
     let objK = ClassAt_0x1ce11a3d8()  // 0x1cdec8748
     objK[0x10] = 0  // 0x1cdec8758
     vm[0x80] = objK  // 0x1cdec875c
