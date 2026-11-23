@@ -45,6 +45,10 @@ extension MCUI {
         let content: Content
         var isActive: Bool
         let configuration: MarqueeConfiguration
+        @Environment(\.marqueeBoundsRestrictedEdges) var boundsRestrictedEdges: Set<HorizontalEdge>
+        @Environment(\.badge) var badge: MCUI.BadgeConfiguration?
+        @Environment(\.marqueeCanExtendContentBeyondFrame) var canExtendContentPastFrame: Bool
+        @Environment(\.marqueeFeathering) var feathering: [HorizontalEdge: CGFloat]
         let legacyFeathering: CGFloat?
     }
 
@@ -444,13 +448,11 @@ func fn_1ce142694<Content: View>(_ marquee: MCUI.Marquee<Content>) -> some View 
 // 0x1ce1426bc
 // 0x1ce1426c4
 func fn_1ce142694_length<Content: View>(_ marquee: MCUI.Marquee<Content>) -> CGFloat {
-    let canExtendField = unread_1ce1426b0_canExtendField(marquee)
-    if !fn_1cdedae08(canExtendField.0, canExtendField.1) {
+    if !marquee.canExtendContentPastFrame {
         return 0
     }
     // 0x1ce1426cc
-    let restrictedField = unread_1ce1426d4_restrictedField(marquee)
-    if MCUI.fn_1ce140f20(.trailing, MCUI.fn_1ce001be8(restrictedField.0, restrictedField.1)) {
+    if MCUI.fn_1ce140f20(.trailing, marquee.boundsRestrictedEdges) {
         return 0
     }
     // 0x1ce142728
@@ -459,8 +461,7 @@ func fn_1ce142694_length<Content: View>(_ marquee: MCUI.Marquee<Content>) -> CGF
         return 0
     }
     // 0x1ce142770
-    let lengthsField = unread_1ce142778_lengthsField(marquee)
-    let lengths = MCUI.fn_1ce001fa8(lengthsField.0, lengthsField.1)
+    let lengths = marquee.feathering
     var trailingLength: CGFloat = 8
     if !lengths.isEmpty {
         if let found = unread_1ce095de4_value(.trailing, lengths) {
@@ -469,14 +470,8 @@ func fn_1ce142694_length<Content: View>(_ marquee: MCUI.Marquee<Content>) -> CGF
     }
     return -trailingLength
 }
-// UNREAD 0x1ce1426b0
-func unread_1ce1426b0_canExtendField<Content: View>(_ marquee: MCUI.Marquee<Content>) -> (KeyPath<EnvironmentValues, Bool>, UInt8) { fatalError("UNREAD 0x1ce1426b0") }
-// UNREAD 0x1ce1426d4
-func unread_1ce1426d4_restrictedField<Content: View>(_ marquee: MCUI.Marquee<Content>) -> (KeyPath<EnvironmentValues, Set<HorizontalEdge>>, Bool) { fatalError("UNREAD 0x1ce1426d4") }
 // UNREAD 0x1ce142728
 func unread_1ce142728_badge<Content: View>(_ marquee: MCUI.Marquee<Content>) -> (Bool, AnyObject?) { fatalError("UNREAD 0x1ce142728") }
-// UNREAD 0x1ce142778
-func unread_1ce142778_lengthsField<Content: View>(_ marquee: MCUI.Marquee<Content>) -> (KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, Bool) { fatalError("UNREAD 0x1ce142778") }
 // UNREAD 0x1ce095de4
 func unread_1ce095de4_value(_ edge: HorizontalEdge, _ lengths: [HorizontalEdge: CGFloat]) -> CGFloat? { fatalError("UNREAD 0x1ce095de4") }
 // UNREAD 0x1ce142694
