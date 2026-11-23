@@ -440,7 +440,7 @@ func unread_1ce142694_length<Content: View>(_ marquee: MCUI.Marquee<Content>) ->
 // UNREAD 0x1ce142694
 func unread_1ce142694_body<Content: View>(_ marquee: MCUI.Marquee<Content>, _ edges: Edge.Set, _ length: CGFloat?) -> some View { fatalError("UNREAD 0x1ce142694") }
 // UNREAD 0x1ce1426a8, 0x1ce14e738
-// UNREAD 0x1ce1426c4, 0x1cdedae08, 0x1ce142718
+// UNREAD 0x1ce1426c4, 0x1ce142718
 // 0x1ce1426e4, 0x1ce142700, 0x1ce001be8
 // 0x1ce140f20
 // UNREAD 0x1ce142728, 0x1ce142748, 0x1ce001db4
@@ -613,16 +613,6 @@ extension MCUI {
     // 0x1cdec028c
     // 0x1cdec0244
     // UNREAD 0x1cdec72b8
-
-    // 0x1cdedae08
-    static func fn_1cdedae08(_ keyPath: KeyPath<EnvironmentValues, Bool>, _ value: Bool, _ hasValue: Bool) -> Bool {
-        if hasValue { // 0x1cdedaea8
-            return value // 0x1cdedaf98
-        }
-        // UNREAD 0x1cdedaeb0
-        // 0x1d014a720
-        return EnvironmentValues()[keyPath: keyPath] // 0x1cdedaf68..0x1cdedaf78
-    }
 
     // 0x1ce140f20
     static func fn_1ce140f20(_ edge: HorizontalEdge, _ edges: Set<HorizontalEdge>) -> Bool {
