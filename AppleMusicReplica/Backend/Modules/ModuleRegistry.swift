@@ -85,9 +85,9 @@ final class ModuleRegistry: ObservableObject {
     static let catalog: [CatalogEntry] = [
         CatalogEntry(name: "YouTube Music Direct",
                      kind: "Source", roles: [.streaming],
-                     source: "gliddd4/backroom-ytmusic (GitHub)",
+                     source: "backroom-app/streaming (GitHub)",
                      description: "YouTube Music search with direct audio playback + download support.",
-                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/youtubeMusicDirect.js")!,
+                     url: URL(string: "https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js")!,
                      verified: true),
         CatalogEntry(name: "Web Catalog",
                      kind: "Web", roles: [.catalog, .lyrics, .trackers],
