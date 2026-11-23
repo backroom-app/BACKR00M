@@ -463,21 +463,76 @@ func fn_1ce09d75c(_ layer: CALayer, _ fields: (Any, UInt8, Any, UInt8, UInt8)) {
 func fn_1ce09b73c(_ layer: CALayer, _ first: (Any, Any), _ second: (Any, Any), _ flag: UInt8) {
     let firstFlag = unread_1cdedae08(first.0, first.1)
     unread_1ce09b73c_setFirstFlag(layer, firstFlag)
-    unread_1ce09b7f0(layer)
+    fn_1ce09b7f0(layer)
     let secondFlag = unread_1cdedae08(second.0, second.1)
     unread_1ce09b73c_setSecondFlag(layer, secondFlag)
-    unread_1ce09b7f0(layer)
+    fn_1ce09b7f0(layer)
     let oldFlag = unread_1ce09b73c_flag(layer)
     unread_1ce09b73c_setFlag(layer, flag)
     if oldFlag != flag {
-        unread_1ce09b7f0(layer)
+        fn_1ce09b7f0(layer)
         layer.setNeedsLayout()
     }
 }
 // UNREAD 0x1cdedae08
 func unread_1cdedae08(_ a: Any, _ b: Any) -> Bool { fatalError("UNREAD 0x1cdedae08") }
+// 0x1ce09b7f0
+func fn_1ce09b7f0(_ layer: CALayer) {
+    fn_1ce09b5ec(layer, unread_1ce205930_keyPath(), unread_1ce09b73c_firstFlag(layer), unread_1ce09ce6c_pointer())
+    fn_1ce09b5ec(layer, unread_1ce205950_keyPath(), unread_1ce09b73c_secondFlag(layer), unread_1ce09ce90_pointer())
+    if let target = unread_1ce09b7f0_target(layer) {
+        let newFlag = unread_1ce09b73c_flag(layer)
+        let oldFlag = unread_1ce09b7f0_targetFlag(target)
+        unread_1ce09b7f0_setTargetFlag(target, newFlag)
+        if oldFlag != newFlag {
+            unread_1ce09b7f0_setNeedsLayout(target)
+        }
+    }
+}
+// 0x1ce09b5ec
+func fn_1ce09b5ec(_ layer: CALayer, _ keyPath: Any, _ flag: Bool, _ makeLayer: Any) {
+    if flag {
+        if unread_1ce09b5ec_getAt(keyPath, layer) == nil {
+            let created = unread_1ce09b5ec_create(makeLayer)
+            unread_1ce09b5ec_setAt(keyPath, layer, created)
+            layer.addSublayer(created)
+            layer.setNeedsLayout()
+        }
+    } else if let sublayer = unread_1ce09b5ec_readAt(keyPath, layer) {
+        sublayer.removeFromSuperlayer()
+        unread_1ce09b5ec_clearAt(keyPath, layer)
+    }
+}
+// UNREAD 0x1ce205930
+func unread_1ce205930_keyPath() -> Any { fatalError("UNREAD 0x1ce205930") }
+// UNREAD 0x1ce205950
+func unread_1ce205950_keyPath() -> Any { fatalError("UNREAD 0x1ce205950") }
+// UNREAD 0x1ce09ce6c
+func unread_1ce09ce6c_pointer() -> Any { fatalError("UNREAD 0x1ce09ce6c") }
+// UNREAD 0x1ce09ce90
+func unread_1ce09ce90_pointer() -> Any { fatalError("UNREAD 0x1ce09ce90") }
+// UNREAD 0x1ce09b73c
+func unread_1ce09b73c_firstFlag(_ layer: CALayer) -> Bool { fatalError("UNREAD 0x1ce09b73c") }
+// UNREAD 0x1ce09b73c
+func unread_1ce09b73c_secondFlag(_ layer: CALayer) -> Bool { fatalError("UNREAD 0x1ce09b73c") }
 // UNREAD 0x1ce09b7f0
-func unread_1ce09b7f0(_ layer: CALayer) { fatalError("UNREAD 0x1ce09b7f0") }
+func unread_1ce09b7f0_target(_ layer: CALayer) -> AnyObject? { fatalError("UNREAD 0x1ce09b7f0") }
+// UNREAD 0x1ce09b7f0
+func unread_1ce09b7f0_targetFlag(_ target: AnyObject) -> UInt8 { fatalError("UNREAD 0x1ce09b7f0") }
+// UNREAD 0x1ce09b7f0
+func unread_1ce09b7f0_setTargetFlag(_ target: AnyObject, _ value: UInt8) { fatalError("UNREAD 0x1ce09b7f0") }
+// UNREAD 0x1ce09b7f0
+func unread_1ce09b7f0_setNeedsLayout(_ target: AnyObject) { fatalError("UNREAD 0x1ce09b7f0") }
+// UNREAD 0x1ce09b5ec
+func unread_1ce09b5ec_getAt(_ keyPath: Any, _ layer: CALayer) -> AnyObject? { fatalError("UNREAD 0x1ce09b5ec") }
+// UNREAD 0x1ce09b5ec
+func unread_1ce09b5ec_readAt(_ keyPath: Any, _ layer: CALayer) -> CALayer? { fatalError("UNREAD 0x1ce09b5ec") }
+// UNREAD 0x1ce09b5ec
+func unread_1ce09b5ec_create(_ makeLayer: Any) -> CALayer { fatalError("UNREAD 0x1ce09b5ec") }
+// UNREAD 0x1ce09b5ec
+func unread_1ce09b5ec_setAt(_ keyPath: Any, _ layer: CALayer, _ value: CALayer) { fatalError("UNREAD 0x1ce09b5ec") }
+// UNREAD 0x1ce09b5ec
+func unread_1ce09b5ec_clearAt(_ keyPath: Any, _ layer: CALayer) { fatalError("UNREAD 0x1ce09b5ec") }
 // UNREAD 0x1ce09b73c
 func unread_1ce09b73c_setFirstFlag(_ layer: CALayer, _ value: Bool) { fatalError("UNREAD 0x1ce09b73c") }
 // UNREAD 0x1ce09b73c
@@ -791,20 +846,8 @@ extension MCUI {
 func unread_1ce0143dc_log() { fatalError("UNREAD 0x1ce0143f0") }
 // 0x1cdfff504
 func fn_1cdfff504<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
-    fn_1cdeb3038(value, isInstalled, "HostedContent")
+    MCUI.fn_1cdeb3038(value, isInstalled, "HostedContent")
 }
-// UNREAD 0x1cdeb3038
-func fn_1cdeb3038<Value>(_ value: Value, _ isInstalled: Bool, _ typeName: String) -> Value {
-    if isInstalled {
-        return value
-    }
-    unread_1cdeb3038_warning(typeName)
-    return unread_1cdeb3038_default(value)
-}
-// UNREAD 0x1cdeb3038
-func unread_1cdeb3038_warning(_ typeName: String) { fatalError("UNREAD 0x1cdeb3038") }
-// UNREAD 0x1cdeb3038
-func unread_1cdeb3038_default<Value>(_ value: Value) -> Value { fatalError("UNREAD 0x1cdeb3038") }
 // UNREAD 0x1ce014454
 func unread_1ce014454_value() -> MCUI.NPVM.HostedContent { fatalError("UNREAD 0x1ce014454") }
 // UNREAD 0x1ce014454
@@ -1038,9 +1081,13 @@ func unread_1ce0a9794_witnessInit(_ result: Any, _ offset: Int, _ initial: Int32
 @discardableResult
 func fn_1cdebd834(_ owner: Any, _ result: Any, _ objectA: Any) -> Any {  // 0x1cdebd834
     // 0x1cdeb0b54
+    let valueType = unread_1cdebd834_valueType(result, objectA)
     // 0x1cdebd878
+    unread_1cdebd834_destroy(owner, valueType)
     return owner  // 0x1cdebd87c
 }
+func unread_1cdebd834_valueType(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdeb0b54") }
+func unread_1cdebd834_destroy(_ owner: Any, _ type_: Any) { fatalError("UNREAD 0x1cdebd878") }
 func unread_1ce0a93e4_metaA() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
 func unread_1ce0a93e4_metaB() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
 func unread_1ce0a93e4_metaD() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
