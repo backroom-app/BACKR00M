@@ -1304,6 +1304,4 @@ func fn_1ce1c2780<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingVie
 func fn_1ce1bc668(_ viewModel: MCUI.NPVM.NowPlayingViewModel, _ fullScreen: Bool) {
     viewModel.presentation.playerStyle = fullScreen ? .fullScreen : .mini
 }
-// UNREAD 0x1cdf35360
-func unread_1cdf35360(_ observable: Any, _ value: Bool) { fatalError("UNREAD 0x1cdf35360") }
 #endif
