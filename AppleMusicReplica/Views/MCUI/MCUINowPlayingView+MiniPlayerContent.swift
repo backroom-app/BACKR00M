@@ -35,22 +35,37 @@ extension MCUI {
     static func unread_1cdff6d20_offset20(_ context: Any) -> (Any, Any) { fatalError("UNREAD 0x1cdff6d20") }
     // 0x1cdff321c
     static func fn_1cdff321c(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any {
-        // 0x1cdeb2e54
-        let layoutTag = unread_1cdeb2e54(a, b)
         // 0x1cdedd630
         let controlA = unread_1cdedd630(c, d)
         // 0x1cdec63ac
         let controlB = unread_1cdec63ac(c, d)
         // 0x1cdee0590
-        let controlC = unread_1cdee0590(c, d)
+        // 0x1cdec6038
+        // 0x1d0148ba0
         // 0x1cdedff2c
-        let controlD = unread_1cdedff2c(c, d)
-        // 0x1cdff382c
-        let leading: Any? = fn_1cdff382c(layoutTag, controlA, controlB)
+        // 0x1d013e280
+        // 0x1cdeb0ba8
+        // 0x1d014a620
+        // 0x1d013fe00
+        // 0x1cdeb2e54
+        let layoutValue = unread_1cdff321c_field10(a)
+        let layoutInstalled = unread_1cdff321c_field18(a)
+        let layoutTag = fn_1cdeb2e54(layoutValue, layoutInstalled)
+        if unread_1cdff321c_selectsLeading(layoutTag) {
+            // 0x1cdff382c
+            return fn_1cdff382c(layoutTag, controlA, controlB)
+        }
         // 0x1cdff3998
-        let center = fn_1cdff3998(controlC, controlD)
-        return unread_1cdff321c_tail(leading, center)
+        return fn_1cdff3998(unread_1cdff321c_centerBuffer(), 1)
     }
+    // UNREAD 0x1cdff321c
+    static func unread_1cdff321c_field10(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff321c") }
+    // UNREAD 0x1cdff321c
+    static func unread_1cdff321c_field18(_ context: Any) -> Bool { fatalError("UNREAD 0x1cdff321c") }
+    // UNREAD 0x1cdff321c
+    static func unread_1cdff321c_selectsLeading(_ layout: Any) -> Bool { fatalError("UNREAD 0x1cdff321c") }
+    // UNREAD 0x1cdff321c
+    static func unread_1cdff321c_centerBuffer() -> Any { fatalError("UNREAD 0x1cdff321c") }
     static func fn_1cdeb3038<Value>(_ value: Value, _ isInstalled: Bool, _ typeName: String) -> Value {
         print("TEMP STUB fn_1cdeb3038 added by the main chat so the app builds; the real port is not done")
         return value
@@ -59,16 +74,10 @@ extension MCUI {
     static func fn_1cdeb2e54<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
         fn_1cdeb3038(value, isInstalled, "Optional<Layout>")
     }
-    // UNREAD 0x1cdeb2e54
-    static func unread_1cdeb2e54(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdeb2e54") }
     // UNREAD 0x1cdedd630
     static func unread_1cdedd630(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdedd630") }
     // 0x1cdec63ac
     static func unread_1cdec63ac(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdec63ac") }
-    // UNREAD 0x1cdee0590
-    static func unread_1cdee0590(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee0590") }
-    // UNREAD 0x1cdedff2c
-    static func unread_1cdedff2c(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdedff2c") }
     // 0x1cdff382c
     static func fn_1cdff382c(_ layoutTag: Any, _ a: Any, _ b: Any) -> Any {
         let context = unread_1cdff382c_context()
@@ -430,8 +439,6 @@ extension MCUI {
     static func unread_1e790c830() -> Any { fatalError("UNREAD 0x1e790c830") }
     // UNREAD 0x1e0108e00
     static func unread_1e0108e00() -> Any { fatalError("UNREAD 0x1e0108e00") }
-    // UNREAD 0x1cdff321c
-    static func unread_1cdff321c_tail(_ leading: Any?, _ center: Any) -> Any { fatalError("UNREAD 0x1cdff321c") }
     // 0x1cdff3b40
     static func fn_1cdff321c_p3(
         _ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any, _ f: Any, _ g: Any, _ h: Any,
