@@ -297,34 +297,34 @@ extension MCUI {
 
         // 0x1ce1bf194
         func fn_1ce1bf194() {
-            unread_1ce1be690()
+            fn_1ce1be690()
         }
 
-        // UNREAD 0x1ce1be690
-        func unread_1ce1be690() {
-            fatalError("UNREAD 0x1ce1be690")
-        }
-
-        // UNREAD 0x1ce1bf194, 0x1ce1be690, 0x1ce1be834
-        override func viewDidLoad() {
+        // 0x1ce1be690
+        func fn_1ce1be690() {
             super.viewDidLoad()   // 0x1ce1be7c8
             registerForTraitChanges([UITraitAccessibilityContrast.self]) { (viewController: Self, _: UITraitCollection) in   // 0x1ce1be800, 0x1ce1be834, 0x1ce1c16ec
                 viewController.setNeedsStatusBarAppearanceUpdate()   // 0x1ce1c16ec
             }
 #if MCUI_NEEDS_NPVM
-            let windowProperties = self.windowProperties                                    // 0x1ce1be84c
-            let padding = Observations { windowProperties.grabberTopPadding }               // 0x1ce1be854
+            let windowProperties = self.windowProperties   // 0x1ce1be84c
+            let padding = Observations { windowProperties.grabberTopPadding }   // 0x1ce1be854
             // 0x1ce217bc8
             // 0x1ce217bd8
             // 0x1ce217be0
-            let task = Task { @MainActor [weak self] in                                     // 0x1ce1be8c8
-                for await value in padding {                                                // 0x1ce1bedf0
-                    self?.unread_1ce1beea0(value)                                           // UNREAD 0x1ce1beea0
+            let task = Task { @MainActor [weak self] in   // 0x1ce1be8c8
+                for await value in padding {   // 0x1ce1bedf0
+                    self?.unread_1ce1beea0(value)   // UNREAD 0x1ce1beea0
                 }
             }
-            AnyCancellable { task.cancel() }                                                // 0x1ce1beb5c
-                .store(in: &subscriptions)                                                  // 0x1ce1be97c
+            AnyCancellable { task.cancel() }   // 0x1ce1beb5c
+                .store(in: &subscriptions)   // 0x1ce1be97c
 #endif
+        }
+
+        // 0x1ce1bf194, 0x1ce1be834
+        override func viewDidLoad() {
+            fn_1ce1be690()
         }
 
         // UNREAD 0x1ce1beea0
@@ -1535,10 +1535,24 @@ func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 // 0x1ce1c2780
 func fn_1ce1c2780<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) {
-    unread_1ce1bc668(controller.viewModel, true)
+    fn_1ce1bc668(controller.viewModel, true)
+}
+// 0x1ce1bc668
+func fn_1ce1bc668(_ viewModel: MCUI.NPVM.NowPlayingViewModel, _ fullScreen: Bool) {
+    let holderX1 = unread_1ce1bc668_field0x58(viewModel)
+    let argX0 = unread_1ce1bc668_field0x50(viewModel)
+    let stateX23 = unread_1ce1bc668_witnessCall0x28(holderX1, argX0)
+    let observableX20 = unread_1ce1bc668_field0x20(stateX23)
+    unread_1cdf35360(observableX20, fullScreen)
 }
 // UNREAD 0x1ce1bc668
-func unread_1ce1bc668(_ viewModel: MCUI.NPVM.NowPlayingViewModel, _ fullScreen: Bool) {
-    fatalError("UNREAD 0x1ce1bc668")
-}
+func unread_1ce1bc668_field0x58(_ viewModel: MCUI.NPVM.NowPlayingViewModel) -> Any { fatalError("UNREAD 0x1ce1bc668") }
+// UNREAD 0x1ce1bc668
+func unread_1ce1bc668_field0x50(_ viewModel: MCUI.NPVM.NowPlayingViewModel) -> Any { fatalError("UNREAD 0x1ce1bc668") }
+// UNREAD 0x1ce1bc668
+func unread_1ce1bc668_witnessCall0x28(_ holder: Any, _ arg: Any) -> Any { fatalError("UNREAD 0x1ce1bc668") }
+// UNREAD 0x1ce1bc668
+func unread_1ce1bc668_field0x20(_ state: Any) -> Any { fatalError("UNREAD 0x1ce1bc668") }
+// UNREAD 0x1cdf35360
+func unread_1cdf35360(_ observable: Any, _ value: Bool) { fatalError("UNREAD 0x1cdf35360") }
 #endif
