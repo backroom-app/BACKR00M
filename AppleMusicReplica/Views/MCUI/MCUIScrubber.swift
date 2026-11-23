@@ -173,8 +173,9 @@ func fn_1ce05ecd0<A, B, C, D, E, F>(_ a: Bool, _ b: Any, _ c: A.Type, _ d: B.Typ
     let animatedOffset = offset.animation(animation, value: flag)
     let scaled = animatedOffset.scaleEffect(scale, anchor: .center)
     let animatedScale = scaled.animation(animation, value: scale)
-    // UNREAD 0x1ce05fbac, 0x1cdec023c
-    return unread_1cdec023c(animatedOffset, animatedScale)
+    // UNREAD 0x1ce05fbac
+    // 0x1cdec023c
+    return TupleView((animatedOffset, animatedScale))
 }
 
 // UNREAD 0x1ce080d90
@@ -188,9 +189,6 @@ func unread_1ce05f958_scale(_ model: Any) -> CGFloat { fatalError("UNREAD 0x1ce0
 
 // UNREAD 0x1ce05fc34
 func unread_1ce05fc34_animation() -> Animation? { fatalError("UNREAD 0x1ce05fc34") }
-
-// UNREAD 0x1cdec023c
-func unread_1cdec023c(_ first: Any, _ second: Any) -> Any { fatalError("UNREAD 0x1cdec023c") }
 
 // 0x1ce240e1c
 extension MCUI {
