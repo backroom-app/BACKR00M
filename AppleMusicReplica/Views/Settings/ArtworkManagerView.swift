@@ -102,9 +102,16 @@ private struct AlbumArtworkEditor: View {
         self.onChanged = onChanged
     }
 
+    private var viewDiscCoverURL: URL? {
+        guard let disc = album.discs.first(where: { $0.disc == album.albumViewDisc }),
+              let contentID = disc.currentContentID else { return nil }
+        return disc.options.first(where: { $0.contentID == contentID })?.fileURL
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if album.discs.count > 1 {
+                ArtworkView(url: viewDiscCoverURL, size: 120, cornerRadius: 9)
                 Picker("Show in album view", selection: Binding(
                     get: { album.albumViewDisc },
                     set: { disc in
