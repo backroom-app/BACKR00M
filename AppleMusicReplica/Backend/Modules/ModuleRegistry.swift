@@ -75,10 +75,6 @@ final class ModuleRegistry: ObservableObject {
     ///   no API behind it any more.
     /// * All-In-One's download URL is itself 404.
     ///
-    /// What is left is what actually works: the artwork module, the YouTube
-    /// playback module, and TorBox (account-gated but alive — not dead, just
-    /// paid).
-    ///
     /// There is deliberately no lyrics module here. The community lyrics
     /// modules (including `lrcib-lyrics`) are thin wrappers around
     /// lrclib.net, which `LyricsService` already calls directly — routing that
@@ -87,12 +83,6 @@ final class ModuleRegistry: ObservableObject {
     // the catalog below is Debug-only; Release users add repos themselves.
     #if DEBUG
     static let catalog: [CatalogEntry] = [
-        CatalogEntry(name: "TorBox (Torrent / Usenet)",
-                     kind: "Source", roles: [.streaming],
-                     source: "Jawsh777/8spine-modules (GitHub)",
-                     description: "Debrid search + streaming. Needs a TorBox account, but the service is up.",
-                     url: URL(string: "https://raw.githubusercontent.com/Jawsh777/8spine-modules/main/dist/torbox.8spine")!,
-                     verified: true),
         CatalogEntry(name: "YouTube Music Direct",
                      kind: "Source", roles: [.streaming],
                      source: "gliddd4/backroom-ytmusic (GitHub)",

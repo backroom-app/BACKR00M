@@ -37,7 +37,6 @@ Things to do outside the current focus. Tick them off as they land.
   - [x] Deadlock: the database save posted a notification while holding its lock. Fixed: it posts asynchronously.
   - [x] Auto Download problems: resumed when off, undid removals and deletes, checked free space only once, could download the same song twice. Fixed (own batches tagged and dropped when off; opt-outs; skips cancelled and in-flight songs; free space checked per batch).
   - [x] Partly downloaded albums hid their remaining songs. Fixed: the remaining songs fold into the downloaded tile.
-  - (Already fixed: debrid API key moved to the Keychain.)
 - [x] **PR #8 findings** (Now Playing, flight, backdrop, animated covers, library UI): https://github.com/gliddd4/AppleMusicReplica/pull/8#issuecomment-6746123866
   Highlights:
   - [x] The flight log wrote to a file every animation frame, even in Release builds. Now Debug-only.

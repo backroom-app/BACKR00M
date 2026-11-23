@@ -696,42 +696,22 @@ final class ModuleEngine {
 
     private nonisolated static let settingPrefix = "moduleSetting."
 
-    /// The user's saved value for a module setting, nil = never set.
-    /// `secret` settings (type "debrid": paid API keys) live in the Keychain, not
-    /// UserDefaults, which travels in backups. Older builds stored them in
-    /// defaults; the first read moves them over.
-    nonisolated static func settingValue(moduleID: String, key: String, secret: Bool = false) -> String? {
-        let k = settingPrefix + moduleID + "." + key
-        guard secret else { return UserDefaults.standard.string(forKey: k) }
-        let value = KeychainStore.migrateFromDefaults(key: k, account: k)
-        return value.isEmpty ? nil : value
+    nonisolated static func settingValue(moduleID: String, key: String) -> String? {
+        UserDefaults.standard.string(forKey: settingPrefix + moduleID + "." + key)
     }
 
-    static func setSettingValue(_ value: String?, moduleID: String, key: String, secret: Bool = false) {
+    static func setSettingValue(_ value: String?, moduleID: String, key: String) {
         let k = settingPrefix + moduleID + "." + key
-        if secret {
-            UserDefaults.standard.removeObject(forKey: k)
-            if let value { KeychainStore.save(value, account: k) } else { KeychainStore.delete(account: k) }
-            return
-        }
         if let value { UserDefaults.standard.set(value, forKey: k) } else { UserDefaults.standard.removeObject(forKey: k) }
     }
 
-    /// Third argument of every module call, as real modules read it:
-    /// `context.settings.<key>.value` (Qobuz crashed on a missing context),
-    /// plus `debridApiKey` / `debridProvider` for debrid-type modules.
     private func callContext(_ moduleID: String) -> [String: Any] {
         guard let object = moduleObjects[moduleID] else { return ["settings": [String: Any]()] }
         var settings: [String: Any] = [:]
         var context: [String: Any] = [:]
         for setting in Self.settings(from: object.objectForKeyedSubscript("settings")) {
-            let value = Self.settingValue(moduleID: moduleID, key: setting.key, secret: setting.type == "debrid") ?? setting.defaultValue ?? ""
+            let value = Self.settingValue(moduleID: moduleID, key: setting.key) ?? setting.defaultValue ?? ""
             settings[setting.key] = ["value": setting.type == "toggle" ? (value == "true") as Any : value as Any]
-            if setting.type == "debrid", !value.isEmpty { context["debridApiKey"] = value }
-        }
-        if let providers = object.objectForKeyedSubscript("supportedDebridProviders")?.toArray() as? [String],
-           let first = providers.first {
-            context["debridProvider"] = first
         }
         context["settings"] = settings
         return context
@@ -849,8 +829,7 @@ final class ModuleEngine {
                                  type: setting["type"] as? String ?? "selector",
                                  description: setting["description"] as? String,
                                  options: options,
-                                 defaultValue: Self.settingString(setting["defaultValue"]),
-                                 verifyAction: setting["verifyAction"] as? String)
+                                 defaultValue: Self.settingString(setting["defaultValue"]))
         }
     }
 }
