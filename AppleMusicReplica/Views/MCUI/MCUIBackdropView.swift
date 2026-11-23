@@ -271,7 +271,8 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
 
     // 0x1ce0c2bd8
     func fn_1ce0c2bd8(_ image: UIImage?, _ a: Bool, _ b: Bool, _ completion: (() -> Void)?) {
-        if let image, let current = imageStorage, current == image {
+        // 0x1cdead640
+        if let image, let stored = imageStorage, stored == image {
             completion?()
             return
         }
@@ -285,20 +286,25 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
             fn_1ce0c2e10(b, completion)
             return
         }
-        cgImage.unread_1ce0c405c(context, a || b, self, completion, context, image, false, self, b)
+        // 0x1cdef20bc
+        cgImage.fn_1ce0c405c(context, a || b, self, completion, context, image, false, self, b)
     }
 
     // 0x1ce0c2e10
     private func fn_1ce0c2e10(_ b: Bool, _ completion: (() -> Void)?) {
-        let placeholder = unread_1e6365b70
-        let obj = unread_1ce0c50ec(placeholder)
+        let texture = fn_1ce0c50ec(unread_1e6365b70)
         unread_1e6365ba0 = b ? 0 : 1
-        unread_1ce0c2e54(obj)
+        unread_1ce0c2e54(texture)
         completion?()
     }
 
+    // UNREAD 0x1e6365b60
+    var unread_1e6365b60: MTLDevice {
+        fatalError("UNREAD 0x1e6365b60")
+    }
+
     // UNREAD 0x1e6365b70
-    var unread_1e6365b70: AnyObject {
+    var unread_1e6365b70: UIColor {
         fatalError("UNREAD 0x1e6365b70")
     }
 
@@ -308,13 +314,23 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
         set { fatalError("UNREAD 0x1e6365ba0") }
     }
 
-    // UNREAD 0x1ce0c50ec
-    func unread_1ce0c50ec(_ a: AnyObject) -> AnyObject {
-        fatalError("UNREAD 0x1ce0c50ec")
+    // 0x1ce0c50ec
+    func fn_1ce0c50ec(_ a: UIColor) -> MTLTexture? {
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: 1, height: 1, mipmapped: false)
+        guard let texture = unread_1e6365b60.makeTexture(descriptor: descriptor) else {
+            return nil
+        }
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        a.getRed(&red, green: &green, blue: &blue, alpha: nil)
+        let pixel: [UInt8] = [UInt8(blue * 255), UInt8(green * 255), UInt8(red * 255), 255]
+        texture.replace(region: MTLRegion(origin: MTLOrigin(x: 0, y: 0, z: 0), size: MTLSize(width: 1, height: 1, depth: 1)), mipmapLevel: 0, withBytes: pixel, bytesPerRow: 4)
+        return texture
     }
 
     // UNREAD 0x1ce0c2e54
-    func unread_1ce0c2e54(_ a: AnyObject) {
+    func unread_1ce0c2e54(_ a: MTLTexture?) {
         fatalError("UNREAD 0x1ce0c2e54")
     }
 
@@ -353,9 +369,67 @@ extension CGImage {
         return bitmap.makeImage()
     }
 
-    // UNREAD 0x1ce0c405c
-    func unread_1ce0c405c(_ a: CGImage, _ b: Bool, _ c: MediaCoreUI.Backdrop.CompositeRenderer, _ d: (() -> Void)?, _ e: CGImage, _ f: UIImage, _ g: Bool, _ h: MediaCoreUI.Backdrop.CompositeRenderer, _ i: Bool) {
-        fatalError("UNREAD 0x1ce0c405c")
+    // 0x1ce0c405c
+    func fn_1ce0c405c(_ a: CGImage, _ b: Bool, _ c: MediaCoreUI.Backdrop.CompositeRenderer, _ d: (() -> Void)?, _ e: CGImage, _ f: UIImage, _ g: Bool, _ h: MediaCoreUI.Backdrop.CompositeRenderer, _ i: Bool) {
+        let logger = CGImage.unread_1e79135f0
+        if os_log_type_enabled(logger.logObject, .default) {
+            logger.log(level: .default, "beginning loading texture CGImage: \(unread_1ce0cbb4c(a)), async: \(b) using MTKTextureLoader")
+        }
+        // 0x1ce0c4408
+        let options = unread_1ce0c4408()
+        // 0x1ce0c4490
+        let loader = unread_1ce0c4490(c)
+        if b {
+            // 0x1ce0c4510
+            loader.newTexture(cgImage: a, options: options, completionHandler: { texture, error in
+                unread_1ce0cba94(texture, error, a, d, e, f, g, h, i)
+            })
+            // 0x1ce0c4894
+            return
+        }
+        // 0x1ce0c4604
+        var texture: MTLTexture?
+        do {
+            texture = try loader.newTexture(cgImage: a, options: options)
+        } catch {
+            texture = nil
+        }
+        // 0x1ce0c4664
+        if os_log_type_enabled(logger.logObject, .default) {
+            logger.log(level: .default, "finished loading texture CGImage \(unread_1ce0c4760(texture)) using MTKTextureLoader")
+        }
+        // 0x1ce0c4828
+        unread_1ce0c3d84(texture, d, e, f, g, h, i)
+    }
+
+    // UNREAD 0x1ce0cbb4c
+    func unread_1ce0cbb4c(_ a: CGImage) -> String {
+        fatalError("UNREAD 0x1ce0cbb4c")
+    }
+
+    // UNREAD 0x1ce0c4408
+    func unread_1ce0c4408() -> [MTKTextureLoader.Option: Any] {
+        fatalError("UNREAD 0x1ce0c4408")
+    }
+
+    // UNREAD 0x1ce0c4490
+    func unread_1ce0c4490(_ c: MediaCoreUI.Backdrop.CompositeRenderer) -> MTKTextureLoader {
+        fatalError("UNREAD 0x1ce0c4490")
+    }
+
+    // UNREAD 0x1ce0c4760
+    func unread_1ce0c4760(_ texture: MTLTexture?) -> String {
+        fatalError("UNREAD 0x1ce0c4760")
+    }
+
+    // UNREAD 0x1ce0cba94
+    func unread_1ce0cba94(_ texture: MTLTexture?, _ error: Error?, _ a: CGImage, _ d: (() -> Void)?, _ e: CGImage, _ f: UIImage, _ g: Bool, _ h: MediaCoreUI.Backdrop.CompositeRenderer, _ i: Bool) {
+        fatalError("UNREAD 0x1ce0cba94")
+    }
+
+    // UNREAD 0x1ce0c3d84
+    func unread_1ce0c3d84(_ texture: MTLTexture?, _ d: (() -> Void)?, _ e: CGImage, _ f: UIImage, _ g: Bool, _ h: MediaCoreUI.Backdrop.CompositeRenderer, _ i: Bool) {
+        fatalError("UNREAD 0x1ce0c3d84")
     }
 }
 #endif

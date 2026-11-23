@@ -2,6 +2,7 @@
 // 0x1ce06db68, 0x1ce06d958
 // 0x1ce06ec88, 0x1ce0614ac, 0x1ce073064
 
+import Combine
 import SwiftUI
 
 // 0x1ce24217c, 0x1ce06ec88
@@ -122,9 +123,9 @@ func unread_1ce079b20_throttle(_ publisher: Any, _ stride: Any, _ runLoop: Any) 
 // UNREAD 0x1ce079b20
 func unread_1ce079b20_removeDuplicates(_ publisher: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_sink(_ publisher: Any, _ owner: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
+func unread_1ce079b20_sink(_ publisher: Any, _ owner: Any) -> AnyCancellable { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_storeCancellable(_ owner: Any, _ cancellable: Any) { fatalError("UNREAD 0x1ce079b20") }
+func unread_1ce079b20_storeCancellable(_ owner: Any, _ cancellable: AnyCancellable) { fatalError("UNREAD 0x1ce079b20") }
 // 0x1ce05dd60
 // UNREAD 0x1ce05ecd0, 0x1ce05e658, 0x1ce05e688, 0x1ce2012e8, 0x1ce05e5b8, 0x1ce05e624
 // 0x1ce05e6e0, 0x1ce201, 0x1ce05e694
@@ -144,9 +145,14 @@ func unread_1ce079b20_storeCancellable(_ owner: Any, _ cancellable: Any) { fatal
 // 0x1ce05ecd0
 func fn_1ce05ecd0<A, B, C, D, E, F>(_ a: Bool, _ b: Any, _ c: A.Type, _ d: B.Type, _ e: C.Type, _ f: D.Type, _ g: E.Type, _ h: F.Type) -> Any {
     let schedule = AnimationTimelineSchedule(minimumInterval: nil, paused: a)
-    // UNREAD 0x1ce060dfc, 0x1ce080d90, 0x1ce05f5a0, 0x1ce05f880, 0x1ce07b0a8
+    // UNREAD 0x1ce080d90
+    let timeline = TimelineView(schedule) { _ in unread_1ce080d90() }
+    // UNREAD 0x1ce060dfc, 0x1ce07b0a8
     fatalError("UNREAD 0x1ce05ecd0")
 }
+
+// UNREAD 0x1ce080d90
+func unread_1ce080d90() -> some View { fatalError("UNREAD 0x1ce080d90") }
 
 // 0x1ce24203c
 // UNREAD 0x1ce064eb4, 0x1ce2425f8, 0x1ce064da0, 0x1ce06523c, 0x1ce0654a4

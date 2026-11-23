@@ -89,6 +89,7 @@ enum NPVM {
     // UNREAD 0x1ce247f80
 
 @Observable final class BackgroundArtwork {
+    weak var snapshotter: UIViewController? = nil
     var _snapshotImage: UIImage? = nil
     var snapshotInputs: BackgroundArtworkSnapshotInputs? = nil
     var snapshotTask: Task<Void, Never>? = nil
@@ -594,8 +595,43 @@ extension MCUI.NPVM {
         var noticeSession: NoticeSession? = nil
         var miniPlayerContentPosition: MiniPlayerContentPosition = .default
         var hideTask: Task<Void, Never>? = nil
-        // UNREAD 0x1ce156378
-        // UNREAD 0x1ce1560d8, 0x1ce158
+        // 0x1ce156378
+        func fn_1ce156378(_ lookupID: MCUI.NowPlayingLookupID, _ duration: Duration, _ animated: Bool) {
+            if Duration.zero < duration {
+                let session = NoticeSession(id: UUID(), lookupID: lookupID, duration: duration)
+                MCUI.nowPlayingLogger.log(level: .default, "Showing mini player notice: \(session.description, privacy: .public). animated: \(animated, privacy: .public)")
+                if animated {
+                    withAnimation(Animation.default) {
+                        // UNREAD 0x1ce158970
+                        unread_1ce158970(self, session)
+                    }
+                } else {
+                    // UNREAD 0x1ce156c60
+                    unread_1ce156c60(self, session)
+                }
+                // UNREAD 0x1ce1569b0
+                unread_1ce1569b0(self, session, duration)
+            } else {
+                MCUI.nowPlayingLogger.log(level: .default, "Ignoring request to show mini player notice as duration is negative. lookupID: \(String(describing: lookupID), privacy: .public). duration: \(duration.description). animated: \(animated, privacy: .public)")
+            }
+        }
+        // UNREAD 0x1ce158970
+        func unread_1ce158970(_ a: MiniPlayerNotice, _ b: NoticeSession) {
+            fatalError("UNREAD 0x1ce158970")
+        }
+        // UNREAD 0x1ce156c60
+        func unread_1ce156c60(_ a: MiniPlayerNotice, _ b: NoticeSession) {
+            fatalError("UNREAD 0x1ce156c60")
+        }
+        // UNREAD 0x1ce1569b0
+        func unread_1ce1569b0(_ a: MiniPlayerNotice, _ b: NoticeSession, _ c: Duration) {
+            fatalError("UNREAD 0x1ce1569b0")
+        }
+        // UNREAD 0x1ce158
+    }
+    // 0x1ce1560d8
+    func fn_1ce1560d8(_ a: MiniPlayerNotice) -> Task<Void, Never>? {
+        return a.hideTask
     }
     // 0x1ce23e0cc, 0x1cdff2790
     @Observable final class WindowProperties {
@@ -667,7 +703,7 @@ extension MCUI.NPVM {
 
         // 0x1cdffd62c
         init(transportControls: TransportControls, windowProperties: WindowProperties) {
-            contentAvailability = Dictionary(uniqueKeysWithValues: [(NowPlayingHostedContentID, Bool)]())   // 0x1cdffd660, 0x1ce14dc44
+            contentAvailability = fn_1ce14dc44([(NowPlayingHostedContentID, Bool)]())   // 0x1cdffd660
             defaultContent = nil   // 0x1cdffd668
             selectedContent = nil   // 0x1cdffd670
             selectedContentReason = .explicit   // 0x1cdffd674
@@ -679,6 +715,12 @@ extension MCUI.NPVM {
             selectedContent = HostedContent.fn_1cdeeee24(UserDefaults.standard).map { NowPlayingHostedContentID(id: $0) }   // 0x1cdffd6f8, 0x1cdffd72c
             defaultContent = UserDefaults.standard.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID").map { NowPlayingHostedContentID(id: $0) }   // 0x1cdffd82c, 0x1cdffd888
             unread_1cdffb04c(4)   // 0x1cdffd948
+        }
+
+        // 0x1ce14dc44
+        static func fn_1ce14dc44(_ pairs: [(NowPlayingHostedContentID, Bool)]) -> [NowPlayingHostedContentID: Bool] {
+            // 0x1cdeb0b54
+            return Dictionary(uniqueKeysWithValues: pairs)
         }
 
         // 0x1cdeeee24
@@ -740,14 +782,60 @@ extension MCUI.NPVM.TrailingBadge: Equatable {                                  
 // 0x1ce14dc84, 0x1ce14dc90
 // 0x1cded3bf0
 // 0x1ce14dd4c
-// UNREAD 0x1ce14dd50
+// 0x1ce14dd50
 // UNREAD 0x1e0169450
 // 0x1d013e990, 0x1d0140050
 // 0x1d013fad0, 0x1d013ff30
 
 import Foundation
 
-// UNREAD 0x1cdeb0b54
+// 0x1ce14dd50
+func fn_1ce14dd50(_ source: Any) -> Any {
+    let count = unread_1ce14dd50_count(source)
+    guard count != 0 else {
+        return unread_1ce14dd50_emptySingleton()
+    }
+    // 0x1cdeb0b54
+    let newStorage = unread_1d013e990(count)
+    // 0x1d0140050
+    // 0x1cdeb0b54
+    var index = 0
+    while index < count {
+        let keySlot = unread_1ce14dd50_keySlot(source, index)
+        let (bucket, found) = unread_1ce095d10(keySlot, newStorage)
+        precondition(!found)
+        unread_1ce14dd50_setOccupied(newStorage, bucket)
+        // 0x1d013c680
+        unread_1ce14dd50_copyKey(keySlot, newStorage, bucket)
+        unread_1ce14dd50_copyValue(keySlot, newStorage, bucket)
+        unread_1ce14dd50_incrementCount(newStorage)
+        // 0x1d013fad0
+        index += 1
+    }
+    // 0x1d013ff30
+    return newStorage
+}
+
+// UNREAD 0x1ce14dd50
+func unread_1ce14dd50_count(_ storage: Any) -> Int { fatalError("UNREAD 0x1ce14dd50") }
+// UNREAD 0x1ce14dd50
+func unread_1ce14dd50_emptySingleton() -> Any { fatalError("UNREAD 0x1ce14dd50") }
+// UNREAD 0x1ce14dd50
+func unread_1ce14dd50_keySlot(_ source: Any, _ index: Int) -> Any { fatalError("UNREAD 0x1ce14dd50") }
+// UNREAD 0x1ce14dd50
+func unread_1ce14dd50_setOccupied(_ storage: Any, _ bucket: Int) { fatalError("UNREAD 0x1ce14dd50") }
+// UNREAD 0x1ce14dd50
+func unread_1ce14dd50_copyKey(_ keySlot: Any, _ storage: Any, _ bucket: Int) { fatalError("UNREAD 0x1ce14dd50") }
+// UNREAD 0x1ce14dd50
+func unread_1ce14dd50_copyValue(_ keySlot: Any, _ storage: Any, _ bucket: Int) { fatalError("UNREAD 0x1ce14dd50") }
+// UNREAD 0x1ce14dd50
+func unread_1ce14dd50_incrementCount(_ storage: Any) { fatalError("UNREAD 0x1ce14dd50") }
+// UNREAD 0x1d013e990
+func unread_1d013e990(_ capacity: Int) -> Any { fatalError("UNREAD 0x1d013e990") }
+// UNREAD 0x1ce095d10
+func unread_1ce095d10(_ keySlot: Any, _ storage: Any) -> (bucket: Int, found: Bool) { fatalError("UNREAD 0x1ce095d10") }
+
+// 0x1cdeb0b54
 // UNREAD 0x1d013e990
 // 0x1cded3bf0
 func fn_1cded3bf0(_ key: String, _ storage: Any) -> (bucket: Int, found: Bool) {
@@ -760,7 +848,7 @@ func fn_1cded3c08(_ key: String, _ storage: Any, _ find: (String, Int, Any) -> (
     // UNREAD 0x1cded3c08
     var hasher = unread_1cded3c08_hasher(seed)
     key.hash(into: &hasher)
-    let hash = hasher._finalize()
+    let hash = unread_1cded3c08_finalize(&hasher)
     return find(key, hash, storage)
 }
 
@@ -768,6 +856,8 @@ func fn_1cded3c08(_ key: String, _ storage: Any, _ find: (String, Int, Any) -> (
 func unread_1cded3c08_seed(_ storage: Any) -> Int { fatalError("UNREAD 0x1cded3c08") }
 // UNREAD 0x1cded3c08
 func unread_1cded3c08_hasher(_ seed: Int) -> Hasher { fatalError("UNREAD 0x1cded3c08") }
+// UNREAD 0x1cded3c08
+func unread_1cded3c08_finalize(_ hasher: inout Hasher) -> Int { fatalError("UNREAD 0x1cded3c08") }
 
 // 0x1cded3f28
 func fn_1cded3f28(_ key: String, _ hash: Int, _ storage: Any) -> (bucket: Int, found: Bool) {
