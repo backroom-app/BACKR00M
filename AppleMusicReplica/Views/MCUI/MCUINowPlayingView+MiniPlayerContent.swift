@@ -13,7 +13,7 @@ import os
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
 #endif
-func unread_1cdee8cd0_plain(_ a: Any) -> (Any, Any) { fatalError("UNREAD 0x1cdee8cd0") }
+func unread_1cdee8cd0_plain(_ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdee8cd0") }
 
 extension MCUI {
     // 0x1ce23e3a4
@@ -89,7 +89,7 @@ extension MCUI {
         // 0x1ce1f9d18
         let keyPathD18 = unread_1ce1f9d18()
         // 0x1cdee8cd0
-        let value21 = unread_1cdee8cd0_plain(keyPathD18)
+        let value21 = unread_1cdee8cd0_plain(keyPathD18, stateX20, metadataX26)
         // 0x1cdff3874
         // 0x1cdff3888
         let metadataX8 = unread_1cdff382c_field0x8(context)
