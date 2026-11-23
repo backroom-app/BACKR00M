@@ -66,10 +66,18 @@ extension MCUI {
     static func unread_1cdff321c_selectsLeading(_ layout: Any) -> Bool { fatalError("UNREAD 0x1cdff321c") }
     // UNREAD 0x1cdff321c
     static func unread_1cdff321c_centerBuffer() -> Any { fatalError("UNREAD 0x1cdff321c") }
+    // UNREAD 0x1cdeb3038
     static func fn_1cdeb3038<Value>(_ value: Value, _ isInstalled: Bool, _ typeName: String) -> Value {
-        print("TEMP STUB fn_1cdeb3038 added by the main chat so the app builds; the real port is not done")
-        return value
+        if isInstalled {
+            return value
+        }
+        unread_1cdeb3038_warning(typeName)
+        return unread_1cdeb3038_default(value)
     }
+    // UNREAD 0x1cdeb3038
+    static func unread_1cdeb3038_warning(_ typeName: String) { fatalError("UNREAD 0x1cdeb3038") }
+    // UNREAD 0x1cdeb3038
+    static func unread_1cdeb3038_default<Value>(_ value: Value) -> Value { fatalError("UNREAD 0x1cdeb3038") }
     // 0x1cdeb2e54
     static func fn_1cdeb2e54<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
         fn_1cdeb3038(value, isInstalled, "Optional<Layout>")
@@ -167,7 +175,7 @@ extension MCUI {
         // 0x1d0140210
         let value20 = unread_1cdff3998_field0x58(value21)
         // 0x1cdebfe34
-        let centerView = unread_1cdebfe34(value20)
+        let centerView = fn_1cdebfe34(value20)
         // 0x1d014a7a0
         let leadingEdges = Edge.Set.leading
         let objectD = unread_1cdff3998_field0x70(context)
@@ -421,8 +429,33 @@ extension MCUI {
     static func unread_1cdff3998_store0xe0(_ context: Any, _ value: Any) { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cded78c8
     static func unread_1cded78c8(_ a: Any, _ b: UInt8, _ c: Any, _ d: Any) -> Any { fatalError("UNREAD 0x1cded78c8") }
-    // UNREAD 0x1cdebfe34
-    static func unread_1cdebfe34(_ a: Any) -> Any { fatalError("UNREAD 0x1cdebfe34") }
+    // 0x1cdebfe34
+    static func fn_1cdebfe34(_ value20: Any) -> Any {
+        // 0x1cded00f8
+        let metadata21 = unread_1cded00f8()
+        // 0x1cdeb0cdc
+        let witness2 = unread_1cdebfe34_observedObjectWitness(metadata21)
+        // 0x1d0148850
+        let observedObject = unread_1d0148850(value20, metadata21, witness2)
+        // 0x1cdeee720
+        let metadata20 = unread_1cdeee720()
+        // 0x1cdeb0cdc
+        let witness20 = unread_1cdebfe34_environmentWitness(metadata20)
+        // 0x1d0148150
+        let environment = unread_1d0148150(metadata20, metadata20, witness20)
+        // 0x1ce1f9a40
+        let keyPath20 = unread_1ce1f9a40()
+        // 0x1ce1f9d98
+        let keyPath30 = unread_1cdebfe34_keyPath0xd98()
+        return (observedObject.0, observedObject.1, environment, (keyPath20, false), (keyPath30, false))
+    }
+    static func unread_1cded00f8() -> Any { fatalError("UNREAD 0x1cded00f8") }
+    static func unread_1cdebfe34_observedObjectWitness(_ metadata: Any) -> Any { fatalError("UNREAD 0x1cdeb0cdc") }
+    static func unread_1cdebfe34_environmentWitness(_ metadata: Any) -> Any { fatalError("UNREAD 0x1cdeb0cdc") }
+    static func unread_1cdeee720() -> Any { fatalError("UNREAD 0x1cdeee720") }
+    static func unread_1d0148850(_ value: Any, _ metadata: Any, _ witness: Any) -> (Any, Any) { fatalError("UNREAD 0x1d0148850") }
+    static func unread_1d0148150(_ metadata: Any, _ metadata2: Any, _ witness: Any) -> (Any, Bool) { fatalError("UNREAD 0x1d0148150") }
+    static func unread_1cdebfe34_keyPath0xd98() -> Any { fatalError("UNREAD 0x1ce1f9d98") }
     // UNREAD 0x1cdec6058
     // 0x1cdec6058
     static func fn_1cdec6058(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any {
@@ -669,8 +702,22 @@ extension MCUI {
     #endif
 }
 
-// UNREAD 0x1ce034130
-func unread_1ce034130(_ owner: Any) -> UInt32 { fatalError("UNREAD 0x1ce034130") }
+// 0x1ce034130
+func fn_1ce034130(_ byte5a: UInt8, _ kind: UInt8, _ byte5c: UInt8, _ byte5d: UInt8) -> UInt32 {
+    var bit0: UInt32
+    var bit8: UInt32
+    var bit16: UInt32
+    if kind == 2 {
+        bit8 = 0x100
+        bit0 = UInt32(byte5a & 1)
+        bit16 = byte5a != 0 ? 0x10000 : 0
+    } else {
+        bit8 = UInt32(byte5c & 1) << 8
+        bit0 = UInt32(kind & 1)
+        bit16 = byte5d & 1 != 0 ? 0x10000 : 0
+    }
+    return bit0 | bit8 | bit16
+}
 
 extension MCUI {
     // 0x1ce23e3e0
@@ -1396,12 +1443,15 @@ func unread_1ce176c7c(_ x0: Any, _ x1: Any) { fatalError("UNREAD 0x1ce176c7c") }
 // 0x1cded78c8
 func fn_1cded78c8(_ environment: Any, _ flag: Any, _ keyPathArgument: Any, _ typeArgument: Any) -> AnyObject {
     // 0x1cded78b0
-    let wrappedValue = unread_1d0177980(environment, flag)
+    let valueMetadata = unread_1cded78b0(0xff, keyPathArgument, typeArgument)
+    // 0x1d0177980
+    let wrappedValue = unread_1d0177980(environment, flag, valueMetadata)
     return unread_1cded78c8_offset10(wrappedValue)
 }
-// 0x1cded78b0
+// UNREAD 0x1cded78b0
+func unread_1cded78b0(_ a: UInt8, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cded78b0") }
 // 0x1d0177980
-func unread_1d0177980(_ environment: Any, _ flag: Any) -> Any { fatalError("UNREAD 0x1d0177980") }
+func unread_1d0177980(_ environment: Any, _ flag: Any, _ metadata: Any) -> Any { fatalError("UNREAD 0x1d0177980") }
 // UNREAD 0x1cded78c8
 func unread_1cded78c8_offset10(_ wrappedValue: Any) -> AnyObject { fatalError("UNREAD 0x1cded78c8") }
 // 0x1cdeebf70
@@ -1565,7 +1615,33 @@ func unread_1ce13a814_foreach() -> Any { fatalError("UNREAD 0x1ce13a814") }
 func unread_0x1cdee2878(_ request: Int, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee2878") }
 // 0x1cdee0c74
 // 0x1cdee8944
-func unread_0x1cdee8944(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any) -> Any { fatalError("UNREAD 0x1cdee8944") }
+// 0x1cdee8944
+func fn_1cdee8944(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any) -> Any {
+    // 0x1cdee8968
+    _ = unread_1cdee8944_forEachCreate(a, b, c, d, e)
+    // 0x1cdee8994
+    return unread_1cdee8944_witness(a, e)
+}
+
+// UNREAD 0x1cdee8944
+func unread_1cdee8944_forEachCreate(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any) -> Any { fatalError("UNREAD 0x1cdee8944") }
+
+// UNREAD 0x1cdee8944
+func unread_1cdee8944_witness(_ a: Any, _ e: Any) -> Any { fatalError("UNREAD 0x1cdee8944") }
+
+// 0x1cdee8cd0
+func fn_1cdee8cd0(_ a: Any) -> (Any, Any) {
+    // 0x1cdec63ac
+    _ = unread_1cdec63ac_metadata(0)
+    // 0x1ce1b1dbc
+    return (a, unread_1ce1b1dbc(0, true))
+}
+
+// UNREAD 0x1cdec63ac
+func unread_1cdec63ac_metadata(_ a: Int) -> Any { fatalError("UNREAD 0x1cdec63ac") }
+
+// UNREAD 0x1ce1b1dbc
+func unread_1ce1b1dbc(_ a: Int, _ b: Bool) -> Any { fatalError("UNREAD 0x1ce1b1dbc") }
 
 
 // 0x1ce13a8b8

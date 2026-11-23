@@ -99,9 +99,21 @@ extension MCUI {
         // 0x1ce0b8e10
         func fn_1cdeee378(_ animated: Bool) {  // 0x1cdeee378
             // 0x1cdee0d48
-            unread_1cdec53c4(animated, "NowPlayingInstallation: hideMiniPlayer. animated: %{bool}d")  // 0x1cdec53c4
+            fn_1cdec53c4(animated, "NowPlayingInstallation: hideMiniPlayer. animated: %{bool}d")  // 0x1cdec53c4
         }
-        func unread_1cdec53c4(_ animated: Bool, _ format: StaticString) { fatalError("UNREAD 0x1cdec53c4") }
+        // 0x1cdec53c4
+        func fn_1cdec53c4(_ animated: Bool, _ format: StaticString) {
+            // 0x1cdec53f8
+            let logObject = MCUI.nowPlayingLogger.logObject
+            // 0x1cdec54b0
+            if os_log_type_enabled(logObject, .default) {
+                os_log(.default, log: logObject, format, Int32(animated ? 1 : 0))
+            }
+            // 0x1cdec555c
+            unread_1cdec53c4_action(animated)
+        }
+        // UNREAD 0x1cdec53c4
+        func unread_1cdec53c4_action(_ animated: Bool) { fatalError("UNREAD 0x1cdec53c4") }
         // 0x1ce0b8f08
         // 0x1ce1b5d44
         func fn_1ce1b5d44(_ viewController: UIViewController) -> UIView? {

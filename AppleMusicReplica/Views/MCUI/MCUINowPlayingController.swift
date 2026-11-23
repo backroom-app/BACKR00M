@@ -155,6 +155,16 @@ extension MCUI.NowPlayingController {
     func metadataButtonAction() {}
     func performMetadataButtonAction(_ action: MCUI.NPVM.MetadataButtonAction) {}
 
+    // 0x1ce12ac90
+    func fn_1ce12ac90() -> NowPlayingMetadataAccessoryLayout {
+        fn_1ce12aca8()
+    }
+
+    // UNREAD 0x1ce12aca8
+    func fn_1ce12aca8() -> NowPlayingMetadataAccessoryLayout {
+        fatalError("UNREAD 0x1ce12aca8")
+    }
+
     // 0x1ce12a8ec
     // 0x1cdedc900
     func togglePlayback() {
