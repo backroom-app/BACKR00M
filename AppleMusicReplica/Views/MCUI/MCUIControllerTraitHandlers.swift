@@ -1,5 +1,6 @@
 #if MCUI_NEEDS_NPVM
 import UIKit
+import SwiftUI
 
 extension MCUI.NowPlayingViewController {
     // 0x1ce1b5660
@@ -99,7 +100,7 @@ extension MCUI.NPVM.Artwork {
             withAnimation(.spring(response: 0.25, dampingFraction: 1, blendDuration: 0), completionCriteria: .removed) {
                 unread_1cded722c_animated(a, b)                          // UNREAD 0x1cded722c
             } completion: {
-                unread_1cded722c_done()                                  // UNREAD 0x1cded722c
+                self.unread_1cded722c_done()                                  // UNREAD 0x1cded722c
             }
         } else {
             unread_1cded722c_mutate(a, b)                                // UNREAD 0x1cded722c
