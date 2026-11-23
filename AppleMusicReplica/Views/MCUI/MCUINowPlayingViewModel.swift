@@ -703,7 +703,7 @@ extension MCUI.NPVM {
 
         // 0x1cdffd62c
         init(transportControls: TransportControls, windowProperties: WindowProperties) {
-            contentAvailability = fn_1ce14dc44([(NowPlayingHostedContentID, Bool)]())   // 0x1cdffd660
+            contentAvailability = HostedContent.fn_1ce14dc44([(NowPlayingHostedContentID, Bool)]())   // 0x1cdffd660
             defaultContent = nil   // 0x1cdffd668
             selectedContent = nil   // 0x1cdffd670
             selectedContentReason = .explicit   // 0x1cdffd674
