@@ -103,7 +103,8 @@ struct NativeBackdropView: View {
                     let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1
                     image = UIGraphicsImageRenderer(size: sz, format: fmt).image { _ in full.draw(in: CGRect(origin: .zero, size: sz)) }
                 } else { image = full }
-                if LaunchHooks.enabled, UserDefaults.standard.object(forKey: "AMR-bdpinch") != nil || UserDefaults.standard.object(forKey: "AMR-bdwarp") != nil {
+                #if DEBUG
+                if LaunchHooks.object("AMR-bdpinch") != nil || LaunchHooks.object("AMR-bdwarp") != nil {
                     try? await Task.sleep(nanoseconds: 5_000_000_000)
                     BackdropDump.poke()   // EXPERIMENT: write the renderer's own pinchMix / warpMix ivars
                 }
@@ -115,10 +116,12 @@ struct NativeBackdropView: View {
                     try? await Task.sleep(nanoseconds: 6_000_000_000)
                     BackdropDump.run()
                 }
+                #endif
             }
     }
 }
 
+#if DEBUG
 // Diagnostic only (`-AMR-bddump YES`): what the phone's OWN MediaCoreUI builds for the hosted view.
 @MainActor enum BackdropDump {
     static func run() {
@@ -368,6 +371,7 @@ struct NativeBackdropView: View {
         }
     }
 }
+#endif
 
 
 /// Hosts Apple's own EffectLayer (private class instantiated by name; its ivars 48/49 are isBlurEnabled / isColorAdjustmentEnabled).

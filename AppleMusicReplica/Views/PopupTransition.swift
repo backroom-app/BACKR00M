@@ -1041,11 +1041,11 @@ final class PopupTransitionProgress: ObservableObject {
         MainActor.assumeIsolated {
             if !self.captureConfigured {
                 self.captureConfigured = true
-                if LaunchHooks.enabled, ProcessInfo.processInfo.arguments.contains("-AMR-capture") {
+                if LaunchHooks.argument("-AMR-capture") {
                     self.captureFrames = true
                     TransitionFrameCapture.shared.enabled = true
                 }
-                if LaunchHooks.enabled, ProcessInfo.processInfo.arguments.contains("-AMR-slowmo") {
+                if LaunchHooks.argument("-AMR-slowmo") {
                     // DEBUG: run every animation on the key window at a quarter
                     // speed. An OPEN is animated by the framework (only a
                     // dismissal is dragged 1:1 by the finger), so this is the
@@ -1056,7 +1056,7 @@ final class PopupTransitionProgress: ObservableObject {
                         .compactMap { $0 as? UIWindowScene }
                         // `-AMR-slowmo 0.02` picks the speed; a bare flag / YES = quarter speed.
                         .first?.keyWindow?.layer.speed = {
-                            let s = UserDefaults.standard.double(forKey: "AMR-slowmo")
+                            let s = LaunchHooks.double("AMR-slowmo")
                             return Float(s > 0 && s < 1 ? s : 0.25)
                         }()
                 }

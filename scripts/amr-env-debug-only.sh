@@ -16,7 +16,9 @@ hits=$(find AppleMusicReplica -name '*.swift' -print0 | xargs -0 awk '
   {
     line = $0
     sub(/\/\/.*$/, "", line)
-    if (line ~ /"AMR_[A-Z0-9_]+"/) {
+    hook = (line ~ /"-?AMR_[A-Z0-9_]+"/ || line ~ /"AMR-[A-Za-z0-9-]+/ || line ~ /"-AMR-[A-Za-z0-9-]+/ || line ~ /"-?(snapshot[A-Z][A-Za-z]*|dumpRows|vitrine[A-Za-z]*)/)
+    gated = (line ~ /LaunchHooks\.(flag|int|argument|object|double)\(/)
+    if (hook && !gated) {
       debug = 0; release = 0
       for (i = 1; i <= depth; i++) {
         if (st[i] == "D") debug = 1
@@ -28,8 +30,8 @@ hits=$(find AppleMusicReplica -name '*.swift' -print0 | xargs -0 awk '
 ')
 
 if [ -n "$hits" ]; then
-  echo "AMR_* environment hooks read outside #if DEBUG (Release would carry them):"
+  echo "Debug launch hooks read outside #if DEBUG (Release would carry them):"
   echo "$hits"
   exit 1
 fi
-echo "ok: every AMR_* environment hook is inside #if DEBUG"
+echo "ok: every debug hook (AMR_* env, -AMR-* and snapshot arguments) is inside #if DEBUG or a LaunchHooks helper"

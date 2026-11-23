@@ -1796,15 +1796,21 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // and showed up as a laggy backdrop. The whole override channel (and the
         // GPU probe below) is now gated behind -AMR-instrument, so a normal run
         // pays nothing for it.
+        #if DEBUG
         let instrumenting = LaunchHooks.flag("AMR-instrument")
         var ovr: [String: Any] = [:]
         if instrumenting { ovr = UserDefaults.standard.dictionaryRepresentation() }
+        #else
+        let instrumenting = false
+        let ovr: [String: Any] = [:]
+        #endif
         // LIVE OVERRIDE FILE, always available (ROUND 42V). It used to be gated behind
         // -AMR-instrument, so ANY live sweep required a console launch — and killing
         // that launch is what terminated the app and black-screened the phone. Re-read
         // only when the file's mtime changes (a stat every 30 frames is free), and only
         // honour it at all when the file says so itself: a stale file from an old sweep
         // must never quietly change a normal run (that footgun cost a whole round).
+        #if DEBUG
         overrideTick += 1
         if overrideTick % 30 == 0 || !overrideSeen {
             if LaunchHooks.enabled, let uf = Self.unifOverrideFile,
@@ -1828,6 +1834,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                 overrideSeen = true
             }
         }
+        #endif
         // time: raw monotonic seconds — Apple feeds a timeline-driven value
         // (TimelinesDriver); raw time is the closest no-guess input.
         pbuf.set(Float(engineTime), PanacheField.time)
@@ -2257,6 +2264,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         //   -AMR-blendWave      V   blend weight override (Wave/Orb/Hero/
         //                            Background/Faded/Refinement)
         // Overrides were read at the top of the fill (launch args + live file).
+        #if DEBUG
         let ovrKeys = ovr.keys.filter { $0.hasPrefix("AMR-") }.sorted()
         let ovrSig = ovrKeys.isEmpty ? "none"
             : ovrKeys.map { "\($0)=\(ovr[$0] as? String ?? "?")" }.joined(separator: " ")
@@ -2282,6 +2290,9 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                                           "Refinement": PanacheField.blendRefinement]
             if let off = blendMap[String(key.dropFirst("AMR-blend".count))] { pbuf.set(f, off) }
         }
+        #else
+        let ovrSig = "none"
+        #endif
         if !Self.didLogPanacheDraw {
             Self.didLogPanacheDraw = true
             pbuf.withBlockBytes { raw in
