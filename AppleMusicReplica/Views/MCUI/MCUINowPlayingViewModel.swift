@@ -237,6 +237,10 @@ extension MCUI.NPVM {
         func fn_1cdf35470_store(_ value: PlayerStyle) {
             _playerStyle = value
         }
+        // 0x1cdf35360
+        func fn_1cdf35360_storedStyle() -> PlayerStyle {
+            _playerStyle
+        }
     }
 
     // 0x1ce24b5ec, 0x1cdec8570
