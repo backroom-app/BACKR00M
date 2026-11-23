@@ -86,6 +86,15 @@ extension View {
     func plainMenuTint() -> some View {
         modifier(PlainMenuTintModifier())
     }
+
+    func deleteSwipeAction(_ action: @escaping () -> Void) -> some View {
+        swipeActions(edge: .trailing) {
+            Button(role: .destructive, action: action) {
+                Label("Delete", systemImage: "trash")
+            }
+            .tint(.red)
+        }
+    }
 }
 
 struct ToolbarBackgroundSettingModifier: ViewModifier {

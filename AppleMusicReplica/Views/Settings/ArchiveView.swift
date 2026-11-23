@@ -16,15 +16,11 @@ struct ArchiveView: View {
                 ContentUnavailableView("No deleted songs", systemImage: "trash",
                     description: Text("Songs you delete wait here until you recover them or delete them permanently."))
             } else {
-                List(selection: $selection) {
+                deleteAllFloating(List(selection: $selection) {
                     Section {
                         ForEach(files) { file in
                             row(file)
-                                .swipeActions(edge: .trailing) {
-                                    Button(role: .destructive) { confirmDelete = [file.id] } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
-                                }
+                                .deleteSwipeAction { confirmDelete = [file.id] }
                                 .swipeActions(edge: .leading) {
                                     Button { putBack([file.id]) } label: {
                                         Label("Recover", systemImage: "arrow.uturn.backward")
@@ -35,17 +31,8 @@ struct ArchiveView: View {
                     } footer: {
                         Text("Swipe right to recover a song to your library, swipe left to delete it permanently. Tap Edit to pick several.")
                     }
-                    if !editMode.isEditing {
-                        Section {
-                            Button("Delete All Permanently", role: .destructive) {
-                                confirmDeleteAll = true
-                            }
-                            .buttonStyle(.universal)
-                            .universalButtonRow()
-                        }
-                    }
                 }
-                .environment(\.editMode, $editMode)
+                .environment(\.editMode, $editMode))
             }
         }
         .navigationTitle("Deleted Songs")
@@ -89,6 +76,17 @@ struct ArchiveView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("All \(files.count) deleted song\(files.count == 1 ? "" : "s") will be removed from this device. This can't be undone.")
+        }
+    }
+
+    @ViewBuilder
+    private func deleteAllFloating<Content: View>(_ content: Content) -> some View {
+        if editMode.isEditing {
+            content
+        } else {
+            content.floatingUniversalButton("Delete All Permanently") {
+                confirmDeleteAll = true
+            }
         }
     }
 

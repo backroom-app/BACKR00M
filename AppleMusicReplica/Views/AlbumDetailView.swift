@@ -1389,7 +1389,7 @@ struct AlbumDetailView: View {
         .alignmentGuide(.listRowSeparatorTrailing) { d in
             dividerStyle == .full ? d.width : d.width - 20.33
         }
-        .swipeToDelete(systemImage: "trash") {
+        .deleteSwipeAction {
             TrackSwipeTip().invalidate(reason: .actionPerformed)
             songPendingDeletion = song
         }
@@ -1780,35 +1780,6 @@ struct AlbumDetailView: View {
         }
     }
 
-}
-
-// MARK: - swipe action
-
-/// Icon-only swipe action that is still a wide pill: iOS sizes the action from
-/// its *title* (an image-only label collapses to a square / circle), so the
-/// pill sizes from an invisible run of spaces with the glyph centred over
-/// it (a Label hangs the icon off one side instead of centring it).
-extension View {
-    /// Native trailing swipe (default iOS 26 style): the row becomes a rounded
-    /// pill and the action rides beside it. `allowsFullSwipe` stays default
-    /// (true): a far swipe fires the handler, which raises the confirm
-    /// dialog — the same flow playlists use — so nothing archives by
-    /// accident. The glyph is always the trash can (albums move files to
-    /// Documents/Archive, they never trash them — the icon is just the
-    /// affordance).
-    fileprivate func swipeToDelete(systemImage: String,
-                                   _ handler: @escaping () -> Void) -> some View {
-        swipeActions(edge: .trailing) {
-            Button(role: .destructive, action: handler) {
-                // Symmetric by construction: one glyph with even padding on
-                // both sides, so the pill sizes from it and the trash sits
-                // dead center (text-based spacers and Labels both hang the
-                // icon off-center). Padding width ≈ the old half pill.
-                Image(systemName: systemImage)
-                    .padding(.horizontal, 14)
-            }
-        }
-    }
 }
 
 // MARK: - subviews
