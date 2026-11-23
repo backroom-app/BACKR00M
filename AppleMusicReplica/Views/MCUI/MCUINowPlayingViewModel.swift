@@ -233,6 +233,10 @@ extension MCUI.NPVM {
             overrideIcon = nil
             primaryActionHandler = nil
         }
+        // 0x1cdf35470
+        func fn_1cdf35470_store(_ value: PlayerStyle) {
+            _playerStyle = value
+        }
     }
 
     // 0x1ce24b5ec, 0x1cdec8570
@@ -634,14 +638,56 @@ extension MCUI.NPVM {
                 miniPlayerContentPosition = .default
             }
         }
-        // 0x1ce156188
-        func fn_1ce156188(_ task: Task<Void, Never>?) {
-            if let old = hideTask, let task, old == task {
-                hideTask = task
-                old.cancel()
+        // 0x1ce157a74
+        func fn_1ce157a74(_ flag: Bool) {
+            guard let session = noticeSession else {
+                MCUI.nowPlayingLogger.log(level: .default, "Not hiding mini player notice as no notice is shown.")
                 return
             }
-            hideTask = task
+            // 0x1ce156188
+            fn_1ce156188(nil)
+            MCUI.nowPlayingLogger.log(level: .default, "Hiding mini player notice: \(session.description, privacy: .public). animated: \(flag, privacy: .public)")
+            if flag {
+                if unread_1ce157fd0() {
+                    // UNREAD 0x1ce158028
+                    unread_1ce158028()
+                }
+                withAnimation(Animation.default) {
+                    // 0x1ce15877c
+                    fn_1ce1580c4()
+                }
+            } else {
+                fn_1ce1580c4()
+            }
+        }
+        // UNREAD 0x1ce157fd0
+        func unread_1ce157fd0() -> Bool {
+            fatalError("UNREAD 0x1ce157fd0")
+        }
+        // UNREAD 0x1ce158028
+        func unread_1ce158028() {
+            fatalError("UNREAD 0x1ce158028")
+        }
+        // 0x1ce156188
+        func fn_1ce156188(_ task: Task<Void, Never>?) {
+            guard let old = _hideTask else {
+                if task == nil {
+                    _hideTask = nil
+                } else {
+                    hideTask = task
+                }
+                return
+            }
+            guard let task else {
+                hideTask = nil
+                return
+            }
+            if old == task {
+                _hideTask = task
+                old.cancel()
+            } else {
+                hideTask = task
+            }
         }
         // UNREAD 0x1ce1569b0
         func unread_1ce1569b0(_ a: MiniPlayerNotice, _ b: NoticeSession, _ c: Duration) {

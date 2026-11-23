@@ -667,13 +667,11 @@ func unread_1cdee4964(_ owner: AnyObject) -> CurrentValueSubject<Bool, Never> {
 }
 
 // 0x1ce1b5aa0
-func fn_1ce1b5aa0<Controller: NowPlayingController>(_ value: Bool, _ owner: MCUI.NowPlayingViewController<Controller>, _ hostingController: UIViewController) {
-    if value == hostingController.view!._safeAreaInsetsFrozen() {                                  // 0x1ce1b5b98
+func fn_1ce1b5aa0<Controller: MCUI.NowPlayingController>(_ value: Bool, _ owner: MCUI.NowPlayingViewController<Controller>, _ hostingController: UIViewController) {
+    if value == hostingController.view!._safeAreaInsetsFrozen {                                    // 0x1ce1b5b98
         return
     }
-    if MCUI.nowPlayingLogger.isEnabled(type: .default) {                                           // 0x1ce1b5bf4
-        MCUI.nowPlayingLogger.log(level: .default, "Handling fullscreen video change by freezing safe area insets. Frozen=\(value)")
-    }
+    MCUI.nowPlayingLogger.log(level: .default, "Handling fullscreen video change by freezing safe area insets. Frozen=\(value)")  // 0x1ce1b5bf4
     owner.geometryTrackingView._setSafeAreaInsetsFrozen(value)                                     // 0x1ce1b5c98
     if !value {                                                                                    // 0x1ce1b5ca4
         hostingController.view!._setViewDelegateContentOverlayInsetsAreClean(false)                // 0x1ce1b5cc0
@@ -956,7 +954,7 @@ extension MCUI {
             }
             // 0x1ce1b91dc
             if let coordinator = expandedVC!.transitionCoordinator, coordinator.isInteractive {
-                MCUI.fn_1ce1b9b08(self)
+                fn_1ce1b9b08()
                 return
             }
             // 0x1ce1b9214
@@ -968,13 +966,13 @@ extension MCUI {
             }
             // 0x1ce1b930c
             if isMiniPlayerInstalled {
-                let expanded = expandedVC!
+                _ = expandedVC!
                 let collapsed = collapsedVC!
                 let style = collapsed.miniPlayerContainer.traitCollection.userInterfaceStyle
-                expanded.fn_1ce1b6a6c(style, 1)
+                fn_1ce1b6a6c(style, 1)
             }
             // 0x1ce1b9388
-            MCUI.fn_1ce1b9b08(self)
+            fn_1ce1b9b08()
         }
 
         // 0x1ce1b93e0
@@ -1550,7 +1548,7 @@ func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 // 0x1ce1c2780
 func fn_1ce1c2780<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) {
-    fn_1ce1bc668(controller.viewModel, true)
+    fn_1ce1bc668(controller.nowPlayingController.viewModel, true)
 }
 // 0x1ce1bc668
 func fn_1ce1bc668(_ viewModel: MCUI.NPVM.NowPlayingViewModel, _ fullScreen: Bool) {
