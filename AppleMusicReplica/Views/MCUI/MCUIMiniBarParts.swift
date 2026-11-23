@@ -670,15 +670,6 @@ extension MCUI {
         return edges.contains(edge) // 0x1ce140f50..0x1ce140fa4
     }
 
-    // 0x1ce1ddda4
-    static func fn_1ce1ddda4<First, Second>(_ first: () -> First, _ second: () -> Second) -> (First, Second) {
-        let firstValue = first() // 0x1ce1ddde8
-        let secondValue = second() // 0x1ce1dde14
-        // 0x1ce1ddd48
-        // UNREAD 0x1ce1dde48
-        return (firstValue, secondValue)
-    }
-
     // 0x1ce1dde48
     static func unread_1ce1dde48(_ flag: Bool, _ tag: Int) { fatalError("UNREAD 0x1ce1dde48") }
 
