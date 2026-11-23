@@ -45,7 +45,7 @@ extension MCUI {
         func body(content: Content) -> some View {
             let maxDuration: Double = __maxDuration.wrappedValue   // 0x1ce14be00
             unread_1ce150c90(content)                              // UNREAD 0x1ce150c90
-            unread_1ce14e688(content)                              // UNREAD 0x1ce14e688
+            _ = fn_1ce14e688(content, unread_1ce14bc54_box())      // 0x1ce14bd78
             let out = unread_1ce14bc54_out()                       // 0x1ce14be1c
             return fn_1cdee8fe4(content, out)
         }
@@ -156,7 +156,22 @@ func unread_1ce14be68<V: View>(_ content: V, _ edge: HorizontalEdge, _ value: CG
 
 func unread_1ce150c90<V: View>(_ content: V) { fatalError("UNREAD 0x1ce150c90") }
 
-func unread_1ce14e688<V: View>(_ content: V) { fatalError("UNREAD 0x1ce14e688") }
+// 0x1ce14e688
+func fn_1ce14e688<A, B>(_ first: A, _ second: B) -> B {
+    // 0x1ce14e668
+    let receiver = unread_1ce14e668_receiver()
+    unread_1ce14e688_witnessCall(receiver, second, first)
+    return second
+}
+
+// UNREAD 0x1ce14e668
+func unread_1ce14e668_receiver() -> Any { fatalError("UNREAD 0x1ce14e668") }
+
+// UNREAD 0x1ce14e688
+func unread_1ce14e688_witnessCall(_ receiver: Any, _ a: Any, _ b: Any) { fatalError("UNREAD 0x1ce14e688") }
+
+// UNREAD 0x1ce14bc54
+func unread_1ce14bc54_box() -> Any { fatalError("UNREAD 0x1ce14bc54") }
 
 // UNREAD 0x1ce14bc54
 func unread_1ce14bc54_out() -> some View { fatalError("UNREAD 0x1ce14bc54") }
