@@ -562,6 +562,7 @@ extension MCUI {
     static func unread_1ce185eac_initializeWithCopy(_ dst: Any, _ src: Any, _ metadata: Any) { fatalError("UNREAD 0x1ce185eac") }
     // UNREAD 0x1cdec023c
     static func unread_1cdec023c(_ view: Any, _ tag: Int, _ pair: (Any, Any), _ resultStorage: Any) -> Any { fatalError("UNREAD 0x1cdec023c") }
+    static func unread_1cdec023c(_ views: [Any], _ extra: [Any]) -> AnyView { fatalError("UNREAD 0x1cdec023c") }
     // UNREAD 0x1ce1f9d78
     static func unread_1ce1f9d78() -> Any { fatalError("UNREAD 0x1ce1f9d78") }
     // UNREAD 0x1ce1f1230

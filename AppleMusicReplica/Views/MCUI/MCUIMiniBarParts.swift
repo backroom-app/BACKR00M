@@ -177,28 +177,37 @@ extension MCUI {
             let fill = (colorScheme == .light ? Color.white : Color.black).opacity(0.5) // 0x1ce1b27b8
             let spring = Animation.spring(response: 0.5, dampingFraction: 0.7, blendDuration: 0) // 0x1ce1b2804
             return ZStack(alignment: .center) {
-                Rectangle().fill(fill).animation(spring) { MCUI.unread_1ce1b2dec($0, configuration, self) } // 0x1ce1b28b4
-                configuration.label.animation(spring) { MCUI.unread_1ce1b2f38($0, configuration, self) } // 0x1ce1b296c
+                // 0x1ce1b2dec
+                Rectangle().fill(fill).animation(spring) { MCUI.unread_1ce1b2ba0($0, configuration, self) } // 0x1ce1b28b4
+                // 0x1ce1b2f38
+                configuration.label.animation(spring) { MCUI.unread_1ce1b2cac($0, configuration, self) } // 0x1ce1b296c
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center) // 0x1ce1b29fc
             .onChange(of: configuration.isPressed, initial: true) { MCUI.fn_1ce1b3280() } // 0x1ce1b2b6c
         }
     }
-    // UNREAD 0x1ce1b2dec
-    // UNREAD 0x1ce1b2f38
-    static func unread_1ce1b2dec<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> Content { fatalError("UNREAD 0x1ce1b2dec") }
-    static func unread_1ce1b2f38<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> Content { fatalError("UNREAD 0x1ce1b2f38") }
+    // UNREAD 0x1ce1b2ba0
+    static func unread_1ce1b2ba0<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> Content { fatalError("UNREAD 0x1ce1b2ba0") }
+    // UNREAD 0x1ce1b2cac
+    static func unread_1ce1b2cac<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> Content { fatalError("UNREAD 0x1ce1b2cac") }
     // 0x1ce1b3280
     static func fn_1ce1b3280() {
-        // 0x1ce1b2324, 0x1ce1b2d8c
-        unread_1ce1b2d8c(unread_1ce1b3280_first(), unread_1ce1b3280_second())
+        // 0x1ce1b2324
+        fn_1ce1b2d8c(unread_1ce1b3280_first(), unread_1ce1b3280_second())
     }
     // UNREAD 0x1ce1b3280
-    static func unread_1ce1b3280_first() -> Any { fatalError("UNREAD 0x1ce1b3280") }
+    static func unread_1ce1b3280_first() -> ButtonStyleConfiguration { fatalError("UNREAD 0x1ce1b3280") }
     // UNREAD 0x1ce1b3280
     static func unread_1ce1b3280_second() -> Any { fatalError("UNREAD 0x1ce1b3280") }
+    // 0x1ce1b2d8c
+    static func fn_1ce1b2d8c(_ configuration: ButtonStyleConfiguration, _ second: Any) {
+        // 0x1d014a270
+        let pressed = configuration.isPressed
+        // 0x1cdeb0b54, 0x1d014c380
+        unread_1ce1b2d8c_setBinding(pressed, configuration)
+    }
     // UNREAD 0x1ce1b2d8c
-    static func unread_1ce1b2d8c(_ first: Any, _ second: Any) { fatalError("UNREAD 0x1ce1b2d8c") }
+    static func unread_1ce1b2d8c_setBinding(_ pressed: Bool, _ configuration: ButtonStyleConfiguration) { fatalError("UNREAD 0x1ce1b2d8c") }
     // 0x1ce23e640
     enum NowPlayingMiniPlayerAccessoryForegroundStyle {
         // 0x1ce23e65c
@@ -496,51 +505,64 @@ func fn_1ce142824<V: View>(_ view: V, _ loggingContext: String, _ state: Any) {
 }
 // 0x1ce1428c8
 func fn_1ce1428c8<V: View>(_ view: V, _ loggingContext: String, _ state: Any, _ appeared: Any) {
-    unread_1ce1428b8(view) // UNREAD 0x1ce1428b8
-    if unread_1ce1428c0_flag(state) == 1 { // UNREAD 0x1ce1428c0
-        unread_1ce142954(loggingContext, appeared, view) // UNREAD 0x1ce142954
+    let flag = unread_1ce1428c0_flag(state) // UNREAD 0x1ce1428c0
+    let x140 = unread_1ce14292c() // UNREAD 0x1ce14292c
+    if flag == 1 {
+        unread_1ce1ddda4(unread_1ce150ef4(), unread_1ce142920(), unread_1ce150f24(), unread_1ce142924(), unread_1ce142938(), unread_1ce142940(), unread_1ce142948(), unread_1ce142950(), x140) // UNREAD 0x1ce1ddda4
     }
     let x188 = unread_1ce142970() // UNREAD 0x1ce142970
-    unread_1ce142998(x188, loggingContext) // UNREAD 0x1ce142998
+    unread_1ce142998(x188, x140, 1) // UNREAD 0x1ce142998
     let x198 = unread_1ce1429a0() // UNREAD 0x1ce1429a0
     let x1a8 = unread_1ce1429b0() // UNREAD 0x1ce1429b0
+    let x128 = unread_1ce1429bc() // UNREAD 0x1ce1429bc
     let x130 = unread_1ce1429c4() // UNREAD 0x1ce1429c4
-    unread_1ce1429d4(x198, x1a8, appeared, x130) // UNREAD 0x1ce1429d4
+    unread_1ce1429d4(x198, x1a8, x128, x130) // UNREAD 0x1ce1429d4
     let x178 = unread_1ce1429dc() // UNREAD 0x1ce1429dc
     let x148 = unread_1ce1429ec() // UNREAD 0x1ce1429ec
     let x170 = unread_1ce1429f8() // UNREAD 0x1ce1429f8
-    unread_1ce142a08(x178, x148, loggingContext, x170) // UNREAD 0x1ce142a08
+    unread_1ce142a08(x178, x148, x140, x170) // UNREAD 0x1ce142a08
     let x190 = unread_1ce142a10() // UNREAD 0x1ce142a10
     unread_1ce142a28(x198, x190, x1a8, x130) // UNREAD 0x1ce142a28
     let field = unread_1ce142a3c(unread_1ce142a34(), x190) // UNREAD 0x1ce142a34, 0x1ce142a3c
     unread_1ce142a5c(x178, field, x148, x170) // UNREAD 0x1ce142a5c
-    // 0x1cdec023c
+    let x158 = unread_1ce142a80() // UNREAD 0x1ce142a80
+    _ = MCUI.unread_1cdec023c([x190, field], 2, (x130, x170), x158) // 0x1cdec023c
     unread_1ce142aa0(x178, x148, x170) // UNREAD 0x1ce142aa0
     unread_1ce142ab8(x198, x1a8, x130) // UNREAD 0x1ce142ab8
-    unread_1ce142ad0(x178, loggingContext, x170) // UNREAD 0x1ce142ad0
-    unread_1ce142ae8(x198, appeared, x130) // UNREAD 0x1ce142ae8
+    unread_1ce142ad0(x178, x140, x170) // UNREAD 0x1ce142ad0
+    unread_1ce142ae8(x198, x128, x130) // UNREAD 0x1ce142ae8
 }
-func unread_1ce1428b8<V: View>(_ view: V) { fatalError("UNREAD 0x1ce1428b8") }
 func unread_1ce1428c0_flag(_ state: Any) -> UInt8 { fatalError("UNREAD 0x1ce1428c0") }
-func unread_1ce142954(_ a: String, _ b: Any, _ c: Any) { fatalError("UNREAD 0x1ce142954") }
+func unread_1ce14292c() -> Any { fatalError("UNREAD 0x1ce14292c") }
+func unread_1ce150ef4() -> Any { fatalError("UNREAD 0x1ce150ef4") }
+func unread_1ce142920() -> Any { fatalError("UNREAD 0x1ce142920") }
+func unread_1ce150f24() -> Any { fatalError("UNREAD 0x1ce150f24") }
+func unread_1ce142924() -> Any { fatalError("UNREAD 0x1ce142924") }
+func unread_1ce142938() -> Any { fatalError("UNREAD 0x1ce142938") }
+func unread_1ce142940() -> Any { fatalError("UNREAD 0x1ce142940") }
+func unread_1ce142948() -> Any { fatalError("UNREAD 0x1ce142948") }
+func unread_1ce142950() -> Any { fatalError("UNREAD 0x1ce142950") }
+func unread_1ce1ddda4(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any, _ f: Any, _ g: Any, _ h: Any, _ i: Any) { fatalError("UNREAD 0x1ce1ddda4") }
 func unread_1ce142970() -> Any { fatalError("UNREAD 0x1ce142970") }
-func unread_1ce142998(_ a: Any, _ b: String) { fatalError("UNREAD 0x1ce142998") }
+func unread_1ce142998(_ a: Any, _ b: Any, _ c: Int32) { fatalError("UNREAD 0x1ce142998") }
 func unread_1ce1429a0() -> Any { fatalError("UNREAD 0x1ce1429a0") }
 func unread_1ce1429b0() -> Any { fatalError("UNREAD 0x1ce1429b0") }
+func unread_1ce1429bc() -> Any { fatalError("UNREAD 0x1ce1429bc") }
 func unread_1ce1429c4() -> Any { fatalError("UNREAD 0x1ce1429c4") }
 func unread_1ce1429d4(_ a: Any, _ b: Any, _ c: Any, _ d: Any) { fatalError("UNREAD 0x1ce1429d4") }
 func unread_1ce1429dc() -> Any { fatalError("UNREAD 0x1ce1429dc") }
 func unread_1ce1429ec() -> Any { fatalError("UNREAD 0x1ce1429ec") }
 func unread_1ce1429f8() -> Any { fatalError("UNREAD 0x1ce1429f8") }
-func unread_1ce142a08(_ a: Any, _ b: Any, _ c: String, _ d: Any) { fatalError("UNREAD 0x1ce142a08") }
+func unread_1ce142a08(_ a: Any, _ b: Any, _ c: Any, _ d: Any) { fatalError("UNREAD 0x1ce142a08") }
 func unread_1ce142a10() -> Any { fatalError("UNREAD 0x1ce142a10") }
 func unread_1ce142a28(_ a: Any, _ b: Any, _ c: Any, _ d: Any) { fatalError("UNREAD 0x1ce142a28") }
 func unread_1ce142a34() -> Any { fatalError("UNREAD 0x1ce142a34") }
 func unread_1ce142a3c(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1ce142a3c") }
 func unread_1ce142a5c(_ a: Any, _ b: Any, _ c: Any, _ d: Any) { fatalError("UNREAD 0x1ce142a5c") }
+func unread_1ce142a80() -> Any { fatalError("UNREAD 0x1ce142a80") }
 func unread_1ce142aa0(_ a: Any, _ b: Any, _ c: Any) { fatalError("UNREAD 0x1ce142aa0") }
 func unread_1ce142ab8(_ a: Any, _ b: Any, _ c: Any) { fatalError("UNREAD 0x1ce142ab8") }
-func unread_1ce142ad0(_ a: Any, _ b: String, _ c: Any) { fatalError("UNREAD 0x1ce142ad0") }
+func unread_1ce142ad0(_ a: Any, _ b: Any, _ c: Any) { fatalError("UNREAD 0x1ce142ad0") }
 func unread_1ce142ae8(_ a: Any, _ b: Any, _ c: Any) { fatalError("UNREAD 0x1ce142ae8") }
 // 0x1ce142830, 0x1e0107000
 // UNREAD 0x1ce142888, 0x1ce142894, 0x1d014ba40, 0x1ce150ed0

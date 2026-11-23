@@ -7,7 +7,7 @@ extension MCUI.NowPlayingViewController {
         if value > 0xfd { return }
         if value & 0x80 == 0 {
             if playerStyle == .fullScreen { return }
-            unread_1ce1b61e8(value & 1 == 1)
+            fn_1ce1b61e8(value & 1 == 1)
         } else {
             if playerStyle == .mini { return }
             fn_1ce1b8270(value & 1 == 1)
@@ -15,8 +15,9 @@ extension MCUI.NowPlayingViewController {
     }
 
     // 0x1ce1b61e8
-    func unread_1ce1b61e8(_ flag: Bool) {
-        fatalError("UNREAD 0x1ce1b61e8")
+    func fn_1ce1b61e8(_ flag: Bool) {
+        guard let parts = fn_1ce1b61e8_p1(flag) else { return }
+        fn_1ce1b61e8_p2(parts.backdrop, parts.window, flag)
     }
 
     // 0x1ce1b61e8
@@ -26,9 +27,9 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b62e0
         if expandedVC!.isBeingDismissed { return nil }
         // 0x1ce1b62f4
-        let presentation = nowPlayingController.viewModel.presentation
+        let lifecycle = nowPlayingController.viewModel.lifecycle
         // 0x1ce1b63a4
-        guard presentation.hasBeenPresented else { return nil }
+        guard lifecycle.transitionPhase != .expanding else { return nil }
         // 0x1ce1b63a8
         if hostingViewController!.presentedViewController != nil { return nil }
         // 0x1ce1b63e8
@@ -94,7 +95,7 @@ extension MCUI.NowPlayingViewController {
     }
 
     // 0x1ce1b6838
-    func fn_1ce1b61e8_p2(_ backdrop: BackdropView?, _ window: UIWindow?) {
+    func fn_1ce1b61e8_p2(_ backdrop: BackdropView?, _ window: UIWindow?, _ flag: Bool) {
         if let backdrop {
             if let window {
                 let bounds = window.bounds
@@ -103,8 +104,26 @@ extension MCUI.NowPlayingViewController {
                 backdrop.fn_1ce18b034(0, 0, true)
             }
         }
-        // UNREAD 0x1ce1b6874
-        fatalError("UNREAD 0x1ce1b6874")
+        // 0x1ce1b6874
+        let lifecycle = nowPlayingController.viewModel.lifecycle
+        // 0x1ce1b6894
+        if lifecycle.transitionPhase == .expanding {
+            // 0x1ce1b6904
+            lifecycle.fn_1ce18f6c8(.expanding)
+        } else {
+            lifecycle.transitionPhase = .expanding
+        }
+        // 0x1ce1b6914
+        let presenter = hostingViewController!
+        // 0x1ce1b6924
+        let expanded = expandedVC!
+        // 0x1ce1b6938
+        presenter.present(expanded, animated: flag, completion: { self.unread_1ce1c2a6c(flag) })
+    }
+
+    // UNREAD 0x1ce1c2a6c
+    func unread_1ce1c2a6c(_ flag: Bool) {
+        fatalError("UNREAD 0x1ce1c2a6c")
     }
 
     // UNREAD 0x1ce1b64fc
