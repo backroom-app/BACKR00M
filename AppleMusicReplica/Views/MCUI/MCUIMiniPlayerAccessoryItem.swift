@@ -65,11 +65,17 @@ extension MCUI {
                 .modifier(accessory.accessoryModifier) // 0x1d014ba30
                 .fixedSize(horizontal: isWide, vertical: false) // 0x1d014baf0
                 .frame(width: isWide ? nil : size, height: size, alignment: .center) // 0x1d014b8f0
-                .dynamicTypeSize(.large) // 0x1d014b250
+                .dynamicTypeSize(unread_1ce13b0d4_dynamicTypeSize()) // 0x1d014b250
+                // 0x1cdeeea4c
                 .contentShape(Rectangle(), eoFill: false) // 0x1d014b090
+                // 0x1cdeef930
                 .contentShape(.hoverEffect, Circle(), eoFill: false) // 0x1d014b0a0
+                // 0x1cdeefac4
                 .hoverEffect(.automatic, isEnabled: true) // 0x1d014afa0
         }
+
+        // UNREAD 0x1ce13b0d4
+        func unread_1ce13b0d4_dynamicTypeSize() -> DynamicTypeSize { fatalError("UNREAD 0x1ce13b0d4") }
     }
 
     // 0x1ce13d170
