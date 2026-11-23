@@ -86,7 +86,6 @@ enum NPVM {
         var viewGeometry: BackgroundArtworkViewGeometry
         var variant: BackgroundArtworkVariant
     }
-    // UNREAD 0x1ce247f80
 
 @Observable final class BackgroundArtwork {
     weak var snapshotter: UIViewController? = nil
@@ -412,7 +411,7 @@ extension MCUI.NPVM {
 
         // 0x1cdfd0428
         static func fn_1cdfd0428() -> TrailingBadge {
-            TrailingBadge(accessibilityDescription: String(localized: LocalizationValue("Explicit"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Explicit content."), textView: Text(Image(systemName: "e.square.fill")))
+            TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Explicit"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Explicit content."), textView: Text(Image(systemName: "e.square.fill")))
         }
     }
 
@@ -772,7 +771,7 @@ extension MCUI.NPVM {
             let boxA = AllocBoxA()
             boxA.weakSelf = self
             let boxB = AllocBoxB(boxA: boxA, flag: unread_1cdffb164(windowProperties))
-            unread_1cdffb234(.didSet, boxB, windowProperties)
+            unread_1cdffb234("didSet", boxB, windowProperties)
         }
 
         // 0x1cdffd62c
@@ -1049,7 +1048,7 @@ private func fieldRaw64(of obj: AnyObject, at off: Int) -> UInt64 { fatalError("
 private final class AllocBoxA { weak var weakSelf: AnyObject? = nil }
 private func unread_1cdffb154(_ registrar: Any, _ subject: AnyObject, _ keyPath: AnyKeyPath) { fatalError("UNREAD 0x1cdffb154") }
 private func unread_1cdffb164(_ windowProperties: AnyObject) -> UInt8 { fatalError("UNREAD 0x1cdffb164") }
-private func unread_1cdffb234(_ options: ObservationTracking.Options, _ boxB: AllocBoxB, _ windowProperties: AnyObject) { fatalError("UNREAD 0x1cdffb234") }
+private func unread_1cdffb234(_ options: Any, _ boxB: AllocBoxB, _ windowProperties: AnyObject) { fatalError("UNREAD 0x1cdffb234") }
 private final class AllocBoxB { let boxA: AllocBoxA; let flag: UInt8; init(boxA: AllocBoxA, flag: UInt8) { self.boxA = boxA; self.flag = flag } }
 #if MCUI_UNREAD
 // 0x1cdf5ed04
@@ -1535,7 +1534,7 @@ extension HostedContent {
     }
 
     // 0x1cdff99dc
-    func fn_1cdff99dc(_ content: ID?, _ flag: Bool) {
+    func fn_1cdff99dc(_ content: MCUI.NPVM.NowPlayingHostedContentID?, _ flag: Bool) {
         // 0x1cdff9d50, 0x1cdff9d64
         let oldContent = _displayedContent
         // 0x1cdff9d80, 0x1cdff9d8c, 0x1cdffa1a4, 0x1cdffa1c8, 0x1cdffa28c
@@ -1544,8 +1543,8 @@ extension HostedContent {
         }
         // 0x1cdff9e14, 0x1cdff9e68, 0x1cdff9e80
         let logger = MCUI.nowPlayingLogger
-        let oldText = oldContent ?? "nil"
-        let newText = content ?? "nil"
+        let oldText = oldContent?.id ?? "nil"
+        let newText = content?.id ?? "nil"
         // 0x1cdff9e90, 0x1cdff9fb4
         if logger.isEnabled(type: .default) {
             logger.log(level: .default, "Displayed content changing from \(oldText, privacy: .public) to \(newText, privacy: .public), animated=\(flag, privacy: .public)")
@@ -1571,7 +1570,7 @@ extension HostedContent {
             unread_1cdffa1d4_clearFlag()
         }
         // 0x1cdffa1e4, 0x1cdffa208, 0x1cdeeeb38
-        if fn_1cdeeeb38(_displayedContent, content) {
+        if fn_1cdeeeb38(_displayedContent?.id, content?.id) {
             // 0x1cdffa21c
             _$observationRegistrar.withMutation(of: self, keyPath: \._displayedContent) {
                 _displayedContent = content
@@ -1583,11 +1582,11 @@ extension HostedContent {
     }
 
     // 0x1cdff8610
-    func unread_1cdff8610(_ content: ID?) { fatalError("UNREAD 0x1cdff8610") }
+    func unread_1cdff8610(_ content: MCUI.NPVM.NowPlayingHostedContentID?) { fatalError("UNREAD 0x1cdff8610") }
 }
 
-func unread_1cdffa054_target(_ key: ID) -> AnyObject? { fatalError("UNREAD 0x1cdffa054") }
-func unread_1cdffa2b8_flagged(_ target: AnyObject?, _ content: ID?) { fatalError("UNREAD 0x1cdffa2b8") }
+func unread_1cdffa054_target(_ key: MCUI.NPVM.NowPlayingHostedContentID) -> AnyObject? { fatalError("UNREAD 0x1cdffa054") }
+func unread_1cdffa2b8_flagged(_ target: AnyObject?, _ content: MCUI.NPVM.NowPlayingHostedContentID?) { fatalError("UNREAD 0x1cdffa2b8") }
 func unread_1cdffa0b8_delegateCall(_ target: AnyObject?) { fatalError("UNREAD 0x1cdffa0b8") }
 func unread_1cdffa0f4_transportFlag() -> Bool { fatalError("UNREAD 0x1cdffa0f4") }
 func unread_1cdffa10c_setFlag() { fatalError("UNREAD 0x1cdffa10c") }
