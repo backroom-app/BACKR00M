@@ -1,5 +1,6 @@
 import SwiftUI
 import Foundation
+import Metal
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
 import UIKit
@@ -216,7 +217,7 @@ extension MCUI.Artwork: View {
     var body: some View {
         let specs = (layout == nil || layout == .compact || layout == .compactLandscape)   // 0x1cdede8f0
             ? MCUI.NowPlayingMiniPlayerSpecs.compactSpecs : MCUI.NowPlayingMiniPlayerSpecs.regularSpecs
-        let label = String(localized: LocalizationValue("Mini Player Artwork"), table: nil, bundle: nil, locale: .current,
+        let label = String(localized: String.LocalizationValue("Mini Player Artwork"), table: nil, bundle: nil, locale: .current,
                            comment: "Accessibility label for Mini Player artwork")   // 0x1cdededc0
         let treatment = unread_0x1cded78c8(controller)                                 // UNREAD 0x1cded78c8
         let stillAspectRatio = MCUI.miniPlayerStillAspectRatio(treatment)              // 0x1cdedebe0
@@ -327,7 +328,7 @@ extension MCUI.Artwork: View {
 
     // 0x1e7926858
     func fn_1e7926858() -> String {
-        String(localized: LocalizationValue("Double-tap and hold to show more options"), table: nil, bundle: unread_1e7926858_bundle(), locale: .current, comment: "Accessibility hint informing the user they can long-press the mini player to reveal a context menu of more options.")
+        String(localized: String.LocalizationValue("Double-tap and hold to show more options"), table: nil, bundle: unread_1e7926858_bundle(), locale: .current, comment: "Accessibility hint informing the user they can long-press the mini player to reveal a context menu of more options.")
     }
 
     // UNREAD 0x1e7926858
@@ -849,6 +850,15 @@ final class BlurLayer: CALayer {}
 final class ColorAdjustmentsLayer: CALayer {
     var artworkAspectRatio: UInt8 = 0
 }
+// 0x1e6365b38
+final class Holder_1e6365b38 {
+    var width: Double
+    var height: Double
+    var texture: MTLTexture?
+    var flag: Bool
+    // UNREAD 0x1e6365b38
+    init() { fatalError("UNREAD 0x1e6365b38") }
+}
 // 0x1ce09d75c
 func fn_1ce09d75c(_ layer: EffectLayer, _ fields: (Any, UInt8, Any, UInt8, UInt8)) {
     fn_1ce09b73c(layer, (fields.0, fields.1), (fields.2, fields.3), fields.4)
@@ -909,13 +919,9 @@ func fn_1ce09b5ec<Sub: CALayer>(_ layer: EffectLayer, _ keyPath: ReferenceWritab
     }
 }
 // 0x1ce09ce6c
-func fn_1ce09ce6c(_ _: Int) -> AnyClass { unread_1ce09ce6c_class() }
-// UNREAD 0x1ce09ce6c
-func unread_1ce09ce6c_class() -> AnyClass { fatalError("UNREAD 0x1ce09ce6c") }
+func fn_1ce09ce6c(_ _: Int) -> AnyClass { BlurLayer.self }
 // 0x1ce09ce90
-func fn_1ce09ce90(_ _: Int) -> AnyClass { unread_1ce09ce90_class() }
-// UNREAD 0x1ce09ce90
-func unread_1ce09ce90_class() -> AnyClass { fatalError("UNREAD 0x1ce09ce90") }
+func fn_1ce09ce90(_ _: Int) -> AnyClass { ColorAdjustmentsLayer.self }
 final class NowPlayingArtworkMirrorReplicatorLayer: CALayer {
     var image: UIImage?
     var imageLayer: CALayer?

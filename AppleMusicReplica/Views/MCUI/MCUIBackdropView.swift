@@ -80,7 +80,7 @@ extension MCUI {
             // 0x1ce122ca4
             let renderer = MediaCoreUI.Backdrop.CompositeRenderer(context: context,
                                                                   configuration: MediaCoreUI.Backdrop.ViewConfiguration(useMask: false))   // 0x1ce122ce0, 0x1ce0c3544
-            renderer.unread_1ce122d0c()   // UNREAD 0x1ce122d0c, 0x1ce122d14
+            renderer.spectrumAnalysis.intensity = 1.0   // 0x1ce122d0c, 0x1ce122d14
             renderer.fn_1ce0c38dc()   // 0x1ce122d18
             renderer.setPlaceholderColor(UIColor.systemGray, animated: false)   // 0x1ce122d28, 0x1ce122d3c, 0x1ce0c5714
             renderer.colorPixelFormat = context.pixelFormat   // 0x1ce122d48, 0x1ce0c1fbc, 0x1e6365b30
@@ -115,14 +115,9 @@ extension MCUI {
         private func setRenderer(_ renderer: MediaCoreUI.Backdrop.CompositeRenderer) {
             self.renderer = renderer   // 0x1ce1238b0
             if let current = self.renderer {
-                unread_1ce1238d0(current, intensity)   // 0x1ce1238d0, 0x1ce1238f8
+                current.spectrumAnalysis.intensity = intensity   // 0x1ce1238d0, 0x1ce1238f8
             }
             updateImage()                                                     // 0x1ce1238fc
-        }
-
-        // UNREAD 0x1ce1238d0
-        func unread_1ce1238d0(_ renderer: MediaCoreUI.Backdrop.CompositeRenderer, _ intensity: Float) {
-            fatalError("UNREAD 0x1ce1238d0")
         }
 #endif
 
@@ -161,8 +156,10 @@ extension MCUI {
             self.intensity = intensity                                            // 0x1ce1222d8
             if intensity != oldIntensity {
 #if MCUI_BACKDROP_PORT
-                // UNREAD 0x1ce12231c
-                unread_1ce0c38dc()
+                if let renderer {
+                    renderer.spectrumAnalysis.intensity = intensity   // 0x1ce12231c
+                    renderer.fn_1ce0c38dc()                           // 0x1ce122320
+                }
 #endif
             }
             self.crossfadeDuration = crossfadeDuration                            // 0x1ce122370
@@ -174,9 +171,6 @@ extension MCUI {
                 cur.layer.setAllowsDisplayCompositing(allowsDisplayCompositing)   // 0x1ce122408, 0x1ce122420
             }
         }
-
-        // UNREAD 0x1ce0c38dc
-        func unread_1ce0c38dc() { fatalError("UNREAD 0x1ce0c38dc") }
     }
 
     // 0x1ce247730, 0x1ce122084
@@ -235,11 +229,6 @@ extension View {
 }
 
 extension MediaCoreUI.Backdrop.CompositeRenderer {
-    // UNREAD 0x1ce122d0c
-    func unread_1ce122d0c() {
-        fatalError("UNREAD 0x1ce122d0c")
-    }
-
     // 0x1ce0c38dc
     func fn_1ce0c38dc() {
         let range = unread_1ce0c38dc_range()
@@ -292,32 +281,16 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
 
     // 0x1ce0c2e10
     private func fn_1ce0c2e10(_ b: Bool, _ completion: (() -> Void)?) {
-        let texture = fn_1ce0c50ec(unread_1e6365b70)
-        unread_1e6365ba0 = b ? 0 : 1
+        let texture = fn_1ce0c50ec(placeholderColor)
+        textureTransitionMix = b ? 0 : 1
         fn_1ce0c2e54(texture)
         completion?()
-    }
-
-    // UNREAD 0x1e6365b60
-    var unread_1e6365b60: MTLDevice {
-        fatalError("UNREAD 0x1e6365b60")
-    }
-
-    // UNREAD 0x1e6365b70
-    var unread_1e6365b70: UIColor {
-        fatalError("UNREAD 0x1e6365b70")
-    }
-
-    // UNREAD 0x1e6365ba0
-    var unread_1e6365ba0: Float {
-        get { fatalError("UNREAD 0x1e6365ba0") }
-        set { fatalError("UNREAD 0x1e6365ba0") }
     }
 
     // 0x1ce0c50ec
     func fn_1ce0c50ec(_ a: UIColor) -> MTLTexture? {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: 1, height: 1, mipmapped: false)
-        guard let texture = unread_1e6365b60.makeTexture(descriptor: descriptor) else {
+        guard let texture = context.device.makeTexture(descriptor: descriptor) else {
             return nil
         }
         var red: CGFloat = 0
@@ -331,27 +304,17 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
 
     // 0x1ce0c2e54
     func fn_1ce0c2e54(_ texture: MTLTexture?) {
-        unread_1e6365b38(texture)
-        unread_1ce0c2e54_setFlag()
-    }
-
-    // UNREAD 0x1ce0c2e54
-    func unread_1ce0c2e54_setFlag() {
-        fatalError("UNREAD 0x1ce0c2e54")
-    }
-
-    // UNREAD 0x1e6365b38
-    func unread_1e6365b38(_ a: MTLTexture?) {
-        fatalError("UNREAD 0x1e6365b38")
+        unread_1e6365b38.texture = texture
+        unread_1e6365b38.flag = true
     }
 
     // 0x1ce0c2cc4
     func fn_1ce0c2cc4() -> (Double, Double) {
-        unread_1e6365b38_size()
+        (unread_1e6365b38.width, unread_1e6365b38.height)
     }
 
     // UNREAD 0x1e6365b38
-    func unread_1e6365b38_size() -> (Double, Double) {
+    var unread_1e6365b38: Holder_1e6365b38 {
         fatalError("UNREAD 0x1e6365b38")
     }
 }
@@ -444,7 +407,7 @@ extension CGImage {
         }
         if keepTexture {
             // 0x1ce0c3ea4
-            h.unread_1e6365ba0 = i ? 0 : 1
+            h.textureTransitionMix = i ? 0 : 1
             // 0x1ce0c3ec0
             h.unread_1e6365b38(texture)
             // 0x1ce0c4010

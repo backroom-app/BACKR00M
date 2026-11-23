@@ -176,6 +176,47 @@ extension MCUI {
 }
 
 extension MCUI {
+    // 0x1ce241f8c
+    struct ScrubberTapAction {
+        var handler: () -> Void
+    }
+}
+
+extension MCUI {
+    // 0x1ce2421c8
+    struct __Key_scrubberTimeLabelsVisible: EnvironmentKey {
+        static let defaultValue = true
+    }
+
+    // 0x1ce24223c
+    struct __Key_scrubberLeadingAccessoryAction: EnvironmentKey {
+        static let defaultValue: ScrubberTapAction? = nil
+    }
+
+    // 0x1ce242258
+    struct __Key_scrubberTrailingAccessoryAction: EnvironmentKey {
+        static let defaultValue: ScrubberTapAction? = nil
+    }
+}
+
+extension EnvironmentValues {
+    var scrubberTimeLabelsVisible: Bool {
+        get { self[MCUI.__Key_scrubberTimeLabelsVisible.self] }
+        set { self[MCUI.__Key_scrubberTimeLabelsVisible.self] = newValue }
+    }
+
+    var scrubberLeadingAccessoryAction: MCUI.ScrubberTapAction? {
+        get { self[MCUI.__Key_scrubberLeadingAccessoryAction.self] }
+        set { self[MCUI.__Key_scrubberLeadingAccessoryAction.self] = newValue }
+    }
+
+    var scrubberTrailingAccessoryAction: MCUI.ScrubberTapAction? {
+        get { self[MCUI.__Key_scrubberTrailingAccessoryAction.self] }
+        set { self[MCUI.__Key_scrubberTrailingAccessoryAction.self] = newValue }
+    }
+}
+
+extension MCUI {
     struct Scrubber {
         // 0x1ce24203c
         struct CompanionViews<A, B, C, D, E, F> {
@@ -183,7 +224,12 @@ extension MCUI {
             var customLeadingAccessory: A
             var customCenterAccessory: B
             var customTrailingAccessory: C
+            @Environment(\.scrubberTimeLabelsVisible) var showTimeLabels
+            @Environment(\.scrubberLeadingAccessoryAction) var leadingAction
+            @Environment(\.scrubberTrailingAccessoryAction) var trailingAction
+            @Namespace var namespace
 
+            // 0x1ce060dfc
             init(viewModel: ScrubberViewModel, customLeadingAccessory: A, customCenterAccessory: B, customTrailingAccessory: C) {
                 self.viewModel = viewModel
                 self.customLeadingAccessory = customLeadingAccessory

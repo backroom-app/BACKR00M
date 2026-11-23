@@ -91,7 +91,7 @@ protocol NowPlayingViewControllerDelegate: AnyObject {
 #if MCUI_NEEDS_NPVM
     func willTransition(from: MCUI.NPVM.PlayerStyle, to: MCUI.NPVM.PlayerStyle, animated: Bool)  // 0x1ce0b91a0
     func didTransition(from: MCUI.NPVM.PlayerStyle, to: MCUI.NPVM.PlayerStyle, animated: Bool)  // 0x1ce0b9498
-    func unread_1ce1b5180<A, B>(_ a: inout A, _ b: inout B)  // 0x1ce1b5180
+    func didUpdateSelectedContent(from: MCUI.NPVM.NowPlayingHostedContentID?, to: MCUI.NPVM.NowPlayingHostedContentID?)  // 0x1ce1b5180
 #endif
 }
 
@@ -911,9 +911,7 @@ extension MCUI {
             // 0x1ce1b9178
             if !animated {
                 if let d = delegate {
-                    var a = true
-                    var b = false
-                    d.unread_1ce1b5180(&a, &b)
+                    d.willTransition(from: .fullScreen, to: .mini, animated: false)   // 0x1ce1b91d0
                 }
             }
             // 0x1ce1b91dc
@@ -991,10 +989,8 @@ extension MCUI {
             return port1cdf3f7f4(selfView: host, windowProperties: metricsWindowProperties)   // 0x1ce1ba5d8
         }
         // 0x1ce1b50dc
-        func fn_1ce1b50dc<A, B>(_ a: A, _ b: B) {
-            var a = a
-            var b = b
-            delegate?.unread_1ce1b5180(&a, &b)   // 0x1ce1b5180
+        func fn_1ce1b50dc(_ from: MCUI.NPVM.NowPlayingHostedContentID?, _ to: MCUI.NPVM.NowPlayingHostedContentID?) {
+            delegate?.didUpdateSelectedContent(from: from, to: to)   // 0x1ce1b5180
         }
         // 0x1ce1b5fa0
         func fn_1ce1b5fa0(_ geometryView: UIView) {
