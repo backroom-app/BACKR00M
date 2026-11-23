@@ -420,6 +420,36 @@ final class MediaLibrary: ObservableObject {
         return credits.allSatisfy { creditNames($0).starts(with: lead) } ? shortest : nil
     }
 
+    nonisolated static func albumTagTitle(_ item: MediaItem) -> String? {
+        guard let tag = item.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !tag.isEmpty else { return nil }
+        return tag
+    }
+
+    nonisolated static func mergingSameTagFolders(_ groups: [String: [MediaItem]]) -> [String: [MediaItem]] {
+        var merged: [String: [MediaItem]] = [:]
+        var homeByIdentity: [String: String] = [:]
+        for key in groups.keys.sorted() {
+            let tracks = groups[key] ?? []
+            guard let first = tracks.first,
+                  let artistFolder = folderAlbumArtist(for: first),
+                  let tag = albumTagTitle(first)?.lowercased(),
+                  tracks.allSatisfy({ albumTagTitle($0)?.lowercased() == tag })
+            else {
+                merged[key, default: []] += tracks
+                continue
+            }
+            let identity = artistFolder.lowercased() + "\0" + tag
+            if let home = homeByIdentity[identity] {
+                merged[home, default: []] += tracks
+            } else {
+                homeByIdentity[identity] = key
+                merged[key, default: []] += tracks
+            }
+        }
+        return merged
+    }
+
     nonisolated static func mergingGuestCredits(_ groups: [String: [MediaItem]]) -> [String: [MediaItem]] {
         struct Described {
             let key: String
@@ -499,16 +529,12 @@ final class MediaLibrary: ObservableObject {
         // junk embedded tags (song-title-as-album like "XTCY"), the folder
         // structure is the owner's real curation. Files sitting directly
         // in the library root have no folder to name them and keep "".
-        let grouped = Self.mergingGuestCredits(Dictionary(grouping: Self.fillingAlbumArtist(unshadowed)) {
-            Self.groupingKey(for: $0)
-        })
+        let grouped = Self.mergingGuestCredits(Self.mergingSameTagFolders(
+            Dictionary(grouping: Self.fillingAlbumArtist(unshadowed)) { Self.groupingKey(for: $0) }))
         let albums = grouped.values.map { albumTracks in
-            // Title follows the same key: an overridden group shows the
-            // folder name even when its first track carries a junk tag.
-            let firstKey = Self.groupingKey(for: albumTracks[0])
             let title: String
-            if let tag = albumTracks.compactMap(\.albumTitle).first,
-               ArtworkStore.albumKey(for: albumTracks[0]) == firstKey {
+            if let tag = albumTagTitle(albumTracks[0]),
+               albumTracks.allSatisfy({ albumTagTitle($0)?.lowercased() == tag.lowercased() }) {
                 title = tag
             } else {
                 title = folderAlbumName(for: albumTracks[0])
