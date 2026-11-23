@@ -15,8 +15,6 @@ import SwiftUIPrivate
 #endif
 
 extension MCUI {
-    // UNREAD 0x1cdee8cd0
-    static func unread_1cdee8cd0_plain(_ a: Any) -> (Any, Any) { fatalError("UNREAD 0x1cdee8cd0") }
     // 0x1ce23e3a4
     // 0x1ce23c554
     // 0x1ce238ba0
@@ -90,7 +88,7 @@ extension MCUI {
         // 0x1ce1f9d18
         let keyPathD18 = unread_1ce1f9d18()
         // 0x1cdee8cd0
-        let value21 = unread_1cdee8cd0_plain(keyPathD18)
+        let value21 = fn_1cdee8cd0(keyPathD18)
         // 0x1cdff3874
         // 0x1cdff3888
         let metadataX8 = unread_1cdff382c_field0x8(context)
@@ -298,7 +296,7 @@ extension MCUI {
         let hoverKey = unread_1ce1f9d18()
         let field30 = context.field0x30
         // 0x1cdee8cd0
-        let lazyState = unread_1cdee8cd0_plain(field30)
+        let lazyState = fn_1cdee8cd0(field30)
         unread_1cdff3998_store0x168(context)
         let field78 = context.field0x78
         let field48 = context.field0x48
@@ -343,7 +341,7 @@ extension MCUI {
         // 0x1ce1f9d18
         let hoverKey2 = unread_1ce1f9d18()
         // 0x1cdee8cd0
-        _ = unread_1cdee8cd0_plain(field30)
+        _ = fn_1cdee8cd0(field30)
         // 0x1ce1fa088
         // 0x1d013fe10
         let ctx98 = context.field0x98
@@ -526,7 +524,6 @@ extension MCUI {
         unread_1cdec6058_sizeMustMatch(metadataM1, metadataM3)
         let fieldX27 = unread_1cdec6058_address(viewStorage, fieldOffsetX27)
         // 0x1ce185eac
-        _ = fn_1ce185eac(bufferM1, fieldX27)
         // 0x1cdebd834
         _ = fn_1cdebd834(bufferM1, unread_1cdec6058_cell0x1e790c318(), unread_1cdec6058_descriptor0x1ce215050())
         unread_1cdec6058_clearWithFlag(bufferM2)
@@ -535,7 +532,6 @@ extension MCUI {
         unread_1cdec6058_vwtCall0x20(bufferM1, bufferM2, metadataM2)
         unread_1cdec6058_zeroWord(fieldX21)
         // 0x1ce185eac
-        _ = fn_1ce185eac(bufferM1, fieldX27)
         // 0x1cdebd834
         _ = fn_1cdebd834(bufferM1, unread_1cdec6058_cell0x1e790c318(), unread_1cdec6058_descriptor0x1ce215050())
         // 0x1d014ba30
@@ -585,14 +581,6 @@ extension MCUI {
     static func unread_1cdec6058_descriptor0x1ce215050() -> Any { fatalError("UNREAD 0x1cdec6058") }
     // UNREAD 0x1cdec6058
     static func unread_1cdec6058_modifier(_ view: Any, _ modifier: Any, _ metadata: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdec6058") }
-    // 0x1ce185eac
-    static func fn_1ce185eac(_ source: Any, _ destination: Any) -> Any {
-        // 0x1cdeb0b54
-        let metadataM3 = unread_1cdec6058_metadataM3()
-        return unread_1ce185eac_vwtCall0x10(destination, source, metadataM3)
-    }
-    // UNREAD 0x1ce185eac
-    static func unread_1ce185eac_vwtCall0x10(_ dst: Any, _ src: Any, _ metadata: Any) -> Any { fatalError("UNREAD 0x1ce185eac") }
     // UNREAD 0x1cdec023c
     static func unread_1cdec023c(_ view: Any, _ tag: Int, _ pair: (Any, Any), _ resultStorage: Any) -> Any { fatalError("UNREAD 0x1cdec023c") }
     static func unread_1cdec023c(_ views: [Any], _ extra: [Any]) -> AnyView { fatalError("UNREAD 0x1cdec023c") }
@@ -600,12 +588,6 @@ extension MCUI {
     static func unread_1ce1f9d78() -> Any { fatalError("UNREAD 0x1ce1f9d78") }
     // UNREAD 0x1ce1f1230
     static func unread_1ce1f1230() -> Any { fatalError("UNREAD 0x1ce1f1230") }
-    // UNREAD 0x1e790c828
-    static func unread_1e790c828() -> Any { fatalError("UNREAD 0x1e790c828") }
-    // UNREAD 0x1e790c830
-    static func unread_1e790c830() -> Any { fatalError("UNREAD 0x1e790c830") }
-    // UNREAD 0x1e0108e00
-    static func unread_1e0108e00() -> Any { fatalError("UNREAD 0x1e0108e00") }
     // 0x1cdff3b40
     static func fn_1cdff321c_p3(
         _ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any, _ f: Any, _ g: Any, _ h: Any,
@@ -645,15 +627,13 @@ extension MCUI {
     // 0x1cdedce74
     func fn_1cdedce74(_ controller: Any, _ value: Any) -> Any {
         // 0x1cdedf15c
-        let viewMetadata = unread_1cdee01b4(0, controller, value) // 0x1cdee01b4
+        // 0x1cdee01b4
         let rootController = unread_1cdebdf88(controller, value) // UNREAD 0x1cdebdf88
-        let objectMetadata = unread_1cded8670(0, controller, value) // 0x1cded8670
+        // 0x1cded8670
         // 0x1d013fe10
-        let environmentObject = unread_1d0148f80(objectMetadata) // 0x1d0148f80
-        return unread_1cdedce74_fields(viewMetadata, rootController, environmentObject) // UNREAD 0x1cdedce74
+        let environmentObject = unread_1d0148f80() // 0x1d0148f80
+        return unread_1cdedce74_fields(rootController, environmentObject) // UNREAD 0x1cdedce74
     }
-    // 0x1cdee01b4
-    func unread_1cdee01b4(_ tag: Int, _ controller: Any, _ value: Any) -> Any { fatalError("UNREAD 0x1cdee01b4") }
 #if MCUI_NEEDS_MCUI
     // 0x1cdebdf88
     func fn_1cdebdf88<A: NowPlayingController>(_: A.Type) -> Environment<NowPlayingControllerContainer<A>> {
@@ -662,12 +642,10 @@ extension MCUI {
 #endif
     // UNREAD 0x1cdebdf88
     func unread_1cdebdf88(_ controller: Any, _ value: Any) -> (Any, Bool) { fatalError("UNREAD 0x1cdebdf88") }
-    // 0x1cded8670
-    func unread_1cded8670(_ tag: Int, _ controller: Any, _ value: Any) -> Any { fatalError("UNREAD 0x1cded8670") }
     // 0x1d0148f80
-    func unread_1d0148f80(_ metadata: Any) -> Any { fatalError("UNREAD 0x1d0148f80") }
+    func unread_1d0148f80() -> Any { fatalError("UNREAD 0x1d0148f80") }
     // UNREAD 0x1cdedce74
-    func unread_1cdedce74_fields(_ metadata: Any, _ controller: (Any, Bool), _ environmentObject: Any) -> Any { fatalError("UNREAD 0x1cdedce74") }
+    func unread_1cdedce74_fields(_ controller: (Any, Bool), _ environmentObject: Any) -> Any { fatalError("UNREAD 0x1cdedce74") }
     //     .modifier(ApplyingWidthConstraints(key: keypath 0x1ce1f9a40, environment: Environment(<Observable type from 0x1cdeb0e54>), lazyState via LazyState.init(wrappedValue: closure 0x1cdeef348))) // 0x1cdebef30..0x1cdebefe0
     // 0x1cdebefe0
     //     .accessibilityElement(children: .contain)                                       // 0x1cdebf024
@@ -1198,14 +1176,11 @@ extension MCUI {
         // 0x1ce039230
         func fn_1ce039230() {
             if _isAnimating {
-                unread_1ce039230_withMutation { self._isAnimating = false }   // 0x1ce03cc5c
+                withMutation(keyPath: \.isAnimating) { self._isAnimating = false }   // 0x1ce03cc5c
             } else {
                 _isAnimating = false
             }
         }
-
-        // UNREAD 0x1ce039230
-        func unread_1ce039230_withMutation(_ mutation: () -> Void) { fatalError("UNREAD 0x1ce039230") }
 
         func touchDown() {                                                  // 0x1ce037de8
             MCUI.nowPlayingLogger.log("TransportControls.LongPressManager registered press began.")   // 0x1ce037f18
@@ -1457,32 +1432,31 @@ extension MCUI {
 // 0x1cded78b0
 
 // 0x1ce176b00
-func fn_1ce176b00(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x8: Any) {
-    // 0x1ce176b58
+func fn_1ce176b00(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x8: Any) -> Any {
+    // 0x1d013fcd0, 0x1cdecf620, 0x1d013fcc0, 0x1cdeb0c24, 0x1e8d38a30
+    // 0x1ce176b98, 0x1ce176bcc, 0x1ce176bd8, 0x1ce176bdc, 0x1ce176bf8
+    let providerBuffer = unread_1ce176b00_providerBuffer(x3)
     _ = fn_1cded78c8(x0, x1, x2, x3)                        // 0x1cded78c8
-    _ = fn_1ce176c38(x2, x3)                                // 0x1ce176c38
-    // 0x1cded7c40
-}
-// 0x1ce176c38, 0x1ce176c3c, 0x1ce176c40
-// 0x1ce176c44, 0x1ce176c48, 0x1ce176c4c, 0x1ce176c50
-func fn_1ce176c38<B: ViewLookup>(_ provider: MCUI.ViewProvider<NowPlayingLookupID, B>) -> B.Lookup? {
+    // 0x1d0140210, 0x1ce176c1c, 0x1ce176c28, 0x1ce176c2c, 0x1ce176c30, 0x1ce176c34
+    unread_1ce176b00_witness0x30(x2, x3, providerBuffer)    // 0x1ce176c38
+    // 0x1ce176c44, 0x1ce176c48, 0x1ce176c4c, 0x1ce176c50
     let lookupID = unread_1ce213860()                       // 0x1ce213860
     // 0x1ce176c54, 0x1ce176c58, 0x1ce176c5c, 0x1ce176c60
-    let view = provider.view(for: lookupID)                 // 0x1cdeebf70
-    // 0x1ce176c64, 0x1ce176c68, 0x1ce176c6c, 0x1ce176c70, 0x1ce176c74, 0x1ce176c78
-    unread_1ce176c7c(unread_1ce176c38_x26(), provider)      // UNREAD 0x1ce176c7c
+    let view = fn_1cdeebf70(lookupID)                       // 0x1cdeebf70
+    // 0x1ce176c68, 0x1ce176c6c, 0x1ce176c70, 0x1ce176c74, 0x1ce176c78
+    unread_1ce176b00_destroyBuffer(providerBuffer)          // 0x1ce176c7c
     // 0x1ce176c80, 0x1ce176c84, 0x1ce176c88
     // 0x1cded7c40
     return view
 }
+// UNREAD 0x1ce176b00
+func unread_1ce176b00_providerBuffer(_ metadata: Any) -> Any { fatalError("UNREAD 0x1ce176b00") }
 // UNREAD 0x1ce176c38
-func unread_1ce176c38_x26() -> Any { fatalError("UNREAD 0x1ce176c38") }
-// UNREAD 0x1ce176c38
-func unread_1ce176c38_x24() -> Any { fatalError("UNREAD 0x1ce176c38") }
+func unread_1ce176b00_witness0x30(_ a: Any, _ b: Any, _ buffer: Any) { fatalError("UNREAD 0x1ce176c38") }
+// UNREAD 0x1ce176c7c
+func unread_1ce176b00_destroyBuffer(_ buffer: Any) { fatalError("UNREAD 0x1ce176c7c") }
 // 0x1ce213860
 func unread_1ce213860() -> NowPlayingLookupID { fatalError("UNREAD 0x1ce213860") }
-// UNREAD 0x1ce176c7c
-func unread_1ce176c7c(_ x0: Any, _ x1: Any) { fatalError("UNREAD 0x1ce176c7c") }
 // 0x1cded78c8
 func fn_1cded78c8(_ environment: Any, _ flag: Any, _ keyPathArgument: Any, _ typeArgument: Any) -> AnyObject {
     // 0x1cded78b0
@@ -1619,7 +1593,7 @@ func fn_1cdee8cd0(_ a: Any) -> (Any, Any) {
 func fn_1ce1b1dbc(_ a: Bool, _ b: Int) -> Any {
     if b == 1 {
         // 0x1cdeef2a8
-        return LazyState(wrappedValue: unread_1cdeef2a8())
+        return LazyState(wrappedValue: fn_1cdeef2a8())
     }
     // 0x1cdeb0b54
     let pair: (Bool, Int) = (a, b)
@@ -1631,8 +1605,10 @@ func fn_1ce1b1dbc(_ a: Bool, _ b: Int) -> Any {
     return unread_1cdf212d0(a, b)
 }
 
-// UNREAD 0x1cdeef2a8
-func unread_1cdeef2a8() -> Any { fatalError("UNREAD 0x1cdeef2a8") }
+// 0x1cdeef2a8
+func fn_1cdeef2a8() -> Bool {
+    return false
+}
 
 // UNREAD 0x1d014c0f0
 func unread_1d014c0f0_wrappedValue(_ pair: (Bool, Int)) -> Bool { fatalError("UNREAD 0x1d014c0f0") }
