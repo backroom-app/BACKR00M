@@ -231,14 +231,19 @@ extension View {
 extension MediaCoreUI.Backdrop.CompositeRenderer {
     // 0x1ce0c38dc
     func fn_1ce0c38dc() {
-        let range = unread_1ce0c38dc_range()
+        let range = fn_1ce0c38dc_range()
         let flag = range.1 < range.0
         let isOne = fn_1ce0c38dc_scale() == 1.0
         let levels = fn_1ce0c38dc_levels(isOne, flag)
         unread_1ce0c38dc_storeFlag(flag)
-        unread_1ce0c38dc_storeLevels(levels, flag)
-        unread_1ce0c38dc_storeFlagOnLayer(flag)
+        unread_1ce0c38dc_storeLevels(levels)
+        renderers.2.isWide = flag
         unread_1ce0c38dc_storeLevel(levels.0)
+    }
+
+    // 0x1ce0c38dc
+    func fn_1ce0c38dc_range() -> (Double, Double) {
+        (renderers.1.outputSize.width, renderers.1.outputSize.height)
     }
 
     // 0x1ce0c38dc
@@ -249,9 +254,6 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
         return isOne ? (2.0, 85) : (2.4, 160)
     }
 
-    // UNREAD 0x1ce0c38dc
-    func unread_1ce0c38dc_range() -> (Double, Double) { fatalError("UNREAD 0x1ce0c38dc") }
-
     // 0x1ce0c38dc
     func fn_1ce0c38dc_scale() -> Float { spectrumAnalysis.intensity }
 
@@ -259,10 +261,7 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
     func unread_1ce0c38dc_storeFlag(_ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }
 
     // UNREAD 0x1ce0c38dc
-    func unread_1ce0c38dc_storeLevels(_ levels: (Float, Float), _ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }
-
-    // UNREAD 0x1ce0c38dc
-    func unread_1ce0c38dc_storeFlagOnLayer(_ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }
+    func unread_1ce0c38dc_storeLevels(_ levels: (Float, Float)) { fatalError("UNREAD 0x1ce0c38dc") }
 
     // UNREAD 0x1ce0c38dc
     func unread_1ce0c38dc_storeLevel(_ level: Float) { fatalError("UNREAD 0x1ce0c38dc") }

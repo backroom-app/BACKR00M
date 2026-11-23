@@ -182,18 +182,24 @@ extension MCUI {
             let spring = Animation.spring(response: 0.5, dampingFraction: 0.7, blendDuration: 0) // 0x1ce1b2804
             return ZStack(alignment: .center) {
                 // 0x1ce1b2dec
-                Rectangle().fill(fill).animation(spring) { MCUI.unread_1ce1b2ba0($0, configuration, self) } // 0x1ce1b28b4
+                Rectangle().fill(fill).animation(spring) { MCUI.fn_1ce1b2ba0($0, configuration, self) } // 0x1ce1b28b4
                 // 0x1ce1b2f38
-                configuration.label.animation(spring) { MCUI.unread_1ce1b2cac($0, configuration, self) } // 0x1ce1b296c
+                configuration.label.animation(spring) { MCUI.fn_1ce1b2cac($0, configuration, self) } // 0x1ce1b296c
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center) // 0x1ce1b29fc
             .onChange(of: configuration.isPressed, initial: true) { MCUI.fn_1ce1b3280() } // 0x1ce1b2b6c
         }
     }
-    // UNREAD 0x1ce1b2ba0
-    static func unread_1ce1b2ba0<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> Content { fatalError("UNREAD 0x1ce1b2ba0") }
-    // UNREAD 0x1ce1b2cac
-    static func unread_1ce1b2cac<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> Content { fatalError("UNREAD 0x1ce1b2cac") }
+    // 0x1ce1b2ba0
+    static func fn_1ce1b2ba0<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> some View {
+        let shown = configuration.isPressed && style.isActive
+        return content.opacity(shown ? 1 : 0).scaleEffect(shown ? 1.1 : 1, anchor: .center)
+    }
+    // 0x1ce1b2cac
+    static func fn_1ce1b2cac<Content: View>(_ content: Content, _ configuration: ButtonStyleConfiguration, _ style: NowPlayingMiniPlayerMacButtonStyle) -> some View {
+        let shown = configuration.isPressed && style.isActive
+        return content.scaleEffect(shown ? 0.9 : 1, anchor: .center)
+    }
     // 0x1ce1b3280
     static func fn_1ce1b3280() {
         // 0x1ce1b2324
