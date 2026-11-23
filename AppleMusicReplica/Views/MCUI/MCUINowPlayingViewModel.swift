@@ -856,17 +856,50 @@ extension MCUI.NPVM {
         // 0x1cdff9874
         func fn_1cdff9874(_ flag: Bool) {
             guard let selected = selectedContent else {
-                unread_1cdff99dc(nil, flag) // 0x1cdff99bc
+                fn_1cdff99dc(nil, flag) // 0x1cdff99bc
                 return
             }
             if contentAvailability[selected] == true {
-                unread_1cdff99dc(selected, flag) // 0x1cdff998c
+                fn_1cdff99dc(selected, flag) // 0x1cdff998c
             } else {
-                unread_1cdff99dc(nil, flag) // 0x1cdff99bc
+                fn_1cdff99dc(nil, flag) // 0x1cdff99bc
             }
         }
 
-        func unread_1cdff99dc(_ content: NowPlayingHostedContentID?, _ flag: Bool) { fatalError("UNREAD 0x1cdff99dc") }
+        // 0x1cdff99dc
+        func fn_1cdff99dc(_ content: NowPlayingHostedContentID?, _ flag: Bool) {
+            if content == displayedContent { return }
+            let logger = MCUI.nowPlayingLogger
+            let oldText = displayedContent?.id ?? "nil"
+            let newText = content?.id ?? "nil"
+            logger.log(level: .default, "Displayed content changing from \(oldText, privacy: .public) to \(newText, privacy: .public), animated=\(flag, privacy: .public)")
+            if flag {
+                unread_1cdffa2b8_flagged(content)
+                return
+            }
+            if let target = content.flatMap({ unread_1cdffa054_target($0) }) {
+                unread_1cdffa0b8_delegateCall(target)
+            }
+            if unread_1cdffa0f4_transportFlag() {
+                unread_1cdffa10c_setFlag()
+            } else {
+                unread_1cdffa1d4_clearFlag()
+            }
+            if displayedContent == content {
+                _$observationRegistrar.withMutation(of: self, keyPath: \.displayedContent) {
+                    _displayedContent = content
+                }
+            } else {
+                fn_1cdff8610(content)
+            }
+        }
+
+        func unread_1cdffa054_target(_ key: NowPlayingHostedContentID) -> AnyObject? { fatalError("UNREAD 0x1cdffa054") }
+        func unread_1cdffa2b8_flagged(_ content: NowPlayingHostedContentID?) { fatalError("UNREAD 0x1cdffa2b8") }
+        func unread_1cdffa0b8_delegateCall(_ target: AnyObject) { fatalError("UNREAD 0x1cdffa0b8") }
+        func unread_1cdffa0f4_transportFlag() -> Bool { fatalError("UNREAD 0x1cdffa0f4") }
+        func unread_1cdffa10c_setFlag() { fatalError("UNREAD 0x1cdffa10c") }
+        func unread_1cdffa1d4_clearFlag() { fatalError("UNREAD 0x1cdffa1d4") }
 
         // 0x1cdff8610
         func fn_1cdff8610(_ content: NowPlayingHostedContentID?) {
