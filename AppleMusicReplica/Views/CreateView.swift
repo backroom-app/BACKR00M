@@ -15,6 +15,10 @@ struct CreateView: View {
     }
 }
 
+enum AppleSignInFlag {
+    static let enabled = false
+}
+
 private struct CreateSignInView: View {
     @ObservedObject private var service = CreateService.shared
     @State private var signingIn = false
@@ -53,11 +57,13 @@ private struct CreateSignInView: View {
                     .padding(.bottom, 7)
                 // Apple's own button (HIG). Sign-in itself waits for the paid
                 // developer account, so the result is ignored for now.
-                Button {} label: {
-                    HStack { IconBox(systemName: "apple.logo"); Text(signingIn ? "Sign in with Apple" : "Sign up with Apple") }
-                        .frame(maxWidth: .infinity)
+                if AppleSignInFlag.enabled {
+                    Button {} label: {
+                        HStack { IconBox(systemName: "apple.logo"); Text(signingIn ? "Sign in with Apple" : "Sign up with Apple") }
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.appleSignIn)
                 }
-                .buttonStyle(.appleSignIn)
                 emailButton
                 if let message = error ?? service.callbackError {
                     Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
