@@ -321,7 +321,7 @@ extension MCUI.NowPlayingViewController {
     func fn_1ce1b8270(_ flag: Bool) {
         if (f_0x888 as! UIViewController).isBeingPresented { return }
         if (f_0x888 as! UIViewController).isBeingDismissed { return }
-        let subject: CurrentValueSubject<Bool, Never> = unread_1cdee4964(self)
+        let subject: CurrentValueSubject<Bool, Never> = fn_1cdee4964(self)
         if subject.value {
             MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController received request to collapse while video is fullscreen. Holding collapse until video exits full")
             let controller = f_0xa88_weak
