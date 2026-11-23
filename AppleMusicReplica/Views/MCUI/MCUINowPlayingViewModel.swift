@@ -606,8 +606,8 @@ extension MCUI.NPVM {
                         fn_1ce158970(self, session)
                     }
                 } else {
-                    // UNREAD 0x1ce156c60
-                    unread_1ce156c60(self, session)
+                    // 0x1ce156c60
+                    fn_1ce156c60(session)
                 }
                 // UNREAD 0x1ce1569b0
                 unread_1ce1569b0(self, session, duration)
@@ -618,11 +618,30 @@ extension MCUI.NPVM {
         // 0x1ce158970
         func fn_1ce158970(_ a: MiniPlayerNotice, _ b: NoticeSession) {
             // 0x1ce156c60
-            unread_1ce156c60(a, b)
+            a.fn_1ce156c60(b)
         }
-        // UNREAD 0x1ce156c60
-        func unread_1ce156c60(_ a: MiniPlayerNotice, _ b: NoticeSession) {
-            fatalError("UNREAD 0x1ce156c60")
+        // 0x1ce156c60
+        func fn_1ce156c60(_ session: NoticeSession) {
+            noticeSession = session
+            if miniPlayerContentPosition != .below {
+                miniPlayerContentPosition = .below
+            }
+        }
+        // 0x1ce1580c4
+        func fn_1ce1580c4() {
+            noticeSession = nil
+            if miniPlayerContentPosition != .default {
+                miniPlayerContentPosition = .default
+            }
+        }
+        // 0x1ce156188
+        func fn_1ce156188(_ task: Task<Void, Never>?) {
+            if let old = hideTask, let task, old == task {
+                hideTask = task
+                old.cancel()
+                return
+            }
+            hideTask = task
         }
         // UNREAD 0x1ce1569b0
         func unread_1ce1569b0(_ a: MiniPlayerNotice, _ b: NoticeSession, _ c: Duration) {
