@@ -113,19 +113,15 @@ extension MCUI {
         func unread_1cdec53c4_action(_ animated: Bool) { fatalError("UNREAD 0x1cdec53c4") }
         // 0x1ce0b8f08
         // 0x1ce1b5d44
-        func fn_1ce1b5d44(_ viewController: UIViewController) -> UIView? {
+        func fn_1ce1b5d44(_ viewController: NowPlayingViewController<Controller>) -> UIView? {
             if viewController.parent == nil { return nil }                 // 0x1ce1b5d58..0x1ce1b5d68
             viewController.willMove(toParent: nil)                         // 0x1ce1b5d70..0x1ce1b5d78
             viewController.view!.removeFromSuperview()                     // 0x1ce1b5d7c..0x1ce1b5d94
             viewController.removeFromParent()                              // 0x1ce1b5d9c..0x1ce1b5da0
-            // UNREAD 0x1ce1b5df8
-            let hostedView = unread_1ce1b5df8(viewController)              // 0x1ce1b5da4
-            hostedView?.removeFromSuperview()                              // 0x1ce1b5dac
+            let hostedView = viewController.geometryTrackingView           // 0x1ce1b5da4
+            hostedView.removeFromSuperview()                               // 0x1ce1b5dac
             return hostedView                                              // 0x1ce1b5db0
         }
-
-        // UNREAD 0x1ce1b5df8
-        func unread_1ce1b5df8(_ viewController: UIViewController) -> UIView? { fatalError("UNREAD 0x1ce1b5df8") }
         // 0x1ce0b9018
         // 0x1ce0b9058, 0x1ce0b9018
     }

@@ -176,7 +176,7 @@ extension MCUI.NowPlayingViewController {
             lifecycle.fn_1ce18f6c8(.expanded)
         } else {
             // 0x1ce1b6fbc
-            unread_1ce1b6fbc(lifecycle, .expanded)
+            lifecycle.withMutation(keyPath: \.transitionPhase) { lifecycle.fn_1ce18f6c8(.expanded) }
         }
         // 0x1ce1b7084
         let expanded = expandedVC!
@@ -232,11 +232,6 @@ extension MCUI.NowPlayingViewController {
     // UNREAD 0x1ce1bf778
     func unread_1ce1bf778(_ expanded: ExpandedViewController) -> UIView {
         fatalError("UNREAD 0x1ce1bf778")
-    }
-
-    // UNREAD 0x1ce1b6fbc
-    func unread_1ce1b6fbc(_ lifecycle: MCUI.NPVM.Lifecycle, _ phase: MCUI.NPVM.LifecycleTransitionPhase) {
-        fatalError("UNREAD 0x1ce1b6fbc")
     }
 
     // 0x1cdf35360
