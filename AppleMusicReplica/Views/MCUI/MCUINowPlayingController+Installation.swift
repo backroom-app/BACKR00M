@@ -1,6 +1,7 @@
 // 0x1ce0b84b0, 0x1ce0b850c, 0x1ce0b8c5c
 // UNREAD 0x1ce0b9300
 import UIKit
+import os
 
 extension MCUI {
 
@@ -104,11 +105,7 @@ extension MCUI {
         // 0x1cdec53c4
         func fn_1cdec53c4(_ animated: Bool, _ format: StaticString) {
             // 0x1cdec53f8
-            let logObject = MCUI.nowPlayingLogger.logObject
-            // 0x1cdec54b0
-            if os_log_type_enabled(logObject, .default) {
-                os_log(.default, log: logObject, format, Int32(animated ? 1 : 0))
-            }
+            MCUI.nowPlayingLogger.log("NowPlayingInstallation: hideMiniPlayer. animated: \(animated)")
             // 0x1cdec555c
             unread_1cdec53c4_action(animated)
         }
