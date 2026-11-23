@@ -1813,7 +1813,7 @@ extension View {
 
 // MARK: - subviews
 
-private struct ActionPill: View {
+struct ActionPill: View {
     let icon: String
     let title: String
     let action: () -> Void
