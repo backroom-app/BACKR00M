@@ -31,10 +31,6 @@ import UniformTypeIdentifiers
 /// back as it arrives. Playback stays streaming — the first chunks play while
 /// the rest downloads — and seeking keeps working, because each AVFoundation
 /// byte request becomes a sequence of ranged upstream requests.
-///
-/// Only range-gated hosts are wrapped. Local files, Audius' whole-song streams
-/// and the artist-grid links (R2/pillows) answer plain requests and play
-/// natively, so they are passed through untouched.
 final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @unchecked Sendable {
     static let shared = StreamAssetLoader()
 

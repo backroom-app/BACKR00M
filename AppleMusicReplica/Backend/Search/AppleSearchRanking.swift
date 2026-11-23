@@ -29,9 +29,6 @@ import os
 final class AppleSearchRanking {
     static let shared = AppleSearchRanking()
 
-    /// An ordered ranking, in the two forms rows can be matched by:
-    /// `appleIDs` for rows we indexed from Apple (exact, no guessing), and
-    /// `keys` for rows from Deezer/YouTube/Audius (`CatalogMerge`'s identity).
     struct Order: Sendable {
         var appleIDs: [String] = []
         var keys: [String] = []

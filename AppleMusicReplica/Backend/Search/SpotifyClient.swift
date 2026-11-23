@@ -4,12 +4,6 @@ import os
 
 /// Spotify's Web API, used as a **ranking authority** and nothing else.
 ///
-/// Why it earns a place here: Apple, Deezer, YouTube and Audius collectively
-/// answer "does this recording exist" well, but they order their results
-/// differently and describe the same song several ways. Spotify's search is the
-/// best available answer to "which recording did the user actually mean", so
-/// its result order decides how our merged catalog is *listed*.
-///
 /// What it deliberately does not do:
 ///
 /// * **It is not a playback source.** Nothing here ever produces a row. A track
