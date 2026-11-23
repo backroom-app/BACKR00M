@@ -32,7 +32,7 @@ func fn_1cdf6e858(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: AnyObject, _ f: D
     let now = Date()
     let d8 = now.timeIntervalSince1970
     // 0x1cdf6e968
-    let arg = (d9, unread_1ce1ef580(), 1, d8, 0, false)
+    let arg = MCUI.NPVM.DurationSnapshot(elapsedDuration: d9, duration: 5220.0, bufferedDuration: nil, snapshotTime: d8, rate: 0.0, isLoading: false)
     fn_1ce1323f4(arg, v21)
     // 0x1cdf6e99c
 }
@@ -44,8 +44,6 @@ func unread_1cdf6e920(_ a: AnyObject) -> Any { fatalError("UNREAD 0x1cdf6e920") 
 func fn_1ce131334(_ a: MCUI.NPVM.TimeControl) -> MCUI.NPVM.PlaybackPosition {
     return a.playbackPosition
 }
-// UNREAD 0x1ce1ef580
-func unread_1ce1ef580() -> Any { fatalError("UNREAD 0x1ce1ef580") }
 // 0x1ce1323f4
 func fn_1ce1323f4(_ a: MCUI.NPVM.DurationSnapshot?, _ b: MCUI.NPVM.PlaybackPosition) {
     let tc = b.timeControl

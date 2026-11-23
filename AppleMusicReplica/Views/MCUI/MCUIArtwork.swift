@@ -5,6 +5,30 @@ import SwiftUIPrivate
 import UIKit
 #endif
 
+// 0x1cdeacd2c
+func fn_1cdeacd2c(_ size: CGSize) -> CGFloat {
+    let width = size.width
+    let height = size.height
+    if height == 0 { return 0 }
+    let magnitude = Double(height).magnitude
+    if magnitude.bitPattern > 0x7fef_ffff_ffff_ffff { return width / height }
+    let minimum = max(magnitude * 0x1p-52, Double.leastNonzeroMagnitude)
+    if magnitude <= minimum { return 0 }
+    return width / height
+}
+
+// 0x1cdeac8ec
+func fn_1cdeac8ec(_ bounds: CGRect, _ insets: UIEdgeInsets) -> CGRect {
+    let horizontal = insets.left + insets.right
+    let vertical = insets.top + insets.bottom
+    return CGRect(
+        x: bounds.origin.x + insets.left,
+        y: bounds.origin.y + insets.top,
+        width: bounds.size.width - horizontal,
+        height: bounds.size.height - vertical
+    )
+}
+
 enum MCUI {}
 
 
