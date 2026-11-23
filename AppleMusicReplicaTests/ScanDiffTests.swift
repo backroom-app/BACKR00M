@@ -96,4 +96,56 @@ final class ScanDiffTests: XCTestCase {
         XCTAssertEqual(plan.toParse.map(\.path), ["/music/edited.m4a", "/music/fresh.flac"])
         XCTAssertEqual(plan.removedPaths, ["/music/gone.flac"])
     }
+
+    private func makeLibraryFolder(_ name: String) throws -> URL {
+        let folder = DatabaseStore.folder.appendingPathComponent(name, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
+    func testArchivingLastSongRemovesItsFolder() throws {
+        let fm = FileManager.default
+        let folder = try makeLibraryFolder("ArchiveTest-\(UUID().uuidString)")
+        let song = folder.appendingPathComponent("only.mp3")
+        fm.createFile(atPath: song.path, contents: Data([0]))
+        let archived = try LibraryScanner.archiveFile(at: song)
+        defer {
+            try? fm.removeItem(at: archived)
+            try? fm.removeItem(at: folder)
+        }
+        XCTAssertFalse(fm.fileExists(atPath: folder.path))
+    }
+
+    func testArchivingSongKeepsFolderWithOtherFiles() throws {
+        let fm = FileManager.default
+        let folder = try makeLibraryFolder("ArchiveTest-\(UUID().uuidString)")
+        let song = folder.appendingPathComponent("only.mp3")
+        let sidecar = folder.appendingPathComponent("only.lrc")
+        fm.createFile(atPath: song.path, contents: Data([0]))
+        fm.createFile(atPath: sidecar.path, contents: Data([0]))
+        let archived = try LibraryScanner.archiveFile(at: song)
+        defer {
+            try? fm.removeItem(at: archived)
+            try? fm.removeItem(at: folder)
+        }
+        XCTAssertTrue(fm.fileExists(atPath: folder.path))
+    }
+
+    func testArchivingLastSongKeepsFavoritesAndRootFolders() throws {
+        let fm = FileManager.default
+        let favorite = DatabaseStore.favoritesFolder.appendingPathComponent("fav-\(UUID().uuidString).mp3")
+        try fm.createDirectory(at: DatabaseStore.favoritesFolder, withIntermediateDirectories: true)
+        fm.createFile(atPath: favorite.path, contents: Data([0]))
+        let archivedFavorite = try LibraryScanner.archiveFile(at: favorite)
+        let loose = DatabaseStore.folder.appendingPathComponent("loose-\(UUID().uuidString).mp3")
+        fm.createFile(atPath: loose.path, contents: Data([0]))
+        let archivedLoose = try LibraryScanner.archiveFile(at: loose)
+        defer {
+            try? fm.removeItem(at: archivedFavorite)
+            try? fm.removeItem(at: archivedLoose)
+        }
+        XCTAssertTrue(fm.fileExists(atPath: DatabaseStore.favoritesFolder.path))
+        XCTAssertTrue(fm.fileExists(atPath: DatabaseStore.folder.path))
+        XCTAssertTrue(fm.fileExists(atPath: LibraryScanner.archiveFolder.path))
+    }
 }

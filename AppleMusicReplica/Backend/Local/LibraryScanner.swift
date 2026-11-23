@@ -50,7 +50,19 @@ enum LibraryScanner {
             n += 1
         }
         try FileManager.default.moveItem(at: url, to: dest)
+        removeFolderIfEmpty(url.deletingLastPathComponent())
         return dest
+    }
+
+    private static func removeFolderIfEmpty(_ folderURL: URL) {
+        let path = folderURL.standardizedFileURL.path
+        guard path.hasPrefix(folder.standardizedFileURL.path + "/"),
+              path != archiveFolder.standardizedFileURL.path,
+              path != DatabaseStore.favoritesFolder.standardizedFileURL.path else { return }
+        let remaining = (try? FileManager.default.contentsOfDirectory(
+            at: folderURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
+        guard remaining.isEmpty else { return }
+        try? FileManager.default.removeItem(at: folderURL)
     }
 
     /// Whether an album has anything on disk to delete: at least one
