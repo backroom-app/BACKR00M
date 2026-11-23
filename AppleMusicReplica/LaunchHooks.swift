@@ -21,8 +21,41 @@ enum LaunchHooks {
         return false
         #endif
     }()
-    static func flag(_ key: String) -> Bool { enabled && UserDefaults.standard.bool(forKey: key) }
-    static func int(_ key: String) -> Int { enabled ? UserDefaults.standard.integer(forKey: key) : 0 }
+    static func flag(_ key: String) -> Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: key)
+        #else
+        return false
+        #endif
+    }
+    static func int(_ key: String) -> Int {
+        #if DEBUG
+        return UserDefaults.standard.integer(forKey: key)
+        #else
+        return 0
+        #endif
+    }
+    static func double(_ key: String) -> Double {
+        #if DEBUG
+        return UserDefaults.standard.double(forKey: key)
+        #else
+        return 0
+        #endif
+    }
+    static func object(_ key: String) -> Any? {
+        #if DEBUG
+        return UserDefaults.standard.object(forKey: key)
+        #else
+        return nil
+        #endif
+    }
+    static func argument(_ name: String) -> Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains(name)
+        #else
+        return false
+        #endif
+    }
 
     static var tab: AppTab? {
         #if DEBUG
@@ -117,12 +150,12 @@ enum LaunchHooks {
         // The needle can come from either channel: `devicectl` parses a
         // leading-dash argument of its own accord, so the environment
         // variable is the one the automation uses (AMR_AUTOALBUM=music).
-        let probeArgs = ProcessInfo.processInfo.arguments
         let probeNeedle: String? = {
+            #if DEBUG
+            let probeArgs = ProcessInfo.processInfo.arguments
             if let probe = probeArgs.firstIndex(of: "-AMR-autoalbum") {
                 return probe + 1 < probeArgs.count ? probeArgs[probe + 1] : ""
             }
-            #if DEBUG
             return ProcessInfo.processInfo.environment["AMR_AUTOALBUM"]
             #else
             return nil
@@ -151,7 +184,8 @@ enum LaunchHooks {
         // must not blast audio uninvited) and opens the player, so the
         // 64x64 GPU probe fires without anyone touching the phone. This
         // is what makes the decoded-block A/B bisect loop unattended.
-        if ProcessInfo.processInfo.arguments.contains("-AMR-openplayer") {
+        #if DEBUG
+        if LaunchHooks.argument("-AMR-openplayer") {
             // ROUND 46: `-AMR-album "<substring>"` picks WHICH album, matched
             // case-insensitively against the album title. The backdrop is now
             // verified per-album against three real Apple recordings
@@ -186,6 +220,7 @@ enum LaunchHooks {
                 await MainActor.run { if !player.isPlaying { player.togglePlayPause() }; NSLog("[AMR-RESUME] isPlaying=\(player.isPlaying)") }
             }
         }
+        #endif
         #if DEBUG
         // Load-time test, hands-off: AMR_PLAYTEST="<album substring>" plays that
         // album's first 6 songs MUTED, 5s apart, as if tapped; the [AMR][timing]
@@ -266,7 +301,8 @@ enum LaunchHooks {
         // open→dismiss→open→dismiss→open cycle (muted) so the transition
         // driver's trace can be verified END-TO-END without hands on the
         // phone. Skipped if a track is already loaded.
-        if ProcessInfo.processInfo.arguments.contains("-AMR-cycle") {
+        #if DEBUG
+        if LaunchHooks.argument("-AMR-cycle") {
             if player.currentTrack == nil {
                 await MediaLibrary.shared.refresh()
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -289,6 +325,7 @@ enum LaunchHooks {
             NSLog("[AMR-CYCLE] done")
             return
         }
+        #endif
     }
 }
 
