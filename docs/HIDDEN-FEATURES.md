@@ -400,7 +400,6 @@ Scope: `Views/ModulesView.swift`, `Backend/ModSettings.swift`, `BackendSettingsV
 | Remove an installed module | Swipe left on a module row in Modules | ModulesView.swift:23-30 | no | Swipe left on an installed module to remove it. |
 | Install a module by pasted URL | Type an https link under Add by URL, press Go or Add Module | ModulesView.swift:44-52, 145-158; ModuleRegistry.swift:251-258 (non-https is rejected) | no | Paste an https module link under Add by URL. |
 | Open a module's settings page | Tap an installed module row | ModulesView.swift:22 | no | Tap an installed module to change its settings. |
-| Verify a debrid key | Debrid-type field, then Verify button | ModulesView.swift:262, 276-289 | no | Tap Verify to confirm your debrid key works. |
 | Changing a module setting clears cached streams | Edit any module setting | ModulesView.swift:237-243 (`clearStreamCache()` at 242) | no | Changing a module setting clears cached streams. |
 | Open the module's source page | Footer link on a module's settings page | ModulesView.swift:188 | no | Tap the footer link to see the module's source. |
 | Open Modules directly from Search | Search tab top-right ellipsis (no menu, goes straight to Modules) | PlaceholderViews.swift:1640-1646; sheet at 1696 | no | The Search tab's ellipsis opens your module manager. |
