@@ -405,10 +405,15 @@ extension MCUI.NPVM {
 
     // 0x1ce23cfdc
     // 0x1cdfd172c
-    // UNREAD 0x1cdfd0428, 0x1cdfd0668, 0x1cdfd08a0, 0x1cdfd0ae0, 0x1cdfd0d0c, 0x1cdfd0f48
+    // UNREAD 0x1cdfd0668, 0x1cdfd08a0, 0x1cdfd0ae0, 0x1cdfd0d0c, 0x1cdfd0f48
     struct TrailingBadge {
         var accessibilityDescription: String
         var textView: Text
+
+        // 0x1cdfd0428
+        static func fn_1cdfd0428() -> TrailingBadge {
+            TrailingBadge(accessibilityDescription: String(localized: LocalizationValue("Explicit"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Explicit content."), textView: Text(Image(systemName: "e.square.fill")))
+        }
     }
 
     // 0x1cdeb1574, 0x1e7a6bc8
@@ -767,7 +772,7 @@ extension MCUI.NPVM {
             let boxA = AllocBoxA()
             boxA.weakSelf = self
             let boxB = AllocBoxB(boxA: boxA, flag: unread_1cdffb164(windowProperties))
-            unread_1cdffb234(0, boxB, windowProperties)
+            unread_1cdffb234(.didSet, boxB, windowProperties)
         }
 
         // 0x1cdffd62c
@@ -863,6 +868,15 @@ extension MCUI.NPVM {
 
         func unread_1cdff99dc(_ content: NowPlayingHostedContentID?, _ flag: Bool) { fatalError("UNREAD 0x1cdff99dc") }
 
+        // 0x1cdff8610
+        func fn_1cdff8610(_ content: NowPlayingHostedContentID?) {
+            let old = _displayedContent
+            _displayedContent = content
+            _$observationRegistrar.access(self, keyPath: \.displayedContentSubject)
+            _$observationRegistrar.access(self, keyPath: \.displayedContent)
+            displayedContentSubject.send((old, _displayedContent))
+        }
+
         // 0x1ce14dc44
         static func fn_1ce14dc44(_ pairs: [(NowPlayingHostedContentID, Bool)]) -> [NowPlayingHostedContentID: Bool] {
             // 0x1cdeb0b54
@@ -929,7 +943,7 @@ extension MCUI.NPVM.TrailingBadge: Equatable {                                  
 // 0x1cded3bf0
 // 0x1ce14dd4c
 // 0x1ce14dd50
-// UNREAD 0x1e0169450
+// 0x1e0169450
 // 0x1d013e990, 0x1d0140050
 // 0x1d013fad0, 0x1d013ff30
 
@@ -953,17 +967,17 @@ func fn_1ce14dd50<Value>(_ source: [URL: Value]) -> [URL: Value] {
 }
 
 // 0x1cdeb0b54
-// UNREAD 0x1d013e990
+// 0x1d013e990
 // 0x1cded3bf0
 func fn_1cded3bf0<Value>(_ key: String, _ storage: [String: Value]) -> Bool {
     // 0x1cded3c08
     // 0x1cded3f28
     return storage[key] != nil
 }
-// UNREAD 0x1e0169450
-// UNREAD 0x1d0140050
-// UNREAD 0x1d013ff30
-// UNREAD 0x1d013fad0
+// 0x1e0169450
+// 0x1d0140050
+// 0x1d013ff30
+// 0x1d013fad0
 
 // UNREAD 0x1ce14dc44
 // 0x1cdeeee24
@@ -1002,7 +1016,7 @@ private func fieldRaw64(of obj: AnyObject, at off: Int) -> UInt64 { fatalError("
 private final class AllocBoxA { weak var weakSelf: AnyObject? = nil }
 private func unread_1cdffb154(_ registrar: Any, _ subject: AnyObject, _ keyPath: AnyKeyPath) { fatalError("UNREAD 0x1cdffb154") }
 private func unread_1cdffb164(_ windowProperties: AnyObject) -> UInt8 { fatalError("UNREAD 0x1cdffb164") }
-private func unread_1cdffb234(_ options: Int, _ boxB: AllocBoxB, _ windowProperties: AnyObject) { fatalError("UNREAD 0x1cdffb234") }
+private func unread_1cdffb234(_ options: ObservationTracking.Options, _ boxB: AllocBoxB, _ windowProperties: AnyObject) { fatalError("UNREAD 0x1cdffb234") }
 private final class AllocBoxB { let boxA: AllocBoxA; let flag: UInt8; init(boxA: AllocBoxA, flag: UInt8) { self.boxA = boxA; self.flag = flag } }
 #if MCUI_UNREAD
 // 0x1cdf5ed04
@@ -1107,17 +1121,17 @@ extension NowPlayingViewModel.BackgroundArtwork {
         // 0x1cdf5f1a8, 0x1cdf5f1d4
         // 0x1cdf5f1d8, 0x1cdf5f1e0
         // 0x1cdf5f1e4, 0x1cdf5f238, 0x1cdf5ef8c
-        // UNREAD 0x1cdf5f234
+        // 0x1cdf5f234
 
         // 0x1cdf5f244, 0x1cdf5f258
         // 0x1cdf5f24c, 0x1cdf5f270, 0x1ee69f000, 0x1ce1ee940
         // 0x1cdf5f278, 0x1cdf5f2b8
         // 0x1e0169000, 0x1ce1ee948
 
-        // UNREAD 0x1cdf5f2c0, 0x1cdf5f2d4, 0x1cdebd834, 0x1e7913000, 0x1ce1f3000, 0x1cdf5f070
+        // 0x1cdf5f2c0, 0x1cdf5f2d4, 0x1cdebd834, 0x1e7913000, 0x1ce1f3000, 0x1cdf5f070
         // 0x1cdf5f2d8, 0x1cdf5f2e4
         // 0x1cdf5f2e8, 0x1cdf5f30c, 0x1cdf5f000
-        // UNREAD 0x1cdf5f000, 0x1cdf5fb44
+        // 0x1cdf5f000, 0x1cdf5fb44
 
         // 0x1cdf5f310, 0x1cdf5f334, 0x1ce074d08, 0x1cdf5f0d4
         // 0x1cdf5f338
@@ -1661,7 +1675,7 @@ func wave9_viewModelInitPartA_0x1cdec849c() {
 }
 // UNREAD 0x1cdec8770
 // UNREAD 0x1cdf5ed04
-// UNREAD 0x1cdf5f030
+// 0x1cdf5f030
 // UNREAD 0x1ce11a3e4
 // 0x1cdee451c
 #endif
