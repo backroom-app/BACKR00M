@@ -676,9 +676,14 @@ extension MCUI {
     protocol PointContainable {}
 
     // 0x1ce24c254
-    class NowPlayingViewController<Controller: NowPlayingController>: UIViewController, UIContextMenuInteractionDelegate {
+    class NowPlayingViewController<Controller: NowPlayingController>: UIViewController, UIContextMenuInteractionDelegate, UIViewControllerTransitioningDelegate, UISheetPresentationControllerDelegate {
         var nowPlayingController: Controller                                    // 0x1cded4bb4
         var f_0x790: AnyObject?                                                 // 0x1cdee4964
+        var f_0xe08: _UIViewGlass?
+        var f_0xe10: UIView?
+        var f_0x888: AnyObject?
+        weak var f_0xa88_weak: AnyObject?
+        var f_0x7b8: AnyCancellable?
         var uiHostingController: UIViewController?                              // 0x1cded4a94
         var collapsedVC: CollapsedTabAccessoryViewController?                   // 0x1cded4aa0
         var expandedVC: ExpandedViewController?                                 // 0x1cded4aac
