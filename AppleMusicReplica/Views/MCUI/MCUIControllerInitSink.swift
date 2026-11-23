@@ -61,13 +61,13 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b65a0
         sheet._setWantsFullScreen(true)
         // 0x1ce1b65b0
-        sheet._setAllowsInteractiveDismissWhenFullScreen(false)
+        sheet._setAllowsInteractiveDismiss(whenFullScreen: false)
         // 0x1ce1b65c0
-        sheet._setShouldDismissWhenTappedOutside(true)
+        sheet._setShouldDismiss(whenTappedOutside: true)
         // 0x1ce1b65dc
         if let presentedSheet = expandedVC!.sheetPresentationController {
             // 0x1ce1b6678
-            presentedSheet._setCornerRadiusForPresentationAndDismissal(expandedVC!.windowProperties.miniPlayerContainerSize.height * 0.5)
+            presentedSheet._setCornerRadius(forPresentationAndDismissal: expandedVC!.windowProperties.miniPlayerContainerSize.height * 0.5)
         }
         // 0x1ce1b668c
         let windowProperties = expandedVC!.windowProperties
@@ -134,7 +134,7 @@ extension MCUI.NowPlayingViewController {
     }
 
     // UNREAD 0x1ce1b67e8
-    func unread_1ce1b67e8(_ expanded: ExpandedViewController, _ style: UIUserInterfaceStyle, _ mode: UInt8) {
+    func unread_1ce1b67e8(_ expanded: MCUI.ExpandedViewController,_ style: UIUserInterfaceStyle, _ mode: UInt8) {
         fatalError("UNREAD 0x1ce1b67e8")
     }
 
@@ -148,6 +148,7 @@ extension MCUI.NowPlayingViewController {
             if let sheet = sheetPresentationController { sheet._setLargeBackground(UIColor.clear) }
             // 0x1ce1b6cc0
             let hostView = fn_1ce1bf778()
+            #if MCUI_UNREAD
             // 0x1ce1b6cd0
             _ = UIKit._Glass._Variant.regular
             // 0x1ce1b6ce0
@@ -155,7 +156,8 @@ extension MCUI.NowPlayingViewController {
             // 0x1ce1b6d08
             let glass = UIKit._Glass(variant, smoothness: 6.0)
             // 0x1ce1b6d30
-            hostView._background = glass.flexible(true)
+            hostView._setBackground(glass.flexible(true))
+            #endif
             // 0x1ce1b6d6c
             f_0xe10?.frame = view.bounds
             // 0x1ce1b6dd4
@@ -210,7 +212,7 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b70e8
         let expandedAgain = expandedVC!
         // 0x1ce1b70f8
-        if let sheet = expandedAgain.sheetPresentationController { sheet._setAllowsInteractiveDismissWhenFullScreen(true) }
+        if let sheet = expandedAgain.sheetPresentationController { sheet._setAllowsInteractiveDismiss(whenFullScreen: true) }
         // 0x1ce1b711c
         let viewModel = nowPlayingController.viewModel
         // 0x1ce1b7140
@@ -227,7 +229,7 @@ extension MCUI.NowPlayingViewController {
             fn_1ce1b717c()
         }
         // 0x1ce1b71d0
-        MCUI.fn_1ce1b9b08(self)
+        fn_1ce1b9b08()
         // 0x1ce1b71d8
         if let delegate = delegate {
             // 0x1ce1b7200
@@ -251,7 +253,7 @@ extension MCUI.NowPlayingViewController {
     }
 
     // UNREAD 0x1ce1bf778
-    func unread_1ce1bf778(_ expanded: ExpandedViewController) -> UIView {
+    func unread_1ce1bf778(_ expanded: MCUI.ExpandedViewController) -> UIView {
         fatalError("UNREAD 0x1ce1bf778")
     }
 
