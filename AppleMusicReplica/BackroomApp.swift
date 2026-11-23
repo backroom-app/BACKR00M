@@ -171,7 +171,7 @@ struct BackroomApp: App {
         WindowGroup {
             // Menu-slider rendering lab for the MenuLabUITests suite (see
             // MenuLabView). Release-safe: inert without the argument.
-            if LaunchHooks.enabled, ProcessInfo.processInfo.arguments.contains("-AMR-menu-lab") {
+            if LaunchHooks.argument("-AMR-menu-lab") {
                 MenuLabView()
             } else if !dataChanges.isEmpty {
                 // A data file changed while the app was closed: ask before anything loads it.
@@ -226,7 +226,7 @@ struct BackroomApp: App {
 /// glass freezes, chrome never re-shows, no overshoot). Frames alone can't say
 /// WHERE that time goes; this can. Inert without -AMR-stall.
 func amrInstallStallWatchdog() {
-    guard LaunchHooks.enabled, ProcessInfo.processInfo.arguments.contains("-AMR-stall") else { return }
+    guard LaunchHooks.argument("-AMR-stall") else { return }
     let mainThread = pthread_self()
     signal(SIGUSR1) { _ in
         let text = "MAIN THREAD STALL\n" + Thread.callStackSymbols.joined(separator: "\n")
@@ -256,7 +256,7 @@ func amrInstallStallWatchdog() {
 /// Writes the crash backtrace into the app container's tmp, which is the one
 /// place `devicectl device copy from` can read. Inert without -AMR-crash.
 func amrInstallCrashHandler() {
-    guard LaunchHooks.enabled, ProcessInfo.processInfo.arguments.contains("-AMR-crash") else { return }
+    guard LaunchHooks.argument("-AMR-crash") else { return }
 
     NSSetUncaughtExceptionHandler { ex in
         let text = "NSEXCEPTION \(ex.name.rawValue): \(ex.reason ?? "<no reason>")\n"
