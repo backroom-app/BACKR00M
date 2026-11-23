@@ -41,10 +41,9 @@ struct ArtworkManagerView: View {
                                             .foregroundStyle(.secondary)
                                     }
                                     Spacer(minLength: 4)
-                                    Image(systemName: "chevron.down")
-                                        .font(.footnote)
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(.footnote.weight(.semibold))
                                         .foregroundStyle(.secondary)
-                                        .rotationEffect(.degrees(expandedArtworkAlbums.contains(album.key) ? 180 : 0))
                                 }
                                 .contentShape(Rectangle())
                             }
