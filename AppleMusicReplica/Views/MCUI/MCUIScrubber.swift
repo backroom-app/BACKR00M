@@ -62,6 +62,10 @@ func fn_1ce079b20(_ owner: Any, _ source: Any) -> Any {
     let firstObject = unread_1ce079b20_firstObject(owner)
     // 0x1ce079cdc
     unread_1ce079b20_storeInitialFields(owner, firstObject)
+    // 0x1ce079d0c
+    unread_1ce079b20_storeGlobalPair(owner)
+    // 0x1ce079d20
+    unread_1ce079b20_storeFlags(owner)
     // 0x1ce079d4c
     let subject = unread_1ce079b20_passthroughSubject()
     // 0x1ce079d64
@@ -69,17 +73,20 @@ func fn_1ce079b20(_ owner: Any, _ source: Any) -> Any {
     // 0x1ce079d6c
     unread_1ce079b20_storeConstants(owner)
     // 0x1ce079d88
-    let registrar = unread_1ce079b20_registrar(owner)
+    let registrar = ObservationRegistrar()
+    unread_1ce079b20_storeRegistrar(owner, registrar)
     // 0x1ce079d98
     let observedKeyPath = unread_1ce079b20_observedKeyPath()
     // 0x1ce079da8
     unread_1ce079b20_withMutation(registrar, observedKeyPath, owner, source)
     // 0x1ce079e24
-    let runLoop = unread_1ce079b20_mainRunLoopHalfSecond()
+    let stride = RunLoop.SchedulerTimeType.Stride.seconds(0.5)
+    // 0x1ce079e40
+    let runLoop = RunLoop.main
     // 0x1ce079ea4
     let observedPublisher = unread_1ce079b20_observedPublisher(observedKeyPath, owner)
     // 0x1ce079ed4
-    let throttled = unread_1ce079b20_throttle(observedPublisher, runLoop)
+    let throttled = unread_1ce079b20_throttle(observedPublisher, stride, runLoop)
     // 0x1ce079f44
     let deduplicated = unread_1ce079b20_removeDuplicates(throttled)
     // 0x1ce079f80
@@ -97,19 +104,21 @@ func unread_1ce079b20_passthroughSubject() -> Any { fatalError("UNREAD 0x1ce079b
 // UNREAD 0x1ce079b20
 func unread_1ce079b20_storeSubject(_ owner: Any, _ subject: Any) { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
+func unread_1ce079b20_storeGlobalPair(_ owner: Any) { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
+func unread_1ce079b20_storeFlags(_ owner: Any) { fatalError("UNREAD 0x1ce079b20") }
+// UNREAD 0x1ce079b20
 func unread_1ce079b20_storeConstants(_ owner: Any) { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_registrar(_ owner: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
+func unread_1ce079b20_storeRegistrar(_ owner: Any, _ registrar: Any) { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
 func unread_1ce079b20_observedKeyPath() -> Any { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
 func unread_1ce079b20_withMutation(_ registrar: Any, _ keyPath: Any, _ owner: Any, _ source: Any) { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_mainRunLoopHalfSecond() -> Any { fatalError("UNREAD 0x1ce079b20") }
-// UNREAD 0x1ce079b20
 func unread_1ce079b20_observedPublisher(_ keyPath: Any, _ owner: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
-func unread_1ce079b20_throttle(_ publisher: Any, _ runLoop: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
+func unread_1ce079b20_throttle(_ publisher: Any, _ stride: Any, _ runLoop: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
 func unread_1ce079b20_removeDuplicates(_ publisher: Any) -> Any { fatalError("UNREAD 0x1ce079b20") }
 // UNREAD 0x1ce079b20
@@ -131,6 +140,11 @@ func unread_1ce079b20_storeCancellable(_ owner: Any, _ cancellable: Any) { fatal
 // UNREAD 0x1ce080d78, 0x1ce06108c, 0x1ce0610c4
 // 0x1ce061044
 // UNREAD 0x1ce05ecd0
+
+// 0x1ce05ecd0
+func fn_1ce05ecd0(_ a: Int32, _ b: Any, _ c: Any.Type, _ d: Any.Type, _ e: Any.Type, _ f: Any.Type, _ g: Any.Type, _ h: Any.Type) -> Any {
+    fatalError("UNREAD 0x1ce05ecd0")
+}
 
 // 0x1ce24203c
 // UNREAD 0x1ce064eb4, 0x1ce2425f8, 0x1ce064da0, 0x1ce06523c, 0x1ce0654a4

@@ -10,7 +10,26 @@ extension MCUI {
             return lookup.view(atIndex: index)
         }
     }
+    // 0x1cdeb03b8
+    static func fn_1cdeb03b8<A, B: ViewLookup>(_ owner: AnyObject, _ a1: Any, _ a2: Any, _ a3: A, _ a4: B, _ a5: Any) -> Any {
+        // 0x1cdeb0488
+        let runtimeClass = unread_1cdecfc80()
+        // UNREAD 0x1cdebfbdc
+        unread_1cdebfbdc(owner, a3, runtimeClass)
+        // 0x1cdeb04d4
+        // UNREAD 0x1cdeb0c24
+        let witness = unread_1cdeb0c24(a4)
+        // UNREAD 0x1cdeb03b8
+        return unread_1cdeb03b8_tail(witness, a5)
+    }
+    // UNREAD 0x1cdecfc80
+    static func unread_1cdecfc80() -> Any { fatalError("UNREAD 0x1cdecfc80") }
+    // UNREAD 0x1cdebfbdc
+    static func unread_1cdebfbdc(_ a: AnyObject, _ b: Any, _ c: Any) { fatalError("UNREAD 0x1cdebfbdc") }
+    // UNREAD 0x1cdeb0c24
+    static func unread_1cdeb0c24(_ a: Any) -> Any { fatalError("UNREAD 0x1cdeb0c24") }
     // UNREAD 0x1cdeb03b8
+    static func unread_1cdeb03b8_tail(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdeb03b8") }
     // UNREAD 0x1ce1c7b54
 }
 #endif

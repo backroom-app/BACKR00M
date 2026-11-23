@@ -88,7 +88,12 @@ enum NPVM {
     }
     // UNREAD 0x1ce247f80
 
-@Observable final class BackgroundArtwork {}
+@Observable final class BackgroundArtwork {
+    var _snapshotImage: UIImage? = nil
+    var snapshotInputs: BackgroundArtworkSnapshotInputs? = nil
+    var snapshotTask: Task<Void, Never>? = nil
+    var cancellables: Set<AnyCancellable> = []
+}
 @Observable final class TrackSections {}
 @Observable final class AppIntents {}
 
@@ -857,7 +862,7 @@ extension NowPlayingViewModel.BackgroundArtwork {
         // UNREAD 0x1cdf5f538
 
         // 0x1cdf5f0c8, 0x1cdf5f0d4
-        // UNREAD 0x1ce074d08
+        // 0x1ce074d08
         // 0x1cdf5f0d8, 0x1cdf5f0e4
         // 0x1cdf5f0ec
 
@@ -1003,13 +1008,15 @@ final class HostedContent {
                 defaults.setValue(selected as NSString, forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID")
 
                 // 0x1cdff9634, 0x1cdff9660
-                let lastSelected = unread_1cdff8f38_lastSelectedContent()
+                let lastSelected = defaultContent
                 if unread_1cdeeeb38(lastSelected, selected) {
                     // 0x1cdff9664, 0x1cdff96b4
-                    unread_1cdff8f38_setLastSelectedContent(selected, notify: true)
+                    _$observationRegistrar.withMutation(of: self, keyPath: \.defaultContent) {
+                        defaultContent = selected
+                    }
                 } else {
                     // 0x1cdff96b8
-                    unread_1cdff8f38_setLastSelectedContent(selected, notify: false)
+                    defaultContent = selected
                 }
             }
         }
@@ -1018,8 +1025,6 @@ final class HostedContent {
         unread_1cdff9874(flag)
     }
 
-    private func unread_1cdff8f38_lastSelectedContent() -> ID? { fatalError("UNREAD 0x1cdff8f38") }
-    private func unread_1cdff8f38_setLastSelectedContent(_ value: ID, notify: Bool) { fatalError("UNREAD 0x1cdff8f38") }
     private func unread_1cdeeeb38(_ a: ID?, _ b: ID?) -> Bool { fatalError("UNREAD 0x1cdeeeb38") }
     private func unread_1cdff9874(_ flag: Bool) { fatalError("UNREAD 0x1cdff9874") }
 
