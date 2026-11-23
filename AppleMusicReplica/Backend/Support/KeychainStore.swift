@@ -21,7 +21,7 @@ enum KeychainStore {
          kSecAttrAccount as String: account]
     }
 
-    private static func rawRead(account: String) -> String? {
+    static func rawRead(account: String) -> String? {
         var query = query(account: account)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -32,7 +32,7 @@ enum KeychainStore {
         return (value?.isEmpty ?? true) ? nil : value
     }
 
-    private static func rawSave(_ value: String, account: String) {
+    static func rawSave(_ value: String, account: String) {
         guard !value.isEmpty else { rawDelete(account: account); return }
         guard let data = value.data(using: .utf8) else { return }
         var query = query(account: account)
@@ -46,7 +46,7 @@ enum KeychainStore {
         }
     }
 
-    private static func rawDelete(account: String) {
+    static func rawDelete(account: String) {
         SecItemDelete(query(account: account) as CFDictionary)
     }
 
@@ -126,6 +126,14 @@ enum KeychainStore {
         dict.removeValue(forKey: account)
         store(dict)
         rawDelete(account: account)
+    }
+
+    static func moveFileValueToKeychain(account: String) {
+        lock.lock(); defer { lock.unlock() }
+        var dict = load()
+        guard let value = dict.removeValue(forKey: account), !value.isEmpty else { return }
+        if rawRead(account: account) == nil { rawSave(value, account: account) }
+        store(dict)
     }
 
     /// One-time move of a secret out of UserDefaults (builds ≤ 23 stored
