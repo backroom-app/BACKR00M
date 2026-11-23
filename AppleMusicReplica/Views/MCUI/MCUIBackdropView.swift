@@ -334,6 +334,11 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
         fatalError("UNREAD 0x1ce0c2e54")
     }
 
+    // UNREAD 0x1e6365b38
+    func unread_1e6365b38(_ a: MTLTexture?) {
+        fatalError("UNREAD 0x1e6365b38")
+    }
+
     // UNREAD 0x1ce0c2cc4
     func unread_1ce0c2cc4() -> (Double, Double) {
         fatalError("UNREAD 0x1ce0c2cc4")
@@ -399,7 +404,7 @@ extension CGImage {
             logger.log(level: .default, "finished loading texture CGImage \(unread_1ce0c4760(texture)) using MTKTextureLoader")
         }
         // 0x1ce0c4828
-        unread_1ce0c3d84(texture, d, e, f, g, h, i)
+        fn_1ce0c3d84(texture, d, e, f, g, h, i)
     }
 
     // UNREAD 0x1ce0cbb4c
@@ -427,9 +432,30 @@ extension CGImage {
         fatalError("UNREAD 0x1ce0cba94")
     }
 
-    // UNREAD 0x1ce0c3d84
-    func unread_1ce0c3d84(_ texture: MTLTexture?, _ d: (() -> Void)?, _ e: CGImage, _ f: UIImage, _ g: Bool, _ h: MediaCoreUI.Backdrop.CompositeRenderer, _ i: Bool) {
-        fatalError("UNREAD 0x1ce0c3d84")
+    // 0x1ce0c3d84
+    func fn_1ce0c3d84(_ texture: MTLTexture?, _ d: (() -> Void)?, _ e: CGImage, _ f: UIImage, _ g: Bool, _ h: MediaCoreUI.Backdrop.CompositeRenderer, _ i: Bool) {
+        // 0x1ce0c3e40
+        var keepTexture = g
+        if !keepTexture, let stored = h.imageStorage, stored == f {
+            keepTexture = true
+        }
+        if keepTexture {
+            // 0x1ce0c3ea4
+            h.unread_1e6365ba0 = i ? 0 : 1
+            // 0x1ce0c3ec0
+            h.unread_1e6365b38(texture)
+            // 0x1ce0c4010
+            d?()
+            return
+        }
+        // 0x1ce0c3f00
+        let logger = CGImage.unread_1e79135f0
+        if os_log_type_enabled(logger.logObject, .default) {
+            // 0x1ce0c3f50
+            logger.log(level: .default, "Skipping texture because it was loaded from a stale image.")
+        }
+        // 0x1ce0c401c
+        d?()
     }
 }
 #endif

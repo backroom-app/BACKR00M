@@ -196,7 +196,7 @@ extension MCUI.NowPlayingViewController {
             let viewModelAgain = nowPlayingController.viewModel
             // 0x1ce1b71a8
             var shown = true
-            unread_1cdf35360(viewModelAgain, &shown)
+            fn_1cdf35360(viewModelAgain, &shown)
             // 0x1ce1b71b0
             let backdrop = backdropView!
             // 0x1ce1b71c8
@@ -241,9 +241,40 @@ extension MCUI.NowPlayingViewController {
         fatalError("UNREAD 0x1ce157a74")
     }
 
+    // 0x1cdf35360
+    func fn_1cdf35360(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
+        if unread_1cdf35360_storedStyle(presentation) == value {
+            fn_1cdf35470(presentation, value)
+        } else {
+            unread_1cdf35360_withMutation(presentation) { fn_1cdf35470(presentation, value) }
+        }
+    }
+
+    // 0x1cdf35470
+    func fn_1cdf35470(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
+        unread_1cdf35020(presentation, value)
+        unread_1cdf35470_storeStyle(presentation, value)
+        presentation.playerStyleSubject.send(presentation.playerStyle)
+    }
+
     // UNREAD 0x1cdf35360
-    func unread_1cdf35360(_ viewModel: MCUI.NPVM.NowPlayingViewModel, _ value: inout Bool) {
+    func unread_1cdf35360_storedStyle(_ presentation: MCUI.NPVM.Presentation) -> MCUI.NPVM.PlayerStyle {
         fatalError("UNREAD 0x1cdf35360")
+    }
+
+    // UNREAD 0x1cdf35360
+    func unread_1cdf35360_withMutation(_ presentation: MCUI.NPVM.Presentation, _ body: () -> Void) {
+        fatalError("UNREAD 0x1cdf35360")
+    }
+
+    // UNREAD 0x1cdf35470
+    func unread_1cdf35470_storeStyle(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
+        fatalError("UNREAD 0x1cdf35470")
+    }
+
+    // UNREAD 0x1cdf35020
+    func unread_1cdf35020(_ presentation: MCUI.NPVM.Presentation, _ value: MCUI.NPVM.PlayerStyle) {
+        fatalError("UNREAD 0x1cdf35020")
     }
 
     // 0x1ce157a74
