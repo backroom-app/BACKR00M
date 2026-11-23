@@ -602,23 +602,18 @@ func fn_1cdf5e4ac(_ a: MCUI.NPVM.BackgroundArtworkSnapshotInputs) -> String {
     out += a.image.description
     out += "\nvariant: "
     out += String(describing: a.variant)
-    out += unread_1cdf5e5a0()
+    out += "\nviewGeometry: \n    size: "
     var size = "<w: "
     size += a.viewGeometry.size.width.description
     size += "; h: "
     size += a.viewGeometry.size.height.description
     size += ">"
     out += size
-    out += "\nviewGeometry: \n    s"
+    out += "\n    safeAreaInsets: "
     out += String(describing: a.viewGeometry.safeAreaInsets)
-    out += "\n    safeAreaInsets:"
+    out += "\n    layoutMargins: "
     out += String(describing: a.viewGeometry.layoutMargins)
     return out
-}
-
-// UNREAD 0x1cdf5e5a0
-func unread_1cdf5e5a0() -> String {
-    fatalError("UNREAD 0x1cdf5e5a0")
 }
 
 // UNREAD 0x1ce1ee8f8
@@ -699,7 +694,7 @@ extension MCUI {
             return view                                                         // 0x1ce1b5f68..0x1ce1b5f84
         }()
         weak var hostingViewController: UIViewController?                       // 0x1cded4b2c
-        var deferredMiniPlayerChange: DeferredMiniPlayerChange<Controller>?     // 0x1cded4b38
+        var deferredMiniPlayerChange: DeferredMiniPlayerChange<Controller>?     // 0x1cded4b48
         var dismissalCancellationAnimator: UIViewPropertyAnimator?              // 0x1cded4b54
         var videoFullscreenObserver: AnyCancellable?                            // 0x1cded4b60
         var backdropView: BackdropView?                                         // 0x1cded4b6c
