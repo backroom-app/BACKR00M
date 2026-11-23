@@ -488,14 +488,14 @@ extension MCUI {
         let metadataM3 = unread_1cdec6058_metadataM3()
         unread_1cdec6058_sizeMustMatch(metadataM1, metadataM3)
         let fieldX27 = unread_1cdec6058_address(viewStorage, fieldOffsetX27)
-        unread_1ce185eac(bufferM1, fieldX27)
+        fn_1ce185eac(bufferM1, fieldX27)
         _ = fn_1cdebd834(bufferM1, unread_1cdec6058_cell0x1e790c318(), unread_1cdec6058_descriptor0x1ce215050())
         unread_1cdec6058_clearWithFlag(bufferM2)
         unread_1cdec6058_vwtCall0x68(bufferM2, wordX21, metadataM2)
         let fieldX21 = unread_1cdec6058_address(bufferM1, unread_1cdec6058_field0x30(metadataM1))
         unread_1cdec6058_vwtCall0x20(bufferM1, bufferM2, metadataM2)
         unread_1cdec6058_zeroWord(fieldX21)
-        unread_1ce185eac(bufferM1, fieldX27)
+        fn_1ce185eac(bufferM1, fieldX27)
         _ = fn_1cdebd834(bufferM1, unread_1cdec6058_cell0x1e790c318(), unread_1cdec6058_descriptor0x1ce215050())
         // 0x1d014ba30
         let result = unread_1cdec6058_modifier(viewStorage, b, metadataX27, c, d)
@@ -544,8 +544,16 @@ extension MCUI {
     static func unread_1cdec6058_descriptor0x1ce215050() -> Any { fatalError("UNREAD 0x1cdec6058") }
     // UNREAD 0x1cdec6058
     static func unread_1cdec6058_modifier(_ view: Any, _ modifier: Any, _ metadata: Any, _ c: Any, _ d: Any) -> Any { fatalError("UNREAD 0x1cdec6058") }
+    // 0x1ce185eac
+    static func fn_1ce185eac(_ dst: Any, _ src: Any) {
+        // 0x1cdeb0b54
+        let metadata = unread_1ce185eac_metadata()
+        unread_1ce185eac_initializeWithCopy(dst, src, metadata)
+    }
     // UNREAD 0x1ce185eac
-    static func unread_1ce185eac(_ a: Any, _ b: Any) { fatalError("UNREAD 0x1ce185eac") }
+    static func unread_1ce185eac_metadata() -> Any { fatalError("UNREAD 0x1ce185eac") }
+    // UNREAD 0x1ce185eac
+    static func unread_1ce185eac_initializeWithCopy(_ dst: Any, _ src: Any, _ metadata: Any) { fatalError("UNREAD 0x1ce185eac") }
     // UNREAD 0x1cdebcc50
     static func unread_1cdebcc50(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any { fatalError("UNREAD 0x1cdebcc50") }
     // UNREAD 0x1cdec023c
