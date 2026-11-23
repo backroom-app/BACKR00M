@@ -14,3 +14,13 @@ final class SettingsPreviewTests: XCTestCase {
         FileDefaults.shared.removeObject(forKey: key)
     }
 }
+
+final class TermsAcceptanceTests: XCTestCase {
+    func testFirstLaunchNeedsTermsAcceptance() {
+        XCTAssertTrue(TermsAcceptance.needsAcceptance(acceptedVersion: 0))
+    }
+
+    func testAcceptedCurrentVersionIsRemembered() {
+        XCTAssertFalse(TermsAcceptance.needsAcceptance(acceptedVersion: TermsAcceptance.currentVersion))
+    }
+}
