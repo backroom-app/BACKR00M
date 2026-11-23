@@ -54,7 +54,14 @@ struct BackendSettingsView: View {
                     } label: {
                         settingsTile("Files", icon: "folder.fill", detail: "\(songCount) song\(songCount == 1 ? "" : "s")")
                     }
-                    settingsPage("Metadata", icon: "tag.fill") { metadataSection }
+                    NavigationLink { ArtworkManagerView() } label: { settingsTile("Album Artwork", icon: "photo.on.rectangle.angled", detail: artworkAlbums.isEmpty ? "" : "\(artworkAlbums.count)") }
+                    if !mergeSuggestionGroups.isEmpty {
+                        NavigationLink {
+                            AlbumMergerView()
+                                .navigationTitle("Merge Albums")
+                                .navigationBarTitleDisplayMode(.inline)
+                        } label: { settingsTile("Merge split albums…", icon: "arrow.triangle.merge", detail: "\(mergeSuggestionGroups.count) potential") }
+                    }
                     NavigationLink { ArchiveView() } label: { settingsTile("Deleted Songs", icon: "trash.fill", detail: archivedFiles.isEmpty ? "" : "\(archivedFiles.count)") }
                     settingsPage("Fix Songs", icon: "wrench.and.screwdriver.fill") { fixSongsSection }
                 }
@@ -291,35 +298,6 @@ struct BackendSettingsView: View {
             Text(title).foregroundStyle(.white)
         } icon: {
             Image(systemName: icon).foregroundStyle(ModSettings.accent)
-        }
-    }
-
-    private var metadataSection: some View {
-        Section {
-            NavigationLink {
-                ArtworkManagerView()
-            } label: {
-                HStack {
-                    settingsLabel("Album artwork", icon: "photo.on.rectangle.angled")
-                    Spacer()
-                    Text(artworkAlbums.isEmpty ? "" : "\(artworkAlbums.count)")
-                        .foregroundStyle(.secondary)
-                }
-            }
-            if !mergeSuggestionGroups.isEmpty {
-                NavigationLink {
-                    AlbumMergerView()
-                        .navigationTitle("Merge Albums")
-                        .navigationBarTitleDisplayMode(.inline)
-                } label: {
-                    HStack {
-                        settingsLabel("Merge split albums…", icon: "arrow.triangle.merge")
-                        Spacer()
-                        Text("\(mergeSuggestionGroups.count) potential")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
         }
     }
 
