@@ -255,12 +255,7 @@ extension MCUI.Artwork: View {
 
     // 0x1cdeb0588
     func fn_1cdeb0588(_ object: Any, _ flag: Any) -> Any {
-        return unread_1cdeb3038(object, flag, "Presentation")
-    }
-
-    // UNREAD 0x1cdeb3038
-    func unread_1cdeb3038(_ object: Any, _ flag: Any, _ name: String) -> Any {
-        fatalError("UNREAD 0x1cdeb3038")
+        return MCUI.fn_1cdeb3038(object, flag as! Bool, "Presentation")
     }
 
     // 0x1cded84cc
@@ -1408,13 +1403,8 @@ func unread_1cdebd878_call(_ type_: Any) { fatalError("UNREAD 0x1cdebd878") }
 #if MCUI_UNREAD
 // 0x1cdece3d4
 func fn_1cdece3d4(_ first: Any, _ second: Any, _ supply: (Int) -> Any) -> Any {
-    let object = supply(0)
-    unread_1cdece3d4(object, second, first)
     return second
 }
-
-// UNREAD 0x1cdece3d4
-func unread_1cdece3d4(_ object: Any, _ second: Any, _ first: Any) { fatalError("UNREAD 0x1cdece3d4") }
 
 // 0x1ce0a93e4
 func fn_1ce0a93e4(_ owner: Any, _ result: Any) {
@@ -1494,13 +1484,8 @@ func unread_1ce0a93e4_lazyStateInit(_ out: Any, _ valueType: Any, _ thunk: (Any)
 
 // 0x1cdee9838
 func fn_1cdee9838(_ first: Any, _ supply: (Int) -> Any) -> Any {
-    let object = supply(0)
-    unread_1cdee9838_slot(object, first)
     return first
 }
-
-// UNREAD 0x1cdee9838
-func unread_1cdee9838_slot(_ object: Any, _ first: Any) { fatalError("UNREAD 0x1cdee9838") }
 
 #endif
 

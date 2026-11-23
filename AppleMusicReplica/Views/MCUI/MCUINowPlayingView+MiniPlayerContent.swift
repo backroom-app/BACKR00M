@@ -61,18 +61,15 @@ extension MCUI {
     }
     // UNREAD 0x1cdff321c
     static func unread_1cdff321c_centerBuffer() -> Any { fatalError("UNREAD 0x1cdff321c") }
-    // UNREAD 0x1cdeb3038
+    // 0x1cdeb3038
     static func fn_1cdeb3038<Value>(_ value: Value, _ isInstalled: Bool, _ typeName: String) -> Value {
         if isInstalled {
             return value
         }
-        unread_1cdeb3038_warning(typeName)
-        return unread_1cdeb3038_default(value)
+        return EnvironmentValues()[keyPath: unread_1cdeb3038_keyPath(value)]
     }
     // UNREAD 0x1cdeb3038
-    static func unread_1cdeb3038_warning(_ typeName: String) { fatalError("UNREAD 0x1cdeb3038") }
-    // UNREAD 0x1cdeb3038
-    static func unread_1cdeb3038_default<Value>(_ value: Value) -> Value { fatalError("UNREAD 0x1cdeb3038") }
+    static func unread_1cdeb3038_keyPath<Value>(_ value: Value) -> KeyPath<EnvironmentValues, Value> { fatalError("UNREAD 0x1cdeb3038") }
     // 0x1cdeb2e54
     static func fn_1cdeb2e54<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
         fn_1cdeb3038(value, isInstalled, "Optional<Layout>")

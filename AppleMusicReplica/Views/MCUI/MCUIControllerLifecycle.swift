@@ -59,20 +59,17 @@ extension MCUI.NowPlayingViewController {
                 guard let self else { return }
                 guard let presented = self.f_0xa88_weak else {
                     MCUI.nowPlayingLogger.error("Unable to suppress AX window-level inversion because no window was found.")
-                    unread_1ce1c046c_tail()
                     continue
                 }
                 let view = (presented as! UIViewController).view!
                 guard let window = view.window else {
                     MCUI.nowPlayingLogger.error("Unable to suppress AX window-level inversion because no window was found.")
-                    unread_1ce1c046c_tail()
                     continue
                 }
                 if window.responds(to: #selector(UIWindow._accessibilitySetInvertColorsSupportsDarkWindowInvert(_:))) {
                     window._accessibilitySetInvertColorsSupportsDarkWindowInvert(!value)
                 } else {
                     MCUI.nowPlayingLogger.error("Unable to suppress AX window-level inversion because window does not respond to suppression selector.")
-                    unread_1ce1c046c_tail()
                 }
             }
         }
@@ -118,11 +115,6 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b4d58 - 0x1ce1b4dbc
         fn_1ce074d08(&subscriptions, AnyCancellable { task.cancel() })
     }
-}
-
-// UNREAD 0x1ce1c046c
-private func unread_1ce1c046c_tail() {
-    fatalError("UNREAD 0x1ce1c046c")
 }
 
 // 0x1ce1c0ae0

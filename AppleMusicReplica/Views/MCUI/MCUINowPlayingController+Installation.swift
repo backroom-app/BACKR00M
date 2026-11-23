@@ -105,17 +105,17 @@ extension MCUI {
         // 0x1ce0b8e10
         func fn_1cdeee378(_ animated: Bool) {  // 0x1cdeee378
             // 0x1cdee0d48
-            fn_1cdec53c4(animated, "NowPlayingInstallation: hideMiniPlayer. animated: %{bool}d")  // 0x1cdec53c4
+            fn_1cdec53c4(animated, "NowPlayingInstallation: hideMiniPlayer. animated: %{bool}d") { viewController, flag in  // 0x1cdec53c4
+                viewController.fn_1cdee0d48(animated: flag)  // 0x1cdee0d48
+            }
         }
         // 0x1cdec53c4
-        func fn_1cdec53c4(_ animated: Bool, _ format: StaticString) {
+        func fn_1cdec53c4(_ animated: Bool, _ format: StaticString, _ action: (NowPlayingViewController<Controller>, Bool) -> Void) {
             // 0x1cdec53f8
             MCUI.nowPlayingLogger.log("NowPlayingInstallation: hideMiniPlayer. animated: \(animated)")
             // 0x1cdec555c
-            unread_1cdec53c4_action(animated)
+            action(nowPlayingViewController, animated)
         }
-        // UNREAD 0x1cdec53c4
-        func unread_1cdec53c4_action(_ animated: Bool) { fatalError("UNREAD 0x1cdec53c4") }
         // 0x1ce0b8f08
         // 0x1ce1b5d44
         func fn_1ce1b5d44(_ viewController: NowPlayingViewController<Controller>) -> UIView? {
