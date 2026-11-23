@@ -866,7 +866,7 @@ func fn_1cdedae08(_ word: Any, _ isInstalled: UInt8) -> Bool {
     if isInstalled == 1 {
         return unread_1cdedae08_word(word)
     }
-    // UNREAD 0x1cdedaeb0
+    // 0x1cdedaeb0
     let keyPath = unread_1cdedae08_keyPath(word)
     return EnvironmentValues()[keyPath: keyPath]
 }

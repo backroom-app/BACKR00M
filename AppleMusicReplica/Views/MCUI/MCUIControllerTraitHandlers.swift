@@ -64,7 +64,7 @@ extension MCUI.NPVM.Artwork {
         if contrast == .normal || isAccessibilityTextSize {
             unread_1cded70cc(a, b, contrast, isAccessibilityTextSize)   // UNREAD 0x1cded70cc
         } else {
-            unread_1cded722c(a, b, contrast, isAccessibilityTextSize)   // UNREAD 0x1cded722c
+            fn_1cded722c(a, b, contrast, isAccessibilityTextSize)
         }
     }
 

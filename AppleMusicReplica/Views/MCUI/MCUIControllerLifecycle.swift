@@ -118,7 +118,7 @@ private func fn_1ce1c0ae0(_ controller: MCUI.NowPlayingViewController<some MCUI.
         return false
     }
     // 0x1ce1c0b04 - 0x1ce1c0b08
-    return !unread_1ce1c13ac(controller)
+    return !fn_1ce1c13ac(controller)
 }
 
 // UNREAD 0x1ce1c0f94
@@ -131,9 +131,29 @@ private func unread_1ce1c1248(_ controller: MCUI.NowPlayingViewController<some M
     fatalError("UNREAD 0x1ce1c1248")
 }
 
-// UNREAD 0x1ce1c13ac
-private func unread_1ce1c13ac(_ controller: MCUI.NowPlayingViewController<some MCUI.NowPlayingController>) -> Bool {
-    fatalError("UNREAD 0x1ce1c13ac")
+// 0x1ce1c13ac
+private func fn_1ce1c13ac<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) -> Bool {
+    // UNREAD 0x1ce217e90
+    let keyPath = unread_1ce217e90(controller)
+    // UNREAD 0x1ce1c10f8
+    unread_1ce1c10f8(keyPath, controller)
+    // UNREAD 0x1ce1c1408
+    return unread_1ce1c1408(controller)
+}
+
+// UNREAD 0x1ce217e90
+private func unread_1ce217e90<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) -> KeyPath<MCUI.NowPlayingViewController<C>, Bool> {
+    fatalError("UNREAD 0x1ce217e90")
+}
+
+// UNREAD 0x1ce1c10f8
+private func unread_1ce1c10f8<C: MCUI.NowPlayingController>(_ keyPath: KeyPath<MCUI.NowPlayingViewController<C>, Bool>, _ controller: MCUI.NowPlayingViewController<C>) {
+    fatalError("UNREAD 0x1ce1c10f8")
+}
+
+// UNREAD 0x1ce1c1408
+private func unread_1ce1c1408<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) -> Bool {
+    fatalError("UNREAD 0x1ce1c1408")
 }
 
 // 0x1ce1c0998
