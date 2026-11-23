@@ -12,4 +12,6 @@ scripts/favorites-one-path.sh || exit 1
 scripts/download-menu-symbol.sh || exit 1
 scripts/header-trailing-icon-one-path.sh || exit 1
 scripts/artist-avatar-one-path.sh || exit 1
+scripts/settings-dropdown-chevron.sh || exit 1
+scripts/preview-no-divider.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
