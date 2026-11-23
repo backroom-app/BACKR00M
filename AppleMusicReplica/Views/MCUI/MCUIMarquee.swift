@@ -65,7 +65,8 @@ func unread_1ce1420c0Gate3<C: View>(_ marquee: MCUI.Marquee<C>) -> Bool { fatalE
 func fn_1ce1420c0TrailingLookup<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat? {
     let lengths = marquee.feathering
     if lengths.isEmpty { return nil }
-    return unread_1ce095de4_value(.trailing, lengths)
+    // 0x1ce095de4
+    return lengths[.trailing]
 }
 func unread_1ce1420c0LogRegular<C: View>(_ marquee: MCUI.Marquee<C>) { fatalError("UNREAD 0x1ce1420c0") }
 // 0x1ce1420c0

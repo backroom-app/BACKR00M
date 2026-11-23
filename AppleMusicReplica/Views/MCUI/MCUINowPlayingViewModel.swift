@@ -933,124 +933,30 @@ extension MCUI.NPVM.TrailingBadge: Equatable {                                  
 import Foundation
 
 // 0x1ce14dd50
-func fn_1ce14dd50(_ source: Any) -> Any {
-    let count = unread_1ce14dd50_count(source)
-    guard count != 0 else {
-        return unread_1ce14dd50_emptySingleton()
+func fn_1ce14dd50<Value>(_ source: [URL: Value]) -> [URL: Value] {
+    guard !source.isEmpty else {
+        return [:]
     }
-    // 0x1cdeb0b54
-    let newStorage = unread_1d013e990(count)
-    // 0x1d0140050
-    // 0x1cdeb0b54
-    var index = 0
-    while index < count {
-        let keySlot = unread_1ce14dd50_keySlot(source, index)
+    // 0x1d013e990
+    var copy: [URL: Value] = [:]
+    copy.reserveCapacity(source.count)
+    for (key, value) in source {
         // 0x1ce095d10
-        let (bucket, found) = unread_1ce095d10_bucketFor(keySlot)
-        precondition(!found)
-        unread_1ce14dd50_setOccupied(newStorage, bucket)
-        // 0x1d013c680
-        unread_1ce14dd50_copyKey(keySlot, newStorage, bucket)
-        unread_1ce14dd50_copyValue(keySlot, newStorage, bucket)
-        unread_1ce14dd50_incrementCount(newStorage)
-        // 0x1d013fad0
-        index += 1
+        // 0x1ce096728
+        precondition(copy[key] == nil)
+        copy[key] = value
     }
-    // 0x1d013ff30
-    return newStorage
+    return copy
 }
-
-// UNREAD 0x1ce14dd50
-func unread_1ce14dd50_count(_ storage: Any) -> Int { fatalError("UNREAD 0x1ce14dd50") }
-// UNREAD 0x1ce14dd50
-func unread_1ce14dd50_emptySingleton() -> Any { fatalError("UNREAD 0x1ce14dd50") }
-// UNREAD 0x1ce14dd50
-func unread_1ce14dd50_keySlot(_ source: Any, _ index: Int) -> Any { fatalError("UNREAD 0x1ce14dd50") }
-// UNREAD 0x1ce14dd50
-func unread_1ce14dd50_setOccupied(_ storage: Any, _ bucket: Int) { fatalError("UNREAD 0x1ce14dd50") }
-// UNREAD 0x1ce14dd50
-func unread_1ce14dd50_copyKey(_ keySlot: Any, _ storage: Any, _ bucket: Int) { fatalError("UNREAD 0x1ce14dd50") }
-// UNREAD 0x1ce14dd50
-func unread_1ce14dd50_copyValue(_ keySlot: Any, _ storage: Any, _ bucket: Int) { fatalError("UNREAD 0x1ce14dd50") }
-// UNREAD 0x1ce14dd50
-func unread_1ce14dd50_incrementCount(_ storage: Any) { fatalError("UNREAD 0x1ce14dd50") }
-// UNREAD 0x1ce095d10
-func unread_1ce095d10_bucketFor(_ keySlot: Any) -> (bucket: Int, found: Bool) { fatalError("UNREAD 0x1ce095d10") }
-// UNREAD 0x1d013e990
-func unread_1d013e990(_ capacity: Int) -> Any { fatalError("UNREAD 0x1d013e990") }
-// 0x1ce095d10
-func fn_1ce095d10(_ keySlot: Any, _ storage: Any) -> (bucket: Int, found: Bool) {
-    let seed = unread_1ce095d10_seed(storage)
-    let hash = unread_1ce095d10_rawHash(keySlot, seed)
-    return fn_1ce096728(keySlot, hash, storage)
-}
-// UNREAD 0x1ce095d10
-func unread_1ce095d10_seed(_ storage: Any) -> Int { fatalError("UNREAD 0x1ce095d10") }
-// UNREAD 0x1ce095d10
-func unread_1ce095d10_rawHash(_ keySlot: Any, _ seed: Int) -> Int { fatalError("UNREAD 0x1ce095d10") }
-// 0x1ce096728
-func fn_1ce096728(_ keySlot: Any, _ hash: Int, _ storage: Any) -> (bucket: Int, found: Bool) {
-    let mask = ~(-1 << unread_1ce096728_byte20(storage))
-    var bucket = hash & mask
-    guard unread_1ce096728_occupied(storage, bucket) else { return (bucket, false) }
-    while true {
-        if unread_1ce096728_keyEquals(storage, bucket, keySlot) { return (bucket, true) }
-        bucket = (bucket + 1) & mask
-        guard unread_1ce096728_occupied(storage, bucket) else { return (bucket, false) }
-    }
-}
-// UNREAD 0x1ce096728
-func unread_1ce096728_byte20(_ storage: Any) -> Int { fatalError("UNREAD 0x1ce096728") }
-// UNREAD 0x1ce096728
-func unread_1ce096728_occupied(_ storage: Any, _ bucket: Int) -> Bool { fatalError("UNREAD 0x1ce096728") }
-// UNREAD 0x1ce096728
-func unread_1ce096728_keyEquals(_ storage: Any, _ bucket: Int, _ keySlot: Any) -> Bool { fatalError("UNREAD 0x1ce096728") }
 
 // 0x1cdeb0b54
 // UNREAD 0x1d013e990
 // 0x1cded3bf0
-func fn_1cded3bf0(_ key: String, _ storage: Any) -> (bucket: Int, found: Bool) {
-    return fn_1cded3c08(key, storage, fn_1cded3f28)
+func fn_1cded3bf0<Value>(_ key: String, _ storage: [String: Value]) -> Bool {
+    // 0x1cded3c08
+    // 0x1cded3f28
+    return storage[key] != nil
 }
-
-// 0x1cded3c08
-func fn_1cded3c08(_ key: String, _ storage: Any, _ find: (String, Int, Any) -> (bucket: Int, found: Bool)) -> (bucket: Int, found: Bool) {
-    let seed = unread_1cded3c08_seed(storage)
-    // UNREAD 0x1cded3c08
-    var hasher = unread_1cded3c08_hasher(seed)
-    key.hash(into: &hasher)
-    let hash = unread_1cded3c08_finalize(&hasher)
-    return find(key, hash, storage)
-}
-
-// UNREAD 0x1cded3c08
-func unread_1cded3c08_seed(_ storage: Any) -> Int { fatalError("UNREAD 0x1cded3c08") }
-// UNREAD 0x1cded3c08
-func unread_1cded3c08_hasher(_ seed: Int) -> Hasher { fatalError("UNREAD 0x1cded3c08") }
-// UNREAD 0x1cded3c08
-func unread_1cded3c08_finalize(_ hasher: inout Hasher) -> Int { fatalError("UNREAD 0x1cded3c08") }
-
-// 0x1cded3f28
-func fn_1cded3f28(_ key: String, _ hash: Int, _ storage: Any) -> (bucket: Int, found: Bool) {
-    let scale = unread_1cded3f28_scale(storage)
-    let notMask = -1 << Int(scale)
-    let mask = ~notMask
-    var bucket = hash & mask
-    while unread_1cded3f28_isOccupied(storage, bucket) {
-        if unread_1cded3f28_keyAt(storage, bucket) == key {
-            return (bucket: bucket, found: true)
-        }
-        bucket = (bucket + 1) & mask
-    }
-    return (bucket: bucket, found: false)
-}
-
-// UNREAD 0x1cded3f28
-func unread_1cded3f28_scale(_ storage: Any) -> UInt8 { fatalError("UNREAD 0x1cded3f28") }
-// UNREAD 0x1cded3f28
-func unread_1cded3f28_isOccupied(_ storage: Any, _ bucket: Int) -> Bool { fatalError("UNREAD 0x1cded3f28") }
-// UNREAD 0x1cded3f28
-func unread_1cded3f28_keyAt(_ storage: Any, _ bucket: Int) -> String { fatalError("UNREAD 0x1cded3f28") }
 // UNREAD 0x1e0169450
 // UNREAD 0x1d0140050
 // UNREAD 0x1d013ff30
