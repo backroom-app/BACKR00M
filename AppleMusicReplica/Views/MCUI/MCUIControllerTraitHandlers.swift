@@ -57,9 +57,9 @@ extension MCUI.NPVM.Artwork {
            let newVideo = a as? MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment,
            unread_1cdfcc588(oldVideo, newVideo),
            (newVideo.videoOffTreatment == nil) != (oldVideo.videoOffTreatment == nil) {
-            unread_1cded6fb0(a, b, contrast, isAccessibilityTextSize)   // UNREAD 0x1cded6fb0
+            fn_1cded6fb0(a, b, contrast, isAccessibilityTextSize)   // 0x1cded6fb0
         } else {
-            unread_1cded7008(a, b, contrast, isAccessibilityTextSize)   // UNREAD 0x1cded7008
+            fn_1cded7008(a, b, contrast, isAccessibilityTextSize)   // 0x1cded7008
         }
         if contrast == .normal || isAccessibilityTextSize {
             unread_1cded70cc(a, b, contrast, isAccessibilityTextSize)   // UNREAD 0x1cded70cc
@@ -73,14 +73,18 @@ extension MCUI.NPVM.Artwork {
         fatalError("UNREAD 0x1cdfcc588")
     }
 
-    // UNREAD 0x1cded6fb0
-    func unread_1cded6fb0(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
-        fatalError("UNREAD 0x1cded6fb0")
+    // 0x1cded6fb0
+    func fn_1cded6fb0(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
+        if transition.context != .videoVisibilityChange {
+            transition.context = .videoVisibilityChange
+        }
     }
 
-    // UNREAD 0x1cded7008
-    func unread_1cded7008(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
-        fatalError("UNREAD 0x1cded7008")
+    // 0x1cded7008
+    func fn_1cded7008(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
+        if transition.context == .videoVisibilityChange {
+            transition.context = .none
+        }
     }
 
     // UNREAD 0x1cded70cc
@@ -88,8 +92,42 @@ extension MCUI.NPVM.Artwork {
         fatalError("UNREAD 0x1cded70cc")
     }
 
+    // 0x1cded722c
+    func fn_1cded722c(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
+        unread_1cded722c_access()                                        // UNREAD 0x1cded722c
+        if unread_1cded722c_flag() {                                     // UNREAD 0x1cded722c
+            withAnimation(.spring(response: 0.25, dampingFraction: 1, blendDuration: 0), completionCriteria: .removed) {
+                unread_1cded722c_animated(a, b)                          // UNREAD 0x1cded722c
+            } completion: {
+                unread_1cded722c_done()                                  // UNREAD 0x1cded722c
+            }
+        } else {
+            unread_1cded722c_mutate(a, b)                                // UNREAD 0x1cded722c
+        }
+    }
+
     // UNREAD 0x1cded722c
-    func unread_1cded722c(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
+    func unread_1cded722c_access() {
+        fatalError("UNREAD 0x1cded722c")
+    }
+
+    // UNREAD 0x1cded722c
+    func unread_1cded722c_flag() -> Bool {
+        fatalError("UNREAD 0x1cded722c")
+    }
+
+    // UNREAD 0x1cded722c
+    func unread_1cded722c_animated(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment) {
+        fatalError("UNREAD 0x1cded722c")
+    }
+
+    // UNREAD 0x1cded722c
+    func unread_1cded722c_done() {
+        fatalError("UNREAD 0x1cded722c")
+    }
+
+    // UNREAD 0x1cded722c
+    func unread_1cded722c_mutate(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment) {
         fatalError("UNREAD 0x1cded722c")
     }
 
