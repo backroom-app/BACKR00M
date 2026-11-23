@@ -318,7 +318,7 @@ func fn_1ce142178_p2(_ p0: Any, _ p1: Any, _ p2: Any, _ p3: Any) -> (Any, Any) {
     let edges = Edge.Set.trailing
     // 0x1ce14e738
     let field = unread_1ce1426bc(p3, p2, p1)
-    if !MCUI.unread_1ce1426c4(field.0, field.1) {
+    if !fn_1cdedae08(field.0, field.1) {
         return unread_1ce142718(p3)
     }
     // 0x1ce1426cc..0x1ce1426e0
@@ -428,13 +428,50 @@ func fn_1ce142178_p1(_ a: Any.Type, _ b: Any.Type, _ c: Any.Type) {
 // 0x1ce142694
 func fn_1ce142694<Content: View>(_ marquee: MCUI.Marquee<Content>) -> some View {
     let edges: Edge.Set = .trailing
-    let length = unread_1ce142694_length(marquee)
+    let length = fn_1ce142694_length(marquee)
     return unread_1ce142694_body(marquee, edges, length)
 }
+// 0x1ce1426a8
+// 0x1ce1426bc
+// 0x1ce1426c4
+func fn_1ce142694_length<Content: View>(_ marquee: MCUI.Marquee<Content>) -> CGFloat {
+    let canExtendField = unread_1ce1426b0_canExtendField(marquee)
+    if !fn_1cdedae08(canExtendField.0, canExtendField.1) {
+        return 0
+    }
+    // 0x1ce1426cc
+    let restrictedField = unread_1ce1426d4_restrictedField(marquee)
+    if MCUI.fn_1ce140f20(.trailing, MCUI.fn_1ce001be8(restrictedField.0, restrictedField.1)) {
+        return 0
+    }
+    // 0x1ce142728
+    let badge = unread_1ce142728_badge(marquee)
+    if badge.1 != nil && !badge.0 {
+        return 0
+    }
+    // 0x1ce142770
+    let lengthsField = unread_1ce142778_lengthsField(marquee)
+    let lengths = MCUI.fn_1ce001fa8(lengthsField.0, lengthsField.1)
+    var trailingLength: CGFloat = 8
+    if !lengths.isEmpty {
+        if let found = unread_1ce095de4_value(.trailing, lengths) {
+            trailingLength = found
+        }
+    }
+    return -trailingLength
+}
+// UNREAD 0x1ce1426b0
+func unread_1ce1426b0_canExtendField<Content: View>(_ marquee: MCUI.Marquee<Content>) -> (KeyPath<EnvironmentValues, Bool>, UInt8) { fatalError("UNREAD 0x1ce1426b0") }
+// UNREAD 0x1ce1426d4
+func unread_1ce1426d4_restrictedField<Content: View>(_ marquee: MCUI.Marquee<Content>) -> (KeyPath<EnvironmentValues, Set<HorizontalEdge>>, Bool) { fatalError("UNREAD 0x1ce1426d4") }
+// UNREAD 0x1ce142728
+func unread_1ce142728_badge<Content: View>(_ marquee: MCUI.Marquee<Content>) -> (Bool, AnyObject?) { fatalError("UNREAD 0x1ce142728") }
+// UNREAD 0x1ce142778
+func unread_1ce142778_lengthsField<Content: View>(_ marquee: MCUI.Marquee<Content>) -> (KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, Bool) { fatalError("UNREAD 0x1ce142778") }
+// UNREAD 0x1ce095de4
+func unread_1ce095de4_value(_ edge: HorizontalEdge, _ lengths: [HorizontalEdge: CGFloat]) -> CGFloat? { fatalError("UNREAD 0x1ce095de4") }
 // UNREAD 0x1ce142694
-func unread_1ce142694_length<Content: View>(_ marquee: MCUI.Marquee<Content>) -> CGFloat? { fatalError("UNREAD 0x1ce142694") }
-// UNREAD 0x1ce142694
-func unread_1ce142694_body<Content: View>(_ marquee: MCUI.Marquee<Content>, _ edges: Edge.Set, _ length: CGFloat?) -> some View { fatalError("UNREAD 0x1ce142694") }
+func unread_1ce142694_body<Content: View>(_ marquee: MCUI.Marquee<Content>, _ edges: Edge.Set, _ length: CGFloat) -> some View { fatalError("UNREAD 0x1ce142694") }
 // UNREAD 0x1ce1426a8, 0x1ce14e738
 // UNREAD 0x1ce1426c4, 0x1ce142718
 // 0x1ce1426e4, 0x1ce142700, 0x1ce001be8
@@ -477,7 +514,7 @@ func fn_1ce1428c8<V: View>(_ view: V, _ loggingContext: String, _ state: Any, _ 
     unread_1ce142a28(x198, x190, x1a8, x130) // UNREAD 0x1ce142a28
     let field = unread_1ce142a3c(unread_1ce142a34(), x190) // UNREAD 0x1ce142a34, 0x1ce142a3c
     unread_1ce142a5c(x178, field, x148, x170) // UNREAD 0x1ce142a5c
-    _ = MCUI.unread_1cdec023c([x190, field], [x130, x170]) // 0x1cdec023c
+    // 0x1cdec023c
     unread_1ce142aa0(x178, x148, x170) // UNREAD 0x1ce142aa0
     unread_1ce142ab8(x198, x1a8, x130) // UNREAD 0x1ce142ab8
     unread_1ce142ad0(x178, loggingContext, x170) // UNREAD 0x1ce142ad0
@@ -558,8 +595,6 @@ extension MCUI {
     // UNREAD 0x1ce143284
     static func unread_1ce143284<Content>(_ content: Content, _ loggingContext: String) { fatalError("UNREAD 0x1ce143284") }
 
-    // UNREAD 0x1ce1426c4
-    static func unread_1ce1426c4(_ value: AnyObject?, _ tag: UInt8) -> Bool { fatalError("UNREAD 0x1ce1426c4") }
     // 0x1ce001be8
     static func fn_1ce001be8(_ keyPath: KeyPath<EnvironmentValues, Set<HorizontalEdge>>, _ isInstalled: Bool) -> Set<HorizontalEdge> {
         if isInstalled {
@@ -603,8 +638,7 @@ extension MCUI {
 
     // 0x1cdeb0ba8
     // 0x1cded7c48
-    // UNREAD 0x1cdec023c
-    static func unread_1cdec023c(_ values: [Any], _ types: [Any]) -> AnyView { fatalError("UNREAD 0x1cdec023c") }
+    // 0x1cdec023c
 
     // 0x1cdec028c
     // 0x1cdec0244
