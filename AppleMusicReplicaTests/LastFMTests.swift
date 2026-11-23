@@ -93,3 +93,31 @@ final class LastFMTests: XCTestCase {
         XCTAssertEqual(decoded.count, 3, "Delimiters inside values must not split parameters")
     }
 }
+
+@MainActor
+final class CreateSessionStorageTests: XCTestCase {
+    override func tearDown() {
+        KeychainStore.rawDelete(account: "create.session")
+        KeychainStore.rawDelete(account: "create.email")
+        KeychainStore.delete(account: "create.password")
+        KeychainStore.delete(account: "create.test.migrate")
+        super.tearDown()
+    }
+
+    func testSignInSessionIsKeptInKeychain() throws {
+        let json = Data(#"{"access_token":"a","refresh_token":"r","expires_in":3600,"user":{"email":"t@example.com"}}"#.utf8)
+        try CreateService.shared.store(tokenResponse: json, email: nil)
+        XCTAssertNotNil(KeychainStore.rawRead(account: "create.session"))
+    }
+
+    func testEmailIsKeptInKeychain() {
+        CreateService.shared.remember(email: "t@example.com", password: "p")
+        XCTAssertEqual(KeychainStore.rawRead(account: "create.email"), "t@example.com")
+    }
+
+    func testFileValueMovesIntoKeychainOnce() {
+        KeychainStore.save("kept", account: "create.test.migrate")
+        KeychainStore.moveFileValueToKeychain(account: "create.test.migrate")
+        XCTAssertEqual(KeychainStore.rawRead(account: "create.test.migrate"), "kept")
+    }
+}
