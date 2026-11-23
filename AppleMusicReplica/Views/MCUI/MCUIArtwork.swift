@@ -350,7 +350,7 @@ extension MCUI.Artwork: View {
 // 0x1cdf5e894
 func fn_1cdf5e894<Input>(_ input: Input) -> Double {
     let base = fn_1ce12b58c(input)
-    let tail = unread_1ce0ba210(input)
+    let tail = fn_1ce0ba210(input)
     let kind = unread_1cdf5e894_byte11(input)
     let value = unread_1cdf5e894_byte38(input)
     var extra: Double = 0
@@ -377,11 +377,11 @@ func fn_1ce12b58c<Input>(_ input: Input) -> Double {
     if kind <= 1 {
         if kind == 1 { return 0 }
         if index >= 6 { return 24 }
-        return [-10, 5, 10, 14, 17, 23][index]
+        return [-10, 5, 10, 14, 17, 23][Int(index)]
     }
     if kind == 2 {
         if index >= 6 { return 19 }
-        return [41, -10, -10, 27, -10, 27][index]
+        return [41, -10, -10, 27, -10, 27][Int(index)]
     }
     if kind == 3 {
         return index == 0 || index == 5 ? -11 : -10
@@ -389,11 +389,31 @@ func fn_1ce12b58c<Input>(_ input: Input) -> Double {
     return 0
 }
 // UNREAD 0x1ce12b58c
-func unread_1ce12b58c_kind<Input>(_ input: Input) -> Int { fatalError("UNREAD 0x1ce12b58c") }
+func unread_1ce12b58c_kind<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
 // UNREAD 0x1ce12b58c
-func unread_1ce12b58c_index<Input>(_ input: Input) -> Int { fatalError("UNREAD 0x1ce12b58c") }
+func unread_1ce12b58c_index<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
+// 0x1ce0ba210
+func fn_1ce0ba210<Input>(_ input: Input) -> Double {
+    let kind = unread_1ce0ba210_byte11(input)
+    let index = unread_1ce0ba210_byte38(input)
+    if kind <= 1 {
+        if kind != 0 { return 0 }
+        if index >= 6 { return 30 }
+        return [-2, 11, 16, 18, 22, 28][Int(index)]
+    }
+    if kind == 2 {
+        if index >= 6 { return 30 }
+        return [52, 1, 1, 38, 1, 38][Int(index)]
+    }
+    if kind == 3 {
+        return index == 0 || index == 5 ? 5 : 4
+    }
+    return 0
+}
 // UNREAD 0x1ce0ba210
-func unread_1ce0ba210<Input>(_ input: Input) -> Double { fatalError("UNREAD 0x1ce0ba210") }
+func unread_1ce0ba210_byte11<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce0ba210") }
+// UNREAD 0x1ce0ba210
+func unread_1ce0ba210_byte38<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce0ba210") }
 // UNREAD 0x1ce1940ac
 //     AnimatableArtworkBackground(image: image, layoutRegion: r.<rect>, effectConfiguration: r.<+0x24>)   // 0x1ce119908
 //       .overlay(alignment: .center) {                                        // 0x1ce118a84
@@ -406,11 +426,19 @@ func unread_1ce0ba210<Input>(_ input: Input) -> Double { fatalError("UNREAD 0x1c
 // 0x1ce09cab8
 func fn_1ce09cab8<Input>(_ input: Input) -> some View {
     _CALayerView(type: fn_1ce09ce48()) { layer in
-        unread_1ce09cab8_fields(layer, input)  // UNREAD 0x1ce09cab8, 0x1ce09d75c
+        fn_1ce09d75c(layer, (unread_1ce09cab8_field0(input), unread_1ce09cab8_field8(input), unread_1ce09cab8_field16(input), unread_1ce09cab8_field24(input), unread_1ce09cab8_field25(input)))
     }
 }
 // UNREAD 0x1ce09cab8
-func unread_1ce09cab8_fields<Input>(_ layer: CALayer, _ input: Input) { fatalError("UNREAD 0x1ce09cab8") }
+func unread_1ce09cab8_field0<Input>(_ input: Input) -> Any { fatalError("UNREAD 0x1ce09cab8") }
+// UNREAD 0x1ce09cab8
+func unread_1ce09cab8_field8<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce09cab8") }
+// UNREAD 0x1ce09cab8
+func unread_1ce09cab8_field16<Input>(_ input: Input) -> Any { fatalError("UNREAD 0x1ce09cab8") }
+// UNREAD 0x1ce09cab8
+func unread_1ce09cab8_field24<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce09cab8") }
+// UNREAD 0x1ce09cab8
+func unread_1ce09cab8_field25<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce09cab8") }
 // 0x1ce09ce48
 func fn_1ce09ce48() -> CALayer.Type {
     NSClassFromString("_TtCV11MediaCoreUI33NowPlayingArtworkBackgroundEffect11EffectLayer") as! CALayer.Type
