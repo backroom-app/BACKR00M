@@ -180,6 +180,17 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(albums.count, 2)
     }
 
+    func testDiscsInDifferentFoldersOfOneAlbumShowAsOneAlbum() {
+        var disc1 = foldered("Playboi Carti/2016-2018/1-01.m4a", album: "16*29", artist: "Playboi Carti")
+        disc1.discNumber = 1
+        var disc2 = foldered("Playboi Carti/2020-2023/2-01.m4a", album: "16*29", artist: "Playboi Carti")
+        disc2.discNumber = 2
+        let albums = MediaLibrary.group(intoAlbums: [disc1, disc2])
+        XCTAssertEqual(albums.count, 1)
+        XCTAssertEqual(albums.first?.title, "16*29")
+        XCTAssertEqual(albums.first?.tracks.count, 2)
+    }
+
     private func creditItem(_ credit: String) -> MediaItem {
         MediaItem(id: UUID().uuidString, title: "S", artistName: credit, albumTitle: "Album",
                   albumArtistName: credit, duration: 1, artworkURL: nil,
