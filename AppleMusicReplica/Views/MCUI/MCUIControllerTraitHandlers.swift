@@ -95,8 +95,7 @@ extension MCUI.NPVM.Artwork {
 
     // 0x1cded722c
     func fn_1cded722c(_ a: any MCUI.NPVM.NowPlayingArtworkTreatment, _ b: any MCUI.NPVM.NowPlayingArtworkTreatment, _ contrast: UIAccessibilityContrast, _ isAccessibilityTextSize: Bool) {
-        unread_1cded722c_access()                                        // UNREAD 0x1cded722c
-        if unread_1cded722c_flag() {                                     // UNREAD 0x1cded722c
+        if transition.context == .videoVisibilityChange {
             withAnimation(.spring(response: 0.25, dampingFraction: 1, blendDuration: 0), completionCriteria: .removed) {
                 unread_1cded722c_animated(a, b)                          // UNREAD 0x1cded722c
             } completion: {
@@ -105,16 +104,6 @@ extension MCUI.NPVM.Artwork {
         } else {
             unread_1cded722c_mutate(a, b)                                // UNREAD 0x1cded722c
         }
-    }
-
-    // UNREAD 0x1cded722c
-    func unread_1cded722c_access() {
-        fatalError("UNREAD 0x1cded722c")
-    }
-
-    // UNREAD 0x1cded722c
-    func unread_1cded722c_flag() -> Bool {
-        fatalError("UNREAD 0x1cded722c")
     }
 
     // UNREAD 0x1cded722c
