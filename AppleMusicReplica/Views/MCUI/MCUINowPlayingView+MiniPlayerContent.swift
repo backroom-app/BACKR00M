@@ -66,10 +66,11 @@ extension MCUI {
         if isInstalled {
             return value
         }
-        return EnvironmentValues()[keyPath: unread_1cdeb3038_keyPath(value)]
+        unread_1cdeb3038_warn(typeName)
+        return EnvironmentValues()[keyPath: value as! KeyPath<EnvironmentValues, Value>]
     }
     // UNREAD 0x1cdeb3038
-    static func unread_1cdeb3038_keyPath<Value>(_ value: Value) -> KeyPath<EnvironmentValues, Value> { fatalError("UNREAD 0x1cdeb3038") }
+    static func unread_1cdeb3038_warn(_ typeName: String) { fatalError("UNREAD 0x1cdeb3038") }
     // 0x1cdeb2e54
     static func fn_1cdeb2e54<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
         fn_1cdeb3038(value, isInstalled, "Optional<Layout>")

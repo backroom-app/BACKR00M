@@ -77,14 +77,16 @@ func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
 
 // 0x1cdeb7478
 func fn_1cdeb7478(_ owner: Any) -> Bool {
-    let observed = unread_1cdeb7478_observed(owner)   // UNREAD 0x1cdeb7478
+    let observed = MCUI.fn_1cdeb3038(unread_1cdeb7478_presentation(owner), unread_1cdeb7478_presentationFlag(owner), "Presentation") // 0x1cdeb0588
     unread_1cdeb7478_access(observed, unread_1cdeb7478_keyPath())   // UNREAD 0x1cdeb7478
     return unread_1cdeb7478_flag(observed)            // UNREAD 0x1cdeb7478
 }
 // UNREAD 0x1cdeb7478
 func unread_1cdeb7478_keyPath() -> AnyKeyPath { fatalError("UNREAD 0x1cdeb7478") }
 // UNREAD 0x1cdeb7478
-func unread_1cdeb7478_observed(_ owner: Any) -> Any { fatalError("UNREAD 0x1cdeb7478") }
+func unread_1cdeb7478_presentation(_ owner: Any) -> Any { fatalError("UNREAD 0x1cdeb7478") }
+// UNREAD 0x1cdeb7478
+func unread_1cdeb7478_presentationFlag(_ owner: Any) -> Bool { fatalError("UNREAD 0x1cdeb7478") }
 // UNREAD 0x1cdeb7478
 func unread_1cdeb7478_access(_ observed: Any, _ keyPath: AnyKeyPath) { fatalError("UNREAD 0x1cdeb7478") }
 // UNREAD 0x1cdeb7478

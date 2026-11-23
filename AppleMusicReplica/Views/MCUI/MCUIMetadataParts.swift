@@ -29,7 +29,7 @@ extension MCUI {
 
         // 0x1ce14c004
         func body(content: Content) -> some View {
-            fn_1ce14be68(content, \.marqueeFeathering, edge, value)
+            fn_1ce14be68(content, \.marqueeFeathering, unread_1ce14c004_isInstalled(), edge, value)
         }
     }
 }
@@ -116,15 +116,20 @@ extension MCUI {
         func body(content: Content) -> some View {
             // 0x1cdf55674
             fn_1ce0ede38(
-                Button(action: { unread_1cdf56ae0(self) }) {
+                Button(action: { fn_1cdf56ae0(self) }) {
                     unread_1cdf56b64(content)
                 }
                 .buttonStyle(PlainButtonStyle())
             )
         }
 
-        // UNREAD 0x1cdf56ae0
-        func unread_1cdf56ae0(_ modifier: Self) { fatalError("UNREAD 0x1cdf56ae0") }
+        // 0x1cdf56ae0
+        func fn_1cdf56ae0(_ modifier: Self) {
+            modifier.unread_1cdf55c64()
+        }
+
+        // UNREAD 0x1cdf55c64
+        func unread_1cdf55c64() { fatalError("UNREAD 0x1cdf55c64") }
 
         // UNREAD 0x1cdf56b64
         func unread_1cdf56b64(_ content: Content) -> some View { fatalError("UNREAD 0x1cdf56b64") }
@@ -154,21 +159,21 @@ extension MCUI.MetadataInteractionModifier: ViewModifier where A: MCUI.NowPlayin
 #endif
 
 // 0x1ce14be68
-func fn_1ce14be68<V: View>(_ content: V, _ keyPath: KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, _ edge: HorizontalEdge, _ value: CGFloat?) -> some View {
-    var feathering = unread_1ce001fa8_feathering(keyPath, edge)
+func fn_1ce14be68<V: View>(_ content: V, _ keyPath: KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, _ isInstalled: Bool, _ edge: HorizontalEdge, _ value: CGFloat?) -> some View {
+    var feathering = MCUI.fn_1ce001fa8(keyPath, isInstalled)
     if let value {
         unread_1ce14be68_valueBranch(&feathering, edge, value)
     } else {
-        feathering = unread_1ce14c530(feathering, keyPath, edge, value)
+        feathering = unread_1ce14c530(feathering, keyPath, isInstalled, edge, value)
     }
     return content.environment(\.marqueeFeathering, feathering)
 }
 
-// UNREAD 0x1ce001fa8
-func unread_1ce001fa8_feathering(_ keyPath: KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, _ edge: HorizontalEdge) -> [HorizontalEdge: CGFloat] { fatalError("UNREAD 0x1ce001fa8") }
+// UNREAD 0x1ce14c004
+func unread_1ce14c004_isInstalled() -> Bool { fatalError("UNREAD 0x1ce14c004") }
 
 // UNREAD 0x1ce14c530
-func unread_1ce14c530(_ feathering: [HorizontalEdge: CGFloat], _ keyPath: KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, _ edge: HorizontalEdge, _ value: CGFloat?) -> [HorizontalEdge: CGFloat] { fatalError("UNREAD 0x1ce14c530") }
+func unread_1ce14c530(_ feathering: [HorizontalEdge: CGFloat], _ keyPath: KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, _ isInstalled: Bool, _ edge: HorizontalEdge, _ value: CGFloat?) -> [HorizontalEdge: CGFloat] { fatalError("UNREAD 0x1ce14c530") }
 
 // UNREAD 0x1ce14be68
 func unread_1ce14be68_valueBranch(_ feathering: inout [HorizontalEdge: CGFloat], _ edge: HorizontalEdge, _ value: CGFloat) { fatalError("UNREAD 0x1ce14be68") }
