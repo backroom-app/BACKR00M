@@ -38,7 +38,7 @@ extension MCUI {
 
     // 0x1ce248c80
     // 0x1ce249388
-    // UNREAD 0x1ce249380
+    // 0x1ce249380
     // 0x1cdf7837c
     // 0x1ce141d4c, 0x1ce149b14
     struct Marquee<Content> {
