@@ -66,11 +66,9 @@ extension MCUI {
         if isInstalled {
             return value
         }
-        unread_1cdeb3038_warn(typeName)
+        warnOutsideInstallation(typeName: typeName)
         return EnvironmentValues()[keyPath: value as! KeyPath<EnvironmentValues, Value>]
     }
-    // UNREAD 0x1cdeb3038
-    static func unread_1cdeb3038_warn(_ typeName: String) { fatalError("UNREAD 0x1cdeb3038") }
     // 0x1cdeb2e54
     static func fn_1cdeb2e54<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
         fn_1cdeb3038(value, isInstalled, "Optional<Layout>")
@@ -108,7 +106,6 @@ extension MCUI {
         // 0x1cdff38d0
         // 0x1cdff38dc
         // 0x1cdeb48f4
-        unread_1cdeb48f4(keyPath208, flag210)
         // 0x1ce1f9d58
         let keyPathD58 = unread_1ce1f9d58()
         // 0x1cdff3910
@@ -155,7 +152,6 @@ extension MCUI {
     // UNREAD 0x1cdff38cc
     static func unread_1cdff38cc(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdff38cc") }
     // UNREAD 0x1cdeb48f4
-    static func unread_1cdeb48f4(_ a: Any, _ b: Any) { fatalError("UNREAD 0x1cdeb48f4") }
     // UNREAD 0x1cdff3970
     static func unread_1cdff3970(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdff3970") }
     final class MiniPlayerContentContext {
@@ -284,8 +280,6 @@ extension MCUI {
         let field228 = context.field0x228
         let field230 = context.field0x230
         // 0x1cdeb48f4
-        _ = unread_1cdeb48f4(field218, field220)
-        _ = unread_1cdeb48f4(field228, field230)
         // 0x1d014a7c0
         let trailingEdges = Edge.Set.trailing
         let field28 = unread_1cdff3998_field0x28(objectD)
@@ -300,8 +294,6 @@ extension MCUI {
         let field1b0 = context.field0x1b0
         let field1c0 = context.field0x1c0
         // 0x1cdeb48f4
-        _ = unread_1cdeb48f4(field1a8, field1b0)
-        _ = unread_1cdeb48f4(field1b8, field1c0)
         // 0x1ce1f9d18
         let hoverKey = unread_1ce1f9d18()
         let field30 = context.field0x30
@@ -361,7 +353,6 @@ extension MCUI {
         let ctx0xe0 = unread_1cdff3998_field0xe0Closure(context)
         // 0x1cdff3d7c
         unread_1cdff3998_closureCall(ctx0xe0, field30, valueE)
-        _ = unread_1cdeb48f4(ctx208, ctx210)
         // 0x1ce1f9d78
         let excludeKey = unread_1ce1f9d78()
         // 0x1d013fe10
@@ -477,15 +468,13 @@ extension MCUI {
         // 0x1cded00f8
         let metadata21 = fn_1cded00f8().0
         // 0x1cdeb0cdc
-        let witness2 = unread_1cdebfe34_observedObjectWitness(metadata21)
         // 0x1d0148850
-        let observedObject = unread_1d0148850(value20, metadata21, witness2)
+        let observedObject = unread_1d0148850(value20, metadata21)
         // 0x1cdeee720
         let metadata20 = unread_1cdeee720()
         // 0x1cdeb0cdc
-        let witness20 = unread_1cdebfe34_environmentWitness(metadata20)
         // 0x1d0148150
-        let environment = unread_1d0148150(metadata20, metadata20, witness20)
+        let environment = unread_1d0148150(metadata20, metadata20)
         // 0x1ce1f9a40
         let keyPath20 = \EnvironmentValues.layout   // 0x1ce1f9a40
         // 0x1ce1f9d98
@@ -500,10 +489,9 @@ extension MCUI {
     }
     // UNREAD 0x1cded00f8
     static func unread_1cded00f8_classSelf() -> Any { fatalError("UNREAD 0x1cded00f8") }
-    static func unread_1cdebfe34_observedObjectWitness(_ metadata: Any) -> Any { fatalError("UNREAD 0x1cdeb0cdc") }
-    static func unread_1cdebfe34_environmentWitness(_ metadata: Any) -> Any { fatalError("UNREAD 0x1cdeb0cdc") }
     static func unread_1cdeee720() -> Any { fatalError("UNREAD 0x1cdeee720") }
-    static func unread_1d0148850(_ value: Any, _ metadata: Any, _ witness: Any) -> (Any, Any) { fatalError("UNREAD 0x1d0148850") }
+    static func unread_1d0148850(_ value: Any, _ metadata: Any) -> (Any, Any) { fatalError("UNREAD 0x1d0148850") }
+    static func unread_1d0148150(_ metadata: Any, _ metadata2: Any) -> (Any, Bool) { fatalError("UNREAD 0x1d0148150") }
     static func unread_1d0148150(_ metadata: Any, _ metadata2: Any, _ witness: Any) -> (Any, Bool) { fatalError("UNREAD 0x1d0148150") }
     static func unread_1cdebfe34_keyPath0xd98() -> Any { fatalError("UNREAD 0x1ce1f9d98") }
     // 0x1cdec6058
@@ -1618,29 +1606,14 @@ func unread_0x1ce13d210() -> Any { fatalError("UNREAD 0x1ce13d210") }
 // 0x1cdee0c74
 // 0x1cdee8944
 // 0x1cdee8944
-func fn_1cdee8944(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any) -> Any {
-    // 0x1cdee8968
-    _ = unread_1cdee8944_forEachCreate(a, b, c, d, e)
-    // 0x1cdee8994
-    return unread_1cdee8944_witness(a, e)
-}
-
-// UNREAD 0x1cdee8944
-func unread_1cdee8944_forEachCreate(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any) -> Any { fatalError("UNREAD 0x1cdee8944") }
-
-// UNREAD 0x1cdee8944
-func unread_1cdee8944_witness(_ a: Any, _ e: Any) -> Any { fatalError("UNREAD 0x1cdee8944") }
 
 // 0x1cdee8cd0
 func fn_1cdee8cd0(_ a: Any) -> (Any, Any) {
     // 0x1cdec63ac
-    _ = unread_1cdec63ac_metadata(0)
     // 0x1ce1b1dbc
     return (a, fn_1ce1b1dbc(false, 1))
 }
 
-// UNREAD 0x1cdec63ac
-func unread_1cdec63ac_metadata(_ a: Int) -> Any { fatalError("UNREAD 0x1cdec63ac") }
 
 // 0x1ce1b1dbc
 func fn_1ce1b1dbc(_ a: Bool, _ b: Int) -> Any {

@@ -118,12 +118,8 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b6924
         let expanded = expandedVC!
         // 0x1ce1b6938
-        presenter.present(expanded, animated: flag, completion: { self.unread_1ce1c2a6c(flag) })
-    }
-
-    // UNREAD 0x1ce1c2a6c
-    func unread_1ce1c2a6c(_ flag: Bool) {
-        fatalError("UNREAD 0x1ce1c2a6c")
+        // 0x1ce1c2a6c
+        presenter.present(expanded, animated: flag, completion: { self.fn_1ce1b6ea8(flag) })
     }
 
     // UNREAD 0x1ce1b67e8
@@ -312,8 +308,7 @@ extension MCUI.NowPlayingViewController {
             f_0x7b8 = cancellable
         } else {
             MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController triggering collapse")
-            unread_1ce1b8a20()
-            (f_0xa88_weak as! UIViewController).dismiss(animated: flag, completion: nil)
+            fn_1ce1b8a20(flag)
         }
     }
 
@@ -332,9 +327,18 @@ extension MCUI.NowPlayingViewController {
         }
     }
 
-    // UNREAD 0x1ce1b8a20
-    func unread_1ce1b8a20() {
-        fatalError("UNREAD 0x1ce1b8a20")
+    // 0x1ce1b8a20
+    func fn_1ce1b8a20(_ flag: Bool) {
+        let lifecycle = nowPlayingController.viewModel.lifecycle
+        if lifecycle.transitionPhase == .expanded {
+            let lifecycleAgain = nowPlayingController.viewModel.lifecycle
+            if lifecycleAgain.transitionPhase == .collapsing {
+                lifecycleAgain.fn_1ce18f6c8(.collapsing)
+            } else {
+                lifecycleAgain.withMutation(keyPath: \.transitionPhase) { lifecycleAgain.fn_1ce18f6c8(.collapsing) }
+            }
+        }
+        (f_0xa88_weak as! UIViewController).dismiss(animated: flag, completion: nil)
     }
 }
 #endif

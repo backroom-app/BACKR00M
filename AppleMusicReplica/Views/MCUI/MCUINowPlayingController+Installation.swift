@@ -1,5 +1,4 @@
 // 0x1ce0b84b0, 0x1ce0b850c, 0x1ce0b8c5c
-// UNREAD 0x1ce0b9300
 import UIKit
 import os
 
@@ -96,8 +95,10 @@ extension MCUI {
         // func hideFullWindowPlayer(animated: Bool) { <log>; transition(to: .mini, animated: animated) }         // 0x1ce0b89e4
 
         // 0x1ce0b8a30
-        func unread_0x1ce0b8a30() { fatalError("UNREAD 0x1ce0b8a30") }
-        func unread_0x1ce1b4efc() { fatalError("UNREAD 0x1ce1b4efc") }
+        func fn_1ce0b8a30() -> Any? { unread_0x1ce1b4efc(nowPlayingViewController) }
+
+        // 0x1ce1b4efc
+        func unread_0x1ce1b4efc(_ viewController: NowPlayingViewController<Controller>) -> Any? { fatalError("UNREAD 0x1ce1b4efc") }
 
         // 0x1ce0b8b40
         // 0x1ce0b8d08
@@ -142,6 +143,7 @@ extension MCUI {
 
         // 0x1ce0b91a0
         func willTransition(from: MCUI.NPVM.PlayerStyle, to: MCUI.NPVM.PlayerStyle, animated: Bool) {
+            // 0x1ce0b9300
             MCUI.nowPlayingLogger.log(level: .default, "NowPlayingInstallation: handling willTransition(from: \(String(describing: from), privacy: .public) to: \(String(describing: to), privacy: .public) animated: \(animated, privacy: .public)")   // 0x1ce0b9384
             if to == .fullScreen {                                                                  // 0x1ce0b93f4
                 configuration.lifecycle.willShowFullWindowPlayer?(animated)                          // 0x1ce0b943c

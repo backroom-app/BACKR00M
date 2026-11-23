@@ -9,7 +9,7 @@ extension MCUI {
         // 0x1ce247428
         enum Layout {
             case split(standard: Standard, large: Large)                                       // 0x1ce247428
-            case single((EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingButtonID>) // UNREAD 0x1ce22ff48
+            case single((EnvironmentValues) -> NowPlayingLayoutBuilder.Component<NowPlayingButtonID>) // 0x1ce22ff48
         }
 
         // 0x1ce247310

@@ -18,7 +18,7 @@ import MediaCoreUI
 extension MCUI {
 
     // 0x1ce24774c
-    // UNREAD 0x1ce12388c, 0x1ce122e1c
+    // 0x1ce12388c, 0x1ce122e1c
     // 0x1ce122084, 0x1ce122090
     // 0x1ce122098, 0x1ce1220a0, 0x1ce12254c, 0x1ce122818, 0x1ce122920
     // 0x1ce122c38, 0x1ce122ecc, 0x1ce123038
@@ -85,7 +85,7 @@ extension MCUI {
             renderer.setPlaceholderColor(UIColor.systemGray, animated: false)   // 0x1ce122d28, 0x1ce122d3c, 0x1ce0c5714
             renderer.colorPixelFormat = context.pixelFormat   // 0x1ce122d48, 0x1ce0c1fbc, 0x1e6365b30
             // 0x1ce122d54, 0x1ce122d74, 0x1ce0c2bd8
-            // UNREAD 0x1ce0c2bd8, 0x1e6365b68
+            // 0x1ce0c2bd8, 0x1e6365b68
             let mtk = MTKView(frame: .zero, device: context.device)   // 0x1ce122d9c
             mtk.colorPixelFormat = renderer.colorPixelFormat   // 0x1ce122dd0, 0x1e6365b30
             mtk.delegate = renderer                                           // 0x1ce122ddc
@@ -210,6 +210,9 @@ extension MCUI {
 // 0x1ce123168, 0x1ce123170, 0x1ce123188
 private let backdropLogger = Logger(subsystem: "com.apple.amp.MediaCoreUI", category: "BackdropView")
 
+// 0x1ce0c9980
+private let textureLogger = Logger(subsystem: "com.apple.amp.MediaCoreUI", category: "Backdrop")
+
 // 0x1ce1231f0, 0x1ce20dcd8, 0x1ce1232f0
 #if MCUI_BACKDROP_PORT
 extension EnvironmentValues {
@@ -333,11 +336,6 @@ func fn_1ce0cbb94(_ b: Int, _ c: Int, _ d: Int, _ e: CGColorSpace?, _ f: UInt32)
 }
 
 extension CGImage {
-    // UNREAD 0x1e79135f0
-    static var unread_1e79135f0: Logger {
-        fatalError("UNREAD 0x1e79135f0")
-    }
-
     // 0x1ce0c2ee0
     func fn_1ce0c2ee0(_ a: Int, _ b: Bool, _ c: Int, _ d: Bool) -> CGImage? {
         let imageWidth = width
@@ -351,14 +349,14 @@ extension CGImage {
         guard let bitmap = fn_1ce0cbb94(w, h, 0, deviceRGB, 5) else {
             return self
         }
-        CGImage.unread_1e79135f0.info("Redrawing incompatible image: \(String(describing: self))")
+        textureLogger.info("Redrawing incompatible image: \(String(describing: self))")
         bitmap.draw(self, in: CGRect(x: 0, y: 0, width: Double(w), height: Double(h)), byTiling: false)
         return bitmap.makeImage()
     }
 
     // 0x1ce0c405c
     func fn_1ce0c405c(_ a: CGImage, _ b: Bool, _ c: MediaCoreUI.Backdrop.CompositeRenderer, _ d: (() -> Void)?, _ e: CGImage, _ f: UIImage, _ g: Bool, _ h: MediaCoreUI.Backdrop.CompositeRenderer, _ i: Bool) {
-        let logger = CGImage.unread_1e79135f0
+        let logger = textureLogger
         if os_log_type_enabled(logger.logObject, .default) {
             // 0x1ce0cbb4c
             logger.log(level: .default, "beginning loading texture CGImage: \(a), async: \(b) using MTKTextureLoader")
@@ -417,13 +415,13 @@ extension CGImage {
             // 0x1ce0c3ea4
             h.textureTransitionMix = i ? 0 : 1
             // 0x1ce0c3ec0
-            h.unread_1e6365b38(texture)
+            h.fn_1ce0c2e54(texture)
             // 0x1ce0c4010
             d?()
             return
         }
         // 0x1ce0c3f00
-        let logger = CGImage.unread_1e79135f0
+        let logger = textureLogger
         if os_log_type_enabled(logger.logObject, .default) {
             // 0x1ce0c3f50
             logger.log(level: .default, "Skipping texture because it was loaded from a stale image.")

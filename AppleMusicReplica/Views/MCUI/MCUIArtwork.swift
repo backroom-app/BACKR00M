@@ -1,6 +1,7 @@
 import SwiftUI
 import Foundation
 import Metal
+import os
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
 import UIKit
@@ -577,7 +578,6 @@ func fn_1ce195ff8(_ flag: Bool, _ field48: CGFloat) -> NowPlayingCustomArtworkBa
 func unread_1ce1ecd8() -> CGFloat {
     fatalError("UNREAD 0x1ce1ecd8")
 }
-// UNREAD 0x1ce09cfa4
 // 0x1ce09cfa4
 func fn_1ce09cfa4(_ mode: UInt8, _ width: CGFloat, _ height: CGFloat) -> CGRect {
     if width <= 0 { return .zero }
@@ -601,7 +601,7 @@ func fn_1ce09cfa4(_ mode: UInt8, _ width: CGFloat, _ height: CGFloat) -> CGRect 
         value = (width * 1.2295918367346939) * (ratio * 9 / 19.5) * scale
     }
     let rounded = value.rounded()
-    return CGRect(x: 0, y: height - rounded, width: width, height: rounded)
+    return CGRect(x: width, y: height - rounded, width: width, height: rounded)
 }
 // 0x1cdf40564
 func fn_1cdf40564(_ a: CGFloat, _ b: CGFloat) -> Bool {
@@ -868,12 +868,23 @@ func fn_1cdedae08(_ word: Any, _ isInstalled: UInt8) -> Bool {
     if isInstalled == 1 {
         return unread_1cdedae08_word(word)
     }
-    MCUI.unread_1cdeb3038_warn("Bool")
+    MCUI.warnOutsideInstallation(typeName: "Bool")
     let keyPath = word as! KeyPath<EnvironmentValues, Bool>
     return EnvironmentValues()[keyPath: keyPath]
 }
 // UNREAD 0x1cdedae08
 func unread_1cdedae08_word(_ word: Any) -> Bool { fatalError("UNREAD 0x1cdedae08") }
+extension MCUI {
+    // 0x1cdeb3038
+    static func warnOutsideInstallation(typeName: String) {
+        let logger = MCUI.nowPlayingLogger
+        do {
+            logger.fault("Accessing Environment<\(typeName, privacy: .public)>'s value outside of being installed on a View. This will always read the default value and will not update.")
+        }
+    }
+}
+// UNREAD 0x1d014a720
+func unread_0x1d014a720_runtimeIssueLog() -> OSLog { fatalError("UNREAD 0x1d014a720") }
 // 0x1ce09b7f0
 func fn_1ce09b7f0(_ layer: EffectLayer) {
     fn_1ce09b5ec(layer, \.blurLayer, layer.isBlurEnabled, fn_1ce09ce6c)
@@ -1203,8 +1214,6 @@ extension MCUI {
 // 0x1ce2258f9
 // 0x1cdeea158
 #if MCUI_NEEDS_MCUI
-// UNREAD 0x1ce0143f0
-func unread_1ce0143dc_log() { fatalError("UNREAD 0x1ce0143f0") }
 // 0x1cdfff504
 func fn_1cdfff504<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
     MCUI.fn_1cdeb3038(value, isInstalled, "HostedContent")
@@ -1232,11 +1241,9 @@ extension MCUI {
                             .modifier(ArtworkStyleModifier())   // 0x1cdec13f8
                             .onTapGesture(count: 1) {   // 0x1ce01408c, 0x1ce016714, 0x1ce01420c
                                 guard layout != .regularExtended else { return }   // 0x1ce0142ac
-                                if hostedContent.displayedContent != nil {   // 0x1ce1fd758, 0x1ce014344
-                                    unread_1ce0143dc_log()                  // 0x1ce0143dc
-                                    // 0x1ce014430
-                                    fn_1cdfff504(unread_1ce014454_value(), unread_1ce014454_isInstalled()).select(content: nil, reason: NPVM.HostedContentSelectionReason.explicit, flag: true)   // 0x1ce014454, 0x1cdff8f38, 0x1ce01446c
-                                }
+                                guard fn_1cdfff504(unread_1ce014454_value(), unread_1ce014454_isInstalled()).displayedContent != nil else { return }   // 0x1ce0142c4, 0x1ce1fd758, 0x1ce014344
+                                MCUI.nowPlayingLogger.log(level: .default, "Dismissing selected content because artwork was tapped")   // 0x1ce0143dc
+                                fn_1cdfff504(unread_1ce014454_value(), unread_1ce014454_isInstalled()).select(content: nil, reason: NPVM.HostedContentSelectionReason.explicit, flag: true)   // 0x1ce014454, 0x1cdff8f38, 0x1ce01446c
                             }
                             .modifier(AutomationModifier(identifier: "artwork", attributes: []))   // 0x1cdee9428, 0x1ce0140e0
                             .modifier(ArtworkCornerModifier(isVideo: false))   // 0x1cdee9044, 0x1ce014168

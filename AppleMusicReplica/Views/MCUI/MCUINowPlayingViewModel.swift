@@ -618,8 +618,8 @@ extension MCUI.NPVM {
                     // 0x1ce156c60
                     fn_1ce156c60(session)
                 }
-                // UNREAD 0x1ce1569b0
-                unread_1ce1569b0(self, session, duration)
+                // 0x1ce1569b0
+                fn_1ce1569b0(self, session, duration)
             } else {
                 MCUI.nowPlayingLogger.log(level: .default, "Ignoring request to show mini player notice as duration is negative. lookupID: \(String(describing: lookupID), privacy: .public). duration: \(duration.description). animated: \(animated, privacy: .public)")
             }
@@ -685,9 +685,12 @@ extension MCUI.NPVM {
                 hideTask = task
             }
         }
-        // UNREAD 0x1ce1569b0
-        func unread_1ce1569b0(_ a: MiniPlayerNotice, _ b: NoticeSession, _ c: Duration) {
-            fatalError("UNREAD 0x1ce1569b0")
+        // 0x1ce1569b0
+        func fn_1ce1569b0(_ a: MiniPlayerNotice, _ b: NoticeSession, _ c: Duration) {
+            let task = Task<Void, Never> { @MainActor [weak a] in
+                await unread_1ce211de8(a, b, c)
+            }
+            fn_1ce156188(task)
         }
         // UNREAD 0x1ce158
     }
@@ -991,6 +994,7 @@ extension HostedContent {
 }
 
 #endif
+@MainActor func unread_1ce211de8(_ a: MCUI.NPVM.MiniPlayerNotice?, _ b: MCUI.NPVM.NoticeSession, _ c: Duration) async { fatalError("UNREAD 0x1ce211de8") }
 private func unreadKeyPath_1ce1fa9a8() -> AnyKeyPath { fatalError("UNREAD 0x1ce1fa9a8") }
 // 0x1cdee44d4
 private func registrarAddress(of obj: AnyObject) -> Any { fatalError("UNREAD ivar 0x1e7911000+0x7b0") }

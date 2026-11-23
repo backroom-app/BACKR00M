@@ -83,6 +83,25 @@ extern float UIAnimationDragCoefficient(void);
 @end
 
 @interface MPAVEndpointRoute : MPAVRoute
+@property (nonatomic, readonly, nullable) NSObject *endpointObject;
+@end
+
+@interface NSObject (AMRPrivateMCUIEndpointObject)
+@property (nonatomic, readonly) NSInteger connectionType;
+@end
+
+@interface MPAVRoutingController : NSObject
++ (nullable MPAVRoute *)systemRoute;
++ (void)getActiveRouteWithCompletion:(void (^)(MPAVRoute * _Nullable route))completion;
+@end
+
+@interface MPVolumeHardwareButtonController : NSObject
++ (instancetype)sharedController;
+- (void)setActiveDataSource:(id)dataSource;
+@end
+
+@interface MPVolumeControllerRouteDataSource : NSObject
+- (instancetype)initWithGroupRoute:(nullable MPAVRoute *)groupRoute outputDeviceRoute:(nullable MPAVRoute *)outputDeviceRoute;
 @end
 
 /// AccessibilityUtilities private C function (stub tbd in Stubs/). MediaCoreUI uses it for time accessibility labels.
