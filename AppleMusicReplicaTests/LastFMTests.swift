@@ -121,3 +121,34 @@ final class CreateSessionStorageTests: XCTestCase {
         XCTAssertEqual(KeychainStore.rawRead(account: "create.test.migrate"), "kept")
     }
 }
+
+final class CreateFriendlyMessageTests: XCTestCase {
+    func testWrongPasswordGetsPlainMessage() {
+        let error = CreateService.APIError(message: "Invalid login credentials", status: 400)
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signIn), "Wrong email or password.")
+    }
+
+    func testServerFailureNeverShowsServerText() {
+        let error = CreateService.APIError(message: "relation \"tracks\" does not exist", status: 500)
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signIn), "Couldn't sign in. Try again.")
+    }
+
+    func testRateLimitGetsWaitMessage() {
+        let error = CreateService.APIError(message: "rate limit", status: 429)
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signUp), "Too many attempts. Try again in a few minutes.")
+    }
+
+    func testNetworkFailureGetsGenericMessage() {
+        XCTAssertEqual(CreateService.friendlyMessage(for: URLError(.notConnectedToInternet), action: .signIn), "Couldn't sign in. Try again.")
+    }
+
+    func testResetFailureSaysEmailNotSent() {
+        let error = CreateService.APIError(message: "bad email", status: 400)
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .reset), "Couldn't send the email. Try again.")
+    }
+
+    func testAppWrittenMessageWithoutStatusPassesThrough() {
+        let error = CreateService.APIError(message: "Check your email to confirm the account, then sign in.")
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signUp), "Check your email to confirm the account, then sign in.")
+    }
+}

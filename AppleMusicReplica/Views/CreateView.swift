@@ -181,7 +181,7 @@ private struct CreateSignInView: View {
     private func submitPassword() {
         guard address.contains("@"), !password.isEmpty else { return }
         passwordFocused = false
-        run {
+        run(authAction) {
             if signingIn { try await service.signIn(email: address, password: password) }
             else { try await service.signUp(email: address, password: password) }
         }
@@ -191,14 +191,14 @@ private struct CreateSignInView: View {
         guard address.contains("@") else { return }
         emailFocused = false
         if Self.pseudo { showCode = true; return }
-        run {
+        run(authAction) {
             try await service.sendCode(to: address, create: !signingIn)
             showCode = true
         }
     }
 
     private func verify(_ code: String) {
-        run {
+        run(authAction) {
             if Self.pseudo {
                 do { try await service.signIn(email: address, password: Self.pseudoPassword) }
                 catch { try await service.signUp(email: address, password: Self.pseudoPassword) }
@@ -209,14 +209,14 @@ private struct CreateSignInView: View {
         }
     }
 
-    private func run(_ action: @escaping () async throws -> Void) {
+    private var authAction: CreateService.AuthAction { signingIn ? .signIn : .signUp }
+
+    private func run(_ failure: CreateService.AuthAction, _ action: @escaping () async throws -> Void) {
         busy = true; error = nil
         Task {
             defer { busy = false }
             do { try await action() } catch {
-                self.error = error.localizedDescription.contains("(429)")
-                    ? "Too many emails right now. Try again in a few minutes."
-                    : error.localizedDescription
+                self.error = CreateService.friendlyMessage(for: error, action: failure)
             }
         }
     }
