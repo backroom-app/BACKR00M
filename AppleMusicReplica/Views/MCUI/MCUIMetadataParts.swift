@@ -114,8 +114,22 @@ extension MCUI {
         // 0x1cdf55fec
         func body(content: Content) -> some View {
             // 0x1cdf55674
-            unread_1cdf55674(self, content)   // UNREAD 0x1cdf55674
+            unread_1ce0ede38(
+                Button(action: { unread_1cdf56ae0(self) }) {
+                    unread_1cdf56b64(content)
+                }
+                .buttonStyle(PlainButtonStyle())
+            )
         }
+
+        // UNREAD 0x1cdf56ae0
+        func unread_1cdf56ae0(_ modifier: Self) { fatalError("UNREAD 0x1cdf56ae0") }
+
+        // UNREAD 0x1cdf56b64
+        func unread_1cdf56b64(_ content: Content) -> some View { fatalError("UNREAD 0x1cdf56b64") }
+
+        // UNREAD 0x1ce0ede38
+        func unread_1ce0ede38<V: View>(_ view: V) -> some View { fatalError("UNREAD 0x1ce0ede38") }
     }
 }
 
@@ -156,5 +170,3 @@ func unread_1cdee8fe4_witnessCall(_ receiver: Any, _ a: Any, _ b: Any) { fatalEr
 // UNREAD 0x1cdeb0b54
 func unread_0x1cdeb0b54() -> Any { fatalError("UNREAD 0x1cdeb0b54") }
 
-// UNREAD 0x1cdf55674
-func unread_1cdf55674<M: ViewModifier, V: View>(_ modifier: M, _ content: V) -> some View { fatalError("UNREAD 0x1cdf55674") }
