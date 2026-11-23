@@ -229,7 +229,6 @@ extension ModuleInfo {
 private struct ModuleSettingsView: View {
     let module: ModuleInfo
     @State private var values: [String: String] = [:]
-    @State private var verifyResult: [String: String] = [:]
 
     @Environment(\.dismiss) private var dismiss
 
@@ -259,9 +258,8 @@ private struct ModuleSettingsView: View {
                 Section {
                     control(for: setting)
                 } footer: {
-                    if setting.description != nil || verifyResult[setting.key] != nil {
-                        Text([setting.description, verifyResult[setting.key]]
-                            .compactMap { $0 }.joined(separator: "\n"))
+                    if let description = setting.description {
+                        Text(description)
                     }
                 }
             }
@@ -277,8 +275,7 @@ private struct ModuleSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             for setting in module.settings {
-                values[setting.key] = ModuleEngine.settingValue(moduleID: module.moduleID, key: setting.key,
-                                                                secret: setting.type == "debrid")
+                values[setting.key] = ModuleEngine.settingValue(moduleID: module.moduleID, key: setting.key)
                     ?? setting.defaultValue ?? ""
             }
         }
@@ -299,10 +296,9 @@ private struct ModuleSettingsView: View {
     }
 
     private func binding(_ key: String) -> Binding<String> {
-        let secret = module.settings.first { $0.key == key }?.type == "debrid"
         return Binding(get: { values[key] ?? "" }, set: { new in
             values[key] = new
-            ModuleEngine.setSettingValue(new, moduleID: module.moduleID, key: key, secret: secret)
+            ModuleEngine.setSettingValue(new, moduleID: module.moduleID, key: key)
             ModuleRegistry.shared.clearStreamCache() // e.g. a new quality must re-resolve
         })
     }
@@ -318,14 +314,6 @@ private struct ModuleSettingsView: View {
             TextField(setting.label, text: binding(setting.key))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-        case "debrid":
-            SecureField(setting.label, text: binding(setting.key))
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            if let action = setting.verifyAction {
-                Button("Verify") { verify(setting, action: action) }
-                    .disabled((values[setting.key] ?? "").isEmpty)
-            }
         default: // "selector" and anything unknown that ships options
             if setting.options.isEmpty {
                 TextField(setting.label, text: binding(setting.key))
@@ -333,21 +321,6 @@ private struct ModuleSettingsView: View {
                 Picker(setting.label, selection: binding(setting.key)) {
                     ForEach(setting.options, id: \.value) { Text($0.label).tag($0.value) }
                 }
-            }
-        }
-    }
-
-    private func verify(_ setting: ModuleSetting, action: String) {
-        let key = values[setting.key] ?? ""
-        verifyResult[setting.key] = "Checking…"
-        Task { @MainActor in
-            do {
-                let result = try await ModuleEngine.shared.callAny(
-                    moduleID: module.moduleID, method: action, args: [key])
-                let ok = (result as? Bool) ?? ((result as? [String: Any])?["valid"] as? Bool) ?? (result != nil)
-                verifyResult[setting.key] = ok ? "Key verified." : "The module rejected this key."
-            } catch {
-                verifyResult[setting.key] = error.localizedDescription
             }
         }
     }
