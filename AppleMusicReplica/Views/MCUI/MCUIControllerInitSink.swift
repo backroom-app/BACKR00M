@@ -331,12 +331,17 @@ extension MCUI.NowPlayingViewController {
 
     // 0x1ce1c2918
     func fn_1ce1c2918(_ controller: AnyObject?, _ flag: Bool) {
-        unread_1ce1b8c38(controller, flag)
+        fn_1ce1b8c38(controller, flag)
     }
 
-    // UNREAD 0x1ce1b8c38
-    func unread_1ce1b8c38(_ controller: AnyObject?, _ flag: Bool) {
-        fatalError("UNREAD 0x1ce1b8c38")
+    // 0x1ce1b8c38
+    func fn_1ce1b8c38(_ controller: AnyObject?, _ flag: Bool) {
+        // 0x1d013cc00
+        // 0x1cdeb13fc
+        MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController continuing collapse after video exited fullscreen.")
+        if let controller {
+            (controller as! UIViewController).dismiss(animated: flag, completion: nil)
+        }
     }
 
     // UNREAD 0x1ce1b8a20
