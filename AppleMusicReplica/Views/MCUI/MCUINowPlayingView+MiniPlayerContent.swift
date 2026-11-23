@@ -146,13 +146,111 @@ extension MCUI {
     static func unread_1cdec6058(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdec6058") }
     // UNREAD 0x1cdff3970
     static func unread_1cdff3970(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdff3970") }
+    final class MiniPlayerContentContext {
+        // 0x1cdff3af8
+        var field0x18: Any
+        // 0x1cdff3b94
+        var field0x20: Any
+        // 0x1cdff3ba4
+        var field0x28: Any
+        // 0x1cdff3b40
+        var field0x30: Any
+        // 0x1cdff3a28
+        var field0x40: Any
+        // 0x1cdff3b84
+        var field0x48: Any
+        // 0x1cdff3c44
+        var field0x50: Any
+        // 0x1cdff3c2c
+        var field0x58: Any
+        // 0x1cdff3cc8
+        var field0x60: Any
+        // 0x1cdff3ac4
+        var field0x68: Any
+        // 0x1cdff3a0c
+        var field0x70: Any
+        // 0x1cdff3b70
+        var field0x78: Any
+        // 0x1cdff3c18
+        var field0x80: Any
+        // 0x1cdff3ca0
+        var field0x88: Any
+        // 0x1cdff3d58
+        var field0x90: Any
+        // 0x1cdff3d44
+        var field0x98: Any
+        // 0x1cdff3df4
+        var field0xa0: Any
+        // 0x1cdff3dc8
+        var field0xa8: Any
+        // 0x1cdff3e84
+        var field0xb0: Any
+        // 0x1cdff3ea4
+        var field0xb8: Any
+        // 0x1cdff3e58
+        var field0xc0: Any
+        // 0x1cdff3e70
+        var field0xc8: Any
+        // 0x1cdff3e1c
+        var field0xd8: Any
+        // 0x1cdff3e10
+        var field0xe8: Any
+        // 0x1cdff3e10
+        var field0xf0: Any
+        // 0x1cdff3e40
+        var field0xf8: Any
+        // 0x1cdff3cb4
+        var field0x100: Any
+        // 0x1cdff3e34
+        var field0x108: Any
+        // 0x1cdff3e68
+        var field0x110: Any
+        // 0x1cdff3dd8
+        var field0x118: Any
+        // 0x1cdff3e48
+        var field0x120: Any
+        // 0x1cdff3e20
+        var field0x128: Any
+        // 0x1cdff39b0
+        var field0x130: Any
+        // 0x1cdff3f08
+        var field0x188: Any
+        // 0x1cdff3afc
+        var field0x190: Any
+        // 0x1cdff3afc
+        var field0x198: Any
+        // 0x1cdff3b00
+        var field0x1a8: Any
+        // 0x1cdff3b08
+        var field0x1b0: UInt8
+        // 0x1cdff3b04
+        var field0x1b8: Any
+        // 0x1cdff3b10
+        var field0x1c0: UInt8
+        // 0x1cdff3cf8
+        var field0x1f8: Any
+        // 0x1cdff3a58
+        var field0x200: Any
+        // 0x1cdff3a5c
+        var field0x208: Any
+        // 0x1cdff3a60
+        var field0x218: Any
+        // 0x1cdff3a68
+        var field0x220: UInt8
+        // 0x1cdff3a64
+        var field0x228: Any
+        // 0x1cdff3a6c
+        var field0x230: UInt8
+
+        init() { fatalError("UNREAD 0x1cdff3998") }
+    }
     // 0x1cdff3998
     static func fn_1cdff3998(_ a: Any, _ b: Any) -> Any {
         let context = unread_1cdff3998_context()
         // UNREAD 0x1cdff3998
         _ = unread_1cdff3998_indirect(a, b, 1)
         let stateBox = unread_1cdff3998_field0xe0(context)
-        let objectB = unread_1cdff3998_field0x130(context)
+        let objectB = context.field0x130
         let metadataC = unread_1cdff3998_metadataC()
         // 0x1cded78c8
         let stateSnapshot = unread_1cded78c8(stateBox.0, stateBox.1, objectB, metadataC)
@@ -164,46 +262,46 @@ extension MCUI {
         let centerView = fn_1cdebfe34(value20)
         // 0x1d014a7a0
         let leadingEdges = Edge.Set.leading
-        let objectD = unread_1cdff3998_field0x70(context)
+        let objectD = context.field0x70
         let valueE = unread_1cdff3998_field0x20(objectD)
-        let metadata25 = unread_1cdff3998_field0x40(context)
+        let metadata25 = context.field0x40
         // 0x1d014ba00
         let leadingPadded = unread_1cdff3998_padding(centerView, leadingEdges, valueE, metadata25)
-        let field218 = unread_1cdff3998_field0x218(context)
-        let field220 = unread_1cdff3998_field0x220(context)
-        let field228 = unread_1cdff3998_field0x228(context)
-        let field230 = unread_1cdff3998_field0x230(context)
+        let field218 = context.field0x218
+        let field220 = context.field0x220
+        let field228 = context.field0x228
+        let field230 = context.field0x230
         // 0x1cdeb48f4
         _ = unread_1cdeb48f4(field218, field220)
         _ = unread_1cdeb48f4(field228, field230)
         // 0x1d014a7c0
         let trailingEdges = Edge.Set.trailing
         let field28 = unread_1cdff3998_field0x28(objectD)
-        let field68 = unread_1cdff3998_field0x68(context)
+        let field68 = context.field0x68
         let trailingPadded = unread_1cdff3998_padding(leadingPadded, trailingEdges, field28, field68)
         // 0x1cdff3afc
-        unread_1cdff3998_store0x18(context, metadataC)
-        let field190 = unread_1cdff3998_field0x190(context)
-        let metadataD = unread_1cdff3998_field0x198(context)
-        let field1a8 = unread_1cdff3998_field0x1a8(context)
-        let field1b8 = unread_1cdff3998_field0x1b8(context)
-        let field1b0 = unread_1cdff3998_field0x1b0(context)
-        let field1c0 = unread_1cdff3998_field0x1c0(context)
+        context.field0x18 = metadataC
+        let field190 = context.field0x190
+        let metadataD = context.field0x198
+        let field1a8 = context.field0x1a8
+        let field1b8 = context.field0x1b8
+        let field1b0 = context.field0x1b0
+        let field1c0 = context.field0x1c0
         // 0x1cdeb48f4
         _ = unread_1cdeb48f4(field1a8, field1b0)
         _ = unread_1cdeb48f4(field1b8, field1c0)
         // 0x1ce1f9d18
         let hoverKey = unread_1ce1f9d18()
-        let field30 = unread_1cdff3998_field0x30(context)
+        let field30 = context.field0x30
         // 0x1cdee8cd0
         let lazyState = unread_1cdee8cd0_plain(field30)
         unread_1cdff3998_store0x168(context)
-        let field78 = unread_1cdff3998_field0x78(context)
-        let field48 = unread_1cdff3998_field0x48(context)
-        let field20Ctx = unread_1cdff3998_field0x20(context)
+        let field78 = context.field0x78
+        let field48 = context.field0x48
+        let field20Ctx = context.field0x20
         // 0x1d014ba30
         let modified = unread_1cdff3998_modifier(field48, field30, field78, field20Ctx)
-        let field28Ctx = unread_1cdff3998_field0x28(context)
+        let field28Ctx = context.field0x28
         let closureCtx = unread_1cdff3998_closure0x8(field28Ctx)
         unread_1cdff3998_store0xe0(context, closureCtx)
         // 0x1cdff3ba8
@@ -215,24 +313,24 @@ extension MCUI {
         // 0x1ce217668
         // 0x1d013fe10
         // 0x1d013fe10
-        let ctx80 = unread_1cdff3998_field0x80(context)
-        let ctx58 = unread_1cdff3998_field0x58Ctx(context)
+        let ctx80 = context.field0x80
+        let ctx58 = context.field0x58
         // 0x1d016ce70
         let priorityA = unread_1cdff3998_layoutPriority(ctx80, 1.0, ctx58)
-        let ctx50 = unread_1cdff3998_field0x50(context)
+        let ctx50 = context.field0x50
         // 0x1cdff3c48
         _ = unread_1cdff3998_witnessCall0x50(ctx50, objectB, ctx80)
         // 0x1cdebcc50
         // 0x1d013fe10
-        let ctx88 = unread_1cdff3998_field0x88(context)
-        let ctx100 = unread_1cdff3998_field0x100(context)
-        let ctx60 = unread_1cdff3998_field0x60(context)
+        let ctx88 = context.field0x88
+        let ctx100 = context.field0x100
+        let ctx60 = context.field0x60
         // 0x1d0178180
         let sortA = unread_1cdff3998_accessibilitySortPriority(ctx88, 2.0, ctx100)
         // 0x1cdff3ccc
         _ = unread_1cdff3998_witnessCall0x60(ctx58, ctx88, ctx60)
-        let ctx130 = unread_1cdff3998_field0x130(context)
-        let metadataCtx18 = unread_1cdff3998_field0x18(context)
+        let ctx130 = context.field0x130
+        let metadataCtx18 = context.field0x18
         // 0x1cdebdf88
         let (ctx1f8, ctx200) = unread_1cdebdf88(ctx130, metadataCtx18)
         // 0x1ce1f9a40
@@ -244,8 +342,8 @@ extension MCUI {
         _ = unread_1cdee8cd0_plain(field30)
         // 0x1ce1fa088
         // 0x1d013fe10
-        let ctx98 = unread_1cdff3998_field0x98(context)
-        let ctx90 = unread_1cdff3998_field0x90(context)
+        let ctx98 = context.field0x98
+        let ctx90 = context.field0x90
         // 0x1d014ba30
         let modified2 = unread_1cdff3998_modifier2(ctx90, field30, ctx98, valueE)
         let ctx0xe0 = unread_1cdff3998_field0xe0Closure(context)
@@ -255,71 +353,71 @@ extension MCUI {
         // 0x1ce1f9d78
         let excludeKey = unread_1ce1f9d78()
         // 0x1d013fe10
-        let ctx78 = unread_1cdff3998_field0x78(context)
-        let ctxA8 = unread_1cdff3998_field0xa8(context)
-        let ctx118 = unread_1cdff3998_field0x118(context)
+        let ctx78 = context.field0x78
+        let ctxA8 = context.field0xa8
+        let ctx118 = context.field0x118
         // 0x1cdec6058
         let geometryResult = fn_1cdec6058(excludeKey, ctxA8, ctx90, ctx118)
         // 0x1d013ff50
-        let ctxA0 = unread_1cdff3998_field0xa0(context)
+        let ctxA0 = context.field0xa0
         _ = unread_1cdff3998_witnessCall0xa0(ctx90, ctxA8, ctxA0)
-        let ctxE8 = unread_1cdff3998_field0xe8(context)
-        let ctxF0 = unread_1cdff3998_field0xf0(context)
-        _ = unread_1cdff3998_witnessCallE8(ctxE8, unread_1cdff3998_field0xd8(context), unread_1cdff3998_field0x128(context), ctxF0)
-        let ctx108 = unread_1cdff3998_field0x108(context)
+        let ctxE8 = context.field0xe8
+        let ctxF0 = context.field0xf0
+        _ = unread_1cdff3998_witnessCallE8(ctxE8, context.field0xd8, context.field0x128, ctxF0)
+        let ctx108 = context.field0x108
         let ctxE0new = unread_1cdff3998_field0x108Closure(ctx108)
         unread_1cdff3998_store0xe0(context, ctxE0new)
-        let ctxF8 = unread_1cdff3998_field0xf8(context)
-        let ctx120 = unread_1cdff3998_field0x120(context)
-        let ctx100b = unread_1cdff3998_field0x100(context)
+        let ctxF8 = context.field0xf8
+        let ctx120 = context.field0x120
+        let ctx100b = context.field0x100
         // 0x1cdff3e54
         _ = unread_1cdff3998_closureCallE0a(ctxE0new, ctxF8, ctx100b, ctx120)
-        let ctxC0 = unread_1cdff3998_field0xc0(context)
+        let ctxC0 = context.field0xc0
         let ctxC0plus10 = unread_1cdff3998_closure0x10(ctxC0)
         // 0x1cdff3e5c
-        unread_1cdff3998_store0x130(context, ctxC0plus10)
-        let ctx110 = unread_1cdff3998_field0x110(context)
-        let ctxC8 = unread_1cdff3998_field0xc8(context)
+        context.field0x130 = ctxC0plus10
+        let ctx110 = context.field0x110
+        let ctxC8 = context.field0xc8
         // 0x1cdff3e80
-        _ = unread_1cdff3998_closureCall130(ctxC0plus10, ctx110, unread_1cdff3998_field0x118(context), ctxC8)
-        let ctxB0 = unread_1cdff3998_field0xb0(context)
-        let ctx128 = unread_1cdff3998_field0x128(context)
+        _ = unread_1cdff3998_closureCall130(ctxC0plus10, ctx110, context.field0x118, ctxC8)
+        let ctxB0 = context.field0xb0
+        let ctx128 = context.field0x128
         // 0x1cdff3e9c
         _ = unread_1cdff3998_witnessCallB0(ctxB0, ctxE8, ctx128)
-        unread_1cdff3998_store0x1f8(context, ctxB0)
-        let ctxB8 = unread_1cdff3998_field0xb8(context)
+        context.field0x1f8 = ctxB0
+        let ctxB8 = context.field0xb8
         // 0x1cdff3eac
         let fieldAddr30 = unread_1cdff3998_fieldAddress(ctxB0, unread_1cdff3998_fieldOffset(ctxB8, 0x30))
         // 0x1cdff3ed0
         _ = unread_1cdff3998_closureCallE0b(ctxE0new, fieldAddr30, ctxF8, ctx120)
-        unread_1cdff3998_store0x200(context, fieldAddr30)
+        context.field0x200 = fieldAddr30
         // 0x1cdff3edc
         let fieldAddr40 = unread_1cdff3998_fieldAddress(ctxB0, unread_1cdff3998_fieldOffset(ctxB8, 0x40))
         // 0x1cdff3efc
         _ = unread_1cdff3998_closureCall130(ctxC0plus10, fieldAddr40, ctx110, ctxC8)
-        unread_1cdff3998_store0x208(context, fieldAddr40)
-        unread_1cdff3998_store0x188(context, ctx128, ctx120)
-        unread_1cdff3998_store0x198(context, ctxC8)
+        context.field0x208 = fieldAddr40
+        context.field0x188 = ctx128
+        context.field0x190 = ctx120
+        context.field0x198 = ctxC8
         // 0x1cdec023c
         // 0x1cdff3f24
         let ctxC0plus8 = unread_1cdff3998_closure0x8(ctxC0)
         _ = unread_1cdff3998_closureCallC0(ctxC0plus8, ctx110, ctxC8)
-        let ctx108plus8 = unread_1cdff3998_closure0x8(unread_1cdff3998_field0x108(context))
+        let ctx108plus8 = unread_1cdff3998_closure0x8(context.field0x108)
         _ = unread_1cdff3998_closureCall108(ctx108plus8, ctxF8, ctx120)
         let ctxF0plus8 = unread_1cdff3998_closure0x8(ctxF0)
         _ = unread_1cdff3998_closureCallF0(ctxF0plus8, ctxE8, ctx128)
-        _ = unread_1cdff3998_closureCallC0(ctxC0plus8, unread_1cdff3998_field0x118(context), ctxC8)
+        _ = unread_1cdff3998_closureCallC0(ctxC0plus8, context.field0x118, ctxC8)
         _ = unread_1cdff3998_closureCall108(ctx108plus8, ctx100b, ctx120)
-        return unread_1cdff3998_closureCallD8(ctxF0plus8, unread_1cdff3998_field0xd8(context), ctx128)
+        return unread_1cdff3998_closureCallD8(ctxF0plus8, context.field0xd8, ctx128)
     }
     // UNREAD 0x1cdff3998
-    static func unread_1cdff3998_context() -> Any { fatalError("UNREAD 0x1cdff3998") }
+    static func unread_1cdff3998_context() -> MiniPlayerContentContext { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff3998
     static func unread_1cdff3998_indirect(_ a: Any, _ b: Any, _ flag: Int) -> Any { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff3998
     static func unread_1cdff3998_field0xe0(_ context: Any) -> (Any, UInt8) { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff3998
-    static func unread_1cdff3998_field0x130(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff3998
     static func unread_1cdff3998_metadataC() -> Any { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff3998
@@ -327,85 +425,33 @@ extension MCUI {
     // UNREAD 0x1cdff3998
     static func unread_1cdff3998_field0x58(_ value: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff3998
-    static func unread_1cdff3998_field0x70(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff3998
     static func unread_1cdff3998_field0x20(_ value: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff3998
-    static func unread_1cdff3998_field0x40(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff3998
     static func unread_1cdff3998_padding(_ view: Any, _ edges: Edge.Set, _ length: Any, _ metadata: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff3998
-    static func unread_1cdff3998_field0x218(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    // UNREAD 0x1cdff3998
-    static func unread_1cdff3998_field0x220(_ context: Any) -> UInt8 { fatalError("UNREAD 0x1cdff3998") }
-    // UNREAD 0x1cdff3998
-    static func unread_1cdff3998_field0x228(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    // UNREAD 0x1cdff3998
-    static func unread_1cdff3998_field0x230(_ context: Any) -> UInt8 { fatalError("UNREAD 0x1cdff3998") }
-    // UNREAD 0x1cdff3998
     static func unread_1cdff3998_field0x28(_ value: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     // UNREAD 0x1cdff3998
-    static func unread_1cdff3998_store0x18(_ context: Any, _ value: Any) { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x190(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x198(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x1a8(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x1b8(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x1b0(_ context: Any) -> UInt8 { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x1c0(_ context: Any) -> UInt8 { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x30(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_store0x168(_ context: Any) { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x78(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x48(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_modifier(_ resultStorage: Any, _ view: Any, _ metadata: Any, _ modifier: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_field0xe0Closure(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_closureCall(_ closure: Any, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x68(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x80(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x58Ctx(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_layoutPriority(_ view: Any, _ value: Double, _ resultStorage: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x50(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_witnessCall0x50(_ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x88(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x100(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x60(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_accessibilitySortPriority(_ view: Any, _ value: Double, _ resultStorage: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_witnessCall0x60(_ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x18(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x98(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x90(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_modifier2(_ resultStorage: Any, _ view: Any, _ metadata: Any, _ modifier: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0xa8(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x118(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0xa0(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_witnessCall0xa0(_ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0xe8(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0xf0(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0xd8(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x128(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_witnessCallE8(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x108(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_field0x108Closure(_ value: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0xf8(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x120(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0xc0(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_closure0x10(_ value: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_store0x130(_ context: Any, _ value: Any) { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0x110(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0xc8(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_closureCall130(_ closure: Any, _ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0xb0(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_witnessCallB0(_ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_store0x1f8(_ context: Any, _ value: Any) { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0xb8(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_fieldAddress(_ base: Any, _ offset: Int) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_fieldOffset(_ metadata: Any, _ offset: Int) -> Int { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_closureCallE0a(_ closure: Any, _ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_closureCallE0b(_ closure: Any, _ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_store0x200(_ context: Any, _ value: Any) { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_store0x208(_ context: Any, _ value: Any) { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_store0x188(_ context: Any, _ a: Any, _ b: Any) { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_store0x198(_ context: Any, _ value: Any) { fatalError("UNREAD 0x1cdff3998") }
-    static func unread_1cdff3998_field0xd0(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_closure0x8(_ value: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_closureCallC0(_ closure: Any, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
     static func unread_1cdff3998_closureCall108(_ closure: Any, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdff3998") }
@@ -448,7 +494,6 @@ extension MCUI {
     static func unread_1d0148850(_ value: Any, _ metadata: Any, _ witness: Any) -> (Any, Any) { fatalError("UNREAD 0x1d0148850") }
     static func unread_1d0148150(_ metadata: Any, _ metadata2: Any, _ witness: Any) -> (Any, Bool) { fatalError("UNREAD 0x1d0148150") }
     static func unread_1cdebfe34_keyPath0xd98() -> Any { fatalError("UNREAD 0x1ce1f9d98") }
-    // UNREAD 0x1cdec6058
     // 0x1cdec6058
     static func fn_1cdec6058(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any {
         // 0x1cdeb0b54
@@ -481,6 +526,8 @@ extension MCUI {
         unread_1cdec6058_sizeMustMatch(metadataM1, metadataM3)
         let fieldX27 = unread_1cdec6058_address(viewStorage, fieldOffsetX27)
         // 0x1ce185eac
+        _ = fn_1ce185eac(bufferM1, fieldX27)
+        // 0x1cdebd834
         _ = fn_1cdebd834(bufferM1, unread_1cdec6058_cell0x1e790c318(), unread_1cdec6058_descriptor0x1ce215050())
         unread_1cdec6058_clearWithFlag(bufferM2)
         unread_1cdec6058_vwtCall0x68(bufferM2, wordX21, metadataM2)
@@ -488,9 +535,11 @@ extension MCUI {
         unread_1cdec6058_vwtCall0x20(bufferM1, bufferM2, metadataM2)
         unread_1cdec6058_zeroWord(fieldX21)
         // 0x1ce185eac
+        _ = fn_1ce185eac(bufferM1, fieldX27)
+        // 0x1cdebd834
         _ = fn_1cdebd834(bufferM1, unread_1cdec6058_cell0x1e790c318(), unread_1cdec6058_descriptor0x1ce215050())
         // 0x1d014ba30
-        let result = unread_1cdec6058_modifier(viewStorage, b, metadataX27, c, d)
+        let result = unread_1cdec6058_modifier(viewStorage, b, metadataX27, c)
         // 0x1cdee766c
         return result
     }
@@ -535,8 +584,15 @@ extension MCUI {
     // UNREAD 0x1cdec6058
     static func unread_1cdec6058_descriptor0x1ce215050() -> Any { fatalError("UNREAD 0x1cdec6058") }
     // UNREAD 0x1cdec6058
-    static func unread_1cdec6058_modifier(_ view: Any, _ modifier: Any, _ metadata: Any, _ c: Any, _ d: Any) -> Any { fatalError("UNREAD 0x1cdec6058") }
+    static func unread_1cdec6058_modifier(_ view: Any, _ modifier: Any, _ metadata: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cdec6058") }
     // 0x1ce185eac
+    static func fn_1ce185eac(_ source: Any, _ destination: Any) -> Any {
+        // 0x1cdeb0b54
+        let metadataM3 = unread_1cdec6058_metadataM3()
+        return unread_1ce185eac_vwtCall0x10(destination, source, metadataM3)
+    }
+    // UNREAD 0x1ce185eac
+    static func unread_1ce185eac_vwtCall0x10(_ dst: Any, _ src: Any, _ metadata: Any) -> Any { fatalError("UNREAD 0x1ce185eac") }
     // UNREAD 0x1cdec023c
     static func unread_1cdec023c(_ view: Any, _ tag: Int, _ pair: (Any, Any), _ resultStorage: Any) -> Any { fatalError("UNREAD 0x1cdec023c") }
     static func unread_1cdec023c(_ views: [Any], _ extra: [Any]) -> AnyView { fatalError("UNREAD 0x1cdec023c") }

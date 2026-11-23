@@ -11,7 +11,12 @@ extension MCUI {
     struct NowPlayingStandaloneFullWindowPlayerConfiguration {}    // 0x1ce2442ac
 
     // 0x1ce244274, 0x1ce0b8ab8, 0x1ce0b8ac8
+    struct NowPlayingFullWindowPlayerConfiguration {   // 0x1ce2442c8
+        var didUpdateSelectedHostedContent: ((NPVM.NowPlayingHostedContentID?, NPVM.NowPlayingHostedContentID?) -> Void)?
+    }
+
     struct NowPlayingInstallationConfiguration {
+        var fullWindowPlayerConfiguration: NowPlayingFullWindowPlayerConfiguration = NowPlayingFullWindowPlayerConfiguration()
         var lifecycle: Lifecycle
 
         // 0x1ce2442e4
@@ -155,8 +160,11 @@ extension MCUI {
             }
         }
 
-        // UNREAD 0x1ce1b5180
-        func unread_1ce1b5180<A, B>(_ a: inout A, _ b: inout B) { fatalError("UNREAD 0x1ce1b5180") }
+        // 0x1ce0b9790
+        func didUpdateSelectedContent(from: MCUI.NPVM.NowPlayingHostedContentID?, to: MCUI.NPVM.NowPlayingHostedContentID?) {
+            MCUI.nowPlayingLogger.log(level: .default, "NowPlayingInstallation: handling didUpdateSelectedContent(from: \(String(describing: from), privacy: .public) to: \(String(describing: to), privacy: .public)")   // 0x1ce0b99a0
+            configuration.fullWindowPlayerConfiguration.didUpdateSelectedHostedContent?(from, to)   // 0x1ce0b9a6c
+        }
     }
 #endif
 }

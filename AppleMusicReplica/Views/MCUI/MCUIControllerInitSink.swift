@@ -38,10 +38,8 @@ extension MCUI.NowPlayingViewController {
         MCUI.nowPlayingLogger.log("NowPlayingViewController expanding")
         // 0x1ce1b64c0
         if let delegate {
-            var a = false
-            var b = true
             // 0x1ce1b64fc
-            unread_1ce1b64fc(delegate, &a, &b, flag)
+            delegate.willTransition(from: .mini, to: .fullScreen, animated: flag)
         }
         // 0x1ce1b6520
         if let backdrop = backdropView {
@@ -126,11 +124,6 @@ extension MCUI.NowPlayingViewController {
     // UNREAD 0x1ce1c2a6c
     func unread_1ce1c2a6c(_ flag: Bool) {
         fatalError("UNREAD 0x1ce1c2a6c")
-    }
-
-    // UNREAD 0x1ce1b64fc
-    func unread_1ce1b64fc(_ delegate: any NowPlayingViewControllerDelegate, _ a: inout Bool, _ b: inout Bool, _ flag: Bool) {
-        fatalError("UNREAD 0x1ce1b64fc")
     }
 
     // UNREAD 0x1ce1b67e8
@@ -232,12 +225,8 @@ extension MCUI.NowPlayingViewController {
         fn_1ce1b9b08()
         // 0x1ce1b71d8
         if let delegate = delegate {
-            // 0x1ce1b7200
-            var a = false
-            // 0x1ce1b7208
-            var b = true
-            // 0x1ce1b7214
-            unread_1ce1b721c(delegate, &a, &b, flag)
+            // 0x1ce1b721c
+            delegate.didTransition(from: .mini, to: .fullScreen, animated: flag)
         }
         // 0x1ce1b7238
         unread_1ce1b7238(flag)
@@ -304,11 +293,6 @@ extension MCUI.NowPlayingViewController {
             overrides.remove(UITraitUserInterfaceStyle.self)
         }
         host.traitOverrides = overrides
-    }
-
-    // UNREAD 0x1ce1b721c
-    func unread_1ce1b721c(_ delegate: any NowPlayingViewControllerDelegate, _ a: inout Bool, _ b: inout Bool, _ flag: Bool) {
-        fatalError("UNREAD 0x1ce1b721c")
     }
 
     // UNREAD 0x1ce1b7238
