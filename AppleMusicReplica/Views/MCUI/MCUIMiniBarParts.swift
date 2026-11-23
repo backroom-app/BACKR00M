@@ -311,6 +311,84 @@ extension TrailingView.ApplyAccessibilitySortPriority {
 
 
 // UNREAD 0x1ce142178, 0x1ce142198
+// 0x1ce1424ac..0x1ce142660
+func fn_1ce142178_p2(_ p0: Any, _ p1: Any, _ p2: Any, _ p3: Any) -> (Any, Any) {
+    unread_1ce14265c(p0, p3, p2)
+    MCUI.unread_1cdec7280(p0, p2, p2, p1, p1)
+    let edges = Edge.Set.trailing
+    // 0x1ce14e738
+    let field = unread_1ce1426bc(p3, p2, p1)
+    if !MCUI.unread_1ce1426c4(field.0, field.1) {
+        return unread_1ce142718(p3)
+    }
+    // 0x1ce1426cc..0x1ce1426e0
+    let keyPathField = unread_1ce1426e4(p3, p2, p1)
+    let edgeSet = MCUI.fn_1ce001be8(keyPathField.0, keyPathField.1)
+    let trailingVisible = MCUI.fn_1ce140f20(.trailing, edgeSet)
+    return unread_1ce142728(p3, edges, trailingVisible)
+}
+
+func unread_1ce14265c(_ a0: Any, _ a1: Any, _ a2: Any) { fatalError("UNREAD 0x1ce14265c") }
+func unread_1ce1426bc(_ a0: Any, _ a1: Any, _ a2: Any) -> (AnyObject?, UInt8) { fatalError("UNREAD 0x1ce1426bc") }
+func unread_1ce1426e4(_ a0: Any, _ a1: Any, _ a2: Any) -> (KeyPath<EnvironmentValues, Set<HorizontalEdge>>, Bool) { fatalError("UNREAD 0x1ce1426e4") }
+func unread_1ce142718(_ a0: Any) -> (Any, Any) { fatalError("UNREAD 0x1ce142718") }
+func unread_1ce142728(_ a0: Any, _ a1: Edge.Set, _ a2: Bool) -> (Any, Any) { fatalError("UNREAD 0x1ce142728") }
+// 0x1ce1427e4
+// 0x1ce1427e8
+func fn_1ce142178_p3(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any, _ f: Any, _ g: Any, _ h: Any, _ i: Any, _ j: Any, _ k: Any, _ l: Any, _ m: Any, _ n: Any, _ o: Any, _ p: Any, _ q: Any, _ r: Any, _ s: Any, _ t: Any, _ u: Any, _ v: Any, _ w: Any, _ x: Any, _ y: Any, _ z: Any, _ aa: Any, _ bb: Any, _ cc: Any, flag: UInt8) {
+    _ = unread_1ce1427ec_p3(c, d, e, f, a)
+    _ = unread_1ce142804_p3(b, g, h)
+    _ = unread_1ce142894_p3(l, n, m)
+    _ = unread_1ce1428b8_p3(o, k, n)
+    var w1: Int32 = 1
+    if flag == 1 {
+        _ = unread_1ce142954_p3(i, aa, j, bb)
+        w1 = 0
+    }
+    _ = unread_1ce142998_p3(i, w1, 1, cc)
+    _ = unread_1ce1429d4_p3(x, y, p, q)
+    _ = unread_1ce142a08_p3(u, r, i, t)
+    _ = unread_1ce142a28_p3(x, w, y, q)
+    let derived = unread_1ce142a3c_p3(w, v)
+    _ = unread_1ce142a5c_p3(u, derived, r, i)
+    _ = unread_1ce142a88_p3(w, 2, z, s)
+    _ = unread_1ce142aa0_p3(u, r, i)
+    _ = unread_1ce142ab8_p3(x, y, q)
+    _ = unread_1ce142ad0_p3(u, i, i)
+    _ = unread_1ce142ae8_p3(x, p, q)
+}
+// UNREAD 0x1ce142a3c
+func unread_1ce142a3c_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142a3c") }
+// UNREAD 0x1ce1427ec
+func unread_1ce1427ec_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce1427ec") }
+// UNREAD 0x1ce142804
+func unread_1ce142804_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142804") }
+// UNREAD 0x1ce142894
+func unread_1ce142894_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142894") }
+// UNREAD 0x1ce1428b8
+func unread_1ce1428b8_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce1428b8") }
+// UNREAD 0x1ce142954
+func unread_1ce142954_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142954") }
+// UNREAD 0x1ce142998
+func unread_1ce142998_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142998") }
+// UNREAD 0x1ce1429d4
+func unread_1ce1429d4_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce1429d4") }
+// UNREAD 0x1ce142a08
+func unread_1ce142a08_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142a08") }
+// UNREAD 0x1ce142a28
+func unread_1ce142a28_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142a28") }
+// UNREAD 0x1ce142a5c
+func unread_1ce142a5c_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142a5c") }
+// UNREAD 0x1ce142a88
+func unread_1ce142a88_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142a88") }
+// UNREAD 0x1ce142aa0
+func unread_1ce142aa0_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142aa0") }
+// UNREAD 0x1ce142ab8
+func unread_1ce142ab8_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142ab8") }
+// UNREAD 0x1ce142ad0
+func unread_1ce142ad0_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142ad0") }
+// UNREAD 0x1ce142ae8
+func unread_1ce142ae8_p3(_ args: Any...) -> Any { fatalError("UNREAD 0x1ce142ae8") }
 // 0x1ce14e780
 // 0x1cdeb0ba8, 0x1e790c4d0, 0x1ce210000
 // 0x1ce1421a8
@@ -318,6 +396,32 @@ extension TrailingView.ApplyAccessibilitySortPriority {
 // 0x1ce1421c4, 0x1ce1421d4, 0x1cdeb0ba8, 0x1e790c488, 0x1ce1eb000
 // 0x1ce1421e0
 // 0x1ce1421f0, 0x1ce1421fc, 0x1e0104000
+func fn_1ce142178_p1(_ a: Any.Type, _ b: Any.Type, _ c: Any.Type) {
+    // 0x1ce142178
+    // 0x1ce142198
+    // 0x1ce1421a8
+    // 0x1ce1421bc
+    // 0x1ce1421d4
+    // 0x1ce1421e4
+    // 0x1ce1421fc
+    // 0x1ce14221c
+    // 0x1ce14224c
+    // 0x1ce142274
+    // 0x1ce142290
+    // 0x1ce1422b0
+    // 0x1ce1422dc
+    // 0x1ce1422f8
+    _ = unread_1cdf6b38c()
+    // 0x1ce14230c
+    // 0x1ce142348
+    // 0x1ce14235c
+    // 0x1ce142380
+    // 0x1ce1423b8
+    // 0x1ce14242c
+    // 0x1ce142460
+}
+// UNREAD 0x1cdf6b38c
+func unread_1cdf6b38c() -> Any { fatalError("UNREAD 0x1cdf6b38c") }
 
 
 // 0x1ce142320, 0x1ce142340
@@ -415,7 +519,7 @@ extension MCUI {
     static func unread_1ce143284<Content>(_ content: Content, _ loggingContext: String) { fatalError("UNREAD 0x1ce143284") }
 
     // UNREAD 0x1ce1426c4
-    static func unread_1ce1426c4(_ input: Any) { fatalError("UNREAD 0x1ce1426c4") }
+    static func unread_1ce1426c4(_ value: AnyObject?, _ tag: UInt8) -> Bool { fatalError("UNREAD 0x1ce1426c4") }
     // 0x1ce001be8
     static func fn_1ce001be8(_ keyPath: KeyPath<EnvironmentValues, Set<HorizontalEdge>>, _ isInstalled: Bool) -> Set<HorizontalEdge> {
         if isInstalled {
@@ -496,6 +600,9 @@ extension MCUI {
         // UNREAD 0x1ce1dde48
         return (firstValue, secondValue)
     }
+
+    // 0x1ce1dde48
+    static func unread_1ce1dde48(_ flag: Bool, _ tag: Int) -> Never { fatalError("UNREAD 0x1ce1dde48") }
 
     // 0x1ce142888
     static func fn_1ce142888<Content: View>(_ content: Content, _ loggingContext: String) -> some View {
