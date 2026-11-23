@@ -472,8 +472,10 @@ func fn_1ce142694_length<Content: View>(_ marquee: MCUI.Marquee<Content>) -> CGF
 }
 // UNREAD 0x1ce142728
 func unread_1ce142728_badge<Content: View>(_ marquee: MCUI.Marquee<Content>) -> (Bool, AnyObject?) { fatalError("UNREAD 0x1ce142728") }
+#endif
 // UNREAD 0x1ce095de4
 func unread_1ce095de4_value(_ edge: HorizontalEdge, _ lengths: [HorizontalEdge: CGFloat]) -> CGFloat? { fatalError("UNREAD 0x1ce095de4") }
+#if MCUI_UNREAD
 // UNREAD 0x1ce142694
 func unread_1ce142694_body<Content: View>(_ marquee: MCUI.Marquee<Content>, _ edges: Edge.Set, _ length: CGFloat) -> some View { fatalError("UNREAD 0x1ce142694") }
 // UNREAD 0x1ce1426a8, 0x1ce14e738
