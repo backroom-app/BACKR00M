@@ -170,7 +170,30 @@ func fn_1ce05ecd0<A, B, C, D, E, F>(_ a: Bool, _ b: Any, _ c: A.Type, _ d: B.Typ
 // UNREAD 0x1ce080d90
 func unread_1ce080d90() -> some View { fatalError("UNREAD 0x1ce080d90") }
 
-// 0x1ce24203c
+// 0x1ce240e1c
+extension MCUI {
+    final class ScrubberViewModel {}
+}
+
+extension MCUI {
+    struct Scrubber {
+        // 0x1ce24203c
+        struct CompanionViews<A, B, C, D, E, F> {
+            var viewModel: ScrubberViewModel
+            var customLeadingAccessory: A
+            var customCenterAccessory: B
+            var customTrailingAccessory: C
+
+            init(viewModel: ScrubberViewModel, customLeadingAccessory: A, customCenterAccessory: B, customTrailingAccessory: C) {
+                self.viewModel = viewModel
+                self.customLeadingAccessory = customLeadingAccessory
+                self.customCenterAccessory = customCenterAccessory
+                self.customTrailingAccessory = customTrailingAccessory
+            }
+        }
+    }
+}
+
 // UNREAD 0x1ce064eb4, 0x1ce2425f8, 0x1ce064da0, 0x1ce06523c, 0x1ce0654a4
 // 0x1ce0660b0, 0x1ce066454, 0x1ce067b3c, 0x1ce066b28
 // 0x1ce068a84, 0x1ce067b40, 0x1ce068a88, 0x1ce068e44, 0x1ce0692b4
