@@ -150,6 +150,10 @@ final class CreateService: ObservableObject {
         remember(email: email, password: password)
     }
 
+    func sendPasswordReset(to email: String) async throws {
+        _ = try await call("auth/v1/recover", body: ["email": email], auth: false)
+    }
+
     /// `purge: false` is for an expired session: the user didn't ask to leave,
     /// so their history and playlists stay as they are.
     func signOut(purge: Bool = true) {
