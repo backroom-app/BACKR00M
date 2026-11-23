@@ -643,14 +643,12 @@ final class PlaybackCoordinator: ObservableObject {
             // for the studio track and leave the user listening to a song they
             // did not pick.
             if track.isMusicVideo { return streamURL }
-            // Audius hands out whole tracks, so its rows are playable as-is.
             // Same for Tracker: the tracker row was resolved to a
             // full-length direct audio URL (pillows/R2/…) at tap time.
             // The mainstream catalog providers (Apple/Deezer) only license a
             // 30-second preview, and a preview is not playback — those rows go
             // through the resolver to be matched to a full-length source.
-            if provider == SearchProviderID.audius.rawValue
-                || MediaItem.isTrackerProvider(provider) { return streamURL }
+            if MediaItem.isTrackerProvider(provider) { return streamURL }
             guard let resolver = streamResolver else {
                 throw PlaybackError(reason: "No full-length source resolver is set.")
             }
@@ -658,16 +656,6 @@ final class PlaybackCoordinator: ObservableObject {
         }
     }
 
-    /// The player item for a stream URL.
-    ///
-    /// Range-gated CDN URLs (YouTube's `googlevideo` shards, which 403 every
-    /// request that arrives without a `Range` header) cannot be fetched by
-    /// AVFoundation at all: its media loader probes the resource itself, gets
-    /// the 403, and the item never becomes ready — no error, 0:00, dead
-    /// scrubber. Those URLs go through `StreamAssetLoader` instead, which
-    /// fetches the bytes with `URLSession` (served `206` happily) and hands
-    /// them to AVFoundation as they arrive. Everything else — local files,
-    /// Audius' whole-song streams, the artist-grid links — is played as-is.
     private func makePlayerItem(for url: URL) -> AVPlayerItem {
         if let asset = preloaded.values.first(where: { $0.url == url })?.asset {
             NSLog("[AMR][preload] USED loaded asset %@", url.lastPathComponent)
