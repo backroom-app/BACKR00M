@@ -8,6 +8,7 @@ const MAX_TOTAL = 10 * 1024 * 1024 * 1024;   // 10 GB per account
 const TYPES: Record<string, string> = {
   "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a",
   "audio/wav": "wav", "audio/x-wav": "wav", "audio/flac": "flac", "audio/x-flac": "flac",
+  "audio/aac": "aac", "audio/aiff": "aiff",
 };
 
 Deno.serve(async (req) => {

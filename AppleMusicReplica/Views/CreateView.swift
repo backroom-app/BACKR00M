@@ -554,7 +554,7 @@ private struct CreateDropView: View {
             }
         }
         .fileImporter(isPresented: $importing,
-                      allowedContentTypes: [.mp3, .mpeg4Audio, .wav, UTType("org.xiph.flac") ?? .audio],
+                      allowedContentTypes: [.mp3, .mpeg4Audio, .wav, .aiff, UTType("public.aac-audio") ?? .audio, UTType("org.xiph.flac") ?? .audio],
                       allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { Task { await upload(urls) } }
         }
