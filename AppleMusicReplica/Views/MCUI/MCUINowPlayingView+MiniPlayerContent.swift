@@ -13,6 +13,7 @@ import os
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
 #endif
+func unread_1cdee8cd0_plain(_ a: Any) -> (Any, Any) { fatalError("UNREAD 0x1cdee8cd0") }
 
 extension MCUI {
     // 0x1ce23e3a4
@@ -88,7 +89,7 @@ extension MCUI {
         // 0x1ce1f9d18
         let keyPathD18 = unread_1ce1f9d18()
         // 0x1cdee8cd0
-        let value21 = fn_1cdee8cd0(keyPathD18)
+        let value21 = unread_1cdee8cd0_plain(keyPathD18)
         // 0x1cdff3874
         // 0x1cdff3888
         let metadataX8 = unread_1cdff382c_field0x8(context)
@@ -296,7 +297,7 @@ extension MCUI {
         let hoverKey = unread_1ce1f9d18()
         let field30 = context.field0x30
         // 0x1cdee8cd0
-        let lazyState = fn_1cdee8cd0(field30)
+        let lazyState = unread_1cdee8cd0_plain(field30)
         unread_1cdff3998_store0x168(context)
         let field78 = context.field0x78
         let field48 = context.field0x48
@@ -341,7 +342,7 @@ extension MCUI {
         // 0x1ce1f9d18
         let hoverKey2 = unread_1ce1f9d18()
         // 0x1cdee8cd0
-        _ = fn_1cdee8cd0(field30)
+        _ = unread_1cdee8cd0_plain(field30)
         // 0x1ce1fa088
         // 0x1d013fe10
         let ctx98 = context.field0x98
