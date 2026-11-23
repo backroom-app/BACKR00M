@@ -199,7 +199,7 @@ extension MCUI.Artwork: View {
         Color.clear                                                                    // 0x1cdedebac
             .overlay(alignment: .center) {                                             // 0x1cdedec84
                 // 0x1cdff7624
-                fn_1cdff6934(unread_1cdff6934_owner(), unread_1cdff6934_x1(), unread_1cdff6934_x2())                                                   // UNREAD 0x1cdff6934
+                fn_1cdff6934(unread_1cdff6934_owner(), unread_1cdff6934_a(), unread_1cdff6934_b())                                                   // UNREAD 0x1cdff6934
             }
             .frame(maxHeight: specs.artworkMaxHeight, alignment: .center)              // 0x1cdedebf8
             .accessibilityLabel(label)                                                 // 0x1cdedee48
@@ -212,17 +212,19 @@ extension MCUI.Artwork: View {
     }
 
     // 0x1cdff6934
-    func fn_1cdff6934(_ owner: Any, _ x1: Any, _ x2: Any) -> AnyView {
+    func fn_1cdff6934(_ owner: Any, _ a: Any, _ b: Any) -> AnyView {
         let observed = fn_1cdeb0588(unread_1cdff6934_field20(owner), unread_1cdff6934_field28(owner)) // 0x1cdeb0588
+        unread_1cdff6934_observationAccess(observed, unread_1cdff6934_keyPath()) // UNREAD 0x1cdff6934
         if unread_1cdff6934_flag12(observed) { // 0x1cdff69e0
             return AnyView(unread_1cdff6934_flagged()) // 0x1cdff69ec
         }
-        let kind0 = fn_1cded84cc(0)                 // 0x1cded84cc
-        let kind1 = fn_1cded84cc(1)                 // 0x1cded84cc
-        let kind3 = fn_1cded84cc(3)                 // 0x1cded84cc
-        // 0x1cdeb08f4
-        // 0x1cdeeeab4, 0x1cdeb48f4
-        return MCUI.unread_1cdec023c([kind0, kind1, kind3], unread_1cdff6934_types()) // 0x1cdec023c
+        let kind0 = fn_1cded84cc(0) // 0x1cded84cc
+        let kind1 = fn_1cded84cc(1) // 0x1cded84cc
+        let kind3 = fn_1cded84cc(3) // 0x1cded84cc
+        let entry = unread_1cdeb08f4(0, a, b) // 0x1cdeb08f4
+        // 0x1cdeeeab4
+        // 0x1cdeb48f4
+        return MCUI.unread_1cdec023c([kind0, kind1, kind3], [entry, entry, entry]) // 0x1cdec023c
     }
 
     // 0x1cdeb0588
@@ -244,12 +246,12 @@ extension MCUI.Artwork: View {
     }
 
     // UNREAD 0x1cdff6934
-    func unread_1cdff6934_x1() -> Any {
+    func unread_1cdff6934_a() -> Any {
         fatalError("UNREAD 0x1cdff6934")
     }
 
     // UNREAD 0x1cdff6934
-    func unread_1cdff6934_x2() -> Any {
+    func unread_1cdff6934_b() -> Any {
         fatalError("UNREAD 0x1cdff6934")
     }
 
@@ -274,8 +276,18 @@ extension MCUI.Artwork: View {
     }
 
     // UNREAD 0x1cdff6934
-    func unread_1cdff6934_types() -> [Any] {
+    func unread_1cdff6934_keyPath() -> AnyKeyPath {
         fatalError("UNREAD 0x1cdff6934")
+    }
+
+    // UNREAD 0x1cdff6934
+    func unread_1cdff6934_observationAccess(_ subject: Any, _ keyPath: AnyKeyPath) {
+        fatalError("UNREAD 0x1cdff6934")
+    }
+
+    // UNREAD 0x1cdeb08f4
+    func unread_1cdeb08f4(_ a: Int, _ b: Any, _ c: Any) -> Any {
+        fatalError("UNREAD 0x1cdeb08f4")
     }
 
     // UNREAD 0x1cdeded48
