@@ -28,6 +28,7 @@ private struct CreateSignInView: View {
     @State private var sheetSide: CGFloat = 260 // replaced by the measured content height
     @State private var busy = false
     @State private var error: String?
+    @State private var notice: String?
     @State private var usePassword = false
     @State private var password = CreateService.shared.savedPassword.isEmpty ? Self.pseudoPassword : CreateService.shared.savedPassword
     @FocusState private var emailFocused: Bool
@@ -70,6 +71,9 @@ private struct CreateSignInView: View {
                 emailButton
                 if let message = error ?? service.callbackError {
                     Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
+                }
+                if let notice {
+                    Text(notice).font(.footnote).foregroundStyle(.white).multilineTextAlignment(.center)
                 }
                 // Terms acceptance (guideline 1.2): continuing with either button accepts them.
                 LegalAgreementText()
@@ -143,6 +147,15 @@ private struct CreateSignInView: View {
                         .accessibilityLabel(signingIn ? "Sign In" : "Sign Up")
                     }
                 }
+                if usePassword && signingIn {
+                    Button(action: forgotPassword) {
+                        Text("Forgot password?")
+                            .font(.footnote)
+                            .foregroundStyle(ModSettings.accent)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(busy || !email.contains("@"))
+                }
                 Button { usePassword.toggle() } label: {
                     Text(usePassword ? "Use Email Code Instead" : "Use Password Instead")
                         .font(.footnote)
@@ -172,6 +185,14 @@ private struct CreateSignInView: View {
             .background(Color(.systemGray4))
             .clipShape(.capsule)
             .glassEffect(.regular, in: .capsule)
+    }
+
+    private func forgotPassword() {
+        guard address.contains("@") else { return }
+        run(.reset) {
+            try await service.sendPasswordReset(to: address)
+            notice = "Check your email."
+        }
     }
 
     private func emailSubmit() {
@@ -212,7 +233,7 @@ private struct CreateSignInView: View {
     private var authAction: CreateService.AuthAction { signingIn ? .signIn : .signUp }
 
     private func run(_ failure: CreateService.AuthAction, _ action: @escaping () async throws -> Void) {
-        busy = true; error = nil
+        busy = true; error = nil; notice = nil
         Task {
             defer { busy = false }
             do { try await action() } catch {
