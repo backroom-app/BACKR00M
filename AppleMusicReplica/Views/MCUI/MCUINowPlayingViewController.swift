@@ -143,7 +143,7 @@ extension MCUI {
         }
         // 0x1ce1bfecc
         // 0x1ce1bfae8
-        // UNREAD 0x1ce1bfb68
+        // 0x1ce1bfb68
         // 0x1ce1bff58
     }
 
@@ -291,10 +291,19 @@ extension MCUI {
 
     // 0x1ce24c7f4
     final class ExpandedViewController: ContentViewController {
-        // UNREAD 0x1ce1bf194
         var subscriptions: Set<AnyCancellable> = []                 // 0x1ce1bf870
         var onCollapseBegan: ((Bool) -> Void)?
         var onCollapseEnded: ((Bool) -> Void)?
+
+        // 0x1ce1bf194
+        func fn_1ce1bf194() {
+            unread_1ce1be690()
+        }
+
+        // UNREAD 0x1ce1be690
+        func unread_1ce1be690() {
+            fatalError("UNREAD 0x1ce1be690")
+        }
 
         // UNREAD 0x1ce1bf194, 0x1ce1be690, 0x1ce1be834
         override func viewDidLoad() {
@@ -433,26 +442,6 @@ extension MCUI {
 }
 
 #if MCUI_NEEDS_NPVM
-extension MCUI {
-    // 0x1ce1b9b08
-    static func fn_1ce1b9b08<Controller: NowPlayingController>(_ selfRef: NowPlayingViewController<Controller>) {
-        let lifecycle = selfRef.nowPlayingController.viewModel.lifecycle   // 0x1ce1b9c0c..0x1ce1b9cc8
-        let expanded = lifecycle.transitionPhase == .expanded   // 0x1ce1b9cc4..0x1ce1b9cc8
-        let host = selfRef.uiHostingController!   // 0x1ce1b9cd4..0x1ce1b9cd8
-        let contrast = host.traitCollection.accessibilityContrast   // 0x1ce1b9cdc..0x1ce1b9cf4
-        let dark = expanded && contrast != .high   // 0x1ce1b9cf8..0x1ce1b9d04
-        let highContrast = contrast == .high   // 0x1ce1b9d6c..0x1ce1b9d78
-        MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController setting system glass to dark=\(dark) because expanded=\(expanded) and highContrast=\(highContrast)")   // 0x1ce1b9d18..0x1ce1b9e10
-        var overrides = host.traitOverrides   // 0x1ce1b9e50..0x1ce1b9e58, 0x1ce1b9e8c..0x1ce1b9e98
-        if dark {
-            overrides.userInterfaceStyle = .dark   // 0x1ce1b9e5c..0x1ce1b9e70
-        } else {
-            overrides.remove(UITraitUserInterfaceStyle.self)   // 0x1ce1b9ea0..0x1ce1b9eac
-        }
-        host.traitOverrides = overrides   // 0x1ce1b9eb0..0x1ce1b9eb8
-    }
-}
-
 func port1cdf3f7f4(selfView: UIView, windowProperties: MCUI.NPVM.WindowProperties) -> MCUI.NPVM.DeviceMetrics {
     let bounds = selfView.bounds
     let width = bounds.size.width
@@ -628,15 +617,35 @@ func fn_1cdf5b094(_ backgroundArtwork: MCUI.NPVM.BackgroundArtwork) {
     }
     guard let snapshotter = backgroundArtwork.snapshotter else { return }                                   // 0x1cdf5b508
     guard let inputs = backgroundArtwork.snapshotInputs else { return }                                     // 0x1cdf5b544
-    MCUI.nowPlayingLogger.log(level: .default, "[BackgroundArtwork] taking new snapshot for inputs: \n\(unread_1cdf5e4ac(inputs))  ")   // 0x1cdf5b690
+    MCUI.nowPlayingLogger.log(level: .default, "[BackgroundArtwork] taking new snapshot for inputs: \n\(fn_1cdf5e4ac(inputs))  ")   // 0x1cdf5b690
     backgroundArtwork.snapshotTask = Task { @MainActor [weak backgroundArtwork] in                          // 0x1cdf5b938
         await unread_1ce1ee8f8(backgroundArtwork, snapshotter, inputs)                                     // 0x1ce1ee8f8
     }
 }
 
-// UNREAD 0x1cdf5e4ac
-func unread_1cdf5e4ac(_ a: Any) -> String {
-    fatalError("UNREAD 0x1cdf5e4ac")
+// 0x1cdf5e4ac
+func fn_1cdf5e4ac(_ a: MCUI.NPVM.BackgroundArtworkSnapshotInputs) -> String {
+    var out = "image: "
+    out += a.image.description
+    out += "\nvariant: "
+    out += String(describing: a.variant)
+    out += unread_1cdf5e5a0()
+    var size = "<w: "
+    size += a.viewGeometry.size.width.description
+    size += "; h: "
+    size += a.viewGeometry.size.height.description
+    size += ">"
+    out += size
+    out += "\nviewGeometry: \n    s"
+    out += String(describing: a.viewGeometry.safeAreaInsets)
+    out += "\n    safeAreaInsets:"
+    out += String(describing: a.viewGeometry.layoutMargins)
+    return out
+}
+
+// UNREAD 0x1cdf5e5a0
+func unread_1cdf5e5a0() -> String {
+    fatalError("UNREAD 0x1cdf5e5a0")
 }
 
 // UNREAD 0x1ce1ee8f8
@@ -659,6 +668,11 @@ func unread_1ce1c2b78(_ value: MCUI.NPVM.TransitionDestination?) -> UInt8 {
     fatalError("UNREAD 0x1ce1c2b78")
 }
 
+// UNREAD 0x1cded4b48
+func unread_1cded4b48(_ value: UInt16) {
+    fatalError("UNREAD 0x1cded4b48")
+}
+
 // UNREAD 0x1cded5830
 func unread_1cded5830() {
     fatalError("UNREAD 0x1cded5830")
@@ -670,13 +684,23 @@ func unread_1cded4cb8(_ viewModel: Any) -> AnyPublisher<UInt8, Never> {
 }
 
 // UNREAD 0x1cdee4964
-func unread_1cdee4964(_ owner: AnyObject) -> AnyPublisher<UInt8, Never> {
+func unread_1cdee4964(_ owner: AnyObject) -> CurrentValueSubject<Bool, Never> {
     fatalError("UNREAD 0x1cdee4964")
 }
 
-// UNREAD 0x1ce1b5aa0
-func unread_1ce1b5aa0(_ value: UInt8, _ owner: AnyObject?, _ hostingController: UIViewController) {
-    fatalError("UNREAD 0x1ce1b5aa0")
+// 0x1ce1b5aa0
+func fn_1ce1b5aa0<Controller: NowPlayingController>(_ value: Bool, _ owner: MCUI.NowPlayingViewController<Controller>, _ hostingController: UIViewController) {
+    if value == hostingController.view!._safeAreaInsetsFrozen() {                                  // 0x1ce1b5b98
+        return
+    }
+    if MCUI.nowPlayingLogger.isEnabled(type: .default) {                                           // 0x1ce1b5bf4
+        MCUI.nowPlayingLogger.log(level: .default, "Handling fullscreen video change by freezing safe area insets. Frozen=\(value)")
+    }
+    owner.geometryTrackingView._setSafeAreaInsetsFrozen(value)                                     // 0x1ce1b5c98
+    if !value {                                                                                    // 0x1ce1b5ca4
+        hostingController.view!._setViewDelegateContentOverlayInsetsAreClean(false)                // 0x1ce1b5cc0
+    }
+    hostingController.view!._setSafeAreaInsetsFrozen(value)                                        // 0x1ce1b5ce4
 }
 
 // UNREAD 0x1e790c390
@@ -723,7 +747,7 @@ extension MCUI {
             return view                                                         // 0x1ce1b5f68..0x1ce1b5f84
         }()
         weak var hostingViewController: UIViewController?                       // 0x1cded4b2c
-        var deferredMiniPlayerChange: DeferredMiniPlayerChange<Controller>?     // 0x1cded4b48
+        var deferredMiniPlayerChange: DeferredMiniPlayerChange<Controller>?     // 0x1cded4b38
         var dismissalCancellationAnimator: UIViewPropertyAnimator?              // 0x1cded4b54
         var videoFullscreenObserver: AnyCancellable?                            // 0x1cded4b60
         var backdropView: BackdropView?                                         // 0x1cded4b6c
@@ -743,7 +767,8 @@ extension MCUI {
             delegate = nil                                                      // 0x1cded4b0c
             // 0x1cded4b38
             hostingViewController = nil                                         // 0x1cded4b2c
-            deferredMiniPlayerChange = nil                                      // 0x1cded4b48
+            deferredMiniPlayerChange = nil                                      // 0x1cded4b38
+            unread_1cded4b48(2)                                                 // 0x1cded4b48
             dismissalCancellationAnimator = nil                                 // 0x1cded4b54
             videoFullscreenObserver = nil                                       // 0x1cded4b60
             backdropView = nil                                                  // 0x1cded4b6c
@@ -876,10 +901,10 @@ extension MCUI {
                 // 0x1cdeecfec
                 contextMenuInteraction = interaction
             }
-            let statePublisher: AnyPublisher<UInt8, Never> = unread_1cdee4964(self) // 0x1cdeed000
+            let statePublisher: CurrentValueSubject<Bool, Never> = unread_1cdee4964(self) // 0x1cdeed000
             statePublisher // 0x1cdeed084
                 .removeDuplicates() // 0x1cdeed084
-                .sink { [weak self] value in unread_1ce1b5aa0(value, self, hostingController) } // 0x1cdeed134
+                .sink { [weak self] value in if let owner = self { fn_1ce1b5aa0(value, owner, hostingController) } } // 0x1cdeed134
                 .store(in: &subscriptions) // 0x1cdeed184
         }
 
@@ -905,29 +930,67 @@ extension MCUI {
 
         // 0x1ce1bb528
         func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
-            preconditionFailure("UNREAD 0x1ce1bb528")
+            unread_1ce1bb020(interaction, location)
+        }
+
+        // UNREAD 0x1ce1bb020
+        func unread_1ce1bb020(_ interaction: UIContextMenuInteraction, _ location: CGPoint) -> UIContextMenuConfiguration? {
+            fatalError("UNREAD 0x1ce1bb020")
         }
 
         // 0x1ce1b8e0c
         func fn_1ce1b8e0c() {
             // 0x1ce1c28c8
             expandedVC!.onCollapseBegan = { [weak self] animated in
-                self?.unread_1ce1b8fc4(animated)
+                self?.fn_1ce1b8fc4(animated)
             }
             // 0x1ce1c28d4
-            expandedVC!.onCollapseEnded = { [weak self] animated in
-                self?.unread_1ce1b93e0(animated)
+            expandedVC!.onCollapseEnded = { [weak self, controller = nowPlayingController] animated in
+                MCUI.nowPlayingLogger.log("NowPlayingViewController detected collapse ended")
+                self?.fn_1ce1b93e0(animated, controller)
             }
         }
 
-        // UNREAD 0x1ce1b8fc4
-        func unread_1ce1b8fc4(_ animated: Bool) {
-            fatalError("UNREAD 0x1ce1b8fc4")
+        // 0x1ce1b8fc4
+        func fn_1ce1b8fc4(_ animated: Bool) {
+            // 0x1ce1b9178
+            if !animated {
+                if let d = delegate {
+                    var a = true
+                    var b = false
+                    d.unread_1ce1b5180(&a, &b)
+                }
+            }
+            // 0x1ce1b91dc
+            if let coordinator = expandedVC!.transitionCoordinator, coordinator.isInteractive {
+                MCUI.fn_1ce1b9b08(self)
+                return
+            }
+            // 0x1ce1b9214
+            let lifecycle = nowPlayingController.viewModel.lifecycle
+            if lifecycle.transitionPhase == .collapsing {
+                lifecycle.fn_1ce18f6c8(.collapsing)
+            } else {
+                lifecycle.transitionPhase = .collapsing
+            }
+            // 0x1ce1b930c
+            if isMiniPlayerInstalled {
+                let expanded = expandedVC!
+                let collapsed = collapsedVC!
+                let style = collapsed.miniPlayerContainer.traitCollection.userInterfaceStyle
+                expanded.fn_1ce1b6a6c(style, 1)
+            }
+            // 0x1ce1b9388
+            MCUI.fn_1ce1b9b08(self)
         }
 
-        // UNREAD 0x1ce1b93e0
-        func unread_1ce1b93e0(_ animated: Bool) {
-            fatalError("UNREAD 0x1ce1b93e0")
+        // 0x1ce1b93e0
+        func fn_1ce1b93e0(_ animated: Bool, _ controller: Controller) {
+            let lifecycle = controller.viewModel.lifecycle
+            lifecycle.access(keyPath: \.transitionPhase)
+            if lifecycle.transitionPhase == .collapsing {
+                collapseToMiniBar(animated: animated)
+            }
         }
 
         // 0x1cdeec340
@@ -1491,3 +1554,11 @@ func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
 #if MCUI_UNREAD
 // UNREAD 0x1cded54bc
 #endif
+// 0x1ce1c2780
+func fn_1ce1c2780<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) {
+    unread_1ce1bc668(controller.viewModel, true)
+}
+// UNREAD 0x1ce1bc668
+func unread_1ce1bc668(_ viewModel: MCUI.NPVM.NowPlayingViewModel, _ fullScreen: Bool) {
+    fatalError("UNREAD 0x1ce1bc668")
+}

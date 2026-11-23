@@ -91,7 +91,11 @@ func unread_1cdeb7478_flag(_ observed: Any) -> Bool { fatalError("UNREAD 0x1cdeb
 // 0x1ce177fc0
 // 0x1d01486a0
 
-// UNREAD 0x1ce176f2c, 0x1ce176cbc
+// 0x1ce177da8
+// UNREAD 0x1ce176f2c
+func unread_1ce176f2c(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Bool { fatalError("UNREAD 0x1ce176f2c") }
+
+// UNREAD 0x1ce176cbc
 extension MCUI {
     struct OptionalNamespaceKey: EnvironmentKey {   // 0x1ce24a498, 0x1ce233e83
         static var defaultValue: Namespace.ID? { nil }   // 0x1cdee2784, 0x1cdee2788
