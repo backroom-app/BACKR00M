@@ -233,7 +233,7 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
     func fn_1ce0c38dc() {
         let range = unread_1ce0c38dc_range()
         let flag = range.1 < range.0
-        let isOne = unread_1ce0c38dc_scale() == 1.0
+        let isOne = fn_1ce0c38dc_scale() == 1.0
         unread_1ce0c38dc_storeFlag(flag)
         unread_1ce0c38dc_storeLevels(isOne, flag)
         unread_1ce0c38dc_storeFlagOnLayer(flag)
@@ -243,8 +243,8 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
     // UNREAD 0x1ce0c38dc
     func unread_1ce0c38dc_range() -> (Double, Double) { fatalError("UNREAD 0x1ce0c38dc") }
 
-    // UNREAD 0x1ce0c38dc
-    func unread_1ce0c38dc_scale() -> Float { fatalError("UNREAD 0x1ce0c38dc") }
+    // 0x1ce0c38dc
+    func fn_1ce0c38dc_scale() -> Float { spectrumAnalysis.intensity }
 
     // UNREAD 0x1ce0c38dc
     func unread_1ce0c38dc_storeFlag(_ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }

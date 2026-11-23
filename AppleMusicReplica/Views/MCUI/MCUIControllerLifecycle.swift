@@ -52,7 +52,29 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b4404 - 0x1ce1b4820
         let phaseTask = Task { @MainActor [weak self] in
             // 0x1ce217e58
-            await fn_1ce217e58(phaseIsBelowFour)
+            // 0x1ce1c0108
+            // 0x1ce1c0274
+            for await value in phaseIsBelowFour {
+                // 0x1ce1c046c
+                guard let self else { return }
+                guard let presented = self.f_0xa88_weak else {
+                    MCUI.nowPlayingLogger.error("Unable to suppress AX window-level inversion because no window was found.")
+                    unread_1ce1c046c_tail()
+                    continue
+                }
+                let view = (presented as! UIViewController).view!
+                guard let window = view.window else {
+                    MCUI.nowPlayingLogger.error("Unable to suppress AX window-level inversion because no window was found.")
+                    unread_1ce1c046c_tail()
+                    continue
+                }
+                if window.responds(to: #selector(UIWindow._accessibilitySetInvertColorsSupportsDarkWindowInvert(_:))) {
+                    window._accessibilitySetInvertColorsSupportsDarkWindowInvert(!value)
+                } else {
+                    MCUI.nowPlayingLogger.error("Unable to suppress AX window-level inversion because window does not respond to suppression selector.")
+                    unread_1ce1c046c_tail()
+                }
+            }
         }
         // 0x1ce1b4840 - 0x1ce1b4890
         fn_1ce074d08(&subscriptions, AnyCancellable { phaseTask.cancel() })
@@ -84,45 +106,23 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b4b2c - 0x1ce1b4d58
         let task = Task { @MainActor [weak self] in
             // 0x1ce217e80
-            await fn_1ce1c0b18(observations)
+            // 0x1ce1c0b18
+            // 0x1ce1c0c1c
+            for await value in observations {
+                // 0x1ce1c0e14
+                guard let self else { return }
+                let view = (self.f_0x888 as! UIViewController).view!
+                view.accessibilityIgnoresInvertColors = value
+            }
         }
         // 0x1ce1b4d58 - 0x1ce1b4dbc
         fn_1ce074d08(&subscriptions, AnyCancellable { task.cancel() })
     }
 }
 
-// 0x1ce217e58
-private func fn_1ce217e58(_ phaseIsBelowFour: Observations<Bool, Never>) async {
-    // 0x1ce1c0108
-    await fn_1ce1c0108(phaseIsBelowFour)
-}
-
-// 0x1ce1c0108
-private func fn_1ce1c0108(_ observations: Observations<Bool, Never>) async {
-    // 0x1ce1c0274
-    for await value in observations {
-        // 0x1ce1c046c
-        unread_1ce1c046c(value)
-    }
-}
-
-// 0x1ce1c0b18
-private func fn_1ce1c0b18(_ observations: Observations<Bool, Never>) async {
-    // 0x1ce1c0c1c
-    for await value in observations {
-        // 0x1ce1c0e14
-        unread_1ce1c0e14(value)
-    }
-}
-
 // UNREAD 0x1ce1c046c
-private func unread_1ce1c046c(_ value: Bool) {
+private func unread_1ce1c046c_tail() {
     fatalError("UNREAD 0x1ce1c046c")
-}
-
-// UNREAD 0x1ce1c0e14
-private func unread_1ce1c0e14(_ value: Bool) {
-    fatalError("UNREAD 0x1ce1c0e14")
 }
 
 // 0x1ce1c0ae0
