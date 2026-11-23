@@ -36,7 +36,7 @@ keep it by law.
 
 ## Your choices
 
-You can delete your account in Settings. For anything else about your data, email backr00m@proton.me. The
+You can delete your account from the Account menu on the Create tab. For anything else about your data, email backr00m@proton.me. The
 app doesn't respond to browser "Do Not Track" signals.
 
 ## EU, EEA and UK users

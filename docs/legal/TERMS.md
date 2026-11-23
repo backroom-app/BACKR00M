@@ -33,7 +33,7 @@ terms.
 
 ## 5. Changes and ending
 
-We may change, suspend or end the Service or these terms at any time. Continuing to use the Service
+We may change, suspend or end the Service or these terms at any time. We email you about changes to these terms. Continuing to use the Service
 after a change means you accept it. You can stop using the Service and delete your account at any time.
 
 ## 6. No warranty
