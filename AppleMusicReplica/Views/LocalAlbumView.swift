@@ -194,8 +194,9 @@ struct LocalAlbumView: View {
                 // streaming fallback keeps playing — "delete didn't work").
                 // The forced scan after reconciles anything left. When
                 // nothing moved, say so instead of vanishing silently.
-                let moved = LibraryScanner.archiveAlbum(tracks: deletable)
-                if moved.isEmpty {
+                let archived = LibraryScanner.archiveAlbum(tracks: deletable)
+                EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
+                if archived.moved.isEmpty {
                     deleteNothingFound = true
                     return
                 }
@@ -295,7 +296,9 @@ struct LocalAlbumView: View {
                 ids.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
             }
         }
-        let moved = LibraryScanner.archiveAlbum(tracks: deletable)
+        let archived = LibraryScanner.archiveAlbum(tracks: deletable)
+        EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
+        let moved = archived.moved
         for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
         for item in moved {
             if let path = item.localFileURL?.path {
@@ -334,7 +337,8 @@ struct LocalAlbumView: View {
             ?? tracks?.first { $0.id == sourceID }
         guard let track,
               case .localFile(let fileURL) = track.source,
-              (try? LibraryScanner.archiveFile(at: fileURL)) != nil else { return false }
+              let archived = try? LibraryScanner.archiveFile(at: fileURL) else { return false }
+        EmptiedFolderPrompt.shared.offer(archived.emptiedFolder)
         // Forced: a plain refresh republishes the stale snapshot and returns
         // without scanning, leaving the row's album visible (and streamable).
         Task { await MediaLibrary.shared.refresh(forceScan: true) }

@@ -8,13 +8,15 @@ import XCTest
 final class ScanDiffTests: XCTestCase {
     private func entry(_ path: String,
                        modified: TimeInterval,
-                       version: Int? = DatabaseStore.databaseVersion) -> DatabaseStore.StoredEntry {
+                       version: Int? = DatabaseStore.databaseVersion,
+                       title: String = "Track",
+                       album: String? = "Album") -> DatabaseStore.StoredEntry {
         let url = URL(fileURLWithPath: path)
         let item = MediaItem(
             id: "local.\(path)",
-            title: "Track",
+            title: title,
             artistName: "Artist",
-            albumTitle: "Album",
+            albumTitle: album,
             albumArtistName: nil,
             duration: 180,
             artworkURL: nil,
@@ -103,17 +105,47 @@ final class ScanDiffTests: XCTestCase {
         return folder
     }
 
-    func testArchivingLastSongRemovesItsFolder() throws {
+    func testArchivingLastSongLeavesEmptyFolderInPlace() throws {
         let fm = FileManager.default
         let folder = try makeLibraryFolder("ArchiveTest-\(UUID().uuidString)")
         let song = folder.appendingPathComponent("only.mp3")
         fm.createFile(atPath: song.path, contents: Data([0]))
-        let archived = try LibraryScanner.archiveFile(at: song)
+        let result = try LibraryScanner.archiveFile(at: song)
         defer {
-            try? fm.removeItem(at: archived)
+            try? fm.removeItem(at: result.archivedURL)
             try? fm.removeItem(at: folder)
         }
+        XCTAssertTrue(fm.fileExists(atPath: folder.path))
+        XCTAssertEqual(result.emptiedFolder?.url.standardizedFileURL, folder.standardizedFileURL)
+    }
+
+    func testEmptiedFolderIsRemovedWhenConfirmed() throws {
+        let fm = FileManager.default
+        let folder = try makeLibraryFolder("ArchiveTest-\(UUID().uuidString)")
+        let song = folder.appendingPathComponent("only.mp3")
+        fm.createFile(atPath: song.path, contents: Data([0]))
+        let result = try LibraryScanner.archiveFile(at: song)
+        defer { try? fm.removeItem(at: result.archivedURL) }
+        let emptied = try XCTUnwrap(result.emptiedFolder)
+        XCTAssertTrue(fm.fileExists(atPath: folder.path))
+        XCTAssertTrue(LibraryScanner.removeEmptiedFolder(emptied))
         XCTAssertFalse(fm.fileExists(atPath: folder.path))
+    }
+
+    func testRemoveEmptiedFolderKeepsFolderThatHasFilesAgain() throws {
+        let fm = FileManager.default
+        let folder = try makeLibraryFolder("ArchiveTest-\(UUID().uuidString)")
+        let song = folder.appendingPathComponent("only.mp3")
+        fm.createFile(atPath: song.path, contents: Data([0]))
+        let result = try LibraryScanner.archiveFile(at: song)
+        defer {
+            try? fm.removeItem(at: result.archivedURL)
+            try? fm.removeItem(at: folder)
+        }
+        let emptied = try XCTUnwrap(result.emptiedFolder)
+        fm.createFile(atPath: song.path, contents: Data([0]))
+        XCTAssertFalse(LibraryScanner.removeEmptiedFolder(emptied))
+        XCTAssertTrue(fm.fileExists(atPath: folder.path))
     }
 
     func testArchivingSongKeepsFolderWithOtherFiles() throws {
@@ -123,15 +155,16 @@ final class ScanDiffTests: XCTestCase {
         let sidecar = folder.appendingPathComponent("only.lrc")
         fm.createFile(atPath: song.path, contents: Data([0]))
         fm.createFile(atPath: sidecar.path, contents: Data([0]))
-        let archived = try LibraryScanner.archiveFile(at: song)
+        let result = try LibraryScanner.archiveFile(at: song)
         defer {
-            try? fm.removeItem(at: archived)
+            try? fm.removeItem(at: result.archivedURL)
             try? fm.removeItem(at: folder)
         }
         XCTAssertTrue(fm.fileExists(atPath: folder.path))
+        XCTAssertNil(result.emptiedFolder)
     }
 
-    func testArchivingLastSongKeepsFavoritesAndRootFolders() throws {
+    func testRootArchiveAndFavoritesAreNeverOffered() throws {
         let fm = FileManager.default
         let favorite = DatabaseStore.favoritesFolder.appendingPathComponent("fav-\(UUID().uuidString).mp3")
         try fm.createDirectory(at: DatabaseStore.favoritesFolder, withIntermediateDirectories: true)
@@ -141,11 +174,49 @@ final class ScanDiffTests: XCTestCase {
         fm.createFile(atPath: loose.path, contents: Data([0]))
         let archivedLoose = try LibraryScanner.archiveFile(at: loose)
         defer {
-            try? fm.removeItem(at: archivedFavorite)
-            try? fm.removeItem(at: archivedLoose)
+            try? fm.removeItem(at: archivedFavorite.archivedURL)
+            try? fm.removeItem(at: archivedLoose.archivedURL)
         }
+        XCTAssertNil(archivedFavorite.emptiedFolder)
+        XCTAssertNil(archivedLoose.emptiedFolder)
+        XCTAssertFalse(LibraryScanner.canOfferRemoval(of: DatabaseStore.folder))
+        XCTAssertFalse(LibraryScanner.canOfferRemoval(of: LibraryScanner.archiveFolder))
+        XCTAssertFalse(LibraryScanner.canOfferRemoval(of: DatabaseStore.favoritesFolder))
+        XCTAssertFalse(LibraryScanner.canOfferRemoval(
+            of: LibraryScanner.archiveFolder.appendingPathComponent("Nested", isDirectory: true)))
+        XCTAssertFalse(LibraryScanner.removeEmptiedFolder(
+            .init(url: DatabaseStore.favoritesFolder, contents: [])))
         XCTAssertTrue(fm.fileExists(atPath: DatabaseStore.favoritesFolder.path))
         XCTAssertTrue(fm.fileExists(atPath: DatabaseStore.folder.path))
         XCTAssertTrue(fm.fileExists(atPath: LibraryScanner.archiveFolder.path))
+    }
+
+    func testEmptiedFolderNamesAlbumsOrSongsInsideThatFolderOnly() {
+        let entries: [String: DatabaseStore.StoredEntry] = [
+            "/music/Pink Tape/1.mp3": entry("/music/Pink Tape/1.mp3", modified: 1, album: "Pink Tape"),
+            "/music/Pink Tape/2.mp3": entry("/music/Pink Tape/2.mp3", modified: 1, album: "Pink Tape"),
+            "/music/Pink Tape/3.mp3": entry("/music/Pink Tape/3.mp3", modified: 1, album: "Other"),
+            "/music/Pink Tape Two/4.mp3": entry("/music/Pink Tape Two/4.mp3", modified: 1, album: "Ghost"),
+            "/music/Loose/5.mp3": entry("/music/Loose/5.mp3", modified: 1, title: "Song A", album: nil),
+        ]
+        XCTAssertEqual(
+            LibraryScanner.contentNames(of: URL(fileURLWithPath: "/music/Pink Tape"), in: entries),
+            ["Other", "Pink Tape"])
+        XCTAssertEqual(
+            LibraryScanner.contentNames(of: URL(fileURLWithPath: "/music/Loose"), in: entries),
+            ["Song A"])
+    }
+
+    func testEmptiedFolderMessageListsFirstFiveThenCount() {
+        let folder = LibraryScanner.EmptiedFolder(
+            url: URL(fileURLWithPath: "/music/Pink Tape"),
+            contents: ["A", "B", "C", "D", "E", "F", "G"])
+        XCTAssertEqual(folder.name, "Pink Tape")
+        XCTAssertEqual(folder.contentsSummary, "A, B, C, D, E and 2 more")
+        XCTAssertEqual(folder.message, "Before you deleted these, this folder contained: A, B, C, D, E and 2 more. Would you like to delete the now empty folder?")
+        let short = LibraryScanner.EmptiedFolder(url: folder.url, contents: ["A", "B"])
+        XCTAssertEqual(short.contentsSummary, "A, B")
+        let none = LibraryScanner.EmptiedFolder(url: folder.url, contents: [])
+        XCTAssertEqual(none.message, "Would you like to delete the now empty folder?")
     }
 }
