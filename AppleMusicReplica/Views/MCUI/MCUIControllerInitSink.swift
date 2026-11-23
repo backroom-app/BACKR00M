@@ -37,13 +37,13 @@ extension MCUI.NowPlayingViewController {
         if let delegate {
             var a = false
             var b = true
-            // UNREAD 0x1ce1b64fc
-            fatalError("UNREAD 0x1ce1b64fc")
+            // 0x1ce1b64fc
+            unread_1ce1b64fc(delegate, &a, &b, flag)
         }
         // 0x1ce1b6520
         if let backdrop = backdropView {
-            // UNREAD 0x1ce18ac94
-            fatalError("UNREAD 0x1ce18ac94")
+            // 0x1ce18ac94
+            backdrop.fn_1ce18ac94()
         }
         // 0x1ce1b654c
         contextMenuInteraction?.dismissMenu()
@@ -82,8 +82,8 @@ extension MCUI.NowPlayingViewController {
             let collapsed = collapsedVC!
             // 0x1ce1b67bc
             let style = collapsed.miniPlayerContainer.traitCollection.userInterfaceStyle
-            // UNREAD 0x1ce1b67e8
-            fatalError("UNREAD 0x1ce1b67e8")
+            // 0x1ce1b67e8
+            unread_1ce1b67e8(expanded, style, 0)
         }
         // 0x1ce1b67f4
         guard let backdrop = backdropView else { return (backdrop: nil, window: nil) }
@@ -193,14 +193,7 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b7178
         if !flag {
             // 0x1ce1b717c
-            let viewModelAgain = nowPlayingController.viewModel
-            // 0x1ce1b71a8
-            var shown = true
-            fn_1cdf35360(viewModelAgain, &shown)
-            // 0x1ce1b71b0
-            let backdrop = backdropView!
-            // 0x1ce1b71c8
-            backdrop.fn_1ce18b308()
+            fn_1ce1b717c()
         }
         // 0x1ce1b71d0
         MCUI.fn_1ce1b9b08(self)
@@ -274,9 +267,16 @@ extension MCUI.NowPlayingViewController {
         presentation.playerStyleSubject.send(presentation.playerStyle)
     }
 
-    // UNREAD 0x1ce1b717c
-    func unread_1ce1b717c() {
-        fatalError("UNREAD 0x1ce1b717c")
+    // 0x1ce1b717c
+    func fn_1ce1b717c() {
+        // 0x1ce1b717c
+        let viewModelAgain = nowPlayingController.viewModel
+        // 0x1ce1b71a8
+        fn_1cdf35360(viewModelAgain.presentation, .fullScreen)
+        // 0x1ce1b71b0
+        let backdrop = backdropView!
+        // 0x1ce1b71c8
+        backdrop.fn_1ce18b308()
     }
 
     // 0x1ce1b9b08
@@ -315,7 +315,7 @@ extension MCUI.NowPlayingViewController {
         if subject.value {
             MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController received request to collapse while video is fullscreen. Holding collapse until video exits full")
             let controller = f_0xa88_weak
-            let cancellable = subject.filter { !$0 }.first().receive(on: DispatchQueue.main, options: nil).sink { _ in unread_1ce1c2918(controller, flag) }
+            let cancellable = subject.filter { !$0 }.first().receive(on: DispatchQueue.main, options: nil).sink { _ in fn_1ce1c2918(controller, flag) }
             f_0x7b8 = cancellable
         } else {
             MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController triggering collapse")
@@ -324,9 +324,14 @@ extension MCUI.NowPlayingViewController {
         }
     }
 
-    // UNREAD 0x1ce1c2918
-    func unread_1ce1c2918(_ controller: AnyObject?, _ flag: Bool) {
-        fatalError("UNREAD 0x1ce1c2918")
+    // 0x1ce1c2918
+    func fn_1ce1c2918(_ controller: AnyObject?, _ flag: Bool) {
+        unread_1ce1b8c38(controller, flag)
+    }
+
+    // UNREAD 0x1ce1b8c38
+    func unread_1ce1b8c38(_ controller: AnyObject?, _ flag: Bool) {
+        fatalError("UNREAD 0x1ce1b8c38")
     }
 
     // UNREAD 0x1ce1b8a20
