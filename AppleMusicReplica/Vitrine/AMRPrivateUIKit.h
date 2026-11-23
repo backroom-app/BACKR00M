@@ -61,6 +61,8 @@ extern CGFloat UIAnimationDragCoefficient(void);
 /// Called by MediaCoreUI ContentViewController.contentView didSet (0x1ce1bde30).
 - (void)_clearSafeAreaInsets;
 - (void)_setViewDelegateContentOverlayInsetsAreClean:(BOOL)clean;
+@property (nonatomic, readonly) BOOL _safeAreaInsetsFrozen;
+- (void)_setSafeAreaInsetsFrozen:(BOOL)frozen;
 @end
 
 @interface CALayer (AMRPrivateMetal)
@@ -97,5 +99,8 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 @interface UIView (AMRPrivateMCUIAccessibility)
 - (void)_accessibilitySetSortPriority:(NSInteger)priority;
+@end
+@interface UITraitCollection (AMRPrivateMCUI)
+@property (nonatomic, readonly) CGFloat displayCornerRadius;
 @end
 NS_ASSUME_NONNULL_END
