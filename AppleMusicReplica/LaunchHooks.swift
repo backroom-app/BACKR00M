@@ -122,7 +122,11 @@ enum LaunchHooks {
             if let probe = probeArgs.firstIndex(of: "-AMR-autoalbum") {
                 return probe + 1 < probeArgs.count ? probeArgs[probe + 1] : ""
             }
+            #if DEBUG
             return ProcessInfo.processInfo.environment["AMR_AUTOALBUM"]
+            #else
+            return nil
+            #endif
         }()
         if let needle = probeNeedle?.lowercased() {
             await MediaLibrary.shared.refresh()
