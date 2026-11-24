@@ -21,6 +21,12 @@ struct IconBox: View {
             .font(font)
             .offset(y: offsetY)
             .frame(width: size, height: size)
-            .contentShape(Rectangle().inset(by: -max(0, ((touchTarget ?? size) - size) / 2)))
+            .tapZone(growBy: max(0, ((touchTarget ?? size) - size) / 2))
+    }
+}
+
+extension View {
+    func tapZone(growBy grow: CGFloat) -> some View {
+        contentShape(Rectangle().inset(by: -grow))
     }
 }

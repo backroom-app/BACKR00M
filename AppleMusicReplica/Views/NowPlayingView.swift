@@ -530,7 +530,7 @@ struct NowPlayingView: View {
                         // every tap (that's what broke the button outright).
                         // Inset(-11) widens the shape to ~44pt with zero
                         // layout change.
-                        .contentShape(Rectangle().inset(by: -11))
+                        .tapZone(growBy: 11)
                 }
                 .buttonStyle(DimPressStyle())
                 .disabled(currentTrack == nil)

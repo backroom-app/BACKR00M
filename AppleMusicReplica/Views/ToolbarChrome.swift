@@ -182,13 +182,22 @@ struct HeaderTrailingIcon: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: systemName)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(tint)
-                .frame(width: 22, height: 21, alignment: .trailing)
-                .contentShape(Rectangle())
+            HeaderTrailingGlyph(systemName: systemName, tint: tint)
         }
         .buttonStyle(.plain)
+    }
+}
+
+struct HeaderTrailingGlyph: View {
+    let systemName: String
+    var tint: Color = .white
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(tint)
+            .frame(width: 22, height: 21, alignment: .trailing)
+            .tapZone(growBy: 11)
     }
 }
 
