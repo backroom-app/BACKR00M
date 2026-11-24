@@ -258,7 +258,7 @@ final class PlaybackResolver {
     }
 
     private func tokens(_ text: String) -> Set<String> {
-        let lowered = text.lowercased()
+        let lowered = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
         var output = Set<String>()
         var current = ""
         for character in lowered {
