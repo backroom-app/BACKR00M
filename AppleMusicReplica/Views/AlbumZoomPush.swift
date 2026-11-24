@@ -1,0 +1,170 @@
+import SwiftUI
+import UIKit
+
+@MainActor
+final class AlbumZoomGrid {
+    private final class WeakView {
+        weak var view: UIView?
+        init(_ view: UIView) { self.view = view }
+    }
+
+    private var anchors: [String: WeakView] = [:]
+    fileprivate weak var probe: UIViewController?
+
+    fileprivate func register(_ view: UIView, for id: String) {
+        if anchors[id]?.view !== view { anchors[id] = WeakView(view) }
+    }
+
+    func open(_ album: LocalAlbum) {
+        #if DEBUG
+        AlbumDrawClock.tileTapped()
+        TouchLog.log("album tile tapped \(album.title)")
+        #endif
+        guard let nav = probe?.navigationController else {
+            return TouchLog.log("album push nav found=false")
+        }
+        TouchLog.log("album push during transition=\(nav.transitionCoordinator != nil)")
+        let id = album.id
+        let title = album.title
+        let page = LocalAlbumView(album: album)
+            .onAppear { LaunchProbe.signposter.emitEvent("album push started") }
+            .onAppear { TouchLog.log("album page APPEAR \(title)") }
+            .onDisappear { TouchLog.log("album page DISAPPEAR \(title)") }
+        AlbumPageNavigator(nav: nav).push(page) { [self] in self.anchors[id]?.view }
+    }
+}
+
+@MainActor
+struct AlbumPageNavigator {
+    weak var nav: UINavigationController?
+
+    func push<Page: View>(_ page: Page, zoomSource: (@MainActor () -> UIView?)? = nil) {
+        guard let nav else { return }
+        let host = UIHostingController<AnyView>(rootView: AnyView(EmptyView()))
+        let closer = AlbumPageCloser { [weak nav, weak host] in
+            guard let nav, let host, let index = nav.viewControllers.firstIndex(of: host), index > 0 else { return }
+            nav.popToViewController(nav.viewControllers[index - 1], animated: true)
+        }
+        host.rootView = AnyView(page
+            .tint(nil)
+            .environment(\.albumPageNavigator, self)
+            .environment(\.albumPageCloser, closer))
+        if let zoomSource {
+            host.preferredTransition = .zoom { _ in zoomSource() }
+        }
+        nav.pushViewController(host, animated: true)
+    }
+}
+
+struct AlbumPageCloser {
+    let close: @MainActor () -> Void
+}
+
+extension EnvironmentValues {
+    @Entry var albumPageNavigator: AlbumPageNavigator?
+    @Entry var albumPageCloser: AlbumPageCloser?
+}
+
+@propertyWrapper
+struct AlbumPageDismiss: DynamicProperty {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.albumPageCloser) private var closer
+
+    var wrappedValue: AlbumPageDismissAction { AlbumPageDismissAction(dismiss: dismiss, closer: closer) }
+}
+
+struct AlbumPageDismissAction {
+    let dismiss: DismissAction
+    let closer: AlbumPageCloser?
+
+    @MainActor func callAsFunction() {
+        if let closer { closer.close() } else { dismiss() }
+    }
+}
+
+struct AlbumPageLink<Destination: View, Label: View>: View {
+    @ViewBuilder let destination: () -> Destination
+    @ViewBuilder let label: () -> Label
+    @Environment(\.albumPageNavigator) private var navigator
+
+    var body: some View {
+        if let navigator {
+            Button { navigator.push(destination()) } label: { label() }
+        } else {
+            NavigationLink(destination: destination, label: label)
+        }
+    }
+}
+
+extension View {
+    func albumZoomAnchor(_ id: String, in grid: AlbumZoomGrid) -> some View {
+        background(AlbumZoomAnchor(id: id, grid: grid))
+    }
+
+    func albumZoomProbe(_ grid: AlbumZoomGrid) -> some View {
+        background(AlbumZoomProbe(grid: grid).frame(width: 0, height: 0))
+    }
+
+    func albumPageDestination<Item: Hashable, Page: View>(
+        item: Binding<Item?>,
+        @ViewBuilder page: @escaping (Item) -> Page
+    ) -> some View {
+        modifier(AlbumPageDestination(item: item, page: page))
+    }
+}
+
+private struct AlbumPageDestination<Item: Hashable, Page: View>: ViewModifier {
+    @Binding var item: Item?
+    let page: (Item) -> Page
+    @Environment(\.albumPageNavigator) private var navigator
+
+    func body(content: Content) -> some View {
+        if let navigator {
+            content.onChange(of: item) { _, next in
+                guard let next else { return }
+                item = nil
+                navigator.push(page(next))
+            }
+        } else {
+            content.navigationDestination(item: $item, destination: page)
+        }
+    }
+}
+
+private struct AlbumZoomAnchor: UIViewRepresentable {
+    let id: String
+    let grid: AlbumZoomGrid
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        grid.register(view, for: id)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        grid.register(view, for: id)
+    }
+}
+
+private struct AlbumZoomProbe: UIViewControllerRepresentable {
+    let grid: AlbumZoomGrid
+
+    func makeUIViewController(context: Context) -> ProbeController {
+        let probe = ProbeController()
+        grid.probe = probe
+        return probe
+    }
+
+    func updateUIViewController(_ probe: ProbeController, context: Context) {
+        grid.probe = probe
+    }
+
+    final class ProbeController: UIViewController {
+        override func loadView() {
+            let view = UIView()
+            view.isUserInteractionEnabled = false
+            self.view = view
+        }
+    }
+}

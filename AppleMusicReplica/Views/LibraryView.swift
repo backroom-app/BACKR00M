@@ -144,12 +144,7 @@ struct LibraryView: View {
     /// flexible column — the "albums overlap" in landscape. Zero until the
     /// first layout pass.
     @State private var gridWidth: CGFloat = 0
-    // GEOMETRY: library album → album view zoom transition. The grid cell is
-    // the matched source; the pushed LocalAlbumView carries the zoom
-    // navigation transition, so the tile grows into the album header instead
-    // of a plain push slide.
-    @Namespace private var zoomNS
-    @State private var catchGrid = AlbumCatchGrid()
+    @State private var zoomGrid = AlbumZoomGrid()
 
     var body: some View {
         return NavigationStack {
@@ -265,6 +260,15 @@ struct LibraryView: View {
 
     /// The five rows in the owner's order (Edit in the toolbar reorders them).
     @FileStorage("amr.libraryRowOrder.v1") private var rowOrderRaw = LibraryRow.defaultOrder
+    @FileStorage("amr.albumSort.v1") private var albumSortRaw = AlbumSort.recentlyAdded.rawValue
+    @FileStorage("amr.albumCustomOrder.v1") private var albumOrderRaw = "[]"
+    @State private var editingAlbums = false
+    private var albumSort: Binding<AlbumSort> {
+        Binding(get: { AlbumSort(rawValue: albumSortRaw) ?? .recentlyAdded }, set: { albumSortRaw = $0.rawValue })
+    }
+    private var shownAlbums: [LocalAlbum] {
+        AlbumOrder.arrange(library.recentAlbums, sort: albumSort.wrappedValue, saved: AlbumOrder.decode(albumOrderRaw))
+    }
     private var rowOrder: [LibraryRow] { LibraryRow.order(from: rowOrderRaw) }
     @State private var showRowEditor = false
     @State private var showAddMusic = false
@@ -345,39 +349,30 @@ struct LibraryView: View {
     private var albumsSection: some View {
         VStack(spacing: 0) {
             // gap Downloads divider(361) -> header box top(391) = 30
-            HStack {
-                Text("Recently Added")
-                    .font(.system(size: 22, weight: .semibold))
-                    .tracking(0) // box 466x48 = 155.33x16
-                    .foregroundStyle(.white)
-                Spacer()
-                HeaderTrailingIcon(systemName: "arrow.clockwise") {
-                    Task { await library.refresh(forceScan: true) }
-                }
-            }
+            LibraryAlbumsHeader(sort: albumSort, editing: $editingAlbums,
+                                onBeginEditing: { albumOrderRaw = AlbumOrder.encode(shownAlbums.map(\.id)); albumSortRaw = AlbumSort.custom.rawValue },
+                                onReload: { Task { await library.refresh(forceScan: true) } })
             .padding(.top, 25.0)
             .padding(.horizontal, 20.0)
 
             if library.albums.isEmpty {
                 emptyAlbumsHint
+            } else if editingAlbums {
+                AlbumReorderGrid(albums: shownAlbums, columns: gridColumns, spacing: MediaGrid.gap,
+                                 onReorder: { albumOrderRaw = AlbumOrder.encode($0) }) { album in
+                    albumCell(album)
+                }
+                .padding(.top, 13.0)
+                .padding(.horizontal, 20.0)
             } else {
                 LazyVGrid(columns: gridColumns, spacing: MediaGrid.gap) {
-                    ForEach(library.recentAlbums) { album in
-                        NavigationLink {
-                            LocalAlbumView(album: album)
-                                .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
-                                .onAppear { LaunchProbe.signposter.emitEvent("album push started") }
-                                .onAppear { TouchLog.log("album page APPEAR \(album.title)") }
-                                .onDisappear { TouchLog.log("album page DISAPPEAR \(album.title)") }
-                                .catchablePage(album.id, in: catchGrid)
-                        } label: {
+                    ForEach(shownAlbums) { album in
+                        Button { zoomGrid.open(album) } label: {
                             albumCell(album)
-                                .matchedTransitionSource(id: album.id, in: zoomNS)
-                                .catchTileFrame(album.id, in: catchGrid)
+                                .albumZoomAnchor(album.id, in: zoomGrid)
                                 .logsTileLifecycle(album.title)
                         }
                         .buttonStyle(.plain)
-                        .logsTileTap(album.title)
                         // UI lift, not an image card: no custom preview (the
                         // platter rounds it like a photo). The lift silhouette
                         // is squared so the art's top corners read square.
@@ -389,10 +384,7 @@ struct LibraryView: View {
                         .plainMenuTint()
                     }
                 }
-                .catchesClosingAlbums(library.recentAlbums, grid: catchGrid, title: \.title) { album in
-                    LocalAlbumView(album: album)
-                        .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
-                }
+                .albumZoomProbe(zoomGrid)
                 // Measured BEFORE the padding modifiers: this reports the grid
                 // content width the flexible columns actually divide up.
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
