@@ -272,19 +272,12 @@ struct AlbumDetailView: View {
     var body: some View {
         #if DEBUG
         let _ = AlbumDrawClock.mark("body")
-        let _ = AlbumDrawClock.mark(arrived ? "mode full" : "mode bare")
+        let _ = AlbumDrawClock.mark(arrived ? "mode full" : "mode light list")
         #endif
         return ZStack {
             AlbumBackdrop(url: album.artworkURL)
                 .ignoresSafeArea()
-            if arrived {
-                songList
-            } else {
-                header(light: true)
-                    .padding(.horizontal, 15)
-                    .padding(.top, 8.33)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            }
+            songList
         }
         .albumDrawGeometryMark()
         .frame(maxWidth: .infinity)
@@ -318,14 +311,19 @@ struct AlbumDetailView: View {
             Button("Cancel", role: .cancel) { songPendingDeletion = nil }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(TransitionEndProbe { arrived = true })
+        .background(TransitionEndProbe {
+            #if DEBUG
+            AlbumDrawClock.mark("arrived")
+            #endif
+            arrived = true
+        })
     }
 
     private var songList: some View {
         let sections = AlbumSection.groups(of: songs)
         return List {
             Section {
-                header(light: false)
+                header(light: !arrived)
             }                // 15/15, NOT 0: with an empty inset the plain list lays its
                 // rows out 420pt wide at x = -15 (measured: the header
                 // divider spanned 5.00-384.67 where the reference's is
@@ -380,7 +378,7 @@ struct AlbumDetailView: View {
             // Catalog-style bottom rails (trace 0177-0179): Other Versions
             // then More By. Backed by the library for local albums;
             // hidden when the owner supplies no destination.
-            if relatedDestination != nil, !otherVersions.isEmpty {
+            if arrived, relatedDestination != nil, !otherVersions.isEmpty {
                 Section {
                     relatedRail(title: "Other Versions", albums: otherVersions)
                 }
@@ -395,7 +393,7 @@ struct AlbumDetailView: View {
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             }
-            if let title = moreByTitle, relatedDestination != nil, !moreByAlbums.isEmpty {
+            if arrived, let title = moreByTitle, relatedDestination != nil, !moreByAlbums.isEmpty {
                 Section {
                     relatedRail(title: title, albums: moreByAlbums)
                 }
@@ -1149,7 +1147,7 @@ struct AlbumDetailView: View {
                     dividerStyle: isLastSection && index == section.songs.count - 1
                         ? .full : .indented,
                     isActive: song.sourceID != nil && song.sourceID == activeSourceID,
-                    showSwipeTip: isFirstSection && index == 0)
+                    showSwipeTip: arrived && isFirstSection && index == 0)
                 .albumDrawMark("tracklist")
             }
             .onMove(perform: onReorderSongs != nil
@@ -2196,10 +2194,17 @@ private struct RowDownloadAccessory: View {
 enum AlbumDrawClock {
     private static var tapped: CFAbsoluteTime?
     private static var logged: Set<String> = []
+    private static var modelBuilds = 0
 
     static func tileTapped() {
         tapped = CFAbsoluteTimeGetCurrent()
         logged = []
+        modelBuilds = 0
+    }
+
+    static func countModelBuild() -> Int {
+        modelBuilds += 1
+        return modelBuilds
     }
 
     static func mark(_ part: String) {
