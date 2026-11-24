@@ -21,6 +21,6 @@ struct LibraryJumpDestination: ViewModifier {
     @ObservedObject private var jump = LibraryJump.shared
 
     func body(content: Content) -> some View {
-        content.pushDestination(item: $jump.page) { $0.page }
+        content.navigationDestination(item: $jump.page) { $0.page }
     }
 }
