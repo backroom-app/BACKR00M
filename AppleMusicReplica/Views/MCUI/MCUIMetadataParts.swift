@@ -5,8 +5,8 @@ import SwiftUIPrivate
 
 extension MCUI {
     // 0x1ce23db5c
-    struct MCUINamespace<A: View> {
-        let namespaced: A
+    struct MCUINamespace<A> {
+        var namespaced: A
     }
 
     // 0x1ce248d78
@@ -65,6 +65,29 @@ extension EnvironmentValues {
 extension View {
     // 0x1cdead5d8
     var mcui: MCUI.MCUINamespace<Self> { MCUI.MCUINamespace(namespaced: self) }
+}
+
+extension MCUI {
+    // 0x1ce246cbc
+    struct NowPlayingHorizontalPaddingKey: EnvironmentKey {
+        static var defaultValue: CGFloat { 0 }   // 0x1cdee21d4
+    }
+}
+
+extension EnvironmentValues {
+    // 0x1cdee8c24, 0x1cdee1758
+    var mcui: MCUI.MCUINamespace<EnvironmentValues> {
+        get { MCUI.MCUINamespace(namespaced: self) }
+        set { self = newValue.namespaced }
+    }
+}
+
+extension MCUI.MCUINamespace where A == EnvironmentValues {
+    // 0x1ce114488, 0x1ce114558
+    var nowPlayingHorizontalPadding: CGFloat {
+        get { namespaced[MCUI.NowPlayingHorizontalPaddingKey.self] }
+        set { namespaced[MCUI.NowPlayingHorizontalPaddingKey.self] = newValue }
+    }
 }
 
 extension MCUI.MCUINamespace where A: View {

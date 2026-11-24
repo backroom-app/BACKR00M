@@ -23,7 +23,7 @@ import UIKit
     }
 
     var hostedContent: MCUI.ContentLookup<MCUI.NPVM.NowPlayingHostedContentID, EmptyView> {
-        MCUI.ContentLookup(firstItemID: nil)
+        MCUI.ContentLookup(firstItemID: nil, lookup: { _ in EmptyView() })
     }
 
     var miniPlayerContextInteractionDelegate: UIContextMenuInteractionDelegate? { nil }
