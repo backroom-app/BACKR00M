@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 
 @main
@@ -329,6 +330,7 @@ enum AMRFileListDump {
 /// Debug launch timing: ms since the PROCESS started (not since init), plus a
 /// main-thread stall watchdog when AMR_STALLS is set. Release: no-ops.
 enum LaunchProbe {
+    static let signposter = OSSignposter(subsystem: "backroom", category: .pointsOfInterest)
     #if DEBUG
     private static let processStart: Double = {
         var info = kinfo_proc(); var size = MemoryLayout<kinfo_proc>.stride
