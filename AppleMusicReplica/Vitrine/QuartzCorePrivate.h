@@ -36,4 +36,9 @@ extern NSString * const kCAFilterInputColor;
 - (instancetype)initWithType:(NSString *)type;
 @end
 
+@interface CABackdropLayer : CALayer
+@property (copy) NSString *groupName;
+@property BOOL captureOnly;
+@end
+
 NS_ASSUME_NONNULL_END
