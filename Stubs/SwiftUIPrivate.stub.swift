@@ -14,6 +14,10 @@ public struct LazyState<Value>: DynamicProperty {
     nonmutating set { fatalError() }
   }
   public var projectedValue: Binding<Value> { fatalError() }                        // ...projectedValueAA7BindingVyxGvg
+  public enum Storage {
+    case thunk(() -> Value)
+    case value(Value)
+  }
 }
 
 @available(iOS 13.0, macOS 10.15, *)
