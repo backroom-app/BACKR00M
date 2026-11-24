@@ -40,6 +40,7 @@ final class CreateService: ObservableObject {
     struct APIError: LocalizedError {
         let message: String
         var status: Int? = nil
+        var serverText: String? = nil
         var errorDescription: String? { message }
     }
 
@@ -288,9 +289,6 @@ final class CreateService: ObservableObject {
                                   "wav": "audio/wav", "flac": "audio/flac",
                                   "aiff": "audio/aiff", "aif": "audio/aiff"]
 
-    /// Asks `sign-upload` for a presigned PUT, sends the file straight to R2
-    /// (from disk, so a 500 MB file is never held in memory), then marks the
-    /// row uploaded so it lists and plays.
     func upload(fileAt url: URL, to dropID: String) async throws {
         let ext = url.pathExtension.lowercased()
         guard let mime = Self.mimeByExtension[ext] else {
@@ -315,9 +313,21 @@ final class CreateService: ObservableObject {
             throw APIError(message: "The upload failed (\((response as? HTTPURLResponse)?.statusCode ?? 0)).")
         }
 
-        var fields: [String: Any] = ["uploaded": true]
-        if let duration, duration.isFinite, duration > 0 { fields["duration_s"] = duration }
-        _ = try await call("rest/v1/tracks?id=eq.\(signed.track_id)", method: "PATCH", body: fields)
+        try await finishUpload(trackID: signed.track_id)
+        if let duration, duration.isFinite, duration > 0 {
+            _ = try await call("rest/v1/tracks?id=eq.\(signed.track_id)", method: "PATCH",
+                               body: ["duration_s": duration])
+        }
+    }
+
+    private func finishUpload(trackID: String) async throws {
+        do {
+            _ = try await call("functions/v1/finish-upload", body: ["track_id": trackID])
+        } catch let error as APIError where error.status == 409 {
+            throw APIError(message: "The upload didn't match the file size. Please try again.", status: 409)
+        } catch let error as APIError where error.status == 413 {
+            throw APIError(message: error.serverText ?? "Request failed", status: 413)
+        }
     }
 
     /// A fresh presigned GET (valid one hour), fetched at play time so a queue
@@ -367,7 +377,8 @@ final class CreateService: ObservableObject {
                                   extraHeaders: extraHeaders, retried: true)
         }
         guard (200..<300).contains(status) else {
-            throw APIError(message: "Request failed", status: status)
+            let serverText = (try? JSONDecoder().decode([String: String].self, from: data))?["error"]
+            throw APIError(message: "Request failed", status: status, serverText: serverText)
         }
         return data
     }
