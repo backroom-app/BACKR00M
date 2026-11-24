@@ -232,6 +232,35 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertNil(song.artists)
     }
 
+    private func songRow(title: String, artist: String, albumArtists: String) -> Song {
+        let track = MediaItem(id: UUID().uuidString, title: title, artistName: artist,
+                              albumTitle: "Album", albumArtistName: albumArtists,
+                              duration: 180, artworkURL: nil,
+                              source: .localFile(fileURL: URL(fileURLWithPath: "/tmp/x.m4a")))
+        return AlbumPresentation.makeSong(from: track, index: 0, albumArtists: albumArtists)
+    }
+
+    func testSongRowHasNoArtistLineWhenArtistsMatchAlbumWithoutFeat() {
+        let song = songRow(title: "Song", artist: "Playboi Carti, Lil Uzi Vert",
+                           albumArtists: "Playboi Carti, Lil Uzi Vert")
+        XCTAssertNil(song.artists)
+        XCTAssertEqual(song.title, "Song")
+    }
+
+    func testSongRowShowsOnlyFeatWhenTitleFeatIsExtraArtist() {
+        let song = songRow(title: "Song (feat. Drake)", artist: "Playboi Carti, Lil Uzi Vert",
+                           albumArtists: "Playboi Carti, Lil Uzi Vert")
+        XCTAssertEqual(song.artists, "feat. Drake")
+        XCTAssertEqual(song.title, "Song")
+    }
+
+    func testSongRowHasNoArtistLineWhenTitleFeatIsAlreadyAlbumArtist() {
+        let song = songRow(title: "Song (feat. Lil Uzi Vert)", artist: "Playboi Carti, Lil Uzi Vert",
+                           albumArtists: "Playboi Carti, Lil Uzi Vert")
+        XCTAssertNil(song.artists)
+        XCTAssertEqual(song.title, "Song")
+    }
+
     private func creditItem(_ credit: String) -> MediaItem {
         MediaItem(id: UUID().uuidString, title: "S", artistName: credit, albumTitle: "Album",
                   albumArtistName: credit, duration: 1, artworkURL: nil,
