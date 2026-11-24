@@ -299,7 +299,7 @@ extension MCUI.ScrubberInteractionViewModel {
         // 0x1cdfb154c
         tooltipTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { [weak self] timer in
             // 0x1ce08083c
-            unread_1ce054f64(timer, self)
+            fn_1ce054f64(timer, self)
         }
     }
 
@@ -308,15 +308,50 @@ extension MCUI.ScrubberInteractionViewModel {
         // 0x1cdfb154c
         sectionDelimiterDismissalTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { [weak self] timer in
             // 0x1ce08087c
-            unread_1ce054290(timer, self, interval)
+            fn_1ce054290(timer, self, interval)
         }
     }
 }
 
-// UNREAD 0x1ce054f64
-func unread_1ce054f64(_ timer: Timer, _ interactionModel: MCUI.ScrubberInteractionViewModel?) { fatalError("UNREAD 0x1ce054f64") }
-// UNREAD 0x1ce054290
-func unread_1ce054290(_ timer: Timer, _ interactionModel: MCUI.ScrubberInteractionViewModel?, _ interval: TimeInterval) { fatalError("UNREAD 0x1ce054290") }
+// 0x1ce054f64
+func fn_1ce054f64(_ timer: Timer, _ interactionModel: MCUI.ScrubberInteractionViewModel?) {
+    timer.invalidate()
+    guard let interactionModel else { return }
+    // 0x1ce202da0
+    if interactionModel.isTooltipPresented {
+        let presented = false
+        // 0x1ce0730a4, 0x1ce084588, 0x1ce08461c
+        withAnimation(global_1e63640f0, completionCriteria: .logicallyComplete) {
+            // 0x1ce080744, 0x1ce054c68
+            interactionModel.isTooltipPresented = presented
+        } completion: {
+            // 0x1ce080764, 0x1ce054d5c
+            if !presented {
+                interactionModel.isMarqueeAnimating = false
+            }
+        }
+    }
+}
+
+// 0x1ce054290
+func fn_1ce054290(_ timer: Timer, _ interactionModel: MCUI.ScrubberInteractionViewModel?, _ interval: TimeInterval) {
+    // 0x1ce2028e0
+    guard let interactionModel, interactionModel.playhead.scrubState != .tracking else {
+        // 0x1cdeb13fc
+        logger_1e6378348.log("ScrubberInteractionViewModel ignoring section delimiter dismissal because the scrubber is tracking.")
+        return
+    }
+    // 0x1cdeb13fc
+    logger_1e6378348.log("ScrubberInteractionViewModel dismissing section delimiters because \(interval) seconds elapsed.")
+    // 0x1ce080888
+    withAnimation(global_1e63783e0) {
+        // 0x1ce05469c
+        interactionModel.showSectionDelimiters = false
+    }
+}
+
+// 0x1ce06e508
+let global_1e63783e0 = Animation.easeOut(duration: 0.75)
 
 extension MCUI.Scrubber {
     // 0x1ce07aba4
@@ -524,20 +559,20 @@ extension MCUI {
         var animatedSeekTargetTime: Double? = nil
         var currentSection: ScrubberSection? = nil
         var showSectionDelimiters = false {
-            didSet { unread_1ce053754(self, oldValue) }
+            didSet { fn_1ce053754(oldValue) }
         }
         @ObservationIgnored var sectionDelimiterDismissalTimer: Timer? = nil
         var isTooltipPresented = false {
-            didSet { unread_1ce054790(self) }
+            didSet { fn_1ce054790(oldValue) }
         }
         @ObservationIgnored var tooltipTimer: Timer? = nil
         @ObservationIgnored var latestJumpDate: Date = .distantPast
         var tooltipSession: TooltipSessionKind = .elapsedTime {
-            didSet { unread_1ce055200(self, oldValue) }
+            didSet { fn_1ce055200(oldValue) }
         }
         @ObservationIgnored var intervalMeasurementStartTime: Double? = nil
         var isMarqueeAnimating = false {
-            didSet { unread_1ce0565a8(self, oldValue) }
+            didSet { fn_1ce0565a8(oldValue) }
         }
         @ObservationIgnored var pauseDetectionTimer: Timer? = nil
         @ObservationIgnored var relativePointPositionAtLastTimerTick: CGFloat = 0
@@ -573,7 +608,9 @@ extension MCUI {
         var playheadPositionTime: Double = 0
         @ObservationIgnored let sections = ScrubberSections()   // 0x1ce07c5a4
         var playbackRate: Double = 1
-        @ObservationIgnored var currentTime: Double = 0
+        @ObservationIgnored var currentTime: Double = 0 {
+            didSet { fn_1ce059540(oldValue) }
+        }
         @ObservationIgnored var playheadPositionTimeLastSet: Date = .distantPast
         @ObservationIgnored var latestDate: Date? = nil {
             didSet {
@@ -584,7 +621,6 @@ extension MCUI {
                     let elapsed = latestDate.timeIntervalSince(oldValue)
                     // 0x1ce2012e8
                     currentTime = min(max(currentTime + elapsed * playbackRate, 0), duration)
-                    unread_1ce059540(self)
                 }
             }
         }
@@ -684,16 +720,68 @@ extension MCUI {
     }
 }
 
-// UNREAD 0x1ce053754
-func unread_1ce053754(_ interactionModel: MCUI.ScrubberInteractionViewModel, _ oldValue: Bool) { fatalError("UNREAD 0x1ce053754") }
-// UNREAD 0x1ce054790
-func unread_1ce054790(_ interactionModel: MCUI.ScrubberInteractionViewModel) { fatalError("UNREAD 0x1ce054790") }
-// UNREAD 0x1ce055200
-func unread_1ce055200(_ interactionModel: MCUI.ScrubberInteractionViewModel, _ oldValue: MCUI.ScrubberInteractionViewModel.TooltipSessionKind) { fatalError("UNREAD 0x1ce055200") }
-// UNREAD 0x1ce0565a8
-func unread_1ce0565a8(_ interactionModel: MCUI.ScrubberInteractionViewModel, _ oldValue: Bool) { fatalError("UNREAD 0x1ce0565a8") }
-// UNREAD 0x1ce059540
-func unread_1ce059540(_ playhead: MCUI.ScrubberPlayhead) { fatalError("UNREAD 0x1ce059540") }
+extension MCUI.ScrubberInteractionViewModel {
+    // 0x1ce053754
+    func fn_1ce053754(_ oldValue: Bool) {
+        // 0x1ce202a78
+        guard oldValue != showSectionDelimiters else { return }
+        // 0x1cdeb13fc
+        logger_1e6378348.log("ScrubberInteractionViewModel.showSectionDelimiters changed to \(self.showSectionDelimiters)")
+    }
+
+    // 0x1ce054790
+    func fn_1ce054790(_ oldValue: Bool) {
+        // 0x1ce202da0
+        guard oldValue != isTooltipPresented else { return }
+        // 0x1cdeb13fc
+        logger_1e6378348.log("ScrubberInteractionViewModel.isTooltipPresented changed to \(self.isTooltipPresented)")
+    }
+
+    // 0x1ce055200
+    func fn_1ce055200(_ oldValue: TooltipSessionKind) {
+        // 0x1ce202ef8, 0x1ce0564c4
+        guard oldValue != tooltipSession else { return }
+        // 0x1cdeb13fc, 0x1cdebcb1c, 0x1cdebcad8
+        logger_1e6378348.log("ScrubberInteractionViewModel.tooltipSession changed to \(String(describing: self.tooltipSession), privacy: .public)")
+    }
+
+    // 0x1ce0565a8
+    func fn_1ce0565a8(_ oldValue: Bool) {
+        // 0x1ce202ea8
+        guard oldValue != isMarqueeAnimating else { return }
+        // 0x1cdeb13fc
+        logger_1e6378348.log("ScrubberInteractionViewModel.isMarqueeAnimating changed from \(oldValue) to \(self.isMarqueeAnimating)")
+    }
+}
+
+extension MCUI.ScrubberPlayhead {
+    // 0x1ce059540
+    func fn_1ce059540(_ oldValue: Double) {
+        // 0x1ce202840
+        guard let duration = sections.duration, let timelineUpdateInterval, currentTime != oldValue else { return }
+        // 0x1ce2028e0
+        if scrubState != .idle {
+            // 0x1ce07d8d8
+            leadingTimestampTime = Int(currentTime)
+            // 0x1ce07d8c8
+            playheadPositionTime = currentTime
+            return
+        }
+        // 0x1ce202930
+        if currentTime < 9223372036854775808.0, Int(currentTime) != leadingTimestampTime {
+            let leadingTime = Int(min(currentTime, duration).rounded(.down))
+            if leadingTimestampTime != leadingTime {
+                // 0x1ce084604
+                leadingTimestampTime = leadingTime
+            }
+        }
+        if timelineUpdateInterval < Date().timeIntervalSince(playheadPositionTimeLastSet) {
+            // 0x1ce0845ec
+            playheadPositionTime = currentTime
+            playheadPositionTimeLastSet = .now
+        }
+    }
+}
 
 extension MCUI.ScrubberViewModel {
     // 0x1ce0502dc
@@ -779,14 +867,17 @@ extension MCUI {
         @Environment(\.colorSchemeContrast) var contrast   // 0x1ce2011b0
         @Environment(\.scrubberTooltipPinsToWindow) var pinToWindow   // 0x1ce203080
 
+        // 0x1ce06c438
         func body(content: Content) -> some View {
-            unread_1ce06c438(self, content)
+            content.overlay(alignment: .topLeading) {
+                unread_1ce06b39c(self)
+            }
         }
     }
 }
 
-// UNREAD 0x1ce06c438
-func unread_1ce06c438(_ modifier: MCUI.ScrubberTooltipModifier, _ content: MCUI.ScrubberTooltipModifier.Content) -> some View { fatalError("UNREAD 0x1ce06c438") }
+// UNREAD 0x1ce06b39c
+func unread_1ce06b39c(_ modifier: MCUI.ScrubberTooltipModifier) -> some View { fatalError("UNREAD 0x1ce06b39c") }
 
 // 0x1ce0610f8
 func fn_1ce0610f8<A: View, B: View, C: View>(_ proxy: GeometryProxy, _ scrubber: MCUI.Scrubber<A, B, C>) -> some View {
