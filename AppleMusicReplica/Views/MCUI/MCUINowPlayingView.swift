@@ -1163,10 +1163,109 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1ce0f8ab8
-        var body: some View { unread_1ce0f6f34() }
+        var body: some View { fn_1ce0f6f34() }
 
-        // UNREAD 0x1ce0f6f34
-        func unread_1ce0f6f34() -> some View { fatalError("UNREAD 0x1ce0f6f34") }
+        // 0x1ce0f6f34
+        func fn_1ce0f6f34() -> some View {
+            let layout = AnyLayout(MCUI.NowPlayingGrabberAligningLayout())   // 0x1ce0f9f08, 0x1d014c840
+            return layout {   // 0x1ce0f9e80, 0x1cdfa63c8
+                fn_1ce0f743c()
+            }
+        }
+
+        // 0x1ce0f743c
+        @ViewBuilder
+        func fn_1ce0f743c() -> some View {
+            let isSingleColumn = hostedContent == nil   // 0x1cdec8c80, 0x1ce0f6dc0
+            DefaultContentView(isSingleColumn: isSingleColumn)   // 0x1ce0f7a84
+                .padding(.trailing, isSingleColumn ? 0 : 51)   // 0x1d014a7c0, 0x1d014ba00
+            if let hostedContent {   // 0x1cdec8c80
+                VStack(alignment: .center, spacing: nil) {   // 0x1d0149970, 0x1ce0f9ef8, 0x1d014c2d0
+                    fn_1ce0f80e0(hostedContent)
+                }
+                .fn_1ce004374()   // 0x1ce004374
+                .padding(.top, deviceMetrics.layoutMargins.top)   // 0x1d014a780, 0x1cdec2854, 0x1d014ba00
+                .transition(MCUI.fn_1cdffc808())   // 0x1cdffc808, 0x1d014af20
+            }
+            // 0x1cdec023c
+        }
+
+        // 0x1ce0f80e0
+        @ViewBuilder
+        func fn_1ce0f80e0(_ id: MCUI.NPVM.NowPlayingHostedContentID) -> some View {
+            if fn_1ce0f6e48() {   // 0x1ce0f8418
+                TrackSectionsButton()   // 0x1ce01735c
+                    .modifier(TrackSectionsPlatterModifier())   // 0x1ce00442c, 0x1d014ba30
+                    .padding(.leading, -16)   // 0x1d014a7a0, 0x1d014ba00
+                    .padding(.trailing, -16)   // 0x1d014a7c0, 0x1d014ba00
+                    .zIndex(100)   // 0x1ce171fdc, 0x1d014b960
+                    .transition(OpacityTransition())   // 0x1d0149580, 0x1ce0fd03c
+            }
+            controller.hostedContent.fn_1cdfd5bb4(id)   // 0x1cded78c8, 0x1cdfd5bb4
+                .transition(MCUI.fn_1cdffc808())   // 0x1cdffc808, 0x1d014af20
+            // 0x1cdec023c
+        }
+
+        // 0x1ce0f6e48
+        func fn_1ce0f6e48() -> Bool {
+            !trackSections.sections.isEmpty   // 0x1cdfff528, 0x1ce20ada8
+        }
+    }
+
+    // 0x1ce24636c
+    fileprivate struct DefaultContentView: View {
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics
+        @MCUI.RootController<A> var controller
+        var isSingleColumn: Bool
+
+        // 0x1ce0f7a84
+        init(isSingleColumn: Bool) {
+            _deviceMetrics = Environment(\.mcuiDeviceMetrics)   // 0x1ce20a8d0
+            _controller = MCUI.RootController<A>()   // 0x1cdebdf88
+            self.isSingleColumn = isSingleColumn
+        }
+
+        // 0x1ce0f9cfc
+        var body: some View { unread_1ce0f8abc() }
+
+        // UNREAD 0x1ce0f8abc
+        func unread_1ce0f8abc() -> some View { fatalError("UNREAD 0x1ce0f8abc") }
+    }
+
+    // 0x1ce23fa64
+    struct TrackSectionsButton: View {
+        @Environment(MCUI.NPVM.TrackSections.self) var trackSections
+        @Environment(\.layout) var layout: MCUI.DeviceMetricsLayout?
+
+        // 0x1ce01735c
+        init() {
+            _trackSections = Environment(MCUI.NPVM.TrackSections.self)   // 0x1cded3764, 0x1d0148150
+            _layout = Environment(\.layout)   // 0x1ce1fdb38
+        }
+
+        // 0x1ce01a34c
+        var body: some View { unread_1ce0183bc() }
+
+        // UNREAD 0x1ce0183bc
+        func unread_1ce0183bc() -> some View { fatalError("UNREAD 0x1ce0183bc") }
+    }
+
+    // 0x1ce23edcc
+    struct TrackSectionsPlatterModifier: ViewModifier {
+        @Environment(MCUI.NPVM.TrackSections.self) var trackSections
+        @Environment(\.mcuiArtworkNamespace) var namespace
+
+        // 0x1ce00442c
+        init() {
+            _trackSections = Environment(MCUI.NPVM.TrackSections.self)   // 0x1cded3764, 0x1d0148150
+            _namespace = Environment(\.mcuiArtworkNamespace)   // 0x1ce1fb368
+        }
+
+        // 0x1ce006a50
+        func body(content: Content) -> some View { unread_1ce004cc4(content) }
+
+        // UNREAD 0x1ce004cc4
+        func unread_1ce004cc4(_ content: Content) -> some View { fatalError("UNREAD 0x1ce004cc4") }
     }
 
     // 0x1ce247548
@@ -1256,6 +1355,51 @@ extension View {
     func fn_1cdfdc360(_ insets: EdgeInsets) -> some View {
         padding(.leading, insets.leading)   // 0x1d014a7a0, 0x1d014ba00
             .padding(.trailing, insets.trailing)   // 0x1d014a7c0, 0x1d014ba00
+    }
+
+    // 0x1ce004374
+    @MainActor func fn_1ce004374() -> ModifiedContent<Self, MCUI.ExpandedPlatterPositionModifier> {
+        modifier(MCUI.ExpandedPlatterPositionModifier())   // 0x1ce00524c, 0x1d014ba30
+    }
+}
+
+extension MCUI {
+    // 0x1ce23edb0
+    struct ExpandedPlatterPositionModifier: ViewModifier {
+        @Environment(NPVM.TrackSections.self) var trackSections
+        @Environment(\.mcuiArtworkNamespace) var namespace
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: NPVM.DeviceMetrics
+
+        // 0x1ce00524c
+        init() {
+            _trackSections = Environment(NPVM.TrackSections.self)   // 0x1cded3764, 0x1d0148150
+            _namespace = Environment(\.mcuiArtworkNamespace)   // 0x1ce1fb368
+            _deviceMetrics = Environment(\.mcuiDeviceMetrics)   // 0x1ce1fb3a8
+        }
+
+        // 0x1ce00b62c
+        func body(content: Content) -> some View { unread_1ce00b124(content) }
+
+        // UNREAD 0x1ce00b124
+        func unread_1ce00b124(_ content: Content) -> some View { fatalError("UNREAD 0x1ce00b124") }
+    }
+
+    // 0x1ce23b6c4
+    struct NowPlayingGrabberAligningLayout: Layout {
+        typealias Cache = Void   // 0x1cdef0478
+
+        // 0x1cdf4985c
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+            proposal.replacingUnspecifiedDimensions()
+        }
+
+        // 0x1cdfa2634
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+            unread_1cdfa2704(bounds, proposal, subviews)
+        }
+
+        // UNREAD 0x1cdfa2704
+        func unread_1cdfa2704(_ bounds: CGRect, _ proposal: ProposedViewSize, _ subviews: Subviews) { fatalError("UNREAD 0x1cdfa2704") }
     }
 }
 
