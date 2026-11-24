@@ -171,7 +171,7 @@ struct ArtistCatalogView: View {
                             downloadSelected()
                         }
                     }
-                    Button(selectMode ? "Done" : "Select") {
+                    Button(selectMode ? "Save" : "Select") {
                         withAnimation {
                             selectMode.toggle()
                             if !selectMode { selectedIDs.removeAll() }
