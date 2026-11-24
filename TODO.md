@@ -5,6 +5,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
+- [ ] Scrubber glow (part of the Apple port).
 - [ ] Mini bar on the phone (owner hasn't seen it yet): buttons, expand, appear/disappear, center view.
 - [ ] Phone launch test to find which unported pieces crash the animation (needs the phone free).
 - [ ] Open/close Apple-exact: no black flash, art flies, single glass, correct sizing.
