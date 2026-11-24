@@ -30,7 +30,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Debug builds add 2 placeholder pages to every artist page for testing the swipe (ArtistPagePlaceholders); remove when done.
 - [ ] Placeholder artist pages show only a line of text; owner wants fake content on them (fake albums/songs) like a real page.
 - [x] Stats, Song Info and artist pages share one page swipe (PageSwipeDrag); artist pages now catch a page mid-slide too.
-- [ ] Library edit icon next to Recently Added: drag albums to reorder, plus up/down arrows (owner, Nov 24); ask what the arrows do.
+- [x] Library: pencil next to Recently Added turns into a checkmark while you drag albums into your own order; a sort button picks Recently Added, Title, Artist, Year or Custom (saved).
+- [ ] Dragging an album to the top or bottom of the screen does not scroll the Library yet.
 - [x] Favorites are saved in Favorites.json in the Music folder: a plain list of song paths (streamed songs by id).
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
