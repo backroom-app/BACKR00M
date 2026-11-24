@@ -320,8 +320,12 @@ enum LibraryScanner {
         // FIX(add-to-library): only file-backed keys can go stale — catalog
         // rows saved via "Add to Library" key by item id (never a path) and
         // must survive every scan.
-        let removedPaths = oldEntries.keys
-            .filter { $0.hasPrefix("/") && !audioPaths.contains($0) }
+        let removedPaths = oldEntries
+            .filter { key, entry in
+                guard case .localFile = entry.item.source else { return false }
+                return key.hasPrefix("/") && !audioPaths.contains(key)
+            }
+            .keys
             .sorted()
         let toParse = urls.filter { url in
             let path = url.path
