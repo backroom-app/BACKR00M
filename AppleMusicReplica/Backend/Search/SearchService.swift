@@ -241,7 +241,17 @@ final class SearchService: ObservableObject {
 
             let t0 = CFAbsoluteTimeGetCurrent()
             func lap(_ step: String) { amrTimingLog("search \(step) at \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms") }
-            let outcomes = await self.fanOut(query: query, limit: limit)
+            var painted = false
+            let outcomes = await self.fanOut(query: query, limit: limit) { outcome in
+                guard !painted, !Task.isCancelled, let hits = outcome.hits, !hits.isEmpty else { return }
+                painted = true
+                let built = Self.buildSections(from: [outcome.id: hits], query: query,
+                                               ranking: self.cache.peek(query)?.ranking ?? AppleSearchRanking.Order())
+                self.sections = built.sections
+                self.alternateSources = built.alternates
+                self.rows = Self.buildRows(ranked: [], songs: built.songs, albums: self.albums)
+                lap("first paint \(outcome.id)")
+            }
             lap("providers")
             guard !Task.isCancelled else { return }
 
@@ -614,7 +624,7 @@ final class SearchService: ObservableObject {
     /// Query every non-benched provider concurrently, each behind a hard
     /// timeout. Results are left in the provider's own order and de-duped; see
     /// `SearchRelevance` for why we no longer re-sort them here.
-    private func fanOut(query: String, limit: Int) async -> [Outcome] {
+    private func fanOut(query: String, limit: Int, onEach: (Outcome) -> Void = { _ in }) async -> [Outcome] {
         let active = providers.filter { !(health[$0.id]?.isBenched ?? false) }
 
         return await withTaskGroup(of: Outcome.self) { group in
@@ -666,6 +676,7 @@ final class SearchService: ObservableObject {
             var collected: [Outcome] = []
             for await outcome in group {
                 amrTimingLog("search provider \(outcome.id) \(Int((CFAbsoluteTimeGetCurrent() - started) * 1000))ms \(outcome.hits.map { "\($0.count) hits" } ?? outcome.error ?? "failed")")
+                onEach(outcome)
                 collected.append(outcome)
             }
             return collected
@@ -944,6 +955,7 @@ final class SearchService: ObservableObject {
     }
 
     nonisolated private static func describe(_ error: Error) -> String {
+        if error is CancellationError { return "cancelled" }
         if let searchError = error as? SearchError {
             return searchError.errorDescription ?? "error"
         }
