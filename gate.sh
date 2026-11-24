@@ -54,6 +54,7 @@ scripts/tests/download-phase.test.sh || exit 1
 scripts/tests/registry-prune.test.sh || exit 1
 scripts/tests/album-order.test.sh || exit 1
 scripts/tests/module-moves.test.sh || exit 1
+scripts/tests/lyric-match.test.sh || exit 1
 scripts/tests/archive-title.test.sh || exit 1
 scripts/list-action-row.sh || exit 1
 scripts/tests/list-action-row.test.sh || exit 1
