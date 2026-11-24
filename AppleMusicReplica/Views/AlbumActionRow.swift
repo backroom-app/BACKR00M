@@ -77,30 +77,50 @@ struct EraActionRow: View {
     }
 }
 
-struct ListActionSection<Content: View>: View {
+struct ListActionSection<Content: View, Footer: View>: View {
     var header: String?
-    var footer: String?
-    var sideInset: CGFloat = 0
-    @ViewBuilder let content: () -> Content
+    var padded: Bool
+    let content: () -> Content
+    let footer: () -> Footer
+
+    init(header: String? = nil, padded: Bool = false,
+         @ViewBuilder content: @escaping () -> Content,
+         @ViewBuilder footer: @escaping () -> Footer) {
+        self.header = header
+        self.padded = padded
+        self.content = content
+        self.footer = footer
+    }
 
     var body: some View {
+        let inset: CGFloat = padded ? 8 : 0
         Section {
             content()
                 .frame(maxWidth: .infinity)
-                .listRowInsets(EdgeInsets(top: 0, leading: sideInset, bottom: 0, trailing: sideInset))
+                .listRowInsets(EdgeInsets(top: 0, leading: inset, bottom: 0, trailing: inset))
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
         } header: {
             if let header { Text(header) }
         } footer: {
-            if let footer { Text(footer) }
+            footer()
         }
         .listSectionSpacing(.compact)
     }
 }
 
-extension ListActionSection {
-    static var buttonInset: CGFloat { 8 }
+extension ListActionSection where Footer == Text? {
+    init(header: String? = nil, footer: String?, padded: Bool = false,
+         @ViewBuilder content: @escaping () -> Content) {
+        self.init(header: header, padded: padded, content: content) { footer.map { Text($0) } }
+    }
+}
+
+extension ListActionSection where Footer == EmptyView {
+    init(header: String? = nil, padded: Bool = false,
+         @ViewBuilder content: @escaping () -> Content) {
+        self.init(header: header, padded: padded, content: content) { EmptyView() }
+    }
 }
 
 struct CircleActionButton: View {

@@ -82,7 +82,7 @@ struct TrimManagerView: View {
                     // rows: red icon, white text, count included. Big-gaps
                     // first (the safe one-tap), then everything.
                     if !silenceSongs.isEmpty {
-                        Section {
+                        ListActionSection(footer: trimmingAll ? "Trimming — originals move to Archive as each one finishes." : nil, padded: true) {
                             if !bigGapSongs.isEmpty && bigGapSongs.count < silenceSongs.count {
                                 UniversalButtonPair(
                                     first: PairAction(title: "Over 1s (\(bigGapSongs.count))", icon: "scissors", disabled: trimmingAll) {
@@ -102,12 +102,7 @@ struct TrimManagerView: View {
                                     Label("Trim all (\(silenceSongs.count))", systemImage: "scissors")
                                 }
                                 .buttonStyle(.universal)
-                                .universalButtonRow()
                                 .disabled(trimmingAll)
-                            }
-                        } footer: {
-                            if trimmingAll {
-                                Text("Trimming — originals move to Archive as each one finishes.")
                             }
                         }
                     } else if scanning {

@@ -33,23 +33,24 @@ struct TagEditorPopoverView: View {
         NavigationStack {
             Form {
                 Section("Artwork") {
-                    HStack(spacing: 14) {
-                        ArtworkView(
-                            url: previewArtworkURL,
-                            size: 68
-                        )
-                        VStack(alignment: .leading, spacing: 8) {
-                            PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                                Label("Choose Cover from Photos…", systemImage: "photo.on.rectangle")
-                            }
-                            .buttonStyle(.glassPillCompact)
-                            Button {
-                                pasteArtworkFromClipboard()
-                            } label: {
-                                Label("Paste Image from Clipboard", systemImage: "doc.on.clipboard")
-                            }
-                            .buttonStyle(.glassPillCompact)
+                    ArtworkView(
+                        url: previewArtworkURL,
+                        size: 68
+                    )
+                }
+
+                ListActionSection(padded: true) {
+                    HStack(spacing: 8) {
+                        PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+                            Label("Choose from Photos", systemImage: "photo.on.rectangle")
                         }
+                        .buttonStyle(.glassPill)
+                        Button {
+                            pasteArtworkFromClipboard()
+                        } label: {
+                            Label("Paste Image", systemImage: "doc.on.clipboard")
+                        }
+                        .buttonStyle(.glassPill)
                     }
                 }
 
@@ -95,7 +96,7 @@ struct TagEditorPopoverView: View {
                     }
                 }
 
-                ListActionSection(sideInset: ListActionSection<EmptyView>.buttonInset) {
+                ListActionSection(padded: true) {
                     Button("Reset to Embedded File Tags", role: .destructive) {
                         resetOverrides()
                     }

@@ -34,7 +34,6 @@ extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Circle> {
 extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
     static var universal: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule()) }
     static var universalCompact: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule(), useFullWidth: false, padding: 6, horizontalPadding: 14) }
-    static var universalDestructive: Self { SolidGlassButtonStyle(fill: .red, text: .white, shape: Capsule()) }
     static var appleSignIn: Self { SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()) }
 }
 
@@ -60,6 +59,26 @@ struct GlassPillButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == GlassPillButtonStyle {
     static var glassPill: Self { GlassPillButtonStyle() }
     static var glassPillCompact: Self { GlassPillButtonStyle(useFullWidth: false, padding: 6, horizontalPadding: 14) }
+}
+
+struct DestructiveButton: View {
+    let title: String
+    let action: () -> Void
+
+    init(_ title: String, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    var body: some View {
+        Button(role: .destructive, action: action) {
+            Text(title).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .tint(.red)
+    }
 }
 
 struct ArtistPlayButton: View {
@@ -131,10 +150,14 @@ private struct FloatingUniversalButton: ViewModifier {
             .overlay {
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
-                    Button(role: role, action: action) {
-                        Text(title)
+                    Group {
+                        if role == .destructive {
+                            DestructiveButton(title, action: action)
+                        } else {
+                            Button(action: action) { Text(title) }
+                                .buttonStyle(.universal)
+                        }
                     }
-                    .buttonStyle(role == .destructive ? .universalDestructive : .universal)
                     .padding(.horizontal, floatingButtonInset)
                     .padding(.bottom, floatingButtonInset)
                 }
