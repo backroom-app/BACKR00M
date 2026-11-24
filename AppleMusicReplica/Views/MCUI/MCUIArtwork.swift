@@ -198,7 +198,7 @@ extension MCUI {
         @RootController<A> var controller                                           // 0x1cdebdf88
         @Environment(NPVM.Presentation.self) var presentation                       // 0x1d0148150
         @Environment(\.layout) var layout: DeviceMetricsLayout?                     // 0x1ce1f9a40
-        // 0x1ce1fa180
+        @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment          // 0x1ce1fa180, 0x1cdf01b50
 
         // 0x1cdff5220
         init(metadataModel: NPVM.MiniPlayerMetadata) {
@@ -206,12 +206,10 @@ extension MCUI {
             _controller = RootController<A>()                                       // 0x1cdebdf88
             _presentation = Environment(NPVM.Presentation.self)                     // 0x1d0148150
             _layout = Environment(\.layout)                                         // 0x1ce1f9a40
+            _artworkTreatment = Environment(\.mcuiDisplayedArtworkTreatment)        // 0x1cdff5324
         }
     }
 }
-
-// UNREAD 0x1cded78c8
-func unread_0x1cded78c8<A: MCUI.NowPlayingController>(_ controller: A) -> any MCUI.NPVM.NowPlayingArtworkTreatment { fatalError("UNREAD 0x1cded78c8") }
 
 extension MCUI.Artwork: View {
     // 0x1cdede7b0
@@ -220,12 +218,12 @@ extension MCUI.Artwork: View {
             ? MCUI.NowPlayingMiniPlayerSpecs.compactSpecs : MCUI.NowPlayingMiniPlayerSpecs.regularSpecs
         let label = String(localized: String.LocalizationValue("Mini Player Artwork"), table: nil, bundle: nil, locale: .current,
                            comment: "Accessibility label for Mini Player artwork")   // 0x1cdededc0
-        let treatment = unread_0x1cded78c8(controller)                                 // UNREAD 0x1cded78c8
+        let treatment = artworkTreatment                                               // 0x1cdedebbc, 0x1cded7934
         let stillAspectRatio = MCUI.miniPlayerStillAspectRatio(treatment)              // 0x1cdedebe0
         Color.clear                                                                    // 0x1cdedebac
             .overlay(alignment: .center) {                                             // 0x1cdedec84
                 // 0x1cdff7624
-                fn_1cdff6934(unread_1cdff6934_owner(), unread_1cdff6934_a(), unread_1cdff6934_b())                                                   // UNREAD 0x1cdff6934
+                fn_1cdff6934()                                                         // 0x1cdff6934
             }
             .frame(maxHeight: specs.artworkMaxHeight, alignment: .center)              // 0x1cdedebf8
             .accessibilityLabel(label)                                                 // 0x1cdedee48
@@ -238,78 +236,13 @@ extension MCUI.Artwork: View {
     }
 
     // 0x1cdff6934
-    func fn_1cdff6934(_ owner: Any, _ a: Any, _ b: Any) -> AnyView {
-        let observed = fn_1cdeb0588(unread_1cdff6934_field20(owner), unread_1cdff6934_field28(owner)) // 0x1cdeb0588
-        // 0x1cdeb0cdc
-        unread_1cdff6934_observationAccess(observed, unread_1cdff6934_keyPath()) // UNREAD 0x1cdff6934
-        if unread_1cdff6934_flag12(observed) { // 0x1cdff69e0
-            return AnyView(unread_1cdff6934_flagged()) // 0x1cdff69ec
+    @ViewBuilder
+    func fn_1cdff6934() -> some View {
+        if presentation.playerStyle == .mini {                                         // 0x1cdff6970, 0x1cdff69d8, 0x1cdff69e0
+            MCUI.NowPlayingView<A>.ArtworkPlaceholder(geometryID: .primary)            // 0x1cded84cc
+            MCUI.NowPlayingView<A>.ArtworkPlaceholder(geometryID: .background)         // 0x1cded84cc
+            MCUI.NowPlayingView<A>.ArtworkPlaceholder(geometryID: .video)              // 0x1cded84cc, 0x1cdeb08f4, 0x1cdec023c
         }
-        let kind0 = fn_1cded84cc(0) // 0x1cded84cc
-        let kind1 = fn_1cded84cc(1) // 0x1cded84cc
-        let kind3 = fn_1cded84cc(3) // 0x1cded84cc
-        let entry = unread_1cdeb08f4(0, a, b) // 0x1cdeb08f4
-        // 0x1cdeeeab4
-        // 0x1cdeb48f4
-        return MCUI.unread_1cdec023c([kind0, kind1, kind3], [entry, entry, entry]) // 0x1cdec023c
-    }
-
-    // 0x1cdeb0588
-    func fn_1cdeb0588(_ object: Any, _ flag: Any) -> Any {
-        return MCUI.fn_1cdeb3038(object, flag as! Bool, "Presentation")
-    }
-
-    // 0x1cded84cc
-
-
-    // UNREAD 0x1cdff6934
-    func unread_1cdff6934_owner() -> Any {
-        fatalError("UNREAD 0x1cdff6934")
-    }
-
-    // UNREAD 0x1cdff6934
-    func unread_1cdff6934_a() -> Any {
-        fatalError("UNREAD 0x1cdff6934")
-    }
-
-    // UNREAD 0x1cdff6934
-    func unread_1cdff6934_b() -> Any {
-        fatalError("UNREAD 0x1cdff6934")
-    }
-
-    // UNREAD 0x1cdff6934
-    func unread_1cdff6934_field20(_ owner: Any) -> Any {
-        fatalError("UNREAD 0x1cdff6934")
-    }
-
-    // UNREAD 0x1cdff6934
-    func unread_1cdff6934_field28(_ owner: Any) -> Bool {
-        fatalError("UNREAD 0x1cdff6934")
-    }
-
-    // UNREAD 0x1cdff6934
-    func unread_1cdff6934_flag12(_ observed: Any) -> Bool {
-        fatalError("UNREAD 0x1cdff6934")
-    }
-
-    // UNREAD 0x1cdff6934
-    func unread_1cdff6934_flagged() -> some View {
-        fatalError("UNREAD 0x1cdff6934")
-    }
-
-    // UNREAD 0x1cdff6934
-    func unread_1cdff6934_keyPath() -> AnyKeyPath {
-        fatalError("UNREAD 0x1cdff6934")
-    }
-
-    // UNREAD 0x1cdff6934
-    func unread_1cdff6934_observationAccess(_ subject: Any, _ keyPath: AnyKeyPath) {
-        fatalError("UNREAD 0x1cdff6934")
-    }
-
-    // UNREAD 0x1cdeb08f4
-    func unread_1cdeb08f4(_ a: Int, _ b: Any, _ c: Any) -> Any {
-        fatalError("UNREAD 0x1cdeb08f4")
     }
 
     // UNREAD 0x1cdeded48
@@ -338,6 +271,31 @@ extension MCUI.Artwork: View {
     }
 
     // 0x1cdedfc50
+}
+#endif
+
+#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
+extension MCUI.NowPlayingView {
+    // 0x1ce23f5fc
+    struct ArtworkPlaceholder: View {
+        let geometryID: MCUI.ArtworkGeometryID
+        @Environment(\.mcuiArtworkNamespace) var namespace   // 0x1ce1fc470, 0x1cded8514
+
+        // 0x1cded84cc
+        init(geometryID: MCUI.ArtworkGeometryID) {
+            self.geometryID = geometryID
+            _namespace = Environment(\.mcuiArtworkNamespace)
+        }
+
+        // 0x1ce014bd0
+        var body: some View { fn_1ce014b54() }
+
+        // 0x1ce014b54
+        func fn_1ce014b54() -> some View {
+            Color.clear   // 0x1ce014b7c
+                .matchedGeometryEffect(id: geometryID, in: namespace, properties: .frame, anchor: .center, isSource: true)   // 0x1cdeea29c, 0x1ce014b94, 0x1ce014b9c, 0x1ce014bb0
+        }
+    }
 }
 #endif
 
@@ -1417,19 +1375,14 @@ func fn_1ce0a93e4(_ state: State<MCUI.ArtworkCornerStyle>?) -> LazyState<MCUI.Ar
     }
     // 0x1ce0a9628, 0x1ce0a963c
     let value = state!.wrappedValue
-    // 0x1ce0a96a0, 0x1ce0a96fc, 0x1ce0a971c
-    return unread_1ce0a96a0(value)
+    // 0x1ce0a9674, 0x1ce0a96a0, 0x1ce0a96cc, 0x1ce0a96fc, 0x1ce0a971c
+    return unsafeBitCast((LazyState<MCUI.ArtworkCornerStyle>.Storage.value(value), nil as AnyObject?), to: LazyState<MCUI.ArtworkCornerStyle>.self)
 }
 
 // 0x1ce0a9794
 func fn_1ce0a9794() -> MCUI.ArtworkCornerStyle {
     // 0x1ce0a97ac, 0x1ce0a97c4, 0x1ce0a9814
     MCUI.ArtworkCornerStyle(radius: 0, style: .circular)
-}
-
-// UNREAD 0x1ce0a96a0
-func unread_1ce0a96a0(_ value: MCUI.ArtworkCornerStyle) -> LazyState<MCUI.ArtworkCornerStyle> {
-    fatalError("UNREAD 0x1ce0a96a0")
 }
 #endif
 
