@@ -62,8 +62,12 @@ struct SearchView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
 
     private var scopeSwitcher: some View {
-        GlassSegmentedControl(options: SearchScope.allCases, label: { $0.title }, selection: $scope)
-            .padding(.horizontal, 20)
+        Picker("Search scope", selection: $scope) {
+            ForEach(SearchScope.allCases) { Text($0.title).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .padding(.horizontal, 20)
     }
 
     var body: some View {
