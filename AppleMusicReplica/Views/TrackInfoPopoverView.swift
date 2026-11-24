@@ -68,7 +68,7 @@ struct TrackInfoPopoverView: View {
             }
             .task { await inspectTrack() }
         }
-        .tint(.white)
+        .tint(nil)
         .frame(idealWidth: 350, idealHeight: 480)
         .preferredColorScheme(.dark)
     }

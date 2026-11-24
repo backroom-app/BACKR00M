@@ -19,7 +19,7 @@ current=$(find "$root" -name '*.swift' -exec awk '
 ' {} + | grep -v '^$' | sort)
 stacks=$(find "$root" -name '*.swift' -exec awk '
   FNR == 1 { open = 0; depth = 0; pending = 0 }
-  pending { pending = 0; if ($0 !~ /\.tint\(/) { print FILENAME "\tNavigationStack without .tint(.white) at line " start } }
+  pending { pending = 0; if ($0 !~ /\.tint\(/) { print FILENAME "\tNavigationStack without .tint(nil) at line " start } }
   open {
     line = $0
     n = gsub(/[({[]/, "&", line); m = gsub(/[])}]/, "&", line)
@@ -34,12 +34,17 @@ stacks=$(find "$root" -name '*.swift' -exec awk '
     if (depth <= 0) pending = 1; else open = 1
   }
 ' {} + | grep -v '^$' | sort)
-current=$(print -r -- "$current"$'\n'"$stacks" | grep -v '^$' | sort)
+texts=$(find "$root" -name '*.swift' ! -name UniversalButton.swift -exec awk '
+  /foregroundStyle\(.*(ModSettings\.(shared\.)?accent|accentColor|Palette\.pillIcon|themePink)/ {
+    s = $0; gsub(/^[ \t]+|[ \t]+$/, "", s); print FILENAME "\t" s
+  }
+' {} + | grep -v '^$' | sort)
+current=$(print -r -- "$current"$'\n'"$stacks"$'\n'"$texts" | grep -v '^$' | sort -u)
 if [[ "$mode" == write ]]; then
   print -r -- "$current" > "$baseline"; exit 0
 fi
 new=$(comm -13 <(sort "$baseline") <(print -r -- "$current") | grep -v '^$')
 if [[ -n "$new" ]]; then
-  print -r -- "Toolbars and confirmation popups use the system color: remove the tint."
+  print -r -- "The accent color is only for toggles and the universal button fill: no accent text, no tinted toolbars or popups."
   print -r -- "$new"; exit 1
 fi
