@@ -118,7 +118,7 @@ extension MCUI {
 
     // 0x1ce247dbc
     // 0x1ce24897c
-    protocol NowPlayingController: AnyObject {
+    @MainActor protocol NowPlayingController: AnyObject {
         associatedtype Lookup: ViewLookup   // 0x1ce247e00, 0x1ce247e08
         associatedtype HostedContent: View   // 0x1ce247df8, 0x1ce247e10
 
