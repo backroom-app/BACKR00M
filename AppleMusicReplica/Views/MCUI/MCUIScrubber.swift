@@ -1039,8 +1039,14 @@ extension MCUI.ScrubberInteractionViewModel {
 @MainActor func fn_1ce06b39c(_ modifier: MCUI.ScrubberTooltipModifier) -> (some View)? {
     let viewModel = modifier.viewModel
     // 0x1ce2028b8
-    guard let scrubberWidth = viewModel.playhead.sections.scrubberWidth else { return nil }
-    guard let position = viewModel.fn_1ce05771c() else { return nil }
+    return viewModel.playhead.sections.scrubberWidth.flatMap { scrubberWidth in
+        viewModel.fn_1ce05771c().map { position in
+            fn_1ce06b39c_present(modifier, viewModel, scrubberWidth, position)
+        }
+    }
+}
+
+@MainActor func fn_1ce06b39c_present(_ modifier: MCUI.ScrubberTooltipModifier, _ viewModel: MCUI.ScrubberInteractionViewModel, _ scrubberWidth: Double, _ position: Float) -> some View {
     // 0x1ce2029f0
     let scrubberScale = viewModel.scrubberScale
     let lowerBound: Double
