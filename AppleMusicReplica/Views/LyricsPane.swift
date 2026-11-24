@@ -291,13 +291,11 @@ struct LyricsPane: View {
                 })
                 .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
                 .sheet(item: $selectedMeaning) { open in
-                    if let lyrics {
                         MeaningSheet(meaning: open.text,
                                      position: meaningIndices(lyrics).firstIndex(of: open.lineIndex).map { $0 + 1 } ?? 1,
                                      count: meaningIndices(lyrics).count,
                                      geniusURL: geniusSearchURL,
                                      step: { stepMeaning(from: open.lineIndex, by: $0) })
-                    }
                 }
                 // FIX(lyrics-follow): the follow must be armed by a TAP, not
                 // blocked by one. The old guard disabled all follow once the
