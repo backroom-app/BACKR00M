@@ -578,6 +578,7 @@ private struct MeaningSheet: View {
     @State private var caught = false
     @State private var rawDx: CGFloat = 0
     private static let armHaptic = UIImpactFeedbackGenerator(style: .soft)
+    private static let textInset: CGFloat = 20
 
     private var detent: PresentationDetent {
         let total = contentHeight + buttonHeight
@@ -668,8 +669,8 @@ private struct MeaningSheet: View {
                     .foregroundStyle(.secondary)
                 MeaningContent(meaning: texts[index])
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
+            .padding(.horizontal, Self.textInset)
+            .padding(.top, Self.textInset)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = max(contentHeight, $0) }
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -703,9 +704,9 @@ private struct MeaningSheet: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Self.textInset / 2)
             .padding(.top, 8)
-            .padding(.bottom, 16)
+            .padding(.bottom, Self.textInset / 2)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonHeight = $0 }
         }
         .presentationDetents([detent])
