@@ -1221,7 +1221,7 @@ struct AlbumDetailView: View {
     private func songSection(_ section: AlbumSection, isFirstSection: Bool = false, isLastSection: Bool) -> some View {
         Section {
             if let header = section.header {
-                sectionHeader(header, songs: section.songs)
+                sectionHeader(header)
             }
             // The header's bottom pad delivers the traced gap header box
             // bottom(586.33) -> first song box top(622.67) = 36.33; row
@@ -1266,18 +1266,9 @@ struct AlbumDetailView: View {
         // separators inside are the traced ones.
         .listSectionSeparator(.hidden, edges: .top)
     }
-    /// the "Unsorted" section renders it identically). When a disc's rows
-    /// mostly carry a DIFFERENT cover than the album header (multi-disc
-    /// albums like 16*29 where each disc has its own art), the disc's own
-    /// cover thumbnails next to its title — otherwise the header art is the
-    /// disc's art and a second copy would just be noise.
-    private func sectionHeader(_ title: String, songs: [Song]) -> some View {
+    private func sectionHeader(_ title: String) -> some View {
         // gap divider(551) -> "Disc 1" box top(574) = 23
         HStack(spacing: 8) {
-            if let discArt = Self.discThumbnail(for: songs, headerArt: album.artworkURL) {
-                ArtworkView(url: discArt, size: 30)
-                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-            }
             Text(title)
                 .font(.system(size: 16, weight: .semibold))
                 .frame(height: 12.33, alignment: .top)
@@ -1301,23 +1292,6 @@ struct AlbumDetailView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden) // must be here too, or the SYSTEM
                                        // separator shows under "Disc N"
-    }
-
-    /// A disc's own cover for its section header: the modal artworkURL
-    /// across the section's rows, when most rows agree on one AND it isn't
-    /// the album header's art. Missing/deleted art reads as no art (nil),
-    /// so the header falls back to text-only like everywhere else.
-    private static func discThumbnail(for songs: [Song], headerArt: URL?) -> URL? {
-        var counts: [URL: Int] = [:]
-        for song in songs {
-            guard let url = song.artworkURL else { continue }
-            if url.isFileURL, !FileManager.default.fileExists(atPath: url.path) { continue }
-            counts[url, default: 0] += 1
-        }
-        guard let (url, n) = counts.max(by: { $0.value < $1.value }),
-              n * 2 >= max(songs.count, 1) else { return nil }
-        if let headerArt, url == headerArt { return nil }
-        return url
     }
 
     /// One song row. The trailing dots Menu is a SIBLING of the row Button
