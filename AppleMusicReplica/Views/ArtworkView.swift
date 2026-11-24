@@ -12,7 +12,7 @@ struct ArtworkView: View {
     var cornerRadius: CGFloat? = nil
     /// Circle crop (artist rows) instead of the rounded rect.
     var circular: Bool = false
-    var decodeNow: Bool = false
+    var showsAnyCachedSizeFirst: Bool = false
 
     private var radius: CGFloat { cornerRadius ?? size * 0.04 }
 
@@ -140,9 +140,8 @@ struct ArtworkView: View {
     private var image: UIImage? {
         guard let url, url.isFileURL else { return nil }
         let maxPixel = CGFloat(ArtworkCache.pixels(for: size))
-        guard let resolved = decodeNow
-                ? Self.resolvedFileImage(url, maxPixel: maxPixel)
-                : Self.cachedFileImage(url, maxPixel: maxPixel) else {
+        guard let resolved = Self.cachedFileImage(url, maxPixel: maxPixel)
+                ?? (showsAnyCachedSizeFirst ? Self.largestCachedFileImage(url) : nil) else {
             Self.holdLastShown.removeValue(forKey: url)
             return nil
         }
@@ -157,6 +156,13 @@ struct ArtworkView: View {
         guard let cached = fileCache[fileCacheKey(path: live.path, bucket: bucket)],
               FileManager.default.fileExists(atPath: live.path) else { return nil }
         return cached
+    }
+
+    static func largestCachedFileImage(_ url: URL) -> UIImage? {
+        let live = ArtworkStore.rebasedArtworkURL(url) ?? url
+        let prefix = live.path + "#"
+        guard FileManager.default.fileExists(atPath: live.path) else { return nil }
+        return fileCache.filter { $0.key.hasPrefix(prefix) }.max { $0.value.size.width < $1.value.size.width }?.value
     }
 
     static func decodeFile(_ url: URL, maxPixel: Int) async -> UIImage? {
@@ -236,7 +242,7 @@ struct ArtworkView: View {
         // (review PR #8).
         .task(id: "\(url?.absoluteString ?? "")|\(ArtworkCache.pixels(for: size))") {
             guard let url, url.isFileURL else { return }
-            if let hit = image {
+            if let hit = Self.cachedFileImage(url, maxPixel: CGFloat(ArtworkCache.pixels(for: size))) {
                 loadedImage = hit
                 return
             }
