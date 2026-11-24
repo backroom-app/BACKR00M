@@ -21,18 +21,56 @@ extension MCUI {
     }
 }
 
-// 0x1ce241fd4, 0x1ce241fcc, 0x1ce06d958, 0x1ce06d51c
+extension MCUI {
+    // 0x1ce241fd4, 0x1ce241fcc
+    struct ScrubberWindowPropertiesModifier: ViewModifier {
+        var viewModel: ScrubberViewModel
 
+        // 0x1ce06d958, 0x1ce06d51c
+        func body(content: Content) -> some View {
+            // 0x1ce06d618, 0x1ce07b254, 0x1ce06d674
+            @Bindable var interactionModel = viewModel.interactionModel
+            // 0x1ce06d744, 0x1ce06d7b0, 0x1ce06d7d0, 0x1cdf257ac, 0x1cdebd834
+            return content.background(alignment: .center) {
+                // 0x1ce06d684, 0x1ce06d690, 0x1ce202c60, 0x1cdf09588
+                // 0x1ce06d6fc, 0x1ce06d708, 0x1ce202c88, 0x1cdf095bc
+                WindowPropertiesReader(windowWidth: $interactionModel.windowWidth, maximumFramesPerSecond: $interactionModel.maximumFramesPerSecond)
+            }
+        }
+    }
 
-            // 0x1ce06d618, 0x1ce06d674
-            // 0x1ce06d690, 0x1ce202c60, 0x1cdf09588
-            // 0x1ce06d708, 0x1ce202c88, 0x1cdf095bc
-            // 0x1ce06d744, 0x1ce06d7b0
-            // 0x1ce202c88
-            // UNREAD 0x1ce06d7d0
+    // 0x1ce241f70
+    struct WindowPropertiesReader: UIViewControllerRepresentable {
+        @Binding var windowWidth: CGFloat?
+        @Binding var maximumFramesPerSecond: Int?
 
-// 0x1ce241f70, 0x1ce06da74
-// UNREAD 0x1ce06da74, 0x1ce241904, 0x1ce06db68
+        // 0x1ce06da74, 0x1ce06d960
+        func makeUIViewController(context: Context) -> WindowPropertiesReaderViewController {
+            WindowPropertiesReaderViewController($windowWidth, $maximumFramesPerSecond)
+        }
+
+        // 0x1cdecfed8
+        func updateUIViewController(_ uiViewController: WindowPropertiesReaderViewController, context: Context) {}
+    }
+
+    // 0x1ce241904
+    final class WindowPropertiesReaderViewController: UIViewController {
+        @Binding var windowWidth: CGFloat?
+        @Binding var maximumFramesPerSecond: Int?
+
+        // 0x1ce06d960, 0x1ce07c24c
+        init(_ windowWidth: Binding<CGFloat?>, _ maximumFramesPerSecond: Binding<Int?>) {
+            _windowWidth = windowWidth
+            _maximumFramesPerSecond = maximumFramesPerSecond
+            super.init(nibName: nil, bundle: nil)
+        }
+
+        // UNREAD 0x1ce241904
+        required init?(coder: NSCoder) { fatalError("UNREAD 0x1ce241904") }
+    }
+}
+
+// UNREAD 0x1ce06db68
 
 // 0x1ce2418b0, 0x1ce0614ac, 0x1ce05dd60, 0x1ce0614b0
 // 0x1ce05dcc0
@@ -61,7 +99,8 @@ func fn_1ce05d890<T>(_ state: State<T>) -> T {
 // UNREAD 0x1ce05e658, 0x1ce05e688, 0x1ce2012e8, 0x1ce05e5b8, 0x1ce05e624
 // 0x1ce05e6e0, 0x1ce201, 0x1ce05e694
 // 0x1ce060f68, 0x1ce05e730, 0x1ce05e794
-// UNREAD 0x1ce07aba4, 0x1ce05e8b0, 0x1ce05e7b8, 0x1ce05e7cc
+// 0x1ce07aba4
+// UNREAD 0x1ce05e8b0, 0x1ce05e7b8, 0x1ce05e7cc
 //   .modifier(ScrubberStateChangeModifier(viewModel:duration:loadingConfiguration:playbackRate:sections:markers:proxy:))  // 0x1ce05ebd0
 //   .onGeometryChange(for: CGFloat.self) { <UNREAD transform> } action: { <closure 0x1ce07ac60 thunk, UNREAD> }  // 0x1ce05eb28
 // 0x1ce05ebd0
@@ -81,7 +120,7 @@ extension MCUI.Scrubber {
         // 0x1d016caa0
         // 0x1ce080d90, 0x1ce080da8, 0x1ce080e88, 0x1ce073730, 0x1ce07a130, 0x1d016c390
         TimelineView(AnimationTimelineSchedule(minimumInterval: nil, paused: paused)) { context in
-            unread_1ce05fc54(context, self)
+            fn_1ce05fc54(context, self)
         }
         // 0x1ce05d890, 0x1ce060dfc
         MCUI.Scrubber<A, B, C>.CompanionViews(
@@ -105,8 +144,240 @@ extension MCUI.Scrubber {
 // 0x1ce07306c
 let global_1e6363d30 = Animation.interpolatingSpring(mass: 1, stiffness: 438.6490844928604, damping: 41.88790204786391, initialVelocity: 0)
 
-// UNREAD 0x1ce05fc54
-func unread_1ce05fc54<A: View, B: View, C: View>(_ context: TimelineViewDefaultContext, _ scrubber: MCUI.Scrubber<A, B, C>) -> some View { fatalError("UNREAD 0x1ce05fc54") }
+// 0x1ce05fc54
+func fn_1ce05fc54<A: View, B: View, C: View>(_ context: TimelineViewDefaultContext, _ scrubber: MCUI.Scrubber<A, B, C>) -> some View {
+    // 0x1ce05dcc0, 0x1ce05d890
+    let viewModel = scrubber.viewModel
+    let interactionModel = viewModel.interactionModel
+    let playhead = interactionModel.playhead
+    let sections = playhead.sections
+    // 0x1ce060240..0x1ce0603b0, 0x1ce2028e0, 0x1ce202a78, 0x1ce202a18
+    let areRaised: Bool
+    if playhead.scrubState == .tracking {
+        areRaised = true
+    } else if interactionModel.showSectionDelimiters {
+        areRaised = !sections.visibleSections.isEmpty
+    } else {
+        areRaised = false
+    }
+    // 0x1ce07a890, 0x1ce2011b0, 0x1ce201388
+    return MCUI.MediaTimelineControl(viewModel: viewModel)
+        // 0x1ce05ff40
+        .modifier(MCUI.ScrubberAccessibilityModifier(viewModel: viewModel))
+        // 0x1ce05ff68, 0x1ce202e00
+        .allowsHitTesting(viewModel.isInteractionEnabled)
+        // 0x1ce05fff0, 0x1ce060870
+        .mask(alignment: .center) { fn_1ce060870(scrubber) }
+        // 0x1ce060064, 0x1ce2028e0, 0x1ce0600f4, 0x1ce202ac0
+        .modifier(MCUI.ScrubberHoverEffectModifier(isTracking: playhead.scrubState == .tracking, rubberbandingInsets: interactionModel.rubberbandingInsets))
+        // 0x1ce0601b0, 0x1ce2030c0, 0x1cdeeeab4, 0x1cdeb48f4
+        .modifier(MCUI.AutomationModifier(identifier: "playbackSlider", attributes: []))
+        // 0x1ce0603d8, 0x1ce202840, 0x1ce060444
+        .modifier(MCUI.MarkersModifier(areRaised: areRaised, scrubberDuration: sections.duration, markers: scrubber.markers, markerSize: 4))
+        // 0x1ce0604a4, 0x1ce2029f0, 0x1d014c980
+        .scaleEffect(interactionModel.scrubberScale, anchor: .center)
+        // 0x1ce060520, 0x1ce202a40
+        .modifier(MCUI.SectionDelimiterModifier(viewModel: viewModel))
+        // 0x1ce06054c, 0x1ce07306c, 0x1ce060584
+        .animation(global_1e6363d30, value: interactionModel.scrubberScale)
+        // 0x1ce0605e0, 0x1ce2030e8
+        .modifier(MCUI.ScrubberOverlayTextModifier())
+        // 0x1ce060618, 0x1ce07a248, 0x1ce081120, 0x1ce06079c
+        .onChange(of: context.date, initial: false) { fn_1ce060afc(scrubber, context) }
+        // 0x1cdebd834, 0x1ce0607e8
+        .padding(.vertical, -8)
+}
+
+// 0x1ce060870
+func fn_1ce060870<A: View, B: View, C: View>(_ scrubber: MCUI.Scrubber<A, B, C>) -> MCUI.ScrubberBufferingMask {
+    // 0x1ce05dcc0, 0x1ce05d890, 0x1ce202f70, 0x1ce202840, 0x1ce2028b8
+    let viewModel = scrubber.viewModel
+    let sections = viewModel.interactionModel.playhead.sections
+    return MCUI.ScrubberBufferingMask(
+        isActive: viewModel.availableDuration != nil,
+        scrubberDuration: sections.duration,
+        durationBuffered: viewModel.availableDuration,
+        scrubberWidth: sections.scrubberWidth,
+        scrubberCurrentTime: viewModel.interactionModel.playhead.currentTime
+    )
+}
+
+// 0x1ce060afc
+func fn_1ce060afc<A: View, B: View, C: View>(_ scrubber: MCUI.Scrubber<A, B, C>, _ context: TimelineViewDefaultContext) {
+    // 0x1ce05dcc0, 0x1ce05d890, 0x1ce2028e0
+    let viewModel = scrubber.viewModel
+    if viewModel.interactionModel.playhead.scrubState == .idle {
+        // 0x1ce060cf4, 0x1cdf257ac, 0x1cdebd834
+        unread_1ce051860(viewModel.interactionModel, context.date)
+    }
+    // 0x1ce001224, 0x1cdef20bc, 0x1cdeb0388
+    if let onTickHandler = scrubber.proxy.onTickHandler {
+        onTickHandler(context.date)
+    }
+}
+
+// UNREAD 0x1ce051860
+func unread_1ce051860(_ interactionModel: MCUI.ScrubberInteractionViewModel, _ date: Date?) { fatalError("UNREAD 0x1ce051860") }
+
+extension MCUI.Scrubber {
+    // 0x1ce07aba4
+    // 0x1ce0613bc
+    func fn_1ce0613bc() {
+        // 0x1ce05dcc0, 0x1ce05d890, 0x1cdedae08
+        unread_1ce055d98(viewModel.interactionModel, tooltipMeasuresInterval)
+    }
+}
+
+// UNREAD 0x1ce055d98
+func unread_1ce055d98(_ interactionModel: MCUI.ScrubberInteractionViewModel, _ measuresInterval: Bool) { fatalError("UNREAD 0x1ce055d98") }
+
+extension MCUI {
+    // 0x1ce24214c
+    struct MediaTimelineControl: View {
+        var viewModel: ScrubberViewModel
+        @Environment(\.colorSchemeContrast) var contrast
+        @Environment(\.scrubberSensitivityInteractionDirection) var sensitivityInteractionDirection
+
+        var body: some View {
+            unread_1ce05d838(self)
+        }
+    }
+
+    // 0x1ce242128
+    struct ScrubberAccessibilityModifier: ViewModifier {
+        var viewModel: ScrubberViewModel
+
+        func body(content: Content) -> some View {
+            unread_1ce073064(self, content)
+        }
+    }
+
+    // 0x1ce242104
+    struct ScrubberBufferingMask: View {
+        var isActive: Bool
+        var scrubberDuration: Double?
+        var durationBuffered: Double?
+        var scrubberWidth: Double?
+        var scrubberCurrentTime: Double
+
+        var body: some View {
+            unread_1ce0692b4(self)
+        }
+    }
+
+    // 0x1ce2420e0
+    struct ScrubberHoverEffectModifier: ViewModifier {
+        var isTracking: Bool
+        var rubberbandingInsets: UIEdgeInsets
+
+        func body(content: Content) -> some View {
+            unread_1ce068a88(self, content)
+        }
+    }
+
+    // 0x1ce2420bc
+    struct MarkersModifier: ViewModifier {
+        var areRaised: Bool
+        var scrubberDuration: Double?
+        var markers: [ScrubberMarker.Value]
+        var markerSize: Double
+
+        func body(content: Content) -> some View {
+            unread_1ce06adc4(self, content)
+        }
+    }
+
+    // 0x1ce242098
+    struct SectionDelimiterModifier: ViewModifier {
+        var viewModel: ScrubberViewModel
+        @Environment(\.pixelLength) var pixelLength
+
+        func body(content: Content) -> some View {
+            unread_1ce069ff8(self, content)
+        }
+    }
+
+    // 0x1ce24ce4c
+    struct ScrubberOverlayTextModifier: ViewModifier {
+        @Environment(\.scrubberOverlayText) var text
+
+        func body(content: Content) -> some View {
+            unread_1ce1c859c(self, content)
+        }
+    }
+
+    // 0x1ce241a90
+    struct ScrubberSensitivityInteractionDirection: OptionSet {
+        var rawValue: UInt
+    }
+
+    // 0x1ce242218
+    struct __Key_scrubberSensitivityInteractionDirection: EnvironmentKey {
+        static let defaultValue = ScrubberSensitivityInteractionDirection(rawValue: 2)   // 0x1ce070768
+    }
+
+    // 0x1ce241a74
+    struct ScrubberLoadingConfiguration {
+        var disableInteraction: Bool
+        var showPlaceholderLabels: Bool
+        var showSpinner: Bool
+        var availableDuration: Double?
+    }
+
+    // 0x1ce2421ac
+    struct __Key_scrubberTooltipEnabled: EnvironmentKey {
+        static let defaultValue = true   // 0x1cdf55010, 0x1cdeef33c
+    }
+
+    // 0x1ce2421f4
+    struct __Key_scrubberTooltipMeasuresInterval: EnvironmentKey {
+        static let defaultValue = false   // 0x1cdeef2a8
+    }
+
+    // 0x1ce24ce70
+    struct __Key_scrubberOverlayText: EnvironmentKey {
+        static let defaultValue: Text? = nil   // 0x1ce02138c
+    }
+}
+
+extension EnvironmentValues {
+    // 0x1cdf08470
+    var scrubberSensitivityInteractionDirection: MCUI.ScrubberSensitivityInteractionDirection {
+        get { self[MCUI.__Key_scrubberSensitivityInteractionDirection.self] }
+        set { self[MCUI.__Key_scrubberSensitivityInteractionDirection.self] = newValue }
+    }
+
+    var scrubberTooltipEnabled: Bool {
+        get { self[MCUI.__Key_scrubberTooltipEnabled.self] }
+        set { self[MCUI.__Key_scrubberTooltipEnabled.self] = newValue }
+    }
+
+    var scrubberTooltipMeasuresInterval: Bool {
+        get { self[MCUI.__Key_scrubberTooltipMeasuresInterval.self] }
+        set { self[MCUI.__Key_scrubberTooltipMeasuresInterval.self] = newValue }
+    }
+
+    // 0x1cdf09854, 0x1ce1c9410
+    var scrubberOverlayText: Text? {
+        get { self[MCUI.__Key_scrubberOverlayText.self] }
+        set { self[MCUI.__Key_scrubberOverlayText.self] = newValue }
+    }
+}
+
+// UNREAD 0x1ce05d838
+func unread_1ce05d838(_ control: MCUI.MediaTimelineControl) -> some View { fatalError("UNREAD 0x1ce05d838") }
+// UNREAD 0x1ce073064
+func unread_1ce073064(_ modifier: MCUI.ScrubberAccessibilityModifier, _ content: MCUI.ScrubberAccessibilityModifier.Content) -> some View { fatalError("UNREAD 0x1ce073064") }
+// UNREAD 0x1ce0692b4
+func unread_1ce0692b4(_ mask: MCUI.ScrubberBufferingMask) -> some View { fatalError("UNREAD 0x1ce0692b4") }
+// UNREAD 0x1ce068a88
+func unread_1ce068a88(_ modifier: MCUI.ScrubberHoverEffectModifier, _ content: MCUI.ScrubberHoverEffectModifier.Content) -> some View { fatalError("UNREAD 0x1ce068a88") }
+// UNREAD 0x1ce06adc4
+func unread_1ce06adc4(_ modifier: MCUI.MarkersModifier, _ content: MCUI.MarkersModifier.Content) -> some View { fatalError("UNREAD 0x1ce06adc4") }
+// UNREAD 0x1ce069ff8
+func unread_1ce069ff8(_ modifier: MCUI.SectionDelimiterModifier, _ content: MCUI.SectionDelimiterModifier.Content) -> some View { fatalError("UNREAD 0x1ce069ff8") }
+// UNREAD 0x1ce1c859c
+func unread_1ce1c859c(_ modifier: MCUI.ScrubberOverlayTextModifier, _ content: MCUI.ScrubberOverlayTextModifier.Content) -> some View { fatalError("UNREAD 0x1ce1c859c") }
 
 // 0x1ce240e1c
 extension MCUI {
@@ -166,6 +437,13 @@ extension MCUI {
         // 0x1ce057614
         init() {}
 
+        var maximumFramesPerSecond: Int? {
+            // 0x1cdf095bc, 0x1ce06d8a8
+            get { playhead.maximumFramesPerSecond }
+            // 0x1cdf095c0, 0x1ce0578f0
+            set { unread_1ce0578f0(self, newValue) }
+        }
+
         // 0x1ce241f1c
         enum TooltipSessionKind {
             case jumpNotification(Double)
@@ -192,14 +470,6 @@ extension MCUI {
         init() {
             unread_1ce059f98(self)
         }
-    }
-
-    // 0x1ce241bfc
-    enum ScrubState {
-        case idle
-        case tracking
-        case decelerating
-        case animating
     }
 
     // 0x1ce241aac
@@ -270,6 +540,9 @@ extension MCUI {
     }
 }
 
+// UNREAD 0x1ce0578f0
+func unread_1ce0578f0(_ interactionModel: MCUI.ScrubberInteractionViewModel, _ value: Int?) { fatalError("UNREAD 0x1ce0578f0") }
+
 // UNREAD 0x1ce059f98
 func unread_1ce059f98(_ playhead: MCUI.ScrubberPlayhead) { fatalError("UNREAD 0x1ce059f98") }
 
@@ -321,6 +594,21 @@ extension MCUI {
     // 0x1ce2418b0
     struct Scrubber<A: View, B: View, C: View> {
         @State var viewModel: ScrubberViewModel
+        // 0x1ce05dca0, 0x1ce061564
+        @Environment(ScrubberProxy.self) var proxy
+        // 0x1ce2011b0
+        @Environment(\.colorSchemeContrast) var contrast
+        // 0x1ce2011e8, 0x1cdf0826c
+        @Environment(\.scrubberTooltipEnabled) var isTooltipEnabled
+        // 0x1ce201210, 0x1cdf082cc
+        @Environment(\.scrubberTimeLabelsVisible) var timeLabelsVisible
+        // 0x1ce201238, 0x1cdf0832c
+        @Environment(\.scrubberTooltipMeasuresInterval) var tooltipMeasuresInterval
+        var duration: Double?
+        var loadingConfiguration: ScrubberLoadingConfiguration
+        var playbackRate: Double
+        var sections: [ScrubberSection]
+        var markers: [ScrubberMarker.Value]
         // 0x1ce05f5d0
         var customLeadingAccessory: A
         // 0x1ce05f60c
@@ -352,15 +640,41 @@ extension MCUI {
 
 // 0x1ce202634
 extension MCUI.Scrubber.CompanionViews: View {
+    // 0x1ce064eb4, 0x1ce06172c
     var body: some View {
-        unread_1ce064eb4(self)
+        // 0x1ce07f3d8, 0x1ce07f3f0, 0x1ce07f408, 0x1ce07f420, 0x1ce07f438, 0x1ce07f450, 0x1d014a620, 0x1d0148320
+        // 0x1ce061de8, 0x1cdfa63c8, 0x1ce07f3c0, 0x1ce07f4bc
+        MCUI.ScrubberCompanionViewLayout() {
+            unread_1ce061e0c(self)
+        }
     }
 }
 
-// UNREAD 0x1ce064eb4
-func unread_1ce064eb4<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View { fatalError("UNREAD 0x1ce064eb4") }
+// UNREAD 0x1ce061e0c
+func unread_1ce061e0c<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View { fatalError("UNREAD 0x1ce061e0c") }
 
-// UNREAD 0x1ce064eb4, 0x1ce2425f8, 0x1ce064da0, 0x1ce06523c, 0x1ce0654a4
+extension MCUI {
+    // 0x1ce242ec8
+    struct ScrubberCompanionViewLayout: Layout {
+        // 0x1ce0872e8
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            unread_1ce0872e8(self, proposal, subviews)
+        }
+
+        // 0x1ce0872ec
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            unread_1ce0872ec(self, bounds, proposal, subviews)
+        }
+    }
+}
+
+// UNREAD 0x1ce0872e8
+func unread_1ce0872e8(_ layout: MCUI.ScrubberCompanionViewLayout, _ proposal: ProposedViewSize, _ subviews: LayoutSubviews) -> CGSize { fatalError("UNREAD 0x1ce0872e8") }
+// UNREAD 0x1ce0872ec
+func unread_1ce0872ec(_ layout: MCUI.ScrubberCompanionViewLayout, _ bounds: CGRect, _ proposal: ProposedViewSize, _ subviews: LayoutSubviews) { fatalError("UNREAD 0x1ce0872ec") }
+
+// 0x1ce064eb4
+// UNREAD 0x1ce2425f8, 0x1ce064da0, 0x1ce06523c, 0x1ce0654a4
 // 0x1ce0660b0, 0x1ce066454, 0x1ce067b3c, 0x1ce066b28
 // 0x1ce068a84, 0x1ce067b40, 0x1ce068a88, 0x1ce068e44, 0x1ce0692b4
 // 0x1ce069ff8, 0x1ce069dfc, 0x1ce06adc4, 0x1ce06ab9c
