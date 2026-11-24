@@ -89,11 +89,8 @@ struct SearchView: View {
                     .contentShape(Rectangle())
                     .onTapGesture { dissolve() }
                 VStack(spacing: 0) {
-                    if !panelExpanded {
-                        scopeSwitcher
-                            .padding(.bottom, 10)
-                            .transition(.move(edge: .top).combined(with: .opacity))
-                    }
+                    scopeSwitcher
+                        .padding(.bottom, 10)
                     searchGlass
                         .padding(.horizontal, 12)
                         .opacity(dissolving ? 0 : 1)
@@ -168,6 +165,7 @@ struct SearchView: View {
             .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         }
         .tint(nil)
+        .ignoresSafeArea(.keyboard)
         .onDisappear { TouchLog.log("search view disappear") }
         .onChange(of: showsPanel) { _, shown in TouchLog.log("search panel \(shown ? "shown" : "hidden") rows \(resultRowCount) searching \(catalog.isSearching)") }
         .onChange(of: barOpen) { _, open in TouchLog.log("search bar \(open ? "open" : "circle")") }
@@ -423,7 +421,7 @@ struct SearchView: View {
     private var showsPanel: Bool { isLanding ? !recentSearches.isEmpty : resultRowCount > 0 }
 
     private var panelHeight: CGFloat {
-        let room = max(0, availableHeight - (panelExpanded ? 52 : 114))
+        let room = max(0, availableHeight - 114)
         let rows = isLanding ? CGFloat(min(recentSearches.count, 5)) * 52 + 44 : resultsPanelHeight
         let collapsed = min(rows + SearchPanelGrabber.height, room)
         return panelExpanded ? room : collapsed
@@ -437,7 +435,9 @@ struct SearchView: View {
     }
 
     private var resultsPanelHeight: CGFloat {
-        CGFloat(max(1, min(resultRowCount, 5))) * resultRowHeight
+        let suggestions = scope == .appleMusic ? catalog.suggestions.count : 0
+        let results = resultRowCount - suggestions
+        return CGFloat(suggestions) * 52 + CGFloat(max(1, min(results, 5))) * resultRowHeight + 10
     }
 
     private var resultRowCount: Int {
