@@ -818,7 +818,7 @@ extension MCUI {
             // 0x1cdeecd44
             collapsedVC!.didMove(toParent: self)
             // 0x1cdeece5c
-            let rootView: EmptyView = { preconditionFailure("UNREAD 0x1cdfbfa54: root SwiftUI view (NowPlayingView + modifiers)") }()
+            let rootView: EmptyView = { preconditionFailure("UNREAD 0x1cdee14c8, 0x1cdeeceb8") }()
             // 0x1cdeecee4
             let hostingController = UIHostingController(rootView: rootView)
             // 0x1cdeecef0
