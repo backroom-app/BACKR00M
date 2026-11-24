@@ -105,7 +105,7 @@ final class MediaLibrary: ObservableObject {
             // Both derived views below are read on every Library/album
             // render (player ticks included) — drop them with the source.
             recentCache = nil
-            dupCacheKey = nil
+            rebuildAlbumIndex()
         }
     }
     /// Apple's "Recently Added" rail: the same albums, newest file first.
@@ -123,11 +123,15 @@ final class MediaLibrary: ObservableObject {
         recentCache = sorted
         return sorted
     }
-    /// Key for the duplicate-copy memo below (cleared with `albums`).
-    fileprivate var dupCacheKey: Set<String>?
-    /// Memoized duplicate-copy map (see `duplicateCopies(in:)`).
-    fileprivate var dupCache: [String: [DuplicateCopy]] = [:]
-    @Published private(set) var isScanning = false
+    private(set) var albumIndex: LibraryAlbumIndex = .empty
+    private var albumsVersion = 0
+    var albumIndexIsCurrent: Bool { albumIndex.version == albumsVersion }
+    let albumIndexDidChange = PassthroughSubject<Void, Never>()
+    @Published private(set) var isScanning = false {
+        didSet {
+            if oldValue != isScanning { albumIndexDidChange.send() }
+        }
+    }
     @Published private(set) var lastImportError: String?
 
     private init() {
@@ -147,6 +151,7 @@ final class MediaLibrary: ObservableObject {
             albums = Self.group(intoAlbums: cached)
             publishedFingerprint = Self.fingerprint(of: cached)
         }
+        rebuildAlbumIndex()
         // Any database write republishes the library (coalesced), so no
         // writer has to remember a refresh call.
         NotificationCenter.default.addObserver(
@@ -154,6 +159,28 @@ final class MediaLibrary: ObservableObject {
         ) { _ in
             Task { @MainActor in MediaLibrary.shared.scheduleRepublish() }
         }
+    }
+
+    private func rebuildAlbumIndex() {
+        albumsVersion += 1
+        let version = albumsVersion
+        let snapshot = albums
+        Task.detached(priority: .userInitiated) {
+            #if DEBUG
+            let started = CFAbsoluteTimeGetCurrent()
+            #endif
+            let index = LibraryAlbumIndex(albums: snapshot, version: version)
+            #if DEBUG
+            TouchLog.log("album build index \(Int((CFAbsoluteTimeGetCurrent() - started) * 1000)) off-main albums=\(snapshot.count)")
+            #endif
+            await self.publishAlbumIndex(index)
+        }
+    }
+
+    private func publishAlbumIndex(_ index: LibraryAlbumIndex) {
+        guard index.version == albumsVersion else { return }
+        albumIndex = index
+        albumIndexDidChange.send()
     }
 
     private var republishPending = false
@@ -698,7 +725,7 @@ extension MediaLibrary {
     /// One same-song copy living in another album: the copy's backend id (to
     /// archive it from this row's menu) and the album it lives in (for the
     /// "Also in:" line). Consumed by AlbumDetailView.SongDuplicate.
-    struct DuplicateCopy: Sendable {
+    struct DuplicateCopy: Sendable, Equatable {
         let sourceID: String
         let albumTitle: String
     }
@@ -708,7 +735,7 @@ extension MediaLibrary {
     /// the library folds with trim + lowercase (ArtworkStore.albumKey,
     /// LocalSearchIndex); this is that fold plus the diacritic pass, so a
     /// compilation whose tags disagree only on accents still matches.
-    private static func duplicateFold(_ raw: String) -> String {
+    private nonisolated static func duplicateFold(_ raw: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let folded = trimmed.folding(options: [.diacriticInsensitive, .caseInsensitive],
                                      locale: nil)
@@ -718,7 +745,7 @@ extension MediaLibrary {
     /// Identity key of a recording: folded title + folded primary artist.
     /// Songs with no artist never match ("" would make every untagged song a
     /// "duplicate" of every other); their key is nil and they are skipped.
-    private static func duplicateKey(of track: MediaItem) -> String? {
+    private nonisolated static func duplicateKey(of track: MediaItem) -> String? {
         let title = duplicateFold(track.title)
         let artist = duplicateFold(track.artistName)
         guard !title.isEmpty, !artist.isEmpty else { return nil }
@@ -745,27 +772,12 @@ extension MediaLibrary {
             }
     }
 
-    /// Map of source id → that song's copies in other albums. The album
-    /// screen computes this once per render and hands AlbumDetailView a
-    /// closure reading it (the alternative — one `duplicates(of:in:)` walk
-    /// per visible row — re-scans the whole library per row).
-    /// Memoized on the album+track id set (cleared with `albums`): the fold
-    /// + per-group sorts run once per library change, not once per album
-    /// render (LocalAlbumView re-renders on player ticks).
-    func duplicateCopies(in albums: [LocalAlbum]) -> [String: [DuplicateCopy]] {
-        // Every caller passes `self.albums`, whose didSet clears the key: an
-        // album count + first/last id is enough to tell. Hashing every track id
-        // on each call cost the album page on every player tick (it observes it).
+    func duplicateCopies(of tracks: [MediaItem]) -> [String: [DuplicateCopy]] {
         guard !isScanning, hasScannedOnce else { return [:] }
-        let key: Set<String> = ["\(albums.count)", albums.first?.id ?? "", albums.last?.id ?? ""]
-        if dupCacheKey == key { return dupCache }
-        let copies = Self.computeDuplicateCopies(in: albums)
-        dupCacheKey = key
-        dupCache = copies
-        return copies
+        return albumIndex.copies(of: tracks)
     }
 
-    private static func computeDuplicateCopies(in albums: [LocalAlbum]) -> [String: [DuplicateCopy]] {
+    nonisolated static func computeDuplicateCopies(in albums: [LocalAlbum]) -> [String: [DuplicateCopy]] {
         var byKey: [String: [(albumID: String, albumTitle: String, track: MediaItem)]] = [:]
         for album in albums {
             for track in album.tracks {
@@ -786,12 +798,6 @@ extension MediaLibrary {
             }
         }
         return copies
-    }
-
-    /// The ids of every track that has at least one copy in another album —
-    /// the yellow-warning badge set for `Album.markingDuplicates`.
-    func duplicateSourceIDs(in albums: [LocalAlbum]) -> Set<String> {
-        Set(duplicateCopies(in: albums).keys)
     }
 }
 
