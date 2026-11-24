@@ -195,7 +195,6 @@
 		BD02AE01099E485617D26CBC /* ArchiveTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DDB2D94C2E72406A51325E /* ArchiveTitle.swift */; };
 		BDDD0FF297B1BFB26C6300DE /* TTMLParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B00C4BAF00341CFBDDEE2F8 /* TTMLParser.swift */; };
 		BE0818B69FB4668EF28C7992 /* VitrineFullscreenPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20F8E13CFA8F7FF14FB339E7 /* VitrineFullscreenPlayer.swift */; };
-		BFB11D7A46AA38D491444D91 /* PageStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = B030684099089BAC5D6BED81 /* PageStack.swift */; };
 		BFEDBB190B75D3720338FEC1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */; };
 		C1BA69BC6BCE2D59FA45F008 /* CatalogMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4D37EDF7AE533E657107EE /* CatalogMerge.swift */; };
 		C20FEDC5BA491EA7616E9F1D /* PlaybackMenuContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66DE540554DE8E8979203CF8 /* PlaybackMenuContent.swift */; };
@@ -476,7 +475,6 @@
 		AC450D9AE7B000FD5E31F119 /* MCUIMount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIMount.swift; sourceTree = "<group>"; };
 		ADBB0F3975D003A77DF8F2ED /* AnimatedArtworkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedArtworkService.swift; sourceTree = "<group>"; };
 		AEA517CE35EF1ACB4492DDD5 /* LyricClipRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricClipRenderer.swift; sourceTree = "<group>"; };
-		B030684099089BAC5D6BED81 /* PageStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageStack.swift; sourceTree = "<group>"; };
 		B1242D9F0FE8236689C73F82 /* MCUINowPlayingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUINowPlayingViewController.swift; sourceTree = "<group>"; };
 		B27AE2766C3E263F2FAE6549 /* MusicBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicBackend.swift; sourceTree = "<group>"; };
 		B3132EE109A25E7FABE52E28 /* Panache.metallib */ = {isa = PBXFileReference; lastKnownFileType = "archive.metal-library"; path = Panache.metallib; sourceTree = "<group>"; };
@@ -674,7 +672,6 @@
 				42BF7193CEEB583C1254F798 /* OnlineAlbumView.swift */,
 				C95BA28A27996669F1CD8643 /* OnlineArtistView.swift */,
 				7FEF1C11D158FBEC2977DC0B /* OnlinePlaylistView.swift */,
-				B030684099089BAC5D6BED81 /* PageStack.swift */,
 				BD783C651BE0B4716D0E5AD8 /* PageSwipeLanding.swift */,
 				7D81DBC3427491E2110D9C66 /* PanacheDirect.swift */,
 				66DE540554DE8E8979203CF8 /* PlaybackMenuContent.swift */,
@@ -1357,7 +1354,6 @@
 				32CDD9AB3DA1D0E8AAEF107C /* OnlineAlbumView.swift in Sources */,
 				D3F6C2B56C7978532AC73843 /* OnlineArtistView.swift in Sources */,
 				558D83C62EFE117F72747914 /* OnlinePlaylistView.swift in Sources */,
-				BFB11D7A46AA38D491444D91 /* PageStack.swift in Sources */,
 				EE51F7AF0A435EBA476EA8B6 /* PageSwipeLanding.swift in Sources */,
 				2CA57CEA7BD3FB92BFFB9FB4 /* PanacheDirect.swift in Sources */,
 				3044AD06E018DEF0040F1BA1 /* PlayHistoryStore.swift in Sources */,
