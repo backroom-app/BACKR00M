@@ -41,9 +41,8 @@ struct TagEditorPopoverView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                                 Label("Choose Cover from Photos…", systemImage: "photo.on.rectangle")
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(Palette.pillIcon)
                             }
+                            .buttonStyle(.universalCompact)
                             Button {
                                 pasteArtworkFromClipboard()
                             } label: {

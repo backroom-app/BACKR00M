@@ -27,6 +27,10 @@ struct SolidGlassButtonStyle<S: Shape>: PrimitiveButtonStyle {
     }
 }
 
+extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Circle> {
+    static var universalCircle: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 8) }
+}
+
 extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
     static var universal: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule()) }
     static var universalCompact: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule(), useFullWidth: false, padding: 6, horizontalPadding: 14) }
