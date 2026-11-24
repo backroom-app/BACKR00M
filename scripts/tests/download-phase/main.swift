@@ -1,0 +1,33 @@
+import Foundation
+
+var failures = 0
+func expect<T: Equatable>(_ actual: T, _ expected: T, _ name: String) {
+    if actual != expected { print("FAIL \(name): got \(actual), expected \(expected)"); failures += 1 }
+}
+
+let failedJob = DownloadJobSnapshot(progress: 0.4, isCompleted: false, error: "link expired")
+let runningJob = DownloadJobSnapshot(progress: 0.5, isCompleted: false, error: nil)
+let doneJob = DownloadJobSnapshot(progress: 1, isCompleted: true, error: nil)
+
+expect(TrackDownloadStatus.make(isOffline: false, job: failedJob), .notDownloaded, "a failed download is not downloading")
+expect(TrackDownloadStatus.make(isOffline: false, job: runningJob), .downloading(0.5), "a running download is downloading")
+expect(TrackDownloadStatus.make(isOffline: false, job: doneJob), .offline, "a finished download is offline")
+expect(TrackDownloadStatus.make(isOffline: true, job: nil), .offline, "a file on disk is offline")
+expect(TrackDownloadStatus.make(isOffline: false, job: nil, skipped: true), .skipped, "skipped stays skipped")
+
+expect(AlbumDownloadSummary.phase([.offline, .offline]), .downloaded, "all offline shows the check")
+expect(AlbumDownloadSummary.phase([.offline, .notDownloaded]), .idle, "partly offline still offers download")
+expect(AlbumDownloadSummary.phase([.offline, .skipped]), .downloaded, "skipped rows do not block the check")
+expect(AlbumDownloadSummary.phase([.skipped]), .idle, "nothing to download is idle")
+expect(AlbumDownloadSummary.phase([]), .idle, "empty is idle")
+expect(AlbumDownloadSummary.phase([.offline, .downloading(0.3)]), .downloading, "any running download shows progress")
+expect(AlbumDownloadSummary.phase([.offline, .notDownloaded, .downloading(0.3)]), .downloading, "running wins over missing")
+expect(AlbumDownloadSummary.phase([.notDownloaded, TrackDownloadStatus.make(isOffline: false, job: failedJob)]), .idle, "a failed download goes back to the arrow")
+
+expect(AlbumDownloadSummary.fraction([]), 1.0, "empty is full")
+expect(AlbumDownloadSummary.fraction([.offline, .notDownloaded]), 0.5, "half done")
+expect(AlbumDownloadSummary.fraction([.downloading(0), .offline]), 0.51, "a started download never reads zero")
+expect(AlbumDownloadSummary.fraction([.skipped, .offline]), 1.0, "skipped rows are not counted")
+
+if failures > 0 { print("\(failures) failed"); exit(1) }
+print("ok: download phase")
