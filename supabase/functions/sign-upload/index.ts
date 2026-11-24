@@ -30,18 +30,25 @@ Deno.serve(async (req) => {
   const { data: drop } = await db.from("drops").select("id").eq("id", drop_id).maybeSingle();
   if (!drop) return json({ error: "drop not found" }, 404);
 
-  const { data: used } = await db.from("tracks").select("bytes");
-  const total = (used ?? []).reduce((s: number, t: { bytes: number }) => s + Number(t.bytes), 0);
-  if (total + bytes > MAX_TOTAL) return json({ error: "storage quota reached (10 GB)" }, 413);
+  const admin = adminClient();
+  const { data: used, error: usedErr } = await admin.rpc("user_bytes", { p_user: user.id });
+  if (usedErr) {
+    console.error(usedErr);
+    return json({ error: "could not start upload" }, 500);
+  }
+  if (Number(used ?? 0) + bytes > MAX_TOTAL) return json({ error: "storage quota reached (10 GB)" }, 413);
 
   const trackId = crypto.randomUUID();
   const key = `u/${user.id}/${drop_id}/${trackId}/v1.${ext}`;
   // Users can't insert tracks themselves (they could point r2_key at someone else's
   // file); the row is written here, with the owner and key this function chose.
-  const { error } = await adminClient().from("tracks").insert({
+  const { error } = await admin.from("tracks").insert({
     id: trackId, drop_id, owner: user.id, title, artist_text: artist_text ?? null, r2_key: key, mime, bytes,
   });
-  if (error) return json({ error: error.message }, 400);
+  if (error) {
+    console.error(error);
+    return json({ error: "could not start upload" }, 400);
+  }
 
   return json({ track_id: trackId, upload_url: await presign("PUT", key, 600) });
 });

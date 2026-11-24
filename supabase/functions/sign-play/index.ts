@@ -19,6 +19,9 @@ Deno.serve(async (req) => {
     const { data: link } = await admin.from("share_links")
       .select("drop_id, expires_at").eq("token", share_token).maybeSingle();
     if (!link || (link.expires_at && new Date(link.expires_at) < new Date())) return json({ error: "link invalid or expired" }, 403);
+    const { data: drop } = await admin.from("drops")
+      .select("visibility").eq("id", link.drop_id).maybeSingle();
+    if (drop?.visibility !== "link") return json({ error: "link invalid or expired" }, 403);
     const { data: track } = await admin.from("tracks")
       .select("r2_key").eq("id", track_id).eq("drop_id", link.drop_id).eq("uploaded", true).is("removed_at", null).maybeSingle();
     key = track?.r2_key ?? null;
