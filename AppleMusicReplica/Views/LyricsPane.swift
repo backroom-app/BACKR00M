@@ -64,6 +64,13 @@ struct LyricsPane: View {
     /// meaning text. A struct (not the obvious tuple) so it is `Equatable` and
     /// can drive `.animation(value:)` — only one is ever open, `nil` = closed.
     @State private var selectedMeaning: OpenMeaning?
+    @State private var touchPoint = TouchPoint()
+    @State private var paneFrame: CGRect = .zero
+    @State private var meaningAnchor: CGPoint = .zero
+
+    private final class TouchPoint {
+        var global: CGPoint = .zero
+    }
     @State private var showAttachLyrics = false
     @State private var showOffsetPopover = false
     @State private var timingOffset: TimeInterval = 0
@@ -236,7 +243,15 @@ struct LyricsPane: View {
         guard let lyrics, lyrics.lines.indices.contains(index),
               let meaning = lyrics.lines[index].meaning else { return }
         LyricMeaningTip().invalidate(reason: .actionPerformed)
+        meaningAnchor = clampedToPane(touchPoint.global)
         selectedMeaning = OpenMeaning(lineIndex: index, text: meaning)
+    }
+
+    private func clampedToPane(_ global: CGPoint) -> CGPoint {
+        CGPoint(
+            x: min(max(global.x - paneFrame.minX, 0), paneFrame.width),
+            y: min(max(global.y - paneFrame.minY, 0), paneFrame.height)
+        )
     }
 
     private static let popoverMeaningLimit = 90
@@ -252,13 +267,17 @@ struct LyricsPane: View {
         )
     }
 
-    private func popoverMeaning(at index: Int) -> Binding<Bool> {
+    private var popoverMeaningOpen: Binding<Bool> {
         Binding(
-            get: { selectedMeaning.map { $0.lineIndex == index && isPopoverMeaning($0.text) } ?? false },
+            get: { selectedMeaning.map { isPopoverMeaning($0.text) } ?? false },
             set: { shown in
-                if !shown, selectedMeaning?.lineIndex == index { selectedMeaning = nil }
+                if !shown { selectedMeaning = nil }
             }
         )
+    }
+
+    private var meaningArrowEdge: Edge {
+        touchPoint.global.y < UIScreen.main.bounds.height / 2 ? .top : .bottom
     }
 
     private func sheetIndices(_ lyrics: Lyrics) -> [Int] {
@@ -320,6 +339,27 @@ struct LyricsPane: View {
                     onEdges(top, bottom)
                 })
                 .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 0, coordinateSpace: .global)
+                        .onChanged { touchPoint.global = $0.location }
+                )
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { paneFrame = $0 }
+                .overlay(alignment: .topLeading) {
+                    Color.clear
+                        .frame(width: 1, height: 1)
+                        .allowsHitTesting(false)
+                        .popover(isPresented: popoverMeaningOpen, attachmentAnchor: .rect(.bounds), arrowEdge: meaningArrowEdge) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                MeaningContent(meaning: selectedMeaning?.text ?? "")
+                                if let geniusSearchURL {
+                                    GeniusButton(url: geniusSearchURL)
+                                }
+                            }
+                            .arrowPopoverStyle(width: 290)
+                            .presentationCompactAdaptation(.popover)
+                        }
+                        .position(meaningAnchor)
+                }
                 .sheet(item: sheetMeaning) { _ in
                     MeaningSheet(texts: sheetIndices(lyrics).compactMap { lyrics.lines[$0].meaning },
                                  geniusURL: geniusSearchURL,
@@ -407,16 +447,6 @@ struct LyricsPane: View {
         }
         .onTapGesture { if let time = line.time { onSeek(time) } }
         .onLongPressGesture(minimumDuration: 0.35) { openMeaning(at: index) }
-        .popover(isPresented: popoverMeaning(at: index), attachmentAnchor: .rect(.bounds)) {
-            VStack(alignment: .leading, spacing: 12) {
-                MeaningContent(meaning: line.meaning ?? "")
-                if let geniusSearchURL {
-                    GeniusButton(url: geniusSearchURL)
-                }
-            }
-            .arrowPopoverStyle(width: 290)
-            .presentationCompactAdaptation(.popover)
-        }
         .animation(.easeInOut(duration: 0.22), value: isActive)
         .accessibilityAddTraits(line.time != nil ? .isButton : [])
         .accessibilityAction(named: "Show meaning") { openMeaning(at: index) }
