@@ -11,6 +11,7 @@ struct SearchView: View {
     enum SearchScope: String, CaseIterable, Identifiable {
         case appleMusic
         case library
+        case lyrics
         case modules
 
         var id: String { rawValue }
@@ -19,6 +20,7 @@ struct SearchView: View {
             switch self {
             case .appleMusic: return "Search"
             case .library: return "Library"
+            case .lyrics: return "Lyrics"
             case .modules: return "Modules"
             }
         }
@@ -50,6 +52,7 @@ struct SearchView: View {
     @State private var barOpen = true
     @State private var dissolving = true
     @State private var poofedIn = false
+    @State private var lyricIndex: [LyricIndexEntry]?
     @State private var typingPaused = false
     @State private var availableWidth: CGFloat = 0
     @Namespace private var glassMorph
@@ -108,6 +111,12 @@ struct SearchView: View {
             .onChange(of: query) { _, newValue in
                 typingPaused = false
                 apply(newValue)
+            }
+            .task(id: scope) {
+                guard scope == .lyrics, lyricIndex == nil else { return }
+                let built = await LyricsService.libraryLyricsIndex()
+                TouchLog.log("lyrics index \(built.count) songs")
+                lyricIndex = built
             }
             .task(id: query) {
                 try? await Task.sleep(for: .milliseconds(500))
@@ -370,6 +379,7 @@ struct SearchView: View {
                 Group {
                 if isLanding { recentSection }
                 if !isLanding, scope == .library { librarySections }
+                if !isLanding, scope == .lyrics { lyricSection }
                 if !isLanding, scope == .appleMusic {
                     // Suggestions, above the results, the way the trace has
                     // them: a 49 px magnifier at x=66 (16.3 pt at 22 pt), text
@@ -473,8 +483,48 @@ struct SearchView: View {
         case .appleMusic:
             return catalog.suggestions.count + catalog.rows.count
                 + moduleSections.reduce(0) { $0 + $1.hits.count }
+        case .lyrics:
+            return lyricHits.count
         case .modules:
             return 0
+        }
+    }
+
+    private struct LyricHit: Identifiable {
+        let track: MediaItem
+        let line: String
+        var id: String { track.id }
+    }
+
+    private var lyricHits: [LyricHit] {
+        (lyricIndex ?? []).compactMap { entry in
+            LyricMatch.firstLine(in: entry.lines, matching: query).map { LyricHit(track: entry.track, line: $0) }
+        }
+    }
+
+    @ViewBuilder
+    private var lyricSection: some View {
+        Section {
+            ForEach(lyricHits) { hit in
+                Button { playLocal(hit.track) } label: {
+                    HStack(spacing: 12) {
+                        ArtworkView(url: hit.track.artworkURL, size: 56)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(kindSubtitle(hit.track.title, artist: hit.track.artistName))
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                            highlighted(hit.line)
+                                .lineLimit(2)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            }
         }
     }
 
