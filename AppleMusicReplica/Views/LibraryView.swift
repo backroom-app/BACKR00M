@@ -215,9 +215,10 @@ struct LibraryView: View {
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
             }
-            .fullScreenCover(isPresented: $showSearch) {
+            .sheet(isPresented: $showSearch) {
                 SearchView(query: $searchQuery, fieldActive: $searchFieldActive)
-                    .presentationBackground(.clear)
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.hidden)
             }
             .onChange(of: searchFieldActive) { _, active in
                 if !active { showSearch = false }
