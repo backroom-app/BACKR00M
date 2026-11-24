@@ -2840,10 +2840,143 @@ extension MCUI {
         }
 
         // 0x1cdf76e60
-        var body: some View { unread_1cdf729c8() }
+        var body: some View { fn_1cdf729c8() }
 
-        // UNREAD 0x1cdf729c8
-        func unread_1cdf729c8() -> some View { fatalError("UNREAD 0x1cdf729c8") }
+        // 0x1cdf729c8
+        func fn_1cdf729c8() -> some View {
+            let eyebrowConfiguration = metadataViewModel.eyebrowConfiguration   // 0x1cdee53fc
+            return VStack(alignment: .leading, spacing: nil) {
+                fn_1cdf73184(eyebrowConfiguration)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)   // 0x1d0148e60
+            .overlay(alignment: .center) {   // 0x1d014b9d0
+                fn_1cdf73dc0(eyebrowConfiguration)   // 0x1cdf7dff8, 0x1cdf7e16c
+            }
+            .lineLimit(1)   // 0x1d014bb40
+        }
+
+        // 0x1cdf73184
+        @ViewBuilder
+        func fn_1cdf73184(_ eyebrowConfiguration: NPVM.EyebrowConfigurationValue) -> some View {
+            if allowsEyebrow, eyebrowConfiguration != NPVM.EyebrowConfigurationValue.none {
+                let eyebrowText: String = if case .text(let text) = metadataViewModel.eyebrowConfiguration { text } else { " " }
+                Text(eyebrowText)
+                    .font(NowPlayingMetadataViewSpecs.FullScreen.Fonts.global_1e635fef0.eyebrow)   // 0x1cdf7a3cc
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // 0x1e01074a0, 0x1d014b260
+                    .padding(.bottom, 2)
+            }
+            Text(metadataViewModel.title)
+                .font(fonts.title)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // 0x1d014b260
+            if allowsSubtitle {
+                Text(metadataViewModel.subtitle ?? " ")
+                    .font(fonts.subtitle)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // 0x1d014b260
+                    .padding(.top, 2)
+            }
+        }
+
+        // 0x1cdf73dc0
+        func fn_1cdf73dc0(_ eyebrowConfiguration: NPVM.EyebrowConfigurationValue) -> some View {
+            VStack(alignment: .leading, spacing: nil) {   // 0x1d014c2d0
+                fn_1cdf746f0(eyebrowConfiguration)   // 0x1cdf7e154, 0x1cdf7e16c
+            }
+            .mcui.coordinatedMarquees()   // 0x1cdead5d8, 0x1ce1412d4
+            .mcui.marqueeFeathering(.trailing, 32)   // 0x1cdee71c4
+            .environment(\.marqueeBoundsRestrictedEdges, [.trailing])   // 0x1ce1f0550, 0x1cdfcfbe4, 0x1ee6a0670
+            .id(fn_1cdf76c78())   // 0x1d014b800
+        }
+
+        // 0x1cdf746f0
+        @ViewBuilder
+        func fn_1cdf746f0(_ eyebrowConfiguration: NPVM.EyebrowConfigurationValue) -> some View {
+            let eyebrowText: String? = switch eyebrowConfiguration {
+            case .text(let text): text
+            case .lookup: " "
+            case .none, .empty: nil
+            }
+            if allowsEyebrow, let eyebrowText {
+                let isLookup: Bool = if case .lookup = eyebrowConfiguration { true } else { false }
+                Text(eyebrowText)
+                    .font(NowPlayingMetadataViewSpecs.FullScreen.Fonts.global_1e635fef0.eyebrow)   // 0x1cdf7a3cc
+                    .frame(maxWidth: isLookup ? .infinity : nil, alignment: .leading)   // 0x1d0148e60
+                    .foregroundStyle(global_1e635ff10)   // 0x1cdf7a468
+                    .modifier(MCUI.PublishGeometryModifier(id: NPVM.NowPlayingGeometryIdentifier(matchedGeometryEffectID: "eyebrow"), isActive: true))   // 0x1ce1f06e0, 0x1cdeeebbc, 0x1d0148f80
+                    .modifier(MCUI.AutomationModifier(identifier: "eyebrow", attributes: []))   // 0x1ce1f06b8
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // 0x1d014b260
+                    .overlay(alignment: .bottomLeading) {   // 0x1d014b9d0
+                        fn_1cdf76894(eyebrowConfiguration)   // 0x1cdf7e188
+                    }
+                    .padding(.bottom, 2)   // 0x1d014ba00
+                    .transition(.asymmetric(insertion: .push(from: .top).combined(with: .opacity), removal: .push(from: .bottom).combined(with: .opacity)))   // 0x1d0177a30, 0x1d0148450, 0x1d0148400, 0x1d014af20
+            }
+            let titleIsAnimating = presentation.playerStyle == .fullScreen   // 0x1cdeb0588, 0x1ce1f0598
+            let titleBadges = metadataViewModel.titleBadges
+            let badgeColor: Color = contrast == .standard ? global_1e6378260 : Color.secondary   // 0x1cded828c, 0x1e0108590
+            let badge: BadgeConfiguration? = titleBadges.isEmpty ? nil : BadgeConfiguration(placement: .appended, display: BadgeConfiguration.Display(badges: titleBadges, foregroundColor: badgeColor, font: nil))   // 0x1ce14e43c
+            MCUI.Marquee(content: fn_1cdf7692c(),
+                         isActive: allowsMarquee,
+                         configuration: MarqueeConfiguration(spacing: 24, rate: 30, delay: 3,   // 0x1ce1ef5b0
+                                                             isAnimating: titleIsAnimating,
+                                                             preferredFrameRateRange: nil,
+                                                             loggingContext: "Fullscreen-Title"),
+                         legacyFeathering: nil)
+                .environment(\.badge, badge)   // 0x1ce1f05c0
+                .environment(\.marqueeMaskStyle, MCUI.DefaultMarqueeMaskStyle())   // 0x1ce1f0638, 0x1ee6b5e30
+                .environment(\.marqueeAnimationDirection, metadataViewModel.title.isNaturallyRTL ? .right : .left)   // 0x1ce1f0660
+                .font(fonts.title)   // 0x1ce1f0688
+                .modifier(MCUI.AutomationModifier(identifier: "title", attributes: []))   // 0x1ce1f06b8
+                .frame(maxWidth: .infinity, alignment: .leading)   // 0x1d0148e60
+                .accessibilityLabel(metadataViewModel.title)   // 0x1d014b430
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // 0x1d014b260
+                .geometryGroup()
+            if let subtitle = metadataViewModel.subtitle, allowsSubtitle {
+                let subtitleIsAnimating = presentation.playerStyle == .fullScreen   // 0x1cdeb0588, 0x1ce1f0598
+                MCUI.Marquee(content: fn_1cdf76b20(subtitle),
+                             isActive: allowsMarquee,
+                             configuration: MarqueeConfiguration(spacing: 24, rate: 30, delay: 3,   // 0x1ce1ef5b0
+                                                                 isAnimating: subtitleIsAnimating,
+                                                                 preferredFrameRateRange: nil,
+                                                                 loggingContext: "Fullscreen-Subtitle"),
+                             legacyFeathering: nil)
+                    .environment(\.marqueeMaskStyle, UIAccessibility.isInvertColorsEnabled ? MCUI.DefaultMarqueeMaskStyle() as any MCUI.MarqueeMaskStyle : MCUI.BackdropMarqueeMaskStyle())   // 0x1d0178610, 0x1ee6b5e30, 0x1ee6b5e50
+                    .environment(\.marqueeAnimationDirection, (metadataViewModel.subtitle?.isNaturallyRTL ?? false) ? .right : .left)   // 0x1ce1f0660
+                    .modifier(MCUI.AutomationModifier(identifier: "subtitle", attributes: []))   // 0x1ce1f06b8
+                    .frame(maxWidth: .infinity, alignment: .leading)   // 0x1d0148e60
+                    .accessibilityLabel(subtitle)   // 0x1d014b430
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // 0x1d014b260
+                    .geometryGroup()
+                    .padding(.top, 2)
+            }
+        }
+
+        // 0x1cdf76894
+        func fn_1cdf76894(_ eyebrowConfiguration: NPVM.EyebrowConfigurationValue) -> MCUI.LookupView<A>? {
+            if case .lookup(let id) = eyebrowConfiguration {
+                return MCUI.LookupView<A>(id: id)   // 0x1ce1c7998
+            }
+            return nil
+        }
+
+        // 0x1cdf7692c
+        func fn_1cdf7692c() -> Text {
+            Text(metadataViewModel.title)
+                .font(fonts.title)
+                .foregroundStyle(global_1e635ff40)   // 0x1cdf7a478, 0x1cdf7e198
+                .underline(accessibilityShowButtonShapes ? metadataViewModel.interaction.value != NPVM.MetadataInteractionValue.none : false, color: nil)   // 0x1cdedae08, 0x1d0178010
+        }
+
+        // 0x1cdf76b20
+        func fn_1cdf76b20(_ subtitle: String) -> Text {
+            Text(subtitle)
+                .font(fonts.subtitle)
+                .foregroundStyle(global_1e635ff28)   // 0x1cdf7a654, 0x1cdf7e198
+        }
+
+        // 0x1cdf76c78
+        func fn_1cdf76c78() -> String {
+            [metadataViewModel.title, metadataViewModel.subtitle].compactMap { $0 }.joined(separator: "")   // 0x1d013d370
+        }
     }
 }
 
@@ -3114,17 +3247,62 @@ extension MCUI.NowPlayingView {
                 guard let state else {   // 0x1ce09dc38
                     return LazyState(wrappedValue: false)   // 0x1cdeef2a8, 0x1d014c870
                 }
-                return unread_1ce09dc94(state.wrappedValue)   // 0x1d014c0f0
+                return fn_1ce09dc94(state)
             }
 
-            // UNREAD 0x1ce09dc94
-            static func unread_1ce09dc94(_ value: Bool) -> LazyState<Bool> { fatalError("UNREAD 0x1ce09dc94") }
+            // 0x1ce09dc94
+            static func fn_1ce09dc94(_ state: State<Bool>) -> LazyState<Bool> {
+                let value = state.wrappedValue   // 0x1d014c0f0
+                return unsafeBitCast((LazyState<Bool>.Storage.value(value), nil as AnyObject?), to: LazyState<Bool>.self)   // 0x1ce09dcec, 0x1ce09dd10, 0x1ce09dd14, 0x1ce09dd50
+            }
 
             // 0x1ce09f408
-            func body(content: Content) -> some View { unread_1ce09f408(content) }
+            func body(content: Content) -> some View { fn_1ce09dd8c(content) }
 
-            // UNREAD 0x1ce09f408
-            func unread_1ce09f408(_ content: Content) -> some View { fatalError("UNREAD 0x1ce09f408") }
+            // 0x1ce09dd8c
+            func fn_1ce09dd8c(_ content: Content) -> some View {
+                content
+                    .onChange(of: lifecycle.transitionPhase, initial: false) { oldValue, newValue in   // 0x1ce205ae8, 0x1ce09fc08, 0x1d014ba50
+                        fn_1ce09e848(oldValue, newValue)
+                    }
+                    .onChange(of: trackSections.sections.map { $0.section }, initial: false) {   // 0x1cdfff528, 0x1ce205b10, 0x1ce073938, 0x1ce09fca4, 0x1d014ba60
+                        fn_1ce09ea34()
+                    }
+                    .onReceive(transportControls.actionSubject) { action in   // 0x1ce000a88, 0x1ce09fd28, 0x1d014bb60
+                        fn_1ce09eda8(action)
+                    }
+                    .mcui.scrubberTooltipMeasuresInterval(__isIntervalVisible.wrappedValue)   // 0x1cdead5d8, 0x1d014c880, 0x1ce070520
+            }
+
+            // 0x1ce09e848
+            func fn_1ce09e848(_ oldValue: MCUI.NPVM.LifecycleTransitionPhase, _ newValue: MCUI.NPVM.LifecycleTransitionPhase) {
+                guard oldValue == .expanding, newValue == .expanded else { return }   // 0x1ce09e8f4
+                MCUI.nowPlayingLogger.log("TimeControlView displaying time control segments because player expanded")   // 0x1e79267a0, 0x1ce09e990
+                proxy.showSectionDelimiters(forDuration: 3.5, delay: 0.1)   // 0x1ce1eb600, 0x1ce06f764
+            }
+
+            // 0x1ce09ea34
+            func fn_1ce09ea34() {
+                guard !trackSections.sections.isEmpty else { return }   // 0x1cdfff528, 0x1ce205b10, 0x1ce09eb70
+                guard lifecycle.transitionPhase == .expanded else { return }   // 0x1ce205ae8, 0x1ce09ebf4
+                MCUI.nowPlayingLogger.log("TimeControlView displaying track sections because sections changed")   // 0x1e79267a0, 0x1ce09ec94
+                proxy.showSectionDelimiters(forDuration: 3.5, delay: 0)   // 0x1ce06f764
+            }
+
+            // 0x1ce09eda8
+            func fn_1ce09eda8(_ action: MCUI.NPVM.TransportButtonAction) {
+                switch action {
+                case .tap:
+                    MCUI.nowPlayingLogger.log("TimeControlView displaying track sections because transport button tapped")   // 0x1e79267a0, 0x1ce09f000
+                    proxy.showSectionDelimiters(forDuration: 3.5, delay: 0)   // 0x1ce06f764
+                case .holdBegin:
+                    MCUI.nowPlayingLogger.log("TimeControlView enabling interval measurement mode because transport button held")   // 0x1e79267a0, 0x1ce09ef3c
+                    __isIntervalVisible.wrappedValue = true   // 0x1d014c890
+                case .holdEnd:
+                    MCUI.nowPlayingLogger.log("TimeControlView disabling interval measurement mode because transport button released")   // 0x1e79267a0, 0x1ce09f0c0
+                    __isIntervalVisible.wrappedValue = false   // 0x1d014c890
+                }
+            }
         }
     }
 
@@ -3134,10 +3312,35 @@ extension MCUI.NowPlayingView {
         var position: MCUI.NowPlayingTimeControlAccessory.Position.Value
 
         // 0x1ce13071c
-        var body: some View { unread_1ce13071c() }
+        var body: some View { fn_1ce130504() }
 
-        // UNREAD 0x1ce13071c
-        func unread_1ce13071c() -> some View { fatalError("UNREAD 0x1ce13071c") }
+        // 0x1ce130504
+        @ViewBuilder func fn_1ce130504() -> some View {
+            if let value = timeControl.customAccessories[position]?.value {   // 0x1cdfff134, 0x1ce20eb50, 0x1cded3154, 0x1ce130610
+                TimeControlAccessoryView(accessory: value)   // 0x1ce1d707c
+                    .modifier(CustomAccessoriesStyleModifier())   // 0x1ce1d9614, 0x1ce134300, 0x1d014ba30
+            }
+        }
+    }
+
+    // 0x1ce24d1e0
+    struct TimeControlAccessoryView: View {
+        var accessory: MCUI.NowPlayingTimeControlAccessory.Value
+
+        // 0x1ce1d8d2c
+        var body: some View { unread_1ce1d8d2c() }
+
+        // UNREAD 0x1ce1d8d2c
+        func unread_1ce1d8d2c() -> some View { fatalError("UNREAD 0x1ce1d8d2c") }
+    }
+
+    // 0x1ce2481f0
+    struct CustomAccessoriesStyleModifier: ViewModifier {
+        // 0x1ce130938
+        func body(content: Content) -> some View { unread_1ce130938(content) }
+
+        // UNREAD 0x1ce130938
+        func unread_1ce130938(_ content: Content) -> some View { fatalError("UNREAD 0x1ce130938") }
     }
 }
 
@@ -3186,14 +3389,57 @@ extension MCUI.NPVM.Markers {
             guard let location = context.location, let scrub = potentialSignificantPositionScrub, abs(location - scrub.startLocation) > 20 else { return }   // 0x1ce1ded34
             potentialSignificantPositionScrub = nil   // 0x1ce1ded48
             MCUI.nowPlayingLogger.log("Scrubber.Markers: Marking new significant playback position for scrub. playback position: \(scrub.startPlaybackPosition)")   // 0x1e79267a0
-            withAnimation(.default) { unread_1ce1df8dc(scrub.startPlaybackPosition) }   // 0x1d014c800, 0x1ce1e0d8c, 0x1d0148680
+            withAnimation(.default) { fn_1ce1df8dc(scrub.startPlaybackPosition) }   // 0x1d014c800, 0x1ce1e0d8c, 0x1d0148680
         case .ended:
             potentialSignificantPositionScrub = nil   // 0x1ce1dee40
         }
     }
 
-    // UNREAD 0x1ce1df8dc
-    func unread_1ce1df8dc(_ position: Double) { fatalError("UNREAD 0x1ce1df8dc") }
+    // 0x1ce1df8dc
+    func fn_1ce1df8dc(_ position: Double) {
+        guard behavior.showSignificantPlaybackPositionMarker else { return }   // 0x1ce21a220, 0x1ce1df9c4
+        guard let existing = significantPosition else {   // 0x1ce21a408, 0x1ce1df9f8
+            significantPosition = position   // 0x1ce1df65c
+            return
+        }
+        MCUI.nowPlayingLogger.log("Scrubber.Markers: Ignoring new significant playback position as a significant position is already indicated. existing: \(existing). proposed: \(position).")   // 0x1e79267a0, 0x1ce1dfac4
+    }
+
+    // 0x1ce1df100
+    func fn_1ce1df100() {
+        if significantPosition == nil {   // 0x1ce21a408, 0x1ce1df254
+            let task = clearSignificantPositionTask   // 0x1ce1df258
+            clearSignificantPositionTask = nil
+            task?.cancel()   // 0x1ce1df284
+            return
+        }
+        if !visibleScrubbers.isEmpty {   // 0x1ce1df294
+            guard clearSignificantPositionTask != nil else { return }   // 0x1ce1df29c
+            MCUI.nowPlayingLogger.log("Scrubber.Markers: Scrubber visible, cancelling significant position timeout.")   // 0x1e79267a0, 0x1ce1df338
+            let task = clearSignificantPositionTask   // 0x1ce1df258
+            clearSignificantPositionTask = nil
+            task?.cancel()   // 0x1ce1df284
+            return
+        }
+        let task = Task<Void, Never>(priority: nil) { @MainActor [weak self] in   // 0x1ce1df36c, 0x1ce1df3f4, 0x1ce1df408, 0x1ce1df54c
+            // 0x1ce1dfb54
+            MCUI.nowPlayingLogger.log("Scrubber.Markers: Scrubber not visible, starting significant position timeout")   // 0x1e79267a0, 0x1ce1dfd94
+            try? await Task.sleep(for: .seconds(120))   // 0x1ce1dfdec, 0x1ce19b9d0
+            // 0x1ce1dffd8, 0x1ce1e0254
+            guard !Task.isCancelled else { return }   // 0x1ce1e0014
+            guard let significant = self?.significantPosition else { return }   // 0x1ce1e0038, 0x1ce1e008c
+            MCUI.nowPlayingLogger.log("Scrubber.Markers: Clearing significant position after timeout: \(significant)")   // 0x1ce1e0114
+            self?.significantPosition = nil   // 0x1ce1e0194
+            if let self {   // 0x1ce1e01bc
+                let task = self.clearSignificantPositionTask   // 0x1ce1e01c4
+                self.clearSignificantPositionTask = nil
+                task?.cancel()   // 0x1ce1e01f0
+            }
+        }
+        let old = clearSignificantPositionTask   // 0x1ce1df56c
+        clearSignificantPositionTask = task
+        old?.cancel()   // 0x1ce1df594
+    }
 }
 
 extension MCUI.MCUINamespace where A: View {
@@ -3205,6 +3451,11 @@ extension MCUI.MCUINamespace where A: View {
     // 0x1ce070430, 0x1ce07052c
     @MainActor func scrubberTooltipEnabled(_ enabled: Bool) -> some View {
         namespaced.environment(\.scrubberTooltipEnabled, enabled)   // 0x1ce2011e8, 0x1d014af80
+    }
+
+    // 0x1ce070520, 0x1ce07052c
+    @MainActor func scrubberTooltipMeasuresInterval(_ measuresInterval: Bool) -> some View {
+        namespaced.environment(\.scrubberTooltipMeasuresInterval, measuresInterval)   // 0x1ce201238, 0x1d014af80
     }
 
     // 0x1ce0706a0
@@ -3554,6 +3805,20 @@ extension MCUI {
 
 // 0x1cdfe7f50, 0x1cdfe7f78
 let global_1e6378260 = Color.white.opacity(0.45)
+
+// 0x1cdf7a664
+func fn_1cdf7a664() -> MCUI.ContrastSensitiveShapeStyle {
+    MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(global_1e6378260.blendMode(.plusLighter)), highContrast: AnyShapeStyle(Color.accentColor))   // 0x1e010b4f8, 0x1d014bbf0, 0x1d01483f0
+}
+
+// 0x1cdf7a468, 0x1e635ff08
+let global_1e635ff10 = fn_1cdf7a664()
+
+// 0x1cdf7a654, 0x1e635ff20
+let global_1e635ff28 = fn_1cdf7a664()
+
+// 0x1cdf7a478, 0x1e635ff38
+let global_1e635ff40 = MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(global_1e6378290.blendMode(.plusLighter)), highContrast: AnyShapeStyle(Color.primary))   // 0x1e010b4f8, 0x1d014be80, 0x1d01483f0
 
 // 0x1cdfc85c0
 let global_1e79266a8 = (UIColor(global_1e6378260), UIColor(global_1e6378260), UIColor(global_1e6378268))
