@@ -132,7 +132,7 @@ extension View {
     @ViewBuilder
     func logsTileTap(_ title: String) -> some View {
         #if DEBUG
-        simultaneousGesture(TapGesture().onEnded { TouchLog.log("album tile tapped \(title)") })
+        simultaneousGesture(TapGesture().onEnded { AlbumDrawClock.tileTapped(); TouchLog.log("album tile tapped \(title)") })
         #else
         self
         #endif
