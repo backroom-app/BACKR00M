@@ -12,6 +12,7 @@
 // 0x1ce23e3a4, 0x1ce2384c0, 0x1ce249a20
 import SwiftUI
 import Combine
+import os
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
 #endif
@@ -323,7 +324,7 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     // 0x1d0148ba0
     // 0x1cdeb0b54
     // 0x1d01480f0
-    _ = unread_1cdeb0ba8(0x1e790c510, 0x1ce1f2250) // 0x1ce1729b0
+    // 0x1cdeb0ba8, 0x1ce1729b0
     // 0x1d0148ba0
     // 0x1d0148ba0
     // 0x1d0148ba0
@@ -335,7 +336,7 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     // 0x1d0148e70
     // 0x1d0148ba0
     // 0x1d0148ba0
-    _ = unread_1cdeb0ba8(0x1e790c8f0, 0x1ce213948) // 0x1ce172c0c
+    // 0x1cdeb0ba8, 0x1ce172c0c
     // 0x1d0148ba0
     // 0x1d0148ba0
     // 0x1d0148320
@@ -1238,8 +1239,23 @@ extension MCUI {
 extension MCUI {
     // 0x1ce2435d4
     class HostedScenePhaseModel: ObservableObject {
-        @Published var scenePhase: ScenePhase
-        var notificationObservers: [Any]
+        // 0x1ce09aff4
+        static let logger_1e790d250 = Logger(subsystem: "com.apple.amp.MediaCoreUI", category: "ScenePhase")
+
+        @Published var scenePhase: ScenePhase {
+            // 0x1cdef1518
+            didSet {
+                Self.logger_1e790d250.log("Updated scenePhase to \(String(describing: self.scenePhase), privacy: .public).")
+            }
+        }
+        var notificationObservers: [Any] {
+            // 0x1ce099bd8
+            willSet {
+                for observer in notificationObservers {
+                    NotificationCenter.default.removeObserver(observer)
+                }
+            }
+        }
         var sceneConnectionObserver: Any?
 
         // 0x1ce099920
@@ -1247,11 +1263,48 @@ extension MCUI {
             _scenePhase = Published(initialValue: .background)   // 0x1ce099ad0
             notificationObservers = []   // 0x1ce099b18
             sceneConnectionObserver = nil   // 0x1ce099b2c
-            unread_1ce099cfc()   // 0x1ce099b34
+            fn_1ce099cfc()   // 0x1ce099b34
         }
 
-        // UNREAD 0x1ce099cfc
-        func unread_1ce099cfc() { fatalError("UNREAD 0x1ce099cfc") }
+        // 0x1ce099cfc
+        func fn_1ce099cfc() {
+            let scenes = UIApplication.shared.connectedScenes   // 0x1ce099dd8, 0x1ce099de8, 0x1ce099e4c
+            guard let scene = scenes.first(where: { $0.session.role == .windowApplication || $0.session.role == .role_1e63651c0 }) else { return }   // 0x1ce099f94, 0x1ce099fa4, 0x1ce09a03c
+            let pairs: [(Notification.Name, ScenePhase)] = [   // 0x1ce09a240
+                (UIScene.didActivateNotification, .active),   // 0x1ce09a258, 0x1e0104a18
+                (UIScene.willDeactivateNotification, .inactive),   // 0x1ce09a2b0, 0x1e0104a20
+                (UIScene.willEnterForegroundNotification, .inactive),   // 0x1ce09a2f0
+                (UIScene.didEnterBackgroundNotification, .background),   // 0x1ce09a338, 0x1e0104a10
+            ]
+            notificationObservers = pairs.map { name, phase -> Any in   // 0x1ce09a3b0, 0x1ce09a678
+                NotificationCenter.default.addObserver(forName: name, object: scene, queue: .main) { [weak self] _ in   // 0x1ce09a5a8, 0x1cdef142c, 0x1cdef1854
+                    MainActor.assumeIsolated {   // 0x1cdef17d0, 0x1ce0eb460
+                        Self.fn_1ce09a858(name, self, phase)   // 0x1ce09b254
+                    }
+                }
+            }
+            let phase: ScenePhase   // 0x1ce09a680
+            switch scene.activationState {
+            case .foregroundActive:
+                phase = .active
+            case .foregroundInactive:
+                phase = .inactive
+            default:
+                phase = .background
+            }
+            if scenePhase != phase {   // 0x1ce09a758
+                scenePhase = phase   // 0x1ce09a7f8, 0x1cdef1518
+            }
+        }
+
+        // 0x1ce09a858
+        static func fn_1ce09a858(_ name: Notification.Name, _ model: HostedScenePhaseModel?, _ phase: ScenePhase) {
+            logger_1e790d250.log("Received scene notification \(name.rawValue, privacy: .public).")   // 0x1ce09aa88
+            guard let model else { return }   // 0x1ce09ab18
+            if model.scenePhase != phase {   // 0x1ce09abac
+                model.scenePhase = phase   // 0x1ce09ac28, 0x1cdef1518
+            }
+        }
     }
 
     // 0x1ce243684
@@ -1263,5 +1316,10 @@ extension MCUI {
             content.environment(\.scenePhase, model.scenePhase)   // 0x1ce205668, 0x1ce205540
         }
     }
+}
+
+extension UISceneSession.Role {
+    // 0x1ce099cc4
+    static let role_1e63651c0 = UISceneSession.Role(rawValue: "SBUIBackgroundContentSceneSessionRole")
 }
 
