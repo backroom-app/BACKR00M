@@ -132,13 +132,7 @@ struct DotMenuButton: UIViewRepresentable {
             // Ours first (top): extras, low priority for one-handed use.
             var rows: [UIMenuElement] = SliderMenuBuilder.children()
             let info = UIAction(title: "Track Info", image: UIImage(systemName: "info.circle")) { _ in self.onTrackInfo() }
-            // A plain row that flips, like Favorite.
-            let animated = ModSettings.shared.animatedCovers
-                ? UIAction(title: "Turn Off Animated Cover", image: UIImage(systemName: "livephoto.slash")) { _ in
-                    ModSettings.shared.animatedCovers = false }
-                : UIAction(title: "Turn On Animated Cover", image: UIImage(systemName: "livephoto")) { _ in
-                    ModSettings.shared.animatedCovers = true }
-            rows.append(UIMenu(options: .displayInline, children: [info, animated]))
+            rows.append(UIMenu(options: .displayInline, children: [info]))
 
             // Apple's menu (screenshot 1.00.50), minus Create Station; View Credits, Share Lyrics and
             // Suggest Less have nothing behind them here yet.
