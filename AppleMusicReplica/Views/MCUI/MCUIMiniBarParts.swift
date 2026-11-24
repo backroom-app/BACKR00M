@@ -318,24 +318,12 @@ extension TrailingView.ApplyAccessibilitySortPriority {
 #endif
 
 
-#if MCUI_UNREAD
-// 0x1cded7c40, 0x1cdec023c, 0x1ce150ed0, 0x1ce14305c
-
-// 0x1cded7c40
-// 0x1cded7c40
-// UNREAD 0x1cdec7280
-#endif
 
 import os
 
 extension MCUI {
     static let marqueeLogger = Logger(subsystem: "com.apple.amp.MediaCoreUI", category: "Marquee") // 0x1ce14c440
     static let marqueeLogObject = OSLog(subsystem: "com.apple.amp.MediaCoreUI", category: "Marquee") // 0x1ce14315c
-
-    // UNREAD 0x1cdec7280
-    static func unread_1cdec7280(_ a0: Any, _ a1: Any, _ a2: Any, _ a3: Any, _ a4: Any) {
-        fatalError("UNREAD 0x1cdec7280")
-    }
 
     // 0x1ce14305c
     static func fn_1ce14305c(_ context: String, _ format: StaticString) {
@@ -417,11 +405,6 @@ extension MCUI {
 
     // 0x1ce1dde48
     static func unread_1ce1dde48(_ flag: Bool, _ tag: Int) { fatalError("UNREAD 0x1ce1dde48") }
-
-    // 0x1ce142888
-    static func fn_1ce142888<Content: View>(_ content: Content, _ loggingContext: String) -> some View {
-        content.onAppear { fn_1ce150ed0(loggingContext) } // 0x1ee6b5000
-    }
 }
 
 

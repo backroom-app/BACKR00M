@@ -31,12 +31,18 @@ extension MCUI.NPVM {
 
         // 0x1ce23cfb4
         enum VideoSource: Equatable {
+            case videoOutput(any MPCVideoOutput)
             case media(MCUI.NowPlayingVideoMediaItem)
 
+            // 0x1cdfcd768
             static func == (lhs: VideoSource, rhs: VideoSource) -> Bool {
                 switch (lhs, rhs) {
                 case let (.media(a), .media(b)):
                     return a.mediaID == b.mediaID && a.isExternalPlaybackActive == b.isExternalPlaybackActive
+                case let (.videoOutput(a), .videoOutput(b)):
+                    return a === b // 0x1cdfcd978
+                default:
+                    return false // 0x1cdfcd960
                 }
             }
         }

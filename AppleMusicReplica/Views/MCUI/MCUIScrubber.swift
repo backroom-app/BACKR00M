@@ -57,7 +57,8 @@ func fn_1ce05d890<T>(_ state: State<T>) -> T {
 }
 
 // 0x1ce05dd60
-// UNREAD 0x1ce05ecd0, 0x1ce05e658, 0x1ce05e688, 0x1ce2012e8, 0x1ce05e5b8, 0x1ce05e624
+// 0x1ce05ecd0
+// UNREAD 0x1ce05e658, 0x1ce05e688, 0x1ce2012e8, 0x1ce05e5b8, 0x1ce05e624
 // 0x1ce05e6e0, 0x1ce201, 0x1ce05e694
 // 0x1ce060f68, 0x1ce05e730, 0x1ce05e794
 // UNREAD 0x1ce07aba4, 0x1ce05e8b0, 0x1ce05e7b8, 0x1ce05e7cc
@@ -70,41 +71,42 @@ func fn_1ce05d890<T>(_ state: State<T>) -> T {
 // 0x1ce061040, 0x1ce06104c
 // UNREAD 0x1ce080d78, 0x1ce06108c, 0x1ce0610c4
 // 0x1ce061044
-// UNREAD 0x1ce05ecd0
 
-// 0x1ce05ecd0
-func fn_1ce05ecd0<A, B, C, D, E, F>(_ a: Bool, _ b: Any, _ c: A.Type, _ d: B.Type, _ e: C.Type, _ f: D.Type, _ g: E.Type, _ h: F.Type) -> Any {
-    // 0x1cdeb0ba8, 0x1ce07a094, 0x1d0148ba0, 0x1d013fdf0, 0x1e8d38a30
-    let schedule = AnimationTimelineSchedule(minimumInterval: nil, paused: a)
-    // UNREAD 0x1ce080d90
-    let timeline = TimelineView(schedule) { _ in unread_1ce080d90() }
-    // UNREAD 0x1ce05f750
-    let flag: Bool = unread_1ce05f750_flag(b)
-    // UNREAD 0x1ce05f958
-    let scale: CGFloat = unread_1ce05f958_scale(b)
-    // UNREAD 0x1ce05fc34
-    let animation: Animation? = unread_1ce05fc34_animation()
-    // 0x1ce07a848, 0x1ce07b0a8, 0x1cdebcc50
-    let offset = timeline.offset(x: 0, y: flag ? 5 : 0)
-    let animatedOffset = offset.animation(animation, value: flag)
-    let scaled = animatedOffset.scaleEffect(scale, anchor: .center)
-    let animatedScale = scaled.animation(animation, value: scale)
-    // UNREAD 0x1ce05fbac
-    // 0x1cdec023c
-    return TupleView((animatedOffset, animatedScale))
+// 0x1ce07aa74
+extension MCUI.Scrubber {
+    // 0x1ce05ecd0
+    @ViewBuilder
+    func fn_1ce05ecd0(_ paused: Bool) -> some View {
+        // 0x1cdeb0ba8, 0x1ce07a094, 0x1d0148ba0, 0x1d013fdf0, 0x1ce05dcc0, 0x1d016cab0
+        // 0x1d016caa0
+        // 0x1ce080d90, 0x1ce080da8, 0x1ce080e88, 0x1ce073730, 0x1ce07a130, 0x1d016c390
+        TimelineView(AnimationTimelineSchedule(minimumInterval: nil, paused: paused)) { context in
+            unread_1ce05fc54(context, self)
+        }
+        // 0x1ce05d890, 0x1ce060dfc
+        MCUI.Scrubber<A, B, C>.CompanionViews(
+            viewModel: viewModel,
+            customLeadingAccessory: customLeadingAccessory,
+            customCenterAccessory: customCenterAccessory,
+            customTrailingAccessory: customTrailingAccessory
+        )
+        // 0x1ce05f6d4, 0x1ce07a848, 0x1d0143930, 0x1ce05f750, 0x1d014b940
+        .offset(x: 0, y: viewModel.interactionModel.playhead.scrubState == .tracking ? 5 : 0)
+        // 0x1ce05f7d0, 0x1ce05fc34, 0x1ce05f7f4, 0x1ce07b0a8, 0x1d014bad0
+        .animation(global_1e6363d30, value: viewModel.interactionModel.playhead.scrubState)
+        // 0x1ce05f8e0, 0x1ce05f958, 0x1d014c980, 0x1cdebcc50, 0x1d014b020
+        .scaleEffect(viewModel.interactionModel.scrubberScale, anchor: .center)
+        // 0x1ce05fa0c, 0x1d014bad0
+        .animation(global_1e6363d30, value: viewModel.interactionModel.scrubberScale)
+        // 0x1ce05fbac, 0x1cdec023c
+    }
 }
 
-// UNREAD 0x1ce080d90
-func unread_1ce080d90() -> some View { fatalError("UNREAD 0x1ce080d90") }
+// 0x1ce07306c
+let global_1e6363d30 = Animation.interpolatingSpring(mass: 1, stiffness: 438.6490844928604, damping: 41.88790204786391, initialVelocity: 0)
 
-// UNREAD 0x1ce05f750
-func unread_1ce05f750_flag(_ model: Any) -> Bool { fatalError("UNREAD 0x1ce05f750") }
-
-// UNREAD 0x1ce05f958
-func unread_1ce05f958_scale(_ model: Any) -> CGFloat { fatalError("UNREAD 0x1ce05f958") }
-
-// UNREAD 0x1ce05fc34
-func unread_1ce05fc34_animation() -> Animation? { fatalError("UNREAD 0x1ce05fc34") }
+// UNREAD 0x1ce05fc54
+func unread_1ce05fc54<A: View, B: View, C: View>(_ context: TimelineViewDefaultContext, _ scrubber: MCUI.Scrubber<A, B, C>) -> some View { fatalError("UNREAD 0x1ce05fc54") }
 
 // 0x1ce240e1c
 extension MCUI {
@@ -126,7 +128,7 @@ extension MCUI {
         // 0x1ce079b20
         init(_ onScrub: @escaping (ScrubContext) -> Void) {
             // 0x1ce07b254, 0x1ce057614
-            interactionModel = unread_1ce057614()
+            interactionModel = ScrubberInteractionViewModel()
             // 0x1ce079da8, 0x1ce08474c, 0x1ce07d8b0, 0x1ce0812bc
             self.onScrub = onScrub
             // 0x1ce079e24, 0x1ce079ef0, 0x1ce079f60, 0x1ce07f684
@@ -142,7 +144,100 @@ extension MCUI {
     }
 
     // 0x1ce2410cc
-    final class ScrubberInteractionViewModel {}
+    @Observable final class ScrubberInteractionViewModel {
+        var windowWidth: CGFloat? = nil
+        var rubberbandingInsets: UIEdgeInsets = .zero
+        var scrubberScale: Double = 1
+        @ObservationIgnored let playhead = ScrubberPlayhead()   // 0x1ce07aa54, 0x1ce059e10
+        var animatedSeekTargetTime: Double? = nil
+        var currentSection: ScrubberSection? = nil
+        var showSectionDelimiters = false
+        @ObservationIgnored var sectionDelimiterDismissalTimer: Timer? = nil
+        var isTooltipPresented = false
+        @ObservationIgnored var tooltipTimer: Timer? = nil
+        @ObservationIgnored var latestJumpDate: Date = .distantPast
+        var tooltipSession: TooltipSessionKind = .elapsedTime
+        @ObservationIgnored var intervalMeasurementStartTime: Double? = nil
+        var isMarqueeAnimating = false
+        @ObservationIgnored var pauseDetectionTimer: Timer? = nil
+        @ObservationIgnored var relativePointPositionAtLastTimerTick: CGFloat = 0
+        @ObservationIgnored var hasPausedMidScrub = false
+
+        // 0x1ce057614
+        init() {}
+
+        // 0x1ce241f1c
+        enum TooltipSessionKind {
+            case jumpNotification(Double)
+            case intervalMeasurement(Double)
+            case elapsedTime
+        }
+    }
+
+    // 0x1ce24144c
+    @Observable final class ScrubberPlayhead {
+        @ObservationIgnored var timelineUpdateInterval: Double? = nil
+        var displayScale: CGFloat? = nil
+        var maximumFramesPerSecond: Int? = nil
+        var scrubState: ScrubState = .idle
+        var leadingTimestampTime: Int = 0
+        var playheadPositionTime: Double = 0
+        @ObservationIgnored let sections = ScrubberSections()   // 0x1ce07c5a4
+        var playbackRate: Double = 1
+        @ObservationIgnored var currentTime: Double = 0
+        @ObservationIgnored var playheadPositionTimeLastSet: Date = .distantPast
+        @ObservationIgnored var latestDate: Date? = nil
+
+        // 0x1ce059e10
+        init() {
+            unread_1ce059f98(self)
+        }
+    }
+
+    // 0x1ce241bfc
+    enum ScrubState {
+        case idle
+        case tracking
+        case decelerating
+        case animating
+    }
+
+    // 0x1ce241aac
+    @Observable final class ScrubberSections {
+        var allSections: [ScrubberSection] = []
+        var duration: Double? = nil
+        var scrubberWidth: Double? = nil
+        var visibleSections: [ScrubberSection] = []
+    }
+
+    // 0x1ce241a3c
+    struct ScrubberSection {
+        var title: String
+        var startTime: Double
+    }
+
+    // 0x1ce2419f4
+    @Observable final class ScrubberProxy {
+        @ObservationIgnored let actionSubject: PassthroughSubject<Action, Never>
+        @ObservationIgnored let seekSubject: CurrentValueSubject<SeekRequest, Never>
+        @ObservationIgnored var onTickHandler: ((Date) -> Void)?
+
+        // 0x1ce241f00
+        enum Action {
+            case jump(by: Double)
+            case showSectionDelimiters(for: Double?, delay: Double)
+            case _setInteractionStateForPPT(state: ScrubState)
+        }
+
+        // 0x1ce241ee4
+        struct SeekRequest {
+            var time: Double
+            var animated: Bool
+        }
+
+        // UNREAD 0x1ce2419f4
+        init() { fatalError("UNREAD 0x1ce2419f4") }
+    }
 
     // 0x1ce241980
     struct ScrubContext {
@@ -175,8 +270,8 @@ extension MCUI {
     }
 }
 
-// UNREAD 0x1ce057614
-func unread_1ce057614() -> MCUI.ScrubberInteractionViewModel { fatalError("UNREAD 0x1ce057614") }
+// UNREAD 0x1ce059f98
+func unread_1ce059f98(_ playhead: MCUI.ScrubberPlayhead) { fatalError("UNREAD 0x1ce059f98") }
 
 // UNREAD 0x1ce0502dc
 func unread_1ce0502dc(_ model: MCUI.ScrubberViewModel, _ duration: Double?) { fatalError("UNREAD 0x1ce0502dc") }
@@ -223,9 +318,18 @@ extension EnvironmentValues {
 }
 
 extension MCUI {
-    struct Scrubber {
+    // 0x1ce2418b0
+    struct Scrubber<A: View, B: View, C: View> {
+        @State var viewModel: ScrubberViewModel
+        // 0x1ce05f5d0
+        var customLeadingAccessory: A
+        // 0x1ce05f60c
+        var customCenterAccessory: B
+        // 0x1ce05f644
+        var customTrailingAccessory: C
+
         // 0x1ce24203c
-        struct CompanionViews<A, B, C, D, E, F> {
+        struct CompanionViews {
             var viewModel: ScrubberViewModel
             var customLeadingAccessory: A
             var customCenterAccessory: B
@@ -245,6 +349,16 @@ extension MCUI {
         }
     }
 }
+
+// 0x1ce202634
+extension MCUI.Scrubber.CompanionViews: View {
+    var body: some View {
+        unread_1ce064eb4(self)
+    }
+}
+
+// UNREAD 0x1ce064eb4
+func unread_1ce064eb4<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View { fatalError("UNREAD 0x1ce064eb4") }
 
 // UNREAD 0x1ce064eb4, 0x1ce2425f8, 0x1ce064da0, 0x1ce06523c, 0x1ce0654a4
 // 0x1ce0660b0, 0x1ce066454, 0x1ce067b3c, 0x1ce066b28

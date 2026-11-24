@@ -1,30 +1,20 @@
 import SwiftUI
 
 #if MCUI_NEEDS_MCUI
-extension MCUI {
     // 0x1cdee8944
     // 0x1ce13d210
-    struct MiniPlayerAccessoryItem<A: NowPlayingController, AccessoryModifier: ViewModifier>: View {
-        let id: NowPlayingMiniPlayerAccessoryID
-        let accessory: MiniPlayerAccessoryView<A, AccessoryModifier>
-
+    extension MCUI.MiniPlayerAccessoryView {
         // 0x1cdee2dac
-        func fn_1cdee2dac() -> CGFloat? {
+        func fn_1cdee2dac(_ id: NowPlayingMiniPlayerAccessoryID) -> CGFloat? {
             if case .standard(let name) = id.value, name == "LiveBadge" {
                 return nil
             }
-            return accessory.defaultItemSize
-        }
-
-        // 0x1cdee2d84
-        func fn_1cdee2d84<Content>(_ content: () -> Content) -> Content {
-            content()
+            return defaultItemSize
         }
 
         // 0x1ce13bf00
         @ViewBuilder
-        func fn_1ce13bf00() -> some View {
-            Group {
+        func fn_1ce13bf00(_ id: NowPlayingMiniPlayerAccessoryID) -> some View {
                 if id == NowPlayingMiniPlayerAccessoryID(value: .standard("Backwards")) { // 0x1ce13c878
                     BackwardsTransportButton<A>() // 0x1ce13d0d0
                 } else if id == NowPlayingMiniPlayerAccessoryID(value: .standard("Center")) { // 0x1ce13c998
@@ -37,46 +27,47 @@ extension MCUI {
                 } else if id == NowPlayingMiniPlayerAccessoryID(value: .standard("LiveBadge")) { // 0x1ce13cd54
                     LiveBadge() // 0x1ce13d170
                         .padding(.trailing, nil) // 0x1d014ba00
-                } else if case .lookup(let lookupID) = id.value { // 0x1ce13ce74
+                } else if case .lookup(let lookupID, _) = id.value { // 0x1ce13ce74
                     fn_1cdeea158(lookupID) // 0x1cdeea158
                 } else {
                     EmptyView() // 0x1ce13ce94
                 }
-            }
         }
 
         // 0x1cdeea158
         @ViewBuilder
         func fn_1cdeea158(_ lookupID: NowPlayingLookupID) -> some View {
-            let provider = accessory.controller.viewProvider // 0x1cded78c8
+            let provider = controller.viewProvider // 0x1cded78c8
             if let index = provider.ids.firstIndex(of: lookupID) { // 0x1cdeea1c4
                 provider.lookup.view(atIndex: index) // 0x1cdeea230
             }
         }
 
-        // 0x1ce13bb84
-        func unread_1ce13bb84() -> Bool { fatalError("UNREAD 0x1ce13bb84") }
-
         // 0x1ce13b0d4
-        var body: some View {
-            let size = fn_1cdee2dac() // 0x1cdee2dac
-            let isWide = unread_1ce13bb84()
-            fn_1cdee2d84 { fn_1ce13bf00() } // 0x1cdee2d84
-                .modifier(accessory.accessoryModifier) // 0x1d014ba30
+        func fn_1ce13b0d4(_ id: NowPlayingMiniPlayerAccessoryID) -> some View {
+            // 0x1cdeee930
+            let size = fn_1cdee2dac(id) // 0x1cdee2dac
+            let isWide: Bool // 0x1ce13bb84
+            if case .lookup(_, sizingBehavior: .idealWidth) = id.value {
+                isWide = true
+            } else {
+                isWide = false
+            }
+            return Group { fn_1ce13bf00(id) } // 0x1cdee2d84, 0x1ce13d2cc
+                .modifier(accessoryModifier) // 0x1d014ba30
                 .fixedSize(horizontal: isWide, vertical: false) // 0x1d014baf0
-                .frame(width: isWide ? nil : size, height: size, alignment: .center) // 0x1d014b8f0
-                .dynamicTypeSize(unread_1ce13b0d4_dynamicTypeSize()) // 0x1d014b250
+                .frame(width: isWide ? nil : size, height: size, alignment: .center) // 0x1d014b8f0, 0x1d014c730
+                .dynamicTypeSize(.large) // 0x1d014b250
                 // 0x1cdeeea4c
                 .contentShape(Rectangle(), eoFill: false) // 0x1d014b090
-                // 0x1cdeef930
-                .contentShape(.hoverEffect, Circle(), eoFill: false) // 0x1d014b0a0
-                // 0x1cdeefac4
-                .hoverEffect(.automatic, isEnabled: true) // 0x1d014afa0
+                // 0x1cdebcc50, 0x1cdeef930
+                .contentShape(.hoverEffect, Circle(), eoFill: false) // 0x1d014b0a0, 0x1d016c6f0
+                // 0x1cdebcc50, 0x1cdeee7e4
+                .hoverEffect(.automatic, isEnabled: true) // 0x1d014afa0, 0x1cdeefac4
         }
-
-        // UNREAD 0x1ce13b0d4
-        func unread_1ce13b0d4_dynamicTypeSize() -> DynamicTypeSize { fatalError("UNREAD 0x1ce13b0d4") }
     }
+
+extension MCUI {
 
     // 0x1ce13d170
     struct LiveBadge: View {

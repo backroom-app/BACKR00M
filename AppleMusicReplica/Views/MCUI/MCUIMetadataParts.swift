@@ -116,30 +116,28 @@ extension MCUI {
         // 0x1cdf55fec
         func body(content: Content) -> some View {
             // 0x1cdf55674
-            fn_1ce0ede38(
-                Button(action: { fn_1cdf56ae0(self) }) {
-                    // 0x1cdf56b64
-                    content
-                }
-                .buttonStyle(PlainButtonStyle())
-            )
+            Button(action: { fn_1cdf56ae0(self) }) {
+                // 0x1cdf56b64
+                content
+            }
+            .buttonStyle(PlainButtonStyle())
+            // 0x1ce0ede38, 0x1cdf55e3c
+            .onGeometryChange(for: CGRect.self, of: { proxy in proxy.frame(in: .global) }, action: { value in
+                // 0x1cdf56b70, 0x1cdf55f48
+                _frameContainer.wrappedValue.frame = value
+            })
         }
 
         // 0x1cdf56ae0
         func fn_1cdf56ae0(_ modifier: Self) {
-            modifier.unread_1cdf55c64()
+            modifier.fn_1cdf55c64()
         }
 
-        // UNREAD 0x1cdf55c64
-        func unread_1cdf55c64() { fatalError("UNREAD 0x1cdf55c64") }
-
-        // 0x1ce0ede38
-        func fn_1ce0ede38<V: View>(_ view: V) -> some View {
-            view.modifier(unread_1ce0ede38_geometryAction())
+        // 0x1cdf55c64
+        func fn_1cdf55c64() {
+            controller.performMetadataButtonAction(NPVM.MetadataButtonAction(source: source, sourceFrameInWindow: _frameContainer.wrappedValue.frame)) // 0x1cdf55cbc, 0x1cdf55cf4, 0x1cdf55d3c
+            controller.metadataButtonAction() // 0x1cdf55d58, 0x1cdf55d78
         }
-
-        // UNREAD 0x1ce0ede38
-        func unread_1ce0ede38_geometryAction() -> EmptyModifier { fatalError("UNREAD 0x1ce0ede38") }
     }
 }
 

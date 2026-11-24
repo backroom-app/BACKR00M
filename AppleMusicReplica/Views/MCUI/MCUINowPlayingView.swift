@@ -409,7 +409,7 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     // 0x1ce173ae4, 0x1d014b9d0
     // 0x1d013fe10
     // 0x1d013fe10
-    let r1ce173b54 = unread_1ce138b08() // 0x1ce173b54
+    // 0x1ce173b54, 0x1ce138b08
     let r1ce173b74 = Alignment.center // 0x1ce173b74
     _ = unread_1cdeb0b54(r1ce173b74) // 0x1ce173b90
     _ = unread_1ce1778cc(r1ce173b74) // 0x1ce173bec
@@ -417,7 +417,7 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     // 0x1d013fe10
     // 0x1ce1778cc
     let r1ce173c2c = unread_1d014aea0(r1ce173b74) // 0x1ce173c2c
-    let r1ce173c5c = unread_1ce136f28(x1, x2) // 0x1ce173c5c
+    // 0x1ce173c5c, 0x1ce136f28
     // 0x1d013fe10
     let r1ce173ca0 = unread_1cdedd1bc() // 0x1ce173ca0
     // 0x1cdeb7478
@@ -474,7 +474,7 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     // 0x1ce1743a4, 0x1d014b560
     let r1ce17440c = unread_1ce0117ec(x1, x2, receiver: 0) // 0x1ce17440c
     // 0x1d013fe10
-    let r1ce174448 = unread_1ce138b08() // 0x1ce174448
+    // 0x1ce174448, 0x1ce138b08
     let r1ce1744a4 = unread_1ce177ee8() // 0x1ce1744a4
     // 0x1d013fe10
     // 0x1ce1744f8, 0x1d014b960
@@ -606,12 +606,8 @@ func unread_1d013e4d0() -> Any { fatalError("UNREAD 0x1d013e4d0") }
 // UNREAD 0x1d0177b30
 func unread_1d0177b30(_ automationType: UInt64) -> Any { fatalError("UNREAD 0x1d0177b30") }
 // 0x1d014c730
-// UNREAD 0x1ce138b08
-func unread_1ce138b08() -> Any { fatalError("UNREAD 0x1ce138b08") }
 // UNREAD 0x1d014aea0
 func unread_1d014aea0(_ alignment: Any? = nil) -> Any { fatalError("UNREAD 0x1d014aea0") }
-// UNREAD 0x1ce136f28
-func unread_1ce136f28(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1ce136f28") }
 // UNREAD 0x1d0177b20
 func unread_1d0177b20() -> Any { fatalError("UNREAD 0x1d0177b20") }
 // UNREAD 0x1cdecc424
@@ -900,6 +896,56 @@ extension MCUI {
 extension View {
     // UNREAD 0x1cdfbfa54
     func unread_1cdfbfa54<A: MCUI.NowPlayingController>(_ controller: A, _ routeObserver: MCUI.NowPlayingRouteObserver, _ viewControllerProxy: MCUI.NowPlayingViewControllerProxy<A>, _ presentation: MCUI.NPVM.Presentation?, _ lifecycle: MCUI.NPVM.Lifecycle?, _ windowProperties: MCUI.NPVM.WindowProperties?) -> some View { fatalError("UNREAD 0x1cdfbfa54") }
+}
+#endif
+
+#if MCUI_NEEDS_MCUI
+extension MCUI {
+    // 0x1ce2483d0
+    struct HeaderDismissButton<A: NowPlayingController>: View {
+        @RootController<A> var controller
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics
+        @Environment(\.colorScheme) var colorScheme
+        @Environment(\.colorSchemeContrast) var contrast
+        @Environment(MCUI.NPVM.WindowProperties.self) var windowProperties
+
+        // 0x1ce136f28
+        init() {
+            _controller = RootController<A>() // 0x1cdebdf88
+            _deviceMetrics = Environment(\.mcuiDeviceMetrics) // 0x1ce20f220
+            // 0x1cdee33ec
+            _colorScheme = Environment(\.colorScheme) // 0x1ce20f260
+            _contrast = Environment(\.colorSchemeContrast) // 0x1ce20f298
+            _windowProperties = Environment(MCUI.NPVM.WindowProperties.self) // 0x1d0148150, 0x1cdeb0e54, 0x1cdeee79c
+        }
+
+        // 0x1ce137064
+        var body: some View { unread_1ce136024() }
+
+        // UNREAD 0x1ce136024
+        func unread_1ce136024() -> some View { fatalError("UNREAD 0x1ce136024") }
+    }
+
+    // 0x1ce248414
+    struct NowPlayingColorSchemeModifier: ViewModifier {
+        @Environment(\.colorScheme) var defaultColorScheme
+        @Environment(\.colorSchemeContrast) var contrast
+        @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment: any MCUI.NPVM.NowPlayingArtworkTreatment
+
+        // 0x1ce138b04
+        func body(content: Content) -> some View { unread_1ce138880(content) }
+
+        // UNREAD 0x1ce138880
+        func unread_1ce138880(_ content: Content) -> some View { fatalError("UNREAD 0x1ce138880") }
+    }
+}
+
+extension View {
+    // 0x1ce138b08
+    func fn_1ce138b08() -> some View {
+        // 0x1cdeeed1c
+        modifier(MCUI.NowPlayingColorSchemeModifier()) // 0x1d014ba30, 0x1ce20f260, 0x1ce20f298, 0x1ce20f318, 0x1ce139890
+    }
 }
 #endif
 
