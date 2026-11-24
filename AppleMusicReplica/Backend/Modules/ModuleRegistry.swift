@@ -106,7 +106,13 @@ final class ModuleRegistry: ObservableObject {
     /// engine. Called lazily — first time the Modules UI or search asks.
     func warmUp() {
         guard installed.isEmpty else { return }
-        for record in loadRecords() {
+        let stored = loadRecords()
+        let records = stored.map { record in
+            StoredRecord(url: ModuleMoves.current(record.url), moduleID: record.moduleID,
+                         installedAt: record.installedAt, enabled: record.enabled)
+        }
+        if records.map(\.url) != stored.map(\.url) { saveRecords(records) }
+        for record in records {
             guard let script = loadScript(id: record.moduleID) else { continue }
             do {
                 let info = try engine.install(script: script, sourceURL: URL(string: record.url) ?? URL(string: "bundled://\(record.moduleID)")!)
