@@ -620,7 +620,7 @@ final class PlaybackCoordinator: ObservableObject {
         // a fresh preloaded link. The downloader and the preloader themselves
         // bypass both, they need the real stream.
         if !bypassPreload, !track.source.isLocalFile {
-            if let file = PreloadStore.fileURL(for: track.id) {
+            if let file = await PreloadStore.fileURLInBackground(for: track.id) {
                 NSLog("[AMR][preload] DISK HIT for \"%@\"", track.title)
                 return file
             }
