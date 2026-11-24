@@ -833,71 +833,59 @@ struct OnlineArtistView: View {
     // MARK: - Loading & playback
 
     private func load() async {
-        guard songs.isEmpty, albums.isEmpty else { return }
-        isLoading = true
+        if songs.isEmpty, albums.isEmpty, videos.isEmpty, page == nil { isLoading = true }
         failure = nil
         do {
-            let content = try await SearchService.shared.artistContent(for: artist)
-            songs = content.songs
-            albums = content.albums
-            videos = content.videos
-            bannerURL = content.bannerURL
-            page = content.page
-            let hasShelves = !(content.page.shelves.isEmpty)
+            let content = try await SearchService.shared.artistContent(for: artist) { apply($0) }
+            apply(content)
+            let hasShelves = !(content.page?.shelves.isEmpty ?? true)
             if songs.isEmpty, albums.isEmpty, videos.isEmpty, !hasShelves {
                 failure = "Nothing found for this artist."
             }
-            // EVERY picture on this screen, fetched before it is drawn. The
-            // page is a photograph, an avatar row and four rails of covers,
-            // all of which arrive in one payload: leaving them to `AsyncImage`
-            // means the artist's face and every cover fade in card by card, on
-            // the one screen that is made of them. `ArtworkCache` holds the
-            // result, so `ArtworkView` draws from memory on the first frame.
-            // Artwork preload is the LAST step and it no longer holds the
-            // page's first paint:
-            //
-            // The header, rails and rows are all drawn from the answer we
-            // already have — the only thing a cold image cache costs is a
-            // frame of fade-in. Waiting here instead meant an artist page
-            // sat on its spinner until every cover in the page had decoded,
-            // which is exactly the "artist pages take forever" complaint.
-            // The rows keep their own fade-in URLs, so the page paints now
-            // and sharpens as the cache warms.
-            //
-            // Why fire it at all: it claims one 1200/600 px fetch per url so
-            // that the scroll, not the network, is the only remaining cost.
-            // The logo block is pure decoration on top of the same idea.
-            let warmups = Task.detached(priority: .utility) {
-                await preloadArtwork(
-                    page: content.page,
-                    songs: content.songs,
-                    albums: content.albums,
-                    videos: content.videos,
-                    banner: content.bannerURL
-                )
-            }
-            _ = warmups
-            // The logo no longer blocks this await either — it is decoration
-            // on top of the header, and the plain name stays until it lands
-            // (spec fallback). Warming it in the same utility task keeps the
-            // disk-cache read on the main actor out of the critical path.
-            logoFetcher = Task.detached(priority: .utility) {
-                if let cached = ArtistLogo.cachedFile(artistID: artist.artistID) {
-                    await MainActor.run { logoFile = cached }
-                    return
-                }
-                guard let template = content.page.artistLogoTemplate else { return }
-                let url = await ArtistLogo.fetchPNG(
-                    from: template,
-                    sourceHeight: content.page.artistLogoHeight,
-                    artistID: artist.artistID
-                )
-                if let url { await MainActor.run { logoFile = url } }
-            }
         } catch {
-            failure = error.localizedDescription
+            if songs.isEmpty, albums.isEmpty, videos.isEmpty, page == nil {
+                failure = error.localizedDescription
+            }
         }
         isLoading = false
+    }
+
+    private func apply(_ content: SearchService.ArtistContent) {
+        songs = content.songs
+        albums = content.albums
+        videos = content.videos
+        bannerURL = content.bannerURL
+        page = content.page
+        isLoading = false
+        warmArtwork(content)
+    }
+
+    private func warmArtwork(_ content: SearchService.ArtistContent) {
+        let warmups = Task.detached(priority: .utility) {
+            await preloadArtwork(
+                page: content.page,
+                songs: content.songs,
+                albums: content.albums,
+                videos: content.videos,
+                banner: content.bannerURL
+            )
+        }
+        _ = warmups
+        guard let apple = content.page, logoFile == nil else { return }
+        logoFetcher?.cancel()
+        logoFetcher = Task.detached(priority: .utility) {
+            if let cached = ArtistLogo.cachedFile(artistID: artist.artistID) {
+                await MainActor.run { logoFile = cached }
+                return
+            }
+            guard let template = apple.artistLogoTemplate else { return }
+            let url = await ArtistLogo.fetchPNG(
+                from: template,
+                sourceHeight: apple.artistLogoHeight,
+                artistID: artist.artistID
+            )
+            if let url { await MainActor.run { logoFile = url } }
+        }
     }
 
     private func play(_ song: MediaItem) {
