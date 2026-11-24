@@ -31,7 +31,19 @@ final class PlayHistoryStore: ObservableObject {
     @Published private(set) var statsRevision = 0
 
     private init() {
-        entries = Self.load()
+        let stored = Self.load()
+        entries = Self.restoredEntries(stored)
+        if entries != stored { persistSoon() }
+    }
+
+    nonisolated static func restoredEntries(_ entries: [PlayHistoryEntry]) -> [PlayHistoryEntry] {
+        entries.map { entry in
+            PlayHistoryEntry(id: entry.id,
+                             item: DatabaseStore.rebasedToDocuments(entry.item, documents: DatabaseStore.folder.path),
+                             playedAt: entry.playedAt,
+                             secondsListened: entry.secondsListened,
+                             completed: entry.completed)
+        }
     }
 
     func record(_ item: MediaItem,

@@ -40,7 +40,17 @@ final class PlaylistStore: ObservableObject {
     }
 
     private init() {
-        playlists = Self.load()
+        let stored = Self.load()
+        playlists = Self.restoredPlaylists(stored)
+        if playlists != stored { persist() }
+    }
+
+    nonisolated static func restoredPlaylists(_ playlists: [UserPlaylist]) -> [UserPlaylist] {
+        playlists.map { playlist in
+            var playlist = playlist
+            playlist.items = playlist.items.map { DatabaseStore.rebasedToDocuments($0, documents: DatabaseStore.folder.path) }
+            return playlist
+        }
     }
 
     // MARK: - Mutations (each persists)
