@@ -46,6 +46,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Meaning popover and button gap should sit like Settings; "Open in Genius" blue or white?
 
 ## Search
+- [x] Search glass is one tested rule (SearchGlassModel): bar, loading circle, small results (keyboard up) or full results (keyboard down); drag bar and scrolling only when there is more to show.
+- [x] Lyrics tab searches lyrics saved for library songs (owner: a). Later: Genius through the Backroom server for all songs (b), library first then Genius (c).
 - [x] YouTube Music Direct installed from the personal GitHub moves to the Backroom account on launch (ModuleMoves), so Modules no longer says "Get" for it.
 - [ ] (?) Owner: "we shouldn't even have modules for that" (Audius / torrent search as search sources). Ask: block such modules, or drop module search sections from Search entirely?
 - [ ] Owner to check on phone: switcher in glass, rounder results glass, drag bar full screen, source titles no longer pinned bars.
