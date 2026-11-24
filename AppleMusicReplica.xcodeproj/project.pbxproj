@@ -181,6 +181,7 @@
 		A1AF5F8CB8C5288B3E0AEDED /* MCUIControllerViewLoad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BBDDB4A455342E21B6877EE /* MCUIControllerViewLoad.swift */; };
 		A533C4C81C47699DB0CEFA6D /* LyricLockScreenService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A931E79D5CF12E9774B3EC3 /* LyricLockScreenService.swift */; };
 		A622A0956F7FDDF0453BC92F /* MCUIFrameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF81E407FD02CD009788E09E /* MCUIFrameTests.swift */; };
+		A63A4583C8F7422A08E0FEDA /* SearchGlassModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D555EEE8299B2C0AFB84AD47 /* SearchGlassModel.swift */; };
 		A757C6A0AFE42465F83E52DA /* SpotifySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE543014AEC7BF43598CFF9A /* SpotifySettings.swift */; };
 		A8BA3769ECC8628F87566E5D /* ModuleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63813ABE2E7F8750254FD72F /* ModuleEngine.swift */; };
 		ACC3A2314242EEFF080EF488 /* MCUIMount.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC450D9AE7B000FD5E31F119 /* MCUIMount.swift */; };
@@ -529,6 +530,7 @@
 		D3F03B8889A2B16418AC8A52 /* BuildStamp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildStamp.swift; sourceTree = "<group>"; };
 		D40D00962D272FE6DA77BA9B /* ArtworkStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkStore.swift; sourceTree = "<group>"; };
 		D4880989B1E838FBC3BB5C76 /* PRIVACY.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = PRIVACY.md; sourceTree = "<group>"; };
+		D555EEE8299B2C0AFB84AD47 /* SearchGlassModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchGlassModel.swift; sourceTree = "<group>"; };
 		D77A308931755F24B535D6FA /* CreateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateService.swift; sourceTree = "<group>"; };
 		DA7B01EC10E766F52237702F /* PlaybackSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSessionStore.swift; sourceTree = "<group>"; };
 		DBC55306DEF4B647D47620F6 /* MCUIArtworkModifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIArtworkModifiers.swift; sourceTree = "<group>"; };
@@ -706,6 +708,7 @@
 				C4136F99E5E10286DB18DD39 /* QueueListView.swift */,
 				DC064BE22EA575208C62FB9B /* RadioView.swift */,
 				6DB20AB746B64082D7445702 /* ReportSheet.swift */,
+				D555EEE8299B2C0AFB84AD47 /* SearchGlassModel.swift */,
 				717D2ABFA22394876E1B9508 /* SearchPanelGrabber.swift */,
 				6CF00E95B84910E2FA259A24 /* SearchView.swift */,
 				80297E9F5F25D1E953C5E704 /* ShareKit.swift */,
@@ -1422,6 +1425,7 @@
 				85C0CE480A09DA669A6CB2D4 /* SGRSettingsPreviewPlay.swift in Sources */,
 				57034EF8FDF8EE0601B36B2F /* SGRSettingsPreviewStack.swift in Sources */,
 				AF1AF95FF0C91A345D4411A2 /* ScrobbleService.swift in Sources */,
+				A63A4583C8F7422A08E0FEDA /* SearchGlassModel.swift in Sources */,
 				6D0AB2226624EDE70C522D2D /* SearchPanelGrabber.swift in Sources */,
 				1AD09EA41E3473B7A365BF9D /* SearchProvider.swift in Sources */,
 				525363407182DDBD9084E7D5 /* SearchService.swift in Sources */,
