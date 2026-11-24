@@ -1721,10 +1721,27 @@ extension MCUI.NowPlayingView {
             }
 
             // 0x1ce11e30c
-            var body: some View { unread_1ce11d950() }
+            var body: some View { fn_1ce11d950() }
 
-            // UNREAD 0x1ce11d950
-            func unread_1ce11d950() -> some View { fatalError("UNREAD 0x1ce11d950") }
+            // 0x1ce11d950
+            @ViewBuilder
+            func fn_1ce11d950() -> some View {
+                switch id {
+                case .spacer:   // 0x1ce0bbef0, 0x1ce0bc224
+                    Spacer()
+                case .route:   // 0x1ce1b0214, 0x1ce0bc224
+                    MCUI.NowPlayingRouteButton(useHorizontalRouteButton: isAlignedToLeadingEdge || deviceMetrics.layout == .regularExtended)   // 0x1cdec2854, 0x1ce1b16f0
+                        .fn_1ce11e21c()
+                default:
+                    if case .lookup(let lookupID) = id.value {
+                        MCUI.LookupView<A>(id: lookupID)   // 0x1ce1c7998
+                            .fn_1ce11e21c()
+                            .fn_1ce0fb15c(id: MCUI.NPVM.NowPlayingGeometryIdentifier(matchedGeometryEffectID: id.geometryID), isActive: true)   // 0x1ce0bbd58
+                    } else {
+                        EmptyView()
+                    }
+                }
+            }
         }
     }
 
@@ -1745,6 +1762,79 @@ extension MCUI.NowPlayingView {
             let provider = controller.viewProvider   // 0x1cded78c8, 0x1ce176c38
             return provider.view(for: MCUI.NowPlayingLookupID(id: .internal("Overlay")))   // 0x1ce213860, 0x1cdeebf70, 0x1cdeea158
         }
+    }
+}
+
+extension MCUI {
+    // 0x1ce24c0c4
+    struct NowPlayingRouteButton: View {
+        @EnvironmentObject var routeObserver: MCUI.NowPlayingRouteObserver
+        @Environment(\.colorSchemeContrast) var contrast
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics
+        @Environment(\.pixelLength) var pixelLength
+        var useHorizontalRouteButton: Bool
+
+        init(useHorizontalRouteButton: Bool) {
+            _routeObserver = EnvironmentObject()   // 0x1cded7d00, 0x1ce120674, 0x1d0148f80
+            _contrast = Environment(\.colorSchemeContrast)   // 0x1ce20d618
+            _deviceMetrics = Environment(\.mcuiDeviceMetrics)   // 0x1ce20d708
+            _pixelLength = Environment(\.pixelLength)   // 0x1ce20dbb0
+            self.useHorizontalRouteButton = useHorizontalRouteButton
+        }
+
+        // 0x1ce1b0210
+        var body: some View { unread_1ce1afdb4() }
+
+        // UNREAD 0x1ce1afdb4
+        func unread_1ce1afdb4() -> some View { fatalError("UNREAD 0x1ce1afdb4") }
+    }
+
+    // 0x1ce2476ac
+    struct VibrancyModifier: ViewModifier {
+        @Environment(\.colorSchemeContrast) var contrast
+
+        init() {
+            _contrast = Environment(\.colorSchemeContrast)   // 0x1ce20d618
+        }
+
+        // 0x1ce11e658
+        func body(content: Content) -> some View { unread_1ce11e34c(content) }
+
+        // UNREAD 0x1ce11e34c
+        func unread_1ce11e34c(_ content: Content) -> some View { fatalError("UNREAD 0x1ce11e34c") }
+    }
+
+    // 0x1ce2467a4
+    struct PublishGeometryModifier: ViewModifier {
+        @Environment(\.mcuiArtworkNamespace) var namespace
+        @EnvironmentObject var geometry: MCUI.NPVM.Geometry
+        var id: MCUI.NPVM.NowPlayingGeometryIdentifier
+        var isActive: Bool
+
+        init(id: MCUI.NPVM.NowPlayingGeometryIdentifier, isActive: Bool) {
+            _namespace = Environment(\.mcuiArtworkNamespace)   // 0x1ce20b0f0
+            _geometry = EnvironmentObject()   // 0x1cdeeebbc, 0x1ce0fcd04, 0x1d0148f80
+            self.id = id
+            self.isActive = isActive
+        }
+
+        // 0x1ce0fb7d8
+        func body(content: Content) -> some View { unread_1ce0fb370(content) }
+
+        // UNREAD 0x1ce0fb370
+        func unread_1ce0fb370(_ content: Content) -> some View { fatalError("UNREAD 0x1ce0fb370") }
+    }
+}
+
+extension View {
+    // 0x1ce11e21c
+    func fn_1ce11e21c() -> ModifiedContent<Self, MCUI.VibrancyModifier> {
+        modifier(MCUI.VibrancyModifier())   // 0x1ce121b70, 0x1d014ba30
+    }
+
+    // 0x1ce0fb15c
+    func fn_1ce0fb15c(id: MCUI.NPVM.NowPlayingGeometryIdentifier, isActive: Bool) -> ModifiedContent<Self, MCUI.PublishGeometryModifier> {
+        modifier(MCUI.PublishGeometryModifier(id: id, isActive: isActive))   // 0x1d014ba30
     }
 }
 
@@ -2889,16 +2979,64 @@ extension MCUI {
         }
 
         // 0x1cdfc8328
-        func makeUIView(context: Context) -> MPVolumeSlider { unread_1cdfc6ff0(context) }
+        func makeUIView(context: Context) -> MPVolumeSlider { fn_1cdfc6ff0(context) }
 
-        // UNREAD 0x1cdfc6ff0
-        func unread_1cdfc6ff0(_ context: Context) -> MPVolumeSlider { fatalError("UNREAD 0x1cdfc6ff0") }
+        // 0x1cdfc6ff0
+        func fn_1cdfc6ff0(_ context: Context) -> MPVolumeSlider {
+            let slider = MPVolumeSlider(frame: .zero, style: 1)   // 0x1cdfc70b8, 0x1cdfc70d4
+            let volumeController = global_1e63613a0   // 0x1cdfc70dc, 0x1cdfc61bc
+            slider.volumeController = volumeController   // 0x1cdfc70fc
+            slider.updateVolume()   // 0x1cdfc7104
+            slider.addTarget(context.coordinator, action: Selector(("onTouchDown:")), for: .touchDown)   // 0x1cdfc7124, 0x1cdfc7140
+            slider.addTarget(context.coordinator, action: Selector(("onTouchUpInside:")), for: .touchUpInside)   // 0x1cdfc7150, 0x1cdfc716c
+            context.coordinator.wasColdAtCreation = !volumeController.isVolumeControlAvailable()   // 0x1cdfc717c, 0x1cdfc7188, 0x1cdfc7190
+            context.coordinator.onInitialVolumeLoaded = onInitialVolumeLoaded   // 0x1cdfc71a0, 0x1cdfc71b4
+            slider.addTarget(context.coordinator, action: Selector(("onVolumeValueChanged:")), for: .valueChanged)   // 0x1cdfc71d4, 0x1cdfc71f0
+            slider.expansionFactor = 2.2857142857142856   // 0x1cdfc71f8, 0x1cdfc7204
+            slider.hitRectInsets = UIEdgeInsets(top: -10, left: 0, bottom: -10, right: 0)   // 0x1cdfc721c
+            let colors = contrast == .standard ? global_1e79266a8 : global_1e6378218   // 0x1cdfc7234, 0x1cdfc726c, 0x1cdfc85c0, 0x1cdfc8778
+            slider.tintColor = colors.0   // 0x1cdfc7300
+            slider.minimumTrackTintColor = colors.1   // 0x1cdfc7314
+            slider.maximumTrackTintColor = colors.2   // 0x1cdfc7320
+            slider.accessibilityIdentifier = Bundle.main.fn_1ce0ae860() + "." + "nowPlaying.volumeSlider"   // 0x1cdfc7348, 0x1cdfc7358, 0x1cdfc7378, 0x1cdfc7388, 0x1cdfc73ac
+            let configuration = UIImage.SymbolConfiguration(pointSize: 14)   // 0x1cdfc73c4
+            slider.minimumValueImage = UIImage(systemName: "speaker.fill", withConfiguration: configuration)   // 0x1cdfc7418, 0x1cdfc7434
+            slider.maximumValueImage = UIImage(systemName: "speaker.3.fill", withConfiguration: configuration)   // 0x1cdfc7468, 0x1cdfc7488
+            return slider
+        }
 
         // 0x1cdfc832c
-        func updateUIView(_ uiView: MPVolumeSlider, context: Context) { unread_1cdfc751c(uiView, context) }
+        func updateUIView(_ uiView: MPVolumeSlider, context: Context) { fn_1cdfc751c(uiView, context) }
 
-        // UNREAD 0x1cdfc751c
-        func unread_1cdfc751c(_ uiView: MPVolumeSlider, _ context: Context) { fatalError("UNREAD 0x1cdfc751c") }
+        // 0x1cdfc751c
+        func fn_1cdfc751c(_ uiView: MPVolumeSlider, _ context: Context) {
+            uiView.groupRoute = groupRoute   // 0x1cdfc7618
+            if let groupRoute, groupRoute.fn_1cdfc7ad0() {   // 0x1cdfc761c, 0x1cdfc7620
+                if (uiView.volumeController?.dataSource as? MPVolumeControllerRouteDataSource) == nil, let volumeController = uiView.volumeController {   // 0x1cdfc762c, 0x1cdfc7640, 0x1cdfc766c, 0x1cdfc7684
+                    volumeController.dataSource = MPVolumeControllerRouteDataSource(groupRoute: groupRoute, outputDeviceRoute: nil)   // 0x1cdfc76ac, 0x1cdfc76bc
+                }
+            }
+            let contrast = self.contrast   // 0x1cdfc76e0
+            let tracking = isTracking.wrappedValue   // 0x1cdfc7710
+            let colors: (UIColor, UIColor, UIColor)
+            if tracking {   // 0x1cdfc7764
+                colors = contrast == .standard ? global_1e6378248 : global_1e6378230   // 0x1cdfc7768, 0x1cdfc86b0, 0x1cdfc87f0
+            } else {
+                colors = contrast == .standard ? global_1e79266a8 : global_1e6378218   // 0x1cdfc77b0, 0x1cdfc85c0, 0x1cdfc8778
+            }
+            uiView.tintColor = colors.0   // 0x1cdfc78b0
+            uiView.minimumTrackTintColor = colors.1   // 0x1cdfc78bc
+            uiView.maximumTrackTintColor = colors.2   // 0x1cdfc78c8
+            let isOffScreen: Bool
+            if presentation.playerStyle == .mini {   // 0x1cdfc78dc, 0x1cdfc7944, 0x1cdfc794c, 0x1cdfc7954
+                isOffScreen = true   // 0x1cdfc7a10
+            } else if transportControls.isHidden {   // 0x1cdfc7968, 0x1cdfc79d0, 0x1cdfc79d8, 0x1cdfc79e0
+                isOffScreen = layout != .regularExtended   // 0x1cdfc79fc, 0x1cdfc7a04, 0x1cdfc7a08
+            } else {
+                isOffScreen = false   // 0x1cdfc7a18
+            }
+            uiView._setIsOffScreen(isOffScreen)   // 0x1cdfc7a20
+        }
 
         // 0x1cdfc833c
         func makeCoordinator() -> Coordinator {
@@ -2920,6 +3058,53 @@ extension MCUI {
                 didSignalInitialVolumeLoaded = false   // 0x1cdfc8380
             }
         }
+    }
+}
+
+// 0x1cdfc61bc
+@MainActor let global_1e63613a0 = MPVolumeController()
+
+// 0x1cdfe7f50, 0x1cdfe7f78
+let global_1e6378260 = Color.white.opacity(0.45)
+
+// 0x1cdfc85c0
+let global_1e79266a8 = (UIColor(global_1e6378260), UIColor(global_1e6378260), UIColor(global_1e6378268))
+
+// 0x1cdfc8778
+let global_1e6378218 = (UIColor.systemGray, UIColor.systemGray, UIColor.systemFill)
+
+// 0x1cdfc86b0
+let global_1e6378248 = (UIColor.label, UIColor.white, UIColor(global_1e6378268))
+
+// 0x1cdfc87f0
+let global_1e6378230 = (UIColor.label, UIColor.label, UIColor.systemFill)
+
+extension MPAVEndpointRoute {
+    // 0x1cdfc7ad0
+    func fn_1cdfc7ad0() -> Bool {
+        guard let outputDevices = endpointObject!.outputDevices else { return false }   // 0x1cdfc7ae4, 0x1cdfc7af8, 0x1cdfc7b30
+        guard let first = outputDevices.first else { return false }   // 0x1cdfc7b48, 0x1cdfc7b64
+        return first.deviceType == 1   // 0x1cdfc7b7c, 0x1cdfc7b88
+    }
+}
+
+extension Bundle {
+    // 0x1ce0ae860
+    func fn_1ce0ae860() -> String {
+        var result = ""   // 0x1ce0ae8f8
+        if let bundleIdentifier, let last = bundleIdentifier.split(separator: ".").last {   // 0x1ce0ae900, 0x1ce0ae964, 0x1ce0ae96c
+            result.append(String(last))   // 0x1ce0ae980, 0x1ce0aeaf4, 0x1ce0aeb14
+            return result
+        }
+        let executableURL = self.executableURL   // 0x1ce0ae9b8, 0x1ce0ae9d0
+        var name = ""   // 0x1ce0ae9b0
+        if let executableURL {   // 0x1ce0aea78
+            name.append(executableURL.lastPathComponent)   // 0x1ce0aeaa8, 0x1ce0aead8
+        } else {
+            name.append("MediaCoreUI")   // 0x1ce0aea88, 0x1ce0aead8
+        }
+        result.append(String(Substring(name)))   // 0x1ce0aeae8, 0x1ce0aeaf4, 0x1ce0aeb14
+        return result
     }
 }
 
