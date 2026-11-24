@@ -808,7 +808,7 @@ func fn_1ce1940ac(_ layout: fn_1ce1940ac_Layout, _ payload: CGFloat, _ tag: UInt
 // 0x1ce238b84
 // 0x1ce2437a4
 // 0x1ce09cab8
-func fn_1ce09cab8(_ input: (Environment<Bool>, Environment<Bool>, UInt8)) -> some View {
+@MainActor func fn_1ce09cab8(_ input: (Environment<Bool>, Environment<Bool>, UInt8)) -> some View {
     _CALayerView(type: EffectLayer.self) { layer in
         fn_1ce09d75c(layer, input)
     }
