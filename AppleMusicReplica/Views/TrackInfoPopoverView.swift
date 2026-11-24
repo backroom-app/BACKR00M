@@ -6,7 +6,6 @@ import SwiftUI
 
 struct TrackInfoPopoverView: View {
     let track: MediaItem
-    @Environment(\.dismiss) private var dismiss
 
     struct AudioSpecs: Sendable {
         var formatName: String = "—"
@@ -46,9 +45,7 @@ struct TrackInfoPopoverView: View {
             .navigationBarTitleDisplayMode(.inline)
             .usesToolbarBackgroundSetting()
             .toolbar {
-                // White, always: plain toolbar text must never take the
-                // tab tint (the leak that painted Edit/Done red/blue).
-                ToolbarItem(placement: .cancellationAction) {
+                ToolbarItem(placement: .confirmationAction) {
                     if isEditing {
                         Button("Save") {
                             saveEdits()
@@ -60,10 +57,6 @@ struct TrackInfoPopoverView: View {
                         Button("Edit") { beginEditing() }
                             .foregroundStyle(.white)
                     }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .foregroundStyle(.white)
                 }
             }
             .task { await inspectTrack() }
