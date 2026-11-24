@@ -818,7 +818,7 @@ final class PlaybackCoordinator: ObservableObject {
     private func warmEnvelope(for track: MediaItem) async {
         guard !NativeBackdrop.available else { return }
         let url: URL?
-        if case .localFile(let local) = track.source { url = local } else { url = PreloadStore.fileURL(for: track.id) }
+        if case .localFile(let local) = track.source { url = local } else { url = await PreloadStore.fileURLInBackground(for: track.id) }
         guard let url else { return }
         let t0 = Date()
         let env = await AudioEnvelope.load(url: url)
@@ -845,8 +845,6 @@ final class PlaybackCoordinator: ObservableObject {
         // A song that now has a permanent download doesn't need the cache copy.
         let keepIDs = Set(cacheWanted.map(\.id)).union(keptThisSession)
             .filter { OfflineDownloadManager.localURL(forRemoteID: $0) == nil }
-        let removed = PreloadStore.prune(keeping: keepIDs, protecting: filesInUse())
-        if removed > 0 { NSLog("[AMR][preload] evicted %d cached file(s) not in this session's window", removed) }
         // A download for a song that left the window is wasted bandwidth.
         let wanted = Set(cacheWanted.map(\.id))
         for (id, task) in cacheTasks where !wanted.contains(id) {
@@ -854,7 +852,14 @@ final class PlaybackCoordinator: ObservableObject {
             cacheTasks[id] = nil
             cacheTokens[id] = nil
         }
-        pumpCache()
+        let inUse = filesInUse()
+        Task { [weak self] in
+            let removed = await Task.detached(priority: .utility) {
+                PreloadStore.prune(keeping: keepIDs, protecting: inUse)
+            }.value
+            if removed > 0 { NSLog("[AMR][preload] evicted %d cached file(s) not in this session's window", removed) }
+            self?.pumpCache()
+        }
     }
 
     /// Cached files the player may still have open (never delete those).
@@ -871,10 +876,19 @@ final class PlaybackCoordinator: ObservableObject {
     /// that are still wanted.
     private func pumpCache() {
         if ModSettings.shared.preloadWifiOnly, NetworkPath.isExpensive { return }
+        let ids = cacheWanted.map(\.id)
+        Task { [weak self] in
+            let have = await PreloadStore.idsWithFiles(among: ids)
+            self?.startCacheDownloads(checked: Set(ids), have: have)
+        }
+    }
+
+    private func startCacheDownloads(checked: Set<String>, have: Set<String>) {
+        if ModSettings.shared.preloadWifiOnly, NetworkPath.isExpensive { return }
         while cacheTasks.count < Self.cacheConcurrency,
               let next = cacheWanted.first(where: {
                   cacheTasks[$0.id] == nil && !cacheSkip.contains($0.id)
-                      && PreloadStore.fileURL(for: $0.id) == nil
+                      && checked.contains($0.id) && !have.contains($0.id)
               }) {
             let id = next.id
             let token = UUID()

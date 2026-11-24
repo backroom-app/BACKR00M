@@ -34,6 +34,18 @@ enum PreloadStore {
         }
     }
 
+    static func idsWithFiles(among ids: [String]) async -> Set<String> {
+        await Task.detached(priority: .userInitiated) {
+            let files = (try? FileManager.default.contentsOfDirectory(
+                at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+            let sized = files.filter { ((try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0 }
+            return Set(ids.filter { id in
+                let prefix = stem(id) + "."
+                return sized.contains { $0.lastPathComponent.hasPrefix(prefix) }
+            })
+        }.value
+    }
+
     static func fileURLInBackground(for id: String) async -> URL? {
         await Task.detached(priority: .userInitiated) { fileURL(for: id) }.value
     }
