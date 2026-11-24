@@ -66,7 +66,7 @@ struct ArtworkView: View {
     /// pixels the tile can show, so the same frame costs a few ms per tile.
     /// The cache is keyed by path + size bucket, so a 78pt tile and the 254pt
     /// album header each keep their own right-sized copy of one file.
-    static func resolvedFileImage(_ url: URL, maxPixel: CGFloat = 1400) -> UIImage? {
+    static func resolvedFileImage(_ url: URL, maxPixel: CGFloat = 1400) async -> UIImage? {
         // Container-proofing: a persisted row may name a dead container
         // (see ArtworkStore.rebasedArtworkURL) — resolve before reading.
         let live = ArtworkStore.rebasedArtworkURL(url) ?? url
@@ -86,7 +86,7 @@ struct ArtworkView: View {
             }
             return nil
         }
-        guard let image = Self.downsampledImage(atPath: live.path, maxPixel: bucket) else {
+        guard let image = await Self.decodeFile(live, maxPixel: bucket) else {
             if Self.loggedArtFailures.insert(live.path).inserted {
                 let fm = FileManager.default
                 ArtworkDiary.note(
@@ -96,7 +96,6 @@ struct ArtworkView: View {
             }
             return nil
         }
-        Self.fileCache[key] = image
         return image
     }
 
@@ -262,7 +261,7 @@ struct ArtworkView: View {
             for _ in 0..<30 {
                 try? await Task.sleep(nanoseconds: 200_000_000)
                 if Task.isCancelled { return }
-                if let img = Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel)) {
+                if let img = await Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel)) {
                     loadedImage = img
                     return
                 }
@@ -346,20 +345,22 @@ enum ArtworkLoader {
             // Same resolver the views use (container-proofed + cached) —
             // a raw contentsOfFile here disagreed with every ArtworkView
             // on restored (dead-container) rows.
-            image = ArtworkView.resolvedFileImage(url)
+            image = await ArtworkView.resolvedFileImage(url)
         } else {
             // Bar/palette art had the same one-shot disease as the grid:
             // a single failed fetch blanked the bar for the whole song.
             // Disk first: survives relaunch (shared with the lock-screen store).
             image = await Task.detached(priority: .userInitiated) { () -> UIImage? in
-                NowPlayingArtworkStore.cachedCoverData(for: url).flatMap { UIImage(data: $0) }
+                NowPlayingArtworkStore.cachedCoverData(for: url).flatMap { NowPlayingArtwork.downsample($0, maxPixel: 1400) }
             }.value
             for attempt in 0..<3 where image == nil {
                 if attempt > 0 {
                     try? await Task.sleep(nanoseconds: 400_000_000)
                 }
                 if let (data, _) = try? await URLSession.shared.data(from: url),
-                   let decoded = UIImage(data: data) {
+                   let decoded = await Task.detached(priority: .userInitiated, operation: {
+                       NowPlayingArtwork.downsample(data, maxPixel: 1400)
+                   }).value {
                     image = decoded
                     Task.detached(priority: .utility) {
                         NowPlayingArtworkStore.storeCoverData(data, for: url)
