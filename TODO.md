@@ -16,14 +16,14 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Album open/close lags, needs two taps, can't reopen while closing. Owner: handle tapping immediately (during loading and animations) properly; don't just drop taps.
 - [ ] A Queen song from Stats history won't play.
 - [ ] Yellow warnings and "deleted" songs after a fresh install.
-- [ ] Disc album title shows the disc folder name.
+- [ ] (?) Disc album title shows the disc folder name: your library data has the right titles (checked Nov 24); which screen shows it?
 - [ ] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus).
 - [ ] Tag edits, merges and covers only refresh after restart.
 - [x] Files Play/Shuffle use the album view row.
 - [ ] Tighter audio rows in Files.
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
-- [ ] When an album's folder becomes empty, ask the user whether to delete it.
+- [x] When an album's folder becomes empty, the app asks whether to delete it (EmptiedFolderPrompt).
 - [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
 - [x] Toolbar buttons are system (owner, Nov 24).
 - [ ] Toolbar spacing differs by screen.
@@ -37,18 +37,18 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Modules button location (not beside the field); keyboard opens by default.
 
 ## Settings
-- [ ] Customization moves under General.
-- [ ] Attach-lyrics and Settings sheets still have the old toolbar look.
+- [x] Customization lives under General.
+- [x] Sheets use the system toolbar look (Nov 24).
 - [ ] Release builds show an empty Modules list.
 - [ ] Remove preview divider; system chevron; delete option red with trash icon.
-- [ ] Rename "metadata" to "Album artwork", no extra tap.
-- [ ] Delete All Permanently moves to the bottom; Manage Missing Songs becomes a Regenerate Database section.
+- [x] "Album artwork" page.
+- [x] Delete All Permanently is the bottom button; Regenerate Database replaces Manage Missing Songs.
 - [ ] (?) Metadata layout: option a or b?
 - [ ] (?) Changelog: delete, or just clean up?
 
 ## Modules and repos
 - [ ] Move built-in sources into 4 modules; users add trackers by link (waiting on your go).
-- [ ] Web Catalog link still points to the old personal GitHub.
+- [ ] (?) Web Catalog link still points to the old personal GitHub: OK to create a public backroom-app/web-catalog repo and move it?
 - [ ] (?) Which "geo"/"body" modules to remove; delete leftover Audius file?
 - [ ] Remove the old Google key from git history.
 
