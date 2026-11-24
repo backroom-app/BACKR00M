@@ -731,7 +731,7 @@ private struct MeaningSheet: View {
             atTop = top
             atBottom = bottom
         }
-        .mask(ListFadeMask(atTop: atTop, atBottom: !canScroll(index) || atBottom))
+        .mask(ListFadeMask(atTop: atTop, atBottom: !canScroll(index) || atBottom).padding(.bottom, buttonHeight))
         .contentMargins(.bottom, Self.scrollEndMargin, for: .scrollContent)
     }
 
