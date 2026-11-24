@@ -87,7 +87,8 @@ struct ArtistCatalogView: View {
     }
 
     var body: some View {
-        Group {
+        let groups = playableGroups()
+        return Group {
             if loading {
                 VStack(spacing: 10) {
                     Text("Loading \(artist.name)…")
@@ -145,14 +146,14 @@ struct ArtistCatalogView: View {
                     }
                     .disabled(response == nil || (checkingTotal > 0 && !checkingComplete))
                     Divider()
-                    ForEach(playableGroups()) { group in
+                    ForEach(groups) { group in
                         Button("Download era: \(group.name) (\(group.rows.count))") {
                             stageRowsToLibrary(group.rows)
                         }
                     }
-                    if playableGroups().count > 1 {
-                        Button("Download all eras (\(playableGroups().reduce(0) { $0 + $1.rows.count }))") {
-                            stageRowsToLibrary(playableGroups().flatMap(\.rows))
+                    if groups.count > 1 {
+                        Button("Download all eras (\(groups.reduce(0) { $0 + $1.rows.count }))") {
+                            stageRowsToLibrary(groups.flatMap(\.rows))
                         }
                     }
                 } label: {
@@ -212,13 +213,16 @@ struct ArtistCatalogView: View {
         }
         loading = true
         failure = nil
+        let signpost = LaunchProbe.signposter.beginInterval("artist catalog load", id: LaunchProbe.signposter.makeSignpostID())
         do {
             let fetched = try await TrackerAPI.shared.fetchTracker(for: artist)
             response = fetched
             loading = false
+            LaunchProbe.signposter.endInterval("artist catalog load", signpost)
             hydrateLinkCache()
             await resolveAll(fetched)
         } catch {
+            LaunchProbe.signposter.endInterval("artist catalog load", signpost)
             if error is CancellationError { loading = false; return }
             if (error as? URLError)?.code == .cancelled { loading = false; return }
             failure = "Couldn't load the tracker: \(error.localizedDescription)"
@@ -276,14 +280,10 @@ struct ArtistCatalogView: View {
             Task {
                 await withTaskGroup(of: (String, String, URL?).self) { group in
                     var inFlight = 0
-                    var queues: [String: [CatalogRow]] = [:]
-                    for name in names {
-                        queues[name] = rows.filter {
-                            $0.eraName == name
-                                && resolvedURLs[$0.track.stableID] == nil
-                                && !failedTrackIDs.contains($0.track.stableID)
-                        }
-                    }
+                    var queues = Dictionary(grouping: rows.filter {
+                        resolvedURLs[$0.track.stableID] == nil
+                            && !failedTrackIDs.contains($0.track.stableID)
+                    }, by: \.eraName)
                     var cursor = 0
                     func pump() {
                         while inFlight < Self.resolveConcurrency, cursor < names.count {
@@ -313,30 +313,37 @@ struct ArtistCatalogView: View {
             }
         }
         var completedEraCounts: [String: Int] = [:]
-        var eraSizes: [String: Int] = [:]
-        for name in names {
-            eraSizes[name] = rows.filter {
-                $0.eraName == name
-                    && resolvedURLs[$0.track.stableID] == nil
-                    && !failedTrackIDs.contains($0.track.stableID)
-            }.count
-        }
+        let eraSizes = Dictionary(grouping: rows.filter {
+            resolvedURLs[$0.track.stableID] == nil
+                && !failedTrackIDs.contains($0.track.stableID)
+        }, by: \.eraName).mapValues(\.count)
         var completed = 0
-        for await (name, stableID, url) in stream {
-            if Task.isCancelled { break }
-            if let url {
-                resolvedURLs[stableID] = url
-            } else {
-                failedTrackIDs.insert(stableID)
+        func apply(_ results: [(String, String, URL?)]) {
+            for (name, stableID, url) in results {
+                if let url {
+                    resolvedURLs[stableID] = url
+                } else {
+                    failedTrackIDs.insert(stableID)
+                }
+                resolvingIDs.remove(stableID)
+                completed += 1
+                completedEraCounts[name, default: 0] += 1
+                if completedEraCounts[name] == eraSizes[name] {
+                    resolvedEraNames.insert(name)
+                }
             }
-            resolvingIDs.remove(stableID)
-            completed += 1
             checkedCount = completed
-            completedEraCounts[name, default: 0] += 1
-            if completedEraCounts[name] == eraSizes[name] {
-                resolvedEraNames.insert(name)
+        }
+        var batch: [(String, String, URL?)] = []
+        for await item in stream {
+            if Task.isCancelled { break }
+            batch.append(item)
+            if batch.count == Self.resolveBatchSize {
+                apply(batch)
+                batch.removeAll(keepingCapacity: true)
             }
         }
+        apply(batch)
         guard !Task.isCancelled else { return }
         for name in names { resolvedEraNames.insert(name) }
         // Persist this pass: reopening hydrates from disk and only new
@@ -399,8 +406,9 @@ struct ArtistCatalogView: View {
             // stableID), unique everywhere.
             LazyVStack(alignment: .leading, spacing: 0) {
                 let eraNames = uniqueEraNames(rows)
+                let rowsByEra = Dictionary(grouping: rows, by: \.eraName)
                 ForEach(eraNames, id: \.self) { eraName in
-                    eraSection(name: eraName, rows: rows.filter { $0.eraName == eraName })
+                    eraSection(name: eraName, rows: rowsByEra[eraName] ?? [])
                         .id(Self.eraAnchor(eraName))
                 }
                 if rows.isEmpty {
@@ -840,6 +848,7 @@ struct ArtistCatalogView: View {
     /// (most tracks resolve with no request at all), so this is cheap —
     /// and the old value of 4 is what made big trackers crawl.
     private static let resolveConcurrency = 8
+    private static let resolveBatchSize = 25
 
     /// Era-wide queue on tap = that era's playable rows starting at the
     /// tapped one. The URLs are ALREADY resolved (the load-time pass put
