@@ -95,6 +95,9 @@ extern float UIAnimationDragCoefficient(void);
 + (void)getActiveRouteWithCompletion:(void (^)(MPAVRoute * _Nullable route))completion;
 @end
 
+@protocol MPCVideoOutput
+@end
+
 @interface MPVolumeHardwareButtonController : NSObject
 + (instancetype)sharedController;
 - (void)setActiveDataSource:(id)dataSource;
