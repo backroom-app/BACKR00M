@@ -787,7 +787,7 @@ extension MCUI {
             // 0x1ce175c14, 0x1ce175c60
             .environment(\.mcuiActiveArtworkPlacement, .miniPlayer)
             // 0x1ce175c98, 0x1ce175ca0, 0x1ce175d2c
-            .unread_1cdfbfa54(controller, routeObserver, NowPlayingViewControllerProxy<A>(), nil, nil, nil)
+            .fn_1cdfbfa54(controller, routeObserver, NowPlayingViewControllerProxy<A>(), nil, nil, nil)
             // 0x1ce175d58, 0x1ce175d68, 0x1ce175dc8
             .environment(\.mcuiOptionalNamespace, namespace)
             // 0x1ce175e38
@@ -894,8 +894,50 @@ extension MCUI {
 
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
 extension View {
-    // UNREAD 0x1cdfbfa54
-    func unread_1cdfbfa54<A: MCUI.NowPlayingController>(_ controller: A, _ routeObserver: MCUI.NowPlayingRouteObserver, _ viewControllerProxy: MCUI.NowPlayingViewControllerProxy<A>, _ presentation: MCUI.NPVM.Presentation?, _ lifecycle: MCUI.NPVM.Lifecycle?, _ windowProperties: MCUI.NPVM.WindowProperties?) -> some View { fatalError("UNREAD 0x1cdfbfa54") }
+    // 0x1cdfbfa54
+    func fn_1cdfbfa54<A: MCUI.NowPlayingController>(_ controller: A, _ routeObserver: MCUI.NowPlayingRouteObserver, _ viewControllerProxy: MCUI.NowPlayingViewControllerProxy<A>, _ presentation: MCUI.NPVM.Presentation?, _ lifecycle: MCUI.NPVM.Lifecycle?, _ windowProperties: MCUI.NPVM.WindowProperties?) -> ModifiedContent<Self, MCUI.NowPlayingEnvironmentModifier<A>> {
+        modifier(MCUI.NowPlayingEnvironmentModifier(controller: controller, routeObserver: routeObserver, viewControllerProxy: viewControllerProxy, presentation: presentation, lifecycle: lifecycle, windowProperties: windowProperties)) // 0x1cdfbfadc, 0x1cdfbfb0c, 0x1cdfbfb28
+    }
+}
+
+extension MCUI {
+    // 0x1ce23c5b0
+    struct NowPlayingEnvironmentModifier<A: NowPlayingController>: ViewModifier {
+        var controller: NowPlayingControllerContainer<A>
+        var routeObserver: NowPlayingRouteObserver
+        var viewModel: NPVM.NowPlayingViewModel
+        var viewControllerProxy: NowPlayingViewControllerProxy<A>
+        var hostedContent: NPVM.HostedContent
+        var trackSections: NPVM.TrackSections
+        var presentation: NPVM.Presentation
+        var lifecycle: NPVM.Lifecycle
+        var windowProperties: NPVM.WindowProperties
+        @ObservedObject var artwork: NPVM.Artwork
+        @ObservedObject var currentItem: NPVM.CurrentItem
+
+        // 0x1cdfbf194
+        init(controller: A, routeObserver: NowPlayingRouteObserver, viewControllerProxy: NowPlayingViewControllerProxy<A>, presentation: NPVM.Presentation?, lifecycle: NPVM.Lifecycle?, windowProperties: NPVM.WindowProperties?) {
+            self.controller = NowPlayingControllerContainer(wrapped: controller) // 0x1cdfbf20c, 0x1cdfbf218
+            self.routeObserver = routeObserver
+            self.viewModel = controller.viewModel // 0x1cdfbf24c
+            self.viewControllerProxy = viewControllerProxy
+            self._artwork = ObservedObject(wrappedValue: controller.viewModel.artwork) // 0x1cdfbf264, 0x1cdfbf27c, 0x1cdfbf2b4, 0x1cdfbf2c4
+            self._currentItem = ObservedObject(wrappedValue: controller.viewModel.currentItem) // 0x1cdfbf2dc, 0x1cdfbf2f4, 0x1cdfbf32c, 0x1cdfbf33c
+            self.hostedContent = controller.viewModel.hostedContent // 0x1cdfbf354
+            self.trackSections = controller.viewModel.trackSections // 0x1cdfbf37c
+            self.presentation = presentation ?? controller.viewModel.presentation // 0x1cdfbf3a8
+            self.lifecycle = lifecycle ?? controller.viewModel.lifecycle // 0x1cdfbf400
+            self.windowProperties = windowProperties ?? controller.viewModel.windowProperties // 0x1cdfbf428
+        }
+
+        // 0x1cdfbfa08
+        func body(content: Content) -> some View {
+            unread_1cdeb9704(content)
+        }
+
+        // UNREAD 0x1cdeb9704
+        func unread_1cdeb9704(_ content: Content) -> some View { fatalError("UNREAD 0x1cdeb9704") }
+    }
 }
 #endif
 
