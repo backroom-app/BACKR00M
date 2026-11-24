@@ -2293,8 +2293,7 @@ enum TrackDestination: Identifiable, Hashable {
     }
 
     @MainActor static func album(for track: MediaItem) async -> TrackDestination? {
-        let key = ArtworkStore.albumKey(for: track) ?? ""
-        if let local = MediaLibrary.shared.albums.first(where: { $0.id == "album.\(key)" }) {
+        if let local = MediaLibrary.shared.album(containing: track) {
             return .localAlbum(local)
         }
         guard let song = await appleSong(track), let id = song["collectionId"] else { return nil }
@@ -2306,13 +2305,9 @@ enum TrackDestination: Identifiable, Hashable {
     }
 
     @MainActor static func artist(for track: MediaItem) async -> TrackDestination? {
+        if let local = MediaLibrary.shared.artistName(for: track) { return .localArtist(local) }
         let name = track.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let inLibrary = LocalSearchIndex.shared.songs.contains {
-            $0.artistName.caseInsensitiveCompare(name) == .orderedSame
-                || $0.albumArtistName?.caseInsensitiveCompare(name) == .orderedSame
-        }
-        if inLibrary { return .localArtist(name) }
-        let id = await appleSong(track)?["artistId"].map { "\($0)" } ?? name
+        guard let id = await appleSong(track)?["artistId"].map({ "\($0)" }) else { return nil }
         return .onlineArtist(OnlineArtist(provider: .itunes, artistID: id, name: name,
                                           artworkURL: nil, subtitle: "Artist"))
     }
