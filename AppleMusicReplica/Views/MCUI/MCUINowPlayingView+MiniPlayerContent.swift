@@ -13,7 +13,6 @@ import os
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
 #endif
-func unread_1cdee8cd0_plain(_ a: Any, _ b: Any = (), _ c: Any = ()) -> Any { fatalError("UNREAD 0x1cdee8cd0") }
 
 extension MCUI {
     // 0x1ce23e3a4
@@ -24,42 +23,6 @@ extension MCUI {
     // 0x1cdedd84c, 0x1cdebdff0, 0x1cdebf460, 0x1cdedd86c
     // 0x1cdebec60, 0x1cdebf460
     // 0x1cdebecc4
-    // 0x1cdff6d20
-    static func fn_1cdff6d20(_ context: Any) -> Any {
-        let metadata = unread_1cdff6d20_offset10(context)
-        let captured = unread_1cdff6d20_offset20(context)
-        return fn_1cdff321c(captured.0, captured.1, metadata.0, metadata.1)
-    }
-    // UNREAD 0x1cdff6d20
-    static func unread_1cdff6d20_offset10(_ context: Any) -> (Any, Any) { fatalError("UNREAD 0x1cdff6d20") }
-    // UNREAD 0x1cdff6d20
-    static func unread_1cdff6d20_offset20(_ context: Any) -> (MiniPlayerContentFields, Any) { fatalError("UNREAD 0x1cdff6d20") }
-    typealias MiniPlayerContentFields = (controller: (Any, UInt8), layout: (DeviceMetricsLayout?, Bool))
-    // 0x1cdff321c
-    static func fn_1cdff321c(_ a: MiniPlayerContentFields, _ b: Any, _ c: Any, _ d: Any) -> Any {
-        // 0x1cdedd630
-        // 0x1cdec63ac
-        // 0x1cdee0590
-        // 0x1cdec6038
-        // 0x1d0148ba0
-        // 0x1cdedff2c
-        // 0x1d013e280
-        // 0x1cdeb0ba8
-        // 0x1d014a620
-        // 0x1d013fe00
-        // 0x1cdeb2e54
-        let layout = fn_1cdeb2e54(a.layout.0, a.layout.1)
-        switch layout {
-        case .compact, .compactLandscape:
-            // 0x1cdff3998
-            return fn_1cdff3998(unread_1cdff321c_centerBuffer(), 1)
-        case .regular, .regularExtended, nil:
-            // 0x1cdff382c
-            return fn_1cdff382c(layout as Any, c, d)
-        }
-    }
-    // UNREAD 0x1cdff321c
-    static func unread_1cdff321c_centerBuffer() -> Any { fatalError("UNREAD 0x1cdff321c") }
     // 0x1cdeb3038
     static func fn_1cdeb3038<Value>(_ value: Value, _ isInstalled: Bool, _ typeName: String) -> Value {
         if isInstalled {
@@ -73,182 +36,6 @@ extension MCUI {
         fn_1cdeb3038(value, isInstalled, "Optional<Layout>")
     }
     // 0x1cdedd630
-    // 0x1cdff382c
-    static func fn_1cdff382c(_ layoutTag: Any, _ c: Any, _ d: Any) -> Any {
-        let context = unread_1cdff382c_context()
-        let metadataX26 = d
-        let stateX20 = context.field0x130
-        // 0x1cdebdf88
-        let (slot1f8, slot200) = unread_1cdebdf88(stateX20, metadataX26)
-        context.field0x1f8 = slot1f8
-        context.field0x200 = slot200
-        // 0x1ce1f9a40
-        let keyPath208 = \EnvironmentValues.layout
-        context.field0x208 = keyPath208
-        let flag210 = false
-        // 0x1ce1f9d18
-        let keyPathD18 = unread_1ce1f9d18()
-        // 0x1cdee8cd0
-        let value21 = unread_1cdee8cd0_plain(keyPathD18, stateX20, metadataX26)
-        // 0x1cdff3874
-        // 0x1cdff3888
-        let metadataX8 = unread_1cdff382c_field0x8(context)
-        // 0x1cdff3890
-        // 0x1cdff3898
-        let witnessX8 = unread_1cdff382c_witness0x128(metadataX8)
-        // 0x1cdff38a0
-        let metadataX25 = unread_1cdff382c_metadataX25()
-        // 0x1d014ba30
-        let value28 = unread_1d014ba30(value21, metadataX8, metadataX25)
-        // 0x1cdff38cc
-        _ = unread_1cdff38cc(value21, metadataX25)
-        // 0x1cdff38d0
-        // 0x1cdff38dc
-        // 0x1cdeb48f4
-        // 0x1ce1f9d58
-        let keyPathD58 = unread_1ce1f9d58()
-        // 0x1cdff3910
-        let witnessX25 = unread_1cdff382c_witness0x668(metadataX25)
-        // 0x1cdff3934
-        let metadataX10 = unread_1cdff382c_field0x10(context)
-        // 0x1cdff3930
-        let witnessC = unread_1cdff382c_conditionalWitness(metadataX10, witnessX8, witnessX25)
-        // 0x1cdec6058
-        let contentX22 = fn_1cdec6058(keyPathD58, metadataX10, witnessC, unread_1cdff382c_entryX22())
-        // 0x1cdff3958
-        // 0x1cdff3970
-        _ = unread_1cdff3970(value28, metadataX10)
-        // 0x1cdff3974
-        // 0x1cdff3994
-        return fn_1cdff3998(contentX22, 0)
-    }
-    // UNREAD 0x1cdff382c
-    static func unread_1cdff382c_context() -> MiniPlayerContentContext { fatalError("UNREAD 0x1cdff382c") }
-    // UNREAD 0x1cdff382c
-    static func unread_1cdff382c_metadataX25() -> Any { fatalError("UNREAD 0x1cdff382c") }
-    // UNREAD 0x1cdff382c
-    static func unread_1cdff382c_field0x8(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff382c") }
-    // UNREAD 0x1cdff382c
-    static func unread_1cdff382c_field0x10(_ context: Any) -> Any { fatalError("UNREAD 0x1cdff382c") }
-    // UNREAD 0x1cdff382c
-    static func unread_1cdff382c_witness0x128(_ metadata: Any) -> Any { fatalError("UNREAD 0x1cdff382c") }
-    // UNREAD 0x1cdff382c
-    static func unread_1cdff382c_witness0x668(_ metadata: Any) -> Any { fatalError("UNREAD 0x1cdff382c") }
-    // UNREAD 0x1cdff382c
-    static func unread_1cdff382c_conditionalWitness(_ metadata: Any, _ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdff382c") }
-    // UNREAD 0x1cdff382c
-    static func unread_1cdff382c_entryX22() -> Any { fatalError("UNREAD 0x1cdff382c") }
-    // UNREAD 0x1cdebdf88
-    static func unread_1cdebdf88(_ a: Any, _ b: Any) -> (Any, Bool) { fatalError("UNREAD 0x1cdebdf88") }
-    // UNREAD 0x1ce1f9d18
-    static func unread_1ce1f9d18() -> Any { fatalError("UNREAD 0x1ce1f9d18") }
-    // UNREAD 0x1ce1f9d58
-    static func unread_1ce1f9d58() -> Any { fatalError("UNREAD 0x1ce1f9d58") }
-    // UNREAD 0x1d014ba30
-    static func unread_1d014ba30(_ a: Any, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1d014ba30") }
-    // UNREAD 0x1cdff38cc
-    static func unread_1cdff38cc(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdff38cc") }
-    // UNREAD 0x1cdeb48f4
-    // UNREAD 0x1cdff3970
-    static func unread_1cdff3970(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdff3970") }
-    final class MiniPlayerContentContext {
-        // 0x1cdff3af8
-        var field0x18: Any
-        // 0x1cdff3b94
-        var field0x20: Any
-        // 0x1cdff3ba4
-        var field0x28: Any
-        // 0x1cdff3b40
-        var field0x30: Any
-        // 0x1cdff3a28
-        var field0x40: Any
-        // 0x1cdff3b84
-        var field0x48: Any
-        // 0x1cdff3c44
-        var field0x50: Any
-        // 0x1cdff3c2c
-        var field0x58: Any
-        // 0x1cdff3cc8
-        var field0x60: Any
-        // 0x1cdff3ac4
-        var field0x68: Any
-        // 0x1cdff3a0c
-        var field0x70: Any
-        // 0x1cdff3b70
-        var field0x78: Any
-        // 0x1cdff3c18
-        var field0x80: Any
-        // 0x1cdff3ca0
-        var field0x88: Any
-        // 0x1cdff3d58
-        var field0x90: Any
-        // 0x1cdff3d44
-        var field0x98: Any
-        // 0x1cdff3df4
-        var field0xa0: Any
-        // 0x1cdff3dc8
-        var field0xa8: Any
-        // 0x1cdff3e84
-        var field0xb0: Any
-        // 0x1cdff3ea4
-        var field0xb8: Any
-        // 0x1cdff3e58
-        var field0xc0: Any
-        // 0x1cdff3e70
-        var field0xc8: Any
-        // 0x1cdff3e1c
-        var field0xd8: Any
-        // 0x1cdff3e10
-        var field0xe8: Any
-        // 0x1cdff3e10
-        var field0xf0: Any
-        // 0x1cdff3e40
-        var field0xf8: Any
-        // 0x1cdff3cb4
-        var field0x100: Any
-        // 0x1cdff3e34
-        var field0x108: Any
-        // 0x1cdff3e68
-        var field0x110: Any
-        // 0x1cdff3dd8
-        var field0x118: Any
-        // 0x1cdff3e48
-        var field0x120: Any
-        // 0x1cdff3e20
-        var field0x128: Any
-        // 0x1cdff39b0
-        var field0x130: Any
-        // 0x1cdff3f08
-        var field0x188: Any
-        // 0x1cdff3afc
-        var field0x190: Any
-        // 0x1cdff3afc
-        var field0x198: Any
-        // 0x1cdff3b00
-        var field0x1a8: Any
-        // 0x1cdff3b08
-        var field0x1b0: UInt8
-        // 0x1cdff3b04
-        var field0x1b8: Any
-        // 0x1cdff3b10
-        var field0x1c0: UInt8
-        // 0x1cdff3cf8
-        var field0x1f8: Any
-        // 0x1cdff3a58
-        var field0x200: Any
-        // 0x1cdff3a5c
-        var field0x208: Any
-        // 0x1cdff3a60
-        var field0x218: Any
-        // 0x1cdff3a68
-        var field0x220: UInt8
-        // 0x1cdff3a64
-        var field0x228: Any
-        // 0x1cdff3a6c
-        var field0x230: UInt8
-
-        init() { fatalError("UNREAD 0x1cdff3998") }
-    }
     // 0x1cdff3998
     static func fn_1cdff3998(_ a: Any, _ b: Any) -> Any {
         let context = unread_1cdff3998_context()
@@ -691,21 +478,9 @@ extension MCUI {
         var body: some View {
             let specs = (layout == nil || layout == .compact || layout == .compactLandscape)   // 0x1cdebec40, 0x1cdebeca4
                 ? NowPlayingMiniPlayerSpecs.compactSpecs : NowPlayingMiniPlayerSpecs.regularSpecs
-            HStack(alignment: .center, spacing: nil) {   // 0x1cdebecc4, 0x1cdff6d20, 0x1cdff321c
-                if layout == nil || layout == .regular || layout == .regularExtended {   // 0x1cdff37f8, 0x1cdff37fc
-                    LeadingView(controller: RootController<A>())                   // 0x1cdff3838
-                        .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))   // 0x1cdff384c
-                        .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.leadingAccessories, __frame: LazyState(wrappedValue: nil)))   // 0x1cdff38f4
-                }
-                CenterView<A>(viewModel: controller.viewModel.miniPlayerMetadata)   // 0x1cdff39bc
-                    .padding(.leading, specs.centerViewLeadingPadding)             // 0x1cdff3a04
-                    .padding(.trailing, specs.centerViewTrailingPadding)           // 0x1cdff3a90
-                    .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))    // 0x1cdff3b38
-                    .layoutPriority(1.0)                                           // 0x1cdff3c28
-                    .accessibilitySortPriority(2.0)                                // 0x1cdff3cb0
-                TrailingView(controller: RootController<A>())                     // 0x1cdff3cf4
-                    .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))    // 0x1cdff3d1c
-                    .modifier(RegisterExcludedGeometryModifier(geometry: \TapExcludedGeometries.trailingAccessories, __frame: LazyState(wrappedValue: nil)))   // 0x1cdff3db0
+            HStack(alignment: .center, spacing: nil) {   // 0x1cdebecc4
+                // 0x1cdff6d20
+                fn_1cdff321c(specs)
             }
             .padding(.leading, specs.padding.leading)                              // 0x1cdebed10
             .padding(.trailing, specs.padding.trailing)                            // 0x1cdebed4c
@@ -721,6 +496,40 @@ extension MCUI {
                 "isPlaying=\(unread_0x1cdebf304() ? "true" : "false")"             // 0x1cdebf304
             ]))                                                                    // 0x1cdebf178..0x1cdebf398
             .environment(\.nowPlayingPlacement, .mini)                             // 0x1cdebf3cc
+        }
+
+        // 0x1cdff321c
+        @ViewBuilder
+        func fn_1cdff321c(_ specs: NowPlayingMiniPlayerSpecs) -> some View {
+            // 0x1cdff37dc
+            if layout == nil || layout == .regular || layout == .regularExtended {
+                // 0x1cdff3838
+                LeadingView<A>(controller: RootController<A>())
+                    // 0x1cdff38b0
+                    .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))
+                    // 0x1cdff3954
+                    .fn_1cdec6058(\TapExcludedGeometries.leadingAccessories)
+            }
+            // 0x1cdff39bc
+            // 0x1cdff3a00
+            CenterView<A>(viewModel: controller.viewModel.miniPlayerMetadata)
+                // 0x1cdff3a54
+                .padding(.leading, specs.centerViewLeadingPadding)
+                // 0x1cdff3af0
+                .padding(.trailing, specs.centerViewTrailingPadding)
+                // 0x1cdff3ba0
+                .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))
+                // 0x1cdff3c40
+                .layoutPriority(1.0)
+                // 0x1cdff3cc4
+                .accessibilitySortPriority(2.0)
+            // 0x1cdff3cf4
+            TrailingView<A>(controller: RootController<A>())
+                // 0x1cdff3d70
+                .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))
+                // 0x1cdff3dec
+                .fn_1cdec6058(\TapExcludedGeometries.trailingAccessories)
+            // 0x1cdec023c
         }
     }
     #endif
