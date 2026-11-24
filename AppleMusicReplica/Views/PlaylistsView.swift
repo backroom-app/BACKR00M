@@ -322,14 +322,13 @@ struct AddToPlaylistSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }
                 }
-                ToolbarItem(placement: .bottomBar) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("New Playlist", systemImage: "text.badge.plus") { creating = true }
                     } label: {
                         Label("New", systemImage: "plus")
                     }
                 }
-                ToolbarSpacer(.flexible, placement: .bottomBar)
             }
             .alert("New Playlist", isPresented: $creating) {
                 TextField("Name", text: $draftName)
