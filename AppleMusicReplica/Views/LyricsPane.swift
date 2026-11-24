@@ -871,7 +871,7 @@ struct AttachLyricsSheet: View {
             Form {
                 ListActionSection(header: "From File",
                                   footer: "Imports and pins the lyrics to “\(track.title)”, and saves an offline sidecar copy.",
-                                  sideInset: ListActionSection<EmptyView>.buttonInset) {
+                                  padded: true) {
                     Button {
                         showFileImporter = true
                     } label: {
@@ -883,6 +883,11 @@ struct AttachLyricsSheet: View {
                 Section {
                     TextField("Song Title", text: $searchTitle)
                     TextField("Artist", text: $searchArtist)
+                } header: {
+                    Text("Manual Online Search")
+                }
+
+                ListActionSection(footer: "Useful when an unreleased or renamed track needs lyrics from a different title/artist spelling.", padded: true) {
                     Button {
                         runManualSearch()
                     } label: {
@@ -894,46 +899,50 @@ struct AttachLyricsSheet: View {
                         }
                     }
                     .buttonStyle(.glassPill)
-                    .universalButtonRow()
                     .disabled(isSearching || searchTitle.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
 
-                    ForEach(Array(searchResults.enumerated()), id: \.offset) { _, candidate in
-                        Button {
-                            attach(candidate)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack {
-                                    Text(candidate.source.isEmpty ? "Match" : candidate.source)
-                                        .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(.white)
-                                    Text(candidate.isWordSynced ? "• Word-Synced" : (candidate.isSynced ? "• Time-Synced" : "• Plain"))
-                                        .font(.system(size: 12))
-                                        .foregroundStyle(.secondary)
-                                    Spacer()
-                                    Text("\(candidate.lines.count) lines")
+                if !searchResults.isEmpty {
+                    Section {
+                        ForEach(Array(searchResults.enumerated()), id: \.offset) { _, candidate in
+                            Button {
+                                attach(candidate)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack {
+                                        Text(candidate.source.isEmpty ? "Match" : candidate.source)
+                                            .font(.footnote.weight(.semibold))
+                                            .foregroundStyle(.white)
+                                        Text(candidate.isWordSynced ? "• Word-Synced" : (candidate.isSynced ? "• Time-Synced" : "• Plain"))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                        Spacer()
+                                        Text("\(candidate.lines.count) lines")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    // Three preview lines, all visible: the first
+                                    // is usually a credits line, so clamping to
+                                    // fewer hides the actual lyrics behind it.
+                                    Text(candidate.lines.prefix(3).map(\.text).joined(separator: " / "))
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.white.opacity(0.8))
+                                        .lineLimit(3)
                                 }
-                                // Three preview lines, all visible: the first
-                                // is usually a credits line, so clamping to
-                                // fewer hides the actual lyrics behind it.
-                                Text(candidate.lines.prefix(3).map(\.text).joined(separator: " / "))
-                                    .font(.caption)
-                                    .foregroundStyle(.white.opacity(0.8))
-                                    .lineLimit(3)
                             }
                         }
                     }
-                } header: {
-                    Text("Manual Online Search")
-                } footer: {
-                    Text("Useful when an unreleased or renamed track needs lyrics from a different title/artist spelling.")
                 }
 
                 Section {
                     TextEditor(text: $pastedText)
                         .frame(minHeight: 130)
                         .font(.system(size: 13, design: .monospaced))
+                } header: {
+                    Text("Paste LRC / TTML / Plain Text")
+                }
+
+                ListActionSection(padded: true) {
                     HStack(spacing: 8) {
                         Button("Paste from Clipboard") {
                             if let clip = UIPasteboard.general.string {
@@ -951,8 +960,6 @@ struct AttachLyricsSheet: View {
                         .buttonStyle(.glassPill)
                         .disabled(pastedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
-                } header: {
-                    Text("Paste LRC / TTML / Plain Text")
                 }
 
                 if let errorMessage {

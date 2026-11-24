@@ -174,6 +174,7 @@ struct BackendSettingsView: View {
         .preferredColorScheme(.dark)
     }
 
+    @ViewBuilder
     private var lastFMSection: some View {
         Section {
             TextField("API key", text: $settings.apiKey)
@@ -185,28 +186,32 @@ struct BackendSettingsView: View {
 
             if let username = scrobbles.username {
                 LabeledContent("Connected as", value: username)
-                Button("Sign out", role: .destructive) {
-                    Task {
-                        await LastFMClient().signOut()
-                        message = "Signed out."
-                    }
-                }
-                .buttonStyle(.universal)
-                .universalButtonRow()
             } else {
                 TextField("last.fm username", text: $username)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 SecureField("last.fm password", text: $password)
-                Button(busy ? "Connecting…" : settings.isConfigured ? "Connect" : "Fill in API key & Secret") {
-                    connect()
-                }
-                .buttonStyle(.universal)
-                .disabled(!settings.isConfigured || busy)
-                .universalButtonRow()
             }
         } header: {
             Text("Last.fm")
+        }
+        ListActionSection(padded: true) {
+            Group {
+                if scrobbles.username != nil {
+                    DestructiveButton("Sign out") {
+                        Task {
+                            await LastFMClient().signOut()
+                            message = "Signed out."
+                        }
+                    }
+                } else {
+                    Button(busy ? "Connecting…" : settings.isConfigured ? "Connect" : "Fill in API key & Secret") {
+                        connect()
+                    }
+                    .buttonStyle(.universal)
+                    .disabled(!settings.isConfigured || busy)
+                }
+            }
         } footer: {
             Text("Logs every song you play to your Last.fm profile (scrobbling). Create an API key and secret at [last.fm/api/account](https://www.last.fm/api/account)")
                 .tint(ModSettings.accent)
@@ -306,6 +311,7 @@ struct BackendSettingsView: View {
         }
     }
 
+    @ViewBuilder
     private var regenerateSection: some View {
         Section {
             Button {
@@ -327,12 +333,12 @@ struct BackendSettingsView: View {
                 ForEach(missingTracks) { song in
                     missingRow(song)
                 }
-                if missingTracks.count > 1 {
-                    Button("Remove all \(missingTracks.count) missing songs", role: .destructive) {
-                        deleteMissing(Set(missingTracks.map(\.id)))
-                    }
-                    .buttonStyle(.universal)
-                    .universalButtonRow()
+            }
+        }
+        if !library.isScanning, missingTracks.count > 1 {
+            ListActionSection(padded: true) {
+                DestructiveButton("Remove all \(missingTracks.count) missing songs") {
+                    deleteMissing(Set(missingTracks.map(\.id)))
                 }
             }
         }
@@ -434,6 +440,7 @@ struct BackendSettingsView: View {
     /// Spotify is not a source and not a login — it only orders the catalog,
     /// so this section is explicit about that. Nothing here can play or show a
     /// track that the app's own providers cannot.
+    @ViewBuilder
     private var spotifySection: some View {
         Section {
             TextField("Client ID", text: $spotify.clientID)
@@ -445,26 +452,28 @@ struct BackendSettingsView: View {
             if spotify.isConfigured, spotifyClient.lastError == nil {
                 Label("Connected", systemImage: "checkmark.circle")
                     .foregroundStyle(.green)
-                Button("Disconnect", role: .destructive) {
-                    spotify.isEnabled = false
-                }
-                .buttonStyle(.universal)
-                .universalButtonRow()
-            } else {
-                if let error = spotifyClient.lastError, spotify.isEnabled || spotifyBusy {
-                    Label(error, systemImage: "exclamationmark.triangle")
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
-                }
-                Button(spotifyBusy ? "Connecting…" : "Connect") {
-                    connectSpotify()
-                }
-                .buttonStyle(.universal)
-                .disabled(spotifyBusy)
-                .universalButtonRow()
+            } else if let error = spotifyClient.lastError, spotify.isEnabled || spotifyBusy {
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
             }
         } header: {
             Text("Spotify")
+        }
+        ListActionSection(padded: true) {
+            Group {
+                if spotify.isConfigured, spotifyClient.lastError == nil {
+                    DestructiveButton("Disconnect") {
+                        spotify.isEnabled = false
+                    }
+                } else {
+                    Button(spotifyBusy ? "Connecting…" : "Connect") {
+                        connectSpotify()
+                    }
+                    .buttonStyle(.universal)
+                    .disabled(spotifyBusy)
+                }
+            }
         } footer: {
             Text("Orders your search results the way Spotify ranks them, so the song you meant shows up first. Nothing plays from Spotify. Create a client ID and secret at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)")
                 .tint(ModSettings.accent)

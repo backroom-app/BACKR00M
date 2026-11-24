@@ -41,6 +41,8 @@ python3 scripts/sheet-no-accent.py || exit 1
 scripts/tests/sheet-no-accent.test.sh || exit 1
 python3 scripts/lone-button-section.py || exit 1
 scripts/tests/lone-button-section.test.sh || exit 1
+python3 scripts/button-outside-box.py || exit 1
+scripts/tests/button-outside-box.test.sh || exit 1
 scripts/tests/one-start.test.sh || exit 1
 scripts/tests/download-phase.test.sh || exit 1
 scripts/tests/registry-prune.test.sh || exit 1
