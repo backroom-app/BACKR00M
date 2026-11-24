@@ -296,6 +296,20 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(song.title, "Rocket")
     }
 
+    func testCachedAndScannedRowsForOneFileGroupToOneSong() {
+        let path = "/tmp/amr-same-file/Album/a.m4a"
+        let fileURL = URL(fileURLWithPath: path)
+        let cached = MediaItem(id: "local.\(path)", title: "Song", artistName: "Artist",
+                               albumTitle: "Album", albumArtistName: "Artist", duration: 180,
+                               artworkURL: nil, source: .localFile(fileURL: fileURL))
+        let scanned = MediaItem(id: UUID().uuidString, title: "Song", artistName: "Artist",
+                                albumTitle: "Album", albumArtistName: "Artist", duration: 180,
+                                artworkURL: nil, source: .localFile(fileURL: fileURL))
+        let merged = LibraryScanner.mergingProgress([cached], with: [scanned])
+        let songs = MediaLibrary.group(intoAlbums: merged).flatMap(\.tracks)
+        XCTAssertEqual(songs.count, 1)
+    }
+
     private func creditItem(_ credit: String) -> MediaItem {
         MediaItem(id: UUID().uuidString, title: "S", artistName: credit, albumTitle: "Album",
                   albumArtistName: credit, duration: 1, artworkURL: nil,
