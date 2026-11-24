@@ -14,7 +14,6 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## Library and album
 - [ ] Album open/close lags, needs two taps, can't reopen while closing. (?) Drop taps during the animation, or trace timing first?
-- [ ] Queue songs don't play: tapping rows does nothing after reinstall.
 - [ ] A Queen song from Stats history won't play.
 - [ ] Yellow warnings and "deleted" songs after a fresh install.
 - [ ] Disc album title shows the disc folder name.
@@ -73,6 +72,11 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Spot stuck helpers (no progress for several minutes).
 - [ ] Review last week's chats for where helpers, hand-offs and commits went wrong (Haiku helpers).
 - [ ] Merge the `side` branch into create-backend.
+
+## Cache
+- [ ] Artist pages take forever to load: cache them.
+- [ ] Album header file info is not cached.
+- [ ] Review the whole app cache: what is cached, how long, what happens on edge cases (owner: "the cache system is bad").
 
 ## Buttons
 - [ ] Switch most buttons to the universal style (15 of ~110 use it) and ban the plain style in gate.sh; list the ones that cannot be universal.
