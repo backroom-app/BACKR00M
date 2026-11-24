@@ -37,6 +37,11 @@ final class LocalAlbumPageModel: ObservableObject {
     private var quality: AlbumQuality?
     private var loggedFirstBody = false
     private var libraryWatch: AnyCancellable?
+    #if DEBUG
+    let drawGeneration = AlbumDrawClock.generation
+    #else
+    let drawGeneration = 0
+    #endif
 
     init(album: LocalAlbum) {
         let started = CFAbsoluteTimeGetCurrent()
@@ -216,6 +221,9 @@ struct LocalAlbumView: View {
 
     var body: some View {
         let _ = page.logFirstBody()
+        #if DEBUG
+        let _ = AlbumDrawClock.mark("local body start", generation: page.drawGeneration)
+        #endif
         let snapshot = page.snapshot
         let currentAlbum = snapshot.currentAlbum
         let tracks = snapshot.tracks
@@ -314,6 +322,9 @@ struct LocalAlbumView: View {
                 AnyView(LocalAlbumView(album: library.albums.first(where: { $0.id == related.id }) ?? album))
             }
         )
+        #if DEBUG
+        let _ = AlbumDrawClock.mark("local body built", generation: page.drawGeneration)
+        #endif
         let alerted = withAlerts(content, tracks: tracks, currentAlbum: currentAlbum)
         let live = withLifecycle(alerted)
         withPresentations(live, currentAlbum: currentAlbum)

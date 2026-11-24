@@ -101,6 +101,7 @@ final class MediaLibrary: ObservableObject {
 
     @Published private(set) var albums: [LocalAlbum] = [] {
         didSet {
+            guard albums != oldValue else { return }
             if !albums.isEmpty { LaunchProbe.mark("library albums published (\(albums.count))") }
             // Both derived views below are read on every Library/album
             // render (player ticks included) — drop them with the source.
@@ -174,6 +175,9 @@ final class MediaLibrary: ObservableObject {
             TouchLog.log("album build index \(Int((CFAbsoluteTimeGetCurrent() - started) * 1000)) off-main albums=\(snapshot.count)")
             #endif
             await self.publishAlbumIndex(index)
+        }
+        Task.detached(priority: .utility) {
+            AlbumQualityScanner.preload(snapshot.map(\.tracks))
         }
     }
 
@@ -259,7 +263,8 @@ final class MediaLibrary: ObservableObject {
         // main-actor) can mutate it safely.
         let growing = LibraryScanAccumulator(cached)
         let tracks = await LibraryScanner.scanIncremental { batch in
-            growing.tracks = LibraryScanner.mergingProgress(growing.tracks, with: batch)
+            let incoming = batch.map { DatabaseStore.applyingOverride(to: $0) }
+            growing.tracks = LibraryScanner.mergingProgress(growing.tracks, with: incoming)
             // Half the rate it used to be, and OFF the main actor: grouping a
             // few hundred rows measured 508ms per publish, and this callback
             // runs on the main actor — three of those was the "can't scroll
@@ -268,8 +273,10 @@ final class MediaLibrary: ObservableObject {
             guard Date().timeIntervalSince(growing.lastPublish) > 1.0 else { return }
             growing.lastPublish = Date()
             let snapshot = growing.tracks
-            let grouped = await Task.detached(priority: .userInitiated) {
-                Self.group(intoAlbums: snapshot)
+            let shown = albums
+            let grouped = await Task.detached(priority: .userInitiated) { () -> [LocalAlbum]? in
+                let next = Self.group(intoAlbums: snapshot)
+                return Self.shape(of: next) == Self.shape(of: shown) ? nil : next
             }.value
             // Only publish a genuinely DIFFERENT grid. The growing set is
             // rebuilt from the cached rows on every refresh, so a rescan that
@@ -278,9 +285,7 @@ final class MediaLibrary: ObservableObject {
             // the Library body and every visible album cell (measured:
             // bodyEvals +1 and cellEvals +8 per publish, with a 400-1200ms
             // main-thread stall on the same frame, for the whole scan).
-            // `LocalAlbum` is Equatable, so this is a cheap array compare
-            // against exactly what the grid already shows.
-            if grouped != albums { albums = grouped }
+            if let grouped { albums = grouped }
         }
         // The final pass applies the album-view disc artwork + rebuilds the
         // search index. Skip both when the folder produced the exact same
@@ -313,6 +318,10 @@ final class MediaLibrary: ObservableObject {
             let cached = DatabaseStore.cachedTracks()
             return (cached, fingerprint(of: cached))
         }.value
+    }
+
+    private nonisolated static func shape(of albums: [LocalAlbum]) -> [String: [String]] {
+        Dictionary(albums.map { ($0.id, $0.tracks.map(\.id).sorted()) }, uniquingKeysWith: { first, _ in first })
     }
 
     private nonisolated static func fingerprintInBackground(of tracks: [MediaItem]) async -> Set<String> {
