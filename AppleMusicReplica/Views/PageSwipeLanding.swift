@@ -1,7 +1,12 @@
-import CoreGraphics
+import SwiftUI
 
 enum PageSwipeLanding {
     static let flickSpeed: CGFloat = 400
+    static let slide = Animation.spring(response: 0.35, dampingFraction: 0.9)
+
+    static func slideProgress(since start: Date) -> CGFloat {
+        CGFloat(min(1, 1 - exp(-Date().timeIntervalSince(start) * 10)))
+    }
 
     static func target(index: Int, count: Int, dragX: CGFloat, velocity: CGFloat,
                        armed: Bool, caught: Bool, rawDx: CGFloat, slideDirection: CGFloat) -> Int {
