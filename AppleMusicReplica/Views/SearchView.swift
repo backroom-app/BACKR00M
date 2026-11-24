@@ -85,9 +85,7 @@ struct SearchView: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .padding(4)
-        .glassCardSurface(cornerRadius: 20)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 20)
     }
 
     var body: some View {
@@ -179,7 +177,7 @@ struct SearchView: View {
                 .glassCardSurface(cornerRadius: 34)
                 .padding(.horizontal, 12)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { availableHeight = $0 }
                 }
             }
@@ -367,9 +365,9 @@ struct SearchView: View {
     private let resultRowHeight: CGFloat = 76
 
     private var panelHeight: CGFloat {
-        let collapsed = resultsPanelHeight + SearchPanelGrabber.height + 10
-        guard panelExpanded else { return collapsed }
-        return max(collapsed, availableHeight - 52)
+        let room = max(0, availableHeight - 52)
+        let collapsed = min(resultsPanelHeight + SearchPanelGrabber.height + 10, room)
+        return panelExpanded ? room : collapsed
     }
 
     private func sectionTitle(_ title: String) -> some View {
