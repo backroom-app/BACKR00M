@@ -1475,7 +1475,7 @@ func fn_1ce068724(_ viewModel: MCUI.ScrubberViewModel, _ duration: Double?) {
     if viewModel.interactionModel.playhead.sections.duration != duration {
         // 0x1ce058e10
         viewModel.interactionModel.playhead.fn_1ce058e10(duration)
-        unread_1ce051364(viewModel)
+        fn_1ce051364(viewModel)
     }
 }
 
@@ -1520,7 +1520,7 @@ func fn_1ce068824(_ viewModel: MCUI.ScrubberViewModel, _ playbackRate: Double) {
     // 0x1ce07fa78
     let oldValue = playhead.playbackRate
     playhead.playbackRate = playbackRate
-    unread_1ce058f40(playhead, oldValue)
+    fn_1ce058f40(playhead, oldValue)
 }
 
 // 0x1ce06891c
@@ -1548,14 +1548,31 @@ func fn_1ce06896c(_ viewModel: MCUI.ScrubberViewModel, _ displayScale: CGFloat) 
 // UNREAD 0x1ce04e050
 func unread_1ce04e050(_ proxy: MCUI.ScrubberProxy?, _ viewModel: MCUI.ScrubberViewModel) { fatalError("UNREAD 0x1ce04e050") }
 
-// UNREAD 0x1ce051364
-func unread_1ce051364(_ viewModel: MCUI.ScrubberViewModel) { fatalError("UNREAD 0x1ce051364") }
+// 0x1ce051364
+func fn_1ce051364(_ viewModel: MCUI.ScrubberViewModel) {
+    // 0x1ce202840
+    guard let duration = viewModel.interactionModel.playhead.sections.duration else {
+        // 0x1ce04d05c, 0x1ce04d188
+        viewModel.widestLeadingTimestamp = "--:--"
+        viewModel.widestTrailingTimestamp = "--:--"
+        return
+    }
+    // 0x1ce04c5ec, 0x1ce04c62c, 0x1d00e5440, 0x1d013d4c0
+    viewModel.widestLeadingTimestamp = global_1e63783e8.string(fromSeconds: duration)
+    viewModel.widestTrailingTimestamp = global_1e63783f0.string(fromSeconds: duration)
+}
 
 // UNREAD 0x1ce070aa8
 func unread_1ce070aa8(_ sections: MCUI.ScrubberSections, _ oldValue: Double?) { fatalError("UNREAD 0x1ce070aa8") }
 
-// UNREAD 0x1ce058f40
-func unread_1ce058f40(_ playhead: MCUI.ScrubberPlayhead, _ oldValue: Double) { fatalError("UNREAD 0x1ce058f40") }
+// 0x1ce058f40
+func fn_1ce058f40(_ playhead: MCUI.ScrubberPlayhead, _ oldValue: Double) {
+    // 0x1cdeb13fc, 0x1d013cbe0
+    logger_1e6378348.log("ScrubberViewModel.playbackRate changed from \(oldValue) to \(playhead.playbackRate)")
+    playhead.fn_1ce059f98()
+    // 0x1cdf257ac, 0x1ce07fab4, 0x1ce059b04
+    playhead.latestDate = nil
+}
 
 // UNREAD 0x1ce0534ec
 func unread_1ce0534ec(_ sections: [MCUI.ScrubberSection], _ viewModel: MCUI.ScrubberViewModel) { fatalError("UNREAD 0x1ce0534ec") }
