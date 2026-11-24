@@ -209,9 +209,15 @@ final class FrameVideoSource: ObservableObject {
     @MainActor static var fullBleedActive = false
     let url: URL
     private let player = AVPlayer()
-    private let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+    private let output = AVPlayerItemVideoOutput(outputSettings: [
         kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        AVVideoColorPropertiesKey: [
+            AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
+            AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
+            AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
+        ],
     ])
+    private static let displaySpace = CGColorSpace(name: CGColorSpace.sRGB)!
     private var last: CGImage?
     private var endObserver: NSObjectProtocol?
     private var lifecycleObservers: [NSObjectProtocol] = []
@@ -281,6 +287,7 @@ final class FrameVideoSource: ObservableObject {
             // tall cover that starved Now Playing's open flight (owner: "horrible vs static").
             var image: CGImage?
             VTCreateCGImageFromCVPixelBuffer(buffer, options: nil, imageOut: &image)
+            image = image?.copy(colorSpace: Self.displaySpace) ?? image
             last = image ?? last
             if let frame = image {
                 let key = url
