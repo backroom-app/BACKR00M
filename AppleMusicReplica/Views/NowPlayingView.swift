@@ -1279,7 +1279,7 @@ struct NowPlayingView: View {
         }
         .sheet(item: $destination) { dest in
             NavigationStack { dest.page }
-            .tint(.white)
+            .tint(nil)
                 .preferredColorScheme(.dark)
         }
         // Horizontal swipes are owned by a UIKit pan installed on the popup

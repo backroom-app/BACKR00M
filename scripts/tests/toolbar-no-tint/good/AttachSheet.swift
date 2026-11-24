@@ -13,7 +13,7 @@ struct AttachSheet: View {
                 }
             }
         }
-        .tint(.white)
+        .tint(nil)
     }
 }
 

@@ -984,7 +984,7 @@ private struct EraDownloadConfirmView: View {
                 if selection.isEmpty { selection = Set(rows.map(\.id)) }
             }
         }
-        .tint(.white)
+        .tint(nil)
         .presentationDetents([.medium, .large])
         .preferredColorScheme(.dark)
     }

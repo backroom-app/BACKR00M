@@ -594,6 +594,10 @@ private struct MeaningSheet: View {
     let geniusURL: URL?
     @Binding var page: Int
     @State private var pageHeights: [Int: CGFloat] = [:]
+    @State private var heightProgress: CGFloat = 0
+    @State private var heightDriver = FrameDriver()
+    @State private var atTop = true
+    @State private var atBottom = true
     @State private var buttonHeight: CGFloat = 0
     @State private var pageWidth: CGFloat = 390
     @State private var dragX: CGFloat = 0
@@ -621,8 +625,7 @@ private struct MeaningSheet: View {
         guard let neighbor = neighborIndex, let next = sheetHeight(for: neighbor), pageWidth > 0 else {
             return .height(current)
         }
-        let progress = min(1, abs(dragX) / pageWidth)
-        return .height(current + (next - current) * progress)
+        return .height(current + (next - current) * heightProgress)
     }
 
     private var neighborIndex: Int? {
@@ -657,6 +660,8 @@ private struct MeaningSheet: View {
         let total = dragBase + dx
         let canMove = total < 0 ? page < texts.count - 1 : page > 0
         dragX = canMove ? total : total / 4
+        heightDriver.stop()
+        heightProgress = pageWidth > 0 ? min(1, abs(dragX) / pageWidth) : 0
         let armAt = pageWidth * 0.15
         if canMove, !armed, abs(total) >= armAt {
             armed = true
@@ -674,6 +679,7 @@ private struct MeaningSheet: View {
             : (armed ? index + (dragX < 0 ? 1 : -1) : index)
         guard target != index, texts.indices.contains(target) else {
             heldNeighbor = neighborIndex
+            heightDriver.run(from: heightProgress, to: 0, duration: 0.3) { heightProgress = $0 }
             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                 dragX = 0
             } completion: {
@@ -686,6 +692,7 @@ private struct MeaningSheet: View {
         pendingPage = target
         slideStart = Date()
         slideDirection = direction
+        heightDriver.run(from: heightProgress, to: 1, duration: 0.2) { heightProgress = $0 }
         withAnimation(.spring(response: 0.2, dampingFraction: 0.9)) {
             dragX = direction * pageWidth
         } completion: {
@@ -693,9 +700,11 @@ private struct MeaningSheet: View {
             pendingPage = nil
             var instant = Transaction()
             instant.disablesAnimations = true
+            heightDriver.stop()
             withTransaction(instant) {
                 page = target
                 dragX = 0
+                heightProgress = 0
             }
         }
     }
@@ -713,7 +722,11 @@ private struct MeaningSheet: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeights[index] = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .scrollEdgeEffectStyle(.soft, for: .bottom)
+        .scrollEdgeTracker { top, bottom in
+            atTop = top
+            atBottom = bottom
+        }
+        .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
         .contentMargins(.bottom, Self.scrollEndMargin, for: .scrollContent)
     }
 
@@ -744,11 +757,11 @@ private struct MeaningSheet: View {
                 }
             }
             .padding(.horizontal, Self.textInset / 2)
-            .padding(.top, 8)
             .padding(.bottom, Self.textInset / 2)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonHeight = $0 }
         }
         .ignoresSafeArea(.container, edges: .bottom)
+        .onDisappear { heightDriver.stop() }
         .presentationDetents([detent])
         .presentationDragIndicator(.hidden)
         .preferredColorScheme(.dark)
@@ -857,8 +870,9 @@ struct AttachLyricsSheet: View {
                         showFileImporter = true
                     } label: {
                         Label("Import .lrc / .ttml / .txt File…", systemImage: "doc.badge.plus")
-                            .foregroundStyle(.white)
                     }
+                    .buttonStyle(.universal)
+                    .universalButtonRow()
                 } header: {
                     Text("From File")
                 } footer: {
@@ -878,6 +892,8 @@ struct AttachLyricsSheet: View {
                             }
                         }
                     }
+                    .buttonStyle(.universal)
+                    .universalButtonRow()
                     .disabled(isSearching || searchTitle.trimmingCharacters(in: .whitespaces).isEmpty)
 
                     ForEach(Array(searchResults.enumerated()), id: \.offset) { _, candidate in
@@ -923,6 +939,7 @@ struct AttachLyricsSheet: View {
                                 pastedText = clip
                             }
                         }
+                        .buttonStyle(.universalCompact)
                         Spacer()
                         Button("Save Pasted Lyrics") {
                             if let parsed = LyricsService.parseUserAttachedText(pastedText, sourceLabel: "Attached") {
@@ -931,7 +948,7 @@ struct AttachLyricsSheet: View {
                                 errorMessage = "Couldn't parse any lyric lines from the text."
                             }
                         }
-                        .fontWeight(.semibold)
+                        .buttonStyle(.universalCompact)
                         .disabled(pastedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 } header: {
@@ -1027,5 +1044,39 @@ private struct LiftRenderer: TextRenderer {
                 c.draw(run)
             }
         }
+    }
+}
+
+private final class FrameDriver {
+    private var link: CADisplayLink?
+    private var from: CGFloat = 0
+    private var to: CGFloat = 0
+    private var start: CFTimeInterval = 0
+    private var duration: CFTimeInterval = 1
+    private var onFrame: ((CGFloat) -> Void)?
+
+    func run(from: CGFloat, to: CGFloat, duration: CFTimeInterval, onFrame: @escaping (CGFloat) -> Void) {
+        stop()
+        self.from = from
+        self.to = to
+        self.duration = duration
+        self.onFrame = onFrame
+        start = CACurrentMediaTime()
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+        onFrame = nil
+    }
+
+    @objc private func tick() {
+        let t = min(1, (CACurrentMediaTime() - start) / duration)
+        let eased = 1 - pow(1 - t, 3)
+        onFrame?(from + (to - from) * CGFloat(eased))
+        if t >= 1 { stop() }
     }
 }

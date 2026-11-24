@@ -2284,7 +2284,7 @@ struct AlbumMenuAction: Identifiable {
     NavigationStack {
         AlbumDetailView(album: .sample)
     }
-    .tint(.white)
+    .tint(nil)
     .preferredColorScheme(.dark)
 }
 
@@ -2292,7 +2292,7 @@ struct AlbumMenuAction: Identifiable {
     NavigationStack {
         AlbumDetailView(album: .multiDiscSample)
     }
-    .tint(.white)
+    .tint(nil)
     .preferredColorScheme(.dark)
 }
 

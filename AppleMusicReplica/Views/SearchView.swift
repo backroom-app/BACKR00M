@@ -57,8 +57,32 @@ struct SearchView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var showModules = false
 
-    private var modulesButton: some View {
-        Button("Modules", systemImage: "puzzlepiece.extension") { showModules = true }
+    private struct ModulesBottomBar: ViewModifier {
+        @Binding var showModules: Bool
+        let keyboardUp: Bool
+
+        private var modulesButton: some View {
+            Button("Modules", systemImage: "puzzlepiece.extension") { showModules = true }
+        }
+
+        func body(content: Content) -> some View {
+            content
+                .toolbar {
+                    DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                    ToolbarSpacer(.fixed, placement: .bottomBar)
+                    ToolbarItem(placement: .bottomBar) { modulesButton }
+                }
+                .safeAreaInset(edge: .bottom) {
+                    if keyboardUp {
+                        HStack {
+                            Spacer()
+                            modulesButton.buttonStyle(.universalCompact)
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 8)
+                    }
+                }
+        }
     }
 
     private var scopeSwitcher: some View {
@@ -159,21 +183,7 @@ struct SearchView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .toolbar {
-                DefaultToolbarItem(kind: .search, placement: .bottomBar)
-                ToolbarSpacer(.fixed, placement: .bottomBar)
-                ToolbarItem(placement: .bottomBar) { modulesButton }
-            }
-            .safeAreaInset(edge: .bottom) {
-                if searchFocused {
-                    HStack {
-                        Spacer()
-                        modulesButton.buttonStyle(.universalCompact)
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
-                }
-            }
+            .modifier(ModulesBottomBar(showModules: $showModules, keyboardUp: searchFocused))
             .navigationDestination(isPresented: $showModules) { ModulesScreen() }
             .onChange(of: query) { _, newValue in apply(newValue) }
             .onSubmit(of: .search) { rememberSearch(query) }
@@ -226,7 +236,7 @@ struct SearchView: View {
             #endif
             .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         }
-        .tint(.white)
+        .tint(nil)
         .modifier(ConnectedSearchField(query: $query, active: $fieldActive, focus: $searchFocused))
         .onAppear {
             DispatchQueue.main.async {

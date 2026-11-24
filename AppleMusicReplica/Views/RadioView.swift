@@ -401,7 +401,7 @@ struct RadioView: View {
                 await refreshSummary()
             }
         }
-        .tint(.white)
+        .tint(nil)
     }
 
     private struct StatsKey: Equatable {

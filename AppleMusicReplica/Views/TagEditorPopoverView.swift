@@ -127,7 +127,7 @@ struct TagEditorPopoverView: View {
                 }
             }
         }
-        .tint(.white)
+        .tint(nil)
         // Explicit popover size in BOTH dimensions: width-only sizing is
         // what collapsed the popover into the clipped box. The Form scrolls
         // if content ever exceeds the height.
