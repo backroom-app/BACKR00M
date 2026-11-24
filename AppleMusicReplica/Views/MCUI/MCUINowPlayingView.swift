@@ -1017,8 +1017,36 @@ extension MCUI {
         // 0x1ce1894c0, 0x1e7926bc0
         nonisolated(unsafe) static let shared = EnvironmentMonitor()
 
-        // UNREAD 0x1ce189cb4
-        override init() { fatalError("UNREAD 0x1ce189cb4") }
+        // 0x1ce189cb4, 0x1ce1895c4
+        override init() {
+            _isNetworkConstrained = Published(initialValue: false)   // 0x1ce189754
+#if MCUI_UNREAD
+            _thermalLevel = Published(initialValue: OSThermalPressureLevel(rawValue: 0))   // 0x1ce189798
+#endif
+            super.init()   // 0x1ce1897d0
+#if MCUI_UNREAD
+            Task {   // 0x1ce1898ec, 0x1ce18a680, 0x1ce189920, 0x1ce1899c8
+                let monitor = ICEnvironmentMonitor.sharedMonitor()   // 0x1ce189a14
+                Task {   // 0x1ce189b5c, 0x1ce18a580, 0x1ce189ea0, 0x1ce189ec0
+                    let isNetworkConstrained = monitor.isNetworkConstrained   // 0x1ce189eec
+                    await MainActor.run {   // 0x1ce189f5c, 0x1cded1d3c
+                        if self.isNetworkConstrained != isNetworkConstrained {   // 0x1cded1da4, 0x1cded1db4
+                            self.isNetworkConstrained = isNetworkConstrained   // 0x1cded1dfc
+                        }
+                    }
+                }
+                Task {   // 0x1ce189c44, 0x1ce18a734, 0x1ce18a1d4, 0x1ce18a1f4
+                    let thermalLevel = OSThermalPressureLevel(rawValue: UInt32(monitor.currentThermalLevel))   // 0x1ce18a220, 0x1ce18a22c
+                    await MainActor.run {   // 0x1ce18a298, 0x1cded2098
+                        if self.thermalLevel != thermalLevel {   // 0x1cded2104, 0x1cded2114
+                            self.thermalLevel = thermalLevel   // 0x1cded2158
+                        }
+                    }
+                }
+                monitor.registerObserver(self)   // 0x1ce189c5c
+            }
+#endif
+        }
     }
 }
 
