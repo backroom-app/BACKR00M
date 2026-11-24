@@ -349,7 +349,13 @@ struct LibraryView: View {
                                 .tileFrame(album.id, in: albumTileFrames)
                         }
                         .buttonStyle(.plain)
-                        .simultaneousGesture(TapGesture().onEnded { TouchLog.log("album TAP \(album.title)") })
+                        .simultaneousGesture(TapGesture().onEnded {
+                            TouchLog.log("album TAP \(album.title)")
+                            Task {
+                                await ArtworkView.prewarm(album.artworkURL, size: 420)
+                                await ArtworkView.prewarm(album.artworkURL, size: 254)
+                            }
+                        })
                         // UI lift, not an image card: no custom preview (the
                         // platter rounds it like a photo). The lift silhouette
                         // is squared so the art's top corners read square.

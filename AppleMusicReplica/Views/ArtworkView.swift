@@ -156,6 +156,25 @@ struct ArtworkView: View {
         return cached
     }
 
+    static func decodeFile(_ url: URL, maxPixel: Int) async -> UIImage? {
+        let live = ArtworkStore.rebasedArtworkURL(url) ?? url
+        let decoded: UIImage? = await Task.detached(priority: .userInitiated) { () -> SendableImage in
+            guard FileManager.default.fileExists(atPath: live.path) else { return SendableImage(nil) }
+            return SendableImage(Self.downsampledImage(atPath: live.path, maxPixel: maxPixel))
+        }.value.image
+        if let decoded {
+            fileCache[fileCacheKey(path: live.path, bucket: maxPixel)] = decoded
+        }
+        return decoded
+    }
+
+    static func prewarm(_ url: URL?, size: CGFloat) async {
+        guard let url, url.isFileURL else { return }
+        let maxPixel = max(64, ArtworkCache.pixels(for: size))
+        guard cachedFileImage(url, maxPixel: CGFloat(maxPixel)) == nil else { return }
+        _ = await decodeFile(url, maxPixel: maxPixel)
+    }
+
     /// The effective image for this pass. Local: sync fast path. Remote:
     /// cache-first, then the retry-task image, then the STATIC hold while
     /// this url's own art still resolves.
@@ -231,14 +250,9 @@ struct ArtworkView: View {
             // when the library publishes, and the retry below covers the
             // window in between.
             let maxPixel = max(64, ArtworkCache.pixels(for: size))
-            let live = ArtworkStore.rebasedArtworkURL(url) ?? url
-            let decoded: UIImage? = await Task.detached(priority: .userInitiated) { () -> SendableImage in
-                guard FileManager.default.fileExists(atPath: live.path) else { return SendableImage(nil) }
-                return SendableImage(Self.downsampledImage(atPath: live.path, maxPixel: maxPixel))
-            }.value.image
+            let decoded = await Self.decodeFile(url, maxPixel: maxPixel)
             guard !Task.isCancelled else { return }
             if let decoded {
-                Self.fileCache[Self.fileCacheKey(path: live.path, bucket: maxPixel)] = decoded
                 loadedImage = decoded
                 return
             }
