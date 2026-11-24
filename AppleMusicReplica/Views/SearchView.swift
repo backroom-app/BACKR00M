@@ -85,6 +85,9 @@ struct SearchView: View {
                     } else {
                         searchGlass
                             .padding(.horizontal, 12)
+                            .onGeometryChange(for: Int.self) { Int($0.frame(in: .global).minY) } action: { top in
+                                TouchLog.log("search glass top \(top) focused \(searchFocused)")
+                            }
                     }
                 }
                 .opacity(dissolving ? 0 : 1)
@@ -409,6 +412,7 @@ struct SearchView: View {
                 // dismissing it outright (Apple Music's behaviour), so the
                 // field cannot silently lose focus on a small scroll.
                 .scrollDismissesKeyboard(.immediately)
+                .ignoresSafeArea(.keyboard)
                 // Where an album row's Button sends you. Attached to the List
                 // rather than to the row: a destination inside a lazy container
                 // is not supported.
