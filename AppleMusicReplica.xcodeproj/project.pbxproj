@@ -184,6 +184,7 @@
 		B95A1942B8A53E72E68B4530 /* MenuLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75E56EAB3109818463F99BDB /* MenuLabView.swift */; };
 		B977112C1A7494A08CAFE752 /* QueueListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4136F99E5E10286DB18DD39 /* QueueListView.swift */; };
 		BB4C54EAFDE39F32FC0F739A /* BackdropLUT.zlib in Resources */ = {isa = PBXBuildFile; fileRef = 27865DF2D72086F1117D5B50 /* BackdropLUT.zlib */; };
+		BD02AE01099E485617D26CBC /* ArchiveTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DDB2D94C2E72406A51325E /* ArchiveTitle.swift */; };
 		BDDD0FF297B1BFB26C6300DE /* TTMLParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B00C4BAF00341CFBDDEE2F8 /* TTMLParser.swift */; };
 		BE0818B69FB4668EF28C7992 /* VitrineFullscreenPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20F8E13CFA8F7FF14FB339E7 /* VitrineFullscreenPlayer.swift */; };
 		BFEDBB190B75D3720338FEC1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */; };
@@ -415,6 +416,7 @@
 		8141A25345A816955434B341 /* TrackInfoPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackInfoPopoverView.swift; sourceTree = "<group>"; };
 		815F94EEBED0BB9D7E66B3A0 /* LyricsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsService.swift; sourceTree = "<group>"; };
 		8596027E32E0FB91A3D28780 /* MenuHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuHealth.swift; sourceTree = "<group>"; };
+		86DDB2D94C2E72406A51325E /* ArchiveTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveTitle.swift; sourceTree = "<group>"; };
 		8859A91BBA194026DD8F4229 /* MCUIMetadataCustomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIMetadataCustomView.swift; sourceTree = "<group>"; };
 		893C1B1DC1D5452D5338E1F7 /* LRUCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRUCache.swift; sourceTree = "<group>"; };
 		89432EAED6C44C639F6E9FFA /* BackroomApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackroomApp.swift; sourceTree = "<group>"; };
@@ -975,6 +977,7 @@
 				9BBD6B14B64F2CF7C9E522D3 /* AlbumMergeSuggestions.swift */,
 				2750E99688E92D96B142FC9C /* AlbumQuality.swift */,
 				C9F8BF72E5A0B658AA323CE4 /* AppDataRegistry.swift */,
+				86DDB2D94C2E72406A51325E /* ArchiveTitle.swift */,
 				D40D00962D272FE6DA77BA9B /* ArtworkStore.swift */,
 				74205E47A5568B25846324EC /* AutoLibraryDownloader.swift */,
 				CB73847BF4B413782E3D6F8C /* DatabaseStore.swift */,
@@ -1162,6 +1165,7 @@
 				7941FC0A02C7572E5D489B51 /* AppleSearchSuggestions.swift in Sources */,
 				4E9F26A9DCC9CD0BB7E3BB4A /* AppleSeeAllViews.swift in Sources */,
 				276C78071FDCA73A02F0D60D /* AppleStoreLookup.swift in Sources */,
+				BD02AE01099E485617D26CBC /* ArchiveTitle.swift in Sources */,
 				88EF57A06E7D89408DA954F7 /* ArchiveView.swift in Sources */,
 				FCC319110307E763CC194D19 /* ArrowPopover.swift in Sources */,
 				C383B80B72B5258E9DB97508 /* ArtistCatalogView.swift in Sources */,

@@ -1,6 +1,7 @@
 #!/bin/sh
 cd "$(dirname "$0")" || exit 1
-loose=$(grep -vE '^(#|cd |loose=|\[ -z|$)' gate.sh | grep -v '|| exit 1'); [ -z "$loose" ] || { echo "gate.sh lines must end in || exit 1:"; echo "$loose"; exit 1; }
+mkdir /tmp/amr-gate.lock 2>/dev/null || { echo "gate: another gate run is in progress; wait for it"; exit 1; }; trap 'rmdir /tmp/amr-gate.lock' EXIT
+loose=$(grep -vE '^(#|cd |mkdir /tmp/amr-gate|loose=|\[ -z|$)' gate.sh | grep -v '|| exit 1'); [ -z "$loose" ] || { echo "gate.sh lines must end in || exit 1:"; echo "$loose"; exit 1; }
 scripts/notes-check.sh || exit 1
 scripts/mcui-parse.sh || exit 1
 scripts/mcui-address-comments.sh || exit 1
@@ -38,6 +39,11 @@ scripts/tests/text-button.test.sh || exit 1
 scripts/tests/one-start.test.sh || exit 1
 scripts/tests/download-phase.test.sh || exit 1
 scripts/tests/registry-prune.test.sh || exit 1
+scripts/tests/archive-title.test.sh || exit 1
+scripts/list-action-row.sh || exit 1
+scripts/tests/list-action-row.test.sh || exit 1
+python3 scripts/popover-no-universal.py || exit 1
+scripts/tests/popover-no-universal.test.sh || exit 1
 scripts/tests/artist-header.test.sh || exit 1
 scripts/tests/artist-play.test.sh || exit 1
 scripts/tests/toolbar-no-tint.test.sh || exit 1

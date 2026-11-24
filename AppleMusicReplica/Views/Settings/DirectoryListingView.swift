@@ -12,13 +12,10 @@ struct DirectoryListingView: View {
     var body: some View {
         List {
             if !audioFiles.isEmpty {
-                Section {
+                ListActionSection {
                     AlbumActionRow(hasThird: false,
                                    onPlay: { playDirectory(shuffled: false) },
                                    onShuffle: { playDirectory(shuffled: true) }) { EmptyView() }
-                        .frame(maxWidth: .infinity)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
                 }
             }
 

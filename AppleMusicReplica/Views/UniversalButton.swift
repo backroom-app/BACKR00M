@@ -34,7 +34,7 @@ extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Circle> {
 extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
     static var universal: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule()) }
     static var universalCompact: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule(), useFullWidth: false, padding: 6, horizontalPadding: 14) }
-    static var universalSegment: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule(), padding: 7, horizontalPadding: 4) }
+    static var universalDestructive: Self { SolidGlassButtonStyle(fill: .red, text: .white, shape: Capsule()) }
     static var appleSignIn: Self { SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()) }
 }
 
@@ -91,13 +91,14 @@ extension View {
         listRowInsets(EdgeInsets(top: 6, leading: universalButtonRowInset, bottom: 6, trailing: universalButtonRowInset))
     }
 
-    func floatingUniversalButton(_ title: String, action: @escaping () -> Void) -> some View {
-        modifier(FloatingUniversalButton(title: title, action: action))
+    func floatingUniversalButton(_ title: String, role: ButtonRole? = nil, action: @escaping () -> Void) -> some View {
+        modifier(FloatingUniversalButton(title: title, role: role, action: action))
     }
 }
 
 private struct FloatingUniversalButton: ViewModifier {
     let title: String
+    let role: ButtonRole?
     let action: () -> Void
 
     func body(content: Content) -> some View {
@@ -106,10 +107,10 @@ private struct FloatingUniversalButton: ViewModifier {
             .overlay {
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
-                    Button(action: action) {
+                    Button(role: role, action: action) {
                         Text(title)
                     }
-                    .buttonStyle(.universal)
+                    .buttonStyle(role == .destructive ? .universalDestructive : .universal)
                     .padding(.horizontal, floatingButtonInset)
                     .padding(.bottom, floatingButtonInset)
                 }
