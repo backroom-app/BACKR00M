@@ -34,6 +34,10 @@ enum PreloadStore {
         }
     }
 
+    static func fileURLInBackground(for id: String) async -> URL? {
+        await Task.detached(priority: .userInitiated) { fileURL(for: id) }.value
+    }
+
     /// Delete every cached file that is not for one of `ids` (and not a file
     /// the player has open). Only ever touches this folder. Returns the count.
     @discardableResult
