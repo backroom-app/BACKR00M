@@ -925,7 +925,7 @@ func unread_1d0177980(_ environment: Any, _ flag: Any, _ metadata: Any) -> Any {
 // UNREAD 0x1cded78c8
 func unread_1cded78c8_offset10(_ wrappedValue: Any) -> AnyObject { fatalError("UNREAD 0x1cded78c8") }
 // 0x1cdeebf70
-func fn_1cdeebf70(_ lookupID: NowPlayingLookupID) -> some View {
+@MainActor func fn_1cdeebf70(_ lookupID: NowPlayingLookupID) -> some View {
     fn_1cdeea158(lookupID) // 0x1cdeea158
 }
 // 0x1cded7c40
@@ -1130,7 +1130,7 @@ func unread_1cdf212d0(_ a: Bool, _ b: Int) -> Any { fatalError("UNREAD 0x1cdf212
 // 0x1ce13ad98
 // 0x1ce13ad9c
 // 0x1ce13adf8
-func fn_1ce13adf8<Item: Hashable, Content: View>(_ values: [Item], _ content: @escaping (Item) -> Content) -> some View {
+@MainActor func fn_1ce13adf8<Item: Hashable, Content: View>(_ values: [Item], _ content: @escaping (Item) -> Content) -> some View {
     ForEach(values, id: \.self) { id in
         content(id)
     }
