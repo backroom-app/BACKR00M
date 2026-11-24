@@ -19,6 +19,10 @@ import _SwiftConcurrencyShims
   public var projectedValue: SwiftUICore.Binding<Value> {
     get
   }
+  public enum Storage {
+    case thunk(() -> Value)
+    case value(Value)
+  }
 }
 @available(iOS 13.0, macOS 10.15, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
