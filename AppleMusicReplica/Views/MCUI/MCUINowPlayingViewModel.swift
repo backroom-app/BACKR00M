@@ -1136,7 +1136,9 @@ import Observation
 
 #endif
 // 0x1cdee44d4
-private func unread_1cdffb234(_ apply: @MainActor () -> Void, _ onChange: @escaping @MainActor () -> Void) { fatalError("UNREAD 0x1cdffb234") }
+@MainActor private func unread_1cdffb234(_ apply: @MainActor () -> Void, _ onChange: @escaping @MainActor () -> Void) {
+    withObservationTracking({ apply() }, onChange: { MainActor.assumeIsolated { onChange() } })
+}
 extension MCUI {
     // 0x1cdfb49a8, 0x1e79089e0
     static let global_1e79089e8 = Double(Float(bitPattern: 0x3c088889) / UIAnimationDragCoefficient())
