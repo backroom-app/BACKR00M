@@ -13,10 +13,12 @@ struct DirectoryListingView: View {
         List {
             if !audioFiles.isEmpty {
                 Section {
-                    UniversalButtonPair(
-                        first: PairAction(title: "Play", icon: "play.fill") { playDirectory(shuffled: false) },
-                        second: PairAction(title: "Shuffle", icon: "shuffle") { playDirectory(shuffled: true) }
-                    )
+                    AlbumActionRow(hasThird: false,
+                                   onPlay: { playDirectory(shuffled: false) },
+                                   onShuffle: { playDirectory(shuffled: true) }) { EmptyView() }
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                 }
             }
 
