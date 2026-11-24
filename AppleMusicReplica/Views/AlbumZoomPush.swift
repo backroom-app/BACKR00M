@@ -30,7 +30,13 @@ final class AlbumZoomGrid {
             .onAppear { LaunchProbe.signposter.emitEvent("album push started") }
             .onAppear { TouchLog.log("album page APPEAR \(title)") }
             .onDisappear { TouchLog.log("album page DISAPPEAR \(title)") }
-        AlbumPageNavigator(nav: nav).push(page) { [self] in self.anchors[id]?.view }
+        AlbumPageNavigator(nav: nav).push(page) { [self] in
+            let view = self.anchors[id]?.view
+            #if DEBUG
+            TouchLog.log("zoom source \(title) found=\(view != nil) inWindow=\(view?.window != nil) size=\(Int(view?.bounds.width ?? -1))x\(Int(view?.bounds.height ?? -1)) anchors=\(self.anchors.count)")
+            #endif
+            return view
+        }
     }
 }
 
