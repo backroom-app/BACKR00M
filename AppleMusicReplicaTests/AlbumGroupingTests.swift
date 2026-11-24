@@ -133,6 +133,13 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(ArtistCredits.primary("Earth, Wind & Fire", known: known), "Earth, Wind & Fire")
     }
 
+    func testCollabCreditListsEveryArtist() {
+        XCTAssertEqual(ArtistCredits.names("Playboi Carti, Lil Uzi Vert", known: known),
+                       ["Playboi Carti", "Lil Uzi Vert"])
+        XCTAssertEqual(ArtistCredits.names("Lil Uzi Vert", known: known), ["Lil Uzi Vert"])
+        XCTAssertEqual(ArtistCredits.names("Tyler, The Creator", known: known), ["Tyler, The Creator"])
+    }
+
     func testAlbumKeyIgnoresFeatureCredit() {
         ArtistCredits.learn(from: [creditItem("Playboi Carti"), creditItem("Playboi Carti, Drake")])
         XCTAssertEqual(ArtworkStore.albumKey(for: creditItem("Playboi Carti, Drake")),

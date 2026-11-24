@@ -52,6 +52,18 @@ enum ArtistCredits {
         return trimmed
     }
 
+    static func names(_ credit: String, known override: Set<String>? = nil) -> [String] {
+        var names: [String] = []
+        var rest = credit.trimmingCharacters(in: .whitespacesAndNewlines)
+        while !rest.isEmpty {
+            let head = primary(rest, known: override)
+            names.append(head)
+            if head == rest { break }
+            rest = String(rest.dropFirst(head.count + 2)).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return names
+    }
+
     private static func fold(_ s: String) -> String {
         s.trimmingCharacters(in: .whitespacesAndNewlines)
             .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
