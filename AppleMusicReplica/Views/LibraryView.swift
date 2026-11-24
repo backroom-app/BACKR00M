@@ -144,9 +144,15 @@ struct LibraryView: View {
     /// flexible column — the "albums overlap" in landscape. Zero until the
     /// first layout pass.
     @State private var gridWidth: CGFloat = 0
+    // GEOMETRY: library album → album view zoom transition. The grid cell is
+    // the matched source; the pushed LocalAlbumView carries the zoom
+    // navigation transition, so the tile grows into the album header instead
+    // of a plain push slide.
+    @Namespace private var zoomNS
+    @State private var catchGrid = AlbumCatchGrid()
 
     var body: some View {
-        return PageStack {
+        return NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
                     navRows
@@ -161,6 +167,23 @@ struct LibraryView: View {
                 if pulled && !showSearch {
                     searchFieldActive = true
                     showSearch = true
+                }
+            }
+            // Files-app folder drops happen while the app is backgrounded or
+            // the Files sheet is up — rescan every time we come back to the
+            // foreground (cheap: reads tags of new files only when seen).
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    // Returning from Files: pick up anything newly dropped.
+                    Task { await library.refresh(forceScan: true) }
+                }
+            }
+            // "Open in Music" from Files/Share sheet:
+            .onOpenURL { url in
+                guard url.isFileURL else { return } // backroom:// links are sign-in, handled in ContentView
+                Task {
+                    await library.importFiles(at: [url])
+                    await library.refresh()
                 }
             }
             // Fixed-length fade fired by scroll start: identical every time, at
@@ -215,11 +238,9 @@ struct LibraryView: View {
             }
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
-                    .environment(\.pageNavigator, nil)
             }
             .fullScreenCover(isPresented: $showSearch) {
                 SearchView(query: $searchQuery, fieldActive: $searchFieldActive)
-                    .environment(\.pageNavigator, nil)
                     .presentationBackground(.clear)
             }
             .onChange(of: searchFieldActive) { _, active in
@@ -238,18 +259,6 @@ struct LibraryView: View {
             .task { await library.refresh() }
         }
         .tint(nil)
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                Task { await library.refresh(forceScan: true) }
-            }
-        }
-        .onOpenURL { url in
-            guard url.isFileURL else { return }
-            Task {
-                await library.importFiles(at: [url])
-                await library.refresh()
-            }
-        }
     }
 
     // MARK: - nav rows (Playlists / Artists / Albums / Songs / Favorites)
@@ -267,7 +276,7 @@ struct LibraryView: View {
         VStack(spacing: 0) {
             ForEach(rowOrder) { row in
                 // Every row Apple Music's Library tab owns pushes a real list.
-                PushLink {
+                NavigationLink {
                     switch row {
                     case .playlists: PlaylistsView()
                     case .artists: LibraryArtistsView()
@@ -354,10 +363,20 @@ struct LibraryView: View {
             } else {
                 LazyVGrid(columns: gridColumns, spacing: MediaGrid.gap) {
                     ForEach(library.recentAlbums) { album in
-                        AlbumZoomLink(album: album, grid: "recent") {
+                        NavigationLink {
+                            LocalAlbumView(album: album)
+                                .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
+                                .onAppear { LaunchProbe.signposter.emitEvent("album push started") }
+                                .onAppear { TouchLog.log("album page APPEAR \(album.title)") }
+                                .onDisappear { TouchLog.log("album page DISAPPEAR \(album.title)") }
+                                .catchablePage(album.id, in: catchGrid)
+                        } label: {
                             albumCell(album)
+                                .matchedTransitionSource(id: album.id, in: zoomNS)
+                                .catchTileFrame(album.id, in: catchGrid)
                                 .logsTileLifecycle(album.title)
                         }
+                        .buttonStyle(.plain)
                         .logsTileTap(album.title)
                         // UI lift, not an image card: no custom preview (the
                         // platter rounds it like a photo). The lift silhouette
@@ -369,6 +388,10 @@ struct LibraryView: View {
                         }
                         .plainMenuTint()
                     }
+                }
+                .catchesClosingAlbums(library.recentAlbums, grid: catchGrid, title: \.title) { album in
+                    LocalAlbumView(album: album)
+                        .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
                 }
                 // Measured BEFORE the padding modifiers: this reports the grid
                 // content width the flexible columns actually divide up.

@@ -138,7 +138,7 @@ struct OnlineArtistView: View {
         // it, and the search list's rows do too. Album cards push through
         // closure links instead (see `pageAlbumCell`): a `navigationDestination`
         // declared on this pushed screen duplicates it on iOS 18+.
-        .pushDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
+        .navigationDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
         .task { await load() }
         .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         .usesToolbarBackgroundSetting()
@@ -243,8 +243,8 @@ struct OnlineArtistView: View {
     /// title, the same 8 pt gap to a 14 pt semibold chevron, wrapped in a
     /// `NavigationLink` instead of a dead tap.
     private func sectionHeaderLink<Destination: View>(_ text: String,
-                                                     @ViewBuilder destination: @escaping () -> Destination) -> some View {
-        PushLink {
+                                                     @ViewBuilder destination: () -> Destination) -> some View {
+        NavigationLink {
             destination()
         } label: {
             HStack(spacing: 8) {
@@ -291,7 +291,7 @@ struct OnlineArtistView: View {
             // cards on this page are closure links and have always navigated
             // correctly; the album cards now do the same.
             if let a = album(for: card) {
-                PushLink { OnlineAlbumView(album: a) } label: { row }.buttonStyle(.plain)
+                NavigationLink { OnlineAlbumView(album: a) } label: { row }.buttonStyle(.plain)
             } else if let url = card.url {
                 Link(destination: url) { row }.buttonStyle(.plain)
             }
@@ -468,7 +468,7 @@ struct OnlineArtistView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(albums) { album in
-                            PushLink { OnlineAlbumView(album: album) } label: {
+                            NavigationLink { OnlineAlbumView(album: album) } label: {
                                 railCard(album)
                             }
                             .buttonStyle(.plain)
@@ -543,7 +543,7 @@ struct OnlineArtistView: View {
             // same `pl.…` the playlist page and its track list key on, so the
             // rail's cards land on the real playlist instead of kicking the
             // user out to Safari.
-            PushLink {
+            NavigationLink {
                 OnlinePlaylistView(playlist: OnlinePlaylist(id: id,
                                                             title: card.title,
                                                             curator: card.subtitle,
@@ -555,7 +555,7 @@ struct OnlineArtistView: View {
             }
             .buttonStyle(.plain)
         } else if let a = album(for: card) {
-            PushLink { OnlineAlbumView(album: a) } label: { artView }.buttonStyle(.plain)
+            NavigationLink { OnlineAlbumView(album: a) } label: { artView }.buttonStyle(.plain)
         } else if let url = card.url {
             Link(destination: url) { artView }.buttonStyle(.plain)
         } else {
@@ -721,7 +721,7 @@ struct OnlineArtistView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(similarCards, id: \.self) { card in
-                            PushLink {
+                            NavigationLink {
                                 OnlineArtistView(artist: OnlineArtist(
                                     provider: .itunes,
                                     artistID: card.storeID ?? card.title,
