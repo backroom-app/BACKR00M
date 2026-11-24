@@ -130,4 +130,42 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(updated.map(RecentSearches.list(from:))?.first, "new")
         XCTAssertEqual(updated.map(RecentSearches.list(from:))?.last, "term 49")
     }
+
+    // MARK: Search page parsing
+
+    func testSnapshotWithOnlyNonSongItemsIsNotEmpty() {
+        let artist = AppleSearchRanking.CatalogItem(
+            kind: "artist", id: "1", title: "Adele", subtitle: "Artist",
+            artworkURL: nil, url: nil, key: "adele|", isExplicit: false)
+        let snapshot = AppleSearchRanking.Snapshot(order: AppleSearchRanking.Order(), items: [artist])
+        XCTAssertFalse(snapshot.isEmpty)
+        XCTAssertTrue(AppleSearchRanking.Snapshot(order: AppleSearchRanking.Order(), items: []).isEmpty)
+    }
+
+    func testNamesDifferingAfterSpacedDashStaySeparate() {
+        XCTAssertNotEqual(
+            CatalogMerge.matchKey(title: "Nights - Remix", artist: "Frank Ocean"),
+            CatalogMerge.matchKey(title: "Nights", artist: "Frank Ocean"))
+        XCTAssertNotEqual(
+            CatalogMerge.matchKey(title: "Symphony - Part 1", artist: "Artist"),
+            CatalogMerge.matchKey(title: "Symphony - Part 2", artist: "Artist"))
+        XCTAssertEqual(
+            CatalogMerge.matchKey(title: "Get Lucky - Radio Edit", artist: "Daft Punk"),
+            CatalogMerge.matchKey(title: "Get Lucky", artist: "Daft Punk"))
+    }
+
+    func testSuggestionTermIsEncodedOnce() {
+        var components = URLComponents()
+        components.queryItems = AppleSearchSuggestions.queryItems(for: "the weeknd", language: "en-US")
+        let query = components.percentEncodedQuery ?? ""
+        XCTAssertTrue(query.contains("term=the%20weeknd"), query)
+        XCTAssertFalse(query.contains("%2520"), query)
+    }
+
+    func testBioLineBreaksBecomeRealNewlines() {
+        let html = #"{"bio":"First.\u003Cbr>Second.\nThird."}"#
+        XCTAssertEqual(AppleArtistPageFetch.parseBio(html), "First.\n\nSecond.\nThird.")
+        let doubled = #"{"bio":"First.\\nSecond."}"#
+        XCTAssertEqual(AppleArtistPageFetch.parseBio(doubled), "First.\nSecond.")
+    }
 }
