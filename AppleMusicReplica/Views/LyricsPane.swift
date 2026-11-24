@@ -562,10 +562,23 @@ private struct MeaningSheet: View {
 
     var body: some View {
         ScrollView {
-            content
-                .padding(20)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Genius")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                MeaningContent(meaning: meaning, geniusURL: geniusURL)
+                PageIndicator(position: position, count: count)
+            }
+            .padding(20)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
+        .contentShape(Rectangle())
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 24).onEnded { value in
+                guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                step(value.translation.width < 0 ? 1 : -1)
+            }
+        )
         .scrollBounceBehavior(.basedOnSize)
         .presentationDetents([detent])
         .presentationDragIndicator(.visible)
@@ -573,27 +586,28 @@ private struct MeaningSheet: View {
         .glassPresentationBackground()
     }
 
-    private var content: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Genius")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                if count > 1 {
-                    Button { step(-1) } label: { Image(systemName: "chevron.left") }
-                        .disabled(position <= 1)
-                    Text("\(position) of \(count)")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                    Button { step(1) } label: { Image(systemName: "chevron.right") }
-                        .disabled(position >= count)
+}
+
+private struct PageIndicator: View {
+    let position: Int
+    let count: Int
+
+    var body: some View {
+        if count > 10 {
+            Text("\(position) of \(count)")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .frame(maxWidth: .infinity)
+        } else if count > 1 {
+            HStack(spacing: 6) {
+                ForEach(1...count, id: \.self) { page in
+                    Circle()
+                        .frame(width: 6, height: 6)
+                        .foregroundStyle(page == position ? .primary : .tertiary)
                 }
             }
-            .buttonStyle(.plain)
-            .font(.system(size: 14, weight: .semibold))
-            MeaningContent(meaning: meaning, geniusURL: geniusURL)
+            .frame(maxWidth: .infinity)
         }
     }
 }
