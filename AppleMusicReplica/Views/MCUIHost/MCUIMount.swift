@@ -33,9 +33,21 @@ struct TabBarControllerProbe: UIViewRepresentable {
     final class ProbeView: UIView {
         var found: (@MainActor (UITabBarController) -> Void)?
 
+        private var hasReported = false
+
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            guard let root = window?.rootViewController, let tabs = Self.tabBarController(in: root) else { return }
+            reportTabBarController()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            reportTabBarController()
+        }
+
+        private func reportTabBarController() {
+            guard !hasReported, let root = window?.rootViewController, let tabs = Self.tabBarController(in: root) else { return }
+            hasReported = true
             let callback = found
             MainActor.assumeIsolated { callback?(tabs) }
         }
