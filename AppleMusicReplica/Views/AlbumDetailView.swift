@@ -466,7 +466,6 @@ struct AlbumDetailView: View {
             if onReorderSongs != nil {
                 ToolbarItem(placement: .topBarLeading) {
                     EditButton()
-                        .foregroundStyle(Palette.pillIcon)
                 }
             }
             // Debug snapshot button, commented out (the art triple-tap still snaps):

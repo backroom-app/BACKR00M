@@ -101,11 +101,9 @@ private struct StatsToolbar: ToolbarContent {
             // views threw the pill's padding off).
             Button(action: share) { Image(systemName: "square.and.arrow.up").foregroundStyle(.white) }
                 .accessibilityLabel("Share Stats")
-                .tint(.white)
                 .opacity(hidden ? 0 : 1)
             Button(action: openSettings) { Image(systemName: "ellipsis").foregroundStyle(.white) }
                 .accessibilityLabel("Settings")
-                .tint(.white)
                 .opacity(hidden ? 0 : 1)
         }
         .sharedBackgroundVisibility(hidden ? .hidden : .visible)
