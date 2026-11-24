@@ -120,10 +120,7 @@ struct OnlinePlaylistView: View {
     }
 
     private func start(shuffled: Bool) {
-        guard !tracks.isEmpty else { return }
-        if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<tracks.count) : 0
-        Task { try? await player.play(tracks[first], queue: tracks) }
+        StartPlayback.album(tracks, shuffled: shuffled)
     }
 
     private func play(at index: Int) {

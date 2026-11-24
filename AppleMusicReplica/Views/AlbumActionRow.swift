@@ -1,0 +1,131 @@
+import SwiftUI
+
+struct AlbumActionRow<Third: View>: View {
+    let hasThird: Bool
+    let onPlay: () -> Void
+    let onShuffle: () -> Void
+    @ViewBuilder let third: () -> Third
+
+    var body: some View {
+        HStack(spacing: 14.33) {
+            if hasThird {
+                CircleActionButton(icon: "shuffle", action: onShuffle)
+                ActionPill(icon: "play.fill", title: "Play", action: onPlay)
+            } else {
+                ActionPill(icon: "shuffle", title: "Shuffle", transparent: true, action: onShuffle)
+                ActionPill(icon: "play.fill", title: "Play", transparent: true, action: onPlay)
+            }
+            third()
+        }
+    }
+}
+
+/// Dark circular header action (shuffle / download / +): 48pt circle,
+/// control-background fill, white glyph — the trace's side buttons.
+extension View {
+    func removeDownloadsDialog(isPresented: Binding<Bool>,
+                               onlyRemoveDownload: @escaping () -> Void,
+                               deleteFromLibrary: (() -> Void)?) -> some View {
+        confirmationDialog(
+            "Do you want to remove this album from your downloads or delete it from your library?",
+            isPresented: isPresented,
+            titleVisibility: .visible
+        ) {
+            Button("Only Remove Download", role: .destructive, action: onlyRemoveDownload)
+            if let deleteFromLibrary {
+                Button("Delete from Library", role: .destructive, action: deleteFromLibrary)
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+}
+
+struct EraActionRow: View {
+    let items: [MediaItem]
+    let downloadItems: [MediaItem]
+    let onDownload: () -> Void
+    @ObservedObject private var downloader = OfflineDownloadManager.shared
+    @State private var confirmRemove = false
+
+    var body: some View {
+        let canDownload = AlbumDownloads.hasStreams(downloadItems)
+        let phase = AlbumDownloads.phase(downloadItems)
+        AlbumActionRow(
+            hasThird: canDownload,
+            onPlay: { StartPlayback.album(items, shuffled: false) },
+            onShuffle: { StartPlayback.album(items, shuffled: true) }
+        ) {
+            if canDownload {
+                AlbumDownloadControl(phase: phase, fraction: AlbumDownloads.fraction(downloadItems)) {
+                    switch phase {
+                    case .downloaded: confirmRemove = true
+                    case .idle: onDownload()
+                    case .estimating, .downloading: break
+                    }
+                }
+                .removeDownloadsDialog(isPresented: $confirmRemove,
+                                       onlyRemoveDownload: removeDownloads,
+                                       deleteFromLibrary: nil)
+            }
+        }
+    }
+
+    private func removeDownloads() {
+        let ids = downloadItems.map(\.id)
+        Task { await AlbumOfflineCopies.remove(ids) }
+    }
+}
+
+struct CircleActionButton: View {
+    let icon: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            // 19pt, not 17: the reference's shuffle glyph inks out at
+            // 22.67 x 18.00pt against our 20.33 x 16.33pt at 17pt (same
+            // 1.11x on both axes), so 17 left the glyph visibly small in
+            // its 48pt circle.
+            Image(systemName: icon)
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(Color.white.opacity(0.08)))
+                .overlay(Circle().stroke(Color.white.opacity(0.04), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct ActionPill: View {
+    let icon: String
+    let title: String
+    var transparent = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            // Traced against the 2026-10-27 reference: the pill's whole ink
+            // run (glyph + "Play") is 53pt wide and 16.67pt tall, which
+            // lands at 18pt semibold — 20pt overshot it by ~2pt per glyph
+            // (owner: "spacing and font size" on this row).
+            // 17.5, not 18: the ink run measured 168.30-223.30 (55.00) against
+            // the reference's 169.30-222.30 (53.00) — the glyph 13.70 vs
+            // 13.40 and "Play" 33.00 vs 31.30 — so a centred 18pt block was
+            // 1pt out on each side (owner: play button too far right).
+            HStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.system(size: 17.3, weight: .semibold))
+                Text(title)
+                    .font(.system(size: 17.3, weight: .semibold))
+            }
+            .foregroundStyle(transparent ? .white : .black)
+            .frame(width: 160, height: 48)
+            .background(transparent ? Color.white.opacity(0.08) : Color.white)
+            .overlay {
+                if transparent { Capsule().stroke(Color.white.opacity(0.04), lineWidth: 1) }
+            }
+            .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}
