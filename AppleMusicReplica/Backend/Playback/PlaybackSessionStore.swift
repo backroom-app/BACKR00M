@@ -68,22 +68,29 @@ final class PlaybackSessionStore {
     /// with a different feature's state.
     private let key = "AMRLastPlaybackSession"
 
+    private let writer = DispatchQueue(label: "backroom.playback-session", qos: .utility)
+
     private init() {}
 
     /// Write the session. Cheap enough to call on every track change; the
     /// ticker only refreshes `elapsed`, and that is throttled by the caller.
     func save(_ session: SavedPlaybackSession) {
-        guard let data = try? JSONEncoder().encode(session) else { return }
-        FileDefaults.shared.set(data, forKey: key)
+        let key = key
+        writer.async {
+            guard let data = try? JSONEncoder().encode(session) else { return }
+            FileDefaults.shared.set(data, forKey: key)
+        }
     }
 
     /// Read the session back, or nil if there isn't one / it can't be decoded.
     func load() -> SavedPlaybackSession? {
-        guard let data = FileDefaults.shared.data(forKey: key) else { return nil }
+        let key = key
+        guard let data = writer.sync(execute: { FileDefaults.shared.data(forKey: key) }) else { return nil }
         return try? JSONDecoder().decode(SavedPlaybackSession.self, from: data)
     }
 
     func clear() {
-        FileDefaults.shared.removeObject(forKey: key)
+        let key = key
+        writer.async { FileDefaults.shared.removeObject(forKey: key) }
     }
 }
