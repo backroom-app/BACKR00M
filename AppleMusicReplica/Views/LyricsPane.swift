@@ -225,7 +225,7 @@ struct LyricsPane: View {
                         .monospacedDigit()
                 }
             }
-            .foregroundStyle(abs(timingOffset) >= 0.05 ? Palette.pillIcon : .white)
+            .foregroundStyle(.white)
             .frame(height: 21, alignment: .trailing)
             .contentShape(Rectangle())
         }
@@ -794,7 +794,7 @@ private struct LyricOffsetPopoverView: View {
                 Text(String(format: "%+.2fs", offset))
                     .font(.system(size: 14, weight: .semibold))
                     .monospacedDigit()
-                    .foregroundStyle(Palette.pillIcon)
+                    .foregroundStyle(.white)
             }
             Text("Positive values show lyrics earlier; negative values delay them.")
                 .font(.system(size: 12))
@@ -857,7 +857,7 @@ struct AttachLyricsSheet: View {
                         showFileImporter = true
                     } label: {
                         Label("Import .lrc / .ttml / .txt File…", systemImage: "doc.badge.plus")
-                            .foregroundStyle(Palette.pillIcon)
+                            .foregroundStyle(.white)
                     }
                 } header: {
                     Text("From File")
@@ -888,7 +888,7 @@ struct AttachLyricsSheet: View {
                                 HStack {
                                     Text(candidate.source.isEmpty ? "Match" : candidate.source)
                                         .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(Palette.pillIcon)
+                                        .foregroundStyle(.white)
                                     Text(candidate.isWordSynced ? "• Word-Synced" : (candidate.isSynced ? "• Time-Synced" : "• Plain"))
                                         .font(.system(size: 12))
                                         .foregroundStyle(.secondary)
@@ -968,6 +968,7 @@ struct AttachLyricsSheet: View {
                 handleFileImport(result)
             }
         }
+        .tint(.white)
         .preferredColorScheme(.dark)
         // Half the screen by default (drag up for full), Liquid Glass behind it.
         .presentationDetents([.medium, .large])

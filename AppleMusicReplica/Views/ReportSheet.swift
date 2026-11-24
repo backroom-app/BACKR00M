@@ -35,6 +35,7 @@ struct ReportSheet: View {
                 }
             }
         }
+        .tint(.white)
         .presentationDetents([.medium, .large])
     }
 

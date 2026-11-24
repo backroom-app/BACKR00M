@@ -3,12 +3,12 @@ cd "${0:A:h}/.."
 mode=check
 if [[ "$1" == "--write-baseline" ]]; then mode=write; shift; fi
 root=${1:-AppleMusicReplica}
-baseline=scripts/toolbar-no-tint.baseline
+baseline=${TOOLBAR_NO_TINT_BASELINE:-scripts/toolbar-no-tint.baseline}
 current=$(find "$root" -name '*.swift' -exec awk '
   FNR == 1 { open = 0; depth = 0 }
-  !open && /ToolbarItem|\.toolbar[ ]*[({]|confirmationDialog\(|\.alert\(/ { open = 1; depth = 0 }
+  !open && /ToolbarItem|\.toolbar[ ]*[({]|confirmationDialog\(|\.alert\(|(^|[^A-Za-z])Button[ ]*[({]|struct [A-Za-z]*(Popover|Sheet)[A-Za-z]*[ ]*:[ ]*View/ { open = 1; depth = 0 }
   open {
-    if ($0 ~ /\.tint\(|foregroundStyle\(\.tint\)|\.accentColor([^A-Za-z]|$)|ModSettings\.accent([^A-Za-z]|$)|Palette\.pillIcon|themePink/) {
+    if ($0 !~ /\.tint\((\.white|nil)\)/ && $0 ~ /\.tint\(|foregroundStyle\(\.tint\)|\.accentColor([^A-Za-z]|$)|ModSettings\.accent([^A-Za-z]|$)|Palette\.pillIcon|themePink/) {
       s = $0; gsub(/^[ \t]+|[ \t]+$/, "", s); print FILENAME "\t" s
     }
     line = $0
@@ -17,6 +17,24 @@ current=$(find "$root" -name '*.swift' -exec awk '
     if (depth <= 0) open = 0
   }
 ' {} + | grep -v '^$' | sort)
+stacks=$(find "$root" -name '*.swift' -exec awk '
+  FNR == 1 { open = 0; depth = 0; pending = 0 }
+  pending { pending = 0; if ($0 !~ /\.tint\(/) { print FILENAME "\tNavigationStack without .tint(.white) at line " start } }
+  open {
+    line = $0
+    n = gsub(/[({[]/, "&", line); m = gsub(/[])}]/, "&", line)
+    depth += n - m
+    if (depth <= 0) { open = 0; pending = 1 }
+    next
+  }
+  /NavigationStack[ ]*\{/ {
+    line = $0
+    n = gsub(/[({[]/, "&", line); m = gsub(/[])}]/, "&", line)
+    depth = n - m; start = FNR
+    if (depth <= 0) pending = 1; else open = 1
+  }
+' {} + | grep -v '^$' | sort)
+current=$(print -r -- "$current"$'\n'"$stacks" | grep -v '^$' | sort)
 if [[ "$mode" == write ]]; then
   print -r -- "$current" > "$baseline"; exit 0
 fi
