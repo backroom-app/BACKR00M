@@ -59,6 +59,7 @@ All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
 | `AMR_FREEZEOPEN=1` | Opens Now Playing on the restored track 5 s after launch (flight freeze test). | LaunchHooks.swift |
 | `AMR_RESET_TIPS=1` | Resets TipKit so every tip shows again. | Views/Tips.swift |
 | `AMR_ZOOM_OPEN=1` | A/B switch for the alternative zoom-open choreography. Also `defaults write <bundle> zoomOpen -bool YES`. | Views/NativeMorphDriver.swift |
+| `AMR_BARE_OPEN=1` | Album page opens with only the cover, title and artist on a flat background until the zoom lands, then draws the full page (tests whether loading content delays the open). Logs `album draw mode bare\|full` once per open. Same as `-AMR-BARE-OPEN`. | LaunchHooks.swift (`bareAlbumOpen`), Views/AlbumDetailView.swift (`bareBody`) |
 | `AMR_BLEED_REFERENCE_FILL=1` | Draws black in place of the backdrop, to isolate the artwork bleed in a capture. | Views/BackdropEngine.swift |
 
 ## Launch arguments
