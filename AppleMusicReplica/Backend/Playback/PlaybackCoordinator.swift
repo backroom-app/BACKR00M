@@ -66,6 +66,8 @@ final class PlaybackCoordinator: ObservableObject {
     /// end-observer firing mid-swap) aborts instead of clobbering the engine
     /// — the old "swipe near the end skips two songs" double-advance.
     private var playGeneration = 0
+    private var resolvingPlayGeneration: Int?
+    private var endHeldDuringResolve: AVPlayerItem?
     /// The crossfade tick's OWN generation + in-flight flag — never the
     /// shared playGeneration. The tick used to bump the user-play counter,
     /// so a tap in the last five seconds failed its generation check and
@@ -382,6 +384,9 @@ final class PlaybackCoordinator: ObservableObject {
         playGeneration += 1
         overlapGeneration += 1 // a tap cancels a pending overlap resolve
         let myGen = playGeneration
+        resolvingPlayGeneration = myGen
+        cancelOverlap()
+        defer { finishResolving(myGen) }
         if let newQueue {
             queue = newQueue
             queuePosition = newQueue.firstIndex(where: { $0.id == track.id }) ?? 0
@@ -427,6 +432,16 @@ final class PlaybackCoordinator: ObservableObject {
         // empty bar and the song you were on is gone. Saved after the engine
         // is up, so a failed play never overwrites a good session.
         persistSession()
+    }
+
+    private func finishResolving(_ gen: Int) {
+        guard resolvingPlayGeneration == gen else { return }
+        resolvingPlayGeneration = nil
+        guard let held = endHeldDuringResolve else { return }
+        endHeldDuringResolve = nil
+        guard held === currentPlayerItem else { return }
+        Self.log.info("Replaying a track end held while a new song was loading")
+        Task { @MainActor in self.trackDidFinish(item: held) }
     }
 
     // MARK: - Crossfade (overlapping handoff)
@@ -551,7 +566,8 @@ final class PlaybackCoordinator: ObservableObject {
             if t >= 1.0 { completeOverlap() }
             return
         }
-        guard isCrossfadeEnabled, isPlaying, repeatMode != .one,
+        guard resolvingPlayGeneration == nil,
+              isCrossfadeEnabled, isPlaying, repeatMode != .one,
               sleepTimerMode != .endOfCurrentTrack,
               let track = currentTrack, duration > 0,
               overlapExhaustedTrackID != track.id else { return }
@@ -1512,6 +1528,11 @@ final class PlaybackCoordinator: ObservableObject {
         // and the abandoned item is reaching its end afterwards — ignoring it
         // instead of advancing a second time (the old "+2 songs" jump).
         if let item, let current = currentPlayerItem, item !== current { return }
+        if resolvingPlayGeneration != nil {
+            Self.log.info("Track end held: a new song is still loading")
+            endHeldDuringResolve = currentPlayerItem
+            return
+        }
         if let track = currentTrack {
             playHistory.record(track,
                                secondsListened: max(currentTrackListenedSeconds, duration),
