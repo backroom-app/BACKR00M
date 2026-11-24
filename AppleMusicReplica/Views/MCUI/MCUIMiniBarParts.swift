@@ -347,7 +347,7 @@ extension MCUI {
     }
 
     // 0x1ce150f24
-    static func fn_1ce150f24<C: View>(_ marquee: Marquee<C>) -> some View {
+    @MainActor static func fn_1ce150f24<C: View>(_ marquee: Marquee<C>) -> some View {
         fn_1ce143284(marquee) // 0x1ce150f2c
     }
     // 0x1ce143284
