@@ -1765,11 +1765,93 @@ extension MCUI {
         }
 
         // 0x1ce01b490
-        var body: some View { unread_1ce01a350() }
+        var body: some View { fn_1ce01a350() }
 
-        // UNREAD 0x1ce01a350
-        func unread_1ce01a350() -> some View { fatalError("UNREAD 0x1ce01a350") }
+        // 0x1ce01a350
+        func fn_1ce01a350() -> some View {
+            let section = trackSections.fn_1ce0178b4()   // 0x1cdfff528, 0x1ce0178b4
+            let fonts: (Font, Font) = layout == .regularExtended   // 0x1cdeb2e54
+                ? (Font.title3.weight(.semibold), Font.subheadline)   // 0x1d014a980, 0x1d014a940, 0x1d014a990, 0x1d014a830
+                : (Font.body.bold(), Font.caption2)   // 0x1d014a8b0, 0x1d014a8c0, 0x1d014a9e0
+            let title: String
+            if let section, !trackSections.isExpanded {   // 0x1cdfff528, 0x1ce1fdae0
+                title = section.title
+            } else {
+                title = MCUI.global_1e63782d8   // 0x1cdfe8dec
+            }
+            return Text(title)   // 0x1cdeef1c8, 0x1d014ace0
+                .geometryGroup()
+                .font(fonts.0)   // 0x1ce1fde08
+                .modifier(MCUI.AutomationModifier(identifier: "trackSectionsPlatterButtonTitle", attributes: []))   // 0x1e0169448, 0x1ce1fe098
+                .accessibilityLabel(MCUI.global_1e63782d8)   // 0x1cdfe8dec, 0x1ce021d24, 0x1d014b430
+                .accessibilityValue(trackSections.isExpanded ? "" : title)   // 0x1cdfff528, 0x1ce1fdae0, 0x1d0148b30
+                .lineLimit(1)   // 0x1ce1fe0c0
+                .contextMenu { fn_1ce01ae3c(section) }   // 0x1ce021eec, 0x1d014af60
+                .onChange(of: timeControl.snapshot, initial: true) { fn_1ce01b2c0() }   // 0x1cdfff134, 0x1ce1fe0f0, 0x1ce021f54, 0x1ce021f60, 0x1d014ba60
+        }
+
+        // 0x1ce01ae3c
+        func fn_1ce01ae3c(_ section: MCUI.NowPlayingTrackSection?) -> some View {
+            controller.viewProvider.view(for: MCUI.NowPlayingLookupID(id: .internal("TrackSectionMenuItems")))   // 0x1cded78c8, 0x1cdeebf70, 0x1cded7c40
+                .environment(\.mcuiNowPlayingTrackSection, section)   // 0x1ce1fe120, 0x1d014af80
+        }
+
+        // 0x1ce01b2c0
+        func fn_1ce01b2c0() {
+            let trackSections = self.trackSections   // 0x1cdfff528
+            var time: Double = 0
+            if let snapshot = timeControl.snapshot {   // 0x1cdfff134, 0x1ce1fe0f0
+                let now = Date.now.timeIntervalSinceReferenceDate   // 0x1d013c870, 0x1d0153df0
+                time = max(0, min(snapshot.elapsedDuration + snapshot.rate * (now - snapshot.snapshotTime), snapshot.duration))
+            }
+            trackSections.fn_1ce0173e8(time, false)   // 0x1ce0173e8
+        }
     }
+
+    // 0x1ce23f93c
+    struct NowPlayingTrackSection {
+        let title: String
+        let startTime: Double
+        let endTime: Double
+    }
+
+    // 0x1ce23fa0c
+    struct NowPlayingTrackSectionKey: EnvironmentKey {
+        static var defaultValue: NowPlayingTrackSection? { nil }   // 0x1ce02138c
+    }
+}
+
+extension EnvironmentValues {
+    // 0x1ce01b140, 0x1ce01b1dc, 0x1ce01b21c
+    var mcuiNowPlayingTrackSection: MCUI.NowPlayingTrackSection? {
+        get { self[MCUI.NowPlayingTrackSectionKey.self] } set { self[MCUI.NowPlayingTrackSectionKey.self] = newValue }
+    }
+}
+
+extension MCUI.NPVM.TrackSections {
+    // 0x1ce0178b4
+    func fn_1ce0178b4() -> MCUI.NowPlayingTrackSection? {
+        guard case .inSection(let index)? = playheadPosition, sections.indices.contains(index) else { return nil }   // 0x1ce1fdb08, 0x1ce1fda90
+        return sections[index].section   // 0x1ce1fda90
+    }
+
+    // 0x1ce0173e8
+    func fn_1ce0173e8(_ time: Double, _ force: Bool) {
+        if !force, case .inSection(let index)? = playheadPosition, sections.indices.contains(index) {   // 0x1ce1fdb08, 0x1ce1fda90
+            let section = sections[index].section   // 0x1ce1fda90
+            if section.startTime <= time && time <= section.endTime { return }
+        }
+        let position = unread_1ce01f4ac(time)   // 0x1ce01f4ac
+        if playheadPosition != position {   // 0x1ce1fdb08
+            playheadPosition = position   // 0x1ce01f28c
+        }
+    }
+
+    // UNREAD 0x1ce01f4ac
+    func unread_1ce01f4ac(_ time: Double) -> MCUI.NPVM.RelativePlayheadPosition? { fatalError("UNREAD 0x1ce01f4ac") }
+
+    // UNREAD 0x1ce01e9b8
+    func unread_1ce01e9b8(_ oldValue: MCUI.NPVM.RelativePlayheadPosition?) { fatalError("UNREAD 0x1ce01e9b8") }
 }
 
 extension View {
@@ -2934,6 +3016,9 @@ extension MCUI {
 
     // 0x1cdfe8ca4
     static let global_1e63782c8 = String(localized: String.LocalizationValue("Double-tap to show all chapters"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Shows all chapters when clicked.")
+
+    // 0x1cdfe8dec
+    static let global_1e63782d8 = String(localized: String.LocalizationValue("Chapters"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Chapters button label")
 
     // 0x1ce00b0c0
     static let global_1e6378340 = MCUI.global_1e7926640
