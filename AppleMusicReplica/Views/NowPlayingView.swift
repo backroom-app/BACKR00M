@@ -117,7 +117,6 @@ struct NowPlayingView: View {
     /// Tall -> static: the tall video fades out in place as the square fades in.
     @State private var tallExiting = false
     /// Page opened from the artist menu.
-    @State private var destination: TrackDestination?
     /// Volume while dragged. Writing the player's published volume on every touch event re-rendered
     /// the whole player and drove the system slider per event, so the drag lagged the finger.
     @State private var volumeDrag: CGFloat?
@@ -400,13 +399,13 @@ struct NowPlayingView: View {
         if let album = track.albumTitle, !album.isEmpty {
             rows.append(UIAction(title: "Go to Album", subtitle: album,
                                  image: UIImage(systemName: albumSymbol) ?? UIImage(systemName: "square.stack")) { _ in
-                Task { destination = await TrackDestination.album(for: track) }
+                Task { LibraryJump.shared.open(await TrackDestination.album(for: track)) }
             })
         }
         rows.append(UIAction(title: "Go to Artist", subtitle: track.artistName,
                              image: UIImage(systemName: "microphone.dynamic.on.stand")
                                 ?? UIImage(systemName: "music.mic")) { _ in
-            Task { destination = await TrackDestination.artist(for: track) }
+            Task { LibraryJump.shared.open(await TrackDestination.artist(for: track)) }
         })
         return rows
     }
@@ -1276,11 +1275,6 @@ struct NowPlayingView: View {
         }
         .onChange(of: tallCoverURL) { old, new in
             amrCoverLog("tall \(old?.lastPathComponent ?? "nil") -> \(new?.lastPathComponent ?? "nil") track=\(currentTrack?.title ?? "nil")")
-        }
-        .sheet(item: $destination) { dest in
-            NavigationStack { dest.page }
-            .tint(nil)
-                .preferredColorScheme(.dark)
         }
         // Horizontal swipes are owned by a UIKit pan installed on the popup
         // CONTENT VIEW itself (see LNPopupSkipInstaller in ContentView's
@@ -2271,7 +2265,7 @@ struct AnimatedArtworkBackground: View {
 
 /// Where the artist menu goes: the library page when the library has it, else Apple's page,
 /// found exactly through the song's store id (search plays).
-enum TrackDestination: Identifiable {
+enum TrackDestination: Identifiable, Hashable {
     case localAlbum(LocalAlbum)
     case onlineAlbum(OnlineAlbum)
     case localArtist(String)
@@ -2285,6 +2279,9 @@ enum TrackDestination: Identifiable {
         case .onlineArtist(let a): "or:\(a.id)"
         }
     }
+
+    static func == (a: Self, b: Self) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 
     @MainActor @ViewBuilder var page: some View {
         switch self {

@@ -160,6 +160,7 @@ struct LibraryView: View {
                 }
             }
             .background(Color.black)
+            .modifier(LibraryJumpDestination())
             .onScrollGeometryChange(for: Bool.self) {
                 $0.contentOffset.y + $0.contentInsets.top < -pullSearchDistance
             } action: { _, pulled in

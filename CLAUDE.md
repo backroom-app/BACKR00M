@@ -21,6 +21,7 @@ Run `./gate.sh` before every commit. Build and install only with `scripts/sign-i
 | Favorites live in `Favorites.json` (Music folder), a plain list of song paths; read and written only by `FavoritesFile` | `scripts/tests/favorites-file.test.sh` (gate) |
 | Shared text is "Title: Artist" from `ShareText.card` / `ShareText.album` | `scripts/share-text-one-path.sh` + `scripts/tests/share-text*.test.sh` (gate) |
 | Where a page swipe lands (flicks count) comes only from `PageSwipeLanding.target` | `scripts/page-swipe-one-path.sh` + `scripts/tests/page-swipe*.test.sh` (gate) |
+| Go to Album / Go to Artist close Now Playing and open the page in Library (`LibraryJump`) | `scripts/library-jump-one-path.sh` + `scripts/tests/library-jump.test.sh` (gate) |
 | Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
 | Play/Shuffle rows inside a list sit in `ListActionSection` (no extra padding) | `scripts/list-action-row.sh` + test (gate) |
@@ -34,6 +35,7 @@ Run `./gate.sh` before every commit. Build and install only with `scripts/sign-i
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
 | No new code comments | pre-write hook |
 | Usually one phone install per batch: a second install before the owner replies is stopped once, then allowed | `scripts/hooks/one-install-per-batch.py` + `scripts/tests/workflow-hooks.test.sh` (gate) |
+| No "done" after changing code until `./gate.sh` passes again (two reminders, then a warning) | `scripts/hooks/gate-after-edits.py` + same test (gate) |
 | At about 80% context, one reminder to write `docs/HANDOFF-<date>-<topic>.md` (skip if the owner said to stay in this chat) | `scripts/hooks/handoff-when-full.py` + same test (gate) |
 | Settings preview cards read app settings from `FileDefaults` | `SettingsPreviewTests` (needs device test signing; not run yet) |
 | Views/Settings/Chroma is a literal port of Chroma's compiled settings code | judgment: port from the disassembly, don't redesign |
