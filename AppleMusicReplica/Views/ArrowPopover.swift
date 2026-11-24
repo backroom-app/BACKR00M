@@ -22,3 +22,15 @@ extension View {
         glassEffect(.regular, in: .rect(cornerRadius: 32, style: .continuous))
     }
 }
+
+struct PopoverStepButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(.white.opacity(configuration.isPressed ? 0.22 : 0.14)))
+    }
+}

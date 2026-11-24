@@ -833,10 +833,8 @@ private struct LyricOffsetPopoverView: View {
                         LyricsService.setTimingOffset(offset, for: trackID)
                     } label: {
                         Text(step == 0 ? "Reset" : String(format: "%+.1fs", step))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
                     }
-                    .buttonStyle(.universalSegment)
+                    .buttonStyle(PopoverStepButtonStyle())
                 }
             }
         }

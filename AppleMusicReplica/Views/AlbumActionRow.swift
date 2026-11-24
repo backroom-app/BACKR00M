@@ -77,6 +77,21 @@ struct EraActionRow: View {
     }
 }
 
+struct ListActionSection<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Section {
+            content()
+                .frame(maxWidth: .infinity)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+        }
+        .listSectionSpacing(.compact)
+    }
+}
+
 struct CircleActionButton: View {
     let icon: String
     let action: () -> Void
