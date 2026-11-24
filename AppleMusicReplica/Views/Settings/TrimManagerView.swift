@@ -301,8 +301,7 @@ struct TrimManagerView: View {
                 Button("Trim") { cut(song, result: r, refreshAfter: true) }
                     .buttonStyle(.universalCompact)
             } else {
-                Image(systemName: "checkmark.circle")
-                    .foregroundStyle(.secondary)
+                DoneCheckBadge()
             }
         case .trimmed:
             DoneCheckBadge()
