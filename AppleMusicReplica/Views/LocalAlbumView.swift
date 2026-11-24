@@ -1,28 +1,11 @@
+import Combine
 import SwiftUI
 
-// MARK: - Local album → traced album detail
-
-/// Catalog-rail backing for LocalAlbumView's More By / Other Versions
-/// rails: same-artist albums and same-titled releases from the library,
-/// self excluded, capped at 10.
 private enum RelatedAlbums {
-    static func sameArtist(as album: LocalAlbum, in albums: [LocalAlbum]) -> [AlbumDetailView.RelatedAlbum] {
-        albums.filter { $0.artistName == album.artistName && $0.id != album.id }
-            .prefix(10).map(mini)
-    }
-    static func sameTitle(as album: LocalAlbum, in albums: [LocalAlbum]) -> [AlbumDetailView.RelatedAlbum] {
-        let want = fold(album.title)
-        return albums.filter { $0.id != album.id && fold($0.title) == want }
-            .prefix(10).map(mini)
-    }
-    private static func mini(_ album: LocalAlbum) -> AlbumDetailView.RelatedAlbum {
+    static func mini(_ album: LocalAlbum) -> AlbumDetailView.RelatedAlbum {
         AlbumDetailView.RelatedAlbum(id: album.id, title: album.title,
                                      artists: album.artistName,
                                      artworkURL: album.artworkURL)
-    }
-    private static func fold(_ s: String) -> String {
-        s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
@@ -37,37 +20,52 @@ final class LocalAlbumPageModel: ObservableObject {
         let otherVersions: [AlbumDetailView.RelatedAlbum]
     }
 
+    private struct Parts: Equatable {
+        let currentAlbum: LocalAlbum
+        let tracks: [MediaItem]
+        let duplicateMap: [String: [MediaLibrary.DuplicateCopy]]
+        let moreBy: [AlbumDetailView.RelatedAlbum]
+        let otherVersions: [AlbumDetailView.RelatedAlbum]
+    }
+
     @Published private(set) var snapshot: Snapshot
     @Published private(set) var deletable: [MediaItem]?
     private(set) var tracksRevision = 0
     private var album: LocalAlbum
+    private var parts: Parts
     private var facts: AppleSearchSuggestions.AlbumFacts?
     private var quality: AlbumQuality?
-    private var complete = false
     private var loggedFirstBody = false
+    private var libraryWatch: AnyCancellable?
 
     init(album: LocalAlbum) {
         let started = CFAbsoluteTimeGetCurrent()
+        let library = MediaLibrary.shared
+        let parts = Self.parts(album: album, library: library)
+        let quality = Self.timed("quality") { AlbumQualityScanner.cached(parts.tracks) }
         self.album = album
-        self.snapshot = Self.build(album: album, facts: nil, quality: nil, complete: false)
-        TouchLog.log("album page model built \(Int((CFAbsoluteTimeGetCurrent() - started) * 1000))ms")
+        self.parts = parts
+        self.quality = quality
+        self.snapshot = Self.compose(parts, facts: nil, quality: quality)
+        Self.logBuild("init", since: started)
+        libraryWatch = library.albumIndexDidChange.sink { [weak self] in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
     }
 
     func refresh(album newAlbum: LocalAlbum? = nil) {
         if let newAlbum { album = newAlbum }
-        apply(Self.build(album: album, facts: facts, quality: quality, complete: complete))
-    }
-
-    func completeAfterFirstFrame() {
-        guard !complete else { return }
-        #if DEBUG
-        AlbumDrawClock.mark("arrived")
-        #endif
-        complete = true
-        refresh()
-        #if DEBUG
-        AlbumDrawClock.mark("completed")
-        #endif
+        let started = CFAbsoluteTimeGetCurrent()
+        let next = Self.parts(album: album, library: .shared)
+        guard next != parts else {
+            #if DEBUG
+            TouchLog.log("album build skipped unchanged \(Self.ms(since: started))")
+            #endif
+            return
+        }
+        parts = next
+        apply(Self.compose(next, facts: facts, quality: quality))
+        Self.logBuild("library changed", since: started)
     }
 
     func logFirstBody() {
@@ -78,13 +76,19 @@ final class LocalAlbumPageModel: ObservableObject {
 
     func setFacts(_ newFacts: AppleSearchSuggestions.AlbumFacts?) {
         facts = newFacts
-        refresh()
+        let fresh = Self.compose(parts, facts: newFacts, quality: quality).display
+        let shown = snapshot.display
+        replaceDisplay(Album(title: shown.title, artists: shown.artists, metadata: shown.metadata,
+                             songs: shown.songs, description: fresh.description,
+                             artworkURL: shown.artworkURL, genreLine: fresh.genreLine, quality: quality))
     }
 
     func setQuality(_ newQuality: AlbumQuality?) {
         guard newQuality != quality else { return }
         quality = newQuality
-        refresh()
+        var display = snapshot.display
+        display.quality = newQuality
+        replaceDisplay(display)
     }
 
     func setDeletable(_ items: [MediaItem], revision: Int) {
@@ -100,6 +104,12 @@ final class LocalAlbumPageModel: ObservableObject {
         }
     }
 
+    private func replaceDisplay(_ display: Album) {
+        snapshot = Snapshot(currentAlbum: snapshot.currentAlbum, tracks: snapshot.tracks,
+                            duplicateMap: snapshot.duplicateMap, display: display,
+                            moreBy: snapshot.moreBy, otherVersions: snapshot.otherVersions)
+    }
+
     private func apply(_ next: Snapshot) {
         if next.tracks != snapshot.tracks {
             tracksRevision += 1
@@ -108,30 +118,67 @@ final class LocalAlbumPageModel: ObservableObject {
         snapshot = next
     }
 
-    private static func build(album: LocalAlbum,
-                              facts: AppleSearchSuggestions.AlbumFacts?,
-                              quality: AlbumQuality?,
-                              complete: Bool) -> Snapshot {
-        let library = MediaLibrary.shared
-        let currentAlbum = library.albums.first(where: { $0.id == album.id }) ?? album
-        let tracks = AlbumPresentation.canonicalOrder(currentAlbum.tracks)
-        let duplicateMap = complete ? library.duplicateCopies(in: library.albums) : [:]
-        let shownFacts = facts ?? AlbumFactsStore.facts(title: currentAlbum.title, artist: currentAlbum.artistName)
-        var display = AlbumPresentation
-            .makeAlbum(title: currentAlbum.title,
-                       artists: currentAlbum.artistName,
-                       artworkURL: currentAlbum.artworkURL,
-                       tracks: tracks,
-                       fallbackGenreYear: shownFacts?.headerLine)
-            .markingDuplicates(Set(duplicateMap.keys))
+    private static func parts(album: LocalAlbum, library: MediaLibrary) -> Parts {
+        let index = library.albumIndex
+        let currentAlbum = timed("lookup") {
+            (library.albumIndexIsCurrent ? index.album(id: album.id) : nil)
+                ?? library.albums.first(where: { $0.id == album.id })
+                ?? album
+        }
+        let tracks = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) }
+        let duplicateMap = timed("dups") { library.duplicateCopies(of: tracks) }
+        let moreBy = timed("rails") { index.sameArtist(as: album).map(RelatedAlbums.mini) }
+        let otherVersions = index.sameTitle(as: album).map(RelatedAlbums.mini)
+        return Parts(currentAlbum: currentAlbum, tracks: tracks, duplicateMap: duplicateMap,
+                     moreBy: moreBy, otherVersions: otherVersions)
+    }
+
+    private static func compose(_ parts: Parts,
+                                facts: AppleSearchSuggestions.AlbumFacts?,
+                                quality: AlbumQuality?) -> Snapshot {
+        let currentAlbum = parts.currentAlbum
+        let shownFacts = facts ?? timed("facts") {
+            AlbumFactsStore.facts(title: currentAlbum.title, artist: currentAlbum.artistName)
+        }
+        var display = timed("compose") {
+            AlbumPresentation
+                .makeAlbum(title: currentAlbum.title,
+                           artists: currentAlbum.artistName,
+                           artworkURL: currentAlbum.artworkURL,
+                           tracks: parts.tracks,
+                           fallbackGenreYear: shownFacts?.headerLine)
+                .markingDuplicates(Set(parts.duplicateMap.keys))
+        }
         display.description = shownFacts?.notes
         display.quality = quality
         return Snapshot(currentAlbum: currentAlbum,
-                        tracks: tracks,
-                        duplicateMap: duplicateMap,
+                        tracks: parts.tracks,
+                        duplicateMap: parts.duplicateMap,
                         display: display,
-                        moreBy: complete ? RelatedAlbums.sameArtist(as: album, in: library.albums) : [],
-                        otherVersions: complete ? RelatedAlbums.sameTitle(as: album, in: library.albums) : [])
+                        moreBy: parts.moreBy,
+                        otherVersions: parts.otherVersions)
+    }
+
+    private static func ms(since started: CFAbsoluteTime) -> String {
+        String(format: "%.2f", (CFAbsoluteTimeGetCurrent() - started) * 1000)
+    }
+
+    private static func timed<T>(_ step: String, _ work: () -> T) -> T {
+        #if DEBUG
+        let started = CFAbsoluteTimeGetCurrent()
+        let result = work()
+        TouchLog.log("album build \(step) \(ms(since: started))")
+        return result
+        #else
+        return work()
+        #endif
+    }
+
+    private static func logBuild(_ reason: String, since started: CFAbsoluteTime) {
+        #if DEBUG
+        TouchLog.log("album build total \(ms(since: started))")
+        TouchLog.log("album model builds=\(AlbumDrawClock.countModelBuild()) \(reason)")
+        #endif
     }
 }
 
@@ -155,7 +202,7 @@ struct LocalAlbumView: View {
     @State private var deleteNothingFound = false
     @AlbumPageDismiss private var dismiss
 
-    @ObservedObject private var library = MediaLibrary.shared
+    private let library = MediaLibrary.shared
     @StateObject private var page: LocalAlbumPageModel
 
     init(album: LocalAlbum) {
@@ -329,10 +376,7 @@ struct LocalAlbumView: View {
     @ViewBuilder
     private func withLifecycle<V: View>(_ v: V) -> some View {
         v
-        .onChange(of: library.albums) { page.refresh() }
-        .onChange(of: library.isScanning) { page.refresh() }
         .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
-        .background(TransitionEndProbe { page.completeAfterFirstFrame() })
         .task(id: album) {
             page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks)))
         }
