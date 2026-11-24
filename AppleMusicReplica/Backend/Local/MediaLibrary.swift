@@ -394,15 +394,20 @@ final class MediaLibrary: ObservableObject {
 
     nonisolated static func fillingAlbumArtist(_ tracks: [MediaItem]) -> [MediaItem] {
         var artistsByTitle: [String: Set<String>] = [:]
+        var discsByTitle: [String: Set<Int>] = [:]
         for t in tracks {
             guard let album = t.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !album.isEmpty, let artist = t.albumArtistName, !artist.isEmpty else { continue }
             artistsByTitle[album.lowercased(), default: []].insert(ArtistCredits.primary(artist))
+            discsByTitle[album.lowercased(), default: []].insert(t.discNumber ?? 1)
         }
         return tracks.map { t in
             guard t.albumArtistName == nil,
                   let album = t.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
-                  let artists = artistsByTitle[album], artists.count == 1 else { return t }
+                  let artists = artistsByTitle[album], artists.count == 1,
+                  ArtistCredits.primary(t.artistName).lowercased() == artists.first?.lowercased()
+                    || !(discsByTitle[album]?.contains(t.discNumber ?? 1) ?? true)
+            else { return t }
             var filled = t
             filled.albumArtistName = artists.first
             return filled
