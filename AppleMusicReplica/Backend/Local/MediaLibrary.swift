@@ -305,7 +305,9 @@ final class MediaLibrary: ObservableObject {
     nonisolated static func fingerprint(of tracks: [MediaItem]) -> Set<String> {
         // Whole-row hash: every field counts (genre/year edits used to be
         // skipped). Grouping inputs are display inputs too, so the key rides along.
-        Set(tracks.map { "\($0.hashValue)\0\(Self.groupingKey(for: $0))" })
+        var keys = Set(tracks.map { "\($0.hashValue)\0\(Self.groupingKey(for: $0))" })
+        keys.insert("viewDiscs\0\(ArtworkStore.albumViewDiscs().sorted { $0.key < $1.key })")
+        return keys
     }
 
     /// Whether the full incremental folder scan ran this session.
