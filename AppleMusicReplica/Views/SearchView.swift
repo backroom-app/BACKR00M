@@ -163,7 +163,16 @@ struct SearchView: View {
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
                 ToolbarSpacer(.fixed, placement: .bottomBar)
                 ToolbarItem(placement: .bottomBar) { modulesButton }
-                ToolbarItemGroup(placement: .keyboard) { modulesButton }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if searchFocused {
+                    HStack {
+                        Spacer()
+                        modulesButton.buttonStyle(.universalCompact)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 8)
+                }
             }
             .navigationDestination(isPresented: $showModules) { ModulesScreen() }
             .onChange(of: query) { _, newValue in apply(newValue) }
