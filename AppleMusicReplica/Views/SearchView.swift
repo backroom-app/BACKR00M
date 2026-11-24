@@ -599,7 +599,7 @@ struct SearchView: View {
                     await OfflineDownloadManager.shared.downloadBatch(tracks, label: album.title)
                 }
             },
-            shareItems: { ["\(album.title) — \(album.artistName)"] }
+            shareItems: { [ShareText.card(album.title, album.artistName)] }
         )
         .frame(width: 32, height: 44)
     }
@@ -836,11 +836,8 @@ struct SearchView: View {
                         // Same text card the album screen shares (title line
                         // + full numbered tracklist in canonical order).
                         Button {
-                            let ordered = AlbumPresentation.canonicalOrder(album.tracks)
-                            let list = ordered.enumerated()
-                                .map { "\($0.offset + 1). \($0.element.title)" }
-                                .joined(separator: "\n")
-                            ShareKit.present(["\(album.title) — \(album.artistName)\n\n\(list)"])
+                            ShareKit.present([ShareText.album(album.title, album.artistName,
+                                                              trackTitles: AlbumPresentation.canonicalOrder(album.tracks).map(\.title))])
                         } label: {
                             Label("Share…", systemImage: "square.and.arrow.up")
                         }
@@ -862,7 +859,7 @@ struct SearchView: View {
                     .contentShape(Rectangle())
                     .contextMenu {
                         addToPlaylistButton([song])
-                        Button { ShareKit.present(["\(song.title) — \(song.artistName)"]) } label: {
+                        Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
                             Label("Share…", systemImage: "square.and.arrow.up")
                         }
                     }
@@ -912,7 +909,7 @@ struct SearchView: View {
                     .contentShape(Rectangle())
                     .contextMenu {
                         addToPlaylistButton([song])
-                        Button { ShareKit.present(["\(song.title) — \(song.artistName)"]) } label: {
+                        Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
                             Label("Share…", systemImage: "square.and.arrow.up")
                         }
                     }

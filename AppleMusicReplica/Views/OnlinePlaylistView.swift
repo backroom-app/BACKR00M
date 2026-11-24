@@ -135,6 +135,6 @@ struct OnlinePlaylistView: View {
     private var sharePayload: any Sendable {
         if let url = page?.url ?? playlist.url { return url }
         if let url = ApplePlaylistStore.pageURL(id: playlist.id) { return url }
-        return "\(page?.title ?? playlist.title) — \(page?.curator ?? playlist.curator ?? "Apple Music")"
+        return ShareText.card(page?.title ?? playlist.title, page?.curator ?? playlist.curator ?? "Apple Music")
     }
 }

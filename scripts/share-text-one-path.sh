@@ -1,0 +1,7 @@
+#!/bin/zsh
+cd "${0:A:h}/.."
+hits=$(grep -rnE 'ShareKit\.present\(\["|return "[^"]*\\\([^)]*\) — \\\(' AppleMusicReplica --include='*.swift' | grep -v '/MCUI/' | grep -v '^AppleMusicReplica/Backend/ModSettings.swift:')
+hits+=$(grep -rnE '"[^"]*\\\([^)]*title\) — \\\([^)]*artist' AppleMusicReplica/Views/RadioView.swift AppleMusicReplica/Views/ShareKit.swift)
+if [[ -n "$hits" ]]; then
+  print -r -- "Shared text comes only from ShareText.card / ShareText.album:"; print -r -- "$hits"; exit 1
+fi
