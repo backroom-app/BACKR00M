@@ -1403,81 +1403,35 @@ func fn_1cdece3d4(_ first: Any, _ second: Any, _ supply: (Int) -> Any) -> Any {
     return second
 }
 
-// 0x1ce0a93e4
-func fn_1ce0a93e4(_ owner: Any, _ result: Any) {
-    // 0x1cdeb0b54
-    let metaA = unread_1ce0a93e4_metaA()
-    let bufferA = unread_1ce0a93e4_bufferA(metaA)
-    // 0x1cdeb0b54
-    let metaB = unread_1ce0a93e4_metaB()
-    let bufferB = unread_1ce0a93e4_bufferB(metaB)
-    // 0x1cdece110
-    let metaX = fn_1cdece110(0)
-    let bufferC = unread_1ce0a93e4_bufferC(metaX)
-    // 0x1cdeb0b54
-    let metaE = unread_1ce0a93e4_metaE()
-    let bufferE = unread_1ce0a93e4_bufferE(metaE)
-    // 0x1cdeb0b54
-    let metaF = unread_1ce0a93e4_metaF()
-    if unread_1ce0a93e4_enumTag(owner, 1, metaF) == 1 {
-        unread_1ce0a93e4_lazyStateInit(result, metaX, fn_1ce0a9794)
-    } else {
-        // 0x1cdf257ac
-        if unread_1ce0a93e4_enumTag(bufferE, 1, metaF) == 1 {
-            fatalError()
-        }
-        // 0x1d014c0f0
-        let stateValue = unread_1ce0a93e4_stateValue(metaF, bufferC)
-        // 0x1cdebd834
-        _ = fn_1cdece3d4(stateValue, bufferB, fn_1cdece110)
-        let initial = unread_1ce0a93e4_initialWord()
-        unread_1ce0a93e4_witnessInit(bufferB, initial, metaB)
-        let fieldOffsetA = unread_1ce0a93e4_fieldOffset(metaA)
-        unread_1ce0a93e4_takeInto(bufferA, bufferB, metaB)
-        unread_1ce0a93e4_zeroField(bufferA, fieldOffsetA)
-        // 0x1cdeb0b54
-        let metaG = unread_1ce0a93e4_metaG()
-        if unread_1ce0a93e4_sizeOf(metaA) != unread_1ce0a93e4_sizeOf(metaG) {
-            fatalError()
-        }
-        // 0x1cdf257ac
-        // 0x1cdebd834
-        _ = fn_1cdee9838(stateValue, fn_1cdece110)
-    }
-    // 0x1cdebd834
-}
 // 0x1cdece110
 func fn_1cdece110(_ index: Int) -> Any { ArtworkCornerStyle.self }
-// 0x1ce0a9794
-func fn_1ce0a9794(_ result: Any) {
-    unread_1ce0a9794_clearFirstWord(result)
-    let objectA = fn_1cdece110(0)
-    let offset = unread_1ce0a9794_offset14(objectA)
-    let initial = unread_1ce0a9794_initialValue()
-    unread_1ce0a9794_witnessInit(result, offset, initial, RoundedCornerStyle.self)
+#endif
+
+// 0x1ce0a93e4
+func fn_1ce0a93e4(_ state: State<MCUI.ArtworkCornerStyle>?) -> LazyState<MCUI.ArtworkCornerStyle> {
+    // 0x1ce0a95c4
+    if state == nil {
+        // 0x1ce0a95f0
+        return LazyState(wrappedValue: fn_1ce0a9794())
+    }
+    // 0x1ce0a9628, 0x1ce0a963c
+    let value = state!.wrappedValue
+    // 0x1ce0a96a0, 0x1ce0a96fc, 0x1ce0a971c
+    return unread_1ce0a96a0(value)
 }
-func unread_1ce0a9794_clearFirstWord(_ result: Any) { fatalError("UNREAD 0x1ce0a9794") }
-func unread_1ce0a9794_offset14(_ object: Any) -> Int { fatalError("UNREAD 0x1ce0a9794") }
-func unread_1ce0a9794_initialValue() -> Int32 { fatalError("UNREAD 0x1ce0a9794") }
-func unread_1ce0a9794_witnessInit(_ result: Any, _ offset: Int, _ initial: Int32, _ style: Any.Type) { fatalError("UNREAD 0x1ce0a9794") }
-func unread_1ce0a93e4_metaA() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_metaB() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_metaE() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_metaF() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_metaG() -> Any { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_bufferA(_ meta: Any) -> Any { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_bufferB(_ meta: Any) -> Any { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_bufferC(_ meta: Any) -> Any { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_bufferE(_ meta: Any) -> Any { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_enumTag(_ value: Any, _ emptyCases: Int, _ meta: Any) -> Int { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_stateValue(_ meta: Any, _ buffer: Any) -> Any { fatalError("UNREAD 0x1d014c0f0") }
-func unread_1ce0a93e4_initialWord() -> Int32 { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_witnessInit(_ value: Any, _ initial: Int32, _ meta: Any) { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_fieldOffset(_ meta: Any) -> Int { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_takeInto(_ dest: Any, _ src: Any, _ meta: Any) { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_zeroField(_ buffer: Any, _ offset: Int) { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_sizeOf(_ meta: Any) -> Int { fatalError("UNREAD 0x1ce0a93e4") }
-func unread_1ce0a93e4_lazyStateInit(_ out: Any, _ valueType: Any, _ thunk: (Any) -> Void) { fatalError("UNREAD 0x1ce0a93e4") }
+
+// 0x1ce0a9794
+func fn_1ce0a9794() -> MCUI.ArtworkCornerStyle {
+    // 0x1ce0a97ac, 0x1ce0a97c4, 0x1ce0a9814
+    MCUI.ArtworkCornerStyle(radius: 0, style: .circular)
+}
+
+// UNREAD 0x1ce0a96a0
+func unread_1ce0a96a0(_ value: MCUI.ArtworkCornerStyle) -> LazyState<MCUI.ArtworkCornerStyle> {
+    fatalError("UNREAD 0x1ce0a96a0")
+}
+
+#if MCUI_UNREAD
 
 // 0x1cdee9838
 func fn_1cdee9838(_ first: Any, _ supply: (Int) -> Any) -> Any {

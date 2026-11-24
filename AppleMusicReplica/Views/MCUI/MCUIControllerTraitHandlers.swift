@@ -63,7 +63,7 @@ extension MCUI.NPVM.Artwork {
         }
         if let videoA = a as? MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment,  // 0x1cded6f2c
            let videoB = b as? MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment,  // 0x1cded6f68
-           videoA.unread_1cdfcc588(videoB),                                         // 0x1cded6f84
+           videoA.fn_1cdfcc588(videoB),                                         // 0x1cded6f84
            videoA.fn_1cdfcc72c() != videoB.fn_1cdfcc72c() {                         // 0x1cded6fa8
             transition.context = .videoVisibilityChange                             // 0x1cded6fb0
         } else {
@@ -95,9 +95,16 @@ extension MCUI.NPVM.Artwork {
 }
 
 extension MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment {
-    // UNREAD 0x1cdfcc588
-    func unread_1cdfcc588(_ other: MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment) -> Bool {
-        fatalError("UNREAD 0x1cdfcc588")
+    // 0x1cdfcc588
+    func fn_1cdfcc588(_ other: MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment) -> Bool {
+        switch (videoSource, other.videoSource) {
+        case let (.media(a), .media(b)):
+            return a.mediaID == b.mediaID // 0x1cdfcc680
+        case let (.videoOutput(a), .videoOutput(b)):
+            return a === b // 0x1cdfcc6c4
+        default:
+            return false // 0x1cdfcc6ac
+        }
     }
 }
 

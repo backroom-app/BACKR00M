@@ -6,7 +6,7 @@ extension MCUI {
 
         enum Value: Hashable { // 0x1ce24cc98
             case standard(String) // 0x1ce24cc98
-            case lookup(NowPlayingLookupID) // 0x1ce24cc98
+            case lookup(NowPlayingLookupID, sizingBehavior: SizingBehavior.Value) // 0x1ce24cc98
         }
 
         struct SizingBehavior: Hashable { // 0x1ce24cbf0

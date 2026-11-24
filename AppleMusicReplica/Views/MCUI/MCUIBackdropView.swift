@@ -238,10 +238,11 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
         let flag = range.1 < range.0
         let isOne = fn_1ce0c38dc_scale() == 1.0
         let levels = fn_1ce0c38dc_levels(isOne, flag)
-        unread_1ce0c38dc_storeFlag(flag)
-        unread_1ce0c38dc_storeLevels(levels)
-        renderers.2.isWide = flag
-        unread_1ce0c38dc_storeLevel(levels.0)
+        environment.isWide = flag   // 0x1ce0c3950
+        environment.saturation = levels.0   // 0x1ce0c399c
+        environment.blurRadius = levels.1
+        renderers.2.isWide = flag   // 0x1ce0c39a4
+        uniforms.saturation = levels.0   // 0x1ce0c39cc
     }
 
     // 0x1ce0c38dc
@@ -259,15 +260,6 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
 
     // 0x1ce0c38dc
     func fn_1ce0c38dc_scale() -> Float { spectrumAnalysis.intensity }
-
-    // UNREAD 0x1ce0c38dc
-    func unread_1ce0c38dc_storeFlag(_ flag: Bool) { fatalError("UNREAD 0x1ce0c38dc") }
-
-    // UNREAD 0x1ce0c38dc
-    func unread_1ce0c38dc_storeLevels(_ levels: (Float, Float)) { fatalError("UNREAD 0x1ce0c38dc") }
-
-    // UNREAD 0x1ce0c38dc
-    func unread_1ce0c38dc_storeLevel(_ level: Float) { fatalError("UNREAD 0x1ce0c38dc") }
 
     // 0x1ce0c2bd8
     func fn_1ce0c2bd8(_ image: UIImage?, _ a: Bool, _ b: Bool, _ completion: (() -> Void)?) {
@@ -359,10 +351,10 @@ extension CGImage {
         let logger = textureLogger
         if os_log_type_enabled(logger.logObject, .default) {
             // 0x1ce0cbb4c
-            logger.log(level: .default, "beginning loading texture CGImage: \(a), async: \(b) using MTKTextureLoader")
+            logger.log(level: .default, "beginning loading texture CGImage: \(a.hashValue.description), async: \(b) using MTKTextureLoader")
         }
         // 0x1ce0c4408
-        let options = unread_1ce0c4408()
+        let options: [MTKTextureLoader.Option: Bool] = [.SRGB: false]
         // 0x1ce0c4490
         let loader = fn_1ce0c4490(c)
         if b {
@@ -383,25 +375,16 @@ extension CGImage {
         }
         // 0x1ce0c4664
         if os_log_type_enabled(logger.logObject, .default) {
-            logger.log(level: .default, "finished loading texture CGImage \(unread_1ce0c4760(texture)) using MTKTextureLoader")
+            // 0x1ce0c4760
+            logger.log(level: .default, "finished loading texture CGImage \(a.hashValue.description) using MTKTextureLoader")
         }
         // 0x1ce0c4828
         fn_1ce0c3d84(texture, d, e, f, g, h, i)
     }
 
-    // UNREAD 0x1ce0c4408
-    func unread_1ce0c4408() -> [MTKTextureLoader.Option: Any] {
-        fatalError("UNREAD 0x1ce0c4408")
-    }
-
     // 0x1ce0c4490
     func fn_1ce0c4490(_ c: MediaCoreUI.Backdrop.CompositeRenderer) -> MTKTextureLoader {
         c.context.textureLoader
-    }
-
-    // UNREAD 0x1ce0c4760
-    func unread_1ce0c4760(_ texture: MTLTexture?) -> String {
-        fatalError("UNREAD 0x1ce0c4760")
     }
 
     // 0x1ce0c3d84
