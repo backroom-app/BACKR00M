@@ -243,7 +243,11 @@ struct LibraryView: View {
                     .presentationBackground(.clear)
             }
             .onChange(of: searchFieldActive) { _, active in
-                if !active { showSearch = false }
+                if !active {
+                    var instant = Transaction()
+                    instant.disablesAnimations = true
+                    withTransaction(instant) { showSearch = false }
+                }
             }
             .sheet(isPresented: $showRowEditor) {
                 LibraryRowEditor(orderRaw: $rowOrderRaw)
