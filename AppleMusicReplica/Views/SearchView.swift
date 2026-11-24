@@ -82,6 +82,7 @@ struct SearchView: View {
                     scopeSwitcher
                         .padding(.bottom, 10)
                     List {
+                Group {
                 if scope == .library { librarySections }
                 if scope == .appleMusic {
                     // Suggestions, above the results, the way the trace has
@@ -129,13 +130,14 @@ struct SearchView: View {
                     }
                 }
                 }
+                .listRowBackground(Color.clear)
+                }
                 // A plain list: no grouped grey container behind the rows. The
                 // rows themselves already draw no background, so this is what
                 // makes the results read like a library list on black rather
                 // than like a settings screen.
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
-                .listRowBackground(Color.clear)
                 // A drag moves the keyboard with the list instead of
                 // dismissing it outright (Apple Music's behaviour), so the
                 // field cannot silently lose focus on a small scroll.
@@ -153,8 +155,8 @@ struct SearchView: View {
                 // The 10 pt bottom padding preserves the measured gap between
                 // the switcher and the first row below it.
                 .frame(height: resultsPanelHeight)
-                .background { Color.clear.glassCardSurface() }
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .glassCardSurface()
                 .padding(.horizontal, 20)
                 }
                 }
