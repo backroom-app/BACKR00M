@@ -312,7 +312,7 @@ struct AddToPlaylistSheet: View {
             .scrollContentBackground(.hidden)
             .overlay {
                 if store.playlists.isEmpty {
-                    ContentUnavailableView("No Playlists", systemImage: "music.note.list", description: Text("Create one to save these songs."))
+                    ContentUnavailableView("No Playlists", systemImage: "music.note.list", description: Text(items.count == 1 ? "Create one to add this song." : "Create one to add \(items.count) songs."))
                 } else if filtered.isEmpty {
                     ContentUnavailableView.search(text: query)
                 }
