@@ -51,6 +51,7 @@ struct SearchView: View {
     @State private var barOpen = false
     @State private var dissolving = false
     @State private var typingPaused = false
+    @State private var availableWidth: CGFloat = 0
     @State private var availableHeight: CGFloat = 0
 
     private struct ModulesBottomBar: ViewModifier {
@@ -100,7 +101,10 @@ struct SearchView: View {
                         .blur(radius: dissolving ? 24 : 0)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { availableHeight = $0 }
+                .onGeometryChange(for: CGSize.self) { $0.size } action: {
+                    availableHeight = $0.height
+                    availableWidth = $0.width
+                }
             }
             .ignoresSafeArea(.keyboard)
             .toolbar(.hidden, for: .navigationBar)
@@ -302,21 +306,39 @@ struct SearchView: View {
         !isLanding && typingPaused && !showsPanel && (catalog.isSearching || moduleSearching)
     }
 
+    private enum GlassShape: Equatable {
+        case circle, bar, panel(CGFloat)
+    }
+
+    private var glassShape: GlassShape {
+        if !barOpen || loadingCircle { return .circle }
+        return showsPanel ? .panel(panelHeight) : .bar
+    }
+
     private var searchGlass: some View {
-        VStack(spacing: 0) {
-            searchBar
-            if showsPanel {
-                resultsList
-                    .transition(.opacity)
-            }
+        let full = max(52, availableWidth - 24)
+        let size: CGSize
+        let radius: CGFloat
+        switch glassShape {
+        case .circle:
+            size = CGSize(width: 52, height: 52)
+            radius = 26
+        case .bar:
+            size = CGSize(width: full, height: 52)
+            radius = 26
+        case .panel(let height):
+            size = CGSize(width: full, height: 52 + height)
+            radius = 34
         }
-        .frame(maxWidth: barOpen && !loadingCircle ? .infinity : 52)
-        .clipShape(RoundedRectangle(cornerRadius: showsPanel ? 34 : 26, style: .continuous))
-        .glassCardSurface(cornerRadius: showsPanel ? 34 : 26)
-        .animation(.spring(duration: 0.55, bounce: 0.22), value: showsPanel)
-        .animation(.spring(duration: 0.5, bounce: 0.2), value: loadingCircle)
-        .animation(.spring(duration: 0.45, bounce: 0.15), value: panelExpanded)
-        .animation(.snappy(duration: 0.35), value: panelHeight)
+        return VStack(spacing: 0) {
+            searchBar
+            if showsPanel { resultsList }
+        }
+        .frame(width: full, alignment: .top)
+        .frame(width: size.width, height: size.height, alignment: .top)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .glassCardSurface(cornerRadius: radius)
+        .animation(.spring(duration: 0.5, bounce: 0.18), value: glassShape)
     }
 
     private var resultsList: some View {
