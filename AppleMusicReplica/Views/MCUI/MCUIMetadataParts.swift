@@ -156,7 +156,7 @@ extension MCUI.MetadataInteractionModifier: ViewModifier where A: MCUI.NowPlayin
 #endif
 
 // 0x1ce14be68
-func fn_1ce14be68<V: View>(_ content: V, _ keyPath: KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, _ isInstalled: Bool, _ edge: HorizontalEdge, _ value: CGFloat?) -> some View {
+@MainActor func fn_1ce14be68<V: View>(_ content: V, _ keyPath: KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, _ isInstalled: Bool, _ edge: HorizontalEdge, _ value: CGFloat?) -> some View {
     var feathering = MCUI.fn_1ce001fa8(keyPath, isInstalled)
     if let value {
         // 0x1ce14defc
@@ -177,5 +177,5 @@ func fn_1ce14c530(_ feathering: [HorizontalEdge: CGFloat], _ keyPath: KeyPath<En
 func unread_1ce14bc54_box() -> Any { fatalError("UNREAD 0x1ce14bc54") }
 
 // UNREAD 0x1ce14bc54
-func unread_1ce14bc54_out() -> some View { fatalError("UNREAD 0x1ce14bc54") }
+@MainActor func unread_1ce14bc54_out() -> some View { fatalError("UNREAD 0x1ce14bc54") }
 
