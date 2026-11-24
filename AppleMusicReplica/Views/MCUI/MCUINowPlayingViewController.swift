@@ -627,19 +627,17 @@ func unread_1ce1ee8f8(_ backgroundArtwork: MCUI.NPVM.BackgroundArtwork?, _ snaps
 }
 
 // 0x1cdee4964
-func fn_1cdee4964<Controller: MCUI.NowPlayingController>(_ owner: MCUI.NowPlayingViewController<Controller>) -> CurrentValueSubject<Bool, Never> {
+@MainActor func fn_1cdee4964<Controller: MCUI.NowPlayingController>(_ owner: MCUI.NowPlayingViewController<Controller>) -> MCUI.NowPlayingVideoPlayerDelegate {
     if let cached = owner.f_0x790 {
-        return cached as! CurrentValueSubject<Bool, Never>
+        return cached
     }
-    // UNREAD 0x1cdee49d4, 0x1cdee4a24
-    let built: AnyObject = unread_1cdee4964_miss(owner)
-    owner.f_0x790 = built
-    return built as! CurrentValueSubject<Bool, Never>
-}
-
-// UNREAD 0x1cdee4964
-func unread_1cdee4964_miss<Controller: MCUI.NowPlayingController>(_ owner: MCUI.NowPlayingViewController<Controller>) -> AnyObject {
-    fatalError("UNREAD 0x1cdee4964")
+    let built = MCUI.NowPlayingVideoPlayerDelegate(
+        viewModel: owner.nowPlayingController.viewModel,                                  // 0x1cdee4a0c
+        windowSceneProvider: MCUI.NowPlayingViewControllerProxy(viewController: owner),   // 0x1cdee4a2c
+        becomeFirstResponder: { [weak owner] in _ = owner }                               // 0x1ce1b3ff4
+    )                                                                                     // 0x1cdee4aa8
+    owner.f_0x790 = built                                                                 // 0x1cdee4ac0
+    return built
 }
 
 // 0x1ce1b5aa0
@@ -683,7 +681,7 @@ extension MCUI {
     // 0x1ce24c254
     class NowPlayingViewController<Controller: NowPlayingController>: UIViewController, UIContextMenuInteractionDelegate, UIViewControllerTransitioningDelegate, UISheetPresentationControllerDelegate {
         var nowPlayingController: Controller                                    // 0x1cded4bb4
-        var f_0x790: AnyObject?                                                 // 0x1cdee4964
+        var f_0x790: NowPlayingVideoPlayerDelegate?                             // 0x1cdee4964
         var f_0x888: AnyObject?
         weak var f_0xa88_weak: AnyObject?
         var f_0x7b8: AnyCancellable?
@@ -841,7 +839,7 @@ extension MCUI {
                 // 0x1cdeecfec
                 contextMenuInteraction = interaction
             }
-            let statePublisher: CurrentValueSubject<Bool, Never> = fn_1cdee4964(self) // 0x1cdeed000
+            let statePublisher: CurrentValueSubject<Bool, Never> = fn_1cdee4964(self).isVideoFullscreenSubject // 0x1cdeed00c
             statePublisher // 0x1cdeed084
                 .removeDuplicates() // 0x1cdeed084
                 .sink { [weak self] value in if let owner = self { fn_1ce1b5aa0(value, owner, hostingController) } } // 0x1cdeed134
