@@ -341,6 +341,7 @@ struct AddToPlaylistSheet: View {
                 Button("Cancel", role: .cancel) { draftName = "" }
             }
         }
+        .tint(nil)
         .presentationDetents([.medium, .large])
         .glassPresentationBackground()
         .preferredColorScheme(.dark)
