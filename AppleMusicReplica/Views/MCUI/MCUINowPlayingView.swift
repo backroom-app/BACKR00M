@@ -2699,24 +2699,61 @@ extension MCUI.NowPlayingView {
 
         // 0x1cdfc6078
         init() {
-            __isTracking = Self.unread_1cdfc61e8(nil)
-            __sliderGeneration = Self.unread_1cdfc64a4(nil)
+            __isTracking = Self.fn_1cdfc61e8(nil)
+            __sliderGeneration = Self.fn_1cdfc64a4(nil)
             _routeObserver = EnvironmentObject()   // 0x1cded7d00, 0x1cdfc9354, 0x1d0148f80
             _controller = MCUI.RootController<A>()   // 0x1cdebdf88
             _contrast = Environment(\.colorSchemeContrast)   // 0x1ce1f5db0
         }
 
-        // UNREAD 0x1cdfc61e8
-        static func unread_1cdfc61e8(_ state: State<Bool>?) -> LazyState<Bool> { fatalError("UNREAD 0x1cdfc61e8") }
+        // 0x1cdfc61e8
+        static func fn_1cdfc61e8(_ state: State<Bool>?) -> LazyState<Bool> {
+            if state == nil {   // 0x1cdfc62f0
+                return LazyState(wrappedValue: false)   // 0x1cdeef2a8, 0x1d014c870
+            }
+            let value = state!.wrappedValue   // 0x1cdfc6374
+            return unsafeBitCast((LazyState<Bool>.Storage.value(value), nil as AnyObject?), to: LazyState<Bool>.self)   // 0x1cdfc63a4, 0x1cdfc63c8, 0x1cdfc63cc, 0x1cdfc6418
+        }
 
-        // UNREAD 0x1cdfc64a4
-        static func unread_1cdfc64a4(_ state: State<Int>?) -> LazyState<Int> { fatalError("UNREAD 0x1cdfc64a4") }
+        // 0x1cdfc64a4
+        static func fn_1cdfc64a4(_ state: State<Int>?) -> LazyState<Int> {
+            if state == nil {   // 0x1cdfc65ac
+                return LazyState(wrappedValue: 0)   // 0x1cdee21d4, 0x1d014c870
+            }
+            let value = state!.wrappedValue   // 0x1cdfc6628
+            return unsafeBitCast((LazyState<Int>.Storage.value(value), nil as AnyObject?), to: LazyState<Int>.self)   // 0x1cdfc6658, 0x1cdfc667c, 0x1cdfc6680, 0x1cdfc66cc
+        }
+
+        // 0x1cdfc6464
+        func fn_1cdfc6464() -> Binding<Bool> {
+            __isTracking.projectedValue   // 0x1d014c8a0
+        }
 
         // 0x1cdfc6fec
-        var body: some View { unread_1cdfc6718() }
+        var body: some View { fn_1cdfc6718() }
 
-        // UNREAD 0x1cdfc6718
-        func unread_1cdfc6718() -> some View { fatalError("UNREAD 0x1cdfc6718") }
+        // 0x1cdfc6718
+        func fn_1cdfc6718() -> some View {
+            let isTracking = fn_1cdfc6464()   // 0x1cdfc68b8
+            let groupRoute = routeObserver.route as? MPAVEndpointRoute   // 0x1cdfc68dc, 0x1cdfc68ec, 0x1d01475c0, 0x1cdfc6934
+            return MCUI.VolumeSliderWrapper(isTracking: isTracking, groupRoute: groupRoute, onInitialVolumeLoaded: { fn_1cdfc6e94() })   // 0x1cdfc8ac8, 0x1cdfc8ae0
+                .id(__sliderGeneration.wrappedValue)   // 0x1d014c880, 0x1ce1f5f20
+                .blendMode(contrast == .standard ? .plusLighter : .normal)   // 0x1cded828c, 0x1d0177d20, 0x1ce1f5f28
+                .scaleEffect(__isTracking.wrappedValue ? 1.05 : 1, anchor: .center)   // 0x1d014c880, 0x1ce1f5d50, 0x1d014c980, 0x1ce1f5f30
+                .animation(.default, value: __isTracking.wrappedValue)   // 0x1d014c800, 0x1d014c880, 0x1ce1f5f38
+                .padding(.vertical, -10)   // 0x1d014a7d0, 0x1d0147f80
+                .onChange(of: __isTracking.wrappedValue, initial: false) { fn_1cdfc6f30() }   // 0x1d014c880, 0x1cdfc8d1c, 0x1d014ba60
+        }
+
+        // 0x1cdfc6e94
+        func fn_1cdfc6e94() {
+            __sliderGeneration.wrappedValue += 1   // 0x1d014c880, 0x1d014c890
+        }
+
+        // 0x1cdfc6f30
+        func fn_1cdfc6f30() {
+            controller.performVolumeControlAction(__isTracking.wrappedValue ? .editingBegan : .editingEnded)   // 0x1cded78c8, 0x1d014c880, 0x1ce247e68
+        }
     }
 
     // 0x1ce23fa28
@@ -2747,6 +2784,63 @@ extension MCUI.NowPlayingView {
                 TrackSectionsButton()   // 0x1ce01735c
                     .modifier(TrackSectionsPlatterModifier())   // 0x1ce00442c, 0x1d014ba30
                     .transition(OpacityTransition())   // 0x1d0149580, 0x1ce0fd03c
+            }
+        }
+    }
+}
+
+extension MCUI {
+    // 0x1ce23cae8
+    struct VolumeSliderWrapper: UIViewRepresentable {
+        var isTracking: Binding<Bool>
+        var groupRoute: MPAVEndpointRoute?
+        var onInitialVolumeLoaded: () -> ()
+        @Environment(\.colorSchemeContrast) var contrast
+        @Environment(\.layout) var layout
+        @Environment(MCUI.NPVM.TransportControls.self) var transportControls
+        @Environment(MCUI.NPVM.Presentation.self) var presentation
+
+        // 0x1cdfc69d0
+        init(isTracking: Binding<Bool>, groupRoute: MPAVEndpointRoute?, onInitialVolumeLoaded: @escaping () -> ()) {
+            self.isTracking = isTracking   // 0x1cdfc69d4
+            self.groupRoute = groupRoute   // 0x1cdfc69f4
+            self.onInitialVolumeLoaded = onInitialVolumeLoaded   // 0x1cdfc69f4
+            _contrast = Environment(\.colorSchemeContrast)   // 0x1ce1f5db0
+            _layout = Environment(\.layout)   // 0x1ce1f5ed8
+            _transportControls = Environment(MCUI.NPVM.TransportControls.self)   // 0x1cded0234, 0x1cdfc9354, 0x1d0148150
+            _presentation = Environment(MCUI.NPVM.Presentation.self)   // 0x1cdecf7c8, 0x1cdfc9354, 0x1d0148150
+        }
+
+        // 0x1cdfc8328
+        func makeUIView(context: Context) -> MPVolumeSlider { unread_1cdfc6ff0(context) }
+
+        // UNREAD 0x1cdfc6ff0
+        func unread_1cdfc6ff0(_ context: Context) -> MPVolumeSlider { fatalError("UNREAD 0x1cdfc6ff0") }
+
+        // 0x1cdfc832c
+        func updateUIView(_ uiView: MPVolumeSlider, context: Context) { unread_1cdfc751c(uiView, context) }
+
+        // UNREAD 0x1cdfc751c
+        func unread_1cdfc751c(_ uiView: MPVolumeSlider, _ context: Context) { fatalError("UNREAD 0x1cdfc751c") }
+
+        // 0x1cdfc833c
+        func makeCoordinator() -> Coordinator {
+            Coordinator(isTracking: isTracking)   // 0x1cdfc8304, 0x1cdfc8374
+        }
+
+        // 0x1ce23c9e0
+        final class Coordinator {
+            @Binding var isTracking: Bool
+            var wasColdAtCreation: Bool
+            var onInitialVolumeLoaded: (() -> ())?
+            var didSignalInitialVolumeLoaded: Bool
+
+            // 0x1cdfc8378
+            init(isTracking: Binding<Bool>) {
+                _isTracking = isTracking   // 0x1cdfc8388, 0x1cdfc838c
+                wasColdAtCreation = false   // 0x1cdfc8378
+                onInitialVolumeLoaded = nil   // 0x1cdfc837c
+                didSignalInitialVolumeLoaded = false   // 0x1cdfc8380
             }
         }
     }
