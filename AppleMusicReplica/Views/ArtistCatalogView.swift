@@ -562,7 +562,7 @@ struct ArtistCatalogView: View {
         VStack(spacing: 0) {
             HStack(spacing: 13) {
                 if pending {
-                    pendingRowBody(row, gray: true)
+                    pendingRowBody(row)
                 } else {
                 Button {
                     play(row)
@@ -574,7 +574,7 @@ struct ArtistCatalogView: View {
                             .frame(minWidth: 14, alignment: .center)
                         Text(row.track.name.title)
                             .font(.system(size: 17))
-                            .foregroundStyle(Palette.trackNumber)
+                            .foregroundStyle(.white)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
@@ -642,7 +642,7 @@ struct ArtistCatalogView: View {
     /// task started get the spinner. Never tappable — guarded at the
     /// call site by `pending`.
     @ViewBuilder
-    private func pendingRowBody(_ row: CatalogRow, gray: Bool) -> some View {
+    private func pendingRowBody(_ row: CatalogRow) -> some View {
         HStack(spacing: 13) {
             Text("\(row.indexInEra + 1)")
                 .font(.system(size: 16))
@@ -653,7 +653,7 @@ struct ArtistCatalogView: View {
             }
             Text(row.track.name.title)
                 .font(.system(size: 17))
-                .foregroundStyle(gray ? Palette.trackNumber : .white.opacity(0.45))
+                .foregroundStyle(.white)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
@@ -785,7 +785,7 @@ struct ArtistCatalogView: View {
         return VStack(spacing: 0) {
             HStack(spacing: 13) {
                 if pending {
-                    pendingRowBody(row, gray: false)
+                    pendingRowBody(row)
                 } else {
                 Button {
                     play(row)
