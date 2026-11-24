@@ -126,6 +126,8 @@ struct AlbumDetailView: View {
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
     @State private var arrived = false
+    @State private var lightMatch = AlbumLightMatch()
+    @Environment(\.displayScale) private var displayScale
     /// Download ring state. Nil = derive it from what is on disk; once the
     /// owner taps Download the sequence drives it to `.downloaded`.
     @State private var downloadPhase: AlbumDownloadPhase? = nil
@@ -282,7 +284,15 @@ struct AlbumDetailView: View {
         return ZStack {
             AlbumBackdrop(url: album.artworkURL)
                 .ignoresSafeArea()
-            songList
+            if usesLightRows {
+                lightPage
+            } else {
+                songList
+            }
+        }
+        .coordinateSpace(.named(AlbumLightLayout.space))
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: {
+            lightMatch.pageGlobalY = $0
         }
         .albumDrawGeometryMark(generation: drawGeneration)
         .frame(maxWidth: .infinity)
@@ -329,6 +339,9 @@ struct AlbumDetailView: View {
         return List {
             Section {
                 header(light: !arrived)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                        lightMatch.recordList(header: $0)
+                    }
             }                // 15/15, NOT 0: with an empty inset the plain list lays its
                 // rows out 420pt wide at x = -15 (measured: the header
                 // divider spanned 5.00-384.67 where the reference's is
@@ -715,29 +728,25 @@ struct AlbumDetailView: View {
     /// unchanged: the glyph is the Menu's label, so non-duplicate rows still
     /// emit nothing and the dots keep their traced position.
     @ViewBuilder
-    private func duplicateBadge(for song: Song) -> some View {
+    private func duplicateBadge(for song: Song, live: Bool = true) -> some View {
         if song.isDuplicate {
-            Menu {
-                LazyMenuItems {
-                    if onArchiveSong != nil {
-                        Button(role: .destructive) {
-                            archiveRow(song)
-                        } label: {
-                            // Destructive stays system red (explicit beats the
-                            // monochrome menu tint; role alone whitens).
-                            Label("Move to Archive from '\(album.title)'",
-                                  systemImage: "archivebox")
-                                .foregroundStyle(.red)
-                        }
+            rowMenuHost(live: live) {
+                if onArchiveSong != nil {
+                    Button(role: .destructive) {
+                        archiveRow(song)
+                    } label: {
+                        Label("Move to Archive from '\(album.title)'",
+                              systemImage: "archivebox")
+                            .foregroundStyle(.red)
                     }
-                    ForEach(duplicateCopies?(song) ?? []) { duplicate in
-                        Button(role: .destructive) {
-                            onArchiveDuplicate?(duplicate.sourceID)
-                        } label: {
-                            Label("Move to Archive from '\(duplicate.albumTitle)'",
-                                  systemImage: "archivebox")
-                                .foregroundStyle(.red)
-                        }
+                }
+                ForEach(duplicateCopies?(song) ?? []) { duplicate in
+                    Button(role: .destructive) {
+                        onArchiveDuplicate?(duplicate.sourceID)
+                    } label: {
+                        Label("Move to Archive from '\(duplicate.albumTitle)'",
+                              systemImage: "archivebox")
+                            .foregroundStyle(.red)
                     }
                 }
             } label: {
@@ -1153,6 +1162,9 @@ struct AlbumDetailView: View {
                     isActive: song.sourceID != nil && song.sourceID == activeSourceID,
                     showSwipeTip: arrived && isFirstSection && index == 0)
                 .albumDrawMark("tracklist", generation: drawGeneration)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: {
+                    if isFirstSection && index == 0 { lightMatch.recordList(firstRow: $0) }
+                }
             }
             .onMove(perform: onReorderSongs != nil
                 ? { from, to in performMove(fromOffsets: from, toOffset: to) }
@@ -1291,9 +1303,9 @@ struct AlbumDetailView: View {
         // row's full bleed.
         .listRowSeparator(.visible)
         .listRowSeparatorTint(Color(red: 87 / 255, green: 86 / 255, blue: 86 / 255))
-        .alignmentGuide(.listRowSeparatorLeading) { _ in dividerStyle == .full ? 0 : 51 }
+        .alignmentGuide(.listRowSeparatorLeading) { _ in dividerStyle == .full ? 0 : AlbumLightLayout.ruleLeading }
         .alignmentGuide(.listRowSeparatorTrailing) { d in
-            dividerStyle == .full ? d.width : d.width - 20.33
+            dividerStyle == .full ? d.width : d.width - AlbumLightLayout.ruleTrailing
         }
         .deleteSwipeAction {
             TrackSwipeTip().invalidate(reason: .actionPerformed)
@@ -1418,11 +1430,96 @@ struct AlbumDetailView: View {
     }
     #endif
 
-    private var fullDivider: some View {
+    private var ruleRectangle: some View {
         Rectangle()
             .fill(Color(red: 87 / 255, green: 86 / 255, blue: 86 / 255))
+    }
+
+    private var fullDivider: some View {
+        ruleRectangle
             .frame(height: 1)
             .padding(.horizontal, 20)
+    }
+
+    private var usesLightRows: Bool {
+        guard !arrived else { return false }
+        return isPlaylist || (popularSongs?.isEmpty ?? true)
+    }
+
+    private struct LightItem: Identifiable {
+        let id: String
+        let sectionTitle: String?
+        let song: Song?
+        let dividerStyle: SongRow.DividerStyle
+    }
+
+    private func lightItems(budget: Int) -> [LightItem] {
+        let sections = AlbumSection.groups(of: songs)
+        var items: [LightItem] = []
+        for section in sections {
+            if items.count >= budget { break }
+            if let title = section.header {
+                items.append(LightItem(id: "header-\(section.id)", sectionTitle: title, song: nil, dividerStyle: .indented))
+            }
+            for (index, song) in section.songs.enumerated() {
+                if items.count >= budget { break }
+                let last = section.id == sections.last?.id && index == section.songs.count - 1
+                items.append(LightItem(id: "song-\(song.id)", sectionTitle: nil, song: song,
+                                       dividerStyle: last ? .full : .indented))
+            }
+        }
+        return items
+    }
+
+    private var lightPage: some View {
+        GeometryReader { proxy in
+            let items = lightItems(budget: AlbumLightLayout.rowBudget(height: proxy.size.height + proxy.safeAreaInsets.bottom))
+            let rowCount = items.filter { $0.song != nil }.count
+            let firstSongID = items.first { $0.song != nil }?.id
+            VStack(spacing: 0) {
+                header(light: true)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(AlbumLightLayout.space)) } action: {
+                        lightMatch.recordLight(header: $0)
+                    }
+                VStack(spacing: 0) {
+                    ForEach(items) { item in
+                        if let title = item.sectionTitle {
+                            sectionHeader(title)
+                        } else if let song = item.song {
+                            lightRow(for: song, dividerStyle: item.dividerStyle, first: item.id == firstSongID)
+                        }
+                    }
+                }
+                .padding(.top, AlbumLightLayout.gap)
+                .albumDrawMark("light rows \(rowCount)", generation: drawGeneration)
+            }
+            .padding(.top, AlbumLightLayout.top)
+            .frame(width: proxy.size.width, alignment: .top)
+        }
+    }
+
+    private func lightRow(for song: Song, dividerStyle: SongRow.DividerStyle, first: Bool) -> some View {
+        ZStack(alignment: Alignment(horizontal: .trailing, vertical: .center)) {
+            SongRow(song: song, dividerStyle: dividerStyle,
+                    isActive: song.sourceID != nil && song.sourceID == activeSourceID,
+                    isPlaying: activeIsPlaying,
+                    trailingReserve: trailingReserve(for: song),
+                    light: true)
+            HStack(spacing: 0) {
+                RowDownloadAccessory(song: song, tracked: tracksDownload(song))
+                duplicateBadge(for: song, live: false)
+                dotsMenu(for: song, live: false)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            ruleRectangle
+                .frame(height: 1 / displayScale)
+                .padding(.leading, dividerStyle == .full ? 0 : AlbumLightLayout.ruleLeading)
+                .padding(.trailing, dividerStyle == .full ? 0 : AlbumLightLayout.ruleTrailing)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(AlbumLightLayout.space)).minY } action: {
+            if first { lightMatch.recordLight(firstRow: $0) }
+        }
     }
 
     /// One related-album card target: the owner maps it back to a full
@@ -1503,10 +1600,25 @@ struct AlbumDetailView: View {
     }
 
     @ViewBuilder
-    private func dotsMenu(for song: Song) -> some View {
-        if !song.pending {
+    private func rowMenuHost<Items: View, Glyph: View>(live: Bool,
+                                                       @ViewBuilder items: @escaping () -> Items,
+                                                       @ViewBuilder label: () -> Glyph) -> some View {
+        if live {
             Menu {
-                LazyMenuItems { rowActions(for: song) }
+                LazyMenuItems { items() }
+            } label: {
+                label()
+            }
+        } else {
+            label()
+        }
+    }
+
+    @ViewBuilder
+    private func dotsMenu(for song: Song, live: Bool = true) -> some View {
+        if !song.pending {
+            rowMenuHost(live: live) {
+                rowActions(for: song)
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 16, weight: .medium))
@@ -1637,6 +1749,7 @@ private struct SongRow: View {
     var trailingReserve: CGFloat = 0
     /// Onboarding: this row's title carries the "swipe to remove" tip.
     var showSwipeTip: Bool = false
+    var light: Bool = false
     /// Height a wrapped title adds over one line. The row grows by exactly
     /// this, so the gap under the text matches a one-line row.
     @State private var titleExtra: CGFloat = 0
@@ -1725,6 +1838,15 @@ private struct SongRow: View {
                         // down to avoid a one-word last line ("Bring Me" /
                         // "The Horizon)"); Apple's tracklist doesn't, and only
                         // UIKit exposes that switch (lineBreakStrategy).
+                        if light {
+                            Text(song.pending ? "" : song.title)
+                                .font(Font(TrackTitleLabel.titleFont as CTFont))
+                                .lineLimit(2)
+                                .frame(minHeight: TrackTitleLabel.oneLineHeight, alignment: .topLeading)
+                                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                                    titleExtra = max(0, $0 - TrackTitleLabel.oneLineHeight)
+                                }
+                        } else {
                         TrackTitleLabel(text: song.pending ? "" : song.title)
                             // A UIKit view takes the touch itself, so taps on the title
                             // never reached the row's Button (owner: track number plays,
@@ -1747,6 +1869,7 @@ private struct SongRow: View {
                                 titleExtra = max(0, $0 - TrackTitleLabel.oneLineHeight)
                                 Self.extraCache[extraKey] = titleExtra
                             }
+                        }
                         if showsExplicit {
                             // Baseline-anchored, not line-box centred: in a
                             // two-line row the centred chip landed on 667.67
@@ -2262,12 +2385,14 @@ enum AlbumDrawClock {
         rowSeconds = 0
         titles = 0
         titleSeconds = 0
+        FrameHitchMeter.shared.start()
     }
 
     static func mark(_ part: String, generation page: Int) {
         guard page == generation else { return }
         mark(part)
         if part == "tracklist" || part == "arrived" { logRows(part) }
+        if part == "arrived" { FrameHitchMeter.shared.finish() }
     }
 
     static func addRow(since started: CFAbsoluteTime, counted: Bool = true) {
@@ -2319,6 +2444,91 @@ extension View {
         }
         #else
         self
+        #endif
+    }
+}
+
+@MainActor
+enum AlbumLightLayout {
+    static let space = "albumPage"
+    static let ruleLeading: CGFloat = 51
+    static let ruleTrailing: CGFloat = 20.33
+    static let rowPitch: CGFloat = 52
+
+    private static let topKey = "albumLightTop"
+    private static let gapKey = "albumLightGap"
+    private static let headerKey = "albumLightMinHeader"
+
+    private(set) static var top: CGFloat = stored(topKey) ?? 8.33
+    private(set) static var gap: CGFloat = stored(gapKey) ?? -3
+    private(set) static var minHeader: CGFloat = stored(headerKey) ?? 400
+
+    static func rowBudget(height: CGFloat) -> Int {
+        max(1, Int(((height - minHeader) / rowPitch).rounded(.up)) + 1)
+    }
+
+    static func correct(top dTop: CGFloat, gap dGap: CGFloat?, headerHeight: CGFloat) {
+        top += dTop
+        UserDefaults.standard.set(Double(top), forKey: topKey)
+        if let dGap {
+            gap += dGap
+            UserDefaults.standard.set(Double(gap), forKey: gapKey)
+        }
+        if headerHeight > 0, headerHeight < minHeader {
+            minHeader = headerHeight
+            UserDefaults.standard.set(Double(minHeader), forKey: headerKey)
+        }
+    }
+
+    private static func stored(_ key: String) -> CGFloat? {
+        (UserDefaults.standard.object(forKey: key) as? Double).map { CGFloat($0) }
+    }
+}
+
+@MainActor
+final class AlbumLightMatch {
+    var pageGlobalY: CGFloat = 0
+    private var lightHeader: CGRect?
+    private var lightRow: CGFloat?
+    private var listHeader: CGRect?
+    private var listRow: CGFloat?
+    private var settled = false
+
+    func recordLight(header: CGRect) {
+        lightHeader = header
+    }
+
+    func recordLight(firstRow: CGFloat) {
+        lightRow = firstRow
+    }
+
+    func recordList(header: CGRect) {
+        guard listHeader == nil else { return }
+        listHeader = header.offsetBy(dx: 0, dy: -pageGlobalY)
+        settle()
+    }
+
+    func recordList(firstRow: CGFloat) {
+        guard listRow == nil else { return }
+        listRow = firstRow - pageGlobalY
+        settle()
+    }
+
+    private func settle() {
+        guard !settled, let lightHeader, let listHeader else { return }
+        let rowsPending = lightRow != nil && listRow == nil
+        guard !rowsPending else { return }
+        settled = true
+        let dTop = listHeader.minY - lightHeader.minY
+        var dGap: CGFloat?
+        if let lightRow, let listRow {
+            dGap = (listRow - listHeader.maxY) - (lightRow - lightHeader.maxY)
+        }
+        AlbumLightLayout.correct(top: dTop, gap: dGap, headerHeight: listHeader.height)
+        #if DEBUG
+        TouchLog.log(String(format: "album light match top %.2f gap %.2f header list %.2f light %.2f width list %.2f light %.2f",
+                            dTop, dGap ?? .nan, listHeader.height, lightHeader.height,
+                            listHeader.width, lightHeader.width))
         #endif
     }
 }
@@ -2479,17 +2689,19 @@ enum AlbumBackdropBlur {
 private struct TrackTitleLabel: UIViewRepresentable {
     let text: String
 
+    static let titleFont = UIFont.systemFont(ofSize: 16)
+
     /// One line's height, measured the same way the label sizes itself.
     static let oneLineHeight: CGFloat = {
         let label = UILabel()
-        label.font = .systemFont(ofSize: 16)
+        label.font = titleFont
         label.text = "A"
         return label.sizeThatFits(CGSize(width: 1000, height: 1000)).height
     }()
 
     func makeUIView(context: Context) -> UILabel {
         let label = UILabel()
-        label.font = .systemFont(ofSize: 16)
+        label.font = Self.titleFont
         label.textColor = .white
         label.numberOfLines = 2
         label.lineBreakMode = .byTruncatingTail
