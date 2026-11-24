@@ -4,6 +4,7 @@ import SwiftUIPrivate
 #endif
 
 extension MCUI {
+    #if MCUI_APPLE_INTERNAL
     // 0x1ce2492ac
     struct MarqueeingContent<Content: View>: View {
         let content: Content
@@ -23,6 +24,7 @@ extension MCUI {
             .padding(.trailing, fn_1ce143ec8Trailing(self))   // 0x1ce143ec8
         }
     }
+    #endif
 
     // 0x1ce249314
     struct ContentWithBadge<A: View, B: View>: View {
@@ -116,11 +118,10 @@ func fn_1ce142b10<C: View>(_ marquee: MCUI.Marquee<C>, _ loggingContext: String)
         .environment(\.marqueeFeathering, feathering)   // 0x1d014af80
         .onAppear { MCUI.fn_1ce150f30(loggingContext) }   // 0x1d014ba40
 }
-#endif
 // 0x1ce1447e0
 @ViewBuilder
 func fn_1ce1447e0<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View {
-    let sized = unread_1d0178060(view.content)   // UNREAD 0x1d0177fd0
+    let sized = view.content.textSizing(.adjustsForOversizedCharacters)   // 0x1d0177fd0, 0x1d0178060
     let label = fn_1ce143c3c(view, sized)
     MCUI.AnimatingContent(content: label, configuration: view.configuration, animationDuration: view.$animationDuration)   // 0x1ce14f4e8
         .preference(key: MCUI.MarqueeAnimationDurationKey.self, value: view.animationDuration)
@@ -166,6 +167,7 @@ func fn_1ce143ec8Trailing<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGFloat
     if let badge = view.badge, badge.placement == .appended { return 0 }
     return view.feathering[.trailing] ?? 8
 }
+#endif
 // 0x1ce143670
 func fn_1ce143670<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View {
     HStack(alignment: .center, spacing: nil) {
@@ -265,7 +267,6 @@ extension EnvironmentValues {
     }
 }
 
-func unread_1d0178060<V: View>(_ view: V) -> some View { fatalError("UNREAD 0x1d0178060") }
 func unread_1ce149c28<C: View>(_ view: MCUI.AnimatingContent<C>) -> some View { fatalError("UNREAD 0x1ce149c28") }
 func unread_1ce14b5d8(_ view: MCUI.BadgeView) -> some View { fatalError("UNREAD 0x1ce14b5d8") }
 func unread_1ce14b568() -> any MCUI.MarqueeMaskStyle { fatalError("UNREAD 0x1ce14b568") }
