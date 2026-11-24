@@ -47,7 +47,6 @@ struct SearchView: View {
     /// where SwiftUI wants it.
     @State private var openAlbum: OnlineAlbum?
     @State private var pendingAdd: PendingPlaylistAdd?
-    @State private var panelExpanded = false
     @State private var barOpen = true
     @State private var dissolving = true
     @State private var poofedIn = false
@@ -357,15 +356,6 @@ struct SearchView: View {
             .frame(width: size.width, height: size.height, alignment: .top)
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
-        .onChange(of: panelExpanded) { _, expanded in
-            if searchFocused == expanded { searchFocused = !expanded }
-        }
-        .onChange(of: searchFocused) { _, focused in
-            guard !dissolving, showsPanel else { return }
-            if panelExpanded == focused {
-                withAnimation(.spring(duration: 0.45, bounce: 0.15)) { panelExpanded = !focused }
-            }
-        }
         .onChange(of: glassShape, initial: true) { _, shape in
             TouchLog.log("search glass \(shape) width \(Int(availableWidth)) height \(Int(availableHeight))")
             morph(toward: shape)
@@ -429,7 +419,7 @@ struct SearchView: View {
                 // The 10 pt bottom padding preserves the measured gap between
                 // the switcher and the first row below it.
                 .contentMargins(.top, 10, for: .scrollContent)
-                .safeAreaInset(edge: .bottom, spacing: 0) { SearchPanelGrabber(expanded: $panelExpanded) }
+                .safeAreaInset(edge: .bottom, spacing: 0) { SearchPanelGrabber(expanded: Binding(get: { !searchFocused }, set: { searchFocused = !$0 })) }
                 .frame(height: panelHeight)
     }
 
@@ -456,7 +446,7 @@ struct SearchView: View {
         let room = max(0, availableHeight - 114)
         let rows = isLanding ? CGFloat(min(recentSearches.count, 5)) * 52 + 44 : resultsPanelHeight
         let collapsed = min(rows + SearchPanelGrabber.height, room)
-        return panelExpanded ? room : collapsed
+        return searchFocused ? collapsed : room
     }
 
     private func sectionTitle(_ title: String) -> some View {
