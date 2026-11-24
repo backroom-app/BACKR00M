@@ -97,6 +97,7 @@ enum NPVM {
 }
 @Observable final class TrackSections {
     var sections: [Cell] = []   // 0x1cdec8844
+    var isExpanded: Bool = false   // 0x1cdec885c
     // 0x1ce23f9a0
     class Cell {}
 }
