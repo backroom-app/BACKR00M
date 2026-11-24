@@ -172,7 +172,7 @@ struct AppleCardsSeeAllView: View {
             }
             .buttonStyle(.plain)
         } else if isPlaylist(card), let id = card.storeID, let url = card.url {
-            NavigationLink {
+            PushLink {
                 OnlinePlaylistView(playlist: OnlinePlaylist(id: id,
                                                             title: card.title,
                                                             curator: card.subtitle,
@@ -184,14 +184,14 @@ struct AppleCardsSeeAllView: View {
             }
             .buttonStyle(.plain)
         } else if let album = album(for: card) {
-            NavigationLink {
+            PushLink {
                 OnlineAlbumView(album: album)
             } label: {
                 cell(card)
             }
             .buttonStyle(.plain)
         } else if card.url?.absoluteString.contains("/artist/") == true {
-            NavigationLink {
+            PushLink {
                 OnlineArtistView(artist: OnlineArtist(provider: .itunes,
                                                       artistID: card.storeID ?? card.title,
                                                       name: card.title,
