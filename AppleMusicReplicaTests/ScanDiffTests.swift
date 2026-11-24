@@ -275,6 +275,16 @@ final class LibraryContainerTests: XCTestCase {
         XCTAssertEqual(restored.queue.first?.localFileURL?.path, expected)
     }
 
+    func testMissingFileFallsBackToLibrarySongWithSameFilename() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let real = dir.appendingPathComponent("x.flac")
+        FileManager.default.createFile(atPath: real.path, contents: Data())
+        let missing = item("/var/mobile/Containers/Data/Application/OLD-UUID/Documents/x.flac")
+        let twin = item(real.path)
+        XCTAssertEqual(PlaybackCoordinator.libraryTwin(for: missing, in: [twin])?.localFileURL?.path, real.path)
+    }
+
     func testRowInCurrentContainerIsUntouched() {
         let path = "/var/mobile/Containers/Data/Application/NEW-UUID/Documents/a.mp3"
         let row = item(path)
