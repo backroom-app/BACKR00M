@@ -134,7 +134,7 @@ final class NowPlayingArtworkStore {
     /// re-download cost of eviction is rare — while keeping the worst case
     /// flat instead of unbounded. Evicted oldest-first by modification date,
     /// i.e. least-recently-fetched.
-    private static let diskLimit = 64_000_000
+    private nonisolated static let diskLimit = 64_000_000
 
     /// Enforce `diskLimit` on the cover folder. Runs once per NEW cover
     /// written (writes are rare — one per distinct URL), so the stat pass is
