@@ -97,7 +97,7 @@ enum NPVM {
 @Observable final class TrackSections {}
 @Observable final class AppIntents {}
 
-class NowPlayingViewModel {
+class NowPlayingViewModel: ObservableObject {
     let primaryMetadata: PrimaryMetadata
     let metrics: Metrics
     let presentation: Presentation
