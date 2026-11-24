@@ -188,13 +188,7 @@ final class SearchService: ObservableObject {
             return
         }
         lastQuery = query
-        // A new query starts with NO albums: the first paint below must
-        // never show the previous query's rows (the cached branch refills
-        // this when it has that query's albums).
         self.albums = []
-        sections = []
-        alternateSources = [:]
-        rows = []
 
         // Paint cached results immediately if we have them; the fresh pass
         // below replaces them when it lands.
@@ -335,8 +329,10 @@ final class SearchService: ObservableObject {
             }
 
             guard !merged.isEmpty else {
-                // Nothing at all: keep whatever was on screen, flag it.
-                self.isShowingCached = !self.sections.isEmpty
+                self.sections = []
+                self.alternateSources = [:]
+                self.rows = []
+                self.isShowingCached = false
                 self.isSearching = false
                 return
             }
