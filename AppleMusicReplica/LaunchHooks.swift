@@ -57,15 +57,6 @@ enum LaunchHooks {
         #endif
     }
 
-    static let bareAlbumOpen: Bool = {
-        #if DEBUG
-        return ProcessInfo.processInfo.environment["AMR_BARE_OPEN"] == "1"
-            || ProcessInfo.processInfo.arguments.contains("-AMR-BARE-OPEN")
-        #else
-        return false
-        #endif
-    }()
-
     static var tab: AppTab? {
         #if DEBUG
         // AMR_TAB=home|radio|library|create opens that tab (hands-off screenshots).
