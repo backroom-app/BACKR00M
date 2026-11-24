@@ -6,10 +6,6 @@ enum AlbumDownloads {
         item.source.isCatalogTrack || item.source.isModuleTrack
     }
 
-    static func hasStreams(_ items: [MediaItem]) -> Bool {
-        items.contains(where: isStream)
-    }
-
     static func statuses(_ items: [MediaItem]) -> [TrackDownloadStatus] {
         let jobs = OfflineDownloadManager.shared.jobs
         return items.map { item in
