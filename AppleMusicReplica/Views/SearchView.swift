@@ -49,11 +49,6 @@ struct SearchView: View {
     /// Catalog row currently being matched to a full-length source.
     @State private var resolvingItemID: String?
     @State private var playbackError: String?
-    @State private var showModuleManager = false
-    /// Toolbar title/dots fade once the results scroll (mirrors Home and
-    /// Library). The search field itself never fades — it's the drawer or
-    /// the inner field, not a toolbar item.
-    @State private var toolbarScrolled = false
     @State private var searchTask: Task<Void, Never>?
     /// Set by an album row's Button; the destination itself hangs off the List
     /// (see `navigationDestination` there) rather than off the row, which is
@@ -142,9 +137,6 @@ struct SearchView: View {
                 // dismissing it outright (Apple Music's behaviour), so the
                 // field cannot silently lose focus on a small scroll.
                 .scrollDismissesKeyboard(.interactively)
-                .onScrollGeometryChange(for: CGFloat.self) {
-                    $0.contentOffset.y + $0.contentInsets.top
-                } action: { _, offset in toolbarScrolled = offset > 4 }
                 // Where an album row's Button sends you. Attached to the List
                 // rather than to the row: a destination inside a lazy container
                 // is not supported.
@@ -161,39 +153,7 @@ struct SearchView: View {
                 }
                 }
             }
-            // The field lives at the bottom now (safe-area insets below),
-            // so the bar only hides its background — and the scope switcher
-            // keeps its top-docked slot.
-            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .usesToolbarBackgroundSetting()
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text("Search")
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.white)
-                        .fixedSize()
-                        // Fade on scroll like Home/Library — the searchable
-                        // field is separate (drawer/inner) and stays put.
-                        .opacity(toolbarScrolled ? 0 : 1)
-                        .animation(.easeOut(duration: 0.25), value: toolbarScrolled)
-                }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .topBarTrailing) {
-                    // One action, so no menu: the tap opens Modules directly.
-                    Button {
-                        showModuleManager = true
-                    } label: {
-                        Image(systemName: "ellipsis")
-                    }
-                    .accessibilityLabel("Manage Sources")
-                    .circularEllipsisChrome()
-                    .opacity(toolbarScrolled ? 0 : 1)
-                    .animation(.easeOut(duration: 0.25), value: toolbarScrolled)
-                }
-                // Own circular glass (see ToolbarChrome.swift) — the shared
-                // background would draw a pill behind the glyph.
-                .sharedBackgroundVisibility(.hidden)
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .onChange(of: query) { _, newValue in apply(newValue) }
             .onSubmit(of: .search) { rememberSearch(query) }
             #if DEBUG
@@ -243,7 +203,6 @@ struct SearchView: View {
             // the type checker.
             .onChange(of: catalog.rows) { _, _ in reposeSnapshotRowsIfPosed() }
             #endif
-            .sheet(isPresented: $showModuleManager) { ModulesView() }
             .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         }
         .modifier(ConnectedSearchField(query: $query, active: $fieldActive, focus: $searchFocused))
@@ -430,11 +389,6 @@ struct SearchView: View {
             .padding(.top, 12)
             .padding(.bottom, 24)
         }
-        // Landing scrolls too: without this the title/dots never fade here
-        // (the results List has its own reader; the landing is a ScrollView).
-        .onScrollGeometryChange(for: CGFloat.self) {
-            $0.contentOffset.y + $0.contentInsets.top
-        } action: { _, offset in toolbarScrolled = offset > 4 }
     }
 
     private func playLocal(_ song: MediaItem) {
