@@ -67,13 +67,15 @@ struct UniversalButtonPair: View {
             pairButton(second)
         }
         .universalButtonRow()
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
     }
 
     private func pairButton(_ item: PairAction) -> some View {
         Button(action: item.action) {
             Label(item.title, systemImage: item.icon)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .buttonStyle(.universal)
         .disabled(item.disabled)
