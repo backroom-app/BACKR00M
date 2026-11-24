@@ -7,6 +7,13 @@ import SwiftUIPrivate
 
 extension MCUI {
 
+    // 0x1ce23f93c
+    struct NowPlayingTrackSection {
+        let title: String
+        let startTime: Double
+        let endTime: Double
+    }
+
 enum NPVM {
     // 0x1ce239234
     struct MetadataButtonAction {
@@ -102,6 +109,9 @@ enum NPVM {
         didSet { unread_1ce01e9b8(oldValue) }   // 0x1ce01f324, 0x1ce02164c
     }
     var isExpanded: Bool = false   // 0x1cdec885c
+
+    // UNREAD 0x1ce01e9b8
+    func unread_1ce01e9b8(_ oldValue: MCUI.NPVM.RelativePlayheadPosition?) { fatalError("UNREAD 0x1ce01e9b8") }
     @ObservationIgnored var platterFrame: CGRect = .zero   // 0x1cdec8860
     // 0x1ce23f9a0
     class Cell {
