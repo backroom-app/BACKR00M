@@ -78,3 +78,4 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Switch most buttons to the universal style (15 of ~110 use it) and ban the plain style in gate.sh; list the ones that cannot be universal.
 - [ ] (?) The 6 balloon popovers: turn into bottom sheets, or keep as balloons with white buttons?
 - [ ] Create tab: no button style yet (owner to design; likely black background, no album art). Its accent colors stay until then.
+- [ ] Album artwork (Settings) lists 16*29 twice: the second copy has no cover file (blank tile). Find where the stale album entry comes from.

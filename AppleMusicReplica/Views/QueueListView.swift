@@ -670,9 +670,10 @@ struct QueueHeaderOverlay: View {
     }
 
     private func clearHistoryButton() -> some View {
-        subheadButton(icon: "trash", title: "Clear", color: Palette.pillIcon) {
-            onClearHistory()
+        Button(action: onClearHistory) {
+            Label("Clear", systemImage: "trash")
         }
+        .buttonStyle(.universalCompact)
         .accessibilityLabel("Clear history")
     }
 

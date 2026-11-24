@@ -773,11 +773,11 @@ struct LocalArtistCatalogView: View {
                 guard let first = section.tracks.first else { return }
                 Task { try? await player.play(first, queue: section.tracks) }
             } label: {
-                Image(systemName: "play.circle.fill")
-                    .font(.system(size: 24))
-                    .foregroundStyle(Palette.pillIcon)
+                Image(systemName: "play.fill")
+                    .font(.footnote)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.universalCircle)
+            .accessibilityLabel("Play")
         }
         .padding(.horizontal, 20)
         .padding(.top, 26)

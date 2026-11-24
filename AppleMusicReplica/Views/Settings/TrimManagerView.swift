@@ -88,28 +88,20 @@ struct TrimManagerView: View {
                                     trimMinCut = 1.0
                                     confirmTrimAll = true
                                 } label: {
-                                    Label {
-                                        Text("Trim gaps over 1s (\(bigGapSongs.count))")
-                                            .foregroundStyle(.white)
-                                    } icon: {
-                                        Image(systemName: "scissors").foregroundStyle(ModSettings.accent)
-                                    }
+                                    Label("Trim gaps over 1s (\(bigGapSongs.count))", systemImage: "scissors")
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.universal)
+                                .universalButtonRow()
                                 .disabled(trimmingAll)
                             }
                             Button {
                                 trimMinCut = 0
                                 confirmTrimAll = true
                             } label: {
-                                Label {
-                                    Text("Trim all (\(silenceSongs.count))")
-                                        .foregroundStyle(.white)
-                                } icon: {
-                                    Image(systemName: "scissors").foregroundStyle(ModSettings.accent)
-                                }
+                                Label("Trim all (\(silenceSongs.count))", systemImage: "scissors")
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.universal)
+                            .universalButtonRow()
                             .disabled(trimmingAll)
                         } footer: {
                             if trimmingAll {
