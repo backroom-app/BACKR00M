@@ -955,11 +955,150 @@ extension MCUI.NowPlayingView {
         @LazyState var unpauseBackdropTask: Task<Void, Never>? = nil   // 0x1ce18be1c, 0x1ce18bba0
 
         // 0x1cded8710
-        func body(content: Content) -> some View { unread_1cdeb4924(content) }
+        func body(content: Content) -> some View { fn_1cdeb4924(content) }
 
-        // UNREAD 0x1cdeb4924
-        func unread_1cdeb4924(_ content: Content) -> some View { fatalError("UNREAD 0x1cdeb4924") }
+        // 0x1cdeb4924
+        func fn_1cdeb4924(_ content: Content) -> some View {
+            content
+                .onAppear { fn_1ce18bfec() }   // 0x1ce18dd6c, 0x1ce18e080, 0x1d014ba40
+                .onChange(of: lifecycle.transitionPhase, initial: false) { fn_1cded9040() }   // 0x1cdee477c, 0x1ce215aa8, 0x1cded9118, 0x1d014ba60
+                .onChange(of: activeTransition, initial: false) { fn_1cded9040() }   // 0x1cded8b28, 0x1cded911c, 0x1d014ba60
+                .onChange(of: hostedContent, initial: false) { fn_1ce18c0bc() }   // 0x1cdec8c80, 0x1ce18e068, 0x1d014ba60
+                .onChange(of: contrast, initial: false) { fn_1cded9040() }   // 0x1cded828c, 0x1cded911c, 0x1d014ba60
+#if MCUI_UNREAD
+                .onChange(of: environmentMonitor.thermalLevel, initial: false) { fn_1cded9040() }   // 0x1ce215ad0, 0x1ce215af8, 0x1cded911c, 0x1d014ba60
+#endif
+                .onChange(of: scenePhase, initial: false) { fn_1cded9040() }   // 0x1cdec825c, 0x1cded911c, 0x1d014ba60
+                .onReceive(controller.viewModel.artwork.displayedTreatmentSubject) { fn_1cdedb5c4($0) }   // 0x1cded78c8, 0x1cdee62fc, 0x1d014bb60
+                .onChange(of: windowProperties.isViewTransitioning, initial: false) { fn_1cded9040() }   // 0x1cdebcc98, 0x1ce215b18, 0x1cded911c, 0x1d014ba60
+                .onReceive(fn_1cded8688.map { $0.isVideoObscuringContentSubject.eraseToAnyPublisher() } ?? Just(false).eraseToAnyPublisher()) { fn_1cdece038($0) }   // 0x1cded8688, 0x1d01475f0, 0x1d01619b0, 0x1cdece130, 0x1d014bb60
+        }
+
+        // 0x1cded8688, 0x1cded8ae4
+        var fn_1cded8688: MCUI.NowPlayingVideoPlayerDelegate? {
+            viewControllerProxy.viewController.map { fn_1cdee4964($0) }
+        }
+
+        // 0x1ce18bfec
+        func fn_1ce18bfec() {
+            isVideoObscuringContent = fn_1cded8688?.isVideoObscuringContentSubject.value ?? false   // 0x1d01619a0, 0x1d014c890
+            fn_1cdeb648c(nil)
+        }
+
+        // 0x1cded9040
+        func fn_1cded9040() {
+            fn_1cdeb648c(nil)
+        }
+
+        // 0x1ce18c0bc
+        func fn_1ce18c0bc() {
+            fn_1cdeb648c(nil)
+            fn_1cdedb468(nil)
+        }
+
+        // 0x1cdedb5c4
+        func fn_1cdedb5c4(_ treatment: any MCUI.NPVM.NowPlayingArtworkTreatment) {
+            fn_1cdeb648c(treatment)
+            fn_1cdedb468(treatment)
+        }
+
+        // 0x1cdece038
+        func fn_1cdece038(_ isObscuring: Bool) {
+            if isObscuring != isVideoObscuringContent {   // 0x1d014c880
+                isVideoObscuringContent = isObscuring   // 0x1d014c890
+                fn_1cdeb648c(nil)
+            }
+        }
+
+        // 0x1cdedb468
+        func fn_1cdedb468(_ treatmentOverride: (any MCUI.NPVM.NowPlayingArtworkTreatment)?) {
+            let treatment = treatmentOverride ?? artworkTreatment   // 0x1cdece54c, 0x1cded7934
+            let isFullBleed = fn_1ce18c4bc(treatment)
+            let backdrop = backdrop   // 0x1cdee4b20
+            backdrop.isLegibilityOverlayShown = isFullBleed ? true : hostedContent != nil   // 0x1cdec8c80, 0x1ce2158e0, 0x1ce215908
+        }
+
+        // 0x1ce18c4bc
+        func fn_1ce18c4bc(_ treatment: any MCUI.NPVM.NowPlayingArtworkTreatment) -> Bool {
+            guard treatment.placements(for: deviceMetrics).contains(.background) else { return false }   // 0x1cded7ea4, 0x1cdec2854, 0x1cdeefc48
+            if deviceMetrics.layout == .regularExtended { return true }   // 0x1cdec2854
+            return hostedContent == nil   // 0x1cdec8c80
+        }
+
+        // 0x1cdeb648c
+        func fn_1cdeb648c(_ treatmentOverride: (any MCUI.NPVM.NowPlayingArtworkTreatment)?) {
+            let treatment = treatmentOverride ?? artworkTreatment   // 0x1cdece54c, 0x1cded7934
+            if windowProperties.isViewTransitioning {   // 0x1cdebcc98, 0x1ce215b18
+                fn_1ce18c158("view transition")
+                return
+            }
+            if activeTransition != nil {   // 0x1cded8b28
+                fn_1ce18c158("active hosted content transition")
+                return
+            }
+            let phase = lifecycle.transitionPhase   // 0x1cdee477c, 0x1ce215aa8
+            if phase != .expanded && phase != .collapsed {
+                fn_1ce18c158("transition phase: \(lifecycle.transitionPhase.rawValue)")   // 0x1cdee477c, 0x1ce215aa8
+                return
+            }
+            if scenePhase != .active {   // 0x1cdec825c, 0x1d013d450
+                fn_1ce18c158("scene phase: " + String(describing: scenePhase))   // 0x1d013d560
+                return
+            }
+#if MCUI_UNREAD
+            if environmentMonitor.thermalLevel.rawValue >= 20 {   // 0x1d0148170, 0x1ce215ad0, 0x1ce215af8
+                fn_1ce18c158("thermal pressure: \(environmentMonitor.thermalLevel.rawValue)")   // 0x1d013eb60
+                return
+            }
+#endif
+            if lifecycle.transitionPhase != .expanded {   // 0x1cdee477c, 0x1ce215aa8
+                fn_1ce18c158("player not expanded")
+                return
+            }
+            if isVideoObscuringContent {   // 0x1ce18bb54
+                fn_1ce18c158("video is full-screen")
+                return
+            }
+            if fn_1ce18c4bc(treatment) {
+                fn_1ce18c158("full bleed artwork obscuring backdrop")
+                return
+            }
+            if contrast == .standard {   // 0x1cded828c, 0x1d013d450
+                fn_1ce18c5f8()
+            } else {
+                fn_1ce18c158("increased contrast mode enabled")
+            }
+        }
+
+        // 0x1ce18c158
+        func fn_1ce18c158(_ reason: String) {
+            if backdrop.isPaused {   // 0x1cdee4b20, 0x1ce215928, 0x1ce215950
+                unpauseBackdropTask?.cancel()   // 0x1d013dc10
+                unpauseBackdropTask = nil   // 0x1d014c890
+                return
+            }
+            MCUI.logger_1e790d230.log("Pausing backdrop. reason: \(reason, privacy: .public)")   // 0x1d013f470
+            backdrop.isPaused = true   // 0x1d01475d0
+        }
+
+        // 0x1ce18c5f8
+        func fn_1ce18c5f8() {
+            guard backdrop.isPaused == true else { return }   // 0x1cdee4b20, 0x1ce215928, 0x1ce215950
+            guard unpauseBackdropTask == nil else { return }   // 0x1d014c880
+            unpauseBackdropTask = Task { @MainActor in   // 0x1d0140180, 0x1ce215b60, 0x1ce215b58, 0x1d014c890
+                try? await Task.sleep(for: .seconds(1), clock: .continuous)   // 0x1ce18c9c0, 0x1d013f000, 0x1ce216568, 0x1ce19b9d0
+                if Task.isCancelled { return }   // 0x1ce18cd04, 0x1d014cfa0
+                MCUI.logger_1e790d230.log("Unpausing backdrop")   // 0x1d013f470
+                backdrop.isPaused = false   // 0x1d01475d0
+                unpauseBackdropTask = nil   // 0x1d014c890
+            }
+        }
     }
+}
+
+extension MCUI {
+    // 0x1e790d230, 0x1ce18d4b0
+    static let logger_1e790d230 = Logger(subsystem: "com.apple.amp.MediaCoreUI", category: "NowPlayingBackgroundView")
 }
 
 extension MCUI {
