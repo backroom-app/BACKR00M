@@ -79,7 +79,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 ## Tooling
 - [x] Hand-off reminder at 80% full (handoff-when-full.py).
 - [ ] Cold-read test of each handoff by a fresh Haiku.
-- [ ] (?) Build stamp location (bottom of Settings, About, or corner label in test builds) + check list after every install.
+- [x] After each install Claude sends the build time, latest change and a check list (not shown in the app).
 - [ ] Spot stuck helpers (no progress for several minutes).
 - [ ] Review last week's chats for where helpers, hand-offs and commits went wrong (Haiku helpers).
 - [ ] Merge the `side` branch into create-backend.
