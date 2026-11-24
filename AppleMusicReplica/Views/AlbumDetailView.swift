@@ -523,7 +523,7 @@ struct AlbumDetailView: View {
                         favorites.toggle(item)
                     }
                 } label: {
-                    Label("Favorite", systemImage: allFavorite ? "star.fill" : "star")
+                    Label(FavoriteSymbol.actionTitle(allFavorite), systemImage: FavoriteSymbol.action(allFavorite))
                 }
             }
             if let share = onShareAlbum {
@@ -1338,8 +1338,8 @@ struct AlbumDetailView: View {
             Button {
                 if let item { favorites.toggle(item) }
             } label: {
-                Label(isFavorite ? "Unfavorite" : "Favorite",
-                      systemImage: isFavorite ? "star.slash" : "star")
+                Label(FavoriteSymbol.actionTitle(isFavorite),
+                      systemImage: FavoriteSymbol.action(isFavorite))
             }
             .disabled(item == nil)
             if onAddSongToPlaylist != nil {
@@ -1404,7 +1404,7 @@ struct AlbumDetailView: View {
             }
         } else {
             // Preview/sample songs have no backend id to favorite.
-            Button {} label: { Label("Favorite", systemImage: "star") }.disabled(true)
+            Button {} label: { Label(FavoriteSymbol.actionTitle(false), systemImage: FavoriteSymbol.action(false)) }.disabled(true)
         }
     }
 

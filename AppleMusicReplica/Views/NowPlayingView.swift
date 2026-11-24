@@ -645,7 +645,7 @@ struct NowPlayingView: View {
                         // Semibold: Apple's stroke measured 1.29x ours at regular (IMG_0404).
                         // FIX(star-center): the SF star glyph carries extra
                         // whitespace below its optical center (offsetY).
-                        IconBox(systemName: songFavorited ? "star.fill" : "star",
+                        IconBox(systemName: FavoriteSymbol.state(songFavorited),
                                 size: 32,
                                 font: .system(size: 20.5, weight: .semibold),
                                 offsetY: -0.75)

@@ -926,8 +926,8 @@ struct LocalArtistCatalogView: View {
                 Button {
                     favorites.toggle(track)
                 } label: {
-                    Label(isFav ? "Unfavorite" : "Favorite",
-                          systemImage: isFav ? "star.slash" : "star")
+                    Label(FavoriteSymbol.actionTitle(isFav),
+                          systemImage: FavoriteSymbol.action(isFav))
                 }
                 Button {
                     player.playNext([track])

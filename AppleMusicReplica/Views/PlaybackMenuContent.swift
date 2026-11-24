@@ -143,9 +143,8 @@ struct DotMenuButton: UIViewRepresentable {
                                       attributes: inLibrary ? .disabled : []) { _ in
                     DatabaseStore.addToLibrary([track]) })
             }
-            strip.append(self.favorited
-                ? UIAction(title: "Unfavorite", image: UIImage(systemName: "star.slash.fill")) { _ in self.onToggleFavorite() }
-                : UIAction(title: "Favorite", image: UIImage(systemName: "star.fill")) { _ in self.onToggleFavorite() })
+            strip.append(UIAction(title: FavoriteSymbol.actionTitle(self.favorited),
+                                  image: UIImage(systemName: FavoriteSymbol.action(self.favorited))) { _ in self.onToggleFavorite() })
             if let track {
                 strip.append(UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up.fill")) { _ in
                     ShareKit.present(ShareKit.items(for: track)) })
