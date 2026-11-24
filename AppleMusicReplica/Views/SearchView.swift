@@ -4,8 +4,40 @@ import TipKit
 // MARK: - Search (one big search: local library + all online sources together)
 
 struct SearchView: View {
+    /// Which half of search you are looking at. A plain SwiftUI segmented
+    /// control switches between them — the online catalog and the device's own
+    /// library are different worlds and mixing them into one list made both
+    /// harder to read.
+    enum SearchScope: String, CaseIterable, Identifiable {
+        case appleMusic
+        case library
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .appleMusic: return "Search"
+            case .library: return "Library"
+            }
+        }
+    }
+
+    @State private var scope: SearchScope = .appleMusic
     @Binding var query: String
     @Binding var fieldActive: Bool
+    /// Pinned top search (drawer, always visible): bottom placement crowds
+    /// the tab bar + mini-player stack, so Search uses the Apple Music top
+    /// pattern instead.
+    private struct ConnectedSearchField: ViewModifier {
+        @Binding var query: String
+        @Binding var active: Bool
+        var focus: FocusState<Bool>.Binding
+        func body(content: Content) -> some View {
+            content
+                .searchable(text: $query, isPresented: $active, placement: .automatic, prompt: "Search your library and online")
+                .searchFocused(focus)
+        }
+    }
     @FocusState private var searchFocused: Bool
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
@@ -14,62 +46,168 @@ struct SearchView: View {
     @State private var albumHits: [LocalAlbum] = []
     @State private var moduleSections: [ModuleSearchSection] = []
     @State private var moduleSearching = false
+    /// Catalog row currently being matched to a full-length source.
     @State private var resolvingItemID: String?
     @State private var playbackError: String?
     @State private var searchTask: Task<Void, Never>?
+    /// Set by an album row's Button; the destination itself hangs off the List
+    /// (see `navigationDestination` there) rather than off the row, which is
+    /// where SwiftUI wants it.
     @State private var openAlbum: OnlineAlbum?
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var showModules = false
+    @State private var panelExpanded = false
+
+    private struct ModulesBottomBar: ViewModifier {
+        @Binding var showModules: Bool
+
+        func body(content: Content) -> some View {
+            content
+                .toolbar {
+                    DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                }
+                .safeAreaInset(edge: .bottom) {
+                    HStack {
+                        Spacer()
+                        Button("Modules", systemImage: "puzzlepiece.extension") { showModules = true }
+                            .buttonStyle(.universalCompact)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 8)
+                }
+        }
+    }
+
+    private var scopeSwitcher: some View {
+        Picker("Search scope", selection: $scope) {
+            ForEach(SearchScope.allCases) { Text($0.title).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .padding(.horizontal, 20)
+    }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 12) {
-                    if isLanding {
-                        if !recentSearches.isEmpty { recentSearchesCard }
-                    } else {
-                        resultsCard
+            Group {
+                if isLanding, fieldActive, !recentSearches.isEmpty {
+                    recentSearchesList
+                } else if isLanding {
+                    Color.clear
+                } else {
+                    VStack(spacing: 0) {
+                    scopeSwitcher
+                        .padding(.bottom, 10)
+                    List {
+                Group {
+                if scope == .library { librarySections }
+                if scope == .appleMusic {
+                    // Suggestions, above the results, the way the trace has
+                    // them: a 49 px magnifier at x=66 (16.3 pt at 22 pt), text
+                    // starting at x=137 (45.7 pt), one row per 156 px (52 pt)
+                    // with a divider on the row boundary.
+                    if !catalog.suggestions.isEmpty { suggestionSection }
+                    // One list, every kind, in Apple's own order — songs,
+                    // albums, singles, playlists, artists and music videos
+                    // interleaved, the way the Music app draws a search. This
+                    // was two blocks (an "Albums" section above a separate
+                    // results section) until the ranked page showed that Apple
+                    // orders all of those kinds in one list, and that order is
+                    // the screen.
+                    resultsSection
+                    // One section per online source that actually returned hits.
+                    // Failing sources are silently omitted (no error banner —
+                    // most community sources are flaky without keys).
+                    moduleResultSections
+                }
+                if moduleSearching || catalog.isSearching {
+                    Section {
+                        HStack {
+                            Text("Searching online…")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
                     }
                 }
-                .padding(.horizontal, SearchMetrics.screenInset)
-                .padding(.bottom, 24)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .top, spacing: 12) {
-                SearchQueryCard(text: $query, focus: $searchFocused,
-                                onSubmit: { rememberSearch(query) },
-                                onClose: { fieldActive = false })
-                    .padding(.horizontal, SearchMetrics.screenInset)
-            }
-            .safeAreaInset(edge: .bottom) {
-                HStack {
-                    Spacer()
-                    Button("Modules", systemImage: "puzzlepiece.extension") { showModules = true }
-                        .buttonStyle(.universalCompact)
+                if let error = playbackError {
+                    Section { Text(error).font(.footnote).foregroundStyle(.orange) }
                 }
+                if scope == .appleMusic, catalog.isShowingCached, !catalog.sections.isEmpty {
+                    Section {
+                        Text("Showing saved results — some sources are unavailable right now.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                // Empty state — only when we actually queried
+                if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                   !moduleSearching, !catalog.isSearching,
+                   isScopeEmpty {
+                    Section {
+                        Text("No results.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                }
+                // A plain list: no grouped grey container behind the rows. The
+                // rows themselves already draw no background, so this is what
+                // makes the results read like a library list on black rather
+                // than like a settings screen.
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                // A drag moves the keyboard with the list instead of
+                // dismissing it outright (Apple Music's behaviour), so the
+                // field cannot silently lose focus on a small scroll.
+                .scrollDismissesKeyboard(.interactively)
+                // Where an album row's Button sends you. Attached to the List
+                // rather than to the row: a destination inside a lazy container
+                // is not supported.
+                .navigationDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
+                // The scope switcher floats over the results in Liquid Glass:
+                // a safe-area inset keeps it pinned while rows scroll
+                // underneath it, blurring behind the glass like Apple Music.
+                // The 10 pt bottom padding preserves the measured gap between
+                // the switcher and the first row below it.
+                .safeAreaInset(edge: .bottom, spacing: 0) { SearchPanelGrabber(expanded: $panelExpanded) }
+                .frame(height: panelExpanded ? nil : resultsPanelHeight + SearchPanelGrabber.height)
+                .frame(maxHeight: panelExpanded ? .infinity : nil)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .glassCardSurface(cornerRadius: 22)
                 .padding(.horizontal, 20)
-                .padding(.bottom, 8)
+                }
+                }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
+            .modifier(ModulesBottomBar(showModules: $showModules))
             .navigationDestination(isPresented: $showModules) { ModulesScreen() }
             .onChange(of: query) { _, newValue in apply(newValue) }
+            .onSubmit(of: .search) { rememberSearch(query) }
             #if DEBUG
             .task {
                 guard ProcessInfo.processInfo.environment["AMR_SHOW"] == "recents" else { return }
                 if recentSearches.isEmpty { ["money trees", "blinding lights", "nights"].reversed().forEach(rememberSearch) }
+                try? await Task.sleep(for: .seconds(1))
+                fieldActive = true
             }
             #endif
             .task {
                 #if DEBUG
+                // Snapshot hook: `-snapshotQuery "music"` types a query for us,
+                // so the comparison rig can capture a results screen.
                 if let snapshot = UserDefaults.standard.string(forKey: "snapshotQuery"),
                    !snapshot.isEmpty {
                     query = snapshot
                 }
+                // `-snapshotSuggestions "a,b,c"` poses the suggestion rows,
+                // which have no data source yet (see SearchService.suggestions).
                 if let posed = UserDefaults.standard.string(forKey: "snapshotSuggestions") {
                     catalog.setSuggestionsForSnapshot(
                         posed.split(separator: ",").map(String.init))
                 }
+                // `-snapshotHideKinds "playlist"`: leave ranked kinds out so the
+                // capture lines up with the trace, which starts at the album
+                // rather than at Apple's own #1 for the query.
                 if let hidden = UserDefaults.standard.string(forKey: "snapshotHideKinds") {
                     catalog.setHiddenKindsForSnapshot(Set(
                         hidden.split(separator: ",").map {
@@ -81,54 +219,38 @@ struct SearchView: View {
                 apply(query)
             }
             #if DEBUG
+            // `-dumpRows 1`: print what the list is actually made of — kind,
+            // title and explicitness per row. Written after a badge failed to
+            // appear with no way to tell whether the row was an album at all.
             .onChange(of: catalog.rows) { _, _ in dumpRowsIfAsked() }
+            // Re-pose the rig's rows whenever the live search writes its own.
+            // Timing this instead does not work: a later pass (module search,
+            // cached paint) can land seconds afterwards and win. The work is in
+            // a method because the guard inlined here made the body too big for
+            // the type checker.
             .onChange(of: catalog.rows) { _, _ in reposeSnapshotRowsIfPosed() }
             #endif
             .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         }
         .tint(nil)
+        .modifier(ConnectedSearchField(query: $query, active: $fieldActive, focus: $searchFocused))
         .onAppear {
-            fieldActive = true
-            searchFocused = true
+            DispatchQueue.main.async {
+                fieldActive = true
+                searchFocused = true
+            }
         }
     }
 
-    private var resultsCard: some View {
-        SearchGlassCard {
-            suggestionSection
-            resultsSection
-            librarySections
-            moduleResultSections
-            statusLines
+    /// True when the current scope has nothing to show, so the list can say so
+    /// rather than looking broken.
+    private var isScopeEmpty: Bool {
+        switch scope {
+        case .library:
+            return albumHits.isEmpty && songHits.isEmpty
+        case .appleMusic:
+            return catalog.albums.isEmpty && catalog.sections.isEmpty && moduleSections.isEmpty
         }
-    }
-
-    @ViewBuilder
-    private var statusLines: some View {
-        if moduleSearching || catalog.isSearching {
-            statusText("Searching online…")
-        }
-        if let error = playbackError {
-            Text(error).font(.footnote).foregroundStyle(.orange).padding(.vertical, 12)
-        }
-        if catalog.isShowingCached, !catalog.sections.isEmpty {
-            statusText("Showing saved results — some sources are unavailable right now.")
-        }
-        if !moduleSearching, !catalog.isSearching, isEmpty {
-            statusText("No results.")
-        }
-    }
-
-    private func statusText(_ text: String) -> some View {
-        Text(text)
-            .font(SearchMetrics.subtitle)
-            .foregroundStyle(Palette.secondaryText)
-            .padding(.vertical, 14)
-    }
-
-    private var isEmpty: Bool {
-        albumHits.isEmpty && songHits.isEmpty && catalog.rows.isEmpty
-            && catalog.suggestions.isEmpty && moduleSections.isEmpty
     }
 
     private func addToPlaylistButton(_ items: [MediaItem]) -> some View {
@@ -194,28 +316,63 @@ struct SearchView: View {
         }
     }
 
-    private var recentSearchesCard: some View {
-        SearchGlassCard {
-            SearchCardSection(title: "Recent Searches") {
-                Button("Clear") { recentSearchesRaw = "" }
-                    .buttonStyle(.plain)
-                    .font(SearchMetrics.header)
-                    .foregroundStyle(Palette.secondaryText)
-            } content: {
+    private var recentSearchesList: some View {
+        List {
+            Section {
                 ForEach(recentSearches, id: \.self) { term in
-                    suggestionRow(term)
-                        .contextMenu {
-                            Button("Remove", systemImage: "trash", role: .destructive) {
-                                recentSearchesRaw = recentSearches.filter { $0 != term }.joined(separator: "\n")
-                            }
+                    Button {
+                        query = term
+                        catalog.search(term)
+                        rememberSearch(term)
+                    } label: {
+                        HStack(spacing: 9) {
+                            Image(systemName: "clock.arrow.circlepath")
+                                .font(.system(size: 17))
+                                .foregroundStyle(.secondary)
+                            Text(term).font(.system(size: 17)).lineLimit(1)
+                            Spacer(minLength: 0)
                         }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .onDelete { offsets in
+                    var list = recentSearches
+                    list.remove(atOffsets: offsets)
+                    recentSearchesRaw = list.joined(separator: "\n")
+                }
+            } header: {
+                HStack {
+                    Text("Recent Searches")
+                    Spacer()
+                    Button("Clear") { recentSearchesRaw = "" }
+                        .buttonStyle(.universalCompact)
                 }
             }
         }
+        .listStyle(.plain)
+        .scrollDismissesKeyboard(.immediately)
     }
 
     private var isLanding: Bool {
         query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// The results panel shows five rows at a time and shrinks to fit fewer.
+    private let resultRowHeight: CGFloat = 76
+
+    private var resultsPanelHeight: CGFloat {
+        CGFloat(max(1, min(resultRowCount, 5))) * resultRowHeight
+    }
+
+    private var resultRowCount: Int {
+        switch scope {
+        case .library:
+            return albumHits.count + songHits.count
+        case .appleMusic:
+            return catalog.suggestions.count + catalog.rows.count
+                + moduleSections.reduce(0) { $0 + $1.hits.count }
+        }
     }
 
     private func playLocal(_ song: MediaItem) {
@@ -331,22 +488,45 @@ struct SearchView: View {
     /// separator lands on the row boundary the trace draws it on.
     private func suggestionRow(_ term: String) -> some View {
         Button {
+            // A tapped suggestion is a SEARCH, not a text edit.
+            // Setting `query` alone only moves the text into the field: while
+            // the search field is first responder, SwiftUI's searchable just
+            // updates its value, so nothing re-runs and the user is left
+            // pressing Return to make anything happen. Copy AND commit.
+            //
+            // The keyboard is deliberately NOT dismissed: Apple Music keeps
+            // the field focused when a suggestion is tapped, and dropping it
+            // here slammed the keyboard shut on every tap.
             query = term
             catalog.search(term)
             rememberSearch(term)
         } label: {
-            HStack(spacing: SearchMetrics.artGap) {
-                IconBox(systemName: "magnifyingglass", size: 22, font: .body)
-                    .foregroundStyle(Palette.secondaryText)
+            HStack(spacing: 9) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 17, weight: .regular))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 16.3)
+                    // Net +6 px right of its original spot: 11 px left as asked,
+                    // 12 px right, then 5 px right more.
+                    .offset(x: 6.0 / 3)
                 highlighted(term)
-                    .font(.title3.weight(.medium))
+                    // 17 pt: the trace's "music videos" runs 97 pt wide from
+                    // x=45.7; 19 pt drew it 109 pt.
+                    .font(.system(size: 17))
                     .lineLimit(1)
+                    // 3 px left, independent of the icon's 11.
+                    .offset(x: -3.0 / 3)
                 Spacer(minLength: 0)
             }
             .frame(height: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+        // Without this a plain list insets the separator to the row's text
+        // (x=45.3 here); the trace's dividers start at the row's own leading
+        // inset, x=20.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 
     /// The songs in the unified list, in list order — what a tap queues.
@@ -392,12 +572,15 @@ struct SearchView: View {
             // Sibling tap zones, never nested: the body plays, the dots open
             // their menu (or play, for singles). A Menu inside a Button label
             // never opens reliably — the parent swallows the tap — so the
-            // dots sit beside the play button.
+            // dots sit beside the play button. Same 56 art, 15.0/12.6 type
+            // and 76 pt pitch as featureRow via the shared featureTexts.
             HStack(spacing: 12) {
                 Button { playCatalog(song, queue: playableSongs) } label: {
-                    featureRow(artworkURL: song.artworkURL,
-                               title: song.title,
-                               subtitle: kindSubtitle("Song", artist: song.artistName)) { EmptyView() }
+                    HStack(spacing: 12) {
+                        ArtworkView(url: song.artworkURL, size: 56)
+                        featureTexts(title: song.title,
+                                     subtitle: kindSubtitle("Song", artist: song.artistName))
+                    }
                 }
                 .buttonStyle(.plain)
                 Spacer(minLength: 8)
@@ -434,6 +617,8 @@ struct SearchView: View {
                     .frame(width: 32, height: 44)
                 }
             }
+            .padding(.vertical, 10)
+            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             .contentShape(Rectangle())
 
         case .album(let album):
@@ -492,7 +677,6 @@ struct SearchView: View {
                     EmptyView()
                 }
             }
-            .buttonStyle(.plain)
 
         case .ranked(let item) where item.kind == "playlist":
             // Playlists open the playlist screen: the row's own id (Apple's
@@ -596,9 +780,10 @@ struct SearchView: View {
     /// the Apple Music half below.
     @ViewBuilder
     private var librarySections: some View {
-        if !albumHits.isEmpty || !songHits.isEmpty {
-            SearchCardSection(title: "In Your Library") {
-                SearchCardRows(items: albumHits) { album in
+        // Library albums
+        if !albumHits.isEmpty {
+            Section("Library — Albums") {
+                ForEach(albumHits) { album in
                     NavigationLink {
                         LocalAlbumView(album: album)
                     } label: {
@@ -606,9 +791,10 @@ struct SearchView: View {
                                   title: album.title,
                                   subtitle: kindSubtitle("Album", artist: album.artistName))
                     }
-                    .buttonStyle(.plain)
                     .contextMenu {
                         addToPlaylistButton(album.tracks)
+                        // Same text card the album screen shares (title line
+                        // + full numbered tracklist in canonical order).
                         Button {
                             ShareKit.present([ShareText.album(album.title, album.artistName,
                                                               trackTitles: AlbumPresentation.canonicalOrder(album.tracks).map(\.title))])
@@ -618,13 +804,19 @@ struct SearchView: View {
                     }
                     .plainMenuTint()
                 }
-                SearchCardRows(items: songHits) { song in
+            }
+        }
+        // Library songs
+        if !songHits.isEmpty {
+            Section("Library — Songs") {
+                ForEach(songHits) { song in
                     Button { playLocal(song) } label: {
                         resultRow(artworkURL: song.artworkURL,
                                   title: song.title,
                                   subtitle: kindSubtitle("Song", artist: song.artistName))
                     }
                     .buttonStyle(.plain)
+                    .contentShape(Rectangle())
                     .contextMenu {
                         addToPlaylistButton([song])
                         Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
@@ -644,18 +836,21 @@ struct SearchView: View {
     /// `var body`.
     @ViewBuilder
     private var suggestionSection: some View {
-        if !catalog.suggestions.isEmpty {
-            SearchCardSection(title: "Suggestions") {
-                ForEach(catalog.suggestions, id: \.self) { term in suggestionRow(term) }
+        Section {
+            ForEach(catalog.suggestions, id: \.self) { term in
+                suggestionRow(term)
             }
         }
     }
 
     @ViewBuilder
     private var resultsSection: some View {
-        if !catalog.rows.isEmpty {
-            SearchCardSection(title: "Top Results") {
-                SearchCardRows(items: catalog.rows) { row in rowView(row) }
+        Section {
+            ForEach(catalog.rows) { row in
+                rowView(row)
+                    // The trace has rows starting at 20 pt (artwork at x=60 px);
+                    // a plain list insets to 16.
+                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
             }
         }
     }
@@ -663,14 +858,15 @@ struct SearchView: View {
     @ViewBuilder
     private var moduleResultSections: some View {
         ForEach(moduleSections) { section in
-            SearchCardSection(title: section.name) {
-                SearchCardRows(items: section.hits) { song in
+            Section(section.name) {
+                ForEach(section.hits) { song in
                     Button { playModule(song, in: section) } label: {
                         resultRow(artworkURL: song.artworkURL,
                                   title: song.title,
                                   subtitle: kindSubtitle("Song", artist: song.artistName))
                     }
                     .buttonStyle(.plain)
+                    .contentShape(Rectangle())
                     .contextMenu {
                         addToPlaylistButton([song])
                         Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
@@ -739,19 +935,57 @@ struct SearchView: View {
             .offset(x: 2.0 / 3, y: 0)
     }
 
+    /// The text half of a feature row — 15.0 title + E badge, 12.6 subtitle.
+    /// Shared by featureRow and the song row so the two can never drift.
+    /// (15.5 → 15.2 → 15.0: trace "MUSIC" 135 px wide, 32 px cap; 13 → 12.6:
+    /// 13 × 362/373 = 12.62 against the trace's "Album · Playboi Carti".)
+    private func featureTexts(title: String, subtitle: String, isExplicit: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 7) {
+                Text(title).font(.system(size: 15.0)).foregroundStyle(.white).lineLimit(1)
+                if isExplicit { explicitBadge() }
+            }
+            Text(subtitle).font(.system(size: 12.6)).foregroundStyle(.secondary).lineLimit(1)
+        }
+    }
+
+    /// A 56 pt feature row — albums, songs, singles, playlists, artists and
+    /// music videos all share one row: 168 px artwork on a 76 pt pitch.
+    /// Albums keep exactly this (correct, untouched); songs were on a smaller
+    /// row before and now match the artist size. `circularArtwork` gives
+    /// artist rows Apple's circle crop.
     private func featureRow<Trailing: View>(artworkURL: URL?,
                                             title: String,
                                             subtitle: String,
                                             isExplicit: Bool = false,
                                             circularArtwork: Bool = false,
-                                            @ViewBuilder trailing: @escaping () -> Trailing) -> some View {
-        SearchResultRow(artworkURL: artworkURL, title: highlighted(title), subtitle: subtitle,
-                        circular: circularArtwork,
-                        badge: isExplicit ? AnyView(explicitBadge()) : nil,
-                        trailing: trailing)
+                                            @ViewBuilder trailing: () -> Trailing) -> some View {
+        HStack(spacing: 12) {
+            ArtworkView(url: artworkURL, size: 56, circular: circularArtwork)
+            featureTexts(title: title, subtitle: subtitle, isExplicit: isExplicit)
+            Spacer(minLength: 8)
+            trailing()
+        }
+        // The trace's rows are 228 px apart with 168 px artwork: 56 pt of art on
+        // a 76 pt pitch, i.e. 20 pt of clear space between rows. Without this
+        // the rows sat edge to edge on the rows' own 56 pt.
+        // The trace's row dividers span the full width from the 20 pt inset,
+        // not the text-inset default a plain list uses.
+        .padding(.vertical, 10)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+        .contentShape(Rectangle())
     }
 
+    /// Library and module rows in this tab: same 56 art as the feature rows so
+    /// every result in Search shares one artwork size.
     private func resultRow(artworkURL: URL?, title: String, subtitle: String) -> some View {
-        SearchResultRow(artworkURL: artworkURL, title: highlighted(title), subtitle: subtitle) { EmptyView() }
+        HStack(spacing: 12) {
+            ArtworkView(url: artworkURL, size: 56)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).foregroundStyle(.white).lineLimit(1)
+                Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+        .contentShape(Rectangle())
     }
 }
