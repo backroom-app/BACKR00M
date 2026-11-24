@@ -19,6 +19,7 @@ enum AlbumQualityScanner {
     private final class Store: @unchecked Sendable {
         let lock = NSLock()
         var albums: [String: AlbumQuality] = [:]
+        var byTracks: [String: AlbumQuality] = [:]
         var loaded = false
     }
     private static let store = Store()
@@ -28,10 +29,20 @@ enum AlbumQualityScanner {
     private static let writer = DispatchQueue(label: "backroom.album-quality", qos: .utility)
 
     static func cached(_ tracks: [MediaItem]) -> AlbumQuality? {
+        let key = trackKey(tracks)
+        return store.lock.withLock { store.byTracks[key] }
+    }
+
+    static func preload(_ albums: [[MediaItem]]) {
         loadIfNeeded()
-        let key = signature(tracks)
-        store.lock.lock(); defer { store.lock.unlock() }
-        return store.albums[key]
+        var found: [String: AlbumQuality] = [:]
+        for tracks in albums {
+            let signature = signature(tracks)
+            if let hit = store.lock.withLock({ store.albums[signature] }) {
+                found[trackKey(tracks)] = hit
+            }
+        }
+        store.lock.withLock { store.byTracks.merge(found) { _, fresh in fresh } }
     }
 
     /// Scan every file-backed track (in the order given) and report the
@@ -40,8 +51,12 @@ enum AlbumQualityScanner {
     static func scan(_ tracks: [MediaItem]) async -> AlbumQuality? {
         loadIfNeeded()
         let key = signature(tracks)
+        let byTracksKey = trackKey(tracks)
         let hit = store.lock.withLock { store.albums[key] }
-        if let hit { return hit }
+        if let hit {
+            store.lock.withLock { store.byTracks[byTracksKey] = hit }
+            return hit
+        }
         var rows: [AlbumQuality.Row] = []
         var counts: [String: Int] = [:]
         for track in tracks {
@@ -54,10 +69,17 @@ enum AlbumQualityScanner {
         let rank = ["Hi-Res Lossless": 2, "Lossless": 1]
         guard let best = counts.max(by: {
             ($0.value, rank[$0.key] ?? 0) < ($1.value, rank[$1.key] ?? 0)
-        }) else { return nil }
+        }) else {
+            store.lock.withLock { store.byTracks[byTracksKey] = nil }
+            return nil
+        }
         let result = AlbumQuality(label: best.key, rows: rows)
-        save(adding: result, for: key)
+        save(adding: result, for: key, byTracksKey: byTracksKey)
         return result
+    }
+
+    private static func trackKey(_ tracks: [MediaItem]) -> String {
+        tracks.map(\.id).sorted().joined(separator: "\n")
     }
 
     private static func signature(_ tracks: [MediaItem]) -> String {
@@ -83,8 +105,11 @@ enum AlbumQualityScanner {
         store.albums = decoded
     }
 
-    private static func save(adding result: AlbumQuality, for key: String) {
-        store.lock.withLock { store.albums[key] = result }
+    private static func save(adding result: AlbumQuality, for key: String, byTracksKey: String) {
+        store.lock.withLock {
+            store.albums[key] = result
+            store.byTracks[byTracksKey] = result
+        }
         writer.async {
             let snapshot = store.lock.withLock { store.albums }
             guard let data = try? JSONEncoder().encode(snapshot) else { return }
