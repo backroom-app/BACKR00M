@@ -980,7 +980,9 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
         switch pan.state {
         case .began, .changed: onChanged(pan.translation(in: pan.view).x)
         case .ended: onEnded(pan.velocity(in: pan.view).x)
-        case .cancelled, .failed: onEnded(0)
+        case .cancelled, .failed:
+            TouchLog.log("page swipe \(pan.state == .failed ? "failed" : "cancelled")")
+            onEnded(0)
         default: break
         }
     }
@@ -992,6 +994,11 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
             let began = abs(v.x) > abs(v.y)
             TouchLog.log("page swipe \(began ? "began" : "refused (vertical)") vx=\(Int(v.x)) vy=\(Int(v.y))")
             return began
+        }
+
+        func gestureRecognizer(_ gesture: UIGestureRecognizer,
+                               shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+            other.view is UIScrollView && other is UIPanGestureRecognizer
         }
     }
 }
