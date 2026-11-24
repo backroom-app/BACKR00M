@@ -351,7 +351,7 @@ extension MCUI {
         fn_1ce143284(marquee) // 0x1ce150f2c
     }
     // 0x1ce143284
-    static func fn_1ce143284<C: View>(_ marquee: Marquee<C>) -> some View {
+    @MainActor static func fn_1ce143284<C: View>(_ marquee: Marquee<C>) -> some View {
         ContentWithBadge<C, C>(content: marquee.content) // 0x1ce143448, 0x1cdec7280
             .lineLimit(1) // 0x1ce14349c
             .hidden() // 0x1ce14351c
