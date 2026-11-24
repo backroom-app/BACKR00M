@@ -104,6 +104,13 @@ extension MCUI {
         // 0x1ce0b8d08
         //        hideFullWindowPlayer(animated: false)                              // 0x1ce0b8d80
         // 0x1ce0b8e10
+        // 0x1cdeee30c
+        func showMiniPlayer(animated: Bool) {
+            fn_1cdec53c4(animated, "NowPlayingInstallation: showMiniPlayer. animated: %{bool}d") { viewController, flag in
+                viewController.install_1cdee1050(animated: flag)  // 0x1cdee1050
+            }
+        }
+
         func fn_1cdeee378(_ animated: Bool) {  // 0x1cdeee378
             // 0x1cdee0d48
             fn_1cdec53c4(animated, "NowPlayingInstallation: hideMiniPlayer. animated: %{bool}d") { viewController, flag in  // 0x1cdec53c4

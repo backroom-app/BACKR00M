@@ -15,6 +15,7 @@ import UIKit
         let controller = BackroomController(player: player, feed: MCUIFeed(player: player))
         self.controller = controller
         installation = controller.install(in: tabBarController, configuration: MCUI.NowPlayingInstallationConfiguration(lifecycle: .init()))
+        installation?.showMiniPlayer(animated: false)
     }
 }
 
