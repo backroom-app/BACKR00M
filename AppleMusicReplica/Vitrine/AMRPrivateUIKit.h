@@ -96,6 +96,7 @@ extern float UIAnimationDragCoefficient(void);
 @end
 
 @protocol MPCVideoOutput
+@property (nonatomic, readonly, getter=isExternalPlaybackActive) BOOL externalPlaybackActive;
 @end
 
 @interface MPVolumeHardwareButtonController : NSObject
