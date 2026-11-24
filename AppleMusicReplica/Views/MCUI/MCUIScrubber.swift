@@ -870,14 +870,237 @@ extension MCUI {
         // 0x1ce06c438
         func body(content: Content) -> some View {
             content.overlay(alignment: .topLeading) {
-                unread_1ce06b39c(self)
+                fn_1ce06b39c(self)
+            }
+        }
+
+        // 0x1ce242674
+        struct ContentView: View {
+            var viewModel: ScrubberInteractionViewModel
+
+            // 0x1ce06c994
+            var body: some View {
+                // 0x1ce202ea8
+                ScrubberTooltipContent(mainText: fn_1ce06c734, sectionTitle: fn_1ce06c88c, isMarqueeAnimating: viewModel.isMarqueeAnimating)
+            }
+        }
+
+        // 0x1ce242658
+        struct NonAnimatingOffset: GeometryEffect {
+            var x: CGFloat
+            var y: CGFloat
+
+            // 0x1ce06c50c
+            func effectValue(size: CGSize) -> ProjectionTransform {
+                ProjectionTransform(CGAffineTransform(translationX: x, y: y))
+            }
+        }
+    }
+
+    // 0x1ce2428f4
+    struct ScrubberTooltipContent: View {
+        var mainText: String
+        var sectionTitle: String?
+        var isMarqueeAnimating: Bool
+
+        var body: some View {
+            unread_1ce06d4e0(self)
+        }
+    }
+
+    // 0x1ce23ce20
+    struct ScrubberTooltipShape: Shape {
+        var arrowHeight: CGFloat
+        var offsetFromCenter: CGFloat
+
+        // 0x1cdfcbd0c, 0x1cdfcbd18, 0x1cdfcbd24
+        var animatableData: CGFloat {
+            get { offsetFromCenter }
+            set { offsetFromCenter = newValue }
+        }
+
+        // 0x1cdfcbcbc, 0x1cdfcb5c4
+        func path(in rect: CGRect) -> Path {
+            let cornerRadius: CGFloat = 17
+            let scale = arrowHeight / 10
+            let halfArrowWidth = scale * 13
+            let bodyHeight = rect.height - arrowHeight
+            let arrowX = offsetFromCenter + rect.midX
+            let rightOvershoot = (halfArrowWidth + arrowX - (rect.width + -17)) / 17
+            let leftOvershoot = (halfArrowWidth - arrowX + 17) / 17
+            let arrowRightBase = CGPoint(x: scale * 5 + arrowX, y: scale * 5.4 + bodyHeight)
+            let arrowLeftBase = CGPoint(x: arrowX - scale * 5, y: scale * 5.4 + bodyHeight)
+            // 0x1cdfcbf28
+            return Path { path in
+                fn_1cdfcb728(&path, cornerRadius, rect, bodyHeight, self, rightOvershoot, arrowRightBase, scale, arrowX, arrowLeftBase, leftOvershoot)
             }
         }
     }
 }
 
-// UNREAD 0x1ce06b39c
-@MainActor func unread_1ce06b39c(_ modifier: MCUI.ScrubberTooltipModifier) -> some View { fatalError("UNREAD 0x1ce06b39c") }
+// 0x1cdfcb728
+func fn_1cdfcb728(_ path: inout Path, _ cornerRadius: CGFloat, _ rect: CGRect, _ bodyHeight: CGFloat, _ shape: MCUI.ScrubberTooltipShape, _ rightOvershoot: CGFloat, _ arrowRightBase: CGPoint, _ scale: CGFloat, _ arrowX: CGFloat, _ arrowLeftBase: CGPoint, _ leftOvershoot: CGFloat) {
+    path.move(to: CGPoint(x: 0, y: cornerRadius))
+    path.addArc(center: CGPoint(x: cornerRadius, y: cornerRadius), radius: cornerRadius, startAngle: .radians(3.141592653589793), endAngle: .radians(4.71238898038469), clockwise: false)
+    path.addLine(to: CGPoint(x: rect.width - cornerRadius, y: 0))
+    path.addArc(center: CGPoint(x: rect.width - cornerRadius, y: cornerRadius), radius: cornerRadius, startAngle: .radians(4.71238898038469), endAngle: .radians(0), clockwise: false)
+    path.addLine(to: CGPoint(x: rect.width, y: bodyHeight - cornerRadius))
+    let width = rect.width
+    let rightControl1: CGPoint
+    if rightOvershoot > 0 {
+        let t = min(rightOvershoot, 1)
+        let rightEndY = bodyHeight + cornerRadius * -0.14 * t
+        let rightControlY = bodyHeight - cornerRadius * (t * 0.1523 + 0.4477)
+        let rightEndX = width - (-0.78 * t + 1.0) * cornerRadius
+        let rightControl2X = width - (-0.3477 * t + 0.4477) * cornerRadius
+        let rightControl2Y = bodyHeight + cornerRadius * -0.35 * t
+        path.addCurve(to: CGPoint(x: rightEndX, y: rightEndY), control1: CGPoint(x: width, y: rightControlY), control2: CGPoint(x: rightControl2X, y: rightControl2Y))
+        let dx = rightEndX - rightControl2X
+        let dy = rightEndY - rightControl2Y
+        let length = hypot(dx, dy)
+        let handle = scale * (t + t + 2)
+        rightControl1 = CGPoint(x: rightEndX + handle * (dx / length), y: rightEndY + handle * (dy / length))
+    } else {
+        path.addArc(center: CGPoint(x: width - cornerRadius, y: bodyHeight - cornerRadius), radius: cornerRadius, startAngle: .radians(0), endAngle: .radians(1.5707963267948966), clockwise: false)
+        path.addLine(to: CGPoint(x: arrowX + scale * 13, y: bodyHeight))
+        rightControl1 = CGPoint(x: arrowX + scale * 11, y: bodyHeight)
+    }
+    path.addCurve(to: arrowRightBase, control1: rightControl1, control2: CGPoint(x: arrowX + scale * 7, y: bodyHeight + scale * 3))
+    let arrowHeight = shape.arrowHeight
+    path.addCurve(to: CGPoint(x: arrowX + scale * 2.7, y: bodyHeight + scale * 8.4), control1: CGPoint(x: arrowX + scale * 4, y: bodyHeight + scale * 6.6), control2: CGPoint(x: arrowX + scale * 3.4, y: bodyHeight + scale * 7.7))
+    path.addCurve(to: CGPoint(x: arrowX, y: bodyHeight + arrowHeight), control1: CGPoint(x: arrowX + scale * 2, y: bodyHeight + scale * 9.1), control2: CGPoint(x: arrowX + scale * 1.3, y: bodyHeight + arrowHeight))
+    path.addCurve(to: CGPoint(x: arrowX - scale * 2.7, y: bodyHeight + scale * 8.4), control1: CGPoint(x: arrowX - scale * 1.3, y: bodyHeight + arrowHeight), control2: CGPoint(x: arrowX - scale * 2, y: bodyHeight + scale * 9.1))
+    path.addCurve(to: arrowLeftBase, control1: CGPoint(x: arrowX - scale * 3.4, y: bodyHeight + scale * 7.7), control2: CGPoint(x: arrowX - scale * 4, y: bodyHeight + scale * 6.6))
+    if leftOvershoot > 0 {
+        let t = min(leftOvershoot, 1)
+        let leftStartY = bodyHeight + cornerRadius * -0.14 * t
+        let leftControlX = (-0.3477 * t + 0.4477) * cornerRadius
+        let leftStartX = (-0.78 * t + 1.0) * cornerRadius
+        let leftControlY = bodyHeight + cornerRadius * -0.35 * t
+        let dx = leftControlX - leftStartX
+        let dy = leftControlY - leftStartY
+        let length = hypot(dx, dy)
+        let handle = scale * (t + t + 2)
+        path.addCurve(to: CGPoint(x: leftStartX, y: leftStartY), control1: CGPoint(x: arrowX + scale * -7, y: bodyHeight + scale * 3), control2: CGPoint(x: leftStartX - handle * (dx / length), y: leftStartY - handle * (dy / length)))
+        path.addCurve(to: CGPoint(x: 0, y: bodyHeight - cornerRadius), control1: CGPoint(x: leftControlX, y: leftControlY), control2: CGPoint(x: 0, y: bodyHeight - cornerRadius * (t * 0.1523 + 0.4477)))
+    } else {
+        path.addCurve(to: CGPoint(x: arrowX + scale * -13, y: bodyHeight), control1: CGPoint(x: arrowX + scale * -7, y: bodyHeight + scale * 3), control2: CGPoint(x: arrowX + scale * -11, y: bodyHeight))
+        path.addLine(to: CGPoint(x: cornerRadius, y: bodyHeight))
+        path.addArc(center: CGPoint(x: cornerRadius, y: bodyHeight - cornerRadius), radius: cornerRadius, startAngle: .radians(1.5707963267948966), endAngle: .radians(3.141592653589793), clockwise: false)
+    }
+    path.addLine(to: CGPoint(x: 0, y: cornerRadius))
+}
+
+// UNREAD 0x1ce06d4e0
+@MainActor func unread_1ce06d4e0(_ content: MCUI.ScrubberTooltipContent) -> some View { fatalError("UNREAD 0x1ce06d4e0") }
+
+extension MCUI.ScrubberTooltipModifier.ContentView {
+    // 0x1ce06c734
+    var fn_1ce06c734: String {
+        // 0x1ce202ef8
+        switch viewModel.tooltipSession {
+        case .jumpNotification(let seconds), .intervalMeasurement(let seconds):
+            var text = seconds < 0 ? "" : "+"
+            // 0x1ce04c5ec, 0x1d00e5440
+            text.append(global_1e63783e8.string(fromSeconds: seconds))
+            return text
+        case .elapsedTime:
+            return viewModel.fn_1ce0516d0()
+        }
+    }
+
+    // 0x1ce06c88c
+    var fn_1ce06c88c: String? {
+        // 0x1ce202ef8
+        switch viewModel.tooltipSession {
+        case .jumpNotification, .intervalMeasurement:
+            return nil
+        case .elapsedTime:
+            // 0x1ce202ed0
+            return viewModel.currentSection?.title
+        }
+    }
+}
+
+extension MCUI.ScrubberInteractionViewModel {
+    // 0x1ce05771c
+    func fn_1ce05771c() -> Float? {
+        // 0x1ce202840
+        guard let duration = playhead.sections.duration else { return nil }
+        // 0x1ce202908
+        return Float(playhead.playheadPositionTime / duration)
+    }
+}
+
+// UNREAD 0x1ce06af04
+@MainActor func unread_1ce06af04<V: View>(_ content: V, _ modifier: MCUI.ScrubberTooltipModifier, _ shape: MCUI.ScrubberTooltipShape) -> some View { fatalError("UNREAD 0x1ce06af04") }
+
+// 0x1ce06b39c
+@MainActor func fn_1ce06b39c(_ modifier: MCUI.ScrubberTooltipModifier) -> (some View)? {
+    let viewModel = modifier.viewModel
+    // 0x1ce2028b8
+    guard let scrubberWidth = viewModel.playhead.sections.scrubberWidth else { return nil }
+    guard let position = viewModel.fn_1ce05771c() else { return nil }
+    // 0x1ce2029f0
+    let scrubberScale = viewModel.scrubberScale
+    let lowerBound: Double
+    let upperBound: Double
+    // 0x1cdedae08, 0x1ce202c60
+    if modifier.pinToWindow, let windowWidth = viewModel.windowWidth {
+        lowerBound = 8 - modifier.scrubberX
+        upperBound = windowWidth - modifier.scrubberX - modifier.tooltipWidth + -8
+    } else {
+        upperBound = scrubberWidth + 32 - modifier.tooltipWidth
+        lowerBound = -32
+    }
+    let range = lowerBound...max(lowerBound, upperBound)
+    let scaleOffset = (Double(position + position) + -1) * ((scrubberWidth * scrubberScale - scrubberWidth) * 0.5)
+    let origin = scrubberWidth * Double(position) + modifier.tooltipWidth * -0.5
+    let x = scaleOffset + origin
+    let clampedX = max(min(x, range.upperBound), range.lowerBound)
+    let clampedOrigin = max(min(origin, range.upperBound), range.lowerBound)
+    let offsetX = clampedX - clampedOrigin
+    var rubberbandOffset: Double = 0
+    if let position = viewModel.fn_1ce05771c() {
+        // 0x1ce202ac0
+        if position < 0.5 {
+            rubberbandOffset = viewModel.rubberbandingInsets.left
+        } else {
+            rubberbandOffset = -viewModel.rubberbandingInsets.right
+        }
+    }
+    let overshoot = x - clampedX + rubberbandOffset
+    let arrowLimit = modifier.tooltipWidth * 0.5 + -13
+    let arrowOffset = min(max(-arrowLimit, overshoot), arrowLimit)
+    // 0x1ce07fb88, 0x1ce07fdd8, 0x1cdf53e80, 0x1ce07fe34, 0x1ce0802cc, 0x1ce06c2d8, 0x1ce2028e0
+    let content = MCUI.ScrubberTooltipModifier.ContentView(viewModel: viewModel)
+        .frame(maxWidth: 300)
+        .fixedSize()
+        .padding(.bottom, 10)
+        .allowsHitTesting(false)
+        .onGeometryChange(for: Int.self) { proxy in
+            Int(proxy.size.width)
+        } action: { newValue in
+            withAnimation(nil) {
+                modifier.tooltipWidth = Double(newValue)
+            }
+        }
+        .animation(nil, value: viewModel.playhead.scrubState == .tracking)
+    // 0x1ce07fed8, 0x1cdfcbf70, 0x1d014b070
+    return unread_1ce06af04(content, modifier, MCUI.ScrubberTooltipShape(arrowHeight: 10, offsetFromCenter: arrowOffset))
+        .animation(nil, value: rubberbandOffset)
+        // 0x1ce202da0
+        .opacity(viewModel.isTooltipPresented ? 1 : 0)
+        .scaleEffect(viewModel.isTooltipPresented ? 1 : 0.5, anchor: UnitPoint(x: arrowOffset / modifier.tooltipWidth + 0.5, y: 1.25))
+        .modifier(MCUI.ScrubberTooltipModifier.NonAnimatingOffset(x: clampedOrigin, y: -12))
+        .offset(x: offsetX)
+        // 0x1ce2028e0
+        .animation(nil, value: viewModel.playhead.scrubState == .tracking ? 0 : 5 as CGFloat)
+        // 0x1cdee8fe4, 0x1ce07306c
+        .animation(global_1e6363d30, value: viewModel.playhead.scrubState == .tracking)
+        // 0x1ce201180
+        .modifier(MCUI.OffsetEffect(offset: CGSize(width: 0, height: -1)))
+}
 
 // 0x1ce0610f8
 @MainActor func fn_1ce0610f8<A: View, B: View, C: View>(_ proxy: GeometryProxy, _ scrubber: MCUI.Scrubber<A, B, C>) -> some View {
