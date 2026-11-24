@@ -228,6 +228,7 @@
 		DE2FF7065C2FD5725716757F /* MCUIMetadataCustomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8859A91BBA194026DD8F4229 /* MCUIMetadataCustomView.swift */; };
 		DE4CB08823E3C57BE0B473EB /* TagEditorPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E1889D74AFCB2B7BDEB70D2 /* TagEditorPopoverView.swift */; };
 		DF3DD75EE8F7D65F4AF0D354 /* ZoomLabUIKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF642E5579ECE97FAFA047E8 /* ZoomLabUIKit.swift */; };
+		DF7C6D4D0FF81BFE6AE6BF21 /* PullDownToOpen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A687A94908C5DF71D02EB85 /* PullDownToOpen.swift */; };
 		DF810F7555162F6DCB35E99C /* VitrineMotionClip.m in Sources */ = {isa = PBXBuildFile; fileRef = A485749A37C38B58AC0516F5 /* VitrineMotionClip.m */; };
 		DFC6E1459E593DE6DA31CB58 /* MCUIViewProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1AF31BA8920BAE8F8EBA0F3 /* MCUIViewProvider.swift */; };
 		DFC7EE3B13F98491CB5FF88C /* RecentSearches.swift in Sources */ = {isa = PBXBuildFile; fileRef = EABB988564808A0C1F143E11 /* RecentSearches.swift */; };
@@ -306,6 +307,7 @@
 		07F1919D5482E7CE6670369E /* AlbumDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumDetailView.swift; sourceTree = "<group>"; };
 		085C4E21256749884C60C5CC /* MCUINowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUINowPlayingView.swift; sourceTree = "<group>"; };
 		09BA562ADA25B0DE0594DB21 /* SearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchService.swift; sourceTree = "<group>"; };
+		0A687A94908C5DF71D02EB85 /* PullDownToOpen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PullDownToOpen.swift; sourceTree = "<group>"; };
 		0B2396C52007F6FA23474084 /* StartPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartPlayback.swift; sourceTree = "<group>"; };
 		0BE8CD7079A10272D8C2AC12 /* StreamedFavoriteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamedFavoriteTests.swift; sourceTree = "<group>"; };
 		0D1D0AAE703FC8AE85498827 /* SearchProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchProvider.swift; sourceTree = "<group>"; };
@@ -693,6 +695,7 @@
 				5C0043EC1F12579BF56453D5 /* PopupBar.swift */,
 				B4DC5E6B09B23D70936D51B5 /* PopupTransition.swift */,
 				44B4E7B152ECF9FFCBC3FF03 /* PullActions.swift */,
+				0A687A94908C5DF71D02EB85 /* PullDownToOpen.swift */,
 				C4136F99E5E10286DB18DD39 /* QueueListView.swift */,
 				DC064BE22EA575208C62FB9B /* RadioView.swift */,
 				6DB20AB746B64082D7445702 /* ReportSheet.swift */,
@@ -1391,6 +1394,7 @@
 				08C536C810AE61B0F5CAB1DE /* PreloadStore.swift in Sources */,
 				E541BF89FBC02B0D67B6B788 /* PrivateSymbol.swift in Sources */,
 				5DD9214C03AFE4D2B61DDE7B /* PullActions.swift in Sources */,
+				DF7C6D4D0FF81BFE6AE6BF21 /* PullDownToOpen.swift in Sources */,
 				B977112C1A7494A08CAFE752 /* QueueListView.swift in Sources */,
 				220D78BC2A6A31E1A8E02BC1 /* RadioView.swift in Sources */,
 				17BDE4BF7B1E0995EC2812DC /* RangedDownload.swift in Sources */,

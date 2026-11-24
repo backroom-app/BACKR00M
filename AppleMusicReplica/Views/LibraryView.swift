@@ -153,13 +153,8 @@ struct LibraryView: View {
                     navRows
                     albumsSection
                 }
-            }
-            .background(Color.black)
-            .modifier(LibraryJumpDestination())
-            .onScrollGeometryChange(for: Bool.self) {
-                $0.contentOffset.y + $0.contentInsets.top < -pullSearchDistance
-            } action: { _, pulled in
-                if pulled && !showSearch {
+                .pullDownToOpen(distance: pullSearchDistance) {
+                    guard !showSearch else { return }
                     var instant = Transaction()
                     instant.disablesAnimations = true
                     withTransaction(instant) {
@@ -168,6 +163,8 @@ struct LibraryView: View {
                     }
                 }
             }
+            .background(Color.black)
+            .modifier(LibraryJumpDestination())
             // Files-app folder drops happen while the app is backgrounded or
             // the Files sheet is up — rescan every time we come back to the
             // foreground (cheap: reads tags of new files only when seen).

@@ -50,6 +50,7 @@ struct SearchView: View {
     @State private var switcherShown = false
     @State private var barOpen = false
     @State private var dissolving = false
+    @State private var typingPaused = false
     @State private var availableHeight: CGFloat = 0
 
     private struct ModulesBottomBar: ViewModifier {
@@ -87,8 +88,11 @@ struct SearchView: View {
                     .contentShape(Rectangle())
                     .onTapGesture { dissolve() }
                 VStack(spacing: 0) {
-                    scopeSwitcher
-                        .padding(.bottom, 10)
+                    if !panelExpanded {
+                        scopeSwitcher
+                            .padding(.bottom, 10)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
                     searchGlass
                         .padding(.horizontal, 12)
                         .opacity(dissolving ? 0 : 1)
@@ -98,10 +102,18 @@ struct SearchView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { availableHeight = $0 }
             }
+            .ignoresSafeArea(.keyboard)
             .toolbar(.hidden, for: .navigationBar)
             .modifier(ModulesBottomBar(showModules: $showModules))
             .navigationDestination(isPresented: $showModules) { ModulesScreen() }
-            .onChange(of: query) { _, newValue in apply(newValue) }
+            .onChange(of: query) { _, newValue in
+                typingPaused = false
+                apply(newValue)
+            }
+            .task(id: query) {
+                try? await Task.sleep(for: .milliseconds(500))
+                if !Task.isCancelled { typingPaused = true }
+            }
             #if DEBUG
             .task {
                 guard ProcessInfo.processInfo.environment["AMR_SHOW"] == "recents" else { return }
@@ -279,13 +291,15 @@ struct SearchView: View {
                 .onSubmit { rememberSearch(query) }
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-            if catalog.isSearching || moduleSearching {
-                ProgressView()
-            }
         }
         .padding(.horizontal, 16)
         .frame(height: 52)
-        .opacity(barOpen ? 1 : 0)
+        .opacity(barOpen && !loadingCircle ? 1 : 0)
+        .overlay { if loadingCircle { ProgressView() } }
+    }
+
+    private var loadingCircle: Bool {
+        !isLanding && typingPaused && !showsPanel && (catalog.isSearching || moduleSearching)
     }
 
     private var searchGlass: some View {
@@ -296,10 +310,12 @@ struct SearchView: View {
                     .transition(.opacity)
             }
         }
-        .frame(maxWidth: barOpen ? .infinity : 52)
+        .frame(maxWidth: barOpen && !loadingCircle ? .infinity : 52)
         .clipShape(RoundedRectangle(cornerRadius: showsPanel ? 34 : 26, style: .continuous))
         .glassCardSurface(cornerRadius: showsPanel ? 34 : 26)
         .animation(.spring(duration: 0.55, bounce: 0.22), value: showsPanel)
+        .animation(.spring(duration: 0.5, bounce: 0.2), value: loadingCircle)
+        .animation(.spring(duration: 0.45, bounce: 0.15), value: panelExpanded)
         .animation(.snappy(duration: 0.35), value: panelHeight)
     }
 
@@ -326,14 +342,6 @@ struct SearchView: View {
                     // Failing sources are silently omitted (no error banner —
                     // most community sources are flaky without keys).
                     moduleResultSections
-                }
-                if moduleSearching || catalog.isSearching {
-                    Section {
-                        HStack {
-                            Text("Searching online…")
-                                .font(.footnote).foregroundStyle(.secondary)
-                        }
-                    }
                 }
                 if let error = playbackError {
                     Section { Text(error).font(.footnote).foregroundStyle(.orange) }
@@ -393,9 +401,9 @@ struct SearchView: View {
     private var showsPanel: Bool { isLanding ? !recentSearches.isEmpty : resultRowCount > 0 }
 
     private var panelHeight: CGFloat {
-        let room = max(0, availableHeight - 114)
+        let room = max(0, availableHeight - (panelExpanded ? 52 : 114))
         let rows = isLanding ? CGFloat(min(recentSearches.count, 5)) * 52 + 44 : resultsPanelHeight
-        let collapsed = min(rows + SearchPanelGrabber.height + 10, room)
+        let collapsed = min(rows + SearchPanelGrabber.height, room)
         return panelExpanded ? room : collapsed
     }
 
