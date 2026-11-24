@@ -771,14 +771,11 @@ extension MCUI {
 
         // 0x1ce172340
         @ViewBuilder func fn_1ce172340() -> some View {
-            unread_1ce172340_child1()
-            unread_1ce172340_child2()
-            if unread_1ce17373c() {   // 0x1ce173740
-                unread_1ce172340_a3()
-                unread_1ce172340_b3()
-            } else {
-                Color.clear   // 0x1ce173fa0, 0x1ce173fb4, 0x1ce173fcc
-            }
+#if MCUI_APPLE_INTERNAL
+            fn_1ce173364()   // 0x1ce173364
+            fn_1ce1734a0()   // 0x1ce1734a0
+            fn_1ce1736b0()   // 0x1ce1736b0, 0x1ce173fa0, 0x1ce173fb4, 0x1ce173fcc
+#endif
             MiniPlayerView<A>()   // 0x1cdee1948, 0x1ce173fdc
 #if MCUI_APPLE_INTERNAL
             if !artworkTreatment.placements(for: deviceMetrics).contains(.background) {   // 0x1ce173fec, 0x1ce174000, 0x1ce17402c, 0x1ce174050, 0x1ce174064, 0x1ce174080
@@ -798,16 +795,6 @@ extension MCUI {
             }
         }   // 0x1cdec023c, 0x1ce174ac0
 
-        // UNREAD 0x1ce172340
-        func unread_1ce172340_child1() -> some View { fatalError("UNREAD 0x1ce172340") }
-        // UNREAD 0x1ce172340
-        func unread_1ce172340_child2() -> some View { fatalError("UNREAD 0x1ce172340") }
-        // UNREAD 0x1ce17373c
-        func unread_1ce17373c() -> Bool { fatalError("UNREAD 0x1ce17373c") }
-        // UNREAD 0x1ce172340
-        func unread_1ce172340_a3() -> some View { fatalError("UNREAD 0x1ce172340") }
-        // UNREAD 0x1ce172340
-        func unread_1ce172340_b3() -> some View { fatalError("UNREAD 0x1ce172340") }
 
         // 0x1ce23f584
         struct VideoArtworkView: View {
