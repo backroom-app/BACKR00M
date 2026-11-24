@@ -10,8 +10,8 @@ own pixels and bytes rather than redesigned. Single app target,
   key-free providers (iTunes Search / store lookup, Deezer, Audius, YouTube
   Music), and the user's own files come from a local library scan.
 - **Traced, not guessed.** The UI is measured against reference screenshots and
-  SVGs; every shipped constant carries a provenance comment. `CHECKLIST.md` is
-  the rulebook and is worth reading before changing anything numeric.
+  SVGs; numbers come from Apple's own code or measurements, never invented
+  tuning values.
 
 ---
 
@@ -264,12 +264,11 @@ plus `TrackSearch` and `TrackLinkResolver`.
 | File | What it holds |
 |---|---|
 | `README.md` | Original orientation: what the replica is, how to run it, per-screen layout notes. |
-| `CHECKLIST.md` | **Read first.** The paid-for rules: run Apple's bytes never transcribe them; every constant carries provenance (`DECODED` / `REFLECTED` / `OURS`); no invented tuning values. |
-| `GOAL.md` | The deep record of the backdrop work: how Apple's backgroundLayer was decoded, and the local (no-device) comparison loop. |
-| `REQUIREMENTS.md`, `RESEARCH-BRIEF.md`, `REMOTE-DEV-LOOP.md` | Scope, research questions, and how the device loop is run. |
+| `REMOTE-DEV-LOOP.md` | How the device loop is run when the phone is off this network. |
 | `SEARCH-LIST-SPEC.md` | The search screen spec (rows, order, metrics). |
-| `TRANSITION_GEOMETRY_MAP.md`, `PIXEL-MATCH-STATE.md`, `now-playing-animation.md`, `now-playing-issues.md` | The popup morph geometry and its current pixel-match state. |
-| `library-issues.md`, `FIXES-2026-10-13.md` | Open library issues; the log of the 2026-10-13 bug round and its device confirmations. |
+| `now-playing-animation.md` | The owner's target choreography for opening and closing Now Playing. |
+| `docs/mcui-notes/HANDOFF-2026-11-23.md` | Where the Now Playing port of Apple's code stands. |
+| `library-issues.md` | Open library issues. |
 | `re/`, `reverse/` | The reverse-engineering tree: shader decodes, metallib reflection (`re/panache-air.txt`), reference manifests and Python decoders. |
 
 ---

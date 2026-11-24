@@ -19,10 +19,10 @@ environment (prefix stripped). Use that for the `AMR_*` hooks:
 
     DEVICECTL_CHILD_AMR_PLAYTEST="rodeo" \
     xcrun devicectl device process launch --device <id> \
-        --terminate-existing --console music.replica
+        --terminate-existing --console com.thirdparty.musicreplica
 
 `--console` keeps the launch attached and prints the app's NSLog lines.
-`music.replica` is the Debug bundle id (see project.yml).
+`com.thirdparty.musicreplica` is the Debug bundle id (see project.yml).
 
 Launch ARGUMENTS (`-AMR-...`) go after the bundle id. `devicectl` has been
 seen to swallow a leading-dash argument as one of its own options (see the note
@@ -31,7 +31,7 @@ form where one exists (that is why `AMR_AUTOALBUM` exists). Otherwise try them
 after a `--` separator (not verified here), or set them in the Xcode scheme:
 
     xcrun devicectl device process launch --device <id> --terminate-existing \
-        music.replica -- -AMR-openplayer YES -AMR-album "rodeo"
+        com.thirdparty.musicreplica -- -AMR-openplayer YES -AMR-album "rodeo"
 
 Arguments written `-name value` are read through `UserDefaults` (the argument
 domain), so `-AMR-volume 0.3` is `UserDefaults.standard.double(forKey: "AMR-volume")`.

@@ -5,8 +5,7 @@ screenshots, screen recordings and reverse-engineered bytes rather than redesign
 The product name is **Backroom** (bundle display name `BACKROOM`); the repository and
 Xcode target are `AppleMusicReplica`.
 
-Every shipped number carries a provenance comment, and `CHECKLIST.md` is the rulebook
-for anything numeric.
+Numbers come from Apple's own code or measurements, never invented tuning values.
 
 ## Status
 

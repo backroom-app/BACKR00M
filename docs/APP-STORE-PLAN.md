@@ -21,7 +21,7 @@ Date: Nov 8, 2026. Status: plan only, nothing built yet.
   `_UIPortalView` are where to look first.
 - **JSON presets: far future.** Out of scope for now.
 
-## 1. Read this first: review blockers
+## 1. Review blockers
 
 These are the things App Review is most likely to reject on, in order of risk. The backend work below
 doesn't fix any of them, so decide on these (or on a different distribution path) before building it.
@@ -64,7 +64,7 @@ doesn't fix any of them, so decide on these (or on a different distribution path
 - [ ] Sign in with Apple. Required if any other social login is offered (4.8). Also the simplest primary login.
 - [ ] In-app account deletion (5.1.1(v)). Deletes the Supabase user and their R2 objects through an Edge Function.
 - [ ] `ITSAppUsesNonExemptEncryption = NO` (HTTPS only).
-- [ ] A real bundle id under team `LZ47QLAB4J` (today it's `music.replica`), app icon, launch screen, version and build numbers.
+- [ ] A real bundle id under team `LZ47QLAB4J` (Release uses `backroom.backroom.backroom`), app icon, launch screen, version and build numbers.
 - [x] Release config: strip debug hooks (`AMR_AUTOALBUM`, the snapshot rigs, the `amr-tx.log` and `amr-blink.log` writers, the `DebugSnapshot` gesture).
 - [ ] The MusicKit entitlement is commented out in `project.yml`. Keep it that way unless MusicKit is actually used.
 - [ ] Global availability (owner, Nov 13 2026). EU listing needs DSA "trader" status once the app earns money, which publishes an address, phone and email on the EU product page: use a virtual-office address and a separate phone/email, never home.
