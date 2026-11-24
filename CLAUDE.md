@@ -35,7 +35,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
 | No new code comments | pre-write hook |
 | Usually one phone install per batch: a second install before the owner replies is stopped once, then allowed | `scripts/hooks/one-install-per-batch.py` + `scripts/tests/workflow-hooks.test.sh` (gate) |
-| No "done" after changing code until `./gate.sh` passes again (two reminders, then a warning) | `scripts/hooks/gate-after-edits.py` + same test (gate) |
+| After a phone install, the owner gets "Build <time> is on your phone (latest change: ...)" plus a numbered check list | `scripts/hooks/after-install.py` + same test (gate) |
 | At about 80% context, one reminder to write `docs/HANDOFF-<date>-<topic>.md` (skip if the owner said to stay in this chat) | `scripts/hooks/handoff-when-full.py` + same test (gate) |
 | Settings preview cards read app settings from `FileDefaults` | `SettingsPreviewTests` (needs device test signing; not run yet) |
 | Views/Settings/Chroma is a literal port of Chroma's compiled settings code | judgment: port from the disassembly, don't redesign |
