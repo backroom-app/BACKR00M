@@ -593,7 +593,7 @@ private struct MeaningSheet: View {
     let texts: [String]
     let geniusURL: URL?
     @Binding var page: Int
-    @State private var contentHeight: CGFloat = 0
+    @State private var pageHeights: [Int: CGFloat] = [:]
     @State private var buttonHeight: CGFloat = 0
     @State private var pageWidth: CGFloat = 390
     @State private var dragX: CGFloat = 0
@@ -609,9 +609,11 @@ private struct MeaningSheet: View {
     @State private var rawDx: CGFloat = 0
     private static let armHaptic = UIImpactFeedbackGenerator(style: .soft)
     private static let textInset: CGFloat = 20
+    private static let scrollEndMargin: CGFloat = 12
 
     private var detent: PresentationDetent {
-        let total = contentHeight + buttonHeight
+        let contentHeight = pageHeights[page] ?? 0
+        let total = contentHeight + Self.scrollEndMargin + buttonHeight
         guard contentHeight > 0, total < UIScreen.main.bounds.height / 2 else { return .medium }
         return .height(total)
     }
@@ -701,11 +703,11 @@ private struct MeaningSheet: View {
             }
             .padding(.horizontal, Self.textInset)
             .padding(.top, Self.textInset)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = max(contentHeight, $0) }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeights[index] = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollEdgeEffectStyle(.soft, for: .bottom)
-        .contentMargins(.bottom, 12, for: .scrollContent)
+        .contentMargins(.bottom, Self.scrollEndMargin, for: .scrollContent)
     }
 
     var body: some View {
@@ -738,8 +740,8 @@ private struct MeaningSheet: View {
             .padding(.top, 8)
             .padding(.bottom, Self.textInset / 2)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonHeight = $0 }
-            .ignoresSafeArea(.container, edges: .bottom)
         }
+        .ignoresSafeArea(.container, edges: .bottom)
         .presentationDetents([detent])
         .presentationDragIndicator(.hidden)
         .preferredColorScheme(.dark)
