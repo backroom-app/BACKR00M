@@ -84,4 +84,6 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Standalone text buttons are universal; gate blocks plain ones (text-button-universal.py).
 - [ ] (?) The 6 balloon popovers: turn into bottom sheets, or keep as balloons with white buttons?
 - [ ] Create tab: no button style yet (owner to design; likely black background, no album art). Its accent colors stay until then.
+- [x] No Done buttons; gate blocks them (no-done-button.sh).
+- [ ] (?) Song Info editing: add a Cancel, or keep Save only?
 - [x] Album artwork listed 16*29 twice: stale artist-variant entries; now only albums with songs in the library show.
