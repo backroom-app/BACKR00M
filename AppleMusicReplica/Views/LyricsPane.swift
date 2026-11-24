@@ -180,7 +180,7 @@ struct LyricsPane: View {
     /// unreleased version's words over the released version's). Tap again
     /// to unpin and let the provider chain decide.
     private var starButton: some View {
-        HeaderTrailingIcon(systemName: isStarred ? "star.fill" : "star", tint: isStarred ? ModSettings.themePink : .white) {
+        HeaderTrailingIcon(systemName: isStarred ? "star.fill" : "star", tint: .white) {
             guard let track, let shown = lyrics else { return }
             if LyricsService.lyricOverride(for: track) != nil {
                 LyricsService.setLyricOverride(nil, for: track)
