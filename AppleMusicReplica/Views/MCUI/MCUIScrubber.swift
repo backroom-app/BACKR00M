@@ -116,12 +116,12 @@ func fn_1ce05d890<T>(_ state: State<T>) -> T {
 // 0x1ce07aa74
 extension MCUI.Scrubber {
     // 0x1ce05ecd0
-    @ViewBuilder
+    @MainActor @ViewBuilder
     func fn_1ce05ecd0(_ paused: Bool) -> some View {
         // 0x1cdeb0ba8, 0x1ce07a094, 0x1d0148ba0, 0x1d013fdf0, 0x1ce05dcc0, 0x1d016cab0
         // 0x1d016caa0
         // 0x1ce080d90, 0x1ce080da8, 0x1ce080e88, 0x1ce073730, 0x1ce07a130, 0x1d016c390
-        TimelineView(AnimationTimelineSchedule(minimumInterval: nil, paused: paused)) { @MainActor context in
+        TimelineView(AnimationTimelineSchedule(minimumInterval: nil, paused: paused)) { context in
             fn_1ce05fc54(context, self)
         }
         // 0x1ce05d890, 0x1ce060dfc
