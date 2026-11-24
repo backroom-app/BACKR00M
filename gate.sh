@@ -22,4 +22,5 @@ scripts/settings-dropdown-no-animation.sh || exit 1
 scripts/preview-no-divider.sh || exit 1
 scripts/amr-env-debug-only.sh || exit 1
 scripts/create-audio-types-match.sh || exit 1
+scripts/home-grid-one-path.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json

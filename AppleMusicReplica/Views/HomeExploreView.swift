@@ -30,8 +30,8 @@ struct HomeExploreView: View {
     /// The Library grid's fixed tile columns; artist cards share the album
     /// tile's exact sizing (169 / 12 / 12).
     private let trackerColumns: [GridItem] = [
-        GridItem(.fixed(169), spacing: 12, alignment: .leading),
-        GridItem(.fixed(169), spacing: 12, alignment: .leading),
+        GridItem(.fixed(169), spacing: MediaGrid.gap, alignment: .leading),
+        GridItem(.fixed(169), spacing: MediaGrid.gap, alignment: .leading),
     ]
 
     private var matches: [Artist] {
@@ -93,7 +93,7 @@ struct HomeExploreView: View {
                             // Library's gap above "Recently Added": 30.33pt from the rule to
                             // the cap top; here it measured 14.67 from the search field.
                             .padding(.top, 15.67)
-                        LazyVGrid(columns: trackerColumns, spacing: 0) {
+                        LazyVGrid(columns: trackerColumns, spacing: MediaGrid.gap) {
                             ForEach(matches) { artist in
                                 NavigationLink(value: artist) {
                                     ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist))
