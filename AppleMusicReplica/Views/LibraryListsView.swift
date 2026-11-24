@@ -659,8 +659,7 @@ struct LocalArtistCatalogView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var selected: ArtistPage = .group(.albums)
     @State private var showNewGroup = false
-    @State private var dragX: CGFloat = 0
-    @State private var pageWidth: CGFloat = 390
+    @State private var drag = PageSwipeDrag()
 
     private struct EraSection: Identifiable {
         let id: String
@@ -743,36 +742,31 @@ struct LocalArtistCatalogView: View {
         }
     }
 
-    @State private var openingDx: CGFloat = 0
-
     private func swipeChanged(_ dx: CGFloat) {
-        if openingDx == 0 { openingDx = dx }
         let list = pages
-        let index = list.firstIndex(of: selected) ?? 0
-        let canMove = dx < 0 ? index < list.count - 1 : index > 0
-        dragX = canMove ? dx : dx / 4
+        _ = drag.changed(dx, index: list.firstIndex(of: selected) ?? 0, count: list.count)
     }
 
     private func swipeEnded(_ velocity: CGFloat) {
         let list = pages
         let index = list.firstIndex(of: selected) ?? 0
-        let target = PageSwipeLanding.target(index: index, count: list.count, dragX: dragX, velocity: velocity,
-                                             armed: abs(dragX) >= pageWidth * 0.15, caught: .none, rawDx: dragX, slideDirection: 0,
-                                             openingDx: openingDx)
-        openingDx = 0
-        let step = target - index
-        guard step != 0 else {
-            withAnimation(PageSwipeLanding.settle) { dragX = 0 }
+        let target = drag.ended(velocity: velocity, index: index, count: list.count).target
+        guard target != index else {
+            withAnimation(PageSwipeLanding.settle) {
+                drag.dragX = 0
+            } completion: {
+                drag.settled()
+            }
             return
         }
         withAnimation(PageSwipeLanding.slide) {
-            dragX = CGFloat(-step) * pageWidth
+            drag.dragX = drag.restingX
         } completion: {
             var instant = Transaction()
             instant.disablesAnimations = true
             withTransaction(instant) {
+                guard drag.landed(target) else { return }
                 selected = list[target]
-                dragX = 0
             }
         }
     }
@@ -801,13 +795,13 @@ struct LocalArtistCatalogView: View {
         let index = list.firstIndex(of: selected) ?? 0
         let shown: ArtistPage? = list.indices.contains(index) ? list[index] : nil
         let shownSections = sections(from: searchedTracks)
-        let neighborIndex = index + (dragX < 0 ? 1 : -1)
+        let neighborIndex = drag.neighbor(of: index, count: list.count)
         return ZStack {
             pageScroll(shown ?? .group(.albums), shownSections)
-                .offset(x: dragX)
-            if dragX != 0, list.indices.contains(neighborIndex) {
+                .offset(x: drag.dragX)
+            if let neighborIndex {
                 pageScroll(list[neighborIndex], shownSections)
-                    .offset(x: dragX + (dragX < 0 ? pageWidth : -pageWidth))
+                    .offset(x: drag.dragX + (neighborIndex > index ? 1 : -1) * drag.pageWidth)
                     .allowsHitTesting(false)
             }
         }
@@ -817,7 +811,7 @@ struct LocalArtistCatalogView: View {
                 StatsPageDots(count: list.count, index: index)
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { drag.pageWidth = $0 }
         .background(Color.black)
         .navigationTitle(artistName)
         .navigationBarTitleDisplayMode(.large)
