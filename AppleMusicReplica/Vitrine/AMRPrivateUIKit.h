@@ -95,6 +95,7 @@ extern float UIAnimationDragCoefficient(void);
 + (void)getActiveRouteWithCompletion:(void (^)(MPAVRoute * _Nullable route))completion;
 @end
 
+NS_SWIFT_SENDABLE
 @protocol MPCVideoOutput
 @property (nonatomic, readonly, getter=isExternalPlaybackActive) BOOL externalPlaybackActive;
 @end

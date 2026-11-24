@@ -6,7 +6,7 @@ extension MCUI {
     }
 
     // 0x1ce23cf38
-    struct NowPlayingVideoMediaItem {
+    struct NowPlayingVideoMediaItem: @unchecked Sendable {
         var mediaID: String
         var isExternalPlaybackActive: Bool
         var updateEnabledStateHandler: (Bool, NowPlayingVideoEnablementChangeReason) -> Void
