@@ -53,6 +53,7 @@ All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
 | `AMR_STALLS=1` | Main-thread watchdog from process start: logs `[AMR][stall] main blocked Nms at +Nms` for any gap over 120 ms. | BackroomApp.swift (`LaunchProbe`) |
 | `AMR_SHOW=libedit` | Opens the Library row editor sheet. | Views/LibraryView.swift |
 | `AMR_SHOW=recents` | Seeds three recent searches if there are none and focuses the search field after 1 s. | Views/SearchView.swift |
+| `AMR_PERF="<artist name>"` | Times the artist page data 3 times in a row (first = network, rest = remembered) and the file-info lookup for the first 5 albums (lookup, scan, lookup again). Logs `[AMR-PERF]`. Run it on two launches: the second launch shows the saved copy. | LaunchHooks.swift |
 | `AMR_AUTOALBUM="<album substring>"` | Opens that album page full screen, waits 2.5 s, writes `Documents/snapshots/auto-latest.png` (snapshot is Debug only). Same as `-AMR-autoalbum`. | LaunchHooks.swift |
 | `AMR_NPCAPTURE="<album substring>"` | Plays the album's first track muted, pauses at 0:00 and opens Now Playing, ready for a screenshot. Replaces the queue. | LaunchHooks.swift |
 | `AMR_FREEZEOPEN=1` | Opens Now Playing on the restored track 5 s after launch (flight freeze test). | LaunchHooks.swift |
