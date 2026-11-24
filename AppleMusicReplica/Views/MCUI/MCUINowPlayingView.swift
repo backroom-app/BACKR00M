@@ -991,3 +991,86 @@ extension View {
 }
 #endif
 
+extension MCUI {
+    // 0x1ce23eac8, 0x1ee6a5cf0
+    struct __Key_displayedHostedContent: EnvironmentKey {
+        static var defaultValue: NPVM.NowPlayingHostedContentID? { nil }   // 0x1cdead554
+    }
+}
+extension EnvironmentValues {
+    var displayedHostedContent: MCUI.NPVM.NowPlayingHostedContentID? {
+        get { self[MCUI.__Key_displayedHostedContent.self] }   // 0x1cdee1c0c
+        set { self[MCUI.__Key_displayedHostedContent.self] = newValue }
+    }
+}
+
+#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
+extension MCUI {
+    // 0x1ce24a454
+    struct NowPlayingView<A: NowPlayingController>: View {
+        @Namespace var namespace
+        @RootController<A> var controller
+        @Environment(\.mcuiActiveArtworkPlacement) var activeArtworkPlacement
+        @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment
+        @Environment(\.colorScheme) var colorScheme
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics
+        @Environment(NPVM.Presentation.self) var presentation
+        @Environment(NPVM.AppIntents.self) var appIntents
+        @Environment(\.displayedHostedContent) var hostedContent
+        @Environment(NPVM.MiniPlayerNotice.self) var miniPlayerNotice
+        @Environment(NPVM.WindowProperties.self) var windowProperties
+
+        // 0x1cdee14c8
+        init() {
+            _namespace = Namespace()   // 0x1cdee14e8
+            _controller = RootController<A>()   // 0x1cdebdf88
+            _activeArtworkPlacement = Environment(\.mcuiActiveArtworkPlacement)   // 0x1ce213ab0, 0x1cdedafb8
+            _artworkTreatment = Environment(\.mcuiDisplayedArtworkTreatment)   // 0x1ce213ad8, 0x1cdee2838
+            _colorScheme = Environment(\.colorScheme)   // 0x1ce213b00
+            _deviceMetrics = Environment(\.mcuiDeviceMetrics)   // 0x1ce213a50, 0x1cdee1ad4
+            _presentation = Environment(NPVM.Presentation.self)   // 0x1d0148150, 0x1cdecf7c8
+            _appIntents = Environment(NPVM.AppIntents.self)   // 0x1d0148150, 0x1cdeebf50
+            _hostedContent = Environment(\.displayedHostedContent)   // 0x1ce213b30, 0x1cdee1c0c
+            _miniPlayerNotice = Environment(NPVM.MiniPlayerNotice.self)   // 0x1d0148150, 0x1cdee9300
+            _windowProperties = Environment(NPVM.WindowProperties.self)   // 0x1d0148150, 0x1cdeb0e54
+        }
+
+        // 0x1cdec7cd0
+        var body: some View { unread_1cdeb753c() }
+
+        // UNREAD 0x1cdeb753c
+        func unread_1cdeb753c() -> some View { fatalError("UNREAD 0x1cdeb753c") }
+    }
+}
+#endif
+
+extension MCUI {
+    // 0x1ce2435d4
+    class HostedScenePhaseModel: ObservableObject {
+        @Published var scenePhase: ScenePhase
+        var notificationObservers: [Any]
+        var sceneConnectionObserver: Any?
+
+        // 0x1ce099920
+        init() {
+            _scenePhase = Published(initialValue: .background)   // 0x1ce099ad0
+            notificationObservers = []   // 0x1ce099b18
+            sceneConnectionObserver = nil   // 0x1ce099b2c
+            unread_1ce099cfc()   // 0x1ce099b34
+        }
+
+        // UNREAD 0x1ce099cfc
+        func unread_1ce099cfc() { fatalError("UNREAD 0x1ce099cfc") }
+    }
+
+    // 0x1ce243684
+    struct HostedScenePhaseSupport: ViewModifier {
+        @StateObject var model = HostedScenePhaseModel()   // 0x1ce099920
+
+        // 0x1cdedf7a4
+        func body(content: Content) -> some View {
+            content.environment(\.scenePhase, model.scenePhase)   // 0x1ce205668, 0x1ce205540
+        }
+    }
+}
+
