@@ -959,7 +959,7 @@ private struct EraDownloadConfirmView: View {
             }
         }
         .tint(nil)
-        .presentationDetents([.medium, .large])
+        .sheetHeights([.medium, .large])
         .preferredColorScheme(.dark)
     }
 

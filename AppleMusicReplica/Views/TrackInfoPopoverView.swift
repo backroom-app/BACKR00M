@@ -5,7 +5,13 @@ import SwiftUI
 // MARK: - D5: Track Technical Info & Audio Specs Popover
 
 struct TrackInfoPopoverView: View {
-    let track: MediaItem
+    let tracks: [MediaItem]
+
+    init(track: MediaItem, in list: [MediaItem] = []) {
+        let tracks = list.contains(track) ? list : [track]
+        self.tracks = tracks
+        _page = State(initialValue: tracks.firstIndex(of: track) ?? 0)
+    }
 
     struct AudioSpecs: Sendable {
         var formatName: String = "—"
@@ -19,8 +25,8 @@ struct TrackInfoPopoverView: View {
         var filePath: String?
     }
 
-    @State private var specs = AudioSpecs()
-    @State private var loading = true
+    @State private var page: Int
+    @State private var specsByID: [MediaItem.ID: AudioSpecs] = [:]
     @State private var isEditing = false
     @State private var editTitle = ""
     @State private var editArtist = ""
@@ -30,18 +36,25 @@ struct TrackInfoPopoverView: View {
 
     var body: some View {
         NavigationStack {
-            TrackInfoBody(
-                track: track,
-                specs: specs,
-                isEditing: $isEditing,
-                editTitle: $editTitle,
-                editArtist: $editArtist,
-                editAlbum: $editAlbum,
-                editGenre: $editGenre,
-                editYear: $editYear,
-                onSaveEdits: saveEdits
-            )
-            .navigationTitle("Track Info")
+            SwipePager(count: tracks.count, page: $page, enabled: !isEditing) { index in
+                let track = tracks[index]
+                TrackInfoBody(
+                    track: track,
+                    specs: specsByID[track.id] ?? AudioSpecs(),
+                    isEditing: .constant(isEditing && index == page),
+                    editTitle: $editTitle,
+                    editArtist: $editArtist,
+                    editAlbum: $editAlbum,
+                    editGenre: $editGenre,
+                    editYear: $editYear,
+                    onSaveEdits: saveEdits
+                )
+                .task(id: track.id) {
+                    guard specsByID[track.id] == nil else { return }
+                    specsByID[track.id] = await Self.inspect(track)
+                }
+            }
+            .navigationTitle(tracks[page].title)
             .navigationBarTitleDisplayMode(.inline)
             .usesToolbarBackgroundSetting()
             .toolbar {
@@ -59,7 +72,6 @@ struct TrackInfoPopoverView: View {
                     }
                 }
             }
-            .task { await inspectTrack() }
         }
         .tint(nil)
         .frame(idealWidth: 350, idealHeight: 480)
@@ -67,6 +79,7 @@ struct TrackInfoPopoverView: View {
     }
 
     private func beginEditing() {
+        let track = tracks[page]
         editTitle = track.title
         editArtist = track.artistName
         editAlbum = track.albumTitle ?? ""
@@ -86,7 +99,7 @@ struct TrackInfoPopoverView: View {
         let album = editAlbum.trimmingCharacters(in: .whitespacesAndNewlines)
         let genre = editGenre.trimmingCharacters(in: .whitespacesAndNewlines)
         let year = Int(editYear.trimmingCharacters(in: .whitespacesAndNewlines))
-        let track = track
+        let track = tracks[page]
         Task.detached(priority: .userInitiated) {
             var ov = DatabaseStore.tagOverride(for: track) ?? DatabaseStore.TagOverride()
             ov.title = title
@@ -99,7 +112,7 @@ struct TrackInfoPopoverView: View {
         }
     }
 
-    private func inspectTrack() async {
+    static func inspect(_ track: MediaItem) async -> AudioSpecs {
         var out = AudioSpecs()
         switch track.source {
         case .localFile(let url):
@@ -142,8 +155,7 @@ struct TrackInfoPopoverView: View {
             out.formatName = "Create upload"
             out.filePath = trackID
         }
-        specs = out
-        loading = false
+        return out
     }
 }
 

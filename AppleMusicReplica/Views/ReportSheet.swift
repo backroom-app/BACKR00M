@@ -36,7 +36,7 @@ struct ReportSheet: View {
             }
         }
         .tint(nil)
-        .presentationDetents([.medium, .large])
+        .sheetHeights([.medium, .large])
     }
 
     private func send() async {

@@ -342,7 +342,7 @@ struct AddToPlaylistSheet: View {
             }
         }
         .tint(nil)
-        .presentationDetents([.medium, .large])
+        .sheetHeights([.medium, .large])
         .glassPresentationBackground()
         .preferredColorScheme(.dark)
     }
