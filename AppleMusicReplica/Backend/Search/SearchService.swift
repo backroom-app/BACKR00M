@@ -338,6 +338,7 @@ final class SearchService: ObservableObject {
 
             let rankedList = await AppleSearchRanking.shared.list(for: query)
             lap("rankedList")
+            amrTimingLog("search merged \(merged.values.reduce(0) { $0 + $1.count }) rows for \(query)")
             // Cancelled during the ranked-list fetch: the newer query owns the
             // screen — never publish over it.
             guard !Task.isCancelled else { return }

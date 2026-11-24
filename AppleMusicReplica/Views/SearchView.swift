@@ -92,7 +92,8 @@ struct SearchView: View {
                     searchGlass
                         .padding(.horizontal, 12)
                         .opacity(dissolving ? 0 : 1)
-                        .scaleEffect(dissolving ? 0.96 : 1)
+                        .scaleEffect(dissolving ? 1.25 : 1)
+                        .blur(radius: dissolving ? 24 : 0)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { availableHeight = $0 }
@@ -151,7 +152,11 @@ struct SearchView: View {
             .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         }
         .tint(nil)
+        .onDisappear { TouchLog.log("search view disappear") }
+        .onChange(of: showsPanel) { _, shown in TouchLog.log("search panel \(shown ? "shown" : "hidden") rows \(resultRowCount) searching \(catalog.isSearching)") }
+        .onChange(of: barOpen) { _, open in TouchLog.log("search bar \(open ? "open" : "circle")") }
         .onAppear {
+            TouchLog.log("search view appear")
             fieldActive = true
             searchFocused = true
             withAnimation(.spring(duration: 0.45, bounce: 0.2)) {
@@ -369,7 +374,8 @@ struct SearchView: View {
 
     private func dissolve() {
         searchFocused = false
-        withAnimation(.easeOut(duration: 0.25)) {
+        TouchLog.log("search dissolve")
+        withAnimation(.easeIn(duration: 0.4)) {
             dissolving = true
             switcherShown = false
         } completion: {
