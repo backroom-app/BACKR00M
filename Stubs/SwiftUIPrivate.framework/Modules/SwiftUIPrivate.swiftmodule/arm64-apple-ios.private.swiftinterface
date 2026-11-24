@@ -51,3 +51,15 @@ extension SwiftUICore.Transaction {
     set
   }
 }
+@available(iOS 13.0, macOS 10.15, *)
+extension SwiftUICore.Text {
+  public struct Sizing {
+    public static var adjustsForOversizedCharacters: SwiftUICore.Text.Sizing {
+      get
+    }
+  }
+}
+@available(iOS 13.0, macOS 10.15, *)
+extension SwiftUICore.View {
+  public func textSizing(_ sizing: SwiftUICore.Text.Sizing) -> some SwiftUICore.View
+}

@@ -39,6 +39,18 @@ extension Transaction {
 }
 
 @available(iOS 13.0, macOS 10.15, *)
+extension Text {
+  public struct Sizing {
+    public static var adjustsForOversizedCharacters: Text.Sizing { fatalError() }
+  }
+}
+
+@available(iOS 13.0, macOS 10.15, *)
+extension View {
+  public func textSizing(_ sizing: Text.Sizing) -> some View { self }
+}
+
+@available(iOS 13.0, macOS 10.15, *)
 extension ModifiedContent where Modifier == AccessibilityAttachmentModifier {
   @_silgen_name("$s7SwiftUI15ModifiedContentVA2A31AccessibilityAttachmentModifierVRs_rlE27accessibilityAutomationTypeyACyxAEGs6UInt64VF")
   public func accessibilityAutomationType(_ type: UInt64) -> ModifiedContent<Content, AccessibilityAttachmentModifier> { fatalError() }
