@@ -3,6 +3,9 @@
 // 0x1ce23c554
 import SwiftUI
 import QuartzCore   // 0x1ce237b00
+#if MCUI_APPLE_INTERNAL
+import SwiftUIPrivate
+#endif
 
 extension MCUI {
     // 0x1ce249268
@@ -45,6 +48,9 @@ extension MCUI {
         let content: Content
         var isActive: Bool
         let configuration: MarqueeConfiguration
+        #if MCUI_APPLE_INTERNAL
+        @LazyState var animationDuration: Double = 0   // 0x1ce1418e4, 0x1cdee21d0
+        #endif
         @Environment(\.marqueeBoundsRestrictedEdges) var boundsRestrictedEdges: Set<HorizontalEdge>
         @Environment(\.badge) var badge: MCUI.BadgeConfiguration?
         @Environment(\.marqueeCanExtendContentBeyondFrame) var canExtendContentPastFrame: Bool
@@ -335,6 +341,11 @@ extension MCUI {
         fn_1ce14305c(loggingContext, "[Context: %{public}s] Marquee did appear as RegularContent")
     }
 
+    // 0x1ce150f30
+    static func fn_1ce150f30(_ loggingContext: String) {
+        fn_1ce14305c(loggingContext, "[Context: %{public}s] Marquee did appear as MarqueeingContent")
+    }
+
     // 0x1ce150f24
     static func fn_1ce150f24<C: View>(_ marquee: Marquee<C>) -> some View {
         fn_1ce143284(marquee) // 0x1ce150f2c
@@ -403,8 +414,17 @@ extension MCUI {
         return edges.contains(edge) // 0x1ce140f50..0x1ce140fa4
     }
 
+    #if MCUI_APPLE_INTERNAL
     // 0x1ce1dde48
-    static func unread_1ce1dde48(_ flag: Bool, _ tag: Int) { fatalError("UNREAD 0x1ce1dde48") }
+    static func fn_1ce1dde48(_ state: State<Bool>?) -> LazyState<Bool> {
+        guard let state else {   // 0x1ce1ddf50
+            return LazyState(wrappedValue: false)   // 0x1cdeef2a8
+        }
+        return unread_1ce1ddfac(state.wrappedValue)   // 0x1d014c0f0
+    }
+    // UNREAD 0x1ce1ddfac
+    static func unread_1ce1ddfac(_ value: Bool) -> LazyState<Bool> { fatalError("UNREAD 0x1ce1ddfac") }
+    #endif
 }
 
 
