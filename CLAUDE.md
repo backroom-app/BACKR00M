@@ -18,6 +18,7 @@ Run `./gate.sh` before every commit. Build and install only with `scripts/sign-i
 | Play / Shuffle start only through `StartPlayback.album` | `scripts/one-start-playback.sh` + test (gate) |
 | Artist pages use `ArtistSectionHeader`, `EraActionRow` and `ArtistPlayButton` | `scripts/artist-header-one-path.sh`, `scripts/artist-play-one-path.sh` + tests (gate) |
 | Favorite stars (menus and star buttons) come only from `FavoriteSymbol` | `scripts/favorite-symbol-one-path.sh` + `scripts/tests/favorite-symbol*.test.sh` (gate) |
+| Favorites live in `Favorites.json` (Music folder), a plain list of song paths; read and written only by `FavoritesFile` | `scripts/tests/favorites-file.test.sh` (gate) |
 | Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
 | Play/Shuffle rows inside a list sit in `ListActionSection` (no extra padding) | `scripts/list-action-row.sh` + test (gate) |
