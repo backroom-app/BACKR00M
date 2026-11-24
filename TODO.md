@@ -76,7 +76,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Mature-content answers for the age rating.
 
 ## Tooling
-- [ ] Hand-off check at 80% full, with a cold-read test by a fresh Haiku.
+- [x] Hand-off reminder at 80% full (handoff-when-full.py).
+- [ ] Cold-read test of each handoff by a fresh Haiku.
+- [ ] (?) Build stamp location (bottom of Settings, About, or corner label in test builds) + check list after every install.
 - [ ] Spot stuck helpers (no progress for several minutes).
 - [ ] Review last week's chats for where helpers, hand-offs and commits went wrong (Haiku helpers).
 - [ ] Merge the `side` branch into create-backend.
