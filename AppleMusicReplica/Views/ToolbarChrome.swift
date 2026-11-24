@@ -157,17 +157,17 @@ struct DoneCheckBadge: View {
 
 private struct CircleWithTickCutOut: Shape {
     func path(in rect: CGRect) -> Path {
-        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            CGPoint(x: rect.minX + rect.width * x, y: rect.minY + rect.height * y)
-        }
-        var tick = Path()
-        tick.move(to: point(0.30, 0.52))
-        tick.addLine(to: point(0.44, 0.66))
-        tick.addLine(to: point(0.71, 0.37))
-        let tickOutline = tick.strokedPath(
-            StrokeStyle(lineWidth: min(rect.width, rect.height) * 0.12, lineCap: .round, lineJoin: .round)
-        )
-        return Path(ellipseIn: rect).subtracting(tickOutline)
+        let size = min(rect.width, rect.height)
+        let font = UIFont.systemFont(ofSize: size * 0.62, weight: .bold) as CTFont
+        let characters = Array("\u{100185}".utf16)
+        var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+        guard CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count),
+              let glyphPath = CTFontCreatePathForGlyph(font, glyphs[0], nil)
+        else { return Path(ellipseIn: rect) }
+        let bounds = glyphPath.boundingBox
+        let transform = CGAffineTransform(scaleX: 1, y: -1)
+            .translatedBy(x: rect.midX - bounds.midX, y: -rect.midY - bounds.midY)
+        return Path(ellipseIn: rect).subtracting(Path(glyphPath).applying(transform))
     }
 }
 
