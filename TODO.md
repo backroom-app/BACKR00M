@@ -46,7 +46,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Meaning popover and button gap should sit like Settings; "Open in Genius" blue or white?
 
 ## Search
-- [ ] Modules catalog says "Get" for YouTube Music Direct although it is installed: the installed copy came from gliddd4/backroom-ytmusic, the catalog lists backroom-app/streaming; match installed state by module id, not URL (test first).
+- [x] YouTube Music Direct installed from the personal GitHub moves to the Backroom account on launch (ModuleMoves), so Modules no longer says "Get" for it.
 - [ ] (?) Owner: "we shouldn't even have modules for that" (Audius / torrent search as search sources). Ask: block such modules, or drop module search sections from Search entirely?
 - [ ] Owner to check on phone: switcher in glass, rounder results glass, drag bar full screen, source titles no longer pinned bars.
 - [x] Custom search tried and dropped (owner, Nov 24): back on the system search bar. Results glass: no dividers, rounder, shows 5 rows; drag bar pulls it to full screen. Colored genre tiles removed.
