@@ -1,4 +1,4 @@
-import CoreGraphics
+import SwiftUI
 
 var failures = 0
 func expect(_ actual: Int, _ expected: Int, _ name: String) {

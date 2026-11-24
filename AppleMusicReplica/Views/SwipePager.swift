@@ -53,8 +53,7 @@ struct SwipePager<Page: View>: View {
             heldNeighbor = nil
             if pendingPage != nil {
                 pendingPage = nil
-                let travelled = 1 - exp(-Date().timeIntervalSince(slideStart) * 18)
-                dragBase = slideDirection * pageWidth * CGFloat(min(1, travelled))
+                dragBase = slideDirection * pageWidth * PageSwipeLanding.slideProgress(since: slideStart)
             }
         }
         rawDx = dx
@@ -94,7 +93,7 @@ struct SwipePager<Page: View>: View {
         slideStart = Date()
         slideDirection = direction
         heightDriver.run(from: heightProgress, to: 1, duration: 0.2) { heightProgress = $0 }
-        withAnimation(.spring(response: 0.2, dampingFraction: 0.9)) {
+        withAnimation(PageSwipeLanding.slide) {
             dragX = direction * pageWidth
         } completion: {
             guard pendingPage == target else { return }

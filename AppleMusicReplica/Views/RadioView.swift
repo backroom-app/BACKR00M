@@ -202,9 +202,7 @@ struct RadioView: View {
             // spring's progress) and let this drag carry on from there, either way.
             if pendingPage != nil {
                 pendingPage = nil   // its completion must not land the page now
-                let t = Date().timeIntervalSince(slideStart)
-                let travelled = 1 - exp(-t * 18)   // ~ the 0.2s spring's progress
-                dragBase = slideDirection * pageWidth * CGFloat(min(1, travelled))
+                dragBase = slideDirection * pageWidth * PageSwipeLanding.slideProgress(since: slideStart)
             }
         }
         rawDx = dx
@@ -253,7 +251,7 @@ struct RadioView: View {
         slideDirection = direction
         // Slide until the neighbour sits exactly in place, then make it the
         // page — no second slide-in.
-        withAnimation(.spring(response: 0.2, dampingFraction: 0.9)) {
+        withAnimation(PageSwipeLanding.slide) {
             dragX = direction * pageWidth
             StatsSwipeState.shared.progress = direction
         } completion: {
