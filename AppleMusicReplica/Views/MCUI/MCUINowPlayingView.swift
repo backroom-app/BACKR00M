@@ -2567,10 +2567,44 @@ extension MCUI.NowPlayingView {
     // 0x1ce23bf94
     struct PlayerControlsView: View {
         // 0x1cdfb7d2c
-        var body: some View { unread_1cdfb65e4() }
+        var body: some View { fn_1cdfb65e4() }
 
-        // UNREAD 0x1cdfb65e4
-        func unread_1cdfb65e4() -> some View { fatalError("UNREAD 0x1cdfb65e4") }
+        // 0x1cdfb65e4
+        func fn_1cdfb65e4() -> some View {
+            HStack(alignment: .firstTextBaseline, spacing: nil) {   // 0x1d0149600, 0x1d014c1b0
+                fn_1cdfb68b4()   // 0x1cdfb7d38
+            }
+            .accentColor(.secondary)   // 0x1d014beb0, 0x1d0178080
+        }
+
+        // 0x1cdfb68b4
+        @ViewBuilder func fn_1cdfb68b4() -> some View {
+            MCUI.AccessoryButton<A, MCUI.LeadingAccessory<A>>.fn_1cdfb6fa0(MCUI.LeadingAccessory<A>(), "leadingAccessoryButton")   // 0x1cdebdf88
+            MCUI.FlexibleSpacer()   // 0x1ce1f4a18
+            TransportControlsView().fixedSize(horizontal: true, vertical: true)   // 0x1ce032978, 0x1ce134394
+            MCUI.FlexibleSpacer()   // 0x1ce1f4a18
+            MCUI.AccessoryButton<A, MCUI.TrailingAccessory<A>>.fn_1cdfb70d0(MCUI.TrailingAccessory<A>(), "trailingAccessoryButton")   // 0x1cdebdf88
+        }
+    }
+
+    // 0x1ce240598
+    struct TransportControlsView: View {
+        @Environment(MCUI.NPVM.TransportControls.self) var viewModel
+        @MCUI.RootController<A> var controller
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics
+
+        // 0x1ce032978
+        init() {
+            _viewModel = Environment(MCUI.NPVM.TransportControls.self)   // 0x1cded0234, 0x1ce039fb8, 0x1d0148150
+            _controller = MCUI.RootController<A>()   // 0x1cdebdf88
+            _deviceMetrics = Environment(\.mcuiDeviceMetrics)   // 0x1ce1ffa90
+        }
+
+        // 0x1ce03576c
+        var body: some View { unread_1ce032b28() }
+
+        // UNREAD 0x1ce032b28
+        func unread_1ce032b28() -> some View { fatalError("UNREAD 0x1ce032b28") }
     }
 
     // 0x1ce23caac
@@ -2632,6 +2666,98 @@ extension MCUI.NowPlayingView {
                     .modifier(TrackSectionsPlatterModifier())   // 0x1ce00442c, 0x1d014ba30
                     .transition(OpacityTransition())   // 0x1d0149580, 0x1ce0fd03c
             }
+        }
+    }
+}
+
+extension MCUI {
+    // 0x1ce23c110
+    fileprivate struct AccessoryButton<A: NowPlayingController, B: View>: View {
+        var button: B
+        var automationIdentifier: String
+        var alignment: Alignment
+        var lookupID: MCUI.NowPlayingLookupID
+        @Environment(\.mcuiDeviceMetrics.fn_1cdefcab0) var margin: CGFloat
+
+        // 0x1cdfb6fa0
+        static func fn_1cdfb6fa0(_ button: B, _ automationIdentifier: String) -> Self {
+            Self(
+                button: button,
+                automationIdentifier: automationIdentifier,
+                alignment: Alignment(horizontal: .leading, vertical: .firstTextBaseline),   // 0x1d0149980, 0x1d0149600
+                lookupID: MCUI.NowPlayingLookupID(id: .internal("LeadingAccessoryButton"))
+            )   // 0x1ce1f49c8
+        }
+
+        // 0x1cdfb70d0
+        static func fn_1cdfb70d0(_ button: B, _ automationIdentifier: String) -> Self {
+            Self(
+                button: button,
+                automationIdentifier: automationIdentifier,
+                alignment: Alignment(horizontal: .trailing, vertical: .firstTextBaseline),   // 0x1d0149990, 0x1d0149600
+                lookupID: MCUI.NowPlayingLookupID(id: .internal("TrailingAccessoryButton"))
+            )   // 0x1ce1f49c8
+        }
+
+        // 0x1cdfb7c6c
+        var body: some View { unread_1cdfb7268() }
+
+        // UNREAD 0x1cdfb7268
+        func unread_1cdfb7268() -> some View { fatalError("UNREAD 0x1cdfb7268") }
+    }
+
+    // 0x1ce23c0a8
+    fileprivate struct LeadingAccessory<A: NowPlayingController>: View {
+        @MCUI.RootController<A> var controller
+
+        init() {
+            _controller = MCUI.RootController<A>()   // 0x1cdebdf88
+        }
+
+        // 0x1cdfb8078
+        var body: some View { unread_1cdfb7da0() }
+
+        // UNREAD 0x1cdfb7da0
+        func unread_1cdfb7da0() -> some View { fatalError("UNREAD 0x1cdfb7da0") }
+    }
+
+    // 0x1ce23c04c
+    fileprivate struct FlexibleSpacer: View {
+        @Environment(\.layout) var layout: MCUI.DeviceMetricsLayout?
+
+        // 0x1cdfb7d28
+        var body: some View { unread_1cdfb7c70() }
+
+        // UNREAD 0x1cdfb7c70
+        func unread_1cdfb7c70() -> some View { fatalError("UNREAD 0x1cdfb7c70") }
+    }
+
+    // 0x1ce23bff0
+    fileprivate struct TrailingAccessory<A: NowPlayingController>: View {
+        @MCUI.RootController<A> var controller
+
+        init() {
+            _controller = MCUI.RootController<A>()   // 0x1cdebdf88
+        }
+
+        // 0x1cdfb8364
+        var body: some View { unread_1cdfb808c() }
+
+        // UNREAD 0x1cdfb808c
+        func unread_1cdfb808c() -> some View { fatalError("UNREAD 0x1cdfb808c") }
+    }
+}
+
+extension MCUI.NPVM.DeviceMetrics {
+    // 0x1cdefcab0
+    var fn_1cdefcab0: CGFloat {
+        switch layout {
+        case .compact?:
+            return size!.width < 375 ? 5 : 10
+        case .compactLandscape?:
+            return size!.width < 730 ? 5 : 10
+        default:
+            return 10
         }
     }
 }
@@ -2783,10 +2909,20 @@ extension MCUI {
         // 0x1ce23ab58
         struct CloseButtonStyle: ButtonStyle {
             // 0x1cdf85878
-            func makeBody(configuration: Configuration) -> some View { unread_1cdf8529c(configuration) }
+            func makeBody(configuration: Configuration) -> some View { fn_1cdf8529c(configuration) }
 
-            // UNREAD 0x1cdf8529c
-            func unread_1cdf8529c(_ configuration: Configuration) -> some View { fatalError("UNREAD 0x1cdf8529c") }
+            // 0x1cdf8529c
+            func fn_1cdf8529c(_ configuration: Configuration) -> some View {
+                configuration.label   // 0x1d014a260
+                    .labelStyle(.iconOnly)   // 0x1d0149690, 0x1d014af00
+                    .imageScale(.large)   // 0x1ce1f2208
+                    .fontWeight(.semibold)   // 0x1d014a940, 0x1d014aee0
+                    .foregroundStyle(Color.white)   // 0x1d014be30
+                    .frame(width: 42, height: 42, alignment: .center)   // 0x1d01483e0
+                    .contentShape(Rectangle())   // 0x1e6360410
+                    .environment(\.colorScheme, .dark)   // 0x1ce1f2258
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // 0x1d013d450, 0x1d014b260
+            }
         }
     }
 
