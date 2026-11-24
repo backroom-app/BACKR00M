@@ -237,6 +237,7 @@ struct LibraryView: View {
             }
             .fullScreenCover(isPresented: $showSearch) {
                 SearchView(query: $searchQuery, fieldActive: $searchFieldActive)
+                    .ignoresSafeArea(.keyboard)
                     .presentationBackground(.clear)
             }
             .onChange(of: searchFieldActive) { _, active in
