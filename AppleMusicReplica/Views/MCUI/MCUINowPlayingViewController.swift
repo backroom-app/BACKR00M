@@ -294,6 +294,8 @@ extension MCUI {
         var subscriptions: Set<AnyCancellable> = []                 // 0x1ce1bf870
         var onCollapseBegan: ((Bool) -> Void)?
         var onCollapseEnded: ((Bool) -> Void)?
+        var f_0xe08: _UIViewGlass?                                   // 0x1e6368e08
+        var f_0xe10: UIView?                                         // 0x1e6368e10
 
         // 0x1ce1bf194
         func fn_1ce1bf194() {
@@ -317,8 +319,7 @@ extension MCUI {
                     self?.fn_1ce1bef9c()   // 0x1ce1beea0
                 }
             }
-            AnyCancellable { task.cancel() }   // 0x1ce1beb5c
-                .store(in: &subscriptions)   // 0x1ce1be97c
+            _ = subscriptions.insert(AnyCancellable { task.cancel() })   // 0x1ce1be97c, 0x1ce1beb5c, 0x1cdf5f538, 0x1ce074d08
 #endif
         }
 
@@ -436,7 +437,6 @@ extension MCUI {
     // 0x1ce1c1e00, 0x1ce1ba930, 0x1ce1bac2c
     // 0x1ce1bbe84, 0x1ce1c264c
     // 0x1ce1c36ec, 0x1ce1c310
-    // UNREAD 0x1ce1bc0b0, 0x1ce1bc308
     // 0x1ce1b5aa0, 0x1ce1b61e8, 0x1ce1b6a6c, 0x1ce1b6ea8, 0x1ce1b74d0
     // 0x1ce1b782c, 0x1ce1b7cf4, 0x1ce1b8270, 0x1ce1b8c38, 0x1ce1b8fc4, 0x1ce1b93e0
     // 0x1ce1b9694, 0x1ce1b9b08, 0x1ce1ba86c, 0x1ce1ba8e8, 0x1ce1babd0
@@ -684,8 +684,6 @@ extension MCUI {
     class NowPlayingViewController<Controller: NowPlayingController>: UIViewController, UIContextMenuInteractionDelegate, UIViewControllerTransitioningDelegate, UISheetPresentationControllerDelegate {
         var nowPlayingController: Controller                                    // 0x1cded4bb4
         var f_0x790: AnyObject?                                                 // 0x1cdee4964
-        var f_0xe08: _UIViewGlass?
-        var f_0xe10: UIView?
         var f_0x888: AnyObject?
         weak var f_0xa88_weak: AnyObject?
         var f_0x7b8: AnyCancellable?
@@ -929,10 +927,11 @@ extension MCUI {
             }
             // 0x1ce1b930c
             if isMiniPlayerInstalled {
-                _ = expandedVC!
+                let expanded = expandedVC!
                 let collapsed = collapsedVC!
                 let style = collapsed.miniPlayerContainer.traitCollection.userInterfaceStyle
-                fn_1ce1b6a6c(style, 1)
+                // 0x1ce1b9380
+                expanded.fn_1ce1b6a6c(style, 1)
             }
             // 0x1ce1b9388
             fn_1ce1b9b08()
@@ -1068,16 +1067,16 @@ extension MCUI {
                             }
                         }
                     }
-                    if !transitionContext.isInteractive {                        // 0x1ce1bc0bc
+                    if !transitionContext.isInteractive {                        // 0x1ce1bc0b0, 0x1ce1bc0bc
                         host.fn_1ce1ba13c(!reversed)                         // 0x1ce1bc0c4
                     }
-                    UIView.performWithoutAnimation {   // 0x1ce1c2658
+                    UIView.performWithoutAnimation {   // 0x1ce1bc1a0, 0x1ce1b3b44, 0x1cdf2b5d4, 0x1ce1c2658
                         host.fn_1ce1bc350()   // 0x1ce1bc350
                     }
-                    UIView.performWithoutAnimation {   // 0x1ce1c26a0
+                    UIView.performWithoutAnimation {   // 0x1ce1bc2a4, 0x1ce1b3b44, 0x1ce1c3310, 0x1ce1c26a0
                         host.fn_1ce1bc3c4(reversed: reversed, ctx: transitionContext) // 0x1ce1bc3c4
                     }
-                }
+                }                                                                // 0x1ce1bc308
                 isPrepared = true                                                // 0x1ce1bbdfc
             }
 
@@ -1209,7 +1208,7 @@ extension NowPlayingViewController {
 // 0x1ce1beb3c
 // 0x1ce1beb5c
 // 0x1ce074d08
-// UNREAD 0x1ce1be97c
+// 0x1ce1be97c
 // 0x1ce1b4094
 // 0x1ce1b4620
 
@@ -1294,7 +1293,7 @@ func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
         }
     } // 0x1ce1ba5e4
 }
-// UNREAD 0x1ce1b9bec
+// 0x1ce1b9bec
 #endif
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 // 0x1ce1c2780
