@@ -1027,7 +1027,7 @@ extension MCUI.Scrubber.CompanionViews {
 
         // 0x1ce064da0
         var body: some View {
-            unread_1ce064da0(self)
+            fn_1ce064da0(self)
         }
     }
 
@@ -1038,7 +1038,7 @@ extension MCUI.Scrubber.CompanionViews {
 
         // 0x1ce066454
         var body: some View {
-            unread_1ce066454(self)
+            fn_1ce066454(self)
         }
     }
 
@@ -1055,7 +1055,7 @@ extension MCUI.Scrubber.CompanionViews {
 
         // 0x1ce0660b0
         var body: some View {
-            unread_1ce0660b0(self)
+            fn_1ce0660b0(self)
         }
     }
 
@@ -1065,7 +1065,7 @@ extension MCUI.Scrubber.CompanionViews {
 
         // 0x1ce06523c
         var body: some View {
-            unread_1ce06523c(self)
+            fn_1ce06523c(self)
         }
     }
 
@@ -1085,7 +1085,7 @@ extension MCUI.Scrubber.CompanionViews {
 
         // 0x1ce067b3c
         var body: some View {
-            unread_1ce067b3c(self)
+            fn_1ce067b3c(self)
         }
 
         // 0x1ce2424f4
@@ -1096,17 +1096,326 @@ extension MCUI.Scrubber.CompanionViews {
     }
 }
 
-// UNREAD 0x1ce06523c
-func unread_1ce06523c<A: View, B: View, C: View, D: View>(_ view: MCUI.Scrubber<A, B, C>.CompanionViews.ViewThatExists<D>) -> some View { fatalError("UNREAD 0x1ce06523c") }
-// UNREAD 0x1ce067b3c
-func unread_1ce067b3c<A: View, B: View, C: View, D: View>(_ pool: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool<D>) -> some View { fatalError("UNREAD 0x1ce067b3c") }
+// 0x1ce06523c, 0x1ce064eb8
+func fn_1ce06523c<A: View, B: View, C: View, D: View>(_ view: MCUI.Scrubber<A, B, C>.CompanionViews.ViewThatExists<D>) -> some View {
+    // 0x1d016d0b0
+    Group(subviews: view.subviews) { collection in
+        // 0x1ce065004, 0x1ce04c0b0, 0x1d016d1d0
+        collection.first.id(collection.first?.id)
+    }
+}
 
-// UNREAD 0x1ce064da0
-func unread_1ce064da0<A: View, B: View, C: View, D: View>(_ button: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton<D>) -> some View { fatalError("UNREAD 0x1ce064da0") }
-// UNREAD 0x1ce066454
-func unread_1ce066454<A: View, B: View, C: View>(_ view: MCUI.Scrubber<A, B, C>.CompanionViews.CenterCompanionView) -> some View { fatalError("UNREAD 0x1ce066454") }
-// UNREAD 0x1ce0660b0
-func unread_1ce0660b0<A: View, B: View, C: View>(_ label: MCUI.Scrubber<A, B, C>.CompanionViews.SensitivityLabel) -> some View { fatalError("UNREAD 0x1ce0660b0") }
+// 0x1ce064da0, 0x1ce064800
+@ViewBuilder
+func fn_1ce064da0<A: View, B: View, C: View, D: View>(_ button: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton<D>) -> some View {
+    if let action = button.action {
+        // 0x1d014c150, 0x1cdf2b5d4, 0x1ce083228
+        Button(action: action.handler) {
+            fn_1ce064d08(button)
+        }
+        // 0x1d0148d80, 0x1d014af40
+        .buttonStyle(PlainButtonStyle())
+    } else {
+        button.content
+    }
+}
+
+// 0x1ce064d08
+func fn_1ce064d08<A: View, B: View, C: View, D: View>(_ button: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton<D>) -> some View {
+    // 0x1ce07f408, 0x1ce083260, 0x1d014b090
+    button.content.contentShape(Rectangle().inset(by: -10), eoFill: false)
+}
+
+// 0x1ce066454, 0x1ce0660b4
+func fn_1ce066454<A: View, B: View, C: View>(_ view: MCUI.Scrubber<A, B, C>.CompanionViews.CenterCompanionView) -> some View {
+    // 0x1d016d0b0
+    Group(subviews: view.customCenterAccessory) { collection in
+        fn_1ce066314(collection)
+    }
+    // 0x1ce083088, 0x1d014ba30
+    .modifier(MCUI.Scrubber<A, B, C>.CompanionViews.CustomAccessoriesStyle())
+}
+
+// 0x1ce066314
+@ViewBuilder
+func fn_1ce066314(_ collection: SubviewsCollection) -> some View {
+    if !collection.isEmpty {
+        // 0x1d0149600
+        HStack(alignment: .firstTextBaseline, spacing: nil) {
+            collection
+        }
+    }
+}
+
+extension MCUI.Scrubber.CompanionViews {
+    // 0x1ce2428a0
+    struct CustomAccessoriesStyle: ViewModifier {
+        // 0x1ce0654a4, 0x1ce065240
+        func body(content: Content) -> some View {
+            // 0x1ce06e9a4, 0x1d014a890, 0x1d014b840
+            content
+                .font(global_1e6378408.0.monospacedDigit())
+                // 0x1ce06e558, 0x1cdf7e198, 0x1d014b280
+                .foregroundStyle(global_1e6378420)
+        }
+    }
+}
+
+// 0x1cdfe7f30
+let global_1e6378290 = Color.white
+
+// 0x1cdfe7f64, 0x1cdfe7f78
+let global_1e6378268 = Color.white.opacity(0.18)
+
+// 0x1ce06e9a4
+let global_1e6378408: (Font, AnyShapeStyle, AnyShapeStyle) = (
+    Font.caption.bold(),
+    AnyShapeStyle(MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(global_1e6378290), highContrast: AnyShapeStyle(HierarchicalShapeStyle.primary))),
+    AnyShapeStyle(MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(global_1e6378268), highContrast: AnyShapeStyle(HierarchicalShapeStyle.secondary)))
+)
+
+// 0x1ce06e558
+let global_1e6378420 = MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(Color.white.opacity(0.25).blendMode(.plusLighter)), highContrast: AnyShapeStyle(HierarchicalShapeStyle.secondary))
+
+// 0x1ce06eb7c
+let global_1e63783f8: (Font, AnyShapeStyle) = (
+    Font.caption.bold(),
+    AnyShapeStyle(MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(global_1e6378268), highContrast: AnyShapeStyle(HierarchicalShapeStyle.primary)))
+)
+
+// 0x1ce0660b0, 0x1ce0654b8
+func fn_1ce0660b0<A: View, B: View, C: View>(_ label: MCUI.Scrubber<A, B, C>.CompanionViews.SensitivityLabel) -> some View {
+    Group {
+        // 0x1ce065650
+        fn_1ce065650(label)
+    }
+    // 0x1ce06eb7c
+    .font(global_1e63783f8.0)
+    .foregroundStyle(global_1e63783f8.1)
+    .fixedSize(horizontal: false, vertical: true)
+}
+
+// 0x1ce065650
+@ViewBuilder
+func fn_1ce065650<A: View, B: View, C: View>(_ label: MCUI.Scrubber<A, B, C>.CompanionViews.SensitivityLabel) -> some View {
+    // 0x1cdedae08
+    if label.multipleLinesAllowed {
+        // 0x1d014a730, 0x1d014a750, 0x1d014a740, 0x1ce065b28, 0x1d0178120
+        unread_1d0178120(
+            ViewThatFits(in: [.horizontal, .vertical]) {
+                fn_1ce065b28(label.sensitivity)
+            }
+            .lineLimit(2)
+            .multilineTextAlignment(.center),
+            0.8
+        )
+    } else {
+        // 0x1ce07f438, 0x1cdffe964, 0x1e01074e0, 0x1d013d3a0, 0x1d014ace0
+        Text(label.dynamicTypeSize <= .xLarge ? fn_1ce04d8f0(label.sensitivity) : fn_1ce065cb4(label.sensitivity))
+            .lineLimit(1)
+    }
+}
+
+// UNREAD 0x1d0178120
+func unread_1d0178120<V: View>(_ view: V, _ multiple: CGFloat) -> some View { fatalError("UNREAD 0x1d0178120") }
+
+// 0x1ce065b28
+@ViewBuilder
+func fn_1ce065b28(_ sensitivity: MCUI.ScrubSensitivity) -> some View {
+    // 0x1d014ace0
+    Text(fn_1ce04d8f0(sensitivity))
+    Text(fn_1ce065cb4(sensitivity))
+}
+
+// 0x1ce06ee7c
+let global_1e63783c0 = MCUI.ScrubSensitivity(rawValue: 1)
+// 0x1ce06ee8c
+let global_1e63783c8 = MCUI.ScrubSensitivity(rawValue: 2)
+// 0x1ce06ee9c
+let global_1e63783d0 = MCUI.ScrubSensitivity(rawValue: 3)
+
+// 0x1ce04d8f0
+func fn_1ce04d8f0(_ sensitivity: MCUI.ScrubSensitivity) -> String {
+    // 0x1d013d470, 0x1d013c960, 0x1d015f380
+    if sensitivity == global_1e6378370 {
+        return String(localized: String.LocalizationValue("Regular-Speed Scrubbing"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Scrubbing through media at the normal sensitivity")
+    }
+    if sensitivity == global_1e63783c0 {
+        return String(localized: String.LocalizationValue("Half-Speed Scrubbing"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Scrubbing through media at half sensitivity")
+    }
+    if sensitivity == global_1e63783c8 {
+        return String(localized: String.LocalizationValue("Quarter-Speed Scrubbing"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Scrubbing through media at one quarter sensitivity")
+    }
+    if sensitivity == global_1e63783d0 {
+        return String(localized: String.LocalizationValue("Fine-Speed Scrubbing"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Scrubbing through media at a very low sensitivity")
+    }
+    return ""
+}
+
+// 0x1ce065cb4
+func fn_1ce065cb4(_ sensitivity: MCUI.ScrubSensitivity) -> String {
+    // 0x1d013d470, 0x1d013c960, 0x1d015f380
+    if sensitivity == global_1e6378370 {
+        return String(localized: String.LocalizationValue("Regular-Speed"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Scrubbing through media at the normal sensitivity")
+    }
+    if sensitivity == global_1e63783c0 {
+        return String(localized: String.LocalizationValue("Half-Speed"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Scrubbing through media at half sensitivity")
+    }
+    if sensitivity == global_1e63783c8 {
+        return String(localized: String.LocalizationValue("Quarter-Speed"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Scrubbing through media at one quarter sensitivity")
+    }
+    if sensitivity == global_1e63783d0 {
+        return String(localized: String.LocalizationValue("Fine-Speed"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Scrubbing through media at a very low sensitivity")
+    }
+    return ""
+}
+
+// 0x1ce067b3c, 0x1ce066c34
+@ViewBuilder
+func fn_1ce067b3c<A: View, B: View, C: View, D: View>(_ pool: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool<D>) -> some View {
+    // 0x1ce2028e0
+    if pool.viewModel.interactionModel.playhead.scrubState != .tracking {
+        // 0x1d016d0b0, 0x1ce0831f4
+        Group(subviews: pool.customAccessory) { collection in
+            MCUI.Scrubber<A, B, C>.CompanionViews.fn_1ce067720(collection)
+        }
+    }
+    let alignment: Alignment = pool.position == .trailing ? .trailing : .leading
+    let identifier = pool.position == .trailing ? "playbackSlider.trailingTimestamp" : "playbackSlider.leadingTimestamp"
+    ZStack(alignment: alignment) {
+        // 0x1ce067990
+        fn_1ce067990(pool)
+    }
+    // 0x1cdedae08
+    .opacity(pool.showTimeLabels ? 1 : 0)
+    // 0x1ce2030c0, 0x1cdeeeab4, 0x1e0169448
+    .modifier(MCUI.AutomationModifier(identifier: identifier, attributes: []))
+    // 0x1d014a430, 0x1d014b5b0
+    .accessibilityElement(children: .combine)
+    // 0x1ce06651c, 0x1d014b430
+    .accessibilityLabel(MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool<D>.fn_1ce06651c(pool.position))
+    // 0x1ce066884, 0x1ce0666f8, 0x1d0148b30
+    .accessibilityValue(pool.position == .trailing ? pool.viewModel.fn_1ce066884() : pool.viewModel.fn_1ce0666f8())
+    // 0x1d0148b50
+    .accessibilityHidden(!pool.showTimeLabels)
+}
+
+extension MCUI.Scrubber.CompanionViews {
+    // 0x1ce067720
+    @ViewBuilder
+    static func fn_1ce067720(_ collection: SubviewsCollection) -> some View {
+        if !collection.isEmpty {
+            // 0x1d0149600, 0x1ce083088, 0x1d014ba30
+            HStack(alignment: .firstTextBaseline, spacing: nil) {
+                collection
+            }
+            .modifier(CustomAccessoriesStyle())
+        }
+    }
+}
+
+// 0x1ce067990
+@ViewBuilder
+func fn_1ce067990<A: View, B: View, C: View, D: View>(_ pool: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool<D>) -> some View {
+    // 0x1ce203c90, 0x1ce203cb8, 0x1ce202f20, 0x1ce202f48
+    let textKeyPath: KeyPath<MCUI.ScrubberViewModel, String> = pool.position == .trailing ? \.fn_1ce04d5b8 : \.fn_1ce051614
+    let widestKeyPath: KeyPath<MCUI.ScrubberViewModel, String> = pool.position == .trailing ? \.widestTrailingTimestamp : \.widestLeadingTimestamp
+    // 0x1d013fce0, 0x1ce2028e0
+    MCUI.TimedView(text: pool.viewModel[keyPath: textKeyPath], isActive: pool.viewModel.interactionModel.playhead.scrubState == .tracking)
+    MCUI.TimedView(text: pool.viewModel[keyPath: widestKeyPath], isActive: pool.viewModel.interactionModel.playhead.scrubState == .tracking)
+        .hidden()
+}
+
+extension MCUI.Scrubber.CompanionViews.AccessoryViewsPriorityPool {
+    // 0x1ce06651c
+    static func fn_1ce06651c(_ position: Position) -> String {
+        // 0x1d013d470, 0x1d013c960, 0x1d015f380
+        if position == .trailing {
+            return String(localized: String.LocalizationValue("Time remaining"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Accessibility label for the media scrubber's remaining time label.")
+        }
+        return String(localized: String.LocalizationValue("Time elapsed"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Accessibility label for the media scrubber's elapsed time label.")
+    }
+}
+
+extension MCUI {
+    // 0x1ce24284c
+    struct TimedView: View {
+        var text: String
+        var isActive: Bool
+
+        // 0x1ce068e44
+        var body: some View {
+            unread_1ce068e44(self)
+        }
+    }
+}
+
+// UNREAD 0x1ce068e44
+func unread_1ce068e44(_ view: MCUI.TimedView) -> some View { fatalError("UNREAD 0x1ce068e44") }
+
+// 0x1ce04c5ec
+let global_1e63783e8: AVTimeFormatter = {
+    let formatter = AVTimeFormatter()
+    formatter.setStyle(1)
+    return formatter
+}()
+
+// 0x1ce04c62c
+let global_1e63783f0: AVTimeFormatter = {
+    let formatter = AVTimeFormatter()
+    formatter.setStyle(2)
+    return formatter
+}()
+
+// 0x1ce04c66c
+let global_1e6378360 = String(localized: String.LocalizationValue("Zero"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Accessibility label representing missing time value.")
+
+extension MCUI.ScrubberViewModel {
+    // 0x1ce051614, 0x1ce066458, 0x1cdf0a5e0, 0x1ce202fc8
+    var fn_1ce051614: String {
+        showPlaceholderLabels ? "--:--" : interactionModel.fn_1ce0516d0()
+    }
+
+    // 0x1ce04d5b8, 0x1cdf0a5b4
+    var fn_1ce04d5b8: String {
+        // 0x1ce202840
+        guard let duration = interactionModel.playhead.sections.duration else { return "--:--" }
+        // 0x1ce202fc8
+        if showPlaceholderLabels { return "--:--" }
+        // 0x1ce202930, 0x1d00e5440, 0x1d013d4c0
+        return global_1e63783f0.string(fromSeconds: duration - Double(interactionModel.playhead.leadingTimestampTime))
+    }
+
+    // 0x1ce066884
+    func fn_1ce066884() -> String {
+        // 0x1ce202fc8
+        if showPlaceholderLabels { return global_1e6378360 }
+        // 0x1ce202840
+        guard let duration = interactionModel.playhead.sections.duration else { return global_1e6378360 }
+        // 0x1ce202930
+        let remaining = duration - Double(interactionModel.playhead.leadingTimestampTime)
+        // 0x1d0178520
+        return AXDurationStringForDuration(remaining >= 0 ? remaining : 0) ?? global_1e6378360
+    }
+
+    // 0x1ce0666f8
+    func fn_1ce0666f8() -> String {
+        // 0x1ce202fc8
+        if showPlaceholderLabels { return global_1e6378360 }
+        // 0x1ce202930, 0x1d0178520
+        return AXDurationStringForDuration(Double(interactionModel.playhead.leadingTimestampTime)) ?? global_1e6378360
+    }
+}
+
+extension MCUI.ScrubberInteractionViewModel {
+    // 0x1ce0516d0
+    func fn_1ce0516d0() -> String {
+        // 0x1ce202840
+        if playhead.sections.duration == nil { return "--:--" }
+        // 0x1ce04c5ec, 0x1ce202930, 0x1d00e5440, 0x1d013d4c0
+        return global_1e63783e8.string(fromSeconds: Double(playhead.leadingTimestampTime))
+    }
+}
 
 extension MCUI {
     // 0x1ce242284
