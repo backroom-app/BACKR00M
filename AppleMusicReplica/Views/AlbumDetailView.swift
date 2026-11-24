@@ -1443,13 +1443,6 @@ struct AlbumDetailView: View {
                     Label("Download Offline", systemImage: DownloadMenuSymbol.name)
                 }
             }
-            if onEditSongTags != nil {
-                Button {
-                    onEditSongTags?(song)
-                } label: {
-                    Label("Edit Tags…", systemImage: "tag")
-                }
-            }
             if onReportSong != nil {
                 Button(role: .destructive) {
                     onReportSong?(song)
@@ -1461,7 +1454,7 @@ struct AlbumDetailView: View {
                 Button {
                     onShowSongInfo?(song)
                 } label: {
-                    Label("Track Info & Specs…", systemImage: "info.circle")
+                    Label("Track Info…", systemImage: "info.circle")
                 }
             }
             let duplicates = duplicateCopies?(song) ?? []
