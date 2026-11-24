@@ -32,6 +32,27 @@ final class TrackerRulesTests: XCTestCase {
         XCTAssertNil(TrackerRules.featuredArtists(in: "Song (prod. Pi'erre Bourne)"))
     }
 
+    func testSplitTitleFeatureMovesFeatTagOutOfTitle() {
+        let paren = TrackerRules.splitTitleFeature("Might (feat. Gunna)")
+        XCTAssertEqual(paren.title, "Might")
+        XCTAssertEqual(paren.featured, "Gunna")
+        let ft = TrackerRules.splitTitleFeature("Pain 1993 [ft. All Stars]")
+        XCTAssertEqual(ft.title, "Pain 1993")
+        XCTAssertEqual(ft.featured, "All Stars")
+        let bare = TrackerRules.splitTitleFeature("Watch featuring Travis Scott")
+        XCTAssertEqual(bare.title, "Watch")
+        XCTAssertEqual(bare.featured, "Travis Scott")
+    }
+
+    func testSplitTitleFeatureLeavesWithAndPlainTitles() {
+        let with = TrackerRules.splitTitleFeature("Dancing with Myself")
+        XCTAssertEqual(with.title, "Dancing with Myself")
+        XCTAssertNil(with.featured)
+        let plain = TrackerRules.splitTitleFeature("Neon Lights")
+        XCTAssertEqual(plain.title, "Neon Lights")
+        XCTAssertNil(plain.featured)
+    }
+
     func testTrackerDateTakesFirstFullDateElseBareYear() {
         let calendar = Calendar(identifier: .gregorian)
         func ymd(_ string: String) -> [Int]? {

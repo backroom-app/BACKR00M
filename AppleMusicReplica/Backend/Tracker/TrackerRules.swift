@@ -141,6 +141,22 @@ enum TrackerRules {
         return nil
     }
 
+    static func splitTitleFeature(_ title: String) -> (title: String, featured: String?) {
+        let pattern = #"\s*(?:[\(\[]\s*(?:feat\.?|ft\.?|featuring)\s+([^)\]]+)[\)\]]|\s(?:feat\.?|ft\.?|featuring)\s+(.+))\s*$"#
+        guard let rx = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
+              let m = rx.firstMatch(in: title, options: [], range: NSRange(title.startIndex..., in: title)),
+              let whole = Range(m.range, in: title) else {
+            return (title, nil)
+        }
+        let groupRange = m.range(at: 1).location != NSNotFound ? m.range(at: 1) : m.range(at: 2)
+        let featured = Range(groupRange, in: title).map {
+            title[$0].trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let rest = String(title[..<whole.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let featured, !featured.isEmpty, !rest.isEmpty else { return (title, nil) }
+        return (rest, featured)
+    }
+
     private static func parenFeature(_ s: String) -> String? {
         guard let rx = try? NSRegularExpression(
             pattern: #"\((?:feat\.?|ft\.?|featuring|with)\s+([^)]+)\)"#,
