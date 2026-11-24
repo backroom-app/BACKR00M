@@ -1,4 +1,5 @@
 import AVFoundation
+import Combine
 import SwiftUI
 import TipKit
 import UIKit
@@ -12,9 +13,7 @@ import UIKit
 struct AlbumDetailView: View {
     let album: Album
     @ObservedObject private var favorites = FavoritesStore.shared
-    /// Live download jobs: the header ring's progress and the rows' offline
-    /// discs both read this, so a download started anywhere updates here.
-    @ObservedObject private var downloads = OfflineDownloadManager.shared
+    @StateObject private var rowAccessories = DownloadAccessoryIDs()
     @ObservedObject private var pins = AlbumPinStore.shared
     @State private var showQuality = false
     @State private var showArtists = false
@@ -120,7 +119,6 @@ struct AlbumDetailView: View {
     // `album` (see onChange below) so store-driven changes always land.
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
-    @State private var arrived = false
     /// Download ring state. Nil = derive it from what is on disk; once the
     /// owner taps Download the sequence drives it to `.downloaded`.
     @State private var downloadPhase: AlbumDownloadPhase? = nil
@@ -452,11 +450,6 @@ struct AlbumDetailView: View {
         .usesToolbarBackgroundSetting()
         // Apple's album page keeps the iOS 26 soft fade even on iOS 27.
         .scrollEdgeEffectStyle(.soft, for: .top)
-        // The whole page ignores touches until the push/zoom has landed (taps
-        // mid-flight hit Play/Shuffle or a row). Ends on UIKit's own transition
-        // completion, not a guessed timer, and greys nothing.
-        .allowsHitTesting(arrived)
-        .background(TransitionEndProbe { arrived = true })
         // Store-driven changes (playlist delete/reorder from the owner) must
         // land: State survives param updates, so resync from the new album.
         .onChange(of: album.songs) { _, newSongs in
@@ -605,45 +598,12 @@ struct AlbumDetailView: View {
 
     // MARK: - album download state
 
-    /// Aggregate download progress (0...1) across the album's playable rows.
-    /// This row's live download fraction, or nil when the track has no job
-    /// running. Apple rings EVERY row while an album downloads (the 2026-10-28
-    /// 4:38 capture), so the row accessory asks this before falling back to
-    /// the offline disc.
-    /// Offline as of right now: the snapshot flag, or a download job that
-    /// just finished (the snapshot only refreshes when the whole batch ends,
-    /// so each row's disc waited for the last song).
-    private func isOfflineNow(_ song: Song) -> Bool {
-        if song.isOffline { return true }
-        guard let id = song.sourceID, let job = downloads.state(for: id) else { return false }
-        return job.isCompleted && job.error == nil
-    }
-
-    private func rowDownloadProgress(_ song: Song) -> Double? {
-        guard let id = song.sourceID, let job = downloads.state(for: id),
-              !job.isCompleted, job.error == nil else { return nil }
-        return job.progress
-    }
-
     private var downloadStatuses: [TrackDownloadStatus] {
-        songs.map { song in
-            let job = song.sourceID.flatMap { downloads.jobs[$0] }
-            return TrackDownloadStatus.make(
-                isOffline: isOfflineNow(song),
-                job: job.map { DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error) },
-                skipped: song.pending)
-        }
+        AlbumRowDownload.statuses(songs)
     }
 
     private var liveDownloadFraction: Double {
         AlbumDownloadSummary.fraction(downloadStatuses)
-    }
-
-    /// What the header circle draws. Until the owner taps Download this is
-    /// derived from what is actually on disk (an album whose files are all
-    /// local is already downloaded), then the tapped sequence owns it.
-    private var displayedDownloadPhase: AlbumDownloadPhase {
-        downloadPhase ?? AlbumDownloadSummary.phase(downloadStatuses)
     }
 
     /// "Remove Download" behind the checkmark: delete this album's offline
@@ -1068,12 +1028,11 @@ struct AlbumDetailView: View {
                 // Apple's third circle is stateful: arrow -> spinning ring ->
                 // ring + square (live progress) -> checkmark. Same 48pt
                 // circle in every state, so the row never shifts.
-                AlbumDownloadControl(phase: displayedDownloadPhase,
-                                     fraction: liveDownloadFraction) {
+                AlbumDownloadHost(songs: songs, phase: downloadPhase) { phase in
                     // A downloaded album's check takes the opposite action,
                     // same as Apple: remove every offline copy and go back to
                     // streaming.
-                    if displayedDownloadPhase == .downloaded {
+                    if phase == .downloaded {
                         // Never act on the tap alone: one circle stands for
                         // both "free the storage" and "lose the album", and
                         // deleting is irreversible.
@@ -1308,11 +1267,7 @@ struct AlbumDetailView: View {
             HStack(spacing: 0) {
                 // Apple's offline disc: filled circle, arrow knocked out of
                 // it, 12.5pt, left of the dots on the title's line.
-                if isOfflineNow(song), !song.pending {
-                    DownloadedTrackDisc()
-                } else if !song.pending, let progress = rowDownloadProgress(song) {
-                    RowDownloadRing(progress: progress)
-                }
+                RowDownloadAccessory(song: song)
                 // The badge is a TAPPABLE Menu (per-copy archive choices);
                 // it still emits nothing on non-duplicate rows, so their
                 // layout is untouched.
@@ -1608,7 +1563,7 @@ struct AlbumDetailView: View {
     private func trailingReserve(for song: Song) -> CGFloat {
         guard !song.pending else { return 0 }
         var w: CGFloat = 28
-        if isOfflineNow(song) || rowDownloadProgress(song) != nil { w += 26 }
+        if song.isOffline || song.sourceID.map(rowAccessories.ids.contains) == true { w += 26 }
         if song.isDuplicate { w += 38 }
         return w
     }
@@ -1683,11 +1638,7 @@ struct AlbumDetailView: View {
                     }
                 }
                 HStack(spacing: 0) {
-                    if isOfflineNow(song), !song.pending {
-                        DownloadedTrackDisc()
-                    } else if !song.pending, let progress = rowDownloadProgress(song) {
-                        RowDownloadRing(progress: progress)
-                    }
+                    RowDownloadAccessory(song: song)
                     dotsMenu(for: song)
                 }
             }
@@ -2242,45 +2193,76 @@ private struct QualityPopover: View {
 }
 
 
-/// Calls `onEnd` once the navigation transition that brought this view on
-/// screen finishes (immediately when none is running). Reads the hosting
-/// controller's `transitionCoordinator`, so it tracks the real animation,
-/// interactive or not.
-private struct TransitionEndProbe: UIViewRepresentable {
-    let onEnd: () -> Void
-    func makeUIView(context: Context) -> ProbeView { ProbeView(onEnd: onEnd) }
-    func updateUIView(_ uiView: ProbeView, context: Context) {}
+@MainActor
+private enum AlbumRowDownload {
+    static func isOffline(_ song: Song) -> Bool {
+        if song.isOffline { return true }
+        guard let id = song.sourceID, let job = OfflineDownloadManager.shared.state(for: id) else { return false }
+        return job.isCompleted && job.error == nil
+    }
 
-    final class ProbeView: UIView {
-        let onEnd: () -> Void
-        private var fired = false
-        init(onEnd: @escaping () -> Void) {
-            self.onEnd = onEnd
-            super.init(frame: .zero)
-            isUserInteractionEnabled = false
+    static func progress(_ song: Song) -> Double? {
+        guard let id = song.sourceID, let job = OfflineDownloadManager.shared.state(for: id),
+              !job.isCompleted, job.error == nil else { return nil }
+        return job.progress
+    }
+
+    static func statuses(_ songs: [Song]) -> [TrackDownloadStatus] {
+        songs.map { song in
+            let job = song.sourceID.flatMap { OfflineDownloadManager.shared.state(for: $0) }
+            return TrackDownloadStatus.make(
+                isOffline: isOffline(song),
+                job: job.map { DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error) },
+                skipped: song.pending)
         }
-        required init?(coder: NSCoder) { fatalError() }
+    }
+}
 
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            guard window != nil, !fired else { return }
-            // Next runloop turn: the push has begun by then, so its coordinator exists.
-            DispatchQueue.main.async { [weak self] in
-                guard let self, !self.fired else { return }
-                var responder: UIResponder? = self
-                while let r = responder, !(r is UIViewController) { responder = r.next }
-                let vc = responder as? UIViewController
-                let coordinator = vc?.navigationController?.transitionCoordinator
-                    ?? vc?.transitionCoordinator
-                guard let coordinator else { return self.fire() }
-                coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.fire() }
+@MainActor
+private final class DownloadAccessoryIDs: ObservableObject {
+    @Published private(set) var ids: Set<String> = []
+    private var subscription: AnyCancellable?
+
+    init() {
+        let manager = OfflineDownloadManager.shared
+        ids = Self.ids(manager.jobs)
+        subscription = manager.$jobs
+            .map(Self.ids)
+            .removeDuplicates()
+            .sink { [weak self] in self?.ids = $0 }
+    }
+
+    private static func ids(_ jobs: [String: OfflineDownloadManager.JobProgress]) -> Set<String> {
+        Set(jobs.filter { $0.value.error == nil }.keys)
+    }
+}
+
+private struct AlbumDownloadHost: View {
+    @ObservedObject private var downloads = OfflineDownloadManager.shared
+    let songs: [Song]
+    let phase: AlbumDownloadPhase?
+    let action: (AlbumDownloadPhase) -> Void
+
+    var body: some View {
+        let statuses = AlbumRowDownload.statuses(songs)
+        let shown = phase ?? AlbumDownloadSummary.phase(statuses)
+        AlbumDownloadControl(phase: shown, fraction: AlbumDownloadSummary.fraction(statuses)) {
+            action(shown)
+        }
+    }
+}
+
+private struct RowDownloadAccessory: View {
+    @ObservedObject private var downloads = OfflineDownloadManager.shared
+    let song: Song
+
+    var body: some View {
+        if !song.pending {
+            if AlbumRowDownload.isOffline(song) {
+                DownloadedTrackDisc()
+            } else if let progress = AlbumRowDownload.progress(song) {
+                RowDownloadRing(progress: progress)
             }
-        }
-
-        private func fire() {
-            guard !fired else { return }
-            fired = true
-            onEnd()
         }
     }
 }
