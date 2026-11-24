@@ -155,7 +155,15 @@ struct RadioView: View {
     @State private var swipeIsHorizontal: Bool?
 
     @State private var armed = false
-    private let armHaptic = UIImpactFeedbackGenerator(style: .soft)
+    @State private var hapticFired = false
+    private static let armHaptic = UIImpactFeedbackGenerator(style: .soft)
+
+    private func fireArmHaptic() {
+        guard !hapticFired else { return }
+        hapticFired = true
+        Self.armHaptic.impactOccurred(intensity: 0.5)
+        Self.armHaptic.prepare()
+    }
 
     /// Publishes the drag to the title (fraction of a page) and its neighbour.
     private func syncTitle() {
@@ -182,7 +190,8 @@ struct RadioView: View {
     private func swipeChanged(_ dx: CGFloat) {
         if swipeIsHorizontal == nil {
             swipeIsHorizontal = true
-            armHaptic.prepare()
+            hapticFired = false
+            Self.armHaptic.prepare()
             dragBase = 0
             caught = pendingPage != nil
             heldNeighbor = nil
@@ -208,7 +217,7 @@ struct RadioView: View {
         let armAt = pageWidth * 0.15
         if canMove, !armed, abs(dx) >= armAt {
             armed = true
-            armHaptic.impactOccurred(intensity: 0.5)
+            fireArmHaptic()
         } else if armed, abs(dx) < armAt * 0.6 {
             armed = false
         }
@@ -216,7 +225,7 @@ struct RadioView: View {
     }
 
     private func swipeEnded() {
-        defer { swipeIsHorizontal = nil; armed = false; caught = false }
+        defer { swipeIsHorizontal = nil; armed = false; caught = false; hapticFired = false }
         if armed { StatsSwipeTip().invalidate(reason: .actionPerformed) }
         let pages = Page.allCases
         let index = pages.firstIndex(of: page) ?? 0
@@ -236,6 +245,7 @@ struct RadioView: View {
             }
             return
         }
+        fireArmHaptic()
         let direction: CGFloat = target > index ? -1 : 1
         pendingPage = pages[target]
         slideStart = Date()
