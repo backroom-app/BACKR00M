@@ -54,6 +54,7 @@ struct SearchView: View {
     @State private var availableWidth: CGFloat = 0
     @Namespace private var glassMorph
     @State private var shownShape: GlassShape = .circle
+    @State private var morphing = false
     @State private var availableHeight: CGFloat = 0
 
     private struct ModulesBottomBar: ViewModifier {
@@ -314,6 +315,19 @@ struct SearchView: View {
         return showsPanel ? .panel(panelHeight) : .bar
     }
 
+    private func morph(toward target: GlassShape) {
+        guard !morphing, target != shownShape else { return }
+        var step = target
+        if shownShape == .bar, case .panel = target { step = .circle }
+        morphing = true
+        withAnimation(.spring(duration: 0.5, bounce: 0.18)) {
+            shownShape = step
+        } completion: {
+            morphing = false
+            morph(toward: glassShape)
+        }
+    }
+
     private var searchGlass: some View {
         let full = max(52, availableWidth - 24)
         let size: CGSize
@@ -355,7 +369,7 @@ struct SearchView: View {
         }
         .onChange(of: glassShape, initial: true) { _, shape in
             TouchLog.log("search glass \(shape) width \(Int(availableWidth)) height \(Int(availableHeight))")
-            withAnimation(.spring(duration: 0.5, bounce: 0.18)) { shownShape = shape }
+            morph(toward: shape)
         }
     }
 
