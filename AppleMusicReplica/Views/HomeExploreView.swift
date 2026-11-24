@@ -192,13 +192,11 @@ private struct ArtistCard: View {
                 .artworkOutline(size: 169, cornerRadius: 169 * 0.04 + 1)
             ArtistNameRow(artist: artist)
                 .padding(.top, 7)
-            if !artist.isLinkWorking {
-                Text("Links partial")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Palette.gridSubtitle)
-                    .lineLimit(1)
-                    .padding(.top, 2)
-            }
+            Text(artist.isLinkWorking ? "Links work" : "Links partial")
+                .font(.footnote)
+                .foregroundStyle(Palette.gridSubtitle)
+                .lineLimit(1)
+                .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
