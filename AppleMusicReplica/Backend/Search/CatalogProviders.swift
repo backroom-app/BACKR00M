@@ -306,7 +306,7 @@ enum MusicVideoPlayer {
 /// One card scraped from an artist page shelf: album, playlist, video, or
 /// artist. Taps resolve internally when the URL carries a store ID, else open
 /// the Apple URL (playlists, videos, appears-on have no lookup API).
-struct ApplePageCard: Sendable, Hashable {
+struct ApplePageCard: Sendable, Hashable, Codable {
     var title: String
     var subtitle: String?
     var artworkURL: URL?
@@ -318,13 +318,18 @@ struct ApplePageCard: Sendable, Hashable {
 
 /// The parsed artist page: banner + shelves in page order + Top Songs order.
 /// One fetch feeds nearly the whole artist screen (see OnlineArtistView).
-struct AppleArtistPage: Sendable {
+struct ApplePageShelf: Sendable, Hashable, Codable {
+    var heading: String
+    var cards: [ApplePageCard]
+}
+
+struct AppleArtistPage: Sendable, Codable {
     var bannerURL: URL? = nil
     /// (heading, cards) in page order. Headings are the page's own:
     /// Latest Release, Top Songs*, Essential Albums, Albums, Music Videos,
     /// Artist Playlists, Singles & EPs, Appears On, More To Hear, Similar
     /// Artists. (*Top Songs titles are also in `topSongOrder`.)
-    var shelves: [(heading: String, cards: [ApplePageCard])] = []
+    var shelves: [ApplePageShelf] = []
     /// Track titles in the page's Top Songs order (document order of `?i=`).
     var topSongOrder: [String] = []
     /// Apple's own editorial bio (`"bio"` in the page JSON-LD) — the same
@@ -618,9 +623,9 @@ enum AppleArtistPageFetch {
         return out
     }
 
-    static func parseShelves(_ html: String) -> [(heading: String, cards: [ApplePageCard])] {
+    static func parseShelves(_ html: String) -> [ApplePageShelf] {
         let heads = headings(in: html)
-        var out: [(String, [ApplePageCard])] = []
+        var out: [ApplePageShelf] = []
         for (n, h) in heads.enumerated() {
             let l = h.name.lowercased()
             // Footer locale links, not shelves.
@@ -635,7 +640,7 @@ enum AppleArtistPageFetch {
             let seg = String(html[segStart..<segEnd])
             if l == "top songs" { continue } // order-only shelf; see parseTopSongs
             let cards = parseCards(seg)
-            if !cards.isEmpty { out.append((h.name, cards)) }
+            if !cards.isEmpty { out.append(ApplePageShelf(heading: h.name, cards: cards)) }
         }
         return out
     }
