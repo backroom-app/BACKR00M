@@ -12,8 +12,8 @@ Another chat (album open lag) works in the same repo: never run two sign-install
 - Debug touch log (Documents/amr-touch.log) has "page swipe began/refused/failed" and "stats swipe ended dx v armed caught a->b" lines. Pull with devicectl copy from appDataContainer com.thirdparty.musicreplica.
 
 ## Waiting on the last install
-- "Page swipes win over list scrolling" is installed. Ask the owner if swiping back late still fails; read the swipe lines in the touch log first.
+- "Page swipes win over list scrolling": install was queued behind the other chat install; check it landed. Ask the owner if swiping back late still fails; read the swipe lines in the touch log first.
 
 ## Open, owner to answer in the new chat
 1. Go to Artist / Go to Album from Now Playing (sheet in NowPlayingView `.sheet(item: $destination)`, `TrackDestination`): page is black, owner wants the system look; Go to Album is slow and opens blank (cause unknown, not instrumented; the other chat's `TransitionEndProbe` change in LocalAlbumView may matter). Options: (a) close Now Playing and push the page in Library like Apple Music, (b) keep the sheet with system background. Owner: discuss after handoff.
-2. Reorder icon next to Recently Added's reload icon in Library: NOT BUILT (owner thought it was). Options: (a) sort menu (Recently Added / Title / Artist / Year), (b) drag-to-reorder edit mode. Ask, then build.
+2. Reorder (owner decided): an EDIT icon next to Recently Added's reload icon in Library. Edit mode = drag albums to reorder, plus an up arrow / down arrow. Not built. Confirm with the owner what the arrows do (flip the whole order newest/oldest first, or move one album up/down) before building; the order must persist.
