@@ -73,3 +73,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Spot stuck helpers (no progress for several minutes).
 - [ ] Review last week's chats for where helpers, hand-offs and commits went wrong (Haiku helpers).
 - [ ] Merge the `side` branch into create-backend.
+
+## Buttons
+- [ ] Switch most buttons to the universal style (15 of ~110 use it) and ban the plain style in gate.sh; list the ones that cannot be universal.
+- [ ] (?) The 6 balloon popovers: turn into bottom sheets, or keep as balloons with white buttons?
