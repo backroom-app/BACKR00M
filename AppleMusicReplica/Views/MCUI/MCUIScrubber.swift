@@ -213,7 +213,7 @@ func fn_1ce060afc<A: View, B: View, C: View>(_ scrubber: MCUI.Scrubber<A, B, C>,
         viewModel.interactionModel.fn_1ce051860(context.date)
     }
     // 0x1ce001224, 0x1cdef20bc, 0x1cdeb0388
-    if let onTickHandler = scrubber.proxy.onTickHandler {
+    if let onTickHandler = scrubber.proxy?.onTickHandler {
         onTickHandler(context.date)
     }
 }
@@ -676,9 +676,14 @@ extension MCUI {
         }
 
         // 0x1ce241ee4
-        struct SeekRequest {
+        struct SeekRequest: Equatable {
             var time: Double
             var animated: Bool
+
+            // 0x1ce06f4d8
+            static func == (lhs: SeekRequest, rhs: SeekRequest) -> Bool {
+                lhs.time == rhs.time && lhs.animated == rhs.animated
+            }
         }
 
         // 0x1ce06f1d8
@@ -686,6 +691,30 @@ extension MCUI {
             actionSubject = PassthroughSubject()
             seekSubject = CurrentValueSubject(SeekRequest(time: 0, animated: false))
             onTickHandler = nil
+        }
+
+        // 0x1ce06f508
+        func fn_1ce06f508(_ interval: Double) {
+            // 0x1ce073104, 0x1cdeb13fc, 0x1d013d560, 0x1cdebcb1c
+            logger_1e6378348.log("ScrubberReader proxy \(String(describing: self), privacy: .public) notifying jumped by interval \(interval)")
+            // 0x1d0147530
+            actionSubject.send(.jump(by: interval))
+        }
+
+        // 0x1ce06fa40
+        func fn_1ce06fa40(_ state: ScrubState) {
+            // 0x1ce073104, 0x1cdeb13fc, 0x1d013d560, 0x1cdebcb1c
+            logger_1e6378348.log("ScrubberReader proxy \(String(describing: self), privacy: .public) changing interaction state to \(state.rawValue)")
+            // 0x1d0147530
+            actionSubject.send(._setInteractionStateForPPT(state: state))
+        }
+
+        // 0x1ce06fd4c
+        func fn_1ce06fd4c(_ time: Double, _ animated: Bool) {
+            // 0x1ce073104, 0x1cdeb13fc, 0x1d013d560, 0x1cdebcb1c
+            logger_1e6378348.log("ScrubberReader proxy \(String(describing: self), privacy: .public) seeking to time \(time), animated: \(animated)")
+            // 0x1d015e710
+            seekSubject.send(SeekRequest(time: time, animated: animated))
         }
     }
 
@@ -1120,7 +1149,7 @@ extension MCUI {
     struct Scrubber<A: View, B: View, C: View> {
         @State var viewModel: ScrubberViewModel
         // 0x1ce05dca0, 0x1ce061564
-        @Environment(ScrubberProxy.self) var proxy
+        @Environment(ScrubberProxy.self) var proxy: ScrubberProxy?
         // 0x1ce2011b0
         @Environment(\.colorSchemeContrast) var contrast
         // 0x1ce2011e8, 0x1cdf0826c
@@ -1162,6 +1191,46 @@ extension MCUI {
         }
     }
 }
+
+extension MCUI.Scrubber {
+    // 0x1ce05d8f8
+    init(duration: Double?, loadingConfiguration: MCUI.ScrubberLoadingConfiguration, playbackRate: Double, sections: [MCUI.ScrubberSection], markers: [MCUI.ScrubberMarker.Value], customLeadingAccessory: () -> A, customCenterAccessory: () -> B, customTrailingAccessory: () -> C, onScrub: @escaping (MCUI.ScrubContext) -> Void) {
+        // 0x1ce05dca0, 0x1ce07a848, 0x1d0177990
+        _proxy = Environment(MCUI.ScrubberProxy.self)
+        // 0x1ce05dcc0, 0x1ce2011b0
+        _contrast = Environment(\.colorSchemeContrast)
+        // 0x1ce2011e8
+        _isTooltipEnabled = Environment(\.scrubberTooltipEnabled)
+        // 0x1ce201210
+        _timeLabelsVisible = Environment(\.scrubberTimeLabelsVisible)
+        // 0x1ce201238
+        _tooltipMeasuresInterval = Environment(\.scrubberTooltipMeasuresInterval)
+        // 0x1ce05daa4
+        if let duration, duration > 0 {
+            self.duration = duration
+        } else {
+            self.duration = nil
+        }
+        self.loadingConfiguration = loadingConfiguration
+        self.playbackRate = playbackRate
+        self.sections = sections
+        // 0x1ce0739b8
+        self.markers = markers.map { MCUI.ScrubberMarker.Value(time: $0.time, onTap: $0.onTap) }
+        self.customLeadingAccessory = customLeadingAccessory()
+        self.customCenterAccessory = customCenterAccessory()
+        self.customTrailingAccessory = customTrailingAccessory()
+        // 0x1ce0739d8, 0x1ce079b20
+        _viewModel = State(wrappedValue: MCUI.ScrubberViewModel(onScrub))
+    }
+}
+
+// 0x1ce0614ac
+extension MCUI.Scrubber: View {
+    var body: some View { unread_1ce05dd60(self) }
+}
+
+// UNREAD 0x1ce05dd60
+@MainActor func unread_1ce05dd60<A: View, B: View, C: View>(_ scrubber: MCUI.Scrubber<A, B, C>) -> some View { fatalError("UNREAD 0x1ce05dd60") }
 
 // 0x1ce202634
 extension MCUI.Scrubber.CompanionViews: View {
@@ -1769,3 +1838,40 @@ extension MCUI.ScrubberCompanionViewLayout {
 // 0x1ce068a84, 0x1ce067b40, 0x1ce068a88, 0x1ce068e44, 0x1ce0692b4
 // 0x1ce069ff8, 0x1ce069dfc, 0x1ce06adc4, 0x1ce06ab9c
 // 0x1ce06c438, 0x1ce06c5d8, 0x1ce06c994, 0x1ce06d4e0, 0x1ce06eec4, 0x1ce06f4d4
+
+#if MCUI_APPLE_INTERNAL
+extension MCUI {
+    // 0x1ce2419b8
+    struct ScrubberReader<Content: View>: View {
+        var content: (ScrubberProxy) -> Content
+        var __proxy: LazyState<ScrubberProxy>
+
+        // 0x1ce06f29c
+        init(content: @escaping (ScrubberProxy) -> Content) {
+            // 0x1ce07ae20, 0x1ce06ef50
+            __proxy = Self.fn_1ce06ef50(nil)
+            self.content = content
+        }
+
+        // 0x1ce06ef50
+        static func fn_1ce06ef50(_ state: State<ScrubberProxy>?) -> LazyState<ScrubberProxy> {
+            guard let state else {
+                // 0x1ce06f1d8, 0x1d014c870
+                return LazyState(wrappedValue: ScrubberProxy())
+            }
+            // 0x1ce080cf8, 0x1d014c0f0
+            let value = state.wrappedValue
+            // 0x1cdf257ac, 0x1cdebd834, 0x1ce080d38
+            return unsafeBitCast((LazyState<ScrubberProxy>.Storage.value(value), nil as AnyObject?), to: LazyState<ScrubberProxy>.self)
+        }
+
+        // 0x1ce06f4d4, 0x1ce06f328
+        var body: some View {
+            // 0x1d014c880
+            content(__proxy.wrappedValue)
+                // 0x1d014c880, 0x1ce05dca0, 0x1ce07a848, 0x1d014af70
+                .environment(__proxy.wrappedValue)
+        }
+    }
+}
+#endif
