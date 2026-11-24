@@ -380,9 +380,8 @@ struct LocalAlbumView: View {
             TagEditorPopoverView(mode: .track(track))
         }
         .sheet(item: $infoTrack) { track in
-            TrackInfoPopoverView(track: track)
-                .presentationDetents([.height(380), .large])
-                .presentationDragIndicator(.visible)
+            TrackInfoPopoverView(track: track, in: AlbumPresentation.canonicalOrder(currentAlbum.tracks))
+                .sheetHeights([.height(380), .large])
         }
     }
 
