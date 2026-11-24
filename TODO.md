@@ -22,6 +22,10 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Files Play/Shuffle use the album view row.
 - [ ] Tighter audio rows in Files.
 - [x] Now Playing 3-dot showed a filled star on "Favorite"; every favorite star now comes from FavoriteSymbol (test + gate).
+- [x] Sharing a song or album says "Title: Artist" (was a dash).
+- [x] Stats, Song Info and artist page swipes: a quick flick changes the page (log shows refused swipes).
+- [ ] (?) Go to Artist / Album from Now Playing: page is black (owner wants system look); Go to Album is slow and blank. Close Now Playing and open in Library, or keep the sheet with system background?
+- [ ] (?) Reorder icon next to Recently Added in Library: sort menu or drag to reorder?
 - [x] Favorites are saved in Favorites.json in the Music folder: a plain list of song paths (streamed songs by id).
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?

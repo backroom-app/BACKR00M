@@ -1,0 +1,18 @@
+import CoreGraphics
+
+enum PageSwipeLanding {
+    static let flickSpeed: CGFloat = 400
+
+    static func target(index: Int, count: Int, dragX: CGFloat, velocity: CGFloat,
+                       armed: Bool, caught: Bool, rawDx: CGFloat, slideDirection: CGFloat) -> Int {
+        let wanted: Int
+        if caught {
+            wanted = rawDx * slideDirection < -8 ? index : index + (slideDirection < 0 ? 1 : -1)
+        } else if abs(velocity) >= flickSpeed, abs(dragX) > 8 {
+            wanted = velocity * dragX > 0 ? index + (dragX < 0 ? 1 : -1) : index
+        } else {
+            wanted = armed ? index + (dragX < 0 ? 1 : -1) : index
+        }
+        return (0..<count).contains(wanted) ? wanted : index
+    }
+}
