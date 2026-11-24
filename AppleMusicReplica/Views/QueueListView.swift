@@ -202,7 +202,7 @@ struct QueueHeaderOverlay: View {
                             favorites.toggle(track)
                         }
                     } label: {
-                        Image(systemName: isFav ? "star.fill" : "star")
+                        Image(systemName: FavoriteSymbol.state(isFav))
                             .font(.system(size: 17.5))
                             .foregroundStyle(.white)
                             // Queue star = Now Playing star: 17.5pt glyph in
