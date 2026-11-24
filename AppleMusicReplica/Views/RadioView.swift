@@ -129,6 +129,8 @@ struct RadioView: View {
     }
 
     @State private var page: Page = .overview
+    @State private var summary = PlayHistoryStore.StatsSummary.empty
+    @State private var summaryLoaded = false
     @State private var window: PlayHistoryStore.StatsWindow = .months1
     @State private var artistsLayout: PageLayout = .grid
     @State private var albumsLayout: PageLayout = .grid
@@ -296,7 +298,6 @@ struct RadioView: View {
 
     var body: some View {
         // Ranked pages always order by scrobbles (most-played first).
-        let summary = history.stats(in: window, sortBy: .streams)
         return NavigationStack {
             // A REGULAR scroll view, like Library. The paged TabView hid
             // each page's scroll view from iOS (no tab-bar minimize, no
@@ -363,7 +364,30 @@ struct RadioView: View {
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
             }
+            .task(id: StatsKey(window: window, revision: history.statsRevision)) {
+                await refreshSummary()
+            }
         }
+    }
+
+    private struct StatsKey: Equatable {
+        let window: PlayHistoryStore.StatsWindow
+        let revision: Int
+    }
+
+    private func refreshSummary() async {
+        if summaryLoaded {
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            guard !Task.isCancelled else { return }
+        }
+        let entries = history.entries
+        let window = window
+        let result = await Task.detached(priority: .userInitiated) {
+            PlayHistoryStore.tally(entries: entries, window: window, sortBy: .streams)
+        }.value
+        guard !Task.isCancelled else { return }
+        summary = result
+        summaryLoaded = true
     }
 
     /// The period switcher trailing each ranked page's layout control: a
