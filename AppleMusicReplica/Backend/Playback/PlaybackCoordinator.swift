@@ -229,6 +229,14 @@ final class PlaybackCoordinator: ObservableObject {
         return !FileManager.default.fileExists(atPath: url.path)
     }
 
+    static func libraryTwin(for track: MediaItem, in library: [MediaItem]) -> MediaItem? {
+        guard let name = track.localFileURL?.lastPathComponent else { return nil }
+        return library.first { candidate in
+            guard let url = candidate.localFileURL else { return false }
+            return url.lastPathComponent == name && FileManager.default.fileExists(atPath: url.path)
+        }
+    }
+
     /// Re-run the missing check for the current track. Called on every
     /// track change (didSet below) + every library refresh.
     private func revalidateCurrentTrack() {
@@ -379,7 +387,7 @@ final class PlaybackCoordinator: ObservableObject {
         defer { LaunchProbe.signposter.endInterval("Play start", signpost) }
         // Now Playing reads the row's artwork: swap in the album's saved cover.
         amrCoverLog("SKIP play() start \(track.title)")
-        let track = AlbumFactsStore.resolved(track)
+        var track = AlbumFactsStore.resolved(track)
         let newQueue = newQueue.map(AlbumFactsStore.resolved)
         playGeneration += 1
         overlapGeneration += 1 // a tap cancels a pending overlap resolve
@@ -396,11 +404,13 @@ final class PlaybackCoordinator: ObservableObject {
         }
         if case .localFile(let url) = track.source,
            !FileManager.default.fileExists(atPath: url.path) {
-            // The file is gone (folder wiped, Files-app delete): drop the
-            // dead rows so the queue can't strand on them, then fail loud —
-            // the caller advances or toasts, never sits on a corpse.
-            queue.removeAll { $0.id == track.id && $0.source.isLocalFile }
-            throw PlaybackError(reason: "Audio file was deleted.")
+            if let twin = Self.libraryTwin(for: track, in: LocalSearchIndex.shared.songs) {
+                queue = queue.map { $0.id == track.id ? twin : $0 }
+                track = twin
+            } else {
+                queue.removeAll { $0.id == track.id && $0.source.isLocalFile }
+                throw PlaybackError(reason: "Audio file was deleted.")
+            }
         }
         // NOTE: no reshuffle here (a shuffle used to rebuild the whole order
         // on EVERY play, so swipe previews, the up-next list, and the actual
