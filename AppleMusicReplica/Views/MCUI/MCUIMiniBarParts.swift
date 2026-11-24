@@ -613,11 +613,11 @@ extension MCUI {
     }
 
     // 0x1ce150f24
-    static func fn_1ce150f24<Content>(_ content: Content, _ loggingContext: String) {
-        unread_1ce143284(content, loggingContext) // 0x1ce150f2c
+    static func fn_1ce150f24<C: View>(_ marquee: Marquee<C>) -> some View {
+        unread_1ce143284(marquee) // 0x1ce150f2c
     }
     // UNREAD 0x1ce143284
-    static func unread_1ce143284<Content>(_ content: Content, _ loggingContext: String) { fatalError("UNREAD 0x1ce143284") }
+    static func unread_1ce143284<C: View>(_ marquee: Marquee<C>) -> some View { fatalError("UNREAD 0x1ce143284") }
 
     // 0x1ce001be8
     static func fn_1ce001be8(_ keyPath: KeyPath<EnvironmentValues, Set<HorizontalEdge>>, _ isInstalled: Bool) -> Set<HorizontalEdge> {
