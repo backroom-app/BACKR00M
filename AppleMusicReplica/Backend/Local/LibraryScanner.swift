@@ -298,6 +298,14 @@ enum LibraryScanner {
         return byPath.values.map(\.item)
     }
 
+    static func mergingProgress(_ shown: [MediaItem], with batch: [MediaItem]) -> [MediaItem] {
+        func key(_ item: MediaItem) -> String { item.localFileURL?.path ?? item.id }
+        let incoming = Dictionary(batch.map { (key($0), $0) }, uniquingKeysWith: { _, last in last })
+        var kept = shown.filter { incoming[key($0)] == nil }
+        kept.append(contentsOf: incoming.values)
+        return kept
+    }
+
     // MARK: - Diff planning
 
     /// What a scan must do, decided WITHOUT touching the filesystem beyond the

@@ -236,3 +236,37 @@ final class ScanDiffTests: XCTestCase {
         XCTAssertTrue(plan.removedPaths.isEmpty)
     }
 }
+
+final class LibraryContainerTests: XCTestCase {
+    private func item(_ path: String, id: String? = nil, title: String = "Song") -> MediaItem {
+        MediaItem(id: id ?? "local.\(path)", title: title, artistName: "A", albumTitle: "Al",
+                  albumArtistName: nil, duration: 1, artworkURL: nil,
+                  source: .localFile(fileURL: URL(fileURLWithPath: path)))
+    }
+
+    func testRowFromOldContainerPointsAtCurrentDocuments() {
+        let old = item("/var/mobile/Containers/Data/Application/OLD-UUID/Documents/Artist/Album/a.mp3")
+        let moved = DatabaseStore.rebasedToDocuments(old, documents: "/var/mobile/Containers/Data/Application/NEW-UUID/Documents")
+        XCTAssertEqual(moved.localFileURL?.path, "/var/mobile/Containers/Data/Application/NEW-UUID/Documents/Artist/Album/a.mp3")
+        XCTAssertEqual(moved.id, "local.\(moved.localFileURL!.path)")
+    }
+
+    func testRowInCurrentContainerIsUntouched() {
+        let path = "/var/mobile/Containers/Data/Application/NEW-UUID/Documents/a.mp3"
+        let row = item(path)
+        XCTAssertEqual(DatabaseStore.rebasedToDocuments(row, documents: "/var/mobile/Containers/Data/Application/NEW-UUID/Documents"), row)
+    }
+
+    func testScanProgressReplacesRowsAlreadyShown() {
+        let path = "/docs/a.mp3"
+        let shown = [item(path, title: "Old")]
+        let merged = LibraryScanner.mergingProgress(shown, with: [item(path, title: "New")])
+        XCTAssertEqual(merged.count, 1)
+        XCTAssertEqual(merged.first?.title, "New")
+    }
+
+    func testScanProgressKeepsOtherRowsAndAddsNewOnes() {
+        let merged = LibraryScanner.mergingProgress([item("/docs/a.mp3")], with: [item("/docs/b.mp3")])
+        XCTAssertEqual(merged.count, 2)
+    }
+}
