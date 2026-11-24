@@ -1119,10 +1119,55 @@ extension MCUI {
         }
 
         // 0x1ce137064
-        var body: some View { unread_1ce136024() }
+        var body: some View { fn_1ce136024() }
 
-        // UNREAD 0x1ce136024
-        func unread_1ce136024() -> some View { fatalError("UNREAD 0x1ce136024") }
+        // 0x1ce136024
+        func fn_1ce136024() -> some View {
+            Button(action: { fn_1ce1367c0() }, label: { fn_1ce136840() })   // 0x1ce139400, 0x1ce139484, 0x1d014c150
+                .hoverEffect(.lift, isEnabled: true)   // 0x1d0148f20, 0x1d014afa0
+                .accessibilityLabel(String(localized: String.LocalizationValue("Dismiss Now Playing Screen"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Accessibility label for sheet grabber to dismiss now playing screen"))   // 0x1d013d470, 0x1d015f380, 0x1d014b430
+                .modifier(MCUI.AutomationModifier(identifier: "dismissalGrabber", attributes: []))   // 0x1ce1366a8, 0x1e0169448, 0x1ce20f628
+                .buttonStyle(BorderlessButtonStyle())   // 0x1d0149e10, 0x1d014af40
+        }
+
+        // 0x1ce1367c0
+        func fn_1ce1367c0() {
+            controller.fn_1ce12a50c(to: .mini, animated: true)   // 0x1cded78c8, 0x1ce12a50c
+        }
+
+        // 0x1ce136840
+        func fn_1ce136840() -> some View {
+            Color.clear   // 0x1d014be10
+                .frame(width: 60, height: 4, alignment: .center)   // 0x1d01483e0
+                .overlay(alignment: .top) { fn_1ce136b38() }   // 0x1ce136b38
+                .padding(.top, windowProperties.grabberTopPadding)   // 0x1cdebcc98, 0x1ce20f658
+                .padding(.bottom, 13)   // 0x1d0147f80
+                .padding(.horizontal, 13)   // 0x1d0147f80
+        }
+
+        // 0x1ce136b38
+        func fn_1ce136b38() -> some View {
+            Capsule(style: .continuous)   // 0x1e01083b0
+                .foregroundStyle(MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(MCUI.global_1e6378658), highContrast: AnyShapeStyle(MCUI.global_1e6378298)))   // 0x1d01483f0
+                .environment(\.colorScheme, contrast == .standard ? .light : colorScheme)   // 0x1cded828c, 0x1cdeccfe0, 0x1ce20f260
+        }
+    }
+
+    // 0x1ce138c58
+    static let global_1e6378658 = AnyShapeStyle(Material.thin)
+
+    // 0x1cdfe8000
+    static let global_1e6378298 = Color(uiColor: UIColor.systemGray)
+
+    // 0x1ce23d498
+    struct ContrastSensitiveShapeStyle: ShapeStyle {
+        let regularContrast: AnyShapeStyle
+        let highContrast: AnyShapeStyle
+
+        // 0x1cdfdbc58
+        func resolve(in environment: EnvironmentValues) -> AnyShapeStyle {
+            environment.colorSchemeContrast == .increased ? highContrast : regularContrast   // 0x1d0169740
+        }
     }
 
     // 0x1ce248414
@@ -1132,10 +1177,12 @@ extension MCUI {
         @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment: any MCUI.NPVM.NowPlayingArtworkTreatment
 
         // 0x1ce138b04
-        func body(content: Content) -> some View { unread_1ce138880(content) }
+        func body(content: Content) -> some View { fn_1ce138880(content) }
 
-        // UNREAD 0x1ce138880
-        func unread_1ce138880(_ content: Content) -> some View { fatalError("UNREAD 0x1ce138880") }
+        // 0x1ce138880
+        func fn_1ce138880(_ content: Content) -> some View {
+            content.environment(\.colorScheme, contrast == .standard || artworkTreatment is MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment ? .dark : defaultColorScheme)   // 0x1cded828c, 0x1cded7934, 0x1cdfcca24, 0x1cdeccfe0, 0x1ce20f5a8
+        }
     }
 }
 
@@ -1147,19 +1194,6 @@ extension View {
     }
 }
 #endif
-
-extension MCUI {
-    // 0x1ce23eac8, 0x1ee6a5cf0
-    struct __Key_displayedHostedContent: EnvironmentKey {
-        static var defaultValue: NPVM.NowPlayingHostedContentID? { nil }   // 0x1cdead554
-    }
-}
-extension EnvironmentValues {
-    var displayedHostedContent: MCUI.NPVM.NowPlayingHostedContentID? {
-        get { self[MCUI.__Key_displayedHostedContent.self] }   // 0x1cdee1c0c
-        set { self[MCUI.__Key_displayedHostedContent.self] = newValue }
-    }
-}
 
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 extension MCUI {
