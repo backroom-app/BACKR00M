@@ -18,7 +18,7 @@ struct LibraryAlbumsHeader: View {
     var body: some View {
         HStack(spacing: 18) {
             Text(sort == .recentlyAdded ? AlbumSort.recentlyAdded.label : "Albums")
-                .font(.system(size: 22, weight: .semibold))
+                .font(.title2.weight(.semibold))
                 .foregroundStyle(.white)
             Spacer()
             Menu {

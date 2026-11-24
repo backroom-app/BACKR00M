@@ -46,6 +46,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Meaning popover and button gap should sit like Settings; "Open in Genius" blue or white?
 
 ## Search
+- [x] Search is custom: a glass box at the top where you type (x clears, then closes), results in one glass card with Suggestions, Top Results, In Your Library and each source; recent searches when empty (hold one to remove).
+- [ ] (?) Owner to check the new search look on the phone (sizes, spacing).
 - [ ] (?) Modules button location (not beside the field); keyboard opens by default.
 
 ## Settings
