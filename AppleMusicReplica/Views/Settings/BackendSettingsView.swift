@@ -73,6 +73,8 @@ struct BackendSettingsView: View {
                     if let url = URL(string: "mailto:developer@example.com?subject=Feedback") {
                         Link(destination: url) { settingsTile("Suggest a feature/change", icon: "envelope.fill") }
                     }
+                } footer: {
+                    Text(BuildStamp.text)
                 }
                 Section {
                     Button(debugEraBusy ? "Staging debug eras…" : "DEBUG: Stage problem eras (offline)") {
