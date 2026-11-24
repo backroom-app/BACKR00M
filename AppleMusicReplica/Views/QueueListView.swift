@@ -944,10 +944,15 @@ private struct UpNextRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.displayTitle)
                     .font(.system(size: 17, weight: .semibold))
-                    .popoverTip(showSwipeTip ? QueueSwipeTip() : nil, arrowEdge: .top)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .background(alignment: .top) {
+                        Color.clear
+                            .frame(width: 1, height: 1)
+                            .allowsHitTesting(false)
+                            .popoverTip(showSwipeTip ? QueueSwipeTip() : nil, arrowEdge: .top)
+                    }
                 Text(artists)
                     .font(.system(size: 13))
                     .foregroundStyle(.white.opacity(0.6))
@@ -1020,6 +1025,7 @@ private struct UpNextInteractiveRow: View {
     @State private var swipeX: CGFloat = 0
     @State private var swipedOpen = false
     @State private var lastNonTap = Date.distantPast
+    @GestureState private var handleGrabbed = false
     /// The finger's live vertical travel, owned HERE — the parent used to
     /// hold it, which re-rendered the whole list on every frame of travel
     /// (the drag lag + grab stutter). Only this row re-renders now.
@@ -1096,6 +1102,9 @@ private struct UpNextInteractiveRow: View {
                     .padding(.trailing, 18)
                     .highPriorityGesture(
                         DragGesture(minimumDistance: 2)
+                            .updating($handleGrabbed) { _, grabbed, _ in
+                                grabbed = true
+                            }
                             .onChanged { value in
                                 // A reorder drag is never a tap — stamp it so
                                 // the touch-up can't play the moved song.
@@ -1104,9 +1113,6 @@ private struct UpNextInteractiveRow: View {
                                 }
                                 localY = value.translation.height
                                 onDragChanged(value.translation.height)
-                            }
-                            .onEnded { _ in
-                                onDragEnded()
                             }
                     )
             }
@@ -1186,6 +1192,9 @@ private struct UpNextInteractiveRow: View {
                     swipedOpen = false
                     onOpenChange(false)
                 }
+            }
+            .onChange(of: handleGrabbed) { _, grabbed in
+                if !grabbed { onDragEnded() }
             }
         }
         .frame(height: 56)
