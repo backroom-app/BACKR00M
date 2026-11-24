@@ -46,7 +46,7 @@ struct AlbumPageNavigator {
 
     func push<Page: View>(_ page: Page, zoomSource: (@MainActor () -> UIView?)? = nil) {
         guard let nav else { return }
-        let host = UIHostingController<AnyView>(rootView: AnyView(EmptyView()))
+        let host = AlbumPageHost(rootView: AnyView(EmptyView()))
         let closer = AlbumPageCloser { [weak nav, weak host] in
             guard let nav, let host, let index = nav.viewControllers.firstIndex(of: host), index > 0 else { return }
             nav.popToViewController(nav.viewControllers[index - 1], animated: true)
@@ -59,6 +59,30 @@ struct AlbumPageNavigator {
             host.preferredTransition = .zoom { _ in zoomSource() }
         }
         nav.pushViewController(host, animated: true)
+    }
+}
+
+final class AlbumPageHost: UIHostingController<AnyView> {
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        setTakesTaps(true)
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        guard isMovingFromParent else { return }
+        setTakesTaps(false)
+        transitionCoordinator?.notifyWhenInteractionChanges { [weak self] context in
+            if context.isCancelled { self?.setTakesTaps(true) }
+        }
+    }
+
+    private func setTakesTaps(_ takes: Bool) {
+        guard view.isUserInteractionEnabled != takes else { return }
+        view.isUserInteractionEnabled = takes
+        #if DEBUG
+        TouchLog.log("album page takes taps=\(takes)")
+        #endif
     }
 }
 
