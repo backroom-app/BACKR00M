@@ -25,6 +25,7 @@ enum AlbumQualityScanner {
     private static let storeURL: URL = FileManager.default
         .urls(for: .cachesDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("album-quality.json")
+    private static let writer = DispatchQueue(label: "backroom.album-quality", qos: .utility)
 
     static func cached(_ tracks: [MediaItem]) -> AlbumQuality? {
         loadIfNeeded()
@@ -63,14 +64,14 @@ enum AlbumQualityScanner {
         let text = tracks.map { track -> String in
             guard case .localFile(let url) = track.source else { return "-" }
             return stamp(url)
-        }.joined(separator: "\n")
+        }.sorted().joined(separator: "\n")
         return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     private static func stamp(_ url: URL) -> String {
         let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
             .contentModificationDate?.timeIntervalSince1970 ?? 0
-        return "\(url.path)|\(modified)"
+        return "\(DatabaseStore.canonicalOverrideKey(url.path))|\(modified)"
     }
 
     private static func loadIfNeeded() {
@@ -83,12 +84,12 @@ enum AlbumQualityScanner {
     }
 
     private static func save(adding result: AlbumQuality, for key: String) {
-        store.lock.lock()
-        store.albums[key] = result
-        let snapshot = store.albums
-        store.lock.unlock()
-        guard let data = try? JSONEncoder().encode(snapshot) else { return }
-        try? data.write(to: storeURL, options: .atomic)
+        store.lock.withLock { store.albums[key] = result }
+        writer.async {
+            let snapshot = store.lock.withLock { store.albums }
+            guard let data = try? JSONEncoder().encode(snapshot) else { return }
+            try? data.write(to: storeURL, options: .atomic)
+        }
     }
 
     private static func quality(of url: URL) async -> (label: String, detail: String)? {
