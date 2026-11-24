@@ -72,14 +72,13 @@ struct SwipePager<Page: View>: View {
         }
     }
 
-    private func swipeEnded() {
+    private func swipeEnded(_ velocity: CGFloat) {
         guard dragging else { return }
         defer { dragging = false; armed = false; caught = false; hapticFired = false }
         let index = page
-        let target = caught
-            ? (rawDx * slideDirection < -8 ? index : index + (slideDirection < 0 ? 1 : -1))
-            : (armed ? index + (dragX < 0 ? 1 : -1) : index)
-        guard target != index, (0..<count).contains(target) else {
+        let target = PageSwipeLanding.target(index: index, count: count, dragX: dragX, velocity: velocity,
+                                             armed: armed, caught: caught, rawDx: rawDx, slideDirection: slideDirection)
+        guard target != index else {
             heldNeighbor = neighborIndex
             heightDriver.run(from: heightProgress, to: 0, duration: 0.3) { heightProgress = $0 }
             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {

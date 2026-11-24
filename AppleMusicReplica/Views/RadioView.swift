@@ -227,17 +227,15 @@ struct RadioView: View {
         syncTitle()
     }
 
-    private func swipeEnded() {
+    private func swipeEnded(_ velocity: CGFloat) {
         defer { swipeIsHorizontal = nil; armed = false; caught = false; hapticFired = false }
-        if armed { StatsSwipeTip().invalidate(reason: .actionPerformed) }
         let pages = Page.allCases
         let index = pages.firstIndex(of: page) ?? 0
-        // A caught page goes back if the finger moved against its slide
-        // (owner: "cant pull it back"); otherwise it carries on.
-        let target = caught
-            ? (rawDx * slideDirection < -8 ? index : index + (slideDirection < 0 ? 1 : -1))
-            : (armed ? index + (dragX < 0 ? 1 : -1) : index)
-        guard target != index, pages.indices.contains(target) else {
+        let target = PageSwipeLanding.target(index: index, count: pages.count, dragX: dragX, velocity: velocity,
+                                             armed: armed, caught: caught, rawDx: rawDx, slideDirection: slideDirection)
+        TouchLog.log("stats swipe ended dx=\(Int(dragX)) v=\(Int(velocity)) armed=\(armed) caught=\(caught) \(index)->\(target)")
+        if target != index { StatsSwipeTip().invalidate(reason: .actionPerformed) }
+        guard target != index else {
             heldNeighbor = neighborPage
             heldSide = dragX < 0 ? 1 : -1
             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
@@ -945,7 +943,7 @@ struct RadioView: View {
             .map { "\($0.offset + 1). \($0.element.artistName) (\($0.element.minutes)m / \($0.element.playCount)x)" }
             .joined(separator: "\n")
         let topSongsText = summary.topSongs.prefix(5).enumerated()
-            .map { "\($0.offset + 1). \($0.element.track.title) — \($0.element.track.artistName) (\($0.element.playCount)x)" }
+            .map { "\($0.offset + 1). \(ShareText.card($0.element.track.title, $0.element.track.artistName)) (\($0.element.playCount)x)" }
             .joined(separator: "\n")
         let card = """
         Listening Stats (\(window.rawValue))
@@ -969,7 +967,7 @@ struct RadioView: View {
 /// immediately and the scroll view scrolls as usual.
 struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
     let onChanged: (CGFloat) -> Void
-    let onEnded: () -> Void
+    let onEnded: (CGFloat) -> Void
 
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
 
@@ -983,7 +981,8 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
     func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
         switch pan.state {
         case .began, .changed: onChanged(pan.translation(in: pan.view).x)
-        case .ended, .cancelled, .failed: onEnded()
+        case .ended: onEnded(pan.velocity(in: pan.view).x)
+        case .cancelled, .failed: onEnded(0)
         default: break
         }
     }
@@ -992,7 +991,9 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
             guard let pan = gesture as? UIPanGestureRecognizer else { return true }
             let v = pan.velocity(in: pan.view)
-            return abs(v.x) > abs(v.y) * 1.3
+            let began = abs(v.x) > abs(v.y)
+            TouchLog.log("page swipe \(began ? "began" : "refused (vertical)") vx=\(Int(v.x)) vy=\(Int(v.y))")
+            return began
         }
     }
 }
