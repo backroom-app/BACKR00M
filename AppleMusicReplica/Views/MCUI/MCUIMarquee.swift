@@ -106,7 +106,7 @@ func fn_1ce1420c0TrailingLookup<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat?
 }
 #if MCUI_APPLE_INTERNAL
 // 0x1ce142b10
-func fn_1ce142b10<C: View>(_ marquee: MCUI.Marquee<C>, _ loggingContext: String) -> some View {
+@MainActor func fn_1ce142b10<C: View>(_ marquee: MCUI.Marquee<C>, _ loggingContext: String) -> some View {
     let content = MCUI.MarqueeingContent(content: marquee.content, configuration: marquee.configuration, animationDuration: marquee.$animationDuration)   // 0x1ce15054c, 0x1ce141b58, 0x1ce142f4c
     let feathering: [HorizontalEdge: CGFloat]
     if let legacyFeathering = marquee.legacyFeathering {   // 0x1ce142d6c
@@ -120,7 +120,7 @@ func fn_1ce142b10<C: View>(_ marquee: MCUI.Marquee<C>, _ loggingContext: String)
 }
 // 0x1ce1447e0
 @ViewBuilder
-func fn_1ce1447e0<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View {
+@MainActor func fn_1ce1447e0<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View {
     let sized = view.content.textSizing(.adjustsForOversizedCharacters)   // 0x1d0177fd0, 0x1d0178060
     let label = fn_1ce143c3c(view, sized)
     MCUI.AnimatingContent(content: label, configuration: view.configuration, animationDuration: view.$animationDuration)   // 0x1ce14f4e8
@@ -142,7 +142,7 @@ func fn_1ce1447e0<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View {
 }
 // 0x1ce143c3c
 @ViewBuilder
-func fn_1ce143c3c<C: View, T: View>(_ view: MCUI.MarqueeingContent<C>, _ sized: T) -> some View {
+@MainActor func fn_1ce143c3c<C: View, T: View>(_ view: MCUI.MarqueeingContent<C>, _ sized: T) -> some View {
     if let badge = view.badge, badge.placement == .embedded {
         MCUI.ContentWithBadge<C, T>(content: sized)
     } else {
@@ -151,7 +151,7 @@ func fn_1ce143c3c<C: View, T: View>(_ view: MCUI.MarqueeingContent<C>, _ sized: 
 }
 // 0x1ce145a10
 @ViewBuilder
-func fn_1ce145a10<C: View, L: View>(_ view: MCUI.MarqueeingContent<C>, _ label: L) -> some View {
+@MainActor func fn_1ce145a10<C: View, L: View>(_ view: MCUI.MarqueeingContent<C>, _ label: L) -> some View {
     if !view.configuration.isAnimating {
         label.fixedSize(horizontal: true, vertical: true)
     }
@@ -169,7 +169,7 @@ func fn_1ce143ec8Trailing<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGFloat
 }
 #endif
 // 0x1ce143670
-func fn_1ce143670<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View {
+@MainActor func fn_1ce143670<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View {
     HStack(alignment: .center, spacing: nil) {
         switch view.badge {   // 0x1ce001db4
         case let badge?:
@@ -179,11 +179,11 @@ func fn_1ce143670<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some
         }
     }
 }
-func unread_1ce143670Badged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>, _ badge: MCUI.BadgeConfiguration) -> some View { fatalError("UNREAD 0x1ce143670") }
+@MainActor func unread_1ce143670Badged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>, _ badge: MCUI.BadgeConfiguration) -> some View { fatalError("UNREAD 0x1ce143670") }
 func unread_1ce143670Unbadged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View { fatalError("UNREAD 0x1ce143670") }
 #if MCUI_APPLE_INTERNAL
 // 0x1ce1de0a4
-func fn_1ce1de0a4<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View {
+@MainActor func fn_1ce1de0a4<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View {
     ZStack(alignment: .center) {
         fn_1ce1de508(view)   // 0x1ce1de6ec
     }
@@ -192,7 +192,7 @@ func fn_1ce1de0a4<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> som
 }
 // 0x1ce1de508
 @ViewBuilder
-func fn_1ce1de508<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View {
+@MainActor func fn_1ce1de508<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View {
     if view.isPresented {   // 0x1d014c880
         view.content
     } else {
@@ -267,7 +267,7 @@ extension EnvironmentValues {
     }
 }
 
-func unread_1ce149c28<C: View>(_ view: MCUI.AnimatingContent<C>) -> some View { fatalError("UNREAD 0x1ce149c28") }
+@MainActor func unread_1ce149c28<C: View>(_ view: MCUI.AnimatingContent<C>) -> some View { fatalError("UNREAD 0x1ce149c28") }
 func unread_1ce14b5d8(_ view: MCUI.BadgeView) -> some View { fatalError("UNREAD 0x1ce14b5d8") }
 func unread_1ce14b568() -> any MCUI.MarqueeMaskStyle { fatalError("UNREAD 0x1ce14b568") }
-func unread_1ce149e1c<V>(_ modifier: MCUI.MarqueeMaskModifier, _ content: V) -> some View { fatalError("UNREAD 0x1ce149e1c") }
+@MainActor func unread_1ce149e1c<V>(_ modifier: MCUI.MarqueeMaskModifier, _ content: V) -> some View { fatalError("UNREAD 0x1ce149e1c") }
