@@ -184,11 +184,11 @@ final class NowPlayingArtworkStore {
 
     /// Shared with `ArtworkLoader`: a remote cover fetched for the backdrop /
     /// Now Playing is kept on disk here, so a relaunch doesn't fetch it again.
-    func cachedCoverData(for url: URL) -> Data? {
+    nonisolated static func cachedCoverData(for url: URL) -> Data? {
         try? Data(contentsOf: Self.diskURL(for: url))
     }
 
-    func storeCoverData(_ data: Data, for url: URL) {
+    nonisolated static func storeCoverData(_ data: Data, for url: URL) {
         try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
         guard (try? data.write(to: Self.diskURL(for: url), options: .atomic)) != nil else { return }
         Self.pruneDiskCache()
