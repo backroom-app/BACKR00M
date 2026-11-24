@@ -1868,10 +1868,22 @@ extension MCUI {
         @Environment(NPVM.TransportControls.self) var transportControls
 
         // 0x1cdf5a3bc
-        func body(content: Content) -> some View { unread_1cdf5a0e0(content) }
+        func body(content: Content) -> some View { fn_1cdf5a0e0(content) }
 
-        // UNREAD 0x1cdf5a0e0
-        func unread_1cdf5a0e0(_ content: Content) -> some View { fatalError("UNREAD 0x1cdf5a0e0") }
+        // 0x1cdf5a0e0
+        func fn_1cdf5a0e0(_ content: Content) -> some View {
+            let isHidden = transportControls.isHidden   // 0x1cdfff154, 0x1cdf5a454, 0x1d0143930
+            return content
+                .offset(isHidden ? CGSize(width: 0, height: 40) : .zero)   // 0x1ce1ee560
+                .animation(.interpolatingSpring(mass: 1, stiffness: isHidden ? 986 : 300, damping: isHidden ? 62 : 40, initialVelocity: 0)) {   // 0x1d014c790, 0x1d016d040
+                    Self.fn_1cdf5a314($0, !isHidden)   // 0x1cdf5a528
+                }
+        }
+
+        // 0x1cdf5a314
+        static func fn_1cdf5a314<V: View>(_ content: V, _ isVisible: Bool) -> some View {
+            content.opacity(isVisible ? 1 : 0)
+        }
     }
 }
 
@@ -2544,6 +2556,26 @@ extension MCUI.NowPlayingView {
         func unread_1cdf701bc() -> some View { fatalError("UNREAD 0x1cdf701bc") }
     }
 
+    // 0x1ce23a3f4
+    struct HeaderMetadataView: View {
+        @ObservedObject var metadataViewModel: MCUI.NPVM.PrimaryMetadata
+        @MCUI.RootController<A> var controller
+        @Environment(\.dynamicTypeSize.isAccessibilitySize) var isTextAccessibilitySize: Bool
+
+        // 0x1cdf72900
+        init(metadataViewModel: MCUI.NPVM.PrimaryMetadata) {
+            _metadataViewModel = ObservedObject(wrappedValue: metadataViewModel)   // 0x1cdeb12b4, 0x1cdf7eb28, 0x1d0148850
+            _controller = MCUI.RootController<A>()   // 0x1cdebdf88
+            _isTextAccessibilitySize = Environment(\.dynamicTypeSize.isAccessibilitySize)   // 0x1ce1efe28
+        }
+
+        // 0x1cdf729c4
+        var body: some View { unread_1cdf72450() }
+
+        // UNREAD 0x1cdf72450
+        func unread_1cdf72450() -> some View { fatalError("UNREAD 0x1cdf72450") }
+    }
+
     // 0x1ce23cbb4
     struct MetadataAccessoryView: View {
         @MCUI.RootController<A> var controller
@@ -2556,10 +2588,17 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1cdfc9a20
-        var body: some View { unread_1cdfc93ac() }
+        var body: some View { fn_1cdfc93ac() }
 
-        // UNREAD 0x1cdfc93ac
-        func unread_1cdfc93ac() -> some View { fatalError("UNREAD 0x1cdfc93ac") }
+        // 0x1cdfc93ac
+        @ViewBuilder
+        func fn_1cdfc93ac() -> some View {
+            if primaryMetadata.showsAccessories {   // 0x1d0148f60
+                MCUI.MetadataAccessoryLayoutView<A>(layout: controller.metadataAccessoryLayout.layout)   // 0x1cded78c8, 0x1ce247e88, 0x1cdfc9904
+                    .labelStyle(IconOnlyLabelStyle())   // 0x1d0149690, 0x1d014af00
+                    .dynamicTypeSize(.large)   // 0x1e01074b8, 0x1d014b250
+            }
+        }
     }
 
     // 0x1ce248094
@@ -2630,10 +2669,58 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1ce0bad5c
-        var body: some View { unread_1ce0ba284() }
+        var body: some View { fn_1ce0ba284() }
 
-        // UNREAD 0x1ce0ba284
-        func unread_1ce0ba284() -> some View { fatalError("UNREAD 0x1ce0ba284") }
+        // 0x1ce0ba284
+        func fn_1ce0ba284() -> some View {
+            VStack(alignment: .center, spacing: nil) {   // 0x1d0149970, 0x1ce0bad60, 0x1d014c2d0
+                fn_1ce0ba4e4()
+            }
+        }
+
+        // 0x1ce0ba4e4
+        @ViewBuilder func fn_1ce0ba4e4() -> some View {
+            PlayerControlsView()   // 0x1cdecfed8
+                .frame(maxHeight: 100, alignment: .center)   // 0x1d014c730, 0x1d014b900
+                .padding(.bottom, deviceMetrics.fn_1ce0ba210())   // 0x1d014a790, 0x1cdec2854, 0x1ce0ba210, 0x1d014ba00
+                .offset(x: 0, y: showControls ? 0 : 15)   // 0x1d014b940
+            VolumeControlView()   // 0x1cdfc6078
+                .padding(.bottom, fn_1ce0ba908(deviceMetrics))   // 0x1d014a790, 0x1cdec2854, 0x1d014ba00
+                .offset(x: 0, y: showControls ? 0 : 5)   // 0x1d014b940
+            // 0x1cdec023c
+        }
+
+        // 0x1ce0ba908
+        func fn_1ce0ba908(_ metrics: MCUI.NPVM.DeviceMetrics) -> Double {
+            switch metrics.layout {
+            case .compact:
+                switch metrics.sizeClass {
+                case nil: return 2
+                case .class1: return 10
+                case .class4: return 4
+                default: return 2
+                }
+            case .compactLandscape:
+                return 0
+            case .regular:
+                switch metrics.sizeClass {
+                case nil: return 28
+                case .class7: return 26
+                default: return 28
+                }
+            case .regularExtended:
+                switch metrics.sizeClass {
+                case .class3: return 16   // 0x1ce207af8
+                case .class4: return 9
+                case .class5: return 20
+                case .class6: return 9
+                case .class7: return 4
+                default: return 9
+                }
+            case nil:
+                return 0
+            }
+        }
     }
 
     // 0x1ce23bf94
@@ -3186,10 +3273,38 @@ extension MCUI {
         }
 
         // 0x1ce13887c
-        var body: some View { unread_1ce137ab8() }
+        var body: some View { fn_1ce137ab8() }
 
-        // UNREAD 0x1ce137ab8
-        func unread_1ce137ab8() -> some View { fatalError("UNREAD 0x1ce137ab8") }
+        // 0x1ce137ab8
+        func fn_1ce137ab8() -> some View {
+            HStack(alignment: .center, spacing: 12) {   // 0x1d0149640, 0x1d014c1b0, 0x1ce138f60
+                fn_1ce137dfc()
+            }
+        }
+
+        // 0x1ce137dfc
+        @ViewBuilder
+        func fn_1ce137dfc() -> some View {
+            MCUI.NowPlayingView<A>.HeaderMetadataView(metadataViewModel: viewModel.primaryMetadata)   // 0x1cdf72900
+            MCUI.ContextMenuView<A>()   // 0x1cdfecea8
+                .padding(.trailing, fn_1ce20f8b8(deviceMetrics.layout))   // 0x1d014a7c0, 0x1cdec2854, 0x1ce20f8b8, 0x1d014ba00
+                .buttonStyle(PlainButtonStyle())   // 0x1d0148d80, 0x1d014af40
+                .dynamicTypeSize(.large)   // 0x1e01074b8, 0x1d014b250
+                .hoverEffect(.lift, isEnabled: true)   // 0x1d0148f20, 0x1d014afa0
+                .fixedSize(horizontal: true, vertical: true)   // 0x1d014baf0
+            // 0x1cdec023c
+        }
+
+        // 0x1ce20f8b8
+        func fn_1ce20f8b8(_ layout: MCUI.DeviceMetricsLayout?) -> CGFloat {
+            switch layout {
+            case .compact: return 1.5
+            case .compactLandscape: return 0
+            case .regular: return -2.5
+            case .regularExtended: return -2.5
+            case nil: return 0
+            }
+        }
     }
 
     // 0x1ce23aa8c
