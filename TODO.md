@@ -22,13 +22,13 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Files play/shuffle should match the album view; tighter audio rows.
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
-- [ ] (?) Empty folders: remove automatically on refresh?
+- [ ] When an album's folder becomes empty, ask the user whether to delete it.
 - [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
 - [ ] (?) Toolbar buttons system white instead of accent; spacing differs by screen.
 
 ## Lyrics
 - [ ] Lyrics load slowly.
-- [ ] (?) Meanings missing because Genius blocks the app: take it on (official API)?
+- [ ] Lyric meanings missing (Genius blocks the app): make them work.
 - [ ] (?) Meaning popover and button gap should sit like Settings; "Open in Genius" blue or white?
 
 ## Search
@@ -48,7 +48,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Move built-in sources into 4 modules; users add trackers by link (waiting on your go).
 - [ ] Web Catalog link still points to the old personal GitHub.
 - [ ] (?) Which "geo"/"body" modules to remove; delete leftover Audius file?
-- [ ] (?) Old Google key in git history: rewrite or leave?
+- [ ] Remove the old Google key from git history.
 
 ## Create / backend / money
 - [ ] Test sign-up, sign-in, password reset and account deletion with a throwaway user.
@@ -58,7 +58,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] 30-day file warning emails and cleanup.
 - [ ] Unsubscribe link in marketing emails.
 - [ ] Later: Stripe, guest pass (30 days Pro, 1 GB), cloud-sync toggle at half price, yearly-default paywall, pay-as-you-go storage, share links, karaoke mode.
-- [ ] (?) 7-day free trial without a card; founder discount; album cap growing with storage.
+- [ ] 7-day free trial, no card needed.
+- [ ] (?) Founder discount; album cap growing with storage.
 
 ## App Store (paid Apple account: do last)
 - [ ] Sign in with Apple, submit, privacy link.
