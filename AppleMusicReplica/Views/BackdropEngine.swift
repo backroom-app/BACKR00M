@@ -2723,7 +2723,7 @@ struct AppleBackdropView: UIViewRepresentable {
             // A restored session keeps the cover path from a previous install's data
             // container; rebase it onto the live Artwork folder (else: gray default).
             if let url = ArtworkStore.rebasedArtworkURL(url), url.isFileURL {
-                return UIImage(contentsOfFile: url.path)
+                return await ArtworkLoader.uiImage(from: url)
             }
             if key == fallback, !fallback.isEmpty, let asset = UIImage(named: fallback) {
                 return asset
