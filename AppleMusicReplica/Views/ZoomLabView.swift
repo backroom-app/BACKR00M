@@ -21,6 +21,7 @@ private enum ZoomLabKind: String, CaseIterable {
     case swiftUI = "SwiftUI"
     case uiKit = "UIKit"
     case mixed = "Mixed"
+    case mixed2 = "Mixed 2"
 }
 
 struct ZoomLabView: View {
@@ -45,6 +46,8 @@ struct ZoomLabView: View {
                     .ignoresSafeArea(edges: .bottom)
             case .mixed:
                 ZoomLabMixedGrid(colors: Self.colors, close: { dismiss() })
+            case .mixed2:
+                ZoomLabMixed2Grid(colors: Self.colors, close: { dismiss() })
             }
         }
         .background(Color.black)
