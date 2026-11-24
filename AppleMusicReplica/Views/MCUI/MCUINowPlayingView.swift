@@ -2581,7 +2581,7 @@ extension MCUI.NowPlayingView {
         // 0x1ce023d38
         static func fn_1ce023d38(_ state: State<CGFloat>) -> LazyState<CGFloat> {
             let value = state.wrappedValue   // 0x1ce023d58
-            return unsafeBitCast((LazyState<CGFloat>.Storage.value(value), nil as AnyObject?), to: LazyState<CGFloat>.self)   // 0x1ce023d88, 0x1ce023dac, 0x1ce023db0, 0x1ce023e34
+            return fn_lazyState(value)   // 0x1ce023d88, 0x1ce023dac, 0x1ce023db0, 0x1ce023e34
         }
 
         // 0x1ce025460
@@ -3067,7 +3067,7 @@ extension MCUI.NowPlayingView {
                 return LazyState(wrappedValue: UUID())   // 0x1ce12be74, 0x1d014c870
             }
             let value = state!.wrappedValue   // 0x1ce12bd10, 0x1ce12bd1c
-            return unsafeBitCast((LazyState<UUID>.Storage.value(value), nil as AnyObject?), to: LazyState<UUID>.self)   // 0x1ce12bd58, 0x1ce12bd84, 0x1ce12bdb0, 0x1ce12be00
+            return fn_lazyState(value)   // 0x1ce12bd58, 0x1ce12bd84, 0x1ce12bdb0, 0x1ce12be00
         }
 
         // 0x1ce130500
@@ -3253,7 +3253,7 @@ extension MCUI.NowPlayingView {
             // 0x1ce09dc94
             static func fn_1ce09dc94(_ state: State<Bool>) -> LazyState<Bool> {
                 let value = state.wrappedValue   // 0x1d014c0f0
-                return unsafeBitCast((LazyState<Bool>.Storage.value(value), nil as AnyObject?), to: LazyState<Bool>.self)   // 0x1ce09dcec, 0x1ce09dd10, 0x1ce09dd14, 0x1ce09dd50
+                return fn_lazyState(value)   // 0x1ce09dcec, 0x1ce09dd10, 0x1ce09dd14, 0x1ce09dd50
             }
 
             // 0x1ce09f408
@@ -3328,19 +3328,40 @@ extension MCUI.NowPlayingView {
         var accessory: MCUI.NowPlayingTimeControlAccessory.Value
 
         // 0x1ce1d8d2c
-        var body: some View { unread_1ce1d8d2c() }
+        var body: some View { fn_1ce1d7384() }
 
-        // UNREAD 0x1ce1d8d2c
-        func unread_1ce1d8d2c() -> some View { fatalError("UNREAD 0x1ce1d8d2c") }
+        // 0x1ce1d7384
+        @ViewBuilder func fn_1ce1d7384() -> some View {
+            switch accessory {
+            case .trackDuration: unread_1ce24d350()
+            case .currentTimeOfDay: unread_1ce24d2f4()
+            case .timeAtEnd: unread_1ce24d298()
+            case .lookup(let lookupID): unread_1ce24d23c(lookupID)
+            }
+        }
+
+        // UNREAD 0x1ce24d350
+        func unread_1ce24d350() -> some View { fatalError("UNREAD 0x1ce24d350") }
+
+        // UNREAD 0x1ce24d2f4
+        func unread_1ce24d2f4() -> some View { fatalError("UNREAD 0x1ce24d2f4") }
+
+        // UNREAD 0x1ce24d298
+        func unread_1ce24d298() -> some View { fatalError("UNREAD 0x1ce24d298") }
+
+        // UNREAD 0x1ce24d23c
+        func unread_1ce24d23c(_ lookupID: MCUI.NowPlayingLookupID) -> some View { fatalError("UNREAD 0x1ce24d23c") }
     }
 
     // 0x1ce2481f0
     struct CustomAccessoriesStyleModifier: ViewModifier {
         // 0x1ce130938
-        func body(content: Content) -> some View { unread_1ce130938(content) }
+        func body(content: Content) -> some View { fn_1ce130730(content) }
 
-        // UNREAD 0x1ce130938
-        func unread_1ce130938(_ content: Content) -> some View { fatalError("UNREAD 0x1ce130938") }
+        // 0x1ce130730
+        func fn_1ce130730(_ content: Content) -> some View {
+            content.foregroundStyle(MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(MCUI.global_1e6378260.blendMode(.plusLighter)), highContrast: AnyShapeStyle(HierarchicalShapeStyle.secondary)))   // 0x1cdfdb9b4, 0x1cdfdc4c4, 0x1d014b280
+        }
     }
 }
 
@@ -3618,7 +3639,7 @@ extension MCUI.NowPlayingView {
                 return LazyState(wrappedValue: false)   // 0x1cdeef2a8, 0x1d014c870
             }
             let value = state!.wrappedValue   // 0x1cdfc6374
-            return unsafeBitCast((LazyState<Bool>.Storage.value(value), nil as AnyObject?), to: LazyState<Bool>.self)   // 0x1cdfc63a4, 0x1cdfc63c8, 0x1cdfc63cc, 0x1cdfc6418
+            return fn_lazyState(value)   // 0x1cdfc63a4, 0x1cdfc63c8, 0x1cdfc63cc, 0x1cdfc6418
         }
 
         // 0x1cdfc64a4
@@ -3627,7 +3648,7 @@ extension MCUI.NowPlayingView {
                 return LazyState(wrappedValue: 0)   // 0x1cdee21d4, 0x1d014c870
             }
             let value = state!.wrappedValue   // 0x1cdfc6628
-            return unsafeBitCast((LazyState<Int>.Storage.value(value), nil as AnyObject?), to: LazyState<Int>.self)   // 0x1cdfc6658, 0x1cdfc667c, 0x1cdfc6680, 0x1cdfc66cc
+            return fn_lazyState(value)   // 0x1cdfc6658, 0x1cdfc667c, 0x1cdfc6680, 0x1cdfc66cc
         }
 
         // 0x1cdfc6464
@@ -3805,6 +3826,11 @@ extension MCUI {
 
 // 0x1cdfe7f50, 0x1cdfe7f78
 let global_1e6378260 = Color.white.opacity(0.45)
+
+// 0x1ce023d88
+func fn_lazyState<T>(_ value: T) -> LazyState<T> {
+    unsafeBitCast((LazyState<T>.Storage.value(value), nil as AnyObject?), to: LazyState<T>.self)
+}
 
 // 0x1cdf7a664
 func fn_1cdf7a664() -> MCUI.ContrastSensitiveShapeStyle {
