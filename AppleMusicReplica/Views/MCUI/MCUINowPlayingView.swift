@@ -1780,7 +1780,7 @@ extension MCUI {
                 title = MCUI.global_1e63782d8   // 0x1cdfe8dec
             }
             return Text(title)   // 0x1cdeef1c8, 0x1d014ace0
-                .geometryGroup()
+                .geometryGroup()   // 0x1ce1fe078
                 .font(fonts.0)   // 0x1ce1fde08
                 .modifier(MCUI.AutomationModifier(identifier: "trackSectionsPlatterButtonTitle", attributes: []))   // 0x1e0169448, 0x1ce1fe098
                 .accessibilityLabel(MCUI.global_1e63782d8)   // 0x1cdfe8dec, 0x1ce021d24, 0x1d014b430
