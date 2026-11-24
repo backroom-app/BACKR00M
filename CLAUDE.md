@@ -13,7 +13,13 @@ Run `./gate.sh` before every commit. Build and install only with `scripts/sign-i
 | No waiting a fixed time to cover timing bugs | swiftlint `no_delayed_call` (Chroma port exempt) |
 | No hiding glitches with alpha 0 | swiftlint `no_hide_by_invisibility` |
 | Colors come from the shared app colors | swiftlint `no_raw_color` |
-| Toolbars and confirmation popups never get the tint or accent color (existing cases listed in `scripts/toolbar-no-tint.baseline`) | `scripts/toolbar-no-tint.sh` (run by `gate.sh`) |
+| Accent color only for toggles, selection and the universal button fill: no accent text, no tinted toolbars or popups (existing cases in `scripts/toolbar-no-tint.baseline`) | `scripts/toolbar-no-tint.sh` + `scripts/tests/toolbar-no-tint.test.sh` (gate) |
+| Text buttons outside toolbars, menus and popups use `.universal` / `.universalCompact` | `scripts/text-button-universal.py` + test (gate) |
+| Play / Shuffle start only through `StartPlayback.album` | `scripts/one-start-playback.sh` + test (gate) |
+| Artist pages use `ArtistSectionHeader`, `EraActionRow` and `ArtistPlayButton` | `scripts/artist-header-one-path.sh`, `scripts/artist-play-one-path.sh` + tests (gate) |
+| Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
+| Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
+| The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
 | No new code comments | pre-write hook |
 | Settings preview cards read app settings from `FileDefaults` | `SettingsPreviewTests` (needs device test signing; not run yet) |

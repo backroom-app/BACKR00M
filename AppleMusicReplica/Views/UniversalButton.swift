@@ -34,6 +34,7 @@ extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Circle> {
 extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
     static var universal: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule()) }
     static var universalCompact: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule(), useFullWidth: false, padding: 6, horizontalPadding: 14) }
+    static var universalSegment: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule(), padding: 7, horizontalPadding: 4) }
     static var appleSignIn: Self { SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()) }
 }
 
