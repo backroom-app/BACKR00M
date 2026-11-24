@@ -1445,9 +1445,10 @@ extension MCUI {
         }
 
         // 0x1d0145790
-        var isEnabled: Bool { unread_1d0145790(self) }
+        var isEnabled: Bool { os_feature_enabled_impl(domain.utf8Start, feature.utf8Start) }
     }
 }
 
-// UNREAD 0x1d0145790
-func unread_1d0145790<Key>(_ key: Key) -> Bool { fatalError("UNREAD 0x1d0145790") }
+// 0x1d0145790
+@_silgen_name("_os_feature_enabled_impl")
+func os_feature_enabled_impl(_ domain: UnsafePointer<UInt8>, _ feature: UnsafePointer<UInt8>) -> Bool
