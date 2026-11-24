@@ -46,7 +46,7 @@ enum SilenceTrimmer {
         let duration = (try? await asset.load(.duration).seconds) ?? 0
         guard duration > 0.2 else { return nil }
         guard let track = try? await asset.loadTracks(withMediaType: .audio).first else { return nil }
-        let rate = sampleRate(of: track) ?? 44100
+        let rate = samplesPerSecond(of: track) ?? 44100
 
         // HEAD: expanding windows from 0.
         var headSilence = duration
@@ -202,10 +202,12 @@ enum SilenceTrimmer {
         ]
     }
 
-    private static func sampleRate(of track: AVAssetTrack) -> Double? {
+    private static func samplesPerSecond(of track: AVAssetTrack) -> Double? {
         for desc in track.formatDescriptions as? [CMFormatDescription] ?? [] {
             if let basic = CMAudioFormatDescriptionGetStreamBasicDescription(desc)?.pointee {
-                if basic.mSampleRate > 0 { return basic.mSampleRate }
+                if basic.mSampleRate > 0 {
+                    return basic.mSampleRate * Double(max(basic.mChannelsPerFrame, 1))
+                }
             }
         }
         return nil
