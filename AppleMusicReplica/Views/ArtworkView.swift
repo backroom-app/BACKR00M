@@ -12,6 +12,7 @@ struct ArtworkView: View {
     var cornerRadius: CGFloat? = nil
     /// Circle crop (artist rows) instead of the rounded rect.
     var circular: Bool = false
+    var decodeNow: Bool = false
 
     private var radius: CGFloat { cornerRadius ?? size * 0.04 }
 
@@ -138,8 +139,10 @@ struct ArtworkView: View {
     /// finished, with the whole commit landing 2.3s later).
     private var image: UIImage? {
         guard let url, url.isFileURL else { return nil }
-        guard let resolved = Self.cachedFileImage(url,
-                                                  maxPixel: CGFloat(ArtworkCache.pixels(for: size))) else {
+        let maxPixel = CGFloat(ArtworkCache.pixels(for: size))
+        guard let resolved = decodeNow
+                ? Self.resolvedFileImage(url, maxPixel: maxPixel)
+                : Self.cachedFileImage(url, maxPixel: maxPixel) else {
             Self.holdLastShown.removeValue(forKey: url)
             return nil
         }
@@ -166,13 +169,6 @@ struct ArtworkView: View {
             fileCache[fileCacheKey(path: live.path, bucket: maxPixel)] = decoded
         }
         return decoded
-    }
-
-    static func prewarm(_ url: URL?, size: CGFloat) async {
-        guard let url, url.isFileURL else { return }
-        let maxPixel = max(64, ArtworkCache.pixels(for: size))
-        guard cachedFileImage(url, maxPixel: CGFloat(maxPixel)) == nil else { return }
-        _ = await decodeFile(url, maxPixel: maxPixel)
     }
 
     /// The effective image for this pass. Local: sync fast path. Remote:
