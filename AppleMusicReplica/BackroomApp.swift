@@ -212,6 +212,7 @@ struct BackroomApp: App {
                         try? await Task.sleep(for: .seconds(2))
                         TourController.shared.start()
                     }
+                    .background(AlbumCloseCatcher.Installer())
                     #if DEBUG
                     .background(TouchLogProbe())
                     #endif
