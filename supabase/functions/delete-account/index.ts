@@ -15,10 +15,14 @@ Deno.serve(async (req) => {
   try {
     for (const key of await listKeys(`u/${user.id}/`)) await deleteObject(key);
   } catch (e) {
-    return json({ error: `could not delete audio: ${(e as Error).message}` }, 500);
+    console.error(e);
+    return json({ error: "could not delete audio" }, 500);
   }
 
   const { error: delErr } = await adminClient().auth.admin.deleteUser(user.id);
-  if (delErr) return json({ error: delErr.message }, 500);
+  if (delErr) {
+    console.error(delErr);
+    return json({ error: "could not delete account" }, 500);
+  }
   return json({ deleted: true });
 });

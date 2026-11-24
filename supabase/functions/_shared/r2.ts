@@ -6,7 +6,10 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const env = (k: string) => {
   const v = Deno.env.get(k);
-  if (!v) throw new Error(`missing secret ${k}`);
+  if (!v) {
+    console.error(`missing secret ${k}`);
+    throw new Error("server misconfigured");
+  }
   return v;
 };
 
@@ -33,6 +36,14 @@ export async function presign(method: "GET" | "PUT", key: string, seconds: numbe
 export async function deleteObject(key: string): Promise<void> {
   const res = await r2().fetch(objectURL(key), { method: "DELETE" });
   if (!res.ok && res.status !== 404) throw new Error(`R2 delete ${res.status}`);
+}
+
+export async function headObjectSize(key: string): Promise<number | null> {
+  const res = await r2().fetch(objectURL(key), { method: "HEAD" });
+  if (res.status === 404) return null;
+  const length = res.headers.get("content-length");
+  if (!res.ok || length === null || !/^\d+$/.test(length)) throw new Error("storage error");
+  return Number(length);
 }
 
 /** Every object key under `prefix`, following ListObjectsV2 pages (1000 keys each). */
