@@ -1059,14 +1059,23 @@ struct AlbumDetailView: View {
     /// albums show neither (their files are already local).
     @State private var justAddedToLibrary = false
 
+    private var hasThirdButton: Bool {
+        justAddedToLibrary || onDownloadAlbum != nil || onAddAlbumToLibrary != nil
+    }
+
     private var pillsRow: some View {
         // Traced gaps (IMG_0231 + the 2026-10-27 reference): the two side
         // circles sit 14.33pt off the pill, not 25 — with 25 the row ran
         // 306pt wide and the side buttons drifted 20pt outward, and the
         // row's own 53pt side margins come out of that gap.
         HStack(spacing: 14.33) {
-            CircleActionButton(icon: "shuffle") { onShuffle?() }
-            ActionPill(icon: "play.fill", title: "Play") { onPlay?() }
+            if hasThirdButton {
+                CircleActionButton(icon: "shuffle") { onShuffle?() }
+                ActionPill(icon: "play.fill", title: "Play") { onPlay?() }
+            } else {
+                ActionPill(icon: "shuffle", title: "Shuffle", transparent: true) { onShuffle?() }
+                ActionPill(icon: "play.fill", title: "Play", transparent: true) { onPlay?() }
+            }
             if justAddedToLibrary {
                 // + -> checkmark ("it's in your Library") -> download arrow (owner).
                 CircleActionButton(icon: "checkmark") {}
@@ -1786,6 +1795,7 @@ struct AlbumDetailView: View {
 struct ActionPill: View {
     let icon: String
     let title: String
+    var transparent = false
     let action: () -> Void
 
     var body: some View {
@@ -1804,9 +1814,12 @@ struct ActionPill: View {
                 Text(title)
                     .font(.system(size: 17.3, weight: .semibold))
             }
-            .foregroundStyle(.black)
+            .foregroundStyle(transparent ? .white : .black)
             .frame(width: 160, height: 48)
-            .background(.white)
+            .background(transparent ? Color.white.opacity(0.08) : Color.white)
+            .overlay {
+                if transparent { Capsule().stroke(Color.white.opacity(0.04), lineWidth: 1) }
+            }
             .clipShape(Capsule())
         }
         .buttonStyle(.plain)
