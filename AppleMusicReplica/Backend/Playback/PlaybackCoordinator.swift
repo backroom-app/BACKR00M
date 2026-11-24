@@ -3,6 +3,7 @@ import AVFoundation
 import Combine
 import Foundation
 import MediaPlayer
+import os
 import SwiftUI
 import UIKit
 
@@ -372,6 +373,8 @@ final class PlaybackCoordinator: ObservableObject {
     /// left instead of starting over.
     func play(_ track: MediaItem, queue newQueue: [MediaItem]? = nil,
               startAt: TimeInterval = 0) async throws {
+        let signpost = LaunchProbe.signposter.beginInterval("Play start", id: LaunchProbe.signposter.makeSignpostID())
+        defer { LaunchProbe.signposter.endInterval("Play start", signpost) }
         // Now Playing reads the row's artwork: swap in the album's saved cover.
         amrCoverLog("SKIP play() start \(track.title)")
         let track = AlbumFactsStore.resolved(track)
