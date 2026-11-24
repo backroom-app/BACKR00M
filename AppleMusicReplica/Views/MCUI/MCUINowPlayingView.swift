@@ -2144,14 +2144,11 @@ extension MCUI {
                     : (Font.body.bold(), Font.caption2)   // 0x1d014a8b0, 0x1d014a8c0, 0x1d014a9e0
                 annotation
                     .font(fonts.1)   // 0x1d014ac10
-                    .modifier(_ForegroundStyleModifier(style: MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(MCUI.global_1e6378260.blendMode(.plusLighter)), highContrast: AnyShapeStyle(HierarchicalShapeStyle.secondary))))   // 0x1e6361f18, 0x1e010b4f8, 0x1d0149fa0, 0x1d01483f0
+                    .modifier(_ForegroundStyleModifier(style: MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(global_1e6378260.blendMode(.plusLighter)), highContrast: AnyShapeStyle(HierarchicalShapeStyle.secondary))))   // 0x1e6361f18, 0x1e010b4f8, 0x1d0149fa0, 0x1d01483f0
                     .modifier(MCUI.AutomationModifier(identifier: "trackSectionsCustomAnnotation", attributes: []))   // 0x1e0169448, 0x1ce1fbf60
             }
         }
     }
-
-    // 0x1cdfe7f50, 0x1cdfe7f78
-    static let global_1e6378260 = Color.white.opacity(0.45)
 
     // 0x1ce23ee34
     struct PlatterShadow: View {
@@ -3333,24 +3330,149 @@ extension MCUI.NowPlayingView {
         // 0x1ce1d7384
         @ViewBuilder func fn_1ce1d7384() -> some View {
             switch accessory {
-            case .trackDuration: unread_1ce24d350()
-            case .currentTimeOfDay: unread_1ce24d2f4()
-            case .timeAtEnd: unread_1ce24d298()
-            case .lookup(let lookupID): unread_1ce24d23c(lookupID)
+            case .trackDuration: TrackDurationView()   // 0x1ce24d350
+            case .currentTimeOfDay: CurrentTimeOfDayView()   // 0x1ce24d2f4
+            case .timeAtEnd: TimeAtEndView()   // 0x1ce24d298
+            case .lookup(let lookupID): LookupItem(lookupID: lookupID)   // 0x1ce24d23c
+            }
+        }
+    }
+
+    // 0x1ce24d350
+    struct TrackDurationView: View {
+        @Environment(MCUI.NPVM.TimeControl.self) var timeControl
+
+        // 0x1ce1d88dc
+        var body: some View { fn_1ce1d881c() }
+
+        // 0x1ce1d881c
+        func fn_1ce1d881c() -> TimedView {
+            TimedView(text: timeControl.strings.totalDuration)   // 0x1cdfff134, 0x1ce219f48
+        }
+    }
+
+    // 0x1ce24d41c
+    struct TimedView: View {
+        var text: String
+
+        // 0x1ce1d8eac
+        var body: some View { fn_1ce1d8d30() }
+
+        // 0x1ce1d8d30
+        func fn_1ce1d8d30() -> some View {
+            Text(text)   // 0x1cdeef1c8, 0x1d014ace0
+                .contentTransition(.numericText(countsDown: false))   // 0x1d0148ee0, 0x1ce21a090
+        }
+    }
+
+    // 0x1ce24d3e0
+    struct ClockTimeText: View {
+        var date: Date
+
+        // 0x1ce1d8818
+        var body: some View { fn_1ce1d813c() }
+
+        // 0x1ce1d813c
+        func fn_1ce1d813c() -> some View {
+            let style = Date.FormatStyle.dateTime.hour(.defaultDigits(amPM: .abbreviated)).minute(.defaultDigits)   // 0x1d0142780, 0x1d01430d0, 0x1d01430c0, 0x1d0143060, 0x1d01431a0, 0x1d0143250
+            return Text(date, format: style)   // 0x1d016cd40
+                .monospacedDigit()   // 0x1d014ab80
+                .contentTransition(.numericText(countsDown: false))   // 0x1d0148ee0, 0x1ce21a090
+                .accessibilityValue(date.formatted(style))   // 0x1d01433d0, 0x1d014b440
+        }
+    }
+
+    // 0x1ce24d2f4
+    struct CurrentTimeOfDayView: View {
+        // 0x1ce1d7a4c
+        var body: some View { fn_1ce1d7678() }
+
+        // 0x1ce1d7678
+        func fn_1ce1d7678() -> some View {
+            TimelineView(EveryMinuteTimelineSchedule()) { context in   // 0x1d0177ea0, 0x1d016c390, 0x1ce1d7090
+                fn_1ce1d7844(context)   // 0x1ce1d98fc
             }
         }
 
-        // UNREAD 0x1ce24d350
-        func unread_1ce24d350() -> some View { fatalError("UNREAD 0x1ce24d350") }
+        // 0x1ce1d7844
+        func fn_1ce1d7844(_ context: TimelineViewDefaultContext) -> some View {
+            ClockTimeText(date: context.date)   // 0x1d016c370, 0x1ce1d988c
+                .accessibilityLabel(MCUI.global_1e6378310)   // 0x1d014b430, 0x1ce1d7a2c
+        }
+    }
 
-        // UNREAD 0x1ce24d2f4
-        func unread_1ce24d2f4() -> some View { fatalError("UNREAD 0x1ce24d2f4") }
+    // 0x1ce24d298
+    struct TimeAtEndView: View {
+        @Environment(MCUI.NPVM.TimeControl.self) var timeControl
 
-        // UNREAD 0x1ce24d298
-        func unread_1ce24d298() -> some View { fatalError("UNREAD 0x1ce24d298") }
+        // 0x1ce1d8128
+        var body: some View { fn_1ce1d7a58() }
 
-        // UNREAD 0x1ce24d23c
-        func unread_1ce24d23c(_ lookupID: MCUI.NowPlayingLookupID) -> some View { fatalError("UNREAD 0x1ce24d23c") }
+        // 0x1ce1d7a58
+        func fn_1ce1d7a58() -> some View {
+            let snapshot = timeControl.snapshot   // 0x1cdfff134, 0x1ce219ef0
+            let paused = snapshot.map { $0.rate != 0 } ?? false
+            return TimelineView(AnimationTimelineSchedule(minimumInterval: 30.0, paused: paused)) { context in   // 0x1d016caa0, 0x1d016c390, 0x1ce1d7090
+                fn_1ce1d7ce0(context)   // 0x1ce1d987c
+            }
+        }
+
+        // 0x1ce1d7ce0
+        func fn_1ce1d7ce0(_ context: TimelineViewDefaultContext) -> some View {
+            ClockTimeText(date: fn_1ce1d7f54(context.date))   // 0x1d016c370, 0x1ce1d988c
+                .accessibilityLabel(MCUI.global_1e6378300)   // 0x1d014b430, 0x1ce1d7f34
+        }
+
+        // 0x1ce1d7f54
+        func fn_1ce1d7f54(_ date: Date) -> Date {
+            guard let snapshot = timeControl.snapshot else { return date }   // 0x1cdfff134, 0x1ce219ef0
+            var playbackRate = snapshot.rate
+            if !(snapshot.rate > 0) {
+                playbackRate = timeControl.lastKnownUnpausedRate ?? 1.0   // 0x1ce219f20
+            }
+            var elapsed = snapshot.elapsedDuration + snapshot.rate * (date.timeIntervalSinceReferenceDate - snapshot.snapshotTime)   // 0x1d0153df0
+            if snapshot.duration < elapsed { elapsed = snapshot.duration }
+            if !(elapsed >= 0) { elapsed = 0 }
+            return date.addingTimeInterval((snapshot.duration - elapsed) / playbackRate)   // 0x1d013c7f0
+        }
+    }
+
+    // 0x1ce24d23c
+    struct LookupItem: View {
+        var lookupID: MCUI.NowPlayingLookupID
+        @MCUI.RootController<A> var controller
+        @Environment(\.nowPlayingPlacement) var placement: MCUI.NPVM.PlayerStyle   // 0x1ce219b38, 0x1cdedb378
+
+        // 0x1ce1d8d28
+        var body: some View { fn_1ce1d88f0() }
+
+        // 0x1ce1d88f0
+        func fn_1ce1d88f0() -> some View {
+            HStack(alignment: .firstTextBaseline, spacing: nil) {   // 0x1d014c1b0
+                fn_1ce1d8b64()   // 0x1ce1d981c
+            }
+            .fn_1ce0fb15c(id: MCUI.NPVM.NowPlayingGeometryIdentifier(matchedGeometryEffectID: fn_1ce1c7a5c()), isActive: placement == .fullScreen)   // 0x1cdec5d9c, 0x1ce0fb15c
+        }
+
+        // 0x1ce1d8b64
+        func fn_1ce1d8b64() -> some View {
+            controller.viewProvider.view(for: lookupID)   // 0x1cded78c8, 0x1cdeebf70, 0x1cded7c40
+        }
+
+        // 0x1ce1c7a5c
+        func fn_1ce1c7a5c() -> String {
+            var geometryID = ""
+            switch lookupID.id {
+            case .internal(let name):
+                geometryID.append("_internal_")
+                geometryID.append(name)
+            case .external(let name):
+                geometryID.append("_external_")
+                geometryID.append(name)
+            }
+            geometryID.append(".geometry")
+            return geometryID
+        }
     }
 
     // 0x1ce2481f0
@@ -3360,12 +3482,18 @@ extension MCUI.NowPlayingView {
 
         // 0x1ce130730
         func fn_1ce130730(_ content: Content) -> some View {
-            content.foregroundStyle(MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(MCUI.global_1e6378260.blendMode(.plusLighter)), highContrast: AnyShapeStyle(HierarchicalShapeStyle.secondary)))   // 0x1cdfdb9b4, 0x1cdfdc4c4, 0x1d014b280
+            content.foregroundStyle(MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(global_1e6378260.blendMode(.plusLighter)), highContrast: AnyShapeStyle(HierarchicalShapeStyle.secondary)))   // 0x1cdfdb9b4, 0x1cdfdc4c4, 0x1d014b280
         }
     }
 }
 
 extension MCUI {
+    // 0x1cdfe83b0
+    static let global_1e6378310 = String(localized: String.LocalizationValue("Current time"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Accessibility label for the control beside the playback scrubber that shows the current time of day.")
+
+    // 0x1cdfe84fc
+    static let global_1e6378300 = String(localized: String.LocalizationValue("End time"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Accessibility label for the control beside the playback scrubber that shows the wall-clock time at which the current item will finish playing.")
+
     // 0x1cdfe825c
     static let global_1e63782f0 = String(localized: String.LocalizationValue("LIVE"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Indicates that the currently playing item is being live-streamed.").uppercased()
 }
