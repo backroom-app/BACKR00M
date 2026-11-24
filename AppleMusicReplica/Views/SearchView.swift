@@ -92,9 +92,23 @@ struct SearchView: View {
         NavigationStack {
             Group {
                 if isLanding, fieldActive, !recentSearches.isEmpty {
-                    recentSearchesList
-                } else if isLanding {
-                    Color.clear
+                    VStack(spacing: 0) {
+                        scopeSwitcher
+                            .padding(.bottom, 10)
+                        recentSearchesList
+                    }
+                } else if isLanding || resultRowCount == 0 {
+                    VStack(spacing: 0) {
+                        scopeSwitcher
+                            .padding(.bottom, 10)
+                        if !isLanding, !catalog.isSearching, !moduleSearching {
+                            Text("No results.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .padding(.top, 12)
+                        }
+                        Spacer(minLength: 0)
+                    }
                 } else {
                     VStack(spacing: 0) {
                     scopeSwitcher
@@ -367,8 +381,7 @@ struct SearchView: View {
 
     private var panelHeight: CGFloat {
         let room = max(0, availableHeight - 52)
-        let loading = resultRowCount == 0 && (catalog.isSearching || moduleSearching)
-        let collapsed = min(loading ? 52 : resultsPanelHeight + SearchPanelGrabber.height + 10, room)
+        let collapsed = min(resultsPanelHeight + SearchPanelGrabber.height + 10, room)
         return panelExpanded ? room : collapsed
     }
 
