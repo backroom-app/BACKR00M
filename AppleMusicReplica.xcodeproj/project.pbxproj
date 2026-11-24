@@ -128,6 +128,7 @@
 		798D97D62CA6308CABB06DE9 /* SettingRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFA7C04997F9267E44DB21AE /* SettingRow.swift */; };
 		7BCF07C5FF15A97CCF1FA149 /* MCUIContentLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2ABB3908EE4F4AC3426F957 /* MCUIContentLookup.swift */; };
 		7D8EFA6662C8271E3CC97474 /* MCUIFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8CB494447362A6659B4020 /* MCUIFeed.swift */; };
+		7D906B189C3147014929FC31 /* BuildStamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F03B8889A2B16418AC8A52 /* BuildStamp.swift */; };
 		7DCA94C7D657EF03E65AD4B5 /* NowPlayingArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91CC01D99C0CA5CEBF6776A2 /* NowPlayingArtwork.swift */; };
 		806CD4F7D267165921A9F3DD /* LyricsParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CEDAA49E619EB4F23B8E1C4 /* LyricsParsingTests.swift */; };
 		809D5DA415628744D8D3209C /* PRIVACY.md in Resources */ = {isa = PBXBuildFile; fileRef = D4880989B1E838FBC3BB5C76 /* PRIVACY.md */; };
@@ -500,6 +501,7 @@
 		D09FAE4C609A60D65347B4B5 /* MCUIEnvironmentKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIEnvironmentKeys.swift; sourceTree = "<group>"; };
 		D1D36031C6FD217C28121B44 /* AlbumFactsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumFactsStore.swift; sourceTree = "<group>"; };
 		D34341BDA74AFB4C431F74ED /* SheetHeights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetHeights.swift; sourceTree = "<group>"; };
+		D3F03B8889A2B16418AC8A52 /* BuildStamp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildStamp.swift; sourceTree = "<group>"; };
 		D40D00962D272FE6DA77BA9B /* ArtworkStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkStore.swift; sourceTree = "<group>"; };
 		D4880989B1E838FBC3BB5C76 /* PRIVACY.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = PRIVACY.md; sourceTree = "<group>"; };
 		D77A308931755F24B535D6FA /* CreateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateService.swift; sourceTree = "<group>"; };
@@ -814,6 +816,7 @@
 				5A0745175785F316AA140B03 /* BackdropLUT.swift */,
 				995D968A7E90441AD1F12177 /* Backroom.icon */,
 				89432EAED6C44C639F6E9FFA /* BackroomApp.swift */,
+				D3F03B8889A2B16418AC8A52 /* BuildStamp.swift */,
 				2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */,
 				7D1CC65F9E8C57E0486B97AA /* ImpressionistPalette.swift */,
 				19600D3C36C0CDF706D4B840 /* LaunchHooks.swift */,
@@ -1044,6 +1047,7 @@
 				2C8D2AF38BD57F32709A85F6 /* Resources */,
 				48C55D4D365A053FE719D484 /* Frameworks */,
 				BF6CBE7FC49D70BB0F213AB8 /* Embed Frameworks */,
+				040C33A7114C1E2668D01A49 /* Stamp build commit and time */,
 			);
 			buildRules = (
 			);
@@ -1162,6 +1166,28 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		040C33A7114C1E2668D01A49 /* Stamp build commit and time */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Stamp build commit and time";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/scripts/stamp-build.sh\"";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		1B4A8B4191B2F8A57E0C2188 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -1206,6 +1232,7 @@
 				1FD792A5B9EDF0E7C398796A /* BackroomApp.swift in Sources */,
 				B7D1495E32A7561EE4C5FE43 /* BackroomController.swift in Sources */,
 				CB0E405DDE1E25E6A63362F0 /* BakeSelfTest.swift in Sources */,
+				7D906B189C3147014929FC31 /* BuildStamp.swift in Sources */,
 				C1BA69BC6BCE2D59FA45F008 /* CatalogMerge.swift in Sources */,
 				F07822D96DFCCFC07BBFB17B /* CatalogProviders.swift in Sources */,
 				BFEDBB190B75D3720338FEC1 /* ContentView.swift in Sources */,
@@ -1584,6 +1611,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = Backroom;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				EXCLUDED_SOURCE_FILE_NAMES = "Vitrine* README.md";
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Stubs";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1629,6 +1657,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = Backroom;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Stubs";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;

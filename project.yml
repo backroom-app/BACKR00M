@@ -48,6 +48,10 @@ targets:
       - path: docs/legal
         buildPhase: resources
         excludes: [README.md]
+    postBuildScripts:
+      - name: Stamp build commit and time
+        script: '"$SRCROOT/scripts/stamp-build.sh"'
+        basedOnDependencyAnalysis: false
     dependencies:
       - package: LNPopupUI
         product: LNPopupUI
@@ -84,6 +88,7 @@ targets:
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Stubs
         OTHER_LDFLAGS: [-weak_framework, MediaCoreUI, -weak_framework, AccessibilityUtilities]
         GENERATE_INFOPLIST_FILE: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         INFOPLIST_FILE: Info.plist
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
