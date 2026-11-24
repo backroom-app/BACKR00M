@@ -1146,8 +1146,10 @@ extension MCUI {
     // 0x1ce1b35e4
     static func fn_1ce1b35e4<Result>(_ animation: Animation?, _ reason: UInt8, _ body: () throws -> Result) rethrows -> Result {
         var transaction = Transaction(animation: animation)   // 0x1ce1b3620
+#if MCUI_APPLE_INTERNAL
         transaction.animationFrameInterval = global_1e79089e8   // 0x1ce1b3648
         transaction.animationReasons = 0x290001 + UInt32(reason)   // 0x1ce1b364c, 0x1ce1b365c
+#endif
         return try withTransaction(transaction, body)   // 0x1ce1b3684
     }
 
