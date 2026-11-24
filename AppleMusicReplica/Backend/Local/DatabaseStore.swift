@@ -1028,7 +1028,14 @@ final class OfflineDownloadManager: ObservableObject {
     /// fast exact path. This is what makes playlist/library rows that point
     /// at catalog streams keep playing offline with Wi-Fi off.
     @MainActor
-    static func localFallback(for item: MediaItem) -> URL? {
+    static func localFallback(for item: MediaItem) async -> URL? {
+        let albums = MediaLibrary.shared.albums
+        return await Task.detached(priority: .userInitiated) {
+            localMatch(for: item, in: albums)
+        }.value
+    }
+
+    nonisolated private static func localMatch(for item: MediaItem, in albums: [LocalAlbum]) -> URL? {
         let wantTitle = sanitizedDownloadTitle(item.title)
             .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
         let rawArtists: [String?] = [item.artistName, item.albumArtistName]
@@ -1037,7 +1044,7 @@ final class OfflineDownloadManager: ObservableObject {
                 .trimmingCharacters(in: .whitespacesAndNewlines)
         }.filter { !$0.isEmpty })
         guard !wantTitle.isEmpty else { return nil }
-        for album in MediaLibrary.shared.albums {
+        for album in albums {
             for local in album.tracks {
                 guard case .localFile(let url) = local.source else { continue }
                 let localTitle = sanitizedDownloadTitle(local.title)
