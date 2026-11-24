@@ -194,8 +194,78 @@ func unread_1ce05fc34_animation() -> Animation? { fatalError("UNREAD 0x1ce05fc34
 
 // 0x1ce240e1c
 extension MCUI {
-    final class ScrubberViewModel {}
+    @Observable final class ScrubberViewModel {
+        let interactionModel: ScrubberInteractionViewModel
+        var markers: [ScrubberMarker.Value] = []
+        var onScrub: (ScrubContext) -> Void = { _ in }   // 0x1cdecfed8
+        var scrubSensitivity: ScrubSensitivity = ScrubSensitivity(rawValue: 0)   // 0x1ce06ee70
+        @ObservationIgnored var proxySubscribers: Set<AnyCancellable> = []
+        var isInteractionEnabled = false
+        var showPlaceholderLabels = false
+        var showSpinner = false
+        var availableDuration: Double? = nil
+        var availableDurationObserver: AnyCancellable? = nil   // 0x1ce04cf0c
+        let availableDurationSubject = PassthroughSubject<Double?, Never>()
+        var widestLeadingTimestamp = "--:--"
+        var widestTrailingTimestamp = "--:--"
+
+        // 0x1ce079b20
+        init(_ onScrub: @escaping (ScrubContext) -> Void) {
+            // 0x1ce07b254, 0x1ce057614
+            interactionModel = unread_1ce057614()
+            // 0x1ce079da8, 0x1ce08474c, 0x1ce07d8b0, 0x1ce0812bc
+            self.onScrub = onScrub
+            // 0x1ce079e24, 0x1ce079ef0, 0x1ce079f60, 0x1ce07f684
+            // 0x1ce079ffc, 0x1ce0812fc, 0x1ce04d2b4
+            availableDurationObserver = availableDurationSubject
+                .throttle(for: .seconds(0.5), scheduler: RunLoop.main, latest: true)
+                .removeDuplicates()
+                .sink { [weak self] value in
+                    guard let self else { return }
+                    unread_1ce0502dc(self, value)
+                }
+        }
+    }
+
+    // 0x1ce2410cc
+    final class ScrubberInteractionViewModel {}
+
+    // 0x1ce241980
+    struct ScrubContext {
+        var time: Double
+        var event: ScrubEvent
+        var location: CGFloat?
+    }
+
+    // 0x1ce24199c
+    enum ScrubEvent {
+        case began
+        case changed
+        case ended
+    }
+
+    // 0x1ce241f38
+    struct ScrubSensitivity {
+        var rawValue: UInt
+    }
+
+    // 0x1ce241a58
+    struct ScrubberMarker {
+        var value: Value
+
+        // 0x1ce241f54
+        struct Value {
+            var time: Double
+            var onTap: () -> Void
+        }
+    }
 }
+
+// UNREAD 0x1ce057614
+func unread_1ce057614() -> MCUI.ScrubberInteractionViewModel { fatalError("UNREAD 0x1ce057614") }
+
+// UNREAD 0x1ce0502dc
+func unread_1ce0502dc(_ model: MCUI.ScrubberViewModel, _ duration: Double?) { fatalError("UNREAD 0x1ce0502dc") }
 
 extension MCUI {
     // 0x1ce241f8c
