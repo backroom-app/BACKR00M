@@ -1,4 +1,5 @@
 import SwiftUI
+import os
 
 // MARK: - Home / stats.fm (RadioView hosts the in-app stats.fm Listening Stats dashboard)
 
@@ -136,6 +137,8 @@ struct RadioView: View {
     @State private var albumsLayout: PageLayout = .grid
     @State private var songsLayout: PageLayout = .list
     @State private var pendingAdd: PendingPlaylistAdd?
+    @State private var playError: String?
+    private static let playLog = Logger(subsystem: "backroom", category: "stats-play")
     @State private var goToAlbum: LocalAlbum?
     @State private var showGoToAlbum = false
     /// Toolbar fade, shared by all four pages (only the visible page
@@ -289,11 +292,31 @@ struct RadioView: View {
 
     @ViewBuilder
     private func currentPage(_ summary: PlayHistoryStore.StatsSummary, _ page: Page) -> some View {
-        switch page {
-        case .overview: overviewPage(summary)
-        case .artists: artistsPage(summary)
-        case .albums: albumsPage(summary)
-        case .songs: songsPage(summary)
+        VStack(alignment: .leading, spacing: 0) {
+            if let playError {
+                Text(playError)
+                    .font(.footnote).foregroundStyle(.orange)
+                    .padding(.horizontal, 20)
+            }
+            switch page {
+            case .overview: overviewPage(summary)
+            case .artists: artistsPage(summary)
+            case .albums: albumsPage(summary)
+            case .songs: songsPage(summary)
+            }
+        }
+    }
+
+    private func playStatsSong(_ track: MediaItem, queue: [MediaItem]) {
+        playError = nil
+        Task {
+            do { try await MusicBackend.shared.player.play(track, queue: queue) }
+            catch {
+                let reason = (error as? PlaybackCoordinator.PlaybackError)?.reason
+                    ?? error.localizedDescription
+                Self.playLog.error("title=\(track.title, privacy: .public) artist=\(track.artistName, privacy: .public) reason=\(reason, privacy: .public)")
+                playError = reason
+            }
         }
     }
 
@@ -514,7 +537,7 @@ struct RadioView: View {
         NativeDotsMenu(
             hasAlbum: localAlbumTitled(track.albumTitle) != nil,
             onPlay: {
-                Task { try? await MusicBackend.shared.player.play(track, queue: [track]) }
+                playStatsSong(track, queue: [track])
             },
             onGoToAlbum: {
                 if let album = localAlbumTitled(track.albumTitle) {
@@ -784,7 +807,7 @@ struct RadioView: View {
             ForEach(Array(top.prefix(50))) { row in
                 HStack(spacing: 12) {
                     Button {
-                        Task { try? await MusicBackend.shared.player.play(row.track, queue: queue) }
+                        playStatsSong(row.track, queue: queue)
                     } label: {
                         HStack(spacing: 12) {
                             ArtworkView(url: row.track.artworkURL, size: 56)
@@ -826,7 +849,7 @@ struct RadioView: View {
         return LazyVGrid(columns: columns, spacing: 16) {
             ForEach(Array(top.prefix(60))) { row in
                 Button {
-                    Task { try? await MusicBackend.shared.player.play(row.track, queue: queue) }
+                    playStatsSong(row.track, queue: queue)
                 } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         ArtworkView(url: row.track.artworkURL, size: cell, cornerRadius: cell * 0.04 + 1)
@@ -880,7 +903,7 @@ struct RadioView: View {
     private func recentRow(_ entry: PlayHistoryEntry) -> some View {
         HStack(spacing: 12) {
             Button {
-                Task { try? await MusicBackend.shared.player.play(entry.item, queue: [entry.item]) }
+                playStatsSong(entry.item, queue: [entry.item])
             } label: {
                 HStack(spacing: 12) {
                     ArtworkView(url: entry.item.artworkURL, size: 56)
