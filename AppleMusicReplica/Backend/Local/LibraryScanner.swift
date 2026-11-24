@@ -376,11 +376,8 @@ enum LibraryScanner {
 
         let destination = folder.appendingPathComponent(sourceURL.lastPathComponent)
         if sourceURL != destination {
-            if FileManager.default.fileExists(atPath: destination.path) {
-                try? FileManager.default.removeItem(at: destination) // re-import = replace
-            }
             do {
-                try FileManager.default.copyItem(at: sourceURL, to: destination)
+                try FileManager.default.copyReplacing(from: sourceURL, to: destination)
             } catch {
                 throw ImportError.copyFailed
             }
@@ -671,8 +668,7 @@ enum LibraryScanner {
                     let rel = fileURL.path.replacingOccurrences(of: sourceURL.path + "/", with: "")
                     let dest = targetRoot.appendingPathComponent(rel)
                     try? fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
-                    if fm.fileExists(atPath: dest.path) { try? fm.removeItem(at: dest) }
-                    if (try? fm.copyItem(at: fileURL, to: dest)) != nil,
+                    if (try? fm.copyReplacing(from: fileURL, to: dest)) != nil,
                        supportedExtensions.contains(ext) {
                         count += 1
                     }
@@ -847,5 +843,23 @@ enum LibraryScanner {
     private static func trimmed(_ value: String?) -> String? {
         let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines)
         return (trimmed?.isEmpty ?? true) ? nil : trimmed
+    }
+}
+
+extension FileManager {
+    func copyReplacing(from source: URL, to destination: URL) throws {
+        guard fileExists(atPath: destination.path) else {
+            try copyItem(at: source, to: destination)
+            return
+        }
+        let staging = destination.deletingLastPathComponent()
+            .appendingPathComponent(".copy-\(UUID().uuidString)-\(destination.lastPathComponent)")
+        do {
+            try copyItem(at: source, to: staging)
+            _ = try replaceItemAt(destination, withItemAt: staging)
+        } catch {
+            try? removeItem(at: staging)
+            throw error
+        }
     }
 }
