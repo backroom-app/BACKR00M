@@ -673,6 +673,8 @@ private struct MeaningSheet: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = max(contentHeight, $0) }
         }
         .scrollBounceBehavior(.basedOnSize)
+        .scrollEdgeEffectStyle(.soft, for: .bottom)
+        .contentMargins(.bottom, 12, for: .scrollContent)
     }
 
     var body: some View {
@@ -701,8 +703,9 @@ private struct MeaningSheet: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             .padding(.top, 8)
+            .padding(.bottom, 16)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonHeight = $0 }
         }
         .presentationDetents([detent])
