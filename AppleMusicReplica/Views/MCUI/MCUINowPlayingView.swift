@@ -2738,11 +2738,116 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1cdf7244c
-        var body: some View { unread_1cdf701bc() }
+        var body: some View { fn_1cdf701bc() }
 
-        // UNREAD 0x1cdf701bc
-        func unread_1cdf701bc() -> some View { fatalError("UNREAD 0x1cdf701bc") }
+        // 0x1cdf701bc
+        func fn_1cdf701bc() -> some View {
+            let hasMetadataArtwork = MCUI.fn_1cdfcc04c(artworkTreatment) != nil   // 0x1cded7934, 0x1cded7ea4, 0x1cdfcc04c, 0x1cdec27c0, 0x1cdebcad8
+            let allowsEyebrow: Bool
+            if case .none = metadataViewModel.eyebrowConfiguration {   // 0x1cdf7089c, 0x1cdf70948, 0x1cdee53fc, 0x1cdee5250
+                allowsEyebrow = false
+            } else if deviceMetrics.layout == .compactLandscape {   // 0x1cdec2854, 0x1cdf7090c
+                allowsEyebrow = true
+            } else {
+                allowsEyebrow = !bannerViewModel.isVisible   // 0x1cdf7093c
+            }
+            return HStack(alignment: .center, spacing: 10) {   // 0x1d0149640, 0x1d014c1b0
+                fn_1cdf70ae8(allowsEyebrow, hasMetadataArtwork)   // 0x1cdf7eac0
+            }
+            .animation(fn_1cdf6fe54(), value: hasMetadataArtwork)   // 0x1cdf6fe54, 0x1d014bad0
+            .geometryGroup()   // 0x1d014ba30
+        }
+
+        // 0x1cdf70ae8
+        @ViewBuilder
+        func fn_1cdf70ae8(_ allowsEyebrow: Bool, _ hasMetadataArtwork: Bool) -> some View {
+            if let metadataArtwork = MCUI.fn_1cdfcc04c(artworkTreatment), !isTextAccessibilitySize {   // 0x1cded7934, 0x1cdfcc04c, 0x1cdedae08
+                controller.viewProvider.view(for: metadataArtwork)   // 0x1cded78c8, 0x1cdeebf70
+                    .aspectRatio(contentMode: .fit)   // 0x1d016cdc0
+                    .fn_1ce0a848c(MCUI.ArtworkCornerStyle(radius: 5, style: .circular), shadow: .none, innerStrokeWidth: 0.5)   // 0x1cdece110, 0x1e01083c0, 0x1e79268a8, 0x1ce0a848c, 0x1cdf7ead4
+                    .frame(height: 60)   // 0x1d014c730, 0x1d014b8f0
+                    .fn_1cdee9428("metadataArtwork", attributes: [])   // 0x1cdee9428
+                    .transition(OffsetTransition(CGSize(width: -20, height: 0)).combined(with: OpacityTransition()))   // 0x1d0177bd0, 0x1d0149580, 0x1d01480b0, 0x1ce0fd03c
+                    .geometryGroup()   // 0x1d014ba30
+                    .frame(height: 1)   // 0x1d014c730, 0x1d014b8f0
+            }
+            MCUI.MetadataLabels<A>(metadataViewModel: metadataViewModel,   // 0x1cdf7e804, 0x1cdf72120
+                                   fonts: .global_1e635fef0,   // 0x1cdf7a3cc
+                                   allowsEyebrow: allowsEyebrow,
+                                   allowsSubtitle: isTextAccessibilitySize ? deviceMetrics.layout != .compactLandscape : true,   // 0x1cdedae08, 0x1cdec2854
+                                   allowsMarquee: !isTextAccessibilitySize)   // 0x1cdedae08
+                .mcui.marqueeFeathering(.leading, hasMetadataArtwork ? 10 : 24)   // 0x1cdead5d8, 0x1cdee71c4
+                .modifier(MCUI.MetadataInteractionModifier<A>(transform: metadataViewModel.interaction.value == MCUI.NPVM.MetadataInteractionValue.none ? .none : .button(source: nil)))   // 0x1cdf55590, 0x1d014ba30
+                .animation(fn_1cdf70080(), value: hasMetadataArtwork)   // 0x1cdf70080, 0x1d014bad0
+            // 0x1cdec023c
+        }
+
+        // 0x1cdf6fe54
+        func fn_1cdf6fe54() -> Animation? {
+            guard artworkTransition.context == .videoVisibilityChange,   // 0x1cdfff4e8, 0x1ce1f11f0
+                  artworkTransition.context == .videoVisibilityChange else { return nil }   // 0x1cdfff4e8, 0x1ce1f11f0
+            let delay: Double = MCUI.fn_1cdfcc04c(artworkTreatment) != nil ? 0.1 : 0   // 0x1cded7934, 0x1cdfcc04c, 0x1ce1eb600
+            return Animation.spring(response: 0.15, dampingFraction: 1, blendDuration: 0).delay(delay)   // 0x1d014c7f0, 0x1d014c7a0
+        }
+
+        // 0x1cdf70080
+        func fn_1cdf70080() -> Animation? {
+            guard artworkTransition.context == .videoVisibilityChange,   // 0x1cdfff4e8, 0x1ce1f11f0
+                  artworkTransition.context == .videoVisibilityChange else { return nil }   // 0x1cdfff4e8, 0x1ce1f11f0
+            return Animation.spring(response: 0.25, dampingFraction: 1, blendDuration: 0)   // 0x1d014c7f0
+        }
     }
+}
+
+extension MCUI {
+    // 0x1ce23a4cc
+    struct NowPlayingMetadataViewSpecs {
+        // 0x1ce23a4b0
+        struct FullScreen {
+            // 0x1ce23a48c
+            struct Fonts {
+                let eyebrow: Font
+                let title: Font
+                let subtitle: Font
+
+                // 0x1cdf7a3cc, 0x1e635fee8
+                static let global_1e635fef0 = Fonts(eyebrow: .footnote, title: .title3.weight(.semibold), subtitle: .title3)   // 0x1d014a9f0, 0x1d014a980, 0x1d014a940, 0x1d014a990
+            }
+        }
+    }
+
+    // 0x1ce23a450
+    struct MetadataLabels<A: NowPlayingController>: View {
+        @ObservedObject var metadataViewModel: NPVM.PrimaryMetadata
+        let fonts: NowPlayingMetadataViewSpecs.FullScreen.Fonts
+        let allowsEyebrow: Bool
+        let allowsSubtitle: Bool
+        let allowsMarquee: Bool
+        @Environment(\.accessibilityShowButtonShapes) var accessibilityShowButtonShapes
+        @Environment(\.colorSchemeContrast) var contrast
+        @Environment(NPVM.Presentation.self) var presentation
+
+        // 0x1cdf72120
+        init(metadataViewModel: NPVM.PrimaryMetadata, fonts: NowPlayingMetadataViewSpecs.FullScreen.Fonts, allowsEyebrow: Bool, allowsSubtitle: Bool, allowsMarquee: Bool) {
+            _metadataViewModel = ObservedObject(wrappedValue: metadataViewModel)   // 0x1cdeb12b4, 0x1cdf7eb28, 0x1d0148850
+            self.fonts = fonts
+            self.allowsEyebrow = allowsEyebrow
+            self.allowsSubtitle = allowsSubtitle
+            self.allowsMarquee = allowsMarquee
+            _accessibilityShowButtonShapes = Environment(\.accessibilityShowButtonShapes)   // 0x1ce1f0300
+            _contrast = Environment(\.colorSchemeContrast)   // 0x1ce1f0330, 0x1cdeb0b54, 0x1d0140140
+            _presentation = Environment(NPVM.Presentation.self)   // 0x1cdecf7c8, 0x1cdf7eb28, 0x1d0148150
+        }
+
+        // 0x1cdf76e60
+        var body: some View { unread_1cdf729c8() }
+
+        // UNREAD 0x1cdf729c8
+        func unread_1cdf729c8() -> some View { fatalError("UNREAD 0x1cdf729c8") }
+    }
+}
+
+extension MCUI.NowPlayingView {
 
     // 0x1ce23a3f4
     struct HeaderMetadataView: View {
