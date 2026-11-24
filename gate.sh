@@ -29,5 +29,8 @@ scripts/search-field-one-path.sh || exit 1
 scripts/toolbar-no-tint.sh || exit 1
 scripts/native-segmented.sh || exit 1
 scripts/selection-one-path.sh || exit 1
+scripts/artist-play-one-path.sh || exit 1
+scripts/tests/artist-play.test.sh || exit 1
+scripts/tests/toolbar-no-tint.test.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
 scripts/app-typecheck.sh || exit 1

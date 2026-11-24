@@ -20,6 +20,7 @@ struct ArtworkManagerView: View {
                     description: Text("Albums with more than one cover show up here."))
             } else {
                 List {
+                    Section {
                     ForEach(artworkAlbums) { album in
                         VStack(alignment: .leading, spacing: 0) {
                             Button {
@@ -55,6 +56,9 @@ struct ArtworkManagerView: View {
                                 .padding(.top, 10)
                             }
                         }
+                    }
+                    } footer: {
+                        Text("Each album shows the cover from one of its discs. Pick Disc 1 or Disc 2 to choose which cover is the big banner in the album view. If a disc has several covers, you can choose which one it uses.")
                     }
                 }
             }
@@ -98,6 +102,7 @@ private struct AlbumArtworkEditor: View {
     private let albumKey: String
     @State private var album: ArtworkStore.AlbumArtworkOptions
     @ObservedObject private var library = MediaLibrary.shared
+    @State private var pickedDisc: Int?
     var onChanged: () -> Void = {}
 
     init(albumKey: String, album: ArtworkStore.AlbumArtworkOptions,
@@ -107,8 +112,10 @@ private struct AlbumArtworkEditor: View {
         self.onChanged = onChanged
     }
 
+    private var shownDisc: Int { pickedDisc ?? album.albumViewDisc }
+
     private var viewDiscCoverURL: URL? {
-        guard let disc = album.discs.first(where: { $0.disc == album.albumViewDisc }),
+        guard let disc = album.discs.first(where: { $0.disc == shownDisc }),
               let contentID = disc.currentContentID else { return nil }
         return disc.options.first(where: { $0.contentID == contentID })?.fileURL
     }
@@ -118,8 +125,9 @@ private struct AlbumArtworkEditor: View {
             if album.discs.count > 1 {
                 ArtworkView(url: viewDiscCoverURL, size: 120, cornerRadius: 9)
                 Picker("Show in album view", selection: Binding(
-                    get: { album.albumViewDisc },
+                    get: { shownDisc },
                     set: { disc in
+                        pickedDisc = disc
                         refresh { ArtworkStore.setAlbumViewDisc(albumKey: albumKey, disc: disc) }
                     }
                 )) {
@@ -200,6 +208,7 @@ private struct AlbumArtworkEditor: View {
             await Task.detached(priority: .userInitiated) { change() }.value
             await library.refresh()
             await reload()
+            if pickedDisc == album.albumViewDisc { pickedDisc = nil }
             onChanged()
         }
     }

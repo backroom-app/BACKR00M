@@ -84,25 +84,27 @@ struct TrimManagerView: View {
                     if !silenceSongs.isEmpty {
                         Section {
                             if !bigGapSongs.isEmpty && bigGapSongs.count < silenceSongs.count {
+                                UniversalButtonPair(
+                                    first: PairAction(title: "Gaps over 1s (\(bigGapSongs.count))", icon: "scissors", disabled: trimmingAll) {
+                                        trimMinCut = 1.0
+                                        confirmTrimAll = true
+                                    },
+                                    second: PairAction(title: "All (\(silenceSongs.count))", icon: "scissors", disabled: trimmingAll) {
+                                        trimMinCut = 0
+                                        confirmTrimAll = true
+                                    }
+                                )
+                            } else {
                                 Button {
-                                    trimMinCut = 1.0
+                                    trimMinCut = 0
                                     confirmTrimAll = true
                                 } label: {
-                                    Label("Trim gaps over 1s (\(bigGapSongs.count))", systemImage: "scissors")
+                                    Label("Trim all (\(silenceSongs.count))", systemImage: "scissors")
                                 }
                                 .buttonStyle(.universal)
                                 .universalButtonRow()
                                 .disabled(trimmingAll)
                             }
-                            Button {
-                                trimMinCut = 0
-                                confirmTrimAll = true
-                            } label: {
-                                Label("Trim all (\(silenceSongs.count))", systemImage: "scissors")
-                            }
-                            .buttonStyle(.universal)
-                            .universalButtonRow()
-                            .disabled(trimmingAll)
                         } footer: {
                             if trimmingAll {
                                 Text("Trimming — originals move to Archive as each one finishes.")
