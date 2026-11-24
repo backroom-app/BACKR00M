@@ -299,7 +299,7 @@ struct RadioView: View {
             // horizontal drag and then CANCELS the touch in the rows (no
             // accidental taps); a vertical drag makes it fail at once, so the
             // scroll view keeps vertical scrolling.
-            .gesture(HorizontalPageSwipe(onChanged: swipeChanged, onEnded: swipeEnded))
+            .gesture(HorizontalPageSwipe(pageCount: Page.allCases.count, onChanged: swipeChanged, onEnded: swipeEnded))
             .overlay { StatsPageDots(count: Page.allCases.count,
                                      index: Page.allCases.firstIndex(of: pendingPage ?? page) ?? 0) }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
@@ -900,6 +900,7 @@ struct RadioView: View {
 /// finger started on, so a swipe never ends as a tap. Vertical drags fail it
 /// immediately and the scroll view scrolls as usual.
 struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
+    let pageCount: Int
     let onChanged: (CGFloat) -> Void
     let onEnded: (CGFloat) -> Void
 
@@ -909,7 +910,12 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
         let pan = UIPanGestureRecognizer()
         pan.cancelsTouchesInView = true
         pan.delegate = context.coordinator
+        context.coordinator.pageCount = pageCount
         return pan
+    }
+
+    func updateUIGestureRecognizer(_ pan: UIPanGestureRecognizer, context: Context) {
+        context.coordinator.pageCount = pageCount
     }
 
     func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
@@ -924,7 +930,10 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var pageCount = 0
+
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            guard pageCount > 1 else { return false }
             guard let pan = gesture as? UIPanGestureRecognizer else { return true }
             let v = pan.velocity(in: pan.view)
             let began = abs(v.x) > abs(v.y)
