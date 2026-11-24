@@ -149,6 +149,7 @@ struct LibraryView: View {
     // navigation transition, so the tile grows into the album header instead
     // of a plain push slide.
     @Namespace private var zoomNS
+    @State private var catchGrid = AlbumCatchGrid()
 
     var body: some View {
         return NavigationStack {
@@ -367,9 +368,11 @@ struct LibraryView: View {
                                 .onAppear { LaunchProbe.signposter.emitEvent("album push started") }
                                 .onAppear { TouchLog.log("album page APPEAR \(album.title)") }
                                 .onDisappear { TouchLog.log("album page DISAPPEAR \(album.title)") }
+                                .catchablePage(album.id, in: catchGrid)
                         } label: {
                             albumCell(album)
                                 .matchedTransitionSource(id: album.id, in: zoomNS)
+                                .catchTileFrame(album.id, in: catchGrid)
                                 .logsTileLifecycle(album.title)
                         }
                         .buttonStyle(.plain)
@@ -384,6 +387,10 @@ struct LibraryView: View {
                         }
                         .plainMenuTint()
                     }
+                }
+                .catchesClosingAlbums(library.recentAlbums, grid: catchGrid, title: \.title) { album in
+                    LocalAlbumView(album: album)
+                        .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
                 }
                 // Measured BEFORE the padding modifiers: this reports the grid
                 // content width the flexible columns actually divide up.

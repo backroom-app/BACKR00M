@@ -17,7 +17,6 @@ struct AlbumDetailView: View {
     @ObservedObject private var pins = AlbumPinStore.shared
     @State private var showQuality = false
     @State private var showArtists = false
-    @State private var closing = false
     @State private var artistPage: String?
     /// Called by the Play/Shuffle pills and on row taps — bound to the
     /// backend player by the presenting screen. Row taps pass the tapped
@@ -262,7 +261,6 @@ struct AlbumDetailView: View {
                     }
                 }
                 .glassEffect(.regular.interactive(), in: .capsule)
-                .allowsHitTesting(!closing)
             }
             // The pill draws its own glass; the system shared background
             // here has no override, so it would double-draw.
@@ -500,12 +498,10 @@ struct AlbumDetailView: View {
         .onChange(of: album.songs) { _, newSongs in
             songs = newSongs
         }
-        .allowsHitTesting(!closing)
         .toolbar {
             if onReorderSongs != nil {
                 ToolbarItem(placement: .topBarLeading) {
                     EditButton()
-                        .allowsHitTesting(!closing)
                 }
             }
             // Debug snapshot button, commented out (the art triple-tap still snaps):
@@ -537,13 +533,6 @@ struct AlbumDetailView: View {
             Button("Cancel", role: .cancel) { songPendingDeletion = nil }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .tracksPageClosing($closing)
-        .onChange(of: closing) { _, isClosing in
-            guard isClosing else { return }
-            showQuality = false
-            showArtists = false
-            songPendingDeletion = nil
-        }
     }
 
     // MARK: - album 3-dot menu
@@ -927,7 +916,7 @@ struct AlbumDetailView: View {
     }
 
     private func tapArtists() {
-        guard !isPlaylist, !closing else { return }
+        guard !isPlaylist else { return }
         let names = ArtistCredits.names(album.artists)
         if names.count > 1 {
             showArtists = true
@@ -1035,7 +1024,7 @@ struct AlbumDetailView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            guard quality != nil, !closing else { return }
+            guard quality != nil else { return }
             QualityTip().invalidate(reason: .actionPerformed)
             showQuality = true
         }
