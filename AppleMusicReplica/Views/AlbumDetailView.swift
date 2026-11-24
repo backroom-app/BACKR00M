@@ -886,7 +886,7 @@ struct AlbumDetailView: View {
                     }
                     .presentationCompactAdaptation(.popover)
                 }
-                .navigationDestination(item: $artistPage) { name in
+                .albumPageDestination(item: $artistPage) { name in
                     LocalArtistCatalogView(artistName: name)
                 }
         } else {
@@ -1562,7 +1562,7 @@ struct AlbumDetailView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(albums) { related in
-                        NavigationLink {
+                        AlbumPageLink {
                             relatedDestination?(related)
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
