@@ -339,73 +339,107 @@ extension MCUI.NowPlayingView {
 //     let hasHostedContent = hostedContentID != nil                           // 0x1cdec8c80, 0x1ce1188fc
 // 0x1cdf5f7b0
 // 0x1e6378618
-// 0x1cdf5e894
-func fn_1cdf5e894<Input>(_ input: Input) -> Double {
-    let base = fn_1ce12b58c(input)
-    let tail = fn_1ce0ba210(input)
-    let kind = unread_1cdf5e894_byte11(input)
-    let value = unread_1cdf5e894_byte38(input)
-    var extra: Double = 0
-    if kind <= 1 {
-        let d3a: Double = value == 3 ? 4 : 2
-        let d3: Double = value == 0 ? 10 : d3a
-        let d2: Double = value == 9 ? 2 : d3
-        extra = kind == 0 ? d2 : 0
-    } else if kind == 2 {
-        extra = value == 9 ? 28 : (value == 6 ? 26 : 28)
-    } else if kind == 3 {
-        let index = Int(value) - 2
-        let table: [Double] = [16, 9, 20, 9, 4]
-        extra = index >= 0 && index <= 4 ? table[index] : 9
+extension MCUI.NPVM.DeviceMetrics {
+    // 0x1cdf5e894
+    func fn_1cdf5e894() -> Double {
+        let base = fn_1ce12b58c()   // 0x1cdf5e914
+        let tail = fn_1ce0ba210()   // 0x1cdf5e928
+        let extra: Double   // 0x1cdf5e930
+        switch layout {
+        case .compact:
+            switch sizeClass {
+            case nil: extra = 2
+            case .class1: extra = 10
+            case .class4: extra = 4
+            default: extra = 2
+            }
+        case .compactLandscape:
+            extra = 0
+        case .regular:
+            switch sizeClass {
+            case nil: extra = 28
+            case .class7: extra = 26
+            default: extra = 28
+            }
+        case .regularExtended:
+            switch sizeClass {
+            case .class3: extra = 16   // 0x1ce1eeb08
+            case .class4: extra = 9
+            case .class5: extra = 20
+            case .class6: extra = 9
+            case .class7: extra = 4
+            default: extra = 9
+            }
+        case nil:
+            extra = 0
+        }
+        return base + 40 + 8 + 100 + tail + 8 + 30 + extra   // 0x1cdf5e9b4
     }
-    return base + 40 + 8 + 100 + tail + 8 + 30 + extra
+
+    // 0x1ce12b58c
+    func fn_1ce12b58c() -> Double {
+        switch layout {
+        case .compact:
+            switch sizeClass {
+            case .class1: return -10   // 0x1ce20efe8
+            case .class2: return 5
+            case .class3: return 10
+            case .class4: return 14
+            case .class5: return 17
+            case .class6: return 23
+            default: return 24
+            }
+        case .compactLandscape:
+            return 0
+        case .regular:
+            switch sizeClass {
+            case .class1: return 41   // 0x1ce20f018
+            case .class2: return -10
+            case .class3: return -10
+            case .class4: return 27
+            case .class5: return -10
+            case .class6: return 27
+            default: return 19
+            }
+        case .regularExtended:
+            return sizeClass == .class1 || sizeClass == .class6 ? -11 : -10
+        case nil:
+            return 0
+        }
+    }
+
+    // 0x1ce0ba210
+    func fn_1ce0ba210() -> Double {
+        switch layout {
+        case .compact:
+            switch sizeClass {
+            case .class1: return -2   // 0x1ce207a98
+            case .class2: return 11
+            case .class3: return 16
+            case .class4: return 18
+            case .class5: return 22
+            case .class6: return 28
+            default: return 30
+            }
+        case .compactLandscape:
+            return 0
+        case .regular:
+            switch sizeClass {
+            case .class1: return 52   // 0x1ce207ac8
+            case .class2: return 1
+            case .class3: return 1
+            case .class4: return 38
+            case .class5: return 1
+            case .class6: return 38
+            default: return 30
+            }
+        case .regularExtended:
+            return sizeClass == .class1 || sizeClass == .class6 ? 5 : 4
+        case nil:
+            return 0
+        }
+    }
 }
-func unread_1cdf5e894_byte11<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1cdf5e894") }
-func unread_1cdf5e894_byte38<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1cdf5e894") }
-// 0x1ce12b58c
-func fn_1ce12b58c<Input>(_ input: Input) -> Double {
-    let kind = unread_1ce12b58c_kind(input)
-    let index = unread_1ce12b58c_index(input)
-    if kind <= 1 {
-        if kind == 1 { return 0 }
-        if index >= 6 { return 24 }
-        return [-10, 5, 10, 14, 17, 23][Int(index)]
-    }
-    if kind == 2 {
-        if index >= 6 { return 19 }
-        return [41, -10, -10, 27, -10, 27][Int(index)]
-    }
-    if kind == 3 {
-        return index == 0 || index == 5 ? -11 : -10
-    }
-    return 0
-}
-// UNREAD 0x1ce12b58c
-func unread_1ce12b58c_kind<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
-// UNREAD 0x1ce12b58c
-func unread_1ce12b58c_index<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce12b58c") }
-// 0x1ce0ba210
-func fn_1ce0ba210<Input>(_ input: Input) -> Double {
-    let kind = unread_1ce0ba210_byte11(input)
-    let index = unread_1ce0ba210_byte38(input)
-    if kind <= 1 {
-        if kind != 0 { return 0 }
-        if index >= 6 { return 30 }
-        return [-2, 11, 16, 18, 22, 28][Int(index)]
-    }
-    if kind == 2 {
-        if index >= 6 { return 30 }
-        return [52, 1, 1, 38, 1, 38][Int(index)]
-    }
-    if kind == 3 {
-        return index == 0 || index == 5 ? 5 : 4
-    }
-    return 0
-}
-// UNREAD 0x1ce0ba210
-func unread_1ce0ba210_byte11<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce0ba210") }
-// UNREAD 0x1ce0ba210
-func unread_1ce0ba210_byte38<Input>(_ input: Input) -> UInt8 { fatalError("UNREAD 0x1ce0ba210") }
 struct NowPlayingCustomArtworkBackgroundEffectConfiguration {
     var blur: Blur
     var scrim: Scrim
@@ -774,7 +808,7 @@ func fn_1ce1940ac(_ layout: fn_1ce1940ac_Layout, _ payload: CGFloat, _ tag: UInt
 // 0x1ce238b84
 // 0x1ce2437a4
 // 0x1ce09cab8
-func fn_1ce09cab8(_ input: (Any, UInt8, Any, UInt8, UInt8)) -> some View {
+func fn_1ce09cab8(_ input: (Environment<Bool>, Environment<Bool>, UInt8)) -> some View {
     _CALayerView(type: EffectLayer.self) { layer in
         fn_1ce09d75c(layer, input)
     }
@@ -803,15 +837,15 @@ final class Holder_1e6365b38 {
     init() { fatalError("UNREAD 0x1e6365b38") }
 }
 // 0x1ce09d75c
-func fn_1ce09d75c(_ layer: EffectLayer, _ fields: (Any, UInt8, Any, UInt8, UInt8)) {
-    fn_1ce09b73c(layer, (fields.0, fields.1), (fields.2, fields.3), fields.4)
+func fn_1ce09d75c(_ layer: EffectLayer, _ fields: (Environment<Bool>, Environment<Bool>, UInt8)) {
+    fn_1ce09b73c(layer, fields.0, fields.1, fields.2)
 }
 // 0x1ce09b73c
-func fn_1ce09b73c(_ layer: EffectLayer, _ first: (Any, UInt8), _ second: (Any, UInt8), _ flag: UInt8) {
-    let firstFlag = fn_1cdedae08(first.0, first.1)
+func fn_1ce09b73c(_ layer: EffectLayer, _ first: Environment<Bool>, _ second: Environment<Bool>, _ flag: UInt8) {
+    let firstFlag = first.wrappedValue   // 0x1cdedae08
     layer.isBlurEnabled = firstFlag
     fn_1ce09b7f0(layer)
-    let secondFlag = fn_1cdedae08(second.0, second.1)
+    let secondFlag = second.wrappedValue   // 0x1cdedae08
     layer.isColorAdjustmentEnabled = secondFlag
     fn_1ce09b7f0(layer)
     let oldFlag = layer.artworkAspectRatio
@@ -821,17 +855,6 @@ func fn_1ce09b73c(_ layer: EffectLayer, _ first: (Any, UInt8), _ second: (Any, U
         layer.setNeedsLayout()
     }
 }
-// 0x1cdedae08
-func fn_1cdedae08(_ word: Any, _ isInstalled: UInt8) -> Bool {
-    if isInstalled == 1 {
-        return unread_1cdedae08_word(word)
-    }
-    MCUI.warnOutsideInstallation(typeName: "Bool")
-    let keyPath = word as! KeyPath<EnvironmentValues, Bool>
-    return EnvironmentValues()[keyPath: keyPath]
-}
-// UNREAD 0x1cdedae08
-func unread_1cdedae08_word(_ word: Any) -> Bool { fatalError("UNREAD 0x1cdedae08") }
 extension MCUI {
     // 0x1cdeb3038
     static func warnOutsideInstallation(typeName: String) {
@@ -841,8 +864,6 @@ extension MCUI {
         }
     }
 }
-// UNREAD 0x1d014a720
-func unread_0x1d014a720_runtimeIssueLog() -> OSLog { fatalError("UNREAD 0x1d014a720") }
 // 0x1ce09b7f0
 func fn_1ce09b7f0(_ layer: EffectLayer) {
     fn_1ce09b5ec(layer, \.blurLayer, layer.isBlurEnabled, fn_1ce09ce6c)
