@@ -28,6 +28,22 @@ import UIKit
 
     var miniPlayerContextInteractionDelegate: UIContextMenuInteractionDelegate? { nil }
 
+    var footerButtonLayout: MCUI.NowPlayingFooterLayout {
+        MCUI.NowPlayingFooterLayout(layout: .single { _ in MCUI.NowPlayingLayoutBuilder.Component(values: []) })
+    }
+
+    var metadataAccessoryLayout: MCUI.NowPlayingMetadataAccessoryLayout {
+        MCUI.NowPlayingMetadataAccessoryLayout { _ in MCUI.NowPlayingLayoutBuilder.Component(values: []) }
+    }
+
+    var miniPlayerAccessoryLayout: MCUI.NowPlayingMiniPlayerAccessoryLayout {
+        let none: (EnvironmentValues) -> MCUI.NowPlayingLayoutBuilder.Component<MCUI.NowPlayingMiniPlayerAccessoryID> = { _ in .init(values: []) }
+        return MCUI.NowPlayingMiniPlayerAccessoryLayout(
+            standard: .init(trailing: none),
+            large: .init(leading: none, metadata: .init(trailing: none, titleSuffix: none), trailing: none)
+        )
+    }
+
     func play() { player.setPlaying(true) }
 
     func stop() { player.setPlaying(false) }

@@ -982,7 +982,7 @@ extension MCUI {
 #endif
 
         // 0x1ce1894c0, 0x1e7926bc0
-        static let shared = EnvironmentMonitor()
+        nonisolated(unsafe) static let shared = EnvironmentMonitor()
 
         // UNREAD 0x1ce189cb4
         override init() { fatalError("UNREAD 0x1ce189cb4") }

@@ -40,26 +40,3 @@ extension SwiftUICore.ModifiedContent where Modifier == SwiftUI.AccessibilityAtt
   @_silgen_name("$s7SwiftUI15ModifiedContentVA2A31AccessibilityAttachmentModifierVRs_rlE28accessibilityCustomAttribute_5valueACyxAEGSS_SbtF")
   public func accessibilityCustomAttribute(_ name: Swift.String, value: Swift.Bool) -> SwiftUICore.ModifiedContent<Content, SwiftUI.AccessibilityAttachmentModifier>
 }
-@available(iOS 13.0, macOS 10.15, *)
-extension SwiftUICore.Transaction {
-  public var animationFrameInterval: Swift.Double? {
-    get
-    set
-  }
-  public var animationReasons: Swift.UInt32 {
-    get
-    set
-  }
-}
-@available(iOS 13.0, macOS 10.15, *)
-extension SwiftUICore.Text {
-  public struct Sizing {
-    public static var adjustsForOversizedCharacters: SwiftUICore.Text.Sizing {
-      get
-    }
-  }
-}
-@available(iOS 13.0, macOS 10.15, *)
-extension SwiftUICore.View {
-  public func textSizing(_ sizing: SwiftUICore.Text.Sizing) -> some SwiftUICore.View
-}

@@ -15,7 +15,7 @@ extension MCUI {
     // 0x1ce24897c
     // 0x1ce2489ac, 0x1ce2489b4
     // 0x1ce248a24, 0x1ce248a40, 0x1ce20ffe8, 0x1ce210004
-    protocol ViewLookup {
+    @MainActor protocol ViewLookup {
         associatedtype Storage: View   // 0x1ce2489bc
         associatedtype Lookup: View   // 0x1ce2489c4
         var storage: Storage { get }                                                           // 0x1ce2489cc
@@ -72,7 +72,8 @@ extension MCUI {
 
         private func fn_1ce10efdc() {                                                          // 0x1ce10efdc
             MPAVRoutingController.getActiveRoute { [weak self] route in                 // 0x1ce10f0b8
-                Task { @MainActor in self?.fn_1cdecedd8(route) }                               // 0x1cdeceab8
+                nonisolated(unsafe) let activeRoute = route
+                Task { @MainActor in self?.fn_1cdecedd8(activeRoute) }                             // 0x1cdeceab8
             }
         }
 

@@ -193,7 +193,7 @@ extension MCUI {
 // 0x1ce23e5c8
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 extension MCUI {
-    struct Artwork<A: NowPlayingController> {
+    @MainActor struct Artwork<A: NowPlayingController> {
         @ObservedObject var metadataModel: NPVM.MiniPlayerMetadata                  // 0x1ce23a260
         @RootController<A> var controller                                           // 0x1cdebdf88
         @Environment(NPVM.Presentation.self) var presentation                       // 0x1d0148150

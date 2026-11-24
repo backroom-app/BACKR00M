@@ -447,7 +447,7 @@ extension MCUI {
 }
 
 #if MCUI_NEEDS_NPVM
-func port1cdf3f7f4(selfView: UIView, windowProperties: MCUI.NPVM.WindowProperties) -> MCUI.NPVM.DeviceMetrics {
+@MainActor func port1cdf3f7f4(selfView: UIView, windowProperties: MCUI.NPVM.WindowProperties) -> MCUI.NPVM.DeviceMetrics {
     let bounds = selfView.bounds
     let width = bounds.size.width
     let height = bounds.size.height
@@ -581,7 +581,7 @@ func uiEnhancedLandscapeEnabled() -> Bool {
 
 
 // 0x1cdf5b094
-func fn_1cdf5b094(_ backgroundArtwork: MCUI.NPVM.BackgroundArtwork) {
+@MainActor func fn_1cdf5b094(_ backgroundArtwork: MCUI.NPVM.BackgroundArtwork) {
     if backgroundArtwork._snapshotImage != nil {
         MCUI.nowPlayingLogger.log(level: .default, "[BackgroundArtwork] clearing existing snapshot image")   // 0x1cdf5b2a4
         if backgroundArtwork._snapshotImage != nil {                                                        // 0x1cdf5b35c
@@ -729,7 +729,6 @@ extension MCUI {
             backdropView = nil                                                  // 0x1cded4b6c
             tabBarSnapshot = nil                                                // 0x1cded4b78
             miniPlayerSnapshotView = nil                                        // 0x1cded4b84
-            tabBarBackground = nil                                              // 0x1cded4b90
             miniPlayerAccessoryControlsGeometry = nil                           // 0x1cded4ba8
             self.nowPlayingController = nowPlayingController                    // 0x1cded4bb4
             super.init(nibName: nil, bundle: nil)                               // 0x1cded4c14
@@ -1303,7 +1302,7 @@ func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
     fn_1ce1bc668(controller.nowPlayingController.viewModel, true)
 }
 // 0x1ce1bc668
-func fn_1ce1bc668(_ viewModel: MCUI.NPVM.NowPlayingViewModel, _ fullScreen: Bool) {
+@MainActor func fn_1ce1bc668(_ viewModel: MCUI.NPVM.NowPlayingViewModel, _ fullScreen: Bool) {
     viewModel.presentation.playerStyle = fullScreen ? .fullScreen : .mini
 }
 #endif

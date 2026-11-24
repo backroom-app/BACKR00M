@@ -31,7 +31,7 @@ extension MCUI {
 
 #if MCUI_NEEDS_MCUI
 #if MCUI_NEEDS_NPVM
-    class NowPlayingInstallation<Controller: NowPlayingController> {   // 0x1ce244300
+    @MainActor class NowPlayingInstallation<Controller: NowPlayingController> {   // 0x1ce244300
         var nowPlayingViewController: NowPlayingViewController<Controller>   // 0x1ce0b8a78
         var delegateAdapter: DelegateAdapter<Controller>   // 0x1ce0b8ad0
 

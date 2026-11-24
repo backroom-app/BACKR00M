@@ -26,7 +26,11 @@ enum NowPlayingHost: String {
         #endif
         let hostSwitch = LaunchSwitch(environmentKey: hostEnvKey, defaultsKey: "AMRNowPlayingHost")
         if let raw = hostSwitch.read(), let host = NowPlayingHost(rawValue: raw) {
+            #if MCUI_LIVE
+            return host
+            #else
             return host == .mcui ? .lnPopup : host
+            #endif
         }
         let legacy = LaunchSwitch(environmentKey: legacyEnvKey, defaultsKey: "AMRNativeNowPlaying")
         return legacy.read() == "1" ? .native : .lnPopup
@@ -38,7 +42,15 @@ struct NowPlayingHostMount: ViewModifier {
     let player: PlaybackCoordinator
     let skipGate: LNPopupSkipGate
 
-    func body(content: Content) -> some View {
+    @ViewBuilder func body(content: Content) -> some View {
+        #if MCUI_LIVE
+        if host == .mcui {
+            content.modifier(MCUIMount(player: player))
+        } else {
+            content
+        }
+        #else
         content
+        #endif
     }
 }
