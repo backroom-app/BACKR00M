@@ -40,6 +40,11 @@ import Foundation
 ///
 /// Main-actor isolated so the resolved-lyrics cache stays race-free; parsing on
 /// the main thread is negligible next to the network request.
+struct LyricIndexEntry: Sendable {
+    let track: MediaItem
+    let lines: [String]
+}
+
 @MainActor
 enum LyricsService {
 
@@ -144,6 +149,22 @@ enum LyricsService {
         if track.localFileURL != nil,
            !(FileDefaults.shared.object(forKey: "AMRModFetchOfflineLyrics") as? Bool ?? true) { return nil }
         return await moduleSheets(track, mode: "best").first
+    }
+
+    static func savedLyrics(for track: MediaItem) async -> Lyrics? {
+        if let pinned = lyricOverride(for: track) { return pinned }
+        if case .localFile(let url) = track.source, let sidecar = sidecar(for: url) { return sidecar }
+        if case .localFile = track.source, let embedded = await embeddedLyrics(track) { return embedded }
+        return loadAutoSavedLyrics(for: track)
+    }
+
+    static func libraryLyricsIndex() async -> [LyricIndexEntry] {
+        var index: [LyricIndexEntry] = []
+        for track in MediaLibrary.shared.albums.flatMap(\.tracks) {
+            guard let sheet = await savedLyrics(for: track) else { continue }
+            index.append(LyricIndexEntry(track: track, lines: sheet.lines.map(\.text)))
+        }
+        return index
     }
 
     // MARK: - Candidate versions (refresh), similarity grouping, overrides
