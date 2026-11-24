@@ -345,17 +345,21 @@ struct SearchView: View {
         }
         return ZStack(alignment: .top) {
             GlassEffectContainer {
-                if shownShape == .circle {
-                    Color.clear
-                        .frame(width: 52, height: 52)
-                        .overlay { if loadingCircle { ProgressView() } }
-                        .glassCardSurface(cornerRadius: 26, morphID: "searchGlass", in: glassMorph)
-                } else {
-                    Color.clear
-                        .frame(width: size.width, height: size.height)
-                        .glassCardSurface(cornerRadius: radius, morphID: "searchGlass", in: glassMorph)
+                ZStack(alignment: .top) {
+                    if shownShape == .circle {
+                        Color.clear
+                            .frame(width: 52, height: 52)
+                            .overlay { if loadingCircle { ProgressView() } }
+                            .glassCardSurface(cornerRadius: 26, morphID: "searchGlass", in: glassMorph)
+                    } else {
+                        Color.clear
+                            .frame(width: size.width, height: size.height)
+                            .glassCardSurface(cornerRadius: radius, morphID: "searchGlass", in: glassMorph)
+                    }
                 }
+                .frame(width: full, alignment: .top)
             }
+            .frame(width: full, alignment: .top)
             VStack(spacing: 0) {
                 searchBar
                 if showsPanel { resultsList }
