@@ -47,13 +47,12 @@ struct SearchView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var showModules = false
     @State private var panelExpanded = false
-    @State private var switcherShown = false
-    @State private var barOpen = false
-    @State private var dissolving = false
+    @State private var barOpen = true
+    @State private var dissolving = true
     @State private var typingPaused = false
     @State private var availableWidth: CGFloat = 0
     @Namespace private var glassMorph
-    @State private var shownShape: GlassShape = .circle
+    @State private var shownShape: GlassShape = .bar
     @State private var morphing = false
     @State private var availableHeight: CGFloat = 0
 
@@ -81,8 +80,6 @@ struct SearchView: View {
         .pickerStyle(.segmented)
         .labelsHidden()
         .padding(.horizontal, 20)
-        .offset(y: switcherShown ? 0 : -140)
-        .opacity(switcherShown ? 1 : 0)
     }
 
     var body: some View {
@@ -96,10 +93,10 @@ struct SearchView: View {
                         .padding(.bottom, 10)
                     searchGlass
                         .padding(.horizontal, 12)
-                        .opacity(dissolving ? 0 : 1)
-                        .scaleEffect(dissolving ? 1.25 : 1)
-                        .blur(radius: dissolving ? 24 : 0)
                 }
+                .opacity(dissolving ? 0 : 1)
+                .scaleEffect(dissolving ? 1.25 : 1)
+                .blur(radius: dissolving ? 24 : 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .onGeometryChange(for: CGSize.self) { $0.size } action: {
                     availableHeight = $0.height
@@ -176,10 +173,7 @@ struct SearchView: View {
             TouchLog.log("search view appear")
             fieldActive = true
             searchFocused = true
-            withAnimation(.spring(duration: 0.45, bounce: 0.2)) {
-                switcherShown = true
-                barOpen = true
-            }
+            withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
             DispatchQueue.main.async {
                 fieldActive = true
                 searchFocused = true
@@ -449,7 +443,6 @@ struct SearchView: View {
         TouchLog.log("search dissolve")
         withAnimation(.easeIn(duration: 0.4)) {
             dissolving = true
-            switcherShown = false
         } completion: {
             fieldActive = false
         }
