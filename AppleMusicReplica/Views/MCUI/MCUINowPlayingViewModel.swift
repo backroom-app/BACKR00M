@@ -7,8 +7,8 @@ import SwiftUIPrivate
 
 extension MCUI {
 
-    // 0x1ce23f93c
-    struct NowPlayingTrackSection {
+    // 0x1ce23f93c, 0x1ce01e310, 0x1ce01e428
+    struct NowPlayingTrackSection: Hashable {
         let title: String
         let startTime: Double
         let endTime: Double
