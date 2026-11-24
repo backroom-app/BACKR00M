@@ -16,6 +16,11 @@ struct AlbumDetailView: View {
     @ObservedObject private var favorites = FavoritesStore.shared
     @StateObject private var rowAccessories = DownloadAccessoryIDs()
     @ObservedObject private var pins = AlbumPinStore.shared
+    #if DEBUG
+    @State private var drawGeneration = AlbumDrawClock.generation
+    #else
+    private var drawGeneration: Int { 0 }
+    #endif
     @State private var showQuality = false
     @State private var showArtists = false
     @State private var artistPage: String?
@@ -250,7 +255,7 @@ struct AlbumDetailView: View {
                         // ControlGroup first, which is what renders the
                         // Download/Favorite/Share row horizontally.
                         Menu {
-                            albumMenuContent
+                            LazyMenuItems { albumMenuContent }
                         } label: {
                             ellipsisGlyph
                         }
@@ -271,15 +276,15 @@ struct AlbumDetailView: View {
 
     var body: some View {
         #if DEBUG
-        let _ = AlbumDrawClock.mark("body")
-        let _ = AlbumDrawClock.mark(arrived ? "mode full" : "mode light list")
+        let _ = AlbumDrawClock.mark("body", generation: drawGeneration)
+        let _ = AlbumDrawClock.mark(arrived ? "mode full" : "mode light list", generation: drawGeneration)
         #endif
         return ZStack {
             AlbumBackdrop(url: album.artworkURL)
                 .ignoresSafeArea()
             songList
         }
-        .albumDrawGeometryMark()
+        .albumDrawGeometryMark(generation: drawGeneration)
         .frame(maxWidth: .infinity)
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
@@ -313,7 +318,7 @@ struct AlbumDetailView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TransitionEndProbe {
             #if DEBUG
-            AlbumDrawClock.mark("arrived")
+            AlbumDrawClock.mark("arrived", generation: drawGeneration)
             #endif
             arrived = true
         })
@@ -713,27 +718,26 @@ struct AlbumDetailView: View {
     private func duplicateBadge(for song: Song) -> some View {
         if song.isDuplicate {
             Menu {
-                // This album's own copy first, then every other album's:
-                // the owner picks WHICH copy moves to Archive. Hidden
-                // entirely for catalog/staged albums (no archive target).
-                if onArchiveSong != nil {
-                    Button(role: .destructive) {
-                        archiveRow(song)
-                    } label: {
-                        // Destructive stays system red (explicit beats the
-                        // monochrome menu tint; role alone whitens).
-                        Label("Move to Archive from '\(album.title)'",
-                              systemImage: "archivebox")
-                            .foregroundStyle(.red)
+                LazyMenuItems {
+                    if onArchiveSong != nil {
+                        Button(role: .destructive) {
+                            archiveRow(song)
+                        } label: {
+                            // Destructive stays system red (explicit beats the
+                            // monochrome menu tint; role alone whitens).
+                            Label("Move to Archive from '\(album.title)'",
+                                  systemImage: "archivebox")
+                                .foregroundStyle(.red)
+                        }
                     }
-                }
-                ForEach(duplicateCopies?(song) ?? []) { duplicate in
-                    Button(role: .destructive) {
-                        onArchiveDuplicate?(duplicate.sourceID)
-                    } label: {
-                        Label("Move to Archive from '\(duplicate.albumTitle)'",
-                              systemImage: "archivebox")
-                            .foregroundStyle(.red)
+                    ForEach(duplicateCopies?(song) ?? []) { duplicate in
+                        Button(role: .destructive) {
+                            onArchiveDuplicate?(duplicate.sourceID)
+                        } label: {
+                            Label("Move to Archive from '\(duplicate.albumTitle)'",
+                                  systemImage: "archivebox")
+                                .foregroundStyle(.red)
+                        }
                     }
                 }
             } label: {
@@ -757,7 +761,7 @@ struct AlbumDetailView: View {
     private func header(light: Bool) -> some View {
         VStack(spacing: 0) {
             artwork(light: light)
-                .albumDrawMark("artwork")
+                .albumDrawMark("artwork", generation: drawGeneration)
             if let trailing = headerTrailing {
                 // Album name / artist VStack in an HStack with the trailing
                 // download icon (owner: download lives here, under the art —
@@ -1148,7 +1152,7 @@ struct AlbumDetailView: View {
                         ? .full : .indented,
                     isActive: song.sourceID != nil && song.sourceID == activeSourceID,
                     showSwipeTip: arrived && isFirstSection && index == 0)
-                .albumDrawMark("tracklist")
+                .albumDrawMark("tracklist", generation: drawGeneration)
             }
             .onMove(perform: onReorderSongs != nil
                 ? { from, to in performMove(fromOffsets: from, toOffset: to) }
@@ -1219,7 +1223,11 @@ struct AlbumDetailView: View {
     /// are untouched because the badge emits nothing.
     private func row(for song: Song, dividerStyle: SongRow.DividerStyle, isActive: Bool = false,
                      showSwipeTip: Bool = false) -> some View {
-        ZStack(alignment: Alignment(horizontal: .trailing, vertical: .center)) {
+        #if DEBUG
+        let started = CFAbsoluteTimeGetCurrent()
+        defer { AlbumDrawClock.addRow(since: started) }
+        #endif
+        return ZStack(alignment: Alignment(horizontal: .trailing, vertical: .center)) {
             Button {
                 if let backendIndex = song.backendIndex {
                     onSelectSong?(backendIndex)
@@ -1243,13 +1251,13 @@ struct AlbumDetailView: View {
             // the row keeps playing.
             .contextMenu {
                 if !song.pending {
-                    rowActions(for: song)
+                    LazyMenuItems { rowActions(for: song) }
                 }
             }
             HStack(spacing: 0) {
                 // Apple's offline disc: filled circle, arrow knocked out of
                 // it, 12.5pt, left of the dots on the title's line.
-                RowDownloadAccessory(song: song)
+                RowDownloadAccessory(song: song, tracked: tracksDownload(song))
                 // The badge is a TAPPABLE Menu (per-copy archive choices);
                 // it still emits nothing on non-duplicate rows, so their
                 // layout is untouched.
@@ -1482,10 +1490,14 @@ struct AlbumDetailView: View {
     /// Mirrors the accessory HStack in `row(for:)`: dots ink (+28 past the
     /// row's 20pt pad), offline disc (+26) or progress ring (+36), duplicate
     /// badge (+38). Keep in step with that HStack.
+    private func tracksDownload(_ song: Song) -> Bool {
+        song.sourceID.map(rowAccessories.ids.contains) == true
+    }
+
     private func trailingReserve(for song: Song) -> CGFloat {
         guard !song.pending else { return 0 }
         var w: CGFloat = 28
-        if song.isOffline || song.sourceID.map(rowAccessories.ids.contains) == true { w += 26 }
+        if song.isOffline || tracksDownload(song) { w += 26 }
         if song.isDuplicate { w += 38 }
         return w
     }
@@ -1494,7 +1506,7 @@ struct AlbumDetailView: View {
     private func dotsMenu(for song: Song) -> some View {
         if !song.pending {
             Menu {
-                rowActions(for: song)
+                LazyMenuItems { rowActions(for: song) }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 16, weight: .medium))
@@ -1556,11 +1568,11 @@ struct AlbumDetailView: View {
                 .contentShape(Rectangle())
                 .contextMenu {
                     if !song.pending {
-                        rowActions(for: song)
+                        LazyMenuItems { rowActions(for: song) }
                     }
                 }
                 HStack(spacing: 0) {
-                    RowDownloadAccessory(song: song)
+                    RowDownloadAccessory(song: song, tracked: tracksDownload(song))
                     dotsMenu(for: song)
                 }
             }
@@ -1639,8 +1651,15 @@ private struct SongRow: View {
 
     enum DividerStyle { case indented, full }
 
-
     var body: some View {
+        #if DEBUG
+        let started = CFAbsoluteTimeGetCurrent()
+        defer { AlbumDrawClock.addRow(since: started, counted: false) }
+        #endif
+        return content
+    }
+
+    private var content: some View {
         VStack(spacing: 0) {
             // 13.0: measured on build 20, our title column started at 53.67
             // against the reference's 52.33 (the number's own ink was already
@@ -2146,6 +2165,12 @@ private final class DownloadAccessoryIDs: ObservableObject {
     private var subscription: AnyCancellable?
 
     init() {
+        #if DEBUG
+        let started = CFAbsoluteTimeGetCurrent()
+        defer {
+            TouchLog.log(String(format: "album build accessory ids %.2f", (CFAbsoluteTimeGetCurrent() - started) * 1000))
+        }
+        #endif
         let manager = OfflineDownloadManager.shared
         ids = Self.ids(manager.jobs)
         subscription = manager.$jobs
@@ -2174,7 +2199,34 @@ private struct AlbumDownloadHost: View {
     }
 }
 
+private struct LazyMenuItems<Content: View>: View {
+    let build: () -> Content
+
+    init(@ViewBuilder build: @escaping () -> Content) {
+        self.build = build
+    }
+
+    var body: some View {
+        build()
+    }
+}
+
 private struct RowDownloadAccessory: View {
+    let song: Song
+    let tracked: Bool
+
+    var body: some View {
+        if !song.pending {
+            if song.isOffline {
+                DownloadedTrackDisc()
+            } else if tracked {
+                RowDownloadLive(song: song)
+            }
+        }
+    }
+}
+
+private struct RowDownloadLive: View {
     @ObservedObject private var downloads = OfflineDownloadManager.shared
     let song: Song
 
@@ -2195,11 +2247,46 @@ enum AlbumDrawClock {
     private static var tapped: CFAbsoluteTime?
     private static var logged: Set<String> = []
     private static var modelBuilds = 0
+    private(set) static var generation = 0
+    private static var rows = 0
+    private static var rowSeconds: CFAbsoluteTime = 0
+    private static var titles = 0
+    private static var titleSeconds: CFAbsoluteTime = 0
 
     static func tileTapped() {
         tapped = CFAbsoluteTimeGetCurrent()
         logged = []
         modelBuilds = 0
+        generation += 1
+        rows = 0
+        rowSeconds = 0
+        titles = 0
+        titleSeconds = 0
+    }
+
+    static func mark(_ part: String, generation page: Int) {
+        guard page == generation else { return }
+        mark(part)
+        if part == "tracklist" || part == "arrived" { logRows(part) }
+    }
+
+    static func addRow(since started: CFAbsoluteTime, counted: Bool = true) {
+        guard tapped != nil else { return }
+        if counted { rows += 1 }
+        rowSeconds += CFAbsoluteTimeGetCurrent() - started
+    }
+
+    static func addTitleMeasure(since started: CFAbsoluteTime) {
+        guard tapped != nil else { return }
+        titles += 1
+        titleSeconds += CFAbsoluteTimeGetCurrent() - started
+    }
+
+    private static func logRows(_ part: String) {
+        let ms = rowSeconds * 1000
+        let perRow = rows > 0 ? ms / Double(rows) : 0
+        TouchLog.log(String(format: "album row build %d rows %.2f ms (%.3f per row) title measure %d %.2f ms at %@",
+                            rows, ms, perRow, titles, titleSeconds * 1000, part))
     }
 
     static func countModelBuild() -> Int {
@@ -2216,18 +2303,20 @@ enum AlbumDrawClock {
 
 extension View {
     @ViewBuilder
-    func albumDrawMark(_ part: String) -> some View {
+    func albumDrawMark(_ part: String, generation: Int) -> some View {
         #if DEBUG
-        onAppear { AlbumDrawClock.mark(part) }
+        onAppear { AlbumDrawClock.mark(part, generation: generation) }
         #else
         self
         #endif
     }
 
     @ViewBuilder
-    func albumDrawGeometryMark() -> some View {
+    func albumDrawGeometryMark(generation: Int) -> some View {
         #if DEBUG
-        onGeometryChange(for: CGSize.self) { $0.size } action: { _ in AlbumDrawClock.mark("geometry") }
+        onGeometryChange(for: CGSize.self) { $0.size } action: { _ in
+            AlbumDrawClock.mark("geometry", generation: generation)
+        }
         #else
         self
         #endif
@@ -2413,9 +2502,21 @@ private struct TrackTitleLabel: UIViewRepresentable {
         label.text = text
     }
 
+    @MainActor private static var fits: [String: CGSize] = [:]
+
     func sizeThatFits(_ proposal: ProposedViewSize, uiView label: UILabel, context: Context) -> CGSize? {
         let width = proposal.width ?? .greatestFiniteMagnitude
+        let key = "\(width)|\(text)"
+        if let hit = Self.fits[key] { return hit }
+        #if DEBUG
+        let started = CFAbsoluteTimeGetCurrent()
+        defer { AlbumDrawClock.addTitleMeasure(since: started) }
+        #endif
+        label.text = text
         let fit = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
-        return CGSize(width: min(fit.width, width), height: fit.height)
+        let size = CGSize(width: min(fit.width, width), height: fit.height)
+        if Self.fits.count > 4000 { Self.fits.removeAll() }
+        Self.fits[key] = size
+        return size
     }
 }
