@@ -5,11 +5,15 @@ extension MCUI {
     struct MarqueeingContent<Content: View>: View {
         let content: Content
         let configuration: MarqueeConfiguration
+        @Binding var animationDuration: Double   // 0x1ce143b74, 0x1ce143bd4
+        @Environment(\.badge) var badge: MCUI.BadgeConfiguration?
+        @Environment(\.marqueeBoundsRestrictedEdges) var boundsRestrictedEdges: Set<HorizontalEdge>
+        @Environment(\.marqueeFeathering) var feathering: [HorizontalEdge: CGFloat]
 
         // 0x1ce143ec8
         var body: some View {
             HStack(alignment: .center, spacing: 0) {
-                unread_1ce143ec8Content(self)   // UNREAD 0x1ce143ec8
+                fn_1ce1447e0(self)   // 0x1ce150540
             }
             .accessibilityElement(children: .combine)
             .padding(.leading, fn_1ce143ec8Leading(self))   // 0x1ce143ec8
@@ -18,8 +22,14 @@ extension MCUI {
     }
 
     // 0x1ce249314
-    struct ContentWithBadge<Content: View, Badge: View>: View {
-        let content: Content
+    struct ContentWithBadge<A: View, B: View>: View {
+        let content: B
+        @Environment(\.badge) var badge: MCUI.BadgeConfiguration?
+
+        // 0x1cdec7280
+        init(content: B) {
+            self.content = content
+        }
 
         // 0x1ce143670
         var body: some View {
@@ -42,92 +52,94 @@ extension MCUI.Marquee: View where Content: View {
     // 0x1ce141d4c
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            fn_1ce1420c0(self)   // 0x1ce1420c0
+            fn_1ce1420c0(self, configuration.loggingContext)   // 0x1ce1420c0
         }
     }
 }
 
 // 0x1ce1420c0
 @ViewBuilder
-func fn_1ce1420c0<C: View>(_ marquee: MCUI.Marquee<C>) -> some View {
-    // 0x1ce14e768
-    // 0x1ce14e780
-    // 0x1cdeb0ba8
-    // 0x1cdebcc50
-    // 0x1d0148ba0, 0x1d013fe10, 0x1cdf6b38c
-    // 0x1ce1ddd48
-    // 0x1ce14235c
-    // 0x1ce142380
-    // 0x1ce1423b8
-    // 0x1ce142428
-    // 0x1ce142458
-    // 0x1ce1424c8
-    // 0x1ce142538
-    // 0x1ce1425a8
-    unread_1ce1420c0Base(marquee)
-        // 0x1d014ba00
-        .padding(.trailing, fn_1ce1420c0TrailingLength(marquee))
-        // 0x1d013fa40
-        // 0x1d014ba40
-        .onAppear { unread_1ce1420c0LogRegular(marquee) }
-    // 0x1cdec023c
-    // 0x1cdec7280
-    // 0x1d014a7c0
-    // 0x1ce1ddda4
-    if fn_1ce1420c0ShowsAppear(marquee) {
-        unread_1ce1420c0Marquee(marquee)
+func fn_1ce1420c0<C: View>(_ marquee: MCUI.Marquee<C>, _ loggingContext: String) -> some View {
+    MCUI.ContentWithBadge<C, C>(content: marquee.content)   // 0x1cdec7280
+        .padding(.trailing, fn_1ce1420c0TrailingLength(marquee))   // 0x1d014ba00
+        .onAppear { MCUI.fn_1ce150ed0(loggingContext) }   // 0x1d014ba40
+    if marquee.isActive {   // 0x1ce1428c4
+        unread_1ce1ddda4(
+            content: { unread_1ce142b10(marquee, loggingContext) },   // 0x1ce150ef4
+            placeholder: { MCUI.fn_1ce150f24(marquee) }   // 0x1ce150f24
+        )   // 0x1ce142954
     }
-}
+}   // 0x1cdec023c
 // 0x1ce1420c0
 func fn_1ce1420c0TrailingLength<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat {
     guard marquee.canExtendContentPastFrame else { return 0 }
     if MCUI.fn_1ce140f20(.trailing, marquee.boundsRestrictedEdges) { return 0 }
-    if unread_1ce1420c0Gate3(marquee) { return 0 }
+    if let badge = marquee.badge, badge.placement == .appended { return 0 }   // 0x1ce142744
     return -(fn_1ce1420c0TrailingLookup(marquee) ?? 8)
 }
-// UNREAD 0x1ce1420c0
-func unread_1ce1420c0Gate3<C: View>(_ marquee: MCUI.Marquee<C>) -> Bool { fatalError("UNREAD 0x1ce1420c0") }
 func fn_1ce1420c0TrailingLookup<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat? {
     let lengths = marquee.feathering
     if lengths.isEmpty { return nil }
     // 0x1ce095de4
     return lengths[.trailing]
 }
-func unread_1ce1420c0LogRegular<C: View>(_ marquee: MCUI.Marquee<C>) { fatalError("UNREAD 0x1ce1420c0") }
-// 0x1ce1420c0
-func fn_1ce1420c0ShowsAppear<C: View>(_ marquee: MCUI.Marquee<C>) -> Bool { marquee.isActive }
-func unread_1ce1420c0Marquee<C: View>(_ marquee: MCUI.Marquee<C>) -> some View { fatalError("UNREAD 0x1ce1420c0") }
-func unread_1ce1420c0Base<C: View>(_ marquee: MCUI.Marquee<C>) -> some View { fatalError("UNREAD 0x1ce1420c0") }
-func unread_1ce143ec8Content<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View { fatalError("UNREAD 0x1ce143ec8") }
+// UNREAD 0x1ce142b10
+func unread_1ce142b10<C: View>(_ marquee: MCUI.Marquee<C>, _ loggingContext: String) -> some View { fatalError("UNREAD 0x1ce142b10") }
+// UNREAD 0x1ce1ddda4
+func unread_1ce1ddda4<A: View, B: View>(content: () -> A, placeholder: () -> B) -> MCUI.ShownWhenAppeared<A, B> { fatalError("UNREAD 0x1ce1ddda4") }
+// 0x1ce1447e0
+@ViewBuilder
+func fn_1ce1447e0<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View {
+    let sized = unread_1d0178060(view.content)   // UNREAD 0x1d0177fd0
+    let label = fn_1ce143c3c(view, sized)
+    MCUI.AnimatingContent(content: label, configuration: view.configuration, animationDuration: view.$animationDuration)   // 0x1ce14f4e8
+        .preference(key: MCUI.MarqueeAnimationDurationKey.self, value: view.animationDuration)
+        .opacity(view.configuration.isAnimating ? 1 : 0)
+        .accessibilityHidden(!view.configuration.isAnimating)
+        .overlay(alignment: .leading) { fn_1ce145a10(view, label) }   // 0x1ce1505d8
+        .modifier(MCUI.MarqueeMaskModifier())
+    if let badge = view.badge, badge.placement == .appended {
+        Spacer()
+            .frame(width: view.feathering[.trailing] ?? 8)
+        Text(verbatim: " ")
+            .accessibilityHidden(true)
+        MCUI.BadgeView(badge: badge.display)
+    }
+    Text(verbatim: " ")
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
+}
+// 0x1ce143c3c
+@ViewBuilder
+func fn_1ce143c3c<C: View, T: View>(_ view: MCUI.MarqueeingContent<C>, _ sized: T) -> some View {
+    if let badge = view.badge, badge.placement == .embedded {
+        MCUI.ContentWithBadge<C, T>(content: sized)
+    } else {
+        sized
+    }
+}
+// 0x1ce145a10
+@ViewBuilder
+func fn_1ce145a10<C: View, L: View>(_ view: MCUI.MarqueeingContent<C>, _ label: L) -> some View {
+    if !view.configuration.isAnimating {
+        label.fixedSize(horizontal: true, vertical: true)
+    }
+}
 // 0x1ce143ec8
 func fn_1ce143ec8Leading<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGFloat {
-    guard MCUI.fn_1ce140f20(.leading, fn_1ce143ec8Edges(view)) else { return 0 }
-    return fn_1ce143ec8Length(view, .leading)
+    guard MCUI.fn_1ce140f20(.leading, view.boundsRestrictedEdges) else { return 0 }
+    return view.feathering[.leading] ?? 8
 }
 // 0x1ce143ec8
 func fn_1ce143ec8Trailing<C: View>(_ view: MCUI.MarqueeingContent<C>) -> CGFloat {
-    guard MCUI.fn_1ce140f20(.trailing, fn_1ce143ec8Edges(view)) else { return 0 }
-    if let flag = unread_1ce143ec8TrailingFlag(view), !flag { return 0 }
-    return fn_1ce143ec8Length(view, .trailing)
+    guard MCUI.fn_1ce140f20(.trailing, view.boundsRestrictedEdges) else { return 0 }
+    if let badge = view.badge, badge.placement == .appended { return 0 }
+    return view.feathering[.trailing] ?? 8
 }
-// 0x1ce143ec8
-func fn_1ce143ec8Edges<C: View>(_ view: MCUI.MarqueeingContent<C>) -> Set<HorizontalEdge> {
-    let field = unread_1ce143ec8EdgeField(view)
-    return MCUI.fn_1ce001be8(field.0, field.1)
-}
-// 0x1ce143ec8
-func fn_1ce143ec8Length<C: View>(_ view: MCUI.MarqueeingContent<C>, _ edge: HorizontalEdge) -> CGFloat {
-    let field = unread_1ce143ec8LengthField(view)
-    let lengths = MCUI.fn_1ce001fa8(field.0, field.1)
-    return lengths[edge] ?? 8
-}
-func unread_1ce143ec8EdgeField<C: View>(_ view: MCUI.MarqueeingContent<C>) -> (KeyPath<EnvironmentValues, Set<HorizontalEdge>>, Bool) { fatalError("UNREAD 0x1ce143ec8") }
-func unread_1ce143ec8LengthField<C: View>(_ view: MCUI.MarqueeingContent<C>) -> (KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, Bool) { fatalError("UNREAD 0x1ce143ec8") }
-func unread_1ce143ec8TrailingFlag<C: View>(_ view: MCUI.MarqueeingContent<C>) -> Bool? { fatalError("UNREAD 0x1ce143ec8") }
 // 0x1ce143670
 func fn_1ce143670<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View {
     HStack(alignment: .center, spacing: nil) {
-        switch unread_1ce143670Badge(view) {   // UNREAD 0x1ce143670
+        switch view.badge {   // 0x1ce001db4
         case let badge?:
             unread_1ce143670Badged(view, badge)   // UNREAD 0x1ce143670
         case nil:
@@ -135,7 +147,6 @@ func fn_1ce143670<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some
         }
     }
 }
-func unread_1ce143670Badge<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> MCUI.BadgeConfiguration? { fatalError("UNREAD 0x1ce143670") }
 func unread_1ce143670Badged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>, _ badge: MCUI.BadgeConfiguration) -> some View { fatalError("UNREAD 0x1ce143670") }
 func unread_1ce143670Unbadged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View { fatalError("UNREAD 0x1ce143670") }
 // 0x1ce1de0a4
@@ -153,3 +164,67 @@ func fn_1ce1de6fc<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { unre
 func unread_1ce1de70c<C: View, P: View>(_ appeared: Bool, _ view: MCUI.ShownWhenAppeared<C, P>) { fatalError("UNREAD 0x1ce1de70c") }
 // 0x1ce1de704
 func fn_1ce1de704<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { unread_1ce1de70c(false, view) }
+
+extension MCUI {
+    // 0x1ce249190
+    struct AnimatingContent<Content: View>: View {
+        let content: Content
+        let configuration: MarqueeConfiguration
+        @Binding var animationDuration: Double
+
+        // 0x1ce149c28
+        var body: some View {
+            unread_1ce149c28(self)   // UNREAD 0x1ce149c28
+        }
+    }
+
+    // 0x1ce249528
+    struct MarqueeAnimationDurationKey: PreferenceKey {
+        static let defaultValue: Double = 0   // 0x1cdee21d0
+
+        // 0x1ce14bad0
+        static func reduce(value: inout Double, nextValue: () -> Double) {
+            value = Double.maximum(value, nextValue())
+        }
+    }
+
+    // 0x1ce249504
+    struct BadgeView: View {
+        let badge: BadgeConfiguration.Display
+
+        // 0x1ce14b5d8
+        var body: some View {
+            unread_1ce14b5d8(self)   // UNREAD 0x1ce14b5d8
+        }
+    }
+
+    protocol MarqueeMaskStyle {}
+
+    // 0x1ce2494bc
+    struct MarqueeMaskStyleKey: EnvironmentKey {
+        static var defaultValue: any MarqueeMaskStyle { unread_1ce14b568() }   // UNREAD 0x1ce14b568
+    }
+
+    // 0x1ce2494e0
+    struct MarqueeMaskModifier: ViewModifier {
+        @Environment(\.marqueeMaskStyle) var style: any MarqueeMaskStyle   // 0x1ce210b38
+
+        // 0x1ce149e1c
+        func body(content: Content) -> some View {
+            unread_1ce149e1c(self, content)   // UNREAD 0x1ce149e1c
+        }
+    }
+}
+
+extension EnvironmentValues {
+    // 0x1cdf18790
+    var marqueeMaskStyle: any MCUI.MarqueeMaskStyle {
+        self[MCUI.MarqueeMaskStyleKey.self]
+    }
+}
+
+func unread_1d0178060<V: View>(_ view: V) -> some View { fatalError("UNREAD 0x1d0178060") }
+func unread_1ce149c28<C: View>(_ view: MCUI.AnimatingContent<C>) -> some View { fatalError("UNREAD 0x1ce149c28") }
+func unread_1ce14b5d8(_ view: MCUI.BadgeView) -> some View { fatalError("UNREAD 0x1ce14b5d8") }
+func unread_1ce14b568() -> any MCUI.MarqueeMaskStyle { fatalError("UNREAD 0x1ce14b568") }
+func unread_1ce149e1c<V>(_ modifier: MCUI.MarqueeMaskModifier, _ content: V) -> some View { fatalError("UNREAD 0x1ce149e1c") }
