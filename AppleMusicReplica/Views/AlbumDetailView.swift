@@ -119,6 +119,7 @@ struct AlbumDetailView: View {
     // `album` (see onChange below) so store-driven changes always land.
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
+    @State private var arrived = false
     /// Download ring state. Nil = derive it from what is on disk; once the
     /// owner taps Download the sequence drives it to `.downloaded`.
     @State private var downloadPhase: AlbumDownloadPhase? = nil
@@ -1070,6 +1071,8 @@ struct AlbumDetailView: View {
         // 16.33 + the 2.00 the title/artist/genre edits pulled the stack up.
         .padding(.top, 18.33)
         .padding(.horizontal, 20)
+        .allowsHitTesting(arrived)
+        .background(TransitionEndProbe { arrived = true })
     }
 
     private var headerContent: some View {
@@ -2263,6 +2266,44 @@ private struct RowDownloadAccessory: View {
             } else if let progress = AlbumRowDownload.progress(song) {
                 RowDownloadRing(progress: progress)
             }
+        }
+    }
+}
+
+private struct TransitionEndProbe: UIViewRepresentable {
+    let onEnd: () -> Void
+    func makeUIView(context: Context) -> ProbeView { ProbeView(onEnd: onEnd) }
+    func updateUIView(_ uiView: ProbeView, context: Context) {}
+
+    final class ProbeView: UIView {
+        let onEnd: () -> Void
+        private var fired = false
+        init(onEnd: @escaping () -> Void) {
+            self.onEnd = onEnd
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+        }
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil, !fired else { return }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !self.fired else { return }
+                var responder: UIResponder? = self
+                while let r = responder, !(r is UIViewController) { responder = r.next }
+                let vc = responder as? UIViewController
+                let coordinator = vc?.navigationController?.transitionCoordinator
+                    ?? vc?.transitionCoordinator
+                guard let coordinator else { return self.fire() }
+                coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.fire() }
+            }
+        }
+
+        private func fire() {
+            guard !fired else { return }
+            fired = true
+            onEnd()
         }
     }
 }
