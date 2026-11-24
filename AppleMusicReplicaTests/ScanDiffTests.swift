@@ -219,4 +219,20 @@ final class ScanDiffTests: XCTestCase {
         let none = LibraryScanner.EmptiedFolder(url: folder.url, contents: [])
         XCTAssertEqual(none.message, "Would you like to delete the now empty folder?")
     }
+
+    func testStreamedRowKeyedByPathLikeIDIsNeverRemoved() {
+        let item = MediaItem(
+            id: "/stream/track",
+            title: "Streamed",
+            artistName: "Artist",
+            albumTitle: "Album",
+            albumArtistName: nil,
+            duration: 180,
+            artworkURL: nil,
+            source: .catalogTrack(provider: "p", trackID: "1", streamURL: URL(string: "https://example.com/a.mp3")!)
+        )
+        let stored = DatabaseStore.StoredEntry(modified: 0, item: item, version: DatabaseStore.databaseVersion)
+        let plan = LibraryScanner.planScan(urls: [], modifiedTimes: [:], oldEntries: ["/stream/track": stored])
+        XCTAssertTrue(plan.removedPaths.isEmpty)
+    }
 }
