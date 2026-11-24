@@ -395,18 +395,20 @@ struct LocalAlbumMenu: View {
             // entry deletes those copies and puts the album back to
             // streaming, instead of downloading what is already on disk.
             let downloadIDs = album.tracks.map(\.id)
-            if AlbumOfflineCopies.hasDownloads(downloadIDs) {
-                Button {
-                    Task { await AlbumOfflineCopies.remove(downloadIDs) }
-                } label: {
-                    Label("Delete download", systemImage: DownloadMenuSymbol.name)
-                }
-            } else {
-                Button {
-                    let tracks = album.tracks, title = album.title
-                    Task { await OfflineDownloadManager.shared.downloadBatch(tracks, label: title) }
-                } label: {
-                    Label("Download Offline", systemImage: DownloadMenuSymbol.name)
+            if album.sourceState() == .streamed {
+                if AlbumOfflineCopies.hasDownloads(downloadIDs) {
+                    Button {
+                        Task { await AlbumOfflineCopies.remove(downloadIDs) }
+                    } label: {
+                        Label("Delete download", systemImage: DownloadMenuSymbol.name)
+                    }
+                } else {
+                    Button {
+                        let tracks = album.tracks, title = album.title
+                        Task { await OfflineDownloadManager.shared.downloadBatch(tracks, label: title) }
+                    } label: {
+                        Label("Download Offline", systemImage: DownloadMenuSymbol.name)
+                    }
                 }
             }
             Button {
