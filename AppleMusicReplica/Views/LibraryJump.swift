@@ -6,6 +6,7 @@ final class LibraryJump: ObservableObject {
     @Published var page: TrackDestination?
 
     func open(_ destination: TrackDestination?) {
+        TouchLog.log("library jump \(destination?.id ?? "found nothing")")
         guard let destination else { return }
         if NowPlayingHost.current == .native {
             NativeNowPlayingPresenter.shared.collapse()
