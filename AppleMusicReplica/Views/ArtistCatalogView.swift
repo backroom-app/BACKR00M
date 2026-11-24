@@ -565,7 +565,7 @@ struct ArtistCatalogView: View {
                     pendingRowBody(row)
                 } else {
                 Button {
-                    play(row)
+                    if selectMode { toggleSelected(row) } else { play(row) }
                 } label: {
                     HStack(spacing: 13) {
                         Text("\(row.indexInEra + 1)")
@@ -581,31 +581,14 @@ struct ArtistCatalogView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
+                        if selectMode {
+                            SelectionMark(isOn: selectedIDs.contains(row.id))
+                        }
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-
-                if selectMode {
-                    Button {
-                        if selectedIDs.contains(row.id) {
-                            selectedIDs.remove(row.id)
-                        } else {
-                            selectedIDs.insert(row.id)
-                        }
-                    } label: {
-                        Image(systemName: selectedIDs.contains(row.id)
-                              ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 20))
-                            .foregroundStyle(selectedIDs.contains(row.id)
-                                             ? Palette.pillIcon : .secondary)
-                            .frame(width: 28, height: 28)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(selectedIDs.contains(row.id)
-                        ? "Deselect \(row.track.name.title)"
-                        : "Select \(row.track.name.title) for download")
-                }
+                .accessibilityAddTraits(selectMode && selectedIDs.contains(row.id) ? .isSelected : [])
                 }
             }
             .padding(.top, 15.21)
@@ -743,6 +726,14 @@ struct ArtistCatalogView: View {
         return groups
     }
 
+    private func toggleSelected(_ row: CatalogRow) {
+        if selectedIDs.contains(row.id) {
+            selectedIDs.remove(row.id)
+        } else {
+            selectedIDs.insert(row.id)
+        }
+    }
+
     /// Select-mode staging: the checked rows across all eras land in the
     /// Library instantly; the Library download button pins them after.
     private func downloadSelected() {
@@ -788,7 +779,7 @@ struct ArtistCatalogView: View {
                     pendingRowBody(row)
                 } else {
                 Button {
-                    play(row)
+                    if selectMode { toggleSelected(row) } else { play(row) }
                 } label: {
                     HStack(spacing: 13) {
                         Text("\(row.indexInEra + 1)")
@@ -804,35 +795,14 @@ struct ArtistCatalogView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
+                        if selectMode {
+                            SelectionMark(isOn: selectedIDs.contains(row.id))
+                        }
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-
-                // Select mode replaces the old per-song download buttons:
-                // a checkmark toggles the row into the export set, and the
-                // toolbar's Download exports it. Outside select mode the row
-                // is play-only (single downloads live in the context menu).
-                if selectMode {
-                    Button {
-                        if selectedIDs.contains(row.id) {
-                            selectedIDs.remove(row.id)
-                        } else {
-                            selectedIDs.insert(row.id)
-                        }
-                    } label: {
-                        Image(systemName: selectedIDs.contains(row.id)
-                              ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 20))
-                            .foregroundStyle(selectedIDs.contains(row.id)
-                                             ? Palette.pillIcon : .secondary)
-                            .frame(width: 28, height: 28)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(selectedIDs.contains(row.id)
-                        ? "Deselect \(row.track.name.title)"
-                        : "Select \(row.track.name.title) for download")
-                }
+                .accessibilityAddTraits(selectMode && selectedIDs.contains(row.id) ? .isSelected : [])
                 }
             }
             .padding(.top, 15.21)
@@ -1032,14 +1002,12 @@ private struct EraDownloadConfirmView: View {
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                    Image(systemName: selection.contains(row.id)
-                          ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 22))
-                        .foregroundStyle(selection.contains(row.id)
-                                         ? Palette.pillIcon : .secondary)
+                    SelectionMark(isOn: selection.contains(row.id))
                 }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityAddTraits(selection.contains(row.id) ? .isSelected : [])
             .padding(.top, 15.21)
             .padding(.bottom, 15.43667)
             .padding(.leading, 24)
@@ -1050,5 +1018,16 @@ private struct EraDownloadConfirmView: View {
                 .padding(.leading, 51)
                 .padding(.trailing, 20)
         }
+    }
+}
+
+struct SelectionMark: View {
+    let isOn: Bool
+
+    var body: some View {
+        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+            .font(.title3)
+            .foregroundStyle(isOn ? Palette.pillIcon : .secondary)
+            .accessibilityHidden(true)
     }
 }
