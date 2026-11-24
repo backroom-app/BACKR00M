@@ -273,7 +273,45 @@ struct AlbumDetailView: View {
     var body: some View {
         #if DEBUG
         let _ = AlbumDrawClock.mark("body")
+        let _ = AlbumDrawClock.mark(LaunchHooks.bareAlbumOpen ? "mode bare" : "mode full")
+        if LaunchHooks.bareAlbumOpen && !arrived {
+            bareBody
+        } else {
+            fullBody
+        }
+        #else
+        fullBody
         #endif
+    }
+
+    #if DEBUG
+    private var bareBody: some View {
+        VStack(spacing: 0) {
+            Group {
+                if let url = album.artworkURL {
+                    ArtworkView(url: url, size: 254, cornerRadius: 9, showsAnyCachedSizeFirst: true)
+                } else {
+                    RoundedRectangle(cornerRadius: 9)
+                        .fill(Palette.controlBackground)
+                        .frame(width: 254, height: 254)
+                }
+            }
+            .albumDrawMark("artwork")
+            titleText
+            artistsLine
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 15)
+        .padding(.top, 8.33)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Color(hex: 0x323232).ignoresSafeArea())
+        .albumDrawGeometryMark()
+        .navigationBarTitleDisplayMode(.inline)
+        .background(TransitionEndProbe { arrived = true })
+    }
+    #endif
+
+    private var fullBody: some View {
         let sections = AlbumSection.groups(of: songs)
         return ZStack {
             // ONE backdrop for every album-detail screen (albums, EPs,
