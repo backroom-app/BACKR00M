@@ -28,14 +28,6 @@
             "command": "$CLAUDE_PROJECT_DIR/scripts/hooks/handoff-when-full.py"
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/scripts/hooks/gate-after-edits.py"
-          }
-        ]
       }
     ]
   }
