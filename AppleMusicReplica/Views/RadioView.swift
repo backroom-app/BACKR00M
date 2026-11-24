@@ -180,10 +180,9 @@ struct RadioView: View {
     /// Where a caught slide was when the finger landed: the drag continues from
     /// there, so the page can be pushed on or pulled back (owner: "catch a swipe").
     @State private var dragBase: CGFloat = 0
-    @State private var slideStart = Date.distantPast
+    @State private var slide = PageSlide()
     @State private var slideDirection: CGFloat = 0
-    /// This drag caught a sliding page; its finger direction decides the landing.
-    @State private var caught = false
+    @State private var caught = PageSwipeCatch.none
     /// The neighbour kept on screen while a page slides back: dragX's target is
     /// already 0 then, which would drop it (it faded out instead of moving, owner).
     @State private var heldNeighbor: Page?
@@ -196,15 +195,12 @@ struct RadioView: View {
             swipeIsHorizontal = true
             hapticFired = false
             Self.armHaptic.prepare()
-            dragBase = 0
-            caught = pendingPage != nil
+            let now = Date()
+            caught = pendingPage != nil ? .sliding : (slide.moving(at: now) ? .settling : .none)
+            dragBase = caught == .none ? 0 : slide.offset(at: now)
+            pendingPage = nil
+            slide = PageSlide()
             heldNeighbor = nil
-            // Caught mid-slide: stop the page where it is (estimated from the
-            // spring's progress) and let this drag carry on from there, either way.
-            if pendingPage != nil {
-                pendingPage = nil   // its completion must not land the page now
-                dragBase = slideDirection * pageWidth * PageSwipeLanding.slideProgress(since: slideStart)
-            }
         }
         rawDx = dx
         if openingDx == 0 { openingDx = dx }
@@ -228,7 +224,7 @@ struct RadioView: View {
     }
 
     private func swipeEnded(_ velocity: CGFloat) {
-        defer { swipeIsHorizontal = nil; armed = false; caught = false; hapticFired = false }
+        defer { swipeIsHorizontal = nil; armed = false; caught = .none; hapticFired = false }
         let pages = Page.allCases
         let index = pages.firstIndex(of: page) ?? 0
         let target = PageSwipeLanding.target(index: index, count: pages.count, dragX: dragX, velocity: velocity,
@@ -240,7 +236,8 @@ struct RadioView: View {
         guard target != index else {
             heldNeighbor = neighborPage
             heldSide = dragX < 0 ? 1 : -1
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+            slide = PageSlide(from: dragX, to: 0, start: Date())
+            withAnimation(PageSwipeLanding.settle) {
                 dragX = 0
                 StatsSwipeState.shared.progress = 0
             } completion: {
@@ -251,7 +248,7 @@ struct RadioView: View {
         fireArmHaptic()
         let direction: CGFloat = target > index ? -1 : 1
         pendingPage = pages[target]
-        slideStart = Date()
+        slide = PageSlide(from: dragX, to: direction * pageWidth, start: Date(), landsPage: true)
         slideDirection = direction
         // Slide until the neighbour sits exactly in place, then make it the
         // page — no second slide-in.
