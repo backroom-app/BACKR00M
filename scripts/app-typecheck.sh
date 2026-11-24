@@ -12,6 +12,7 @@ while ! mkdir "$LOCK" 2>/dev/null; do
   sleep 5
 done
 trap 'rmdir "$LOCK" 2>/dev/null' EXIT INT TERM
+scripts/ensure-metal-toolchain.sh || exit 1
 out=$(xcodebuild -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica -configuration Debug \
   -destination 'generic/platform=iOS' -derivedDataPath "$DD" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1)
