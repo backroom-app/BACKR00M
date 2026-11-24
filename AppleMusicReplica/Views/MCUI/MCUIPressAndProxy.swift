@@ -45,14 +45,31 @@ extension MCUI {
             self.observableState = ObservableState(windowSceneProvider: windowSceneProvider)   // 0x1ce1ad864
             self.becomeFirstResponder = becomeFirstResponder
             super.init()                                                        // 0x1ce1ad8a4
-            unread_1ce1a7258()                                                  // 0x1ce1ad8ac
+            fn_1ce1a7258()                                                      // 0x1ce1ad8ac
             unread_1ce1a757c()                                                  // 0x1ce1ad8b0
             unread_1ce1a7918()                                                  // 0x1ce1ad8b4
         }
 
-        // UNREAD 0x1ce1a7258
-        func unread_1ce1a7258() {
-            fatalError("UNREAD 0x1ce1a7258")
+        // 0x1ce1a7258
+        func fn_1ce1a7258() {
+            let task = Task { @MainActor [weak self] in                         // 0x1ce1a74d8
+                // 0x1ce1aa62c
+                let observations = Observations { self?.unread_1cded12f8() }    // 0x1ce1aa850, 0x1ce1aac74
+                var previous: AnyObject? = nil                                  // 0x1ce1aa878
+                for await videoOutput in observations {                         // 0x1ce1aa914, 0x1ce1aac70
+                    guard let self else { return }                              // 0x1ce1aaaa8
+                    if previous !== ((videoOutput as AnyObject?) ?? NSNull()) {   // 0x1ce1aab68, 0x1ce1aaac0
+                        self.observableState.unread_1cded0260(videoOutput)      // 0x1ce1aabc0
+                        previous = (videoOutput as AnyObject?) ?? NSNull()      // 0x1ce1aabd0
+                    }
+                }
+            }
+            _ = subscriptions.insert(AnyCancellable { task.cancel() })         // 0x1ce1a752c, 0x1cdf5fb44, 0x1ce074d08
+        }
+
+        // UNREAD 0x1cded12f8
+        func unread_1cded12f8() -> (any MPCVideoOutput)? {
+            fatalError("UNREAD 0x1cded12f8")
         }
 
         // UNREAD 0x1ce1a757c
@@ -105,6 +122,11 @@ extension MCUI {
                         }
                     }
                     .store(in: &subscriptions)                                  // 0x1ce1ad6e4
+            }
+
+            // UNREAD 0x1cded0260
+            func unread_1cded0260(_ videoOutput: (any MPCVideoOutput)?) {
+                fatalError("UNREAD 0x1cded0260")
             }
         }
     }
