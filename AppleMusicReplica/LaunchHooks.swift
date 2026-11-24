@@ -321,9 +321,24 @@ enum LaunchHooks {
                 NSLog("[AMR-PERF] artist lookup failed for \"%@\"", name)
             }
             await MediaLibrary.shared.refresh()
-            let albums = await MainActor.run { Array(MediaLibrary.shared.albums.prefix(5)) }
+            let albums = await MainActor.run { Array(MediaLibrary.shared.albums.sorted { $0.tracks.count > $1.tracks.count }.prefix(5)) }
             for album in albums {
+                let o0 = CFAbsoluteTimeGetCurrent()
                 let tracks = AlbumPresentation.canonicalOrder(album.tracks)
+                let orderMs = ms(o0)
+                let m0 = CFAbsoluteTimeGetCurrent()
+                _ = AlbumPresentation.makeAlbum(title: album.title, artists: album.artistName,
+                                                artworkURL: album.artworkURL, tracks: tracks,
+                                                fallbackGenreYear: nil)
+                let makeMs = ms(m0)
+                let e0 = CFAbsoluteTimeGetCurrent()
+                let onDisk = tracks.filter {
+                    if case .localFile(let url) = $0.source { return FileManager.default.fileExists(atPath: url.path) }
+                    return false
+                }.count
+                let existsMs = ms(e0)
+                NSLog("[AMR-PERF] album open \"%@\" (%d tracks): sort %dms, build %dms, file checks %dms (%d files)",
+                      album.title, tracks.count, orderMs, makeMs, existsMs, onDisk)
                 let c0 = CFAbsoluteTimeGetCurrent()
                 let before = AlbumQualityScanner.cached(tracks)
                 let beforeMs = ms(c0)
