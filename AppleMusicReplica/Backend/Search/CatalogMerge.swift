@@ -124,7 +124,8 @@ enum CatalogMerge {
         // "… - Radio Edit" — the spaced dash is a qualifier; a bare hyphen is
         // usually part of the name ("Post-Organic"), so only the padded form
         // is cut.
-        if let dash = text.range(of: " - ") {
+        if let dash = text.range(of: " - "),
+           namesOnlyARelease(text[dash.upperBound...]) {
             text = String(text[text.startIndex..<dash.lowerBound])
         }
         return words(text).joined(separator: " ")
@@ -172,6 +173,19 @@ enum CatalogMerge {
         "live", "acoustic", "unplugged", "instrumental", "karaoke",
         "cover", "demo", "session", "sessions", "slowed", "sped",
     ]
+
+    private static let releaseMarkers: Set<String> = [
+        "remaster", "remastered", "remastering", "version", "edit", "mix",
+        "mono", "stereo", "explicit", "deluxe", "bonus",
+        "feat", "ft", "featuring",
+    ]
+
+    private static func namesOnlyARelease(_ suffix: Substring) -> Bool {
+        let parts = suffix.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+            .map { $0.lowercased() }
+        return parts.contains { releaseMarkers.contains($0) }
+            && !parts.contains { variationMarkers.contains($0) }
+    }
 
     private static func namesAnotherRecording(_ inner: Substring) -> Bool {
         inner.split(whereSeparator: { !$0.isLetter && !$0.isNumber })

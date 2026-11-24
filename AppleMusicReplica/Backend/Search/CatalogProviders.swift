@@ -557,6 +557,14 @@ enum AppleArtistPageFetch {
                     case "n": out.append("\n")
                     case "r": break
                     case "t": out.append("\t")
+                    case "u":
+                        let hex = rest[rest.index(after: n)...].prefix(4)
+                        if hex.count == 4, let code = UInt32(hex, radix: 16), let scalar = Unicode.Scalar(code) {
+                            out.append(Character(scalar))
+                            i = rest.index(n, offsetBy: 5)
+                            continue
+                        }
+                        out.append("u")
                     case "<": out.append("<")
                     case ">": out.append(">")
                     case "\\": out.append("\\")
@@ -570,7 +578,8 @@ enum AppleArtistPageFetch {
             out.append(rest[i])
             i = rest.index(after: i)
         }
-        out = out.replacingOccurrences(of: "<br>", with: "\n\n")
+        out = out.replacingOccurrences(of: "\\n", with: "\n")
+            .replacingOccurrences(of: "<br>", with: "\n\n")
         let clean = out.trimmingCharacters(in: .whitespacesAndNewlines)
         return clean.isEmpty ? nil : clean
     }

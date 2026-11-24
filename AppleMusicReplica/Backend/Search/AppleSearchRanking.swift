@@ -63,6 +63,8 @@ final class AppleSearchRanking {
     struct Snapshot: Sendable {
         let order: Order
         let items: [CatalogItem]
+
+        var isEmpty: Bool { order.isEmpty && items.isEmpty }
     }
 
     private var cache = LRUCache<String, Snapshot>(limit: 30)
@@ -86,7 +88,7 @@ final class AppleSearchRanking {
         let key = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         if let hit = cache.value(for: key) { return hit }
         let empty = Snapshot(order: Order(), items: [])
-        guard let scraped = await scrape(query), !scraped.order.isEmpty else { return empty }
+        guard let scraped = await scrape(query), !scraped.isEmpty else { return empty }
 
         cache.set(scraped, for: key)
         return scraped

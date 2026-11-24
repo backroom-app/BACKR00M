@@ -44,7 +44,7 @@ final class AppleSearchSuggestions {
     /// call worked and Apple had nothing to suggest.
     private func fetch(query: String) async -> [String]? {
         var components = URLComponents()
-        components.queryItems = queryItems(for: query)
+        components.queryItems = Self.queryItems(for: query, language: language)
         guard let q = components.percentEncodedQuery,
               let data = await ModuleRegistry.shared.ampGet("\(storefront)/search/suggestions?\(q)") else { return nil }
         return Self.terms(in: data)
@@ -53,10 +53,9 @@ final class AppleSearchSuggestions {
     /// The exact parameter set the web player sends. Built by hand rather than
     /// with `URLQueryItem` because the bracketed keys (`limit[results:terms]`)
     /// must reach Apple as written; only the term itself is escaped.
-    private func queryItems(for query: String) -> [URLQueryItem] {
-        let escaped = query.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? query
+    nonisolated static func queryItems(for query: String, language: String) -> [URLQueryItem] {
         var pairs = [
-            "term=\(escaped)",
+            "term=\(query)",
             "l=\(language)",
             "platform=web",
             "kinds=terms,topResults",
@@ -67,7 +66,7 @@ final class AppleSearchSuggestions {
             "fields[albums]=artistName,artwork,contentRating,name,playParams,url",
             "fields[artists]=url,name,artwork",
         ]
-        pairs += Self.suggestionTypes.map { "types=\($0)" }
+        pairs += suggestionTypes.map { "types=\($0)" }
         // `URLComponents` re-escapes the brackets, which Apple accepts; the
         // values are already safe, so this only has to reproduce the query.
         return pairs.map { pair in
