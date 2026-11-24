@@ -180,11 +180,13 @@ struct ZoomLabMixed2Grid: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: MediaGrid.gap) {
                     ForEach(colors.indices, id: \.self) { index in
-                        Button { push(index) } label: {
-                            ZoomLabHostedTile(index: index, color: colors[index], registry: registry)
-                                .aspectRatio(1, contentMode: .fit)
-                        }
-                        .buttonStyle(.plain)
+                        ZoomLabHostedTile(index: index, color: colors[index], registry: registry)
+                            .aspectRatio(1, contentMode: .fit)
+                            .overlay {
+                                Color.clear
+                                    .contentShape(Rectangle())
+                                    .onTapGesture { push(index) }
+                            }
                     }
                 }
                 .padding(.top, 13.0)
