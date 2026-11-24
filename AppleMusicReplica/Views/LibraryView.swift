@@ -234,6 +234,7 @@ struct LibraryView: View {
             }
             .task { await library.refresh() }
         }
+        .tint(.white)
     }
 
     // MARK: - nav rows (Playlists / Artists / Albums / Songs / Favorites)
@@ -506,6 +507,7 @@ private struct LibraryRowEditor: View {
             }
             .onAppear { rows = LibraryRow.order(from: orderRaw) }
         }
+        .tint(.white)
         .presentationDetents([.medium])
     }
 }

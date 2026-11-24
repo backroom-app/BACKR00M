@@ -170,6 +170,7 @@ struct BackendSettingsView: View {
                 }
             }
         }
+        .tint(.white)
         .preferredColorScheme(.dark)
     }
 

@@ -71,6 +71,7 @@ struct HomeExploreView: View {
                 Task { await load() }
             }
         }
+        .tint(.white)
         // Pinned top search (navigation-bar drawer, always visible): the
         // iOS 26 bottom placement crowds the tab bar + mini-player stack
         // and overlaps it — no shipped app puts a bottom field in the same

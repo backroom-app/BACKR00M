@@ -12,6 +12,7 @@ struct CreateView: View {
         NavigationStack {
             if service.isSignedIn { CreateDropsView() } else { CreateSignInView() }
         }
+        .tint(.white)
     }
 }
 

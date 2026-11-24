@@ -6,6 +6,7 @@ struct ModulesView: View {
         NavigationStack {
             ModulesScreen()
         }
+        .tint(.white)
         .preferredColorScheme(.dark)
     }
 }

@@ -536,6 +536,7 @@ private struct NewArtistGroupSheet: View {
                 }
             }
         }
+        .tint(.white)
         .preferredColorScheme(.dark)
     }
 }
