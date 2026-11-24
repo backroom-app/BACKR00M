@@ -157,9 +157,9 @@ struct SearchView: View {
             .toolbar(.hidden, for: .navigationBar)
             .toolbar {
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                ToolbarSpacer(.fixed, placement: .bottomBar)
                 ToolbarItem(placement: .bottomBar) {
-                    HeaderTrailingIcon(systemName: "puzzlepiece.extension.fill") { showModules = true }
-                        .accessibilityLabel("Modules")
+                    Button("Modules", systemImage: "puzzlepiece.extension") { showModules = true }
                 }
             }
             .navigationDestination(isPresented: $showModules) { ModulesScreen() }
