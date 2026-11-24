@@ -84,7 +84,7 @@ struct ArchiveView: View {
         if editMode.isEditing {
             content
         } else {
-            content.floatingUniversalButton("Delete All Permanently") {
+            content.floatingUniversalButton("Delete All Permanently", role: .destructive) {
                 confirmDeleteAll = true
             }
         }
@@ -107,14 +107,27 @@ struct ArchiveView: View {
     }
 
     private func archivedTrack(_ file: LibraryScanner.ArchivedAudioFile) async -> MediaItem? {
-        let name = file.url.deletingPathExtension().lastPathComponent
-        guard var item = try? await LibraryScanner.track(for: file.url, fallbackTitle: name) else { return nil }
-        if item.artworkURL == nil, let key = ArtworkStore.albumKey(for: item) {
-            item.artworkURL = library.albums.first { album in
-                album.tracks.contains { ArtworkStore.albumKey(for: $0) == key }
-            }?.artworkURL
+        let stem = file.url.deletingPathExtension().lastPathComponent
+        var item = LibraryScanner.archivedInfo(for: file.url)
+        if item == nil { item = try? await LibraryScanner.track(for: file.url, fallbackTitle: stem) }
+        guard var item else { return nil }
+        if item.artworkURL.map({ !FileManager.default.fileExists(atPath: $0.path) }) ?? true {
+            item.artworkURL = libraryArtwork(for: item, stem: stem)
         }
         return item
+    }
+
+    private func libraryArtwork(for item: MediaItem, stem: String) -> URL? {
+        if let key = ArtworkStore.albumKey(for: item),
+           let art = library.albums.first(where: { album in
+               album.tracks.contains { ArtworkStore.albumKey(for: $0) == key }
+           })?.artworkURL {
+            return art
+        }
+        let title = ArchiveTitle.songTitle(fromFileStem: stem).lowercased()
+        return library.albums.first { album in
+            album.tracks.contains { $0.title.lowercased() == title }
+        }?.artworkURL
     }
 
     private func reload() {

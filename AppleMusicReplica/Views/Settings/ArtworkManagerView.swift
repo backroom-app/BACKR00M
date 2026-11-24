@@ -85,6 +85,7 @@ struct ArtworkManagerView: View {
                 ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
             }.value
             artworkAlbums = options
+            if options.count < 2 { expandedArtworkAlbums.formUnion(options.map(\.key)) }
         }
     }
 }

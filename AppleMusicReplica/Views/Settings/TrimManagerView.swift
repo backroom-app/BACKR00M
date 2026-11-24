@@ -85,7 +85,7 @@ struct TrimManagerView: View {
                         Section {
                             if !bigGapSongs.isEmpty && bigGapSongs.count < silenceSongs.count {
                                 UniversalButtonPair(
-                                    first: PairAction(title: "Gaps over 1s (\(bigGapSongs.count))", icon: "scissors", disabled: trimmingAll) {
+                                    first: PairAction(title: "Over 1s (\(bigGapSongs.count))", icon: "scissors", disabled: trimmingAll) {
                                         trimMinCut = 1.0
                                         confirmTrimAll = true
                                     },
