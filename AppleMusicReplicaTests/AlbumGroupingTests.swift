@@ -140,6 +140,12 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(creditItem("Playboi Carti, Drake").libraryArtist, "Playboi Carti")
     }
 
+    func testCreditSplitSurvivesLaterPartialLearn() {
+        ArtistCredits.learn(from: [creditItem("Playboi Carti")])
+        ArtistCredits.learn(from: [creditItem("Lil Uzi Vert")])
+        XCTAssertEqual(creditItem("Playboi Carti, Drake").libraryArtist, "Playboi Carti")
+    }
+
     private func foldered(_ path: String, album: String, artist: String) -> MediaItem {
         MediaItem(id: UUID().uuidString, title: "Song", artistName: artist, albumTitle: album,
                   albumArtistName: artist, duration: 180, artworkURL: nil,
@@ -196,6 +202,22 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(albums.count, 1)
         XCTAssertEqual(albums.first?.title, "16*29")
         XCTAssertEqual(albums.first?.tracks.count, 2)
+    }
+
+    func testAlbumShowsEveryAlbumArtist() {
+        ArtistCredits.learn(from: [creditItem("Playboi Carti"), creditItem("Lil Uzi Vert")])
+        let tracks = [
+            item(artist: "Playboi Carti, Lil Uzi Vert", albumArtist: "Playboi Carti, Lil Uzi Vert", album: "16*29"),
+            item(artist: "Playboi Carti, Lil Uzi Vert", albumArtist: "Playboi Carti, Lil Uzi Vert", album: "16*29"),
+        ]
+        let albums = MediaLibrary.group(intoAlbums: tracks)
+        XCTAssertEqual(albums.first?.artistName, "Playboi Carti, Lil Uzi Vert")
+    }
+
+    func testSongArtistHiddenWhenSameArtistsAsAlbumInAnyOrder() {
+        let track = item(artist: "Lil Uzi Vert, Playboi Carti", albumArtist: nil, album: "16*29")
+        let song = AlbumPresentation.makeSong(from: track, index: 0, albumArtists: "Playboi Carti, Lil Uzi Vert")
+        XCTAssertNil(song.artists)
     }
 
     private func creditItem(_ credit: String) -> MediaItem {
