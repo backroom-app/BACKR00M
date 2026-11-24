@@ -59,32 +59,20 @@ struct SearchView: View {
 
     private struct ModulesBottomBar: ViewModifier {
         @Binding var showModules: Bool
-        let typing: Bool
-
-        private var modulesButton: some View {
-            Button("Modules", systemImage: "puzzlepiece.extension") { showModules = true }
-        }
 
         func body(content: Content) -> some View {
             content
                 .toolbar {
                     DefaultToolbarItem(kind: .search, placement: .bottomBar)
-                    ToolbarSpacer(.fixed, placement: .bottomBar)
-                    ToolbarItem(placement: .bottomBar) { modulesButton }
                 }
                 .safeAreaInset(edge: .bottom) {
-                    if typing {
-                        HStack {
-                            Spacer()
-                            modulesButton
-                                .labelStyle(.iconOnly)
-                                .buttonStyle(.plain)
-                                .frame(width: 48, height: 48)
-                                .glassEffect(.regular.interactive(), in: .circle)
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.bottom, 8)
+                    HStack {
+                        Spacer()
+                        Button("Modules", systemImage: "puzzlepiece.extension") { showModules = true }
+                            .buttonStyle(.universalCompact)
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 8)
                 }
         }
     }
@@ -187,7 +175,7 @@ struct SearchView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .modifier(ModulesBottomBar(showModules: $showModules, typing: !query.isEmpty))
+            .modifier(ModulesBottomBar(showModules: $showModules))
             .navigationDestination(isPresented: $showModules) { ModulesScreen() }
             .onChange(of: query) { _, newValue in apply(newValue) }
             .onSubmit(of: .search) { rememberSearch(query) }
