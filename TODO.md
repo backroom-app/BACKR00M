@@ -13,7 +13,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Private lineHeightMultiple call: add to the private stubs, or keep the stand-in?
 
 ## Library and album
-- [ ] Album open/close lags, needs two taps, can't reopen while closing. (?) Drop taps during the animation, or trace timing first?
+- [ ] Album open/close lags, needs two taps, can't reopen while closing. Owner: handle tapping immediately (during loading and animations) properly; don't just drop taps.
 - [ ] A Queen song from Stats history won't play.
 - [ ] Yellow warnings and "deleted" songs after a fresh install.
 - [ ] Disc album title shows the disc folder name.
@@ -76,7 +76,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 ## Cache
 - [ ] Artist pages take forever to load: cache them.
 - [ ] Album header file info is not cached.
-- [ ] Review the whole app cache: what is cached, how long, what happens on edge cases (owner: "the cache system is bad").
+- [ ] Review the whole app cache, including the user tapping immediately before data is ready: what is cached, how long, what happens on edge cases (owner: "the cache system is bad").
 
 ## Buttons
 - [ ] Switch most buttons to the universal style (15 of ~110 use it) and ban the plain style in gate.sh; list the ones that cannot be universal.
