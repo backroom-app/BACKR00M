@@ -22,3 +22,5 @@ Run `./gate.sh` before every commit. Build and install only with `scripts/sign-i
 | Finish every item of a multi-item request before reporting | judgment: checklist with every ask, report only when all are done |
 
 Start here: `docs/mcui-notes/HANDOFF-2026-11-23.md`
+
+@TODO.md
