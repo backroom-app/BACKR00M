@@ -1095,7 +1095,7 @@ extension MCUI.ScrubberInteractionViewModel {
         .modifier(MCUI.ScrubberTooltipModifier.NonAnimatingOffset(x: clampedOrigin, y: -12))
         .offset(x: offsetX)
         // 0x1ce2028e0
-        .animation(nil, value: viewModel.playhead.scrubState == .tracking ? 0 : 5 as CGFloat)
+        .animation(nil, value: (viewModel.playhead.scrubState == .tracking ? 0 : 5) as CGFloat)
         // 0x1cdee8fe4, 0x1ce07306c
         .animation(global_1e6363d30, value: viewModel.playhead.scrubState == .tracking)
         // 0x1ce201180
