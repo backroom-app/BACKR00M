@@ -181,9 +181,7 @@ struct HomeExploreView: View {
 /// 169pt art (the grid's fixed two-column tile, +1pt rounder corner as
 /// measured there), the 1px inside hairline (Theme.artworkOutline at the
 /// art's own size — see how the Library/genre grids apply it), 13pt medium
-/// white title and 13pt #828287 subtitle at the same 7/2pt tops, and the
-/// same 18pt cell bottom gap. The archive's "links work" line + ⭐ form the
-/// subtitle, so the info survives the album-cell pattern gracefully.
+/// white title and 13pt #828287 subtitle at the same 7/2pt tops.
 private struct ArtistCard: View {
     let artist: Artist
     let imageURL: URL?
@@ -194,18 +192,15 @@ private struct ArtistCard: View {
                 .artworkOutline(size: 169, cornerRadius: 169 * 0.04 + 1)
             ArtistNameRow(artist: artist)
                 .padding(.top, 7)
-            HStack(spacing: 3) {
-                // Only a problem is worth a word: "Links work" on every card said
-                // nothing (owner). A space keeps every card's height the same.
-                Text(artist.isLinkWorking ? " " : "Links partial")
+            if !artist.isLinkWorking {
+                Text("Links partial")
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.gridSubtitle)
                     .lineLimit(1)
+                    .padding(.top, 2)
             }
-            .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 18)
         .contentShape(Rectangle())
     }
 }
