@@ -63,8 +63,7 @@ struct AlbumDownloadControl: View {
                 }
             }
             .frame(width: 48, height: 48)
-            .background(Color(hex: 0x454545))
-            .clipShape(Circle())
+            .actionGlass(in: Circle())
         }
         .buttonStyle(.plain)
         .onChange(of: phase) { _, new in
