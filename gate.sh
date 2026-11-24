@@ -45,6 +45,8 @@ python3 scripts/button-outside-box.py || exit 1
 scripts/tests/button-outside-box.test.sh || exit 1
 scripts/no-done-button.sh || exit 1
 scripts/tests/no-done-button.test.sh || exit 1
+scripts/sheet-heights.sh || exit 1
+scripts/tests/sheet-heights.test.sh || exit 1
 scripts/tests/one-start.test.sh || exit 1
 scripts/tests/download-phase.test.sh || exit 1
 scripts/tests/registry-prune.test.sh || exit 1

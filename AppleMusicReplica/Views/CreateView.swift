@@ -107,7 +107,7 @@ private struct CreateSignInView: View {
                       })
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheetSide = $0 }
-                .presentationDetents([.height(sheetSide)])
+                .sheetHeights([.height(sheetSide)])
         }
     }
 
