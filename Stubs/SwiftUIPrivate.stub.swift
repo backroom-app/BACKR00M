@@ -51,3 +51,26 @@ public struct PPTTestCase {
 extension View {
   public func onTest(_ name: PPTTestCase.Name, handler: @escaping (PPTTestCase) -> Void) -> some View { self }
 }
+
+@available(iOS 15.0, macOS 12.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 15.0, macOS 12.0)
+public struct _Glass {
+  public static var regular: _Glass { fatalError() }
+  public static func explicit(_ material: Material) -> _Glass { fatalError() }
+}
+
+@available(iOS 15.0, macOS 12.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 15.0, macOS 12.0)
+extension Material {
+  public struct _GlassVariant {
+    public static var regular: Material._GlassVariant { fatalError() }
+    public func adaptive(colorScheme: ColorScheme) -> Material._GlassVariant { fatalError() }
+  }
+  public static func _glass(_ variant: Material._GlassVariant) -> Material { fatalError() }
+}
+
+@available(iOS 15.0, macOS 12.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 15.0, macOS 12.0)
+extension View {
+  public func _glassEffect<S: Shape>(_ glass: _Glass, in shape: S) -> some View { self }
+}
