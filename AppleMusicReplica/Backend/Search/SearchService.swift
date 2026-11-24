@@ -462,7 +462,27 @@ final class SearchService: ObservableObject {
     /// Top songs + albums + header banner behind an artist row, loaded on
     /// demand and fanned out together so the artist screen fills in one pass.
     /// The banner is Apple's own page header (nil keeps the catalog thumb).
-    func artistContent(for artist: OnlineArtist) async throws -> (songs: [MediaItem], albums: [OnlineAlbum], videos: [OnlineVideo], bannerURL: URL?, page: AppleArtistPage) {
+    typealias ArtistContent = (songs: [MediaItem], albums: [OnlineAlbum], videos: [OnlineVideo], bannerURL: URL?, page: AppleArtistPage)
+
+    private var artistCache = LRUCache<String, (content: ArtistContent, fetched: Date)>(limit: 30)
+    private var artistInFlight: [String: Task<ArtistContent, Error>] = [:]
+    private static let artistFreshSeconds: TimeInterval = 30 * 60
+
+    func artistContent(for artist: OnlineArtist) async throws -> ArtistContent {
+        let key = "\(artist.provider.rawValue)|\(artist.artistID)"
+        if let hit = artistCache.value(for: key), Date().timeIntervalSince(hit.fetched) < Self.artistFreshSeconds {
+            return hit.content
+        }
+        if let running = artistInFlight[key] { return try await running.value }
+        let task = Task { try await fetchArtistContent(for: artist) }
+        artistInFlight[key] = task
+        defer { artistInFlight[key] = nil }
+        let content = try await task.value
+        artistCache.set((content, Date()), for: key)
+        return content
+    }
+
+    private func fetchArtistContent(for artist: OnlineArtist) async throws -> ArtistContent {
         guard let provider = providers.first(where: { $0.id == artist.provider }) else {
             throw SearchError.unavailable(artist.provider.displayName)
         }
