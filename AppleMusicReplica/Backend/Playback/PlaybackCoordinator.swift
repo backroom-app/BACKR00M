@@ -1207,33 +1207,29 @@ final class PlaybackCoordinator: ObservableObject {
         } else {
             target = 0
         }
-        queuePosition = target
-        // Same failure rollback as advance(): position must never run ahead
-        // of the loaded track.
-        Task {
-            do {
-                try await play(queue[target])
-            } catch {
-                if queuePosition == target {
-                    queuePosition = oldPosition
-                }
-            }
-        }
+        playQueueEntry(at: target, rollbackTo: oldPosition)
     }
 
     /// Jump to an entry of the play queue (popup-bar paging, queue pickers).
     func playAtQueueIndex(_ index: Int) {
-        guard queue.indices.contains(index) else { return }
+        guard queue.indices.contains(index) else {
+            Self.log.error("Queue jump to \(index) ignored: queue holds \(self.queue.count) entries")
+            return
+        }
         scrobbles.playbackEnded(completed: false)
-        let oldPosition = queuePosition
+        playQueueEntry(at: index, rollbackTo: queuePosition)
+    }
+
+    private static let log = Logger(subsystem: "backroom", category: "Playback")
+
+    private func playQueueEntry(at index: Int, rollbackTo oldPosition: Int) {
+        let item = queue[index]
         queuePosition = index
         Task {
             do {
-                // Queue is already set — do NOT pass it again: play()
-                // re-derives the position by id search, which lands on
-                // the FIRST copy when the queue holds duplicates.
-                try await play(queue[index])
+                try await play(item)
             } catch {
+                Self.log.error("Queue entry \(index) \"\(item.title, privacy: .public)\" failed to play: \(String(describing: error), privacy: .public)")
                 if queuePosition == index {
                     queuePosition = oldPosition
                 }
@@ -1585,20 +1581,7 @@ final class PlaybackCoordinator: ObservableObject {
             clock.time = duration
             return
         }
-        let oldPosition = queuePosition
-        queuePosition = nextIndex
-        // A failed play must not leave the position advanced past the track
-        // that's still loaded — that's how previews/text drift ahead of the
-        // audio. Roll back only if nothing moved on since.
-        Task {
-            do {
-                try await play(queue[nextIndex])
-            } catch {
-                if queuePosition == nextIndex {
-                    queuePosition = oldPosition
-                }
-            }
-        }
+        playQueueEntry(at: nextIndex, rollbackTo: queuePosition)
     }
 
     // MARK: - Tick (progress, lock-screen, scrobbling)
