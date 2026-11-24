@@ -1175,7 +1175,7 @@ struct AlbumDetailView: View {
         Group {
             if let url = album.artworkURL {
                 // real cover (local file or catalog URL)
-                ArtworkView(url: url, size: 254, cornerRadius: 9)
+                ArtworkView(url: url, size: 254, cornerRadius: 9, decodeNow: true)
             } else {
                 // neutral placeholder (never the bundled debug art)
                 RoundedRectangle(cornerRadius: 9)
@@ -1509,7 +1509,7 @@ struct AlbumDetailView: View {
         ZStack {
             Color(red: 50 / 255, green: 50 / 255, blue: 50 / 255)
             if let url = album.artworkURL {
-                ArtworkView(url: url, size: 420)
+                ArtworkView(url: url, size: 420, decodeNow: true)
                     .blur(radius: 70)
                     // 1.8, not 1.4: a 70pt blur pulls most of the chroma out,
                     // so the tint needs the extra push to survive it.
