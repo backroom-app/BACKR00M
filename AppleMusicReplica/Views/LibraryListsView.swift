@@ -759,7 +759,7 @@ struct LocalArtistCatalogView: View {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { dragX = 0 }
             return
         }
-        withAnimation(.spring(response: 0.2, dampingFraction: 0.9)) {
+        withAnimation(PageSwipeLanding.slide) {
             dragX = CGFloat(-step) * pageWidth
         } completion: {
             var instant = Transaction()
