@@ -12,7 +12,7 @@ Another chat (album open lag) works in the same repo: never run two sign-install
 - Debug touch log (Documents/amr-touch.log) has "page swipe began/refused/failed" and "stats swipe ended dx v armed caught a->b" lines. Pull with devicectl copy from appDataContainer com.thirdparty.musicreplica.
 
 ## Waiting on the last install
-- "Page swipes win over list scrolling": install was queued behind the other chat install; check it landed. Ask the owner if swiping back late still fails; read the swipe lines in the touch log first.
+- "Page swipes win over list scrolling": installed; ask the owner if late swipe-backs still fail. Ask the owner if swiping back late still fails; read the swipe lines in the touch log first.
 
 ## Open, owner to answer in the new chat
 1. Go to Artist / Go to Album from Now Playing (sheet in NowPlayingView `.sheet(item: $destination)`, `TrackDestination`): page is black, owner wants the system look; Go to Album is slow and opens blank (cause unknown, not instrumented; the other chat's `TransitionEndProbe` change in LocalAlbumView may matter). Options: (a) close Now Playing and push the page in Library like Apple Music, (b) keep the sheet with system background. Owner: discuss after handoff.
