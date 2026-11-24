@@ -151,29 +151,23 @@ struct DoneCheckBadge: View {
     var body: some View {
         Color.clear
             .frame(width: 26, height: 26)
-            .glassEffect(.regular.tint(Palette.success), in: .circle)
-            .overlay {
-                Color.clear
-                    .frame(width: 26, height: 26)
-                    .glassEffect(.regular, in: CheckTick())
-            }
+            .glassEffect(.regular.tint(Palette.success), in: CircleWithTickCutOut())
     }
 }
 
-private struct CheckTick: Shape {
+private struct CircleWithTickCutOut: Shape {
     func path(in rect: CGRect) -> Path {
         func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
             CGPoint(x: rect.minX + rect.width * x, y: rect.minY + rect.height * y)
         }
-        var path = Path()
-        path.move(to: point(0.14, 0.50))
-        path.addLine(to: point(0.22, 0.42))
-        path.addLine(to: point(0.42, 0.62))
-        path.addLine(to: point(0.78, 0.26))
-        path.addLine(to: point(0.86, 0.34))
-        path.addLine(to: point(0.42, 0.78))
-        path.closeSubpath()
-        return path
+        var tick = Path()
+        tick.move(to: point(0.30, 0.52))
+        tick.addLine(to: point(0.44, 0.66))
+        tick.addLine(to: point(0.71, 0.37))
+        let tickOutline = tick.strokedPath(
+            StrokeStyle(lineWidth: min(rect.width, rect.height) * 0.12, lineCap: .round, lineJoin: .round)
+        )
+        return Path(ellipseIn: rect).subtracting(tickOutline)
     }
 }
 
