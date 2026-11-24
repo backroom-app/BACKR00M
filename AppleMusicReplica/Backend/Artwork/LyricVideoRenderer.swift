@@ -1300,7 +1300,8 @@ final class LyricVideoStore {
     private func sweepMastersIfNeeded() {
         guard !sweptMasters else { return }
         sweptMasters = true
-        LyricClipRenderer.sweepMasters(in: folder)
+        let folder = folder
+        Task.detached(priority: .utility) { LyricClipRenderer.sweepMasters(in: folder) }
     }
 
     /// A clip URL is only servable when the file is actually there: handing
