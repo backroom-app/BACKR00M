@@ -63,9 +63,12 @@ enum AlbumPresentation {
                        locale: .current).lowercased()
         }
         let names: (String) -> Set<String> = { credit in
-            Set(credit.components(separatedBy: ",").map {
+            let joined = credit.replacingOccurrences(
+                of: #"\s*[,&;/]\s*|\s+(?:and|feat\.?|ft\.?|featuring|with)\s+"#,
+                with: "|", options: [.regularExpression, .caseInsensitive])
+            return Set(joined.components(separatedBy: "|").map {
                 fold($0.trimmingCharacters(in: .whitespacesAndNewlines))
-            })
+            }.filter { !$0.isEmpty })
         }
         return names(track) == names(album) ? nil : track
     }
