@@ -1376,8 +1376,7 @@ final class OfflineDownloadManager: ObservableObject {
             if let preloaded {
                 // Copy, not move: the player may have the cache file open.
                 try FileManager.default.createDirectory(at: destDir, withIntermediateDirectories: true)
-                try? FileManager.default.removeItem(at: destURL)
-                try FileManager.default.copyItem(at: preloaded, to: destURL)
+                try FileManager.default.copyReplacing(from: preloaded, to: destURL)
                 savedURL = destURL
             } else if gated {
                 savedURL = try await RangedDownload.download(from: streamURL, to: destURL, progress: onProgress)
