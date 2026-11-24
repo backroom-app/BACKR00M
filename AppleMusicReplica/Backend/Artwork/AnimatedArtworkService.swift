@@ -337,7 +337,8 @@ final class AnimatedArtworkService {
     private static func pruneStaleEntriesIfNeeded() async {
         guard !prunedThisLaunch else { return }
         prunedThisLaunch = true
-        pruneCache(in: cacheFolder)
+        let folder = cacheFolder
+        Task.detached(priority: .utility) { pruneCache(in: folder) }
     }
 
     /// Find the video URL in whatever the module returned. The asset is usually
@@ -589,7 +590,7 @@ final class AnimatedArtworkService {
     /// listened to adds up to hundreds of megabytes over time. `keep` (the file
     /// currently being written) is exempt; nil exempts nothing, which is what
     /// the launch-time sweep passes.
-    private static func pruneCache(in folder: URL, keeping keep: URL? = nil, limit: Int = 200_000_000) {
+    nonisolated private static func pruneCache(in folder: URL, keeping keep: URL? = nil, limit: Int = 200_000_000) {
         let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
         guard let files = try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: keys
