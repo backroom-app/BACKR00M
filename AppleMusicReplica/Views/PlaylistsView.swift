@@ -285,157 +285,66 @@ struct AddToPlaylistSheet: View {
     @State private var creating = false
     @State private var draftName = ""
     @State private var query = ""
-    @State private var showingNewMenu = false
 
     private var filtered: [UserPlaylist] {
         query.isEmpty ? store.playlists : store.playlists.filter { $0.name.localizedCaseInsensitiveContains(query) }
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            searchField
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 12)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if store.playlists.isEmpty {
-                        Text("No playlists yet. Create one to save these songs.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .padding(16)
-                    } else {
-                        Text("All Playlists")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.bottom, 8)
-                        ForEach(Array(filtered.enumerated()), id: \.element.id) { index, playlist in
-                            if index > 0 {
-                                Rectangle()
-                                    .fill(Color(.separator))
-                                    .frame(height: 0.5)
-                                    .padding(.leading, 61)
-                            }
+        NavigationStack {
+            List {
+                if store.playlists.isEmpty {
+                    Text("No playlists yet. Create one to save these songs.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Section("All Playlists") {
+                        ForEach(filtered) { playlist in
                             Button {
                                 add(to: playlist)
                             } label: {
                                 playlistRow(playlist)
                             }
-                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button("Add to Playlist", systemImage: "text.badge.plus") { add(to: playlist) }
+                            }
                         }
                     }
                 }
-                .padding(.bottom, 100)
             }
-        }
-        .safeAreaInset(edge: .bottom) {
-            HStack {
-                Spacer()
-                Button {
-                    withAnimation(.easeOut(duration: 0.15)) { showingNewMenu.toggle() }
-                } label: {
-                    Image(systemName: showingNewMenu ? "xmark" : "plus")
-                        .font(.title3.weight(.medium))
-                        .foregroundStyle(.white)
-                        .frame(width: 49, height: 49)
-                        .background(Circle().fill(Color(.systemGray4)))
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .navigationTitle(addTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find in Playlists")
+            .usesToolbarBackgroundSetting()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { dismiss() }
                 }
-                .accessibilityLabel("New")
+                ToolbarItem(placement: .bottomBar) {
+                    Menu {
+                        Button("New Playlist", systemImage: "text.badge.plus") { creating = true }
+                    } label: {
+                        Label("New", systemImage: "plus")
+                    }
+                }
+                ToolbarSpacer(.flexible, placement: .bottomBar)
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
-        }
-        .overlay(alignment: .bottomLeading) {
-            if showingNewMenu {
-                newMenu
-                    .padding(.leading, 27)
-                    .padding(.bottom, 72)
-                    .transition(.scale(scale: 0.9, anchor: .bottomLeading).combined(with: .opacity))
-            }
-        }
-        .background(Color(.secondarySystemBackground))
-        .alert("New Playlist", isPresented: $creating) {
-            TextField("Name", text: $draftName)
-            Button("Create") {
-                let playlist = store.create(name: draftName)
-                draftName = ""
-                store.add(items, to: playlist.id)
-                dismiss()
-            }
-            Button("Cancel", role: .cancel) { draftName = "" }
-        }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.hidden)
-        .presentationCornerRadius(38)
-        .presentationBackground(Color(.secondarySystemBackground))
-        .preferredColorScheme(.dark)
-    }
-
-    private var header: some View {
-        ZStack {
-            Text(addTitle)
-                .font(.headline)
-                .foregroundStyle(.white)
-                .lineLimit(1)
-            HStack {
-                Button {
+            .alert("New Playlist", isPresented: $creating) {
+                TextField("Name", text: $draftName)
+                Button("Create") {
+                    let playlist = store.create(name: draftName)
+                    draftName = ""
+                    store.add(items, to: playlist.id)
                     dismiss()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .background(Circle().fill(Color(.systemGray4)))
                 }
-                .accessibilityLabel("Close")
-                Spacer()
+                Button("Cancel", role: .cancel) { draftName = "" }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-    }
-
-    private var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .font(.body.weight(.medium))
-                .foregroundStyle(.secondary)
-            TextField("Find in Playlists", text: $query)
-                .font(.body)
-                .foregroundStyle(.white)
-                .autocorrectionDisabled()
-        }
-        .padding(.horizontal, 12)
-        .frame(height: 44)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(.systemGray5)))
-    }
-
-    private var newMenu: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                showingNewMenu = false
-                creating = true
-            } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: "text.badge.plus")
-                        .font(.title3)
-                        .frame(width: 26)
-                    Text("New Playlist")
-                        .font(.body)
-                    Spacer(minLength: 0)
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 20)
-                .frame(height: 56)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        }
-        .frame(width: 251, alignment: .leading)
-        .padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(Color(.systemGray4)))
+        .presentationDetents([.medium, .large])
+        .glassPresentationBackground()
+        .preferredColorScheme(.dark)
     }
 
     private var addTitle: String {
@@ -454,7 +363,7 @@ struct AddToPlaylistSheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(playlist.name)
                     .font(.body)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .lineLimit(2)
                 Text(rowSubtitle(playlist))
                     .font(.subheadline)
@@ -463,8 +372,6 @@ struct AddToPlaylistSheet: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
         .contentShape(Rectangle())
     }
 
