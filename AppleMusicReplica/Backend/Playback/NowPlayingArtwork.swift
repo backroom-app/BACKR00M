@@ -121,7 +121,7 @@ final class NowPlayingArtworkStore {
     private var failed: Set<String> = []
     private var inFlight: Set<String> = []
 
-    private static var folder: URL {
+    nonisolated private static var folder: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("NowPlayingArtwork", isDirectory: true)
     }
@@ -139,7 +139,7 @@ final class NowPlayingArtworkStore {
     /// Enforce `diskLimit` on the cover folder. Runs once per NEW cover
     /// written (writes are rare — one per distinct URL), so the stat pass is
     /// negligible; nothing here touches the bounded in-memory store.
-    private static func pruneDiskCache() {
+    nonisolated private static func pruneDiskCache() {
         let fm = FileManager.default
         let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
         guard let files = try? fm.contentsOfDirectory(
@@ -162,7 +162,7 @@ final class NowPlayingArtworkStore {
 
     /// Stable, filename-safe key for a cover URL. `hashValue` is seeded per
     /// process, so it would miss the cache on every launch.
-    private func diskURL(for url: URL) -> URL {
+    nonisolated private static func diskURL(for url: URL) -> URL {
         let digest = SHA256.hash(data: Data(url.absoluteString.utf8))
         let name = digest.map { String(format: "%02x", $0) }.joined()
         return Self.folder.appendingPathComponent(name)
@@ -185,12 +185,12 @@ final class NowPlayingArtworkStore {
     /// Shared with `ArtworkLoader`: a remote cover fetched for the backdrop /
     /// Now Playing is kept on disk here, so a relaunch doesn't fetch it again.
     func cachedCoverData(for url: URL) -> Data? {
-        try? Data(contentsOf: diskURL(for: url))
+        try? Data(contentsOf: Self.diskURL(for: url))
     }
 
     func storeCoverData(_ data: Data, for url: URL) {
         try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
-        guard (try? data.write(to: diskURL(for: url), options: .atomic)) != nil else { return }
+        guard (try? data.write(to: Self.diskURL(for: url), options: .atomic)) != nil else { return }
         Self.pruneDiskCache()
     }
 
@@ -205,16 +205,13 @@ final class NowPlayingArtworkStore {
         guard let url = ArtworkStore.rebasedArtworkURL(track.artworkURL),
               !failed.contains(track.id) else { return nil }
 
-        let image: UIImage?
-        if url.isFileURL {
-            image = UIImage(contentsOfFile: url.path)
-        } else if let data = try? Data(contentsOf: diskURL(for: url)) {
-            image = NowPlayingArtwork.downsample(data)
-        } else {
-            return nil // remote and not cached yet — `prepare` will fetch it
+        guard url.isFileURL else {
+            Task {
+                if await prepare(for: track) { MusicBackend.shared.player.republishNowPlaying() }
+            }
+            return nil
         }
-
-        guard let image else {
+        guard let image = UIImage(contentsOfFile: url.path) else {
             failed.insert(track.id)
             return nil
         }
@@ -234,9 +231,13 @@ final class NowPlayingArtworkStore {
         inFlight.insert(track.id)
         defer { inFlight.remove(track.id) }
 
-        if let data = try? Data(contentsOf: diskURL(for: url)),
-           let image = NowPlayingArtwork.downsample(data) {
-            store(NowPlayingArtwork.artwork(for: image), for: track.id)
+        let disk = Self.diskURL(for: url)
+        let cached = await Task.detached(priority: .userInitiated) { () -> UIImage? in
+            guard let data = try? Data(contentsOf: disk) else { return nil }
+            return NowPlayingArtwork.downsample(data)
+        }.value
+        if let cached {
+            store(NowPlayingArtwork.artwork(for: cached), for: track.id)
             return true
         }
 
@@ -250,15 +251,18 @@ final class NowPlayingArtworkStore {
             failed.insert(track.id)
             return false
         }
-        guard let image = NowPlayingArtwork.downsample(data) else {
+        guard let image = await Task.detached(priority: .userInitiated, operation: { () -> UIImage? in
+            NowPlayingArtwork.downsample(data)
+        }).value else {
             Self.log.error("cover not decodable: \(url.absoluteString, privacy: .public)")
             failed.insert(track.id)
             return false
         }
-        try? FileManager.default.createDirectory(at: Self.folder,
-                                                 withIntermediateDirectories: true)
-        try? data.write(to: diskURL(for: url), options: .atomic)
-        Self.pruneDiskCache()
+        Task.detached(priority: .utility) {
+            try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
+            try? data.write(to: disk, options: .atomic)
+            Self.pruneDiskCache()
+        }
         store(NowPlayingArtwork.artwork(for: image), for: track.id)
         Self.log.info("cover ready for \"\(track.title, privacy: .public)\"")
         return true
