@@ -57,6 +57,7 @@ struct SearchView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var showModules = false
     @State private var panelExpanded = false
+    @State private var availableHeight: CGFloat = 0
 
     private struct ModulesBottomBar: ViewModifier {
         @Binding var showModules: Bool
@@ -84,7 +85,9 @@ struct SearchView: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .padding(.horizontal, 20)
+        .padding(4)
+        .glassCardSurface(cornerRadius: 20)
+        .padding(.horizontal, 12)
     }
 
     var body: some View {
@@ -169,13 +172,15 @@ struct SearchView: View {
                 // underneath it, blurring behind the glass like Apple Music.
                 // The 10 pt bottom padding preserves the measured gap between
                 // the switcher and the first row below it.
+                .contentMargins(.top, 10, for: .scrollContent)
                 .safeAreaInset(edge: .bottom, spacing: 0) { SearchPanelGrabber(expanded: $panelExpanded) }
-                .frame(height: panelExpanded ? nil : resultsPanelHeight + SearchPanelGrabber.height)
-                .frame(maxHeight: panelExpanded ? .infinity : nil)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .glassCardSurface(cornerRadius: 22)
-                .padding(.horizontal, 20)
+                .frame(height: panelHeight)
+                .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+                .glassCardSurface(cornerRadius: 34)
+                .padding(.horizontal, 12)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { availableHeight = $0 }
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -360,6 +365,19 @@ struct SearchView: View {
 
     /// The results panel shows five rows at a time and shrinks to fit fewer.
     private let resultRowHeight: CGFloat = 76
+
+    private var panelHeight: CGFloat {
+        let collapsed = resultsPanelHeight + SearchPanelGrabber.height + 10
+        guard panelExpanded else { return collapsed }
+        return max(collapsed, availableHeight - 52)
+    }
+
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Palette.secondaryText)
+            .padding(.top, 8)
+    }
 
     private var resultsPanelHeight: CGFloat {
         CGFloat(max(1, min(resultRowCount, 5))) * resultRowHeight
@@ -782,7 +800,8 @@ struct SearchView: View {
     private var librarySections: some View {
         // Library albums
         if !albumHits.isEmpty {
-            Section("Library — Albums") {
+            Section {
+                sectionTitle("Library — Albums")
                 ForEach(albumHits) { album in
                     NavigationLink {
                         LocalAlbumView(album: album)
@@ -808,7 +827,8 @@ struct SearchView: View {
         }
         // Library songs
         if !songHits.isEmpty {
-            Section("Library — Songs") {
+            Section {
+                sectionTitle("Library — Songs")
                 ForEach(songHits) { song in
                     Button { playLocal(song) } label: {
                         resultRow(artworkURL: song.artworkURL,
@@ -858,7 +878,8 @@ struct SearchView: View {
     @ViewBuilder
     private var moduleResultSections: some View {
         ForEach(moduleSections) { section in
-            Section(section.name) {
+            Section {
+                sectionTitle(section.name)
                 ForEach(section.hits) { song in
                     Button { playModule(song, in: section) } label: {
                         resultRow(artworkURL: song.artworkURL,
