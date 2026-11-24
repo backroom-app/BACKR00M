@@ -142,7 +142,7 @@ struct ProviderHealth: Sendable, Equatable {
 /// album screen. The track list is deliberately *not* carried here — a search
 /// page never needs it, and fetching it for every album would be dozens of
 /// requests per keystroke. `SearchService.tracks(for:)` gets it on demand.
-struct OnlineAlbum: Identifiable, Hashable, Sendable {
+struct OnlineAlbum: Identifiable, Hashable, Sendable, Codable {
     let provider: SearchProviderID
     /// The provider's own id for the release, used to fetch its tracks.
     let albumID: String
@@ -195,7 +195,7 @@ struct OnlineArtist: Identifiable, Hashable, Sendable {
 
 /// A music video from an online catalog: art, title, year, and Apple's page
 /// for it. Playback stays out of scope — the card opens Apple Music.
-struct OnlineVideo: Identifiable, Hashable, Sendable {
+struct OnlineVideo: Identifiable, Hashable, Sendable, Codable {
     let provider: SearchProviderID
     let videoID: String
     let title: String
