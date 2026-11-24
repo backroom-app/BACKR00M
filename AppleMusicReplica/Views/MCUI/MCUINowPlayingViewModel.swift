@@ -98,6 +98,7 @@ enum NPVM {
 @Observable final class TrackSections {
     var sections: [Cell] = []   // 0x1cdec8844
     var isExpanded: Bool = false   // 0x1cdec885c
+    @ObservationIgnored var platterFrame: CGRect = .zero   // 0x1cdec8860
     // 0x1ce23f9a0
     class Cell {}
 }
