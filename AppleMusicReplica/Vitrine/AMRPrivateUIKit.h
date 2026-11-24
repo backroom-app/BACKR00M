@@ -86,6 +86,9 @@ extern float UIAnimationDragCoefficient(void);
 @property (nonatomic, readonly, nullable) NSObject *endpointObject;
 @end
 
+@interface MPVolumeSlider : UISlider
+@end
+
 @interface NSObject (AMRPrivateMCUIEndpointObject)
 @property (nonatomic, readonly) NSInteger connectionType;
 @end
