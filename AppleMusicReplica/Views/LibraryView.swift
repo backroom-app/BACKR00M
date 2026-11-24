@@ -514,7 +514,7 @@ private struct LibraryRowEditor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button("Save") {
                         orderRaw = rows.map(\.rawValue).joined(separator: ",")
                         dismiss()
                     }
