@@ -519,7 +519,7 @@ final class MediaLibrary: ObservableObject {
         // another album is `duplicateGroups(in:)`' territory, below.)
         ArtistCredits.learn(from: tracks) // before any albumKey: keys depend on it
         var seen = Set<String>()
-        let deduped = tracks.filter { seen.insert($0.id).inserted }
+        let deduped = tracks.filter { seen.insert(LibraryScanner.identityKey($0)).inserted }
 
         // A downloaded album is ONE album: the files the downloader wrote and
         // the streaming rows they replaced must never list side by side. The
@@ -756,6 +756,7 @@ extension MediaLibrary {
         // Every caller passes `self.albums`, whose didSet clears the key: an
         // album count + first/last id is enough to tell. Hashing every track id
         // on each call cost the album page on every player tick (it observes it).
+        guard !isScanning, hasScannedOnce else { return [:] }
         let key: Set<String> = ["\(albums.count)", albums.first?.id ?? "", albums.last?.id ?? ""]
         if dupCacheKey == key { return dupCache }
         let copies = Self.computeDuplicateCopies(in: albums)
