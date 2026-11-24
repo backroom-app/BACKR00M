@@ -12,6 +12,9 @@
 // 0x1ce23e3a4, 0x1ce2384c0, 0x1ce249a20
 import SwiftUI
 import Combine
+#if MCUI_APPLE_INTERNAL
+import SwiftUIPrivate
+#endif
 
 // 0x1ce18fac8
 
@@ -741,7 +744,61 @@ extension MCUI {
     // 0x1ce176ca8
 
     // 0x1ce24a4b4
-    // UNREAD 0x1ce176650
+#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
+    struct MiniPlayerSnapshotView<A: NowPlayingController>: View {
+        @Namespace var namespace
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics
+        var controller: A
+        var routeObserver: NowPlayingRouteObserver
+        var __presentation: LazyState<MCUI.NPVM.Presentation>
+
+        // 0x1ce176650
+        // 0x1ce17545c
+        var body: some View {
+            // 0x1ce1759d4, 0x1ce175a18
+            VStack(alignment: .center, spacing: nil) {
+                // 0x1ce177e24, 0x1ce175e78
+                // 0x1ce175f24, 0x1ce175f40, 0x1ce175f98, 0x1ce175fd0, 0x1ce176010
+                if let noticeSession = controller.viewModel.miniPlayerNotice.noticeSession {
+                    // 0x1ce176048, 0x1ce176098
+                    MiniPlayerNoticeView<A>(lookupID: noticeSession.lookupID)
+                } else {
+                    // 0x1ce17603c
+                    MiniPlayerContentView<A>()
+                }
+                // 0x1ce176104, 0x1ce17619c, 0x1ce1761c0
+                Spacer(minLength: nil)
+            }
+            // 0x1ce175a24, 0x1ce175a84
+            .overlay(alignment: .center) {
+                // 0x1ce177e30, 0x1ce176270
+                // 0x1ce176318, 0x1ce176334, 0x1ce17638c, 0x1ce1763b4
+                let displayedTreatment = controller.viewModel.artwork.displayedTreatment
+                // 0x1ce1763d0, 0x1ce1763ec, 0x1ce176444, 0x1ce17648c, 0x1ce1764c4, 0x1ce1764dc
+                if controller.viewModel.miniPlayerNotice.noticeSession == nil {
+                    // 0x1ce1764f4, 0x1ce176524, 0x1ce176548, 0x1ce176558, 0x1ce17657c
+                    ArtworkView<A>(isBackgroundArtworkSupported: false,
+                                   geometryID: displayedTreatment.placements(for: deviceMetrics).contains(.background) ? .background : .primary)
+                }
+                // 0x1ce176584
+                // 0x1ce1765ac
+            }
+            // 0x1ce175aa4
+            // 0x1ce175ab0, 0x1ce175af8, 0x1ce175b3c
+            .modifier(MiniPlayerDeviceMetricsModifier<A>(windowProperties: Environment(MCUI.NPVM.WindowProperties.self)))
+            // 0x1ce175b90, 0x1ce175bdc
+            .environment(__presentation.wrappedValue)
+            // 0x1ce175c14, 0x1ce175c60
+            .environment(\.mcuiActiveArtworkPlacement, .miniPlayer)
+            // 0x1ce175c98, 0x1ce175ca0, 0x1ce175d2c
+            .unread_1cdfbfa54(controller, routeObserver, NowPlayingViewControllerProxy<A>(), nil, nil, nil)
+            // 0x1ce175d58, 0x1ce175d68, 0x1ce175dc8
+            .environment(\.mcuiOptionalNamespace, namespace)
+            // 0x1ce175e38
+            .allowsHitTesting(false)
+        }
+    }
+#endif
 
     // 0x1ce24a558
     // 0x1ce24a558
@@ -838,4 +895,11 @@ extension MCUI {
     }
 #endif
 }
+
+#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
+extension View {
+    // UNREAD 0x1cdfbfa54
+    func unread_1cdfbfa54<A: MCUI.NowPlayingController>(_ controller: A, _ routeObserver: MCUI.NowPlayingRouteObserver, _ viewControllerProxy: MCUI.NowPlayingViewControllerProxy<A>, _ presentation: MCUI.NPVM.Presentation?, _ lifecycle: MCUI.NPVM.Lifecycle?, _ windowProperties: MCUI.NPVM.WindowProperties?) -> some View { fatalError("UNREAD 0x1cdfbfa54") }
+}
+#endif
 
