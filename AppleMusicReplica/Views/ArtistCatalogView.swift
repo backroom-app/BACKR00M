@@ -498,15 +498,6 @@ struct ArtistCatalogView: View {
                     .padding(.top, 26)
             }
             sectionHeader(name, rows: rows)
-            if let description = eraDescriptions[name], !description.isEmpty {
-                Text(description)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Palette.secondaryText)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 4)
-            }
             ForEach(Self.versionGroups(rows)) { group in
                 trackRow(group.latest, pending: pendingRow(group.latest))
                 ForEach(group.older) { old in
@@ -668,11 +659,7 @@ struct ArtistCatalogView: View {
     /// in the era to the Library for instant listening (files follow from
     /// the Library download button).
     private func sectionHeader(_ text: String, rows: [CatalogRow]) -> some View {
-        VStack(alignment: .center, spacing: 10) {
-            Text(text)
-                .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(Color.white)
-                .multilineTextAlignment(.center)
+        ArtistSectionHeader(title: text, subtitle: eraDescriptions[text]) {
             Button {
                 downloadEra(name: text, rows: rows)
             } label: {
@@ -680,9 +667,6 @@ struct ArtistCatalogView: View {
             }
             .buttonStyle(.universalCompact)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 20)
-        .padding(.top, 26)
     }
 
     /// "Download Era" opens the confirm popover — the era's rows with every
@@ -922,10 +906,7 @@ private struct EraDownloadConfirmView: View {
                             .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
                             .padding(.top, 15)
                     }
-                    Text(eraName)
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
+                    ArtistEraTitle(text: eraName)
                         .padding(.top, 22)
                         .padding(.horizontal, 20)
                     Text(artistName)
