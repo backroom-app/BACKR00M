@@ -46,9 +46,9 @@ enum AlbumPresentation {
         let known = Set((album.isEmpty ? creditNames(host) : creditNames(album)).map(creditKey))
         var seen = known
         let guests = credited.filter { seen.insert(creditKey($0)).inserted }
-        let feat = guests.isEmpty ? nil : "feat. \(guests.joined(separator: ", "))"
-        guard album.isEmpty, !host.isEmpty else { return (split.title, feat) }
-        return (split.title, feat.map { "\(host) \($0)" } ?? host)
+        let guestNames = guests.isEmpty ? nil : guests.joined(separator: ", ")
+        guard album.isEmpty, !host.isEmpty else { return (split.title, guestNames) }
+        return (split.title, guestNames.map { "\(host), \($0)" } ?? host)
     }
 
     private static func creditNames(_ credit: String) -> [String] {
