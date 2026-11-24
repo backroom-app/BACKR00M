@@ -29,16 +29,18 @@ Separate from the Now Playing port. Everything below is committed on create-back
 - Builds were slow because shared files changed (many dependents recompile) and builds overlapped. A no-change phone build takes about 18 s and the typecheck about 10-20 s. Never run two installs at once: they lock the same build folder.
 - iPhone Mirroring works only while the phone is locked. The owner doesn't want it used; ask him what he sees instead.
 
-## Next task (started, not finished): no accent buttons in see-through sheets, no box around a lone button
-Owner rules (Nov 24, end of chat):
-- In any popover or sheet that can have a see-through background, buttons are never blue/accent. Use a clear-glass pill (`.glassPill`, still to write in `UniversalButton.swift`: white text, `actionGlass(in: Capsule())`, red text for destructive role).
-- Attach Lyrics: Paste from Clipboard + Save Pasted Lyrics become two side-by-side glass pills like Settings > Files Play/Shuffle. Search Lyrics becomes a glass pill. The Import button leaves its box.
-- A section that holds only one button must not draw a box: use `ListActionSection` (add optional header/footer text and an 8pt side inset to it).
-- Edit Album Tags (tag editor sheet): Choose Cover, Paste Image and Reset to Embedded File Tags follow the same rules.
+## Done in the Nov 24 afternoon chat (committed, not pushed, NOT installed on the phone)
+- Sheet buttons are clear glass pills (`.glassPill`, `.glassPillCompact`); action buttons never sit inside a list box (`ListActionSection(header:footer:padded:)` above/below the box); red buttons are the system `DestructiveButton`. Checks: sheet-no-accent, lone-button-section, button-outside-box.
+- No Done buttons (Library order and artist Select say Save; Song Info: Edit top right turns into Save, no Cancel yet). Check: no-done-button.sh.
+- gate.sh and app-typecheck.sh lock with `/usr/bin/lockf` (a lock folder needed rmdir, which the owner's delete guard stops with a popup and hung every later gate). Check: no-folder-locks.sh.
+- `SwipePager.swift`: the lyric-meanings swipe as one shared piece (MeaningSheet uses it). Song Info uses it to swipe between songs (album list from the album page, the queue from Now Playing) and its title is the song's name.
+- `SheetHeights.swift`: `.sheetHeights(...)` is the only way to set sheet heights; drag bar only when the sheet can go from half to full screen. Check: sheet-heights.sh.
+- Everything above is committed.
 
-Tests already written, red on the real code, NOT in `gate.sh` yet:
-- `scripts/tests/sheet-no-accent.test.sh` (`scripts/sheet-no-accent.py`): flags CreateView.swift:296, LyricsPane.swift (Attach Lyrics), TagEditorPopoverView.swift.
-- `scripts/tests/lone-button-section.test.sh` (`scripts/lone-button-section.py`): flags ModulesView Remove Module, TagEditor Reset, Attach Lyrics Import.
-Fix those spots, see both tests pass, then add both checks and tests to `gate.sh` (every line ends `|| exit 1`) and to the CLAUDE.md rule table. `gate.sh` now holds a lock, so never run two gates at once.
+## Next (owner asks, not started)
+1. Favorite icon is wrong: Now Playing 3-dot menu shows a filled favorite star for a song that is not a favorite. Write a failing test first (favorite state must come from one source), fix, then add a gate check that every favorite icon reads that one source.
+2. Owner started "the list of favorites should be---" and stopped (context full). Ask what the favorites list should do.
+3. Install on the phone once (ask first) and have the owner look at: Attach Lyrics, Edit Tags, Modules (Add, Remove), Settings Credentials (Last.fm, Spotify), missing songs, Trim, Song Info swipe and title, lyric meanings swipe still the same, Library order Save, artist Select Save, sheet drag bars.
+4. (?) Song Info editing: Cancel or Save only.
 
 Also done this chat (committed and installed): Deleted Songs keeps each song's info and cover in `Archive/.info/` (older deletes match by title), and Delete All is a red button; Album artwork opens automatically when only one album can be changed; Files Play/Shuffle has no extra padding; lyric timing popover buttons are back to the plain look; Trim says "Over 1s".
