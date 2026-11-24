@@ -27,3 +27,4 @@ api_*__*
 
 # Local Claude Code settings (per machine)
 .claude/settings.local.json
+.gate-passed

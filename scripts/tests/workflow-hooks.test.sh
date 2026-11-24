@@ -30,5 +30,20 @@ stop_hook block "$owner"$'\n'"$full" "chat full, no handoff" b
 stop_hook pass "$owner"$'\n'"$full" "reminder shows only once" b
 mkdir -p $t/docs && touch $t/docs/HANDOFF-2026-11-24-test.md
 stop_hook pass "$owner"$'\n'"$full" "chat full, handoff written" c
+
+mkdir -p $t/app && print "x" > $t/app/A.swift
+edit="{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"name\":\"Edit\",\"input\":{\"file_path\":\"$t/app/A.swift\"}}]}}"
+gate_hook() {
+  print -r -- "$owner"$'\n'"$edit" > $t/tr.jsonl
+  out=$(print -r -- "{\"session_id\":\"${sid}g$4\",\"transcript_path\":\"$t/tr.jsonl\"}" | CLAUDE_PROJECT_DIR=$t hooks/gate-after-edits.py)
+  [[ $out == *$2* ]] || { print -r -- "gate: expected $2 for $3, got: $out"; fail=1 }
+}
+gate_hook x block "edit with no gate pass" 1
+gate_hook x block "second reminder" 1
+gate_hook x systemMessage "lets go after two reminders" 1
+sleep 1; touch $t/.gate-passed
+gate_hook x "" "gate passed after the edit" 2
+[[ -z $out ]] || { print -r -- "gate: expected silence after pass, got: $out"; fail=1 }
+rm -f ${TMPDIR:-/tmp}/amr-gate-reminders-${sid}g*(N)
 rm -rf $t ${TMPDIR:-/tmp}/amr-warned-$sid*(N)
 exit $fail
