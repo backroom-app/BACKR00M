@@ -2327,10 +2327,26 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1ce0182b0
-        var body: some View { unread_1ce017c28() }
+        var body: some View { fn_1ce017c28() }
 
-        // UNREAD 0x1ce017c28
-        func unread_1ce017c28() -> some View { fatalError("UNREAD 0x1ce017c28") }
+        // 0x1ce017c28
+        func fn_1ce017c28() -> some View {
+            VStack(alignment: .center, spacing: nil) {   // 0x1d0149970, 0x1ce021b10, 0x1d014c2d0
+                fn_1ce017f14()
+            }
+            .zIndex(100)   // 0x1ce171fdc
+            .transition(MCUI.fn_1ce00aed0())   // 0x1ce00aed0, 0x1d014af20
+        }
+
+        // 0x1ce017f14
+        @ViewBuilder
+        func fn_1ce017f14() -> some View {
+            if !trackSections.sections.isEmpty {   // 0x1cdfff528, 0x1ce1fda90
+                TrackSectionsButton()   // 0x1ce01735c
+                    .modifier(TrackSectionsPlatterModifier())   // 0x1ce00442c, 0x1d014ba30
+                    .transition(OpacityTransition())   // 0x1d0149580, 0x1ce0fd03c
+            }
+        }
     }
 }
 
