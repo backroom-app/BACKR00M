@@ -2938,12 +2938,312 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1ce130500
-        var body: some View { unread_1ce12be78() }
+        var body: some View { fn_1ce12be78() }
 
-        // UNREAD 0x1ce12be78
-        func unread_1ce12be78() -> some View { fatalError("UNREAD 0x1ce12be78") }
+        // 0x1ce12be78
+        func fn_1ce12be78() -> some View {
+            let snapshot = timeControl.snapshot   // 0x1cdfff134, 0x1ce20e848
+            let sections = trackSections.sections.map { MCUI.ScrubberSection(title: $0.section.title, startTime: $0.section.startTime) }   // 0x1cdfff528, 0x1ce20edc8, 0x1ce073978
+            return unread_1ce06f29c { proxy in   // 0x1ce133784
+                fn_1ce12d918(proxy, snapshot, sections)
+            }
+            .onChange(of: scenePhase, initial: true) { fn_1ce1300ec() }   // 0x1cdec825c, 0x1ce133850, 0x1d014ba60
+            .onChange(of: presentation.playerStyle, initial: false) { fn_1ce1300ec() }   // 0x1cdeb0588, 0x1ce20edf0, 0x1ce134380, 0x1d014ba60
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)   // 0x1e0107498, 0x1d013d450, 0x1d014b260
+            .disabled(timeControl.isLive)   // 0x1cdfff134, 0x1ce20e820, 0x1d016d030
+            .allowsHitTesting(!timeControl.isLive)   // 0x1cdfff134, 0x1ce20e820, 0x1d014b300
+            .mcui.scrubberTimeLabelsVisible(!timeControl.isLive)   // 0x1cdfff134, 0x1ce20e820, 0x1cdead5d8, 0x1ce070514
+            .mcui.scrubberOverlayText { fn_1ce1303c8() }   // 0x1cdead5d8, 0x1ce1338b8, 0x1ce1c8500
+            .mcui.scrubberForceSensitivityTextToSingleLine(deviceMetrics.sizeClass == .class1)   // 0x1cdead5d8, 0x1cdec2854, 0x1ce0706a0
+            .mcui.scrubberTooltipEnabled(lifecycle.transitionPhase == .expanded)   // 0x1cdead5d8, 0x1ce20ee18, 0x1ce070430
+            .environment(\.scrubberTooltipPinsToWindow, deviceMetrics.layout != .compactLandscape)   // 0x1ce20ee40, 0x1cdec2854, 0x1d014af80
+        }
+
+        // 0x1ce12d918
+        func fn_1ce12d918(_ proxy: MCUI.ScrubberProxy, _ snapshot: MCUI.NPVM.DurationSnapshot?, _ sections: [MCUI.ScrubberSection]) -> some View {
+            let loadingConfiguration: MCUI.ScrubberLoadingConfiguration
+            if let snapshot {   // 0x1ce12e268
+                loadingConfiguration = MCUI.ScrubberLoadingConfiguration(disableInteraction: snapshot.isLoading, showPlaceholderLabels: snapshot.isLoading, showSpinner: snapshot.isLoading, availableDuration: snapshot.bufferedDuration)   // 0x1ce12e290
+            } else {
+                loadingConfiguration = MCUI.ScrubberLoadingConfiguration(disableInteraction: true, showPlaceholderLabels: false, showSpinner: false, availableDuration: nil)   // 0x1ce12e270
+            }
+            let playbackRate = snapshot?.rate ?? 0   // 0x1ce12e2d8
+            let scrubberSections: [MCUI.ScrubberSection] = lifecycle.transitionPhase == .collapsing ? [] : sections   // 0x1ce12e330, 0x1ce12e3a8
+            let markers = timeControl.markers.fn_1ce1de7ac { kind, time in   // 0x1cdfff134, 0x1ce133a98, 0x1ce1de7ac
+                fn_1ce12ed9c(kind, time, proxy)
+            }
+            return unread_1ce05d8f8(
+                duration: snapshot?.duration,
+                loadingConfiguration: loadingConfiguration,
+                playbackRate: playbackRate,
+                sections: scrubberSections,
+                markers: markers,
+                customLeadingAccessory: { fn_1ce12ef90(.leading) },   // 0x1ce133b60, 0x1ce133b78
+                customCenterAccessory: { fn_1ce12ef90(.center) },   // 0x1ce133b68, 0x1ce133b78
+                customTrailingAccessory: { fn_1ce12ef90(.trailing) },   // 0x1ce133b70, 0x1ce133b78
+                onScrub: { fn_1ce12f008($0) }   // 0x1ce133bb4
+            )
+            .mcui.scrubberLeadingAccessoryTapped { fn_1ce12f42c() }   // 0x1cdead5d8, 0x1ce133c40, 0x1ce133c70, 0x1ce070600
+            .mcui.scrubberTrailingAccessoryTapped { fn_1ce12f644() }   // 0x1cdead5d8, 0x1ce133c58, 0x1ce133c70, 0x1ce07060c
+            .onChange(of: snapshot, initial: true) { Self.fn_1ce12f864(snapshot, proxy) }   // 0x1ce133d08, 0x1d014ba60
+            .onReceive(timeControl.jumpSubject) { unread_1ce06f508(proxy, $0) }   // 0x1cdfff134, 0x1ce133d14, 0x1d014bb60
+            .onReceive(timeControl.pptScrubberInteractionState) { Self.fn_1ce12fc18($0, proxy) }   // 0x1cdfff134, 0x1ce133d1c, 0x1d014bb60
+            .modifier(SegmentPresentationMonitor(proxy: proxy))   // 0x1ce09f258, 0x1d014ba30
+            .onAppear { fn_1ce12fe68(proxy) }   // 0x1ce133eec, 0x1d014ba40
+        }
+
+        // 0x1ce12ed9c
+        func fn_1ce12ed9c(_ kind: MCUI.NowPlayingTimeControlMarkerKind, _ time: Double, _ proxy: MCUI.ScrubberProxy) {
+            controller.performPlayheadControlAction(.markerTapped(kind: kind, position: time))   // 0x1cded78c8, 0x1ce247e60
+            unread_1ce06fd4c(proxy, time, true)   // 0x1ce06fd4c
+            controller.performTimeControlAction(.seekTo(time))   // 0x1cded78c8, 0x1ce247e58
+            controller.performPlayheadControlAction(.seekTo(time))   // 0x1cded78c8, 0x1ce247e60
+            if kind == .significantPlaybackPosition {   // 0x1ce12eec8
+                withAnimation(.default) { fn_1ce12ef34() }   // 0x1d014c800, 0x1ce1341c0, 0x1d0148680
+            }
+        }
+
+        // 0x1ce12ef34
+        func fn_1ce12ef34() {
+            timeControl.markers.significantPosition = nil   // 0x1cdfff134, 0x1ce1df65c
+        }
+
+        // 0x1ce12ef90
+        func fn_1ce12ef90(_ position: MCUI.NowPlayingTimeControlAccessory.Position.Value) -> CustomAccessoryView {
+            CustomAccessoryView(position: position)   // 0x1cdeee720, 0x1d0148150
+        }
+
+        // 0x1ce12f008
+        func fn_1ce12f008(_ context: MCUI.ScrubContext) {
+            timeControl.activeScrubPositionSubject.send(context.event == .ended ? nil : context.time)   // 0x1cdfff134, 0x1d0147530
+            timeControl.markers.fn_1ce1dec10(context)   // 0x1ce1dec10
+            switch context.event {
+            case .began:
+                MCUI.nowPlayingLogger.log("TimeControlView began scrubbing with time: \(context.time)")   // 0x1e79267a0
+            case .changed:
+                break
+            case .ended:
+                MCUI.nowPlayingLogger.log("TimeControlView finished scrubbing with time: \(context.time)")   // 0x1e79267a0
+                controller.performTimeControlAction(.seekTo(context.time))   // 0x1cded78c8, 0x1ce247e58
+                controller.performPlayheadControlAction(.seekTo(context.time))   // 0x1cded78c8, 0x1ce247e60
+            }
+        }
+
+        // 0x1ce12f42c
+        func fn_1ce12f42c() {
+            MCUI.nowPlayingLogger.log("Scrubber leading accessory tapped")   // 0x1e79267a0
+            controller.performPlayheadControlAction(.leadingAccessoryTapped)   // 0x1cded78c8, 0x1ce247e60
+        }
+
+        // 0x1ce12f644
+        func fn_1ce12f644() {
+            MCUI.nowPlayingLogger.log("Scrubber trailing accessory tapped")   // 0x1e79267a0
+            controller.performPlayheadControlAction(.trailingAccessoryTapped)   // 0x1cded78c8, 0x1ce247e60
+        }
+
+        // 0x1ce12f864
+        static func fn_1ce12f864(_ snapshot: MCUI.NPVM.DurationSnapshot?, _ proxy: MCUI.ScrubberProxy) {
+            var time: Double = 0
+            if let snapshot {   // 0x1ce12f994
+                let now = Date().timeIntervalSinceReferenceDate   // 0x1d013c8a0, 0x1d0153df0
+                time = max(0, min(snapshot.elapsedDuration + snapshot.rate * (now - snapshot.snapshotTime), snapshot.duration))
+            }
+            MCUI.nowPlayingLogger.log("TimeControlView received snapshot \(String(describing: snapshot), privacy: .public), setting playhead to \(time) via ScrubberProxy \(String(describing: proxy), privacy: .public)")   // 0x1e79267a0, 0x1d013d560
+            unread_1ce06fd4c(proxy, time, false)   // 0x1ce06fd4c
+        }
+
+        // 0x1ce12fc18
+        static func fn_1ce12fc18(_ state: MCUI.ScrubState, _ proxy: MCUI.ScrubberProxy) {
+            MCUI.nowPlayingLogger.log("TimeControlView received changed interaction state, updating scrubber via proxy \(String(describing: proxy), privacy: .public)")   // 0x1e79267a0, 0x1d013d560
+            unread_1ce06fa40(proxy, state)   // 0x1ce06fa40
+        }
+
+        // 0x1ce12fe68
+        func fn_1ce12fe68(_ proxy: MCUI.ScrubberProxy) {
+            proxy.onTickHandler = { date in fn_1ce12ffb8(date) }   // 0x1ce134134
+        }
+
+        // 0x1ce12ffb8
+        func fn_1ce12ffb8(_ date: Date) {
+            var time: Double = 0
+            if let snapshot = timeControl.snapshot {   // 0x1cdfff134, 0x1ce20e848
+                let value = min(snapshot.elapsedDuration + snapshot.rate * (date.timeIntervalSinceReferenceDate - snapshot.snapshotTime), snapshot.duration)   // 0x1d0153df0
+                if !(value < 0) {   // 0x1ce1300a0
+                    time = value
+                }
+            }
+            trackSections.fn_1ce0173e8(time, false)   // 0x1cdfff528, 0x1ce0173e8
+        }
+
+        // 0x1ce1300ec
+        func fn_1ce1300ec() {
+            let markers = timeControl.markers   // 0x1cdfff134
+            let isVisible = scenePhase == .active && presentation.playerStyle == .fullScreen   // 0x1cdec825c, 0x1e0104a18, 0x1d0177910, 0x1cdeb0588, 0x1ce20edf0
+            markers.fn_1ce1dea38(isVisible, __instanceID.wrappedValue)   // 0x1d014c880, 0x1ce1dea38
+        }
+
+        // 0x1ce1303c8
+        func fn_1ce1303c8() -> Text? {
+            if timeControl.isLive {   // 0x1cdfff134, 0x1ce20e820
+                return Text(MCUI.global_1e63782f0)   // 0x1cdfe825c, 0x1d014ace0
+            }
+            return nil
+        }
+
+        // 0x1ce2438e0
+        struct SegmentPresentationMonitor: ViewModifier {
+            var proxy: MCUI.ScrubberProxy
+            @Environment(MCUI.NPVM.TimeControl.self) var viewModel
+            @EnvironmentObject var lifecycle: MCUI.NPVM.Lifecycle
+            @Environment(MCUI.NPVM.TrackSections.self) var trackSections
+            @Environment(MCUI.NPVM.TransportInteractionMonitor.self) var transportControls
+            var __isIntervalVisible: LazyState<Bool>
+
+            // 0x1ce09f258
+            init(proxy: MCUI.ScrubberProxy) {
+                self.proxy = proxy
+                _viewModel = Environment(MCUI.NPVM.TimeControl.self)   // 0x1cdeee720, 0x1d0148150
+                _lifecycle = EnvironmentObject()   // 0x1cdee9f48, 0x1d0148f80
+                _trackSections = Environment(MCUI.NPVM.TrackSections.self)   // 0x1cded3764, 0x1d0148150
+                _transportControls = Environment(MCUI.NPVM.TransportInteractionMonitor.self)   // 0x1ce09f4b4, 0x1d0148150
+                __isIntervalVisible = Self.fn_1ce09db30(nil)   // 0x1ce09f860, 0x1ce09db30
+            }
+
+            // 0x1ce09db30
+            static func fn_1ce09db30(_ state: State<Bool>?) -> LazyState<Bool> {
+                guard let state else {   // 0x1ce09dc38
+                    return LazyState(wrappedValue: false)   // 0x1cdeef2a8, 0x1d014c870
+                }
+                return unread_1ce09dc94(state.wrappedValue)   // 0x1d014c0f0
+            }
+
+            // UNREAD 0x1ce09dc94
+            static func unread_1ce09dc94(_ value: Bool) -> LazyState<Bool> { fatalError("UNREAD 0x1ce09dc94") }
+
+            // 0x1ce09f408
+            func body(content: Content) -> some View { unread_1ce09f408(content) }
+
+            // UNREAD 0x1ce09f408
+            func unread_1ce09f408(_ content: Content) -> some View { fatalError("UNREAD 0x1ce09f408") }
+        }
     }
 
+    // 0x1ce248160
+    struct CustomAccessoryView: View {
+        @Environment(MCUI.NPVM.TimeControl.self) var timeControl
+        var position: MCUI.NowPlayingTimeControlAccessory.Position.Value
+
+        // 0x1ce13071c
+        var body: some View { unread_1ce13071c() }
+
+        // UNREAD 0x1ce13071c
+        func unread_1ce13071c() -> some View { fatalError("UNREAD 0x1ce13071c") }
+    }
+}
+
+extension MCUI {
+    // 0x1cdfe825c
+    static let global_1e63782f0 = String(localized: String.LocalizationValue("LIVE"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Indicates that the currently playing item is being live-streamed.").uppercased()
+}
+
+extension MCUI.NPVM.Markers {
+    // 0x1ce1de7ac
+    func fn_1ce1de7ac(_ onTap: @escaping (MCUI.NowPlayingTimeControlMarkerKind, Double) -> Void) -> [MCUI.ScrubberMarker.Value] {
+        var significant: Double? = nil
+        if behavior.showSignificantPlaybackPositionMarker {   // 0x1ce21a220
+            significant = significantPosition   // 0x1ce21a408
+        }
+        var markers = behavior.fixedMarkerPositions.map { position in   // 0x1ce21a220, 0x1ce073a58
+            MCUI.ScrubberMarker.Value(time: position, onTap: { onTap(.fixed, position) })   // 0x1ce1e0df8, 0x1ce1e0e08
+        }
+        var extra: [MCUI.ScrubberMarker.Value] = []
+        if let significant {   // 0x1ce1de984
+            extra = [MCUI.ScrubberMarker.Value(time: significant, onTap: { onTap(.significantPlaybackPosition, significant) })]   // 0x1ce1e0e00, 0x1ce1e0e08
+        }
+        markers.append(contentsOf: extra)   // 0x1cdf45a14
+        return markers
+    }
+
+    // 0x1ce1dea38
+    func fn_1ce1dea38(_ isVisible: Bool, _ id: UUID) {
+        var scrubbers = visibleScrubbers
+        if isVisible {
+            _ = scrubbers.insert(id)   // 0x1ce0750dc
+        } else {
+            _ = scrubbers.remove(id)   // 0x1ce0fc5ac
+        }
+        visibleScrubbers = scrubbers   // 0x1ce1df880
+    }
+
+    // 0x1ce1dec10
+    func fn_1ce1dec10(_ context: MCUI.ScrubContext) {
+        guard behavior.showSignificantPlaybackPositionMarker else { return }   // 0x1ce21a220
+        switch context.event {
+        case .began:
+            guard let location = context.location else { return }   // 0x1ce1dee2c
+            potentialSignificantPositionScrub = MCUI.ActiveScrub(startPlaybackPosition: context.time, startLocation: location)   // 0x1ce1dee34
+        case .changed:
+            guard let location = context.location, let scrub = potentialSignificantPositionScrub, abs(location - scrub.startLocation) > 20 else { return }   // 0x1ce1ded34
+            potentialSignificantPositionScrub = nil   // 0x1ce1ded48
+            MCUI.nowPlayingLogger.log("Scrubber.Markers: Marking new significant playback position for scrub. playback position: \(scrub.startPlaybackPosition)")   // 0x1e79267a0
+            withAnimation(.default) { unread_1ce1df8dc(scrub.startPlaybackPosition) }   // 0x1d014c800, 0x1ce1e0d8c, 0x1d0148680
+        case .ended:
+            potentialSignificantPositionScrub = nil   // 0x1ce1dee40
+        }
+    }
+
+    // UNREAD 0x1ce1df8dc
+    func unread_1ce1df8dc(_ position: Double) { fatalError("UNREAD 0x1ce1df8dc") }
+}
+
+extension MCUI.MCUINamespace where A: View {
+    // 0x1ce070514, 0x1ce07052c
+    @MainActor func scrubberTimeLabelsVisible(_ visible: Bool) -> some View {
+        namespaced.environment(\.scrubberTimeLabelsVisible, visible)   // 0x1ce201210, 0x1d014af80
+    }
+
+    // 0x1ce070430, 0x1ce07052c
+    @MainActor func scrubberTooltipEnabled(_ enabled: Bool) -> some View {
+        namespaced.environment(\.scrubberTooltipEnabled, enabled)   // 0x1ce2011e8, 0x1d014af80
+    }
+
+    // 0x1ce0706a0
+    @MainActor func scrubberForceSensitivityTextToSingleLine(_ force: Bool) -> some View {
+        namespaced.environment(\.scrubberCanDisplaySensitivityOnMultipleLines, !force)   // 0x1ce201400, 0x1d014af80
+    }
+
+    // 0x1ce070600, 0x1ce070618
+    @MainActor func scrubberLeadingAccessoryTapped(_ action: @escaping () -> Void) -> some View {
+        namespaced.environment(\.scrubberLeadingAccessoryAction, MCUI.ScrubberTapAction(handler: action))   // 0x1ce2013b0, 0x1d014af80
+    }
+
+    // 0x1ce07060c, 0x1ce070618
+    @MainActor func scrubberTrailingAccessoryTapped(_ action: @escaping () -> Void) -> some View {
+        namespaced.environment(\.scrubberTrailingAccessoryAction, MCUI.ScrubberTapAction(handler: action))   // 0x1ce2013d8, 0x1d014af80
+    }
+
+    // 0x1ce1c8500, 0x1ce1c9340
+    @MainActor func scrubberOverlayText(text: () -> Text?) -> some View {
+        namespaced.environment(\.scrubberOverlayText, text())   // 0x1ce218c90, 0x1d014af80
+    }
+}
+
+// UNREAD 0x1ce06f29c
+@MainActor func unread_1ce06f29c<Content: View>(content: @escaping (MCUI.ScrubberProxy) -> Content) -> some View { fatalError("UNREAD 0x1ce06f29c") }
+
+// UNREAD 0x1ce05d8f8
+@MainActor func unread_1ce05d8f8<A: View, B: View, C: View>(duration: Double?, loadingConfiguration: MCUI.ScrubberLoadingConfiguration, playbackRate: Double, sections: [MCUI.ScrubberSection], markers: [MCUI.ScrubberMarker.Value], customLeadingAccessory: () -> A, customCenterAccessory: () -> B, customTrailingAccessory: () -> C, onScrub: @escaping (MCUI.ScrubContext) -> Void) -> some View { fatalError("UNREAD 0x1ce05d8f8") }
+
+// UNREAD 0x1ce06fd4c
+func unread_1ce06fd4c(_ proxy: MCUI.ScrubberProxy, _ time: Double, _ animated: Bool) { fatalError("UNREAD 0x1ce06fd4c") }
+
+// UNREAD 0x1ce06f508
+func unread_1ce06f508(_ proxy: MCUI.ScrubberProxy, _ offset: Double) { fatalError("UNREAD 0x1ce06f508") }
+
+// UNREAD 0x1ce06fa40
+func unread_1ce06fa40(_ proxy: MCUI.ScrubberProxy, _ state: MCUI.ScrubState) { fatalError("UNREAD 0x1ce06fa40") }
+
+extension MCUI.NowPlayingView {
     // 0x1ce244510
     struct ControlsView: View {
         @Environment(\.mcuiDeviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics
