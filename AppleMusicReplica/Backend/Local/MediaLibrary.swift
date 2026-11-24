@@ -220,7 +220,7 @@ final class MediaLibrary: ObservableObject {
         // main-actor) can mutate it safely.
         let growing = LibraryScanAccumulator(cached)
         let tracks = await LibraryScanner.scanIncremental { batch in
-            growing.tracks.append(contentsOf: batch)
+            growing.tracks = LibraryScanner.mergingProgress(growing.tracks, with: batch)
             // Half the rate it used to be, and OFF the main actor: grouping a
             // few hundred rows measured 508ms per publish, and this callback
             // runs on the main actor — three of those was the "can't scroll
