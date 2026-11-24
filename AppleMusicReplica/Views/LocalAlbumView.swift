@@ -143,6 +143,7 @@ struct LocalAlbumView: View {
     @State private var showMergeAlbumSheet = false
     @State private var editingTrack: MediaItem?
     @State private var infoTrack: MediaItem?
+    @State private var closing = false
     /// Surfaced instead of the old silent `try?`: a saved stream album
     /// with dead links used to swallow the throw and leave Now Playing
     /// frozen on the previous song.
@@ -211,15 +212,15 @@ struct LocalAlbumView: View {
                 }
             ],
             onAddSongToPlaylist: { song in
-                guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
+                guard !closing, let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
                 pendingAdd = PendingPlaylistAdd(items: [track])
             },
             onEditSongTags: { song in
-                guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
+                guard !closing, let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
                 editingTrack = track
             },
             onShowSongInfo: { song in
-                guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
+                guard !closing, let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
                 infoTrack = track
             },
             onArchiveSong: { song in archive(song, in: tracks) },
@@ -333,6 +334,17 @@ struct LocalAlbumView: View {
         .onChange(of: library.isScanning) { page.refresh() }
         .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
         .background(TransitionEndProbe { page.completeAfterFirstFrame() })
+        .tracksPageClosing($closing)
+        .onChange(of: closing) { _, isClosing in
+            guard isClosing else { return }
+            pendingAdd = nil
+            showAlbumTagEditor = false
+            showMergeAlbumSheet = false
+            editingTrack = nil
+            infoTrack = nil
+            confirmDeleteAlbum = false
+            removeSaved = nil
+        }
         .task(id: album) {
             page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks)))
         }

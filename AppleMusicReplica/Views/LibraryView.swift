@@ -149,7 +149,6 @@ struct LibraryView: View {
     // navigation transition, so the tile grows into the album header instead
     // of a plain push slide.
     @Namespace private var zoomNS
-    @State private var albumTileFrames = TileFrames()
 
     var body: some View {
         return NavigationStack {
@@ -371,7 +370,6 @@ struct LibraryView: View {
                         } label: {
                             albumCell(album)
                                 .matchedTransitionSource(id: album.id, in: zoomNS)
-                                .tileFrame(album.id, in: albumTileFrames)
                                 .logsTileLifecycle(album.title)
                         }
                         .buttonStyle(.plain)
@@ -386,10 +384,6 @@ struct LibraryView: View {
                         }
                         .plainMenuTint()
                     }
-                }
-                .reopensTilesTappedDuringPop(library.recentAlbums, frames: albumTileFrames) { album in
-                    LocalAlbumView(album: album)
-                        .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
                 }
                 // Measured BEFORE the padding modifiers: this reports the grid
                 // content width the flexible columns actually divide up.
