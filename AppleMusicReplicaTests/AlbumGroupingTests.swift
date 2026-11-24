@@ -220,6 +220,18 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertNil(song.artists)
     }
 
+    func testSongArtistHiddenWhenFeatureCreditMatchesAlbumArtists() {
+        let track = item(artist: "Playboi Carti feat. Lil Uzi Vert", albumArtist: nil, album: "16*29")
+        let song = AlbumPresentation.makeSong(from: track, index: 0, albumArtists: "Playboi Carti, Lil Uzi Vert")
+        XCTAssertNil(song.artists)
+    }
+
+    func testSongArtistHiddenWhenAmpersandAlbumArtistsMatchCommaSongArtist() {
+        let track = item(artist: "Playboi Carti, Lil Uzi Vert", albumArtist: nil, album: "16*29")
+        let song = AlbumPresentation.makeSong(from: track, index: 0, albumArtists: "Playboi Carti & Lil Uzi Vert")
+        XCTAssertNil(song.artists)
+    }
+
     private func creditItem(_ credit: String) -> MediaItem {
         MediaItem(id: UUID().uuidString, title: "S", artistName: credit, albumTitle: "Album",
                   albumArtistName: credit, duration: 1, artworkURL: nil,
