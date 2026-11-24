@@ -42,7 +42,7 @@ final class AnimatedArtworkService {
 
     private init() {}
 
-    private static var cacheFolder: URL {
+    nonisolated private static var cacheFolder: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("AnimatedArtwork", isDirectory: true)
     }
@@ -176,7 +176,7 @@ final class AnimatedArtworkService {
                 "\(albumTitle.lowercased())|\(artist.lowercased())"] else { return nil }
         let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-        Self.markUsed(file)
+        Task.detached(priority: .utility) { Self.markUsed(file) }
         return file
     }
 
@@ -202,7 +202,7 @@ final class AnimatedArtworkService {
         func cachedFile(_ id: String) -> URL? {
             let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
             guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-            Self.markUsed(file)
+            Task.detached(priority: .utility) { Self.markUsed(file) }
             return file
         }
         if let id = saved[key], let file = cachedFile(id) { return file }
@@ -389,7 +389,7 @@ final class AnimatedArtworkService {
     /// The result is cached at a path derived from the album and aspect, because
     /// the system re-requests these assets and the API asks for them to come
     /// back quickly.
-    private static func localizeVideo(_ remote: URL, aspect: CGFloat, name: String) async -> URL? {
+    nonisolated private static func localizeVideo(_ remote: URL, aspect: CGFloat, name: String) async -> URL? {
         let folder = cacheFolder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let final = folder.appendingPathComponent("motion_\(name).mp4")
@@ -423,7 +423,7 @@ final class AnimatedArtworkService {
 
     /// The bytes of one movie, whether the module handed us a direct file or an
     /// HLS playlist.
-    private static func movieData(_ remote: URL, aspect: CGFloat) async -> Data? {
+    nonisolated private static func movieData(_ remote: URL, aspect: CGFloat) async -> Data? {
         guard remote.absoluteString.lowercased().contains(".m3u8") else {
             return await fetch(remote)
         }
@@ -431,7 +431,7 @@ final class AnimatedArtworkService {
         return await download(variant)
     }
 
-    private static func fetch(_ url: URL) async -> Data? {
+    nonisolated private static func fetch(_ url: URL) async -> Data? {
         guard let (data, response) = try? await URLSession.shared.data(from: url) else { return nil }
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             return nil
@@ -445,7 +445,7 @@ final class AnimatedArtworkService {
     /// most efficient codec, and about as much resolution as the lock screen can
     /// use — reaching for the 2048x2732 master would be twelve megabytes of
     /// wasted download for a tile a few hundred points wide.
-    private static func bestVariant(of master: URL, aspect: CGFloat) async -> Variant? {
+    nonisolated private static func bestVariant(of master: URL, aspect: CGFloat) async -> Variant? {
         guard let data = await fetch(master),
               let text = String(data: data, encoding: .utf8) else { return nil }
 
@@ -475,7 +475,7 @@ final class AnimatedArtworkService {
     /// Fetch the media bytes for a rendition. Apple packs each rendition into a
     /// single MP4 addressed by byte ranges, so one request gets the whole video;
     /// a playlist that really is split across files is concatenated instead.
-    private static func download(_ variant: Variant) async -> Data? {
+    nonisolated private static func download(_ variant: Variant) async -> Data? {
         guard let data = await fetch(variant.url),
               let text = String(data: data, encoding: .utf8) else { return nil }
 
@@ -501,7 +501,7 @@ final class AnimatedArtworkService {
     }
 
     /// `RESOLUTION=830x1108` → (830, 1108).
-    private static func resolution(in line: String) -> (width: Int, height: Int)? {
+    nonisolated private static func resolution(in line: String) -> (width: Int, height: Int)? {
         guard let range = line.range(of: "RESOLUTION=") else { return nil }
         let token = line[range.upperBound...].prefix { $0.isNumber || $0 == "x" || $0 == "X" }
         let parts = token.lowercased().split(separator: "x")
@@ -512,7 +512,7 @@ final class AnimatedArtworkService {
     }
 
     /// The value inside `PREFIX="…"` or `PREFIX=token`.
-    private static func quoted(after prefix: String, in line: String) -> String? {
+    nonisolated private static func quoted(after prefix: String, in line: String) -> String? {
         guard let range = line.range(of: prefix) else { return nil }
         var rest = line[range.upperBound...]
         if rest.hasPrefix("\"") { rest = rest.dropFirst() }
@@ -520,7 +520,7 @@ final class AnimatedArtworkService {
         return value.isEmpty ? nil : String(value)
     }
 
-    private static func hasVideoTrack(_ file: URL) -> Bool {
+    nonisolated private static func hasVideoTrack(_ file: URL) -> Bool {
         guard let track = AVURLAsset(url: file).tracks(withMediaType: .video).first else {
             return false
         }
@@ -531,7 +531,7 @@ final class AnimatedArtworkService {
     /// Crop `file` to `aspect` (0.75 for the 3:4 key, 1.0 for 1:1) and write the
     /// result to `output`. Returns nil when the source already matches — nothing
     /// to do — or when the crop can't be performed.
-    private static func crop(_ file: URL, aspect: CGFloat, output: URL) async -> URL? {
+    nonisolated private static func crop(_ file: URL, aspect: CGFloat, output: URL) async -> URL? {
         let asset = AVURLAsset(url: file)
         guard let track = asset.tracks(withMediaType: .video).first else { return nil }
         let size = track.naturalSize.applying(track.preferredTransform)
