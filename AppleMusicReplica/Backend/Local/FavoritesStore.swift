@@ -20,7 +20,10 @@ final class FavoritesStore: ObservableObject {
         songIDs = Set((FileDefaults.shared.stringArray(forKey: defaultsKey) ?? []).map(Self.stableKey))
         if let data = FileDefaults.shared.data(forKey: itemsKey),
            let items = try? JSONDecoder().decode([MediaItem].self, from: data) {
-            storedItems = items
+            storedItems = Self.restoredItems(items)
+            if storedItems != items, let data = try? JSONEncoder().encode(storedItems) {
+                FileDefaults.shared.set(data, forKey: itemsKey)
+            }
         }
     }
 
@@ -28,6 +31,25 @@ final class FavoritesStore: ObservableObject {
         let prefix = "local."
         guard id.hasPrefix(prefix) else { return id }
         return prefix + DatabaseStore.canonicalOverrideKey(String(id.dropFirst(prefix.count)))
+    }
+
+    nonisolated static func restoredItems(_ items: [MediaItem]) -> [MediaItem] {
+        let documents = DatabaseStore.folder.path
+        var result: [MediaItem] = []
+        var indexByKey: [String: Int] = [:]
+        for raw in items {
+            let item = DatabaseStore.rebasedToDocuments(raw, documents: documents)
+            let key = stableKey(item.id)
+            guard let index = indexByKey[key] else {
+                indexByKey[key] = result.count
+                result.append(item)
+                continue
+            }
+            if let added = item.dateAdded, added < (result[index].dateAdded ?? .distantFuture) {
+                result[index] = item
+            }
+        }
+        return result
     }
 
     func isFavorite(songID: String) -> Bool { songIDs.contains(Self.stableKey(songID)) }
