@@ -1,8 +1,9 @@
 #!/bin/sh
 cd "$(dirname "$0")" || exit 1
-mkdir /tmp/amr-gate.lock 2>/dev/null || { echo "gate: another gate run is in progress; wait for it"; exit 1; }; trap 'rmdir /tmp/amr-gate.lock' EXIT
-loose=$(grep -vE '^(#|cd |mkdir /tmp/amr-gate|loose=|\[ -z|$)' gate.sh | grep -v '|| exit 1'); [ -z "$loose" ] || { echo "gate.sh lines must end in || exit 1:"; echo "$loose"; exit 1; }
+[ -n "$AMR_GATE_LOCKED" ] || AMR_GATE_LOCKED=1 exec /usr/bin/lockf -k -t 1800 /tmp/amr-gate.lockfile "$PWD/gate.sh" "$@" || exit 1
+loose=$(grep -vE '^(#|cd |loose=|\[ -z|$)' gate.sh | grep -v '|| exit 1'); [ -z "$loose" ] || { echo "gate.sh lines must end in || exit 1:"; echo "$loose"; exit 1; }
 scripts/notes-check.sh || exit 1
+scripts/no-folder-locks.sh || exit 1
 scripts/mcui-parse.sh || exit 1
 scripts/mcui-address-comments.sh || exit 1
 scripts/mcui-no-raw-memory.sh || exit 1
@@ -36,6 +37,10 @@ scripts/artist-header-one-path.sh || exit 1
 scripts/one-start-playback.sh || exit 1
 python3 scripts/text-button-universal.py || exit 1
 scripts/tests/text-button.test.sh || exit 1
+python3 scripts/sheet-no-accent.py || exit 1
+scripts/tests/sheet-no-accent.test.sh || exit 1
+python3 scripts/lone-button-section.py || exit 1
+scripts/tests/lone-button-section.test.sh || exit 1
 scripts/tests/one-start.test.sh || exit 1
 scripts/tests/download-phase.test.sh || exit 1
 scripts/tests/registry-prune.test.sh || exit 1

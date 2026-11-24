@@ -4,18 +4,7 @@ DD="$HOME/Library/Developer/Xcode/DerivedData/amr-check"
 STAMP="$DD/.typecheck-stamp"
 key=$( (git rev-parse HEAD; git diff HEAD -- AppleMusicReplica project.yml Packages; git ls-files -o --exclude-standard -- AppleMusicReplica | xargs shasum 2>/dev/null) | shasum | cut -d' ' -f1)
 [ "$(cat "$STAMP" 2>/dev/null)" = "$key" ] && { echo "ok: whole app already compiled for this exact code"; exit 0; }
-LOCK="/tmp/amr-app-typecheck.lock"
-n=0
-while ! mkdir "$LOCK" 2>/dev/null; do
-  owner=$(cat "$LOCK/pid" 2>/dev/null)
-  if [ -z "$owner" ] || ! kill -0 "$owner" 2>/dev/null; then
-    [ -z "$owner" ] && [ -z "$(find "$LOCK" -maxdepth 0 -mmin +1 2>/dev/null)" ] || { rm -f "$LOCK/pid"; rmdir "$LOCK" 2>/dev/null; continue; }
-  fi
-  n=$((n+1)); [ $n -gt 360 ] && { echo "app-typecheck: waited 30 min for another compile" >&2; exit 1; }
-  sleep 5
-done
-echo $$ > "$LOCK/pid"
-trap 'rm -f "$LOCK/pid"; rmdir "$LOCK" 2>/dev/null' EXIT INT TERM
+[ -n "$AMR_TYPECHECK_LOCKED" ] || AMR_TYPECHECK_LOCKED=1 exec /usr/bin/lockf -k -t 1800 /tmp/amr-app-typecheck.lockfile "$PWD/scripts/app-typecheck.sh" "$@"
 scripts/ensure-metal-toolchain.sh || exit 1
 xcodegen generate --quiet || exit 1
 out=$(xcodebuild -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica -configuration Debug \
