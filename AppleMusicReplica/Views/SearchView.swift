@@ -53,6 +53,7 @@ struct SearchView: View {
     @State private var typingPaused = false
     @State private var availableWidth: CGFloat = 0
     @Namespace private var glassMorph
+    @State private var shownShape: GlassShape = .circle
     @State private var availableHeight: CGFloat = 0
 
     private struct ModulesBottomBar: ViewModifier {
@@ -317,7 +318,7 @@ struct SearchView: View {
         let full = max(52, availableWidth - 24)
         let size: CGSize
         let radius: CGFloat
-        switch glassShape {
+        switch shownShape {
         case .circle:
             size = CGSize(width: 52, height: 52)
             radius = 26
@@ -330,7 +331,7 @@ struct SearchView: View {
         }
         return ZStack(alignment: .top) {
             GlassEffectContainer {
-                if glassShape == .circle {
+                if shownShape == .circle {
                     Color.clear
                         .frame(width: 52, height: 52)
                         .overlay { if loadingCircle { ProgressView() } }
@@ -349,7 +350,10 @@ struct SearchView: View {
             .frame(width: size.width, height: size.height, alignment: .top)
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
-        .animation(.spring(duration: 0.5, bounce: 0.18), value: glassShape)
+        .onChange(of: glassShape, initial: true) { _, shape in
+            TouchLog.log("search glass \(shape) width \(Int(availableWidth)) height \(Int(availableHeight))")
+            withAnimation(.spring(duration: 0.5, bounce: 0.18)) { shownShape = shape }
+        }
     }
 
     private var resultsList: some View {
