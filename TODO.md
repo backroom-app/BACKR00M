@@ -21,6 +21,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Tag edits, merges and covers only refresh after restart.
 - [x] Files Play/Shuffle use the album view row.
 - [ ] Tighter audio rows in Files.
+- [ ] Now Playing 3-dot shows a filled favorite star for a song that is not a favorite (needs a failing test + gate check).
+- [ ] (?) Favorites list: owner started a request and stopped; ask what it should do.
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
 - [x] When an album's folder becomes empty, the app asks whether to delete it (EmptiedFolderPrompt).
