@@ -14,7 +14,7 @@ final class AppleSearchSuggestions {
     private let language = "en-US"
 
     /// The resource kinds the web player asks for, verbatim from its bundle.
-    private static let suggestionTypes = [
+    private nonisolated static let suggestionTypes = [
         "activities", "artists", "albums", "editorial-items", "music-movies",
         "music-videos", "playlists", "record-labels", "songs", "stations",
         "tv-episodes",
