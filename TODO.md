@@ -22,7 +22,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Files Play/Shuffle use the album view row.
 - [ ] Tighter audio rows in Files.
 - [x] Now Playing 3-dot showed a filled star on "Favorite"; every favorite star now comes from FavoriteSymbol (test + gate).
-- [ ] (?) Favorites list: owner started a request and stopped; ask what it should do.
+- [x] Favorites are saved in Favorites.json in the Music folder: a plain list of song paths (streamed songs by id).
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
 - [x] When an album's folder becomes empty, the app asks whether to delete it (EmptiedFolderPrompt).
@@ -87,5 +87,5 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) The 6 balloon popovers: turn into bottom sheets, or keep as balloons with white buttons?
 - [ ] Create tab: no button style yet (owner to design; likely black background, no album art). Its accent colors stay until then.
 - [x] No Done buttons; gate blocks them (no-done-button.sh).
-- [ ] (?) Song Info editing: add a Cancel, or keep Save only?
+- [x] Song Info editing: Save only, no Cancel (owner, Nov 24).
 - [x] Album artwork listed 16*29 twice: stale artist-variant entries; now only albums with songs in the library show.

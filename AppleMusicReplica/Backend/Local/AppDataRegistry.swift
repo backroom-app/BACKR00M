@@ -13,7 +13,7 @@ enum AppDataRegistry {
         "Library Database.json", "Tag Overrides.json",
         "Merge Groups.json", "Playlists.json", "Play History.json",
         "Artwork Registry.json", "Artwork Choices.json", "Scrobble Queue.json",
-        "Modules.json", "settings.json",
+        "Modules.json", "settings.json", "Favorites.json",
     ]
 
     enum Kind { case deleted, modified }

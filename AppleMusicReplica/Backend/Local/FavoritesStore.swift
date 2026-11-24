@@ -17,7 +17,14 @@ final class FavoritesStore: ObservableObject {
     private let itemsKey = "favorites.items.v1"
 
     private init() {
-        songIDs = Set((FileDefaults.shared.stringArray(forKey: defaultsKey) ?? []).map(Self.stableKey))
+        let fileURL = DatabaseStore.folder.appendingPathComponent(FavoritesFile.name)
+        if let data = try? Data(contentsOf: fileURL), let keys = FavoritesFile.decode(data) {
+            songIDs = keys
+        } else {
+            songIDs = Set((FileDefaults.shared.stringArray(forKey: defaultsKey) ?? []).map(Self.stableKey))
+            saveFile()
+        }
+        FileDefaults.shared.removeObject(forKey: defaultsKey)
         if let data = FileDefaults.shared.data(forKey: itemsKey),
            let items = try? JSONDecoder().decode([MediaItem].self, from: data) {
             storedItems = Self.restoredItems(items)
@@ -65,8 +72,13 @@ final class FavoritesStore: ObservableObject {
             storedItems.insert(item, at: 0)
             Task { await OfflineDownloadManager.shared.download(item, to: .favorites) }
         }
-        FileDefaults.shared.set(songIDs.sorted(), forKey: defaultsKey)
+        saveFile()
         FileDefaults.shared.set(try? JSONEncoder().encode(storedItems), forKey: itemsKey)
+    }
+
+    private func saveFile() {
+        try? AppDataRegistry.write(FavoritesFile.encode(keys: songIDs),
+                                   to: DatabaseStore.folder.appendingPathComponent(FavoritesFile.name))
     }
 
     /// Streamed songs on screen, so a row can favorite them before they are stored. Not persisted, not in the library.
