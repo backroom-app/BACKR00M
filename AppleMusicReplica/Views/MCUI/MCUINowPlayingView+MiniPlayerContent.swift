@@ -151,7 +151,7 @@ extension MCUI {
             }
             // 0x1cdff39bc
             // 0x1cdff3a00
-            CenterView<A>(viewModel: controller.viewModel.miniPlayerMetadata)
+            CenterView(viewModel: controller.viewModel.miniPlayerMetadata)
                 // 0x1cdff3a54
                 .padding(.leading, specs.centerViewLeadingPadding)
                 // 0x1cdff3af0
@@ -285,7 +285,7 @@ extension MCUI {
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 extension MCUI.MiniPlayerContentView {
     // 0x1ce23e464
-    struct CenterView<A: MCUI.NowPlayingController>: View {
+    struct CenterView: View {
         @ObservedObject var viewModel: MCUI.NPVM.MiniPlayerMetadata                // 0x1ce23a260
         @Environment(MCUI.NPVM.TimeControl.self) var timeControl                    // 0x1ce247ef0
         @Environment(\.layout) var layout: MCUI.DeviceMetricsLayout?                // 0x1ce1f9a40
@@ -607,7 +607,7 @@ extension MCUI {
 
     #if MCUI_NEEDS_NPVM && MCUI_APPLE_INTERNAL
     // 0x1ce240448
-    @Observable final class LongPressManager {
+    @MainActor @Observable final class LongPressManager {
         let actionSubject = PassthroughSubject<NPVM.TransportButtonAction, Never>()     // 0x1ce0379e4
         var isAnimating = false                                                          // 0x1ce0379e4
         var isTouchingDown = false                                                       // 0x1ce0379e4
@@ -697,7 +697,7 @@ extension MCUI {
     }
 
     // 0x1cdec4104
-    @ViewBuilder
+    @MainActor @ViewBuilder
     static func fn_1cdec4104<A: NowPlayingController>(_ button: TransportButton<A>) -> some View {
         let image = button.configuration.image
         let isLookup: Bool = { switch image { case .lookup: return true; default: return false } }()

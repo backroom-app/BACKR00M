@@ -100,6 +100,7 @@ targets:
           SWIFT_COMPILATION_MODE: incremental
           SWIFT_OPTIMIZATION_LEVEL: "-Onone"
           ONLY_ACTIVE_ARCH: YES
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG MCUI_LIVE MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM MCUI_APPLE_INTERNAL"
         Release:
           # The real App Store identity (owner, Nov 9 2026). Debug keeps the sideload id
           # above so the on-device library/container is untouched; Sign in with Apple only

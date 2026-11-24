@@ -168,6 +168,7 @@ struct ContentView: View {
         // bottom accessory instead of the LNPopup bar. docs/NOW-PLAYING-FLIGHT-SPEC.md
         .modifier(NativeMiniPlayerAccessory(enabled: NowPlayingHost.current == .native && player.currentTrack != nil,
                                             player: player, skipGate: skipGate))
+        .modifier(NowPlayingHostMount(host: NowPlayingHost.current, player: player, skipGate: skipGate))
         // Sign-in email link (backroom://auth-callback#access_token=…).
         .onOpenURL { url in
             guard url.scheme == "backroom" else { return }
@@ -271,7 +272,7 @@ struct ContentView: View {
             // loaded; MiniBar/SheetContainer are out.
             isBarPresented: Binding(
                 // Native Now Playing replaces the LNPopup bar when enabled.
-                get: { player.currentTrack != nil && NowPlayingHost.current != .native },
+                get: { player.currentTrack != nil && NowPlayingHost.current == .lnPopup },
                 set: { if !$0 && player.currentTrack == nil { router.isPopupOpen = false } }
             ),
             isPopupOpen: $router.isPopupOpen

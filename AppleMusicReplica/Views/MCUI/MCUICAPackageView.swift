@@ -342,9 +342,10 @@ extension MCUI {
 
     // 0x1ce0ec770
     fileprivate static func fn_1ce0ec770(_ timer: Timer, _ state: AnimatedViewState?) {
+        nonisolated(unsafe) let capturedState = state
         _ = MainActor.assumeIsolated({
             // 0x1ce0ed43c
-            fn_1ce0ec7e0(state)
+            fn_1ce0ec7e0(capturedState)
         }, file: "MediaCoreUI/CAPackageView.swift", line: 175) // 0x1ce0eb2a8
     }
 }
