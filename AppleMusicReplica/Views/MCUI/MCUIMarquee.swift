@@ -244,6 +244,14 @@ extension MCUI {
 
     protocol MarqueeMaskStyle {}
 
+    // 0x1ce2496ac, 0x1ee6b5e30
+    // UNREAD 0x1ee6b5e68
+    struct DefaultMarqueeMaskStyle: MarqueeMaskStyle {}
+
+    // 0x1ce2496c8, 0x1ee6b5e50
+    // UNREAD 0x1ee6b5e60
+    struct BackdropMarqueeMaskStyle: MarqueeMaskStyle {}
+
     // 0x1ce2494bc
     struct MarqueeMaskStyleKey: EnvironmentKey {
         static var defaultValue: any MarqueeMaskStyle { unread_1ce14b568() }   // UNREAD 0x1ce14b568
@@ -263,7 +271,8 @@ extension MCUI {
 extension EnvironmentValues {
     // 0x1cdf18790
     var marqueeMaskStyle: any MCUI.MarqueeMaskStyle {
-        self[MCUI.MarqueeMaskStyleKey.self]
+        get { self[MCUI.MarqueeMaskStyleKey.self] }
+        set { self[MCUI.MarqueeMaskStyleKey.self] = newValue }   // 0x1ce1f0638
     }
 }
 
