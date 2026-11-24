@@ -76,7 +76,12 @@ struct ArtworkManagerView: View {
     }
 
     private func reloadArtworkOptions() {
-        artworkAlbums = ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
+        Task {
+            let options = await Task.detached(priority: .userInitiated) {
+                ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
+            }.value
+            artworkAlbums = options
+        }
     }
 }
 
@@ -115,8 +120,7 @@ private struct AlbumArtworkEditor: View {
                 Picker("Show in album view", selection: Binding(
                     get: { album.albumViewDisc },
                     set: { disc in
-                        ArtworkStore.setAlbumViewDisc(albumKey: albumKey, disc: disc)
-                        refresh()
+                        refresh { ArtworkStore.setAlbumViewDisc(albumKey: albumKey, disc: disc) }
                     }
                 )) {
                     ForEach(album.discs, id: \.disc) { disc in
@@ -182,23 +186,29 @@ private struct AlbumArtworkEditor: View {
 
     private func apply(contentID: String?, disc: Int) {
         Task { @MainActor in
-            ArtworkStore.chooseDiscArtwork(albumKey: albumKey, disc: disc, contentID: contentID)
+            let key = albumKey
+            await Task.detached(priority: .userInitiated) {
+                ArtworkStore.chooseDiscArtwork(albumKey: key, disc: disc, contentID: contentID)
+            }.value
             await library.refresh()
-            reload()
+            await reload()
         }
     }
 
-    private func refresh() {
+    private func refresh(_ change: @escaping @Sendable () -> Void) {
         Task { @MainActor in
+            await Task.detached(priority: .userInitiated) { change() }.value
             await library.refresh()
-            reload()
+            await reload()
             onChanged()
         }
     }
 
-    private func reload() {
-        if let fresh = ArtworkStore.artworkChoicesModel().first(where: { $0.key == albumKey }) {
-            album = fresh
-        }
+    private func reload() async {
+        let key = albumKey
+        let fresh = await Task.detached(priority: .userInitiated) {
+            ArtworkStore.artworkChoicesModel().first(where: { $0.key == key })
+        }.value
+        if let fresh { album = fresh }
     }
 }
