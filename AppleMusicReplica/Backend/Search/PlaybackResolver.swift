@@ -223,8 +223,16 @@ final class PlaybackResolver {
         // ("Hello" matching "Hello" by a different artist) scores 1 and
         // is rejected; we would rather report no match than play the
         // wrong song. YouTube titles that carry the artist count it.
-        guard let best, best.score >= 3 else { return nil }
+        guard let best, best.score >= 3,
+              sharesArtist(catalog: item, candidate: best.track) else { return nil }
         return best.track
+    }
+
+    private func sharesArtist(catalog item: MediaItem, candidate: ModuleTrack) -> Bool {
+        let queryArtist = tokens(item.artistName)
+        guard !queryArtist.isEmpty else { return true }
+        return !queryArtist.isDisjoint(with: tokens(candidate.artistName))
+            || !queryArtist.isDisjoint(with: tokens(candidate.title))
     }
 
     func matchScore(catalog item: MediaItem, candidate: ModuleTrack) -> Int {

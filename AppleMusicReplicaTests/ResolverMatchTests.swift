@@ -58,4 +58,10 @@ final class ResolverMatchTests: XCTestCase {
         let right = candidate(title: "Hello", artist: "Adele")
         XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: item, in: [wrong, right])?.id, right.id)
     }
+
+    func testLongTitleAloneWithWrongArtistIsRejected() {
+        let item = catalog(title: "Take Me Home Tonight", artist: "Eddie Money")
+        let wrong = candidate(title: "Take Me Home Tonight", artist: "Cover Band")
+        XCTAssertNil(PlaybackResolver.shared.bestMatch(for: item, in: [wrong]))
+    }
 }
