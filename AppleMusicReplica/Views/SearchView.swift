@@ -369,7 +369,13 @@ struct SearchView: View {
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
         .onChange(of: panelExpanded) { _, expanded in
-            if expanded { searchFocused = false }
+            if searchFocused == expanded { searchFocused = !expanded }
+        }
+        .onChange(of: searchFocused) { _, focused in
+            guard !dissolving, showsPanel else { return }
+            if panelExpanded == focused {
+                withAnimation(.spring(duration: 0.45, bounce: 0.15)) { panelExpanded = !focused }
+            }
         }
         .onChange(of: glassShape, initial: true) { _, shape in
             TouchLog.log("search glass \(shape) width \(Int(availableWidth)) height \(Int(availableHeight))")
