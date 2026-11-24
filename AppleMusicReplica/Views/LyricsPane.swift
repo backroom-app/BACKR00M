@@ -261,12 +261,20 @@ struct LyricsPane: View {
         )
     }
 
-    /// Previous/next annotated line: the popover moves to that line.
-    private func stepMeaning(from index: Int, by delta: Int) {
-        guard let lyrics else { return }
-        let all = meaningIndices(lyrics)
-        guard let at = all.firstIndex(of: index), all.indices.contains(at + delta) else { return }
-        openMeaning(at: all[at + delta])
+    private func sheetIndices(_ lyrics: Lyrics) -> [Int] {
+        meaningIndices(lyrics).filter { !isPopoverMeaning(lyrics.lines[$0].meaning ?? "") }
+    }
+
+    private func sheetPage(_ lyrics: Lyrics) -> Binding<Int> {
+        Binding(
+            get: { sheetIndices(lyrics).firstIndex(of: selectedMeaning?.lineIndex ?? -1) ?? 0 },
+            set: { page in
+                let all = sheetIndices(lyrics)
+                guard all.indices.contains(page) else { return }
+                let index = all[page]
+                selectedMeaning = OpenMeaning(lineIndex: index, text: lyrics.lines[index].meaning ?? "")
+            }
+        )
     }
 
     private var geniusSearchURL: URL? {
@@ -312,12 +320,10 @@ struct LyricsPane: View {
                     onEdges(top, bottom)
                 })
                 .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
-                .sheet(item: sheetMeaning) { open in
-                        MeaningSheet(meaning: open.text,
-                                     position: meaningIndices(lyrics).firstIndex(of: open.lineIndex).map { $0 + 1 } ?? 1,
-                                     count: meaningIndices(lyrics).count,
-                                     geniusURL: geniusSearchURL,
-                                     step: { stepMeaning(from: open.lineIndex, by: $0) })
+                .sheet(item: sheetMeaning) { _ in
+                    MeaningSheet(texts: sheetIndices(lyrics).compactMap { lyrics.lines[$0].meaning },
+                                 geniusURL: geniusSearchURL,
+                                 page: sheetPage(lyrics))
                 }
                 // FIX(lyrics-follow): the follow must be armed by a TAP, not
                 // blocked by one. The old guard disabled all follow once the
@@ -402,9 +408,14 @@ struct LyricsPane: View {
         .onTapGesture { if let time = line.time { onSeek(time) } }
         .onLongPressGesture(minimumDuration: 0.35) { openMeaning(at: index) }
         .popover(isPresented: popoverMeaning(at: index), attachmentAnchor: .rect(.bounds)) {
-            MeaningContent(meaning: line.meaning ?? "", geniusURL: geniusSearchURL)
-                .arrowPopoverStyle(width: 290)
-                .presentationCompactAdaptation(.popover)
+            VStack(alignment: .leading, spacing: 12) {
+                MeaningContent(meaning: line.meaning ?? "")
+                if let geniusSearchURL {
+                    GeniusButton(url: geniusSearchURL)
+                }
+            }
+            .arrowPopoverStyle(width: 290)
+            .presentationCompactAdaptation(.popover)
         }
         .animation(.easeInOut(duration: 0.22), value: isActive)
         .accessibilityAddTraits(line.time != nil ? .isButton : [])
@@ -549,88 +560,179 @@ struct LyricsPane: View {
 }
 
 private struct MeaningSheet: View {
-    let meaning: String
-    let position: Int
-    let count: Int
+    let texts: [String]
     let geniusURL: URL?
-    let step: (Int) -> Void
-    @State private var contentHeight: CGFloat?
+    @Binding var page: Int
+    @State private var contentHeight: CGFloat = 0
+    @State private var buttonHeight: CGFloat = 0
+    @State private var pageWidth: CGFloat = 390
+    @State private var dragX: CGFloat = 0
+    @State private var dragging = false
+    @State private var armed = false
+    @State private var hapticFired = false
+    @State private var pendingPage: Int?
+    @State private var heldNeighbor: Int?
+    @State private var dragBase: CGFloat = 0
+    @State private var slideStart = Date.distantPast
+    @State private var slideDirection: CGFloat = 0
+    @State private var caught = false
+    @State private var rawDx: CGFloat = 0
+    private static let armHaptic = UIImpactFeedbackGenerator(style: .soft)
 
     private var detent: PresentationDetent {
-        guard let contentHeight, contentHeight < UIScreen.main.bounds.height / 2 else { return .medium }
-        return .height(contentHeight)
+        let total = contentHeight + buttonHeight
+        guard contentHeight > 0, total < UIScreen.main.bounds.height / 2 else { return .medium }
+        return .height(total)
     }
 
-    var body: some View {
+    private var neighborIndex: Int? {
+        if let pendingPage { return pendingPage }
+        guard dragX != 0 else { return heldNeighbor }
+        let index = page + (dragX < 0 ? 1 : -1)
+        return texts.indices.contains(index) ? index : nil
+    }
+
+    private func fireArmHaptic() {
+        guard !hapticFired else { return }
+        hapticFired = true
+        Self.armHaptic.impactOccurred(intensity: 0.5)
+        Self.armHaptic.prepare()
+    }
+
+    private func swipeChanged(_ dx: CGFloat) {
+        if !dragging {
+            dragging = true
+            hapticFired = false
+            Self.armHaptic.prepare()
+            dragBase = 0
+            caught = pendingPage != nil
+            heldNeighbor = nil
+            if pendingPage != nil {
+                pendingPage = nil
+                let travelled = 1 - exp(-Date().timeIntervalSince(slideStart) * 18)
+                dragBase = slideDirection * pageWidth * CGFloat(min(1, travelled))
+            }
+        }
+        rawDx = dx
+        let total = dragBase + dx
+        let canMove = total < 0 ? page < texts.count - 1 : page > 0
+        dragX = canMove ? total : total / 4
+        let armAt = pageWidth * 0.15
+        if canMove, !armed, abs(total) >= armAt {
+            armed = true
+            fireArmHaptic()
+        } else if armed, abs(total) < armAt * 0.6 {
+            armed = false
+        }
+    }
+
+    private func swipeEnded() {
+        defer { dragging = false; armed = false; caught = false; hapticFired = false }
+        let index = page
+        let target = caught
+            ? (rawDx * slideDirection < -8 ? index : index + (slideDirection < 0 ? 1 : -1))
+            : (armed ? index + (dragX < 0 ? 1 : -1) : index)
+        guard target != index, texts.indices.contains(target) else {
+            heldNeighbor = neighborIndex
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                dragX = 0
+            } completion: {
+                if dragX == 0 { heldNeighbor = nil }
+            }
+            return
+        }
+        fireArmHaptic()
+        let direction: CGFloat = target > index ? -1 : 1
+        pendingPage = target
+        slideStart = Date()
+        slideDirection = direction
+        withAnimation(.spring(response: 0.2, dampingFraction: 0.9)) {
+            dragX = direction * pageWidth
+        } completion: {
+            guard pendingPage == target else { return }
+            pendingPage = nil
+            var instant = Transaction()
+            instant.disablesAnimations = true
+            withTransaction(instant) {
+                page = target
+                dragX = 0
+            }
+        }
+    }
+
+    private func pageView(_ index: Int) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Genius")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
-                MeaningContent(meaning: meaning, geniusURL: geniusURL)
-                PageIndicator(position: position, count: count)
+                MeaningContent(meaning: texts[index])
             }
-            .padding(20)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = max(contentHeight, $0) }
         }
-        .contentShape(Rectangle())
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 24).onEnded { value in
-                guard abs(value.translation.width) > abs(value.translation.height) else { return }
-                step(value.translation.width < 0 ? 1 : -1)
-            }
-        )
         .scrollBounceBehavior(.basedOnSize)
+    }
+
+    var body: some View {
+        ZStack {
+            pageView(page)
+                .offset(x: dragX)
+            if let neighbor = neighborIndex {
+                pageView(neighbor)
+                    .allowsHitTesting(false)
+                    .offset(x: dragX + (neighbor > page ? 1 : -1) * pageWidth)
+            }
+        }
+        .clipped()
+        .gesture(HorizontalPageSwipe(onChanged: swipeChanged, onEnded: swipeEnded))
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 12) {
+                if texts.count > 1 {
+                    Text("\(page + 1) of \(texts.count)")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                if let geniusURL {
+                    GeniusButton(url: geniusURL)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonHeight = $0 }
+        }
         .presentationDetents([detent])
         .presentationDragIndicator(.visible)
         .preferredColorScheme(.dark)
         .glassPresentationBackground()
     }
-
-}
-
-private struct PageIndicator: View {
-    let position: Int
-    let count: Int
-
-    var body: some View {
-        if count > 10 {
-            Text("\(position) of \(count)")
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-                .frame(maxWidth: .infinity)
-        } else if count > 1 {
-            HStack(spacing: 6) {
-                ForEach(1...count, id: \.self) { page in
-                    Circle()
-                        .frame(width: 6, height: 6)
-                        .foregroundStyle(page == position ? .primary : .tertiary)
-                }
-            }
-            .frame(maxWidth: .infinity)
-        }
-    }
 }
 
 private struct MeaningContent: View {
     let meaning: String
-    let geniusURL: URL?
+
+    var body: some View {
+        Text(meaning)
+            .font(.subheadline)
+            .lineSpacing(3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct GeniusButton: View {
+    let url: URL
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(meaning)
-                .font(.subheadline)
-                .lineSpacing(3)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if let geniusURL {
-                Button { openURL(geniusURL) } label: {
-                    Label("Open in Genius", systemImage: "arrow.up.right.square")
-                }
-                .buttonStyle(.universal)
-            }
+        Button { openURL(url) } label: {
+            Label("Open in Genius", systemImage: "arrow.up.right.square")
         }
+        .buttonStyle(.universal)
     }
 }
 
