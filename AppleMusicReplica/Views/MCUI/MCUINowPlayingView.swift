@@ -1604,11 +1604,14 @@ extension MCUI.NowPlayingView {
             guard let state else {   // 0x1ce023cdc
                 return LazyState(wrappedValue: 1)   // 0x1ce023e38, 0x1d014c870
             }
-            return unread_1ce023d38(state)
+            return fn_1ce023d38(state)
         }
 
-        // UNREAD 0x1ce023d38
-        static func unread_1ce023d38(_ state: State<CGFloat>) -> LazyState<CGFloat> { fatalError("UNREAD 0x1ce023d38") }
+        // 0x1ce023d38
+        static func fn_1ce023d38(_ state: State<CGFloat>) -> LazyState<CGFloat> {
+            let value = state.wrappedValue   // 0x1ce023d58
+            return unsafeBitCast((LazyState<CGFloat>.Storage.value(value), nil as AnyObject?), to: LazyState<CGFloat>.self)   // 0x1ce023d88, 0x1ce023dac, 0x1ce023db0, 0x1ce023e34
+        }
 
         // 0x1ce025460
         var body: some View { unread_1ce023e44() }
@@ -1631,10 +1634,13 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1ce11a3c4
-        var body: some View { unread_1ce11a0f0() }
+        var body: some View { fn_1ce11a0f0() }
 
-        // UNREAD 0x1ce11a0f0
-        func unread_1ce11a0f0() -> some View { fatalError("UNREAD 0x1ce11a0f0") }
+        // 0x1ce11a0f0
+        func fn_1ce11a0f0() -> A.Lookup.Lookup? {
+            guard presentation.playerStyle == .fullScreen, bannerViewModel.isVisible else { return nil }   // 0x1cdeb0588, 0x1ce11a274, 0x1ce11a29c
+            return controller.viewProvider.view(for: MCUI.NowPlayingLookupID(id: .internal("Banner")))   // 0x1cded78c8, 0x1ce11a2dc, 0x1cdeebf70, 0x1cdeea158
+        }
     }
 }
 
@@ -1720,10 +1726,24 @@ extension MCUI {
         }
 
         // 0x1ce0bb5b0
-        var body: some View { unread_1ce0bb32c() }
+        var body: some View { fn_1ce0bb32c() }
 
-        // UNREAD 0x1ce0bb32c
-        func unread_1ce0bb32c() -> some View { fatalError("UNREAD 0x1ce0bb32c") }
+        // 0x1ce0bb32c
+        func fn_1ce0bb32c() -> some View {
+            HighContrastBackground()
+                .opacity(contrast == .increased ? 1 : 0)   // 0x1cded828c, 0x1d0177d20
+                .overlay(alignment: .center) {   // 0x1d014c730
+                    contrast == .increased ? nil : MCUI.BackdropLayerView(groupName: "com.apple.MediaCoreUI.backdrop", captureOnly: false)   // 0x1cded828c, 0x1ce0bbb94, 0x1d013d450
+                }
+        }
+
+        // 0x1ce2445cc
+        private struct HighContrastBackground: View {
+            // 0x1ce0bb570
+            var body: some View {
+                Color(uiColor: UIColor.systemBackground)   // 0x1d014bbe0
+            }
+        }
     }
 
     // 0x1ce247d44
