@@ -779,12 +779,12 @@ struct LocalArtistCatalogView: View {
                 }
                 if case .placeholder(let n) = page {
                     Text("Placeholder page \(n + 1)")
-                        .font(.subheadline)
+                        .font(.system(size: 15))
                         .foregroundStyle(.secondary)
                         .padding(20)
                 } else if list.isEmpty {
                     Text(filter.isEmpty ? "No songs for this artist." : "No tracks matched “\(filter)”.")
-                        .font(.subheadline)
+                        .font(.system(size: 15))
                         .foregroundStyle(.secondary)
                         .padding(20)
                 }
