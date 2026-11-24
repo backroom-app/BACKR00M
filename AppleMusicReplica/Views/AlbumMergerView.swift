@@ -44,43 +44,64 @@ struct AlbumMergerView: View {
         .tag(album.id)
     }
 
+    @ViewBuilder
+    private var mergedSection: some View {
+        if !mergeRecords.isEmpty {
+            Section {
+                ForEach(mergeRecords) { record in
+                    mergedRow(for: record).selectionDisabled()
+                }
+            } header: {
+                Text("Merged")
+            } footer: {
+                Text("Unmerge puts every song back under its original album. Songs you retagged after the merge keep the newer tags.")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var suggestedSection: some View {
+        if !suggestions.isEmpty {
+            Section {
+                ForEach(Array(suggestions.enumerated()), id: \.offset) { _, group in
+                    suggestedRow(for: group).selectionDisabled()
+                }
+            } header: {
+                Text("Suggested")
+            } footer: {
+                Text("One tap merges the group under the first album's title and artist.")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var nameSection: some View {
+        Section {
+            TextField("Album title", text: $targetTitle)
+            TextField("Album artist", text: $targetArtist)
+        } header: {
+            Text("Merged album name")
+        } footer: {
+            Text("Pick two or more albums below, then tap Merge. They become one album with this title and artist. It fills in from the first album you pick.")
+        }
+    }
+
+    @ViewBuilder
+    private var albumsSection: some View {
+        Section("Select Albums to Merge") {
+            ForEach(library.albums) { album in
+                albumRow(album)
+            }
+        }
+    
+    }
+
     var body: some View {
         List(selection: $selectedAlbumIDs) {
-                if !mergeRecords.isEmpty {
-                    Section {
-                        ForEach(mergeRecords) { record in
-                            mergedRow(for: record).selectionDisabled()
-                        }
-                    } header: {
-                        Text("Merged")
-                    } footer: {
-                        Text("Unmerge puts every song back under its original album. Songs you retagged after the merge keep the newer tags.")
-                    }
-                }
-                if !suggestions.isEmpty {
-                    Section {
-                        ForEach(Array(suggestions.enumerated()), id: \.offset) { _, group in
-                            suggestedRow(for: group).selectionDisabled()
-                        }
-                    } header: {
-                        Text("Suggested")
-                    } footer: {
-                        Text("One tap merges the group under the first album's title and artist.")
-                    }
-                }
-                Section {
-                    TextField("Album title", text: $targetTitle)
-                    TextField("Album artist", text: $targetArtist)
-                } header: {
-                    Text("Merged album name")
-                } footer: {
-                    Text("Pick two or more albums below, then tap Merge. They become one album with this title and artist. It fills in from the first album you pick.")
-                }
-                Section("Select Albums to Merge") {
-                    ForEach(library.albums) { album in
-                        albumRow(album)
-                    }
-                }
+                mergedSection
+                suggestedSection
+                nameSection
+                albumsSection
             }
             .listStyle(.insetGrouped)
             .tint(nil)
