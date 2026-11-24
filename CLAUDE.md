@@ -33,6 +33,8 @@ Run `./gate.sh` before every commit. Build and install only with `scripts/sign-i
 | The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
 | No new code comments | pre-write hook |
+| Usually one phone install per batch: a second install before the owner replies is stopped once, then allowed | `scripts/hooks/one-install-per-batch.py` + `scripts/tests/workflow-hooks.test.sh` (gate) |
+| At about 80% context, one reminder to write `docs/HANDOFF-<date>-<topic>.md` (skip if the owner said to stay in this chat) | `scripts/hooks/handoff-when-full.py` + same test (gate) |
 | Settings preview cards read app settings from `FileDefaults` | `SettingsPreviewTests` (needs device test signing; not run yet) |
 | Views/Settings/Chroma is a literal port of Chroma's compiled settings code | judgment: port from the disassembly, don't redesign |
 | Notes have one start point (the 'Start here' file below), no old bundle id, and no links to missing notes; every build script mounts the Metal tools first | `scripts/notes-check.sh` (run by `gate.sh`) |
