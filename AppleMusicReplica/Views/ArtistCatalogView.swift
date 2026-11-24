@@ -668,11 +668,11 @@ struct ArtistCatalogView: View {
     /// in the era to the Library for instant listening (files follow from
     /// the Library download button).
     private func sectionHeader(_ text: String, rows: [CatalogRow]) -> some View {
-        HStack(alignment: .center, spacing: 12) {
+        VStack(alignment: .center, spacing: 10) {
             Text(text)
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(Color.white)
-            Spacer()
+                .multilineTextAlignment(.center)
             Button {
                 downloadEra(name: text, rows: rows)
             } label: {
@@ -680,6 +680,7 @@ struct ArtistCatalogView: View {
             }
             .buttonStyle(.universalCompact)
         }
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 20)
         .padding(.top, 26)
     }
