@@ -192,17 +192,9 @@ private struct ArtistCard: View {
         VStack(alignment: .leading, spacing: 0) {
             ArtworkView(url: imageURL, size: 169, cornerRadius: 169 * 0.04 + 1)
                 .artworkOutline(size: 169, cornerRadius: 169 * 0.04 + 1)
-            Text(artist.name)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(.white)
-                .lineLimit(1)
+            ArtistNameRow(artist: artist)
                 .padding(.top, 7)
             HStack(spacing: 3) {
-                if artist.isBest {
-                    Image(systemName: "star.fill")
-                        .font(.system(size: 9))
-                        .foregroundStyle(.yellow)
-                }
                 // Only a problem is worth a word: "Links work" on every card said
                 // nothing (owner). A space keeps every card's height the same.
                 Text(artist.isLinkWorking ? " " : "Links partial")
@@ -215,5 +207,23 @@ private struct ArtistCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 18)
         .contentShape(Rectangle())
+    }
+}
+
+private struct ArtistNameRow: View {
+    let artist: Artist
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Text(artist.name)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+            if artist.isBest {
+                Image(systemName: "star.fill")
+                    .font(.caption2)
+                    .foregroundStyle(.yellow)
+            }
+        }
     }
 }
