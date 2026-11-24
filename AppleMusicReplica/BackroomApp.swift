@@ -191,7 +191,6 @@ struct BackroomApp: App {
             } else {
                 ContentView()
                     .preferredColorScheme(.dark)
-                    .background(TransitionTapRelay.Installer())
                     .emptiedFolderAlert()
                     .fullScreenCover(isPresented: $showOnboarding) {
                         FirstLaunchView {
