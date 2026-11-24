@@ -155,7 +155,7 @@ struct RadioView: View {
     @State private var swipeIsHorizontal: Bool?
 
     @State private var armed = false
-    private let armHaptic = UIImpactFeedbackGenerator(style: .rigid)
+    private let armHaptic = UIImpactFeedbackGenerator(style: .soft)
 
     /// Publishes the drag to the title (fraction of a page) and its neighbour.
     private func syncTitle() {
@@ -208,7 +208,7 @@ struct RadioView: View {
         let armAt = pageWidth * 0.15
         if canMove, !armed, abs(dx) >= armAt {
             armed = true
-            armHaptic.impactOccurred()
+            armHaptic.impactOccurred(intensity: 0.5)
         } else if armed, abs(dx) < armAt * 0.6 {
             armed = false
         }
