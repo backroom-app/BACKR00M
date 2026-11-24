@@ -91,6 +91,7 @@ struct OnlinePlaylistView: View {
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
         .task { await load() }
+        .onChange(of: tracks) { FavoritesStore.shared.remember(tracks) }
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }

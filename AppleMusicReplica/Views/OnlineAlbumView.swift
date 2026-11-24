@@ -143,7 +143,10 @@ struct OnlineAlbumView: View {
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
         .task { await load() }
-        .onChange(of: tracks) { refreshInLibrary() }
+        .onChange(of: tracks) {
+            refreshInLibrary()
+            FavoritesStore.shared.remember(tracks)
+        }
         .onReceive(NotificationCenter.default.publisher(for: .AMRLibraryDidRefresh)) { _ in refreshInLibrary() }
         .task {
             // amp-api ids are Apple's collection ids, i.e. the iTunes provider's.

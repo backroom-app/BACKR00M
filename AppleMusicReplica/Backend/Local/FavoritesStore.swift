@@ -11,6 +11,7 @@ final class FavoritesStore: ObservableObject {
 
     @Published private(set) var songIDs: Set<String> = []
     @Published private(set) var storedItems: [MediaItem] = []
+    private var shownItems: [String: MediaItem] = [:]
 
     private let defaultsKey = "favorites.songs.v1"
     private let itemsKey = "favorites.items.v1"
@@ -46,9 +47,16 @@ final class FavoritesStore: ObservableObject {
         FileDefaults.shared.set(try? JSONEncoder().encode(storedItems), forKey: itemsKey)
     }
 
-    /// The one resolver from a row's backend id to its MediaItem: library first, then stored favorites.
+    /// Streamed songs on screen, so a row can favorite them before they are stored. Not persisted, not in the library.
+    func remember(_ items: [MediaItem]) {
+        for item in items { shownItems[Self.stableKey(item.id)] = item }
+    }
+
+    /// The one resolver from a row's backend id to its MediaItem: library first, then stored favorites, then songs on screen.
     func item(forSourceID id: String) -> MediaItem? {
         let key = Self.stableKey(id)
-        return LocalSearchIndex.shared.songs.first { Self.stableKey($0.id) == key } ?? storedItems.first { Self.stableKey($0.id) == key }
+        return LocalSearchIndex.shared.songs.first { Self.stableKey($0.id) == key }
+            ?? storedItems.first { Self.stableKey($0.id) == key }
+            ?? shownItems[key]
     }
 }
