@@ -119,8 +119,8 @@ class NowPlayingViewModel {
     let banner: Banner
     let miniPlayerNotice: MiniPlayerNotice
     let debug: Debug
-    #if MCUI_UNREAD
     let trackSections: TrackSections
+    #if MCUI_UNREAD
     let appIntents: AppIntents
     #endif
     let windowProperties: WindowProperties
@@ -153,8 +153,8 @@ class NowPlayingViewModel {
         banner = Banner() // 0x1cdec8754
         miniPlayerNotice = MiniPlayerNotice() // 0x1cdec8774
         debug = Debug() // 0x1cdec87ec
-        #if MCUI_UNREAD
         trackSections = TrackSections() // 0x1cdec8830
+        #if MCUI_UNREAD
         appIntents = AppIntents() // 0x1cdec88a4
         #endif
         activeScrubPositionSubject = PassthroughSubject<Double?, Never>() // 0x1cdec8910
@@ -1105,16 +1105,16 @@ extension NowPlayingViewModel.BackgroundArtwork {
         // 0x1cdf5eeb4, 0x1cdf5eec0
 
         // 0x1cdf5eecc, 0x1cdf5eef0
-        // UNREAD 0x1cdf5ef24
+        // 0x1cdf5ef24
 
         // 0x1cdf5ee8c
         // 0x1cdf5ef28, 0x1cdf5ef58, 0x1ee69f000
         // 0x1ce1ee918
         // 0x1cdf5ef58, 0x1cdf5ef78
-        // UNREAD 0x1cdf5ef78, 0x1cdf5ef8c
+        // 0x1cdf5ef78, 0x1cdf5ef8c
 
         // 0x1cdf5ef8c, 0x1cdf5efd4, 0x1cdf5efbc
-        // UNREAD 0x1cdf5efdc
+        // 0x1cdf5efdc
 
         // 0x1cdf5efec, 0x1cdf5f000
 
