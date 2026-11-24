@@ -336,7 +336,7 @@ struct LibraryView: View {
             if library.albums.isEmpty {
                 emptyAlbumsHint
             } else {
-                LazyVGrid(columns: gridColumns, spacing: LibraryAlbumCell.gridGap) {
+                LazyVGrid(columns: gridColumns, spacing: MediaGrid.gap) {
                     ForEach(library.recentAlbums) { album in
                         NavigationLink {
                             LocalAlbumView(album: album)
@@ -402,7 +402,7 @@ struct LibraryView: View {
     }
     private var gridColumns: [GridItem] {
         Array(
-            repeating: GridItem(.flexible(), spacing: LibraryAlbumCell.gridGap, alignment: .leading),
+            repeating: GridItem(.flexible(), spacing: MediaGrid.gap, alignment: .leading),
             count: effectiveColumnCount
         )
     }
@@ -410,7 +410,7 @@ struct LibraryView: View {
         // Measure the grid, never the screen: the columns are `.flexible()`, so
         // the tile must be exactly the width SwiftUI hands the column. The
         // screen fallback only covers the first pass (gridWidth == 0).
-        let spacing = LibraryAlbumCell.gridGap * CGFloat(effectiveColumnCount - 1)
+        let spacing = MediaGrid.gap * CGFloat(effectiveColumnCount - 1)
         let available = gridWidth > 1 ? gridWidth : (UIScreen.main.bounds.width - 40.0)
         return (available - spacing) / CGFloat(effectiveColumnCount)
     }

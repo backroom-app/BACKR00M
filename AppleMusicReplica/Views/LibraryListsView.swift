@@ -1,6 +1,10 @@
 import SwiftUI
 import TipKit
 
+enum MediaGrid {
+    static let gap: CGFloat = 12
+}
+
 // The three Library nav lists (Artists / Albums / Songs) — pushed from
 // LibraryView's nav rows, which were dead buttons. Apple Music's Library tab
 // owns these lists; every one here is the real library view of its section,
@@ -276,12 +280,12 @@ struct LibraryAlbumsView: View {
     private var gridColumnCount: Int { [2, 3, 4].contains(mod.libraryGridColumns) ? mod.libraryGridColumns : 2 }
     private var gridColumns: [GridItem] {
         Array(
-            repeating: GridItem(.flexible(), spacing: LibraryAlbumCell.gridGap, alignment: .leading),
+            repeating: GridItem(.flexible(), spacing: MediaGrid.gap, alignment: .leading),
             count: effectiveColumnCount
         )
     }
     private var cellWidth: CGFloat {
-        let spacing = LibraryAlbumCell.gridGap * CGFloat(effectiveColumnCount - 1)
+        let spacing = MediaGrid.gap * CGFloat(effectiveColumnCount - 1)
         let available = gridWidth > 1 ? gridWidth : (UIScreen.main.bounds.width - 40.0)
         return (available - spacing) / CGFloat(effectiveColumnCount)
     }
@@ -296,7 +300,7 @@ struct LibraryAlbumsView: View {
                     $0.title.localizedStandardCompare($1.title) == .orderedAscending
                 }?.id
                 ScrollView {
-                    LazyVGrid(columns: gridColumns, spacing: LibraryAlbumCell.gridGap) {
+                    LazyVGrid(columns: gridColumns, spacing: MediaGrid.gap) {
                         ForEach(library.albums.sorted {
                             $0.title.localizedStandardCompare($1.title) == .orderedAscending
                         }) { album in
@@ -355,8 +359,6 @@ struct LibraryAlbumCell: View {
     /// Tile width (the grid column's exact width) + whether names show.
     var width: CGFloat = 169
     var showLabels: Bool = true
-    /// The one gap between album tiles, across and down, in every album grid.
-    static let gridGap: CGFloat = 12
     /// Re-renders the cell as download jobs progress and finish.
     @ObservedObject private var downloader = OfflineDownloadManager.shared
 
