@@ -41,9 +41,7 @@ enum AlbumQualityScanner {
     static func scan(_ tracks: [MediaItem]) async -> AlbumQuality? {
         loadIfNeeded()
         let key = signature(tracks)
-        store.lock.lock()
-        let hit = store.albums[key]
-        store.lock.unlock()
+        let hit = store.lock.withLock { store.albums[key] }
         if let hit { return hit }
         var rows: [AlbumQuality.Row] = []
         var counts: [String: Int] = [:]

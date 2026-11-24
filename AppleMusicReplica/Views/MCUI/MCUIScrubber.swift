@@ -1462,7 +1462,7 @@ extension MCUI {
             fn_1ce04c8f0(modifier.viewModel, modifier.markers)
         }
         .onChange(of: modifier.proxy, initial: true) {
-            unread_1ce04e050(modifier.proxy, modifier.viewModel)
+            fn_1ce04e050(modifier.proxy, modifier.viewModel)
         }
         .onChange(of: modifier.displayScale, initial: true) {
             fn_1ce06896c(modifier.viewModel, modifier.displayScale)
@@ -1486,7 +1486,7 @@ extension MCUI.ScrubberPlayhead {
         if oldValue != duration {
             sections.duration = duration
         }
-        unread_1ce070aa8(sections, oldValue)
+        fn_1ce070aa8(sections, oldValue)
         fn_1ce059f98()
     }
 }
@@ -1527,7 +1527,7 @@ func fn_1ce068824(_ viewModel: MCUI.ScrubberViewModel, _ playbackRate: Double) {
 func fn_1ce06891c(_ viewModel: MCUI.ScrubberViewModel, _ sections: [MCUI.ScrubberSection]) {
     // 0x1ce070994
     viewModel.interactionModel.playhead.sections.fn_1ce070994(sections)
-    unread_1ce0534ec(sections, viewModel)
+    fn_1ce0534ec(sections, viewModel.interactionModel)
 }
 
 // 0x1ce04c8f0
@@ -1545,8 +1545,91 @@ func fn_1ce06896c(_ viewModel: MCUI.ScrubberViewModel, _ displayScale: CGFloat) 
     playhead.fn_1ce059f98()
 }
 
-// UNREAD 0x1ce04e050
-func unread_1ce04e050(_ proxy: MCUI.ScrubberProxy?, _ viewModel: MCUI.ScrubberViewModel) { fatalError("UNREAD 0x1ce04e050") }
+// 0x1ce04e050
+func fn_1ce04e050(_ proxy: MCUI.ScrubberProxy?, _ viewModel: MCUI.ScrubberViewModel) {
+    viewModel.proxySubscribers = []
+    guard let proxy else { return }
+    // 0x1ce080b64, 0x1ce04e624
+    proxy.seekSubject
+        .receive(on: DispatchQueue.main)
+        .sink { [weak proxy, weak viewModel] request in
+            fn_1ce04e624(request, proxy, viewModel)
+        }
+        .store(in: &viewModel.proxySubscribers)
+    // 0x1ce080b1c, 0x1ce04e914
+    proxy.actionSubject
+        .receive(on: DispatchQueue.main)
+        .sink { [weak proxy, weak viewModel] action in
+            fn_1ce04e914(action, proxy, viewModel)
+        }
+        .store(in: &viewModel.proxySubscribers)
+}
+
+// 0x1ce04e624
+func fn_1ce04e624(_ request: MCUI.ScrubberProxy.SeekRequest, _ proxy: MCUI.ScrubberProxy?, _ viewModel: MCUI.ScrubberViewModel?) {
+    // 0x1cdeb13fc
+    logger_1e6378348.log("ScrubberViewModel seeking to time \(request.time), animated: \(request.animated) requested by proxy \(String(describing: proxy), privacy: .public)")
+    if let viewModel {
+        // 0x1ce050a60
+        unread_1ce050a60(viewModel, request.animated, request.time)
+    }
+}
+
+// 0x1ce04e914
+func fn_1ce04e914(_ action: MCUI.ScrubberProxy.Action, _ proxy: MCUI.ScrubberProxy?, _ viewModel: MCUI.ScrubberViewModel?) {
+    switch action {
+    case .jump(let interval):
+        // 0x1cdeb13fc
+        logger_1e6378348.log("ScrubberViewModel notifying jumped by \(interval) requested by proxy \(String(describing: proxy), privacy: .public)")
+        if let viewModel {
+            // 0x1ce055808
+            unread_1ce055808(viewModel.interactionModel, interval)
+        }
+    case .showSectionDelimiters(let duration, let delay):
+        logger_1e6378348.log("ScrubberViewModel showing section delimiters for \(String(describing: duration), privacy: .public) seconds requested by proxy \(String(describing: proxy), privacy: .public)")
+        if let viewModel {
+            // 0x1ce053c2c
+            unread_1ce053c2c(viewModel.interactionModel, duration, delay)
+        }
+    case ._setInteractionStateForPPT(let state):
+        logger_1e6378348.log("ScrubberViewModel scrubState changed to \(state.rawValue) requested by proxy \(String(describing: proxy), privacy: .public)")
+        if let viewModel {
+            let interactionModel = viewModel.interactionModel
+            // 0x1ce2028e0
+            if interactionModel.playhead.scrubState != state {
+                // 0x1ce0587bc
+                interactionModel.playhead.fn_1ce0587bc(state)
+                // 0x1ce051c44
+                unread_1ce051c44(interactionModel)
+            }
+        }
+    }
+}
+
+extension MCUI.ScrubberPlayhead {
+    // 0x1ce0587bc
+    func fn_1ce0587bc(_ state: MCUI.ScrubState) {
+        let oldValue = scrubState
+        scrubState = state
+        // 0x1ce057f04
+        unread_1ce057f04(self, oldValue)
+    }
+}
+
+// UNREAD 0x1ce050a60
+func unread_1ce050a60(_ viewModel: MCUI.ScrubberViewModel, _ animated: Bool, _ time: Double) { fatalError("UNREAD 0x1ce050a60") }
+
+// UNREAD 0x1ce055808
+func unread_1ce055808(_ interactionModel: MCUI.ScrubberInteractionViewModel, _ interval: Double) { fatalError("UNREAD 0x1ce055808") }
+
+// UNREAD 0x1ce053c2c
+func unread_1ce053c2c(_ interactionModel: MCUI.ScrubberInteractionViewModel, _ duration: Double?, _ delay: Double) { fatalError("UNREAD 0x1ce053c2c") }
+
+// UNREAD 0x1ce051c44
+func unread_1ce051c44(_ interactionModel: MCUI.ScrubberInteractionViewModel) { fatalError("UNREAD 0x1ce051c44") }
+
+// UNREAD 0x1ce057f04
+func unread_1ce057f04(_ playhead: MCUI.ScrubberPlayhead, _ oldValue: MCUI.ScrubState) { fatalError("UNREAD 0x1ce057f04") }
 
 // 0x1ce051364
 func fn_1ce051364(_ viewModel: MCUI.ScrubberViewModel) {
@@ -1562,8 +1645,14 @@ func fn_1ce051364(_ viewModel: MCUI.ScrubberViewModel) {
     viewModel.widestTrailingTimestamp = global_1e63783f0.string(fromSeconds: duration)
 }
 
-// UNREAD 0x1ce070aa8
-func unread_1ce070aa8(_ sections: MCUI.ScrubberSections, _ oldValue: Double?) { fatalError("UNREAD 0x1ce070aa8") }
+// 0x1ce070aa8
+func fn_1ce070aa8(_ sections: MCUI.ScrubberSections, _ oldValue: Double?) {
+    // 0x1ce202840
+    guard sections.duration != oldValue else { return }
+    // 0x1ce073104, 0x1cdeb13fc, 0x1cdebcb1c
+    logger_1e6378348.log("ScrubberSections.duration changed from \(String(describing: oldValue), privacy: .public) to \(String(describing: sections.duration), privacy: .public)")
+    sections.fn_1ce071ca8()
+}
 
 // 0x1ce058f40
 func fn_1ce058f40(_ playhead: MCUI.ScrubberPlayhead, _ oldValue: Double) {
@@ -1574,8 +1663,23 @@ func fn_1ce058f40(_ playhead: MCUI.ScrubberPlayhead, _ oldValue: Double) {
     playhead.latestDate = nil
 }
 
-// UNREAD 0x1ce0534ec
-func unread_1ce0534ec(_ sections: [MCUI.ScrubberSection], _ viewModel: MCUI.ScrubberViewModel) { fatalError("UNREAD 0x1ce0534ec") }
+// 0x1ce0534ec
+func fn_1ce0534ec(_ sections: [MCUI.ScrubberSection], _ interactionModel: MCUI.ScrubberInteractionViewModel) {
+    // 0x1ce202908
+    var section: MCUI.ScrubberSection? = nil
+    for candidate in sections.reversed() where candidate.startTime <= interactionModel.playhead.playheadPositionTime {
+        section = candidate
+        break
+    }
+    // 0x1ce202ed0, 0x1ce07d9d0, 0x1ce053338
+    let current = interactionModel.currentSection
+    if current?.title == section?.title && current?.startTime == section?.startTime { return }
+    interactionModel.currentSection = section
+    if let section {
+        // 0x1d0151ff0
+        UIAccessibility.post(notification: .announcement, argument: section.title)
+    }
+}
 
 // 0x1ce202634
 extension MCUI.Scrubber.CompanionViews: View {
