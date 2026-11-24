@@ -265,13 +265,12 @@ private struct ModuleSettingsView: View {
                 }
             }
 
-            Section {
+            ListActionSection(sideInset: ListActionSection<EmptyView>.buttonInset) {
                 Button("Remove Module", role: .destructive) {
                     ModuleRegistry.shared.uninstall(moduleID: module.moduleID)
                     dismiss()
                 }
-                .buttonStyle(.universal)
-                .universalButtonRow()
+                .buttonStyle(.universalDestructive)
             }
         }
         .navigationTitle(module.name)

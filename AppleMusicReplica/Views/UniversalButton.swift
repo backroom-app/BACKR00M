@@ -38,6 +38,30 @@ extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
     static var appleSignIn: Self { SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()) }
 }
 
+struct GlassPillButtonStyle: ButtonStyle {
+    var useFullWidth = true
+    var padding: CGFloat = 14
+    var horizontalPadding: CGFloat?
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.medium))
+            .foregroundStyle(configuration.role == .destructive ? Color.red : Color.white)
+            .opacity(isEnabled ? 1 : 0.4)
+            .frame(maxWidth: useFullWidth ? .infinity : nil)
+            .padding(.vertical, padding)
+            .padding(.horizontal, horizontalPadding ?? padding)
+            .contentShape(Capsule())
+            .actionGlass(in: Capsule())
+    }
+}
+
+extension ButtonStyle where Self == GlassPillButtonStyle {
+    static var glassPill: Self { GlassPillButtonStyle() }
+    static var glassPillCompact: Self { GlassPillButtonStyle(useFullWidth: false, padding: 6, horizontalPadding: 14) }
+}
+
 struct ArtistPlayButton: View {
     let action: () -> Void
 

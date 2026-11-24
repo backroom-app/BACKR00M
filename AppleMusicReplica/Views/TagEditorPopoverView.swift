@@ -42,13 +42,13 @@ struct TagEditorPopoverView: View {
                             PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                                 Label("Choose Cover from Photos…", systemImage: "photo.on.rectangle")
                             }
-                            .buttonStyle(.universalCompact)
+                            .buttonStyle(.glassPillCompact)
                             Button {
                                 pasteArtworkFromClipboard()
                             } label: {
                                 Label("Paste Image from Clipboard", systemImage: "doc.on.clipboard")
                             }
-                            .buttonStyle(.universalCompact)
+                            .buttonStyle(.glassPillCompact)
                         }
                     }
                 }
@@ -95,12 +95,11 @@ struct TagEditorPopoverView: View {
                     }
                 }
 
-                Section {
+                ListActionSection(sideInset: ListActionSection<EmptyView>.buttonInset) {
                     Button("Reset to Embedded File Tags", role: .destructive) {
                         resetOverrides()
                     }
-                    .buttonStyle(.universal)
-                    .universalButtonRow()
+                    .buttonStyle(.glassPill)
                 }
             }
             .navigationTitle(isSingleTrack ? "Edit Song Tags" : "Edit Album Tags")

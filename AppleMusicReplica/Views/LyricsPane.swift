@@ -869,18 +869,15 @@ struct AttachLyricsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
+                ListActionSection(header: "From File",
+                                  footer: "Imports and pins the lyrics to “\(track.title)”, and saves an offline sidecar copy.",
+                                  sideInset: ListActionSection<EmptyView>.buttonInset) {
                     Button {
                         showFileImporter = true
                     } label: {
                         Label("Import .lrc / .ttml / .txt File…", systemImage: "doc.badge.plus")
                     }
-                    .buttonStyle(.universal)
-                    .universalButtonRow()
-                } header: {
-                    Text("From File")
-                } footer: {
-                    Text("Imports and pins the lyrics to “\(track.title)”, and saves an offline sidecar copy.")
+                    .buttonStyle(.glassPill)
                 }
 
                 Section {
@@ -896,7 +893,7 @@ struct AttachLyricsSheet: View {
                             }
                         }
                     }
-                    .buttonStyle(.universal)
+                    .buttonStyle(.glassPill)
                     .universalButtonRow()
                     .disabled(isSearching || searchTitle.trimmingCharacters(in: .whitespaces).isEmpty)
 
@@ -937,14 +934,13 @@ struct AttachLyricsSheet: View {
                     TextEditor(text: $pastedText)
                         .frame(minHeight: 130)
                         .font(.system(size: 13, design: .monospaced))
-                    HStack {
+                    HStack(spacing: 8) {
                         Button("Paste from Clipboard") {
                             if let clip = UIPasteboard.general.string {
                                 pastedText = clip
                             }
                         }
-                        .buttonStyle(.universalCompact)
-                        Spacer()
+                        .buttonStyle(.glassPill)
                         Button("Save Pasted Lyrics") {
                             if let parsed = LyricsService.parseUserAttachedText(pastedText, sourceLabel: "Attached") {
                                 attach(parsed)
@@ -952,7 +948,7 @@ struct AttachLyricsSheet: View {
                                 errorMessage = "Couldn't parse any lyric lines from the text."
                             }
                         }
-                        .buttonStyle(.universalCompact)
+                        .buttonStyle(.glassPill)
                         .disabled(pastedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 } header: {
