@@ -43,6 +43,6 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Finish every item of a multi-item request before reporting | judgment: checklist with every ask, report only when all are done |
 
 Start here: `docs/mcui-notes/HANDOFF-2026-11-23.md`
-Buttons/favorites/swipe work: `docs/HANDOFF-2026-11-24-evening.md`
+Buttons/favorites/swipe work: `docs/HANDOFF-2026-11-24-night.md`
 
 @TODO.md
