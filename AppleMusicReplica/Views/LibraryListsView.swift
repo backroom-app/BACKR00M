@@ -396,11 +396,8 @@ struct LibraryAlbumsView: View {
                 ScrollView {
                     LazyVGrid(columns: gridColumns, spacing: MediaGrid.gap) {
                         ForEach(sortedAlbums) { album in
-                            Button { zoomGrid.open(album) } label: {
-                            LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70)
-                                .albumZoomAnchor(album.id, in: zoomGrid)
-                        }
-                        .buttonStyle(.plain)
+                            LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70,
+                                             zoom: zoomGrid)
                         // UI lift, not an image card: no custom preview (the
                         // platter rounds it like a photo). The lift silhouette
                         // is squared so the art's top corners read square.
@@ -444,6 +441,7 @@ struct LibraryAlbumCell: View {
     /// Tile width (the grid column's exact width) + whether names show.
     var width: CGFloat = 169
     var showLabels: Bool = true
+    var zoom: AlbumZoomGrid?
 
     var body: some View {
         let tight = width < 100
@@ -456,6 +454,7 @@ struct LibraryAlbumCell: View {
         VStack(alignment: .leading, spacing: tight ? 4 : 0) {
             ArtworkView(url: album.artworkURL, size: width, cornerRadius: corner)
                 .animatedCover(album: album.title, artist: album.artistName, cornerRadius: corner)
+                .albumZoomSource(album, in: zoom, side: width)
             if showLabels {
                 // Library is where download lives (not the album screen);
                 // the icon's three states live in AlbumDownloadIcon.
@@ -464,6 +463,7 @@ struct LibraryAlbumCell: View {
             }
         }
         .frame(width: width, alignment: .leading)
+        .albumZoomTap(album, in: zoom)
     }
 }
 
