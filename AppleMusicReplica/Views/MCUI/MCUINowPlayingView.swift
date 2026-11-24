@@ -2265,18 +2265,6 @@ extension MCUI.NowPlayingView {
             showControls = true
         }
 
-        // 0x1ce0bad5c
-        var body: some View { unread_1ce0ba284() }
-
-        // UNREAD 0x1ce0ba284
-        func unread_1ce0ba284() -> some View { fatalError("UNREAD 0x1ce0ba284") }
-    }
-
-    // 0x1ce244510
-    struct ControlsView: View {
-        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics
-        var showControls: Bool
-
         // 0x1ce0babd0
         init(showControls: Bool) {
             _deviceMetrics = Environment(\.mcuiDeviceMetrics)   // 0x1ce207970
