@@ -220,8 +220,7 @@ screen; `Vitrine/` is the ported fullscreen now-playing engine.
   `LNPopupController.mm`). Do not delete these as dead code without asking:
   they are the previous choreography, kept on purpose.
 - `Views/BackdropEngine.swift` / `NativeBackdrop.swift` / `PanacheDirect.swift`
-  draw the animated backdrop. Their numbers are device-measured; `CHECKLIST.md`
-  is the rulebook for changing anything numeric.
+  draw the animated backdrop. Their numbers are device-measured.
 
 ## Conventions worth keeping
 
