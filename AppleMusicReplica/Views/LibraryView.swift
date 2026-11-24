@@ -372,6 +372,7 @@ struct LibraryView: View {
                             albumCell(album)
                                 .matchedTransitionSource(id: album.id, in: zoomNS)
                                 .tileFrame(album.id, in: albumTileFrames)
+                                .logsTileLifecycle(album.title)
                         }
                         .buttonStyle(.plain)
                         .logsTileTap(album.title)
