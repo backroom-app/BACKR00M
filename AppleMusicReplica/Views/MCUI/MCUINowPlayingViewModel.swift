@@ -95,7 +95,11 @@ enum NPVM {
     var snapshotTask: Task<Void, Never>? = nil
     var cancellables: Set<AnyCancellable> = []
 }
-@Observable final class TrackSections {}
+@Observable final class TrackSections {
+    var sections: [Cell] = []   // 0x1cdec8844
+    // 0x1ce23f9a0
+    class Cell {}
+}
 @Observable final class AppIntents {
     var appEntityIdentifier: EntityIdentifier?   // 0x1ce24b70c, 0x1e7910f28
 }
