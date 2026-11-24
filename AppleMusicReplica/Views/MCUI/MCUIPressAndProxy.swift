@@ -29,7 +29,7 @@ extension MCUI {
     }
 
     // 0x1ce24ba98
-    class NowPlayingVideoPlayerDelegate: NSObject {
+    @MainActor class NowPlayingVideoPlayerDelegate: NSObject {
         var becomeFirstResponder: (@MainActor () -> Void)?                     // 0x1ce1ad880
         var isVideoFullscreenSubject = CurrentValueSubject<Bool, Never>(false)  // 0x1ce1ad7cc
         var isVideoObscuringContentSubject = CurrentValueSubject<Bool, Never>(false) // 0x1ce1ad7f8
