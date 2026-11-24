@@ -22,9 +22,9 @@ struct SwipePager<Page: View>: View {
     @State private var pendingPage: Int?
     @State private var heldNeighbor: Int?
     @State private var dragBase: CGFloat = 0
-    @State private var slideStart = Date.distantPast
+    @State private var slide = PageSlide()
     @State private var slideDirection: CGFloat = 0
-    @State private var caught = false
+    @State private var caught = PageSwipeCatch.none
     @State private var rawDx: CGFloat = 0
     @State private var openingDx: CGFloat = 0
     private static var armHaptic: UIImpactFeedbackGenerator { PagerHaptic.shared }
@@ -49,13 +49,12 @@ struct SwipePager<Page: View>: View {
             dragging = true
             hapticFired = false
             Self.armHaptic.prepare()
-            dragBase = 0
-            caught = pendingPage != nil
+            let now = Date()
+            caught = pendingPage != nil ? .sliding : (slide.moving(at: now) ? .settling : .none)
+            dragBase = caught == .none ? 0 : slide.offset(at: now)
+            pendingPage = nil
+            slide = PageSlide()
             heldNeighbor = nil
-            if pendingPage != nil {
-                pendingPage = nil
-                dragBase = slideDirection * pageWidth * PageSwipeLanding.slideProgress(since: slideStart)
-            }
         }
         rawDx = dx
         if openingDx == 0 { openingDx = dx }
@@ -75,7 +74,7 @@ struct SwipePager<Page: View>: View {
 
     private func swipeEnded(_ velocity: CGFloat) {
         guard dragging else { return }
-        defer { dragging = false; armed = false; caught = false; hapticFired = false }
+        defer { dragging = false; armed = false; caught = .none; hapticFired = false }
         let index = page
         let target = PageSwipeLanding.target(index: index, count: count, dragX: dragX, velocity: velocity,
                                              armed: armed, caught: caught, rawDx: rawDx, slideDirection: slideDirection,
@@ -84,7 +83,8 @@ struct SwipePager<Page: View>: View {
         guard target != index else {
             heldNeighbor = neighborIndex
             heightDriver.run(from: heightProgress, to: 0, duration: 0.3) { heightProgress = $0 }
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+            slide = PageSlide(from: dragX, to: 0, start: Date())
+            withAnimation(PageSwipeLanding.settle) {
                 dragX = 0
             } completion: {
                 if dragX == 0 { heldNeighbor = nil }
@@ -94,7 +94,7 @@ struct SwipePager<Page: View>: View {
         fireArmHaptic()
         let direction: CGFloat = target > index ? -1 : 1
         pendingPage = target
-        slideStart = Date()
+        slide = PageSlide(from: dragX, to: direction * pageWidth, start: Date(), landsPage: true)
         slideDirection = direction
         heightDriver.run(from: heightProgress, to: 1, duration: 0.2) { heightProgress = $0 }
         withAnimation(PageSwipeLanding.slide) {
