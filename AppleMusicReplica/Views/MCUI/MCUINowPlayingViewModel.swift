@@ -100,7 +100,7 @@ enum NPVM {
     var appEntityIdentifier: EntityIdentifier?   // 0x1ce24b70c, 0x1e7910f28
 }
 
-class NowPlayingViewModel: ObservableObject {
+@MainActor class NowPlayingViewModel: ObservableObject {
     let primaryMetadata: PrimaryMetadata
     let metrics: Metrics
     let presentation: Presentation
@@ -624,7 +624,7 @@ extension MCUI.NPVM {
         }
     }
     // 0x1ce2499d0, 0x1cdec8774, 0x1cdec87e0
-    @Observable final class MiniPlayerNotice {
+    @MainActor @Observable final class MiniPlayerNotice {
         var noticeSession: NoticeSession? = nil
         var miniPlayerContentPosition: MiniPlayerContentPosition = .default
         var hideTask: Task<Void, Never>? = nil
@@ -710,7 +710,7 @@ extension MCUI.NPVM {
             }
         }
         // 0x1ce1569b0
-        func fn_1ce1569b0(_ a: MiniPlayerNotice, _ b: NoticeSession, _ c: Duration, _ animated: Bool) {
+        @MainActor func fn_1ce1569b0(_ a: MiniPlayerNotice, _ b: NoticeSession, _ c: Duration, _ animated: Bool) {
             let task = Task<Void, Never> { @MainActor [weak a] in
                 // 0x1ce156e50
                 try? await Task.sleep(for: c)   // 0x1ce157030, 0x1ce19b9d0
@@ -725,7 +725,7 @@ extension MCUI.NPVM {
         }
     }
     // 0x1ce1560d8
-    func fn_1ce1560d8(_ a: MiniPlayerNotice) -> Task<Void, Never>? {
+    @MainActor func fn_1ce1560d8(_ a: MiniPlayerNotice) -> Task<Void, Never>? {
         return a.hideTask
     }
     // 0x1ce23e0cc, 0x1cdff2790
@@ -792,12 +792,12 @@ extension MCUI.NPVM {
     // 0x1ce2446dc, 0x1e8a93a10
     final class NowPlayingHostedContentSession {
         // 0x1e63785c8, 0x1e63659c8, 0x1ce0bd288
-        static var global_1e63785c8: [String: NowPlayingHostedContentSession] = [:]
+        nonisolated(unsafe) static var global_1e63785c8: [String: NowPlayingHostedContentSession] = [:]
         weak var viewController: (any NowPlayingHostedViewController)?
     }
     // 0x1ce23e858, 0x1cdffd62c
     // 0x1ce14dc44, 0x1cdeeee24, 0x1cdeeeb38, 0x1cdffb04c
-    @Observable final class HostedContent {
+    @MainActor @Observable final class HostedContent {
         // 0x1ce23ea6c, 0x1cdffce00
         struct Transition: Equatable { var from: NowPlayingHostedContentID?; var to: NowPlayingHostedContentID? }
         var contentAvailability: [NowPlayingHostedContentID: Bool]   // 0x1cdffd664
@@ -1136,7 +1136,7 @@ import Observation
 
 #endif
 // 0x1cdee44d4
-private func unread_1cdffb234(_ apply: () -> Void, _ onChange: @escaping () -> Void) { fatalError("UNREAD 0x1cdffb234") }
+private func unread_1cdffb234(_ apply: @MainActor () -> Void, _ onChange: @escaping @MainActor () -> Void) { fatalError("UNREAD 0x1cdffb234") }
 extension MCUI {
     // 0x1cdfb49a8, 0x1e79089e0
     static let global_1e79089e8 = Double(Float(bitPattern: 0x3c088889) / UIAnimationDragCoefficient())
