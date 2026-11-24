@@ -540,9 +540,18 @@ struct ArtistCustomGroup: Codable, Identifiable, Equatable {
     var albumIDs: [String]
 }
 
+enum ArtistPagePlaceholders {
+    #if DEBUG
+    static let count = 2
+    #else
+    static let count = 0
+    #endif
+}
+
 enum ArtistPage: Hashable {
     case group(ArtistAlbumGroup)
     case custom(String)
+    case placeholder(Int)
 
     var customID: String? {
         if case .custom(let id) = self { return id }
@@ -724,6 +733,7 @@ struct LocalArtistCatalogView: View {
         let present = Set(sections(from: artistTracks).map(\.group))
         return ArtistAlbumGroup.allCases.filter(present.contains).map(ArtistPage.group)
             + customStore.groups(for: artistName).map { ArtistPage.custom($0.id) }
+            + (0..<ArtistPagePlaceholders.count).map(ArtistPage.placeholder)
     }
 
     private func sections(for page: ArtistPage, in all: [EraSection]) -> [EraSection] {
@@ -733,6 +743,8 @@ struct LocalArtistCatalogView: View {
         case .custom(let id):
             let ids = Set(customStore.groups(for: artistName).first { $0.id == id }?.albumIDs ?? [])
             return all.filter { $0.albumID.map(ids.contains) ?? false }
+        case .placeholder:
+            return []
         }
     }
 
@@ -778,7 +790,12 @@ struct LocalArtistCatalogView: View {
                 ForEach(list) { section in
                     eraSectionView(section)
                 }
-                if list.isEmpty {
+                if case .placeholder(let n) = page {
+                    Text("Placeholder page \(n + 1)")
+                        .font(.system(size: 15))
+                        .foregroundStyle(.secondary)
+                        .padding(20)
+                } else if list.isEmpty {
                     Text(filter.isEmpty ? "No songs for this artist." : "No tracks matched “\(filter)”.")
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
@@ -805,7 +822,7 @@ struct LocalArtistCatalogView: View {
                     .allowsHitTesting(false)
             }
         }
-        .gesture(HorizontalPageSwipe(onChanged: swipeChanged, onEnded: swipeEnded))
+        .gesture(HorizontalPageSwipe(pageCount: list.count, onChanged: swipeChanged, onEnded: swipeEnded))
         .overlay {
             if list.count > 1 {
                 StatsPageDots(count: list.count, index: index)
