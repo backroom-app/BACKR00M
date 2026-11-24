@@ -22,20 +22,16 @@ struct LibraryAlbumsHeader: View {
                 .foregroundStyle(.white)
             Spacer()
             Menu {
-                    Picker("Sort", selection: $sort) {
-                        ForEach(AlbumSort.allCases) { Text($0.label).tag($0) }
-                    }
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 22, height: 21, alignment: .trailing)
-                        .contentShape(Rectangle())
+                Picker("Sort", selection: $sort) {
+                    ForEach(AlbumSort.allCases) { Text($0.label).tag($0) }
                 }
-                .plainMenuTint()
-                .opacity(editing ? 0.3 : 1)
-                .disabled(editing)
-            Button {
+            } label: {
+                HeaderTrailingGlyph(systemName: "arrow.up.arrow.down")
+            }
+            .plainMenuTint()
+            .opacity(editing ? 0.3 : 1)
+            .disabled(editing)
+            HeaderTrailingIcon(systemName: editing ? "checkmark" : "pencil") {
                 if editing {
                     editing = false
                 } else {
@@ -43,16 +39,7 @@ struct LibraryAlbumsHeader: View {
                     editing = true
                 }
                 TouchLog.log("library album edit \(editing ? "began" : "ended")")
-            } label: {
-                Image(systemName: editing ? "checkmark" : "pencil")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 22, height: 21, alignment: .trailing)
-                    .padding(11)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .padding(-11)
             HeaderTrailingIcon(systemName: "arrow.clockwise", action: onReload)
                 .opacity(editing ? 0.3 : 1)
                 .disabled(editing)
