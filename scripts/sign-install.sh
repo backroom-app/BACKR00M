@@ -28,6 +28,7 @@ if [ "${1:-}" != "--no-build" ]; then
   # xcodebuild ever starts) even though the toolchain image is verifiably
   # mounted. The probe is a reliability check, not a requirement.
   [ "${AMR_SKIP_METAL:-0}" = "1" ] || "$(dirname "$0")/ensure-metal-toolchain.sh"
+  "$(dirname "$0")/check-signing.sh" || true
   # project.yml is the source of truth: regenerate before every build so a
   # Swift file on disk can never be missing from its target (the Build 24
   # "cannot find KeychainStore in scope" failure). Bump the build number in
