@@ -41,6 +41,18 @@ struct OnlineArtistView: View {
     /// fallback). Cached on disk per artist ID.
     @State private var logoFile: URL?
 
+    init(artist: OnlineArtist) {
+        self.artist = artist
+        guard let content = SearchService.shared.cachedArtistContent(for: artist) else { return }
+        _songs = State(initialValue: content.songs)
+        _albums = State(initialValue: content.albums)
+        _videos = State(initialValue: content.videos)
+        _bannerURL = State(initialValue: content.bannerURL)
+        _page = State(initialValue: content.page)
+        _logoFile = State(initialValue: ArtistLogo.cachedFile(artistID: artist.artistID))
+        _isLoading = State(initialValue: false)
+    }
+
     // MARK: - Section data (page-first, iTunes fallback)
 
     /// Cards scraped from the named page shelf, if the fetch landed.

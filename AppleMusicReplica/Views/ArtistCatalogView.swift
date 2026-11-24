@@ -659,13 +659,14 @@ struct ArtistCatalogView: View {
     /// in the era to the Library for instant listening (files follow from
     /// the Library download button).
     private func sectionHeader(_ text: String, rows: [CatalogRow]) -> some View {
-        ArtistSectionHeader(title: text, subtitle: eraDescriptions[text]) {
-            Button {
-                downloadEra(name: text, rows: rows)
-            } label: {
-                Label("Download Era", systemImage: DownloadMenuSymbol.name)
-            }
-            .buttonStyle(.universalCompact)
+        let items = rows.compactMap { row -> MediaItem? in
+            guard let url = resolvedURLs[row.track.stableID] else { return nil }
+            return makeItem(row, url: url)
+        }
+        return ArtistSectionHeader(title: text, subtitle: eraDescriptions[text]) {
+            EraActionRow(items: items,
+                         downloadItems: OfflineDownloadManager.filterLatestVersions(items),
+                         onDownload: { downloadEra(name: text, rows: rows) })
         }
     }
 

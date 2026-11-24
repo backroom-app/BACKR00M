@@ -296,6 +296,47 @@ enum LaunchHooks {
             }
             NSLog("[AMR-SEARCHTEST] done")
         }
+        // AMR_PERF="artist name": times the artist page data three times in a
+        // row (first = network, rest = remembered) and, for the first five
+        // albums, the file-info lookup before and after a scan. Run it twice
+        // across two launches: the second launch's "before" is the saved copy.
+        if let name = ProcessInfo.processInfo.environment["AMR_PERF"] {
+            func ms(_ since: CFAbsoluteTime) -> Int { Int((CFAbsoluteTimeGetCurrent() - since) * 1000) }
+            let term = name.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? name
+            if let url = URL(string: "https://itunes.apple.com/search?term=\(term)&entity=musicArtist&limit=1"),
+               let (data, _) = try? await URLSession.shared.data(from: url),
+               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let hit = (root["results"] as? [[String: Any]])?.first,
+               let id = hit["artistId"] as? Int {
+                let artist = OnlineArtist(provider: .itunes, artistID: String(id),
+                                          name: hit["artistName"] as? String ?? name,
+                                          artworkURL: nil, subtitle: "Artist")
+                for pass in 1...3 {
+                    let t0 = CFAbsoluteTimeGetCurrent()
+                    let content = try? await SearchService.shared.artistContent(for: artist)
+                    NSLog("[AMR-PERF] artist \"%@\" pass %d: %dms (%d songs, %d albums)",
+                          artist.name, pass, ms(t0), content?.songs.count ?? -1, content?.albums.count ?? -1)
+                }
+            } else {
+                NSLog("[AMR-PERF] artist lookup failed for \"%@\"", name)
+            }
+            await MediaLibrary.shared.refresh()
+            let albums = await MainActor.run { Array(MediaLibrary.shared.albums.prefix(5)) }
+            for album in albums {
+                let tracks = AlbumPresentation.canonicalOrder(album.tracks)
+                let c0 = CFAbsoluteTimeGetCurrent()
+                let before = AlbumQualityScanner.cached(tracks)
+                let beforeMs = ms(c0)
+                let s0 = CFAbsoluteTimeGetCurrent()
+                _ = await AlbumQualityScanner.scan(tracks)
+                let scanMs = ms(s0)
+                let a0 = CFAbsoluteTimeGetCurrent()
+                _ = AlbumQualityScanner.cached(tracks)
+                NSLog("[AMR-PERF] file info \"%@\": first lookup %dms (%@), scan %dms, lookup after %dms",
+                      album.title, beforeMs, before == nil ? "miss" : "saved copy", scanMs, ms(a0))
+            }
+            NSLog("[AMR-PERF] done")
+        }
         #endif
         // ROUND 47 autonomous-probe hook: `-AMR-cycle` runs a full
         // open→dismiss→open→dismiss→open cycle (muted) so the transition

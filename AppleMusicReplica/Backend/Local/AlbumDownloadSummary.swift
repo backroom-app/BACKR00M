@@ -1,0 +1,53 @@
+import Foundation
+
+enum AlbumDownloadPhase: Equatable {
+    case idle
+    case estimating
+    case downloading
+    case downloaded
+}
+
+struct DownloadJobSnapshot: Equatable {
+    var progress: Double
+    var isCompleted: Bool
+    var error: String?
+}
+
+enum TrackDownloadStatus: Equatable {
+    case offline
+    case downloading(Double)
+    case notDownloaded
+    case skipped
+
+    static func make(isOffline: Bool, job: DownloadJobSnapshot?, skipped: Bool = false) -> TrackDownloadStatus {
+        if skipped { return .skipped }
+        if isOffline { return .offline }
+        guard let job else { return .notDownloaded }
+        if job.error != nil { return .notDownloaded }
+        if job.isCompleted { return .offline }
+        return .downloading(job.progress)
+    }
+}
+
+enum AlbumDownloadSummary {
+    static func phase(_ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase {
+        let counted = statuses.filter { $0 != .skipped }
+        if counted.contains(where: { if case .downloading = $0 { return true } else { return false } }) { return .downloading }
+        if !counted.isEmpty, counted.allSatisfy({ $0 == .offline }) { return .downloaded }
+        return .idle
+    }
+
+    static func fraction(_ statuses: [TrackDownloadStatus]) -> Double {
+        let counted = statuses.filter { $0 != .skipped }
+        guard !counted.isEmpty else { return 1 }
+        var total = 0.0
+        for status in counted {
+            switch status {
+            case .offline: total += 1
+            case .downloading(let progress): total += max(0.02, progress)
+            case .notDownloaded, .skipped: break
+            }
+        }
+        return min(1, total / Double(counted.count))
+    }
+}

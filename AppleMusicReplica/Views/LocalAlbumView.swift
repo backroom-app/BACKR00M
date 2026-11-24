@@ -346,15 +346,8 @@ struct LocalAlbumView: View {
     }
 
     private func start(_ tracks: [MediaItem], shuffled: Bool) {
-        guard !tracks.isEmpty else { return }
-        if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<tracks.count) : 0
-        Task {
-            do {
-                try await player.play(tracks[first], queue: tracks)
-            } catch {
-                playbackError = playFailureMessage(error, tracks: tracks)
-            }
+        StartPlayback.album(tracks, shuffled: shuffled) { error in
+            playbackError = playFailureMessage(error, tracks: tracks)
         }
     }
 

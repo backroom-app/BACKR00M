@@ -765,10 +765,12 @@ struct LocalArtistCatalogView: View {
                 .padding(.top, 26)
         }
         ArtistSectionHeader(title: section.name, subtitle: section.subtitle) {
-            ArtistPlayButton {
-                guard let first = section.tracks.first else { return }
-                Task { try? await player.play(first, queue: section.tracks) }
-            }
+            EraActionRow(items: section.tracks,
+                         downloadItems: section.tracks,
+                         onDownload: {
+                             let streams = section.tracks.filter(AlbumDownloads.isStream)
+                             Task { await OfflineDownloadManager.shared.downloadBatch(streams, label: section.name) }
+                         })
         }
 
         ForEach(Array(section.tracks.enumerated()), id: \.element.id) { idx, track in

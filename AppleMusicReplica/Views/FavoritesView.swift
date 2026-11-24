@@ -93,10 +93,7 @@ struct FavoritesView: View {
     }
 
     private func start(shuffled: Bool) {
-        guard !items.isEmpty else { return }
-        if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<items.count) : 0
-        Task { try? await player.play(items[first], queue: items) }
+        StartPlayback.album(items, shuffled: shuffled)
     }
 
     private func playAt(_ index: Int) {

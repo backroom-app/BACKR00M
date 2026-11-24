@@ -468,6 +468,13 @@ final class SearchService: ObservableObject {
     private var artistInFlight: [String: Task<ArtistContent, Error>] = [:]
     private static let artistFreshSeconds: TimeInterval = 30 * 60
 
+    func cachedArtistContent(for artist: OnlineArtist) -> ArtistContent? {
+        let key = "\(artist.provider.rawValue)|\(artist.artistID)"
+        guard let hit = artistCache.value(for: key),
+              Date().timeIntervalSince(hit.fetched) < Self.artistFreshSeconds else { return nil }
+        return hit.content
+    }
+
     func artistContent(for artist: OnlineArtist) async throws -> ArtistContent {
         let key = "\(artist.provider.rawValue)|\(artist.artistID)"
         if let hit = artistCache.value(for: key), Date().timeIntervalSince(hit.fetched) < Self.artistFreshSeconds {

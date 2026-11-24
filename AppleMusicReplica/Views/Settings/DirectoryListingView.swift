@@ -109,11 +109,7 @@ struct DirectoryListingView: View {
 
     private func playDirectory(shuffled: Bool) {
         let queue = audioFiles.map { track(for: $0) }
-        guard !queue.isEmpty else { return }
-        let player = MusicBackend.shared.player
-        if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<queue.count) : 0
-        Task { try? await player.play(queue[first], queue: queue) }
+        StartPlayback.album(queue, shuffled: shuffled)
     }
 
     private func playFile(at index: Int) {
