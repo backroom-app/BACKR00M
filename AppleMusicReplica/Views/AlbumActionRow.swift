@@ -23,6 +23,10 @@ struct AlbumActionRow<Third: View>: View {
 /// Dark circular header action (shuffle / download / +): 48pt circle,
 /// control-background fill, white glyph — the trace's side buttons.
 extension View {
+    func actionGlass<S: Shape>(in shape: S) -> some View {
+        glassEffect(.clear.interactive(), in: shape)
+    }
+
     func removeDownloadsDialog(isPresented: Binding<Bool>,
                                onlyRemoveDownload: @escaping () -> Void,
                                deleteFromLibrary: (() -> Void)?) -> some View {
@@ -48,25 +52,22 @@ struct EraActionRow: View {
     @State private var confirmRemove = false
 
     var body: some View {
-        let canDownload = AlbumDownloads.hasStreams(downloadItems)
         let phase = AlbumDownloads.phase(downloadItems)
         AlbumActionRow(
-            hasThird: canDownload,
+            hasThird: true,
             onPlay: { StartPlayback.album(items, shuffled: false) },
             onShuffle: { StartPlayback.album(items, shuffled: true) }
         ) {
-            if canDownload {
-                AlbumDownloadControl(phase: phase, fraction: AlbumDownloads.fraction(downloadItems)) {
-                    switch phase {
-                    case .downloaded: confirmRemove = true
-                    case .idle: onDownload()
-                    case .estimating, .downloading: break
-                    }
+            AlbumDownloadControl(phase: phase, fraction: AlbumDownloads.fraction(downloadItems)) {
+                switch phase {
+                case .downloaded: confirmRemove = true
+                case .idle: onDownload()
+                case .estimating, .downloading: break
                 }
-                .removeDownloadsDialog(isPresented: $confirmRemove,
-                                       onlyRemoveDownload: removeDownloads,
-                                       deleteFromLibrary: nil)
             }
+            .removeDownloadsDialog(isPresented: $confirmRemove,
+                                   onlyRemoveDownload: removeDownloads,
+                                   deleteFromLibrary: nil)
         }
     }
 
@@ -89,8 +90,7 @@ struct CircleActionButton: View {
                 .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 48, height: 48)
-                .background(Circle().fill(Color.white.opacity(0.08)))
-                .overlay(Circle().stroke(Color.white.opacity(0.04), lineWidth: 1))
+                .actionGlass(in: Circle())
         }
         .buttonStyle(.plain)
     }
@@ -120,11 +120,8 @@ struct ActionPill: View {
             }
             .foregroundStyle(transparent ? .white : .black)
             .frame(width: 160, height: 48)
-            .background(transparent ? Color.white.opacity(0.08) : Color.white)
-            .overlay {
-                if transparent { Capsule().stroke(Color.white.opacity(0.04), lineWidth: 1) }
-            }
-            .clipShape(Capsule())
+            .background(transparent ? Color.clear : Color.white, in: Capsule())
+            .actionGlass(in: Capsule())
         }
         .buttonStyle(.plain)
     }
