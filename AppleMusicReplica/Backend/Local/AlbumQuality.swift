@@ -26,12 +26,10 @@ enum AlbumQualityScanner {
         .urls(for: .cachesDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("album-quality.json")
 
-    /// Lookup for first paint, safe on the main actor: answers only from what
-    /// is already in memory (nil until the first scan has loaded the file).
     static func cached(_ tracks: [MediaItem]) -> AlbumQuality? {
+        loadIfNeeded()
         let key = signature(tracks)
         store.lock.lock(); defer { store.lock.unlock() }
-        guard store.loaded else { return nil }
         return store.albums[key]
     }
 
