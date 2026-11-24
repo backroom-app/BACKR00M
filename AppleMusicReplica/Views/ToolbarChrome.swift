@@ -87,6 +87,10 @@ extension View {
         modifier(PlainMenuTintModifier())
     }
 
+    func controlAccent() -> some View {
+        tint(ModSettings.accent)
+    }
+
     func deleteSwipeAction(_ action: @escaping () -> Void) -> some View {
         swipeActions(edge: .trailing) {
             Button(role: .destructive, action: action) {

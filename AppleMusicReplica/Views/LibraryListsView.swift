@@ -520,6 +520,7 @@ private struct NewArtistGroupSheet: View {
                 }
             }
             .environment(\.editMode, .constant(.active))
+            .controlAccent()
             .navigationTitle("New Group")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
