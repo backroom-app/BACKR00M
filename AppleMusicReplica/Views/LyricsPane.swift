@@ -738,6 +738,7 @@ private struct MeaningSheet: View {
             .padding(.top, 8)
             .padding(.bottom, Self.textInset / 2)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonHeight = $0 }
+            .ignoresSafeArea(.container, edges: .bottom)
         }
         .presentationDetents([detent])
         .presentationDragIndicator(.visible)
