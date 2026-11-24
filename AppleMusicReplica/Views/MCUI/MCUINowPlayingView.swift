@@ -968,10 +968,43 @@ extension MCUI {
         var controller: A
 
         // 0x1ce043c88
-        func body(content: Content) -> some View { unread_1ce03ce74(content) }
+        func body(content: Content) -> some View { fn_1ce03ce74(content) }
 
-        // UNREAD 0x1ce03ce74
-        func unread_1ce03ce74(_ content: Content) -> some View { fatalError("UNREAD 0x1ce03ce74") }
+        // 0x1ce03ce74
+        func fn_1ce03ce74(_ content: Content) -> some View {
+            content
+                .onTest(PPTTestCase.Name("NowPlayingPresentation")) { test in unread_1ce043d18(test, controller) }   // 0x1ce03d600, 0x1ce03d67c
+                .onTest(PPTTestCase.Name("NowPlayingPresentationQueueOpen")) { test in unread_1ce043d5c(test, controller) }   // 0x1ce03d6c4, 0x1ce03d72c
+                .onTest(PPTTestCase.Name("NowPlayingTabSelect")) { test in unread_1ce043da0(test, controller) }   // 0x1ce03d78c, 0x1ce03d7fc
+                .onTest(PPTTestCase.Name("NowPlayingTrackChange")) { test in unread_1ce043de4(test, controller) }   // 0x1ce03d860, 0x1ce03d8c8
+                .onTest(PPTTestCase.Name("NowPlayingTrackChangeRapid")) { test in unread_1ce043e28(test, controller) }   // 0x1ce03d928, 0x1ce03d99c
+                .onTest(PPTTestCase.Name("NowPlayingTrackChangeDuringTabSelect")) { test in unread_1ce043e6c(test, controller) }   // 0x1ce03d9fc, 0x1ce03da6c
+                .onTest(PPTTestCase.Name("NowPlayingTrackChangeQueue")) { test in unread_1ce043eb0(test, controller) }   // 0x1ce03dac8, 0x1ce03db34
+                .onTest(PPTTestCase.Name("NowPlayingTrackChangeQueueRapid")) { test in unread_1ce043ef4(test, controller) }   // 0x1ce03db90, 0x1ce03dbf4
+                .onTest(PPTTestCase.Name("NowPlayingScrubberTooltipPresentation")) { test in unread_1ce043f38(test, controller) }   // 0x1ce03dc54, 0x1ce03dcbc
+                .onTest(PPTTestCase.Name("NowPlayingScrubberProgressAnimation")) { test in unread_1ce043f7c(test, controller) }   // 0x1ce03dd18, 0x1ce03dd8c
+        }
+
+        // UNREAD 0x1ce043d18
+        func unread_1ce043d18(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043d18") }
+        // UNREAD 0x1ce043d5c
+        func unread_1ce043d5c(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043d5c") }
+        // UNREAD 0x1ce043da0
+        func unread_1ce043da0(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043da0") }
+        // UNREAD 0x1ce043de4
+        func unread_1ce043de4(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043de4") }
+        // UNREAD 0x1ce043e28
+        func unread_1ce043e28(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043e28") }
+        // UNREAD 0x1ce043e6c
+        func unread_1ce043e6c(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043e6c") }
+        // UNREAD 0x1ce043eb0
+        func unread_1ce043eb0(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043eb0") }
+        // UNREAD 0x1ce043ef4
+        func unread_1ce043ef4(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043ef4") }
+        // UNREAD 0x1ce043f38
+        func unread_1ce043f38(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043f38") }
+        // UNREAD 0x1ce043f7c
+        func unread_1ce043f7c(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043f7c") }
     }
 
     // 0x1ce24af44
