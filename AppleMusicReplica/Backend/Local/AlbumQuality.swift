@@ -15,28 +15,36 @@ struct AlbumQuality: Codable, Equatable, Sendable {
     var isLossless: Bool { label.hasSuffix("Lossless") }
 }
 
-@MainActor
 enum AlbumQualityScanner {
-    private static var albums: [String: AlbumQuality] = [:]
-    private static var loadedAlbums = false
+    private final class Store: @unchecked Sendable {
+        let lock = NSLock()
+        var albums: [String: AlbumQuality] = [:]
+        var loaded = false
+    }
+    private static let store = Store()
     private static let storeURL: URL = FileManager.default
         .urls(for: .cachesDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("album-quality.json")
 
-    /// Synchronous lookup for first paint. Nil when these files were never scanned
-    /// or changed since (the key is each file's path, modified date and the track count).
+    /// Lookup for first paint, safe on the main actor: answers only from what
+    /// is already in memory (nil until the first scan has loaded the file).
     static func cached(_ tracks: [MediaItem]) -> AlbumQuality? {
-        loadIfNeeded()
-        return albums[signature(tracks)]
+        let key = signature(tracks)
+        store.lock.lock(); defer { store.lock.unlock() }
+        guard store.loaded else { return nil }
+        return store.albums[key]
     }
 
     /// Scan every file-backed track (in the order given) and report the
     /// majority label. Nil when no track is a readable local file.
-    // Reflect this change in now playing in the future
+    /// Runs off the main actor: file reads, hashing and JSON happen here.
     static func scan(_ tracks: [MediaItem]) async -> AlbumQuality? {
         loadIfNeeded()
         let key = signature(tracks)
-        if let hit = albums[key] { return hit }
+        store.lock.lock()
+        let hit = store.albums[key]
+        store.lock.unlock()
+        if let hit { return hit }
         var rows: [AlbumQuality.Row] = []
         var counts: [String: Int] = [:]
         for track in tracks {
@@ -51,8 +59,7 @@ enum AlbumQualityScanner {
             ($0.value, rank[$0.key] ?? 0) < ($1.value, rank[$1.key] ?? 0)
         }) else { return nil }
         let result = AlbumQuality(label: best.key, rows: rows)
-        albums[key] = result
-        save()
+        save(adding: result, for: key)
         return result
     }
 
@@ -71,15 +78,20 @@ enum AlbumQualityScanner {
     }
 
     private static func loadIfNeeded() {
-        guard !loadedAlbums else { return }
-        loadedAlbums = true
+        store.lock.lock(); defer { store.lock.unlock() }
+        guard !store.loaded else { return }
+        store.loaded = true
         guard let data = try? Data(contentsOf: storeURL),
               let decoded = try? JSONDecoder().decode([String: AlbumQuality].self, from: data) else { return }
-        albums = decoded
+        store.albums = decoded
     }
 
-    private static func save() {
-        guard let data = try? JSONEncoder().encode(albums) else { return }
+    private static func save(adding result: AlbumQuality, for key: String) {
+        store.lock.lock()
+        store.albums[key] = result
+        let snapshot = store.albums
+        store.lock.unlock()
+        guard let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: storeURL, options: .atomic)
     }
 
