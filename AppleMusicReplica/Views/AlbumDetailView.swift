@@ -727,8 +727,14 @@ struct AlbumDetailView: View {
             onDeleteSong?(pending)
         } else if onArchiveSong != nil {
             archiveRow(pending)
-        } else if let index = songs.firstIndex(where: { $0.id == pending.id }) {
-            songs.remove(at: index)
+        } else {
+            if let sourceID = pending.sourceID {
+                DatabaseStore.deleteFromDatabase(itemIDs: [sourceID])
+                Task { await MediaLibrary.shared.refresh() }
+            }
+            if let index = songs.firstIndex(where: { $0.id == pending.id }) {
+                songs.remove(at: index)
+            }
         }
         songPendingDeletion = nil
     }
