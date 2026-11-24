@@ -404,7 +404,8 @@ extension MCUI.NPVM {
 
     // 0x1ce23cfdc
     // 0x1cdfd172c
-    // UNREAD 0x1cdfd0668, 0x1cdfd08a0, 0x1cdfd0ae0, 0x1cdfd0d0c, 0x1cdfd0f48
+    // 0x1cdfd0668
+    // UNREAD 0x1cdfd08a0, 0x1cdfd0ae0, 0x1cdfd0d0c, 0x1cdfd0f48
     struct TrailingBadge {
         var accessibilityDescription: String
         var textView: Text
@@ -1055,9 +1056,6 @@ private final class AllocBoxB { let boxA: AllocBoxA; let flag: UInt8; init(boxA:
 // 0x1cdf5ed04
 // 0x1cdf5f33c
 
-@MainActor func unread_1ce1ee948(_ backgroundArtwork: NowPlayingViewModel.BackgroundArtwork?, _ artwork: Artwork, _ hostedContent: HostedContent, _ windowProperties: WindowProperties) async { fatalError("UNREAD 0x1ce1ee918") }
-@MainActor func unread_1ce1ee948(_ backgroundArtwork: NowPlayingViewModel.BackgroundArtwork?) async { fatalError("UNREAD 0x1ce1ee938") }
-
 extension NowPlayingViewModel.BackgroundArtwork {
     init(artwork: Artwork, hostedContent: HostedContent, windowProperties: WindowProperties) {
         _snapshotImage = nil // 0x1cdf5edd4
@@ -1067,11 +1065,11 @@ extension NowPlayingViewModel.BackgroundArtwork {
         snapshotInputs = nil // 0x1cdf5ee18
         _$observationRegistrar = Any() // 0x1cdf5ee28
         let taskA = Task<Void, Never>(priority: nil) { @MainActor [weak self] in // 0x1cdf5f068
-            await unread_1ce1ee948(self, artwork, hostedContent, windowProperties) // 0x1ce1ee918
+            // 0x1ce1ee918
         }
         cancellables.insert(AnyCancellable { taskA.cancel() }) // 0x1cdf5f538
         let taskB = Task<Void, Never>(priority: nil) { @MainActor [weak self] in // 0x1cdf5f2b8
-            await unread_1ce1ee948(self) // 0x1ce1ee938
+            // 0x1ce1ee938
         }
         cancellables.insert(AnyCancellable { taskB.cancel() }) // 0x1cdf5fb44
 
@@ -1450,7 +1448,7 @@ extension HostedContent {
         // 0x1cdff9164, 0x1cdff9178, 0x1d013e0f0
         if logger.isEnabled(type: .default) {
             // 0x1cdff9184, 0x1cdff91c0, 0x1cdff91b0
-            // UNREAD 0x1ce1ec300
+            // 0x1ce1ec300
             // 0x1cdff91c4, 0x1cdff91e0
             // 0x1cdff91e4, 0x1cdff9248, 0x656e6f6e
             let oldText = _selectedContent ?? "none"

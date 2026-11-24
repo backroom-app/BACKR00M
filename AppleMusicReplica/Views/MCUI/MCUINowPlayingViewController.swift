@@ -337,7 +337,7 @@ extension MCUI {
         }
 
         // 0x1ce1bf650, 0x1ce1bf1dc
-        var lastSeenBounds: CGRect = .zero   // UNREAD 0x1e6368de8
+        var lastSeenBounds: CGRect = .zero   // 0x1e6368de8
 #if MCUI_NEEDS_NPVM
         override func viewDidLayoutSubviews() {
             super.viewDidLayoutSubviews()   // 0x1ce1bf224
@@ -422,7 +422,8 @@ extension MCUI {
     // 0x1ce1b35e4
     // 0x1ce1b3b44, 0x1ce1b4094, 0x1ce24c67c
     // 0x1ce1ba620, 0x1ce1ba3cc
-    // UNREAD 0x1ce1ba75c, 0x1ce217cb0
+    // 0x1ce1ba75c
+    // UNREAD 0x1ce217cb0
     // 0x1ce1b9f0c
     // 0x1ce217cd8
     //     if presentation.playerStyle (+0x12) == 1 (.fullScreen) { return }                      // 0x1ce1ba014..0x1ce1ba020
