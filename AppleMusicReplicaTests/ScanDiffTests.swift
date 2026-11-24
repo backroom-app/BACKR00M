@@ -251,6 +251,30 @@ final class LibraryContainerTests: XCTestCase {
         XCTAssertEqual(moved.id, "local.\(moved.localFileURL!.path)")
     }
 
+    func testPlaylistFromOldContainerLoadsAsCurrentDocuments() {
+        let old = item("/var/mobile/Containers/Data/Application/OLD-UUID/Documents/x.flac")
+        let playlist = UserPlaylist(id: UUID(), name: "P", items: [old], createdAt: Date(), updatedAt: Date())
+        let loaded = PlaylistStore.restoredPlaylists([playlist])
+        XCTAssertEqual(loaded.first?.items.first?.localFileURL?.path, DatabaseStore.folder.appendingPathComponent("x.flac").path)
+    }
+
+    func testHistoryFromOldContainerLoadsAsCurrentDocuments() {
+        let old = item("/var/mobile/Containers/Data/Application/OLD-UUID/Documents/x.flac")
+        let entry = PlayHistoryEntry(id: UUID(), item: old, playedAt: Date())
+        let loaded = PlayHistoryStore.restoredEntries([entry])
+        XCTAssertEqual(loaded.first?.item.localFileURL?.path, DatabaseStore.folder.appendingPathComponent("x.flac").path)
+    }
+
+    func testSessionFromOldContainerLoadsAsCurrentDocuments() {
+        let old = item("/var/mobile/Containers/Data/Application/OLD-UUID/Documents/x.flac")
+        let session = SavedPlaybackSession(track: old, queue: [old], queuePosition: 0,
+                                           elapsed: 0, queueDuration: nil, wasPlaying: false)
+        let restored = session.rebasedToCurrentContainer()
+        let expected = DatabaseStore.folder.appendingPathComponent("x.flac").path
+        XCTAssertEqual(restored.track.localFileURL?.path, expected)
+        XCTAssertEqual(restored.queue.first?.localFileURL?.path, expected)
+    }
+
     func testRowInCurrentContainerIsUntouched() {
         let path = "/var/mobile/Containers/Data/Application/NEW-UUID/Documents/a.mp3"
         let row = item(path)
