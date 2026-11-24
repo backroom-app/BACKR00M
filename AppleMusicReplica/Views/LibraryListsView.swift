@@ -764,27 +764,11 @@ struct LocalArtistCatalogView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 26)
         }
-        HStack(alignment: .firstTextBaseline) {
-            Text(section.name)
-                .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(Color.white)
-            Spacer()
+        ArtistSectionHeader(title: section.name, subtitle: section.subtitle) {
             ArtistPlayButton {
                 guard let first = section.tracks.first else { return }
                 Task { try? await player.play(first, queue: section.tracks) }
             }
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 26)
-
-        if !section.subtitle.isEmpty {
-            Text(section.subtitle)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Palette.secondaryText)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 20)
-                .padding(.top, 4)
         }
 
         ForEach(Array(section.tracks.enumerated()), id: \.element.id) { idx, track in

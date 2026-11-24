@@ -49,7 +49,7 @@ struct SettingsSongRow<Trailing: View>: View {
                     .lineLimit(1)
                 Text(subtitle)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
