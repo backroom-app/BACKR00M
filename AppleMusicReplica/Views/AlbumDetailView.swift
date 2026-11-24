@@ -1,3 +1,4 @@
+import Accelerate
 import AVFoundation
 import Combine
 import SwiftUI
@@ -271,59 +272,60 @@ struct AlbumDetailView: View {
     var body: some View {
         #if DEBUG
         let _ = AlbumDrawClock.mark("body")
-        let _ = AlbumDrawClock.mark(LaunchHooks.bareAlbumOpen ? "mode bare" : "mode full")
-        if LaunchHooks.bareAlbumOpen && !arrived {
-            bareBody
-        } else {
-            fullBody
-        }
-        #else
-        fullBody
+        let _ = AlbumDrawClock.mark(arrived ? "mode full" : "mode bare")
         #endif
-    }
-
-    #if DEBUG
-    private var bareBody: some View {
-        VStack(spacing: 0) {
-            Group {
-                if let url = album.artworkURL {
-                    ArtworkView(url: url, size: 254, cornerRadius: 9, showsAnyCachedSizeFirst: true)
-                } else {
-                    RoundedRectangle(cornerRadius: 9)
-                        .fill(Palette.controlBackground)
-                        .frame(width: 254, height: 254)
+        return ZStack {
+            AlbumBackdrop(url: album.artworkURL)
+                .ignoresSafeArea()
+            if arrived {
+                songList
+            } else {
+                header(light: true)
+                    .padding(.horizontal, 15)
+                    .padding(.top, 8.33)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            }
+        }
+        .albumDrawGeometryMark()
+        .frame(maxWidth: .infinity)
+        .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
+        .onChange(of: album.songs) { _, newSongs in
+            songs = newSongs
+        }
+        .toolbar {
+            if onReorderSongs != nil {
+                ToolbarItem(placement: .topBarLeading) {
+                    EditButton()
                 }
             }
-            .albumDrawMark("artwork")
-            titleText
-            artistsLine
+            headerTrailingMenu
         }
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, 15)
-        .padding(.top, 8.33)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color(hex: 0x323232).ignoresSafeArea())
-        .albumDrawGeometryMark()
-        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(
+            deletePromptTitle,
+            isPresented: Binding(
+                get: { songPendingDeletion != nil },
+                set: { if !$0 { songPendingDeletion = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button(role: .destructive) {
+                confirmDelete()
+            } label: {
+                Text(deletePromptButton)
+                    .foregroundStyle(.red)
+            }
+            Button("Cancel", role: .cancel) { songPendingDeletion = nil }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TransitionEndProbe { arrived = true })
     }
-    #endif
 
-    private var fullBody: some View {
+    private var songList: some View {
         let sections = AlbumSection.groups(of: songs)
-        return ZStack {
-            // ONE backdrop for every album-detail screen (albums, EPs,
-            // playlists, Favorites): the cover's own tint, blurred under
-            // the header and easing out toward black behind the rows. The
-            // old split (flat #323232 for albums, tint for playlists) is
-            // why two album screens side by side looked like different
-            // apps; that flat sample came from a WHITE cover, and a
-            // neutral cover still lands on a neutral backdrop by itself.
-            ambientBackground
-                .ignoresSafeArea()
-            List {
+        return List {
             Section {
-                header
+                header(light: false)
             }                // 15/15, NOT 0: with an empty inset the plain list lays its
                 // rows out 420pt wide at x = -15 (measured: the header
                 // divider spanned 5.00-384.67 where the reference's is
@@ -468,8 +470,6 @@ struct AlbumDetailView: View {
             }
             .listSectionSpacing(0)
             }
-        }
-        .albumDrawGeometryMark()
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         // Fill the page even when the album has no cover. An art-less album
@@ -489,50 +489,7 @@ struct AlbumDetailView: View {
         // The title's top pad hands the 6.67 back so nothing below moves.
         .contentMargins(.top, 8.33, for: .scrollContent)
         .scrollBounceBehavior(.always, axes: .vertical)
-        .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
-        // Apple's album page keeps the iOS 26 soft fade even on iOS 27.
         .scrollEdgeEffectStyle(.soft, for: .top)
-        // Store-driven changes (playlist delete/reorder from the owner) must
-        // land: State survives param updates, so resync from the new album.
-        .onChange(of: album.songs) { _, newSongs in
-            songs = newSongs
-        }
-        .toolbar {
-            if onReorderSongs != nil {
-                ToolbarItem(placement: .topBarLeading) {
-                    EditButton()
-                }
-            }
-            // Debug snapshot button, commented out (the art triple-tap still snaps):
-            // #if DEBUG
-            // ToolbarItem(placement: .topBarTrailing) {
-            //     Button { snapArtwork() } label: {
-            //         Image(systemName: "camera")
-            //     }
-            // }
-            // #endif
-            headerTrailingMenu
-        }
-        .confirmationDialog(
-            deletePromptTitle,
-            isPresented: Binding(
-                get: { songPendingDeletion != nil },
-                set: { if !$0 { songPendingDeletion = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            Button(role: .destructive) {
-                confirmDelete()
-            } label: {
-                // Explicit system red: the monochrome menu tint would
-                // otherwise whiten this (role alone doesn't survive tint).
-                Text(deletePromptButton)
-                    .foregroundStyle(.red)
-            }
-            Button("Cancel", role: .cancel) { songPendingDeletion = nil }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: - album 3-dot menu
@@ -799,9 +756,9 @@ struct AlbumDetailView: View {
 
     // MARK: - header (identical in both traces)
 
-    private var header: some View {
+    private func header(light: Bool) -> some View {
         VStack(spacing: 0) {
-            artwork
+            artwork(light: light)
                 .albumDrawMark("artwork")
             if let trailing = headerTrailing {
                 // Album name / artist VStack in an HStack with the trailing
@@ -811,8 +768,8 @@ struct AlbumDetailView: View {
                     Color.clear.frame(width: 44)
                     VStack(spacing: 0) {
                         titleText
-                        artistsText
-                        subtitleLine
+                        artistsText(light: light)
+                        subtitleLine(light: light)
                     }
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -821,8 +778,8 @@ struct AlbumDetailView: View {
             } else {
                 VStack(spacing: 0) {
                     titleText
-                    artistsText
-                    subtitleLine
+                    artistsText(light: light)
+                    subtitleLine(light: light)
                 }
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -874,8 +831,8 @@ struct AlbumDetailView: View {
     /// (our red line sits visibly smaller and 4.3pt lower than Apple's blue).
     /// The frame height is the ink height so the gaps below stay box-exact.
     @ViewBuilder
-    private var artistsText: some View {
-        if opensArtistPage {
+    private func artistsText(light: Bool) -> some View {
+        if opensArtistPage && !light {
             artistsLine
                 .contentShape(Rectangle())
                 .onTapGesture { tapArtists() }
@@ -938,16 +895,16 @@ struct AlbumDetailView: View {
     /// tags, a visible shell until then (never the counts line — counts
     /// live in the footer). Playlists keep the counts line: Apple's
     /// playlist header shows "39 Songs, 2 Hours" in this slot.
-    private var subtitleLine: some View {
+    private func subtitleLine(light: Bool) -> some View {
         Group {
             if isPlaylist {
                 metadataText
             } else if album.genreLine?.isEmpty == false || album.quality != nil {
-                genreLine(album.genreLine ?? "")
+                genreLine(album.genreLine ?? "", light: light)
             } else {
                 // No tags: empty text in the same box, so the layout below
                 // doesn't shift.
-                genreLine("")
+                genreLine("", light: light)
             }
         }
     }
@@ -1007,10 +964,10 @@ struct AlbumDetailView: View {
         /// and nothing has to be hand-shifted.
     }
 
-    private func genreLine(_ line: String) -> some View {
+    private func genreLine(_ line: String, light: Bool) -> some View {
         let color = Color(red: 196 / 255, green: 196 / 255, blue: 201 / 255)
         let quality = album.quality
-        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+        let words = HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(quality != nil && !line.isEmpty ? line + " ·" : line)
             if let quality {
                 if quality.isLossless {
@@ -1022,17 +979,24 @@ struct AlbumDetailView: View {
                     .padding(.leading, quality.isLossless ? GenreLineMetrics.losslessGap : GenreLineMetrics.badgeGap)
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture {
-            guard quality != nil else { return }
-            QualityTip().invalidate(reason: .actionPerformed)
-            showQuality = true
-        }
-        .popoverTip(quality != nil ? QualityTip() : nil, arrowEdge: .top)
-        .popover(isPresented: $showQuality) {
-            if let quality {
-                QualityPopover(quality: quality)
-                    .presentationCompactAdaptation(.popover)
+        return Group {
+            if light {
+                words
+            } else {
+                words
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        guard quality != nil else { return }
+                        QualityTip().invalidate(reason: .actionPerformed)
+                        showQuality = true
+                    }
+                    .popoverTip(quality != nil ? QualityTip() : nil, arrowEdge: .top)
+                    .popover(isPresented: $showQuality) {
+                        if let quality {
+                            QualityPopover(quality: quality)
+                                .presentationCompactAdaptation(.popover)
+                        }
+                    }
             }
         }
         .font(.system(size: GenreLineMetrics.size, weight: GenreLineMetrics.weight))
@@ -1115,40 +1079,35 @@ struct AlbumDetailView: View {
         .padding(.top, 18.33)
         .padding(.horizontal, 20)
         .allowsHitTesting(arrived)
-        .background(TransitionEndProbe { arrived = true })
     }
 
-    private var headerContent: some View {
-        VStack(spacing: 0) {
-            artwork
-            titleText
-            artistsText
-            metadataText
-            pillsRow
-            descriptionBlock
-            // The header's rule inks on 597.50 = Apple's exactly, 21.30 below
-            // the description, while the header ROW itself has to end 14.80
-            // below it (21.30 for the gap + 1.00 for the line itself - the
-            // 7.50 the song block claims back) so the song cells start where
-            // Apple's first rule wants them. The rule is therefore drawn into
-            // that last 7.50 of the band instead of shortening the row with a
-            // negative pad: the band reserves the height the song block needs
-            // and carries the rule as an overlay, so the row height comes from
-            // real spacing while the line still inks 21.30 down. An overlay
-            // never clips its content and never sizes the parent, so the 7.50
-            // it hangs past the band is simply drawn.
-            Color.clear
-                .frame(height: 14.80)
-                .overlay(alignment: .top) {
-                    fullDivider
-                        .padding(.top, 21.30)
-                }
+    private func artwork(light: Bool) -> some View {
+        Group {
+            if light {
+                coverImage
+            } else {
+                coverImage
+                    .animatedCover(album: isPlaylist ? nil : album.title, artist: album.artists,
+                                   cornerRadius: 9, fetch: true)
+            }
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
+        .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
+        #if DEBUG
+        .opacity(snapFlash ? 0.3 : 1)
+        #endif
+        .onTapGesture(count: 3) {
+            #if DEBUG
+            snapArtwork()
+            #endif
+        }
+        .onLongPressGesture(minimumDuration: 0.8) {
+            #if DEBUG
+            snapArtwork()
+            #endif
+        }
     }
 
-    private var artwork: some View {
+    private var coverImage: some View {
         Group {
             if let url = album.artworkURL {
                 // real cover (local file or catalog URL)
@@ -1163,28 +1122,6 @@ struct AlbumDetailView: View {
                         .foregroundStyle(.white.opacity(0.4)))
                     .artworkOutline(size: 254, cornerRadius: 9)
             }
-        }
-        // Animated cover when Apple has one for this exact album (AnimatedCover.swift).
-        .animatedCover(album: isPlaylist ? nil : album.title, artist: album.artists,
-                       cornerRadius: 9, fetch: true)
-        // trace 204,345 762x762 rx30 -> 254, rx 9
-        // Same shadow as Now Playing's unpaused art (0.4, radius 30, y 10).
-        .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
-        // DEBUG ONLY: triple-tap or long-press the art to snapshot the
-        // window to Documents/snapshots/ (pulled over WiFi via devicectl).
-        // Compiles out of Release; no gesture, no layout change there.
-        #if DEBUG
-        .opacity(snapFlash ? 0.3 : 1)
-        #endif
-        .onTapGesture(count: 3) {
-            #if DEBUG
-            snapArtwork()
-            #endif
-        }
-        .onLongPressGesture(minimumDuration: 0.8) {
-            #if DEBUG
-            snapArtwork()
-            #endif
         }
     }
 
@@ -1463,66 +1400,6 @@ struct AlbumDetailView: View {
             AlbumDescription(text: description)
                 .padding(.top, 22.3)
                 .padding(.horizontal, 20)
-        }
-    }
-
-    /// The album-detail backdrop: a neutral dark gray the cover only TINTS.
-    ///
-    /// Measured off the 2026-10-27 Apple Music reference (its cover is pure
-    /// white): the page is 56,56,56 under the header easing to 45,45,45 from
-    /// ~600pt down and holding there — flat and neutral, NOT black and NOT a
-    /// colour wash. Two earlier attempts here got that wrong in opposite
-    /// directions: blurring the artwork at full strength (0.55 over black)
-    /// turned a white sleeve into a pale haze, and ramping the tint to solid
-    /// black at 70% of the screen made the colour die exactly where the
-    /// tracklist starts. So: base gray, the cover multiplied in dark and
-    /// low so a white cover lands back on the base and a colourful one keeps
-    /// its hue, then one gentle deepening toward the bottom with nothing
-    /// that can read as an edge.
-    private var ambientBackground: some View {
-        ZStack {
-            Color(red: 50 / 255, green: 50 / 255, blue: 50 / 255)
-            if let url = album.artworkURL {
-                ArtworkView(url: url, size: 420, showsAnyCachedSizeFirst: true)
-                    .blur(radius: 70)
-                    // 1.8, not 1.4: a 70pt blur pulls most of the chroma out,
-                    // so the tint needs the extra push to survive it.
-                    .saturation(2.2)
-                    // MULTIPLY, not a -0.55 brightness offset. The offset was
-                    // absolute: it clamped every cover darker than 55% to
-                    // pure black, which is why only a white cover (I AM
-                    // MUSIC) ever showed a tint while MUSIC [V2] and Whole
-                    // Lotta Red [V4] read as a black page. ×0.20 keeps the
-                    // reference's own top-of-page 52 for white (255 → 51 at
-                    // 0.45 over #323232) and lets a dark cover keep its
-                    // colour as a ~#1E-#25 tint instead of dying at zero.
-                    .colorMultiply(Palette.albumArtworkMultiplier)
-                    // 420 * 2.6 = 1092pt: the blur has to over-scan the
-                    // whole 852pt page. It used to be 420 * 1.4 = 588pt
-                    // pinned to the TOP, so the tint ended exactly where
-                    // the tracklist starts — the list looked like it was
-                    // hiding the backdrop because the backdrop stopped
-                    // there (owner device report, twice).
-                    .scaleEffect(2.6)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipped()
-            } else {
-                // Same 420pt floor the artwork gives this ZStack. An album
-                // with NO cover had nothing that wide inside the page, so the
-                // ZStack (and with it the list) collapsed to its content
-                // width and centred: every row sat 15pt right and the first
-                // rule ended 15pt short (004KT, 35.00-354.67 against
-                // 20.00-369.67). Invisible; it only reserves the width.
-                Color.clear
-                    .frame(width: 420, height: 420)
-            }
-            // Deepening 52 -> 45, the reference's own ramp (flat from
-            // ~600pt down, so the last stretch holds one value).
-            LinearGradient(stops: [
-                .init(color: .black.opacity(0.00), location: 0),
-                .init(color: .black.opacity(0.10), location: 0.55),
-                .init(color: .black.opacity(0.20), location: 1.0)
-            ], startPoint: .top, endPoint: .bottom)
         }
     }
 
@@ -2387,6 +2264,119 @@ struct TransitionEndProbe: UIViewRepresentable {
             fired = true
             onEnd()
         }
+    }
+}
+
+struct AlbumBackdrop: View {
+    let url: URL?
+    @State private var blurred: UIImage?
+
+    init(url: URL?) {
+        self.url = url
+        _blurred = State(initialValue: AlbumBackdropBlur.cached(url))
+    }
+
+    var body: some View {
+        ZStack {
+            Color(hex: 0x323232)
+            Color.clear
+                .frame(width: 420, height: 420)
+                .overlay {
+                    if let blurred {
+                        Image(uiImage: blurred)
+                            .resizable()
+                            .frame(width: 420 * AlbumBackdropBlur.canvasScale, height: 420 * AlbumBackdropBlur.canvasScale)
+                            .transition(.opacity)
+                    }
+                }
+                .saturation(2.2)
+                .colorMultiply(Palette.albumArtworkMultiplier)
+                .scaleEffect(2.6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+            LinearGradient(stops: [
+                .init(color: .black.opacity(0.00), location: 0),
+                .init(color: .black.opacity(0.10), location: 0.55),
+                .init(color: .black.opacity(0.20), location: 1.0)
+            ], startPoint: .top, endPoint: .bottom)
+        }
+        .task(id: url) {
+            if let hit = AlbumBackdropBlur.cached(url) {
+                blurred = hit
+                return
+            }
+            guard let url else {
+                blurred = nil
+                return
+            }
+            let image = await AlbumBackdropBlur.load(url)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.25)) { blurred = image }
+        }
+    }
+}
+
+@MainActor
+enum AlbumBackdropBlur {
+    private static let content = 64
+    private static let margin = 32
+    private static let sigma = 70.0 * Double(content) / 420.0
+    static let canvasScale = CGFloat(content + 2 * margin) / CGFloat(content)
+    private static var cache: [URL: UIImage] = [:]
+
+    static func cached(_ url: URL?) -> UIImage? {
+        guard let url else { return nil }
+        if let hit = cache[url] { return hit }
+        let source = url.isFileURL ? ArtworkView.largestCachedFileImage(url) : ArtworkCache.shared.image(for: url)
+        guard let source, let image = blur(source) else { return nil }
+        cache[url] = image
+        return image
+    }
+
+    static func load(_ url: URL) async -> UIImage? {
+        if let hit = cached(url) { return hit }
+        let source: UIImage?
+        if url.isFileURL {
+            source = await ArtworkView.resolvedFileImage(url, maxPixel: CGFloat(content * 2))
+        } else {
+            await ArtworkCache.shared.remember(url, pixels: content * 2)
+            source = ArtworkCache.shared.image(for: url)
+        }
+        guard let source, let image = blur(source) else { return nil }
+        cache[url] = image
+        return image
+    }
+
+    private static func blur(_ source: UIImage) -> UIImage? {
+        guard let cgImage = source.cgImage else { return nil }
+        let side = content + 2 * margin
+        let rowBytes = side * 4
+        guard let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8,
+                                      bytesPerRow: rowBytes, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue
+                                          | CGBitmapInfo.byteOrder32Little.rawValue),
+              let pixels = context.data else { return nil }
+        context.interpolationQuality = .medium
+        context.draw(cgImage, in: CGRect(x: margin, y: margin, width: content, height: content))
+        let passes = 4
+        var box = Int((12 * sigma * sigma / Double(passes) + 1).squareRoot().rounded())
+        if box.isMultiple(of: 2) { box += 1 }
+        let scratch = UnsafeMutableRawPointer.allocate(byteCount: rowBytes * side, alignment: 16)
+        defer { scratch.deallocate() }
+        var front = vImage_Buffer(data: pixels, height: vImagePixelCount(side),
+                                  width: vImagePixelCount(side), rowBytes: rowBytes)
+        var back = vImage_Buffer(data: scratch, height: vImagePixelCount(side),
+                                 width: vImagePixelCount(side), rowBytes: rowBytes)
+        var clear: [UInt8] = [0, 0, 0, 0]
+        for pass in 0..<passes {
+            let error = pass.isMultiple(of: 2)
+                ? vImageBoxConvolve_ARGB8888(&front, &back, nil, 0, 0, UInt32(box), UInt32(box),
+                                             &clear, vImage_Flags(kvImageBackgroundColorFill))
+                : vImageBoxConvolve_ARGB8888(&back, &front, nil, 0, 0, UInt32(box), UInt32(box),
+                                             &clear, vImage_Flags(kvImageBackgroundColorFill))
+            guard error == kvImageNoError else { return nil }
+        }
+        return context.makeImage().map { UIImage(cgImage: $0) }
     }
 }
 
