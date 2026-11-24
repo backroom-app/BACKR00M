@@ -65,6 +65,8 @@ scripts/tests/share-text.test.sh || exit 1
 scripts/tests/share-text-guard.test.sh || exit 1
 scripts/tests/page-swipe.test.sh || exit 1
 scripts/tests/page-swipe-guard.test.sh || exit 1
+scripts/tests/library-jump.test.sh || exit 1
 scripts/tests/workflow-hooks.test.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json || exit 1
 scripts/app-typecheck.sh || exit 1
+touch .gate-passed || exit 1
