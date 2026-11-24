@@ -20,6 +20,7 @@ struct ZoomLabRow<Label: View>: View {
 private enum ZoomLabKind: String, CaseIterable {
     case swiftUI = "SwiftUI"
     case uiKit = "UIKit"
+    case mixed = "Mixed"
 }
 
 struct ZoomLabView: View {
@@ -42,6 +43,8 @@ struct ZoomLabView: View {
             case .uiKit:
                 ZoomLabUIKit(colors: Self.colors, close: { dismiss() })
                     .ignoresSafeArea(edges: .bottom)
+            case .mixed:
+                ZoomLabMixedGrid(colors: Self.colors, close: { dismiss() })
             }
         }
         .background(Color.black)
@@ -93,7 +96,7 @@ private struct ZoomLabSwiftUIGrid: View {
     }
 }
 
-private struct ZoomLabSquare: View {
+struct ZoomLabSquare: View {
     let number: Int
     let color: Color
 
