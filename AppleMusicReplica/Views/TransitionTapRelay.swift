@@ -69,6 +69,11 @@ final class TransitionTapRelay {
             for nav in Self.navigationControllers(in: window.rootViewController) {
                 guard let coordinator = nav.transitionCoordinator,
                       let from = coordinator.viewController(forKey: .from) else { continue }
+                if let to = coordinator.view(forKey: .to) ?? coordinator.viewController(forKey: .to)?.view,
+                   t.view?.isDescendant(of: to) == true {
+                    TouchLog.log("tap during pop left to the screen underneath at (\(Int(end.x)), \(Int(end.y)))")
+                    return
+                }
                 coordinator.animate(alongsideTransition: nil) { context in
                     // Popped (not cancelled, not a push): replay the tap.
                     guard !context.isCancelled, !nav.viewControllers.contains(from) else { return }
@@ -128,12 +133,17 @@ private struct ReopenTappedTile<Item: Identifiable, Destination: View>: ViewModi
             .onAppear { visible = true }
             .onDisappear { visible = false }
             .onReceive(TransitionTapRelay.shared.replays) { point in
-                guard visible else { return }
+                guard visible else { return TouchLog.log("tap replay ignored: grid not visible") }
                 reopen = items.first { frames.frames[AnyHashable($0.id)]?.contains(point) == true }
+                TouchLog.log("tap replay at (\(Int(point.x)), \(Int(point.y))) hit tile=\(reopen != nil)")
             }
             .navigationDestination(isPresented: Binding(get: { reopen != nil },
                                                         set: { if !$0 { reopen = nil } })) {
-                if let reopen { destination(reopen) }
+                if let reopen {
+                    destination(reopen)
+                        .onAppear { TouchLog.log("replayed album page APPEAR") }
+                        .onDisappear { TouchLog.log("replayed album page DISAPPEAR") }
+                }
             }
     }
 }
