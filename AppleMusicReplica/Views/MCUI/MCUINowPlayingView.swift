@@ -2090,10 +2090,36 @@ extension MCUI {
         let content: Content
 
         // 0x1ce00aae4
-        var body: some View { unread_1ce009458() }
+        var body: some View { fn_1ce009458() }
 
-        // UNREAD 0x1ce009458
-        func unread_1ce009458() -> some View { fatalError("UNREAD 0x1ce009458") }
+        // 0x1ce009458
+        func fn_1ce009458() -> some View {
+            ViewThatFits(in: .vertical) { Self.fn_1ce0095a0(content) }   // 0x1d014a750, 0x1ce00e718, 0x1d01483a0
+        }
+
+        // 0x1ce0095a0
+        @ViewBuilder static func fn_1ce0095a0(_ content: Content) -> some View {
+            content
+            MCUI.ShownWhenAppeared(content: { ScrollableContent(content: content) }, placeholder: { Color.clear })   // 0x1ce00e748, 0x1ce0098fc, 0x1ce009ac4, 0x1d014be10, 0x1ce1ddda4
+        }
+
+        // 0x1ce23f17c
+        struct ScrollableContent: View {
+            let content: Content
+            @Environment(MCUI.NPVM.TrackSections.self) var trackSections
+
+            // 0x1ce0099e0
+            init(content: Content) {
+                self.content = content
+                _trackSections = Environment(MCUI.NPVM.TrackSections.self)   // 0x1cded3764, 0x1d0148150
+            }
+
+            // 0x1ce00aae0
+            var body: some View { unread_1ce009aec() }
+
+            // UNREAD 0x1ce009aec
+            func unread_1ce009aec() -> some View { fatalError("UNREAD 0x1ce009aec") }
+        }
     }
 
     // 0x1ce23f074
@@ -2108,11 +2134,24 @@ extension MCUI {
         }
 
         // 0x1ce00aecc
-        var body: some View { unread_1ce00aae8() }
+        var body: some View { fn_1ce00aae8() }
 
-        // UNREAD 0x1ce00aae8
-        func unread_1ce00aae8() -> some View { fatalError("UNREAD 0x1ce00aae8") }
+        // 0x1ce00aae8
+        @ViewBuilder func fn_1ce00aae8() -> some View {
+            if let annotation = trackSections.annotation {   // 0x1cdfff528, 0x1ce1fbf38
+                let fonts: (Font, Font) = layout == .regularExtended   // 0x1cdeb2e54
+                    ? (Font.title3.weight(.semibold), Font.subheadline)   // 0x1d014a980, 0x1d014a940, 0x1d014a990, 0x1d014a830
+                    : (Font.body.bold(), Font.caption2)   // 0x1d014a8b0, 0x1d014a8c0, 0x1d014a9e0
+                annotation
+                    .font(fonts.1)   // 0x1d014ac10
+                    .modifier(_ForegroundStyleModifier(style: MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(MCUI.global_1e6378260.blendMode(.plusLighter)), highContrast: AnyShapeStyle(HierarchicalShapeStyle.secondary))))   // 0x1e6361f18, 0x1e010b4f8, 0x1d0149fa0, 0x1d01483f0
+                    .modifier(MCUI.AutomationModifier(identifier: "trackSectionsCustomAnnotation", attributes: []))   // 0x1e0169448, 0x1ce1fbf60
+            }
+        }
     }
+
+    // 0x1cdfe7f50, 0x1cdfe7f78
+    static let global_1e6378260 = Color.white.opacity(0.45)
 
     // 0x1ce23ee34
     struct PlatterShadow: View {
@@ -2449,10 +2488,69 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1ce01cf24
-        var body: some View { unread_1ce01b494() }
+        var body: some View { fn_1ce01b494() }
 
-        // UNREAD 0x1ce01b494
-        func unread_1ce01b494() -> some View { fatalError("UNREAD 0x1ce01b494") }
+        // 0x1ce01b494
+        func fn_1ce01b494() -> some View {
+            ForEach(trackSections.sections.enumerated(), id: \.element.section) { element in   // 0x1cdfff528, 0x1ce1fda90, 0x1ce1fe380, 0x1ce0221e0, 0x1ce022224, 0x1cdee8944
+                fn_1ce01bc2c(element.offset, element.element)
+            }
+            .buttonStyle(PlainButtonStyle())   // 0x1d0148d80, 0x1d014af40
+        }
+
+        // 0x1ce01bc2c
+        func fn_1ce01bc2c(_ offset: Int, _ cell: MCUI.NPVM.TrackSections.Cell) -> some View {
+            Button(action: { fn_1ce01c638(cell) }, label: { fn_1ce01c978(cell) })   // 0x1ce0222ac, 0x1ce0222bc, 0x1d014c150
+                .frame(maxWidth: .infinity)   // 0x1d014c730, 0x1d014b900
+                .contextMenu { fn_1ce01cc18(cell) }   // 0x1ce0222c8, 0x1d014af60
+                .fn_1cdee9428("trackSectionButton", attributes: ["isCurrentSection=\(trackSections.playheadPosition == .inSection(index: offset))"])   // 0x1cdfff528, 0x1ce1fdb08, 0x1cdee9428
+                .id(cell.section)   // 0x1d014b800
+        }
+
+        // 0x1ce01c638
+        func fn_1ce01c638(_ cell: MCUI.NPVM.TrackSections.Cell) {
+            controller.performTimeControlAction(.seekTo(cell.section.startTime))   // 0x1cded78c8
+            controller.performPlayheadControlAction(.seekTo(cell.section.startTime))   // 0x1cded78c8
+            controller.play()   // 0x1cded78c8
+            guard hostedContent.displayedContent != .queue else { return }   // 0x1cdfff504, 0x1ce1fe3c8
+            if trackSections.isExpanded {   // 0x1cdfff528, 0x1ce1fdae0
+                trackSections.isExpanded = false
+            }
+        }
+
+        // 0x1ce01c978
+        func fn_1ce01c978(_ cell: MCUI.NPVM.TrackSections.Cell) -> some View {
+            RowLabel(model: cell)   // 0x1ce01cac4
+                .contentShape(Rectangle(), eoFill: false)   // 0x1cdeeea4c, 0x1d014b090
+        }
+
+        // 0x1ce01cc18
+        func fn_1ce01cc18(_ cell: MCUI.NPVM.TrackSections.Cell) -> some View {
+            controller.viewProvider.view(for: MCUI.NowPlayingLookupID(id: .internal("TrackSectionMenuItems")))   // 0x1cded78c8, 0x1cdeebf70, 0x1cded7c40
+                .environment(\.mcuiNowPlayingTrackSection, cell.section)   // 0x1ce1fe120, 0x1d014af80
+        }
+
+        // 0x1ce23fbf4
+        struct RowLabel: View {
+            let model: MCUI.NPVM.TrackSections.Cell
+            @Environment(MCUI.NPVM.TimeControl.self) var timeControl
+            @Environment(MCUI.NPVM.Presentation.self) var presentation
+            @Environment(MCUI.NPVM.TrackSections.self) var trackSections
+
+            // 0x1ce01cac4
+            init(model: MCUI.NPVM.TrackSections.Cell) {
+                self.model = model
+                _timeControl = Environment(MCUI.NPVM.TimeControl.self)   // 0x1cdeee720, 0x1d0148150
+                _presentation = Environment(MCUI.NPVM.Presentation.self)   // 0x1cdecf7c8, 0x1d0148150
+                _trackSections = Environment(MCUI.NPVM.TrackSections.self)   // 0x1cded3764, 0x1d0148150
+            }
+
+            // 0x1ce01db08
+            var body: some View { unread_1ce01d10c() }
+
+            // UNREAD 0x1ce01d10c
+            func unread_1ce01d10c() -> some View { fatalError("UNREAD 0x1ce01d10c") }
+        }
     }
 
     // 0x1ce23fe60
