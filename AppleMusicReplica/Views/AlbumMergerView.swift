@@ -247,6 +247,7 @@ struct AlbumMergerSheet: View {
                              showsCancelButton: true,
                              dismissAfterMerge: true)
         }
+        .tint(.white)
         .preferredColorScheme(.dark)
     }
 }
