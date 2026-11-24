@@ -56,6 +56,14 @@ struct SavedPlaybackSession: Codable {
         self.wasPlaying = try c.decodeIfPresent(Bool.self, forKey: .wasPlaying) ?? false
         self.version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
     }
+
+    func rebasedToCurrentContainer() -> SavedPlaybackSession {
+        let documents = DatabaseStore.folder.path
+        var session = self
+        session.track = DatabaseStore.rebasedToDocuments(track, documents: documents)
+        session.queue = queue.map { DatabaseStore.rebasedToDocuments($0, documents: documents) }
+        return session
+    }
 }
 
 /// The persistence half. Deliberately owns no playback state — only the
@@ -86,7 +94,7 @@ final class PlaybackSessionStore {
     func load() -> SavedPlaybackSession? {
         let key = key
         guard let data = writer.sync(execute: { FileDefaults.shared.data(forKey: key) }) else { return nil }
-        return try? JSONDecoder().decode(SavedPlaybackSession.self, from: data)
+        return (try? JSONDecoder().decode(SavedPlaybackSession.self, from: data))?.rebasedToCurrentContainer()
     }
 
     func clear() {
