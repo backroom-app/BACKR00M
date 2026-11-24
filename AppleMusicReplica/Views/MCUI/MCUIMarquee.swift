@@ -40,6 +40,7 @@ extension MCUI {
         }
     }
 
+    #if MCUI_APPLE_INTERNAL
     // 0x1ce24d6f4
     struct ShownWhenAppeared<Content: View, Placeholder: View>: View {
         let content: Content
@@ -61,6 +62,7 @@ extension MCUI {
             fn_1ce1de0a4(self)   // 0x1ce1de0a4
         }
     }
+    #endif
 }
 
 extension MCUI.Marquee: View where Content: View {
@@ -177,21 +179,33 @@ func fn_1ce143670<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some
 }
 func unread_1ce143670Badged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>, _ badge: MCUI.BadgeConfiguration) -> some View { fatalError("UNREAD 0x1ce143670") }
 func unread_1ce143670Unbadged<C: View, B: View>(_ view: MCUI.ContentWithBadge<C, B>) -> some View { fatalError("UNREAD 0x1ce143670") }
+#if MCUI_APPLE_INTERNAL
 // 0x1ce1de0a4
 func fn_1ce1de0a4<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View {
     ZStack(alignment: .center) {
-        unread_1ce1de6ec(view)   // UNREAD 0x1ce1de6ec
+        fn_1ce1de508(view)   // 0x1ce1de6ec
     }
     .onAppear { fn_1ce1de6fc(view) }   // 0x1ce1de6fc
     .onDisappear { fn_1ce1de704(view) }   // 0x1ce1de704
 }
-func unread_1ce1de6ec<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View { fatalError("UNREAD 0x1ce1de6ec") }
+// 0x1ce1de508
+@ViewBuilder
+func fn_1ce1de508<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) -> some View {
+    if view.isPresented {   // 0x1d014c880
+        view.content
+    } else {
+        view.placeholder
+    }
+}   // 0x1cdecc424
 // 0x1ce1de6fc
-func fn_1ce1de6fc<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { unread_1ce1de70c(true, view) }
-// UNREAD 0x1ce1de70c
-func unread_1ce1de70c<C: View, P: View>(_ appeared: Bool, _ view: MCUI.ShownWhenAppeared<C, P>) { fatalError("UNREAD 0x1ce1de70c") }
+func fn_1ce1de6fc<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { fn_1ce1de674(view, true) }   // 0x1ce1de70c
+// 0x1ce1de674
+func fn_1ce1de674<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>, _ appeared: Bool) {
+    view.isPresented = appeared   // 0x1d014c890
+}
 // 0x1ce1de704
-func fn_1ce1de704<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { unread_1ce1de70c(false, view) }
+func fn_1ce1de704<C: View, P: View>(_ view: MCUI.ShownWhenAppeared<C, P>) { fn_1ce1de674(view, false) }   // 0x1ce1de70c
+#endif
 
 extension MCUI {
     // 0x1ce249190
