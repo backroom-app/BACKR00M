@@ -52,6 +52,7 @@ struct SearchView: View {
     @State private var dissolving = false
     @State private var typingPaused = false
     @State private var availableWidth: CGFloat = 0
+    @Namespace private var glassMorph
     @State private var availableHeight: CGFloat = 0
 
     private struct ModulesBottomBar: ViewModifier {
@@ -297,7 +298,6 @@ struct SearchView: View {
         .padding(.horizontal, 16)
         .frame(height: 52)
         .opacity(barOpen && !loadingCircle ? 1 : 0)
-        .overlay { if loadingCircle { ProgressView() } }
     }
 
     private var loadingCircle: Bool {
@@ -328,14 +328,27 @@ struct SearchView: View {
             size = CGSize(width: full, height: 52 + height)
             radius = 34
         }
-        return VStack(spacing: 0) {
-            searchBar
-            if showsPanel { resultsList }
+        return ZStack(alignment: .top) {
+            GlassEffectContainer {
+                if glassShape == .circle {
+                    Color.clear
+                        .frame(width: 52, height: 52)
+                        .overlay { if loadingCircle { ProgressView() } }
+                        .glassCardSurface(cornerRadius: 26, morphID: "searchGlass", in: glassMorph)
+                } else {
+                    Color.clear
+                        .frame(width: size.width, height: size.height)
+                        .glassCardSurface(cornerRadius: radius, morphID: "searchGlass", in: glassMorph)
+                }
+            }
+            VStack(spacing: 0) {
+                searchBar
+                if showsPanel { resultsList }
+            }
+            .frame(width: full, alignment: .top)
+            .frame(width: size.width, height: size.height, alignment: .top)
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
-        .frame(width: full, alignment: .top)
-        .frame(width: size.width, height: size.height, alignment: .top)
-        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-        .glassCardSurface(cornerRadius: radius)
         .animation(.spring(duration: 0.5, bounce: 0.18), value: glassShape)
     }
 
