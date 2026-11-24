@@ -44,7 +44,7 @@ enum NPVM {
     // 0x1ce240424
     enum TransportButtonAction { case tap, holdBegin, holdEnd }
     // 0x1ce24057c, 0x1ce240560
-    struct TransportControlsAvailabilityFlags { var leading: Bool; var center: Bool; var trailing: Bool }
+    struct TransportControlsAvailabilityFlags: Equatable { var leading: Bool; var center: Bool; var trailing: Bool }
     struct TransportControlsAvailability { var override: TransportControlsAvailabilityFlags? }
     // 0x1ce249d70
     enum CenterTransportButtonState: String, Hashable { case play, pause, stop }
@@ -547,9 +547,9 @@ extension MCUI.NPVM {
         // 0x1cdfe9080
         static let missingTimeAccessibilityLabel = String(localized: "Zero", bundle: .main, comment: "Accessibility label representing missing time value.")
         // 0x1ce1314ac, 0x1e7910c80, 0x1e7910c88
-        static let elapsedFormatter: AVTimeFormatter = { let f = AVTimeFormatter(); f.setStyle(1); return f }()
+        nonisolated(unsafe) static let elapsedFormatter: AVTimeFormatter = { let f = AVTimeFormatter(); f.setStyle(1); return f }()
         // 0x1ce1314ec, 0x1e6367280
-        static let remainingFormatter: AVTimeFormatter = { let f = AVTimeFormatter(); f.setStyle(2); return f }()
+        nonisolated(unsafe) static let remainingFormatter: AVTimeFormatter = { let f = AVTimeFormatter(); f.setStyle(2); return f }()
 
         var totalDuration: String = "--:--"   // 0x2d2d3a2d2d
         var totalDurationAccessibilityLabel: String = TimeControlStrings.missingTimeAccessibilityLabel   // 0x1e7926898
@@ -729,7 +729,7 @@ extension MCUI.NPVM {
         return a.hideTask
     }
     // 0x1ce23e0cc, 0x1cdff2790
-    @Observable final class WindowProperties {
+    @MainActor @Observable final class WindowProperties {
         var isViewTransitioning: Bool = false
         var isInteractivelyResizing: Bool = false
         var grabberTopPadding: CGFloat = 0
