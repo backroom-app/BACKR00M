@@ -79,6 +79,7 @@ struct AlbumMergerView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .tint(nil)
             .environment(\.editMode, .constant(.active))
             .onChange(of: selectedAlbumIDs) { _, ids in
                 if targetTitle.isEmpty, let first = library.albums.first(where: { ids.contains($0.id) }) {
