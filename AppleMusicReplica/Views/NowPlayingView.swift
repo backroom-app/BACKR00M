@@ -680,7 +680,7 @@ struct NowPlayingView: View {
                 // the view's own ideal size — single glass by nature.
                 // Item-based so it can never open empty.
                 .popover(item: $infoTrackItem) { track in
-                    TrackInfoPopoverView(track: track)
+                    TrackInfoPopoverView(track: track, in: player.queue)
                         .presentationCompactAdaptation(.popover)
                 }
                 }

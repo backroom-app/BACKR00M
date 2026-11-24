@@ -528,6 +528,6 @@ private struct LibraryRowEditor: View {
             .onAppear { rows = LibraryRow.order(from: orderRaw) }
         }
         .tint(nil)
-        .presentationDetents([.medium])
+        .sheetHeights([.medium])
     }
 }
