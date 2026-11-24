@@ -36,5 +36,20 @@ expect(PageSwipeLanding.target(index: 1, count: 4, dragX: -50, velocity: -900, a
 expect(PageSwipeLanding.target(index: 1, count: 4, dragX: -40, velocity: 50, armed: false, caught: .settling,
                                rawDx: 20, slideDirection: 0, openingDx: 20), 1,
        "a slow small touch on a page springing back stays")
+var drag = PageSwipeDrag()
+let start = Date()
+_ = drag.changed(-20, index: 1, count: 4, now: start)
+expect(drag.ended(velocity: -50, index: 1, count: 4, now: start).target, 1, "a slow short drag stays (ping pong setup)")
+_ = drag.changed(10, index: 1, count: 4, now: start.addingTimeInterval(0.03))
+if !(drag.dragX < 10) { print("FAIL the next drag starts where the springing page is, not at the finger: dragX \(drag.dragX)"); failures += 1 }
+_ = drag.changed(40, index: 1, count: 4, now: start.addingTimeInterval(0.06))
+expect(drag.ended(velocity: 900, index: 1, count: 4, now: start.addingTimeInterval(0.06)).target, 0,
+       "ping pong: a fast swipe back while the page springs back lands the previous page")
+var forward = PageSwipeDrag()
+_ = forward.changed(-30, index: 1, count: 4, now: start)
+expect(forward.ended(velocity: -900, index: 1, count: 4, now: start).target, 2, "a flick left lands the next page")
+_ = forward.changed(20, index: 1, count: 4, now: start.addingTimeInterval(0.05))
+expect(forward.ended(velocity: 600, index: 1, count: 4, now: start.addingTimeInterval(0.05)).target, 1,
+       "ping pong: catching that slide and flicking back keeps the page")
 if failures > 0 { exit(1) }
 print("page-swipe: ok")

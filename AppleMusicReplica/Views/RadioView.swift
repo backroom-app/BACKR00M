@@ -153,129 +153,64 @@ struct RadioView: View {
     /// Horizontal page swipe: the page follows the finger, then slides out
     /// and the neighbour slides in. Only clearly horizontal drags count, so
     /// vertical scrolling is untouched.
-    @State private var dragX: CGFloat = 0
-    @State private var pageWidth: CGFloat = 390
-    @State private var swipeIsHorizontal: Bool?
-
-    @State private var armed = false
-    @State private var hapticFired = false
+    @State private var drag = PageSwipeDrag()
     private static let armHaptic = UIImpactFeedbackGenerator(style: .soft)
 
     private func fireArmHaptic() {
-        guard !hapticFired else { return }
-        hapticFired = true
         Self.armHaptic.impactOccurred(intensity: 0.5)
         Self.armHaptic.prepare()
     }
 
-    /// Publishes the drag to the title (fraction of a page) and its neighbour.
+    private var pageIndex: Int { Page.allCases.firstIndex(of: page) ?? 0 }
+
+    private var neighborPage: Page? {
+        drag.neighbor(of: pageIndex, count: Page.allCases.count).map { Page.allCases[$0] }
+    }
+
+    private var pendingPage: Page? { drag.pending.map { Page.allCases[$0] } }
+
     private func syncTitle() {
         let swipe = StatsSwipeState.shared
         swipe.neighborTitle = neighborPage.map(title(of:))
-        swipe.progress = pageWidth > 0 ? max(-1, min(1, dragX / pageWidth)) : 0
+        swipe.progress = drag.pageWidth > 0 ? max(-1, min(1, drag.dragX / drag.pageWidth)) : 0
     }
 
-    /// The page a finished swipe is sliding to, until its slide completes.
-    @State private var pendingPage: Page?
-    /// Where a caught slide was when the finger landed: the drag continues from
-    /// there, so the page can be pushed on or pulled back (owner: "catch a swipe").
-    @State private var dragBase: CGFloat = 0
-    @State private var slide = PageSlide()
-    @State private var slideDirection: CGFloat = 0
-    @State private var caught = PageSwipeCatch.none
-    /// The neighbour kept on screen while a page slides back: dragX's target is
-    /// already 0 then, which would drop it (it faded out instead of moving, owner).
-    @State private var heldNeighbor: Page?
-    @State private var heldSide: CGFloat = 0
-    @State private var rawDx: CGFloat = 0
-    @State private var openingDx: CGFloat = 0
-
     private func swipeChanged(_ dx: CGFloat) {
-        if swipeIsHorizontal == nil {
-            swipeIsHorizontal = true
-            hapticFired = false
-            Self.armHaptic.prepare()
-            let now = Date()
-            caught = pendingPage != nil ? .sliding : (slide.moving(at: now) ? .settling : .none)
-            dragBase = caught == .none ? 0 : slide.offset(at: now)
-            pendingPage = nil
-            slide = PageSlide()
-            heldNeighbor = nil
-        }
-        rawDx = dx
-        if openingDx == 0 { openingDx = dx }
-        let dx = dragBase + dx
-        let pages = Page.allCases
-        let index = pages.firstIndex(of: page) ?? 0
-        let canMove = dx < 0 ? index < pages.count - 1 : index > 0
-        // Edge pages resist (rubber band) instead of moving freely.
-        dragX = canMove ? dx : dx / 4
-        // Now Playing's skip semantics: the haptic marks the point where
-        // letting go commits; backing off below 60% disarms.
-        // 15% of the width (was 25%: short swipes needed too much force).
-        let armAt = pageWidth * 0.15
-        if canMove, !armed, abs(dx) >= armAt {
-            armed = true
-            fireArmHaptic()
-        } else if armed, abs(dx) < armAt * 0.6 {
-            armed = false
-        }
+        if !drag.dragging { Self.armHaptic.prepare() }
+        if drag.changed(dx, index: pageIndex, count: Page.allCases.count) { fireArmHaptic() }
         syncTitle()
     }
 
     private func swipeEnded(_ velocity: CGFloat) {
-        defer { swipeIsHorizontal = nil; armed = false; caught = .none; hapticFired = false }
         let pages = Page.allCases
-        let index = pages.firstIndex(of: page) ?? 0
-        let target = PageSwipeLanding.target(index: index, count: pages.count, dragX: dragX, velocity: velocity,
-                                             armed: armed, caught: caught, rawDx: rawDx, slideDirection: slideDirection,
-                                             openingDx: openingDx)
-        openingDx = 0
-        TouchLog.log("stats swipe ended dx=\(Int(dragX)) v=\(Int(velocity)) armed=\(armed) caught=\(caught) \(index)->\(target)")
-        if target != index { StatsSwipeTip().invalidate(reason: .actionPerformed) }
+        let index = pageIndex
+        let dx = drag.dragX
+        let (target, haptic) = drag.ended(velocity: velocity, index: index, count: pages.count)
+        TouchLog.log("stats swipe ended dx=\(Int(dx)) v=\(Int(velocity)) \(index)->\(target)")
         guard target != index else {
-            heldNeighbor = neighborPage
-            heldSide = dragX < 0 ? 1 : -1
-            slide = PageSlide(from: dragX, to: 0, start: Date())
             withAnimation(PageSwipeLanding.settle) {
-                dragX = 0
+                drag.dragX = 0
                 StatsSwipeState.shared.progress = 0
             } completion: {
-                if dragX == 0 { heldNeighbor = nil }
+                drag.settled()
             }
             return
         }
-        fireArmHaptic()
-        let direction: CGFloat = target > index ? -1 : 1
-        pendingPage = pages[target]
-        slide = PageSlide(from: dragX, to: direction * pageWidth, start: Date(), landsPage: true)
-        slideDirection = direction
-        // Slide until the neighbour sits exactly in place, then make it the
-        // page — no second slide-in.
+        StatsSwipeTip().invalidate(reason: .actionPerformed)
+        if haptic { fireArmHaptic() }
         withAnimation(PageSwipeLanding.slide) {
-            dragX = direction * pageWidth
-            StatsSwipeState.shared.progress = direction
+            drag.dragX = drag.restingX
+            StatsSwipeState.shared.progress = target > index ? -1 : 1
         } completion: {
-            // A newer swipe already landed this page (see swipeChanged).
-            guard pendingPage == pages[target] else { return }
-            pendingPage = nil
             var instant = Transaction(); instant.disablesAnimations = true
             withTransaction(instant) {
+                guard drag.landed(target) else { return }
                 page = pages[target]
-                dragX = 0
                 StatsSwipeState.shared.progress = 0
                 StatsSwipeState.shared.neighborTitle = nil
+                StatsChromeState.shared.setHidden(false)
             }
-            StatsChromeState.shared.setHidden(false) // new page opens at its top
         }
-    }
-
-    /// The page beside the current one in the drag's direction, if any.
-    private var neighborPage: Page? {
-        guard dragX != 0 else { return nil }
-        let pages = Page.allCases
-        let index = (pages.firstIndex(of: page) ?? 0) + (dragX < 0 ? 1 : -1)
-        return pages.indices.contains(index) ? pages[index] : nil
     }
 
     private func title(of page: Page) -> String {
@@ -344,11 +279,11 @@ struct RadioView: View {
                 .onScrollGeometryChange(for: CGFloat.self) {
                     $0.contentOffset.y + $0.contentInsets.top
                 } action: { _, offset in setToolbarScrolled(offset > 4) }
-                .offset(x: dragX)
+                .offset(x: drag.dragX)
                 // The neighbour rides beside it during a drag (both lists
                 // visible), at its own top — exactly where it lands.
-                if let neighbor = neighborPage ?? heldNeighbor {
-                    let side: CGFloat = dragX == 0 ? heldSide : (dragX < 0 ? 1 : -1)
+                if let neighbor = neighborPage {
+                    let side: CGFloat = (Page.allCases.firstIndex(of: neighbor) ?? 0) > pageIndex ? 1 : -1
                     ScrollView(showsIndicators: false) {
                         currentPage(summary, neighbor)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -356,7 +291,7 @@ struct RadioView: View {
                     .id("neighbor-\(neighbor.rawValue)")
                     .scrollDisabled(true)
                     .allowsHitTesting(false)
-                    .offset(x: dragX + side * pageWidth)
+                    .offset(x: drag.dragX + side * drag.pageWidth)
                     .transition(.identity)
                 }
             }
@@ -368,7 +303,7 @@ struct RadioView: View {
             .overlay { StatsPageDots(count: Page.allCases.count,
                                      index: Page.allCases.firstIndex(of: pendingPage ?? page) ?? 0) }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
-                pageWidth = $0
+                drag.pageWidth = $0
                 StatsSwipeState.shared.pageWidth = $0
             }
             .background(Color.black.ignoresSafeArea())

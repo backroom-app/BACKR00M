@@ -25,7 +25,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Sharing a song or album says "Title: Artist" (was a dash).
 - [x] Stats, Song Info and artist page swipes: a quick flick changes the page (log shows refused swipes).
 - [x] Go to Artist / Album from Now Playing close Now Playing and open the page in Library (owner, Nov 24).
-- [ ] Stats, Song Info and artist pages each carry their own copy of the page swipe; merge into one shared piece (artist pages also lack catching a page mid-slide).
+- [x] Stats, Song Info and artist pages share one page swipe (PageSwipeDrag); artist pages now catch a page mid-slide too.
 - [ ] Library edit icon next to Recently Added: drag albums to reorder, plus up/down arrows (owner, Nov 24); ask what the arrows do.
 - [x] Favorites are saved in Favorites.json in the Music folder: a plain list of song paths (streamed songs by id).
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.

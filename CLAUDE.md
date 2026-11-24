@@ -20,7 +20,7 @@ Run `./gate.sh` before every commit. Build and install only with `scripts/sign-i
 | Favorite stars (menus and star buttons) come only from `FavoriteSymbol` | `scripts/favorite-symbol-one-path.sh` + `scripts/tests/favorite-symbol*.test.sh` (gate) |
 | Favorites live in `Favorites.json` (Music folder), a plain list of song paths; read and written only by `FavoritesFile` | `scripts/tests/favorites-file.test.sh` (gate) |
 | Shared text is "Title: Artist" from `ShareText.card` / `ShareText.album` | `scripts/share-text-one-path.sh` + `scripts/tests/share-text*.test.sh` (gate) |
-| Where a page swipe lands (flicks count) comes only from `PageSwipeLanding.target` | `scripts/page-swipe-one-path.sh` + `scripts/tests/page-swipe*.test.sh` (gate) |
+| Page swipes (Stats, Song Info, artist pages) keep their drag in the shared `PageSwipeDrag`: it decides where they land (flicks count) and catches a page mid-slide | `scripts/page-swipe-one-path.sh` + `scripts/tests/page-swipe*.test.sh` (gate) |
 | Go to Album / Go to Artist close Now Playing and open the page in Library (`LibraryJump`) | `scripts/library-jump-one-path.sh` + `scripts/tests/library-jump.test.sh` (gate) |
 | Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
