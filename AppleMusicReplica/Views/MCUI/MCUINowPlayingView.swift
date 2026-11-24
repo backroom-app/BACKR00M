@@ -682,6 +682,9 @@ extension MCUI {
     // 0x1cdfe8000
     static let global_1e6378298 = Color(uiColor: UIColor.systemGray)
 
+    // 0x1ce12003c
+    static let global_1e6378610: (Font, CGFloat) = (Font.title3.weight(.semibold), 38)
+
     // 0x1ce248414
     struct NowPlayingColorSchemeModifier: ViewModifier {
         @Environment(\.colorScheme) var defaultColorScheme
@@ -947,11 +950,96 @@ extension MCUI.NowPlayingView {
             }
 
             // 0x1ce11188c
-            var body: some View { unread_1ce1101b4() }
+            var body: some View { fn_1ce1101b4() }
 
-            // UNREAD 0x1ce1101b4
-            func unread_1ce1101b4() -> some View { fatalError("UNREAD 0x1ce1101b4") }
+            // 0x1ce1101b4
+            @ViewBuilder
+            func fn_1ce1101b4() -> some View {
+                if !transportControls.isHidden {   // 0x1cdfff154, 0x1ce20c308, 0x1ce1107d4
+                    MCUI.NowPlayingContrastSensitiveBackdrop()   // 0x1ce20c330
+                        .matchedGeometryEffect(id: MCUI.NPVM.NowPlayingGeometryIdentifier(matchedGeometryEffectID: "controls"), in: namespace, properties: .frame, anchor: .center, isSource: false)   // 0x1cdeea29c, 0x1ce11087c
+                        .accessibilityHidden(true)   // 0x1d014b560
+                        .transaction(Self.fn_1ce114460)   // 0x1ce1108f4
+                }
+                VStack(alignment: .center, spacing: nil) {   // 0x1d0149970, 0x1ce1149a0, 0x1d014c2d0
+                    fn_1ce110cbc()
+                }
+                .padding(.top, layoutMargins.top)   // 0x1d014a780, 0x1ce0017e0, 0x1d014ba00
+                .fn_1cdfdc360(layoutMargins)   // 0x1ce0017e0, 0x1cdfdc360
+                .animation(.interpolatingSpring(mass: 1, stiffness: 300, damping: 40, initialVelocity: 0), value: transportControls.isHidden)   // 0x1d014c790, 0x1cdfff154, 0x1d014bad0
+                // 0x1cdec023c
+            }
+
+            // 0x1ce110cbc
+            @ViewBuilder
+            func fn_1ce110cbc() -> some View {
+                ContentAndHeaderView()   // 0x1ce1114ec
+                ControlsAndFooterButtonsView()   // 0x1ce1115b0
+                    .padding(.top, 8)   // 0x1d014a780, 0x1d014ba00
+                    .padding(.bottom, layoutMargins.bottom)   // 0x1d014a790, 0x1ce0017e0, 0x1d014ba00
+                    .background(alignment: .center) { fn_1ce1116a4() }   // 0x1d014c730, 0x1ce1149ac, 0x1d014aea0
+                    .frame(width: nil, height: transportControls.isHidden ? 0 : nil, alignment: .center)   // 0x1cdfff154, 0x1ce20c308, 0x1d014c730, 0x1d014b8f0
+                // 0x1cdec023c
+            }
+
+            // 0x1ce1116a4
+            func fn_1ce1116a4() -> some View {
+                Color.clear   // 0x1d014be10
+                    .matchedGeometryEffect(id: MCUI.NPVM.NowPlayingGeometryIdentifier(matchedGeometryEffectID: "controls"), in: namespace, properties: .frame, anchor: .center, isSource: true)   // 0x1cdeea29c, 0x1ce111758
+                    .ignoresSafeArea(.all, edges: .all)   // 0x1d0148c20, 0x1d014a770
+                    .accessibilityHidden(true)   // 0x1d014b560
+                    .transaction(Self.fn_1ce114460)   // 0x1ce111858
+            }
+
+            // 0x1ce114460
+            nonisolated static func fn_1ce114460(_ transaction: inout Transaction) {
+                transaction.animation = nil   // 0x1d0148240
+            }
         }
+    }
+
+    // 0x1ce246e20
+    struct ContentAndHeaderView: View {
+        @MCUI.RootController<A> var controller
+        @Environment(\.mcuiArtworkNamespace) var namespace
+        @Environment(\.displayedHostedContent) var hostedContent
+        @Environment(MCUI.NPVM.TrackSections.self) var trackSections
+        @Environment(\.mcuiDeviceMetrics.layoutMargins) var layoutMargins
+
+        // 0x1ce1114ec
+        init() {
+            _controller = MCUI.RootController<A>()   // 0x1cdebdf88
+            _namespace = Environment(\.mcuiArtworkNamespace)   // 0x1ce20c0c8
+            _hostedContent = Environment(\.displayedHostedContent)   // 0x1ce20c3c8, 0x1cdee1c0c
+            _trackSections = Environment(MCUI.NPVM.TrackSections.self)   // 0x1cded3764, 0x1ce114c18, 0x1d0148150
+            _layoutMargins = Environment(\.mcuiDeviceMetrics.layoutMargins)   // 0x1ce20c108
+        }
+
+        // 0x1ce112ef0
+        var body: some View { unread_1ce1118d0() }
+
+        // UNREAD 0x1ce1118d0
+        func unread_1ce1118d0() -> some View { fatalError("UNREAD 0x1ce1118d0") }
+    }
+
+    // 0x1ce246dc4
+    struct ControlsAndFooterButtonsView: View {
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics
+        @Environment(\.colorSchemeContrast) var contrast
+        @Environment(MCUI.NPVM.TransportControls.self) var transportControls
+
+        // 0x1ce1115b0
+        init() {
+            _deviceMetrics = Environment(\.mcuiDeviceMetrics)   // 0x1ce20c388
+            _contrast = Environment(\.colorSchemeContrast)   // 0x1ce20c330
+            _transportControls = Environment(MCUI.NPVM.TransportControls.self)   // 0x1cded0234, 0x1ce114c18, 0x1d0148150
+        }
+
+        // 0x1ce11432c
+        var body: some View { unread_1ce113c24() }
+
+        // UNREAD 0x1ce113c24
+        func unread_1ce113c24() -> some View { fatalError("UNREAD 0x1ce113c24") }
     }
 
     // 0x1ce23a9d4
@@ -1095,10 +1183,52 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1ce11b6e8
-        var body: some View { unread_1ce11aaf0() }
+        var body: some View { fn_1ce11aaf0() }
 
-        // UNREAD 0x1ce11aaf0
-        func unread_1ce11aaf0() -> some View { fatalError("UNREAD 0x1ce11aaf0") }
+        // 0x1ce11aaf0
+        func fn_1ce11aaf0() -> some View {
+            fn_1ce11b3bc()   // 0x1ce11b3bc
+                .labelStyle(IconOnlyLabelStyle())   // 0x1d0149690, 0x1d014af00
+                .dynamicTypeSize(.large)   // 0x1e01074b8, 0x1d014b250
+                .font(MCUI.global_1e6378610.0)   // 0x1e6366e30, 0x1ce12003c, 0x1d014b840
+                .frame(height: MCUI.global_1e6378610.1)   // 0x1d014c730, 0x1d014b8f0
+                .overlay(alignment: Alignment(horizontal: .leading, vertical: .firstTextBaseline)) {   // 0x1d0149980, 0x1d0149600, 0x1d014b9d0
+                    fn_1ce11b460()   // 0x1ce12150c
+                }
+        }
+
+        // 0x1ce11b3bc
+        private func fn_1ce11b3bc() -> ButtonsView {
+            ButtonsView(footerLayoutConfiguration: controller.footerButtonLayout.layout)   // 0x1cded78c8, 0x1ce247e30, 0x1ce11b660
+        }
+
+        // 0x1ce11b460
+        @ViewBuilder
+        func fn_1ce11b460() -> some View {
+            if debug.showFooterBaseline {   // 0x1ce11b49c
+                Color.white   // 0x1d014be30
+                    .frame(height: 1)   // 0x1d014c730, 0x1d01483e0
+                    .alignmentGuide(.firstTextBaseline) { $0[.firstTextBaseline] }   // 0x1ce11b638
+            }
+        }
+
+        // 0x1ce2475a4
+        private struct ButtonsView: View {
+            let footerLayoutConfiguration: MCUI.NowPlayingFooterLayout.Layout
+            @Environment(\.self) var environment
+
+            // 0x1ce11b660
+            init(footerLayoutConfiguration: MCUI.NowPlayingFooterLayout.Layout) {
+                self.footerLayoutConfiguration = footerLayoutConfiguration
+                _environment = Environment(\.self)   // 0x1ce20d8c8
+            }
+
+            // 0x1ce11d94c
+            var body: some View { unread_1ce11c580() }
+
+            // UNREAD 0x1ce11c580
+            func unread_1ce11c580() -> some View { fatalError("UNREAD 0x1ce11c580") }
+        }
     }
 
     // 0x1ce24a594
