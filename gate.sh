@@ -26,4 +26,5 @@ scripts/create-audio-types-match.sh || exit 1
 scripts/home-grid-one-path.sh || exit 1
 scripts/search-field-one-path.sh || exit 1
 scripts/toolbar-no-tint.sh || exit 1
+scripts/selection-one-path.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
