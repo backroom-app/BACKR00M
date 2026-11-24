@@ -401,9 +401,10 @@ struct LyricsPane: View {
         }
         .onTapGesture { if let time = line.time { onSeek(time) } }
         .onLongPressGesture(minimumDuration: 0.35) { openMeaning(at: index) }
-        .popover(isPresented: popoverMeaning(at: index)) {
+        .popover(isPresented: popoverMeaning(at: index), attachmentAnchor: .rect(.bounds)) {
             MeaningContent(meaning: line.meaning ?? "", geniusURL: geniusSearchURL)
                 .arrowPopoverStyle(width: 290)
+                .presentationCompactAdaptation(.popover)
         }
         .animation(.easeInOut(duration: 0.22), value: isActive)
         .accessibilityAddTraits(line.time != nil ? .isButton : [])
