@@ -57,6 +57,7 @@ struct SearchView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var showModules = false
     @State private var panelExpanded = false
+    @State private var switcherShown = false
     @State private var availableHeight: CGFloat = 0
 
     private struct ModulesBottomBar: ViewModifier {
@@ -86,6 +87,8 @@ struct SearchView: View {
         .pickerStyle(.segmented)
         .labelsHidden()
         .padding(.horizontal, 20)
+        .offset(y: switcherShown ? 0 : -140)
+        .opacity(switcherShown ? 1 : 0)
     }
 
     var body: some View {
@@ -242,6 +245,9 @@ struct SearchView: View {
         .tint(nil)
         .modifier(ConnectedSearchField(query: $query, active: $fieldActive, focus: $searchFocused))
         .onAppear {
+            fieldActive = true
+            searchFocused = true
+            withAnimation(.spring(duration: 0.45, bounce: 0.2)) { switcherShown = true }
             DispatchQueue.main.async {
                 fieldActive = true
                 searchFocused = true

@@ -160,8 +160,12 @@ struct LibraryView: View {
                 $0.contentOffset.y + $0.contentInsets.top < -pullSearchDistance
             } action: { _, pulled in
                 if pulled && !showSearch {
-                    searchFieldActive = true
-                    showSearch = true
+                    var instant = Transaction()
+                    instant.disablesAnimations = true
+                    withTransaction(instant) {
+                        searchFieldActive = true
+                        showSearch = true
+                    }
                 }
             }
             // Files-app folder drops happen while the app is backgrounded or
