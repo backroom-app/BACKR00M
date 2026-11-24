@@ -427,10 +427,7 @@ struct LibraryView: View {
     /// the album view's own start (shuffle reorders the queue, then a random
     /// first track lands).
     private func start(_ tracks: [MediaItem], shuffled: Bool) {
-        guard !tracks.isEmpty else { return }
-        if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<tracks.count) : 0
-        Task { try? await player.play(tracks[first], queue: tracks) }
+        StartPlayback.album(tracks, shuffled: shuffled)
     }
 
     /// Presenting a sheet from inside a `.contextMenu` action is unreliable

@@ -625,33 +625,25 @@ struct AlbumDetailView: View {
         return job.progress
     }
 
-    private var liveDownloadFraction: Double {
-        let tracks = songs.filter { $0.sourceID != nil && !$0.pending }
-        guard !tracks.isEmpty else { return 1 }
-        var total = 0.0
-        for song in tracks {
-            if isOfflineNow(song) { total += 1; continue }
-            guard let id = song.sourceID, let job = downloads.jobs[id] else { continue }
-            total += job.isCompleted ? 1 : max(0.02, job.progress)
+    private var downloadStatuses: [TrackDownloadStatus] {
+        songs.map { song in
+            let job = song.sourceID.flatMap { downloads.jobs[$0] }
+            return TrackDownloadStatus.make(
+                isOffline: isOfflineNow(song),
+                job: job.map { DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error) },
+                skipped: song.pending)
         }
-        return min(1, total / Double(tracks.count))
+    }
+
+    private var liveDownloadFraction: Double {
+        AlbumDownloadSummary.fraction(downloadStatuses)
     }
 
     /// What the header circle draws. Until the owner taps Download this is
     /// derived from what is actually on disk (an album whose files are all
     /// local is already downloaded), then the tapped sequence owns it.
     private var displayedDownloadPhase: AlbumDownloadPhase {
-        if let downloadPhase { return downloadPhase }
-        let running = songs.contains { song in
-            guard let id = song.sourceID, let job = downloads.jobs[id] else { return false }
-            return !job.isCompleted
-        }
-        if running { return .downloading }
-        if songs.contains(where: { !$0.pending }),
-           songs.allSatisfy({ $0.pending || isOfflineNow($0) }) {
-            return .downloaded
-        }
-        return .idle
+        downloadPhase ?? AlbumDownloadSummary.phase(downloadStatuses)
     }
 
     /// "Remove Download" behind the checkmark: delete this album's offline
@@ -1067,14 +1059,7 @@ struct AlbumDetailView: View {
         // circles sit 14.33pt off the pill, not 25 — with 25 the row ran
         // 306pt wide and the side buttons drifted 20pt outward, and the
         // row's own 53pt side margins come out of that gap.
-        HStack(spacing: 14.33) {
-            if hasThirdButton {
-                CircleActionButton(icon: "shuffle") { onShuffle?() }
-                ActionPill(icon: "play.fill", title: "Play") { onPlay?() }
-            } else {
-                ActionPill(icon: "shuffle", title: "Shuffle", transparent: true) { onShuffle?() }
-                ActionPill(icon: "play.fill", title: "Play", transparent: true) { onPlay?() }
-            }
+        AlbumActionRow(hasThird: hasThirdButton, onPlay: { onPlay?() }, onShuffle: { onShuffle?() }) {
             if justAddedToLibrary {
                 // + -> checkmark ("it's in your Library") -> download arrow (owner).
                 CircleActionButton(icon: "checkmark") {}
@@ -1105,21 +1090,9 @@ struct AlbumDetailView: View {
                 // Apple's own wording, options in its order: remove just the offline
                 // copies, or take the album out of the Library (destructive), with
                 // the system Cancel at the bottom of the sheet.
-                .confirmationDialog(
-                    "Do you want to remove this album from your downloads or delete it from your library?",
-                    isPresented: $confirmRemoveDownload,
-                    titleVisibility: .visible
-                ) {
-                    Button("Only Remove Download", role: .destructive) {
-                        removeAlbumDownloads()
-                    }
-                    if onDeleteAlbumFromLibrary != nil {
-                        Button("Delete from Library", role: .destructive) {
-                            onDeleteAlbumFromLibrary?()
-                        }
-                    }
-                    Button("Cancel", role: .cancel) {}
-                }
+                .removeDownloadsDialog(isPresented: $confirmRemoveDownload,
+                                       onlyRemoveDownload: removeAlbumDownloads,
+                                       deleteFromLibrary: onDeleteAlbumFromLibrary)
             } else if onAddAlbumToLibrary != nil {
                 CircleActionButton(icon: "plus") {
                     withAnimation(.snappy) { justAddedToLibrary = true }
@@ -1765,40 +1738,6 @@ struct AlbumDetailView: View {
 
 // MARK: - subviews
 
-struct ActionPill: View {
-    let icon: String
-    let title: String
-    var transparent = false
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            // Traced against the 2026-10-27 reference: the pill's whole ink
-            // run (glyph + "Play") is 53pt wide and 16.67pt tall, which
-            // lands at 18pt semibold — 20pt overshot it by ~2pt per glyph
-            // (owner: "spacing and font size" on this row).
-            // 17.5, not 18: the ink run measured 168.30-223.30 (55.00) against
-            // the reference's 169.30-222.30 (53.00) — the glyph 13.70 vs
-            // 13.40 and "Play" 33.00 vs 31.30 — so a centred 18pt block was
-            // 1pt out on each side (owner: play button too far right).
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.system(size: 17.3, weight: .semibold))
-                Text(title)
-                    .font(.system(size: 17.3, weight: .semibold))
-            }
-            .foregroundStyle(transparent ? .white : .black)
-            .frame(width: 160, height: 48)
-            .background(transparent ? Color.white.opacity(0.08) : Color.white)
-            .overlay {
-                if transparent { Capsule().stroke(Color.white.opacity(0.04), lineWidth: 1) }
-            }
-            .clipShape(Capsule())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 private struct SongRow: View {
     let song: Song
     var dividerStyle: DividerStyle = .indented
@@ -2108,28 +2047,6 @@ private struct EqualizerBars: View {
         guard playing else { return 5 }
         let t = date.timeIntervalSinceReferenceDate * 6 + Double(i) * 1.4
         return 5 + 11 * CGFloat((sin(t) + 1) / 2)
-    }
-}
-
-/// Dark circular header action (shuffle / download / +): 48pt circle,
-/// control-background fill, white glyph — the trace's side buttons.
-private struct CircleActionButton: View {
-    let icon: String
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            // 19pt, not 17: the reference's shuffle glyph inks out at
-            // 22.67 x 18.00pt against our 20.33 x 16.33pt at 17pt (same
-            // 1.11x on both axes), so 17 left the glyph visibly small in
-            // its 48pt circle.
-            Image(systemName: icon)
-                .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 48, height: 48)
-                .background(Circle().fill(Color.white.opacity(0.08)))
-                .overlay(Circle().stroke(Color.white.opacity(0.04), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
     }
 }
 

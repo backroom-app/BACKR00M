@@ -31,8 +31,11 @@ scripts/native-segmented.sh || exit 1
 scripts/selection-one-path.sh || exit 1
 scripts/artist-play-one-path.sh || exit 1
 scripts/artist-header-one-path.sh || exit 1
+scripts/one-start-playback.sh || exit 1
+scripts/tests/one-start.test.sh || exit 1
+scripts/tests/download-phase.test.sh || exit 1
 scripts/tests/artist-header.test.sh || exit 1
 scripts/tests/artist-play.test.sh || exit 1
 scripts/tests/toolbar-no-tint.test.sh || exit 1
-swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
+swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json || exit 1
 scripts/app-typecheck.sh || exit 1

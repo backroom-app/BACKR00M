@@ -4,24 +4,6 @@ enum DownloadMenuSymbol {
     static let name = "arrow.down"
 }
 
-// MARK: - Album download phase
-
-/// The header download circle's four states, traced from the 2026-10-28
-/// screen recording (00:01:23 ring, 00:01:53 ring + square, 00:44:24 full
-/// ring, 00:46:30 checkmark):
-///   idle        — the plain down arrow (before anything is downloaded)
-///   estimating  — a 25% arc spinning while the app works out how long the
-///                 download will take (the App Store's own download spinner)
-///   downloading — ring + the rounded square, arc bound to real progress
-///                 (never below 25%, where it always starts)
-///   downloaded  — ring and square gone, checkmark drawn on left to right
-enum AlbumDownloadPhase: Equatable {
-    case idle
-    case estimating
-    case downloading
-    case downloaded
-}
-
 // MARK: - Header download control
 
 /// The album header's third circle: arrow -> spinning ring -> ring + square
@@ -373,11 +355,7 @@ struct LocalAlbumMenu: View {
     private let player = MusicBackend.shared.player
 
     private func start(shuffled: Bool) {
-        guard !album.tracks.isEmpty else { return }
-        if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<album.tracks.count) : 0
-        let tracks = album.tracks
-        Task { try? await player.play(tracks[first], queue: tracks) }
+        StartPlayback.album(album.tracks, shuffled: shuffled)
     }
 
     var body: some View {
