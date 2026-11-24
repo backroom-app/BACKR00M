@@ -49,6 +49,8 @@ enum TrackerRules {
         }
     }
 
+    private static nonisolated(unsafe) let floorBitrateRegex = try? NSRegularExpression(pattern: "(?<!\\d)(64|96|128)(\\s*(kbps|kps|kb)|[^\\d/]|$)", options: [.caseInsensitive])
+
     /// Shortest run time a row may have and still count as a recording.
     private static let minimumRecordingSeconds: TimeInterval = 20
 
@@ -70,9 +72,7 @@ enum TrackerRules {
         // Standalone under-floor bitrate: 64|96|128 not preceded by a digit,
         // and followed by nothing, whitespace+punct, or a kbps-style suffix —
         // but NOT another digit or a "/" (that's a dual listing).
-        let floorPattern = "(?<!\\d)(64|96|128)(\\s*(kbps|kps|kb)|[^\\d/]|$)"
-        return folded.range(of: floorPattern,
-                            options: [.regularExpression, .caseInsensitive]) != nil
+        return floorBitrateRegex?.firstMatch(in: folded, options: [], range: NSRange(folded.startIndex..., in: folded)) != nil
     }
 
     /// The artwork URL for a tracker row: its era's cover (REQ: song artwork
