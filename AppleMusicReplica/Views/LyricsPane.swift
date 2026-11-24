@@ -597,7 +597,7 @@ private struct MeaningSheet: View {
     @State private var heightProgress: CGFloat = 0
     @State private var heightDriver = FrameDriver()
     @State private var atTop = true
-    @State private var atBottom = true
+    @State private var atBottom = false
     @State private var buttonHeight: CGFloat = 0
     @State private var pageWidth: CGFloat = 390
     @State private var dragX: CGFloat = 0
@@ -618,6 +618,11 @@ private struct MeaningSheet: View {
     private func sheetHeight(for index: Int) -> CGFloat? {
         guard let contentHeight = pageHeights[index], contentHeight > 0 else { return nil }
         return min(contentHeight + Self.scrollEndMargin + buttonHeight, UIScreen.main.bounds.height / 2)
+    }
+
+    private func canScroll(_ index: Int) -> Bool {
+        guard let contentHeight = pageHeights[index] else { return false }
+        return contentHeight + Self.scrollEndMargin + buttonHeight > UIScreen.main.bounds.height / 2 + 1
     }
 
     private var detent: PresentationDetent {
@@ -726,7 +731,7 @@ private struct MeaningSheet: View {
             atTop = top
             atBottom = bottom
         }
-        .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
+        .mask(ListFadeMask(atTop: atTop, atBottom: !canScroll(index) || atBottom))
         .contentMargins(.bottom, Self.scrollEndMargin, for: .scrollContent)
     }
 
@@ -762,6 +767,10 @@ private struct MeaningSheet: View {
         }
         .ignoresSafeArea(.container, edges: .bottom)
         .onDisappear { heightDriver.stop() }
+        .onChange(of: page) { _, _ in
+            atTop = true
+            atBottom = false
+        }
         .presentationDetents([detent])
         .presentationDragIndicator(.hidden)
         .preferredColorScheme(.dark)
