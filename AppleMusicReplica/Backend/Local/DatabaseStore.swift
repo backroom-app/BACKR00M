@@ -155,6 +155,22 @@ enum DatabaseStore {
         return key
     }
 
+    nonisolated static func rebasedToDocuments(_ item: MediaItem, documents: String) -> MediaItem {
+        guard case .localFile(let url) = item.source,
+              let app = url.path.range(of: "/Containers/Data/Application/"),
+              let docs = url.path.range(of: "/Documents/", range: app.upperBound..<url.path.endIndex)
+        else { return item }
+        let live = documents + "/" + url.path[docs.upperBound...]
+        guard live != url.path else { return item }
+        return MediaItem(
+            id: item.id == "local.\(url.path)" ? "local.\(live)" : item.id,
+            title: item.title, artistName: item.artistName, albumTitle: item.albumTitle,
+            albumArtistName: item.albumArtistName, duration: item.duration,
+            artworkURL: item.artworkURL, source: .localFile(fileURL: URL(fileURLWithPath: live)),
+            discNumber: item.discNumber, trackNumber: item.trackNumber, genre: item.genre,
+            year: item.year, dateAdded: item.dateAdded, isExplicit: item.isExplicit, isrc: item.isrc)
+    }
+
     /// Last path component WITHOUT `URL(fileURLWithPath:)` — that
     /// initializer stats the disk (`lstat` via `isDirectory`), so using it
     /// per key per row turned the fallback scan below into millions of
@@ -538,7 +554,12 @@ enum DatabaseStore {
                 decodedByPath = [:]
                 return [:]
             }
-            decodedRows = entries
+            let documents = folder.path
+            decodedRows = entries.map {
+                StoredEntry(modified: $0.modified,
+                            item: rebasedToDocuments($0.item, documents: documents),
+                            version: $0.version)
+            }
         }
         let overrides = loadTagOverrides()
         var keyed: [String: StoredEntry] = [:]
