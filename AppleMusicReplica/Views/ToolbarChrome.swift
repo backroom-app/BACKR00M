@@ -105,7 +105,7 @@ struct ToolbarBackgroundSettingModifier: ViewModifier {
         // toolbarBackgroundVisibility they already set.
         content
             .toolbarBackgroundVisibility(mod.hideToolbarBackground ? .hidden : .automatic, for: .navigationBar)
-            .scrollEdgeEffectStyle(mod.hideToolbarBackground ? .soft : .automatic, for: .top)
+            .scrollEdgeEffectStyle(.soft, for: .top)
     }
 }
 
