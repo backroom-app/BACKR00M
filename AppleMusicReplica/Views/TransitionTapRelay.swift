@@ -53,7 +53,10 @@ final class TransitionTapRelay {
             // (LNPopup's Now Playing dismiss drag requires all of them to).
             guard touches.count == 1, let t = touches.first, let w = view as? UIWindow,
                   Self.navigationControllers(in: w.rootViewController).contains(where: { $0.transitionCoordinator != nil })
-            else { state = .failed; return }
+            else {
+                TouchLog.log("relay skip: no nav transition at touch-down")
+                state = .failed; return
+            }
             start = (t.location(in: w), t.timestamp)
         }
 
@@ -66,9 +69,13 @@ final class TransitionTapRelay {
 
         override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
             defer { state = .failed }
-            guard let start, let t = touches.first, let window = view as? UIWindow else { return }
+            guard let start, let t = touches.first, let window = view as? UIWindow else {
+                return TouchLog.log("relay skip: touchesEnded without start/window")
+            }
             let end = t.location(in: window)
-            guard t.timestamp - start.time < 0.4, hypot(end.x - start.point.x, end.y - start.point.y) < 12 else { return }
+            guard t.timestamp - start.time < 0.4, hypot(end.x - start.point.x, end.y - start.point.y) < 12 else {
+                return TouchLog.log("relay skip: not a tap dt=\(String(format: "%.3f", t.timestamp - start.time)) moved=\(Int(hypot(end.x - start.point.x, end.y - start.point.y)))")
+            }
             for nav in Self.navigationControllers(in: window.rootViewController) {
                 guard let coordinator = nav.transitionCoordinator,
                       let from = coordinator.viewController(forKey: .from) else { continue }
@@ -76,17 +83,23 @@ final class TransitionTapRelay {
                 let replay = Replay(point: end, touchDown: start.time)
                 coordinator.animate(alongsideTransition: nil) { context in
                     // Popped (not cancelled, not a push): replay the tap.
-                    guard !context.isCancelled, !nav.viewControllers.contains(from) else { return }
+                    let popped = !nav.viewControllers.contains(from)
+                    TouchLog.log("relay completion cancelled=\(context.isCancelled) popped=\(popped) uptime=\(String(format: "%.3f", ProcessInfo.processInfo.systemUptime))")
+                    guard !context.isCancelled, !nav.viewControllers.contains(from) else {
+                        return TouchLog.log("relay skip: \(context.isCancelled ? "transition cancelled" : "not a pop")")
+                    }
                     DispatchQueue.main.async {
                         guard nav.transitionCoordinator == nil, revealed == nil || nav.topViewController === revealed else {
-                            return TouchLog.log("tap replay dropped: page already opened")
+                            return TouchLog.log("tap replay dropped: page already opened coordinator=\(nav.transitionCoordinator != nil) topIsRevealed=\(nav.topViewController === revealed)")
                         }
+                        TouchLog.log("relay send replay (\(Int(replay.point.x)), \(Int(replay.point.y))) touchDown=\(String(format: "%.3f", replay.touchDown))")
                         TransitionTapRelay.shared.replays.send(replay)
                     }
                 }
                 TouchLog.log("tap during pop queued at (\(Int(end.x)), \(Int(end.y)))")
                 return
             }
+            TouchLog.log("relay skip: no nav transition at touch-up")
         }
 
         override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { state = .failed }
@@ -125,6 +138,16 @@ extension View {
         #endif
     }
 
+    @ViewBuilder
+    func logsTileLifecycle(_ title: String) -> some View {
+        #if DEBUG
+        onAppear { TouchLog.log("album tile APPEAR \(title)") }
+            .onDisappear { TouchLog.log("album tile DISAPPEAR \(title)") }
+        #else
+        self
+        #endif
+    }
+
     /// When a pop lands after a tap that hit one of this grid's tiles, push
     /// that tile's destination (only while this grid is the visible screen).
     func reopensTilesTappedDuringPop<Item: Identifiable, Destination: View>(
@@ -151,7 +174,8 @@ private struct ReopenTappedTile<Item: Identifiable, Destination: View>: ViewModi
                 coveredAt = ProcessInfo.processInfo.systemUptime
             }
             .onReceive(TransitionTapRelay.shared.replays) { replay in
-                guard coveredAt < replay.touchDown else { return TouchLog.log("tap replay dropped: page already opened") }
+                TouchLog.log("reopen received (\(Int(replay.point.x)), \(Int(replay.point.y))) visible=\(visible) coveredAt=\(String(format: "%.3f", coveredAt)) touchDown=\(String(format: "%.3f", replay.touchDown)) tiles=\(frames.frames.count)")
+                guard coveredAt < replay.touchDown else { return TouchLog.log("tap replay dropped: grid covered after tap (coveredAt >= touchDown)") }
                 guard visible else { return TouchLog.log("tap replay ignored: grid not visible") }
                 let point = replay.point
                 guard let hit = items.first(where: { frames.frames[AnyHashable($0.id)]?.contains(point) == true }) else {

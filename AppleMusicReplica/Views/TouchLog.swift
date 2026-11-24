@@ -54,11 +54,40 @@ struct TouchLogProbe: UIViewRepresentable {
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
             if let t = touches.first, let w = view {
                 let p = t.location(in: w)
-                TouchLog.log("window touch-down (\(Int(p.x)), \(Int(p.y))) ignoringEvents=\(!w.isUserInteractionEnabled)")
+                TouchLog.log("window touch-down (\(Int(p.x)), \(Int(p.y))) ignoringEvents=\(!w.isUserInteractionEnabled)" + Self.hitReport(at: p, in: w))
             }
             state = .failed
         }
         override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+
+        private static func hitReport(at p: CGPoint, in w: UIView) -> String {
+            let hit = w.hitTest(p, with: nil)
+            var chain: [String] = []
+            var anims = 0
+            var v: UIView? = hit
+            while let cur = v {
+                anims += cur.layer.animationKeys()?.count ?? 0
+                if cur !== hit, chain.count < 4 { chain.append(String(describing: type(of: cur))) }
+                v = cur.superview
+            }
+            let coordinating = navigationControllers(in: (w as? UIWindow)?.rootViewController)
+                .contains { $0.transitionCoordinator != nil }
+            guard let hit else {
+                return "  hit=nil navTransition=\(coordinating)"
+            }
+            return "  hit=\(type(of: hit)) hidden=\(hit.isHidden) alpha=\(String(format: "%.2f", hit.alpha)) "
+                + "uie=\(hit.isUserInteractionEnabled) supers=[\(chain.joined(separator: ","))] "
+                + "navTransition=\(coordinating) anims=\(anims)"
+        }
+
+        private static func navigationControllers(in vc: UIViewController?) -> [UINavigationController] {
+            guard let vc else { return [] }
+            var out: [UINavigationController] = []
+            if let nav = vc as? UINavigationController { out.append(nav) }
+            for child in vc.children { out += navigationControllers(in: child) }
+            out += navigationControllers(in: vc.presentedViewController)
+            return out
+        }
     }
 }
 #endif
