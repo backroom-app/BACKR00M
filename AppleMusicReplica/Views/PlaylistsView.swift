@@ -293,11 +293,7 @@ struct AddToPlaylistSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                if store.playlists.isEmpty {
-                    Text("No playlists yet. Create one to save these songs.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                } else {
+                if !store.playlists.isEmpty {
                     Section("All Playlists") {
                         ForEach(filtered) { playlist in
                             Button {
@@ -314,6 +310,13 @@ struct AddToPlaylistSheet: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .overlay {
+                if store.playlists.isEmpty {
+                    ContentUnavailableView("No Playlists", systemImage: "music.note.list", description: Text("Create one to save these songs."))
+                } else if filtered.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                }
+            }
             .navigationTitle(addTitle)
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find in Playlists")
