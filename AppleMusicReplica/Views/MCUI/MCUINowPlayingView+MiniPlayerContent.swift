@@ -72,7 +72,7 @@ extension MCUI {
     static func fn_1cdeb2e54<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
         fn_1cdeb3038(value, isInstalled, "Optional<Layout>")
     }
-    // UNREAD 0x1cdedd630
+    // 0x1cdedd630
     // 0x1cdff382c
     static func fn_1cdff382c(_ layoutTag: Any, _ c: Any, _ d: Any) -> Any {
         let context = unread_1cdff382c_context()
@@ -83,7 +83,7 @@ extension MCUI {
         context.field0x1f8 = slot1f8
         context.field0x200 = slot200
         // 0x1ce1f9a40
-        let keyPath208 = unread_1ce1f9a40()
+        let keyPath208 = \EnvironmentValues.layout
         context.field0x208 = keyPath208
         let flag210 = false
         // 0x1ce1f9d18
@@ -140,8 +140,6 @@ extension MCUI {
     static func unread_1cdff382c_entryX22() -> Any { fatalError("UNREAD 0x1cdff382c") }
     // UNREAD 0x1cdebdf88
     static func unread_1cdebdf88(_ a: Any, _ b: Any) -> (Any, Bool) { fatalError("UNREAD 0x1cdebdf88") }
-    // UNREAD 0x1ce1f9a40
-    static func unread_1ce1f9a40() -> Any { fatalError("UNREAD 0x1ce1f9a40") }
     // UNREAD 0x1ce1f9d18
     static func unread_1ce1f9d18() -> Any { fatalError("UNREAD 0x1ce1f9d18") }
     // UNREAD 0x1ce1f9d58
@@ -337,7 +335,7 @@ extension MCUI {
         // 0x1cdebdf88
         let (ctx1f8, ctx200) = unread_1cdebdf88(ctx130, metadataCtx18)
         // 0x1ce1f9a40
-        let ctx208 = unread_1ce1f9a40()
+        let ctx208 = \EnvironmentValues.layout
         let ctx210 = false
         // 0x1ce1f9d18
         let hoverKey2 = unread_1ce1f9d18()
@@ -587,8 +585,6 @@ extension MCUI {
     static func unread_1cdec023c(_ views: [Any], _ extra: [Any]) -> AnyView { fatalError("UNREAD 0x1cdec023c") }
     // UNREAD 0x1ce1f9d78
     static func unread_1ce1f9d78() -> Any { fatalError("UNREAD 0x1ce1f9d78") }
-    // UNREAD 0x1ce1f1230
-    static func unread_1ce1f1230() -> Any { fatalError("UNREAD 0x1ce1f1230") }
     // 0x1cdff3b40
     static func fn_1cdff321c_p3(
         _ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any, _ f: Any, _ g: Any, _ h: Any,
@@ -1599,7 +1595,6 @@ func fn_1ce1b1dbc(_ a: Bool, _ b: Int) -> Any {
     // 0x1cdeb0b54
     let pair: (Bool, Int) = (a, b)
     // 0x1d014c0f0
-    let flag = unread_1d014c0f0_wrappedValue(pair)
     // 0x1ce09f878
     // 0x1ce09f8e0
     // 0x1cdf212d0
@@ -1610,9 +1605,6 @@ func fn_1ce1b1dbc(_ a: Bool, _ b: Int) -> Any {
 func fn_1cdeef2a8() -> Bool {
     return false
 }
-
-// UNREAD 0x1d014c0f0
-func unread_1d014c0f0_wrappedValue(_ pair: (Bool, Int)) -> Bool { fatalError("UNREAD 0x1d014c0f0") }
 
 // UNREAD 0x1cdf212d0
 func unread_1cdf212d0(_ a: Bool, _ b: Int) -> Any { fatalError("UNREAD 0x1cdf212d0") }
