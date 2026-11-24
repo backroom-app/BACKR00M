@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import TipKit
 import UniformTypeIdentifiers
@@ -75,6 +76,27 @@ private struct LibraryTitleItem: View {
     }
 }
 
+@MainActor
+final class LibraryAlbumsFeed: ObservableObject {
+    private var subscription: AnyCancellable?
+
+    init(library: MediaLibrary = .shared) {
+        subscription = library.$albums
+            .dropFirst()
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+    }
+}
+
+private struct LibraryImportErrorText: View {
+    @ObservedObject private var library = MediaLibrary.shared
+
+    var body: some View {
+        if let error = library.lastImportError {
+            Text(error).font(.footnote).foregroundStyle(.orange)
+        }
+    }
+}
+
 struct LibraryView: View {
     // Music-style chrome: big leading "Library" + trailing buttons as plain
     // toolbar items; fixed-length fade fired by scroll start.
@@ -100,7 +122,8 @@ struct LibraryView: View {
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
     private let pullSearchDistance: CGFloat = 60
-    @StateObject private var library = MediaLibrary.shared
+    private let library = MediaLibrary.shared
+    @StateObject private var albumsFeed = LibraryAlbumsFeed()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.verticalSizeClass) private var vSize
     // ALBUM MENU: the grid cells get Apple's long-press album menu (play /
@@ -384,9 +407,7 @@ struct LibraryView: View {
                 .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            if let error = library.lastImportError {
-                Text(error).font(.footnote).foregroundStyle(.orange)
-            }
+            LibraryImportErrorText()
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 40)
