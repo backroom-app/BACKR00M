@@ -209,6 +209,6 @@ struct OnlineAlbumView: View {
         default:
             break
         }
-        return "\(album.title) — \(album.artistName)"
+        return ShareText.card(album.title, album.artistName)
     }
 }

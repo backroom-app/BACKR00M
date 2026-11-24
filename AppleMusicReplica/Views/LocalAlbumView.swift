@@ -467,10 +467,7 @@ struct LocalAlbumView: View {
     /// album's canonical play order — the owner wants the whole album text,
     /// not just the title line.
     private func shareText(for album: Album) -> String {
-        let list = album.songs.enumerated()
-            .map { "\($0.offset + 1). \($0.element.title)" }
-            .joined(separator: "\n")
-        return "\(album.title) — \(album.artists)\n\n\(list)"
+        ShareText.album(album.title, album.artists, trackTitles: album.songs.map(\.title))
     }
 
     private func playAt(_ tracks: [MediaItem], _ index: Int) {
