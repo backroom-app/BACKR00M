@@ -44,7 +44,8 @@ enum AlbumPresentation {
         guard let featured = split.featured else { return (track.title, base) }
         let host = track.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !host.isEmpty else { return (split.title, base) }
-        if host.localizedCaseInsensitiveContains(featured) { return (split.title, base ?? host) }
+        if host.localizedCaseInsensitiveContains(featured) { return (split.title, base) }
+        guard base != nil else { return (split.title, "feat. \(featured)") }
         return (split.title, "\(host) feat. \(featured)")
     }
 
