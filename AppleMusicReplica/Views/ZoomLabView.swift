@@ -17,11 +17,42 @@ struct ZoomLabRow<Label: View>: View {
     }
 }
 
+private enum ZoomLabKind: String, CaseIterable {
+    case swiftUI = "SwiftUI"
+    case uiKit = "UIKit"
+}
+
 struct ZoomLabView: View {
     @Environment(\.dismiss) private var dismiss
+    @State private var kind = ZoomLabKind.swiftUI
+
+    fileprivate static let colors: [Color] = [.red, .orange, .yellow, .green, .mint, .blue, .indigo, .purple]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Picker("Lab", selection: $kind) {
+                ForEach(ZoomLabKind.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 20.0)
+            .padding(.vertical, 8.0)
+            switch kind {
+            case .swiftUI:
+                ZoomLabSwiftUIGrid(close: { dismiss() })
+            case .uiKit:
+                ZoomLabUIKit(colors: Self.colors, close: { dismiss() })
+                    .ignoresSafeArea(edges: .bottom)
+            }
+        }
+        .background(Color.black)
+    }
+}
+
+private struct ZoomLabSwiftUIGrid: View {
+    let close: () -> Void
     @Namespace private var zoomNS
 
-    private static let colors: [Color] = [.red, .orange, .yellow, .green, .mint, .blue, .indigo, .purple]
+    private static let colors = ZoomLabView.colors
 
     private let columns = Array(
         repeating: GridItem(.flexible(), spacing: MediaGrid.gap, alignment: .leading),
@@ -54,7 +85,7 @@ struct ZoomLabView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                    Button { close() } label: { Image(systemName: "xmark") }
                 }
             }
         }
