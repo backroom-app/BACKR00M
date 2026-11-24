@@ -1,5 +1,6 @@
 #!/bin/sh
 cd "$(dirname "$0")" || exit 1
+loose=$(grep -vE '^(#|cd |loose=|\[ -z|$)' gate.sh | grep -v '|| exit 1'); [ -z "$loose" ] || { echo "gate.sh lines must end in || exit 1:"; echo "$loose"; exit 1; }
 scripts/notes-check.sh || exit 1
 scripts/mcui-parse.sh || exit 1
 scripts/mcui-address-comments.sh || exit 1
@@ -32,8 +33,11 @@ scripts/selection-one-path.sh || exit 1
 scripts/artist-play-one-path.sh || exit 1
 scripts/artist-header-one-path.sh || exit 1
 scripts/one-start-playback.sh || exit 1
+python3 scripts/text-button-universal.py || exit 1
+scripts/tests/text-button.test.sh || exit 1
 scripts/tests/one-start.test.sh || exit 1
 scripts/tests/download-phase.test.sh || exit 1
+scripts/tests/registry-prune.test.sh || exit 1
 scripts/tests/artist-header.test.sh || exit 1
 scripts/tests/artist-play.test.sh || exit 1
 scripts/tests/toolbar-no-tint.test.sh || exit 1

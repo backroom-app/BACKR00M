@@ -270,6 +270,8 @@ private struct ModuleSettingsView: View {
                     ModuleRegistry.shared.uninstall(moduleID: module.moduleID)
                     dismiss()
                 }
+                .buttonStyle(.universal)
+                .universalButtonRow()
             }
         }
         .navigationTitle(module.name)
