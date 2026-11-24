@@ -33,7 +33,7 @@ final class AlbumZoomGrid {
         AlbumPageNavigator(nav: nav).push(page) { [self] in
             let view = self.anchors[id]?.view
             #if DEBUG
-            TouchLog.log("zoom source \(title) found=\(view != nil) inWindow=\(view?.window != nil) size=\(Int(view?.bounds.width ?? -1))x\(Int(view?.bounds.height ?? -1)) anchors=\(self.anchors.count)")
+            TouchLog.log("zoom source \(title) found=\(view != nil) inWindow=\(view?.window != nil) size=\(Int(view?.bounds.width ?? -1))x\(Int(view?.bounds.height ?? -1)) subviews=\(view?.subviews.count ?? -1) anchors=\(self.anchors.count)")
             #endif
             return view
         }
@@ -127,8 +127,29 @@ struct AlbumPageLink<Destination: View, Label: View>: View {
 }
 
 extension View {
-    func albumZoomAnchor(_ id: String, in grid: AlbumZoomGrid) -> some View {
-        background(AlbumZoomAnchor(id: id, grid: grid))
+    @ViewBuilder
+    func albumZoomSource(_ album: LocalAlbum, in grid: AlbumZoomGrid?, side: CGFloat) -> some View {
+        if let grid {
+            AlbumZoomSource(id: album.id, grid: grid, content: self)
+                .frame(width: side, height: side)
+                .overlay {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { grid.open(album) }
+                }
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func albumZoomTap(_ album: LocalAlbum, in grid: AlbumZoomGrid?) -> some View {
+        if let grid {
+            contentShape(Rectangle())
+                .onTapGesture { grid.open(album) }
+        } else {
+            self
+        }
     }
 
     func albumZoomProbe(_ grid: AlbumZoomGrid) -> some View {
@@ -161,19 +182,33 @@ private struct AlbumPageDestination<Item: Hashable, Page: View>: ViewModifier {
     }
 }
 
-private struct AlbumZoomAnchor: UIViewRepresentable {
+private struct AlbumZoomSource<Content: View>: UIViewRepresentable {
     let id: String
     let grid: AlbumZoomGrid
+    let content: Content
 
     func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.isUserInteractionEnabled = false
-        grid.register(view, for: id)
-        return view
+        let container = UIView()
+        container.isUserInteractionEnabled = false
+        container.clipsToBounds = true
+        let hosted = configuration(context).makeContentView()
+        hosted.frame = container.bounds
+        hosted.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        container.addSubview(hosted)
+        grid.register(container, for: id)
+        return container
     }
 
-    func updateUIView(_ view: UIView, context: Context) {
-        grid.register(view, for: id)
+    func updateUIView(_ container: UIView, context: Context) {
+        (container.subviews.first as? UIContentView)?.configuration = configuration(context)
+        grid.register(container, for: id)
+    }
+
+    private func configuration(_ context: Context) -> UIHostingConfiguration<some View, EmptyView> {
+        UIHostingConfiguration {
+            content.environment(\.colorScheme, context.environment.colorScheme)
+        }
+        .margins(.all, 0)
     }
 }
 

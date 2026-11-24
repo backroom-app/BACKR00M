@@ -367,12 +367,8 @@ struct LibraryView: View {
             } else {
                 LazyVGrid(columns: gridColumns, spacing: MediaGrid.gap) {
                     ForEach(shownAlbums) { album in
-                        Button { zoomGrid.open(album) } label: {
-                            albumCell(album)
-                                .albumZoomAnchor(album.id, in: zoomGrid)
-                                .logsTileLifecycle(album.title)
-                        }
-                        .buttonStyle(.plain)
+                        albumCell(album, zoom: zoomGrid)
+                            .logsTileLifecycle(album.title)
                         // UI lift, not an image card: no custom preview (the
                         // platter rounds it like a photo). The lift silhouette
                         // is squared so the art's top corners read square.
@@ -433,9 +429,9 @@ struct LibraryView: View {
         return (available - spacing) / CGFloat(effectiveColumnCount)
     }
 
-    private func albumCell(_ album: LocalAlbum) -> some View {
+    private func albumCell(_ album: LocalAlbum, zoom: AlbumZoomGrid? = nil) -> some View {
         // 4-column portrait tiles (~78pt) keep mini names; hide only below 70pt.
-        LibraryAlbumCell(album: album, width: albumCellWidth, showLabels: albumCellWidth >= 70)
+        LibraryAlbumCell(album: album, width: albumCellWidth, showLabels: albumCellWidth >= 70, zoom: zoom)
     }
 
     // MARK: - Album cell context menu (long-press)
