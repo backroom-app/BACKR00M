@@ -152,15 +152,28 @@ struct DoneCheckBadge: View {
         Color.clear
             .frame(width: 26, height: 26)
             .glassEffect(.regular.tint(Palette.success), in: .circle)
-            .mask {
-                ZStack {
-                    Rectangle()
-                    Image(systemName: "checkmark")
-                        .font(.footnote.weight(.bold))
-                        .blendMode(.destinationOut)
-                }
-                .compositingGroup()
+            .overlay {
+                Color.clear
+                    .frame(width: 26, height: 26)
+                    .glassEffect(.regular, in: CheckTick())
             }
+    }
+}
+
+private struct CheckTick: Shape {
+    func path(in rect: CGRect) -> Path {
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + rect.width * x, y: rect.minY + rect.height * y)
+        }
+        var path = Path()
+        path.move(to: point(0.14, 0.50))
+        path.addLine(to: point(0.22, 0.42))
+        path.addLine(to: point(0.42, 0.62))
+        path.addLine(to: point(0.78, 0.26))
+        path.addLine(to: point(0.86, 0.34))
+        path.addLine(to: point(0.42, 0.78))
+        path.closeSubpath()
+        return path
     }
 }
 
