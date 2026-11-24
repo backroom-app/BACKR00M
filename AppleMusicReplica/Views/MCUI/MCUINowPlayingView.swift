@@ -932,11 +932,168 @@ extension MCUI {
 
         // 0x1cdfbfa08
         func body(content: Content) -> some View {
-            unread_1cdeb9704(content)
+            fn_1cdeb9704(content)
         }
 
-        // UNREAD 0x1cdeb9704
-        func unread_1cdeb9704(_ content: Content) -> some View { fatalError("UNREAD 0x1cdeb9704") }
+        // 0x1cdeb9704
+        func fn_1cdeb9704(_ content: Content) -> some View {
+            content
+                .environment(controller) // 0x1cdebb72c
+                .environment(\.mcuiCurrentItemID, currentItem.id) // 0x1cdebb738, 0x1cdebb774, 0x1cdebb7a0
+                .environmentObject(routeObserver) // 0x1cdebb834
+                .environmentObject(viewModel) // 0x1cdebb8bc
+                .environmentObject(viewModel.debug) // 0x1cdebb8dc, 0x1cdebb944
+                .environmentObject(lifecycle) // 0x1cdebb9cc
+                .environmentObject(viewModel.geometry) // 0x1cdebb9ec, 0x1cdebba54
+                .environment(viewModel.timeControl) // 0x1cdebba74, 0x1cdebbaa8
+                .environment(viewModel.transportControls) // 0x1cdebbac8, 0x1cdebbafc
+                .environmentObject(viewModel.backdrop) // 0x1cdebbb1c, 0x1cdebbb84
+                .environmentObject(viewModel.primaryMetadata) // 0x1cdebbba4, 0x1cdebbc0c
+                .environmentObject(viewControllerProxy) // 0x1cdebbc74
+                .environment(trackSections) // 0x1cdebbcc8
+                .environment(viewModel.contextMenu) // 0x1cdebbce8, 0x1cdebbd1c
+                .environment(viewModel.volumeControl) // 0x1cdebbd3c, 0x1cdebbd70
+                .environment(presentation) // 0x1cdebbdc4
+#if MCUI_UNREAD
+                .environment(viewModel.appIntents) // 0x1cdebbde4, 0x1cdebbe18
+#endif
+                .environment(viewModel.miniPlayerNotice) // 0x1cdebbe38, 0x1cdebbe6c
+                .environment(hostedContent) // 0x1cdebbec0
+                .environment(\.mcuiContentActiveTransition, hostedContent.activeTransition) // 0x1cdebbee8, 0x1cdebbf20, 0x1cdebbf64
+                .environment(\.displayedHostedContent, hostedContent.displayedContent) // 0x1cdebbfa4, 0x1cdebbfd0, 0x1cdebc008
+                .environment(artwork.`default`) // 0x1cdebc03c, 0x1cdebc068
+#if MCUI_UNREAD
+                .environment(viewModel.backgroundArtwork) // 0x1cdebc08c, 0x1cdebc0b8
+#endif
+                .environment(artwork.miniPlayerAppearance) // 0x1cdebc0d8, 0x1cdebc104
+                .environment(artwork.transition) // 0x1cdebc124, 0x1cdebc154
+                .environment(\.mcuiDisplayedArtworkTreatment, artwork.displayedTreatment) // 0x1cdebc17c, 0x1cdebc1ec, 0x1cdebc210, 0x1cdebc234
+                .environment(\.baseArtworkTreatment, artwork.baseTreatment) // 0x1cdebc268, 0x1cdebc294, 0x1cdebc2bc, 0x1cdebc2e0
+                .environment(\.mcuiActiveArtworkPlacement, fn_1cdfbf4d8()) // 0x1cdebc314, 0x1cdebc328, 0x1cdebc34c
+                .environment(windowProperties) // 0x1cdebc39c
+                .environment(\.mcuiDeviceMetrics, windowProperties.deviceMetrics!) // 0x1cdebc3c4, 0x1cdebc3fc, 0x1cdebc41c, 0x1cdebc468
+                .environment(\.mcuiMiniPlayerPosition, windowProperties.miniPlayerPosition) // 0x1cdebc494, 0x1cdebc4c0, 0x1cdebc4f0
+                .environment(\.mcuiWindowAspectRatio, fn_1cdeacd2c(windowProperties.deviceMetrics!.size!)) // 0x1cdebc51c, 0x1cdebc548, 0x1cdebc55c, 0x1cdebc568, 0x1cdebc570, 0x1cdebc59c
+                .environment(viewModel.metrics) // 0x1cdebc5c4, 0x1cdebc600
+                .fn_1ce09da08() // 0x1cdebc670
+                .environment(\.isInNowPlaying, true) // 0x1cdebc698, 0x1cdebc71c
+        }
+
+        // 0x1cdfbf4d8
+        func fn_1cdfbf4d8() -> ArtworkPlacement {
+            let placements = artwork.displayedTreatment.placements(for: windowProperties.deviceMetrics!) // 0x1cdfbf568, 0x1cdfbf58c, 0x1cdfbf59c, 0x1cdfbf610, 0x1cdfbf630, 0x1cdfbf678
+            let isFullSizeArtworkAlwaysDisplayed = windowProperties.deviceMetrics!.isFullSizeArtworkAlwaysDisplayed // 0x1cdfbf6ac, 0x1cdfbf6c0, 0x1cdfbf6ec
+            let enhancedFullBleedResult: Bool
+            if Features.fn_1cded5938.isEnabled { // 0x1cdfbf708, 0x1cdfbf750
+                switch windowProperties.deviceMetrics!.layout { // 0x1cdfbf788, 0x1cdfbf79c, 0x1cdfbf7a0
+                case .regularExtended?:
+                    enhancedFullBleedResult = false // 0x1cdfbf998
+                case .compactLandscape?:
+                    enhancedFullBleedResult = windowProperties.deviceMetrics!.fn_1cdf3ffdc() // 0x1cdfbf7d8, 0x1cdfbf7ec, 0x1cdfbf818
+                default:
+                    enhancedFullBleedResult = true // 0x1cdfbf824
+                }
+            } else {
+                enhancedFullBleedResult = true // 0x1cdfbf824
+            }
+            if presentation.playerStyle == .fullScreen { // 0x1cdfbf88c, 0x1cdfbf894
+                if hostedContent.displayedContent != nil { // 0x1cdfbf904, 0x1cdfbf90c
+                    if placements.contains(.header) && !isFullSizeArtworkAlwaysDisplayed { return .header } // 0x1cdfbf91c, 0x1cdfbf920, 0x1cdfbf9a8
+                    if placements.contains(.background) && !enhancedFullBleedResult { return .background } // 0x1cdfbf934, 0x1cdfbf944
+                    return .default // 0x1cdfbf9d0
+                }
+                if placements.contains(.background) { return .background } // 0x1cdfbf980, 0x1cdfbf990
+                if placements.contains(.default) { return .default } // 0x1cdfbf9b8
+                return .default // 0x1cdfbf9d0
+            }
+            return placements.contains(.miniPlayer) ? .miniPlayer : .default // 0x1cdfbf950, 0x1cdfbf95c, 0x1cdfbf970
+        }
+    }
+
+    // 0x1ce243890
+    struct TransportInteractionObserver: ViewModifier {
+        var __observer: LazyState<NPVM.TransportInteractionMonitor>
+
+        // 0x1ce09f704
+        func body(content: Content) -> some View {
+            content.environment(__observer.wrappedValue) // 0x1ce09f744, 0x1ce09f7f4
+        }
+    }
+}
+
+extension MCUI.NPVM {
+    // 0x1ce2437e8
+    @Observable final class TransportInteractionMonitor {
+        let actionSubject = PassthroughSubject<TransportButtonAction, Never>() // 0x1ce09f548
+    }
+}
+
+extension View {
+    // 0x1ce09da08
+    func fn_1ce09da08() -> ModifiedContent<Self, MCUI.TransportInteractionObserver> {
+        modifier(MCUI.TransportInteractionObserver(__observer: LazyState(wrappedValue: MCUI.NPVM.TransportInteractionMonitor()))) // 0x1ce09dadc, 0x1ce09f4f4, 0x1ce09db08
+    }
+}
+
+extension MCUI.NPVM.DeviceMetrics {
+    // 0x1cdf3ff1c
+    var isFullSizeArtworkAlwaysDisplayed: Bool {
+        switch layout {
+        case .regular?, .regularExtended?:
+            return true // 0x1cdf3ff34
+        case .compactLandscape?:
+            let size = size! // 0x1cdf3ff48
+            return size.width >= 852 && fn_1cdeacd2c(size) >= 2 && size.height <= 600 // 0x1cdf3ff68, 0x1cdf3ffa0, 0x1cdf3ffb0, 0x1cdf3ffbc, 0x1cdf3ffd0
+        case .compact?, nil:
+            return false // 0x1cdf3ff40
+        }
+    }
+
+    // 0x1cdf3ffdc
+    func fn_1cdf3ffdc() -> Bool {
+        let size = size! // 0x1cdf3ffe4
+        return size.width < 852 || fn_1cdeacd2c(size) < 2 || size.height > 600 // 0x1cdf3fffc, 0x1cdf40034, 0x1cdf40044, 0x1cdf40050, 0x1cdf40064
+    }
+}
+
+extension MCUI {
+    struct ContentActiveTransitionKey: EnvironmentKey {   // 0x1ce23eaec
+        static var defaultValue: NPVM.HostedContent.Transition? { nil }   // 0x1cdeef328
+    }
+    struct __Key_displayedHostedContent: EnvironmentKey {   // 0x1ce23eac8
+        static var defaultValue: NPVM.NowPlayingHostedContentID? { nil }   // 0x1cdead554
+    }
+    struct __Key_baseArtworkTreatment: EnvironmentKey {   // 0x1ce23f544
+        static var defaultValue: any NPVM.NowPlayingArtworkTreatment { DisplayedArtworkTreatmentKey.defaultValue }   // 0x1cdee2894
+    }
+    struct MiniPlayerPositionKey: EnvironmentKey {   // 0x1ce23e388
+        static var defaultValue: NowPlayingMiniPlayerPosition { .regular }   // 0x1cdeef2a8
+    }
+    struct __Key_isInNowPlaying: EnvironmentKey {   // 0x1ce2385cc
+        static var defaultValue: Bool { false }   // 0x1cdeef2a8
+    }
+}
+
+extension EnvironmentValues {
+    // 0x1cdee878c, 0x1ce1f53e8
+    var mcuiContentActiveTransition: MCUI.NPVM.HostedContent.Transition? {
+        get { self[MCUI.ContentActiveTransitionKey.self] } set { self[MCUI.ContentActiveTransitionKey.self] = newValue }
+    }
+    // 0x1cdee1c0c, 0x1ce1f5438
+    var displayedHostedContent: MCUI.NPVM.NowPlayingHostedContentID? {
+        get { self[MCUI.__Key_displayedHostedContent.self] } set { self[MCUI.__Key_displayedHostedContent.self] = newValue }
+    }
+    // 0x1cdee0c8c, 0x1ce1f54d8
+    var baseArtworkTreatment: any MCUI.NPVM.NowPlayingArtworkTreatment {
+        get { self[MCUI.__Key_baseArtworkTreatment.self] } set { self[MCUI.__Key_baseArtworkTreatment.self] = newValue }
+    }
+    // 0x1cdec08a8, 0x1ce1f55b8
+    var mcuiMiniPlayerPosition: MCUI.NowPlayingMiniPlayerPosition {
+        get { self[MCUI.MiniPlayerPositionKey.self] } set { self[MCUI.MiniPlayerPositionKey.self] = newValue }
+    }
+    // 0x1cdfe19e4, 0x1ce1f5648
+    var isInNowPlaying: Bool {
+        get { self[MCUI.__Key_isInNowPlaying.self] } set { self[MCUI.__Key_isInNowPlaying.self] = newValue }
     }
 }
 #endif

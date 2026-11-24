@@ -654,7 +654,7 @@ extension MCUI.Scrubber.CompanionViews: View {
 @ViewBuilder
 func fn_1ce061e0c<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
     // 0x1ce07f3d8, 0x1ce07f3f0, 0x1ce07f408, 0x1ce07f420, 0x1ce07f438, 0x1ce07a094, 0x1ce0013f0
-    MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton(action: companion.leadingAction, content: unread_1ce063474(companion))
+    MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton(action: companion.leadingAction, content: fn_1ce063474(companion))
     // 0x1ce062c88
     MCUI.Scrubber<A, B, C>.CompanionViews.CenterCompanionView(viewModel: companion.viewModel, customCenterAccessory: companion.customCenterAccessory)
         // 0x1ce062d10, 0x1ce07a848, 0x1ce06ee70
@@ -672,7 +672,7 @@ func fn_1ce061e0c<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>
             .transition(global_1e6378378)
     }
     // 0x1ce06317c
-    MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton(action: companion.trailingAction, content: unread_1ce0641a4(companion))
+    MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton(action: companion.trailingAction, content: fn_1ce0641a4(companion))
     // 0x1cdec023c
 }
 
@@ -682,10 +682,46 @@ let global_1e6378370 = MCUI.ScrubSensitivity(rawValue: 0)
 // 0x1ce0734a8
 let global_1e6378378 = AnyTransition.opacity.animation(.spring(response: 0.1, dampingFraction: 0.85, blendDuration: 0))
 
-// UNREAD 0x1ce063474
-func unread_1ce063474<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View { fatalError("UNREAD 0x1ce063474") }
-// UNREAD 0x1ce0641a4
-func unread_1ce0641a4<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View { fatalError("UNREAD 0x1ce0641a4") }
+// 0x1ce063474
+func fn_1ce063474<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
+    // 0x1ce07a094, 0x1ce063e78
+    MCUI.Scrubber<A, B, C>.CompanionViews.ViewThatExists(
+        subviews: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool(position: .leading, viewModel: companion.viewModel, customAccessory: companion.customLeadingAccessory)
+    )
+    // 0x1ce0639dc
+    .frame(maxWidth: .infinity, alignment: .leading)
+    // 0x1ce063a84
+    .matchedGeometryEffect(id: "leadingAccessory", in: companion.namespace, properties: .position, anchor: .leading, isSource: true)
+    // 0x1ce063b64, 0x1cdedae08
+    .opacity(companion.viewModel.showSpinner ? 0 : (companion.showTimeLabels ? 1 : 0))
+    // 0x1ce063ca0, 0x1ce07f4a4
+    .overlay(alignment: .leading) { fn_1ce063f30(companion) }
+    // 0x1ce063d88
+    .transition(global_1e6378378)
+}
+
+// 0x1ce063f30
+@ViewBuilder
+func fn_1ce063f30<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
+    if companion.viewModel.showSpinner {
+        ProgressView()
+            .controlSize(.small)
+    }
+}
+
+// 0x1ce0641a4
+func fn_1ce0641a4<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
+    // 0x1ce07a094, 0x1ce063e78
+    MCUI.Scrubber<A, B, C>.CompanionViews.ViewThatExists(
+        subviews: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool(position: .trailing, viewModel: companion.viewModel, customAccessory: companion.customTrailingAccessory)
+    )
+    // 0x1ce064590
+    .frame(maxWidth: .infinity, alignment: .trailing)
+    // 0x1ce06462c
+    .matchedGeometryEffect(id: "trailingAccessory", in: companion.namespace, properties: .position, anchor: .trailing, isSource: true)
+    // 0x1ce064718
+    .transition(global_1e6378378)
+}
 
 extension MCUI.Scrubber.CompanionViews {
     // 0x1ce2425f8
@@ -726,7 +762,48 @@ extension MCUI.Scrubber.CompanionViews {
             unread_1ce0660b0(self)
         }
     }
+
+    // 0x1ce242598
+    struct ViewThatExists<D: View>: View {
+        var subviews: D
+
+        // 0x1ce06523c
+        var body: some View {
+            unread_1ce06523c(self)
+        }
+    }
+
+    // 0x1ce242494
+    struct AccessoryViewsPriorityPool<D: View>: View {
+        var position: Position
+        var viewModel: MCUI.ScrubberViewModel
+        var customAccessory: D
+        @Environment(\.scrubberTimeLabelsVisible) var showTimeLabels
+
+        // 0x1ce063e78
+        init(position: Position, viewModel: MCUI.ScrubberViewModel, customAccessory: D) {
+            self.position = position
+            self.viewModel = viewModel
+            self.customAccessory = customAccessory
+        }
+
+        // 0x1ce067b3c
+        var body: some View {
+            unread_1ce067b3c(self)
+        }
+
+        // 0x1ce2424f4
+        enum Position: Hashable {
+            case leading
+            case trailing
+        }
+    }
 }
+
+// UNREAD 0x1ce06523c
+func unread_1ce06523c<A: View, B: View, C: View, D: View>(_ view: MCUI.Scrubber<A, B, C>.CompanionViews.ViewThatExists<D>) -> some View { fatalError("UNREAD 0x1ce06523c") }
+// UNREAD 0x1ce067b3c
+func unread_1ce067b3c<A: View, B: View, C: View, D: View>(_ pool: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool<D>) -> some View { fatalError("UNREAD 0x1ce067b3c") }
 
 // UNREAD 0x1ce064da0
 func unread_1ce064da0<A: View, B: View, C: View, D: View>(_ button: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton<D>) -> some View { fatalError("UNREAD 0x1ce064da0") }
