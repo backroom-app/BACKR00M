@@ -179,7 +179,7 @@ struct ContentView: View {
         // Album page the `-AMR-autoalbum` probe opens (nil in every normal run).
         .fullScreenCover(item: $autoAlbum) { album in
             NavigationStack { LocalAlbumView(album: album) }
-            .tint(.white)
+            .tint(nil)
         }
         // (-AMR-capture blackout REMOVED: frames are captured as geometry text
         // now, not pixels, so the overlay only made the screen unusable. The

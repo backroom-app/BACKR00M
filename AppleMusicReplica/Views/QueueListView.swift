@@ -397,7 +397,7 @@ struct QueueHeaderOverlay: View {
             NavigationStack {
                 LocalAlbumView(album: local)
             }
-            .tint(.white)
+            .tint(nil)
             .preferredColorScheme(.dark)
         }
         .sheet(isPresented: Binding(
@@ -408,7 +408,7 @@ struct QueueHeaderOverlay: View {
                 NavigationStack {
                     LocalArtistCatalogView(artistName: artistName)
                 }
-                .tint(.white)
+                .tint(nil)
                 .preferredColorScheme(.dark)
             }
         }
@@ -416,14 +416,14 @@ struct QueueHeaderOverlay: View {
             NavigationStack {
                 OnlineArtistView(artist: online)
             }
-            .tint(.white)
+            .tint(nil)
             .preferredColorScheme(.dark)
         }
         .sheet(item: $trackerSheet) { dest in
             NavigationStack {
                 ArtistCatalogView(artist: dest.artist, jumpToEra: dest.eraName)
             }
-            .tint(.white)
+            .tint(nil)
             .preferredColorScheme(.dark)
         }
     }
