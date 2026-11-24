@@ -49,14 +49,15 @@ struct SearchView: View {
     /// where SwiftUI wants it.
     @State private var openAlbum: OnlineAlbum?
     @State private var pendingAdd: PendingPlaylistAdd?
-    @State private var barOpen = true
     @State private var dissolving = true
     @State private var poofedIn = false
     @State private var lyricIndex: [LyricIndexEntry]?
     @State private var typingPaused = false
     @State private var availableWidth: CGFloat = 0
     @Namespace private var glassMorph
-    @State private var shownShape: GlassShape = .bar
+    @State private var shownPhase: SearchGlassPhase = .hidden
+    @State private var listContentHeight: Double = 0
+    @State private var switcherHeight: Double = 0
     @State private var morphing = false
     @State private var availableHeight: CGFloat = 0
 
@@ -78,6 +79,7 @@ struct SearchView: View {
                 VStack(spacing: 0) {
                     scopeSwitcher
                         .padding(.bottom, 10)
+                        .onGeometryChange(for: Double.self) { $0.size.height } action: { switcherHeight = $0 }
                     if scope == .modules {
                         ModulesScreen()
                             .scrollContentBackground(.hidden)
@@ -110,11 +112,15 @@ struct SearchView: View {
             .toolbar(.hidden, for: .navigationBar)
             .onChange(of: query) { _, newValue in
                 typingPaused = false
+                listContentHeight = 0
                 apply(newValue)
             }
-            .task(id: scope) {
+            .onChange(of: scope) { _, _ in listContentHeight = 0 }
+            .onReceive(MediaLibrary.shared.$albums.dropFirst()) { _ in lyricIndex = nil }
+            .task(id: "\(scope.rawValue) \(lyricIndex == nil)") {
                 guard scope == .lyrics, lyricIndex == nil else { return }
                 let built = await LyricsService.libraryLyricsIndex()
+                guard !Task.isCancelled else { return }
                 TouchLog.log("lyrics index \(built.count) songs")
                 lyricIndex = built
             }
@@ -174,8 +180,6 @@ struct SearchView: View {
         .tint(nil)
         .ignoresSafeArea(.keyboard)
         .onDisappear { TouchLog.log("search view disappear") }
-        .onChange(of: showsPanel) { _, shown in TouchLog.log("search panel \(shown ? "shown" : "hidden") rows \(resultRowCount) searching \(catalog.isSearching)") }
-        .onChange(of: barOpen) { _, open in TouchLog.log("search bar \(open ? "open" : "circle")") }
         .onAppear {
             TouchLog.log("search view appear")
             fieldActive = true
@@ -299,32 +303,33 @@ struct SearchView: View {
         }
         .padding(.horizontal, 16)
         .frame(height: 52)
-        .opacity(barOpen && !loadingCircle ? 1 : 0)
+        .opacity(shownPhase == .loadingCircle ? 0 : 1)
     }
 
-    private var loadingCircle: Bool {
-        !isLanding && typingPaused && !showsPanel && (catalog.isSearching || moduleSearching)
+    private var glassInput: SearchGlassInput {
+        let suggestions = scope == .appleMusic ? catalog.suggestions.count : 0
+        return SearchGlassInput(
+            shown: availableWidth > 0,
+            typing: !typingPaused,
+            loading: !isLanding && (catalog.isSearching || moduleSearching),
+            keyboardUp: searchFocused,
+            suggestionRows: isLanding ? (recentSearches.isEmpty ? 0 : recentSearches.count + 1) : suggestions,
+            resultRows: isLanding ? 0 : resultRowCount - suggestions,
+            measuredContentHeight: listContentHeight,
+            availableHeight: availableHeight - switcherHeight
+        )
     }
 
-    private enum GlassShape: Equatable {
-        case circle, bar, panel(CGFloat)
-    }
+    private var glassPhase: SearchGlassPhase { SearchGlassModel.phase(for: glassInput) }
 
-    private var glassShape: GlassShape {
-        if !barOpen || loadingCircle { return .circle }
-        return showsPanel ? .panel(panelHeight) : .bar
-    }
-
-    private func morph(toward target: GlassShape) {
-        guard !morphing, target != shownShape else { return }
-        var step = target
-        if shownShape == .bar, case .panel = target { step = .circle }
+    private func morph(toward target: SearchGlassPhase) {
+        guard !morphing, target != shownPhase else { return }
         morphing = true
         withAnimation(.spring(duration: 0.5, bounce: 0.18)) {
-            shownShape = step
+            shownPhase = SearchGlassModel.nextStep(from: shownPhase, toward: target)
         } completion: {
             morphing = false
-            morph(toward: glassShape)
+            morph(toward: glassPhase)
         }
     }
 
@@ -332,24 +337,24 @@ struct SearchView: View {
         let full = max(52, availableWidth - 24)
         let size: CGSize
         let radius: CGFloat
-        switch shownShape {
-        case .circle:
+        switch shownPhase {
+        case .hidden, .bar:
+            size = CGSize(width: full, height: SearchGlassModel.barHeight)
+            radius = 26
+        case .loadingCircle:
             size = CGSize(width: 52, height: 52)
             radius = 26
-        case .bar:
-            size = CGSize(width: full, height: 52)
-            radius = 26
-        case .panel(let height):
-            size = CGSize(width: full, height: 52 + height)
+        case .results(let list, _, let grabber):
+            size = CGSize(width: full, height: SearchGlassModel.barHeight + list + (grabber ? SearchGlassModel.grabberHeight : 0))
             radius = 34
         }
         return ZStack(alignment: .top) {
             GlassEffectContainer {
                 ZStack(alignment: .top) {
-                    if shownShape == .circle {
+                    if shownPhase == .loadingCircle {
                         Color.clear
                             .frame(width: 52, height: 52)
-                            .overlay { if loadingCircle { ProgressView() } }
+                            .overlay { ProgressView() }
                             .glassCardSurface(cornerRadius: 26, morphID: "searchGlass", in: glassMorph)
                     } else {
                         Color.clear
@@ -362,19 +367,21 @@ struct SearchView: View {
             .frame(width: full, alignment: .top)
             VStack(spacing: 0) {
                 searchBar
-                if showsPanel { resultsList }
+                if case .results(let list, let scrolls, let grabber) = glassPhase {
+                    resultsList(height: list, scrolls: scrolls, grabber: grabber)
+                }
             }
             .frame(width: full, alignment: .top)
             .frame(width: size.width, height: size.height, alignment: .top)
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
-        .onChange(of: glassShape, initial: true) { _, shape in
-            TouchLog.log("search glass \(shape) width \(Int(availableWidth)) height \(Int(availableHeight))")
-            morph(toward: shape)
+        .onChange(of: glassPhase, initial: true) { _, phase in
+            TouchLog.log("search glass \(phase) room \(Int(availableHeight - switcherHeight))")
+            morph(toward: phase)
         }
     }
 
-    private var resultsList: some View {
+    private func resultsList(height: Double, scrolls: Bool, grabber: Bool) -> some View {
                     List {
                 Group {
                 if isLanding { recentSection }
@@ -433,8 +440,16 @@ struct SearchView: View {
                 // The 10 pt bottom padding preserves the measured gap between
                 // the switcher and the first row below it.
                 .contentMargins(.top, 10, for: .scrollContent)
-                .safeAreaInset(edge: .bottom, spacing: 0) { SearchPanelGrabber(expanded: Binding(get: { !searchFocused }, set: { searchFocused = !$0 })) }
-                .frame(height: panelHeight)
+                .onScrollGeometryChange(for: Double.self) { $0.contentSize.height } action: { _, height in
+                    listContentHeight = height
+                }
+                .scrollDisabled(!scrolls)
+                .frame(height: height)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if grabber {
+                        SearchPanelGrabber(expanded: Binding(get: { !searchFocused }, set: { searchFocused = !$0 }))
+                    }
+                }
     }
 
     private func dissolve() {
@@ -451,29 +466,11 @@ struct SearchView: View {
         query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// The results panel shows five rows at a time and shrinks to fit fewer.
-    private let resultRowHeight: CGFloat = 76
-
-    private var showsPanel: Bool { isLanding ? !recentSearches.isEmpty : resultRowCount > 0 }
-
-    private var panelHeight: CGFloat {
-        let room = max(0, availableHeight - 114)
-        let rows = isLanding ? CGFloat(min(recentSearches.count, 5)) * 52 + 44 : resultsPanelHeight
-        let collapsed = min(rows + SearchPanelGrabber.height, room)
-        return searchFocused ? collapsed : room
-    }
-
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Palette.secondaryText)
             .padding(.top, 8)
-    }
-
-    private var resultsPanelHeight: CGFloat {
-        let suggestions = scope == .appleMusic ? catalog.suggestions.count : 0
-        let results = resultRowCount - suggestions
-        return CGFloat(suggestions) * 52 + CGFloat(max(1, min(results, 5))) * resultRowHeight + 10
     }
 
     private var resultRowCount: Int {
