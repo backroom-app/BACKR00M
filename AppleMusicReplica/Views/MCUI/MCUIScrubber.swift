@@ -1989,7 +1989,7 @@ extension MCUI {
             // 0x1ce080cf8, 0x1d014c0f0
             let value = state.wrappedValue
             // 0x1cdf257ac, 0x1cdebd834, 0x1ce080d38
-            return unsafeBitCast((LazyState<ScrubberProxy>.Storage.value(value), nil as AnyObject?), to: LazyState<ScrubberProxy>.self)
+            return fn_lazyState(value)
         }
 
         // 0x1ce06f4d4, 0x1ce06f328
