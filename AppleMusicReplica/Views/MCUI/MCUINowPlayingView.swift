@@ -1769,10 +1769,167 @@ extension MCUI {
         }
 
         // 0x1cdf87d44
-        var body: some View { unread_1cdf85884() }
+        var body: some View { fn_1cdf85884() }
 
-        // UNREAD 0x1cdf85884
-        func unread_1cdf85884() -> some View { fatalError("UNREAD 0x1cdf85884") }
+        // 0x1cdf85884
+        func fn_1cdf85884() -> some View {
+            let hasHostedContent = hostedContentID != nil   // 0x1cdec8c80
+            return FullWindowHostedContentLayout<A>(
+                deviceMetrics: windowProperties.deviceMetrics!,   // 0x1cdebcc98, 0x1ce1f1810
+                safeAreaInsets: windowProperties.safeAreaInsets   // 0x1cdebcc98, 0x1ce1f1848
+            ) {   // 0x1cdf88854, 0x1cdfa63c8
+                fn_1cdf86264(hasHostedContent)
+            }
+            .animation(fn_1cdf876fc()) { content in   // 0x1cdf876fc, 0x1cdf88864, 0x1d016d040
+                fn_1cdf878a4(content, hasHostedContent)
+            }
+            .accessibilityHidden(!hasHostedContent)   // 0x1d014b560
+        }
+
+        // 0x1cdf86264
+        @ViewBuilder
+        func fn_1cdf86264(_ hasHostedContent: Bool) -> some View {
+            Button {   // 0x1cdf88870, 0x1d014c150
+                fn_1cdf86ee8()
+            } label: {
+                fn_1cdf86f50()
+            }
+            .glassEffect(.clear, in: DefaultGlassEffectShape())   // 0x1d016e740, 0x1d014a150, 0x1d014af90
+            .buttonStyle(CloseButtonStyle())   // 0x1cdf88674, 0x1d014af50
+            NowPlayingView<A>.HoveringHeaderView(isCompact: true) {   // 0x1ce004380, 0x1cdf8887c
+                fn_1cdf8707c(hasHostedContent)
+            }
+            VStack(alignment: .center, spacing: nil) {   // 0x1d0149970, 0x1cdf8888c, 0x1d014c2d0
+                fn_1cdf87130()
+            }
+            .fn_1ce004374()   // 0x1ce004374
+            // 0x1cdec023c
+        }
+
+        // 0x1cdf86ee8
+        func fn_1cdf86ee8() {
+            hostedContent.select(content: nil, reason: .explicit, flag: true)   // 0x1cdfff504, 0x1cdff8f38
+        }
+
+        // 0x1cdf86f50
+        func fn_1cdf86f50() -> Label<Text, Image> {
+            Label {   // 0x1d014c060
+                Text(MCUI.global_1e63782a8)   // 0x1cdf86fa4, 0x1cdfe8788, 0x1d014ace0
+            } icon: {
+                Image(systemName: "xmark")   // 0x1cdf87044, 0x1d014bf80
+            }
+        }
+
+        // 0x1cdf8707c
+        @ViewBuilder
+        func fn_1cdf8707c(_ flag: Bool) -> some View {
+            if flag {
+                controller.sharedViews.artwork   // 0x1cded78c8, 0x1ce1343e8, 0x1ce1343f4
+            }
+        }
+
+        // 0x1cdf87130
+        @ViewBuilder
+        func fn_1cdf87130() -> some View {
+            if !trackSections.sections.isEmpty {   // 0x1cdfff528, 0x1ce1f2018
+                NowPlayingView<A>.TrackSectionsButton()   // 0x1ce01735c
+                    .modifier(NowPlayingView<A>.TrackSectionsPlatterModifier())   // 0x1ce00442c, 0x1d014ba30
+                    .zIndex(100)   // 0x1ce171fdc
+            }
+            Color.clear   // 0x1d014be10
+                .matchedGeometryEffect(id: NPVM.NowPlayingGeometryIdentifier(matchedGeometryEffectID: "hostedContent"), in: namespace, properties: .frame, anchor: .center, isSource: true)   // 0x1cdeea29c, 0x1d0177e50, 0x1d014c980
+                .accessibilityHidden(true)   // 0x1d014b560
+            // 0x1cdec023c
+        }
+
+        // 0x1cdf876fc
+        func fn_1cdf876fc() -> Animation? {
+            guard activeContentTransition != nil else { return nil }   // 0x1cded8b28
+            if hostedContentID != nil {   // 0x1cdec8c80
+                return .timingCurve(0.42, 0, 0.58, 1, duration: 0.3).delay(0.07)   // 0x1d014c760, 0x1d014c7a0
+            }
+            return .timingCurve(0.42, 0, 0.58, 1, duration: 0.18).delay(0)   // 0x1d014c760, 0x1d014c7a0
+        }
+
+        // 0x1cdf878a4
+        func fn_1cdf878a4<V: View>(_ content: PlaceholderContentView<V>, _ flag: Bool) -> some View {
+            content.opacity(flag ? 1 : 0)   // 0x1d014b9c0
+        }
+
+        // 0x1ce23ab58
+        struct CloseButtonStyle: ButtonStyle {
+            // 0x1cdf85878
+            func makeBody(configuration: Configuration) -> some View { unread_1cdf8529c(configuration) }
+
+            // UNREAD 0x1cdf8529c
+            func unread_1cdf8529c(_ configuration: Configuration) -> some View { fatalError("UNREAD 0x1cdf8529c") }
+        }
+    }
+
+    // 0x1cdfe8788
+    static let global_1e63782a8 = String(localized: String.LocalizationValue("Dismiss"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Indicates a button that closes a modal.")
+
+    // 0x1ce23abb4
+    struct FullWindowHostedContentLayout<A: NowPlayingController>: Layout {
+        typealias Cache = Void   // 0x1cdef0478
+        var deviceMetrics: NPVM.DeviceMetrics
+        var safeAreaInsets: EdgeInsets
+
+        // 0x1cdf4985c
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+            proposal.replacingUnspecifiedDimensions()
+        }
+
+        // 0x1cdf85218
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+            fn_1cdf88b7c(bounds, subviews)
+        }
+
+        // 0x1cdf88b7c
+        func fn_1cdf88b7c(_ bounds: CGRect, _ subviews: Subviews) {
+            let marginTop = deviceMetrics.layoutMargins.top
+            let marginLeading = deviceMetrics.layoutMargins.leading
+            let marginTrailing = deviceMetrics.layoutMargins.trailing
+            let safeLeading = safeAreaInsets.leading
+            let safeTrailing = safeAreaInsets.trailing
+            guard !subviews.isEmpty else { return }
+            precondition(subviews.count == 3)
+            let first = subviews[0]
+            let second = subviews[1]
+            let third = subviews[2]
+            let firstSize = first.sizeThatFits(ProposedViewSize(width: nil, height: nil))   // 0x1d0148560
+            if marginLeading < safeLeading && marginTrailing < safeTrailing {
+                let leading = max(safeLeading, 134)
+                let trailing = max(safeTrailing, 72)
+                let width = safeTrailing + (safeLeading + bounds.width) - leading - trailing
+                let x = leading + (bounds.minX - safeLeading)
+                let secondSize = second.sizeThatFits(ProposedViewSize(width: width, height: nil))   // 0x1d0148560
+                let thirdY = secondSize.height + (marginTop + bounds.minY) + 16
+                first.place(at: CGPoint(x: marginLeading + (bounds.minX - safeLeading), y: marginTop + bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(width: firstSize.width, height: firstSize.height))   // 0x1d0148570
+                second.place(at: CGPoint(x: x, y: marginTop + bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(width: secondSize.width, height: secondSize.height))   // 0x1d0148570
+                third.place(at: CGPoint(x: x, y: thirdY), anchor: .topLeading, proposal: ProposedViewSize(width: width, height: bounds.maxY - thirdY))   // 0x1cdf890f8, 0x1d0148570
+            } else {
+                let width = bounds.width - marginLeading - marginTrailing
+                let secondSize = second.sizeThatFits(ProposedViewSize(width: width - firstSize.width + -16, height: nil))   // 0x1d0148560
+                let firstHalf = firstSize.height * 0.5
+                let secondHalf = secondSize.height * 0.5
+                let centerY = marginTop + (firstHalf <= secondHalf ? secondHalf : firstHalf)
+                let thirdY = secondHalf + centerY + 16
+                first.place(at: CGPoint(x: marginLeading + bounds.minX, y: bounds.minY + centerY), anchor: .leading, proposal: ProposedViewSize(width: firstSize.width, height: firstSize.height))   // 0x1d0148570
+                second.place(at: CGPoint(x: firstSize.width + (marginLeading + bounds.minX) + 16, y: centerY + bounds.minY), anchor: .leading, proposal: ProposedViewSize(width: secondSize.width, height: secondSize.height))   // 0x1d0148570
+                third.place(at: CGPoint(x: marginLeading + bounds.minX, y: thirdY + bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(width: width, height: bounds.maxY - thirdY))   // 0x1d0148570
+            }
+        }
+    }
+
+    // 0x1ce2482b4
+    struct NowPlayingViews<A: NowPlayingController> {
+        var controller: A
+
+        // 0x1ce1343f4
+        @MainActor var artwork: some View {
+            NowPlayingView<A>.HeaderArtworkPlaceholder()   // 0x1ce015198
+        }
     }
 
     // 0x1ce23aa8c
@@ -1789,11 +1946,26 @@ extension MCUI {
 
         // 0x1cdf83234
         func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
-            unread_1cdf882f8(bounds, subviews)
+            fn_1cdf882f8(bounds, subviews)
         }
 
-        // UNREAD 0x1cdf882f8
-        func unread_1cdf882f8(_ bounds: CGRect, _ subviews: Subviews) { fatalError("UNREAD 0x1cdf882f8") }
+        // 0x1cdf882f8
+        func fn_1cdf882f8(_ bounds: CGRect, _ subviews: Subviews) {
+            guard !subviews.isEmpty else { return }
+            precondition(subviews.count == 3)
+            let first = subviews[0]
+            let second = subviews[1]
+            let third = subviews[2]
+            let frames = fn_1cdf82c5c(
+                showFooter,
+                bounds,
+                (deviceMetrics.layoutMargins.top, deviceMetrics.layoutMargins.leading, deviceMetrics.layoutMargins.bottom, deviceMetrics.layoutMargins.trailing),
+                (safeAreaInsets.top, safeAreaInsets.leading, safeAreaInsets.bottom, safeAreaInsets.trailing)
+            )   // 0x1cdf82c5c
+            first.place(at: frames.0.origin, anchor: .topLeading, proposal: ProposedViewSize(width: frames.0.size.width, height: frames.0.size.height))   // 0x1d0148570
+            second.place(at: frames.1.origin, anchor: .topLeading, proposal: ProposedViewSize(width: frames.1.size.width, height: frames.1.size.height))   // 0x1d0148570
+            third.place(at: frames.2.origin, anchor: .topLeading, proposal: ProposedViewSize(width: frames.2.size.width, height: frames.2.size.height))   // 0x1d0148570
+        }
     }
 
     // 0x1ce23aa30
@@ -1852,6 +2024,54 @@ extension MCUI {
     struct __Key_styleHostedContentToggleButtonAsToggle: EnvironmentKey {
         static var defaultValue: Bool { true }   // 0x1cdeef33c
     }
+}
+
+extension MCUI.NowPlayingView {
+    // 0x1ce23ed60
+    struct HoveringHeaderView<Artwork: View>: View {
+        var isCompact: Bool
+        var artwork: Artwork
+        @MCUI.RootController<A> var controller
+        @Environment var isAccessibilityTextSize: Bool
+
+        // 0x1ce004380
+        init(isCompact: Bool, @ViewBuilder artwork: () -> Artwork) {
+            self.isCompact = isCompact
+            self.artwork = artwork()
+            _controller = MCUI.RootController<A>()   // 0x1cdebdf88
+            _isAccessibilityTextSize = Environment(Self.unread_1ce1fb3e8)   // 0x1ce1fb3e8
+        }
+
+        // UNREAD 0x1ce1fb3e8
+        static var unread_1ce1fb3e8: KeyPath<EnvironmentValues, Bool> { fatalError("UNREAD 0x1ce1fb3e8") }
+
+        // 0x1ce004cc0
+        var body: some View { unread_1ce0044bc() }
+
+        // UNREAD 0x1ce0044bc
+        func unread_1ce0044bc() -> some View { fatalError("UNREAD 0x1ce0044bc") }
+    }
+
+    // 0x1ce23f4dc
+    struct HeaderArtworkPlaceholder: View {
+        @Environment(MCUI.NPVM.Presentation.self) var presentation
+
+        // 0x1ce015198
+        init() {
+            _presentation = Environment(MCUI.NPVM.Presentation.self)   // 0x1cdecf7c8, 0x1d0148150
+        }
+
+        // 0x1ce015210
+        var body: some View { unread_1ce014e00() }
+
+        // UNREAD 0x1ce014e00
+        func unread_1ce014e00() -> some View { fatalError("UNREAD 0x1ce014e00") }
+    }
+}
+
+extension MCUI.NowPlayingController {
+    // 0x1ce1343e8
+    var sharedViews: MCUI.NowPlayingViews<Self> { MCUI.NowPlayingViews(controller: self) }
 }
 
 extension EnvironmentValues {
