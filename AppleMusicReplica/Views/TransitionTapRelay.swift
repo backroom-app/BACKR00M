@@ -11,8 +11,11 @@ import UIKit
 @MainActor
 final class TransitionTapRelay {
     static let shared = TransitionTapRelay()
-    /// Window-coordinate points of taps made during a pop that then completed.
-    let replays = PassthroughSubject<CGPoint, Never>()
+    struct Replay {
+        let point: CGPoint
+        let touchDown: TimeInterval
+    }
+    let replays = PassthroughSubject<Replay, Never>()
 
     /// Install once at the app root: `.background(TransitionTapRelay.Installer())`.
     struct Installer: UIViewRepresentable {
@@ -69,15 +72,17 @@ final class TransitionTapRelay {
             for nav in Self.navigationControllers(in: window.rootViewController) {
                 guard let coordinator = nav.transitionCoordinator,
                       let from = coordinator.viewController(forKey: .from) else { continue }
-                if let to = coordinator.view(forKey: .to) ?? coordinator.viewController(forKey: .to)?.view,
-                   t.view?.isDescendant(of: to) == true {
-                    TouchLog.log("tap during pop left to the screen underneath at (\(Int(end.x)), \(Int(end.y)))")
-                    return
-                }
+                let revealed = coordinator.viewController(forKey: .to)
+                let replay = Replay(point: end, touchDown: start.time)
                 coordinator.animate(alongsideTransition: nil) { context in
                     // Popped (not cancelled, not a push): replay the tap.
                     guard !context.isCancelled, !nav.viewControllers.contains(from) else { return }
-                    DispatchQueue.main.async { TransitionTapRelay.shared.replays.send(end) }
+                    DispatchQueue.main.async {
+                        guard nav.transitionCoordinator == nil, revealed == nil || nav.topViewController === revealed else {
+                            return TouchLog.log("tap replay dropped: page already opened")
+                        }
+                        TransitionTapRelay.shared.replays.send(replay)
+                    }
                 }
                 TouchLog.log("tap during pop queued at (\(Int(end.x)), \(Int(end.y)))")
                 return
@@ -111,6 +116,15 @@ extension View {
         onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frames.frames[id] = $0 }
     }
 
+    @ViewBuilder
+    func logsTileTap(_ title: String) -> some View {
+        #if DEBUG
+        simultaneousGesture(TapGesture().onEnded { TouchLog.log("album tile tapped \(title)") })
+        #else
+        self
+        #endif
+    }
+
     /// When a pop lands after a tap that hit one of this grid's tiles, push
     /// that tile's destination (only while this grid is the visible screen).
     func reopensTilesTappedDuringPop<Item: Identifiable, Destination: View>(
@@ -126,16 +140,25 @@ private struct ReopenTappedTile<Item: Identifiable, Destination: View>: ViewModi
     let frames: TileFrames
     let destination: (Item) -> Destination
     @State private var visible = false
+    @State private var coveredAt: TimeInterval = 0
     @State private var reopen: Item?
 
     func body(content: Content) -> some View {
         content
             .onAppear { visible = true }
-            .onDisappear { visible = false }
-            .onReceive(TransitionTapRelay.shared.replays) { point in
+            .onDisappear {
+                visible = false
+                coveredAt = ProcessInfo.processInfo.systemUptime
+            }
+            .onReceive(TransitionTapRelay.shared.replays) { replay in
+                guard coveredAt < replay.touchDown else { return TouchLog.log("tap replay dropped: page already opened") }
                 guard visible else { return TouchLog.log("tap replay ignored: grid not visible") }
-                reopen = items.first { frames.frames[AnyHashable($0.id)]?.contains(point) == true }
-                TouchLog.log("tap replay at (\(Int(point.x)), \(Int(point.y))) hit tile=\(reopen != nil)")
+                let point = replay.point
+                guard let hit = items.first(where: { frames.frames[AnyHashable($0.id)]?.contains(point) == true }) else {
+                    return TouchLog.log("tap replay at (\(Int(point.x)), \(Int(point.y))) hit no tile")
+                }
+                TouchLog.log("tap replay opened \((hit as? LocalAlbum)?.title ?? "\(hit.id)")")
+                reopen = hit
             }
             .navigationDestination(isPresented: Binding(get: { reopen != nil },
                                                         set: { if !$0 { reopen = nil } })) {
