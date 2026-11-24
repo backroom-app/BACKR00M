@@ -61,6 +61,7 @@
 		2E248FD39C77ABE039A43AA1 /* MCUIControllerCollapseEnd.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10B9FC0F1BF16C8B3C3E4B4A /* MCUIControllerCollapseEnd.swift */; };
 		2EC49B8C814369B5987F94A4 /* AppDataRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F8BF72E5A0B658AA323CE4 /* AppDataRegistry.swift */; };
 		3044AD06E018DEF0040F1BA1 /* PlayHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 265DA06E71BD7150D452330F /* PlayHistoryStore.swift */; };
+		32073E49A5B120AC67B86CEA /* ZoomLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2874022D9388E2382C0BDA6D /* ZoomLabView.swift */; };
 		32CDD9AB3DA1D0E8AAEF107C /* OnlineAlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BF7193CEEB583C1254F798 /* OnlineAlbumView.swift */; };
 		331CC20029712B27F2184071 /* DebugSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = F634F36C44EBD4A99BA6A99A /* DebugSnapshot.swift */; };
 		3341600133A281DA122B756E /* .swiftlint.yml in Resources */ = {isa = PBXBuildFile; fileRef = 1C768CE1E2B2D19293EE2EA3 /* .swiftlint.yml */; };
@@ -183,6 +184,7 @@
 		AF2C61708A6E07A71737C360 /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A092D2D042B3DCA30BF25C /* FavoritesView.swift */; };
 		B04B3F511E5AF28C0C4D3E7A /* MCUIBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C30EC04643D1D6169EC8948E /* MCUIBundle.swift */; };
 		B4C2D1F64ADB971982123F21 /* PlaybackSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7B01EC10E766F52237702F /* PlaybackSessionStore.swift */; };
+		B50E4D0C21D5890DE4C5E8CF /* LibraryJump.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17842FDD434EFE4394FB6347 /* LibraryJump.swift */; };
 		B5AB3365A7B8C70EFC33BEF4 /* NativeBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B797722A14DE0ADB1AF25F /* NativeBackdrop.swift */; };
 		B5E76E2154D5E94EF8D2386F /* SilenceTrimmerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8AA8D9E749291429AF4B13E /* SilenceTrimmerTests.swift */; };
 		B7D1495E32A7561EE4C5FE43 /* BackroomController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CA0D7D6337A93A350AD9D09 /* BackroomController.swift */; };
@@ -316,6 +318,7 @@
 		16D12A16B26A9DCC6DA6A8CF /* IconBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconBox.swift; sourceTree = "<group>"; };
 		17136BB2A6030728B66CDAD1 /* AppleMusicReplica.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AppleMusicReplica.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1782376483DE12700D2D6044 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		17842FDD434EFE4394FB6347 /* LibraryJump.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryJump.swift; sourceTree = "<group>"; };
 		17B1C1EB27CF857EDB50F506 /* Tips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tips.swift; sourceTree = "<group>"; };
 		18218D5312B7B7E8CE9C3B2D /* LNPopupSkipInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LNPopupSkipInstaller.swift; sourceTree = "<group>"; };
 		19600D3C36C0CDF706D4B840 /* LaunchHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchHooks.swift; sourceTree = "<group>"; };
@@ -337,6 +340,7 @@
 		27865DF2D72086F1117D5B50 /* BackdropLUT.zlib */ = {isa = PBXFileReference; path = BackdropLUT.zlib; sourceTree = "<group>"; };
 		27FD50D496796FEC8AB6B038 /* SGRPreviewPlate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SGRPreviewPlate.swift; sourceTree = "<group>"; };
 		28598DD94F059A757AEE13B6 /* ApplePlaylist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplePlaylist.swift; sourceTree = "<group>"; };
+		2874022D9388E2382C0BDA6D /* ZoomLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomLabView.swift; sourceTree = "<group>"; };
 		2A77A5586F6FA1F9C9B0525F /* MCUIButtonID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIButtonID.swift; sourceTree = "<group>"; };
 		2B568C445171320519257D72 /* ModuleRoles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleRoles.swift; sourceTree = "<group>"; };
 		2BF0AA098FE4861D3FD1792C /* PlaybackCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackCoordinator.swift; sourceTree = "<group>"; };
@@ -647,6 +651,7 @@
 				F57CC766C4B2D13462272556 /* FavoriteSymbol.swift */,
 				FE60B46E30CBC843C9BC6C23 /* HomeExploreView.swift */,
 				16D12A16B26A9DCC6DA6A8CF /* IconBox.swift */,
+				17842FDD434EFE4394FB6347 /* LibraryJump.swift */,
 				40B2F5A3AB01704E699B1E7C /* LibraryListsView.swift */,
 				2E677F5DD90C8E8B49E4FA7C /* LibraryView.swift */,
 				18218D5312B7B7E8CE9C3B2D /* LNPopupSkipInstaller.swift */,
@@ -687,6 +692,7 @@
 				53C408719628A8A507817EB9 /* Tour.swift */,
 				8141A25345A816955434B341 /* TrackInfoPopoverView.swift */,
 				4A28B209D28261623D60D886 /* UniversalButton.swift */,
+				2874022D9388E2382C0BDA6D /* ZoomLabView.swift */,
 				9B999EA9A6332DE34513025A /* MCUI */,
 				062607E966CA50EA507FBADF /* MCUIHost */,
 				0721FE773CDE0A24356CD04F /* Settings */,
@@ -1257,6 +1263,7 @@
 				C6130ED90774F77790924FAC /* LastFMSettings.swift in Sources */,
 				0B8C474228F08716423611A5 /* LaunchHooks.swift in Sources */,
 				9D0732D08E6E07D11EAD0339 /* LegalView.swift in Sources */,
+				B50E4D0C21D5890DE4C5E8CF /* LibraryJump.swift in Sources */,
 				682CE6C2EF2C0EF4E81C86D7 /* LibraryListsView.swift in Sources */,
 				8EE8219C6098944DDCF013A9 /* LibraryPreviewCard.swift in Sources */,
 				6818CB45D234E3BE067F4CA7 /* LibraryScanner.swift in Sources */,
@@ -1407,6 +1414,7 @@
 				CF6A46D0110F9E3B2626A853 /* VitrineMotionStore.m in Sources */,
 				5F029B0DE1E154CE48450820 /* VitrineNowPlayingAdapter.swift in Sources */,
 				8C89805B33F73F6E67758E95 /* VitrineWordTiming.swift in Sources */,
+				32073E49A5B120AC67B86CEA /* ZoomLabView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

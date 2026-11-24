@@ -70,6 +70,7 @@ struct BackendSettingsView: View {
                 Section {
                     NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") }
                     NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") }
+                    ZoomLabRow { settingsTile("Zoom Lab", icon: "square.grid.2x2.fill") }
                     if let url = URL(string: "mailto:developer@example.com?subject=Feedback") {
                         Link(destination: url) { settingsTile("Suggest a feature/change", icon: "envelope.fill") }
                     }
