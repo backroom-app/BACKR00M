@@ -34,7 +34,7 @@ enum ArtistCredits {
                 if !n.isEmpty, !n.contains(", ") { names.insert(n) }
             }
         }
-        lock.lock(); known = names; lock.unlock()
+        lock.lock(); known.formUnion(names); lock.unlock()
     }
 
     /// Rule: split a ", " credit only after the longest leading part that is
@@ -548,7 +548,7 @@ final class MediaLibrary: ObservableObject {
                     ?? MediaItem.unknownAlbum
             }
             // Features ("A, B" on one track) must not make the album multi-artist.
-            let albumArtist = Set(albumTracks.compactMap(\.albumArtistName).map { ArtistCredits.primary($0) })
+            let albumArtist = Set(albumTracks.compactMap(\.albumArtistName))
             let trackArtists = Set(albumTracks.map(\.artistName).filter { !$0.isEmpty }.map { ArtistCredits.primary($0) })
             let artistName: String
             if let artist = Self.leadCredit(albumArtist) {
