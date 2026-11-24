@@ -239,6 +239,28 @@ struct LyricsPane: View {
         selectedMeaning = OpenMeaning(lineIndex: index, text: meaning)
     }
 
+    private static let popoverMeaningLimit = 90
+
+    private func isPopoverMeaning(_ text: String) -> Bool {
+        text.count <= Self.popoverMeaningLimit
+    }
+
+    private var sheetMeaning: Binding<OpenMeaning?> {
+        Binding(
+            get: { selectedMeaning.flatMap { isPopoverMeaning($0.text) ? nil : $0 } },
+            set: { selectedMeaning = $0 }
+        )
+    }
+
+    private func popoverMeaning(at index: Int) -> Binding<Bool> {
+        Binding(
+            get: { selectedMeaning.map { $0.lineIndex == index && isPopoverMeaning($0.text) } ?? false },
+            set: { shown in
+                if !shown, selectedMeaning?.lineIndex == index { selectedMeaning = nil }
+            }
+        )
+    }
+
     /// Previous/next annotated line: the popover moves to that line.
     private func stepMeaning(from index: Int, by delta: Int) {
         guard let lyrics else { return }
@@ -290,7 +312,7 @@ struct LyricsPane: View {
                     onEdges(top, bottom)
                 })
                 .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
-                .sheet(item: $selectedMeaning) { open in
+                .sheet(item: sheetMeaning) { open in
                         MeaningSheet(meaning: open.text,
                                      position: meaningIndices(lyrics).firstIndex(of: open.lineIndex).map { $0 + 1 } ?? 1,
                                      count: meaningIndices(lyrics).count,
@@ -379,6 +401,10 @@ struct LyricsPane: View {
         }
         .onTapGesture { if let time = line.time { onSeek(time) } }
         .onLongPressGesture(minimumDuration: 0.35) { openMeaning(at: index) }
+        .popover(isPresented: popoverMeaning(at: index)) {
+            MeaningContent(meaning: line.meaning ?? "", geniusURL: geniusSearchURL)
+                .arrowPopoverStyle(width: 290)
+        }
         .animation(.easeInOut(duration: 0.22), value: isActive)
         .accessibilityAddTraits(line.time != nil ? .isButton : [])
         .accessibilityAction(named: "Show meaning") { openMeaning(at: index) }
@@ -527,7 +553,6 @@ private struct MeaningSheet: View {
     let count: Int
     let geniusURL: URL?
     let step: (Int) -> Void
-    @Environment(\.openURL) private var openURL
     @State private var contentHeight: CGFloat?
 
     private var detent: PresentationDetent {
@@ -568,6 +593,18 @@ private struct MeaningSheet: View {
             }
             .buttonStyle(.plain)
             .font(.system(size: 14, weight: .semibold))
+            MeaningContent(meaning: meaning, geniusURL: geniusURL)
+        }
+    }
+}
+
+private struct MeaningContent: View {
+    let meaning: String
+    let geniusURL: URL?
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
             Text(meaning)
                 .font(.subheadline)
                 .lineSpacing(3)
