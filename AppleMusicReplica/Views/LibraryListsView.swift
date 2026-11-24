@@ -185,7 +185,7 @@ struct LibrarySongsView: View {
                             Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
                                 Label("Add to Playlist…", systemImage: "text.badge.plus")
                             }
-                            Button { ShareKit.present(["\(song.title) — \(song.artistName)"]) } label: {
+                            Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
                                 Label("Share…", systemImage: "square.and.arrow.up")
                             }
                         }
@@ -749,12 +749,13 @@ struct LocalArtistCatalogView: View {
         dragX = canMove ? dx : dx / 4
     }
 
-    private func swipeEnded() {
+    private func swipeEnded(_ velocity: CGFloat) {
         let list = pages
         let index = list.firstIndex(of: selected) ?? 0
-        let step = dragX < -pageWidth * 0.15 ? 1 : (dragX > pageWidth * 0.15 ? -1 : 0)
-        let target = index + step
-        guard step != 0, list.indices.contains(target) else {
+        let target = PageSwipeLanding.target(index: index, count: list.count, dragX: dragX, velocity: velocity,
+                                             armed: abs(dragX) >= pageWidth * 0.15, caught: false, rawDx: dragX, slideDirection: 0)
+        let step = target - index
+        guard step != 0 else {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { dragX = 0 }
             return
         }
@@ -940,7 +941,7 @@ struct LocalArtistCatalogView: View {
                     Label("Add to Playlist…", systemImage: "text.badge.plus")
                 }
                 Button {
-                    ShareKit.present(["\(track.title) — \(track.artistName)"])
+                    ShareKit.present([ShareText.card(track.title, track.artistName)])
                 } label: {
                     Label("Share…", systemImage: "square.and.arrow.up")
                 }
