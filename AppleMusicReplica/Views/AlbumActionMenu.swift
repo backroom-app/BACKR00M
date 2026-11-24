@@ -391,10 +391,8 @@ struct LocalAlbumMenu: View {
             Button {
                 // No vendor link exists for a local album — share a text card
                 // with the FULL numbered tracklist in canonical play order.
-                let list = AlbumPresentation.canonicalOrder(album.tracks).enumerated()
-                    .map { "\($0.offset + 1). \($0.element.title)" }
-                    .joined(separator: "\n")
-                ShareKit.present(["\(album.title) — \(album.artistName)\n\n\(list)"])
+                ShareKit.present([ShareText.album(album.title, album.artistName,
+                                                  trackTitles: AlbumPresentation.canonicalOrder(album.tracks).map(\.title))])
             } label: {
                 Label("Share Album", systemImage: "square.and.arrow.up")
             }

@@ -27,7 +27,7 @@ enum ShareKit {
     }
 
     /// Share payload for a catalog row: the vendor's own URL when the
-    /// provider maps to one, falling back to a "Title — Artist" text card.
+    /// provider maps to one, falling back to a "Title: Artist" text card.
     static func items(for item: MediaItem) -> [any Sendable] {
         var link: URL?
         if case .catalogTrack(let provider, let trackID, _) = item.source {
@@ -39,6 +39,6 @@ enum ShareKit {
             }
         }
         if let link { return [link] }
-        return ["\(item.title) — \(item.artistName)"]
+        return [ShareText.card(item.title, item.artistName)]
     }
 }
