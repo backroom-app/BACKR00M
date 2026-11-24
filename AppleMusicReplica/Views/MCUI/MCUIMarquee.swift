@@ -1,4 +1,7 @@
 import SwiftUI
+#if MCUI_APPLE_INTERNAL
+import SwiftUIPrivate
+#endif
 
 extension MCUI {
     // 0x1ce2492ac
@@ -41,6 +44,18 @@ extension MCUI {
     struct ShownWhenAppeared<Content: View, Placeholder: View>: View {
         let content: Content
         let placeholder: Placeholder
+        #if MCUI_APPLE_INTERNAL
+        @LazyState var isPresented: Bool
+        #endif
+
+        // 0x1ce1ddda4
+        init(content: () -> Content, placeholder: () -> Placeholder) {
+            self.content = content()
+            self.placeholder = placeholder()
+            #if MCUI_APPLE_INTERNAL
+            self._isPresented = MCUI.fn_1ce1dde48(nil)   // 0x1ce1dde48
+            #endif
+        }
 
         var body: some View {
             fn_1ce1de0a4(self)   // 0x1ce1de0a4
@@ -63,12 +78,14 @@ func fn_1ce1420c0<C: View>(_ marquee: MCUI.Marquee<C>, _ loggingContext: String)
     MCUI.ContentWithBadge<C, C>(content: marquee.content)   // 0x1cdec7280
         .padding(.trailing, fn_1ce1420c0TrailingLength(marquee))   // 0x1d014ba00
         .onAppear { MCUI.fn_1ce150ed0(loggingContext) }   // 0x1d014ba40
+    #if MCUI_APPLE_INTERNAL
     if marquee.isActive {   // 0x1ce1428c4
-        unread_1ce1ddda4(
-            content: { unread_1ce142b10(marquee, loggingContext) },   // 0x1ce150ef4
+        MCUI.ShownWhenAppeared(
+            content: { fn_1ce142b10(marquee, loggingContext) },   // 0x1ce150ef4
             placeholder: { MCUI.fn_1ce150f24(marquee) }   // 0x1ce150f24
         )   // 0x1ce142954
     }
+    #endif
 }   // 0x1cdec023c
 // 0x1ce1420c0
 func fn_1ce1420c0TrailingLength<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat {
@@ -83,10 +100,21 @@ func fn_1ce1420c0TrailingLookup<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat?
     // 0x1ce095de4
     return lengths[.trailing]
 }
-// UNREAD 0x1ce142b10
-func unread_1ce142b10<C: View>(_ marquee: MCUI.Marquee<C>, _ loggingContext: String) -> some View { fatalError("UNREAD 0x1ce142b10") }
-// UNREAD 0x1ce1ddda4
-func unread_1ce1ddda4<A: View, B: View>(content: () -> A, placeholder: () -> B) -> MCUI.ShownWhenAppeared<A, B> { fatalError("UNREAD 0x1ce1ddda4") }
+#if MCUI_APPLE_INTERNAL
+// 0x1ce142b10
+func fn_1ce142b10<C: View>(_ marquee: MCUI.Marquee<C>, _ loggingContext: String) -> some View {
+    let content = MCUI.MarqueeingContent(content: marquee.content, configuration: marquee.configuration, animationDuration: marquee.$animationDuration)   // 0x1ce15054c, 0x1ce141b58, 0x1ce142f4c
+    let feathering: [HorizontalEdge: CGFloat]
+    if let legacyFeathering = marquee.legacyFeathering {   // 0x1ce142d6c
+        feathering = [.leading: legacyFeathering, .trailing: legacyFeathering]   // 0x1ce14defc
+    } else {
+        feathering = marquee.feathering   // 0x1ce001fa8
+    }
+    return content
+        .environment(\.marqueeFeathering, feathering)   // 0x1d014af80
+        .onAppear { MCUI.fn_1ce150f30(loggingContext) }   // 0x1d014ba40
+}
+#endif
 // 0x1ce1447e0
 @ViewBuilder
 func fn_1ce1447e0<C: View>(_ view: MCUI.MarqueeingContent<C>) -> some View {
