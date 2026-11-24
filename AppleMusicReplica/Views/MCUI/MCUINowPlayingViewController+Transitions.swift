@@ -251,7 +251,7 @@ import os
 
 extension MCUI.NowPlayingViewController {
     func fn_1ce1b57ec(_ incoming: MCUI.ContentViewController) {
-        let collapsed = collapsedVC!                                     // 0x1ce1b5814
+        let collapsed = uiHostingController!                                     // 0x1ce1b5814
         if collapsed.parent != nil {                                     // 0x1ce1b5824
             collapsed.willMove(toParent: nil)                            // 0x1ce1b5844
             collapsed.removeFromParent()                                 // 0x1ce1b5858
