@@ -59,6 +59,7 @@ enum AlbumCloseCatcher {
 
     private final class Catcher: UIGestureRecognizer, UIGestureRecognizerDelegate {
         private var claimed = false
+        private var outcome: UIGestureRecognizer.State = .possible
 
         init() {
             super.init(target: nil, action: nil)
@@ -77,25 +78,51 @@ enum AlbumCloseCatcher {
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
             guard !claimed, touches.count == 1, let touch = touches.first, let window = view as? UIWindow,
                   let pop = Self.albumPop(in: window), let grid = AlbumCloseCatcher.grid(showing: pop.from)
-            else { state = .failed; return }
+            else { return finish(.failed) }
             let point = touch.location(in: window)
             let inside = Self.presentedFrame(of: pop.from.view, in: window)?.contains(point) == true
             TouchLog.log("close tap at (\(Int(point.x)), \(Int(point.y))) progress=\(String(format: "%.2f", pop.coordinator.percentComplete)) interactive=\(pop.coordinator.isInteractive) insideClosingPage=\(inside)")
-            guard !pop.coordinator.isInteractive else { state = .failed; return }
+            guard !pop.coordinator.isInteractive else { return finish(.failed) }
             let target = inside ? grid.openedID : grid.frames.first { $0.value.contains(point) }?.key
             guard let target else {
                 TouchLog.log("close tap hit no album")
-                state = .failed; return
+                return finish(.failed)
             }
             claimed = true
-            state = .recognized
+            finish(.recognized)
             AlbumCloseCatcher.reopen(target, in: grid, after: pop)
         }
 
         override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {}
-        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { if state == .possible { state = .failed } }
-        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { if state == .possible { state = .failed } }
-        override func reset() { claimed = false }
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { finish(.failed) }
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { finish(.failed) }
+
+        override func reset() {
+            super.reset()
+            #if DEBUG
+            TouchLog.log("catcher state \(Self.name(outcome)) claimed=\(claimed)")
+            #endif
+            claimed = false
+            outcome = .possible
+        }
+
+        private func finish(_ end: UIGestureRecognizer.State) {
+            guard state == .possible else { return }
+            outcome = end
+            state = end
+        }
+
+        private static func name(_ state: UIGestureRecognizer.State) -> String {
+            switch state {
+            case .possible: "possible"
+            case .began: "began"
+            case .changed: "changed"
+            case .ended: "recognized"
+            case .cancelled: "cancelled"
+            case .failed: "failed"
+            @unknown default: "unknown"
+            }
+        }
 
         private static func albumPop(in window: UIWindow) -> Pop? {
             for nav in navigationControllers(in: window.rootViewController) {

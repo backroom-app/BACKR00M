@@ -6,22 +6,38 @@ import UIKit
 /// is lost while something is closing. No-ops in Release.
 enum TouchLog {
     #if DEBUG
-    private static let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("amr-touch.log")
+    private static let lock = NSLock()
     private static let start = CFAbsoluteTimeGetCurrent()
+    private static let handle: FileHandle? = {
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("amr-touch.log")
+        if !FileManager.default.fileExists(atPath: url.path) {
+            FileManager.default.createFile(atPath: url.path, contents: nil)
+        }
+        let handle = try? FileHandle(forWritingTo: url)
+        _ = try? handle?.seekToEnd()
+        return handle
+    }()
     #endif
+
+    static func begin() {
+        #if DEBUG
+        log("touchlog started \(Date().formatted(.iso8601))")
+        #endif
+    }
 
     static func log(_ line: String) {
         #if DEBUG
+        lock.lock()
+        defer { lock.unlock() }
         let text = String(format: "%8.3f ", CFAbsoluteTimeGetCurrent() - start) + line + "\n"
         print("[touch] " + line)
-        guard let data = text.data(using: .utf8) else { return }
-        if let handle = try? FileHandle(forWritingTo: url) {
-            defer { try? handle.close() }
-            _ = try? handle.seekToEnd()
-            try? handle.write(contentsOf: data)
-        } else {
-            try? data.write(to: url)
+        guard let handle else { return print("[touch] log file unavailable") }
+        do {
+            _ = try handle.seekToEnd()
+            try handle.write(contentsOf: Data(text.utf8))
+        } catch {
+            print("[touch] log write failed \(error)")
         }
         #endif
     }
