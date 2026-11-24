@@ -1081,18 +1081,18 @@ final class OfflineDownloadManager: ObservableObject {
         return nil
     }
 
+    private static nonisolated(unsafe) let bracketVersionMarker = try? NSRegularExpression(pattern: "(?i)\\s*[\\(\\[]\\s*v\\s*\\d+\\s*[\\)\\]]", options: [])
+    private static nonisolated(unsafe) let bareVersionMarker = try? NSRegularExpression(pattern: "(?i)(?:^|[\\s_-])+v\\d+(?:$|[\\s_-])+", options: [])
+    private static nonisolated(unsafe) let whitespaceRun = try? NSRegularExpression(pattern: "\\s{2,}", options: [])
+    private static nonisolated(unsafe) let versionNumberRegex = try? NSRegularExpression(pattern: "(?i)v\\s*(\\d+)(?:\\s*[-–]\\s*[vV]?\\s*(\\d+))?", options: [])
+
     /// Strip `[v#]` markers + emoji/pictographs from a title for *downloaded* metadata.
     /// Preview/streaming keeps the original; only the file/tags are cleaned.
     /// Pure string work — nonisolated so both actors can use it.
     nonisolated static func sanitizedDownloadTitle(_ raw: String) -> String {
         var s = raw
-        // Remove [v12], (v3), v7-style version markers.
-        if let rx = try? NSRegularExpression(pattern: "(?i)\\s*[\\(\\[]\\s*v\\s*\\d+\\s*[\\)\\]]", options: []) {
-            s = rx.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: "")
-        }
-        if let rx2 = try? NSRegularExpression(pattern: "(?i)(?:^|[\\s_-])+v\\d+(?:$|[\\s_-])+", options: []) {
-            s = rx2.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: " ")
-        }
+        s = bracketVersionMarker?.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: "") ?? s
+        s = bareVersionMarker?.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: " ") ?? s
         // Strip emoji / pictographs / variation selectors.
         let filtered = s.unicodeScalars.filter { sc in
             if (0x1F300...0x1FAFF).contains(sc.value) { return false }
@@ -1108,9 +1108,7 @@ final class OfflineDownloadManager: ObservableObject {
         }
         s = String(String.UnicodeScalarView(filtered))
         // Collapse whitespace.
-        if let ws = try? NSRegularExpression(pattern: "\\s{2,}", options: []) {
-            s = ws.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: " ")
-        }
+        s = whitespaceRun?.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: " ") ?? s
         s = s.trimmingCharacters(in: .whitespacesAndNewlines)
             .trimmingCharacters(in: CharacterSet(charactersIn: "-_—–·|"))
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1128,9 +1126,8 @@ final class OfflineDownloadManager: ObservableObject {
         // A RANGE ("We Got Love [V15-V18]") names its newest take by its
         // END: the range spans every take in between, so the winner is the
         // last one. Plain firstMatch would crown v15 over a solo v17.
-        let pattern = "(?i)v\\s*(\\d+)(?:\\s*[-–]\\s*[vV]?\\s*(\\d+))?"
-        if let rx = try? NSRegularExpression(pattern: pattern, options: []),
-           let m = rx.firstMatch(in: title, options: [], range: NSRange(title.startIndex..., in: title)),
+        let rx = versionNumberRegex
+        if let m = rx?.firstMatch(in: title, options: [], range: NSRange(title.startIndex..., in: title)),
            m.numberOfRanges > 1,
            let r = Range(m.range(at: 1), in: title) {
             var best = Int(title[r]) ?? 0
