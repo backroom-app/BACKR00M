@@ -44,6 +44,7 @@ final class TransitionTapRelay {
         override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            LaunchProbe.signposter.emitEvent("album tap: finger down")
             // Fail at once unless a navigation transition is running: a watcher left
             // in .possible blocks every pan that waits for others to fail
             // (LNPopup's Now Playing dismiss drag requires all of them to).

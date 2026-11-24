@@ -341,6 +341,7 @@ struct LibraryView: View {
                         NavigationLink {
                             LocalAlbumView(album: album)
                                 .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
+                                .onAppear { LaunchProbe.signposter.emitEvent("album push started") }
                                                 .onAppear { TouchLog.log("album page APPEAR \(album.title)") }
                                 .onDisappear { TouchLog.log("album page DISAPPEAR \(album.title)") }
                         } label: {
@@ -349,7 +350,6 @@ struct LibraryView: View {
                                 .tileFrame(album.id, in: albumTileFrames)
                         }
                         .buttonStyle(.plain)
-                        .simultaneousGesture(TapGesture().onEnded { TouchLog.log("album TAP \(album.title)") })
                         // UI lift, not an image card: no custom preview (the
                         // platter rounds it like a photo). The lift silhouette
                         // is squared so the art's top corners read square.
