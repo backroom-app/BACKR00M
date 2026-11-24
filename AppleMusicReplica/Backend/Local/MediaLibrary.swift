@@ -183,8 +183,7 @@ final class MediaLibrary: ObservableObject {
         // idempotent): a refresh that drops the current track's file must
         // flip the bar to the missing-song fallback even on no-change paths.
         defer { NotificationCenter.default.post(name: .AMRLibraryDidRefresh, object: nil) }
-        let cached = DatabaseStore.cachedTracks()
-        let fresh = Self.fingerprint(of: cached)
+        let (cached, fresh) = await Self.cachedSnapshot()
         if !cached.isEmpty, fresh != publishedFingerprint || albums.isEmpty {
             // Grouping + the album-view artwork pass are pure; run them off
             // the main actor so a large cached library never blocks first
@@ -248,7 +247,7 @@ final class MediaLibrary: ObservableObject {
         // search index. Skip both when the folder produced the exact same
         // tracks we already show (the warm/foreground case) so identical
         // refreshes don't churn the grid or re-index.
-        let finalPrint = Self.fingerprint(of: tracks)
+        let finalPrint = await Self.fingerprintInBackground(of: tracks)
         if finalPrint != publishedFingerprint || albums.isEmpty {
             albums = await Self.groupAndApplyAlbumArt(tracks)
             LocalSearchIndex.shared.rebuild(albums: albums)
@@ -264,10 +263,21 @@ final class MediaLibrary: ObservableObject {
     /// regroup and the new covers would wait for a relaunch. Called after
     /// such writes so the art is on screen now.
     func republishCachedLibrary() async {
-        let cached = DatabaseStore.cachedTracks()
+        let (cached, snapshotPrint) = await Self.cachedSnapshot()
         albums = await Self.groupAndApplyAlbumArt(cached)
         LocalSearchIndex.shared.rebuild(albums: albums)
-        publishedFingerprint = Self.fingerprint(of: cached)
+        publishedFingerprint = snapshotPrint
+    }
+
+    private nonisolated static func cachedSnapshot() async -> ([MediaItem], Set<String>) {
+        await Task.detached(priority: .userInitiated) {
+            let cached = DatabaseStore.cachedTracks()
+            return (cached, fingerprint(of: cached))
+        }.value
+    }
+
+    private nonisolated static func fingerprintInBackground(of tracks: [MediaItem]) async -> Set<String> {
+        await Task.detached(priority: .userInitiated) { fingerprint(of: tracks) }.value
     }
 
     /// Album tiles and headers show the cover of the disc chosen in Settings
