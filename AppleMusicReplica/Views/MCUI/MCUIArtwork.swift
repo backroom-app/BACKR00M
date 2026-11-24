@@ -135,6 +135,11 @@ extension MCUI {
         guard let s = t as? NPVM.NowPlayingStandardArtworkTreatment else { return nil }   // 0x1cdede4a0
         return s.primaryArtwork == s.miniPlayerArtwork ? primaryArtworkAspectRatio(t) : nil   // 0x1cdede4d0, 0x1cdede6b0
     }
+
+    // 0x1cdfcc04c
+    static func fn_1cdfcc04c(_ t: any NPVM.NowPlayingArtworkTreatment) -> NowPlayingLookupID? {
+        (t as? any NPVM.NowPlayingLookupArtworkTreatment)?.metadataArtwork   // 0x1cdeb0b54, 0x1ce1f73f8, 0x1cded7ea4, 0x1cdebcad8
+    }
 }
 
 // 0x1ce23f5c0, 0x1cdec2844, 0x1cdec1990
@@ -1185,6 +1190,16 @@ extension MCUI {
                 }
             }
         }
+    }
+}
+
+extension View {
+    // 0x1ce0a848c
+    func fn_1ce0a848c(_ cornerStyle: MCUI.ArtworkCornerStyle, shadow: MCUI.ArtworkShadow, innerStrokeWidth: CGFloat) -> some View {
+        modifier(MCUI.ArtworkStyleModifier.AppliedArtworkStyle(innerStrokeStyle: Color.black.opacity(0.08),   // 0x1d014bdf0, 0x1ce1f9190, 0x1d014be70
+                                                               innerStrokeWidth: innerStrokeWidth,
+                                                               shadow: shadow))   // 0x1cdef13a0, 0x1d014ba30
+            .environment(\.artworkCornerStyle, cornerStyle)   // 0x1ce206298, 0x1d014af80
     }
 }
 #endif
