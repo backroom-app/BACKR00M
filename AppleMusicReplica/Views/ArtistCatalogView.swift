@@ -676,18 +676,9 @@ struct ArtistCatalogView: View {
             Button {
                 downloadEra(name: text, rows: rows)
             } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: "arrow.down.circle.fill")
-                        .font(.system(size: 14, weight: .semibold))
-                    Text("Download Era")
-                        .font(.system(size: 12, weight: .semibold))
-                }
-                .foregroundStyle(Palette.pillIcon)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(.white.opacity(0.10)))
+                Label("Download Era", systemImage: DownloadMenuSymbol.name)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.universalCompact)
         }
         .padding(.horizontal, 20)
         .padding(.top, 26)
