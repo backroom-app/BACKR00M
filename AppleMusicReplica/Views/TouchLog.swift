@@ -22,7 +22,7 @@ enum TouchLog {
 
     static func begin() {
         #if DEBUG
-        log("touchlog started \(Date().formatted(.iso8601))")
+        log("touchlog started \(Date().formatted(.iso8601)) \(BuildStamp.text)")
         #endif
     }
 
