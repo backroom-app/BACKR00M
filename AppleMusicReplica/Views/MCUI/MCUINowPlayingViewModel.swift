@@ -2,7 +2,7 @@
 import SwiftUI
 import Combine
 import Observation
-
+import SwiftUIPrivate
 
 extension MCUI {
 
@@ -728,9 +728,15 @@ extension MCUI.NPVM {
         var leading: LeadingTransportButtonConfiguration? = nil
         var center: CenterTransportButtonState = .play
         var trailing: TrailingTransportButtonConfiguration? = nil
-        var isHidden: Bool = false
+        var isHidden: Bool = false { didSet { fn_1ce0371cc(oldValue) } }
         var hasCurrentItem: Bool = false
         var availabilityOverride: Availability? = nil
+
+        // 0x1ce0371cc
+        func fn_1ce0371cc(_ oldValue: Bool) {
+            guard oldValue != isHidden else { return }   // 0x1ce0372dc, 0x1ce0372e8
+            MCUI.nowPlayingLogger.log(level: .default, "TransportControls.isHidden changed from \(oldValue) to \(self.isHidden).")   // 0x1ce037310, 0x1ce0373b0, 0x1ce0373e4
+        }
     }
 
     // 0x1ce248874, 0x1ce13e9d4
@@ -750,11 +756,25 @@ extension MCUI.NPVM {
             miniPlayer = MiniPlayer()
         }
     }
+    // 0x1ce244718, 0x1ce24473c, 0x1ce0bfc1c, 0x1ce0be90c
+    protocol NowPlayingHostedViewController: UIViewController {
+        func willPresentHostedContent()
+        func didPresentHostedContent()
+        func willDismissHostedContent()
+        func didDismissHostedContent()
+        func didUpdateDeviceMetrics(_ deviceMetrics: DeviceMetrics)
+    }
+    // 0x1ce2446dc, 0x1e8a93a10
+    final class NowPlayingHostedContentSession {
+        // 0x1e63785c8, 0x1e63659c8, 0x1ce0bd288
+        static var global_1e63785c8: [String: NowPlayingHostedContentSession] = [:]
+        weak var viewController: (any NowPlayingHostedViewController)?
+    }
     // 0x1ce23e858, 0x1cdffd62c
     // 0x1ce14dc44, 0x1cdeeee24, 0x1cdeeeb38, 0x1cdffb04c
     @Observable final class HostedContent {
-        // 0x1ce23ea6c
-        struct Transition { var from: NowPlayingHostedContentID?; var to: NowPlayingHostedContentID? }
+        // 0x1ce23ea6c, 0x1cdffce00
+        struct Transition: Equatable { var from: NowPlayingHostedContentID?; var to: NowPlayingHostedContentID? }
         var contentAvailability: [NowPlayingHostedContentID: Bool]   // 0x1cdffd664
         var defaultContent: NowPlayingHostedContentID?   // 0x1cdffd66c
         var selectedContent: NowPlayingHostedContentID?   // 0x1cdffd670
@@ -766,13 +786,33 @@ extension MCUI.NPVM {
         @ObservationIgnored let windowProperties: WindowProperties   // 0x1cdffd6c8
 
         // 0x1cdffb04c
-        func fn_1cdffb04c(_ reason: UInt8) {
-            let windowProperties = self.windowProperties
-            unread_1cdffb154(registrarAddress(of: windowProperties), windowProperties, unreadKeyPath_1ce1fa9a8())
-            let boxA = AllocBoxA()
-            boxA.weakSelf = self
-            let boxB = AllocBoxB(boxA: boxA, flag: unread_1cdffb164(windowProperties))
-            unread_1cdffb234("didSet", boxB, windowProperties)
+        func fn_1cdffb04c(_ oldLayout: MCUI.DeviceMetricsLayout?) {
+            let layout = windowProperties.deviceMetrics?.layout   // 0x1cdffb0f0, 0x1cdffb154, 0x1cdffb164
+            // 0x1cdffb184, 0x1cdffb1e8, 0x1cdffb1f4
+            unread_1cdffb234({   // 0x1cdffd504
+                self.fn_1cdffb278(oldLayout, layout)
+            }, { [weak self] in   // 0x1cdffd52c, 0x1cdffb8ec
+                _ = MCUI.fn_1cdffd96c(name: nil, priority: nil, executorPreference: nil) { @MainActor in   // 0x1cdffba00
+                    await unread_1ce1fa9e0(self, layout)
+                }
+            })
+        }
+
+        // 0x1cdffb278
+        func fn_1cdffb278(_ oldLayout: MCUI.DeviceMetricsLayout?, _ newLayout: MCUI.DeviceMetricsLayout?) {
+            let layout = windowProperties.deviceMetrics?.layout   // 0x1cdffb34c, 0x1cdffb3b0, 0x1cdffb3c4
+            guard oldLayout != newLayout else { return }   // 0x1cdffb3c8, 0x1cdffb3f4
+            if let defaultContent, layout == .regularExtended {   // 0x1cdffb464, 0x1cdffb470, 0x1cdffb478
+                if selectedContent == nil {   // 0x1cdffb4b0, 0x1cdffb4c4
+                    MCUI.nowPlayingLogger.log(level: .default, "Selecting default content (\(defaultContent.id, privacy: .public)) upon switch to regular extended.")   // 0x1cdffb4e4, 0x1cdffb5d0, 0x1cdffb62c
+                    select(content: defaultContent, reason: .layoutDependent, flag: false)   // 0x1cdffb66c
+                }
+            }
+            guard let selectedContent else { return }   // 0x1cdffb69c, 0x1cdffb6a8
+            guard layout != .regularExtended else { return }   // 0x1cdffb6ac
+            guard selectedContentReason == .layoutDependent else { return }   // 0x1cdffb6e4, 0x1cdffb6f0
+            MCUI.nowPlayingLogger.log(level: .default, "Clearing selected content (\(selectedContent.id, privacy: .public)) upon switch away from regular extended, as user didn't adjust content selection.")   // 0x1cdffb714, 0x1cdffb7f0
+            select(content: nil, reason: .layoutDependent, flag: false)   // 0x1cdffb884
         }
 
         // 0x1cdffd62c
@@ -788,7 +828,7 @@ extension MCUI.NPVM {
             self.windowProperties = windowProperties   // 0x1cdffd6c8
             selectedContent = HostedContent.fn_1cdeeee24(UserDefaults.standard).map { NowPlayingHostedContentID(id: $0) }   // 0x1cdffd6f8, 0x1cdffd72c
             defaultContent = UserDefaults.standard.string(forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID").map { NowPlayingHostedContentID(id: $0) }   // 0x1cdffd82c, 0x1cdffd888
-            fn_1cdffb04c(4)   // 0x1cdffd948
+            fn_1cdffb04c(nil)   // 0x1cdffd938, 0x1cdffd948
         }
 
         // 0x1cdff8f38
@@ -868,38 +908,74 @@ extension MCUI.NPVM {
 
         // 0x1cdff99dc
         func fn_1cdff99dc(_ content: NowPlayingHostedContentID?, _ flag: Bool) {
-            if content == displayedContent { return }
-            let logger = MCUI.nowPlayingLogger
-            let oldText = displayedContent?.id ?? "nil"
+            if content == displayedContent { return }   // 0x1cdff9d64, 0x1cdff9d80
+            let oldContent = displayedContent   // 0x1cdff9dc8, 0x1cdff9dd0
+            let logger = MCUI.nowPlayingLogger   // 0x1cdff9e14
+            let oldText = oldContent?.id ?? "nil"
             let newText = content?.id ?? "nil"
-            logger.log(level: .default, "Displayed content changing from \(oldText, privacy: .public) to \(newText, privacy: .public), animated=\(flag, privacy: .public)")
-            if flag {
-                unread_1cdffa2b8_flagged(content)
+            logger.log(level: .default, "Displayed content changing from \(oldText, privacy: .public) to \(newText, privacy: .public), animated=\(flag, privacy: .public)")   // 0x1cdff9fb4
+            var session: NowPlayingHostedContentSession? = nil   // 0x1cdffa2b0
+            if let oldContent {   // 0x1cdffa010, 0x1cdffa050
+                session = NowPlayingHostedContentSession.global_1e63785c8[oldContent.id]   // 0x1cdffa054, 0x1cdffa068, 0x1cdffa088, 0x1cdffa094
+            }
+            if flag {   // 0x1cdffa0ac, 0x1cdffa2b4
+                // 0x1cdffa2b8
+                if activeTransition == nil {   // 0x1cdffa2e0, 0x1cdffa2f0
+                    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(600)) {   // 0x1cdffa334, 0x1cdffa348, 0x1cdffa34c, 0x1cdffa3d4, 0x1cdffa5a0
+                        self.fn_1cdffab64(content, content)   // 0x1cdffdd28
+                    }
+                    session?.viewController?.willDismissHostedContent()   // 0x1cdffa620, 0x1cdffa648
+                    if let viewController = session?.viewController {   // 0x1cdffa654
+                        viewController.view!._setSafeAreaInsetsFrozen(true)   // 0x1cdffa668, 0x1cdffa67c, 0x1cdffa688
+                    }
+                    activeTransition = Transition(from: displayedContent, to: content)   // 0x1cdffa6d0, 0x1cdffa734, 0x1cdffa7a8, 0x1cdffa9a4
+                    DispatchQueue.main.async {   // 0x1cdffa9d8, 0x1cdffaab4
+                        self.fn_1cdffadac(content)   // 0x1cdffddcc
+                    }
+                } else {
+                    // 0x1cdffa7c4
+                    MCUI.nowPlayingLogger.log(level: .default, "Postponing update of displayed content to \(content?.id ?? "nil", privacy: .public) since a transition is in process")   // 0x1cdffa83c, 0x1cdffa904
+                }
                 return
             }
-            if let target = content.flatMap({ unread_1cdffa054_target($0) }) {
-                unread_1cdffa0b8_delegateCall(target)
-            }
-            if unread_1cdffa0f4_transportFlag() {
-                unread_1cdffa10c_setFlag()
-            } else {
-                unread_1cdffa1d4_clearFlag()
-            }
-            if displayedContent == content {
-                _$observationRegistrar.withMutation(of: self, keyPath: \.displayedContent) {
-                    _displayedContent = content
+            session?.viewController?.willDismissHostedContent()   // 0x1cdffa0b8, 0x1cdffa0c0, 0x1cdffa0e8
+            transportControls.isHidden = false   // 0x1cdffa0f4, 0x1cdffa198, 0x1cdffa1d4, 0x1cdffa1dc
+            if _displayedContent != content {   // 0x1cdffa1e4, 0x1cdffa208
+                _$observationRegistrar.withMutation(of: self, keyPath: \.displayedContent) {   // 0x1cdffa260
+                    fn_1cdff8610(content)   // 0x1cdffdca8, 0x1cdffdec8
                 }
             } else {
-                fn_1cdff8610(content)
+                fn_1cdff8610(content)   // 0x1cdffa280
             }
         }
 
-        func unread_1cdffa054_target(_ key: NowPlayingHostedContentID) -> AnyObject? { fatalError("UNREAD 0x1cdffa054") }
-        func unread_1cdffa2b8_flagged(_ content: NowPlayingHostedContentID?) { fatalError("UNREAD 0x1cdffa2b8") }
-        func unread_1cdffa0b8_delegateCall(_ target: AnyObject) { fatalError("UNREAD 0x1cdffa0b8") }
-        func unread_1cdffa0f4_transportFlag() -> Bool { fatalError("UNREAD 0x1cdffa0f4") }
-        func unread_1cdffa10c_setFlag() { fatalError("UNREAD 0x1cdffa10c") }
-        func unread_1cdffa1d4_clearFlag() { fatalError("UNREAD 0x1cdffa1d4") }
+        // 0x1cdffab64
+        func fn_1cdffab64(_ a: NowPlayingHostedContentID?, _ b: NowPlayingHostedContentID?) {
+            activeTransition = nil   // 0x1cdffabdc, 0x1cdffac98, 0x1cdffacb4, 0x1cdffe51c
+            if a != nil, let b, let session = NowPlayingHostedContentSession.global_1e63785c8[b.id] {   // 0x1cdffacc8, 0x1cdffaccc, 0x1cdfface4, 0x1cdffad00, 0x1cdffad0c
+                session.viewController?.didPresentHostedContent()   // 0x1cdffad20, 0x1cdffad48
+            }
+            fn_1cdff9874(true)   // 0x1cdffad68
+        }
+
+        // 0x1cdffadac
+        func fn_1cdffadac(_ content: NowPlayingHostedContentID?) {
+            MCUI.fn_1ce1b35e4(MCUI.global_1e7926640, 1) {   // 0x1cdffadd4, 0x1cdffae08
+                fn_1cdffae5c(content)   // 0x1cdffddf0
+            }
+        }
+
+        // 0x1cdffae5c
+        func fn_1cdffae5c(_ content: NowPlayingHostedContentID?) {
+            transportControls.isHidden = false   // 0x1cdffae90, 0x1cdffaf30, 0x1cdffaf40, 0x1cdffaf48
+            if _displayedContent != content {   // 0x1cdffaf4c, 0x1cdffaf68
+                _$observationRegistrar.withMutation(of: self, keyPath: \.displayedContent) {   // 0x1cdffb004
+                    fn_1cdff8610(content)   // 0x1cdffe504
+                }
+            } else {
+                fn_1cdff8610(content)   // 0x1cdffb028
+            }
+        }
 
         // 0x1cdff8610
         func fn_1cdff8610(_ content: NowPlayingHostedContentID?) {
@@ -1031,26 +1107,32 @@ import Foundation
 
 import Observation
 
-// UNREAD 0x1ce1fa9a8
-// UNREAD 0x1cdffb1e8, 0x1e0168000
-// UNREAD 0x1cdffb1f4, 0x1e0169430
 // 0x1cdffb240
-
-extension HostedContent {
-    // UNREAD 0x1cdffb04c
-}
 
 #endif
 @MainActor func unread_1ce211de8(_ a: MCUI.NPVM.MiniPlayerNotice?, _ b: MCUI.NPVM.NoticeSession, _ c: Duration) async { fatalError("UNREAD 0x1ce211de8") }
-private func unreadKeyPath_1ce1fa9a8() -> AnyKeyPath { fatalError("UNREAD 0x1ce1fa9a8") }
 // 0x1cdee44d4
-private func registrarAddress(of obj: AnyObject) -> Any { fatalError("UNREAD ivar 0x1e7911000+0x7b0") }
-private func fieldRaw64(of obj: AnyObject, at off: Int) -> UInt64 { fatalError("UNREAD ivar 0x1e6362000+0x260") }
-private final class AllocBoxA { weak var weakSelf: AnyObject? = nil }
-private func unread_1cdffb154(_ registrar: Any, _ subject: AnyObject, _ keyPath: AnyKeyPath) { fatalError("UNREAD 0x1cdffb154") }
-private func unread_1cdffb164(_ windowProperties: AnyObject) -> UInt8 { fatalError("UNREAD 0x1cdffb164") }
-private func unread_1cdffb234(_ options: Any, _ boxB: AllocBoxB, _ windowProperties: AnyObject) { fatalError("UNREAD 0x1cdffb234") }
-private final class AllocBoxB { let boxA: AllocBoxA; let flag: UInt8; init(boxA: AllocBoxA, flag: UInt8) { self.boxA = boxA; self.flag = flag } }
+private func unread_1cdffb234(_ apply: () -> Void, _ onChange: @escaping () -> Void) { fatalError("UNREAD 0x1cdffb234") }
+@MainActor func unread_1ce1fa9e0(_ owner: MCUI.NPVM.HostedContent?, _ oldLayout: MCUI.DeviceMetricsLayout?) async { fatalError("UNREAD 0x1ce1fa9e0") }
+extension MCUI {
+    // 0x1cdfb49a8, 0x1e79089e0
+    static let global_1e79089e8 = Double(Float(bitPattern: 0x3c088889) / UIAnimationDragCoefficient())
+    // 0x1cdfb4968, 0x1e79063a0
+    static let global_1e7926640 = Animation.interpolatingSpring(mass: 1, stiffness: 450, damping: 45, initialVelocity: 0)
+
+    // 0x1ce1b35e4
+    static func fn_1ce1b35e4<Result>(_ animation: Animation?, _ reason: UInt8, _ body: () throws -> Result) rethrows -> Result {
+        var transaction = Transaction(animation: animation)   // 0x1ce1b3620
+        transaction.animationFrameInterval = global_1e79089e8   // 0x1ce1b3648
+        transaction.animationReasons = 0x290001 + UInt32(reason)   // 0x1ce1b364c, 0x1ce1b365c
+        return try withTransaction(transaction, body)   // 0x1ce1b3684
+    }
+
+    // 0x1cdffd96c
+    static func fn_1cdffd96c(name: String?, priority: TaskPriority?, executorPreference: (any TaskExecutor)?, operation: sending @escaping @isolated(any) () async -> Void) -> Task<Void, Never> {
+        Task.immediate(name: name, priority: priority, executorPreference: executorPreference, operation: operation)   // 0x1cdffd9f4, 0x1cdffdb2c, 0x1cdffdb4c
+    }
+}
 #if MCUI_UNREAD
 // 0x1cdf5ed04
 // 0x1cdf5ed04
@@ -1143,7 +1225,7 @@ extension NowPlayingViewModel.BackgroundArtwork {
         // 0x1cdf5f15c, 0x1cdf5f168
 
         // 0x1cdf5f170, 0x1cdf5f18c
-        // UNREAD 0x1cdf5ef24
+        // 0x1cdf5ef24
 
         // 0x1cdf5f190, 0x1cdf5f1a4, 0x1ee69f000
         // 0x1ce1ee938
@@ -1309,59 +1391,6 @@ final class HostedContent {
     // 0x1cdee44d4, 0x1cdeb1300, 0x1cdeb13fc
     private func track(_ keyPathSlot: String) {}
 
-    func react(_ old: UInt8, _ new: UInt8) {
-        // 0x1cdffb278, 0x1cdffb2ac
-        // 0x1cdffb2b4, 0x1cdffb2b8
-        // 0x1cdffb34c, 0x1cdffb35c
-
-        // 0x1cdffb3c4, 0x1cdffb3f4, 0x1cdffb888
-        if old == new { return }
-
-        // 0x1cdffb3f8
-        let mode = windowPropertiesMode()
-
-        // 0x1cdffb3f8, 0x1cdffb468
-
-        // 0x1cdffb46c, 0x1cdffb478
-        if let defaultContent, mode == 0x300 {
-            // 0x1cdffb47c, 0x1cdffb4b8
-            // 0x1cdffb4c4, 0x1cdffb670
-            if selectedContent == nil {
-                // 0x1cdffb4c8, 0x1cdffb4e4, 0x1e790d000
-                // 0x1cdffb51c, 0x1cdffb534
-                // 0x1ce274480
-                // UNREAD 0x1cdebcb1c
-                // UNREAD 0x1cdffb62c, 0x1cdffb658, 0x1cdffb508, 0x1cdffb628
-                // 0x1cdffb658, 0x1cdffb66c
-                select(defaultContent, .layoutDependent, false)
-            }
-            // 0x1cdffb670, 0x1cdffb674
-        }
-
-        // 0x1cdffb678, 0x1cdffb6a8
-        guard selectedContent != nil else { return }
-
-        // 0x1cdffb6ac, 0x1cdffb6b0
-        if mode == 0x300 { return }
-
-        // 0x1cdffb6b4, 0x1cdffb6e8
-        // 0x1cdffb6ec, 0x1cdffb6f4
-        guard selectedContentReason == .layoutDependent else { return }
-
-        // 0x1cdffb6f8, 0x1cdffb86c
-        // 0x1ce274400
-        // 0x1cdffb6f8-0x1cdffb838
-        MCUI.nowPlayingLogger.log(level: .default, "Clearing selected content (\(selectedContent!, privacy: .public)) upon switch away from regular extended, as user didn't adjust content selection.") // 0x1cdffb720
-
-        // 0x1cdffb870, 0x1cdffb884
-        select(nil, .layoutDependent, false)
-        // 0x1cdffb888, 0x1cdffb8a8
-    }
-
-    // 0x1cdffb3c4, 0x1cdffb3f8
-    private func windowPropertiesMode() -> UInt64 {
-        windowProperties.word10 & 0xff00
-    }
 }
 
 // 0x1cdff8f38
@@ -1374,39 +1403,12 @@ final class HostedContent {
 // 0x1e8d38a30
 // 0x1ee6a5000
 // 0x1e0169000
-// 0x1ce1fa9e0
-// UNREAD 0x1ce1fa9e0
-// 0x1cdffd96c
-// 0x1cdffd9f4
-func fn_1cdffd96c(priority: TaskPriority?, operation: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
-    // 0x1cdffd9ac, 0x1cdffd9b0, 0x1cdffd9b4
-    // 0x1cdffd9f4, 0x1cdffd9f8, 0x1cdffda0c
-    let isCurrent: Bool = unread_1cdffd9f4()
-    // 0x1cdffdaa0, 0x1cdffdb2c
-    let task = Task(priority: priority, operation: operation)
-    // 0x1cdffdb38, 0x1cdffdb4c
-    if isCurrent {
-        unread_1cdffdb4c(task)
-    }
-    // 0x1cdffdb50
-    return task
-}
-
-private func unread_1cdffd9f4() -> Bool { fatalError("UNREAD 0x1cdffd9f4") }
-private func unread_1cdffdb4c(_ task: Task<Void, Never>) { fatalError("UNREAD 0x1cdffdb4c") }
-
 // 0x1cdfb3c20
 func fn_1cdfb3c20(_ a: Any) -> Any {
     // 0x1cdfb3c44
     // 0x1cdfb3c6c
     return a
 }
-// UNREAD 0x1ce1fa9e0
-func unread_1ce1fa9e0(_ arg1: AnyObject, _ arg2: Bool) { fatalError("UNREAD 0x1ce1fa9e0") }
-func fn_1cdffb8ec(_ arg1: AnyObject, _ arg2: Bool) {
-    _ = Task<Void, Never>(priority: nil) { @MainActor in unread_1ce1fa9e0(arg1, arg2) } // 0x1cdffba00
-}
-
 // 0x1cdffdf24
 // 0x1cdf36f04
 func port_1cdffdf24(_ context: HostedContentSelectedMutationContext) {
@@ -1531,64 +1533,7 @@ extension HostedContent {
         }
     }
 
-    // 0x1cdff99dc
-    func fn_1cdff99dc(_ content: MCUI.NPVM.NowPlayingHostedContentID?, _ flag: Bool) {
-        // 0x1cdff9d50, 0x1cdff9d64
-        let oldContent = _displayedContent
-        // 0x1cdff9d80, 0x1cdff9d8c, 0x1cdffa1a4, 0x1cdffa1c8, 0x1cdffa28c
-        if oldContent == content {
-            return
-        }
-        // 0x1cdff9e14, 0x1cdff9e68, 0x1cdff9e80
-        let logger = MCUI.nowPlayingLogger
-        let oldText = oldContent?.id ?? "nil"
-        let newText = content?.id ?? "nil"
-        // 0x1cdff9e90, 0x1cdff9fb4
-        if logger.isEnabled(type: .default) {
-            logger.log(level: .default, "Displayed content changing from \(oldText, privacy: .public) to \(newText, privacy: .public), animated=\(flag, privacy: .public)")
-        }
-        // 0x1cdffa010, 0x1cdffa050, 0x1cdffa054
-        var target: AnyObject? = nil
-        if let oldContent {
-            target = unread_1cdffa054_target(oldContent)
-        }
-        if flag {
-            // 0x1cdffa2b8
-            unread_1cdffa2b8_flagged(target, content)
-            return
-        }
-        // 0x1cdffa0b0, 0x1cdffa0b8
-        unread_1cdffa0b8_delegateCall(target)
-        // 0x1cdffa0f0, 0x1cdffa0f4
-        if unread_1cdffa0f4_transportFlag() {
-            // 0x1cdffa10c
-            unread_1cdffa10c_setFlag()
-        } else {
-            // 0x1cdffa1d4, 0x1cdffa1dc
-            unread_1cdffa1d4_clearFlag()
-        }
-        // 0x1cdffa1e4, 0x1cdffa208, 0x1cdeeeb38
-        if fn_1cdeeeb38(_displayedContent?.id, content?.id) {
-            // 0x1cdffa21c
-            _$observationRegistrar.withMutation(of: self, keyPath: \._displayedContent) {
-                _displayedContent = content
-            }
-        } else {
-            // 0x1cdffa274, 0x1cdff8610
-            unread_1cdff8610(content)
-        }
-    }
-
-    // 0x1cdff8610
-    func unread_1cdff8610(_ content: MCUI.NPVM.NowPlayingHostedContentID?) { fatalError("UNREAD 0x1cdff8610") }
 }
-
-func unread_1cdffa054_target(_ key: MCUI.NPVM.NowPlayingHostedContentID) -> AnyObject? { fatalError("UNREAD 0x1cdffa054") }
-func unread_1cdffa2b8_flagged(_ target: AnyObject?, _ content: MCUI.NPVM.NowPlayingHostedContentID?) { fatalError("UNREAD 0x1cdffa2b8") }
-func unread_1cdffa0b8_delegateCall(_ target: AnyObject?) { fatalError("UNREAD 0x1cdffa0b8") }
-func unread_1cdffa0f4_transportFlag() -> Bool { fatalError("UNREAD 0x1cdffa0f4") }
-func unread_1cdffa10c_setFlag() { fatalError("UNREAD 0x1cdffa10c") }
-func unread_1cdffa1d4_clearFlag() { fatalError("UNREAD 0x1cdffa1d4") }
 
 // 0x1cdff9874, 0x1cdeb13fc, 0x1cdee44d4
 // 0x1cdeeeb38, 0x1cdebcb1c, 0x1cdffe54c, 0x1cdffe4e4, 0x1cdffe534
@@ -1704,7 +1649,7 @@ func wave9_viewModelInitPartA_0x1cdec849c() {
     let objAt88Type = MiniPlayerNotice.self  // 0x1cdec8764
 }
 // UNREAD 0x1cdec8770
-// UNREAD 0x1cdf5ed04
+// 0x1cdf5ed04
 // 0x1cdf5f030
 // UNREAD 0x1ce11a3e4
 // 0x1cdee451c
