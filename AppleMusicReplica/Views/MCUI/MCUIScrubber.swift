@@ -709,6 +709,14 @@ extension MCUI {
             actionSubject.send(._setInteractionStateForPPT(state: state))
         }
 
+        // 0x1ce06f764
+        func showSectionDelimiters(forDuration duration: Double?, delay: Double) {
+            // 0x1ce073104, 0x1cdeb13fc, 0x1d013d560, 0x1cdebcb1c
+            logger_1e6378348.log("ScrubberReader proxy \(String(describing: self), privacy: .public) showing section delimiters for \(String(describing: duration), privacy: .public) seconds, delay: \(delay)")
+            // 0x1d0147530
+            actionSubject.send(.showSectionDelimiters(for: duration, delay: delay))
+        }
+
         // 0x1ce06fd4c
         func fn_1ce06fd4c(_ time: Double, _ animated: Bool) {
             // 0x1ce073104, 0x1cdeb13fc, 0x1d013d560, 0x1cdebcb1c
