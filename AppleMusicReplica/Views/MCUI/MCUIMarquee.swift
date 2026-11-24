@@ -77,7 +77,7 @@ extension MCUI.Marquee: View where Content: View {
 }
 
 // 0x1ce1420c0
-@ViewBuilder
+@MainActor @ViewBuilder
 func fn_1ce1420c0<C: View>(_ marquee: MCUI.Marquee<C>, _ loggingContext: String) -> some View {
     MCUI.ContentWithBadge<C, C>(content: marquee.content)   // 0x1cdec7280
         .padding(.trailing, fn_1ce1420c0TrailingLength(marquee))   // 0x1d014ba00
