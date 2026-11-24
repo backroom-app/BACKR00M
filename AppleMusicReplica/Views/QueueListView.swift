@@ -95,9 +95,6 @@ struct QueueHeaderOverlay: View {
     // live favorite state.
     @ObservedObject private var favorites = FavoritesStore.shared
     @State private var pendingAdd: PendingPlaylistAdd?
-    @State private var albumSheet: LocalAlbum?
-    @State private var localArtistSheet: String?
-    @State private var onlineArtistSheet: OnlineArtist?
     /// Tracker tracker destination for "Go to Album" on a streaming row:
     /// the linked artist plus the era to jump to once the tracker loads.
     @State private var trackerSheet: TrackerDestination?
@@ -131,15 +128,6 @@ struct QueueHeaderOverlay: View {
     @State private var dragBaseY: CGFloat = 0
 
     private var hasUpNext: Bool { !upNext.isEmpty }
-
-    /// The current track's library album, for the menu's Go to Album. Nil for
-    /// streaming rows (they have no local album view to open) — those fall
-    /// through to the Tracker tracker destination below instead.
-    private var currentAlbum: LocalAlbum? {
-        guard let track = currentTrack else { return nil }
-        let key = ArtworkStore.albumKey(for: track) ?? ""
-        return MediaLibrary.shared.albums.first(where: { $0.id == "album.\(key)" })
-    }
 
     /// One Tracker tracker to open: the linked artist + the era to jump
     /// to. Identifiable so it can own a sheet.
@@ -393,32 +381,6 @@ struct QueueHeaderOverlay: View {
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
-        .sheet(item: $albumSheet) { local in
-            NavigationStack {
-                LocalAlbumView(album: local)
-            }
-            .tint(nil)
-            .preferredColorScheme(.dark)
-        }
-        .sheet(isPresented: Binding(
-            get: { localArtistSheet != nil },
-            set: { if !$0 { localArtistSheet = nil } }
-        )) {
-            if let artistName = localArtistSheet {
-                NavigationStack {
-                    LocalArtistCatalogView(artistName: artistName)
-                }
-                .tint(nil)
-                .preferredColorScheme(.dark)
-            }
-        }
-        .sheet(item: $onlineArtistSheet) { online in
-            NavigationStack {
-                OnlineArtistView(artist: online)
-            }
-            .tint(nil)
-            .preferredColorScheme(.dark)
-        }
         .sheet(item: $trackerSheet) { dest in
             NavigationStack {
                 ArtistCatalogView(artist: dest.artist, jumpToEra: dest.eraName)
@@ -575,27 +537,6 @@ struct QueueHeaderOverlay: View {
     /// The player's live up-next length, for validating a drag commit.
     private var playerUpNextCount: Int {
         max(0, player.queue.count - (player.queuePosition + 1))
-    }
-
-    private func openArtistForCurrentTrack() {
-        guard let track = currentTrack else { return }
-        let artist = track.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !artist.isEmpty else { return }
-        let hasLocal = LocalSearchIndex.shared.songs.contains {
-            $0.artistName.caseInsensitiveCompare(artist) == .orderedSame
-            || ($0.albumArtistName?.caseInsensitiveCompare(artist) == .orderedSame)
-        }
-        if hasLocal {
-            localArtistSheet = artist
-        } else {
-            onlineArtistSheet = OnlineArtist(
-                provider: .itunes,
-                artistID: artist,
-                name: artist,
-                artworkURL: track.artworkURL,
-                subtitle: "Artist"
-            )
-        }
     }
 
     /// Delete from Library: the app's delete semantic is ARCHIVE — the file
