@@ -2,6 +2,7 @@
 import SwiftUI
 import Combine
 import Observation
+import AppIntents
 import SwiftUIPrivate
 
 extension MCUI {
@@ -95,7 +96,9 @@ enum NPVM {
     var cancellables: Set<AnyCancellable> = []
 }
 @Observable final class TrackSections {}
-@Observable final class AppIntents {}
+@Observable final class AppIntents {
+    var appEntityIdentifier: EntityIdentifier?   // 0x1ce24b70c, 0x1e7910f28
+}
 
 class NowPlayingViewModel: ObservableObject {
     let primaryMetadata: PrimaryMetadata
@@ -405,10 +408,26 @@ extension MCUI.NPVM {
     // 0x1ce23cfdc
     // 0x1cdfd172c
     // 0x1cdfd0668
-    // UNREAD 0x1cdfd08a0, 0x1cdfd0ae0, 0x1cdfd0d0c, 0x1cdfd0f48
     struct TrailingBadge {
         var accessibilityDescription: String
         var textView: Text
+
+        // 0x1cdfd0714
+        static let global_1e63616b0 = TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Dolby Atmos"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Supports Dolby Atmos."), textView: Text(Image("dolby", bundle: Bundle.mediaCoreUI)))
+        // 0x1cdfd08a0
+        static func fn_1cdfd08a0() -> TrailingBadge { global_1e63616b0 }
+        // 0x1cdfd094c
+        static let global_1e63616e8 = TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Lossless Audio"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Supports lossless audio."), textView: Text(Image("lossless", bundle: Bundle.mediaCoreUI)))
+        // 0x1cdfd0ae0
+        static func fn_1cdfd0ae0() -> TrailingBadge { global_1e63616e8 }
+        // 0x1cdfd0b8c
+        static let global_1e6361720 = TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Favorite"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Favorite."), textView: Text(Image(systemName: "star.fill")))
+        // 0x1cdfd0d0c
+        static func fn_1cdfd0d0c() -> TrailingBadge { global_1e6361720 }
+        // 0x1cdfd0db8
+        static let global_1e6361758 = TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Immersive"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Immersive."), textView: Text(Image("immersive", bundle: Bundle.mediaCoreUI)))
+        // 0x1cdfd0f48
+        static func fn_1cdfd0f48() -> TrailingBadge { global_1e6361758 }
 
         // 0x1cdfd0428
         static func fn_1cdfd0428() -> TrailingBadge {
@@ -501,15 +520,15 @@ extension MCUI.NPVM {
     func fn_1cdef0260(_ pairs: [(MiniPlayerSubtitleCopyField, String?)]) -> [MiniPlayerSubtitleCopyField: String?] {
         Dictionary(uniqueKeysWithValues: pairs)
     }
-    // UNREAD 0x1cdec8774, 0x1cdec87e0
+    // 0x1cdec8774, 0x1cdec87e0
     // 0x1cdee9300
     func fn_1cdee9300() -> Any.Type { MiniPlayerNotice.self }
     // 0x1cdec8838, 0x1cdec8878
-    // UNREAD 0x1cdec8890, 0x1cdec88e8
+    // 0x1cdec8890, 0x1cdec88e8
     // 0x1cdff2790, 0x1ce23e0cc
     // 0x1ce13e9d4
     // 0x1cded0234
-    // UNREAD 0x1cdec894c, 0x1cdec899c
+    // 0x1cdec894c, 0x1cdec899c
     // 0x1cdffd62c
     // 0x1cdf5ed04
     // 0x1ce247ef0
@@ -624,7 +643,7 @@ extension MCUI.NPVM {
                     fn_1ce156c60(session)
                 }
                 // 0x1ce1569b0
-                fn_1ce1569b0(self, session, duration)
+                fn_1ce1569b0(self, session, duration, animated)
             } else {
                 MCUI.nowPlayingLogger.log(level: .default, "Ignoring request to show mini player notice as duration is negative. lookupID: \(String(describing: lookupID), privacy: .public). duration: \(duration.description). animated: \(animated, privacy: .public)")
             }
@@ -691,13 +710,19 @@ extension MCUI.NPVM {
             }
         }
         // 0x1ce1569b0
-        func fn_1ce1569b0(_ a: MiniPlayerNotice, _ b: NoticeSession, _ c: Duration) {
+        func fn_1ce1569b0(_ a: MiniPlayerNotice, _ b: NoticeSession, _ c: Duration, _ animated: Bool) {
             let task = Task<Void, Never> { @MainActor [weak a] in
-                await unread_1ce211de8(a, b, c)
+                // 0x1ce156e50
+                try? await Task.sleep(for: c)   // 0x1ce157030, 0x1ce19b9d0
+                if Task.isCancelled {   // 0x1ce157228
+                    MCUI.nowPlayingLogger.log(level: .default, "Not hiding mini player notice, timeout cancelled: \(b.description, privacy: .public)")   // 0x1ce157344
+                } else {
+                    MCUI.nowPlayingLogger.log(level: .default, "Hiding mini player notice following timeout: \(b.description, privacy: .public). animated: \(animated)")   // 0x1ce1574a0
+                    a?.fn_1ce157a74(animated)   // 0x1ce157554
+                }
             }
             fn_1ce156188(task)
         }
-        // UNREAD 0x1ce158
     }
     // 0x1ce1560d8
     func fn_1ce1560d8(_ a: MiniPlayerNotice) -> Task<Void, Never>? {
@@ -793,7 +818,7 @@ extension MCUI.NPVM {
                 self.fn_1cdffb278(oldLayout, layout)
             }, { [weak self] in   // 0x1cdffd52c, 0x1cdffb8ec
                 _ = MCUI.fn_1cdffd96c(name: nil, priority: nil, executorPreference: nil) { @MainActor in   // 0x1cdffba00
-                    await unread_1ce1fa9e0(self, layout)
+                    self?.fn_1cdffb04c(layout)   // 0x1cdffba2c, 0x1cdffbb28
                 }
             })
         }
@@ -1088,7 +1113,7 @@ func fn_1cded3bf0<Value>(_ key: String, _ storage: [String: Value]) -> Bool {
 // 0x1d013ff30
 // 0x1d013fad0
 
-// UNREAD 0x1ce14dc44
+// 0x1ce14dc44
 // 0x1cdeeee24
 import Foundation
 
@@ -1110,10 +1135,8 @@ import Observation
 // 0x1cdffb240
 
 #endif
-@MainActor func unread_1ce211de8(_ a: MCUI.NPVM.MiniPlayerNotice?, _ b: MCUI.NPVM.NoticeSession, _ c: Duration) async { fatalError("UNREAD 0x1ce211de8") }
 // 0x1cdee44d4
 private func unread_1cdffb234(_ apply: () -> Void, _ onChange: @escaping () -> Void) { fatalError("UNREAD 0x1cdffb234") }
-@MainActor func unread_1ce1fa9e0(_ owner: MCUI.NPVM.HostedContent?, _ oldLayout: MCUI.DeviceMetricsLayout?) async { fatalError("UNREAD 0x1ce1fa9e0") }
 extension MCUI {
     // 0x1cdfb49a8, 0x1e79089e0
     static let global_1e79089e8 = Double(Float(bitPattern: 0x3c088889) / UIAnimationDragCoefficient())
@@ -1254,320 +1277,6 @@ extension NowPlayingViewModel.BackgroundArtwork {
 #endif
 
 #if MCUI_UNREAD
-// 0x1cdffd504, 0x1cdffe54c, 0x1cdffb278, 0x1cdffb8ec, 0x1cdffdf24, 0x1cdffde10
-
-// 0x1cdffd504, 0x1cdffb04c
-// 0x1cdffd504
-// 0x1cdffd510
-// 0x1cdffd514
-// 0x1cdffd518
-// 0x1cdffd51c
-// 0x1cdffd520, 0x1cdffb278
-// 0x1cdffd524, 0x1cdffd528
-final class HostedContentApplyContext { var hostedContent: HostedContent; var old: UInt8; var new: UInt8; init(hostedContent: HostedContent, old: UInt8, new: UInt8) { self.hostedContent = hostedContent; self.old = old; self.new = new } }
-func fn_1cdffd504(_ context: HostedContentApplyContext) { context.hostedContent.react(context.old, context.new) } // 0x1cdffd504
-
-// 0x1cdffd52c
-// 0x1cdffd52c
-// 0x1cdffd530
-// 0x1cdffd534, 0x1cdffb8ec
-// 0x1cdffb8ec
-// 0x1cdffd52c
-
-// 0x1cdffe54c
-// 0x1cdffe54c
-// 0x1cdffe558, 0x1cdffdf24
-// 0x1cdffe55c, 0x1cdffe560
-final class HostedContentSelectedMutationContext { var hostedContent: HostedContent; var newValue: ID?; init(hostedContent: HostedContent, newValue: ID?) { self.hostedContent = hostedContent; self.newValue = newValue } }
-func fn_1cdffdf24(_ context: HostedContentSelectedMutationContext) { context.hostedContent.selectedContent = context.newValue } // 0x1cdffdf24, 0x1cdf36f04
-func fn_1cdffe54c(_ context: HostedContentSelectedMutationContext) { fn_1cdffdf24(context) } // 0x1cdffe54c
-
-// 0x1cdffdf8c
-func fn_1cdffdf8c(_ context: HostedContentSelectedMutationContext) {
-    context.hostedContent.selectedContent = context.newValue // 0x1cdffdfa0, 0x1cdffdfa4, 0x1cdffdfa8, 0x1cdffdfac, 0x1cdffdfb0, 0x1cdffdfb4, 0x1cdffdfb8, 0x1cdffdfbc
-}
-
-// 0x1cdffe534
-// 0x1cdffe534
-// 0x1cdffe540, 0x1cdffde10
-// 0x1cdffe544, 0x1cdffe548
-// 0x1cdffde10
-#endif
-
-#if MCUI_UNREAD
-// 0x1cdffb278
-// 0x1cdffb3c8, 0x1cdffb3f4
-
-// 0x1cdffb6ec
-enum Reason: UInt8 { case explicit = 0, layoutDependent = 1 }
-
-// 0x1cdffb46c, 0x1cdffb4c4, 0x1cdffb6a8
-// UNREAD 0x1cdebcb1c
-struct ID { var word0: UInt; var word1: UInt }
-
-final class WindowProperties {
-    // 0x1cdffb3c4
-    var word10: UInt64 = 0
-}
-
-final class HostedContent {
-    var defaultContent: ID?
-    var selectedContent: ID?
-    var selectedContentReason: Reason = .explicit
-    var windowProperties = WindowProperties()
-
-    // 0x1cdff8f38
-    func select(_ id: ID?, _ reason: Reason, _ flag: Bool) {
-        // 0x1cdff9098, 0x1cdff90bc, 0x1cdff90f0
-        if id == selectedContent {
-            // 0x1cdff90fc
-            if reason == selectedContentReason { return }
-        }
-
-        // 0x1cdff9108, 0x1cdff9128, 0x1cdff9178
-        let logger = MCUI.nowPlayingLogger
-        if logger.isEnabled(type: .default) {
-            // 0x1cdff9184, 0x1cdff92b8
-            let oldText = selectedContent ?? "none"
-            let newText = id ?? "none"
-            // 0x1cdff92f8, 0x1cdff9318
-            logger.log(level: .default, "Updated selected content. \(oldText, privacy: .public) -> \(newText, privacy: .public). reason: \(String(describing: reason), privacy: .public)")
-        }
-
-        // 0x1cdff9378, 0x1cdff93a4
-        if fn_1cdeeeb38(selectedContent?.id, id) {
-            // 0x1cdff93c0, 0x1cdff9418
-            _$observationRegistrar.withMutation(of: self, keyPath: \.selectedContent) {
-                selectedContent = id
-            }
-        } else {
-            // 0x1cdff941c
-            selectedContent = id
-        }
-
-        // 0x1cdff9428, 0x1cdff9444
-        if selectedContentReason != reason {
-            _$observationRegistrar.withMutation(of: self, keyPath: \.selectedContentReason) {
-                selectedContentReason = reason
-            }
-        }
-
-        // 0x1cdff94b0, 0x1cdff94b8
-        if selectedContentReason == .explicit {
-            // 0x1cdff94d4, 0x1cdff9538
-            let defaults = UserDefaults.standard
-            defaults.setValue(selectedContent.map { $0 as NSString }, forKey: "com.apple.amp.MediaCoreUI.nowPlayingSelectedContentID")
-
-            // 0x1cdff95a8, 0x1cdff95ac
-            if let selected = selectedContent {
-                // 0x1cdff95d0, 0x1cdff9620
-                defaults.setValue(selected as NSString, forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID")
-
-                // 0x1cdff9634, 0x1cdff9660
-                let lastSelected = defaultContent
-                if fn_1cdeeeb38(lastSelected?.id, selected) {
-                    // 0x1cdff9664, 0x1cdff96b4
-                    _$observationRegistrar.withMutation(of: self, keyPath: \.defaultContent) {
-                        defaultContent = selected
-                    }
-                } else {
-                    // 0x1cdff96b8
-                    defaultContent = selected
-                }
-            }
-        }
-
-        // 0x1cdff96c4, 0x1cdff96c8
-        fn_1cdff9874(flag)
-    }
-
-    // 0x1cdeeeb38
-    private func fn_1cdeeeb38(_ a: String?, _ b: String?) -> Bool {
-        guard let a else { return b != nil }
-        guard let b else { return true }
-        return a != b
-    }
-
-    // 0x1cdee44d4, 0x1cdeb1300, 0x1cdeb13fc
-    private func track(_ keyPathSlot: String) {}
-
-}
-
-// 0x1cdff8f38
-// 0x1cdffb8ec, 0x1cdffdf24, 0x1cdf36f04, 0x1cdffde10, 0x1cdffdf8c
-
-// 0x1cdffb8ec
-// 0x1e7913000, 0x1ce1f3000, 0x1cdeb0b54
-// 0x1cdeb0b54
-// 0x1e8d38a30
-// 0x1e8d38a30
-// 0x1ee6a5000
-// 0x1e0169000
-// 0x1cdfb3c20
-func fn_1cdfb3c20(_ a: Any) -> Any {
-    // 0x1cdfb3c44
-    // 0x1cdfb3c6c
-    return a
-}
-// 0x1cdffdf24
-// 0x1cdf36f04
-func port_1cdffdf24(_ context: HostedContentSelectedMutationContext) {
-    fn_1cdffdf24(context) // 0x1cdffdf30
-}
-
-// 0x1cdffde10
-func fn_1cdffde10(_ context: HostedContentSelectedMutationContext) { fn_1cdffdf8c(context) } // 0x1cdffde1c
-#endif
-
-#if MCUI_UNREAD
-// UNREAD 0x1cdeeeb38
-// 0x1cdff8f38
-// 0x1cdff8fe4
-// 0x1cdff9098
-// 0x1ce1fa000
-// UNREAD 0x1cdeeeb38
-// 0x1cdff9874
-
-extension HostedContent {
-    func select(content: ID?, reason: ContentSelectionReason, flag: Bool) {
-        // 0x1cdff8f38, 0x1cdff8f68
-        // 0x1cdff8f6c, 0x1cdff8fdc, 0x1d013cc00
-        // 0x1e8d38a30
-        // UNREAD 0x1cdff8fc4
-        // 0x1cdff8fe4, 0x1cdff8fe8
-        // 0x1cdff8fec, 0x1cdff9058
-        // 0x1cdee44d4, 0x1cdff903c
-        // 0x1cdff905c, 0x1cdff90b8
-        // 0x1cdff9098
-        // 0x1cdff90c4, 0x1cdff90ec
-        // 0x1cdff90f0, 0x1cdff90fc, 0x1cdff96d0
-        if content == _selectedContent && reason == _selectedContentReason {
-            return
-        }
-
-        // UNREAD 0x1cdff9108, 0x1cdff9124, 0x1cdeb13fc, 0x1e7926000
-        // 0x1cdff9128, 0x1cdff9160, 0x1d013cbe0
-        // 0x1cdff9164, 0x1cdff9178, 0x1d013e0f0
-        if logger.isEnabled(type: .default) {
-            // 0x1cdff9184, 0x1cdff91c0, 0x1cdff91b0
-            // 0x1ce1ec300
-            // 0x1cdff91c4, 0x1cdff91e0
-            // 0x1cdff91e4, 0x1cdff9248, 0x656e6f6e
-            let oldText = _selectedContent ?? "none"
-            // 0x1cdff9270, 0x1cdff92b0
-            // UNREAD 0x1cdebcb1c
-            let newText = content ?? "none"
-            // 0x1cdff92b8, 0x1cdff92ec, 0x1d013d560
-            // 0x1cdff92f8, 0x1cdff9318
-            logger.log(level: .default, "Updated selected content. \(oldText, privacy: .public) -> \(newText, privacy: .public). reason: \(String(describing: reason), privacy: .public)")
-        }
-
-        // 0x1cdff9378, 0x1cdff93a4, 0x1cdeeeb38
-        // 0x1cdff93bc, 0x1cdff9418
-        // UNREAD 0x1cdffe54c
-        // 0x1cdff941c, 0x1cdff9428
-        if _selectedContent == content {
-            _$observationRegistrar.withMutation(of: self, keyPath: \._selectedContent) {
-                _selectedContent = content
-            }
-        } else {
-            _selectedContent = content
-        }
-
-        // 0x1cdff942c, 0x1cdff9438
-        // UNREAD 0x1cdff9444, 0x1cdff9484, 0x1cdffe4e4
-        if _selectedContentReason != reason {
-            _$observationRegistrar.withMutation(of: self, keyPath: \._selectedContentReason) {
-                _selectedContentReason = reason
-            }
-        }
-        // 0x1cdff9488, 0x1cdff94ac
-
-        // 0x1cdff94b0, 0x1cdff94b4, 0x1cdff96c4
-        if _selectedContentReason == .explicit {
-            // 0x1cdff94b8, 0x1cdff94d4
-            let defaults = UserDefaults.standard
-
-            // 0x1cdff94e4, 0x1cdff9500
-            // 0x1cdff9504, 0x1cdff9538, 0x1cdff952c
-            // 0x1cdff9540, 0x1cdff9558
-            // 0x1cdff9560, 0x1cdff956c
-            defaults.setValue(_selectedContent.map { $0 as NSString }, forKey: "com.apple.amp.MediaCoreUI.nowPlayingSelectedContentID")
-
-            // 0x1cdff9580, 0x1cdff95ac, 0x1cdff96c4
-            if let selected = _selectedContent {
-                // 0x1cdff95b0, 0x1cdff95d8
-                // 0x1cdff95d8, 0x1cdff9618
-                // 0x1cdff9620, 0x1cdff9630
-                defaults.setValue(selected as NSString, forKey: "com.apple.amp.MediaCoreUI.nowPlayingLastSelectedContentID")
-
-                // 0x1cdff9634, 0x1cdff9650, 0x1cdeeeb38
-                // 0x1cdff9664, 0x1cdff96b0
-                // 0x1cdff96b8, 0x1cdff96c0
-                if _defaultContent == selected {
-                    _$observationRegistrar.withMutation(of: self, keyPath: \._defaultContent) {
-                        _defaultContent = selected
-                    }
-                } else {
-                    _defaultContent = selected
-                }
-            }
-        }
-
-        // 0x1cdff96c4, 0x1cdff96cc
-        // 0x1cdff96d0
-        fn_1cdff9874(flag) // 0x1cdff9874
-    }
-
-    func fn_1cdff9874(_ flag: Bool) {
-        _$observationRegistrar.access(self, keyPath: \.selectedContent) // 0x1cdff9900
-        guard let selected = selectedContent else {
-            fn_1cdff99dc(nil, flag) // 0x1cdff99bc
-            return
-        }
-        _$observationRegistrar.access(self, keyPath: \.contentAvailability) // 0x1cdff993c
-        if contentAvailability[selected] == true {
-            fn_1cdff99dc(selected, flag) // 0x1cdff998c
-        } else {
-            fn_1cdff99dc(nil, flag) // 0x1cdff99bc
-        }
-    }
-
-}
-
-// 0x1cdff9874, 0x1cdeb13fc, 0x1cdee44d4
-// 0x1cdeeeb38, 0x1cdebcb1c, 0x1cdffe54c, 0x1cdffe4e4, 0x1cdffe534
-// 0x1e8d38a30, 0x1cdff8fc0
-// 0x1ce1ec300, 0x1cdff91b0
-// 0x1cdf36f04, 0x1cdffdf8c
-
-struct OptionalIDWords {
-    var w0: UInt
-    var w1: UInt
-}
-
-// 0x1cdf36f04
-// 0x1cdf36f04, 0x1cdf36f14, 0x1cdf36f38
-// 0x1cdf36f18, 0x1cdf36f1c
-// 0x1cdf36f20, 0x1cdf36f28
-// 0x1cdf36f2c
-// 0x1cdf36f30, 0x1cdf36f34
-// 0x1cdf36f38, 0x1cdf36f44
-// 0x1cdf36f04
-
-// 0x1cdffdf8c
-// 0x1cdffdf8c, 0x1cdffdf98, 0x1cdffdfc0
-// 0x1cdffdf9c, 0x1cdffdfa4
-// 0x1cdffdfa8, 0x1cdffdfb0
-// 0x1cdffdfb4
-// 0x1cdffdfb8, 0x1cdffdfbc
-// 0x1cdffdfc0, 0x1cdffdfcc
-// UNREAD 0x1cdffdf8c
-
-// 0x1d013fad0, 0x1d013fab0
-#endif
-
-#if MCUI_UNREAD
 @discardableResult
 func fn_1cdebd834<T>(_ buf: UnsafeMutablePointer<T>) -> UnsafeMutablePointer<T> {
     buf.deinitialize(count: 1)  // 0x1cdebd878
@@ -1648,10 +1357,10 @@ func wave9_viewModelInitPartA_0x1cdec849c() {
     // 0x1cdec8764
     let objAt88Type = MiniPlayerNotice.self  // 0x1cdec8764
 }
-// UNREAD 0x1cdec8770
+// 0x1cdec8770
 // 0x1cdf5ed04
 // 0x1cdf5f030
-// UNREAD 0x1ce11a3e4
+// 0x1ce11a3e4
 // 0x1cdee451c
 #endif
 
