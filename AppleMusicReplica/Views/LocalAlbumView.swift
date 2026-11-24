@@ -26,6 +26,94 @@ private enum RelatedAlbums {
     }
 }
 
+@MainActor
+final class LocalAlbumPageModel: ObservableObject {
+    struct Snapshot {
+        let currentAlbum: LocalAlbum
+        let tracks: [MediaItem]
+        let duplicateMap: [String: [MediaLibrary.DuplicateCopy]]
+        let display: Album
+        let moreBy: [AlbumDetailView.RelatedAlbum]
+        let otherVersions: [AlbumDetailView.RelatedAlbum]
+    }
+
+    @Published private(set) var snapshot: Snapshot
+    @Published private(set) var deletable: [MediaItem]?
+    private(set) var tracksRevision = 0
+    private var album: LocalAlbum
+    private var facts: AppleSearchSuggestions.AlbumFacts?
+    private var quality: AlbumQuality?
+
+    init(album: LocalAlbum) {
+        self.album = album
+        let ordered = AlbumPresentation.canonicalOrder(album.tracks)
+        self.quality = AlbumQualityScanner.cached(ordered)
+        self.snapshot = Self.build(album: album, facts: nil, quality: quality)
+    }
+
+    func refresh(album newAlbum: LocalAlbum? = nil) {
+        if let newAlbum { album = newAlbum }
+        apply(Self.build(album: album, facts: facts, quality: quality))
+    }
+
+    func setFacts(_ newFacts: AppleSearchSuggestions.AlbumFacts?) {
+        facts = newFacts
+        refresh()
+    }
+
+    func setQuality(_ newQuality: AlbumQuality?) {
+        guard newQuality != quality else { return }
+        quality = newQuality
+        refresh()
+    }
+
+    func setDeletable(_ items: [MediaItem], revision: Int) {
+        guard revision == tracksRevision else { return }
+        deletable = items
+    }
+
+    nonisolated static func existingFiles(in tracks: [MediaItem]) -> [MediaItem] {
+        tracks.filter {
+            if case .localFile(let url) = $0.source,
+               FileManager.default.fileExists(atPath: url.path) { return true }
+            return false
+        }
+    }
+
+    private func apply(_ next: Snapshot) {
+        if next.tracks != snapshot.tracks {
+            tracksRevision += 1
+            deletable = nil
+        }
+        snapshot = next
+    }
+
+    private static func build(album: LocalAlbum,
+                              facts: AppleSearchSuggestions.AlbumFacts?,
+                              quality: AlbumQuality?) -> Snapshot {
+        let library = MediaLibrary.shared
+        let currentAlbum = library.albums.first(where: { $0.id == album.id }) ?? album
+        let tracks = AlbumPresentation.canonicalOrder(currentAlbum.tracks)
+        let duplicateMap = library.duplicateCopies(in: library.albums)
+        let shownFacts = facts ?? AlbumFactsStore.facts(title: currentAlbum.title, artist: currentAlbum.artistName)
+        var display = AlbumPresentation
+            .makeAlbum(title: currentAlbum.title,
+                       artists: currentAlbum.artistName,
+                       artworkURL: currentAlbum.artworkURL,
+                       tracks: tracks,
+                       fallbackGenreYear: shownFacts?.headerLine)
+            .markingDuplicates(Set(duplicateMap.keys))
+        display.description = shownFacts?.notes
+        display.quality = quality
+        return Snapshot(currentAlbum: currentAlbum,
+                        tracks: tracks,
+                        duplicateMap: duplicateMap,
+                        display: display,
+                        moreBy: RelatedAlbums.sameArtist(as: album, in: library.albums),
+                        otherVersions: RelatedAlbums.sameTitle(as: album, in: library.albums))
+    }
+}
+
 struct LocalAlbumView: View {
     let album: LocalAlbum
     @ObservedObject private var player = MusicBackend.shared.player
@@ -40,9 +128,6 @@ struct LocalAlbumView: View {
     @State private var playbackError: String?
     @State private var confirmDeleteAlbum = false
     @State private var removeSaved: LocalAlbum?
-    @State private var quality: AlbumQuality?
-    /// Apple's header line + notes for a saved iTunes album (rows keep only the track id).
-    @State private var facts: AppleSearchSuggestions.AlbumFacts?
     /// Shown when Delete confirms but no file moved (stale rows, already
     /// archived, paths gone): previously this dismissed silently and read
     /// as "delete doesn't do shit" with no signal about which half failed.
@@ -50,48 +135,24 @@ struct LocalAlbumView: View {
     @Environment(\.dismiss) private var dismiss
 
     @ObservedObject private var library = MediaLibrary.shared
+    @StateObject private var page: LocalAlbumPageModel
 
     init(album: LocalAlbum) {
         self.album = album
-        _quality = State(initialValue: AlbumQualityScanner.cached(AlbumPresentation.canonicalOrder(album.tracks)))
+        _page = StateObject(wrappedValue: LocalAlbumPageModel(album: album))
+    }
+
+    private func resolvedDeletable() -> [MediaItem] {
+        page.deletable ?? LocalAlbumPageModel.existingFiles(in: page.snapshot.tracks)
     }
 
     var body: some View {
-        // Prefer the freshest version of this album from `library.albums` so
-        // tag edits update the screen immediately without popping first.
-        let currentAlbum = library.albums.first(where: { $0.id == album.id }) ?? album
-        // SORT FIX: canonical album order (disc → track# → title). Without
-        // this, rows followed the SCANNER's file enumeration — a fully-tagged
-        // album like I AM MUSIC showed its tagged numbers scrambled. The
-        // sorted array feeds BOTH the display album AND playback, so row
-        // taps / Play Next / shuffle all follow the displayed order.
-        let tracks = AlbumPresentation.canonicalOrder(currentAlbum.tracks)
-        // Duplicate copies are computed per render from the LIVE library —
-        // not `album` — so the menu reflects the library as it is now (e.g.
-        // the other copy still exists after an earlier archive lands).
-        let duplicateMap = library.duplicateCopies(in: library.albums)
-        let shownFacts = facts ?? AlbumFactsStore.facts(title: currentAlbum.title, artist: currentAlbum.artistName)
-        let display: Album = {
-            var d = AlbumPresentation
-                .makeAlbum(title: currentAlbum.title,
-                           artists: currentAlbum.artistName,
-                           artworkURL: currentAlbum.artworkURL,
-                           tracks: tracks,
-                           fallbackGenreYear: shownFacts?.headerLine)
-                // The yellow row badge comes from the same live map.
-                .markingDuplicates(Set(duplicateMap.keys))
-            d.description = shownFacts?.notes
-            d.quality = quality
-            return d
-        }()
-        // File-backed tracks that still exist on disk: the only thing the
-        // album Delete entry can move. Streaming-only albums get no entry.
-        let deletable = tracks.filter {
-            if case .localFile(let url) = $0.source,
-               FileManager.default.fileExists(atPath: url.path) { return true }
-            return false
-        }
-        AlbumDetailView(
+        let snapshot = page.snapshot
+        let currentAlbum = snapshot.currentAlbum
+        let tracks = snapshot.tracks
+        let duplicateMap = snapshot.duplicateMap
+        let display = snapshot.display
+        let content = AlbumDetailView(
             album: display,
             onPlay: { start(tracks, shuffled: false) },
             onShuffle: { start(tracks, shuffled: true) },
@@ -158,12 +219,12 @@ struct LocalAlbumView: View {
                 role: .destructive
             ) {
                 // Saved-from-search albums have no files to archive.
-                if deletable.isEmpty { removeSaved = currentAlbum } else { confirmDeleteAlbum = true }
+                if resolvedDeletable().isEmpty { removeSaved = currentAlbum } else { confirmDeleteAlbum = true }
             },
             // The second choice behind the checkmark: the same Archive move
             // as Delete Album, plus the download bookkeeping, with no second
             // confirmation (the prompt WAS the confirmation).
-            onDeleteAlbumFromLibrary: { deleteFromLibrary(deletable) },
+            onDeleteAlbumFromLibrary: { deleteFromLibrary(resolvedDeletable()) },
             activeSourceID: player.currentTrack?.id,
             activeIsPlaying: player.isPlaying,
             // Library albums show the download circle (Apple's third
@@ -178,12 +239,20 @@ struct LocalAlbumView: View {
                 ShareKit.present([shareText(for: display)])
             },
             moreByTitle: "More by \(album.artistName)",
-            moreByAlbums: RelatedAlbums.sameArtist(as: album, in: library.albums),
-            otherVersions: RelatedAlbums.sameTitle(as: album, in: library.albums),
+            moreByAlbums: snapshot.moreBy,
+            otherVersions: snapshot.otherVersions,
             relatedDestination: { related in
                 AnyView(LocalAlbumView(album: library.albums.first(where: { $0.id == related.id }) ?? album))
             }
         )
+        let alerted = withAlerts(content, tracks: tracks, currentAlbum: currentAlbum)
+        let live = withLifecycle(alerted)
+        withPresentations(live, currentAlbum: currentAlbum)
+    }
+
+    @ViewBuilder
+    private func withAlerts<V: View>(_ v: V, tracks: [MediaItem], currentAlbum: LocalAlbum) -> some View {
+        v
         // Same shape as the clear-archive confirmation: "Are you sure?" +
         // what moves where + destructive confirm + cancel.
         .albumDeleteAlerts($removeSaved) { dismiss() }
@@ -194,7 +263,7 @@ struct LocalAlbumView: View {
                 // streaming fallback keeps playing — "delete didn't work").
                 // The forced scan after reconciles anything left. When
                 // nothing moved, say so instead of vanishing silently.
-                let archived = LibraryScanner.archiveAlbum(tracks: deletable)
+                let archived = LibraryScanner.archiveAlbum(tracks: resolvedDeletable())
                 EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
                 if archived.moved.isEmpty {
                     deleteNothingFound = true
@@ -208,7 +277,7 @@ struct LocalAlbumView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Moves all \(deletable.count) downloaded audio file(s) from “\(currentAlbum.title)” to Archive. They stay there until the archive is cleared.")
+            Text("Moves all \(page.deletable?.count ?? tracks.count) downloaded audio file(s) from “\(currentAlbum.title)” to Archive. They stay there until the archive is cleared.")
         }
         .alert("Nothing to delete", isPresented: $deleteNothingFound) {
             Button("OK", role: .cancel) {}
@@ -233,8 +302,24 @@ struct LocalAlbumView: View {
         } message: {
             Text(playbackError ?? "This couldn't be played.")
         }
-        .task(id: album.tracks.map(\.id)) {
-            quality = await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks))
+    }
+
+    @ViewBuilder
+    private func withLifecycle<V: View>(_ v: V) -> some View {
+        v
+        .onChange(of: library.albums) { page.refresh() }
+        .onChange(of: library.isScanning) { page.refresh() }
+        .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
+        .task(id: album) {
+            page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks)))
+        }
+        .task(id: page.tracksRevision) {
+            let revision = page.tracksRevision
+            let current = page.snapshot.tracks
+            let found = await Task.detached(priority: .utility) {
+                LocalAlbumPageModel.existingFiles(in: current)
+            }.value
+            page.setDeletable(found, revision: revision)
         }
         .task(id: album.id) {
             // Saved from search: the rows still carry the iTunes track id.
@@ -250,10 +335,15 @@ struct LocalAlbumView: View {
                   AlbumFactsStore.facts(title: album.title, artist: album.artistName) == nil,
                   let fetched = await AppleSearchSuggestions.shared.albumFacts(forTrackID: id) else { return }
             amrTimingLog("album facts \"\(album.title)\": fetched in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
-            facts = fetched
+            page.setFacts(fetched)
             AlbumFactsStore.save(fetched, title: album.title, artist: album.artistName)
             await AlbumFactsStore.applyArtwork(fetched, title: album.title, artist: album.artistName)
         }
+    }
+
+    @ViewBuilder
+    private func withPresentations<V: View>(_ v: V, currentAlbum: LocalAlbum) -> some View {
+        v
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
