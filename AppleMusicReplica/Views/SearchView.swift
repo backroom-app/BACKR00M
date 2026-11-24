@@ -28,16 +28,6 @@ struct SearchView: View {
     /// Pinned top search (drawer, always visible): bottom placement crowds
     /// the tab bar + mini-player stack, so Search uses the Apple Music top
     /// pattern instead.
-    private struct ConnectedSearchField: ViewModifier {
-        @Binding var query: String
-        @Binding var active: Bool
-        var focus: FocusState<Bool>.Binding
-        func body(content: Content) -> some View {
-            content
-                .searchable(text: $query, isPresented: $active, placement: .automatic, prompt: "Search your library and online")
-                .searchFocused(focus)
-        }
-    }
     @FocusState private var searchFocused: Bool
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
@@ -58,6 +48,8 @@ struct SearchView: View {
     @State private var showModules = false
     @State private var panelExpanded = false
     @State private var switcherShown = false
+    @State private var barOpen = false
+    @State private var dissolving = false
     @State private var availableHeight: CGFloat = 0
 
     private struct ModulesBottomBar: ViewModifier {
@@ -65,9 +57,6 @@ struct SearchView: View {
 
         func body(content: Content) -> some View {
             content
-                .toolbar {
-                    DefaultToolbarItem(kind: .search, placement: .bottomBar)
-                }
                 .safeAreaInset(edge: .bottom) {
                     HStack {
                         Spacer()
@@ -93,106 +82,25 @@ struct SearchView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if isLanding, fieldActive, !recentSearches.isEmpty {
-                    VStack(spacing: 0) {
-                        scopeSwitcher
-                            .padding(.bottom, 10)
-                        recentSearchesList
-                    }
-                } else if isLanding {
-                    VStack(spacing: 0) {
-                        scopeSwitcher
-                            .padding(.bottom, 10)
-                        Spacer(minLength: 0)
-                    }
-                } else {
-                    VStack(spacing: 0) {
+            ZStack(alignment: .top) {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { dissolve() }
+                VStack(spacing: 0) {
                     scopeSwitcher
                         .padding(.bottom, 10)
-                    List {
-                Group {
-                if scope == .library { librarySections }
-                if scope == .appleMusic {
-                    // Suggestions, above the results, the way the trace has
-                    // them: a 49 px magnifier at x=66 (16.3 pt at 22 pt), text
-                    // starting at x=137 (45.7 pt), one row per 156 px (52 pt)
-                    // with a divider on the row boundary.
-                    if !catalog.suggestions.isEmpty { suggestionSection }
-                    // One list, every kind, in Apple's own order — songs,
-                    // albums, singles, playlists, artists and music videos
-                    // interleaved, the way the Music app draws a search. This
-                    // was two blocks (an "Albums" section above a separate
-                    // results section) until the ranked page showed that Apple
-                    // orders all of those kinds in one list, and that order is
-                    // the screen.
-                    resultsSection
-                    // One section per online source that actually returned hits.
-                    // Failing sources are silently omitted (no error banner —
-                    // most community sources are flaky without keys).
-                    moduleResultSections
-                }
-                if moduleSearching || catalog.isSearching {
-                    Section {
-                        HStack {
-                            Text("Searching online…")
-                                .font(.footnote).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                if let error = playbackError {
-                    Section { Text(error).font(.footnote).foregroundStyle(.orange) }
-                }
-                if scope == .appleMusic, catalog.isShowingCached, !catalog.sections.isEmpty {
-                    Section {
-                        Text("Showing saved results — some sources are unavailable right now.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                }
-                }
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                }
-                // A plain list: no grouped grey container behind the rows. The
-                // rows themselves already draw no background, so this is what
-                // makes the results read like a library list on black rather
-                // than like a settings screen.
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
-                // A drag moves the keyboard with the list instead of
-                // dismissing it outright (Apple Music's behaviour), so the
-                // field cannot silently lose focus on a small scroll.
-                .scrollDismissesKeyboard(.interactively)
-                // Where an album row's Button sends you. Attached to the List
-                // rather than to the row: a destination inside a lazy container
-                // is not supported.
-                .navigationDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
-                // The scope switcher floats over the results in Liquid Glass:
-                // a safe-area inset keeps it pinned while rows scroll
-                // underneath it, blurring behind the glass like Apple Music.
-                // The 10 pt bottom padding preserves the measured gap between
-                // the switcher and the first row below it.
-                .contentMargins(.top, 10, for: .scrollContent)
-                .safeAreaInset(edge: .bottom, spacing: 0) { SearchPanelGrabber(expanded: $panelExpanded) }
-                .opacity(hasResults ? 1 : 0)
-                .frame(maxWidth: hasResults ? .infinity : 52)
-                .frame(height: hasResults ? panelHeight : 52)
-                .overlay { if !hasResults { ProgressView().opacity(catalog.isSearching || moduleSearching ? 1 : 0) } }
-                .clipShape(RoundedRectangle(cornerRadius: hasResults ? 34 : 26, style: .continuous))
-                .glassCardSurface(cornerRadius: hasResults ? 34 : 26)
-                .animation(.spring(duration: 0.55, bounce: 0.22), value: hasResults)
-                .animation(.snappy(duration: 0.35), value: panelHeight)
-                .padding(.horizontal, 12)
+                    searchGlass
+                        .padding(.horizontal, 12)
+                        .opacity(dissolving ? 0 : 1)
+                        .scaleEffect(dissolving ? 0.96 : 1)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { availableHeight = $0 }
-                }
             }
             .toolbar(.hidden, for: .navigationBar)
             .modifier(ModulesBottomBar(showModules: $showModules))
             .navigationDestination(isPresented: $showModules) { ModulesScreen() }
             .onChange(of: query) { _, newValue in apply(newValue) }
-            .onSubmit(of: .search) { rememberSearch(query) }
             #if DEBUG
             .task {
                 guard ProcessInfo.processInfo.environment["AMR_SHOW"] == "recents" else { return }
@@ -243,11 +151,13 @@ struct SearchView: View {
             .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         }
         .tint(nil)
-        .modifier(ConnectedSearchField(query: $query, active: $fieldActive, focus: $searchFocused))
         .onAppear {
             fieldActive = true
             searchFocused = true
-            withAnimation(.spring(duration: 0.45, bounce: 0.2)) { switcherShown = true }
+            withAnimation(.spring(duration: 0.45, bounce: 0.2)) {
+                switcherShown = true
+                barOpen = true
+            }
             DispatchQueue.main.async {
                 fieldActive = true
                 searchFocused = true
@@ -319,42 +229,152 @@ struct SearchView: View {
         }
     }
 
-    private var recentSearchesList: some View {
-        List {
-            Section {
-                ForEach(recentSearches, id: \.self) { term in
-                    Button {
-                        query = term
-                        catalog.search(term)
-                        rememberSearch(term)
-                    } label: {
-                        HStack(spacing: 9) {
-                            Image(systemName: "clock.arrow.circlepath")
-                                .font(.system(size: 17))
-                                .foregroundStyle(.secondary)
-                            Text(term).font(.system(size: 17)).lineLimit(1)
-                            Spacer(minLength: 0)
-                        }
-                        .contentShape(Rectangle())
+    @ViewBuilder
+    private var recentSection: some View {
+        Section {
+            ForEach(recentSearches, id: \.self) { term in
+                Button {
+                    query = term
+                    catalog.search(term)
+                    rememberSearch(term)
+                } label: {
+                    HStack(spacing: 9) {
+                        Image(systemName: "clock.arrow.circlepath")
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                        Text(term).font(.body).lineLimit(1)
+                        Spacer(minLength: 0)
                     }
-                    .buttonStyle(.plain)
+                    .contentShape(Rectangle())
                 }
-                .onDelete { offsets in
-                    var list = recentSearches
-                    list.remove(atOffsets: offsets)
-                    recentSearchesRaw = list.joined(separator: "\n")
-                }
-            } header: {
-                HStack {
-                    Text("Recent Searches")
-                    Spacer()
-                    Button("Clear") { recentSearchesRaw = "" }
-                        .buttonStyle(.universalCompact)
-                }
+                .buttonStyle(.plain)
+            }
+            .onDelete { offsets in
+                var list = recentSearches
+                list.remove(atOffsets: offsets)
+                recentSearchesRaw = list.joined(separator: "\n")
+            }
+        } header: {
+            HStack {
+                Text("Recent Searches")
+                Spacer()
+                Button("Clear") { recentSearchesRaw = "" }
+                    .buttonStyle(.universalCompact)
             }
         }
-        .listStyle(.plain)
-        .scrollDismissesKeyboard(.immediately)
+    }
+
+    private var searchBar: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            TextField("Search your library and online", text: $query)
+                .focused($searchFocused)
+                .submitLabel(.search)
+                .onSubmit { rememberSearch(query) }
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            if catalog.isSearching || moduleSearching {
+                ProgressView()
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 52)
+        .opacity(barOpen ? 1 : 0)
+    }
+
+    private var searchGlass: some View {
+        VStack(spacing: 0) {
+            searchBar
+            if showsPanel {
+                resultsList
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: barOpen ? .infinity : 52)
+        .clipShape(RoundedRectangle(cornerRadius: showsPanel ? 34 : 26, style: .continuous))
+        .glassCardSurface(cornerRadius: showsPanel ? 34 : 26)
+        .animation(.spring(duration: 0.55, bounce: 0.22), value: showsPanel)
+        .animation(.snappy(duration: 0.35), value: panelHeight)
+    }
+
+    private var resultsList: some View {
+                    List {
+                Group {
+                if isLanding { recentSection }
+                if !isLanding, scope == .library { librarySections }
+                if !isLanding, scope == .appleMusic {
+                    // Suggestions, above the results, the way the trace has
+                    // them: a 49 px magnifier at x=66 (16.3 pt at 22 pt), text
+                    // starting at x=137 (45.7 pt), one row per 156 px (52 pt)
+                    // with a divider on the row boundary.
+                    if !catalog.suggestions.isEmpty { suggestionSection }
+                    // One list, every kind, in Apple's own order — songs,
+                    // albums, singles, playlists, artists and music videos
+                    // interleaved, the way the Music app draws a search. This
+                    // was two blocks (an "Albums" section above a separate
+                    // results section) until the ranked page showed that Apple
+                    // orders all of those kinds in one list, and that order is
+                    // the screen.
+                    resultsSection
+                    // One section per online source that actually returned hits.
+                    // Failing sources are silently omitted (no error banner —
+                    // most community sources are flaky without keys).
+                    moduleResultSections
+                }
+                if moduleSearching || catalog.isSearching {
+                    Section {
+                        HStack {
+                            Text("Searching online…")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                if let error = playbackError {
+                    Section { Text(error).font(.footnote).foregroundStyle(.orange) }
+                }
+                if scope == .appleMusic, catalog.isShowingCached, !catalog.sections.isEmpty {
+                    Section {
+                        Text("Showing saved results — some sources are unavailable right now.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                }
+                // A plain list: no grouped grey container behind the rows. The
+                // rows themselves already draw no background, so this is what
+                // makes the results read like a library list on black rather
+                // than like a settings screen.
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                // A drag moves the keyboard with the list instead of
+                // dismissing it outright (Apple Music's behaviour), so the
+                // field cannot silently lose focus on a small scroll.
+                .scrollDismissesKeyboard(.interactively)
+                // Where an album row's Button sends you. Attached to the List
+                // rather than to the row: a destination inside a lazy container
+                // is not supported.
+                .navigationDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
+                // The scope switcher floats over the results in Liquid Glass:
+                // a safe-area inset keeps it pinned while rows scroll
+                // underneath it, blurring behind the glass like Apple Music.
+                // The 10 pt bottom padding preserves the measured gap between
+                // the switcher and the first row below it.
+                .contentMargins(.top, 10, for: .scrollContent)
+                .safeAreaInset(edge: .bottom, spacing: 0) { SearchPanelGrabber(expanded: $panelExpanded) }
+                .frame(height: panelHeight)
+    }
+
+    private func dissolve() {
+        searchFocused = false
+        withAnimation(.easeOut(duration: 0.25)) {
+            dissolving = true
+            switcherShown = false
+        } completion: {
+            fieldActive = false
+        }
     }
 
     private var isLanding: Bool {
@@ -364,11 +384,12 @@ struct SearchView: View {
     /// The results panel shows five rows at a time and shrinks to fit fewer.
     private let resultRowHeight: CGFloat = 76
 
-    private var hasResults: Bool { resultRowCount > 0 }
+    private var showsPanel: Bool { isLanding ? !recentSearches.isEmpty : resultRowCount > 0 }
 
     private var panelHeight: CGFloat {
-        let room = max(0, availableHeight - 52)
-        let collapsed = min(resultsPanelHeight + SearchPanelGrabber.height + 10, room)
+        let room = max(0, availableHeight - 114)
+        let rows = isLanding ? CGFloat(min(recentSearches.count, 5)) * 52 + 44 : resultsPanelHeight
+        let collapsed = min(rows + SearchPanelGrabber.height + 10, room)
         return panelExpanded ? room : collapsed
     }
 
