@@ -24,7 +24,7 @@ struct PlaylistsView: View {
             LazyVGrid(columns: columns, spacing: 0) {
                 newPlaylistTile
                 ForEach(store.playlists) { playlist in
-                    NavigationLink {
+                    PushLink {
                         PlaylistDetailView(playlistID: playlist.id)
                     } label: {
                         playlistCell(playlist)
@@ -108,7 +108,7 @@ struct PlaylistDetailView: View {
     let playlistID: UUID
     @ObservedObject private var store = PlaylistStore.shared
     @ObservedObject private var player = MusicBackend.shared.player
-    @Environment(\.dismiss) private var dismiss
+    @PageDismiss private var dismiss
     @State private var renaming = false
     @State private var draftName = ""
     @State private var confirmDelete = false
