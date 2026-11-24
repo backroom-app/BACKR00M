@@ -7,11 +7,15 @@ key=$( (git rev-parse HEAD; git diff HEAD -- AppleMusicReplica project.yml Packa
 LOCK="/tmp/amr-app-typecheck.lock"
 n=0
 while ! mkdir "$LOCK" 2>/dev/null; do
-  if [ -d "$LOCK" ] && [ -n "$(find "$LOCK" -maxdepth 0 -mmin +30 2>/dev/null)" ]; then rmdir "$LOCK" 2>/dev/null; fi
+  owner=$(cat "$LOCK/pid" 2>/dev/null)
+  if [ -z "$owner" ] || ! kill -0 "$owner" 2>/dev/null; then
+    [ -z "$owner" ] && [ -z "$(find "$LOCK" -maxdepth 0 -mmin +1 2>/dev/null)" ] || { rm -f "$LOCK/pid"; rmdir "$LOCK" 2>/dev/null; continue; }
+  fi
   n=$((n+1)); [ $n -gt 360 ] && { echo "app-typecheck: waited 30 min for another compile" >&2; exit 1; }
   sleep 5
 done
-trap 'rmdir "$LOCK" 2>/dev/null' EXIT INT TERM
+echo $$ > "$LOCK/pid"
+trap 'rm -f "$LOCK/pid"; rmdir "$LOCK" 2>/dev/null' EXIT INT TERM
 scripts/ensure-metal-toolchain.sh || exit 1
 out=$(xcodebuild -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica -configuration Debug \
   -destination 'generic/platform=iOS' -derivedDataPath "$DD" \
