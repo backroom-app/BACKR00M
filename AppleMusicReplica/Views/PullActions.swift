@@ -138,6 +138,19 @@ private struct PullActionsModifier: ViewModifier {
     }
 }
 
+/// Fails at finger-down unless the touch starts inside the edge band, so it
+/// never sits in .possible (holding the scroll view's pan and the tiles' taps)
+/// for touches that can't be edge drags.
+private final class EdgeBandPan: UIPanGestureRecognizer {
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let view, let t = touches.first else { state = .failed; return }
+        let p = t.location(in: view)
+        let inBand = p.x > view.bounds.width - EdgePickerGesture.edgeWidth
+            && abs(p.y - view.bounds.height / 2) < view.bounds.height / 16
+        if inBand { super.touchesBegan(touches, with: event) } else { state = .failed }
+    }
+}
+
 /// A pan that claims right-edge drags and wins over the content's scroll for
 /// them (the scroll view's pan waits for this one to fail); anything else
 /// fails at once and the scroll proceeds normally.
@@ -151,7 +164,7 @@ private struct EdgePickerGesture: UIGestureRecognizerRepresentable {
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
 
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let pan = UIPanGestureRecognizer()
+        let pan = EdgeBandPan()
         pan.delegate = context.coordinator
         return pan
     }
