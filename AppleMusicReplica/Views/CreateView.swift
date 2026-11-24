@@ -293,7 +293,7 @@ private struct CodeSheet: View {
             Button(action: onChangeEmail) {
                 Text("Use a Different Email").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.universal)
+            .buttonStyle(.glassPill)
             .disabled(busy)
         }
         .padding(24)

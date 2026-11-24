@@ -78,18 +78,29 @@ struct EraActionRow: View {
 }
 
 struct ListActionSection<Content: View>: View {
+    var header: String?
+    var footer: String?
+    var sideInset: CGFloat = 0
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         Section {
             content()
                 .frame(maxWidth: .infinity)
-                .listRowInsets(EdgeInsets())
+                .listRowInsets(EdgeInsets(top: 0, leading: sideInset, bottom: 0, trailing: sideInset))
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
+        } header: {
+            if let header { Text(header) }
+        } footer: {
+            if let footer { Text(footer) }
         }
         .listSectionSpacing(.compact)
     }
+}
+
+extension ListActionSection {
+    static var buttonInset: CGFloat { 8 }
 }
 
 struct CircleActionButton: View {
