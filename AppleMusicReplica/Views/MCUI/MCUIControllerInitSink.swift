@@ -84,7 +84,7 @@ extension MCUI.NowPlayingViewController {
             // 0x1ce1b67bc
             let style = collapsed.miniPlayerContainer.traitCollection.userInterfaceStyle
             // 0x1ce1b67e8
-            unread_1ce1b67e8(expanded, style, 0)
+            expanded.fn_1ce1b6a6c(style, 0)
         }
         // 0x1ce1b67f4
         guard let backdrop = backdropView else { return (backdrop: nil, window: nil) }
@@ -122,11 +122,9 @@ extension MCUI.NowPlayingViewController {
         presenter.present(expanded, animated: flag, completion: { self.fn_1ce1b6ea8(flag) })
     }
 
-    // UNREAD 0x1ce1b67e8
-    func unread_1ce1b67e8(_ expanded: MCUI.ExpandedViewController,_ style: UIUserInterfaceStyle, _ mode: UInt8) {
-        fatalError("UNREAD 0x1ce1b67e8")
-    }
+}
 
+extension MCUI.ExpandedViewController {
     // 0x1ce1b6a6c
     func fn_1ce1b6a6c(_ style: UIUserInterfaceStyle, _ mode: UInt8) {
         // 0x1ce1b6bb0
@@ -178,6 +176,17 @@ extension MCUI.NowPlayingViewController {
         return view
     }
 
+    // 0x1ce1bf7f0
+    func fn_1ce1bf7f0() -> _UIViewGlass {
+        if let glass = f_0xe08 { return glass }
+        let glass = _UIViewGlass(variant: 0, smoothness: 6)
+        glass.setFlexible(true)
+        f_0xe08 = glass
+        return glass
+    }
+}
+
+extension MCUI.NowPlayingViewController {
     // 0x1ce1b6ea8
     func fn_1ce1b6ea8(_ flag: Bool) {
         // 0x1ce1b6f30
@@ -193,7 +202,7 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce1b7084
         let expanded = expandedVC!
         // 0x1ce1b708c
-        fn_1ce1bf778().removeFromSuperview()
+        expanded.fn_1ce1bf778().removeFromSuperview()
         // 0x1ce1b709c
         if let sheet = expanded.sheetPresentationController { sheet._setNonLargeBackground(nil) }
         // 0x1ce1b70c0
@@ -225,16 +234,11 @@ extension MCUI.NowPlayingViewController {
             delegate.didTransition(from: .mini, to: .fullScreen, animated: flag)
         }
         // 0x1ce1b7238
-        unread_1ce1b7238(flag)
-    }
-
-    // 0x1ce1bf7f0
-    func fn_1ce1bf7f0() -> _UIViewGlass {
-        if let glass = f_0xe08 { return glass }
-        let glass = _UIViewGlass(variant: 0, smoothness: 6)
-        glass.setFlexible(true)
-        f_0xe08 = glass
-        return glass
+        Task(priority: nil) { @MainActor [self] in
+            // 0x1ce217d88
+            // 0x1ce1b7424
+            await fn_1ce1b8190()
+        }
     }
 
     // 0x1cdf35360
@@ -281,6 +285,7 @@ extension MCUI.NowPlayingViewController {
         let contrast = host.traitCollection.accessibilityContrast
         let dark = expanded && contrast != .high
         let highContrast = contrast == .high
+        // 0x1ce1b9bec
         MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController setting system glass to dark=\(dark) because expanded=\(expanded) and highContrast=\(highContrast)")
         var overrides = host.traitOverrides
         if dark {
@@ -289,11 +294,6 @@ extension MCUI.NowPlayingViewController {
             overrides.remove(UITraitUserInterfaceStyle.self)
         }
         host.traitOverrides = overrides
-    }
-
-    // UNREAD 0x1ce1b7238
-    func unread_1ce1b7238(_ flag: Bool) {
-        fatalError("UNREAD 0x1ce1b7238")
     }
 
     // 0x1ce1b8270
