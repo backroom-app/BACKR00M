@@ -1412,7 +1412,7 @@ func fn_1ce0a93e4(_ state: State<MCUI.ArtworkCornerStyle>?) -> LazyState<MCUI.Ar
     // 0x1ce0a9628, 0x1ce0a963c
     let value = state!.wrappedValue
     // 0x1ce0a9674, 0x1ce0a96a0, 0x1ce0a96cc, 0x1ce0a96fc, 0x1ce0a971c
-    return unsafeBitCast((LazyState<MCUI.ArtworkCornerStyle>.Storage.value(value), nil as AnyObject?), to: LazyState<MCUI.ArtworkCornerStyle>.self)
+    return fn_lazyState(value)
 }
 
 // 0x1ce0a9794
