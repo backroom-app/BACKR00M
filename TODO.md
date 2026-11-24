@@ -19,12 +19,14 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Disc album title shows the disc folder name.
 - [ ] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus).
 - [ ] Tag edits, merges and covers only refresh after restart.
-- [ ] Files play/shuffle should match the album view; tighter audio rows.
+- [x] Files Play/Shuffle use the album view row.
+- [ ] Tighter audio rows in Files.
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
 - [ ] When an album's folder becomes empty, ask the user whether to delete it.
 - [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
-- [ ] (?) Toolbar buttons system white instead of accent; spacing differs by screen.
+- [x] Toolbar buttons are system (owner, Nov 24).
+- [ ] Toolbar spacing differs by screen.
 
 ## Lyrics
 - [ ] Lyrics load slowly.
