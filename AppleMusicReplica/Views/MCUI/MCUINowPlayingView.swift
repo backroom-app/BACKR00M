@@ -32,11 +32,7 @@ func unread_1cdeb0b54(_ receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cde
 func unread_1cdeb08f4() { fatalError("UNREAD 0x1cdeb08f4") }
 // UNREAD 0x1d0143930
 func unread_1d0143930(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, receiver: Any? = nil) { fatalError("UNREAD 0x1d0143930") }
-// UNREAD 0x1cdf257ac
-func unread_1cdf257ac(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, _ x3: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cdf257ac") }
 func unread_1cded7934() -> Any { fatalError("UNREAD 0x1cded7934") }
-func unread_1cded7ea4() -> Any { fatalError("UNREAD 0x1cded7ea4") }
-func unread_1cdee33cc(_ x0: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cdee33cc") }
 // UNREAD 0x1ce177ee8
 func unread_1ce177ee8(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1ce177ee8") }
 // UNREAD 0x1cdebcc50
@@ -129,209 +125,41 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     // 0x1d01498b0
     // 0x1d0149bb0
     // 0x1cdee94e4, 0x1ce173364
-    let r1ce173364 = unread_1cdee94e4(0, x1, x2) // 0x1ce173364
-    // 0x1cdeb7478
-    let r1ce173374 = unread_1cdeb7478(x0, r1ce173364) // 0x1ce173374
-    // 0x1cdece438
-    let r1ce173394 = unread_1cdece438(x0) // 0x1ce173394
-    let r1ce1733b0 = unread_1cded84cc(x0, 1, x1, x2) // 0x1ce1733b0
-    let r1ce1733c8 = SafeAreaRegions.all // 0x1ce1733c8
-    let r1ce1733d0 = Edge.Set.all // 0x1ce1733d0
-    _ = unread_1cdeb08f4(x0, 0, x1, x2) // 0x1ce1733e8
-    // 0x1ce173408
-    let r1ce173428 = r1ce1733b0.ignoresSafeArea(r1ce1733c8, edges: r1ce1733d0) // 0x1ce173428
-    unread_1cdeb48f4(r1ce1733b0) // 0x1ce173434
-    // 0x1ce173464, 0x1cdeeeab4
-    unread_1cded7934() // 0x1ce1734ac
-    let r1ce1734c0 = unread_1cded7ea4(r1ce1733b0, x2) // 0x1ce1734c0
-    unread_1cdec2854(r1ce1734c0) // 0x1ce1734f8
-    let r1ce17351c = unread_1ce17351c(r1ce1734c0, r1ce173428) // 0x1ce17351c
-    let r1ce17352c = unread_1cdeefc48(r1ce17351c, 1, r1ce17351c) // 0x1ce17352c
-    // 0x1ce173538
-    // 0x1ce173540
-    let r1ce17355c = unread_1ce01039c(r1ce17351c, 1, 1, x1) // 0x1ce17355c
-    let r1ce173560 = SafeAreaRegions.all // 0x1ce173560
-    let r1ce173568 = Edge.Set.all // 0x1ce173568
-    // 0x1ce17358c
-    let r1ce1735ac = r1ce17355c.ignoresSafeArea(r1ce173560, edges: r1ce173568) // 0x1ce1735ac
-    // 0x1ce1735d4
-    // 0x1ce1735ec
-    // 0x1ce173620
-    // 0x1ce173640, 0x1d014b960
-    // 0x1ce173668
-    let r1ce1736c4 = unread_1cdeb0588(r1ce1735ac) // 0x1ce1736c4
-    // 0x1ce1736d4
-    let r1ce17371c = unread_1ce177ee8(0x1e7910a70, 0x1cdecf7c8, 0x1ce1ec3f0) // 0x1ce17371c
-    let r1ce17372c = unread_1d0143930(r1ce1735ac, r1ce17371c) // 0x1ce17372c
-    // 0x1ce173730
-    // 0x1ce173738
-    let r1ce173750 = unread_1ce134cc8(x1, x2) // 0x1ce173750
-    // 0x1ce173770
-    let r1ce173790 = unread_1d014b960(r1ce173750) // 0x1ce173790
-    unread_1cdeb48f4(r1ce173750) // 0x1ce17379c
-    // 0x1ce1737d4
-    // 0x1ce173800
-    let r1ce17381c = unread_1cdedd1bc(r1ce173790, r1ce173750) // 0x1ce17381c
-    unread_1cdeb48f4(r1ce173790, r1ce1736c4) // 0x1ce173828
-    let r1ce173838 = unread_1cdeb7478(x0, r1ce173364) // 0x1ce173838
-    let r1ce173868 = unread_1cdec8c80(x0) // 0x1ce173868
-    // 0x1ce173874
-    // 0x1ce173880
-    _ = unread_1ce177ee8(0x1e7906668) // 0x1ce1738c0
-    let r1ce1738e0 = unread_1cdeb0b54(0x1e635ea10) // 0x1ce1738e0
-    let r1ce17390c = unread_1cdebcc50(0x1e635ea10, 0x1e7906290, 0x1e635ea10, 0x1ce1f3700) // 0x1ce17390c
-    let r1ce173930 = unread_1d013e4d0(r1ce173868, r1ce1738e0, r1ce17390c) // 0x1ce173930
-    _ = unread_1ce177ee8(0x1e7911c10, 0x1cded0214, 0x1ce1ec5c0) // 0x1ce173964
-    // 0x1ce173998
-    // 0x1ce1739b8, 0x1d014b6a0
-    // 0x1ce1739e4
-    // 0x1ce173a00
-    let r1ce173a1c = unread_1d0177b30(3) // 0x1ce173a1c
-    let r1ce173a4c = Alignment.center // 0x1ce173a4c
-    // 0x1ce177ee8
-    // 0x1d013fe10
-    // 0x1ce173ae4, 0x1d014b9d0
-    // 0x1d013fe10
-    // 0x1d013fe10
-    // 0x1ce173b54, 0x1ce138b08
-    let r1ce173b74 = Alignment.center // 0x1ce173b74
-    _ = unread_1cdeb0b54(r1ce173b74) // 0x1ce173b90
-    _ = unread_1ce1778cc(r1ce173b74) // 0x1ce173bec
-    // 0x1ce177ee8
-    // 0x1d013fe10
-    // 0x1ce1778cc
-    let r1ce173c2c = unread_1d014aea0(r1ce173b74) // 0x1ce173c2c
-    // 0x1ce173c5c, 0x1ce136f28
-    // 0x1d013fe10
-    let r1ce173ca0 = unread_1cdedd1bc() // 0x1ce173ca0
-    // 0x1cdeb7478
-    _ = unread_1cdeb7478(x0, r1ce173364) // 0x1ce173cd0
-    let r1ce173cfc = unread_1cdec8c80(x0) // 0x1ce173cfc
-    // 0x1d013fab0
-    // 0x1d013fab0
-    // 0x1d0149890
-    _ = AccessibilityTraits.isButton // 0x1ce173d1c
-    // 0x1d013fe10
-    // 0x1ce173d70, 0x1d014b6a0
-    let r1ce173dbc = unread_1d0177b20() // 0x1ce173dbc
-    // 0x1d013fe10
-    // 0x1ce173e18, 0x1d014b960
+    // 0x1ce1734a0
+    // 0x1ce1736b0
     // 0x1cdec023c
-    // 0x1d0140140
-    let r1ce173f8c = unread_1cdecc424() // 0x1ce173f8c
-    let r1ce173fa0 = Color.clear // 0x1ce173fa0
-    // 0x1d0140140
-    let r1ce173fcc = unread_1cdecc424() // 0x1ce173fcc
-    _ = unread_1cdee1948(x1, x2) // 0x1ce173fdc
-    // 0x1cded7934
-    let r1ce173fec = unread_1cded7934() // 0x1ce173fec
-    // 0x1cded7ea4
-    let r1ce174000 = unread_1cded7ea4() // 0x1ce174000
-    // 0x1cdec2854
-    _ = unread_1cdec2854(r1ce174000) // 0x1ce17402c
-    let r1ce174064 = unread_1cdeefc48(1, receiver: 1) // 0x1ce174064
-    // 0x1d013fab0
-    // 0x1cdebcad8
-    // 0x1ce174078
-    let r1ce17409c = unread_1ce01039c(0, 0, x1, receiver: 1) // 0x1ce17409c
-    // 0x1cdeb7478
-    let r1ce1740b0 = unread_1cdeb7478(x0, r1ce173364) // 0x1ce1740b0
-    let r1ce174104 = unread_1cdeccfe0() // 0x1ce174104
-    // 0x1d013fe10
-    let r1ce174148 = unread_1d016cde0() // 0x1ce174148
-    // 0x1cdebcc50
-    // 0x1ce1741b8
-    // 0x1d013fe10
-    // 0x1ce17420c, 0x1d014b960
-    let r1ce174240 = unread_1cdedd46c() // 0x1ce174240
-    // 0x1d013fd80
-    let r1ce174294 = unread_1ce177ee8(receiver: r1ce174240) // 0x1ce174294
-    _ = unread_1d0143930(nil, nil, r1ce174294, receiver: r1ce174240) // 0x1ce1742a4
-    // 0x1d013ffa0
-    // 0x1d013faa0
-    let r1ce1742f0 = unread_1cdf257ac(receiver: r1ce174240) // 0x1ce1742f0
-    // 0x1d013ff90
-    let r1ce1742fc = unread_1cdee33cc(0, receiver: r1ce174240) // 0x1ce1742fc
-    let r1ce174340 = unread_1cdebd834() // 0x1ce174340
-    // 0x1ce174370
-    // 0x1d013fe10
-    // 0x1ce1743a4, 0x1d014b560
-    let r1ce17440c = unread_1ce0117ec(x1, x2, receiver: 0) // 0x1ce17440c
-    // 0x1d013fe10
-    // 0x1ce174448, 0x1ce138b08
-    let r1ce1744a4 = unread_1ce177ee8() // 0x1ce1744a4
-    // 0x1d013fe10
-    // 0x1ce1744f8, 0x1d014b960
-    let r1ce174530 = unread_1cdedd46c() // 0x1ce174530
-    // 0x1d013fd80
-    let r1ce174588 = unread_1ce177ee8(receiver: r1ce174530) // 0x1ce174588
-    _ = unread_1d0143930(nil, nil, r1ce174588, receiver: r1ce174530) // 0x1ce174598
-    // 0x1d013ffa0
-    // 0x1d013faa0
-    let r1ce1745e0 = unread_1cdf257ac(receiver: r1ce174530) // 0x1ce1745e0
-    // 0x1d013ff90
-    let r1ce1745ec = unread_1cdee33cc(0, receiver: r1ce174530) // 0x1ce1745ec
-    _ = unread_indirect("0x1ce174618", r1ce174530, nil, 1, nil) // 0x1ce174618
-    _ = unread_1cdebd834(nil, nil, nil, nil) // 0x1ce174630
-    // 0x1ce174660
-    // 0x1ce17467c
-    _ = unread_view("0x1ce174694").accessibilityHidden(unread_bool("0x1ce174694")) // 0x1ce174694
-    _ = unread_indirect("0x1ce1746b0", nil, nil, nil, nil) // 0x1ce1746b0
-    _ = unread_1cdeb7478(x0, r1ce173364) // 0x1ce1746c0
-    let r1ce1746e0 = unread_1ce00bb60(x1, x1, x2) // 0x1ce1746e0
-    let r1ce1746f0 = SafeAreaRegions.all // 0x1ce1746f0
-    let r1ce1746f8 = Edge.Set.all // 0x1ce1746f8
-    // 0x1cdedd648 // 0x1ce17470c
-    // 0x1ce17472c
-    let r1ce174748 = r1ce1746e0.ignoresSafeArea(r1ce1746f0, edges: r1ce1746f8) // 0x1ce174748
-    // 0x1ce17474c
-    // 0x1ce174770
-    // 0x1ce174798
-    // 0x1ce1747a4
-    _ = unread_indirect("0x1ce1747f8", r1ce1746e0, r1ce174748, nil, nil) // 0x1ce1747f8
-    _ = unread_indirect("0x1ce174824", nil, nil, nil, nil) // 0x1ce174824
-    _ = unread_indirect("0x1ce1748b4", nil, nil, nil, nil) // 0x1ce1748b4
-    _ = unread_indirect("0x1ce1748d8", nil, nil, nil, nil) // 0x1ce1748d8
-    // 0x1ce1748e4
-    _ = unread_indirect("0x1ce174930", nil, nil, r1ce174748, nil) // 0x1ce174930
-    _ = unread_indirect("0x1ce17495c", nil, nil, nil, nil) // 0x1ce17495c
-    let r1ce174970 = unread_1cdedd2d4(nil, 0, x1, x2) // 0x1ce174970
-    _ = unread_indirect("0x1ce174a24", nil, nil, nil, nil) // 0x1ce174a24
-    _ = unread_indirect("0x1ce174a50", nil, nil, nil, nil) // 0x1ce174a50
-    // 0x1ce174a60
-    _ = unread_1cdec023c(nil, nil, 7, nil) // 0x1ce174ac0
-    _ = unread_indirect("0x1ce174b0c", nil, nil, nil, r1ce174970) // 0x1ce174b0c
-    // 0x1ce174b2c, 0x1cdeefc2c
-    _ = unread_indirect("0x1ce174b48", nil, nil, r1ce1746e0, r1ce174970) // 0x1ce174b48
-    // 0x1cdeee82c, 0x1ce174b74
-    // 0x1ce174b88, 0x1cdeeef30
-    _ = unread_indirect("0x1ce174bac", 0, nil, nil, nil) // 0x1ce174bac
-    _ = unread_indirect("0x1ce174bd0", 0, nil, nil, nil) // 0x1ce174bd0
-    _ = unread_indirect("0x1ce174bf0", 0, nil, r1ce174970, nil) // 0x1ce174bf0
-    _ = unread_indirect("0x1ce174c10", 0, nil, nil, nil) // 0x1ce174c10
-    _ = unread_indirect("0x1ce174c30", nil, r1ce174748, nil, nil) // 0x1ce174c30
-    // 0x1cdeee64c, 0x1ce174c54
-    // 0x1cdeee64c, 0x1ce174c6c
-    // 0x1ce174c80, 0x1cdeeef30
-    _ = unread_indirect("0x1ce174c9c", nil, nil, nil, nil) // 0x1ce174c9c
-    _ = unread_indirect("0x1ce174cb8", nil, nil, nil, nil) // 0x1ce174cb8
-    _ = unread_indirect("0x1ce174cd0", nil, nil, nil, nil) // 0x1ce174cd0
-    _ = unread_indirect("0x1ce174ce4", nil, nil, nil, nil) // 0x1ce174ce4
-    _ = unread_indirect("0x1ce174d00", nil, nil, r1ce174970, nil) // 0x1ce174d00
-    // 0x1ce174d28
-    _ = AccessibilityTraits.isModal // 0x1ce174d30
-    // 0x1ce174d40
-    _ = AccessibilityTraits.isModal // 0x1ce174d48
+    // 0x1ce173f3c, 0x1ce173f64, 0x1d0140140, 0x1cdecc424
+    // 0x1ce173fa0, 0x1d014be10, 0x1d0140140, 0x1cdecc424
+    // 0x1ce173fdc, 0x1cdee1948
+    // 0x1ce173fec, 0x1cded7934, 0x1ce174000, 0x1cded7ea4, 0x1ce17402c, 0x1cdec2854, 0x1ce174050
+    // 0x1ce174064, 0x1cdeefc48, 0x1d013fab0, 0x1ce174078, 0x1cdebcad8
+    // 0x1ce17409c, 0x1ce01039c
+    // 0x1ce1740b0, 0x1cdeb7478, 0x1ce1740e8, 0x1e0106860, 0x1ce174104, 0x1cdeccfe0
+    // 0x1d013fe10, 0x1ce174148, 0x1d016cde0, 0x1ce174160, 0x1ce174188
+    // 0x1ce1741b8, 0x1cdebcc50, 0x1d013fe10, 0x1ce17420c, 0x1d014b960, 0x1ce174228
+    // 0x1ce174240, 0x1cdedd46c, 0x1d013fd80, 0x1ce174294, 0x1ce177ee8, 0x1ce1742a4, 0x1d0143930
+    // 0x1d013ffa0, 0x1d013faa0, 0x1ce1742f0, 0x1cdf257ac, 0x1d013ff90, 0x1ce1742fc, 0x1cdee33cc, 0x1ce174328
+    // 0x1ce174340, 0x1cdebd834, 0x1ce174370, 0x1cdebcc50, 0x1d013fe10, 0x1ce1743a4, 0x1d014b560, 0x1ce1743c0
+    // 0x1ce1743fc
+    // 0x1ce17440c, 0x1ce0117ec, 0x1d013fe10, 0x1ce174448, 0x1ce138b08, 0x1ce174470
+    // 0x1ce1744a4, 0x1ce177ee8, 0x1d013fe10, 0x1ce1744f8, 0x1d014b960, 0x1ce174514
+    // 0x1ce174530, 0x1cdedd46c, 0x1d013fd80, 0x1ce174588, 0x1ce177ee8, 0x1ce174598, 0x1d0143930
+    // 0x1d013ffa0, 0x1d013faa0, 0x1ce1745e0, 0x1cdf257ac, 0x1d013ff90, 0x1ce1745ec, 0x1cdee33cc, 0x1ce174618
+    // 0x1ce174630, 0x1cdebd834, 0x1ce174660, 0x1cdebcc50, 0x1ce17467c, 0x1ce174694, 0x1d014b560, 0x1ce1746b0
+    // 0x1ce1746c0, 0x1cdeb7478
+    // 0x1ce1746e0, 0x1ce00bb60, 0x1ce1746f0, 0x1ce1746f8, 0x1cdedd648, 0x1ce17472c, 0x1ce174748, 0x1d014b2b0, 0x1ce17474c
+    // 0x1ce174770, 0x1ce174798, 0x1ce1747a4
+    // 0x1ce1747f8, 0x1ce174824, 0x1ce1748b4, 0x1ce1748d8, 0x1ce1748e4, 0x1ce174930, 0x1ce17495c
+    // 0x1ce174970, 0x1cdedd2d4, 0x1ce174a24, 0x1ce174a50, 0x1ce174a60
+    // 0x1ce174ac0, 0x1cdec023c
+    // 0x1ce174b0c, 0x1ce174b2c, 0x1cdeefc2c, 0x1ce174b48, 0x1ce174b74, 0x1cdeee82c, 0x1ce174b88, 0x1cdeeef30
+    // 0x1ce174bac, 0x1ce174bd0, 0x1ce174bf0, 0x1ce174c10, 0x1ce174c30
+    // 0x1ce174c54, 0x1cdeee64c, 0x1ce174c6c, 0x1cdeee64c, 0x1ce174c80, 0x1cdeeef30
+    // 0x1ce174c9c, 0x1ce174cb8, 0x1ce174cd0, 0x1ce174ce4, 0x1ce174d00
+    // 0x1ce174d24, 0x1ce174d28, 0x1ce174d30, 0x1d0177d10
+    // 0x1ce174d3c, 0x1ce174d40, 0x1ce174d48, 0x1d0177d10
     fatalError("UNREAD 0x1ce172340")
 }
-func unread_indirect(_ site: String, _ s: Any?, _ x0: Any?, _ x1: Any?, _ x2: Any?) -> Any { fatalError("UNREAD \(site)") }
-func unread_view(_ site: String) -> AnyView { fatalError("UNREAD \(site)") }
-func unread_bool(_ site: String) -> Bool { fatalError("UNREAD \(site)") }
-func unread_1cdebd834(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdebd834") }
-func unread_1cdeb7478(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdeb7478") }
-func unread_1ce00bb60(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> AnyView { fatalError("UNREAD 0x1ce00bb60") }
-func unread_1cdedd2d4(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdedd2d4") }
-func unread_1cdec023c(_ s: Any? = nil, _ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil) -> Any { fatalError("UNREAD 0x1cdec023c") }
 // UNREAD 0x1cded84cc
 func unread_1cded84cc(_ receiver: Any, _ a: Any, _ b: Any, _ c: Any) -> any View { fatalError("UNREAD 0x1cded84cc") }
 // UNREAD 0x1cdeb08f4
@@ -375,10 +203,6 @@ func unread_1cdee94e4(_ x0: Int, _ x1: Any, _ x2: Any) -> Any { fatalError("UNRE
 func unread_1cdeb7478(_ receiver: Any, _ x0: Any) -> Any { fatalError("UNREAD 0x1cdeb7478") }
 // UNREAD 0x1d014a770
 func unread_1d014a770() -> Any { fatalError("UNREAD 0x1d014a770") }
-// UNREAD 0x1cdeefc48
-func unread_1cdeefc48(_ x0: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cdeefc48") }
-// UNREAD 0x1ce01039c
-func unread_1ce01039c(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1ce01039c") }
 // UNREAD 0x1d014b960
 func unread_1d014b960(_ receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1d014b960") }
 // UNREAD 0x1cdedd1bc
@@ -394,22 +218,8 @@ func unread_1d0177b30(_ automationType: UInt64) -> Any { fatalError("UNREAD 0x1d
 func unread_1d014aea0(_ alignment: Any? = nil) -> Any { fatalError("UNREAD 0x1d014aea0") }
 // UNREAD 0x1d0177b20
 func unread_1d0177b20() -> Any { fatalError("UNREAD 0x1d0177b20") }
-// UNREAD 0x1cdecc424
-func unread_1cdecc424() -> Any { fatalError("UNREAD 0x1cdecc424") }
-// UNREAD 0x1cdee1948
-func unread_1cdee1948(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee1948") }
 // UNREAD 0x1ce1778cc
 func unread_1ce1778cc(_ receiver: Any) -> Any { fatalError("UNREAD 0x1ce1778cc") }
-// UNREAD 0x1cdeccfe0
-func unread_1cdeccfe0() -> Any { fatalError("UNREAD 0x1cdeccfe0") }
-// UNREAD 0x1d016cde0
-func unread_1d016cde0() -> Any { fatalError("UNREAD 0x1d016cde0") }
-// UNREAD 0x1cdedd46c
-func unread_1cdedd46c() -> Any { fatalError("UNREAD 0x1cdedd46c") }
-// UNREAD 0x1ce0117ec
-func unread_1ce0117ec(_ x0: Any? = nil, _ x1: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1ce0117ec") }
-// UNREAD 0x1ce00bb60
-func unread_1ce00bb60() -> Any { fatalError("UNREAD 0x1ce00bb60") }
 // 0x1cdeb7478, 0x1ce173374, 0x1ce173380, 0x1cdece438, 0x1ce173394, 0x1ce17339c
 // 0x1cdeefc48
 // UNREAD 0x1ce173544
@@ -922,17 +732,6 @@ extension MCUI {
     // 0x1cdfe8000
     static let global_1e6378298 = Color(uiColor: UIColor.systemGray)
 
-    // 0x1ce23d498
-    struct ContrastSensitiveShapeStyle: ShapeStyle {
-        let regularContrast: AnyShapeStyle
-        let highContrast: AnyShapeStyle
-
-        // 0x1cdfdbc58
-        func resolve(in environment: EnvironmentValues) -> AnyShapeStyle {
-            environment.colorSchemeContrast == .increased ? highContrast : regularContrast   // 0x1d0169740
-        }
-    }
-
     // 0x1ce248414
     struct NowPlayingColorSchemeModifier: ViewModifier {
         @Environment(\.colorScheme) var defaultColorScheme
@@ -957,6 +756,19 @@ extension View {
     }
 }
 #endif
+
+extension MCUI {
+    // 0x1ce23d498
+    struct ContrastSensitiveShapeStyle: ShapeStyle {
+        let regularContrast: AnyShapeStyle
+        let highContrast: AnyShapeStyle
+
+        // 0x1cdfdbc58
+        func resolve(in environment: EnvironmentValues) -> AnyShapeStyle {
+            environment.colorSchemeContrast == .increased ? highContrast : regularContrast   // 0x1d0169740
+        }
+    }
+}
 
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 extension MCUI {
@@ -995,7 +807,7 @@ extension MCUI {
         // 0x1cdeb753c
         func fn_1cdeb753c() -> some View {
             ZStack(alignment: .top) {   // 0x1cdeb8458, 0x1cdeb8494
-                unread_1ce172340()   // 0x1ce177688
+                fn_1ce172340()   // 0x1ce177688
             }
             .modifier(BackdropConditionObserver())   // 0x1cdecd224, 0x1cdeb84d0
             .accessibilityElement(children: .contain)   // 0x1cdeb8514, 0x1cdeb8530
@@ -1007,8 +819,72 @@ extension MCUI {
 #endif
         }
 
+        // 0x1ce172340
+        @ViewBuilder func fn_1ce172340() -> some View {
+            unread_1ce172340_child1()
+            unread_1ce172340_child2()
+            if unread_1ce17373c() {   // 0x1ce173740
+                unread_1ce172340_a3()
+                unread_1ce172340_b3()
+            } else {
+                Color.clear   // 0x1ce173fa0, 0x1ce173fb4, 0x1ce173fcc
+            }
+            MiniPlayerView<A>()   // 0x1cdee1948, 0x1ce173fdc
+#if MCUI_APPLE_INTERNAL
+            if !artworkTreatment.placements(for: deviceMetrics).contains(.background) {   // 0x1ce173fec, 0x1ce174000, 0x1ce17402c, 0x1ce174050, 0x1ce174064, 0x1ce174080
+                ArtworkView<A>(isBackgroundArtworkSupported: false, geometryID: .primary)   // 0x1ce17409c
+                    .colorScheme(fn_1cdeb7478() == .mini ? colorScheme : .dark)   // 0x1ce1740b0, 0x1ce1740b8, 0x1ce174104, 0x1e0106860, 0x1ce174148
+                    .zIndex(200)   // 0x1ce17420c
+                    .accessibilityHidden(miniPlayerNotice.noticeSession != nil)   // 0x1ce174240, 0x1ce213a10, 0x1ce1742f0, 0x1ce174328, 0x1ce1743a4
+            }
+#endif
+            VideoArtworkView()   // 0x1ce17440c
+                .fn_1ce138b08()   // 0x1ce174448
+                .zIndex(200)   // 0x1ce1744f8
+                .accessibilityHidden(miniPlayerNotice.noticeSession != nil)   // 0x1ce174530, 0x1ce213a10, 0x1ce1745e0, 0x1ce174618, 0x1ce174694
+            if fn_1cdeb7478() == .fullScreen {   // 0x1ce1746c0, 0x1ce1746cc
+                TrackSectionsTouchDetectionView()   // 0x1ce1746e0
+                    .ignoresSafeArea(.all, edges: .all)   // 0x1ce1746f0, 0x1ce1746f8, 0x1ce174748
+            }
+        }   // 0x1cdec023c, 0x1ce174ac0
+
         // UNREAD 0x1ce172340
-        func unread_1ce172340() -> some View { fatalError("UNREAD 0x1ce172340") }
+        func unread_1ce172340_child1() -> some View { fatalError("UNREAD 0x1ce172340") }
+        // UNREAD 0x1ce172340
+        func unread_1ce172340_child2() -> some View { fatalError("UNREAD 0x1ce172340") }
+        // UNREAD 0x1ce17373c
+        func unread_1ce17373c() -> Bool { fatalError("UNREAD 0x1ce17373c") }
+        // UNREAD 0x1ce172340
+        func unread_1ce172340_a3() -> some View { fatalError("UNREAD 0x1ce172340") }
+        // UNREAD 0x1ce172340
+        func unread_1ce172340_b3() -> some View { fatalError("UNREAD 0x1ce172340") }
+
+        // 0x1ce23f584
+        struct VideoArtworkView: View {
+            @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment   // 0x1ce1fc4b0
+            @Environment(\.baseArtworkTreatment) var baseArtworkTreatment   // 0x1ce1fc4d8, 0x1cdf03b80
+            @Environment(\.mcuiCurrentItemID) var currentItemID   // 0x1ce1fc500
+            @Environment(\.mcuiDeviceMetrics.layout) var layout   // 0x1ce1fc528
+            @Environment(\.mcuiArtworkNamespace) var namespace   // 0x1ce1fc470
+            @Environment(MCUI.NPVM.Presentation.self) var presentation   // 0x1cdecf7c8
+
+            // 0x1ce0118c8
+            var body: some View { unread_1ce0118c8() }
+
+            // UNREAD 0x1ce0118c8
+            func unread_1ce0118c8() -> some View { fatalError("UNREAD 0x1ce0118c8") }
+        }
+
+        // 0x1ce23ecf0
+        struct TrackSectionsTouchDetectionView: View {
+            @Environment(MCUI.NPVM.TrackSections.self) var trackSections   // 0x1ce00bb60, 0x1cded3764
+
+            // 0x1ce00bbd8
+            var body: some View { unread_1ce00b7c0() }
+
+            // UNREAD 0x1ce00b7c0
+            func unread_1ce00b7c0() -> some View { fatalError("UNREAD 0x1ce00b7c0") }
+        }
 
         // 0x1cdeb7478
         func fn_1cdeb7478() -> NPVM.PlayerStyle {
@@ -1021,6 +897,107 @@ extension MCUI {
         }
     }
 }
+
+#if MCUI_APPLE_INTERNAL
+extension MCUI.NowPlayingView {
+    // 0x1ce173364
+    @ViewBuilder
+    func fn_1ce173364() -> some View {
+        // 0x1cdee94e4
+        if fn_1cdeb7478() == .fullScreen, activeArtworkPlacement == .background {   // 0x1ce173374, 0x1ce17337c, 0x1cdece438, 0x1ce173394, 0x1ce17339c
+            ArtworkPlaceholder(geometryID: .background)   // 0x1cded84cc, 0x1ce1733b0
+                .ignoresSafeArea(.all, edges: .all)   // 0x1ce1733c8, 0x1ce1733d0, 0x1cdeb08f4, 0x1ce173428
+        }
+        // 0x1cdeb48f4, 0x1cdeeeab4
+    }
+
+    // 0x1ce1734a0
+    @ViewBuilder
+    func fn_1ce1734a0() -> some View {
+        if artworkTreatment.placements(for: deviceMetrics).contains(.background) {   // 0x1cded7934, 0x1cded7ea4, 0x1cdec2854, 0x1ce17351c, 0x1cdeefc48, 0x1cdebcad8, 0x1ce173544
+            MCUI.ArtworkView<A>(isBackgroundArtworkSupported: true, geometryID: .background)   // 0x1ce01039c, 0x1ce17355c
+                .ignoresSafeArea(.all, edges: .all)   // 0x1ce173560, 0x1ce173568, 0x1ce1735ac
+                .zIndex(49)   // 0x1ce17362c, 0x1ce173640
+        }
+        // 0x1ce173670
+    }
+
+    // 0x1ce1736b0
+    @ViewBuilder
+    func fn_1ce1736b0() -> some View {
+        if presentation.hasBeenPresented {   // 0x1cdeb0588, 0x1ce2139e8, 0x1ce17372c, 0x1ce173734, 0x1ce173740
+            FullScreenContentView()   // 0x1ce134cc8, 0x1ce173750
+                .zIndex(50)   // 0x1ce173778, 0x1ce173790
+                .modifier(MCUI.OpacityModifier(opaqueForPlayerStyle: .fullScreen))   // 0x1ce1737a4, 0x1cdebcc50, 0x1cdedd1bc, 0x1ce17381c
+                .accessibilityAddTraits(fn_1cdeb7478() == .fullScreen && hostedContent == nil ? .isModal : AccessibilityTraits([]))   // 0x1ce173838, 0x1cdec8c80, 0x1ce173878, 0x1ce174d30, 0x1d013e4d0, 0x1ce1739b8
+                .accessibilityAutomationType(3)   // 0x1ce173a0c, 0x1ce173a1c
+                .overlay(alignment: .center) {   // 0x1ce173a4c, 0x1ce173ae4
+                    OverlayView()   // 0x1ce17789c, 0x1cdebdf88
+                }
+                .fn_1ce138b08()   // 0x1ce173b54
+                .background(alignment: .center) {   // 0x1ce173b74, 0x1cdeb0b54, 0x1ce1778cc, 0x1ce173c2c
+                    MCUI.BackdropLayerView(groupName: "com.apple.MediaCoreUI.backdrop", captureOnly: true)   // 0x1ce174d50, 0x1ce174d70, 0x1ce174d8c
+                        .allowsHitTesting(false)   // 0x1ce174d8c
+                        .accessibilityHidden(true)   // 0x1ce177988, 0x1ce174dc0
+                }
+            MCUI.HeaderDismissButton<A>()   // 0x1ce136f28, 0x1ce173c5c
+                .modifier(MCUI.OpacityModifier(opaqueForPlayerStyle: .fullScreen))   // 0x1ce173c64, 0x1cdedd1bc, 0x1ce173ca0
+                .accessibilityAddTraits(fn_1cdeb7478() == .fullScreen && hostedContent == nil ? .isModal : .isButton)   // 0x1ce173cd0, 0x1cdec8c80, 0x1ce173d0c, 0x1ce174d48, 0x1ce173d1c, 0x1ce173d70
+                .accessibilitySortPriority(1)   // 0x1ce173da4, 0x1ce173dbc
+                .zIndex(1000)   // 0x1ce173e04, 0x1ce173e18
+            // 0x1cdec023c, 0x1ce173ee4
+        } else {
+            Color.clear   // 0x1ce173fa0
+        }
+    }
+
+    // 0x1ce24843c
+    struct FullScreenContentView: View {
+        @Environment(\.layout) var layout: MCUI.DeviceMetricsLayout?   // 0x1ce20f2d0, 0x1cdf16f84
+
+        // 0x1ce134cc8
+        init() {
+            _layout = Environment(\.layout)   // 0x1ce134ce4
+        }
+
+        // 0x1ce134cfc
+        var body: some View { unread_1ce13447c() }
+
+        // UNREAD 0x1ce13447c
+        func unread_1ce13447c() -> some View { fatalError("UNREAD 0x1ce13447c") }
+    }
+
+    // 0x1ce24a594
+    struct OverlayView: View {
+        @MCUI.RootController<A> var controller
+
+        // 0x1ce17789c
+        init() {
+            _controller = MCUI.RootController<A>()   // 0x1cdebdf88
+        }
+
+        // 0x1ce176ca8
+        var body: some View { unread_1ce176b00() }
+
+        // UNREAD 0x1ce176b00
+        func unread_1ce176b00() -> some View { fatalError("UNREAD 0x1ce176b00") }
+    }
+}
+
+extension MCUI {
+    // 0x1ce23ddc0
+    struct BackdropLayerView: View {
+        var groupName: String
+        var captureOnly: Bool
+
+        // 0x1cdfec988
+        var body: some View { unread_1cdfec988() }
+
+        // UNREAD 0x1cdfec988
+        func unread_1cdfec988() -> some View { fatalError("UNREAD 0x1cdfec988") }
+    }
+}
+#endif
 
 extension MCUI.NowPlayingView {
     // 0x1ce24b3b0, 0x1cdebcc38
