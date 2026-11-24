@@ -250,7 +250,7 @@ final class AlbumGroupingTests: XCTestCase {
     func testSongRowShowsOnlyFeatWhenTitleFeatIsExtraArtist() {
         let song = songRow(title: "Song (feat. Drake)", artist: "Playboi Carti, Lil Uzi Vert",
                            albumArtists: "Playboi Carti, Lil Uzi Vert")
-        XCTAssertEqual(song.artists, "feat. Drake")
+        XCTAssertEqual(song.artists, "Drake")
         XCTAssertEqual(song.title, "Song")
     }
 
@@ -265,27 +265,27 @@ final class AlbumGroupingTests: XCTestCase {
         let song = songRow(title: "Let's Go Up (feat. Young Thug)",
                            artist: "Playboi Carti, Lil Uzi Vert, Young Thug",
                            albumArtists: "Playboi Carti, Lil Uzi Vert")
-        XCTAssertEqual(song.artists, "feat. Young Thug")
+        XCTAssertEqual(song.artists, "Young Thug")
         XCTAssertEqual(song.title, "Let's Go Up")
     }
 
     func testSongRowShowsOnlyNonAlbumArtistFromCommaListWithoutTitleFeat() {
         let song = songRow(title: "Rocket", artist: "Playboi Carti, Lil Uzi Vert, Young Thug",
                            albumArtists: "Playboi Carti, Lil Uzi Vert")
-        XCTAssertEqual(song.artists, "feat. Young Thug")
+        XCTAssertEqual(song.artists, "Young Thug")
         XCTAssertEqual(song.title, "Rocket")
     }
 
     func testSongRowShowsOnlyNonAlbumArtistFromSemicolonAndFeatCredit() {
         let song = songRow(title: "Rocket", artist: "Playboi Carti; Lil Uzi Vert feat. Young Thug",
                            albumArtists: "Playboi Carti, Lil Uzi Vert")
-        XCTAssertEqual(song.artists, "feat. Young Thug")
+        XCTAssertEqual(song.artists, "Young Thug")
     }
 
     func testSongRowComparesAlbumArtistsIgnoringCaseAndSpaces() {
         let song = songRow(title: "Rocket (ft. Gunna)", artist: "Playboi Carti, Lil  Uzi Vert x Young Thug",
                            albumArtists: "playboi carti & LIL UZI VERT")
-        XCTAssertEqual(song.artists, "feat. Young Thug, Gunna")
+        XCTAssertEqual(song.artists, "Young Thug, Gunna")
         XCTAssertEqual(song.title, "Rocket")
     }
 
