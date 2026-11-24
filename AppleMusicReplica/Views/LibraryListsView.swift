@@ -736,7 +736,10 @@ struct LocalArtistCatalogView: View {
         }
     }
 
+    @State private var openingDx: CGFloat = 0
+
     private func swipeChanged(_ dx: CGFloat) {
+        if openingDx == 0 { openingDx = dx }
         let list = pages
         let index = list.firstIndex(of: selected) ?? 0
         let canMove = dx < 0 ? index < list.count - 1 : index > 0
@@ -747,7 +750,9 @@ struct LocalArtistCatalogView: View {
         let list = pages
         let index = list.firstIndex(of: selected) ?? 0
         let target = PageSwipeLanding.target(index: index, count: list.count, dragX: dragX, velocity: velocity,
-                                             armed: abs(dragX) >= pageWidth * 0.15, caught: false, rawDx: dragX, slideDirection: 0)
+                                             armed: abs(dragX) >= pageWidth * 0.15, caught: false, rawDx: dragX, slideDirection: 0,
+                                             openingDx: openingDx)
+        openingDx = 0
         let step = target - index
         guard step != 0 else {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { dragX = 0 }
