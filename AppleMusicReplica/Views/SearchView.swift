@@ -57,6 +57,10 @@ struct SearchView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var showModules = false
 
+    private var modulesButton: some View {
+        Button("Modules", systemImage: "puzzlepiece.extension") { showModules = true }
+    }
+
     private var scopeSwitcher: some View {
         Picker("Search scope", selection: $scope) {
             ForEach(SearchScope.allCases) { Text($0.title).tag($0) }
@@ -158,9 +162,8 @@ struct SearchView: View {
             .toolbar {
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
                 ToolbarSpacer(.fixed, placement: .bottomBar)
-                ToolbarItem(placement: .bottomBar) {
-                    Button("Modules", systemImage: "puzzlepiece.extension") { showModules = true }
-                }
+                ToolbarItem(placement: .bottomBar) { modulesButton }
+                ToolbarItemGroup(placement: .keyboard) { modulesButton }
             }
             .navigationDestination(isPresented: $showModules) { ModulesScreen() }
             .onChange(of: query) { _, newValue in apply(newValue) }
