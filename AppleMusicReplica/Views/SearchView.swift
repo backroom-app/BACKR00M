@@ -59,7 +59,6 @@ struct SearchView: View {
 
     private struct ModulesBottomBar: ViewModifier {
         @Binding var showModules: Bool
-        let keyboardUp: Bool
 
         private var modulesButton: some View {
             Button("Modules", systemImage: "puzzlepiece.extension") { showModules = true }
@@ -72,16 +71,7 @@ struct SearchView: View {
                     ToolbarSpacer(.fixed, placement: .bottomBar)
                     ToolbarItem(placement: .bottomBar) { modulesButton }
                 }
-                .safeAreaInset(edge: .bottom) {
-                    if keyboardUp {
-                        HStack {
-                            Spacer()
-                            modulesButton.buttonStyle(.universalCompact)
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.bottom, 8)
-                    }
-                }
+                .searchPresentationToolbarBehavior(.avoidHidingContent)
         }
     }
 
@@ -183,7 +173,7 @@ struct SearchView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .modifier(ModulesBottomBar(showModules: $showModules, keyboardUp: searchFocused))
+            .modifier(ModulesBottomBar(showModules: $showModules))
             .navigationDestination(isPresented: $showModules) { ModulesScreen() }
             .onChange(of: query) { _, newValue in apply(newValue) }
             .onSubmit(of: .search) { rememberSearch(query) }

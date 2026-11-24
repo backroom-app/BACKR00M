@@ -81,7 +81,18 @@ final class ModSettings: ObservableObject {
     /// old red/blue "Hide iOS 27 redesign" switch (owner, Nov 9 2026); red by
     /// default, any color from the system picker.
     @Published var accentColor: Color {
-        didSet { defaults.set(Self.hex(accentColor), forKey: Key.accentColor) }
+        didSet {
+            defaults.set(Self.hex(accentColor), forKey: Key.accentColor)
+            Self.applyWindowTint()
+        }
+    }
+
+    static func applyWindowTint() {
+        let tint = UIColor(accent)
+        UIWindow.appearance().tintColor = tint
+        for scene in UIApplication.shared.connectedScenes {
+            for window in (scene as? UIWindowScene)?.windows ?? [] { window.tintColor = tint }
+        }
     }
     /// Replaces the capsule scrub bar in Now Playing with an interactive
     /// AudioEnvelope waveform scrubber sharing identical geometry and drag behavior.
@@ -184,6 +195,7 @@ final class ModSettings: ObservableObject {
         // Default OFF: the basic blue look. `object(forKey:)` tells unset
         // apart from off (`bool(forKey:)` cannot).
         accentColor = Self.accent
+        Self.applyWindowTint()
         defaults.removeObject(forKey: "AMRHideRedesign")   // the old red/blue switch
         waveformScrubber = defaults.bool(forKey: Key.waveformScrubber)
         autoDownloadLibrary = defaults.bool(forKey: Key.autoDownloadLibrary)
