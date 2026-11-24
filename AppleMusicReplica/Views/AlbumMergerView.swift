@@ -28,6 +28,22 @@ struct AlbumMergerView: View {
         AlbumMergeSuggestions.suggestionGroups(in: library.albums)
     }
 
+    private func albumRow(_ album: LocalAlbum) -> some View {
+        HStack(spacing: 12) {
+            ArtworkView(url: album.artworkURL, size: 42)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(album.title)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text("\(album.artistName) · \(album.tracks.count) songs")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .tag(album.id)
+    }
+
     var body: some View {
         List(selection: $selectedAlbumIDs) {
                 if !mergeRecords.isEmpty {
@@ -62,19 +78,7 @@ struct AlbumMergerView: View {
                 }
                 Section("Select Albums to Merge") {
                     ForEach(library.albums) { album in
-                        HStack(spacing: 12) {
-                            ArtworkView(url: album.artworkURL, size: 42)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(album.title)
-                                    .foregroundStyle(.white)
-                                    .lineLimit(1)
-                                Text("\(album.artistName) · \(album.tracks.count) songs")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                            }
-                        }
-                        .tag(album.id)
+                        albumRow(album)
                     }
                 }
             }
