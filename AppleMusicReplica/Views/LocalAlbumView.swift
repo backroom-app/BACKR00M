@@ -153,7 +153,7 @@ struct LocalAlbumView: View {
     /// archived, paths gone): previously this dismissed silently and read
     /// as "delete doesn't do shit" with no signal about which half failed.
     @State private var deleteNothingFound = false
-    @Environment(\.dismiss) private var dismiss
+    @AlbumPageDismiss private var dismiss
 
     @ObservedObject private var library = MediaLibrary.shared
     @StateObject private var page: LocalAlbumPageModel
