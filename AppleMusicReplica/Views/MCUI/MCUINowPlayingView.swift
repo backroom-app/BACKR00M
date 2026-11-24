@@ -1614,10 +1614,78 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1ce025460
-        var body: some View { unread_1ce023e44() }
+        var body: some View { fn_1ce023e44() }
 
-        // UNREAD 0x1ce023e44
-        func unread_1ce023e44() -> some View { fatalError("UNREAD 0x1ce023e44") }
+        // 0x1ce023e44
+        func fn_1ce023e44() -> some View {
+            Color.clear   // 0x1d014be10
+                .overlay(alignment: .top) { fn_1ce024574() }   // 0x1d014c710, 0x1ce025c00, 0x1d014b9d0
+                .accessibilityAddTraits(.isImage)   // 0x1d0149880, 0x1d014b6a0
+                .accessibilityLabel(String(localized: "Media Artwork", bundle: .mediaCoreUI, locale: .current,
+                                           comment: "Accessibility Label for artwork"))   // 0x1d013d470, 0x1cdeb16c0, 0x1d015f380, 0x1cdeef1c8, 0x1d0148b20
+        }
+
+        // 0x1ce024574
+        @ViewBuilder
+        func fn_1ce024574() -> some View {
+            Layout(scale: __artworkScale.wrappedValue) {   // 0x1d014c880, 0x1ce025c0c, 0x1cdfa63c8
+                fn_1ce024e58()
+            }
+            .modifier(MCUI.ArtworkPaddingModifier())   // 0x1d014ba30, 0x1ce025c18
+            .onChange(of: deviceMetrics.layout, initial: true) { fn_1ce02509c() }   // 0x1cdec2854, 0x1ce025c48, 0x1ce025c78, 0x1d014ba60
+            .onChange(of: defaultArtwork.isExpanded, initial: false) { fn_1ce025200() }   // 0x1cdecc4dc, 0x1ce1fea20, 0x1ce025c60, 0x1ce025c78, 0x1d014ba60
+        }
+
+        // 0x1ce024e58
+        @ViewBuilder
+        func fn_1ce024e58() -> some View {
+            if activeArtworkPlacement == .default || activeArtworkPlacement == .background {   // 0x1cdece438
+                ForEach(geometryIDs, id: \.self) { ArtworkPlaceholder(geometryID: $0) }   // 0x1ce1feb88, 0x1ce025d40, 0x1cded84cc, 0x1cdee8944
+            }
+        }
+
+        // 0x1ce02509c
+        func fn_1ce02509c() {
+            let isExpanded = defaultArtwork.isExpanded   // 0x1cdecc4dc, 0x1ce1fea20
+            guard let layout = deviceMetrics.layout else { return }   // 0x1cdec2854
+            __artworkScale.wrappedValue = isExpanded ? 1 : (layout == .compactLandscape ? 0.95 : 0.73)   // 0x1ce1fe9c8, 0x1d014c890
+        }
+
+        // 0x1ce025200
+        func fn_1ce025200() {
+            MCUI.fn_1ce1b35e4(.default, 1) { fn_1ce025264() }   // 0x1d014c800, 0x1ce025d10, 0x1ce1b35e4
+        }
+
+        // 0x1ce025264
+        func fn_1ce025264() {
+            let isExpanded = defaultArtwork.isExpanded   // 0x1cdecc4dc, 0x1ce1fea20
+            guard let layout = deviceMetrics.layout else { return }   // 0x1cdec2854
+            __artworkScale.wrappedValue = isExpanded ? 1 : (layout == .compactLandscape ? 0.95 : 0.73)   // 0x1ce1fe9c8, 0x1d014c890
+        }
+
+        // 0x1ce23fee0
+        private struct Layout: SwiftUI.Layout {
+            typealias Cache = Void   // 0x1cdef0478
+            var scale: CGFloat
+
+            // 0x1cdf4985c
+            func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+                proposal.replacingUnspecifiedDimensions()
+            }
+
+            // 0x1ce0253d8
+            func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+                fn_1ce025ed0(bounds, subviews)
+            }
+
+            // 0x1ce025ed0
+            func fn_1ce025ed0(_ bounds: CGRect, _ subviews: Subviews) {
+                for subview in subviews {
+                    let size = subview.sizeThatFits(ProposedViewSize(width: bounds.width * scale, height: bounds.height * scale))   // 0x1d0148560
+                    subview.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: ProposedViewSize(size))   // 0x1d014e5f0, 0x1d014e600, 0x1d014c980, 0x1d0148570
+                }
+            }
+        }
     }
 
     // 0x1ce247284
@@ -1645,6 +1713,40 @@ extension MCUI.NowPlayingView {
 }
 
 extension MCUI {
+    // 0x1ce23fea4
+    fileprivate struct ArtworkPaddingModifier: ViewModifier {
+        @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment   // 0x1ce1feb58
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: NPVM.DeviceMetrics   // 0x1ce1fea70
+
+        // 0x1ce025684
+        func body(content: Content) -> some View { fn_1ce02551c(content) }
+
+        // 0x1ce02551c
+        func fn_1ce02551c(_ content: Content) -> some View {
+            var leading: CGFloat = 0
+            var trailing: CGFloat = 0
+            if !fn_1ce025464() {
+                leading = -deviceMetrics.layoutMargins.leading   // 0x1cdec2854
+                trailing = -deviceMetrics.layoutMargins.trailing
+            }
+            return content
+                .padding(.leading, leading)   // 0x1d014a7a0, 0x1d0147f80
+                .padding(.trailing, trailing)   // 0x1d014a7c0, 0x1d0147f80
+        }
+
+        // 0x1ce025464
+        func fn_1ce025464() -> Bool {
+            let treatment = artworkTreatment   // 0x1cded7934, 0x1cded7ea4
+            if treatment is NPVM.NowPlayingMPCVideoOutputArtworkTreatment {   // 0x1cdfcca24
+                switch deviceMetrics.layout! {   // 0x1cdec2854
+                case .compact, .regular: return false
+                default: return true
+                }
+            }
+            return true   // 0x1cdebcad8
+        }
+    }
+
     // 0x1ce23aae8
     struct FullWindowHostedContentView<A: NowPlayingController>: View {
         @RootController<A> var controller
