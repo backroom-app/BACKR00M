@@ -1,6 +1,6 @@
 # AppleMusicReplica (Backroom)
 
-Run `./gate.sh` before every commit. Build and install only with `scripts/sign-install.sh`.
+Commit right away; `./gate.sh` runs in the background after each reply, and a failure comes back to fix. Build and install only with `scripts/sign-install.sh`.
 
 ## Rules and what enforces them
 
