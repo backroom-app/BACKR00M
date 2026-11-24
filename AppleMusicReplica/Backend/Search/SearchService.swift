@@ -154,6 +154,7 @@ final class SearchService: ObservableObject {
     }
     private var cache = LRUCache<String, Cached>(limit: 20)
     private var searchTask: Task<Void, Never>?
+    private var albumTask: Task<[OnlineAlbum], Never>?
 
     private init() {}
 
@@ -172,6 +173,8 @@ final class SearchService: ObservableObject {
     func search(_ rawQuery: String, limit: Int = 25) {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         searchTask?.cancel()
+        albumTask?.cancel()
+        albumTask = nil
 
         guard query.count >= 2 else {
             sections = []
@@ -189,6 +192,9 @@ final class SearchService: ObservableObject {
         // never show the previous query's rows (the cached branch refills
         // this when it has that query's albums).
         self.albums = []
+        sections = []
+        alternateSources = [:]
+        rows = []
 
         // Paint cached results immediately if we have them; the fresh pass
         // below replaces them when it lands.
@@ -265,7 +271,9 @@ final class SearchService: ObservableObject {
             // Every id Apple's *search* API already returned is a row we already
             // have, byte for byte (same `ITunesProvider.item` mapping): drop those.
             let known = Set((outcomes.first { $0.id == .itunes }?.hits ?? []).compactMap(\.appleStoreID))
-            async let albumResults = self.albumFanOut(query: query, limit: limit)
+            guard !Task.isCancelled else { return }
+            let albumLookup = Task { await self.albumFanOut(query: query, limit: limit) }
+            self.albumTask = albumLookup
             let ranked = rankedAll.filter { !known.contains($0.appleStoreID ?? "") }
             lap("rankedRows")
 
@@ -345,7 +353,9 @@ final class SearchService: ObservableObject {
                          stillSearching: true)
 
             // Album pass finished: merge and repaint.
-            let albums = await albumResults
+            let albums = await withTaskCancellationHandler {
+                await albumLookup.value
+            } onCancel: { albumLookup.cancel() }
             guard !Task.isCancelled else { return }
             self.publish(merged, ranking: order, rankedList: rankedList,
                          albums: albums, isShowingCached: fresh.isEmpty,
@@ -487,6 +497,8 @@ final class SearchService: ObservableObject {
 
     func clear() {
         searchTask?.cancel()
+        albumTask?.cancel()
+        albumTask = nil
         sections = []
         alternateSources = [:]
         albums = []
