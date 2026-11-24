@@ -86,11 +86,28 @@ extern float UIAnimationDragCoefficient(void);
 @property (nonatomic, readonly, nullable) NSObject *endpointObject;
 @end
 
+@interface MPVolumeController : NSObject
+- (BOOL)isVolumeControlAvailable;
+@property (nonatomic, strong, nullable) id dataSource;
+@end
+
 @interface MPVolumeSlider : UISlider
+- (instancetype)initWithFrame:(CGRect)frame style:(NSInteger)style;
+@property (nonatomic, strong, nullable) MPVolumeController *volumeController;
+- (void)updateVolume;
+@property (nonatomic) CGFloat expansionFactor;
+@property (nonatomic) UIEdgeInsets hitRectInsets;
+@property (nonatomic, strong, nullable) MPAVRoute *groupRoute;
+- (void)_setIsOffScreen:(BOOL)offScreen;
 @end
 
 @interface NSObject (AMRPrivateMCUIEndpointObject)
 @property (nonatomic, readonly) NSInteger connectionType;
+@property (nonatomic, readonly, nullable) NSArray<NSObject *> *outputDevices;
+@end
+
+@interface NSObject (AMRPrivateMCUIOutputDevice)
+@property (nonatomic, readonly) uint32_t deviceType;
 @end
 
 @interface MPAVRoutingController : NSObject
