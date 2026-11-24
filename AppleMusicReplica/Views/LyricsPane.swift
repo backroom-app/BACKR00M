@@ -71,9 +71,10 @@ struct LyricsPane: View {
     @State private var lyricNow: TimeInterval = 0
     private let lyricTimer = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
 
-    private struct OpenMeaning: Equatable {
+    private struct OpenMeaning: Equatable, Identifiable {
         let lineIndex: Int
         let text: String
+        var id: Int { lineIndex }
     }
 
     /// Index of the line that should read as "now" — the last line whose
@@ -243,9 +244,7 @@ struct LyricsPane: View {
         guard let lyrics else { return }
         let all = meaningIndices(lyrics)
         guard let at = all.firstIndex(of: index), all.indices.contains(at + delta) else { return }
-        selectedMeaning = nil
-        let next = all[at + delta]
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { openMeaning(at: next) }
+        openMeaning(at: all[at + delta])
     }
 
     private var geniusSearchURL: URL? {
@@ -291,14 +290,14 @@ struct LyricsPane: View {
                     onEdges(top, bottom)
                 })
                 .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
-                // "Tap anywhere" dismissal for the annotation bubble: taps on
-                // line Buttons never reach here (buttons consume their own
-                // taps), so this only fires on empty space and padding. One
-                // bubble at a time is enforced by construction — opening
-                // another line replaces the previous one.
-                .onTapGesture {
-                    guard selectedMeaning != nil else { return }
-                    withAnimation(.easeInOut(duration: 0.18)) { selectedMeaning = nil }
+                .sheet(item: $selectedMeaning) { open in
+                    if let lyrics {
+                        MeaningSheet(meaning: open.text,
+                                     position: meaningIndices(lyrics).firstIndex(of: open.lineIndex).map { $0 + 1 } ?? 1,
+                                     count: meaningIndices(lyrics).count,
+                                     geniusURL: geniusSearchURL,
+                                     step: { stepMeaning(from: open.lineIndex, by: $0) })
+                    }
                 }
                 // FIX(lyrics-follow): the follow must be armed by a TAP, not
                 // blocked by one. The old guard disabled all follow once the
@@ -382,19 +381,6 @@ struct LyricsPane: View {
         }
         .onTapGesture { if let time = line.time { onSeek(time) } }
         .onLongPressGesture(minimumDuration: 0.35) { openMeaning(at: index) }
-        .popover(isPresented: Binding(
-            get: { selectedMeaning?.lineIndex == index },
-            set: { if !$0, selectedMeaning?.lineIndex == index { selectedMeaning = nil } }
-        )) {
-            if let lyrics, let meaning = line.meaning {
-                MeaningPopover(meaning: meaning,
-                               position: meaningIndices(lyrics).firstIndex(of: index).map { $0 + 1 } ?? 1,
-                               count: meaningIndices(lyrics).count,
-                               geniusURL: geniusSearchURL,
-                               step: { stepMeaning(from: index, by: $0) })
-                    .presentationCompactAdaptation(.popover)
-            }
-        }
         .animation(.easeInOut(duration: 0.22), value: isActive)
         .accessibilityAddTraits(line.time != nil ? .isButton : [])
         .accessibilityAction(named: "Show meaning") { openMeaning(at: index) }
@@ -537,22 +523,34 @@ struct LyricsPane: View {
     }
 }
 
-/// The glass card that shows a Genius annotation under its tapped line. Lives
-/// inline in the pane's scroll content (see LyricsPane) so it scrolls with the
-/// lyrics and can never be clipped by the fixed viewport or the fade mask. The
-/// full annotation text is kept — a long one just makes the card taller inside
-/// the pane's scroll, rather than needing a scroller inside the scroller.
-/// A lyric's Genius meaning: glass popover, height fits the text, Open in Genius,
-/// and previous/next when the song has more annotated lines (owner).
-private struct MeaningPopover: View {
+private struct MeaningSheet: View {
     let meaning: String
     let position: Int
     let count: Int
     let geniusURL: URL?
     let step: (Int) -> Void
     @Environment(\.openURL) private var openURL
+    @State private var contentHeight: CGFloat?
+
+    private var detent: PresentationDetent {
+        guard let contentHeight, contentHeight < UIScreen.main.bounds.height / 2 else { return .medium }
+        return .height(contentHeight)
+    }
 
     var body: some View {
+        ScrollView {
+            content
+                .padding(20)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents([detent])
+        .presentationDragIndicator(.visible)
+        .preferredColorScheme(.dark)
+        .glassPresentationBackground()
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Genius")
@@ -572,15 +570,10 @@ private struct MeaningPopover: View {
             }
             .buttonStyle(.plain)
             .font(.system(size: 14, weight: .semibold))
-            ScrollView {
-                Text(meaning)
-                    .font(.system(size: 15))
-                    .lineSpacing(3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(maxHeight: 320)
-            .fixedSize(horizontal: false, vertical: true)
+            Text(meaning)
+                .font(.subheadline)
+                .lineSpacing(3)
+                .frame(maxWidth: .infinity, alignment: .leading)
             if let geniusURL {
                 Button { openURL(geniusURL) } label: {
                     Label("Open in Genius", systemImage: "arrow.up.right.square")
@@ -590,7 +583,6 @@ private struct MeaningPopover: View {
                 .foregroundStyle(ModSettings.accent)
             }
         }
-        .arrowPopoverStyle(width: 300)
     }
 }
 
