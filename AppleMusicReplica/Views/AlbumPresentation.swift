@@ -40,38 +40,31 @@ enum AlbumPresentation {
     private static func rowTitleAndArtists(track: MediaItem, albumArtists: String?)
         -> (title: String, artists: String?) {
         let split = TrackerRules.splitTitleFeature(track.title)
-        let base = featureSubtitle(trackArtist: track.artistName, albumArtists: albumArtists)
-        guard let featured = split.featured else { return (track.title, base) }
         let host = track.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !host.isEmpty else { return (split.title, base) }
-        if host.localizedCaseInsensitiveContains(featured) { return (split.title, base) }
-        guard base != nil else { return (split.title, "feat. \(featured)") }
-        return (split.title, "\(host) feat. \(featured)")
+        let credited = creditNames(host) + creditNames(split.featured ?? "")
+        let album = albumArtists?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let known = Set((album.isEmpty ? creditNames(host) : creditNames(album)).map(creditKey))
+        var seen = known
+        let guests = credited.filter { seen.insert(creditKey($0)).inserted }
+        let feat = guests.isEmpty ? nil : "feat. \(guests.joined(separator: ", "))"
+        guard album.isEmpty, !host.isEmpty else { return (split.title, feat) }
+        return (split.title, feat.map { "\(host) \($0)" } ?? host)
     }
 
-    /// Nil when the track is just the album artist (no subtitle); the
-    /// track's own artist string otherwise. Comparison is folded and
-    /// "contains"-tolerant: "Playboi Carti" vs "Playboi Carti, Lil Uzi
-    /// Vert" still reads as the album artist plus features.
-    private static func featureSubtitle(trackArtist: String,
-                                        albumArtists: String?) -> String? {
-        let track = trackArtist.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !track.isEmpty else { return nil }
-        guard let album = albumArtists?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !album.isEmpty else { return track }
-        let fold: (String) -> String = {
-            $0.folding(options: [.diacriticInsensitive, .caseInsensitive],
-                       locale: .current).lowercased()
-        }
-        let names: (String) -> Set<String> = { credit in
-            let joined = credit.replacingOccurrences(
-                of: #"\s*[,&;/]\s*|\s+(?:and|feat\.?|ft\.?|featuring|with)\s+"#,
-                with: "|", options: [.regularExpression, .caseInsensitive])
-            return Set(joined.components(separatedBy: "|").map {
-                fold($0.trimmingCharacters(in: .whitespacesAndNewlines))
-            }.filter { !$0.isEmpty })
-        }
-        return names(track) == names(album) ? nil : track
+    private static func creditNames(_ credit: String) -> [String] {
+        credit
+            .replacingOccurrences(of: #"[,&;/()\[\]]"#, with: " | ", options: .regularExpression)
+            .replacingOccurrences(of: #"(?:^|\s)(?:and|x|feat\.?|ft\.?|featuring|with)(?=\s)"#,
+                                  with: " | ", options: [.regularExpression, .caseInsensitive])
+            .components(separatedBy: "|")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    private static func creditKey(_ name: String) -> String {
+        name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .lowercased()
+            .filter { !$0.isWhitespace }
     }
 
     /// Canonical album play order: disc number, then track number, then
