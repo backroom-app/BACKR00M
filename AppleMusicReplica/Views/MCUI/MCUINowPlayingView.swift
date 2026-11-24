@@ -1808,13 +1808,6 @@ extension MCUI {
         }
     }
 
-    // 0x1ce23f93c
-    struct NowPlayingTrackSection {
-        let title: String
-        let startTime: Double
-        let endTime: Double
-    }
-
     // 0x1ce23fa0c
     struct NowPlayingTrackSectionKey: EnvironmentKey {
         static var defaultValue: NowPlayingTrackSection? { nil }   // 0x1ce02138c
@@ -1849,9 +1842,6 @@ extension MCUI.NPVM.TrackSections {
 
     // UNREAD 0x1ce01f4ac
     func unread_1ce01f4ac(_ time: Double) -> MCUI.NPVM.RelativePlayheadPosition? { fatalError("UNREAD 0x1ce01f4ac") }
-
-    // UNREAD 0x1ce01e9b8
-    func unread_1ce01e9b8(_ oldValue: MCUI.NPVM.RelativePlayheadPosition?) { fatalError("UNREAD 0x1ce01e9b8") }
 }
 
 extension View {
