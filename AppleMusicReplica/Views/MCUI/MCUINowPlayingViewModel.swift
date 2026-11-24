@@ -40,7 +40,7 @@ enum NPVM {
     // 0x1ce23a3bc, 0x1ce23a1d4
     // 0x1ce23ea6c
     // 0x1ce23f9e8
-    enum RelativePlayheadPosition { case inSection(index: Int), betweenSections(playedSectionCount: Int) }
+    enum RelativePlayheadPosition: Equatable { case inSection(index: Int), betweenSections(playedSectionCount: Int) }   // 0x1ce0175c8, 0x1ce01f2b8
     // 0x1ce240424
     enum TransportButtonAction { case tap, holdBegin, holdEnd }
     // 0x1ce24057c, 0x1ce240560
@@ -97,10 +97,25 @@ enum NPVM {
 }
 @Observable final class TrackSections {
     var sections: [Cell] = []   // 0x1cdec8844
+    var annotation: Text? = nil   // 0x1cdec884c
+    var playheadPosition: RelativePlayheadPosition? = nil {   // 0x1cdec8854, 0x1cdec885c, 0x1ce01f28c
+        didSet { unread_1ce01e9b8(oldValue) }   // 0x1ce01f324, 0x1ce02164c
+    }
     var isExpanded: Bool = false   // 0x1cdec885c
     @ObservationIgnored var platterFrame: CGRect = .zero   // 0x1cdec8860
     // 0x1ce23f9a0
-    class Cell {}
+    class Cell {
+        let section: MCUI.NowPlayingTrackSection
+        let widestFormattedTimeRemaining: String
+        let formattedDuration: String
+        let axDurationFormatted: String
+        init(section: MCUI.NowPlayingTrackSection, widestFormattedTimeRemaining: String, formattedDuration: String, axDurationFormatted: String) {
+            self.section = section
+            self.widestFormattedTimeRemaining = widestFormattedTimeRemaining
+            self.formattedDuration = formattedDuration
+            self.axDurationFormatted = axDurationFormatted
+        }
+    }
 }
 @Observable final class AppIntents {
     var appEntityIdentifier: EntityIdentifier?   // 0x1ce24b70c, 0x1e7910f28
