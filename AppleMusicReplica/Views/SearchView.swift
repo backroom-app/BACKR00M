@@ -55,6 +55,7 @@ struct SearchView: View {
     /// where SwiftUI wants it.
     @State private var openAlbum: OnlineAlbum?
     @State private var pendingAdd: PendingPlaylistAdd?
+    @State private var showModules = false
 
     private var scopeSwitcher: some View {
         Picker("Search scope", selection: $scope) {
@@ -154,6 +155,13 @@ struct SearchView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .bottomBar) {
+                    HeaderTrailingIcon(systemName: "puzzlepiece.extension.fill") { showModules = true }
+                        .accessibilityLabel("Modules")
+                }
+            }
+            .navigationDestination(isPresented: $showModules) { ModulesScreen() }
             .onChange(of: query) { _, newValue in apply(newValue) }
             .onSubmit(of: .search) { rememberSearch(query) }
             #if DEBUG
