@@ -347,7 +347,7 @@ struct SearchView: View {
                     Text("Recent Searches")
                     Spacer()
                     Button("Clear") { recentSearchesRaw = "" }
-                        .font(.system(size: 15))
+                        .buttonStyle(.universalCompact)
                 }
             }
         }

@@ -403,9 +403,13 @@ enum AppleArtistPageFetch {
     static func fetch(artistID: String, artistName: String) async -> AppleArtistPage {
         async let html = html(artistID: artistID)
         async let moduleBio = ModuleRegistry.shared.artistBio(artistName)
+        async let facts = AppleSearchSuggestions.shared.artistFacts(artistID: artistID)
         var page = AppleArtistPage()
         guard let html = await html else {
             page.bio = await moduleBio
+            let artistFacts = await facts
+            page.bornDate = artistFacts.born
+            page.origin = artistFacts.from
             return page
         }
         if let range = html.range(of: "property=\"og:image\" content=\"") {
@@ -438,9 +442,9 @@ enum AppleArtistPageFetch {
         page.genres = parseGenres(html)
         // The ⓘ facts ride on one amp-api call — Born/From only exist there,
         // the page HTML carries just the bio sentence.
-        let facts = await AppleSearchSuggestions.shared.artistFacts(artistID: artistID)
-        page.bornDate = facts.born
-        page.origin = facts.from
+        let artistFacts = await facts
+        page.bornDate = artistFacts.born
+        page.origin = artistFacts.from
         return page
     }
 

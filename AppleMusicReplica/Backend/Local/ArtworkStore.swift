@@ -473,6 +473,11 @@ enum ArtworkStore {
             }
         }
 
+        let live = RegistryPrune.keepingLive(registry, liveKeys: Set(byAlbum.keys))
+        if live.count != registry.count {
+            registry = live
+            registryChanged = true
+        }
         if registryChanged { saveRegistry(registry) }
         return didChange
     }
@@ -610,8 +615,8 @@ enum ArtworkStore {
 
         var albums: [AlbumArtworkOptions] = []
         for albumKey in registry.keys.sorted() {
-            guard let record = registry[albumKey] else { continue }
-            let discRows = rowsByDisc[albumKey] ?? [:]
+            guard let record = registry[albumKey],
+                  let discRows = rowsByDisc[albumKey], !discRows.isEmpty else { continue }
             let discs: [DiscArtworkOptions] = record.discs
                 .sorted { $0.disc < $1.disc }
                 .map { discRecord in

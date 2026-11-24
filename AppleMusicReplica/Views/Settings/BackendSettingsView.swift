@@ -191,6 +191,8 @@ struct BackendSettingsView: View {
                         message = "Signed out."
                     }
                 }
+                .buttonStyle(.universal)
+                .universalButtonRow()
             } else {
                 TextField("last.fm username", text: $username)
                     .textInputAutocapitalization(.never)
@@ -329,6 +331,8 @@ struct BackendSettingsView: View {
                     Button("Remove all \(missingTracks.count) missing songs", role: .destructive) {
                         deleteMissing(Set(missingTracks.map(\.id)))
                     }
+                    .buttonStyle(.universal)
+                    .universalButtonRow()
                 }
             }
         }
@@ -405,7 +409,7 @@ struct BackendSettingsView: View {
                     .lineLimit(1)
                 Spacer()
                 Button("Clear") { mod.pinnedArtworkTrack = nil }
-                    .font(.footnote)
+                    .buttonStyle(.universalCompact)
             }
         } else {
             Text("No cover chosen — each song shows its own (or none).")
@@ -420,7 +424,8 @@ struct BackendSettingsView: View {
                 MusicBackend.shared.player.republishNowPlaying()
             }
         }
-        .font(.footnote)
+        .buttonStyle(.universal)
+        .universalButtonRow()
         .disabled(MusicBackend.shared.player.currentTrack == nil)
     }
 
@@ -443,6 +448,8 @@ struct BackendSettingsView: View {
                 Button("Disconnect", role: .destructive) {
                     spotify.isEnabled = false
                 }
+                .buttonStyle(.universal)
+                .universalButtonRow()
             } else {
                 if let error = spotifyClient.lastError, spotify.isEnabled || spotifyBusy {
                     Label(error, systemImage: "exclamationmark.triangle")

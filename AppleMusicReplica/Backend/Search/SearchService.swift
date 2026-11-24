@@ -493,10 +493,24 @@ final class SearchService: ObservableObject {
         guard let provider = providers.first(where: { $0.id == artist.provider }) else {
             throw SearchError.unavailable(artist.provider.displayName)
         }
-        async let songs = provider.artistSongs(artist.artistID)
-        async let albums = provider.artistAlbums(artist.artistID)
-        async let videos = provider.artistVideos(artist.artistID)
-        async let page = AppleArtistPageFetch.fetch(artistID: artist.artistID, artistName: artist.name)
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let since: @Sendable () -> Int = { Int((CFAbsoluteTimeGetCurrent() - t0) * 1000) }
+        async let songs = { () async throws -> [MediaItem] in
+            defer { NSLog("[AMR-PERF] artist call songs done at %dms", since()) }
+            return try await provider.artistSongs(artist.artistID)
+        }()
+        async let albums = { () async throws -> [OnlineAlbum] in
+            defer { NSLog("[AMR-PERF] artist call albums done at %dms", since()) }
+            return try await provider.artistAlbums(artist.artistID)
+        }()
+        async let videos = { () async throws -> [OnlineVideo] in
+            defer { NSLog("[AMR-PERF] artist call videos done at %dms", since()) }
+            return try await provider.artistVideos(artist.artistID)
+        }()
+        async let page = { () async -> AppleArtistPage in
+            defer { NSLog("[AMR-PERF] artist call apple page done at %dms", since()) }
+            return await AppleArtistPageFetch.fetch(artistID: artist.artistID, artistName: artist.name)
+        }()
         let (s, a, v, p) = try await (songs, albums, videos, page)
         return (reorder(songs: s, to: p.topSongOrder), a, v, p.bannerURL, p)
     }

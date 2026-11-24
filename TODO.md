@@ -79,7 +79,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Review the whole app cache, including the user tapping immediately before data is ready: what is cached, how long, what happens on edge cases (owner: "the cache system is bad").
 
 ## Buttons
-- [ ] Switch most buttons to the universal style (15 of ~110 use it) and ban the plain style in gate.sh; list the ones that cannot be universal.
+- [x] Standalone text buttons are universal; gate blocks plain ones (text-button-universal.py).
 - [ ] (?) The 6 balloon popovers: turn into bottom sheets, or keep as balloons with white buttons?
 - [ ] Create tab: no button style yet (owner to design; likely black background, no album art). Its accent colors stay until then.
-- [ ] Album artwork (Settings) lists 16*29 twice: the second copy has no cover file (blank tile). Find where the stale album entry comes from.
+- [x] Album artwork listed 16*29 twice: stale artist-variant entries; now only albums with songs in the library show.

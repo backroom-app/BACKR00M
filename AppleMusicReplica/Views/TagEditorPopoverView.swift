@@ -47,9 +47,8 @@ struct TagEditorPopoverView: View {
                                 pasteArtworkFromClipboard()
                             } label: {
                                 Label("Paste Image from Clipboard", systemImage: "doc.on.clipboard")
-                                    .font(.system(size: 13))
-                                    .foregroundStyle(.white.opacity(0.85))
                             }
+                            .buttonStyle(.universalCompact)
                         }
                     }
                 }
@@ -100,6 +99,8 @@ struct TagEditorPopoverView: View {
                     Button("Reset to Embedded File Tags", role: .destructive) {
                         resetOverrides()
                     }
+                    .buttonStyle(.universal)
+                    .universalButtonRow()
                 }
             }
             .navigationTitle(isSingleTrack ? "Edit Song Tags" : "Edit Album Tags")

@@ -150,7 +150,7 @@ private struct AlbumArtworkEditor: View {
                         } label: {
                             Label("Use automatic (most common)", systemImage: "wand.and.stars")
                         }
-                        .font(.footnote)
+                        .buttonStyle(.universalCompact)
                     }
                 }
             }
