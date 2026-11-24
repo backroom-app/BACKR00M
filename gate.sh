@@ -60,5 +60,6 @@ scripts/tests/artist-play.test.sh || exit 1
 scripts/tests/toolbar-no-tint.test.sh || exit 1
 scripts/tests/favorite-symbol.test.sh || exit 1
 scripts/tests/favorite-symbol-guard.test.sh || exit 1
+scripts/tests/favorites-file.test.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json || exit 1
 scripts/app-typecheck.sh || exit 1
