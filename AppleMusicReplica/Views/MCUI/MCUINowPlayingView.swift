@@ -926,10 +926,32 @@ extension MCUI.NowPlayingView {
         init() {}
 
         // 0x1ce1101a8
-        var body: some View { unread_1ce1100a0() }
+        var body: some View { fn_1ce1100a0() }
 
-        // UNREAD 0x1ce1100a0
-        func unread_1ce1100a0() -> some View { fatalError("UNREAD 0x1ce1100a0") }
+        // 0x1ce1100a0
+        func fn_1ce1100a0() -> some View {
+            ContentView()   // 0x1ce1100f0
+        }
+
+        // 0x1ce246d34
+        struct ContentView: View {
+            @Environment(MCUI.NPVM.TransportControls.self) var transportControls
+            @Environment(\.mcuiArtworkNamespace) var namespace
+            @Environment(\.mcuiDeviceMetrics.layoutMargins) var layoutMargins
+
+            // 0x1ce1100f0
+            init() {
+                _transportControls = Environment(MCUI.NPVM.TransportControls.self)   // 0x1cded0234, 0x1ce114c18, 0x1d0148150
+                _namespace = Environment(\.mcuiArtworkNamespace)   // 0x1ce20c0c8
+                _layoutMargins = Environment(\.mcuiDeviceMetrics.layoutMargins)   // 0x1ce20c108
+            }
+
+            // 0x1ce11188c
+            var body: some View { unread_1ce1101b4() }
+
+            // UNREAD 0x1ce1101b4
+            func unread_1ce1101b4() -> some View { fatalError("UNREAD 0x1ce1101b4") }
+        }
     }
 
     // 0x1ce23a9d4
@@ -966,10 +988,68 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1ce0f6dbc
-        var body: some View { unread_1ce0f6690() }
+        var body: some View { fn_1ce0f6690() }
 
-        // UNREAD 0x1ce0f6690
-        func unread_1ce0f6690() -> some View { fatalError("UNREAD 0x1ce0f6690") }
+        // 0x1ce0f6690
+        func fn_1ce0f6690() -> some View {
+            VStack(alignment: .center, spacing: nil) {   // 0x1d0149970, 0x1d014c2d0, 0x1ce0f80bc, 0x1ce0f69b4
+                ContentView()   // 0x1ce0f6c5c
+                if deviceMetrics.layout == .regularExtended {   // 0x1cdec2854
+                    FooterButtons()   // 0x1ce11a4d0
+                }
+                // 0x1cdec023c
+            }
+            .fn_1cdfdc360(deviceMetrics.layoutMargins)   // 0x1cdec2854, 0x1cdfdc360
+            .padding(.bottom, deviceMetrics.layoutMargins.bottom)   // 0x1d014a790, 0x1cdec2854, 0x1d014ba00
+        }
+    }
+
+    // 0x1ce2462dc
+    fileprivate struct ContentView: View {
+        @MCUI.RootController<A> var controller
+        @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics
+        @Environment(\.displayedHostedContent) var hostedContent
+        @Environment(MCUI.NPVM.WindowProperties.self) var windowProperties
+        @Environment(\.mcuiArtworkNamespace) var namespace
+        @Environment(MCUI.NPVM.TrackSections.self) var trackSections
+
+        // 0x1ce0f6c5c
+        init() {
+            _controller = MCUI.RootController<A>()   // 0x1cdebdf88
+            _artworkTreatment = Environment(\.mcuiDisplayedArtworkTreatment)   // 0x1ce20aa10
+            _deviceMetrics = Environment(\.mcuiDeviceMetrics)   // 0x1ce20a8d0
+            _hostedContent = Environment(\.displayedHostedContent)   // 0x1ce20aa38
+            _windowProperties = Environment(MCUI.NPVM.WindowProperties.self)   // 0x1cdeb0e54, 0x1d0148150
+            _namespace = Environment(\.mcuiArtworkNamespace)   // 0x1ce20aa60
+            _trackSections = Environment(MCUI.NPVM.TrackSections.self)   // 0x1cded3764, 0x1d0148150
+        }
+
+        // 0x1ce0f8ab8
+        var body: some View { unread_1ce0f6f34() }
+
+        // UNREAD 0x1ce0f6f34
+        func unread_1ce0f6f34() -> some View { fatalError("UNREAD 0x1ce0f6f34") }
+    }
+
+    // 0x1ce247548
+    struct FooterButtons: View {
+        @MCUI.RootController<A> var controller
+        @EnvironmentObject var debug: MCUI.NPVM.Debug
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: MCUI.NPVM.DeviceMetrics
+
+        // 0x1ce11a4d0
+        init() {
+            _controller = MCUI.RootController<A>()   // 0x1cdebdf88
+            _debug = EnvironmentObject()   // 0x1ce0b9ff4, 0x1ce120674, 0x1d0148f80
+            _deviceMetrics = Environment(\.mcuiDeviceMetrics)   // 0x1ce20d708
+        }
+
+        // 0x1ce11b6e8
+        var body: some View { unread_1ce11aaf0() }
+
+        // UNREAD 0x1ce11aaf0
+        func unread_1ce11aaf0() -> some View { fatalError("UNREAD 0x1ce11aaf0") }
     }
 
     // 0x1ce24a594
@@ -989,6 +1069,14 @@ extension MCUI.NowPlayingView {
             let provider = controller.viewProvider   // 0x1cded78c8, 0x1ce176c38
             return provider.view(for: MCUI.NowPlayingLookupID(id: .internal("Overlay")))   // 0x1ce213860, 0x1cdeebf70, 0x1cdeea158
         }
+    }
+}
+
+extension View {
+    // 0x1cdfdc360
+    func fn_1cdfdc360(_ insets: EdgeInsets) -> some View {
+        padding(.leading, insets.leading)   // 0x1d014a7a0, 0x1d014ba00
+            .padding(.trailing, insets.trailing)   // 0x1d014a7c0, 0x1d014ba00
     }
 }
 
