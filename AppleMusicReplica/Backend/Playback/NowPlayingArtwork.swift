@@ -194,30 +194,21 @@ final class NowPlayingArtworkStore {
         Self.pruneDiskCache()
     }
 
-    /// Synchronous lookup used while publishing now-playing info. Local covers
-    /// decode here (once per track); remote covers only return if `prepare`
-    /// has already cached them, so this never blocks on the network.
+    /// Synchronous lookup used while publishing now-playing info. Returns only
+    /// covers `prepare` has already decoded; otherwise starts `prepare` off the
+    /// main thread and returns nil.
     func artwork(for track: MediaItem) -> MPMediaItemArtwork? {
         if let cached = memory[track.id] {
             touch(track.id)
             return cached
         }
-        guard let url = ArtworkStore.rebasedArtworkURL(track.artworkURL),
+        guard ArtworkStore.rebasedArtworkURL(track.artworkURL) != nil,
               !failed.contains(track.id) else { return nil }
 
-        guard url.isFileURL else {
-            Task {
-                if await prepare(for: track) { MusicBackend.shared.player.republishNowPlaying() }
-            }
-            return nil
+        Task {
+            if await prepare(for: track) { MusicBackend.shared.player.republishNowPlaying() }
         }
-        guard let image = UIImage(contentsOfFile: url.path) else {
-            failed.insert(track.id)
-            return nil
-        }
-        let artwork = NowPlayingArtwork.artwork(for: image)
-        store(artwork, for: track.id)
-        return artwork
+        return nil
     }
 
     /// Fetch and cache artwork that is not ready yet. Returns `true` when a
@@ -225,13 +216,12 @@ final class NowPlayingArtworkStore {
     func prepare(for track: MediaItem) async -> Bool {
         if memory[track.id] != nil { return false }
         guard let url = ArtworkStore.rebasedArtworkURL(track.artworkURL) else { return false }
-        if url.isFileURL { return artwork(for: track) != nil }
         guard !inFlight.contains(track.id) else { return false }
 
         inFlight.insert(track.id)
         defer { inFlight.remove(track.id) }
 
-        let disk = Self.diskURL(for: url)
+        let disk = url.isFileURL ? url : Self.diskURL(for: url)
         let cached = await Task.detached(priority: .userInitiated) { () -> UIImage? in
             guard let data = try? Data(contentsOf: disk) else { return nil }
             return NowPlayingArtwork.downsample(data)
@@ -239,6 +229,10 @@ final class NowPlayingArtworkStore {
         if let cached {
             store(NowPlayingArtwork.artwork(for: cached), for: track.id)
             return true
+        }
+        if url.isFileURL {
+            failed.insert(track.id)
+            return false
         }
 
         guard let (data, response) = try? await URLSession.shared.data(from: url) else {
