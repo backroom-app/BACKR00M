@@ -43,14 +43,13 @@ struct ModulesScreen: View {
                     .autocorrectionDisabled()
                     .submitLabel(.go)
                     .onSubmit { addCustom() }
+            } header: {
+                Text("Add by URL")
+            }
+            ListActionSection(footer: message, padded: true) {
                 Button("Add Module") { addCustom() }
                     .buttonStyle(.universal)
                     .disabled(customURL.trimmingCharacters(in: .whitespaces).isEmpty || registry.isBusy)
-                    .universalButtonRow()
-            } header: {
-                Text("Add by URL")
-            } footer: {
-                if let message { Text(message) }
             }
 
             Section {
@@ -265,12 +264,11 @@ private struct ModuleSettingsView: View {
                 }
             }
 
-            ListActionSection(sideInset: ListActionSection<EmptyView>.buttonInset) {
-                Button("Remove Module", role: .destructive) {
+            ListActionSection(padded: true) {
+                DestructiveButton("Remove Module") {
                     ModuleRegistry.shared.uninstall(moduleID: module.moduleID)
                     dismiss()
                 }
-                .buttonStyle(.universalDestructive)
             }
         }
         .navigationTitle(module.name)
