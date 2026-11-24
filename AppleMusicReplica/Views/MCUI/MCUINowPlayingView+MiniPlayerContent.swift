@@ -277,21 +277,6 @@ extension MCUI {
     // 0x1cdff57bc, 0x1cdff57e0
     // 0x1cdff58b8, 0x1cdff58c0
     // 0x1cdebdf88, 0x1ce1f9a40, 0x1cdff5818, 0x1cdff5830, 0x1cdff5844
-    // 0x1cdff4b0c
-    @ViewBuilder
-    func fn_1cdff4b0c() -> some View {
-        HStack(alignment: .center, spacing: nil) { // 0x1cdff5060..0x1cdff5090
-            unread_1cdff4b0c_content() // UNREAD 0x1cdff4b0c
-        }
-    }
-
-    // UNREAD 0x1cdff4b0c
-    func unread_1cdff4b0c_content() -> some View { fatalError("UNREAD 0x1cdff4b0c") }
-
-    // 0x1cdff5020
-    func unread_1cdff4b0c_first<V: View>(_ first: V) -> some View {
-        first.accessibilitySortPriority(3.0)
-    }
     // 0x1cdff4954, 0x1cdff4a6c, 0x1cdee9428
     // 0x1ce23a3d8
     //        0 -> "empty", 1 -> "loading", otherwise -> "populated"      // 0x1cdff49a0..0x1cdff49f0
@@ -312,10 +297,26 @@ extension MCUI.MiniPlayerContentView {
                 ? MCUI.NowPlayingMiniPlayerSpecs.compactSpecs : MCUI.NowPlayingMiniPlayerSpecs.regularSpecs
             let showsAccessories = layout == nil || layout == .regular || layout == .regularExtended   // 0x1cdff47f4..0x1cdff4820
             HStack(alignment: .center, spacing: specs.artworkMetadataSpacing) {     // 0x1cdff483c
-                MCUI.Artwork<A>(metadataModel: viewModel)   // 0x1cdff5220
-                    .accessibilitySortPriority(3.0)         // 0x1cdff500c
-                if unread_1cdff50c4_condition() {   // UNREAD 0x1cdff50c4
-                    HStack(alignment: .center, spacing: nil) {                      // 0x1cdff5060
+                // 0x1cdff734c
+                fn_1cdff4b0c(specs, showsAccessories)
+            }
+            .padding(.top, specs.padding.top)                                       // 0x1cdff4870
+            .padding(.bottom, specs.padding.bottom)                                 // 0x1cdff48a8
+            .accessibilityElement(children: .contain)                               // 0x1cdff48f0
+            .modifier(MCUI.AutomationModifier(identifier: "metadataRegion", attributes: ["state=\(viewModel.contentState)"]))   // 0x1cdff4954..0x1cdff4a6c
+        }
+
+        // 0x1cdff4b0c
+        @ViewBuilder
+        func fn_1cdff4b0c(_ specs: MCUI.NowPlayingMiniPlayerSpecs, _ showsAccessories: Bool) -> some View {
+            // 0x1cdff4fe4
+            MCUI.Artwork<A>(metadataModel: viewModel)
+                // 0x1cdff5020
+                .accessibilitySortPriority(3.0)
+            // 0x1cdff50c4
+            if true {
+                    // 0x1cdff5090
+                    HStack(alignment: .center, spacing: nil) {                      // 0x1cdff7364
                         MCUI.MiniPlayerMetadataView<A>(viewModel: viewModel)        // 0x1cdff5634
                             .accessibilitySortPriority(2.0)                         // 0x1cdff5658
                             .modifier(_GeometryGroupEffect())                       // 0x1cdff5734
@@ -326,18 +327,11 @@ extension MCUI.MiniPlayerContentView {
                             MCUI.CenterAccessories<A>()                             // 0x1cdff5830
                         }
                     }
-                } else {
-                    Spacer(minLength: nil)
-                }
+            } else {
+                Spacer(minLength: nil)
             }
-            .padding(.top, specs.padding.top)                                       // 0x1cdff4870
-            .padding(.bottom, specs.padding.bottom)                                 // 0x1cdff48a8
-            .accessibilityElement(children: .contain)                               // 0x1cdff48f0
-            .modifier(MCUI.AutomationModifier(identifier: "metadataRegion", attributes: ["state=\(viewModel.contentState)"]))   // 0x1cdff4954..0x1cdff4a6c
+            // 0x1cdecc424, 0x1cdec023c
         }
-
-        // UNREAD 0x1cdff50c4
-        private func unread_1cdff50c4_condition() -> Bool { fatalError("UNREAD 0x1cdff50c4") }
     }
 
     // 0x1ce24c138
@@ -1023,7 +1017,6 @@ typealias Word = UInt64
 // 0x1cdff5220, 0x1cdff5244
 
 // 0x1cdff5248
-func unread_1cdff5248(_ objectArgument: Any, _ objectFlag: Any) -> Never { fatalError("UNREAD 0x1cdff5248") }
 
 // 0x1cdff5330, 0x1cdff5340
 // 0x1cdee8944
