@@ -26,6 +26,7 @@ struct SwipePager<Page: View>: View {
     @State private var slideDirection: CGFloat = 0
     @State private var caught = false
     @State private var rawDx: CGFloat = 0
+    @State private var openingDx: CGFloat = 0
     private static var armHaptic: UIImpactFeedbackGenerator { PagerHaptic.shared }
 
     private var neighborIndex: Int? {
@@ -57,6 +58,7 @@ struct SwipePager<Page: View>: View {
             }
         }
         rawDx = dx
+        if openingDx == 0 { openingDx = dx }
         let total = dragBase + dx
         let canMove = total < 0 ? page < count - 1 : page > 0
         dragX = canMove ? total : total / 4
@@ -76,7 +78,9 @@ struct SwipePager<Page: View>: View {
         defer { dragging = false; armed = false; caught = false; hapticFired = false }
         let index = page
         let target = PageSwipeLanding.target(index: index, count: count, dragX: dragX, velocity: velocity,
-                                             armed: armed, caught: caught, rawDx: rawDx, slideDirection: slideDirection)
+                                             armed: armed, caught: caught, rawDx: rawDx, slideDirection: slideDirection,
+                                             openingDx: openingDx)
+        openingDx = 0
         guard target != index else {
             heldNeighbor = neighborIndex
             heightDriver.run(from: heightProgress, to: 0, duration: 0.3) { heightProgress = $0 }
