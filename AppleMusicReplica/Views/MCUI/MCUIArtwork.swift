@@ -1407,6 +1407,7 @@ func fn_1cdece3d4(_ first: Any, _ second: Any, _ supply: (Int) -> Any) -> Any {
 func fn_1cdece110(_ index: Int) -> Any { ArtworkCornerStyle.self }
 #endif
 
+#if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 // 0x1ce0a93e4
 func fn_1ce0a93e4(_ state: State<MCUI.ArtworkCornerStyle>?) -> LazyState<MCUI.ArtworkCornerStyle> {
     // 0x1ce0a95c4
@@ -1430,6 +1431,7 @@ func fn_1ce0a9794() -> MCUI.ArtworkCornerStyle {
 func unread_1ce0a96a0(_ value: MCUI.ArtworkCornerStyle) -> LazyState<MCUI.ArtworkCornerStyle> {
     fatalError("UNREAD 0x1ce0a96a0")
 }
+#endif
 
 #if MCUI_UNREAD
 
