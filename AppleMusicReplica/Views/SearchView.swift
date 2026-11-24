@@ -350,6 +350,9 @@ struct SearchView: View {
             .frame(width: size.width, height: size.height, alignment: .top)
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
+        .onChange(of: panelExpanded) { _, expanded in
+            if expanded { searchFocused = false }
+        }
         .onChange(of: glassShape, initial: true) { _, shape in
             TouchLog.log("search glass \(shape) width \(Int(availableWidth)) height \(Int(availableHeight))")
             withAnimation(.spring(duration: 0.5, bounce: 0.18)) { shownShape = shape }
@@ -402,7 +405,7 @@ struct SearchView: View {
                 // A drag moves the keyboard with the list instead of
                 // dismissing it outright (Apple Music's behaviour), so the
                 // field cannot silently lose focus on a small scroll.
-                .scrollDismissesKeyboard(.interactively)
+                .scrollDismissesKeyboard(.immediately)
                 // Where an album row's Button sends you. Attached to the List
                 // rather than to the row: a destination inside a lazy container
                 // is not supported.
