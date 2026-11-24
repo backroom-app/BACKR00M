@@ -21,8 +21,7 @@ struct LibraryAlbumsHeader: View {
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(.white)
             Spacer()
-            if !editing {
-                Menu {
+            Menu {
                     Picker("Sort", selection: $sort) {
                         ForEach(AlbumSort.allCases) { Text($0.label).tag($0) }
                     }
@@ -34,19 +33,29 @@ struct LibraryAlbumsHeader: View {
                         .contentShape(Rectangle())
                 }
                 .plainMenuTint()
-            }
-            HeaderTrailingIcon(systemName: editing ? "checkmark" : "pencil") {
+                .opacity(editing ? 0.3 : 1)
+                .disabled(editing)
+            Button {
                 if editing {
                     editing = false
                 } else {
                     onBeginEditing()
                     editing = true
                 }
-                TouchLog.log("library album edit \(editing ? "began" : "saved")")
+                TouchLog.log("library album edit \(editing ? "began" : "ended")")
+            } label: {
+                Image(systemName: editing ? "checkmark" : "pencil")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 22, height: 21, alignment: .trailing)
+                    .padding(11)
+                    .contentShape(Rectangle())
             }
-            if !editing {
-                HeaderTrailingIcon(systemName: "arrow.clockwise", action: onReload)
-            }
+            .buttonStyle(.plain)
+            .padding(-11)
+            HeaderTrailingIcon(systemName: "arrow.clockwise", action: onReload)
+                .opacity(editing ? 0.3 : 1)
+                .disabled(editing)
         }
     }
 }
@@ -59,64 +68,51 @@ struct AlbumReorderGrid<Cell: View>: View {
     @ViewBuilder let cell: (LocalAlbum) -> Cell
 
     @State private var order: [LocalAlbum] = []
-    @State private var frames: [String: CGRect] = [:]
     @State private var dragging: String?
-    @State private var grab: CGSize = .zero
-    @State private var finger: CGPoint = .zero
-
-    private let space = "albumReorder"
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: spacing) {
             ForEach(order.isEmpty ? albums : order) { album in
-                tile(album)
+                cell(album)
+                    .opacity(dragging == album.id ? 0.4 : 1)
+                    .contentShape(.dragPreview, Rectangle())
+                    .onDrag {
+                        dragging = album.id
+                        TouchLog.log("library album lifted \(album.title)")
+                        return NSItemProvider(object: album.id as NSString)
+                    }
+                    .onDrop(of: [.text], delegate: AlbumReorderDrop(target: album.id, order: $order, dragging: $dragging, onDrop: finish))
             }
         }
-        .coordinateSpace(name: space)
+        .onDrop(of: [.text], delegate: AlbumReorderDrop(target: nil, order: $order, dragging: $dragging, onDrop: finish))
         .onAppear { order = albums }
     }
 
-    private func tile(_ album: LocalAlbum) -> some View {
-        let lifted = dragging == album.id
-        return cell(album)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(space)) } action: { frames[album.id] = $0 }
-            .scaleEffect(lifted ? 1.06 : 1)
-            .shadow(color: .black.opacity(lifted ? 0.5 : 0), radius: 12, y: 6)
-            .offset(lifted ? offset(for: album.id) : .zero)
-            .zIndex(lifted ? 1 : 0)
-            .gesture(
-                LongPressGesture(minimumDuration: 0.15)
-                    .sequenced(before: DragGesture(coordinateSpace: .named(space)))
-                    .onChanged { value in
-                        guard case .second(true, let drag?) = value else { return }
-                        drag_(album, drag)
-                    }
-                    .onEnded { _ in drop() }
-            )
+    private func finish() {
+        TouchLog.log("library album order saved")
+        onReorder(order.map(\.id))
     }
+}
 
-    private func offset(for id: String) -> CGSize {
-        guard let frame = frames[id] else { return .zero }
-        return CGSize(width: finger.x - grab.width - frame.midX, height: finger.y - grab.height - frame.midY)
-    }
+private struct AlbumReorderDrop: DropDelegate {
+    let target: String?
+    @Binding var order: [LocalAlbum]
+    @Binding var dragging: String?
+    let onDrop: () -> Void
 
-    private func drag_(_ album: LocalAlbum, _ drag: DragGesture.Value) {
-        if dragging != album.id, let frame = frames[album.id] {
-            dragging = album.id
-            grab = CGSize(width: drag.startLocation.x - frame.midX, height: drag.startLocation.y - frame.midY)
-        }
-        finger = drag.location
-        guard let target = frames.first(where: { $0.key != album.id && $0.value.contains(drag.location) })?.key else { return }
-        let ids = AlbumOrder.moving(order.map(\.id), album.id, to: target)
+    func dropEntered(info: DropInfo) {
+        guard let id = dragging, let target else { return }
+        let ids = AlbumOrder.moving(order.map(\.id), id, to: target)
         guard ids != order.map(\.id) else { return }
         let byID = Dictionary(order.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         withAnimation(.snappy(duration: 0.25)) { order = ids.compactMap { byID[$0] } }
     }
 
-    private func drop() {
-        guard let id = dragging else { return }
-        withAnimation(.snappy(duration: 0.25)) { dragging = nil }
-        TouchLog.log("library album moved \(id) to \(order.firstIndex { $0.id == id } ?? -1)")
-        onReorder(order.map(\.id))
+    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .move) }
+
+    func performDrop(info: DropInfo) -> Bool {
+        dragging = nil
+        onDrop()
+        return true
     }
 }
