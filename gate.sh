@@ -32,6 +32,7 @@ scripts/home-grid-one-path.sh || exit 1
 scripts/search-field-one-path.sh || exit 1
 scripts/toolbar-no-tint.sh || exit 1
 scripts/native-segmented.sh || exit 1
+scripts/tests/native-segmented.test.sh || exit 1
 scripts/selection-one-path.sh || exit 1
 scripts/artist-play-one-path.sh || exit 1
 scripts/artist-header-one-path.sh || exit 1
