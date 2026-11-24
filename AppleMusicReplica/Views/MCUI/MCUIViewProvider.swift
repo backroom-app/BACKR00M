@@ -7,7 +7,7 @@ extension MCUI {
         let ids: [A]
         let lookup: B
         // 0x1cdeea158
-        func view(for id: A) -> B.Lookup? where A: Equatable {
+        @MainActor func view(for id: A) -> B.Lookup? where A: Equatable {
             guard let index = ids.firstIndex(of: id) else { return nil }
             return lookup.view(atIndex: index)
         }
@@ -41,7 +41,7 @@ extension MCUI {
 
 extension MCUI.ViewProvider where B == MCUI._ViewLookupTail {
     // 0x1ce1c7b54, 0x1ce13f3a8
-    static var empty: MCUI.ViewProvider<A, MCUI._ViewLookupTail> {
+    @MainActor static var empty: MCUI.ViewProvider<A, MCUI._ViewLookupTail> {
         MCUI.ViewProvider(ids: [], lookup: MCUI._ViewLookupTail())   // 0x1d013d990
     }
 }
