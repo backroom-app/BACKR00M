@@ -40,3 +40,18 @@ extension SwiftUICore.ModifiedContent where Modifier == SwiftUI.AccessibilityAtt
   @_silgen_name("$s7SwiftUI15ModifiedContentVA2A31AccessibilityAttachmentModifierVRs_rlE28accessibilityCustomAttribute_5valueACyxAEGSS_SbtF")
   public func accessibilityCustomAttribute(_ name: Swift.String, value: Swift.Bool) -> SwiftUICore.ModifiedContent<Content, SwiftUI.AccessibilityAttachmentModifier>
 }
+@available(iOS 13.0, macOS 10.15, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
+@_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
+public struct PPTTestCase {
+  public struct Name {
+    public init(_ name: Swift.String)
+  }
+}
+@available(iOS 13.0, macOS 10.15, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
+@_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
+extension SwiftUICore.View {
+  public func onTest(_ name: SwiftUIPrivate.PPTTestCase.Name, handler: @escaping (SwiftUIPrivate.PPTTestCase) -> Swift.Void) -> some SwiftUICore.View
+
+}

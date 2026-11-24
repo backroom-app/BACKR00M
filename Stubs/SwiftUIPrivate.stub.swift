@@ -37,3 +37,17 @@ extension ModifiedContent where Modifier == AccessibilityAttachmentModifier {
   @_silgen_name("$s7SwiftUI15ModifiedContentVA2A31AccessibilityAttachmentModifierVRs_rlE28accessibilityCustomAttribute_5valueACyxAEGSS_SbtF")
   public func accessibilityCustomAttribute(_ name: String, value: Bool) -> ModifiedContent<Content, AccessibilityAttachmentModifier> { fatalError() }
 }
+
+@available(iOS 13.0, macOS 10.15, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 13.0, macOS 10.15)
+public struct PPTTestCase {
+  public struct Name {
+    public init(_ name: String) { fatalError() }
+  }
+}
+
+@available(iOS 13.0, macOS 10.15, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 13.0, macOS 10.15)
+extension View {
+  public func onTest(_ name: PPTTestCase.Name, handler: @escaping (PPTTestCase) -> Void) -> some View { self }
+}
