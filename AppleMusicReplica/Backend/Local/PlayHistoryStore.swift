@@ -28,14 +28,7 @@ final class PlayHistoryStore: ObservableObject {
         DatabaseStore.folder.appendingPathComponent("Play History.json")
     }
 
-    /// Bumps on every mutation (record/import/clear). `stats(in:sortBy:)`
-    /// keys its memo by this, so the full re-aggregation runs once per
-    /// data change instead of once per Stats body evaluation (the tab
-    /// re-renders on player ticks, sheet traffic, etc. — up to 50k entries
-    /// re-bucketed and triple-sorted each time).
-    private var statsRevision = 0
-    /// Window#metric#revision → summary. 12 combos max, no eviction needed.
-    private var statsCache: [String: StatsSummary] = [:]
+    @Published private(set) var statsRevision = 0
 
     private init() {
         entries = Self.load()
@@ -137,12 +130,6 @@ final class PlayHistoryStore: ObservableObject {
         }
     }
 
-    private func persist() {
-        if let data = try? JSONEncoder().encode(entries) {
-            try? AppDataRegistry.write(data, to: Self.fileURL)
-        }
-    }
-
     // MARK: - stats.fm Analytics Engine
 
     enum StatsWindow: String, CaseIterable, Identifiable {
@@ -167,8 +154,9 @@ final class PlayHistoryStore: ObservableObject {
             }
         }
 
-        var cutoffDate: Date? {
-            let now = Date()
+        var cutoffDate: Date? { cutoff(from: Date()) }
+
+        func cutoff(from now: Date) -> Date? {
             switch self {
             case .days7: return now.addingTimeInterval(-7 * 86_400)
             case .months1: return now.addingTimeInterval(-30 * 86_400)
@@ -187,7 +175,7 @@ final class PlayHistoryStore: ObservableObject {
         var id: String { rawValue }
     }
 
-    struct ArtistStats: Identifiable {
+    struct ArtistStats: Identifiable, Sendable {
         var id: String { artistName.lowercased() }
         let artistName: String
         let artworkURL: URL?
@@ -196,7 +184,7 @@ final class PlayHistoryStore: ObservableObject {
         var minutes: Int { Int((seconds / 60.0).rounded()) }
     }
 
-    struct SongStats: Identifiable {
+    struct SongStats: Identifiable, Sendable {
         var id: String { track.id }
         let track: MediaItem
         let playCount: Int
@@ -204,7 +192,7 @@ final class PlayHistoryStore: ObservableObject {
         var minutes: Int { Int((seconds / 60.0).rounded()) }
     }
 
-    struct AlbumStats: Identifiable {
+    struct AlbumStats: Identifiable, Sendable {
         var id: String { albumTitle.lowercased() }
         let albumTitle: String
         let artistName: String
@@ -214,14 +202,14 @@ final class PlayHistoryStore: ObservableObject {
         var minutes: Int { Int((seconds / 60.0).rounded()) }
     }
 
-    struct RecentStreamEvent: Identifiable {
+    struct RecentStreamEvent: Identifiable, Sendable {
         let id: UUID
         let track: MediaItem
         let playedAt: Date
         let seconds: TimeInterval
     }
 
-    struct StatsSummary {
+    struct StatsSummary: Sendable {
         let totalMinutes: Int
         let totalSeconds: TimeInterval
         let totalStreams: Int
@@ -234,21 +222,18 @@ final class PlayHistoryStore: ObservableObject {
         let topSongs: [SongStats]
         let topAlbums: [AlbumStats]
         let recentEvents: [RecentStreamEvent]
+
+        static let empty = StatsSummary(totalMinutes: 0, totalSeconds: 0, totalStreams: 0,
+                                        uniqueSongs: 0, uniqueArtists: 0, uniqueAlbums: 0,
+                                        streakDays: 0, hourlySeconds: [Double](repeating: 0, count: 24),
+                                        topArtists: [], topSongs: [], topAlbums: [], recentEvents: [])
     }
 
-    func stats(in window: StatsWindow, sortBy metric: StatsSortMetric) -> StatsSummary {
-        // Memoized: identical inputs (same window, metric, and data
-        // revision) return the cached summary instead of re-bucketing up to
-        // 50k entries and triple-sorting on every body evaluation.
-        let key = "\(window.rawValue)#\(metric.rawValue)#\(statsRevision)"
-        if let hit = statsCache[key] { return hit }
-        let summary = computeStats(in: window, sortBy: metric)
-        statsCache[key] = summary
-        return summary
-    }
-
-    private func computeStats(in window: StatsWindow, sortBy metric: StatsSortMetric) -> StatsSummary {
-        let cutoff = window.cutoffDate
+    nonisolated static func tally(entries: [PlayHistoryEntry],
+                                  window: StatsWindow,
+                                  sortBy metric: StatsSortMetric,
+                                  now: Date = Date()) -> StatsSummary {
+        let cutoff = window.cutoff(from: now)
         let filtered = entries.filter { entry in
             guard let cutoff else { return true }
             return entry.playedAt >= cutoff
@@ -354,7 +339,7 @@ final class PlayHistoryStore: ObservableObject {
             uniqueSongs: songBuckets.count,
             uniqueArtists: artistBuckets.count,
             uniqueAlbums: albumBuckets.count,
-            streakDays: computeCurrentStreak(activeDays: activeDays, calendar: cal),
+            streakDays: computeCurrentStreak(activeDays: activeDays, calendar: cal, now: now),
             hourlySeconds: hourly,
             topArtists: topArtists,
             topSongs: topSongs,
@@ -367,7 +352,7 @@ final class PlayHistoryStore: ObservableObject {
     /// tiebreak. A free function so the three `sorted` calls type-check
     /// independently — the nested ternary in the closure timed out the
     /// solver on device builds.
-    private static func rankByMetric(rankMinutesFirst: Bool,
+    private nonisolated static func rankByMetric(rankMinutesFirst: Bool,
                                      aSecs: TimeInterval, aCount: Int,
                                      bSecs: TimeInterval, bCount: Int) -> Bool {
         if rankMinutesFirst {
@@ -378,9 +363,9 @@ final class PlayHistoryStore: ObservableObject {
         return aSecs > bSecs
     }
 
-    private func computeCurrentStreak(activeDays: Set<DateComponents>, calendar: Calendar) -> Int {
+    private nonisolated static func computeCurrentStreak(activeDays: Set<DateComponents>, calendar: Calendar, now: Date) -> Int {
         guard !activeDays.isEmpty else { return 0 }
-        var day = Date()
+        let day = now
         var streak = 0
         for offset in 0..<365 {
             guard let checkDate = calendar.date(byAdding: .day, value: -offset, to: day) else { break }
