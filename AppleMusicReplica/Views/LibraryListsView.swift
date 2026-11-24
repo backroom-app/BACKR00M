@@ -503,34 +503,23 @@ private struct NewArtistGroupSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List(selection: $picked) {
                 Section {
                     TextField("Group name", text: $name)
                 }
                 Section("Albums") {
                     ForEach(choices) { choice in
-                        Button {
-                            if picked.contains(choice.id) {
-                                picked.remove(choice.id)
-                            } else {
-                                picked.insert(choice.id)
-                            }
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading) {
-                                    Text(choice.title)
-                                    Text(choice.subtitle)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: picked.contains(choice.id) ? "checkmark.circle.fill" : "circle")
-                            }
+                        VStack(alignment: .leading) {
+                            Text(choice.title)
+                            Text(choice.subtitle)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                        .buttonStyle(.plain)
+                        .tag(choice.id)
                     }
                 }
             }
+            .environment(\.editMode, .constant(.active))
             .navigationTitle("New Group")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
