@@ -524,7 +524,7 @@ extension MCUI {
     }
 
     // 0x1ce241f38
-    struct ScrubSensitivity {
+    struct ScrubSensitivity: Equatable, RawRepresentable {
         var rawValue: UInt
     }
 
@@ -645,13 +645,110 @@ extension MCUI.Scrubber.CompanionViews: View {
         // 0x1ce07f3d8, 0x1ce07f3f0, 0x1ce07f408, 0x1ce07f420, 0x1ce07f438, 0x1ce07f450, 0x1d014a620, 0x1d0148320
         // 0x1ce061de8, 0x1cdfa63c8, 0x1ce07f3c0, 0x1ce07f4bc
         MCUI.ScrubberCompanionViewLayout() {
-            unread_1ce061e0c(self)
+            fn_1ce061e0c(self)
         }
     }
 }
 
-// UNREAD 0x1ce061e0c
-func unread_1ce061e0c<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View { fatalError("UNREAD 0x1ce061e0c") }
+// 0x1ce061e0c
+@ViewBuilder
+func fn_1ce061e0c<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
+    // 0x1ce07f3d8, 0x1ce07f3f0, 0x1ce07f408, 0x1ce07f420, 0x1ce07f438, 0x1ce07a094, 0x1ce0013f0
+    MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton(action: companion.leadingAction, content: unread_1ce063474(companion))
+    // 0x1ce062c88
+    MCUI.Scrubber<A, B, C>.CompanionViews.CenterCompanionView(viewModel: companion.viewModel, customCenterAccessory: companion.customCenterAccessory)
+        // 0x1ce062d10, 0x1ce07a848, 0x1ce06ee70
+        .opacity(companion.viewModel.scrubSensitivity == global_1e6378370 ? 1 : 0)
+        // 0x1ce062e10
+        .disabled(companion.viewModel.scrubSensitivity != global_1e6378370)
+        // 0x1ce062ec8
+        .accessibilityHidden(companion.viewModel.scrubSensitivity != global_1e6378370)
+        // 0x1ce062f94, 0x1ce0734a8
+        .transition(global_1e6378378)
+    // 0x1ce063040
+    if companion.viewModel.scrubSensitivity != global_1e6378370 {
+        // 0x1ce0630f4
+        MCUI.Scrubber<A, B, C>.CompanionViews.SensitivityLabel(sensitivity: companion.viewModel.scrubSensitivity)
+            .transition(global_1e6378378)
+    }
+    // 0x1ce06317c
+    MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton(action: companion.trailingAction, content: unread_1ce0641a4(companion))
+    // 0x1cdec023c
+}
+
+// 0x1ce06ee70
+let global_1e6378370 = MCUI.ScrubSensitivity(rawValue: 0)
+
+// 0x1ce0734a8
+let global_1e6378378 = AnyTransition.opacity.animation(.spring(response: 0.1, dampingFraction: 0.85, blendDuration: 0))
+
+// UNREAD 0x1ce063474
+func unread_1ce063474<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View { fatalError("UNREAD 0x1ce063474") }
+// UNREAD 0x1ce0641a4
+func unread_1ce0641a4<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View { fatalError("UNREAD 0x1ce0641a4") }
+
+extension MCUI.Scrubber.CompanionViews {
+    // 0x1ce2425f8
+    struct AccessoryButton<D: View>: View {
+        var action: MCUI.ScrubberTapAction?
+        var content: D
+
+        // 0x1ce064da0
+        var body: some View {
+            unread_1ce064da0(self)
+        }
+    }
+
+    // 0x1ce2423fc
+    struct CenterCompanionView: View {
+        var viewModel: MCUI.ScrubberViewModel
+        var customCenterAccessory: B
+
+        // 0x1ce066454
+        var body: some View {
+            unread_1ce066454(self)
+        }
+    }
+
+    // 0x1ce242370
+    struct SensitivityLabel: View {
+        var sensitivity: MCUI.ScrubSensitivity
+        @Environment(\.scrubberCanDisplaySensitivityOnMultipleLines) var multipleLinesAllowed
+        @Environment(\.dynamicTypeSize) var dynamicTypeSize
+
+        // 0x1ce0640e0
+        init(sensitivity: MCUI.ScrubSensitivity) {
+            self.sensitivity = sensitivity
+        }
+
+        // 0x1ce0660b0
+        var body: some View {
+            unread_1ce0660b0(self)
+        }
+    }
+}
+
+// UNREAD 0x1ce064da0
+func unread_1ce064da0<A: View, B: View, C: View, D: View>(_ button: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton<D>) -> some View { fatalError("UNREAD 0x1ce064da0") }
+// UNREAD 0x1ce066454
+func unread_1ce066454<A: View, B: View, C: View>(_ view: MCUI.Scrubber<A, B, C>.CompanionViews.CenterCompanionView) -> some View { fatalError("UNREAD 0x1ce066454") }
+// UNREAD 0x1ce0660b0
+func unread_1ce0660b0<A: View, B: View, C: View>(_ label: MCUI.Scrubber<A, B, C>.CompanionViews.SensitivityLabel) -> some View { fatalError("UNREAD 0x1ce0660b0") }
+
+extension MCUI {
+    // 0x1ce242284
+    struct __Key_scrubberCanDisplaySensitivityOnMultipleLines: EnvironmentKey {
+        static let defaultValue = true   // 0x1cdf55010
+    }
+}
+
+extension EnvironmentValues {
+    // 0x1cdf085e4
+    var scrubberCanDisplaySensitivityOnMultipleLines: Bool {
+        get { self[MCUI.__Key_scrubberCanDisplaySensitivityOnMultipleLines.self] }
+        set { self[MCUI.__Key_scrubberCanDisplaySensitivityOnMultipleLines.self] = newValue }
+    }
+}
 
 extension MCUI {
     // 0x1ce242ec8
