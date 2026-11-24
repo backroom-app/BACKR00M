@@ -37,6 +37,49 @@ extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
     static var appleSignIn: Self { SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()) }
 }
 
+struct ArtistPlayButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "play.fill")
+                .font(.footnote)
+        }
+        .buttonStyle(.universalCircle)
+        .accessibilityLabel("Play")
+    }
+}
+
+struct PairAction {
+    let title: String
+    let icon: String
+    var disabled = false
+    let action: () -> Void
+}
+
+struct UniversalButtonPair: View {
+    let first: PairAction
+    let second: PairAction
+
+    var body: some View {
+        HStack(spacing: 8) {
+            pairButton(first)
+            pairButton(second)
+        }
+        .universalButtonRow()
+    }
+
+    private func pairButton(_ item: PairAction) -> some View {
+        Button(action: item.action) {
+            Label(item.title, systemImage: item.icon)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .buttonStyle(.universal)
+        .disabled(item.disabled)
+    }
+}
+
 private let universalButtonRowInset: CGFloat = 8
 private let floatingButtonInset: CGFloat = 16
 

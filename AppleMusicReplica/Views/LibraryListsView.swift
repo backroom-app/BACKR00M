@@ -769,15 +769,10 @@ struct LocalArtistCatalogView: View {
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(Color.white)
             Spacer()
-            Button {
+            ArtistPlayButton {
                 guard let first = section.tracks.first else { return }
                 Task { try? await player.play(first, queue: section.tracks) }
-            } label: {
-                Image(systemName: "play.fill")
-                    .font(.footnote)
             }
-            .buttonStyle(.universalCircle)
-            .accessibilityLabel("Play")
         }
         .padding(.horizontal, 20)
         .padding(.top, 26)

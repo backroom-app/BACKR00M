@@ -203,14 +203,7 @@ struct OnlineArtistView: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                Button { playFirst() } label: {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .background(ModSettings.themePink, in: Circle())
-                }
-                .buttonStyle(.plain)
+                ArtistPlayButton { playFirst() }
                 .padding(.trailing, 20)
                 .padding(.bottom, 22)
             }
