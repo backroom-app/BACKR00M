@@ -19,8 +19,17 @@ final class LibraryJump: ObservableObject {
 
 struct LibraryJumpDestination: ViewModifier {
     @ObservedObject private var jump = LibraryJump.shared
+    @Environment(\.pageNavigator) private var navigator
 
     func body(content: Content) -> some View {
-        content.pushDestination(item: $jump.page) { $0.page }
+        content.onChange(of: jump.page, initial: true) { _, next in
+            guard let next, let navigator else { return }
+            jump.page = nil
+            if case .localAlbum(let album) = next {
+                navigator.openAlbum(album, from: "recent:\(album.id)")
+            } else {
+                navigator.push(next.page)
+            }
+        }
     }
 }
