@@ -84,6 +84,10 @@ enum SilenceTrimmer {
             if windowStart <= 0 { break }
         }
 
+        if await isRisingIntro(url: url, headSilence: headSilence) {
+            headSilence = 0
+        }
+
         // Breathing room, then drop the inaudible.
         let head = SilenceTrimmer.clamp(max(0, headSilence - paddingSeconds))
         let tail = SilenceTrimmer.clamp(max(0, tailSilence - paddingSeconds))
@@ -97,8 +101,8 @@ enum SilenceTrimmer {
     /// First (or last) audible position in `[from, to)`, absolute seconds.
     /// One short reader over just the window; `findFirst` bails the moment
     /// audio appears instead of decoding the rest of the window.
-    private static func edge(url: URL, from: Double, to: Double,
-                             rate: Double, findFirst: Bool) async -> Double? {
+    private static func openReader(url: URL, from: Double, to: Double)
+        async -> (reader: AVAssetReader, output: AVAssetReaderTrackOutput)? {
         let asset = AVURLAsset(url: url)
         guard to > from,
               let track = try? await asset.loadTracks(withMediaType: .audio).first,
@@ -111,6 +115,43 @@ enum SilenceTrimmer {
         guard reader.canAdd(output) else { return nil }
         reader.add(output)
         guard reader.startReading() else { return nil }
+        return (reader, output)
+    }
+
+    private static func nextShorts(_ output: AVAssetReaderTrackOutput) -> [Int16]? {
+        guard let sample = output.copyNextSampleBuffer(),
+              let block = CMSampleBufferGetDataBuffer(sample) else { return nil }
+        let length = CMBlockBufferGetDataLength(block)
+        var bytes = [UInt8](repeating: 0, count: length)
+        guard CMBlockBufferCopyDataBytes(block, atOffset: 0,
+                                        dataLength: length,
+                                        destination: &bytes) == noErr else { return nil }
+        return bytes.withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
+    }
+
+    private static func peakLevel(url: URL, from: Double, to: Double) async -> Float {
+        guard let opened = await openReader(url: url, from: from, to: to) else { return 0 }
+        defer { opened.reader.cancelReading() }
+        var peak: Float = 0
+        while opened.reader.status == .reading, let shorts = nextShorts(opened.output) {
+            for s in shorts { peak = max(peak, abs(Float(s)) / 32768) }
+        }
+        return peak
+    }
+
+    private static func isRisingIntro(url: URL, headSilence: Double) async -> Bool {
+        let probe = min(0.5, headSilence)
+        guard probe > 0 else { return false }
+        let opening = await peakLevel(url: url, from: 0, to: probe)
+        let closing = await peakLevel(url: url, from: headSilence - probe, to: headSilence)
+        return closing > max(opening * 2, 1.0 / 32768)
+    }
+
+    private static func edge(url: URL, from: Double, to: Double,
+                             rate: Double, findFirst: Bool) async -> Double? {
+        guard let opened = await openReader(url: url, from: from, to: to) else { return nil }
+        let reader = opened.reader
+        let output = opened.output
         defer { reader.cancelReading() }
 
         let threshold: Float = pow(10, thresholdDB / 20)
@@ -120,14 +161,7 @@ enum SilenceTrimmer {
         leftover.reserveCapacity(windowSamples)
 
         while reader.status == .reading {
-            guard let sample = output.copyNextSampleBuffer(),
-                  let block = CMSampleBufferGetDataBuffer(sample) else { break }
-            let length = CMBlockBufferGetDataLength(block)
-            var bytes = [UInt8](repeating: 0, count: length)
-            guard CMBlockBufferCopyDataBytes(block, atOffset: 0,
-                                            dataLength: length,
-                                            destination: &bytes) == noErr else { break }
-            let shorts = bytes.withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
+            guard let shorts = nextShorts(output) else { break }
             var window = leftover + shorts
             leftover.removeAll(keepingCapacity: true)
             var offset = 0
