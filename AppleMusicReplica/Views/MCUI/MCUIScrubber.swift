@@ -933,7 +933,7 @@ extension MCUI {
         var isMarqueeAnimating: Bool
 
         var body: some View {
-            unread_1ce06d4e0(self)
+            fn_1ce06d4e0(self)
         }
     }
 
@@ -1020,8 +1020,43 @@ func fn_1cdfcb728(_ path: inout Path, _ cornerRadius: CGFloat, _ rect: CGRect, _
     path.addLine(to: CGPoint(x: 0, y: cornerRadius))
 }
 
-// UNREAD 0x1ce06d4e0
-@MainActor func unread_1ce06d4e0(_ content: MCUI.ScrubberTooltipContent) -> some View { fatalError("UNREAD 0x1ce06d4e0") }
+// 0x1ce06d4e0
+@MainActor func fn_1ce06d4e0(_ content: MCUI.ScrubberTooltipContent) -> some View {
+    fn_1ce06ca78(content)
+}
+
+// 0x1ce06ca78
+@MainActor func fn_1ce06ca78(_ content: MCUI.ScrubberTooltipContent) -> some View {
+    VStack(alignment: .center, spacing: 2) {
+        fn_1ce06cc38(content)
+    }
+    .padding(.top, content.sectionTitle == nil ? 6 : 7)
+    .padding(.bottom, 6)
+    .padding(.horizontal, 14)
+}
+
+// 0x1ce06cc38
+@MainActor @ViewBuilder func fn_1ce06cc38(_ content: MCUI.ScrubberTooltipContent) -> some View {
+    if let sectionTitle = content.sectionTitle, !sectionTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        // 0x1ce201190
+        MCUI.Marquee(content: Text(sectionTitle),
+                     isActive: true,
+                     configuration: MCUI.MarqueeConfiguration(spacing: 20, rate: 30, delay: 0,
+                                                              isAnimating: content.isMarqueeAnimating,
+                                                              preferredFrameRateRange: nil,
+                                                              loggingContext: "nil"),
+                     legacyFeathering: nil)
+            // 0x1ce14defc, 0x1ee6aa5e0
+            .environment(\.marqueeFeathering, [.leading: 12, .trailing: 12])
+            .environment(\.marqueeAnimationDirection, sectionTitle.isNaturallyRTL ? .right : .left)
+            .environment(\.marqueeCanExtendContentBeyondFrame, false)
+            // 0x1ce203d10
+            .environment(\.font, Font.caption.bold())
+    }
+    Text(content.mainText)
+        .monospacedDigit()
+        .font(Font.body.weight(.semibold))
+}
 
 extension MCUI.ScrubberTooltipModifier.ContentView {
     // 0x1ce06c734
@@ -1061,8 +1096,13 @@ extension MCUI.ScrubberInteractionViewModel {
     }
 }
 
-// UNREAD 0x1ce06af04
-@MainActor func unread_1ce06af04<V: View>(_ content: V, _ modifier: MCUI.ScrubberTooltipModifier, _ shape: MCUI.ScrubberTooltipShape) -> some View { fatalError("UNREAD 0x1ce06af04") }
+// 0x1ce06af04
+@MainActor func fn_1ce06af04(_ modifier: MCUI.ScrubberTooltipModifier) -> _Glass {
+    if modifier.contrast == .standard {
+        return .regular
+    }
+    return .explicit(._glass(Material._GlassVariant.regular.adaptive(colorScheme: modifier.colorScheme == .dark ? .light : .dark)))
+}
 
 // 0x1ce06b39c
 @MainActor func fn_1ce06b39c(_ modifier: MCUI.ScrubberTooltipModifier) -> (some View)? {
@@ -1122,7 +1162,7 @@ extension MCUI.ScrubberInteractionViewModel {
         }
         .animation(nil, value: viewModel.playhead.scrubState == .tracking)
     // 0x1ce07fed8, 0x1cdfcbf70, 0x1d014b070
-    return unread_1ce06af04(content, modifier, MCUI.ScrubberTooltipShape(arrowHeight: 10, offsetFromCenter: arrowOffset))
+    return content._glassEffect(fn_1ce06af04(modifier), in: MCUI.ScrubberTooltipShape(arrowHeight: 10, offsetFromCenter: arrowOffset))
         .animation(nil, value: rubberbandOffset)
         // 0x1ce202da0
         .opacity(viewModel.isTooltipPresented ? 1 : 0)
