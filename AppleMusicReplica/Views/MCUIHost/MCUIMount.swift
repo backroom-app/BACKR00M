@@ -34,16 +34,18 @@ struct TabBarControllerProbe: UIViewRepresentable {
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            guard window != nil else { return }
-            var responder: UIResponder? = self
-            while let next = responder?.next {
-                if let tabs = next as? UITabBarController {
-                    let callback = found
-                    MainActor.assumeIsolated { callback?(tabs) }
-                    return
-                }
-                responder = next
+            guard let root = window?.rootViewController, let tabs = Self.tabBarController(in: root) else { return }
+            let callback = found
+            MainActor.assumeIsolated { callback?(tabs) }
+        }
+
+        private static func tabBarController(in controller: UIViewController) -> UITabBarController? {
+            if let tabs = controller as? UITabBarController { return tabs }
+            for child in controller.children {
+                if let tabs = tabBarController(in: child) { return tabs }
             }
+            if let presented = controller.presentedViewController { return tabBarController(in: presented) }
+            return nil
         }
     }
 }
