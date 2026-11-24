@@ -189,6 +189,7 @@ struct RadioView: View {
     @State private var heldNeighbor: Page?
     @State private var heldSide: CGFloat = 0
     @State private var rawDx: CGFloat = 0
+    @State private var openingDx: CGFloat = 0
 
     private func swipeChanged(_ dx: CGFloat) {
         if swipeIsHorizontal == nil {
@@ -206,6 +207,7 @@ struct RadioView: View {
             }
         }
         rawDx = dx
+        if openingDx == 0 { openingDx = dx }
         let dx = dragBase + dx
         let pages = Page.allCases
         let index = pages.firstIndex(of: page) ?? 0
@@ -230,7 +232,9 @@ struct RadioView: View {
         let pages = Page.allCases
         let index = pages.firstIndex(of: page) ?? 0
         let target = PageSwipeLanding.target(index: index, count: pages.count, dragX: dragX, velocity: velocity,
-                                             armed: armed, caught: caught, rawDx: rawDx, slideDirection: slideDirection)
+                                             armed: armed, caught: caught, rawDx: rawDx, slideDirection: slideDirection,
+                                             openingDx: openingDx)
+        openingDx = 0
         TouchLog.log("stats swipe ended dx=\(Int(dragX)) v=\(Int(velocity)) armed=\(armed) caught=\(caught) \(index)->\(target)")
         if target != index { StatsSwipeTip().invalidate(reason: .actionPerformed) }
         guard target != index else {

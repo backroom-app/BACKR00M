@@ -19,5 +19,8 @@ expect(PageSwipeLanding.target(index: 1, count: 4, dragX: -100, velocity: 0, arm
        "pulling a caught slide back keeps the page")
 expect(PageSwipeLanding.target(index: 1, count: 4, dragX: -100, velocity: 0, armed: false, caught: true, rawDx: -20, slideDirection: -1), 2,
        "pushing a caught slide on lands the next page")
+expect(PageSwipeLanding.target(index: 2, count: 4, dragX: -55, velocity: -616, armed: false, caught: false,
+                               rawDx: -55, slideDirection: 0, openingDx: 30), 2,
+       "starting a swipe back then dragging the other way cancels it")
 if failures > 0 { exit(1) }
 print("page-swipe: ok")
