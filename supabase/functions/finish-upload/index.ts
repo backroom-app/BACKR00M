@@ -1,7 +1,5 @@
 import { adminClient, cors, deleteObject, headObjectSize, json, userClient } from "../_shared/r2.ts";
 
-const MAX_TOTAL_BYTES = 10 * 1024 * 1024 * 1024;
-
 async function discard(trackId: string, key: string): Promise<boolean> {
   try {
     await deleteObject(key);
@@ -55,9 +53,14 @@ Deno.serve(async (req) => {
     console.error(totalErr);
     return json({ error: "could not finish upload" }, 500);
   }
-  if (Number(total) > MAX_TOTAL_BYTES) {
+  const { data: limit, error: limitErr } = await admin.rpc("storage_limit", { p_user: user.id });
+  if (limitErr) {
+    console.error(limitErr);
+    return json({ error: "could not finish upload" }, 500);
+  }
+  if (Number(total) > Number(limit)) {
     if (!(await discard(track.id, track.r2_key))) return json({ error: "could not finish upload" }, 500);
-    return json({ error: "storage quota reached (10 GB)" }, 413);
+    return json({ error: `storage quota reached (${Math.round(Number(limit) / 1073741824)} GB)` }, 413);
   }
 
   const { error: updErr } = await admin.from("tracks").update({ uploaded: true }).eq("id", track.id);

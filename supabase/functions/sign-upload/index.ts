@@ -4,7 +4,6 @@
 import { adminClient, cors, json, presign, userClient } from "../_shared/r2.ts";
 
 const MAX_FILE = 500 * 1024 * 1024;          // 500 MB per file
-const MAX_TOTAL = 10 * 1024 * 1024 * 1024;   // 10 GB per account
 const TYPES: Record<string, string> = {
   "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a",
   "audio/wav": "wav", "audio/x-wav": "wav", "audio/flac": "flac", "audio/x-flac": "flac",
@@ -36,7 +35,12 @@ Deno.serve(async (req) => {
     console.error(usedErr);
     return json({ error: "could not start upload" }, 500);
   }
-  if (Number(used ?? 0) + bytes > MAX_TOTAL) return json({ error: "storage quota reached (10 GB)" }, 413);
+  const { data: limit, error: limitErr } = await admin.rpc("storage_limit", { p_user: user.id });
+  if (limitErr) {
+    console.error(limitErr);
+    return json({ error: "could not start upload" }, 500);
+  }
+  if (Number(used ?? 0) + bytes > Number(limit)) return json({ error: `storage quota reached (${Math.round(Number(limit) / 1073741824)} GB)` }, 413);
 
   const trackId = crypto.randomUUID();
   const key = `u/${user.id}/${drop_id}/${trackId}/v1.${ext}`;
