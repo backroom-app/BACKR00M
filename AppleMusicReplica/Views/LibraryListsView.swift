@@ -353,6 +353,7 @@ struct LibraryAlbumsView: View {
     @ObservedObject private var library = MediaLibrary.shared
     @ObservedObject private var mod = ModSettings.shared
     @Namespace private var zoomNS
+    @State private var catchGrid = AlbumCatchGrid()
     @Environment(\.verticalSizeClass) private var vSize
     /// REAL grid content width (see LibraryView): the screen is not the grid —
     /// landscape safe-area insets shave ~94pt off, and a screen-derived tile
@@ -399,9 +400,11 @@ struct LibraryAlbumsView: View {
                             NavigationLink {
                                 LocalAlbumView(album: album)
                                     .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
+                                    .catchablePage(album.id, in: catchGrid)
                         } label: {
                             LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70)
                                 .matchedTransitionSource(id: album.id, in: zoomNS)
+                                .catchTileFrame(album.id, in: catchGrid)
                         }
                         .buttonStyle(.plain)
                         // UI lift, not an image card: no custom preview (the
@@ -422,6 +425,10 @@ struct LibraryAlbumsView: View {
                         }
                         .plainMenuTint()
                         }
+                    }
+                    .catchesClosingAlbums(sortedAlbums, grid: catchGrid, title: \.title) { album in
+                        LocalAlbumView(album: album)
+                            .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
                     }
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
                     .padding(.horizontal, 20)
