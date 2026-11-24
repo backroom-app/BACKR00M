@@ -191,7 +191,7 @@ private struct ArtistCard: View {
             ArtworkView(url: imageURL, size: 169, cornerRadius: 169 * 0.04 + 1)
                 .artworkOutline(size: 169, cornerRadius: 169 * 0.04 + 1)
             ArtistNameRow(artist: artist)
-                .padding(.top, MediaGrid.gap)
+                .padding(.top, 7)
             if !artist.isLinkWorking {
                 Text("Links partial")
                     .font(.system(size: 13))
