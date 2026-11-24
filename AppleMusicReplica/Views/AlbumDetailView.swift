@@ -884,7 +884,7 @@ struct AlbumDetailView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { tapArtists() }
                 .popover(isPresented: $showArtists) {
-                    AlbumArtistsPopover(names: AlbumArtistNames.split(album.artists)) { name in
+                    AlbumArtistsPopover(names: ArtistCredits.names(album.artists)) { name in
                         showArtists = false
                         artistPage = name
                     }
@@ -921,7 +921,7 @@ struct AlbumDetailView: View {
 
     private func tapArtists() {
         guard !isPlaylist else { return }
-        let names = AlbumArtistNames.split(album.artists)
+        let names = ArtistCredits.names(album.artists)
         if names.count > 1 {
             showArtists = true
         } else if let name = names.first {

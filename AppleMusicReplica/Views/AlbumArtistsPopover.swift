@@ -1,19 +1,5 @@
 import SwiftUI
 
-enum AlbumArtistNames {
-    static func split(_ credit: String) -> [String] {
-        var names: [String] = []
-        var rest = credit.trimmingCharacters(in: .whitespacesAndNewlines)
-        while !rest.isEmpty {
-            let head = ArtistCredits.primary(rest)
-            names.append(head)
-            if head == rest { break }
-            rest = String(rest.dropFirst(head.count + 2))
-        }
-        return names
-    }
-}
-
 struct AlbumArtistsPopover: View {
     let names: [String]
     let onPick: (String) -> Void
