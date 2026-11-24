@@ -1082,7 +1082,7 @@ extension MCUI {
     // 0x1ce24d170, 0x1ce24d18c
     struct NowPlayingTimeControlAccessory {
         // UNREAD 0x1ce24d1a8, 0x1ce1d8eb4
-        enum Value { case lookup, trackDuration, currentTimeOfDay, timeAtEnd }
+        enum Value { case lookup(NowPlayingLookupID), trackDuration, currentTimeOfDay, timeAtEnd }
         struct Position {
             // 0x1ce24d1c4, 0x1ce1d8f28
             enum Value: String, Hashable { case leading, center, trailing }
