@@ -81,7 +81,7 @@ struct LyricsPane: View {
     private struct OpenMeaning: Equatable, Identifiable {
         let lineIndex: Int
         let text: String
-        var id: Int { lineIndex }
+        var id: Int { 0 }
     }
 
     /// Index of the line that should read as "now" — the last line whose
@@ -741,7 +741,7 @@ private struct MeaningSheet: View {
             .ignoresSafeArea(.container, edges: .bottom)
         }
         .presentationDetents([detent])
-        .presentationDragIndicator(.visible)
+        .presentationDragIndicator(.hidden)
         .preferredColorScheme(.dark)
         .glassPresentationBackground()
     }
