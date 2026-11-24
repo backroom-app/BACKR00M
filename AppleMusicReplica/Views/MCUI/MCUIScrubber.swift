@@ -1329,12 +1329,98 @@ extension MCUI.ScrubberSections {
         guard scrubberWidth != oldValue else { return }
         // 0x1ce073104, 0x1cdeb13fc, 0x1cdebcb1c
         logger_1e6378348.log("ScrubberSections.scrubberWidth changed from \(String(describing: oldValue), privacy: .public) to \(String(describing: self.scrubberWidth), privacy: .public)")
-        unread_1ce071ca8(self)
+        fn_1ce071ca8()
+    }
+
+    // 0x1ce071ca8
+    func fn_1ce071ca8() {
+        // 0x1ce202868, 0x1ce202840, 0x1ce2028b8
+        if !allSections.isEmpty, let duration, duration > 0, let scrubberWidth, scrubberWidth > 0 {
+            // 0x1ce07da84
+            var sorted = fn_1ce07da84(duration)
+            // 0x1ce0788c8
+            fn_1ce0788c8(&sorted)
+            var kept: [MCUI.ScrubberSection] = []
+            for section in sorted {
+                if scrubberWidth * abs(duration - section.startTime) / duration > 9.5, scrubberWidth * abs(section.startTime) / duration > 7.5 {
+                    kept.append(section)
+                }
+            }
+            if let last = kept.last {
+                var visible = [last]
+                var reference = last.startTime
+                for index in stride(from: kept.count - 2, through: 0, by: -1) {
+                    let candidate = kept[index]
+                    if !(scrubberWidth * abs(reference - candidate.startTime) / duration < 6.0) {
+                        visible.append(candidate)
+                        reference = candidate.startTime
+                    }
+                }
+                // 0x1ce07361c, 0x1ce0794b4
+                fn_1ce071b90(Array(visible.reversed()))
+                return
+            }
+        }
+        // 0x1ce202a18
+        if !visibleSections.isEmpty {
+            fn_1ce071b90([])
+        }
+    }
+
+    // 0x1ce07da84
+    func fn_1ce07da84(_ duration: Double) -> [MCUI.ScrubberSection] {
+        // 0x1ce202868
+        var seen: Set<Double> = []
+        var result: [MCUI.ScrubberSection] = []
+        for section in allSections {
+            if section.startTime >= 0, section.startTime < duration, !seen.contains(section.startTime) {
+                seen.insert(section.startTime)
+                result.append(section)
+            }
+        }
+        return result
+    }
+
+    // 0x1ce0788c8
+    func fn_1ce0788c8(_ sections: inout [MCUI.ScrubberSection]) {
+        sections.sort { $0.startTime < $1.startTime }
+    }
+
+    // 0x1ce071b90
+    func fn_1ce071b90(_ new: [MCUI.ScrubberSection]) {
+        // 0x1ce0a78f8
+        if visibleSections != new {
+            visibleSections = new
+        }
+    }
+
+    // 0x1ce070994
+    func fn_1ce070994(_ new: [MCUI.ScrubberSection]) {
+        // 0x1ce0a78f8
+        if allSections != new {
+            allSections = new
+        }
+        fn_1ce071ca8()
     }
 }
 
-// UNREAD 0x1ce071ca8
-func unread_1ce071ca8(_ sections: MCUI.ScrubberSections) { fatalError("UNREAD 0x1ce071ca8") }
+extension MCUI.ScrubberSection: Equatable {}
+
+extension MCUI.ScrubberLoadingConfiguration: Equatable {}
+
+extension MCUI.ScrubberMarker.Value: Equatable {
+    // 0x1cdf24064
+    static func == (lhs: MCUI.ScrubberMarker.Value, rhs: MCUI.ScrubberMarker.Value) -> Bool {
+        lhs.time == rhs.time
+    }
+}
+
+extension MCUI.ScrubberProxy: Equatable {
+    // 0x1cdf25d20
+    static func == (lhs: MCUI.ScrubberProxy, rhs: MCUI.ScrubberProxy) -> Bool {
+        lhs === rhs
+    }
+}
 
 extension MCUI {
     // 0x1ce241ff8
@@ -1351,13 +1437,128 @@ extension MCUI {
 
         // 0x1ce068a84
         func body(content: Content) -> some View {
-            unread_1ce067b40(self, content)
+            fn_1ce067b40(self, content)
         }
     }
 }
 
-// UNREAD 0x1ce067b40
-@MainActor func unread_1ce067b40(_ modifier: MCUI.ScrubberStateChangeModifier, _ content: MCUI.ScrubberStateChangeModifier.Content) -> some View { fatalError("UNREAD 0x1ce067b40") }
+// 0x1ce067b40
+@MainActor func fn_1ce067b40(_ modifier: MCUI.ScrubberStateChangeModifier, _ content: MCUI.ScrubberStateChangeModifier.Content) -> some View {
+    // 0x1d014ba60, 0x1ce07f644, 0x1ce07f700, 0x1ce07f780, 0x1ce07f788, 0x1ce07f814, 0x1ce07f91c, 0x1ce07fa58
+    content
+        .onChange(of: modifier.duration, initial: true) {
+            fn_1ce068724(modifier.viewModel, modifier.duration)
+        }
+        .onChange(of: modifier.loadingConfiguration, initial: true) {
+            fn_1ce04f648(modifier.loadingConfiguration, modifier.viewModel)
+        }
+        .onChange(of: modifier.playbackRate, initial: true) {
+            fn_1ce068824(modifier.viewModel, modifier.playbackRate)
+        }
+        .onChange(of: modifier.sections, initial: true) {
+            fn_1ce06891c(modifier.viewModel, modifier.sections)
+        }
+        .onChange(of: modifier.markers, initial: true) {
+            fn_1ce04c8f0(modifier.viewModel, modifier.markers)
+        }
+        .onChange(of: modifier.proxy, initial: true) {
+            unread_1ce04e050(modifier.proxy, modifier.viewModel)
+        }
+        .onChange(of: modifier.displayScale, initial: true) {
+            fn_1ce06896c(modifier.viewModel, modifier.displayScale)
+        }
+}
+
+// 0x1ce068724
+func fn_1ce068724(_ viewModel: MCUI.ScrubberViewModel, _ duration: Double?) {
+    // 0x1ce202840
+    if viewModel.interactionModel.playhead.sections.duration != duration {
+        // 0x1ce058e10
+        viewModel.interactionModel.playhead.fn_1ce058e10(duration)
+        unread_1ce051364(viewModel)
+    }
+}
+
+extension MCUI.ScrubberPlayhead {
+    // 0x1ce058e10
+    func fn_1ce058e10(_ duration: Double?) {
+        let oldValue = sections.duration
+        if oldValue != duration {
+            sections.duration = duration
+        }
+        unread_1ce070aa8(sections, oldValue)
+        fn_1ce059f98()
+    }
+}
+
+// 0x1ce04f648
+func fn_1ce04f648(_ loadingConfiguration: MCUI.ScrubberLoadingConfiguration, _ viewModel: MCUI.ScrubberViewModel) {
+    let isInteractionEnabled = !loadingConfiguration.disableInteraction
+    if viewModel.isInteractionEnabled != isInteractionEnabled {
+        viewModel.isInteractionEnabled = isInteractionEnabled
+        logger_1e6378348.log("ScrubberViewModel.isInteractionEnabled changed to \(isInteractionEnabled, privacy: .public)")
+    }
+    let showPlaceholderLabels = loadingConfiguration.showPlaceholderLabels
+    if viewModel.showPlaceholderLabels != showPlaceholderLabels {
+        viewModel.showPlaceholderLabels = showPlaceholderLabels
+        logger_1e6378348.log("ScrubberViewModel.showPlaceholderLabels changed to \(showPlaceholderLabels, privacy: .public)")
+    }
+    let showSpinner = loadingConfiguration.showSpinner
+    if viewModel.showSpinner != showSpinner {
+        viewModel.showSpinner = showSpinner
+        logger_1e6378348.log("ScrubberViewModel.showSpinner changed to \(showSpinner, privacy: .public)")
+    }
+    // 0x1d0147530
+    if viewModel.availableDuration != loadingConfiguration.availableDuration {
+        viewModel.availableDurationSubject.send(loadingConfiguration.availableDuration)
+    }
+}
+
+// 0x1ce068824
+func fn_1ce068824(_ viewModel: MCUI.ScrubberViewModel, _ playbackRate: Double) {
+    let playhead = viewModel.interactionModel.playhead
+    // 0x1ce07fa78
+    let oldValue = playhead.playbackRate
+    playhead.playbackRate = playbackRate
+    unread_1ce058f40(playhead, oldValue)
+}
+
+// 0x1ce06891c
+func fn_1ce06891c(_ viewModel: MCUI.ScrubberViewModel, _ sections: [MCUI.ScrubberSection]) {
+    // 0x1ce070994
+    viewModel.interactionModel.playhead.sections.fn_1ce070994(sections)
+    unread_1ce0534ec(sections, viewModel)
+}
+
+// 0x1ce04c8f0
+func fn_1ce04c8f0(_ viewModel: MCUI.ScrubberViewModel, _ markers: [MCUI.ScrubberMarker.Value]) {
+    viewModel.markers = markers
+}
+
+// 0x1ce06896c
+func fn_1ce06896c(_ viewModel: MCUI.ScrubberViewModel, _ displayScale: CGFloat) {
+    let playhead = viewModel.interactionModel.playhead
+    // 0x1ce080680
+    if playhead.displayScale != displayScale {
+        playhead.displayScale = displayScale
+    }
+    playhead.fn_1ce059f98()
+}
+
+// UNREAD 0x1ce04e050
+func unread_1ce04e050(_ proxy: MCUI.ScrubberProxy?, _ viewModel: MCUI.ScrubberViewModel) { fatalError("UNREAD 0x1ce04e050") }
+
+// UNREAD 0x1ce051364
+func unread_1ce051364(_ viewModel: MCUI.ScrubberViewModel) { fatalError("UNREAD 0x1ce051364") }
+
+// UNREAD 0x1ce070aa8
+func unread_1ce070aa8(_ sections: MCUI.ScrubberSections, _ oldValue: Double?) { fatalError("UNREAD 0x1ce070aa8") }
+
+// UNREAD 0x1ce058f40
+func unread_1ce058f40(_ playhead: MCUI.ScrubberPlayhead, _ oldValue: Double) { fatalError("UNREAD 0x1ce058f40") }
+
+// UNREAD 0x1ce0534ec
+func unread_1ce0534ec(_ sections: [MCUI.ScrubberSection], _ viewModel: MCUI.ScrubberViewModel) { fatalError("UNREAD 0x1ce0534ec") }
 
 // 0x1ce202634
 extension MCUI.Scrubber.CompanionViews: View {
