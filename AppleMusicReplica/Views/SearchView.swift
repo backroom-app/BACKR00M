@@ -11,6 +11,7 @@ struct SearchView: View {
     enum SearchScope: String, CaseIterable, Identifiable {
         case appleMusic
         case library
+        case modules
 
         var id: String { rawValue }
 
@@ -18,6 +19,7 @@ struct SearchView: View {
             switch self {
             case .appleMusic: return "Search"
             case .library: return "Library"
+            case .modules: return "Modules"
             }
         }
     }
@@ -45,33 +47,16 @@ struct SearchView: View {
     /// where SwiftUI wants it.
     @State private var openAlbum: OnlineAlbum?
     @State private var pendingAdd: PendingPlaylistAdd?
-    @State private var showModules = false
     @State private var panelExpanded = false
     @State private var barOpen = true
     @State private var dissolving = true
+    @State private var poofedIn = false
     @State private var typingPaused = false
     @State private var availableWidth: CGFloat = 0
     @Namespace private var glassMorph
     @State private var shownShape: GlassShape = .bar
     @State private var morphing = false
     @State private var availableHeight: CGFloat = 0
-
-    private struct ModulesBottomBar: ViewModifier {
-        @Binding var showModules: Bool
-
-        func body(content: Content) -> some View {
-            content
-                .safeAreaInset(edge: .bottom) {
-                    HStack {
-                        Spacer()
-                        Button("Modules", systemImage: "puzzlepiece.extension") { showModules = true }
-                            .buttonStyle(.universalCompact)
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
-                }
-        }
-    }
 
     private var scopeSwitcher: some View {
         Picker("Search scope", selection: $scope) {
@@ -91,8 +76,17 @@ struct SearchView: View {
                 VStack(spacing: 0) {
                     scopeSwitcher
                         .padding(.bottom, 10)
-                    searchGlass
-                        .padding(.horizontal, 12)
+                    if scope == .modules {
+                        ModulesScreen()
+                            .scrollContentBackground(.hidden)
+                            .frame(height: max(0, availableHeight - 52))
+                            .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+                            .glassCardSurface(cornerRadius: 34)
+                            .padding(.horizontal, 12)
+                    } else {
+                        searchGlass
+                            .padding(.horizontal, 12)
+                    }
                 }
                 .opacity(dissolving ? 0 : 1)
                 .scaleEffect(dissolving ? 1.25 : 1)
@@ -101,12 +95,14 @@ struct SearchView: View {
                 .onGeometryChange(for: CGSize.self) { $0.size } action: {
                     availableHeight = $0.height
                     availableWidth = $0.width
+                    if !poofedIn, $0.width > 0 {
+                        poofedIn = true
+                        withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
+                    }
                 }
             }
             .ignoresSafeArea(.keyboard)
             .toolbar(.hidden, for: .navigationBar)
-            .modifier(ModulesBottomBar(showModules: $showModules))
-            .navigationDestination(isPresented: $showModules) { ModulesScreen() }
             .onChange(of: query) { _, newValue in
                 typingPaused = false
                 apply(newValue)
@@ -173,7 +169,6 @@ struct SearchView: View {
             TouchLog.log("search view appear")
             fieldActive = true
             searchFocused = true
-            withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
             DispatchQueue.main.async {
                 fieldActive = true
                 searchFocused = true
@@ -484,6 +479,8 @@ struct SearchView: View {
         case .appleMusic:
             return catalog.suggestions.count + catalog.rows.count
                 + moduleSections.reduce(0) { $0 + $1.hits.count }
+        case .modules:
+            return 0
         }
     }
 
