@@ -173,6 +173,7 @@ struct SearchView: View {
                 .contentMargins(.top, 10, for: .scrollContent)
                 .safeAreaInset(edge: .bottom, spacing: 0) { SearchPanelGrabber(expanded: $panelExpanded) }
                 .frame(height: panelHeight)
+                .animation(.snappy(duration: 0.35), value: panelHeight)
                 .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                 .glassCardSurface(cornerRadius: 34)
                 .padding(.horizontal, 12)
@@ -366,7 +367,8 @@ struct SearchView: View {
 
     private var panelHeight: CGFloat {
         let room = max(0, availableHeight - 52)
-        let collapsed = min(resultsPanelHeight + SearchPanelGrabber.height + 10, room)
+        let loading = resultRowCount == 0 && (catalog.isSearching || moduleSearching)
+        let collapsed = min(loading ? 52 : resultsPanelHeight + SearchPanelGrabber.height + 10, room)
         return panelExpanded ? room : collapsed
     }
 

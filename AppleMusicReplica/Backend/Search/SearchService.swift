@@ -661,8 +661,12 @@ final class SearchService: ObservableObject {
                 }
             }
 
+            let started = CFAbsoluteTimeGetCurrent()
             var collected: [Outcome] = []
-            for await outcome in group { collected.append(outcome) }
+            for await outcome in group {
+                amrTimingLog("search provider \(outcome.id) \(Int((CFAbsoluteTimeGetCurrent() - started) * 1000))ms \(outcome.hits.map { "\($0.count) hits" } ?? outcome.error ?? "failed")")
+                collected.append(outcome)
+            }
             return collected
         }
     }
