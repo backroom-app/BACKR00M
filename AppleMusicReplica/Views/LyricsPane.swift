@@ -611,11 +611,18 @@ private struct MeaningSheet: View {
     private static let textInset: CGFloat = 20
     private static let scrollEndMargin: CGFloat = 12
 
+    private func sheetHeight(for index: Int) -> CGFloat? {
+        guard let contentHeight = pageHeights[index], contentHeight > 0 else { return nil }
+        return min(contentHeight + Self.scrollEndMargin + buttonHeight, UIScreen.main.bounds.height / 2)
+    }
+
     private var detent: PresentationDetent {
-        let contentHeight = pageHeights[page] ?? 0
-        let total = contentHeight + Self.scrollEndMargin + buttonHeight
-        guard contentHeight > 0, total < UIScreen.main.bounds.height / 2 else { return .medium }
-        return .height(total)
+        guard let current = sheetHeight(for: page) else { return .medium }
+        guard let neighbor = neighborIndex, let next = sheetHeight(for: neighbor), pageWidth > 0 else {
+            return .height(current)
+        }
+        let progress = min(1, abs(dragX) / pageWidth)
+        return .height(current + (next - current) * progress)
     }
 
     private var neighborIndex: Int? {
