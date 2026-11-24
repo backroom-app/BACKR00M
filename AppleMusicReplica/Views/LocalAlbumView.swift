@@ -43,17 +43,31 @@ final class LocalAlbumPageModel: ObservableObject {
     private var album: LocalAlbum
     private var facts: AppleSearchSuggestions.AlbumFacts?
     private var quality: AlbumQuality?
+    private var complete = false
+    private var loggedFirstBody = false
 
     init(album: LocalAlbum) {
+        let started = CFAbsoluteTimeGetCurrent()
         self.album = album
-        let ordered = AlbumPresentation.canonicalOrder(album.tracks)
-        self.quality = AlbumQualityScanner.cached(ordered)
-        self.snapshot = Self.build(album: album, facts: nil, quality: quality)
+        self.snapshot = Self.build(album: album, facts: nil, quality: nil, complete: false)
+        TouchLog.log("album page model built \(Int((CFAbsoluteTimeGetCurrent() - started) * 1000))ms")
     }
 
     func refresh(album newAlbum: LocalAlbum? = nil) {
         if let newAlbum { album = newAlbum }
-        apply(Self.build(album: album, facts: facts, quality: quality))
+        apply(Self.build(album: album, facts: facts, quality: quality, complete: complete))
+    }
+
+    func completeAfterFirstFrame() {
+        guard !complete else { return }
+        complete = true
+        refresh()
+    }
+
+    func logFirstBody() {
+        guard !loggedFirstBody else { return }
+        loggedFirstBody = true
+        TouchLog.log("album first body \(album.title)")
     }
 
     func setFacts(_ newFacts: AppleSearchSuggestions.AlbumFacts?) {
@@ -90,11 +104,12 @@ final class LocalAlbumPageModel: ObservableObject {
 
     private static func build(album: LocalAlbum,
                               facts: AppleSearchSuggestions.AlbumFacts?,
-                              quality: AlbumQuality?) -> Snapshot {
+                              quality: AlbumQuality?,
+                              complete: Bool) -> Snapshot {
         let library = MediaLibrary.shared
         let currentAlbum = library.albums.first(where: { $0.id == album.id }) ?? album
         let tracks = AlbumPresentation.canonicalOrder(currentAlbum.tracks)
-        let duplicateMap = library.duplicateCopies(in: library.albums)
+        let duplicateMap = complete ? library.duplicateCopies(in: library.albums) : [:]
         let shownFacts = facts ?? AlbumFactsStore.facts(title: currentAlbum.title, artist: currentAlbum.artistName)
         var display = AlbumPresentation
             .makeAlbum(title: currentAlbum.title,
@@ -109,8 +124,8 @@ final class LocalAlbumPageModel: ObservableObject {
                         tracks: tracks,
                         duplicateMap: duplicateMap,
                         display: display,
-                        moreBy: RelatedAlbums.sameArtist(as: album, in: library.albums),
-                        otherVersions: RelatedAlbums.sameTitle(as: album, in: library.albums))
+                        moreBy: complete ? RelatedAlbums.sameArtist(as: album, in: library.albums) : [],
+                        otherVersions: complete ? RelatedAlbums.sameTitle(as: album, in: library.albums) : [])
     }
 }
 
@@ -147,6 +162,7 @@ struct LocalAlbumView: View {
     }
 
     var body: some View {
+        let _ = page.logFirstBody()
         let snapshot = page.snapshot
         let currentAlbum = snapshot.currentAlbum
         let tracks = snapshot.tracks
@@ -311,6 +327,7 @@ struct LocalAlbumView: View {
         .onChange(of: library.isScanning) { page.refresh() }
         .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
         .task(id: album) {
+            page.completeAfterFirstFrame()
             page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks)))
         }
         .task(id: page.tracksRevision) {
