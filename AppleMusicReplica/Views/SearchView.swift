@@ -226,6 +226,7 @@ struct SearchView: View {
             #endif
             .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         }
+        .tint(.white)
         .modifier(ConnectedSearchField(query: $query, active: $fieldActive, focus: $searchFocused))
         .onAppear {
             DispatchQueue.main.async {
