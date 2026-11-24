@@ -97,16 +97,10 @@ struct SearchView: View {
                             .padding(.bottom, 10)
                         recentSearchesList
                     }
-                } else if isLanding || resultRowCount == 0 {
+                } else if isLanding {
                     VStack(spacing: 0) {
                         scopeSwitcher
                             .padding(.bottom, 10)
-                        if !isLanding, !catalog.isSearching, !moduleSearching {
-                            Text("No results.")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                                .padding(.top, 12)
-                        }
                         Spacer(minLength: 0)
                     }
                 } else {
@@ -152,15 +146,6 @@ struct SearchView: View {
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-                // Empty state — only when we actually queried
-                if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                   !moduleSearching, !catalog.isSearching,
-                   isScopeEmpty {
-                    Section {
-                        Text("No results.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                }
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -186,10 +171,14 @@ struct SearchView: View {
                 // the switcher and the first row below it.
                 .contentMargins(.top, 10, for: .scrollContent)
                 .safeAreaInset(edge: .bottom, spacing: 0) { SearchPanelGrabber(expanded: $panelExpanded) }
-                .frame(height: panelHeight)
+                .opacity(hasResults ? 1 : 0)
+                .frame(maxWidth: hasResults ? .infinity : 52)
+                .frame(height: hasResults ? panelHeight : 52)
+                .overlay { if !hasResults { ProgressView().opacity(catalog.isSearching || moduleSearching ? 1 : 0) } }
+                .clipShape(RoundedRectangle(cornerRadius: hasResults ? 34 : 26, style: .continuous))
+                .glassCardSurface(cornerRadius: hasResults ? 34 : 26)
+                .animation(.spring(duration: 0.55, bounce: 0.22), value: hasResults)
                 .animation(.snappy(duration: 0.35), value: panelHeight)
-                .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-                .glassCardSurface(cornerRadius: 34)
                 .padding(.horizontal, 12)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -260,16 +249,6 @@ struct SearchView: View {
         }
     }
 
-    /// True when the current scope has nothing to show, so the list can say so
-    /// rather than looking broken.
-    private var isScopeEmpty: Bool {
-        switch scope {
-        case .library:
-            return albumHits.isEmpty && songHits.isEmpty
-        case .appleMusic:
-            return catalog.albums.isEmpty && catalog.sections.isEmpty && moduleSections.isEmpty
-        }
-    }
 
     private func addToPlaylistButton(_ items: [MediaItem]) -> some View {
         Button {
@@ -378,6 +357,8 @@ struct SearchView: View {
 
     /// The results panel shows five rows at a time and shrinks to fit fewer.
     private let resultRowHeight: CGFloat = 76
+
+    private var hasResults: Bool { resultRowCount > 0 }
 
     private var panelHeight: CGFloat {
         let room = max(0, availableHeight - 52)
