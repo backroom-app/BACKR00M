@@ -121,7 +121,7 @@ extension MCUI.Scrubber {
         // 0x1cdeb0ba8, 0x1ce07a094, 0x1d0148ba0, 0x1d013fdf0, 0x1ce05dcc0, 0x1d016cab0
         // 0x1d016caa0
         // 0x1ce080d90, 0x1ce080da8, 0x1ce080e88, 0x1ce073730, 0x1ce07a130, 0x1d016c390
-        TimelineView(AnimationTimelineSchedule(minimumInterval: nil, paused: paused)) { context in
+        TimelineView(AnimationTimelineSchedule(minimumInterval: nil, paused: paused)) { @MainActor context in
             fn_1ce05fc54(context, self)
         }
         // 0x1ce05d890, 0x1ce060dfc
@@ -147,7 +147,7 @@ extension MCUI.Scrubber {
 let global_1e6363d30 = Animation.interpolatingSpring(mass: 1, stiffness: 438.6490844928604, damping: 41.88790204786391, initialVelocity: 0)
 
 // 0x1ce05fc54
-func fn_1ce05fc54<A: View, B: View, C: View>(_ context: TimelineViewDefaultContext, _ scrubber: MCUI.Scrubber<A, B, C>) -> some View {
+@MainActor func fn_1ce05fc54<A: View, B: View, C: View>(_ context: TimelineViewDefaultContext, _ scrubber: MCUI.Scrubber<A, B, C>) -> some View {
     // 0x1ce05dcc0, 0x1ce05d890
     let viewModel = scrubber.viewModel
     let interactionModel = viewModel.interactionModel
@@ -496,19 +496,19 @@ extension EnvironmentValues {
 }
 
 // UNREAD 0x1ce05d838
-func unread_1ce05d838(_ control: MCUI.MediaTimelineControl) -> some View { fatalError("UNREAD 0x1ce05d838") }
+@MainActor func unread_1ce05d838(_ control: MCUI.MediaTimelineControl) -> some View { fatalError("UNREAD 0x1ce05d838") }
 // UNREAD 0x1ce073064
-func unread_1ce073064(_ modifier: MCUI.ScrubberAccessibilityModifier, _ content: MCUI.ScrubberAccessibilityModifier.Content) -> some View { fatalError("UNREAD 0x1ce073064") }
+@MainActor func unread_1ce073064(_ modifier: MCUI.ScrubberAccessibilityModifier, _ content: MCUI.ScrubberAccessibilityModifier.Content) -> some View { fatalError("UNREAD 0x1ce073064") }
 // UNREAD 0x1ce0692b4
-func unread_1ce0692b4(_ mask: MCUI.ScrubberBufferingMask) -> some View { fatalError("UNREAD 0x1ce0692b4") }
+@MainActor func unread_1ce0692b4(_ mask: MCUI.ScrubberBufferingMask) -> some View { fatalError("UNREAD 0x1ce0692b4") }
 // UNREAD 0x1ce068a88
-func unread_1ce068a88(_ modifier: MCUI.ScrubberHoverEffectModifier, _ content: MCUI.ScrubberHoverEffectModifier.Content) -> some View { fatalError("UNREAD 0x1ce068a88") }
+@MainActor func unread_1ce068a88(_ modifier: MCUI.ScrubberHoverEffectModifier, _ content: MCUI.ScrubberHoverEffectModifier.Content) -> some View { fatalError("UNREAD 0x1ce068a88") }
 // UNREAD 0x1ce06adc4
-func unread_1ce06adc4(_ modifier: MCUI.MarkersModifier, _ content: MCUI.MarkersModifier.Content) -> some View { fatalError("UNREAD 0x1ce06adc4") }
+@MainActor func unread_1ce06adc4(_ modifier: MCUI.MarkersModifier, _ content: MCUI.MarkersModifier.Content) -> some View { fatalError("UNREAD 0x1ce06adc4") }
 // UNREAD 0x1ce069ff8
-func unread_1ce069ff8(_ modifier: MCUI.SectionDelimiterModifier, _ content: MCUI.SectionDelimiterModifier.Content) -> some View { fatalError("UNREAD 0x1ce069ff8") }
+@MainActor func unread_1ce069ff8(_ modifier: MCUI.SectionDelimiterModifier, _ content: MCUI.SectionDelimiterModifier.Content) -> some View { fatalError("UNREAD 0x1ce069ff8") }
 // UNREAD 0x1ce1c859c
-func unread_1ce1c859c(_ modifier: MCUI.ScrubberOverlayTextModifier, _ content: MCUI.ScrubberOverlayTextModifier.Content) -> some View { fatalError("UNREAD 0x1ce1c859c") }
+@MainActor func unread_1ce1c859c(_ modifier: MCUI.ScrubberOverlayTextModifier, _ content: MCUI.ScrubberOverlayTextModifier.Content) -> some View { fatalError("UNREAD 0x1ce1c859c") }
 
 // 0x1ce240e1c
 extension MCUI {
@@ -817,12 +817,12 @@ extension MCUI {
 
     // 0x1ce24223c
     struct __Key_scrubberLeadingAccessoryAction: EnvironmentKey {
-        static let defaultValue: ScrubberTapAction? = nil
+        nonisolated(unsafe) static let defaultValue: ScrubberTapAction? = nil
     }
 
     // 0x1ce242258
     struct __Key_scrubberTrailingAccessoryAction: EnvironmentKey {
-        static let defaultValue: ScrubberTapAction? = nil
+        nonisolated(unsafe) static let defaultValue: ScrubberTapAction? = nil
     }
 }
 
@@ -877,10 +877,10 @@ extension MCUI {
 }
 
 // UNREAD 0x1ce06b39c
-func unread_1ce06b39c(_ modifier: MCUI.ScrubberTooltipModifier) -> some View { fatalError("UNREAD 0x1ce06b39c") }
+@MainActor func unread_1ce06b39c(_ modifier: MCUI.ScrubberTooltipModifier) -> some View { fatalError("UNREAD 0x1ce06b39c") }
 
 // 0x1ce0610f8
-func fn_1ce0610f8<A: View, B: View, C: View>(_ proxy: GeometryProxy, _ scrubber: MCUI.Scrubber<A, B, C>) -> some View {
+@MainActor func fn_1ce0610f8<A: View, B: View, C: View>(_ proxy: GeometryProxy, _ scrubber: MCUI.Scrubber<A, B, C>) -> some View {
     // 0x1ce05dcc0, 0x1ce05d890, 0x1d014a140, 0x1ce07fdd8
     Color.clear.modifier(MCUI.ScrubberTooltipModifier(viewModel: scrubber.viewModel.interactionModel, scrubberX: proxy.frame(in: .global).minX))
 }
@@ -948,7 +948,7 @@ extension MCUI.Scrubber.CompanionViews: View {
 
 // 0x1ce061e0c
 @ViewBuilder
-func fn_1ce061e0c<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
+@MainActor func fn_1ce061e0c<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
     // 0x1ce07f3d8, 0x1ce07f3f0, 0x1ce07f408, 0x1ce07f420, 0x1ce07f438, 0x1ce07a094, 0x1ce0013f0
     MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton(action: companion.leadingAction, content: fn_1ce063474(companion))
     // 0x1ce062c88
@@ -976,10 +976,10 @@ func fn_1ce061e0c<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>
 let global_1e6378370 = MCUI.ScrubSensitivity(rawValue: 0)
 
 // 0x1ce0734a8
-let global_1e6378378 = AnyTransition.opacity.animation(.spring(response: 0.1, dampingFraction: 0.85, blendDuration: 0))
+nonisolated(unsafe) let global_1e6378378 = AnyTransition.opacity.animation(.spring(response: 0.1, dampingFraction: 0.85, blendDuration: 0))
 
 // 0x1ce063474
-func fn_1ce063474<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
+@MainActor func fn_1ce063474<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
     // 0x1ce07a094, 0x1ce063e78
     MCUI.Scrubber<A, B, C>.CompanionViews.ViewThatExists(
         subviews: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool(position: .leading, viewModel: companion.viewModel, customAccessory: companion.customLeadingAccessory)
@@ -998,7 +998,7 @@ func fn_1ce063474<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>
 
 // 0x1ce063f30
 @ViewBuilder
-func fn_1ce063f30<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
+@MainActor func fn_1ce063f30<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
     if companion.viewModel.showSpinner {
         ProgressView()
             .controlSize(.small)
@@ -1006,7 +1006,7 @@ func fn_1ce063f30<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>
 }
 
 // 0x1ce0641a4
-func fn_1ce0641a4<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
+@MainActor func fn_1ce0641a4<A: View, B: View, C: View>(_ companion: MCUI.Scrubber<A, B, C>.CompanionViews) -> some View {
     // 0x1ce07a094, 0x1ce063e78
     MCUI.Scrubber<A, B, C>.CompanionViews.ViewThatExists(
         subviews: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool(position: .trailing, viewModel: companion.viewModel, customAccessory: companion.customTrailingAccessory)
@@ -1097,7 +1097,7 @@ extension MCUI.Scrubber.CompanionViews {
 }
 
 // 0x1ce06523c, 0x1ce064eb8
-func fn_1ce06523c<A: View, B: View, C: View, D: View>(_ view: MCUI.Scrubber<A, B, C>.CompanionViews.ViewThatExists<D>) -> some View {
+@MainActor func fn_1ce06523c<A: View, B: View, C: View, D: View>(_ view: MCUI.Scrubber<A, B, C>.CompanionViews.ViewThatExists<D>) -> some View {
     // 0x1d016d0b0
     Group(subviews: view.subviews) { collection in
         // 0x1ce065004, 0x1ce04c0b0, 0x1d016d1d0
@@ -1107,7 +1107,7 @@ func fn_1ce06523c<A: View, B: View, C: View, D: View>(_ view: MCUI.Scrubber<A, B
 
 // 0x1ce064da0, 0x1ce064800
 @ViewBuilder
-func fn_1ce064da0<A: View, B: View, C: View, D: View>(_ button: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton<D>) -> some View {
+@MainActor func fn_1ce064da0<A: View, B: View, C: View, D: View>(_ button: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton<D>) -> some View {
     if let action = button.action {
         // 0x1d014c150, 0x1cdf2b5d4, 0x1ce083228
         Button(action: action.handler) {
@@ -1121,13 +1121,13 @@ func fn_1ce064da0<A: View, B: View, C: View, D: View>(_ button: MCUI.Scrubber<A,
 }
 
 // 0x1ce064d08
-func fn_1ce064d08<A: View, B: View, C: View, D: View>(_ button: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton<D>) -> some View {
+@MainActor func fn_1ce064d08<A: View, B: View, C: View, D: View>(_ button: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryButton<D>) -> some View {
     // 0x1ce07f408, 0x1ce083260, 0x1d014b090
     button.content.contentShape(Rectangle().inset(by: -10), eoFill: false)
 }
 
 // 0x1ce066454, 0x1ce0660b4
-func fn_1ce066454<A: View, B: View, C: View>(_ view: MCUI.Scrubber<A, B, C>.CompanionViews.CenterCompanionView) -> some View {
+@MainActor func fn_1ce066454<A: View, B: View, C: View>(_ view: MCUI.Scrubber<A, B, C>.CompanionViews.CenterCompanionView) -> some View {
     // 0x1d016d0b0
     Group(subviews: view.customCenterAccessory) { collection in
         fn_1ce066314(collection)
@@ -1138,7 +1138,7 @@ func fn_1ce066454<A: View, B: View, C: View>(_ view: MCUI.Scrubber<A, B, C>.Comp
 
 // 0x1ce066314
 @ViewBuilder
-func fn_1ce066314(_ collection: SubviewsCollection) -> some View {
+@MainActor func fn_1ce066314(_ collection: SubviewsCollection) -> some View {
     if !collection.isEmpty {
         // 0x1d0149600
         HStack(alignment: .firstTextBaseline, spacing: nil) {
@@ -1184,7 +1184,7 @@ let global_1e63783f8: (Font, AnyShapeStyle) = (
 )
 
 // 0x1ce0660b0, 0x1ce0654b8
-func fn_1ce0660b0<A: View, B: View, C: View>(_ label: MCUI.Scrubber<A, B, C>.CompanionViews.SensitivityLabel) -> some View {
+@MainActor func fn_1ce0660b0<A: View, B: View, C: View>(_ label: MCUI.Scrubber<A, B, C>.CompanionViews.SensitivityLabel) -> some View {
     Group {
         // 0x1ce065650
         fn_1ce065650(label)
@@ -1197,7 +1197,7 @@ func fn_1ce0660b0<A: View, B: View, C: View>(_ label: MCUI.Scrubber<A, B, C>.Com
 
 // 0x1ce065650
 @ViewBuilder
-func fn_1ce065650<A: View, B: View, C: View>(_ label: MCUI.Scrubber<A, B, C>.CompanionViews.SensitivityLabel) -> some View {
+@MainActor func fn_1ce065650<A: View, B: View, C: View>(_ label: MCUI.Scrubber<A, B, C>.CompanionViews.SensitivityLabel) -> some View {
     // 0x1cdedae08
     if label.multipleLinesAllowed {
         // 0x1d014a730, 0x1d014a750, 0x1d014a740, 0x1ce065b28, 0x1d0178120
@@ -1217,11 +1217,11 @@ func fn_1ce065650<A: View, B: View, C: View>(_ label: MCUI.Scrubber<A, B, C>.Com
 }
 
 // UNREAD 0x1d0178120
-func unread_1d0178120<V: View>(_ view: V, _ multiple: CGFloat) -> some View { fatalError("UNREAD 0x1d0178120") }
+@MainActor func unread_1d0178120<V: View>(_ view: V, _ multiple: CGFloat) -> some View { fatalError("UNREAD 0x1d0178120") }
 
 // 0x1ce065b28
 @ViewBuilder
-func fn_1ce065b28(_ sensitivity: MCUI.ScrubSensitivity) -> some View {
+@MainActor func fn_1ce065b28(_ sensitivity: MCUI.ScrubSensitivity) -> some View {
     // 0x1d014ace0
     Text(fn_1ce04d8f0(sensitivity))
     Text(fn_1ce065cb4(sensitivity))
@@ -1272,7 +1272,7 @@ func fn_1ce065cb4(_ sensitivity: MCUI.ScrubSensitivity) -> String {
 
 // 0x1ce067b3c, 0x1ce066c34
 @ViewBuilder
-func fn_1ce067b3c<A: View, B: View, C: View, D: View>(_ pool: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool<D>) -> some View {
+@MainActor func fn_1ce067b3c<A: View, B: View, C: View, D: View>(_ pool: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool<D>) -> some View {
     // 0x1ce2028e0
     if pool.viewModel.interactionModel.playhead.scrubState != .tracking {
         // 0x1d016d0b0, 0x1ce0831f4
@@ -1316,7 +1316,7 @@ extension MCUI.Scrubber.CompanionViews {
 
 // 0x1ce067990
 @ViewBuilder
-func fn_1ce067990<A: View, B: View, C: View, D: View>(_ pool: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool<D>) -> some View {
+@MainActor func fn_1ce067990<A: View, B: View, C: View, D: View>(_ pool: MCUI.Scrubber<A, B, C>.CompanionViews.AccessoryViewsPriorityPool<D>) -> some View {
     // 0x1ce203c90, 0x1ce203cb8, 0x1ce202f20, 0x1ce202f48
     let textKeyPath: KeyPath<MCUI.ScrubberViewModel, String> = pool.position == .trailing ? \.fn_1ce04d5b8 : \.fn_1ce051614
     let widestKeyPath: KeyPath<MCUI.ScrubberViewModel, String> = pool.position == .trailing ? \.widestTrailingTimestamp : \.widestLeadingTimestamp
@@ -1351,17 +1351,17 @@ extension MCUI {
 }
 
 // UNREAD 0x1ce068e44
-func unread_1ce068e44(_ view: MCUI.TimedView) -> some View { fatalError("UNREAD 0x1ce068e44") }
+@MainActor func unread_1ce068e44(_ view: MCUI.TimedView) -> some View { fatalError("UNREAD 0x1ce068e44") }
 
 // 0x1ce04c5ec
-let global_1e63783e8: AVTimeFormatter = {
+nonisolated(unsafe) let global_1e63783e8: AVTimeFormatter = {
     let formatter = AVTimeFormatter()
     formatter.setStyle(1)
     return formatter
 }()
 
 // 0x1ce04c62c
-let global_1e63783f0: AVTimeFormatter = {
+nonisolated(unsafe) let global_1e63783f0: AVTimeFormatter = {
     let formatter = AVTimeFormatter()
     formatter.setStyle(2)
     return formatter
