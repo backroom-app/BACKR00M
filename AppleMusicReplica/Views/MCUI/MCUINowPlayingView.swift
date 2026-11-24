@@ -1380,10 +1380,68 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1ce01a34c
-        var body: some View { unread_1ce0183bc() }
+        var body: some View { fn_1ce0183bc() }
 
-        // UNREAD 0x1ce0183bc
-        func unread_1ce0183bc() -> some View { fatalError("UNREAD 0x1ce0183bc") }
+        // 0x1ce0183bc
+        func fn_1ce0183bc() -> some View {
+            Button {   // 0x1ce021a7c
+                fn_1ce0191b0()
+            } label: {   // 0x1ce021a94
+                fn_1ce0193a4()
+            }   // 0x1d014c150
+            .buttonStyle(PlainButtonStyle())   // 0x1d0148d80, 0x1d014af40
+            .padding(.trailing, 0)   // 0x1d014a7c0, 0x1d014ba00
+            .fn_1cdee9428("trackSectionsPlatterButton", attributes: ["isPlatterExpanded=\(trackSections.isExpanded)"])   // 0x1cdfff528, 0x1ce1fdae0, 0x1cdee9428
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)   // 0x1e0107498, 0x1d013d450, 0x1d014b260
+            .accessibilityHint(trackSections.isExpanded ? MCUI.global_1e63782b8 : MCUI.global_1e63782c8)   // 0x1cdfff528, 0x1ce1fdae0, 0x1cdfe8b5c, 0x1cdfe8ca4, 0x1d0178100
+        }
+
+        // 0x1ce0191b0
+        func fn_1ce0191b0() {
+            withAnimation(MCUI.global_1e6378340) {   // 0x1ce00b0c0, 0x1d0148680
+                fn_1ce019294()   // 0x1ce021ae4
+            }
+        }
+
+        // 0x1ce019294
+        func fn_1ce019294() {
+            trackSections.isExpanded.toggle()   // 0x1cdfff528, 0x1ce1fdae0
+        }
+
+        // 0x1ce0193a4
+        func fn_1ce0193a4() -> some View {
+            HStack(alignment: .center, spacing: nil) {   // 0x1d0149640, 0x1d014c1b0
+                fn_1ce019824()   // 0x1ce021aac
+            }
+            .padding(fn_1ce0182c4())   // 0x1ce021744, 0x1d014b9f0
+            .contentShape(Rectangle(), eoFill: false)   // 0x1cdeeea4c, 0x1d014b090
+        }
+
+        // 0x1ce019824
+        @ViewBuilder
+        func fn_1ce019824() -> some View {
+            MCUI.TitleView<A>()   // 0x1ce01a244
+            Spacer()
+            Image(systemName: "chevron.down")   // 0x1d014bf80
+                .padding(.leading, 2)   // 0x1d014a7a0, 0x1d0147f80
+                .font(Font.body.bold())   // 0x1d014a8b0, 0x1d014a8c0, 0x1ce1fde08
+                .imageScale(.small)   // 0x1e010ac18, 0x1ce1fde38
+                .rotationEffect(.radians(trackSections.isExpanded ? .pi : 0), anchor: .center)   // 0x1cdfff528, 0x1ce1fdae0, 0x1ce1f66f8, 0x1d014c980
+                .accessibilityLabel(String(localized: String.LocalizationValue("Show all"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: nil))   // 0x1d013d470, 0x1d015f380, 0x1d014b430
+                .accessibilityAddTraits(.isButton)   // 0x1d0149890, 0x1d0148b60
+                .accessibilityRemoveTraits(.isImage)   // 0x1d0149880, 0x1d0148b80
+                .hoverEffect(.lift, isEnabled: true)   // 0x1d0148f20, 0x1d014afa0
+            // 0x1cdec023c
+        }
+
+        // 0x1ce0182c4
+        func fn_1ce0182c4() -> EdgeInsets {
+            var inset: CGFloat = 16
+            if trackSections.isExpanded {   // 0x1cdfff528, 0x1ce1fdae0
+                inset = layout == .regularExtended ? 16 : 8   // 0x1cdeb2e54
+            }
+            return EdgeInsets(top: 12, leading: inset, bottom: 12, trailing: inset)
+        }
     }
 
     // 0x1ce23edcc
@@ -1398,10 +1456,59 @@ extension MCUI.NowPlayingView {
         }
 
         // 0x1ce006a50
-        func body(content: Content) -> some View { unread_1ce004cc4(content) }
+        func body(content: Content) -> some View { fn_1ce004cc4(content) }
 
-        // UNREAD 0x1ce004cc4
-        func unread_1ce004cc4(_ content: Content) -> some View { fatalError("UNREAD 0x1ce004cc4") }
+        // 0x1ce004cc4
+        func fn_1ce004cc4(_ content: Content) -> some View {
+            content
+                .fn_1ce004374()   // 0x1ce00524c
+                .background(alignment: .center) {   // 0x1d014c730, 0x1ce00c77c, 0x1d014aea0
+                    fn_1ce005398(content)
+                }
+        }
+
+        // 0x1ce005398
+        @ViewBuilder
+        func fn_1ce005398(_ content: Content) -> some View {
+            if !trackSections.sections.isEmpty {   // 0x1cdfff528, 0x1ce1fb7b0
+                VStack(alignment: .center, spacing: nil) {   // 0x1d0149970, 0x1ce00c8d4, 0x1d014c2d0
+                    fn_1ce005c24(content)
+                }
+                .matchedGeometryEffect(id: trackSections.isExpanded ? "trackSectionsPlatter.expanded" : "trackSectionsPlatter.collapsed",
+                                       in: namespace, properties: .frame, anchor: .center, isSource: false)   // 0x1ce1fb258, 0x1cdeea29c, 0x1d0177e50, 0x1d014c980, 0x1d0178160
+                .animation(MCUI.global_1e6378340, value: trackSections.isExpanded)   // 0x1ce00b0c0, 0x1ce1fb258, 0x1d014bad0
+            }
+        }
+
+        // 0x1ce005c24
+        @ViewBuilder
+        func fn_1ce005c24(_ content: Content) -> some View {
+            MCUI.BackgroundPlatter(foreground: content) {   // 0x1ce0065f0, 0x1ce00c8ec
+                Self.fn_1ce006540()
+            }
+            .layoutPriority(1)   // 0x1d016ce70
+            .accessibilitySortPriority(1)   // 0x1d0178180
+            .accessibilityHidden(!trackSections.isExpanded)   // 0x1ce1fb258, 0x1d0148b50
+            ZStack(alignment: .top) {   // 0x1d014c710
+                fn_1ce00679c()
+            }
+            .frame(height: trackSections.isExpanded ? nil : 0)   // 0x1ce1fb258, 0x1d014c730, 0x1d01483e0
+        }
+
+        // 0x1ce006540
+        static func fn_1ce006540() -> some View {
+            MCUI.ExpandedTrackSectionsContent<A>()   // 0x1ce00c798
+                .padding(.top, -12)   // 0x1d014a780, 0x1d014ba00
+        }
+
+        // 0x1ce00679c
+        @ViewBuilder
+        func fn_1ce00679c() -> some View {
+            MCUI.PlatterShadow()
+            if trackSections.isExpanded {   // 0x1cdfff528, 0x1ce1fb258
+                MCUI.PlatterSpacer()
+            }
+        }
     }
 
     // 0x1ce247548
@@ -1605,6 +1712,30 @@ extension MCUI.NowPlayingView {
     }
 }
 
+extension MCUI {
+    // 0x1ce23fac0
+    fileprivate struct TitleView<A: NowPlayingController>: View {
+        @Environment(MCUI.NPVM.TrackSections.self) var trackSections
+        @MCUI.RootController<A> var controller
+        @Environment(MCUI.NPVM.TimeControl.self) var timeControl
+        @Environment(\.layout) var layout: MCUI.DeviceMetricsLayout?
+
+        // 0x1ce01a244
+        init() {
+            _trackSections = Environment(MCUI.NPVM.TrackSections.self)   // 0x1cded3764, 0x1d0148150
+            _controller = MCUI.RootController<A>()   // 0x1cdebdf88
+            _timeControl = Environment(MCUI.NPVM.TimeControl.self)   // 0x1cdeee720, 0x1d0148150
+            _layout = Environment(\.layout)   // 0x1ce1fdb38
+        }
+
+        // 0x1ce01b490
+        var body: some View { unread_1ce01a350() }
+
+        // UNREAD 0x1ce01a350
+        func unread_1ce01a350() -> some View { fatalError("UNREAD 0x1ce01a350") }
+    }
+}
+
 extension View {
     // 0x1cdfdc360
     func fn_1cdfdc360(_ insets: EdgeInsets) -> some View {
@@ -1637,6 +1768,81 @@ extension MCUI {
 }
 
 extension MCUI {
+    // 0x1ce23eed8
+    struct BackgroundPlatter<A: View, B: View>: View {
+        let foreground: A
+        let content: B
+        @Environment(NPVM.TrackSections.self) var trackSections
+        @Environment(\.layout) var layout: DeviceMetricsLayout?
+        @LazyState var _collapsedHeight: CGFloat = 0   // 0x1ce006a6c, 0x1cdee21d4
+
+        // 0x1ce0065f0
+        init(foreground: A, content: () -> B) {
+            _trackSections = Environment(NPVM.TrackSections.self)   // 0x1cded3764, 0x1d0148150
+            _layout = Environment(\.layout)   // 0x1ce1fb7e0
+            self.foreground = foreground
+            self.content = content()
+        }
+
+        // 0x1ce00800c
+        var body: some View { unread_1ce006ce0() }
+
+        // UNREAD 0x1ce006ce0
+        func unread_1ce006ce0() -> some View { fatalError("UNREAD 0x1ce006ce0") }
+    }
+
+    // 0x1ce23ee70
+    struct ExpandedTrackSectionsContent<A: NowPlayingController>: View {
+        @Environment(\.layout) var layout: DeviceMetricsLayout?
+
+        // 0x1ce006540
+        init() {
+            _layout = Environment(\.layout)   // 0x1ce1fb7e0
+        }
+
+        // 0x1ce009454
+        var body: some View { unread_1ce0086e4() }
+
+        // UNREAD 0x1ce0086e4
+        func unread_1ce0086e4() -> some View { fatalError("UNREAD 0x1ce0086e4") }
+    }
+
+    // 0x1ce23ee34
+    struct PlatterShadow: View {
+        @Environment(NPVM.TrackSections.self) var trackSections
+        @EnvironmentObject var debug: NPVM.Debug
+
+        // 0x1ce00679c
+        init() {
+            _trackSections = Environment(NPVM.TrackSections.self)   // 0x1cded3764, 0x1d0148150
+            _debug = EnvironmentObject()   // 0x1ce0b9ff4, 0x1d0148f80
+        }
+
+        // 0x1ce0083e4
+        var body: some View { unread_1ce008010() }
+
+        // UNREAD 0x1ce008010
+        func unread_1ce008010() -> some View { fatalError("UNREAD 0x1ce008010") }
+    }
+
+    // 0x1ce23ee10
+    struct PlatterSpacer: View {
+        @Environment(NPVM.TransportControls.self) var transportControls
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics: NPVM.DeviceMetrics
+
+        // 0x1ce00679c
+        init() {
+            _transportControls = Environment(NPVM.TransportControls.self)   // 0x1cded0234, 0x1d0148150
+            _deviceMetrics = Environment(\.mcuiDeviceMetrics)   // 0x1ce1fb3a8
+        }
+
+        // 0x1ce0086e0
+        var body: some View { unread_1ce0083f4() }
+
+        // UNREAD 0x1ce0083f4
+        func unread_1ce0083f4() -> some View { fatalError("UNREAD 0x1ce0083f4") }
+    }
+
     // 0x1ce23edb0
     struct ExpandedPlatterPositionModifier: ViewModifier {
         @Environment(NPVM.TrackSections.self) var trackSections
@@ -2296,6 +2502,15 @@ extension MCUI {
 
     // 0x1cdfe8788
     static let global_1e63782a8 = String(localized: String.LocalizationValue("Dismiss"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Indicates a button that closes a modal.")
+
+    // 0x1cdfe8b5c
+    static let global_1e63782b8 = String(localized: String.LocalizationValue("Double-tap to hide all chapters"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Hides all chapters when clicked.")
+
+    // 0x1cdfe8ca4
+    static let global_1e63782c8 = String(localized: String.LocalizationValue("Double-tap to show all chapters"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Shows all chapters when clicked.")
+
+    // 0x1ce00b0c0
+    static let global_1e6378340 = MCUI.global_1e7926640
 
     // 0x1ce23abb4
     struct FullWindowHostedContentLayout<A: NowPlayingController>: Layout {
