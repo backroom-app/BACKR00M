@@ -26,187 +26,10 @@ import SwiftUIPrivate
 // 0x1cdec7cd0, 0x1cdec7cd4
 // 0x1cdec7cd0, 0x1cdeb753c, 0x1cdeb8440, 0x1cdedf9d4
 // 0x1cdeb753c
-func fn_1cdeb753c(_ owner: Any) -> Any {
-    // 0x1cdeb7580
-    let v1cdeb0b54 = unread_1cdeb0b54()
-    // 0x1cdeb75ac
-    let v1cdeb75ac = unread_1cdeb75ac(v1cdeb0b54)
-    // 0x1cdeb7618
-    unread_1cdeb7618(v1cdeb75ac)
-    // 0x1cdeb7638
-    // 0x1cdeb7690
-    // 0x1cdeb76c0
-    let v1cdebcc38 = unread_1cdebcc38()
-    // 0x1cdeb7720
-    unread_1cdeb7720(v1cdebcc38)
-    // 0x1cdeb7740
-    unread_1cdeb08f4()
-    // 0x1cdeb775c
-    // 0x1cdeb776c
-    // 0x1cdeb7784
-    unread_1cdec1348()
-    // 0x1cdeb7798
-    // 0x1cdeb77b4
-    unread_1cdeb0ba8()
-    // 0x1cdeb77c8
-    // 0x1cdeb77d8
-    // 0x1cdeb77f4
-    // 0x1cdeb7808
-    // 0x1cdeb7818
-    unread_1cded0214()
-    // 0x1cdeb782c
-    // 0x1cdeb783c
-    // 0x1cdeb7850
-    // 0x1cdeb786c
-    // 0x1cdeb788c
-    // 0x1cdeb789c
-    // 0x1cdeb78b0
-    // 0x1cdeb78c0
-    // 0x1cdeeed1c
-    // 0x1cdeb78d4
-    // 0x1cdeb78f0
-    unread_1cdeb0ba8()
-    // 0x1cdeb7900
-    // 0x1cdeb7918
-    let v1cdee33ec = unread_1cdee33ec()
-    // 0x1cdeb0b54, 0x1cdeb75ac, 0x1cdeb7618, 0x1d014a450, 0x1cdeb7690, 0x1cdebcc38, 0x1cdeb7720, 0x1cdeb08f4
-    // 0x1d0148ba0, 0x1d013e280, 0x1cdec1348, 0x1cdeb0ba8, 0x1cdedf9d4, 0x1cded0214, 0x1d014a620, 0x1cdedff8c
-    // 0x1d013fe10, 0x1d0148e70, 0x1cdeeed1c, 0x1cdee33ec, 0x1d0148320, 0x1d0149bb0, 0x1cdedd2d4, 0x1ce015d08
-    // 0x1cdedd648, 0x1cdebcc50, 0x1ce177ee8, 0x1d014c300, 0x1cdeb8044, 0x1cdeb80cc, 0x1d0152fb0, 0x1cdeb81cc
-    // 0x1d0148ba0, 0x1d0148ba0, 0x1d0148ba0, 0x1d0148320, 0x1d0149bb0
-    // 0x1cdedd2d4
-    // 0x1d0148ba0, 0x1d0148ba0, 0x1d0148ba0, 0x1d013e280
-    // 0x1cdeb0ba8
-    _ = unread_1cdeb0ba8(unread_1cdeb0ba8_x0(), unread_1cdeb0ba8_x1())
-    // 0x1d0148ba0, 0x1d0148ba0, 0x1d0148ba0, 0x1d013e280
-    // 0x1ce015d08
-    let slot0xc8 = unread_1ce015d08(unread_1ce015d08_x0(), unread_1cdeb7a14(owner), unread_1cdeb7a14(owner))
-    // 0x1d0148ba0, 0x1d0148ba0, 0x1d0148ba0
-    // 0x1cdedd648
-    // 0x1d0148ba0, 0x1d013e280, 0x1d0148320, 0x1d013fe10, 0x1d013fe10, 0x1d013fe10, 0x1d013fe10, 0x1d013fe10
-    // 0x1cdebcc50
-    // 0x1d013fe10, 0x1d013fe10, 0x1d013fe10, 0x1d013fe10
-    // 0x1ce177ee8
-    let slot0x340 = unread_1ce177ee8(unread_1ce177ee8_x0(), unread_1ce177ee8_x1(), unread_1ce177ee8_x2())
-    // 0x1cdeb7c8c
-    _ = unread_1ce177ee8(unread_1ce177ee8_x0(), unread_1ce177ee8_x1(), unread_1ce177ee8_x2())
-    // 0x1cdeb7d18
-    _ = unread_1ce177ee8(unread_1ce177ee8_x0(), unread_1ce177ee8_x1(), unread_1ce177ee8_x2())
-    // 0x1cdeb7d68
-    // 0x1cdeb7ea0
-    // 0x1cdedd81c
-    // 0x1cdeb8264, 0x1cdeb82fc, 0x1d0152fa0
-    // 0x1cdeb0ba8
-    let v1cdeb0ba8 = unread_1cdeb0ba8(unread_1cdeb0ba8_x0(), unread_1cdeb0ba8_x1())
-    // 0x1cdebcc50
-    // 0x1cdef0c20
-    let v1cdef0c20 = unread_1cdef0c20(unread_1cdef0c20_x0())
-    // 0x1d0152fb0, 0x1cdeb8444
-    // 0x1d014c710
-    let v1d014c710: Alignment = .top
-    // 0x1d014c2f0
-    // 0x1cdecd224
-    unread_1cdecd224(unread_1cdeb7a14(owner), unread_1cdeb7a14(owner))
-    // 0x1d014ba30
-    // 0x1cdeb84ec, 0x1cdeb8508
-    // 0x1d014a440
-    _ = unread_1d014a440(unread_1d014a440_x0())
-    // 0x1d014b5b0
-    // 0x1cdeb8548, 0x1cdeb8564
-    // 0x1cdeb8580
-    let v1cded78c8 = unread_1cded78c8(unread_1cded78c8_x0(), unread_1cded78c8_x1(), unread_1cdeb7a14(owner), unread_1cdeb7a14(owner))
-    // 0x1cdeb85a8
-    unread_1cdee1c54(v1cded78c8, unread_1cdee1c54_x1(), unread_1cdeb7a14(owner), unread_1cdee1c54_x3(), unread_1cdeb7a14(owner))
-    // 0x1d0140210, 0x1cdeb85b0, 0x1cdeb85cc
-    // 0x1cdeb85d8
-    let v1cdeb85d8 = unread_1d013fd80(unread_1d013fd80_x0())
-    // 0x1cdeb85e4
-    let slot0x1c0 = unread_1d0178300(unread_1d0178300_x0())
-    // 0x1cdeb860c
-    unread_1d014af80(v1cdeb85d8, slot0x1c0, unread_1d014af80_x2(), unread_1d014af80_x3())
-    // 0x1cdeb8610, 0x1cdeb862c
-    // 0x1cdeb8640
-    _ = fn_1cdeb7478(owner)
-    // 0x1cdeb8664, 0x1cdeb868c, 0x1cdeb86b0
-    // 0x1cdeb86f8, 0x1d014ba60
-    // 0x1cdeb86fc, 0x1cdeb8718
-    // 0x1cdeb872c
-    let slot0x180 = unread_1cdee2480(unread_1cdee2480_x0(), unread_1cdee2480_x1())
-    // 0x1cdeb873c
-    let v1cdeb873c = unread_1d013fd80(unread_1d013fd80_x0())
-    // 0x1cdeb8784
-    let v1cdeb8784 = unread_1ce177ee8(unread_1ce177ee8_x0(), unread_1ce177ee8_x1(), unread_1ce177ee8_x2())
-    // 0x1cdeb8794
-    unread_1d0143930(slot0x180, v1cdeb873c, v1cdeb8784)
-    // 0x1cdeb8798, 0x1cdeb87b8
-    // 0x1cdeb87e0
-    // 0x1cdf257ac
-    // 0x1cdeb87e4, 0x1cdeb8808
-    // 0x1cdeb8824
-    unread_1d0178020(unread_1d0178020_x0(), unread_1d0178020_x1(), unread_1d0178020_x2())
-    // 0x1cdeb8834
-    _ = fn_1cdebd834(unread_1cdebd834_x0(), unread_1cdebd834_x1(), unread_1cdebd834_x2())
-    // 0x1cdeb8850
-    fatalError("UNREAD 0x1cdeb753c")
-}
 // UNREAD 0x1cdeb0b54
 func unread_1cdeb0b54(_ receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cdeb0b54") }
-// UNREAD 0x1cdeb75ac
-func unread_1cdeb75ac(_ a: Any) -> Any { fatalError("UNREAD 0x1cdeb75ac") }
-// UNREAD 0x1cdeb7618
-func unread_1cdeb7618(_ a: Any) { fatalError("UNREAD 0x1cdeb7618") }
-// UNREAD 0x1cdebcc38
-func unread_1cdebcc38() -> Any { fatalError("UNREAD 0x1cdebcc38") }
-// UNREAD 0x1cdeb7720
-func unread_1cdeb7720(_ a: Any) { fatalError("UNREAD 0x1cdeb7720") }
 // UNREAD 0x1cdeb08f4
 func unread_1cdeb08f4() { fatalError("UNREAD 0x1cdeb08f4") }
-// UNREAD 0x1cdec1348
-func unread_1cdec1348() { fatalError("UNREAD 0x1cdec1348") }
-// UNREAD 0x1cdeb0ba8
-func unread_1cdeb0ba8() { fatalError("UNREAD 0x1cdeb0ba8") }
-// UNREAD 0x1cdeb0ba8
-func unread_1cdeb0ba8(_ x0: Any, _ x1: Any) -> Any { fatalError("UNREAD 0x1cdeb0ba8") }
-// UNREAD 0x1cdeb0ba8
-func unread_1cdeb0ba8_x0() -> Any { fatalError("UNREAD 0x1cdeb0ba8") }
-// UNREAD 0x1cdeb0ba8
-func unread_1cdeb0ba8_x1() -> Any { fatalError("UNREAD 0x1cdeb0ba8") }
-// UNREAD 0x1cded0214
-func unread_1cded0214() { fatalError("UNREAD 0x1cded0214") }
-// UNREAD 0x1cdee33ec
-func unread_1cdee33ec() -> Any { fatalError("UNREAD 0x1cdee33ec") }
-// UNREAD 0x1cded78c8
-func unread_1cded78c8(_ a: Any, _ b: Any, _ c: Any, _ d: Any) -> Any { fatalError("UNREAD 0x1cded78c8") }
-// UNREAD 0x1cdecd224
-func unread_1cdecd224(_ a: Any, _ b: Any) { fatalError("UNREAD 0x1cdecd224") }
-// UNREAD 0x1cdee1c54
-func unread_1cdee1c54(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: Any) { fatalError("UNREAD 0x1cdee1c54") }
-// UNREAD 0x1cdee1c54
-func unread_1cdee1c54_x1() -> Any { fatalError("UNREAD 0x1cdee1c54") }
-// UNREAD 0x1cdee1c54
-func unread_1cdee1c54_x3() -> Any { fatalError("UNREAD 0x1cdee1c54") }
-// UNREAD 0x1cded78c8
-func unread_1cded78c8_x0() -> Any { fatalError("UNREAD 0x1cded78c8") }
-// UNREAD 0x1cded78c8
-func unread_1cded78c8_x1() -> Any { fatalError("UNREAD 0x1cded78c8") }
-// UNREAD 0x1d013fd80
-func unread_1d013fd80(_ x0: Any) -> Any { fatalError("UNREAD 0x1d013fd80") }
-// UNREAD 0x1d013fd80
-func unread_1d013fd80_x0() -> Any { fatalError("UNREAD 0x1d013fd80") }
-// UNREAD 0x1d0178300
-func unread_1d0178300(_ x0: Any) -> Any { fatalError("UNREAD 0x1d0178300") }
-// UNREAD 0x1d0178300
-func unread_1d0178300_x0() -> Any { fatalError("UNREAD 0x1d0178300") }
-// UNREAD 0x1d014af80
-func unread_1d014af80(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any) { fatalError("UNREAD 0x1d014af80") }
-// UNREAD 0x1d014af80
-func unread_1d014af80_x2() -> Any { fatalError("UNREAD 0x1d014af80") }
-// UNREAD 0x1d014af80
-func unread_1d014af80_x3() -> Any { fatalError("UNREAD 0x1d014af80") }
-// UNREAD 0x1cdee2480
-func unread_1cdee2480_x0() -> Any { fatalError("UNREAD 0x1cdee2480") }
-// UNREAD 0x1cdee2480
-func unread_1cdee2480_x1() -> Any { fatalError("UNREAD 0x1cdee2480") }
 // UNREAD 0x1d0143930
 func unread_1d0143930(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, receiver: Any? = nil) { fatalError("UNREAD 0x1d0143930") }
 // UNREAD 0x1cdf257ac
@@ -214,54 +37,14 @@ func unread_1cdf257ac(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, _ x3
 func unread_1cded7934() -> Any { fatalError("UNREAD 0x1cded7934") }
 func unread_1cded7ea4() -> Any { fatalError("UNREAD 0x1cded7ea4") }
 func unread_1cdee33cc(_ x0: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1cdee33cc") }
-// UNREAD 0x1cdf257ac
-func unread_1cdf257ac_x0() -> Any { fatalError("UNREAD 0x1cdf257ac") }
-// UNREAD 0x1cdf257ac
-func unread_1cdf257ac_x1() -> Any { fatalError("UNREAD 0x1cdf257ac") }
-// UNREAD 0x1cdf257ac
-func unread_1cdf257ac_x2() -> Any { fatalError("UNREAD 0x1cdf257ac") }
-// UNREAD 0x1cdf257ac
-func unread_1cdf257ac_x3() -> Any { fatalError("UNREAD 0x1cdf257ac") }
-// UNREAD 0x1d0178020
-func unread_1d0178020(_ x0: Any, _ x1: Any, _ x2: Any) { fatalError("UNREAD 0x1d0178020") }
-// UNREAD 0x1d0178020
-func unread_1d0178020_x0() -> Any { fatalError("UNREAD 0x1d0178020") }
-// UNREAD 0x1d0178020
-func unread_1d0178020_x1() -> Any { fatalError("UNREAD 0x1d0178020") }
-// UNREAD 0x1d0178020
-func unread_1d0178020_x2() -> Any { fatalError("UNREAD 0x1d0178020") }
-// UNREAD 0x1cdebd834
-func unread_1cdebd834_x0() -> Any { fatalError("UNREAD 0x1cdebd834") }
-// UNREAD 0x1cdebd834
-func unread_1cdebd834_x1() -> Any { fatalError("UNREAD 0x1cdebd834") }
-// UNREAD 0x1cdebd834
-func unread_1cdebd834_x2() -> Any { fatalError("UNREAD 0x1cdebd834") }
-// UNREAD 0x1cdee2480
-func unread_1cdee2480(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdee2480") }
 // UNREAD 0x1ce177ee8
 func unread_1ce177ee8(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, receiver: Any? = nil) -> Any { fatalError("UNREAD 0x1ce177ee8") }
-// UNREAD 0x1ce177ee8
-func unread_1ce177ee8_x0() -> Any { fatalError("UNREAD 0x1ce177ee8") }
-// UNREAD 0x1ce177ee8
-func unread_1ce177ee8_x1() -> Any { fatalError("UNREAD 0x1ce177ee8") }
-// UNREAD 0x1ce177ee8
-func unread_1ce177ee8_x2() -> Any { fatalError("UNREAD 0x1ce177ee8") }
 // UNREAD 0x1cdebcc50
 func unread_1cdebcc50(_ x0: Any? = nil, _ x1: Any? = nil, _ x2: Any? = nil, _ x3: Any? = nil) -> Any { fatalError("UNREAD 0x1cdebcc50") }
-// UNREAD 0x1cdef0c20
-func unread_1cdef0c20(_ x0: Any) -> Any { fatalError("UNREAD 0x1cdef0c20") }
-// UNREAD 0x1cdef0c20
-func unread_1cdef0c20_x0() -> Any { fatalError("UNREAD 0x1cdef0c20") }
-// UNREAD 0x1d014ba30
-func unread_1d014ba30(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any) -> Any { fatalError("UNREAD 0x1d014ba30") }
-// UNREAD 0x1d014a440
-func unread_1d014a440(_ x0: Any) -> Any { fatalError("UNREAD 0x1d014a440") }
-// UNREAD 0x1d014a440
-func unread_1d014a440_x0() -> Any { fatalError("UNREAD 0x1d014a440") }
 // 0x1cdeb8458, 0x1cdeb8494
-// UNREAD 0x1cdeb84d0, 0x1cdecd224
+// 0x1cdeb84d0, 0x1cdecd224
 // 0x1cdeb8514, 0x1cdeb8530
-// UNREAD 0x1cdeb8580, 0x1cdeb85a8, 0x1cded78c8, 0x1cdee1c54
+// 0x1cdeb8580, 0x1cdeb85a8, 0x1cded78c8, 0x1cdee1c54
 // 0x1ce213960
 // 0x1cdeb85d8, 0x1ce213960, 0x1cdeb85e4, 0x1cdeb860c
 // 0x1ce24a498
@@ -631,11 +414,6 @@ func unread_1ce00bb60() -> Any { fatalError("UNREAD 0x1ce00bb60") }
 // 0x1cdeefc48
 // UNREAD 0x1ce173544
 // 0x1cded84cc
-func fn_1cded84cc<Flag>(_ flag: Flag) -> (Flag, AnyKeyPath, Bool) {
-    (flag, unread_1ce1fc470(), false)
-}
-// 0x1ce1fc470
-func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
 // 0x1ce1733c8, 0x1ce1733d0, 0x1ce173428
 // 0x1cded7934
 // 0x1cdece54c
@@ -667,22 +445,6 @@ func unread_1ce1fc470() -> AnyKeyPath { fatalError() }
 // UNREAD 0x1cdeb7478, 0x1cdece438, 0x1cdee33cc
 // 0x1cdeefc48
 
-// 0x1cdeb7478
-func fn_1cdeb7478(_ owner: Any) -> Bool {
-    let observed = MCUI.fn_1cdeb3038(unread_1cdeb7478_presentation(owner), unread_1cdeb7478_presentationFlag(owner), "Presentation") // 0x1cdeb0588
-    unread_1cdeb7478_access(observed, unread_1cdeb7478_keyPath())   // UNREAD 0x1cdeb7478
-    return unread_1cdeb7478_flag(observed)            // UNREAD 0x1cdeb7478
-}
-// UNREAD 0x1cdeb7478
-func unread_1cdeb7478_keyPath() -> AnyKeyPath { fatalError("UNREAD 0x1cdeb7478") }
-// UNREAD 0x1cdeb7478
-func unread_1cdeb7478_presentation(_ owner: Any) -> Any { fatalError("UNREAD 0x1cdeb7478") }
-// UNREAD 0x1cdeb7478
-func unread_1cdeb7478_presentationFlag(_ owner: Any) -> Bool { fatalError("UNREAD 0x1cdeb7478") }
-// UNREAD 0x1cdeb7478
-func unread_1cdeb7478_access(_ observed: Any, _ keyPath: AnyKeyPath) { fatalError("UNREAD 0x1cdeb7478") }
-// UNREAD 0x1cdeb7478
-func unread_1cdeb7478_flag(_ observed: Any) -> Bool { fatalError("UNREAD 0x1cdeb7478") }
 
 // 0x1ce176d4c
 // 0x1ce177fc0
@@ -1228,10 +990,95 @@ extension MCUI {
         }
 
         // 0x1cdec7cd0
-        var body: some View { unread_1cdeb753c() }
+        var body: some View { fn_1cdeb753c() }
 
-        // UNREAD 0x1cdeb753c
-        func unread_1cdeb753c() -> some View { fatalError("UNREAD 0x1cdeb753c") }
+        // 0x1cdeb753c
+        func fn_1cdeb753c() -> some View {
+            ZStack(alignment: .top) {   // 0x1cdeb8458, 0x1cdeb8494
+                unread_1ce172340()   // 0x1ce177688
+            }
+            .modifier(BackdropConditionObserver())   // 0x1cdecd224, 0x1cdeb84d0
+            .accessibilityElement(children: .contain)   // 0x1cdeb8514, 0x1cdeb8530
+            .fn_1cdee1c54(controller)   // 0x1cded78c8, 0x1cdeb85a8
+            .environment(\.mcuiOptionalNamespace, namespace)   // 0x1ce213960, 0x1cdeb85e4, 0x1cdeb860c
+            .onChange(of: fn_1cdeb7478(), initial: false) { fn_1ce174e4c() }   // 0x1cdeb8640, 0x1ce177694, 0x1cdef0c20, 0x1cdeb86f8
+#if MCUI_UNREAD
+            .appEntityIdentifier(appIntents.appEntityIdentifier)   // 0x1cdee2480, 0x1ce213990, 0x1cdeb8824
+#endif
+        }
+
+        // UNREAD 0x1ce172340
+        func unread_1ce172340() -> some View { fatalError("UNREAD 0x1ce172340") }
+
+        // 0x1cdeb7478
+        func fn_1cdeb7478() -> NPVM.PlayerStyle {
+            presentation.playerStyle   // 0x1cdeb0588, 0x1ce2139b8
+        }
+
+        // 0x1ce174e4c
+        func fn_1ce174e4c() {
+            MCUI.nowPlayingLogger.log("[NowPlayingView] changed player style: \(String(describing: fn_1cdeb7478()), privacy: .public)")   // 0x1e79267a0, 0x1cdeb7478, 0x1d013d560, 0x1ce1750e4
+        }
+    }
+}
+
+extension MCUI.NowPlayingView {
+    // 0x1ce24b3b0, 0x1cdebcc38
+    struct BackdropConditionObserver: ViewModifier {
+        @StateObject var environmentMonitor = MCUI.EnvironmentMonitor.shared   // 0x1ce18b87c
+        @EnvironmentObject var backdrop: MCUI.NPVM.Backdrop   // 0x1cdee6518
+        @MCUI.RootController<A> var controller   // 0x1cdebdf88
+        @EnvironmentObject var lifecycle: MCUI.NPVM.Lifecycle   // 0x1cdee9f48
+        @EnvironmentObject var viewControllerProxy: MCUI.NowPlayingViewControllerProxy<A>   // 0x1cded8670
+        @Environment(MCUI.NPVM.WindowProperties.self) var windowProperties   // 0x1cdeb0e54
+        @Environment(\.mcuiContentActiveTransition) var activeTransition   // 0x1ce215738, 0x1cdee878c
+        @Environment(\.mcuiDisplayedArtworkTreatment) var artworkTreatment   // 0x1ce215760, 0x1cdee4e00
+        @Environment(\.mcuiDeviceMetrics) var deviceMetrics   // 0x1ce215788
+        @Environment(\.scenePhase) var scenePhase   // 0x1ce2157c8
+        @Environment(\.displayedHostedContent) var hostedContent   // 0x1ce215800
+        @Environment(\.colorSchemeContrast) var contrast   // 0x1ce215828
+        @LazyState var isVideoObscuringContent = false   // 0x1ce18b8d8, 0x1cdeef2a8
+        @LazyState var unpauseBackdropTask: Task<Void, Never>? = nil   // 0x1ce18be1c, 0x1ce18bba0
+
+        // 0x1cded8710
+        func body(content: Content) -> some View { unread_1cdeb4924(content) }
+
+        // UNREAD 0x1cdeb4924
+        func unread_1cdeb4924(_ content: Content) -> some View { fatalError("UNREAD 0x1cdeb4924") }
+    }
+}
+
+extension MCUI {
+    // 0x1ce240a2c, 0x1cdedd81c
+    struct PPTRunnerModifier<A: NowPlayingController>: ViewModifier {
+        var controller: A
+
+        // 0x1ce043c88
+        func body(content: Content) -> some View { unread_1ce03ce74(content) }
+
+        // UNREAD 0x1ce03ce74
+        func unread_1ce03ce74(_ content: Content) -> some View { fatalError("UNREAD 0x1ce03ce74") }
+    }
+
+    // 0x1ce24af44
+    final class EnvironmentMonitor: NSObject, ObservableObject {
+        @Published var isNetworkConstrained: Bool
+#if MCUI_UNREAD
+        @Published var thermalLevel: OSThermalPressureLevel
+#endif
+
+        // 0x1ce1894c0, 0x1e7926bc0
+        static let shared = EnvironmentMonitor()
+
+        // UNREAD 0x1ce189cb4
+        override init() { fatalError("UNREAD 0x1ce189cb4") }
+    }
+}
+
+extension View {
+    // 0x1cdee1c54
+    func fn_1cdee1c54<A: MCUI.NowPlayingController>(_ controller: A) -> ModifiedContent<Self, MCUI.PPTRunnerModifier<A>> {
+        modifier(MCUI.PPTRunnerModifier(controller: controller))   // 0x1cdedd81c, 0x1d014ba30
     }
 }
 #endif
