@@ -269,6 +269,9 @@ struct AlbumDetailView: View {
     }
 
     var body: some View {
+        #if DEBUG
+        let _ = AlbumDrawClock.mark("body")
+        #endif
         let sections = AlbumSection.groups(of: songs)
         return ZStack {
             // ONE backdrop for every album-detail screen (albums, EPs,
@@ -428,6 +431,7 @@ struct AlbumDetailView: View {
             .listSectionSpacing(0)
             }
         }
+        .albumDrawGeometryMark()
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         // Fill the page even when the album has no cover. An art-less album
@@ -455,8 +459,7 @@ struct AlbumDetailView: View {
         // land: State survives param updates, so resync from the new album.
         .onChange(of: album.songs) { _, newSongs in
             songs = newSongs
-        }
-        .toolbar {
+        }        .toolbar {
             if onReorderSongs != nil {
                 ToolbarItem(placement: .topBarLeading) {
                     EditButton()
@@ -760,6 +763,7 @@ struct AlbumDetailView: View {
     private var header: some View {
         VStack(spacing: 0) {
             artwork
+                .albumDrawMark("artwork")
             if let trailing = headerTrailing {
                 // Album name / artist VStack in an HStack with the trailing
                 // download icon (owner: download lives here, under the art —
@@ -1170,6 +1174,7 @@ struct AlbumDetailView: View {
                         ? .full : .indented,
                     isActive: song.sourceID != nil && song.sourceID == activeSourceID,
                     showSwipeTip: isFirstSection && index == 0)
+                .albumDrawMark("tracklist")
             }
             .onMove(perform: onReorderSongs != nil
                 ? { from, to in performMove(fromOffsets: from, toOffset: to) }
@@ -2270,7 +2275,45 @@ private struct RowDownloadAccessory: View {
     }
 }
 
-private struct TransitionEndProbe: UIViewRepresentable {
+#if DEBUG
+@MainActor
+enum AlbumDrawClock {
+    private static var tapped: CFAbsoluteTime?
+    private static var logged: Set<String> = []
+
+    static func tileTapped() {
+        tapped = CFAbsoluteTimeGetCurrent()
+        logged = []
+    }
+
+    static func mark(_ part: String) {
+        guard let tapped, logged.insert(part).inserted else { return }
+        TouchLog.log("album draw \(part) \(Int(((CFAbsoluteTimeGetCurrent() - tapped) * 1000).rounded()))")
+    }
+}
+#endif
+
+extension View {
+    @ViewBuilder
+    func albumDrawMark(_ part: String) -> some View {
+        #if DEBUG
+        onAppear { AlbumDrawClock.mark(part) }
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func albumDrawGeometryMark() -> some View {
+        #if DEBUG
+        onGeometryChange(for: CGSize.self) { $0.size } action: { _ in AlbumDrawClock.mark("geometry") }
+        #else
+        self
+        #endif
+    }
+}
+
+struct TransitionEndProbe: UIViewRepresentable {
     let onEnd: () -> Void
     func makeUIView(context: Context) -> ProbeView { ProbeView(onEnd: onEnd) }
     func updateUIView(_ uiView: ProbeView, context: Context) {}

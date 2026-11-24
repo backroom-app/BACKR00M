@@ -60,8 +60,14 @@ final class LocalAlbumPageModel: ObservableObject {
 
     func completeAfterFirstFrame() {
         guard !complete else { return }
+        #if DEBUG
+        AlbumDrawClock.mark("arrived")
+        #endif
         complete = true
         refresh()
+        #if DEBUG
+        AlbumDrawClock.mark("completed")
+        #endif
     }
 
     func logFirstBody() {
@@ -326,8 +332,8 @@ struct LocalAlbumView: View {
         .onChange(of: library.albums) { page.refresh() }
         .onChange(of: library.isScanning) { page.refresh() }
         .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
+        .background(TransitionEndProbe { page.completeAfterFirstFrame() })
         .task(id: album) {
-            page.completeAfterFirstFrame()
             page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks)))
         }
         .task(id: page.tracksRevision) {
