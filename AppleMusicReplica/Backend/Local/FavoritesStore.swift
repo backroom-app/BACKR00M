@@ -16,22 +16,29 @@ final class FavoritesStore: ObservableObject {
     private let itemsKey = "favorites.items.v1"
 
     private init() {
-        songIDs = Set(FileDefaults.shared.stringArray(forKey: defaultsKey) ?? [])
+        songIDs = Set((FileDefaults.shared.stringArray(forKey: defaultsKey) ?? []).map(Self.stableKey))
         if let data = FileDefaults.shared.data(forKey: itemsKey),
            let items = try? JSONDecoder().decode([MediaItem].self, from: data) {
             storedItems = items
         }
     }
 
-    func isFavorite(songID: String) -> Bool { songIDs.contains(songID) }
+    nonisolated static func stableKey(_ id: String) -> String {
+        let prefix = "local."
+        guard id.hasPrefix(prefix) else { return id }
+        return prefix + DatabaseStore.canonicalOverrideKey(String(id.dropFirst(prefix.count)))
+    }
+
+    func isFavorite(songID: String) -> Bool { songIDs.contains(Self.stableKey(songID)) }
 
     /// The only way a screen favorites or unfavorites a song. Always keeps the full item.
     func toggle(_ item: MediaItem) {
-        storedItems.removeAll { $0.id == item.id }
-        if songIDs.contains(item.id) {
-            songIDs.remove(item.id)
+        let key = Self.stableKey(item.id)
+        storedItems.removeAll { Self.stableKey($0.id) == key }
+        if songIDs.contains(key) {
+            songIDs.remove(key)
         } else {
-            songIDs.insert(item.id)
+            songIDs.insert(key)
             storedItems.insert(item, at: 0)
             Task { await OfflineDownloadManager.shared.download(item, to: .favorites) }
         }
@@ -41,6 +48,7 @@ final class FavoritesStore: ObservableObject {
 
     /// The one resolver from a row's backend id to its MediaItem: library first, then stored favorites.
     func item(forSourceID id: String) -> MediaItem? {
-        LocalSearchIndex.shared.songs.first { $0.id == id } ?? storedItems.first { $0.id == id }
+        let key = Self.stableKey(id)
+        return LocalSearchIndex.shared.songs.first { Self.stableKey($0.id) == key } ?? storedItems.first { Self.stableKey($0.id) == key }
     }
 }
