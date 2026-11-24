@@ -1,8 +1,92 @@
+import Combine
 import SwiftUI
 import TipKit
 
 enum MediaGrid {
     static let gap: CGFloat = 12
+}
+
+@MainActor
+final class LibraryListsMemo {
+    static let shared = LibraryListsMemo()
+
+    struct Stamp: Equatable {
+        let count: Int
+        let first: String?
+        let last: String?
+    }
+
+    struct ArtistRow: Identifiable {
+        let name: String
+        let count: Int
+        var id: String { name }
+    }
+
+    private var songStamp: Stamp?
+    private var songLists: [String: [MediaItem]] = [:]
+    private var artistStamp: Stamp?
+    private var artistRows: [ArtistRow] = []
+    private(set) var songsGeneration = 0
+    private var albumStamp: Stamp?
+    private var albumList: [LocalAlbum] = []
+    private var bag: [AnyCancellable] = []
+
+    private init() {
+        LocalSearchIndex.shared.$songs.sink { [weak self] _ in
+            self?.songStamp = nil
+            self?.artistStamp = nil
+            self?.songsGeneration += 1
+        }.store(in: &bag)
+        MediaLibrary.shared.$albums.sink { [weak self] _ in
+            self?.albumStamp = nil
+        }.store(in: &bag)
+    }
+
+    func songs(from source: [MediaItem], artist: String?, sort: String,
+               build: ([MediaItem]) -> [MediaItem]) -> [MediaItem] {
+        let stamp = Stamp(count: source.count, first: source.first?.id, last: source.last?.id)
+        if songStamp != stamp {
+            songStamp = stamp
+            songLists = [:]
+        }
+        let key = sort + "|" + (artist ?? "")
+        if let hit = songLists[key] { return hit }
+        let base = artist.map { name in source.filter { $0.artistName == name } } ?? source
+        let built = build(base)
+        songLists[key] = built
+        return built
+    }
+
+    func artists(from source: [MediaItem]) -> [ArtistRow] {
+        refreshArtists(from: source)
+        return artistRows
+    }
+
+    private func refreshArtists(from source: [MediaItem]) {
+        let stamp = Stamp(count: source.count, first: source.first?.id, last: source.last?.id)
+        if artistStamp == stamp { return }
+        var counts: [String: Int] = [:]
+        for song in source {
+            counts[song.libraryArtist, default: 0] += 1
+        }
+        artistRows = counts
+            .map { ArtistRow(name: $0.key, count: $0.value) }
+            .sorted {
+                if $0.count != $1.count { return $0.count > $1.count }
+                return $0.name.localizedStandardCompare($1.name) == .orderedAscending
+            }
+        artistStamp = stamp
+    }
+
+    func albumsByTitle(_ source: [LocalAlbum]) -> [LocalAlbum] {
+        let stamp = Stamp(count: source.count, first: source.first?.id, last: source.last?.id)
+        if albumStamp == stamp { return albumList }
+        albumList = source.sorted {
+            $0.title.localizedStandardCompare($1.title) == .orderedAscending
+        }
+        albumStamp = stamp
+        return albumList
+    }
 }
 
 // The three Library nav lists (Artists / Albums / Songs) — pushed from
@@ -18,7 +102,7 @@ enum MediaGrid {
 /// user left it — Apple's own behavior for this screen.
 struct LibrarySongsView: View {
     @ObservedObject private var index = LocalSearchIndex.shared
-    @ObservedObject private var player = MusicBackend.shared.player
+    private var player: PlaybackCoordinator { MusicBackend.shared.player }
     @State private var pendingAdd: PendingPlaylistAdd?
     /// When set (pushed from the Artists list), only that artist's tracks
     /// show — the artist drill-down of the same list.
@@ -47,9 +131,12 @@ struct LibrarySongsView: View {
     }
 
     private var items: [MediaItem] {
-        let all = artistFilter.map { artist in
-            index.songs.filter { $0.artistName == artist }
-        } ?? index.songs
+        LibraryListsMemo.shared.songs(from: index.songs, artist: artistFilter, sort: sortRaw) { all in
+            ordered(all)
+        }
+    }
+
+    private func ordered(_ all: [MediaItem]) -> [MediaItem] {
         switch sort {
         case .recent:
             return all.sorted {
@@ -82,7 +169,8 @@ struct LibrarySongsView: View {
     }
 
     var body: some View {
-        Group {
+        let items = self.items
+        return Group {
             if items.isEmpty {
                 ContentUnavailableView("No Songs", systemImage: "music.note",
                                        description: Text("Import music into the Music folder to see it here."))
@@ -140,7 +228,8 @@ struct LibrarySongsView: View {
     private func play(_ song: MediaItem) {
         // The queue is the SORTED list, so next/previous follow the sort the
         // user is looking at.
-        Task { try? await player.play(song, queue: items) }
+        let queue = items
+        Task { try? await player.play(song, queue: queue) }
     }
 
     private func songRow(_ song: MediaItem) -> some View {
@@ -180,9 +269,28 @@ struct ArtistAvatar: View {
     let name: String
     @ObservedObject private var index = LocalSearchIndex.shared
 
+    @MainActor
+    private final class Memo {
+        var generation = -1
+        var urls: [String: URL?] = [:]
+    }
+    private static let memo = Memo()
+
+    private var artworkURL: URL? {
+        let memo = Self.memo
+        let generation = LibraryListsMemo.shared.songsGeneration
+        if memo.generation != generation {
+            memo.generation = generation
+            memo.urls = [:]
+        }
+        if let hit = memo.urls[name] { return hit }
+        let found = index.songs.first { $0.libraryArtist == name }?.artworkURL
+        memo.urls[name] = .some(found)
+        return found
+    }
+
     var body: some View {
-        ArtworkView(url: index.songs.first { $0.libraryArtist == name }?.artworkURL,
-                    size: 44, circular: true)
+        ArtworkView(url: artworkURL, size: 44, circular: true)
     }
 }
 
@@ -191,25 +299,13 @@ struct ArtistAvatar: View {
 struct LibraryArtistsView: View {
     @ObservedObject private var index = LocalSearchIndex.shared
 
-    private struct ArtistRow: Identifiable {
-        let name: String
-        let count: Int
-        var id: String { name }
-    }
-
-    private var rows: [ArtistRow] {
-        var counts: [String: Int] = [:]
-        for song in index.songs { counts[song.libraryArtist, default: 0] += 1 }
-        return counts
-            .map { ArtistRow(name: $0.key, count: $0.value) }
-            .sorted {
-                if $0.count != $1.count { return $0.count > $1.count }
-                return $0.name.localizedStandardCompare($1.name) == .orderedAscending
-            }
+    private var rows: [LibraryListsMemo.ArtistRow] {
+        LibraryListsMemo.shared.artists(from: index.songs)
     }
 
     var body: some View {
-        Group {
+        let rows = self.rows
+        return Group {
             if rows.isEmpty {
                 ContentUnavailableView("No Artists", systemImage: "music.mic",
                                        description: Text("Import music to see artists here."))
@@ -291,19 +387,16 @@ struct LibraryAlbumsView: View {
     }
 
     var body: some View {
-        Group {
-            if library.albums.isEmpty {
+        let sortedAlbums = LibraryListsMemo.shared.albumsByTitle(library.albums)
+        return Group {
+            if sortedAlbums.isEmpty {
                 ContentUnavailableView("No Albums", systemImage: "square.stack",
                                        description: Text("Import music to see albums here."))
             } else {
-                let firstAlbumID = library.albums.min {
-                    $0.title.localizedStandardCompare($1.title) == .orderedAscending
-                }?.id
+                let firstAlbumID = sortedAlbums.first?.id
                 ScrollView {
                     LazyVGrid(columns: gridColumns, spacing: MediaGrid.gap) {
-                        ForEach(library.albums.sorted {
-                            $0.title.localizedStandardCompare($1.title) == .orderedAscending
-                        }) { album in
+                        ForEach(sortedAlbums) { album in
                             NavigationLink {
                                 LocalAlbumView(album: album)
                                     .navigationTransition(.zoom(sourceID: album.id, in: zoomNS))
@@ -359,8 +452,6 @@ struct LibraryAlbumCell: View {
     /// Tile width (the grid column's exact width) + whether names show.
     var width: CGFloat = 169
     var showLabels: Bool = true
-    /// Re-renders the cell as download jobs progress and finish.
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
 
     var body: some View {
         let tight = width < 100
@@ -376,6 +467,23 @@ struct LibraryAlbumCell: View {
             if showLabels {
                 // Library is where download lives (not the album screen);
                 // the icon's three states live in AlbumDownloadIcon.
+                LibraryAlbumLabels(album: album, labelScale: labelScale)
+                    .padding(.top, tight ? 0 : 7)
+            }
+        }
+        .frame(width: width, alignment: .leading)
+    }
+}
+
+/// Name/artist labels plus the download state. This is the only part of an
+/// album tile that watches download progress, so a tick redraws these
+/// labels and not the artwork.
+struct LibraryAlbumLabels: View {
+    let album: LocalAlbum
+    let labelScale: CGFloat
+    @ObservedObject private var downloader = OfflineDownloadManager.shared
+
+    var body: some View {
                 HStack(alignment: .top, spacing: 6) {
                     if let progress = meanDownloadProgress(for: album.tracks) {
                         // Downloading: a progress slider stands in for the
@@ -397,10 +505,6 @@ struct LibraryAlbumCell: View {
                     Spacer(minLength: 0)
                     AlbumDownloadIcon(tracks: album.tracks, label: album.title)
                 }
-                .padding(.top, tight ? 0 : 7)
-            }
-        }
-        .frame(width: width, alignment: .leading)
     }
 }
 
@@ -547,7 +651,7 @@ struct LocalArtistCatalogView: View {
 
     @ObservedObject private var library = MediaLibrary.shared
     @ObservedObject private var index = LocalSearchIndex.shared
-    @ObservedObject private var player = MusicBackend.shared.player
+    private var player: PlaybackCoordinator { MusicBackend.shared.player }
     @ObservedObject private var favorites = FavoritesStore.shared
     @ObservedObject private var customStore = ArtistCustomGroups.shared
     @State private var filter = ""
