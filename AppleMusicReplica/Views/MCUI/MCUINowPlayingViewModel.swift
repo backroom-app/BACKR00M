@@ -598,13 +598,25 @@ extension MCUI.NPVM {
     }
 
     // 0x1ce24d77c, 0x1cdee451c, 0x1ce1e0840
-    @Observable final class Markers {
+    @Observable final class Markers: @unchecked Sendable {
         // 0x1ce1e0628, 0x1e790dbe8, 0x1e790dbf0
         static let defaultBehavior = MCUI.NowPlayingTimeControlMarkerBehavior(fixedMarkerPositions: [], showSignificantPlaybackPositionMarker: false)
         var behavior: MCUI.NowPlayingTimeControlMarkerBehavior = Markers.defaultBehavior
-        var significantPosition: Double? = nil
+        var significantPosition: Double? = nil {   // 0x1ce1df65c
+            didSet {
+                if oldValue != significantPosition {   // 0x1ce1df78c
+                    fn_1ce1df100()
+                }
+            }
+        }
         @ObservationIgnored var potentialSignificantPositionScrub: MCUI.ActiveScrub? = nil
-        @ObservationIgnored var visibleScrubbers: Set<UUID> = []
+        @ObservationIgnored var visibleScrubbers: Set<UUID> = [] {   // 0x1ce1df880
+            didSet {
+                if oldValue.isEmpty != visibleScrubbers.isEmpty {   // 0x1ce1df8b0
+                    fn_1ce1df100()
+                }
+            }
+        }
         @ObservationIgnored var clearSignificantPositionTask: Task<Void, Never>? = nil
     }
 
