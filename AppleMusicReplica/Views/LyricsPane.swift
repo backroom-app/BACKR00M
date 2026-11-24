@@ -612,10 +612,8 @@ private struct MeaningContent: View {
             if let geniusURL {
                 Button { openURL(geniusURL) } label: {
                     Label("Open in Genius", systemImage: "arrow.up.right.square")
-                        .font(.system(size: 15, weight: .semibold))
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(ModSettings.accent)
+                .buttonStyle(.universal)
             }
         }
     }
