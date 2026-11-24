@@ -25,7 +25,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Sharing a song or album says "Title: Artist" (was a dash).
 - [x] Stats, Song Info and artist page swipes: a quick flick changes the page (log shows refused swipes).
 - [x] Go to Artist / Album from Now Playing close Now Playing and open the page in Library (owner, Nov 24).
-- [ ] Album opened by Go to Album should close back into its Library tile like a tapped album (wait for the other chat's PageStack album-open rebuild, then open it through PageNavigator.openAlbum).
+- [x] Go to Album zooms out of the album's Library tile and closes back into it, like a tapped album.
 - [x] Page swipes do nothing on a screen with one page.
 - [ ] Debug builds add 2 placeholder pages to every artist page for testing the swipe (ArtistPagePlaceholders); remove when done.
 - [x] Stats, Song Info and artist pages share one page swipe (PageSwipeDrag); artist pages now catch a page mid-slide too.
