@@ -261,6 +261,34 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(song.title, "Song")
     }
 
+    func testSongRowShowsOnlyNonAlbumArtistForRealLetsGoUpTags() {
+        let song = songRow(title: "Let's Go Up (feat. Young Thug)",
+                           artist: "Playboi Carti, Lil Uzi Vert, Young Thug",
+                           albumArtists: "Playboi Carti, Lil Uzi Vert")
+        XCTAssertEqual(song.artists, "feat. Young Thug")
+        XCTAssertEqual(song.title, "Let's Go Up")
+    }
+
+    func testSongRowShowsOnlyNonAlbumArtistFromCommaListWithoutTitleFeat() {
+        let song = songRow(title: "Rocket", artist: "Playboi Carti, Lil Uzi Vert, Young Thug",
+                           albumArtists: "Playboi Carti, Lil Uzi Vert")
+        XCTAssertEqual(song.artists, "feat. Young Thug")
+        XCTAssertEqual(song.title, "Rocket")
+    }
+
+    func testSongRowShowsOnlyNonAlbumArtistFromSemicolonAndFeatCredit() {
+        let song = songRow(title: "Rocket", artist: "Playboi Carti; Lil Uzi Vert feat. Young Thug",
+                           albumArtists: "Playboi Carti, Lil Uzi Vert")
+        XCTAssertEqual(song.artists, "feat. Young Thug")
+    }
+
+    func testSongRowComparesAlbumArtistsIgnoringCaseAndSpaces() {
+        let song = songRow(title: "Rocket (ft. Gunna)", artist: "Playboi Carti, Lil  Uzi Vert x Young Thug",
+                           albumArtists: "playboi carti & LIL UZI VERT")
+        XCTAssertEqual(song.artists, "feat. Young Thug, Gunna")
+        XCTAssertEqual(song.title, "Rocket")
+    }
+
     private func creditItem(_ credit: String) -> MediaItem {
         MediaItem(id: UUID().uuidString, title: "S", artistName: credit, albumTitle: "Album",
                   albumArtistName: credit, duration: 1, artworkURL: nil,
