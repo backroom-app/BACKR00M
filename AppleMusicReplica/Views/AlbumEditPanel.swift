@@ -222,11 +222,9 @@ struct AlbumEditPanel: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
             }
-            .scrollContentBackground(.hidden)
-            .containerBackground(.clear, for: .navigation)
             .navigationTitle(album?.title ?? "")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
                     Button(action: onCollapse) {
@@ -373,37 +371,11 @@ private struct AlbumInfoEditor: View {
     }
 }
 
-enum AlbumEditDockSize { case dot, half, full }
-
-struct AlbumEditDock: View {
-    let draft: AlbumEditDraft
-    @Binding var size: AlbumEditDockSize
-    let onClose: () -> Void
-
-    @Namespace private var glass
-    @State private var pull: CGFloat = 0
-
-    private let morph = Animation.spring(response: 0.45, dampingFraction: 0.82)
+struct AlbumEditDot: View {
+    let action: () -> Void
 
     var body: some View {
-        GeometryReader { geo in
-            GlassEffectContainer {
-                ZStack(alignment: .bottomTrailing) {
-                    Color.clear
-                    if size == .dot {
-                        dot
-                    } else {
-                        panel(in: geo.size)
-                    }
-                }
-            }
-        }
-    }
-
-    private var dot: some View {
-        Button {
-            withAnimation(morph) { size = .half }
-        } label: {
+        Button(action: action) {
             Image(systemName: "pencil")
                 .font(.title.weight(.semibold))
                 .foregroundStyle(.white)
@@ -412,48 +384,5 @@ struct AlbumEditDock: View {
         }
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .circle)
-        .glassEffectID("edit", in: glass)
-        .padding(.trailing, 20)
-        .padding(.bottom, 12)
-    }
-
-    private func panel(in space: CGSize) -> some View {
-        let full = space.height - 8
-        let half = min(full, space.height * 0.52)
-        let base = size == .full ? full : half
-        let height = min(full, max(120, base - pull))
-        return VStack(spacing: 0) {
-            Capsule()
-                .fill(.secondary)
-                .frame(width: 36, height: 5)
-                .padding(.top, 8)
-                .padding(.bottom, 2)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .gesture(resize(half: half, full: full))
-            AlbumEditPanel(draft: draft, onCollapse: { withAnimation(morph) { size = .dot } })
-        }
-        .frame(height: height)
-        .frame(maxWidth: .infinity)
-        .clipShape(.rect(cornerRadius: 32, style: .continuous))
-        .glassCard()
-        .glassEffectID("edit", in: glass)
-        .padding(.horizontal, 8)
-    }
-
-    private func resize(half: CGFloat, full: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 4, coordinateSpace: .global)
-            .onChanged { pull = $0.translation.height }
-            .onEnded { value in
-                let moved = value.predictedEndTranslation.height
-                withAnimation(morph) {
-                    pull = 0
-                    if moved < -80 {
-                        size = .full
-                    } else if moved > 80 {
-                        if size == .full { size = .half } else { onClose() }
-                    }
-                }
-            }
     }
 }
