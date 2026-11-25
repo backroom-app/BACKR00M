@@ -5,6 +5,7 @@ import os
 import QuartzCore
 import Accelerate
 import AVFoundation
+import CoreImage
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
 
@@ -322,7 +323,7 @@ extension MCUI {
         }
 
         // 0x1ce1e1070
-        static let app: WaveformSize = {
+        @MainActor static let app: WaveformSize = {
             let idiom = UIDevice.current.userInterfaceIdiom
             var side: CGFloat = idiom == .tv ? 35 : 16
             if idiom == .vision { side = 26 }
@@ -341,7 +342,7 @@ extension MCUI {
     // 0x1ce24d994
     struct __Key_waveformSize: EnvironmentKey {
         // 0x1ce1e1328
-        static var defaultValue: WaveformSize { .app }
+        static var defaultValue: WaveformSize { MainActor.assumeIsolated { .app } }
     }
 }
 
@@ -437,7 +438,7 @@ extension MCUI {
                 .compositingGroup()
                 .blur(radius: 6, opaque: true)
                 .task(id: image, priority: .userInitiated) { @MainActor in   // 0x1ce1620d4, 0x1ce1611a0
-                    if let treatment = MCUI.WaveformTheme.ArtworkTreatment.unread_1ce0cd110(image) {   // 0x1ce1612e4
+                    if let treatment = await MCUI.WaveformTheme.ArtworkTreatment.fn_1ce0cd110(image) {   // 0x1ce1612e4
                         _treatment = treatment   // 0x1ce1613fc
                     }
                 }
@@ -577,7 +578,7 @@ extension MCUI {
                 if oldValue != colorPalette { fn_1cdfea6dc() }
             }
         }
-        var sizeSpecs: WaveformSize = .app {
+        var sizeSpecs: WaveformSize = MainActor.assumeIsolated { .app } {
             // 0x1ce17d75c
             didSet {
                 if oldValue != sizeSpecs {
@@ -1261,26 +1262,28 @@ extension MCUI {
     struct AudioTapSetup {
         let pid: Int32
         let sampleRate: Double
+        let channels: UInt32
         let frameCount: Int
 
         init(pid: Int32?, refreshRate: Double) {
             let resolvedPID = pid ?? getpid()
             let sampleRate: Double = 48000
             let frameCount = Int(exp2(ceil(log2(sampleRate / (refreshRate + .leastNonzeroMagnitude)))))
-            MCUI.audioTapLogger.log("AudioTapSetup initialized for pid: \(Int(resolvedPID), privacy: .public), framing: \(String(refreshRate) + "Hz", privacy: .public)")
+            MCUI.audioTapLogger.log("AudioTapSetup initialized for pid: \(Int(resolvedPID), privacy: .public), framing: \("refreshRate: \(refreshRate)Hz", privacy: .public)")
             MCUI.audioTapLogger.log("AudioTapSetup sampleRate: \(sampleRate, format: .fixed(precision: 0), privacy: .public)Hz")
-            MCUI.audioTapLogger.log("AudioTapSetup actual refresh rate: \(sampleRate / Double(frameCount), format: .fixed(precision: 0), privacy: .public)Hz")
+            MCUI.audioTapLogger.log("AudioTapSetup actual refresh rate: \(sampleRate / Double(frameCount), format: .fixed(precision: 1), privacy: .public)Hz")
             MCUI.audioTapLogger.log("AudioTapSetup frameCount: \(frameCount, privacy: .public)")
             MCUI.audioTapLogger.log("AudioTapSetup FFT info: dt=\(Double(frameCount) / sampleRate * 1000, privacy: .public), df=\(sampleRate / Double(frameCount), privacy: .public)")
             self.pid = resolvedPID
             self.sampleRate = sampleRate
+            self.channels = 1
             self.frameCount = frameCount
         }
 
         // 0x1cdf396c8
         func fn_1cdf396c8(_ continuation: AsyncStream<[Float]>.Continuation) {
             do {
-                let processor = try AudioTapQueueProcessor(pid: pid, sampleRate: sampleRate, channels: 1, frameCount: frameCount) { samples in   // 0x1cdf39f68
+                let processor = try AudioTapQueueProcessor(pid: pid, sampleRate: sampleRate, channels: channels, frameCount: frameCount) { samples in   // 0x1cdf39f68
                     continuation.yield(samples)   // 0x1cdf39c20
                 }
                 continuation.onTermination = { _ in   // 0x1cdf3a078
@@ -1288,8 +1291,8 @@ extension MCUI {
                 }
                 Task { await processor.fn_1cdf3a044() }   // 0x1ce1ecac0
             } catch {
-                MCUI.audioTapLogger.error("AudioTapQueueProcessor initialization failed: \(error as NSError)")
                 continuation.finish()
+                MCUI.audioTapLogger.error("AudioTapQueueProcessor initialization failed: \(error as NSError)")
             }
         }
     }
@@ -1326,34 +1329,6 @@ extension MCUI {
                 fatalError("Can't create FFT Setup.")
             }
             self.fftSetup = fftSetup
-        }
-
-        // 0x1cdfc2ae8
-        func fn_1cdfc2ae8(_ samples: [Float]) -> [Float] {
-            var transfer = [Float](repeating: 0, count: inputCount)
-            transfer.replaceSubrange(0..<min(inputCount, samples.count), with: samples.prefix(inputCount))   // 0x1cdf45820
-            transferBuffer = transfer
-            vDSP.multiply(transferBuffer, window, result: &transferBuffer)   // 0x1cdfc59b4
-            let half = inputCount / 2
-            inputRealBuffer = stride(from: 0, to: half * 2, by: 2).map { transferBuffer[$0] }
-            inputImagBuffer = stride(from: 1, to: half * 2, by: 2).map { transferBuffer[$0] }
-            inputRealBuffer.withUnsafeMutableBufferPointer { inputReal in
-                inputImagBuffer.withUnsafeMutableBufferPointer { inputImag in
-                    outputRealBuffer.withUnsafeMutableBufferPointer { outputReal in
-                        outputImagBuffer.withUnsafeMutableBufferPointer { outputImag in
-                            let input = DSPSplitComplex(realp: inputReal.baseAddress!, imagp: inputImag.baseAddress!)
-                            var output = DSPSplitComplex(realp: outputReal.baseAddress!, imagp: outputImag.baseAddress!)
-                            fftSetup.forward(input: input, output: &output)
-                            var magnitudes = [Float](repeating: 0, count: half)
-                            vDSP.squareMagnitudes(output, result: &magnitudes)
-                            self.magnitudes = magnitudes
-                        }
-                    }
-                }
-            }
-            magnitudes = vForce.sqrt(magnitudes)
-            magnitudes = vDSP.multiply(normalizationFactor, magnitudes)
-            return magnitudes
         }
     }
 
@@ -1648,11 +1623,41 @@ extension MCUI {
         func fn_1cdfc2588(_ pid: Int32) async {
             let setup = AudioTapSetup(pid: pid, refreshRate: 15)   // 0x1cdf3a1ec
             let transformer = AudioTapSampleTransformer(frameCount: setup.frameCount)   // 0x1ce088568
-            let stream = AsyncStream<[Float]>(bufferingPolicy: .bufferingNewest(1)) { continuation in   // 0x1cdfc5dd8
+            let stream = AsyncStream<[Float]>(bufferingPolicy: .unbounded) { continuation in   // 0x1cdfc5dd8
                 setup.fn_1cdf396c8(continuation)
             }
             for await samples in stream {
-                let magnitudes = transformer.fn_1cdfc2ae8(samples)
+                guard samples.count > 2 else { return }
+                let magnitudes = transformer.inputRealBuffer.withUnsafeMutableBufferPointer { inputReal in
+                    transformer.inputImagBuffer.withUnsafeMutableBufferPointer { inputImag in
+                        transformer.outputRealBuffer.withUnsafeMutableBufferPointer { outputReal in
+                            transformer.outputImagBuffer.withUnsafeMutableBufferPointer { outputImag in
+                                let inputCount = transformer.inputCount
+                                if inputCount - samples.count > 0 {
+                                    var paddedSamples = samples
+                                    paddedSamples.append(contentsOf: [Float](repeating: 0, count: inputCount - samples.count))   // 0x1cdf45820
+                                    vDSP.multiply(paddedSamples, transformer.window, result: &transformer.transferBuffer)   // 0x1cdfc59b4
+                                } else {
+                                    vDSP.multiply(samples[0..<inputCount], transformer.window, result: &transformer.transferBuffer)
+                                }
+                                var input = DSPSplitComplex(realp: inputReal.baseAddress!, imagp: inputImag.baseAddress!)
+                                var output = DSPSplitComplex(realp: outputReal.baseAddress!, imagp: outputImag.baseAddress!)
+                                let interleaved = transformer.transferBuffer.withUnsafeBufferPointer { buffer in
+                                    buffer.withMemoryRebound(to: DSPComplex.self) { Array($0) }
+                                }
+                                vDSP.convert(interleavedComplexVector: interleaved, toSplitComplexVector: &input)
+                                transformer.fftSetup.forward(input: input, output: &output)
+                                var magnitudes = [Float](unsafeUninitializedCapacity: inputCount) { buffer, initializedCount in
+                                    vDSP.squareMagnitudes(output, result: &buffer)
+                                    initializedCount = inputCount
+                                }
+                                vForce.sqrt(magnitudes, result: &magnitudes)
+                                vDSP.multiply(transformer.normalizationFactor, magnitudes, result: &magnitudes)
+                                return magnitudes
+                            }
+                        }
+                    }
+                }
                 valueProvider.fft.send(magnitudes)
             }
         }
@@ -1815,8 +1820,85 @@ extension MCUI.WaveformView {
     }
 }
 
+extension MCUI {
+    // 0x1ce2452b4
+    enum CalculationError: Error {
+        case impossibleAverageLuminance(CGFloat)
+        case invalidSize(CGSize)
+        case cgImageUnavailable
+    }
+
+    // 0x1ce0cc47c
+    static let global_1e6365c60 = OSSignposter(subsystem: "com.apple.amp.mediacoreui", category: "Waveform")
+
+    // 0x1ce0cc1a4
+    static let global_1e6365c80 = CIContext()
+
+    // 0x1ce0cc184
+    static let global_1e6365c90 = CGColorSpaceCreateDeviceRGB()
+}
+
 extension MCUI.WaveformTheme.ArtworkTreatment {
-    // UNREAD 0x1ce0cd110
-    static func unread_1ce0cd110(_ image: UIImage) -> MCUI.WaveformTheme.ArtworkTreatment? { nil }
+    // 0x1ce0cd110
+    nonisolated static func fn_1ce0cd110(_ image: UIImage) async -> MCUI.WaveformTheme.ArtworkTreatment? {
+        MCUI.waveformLogger.log("Deriving ArtworkTreatment from image \(String(describing: image), privacy: .public)")
+        do {
+            guard let cgImage = image.cgImage else {
+                throw MCUI.CalculationError.cgImageUnavailable
+            }
+            let treatment = try MCUI.global_1e6365c60.withIntervalSignpost("Artwork Luminance Analysis") {   // 0x1ce0cce5c
+                try fn_1ce0cc4f4(cgImage)
+            }
+            try Task.checkCancellation()
+            MCUI.waveformLogger.log("ArtworkTreatment [\(String(describing: image), privacy: .public)] derived treatment \(String(describing: treatment), privacy: .public)")
+            return treatment
+        } catch let error as MCUI.CalculationError {
+            switch error {
+            case .impossibleAverageLuminance(let luminance):
+                MCUI.waveformLogger.error("ArtworkTreatment [\(String(describing: image), privacy: .public)] failed to update treatment: calculated impossible luminance of \(luminance)")
+            case .invalidSize(let size):
+                MCUI.waveformLogger.error("ArtworkTreatment [\(String(describing: image), privacy: .public)] failed to update treatment: image has invalid size \("<w: \(size.width); h: \(size.height)>")")
+            case .cgImageUnavailable:
+                MCUI.waveformLogger.error("ArtworkTreatment [\(String(describing: image), privacy: .public)] failed to update treatment: no CGImage available")
+            }
+            return nil
+        } catch is CancellationError {
+            MCUI.waveformLogger.error("ArtworkTreatment [\(String(describing: image), privacy: .public)] cancelled")
+            return nil
+        } catch {
+            MCUI.waveformLogger.error("ArtworkTreatment [\(String(describing: image), privacy: .public)] encountered unhandled error: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
+
+    // 0x1ce0cc4f4
+    nonisolated static func fn_1ce0cc4f4(_ cgImage: CGImage) throws(MCUI.CalculationError) -> MCUI.WaveformTheme.ArtworkTreatment {
+        guard cgImage.width != 0, cgImage.height != 0 else {
+            throw .invalidSize(CGSize(width: CGFloat(cgImage.width), height: CGFloat(cgImage.height)))
+        }
+        let width = cgImage.width
+        let height = cgImage.height
+        let pixelCount = cgImage.height * cgImage.width
+        var bitmap = [UInt8](repeating: 0, count: pixelCount * 4)
+        let image = CIImage(cgImage: cgImage)
+        MCUI.global_1e6365c80.render(image, toBitmap: &bitmap, rowBytes: cgImage.width * 4, bounds: CGRect(x: 0, y: 0, width: CGFloat(width), height: CGFloat(height)), format: .RGBA8, colorSpace: MCUI.global_1e6365c90)
+        var total: Double = 0
+        for index in 0..<pixelCount {
+            let red = Double(bitmap[index * 4]) / 255
+            let green = Double(bitmap[index * 4 + 1]) / 255
+            let blue = Double(bitmap[index * 4 + 2]) / 255
+            total += sqrt(0.299 * red * red + 0.587 * green * green + 0.114 * blue * blue)
+        }
+        let averageLuminance = total / Double(pixelCount)
+        if (0..<0.6).contains(averageLuminance) {
+            let lightening = 0.6 - averageLuminance
+            return MCUI.WaveformTheme.ArtworkTreatment(lighteningScrimOpacity: lightening, darkeningScrimOpacity: 0, saturation: lightening * 4 + 1.25)   // 0x1ce0cde9c
+        } else if (0.6...0.7).contains(averageLuminance) {
+            return MCUI.WaveformTheme.ArtworkTreatment(lighteningScrimOpacity: 0, darkeningScrimOpacity: 0, saturation: 1.25)   // 0x1ce0cdeb4
+        } else if (0.7...1).contains(averageLuminance) {
+            return MCUI.WaveformTheme.ArtworkTreatment(lighteningScrimOpacity: 0, darkeningScrimOpacity: averageLuminance - 0.7, saturation: 1.25)   // 0x1ce0cdd74
+        }
+        throw .impossibleAverageLuminance(averageLuminance)
+    }
 }
 #endif
