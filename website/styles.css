@@ -765,13 +765,14 @@ a {
   background: #ffffff;
 }
 
+
 .note-glyph {
   display: inline-block;
-  width: 1.05em;
-  height: 0.7em;
-  margin-right: 0.22em;
-  vertical-align: -0.02em;
-  background: linear-gradient(160deg, #ffffff, rgba(255, 255, 255, 0.7) 50%, #ffffff);
-  -webkit-mask: url(img/note.svg) center / 152% auto no-repeat;
-  mask: url(img/note.svg) center / 152% auto no-repeat;
+  height: 1ex;
+  aspect-ratio: 512 / 337.92;
+  margin-right: 0.2em;
+  vertical-align: baseline;
+  background: #ffffff;
+  -webkit-mask: url(img/note-glyph.svg) center / contain no-repeat;
+  mask: url(img/note-glyph.svg) center / contain no-repeat;
 }
