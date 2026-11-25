@@ -440,7 +440,7 @@ struct SearchView: View {
                 // underneath it, blurring behind the glass like Apple Music.
                 // The 10 pt bottom padding preserves the measured gap between
                 // the switcher and the first row below it.
-                .contentMargins(.top, 10, for: .scrollContent)
+                .contentMargins(.top, 0, for: .scrollContent)
                 .scrollDisabled(!scrolls)
                 .contentMargins(.bottom, keyboardOverlap, for: .scrollContent)
                 .frame(height: height)
@@ -1150,7 +1150,8 @@ extension View {
     func fieldBoxList() -> some View {
         scrollContentBackground(.hidden)
             .scrollBounceBehavior(.basedOnSize)
-            .contentMargins(.vertical, 8, for: .scrollContent)
-            .listSectionSpacing(.compact)
+            .contentMargins(.vertical, 16, for: .scrollContent)
+            .environment(\.defaultMinListHeaderHeight, 0)
+            .listBoxGap()
     }
 }

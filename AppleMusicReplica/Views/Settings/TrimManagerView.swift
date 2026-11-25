@@ -132,6 +132,7 @@ struct TrimManagerView: View {
                         }
                     }
                 }
+                .listBoxGap()
             }
         }
         .navigationTitle("Trim silence")

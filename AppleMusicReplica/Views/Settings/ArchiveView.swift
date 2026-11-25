@@ -32,6 +32,7 @@ struct ArchiveView: View {
                         Text("Swipe right to recover a song to your library, swipe left to delete it permanently. Tap Edit to pick several.")
                     }
                 }
+                .listBoxGap()
                 .environment(\.editMode, $editMode))
             }
         }

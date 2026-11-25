@@ -519,6 +519,7 @@ private struct LibraryRowEditor: View {
                 }
                 .onMove { rows.move(fromOffsets: $0, toOffset: $1) }
             }
+            .listBoxGap()
             .environment(\.editMode, .constant(.active))
             .navigationTitle("Library")
             .navigationBarTitleDisplayMode(.inline)

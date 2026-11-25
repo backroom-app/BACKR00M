@@ -37,7 +37,7 @@ expect(SearchGlassModel.phase(for: i), .loadingCircle, "stopped typing and loadi
 
 i = screen; i.resultRows = 20
 let small = SearchGlassModel.phase(for: i)
-check(listHeight(small) == 10 + 5 * 76, "keyboard up shows exactly 5 results")
+check(listHeight(small) == SearchGlassModel.topMargin + 5 * 76, "keyboard up shows exactly 5 results")
 check(grabber(small), "drag bar shows when more than 5 results exist")
 check(scrolls(small), "scrolling works when more than 5 results exist")
 
@@ -49,7 +49,7 @@ check(grabber(full), "full results keep the drag bar to go back to 5")
 
 i = screen; i.resultRows = 3
 let few = SearchGlassModel.phase(for: i)
-check(listHeight(few) == 10 + 3 * 76, "3 results show 3 rows")
+check(listHeight(few) == SearchGlassModel.topMargin + 3 * 76, "3 results show 3 rows")
 check(!grabber(few), "no drag bar when everything already shows")
 check(!scrolls(few), "no scrolling when everything already shows")
 i.keyboardUp = false
@@ -59,7 +59,7 @@ i = screen; i.resultRows = 5
 check(!grabber(SearchGlassModel.phase(for: i)), "exactly 5 results: no drag bar")
 
 i = screen; i.suggestionRows = 3; i.resultRows = 20
-check(listHeight(SearchGlassModel.phase(for: i)) == 10 + 3 * 52 + 5 * 76, "suggestions sit above 5 full results")
+check(listHeight(SearchGlassModel.phase(for: i)) == SearchGlassModel.topMargin + 3 * 52 + 5 * 76, "suggestions sit above 5 full results")
 
 i = screen; i.resultRows = 20; i.availableHeight = 300
 let tight = SearchGlassModel.phase(for: i)
@@ -78,7 +78,7 @@ check(!scrolls(SearchGlassModel.phase(for: i)), "5 results with nothing covered 
 i.keyboardOverlap = 120
 let covered = SearchGlassModel.phase(for: i)
 check(scrolls(covered), "results under the keyboard can be scrolled into view")
-check(listHeight(covered) == 10 + 5 * 76, "the keyboard does not shrink the glass")
+check(listHeight(covered) == SearchGlassModel.topMargin + 5 * 76, "the keyboard does not shrink the glass")
 check(!grabber(covered), "the keyboard alone does not add a drag bar")
 
 let results = SearchGlassPhase.results(listHeight: 390, scrolls: true, grabber: true)

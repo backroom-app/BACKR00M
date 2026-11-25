@@ -102,13 +102,17 @@ struct ListActionSection<Content: View, Footer: View>: View {
         } footer: {
             footer()
         }
-        .listSectionSpacing(.compact)
+        .listSectionSpacing(.custom(ListBoxGap.points))
     }
 }
 
+enum ListBoxGap {
+    static let points: CGFloat = 10
+}
+
 extension View {
-    func boxAboveAction() -> some View {
-        listSectionSpacing(.custom(10))
+    func listBoxGap() -> some View {
+        listSectionSpacing(.custom(ListBoxGap.points))
     }
 }
 

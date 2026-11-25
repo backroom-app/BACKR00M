@@ -251,5 +251,6 @@ private struct TrackInfoBody: View {
                 }
             }
         }
+        .listBoxGap()
     }
 }

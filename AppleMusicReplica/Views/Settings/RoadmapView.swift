@@ -30,6 +30,7 @@ struct RoadmapView: View {
                 }
             }
         }
+        .listBoxGap()
         .navigationTitle("Changelog")
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()

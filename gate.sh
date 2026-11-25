@@ -1,6 +1,7 @@
 #!/bin/sh
-cd "$(dirname "$0")" || exit 1
+cd "${AMR_GATE_DIR:-$(dirname "$0")}" || exit 1
 [ -n "$AMR_GATE_LOCKED" ] || AMR_GATE_LOCKED=1 exec /usr/bin/lockf -k -t 1800 /tmp/amr-gate.lockfile "$PWD/gate.sh" "$@" || exit 1
+[ -n "$AMR_GATE_COPY" ] || { AMR_GATE_COPY=$(mktemp) && cp gate.sh "$AMR_GATE_COPY" && AMR_GATE_DIR=$PWD AMR_GATE_COPY=$AMR_GATE_COPY exec /bin/sh "$AMR_GATE_COPY" "$@"; } || exit 1
 loose=$(grep -vE '^(#|cd |loose=|\[ -z|$)' gate.sh | grep -v '|| exit 1'); [ -z "$loose" ] || { echo "gate.sh lines must end in || exit 1:"; echo "$loose"; exit 1; }
 scripts/notes-check.sh || exit 1
 scripts/no-folder-locks.sh || exit 1
@@ -60,7 +61,7 @@ scripts/search-glass-one-path.sh || exit 1
 scripts/tests/archive-title.test.sh || exit 1
 scripts/list-action-row.sh || exit 1
 scripts/tests/list-action-row.test.sh || exit 1
-scripts/tests/box-above-action.test.sh || exit 1
+scripts/tests/list-box-gap.test.sh || exit 1
 python3 scripts/popover-no-universal.py || exit 1
 scripts/tests/popover-no-universal.test.sh || exit 1
 scripts/tests/artist-header.test.sh || exit 1
@@ -68,6 +69,8 @@ scripts/tests/artist-play.test.sh || exit 1
 scripts/tests/toolbar-no-tint.test.sh || exit 1
 scripts/one-store.sh || exit 1
 scripts/tests/one-store.test.sh || exit 1
+scripts/one-file-store.sh || exit 1
+scripts/tests/one-file-store.test.sh || exit 1
 scripts/tests/favorite-symbol.test.sh || exit 1
 scripts/tests/favorite-symbol-guard.test.sh || exit 1
 scripts/tests/favorites-file.test.sh || exit 1
@@ -82,3 +85,4 @@ scripts/tests/workflow-hooks.test.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json || exit 1
 scripts/app-typecheck.sh || exit 1
 touch .gate-passed || exit 1
+# edit-during-run probe

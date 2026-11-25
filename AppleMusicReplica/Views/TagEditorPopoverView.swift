@@ -38,7 +38,6 @@ struct TagEditorPopoverView: View {
                         size: 68
                     )
                 }
-                .boxAboveAction()
 
                 ListActionSection {
                     HStack(spacing: 8) {
@@ -96,7 +95,6 @@ struct TagEditorPopoverView: View {
                             .multilineTextAlignment(.trailing)
                     }
                 }
-                .boxAboveAction()
 
                 ListActionSection {
                     Button("Reset to Embedded File Tags", role: .destructive) {
@@ -105,6 +103,7 @@ struct TagEditorPopoverView: View {
                     .buttonStyle(.glassPill)
                 }
             }
+            .listBoxGap()
             .navigationTitle(isSingleTrack ? "Edit Song Tags" : "Edit Album Tags")
             .navigationBarTitleDisplayMode(.inline)
             .usesToolbarBackgroundSetting()

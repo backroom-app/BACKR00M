@@ -66,7 +66,6 @@ struct BackendSettingsView: View {
                     settingsPage("Fix Songs", icon: "wrench.and.screwdriver.fill") { fixSongsSection }
                 }
                 regenerateSection
-                    .listSectionSpacing(.custom(17.5))
                 Section {
                     NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") }
                     NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") }
@@ -91,6 +90,7 @@ struct BackendSettingsView: View {
                     Text("TEMP DEBUG — delete me")
                 }
             }
+            .listBoxGap()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .usesToolbarBackgroundSetting()
@@ -198,7 +198,6 @@ struct BackendSettingsView: View {
         } header: {
             Text("Last.fm")
         }
-        .boxAboveAction()
         ListActionSection {
             Group {
                 if scrobbles.username != nil {
@@ -339,7 +338,6 @@ struct BackendSettingsView: View {
                 }
             }
         }
-        .boxAboveAction()
         if !library.isScanning, missingTracks.count > 1 {
             ListActionSection {
                 DestructiveButton("Remove all \(missingTracks.count) missing songs") {
@@ -364,6 +362,7 @@ struct BackendSettingsView: View {
     private func settingsPage<Content: View>(_ title: String, icon: String, @ViewBuilder content: @escaping () -> Content) -> some View {
         NavigationLink {
             Form { content() }
+                .listBoxGap()
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .usesToolbarBackgroundSetting()
@@ -465,7 +464,6 @@ struct BackendSettingsView: View {
         } header: {
             Text("Spotify")
         }
-        .boxAboveAction()
         ListActionSection {
             Group {
                 if spotify.isConfigured, spotifyClient.lastError == nil {

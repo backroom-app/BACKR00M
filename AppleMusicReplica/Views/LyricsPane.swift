@@ -779,7 +779,6 @@ struct AttachLyricsSheet: View {
                 } header: {
                     Text("Manual Online Search")
                 }
-                .boxAboveAction()
 
                 ListActionSection(footer: "Useful when an unreleased or renamed track needs lyrics from a different title/artist spelling.") {
                     Button {
@@ -835,7 +834,6 @@ struct AttachLyricsSheet: View {
                 } header: {
                     Text("Paste LRC / TTML / Plain Text")
                 }
-                .boxAboveAction()
 
                 ListActionSection {
                     HStack(spacing: 8) {
@@ -865,6 +863,7 @@ struct AttachLyricsSheet: View {
                     }
                 }
             }
+            .listBoxGap()
             .scrollContentBackground(.hidden)   // let the sheet's glass show through
             .navigationTitle("Attach Lyrics")
             .navigationBarTitleDisplayMode(.inline)
