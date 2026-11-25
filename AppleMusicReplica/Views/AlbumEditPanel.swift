@@ -1,5 +1,7 @@
+import LNPopupController
 import Observation
 import SwiftUI
+import UIKit
 
 enum AlbumEdits {
     static func storeCover(albumTitle: String, disc: Int,
@@ -337,5 +339,70 @@ extension AlbumEditDraft {
             .filter { $0.id != own }
             .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
             .map { AlbumMoveTarget(id: $0.id, title: $0.title) }
+    }
+}
+
+@MainActor
+@Observable
+final class BottomChromeTop {
+    var gap: CGFloat = 0
+    @ObservationIgnored private weak var tabs: UITabBarController?
+    @ObservationIgnored private var link: CADisplayLink?
+
+    func attach(_ tabs: UITabBarController) {
+        self.tabs = tabs
+        guard link == nil else { return }
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 10, maximum: 20)
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+    }
+
+    @objc private func tick() {
+        guard let tabs, let window = tabs.view.window else { return }
+        var top = window.bounds.height
+        let tabBar = tabs.tabBar
+        if !tabBar.isHidden, tabBar.alpha > 0.01 {
+            top = min(top, tabBar.convert(tabBar.bounds, to: window).minY)
+        }
+        if tabs.popupPresentationState != .barHidden {
+            let bar = tabs.popupBar
+            if bar.window != nil, !bar.isHidden, bar.alpha > 0.01 {
+                top = min(top, bar.convert(bar.bounds, to: window).minY)
+            }
+        }
+        let next = (window.bounds.height - top).rounded()
+        if abs(next - gap) > 0.5 { gap = next }
+    }
+}
+
+struct AlbumEditDotLayer: View {
+    let shown: Bool
+    let onTap: () -> Void
+    @State private var chrome = BottomChromeTop()
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Color.clear.allowsHitTesting(false)
+            if shown {
+                AlbumEditDot(action: onTap)
+                    .transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
+            }
+        }
+        .padding(.trailing, 20)
+        .padding(.bottom, chrome.gap + 14)
+        .animation(.spring(response: 0.42, dampingFraction: 0.86), value: chrome.gap)
+        .animation(.spring(response: 0.45, dampingFraction: 0.8), value: shown)
+        .ignoresSafeArea()
+        .background {
+            if shown { TabBarControllerProbe { chrome.attach($0) } }
+        }
+        .onChange(of: shown) { _, now in if !now { chrome.stop() } }
+        .onDisappear { chrome.stop() }
     }
 }

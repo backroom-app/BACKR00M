@@ -985,7 +985,9 @@ struct AlbumDetailView: View {
                               center: AnyView(ActionPill(icon: "play.fill", title: "Play") { onPlay?() }),
                               right: AnyView(thirdButton)),
                     WheelCart(left: AnyView(CircleActionButton(icon: "photo", action: editCart.onArtwork)),
-                              center: AnyView(ActionPill(icon: "pencil", title: "Edit", action: editCart.onEdit)),
+                              center: AnyView(editCart.reordering
+                                              ? ActionPill(icon: "checkmark", title: "Save", action: editCart.onSave)
+                                              : ActionPill(icon: "pencil", title: "Edit", action: editCart.onEdit)),
                               right: AnyView(CircleActionButton(icon: "arrow.triangle.merge", action: editCart.onMerge)))
                 ])
             } else {
@@ -2932,6 +2934,7 @@ struct AlbumEditCart {
     var onChoosePhoto: () -> Void = {}
     var onPasteCover: () -> Void = {}
     var reordering = false
+    var onSave: () -> Void = {}
     var onReorder: ([String]) -> Void = { _ in }
     var moveTargets: [AlbumMoveTarget] = []
     var onMoveSong: (Song, String) -> Void = { _, _ in }
