@@ -52,7 +52,12 @@ struct SearchView: View {
     @State private var dissolving = true
     @State private var glassBottom: Double = 0
     @State private var modulesContentHeight: Double = 0
-    @State private var fieldHeight: Double = 60
+    @State private var resultsAtTop = true
+    @State private var resultsAtBottom = true
+    @State private var miniBarTop: Double = .infinity
+    @State private var contentTop: Double = 0
+    @State private var scopeDrag = PageSwipeDrag()
+    private let fieldHeight = Double(GlassField.barHeight)
     @State private var keyboardTop: Double = .infinity
     @State private var lyricIndex: [LyricIndexEntry]?
     @State private var typingPaused = false
@@ -100,10 +105,13 @@ struct SearchView: View {
                 .scaleEffect(dissolving ? 1.25 : 1)
                 .blur(radius: dissolving ? 24 : 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .onGeometryChange(for: CGSize.self) { $0.size } action: {
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
                     availableHeight = $0.height
                     availableWidth = $0.width
+                    contentTop = $0.minY
+                    readMiniBarTop()
                 }
+                .gesture(HorizontalPageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe))
             }
             .ignoresSafeArea(.keyboard)
             .toolbar(.hidden, for: .navigationBar)
@@ -184,6 +192,7 @@ struct SearchView: View {
         .onDisappear { TouchLog.log("search view disappear") }
         .onAppear {
             TouchLog.log("search view appear")
+            readMiniBarTop()
             withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
             fieldActive = true
             searchFocused = true
@@ -294,20 +303,15 @@ struct SearchView: View {
     }
 
     private var searchBar: some View {
-        List {
-            Section {
-                TextField("Search your library and online", text: $query)
-                    .focused($searchFocused)
-                    .submitLabel(.search)
-                    .onSubmit { rememberSearch(query) }
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-            }
+        GlassFieldBox {
+            TextField("Search your library and online", text: $query)
+                .focused($searchFocused)
+                .submitLabel(.search)
+                .onSubmit { rememberSearch(query) }
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
         }
-        .fieldBoxList()
-        .onScrollGeometryChange(for: Double.self) { $0.contentSize.height } action: { _, height in
-            if height > 0 { fieldHeight = height }
-        }
+        .padding(GlassField.inset)
         .frame(height: fieldHeight)
         .opacity(shownPhase == .loadingCircle ? 0 : 1)
     }
@@ -324,8 +328,39 @@ struct SearchView: View {
             barHeight: fieldHeight,
             resultRowHeight: isLanding ? 52 : 76,
             keyboardOverlap: keyboardOverlap,
-            availableHeight: availableHeight - switcherHeight
+            availableHeight: roomBelowSwitcher
         )
+    }
+
+    private var roomBelowSwitcher: Double {
+        let bottom = searchFocused ? availableHeight : min(availableHeight, miniBarTop - contentTop - 12)
+        return max(0, bottom - switcherHeight)
+    }
+
+    private func readMiniBarTop() {
+        guard let bar = PopupTransitionProgress.shared.barViewProvider?(), bar.window != nil, !bar.isHidden, bar.alpha > 0 else {
+            miniBarTop = .infinity
+            return
+        }
+        miniBarTop = bar.convert(bar.bounds, to: nil).minY
+    }
+
+    private func swipeScope(_ dx: CGFloat) {
+        let all = SearchScope.allCases
+        guard let index = all.firstIndex(of: scope) else { return }
+        _ = scopeDrag.changed(dx, index: index, count: all.count)
+    }
+
+    private func endScopeSwipe(_ velocity: CGFloat) {
+        let all = SearchScope.allCases
+        guard scopeDrag.dragging, let index = all.firstIndex(of: scope) else { return }
+        let (target, _) = scopeDrag.ended(velocity: velocity, index: index, count: all.count)
+        scopeDrag.dragX = 0
+        _ = scopeDrag.landed(target)
+        scopeDrag.settled()
+        guard target != index else { return }
+        TouchLog.log("search scope swipe \(all[index].rawValue) -> \(all[target].rawValue)")
+        withAnimation(PageSwipeLanding.slide) { scope = all[target] }
     }
 
     private var glassPhase: SearchGlassPhase { SearchGlassModel.phase(for: glassInput) }
@@ -443,6 +478,14 @@ struct SearchView: View {
                 .contentMargins(.top, 0, for: .scrollContent)
                 .scrollDisabled(!scrolls)
                 .contentMargins(.bottom, keyboardOverlap, for: .scrollContent)
+                .onScrollGeometryChange(for: [Bool].self) { geo in
+                    [geo.contentOffset.y + geo.contentInsets.top <= 1,
+                     geo.contentOffset.y + geo.containerSize.height >= geo.contentSize.height + geo.contentInsets.bottom - 1]
+                } action: { _, edges in
+                    resultsAtTop = edges[0]
+                    resultsAtBottom = edges[1]
+                }
+                .mask(ListFadeMask(atTop: resultsAtTop, atBottom: resultsAtBottom || !scrolls))
                 .frame(height: height)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if grabber {
@@ -1150,7 +1193,8 @@ extension View {
     func fieldBoxList() -> some View {
         scrollContentBackground(.hidden)
             .scrollBounceBehavior(.basedOnSize)
-            .contentMargins(.vertical, 16, for: .scrollContent)
+            .contentMargins(.vertical, GlassField.inset, for: .scrollContent)
+            .contentMargins(.horizontal, GlassField.inset, for: .scrollContent)
             .environment(\.defaultMinListHeaderHeight, 0)
             .listBoxGap()
     }

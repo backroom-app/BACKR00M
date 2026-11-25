@@ -43,11 +43,15 @@ struct ModulesScreen: View {
     var body: some View {
         List {
             Section {
-                TextField("https://…/module.js", text: $customURL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.go)
-                    .onSubmit { addCustom() }
+                GlassFieldBox {
+                    TextField("https://…/module.js", text: $customURL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.go)
+                        .onSubmit { addCustom() }
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
             ListActionSection(footer: message) {
                 Button("Add Module") { addCustom() }
