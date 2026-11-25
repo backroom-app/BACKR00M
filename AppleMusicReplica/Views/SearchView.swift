@@ -1,3 +1,4 @@
+import LNPopupController
 import SwiftUI
 import TipKit
 
@@ -357,12 +358,20 @@ struct SearchView: View {
         return max(0, bottom - switcherHeight)
     }
 
+    private static func visiblePopupBar() -> UIView? {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        func find(_ view: UIView) -> UIView? {
+            if view is LNPopupBar, view.window != nil, !view.isHidden, view.alpha > 0.01 { return view }
+            for sub in view.subviews { if let hit = find(sub) { return hit } }
+            return nil
+        }
+        return windows.lazy.compactMap { find($0) }.first
+    }
+
     private func readMiniBarTop() {
-        guard let bar = NativeNowPlayingPresenter.shared.miniPlayerView, bar.window != nil, !bar.isHidden, bar.alpha > 0 else {
+        guard let bar = Self.visiblePopupBar() else {
             miniBarTop = .infinity
-            let v = NativeNowPlayingPresenter.shared.miniPlayerView
-            let barView = PopupTransitionProgress.shared.barViewProvider?()
-            TouchLog.log("search mini bar none view \(v != nil) window \(v?.window != nil) hidden \(v?.isHidden ?? true) alpha \(v?.alpha ?? 0) lnbar \(barView != nil) lnwindow \(barView?.window != nil) lnframe \(barView.map { $0.convert($0.bounds, to: nil) } ?? .null)")
+            TouchLog.log("search mini bar none")
             return
         }
         miniBarTop = bar.convert(bar.bounds, to: nil).minY
