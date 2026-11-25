@@ -181,8 +181,85 @@ enum NPVM {
             }
         }
     }
-    // UNREAD 0x1ce01f788
-    func unread_1ce01f788(_ sections: [MCUI.NowPlayingTrackSection], _ annotation: Text?, _ snapshot: MCUI.NPVM.DurationSnapshot?) { fatalError("UNREAD 0x1ce01f788") }
+#if MCUI_APPLE_INTERNAL
+    // 0x1ce01f788
+    func fn_1ce01f788(_ sections: [MCUI.NowPlayingTrackSection], _ annotation: Text?, _ snapshot: MCUI.NPVM.DurationSnapshot?) {
+        let sectionsUnchanged = sections == self.sections.map { $0.section }   // 0x1ce1fda90, 0x1cded38dc
+        let annotationUnchanged = annotation == self.annotation   // 0x1ce1fdab8, 0x1d0177fc0
+        if sectionsUnchanged && annotationUnchanged { return }   // 0x1ce01fb8c, 0x1ce01fc1c
+        let message = "TrackSections updated with \(sections.count) sections and annotation=\(annotation != nil)."   // 0x1ce01fc58, 0x1ce01fcac
+        if sections.isEmpty {   // 0x1ce01fcf4
+            MCUI.nowPlayingLogger.log(level: .default, "\(message, privacy: .public)")   // 0x1e79267a0, 0x1ce01ff98
+        } else {
+            MCUI.nowPlayingLogger.log(level: .default, "\(message, privacy: .public)\n\n\(sections.map { Self.fn_1ce0205bc($0) }.joined(separator: "\n"), privacy: .public)")   // 0x1e79267a0, 0x1ce0205bc, 0x1d013d370, 0x1ce0200f4
+        }
+        if isExpanded {   // 0x1ce1fdae0
+            isExpanded = false   // 0x1ce02158c
+        }
+        if !sectionsUnchanged {   // 0x1ce020250
+            let cells = sections.compactMap { Self.fn_1ce020890($0) }   // 0x1ce020890
+            withAnimation(MCUI.global_1e7926640) {   // 0x1e79063b0, 0x1d0148680
+                self.sections = cells   // 0x1ce02154c, 0x1ce020c68
+            }
+            var elapsed = 0.0
+            if let snapshot {   // 0x1ce02035c
+                let now = Date.now.timeIntervalSinceReferenceDate   // 0x1d013c870, 0x1d0153df0
+                let position = snapshot.elapsedDuration + snapshot.rate * (now - snapshot.snapshotTime)
+                let clamped = snapshot.duration < position ? snapshot.duration : position
+                elapsed = clamped >= 0 ? clamped : 0
+            }
+            let position = fn_1ce01f4ac(elapsed)   // 0x1ce01f4ac
+            if playheadPosition != position {   // 0x1ce1fdb08
+                playheadPosition = position   // 0x1ce01f28c
+            }
+        }
+        if !annotationUnchanged {   // 0x1ce02046c
+            withAnimation(MCUI.global_1e7926640) {   // 0x1e79063b0, 0x1d0148680
+                self.annotation = annotation   // 0x1ce021568, 0x1ce020da0
+            }
+        }
+    }
+
+    // 0x1ce0205bc
+    static func fn_1ce0205bc(_ section: MCUI.NowPlayingTrackSection) -> String {
+        let formatter = global_1e7908318   // 0x1e7908310
+        let start = formatter.string(from: section.startTime) ?? "?"   // 0x1ce020610
+        let duration = section.endTime - section.startTime
+        let end = formatter.string(from: section.endTime) ?? "?"   // 0x1ce02064c
+        let formattedDuration = formatter.string(from: duration) ?? "?"   // 0x1ce020684
+        return "<title: \(section.title), startTime: \(section.startTime) (\(start)), endTime: \(section.endTime) (\(end)), duration: \(duration) (\(formattedDuration)))>"
+    }
+
+    // 0x1ce020890
+    static func fn_1ce020890(_ section: MCUI.NowPlayingTrackSection) -> Cell? {
+        let duration = section.endTime - section.startTime
+        let widestFormattedTimeRemaining = MCUI.global_1e7906168.string(fromSeconds: duration)   // 0x1e7906160, 0x1d00e5440
+        let formattedDuration = global_1e79060d8.string(from: duration)   // 0x1e79060d0, 0x1d0043750
+        let axDurationFormatted = AXDurationStringForDurationWithSeconds(duration, false)   // 0x1d0178530
+        guard let formattedDuration, let axDurationFormatted else {
+            MCUI.nowPlayingLogger.log(level: .error, "Failed to format track section duration for section with title: \n\(section.title) and duration: \(duration)")   // 0x1e79267a0, 0x1ce020b64
+            return nil
+        }
+        return Cell(section: section, widestFormattedTimeRemaining: widestFormattedTimeRemaining, formattedDuration: formattedDuration, axDurationFormatted: axDurationFormatted)   // 0x1cded3784
+    }
+
+    // 0x1ce021468
+    nonisolated(unsafe) static let global_1e7908318: DateComponentsFormatter = {
+        let formatter = DateComponentsFormatter()
+        formatter.allowedUnits = [.hour, .minute, .second]
+        formatter.unitsStyle = .positional
+        formatter.zeroFormattingBehavior = .dropLeading
+        return formatter
+    }()
+
+    // 0x1ce021500
+    nonisolated(unsafe) static let global_1e79060d8: DateComponentsFormatter = {
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .abbreviated
+        formatter.allowedUnits = [.minute, .second]
+        return formatter
+    }()
+#endif
     @ObservationIgnored var platterFrame: CGRect = .zero   // 0x1cdec8860
     // 0x1ce23f9a0
     class Cell {
