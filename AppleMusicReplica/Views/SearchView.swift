@@ -60,7 +60,8 @@ struct SearchView: View {
     @State private var scopeDrag = PageSwipeDrag()
     private let fieldHeight = Double(GlassField.barHeight)
     @State private var keyboardTop: Double = .infinity
-    @State private var lyricIndex: [LyricIndexEntry]?
+    @State private var lyricIndex: LyricIndex?
+    @State private var lyricHits: [LyricHit] = []
     @State private var typingPaused = false
     @State private var availableWidth: CGFloat = 0
     @State private var shownPhase: SearchGlassPhase = .hidden
@@ -83,6 +84,13 @@ struct SearchView: View {
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture { dissolve() }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                        availableHeight = $0.height
+                        availableWidth = $0.width
+                        contentTop = $0.minY
+                        readMiniBarTop()
+                    }
+                    .overlay(alignment: .top) {
                 VStack(spacing: 0) {
                     scopeSwitcher
                         .padding(.bottom, 10)
@@ -105,14 +113,9 @@ struct SearchView: View {
                 .opacity(dissolving ? 0 : 1)
                 .scaleEffect(dissolving ? 1.25 : 1)
                 .blur(radius: dissolving ? 24 : 0)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                    availableHeight = $0.height
-                    availableWidth = $0.width
-                    contentTop = $0.minY
-                    readMiniBarTop()
-                }
+                .frame(maxWidth: .infinity, alignment: .top)
                 .gesture(HorizontalPageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe))
+                    }
             }
             .ignoresSafeArea(.keyboard)
             .toolbar(.hidden, for: .navigationBar)
@@ -131,9 +134,21 @@ struct SearchView: View {
             .task(id: "\(scope.rawValue) \(lyricIndex == nil)") {
                 guard scope == .lyrics, lyricIndex == nil else { return }
                 let built = await LyricsService.libraryLyricsIndex()
+                let search = await Task.detached(priority: .userInitiated) {
+                    LyricSearchIndex(songs: built.map { (name: "\($0.track.title) \($0.track.artistName)", lines: $0.lines) })
+                }.value
                 guard !Task.isCancelled else { return }
                 TouchLog.log("lyrics index \(built.count) songs")
-                lyricIndex = built
+                lyricIndex = LyricIndex(tracks: built.map(\.track), search: search)
+            }
+            .task(id: "\(scope.rawValue) \(query) \(lyricIndex?.tracks.count ?? -1)") {
+                guard scope == .lyrics, let index = lyricIndex else { lyricHits = []; return }
+                let q = query
+                let started = Date()
+                let found = await Task.detached(priority: .userInitiated) { index.search.matches(q) }.value
+                guard !Task.isCancelled else { return }
+                lyricHits = found.map { LyricHit(track: index.tracks[$0.song], line: $0.line) }
+                TouchLog.log("lyrics search \(found.count) hits in \(Int(Date().timeIntervalSince(started) * 1000))ms")
             }
             .task(id: query) {
                 try? await Task.sleep(for: .milliseconds(500))
@@ -341,7 +356,9 @@ struct SearchView: View {
     private func readMiniBarTop() {
         guard let bar = NativeNowPlayingPresenter.shared.miniPlayerView, bar.window != nil, !bar.isHidden, bar.alpha > 0 else {
             miniBarTop = .infinity
-            TouchLog.log("search mini bar none")
+            let v = NativeNowPlayingPresenter.shared.miniPlayerView
+            let barView = PopupTransitionProgress.shared.barViewProvider?()
+            TouchLog.log("search mini bar none view \(v != nil) window \(v?.window != nil) hidden \(v?.isHidden ?? true) alpha \(v?.alpha ?? 0) lnbar \(barView != nil) lnwindow \(barView?.window != nil) lnframe \(barView.map { $0.convert($0.bounds, to: nil) } ?? .null)")
             return
         }
         miniBarTop = bar.convert(bar.bounds, to: nil).minY
@@ -546,14 +563,9 @@ struct SearchView: View {
         var id: String { track.id }
     }
 
-    private var lyricHits: [LyricHit] {
-        var seen = Set<String>()
-        return (lyricIndex ?? []).compactMap { entry in
-            guard let line = LyricMatch.firstLine(in: entry.lines, matching: query) else { return nil }
-            let key = LyricMatch.fold("\(entry.track.title) \(entry.track.artistName) \(line)")
-            guard seen.insert(key).inserted else { return nil }
-            return LyricHit(track: entry.track, line: line)
-        }
+    private struct LyricIndex: Sendable {
+        let tracks: [MediaItem]
+        let search: LyricSearchIndex
     }
 
     @ViewBuilder
