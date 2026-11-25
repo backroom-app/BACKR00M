@@ -21,7 +21,11 @@ import Foundation
             player.$volume.map { _ in }.eraseToAnyPublisher(),
             player.$queuePosition.map { _ in }.eraseToAnyPublisher(),
             player.$duration.map { _ in }.eraseToAnyPublisher(),
-            player.$playbackRate.map { _ in }.eraseToAnyPublisher()
+            player.$playbackRate.map { _ in }.eraseToAnyPublisher(),
+            player.$queue.map { _ in }.eraseToAnyPublisher(),
+            player.$repeatMode.map { _ in }.eraseToAnyPublisher(),
+            player.$isShuffled.map { _ in }.eraseToAnyPublisher(),
+            player.$currentTrackMissing.map { _ in }.eraseToAnyPublisher()
         ]
         Publishers.MergeMany(triggers)
             .receive(on: DispatchQueue.main)
@@ -39,12 +43,22 @@ import Foundation
     func refresh() {
         let frame = MCUIFrame.project(player, elapsed: player.currentTime)
         #if DEBUG
-        if frame.track?.id != lastFrame?.track?.id {
-            TouchLog.log("mcui feed current item set=\(frame.track != nil) id=\(String(describing: frame.track?.id))")
+        let trackChanged = frame.track != lastFrame?.track
+        if trackChanged {
+            TouchLog.log("mcui feed current item set=\(frame.track != nil) id=\(String(describing: frame.track?.id)) art=\(frame.track?.artworkURL != nil)")
+        }
+        if frame.isPlaying != viewModel.isPlaying || frame.canSkipForward != lastFrame?.canSkipForward || frame.canSkipBack != lastFrame?.canSkipBack {
+            TouchLog.log("mcui feed transport playing=\(frame.isPlaying) vm=\(viewModel.isPlaying) back=\(frame.canSkipBack) forward=\(frame.canSkipForward)")
         }
         #endif
         lastFrame = frame
         Self.apply(frame, to: viewModel)
+        #if DEBUG
+        if trackChanged {
+            let shown = (viewModel.artwork.displayedTreatment as? MCUI.NPVM.NowPlayingStandardArtworkTreatment)?.miniPlayerArtwork
+            TouchLog.log("mcui feed art base=\(String(describing: MCUIFrame.artworkID(for: frame.track).id)) displayed=\(String(describing: shown?.id))")
+        }
+        #endif
     }
 
     private func refreshIfJumped(to time: TimeInterval) {
@@ -79,6 +93,12 @@ import Foundation
 
         write(viewModel, \.isPlaying, frame.isPlaying)
         write(viewModel.transportControls, \.center, MCUIFrame.centerButton(isPlaying: frame.isPlaying))
+        if viewModel.transportControls.leading == nil {
+            viewModel.transportControls.leading = MCUI.NPVM.LeadingTransportButtonConfiguration(image: MCUI.TransportButtonImage.global_1e6367bd8)
+        }
+        if viewModel.transportControls.trailing == nil {
+            viewModel.transportControls.trailing = MCUI.NPVM.TrailingTransportButtonConfiguration(image: MCUI.TransportButtonImage.global_1e6367c08)
+        }
         write(viewModel.transportControls, \.hasCurrentItem, track != nil)
         let availability = MCUI.NPVM.TransportControls.Availability(
             leading: frame.canSkipBack,

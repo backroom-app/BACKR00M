@@ -40,6 +40,12 @@ extension MCUI.NPVM.Artwork {
         contrast = newContrast                                           // 0x1cded6294
     }
 
+    // 0x1cdedcc0c
+    func fn_1cdedcc0c(_ newValue: any MCUI.NPVM.NowPlayingArtworkTreatment) {
+        guard !MCUI.NPVM.fn_1cded7514(newValue, baseTreatment) else { return }   // 0x1cded7514
+        fn_1cded6c74(baseTreatment, newValue, contrast, isAccessibilityTextSize)   // 0x1cdedcd44
+    }
+
     // 0x1cdeec1e4
     func fn_1cdeec1e4(_ isAccessibilityCategory: Bool) {
         guard isAccessibilityTextSize != isAccessibilityCategory else { return }  // 0x1cdeec208
