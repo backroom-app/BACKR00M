@@ -1,13 +1,4 @@
 (function () {
-  var header = document.querySelector('.site-header');
-  if (header) {
-    var syncScrolled = function () {
-      header.classList.toggle('is-scrolled', window.scrollY > 0);
-    };
-    window.addEventListener('scroll', syncScrolled, { passive: true });
-    syncScrolled();
-  }
-
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
   var panel = document.querySelector('[role="tabpanel"]');
   if (tabs.length && panel) {
