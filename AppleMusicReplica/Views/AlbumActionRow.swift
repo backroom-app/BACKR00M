@@ -206,6 +206,7 @@ struct WheelCart {
 
 struct ActionWheel: View {
     let carts: [WheelCart]
+    var startsOnSecond = false
     @State private var angle: Double = 0
     @State private var base: Double = 0
     @State private var heading: Double = 1
@@ -245,7 +246,10 @@ struct ActionWheel: View {
         .contentShape(Rectangle())
         .environment(\.wheelDrawsGlass, true)
         .gesture(HorizontalPageSwipe(pageCount: carts.count, onChanged: changed, onEnded: ended))
-        .onAppear(perform: holdSpinForCapture)
+        .onAppear {
+            if startsOnSecond && carts.count > 1 && angle == 0 { angle = 180 }
+            holdSpinForCapture()
+        }
         .onDisappear { driver.stop() }
     }
 

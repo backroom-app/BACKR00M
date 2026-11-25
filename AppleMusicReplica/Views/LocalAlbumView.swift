@@ -236,6 +236,7 @@ struct LocalAlbumView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var editDraft: AlbumEditDraft?
     @State private var panelCollapsed = false
+    @State private var returnsToEditSide = false
     @State private var editingCover = false
     @State private var pickingCover = false
     @State private var coverItem: PhotosPickerItem?
@@ -369,9 +370,10 @@ struct LocalAlbumView: View {
                 reordering: editDraft != nil,
                 onSave: {
                     editDraft?.save()
-                    editDraft = nil
-                    panelCollapsed = false
+                    endEditing()
                 },
+                onCancel: { endEditing() },
+                startsOnEditSide: returnsToEditSide,
                 onReorder: { editDraft?.setOrder($0) },
                 moveTargets: editDraft == nil ? [] : AlbumEditDraft.moveTargets(excluding: currentAlbum.id),
                 onMoveSong: { song, target in
@@ -491,7 +493,7 @@ struct LocalAlbumView: View {
         }
         .sheet(isPresented: editPanelShown) {
             if let editDraft {
-                AlbumEditPanel(draft: editDraft, onClose: { self.editDraft = nil })
+                AlbumEditPanel(draft: editDraft)
                     .sheetHeights([.medium, .large])
             }
         }
@@ -522,6 +524,12 @@ struct LocalAlbumView: View {
             set: { shown in
                 if !shown && editDraft != nil { panelCollapsed = true }
             })
+    }
+
+    private func endEditing() {
+        returnsToEditSide = true
+        editDraft = nil
+        panelCollapsed = false
     }
 
     private func openEditPanel(_ album: LocalAlbum) {

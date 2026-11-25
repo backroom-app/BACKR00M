@@ -979,17 +979,20 @@ struct AlbumDetailView: View {
         // 306pt wide and the side buttons drifted 20pt outward, and the
         // row's own 53pt side margins come out of that gap.
         Group {
-            if let editCart, hasThirdButton {
+            if let editCart, editCart.reordering {
+                HStack(spacing: 14.33) {
+                    ActionPill(icon: "xmark", title: "Cancel", transparent: true, action: editCart.onCancel)
+                    ActionPill(icon: "checkmark", title: "Save", transparent: true, action: editCart.onSave)
+                }
+            } else if let editCart, hasThirdButton {
                 ActionWheel(carts: [
                     WheelCart(left: AnyView(CircleActionButton(icon: "shuffle") { onShuffle?() }),
                               center: AnyView(ActionPill(icon: "play.fill", title: "Play") { onPlay?() }),
                               right: AnyView(thirdButton)),
                     WheelCart(left: AnyView(CircleActionButton(icon: "photo", action: editCart.onArtwork)),
-                              center: AnyView(editCart.reordering
-                                              ? ActionPill(icon: "checkmark", title: "Save", action: editCart.onSave)
-                                              : ActionPill(icon: "pencil", title: "Edit", action: editCart.onEdit)),
+                              center: AnyView(ActionPill(icon: "pencil", title: "Edit", action: editCart.onEdit)),
                               right: AnyView(CircleActionButton(icon: "arrow.triangle.merge", action: editCart.onMerge)))
-                ])
+                ], startsOnSecond: editCart.startsOnEditSide)
             } else {
                 AlbumActionRow(hasThird: hasThirdButton, onPlay: { onPlay?() }, onShuffle: { onShuffle?() }) {
                     thirdButton
@@ -2935,6 +2938,8 @@ struct AlbumEditCart {
     var onPasteCover: () -> Void = {}
     var reordering = false
     var onSave: () -> Void = {}
+    var onCancel: () -> Void = {}
+    var startsOnEditSide = false
     var onReorder: ([String]) -> Void = { _ in }
     var moveTargets: [AlbumMoveTarget] = []
     var onMoveSong: (Song, String) -> Void = { _, _ in }
