@@ -1343,7 +1343,7 @@ extension MCUI.NPVM.BackgroundArtworkVariant {
 #endif
 
 // 0x1ce1ee968, 0x1ce1ee970, 0x1d0178390
-struct AsyncRemoveDuplicatesSequence<Base: AsyncSequence>: AsyncSequence {
+struct AsyncRemoveDuplicatesSequence<Base: AsyncSequence>: AsyncSequence where Base.Element: Sendable {
     typealias Element = Base.Element
     typealias Failure = Base.Failure
     let base: Base
@@ -1379,7 +1379,7 @@ struct AsyncRemoveDuplicatesSequence<Base: AsyncSequence>: AsyncSequence {
     }
 }
 
-extension AsyncSequence where Element: Equatable {
+extension AsyncSequence where Element: Equatable & Sendable {
     // 0x1d0178390
     func removeDuplicates() -> AsyncRemoveDuplicatesSequence<Self> {
         AsyncRemoveDuplicatesSequence(base: self, predicate: { $0 == $1 })
