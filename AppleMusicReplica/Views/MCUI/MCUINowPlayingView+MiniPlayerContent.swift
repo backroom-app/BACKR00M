@@ -692,22 +692,17 @@ extension MCUI {
     // 0x1cdec4104
     @MainActor @ViewBuilder
     static func fn_1cdec4104<A: NowPlayingController>(_ button: TransportButton<A>) -> some View {
-        let image = button.configuration.image
-        let isLookup: Bool = { switch image { case .lookup: return true; default: return false } }()
-        if !isLookup {
-            if case .symbol(let symbol) = image {
-                SymbolTransportButton(symbol: symbol, action: { button.pressManager.fn_1ce038d20() })   // 0x1ce03c448
-            } else {
-                let package: (String, String) = { switch image { case .package(let name, let axLabel): return (name, axLabel); default: fatalError() } }()
-                AnimatedTransportButton(
-                    packageName: package.0,
-                    isAnimating: button.pressManager.isAnimating,
-                    action: { button.pressManager.fn_1ce038d20() })   // 0x1ce03c448
-                    .scaleEffect(x: button.configuration is NPVM.LeadingTransportButtonConfiguration ? -1 : 1, y: 1, anchor: .center)
-                    .accessibilityLabel(package.1)
-            }
-        } else {
-            let id: NowPlayingLookupID = { switch image { case .lookup(let id): return id; default: fatalError() } }()
+        switch button.configuration.image {
+        case .symbol(let symbol):
+            SymbolTransportButton(symbol: symbol, action: { button.pressManager.fn_1ce038d20() })   // 0x1ce03c448
+        case .package(let name, let axLabel):
+            AnimatedTransportButton(
+                packageName: name,
+                isAnimating: button.pressManager.isAnimating,
+                action: { button.pressManager.fn_1ce038d20() })   // 0x1ce03c448
+                .scaleEffect(x: button.configuration is NPVM.LeadingTransportButtonConfiguration ? -1 : 1, y: 1, anchor: .center)
+                .accessibilityLabel(axLabel)
+        case .lookup(let id):
             LookupView<A>(id: id)
         }
     }
@@ -731,8 +726,6 @@ extension MCUI {
         // 0x1ce03a7a4
         // 0x1cdecc990, 0x1cdecc9f4
         // 0x1cdee1c00, 0x1ce03a528, 0x1cdecca50
-        // UNREAD 0x1ce1f9, 0x1cdecc980
-        // UNREAD 0x1ce1ff, 0x1cdecca70, 0x1cdeccaa0
         // 0x1ce200020
         // 0x1ce200050
         // 0x1cdeccc10
