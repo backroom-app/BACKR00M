@@ -126,6 +126,7 @@ struct AlbumDetailView: View {
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
     @State private var arrived = false
+    @Environment(\.albumOpensWithZoom) private var opensWithZoom
     @State private var lightMatch = AlbumLightMatch()
     @Environment(\.displayScale) private var displayScale
     /// Download ring state. Nil = derive it from what is on disk; once the
@@ -279,7 +280,8 @@ struct AlbumDetailView: View {
     var body: some View {
         #if DEBUG
         let _ = AlbumDrawClock.mark("body", generation: drawGeneration)
-        let _ = AlbumDrawClock.mark(arrived ? "mode full" : "mode light list", generation: drawGeneration)
+        let _ = AlbumDrawClock.mark(landed ? "mode full" : "mode light list", generation: drawGeneration)
+        let _ = AlbumDrawClock.watchCover(album.artworkURL, side: 254, generation: drawGeneration)
         #endif
         return ZStack {
             AlbumBackdrop(url: album.artworkURL)
@@ -338,20 +340,12 @@ struct AlbumDetailView: View {
         let sections = AlbumSection.groups(of: songs)
         return List {
             Section {
-                header(light: !arrived)
+                header(light: !landed)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
                         lightMatch.recordList(header: $0)
                     }
-            }                // 15/15, NOT 0: with an empty inset the plain list lays its
-                // rows out 420pt wide at x = -15 (measured: the header
-                // divider spanned 5.00-384.67 where the reference's is
-                // 20.00-369.67), so every leading-aligned thing in the album
-                // page — track numbers, dividers, the description indent —
-                // sat exactly 15pt left. Trimming the row to the screen
-                // restores both edges at once.
-                .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+            }
+                .albumListRow()
                 // Every section in this list spaces 0: the default inter-
                 // section gap was pushing the first song row ~6.3pt below
                 // the reference's divider-to-title-ink distance.
@@ -370,16 +364,7 @@ struct AlbumDetailView: View {
                 Section {
                     popularBlock
                 }
-                // 15/15, NOT 0: with an empty inset the plain list lays its
-                // rows out 420pt wide at x = -15 (measured: the header
-                // divider spanned 5.00-384.67 where the reference's is
-                // 20.00-369.67), so every leading-aligned thing in the album
-                // page — track numbers, dividers, the description indent —
-                // sat exactly 15pt left. Trimming the row to the screen
-                // restores both edges at once.
-                .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+                .albumListRow()
             }
 
             // Song sections per Apple's rules (see AlbumSection.groups(of:)):
@@ -396,35 +381,17 @@ struct AlbumDetailView: View {
             // Catalog-style bottom rails (trace 0177-0179): Other Versions
             // then More By. Backed by the library for local albums;
             // hidden when the owner supplies no destination.
-            if arrived, relatedDestination != nil, !otherVersions.isEmpty {
+            if landed, relatedDestination != nil, !otherVersions.isEmpty {
                 Section {
                     relatedRail(title: "Other Versions", albums: otherVersions)
                 }
-                // 15/15, NOT 0: with an empty inset the plain list lays its
-                // rows out 420pt wide at x = -15 (measured: the header
-                // divider spanned 5.00-384.67 where the reference's is
-                // 20.00-369.67), so every leading-aligned thing in the album
-                // page — track numbers, dividers, the description indent —
-                // sat exactly 15pt left. Trimming the row to the screen
-                // restores both edges at once.
-                .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+                .albumListRow()
             }
-            if arrived, let title = moreByTitle, relatedDestination != nil, !moreByAlbums.isEmpty {
+            if landed, let title = moreByTitle, relatedDestination != nil, !moreByAlbums.isEmpty {
                 Section {
                     relatedRail(title: title, albums: moreByAlbums)
                 }
-                // 15/15, NOT 0: with an empty inset the plain list lays its
-                // rows out 420pt wide at x = -15 (measured: the header
-                // divider spanned 5.00-384.67 where the reference's is
-                // 20.00-369.67), so every leading-aligned thing in the album
-                // page — track numbers, dividers, the description indent —
-                // sat exactly 15pt left. Trimming the row to the screen
-                // restores both edges at once.
-                .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+                .albumListRow()
             }
 
             // Catalog rails (traces 0177-79): real cards when the owner
@@ -433,56 +400,20 @@ struct AlbumDetailView: View {
                 Section {
                     catalogRail(title: "Music Videos", albums: musicVideos)
                 }
-                // 15/15, NOT 0: with an empty inset the plain list lays its
-                // rows out 420pt wide at x = -15 (measured: the header
-                // divider spanned 5.00-384.67 where the reference's is
-                // 20.00-369.67), so every leading-aligned thing in the album
-                // page — track numbers, dividers, the description indent —
-                // sat exactly 15pt left. Trimming the row to the screen
-                // restores both edges at once.
-                .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+                .albumListRow()
                 Section {
                     catalogRail(title: "Featured On", albums: featuredOn)
                 }
-                // 15/15, NOT 0: with an empty inset the plain list lays its
-                // rows out 420pt wide at x = -15 (measured: the header
-                // divider spanned 5.00-384.67 where the reference's is
-                // 20.00-369.67), so every leading-aligned thing in the album
-                // page — track numbers, dividers, the description indent —
-                // sat exactly 15pt left. Trimming the row to the screen
-                // restores both edges at once.
-                .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+                .albumListRow()
                 Section {
                     catalogRail(title: "You Might Also Like", albums: youMightAlsoLike)
                 }
-                // 15/15, NOT 0: with an empty inset the plain list lays its
-                // rows out 420pt wide at x = -15 (measured: the header
-                // divider spanned 5.00-384.67 where the reference's is
-                // 20.00-369.67), so every leading-aligned thing in the album
-                // page — track numbers, dividers, the description indent —
-                // sat exactly 15pt left. Trimming the row to the screen
-                // restores both edges at once.
-                .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+                .albumListRow()
             }
 
             Section {
                 SongFooter(text: album.footerText)
-                    // 15/15, NOT 0: with an empty inset the plain list lays its
-                // rows out 420pt wide at x = -15 (measured: the header
-                // divider spanned 5.00-384.67 where the reference's is
-                // 20.00-369.67), so every leading-aligned thing in the album
-                // page — track numbers, dividers, the description indent —
-                // sat exactly 15pt left. Trimming the row to the screen
-                // restores both edges at once.
-                .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                .albumListRow()
             }
             .listSectionSpacing(0)
             }
@@ -1160,11 +1091,9 @@ struct AlbumDetailView: View {
                     dividerStyle: isLastSection && index == section.songs.count - 1
                         ? .full : .indented,
                     isActive: song.sourceID != nil && song.sourceID == activeSourceID,
-                    showSwipeTip: arrived && isFirstSection && index == 0)
+                    showSwipeTip: arrived && isFirstSection && index == 0,
+                    recordsFirstRow: isFirstSection && index == 0)
                 .albumDrawMark("tracklist", generation: drawGeneration)
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: {
-                    if isFirstSection && index == 0 { lightMatch.recordList(firstRow: $0) }
-                }
             }
             .onMove(perform: onReorderSongs != nil
                 ? { from, to in performMove(fromOffsets: from, toOffset: to) }
@@ -1184,9 +1113,7 @@ struct AlbumDetailView: View {
         // first song row and came back below the last one (owner: "the
         // background blur stops when list starts and resumes when list
         // ends"). The header Section had these three all along.
-        .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
+        .albumListRow()
         // A section separator is drawn at the boundary between the album
         // header and this section even though every row here specifies its
         // own: on build 48 it inked a second rule 3.67 under the header's
@@ -1217,7 +1144,7 @@ struct AlbumDetailView: View {
             // 16.66 gap + the 4.46 ink slack the Disc glyph gave back above,
             // less the 4/3 folded into the top pad.
             .padding(.bottom, 20.14)
-            .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
+            .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden) // must be here too, or the SYSTEM
                                        // separator shows under "Disc N"
@@ -1234,7 +1161,7 @@ struct AlbumDetailView: View {
     /// moves the dots from their traced 363.33pt edge; non-duplicate rows
     /// are untouched because the badge emits nothing.
     private func row(for song: Song, dividerStyle: SongRow.DividerStyle, isActive: Bool = false,
-                     showSwipeTip: Bool = false) -> some View {
+                     showSwipeTip: Bool = false, recordsFirstRow: Bool = false) -> some View {
         #if DEBUG
         let started = CFAbsoluteTimeGetCurrent()
         defer { AlbumDrawClock.addRow(since: started) }
@@ -1249,6 +1176,9 @@ struct AlbumDetailView: View {
                         isActive: isActive, isPlaying: activeIsPlaying,
                         trailingReserve: trailingReserve(for: song),
                         showSwipeTip: showSwipeTip)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: {
+                    if recordsFirstRow { lightMatch.recordList(firstRow: $0) }
+                }
                 // Inside the label: a plain Button only hits what its label DRAWS.
                 // The title is a UIKit label (not drawn by SwiftUI) and the gaps are
                 // empty, so only the track number played (owner).
@@ -1292,7 +1222,7 @@ struct AlbumDetailView: View {
         // text exact, rules 652.33/713.33/765.33 against 649.50/710.17/
         // 762.17). The 3.00 lives in the SECTION's spacing instead (see
         // `songSection`), where it moves cell and content together.
-        .listRowInsets(EdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 15))
+        .listRowInsets(EdgeInsets())
         // The rule is the LIST's separator, tinted to the trace's #575656 and
         // inset to the title column: Apple's rule runs screen x=51.00-369.67.
         // BOTH guides resolve to a POSITION from the row's LEADING EDGE (which
@@ -1303,9 +1233,9 @@ struct AlbumDetailView: View {
         // row's full bleed.
         .listRowSeparator(.visible)
         .listRowSeparatorTint(Color(red: 87 / 255, green: 86 / 255, blue: 86 / 255))
-        .alignmentGuide(.listRowSeparatorLeading) { _ in dividerStyle == .full ? 0 : AlbumLightLayout.ruleLeading }
+        .alignmentGuide(.listRowSeparatorLeading) { _ in dividerStyle == .full ? 0 : 51 }
         .alignmentGuide(.listRowSeparatorTrailing) { d in
-            dividerStyle == .full ? d.width : d.width - AlbumLightLayout.ruleTrailing
+            dividerStyle == .full ? d.width : d.width - 20.33
         }
         .deleteSwipeAction {
             TrackSwipeTip().invalidate(reason: .actionPerformed)
@@ -1441,8 +1371,10 @@ struct AlbumDetailView: View {
             .padding(.horizontal, 20)
     }
 
+    private var landed: Bool { arrived || !opensWithZoom }
+
     private var usesLightRows: Bool {
-        guard !arrived else { return false }
+        guard !landed else { return false }
         return isPlaylist || (popularSongs?.isEmpty ?? true)
     }
 
@@ -2422,9 +2354,35 @@ enum AlbumDrawClock {
     static func mark(_ part: String) {
         guard let tapped, logged.insert(part).inserted else { return }
         TouchLog.log("album draw \(part) \(Int(((CFAbsoluteTimeGetCurrent() - tapped) * 1000).rounded()))")
+        FrameHitchMeter.shared.note(part)
+    }
+
+    static func watchCover(_ url: URL?, side: CGFloat, generation page: Int) {
+        guard page == generation, let url, url.isFileURL, logged.insert("cover watch").inserted else { return }
+        let pixels = CGFloat(ArtworkCache.pixels(for: side))
+        if ArtworkView.cachedFileImage(url, maxPixel: pixels) != nil {
+            mark("cover cached at open")
+        } else {
+            FrameHitchMeter.shared.watch("cover ready") { ArtworkView.cachedFileImage(url, maxPixel: pixels) != nil }
+        }
     }
 }
 #endif
+
+@MainActor
+func noteAlbumDraw(_ part: String) {
+    #if DEBUG
+    AlbumDrawClock.mark(part)
+    #endif
+}
+
+private extension View {
+    func albumListRow() -> some View {
+        listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+    }
+}
 
 extension View {
     @ViewBuilder
@@ -2596,7 +2554,7 @@ struct AlbumBackdrop: View {
                 .saturation(2.2)
                 .colorMultiply(Palette.albumArtworkMultiplier)
                 .scaleEffect(2.6)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .clipped()
             LinearGradient(stops: [
                 .init(color: .black.opacity(0.00), location: 0),
@@ -2607,6 +2565,7 @@ struct AlbumBackdrop: View {
         .task(id: url) {
             if let hit = AlbumBackdropBlur.cached(url) {
                 blurred = hit
+                noteAlbumDraw("backdrop at open")
                 return
             }
             guard let url else {
@@ -2616,43 +2575,66 @@ struct AlbumBackdrop: View {
             let image = await AlbumBackdropBlur.load(url)
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.25)) { blurred = image }
+            noteAlbumDraw("backdrop ready")
         }
     }
 }
 
 @MainActor
 enum AlbumBackdropBlur {
-    private static let content = 64
-    private static let margin = 32
-    private static let sigma = 70.0 * Double(content) / 420.0
+    nonisolated private static let content = 64
+    nonisolated private static let margin = 32
+    nonisolated private static let sigma = 70.0 * Double(content) / 420.0
     static let canvasScale = CGFloat(content + 2 * margin) / CGFloat(content)
     private static var cache: [URL: UIImage] = [:]
+    private static var pending: [URL: Task<UIImage?, Never>] = [:]
+
+    private struct Bitmap: @unchecked Sendable {
+        let image: CGImage?
+    }
 
     static func cached(_ url: URL?) -> UIImage? {
         guard let url else { return nil }
-        if let hit = cache[url] { return hit }
-        let source = url.isFileURL ? ArtworkView.largestCachedFileImage(url) : ArtworkCache.shared.image(for: url)
-        guard let source, let image = blur(source) else { return nil }
-        cache[url] = image
-        return image
+        return cache[url]
+    }
+
+    static func prepare(_ url: URL?) {
+        guard let url, cache[url] == nil, pending[url] == nil else { return }
+        let shown = url.isFileURL ? ArtworkView.largestCachedFileImage(url) : ArtworkCache.shared.image(for: url)
+        let tile = Bitmap(image: shown?.cgImage)
+        pending[url] = Task {
+            let image = await render(url, tile: tile)
+            if let image { cache[url] = image }
+            pending[url] = nil
+            return image
+        }
     }
 
     static func load(_ url: URL) async -> UIImage? {
-        if let hit = cached(url) { return hit }
-        let source: UIImage?
-        if url.isFileURL {
-            source = await ArtworkView.resolvedFileImage(url, maxPixel: CGFloat(content * 2))
-        } else {
-            await ArtworkCache.shared.remember(url, pixels: content * 2)
-            source = ArtworkCache.shared.image(for: url)
-        }
-        guard let source, let image = blur(source) else { return nil }
-        cache[url] = image
-        return image
+        if let hit = cache[url] { return hit }
+        prepare(url)
+        guard let job = pending[url] else { return cache[url] }
+        return await job.value
     }
 
-    private static func blur(_ source: UIImage) -> UIImage? {
-        guard let cgImage = source.cgImage else { return nil }
+    private static func render(_ url: URL, tile: Bitmap) async -> UIImage? {
+        var source = tile.image
+        if source == nil {
+            if url.isFileURL {
+                source = await ArtworkView.resolvedFileImage(url, maxPixel: CGFloat(content * 2))?.cgImage
+            } else {
+                await ArtworkCache.shared.remember(url, pixels: content * 2)
+                source = ArtworkCache.shared.image(for: url)?.cgImage
+            }
+        }
+        let input = Bitmap(image: source)
+        guard input.image != nil else { return nil }
+        let output = await Task.detached(priority: .userInitiated) { Bitmap(image: blur(input.image)) }.value
+        return output.image.map { UIImage(cgImage: $0) }
+    }
+
+    nonisolated private static func blur(_ cgImage: CGImage?) -> CGImage? {
+        guard let cgImage else { return nil }
         let side = content + 2 * margin
         let rowBytes = side * 4
         guard let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8,
@@ -2680,7 +2662,7 @@ enum AlbumBackdropBlur {
                                              &clear, vImage_Flags(kvImageBackgroundColorFill))
             guard error == kvImageNoError else { return nil }
         }
-        return context.makeImage().map { UIImage(cgImage: $0) }
+        return context.makeImage()
     }
 }
 
