@@ -38,6 +38,11 @@ import Foundation
 
     func refresh() {
         let frame = MCUIFrame.project(player, elapsed: player.currentTime)
+        #if DEBUG
+        if frame.track?.id != lastFrame?.track?.id {
+            TouchLog.log("mcui feed current item set=\(frame.track != nil) id=\(String(describing: frame.track?.id))")
+        }
+        #endif
         lastFrame = frame
         Self.apply(frame, to: viewModel)
     }
