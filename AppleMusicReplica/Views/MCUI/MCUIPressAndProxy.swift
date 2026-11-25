@@ -2,6 +2,7 @@ import SwiftUI
 import Combine
 import Observation
 import os
+import _SwiftMedia_SwiftUI
 
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 extension MCUI {
@@ -139,8 +140,7 @@ extension MCUI {
                     case (nil, nil):
                         return true                                             // 0x1ce1acaf0
                     case let (lhs?, rhs?):
-                        // UNREAD 0x1ce1acb24
-                        return lhs.mediaID == rhs.mediaID && lhs.isExternalPlaybackActive == rhs.isExternalPlaybackActive   // 0x1ce1acb0c, 0x1ce1acb48
+                        return lhs.mediaID == rhs.mediaID && lhs.currentViewingExperience == rhs.currentViewingExperience && lhs.isExternalPlaybackActive == rhs.isExternalPlaybackActive   // 0x1ce1acb0c, 0x1ce1acb24, 0x1ce1acb48
                     default:
                         return false                                            // 0x1ce1acb50
                     }
@@ -164,7 +164,7 @@ extension MCUI {
                     guard let item = next else { return }                       // 0x1ce1abff4
                     guard let self else { return }                              // 0x1ce1ac070
                     let state = self.observableState                            // 0x1ce1ac088
-                    // UNREAD 0x1ce1ac0e4
+                    state.isPictureInPictureEngaged = item?.currentViewingExperience == .pip   // 0x1ce1ac0e4, 0x1ce1ab53c, 0x1ce1ac44c
                     state.isExternalPlaybackActive = item?.isExternalPlaybackActive ?? false   // 0x1ce1ac670, 0x1ce1ac714
                 }
             }
