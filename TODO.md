@@ -43,6 +43,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Toolbar spacing differs by screen.
 
 ## Lyrics
+- [ ] (?) Owner to check on phone: Now Playing swipes closed over the lyrics; meaning sheet has no repeated meanings and its text reaches the Genius button.
 - [ ] Lyrics load slowly.
 - [ ] Lyric meanings missing (Genius blocks the app): make them work.
 - [ ] (?) Meaning popover and button gap should sit like Settings; "Open in Genius" blue or white?
