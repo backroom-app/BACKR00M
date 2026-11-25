@@ -27,6 +27,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Shared text is "Title: Artist" from `ShareText.card` / `ShareText.album` | `scripts/share-text-one-path.sh` + `scripts/tests/share-text*.test.sh` (gate) |
 | Page swipes (Stats, Song Info, artist pages) keep their drag in the shared `PageSwipeDrag`: it decides where they land (flicks count) and catches a page mid-slide | `scripts/page-swipe-one-path.sh` + `scripts/tests/page-swipe*.test.sh` (gate) |
 | Go to Album / Go to Artist close Now Playing and open the page in Library (`LibraryJump`) | `scripts/library-jump-one-path.sh` + `scripts/tests/library-jump.test.sh` (gate) |
+| No touch-down drag running alongside other gestures (it holds the finger, so Now Playing can't be swiped closed); read the touch point from `LastTouch` |  `scripts/np-no-touch-trackers.sh` + test (gate) |
 | "Did the list change" memos use `VersionedMemo` keyed on a version the source bumps (`MediaLibrary.libraryVersion`, `LocalSearchIndex.songsVersion`): no count + first id + last id keys | `scripts/one-memo.sh` + `scripts/tests/one-memo.test.sh`, `scripts/tests/versioned-memo.test.sh` (gate) |
 | Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
