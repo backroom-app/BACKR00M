@@ -13,6 +13,7 @@
 import SwiftUI
 import Combine
 import os
+import _AppIntents_SwiftUI
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
 #endif
@@ -141,7 +142,6 @@ extension MCUI {
 // 0x1ce213990
 // 0x1ce177688, 0x1ce172340, 0x1ce173340
 // 0x1ce172340
-func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     // 0x1cdeb08f4
     // 0x1d0148ba0
     // 0x1d013e280
@@ -247,8 +247,6 @@ func fn_1ce172340(_ x0: Any, _ x1: Any, _ x2: Any) -> Any {
     // 0x1ce174c9c, 0x1ce174cb8, 0x1ce174cd0, 0x1ce174ce4, 0x1ce174d00
     // 0x1ce174d24, 0x1ce174d28, 0x1ce174d30, 0x1d0177d10
     // 0x1ce174d3c, 0x1ce174d40, 0x1ce174d48, 0x1d0177d10
-    fatalError("UNREAD 0x1ce172340")
-}
 // 0x1cded84cc, 0x1cdeb08f4, 0x1cdeb48f4, 0x1cded7934, 0x1cded7ea4, 0x1cdec2854, 0x1ce17351c, 0x1cdeefc48
 // 0x1ce01039c, 0x1cdeb0588, 0x1d0143930, 0x1ce134cc8, 0x1cdedd1bc, 0x1ce177ee8, 0x1d013e4d0
 // 0x1cdeb7a14
@@ -558,17 +556,13 @@ extension MCUI {
                 .environment(viewModel.contextMenu) // 0x1cdebbce8, 0x1cdebbd1c
                 .environment(viewModel.volumeControl) // 0x1cdebbd3c, 0x1cdebbd70
                 .environment(presentation) // 0x1cdebbdc4
-#if MCUI_UNREAD
                 .environment(viewModel.appIntents) // 0x1cdebbde4, 0x1cdebbe18
-#endif
                 .environment(viewModel.miniPlayerNotice) // 0x1cdebbe38, 0x1cdebbe6c
                 .environment(hostedContent) // 0x1cdebbec0
                 .environment(\.mcuiContentActiveTransition, hostedContent.activeTransition) // 0x1cdebbee8, 0x1cdebbf20, 0x1cdebbf64
                 .environment(\.displayedHostedContent, hostedContent.displayedContent) // 0x1cdebbfa4, 0x1cdebbfd0, 0x1cdebc008
                 .environment(artwork.`default`) // 0x1cdebc03c, 0x1cdebc068
-#if MCUI_UNREAD
                 .environment(viewModel.backgroundArtwork) // 0x1cdebc08c, 0x1cdebc0b8
-#endif
                 .environment(artwork.miniPlayerAppearance) // 0x1cdebc0d8, 0x1cdebc104
                 .environment(artwork.transition) // 0x1cdebc124, 0x1cdebc154
                 .environment(\.mcuiDisplayedArtworkTreatment, artwork.displayedTreatment) // 0x1cdebc17c, 0x1cdebc1ec, 0x1cdebc210, 0x1cdebc234
@@ -854,9 +848,7 @@ extension MCUI {
             .fn_1cdee1c54(controller)   // 0x1cded78c8, 0x1cdeb85a8
             .environment(\.mcuiOptionalNamespace, namespace)   // 0x1ce213960, 0x1cdeb85e4, 0x1cdeb860c
             .onChange(of: fn_1cdeb7478(), initial: false) { fn_1ce174e4c() }   // 0x1cdeb8640, 0x1ce177694, 0x1cdef0c20, 0x1cdeb86f8
-#if MCUI_UNREAD
             .appEntityIdentifier(appIntents.appEntityIdentifier)   // 0x1cdee2480, 0x1ce213990, 0x1cdeb8824
-#endif
         }
 
         // 0x1ce172340
@@ -5387,9 +5379,7 @@ extension MCUI.NowPlayingView {
                 .onChange(of: activeTransition, initial: false) { fn_1cded9040() }   // 0x1cded8b28, 0x1cded911c, 0x1d014ba60
                 .onChange(of: hostedContent, initial: false) { fn_1ce18c0bc() }   // 0x1cdec8c80, 0x1ce18e068, 0x1d014ba60
                 .onChange(of: contrast, initial: false) { fn_1cded9040() }   // 0x1cded828c, 0x1cded911c, 0x1d014ba60
-#if MCUI_UNREAD
                 .onChange(of: environmentMonitor.thermalLevel, initial: false) { fn_1cded9040() }   // 0x1ce215ad0, 0x1ce215af8, 0x1cded911c, 0x1d014ba60
-#endif
                 .onChange(of: scenePhase, initial: false) { fn_1cded9040() }   // 0x1cdec825c, 0x1cded911c, 0x1d014ba60
                 .onReceive(controller.viewModel.artwork.displayedTreatmentSubject) { fn_1cdedb5c4($0) }   // 0x1cded78c8, 0x1cdee62fc, 0x1d014bb60
                 .onChange(of: windowProperties.isViewTransitioning, initial: false) { fn_1cded9040() }   // 0x1cdebcc98, 0x1ce215b18, 0x1cded911c, 0x1d014ba60
@@ -5467,12 +5457,10 @@ extension MCUI.NowPlayingView {
                 fn_1ce18c158("scene phase: " + String(describing: scenePhase))   // 0x1d013d560
                 return
             }
-#if MCUI_UNREAD
             if environmentMonitor.thermalLevel.rawValue >= 20 {   // 0x1d0148170, 0x1ce215ad0, 0x1ce215af8
                 fn_1ce18c158("thermal pressure: \(environmentMonitor.thermalLevel.rawValue)")   // 0x1d013eb60
                 return
             }
-#endif
             if lifecycle.transitionPhase != .expanded {   // 0x1cdee477c, 0x1ce215aa8
                 fn_1ce18c158("player not expanded")
                 return
@@ -5718,7 +5706,7 @@ extension MCUI {
         // 0x1ce042910
         static func fn_1ce042910(_ controller: A, _ test: PPTTestCase) {
             controller.fn_1ce12a50c(to: .fullScreen, animated: false)   // 0x1ce042a48
-            controller.viewModel.trackSections.unread_1ce01f788([
+            controller.viewModel.trackSections.fn_1ce01f788([
                 NowPlayingTrackSection(title: "This is a very loooooooong title", startTime: 0.0, endTime: 600.0),
                 NowPlayingTrackSection(title: "Chapter 2", startTime: 600.0, endTime: 1500.0),
                 NowPlayingTrackSection(title: "Chapter 3", startTime: 1500.0, endTime: 1600.0)
@@ -5734,7 +5722,7 @@ extension MCUI {
         // 0x1ce043398
         static func fn_1ce043398(_ controller: A, _ test: PPTTestCase) {
             controller.fn_1ce12a50c(to: .fullScreen, animated: false)   // 0x1ce0434d0
-            controller.viewModel.trackSections.unread_1ce01f788([
+            controller.viewModel.trackSections.fn_1ce01f788([
                 NowPlayingTrackSection(title: "This is a very loooooooong title", startTime: 0.0, endTime: 600.0),
                 NowPlayingTrackSection(title: "Chapter 2", startTime: 600.0, endTime: 1500.0),
                 NowPlayingTrackSection(title: "Chapter 3", startTime: 1500.0, endTime: 1600.0)
@@ -5751,9 +5739,7 @@ extension MCUI {
     // 0x1ce24af44
     final class EnvironmentMonitor: NSObject, ObservableObject {
         @Published var isNetworkConstrained: Bool
-#if MCUI_UNREAD
         @Published var thermalLevel: OSThermalPressureLevel
-#endif
 
         // 0x1ce1894c0, 0x1e7926bc0
         nonisolated(unsafe) static let shared = EnvironmentMonitor()
@@ -5761,32 +5747,49 @@ extension MCUI {
         // 0x1ce189cb4, 0x1ce1895c4
         override init() {
             _isNetworkConstrained = Published(initialValue: false)   // 0x1ce189754
-#if MCUI_UNREAD
             _thermalLevel = Published(initialValue: OSThermalPressureLevel(rawValue: 0))   // 0x1ce189798
-#endif
             super.init()   // 0x1ce1897d0
-#if MCUI_UNREAD
             Task {   // 0x1ce1898ec, 0x1ce18a680, 0x1ce189920, 0x1ce1899c8
-                let monitor = ICEnvironmentMonitor.sharedMonitor()   // 0x1ce189a14
-                Task {   // 0x1ce189b5c, 0x1ce18a580, 0x1ce189ea0, 0x1ce189ec0
-                    let isNetworkConstrained = monitor.isNetworkConstrained   // 0x1ce189eec
-                    await MainActor.run {   // 0x1ce189f5c, 0x1cded1d3c
-                        if self.isNetworkConstrained != isNetworkConstrained {   // 0x1cded1da4, 0x1cded1db4
-                            self.isNetworkConstrained = isNetworkConstrained   // 0x1cded1dfc
-                        }
-                    }
-                }
-                Task {   // 0x1ce189c44, 0x1ce18a734, 0x1ce18a1d4, 0x1ce18a1f4
-                    let thermalLevel = OSThermalPressureLevel(rawValue: UInt32(monitor.currentThermalLevel))   // 0x1ce18a220, 0x1ce18a22c
-                    await MainActor.run {   // 0x1ce18a298, 0x1cded2098
-                        if self.thermalLevel != thermalLevel {   // 0x1cded2104, 0x1cded2114
-                            self.thermalLevel = thermalLevel   // 0x1cded2158
-                        }
-                    }
-                }
+                let monitor = ICEnvironmentMonitor.shared()   // 0x1ce189a14
+                Task { await self.fn_1ce189ea0(monitor) }   // 0x1ce189b5c, 0x1ce18a580
+                Task { await self.fn_1ce18a1d4(monitor) }   // 0x1ce189c44, 0x1ce18a734
                 monitor.registerObserver(self)   // 0x1ce189c5c
             }
-#endif
+        }
+
+        // 0x1ce189cdc
+        deinit {
+            ICEnvironmentMonitor.shared().unregisterObserver(self)   // 0x1ce189cf8, 0x1ce189d0c
+        }
+
+        // 0x1ce189e80, 0x1ce189f80, 0x1ce2154d0
+        @objc func environmentMonitorDidChangeNetworkReachability(_ monitor: ICEnvironmentMonitor) {
+            Task { await self.fn_1ce189ea0(monitor) }   // 0x1ce18a07c, 0x1ce18a580
+        }
+
+        // 0x1ce189f60, 0x1ce189f80, 0x1ce2154c0
+        @objc func environmentMonitorDidChangeThermalLevel(_ monitor: ICEnvironmentMonitor) {
+            Task { await self.fn_1ce18a1d4(monitor) }   // 0x1ce18a07c, 0x1ce18a4c0
+        }
+
+        // 0x1ce189ea0, 0x1ce189ec0
+        nonisolated func fn_1ce189ea0(_ monitor: ICEnvironmentMonitor) async {
+            let isNetworkConstrained = monitor.isNetworkConstrained   // 0x1ce189eec
+            await MainActor.run {   // 0x1ce189f5c, 0x1cded1d3c
+                if self.isNetworkConstrained != isNetworkConstrained {   // 0x1cded1da4, 0x1cded1db4
+                    self.isNetworkConstrained = isNetworkConstrained   // 0x1cded1dfc
+                }
+            }
+        }
+
+        // 0x1ce18a1d4, 0x1ce18a1f4
+        nonisolated func fn_1ce18a1d4(_ monitor: ICEnvironmentMonitor) async {
+            let thermalLevel = OSThermalPressureLevel(rawValue: UInt32(monitor.currentThermalLevel))   // 0x1ce18a220, 0x1ce18a22c
+            await MainActor.run {   // 0x1ce18a298, 0x1cded2098
+                if self.thermalLevel != thermalLevel {   // 0x1cded2104, 0x1cded2114
+                    self.thermalLevel = thermalLevel   // 0x1cded2158
+                }
+            }
         }
     }
 }

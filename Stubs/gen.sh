@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 T=$(mktemp -d)
-for mod in MediaCoreUI SwiftUIPrivate _SwiftMedia_SwiftUI ObservationPrivate; do
+for mod in MediaCoreUI SwiftUIPrivate _SwiftMedia_SwiftUI ObservationPrivate _AppIntents_SwiftUI; do
   M=$mod.framework/Modules/$mod.swiftmodule; mkdir -p $M
   for p in "iphoneos:arm64-apple-ios26.0:arm64-apple-ios" "iphonesimulator:arm64-apple-ios26.0-simulator:arm64-apple-ios-simulator"; do
     IFS=: read sdk tgt name <<<"$p"
