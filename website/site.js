@@ -29,7 +29,7 @@
     }
     var progress = function (el) {
       if (still) { return box(el).top < box(row).bottom ? 1 : 0; }
-      var p = (box(row).bottom + 120 - box(el).top) / 120;
+      var p = (box(row).bottom + 56 - box(el).top) / 56;
       return Math.max(0, Math.min(1, p));
     };
     var place = function (item, p) {
