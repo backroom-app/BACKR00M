@@ -1,10 +1,6 @@
-AppleMusicReplica/Backend/Local/ArtworkStore.swift	DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
 AppleMusicReplica/Backend/Local/DatabaseStore.swift	DatabaseStore.setTagOverrides([savedURL.path: override])
 AppleMusicReplica/Backend/Local/DatabaseStore.swift	DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])
-AppleMusicReplica/Backend/Local/DatabaseStore.swift	DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
-AppleMusicReplica/Backend/Local/DatabaseStore.swift	static let AMRDatabaseDidChange = Notification.Name("AMRDatabaseDidChange")
 AppleMusicReplica/Backend/Local/MediaLibrary.swift	albumIndexDidChange.send()
-AppleMusicReplica/Backend/Local/MediaLibrary.swift	forName: .AMRDatabaseDidChange, object: nil, queue: .main
 AppleMusicReplica/Backend/Local/MediaLibrary.swift	if oldValue != isScanning { albumIndexDidChange.send() }
 AppleMusicReplica/Backend/Local/MediaLibrary.swift	let albumIndexDidChange = PassthroughSubject<Void, Never>()
 AppleMusicReplica/Views/LocalAlbumView.swift	libraryWatch = library.albumIndexDidChange.sink { [weak self] in
