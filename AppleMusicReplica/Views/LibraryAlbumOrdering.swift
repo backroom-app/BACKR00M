@@ -68,33 +68,47 @@ struct AlbumReorderGrid<Cell: View>: View {
     let columns: [GridItem]
     let spacing: CGFloat
     let onReorder: ([String]) -> Void
+    var onMerge: (_ dragged: String, _ into: String) -> Void = { _, _ in }
     @ViewBuilder let cell: (LocalAlbum) -> Cell
 
     @State private var order: [LocalAlbum] = []
     @State private var dragging: String?
+    @State private var mergeTarget: String?
     @State private var edge = DragEdgeScroller()
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: spacing) {
             ForEach(order.isEmpty ? albums : order) { album in
                 cell(album)
-                    .opacity(dragging == album.id ? 0.4 : 1)
-                    .contentShape(.dragPreview, Rectangle())
+                    .scaleEffect(mergeTarget == album.id ? 1.08 : 1)
+                    .overlay {
+                        if mergeTarget == album.id {
+                            RoundedRectangle(cornerRadius: 8)
+                                .strokeBorder(.white, lineWidth: 3)
+                                .scaleEffect(1.08)
+                        }
+                    }
+                    .animation(.snappy(duration: 0.2), value: mergeTarget)
                     .onDrag {
                         dragging = album.id
                         TouchLog.log("library album lifted \(album.title)")
                         return NSItemProvider(object: album.id as NSString)
+                    } preview: {
+                        Color.clear.frame(width: 1, height: 1)
                     }
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { edge.frames[album.id] = $0 }
                     .onDrop(of: [.text], delegate: AlbumReorderDrop(target: album.id, order: $order, dragging: $dragging,
-                                                                    edge: edge, onDrop: finish))
+                                                                    mergeTarget: $mergeTarget, edge: edge,
+                                                                    onDrop: finish, onMerge: onMerge))
             }
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { edge.frames[""] = $0 }
-        .onDrop(of: [.text], delegate: AlbumReorderDrop(target: nil, order: $order, dragging: $dragging, edge: edge, onDrop: finish))
+        .onDrop(of: [.text], delegate: AlbumReorderDrop(target: nil, order: $order, dragging: $dragging,
+                                                        mergeTarget: $mergeTarget, edge: edge,
+                                                        onDrop: finish, onMerge: onMerge))
         .background(DragEdgeScroller.Probe(scroller: edge))
         .onAppear { order = albums }
-        .onChange(of: dragging) { _, now in if now == nil { edge.stop() } }
+        .onChange(of: dragging) { _, now in if now == nil { edge.stop(); mergeTarget = nil } }
         .onDisappear { edge.stop() }
     }
 
@@ -175,26 +189,73 @@ private struct AlbumReorderDrop: DropDelegate {
     let target: String?
     @Binding var order: [LocalAlbum]
     @Binding var dragging: String?
+    @Binding var mergeTarget: String?
     let edge: DragEdgeScroller
     let onDrop: () -> Void
-
-    func dropEntered(info: DropInfo) {
-        guard let id = dragging, let target else { return }
-        let ids = AlbumOrder.moving(order.map(\.id), id, to: target)
-        guard ids != order.map(\.id) else { return }
-        let byID = Dictionary(order.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        withAnimation(.snappy(duration: 0.25)) { order = ids.compactMap { byID[$0] } }
-    }
+    let onMerge: (String, String) -> Void
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
         edge.finger(at: info.location, in: target ?? "")
+        guard let id = dragging, let target, target != id else { return DropProposal(operation: .move) }
+        let width = edge.frames[target]?.width ?? 1
+        let x = info.location.x / max(width, 1)
+        if x > 0.25 && x < 0.75 {
+            if mergeTarget != target { mergeTarget = target }
+        } else {
+            if mergeTarget == target { mergeTarget = nil }
+            let ids = AlbumOrder.moving(order.map(\.id), id, to: target)
+            if ids != order.map(\.id) {
+                let byID = Dictionary(order.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+                withAnimation(.snappy(duration: 0.25)) { order = ids.compactMap { byID[$0] } }
+            }
+        }
         return DropProposal(operation: .move)
+    }
+
+    func dropExited(info: DropInfo) {
+        if let target, mergeTarget == target { mergeTarget = nil }
     }
 
     func performDrop(info: DropInfo) -> Bool {
         edge.stop()
+        let merging = mergeTarget
+        let dragged = dragging
+        mergeTarget = nil
         dragging = nil
-        onDrop()
+        if let merging, let dragged, merging != dragged {
+            onMerge(dragged, merging)
+        } else {
+            onDrop()
+        }
         return true
+    }
+}
+
+struct PendingAlbumMerge: Identifiable, Equatable {
+    let dragged: String
+    let into: String
+    var id: String { dragged + ">" + into }
+}
+
+extension View {
+    func albumMergeAlert(_ pending: Binding<PendingAlbumMerge?>) -> some View {
+        let state = LibraryState.shared
+        let merge = pending.wrappedValue
+        let dragged = merge.flatMap { state.album($0.dragged) }
+        let target = merge.flatMap { state.album($0.into) }
+        return alert("Merge into \(target?.title ?? "this album")?",
+                     isPresented: Binding(get: { pending.wrappedValue != nil },
+                                          set: { if !$0 { pending.wrappedValue = nil } })) {
+            Button("Merge") {
+                if let dragged, let target {
+                    state.apply(.merge(albumIDs: [target.id, dragged.id], title: target.title, artist: target.artistName))
+                    AlbumEdits.refresh()
+                }
+                pending.wrappedValue = nil
+            }
+            Button("Cancel", role: .cancel) { pending.wrappedValue = nil }
+        } message: {
+            Text("\(dragged?.title ?? "This album")'s songs move into \(target?.title ?? "the other album"). You can unmerge it later from the Merge tab.")
+        }
     }
 }
