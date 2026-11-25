@@ -134,9 +134,9 @@ struct SearchView: View {
             .task(id: "\(scope.rawValue) \(lyricIndex == nil)") {
                 guard scope == .lyrics, lyricIndex == nil else { return }
                 let built = await LyricsService.libraryLyricsIndex()
-                let search = await Task.detached(priority: .userInitiated) {
+                let search = await Work.background(.userInitiated) {
                     LyricSearchIndex(songs: built.map { (name: "\($0.track.title) \($0.track.artistName)", lines: $0.lines) })
-                }.value
+                }
                 guard !Task.isCancelled else { return }
                 TouchLog.log("lyrics index \(built.count) songs")
                 lyricIndex = LyricIndex(tracks: built.map(\.track), search: search)
@@ -145,7 +145,7 @@ struct SearchView: View {
                 guard scope == .lyrics, let index = lyricIndex else { lyricHits = []; return }
                 let q = query
                 let started = Date()
-                let found = await Task.detached(priority: .userInitiated) { index.search.matches(q) }.value
+                let found = await Work.background(.userInitiated) { index.search.matches(q) }
                 guard !Task.isCancelled else { return }
                 lyricHits = found.map { LyricHit(track: index.tracks[$0.song], line: $0.line) }
                 TouchLog.log("lyrics search \(found.count) hits in \(Int(Date().timeIntervalSince(started) * 1000))ms")
