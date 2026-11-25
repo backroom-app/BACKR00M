@@ -92,8 +92,8 @@ extension MCUI.NowPlayingView {
         // 0x1ce1a1174, 0x1ce1a14e0
         func fn_1ce1a1174(_ context: ViewingExperienceTransitionContext) async {
             if context.status.result == .completed {
-                MCUI.nowPlayingLogger.log("Handling viewing experience transition: \(context.description). \(String(describing: context.from)) -> \(context.to.description)")
-                viewingExperience = context.to   // 0x1ce19fe9c
+                MCUI.nowPlayingLogger.log("Handling viewing experience transition: \(context.description). \(String(describing: context.fromExperience)) -> \(context.toExperience.description)")
+                viewingExperience = context.toExperience   // 0x1ce19fe9c
             }
             if let videoPlayerDelegate = fn_1ce1a0228() {
                 videoPlayerDelegate.fn_1ce1a1d4c(context)
@@ -507,8 +507,8 @@ extension MCUI.NowPlayingVideoPlayerDelegate: @preconcurrency MPCVideoOutputDele
 
     // 0x1ce1a1d4c
     func fn_1ce1a1d4c(_ context: ViewingExperienceTransitionContext) {
-        let isFromFullscreen = context.from?.isFullscreen ?? false
-        let isToFullscreen = context.to.isFullscreen
+        let isFromFullscreen = context.fromExperience?.isFullscreen ?? false
+        let isToFullscreen = context.toExperience.isFullscreen
         if isFromFullscreen {
             guard !isToFullscreen else { return }
             if context.status == .preparing {
