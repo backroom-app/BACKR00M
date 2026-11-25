@@ -128,7 +128,7 @@ extension MCUI {
         // 0x1cdec53c4
         func fn_1cdec53c4(_ animated: Bool, _ format: StaticString, _ action: (NowPlayingViewController<Controller>, Bool) -> Void) {
             // 0x1cdec53f8
-            MCUI.nowPlayingLogger.log("NowPlayingInstallation: hideMiniPlayer. animated: \(animated)")
+            MCUI.nowPlayingLogger.log("\(format.description, privacy: .public) \(animated)")
             // 0x1cdec555c
             action(nowPlayingViewController, animated)
         }
