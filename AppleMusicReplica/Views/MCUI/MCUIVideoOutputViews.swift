@@ -450,7 +450,52 @@ extension MCUI {
     }
 }
 
-extension MCUI.NowPlayingVideoPlayerDelegate: MPCVideoOutputDelegate {
+extension MCUI.NowPlayingVideoPlayerDelegate: @preconcurrency MPCVideoOutputDelegate {
+    // 0x1ce1aa120, 0x1ce1a9f28
+    func videoOutput(_ videoOutput: any MPCVideoOutput, willBeginFullScreenPresentationWithAnimationCoordinator coordinator: any UIViewControllerTransitionCoordinator) {
+        videoOutput.showsPlaybackControls = true
+        fn_1ce1a6a20(true)
+        isVideoObscuringContentSubject.value = false
+        coordinator.animate(alongsideTransition: { _ in }, completion: { [weak self] context in   // 0x1cdecfed8, 0x1ce1ae970, 0x1ce1aa098
+            self?.isVideoObscuringContentSubject.value = !context.isCancelled
+        })
+    }
+
+    // 0x1ce1aa310, 0x1ce1aa138
+    func videoOutput(_ videoOutput: any MPCVideoOutput, willEndFullScreenPresentationWithAnimationCoordinator coordinator: any UIViewControllerTransitionCoordinator) {
+        isVideoObscuringContentSubject.value = false
+        coordinator.animate(alongsideTransition: { _ in }, completion: { context in   // 0x1cdecfed8, 0x1ce1ae968, 0x1ce1aa29c
+            videoOutput.showsPlaybackControls = context.isCancelled
+            self.fn_1ce1a6a20(context.isCancelled)
+            self.isVideoObscuringContentSubject.value = context.isCancelled
+        })
+    }
+
+    // 0x1ce1aa3b8, 0x1ce1ae774
+    func videoOutputWillStartPictureInPicture(_ videoOutput: any MPCVideoOutput) {
+        observableState.isPictureInPictureEngaged = true
+    }
+
+    // 0x1ce1aa3e4, 0x1ce1ae774
+    func videoOutputDidStartPictureInPicture(_ videoOutput: any MPCVideoOutput) {
+        observableState.isPictureInPictureEngaged = true
+    }
+
+    // 0x1ce1aa488, 0x1ce1ae774
+    func videoOutputWillStopPictureInPicture(_ videoOutput: any MPCVideoOutput) {
+        observableState.isPictureInPictureEngaged = true
+    }
+
+    // 0x1ce1aa4b4, 0x1ce1ae850
+    func videoOutputDidStopPictureInPicture(_ videoOutput: any MPCVideoOutput) {
+        observableState.isPictureInPictureEngaged = false
+    }
+
+    // 0x1ce1aa4e0, 0x1ce1ae850
+    func videoOutput(_ videoOutput: any MPCVideoOutput, failedToStartPictureInPictureWithError error: any Error) {
+        observableState.isPictureInPictureEngaged = false
+    }
+
     // 0x1ce1a6a20
     func fn_1ce1a6a20(_ isFullscreen: Bool) {
         MCUI.nowPlayingLogger.log("NowPlayingVideoPlayerDelegate fullscreen video changed to \(isFullscreen, privacy: .public)")
@@ -483,13 +528,13 @@ extension MCUI.NowPlayingVideoPlayerDelegate: MPCVideoOutputDelegate {
 
     // 0x1ce1a7c3c
     func fn_1ce1a7c3c(_ message: StaticString, _ isFullscreen: Bool) {
-        MCUI.nowPlayingLogger.log("\(String(describing: message), privacy: .public)")
+        os_log(message, log: OSLog(subsystem: "com.apple.amp.MediaCoreUI", category: "NowPlaying"), type: .default)   // 0x1e79267a0, 0x1e790d268
         fn_1ce1a6a20(isFullscreen)
     }
 
     // 0x1ce1a7e0c
     func fn_1ce1a7e0c(_ message: StaticString, _ isVideoObscuringContent: Bool) {
-        MCUI.nowPlayingLogger.log("\(String(describing: message), privacy: .public)")
+        os_log(message, log: OSLog(subsystem: "com.apple.amp.MediaCoreUI", category: "NowPlaying"), type: .default)   // 0x1e79267a0, 0x1e790d268
         isVideoObscuringContentSubject.send(isVideoObscuringContent)
     }
 }
