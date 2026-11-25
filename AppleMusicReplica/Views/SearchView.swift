@@ -333,17 +333,19 @@ struct SearchView: View {
     }
 
     private var searchBar: some View {
-        GlassFieldBox {
+        GlassFieldBox(filled: fieldShown) {
             TextField(fieldPrompt, text: $query)
                 .focused($searchFocused)
                 .submitLabel(.search)
                 .onSubmit { rememberSearch(query) }
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .fixedSize(horizontal: !fieldShown, vertical: false)
+                .frame(maxWidth: .infinity, alignment: fieldShown ? .leading : .center)
+                .opacity(fieldShown ? 1 : 0)
         }
         .padding(GlassField.inset)
         .frame(height: fieldHeight)
-        .opacity(fieldShown ? 1 : 0)
     }
 
     private var glassInput: SearchGlassInput {
@@ -412,7 +414,7 @@ struct SearchView: View {
         morphing = true
         let step = SearchGlassModel.nextStep(from: shownPhase, toward: target)
         if step == .loadingCircle {
-            withAnimation(.easeOut(duration: 0.15)) { fieldShown = false }
+            withAnimation(.spring(duration: 0.5, bounce: 0.18)) { fieldShown = false }
         }
         withAnimation(.spring(duration: 0.5, bounce: 0.18)) {
             shownPhase = step

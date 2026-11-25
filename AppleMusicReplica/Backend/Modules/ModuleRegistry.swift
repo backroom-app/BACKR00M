@@ -105,7 +105,10 @@ final class ModuleRegistry: ObservableObject {
     func warmUp() {
         guard installed.isEmpty else { return }
         let stored = loadRecords()
-        let records = stored.map { record in
+        for record in stored where ModuleMoves.blocked(url: record.url, moduleID: record.moduleID) {
+            try? FileManager.default.removeItem(at: scriptURL(id: record.moduleID))
+        }
+        let records = stored.filter { !ModuleMoves.blocked(url: $0.url, moduleID: $0.moduleID) }.map { record in
             StoredRecord(url: ModuleMoves.current(record.url), moduleID: record.moduleID,
                          installedAt: record.installedAt, enabled: record.enabled)
         }
@@ -135,6 +138,10 @@ final class ModuleRegistry: ObservableObject {
                 throw ModuleError.loadFailed("Downloaded file isn't UTF-8 text.")
             }
             let info = try engine.install(script: script, sourceURL: url)
+            guard !ModuleMoves.blocked(url: url.absoluteString, moduleID: info.moduleID) else {
+                engine.remove(moduleID: info.moduleID)
+                throw ModuleError.loadFailed("This module isn't available in Backroom.")
+            }
             try? FileManager.default.createDirectory(at: Self.scriptsFolder,
                                                      withIntermediateDirectories: true)
             saveScript(info.moduleID, script)
