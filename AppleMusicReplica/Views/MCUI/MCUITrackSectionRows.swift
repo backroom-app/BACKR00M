@@ -188,10 +188,32 @@ extension MCUI {
         }
 
         // 0x1cdfdf81c
-        var body: some View { unread_1cdfdf750() }
+        var body: some View { fn_1cdfdf750() }
 
-        // UNREAD 0x1cdfdf750
-        func unread_1cdfdf750() -> some View { fatalError("UNREAD 0x1cdfdf750") }
+        // 0x1cdfdf750
+        func fn_1cdfdf750() -> some View {
+            MCUI.WaveformView(state: fn_1cdfdf5b0())
+                .modifier(MCUI.WaveformColorPaletteModifier(colorPalette: MCUI.WaveformColorPalette(playingColor: .primary, pausedColor: .primary,
+                                                                                                    bufferingColorMin: .primary, bufferingColorMax: .primary)))   // 0x1d014be80
+        }
+
+        // 0x1cdfdf5b0
+        func fn_1cdfdf5b0() -> MCUI.WaveformState {
+            guard let snapshot = timeControl.snapshot, snapshot.rate != 0 else { return .paused }   // 0x1cdfff134, 0x1ce1f83b0
+            guard let route = routeObserver.route else { return .playing(.unavailable) }   // 0x1ce1f83d8
+            return fn_1ce10f25c(route) ? .playing(.unavailable) : .playing(.live)
+        }
+
+        // 0x1ce10f25c
+        func fn_1ce10f25c(_ route: MPAVRoute) -> Bool {
+            guard let endpointRoute = route as? MPAVEndpointRoute else { return false }
+            guard let outputDevices = endpointRoute.endpointObject!.outputDevices else { return false }
+            for device in outputDevices {
+                if !device.isLocalDevice || device.deviceType == 1 || device.deviceType == 3 { return true }
+                if device.deviceSubtype == 14 { return true }
+            }
+            return false
+        }
     }
 
     // 0x1ce23d544
