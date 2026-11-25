@@ -28,5 +28,17 @@ expect(AlbumOrder.moving(["a", "b", "c", "d"], "d", to: "b"), ["a", "d", "b", "c
 expect(AlbumOrder.decode(AlbumOrder.encode(["x,y", "z\u{0}w"])), ["x,y", "z\u{0}w"], "saved order survives odd album keys")
 expect(AlbumOrder.decode("not json"), [], "a broken saved order reads as empty")
 
+func near(_ actual: Double, _ expected: Double, _ name: String) {
+    if abs(actual - expected) > 0.5 { print("FAIL \(name): got \(actual), expected \(expected)"); failures += 1 }
+}
+let band = AlbumOrder.edgeBand
+let top = 100.0, bottom = 800.0
+near(AlbumOrder.edgeScrollSpeed(y: 450, top: top, bottom: bottom), 0, "a finger in the middle doesn't scroll")
+near(AlbumOrder.edgeScrollSpeed(y: top + band + 1, top: top, bottom: bottom), 0, "just outside the top band doesn't scroll")
+near(AlbumOrder.edgeScrollSpeed(y: top, top: top, bottom: bottom), -AlbumOrder.edgeMaxSpeed, "at the top edge it scrolls up at full speed")
+near(AlbumOrder.edgeScrollSpeed(y: bottom, top: top, bottom: bottom), AlbumOrder.edgeMaxSpeed, "at the bottom edge it scrolls down at full speed")
+near(AlbumOrder.edgeScrollSpeed(y: bottom - band / 2, top: top, bottom: bottom), AlbumOrder.edgeMaxSpeed / 2, "halfway into the bottom band is half speed")
+near(AlbumOrder.edgeScrollSpeed(y: top - 50, top: top, bottom: bottom), -AlbumOrder.edgeMaxSpeed, "above the top edge stays at full speed")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: album order")

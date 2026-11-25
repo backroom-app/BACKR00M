@@ -62,3 +62,14 @@ enum AlbumOrder {
         (try? JSONDecoder().decode([String].self, from: Data(raw.utf8))) ?? []
     }
 }
+
+extension AlbumOrder {
+    static let edgeBand = 90.0
+    static let edgeMaxSpeed = 900.0
+
+    static func edgeScrollSpeed(y: Double, top: Double, bottom: Double) -> Double {
+        if y < top + edgeBand { return -edgeMaxSpeed * min(1, (top + edgeBand - y) / edgeBand) }
+        if y > bottom - edgeBand { return edgeMaxSpeed * min(1, (y - (bottom - edgeBand)) / edgeBand) }
+        return 0
+    }
+}

@@ -30,9 +30,7 @@ private struct PullDownProbe: UIViewRepresentable {
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            var candidate = superview
-            while let view = candidate, !(view is UIScrollView) { candidate = view.superview }
-            if let scroll = candidate as? UIScrollView { coordinator?.attach(scroll) }
+            if let scroll = enclosingScrollView { coordinator?.attach(scroll) }
         }
     }
 
@@ -79,5 +77,13 @@ private struct PullDownProbe: UIViewRepresentable {
                 break
             }
         }
+    }
+}
+
+extension UIView {
+    var enclosingScrollView: UIScrollView? {
+        var candidate = superview
+        while let view = candidate, !(view is UIScrollView) { candidate = view.superview }
+        return candidate as? UIScrollView
     }
 }

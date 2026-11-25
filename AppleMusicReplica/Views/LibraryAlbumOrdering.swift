@@ -56,6 +56,7 @@ struct AlbumReorderGrid<Cell: View>: View {
 
     @State private var order: [LocalAlbum] = []
     @State private var dragging: String?
+    @State private var edge = DragEdgeScroller()
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: spacing) {
@@ -68,11 +69,17 @@ struct AlbumReorderGrid<Cell: View>: View {
                         TouchLog.log("library album lifted \(album.title)")
                         return NSItemProvider(object: album.id as NSString)
                     }
-                    .onDrop(of: [.text], delegate: AlbumReorderDrop(target: album.id, order: $order, dragging: $dragging, onDrop: finish))
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { edge.frames[album.id] = $0 }
+                    .onDrop(of: [.text], delegate: AlbumReorderDrop(target: album.id, order: $order, dragging: $dragging,
+                                                                    edge: edge, onDrop: finish))
             }
         }
-        .onDrop(of: [.text], delegate: AlbumReorderDrop(target: nil, order: $order, dragging: $dragging, onDrop: finish))
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { edge.frames[""] = $0 }
+        .onDrop(of: [.text], delegate: AlbumReorderDrop(target: nil, order: $order, dragging: $dragging, edge: edge, onDrop: finish))
+        .background(DragEdgeScroller.Probe(scroller: edge))
         .onAppear { order = albums }
+        .onChange(of: dragging) { _, now in if now == nil { edge.stop() } }
+        .onDisappear { edge.stop() }
     }
 
     private func finish() {
@@ -81,10 +88,78 @@ struct AlbumReorderGrid<Cell: View>: View {
     }
 }
 
+@MainActor
+final class DragEdgeScroller {
+    var frames: [String: CGRect] = [:]
+    fileprivate weak var scroll: UIScrollView?
+    private var link: CADisplayLink?
+    private var speed: CGFloat = 0
+    private var lastFrame: CFTimeInterval = 0
+    private var lastSeen: CFTimeInterval = 0
+
+    func finger(at local: CGPoint, in key: String) {
+        guard let frame = frames[key], let scroll, let window = scroll.window else { return }
+        let visible = scroll.convert(scroll.bounds, to: window)
+        let y = frame.minY + local.y
+        speed = AlbumOrder.edgeScrollSpeed(y: y, top: visible.minY + scroll.adjustedContentInset.top,
+                                           bottom: visible.maxY - scroll.adjustedContentInset.bottom)
+        lastSeen = CACurrentMediaTime()
+        if speed == 0 { stop() } else { start() }
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+        speed = 0
+    }
+
+    private func start() {
+        guard link == nil else { return }
+        lastFrame = CACurrentMediaTime()
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    @objc private func tick() {
+        let now = CACurrentMediaTime()
+        defer { lastFrame = now }
+        guard let scroll, now - lastSeen < 0.6 else { return stop() }
+        let top = -scroll.adjustedContentInset.top
+        let bottom = max(top, scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.height)
+        let y = min(bottom, max(top, scroll.contentOffset.y + speed * CGFloat(now - lastFrame)))
+        guard y != scroll.contentOffset.y else { return }
+        scroll.contentOffset.y = y
+    }
+
+    struct Probe: UIViewRepresentable {
+        let scroller: DragEdgeScroller
+
+        func makeUIView(context: Context) -> ProbeView {
+            let view = ProbeView()
+            view.scroller = scroller
+            view.isUserInteractionEnabled = false
+            return view
+        }
+
+        func updateUIView(_ view: ProbeView, context: Context) { view.scroller = scroller }
+    }
+
+    final class ProbeView: UIView {
+        weak var scroller: DragEdgeScroller?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            scroller?.scroll = enclosingScrollView
+        }
+    }
+}
+
 private struct AlbumReorderDrop: DropDelegate {
     let target: String?
     @Binding var order: [LocalAlbum]
     @Binding var dragging: String?
+    let edge: DragEdgeScroller
     let onDrop: () -> Void
 
     func dropEntered(info: DropInfo) {
@@ -95,9 +170,13 @@ private struct AlbumReorderDrop: DropDelegate {
         withAnimation(.snappy(duration: 0.25)) { order = ids.compactMap { byID[$0] } }
     }
 
-    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .move) }
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        edge.finger(at: info.location, in: target ?? "")
+        return DropProposal(operation: .move)
+    }
 
     func performDrop(info: DropInfo) -> Bool {
+        edge.stop()
         dragging = nil
         onDrop()
         return true
