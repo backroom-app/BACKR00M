@@ -56,13 +56,13 @@ extension MCUI.ContentLookupItem where A == MCUI.NPVM.NowPlayingHostedContentID 
     }
 
     // 0x1cdff7a8c, 0x1cdff7a90
-    init<C: MCUI.NPVM.NowPlayingHostedViewController>(_ id: MCUI.NPVM.NowPlayingHostedContentID, options: MCUI.NowPlayingHostedContentOption..., viewController: @escaping (MCUI.NPVM.NowPlayingHostedContentSession) -> C) where B == MCUI.NowPlayingHostedViewControllerContainer<C> {
+    @MainActor init<C: MCUI.NPVM.NowPlayingHostedViewController>(_ id: MCUI.NPVM.NowPlayingHostedContentID, options: MCUI.NowPlayingHostedContentOption..., viewController: @escaping (MCUI.NPVM.NowPlayingHostedContentSession) -> C) where B == MCUI.NowPlayingHostedViewControllerContainer<C> {
         self.id = id   // 0x1cdff7ac8
         self.content = MCUI.NowPlayingHostedViewControllerContainer(hostedContentID: id, options: MCUI.NowPlayingHostedContentResolvedOptions.fn_1cdffd0b8(options), viewController: viewController)   // 0x1cdff7ad8, 0x1cdff7b04, 0x1ce0bd1a4
     }
 
     // 0x1cdffe564
-    init<C: MCUI.NPVM.NowPlayingHostedViewController>(_ id: MCUI.NPVM.NowPlayingHostedContentID, options: [MCUI.NowPlayingHostedContentOption], viewController: @escaping (MCUI.NPVM.NowPlayingHostedContentSession) -> C) where B == MCUI.NowPlayingHostedViewControllerContainer<C> {
+    @MainActor init<C: MCUI.NPVM.NowPlayingHostedViewController>(_ id: MCUI.NPVM.NowPlayingHostedContentID, options: [MCUI.NowPlayingHostedContentOption], viewController: @escaping (MCUI.NPVM.NowPlayingHostedContentSession) -> C) where B == MCUI.NowPlayingHostedViewControllerContainer<C> {
         self.id = id   // 0x1cdff7ac8
         self.content = MCUI.NowPlayingHostedViewControllerContainer(hostedContentID: id, options: MCUI.NowPlayingHostedContentResolvedOptions.fn_1cdffd0b8(options), viewController: viewController)   // 0x1cdff7ad8, 0x1cdff7b04, 0x1ce0bd1a4
     }
