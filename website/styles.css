@@ -424,7 +424,7 @@ a {
 }
 
 .foot-b a {
-  color: #4b5563;
+  color: var(--muted);
   text-decoration: none;
 }
 
@@ -964,4 +964,10 @@ button {
 html,
 body {
   overscroll-behavior-x: none;
+}
+
+@media (max-width: 640px) {
+  .carousel-arrow {
+    display: none;
+  }
 }
