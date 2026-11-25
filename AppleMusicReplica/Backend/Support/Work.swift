@@ -50,6 +50,24 @@ enum Work {
         try await Task.detached(priority: priority) { try await body() }.value
     }
 
+    static func watchMainThread(
+        limit: TimeInterval,
+        interval: TimeInterval,
+        onStall: @escaping @Sendable (_ lagMilliseconds: Int) -> Void
+    ) {
+        Thread.detachNewThread {
+            while true {
+                let sent = CFAbsoluteTimeGetCurrent()
+                let done = DispatchSemaphore(value: 0)
+                DispatchQueue.main.async { done.signal() }
+                done.wait()
+                let lag = CFAbsoluteTimeGetCurrent() - sent
+                if lag > limit { onStall(Int(lag * 1000)) }
+                Thread.sleep(forTimeInterval: interval)
+            }
+        }
+    }
+
     static func later(
         _ priority: TaskPriority = .utility,
         _ body: @escaping @Sendable () async -> Void
