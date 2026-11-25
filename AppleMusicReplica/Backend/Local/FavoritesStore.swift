@@ -99,7 +99,7 @@ final class FavoritesStore: ObservableObject {
     /// The one resolver from a row's backend id to its MediaItem: library first, then stored favorites, then songs on screen.
     func item(forSourceID id: String) -> MediaItem? {
         let key = Self.stableKey(id)
-        return LocalSearchIndex.shared.songs.first { Self.stableKey($0.id) == key }
+        return LibraryState.shared.song(id)
             ?? storedItems.first { Self.stableKey($0.id) == key }
             ?? shownItems[key]
     }
