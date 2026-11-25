@@ -24,7 +24,7 @@ struct AlbumActionRow<Third: View>: View {
 /// control-background fill, white glyph — the trace's side buttons.
 extension View {
     func actionGlass<S: Shape>(in shape: S) -> some View {
-        glassEffect(.clear.interactive(), in: shape)
+        modifier(ActionGlass(shape: shape))
     }
 
     func removeDownloadsDialog(isPresented: Binding<Bool>,
@@ -108,6 +108,7 @@ struct ListActionSection<Content: View, Footer: View>: View {
 
 enum ListBoxGap {
     static let points: CGFloat = 10
+    static let firstBoxTop: CGFloat = 30
 }
 
 extension View {
@@ -177,5 +178,123 @@ struct ActionPill: View {
             .actionGlass(in: Capsule())
         }
         .buttonStyle(.plain)
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var wheelDrawsGlass = false
+}
+
+private struct ActionGlass<S: Shape>: ViewModifier {
+    let shape: S
+    @Environment(\.wheelDrawsGlass) private var wheelDrawsGlass
+
+    func body(content: Content) -> some View {
+        if wheelDrawsGlass {
+            content.contentShape(shape)
+        } else {
+            content.glassEffect(.clear.interactive(), in: shape)
+        }
+    }
+}
+
+struct WheelCart {
+    let left: AnyView
+    let center: AnyView
+    let right: AnyView
+}
+
+struct ActionWheel: View {
+    let carts: [WheelCart]
+    @State private var page = 0
+    @State private var incoming = 0
+    @State private var turns = 0
+    @State private var dragX: CGFloat = 0
+
+    static let tilt = 70.0
+    static let radius: CGFloat = 118.33 / sin(tilt * .pi / 180)
+    static let lift: CGFloat = 7
+    private static let span: CGFloat = 200
+    private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
+        (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
+        (180 - tilt, false, 1, 0), (180, true, 1, 1), (180 + tilt, false, 1, 2)
+    ]
+
+    var body: some View {
+        let spin = Double(turns) * -180 + Double(dragX / Self.span) * 180
+        let shown = carts.count > 1 ? 6 : 3
+        ZStack {
+            ForEach(0..<shown, id: \.self) { i in
+                let slot = Self.slots[i]
+                content(cart: carts[cartIndex(group: slot.group)], role: slot.role)
+                    .modifier(WheelSlot(angle: slot.angle + spin, wide: slot.wide))
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
+        .contentShape(Rectangle())
+        .environment(\.wheelDrawsGlass, true)
+        .gesture(HorizontalPageSwipe(pageCount: carts.count, onChanged: changed, onEnded: ended))
+        .sensoryFeedback(.selection, trigger: page)
+    }
+
+    private func content(cart: WheelCart, role: Int) -> AnyView {
+        switch role {
+        case 0: cart.left
+        case 1: cart.center
+        default: cart.right
+        }
+    }
+
+    private func cartIndex(group: Int) -> Int {
+        let frontGroup = ((turns % 2) + 2) % 2
+        return group == frontGroup ? page : incoming
+    }
+
+    private func changed(_ dx: CGFloat) {
+        dragX = dx
+        guard dx != 0 else { return }
+        let n = carts.count
+        let want = (page + (dx < 0 ? 1 : -1) + n) % n
+        if want != incoming { incoming = want }
+    }
+
+    private func ended(_ velocity: CGFloat) {
+        let flick = abs(velocity) >= PageSwipeLanding.flickSpeed && velocity * dragX > 0
+        let commit = dragX != 0 && (abs(dragX) > Self.span * 0.3 || flick)
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) {
+            if commit {
+                turns += dragX < 0 ? 1 : -1
+                let old = page
+                page = incoming
+                incoming = old
+            }
+            dragX = 0
+        }
+    }
+}
+
+private struct WheelSlot: ViewModifier, Animatable {
+    var angle: Double
+    let wide: Bool
+
+    var animatableData: Double {
+        get { angle }
+        set { angle = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let radians = angle * .pi / 180
+        let depth = cos(radians)
+        let front = cos(ActionWheel.tilt * .pi / 180)
+        let near = min(1, max(0, (depth + 1) / (front + 1)))
+        let lit = min(1, max(0, (depth - 0.1) / (front - 0.1)))
+        content
+            .opacity(lit)
+            .allowsHitTesting(lit > 0.9)
+            .frame(width: wide ? 160 : 48, height: 48)
+            .glassEffect(.clear.interactive(), in: Capsule())
+            .scaleEffect(0.55 + 0.45 * near)
+            .offset(x: ActionWheel.radius * sin(radians), y: -(1 - depth) * ActionWheel.lift)
+            .zIndex(depth)
     }
 }
