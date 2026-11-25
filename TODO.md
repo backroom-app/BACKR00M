@@ -11,6 +11,10 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Open/close Apple-exact: no black flash, art flies, single glass, correct sizing.
 - [ ] (?) Allow the fixed 0.6 s wait in the view model's flagged branch, or keep it unported?
 - [ ] (?) Private lineHeightMultiple call: add to the private stubs, or keep the stand-in?
+- [ ] Apple's real queue and lyrics in the player (owner, Nov 25): queue pieces ported; lyrics view and the queue's 4 buttons / history swipe come from the Music app (being fetched). Our 4 lyrics header buttons go away for now.
+- [ ] Go to Album / Go to Artist from the new player don't close it.
+- [ ] Add to Playlist from the new player opens full screen, should be half height.
+- [x] Open player grabber and content sat one status bar too low (spacing squeezed); fixed.
 
 ## Library and album
 - [ ] Album open/close lags, needs two taps, can't reopen while closing. Owner: handle tapping immediately (during loading and animations) properly; don't just drop taps.
