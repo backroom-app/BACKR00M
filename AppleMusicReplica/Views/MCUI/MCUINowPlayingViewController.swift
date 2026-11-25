@@ -1139,6 +1139,9 @@ extension MCUI {
             override func animationEnded(_ transitionCompleted: Bool) {
                 for block in completionBlocks { block(transitionCompleted) }   // 0x1ce1bc78c, 0x1ce1bc7c4
                 completionBlocks = []   // 0x1ce1bc7d4, 0x1ce1bc7e4
+#if DEBUG && MCUI_LIVE
+                nowPlayingVC.logHostingPlacement("\(isReversed ? "close" : "open") animation end completed=\(transitionCompleted)")
+#endif
                 if isReversed {                                                  // 0x1ce1bc7ec
                     if transitionCompleted {   // 0x1ce1bc800
                         let lifecycle = nowPlayingVC.nowPlayingController.viewModel.lifecycle

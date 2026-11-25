@@ -98,9 +98,25 @@ extension MCUI.NowPlayingViewController {
             fatalError("init(coder:) has not been implemented", file: "MediaCoreUI/NowPlayingBackdropView.swift", line: 223)
         }
 
+        // 0x1cdee8db0
+        override func layoutSubviews() {
+            super.layoutSubviews()                                               // 0x1cdee8e14
+            materialBackgroundView?.frame = bounds                               // 0x1cdee8e18..0x1cdee8e3c
+            videoOverlayView.frame = bounds                                      // 0x1cdee8e44..0x1cdee8e5c
+            highContrastBackground.frame = bounds                                // 0x1cdee8e60..0x1cdee8e78
+            debugOverlay.frame = bounds                                          // 0x1cdee8e7c..0x1cdee8e94
+            gradientView.frame = bounds                                          // 0x1cdee8e98..0x1cdee8eb0
+#if DEBUG
+            TouchLog.log("mcui backdrop layout bounds=\(bounds) host=\(materialBackgroundView?.frame ?? .null) inWindow=\(window != nil) superview=\(superview.map { String(describing: type(of: $0)) } ?? "nil") index=\(superview?.subviews.firstIndex(of: self) ?? -1) top=\(superview?.subviews.last.map { String(describing: type(of: $0)) } ?? "nil") hostHidden=\(materialBackgroundView?.isHidden ?? true) hostAlpha=\(materialBackgroundView?.alpha ?? -1)")
+#endif
+        }
+
         // 0x1ce18ac94
         func fn_1ce18ac94() {
             guard materialBackgroundView == nil else { return }                       // 0x1ce18acc0
+#if DEBUG
+            TouchLog.log("mcui backdrop host check contrast=\(traitCollection.accessibilityContrast.rawValue) inWindow=\(window != nil) image=\(viewModel?.backdrop.image != nil)")
+#endif
             guard traitCollection.accessibilityContrast == .normal else { return }   // 0x1ce18ace4
             let image = viewModel!.backdrop.image                                     // 0x1ce18acf4
             let host = MCUI.BackdropHostView(image: image, allowsDisplayCompositing: false)   // 0x1ce18ad70
@@ -121,6 +137,9 @@ extension MCUI.NowPlayingViewController {
                 }
             }
             insertSubview(host, at: 0)                                                // 0x1ce18afe8
+#if DEBUG
+            TouchLog.log("mcui backdrop host created size=\(bounds.size) image=\(image != nil) alpha=\(host.alpha) subviews=\(subviews.map { String(describing: type(of: $0)) }) top=\(superview?.subviews.last.map { String(describing: type(of: $0)) } ?? "nil")")
+#endif
         }
 
         // 0x1ce18b114
@@ -179,6 +198,9 @@ extension MCUI.NowPlayingViewController {
 
         // 0x1cdeebfac
         func fn_1cdeebfac(_ image: UIImage?) {
+#if DEBUG
+            TouchLog.log("mcui backdrop image arrived image=\(image != nil) size=\(image?.size ?? .zero) host=\(materialBackgroundView != nil)")
+#endif
             guard let host = materialBackgroundView else { return }              // 0x1cdeec008
             host.image = image                                                   // 0x1cdeec01c
             host.updateImage()                                                   // 0x1cdeec028
@@ -261,7 +283,7 @@ extension MCUI.NowPlayingViewController {
             collapsed.removeFromParent()                                 // 0x1ce1b5858
         }
         if let b = expandedVC {                                          // 0x1ce1b585c
-            let src: MCUI.ContentViewController? = (incoming == b) ? expandedVC : b   // 0x1ce1b5878
+            let src: MCUI.ContentViewController? = (incoming == b) ? collapsedVC : b   // 0x1ce1b5878, 0x1ce1b58a4
             if let src {
                 src.isActive = false                                     // 0x1ce1b58c4
                 src.backdropView = nil                                   // 0x1ce1b58f8
@@ -338,6 +360,7 @@ extension MCUI.NowPlayingViewController {
         collapsed.miniPlayerContainer.hidesBackground = false            // 0x1ce1ba9ec..0x1ce1baa7c
 #if DEBUG && MCUI_LIVE
         logGlassState("end")
+        logHostingPlacement("close end")
 #endif
     }
 
