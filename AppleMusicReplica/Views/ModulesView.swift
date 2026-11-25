@@ -20,9 +20,14 @@ struct ModulesScreen: View {
     @State private var showIcons = false
     @Environment(\.editMode) private var editMode
     private let onContentHeight: ((Double) -> Void)?
+    private let focusRequest: Int
+    @FocusState private var urlFocused: Bool
+    @State private var fieldTopMargin: CGFloat = GlassField.inset
+    private static let listSpace = "modulesList"
 
-    init(onContentHeight: ((Double) -> Void)? = nil) {
+    init(onContentHeight: ((Double) -> Void)? = nil, focusRequest: Int = 0) {
         self.onContentHeight = onContentHeight
+        self.focusRequest = focusRequest
     }
 
     private var installedInOrder: [ModuleInfo] {
@@ -45,10 +50,16 @@ struct ModulesScreen: View {
             Section {
                 GlassFieldBox {
                     TextField("https://…/module.js", text: $customURL)
+                        .focused($urlFocused)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(.go)
                         .onSubmit { addCustom() }
+                }
+                .onGeometryChange(for: Double.self) { $0.frame(in: .named(Self.listSpace)).minY } action: { top in
+                    guard onContentHeight != nil, abs(top - GlassField.inset) > 0.5 else { return }
+                    fieldTopMargin += GlassField.inset - top
+                    TouchLog.log("modules field top \(top) margin \(fieldTopMargin)")
                 }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
@@ -70,6 +81,9 @@ struct ModulesScreen: View {
             }
         }
         .listBoxGap()
+        .contentMargins(.top, onContentHeight == nil ? nil : fieldTopMargin, for: .scrollContent)
+        .coordinateSpace(name: Self.listSpace)
+        .onChange(of: focusRequest) { _, _ in urlFocused = true }
         .scrollBounceBehavior(.basedOnSize)
         .onScrollGeometryChange(for: Double.self) { $0.contentSize.height } action: { _, height in
             onContentHeight?(height)
