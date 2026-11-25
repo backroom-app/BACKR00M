@@ -135,6 +135,7 @@ final class AlbumOpenCloseTests: XCTestCase {
         return scan
     }
 
+    @MainActor
     private func scanApp(_ app: XCUIApplication) -> Scan {
         var scan = Scan()
         guard let root = try? app.snapshot() else { return scan }
