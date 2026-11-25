@@ -23,9 +23,9 @@ import Foundation
 // 0x1cdf6f730
 // 0x1cdf6e858
 // 0x1ce1ef580, 0x1ce1323f4
-func fn_1cdf6e858(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: AnyObject, _ f: Double) {
-    // 0x1cdf6e88c
-    let obj = unread_1cdf6e918(c, e)
+@MainActor func fn_1cdf6e858<C: MCUI.NowPlayingController>(_ a: C, _ b: Any, _ d: Any, _ f: Double) {
+    // 0x1cdf6e918
+    let obj = fn_1cdf6e918(a)
     // 0x1cdf6e920
     let v21 = fn_1ce131334(obj)
     // 0x1cdf6e92c
@@ -37,8 +37,10 @@ func fn_1cdf6e858(_ a: Any, _ b: Any, _ c: Any, _ d: Any, _ e: AnyObject, _ f: D
     fn_1ce1323f4(arg, v21)
     // 0x1cdf6e99c
 }
-// UNREAD 0x1cdf6e918
-func unread_1cdf6e918(_ a: Any, _ b: AnyObject) -> MCUI.NPVM.TimeControl { fatalError("UNREAD 0x1cdf6e918") }
+// 0x1cdf6e918, 0x1ce247e18
+@MainActor func fn_1cdf6e918<C: MCUI.NowPlayingController>(_ a: C) -> MCUI.NPVM.TimeControl {
+    a.viewModel.timeControl
+}
 // 0x1ce131334
 func fn_1ce131334(_ a: MCUI.NPVM.TimeControl) -> MCUI.NPVM.PlaybackPosition {
     return a.playbackPosition
@@ -47,8 +49,8 @@ func fn_1ce131334(_ a: MCUI.NPVM.TimeControl) -> MCUI.NPVM.PlaybackPosition {
 func fn_1ce1323f4(_ a: MCUI.NPVM.DurationSnapshot?, _ b: MCUI.NPVM.PlaybackPosition) {
     let tc = b.timeControl
     if tc.snapshot == a { return }
-    // UNREAD 0x1ce132540
-    unread_1ce132540(b)
+    // 0x1ce132540
+    fn_1ce132540(b)
     let tc2 = b.timeControl
     if tc2.snapshot != a {
         // 0x1ce132620
@@ -59,17 +61,17 @@ func fn_1ce1323f4(_ a: MCUI.NPVM.DurationSnapshot?, _ b: MCUI.NPVM.PlaybackPosit
         fn_1ce130ad0(tc2)
     }
 }
-// UNREAD 0x1ce132540
-func unread_1ce132540(_ a: MCUI.NPVM.PlaybackPosition) { fatalError("UNREAD 0x1ce132540") }
-// 0x1ce132620
-func fn_1ce132620(_ a: MCUI.NPVM.TimeControl, _ b: MCUI.NPVM.DurationSnapshot?) {
-    unread_1ce132620(a) {
-        a.snapshot = b
-        fn_1ce130ad0(a)
-    }
+// 0x1ce20e878
+extension MCUI.NPVM.PlaybackPosition: ObservableObject {}
+// 0x1ce132540, 0x1ce132124
+func fn_1ce132540(_ a: MCUI.NPVM.PlaybackPosition) {
+    a.objectWillChange.send()
 }
-// UNREAD 0x1ce132620
-func unread_1ce132620(_ a: MCUI.NPVM.TimeControl, _ mutate: () -> Void) { fatalError("UNREAD 0x1ce132620") }
+// 0x1ce132620, 0x1ce132e70
+func fn_1ce132620(_ a: MCUI.NPVM.TimeControl, _ b: MCUI.NPVM.DurationSnapshot?) {
+    a.snapshot = b
+    fn_1ce130ad0(a)
+}
 // 0x1ce132630
 func fn_1ce132630(_ a: MCUI.NPVM.TimeControl, _ b: MCUI.NPVM.DurationSnapshot?) {
     a.snapshot = b
