@@ -6,6 +6,8 @@ enum LibraryChange: Sendable {
     case tags([String: DatabaseStore.TagOverride?])
     case merge(albumIDs: [String], title: String, artist: String?)
     case unmerge(recordID: String)
+    case playlistItemRemoved(itemID: String, playlistID: UUID)
+    case playlistArtwork(file: URL, where: @MainActor @Sendable (MediaItem) -> Bool)
     case cover(albumID: String, URL?)
     case favorite(MediaItem, Bool)
     case favorites(Set<String>, kept: [MediaItem])
@@ -16,6 +18,8 @@ enum LibraryChange: Sendable {
     case download(String, OfflineDownloadManager.JobProgress?)
     case downloads([String: OfflineDownloadManager.JobProgress])
     case queue([MediaItem], position: Int)
+    case refreshed
+    case downloadBatchFinished
 }
 
 struct LibraryWriter: Sendable {
@@ -24,6 +28,8 @@ struct LibraryWriter: Sendable {
     var favorite: @MainActor @Sendable (MediaItem, Bool) -> Void
     var remember: @MainActor @Sendable ([MediaItem]) -> Void = { _ in }
     var unmerge: @Sendable (String) -> Void = { _ in }
+    var removePlaylistItem: @MainActor @Sendable (String, UUID) -> Void = { _, _ in }
+    var playlistArtwork: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void = { _, _ in }
 
     static func settled() async { await Work.io.flush() }
 
@@ -44,6 +50,12 @@ struct LibraryWriter: Sendable {
         remember: { items in FavoritesStore.shared.remember(items) },
         unmerge: { recordID in
             Work.io.write { DatabaseStore.unmergeAlbums(recordID: recordID) }
+        },
+        removePlaylistItem: { itemID, playlistID in
+            PlaylistStore.shared.remove(itemID: itemID, from: playlistID)
+        },
+        playlistArtwork: { file, match in
+            PlaylistStore.shared.replaceArtwork(file: file, where: match)
         })
 
     static let memoryOnly = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in })
@@ -70,6 +82,8 @@ final class LibraryState {
     private(set) var downloads: [String: OfflineDownloadManager.JobProgress] = [:]
     private(set) var queue: [String] = []
     private(set) var queuePosition = 0
+    private(set) var refreshes = 0
+    private(set) var downloadBatches = 0
 
     @ObservationIgnored private var albumOfSong: [String: String] = [:]
     @ObservationIgnored private let writer: LibraryWriter
@@ -149,6 +163,10 @@ final class LibraryState {
             applyMerge(ids, title: title, artist: artist)
         case .unmerge(let recordID):
             writer.unmerge(recordID)
+        case .playlistItemRemoved(let itemID, let playlistID):
+            writer.removePlaylistItem(itemID, playlistID)
+        case .playlistArtwork(let file, let match):
+            writer.playlistArtwork(file, match)
         case .cover(let id, let url):
             applyCover(resolve(id), url)
         case .favorite(let item, let on):
@@ -192,6 +210,21 @@ final class LibraryState {
             let ids = items.map(\.id)
             if queue != ids { queue = ids }
             if queuePosition != position { queuePosition = position }
+        case .refreshed:
+            refreshes += 1
+        case .downloadBatchFinished:
+            downloadBatches += 1
+        }
+    }
+
+    func onRefresh(_ action: @escaping @MainActor () -> Void) {
+        withObservationTracking {
+            _ = refreshes
+        } onChange: {
+            Task { @MainActor in
+                self.onRefresh(action)
+                action()
+            }
         }
     }
 

@@ -259,7 +259,7 @@ struct ContentView: View {
         // Download success haptic — ONLY when the Library tab is actually
         // visible. Now Playing open with Library behind it doesn't count
         // (router.isPopupOpen), and neither do other tabs.
-        .onReceive(NotificationCenter.default.publisher(for: .AMRDownloadBatchCompleted)) { _ in
+        .onChange(of: LibraryState.shared.downloadBatches) {
             guard router.tab == .library, !router.isPopupOpen else { return }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }

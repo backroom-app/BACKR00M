@@ -65,11 +65,11 @@ enum AlbumFactsStore {
         updated.artworkFile = file.lastPathComponent
         save(updated, title: title, artist: artist)
         let wanted = key(title: title, artist: artist)
-        let belongs: (MediaItem) -> Bool = { item in
+        let belongs: @MainActor @Sendable (MediaItem) -> Bool = { item in
             isCatalog(item)
                 && key(title: item.albumTitle ?? "", artist: item.albumArtistName ?? item.artistName) == wanted
         }
         DatabaseStore.replaceArtwork(file: file, where: belongs)
-        PlaylistStore.shared.replaceArtwork(file: file, where: belongs)
+        LibraryState.shared.apply(.playlistArtwork(file: file, where: belongs))
     }
 }

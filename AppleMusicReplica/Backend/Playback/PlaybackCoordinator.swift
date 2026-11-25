@@ -175,9 +175,7 @@ final class PlaybackCoordinator: ObservableObject {
         // open, not pop in a second later when ContentView's .task fires.
         // Sync, cheap (one JSON blob + stat calls), never plays audio.
         _ = restoreLastSession()
-        NotificationCenter.default.addObserver(
-            forName: .AMRLibraryDidRefresh, object: nil, queue: .main
-        ) { [weak self] _ in Task { @MainActor [weak self] in self?.revalidateCurrentTrack() } }
+        LibraryState.shared.onRefresh { [weak self] in self?.revalidateCurrentTrack() }
         // Back in the foreground: finish any neighbour preload the background
         // cut short (a still-running one is left alone, see schedulePreload).
         NotificationCenter.default.addObserver(
