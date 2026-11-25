@@ -164,6 +164,7 @@ struct LibraryView: View {
                 }
             }
             .background(Color.black)
+            .ignoresSafeArea(.keyboard)
             .modifier(LibraryJumpDestination())
             // Files-app folder drops happen while the app is backgrounded or
             // the Files sheet is up — rescan every time we come back to the
