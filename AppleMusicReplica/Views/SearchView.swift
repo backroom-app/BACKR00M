@@ -53,6 +53,7 @@ struct SearchView: View {
     @State private var glassBottom: Double = 0
     @State private var modulesContentHeight: Double = 0
     @State private var resultsAtTop = true
+    @State private var fieldShown = true
     @State private var resultsAtBottom = true
     @State private var miniBarTop: Double = .infinity
     @State private var contentTop: Double = 0
@@ -97,7 +98,7 @@ struct SearchView: View {
                         searchGlass
                             .padding(.horizontal, 12)
                             .onGeometryChange(for: Int.self) { Int($0.frame(in: .global).minY) } action: { top in
-                                TouchLog.log("search glass top \(top) focused \(searchFocused)")
+                                TouchLog.log("search glass top \(top) content top \(Int(contentTop)) focused \(searchFocused) keyboard top \(Int(min(keyboardTop, 9999)))")
                             }
                     }
                 }
@@ -313,7 +314,7 @@ struct SearchView: View {
         }
         .padding(GlassField.inset)
         .frame(height: fieldHeight)
-        .opacity(shownPhase == .loadingCircle ? 0 : 1)
+        .opacity(fieldShown ? 1 : 0)
     }
 
     private var glassInput: SearchGlassInput {
@@ -338,11 +339,13 @@ struct SearchView: View {
     }
 
     private func readMiniBarTop() {
-        guard let bar = PopupTransitionProgress.shared.barViewProvider?(), bar.window != nil, !bar.isHidden, bar.alpha > 0 else {
+        guard let bar = NativeNowPlayingPresenter.shared.miniPlayerView, bar.window != nil, !bar.isHidden, bar.alpha > 0 else {
             miniBarTop = .infinity
+            TouchLog.log("search mini bar none")
             return
         }
         miniBarTop = bar.convert(bar.bounds, to: nil).minY
+        TouchLog.log("search mini bar top \(Int(miniBarTop)) content top \(Int(contentTop))")
     }
 
     private func swipeScope(_ dx: CGFloat) {
@@ -368,9 +371,16 @@ struct SearchView: View {
     private func morph(toward target: SearchGlassPhase) {
         guard !morphing, target != shownPhase else { return }
         morphing = true
+        let step = SearchGlassModel.nextStep(from: shownPhase, toward: target)
+        if step == .loadingCircle {
+            withAnimation(.easeOut(duration: 0.15)) { fieldShown = false }
+        }
         withAnimation(.spring(duration: 0.5, bounce: 0.18)) {
-            shownPhase = SearchGlassModel.nextStep(from: shownPhase, toward: target)
+            shownPhase = step
         } completion: {
+            if step != .loadingCircle {
+                withAnimation(.easeOut(duration: 0.2)) { fieldShown = true }
+            }
             morphing = false
             morph(toward: glassPhase)
         }
@@ -399,6 +409,7 @@ struct SearchView: View {
             searchBar
             if case .results(let list, let scrolls, let grabber) = glassPhase {
                 resultsList(height: list, scrolls: scrolls, grabber: grabber)
+                    .opacity(fieldShown ? 1 : 0)
             }
         }
         .frame(width: width, height: height, alignment: .top)
