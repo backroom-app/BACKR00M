@@ -119,7 +119,7 @@ struct NativeMiniPlayerAccessory: ViewModifier {
     let skipGate: LNPopupSkipGate
 
     func body(content: Content) -> some View {
-        if #available(iOS 26.1, *) {
+        if #available(iOS 26.1, *), NowPlayingHost.current == .native {
             content.tabViewBottomAccessory(isEnabled: enabled) {
                 MiniPlayerSlot(player: player, skipGate: skipGate)
             }
