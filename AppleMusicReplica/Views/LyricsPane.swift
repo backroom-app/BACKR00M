@@ -231,10 +231,6 @@ struct LyricsPane: View {
         .popoverTip(lyricTips.currentTip as? LyricsOffsetTip, arrowEdge: .top)
     }
 
-    private func meaningIndices(_ lyrics: Lyrics) -> [Int] {
-        lyrics.lines.indices.filter { lyrics.lines[$0].meaning != nil }
-    }
-
     private func openMeaning(at index: Int) {
         guard let lyrics, lyrics.lines.indices.contains(index),
               let meaning = lyrics.lines[index].meaning else { return }
@@ -277,12 +273,16 @@ struct LyricsPane: View {
     }
 
     private func sheetIndices(_ lyrics: Lyrics) -> [Int] {
-        meaningIndices(lyrics).filter { !isPopoverMeaning(lyrics.lines[$0].meaning ?? "") }
+        MeaningPages.lines(sheetMeanings(lyrics))
+    }
+
+    private func sheetMeanings(_ lyrics: Lyrics) -> [String?] {
+        lyrics.lines.map { line in line.meaning.flatMap { isPopoverMeaning($0) ? nil : $0 } }
     }
 
     private func sheetPage(_ lyrics: Lyrics) -> Binding<Int> {
         Binding(
-            get: { sheetIndices(lyrics).firstIndex(of: selectedMeaning?.lineIndex ?? -1) ?? 0 },
+            get: { MeaningPages.page(of: selectedMeaning?.lineIndex ?? -1, in: sheetMeanings(lyrics)) ?? 0 },
             set: { page in
                 let all = sheetIndices(lyrics)
                 guard all.indices.contains(page) else { return }
