@@ -100,6 +100,7 @@ final class AutoLibraryDownloader {
     }
 
     private func run() async {
+        await MediaLibrary.shared.ready()
         // Repeats while there is something new to fetch; ends because every
         // pass either shrinks the pending set or grows `failed`.
         while ModSettings.shared.autoDownloadLibrary, !Task.isCancelled {
