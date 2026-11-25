@@ -5,7 +5,7 @@ final class FileDefaults: @unchecked Sendable {
     static let shared = FileDefaults()
     static let didChangeNotification = Notification.Name("FileDefaultsDidChange")
 
-    private let file = SavedFile<[String: Any]>("settings.json", format: SavedFileFormat(
+    private static let format = SavedFileFormat<[String: Any]>(
         encode: { values in
             let snapshot = values.mapValues(FileDefaults.encode)
             guard JSONSerialization.isValidJSONObject(snapshot) else { throw SavedFileUnreadable() }
@@ -14,9 +14,20 @@ final class FileDefaults: @unchecked Sendable {
         decode: { data in
             guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw SavedFileUnreadable() }
             return root.mapValues(FileDefaults.decode)
-        }))
+        })
 
-    private init() {}
+    private let file: SavedFile<[String: Any]>
+    private let legacy: UserDefaults?
+
+    private init() {
+        file = SavedFile("settings.json", format: Self.format)
+        legacy = .standard
+    }
+
+    init(url: URL, backupURL: URL) {
+        file = SavedFile(url: url, backupURL: backupURL, format: Self.format)
+        legacy = nil
+    }
 
     // Data can't be JSON, so it travels as {"$data": base64} (also nested).
     private static func decode(_ v: Any) -> Any {
@@ -38,9 +49,9 @@ final class FileDefaults: @unchecked Sendable {
     /// (so an existing install keeps its data), then removed there.
     private func get(_ key: String) -> Any? {
         if let v = file.value?[key] { return v }
-        guard let old = UserDefaults.standard.object(forKey: key) else { return nil }
+        guard let legacy, let old = legacy.object(forKey: key) else { return nil }
         file.update(default: [:]) { $0[key] = old }
-        UserDefaults.standard.removeObject(forKey: key)
+        legacy.removeObject(forKey: key)
         return old
     }
 

@@ -961,12 +961,21 @@ final class OfflineDownloadManager: ObservableObject {
 
     private nonisolated static let retiredRowsFile = SavedFile<[String: MediaItem]>("Retired Stream Rows.json", format: .json)
 
-    private nonisolated static func retiredRows() -> [String: MediaItem] {
-        if let saved = retiredRowsFile.value { return saved }
-        guard let old = FileDefaults.shared.dictionary(forKey: retiredRowsKey) as? [String: Data] else { return [:] }
+    nonisolated static func retiredRows(file: SavedFile<[String: MediaItem]> = retiredRowsFile,
+                                        defaults: FileDefaults = .shared) -> [String: MediaItem] {
+        if let saved = file.value { return saved }
+        guard let old = defaults.dictionary(forKey: retiredRowsKey) as? [String: Data] else {
+            #if DEBUG
+            SavedMoveLog.log(retiredRowsKey, "Retired Stream Rows.json", ok: false)
+            #endif
+            return [:]
+        }
         let rows = old.compactMapValues { try? JSONDecoder().decode(MediaItem.self, from: $0) }
-        retiredRowsFile.save(rows)
-        FileDefaults.shared.removeObject(forKey: retiredRowsKey)
+        #if DEBUG
+        SavedMoveLog.log(retiredRowsKey, "Retired Stream Rows.json", ok: true)
+        #endif
+        file.save(rows)
+        defaults.removeObject(forKey: retiredRowsKey)
         return rows
     }
 
@@ -1522,7 +1531,7 @@ final class OfflineDownloadManager: ObservableObject {
 
     // MARK: resumable batches
 
-    private struct PendingBatch: Codable, Sendable {
+    struct PendingBatch: Codable, Sendable {
         let id: UUID
         let label: String
         let items: [MediaItem]
@@ -1533,12 +1542,21 @@ final class OfflineDownloadManager: ObservableObject {
 
     private nonisolated static let pendingBatchesFile = SavedFile<[PendingBatch]>("Pending Downloads.json", format: .json)
 
-    private nonisolated static func pendingBatches() -> [PendingBatch] {
-        if let saved = pendingBatchesFile.value { return saved }
-        guard let data = FileDefaults.shared.data(forKey: pendingBatchesKey),
-              let old = try? JSONDecoder().decode([PendingBatch].self, from: data) else { return [] }
-        pendingBatchesFile.save(old)
-        FileDefaults.shared.removeObject(forKey: pendingBatchesKey)
+    nonisolated static func pendingBatches(file: SavedFile<[PendingBatch]> = pendingBatchesFile,
+                                           defaults: FileDefaults = .shared) -> [PendingBatch] {
+        if let saved = file.value { return saved }
+        guard let data = defaults.data(forKey: pendingBatchesKey),
+              let old = try? JSONDecoder().decode([PendingBatch].self, from: data) else {
+            #if DEBUG
+            SavedMoveLog.log(pendingBatchesKey, "Pending Downloads.json", ok: false)
+            #endif
+            return []
+        }
+        #if DEBUG
+        SavedMoveLog.log(pendingBatchesKey, "Pending Downloads.json", ok: true)
+        #endif
+        file.save(old)
+        defaults.removeObject(forKey: pendingBatchesKey)
         return old
     }
 
