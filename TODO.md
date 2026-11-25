@@ -70,6 +70,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Delete All Permanently is the bottom button; Regenerate Database replaces Manage Missing Songs.
 - [ ] (?) Metadata layout: option a or b?
 - [ ] (?) Changelog: delete, or just clean up?
+- [x] Files, Album Artwork, Merge, Deleted Songs and Regenerate Database moved from Settings to the Queue tab; Queue shows app storage (music, artwork, lyrics, caches, saved data, other) and has the Stats look. Owner to check on phone.
 
 ## Modules and repos
 - [ ] Move built-in sources into 4 modules; users add trackers by link (waiting on your go).
