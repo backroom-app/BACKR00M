@@ -46,7 +46,7 @@ struct AudioEnvelope: @unchecked Sendable {
     // MARK: Load + cache
 
     static func load(url: URL) async -> AudioEnvelope? {
-        await Task.detached(priority: .utility) { loadSync(url: url) }.value
+        await Work.background(.utility) { loadSync(url: url) }
     }
 
     private static let cacheLock = NSLock()
