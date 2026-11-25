@@ -210,6 +210,9 @@ NS_ASSUME_NONNULL_BEGIN
 @interface UITraitCollection (AMRPrivateMCUI)
 @property (nonatomic, readonly) CGFloat displayCornerRadius;
 @end
+@interface UIView (AMRPrivateMCUISpringAnimation)
++ (void)_animateUsingSpringWithDuration:(NSTimeInterval)duration delay:(NSTimeInterval)delay options:(UIViewAnimationOptions)options mass:(CGFloat)mass stiffness:(CGFloat)stiffness damping:(CGFloat)damping initialVelocity:(CGFloat)velocity animations:(void (^)(void))animations completion:(void (^ _Nullable)(BOOL finished))completion;
+@end
 @interface UIView (AMRPrivateMCUIBarLayoutRegion)
 - (BOOL)_shouldReverseLayoutDirection;
 - (UIEdgeInsets)_edgeInsetsForBarLayoutRegionOnEdge:(UIRectEdge)edge withExtent:(CGFloat)extent;
