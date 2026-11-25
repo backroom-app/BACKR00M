@@ -35,8 +35,9 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     static let shared = StreamAssetLoader()
 
     /// The queue AVFoundation runs the delegate on. The streaming tasks take
-    /// `lock` before touching shared state.
-    static let queue = DispatchQueue(label: "app.amr.stream-asset-loader")
+    /// `state` before touching shared state.
+    private static let lane = Work.Lane("app.amr.stream-asset-loader")
+    static var queue: DispatchQueue { lane.queue }
 
     /// Scheme of the URLs this loader answers for.
     private static let scheme = "amrstream"
@@ -139,16 +140,18 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
 
     // MARK: - State
 
-    private let lock = NSLock()
-    /// In-flight byte requests, by the loading request AVFoundation handed us.
-    private var feeds: [ObjectIdentifier: Feed] = [:]
-    /// Loading requests AVFoundation cancelled while their content info was
-    /// still being probed, so the probe drops the request instead of finishing
-    /// it late.
-    private var cancelled: Set<ObjectIdentifier> = []
-    /// Resource lengths learned so far, oldest first.
-    private var lengths: [String: Int64] = [:]
-    private var lengthOrder: [String] = []
+    private struct State {
+        /// In-flight byte requests, by the loading request AVFoundation handed us.
+        var feeds: [ObjectIdentifier: Feed] = [:]
+        /// Loading requests AVFoundation cancelled while their content info was
+        /// still being probed, so the probe drops the request instead of finishing
+        /// it late.
+        var cancelled: Set<ObjectIdentifier> = []
+        /// Resource lengths learned so far, oldest first.
+        var lengths: [String: Int64] = [:]
+        var lengthOrder: [String] = []
+    }
+    private let state = Locked(State())
 
     /// Fetches the byte ranges.
     private lazy var session: URLSession = {
@@ -162,20 +165,18 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     private override init() { super.init() }
 
     private func cachedLength(_ url: URL) -> Int64? {
-        lock.lock()
-        defer { lock.unlock() }
-        return lengths[url.absoluteString]
+        state.withLock { $0.lengths[url.absoluteString] }
     }
 
     private func remember(_ total: Int64, for url: URL) {
-        lock.lock()
         let key = url.absoluteString
-        if lengths.index(forKey: key) == nil { lengthOrder.append(key) }
-        lengths[key] = total
-        while lengthOrder.count > Self.lengthCacheLimit {
-            lengths.removeValue(forKey: lengthOrder.removeFirst())
+        state.withLock { state in
+            if state.lengths.index(forKey: key) == nil { state.lengthOrder.append(key) }
+            state.lengths[key] = total
+            while state.lengthOrder.count > Self.lengthCacheLimit {
+                state.lengths.removeValue(forKey: state.lengthOrder.removeFirst())
+            }
         }
-        lock.unlock()
     }
 
     // MARK: - One AVFoundation byte request
@@ -192,7 +193,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
         /// Resource length, once known — it bounds the walk.
         var total: Int64?
         var delivered = 0
-        /// Set by `didCancel` under the loader's lock.
+        /// Set by `didCancel` inside `state`.
         var cancelled = false
 
         init(loadingRequest: AVAssetResourceLoadingRequest,
@@ -242,9 +243,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
 
         let feed = Feed(loadingRequest: loadingRequest, dataRequest: dataRequest)
         feed.total = cachedLength(remote)
-        lock.lock()
-        feeds[key] = feed
-        lock.unlock()
+        state.withLock { $0.feeds[key] = feed }
         Task { await stream(feed, from: remote) }
         return true
     }
@@ -252,11 +251,11 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     func resourceLoader(_ resourceLoader: AVAssetResourceLoader,
                         didCancel loadingRequest: AVAssetResourceLoadingRequest) {
         let key = ObjectIdentifier(loadingRequest)
-        lock.lock()
-        cancelled.insert(key)
-        let feed = feeds.removeValue(forKey: key)
-        feed?.cancelled = true
-        lock.unlock()
+        state.withLock { state in
+            state.cancelled.insert(key)
+            let feed = state.feeds.removeValue(forKey: key)
+            feed?.cancelled = true
+        }
     }
 
     // MARK: - Content information
@@ -294,9 +293,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     private func finish(_ request: AVAssetResourceLoadingRequest,
                         key: ObjectIdentifier,
                         error: Error? = nil) {
-        lock.lock()
-        let wasCancelled = cancelled.remove(key) != nil
-        lock.unlock()
+        let wasCancelled = state.withLock { $0.cancelled.remove(key) != nil }
         guard !wasCancelled else { return }
         if let error {
             request.finishLoading(with: error)
@@ -382,28 +379,26 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     /// constantly while seeking, and a late `finishLoading` on a cancelled
     /// request is not free).
     private func finish(_ feed: Feed) {
-        lock.lock()
-        feeds.removeValue(forKey: ObjectIdentifier(feed.loadingRequest))
-        let wasCancelled = feed.cancelled
-        lock.unlock()
+        let wasCancelled = state.withLock { state in
+            state.feeds.removeValue(forKey: ObjectIdentifier(feed.loadingRequest))
+            return feed.cancelled
+        }
         guard !wasCancelled else { return }
         feed.loadingRequest.finishLoading()
     }
 
     private func fail(_ feed: Feed, error: Error) {
         os_log(.error, "[Stream] byte fetch failed: %{public}@", error.localizedDescription)
-        lock.lock()
-        feeds.removeValue(forKey: ObjectIdentifier(feed.loadingRequest))
-        let wasCancelled = feed.cancelled
-        lock.unlock()
+        let wasCancelled = state.withLock { state in
+            state.feeds.removeValue(forKey: ObjectIdentifier(feed.loadingRequest))
+            return feed.cancelled
+        }
         guard !wasCancelled else { return }
         feed.loadingRequest.finishLoading(with: error)
     }
 
     private func isCancelled(_ feed: Feed) -> Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return feed.cancelled
+        state.withLock { _ in feed.cancelled }
     }
 }
 
