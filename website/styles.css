@@ -620,19 +620,23 @@ a {
 
 .stage-spectrum {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: -1200px;
+  width: calc(100% + 1200px);
   background: url(img/spectrogram.webp) 0 78% / 1200px 1200px repeat-x;
-  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 70%, transparent), linear-gradient(90deg, transparent 4%, #000 14%, #000 85%, transparent);
-  mask-image: linear-gradient(transparent, #000 18%, #000 70%, transparent), linear-gradient(90deg, transparent 4%, #000 14%, #000 85%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+  will-change: transform;
   animation: spectrum-flow 60s linear infinite;
+}
+
+.stage.is-offscreen .stage-spectrum {
+  animation-play-state: paused;
 }
 
 
 @keyframes spectrum-flow {
   to {
-    background-position: 1200px 78%;
+    transform: translateX(1200px);
   }
 }
 
@@ -655,6 +659,10 @@ a {
   height: clamp(380px, 50vw, 560px);
   z-index: -1;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 70%, transparent), linear-gradient(90deg, transparent 4%, #000 14%, #000 85%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 70%, transparent), linear-gradient(90deg, transparent 4%, #000 14%, #000 85%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 .hero .carousel {
