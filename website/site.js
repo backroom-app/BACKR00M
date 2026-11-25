@@ -109,8 +109,14 @@
     window.addEventListener('touchstart', function () { settling = null; touching = true; }, { passive: true });
     window.addEventListener('touchend', function () { touching = false; later(); }, { passive: true });
     window.addEventListener('scroll', function () { if (!settling) { later(); } }, { passive: true });
-    window.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', sync);
+    var queued = false;
+    var onScroll = function () {
+      if (queued) { return; }
+      queued = true;
+      requestAnimationFrame(function () { queued = false; sync(); });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     sync();
   }
 
@@ -145,6 +151,13 @@
         }
       });
     });
+  }
+
+  var stage = document.querySelector('.stage');
+  if (stage && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      stage.classList.toggle('is-offscreen', !entries[0].isIntersecting);
+    }).observe(stage);
   }
 
   var carousel = document.querySelector('.carousel');
