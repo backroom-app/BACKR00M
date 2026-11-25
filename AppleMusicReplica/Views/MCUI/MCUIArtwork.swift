@@ -1350,17 +1350,8 @@ func fn_1cdebd834(_ owner: Any, _ result: Any, _ objectA: Any) -> Any {  // 0x1c
     return owner  // 0x1cdebd87c
 }
 
-#if MCUI_UNREAD
 // 0x1cdece3d4
-func fn_1cdece3d4(_ first: Any, _ second: Any, _ supply: (Int) -> Any) -> Any {
-    _ = supply(0)
-    // 0x1cdece420
-    return second
-}
-
 // 0x1cdece110
-func fn_1cdece110(_ index: Int) -> Any { ArtworkCornerStyle.self }
-#endif
 
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 // 0x1ce0a93e4
@@ -1383,16 +1374,7 @@ func fn_1ce0a9794() -> MCUI.ArtworkCornerStyle {
 }
 #endif
 
-#if MCUI_UNREAD
-
 // 0x1cdee9838
-func fn_1cdee9838(_ first: Any, _ supply: (Int) -> Any) -> Any {
-    _ = supply(0)
-    // 0x1cdee987c
-    return first
-}
-
-#endif
 
 // 0x1cdeea448
 func fn_1cdeea448(_ keyPaths: [KeyPath<MCUI.Features.Type, MCUI.Features>]) {
