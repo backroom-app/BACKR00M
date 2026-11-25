@@ -76,14 +76,22 @@ extension MCUI {
         }
 
         // 0x1ce1bd8c4, 0x1ce1bd8dc
-        // super.safeAreaInsetsDidChange()                         // 0x1ce1bd918
-        // onGeometryChanged(self)                                 // 0x1ce1bd934
-        // override func layoutSubviews() {                            // 0x1ce1bd8d0
-        // super.layoutSubviews()                                  // 0x1ce1bd918
-        // onGeometryChanged(self)                                 // 0x1ce1bd934
-        // override func didMoveToWindow() {                           // 0x1ce1bd950
-        // super.didMoveToWindow()                                 // 0x1ce1bd988
-        // if window != nil { onGeometryChanged(self) }            // 0x1ce1bd990..0x1ce1bd9bc
+        override func safeAreaInsetsDidChange() {
+            super.safeAreaInsetsDidChange()                                 // 0x1ce1bd918
+            onGeometryChanged(self)                                         // 0x1ce1bd934
+        }
+
+        // 0x1ce1bd8d0, 0x1ce1bd8dc
+        override func layoutSubviews() {
+            super.layoutSubviews()                                          // 0x1ce1bd918
+            onGeometryChanged(self)                                         // 0x1ce1bd934
+        }
+
+        // 0x1ce1bd950
+        override func didMoveToWindow() {
+            super.didMoveToWindow()                                         // 0x1ce1bd988
+            if window != nil { onGeometryChanged(self) }                    // 0x1ce1bd990..0x1ce1bd9bc
+        }
     }
 }
 
@@ -129,11 +137,15 @@ extension MCUI {
             }
         }
 #endif
-        var contentView: UIView? {   // 0x1ce1bfa5c
+        var contentView: UIView? {   // 0x1e6368e30
             didSet {
-                oldValue?.removeFromSuperview()                     // 0x1ce1bfa70
-                if let contentView { view.addSubview(contentView) } // 0x1ce1bfa7c..0x1ce1bfaa8
+                fn_1ce1bfa5c(oldValue)                              // 0x1ce1b59c0
             }
+        }
+        // 0x1ce1bfa5c
+        func fn_1ce1bfa5c(_ oldValue: UIView?) {
+            oldValue?.removeFromSuperview()                     // 0x1ce1bfa70
+            if let contentView { view.addSubview(contentView) } // 0x1ce1bfa7c..0x1ce1bfaa8
         }
         var backdropView: UIView? {   // 0x1ce1bdf84
             didSet {
@@ -166,7 +178,17 @@ extension MCUI {
         required init?(coder: NSCoder) {
             fatalError("init(coder:) has not been implemented")
         }
+        // 0x1ce1bdc94, 0x1ce1bdcb0
+        override var isActive: Bool {
+            get { miniPlayerContainer.isActive }
+            set { miniPlayerContainer.isActive = newValue }
+        }
 #endif
+
+        // 0x1ce1bdd90
+        override func fn_1ce1bfa5c(_ oldValue: UIView?) {
+            miniPlayerContainer.contentView = contentView               // 0x1ce1bdda0..0x1ce1bddc4
+        }
 
         // 0x1cdebd9dc
         @available(iOS 26.0, *)
@@ -195,7 +217,20 @@ extension MCUI {
 #if MCUI_NEEDS_MCUI
         weak var windowProperties: NPVM.WindowProperties?               // 0x1ce1c2570..0x1ce1c2580
 #endif
-        var hidesBackground = false                                // 0x1ce1c2584..0x1ce1c258c
+        var hidesBackground = false {                              // 0x1ce1c2584..0x1ce1c258c
+            didSet {
+#if MCUI_APPLE_INTERNAL && MCUI_UNRESOLVED_UIVIEW_MATERIAL
+                guard hidesBackground != oldValue else { return }   // 0x1ce1baac4
+                if hidesBackground {
+                    stashedBackground = _background                 // 0x1ce1baad4, 0x1ce1bab10
+                    _background = nil                               // 0x1ce1bab2c
+                } else {
+                    _background = stashedBackground                 // 0x1ce1bab74, 0x1ce1bab7c
+                    stashedBackground = nil                         // 0x1ce1babb0
+                }
+#endif
+            }
+        }
 #if MCUI_APPLE_INTERNAL && MCUI_UNRESOLVED_UIVIEW_MATERIAL
         var stashedBackground: (any UIView.Material)?   // 0x1ce1c2590, 0x1ce1c25a4, 0x18666038c
 #endif
@@ -684,8 +719,6 @@ extension MCUI {
     class NowPlayingViewController<Controller: NowPlayingController>: UIViewController, UIContextMenuInteractionDelegate, UIViewControllerTransitioningDelegate, UISheetPresentationControllerDelegate {
         var nowPlayingController: Controller                                    // 0x1cded4bb4
         var f_0x790: NowPlayingVideoPlayerDelegate?                             // 0x1cdee4964
-        var f_0x888: AnyObject?
-        weak var f_0xa88_weak: AnyObject?
         var f_0x7b8: AnyCancellable?
         var uiHostingController: UIViewController?                              // 0x1cded4a94
         var collapsedVC: CollapsedTabAccessoryViewController?                   // 0x1cded4aa0
@@ -1026,6 +1059,21 @@ extension MCUI {
             } else {
                 presentation.playerStyle = .fullScreen                       // 0x1ce1ba0e0..0x1ce1ba110
             }
+        }
+
+        // 0x1ce1ba8e8
+        func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? {
+            fn_1ce1c1e00(presented)                                         // 0x1ce1ba930
+        }
+
+        // 0x1ce1babd0
+        func animationController(forDismissed dismissed: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? {
+            fn_1ce1c1efc()                                                  // 0x1ce1babf8
+        }
+
+        // 0x1ce1ba86c
+        func presentationController(_ presentationController: UIPresentationController, willPresentWithAdaptiveStyle style: UIModalPresentationStyle, transitionCoordinator: (any UIViewControllerTransitionCoordinator)?) {
+            fn_1ce1c1d00(transitionCoordinator)                             // 0x1ce1ba8b0
         }
 
         // 0x1ce24c570

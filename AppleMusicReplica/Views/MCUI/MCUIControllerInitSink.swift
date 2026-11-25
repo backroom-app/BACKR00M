@@ -296,12 +296,12 @@ extension MCUI.NowPlayingViewController {
 
     // 0x1ce1b8270
     func fn_1ce1b8270(_ flag: Bool) {
-        if (f_0x888 as! UIViewController).isBeingPresented { return }
-        if (f_0x888 as! UIViewController).isBeingDismissed { return }
+        if expandedVC!.isBeingPresented { return }
+        if expandedVC!.isBeingDismissed { return }
         let subject: CurrentValueSubject<Bool, Never> = fn_1cdee4964(self).isVideoFullscreenSubject
         if subject.value {
             MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController received request to collapse while video is fullscreen. Holding collapse until video exits full")
-            let controller = f_0xa88_weak
+            let controller = hostingViewController
             let cancellable = subject.filter { !$0 }.first().receive(on: DispatchQueue.main, options: nil).sink { _ in self.fn_1ce1c2918(controller, flag) }
             f_0x7b8 = cancellable
         } else {
@@ -336,7 +336,7 @@ extension MCUI.NowPlayingViewController {
                 lifecycleAgain.withMutation(keyPath: \.transitionPhase) { lifecycleAgain.fn_1ce18f6c8(.collapsing) }
             }
         }
-        (f_0xa88_weak as! UIViewController).dismiss(animated: flag, completion: nil)
+        hostingViewController!.dismiss(animated: flag, completion: nil)
     }
 }
 #endif
