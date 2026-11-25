@@ -233,16 +233,8 @@ enum LaunchHooks {
                 let pick = albums.first { $0.title.lowercased().contains(needle) } ?? albums.first
                 NSLog("[AMR-PLAYTEST] album=\(pick?.title ?? "none")")
                 // Main-thread stall watchdog: logs any gap >120ms in main's response.
-                Thread.detachNewThread {
-                    while true {
-                        let sent = CFAbsoluteTimeGetCurrent()
-                        let done = DispatchSemaphore(value: 0)
-                        DispatchQueue.main.async { done.signal() }
-                        done.wait()
-                        let lag = CFAbsoluteTimeGetCurrent() - sent
-                        if lag > 0.12 { NSLog("[AMR][stall] main blocked %dms", Int(lag * 1000)) }
-                        Thread.sleep(forTimeInterval: 0.05)
-                    }
+                Work.watchMainThread(limit: 0.12, interval: 0.05) { lagMs in
+                    NSLog("[AMR][stall] main blocked %dms", lagMs)
                 }
                 player.setVolume(0)
                 return pick?.tracks ?? []
