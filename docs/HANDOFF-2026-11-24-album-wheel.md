@@ -16,7 +16,7 @@ The album page's button row is a wheel of glass carts (local albums only, when t
 - Backs show while spinning (mirrored icon/text), carts fade out toward the back.
 - Glass in the wheel is not interactive (interactive glass swelled on press and pulled away from the white).
 - Swipe = half rotation (200pt drag) landing with the original spring (response 0.55, damping 0.8, run by FrameDriver so it can be caught). Flick = first fidget version: extra half turns for every 700 pt/s over 400, up to 6 total, cubic ease-out. Owner rejected faster defaults and the capped one-rotation version.
-- Haptics: `PageSwipeHaptic` (shared with Stats and swipe pages): full-strength soft tap when a swipe takes; firm tick 1 per half turn on normal swipes, 5 per half turn on fast spins. Flick needs 850 pt/s per extra half turn over 400.
+- Haptics: only the firm tick (`PageSwipeHaptic.tick`): 1 per half turn on normal swipes, 5 per half turn on fast spins. The soft swipe/landing tap was removed from the wheel (owner felt it as a second tap); don't re-add it. Flick needs 850 pt/s per extra half turn over 400.
 - Spin is driven by `FrameDriver` (display link), not SwiftUI animation, so it can be caught.
 
 ## Gate rules added
