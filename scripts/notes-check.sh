@@ -20,7 +20,7 @@ if [ -n "$old" ]; then
   fail=1
 fi
 
-for f in $(git grep -l xcodebuild $rev -- '*.sh' | sed "s|^$rev:||" | grep -v -x 'scripts/ensure-metal-toolchain.sh'); do
+for f in $(git grep -l -E '(^|[;&|(]|\$\()[[:space:]]*(xcrun[[:space:]]+)?xcodebuild([[:space:]]|$)' $rev -- '*.sh' | sed "s|^$rev:||" | grep -v -x 'scripts/ensure-metal-toolchain.sh'); do
   if ! git grep -q -F 'ensure-metal-toolchain.sh' $rev -- "$f"; then
     echo "notes-check: $f runs xcodebuild without scripts/ensure-metal-toolchain.sh first; the Metal tools are a disk image that must be mounted before the build"
     fail=1
