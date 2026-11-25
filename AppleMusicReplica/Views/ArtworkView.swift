@@ -37,7 +37,7 @@ struct ArtworkView: View {
     }
 
     private static func fileStillThere(_ url: URL) async -> Bool {
-        await Task.detached(priority: .userInitiated) { liveFile(url) != nil }.value
+        await Work.background(.userInitiated) { liveFile(url) != nil }
     }
 
     private static func forgetFile(_ url: URL) {

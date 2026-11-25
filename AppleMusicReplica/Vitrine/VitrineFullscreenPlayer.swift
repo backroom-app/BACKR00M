@@ -82,7 +82,7 @@ final class VitrineMotionLoader: ObservableObject {
         // SGMotionPixels reads the screen: capture on the main actor, then
         // render off-thread (Vitrine draws clips on the CPU in background).
         let size = SGLyricsClipSize(SGMotionPixels())
-        Task.detached(priority: .utility) {
+        Work.later(.utility) {
             let file = SGAssertionMadeFile(key)
             var url: URL? = file
             if let u = url, !FileManager.default.fileExists(atPath: u.path) {
