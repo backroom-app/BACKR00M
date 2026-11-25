@@ -189,7 +189,7 @@ final class MediaLibrary: ObservableObject {
                 else if prior.artistName != album.artistName { what = "artist" }
                 else if prior.artworkURL != album.artworkURL { what = "artwork \(prior.artworkURL?.lastPathComponent ?? "nil") -> \(album.artworkURL?.lastPathComponent ?? "nil")" }
                 else if prior.tracks.count != album.tracks.count { what = "track count \(prior.tracks.count) -> \(album.tracks.count)" }
-                else if let i = zip(prior.tracks, album.tracks).firstIndex(where: { $0 != $1 }) {
+                else if let i = prior.tracks.indices.first(where: { prior.tracks[$0] != album.tracks[$0] }) {
                     let a = prior.tracks[i], b = album.tracks[i]
                     let mirrorA = Mirror(reflecting: a).children, mirrorB = Array(Mirror(reflecting: b).children)
                     let field = zip(mirrorA, mirrorB).first { String(describing: $0.value) != String(describing: $1.value) }?.0.label ?? "?"
