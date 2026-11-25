@@ -28,6 +28,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Page swipes (Stats, Song Info, artist pages) keep their drag in the shared `PageSwipeDrag`: it decides where they land (flicks count) and catches a page mid-slide | `scripts/page-swipe-one-path.sh` + `scripts/tests/page-swipe*.test.sh` (gate) |
 | Go to Album / Go to Artist close Now Playing and open the page in Library (`LibraryJump`) | `scripts/library-jump-one-path.sh` + `scripts/tests/library-jump.test.sh` (gate) |
 | No touch-down drag running alongside other gestures (it holds the finger, so Now Playing can't be swiped closed); read the touch point from `LastTouch` |  `scripts/np-no-touch-trackers.sh` + test (gate) |
+| Now Playing's close swipe never waits on screen-wide (window) touch watchers | `scripts/tests/np-close-window-watchers.test.sh` (gate) |
 | Lyric lines sharing one meaning show one page in the meaning sheet (`MeaningPages`) | `scripts/tests/meaning-pages.test.sh` (gate) |
 | Finding the scroll view a view sits in goes through `UIView.enclosingScrollView` | `scripts/one-enclosing-scroll.sh` + test (gate) |
 | Library custom-order drag scrolls the page near the top or bottom edge (`AlbumOrder.edgeScrollSpeed`, `DragEdgeScroller`) | `scripts/tests/album-order.test.sh` (gate) |

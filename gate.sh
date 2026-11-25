@@ -94,6 +94,7 @@ scripts/tests/shared-pieces-left.test.sh || exit 1
 scripts/tests/one-state.test.sh || exit 1
 scripts/no-build-wait-loops.sh || exit 1
 scripts/np-no-touch-trackers.sh || exit 1
+scripts/tests/np-close-window-watchers.test.sh || exit 1
 scripts/tests/np-no-touch-trackers.test.sh || exit 1
 scripts/tests/meaning-pages.test.sh || exit 1
 scripts/one-enclosing-scroll.sh || exit 1
