@@ -107,7 +107,9 @@ struct TrackInfoPopoverView: View {
             ov.albumTitle = album
             ov.genre = genre
             ov.year = year
-            DatabaseStore.setTagOverride(ov, for: track)
+            let edited = ov
+            await MainActor.run { LibraryState.shared.apply(.tags([track.id: edited])) }
+            await LibraryWriter.settled()
             await MediaLibrary.shared.refreshAfterTagEdit()
         }
     }

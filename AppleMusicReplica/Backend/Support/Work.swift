@@ -31,6 +31,7 @@ enum Work {
         }
 
         func flushBlocking() {
+            if isCurrent { return }
             queue.sync {}
         }
     }

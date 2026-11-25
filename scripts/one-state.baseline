@@ -17,11 +17,7 @@ AppleMusicReplica/Backend/Local/MediaLibrary.swift	NotificationCenter.default.po
 AppleMusicReplica/Backend/Playback/PlaybackCoordinator.swift	forName: .AMRLibraryDidRefresh, object: nil, queue: .main
 AppleMusicReplica/Backend/Search/AlbumFactsStore.swift	PlaylistStore.shared.replaceArtwork(file: file, where: belongs)
 AppleMusicReplica/ContentView.swift	.onReceive(NotificationCenter.default.publisher(for: .AMRDownloadBatchCompleted)) { _ in
-AppleMusicReplica/Views/AlbumMergerView.swift	DatabaseStore.mergeAlbums(chosen, intoTitle: targetTitle, albumArtist: targetArtist)
-AppleMusicReplica/Views/AlbumMergerView.swift	DatabaseStore.mergeAlbums(group,
-AppleMusicReplica/Views/AlbumMergerView.swift	DatabaseStore.unmergeAlbums(recordID: record.id)
 AppleMusicReplica/Views/LocalAlbumView.swift	libraryWatch = library.albumIndexDidChange.sink { [weak self] in
 AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverride(nil, for: item)
 AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverride(ov, for: item)
 AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverrides(updates)
-AppleMusicReplica/Views/TrackInfoPopoverView.swift	DatabaseStore.setTagOverride(ov, for: track)

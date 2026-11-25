@@ -5,6 +5,7 @@ enum LibraryChange: Sendable {
     case albums([LocalAlbum])
     case tags([String: DatabaseStore.TagOverride?])
     case merge(albumIDs: [String], title: String, artist: String?)
+    case unmerge(recordID: String)
     case cover(albumID: String, URL?)
     case favorite(MediaItem, Bool)
     case favorites(Set<String>, kept: [MediaItem])
@@ -22,25 +23,32 @@ struct LibraryWriter: Sendable {
     var merge: @Sendable ([LocalAlbum], String, String?) -> Void
     var favorite: @MainActor @Sendable (MediaItem, Bool) -> Void
     var remember: @MainActor @Sendable ([MediaItem]) -> Void = { _ in }
+    var unmerge: @Sendable (String) -> Void = { _ in }
+
+    static func settled() async { await Work.io.flush() }
 
     static let disk = LibraryWriter(
         tags: { edits in
             var keyed: [String: DatabaseStore.TagOverride?] = [:]
             for (item, override) in edits { keyed[DatabaseStore.overrideKey(for: item)] = .some(override) }
             DatabaseStore.writeTagOverridesFile(keyed)
-            Work.later(.userInitiated) { DatabaseStore.applyOverridesToEntriesAndPersist() }
+            Work.io.write { DatabaseStore.applyOverridesToEntriesAndPersist() }
         },
         merge: { albums, title, artist in
-            Work.later(.userInitiated) { DatabaseStore.mergeAlbums(albums, intoTitle: title, albumArtist: artist) }
+            Work.io.write { DatabaseStore.mergeAlbums(albums, intoTitle: title, albumArtist: artist) }
         },
         favorite: { item, on in
             let store = FavoritesStore.shared
             if store.isFavorite(songID: item.id) != on { store.toggle(item) }
         },
-        remember: { items in FavoritesStore.shared.remember(items) })
+        remember: { items in FavoritesStore.shared.remember(items) },
+        unmerge: { recordID in
+            Work.io.write { DatabaseStore.unmergeAlbums(recordID: recordID) }
+        })
 
     static let memoryOnly = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in })
 }
+
 
 @MainActor
 @Observable
@@ -139,6 +147,8 @@ final class LibraryState {
             applyTags(edits)
         case .merge(let ids, let title, let artist):
             applyMerge(ids, title: title, artist: artist)
+        case .unmerge(let recordID):
+            writer.unmerge(recordID)
         case .cover(let id, let url):
             applyCover(resolve(id), url)
         case .favorite(let item, let on):
@@ -201,7 +211,7 @@ final class LibraryState {
     }
 
     private func applyTags(_ edits: [String: DatabaseStore.TagOverride?]) {
-        let written = edits.compactMap { id, override in songs[id].map { ($0, override) } }
+        let written = edits.compactMap { id, override in song(id).map { ($0, override) } }
         if !written.isEmpty { writer.tags(written) }
         retag(edits.compactMapValues { $0 })
     }

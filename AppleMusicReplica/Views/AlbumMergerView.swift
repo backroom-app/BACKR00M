@@ -125,9 +125,10 @@ struct AlbumMergerView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Merge") {
                         let chosen = library.albums.filter { selectedAlbumIDs.contains($0.id) }
-                        DatabaseStore.mergeAlbums(chosen, intoTitle: targetTitle, albumArtist: targetArtist)
-                        mergeRecords = DatabaseStore.loadMergeRecords()
+                        LibraryState.shared.apply(.merge(albumIDs: chosen.map(\.id), title: targetTitle, artist: targetArtist))
                         Task {
+                            await LibraryWriter.settled()
+                            mergeRecords = DatabaseStore.loadMergeRecords()
                             await library.refresh()
                             if dismissAfterMerge { dismiss() }
                         }
@@ -151,11 +152,12 @@ struct AlbumMergerView: View {
                 Button("Merge", role: .destructive) {
                     guard let group = suggestedMerge else { return }
                     suggestedMerge = nil
-                    DatabaseStore.mergeAlbums(group,
-                                              intoTitle: group[0].title,
-                                              albumArtist: group[0].artistName)
-                    mergeRecords = DatabaseStore.loadMergeRecords()
-                    Task { await library.refresh() }
+                    LibraryState.shared.apply(.merge(albumIDs: group.map(\.id), title: group[0].title, artist: group[0].artistName))
+                    Task {
+                        await LibraryWriter.settled()
+                        mergeRecords = DatabaseStore.loadMergeRecords()
+                        await library.refresh()
+                    }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
@@ -168,9 +170,12 @@ struct AlbumMergerView: View {
                 Button("Unmerge", role: .destructive) {
                     guard let record = unmergingRecord else { return }
                     unmergingRecord = nil
-                    DatabaseStore.unmergeAlbums(recordID: record.id)
-                    mergeRecords = DatabaseStore.loadMergeRecords()
-                    Task { await library.refresh() }
+                    LibraryState.shared.apply(.unmerge(recordID: record.id))
+                    Task {
+                        await LibraryWriter.settled()
+                        mergeRecords = DatabaseStore.loadMergeRecords()
+                        await library.refresh()
+                    }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
