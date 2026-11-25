@@ -78,6 +78,15 @@ struct ArtworkView: View {
         return resolved
     }
 
+    static let albumHeaderSide: CGFloat = 254
+
+    static func warmFile(_ url: URL, size: CGFloat) {
+        guard url.isFileURL else { return }
+        let maxPixel = CGFloat(max(64, ArtworkCache.pixels(for: size)))
+        guard cachedFileImage(url, maxPixel: maxPixel) == nil else { return }
+        Task { _ = await resolvedFileImage(url, maxPixel: maxPixel) }
+    }
+
     static func cachedFileImage(_ url: URL, maxPixel: CGFloat) -> UIImage? {
         ImageStore.shared.image(fileKey(url, bucket: max(64, Int(maxPixel.rounded(.up)))))
     }
