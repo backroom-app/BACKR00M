@@ -4,6 +4,3 @@ AppleMusicReplica/Backend/Local/MediaLibrary.swift	albumIndexDidChange.send()
 AppleMusicReplica/Backend/Local/MediaLibrary.swift	if oldValue != isScanning { albumIndexDidChange.send() }
 AppleMusicReplica/Backend/Local/MediaLibrary.swift	let albumIndexDidChange = PassthroughSubject<Void, Never>()
 AppleMusicReplica/Views/LocalAlbumView.swift	libraryWatch = library.albumIndexDidChange.sink { [weak self] in
-AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverride(nil, for: item)
-AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverride(ov, for: item)
-AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverrides(updates)

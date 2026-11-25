@@ -206,7 +206,7 @@ struct TagEditorPopoverView: View {
                 year: Int(yearText),
                 customArtworkPath: customArtworkPath
             )
-            DatabaseStore.setTagOverride(ov, for: item)
+            LibraryState.shared.apply(.tags([item.id: ov]))
         case .album(let album):
             let current = DatabaseStore.loadTagOverrides()
             var updates: [String: DatabaseStore.TagOverride?] = [:]
@@ -215,18 +215,18 @@ struct TagEditorPopoverView: View {
             let cleanGenre = genre.trimmingCharacters(in: .whitespacesAndNewlines)
             let parsedYear = Int(yearText)
             for track in album.tracks {
-                let k = DatabaseStore.overrideKey(for: track)
-                var ov = current[k] ?? DatabaseStore.TagOverride()
+                var ov = current[DatabaseStore.overrideKey(for: track)] ?? DatabaseStore.TagOverride()
                 if !cleanAlbum.isEmpty { ov.albumTitle = cleanAlbum }
                 if !cleanAlbumArtist.isEmpty { ov.albumArtistName = cleanAlbumArtist }
                 if !cleanGenre.isEmpty { ov.genre = cleanGenre }
                 if let parsedYear { ov.year = parsedYear }
                 if let customArtworkPath { ov.customArtworkPath = customArtworkPath }
-                updates[k] = ov
+                updates[track.id] = .some(ov)
             }
-            DatabaseStore.setTagOverrides(updates)
+            LibraryState.shared.apply(.tags(updates))
         }
         Task {
+            await LibraryWriter.settled()
             await MediaLibrary.shared.refresh()
             dismiss()
         }
@@ -235,17 +235,17 @@ struct TagEditorPopoverView: View {
     private func resetOverrides() {
         switch mode {
         case .track(let item):
-            DatabaseStore.setTagOverride(nil, for: item)
+            let cleared: [String: DatabaseStore.TagOverride?] = [item.id: nil]
+            LibraryState.shared.apply(.tags(cleared))
         case .album(let album):
             var updates: [String: DatabaseStore.TagOverride?] = [:]
             for track in album.tracks {
-                updates[DatabaseStore.overrideKey(for: track)] = nil
+                updates[track.id] = .some(nil)
             }
-            DatabaseStore.setTagOverrides(updates)
+            LibraryState.shared.apply(.tags(updates))
         }
         Task {
-            // Overrides live in the database, not the files: regroup from
-            // cache like the single-track save — no folder rescan.
+            await LibraryWriter.settled()
             await MediaLibrary.shared.refreshAfterTagEdit()
             dismiss()
         }
