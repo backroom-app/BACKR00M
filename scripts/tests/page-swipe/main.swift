@@ -40,5 +40,6 @@ expect(forward.ended(velocity: 600, index: 1, count: 4, now: start.addingTimeInt
        "ping pong: catching that slide and flicking back keeps the page")
 fidget()
 caughtWhereSeen()
+releaseIsSeamless()
 if failures > 0 { exit(1) }
 print("page-swipe: ok")
