@@ -70,6 +70,7 @@ enum Work {
     static func watchMainThread(
         limit: TimeInterval,
         interval: TimeInterval,
+        onHang: (@Sendable () -> Void)? = nil,
         onStall: @escaping @Sendable (_ lagMilliseconds: Int) -> Void
     ) {
         Thread.detachNewThread {
@@ -77,7 +78,12 @@ enum Work {
                 let sent = CFAbsoluteTimeGetCurrent()
                 let done = DispatchSemaphore(value: 0)
                 DispatchQueue.main.async { done.signal() }
-                done.wait()
+                if let onHang, done.wait(timeout: .now() + 2) == .timedOut {
+                    onHang()
+                    done.wait()
+                } else if onHang == nil {
+                    done.wait()
+                }
                 let lag = CFAbsoluteTimeGetCurrent() - sent
                 if lag > limit { onStall(Int(lag * 1000)) }
                 Thread.sleep(forTimeInterval: interval)
