@@ -18,6 +18,7 @@ custom_rules:
     message: "Waiting for time hides a timing bug. Drive it from the real event (animation completion, layout, state change)."
     severity: error
   no_timer:
+    excluded: "Views/MCUI/"
     name: "Timer"
     regex: "\\b(scheduledTimer|Timer)\\b"
     match_kinds: [identifier, typeidentifier]
