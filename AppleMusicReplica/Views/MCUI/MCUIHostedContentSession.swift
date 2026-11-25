@@ -44,7 +44,7 @@ extension MCUI.NPVM {
 
         // 0x1ce0be3d8, 0x1ce0be66c
         deinit {
-            let viewController = MCUI.UncheckedWeak(value: self.viewController)   // 0x1ce0be4b4, 0x1ce0be4bc, 0x1ce0be4d4
+            let viewController = MCUI.UncheckedWeak<UIViewController>(value: self.viewController)   // 0x1ce0be4b4, 0x1ce0be4bc, 0x1ce0be4d4
             Task { @MainActor in _ = viewController }   // 0x1ce0be610, 0x1ce0bf5c8, 0x1cdfe5d14, 0x1cdfe5da8
         }
 
