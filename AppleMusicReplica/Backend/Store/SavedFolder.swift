@@ -9,6 +9,7 @@ final class SavedFolder<Value: Codable & Sendable>: @unchecked Sendable {
     let directory: URL
     private let format: SavedFileFormat<Value>
     private let pending = Locked<[String: Change]>([:])
+    private let clearing = Locked(0)
 
     init(directory: URL, format: SavedFileFormat<Value> = .json) {
         self.directory = directory
@@ -25,15 +26,22 @@ final class SavedFolder<Value: Codable & Sendable>: @unchecked Sendable {
         case .remove: return nil
         case nil: break
         }
+        if clearing.current > 0 { return nil }
         guard let data = try? Data(contentsOf: url(name)) else { return nil }
-        return try? format.decode(data)
+        guard let decoded = try? format.decode(data) else {
+            #if DEBUG
+            TouchLog.log("saved unreadable \(name)")
+            #endif
+            return nil
+        }
+        return decoded
     }
 
     func exists(_ name: String) -> Bool {
         switch pending.withLock({ $0[name] }) {
         case .save: return true
         case .remove: return false
-        case nil: return FileManager.default.fileExists(atPath: url(name).path)
+        case nil: return clearing.current == 0 && FileManager.default.fileExists(atPath: url(name).path)
         }
     }
 
@@ -49,8 +57,13 @@ final class SavedFolder<Value: Codable & Sendable>: @unchecked Sendable {
         pending.withLock { staged in
             for name in staged.keys { staged[name] = .remove }
         }
+        clearing.withLock { $0 += 1 }
         let directory = directory
-        Work.io.write { try? FileManager.default.removeItem(at: directory) }
+        let clearing = clearing
+        Work.io.write {
+            try? FileManager.default.removeItem(at: directory)
+            clearing.withLock { $0 -= 1 }
+        }
     }
 
     private func stage(_ change: Change, for name: String) {
@@ -75,6 +88,9 @@ final class SavedFolder<Value: Codable & Sendable>: @unchecked Sendable {
                 try data.write(to: target, options: .atomic)
             } catch {
                 SavedFiles.log.error("\(target.lastPathComponent, privacy: .public) was not saved: \(error.localizedDescription, privacy: .public)")
+                #if DEBUG
+                TouchLog.log("saved write failed \(target.lastPathComponent)")
+                #endif
             }
         }
     }
