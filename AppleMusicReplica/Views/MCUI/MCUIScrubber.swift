@@ -301,6 +301,9 @@ extension MCUI.ScrubberInteractionViewModel {
 func fn_1ce054f64(_ timer: Timer, _ interactionModel: MCUI.ScrubberInteractionViewModel?) {
     timer.invalidate()
     guard let interactionModel else { return }
+    #if DEBUG
+    TouchLog.log("mcui scrub tooltip timer fired shown=\(interactionModel.isTooltipPresented) state=\(interactionModel.playhead.scrubState.rawValue)")
+    #endif
     // 0x1ce202da0
     if interactionModel.isTooltipPresented {
         let presented = false
@@ -497,6 +500,9 @@ extension MCUI {
             func mediaTimelineControlWillBeginChanging(_ control: AVMediaTimelineControl) {
                 // 0x1ce073104, 0x1cdeb13fc, 0x1d00e5100
                 logger_1e6378348.info("MediaTimelineControl.Coordinator: will begin changing (min=\(Double(self.minValue)), max=\(Double(self.maxValue)))")
+                #if DEBUG
+                TouchLog.log("mcui scrub tracking start value=\(currentValue) max=\(maxValue) fineStyle=\(control.fineScrubbingStyle) size=\(control.bounds.size) scale=\(viewModel.interactionModel.scrubberScale) tooltipShown=\(viewModel.interactionModel.isTooltipPresented)")
+                #endif
                 scrubState = .tracking
                 let interactionModel = viewModel.interactionModel
                 // 0x1ce2028e0
@@ -529,6 +535,9 @@ extension MCUI {
             func mediaTimelineControlDidEndChanging(_ control: AVMediaTimelineControl) {
                 // 0x1ce073104, 0x1cdeb13fc
                 logger_1e6378348.info("MediaTimelineControl.Coordinator: did end tracking")
+                #if DEBUG
+                TouchLog.log("mcui scrub tracking end value=\(currentValue) size=\(control.bounds.size) scale=\(viewModel.interactionModel.scrubberScale) sensitivity=\(viewModel.scrubSensitivity.rawValue)")
+                #endif
                 scrubState = .decelerating
                 let interactionModel = viewModel.interactionModel
                 // 0x1ce2028e0
@@ -544,6 +553,9 @@ extension MCUI {
 
             // 0x1ce05b754, 0x1ce07e2f4
             func mediaTimelineControl(_ control: AVMediaTimelineControl, didChangeScrubbingRate rate: UInt) {
+                #if DEBUG
+                TouchLog.log("mcui scrub sensitivity rate=\(rate) fineStyle=\(control.fineScrubbingStyle)")
+                #endif
                 // 0x1ce202af8, 0x1ce080538, 0x1ce04d7dc
                 viewModel.scrubSensitivity = ScrubSensitivity(rawValue: rate)
             }
@@ -561,6 +573,9 @@ extension MCUI {
             func mediaTimelineControlDidEndDecelerating(_ control: AVMediaTimelineControl) {
                 // 0x1ce073104, 0x1cdeb13fc
                 logger_1e6378348.info("MediaTimelineControl.Coordinator: finished decelerating")
+                #if DEBUG
+                TouchLog.log("mcui scrub idle value=\(currentValue) size=\(control.bounds.size)")
+                #endif
                 scrubState = .idle
                 let interactionModel = viewModel.interactionModel
                 // 0x1ce2028e0
@@ -1624,6 +1639,9 @@ extension MCUI.ScrubberInteractionViewModel {
         guard oldValue != isTooltipPresented else { return }
         // 0x1cdeb13fc
         logger_1e6378348.log("ScrubberInteractionViewModel.isTooltipPresented changed to \(self.isTooltipPresented)")
+        #if DEBUG
+        TouchLog.log("mcui scrub tooltip \(isTooltipPresented ? "shown" : "hidden") reason state=\(playhead.scrubState.rawValue) session=\(String(describing: tooltipSession)) measuring=\(intervalMeasurementStartTime != nil) timerPending=\(tooltipTimer?.isValid == true)")
+        #endif
     }
 
     // 0x1ce055200
@@ -2006,6 +2024,9 @@ extension MCUI.ScrubberTooltipModifier.ContentView {
         .onGeometryChange(for: Int.self) { proxy in
             Int(proxy.size.width)
         } action: { newValue in
+            #if DEBUG
+            TouchLog.log("mcui scrub tooltip width=\(newValue) was=\(modifier.tooltipWidth) shown=\(viewModel.isTooltipPresented)")
+            #endif
             withAnimation(nil) {
                 modifier.tooltipWidth = Double(newValue)
             }
@@ -2664,6 +2685,9 @@ extension MCUI.ScrubberInteractionViewModel {
     func fn_1ce0521b8() {
         // 0x1ce2028e0, 0x1ce2029f0, 0x1cdff31bc
         scrubberScale = playhead.scrubState == .tracking ? 1.05 : 1
+        #if DEBUG
+        TouchLog.log("mcui scrub scale=\(scrubberScale) state=\(playhead.scrubState.rawValue)")
+        #endif
     }
 
     // 0x1ce05717c
