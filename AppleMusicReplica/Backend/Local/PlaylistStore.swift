@@ -41,6 +41,7 @@ final class PlaylistStore: ObservableObject {
         let stored = Self.file.value ?? []
         playlists = Self.restoredPlaylists(stored)
         if playlists != stored { persist() }
+        LibraryMirrors.watch(self)
     }
 
     nonisolated static func restoredPlaylists(_ playlists: [UserPlaylist]) -> [UserPlaylist] {
