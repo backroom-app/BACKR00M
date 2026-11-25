@@ -570,7 +570,7 @@ func fn_1d01784d0(_ view: UIView, _ edge: NSDirectionalRectEdge, extent: CGFloat
     precondition([1, 2, 4, 8].contains(edge.rawValue))                       // 0x1862b3a64
     precondition(extent >= 0)                                                 // 0x1862b3a80
     let rectEdge = mcuiUIRectEdgeFromDirectionalRectEdge!(edge.rawValue, view._shouldReverseLayoutDirection())   // 0x1849c0b30, 0x1849c0b3c
-    return view._edgeInsetsForBarLayoutRegion(onEdge: UIRectEdge(rawValue: rectEdge), withExtent: extent)   // 0x1849c0bfc
+    return view._edgeInsetsForBarLayoutRegion(on: UIRectEdge(rawValue: rectEdge), withExtent: extent)   // 0x1849c0bfc
 }
 
 // 0x18569a040
