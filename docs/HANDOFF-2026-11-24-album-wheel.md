@@ -16,14 +16,14 @@ The album page's button row is a wheel of glass carts (local albums only, when t
 - Backs show while spinning (mirrored icon/text), carts fade out toward the back.
 - Glass in the wheel is not interactive (interactive glass swelled on press and pulled away from the white).
 - Swipe = half rotation (200pt drag) landing with the original spring (response 0.55, damping 0.8, run by FrameDriver so it can be caught). Flick = first fidget version: extra half turns for every 700 pt/s over 400, up to 6 total, cubic ease-out. Owner rejected faster defaults and the capped one-rotation version.
-- Soft haptic from Stats (`PageSwipeHaptic`, shared with Stats and swipe pages) when a swipe takes, and when a cart swings to the front during a spin.
+- Haptics: `PageSwipeHaptic` (shared with Stats and swipe pages): full-strength soft tap when a swipe takes; firm tick 1 per half turn on normal swipes, 5 per half turn on fast spins. Flick needs 850 pt/s per extra half turn over 400.
 - Spin is driven by `FrameDriver` (display link), not SwiftUI animation, so it can be caught.
 
 ## Gate rules added
 - Page swipes (files using `PageSwipeDrag()`) may not make their own haptic; use `PageSwipeHaptic` (`scripts/page-swipe-one-path.sh` + `scripts/tests/page-swipe-guard.test.sh`).
 
 ## State at handoff
-- Latest build on the phone has everything above; owner to confirm it feels like the originals.
+- Done (owner, Nov 24 night). Latest build has everything above.
 - Debug helper: launch with env `AMR_WHEELSPIN=-60` to freeze the wheel mid-spin for a screenshot (`pymobiledevice3 developer dvt screenshot`). Relaunch without it afterwards, and don't relaunch while the owner is using the phone.
 
 ## Owner preferences learned
