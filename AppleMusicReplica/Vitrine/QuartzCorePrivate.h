@@ -34,11 +34,31 @@ extern NSString * const kCAFilterInputColor;
 
 @interface CAFilter : NSObject
 - (instancetype)initWithType:(NSString *)type;
+@property (copy) NSString *name;
 @end
 
 @interface CABackdropLayer : CALayer
 @property (copy) NSString *groupName;
 @property BOOL captureOnly;
+@property CGFloat scale;
+@property BOOL allowsInPlaceFiltering;
+@end
+
+extern NSString * const kCAFilterVariableBlur;
+extern NSString * const kCAFilterVibrantColorMatrix;
+
+typedef struct CAColorMatrix {
+    float m11, m12, m13, m14, m15;
+    float m21, m22, m23, m24, m25;
+    float m31, m32, m33, m34, m35;
+    float m41, m42, m43, m44, m45;
+} CAColorMatrix;
+
+extern CAColorMatrix CAColorMatrixMakeSaturation(float saturation);
+extern CAColorMatrix CAColorMatrixConcat(CAColorMatrix a, CAColorMatrix b);
+
+@interface NSValue (AMRCAColorMatrix)
++ (NSValue *)valueWithCAColorMatrix:(CAColorMatrix)matrix;
 @end
 
 extern NSString * const kCASnapshotContextId;
