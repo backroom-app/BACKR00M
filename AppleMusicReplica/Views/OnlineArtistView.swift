@@ -40,6 +40,11 @@ struct OnlineArtistView: View {
     /// gates this any more; a miss keeps the plain name (the feature spec's
     /// fallback). Cached on disk per artist ID.
     @State private var logoFile: URL?
+    @State private var logoImage: UIImage?
+
+    private static func logoKey(_ file: URL) -> ImageKey {
+        ImageKey(source: ImageSource(file), pixels: 0, variant: .plain)
+    }
 
     init(artist: OnlineArtist) {
         self.artist = artist
@@ -49,7 +54,9 @@ struct OnlineArtistView: View {
         _videos = State(initialValue: content.videos)
         _bannerURL = State(initialValue: content.bannerURL)
         _page = State(initialValue: content.page)
-        _logoFile = State(initialValue: ArtistLogo.cachedFile(artistID: artist.artistID))
+        let cachedLogo = ArtistLogo.cachedFile(artistID: artist.artistID)
+        _logoFile = State(initialValue: cachedLogo)
+        _logoImage = State(initialValue: cachedLogo.flatMap { ImageStore.shared.image(Self.logoKey($0)) })
         _isLoading = State(initialValue: false)
     }
 
@@ -140,6 +147,7 @@ struct OnlineArtistView: View {
         // declared on this pushed screen duplicates it on iOS 18+.
         .navigationDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
         .task { await load() }
+        .task(id: logoFile) { await loadLogoImage() }
         .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         .usesToolbarBackgroundSetting()
     }
@@ -182,13 +190,13 @@ struct OnlineArtistView: View {
                 // Always on (owner decision): the artist's own lettering is
                 // not a feature you can switch off, so the only condition
                 // left is whether we HAVE a logo file.
-                if let logoFile {
+                if let logoImage {
                     // The artist's own lettering (same asset Apple Music
                     // shows). Cap the visual width at the trace text slot so
                     // a wide wordmark never collides with the play FAB; the
                     // lettering itself keeps its true aspect. Crossfades in —
                     // the plain name below never disappears first.
-                    Image(uiImage: UIImage(contentsOfFile: logoFile.path) ?? UIImage())
+                    Image(uiImage: logoImage)
                         .resizable()
                         .scaledToFit()
                         .frame(height: 44)
@@ -221,7 +229,7 @@ struct OnlineArtistView: View {
             }
         }
         // Logo arrival crossfade (downloads land after the page paints).
-        .animation(.easeInOut(duration: 0.3), value: logoFile)
+        .animation(.easeInOut(duration: 0.3), value: logoImage)
         .frame(height: 390)
         .clipped()
         .ignoresSafeArea(edges: .top)
@@ -886,6 +894,24 @@ struct OnlineArtistView: View {
             )
             if let url { await MainActor.run { logoFile = url } }
         }
+    }
+
+    private func loadLogoImage() async {
+        guard let file = logoFile else {
+            logoImage = nil
+            return
+        }
+        let key = Self.logoKey(file)
+        if let hit = ImageStore.shared.image(key) {
+            logoImage = hit
+            return
+        }
+        let payload = await ImageStore.shared.load(key) {
+            guard let image = UIImage(contentsOfFile: file.path) else { return nil }
+            return ImageResult(ImagePayload(image), from: .disk)
+        }
+        guard !Task.isCancelled else { return }
+        logoImage = payload?.image
     }
 
     private func play(_ song: MediaItem) {
