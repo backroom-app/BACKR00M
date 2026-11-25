@@ -108,7 +108,6 @@ struct ListActionSection<Content: View, Footer: View>: View {
 
 enum ListBoxGap {
     static let points: CGFloat = 10
-    static let firstBoxTop: CGFloat = 30
 }
 
 extension View {
@@ -155,6 +154,7 @@ struct ActionPill: View {
     let title: String
     var transparent = false
     let action: () -> Void
+    @Environment(\.wheelDrawsGlass) private var wheelDrawsGlass
 
     var body: some View {
         Button(action: action) {
@@ -174,7 +174,7 @@ struct ActionPill: View {
             }
             .foregroundStyle(transparent ? .white : .black)
             .frame(width: 160, height: 48)
-            .background(transparent ? Color.clear : Color.white, in: Capsule())
+            .background(transparent || wheelDrawsGlass ? Color.clear : Color.white, in: Capsule())
             .actionGlass(in: Capsule())
         }
         .buttonStyle(.plain)
@@ -297,6 +297,8 @@ private struct WheelSlot: ViewModifier, Animatable {
             .opacity(lit)
             .allowsHitTesting(lit > 0.9)
             .frame(width: wide ? 160 : 48, height: 48)
+            .background(wide ? Color.white.opacity(lit) : Color.clear)
+            .clipShape(Capsule())
             .glassEffect(.clear.interactive(), in: Capsule())
             .opacity(min(1, max(0, (depth + 0.2) / 0.4)))
             .scaleEffect(0.55 + 0.45 * near)
