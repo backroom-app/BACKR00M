@@ -714,24 +714,18 @@ enum LyricsService {
     enum GeniusMeanings {
         /// One resolved annotation: the lyric text Genius quoted and its
         /// plain-text meaning. Sendable so it crosses task boundaries freely.
-        struct Referent: Sendable, Equatable {
+        struct Referent: Codable, Sendable, Equatable {
             let fragment: String
             let meaning: String
         }
 
-        /// Resolved referents per track, keyed by `MediaItem.id`. Misses are
-        /// cached too, so a track Genius has nothing for costs one search + one
-        /// referents call per launch instead of one per pane open. Same shape —
-        /// and same `[String: T?]` trap — as the lyrics cache above: a cached
-        /// miss must stick, so presence goes through `contains(_:)`, never a
-        /// nil-comparison.
-        ///
-        /// BOUNDED: 60 entries, the shared LRU. Each entry is a handful of
-        /// short strings, so the footprint is trivial — the bound exists so
-        /// a day-long session cannot grow the map one entry per track played
-        /// forever, and 60 keeps every track reachable in a normal pane-open
-        /// sweep.
-        private static var cache = LRUCache<String, [Referent]?>(limit: 60)
+        private static let store = Store<String, [Referent]>(StorePolicy(
+            name: "GeniusMeanings",
+            version: 1,
+            memoryLimit: 60,
+            isFresh: { _, _ in true },
+            shouldSave: { !$0.isEmpty }
+        ))
 
         /// `lyrics` with `LyricLine.meaning` filled in, or `nil` when Genius had
         /// nothing (or any step failed — silent, per house style). Never blocks
@@ -742,19 +736,23 @@ enum LyricsService {
             return apply(referents, to: lyrics)
         }
 
-        /// Genius referents for a track, from cache when possible. Empty on any
-        /// failure. Presence (and recency) goes through `contains(_:)`, never
-        /// `cache[key]`, so a cached miss still reads as a hit.
         private static func referents(for track: MediaItem) async -> [Referent] {
-            if cache.contains(track.id) {
-                // `value(for:)` is doubly-optional here (cached misses are
-                // nil): collapse once, then default to empty.
-                let hit: [Referent]? = cache.value(for: track.id) ?? nil
-                return hit ?? []
+            let start = CFAbsoluteTimeGetCurrent()
+            if case .fresh(let hit) = store.cached(track.id) {
+                logSource(track, "memory", start)
+                return hit
             }
-            let resolved = await resolveReferents(for: track)
-            cache.set(resolved.isEmpty ? nil : resolved, for: track.id)
+            var source = store.isLoading(track.id) ? "network" : "disk"
+            let resolved = (try? await store.value(track.id) { _ in
+                source = "network"
+                return await resolveReferents(for: track)
+            }) ?? []
+            logSource(track, source, start)
             return resolved
+        }
+
+        private static func logSource(_ track: MediaItem, _ source: String, _ start: CFAbsoluteTime) {
+            TouchLog.log("meanings \(track.id) from \(source) \(Int((CFAbsoluteTimeGetCurrent() - start) * 1000))ms")
         }
 
         /// Annotations come from a lyrics module's `getMeanings`; none installed, none shown.

@@ -1,12 +1,7 @@
 AppleMusicReplica/Backend/Artwork/AnimatedArtworkService.swift	private var appleAlbumCache = LRUCache<String, String>(limit: 200)
-AppleMusicReplica/Backend/Artwork/ArtworkCache.swift	let cache = NSCache<NSURL, UIImage>()
-AppleMusicReplica/Backend/Artwork/ArtworkCache.swift	private let images: NSCache<NSURL, UIImage> = {
 AppleMusicReplica/Backend/Local/AlbumQuality.swift	guard let data = try? JSONEncoder().encode(snapshot) else { return }
-AppleMusicReplica/Backend/Lyrics/LyricsService.swift	private static var cache = LRUCache<String, [Referent]?>(limit: 60)
 AppleMusicReplica/Backend/Search/ApplePlaylist.swift	private var cache = LRUCache<String, ApplePlaylist>(limit: 12)
 AppleMusicReplica/Backend/Search/AppleSearchRanking.swift	private var cache = LRUCache<String, Snapshot>(limit: 30)
 AppleMusicReplica/Backend/Search/AppleSearchSuggestions.swift	private var cache = LRUCache<String, [String]>(limit: 20)
 AppleMusicReplica/Backend/Search/AppleStoreLookup.swift	private var cache = LRUCache<String, MediaItem>(limit: 400)
-AppleMusicReplica/Backend/Search/PlaybackResolver.swift	guard !Task.isCancelled, let data = try? JSONEncoder().encode(snapshot) else { return }
-AppleMusicReplica/Backend/Search/PlaybackResolver.swift	private var cache = LRUCache<String, MediaItem>(limit: 400)
 AppleMusicReplica/Backend/Search/SearchService.swift	private var cache = LRUCache<String, Cached>(limit: 20)
