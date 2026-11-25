@@ -430,6 +430,11 @@ enum DatabaseStore {
         var out = item
         out.artworkURL = customArtURL
         guard let ov else { return out }
+        return applyingFields(ov, to: out)
+    }
+
+    static func applyingFields(_ ov: TagOverride, to item: MediaItem) -> MediaItem {
+        var out = item
         out.title = MediaItem.coalesce(ov.title, item.title) ?? item.title
         out.artistName = MediaItem.coalesce(ov.artistName, item.artistName) ?? item.artistName
         out.albumTitle = MediaItem.coalesce(ov.albumTitle, item.albumTitle)
@@ -836,7 +841,9 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
-    private init() {}
+    private init() {
+        LibraryMirrors.watch(self)
+    }
 
     /// RemoteID (catalogTrack trackID / item.id) -> local file path. Lets streaming
     /// items resolve to their offline copy when played from library/playlist.

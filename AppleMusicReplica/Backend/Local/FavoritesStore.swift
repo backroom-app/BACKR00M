@@ -42,6 +42,7 @@ final class FavoritesStore: ObservableObject {
                 FileDefaults.shared.set(data, forKey: itemsKey)
             }
         }
+        LibraryMirrors.watch(self)
     }
 
     nonisolated static func stableKey(_ id: String) -> String {

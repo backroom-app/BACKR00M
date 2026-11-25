@@ -103,6 +103,7 @@ final class MediaLibrary: ObservableObject {
         didSet {
             guard albums != oldValue else { return }
             libraryVersion += 1
+            LibraryState.shared.apply(.albums(albums))
             if !albums.isEmpty { LaunchProbe.mark("library albums published (\(albums.count))") }
             // Both derived views below are read on every Library/album
             // render (player ticks included) — drop them with the source.
@@ -168,6 +169,7 @@ final class MediaLibrary: ObservableObject {
             #endif
         }
         rebuildAlbumIndex()
+        LibraryState.shared.apply(.albums(albums))
         // Any database write republishes the library (coalesced), so no
         // writer has to remember a refresh call.
         NotificationCenter.default.addObserver(
