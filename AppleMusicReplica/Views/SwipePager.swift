@@ -77,14 +77,21 @@ struct SwipePager<Page: View>: View {
 @MainActor
 enum PageSwipeHaptic {
     private static let generator = UIImpactFeedbackGenerator(style: .soft)
+    private static let ticker = UIImpactFeedbackGenerator(style: .rigid)
 
     static func prepare() {
         generator.prepare()
+        ticker.prepare()
     }
 
     static func fire() {
-        generator.impactOccurred(intensity: 0.5)
+        generator.impactOccurred(intensity: 1)
         generator.prepare()
+    }
+
+    static func tick() {
+        ticker.impactOccurred(intensity: 0.8)
+        ticker.prepare()
     }
 }
 
