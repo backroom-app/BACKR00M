@@ -4,7 +4,7 @@ enum Work {
     static let io = Lane("backroom.io")
 
     final class Lane: Sendable {
-        private let queue: DispatchQueue
+        let queue: DispatchQueue
         private nonisolated(unsafe) let key = DispatchSpecificKey<Void>()
 
         init(_ label: String) {
