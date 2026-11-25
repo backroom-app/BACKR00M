@@ -27,3 +27,7 @@ api_*__*
 
 # Local Claude Code settings (per machine)
 .claude/settings.local.json
+
+# TDD gate: per-machine marker and owner bug list (red proofs in .tdd/red are committed)
+.tdd/checked
+.tdd/open-bugs.json
