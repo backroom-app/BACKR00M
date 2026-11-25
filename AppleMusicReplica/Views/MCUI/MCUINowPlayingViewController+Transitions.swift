@@ -248,6 +248,10 @@ extension MCUI.NowPlayingViewController {
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 import UIKit
 import os
+import SwiftUI
+#if MCUI_APPLE_INTERNAL
+import SwiftUIPrivate
+#endif
 
 extension MCUI.NowPlayingViewController {
     func fn_1ce1b57ec(_ incoming: MCUI.ContentViewController) {
