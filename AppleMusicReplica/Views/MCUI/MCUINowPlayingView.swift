@@ -3089,6 +3089,9 @@ extension MCUI.NowPlayingView {
             func fn_1ce025ed0(_ bounds: CGRect, _ subviews: Subviews) {
                 for subview in subviews {
                     let size = subview.sizeThatFits(ProposedViewSize(width: bounds.width * scale, height: bounds.height * scale))   // 0x1d0148560
+#if DEBUG && MCUI_LIVE
+                    TouchLog.log("mcui artwork frame bounds=\(bounds) scale=\(scale) placed=\(size)")
+#endif
                     subview.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: ProposedViewSize(size))   // 0x1d014e5f0, 0x1d014e600, 0x1d014c980, 0x1d0148570
                 }
             }
@@ -3285,6 +3288,7 @@ extension MCUI {
                 fn_1cdf73184(eyebrowConfiguration)
             }
             .frame(maxWidth: .infinity, alignment: .leading)   // 0x1d0148e60
+            .hidden()   // 0x1ce1f0450
             .overlay(alignment: .center) {   // 0x1d014b9d0
                 fn_1cdf73dc0(eyebrowConfiguration)   // 0x1cdf7dff8, 0x1cdf7e16c
             }
