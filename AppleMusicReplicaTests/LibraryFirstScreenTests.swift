@@ -5,26 +5,46 @@ final class LibraryFirstScreenTests: XCTestCase {
     private let oldHome = "/var/mobile/Containers/Data/Application/OLD"
     private let newHome = "/var/mobile/Containers/Data/Application/NEW"
 
-    private func library(albums count: Int) -> [MediaItem] {
-        (0..<count).flatMap { n -> [MediaItem] in
-            (1...3).map { track in
-                MediaItem(
-                    id: "first-screen-\(n)-\(track)",
-                    title: "Song \(track)",
-                    artistName: "Artist \(n % 7)",
-                    albumTitle: "Album \(String(format: "%03d", (n * 37) % count))",
-                    albumArtistName: "Artist \(n % 7)",
-                    duration: 180,
-                    artworkURL: n % 3 == 0 ? nil
-                        : n % 3 == 1 ? URL(fileURLWithPath: "\(oldHome)/Documents/Artwork/\(n).jpg", isDirectory: false)
-                        : URL(string: "https://example.com/art/\(n).jpg"),
-                    source: .catalogTrack(provider: "test", trackID: "t\(n)-\(track)", streamURL: URL(string: "https://example.com/s/\(n)/\(track)")!),
-                    discNumber: 1,
-                    trackNumber: track,
-                    dateAdded: n % 5 == 0 ? nil : Date(timeIntervalSinceReferenceDate: Double((n * 7919) % 1000) * 60 + Double(track))
-                )
-            }
+    private func artwork(_ n: Int) -> URL? {
+        switch n % 3 {
+        case 0: return nil
+        case 1: return URL(fileURLWithPath: "\(oldHome)/Documents/Artwork/\(n).jpg", isDirectory: false)
+        default: return URL(string: "https://example.com/art/\(n).jpg")
         }
+    }
+
+    private func added(_ n: Int, _ track: Int) -> Date? {
+        guard n % 5 != 0 else { return nil }
+        let minutes = Double((n * 7919) % 1000)
+        return Date(timeIntervalSinceReferenceDate: minutes * 60 + Double(track))
+    }
+
+    private func song(_ n: Int, _ track: Int, of count: Int) -> MediaItem {
+        let artist = "Artist \(n % 7)"
+        let albumTitle = "Album " + String(format: "%03d", (n * 37) % count)
+        let stream = URL(string: "https://example.com/s/\(n)/\(track)")!
+        let source = TrackSource.catalogTrack(provider: "test", trackID: "t\(n)-\(track)", streamURL: stream)
+        return MediaItem(
+            id: "first-screen-\(n)-\(track)",
+            title: "Song \(track)",
+            artistName: artist,
+            albumTitle: albumTitle,
+            albumArtistName: artist,
+            duration: 180,
+            artworkURL: artwork(n),
+            source: source,
+            discNumber: 1,
+            trackNumber: track,
+            dateAdded: added(n, track)
+        )
+    }
+
+    private func library(albums count: Int) -> [MediaItem] {
+        var items: [MediaItem] = []
+        for n in 0..<count {
+            for track in 1...3 { items.append(song(n, track, of: count)) }
+        }
+        return items
     }
 
     private func scratchFile() -> SavedFile<LibraryFirstScreen> {
