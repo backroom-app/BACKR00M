@@ -64,13 +64,19 @@ struct SwipePager<Page: View>: View {
                     .offset(x: drag.dragX + (neighbor > page ? 1 : -1) * drag.pageWidth)
             }
         }
-        .clipped()
+        .clipShape(SidesOnlyClip())
         .gesture(HorizontalPageSwipe(pageCount: count, onChanged: swipeChanged, onEnded: swipeEnded))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { drag.pageWidth = $0 }
         .onChange(of: PagerProgress(neighbor: neighborIndex, fraction: heightProgress), initial: true) { _, progress in
             onProgress(progress)
         }
         .onDisappear { heightDriver.stop() }
+    }
+}
+
+struct SidesOnlyClip: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(rect.insetBy(dx: 0, dy: -10_000))
     }
 }
 
