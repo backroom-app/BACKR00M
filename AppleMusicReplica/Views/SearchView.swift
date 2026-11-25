@@ -83,7 +83,7 @@ struct SearchView: View {
                     if scope == .modules {
                         ModulesScreen(onContentHeight: { modulesContentHeight = $0 })
                             .scrollContentBackground(.hidden)
-                            .contentMargins(.top, 12, for: .scrollContent)
+                            .contentMargins(.top, 0, for: .scrollContent)
                             .frame(height: min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)))
                             .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                             .glassCardSurface(cornerRadius: 34)
