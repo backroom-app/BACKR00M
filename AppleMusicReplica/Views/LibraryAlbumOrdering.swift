@@ -14,13 +14,32 @@ struct LibraryAlbumsHeader: View {
     @Binding var editing: Bool
     let onBeginEditing: () -> Void
     let onReload: () -> Void
+    @State private var toolsHidden = false
 
     var body: some View {
         HStack(spacing: 18) {
             Text(sort == .recentlyAdded ? AlbumSort.recentlyAdded.label : "Albums")
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(.white)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    guard !editing else { return }
+                    withAnimation(.smooth(duration: 0.25)) { toolsHidden.toggle() }
+                }
             Spacer()
+            if !toolsHidden || editing {
+                tools
+                    .transition(.opacity.combined(with: .scale(scale: 0.8)))
+            }
+            HeaderTrailingIcon(systemName: "arrow.clockwise", action: onReload)
+                .opacity(editing ? 0.3 : 1)
+                .disabled(editing)
+        }
+    }
+
+    @ViewBuilder
+    private var tools: some View {
+        HStack(spacing: 18) {
             Menu {
                 Picker("Sort", selection: $sort) {
                     ForEach(AlbumSort.allCases) { Text($0.label).tag($0) }
@@ -40,9 +59,6 @@ struct LibraryAlbumsHeader: View {
                 }
                 TouchLog.log("library album edit \(editing ? "began" : "ended")")
             }
-            HeaderTrailingIcon(systemName: "arrow.clockwise", action: onReload)
-                .opacity(editing ? 0.3 : 1)
-                .disabled(editing)
         }
     }
 }
