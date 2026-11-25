@@ -340,13 +340,13 @@ enum LaunchHooks {
                 NSLog("[AMR-PERF] album open \"%@\" (%d tracks): sort %dms, build %dms, file checks %dms (%d files)",
                       album.title, tracks.count, orderMs, makeMs, existsMs, onDisk)
                 let c0 = CFAbsoluteTimeGetCurrent()
-                let before = AlbumQualityScanner.cached(tracks)
+                let before = await MainActor.run { AlbumQualityScanner.cached(tracks) }
                 let beforeMs = ms(c0)
                 let s0 = CFAbsoluteTimeGetCurrent()
-                _ = await AlbumQualityScanner.scan(tracks)
+                _ = await AlbumQualityScanner.scan(tracks, albumID: album.id)
                 let scanMs = ms(s0)
                 let a0 = CFAbsoluteTimeGetCurrent()
-                _ = AlbumQualityScanner.cached(tracks)
+                _ = await MainActor.run { AlbumQualityScanner.cached(tracks) }
                 NSLog("[AMR-PERF] file info \"%@\": first lookup %dms (%@), scan %dms, lookup after %dms",
                       album.title, beforeMs, before == nil ? "miss" : "saved copy", scanMs, ms(a0))
             }
