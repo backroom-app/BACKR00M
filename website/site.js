@@ -27,14 +27,16 @@
       return Math.max(0, Math.round(window.scrollY + r.top + r.height / 2 - (window.innerHeight + 72) / 2));
     };
     var settling = null;
+    var setY = function (y) { window.scrollTo(0, y); };
     var settleTo = function (to) {
       var from = window.scrollY;
       var start = performance.now();
+      var span = 220 + Math.abs(to - from) * 0.8;
       var step = function (now) {
         if (settling !== step) { return; }
-        var t = Math.min(1, (now - start) / 480);
+        var t = Math.min(1, (now - start) / Math.min(480, span));
         var e = 1 - Math.pow(1 - t, 4);
-        window.scrollTo(0, from + (to - from) * e);
+        setY(from + (to - from) * e);
         if (t < 1) { requestAnimationFrame(step); } else { settling = null; }
       };
       settling = step;
@@ -43,30 +45,51 @@
     var gesture = null;
     var lastSize = 0;
     var prevSize = 0;
+    var release = function (g) {
+      if (g.released) { return; }
+      g.released = true;
+      if (!g.tracking) { return; }
+      var y = window.scrollY;
+      var stop = screensStop();
+      if (y > 0 && y < stop) { settleTo(g.dir > 0 ? stop : 0); }
+    };
     window.addEventListener('wheel', function (event) {
       var size = Math.abs(event.deltaX) + Math.abs(event.deltaY);
       var rising = size > lastSize && lastSize > prevSize;
       prevSize = lastSize;
       lastSize = size;
-      if (!gesture || (!settling && gesture.axis && rising)) { gesture = { x: 0, y: 0, axis: null, acted: false, quiet: null }; }
+      if (!gesture || (gesture.released && rising)) {
+        gesture = { x: 0, y: 0, axis: null, tracking: false, released: false, dir: 0, peak: 0, decay: 0, quiet: null };
+      }
       var g = gesture;
       clearTimeout(g.quiet);
-      g.quiet = setTimeout(function () { if (gesture === g) { gesture = null; } }, 140);
+      g.quiet = setTimeout(function () { release(g); if (gesture === g) { gesture = null; } }, 90);
       g.x += event.deltaX;
       g.y += event.deltaY;
       if (!g.axis && Math.abs(g.x) + Math.abs(g.y) > 4) { g.axis = Math.abs(g.y) > Math.abs(g.x) * 1.5 ? 'y' : 'x'; }
       if (g.axis === 'x') { return; }
+      if (g.released) { if (g.tracking) { event.preventDefault(); } return; }
       var stop = screensStop();
       var y = window.scrollY;
-      var down = g.y > 0;
-      var inZone = down ? y < stop - 2 : y <= stop + 2 && y > 0;
-      if (g.acted || settling) { event.preventDefault(); return; }
-      if (!inZone) { return; }
-      event.preventDefault();
-      if (g.axis === 'y') {
-        g.acted = true;
-        settleTo(down ? stop : 0);
+      var d = event.deltaY;
+      if (!g.tracking && d < 0 && y > stop + 1 && y + d <= stop) {
+        event.preventDefault();
+        settling = null;
+        setY(stop);
+        g.tracking = true;
+        g.released = true;
+        return;
       }
+      var inZone = (y > 0 && y < stop) || (y <= 0 && d > 0) || (y >= stop - 1 && y <= stop + 1 && d < 0);
+      if (!g.tracking && !inZone) { return; }
+      event.preventDefault();
+      g.tracking = true;
+      settling = null;
+      if (Math.abs(d) > 0.5) { g.dir = d > 0 ? 1 : -1; }
+      setY(Math.max(0, Math.min(stop, y + d)));
+      g.peak = Math.max(g.peak, size);
+      g.decay = size < g.peak * 0.5 && size <= prevSize ? g.decay + 1 : 0;
+      if (g.decay >= 3) { release(g); }
     }, { passive: false });
   }
 
