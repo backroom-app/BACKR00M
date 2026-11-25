@@ -309,11 +309,9 @@ struct SearchView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-            }
-            .onDelete { offsets in
-                var list = recentSearches
-                list.remove(atOffsets: offsets)
-                recentSearchesRaw = list.joined(separator: "\n")
+                .deleteSwipeAction {
+                    recentSearchesRaw = recentSearches.filter { $0 != term }.joined(separator: "\n")
+                }
             }
             .listRowInsets(EdgeInsets(top: 0, leading: GlassField.textInset, bottom: 0, trailing: GlassField.textInset))
         } header: {
