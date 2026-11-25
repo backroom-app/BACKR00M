@@ -58,7 +58,6 @@ struct SearchView: View {
     @State private var availableWidth: CGFloat = 0
     @Namespace private var glassMorph
     @State private var shownPhase: SearchGlassPhase = .hidden
-    @State private var listContentHeight: Double = 0
     @State private var switcherHeight: Double = 0
     @State private var morphing = false
     @State private var availableHeight: CGFloat = 0
@@ -110,10 +109,8 @@ struct SearchView: View {
             .toolbar(.hidden, for: .navigationBar)
             .onChange(of: query) { _, newValue in
                 typingPaused = false
-                listContentHeight = 0
                 apply(newValue)
             }
-            .onChange(of: scope) { _, _ in listContentHeight = 0 }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
                 guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
                 keyboardTop = frame.minY
@@ -321,7 +318,6 @@ struct SearchView: View {
             resultRows: isLanding ? recentSearches.count : resultRowCount - suggestions,
             resultRowHeight: isLanding ? 52 : 76,
             keyboardOverlap: keyboardOverlap,
-            measuredContentHeight: listContentHeight,
             availableHeight: availableHeight - switcherHeight
         )
     }
@@ -454,9 +450,6 @@ struct SearchView: View {
                 // The 10 pt bottom padding preserves the measured gap between
                 // the switcher and the first row below it.
                 .contentMargins(.top, 10, for: .scrollContent)
-                .onScrollGeometryChange(for: Double.self) { $0.contentSize.height } action: { _, height in
-                    listContentHeight = height
-                }
                 .scrollDisabled(!scrolls)
                 .contentMargins(.bottom, keyboardOverlap, for: .scrollContent)
                 .frame(height: height)
