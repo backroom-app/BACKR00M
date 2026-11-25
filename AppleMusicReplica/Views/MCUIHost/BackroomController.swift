@@ -3,37 +3,55 @@ import SwiftUI
 import UIKit
 
 @MainActor final class BackroomController: MCUI.NowPlayingController {
-    typealias Lookup = MCUIArtworkLookup
-    typealias HostedContent = EmptyView
+    typealias Lookup = BackroomLookup
+    typealias HostedContent = BackroomHostedView
 
     private let player: PlaybackCoordinator
     private let feed: MCUIFeed
+    private let miniPlayerMenu: BackroomMiniPlayerMenu
 
     init(player: PlaybackCoordinator, feed: MCUIFeed) {
         self.player = player
         self.feed = feed
+        self.miniPlayerMenu = BackroomMiniPlayerMenu(player: player)
+        feed.viewModel.primaryMetadata.showsAccessories = true
+        feed.viewModel.contextMenu.isVisible = true
     }
 
     var viewModel: MCUI.NPVM.NowPlayingViewModel { feed.viewModel }
 
-    var viewProvider: MCUI.ViewProvider<MCUI.NowPlayingLookupID, MCUIArtworkLookup> {
+    var viewProvider: MCUI.ViewProvider<MCUI.NowPlayingLookupID, BackroomLookup> {
         let track = MCUIFrame.track(from: player)
-        let ids = track == nil ? [MCUIFrame.artworkID(for: nil)] : [MCUIFrame.artworkID(for: nil), MCUIFrame.artworkID(for: track)]
-        return MCUI.ViewProvider(ids: ids, lookup: MCUIArtworkLookup(player: player, ids: ids))
+        let artwork = track == nil ? [MCUIFrame.artworkID(for: nil)] : [MCUIFrame.artworkID(for: nil), MCUIFrame.artworkID(for: track)]
+        let ids = artwork + [BackroomItem.favorite, BackroomItem.contextMenu, BackroomItem.lyricsButton, BackroomItem.queueButton]
+        return MCUI.ViewProvider(ids: ids, lookup: BackroomLookup(player: player, hostedContent: viewModel.hostedContent, ids: ids))
     }
 
-    var hostedContent: MCUI.ContentLookup<MCUI.NPVM.NowPlayingHostedContentID, EmptyView> {
-        MCUI.ContentLookup(firstItemID: nil, lookup: { _ in EmptyView() })
+    var hostedContent: MCUI.ContentLookup<MCUI.NPVM.NowPlayingHostedContentID, BackroomHostedView> {
+        let player = player
+        let hosted = viewModel.hostedContent
+        return MCUI.ContentLookup(firstItemID: nil, lookup: { BackroomHostedView(player: player, hostedContent: hosted, content: $0) })
     }
 
-    var miniPlayerContextInteractionDelegate: UIContextMenuInteractionDelegate? { nil }
+    var miniPlayerContextInteractionDelegate: UIContextMenuInteractionDelegate? { miniPlayerMenu }
 
     var footerButtonLayout: MCUI.NowPlayingFooterLayout {
-        MCUI.NowPlayingFooterLayout(layout: .single { _ in MCUI.NowPlayingLayoutBuilder.Component(values: []) })
+        MCUI.NowPlayingFooterLayout(layout: .single { _ in
+            MCUI.NowPlayingLayoutBuilder.Component(values: [
+                .group([.lookup(BackroomItem.lyricsButton), .route, .lookup(BackroomItem.queueButton)])
+            ])
+        })
     }
 
     var metadataAccessoryLayout: MCUI.NowPlayingMetadataAccessoryLayout {
-        MCUI.NowPlayingMetadataAccessoryLayout { _ in MCUI.NowPlayingLayoutBuilder.Component(values: []) }
+        typealias ID = MCUI.NowPlayingMetadataAccessoryID
+        let square = ID.SizingBehavior(value: .square)
+        return MCUI.NowPlayingMetadataAccessoryLayout { _ in
+            MCUI.NowPlayingLayoutBuilder.Component(values: [
+                .single(ID(lookupID: BackroomItem.favorite, sizingBehavior: square)),
+                .single(ID(lookupID: BackroomItem.contextMenu, sizingBehavior: square))
+            ])
+        }
     }
 
     var miniPlayerAccessoryLayout: MCUI.NowPlayingMiniPlayerAccessoryLayout {
@@ -90,21 +108,6 @@ import UIKit
         case .valueChanged(let value): player.setVolume(value._value)
         case .editingBegan, .editingEnded: break
         }
-    }
-}
-
-struct MCUIArtworkLookup: MCUI.ViewLookup {
-    let player: PlaybackCoordinator
-    let ids: [MCUI.NowPlayingLookupID]
-
-    var storage: EmptyView { EmptyView() }
-
-    func view(atIndex index: Int) -> MCUIArtworkTile {
-        let id = ids[index]
-        guard case .external(let trackID) = id.id else {
-            return MCUIArtworkTile(player: player, trackID: nil)
-        }
-        return MCUIArtworkTile(player: player, trackID: trackID)
     }
 }
 
