@@ -15,48 +15,74 @@ struct AlbumQuality: Codable, Equatable, Sendable {
     var isLossless: Bool { label.hasSuffix("Lossless") }
 }
 
+@MainActor
 enum AlbumQualityScanner {
-    private final class Store: @unchecked Sendable {
-        let lock = NSLock()
-        var albums: [String: AlbumQuality] = [:]
-        var byTracks: [String: AlbumQuality] = [:]
-        var loaded = false
+    private struct Saved: Codable, Sendable {
+        let signature: String
+        let quality: AlbumQuality
     }
-    private static let store = Store()
-    private static let storeURL: URL = FileManager.default
-        .urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("album-quality.json")
-    private static let writer = DispatchQueue(label: "backroom.album-quality", qos: .utility)
+
+    private struct NothingToScan: Error {}
+
+    private static let files = Store<String, Saved>(StorePolicy(
+        name: "AlbumQuality",
+        version: 1,
+        memoryLimit: 4000,
+        isFresh: { _, _ in true }
+    ))
 
     static func cached(_ tracks: [MediaItem]) -> AlbumQuality? {
-        let key = trackKey(tracks)
-        return store.lock.withLock { store.byTracks[key] }
+        files.cached(key(tracks)).value?.quality
     }
 
-    static func preload(_ albums: [[MediaItem]]) {
-        loadIfNeeded()
-        var found: [String: AlbumQuality] = [:]
-        for tracks in albums {
-            let signature = signature(tracks)
-            if let hit = store.lock.withLock({ store.albums[signature] }) {
-                found[trackKey(tracks)] = hit
+    nonisolated static func preload(_ albums: [[MediaItem]]) {
+        let keys = albums.map { key($0) }
+        Task(priority: .utility) { @MainActor in
+            for key in keys {
+                guard case .notReady = files.cached(key) else { continue }
+                _ = try? await files.value(key, load: { _ in throw NothingToScan() })
             }
         }
-        store.lock.withLock { store.byTracks.merge(found) { _, fresh in fresh } }
     }
 
     /// Scan every file-backed track (in the order given) and report the
     /// majority label. Nil when no track is a readable local file.
     /// Runs off the main actor: file reads, hashing and JSON happen here.
-    static func scan(_ tracks: [MediaItem]) async -> AlbumQuality? {
-        loadIfNeeded()
-        let key = signature(tracks)
-        let byTracksKey = trackKey(tracks)
-        let hit = store.lock.withLock { store.albums[key] }
-        if let hit {
-            store.lock.withLock { store.byTracks[byTracksKey] = hit }
-            return hit
+    static func scan(_ tracks: [MediaItem], albumID: String) async -> AlbumQuality? {
+        let start = CFAbsoluteTimeGetCurrent()
+        let key = key(tracks)
+        var source = files.cached(key).value == nil ? "disk" : "memory"
+        let current = await Task.detached(priority: .userInitiated) { signature(tracks) }.value
+        let saved = try? await files.value(key, load: { _ in
+            source = "read"
+            return try await readOffMain(tracks, signature: current)
+        })
+        if let saved, saved.signature == current {
+            logSource(albumID, source, start)
+            return saved.quality
         }
+        source = "read"
+        guard let fresh = try? await readOffMain(tracks, signature: current) else {
+            files.invalidate(key)
+            logSource(albumID, source, start)
+            return nil
+        }
+        files.put(fresh, for: key)
+        logSource(albumID, source, start)
+        return fresh.quality
+    }
+
+    private static func logSource(_ albumID: String, _ source: String, _ start: CFAbsoluteTime) {
+        TouchLog.log("album quality \(albumID) from \(source) \(Int((CFAbsoluteTimeGetCurrent() - start) * 1000))ms")
+    }
+
+    private static func readOffMain(_ tracks: [MediaItem], signature: String) async throws -> Saved {
+        try await Task.detached(priority: .utility) {
+            try await read(tracks, signature: signature)
+        }.value
+    }
+
+    nonisolated private static func read(_ tracks: [MediaItem], signature: String) async throws -> Saved {
         var rows: [AlbumQuality.Row] = []
         var counts: [String: Int] = [:]
         for track in tracks {
@@ -69,55 +95,36 @@ enum AlbumQualityScanner {
         let rank = ["Hi-Res Lossless": 2, "Lossless": 1]
         guard let best = counts.max(by: {
             ($0.value, rank[$0.key] ?? 0) < ($1.value, rank[$1.key] ?? 0)
-        }) else {
-            store.lock.withLock { store.byTracks[byTracksKey] = nil }
-            return nil
-        }
-        let result = AlbumQuality(label: best.key, rows: rows)
-        save(adding: result, for: key, byTracksKey: byTracksKey)
-        return result
+        }) else { throw NothingToScan() }
+        return Saved(signature: signature, quality: AlbumQuality(label: best.key, rows: rows))
     }
 
-    private static func trackKey(_ tracks: [MediaItem]) -> String {
-        tracks.map(\.id).sorted().joined(separator: "\n")
+    nonisolated private static func key(_ tracks: [MediaItem]) -> String {
+        let text = tracks.map { track in
+            "\(track.id)|\(track.dateAdded?.timeIntervalSince1970 ?? 0)|\(track.duration ?? 0)"
+        }.sorted().joined(separator: "\n")
+        return digest(text)
     }
 
-    private static func signature(_ tracks: [MediaItem]) -> String {
+    nonisolated private static func signature(_ tracks: [MediaItem]) -> String {
         let text = tracks.map { track -> String in
             guard case .localFile(let url) = track.source else { return "-" }
             return stamp(url)
         }.sorted().joined(separator: "\n")
-        return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+        return digest(text)
     }
 
-    private static func stamp(_ url: URL) -> String {
-        let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
-            .contentModificationDate?.timeIntervalSince1970 ?? 0
-        return "\(DatabaseStore.canonicalOverrideKey(url.path))|\(modified)"
+    nonisolated private static func digest(_ text: String) -> String {
+        SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    private static func loadIfNeeded() {
-        store.lock.lock(); defer { store.lock.unlock() }
-        guard !store.loaded else { return }
-        store.loaded = true
-        guard let data = try? Data(contentsOf: storeURL),
-              let decoded = try? JSONDecoder().decode([String: AlbumQuality].self, from: data) else { return }
-        store.albums = decoded
+    nonisolated private static func stamp(_ url: URL) -> String {
+        let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+        let modified = values?.contentModificationDate?.timeIntervalSince1970 ?? 0
+        return "\(DatabaseStore.canonicalOverrideKey(url.path))|\(modified)|\(values?.fileSize ?? 0)"
     }
 
-    private static func save(adding result: AlbumQuality, for key: String, byTracksKey: String) {
-        store.lock.withLock {
-            store.albums[key] = result
-            store.byTracks[byTracksKey] = result
-        }
-        writer.async {
-            let snapshot = store.lock.withLock { store.albums }
-            guard let data = try? JSONEncoder().encode(snapshot) else { return }
-            try? data.write(to: storeURL, options: .atomic)
-        }
-    }
-
-    private static func quality(of url: URL) async -> (label: String, detail: String)? {
+    nonisolated private static func quality(of url: URL) async -> (label: String, detail: String)? {
         let asset = AVURLAsset(url: url)
         guard let audio = (try? await asset.loadTracks(withMediaType: .audio))?.first,
               let desc = (try? await audio.load(.formatDescriptions))?.first,
