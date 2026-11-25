@@ -1,6 +1,6 @@
 # Handoff: album button wheel (Nov 24 2026, night)
 
-Read this first in the next chat about the album page buttons.
+Hand-off for the next chat about the album page buttons.
 
 ## What it is
 The album page's button row is a wheel of glass carts (local albums only, when they have the third button).
