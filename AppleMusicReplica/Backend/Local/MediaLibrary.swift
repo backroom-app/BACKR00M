@@ -108,6 +108,7 @@ final class MediaLibrary: ObservableObject {
             // render (player ticks included) — drop them with the source.
             recentCache = nil
             rebuildAlbumIndex()
+            if isFullyLoaded { saveFirstScreen() }
         }
     }
     private(set) var libraryVersion = 0
@@ -118,13 +119,21 @@ final class MediaLibrary: ObservableObject {
     private var recentCache: [LocalAlbum]?
     var recentAlbums: [LocalAlbum] {
         if let hit = recentCache { return hit }
-        let sorted = albums.sorted {
-            let l = $0.tracks.compactMap(\.dateAdded).max() ?? .distantPast
-            let r = $1.tracks.compactMap(\.dateAdded).max() ?? .distantPast
-            return l > r
-        }
+        let sorted = Self.recentIndices(albums).map { albums[$0] }
         recentCache = sorted
         return sorted
+    }
+
+    nonisolated static func recentIndices(_ albums: [LocalAlbum]) -> [Int] {
+        let newest = albums.map { $0.tracks.compactMap(\.dateAdded).max() ?? .distantPast }
+        return albums.indices.sorted { newest[$0] > newest[$1] }
+    }
+
+    private(set) var isFullyLoaded = false
+    private var fullLoad: Task<Void, Never>?
+
+    func ready() async {
+        await fullLoad?.value
     }
     private(set) var albumIndex: LibraryAlbumIndex = .empty
     private var albumsVersion = 0
@@ -138,21 +147,25 @@ final class MediaLibrary: ObservableObject {
     @Published private(set) var lastImportError: String?
 
     private init() {
-        // Make the Files-app folder visible even before any music is imported
-        // (see LibraryScanner.ensureVisibleFolder).
-        LibraryScanner.ensureVisibleFolder()
-        // Strip filename `NN -` debris from cached titles before anything
-        // groups (idempotent; persists only on change).
-        DatabaseStore.migrateTrackNumberPrefixes()
-        // First paint must ALREADY show albums: synchronously publish the
-        // cached database snapshot (pure grouping, no tag reads, no artwork
-        // pass — the async refresh upgrades covers right after). Waiting
-        // for the first .task refresh is what made launch show an empty
-        // grid for ~1s.
-        let cached = DatabaseStore.cachedTracks()
-        if !cached.isEmpty {
-            albums = Self.group(intoAlbums: cached)
-            publishedFingerprint = Self.fingerprint(of: cached)
+        #if DEBUG
+        let started = CFAbsoluteTimeGetCurrent()
+        #endif
+        if let first = LibraryFirstScreen.saved() {
+            albums = first.albums
+            recentCache = first.recent
+            #if DEBUG
+            TouchLog.log("library first screen \(Self.ms(since: started)) albums=\(first.albums.count)")
+            #endif
+            fullLoad = Task { await self.loadInBackground() }
+        } else {
+            let (loaded, prints) = Self.loadLibrary()
+            albums = loaded
+            if !loaded.isEmpty { publishedFingerprint = prints }
+            isFullyLoaded = true
+            saveFirstScreen()
+            #if DEBUG
+            TouchLog.log("library launch load \(Self.ms(since: started)) albums=\(loaded.count) on-main")
+            #endif
         }
         rebuildAlbumIndex()
         // Any database write republishes the library (coalesced), so no
@@ -162,6 +175,36 @@ final class MediaLibrary: ObservableObject {
         ) { _ in
             Task { @MainActor in MediaLibrary.shared.scheduleRepublish() }
         }
+    }
+
+    private func loadInBackground() async {
+        #if DEBUG
+        let started = CFAbsoluteTimeGetCurrent()
+        #endif
+        let (loaded, prints) = await Work.background { Self.loadLibrary() }
+        isFullyLoaded = true
+        albums = loaded
+        if !loaded.isEmpty { publishedFingerprint = prints }
+        #if DEBUG
+        TouchLog.log("library launch load \(Self.ms(since: started)) albums=\(loaded.count) off-main")
+        #endif
+    }
+
+    private nonisolated static func loadLibrary() -> ([LocalAlbum], Set<String>) {
+        LibraryScanner.ensureVisibleFolder()
+        DatabaseStore.migrateTrackNumberPrefixes()
+        let cached = DatabaseStore.cachedTracks()
+        guard !cached.isEmpty else { return ([], []) }
+        return (applyAlbumViewArtwork(group(intoAlbums: cached)), fingerprint(of: cached))
+    }
+
+    private nonisolated static func ms(since started: CFAbsoluteTime) -> Int {
+        Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
+    }
+
+    private func saveFirstScreen() {
+        let shown = albums
+        Work.later { LibraryFirstScreen.save(albums: shown) }
     }
 
     private func rebuildAlbumIndex() {
@@ -210,6 +253,7 @@ final class MediaLibrary: ObservableObject {
     /// only the publish hops back. A full synchronous regroup + index
     /// rebuild on Save is what made tapping Save hitch.
     nonisolated func refreshAfterTagEdit() async {
+        await ready()
         let cached = DatabaseStore.cachedTracks()
         let fresh = Self.fingerprint(of: cached)
         let regrouped = await Self.groupAndApplyAlbumArt(cached)
@@ -228,6 +272,7 @@ final class MediaLibrary: ObservableObject {
         // idempotent): a refresh that drops the current track's file must
         // flip the bar to the missing-song fallback even on no-change paths.
         defer { NotificationCenter.default.post(name: .AMRLibraryDidRefresh, object: nil) }
+        await ready()
         let (cached, fresh) = await Self.cachedSnapshot()
         if !cached.isEmpty, fresh != publishedFingerprint || albums.isEmpty {
             // Grouping + the album-view artwork pass are pure; run them off
@@ -309,6 +354,7 @@ final class MediaLibrary: ObservableObject {
     /// regroup and the new covers would wait for a relaunch. Called after
     /// such writes so the art is on screen now.
     func republishCachedLibrary() async {
+        await ready()
         let (cached, snapshotPrint) = await Self.cachedSnapshot()
         albums = await Self.groupAndApplyAlbumArt(cached)
         LocalSearchIndex.shared.rebuild(albums: albums)
