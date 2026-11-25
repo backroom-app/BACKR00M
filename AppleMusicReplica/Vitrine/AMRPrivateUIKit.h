@@ -116,8 +116,10 @@ extern float UIAnimationDragCoefficient(void);
 @end
 
 NS_SWIFT_SENDABLE
-@protocol MPCVideoOutput
+@protocol MPCVideoOutput <NSObject>
 @property (nonatomic, readonly, getter=isExternalPlaybackActive) BOOL externalPlaybackActive;
+@property (nonatomic, readonly) BOOL videoEnabled;
+- (void)setVideoEnabled:(BOOL)videoEnabled reason:(NSInteger)reason;
 @end
 
 @interface MPVolumeHardwareButtonController : NSObject
@@ -127,6 +129,27 @@ NS_SWIFT_SENDABLE
 
 @interface MPVolumeControllerRouteDataSource : NSObject
 - (instancetype)initWithGroupRoute:(nullable MPAVRoute *)groupRoute outputDeviceRoute:(nullable MPAVRoute *)outputDeviceRoute;
+@end
+
+@interface MPAVRoute (AMRPrivateMCUIRouteButton)
+- (BOOL)isRoutingToWirelessDevice;
+@end
+
+@interface MPRouteButton : UIControl
+@property (nonatomic, strong, nullable) UIFont *font;
+@property (nonatomic) UIEdgeInsets hitRectInsets;
+@property (nonatomic, strong, nullable) UIImage *accessoryImage;
+@property (nonatomic, strong, nullable) UIImageSymbolConfiguration *preferredSymbolConfiguration;
+@property (nonatomic, strong, nullable) MPAVRoute *route;
+@property (nonatomic, getter=isRouteLabelHidden) BOOL routeLabelHidden;
+@property (nonatomic) NSInteger routeLabelAxis;
+@end
+
+@interface MPMediaControls : NSObject
+@property (nonatomic, weak, nullable) UIView *sourceView;
+- (void)startPrewarming;
+- (void)stopPrewarming;
+- (void)present;
 @end
 
 /// AccessibilityUtilities private C function (stub tbd in Stubs/). MediaCoreUI uses it for time accessibility labels.
@@ -152,5 +175,9 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 @interface UITraitCollection (AMRPrivateMCUI)
 @property (nonatomic, readonly) CGFloat displayCornerRadius;
+@end
+@interface UIView (AMRPrivateMCUIBarLayoutRegion)
+- (BOOL)_shouldReverseLayoutDirection;
+- (UIEdgeInsets)_edgeInsetsForBarLayoutRegionOnEdge:(UIRectEdge)edge withExtent:(CGFloat)extent;
 @end
 NS_ASSUME_NONNULL_END

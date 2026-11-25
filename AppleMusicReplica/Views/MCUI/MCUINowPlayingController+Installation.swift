@@ -1,6 +1,7 @@
 // 0x1ce0b84b0, 0x1ce0b850c, 0x1ce0b8c5c
 import UIKit
 import os
+import SwiftUIPrivate
 
 extension MCUI {
 
@@ -95,10 +96,13 @@ extension MCUI {
         // func hideFullWindowPlayer(animated: Bool) { <log>; transition(to: .mini, animated: animated) }         // 0x1ce0b89e4
 
         // 0x1ce0b8a30
-        func fn_1ce0b8a30() -> Any? { unread_0x1ce1b4efc(nowPlayingViewController) }
+        func fn_1ce0b8a30() -> (any PPTTestHost)? { fn_1ce1b4efc(nowPlayingViewController) }
 
-        // 0x1ce1b4efc
-        func unread_0x1ce1b4efc(_ viewController: NowPlayingViewController<Controller>) -> Any? { fatalError("UNREAD 0x1ce1b4efc") }
+        // 0x1ce1b4efc, 0x1e790e898, 0x1ce217f38
+        func fn_1ce1b4efc(_ viewController: NowPlayingViewController<Controller>) -> (any PPTTestHost)? {
+            guard let uiHostingController = viewController.uiHostingController else { return nil }
+            return uiHostingController as? any PPTTestHost
+        }
 
         // 0x1ce0b8b40
         // 0x1ce0b8d08
