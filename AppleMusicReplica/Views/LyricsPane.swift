@@ -764,8 +764,7 @@ struct AttachLyricsSheet: View {
         NavigationStack {
             Form {
                 ListActionSection(header: "From File",
-                                  footer: "Imports and pins the lyrics to “\(track.title)”, and saves an offline sidecar copy.",
-                                  padded: true) {
+                                  footer: "Imports and pins the lyrics to “\(track.title)”, and saves an offline sidecar copy.") {
                     Button {
                         showFileImporter = true
                     } label: {
@@ -782,7 +781,7 @@ struct AttachLyricsSheet: View {
                 }
                 .boxAboveAction()
 
-                ListActionSection(footer: "Useful when an unreleased or renamed track needs lyrics from a different title/artist spelling.", padded: true) {
+                ListActionSection(footer: "Useful when an unreleased or renamed track needs lyrics from a different title/artist spelling.") {
                     Button {
                         runManualSearch()
                     } label: {
@@ -838,7 +837,7 @@ struct AttachLyricsSheet: View {
                 }
                 .boxAboveAction()
 
-                ListActionSection(padded: true) {
+                ListActionSection {
                     HStack(spacing: 8) {
                         Button("Paste from Clipboard") {
                             if let clip = UIPasteboard.general.string {
