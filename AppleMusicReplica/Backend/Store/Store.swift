@@ -53,7 +53,6 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     private var memory: LRUCache<Key, Entry>
     private var loads: [Key: StoreLoad<Value>] = [:]
     private let disk: StoreDisk<Key, Value>
-    private var lastWrite: Task<Void, Never>?
 
     init(_ policy: StorePolicy<Value>, directory: URL? = nil) {
         self.policy = policy
@@ -94,25 +93,17 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         memory.set(Entry(value: value, stamped: now), for: key)
         guard policy.shouldSave(value) else { return }
         let disk = disk
-        enqueueWrite { await disk.write(value, key: key, savedAt: now) }
+        Work.io.write { disk.write(value, key: key, savedAt: now) }
     }
 
     func invalidate(_ key: Key) {
         memory.removeValue(forKey: key)
         let disk = disk
-        enqueueWrite { await disk.remove(key) }
+        Work.io.write { disk.remove(key) }
     }
 
     func flush() async {
-        await lastWrite?.value
-    }
-
-    private func enqueueWrite(_ work: @escaping @Sendable () async -> Void) {
-        let previous = lastWrite
-        lastWrite = Task.detached(priority: .utility) {
-            await previous?.value
-            await work()
-        }
+        await Work.io.flush()
     }
 
     private func isFresh(_ entry: Entry) -> Bool {
@@ -133,7 +124,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     private func fill(_ key: Key,
                       _ run: StoreLoad<Value>,
                       _ loader: @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> Value {
-        if memory.peek(key) == nil, let saved = await disk.read(key), memory.peek(key) == nil {
+        let disk = disk
+        if memory.peek(key) == nil, let saved = await Work.io.read({ disk.read(key) }), memory.peek(key) == nil {
             memory.set(Entry(value: saved.value, stamped: saved.savedAt), for: key)
         }
         if let entry = memory.value(for: key) {
