@@ -348,9 +348,9 @@ struct RadioView: View {
         }
         let entries = history.entries
         let window = window
-        let result = await Task.detached(priority: .userInitiated) {
+        let result = await Work.background(.userInitiated) {
             PlayHistoryStore.tally(entries: entries, window: window, sortBy: .streams)
-        }.value
+        }
         guard !Task.isCancelled else { return }
         summary = result
         summaryLoaded = true

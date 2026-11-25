@@ -176,7 +176,7 @@ final class AnimatedArtworkService {
                 "\(albumTitle.lowercased())|\(artist.lowercased())"] else { return nil }
         let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-        Task.detached(priority: .utility) { Self.markUsed(file) }
+        Work.later(.utility) { Self.markUsed(file) }
         return file
     }
 
@@ -202,7 +202,7 @@ final class AnimatedArtworkService {
         func cachedFile(_ id: String) -> URL? {
             let file = Self.cacheFolder.appendingPathComponent("motion_\(id)_\(type).mp4")
             guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-            Task.detached(priority: .utility) { Self.markUsed(file) }
+            Work.later(.utility) { Self.markUsed(file) }
             return file
         }
         if let id = saved[key], let file = cachedFile(id) { return file }
@@ -338,7 +338,7 @@ final class AnimatedArtworkService {
         guard !prunedThisLaunch else { return }
         prunedThisLaunch = true
         let folder = cacheFolder
-        Task.detached(priority: .utility) { pruneCache(in: folder) }
+        Work.later(.utility) { pruneCache(in: folder) }
     }
 
     /// Find the video URL in whatever the module returned. The asset is usually

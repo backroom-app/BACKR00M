@@ -394,9 +394,9 @@ struct LocalAlbumView: View {
         .task(id: page.tracksRevision) {
             let revision = page.tracksRevision
             let current = page.snapshot.tracks
-            let found = await Task.detached(priority: .utility) {
+            let found = await Work.background(.utility) {
                 LocalAlbumPageModel.existingFiles(in: current)
-            }.value
+            }
             page.setDeletable(found, revision: revision)
         }
         .task(id: album.id) {

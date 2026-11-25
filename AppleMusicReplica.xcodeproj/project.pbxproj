@@ -211,6 +211,7 @@
 		BE0228CA792249527A935F7B /* AlbumZoomPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AD4ACF47EC3130ED5868AF3 /* AlbumZoomPush.swift */; };
 		BE0818B69FB4668EF28C7992 /* VitrineFullscreenPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20F8E13CFA8F7FF14FB339E7 /* VitrineFullscreenPlayer.swift */; };
 		BFEDBB190B75D3720338FEC1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2638BE3DCA81AEC0B7CAFA50 /* ContentView.swift */; };
+		C06723F1D02B6BBF810B7647 /* Work.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE67617FE548BC1009E139F5 /* Work.swift */; };
 		C1BA69BC6BCE2D59FA45F008 /* CatalogMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4D37EDF7AE533E657107EE /* CatalogMerge.swift */; };
 		C20FEDC5BA491EA7616E9F1D /* PlaybackMenuContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66DE540554DE8E8979203CF8 /* PlaybackMenuContent.swift */; };
 		C2A8041C90FED37AA55D9C2C /* PlaybackResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44B015006D84904C819CD941 /* PlaybackResolver.swift */; };
@@ -538,6 +539,7 @@
 		CA09ED4AA8AB29C2C595FA91 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
 		CB73847BF4B413782E3D6F8C /* DatabaseStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseStore.swift; sourceTree = "<group>"; };
 		CE543014AEC7BF43598CFF9A /* SpotifySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifySettings.swift; sourceTree = "<group>"; };
+		CE67617FE548BC1009E139F5 /* Work.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Work.swift; sourceTree = "<group>"; };
 		CF376BA62B0ED1046CC6D77F /* LocalSearchIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalSearchIndex.swift; sourceTree = "<group>"; };
 		D09FAE4C609A60D65347B4B5 /* MCUIEnvironmentKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIEnvironmentKeys.swift; sourceTree = "<group>"; };
 		D1D36031C6FD217C28121B44 /* AlbumFactsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumFactsStore.swift; sourceTree = "<group>"; };
@@ -1059,6 +1061,7 @@
 			children = (
 				F634F36C44EBD4A99BA6A99A /* DebugSnapshot.swift */,
 				7CAA497087E50580C0F79777 /* KeychainStore.swift */,
+				CE67617FE548BC1009E139F5 /* Work.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -1498,6 +1501,7 @@
 				CF6A46D0110F9E3B2626A853 /* VitrineMotionStore.m in Sources */,
 				5F029B0DE1E154CE48450820 /* VitrineNowPlayingAdapter.swift in Sources */,
 				8C89805B33F73F6E67758E95 /* VitrineWordTiming.swift in Sources */,
+				C06723F1D02B6BBF810B7647 /* Work.swift in Sources */,
 				1E0D6A0CF80EA12D13208EF3 /* ZoomLabMixed.swift in Sources */,
 				DF3DD75EE8F7D65F4AF0D354 /* ZoomLabUIKit.swift in Sources */,
 				32073E49A5B120AC67B86CEA /* ZoomLabView.swift in Sources */,

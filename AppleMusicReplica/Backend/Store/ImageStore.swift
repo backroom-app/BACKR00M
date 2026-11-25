@@ -245,7 +245,7 @@ extension ImageStore {
               (response as? HTTPURLResponse)?.statusCode ?? 200 < 400,
               let image = decode(data, maxPixel: maxPixel) else { return nil }
         if keepOnDisk {
-            Task.detached(priority: .utility) { saveDiskData(data, for: url) }
+            Work.later(.utility) { saveDiskData(data, for: url) }
         }
         return (image, .decode)
     }
