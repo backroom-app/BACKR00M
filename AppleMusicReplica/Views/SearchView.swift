@@ -56,7 +56,6 @@ struct SearchView: View {
     @State private var lyricIndex: [LyricIndexEntry]?
     @State private var typingPaused = false
     @State private var availableWidth: CGFloat = 0
-    @Namespace private var glassMorph
     @State private var shownPhase: SearchGlassPhase = .hidden
     @State private var switcherHeight: Double = 0
     @State private var morphing = false
@@ -84,6 +83,7 @@ struct SearchView: View {
                     if scope == .modules {
                         ModulesScreen(onContentHeight: { modulesContentHeight = $0 })
                             .scrollContentBackground(.hidden)
+                            .contentMargins(.top, 12, for: .scrollContent)
                             .frame(height: min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)))
                             .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                             .glassCardSurface(cornerRadius: 34)
@@ -304,8 +304,9 @@ struct SearchView: View {
         }
         .padding(.horizontal, 16)
         .frame(maxHeight: .infinity)
-        .background(Palette.controlBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .padding(4)
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
         .frame(height: 52)
         .opacity(shownPhase == .loadingCircle ? 0 : 1)
     }
@@ -339,12 +340,13 @@ struct SearchView: View {
     }
 
     private var searchGlass: some View {
-        let width: CGFloat?
+        let full = max(52, availableWidth - 24)
+        let width: CGFloat
         let height: CGFloat
         let radius: CGFloat
         switch shownPhase {
         case .hidden, .bar:
-            width = nil
+            width = full
             height = SearchGlassModel.barHeight
             radius = 26
         case .loadingCircle:
@@ -352,37 +354,21 @@ struct SearchView: View {
             height = 52
             radius = 26
         case .results(let list, _, let grabber):
-            width = nil
+            width = full
             height = SearchGlassModel.barHeight + list + (grabber ? SearchGlassModel.grabberHeight : 0)
             radius = 34
         }
-        return ZStack(alignment: .top) {
-            GlassEffectContainer {
-                ZStack(alignment: .top) {
-                    if shownPhase == .loadingCircle {
-                        Color.clear
-                            .frame(width: 52, height: 52)
-                            .overlay { ProgressView() }
-                            .glassCardSurface(cornerRadius: 26, morphID: "searchGlass", in: glassMorph)
-                    } else {
-                        Color.clear
-                            .frame(maxWidth: .infinity)
-                            .frame(height: height)
-                            .glassCardSurface(cornerRadius: radius, morphID: "searchGlass", in: glassMorph)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .top)
+        return VStack(spacing: 0) {
+            searchBar
+            if case .results(let list, let scrolls, let grabber) = glassPhase {
+                resultsList(height: list, scrolls: scrolls, grabber: grabber)
             }
-            VStack(spacing: 0) {
-                searchBar
-                if case .results(let list, let scrolls, let grabber) = glassPhase {
-                    resultsList(height: list, scrolls: scrolls, grabber: grabber)
-                }
-            }
-            .frame(width: width, height: height, alignment: .top)
-            .frame(maxWidth: width == nil ? .infinity : nil)
-            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
+        .frame(width: width, height: height, alignment: .top)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .overlay { if shownPhase == .loadingCircle { ProgressView() } }
+        .glassCardSurface(cornerRadius: radius)
+        .frame(maxWidth: .infinity)
         .onGeometryChange(for: Double.self) { $0.frame(in: .global).maxY } action: { glassBottom = $0 }
         .onChange(of: glassPhase, initial: true) { _, phase in
             TouchLog.log("search glass \(phase) room \(Int(availableHeight - switcherHeight)) keyboard over \(Int(keyboardOverlap))")
@@ -505,8 +491,12 @@ struct SearchView: View {
     }
 
     private var lyricHits: [LyricHit] {
-        (lyricIndex ?? []).compactMap { entry in
-            LyricMatch.firstLine(in: entry.lines, matching: query).map { LyricHit(track: entry.track, line: $0) }
+        var seen = Set<String>()
+        return (lyricIndex ?? []).compactMap { entry in
+            guard let line = LyricMatch.firstLine(in: entry.lines, matching: query) else { return nil }
+            let key = LyricMatch.fold("\(entry.track.title) \(entry.track.artistName) \(line)")
+            guard seen.insert(key).inserted else { return nil }
+            return LyricHit(track: entry.track, line: line)
         }
     }
 

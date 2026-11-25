@@ -40,7 +40,7 @@ struct TagEditorPopoverView: View {
                 }
                 .boxAboveAction()
 
-                ListActionSection(padded: true) {
+                ListActionSection {
                     HStack(spacing: 8) {
                         PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                             Label("Choose from Photos", systemImage: "photo.on.rectangle")
@@ -98,7 +98,7 @@ struct TagEditorPopoverView: View {
                 }
                 .boxAboveAction()
 
-                ListActionSection(padded: true) {
+                ListActionSection {
                     Button("Reset to Embedded File Tags", role: .destructive) {
                         resetOverrides()
                     }

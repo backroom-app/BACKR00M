@@ -50,7 +50,7 @@ struct ModulesScreen: View {
                     .onSubmit { addCustom() }
             }
             .boxAboveAction()
-            ListActionSection(footer: message, padded: true) {
+            ListActionSection(footer: message) {
                 Button("Add Module") { addCustom() }
                     .buttonStyle(.universal)
                     .disabled(customURL.trimmingCharacters(in: .whitespaces).isEmpty || registry.isBusy)
@@ -273,7 +273,7 @@ private struct ModuleSettingsView: View {
             }
             .boxAboveAction()
 
-            ListActionSection(padded: true) {
+            ListActionSection {
                 DestructiveButton("Remove Module") {
                     ModuleRegistry.shared.uninstall(moduleID: module.moduleID)
                     dismiss()

@@ -1,12 +1,14 @@
-import pathlib, sys
-root = pathlib.Path(__file__).resolve().parent.parent / "AppleMusicReplica"
+#!/usr/bin/env python3
+import os, pathlib, sys
+root = pathlib.Path(os.environ.get("AMR_GUARD_ROOT") or pathlib.Path(__file__).resolve().parent.parent) / "AppleMusicReplica"
 bad = []
 for path in root.rglob("*.swift"):
     if "MCUI" in path.parts:
         continue
     lines = path.read_text().split("\n")
     for idx, line in enumerate(lines):
-        if "ListActionSection(" not in line or "struct ListActionSection" in line:
+        stripped = line.strip()
+        if not (stripped.startswith("ListActionSection(") or stripped.startswith("ListActionSection {")):
             continue
         j = idx - 1
         while j >= 0 and (lines[j].strip() == "" or lines[j].strip().startswith("if ")):
