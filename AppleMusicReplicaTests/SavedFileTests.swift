@@ -74,4 +74,54 @@ final class SavedFileTests: XCTestCase {
         file.flush()
         XCTAssertEqual(try Data(contentsOf: paths.url), FavoritesFile.encode(keys: keys))
     }
+
+    private func databaseRow(_ id: String, source: TrackSource) -> DatabaseStore.StoredEntry {
+        DatabaseStore.StoredEntry(
+            modified: 700_000_000,
+            item: MediaItem(id: id, title: "Bohemian Rhapsody", artistName: "Queen", albumTitle: "A Night at the Opera",
+                            albumArtistName: "Queen", duration: 354, artworkURL: nil, source: source,
+                            discNumber: 1, trackNumber: 11, genre: "Rock", year: 1975),
+            version: DatabaseStore.databaseVersion)
+    }
+
+    func testTodaysLibraryDatabaseLoadsAndSavesTheSameBytes() throws {
+        let paths = scratch()
+        let local = DatabaseStore.folder.appendingPathComponent("Queen/A Night at the Opera/11 Bohemian Rhapsody.flac")
+        let rows = [
+            databaseRow("catalog.123", source: .catalogTrack(provider: "apple", trackID: "123",
+                                                             streamURL: URL(string: "https://example.com/a.m4a")!)),
+            databaseRow("local.\(local.path)", source: .localFile(fileURL: local)),
+        ]
+        let today = try JSONEncoder().encode(rows)
+        try today.write(to: paths.url)
+        let file = SavedFile<[DatabaseStore.StoredEntry]>(url: paths.url, backupURL: paths.backup,
+                                                          format: DatabaseStore.databaseFormat)
+        let loaded = try XCTUnwrap(file.value)
+        XCTAssertEqual(loaded.map(\.item), rows.map(\.item))
+        file.save(loaded)
+        file.flush()
+        XCTAssertEqual(try Data(contentsOf: paths.url), today)
+    }
+
+    func testLibraryDatabaseFromAnOldContainerLoadsWithTodaysPaths() throws {
+        let paths = scratch()
+        let old = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/OLD-UUID/Documents/Queen/x.flac")
+        try JSONEncoder().encode([databaseRow("local.\(old.path)", source: .localFile(fileURL: old))]).write(to: paths.url)
+        let file = SavedFile<[DatabaseStore.StoredEntry]>(url: paths.url, backupURL: paths.backup,
+                                                          format: DatabaseStore.databaseFormat)
+        let live = DatabaseStore.folder.path + "/Queen/x.flac"
+        XCTAssertEqual(file.value?.first?.item.id, "local.\(live)")
+    }
+
+    func testRemovedFileIsGoneAndEmpty() throws {
+        let paths = scratch()
+        let file = SavedFile<[Int]>(url: paths.url, backupURL: paths.backup, format: .json)
+        file.save([1])
+        file.remove()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: paths.url.path))
+        XCTAssertNil(file.value)
+        file.save([2])
+        file.flush()
+        XCTAssertEqual(SavedFile<[Int]>(url: paths.url, backupURL: paths.backup, format: .json).value, [2])
+    }
 }

@@ -458,7 +458,19 @@ enum DatabaseStore {
     /// This is a real data race otherwise (torn read / EXC_BAD_ACCESS), not a
     /// staleness question: a first scan of a large folder runs for seconds
     /// while the user can open Settings and hit the mirror on main.
-    private static nonisolated(unsafe) var decodedRows: [StoredEntry]?
+    static let databaseFormat = SavedFileFormat<[StoredEntry]>.json(
+        as: [StoredEntry].self, save: { $0 }, load: { DatabaseStore.rebasedToDocuments($0) })
+    private static let databaseFile = SavedFile<[StoredEntry]>(databaseURL.lastPathComponent, format: databaseFormat)
+
+    nonisolated static func rebasedToDocuments(_ entries: [StoredEntry]) -> [StoredEntry] {
+        let documents = folder.path
+        return entries.map {
+            StoredEntry(modified: $0.modified,
+                        item: rebasedToDocuments($0.item, documents: documents),
+                        version: $0.version)
+        }
+    }
+
     /// The same rows keyed by raw file path — the shape `loadEntries()`
     /// returns. Rebuilt lazily from `decodedRows` and cached, so the many
     /// callers per launch (scan diff, artwork reconcile, settings model,
@@ -510,23 +522,10 @@ enum DatabaseStore {
         mirrorLock.lock()
         defer { mirrorLock.unlock() }
         if let decodedByPath { return decodedByPath }
-        if decodedRows == nil {
-            guard let data = try? Data(contentsOf: databaseURL),
-                  let entries = try? JSONDecoder().decode([StoredEntry].self, from: data) else {
-                decodedRows = []
-                decodedByPath = [:]
-                return [:]
-            }
-            let documents = folder.path
-            decodedRows = entries.map {
-                StoredEntry(modified: $0.modified,
-                            item: rebasedToDocuments($0.item, documents: documents),
-                            version: $0.version)
-            }
-        }
+        let rows = databaseFile.value ?? []
         let overrides = loadTagOverrides()
         var keyed: [String: StoredEntry] = [:]
-        for entry in decodedRows! {
+        for entry in rows {
             let itemWithOverride = applyingOverride(to: entry.item, overrides: overrides)
             let updatedEntry = StoredEntry(modified: entry.modified,
                                            item: itemWithOverride,
@@ -558,7 +557,7 @@ enum DatabaseStore {
         _ = loadEntries()
         mirrorLock.lock()
         defer { mirrorLock.unlock() }
-        var rows = decodedRows ?? []
+        var rows = databaseFile.value ?? []
         // ID-set lookup: the old contains-scan per item was O(n²) — "add
         // all eras" on a 9k-row tracker did ~90M comparisons on tap.
         var known = Set(rows.map(\.item.id))
@@ -567,19 +566,10 @@ enum DatabaseStore {
             rows.append(StoredEntry(modified: 0, item: item, version: DatabaseStore.databaseVersion))
             changed = true
         }
-        guard changed, let data = try? JSONEncoder().encode(rows) else { return }
-        do {
-            try AppDataRegistry.write(data, to: databaseURL)
-            decodedRows = rows
-            decodedByPath = nil // re-derive with the new rows on next read
-            // Async: callers still hold dbWriteLock here, and a synchronous post to
-            // MediaLibrary's main-queue observer from a background writer blocked on
-            // main while main could be waiting on that lock (deadlock, review PR #7).
-            DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
-        } catch {
-            // Disk write failed — the in-memory mirror stays authoritative
-            // for this launch; the save retries on the next add.
-        }
+        guard changed else { return }
+        databaseFile.save(rows)
+        decodedByPath = nil
+        DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
         let addedIDs = items.map(\.id)
         Task.detached(priority: .utility) {
             await DatabaseStore.cacheLibraryArtwork(ids: addedIDs)
@@ -679,22 +669,13 @@ enum DatabaseStore {
     static func persist(entries: [String: StoredEntry]) -> Bool {
         let t0 = CFAbsoluteTimeGetCurrent()
         let sorted = entries.values.sorted { $0.item.id < $1.item.id }
-        guard let data = try? JSONEncoder().encode(sorted) else { return false }
-        do {
-            try AppDataRegistry.write(data, to: databaseURL)
-            mirrorLock.lock()
-            decodedRows = sorted
-            decodedByPath = entries
-            mirrorLock.unlock()
-            // Async: callers still hold dbWriteLock here, and a synchronous post to
-            // MediaLibrary's main-queue observer from a background writer blocked on
-            // main while main could be waiting on that lock (deadlock, review PR #7).
-            DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
-            print("[Perf] persist \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
-            return true
-        } catch {
-            return false
-        }
+        mirrorLock.lock()
+        databaseFile.save(sorted)
+        decodedByPath = entries
+        mirrorLock.unlock()
+        DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
+        print("[Perf] persist \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
+        return true
     }
 
     // MARK: - Database maintenance (Settings)
@@ -750,7 +731,9 @@ enum DatabaseStore {
         var fresh = loadEntries()
         for path in removed { fresh.removeValue(forKey: path) }
         for (path, entry) in upserted { fresh[path] = entry }
-        return persist(entries: fresh)
+        let saved = persist(entries: fresh)
+        databaseFile.flush()
+        return saved
     }
 
     /// Remove specific cached entries (by MediaItem id) from the database.
@@ -773,10 +756,8 @@ enum DatabaseStore {
     /// (used by Settings → Regenerate Database). Clears the in-memory mirror
     /// too, so the old rows can't linger after the files are gone.
     static func regenerateDatabase() {
-        let fm = FileManager.default
-        try? fm.removeItem(at: databaseURL)
         mirrorLock.lock()
-        decodedRows = nil
+        databaseFile.remove()
         decodedByPath = nil
         mirrorLock.unlock()
         ArtworkStore.wipeExtractedFiles()

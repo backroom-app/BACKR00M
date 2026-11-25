@@ -101,6 +101,15 @@ final class SavedFile<Value>: @unchecked Sendable {
         isLoaded = false
     }
 
+    func remove() {
+        SavedFiles.flush()
+        lock.lock(); defer { lock.unlock() }
+        pending = nil
+        memory = nil
+        isLoaded = false
+        try? FileManager.default.removeItem(at: url)
+    }
+
     private func loaded() -> Value? {
         if !isLoaded {
             memory = read()
