@@ -20,6 +20,7 @@ final class AlbumZoomGrid {
         AlbumDrawClock.tileTapped()
         TouchLog.log("album tile tapped \(album.title)")
         #endif
+        AlbumBackdropBlur.prepare(album.artworkURL)
         guard let nav = probe?.navigationController else {
             return TouchLog.log("album push nav found=false")
         }
@@ -32,11 +33,13 @@ final class AlbumZoomGrid {
             .onDisappear { TouchLog.log("album page DISAPPEAR \(title)") }
         AlbumPageNavigator(nav: nav).push(page) { [self] in
             let view = self.anchors[id]?.view
+            noteAlbumDraw("zoom source asked")
             #if DEBUG
             TouchLog.log("zoom source \(title) found=\(view != nil) inWindow=\(view?.window != nil) size=\(Int(view?.bounds.width ?? -1))x\(Int(view?.bounds.height ?? -1)) subviews=\(view?.subviews.count ?? -1) anchors=\(self.anchors.count)")
             #endif
             return view
         }
+        noteAlbumDraw("tap end")
     }
 }
 
@@ -46,31 +49,64 @@ struct AlbumPageNavigator {
 
     func push<Page: View>(_ page: Page, zoomSource: (@MainActor () -> UIView?)? = nil) {
         guard let nav else { return }
-        let host = AlbumPageHost(rootView: AnyView(EmptyView()))
-        let closer = AlbumPageCloser { [weak nav, weak host] in
-            guard let nav, let host, let index = nav.viewControllers.firstIndex(of: host), index > 0 else { return }
+        noteAlbumDraw("push start")
+        let ref = AlbumPageHostRef()
+        let closer = AlbumPageCloser { [weak nav, ref] in
+            guard let nav, let host = ref.host, let index = nav.viewControllers.firstIndex(of: host), index > 0 else { return }
             nav.popToViewController(nav.viewControllers[index - 1], animated: true)
         }
-        host.rootView = AnyView(page
+        let host = AlbumPageHost(rootView: AnyView(page
             .tint(nil)
             .environment(\.albumPageNavigator, self)
-            .environment(\.albumPageCloser, closer))
+            .environment(\.albumPageCloser, closer)
+            .environment(\.albumOpensWithZoom, zoomSource != nil)))
+        ref.host = host
+        noteAlbumDraw("host init")
         if let zoomSource {
             host.preferredTransition = .zoom { _ in zoomSource() }
         }
         nav.pushViewController(host, animated: true)
+        noteAlbumDraw("push returned")
     }
 }
 
+@MainActor
+private final class AlbumPageHostRef {
+    weak var host: UIViewController?
+}
+
 final class AlbumPageHost: UIHostingController<AnyView> {
+    #if DEBUG
+    deinit {
+        MainActor.assumeIsolated { noteAlbumDraw("old page freed") }
+    }
+    #endif
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        noteAlbumDraw("host viewDidLoad")
+    }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        noteAlbumDraw("host willAppear")
         setTakesTaps(true)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        noteAlbumDraw("host didAppear")
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        noteAlbumDraw("old page gone")
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         guard isMovingFromParent else { return }
+        noteAlbumDraw("old page closing")
         setTakesTaps(false)
         transitionCoordinator?.notifyWhenInteractionChanges { [weak self] context in
             if context.isCancelled { self?.setTakesTaps(true) }
@@ -93,6 +129,7 @@ struct AlbumPageCloser {
 extension EnvironmentValues {
     @Entry var albumPageNavigator: AlbumPageNavigator?
     @Entry var albumPageCloser: AlbumPageCloser?
+    @Entry var albumOpensWithZoom = false
 }
 
 @propertyWrapper
