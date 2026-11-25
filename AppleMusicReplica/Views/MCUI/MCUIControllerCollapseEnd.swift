@@ -9,10 +9,21 @@ extension MCUI.NowPlayingViewController {
         container.hidesBackground = isMiniPlayerInstalled             // 0x1ce1bc38c..0x1ce1bc398
 #if DEBUG && MCUI_LIVE
         logGlassState("start")
+        logHostingPlacement("transition start phase=\(nowPlayingController.viewModel.lifecycle.transitionPhase)")
 #endif
     }
 
 #if DEBUG && MCUI_LIVE
+    func logHostingPlacement(_ stage: String) {
+        let hosting = uiHostingController?.view
+        let window = hosting?.window ?? collapsedVC?.miniPlayerContainer.window
+        let container = collapsedVC?.miniPlayerContainer
+        let hostingFrame = hosting.map { $0.convert($0.bounds, to: window) } ?? .null
+        let containerFrame = container.map { $0.convert($0.bounds, to: window) } ?? .null
+        let superviewName = hosting?.superview.map { "\(type(of: $0))" } ?? "nil"
+        TouchLog.log("mcui hosting \(stage) superview=\(superviewName) frameInWindow=\(hostingFrame) frame=\(hosting?.frame ?? .null) transform=\(hosting?.transform ?? .identity) miniContainerInWindow=\(containerFrame) miniContainerHasContent=\(container?.contentView != nil) collapsedContent=\(collapsedVC?.contentView != nil) expandedContent=\(expandedVC?.contentView != nil) window=\(window?.bounds.size ?? .zero) hostingSafe=\(hosting?.safeAreaInsets ?? .zero) expandedSafe=\(expandedVC?.viewIfLoaded?.safeAreaInsets ?? .zero) expandedInWindow=\(expandedVC?.viewIfLoaded.map { $0.convert($0.bounds, to: window) } ?? .null) grabberTopPadding=\(expandedVC?.windowProperties.grabberTopPadding ?? -1)")
+    }
+
     func logGlassState(_ stage: String) {
         guard let collapsed = collapsedVC else { return }
         let container = collapsed.miniPlayerContainer
