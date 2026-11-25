@@ -367,6 +367,11 @@ struct LocalAlbumView: View {
                 onChoosePhoto: { pickingCover = true },
                 onPasteCover: { pasteCover(into: currentAlbum) },
                 reordering: editDraft != nil,
+                onSave: {
+                    editDraft?.save()
+                    editDraft = nil
+                    panelCollapsed = false
+                },
                 onReorder: { editDraft?.setOrder($0) },
                 moveTargets: editDraft == nil ? [] : AlbumEditDraft.moveTargets(excluding: currentAlbum.id),
                 onMoveSong: { song, target in
@@ -491,22 +496,8 @@ struct LocalAlbumView: View {
             }
         }
         .overlay {
-            GeometryReader { geo in
-                let bottom = geo.safeAreaInsets.bottom
-                ZStack(alignment: .bottomTrailing) {
-                    Color.clear.allowsHitTesting(false)
-                    if editDraft != nil && panelCollapsed {
-                        AlbumEditDot { panelCollapsed = false }
-                            .transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
-                    }
-                }
-                .padding(.trailing, 20)
-                .padding(.bottom, bottom + 16)
-                .animation(.spring(response: 0.45, dampingFraction: 0.85), value: bottom)
-            }
-            .ignoresSafeArea()
+            AlbumEditDotLayer(shown: editDraft != nil && panelCollapsed) { panelCollapsed = false }
         }
-        .animation(.spring(response: 0.45, dampingFraction: 0.8), value: panelCollapsed)
         .photosPicker(isPresented: $pickingCover, selection: $coverItem, matching: .images)
         .onChange(of: coverItem) { _, item in
             guard let item else { return }
