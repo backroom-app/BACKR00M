@@ -307,18 +307,13 @@ extension MediaCoreUI.Backdrop.CompositeRenderer {
 
     // 0x1ce0c2e54
     func fn_1ce0c2e54(_ texture: MTLTexture?) {
-        unread_1e6365b38.texture = texture
-        unread_1e6365b38.flag = true
+        renderers.0.sourceTexture = texture   // 0x1e6365b38, 0x1ce0c2e5c
+        renderers.0.blitToDest = true   // 0x1ce0c2e68
     }
 
     // 0x1ce0c2cc4
     func fn_1ce0c2cc4() -> (Double, Double) {
-        (unread_1e6365b38.width, unread_1e6365b38.height)
-    }
-
-    // UNREAD 0x1e6365b38
-    var unread_1e6365b38: Holder_1e6365b38 {
-        fatalError("UNREAD 0x1e6365b38")
+        (renderers.0.outputSize.width, renderers.0.outputSize.height)   // 0x1e6365b38, 0x1ce0c2cd0, 0x1ce0c2d0c
     }
 }
 
