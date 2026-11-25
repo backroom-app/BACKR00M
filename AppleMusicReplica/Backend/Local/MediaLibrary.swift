@@ -331,9 +331,11 @@ final class MediaLibrary: ObservableObject {
             return
         }
         isScanning = true
+        Activity.scanStarted()
         defer {
             isScanning = false
             lastScanFinished = Date()
+            Activity.scanEnded()
         }
 
         // Rows that finish parsing publish in batches so a first scan / big

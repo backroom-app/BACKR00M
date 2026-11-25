@@ -35,6 +35,7 @@ final class StoreLoad<Value: Sendable> {
     private(set) var current: Value?
     fileprivate var listeners: [UUID: @MainActor (Value) -> Void] = [:]
     fileprivate var task: Task<Value, Error>?
+    fileprivate var fromDisk = false
 
     func publish(_ value: Value) {
         current = value
@@ -53,6 +54,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     private var memory: LRUCache<Key, Entry>
     private var loads: [Key: StoreLoad<Value>] = [:]
     private let disk: StoreDisk<Key, Value>
+    private(set) var hits = 0
+    private(set) var misses = 0
 
     init(_ policy: StorePolicy<Value>, directory: URL? = nil) {
         self.policy = policy
@@ -61,9 +64,18 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         disk = StoreDisk(directory: directory ?? base.appendingPathComponent(policy.name, isDirectory: true),
                          version: policy.version,
                          discardAfter: policy.discardAfter)
+        CacheBook.add(self) { [unowned self] in
+            CacheRow(name: self.policy.name, entries: self.memory.count, hits: self.hits, misses: self.misses)
+        }
     }
 
     func cached(_ key: Key) -> StoreLookup<Value> {
+        let found = lookup(key)
+        if found.value != nil { hits += 1 }
+        return found
+    }
+
+    private func lookup(_ key: Key) -> StoreLookup<Value> {
         if let current = loads[key]?.current { return .stale(current) }
         guard let entry = memory.value(for: key) else { return .notReady }
         return isFresh(entry) ? .fresh(entry.value) : .stale(entry.value)
@@ -74,10 +86,14 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     }
 
     func value(_ key: Key,
+               subject: String? = nil,
                onUpdate: (@MainActor (Value) -> Void)? = nil,
                load: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> Value {
-        if loads[key] == nil, case .fresh(let hit) = cached(key) { return hit }
-        let running = loads[key] ?? start(key, load)
+        if loads[key] == nil, case .fresh(let hit) = lookup(key) {
+            hits += 1
+            return hit
+        }
+        let running = loads[key] ?? start(key, subject, load)
         let token = UUID()
         if let onUpdate {
             running.listeners[token] = onUpdate
@@ -110,11 +126,19 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         policy.isFresh(entry.value, Date().timeIntervalSince(entry.stamped))
     }
 
-    private func start(_ key: Key, _ loader: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) -> StoreLoad<Value> {
+    private func start(_ key: Key,
+                       _ subject: String?,
+                       _ loader: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) -> StoreLoad<Value> {
         let run = StoreLoad<Value>()
         loads[key] = run
+        misses += 1
+        let shown = subject ?? (key as? String) ?? String(describing: key)
+        let token = Activity.begin(.cache, policy.name, .text(shown))
         run.task = Task { [weak self] in
-            defer { if self?.loads[key] === run { self?.loads[key] = nil } }
+            defer {
+                Activity.end(token, detail: run.fromDisk ? "From disk" : nil)
+                if self?.loads[key] === run { self?.loads[key] = nil }
+            }
             guard let self else { throw CancellationError() }
             return try await fill(key, run, loader)
         }
@@ -129,7 +153,10 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
             memory.set(Entry(value: saved.value, stamped: saved.savedAt), for: key)
         }
         if let entry = memory.value(for: key) {
-            if isFresh(entry) { return entry.value }
+            if isFresh(entry) {
+                run.fromDisk = true
+                return entry.value
+            }
             run.publish(entry.value)
         }
         let value = try await loader(run)
