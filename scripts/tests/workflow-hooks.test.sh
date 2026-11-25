@@ -6,6 +6,7 @@ sid=test$$$RANDOM
 owner='{"type":"user","message":{"content":"looks good, next"}}'
 install='{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"scripts/sign-install.sh"}}]}}'
 toolres='{"type":"user","message":{"content":[{"type":"tool_result","content":"ok"}]}}'
+seventy='{"type":"assistant","message":{"content":[],"usage":{"input_tokens":10,"cache_read_input_tokens":355000}}}'
 full='{"type":"assistant","message":{"content":[],"usage":{"input_tokens":10,"cache_read_input_tokens":400000}}}'
 low='{"type":"assistant","message":{"content":[],"usage":{"input_tokens":10,"cache_read_input_tokens":50000}}}'
 
@@ -26,8 +27,10 @@ stop_hook() {
   else [[ -z $out ]] || { print -r -- "stop: expected pass for $3"; fail=1 }; fi
 }
 stop_hook pass "$owner"$'\n'"$low" "chat not full"
-stop_hook block "$owner"$'\n'"$full" "chat full, no handoff" b
-stop_hook pass "$owner"$'\n'"$full" "reminder shows only once" b
+stop_hook block "$owner"$'\n'"$seventy" "chat 70% full, no handoff" b
+stop_hook pass "$owner"$'\n'"$seventy" "first reminder shows only once" b
+stop_hook block "$owner"$'\n'"$full" "chat 80% full, second reminder" b
+stop_hook pass "$owner"$'\n'"$full" "second reminder shows only once" b
 mkdir -p $t/docs && touch $t/docs/HANDOFF-2026-11-24-test.md
 stop_hook pass "$owner"$'\n'"$full" "chat full, handoff written" c
 
