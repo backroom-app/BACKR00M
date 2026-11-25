@@ -62,7 +62,8 @@ enum KeychainStore {
     private static let lock = NSLock()
     private nonisolated(unsafe) static var cache: [String: String]?   // guarded by `lock`
 
-    private static var fileURL: URL { DatabaseStore.folder.appendingPathComponent("Credentials.json") }
+    private static let file = SavedFile<[String: String]>(
+        CredentialsFile.name, format: CredentialsFile.format(key: { masterKey }))
 
     private static var masterKey: SymmetricKey {
         if let b64 = rawRead(account: masterAccount), let d = Data(base64Encoded: b64), d.count == 32 {
@@ -76,15 +77,7 @@ enum KeychainStore {
     /// Caller holds `lock`.
     private static func load() -> [String: String] {
         if let cache { return cache }
-        var out: [String: String] = [:]
-        if let file = try? Data(contentsOf: fileURL),
-           let wrap = (try? JSONSerialization.jsonObject(with: file)) as? [String: Any],
-           let b64 = wrap["data"] as? String, let blob = Data(base64Encoded: b64),
-           let box = try? AES.GCM.SealedBox(combined: blob),
-           let plain = try? AES.GCM.open(box, using: masterKey),
-           let dict = try? JSONDecoder().decode([String: String].self, from: plain) {
-            out = dict
-        }
+        let out = file.value ?? [:]
         cache = out
         return out
     }
@@ -92,12 +85,8 @@ enum KeychainStore {
     /// Caller holds `lock`.
     private static func store(_ dict: [String: String]) {
         cache = dict
-        guard let plain = try? JSONEncoder().encode(dict),
-              let sealed = try? AES.GCM.seal(plain, using: masterKey).combined,
-              let file = try? JSONSerialization.data(
-                  withJSONObject: ["v": 1, "data": sealed.base64EncodedString()], options: [.prettyPrinted])
-        else { return }
-        try? file.write(to: fileURL, options: .atomic)
+        _ = masterKey
+        file.save(dict)
     }
 
     static func read(account: String) -> String? {
