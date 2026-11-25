@@ -345,7 +345,8 @@ enum LaunchProbe {
         guard let raw = ProcessInfo.processInfo.environment["AMR_STALLS"] else { return }
         // AMR_STALLS=25 reports blocks over 25ms; "1" (or any value under 10) keeps 120ms.
         let limit = (Double(raw).flatMap { $0 >= 10 ? $0 : nil } ?? 120) / 1000
-        Work.watchMainThread(limit: limit, interval: limit < 0.05 ? 0.005 : 0.05) { lagMs in
+        HangStack.install()
+        Work.watchMainThread(limit: limit, interval: limit < 0.05 ? 0.005 : 0.05, onHang: HangStack.dump) { lagMs in
             NSLog("[AMR][stall] main blocked %dms at +%dms", lagMs, sinceStart())
         }
     }()
@@ -371,3 +372,21 @@ enum LaunchProbe {
     TouchLog.log("timing \(text)")
     #endif
 }
+
+#if DEBUG
+enum HangStack {
+    nonisolated(unsafe) private static var main: pthread_t?
+
+    static func install() {
+        main = pthread_self()
+        signal(SIGUSR1) { _ in
+            NSLog("[AMR][hang-stack]\n%@", Thread.callStackSymbols.prefix(80).joined(separator: "\n"))
+        }
+    }
+
+    static func dump() {
+        guard let main else { return }
+        pthread_kill(main, SIGUSR1)
+    }
+}
+#endif
