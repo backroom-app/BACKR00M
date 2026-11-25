@@ -351,7 +351,7 @@ extension MCUI {
             }
 #if MCUI_NEEDS_NPVM
             let windowProperties = self.windowProperties   // 0x1ce1be84c
-            let padding = Observations { windowProperties.grabberTopPadding }   // 0x1ce1be854
+            let padding = Observations { windowProperties.miniPlayerContainerSize }   // 0x1ce1be854
             // 0x1ce217bc8
             // 0x1ce217bd8
             // 0x1ce217be0
@@ -373,7 +373,7 @@ extension MCUI {
         func fn_1ce1bef9c() {
 #if MCUI_NEEDS_NPVM
             if let sheet = sheetPresentationController {
-                sheet._setCornerRadius(forPresentationAndDismissal: windowProperties.grabberTopPadding * 0.5)
+                sheet._setCornerRadius(forPresentationAndDismissal: windowProperties.miniPlayerContainerSize.height * 0.5)
             }
 #endif
         }
@@ -395,8 +395,8 @@ extension MCUI {
             }
             lastSeenBounds = view.bounds   // 0x1ce1bf300, 0x1ce1bf32c
             let top = view.safeAreaInsets.top                       // 0x1ce1bf3b8..0x1ce1bf3d4
-            if windowProperties.grabberTopPadding != top {   // 0x1ce1bf3dc, 0x1e6362258, 0x1ce217b80
-                windowProperties.grabberTopPadding = top   // 0x1ce1bf3e4, 0x1ce1bf474, 0x1ce217b80
+            if windowProperties.toolbarHeight != top {   // 0x1ce1bf3dc, 0x1e6362258, 0x1ce217b80
+                windowProperties.toolbarHeight = top   // 0x1ce1bf3e4, 0x1ce1bf474, 0x1ce217b80
             }
         }
 #endif
