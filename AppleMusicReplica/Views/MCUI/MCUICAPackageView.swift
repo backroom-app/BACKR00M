@@ -109,6 +109,7 @@ extension MCUI {
         if let loggingContext = state.loggingContext {
             MCUI.nowPlayingLogger.log("\(loggingContext, privacy: .public): \(state.packageName ?? "nil", privacy: .public) CAPackageView appeared, updating state to \(selectedState ?? "nil", privacy: .public)")
         }
+        if let selectedState { state.fn_1cdecd790(selectedState) }   // 0x1ce0ecd34, 0x1ce0ecd3c
     }
     // 0x1ce0ecd80
     fileprivate static func fn_1ce0ecd80(_ oldValue: String?, _ newValue: String?, _ state: ViewState) {
@@ -117,12 +118,14 @@ extension MCUI {
             // 0x1ce0ecf64
             MCUI.nowPlayingLogger.log("\(loggingContext, privacy: .public): \(state.packageName ?? "nil", privacy: .public) CAPackageView selected state changed from \(oldValue ?? "nil", privacy: .public) to \(newValue ?? "nil", privacy: .public)")
         }
+        if let newValue { state.fn_1cdecd790(newValue) }   // 0x1ce0ed1c8
     }
     // 0x1cdeb6e6c
     fileprivate static func fn_1cdeb6e6c(_ state: ViewState, _ scenePhase: ScenePhase, _ selectedState: String?) {
         if let loggingContext = state.loggingContext {
             MCUI.nowPlayingLogger.log("\(loggingContext, privacy: .public): \(state.packageName ?? "nil", privacy: .public) CAPackageView scene phase changed to \(String(describing: scenePhase), privacy: .public), updating state to \(selectedState ?? "nil", privacy: .public)")
         }
+        if let selectedState { state.fn_1cdecd790(selectedState) }   // 0x1cdeb742c, 0x1cdeb7434
     }
 
     // 0x1ce0ed20c, 0x1ce0ed268, 0x1ce0ed31c, 0x1cded2028, 0x1cded1e48
@@ -241,6 +244,28 @@ extension MCUI {
         init(loggingContext: String?) { // 0x1ce0eb5ec
             self.loggingContext = loggingContext
         }
+        // 0x1cdecd790
+        func fn_1cdecd790(_ name: String) {
+            guard let stateController, let package else { return }   // 0x1cdecd854, 0x1cdecd85c
+            guard let rootLayer = package.rootLayer else { return }   // 0x1cdecd870, 0x1cdecd87c
+            guard let newState = rootLayer.state(withName: name) else { return }   // 0x1cdecd89c, 0x1cdecd8b4
+            if let current = stateController.state(of: rootLayer), current == newState {   // 0x1cdecd8bc, 0x1cdecd908
+                if let loggingContext {   // 0x1cdecd920
+                    MCUI.fn_0x1cdeb13fc().log("\(loggingContext, privacy: .public): \(self.packageName ?? "nil", privacy: .public) ViewState ignoring update to \(name, privacy: .public): state already set")   // 0x1cdecddec
+                }
+                return
+            }
+            if let loggingContext {   // 0x1cdecda1c
+                MCUI.fn_0x1cdeb13fc().log("\(loggingContext, privacy: .public): \(self.packageName ?? "nil", privacy: .public) ViewState updating stateController to \(name, privacy: .public)")   // 0x1cdecdc68
+            }
+            let animationsEnabled = UIView.areAnimationsEnabled   // 0x1cdecdcec
+            stateController.setState(newState, of: package.rootLayer, transitionSpeed: animationsEnabled ? Float(1) : Float(0))   // 0x1cdecdd3c
+        }
+        // 0x1cdee249c
+        func fn_1cdee249c(packageName: String, bundle: Bundle) {
+            guard package == nil else { return } // 0x1cdee2548
+            fn_1cdee2570(packageName: packageName, bundle: bundle)
+        }
         // 0x1cdee2570
         func fn_1cdee2570(packageName: String, bundle: Bundle) {
             if let url = bundle.url(forResource: packageName, withExtension: "ca") {
@@ -272,6 +297,7 @@ extension MCUI {
 
         var body: some View { // 0x1ce0ebd50
             let content = _CAPackageView(selectedState: selectedState, state: state) // 0x1ce0ebe4c..0x1ce0ebf40
+            state.fn_1cdee249c(packageName: packageName, bundle: MCUI.bundle_0x1e7926bc8) // 0x1ce0ebf48..0x1ce0ebf6c
             let appearedContent = ModifiedContent(content: content, modifier: _AppearanceActionModifier(appear: {
                 // 0x1ce0ede1c
                 MCUI.fn_1ce0ec0b4(isAnimating: isAnimating, state: state)
