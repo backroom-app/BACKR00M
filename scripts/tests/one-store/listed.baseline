@@ -1,0 +1,1 @@
+scripts/tests/one-store/listed/LRUUse.swift	var memo = LRUCache<String, Int>(limit: 10)
