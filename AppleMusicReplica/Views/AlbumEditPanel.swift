@@ -193,7 +193,6 @@ final class AlbumEditDraft {
 
 struct AlbumEditPanel: View {
     let draft: AlbumEditDraft
-    let onClose: () -> Void
 
     enum Tab: Hashable { case info, trim, merge }
 
@@ -232,9 +231,6 @@ struct AlbumEditPanel: View {
             .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
-                    Button(action: onClose) {
-                        Image(systemName: "xmark")
-                    }
                     Button { draft.undo() } label: {
                         Image(systemName: "arrow.uturn.backward")
                     }
