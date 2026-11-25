@@ -1,0 +1,58 @@
+#!/bin/zsh
+here=${0:A:h}/..
+t=$(mktemp -d)
+sid=tdd$$$RANDOM
+trap 'rm -rf $t ${TMPDIR:-/tmp}/amr-warned-tdd-$sid*(N)' EXIT
+fail=0
+day=1767225600
+g() { GIT_AUTHOR_DATE="@$2 +0000" GIT_COMMITTER_DATE="@$2 +0000" git -C $t -c user.name=t -c user.email=t@t -c commit.gpgsign=false ${@:3} >/dev/null 2>&1 }
+commit() { g x $1 add -A; g x $1 commit -q --allow-empty -m "$2" ${3:+-m} ${3:+"$3"} }
+owner() { print -r -- "{\"type\":\"user\",\"timestamp\":\"$1\",\"message\":{\"content\":\"$2\"}}" }
+hook() {
+  print -r -- "{\"session_id\":\"$sid\",\"transcript_path\":\"$t/tr.jsonl\"}" | CLAUDE_PROJECT_DIR=$t python3 $here/hooks/tdd-open-bugs.py 2>/dev/null
+}
+bugs() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(sum(1 for b in d if not b.get("closed")))' $t/.tdd/open-bugs.json 2>/dev/null }
+
+g x $day init -q
+commit $day start
+owner 2026-01-01T00:01:00Z "the play button doesn't work on the album page" > $t/tr.jsonl
+owner 2026-01-01T00:02:00Z "looks good, next" >> $t/tr.jsonl
+out=$(hook)
+[[ $(bugs) == 1 ]] || { print -r -- "FAIL: expected 1 open bug, got '$(bugs)'"; fail=1 }
+grep -q "play button doesn't work" $t/.tdd/open-bugs.json 2>/dev/null || { print "FAIL: bug text not saved"; fail=1 }
+grep -q "looks good" $t/.tdd/open-bugs.json 2>/dev/null && { print "FAIL: praise saved as a bug"; fail=1 }
+[[ -z $out ]] || { print -r -- "FAIL: reminded before any app fix landed: $out"; fail=1 }
+
+mkdir -p $t/AppleMusicReplica/Views/MCUI
+print a > $t/AppleMusicReplica/Views/MCUI/Port.swift
+commit $((day+200)) "port change"
+out=$(hook)
+[[ -z $out ]] || { print -r -- "FAIL: reminded for an Apple port commit: $out"; fail=1 }
+
+print a > $t/AppleMusicReplica/Views/Album.swift
+commit $((day+300)) "play button fix"
+out=$(hook)
+[[ $out == *"play button"* ]] || { print -r -- "FAIL: no reminder after an app fix without a red test: '$out'"; fail=1 }
+out=$(hook)
+[[ -z $out ]] || { print -r -- "FAIL: same reminder shown twice: $out"; fail=1 }
+[[ $(bugs) == 1 ]] || { print -r -- "FAIL: rerun changed open bugs to '$(bugs)'"; fail=1 }
+
+mkdir -p $t/scripts/tests $t/.tdd/red
+print -r -- 'exit 0' > $t/scripts/tests/play.test.sh
+h=$(shasum -a 256 < $t/scripts/tests/play.test.sh | cut -d' ' -f1)
+print proof > $t/.tdd/red/$h.txt
+commit $((day+400)) "Album play test" "Closes-bug: play button doesn't work"
+out=$(hook)
+[[ $(bugs) == 0 ]] || { print -r -- "FAIL: red-proved test quoting the bug did not close it ('$(bugs)' open)"; fail=1 }
+
+owner 2026-01-01T00:10:00Z "the lyrics are still too small" >> $t/tr.jsonl
+out=$(hook)
+[[ $(bugs) == 1 ]] || { print -r -- "FAIL: new bug not added or old bug reopened ('$(bugs)' open)"; fail=1 }
+print b > $t/AppleMusicReplica/Views/Lyrics.swift
+commit $((day+700)) "Bigger lyrics" "No-test: lyrics are still too small is a look"
+out=$(hook)
+[[ $(bugs) == 0 ]] || { print -r -- "FAIL: No-test trailer did not close the bug"; fail=1 }
+[[ -z $out ]] || { print -r -- "FAIL: reminded after the bug was closed: $out"; fail=1 }
+
+[[ $fail -eq 0 ]] && echo "tdd-open-bugs: ok"
+exit $fail
