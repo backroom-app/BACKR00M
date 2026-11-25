@@ -56,9 +56,12 @@
     window.addEventListener('wheel', function (event) {
       var size = Math.abs(event.deltaX) + Math.abs(event.deltaY);
       var rising = size > lastSize && lastSize > prevSize;
+      var lastSizeBefore = lastSize;
       prevSize = lastSize;
       lastSize = size;
-      if (!gesture || (gesture.released && rising)) {
+      var flipped = gesture && gesture.released && gesture.dir && event.deltaY * gesture.dir < -0.5;
+      var surged = size > lastSizeBefore * 1.4 + 3;
+      if (!gesture || (gesture.released && (rising || flipped || surged))) {
         gesture = { x: 0, y: 0, axis: null, tracking: false, released: false, dir: 0, peak: 0, decay: 0, quiet: null };
       }
       var g = gesture;
@@ -88,8 +91,8 @@
       if (Math.abs(d) > 0.5) { g.dir = d > 0 ? 1 : -1; }
       setY(Math.max(0, Math.min(stop, y + d)));
       g.peak = Math.max(g.peak, size);
-      g.decay = size < g.peak * 0.5 && size <= prevSize ? g.decay + 1 : 0;
-      if (g.decay >= 3) { release(g); }
+      g.decay = size < g.peak * 0.6 && size <= prevSize ? g.decay + 1 : 0;
+      if (g.decay >= 2) { release(g); }
     }, { passive: false });
   }
 
