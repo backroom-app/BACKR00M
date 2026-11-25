@@ -220,10 +220,12 @@ struct ActionWheel: View {
     static let radius: CGFloat = 118.33 / sin(tilt * .pi / 180)
     static let lift: CGFloat = 7
     static let camera: Double = 300
-    static let span: CGFloat = 200
+    static let span: CGFloat = 140
     static let flickPerTurn: CGFloat = 1200
     static let spinFlick: CGFloat = 2200
     static let maxExtraTurns = 1
+    static let speedPerFlick: Double = 900
+    static let maxSpeedUp: Double = 3
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
         (180 - tilt, false, 1, 0), (180, true, 1, 1), (180 + tilt, false, 1, 2)
@@ -298,8 +300,9 @@ struct ActionWheel: View {
         drag.dragX = 0
         drag.settled()
         let distance = abs(dest - angle) / 180
+        let speed = min(Self.maxSpeedUp, max(1, Double(abs(velocity)) / Self.speedPerFlick))
         var lastHalf = (angle / 180).rounded()
-        driver.run(from: angle, to: dest, duration: 0.45 + 0.3 * distance) { value in
+        driver.run(from: angle, to: dest, duration: (0.3 + 0.22 * distance) / speed) { value in
             let half = (value / 180).rounded()
             if half != lastHalf {
                 lastHalf = half
