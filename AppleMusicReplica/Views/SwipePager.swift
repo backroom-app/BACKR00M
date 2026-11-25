@@ -15,19 +15,13 @@ struct SwipePager<Page: View>: View {
     @State private var heightProgress: CGFloat = 0
     @State private var heightDriver = FrameDriver()
     @State private var drag = PageSwipeDrag()
-    private static var armHaptic: UIImpactFeedbackGenerator { PagerHaptic.shared }
 
     private var neighborIndex: Int? { drag.neighbor(of: page, count: count) }
 
-    private func fireArmHaptic() {
-        Self.armHaptic.impactOccurred(intensity: 0.5)
-        Self.armHaptic.prepare()
-    }
-
     private func swipeChanged(_ dx: CGFloat) {
         guard enabled else { return }
-        if !drag.dragging { Self.armHaptic.prepare() }
-        if drag.changed(dx, index: page, count: count) { fireArmHaptic() }
+        if !drag.dragging { PageSwipeHaptic.prepare() }
+        if drag.changed(dx, index: page, count: count) { PageSwipeHaptic.fire() }
         heightDriver.stop()
         heightProgress = drag.pageWidth > 0 ? min(1, abs(drag.dragX) / drag.pageWidth) : 0
     }
@@ -44,7 +38,7 @@ struct SwipePager<Page: View>: View {
             }
             return
         }
-        if haptic { fireArmHaptic() }
+        if haptic { PageSwipeHaptic.fire() }
         heightDriver.run(from: heightProgress, to: 1, duration: 0.2) { heightProgress = $0 }
         withAnimation(PageSwipeLanding.slide) {
             drag.dragX = drag.restingX
@@ -81,8 +75,17 @@ struct SwipePager<Page: View>: View {
 }
 
 @MainActor
-private enum PagerHaptic {
-    static let shared = UIImpactFeedbackGenerator(style: .soft)
+enum PageSwipeHaptic {
+    private static let generator = UIImpactFeedbackGenerator(style: .soft)
+
+    static func prepare() {
+        generator.prepare()
+    }
+
+    static func fire() {
+        generator.impactOccurred(intensity: 0.5)
+        generator.prepare()
+    }
 }
 
 final class FrameDriver {

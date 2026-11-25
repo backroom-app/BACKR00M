@@ -242,7 +242,6 @@ struct ActionWheel: View {
         .contentShape(Rectangle())
         .environment(\.wheelDrawsGlass, true)
         .gesture(HorizontalPageSwipe(pageCount: carts.count, onChanged: changed, onEnded: ended))
-        .sensoryFeedback(.selection, trigger: page)
         .onAppear(perform: holdSpinForCapture)
     }
 
@@ -268,7 +267,8 @@ struct ActionWheel: View {
     }
 
     private func changed(_ dx: CGFloat) {
-        _ = drag.changed(dx, index: 1, count: 3)
+        if !drag.dragging { PageSwipeHaptic.prepare() }
+        if drag.changed(dx, index: 1, count: 3) { PageSwipeHaptic.fire() }
         guard dx != 0 else { return }
         let n = carts.count
         let want = (page + (dx < 0 ? 1 : -1) + n) % n
@@ -276,7 +276,8 @@ struct ActionWheel: View {
     }
 
     private func ended(_ velocity: CGFloat) {
-        let target = drag.ended(velocity: velocity, index: 1, count: 3).target
+        let (target, haptic) = drag.ended(velocity: velocity, index: 1, count: 3)
+        if haptic { PageSwipeHaptic.fire() }
         withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) {
             if target != 1 {
                 turns += target - 1

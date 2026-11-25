@@ -3,4 +3,6 @@ cd "${0:A:h}/../.."
 source scripts/tests/lib/probe-tree.sh
 probe_run scripts/page-swipe-one-path.sh ZZSwipeGuardProbe.swift 'func probe() { let target = caught ? 1 : (armed ? 2 : 1) }'
 [[ $code -ne 0 ]] || { print "page-swipe guard missed a hand-made landing rule"; exit 1 }
+probe_run scripts/page-swipe-one-path.sh ZZSwipeHapticProbe.swift 'struct P { var d = PageSwipeDrag(); let h = UIImpactFeedbackGenerator(style: .soft) }'
+[[ $code -ne 0 ]] || { print "page-swipe guard missed a page swipe with its own haptic"; exit 1 }
 scripts/page-swipe-one-path.sh || exit 1
