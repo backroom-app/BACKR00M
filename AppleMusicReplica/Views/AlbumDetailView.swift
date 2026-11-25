@@ -126,9 +126,9 @@ struct AlbumDetailView: View {
     @State private var songs: [Song]
     @State private var songPendingDeletion: Song?
     @State private var arrived = false
+    @State private var listReady = false
     @Environment(\.albumOpensWithZoom) private var opensWithZoom
     @State private var lightMatch = AlbumLightMatch()
-    @Environment(\.displayScale) private var displayScale
     /// Download ring state. Nil = derive it from what is on disk; once the
     /// owner taps Download the sequence drives it to `.downloaded`.
     @State private var downloadPhase: AlbumDownloadPhase? = nil
@@ -286,10 +286,12 @@ struct AlbumDetailView: View {
         return ZStack {
             AlbumBackdrop(url: album.artworkURL)
                 .ignoresSafeArea()
-            if usesLightRows {
-                lightPage
-            } else {
+            if showsList {
                 songList
+            }
+            if showsLightPage {
+                lightPage
+                    .allowsHitTesting(!landed)
             }
         }
         .coordinateSpace(.named(AlbumLightLayout.space))
@@ -344,6 +346,7 @@ struct AlbumDetailView: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
                         lightMatch.recordList(header: $0)
                     }
+                    .onAppear { showListReady() }
             }
                 .albumListRow()
                 // Every section in this list spaces 0: the default inter-
@@ -1232,7 +1235,7 @@ struct AlbumDetailView: View {
         // So: 51.00 and 369.67 for the indented rule, 0 and 390 for the last
         // row's full bleed.
         .listRowSeparator(.visible)
-        .listRowSeparatorTint(Color(red: 87 / 255, green: 86 / 255, blue: 86 / 255))
+        .listRowSeparatorTint(AlbumRowRule.color)
         .alignmentGuide(.listRowSeparatorLeading) { _ in dividerStyle == .full ? 0 : 51 }
         .alignmentGuide(.listRowSeparatorTrailing) { d in
             dividerStyle == .full ? d.width : d.width - 20.33
@@ -1362,7 +1365,7 @@ struct AlbumDetailView: View {
 
     private var ruleRectangle: some View {
         Rectangle()
-            .fill(Color(red: 87 / 255, green: 86 / 255, blue: 86 / 255))
+            .fill(AlbumRowRule.color)
     }
 
     private var fullDivider: some View {
@@ -1373,9 +1376,20 @@ struct AlbumDetailView: View {
 
     private var landed: Bool { arrived || !opensWithZoom }
 
-    private var usesLightRows: Bool {
-        guard !landed else { return false }
-        return isPlaylist || (popularSongs?.isEmpty ?? true)
+    private var opensWithLightRows: Bool {
+        opensWithZoom && (isPlaylist || (popularSongs?.isEmpty ?? true))
+    }
+
+    private var showsList: Bool { landed || !opensWithLightRows }
+
+    private var showsLightPage: Bool { opensWithLightRows && !listReady }
+
+    private func showListReady() {
+        guard opensWithLightRows, !listReady else { return }
+        #if DEBUG
+        AlbumDrawClock.listReady(generation: drawGeneration)
+        #endif
+        listReady = true
     }
 
     private struct LightItem: Identifiable {
@@ -1444,8 +1458,8 @@ struct AlbumDetailView: View {
             }
         }
         .overlay(alignment: .bottom) {
-            ruleRectangle
-                .frame(height: 1 / displayScale)
+            AlbumRowRule()
+                .frame(height: 1)
                 .padding(.leading, dividerStyle == .full ? 0 : AlbumLightLayout.ruleLeading)
                 .padding(.trailing, dividerStyle == .full ? 0 : AlbumLightLayout.ruleTrailing)
         }
@@ -1621,7 +1635,7 @@ struct AlbumDetailView: View {
                 }
             }
             Rectangle()
-                .fill(Color(red: 87 / 255, green: 86 / 255, blue: 86 / 255))
+                .fill(AlbumRowRule.color)
                 .frame(height: 1)
         }
     }
@@ -2320,6 +2334,17 @@ enum AlbumDrawClock {
         FrameHitchMeter.shared.start()
     }
 
+    static func cancel() {
+        tapped = nil
+        FrameHitchMeter.shared.cancel()
+    }
+
+    static func listReady(generation page: Int) {
+        guard page == generation, let tapped, logged.insert("list ready").inserted else { return }
+        TouchLog.log("album list ready +\(Int(((CFAbsoluteTimeGetCurrent() - tapped) * 1000).rounded()))")
+        FrameHitchMeter.shared.note("list ready")
+    }
+
     static func mark(_ part: String, generation page: Int) {
         guard page == generation else { return }
         mark(part)
@@ -2491,6 +2516,56 @@ final class AlbumLightMatch {
     }
 }
 
+struct AlbumRowRule: UIViewRepresentable {
+    static let color = Color(hex: 0x575656)
+
+    func makeUIView(context: Context) -> RuleView { RuleView() }
+    func updateUIView(_ view: RuleView, context: Context) {}
+
+    final class RuleView: UIView {
+        private let line = UIView()
+
+        override var frame: CGRect {
+            didSet { setNeedsLayout() }
+        }
+
+        override var center: CGPoint {
+            didSet { setNeedsLayout() }
+        }
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            line.backgroundColor = UIColor(AlbumRowRule.color)
+            addSubview(line)
+        }
+
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            setNeedsLayout()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            let scale = max(traitCollection.displayScale, 1)
+            var root: UIView = self
+            while !(root.next is UIViewController), let parent = root.superview { root = parent }
+            let edges = convert(CGRect(x: bounds.minX, y: bounds.maxY, width: bounds.width, height: 0), to: root)
+            func snap(_ value: CGFloat) -> CGFloat { (value * scale).rounded() / scale }
+            let pixel = 1 / scale
+            let left = snap(edges.minX) - edges.minX
+            let right = snap(edges.maxX) - edges.maxX
+            let bottom = bounds.maxY + snap(edges.minY) - edges.minY
+            UIView.performWithoutAnimation {
+                line.frame = CGRect(x: bounds.minX + left, y: bottom - pixel,
+                                    width: bounds.width + right - left, height: pixel)
+            }
+        }
+    }
+}
+
 struct TransitionEndProbe: UIViewRepresentable {
     let onEnd: () -> Void
     func makeUIView(context: Context) -> ProbeView { ProbeView(onEnd: onEnd) }
@@ -2529,7 +2604,43 @@ struct TransitionEndProbe: UIViewRepresentable {
     }
 }
 
-struct AlbumBackdrop: View {
+struct AlbumBackdrop: UIViewRepresentable {
+    let url: URL?
+
+    func makeUIView(context: Context) -> UIView {
+        let container = UIView()
+        container.isUserInteractionEnabled = false
+        let hosted = configuration(context).makeContentView()
+        hosted.frame = container.bounds
+        hosted.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        container.addSubview(hosted)
+        context.coordinator.url = url
+        return container
+    }
+
+    func updateUIView(_ container: UIView, context: Context) {
+        guard context.coordinator.url != url else { return }
+        context.coordinator.url = url
+        (container.subviews.first as? UIContentView)?.configuration = configuration(context)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator {
+        var url: URL?
+    }
+
+    private func configuration(_ context: Context) -> UIHostingConfiguration<some View, EmptyView> {
+        UIHostingConfiguration {
+            AlbumBackdropContent(url: url)
+                .ignoresSafeArea()
+                .environment(\.colorScheme, context.environment.colorScheme)
+        }
+        .margins(.all, 0)
+    }
+}
+
+private struct AlbumBackdropContent: View {
     let url: URL?
     @State private var blurred: UIImage?
 
