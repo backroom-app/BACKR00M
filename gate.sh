@@ -65,6 +65,8 @@ scripts/tests/popover-no-universal.test.sh || exit 1
 scripts/tests/artist-header.test.sh || exit 1
 scripts/tests/artist-play.test.sh || exit 1
 scripts/tests/toolbar-no-tint.test.sh || exit 1
+scripts/one-store.sh || exit 1
+scripts/tests/one-store.test.sh || exit 1
 scripts/tests/favorite-symbol.test.sh || exit 1
 scripts/tests/favorite-symbol-guard.test.sh || exit 1
 scripts/tests/favorites-file.test.sh || exit 1

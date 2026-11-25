@@ -15,6 +15,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Colors come from the shared app colors | swiftlint `no_raw_color` |
 | Accent color only for toggles, selection and the universal button fill: no accent text, no tinted toolbars or popups (existing cases in `scripts/toolbar-no-tint.baseline`) | `scripts/toolbar-no-tint.sh` + `scripts/tests/toolbar-no-tint.test.sh` (gate) |
 | Text buttons outside toolbars, menus and popups use `.universal` / `.universalCompact` | `scripts/text-button-universal.py` + test (gate) |
+| Caches go through the shared `Store` (Backend/Store/, see docs/STORE.md): no new `NSCache`, `LRUCache` or JSON files in Caches (existing cases in `scripts/one-store.baseline`) | `scripts/one-store.sh` + `scripts/tests/one-store.test.sh` (gate) |
 | Play / Shuffle start only through `StartPlayback.album` | `scripts/one-start-playback.sh` + test (gate) |
 | Artist pages use `ArtistSectionHeader`, `EraActionRow` and `ArtistPlayButton` | `scripts/artist-header-one-path.sh`, `scripts/artist-play-one-path.sh` + tests (gate) |
 | Favorite stars (menus and star buttons) come only from `FavoriteSymbol` | `scripts/favorite-symbol-one-path.sh` + `scripts/tests/favorite-symbol*.test.sh` (gate) |

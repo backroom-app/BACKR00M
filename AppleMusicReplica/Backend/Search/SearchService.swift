@@ -467,76 +467,43 @@ final class SearchService: ObservableObject {
     }
 
     struct ArtistContent: Codable, Sendable {
-        static let freshSeconds: TimeInterval = 30 * 60
-
         var songs: [MediaItem] = []
         var albums: [OnlineAlbum] = []
         var videos: [OnlineVideo] = []
         var page: AppleArtistPage?
-        var fetched: Date
 
         var bannerURL: URL? { page?.bannerURL }
         var hasData: Bool { !songs.isEmpty || !albums.isEmpty || !videos.isEmpty || page != nil }
-        var isFresh: Bool { page != nil && Date().timeIntervalSince(fetched) < Self.freshSeconds }
     }
 
-    private final class ArtistLoad {
-        var partial: ArtistContent
-        var listeners: [UUID: @MainActor (ArtistContent) -> Void] = [:]
-        var task: Task<ArtistContent, Error>?
-        init(partial: ArtistContent) { self.partial = partial }
-    }
-
-    private var artistCache = LRUCache<String, ArtistContent>(limit: 30)
-    private var artistLoads: [String: ArtistLoad] = [:]
+    private let artistPages = Store<String, ArtistContent>(StorePolicy(
+        name: "ArtistPages",
+        version: 1,
+        memoryLimit: 30,
+        isFresh: { content, age in content.page != nil && age < 30 * 60 },
+        shouldSave: { content in
+            guard let page = content.page else { return false }
+            return page.bannerURL != nil || !page.shelves.isEmpty || page.bio != nil
+        }
+    ))
 
     private static func artistKey(_ artist: OnlineArtist) -> String {
         "\(artist.provider.rawValue)|\(artist.artistID)"
     }
 
-    private func storedArtistContent(_ key: String) -> ArtistContent? {
-        if let hit = artistCache.value(for: key) { return hit }
-        guard let saved = ArtistPageStore.read(key: key) else { return nil }
-        artistCache.set(saved, for: key)
-        return saved
-    }
-
-    func cachedArtistContent(for artist: OnlineArtist) -> ArtistContent? {
-        let key = Self.artistKey(artist)
-        if let partial = artistLoads[key]?.partial, partial.hasData { return partial }
-        return storedArtistContent(key)
+    func cachedArtistContent(for artist: OnlineArtist) -> StoreLookup<ArtistContent> {
+        artistPages.cached(Self.artistKey(artist))
     }
 
     @discardableResult
     func artistContent(for artist: OnlineArtist,
                        progress: (@MainActor (ArtistContent) -> Void)? = nil) async throws -> ArtistContent {
-        let key = Self.artistKey(artist)
-        if artistLoads[key] == nil, let hit = storedArtistContent(key), hit.isFresh { return hit }
-        let load: ArtistLoad
-        if let running = artistLoads[key] {
-            load = running
-        } else {
-            load = ArtistLoad(partial: storedArtistContent(key) ?? ArtistContent(fetched: .distantPast))
-            artistLoads[key] = load
-            load.task = Task { try await fetchArtistContent(for: artist, key: key, load: load) }
+        try await artistPages.value(Self.artistKey(artist), onUpdate: progress) { load in
+            try await self.fetchArtistContent(for: artist, load: load)
         }
-        let token = UUID()
-        if let progress {
-            load.listeners[token] = progress
-            if load.partial.hasData { progress(load.partial) }
-        }
-        defer { load.listeners[token] = nil }
-        guard let task = load.task else { throw SearchError.unavailable(artist.provider.displayName) }
-        return try await task.value
     }
 
-    private func publishArtist(_ load: ArtistLoad, _ content: ArtistContent) {
-        load.partial = content
-        for listener in load.listeners.values { listener(content) }
-    }
-
-    private func fetchArtistContent(for artist: OnlineArtist, key: String, load: ArtistLoad) async throws -> ArtistContent {
-        defer { artistLoads[key] = nil }
+    private func fetchArtistContent(for artist: OnlineArtist, load: StoreLoad<ArtistContent>) async throws -> ArtistContent {
         guard let provider = providers.first(where: { $0.id == artist.provider }) else {
             throw SearchError.unavailable(artist.provider.displayName)
         }
@@ -559,21 +526,17 @@ final class SearchService: ObservableObject {
             return try await provider.artistVideos(artist.artistID)
         }()
         let (s, a, v) = try await (songs, albums, videos)
-        var content = load.partial
+        var content = load.current ?? ArtistContent()
         content.songs = reorder(songs: s, to: content.page?.topSongOrder ?? [])
         content.albums = a
         content.videos = v
-        publishArtist(load, content)
+        load.publish(content)
         NSLog("[AMR-PERF] artist call first paint published at %dms", since())
 
         let applePage = await page
         let landed = applePage.bannerURL != nil || !applePage.shelves.isEmpty || applePage.bio != nil
         if landed || content.page == nil { content.page = applePage }
         content.songs = reorder(songs: s, to: content.page?.topSongOrder ?? [])
-        content.fetched = Date()
-        artistCache.set(content, for: key)
-        publishArtist(load, content)
-        if landed { ArtistPageStore.write(content, key: key) }
         return content
     }
 
@@ -968,36 +931,5 @@ final class SearchService: ObservableObject {
                        ranked: [AppleSearchRanking.CatalogItem],
                        for query: String) {
         cache.set(Cached(results: results, ranking: ranking, albums: albums, ranked: ranked), for: query)
-    }
-}
-
-enum ArtistPageStore {
-    private static let queue = DispatchQueue(label: "amr.artist-pages", qos: .utility)
-    private static let directory: URL = {
-        let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("ArtistPages", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir
-    }()
-
-    private static func fileURL(_ key: String) -> URL {
-        let name = String(key.map { $0.isLetter || $0.isNumber ? $0 : "_" })
-        return directory.appendingPathComponent(name + ".json")
-    }
-
-    static func read(key: String) -> SearchService.ArtistContent? {
-        let url = fileURL(key)
-        return queue.sync {
-            guard let data = try? Data(contentsOf: url) else { return nil }
-            return try? JSONDecoder().decode(SearchService.ArtistContent.self, from: data)
-        }
-    }
-
-    static func write(_ content: SearchService.ArtistContent, key: String) {
-        let url = fileURL(key)
-        queue.async {
-            guard let data = try? JSONEncoder().encode(content) else { return }
-            try? data.write(to: url, options: .atomic)
-        }
     }
 }
