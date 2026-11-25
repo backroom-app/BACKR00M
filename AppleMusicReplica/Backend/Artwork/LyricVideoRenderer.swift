@@ -916,15 +916,9 @@ enum LyricVideoRenderer {
     /// Cancellation for a render that is minutes of work: the store flips this
     /// when the track changes, so a skipped song stops burning CPU.
     final class CancellationHandle: @unchecked Sendable {
-        private let lock = NSLock()
-        private var value = false
-        var isCancelled: Bool {
-            lock.lock(); defer { lock.unlock() }
-            return value
-        }
-        func cancel() {
-            lock.lock(); value = true; lock.unlock()
-        }
+        private let flag = Locked(false)
+        var isCancelled: Bool { flag.current }
+        func cancel() { flag.set(true) }
     }
 }
 
@@ -1242,18 +1236,16 @@ final class LyricVideoStore {
     private var lastHeld: (id: String, artwork: MPMediaItemAnimatedArtwork)?
 
     private final class LiveClip: @unchecked Sendable {
-        private let lock = NSLock()
-        private var current: URL?
-        private var good: URL?
-        init(start: URL) { self.current = start }
+        private let urls: Locked<(current: URL?, good: URL?)>
+        init(start: URL) { urls = Locked((current: start, good: nil)) }
         func set(_ url: URL) {
-            lock.lock()
-            current = url
-            if FileManager.default.fileExists(atPath: url.path) { good = url }
-            lock.unlock()
+            urls.withLock { state in
+                state.current = url
+                if FileManager.default.fileExists(atPath: url.path) { state.good = url }
+            }
         }
-        func get() -> URL? { lock.lock(); defer { lock.unlock() }; return current }
-        func lastGood() -> URL? { lock.lock(); defer { lock.unlock() }; return good }
+        func get() -> URL? { urls.current.current }
+        func lastGood() -> URL? { urls.current.good }
     }
 
     /// MediaPlayer's completion blocks are not `Sendable`, yet they have to be
