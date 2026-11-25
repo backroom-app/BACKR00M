@@ -144,18 +144,18 @@ extension MCUI.ExpandedViewController {
             // 0x1ce1b6d54
             hostView._setBackground(glass)
             // 0x1ce1b6d6c
-            f_0xe10?.frame = view.bounds
+            companionGlassView.frame = view.bounds
             // 0x1ce1b6dd4
-            view.insertSubview(f_0xe10!, at: 0)
+            view.insertSubview(companionGlassView, at: 0)
             return
         }
         // 0x1ce1b6bc0
         if mode == 1 {
             // 0x1ce1b6bc4
             fn_1ce1bf7f0().setAdaptiveStyle(style)
-            if let sheet = sheetPresentationController { sheet._setLargeBackground(f_0xe08) }
+            if let sheet = sheetPresentationController { sheet._setLargeBackground(sheetGlass) }
             // 0x1ce1b6c04
-            if let sheet = sheetPresentationController { sheet._setNonLargeBackground(f_0xe08) }
+            if let sheet = sheetPresentationController { sheet._setNonLargeBackground(sheetGlass) }
             // 0x1ce1b6e3c
             return
         }
@@ -167,20 +167,12 @@ extension MCUI.ExpandedViewController {
 
     // 0x1ce1bf778
     func fn_1ce1bf778() -> UIView {
-        if let view = f_0xe10 { return view }
-        let view = UIView()
-        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        f_0xe10 = view
-        return view
+        companionGlassView
     }
 
     // 0x1ce1bf7f0
     func fn_1ce1bf7f0() -> _UIViewGlass {
-        if let glass = f_0xe08 { return glass }
-        let glass = _UIViewGlass(variant: 0, smoothness: 6)
-        glass.setFlexible(true)
-        f_0xe08 = glass
-        return glass
+        sheetGlass
     }
 }
 
@@ -303,7 +295,7 @@ extension MCUI.NowPlayingViewController {
             MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController received request to collapse while video is fullscreen. Holding collapse until video exits full")
             let controller = hostingViewController
             let cancellable = subject.filter { !$0 }.first().receive(on: DispatchQueue.main, options: nil).sink { _ in self.fn_1ce1c2918(controller, flag) }
-            f_0x7b8 = cancellable
+            videoFullscreenObserver = cancellable
         } else {
             MCUI.nowPlayingLogger.log(level: .default, "NowPlayingViewController triggering collapse")
             fn_1ce1b8a20(flag)

@@ -331,8 +331,16 @@ extension MCUI {
         var subscriptions: Set<AnyCancellable> = []                 // 0x1ce1bf870
         var onCollapseBegan: ((Bool) -> Void)?
         var onCollapseEnded: ((Bool) -> Void)?
-        var f_0xe08: _UIViewGlass?                                   // 0x1e6368e08
-        var f_0xe10: UIView?                                         // 0x1e6368e10
+        lazy var sheetGlass: _UIViewGlass = {                        // 0x1ce1bf7f0
+            let glass = _UIViewGlass(variant: 0, smoothness: 6)
+            glass.setFlexible(true)
+            return glass
+        }()
+        lazy var companionGlassView: UIView = {                      // 0x1ce1bf778
+            let view = UIView()
+            view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            return view
+        }()
 
         // 0x1ce1bf194
         func fn_1ce1bf194() {
@@ -667,16 +675,7 @@ func fn_1cdf5e4ac(_ a: MCUI.NPVM.BackgroundArtworkSnapshotInputs) -> String {
 
 // 0x1cdee4964
 @MainActor func fn_1cdee4964<Controller: MCUI.NowPlayingController>(_ owner: MCUI.NowPlayingViewController<Controller>) -> MCUI.NowPlayingVideoPlayerDelegate {
-    if let cached = owner.f_0x790 {
-        return cached
-    }
-    let built = MCUI.NowPlayingVideoPlayerDelegate(
-        viewModel: owner.nowPlayingController.viewModel,                                  // 0x1cdee4a0c
-        windowSceneProvider: MCUI.NowPlayingViewControllerProxy(viewController: owner),   // 0x1cdee4a2c
-        becomeFirstResponder: { [weak owner] in _ = owner }                               // 0x1ce1b3ff4
-    )                                                                                     // 0x1cdee4aa8
-    owner.f_0x790 = built                                                                 // 0x1cdee4ac0
-    return built
+    owner.videoPlayerDelegate
 }
 
 // 0x1ce1b5aa0
@@ -720,8 +719,11 @@ extension MCUI {
     // 0x1ce24c254
     class NowPlayingViewController<Controller: NowPlayingController>: UIViewController, UIContextMenuInteractionDelegate, UIViewControllerTransitioningDelegate, UISheetPresentationControllerDelegate {
         var nowPlayingController: Controller                                    // 0x1cded4bb4
-        var f_0x790: NowPlayingVideoPlayerDelegate?                             // 0x1cdee4964
-        var f_0x7b8: AnyCancellable?
+        lazy var videoPlayerDelegate: NowPlayingVideoPlayerDelegate = NowPlayingVideoPlayerDelegate( // 0x1cdee4964, 0x1cdee4aa8
+            viewModel: nowPlayingController.viewModel,                                  // 0x1cdee4a0c
+            windowSceneProvider: NowPlayingViewControllerProxy(viewController: self),   // 0x1cdee4a2c
+            becomeFirstResponder: { [weak self] in _ = self }                           // 0x1ce1b3ff4
+        )
         var uiHostingController: UIViewController?                              // 0x1cded4a94
         var collapsedVC: CollapsedTabAccessoryViewController?                   // 0x1cded4aa0
         var expandedVC: ExpandedViewController?                                 // 0x1cded4aac
@@ -1376,12 +1378,10 @@ extension CALayer {
         if preserveWideGamutColors {                                                             // 0x1ce1e2454
             options[kCASnapshotWantsHDR] = true                                                  // 0x1e0103028, 0x1ce1e2488
         }
-        nonisolated(unsafe) let snapshotOptions = options
-        nonisolated(unsafe) let layer = self
+        let captured = MCUI.Unchecked(value: (layer: self, options: options, buffer: buffer))
         return try await withCheckedThrowingContinuation { continuation in                       // 0x1ce1e2504, 0x1ce1e2560
-            nonisolated(unsafe) let buffer = buffer
             Task.detached {                                                                      // 0x1ce1e2a3c, 0x1ce21a698, 0x1ce1e528c
-                await fn_1ce1e379c(layer, snapshotOptions, preserveWideGamutColors, buffer, continuation)
+                await fn_1ce1e379c(captured.value.layer, captured.value.options, preserveWideGamutColors, captured.value.buffer, continuation)
             }
         }
     }

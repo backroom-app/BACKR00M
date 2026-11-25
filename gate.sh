@@ -104,6 +104,8 @@ scripts/tests/meaning-pages.test.sh || exit 1
 scripts/one-enclosing-scroll.sh || exit 1
 scripts/tests/one-enclosing-scroll.test.sh || exit 1
 scripts/tests/no-build-wait-loops.test.sh || exit 1
+scripts/mcui-no-placeholder-fields.sh || exit 1
+scripts/tests/mcui-no-placeholder-fields.test.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json || exit 1
 scripts/app-typecheck.sh || exit 1
 touch .gate-passed || exit 1
