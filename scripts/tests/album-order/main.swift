@@ -35,6 +35,9 @@ expect(ids(.custom, saved: []), ["c", "a", "b"], "no saved order falls back to r
 expect(AlbumOrder.moving(["a", "b", "c", "d"], "a", to: "c"), ["b", "c", "a", "d"], "drag forward lands on the target spot")
 expect(AlbumOrder.moving(["a", "b", "c", "d"], "d", to: "b"), ["a", "d", "b", "c"], "drag back lands on the target spot")
 expect(AlbumOrder.decode(AlbumOrder.encode(["x,y", "z\u{0}w"])), ["x,y", "z\u{0}w"], "saved order survives odd album keys")
+expect([AlbumOrder.dropZone(x: 0.5, y: 0.5), AlbumOrder.dropZone(x: 0.1, y: 0.5), AlbumOrder.dropZone(x: 0.9, y: 0.4),
+        AlbumOrder.dropZone(x: 0.5, y: 0.95)].map { $0 == .merge ? "merge" : "move" },
+       ["merge", "move", "move", "move"], "only the middle of an album's cover merges; its sides and title move")
 expect(AlbumOrder.decode("not json"), [], "a broken saved order reads as empty")
 
 func near(_ actual: Double, _ expected: Double, _ name: String) {
