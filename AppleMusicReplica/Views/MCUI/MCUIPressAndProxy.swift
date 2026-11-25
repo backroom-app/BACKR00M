@@ -124,7 +124,7 @@ extension MCUI {
             case .media(let item):
                 item.fn_1ce1a44f8(previousVideoEnablementContext, context, reason)   // 0x1cded17f8
             case .videoOutput(let videoOutput):
-                videoOutput.unread_1ce1a3e18(context, reason)                   // 0x1cded184c
+                videoOutput.fn_1ce1a3e18(context, reason)                       // 0x1cded184c
             }
             previousVideoEnablementContext = context                            // 0x1cded1874
         }
@@ -329,9 +329,29 @@ extension MCUI.NowPlayingVideoMediaItem {
 }
 
 extension MPCVideoOutput {
-    // UNREAD 0x1ce1a3e18
-    func unread_1ce1a3e18(_ context: MCUI.VideoEnablementContext, _ reason: MCUI.NowPlayingVideoEnablementChangeReason) {
-        fatalError("UNREAD 0x1ce1a3e18")
+    // 0x1ce1a3e18
+    func fn_1ce1a3e18(_ context: MCUI.VideoEnablementContext, _ reason: MCUI.NowPlayingVideoEnablementChangeReason) {
+        guard MCUI.Features(domain: "Podcasts", feature: "HLSRSS").isEnabled else { return }   // 0x1ce1a3f40, 0x1cdeea610
+        let description = "Context: " + context.description + ". VideoOutput: " + (self.debugDescription ?? "unknown video output")   // 0x1ce1a3f90, 0x1ce1a3fdc, 0x1ce1a3fe8
+        let isEnabled: Bool = switch context {                                  // 0x1ce1a4044, 0x1ce1a405c, 0x1ce1a41f8
+        case .explicitlyDisabled(let isVideoVisibilityChangeAnimating): isVideoVisibilityChangeAnimating
+        case let .visibilityDependent(isPictureInPictureEngaged, isExternalPlaybackActive, isPlayerCollapsed, isSceneBackgrounded):
+            isPictureInPictureEngaged || isExternalPlaybackActive || !(isPlayerCollapsed || isSceneBackgrounded)
+        }
+        if videoEnabled == isEnabled {                                          // 0x1ce1a404c
+            MCUI.nowPlayingLogger.log(level: .default, "MPCVideoOutput.videoEnabled is already \(self.videoEnabled, privacy: .public). \(description, privacy: .public)")   // 0x1ce1a4120, 0x1ce1a4178
+            return
+        }
+        MCUI.nowPlayingLogger.log(level: .default, "Set MPCVideoOutput.videoEnabled = \(isEnabled, privacy: .public). \(description, privacy: .public). Reason: \(String(describing: reason), privacy: .public).")   // 0x1ce1a4338, 0x1ce1a43fc
+        let reasonValue: Int = switch reason {                                  // 0x1ce1a4488
+        case .unknown: 0
+        case .userAction: 1
+        case .playerExpanded: 2
+        case .playerCollapsed: 3
+        case .sceneForegrounded: 4
+        case .sceneBackgrounded: 5
+        }
+        setVideoEnabled(isEnabled, reason: reasonValue)                         // 0x1ce1a4494
     }
 }
 #endif
