@@ -1,4 +1,3 @@
-import CryptoKit
 import MediaPlayer
 import OSLog
 import UIKit
@@ -62,19 +61,7 @@ enum NowPlayingArtwork {
     /// from a 40 KB JPEG to a multi-megabyte embedded PNG; decoding the latter
     /// at full size for a 400 pt tile wastes tens of megabytes.
     static func downsample(_ data: Data, maxPixel: CGFloat = maxPixel) -> UIImage? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
-            return UIImage(data: data)
-        }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixel,
-        ]
-        if let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
-            return UIImage(cgImage: cgImage)
-        }
-        return UIImage(data: data)
+        ImageStore.decode(data, maxPixel: Int(maxPixel))
     }
 }
 
@@ -101,164 +88,60 @@ enum NowPlayingAnimatedArtwork {
     }
 }
 
-/// Cache backing the lock-screen artwork.
-///
 @MainActor
 final class NowPlayingArtworkStore {
     static let shared = NowPlayingArtworkStore()
 
-    private static let log = Logger(subsystem: "backroom",
-                                    category: "NowPlayingArtwork")
+    nonisolated private static let log = Logger(subsystem: "backroom", category: "NowPlayingArtwork")
 
-    /// Decoded artwork per track id. Covers are megabytes each once decoded, so
-    /// this stays small — the disk cache carries everything else.
-    private var memory: [String: MPMediaItemArtwork] = [:]
-    /// Insertion order, oldest first, for eviction.
-    private var order: [String] = []
-    private let memoryLimit = 4
-    /// Tracks whose cover we already failed to resolve, so a broken URL is not
-    /// re-fetched on every now-playing tick.
     private var failed: Set<String> = []
-    private var inFlight: Set<String> = []
 
-    nonisolated private static var folder: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("NowPlayingArtwork", isDirectory: true)
+    private static func key(_ track: MediaItem) -> ImageKey {
+        ImageKey(source: .id(track.id), pixels: Int(NowPlayingArtwork.maxPixel), variant: .lockScreen)
     }
 
-    /// Disk-cache cap. Every distinct remote cover URL lands here as a full
-    /// multi-megabyte file and is never revisited, so without a cap the folder
-    /// grows one cover per streamed album for as long as the device lives
-    /// (the OS only reclaims Caches under storage pressure). 64 MB holds
-    /// roughly 40-60 covers — far more than a listening day touches, so the
-    /// re-download cost of eviction is rare — while keeping the worst case
-    /// flat instead of unbounded. Evicted oldest-first by modification date,
-    /// i.e. least-recently-fetched.
-    private nonisolated static let diskLimit = 64_000_000
-
-    /// Enforce `diskLimit` on the cover folder. Runs once per NEW cover
-    /// written (writes are rare — one per distinct URL), so the stat pass is
-    /// negligible; nothing here touches the bounded in-memory store.
-    nonisolated private static func pruneDiskCache() {
-        let fm = FileManager.default
-        let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
-        guard let files = try? fm.contentsOfDirectory(
-            at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]
-        ) else { return }
-        var entries: [(url: URL, size: Int, date: Date)] = []
-        var total = 0
-        for file in files {
-            let values = try? file.resourceValues(forKeys: Set(keys))
-            let size = values?.fileSize ?? 0
-            total += size
-            entries.append((file, size, values?.contentModificationDate ?? .distantPast))
-        }
-        guard total > diskLimit else { return }
-        for entry in entries.sorted(by: { $0.date < $1.date }) where total > diskLimit {
-            try? fm.removeItem(at: entry.url)
-            total -= entry.size
-        }
-    }
-
-    /// Stable, filename-safe key for a cover URL. `hashValue` is seeded per
-    /// process, so it would miss the cache on every launch.
-    nonisolated private static func diskURL(for url: URL) -> URL {
-        let digest = SHA256.hash(data: Data(url.absoluteString.utf8))
-        let name = digest.map { String(format: "%02x", $0) }.joined()
-        return Self.folder.appendingPathComponent(name)
-    }
-
-    private func store(_ artwork: MPMediaItemArtwork, for id: String) {
-        memory[id] = artwork
-        order.removeAll { $0 == id }
-        order.append(id)
-        while order.count > memoryLimit {
-            memory[order.removeFirst()] = nil
-        }
-    }
-
-    private func touch(_ id: String) {
-        order.removeAll { $0 == id }
-        order.append(id)
-    }
-
-    /// Shared with `ArtworkLoader`: a remote cover fetched for the backdrop /
-    /// Now Playing is kept on disk here, so a relaunch doesn't fetch it again.
-    nonisolated static func cachedCoverData(for url: URL) -> Data? {
-        try? Data(contentsOf: Self.diskURL(for: url))
-    }
-
-    nonisolated static func storeCoverData(_ data: Data, for url: URL) {
-        try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
-        guard (try? data.write(to: Self.diskURL(for: url), options: .atomic)) != nil else { return }
-        Self.pruneDiskCache()
-    }
-
-    /// Synchronous lookup used while publishing now-playing info. Returns only
-    /// covers `prepare` has already decoded; otherwise starts `prepare` off the
-    /// main thread and returns nil.
     func artwork(for track: MediaItem) -> MPMediaItemArtwork? {
-        if let cached = memory[track.id] {
-            touch(track.id)
+        if let cached = ImageStore.shared.cached(Self.key(track))?.object as? MPMediaItemArtwork {
             return cached
         }
-        guard ArtworkStore.rebasedArtworkURL(track.artworkURL) != nil,
-              !failed.contains(track.id) else { return nil }
-
+        guard track.artworkURL != nil, !failed.contains(track.id) else { return nil }
         Task {
             if await prepare(for: track) { MusicBackend.shared.player.republishNowPlaying() }
         }
         return nil
     }
 
-    /// Fetch and cache artwork that is not ready yet. Returns `true` when a
-    /// cover became available, so the caller can republish now-playing info.
     func prepare(for track: MediaItem) async -> Bool {
-        if memory[track.id] != nil { return false }
-        guard let url = ArtworkStore.rebasedArtworkURL(track.artworkURL) else { return false }
-        guard !inFlight.contains(track.id) else { return false }
+        let key = Self.key(track)
+        guard ImageStore.shared.cached(key) == nil, !ImageStore.shared.isLoading(key),
+              let stored = track.artworkURL else { return false }
+        let title = track.title
+        let built = await ImageStore.shared.load(key) { await Self.build(stored, title: title) }
+        if built == nil { failed.insert(track.id) }
+        return built != nil
+    }
 
-        inFlight.insert(track.id)
-        defer { inFlight.remove(track.id) }
-
-        let disk = url.isFileURL ? url : Self.diskURL(for: url)
-        let cached = await Task.detached(priority: .userInitiated) { () -> UIImage? in
-            guard let data = try? Data(contentsOf: disk) else { return nil }
-            return NowPlayingArtwork.downsample(data)
-        }.value
-        if let cached {
-            store(NowPlayingArtwork.artwork(for: cached), for: track.id)
-            return true
-        }
+    nonisolated private static func build(_ stored: URL, title: String) async -> ImageResult? {
+        let url = ArtworkStore.rebasedArtworkURL(stored) ?? stored
+        let image: UIImage
+        let origin: ImageOrigin
         if url.isFileURL {
-            failed.insert(track.id)
-            return false
+            guard let data = try? Data(contentsOf: url), let decoded = NowPlayingArtwork.downsample(data) else {
+                return nil
+            }
+            image = decoded
+            origin = .decode
+        } else {
+            guard let fetched = await ImageStore.fetchRemote(url, maxPixel: Int(NowPlayingArtwork.maxPixel),
+                                                             keepOnDisk: true) else {
+                log.error("cover not available: \(url.absoluteString, privacy: .public)")
+                return nil
+            }
+            image = fetched.image
+            origin = fetched.origin
         }
-
-        guard let (data, response) = try? await URLSession.shared.data(from: url) else {
-            Self.log.error("cover download failed: \(url.absoluteString, privacy: .public)")
-            failed.insert(track.id)
-            return false
-        }
-        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            Self.log.error("cover HTTP \(http.statusCode) for \(url.absoluteString, privacy: .public)")
-            failed.insert(track.id)
-            return false
-        }
-        guard let image = await Task.detached(priority: .userInitiated, operation: { () -> UIImage? in
-            NowPlayingArtwork.downsample(data)
-        }).value else {
-            Self.log.error("cover not decodable: \(url.absoluteString, privacy: .public)")
-            failed.insert(track.id)
-            return false
-        }
-        Task.detached(priority: .utility) {
-            try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
-            try? data.write(to: disk, options: .atomic)
-            Self.pruneDiskCache()
-        }
-        store(NowPlayingArtwork.artwork(for: image), for: track.id)
-        Self.log.info("cover ready for \"\(track.title, privacy: .public)\"")
-        return true
+        log.info("cover ready for \"\(title, privacy: .public)\"")
+        return ImageResult(ImagePayload(object: NowPlayingArtwork.artwork(for: image), cost: ImagePayload.cost(of: image)),
+                           from: origin)
     }
 }
