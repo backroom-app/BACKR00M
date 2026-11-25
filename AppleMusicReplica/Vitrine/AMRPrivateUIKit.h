@@ -115,11 +115,23 @@ extern float UIAnimationDragCoefficient(void);
 + (void)getActiveRouteWithCompletion:(void (^)(MPAVRoute * _Nullable route))completion;
 @end
 
+@protocol MPCVideoOutputDelegate <NSObject>
+@end
+
 NS_SWIFT_SENDABLE
 @protocol MPCVideoOutput <NSObject>
 @property (nonatomic, readonly, getter=isExternalPlaybackActive) BOOL externalPlaybackActive;
 @property (nonatomic, readonly) BOOL videoEnabled;
 - (void)setVideoEnabled:(BOOL)videoEnabled reason:(NSInteger)reason;
+@property (nonatomic, readonly) UIViewController *playerViewController;
+@property (nonatomic, weak, nullable) id<MPCVideoOutputDelegate> videoOutputDelegate;
+@property (nonatomic) BOOL hidesVideoPlayerBackground;
+@property (nonatomic) BOOL showsPlaybackControls;
+@property (nonatomic) BOOL canStartPictureInPictureAutomaticallyFromInline;
+@property (nonatomic) BOOL allowsVideoFrameAnalysis;
+@property (nonatomic, readonly) CGSize presentationSize;
+- (void)enterFullScreenWithCompletion:(nullable void (^)(void))completion;
+- (void)exitFullScreenWithCompletion:(nullable void (^)(void))completion;
 @end
 
 @interface MPVolumeHardwareButtonController : NSObject
