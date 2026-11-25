@@ -245,7 +245,7 @@ struct ActionWheel: View {
         .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
         .contentShape(Rectangle())
         .environment(\.wheelDrawsGlass, true)
-        .gesture(HorizontalPageSwipe(pageCount: carts.count, onChanged: changed, onEnded: ended))
+        .pageSwipe(pageCount: carts.count, onChanged: changed, onEnded: ended)
         .onAppear {
             if startsOnSecond && carts.count > 1 && angle == 0 { angle = 180 }
             holdSpinForCapture()
