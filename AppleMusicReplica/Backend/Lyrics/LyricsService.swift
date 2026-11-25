@@ -98,10 +98,11 @@ enum LyricsService {
         let start = CFAbsoluteTimeGetCurrent()
         if case .fresh(let hit) = sheets.cached(key) {
             logSource(label, "memory", start)
+            Activity.note(.lyrics, "", .text(label), detail: "From memory")
             return hit
         }
         var source = sheets.isLoading(key) ? "network" : "disk"
-        let sheet = try? await sheets.value(key, onUpdate: onUpdate) { _ in
+        let sheet = try? await sheets.value(key, subject: label, onUpdate: onUpdate) { _ in
             source = "network"
             return await fetch()
         }

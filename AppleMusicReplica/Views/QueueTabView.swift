@@ -2,28 +2,28 @@ import SwiftUI
 
 struct QueueTabView: View {
     @ObservedObject private var downloader = OfflineDownloadManager.shared
-    @ObservedObject private var library = MediaLibrary.shared
     @State private var pending: [OfflineDownloadManager.PendingBatch] = []
 
     private var state: LibraryState { LibraryState.shared }
-    private var activity: WorkActivity { WorkActivity.shared }
+    private var activity: ActivityFeed { ActivityFeed.shared }
 
     var body: some View {
         NavigationStack {
             List {
                 downloadsSection
-                workingSection
-                finishedSection
+                nowSection
+                recentSection
+                cachesSection
                 librarySection
             }
             .listBoxGap()
             .navigationTitle("Queue")
         }
         .tint(nil)
-        .onAppear { WorkActivity.shared.watch() }
-        .onDisappear { WorkActivity.shared.unwatch() }
+        .onAppear { ActivityFeed.shared.watch() }
+        .onDisappear { ActivityFeed.shared.unwatch() }
         .task(id: state.downloadBatches) {
-            pending = await Work.background(label: "Reading waiting downloads") {
+            pending = await Work.background {
                 OfflineDownloadManager.pendingBatches()
             }
         }
@@ -72,36 +72,47 @@ struct QueueTabView: View {
         }
     }
 
-    private var workingSection: some View {
-        Section("Working Now") {
-            if activity.running.isEmpty && activity.diskWaiting == 0 {
+    private var nowSection: some View {
+        Section("Now") {
+            if activity.running.isEmpty {
                 Text("Nothing running")
                     .foregroundStyle(.secondary)
             }
-            ForEach(activity.running) { job in
-                QueueRow(title: job.label, detail: job.kind.name) {
-                    Text(job.started, style: .timer)
-                        .monospacedDigit()
+            ForEach(activity.running) { row in
+                QueueRow(title: row.title, detail: row.detail) {
+                    HStack(spacing: 4) {
+                        if row.count > 1 { Text("×\(row.count)") }
+                        Text(row.time, style: .timer)
+                    }
+                    .monospacedDigit()
                 }
-            }
-            if activity.diskWaiting > 0 {
-                LabeledContent("Waiting to save", value: "\(activity.diskWaiting)")
             }
         }
     }
 
     @ViewBuilder
-    private var finishedSection: some View {
-        if !activity.finished.isEmpty {
-            Section("Recently Finished") {
-                ForEach(activity.finished) { job in
-                    QueueRow(title: job.label, detail: job.isSlow ? "\(job.kind.name), slow" : job.kind.name) {
+    private var recentSection: some View {
+        if !activity.recent.isEmpty {
+            Section("Recent") {
+                ForEach(activity.recent) { row in
+                    QueueRow(title: row.title, detail: row.detail) {
                         HStack(spacing: 4) {
-                            if job.isSlow { Image(systemName: "tortoise") }
-                            Text("\(job.milliseconds ?? 0) ms")
-                                .monospacedDigit()
+                            if row.count > 1 { Text("×\(row.count)") }
+                            Text(row.time, format: .dateTime.hour().minute().second())
                         }
+                        .monospacedDigit()
                     }
+                }
+            }
+        }
+    }
+
+    private var cachesSection: some View {
+        Section("Caches") {
+            ForEach(activity.caches) { cache in
+                QueueRow(title: cache.name, detail: "\(cache.entries) in memory") {
+                    Text("\(cache.hits) hits, \(cache.misses) misses")
+                        .monospacedDigit()
                 }
             }
         }
@@ -109,7 +120,17 @@ struct QueueTabView: View {
 
     private var librarySection: some View {
         Section("Library") {
-            LabeledContent("Scanning", value: library.isScanning ? "Yes" : "No")
+            if let scan = activity.scan {
+                QueueRow(title: scan.album.map { "Scanning \($0)" } ?? "Checking the library folder",
+                         detail: scan.total > 0 ? "\(scan.done) of \(scan.total) songs" : nil) {
+                    ProgressView()
+                }
+            } else {
+                QueueRow(title: "Library up to date",
+                         detail: activity.scanFinished.map { "Checked \($0.formatted(date: .omitted, time: .shortened))" }) {
+                    Image(systemName: "checkmark")
+                }
+            }
             LabeledContent("Albums", value: "\(state.albumIDs.count)")
             LabeledContent("Songs", value: "\(state.songs.count)")
             LabeledContent("Favorites", value: "\(state.favorites.count)")
@@ -156,16 +177,6 @@ private struct DownloadProgressMark: View {
             ProgressView(value: progress.progress)
                 .tint(.white)
                 .frame(width: 60)
-        }
-    }
-}
-
-private extension WorkKind {
-    var name: String {
-        switch self {
-        case .background: return "Background"
-        case .later: return "Later"
-        case .disk: return "Disk"
         }
     }
 }

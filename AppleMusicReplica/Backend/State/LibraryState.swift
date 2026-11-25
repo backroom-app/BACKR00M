@@ -169,6 +169,7 @@ final class LibraryState {
             }
         }
         #endif
+        report(change)
         switch change {
         case .albums(let next):
             replaceAll(with: next)
@@ -231,6 +232,46 @@ final class LibraryState {
             downloadBatches += 1
         case .albumIndexChanged:
             albumIndexes += 1
+        }
+    }
+
+    private func report(_ change: LibraryChange) {
+        let note = { (tag: String, subject: ActivitySubject, detail: String?) in
+            Activity.note(.library, tag, subject, detail: detail)
+        }
+        switch change {
+        case .albums(let next):
+            note("Album list updated", .text(""), "\(next.count) albums")
+        case .tags(let edits):
+            let one = edits.count == 1 ? edits.keys.first.flatMap { song($0)?.title } : nil
+            note("Editing tags for", .text(one ?? "\(edits.count) songs"), nil)
+        case .merge(_, let title, _):
+            note("Merging", .text(title), nil)
+        case .unmerge:
+            note("Unmerging an album", .text(""), nil)
+        case .playlistItemRemoved(_, let playlistID):
+            note("Removing a song from", .text(playlistNames[playlistID.uuidString] ?? "a playlist"), nil)
+        case .playlistArtwork(let file, _):
+            note("Playlist artwork", .url(file), nil)
+        case .cover(let id, _):
+            note("New cover for", .text(album(id)?.title ?? "an album"), nil)
+        case .favorite(let item, let on):
+            note(on ? "Favorite" : "Unfavorite", .text(item.title), nil)
+        case .playlist(let playlist):
+            let id = playlist.id.uuidString
+            guard playlistNames[id] != playlist.name || playlists[id] != playlist.items.map(\.id) else { return }
+            note("Playlist", .text(playlist.name), "\(playlist.items.count) songs")
+        case .playlistDeleted(let id):
+            note("Deleting playlist", .text(playlistNames[id] ?? ""), nil)
+        case .queue(let items, _):
+            guard queue.count != items.count || queue != items.map(\.id) else { return }
+            note("Queue", .text("\(items.count) songs"), nil)
+        case .downloadBatchFinished:
+            note("Download batch finished", .text(""), nil)
+        case .albumIndexChanged:
+            note("Album index changed", .text(""), nil)
+        case .favorites, .remember, .playlists, .download, .downloads, .refreshed:
+            break
         }
     }
 

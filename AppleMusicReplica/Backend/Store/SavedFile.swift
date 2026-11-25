@@ -173,7 +173,7 @@ final class SavedFile<Value>: @unchecked Sendable {
         if Work.io.isCurrent {
             writePending()
         } else {
-            Work.io.write(label: "Saving \(url.lastPathComponent)") { self.writePending() }
+            Work.io.write { self.writePending() }
         }
     }
 
@@ -192,6 +192,8 @@ final class SavedFile<Value>: @unchecked Sendable {
         isQueued = false
         lock.unlock()
         guard let next else { return }
+        let token = Activity.begin(.saving, "", .url(url))
+        defer { Activity.end(token) }
         do {
             let data = try format.encode(next)
             if registered {

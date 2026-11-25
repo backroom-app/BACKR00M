@@ -3,68 +3,96 @@ import XCTest
 
 @MainActor
 final class WorkActivityTests: XCTestCase {
-    func testBackgroundJobShowsRunningThenFinishedWithADuration() async {
-        let started = Locked(false)
-        let release = Locked(false)
-        let label = "Test hold \(UUID().uuidString)"
-        let job = Task {
-            await Work.background(label: label) { () async -> Int in
-                started.set(true)
-                while !release.current { try? await Task.sleep(for: .milliseconds(5)) }
-                return 1
-            }
+    private var feed: ActivityFeed { ActivityFeed.shared }
+
+    private func recent(_ title: String) -> ActivityRow? {
+        feed.refresh()
+        return feed.recent.first { $0.title == title }
+    }
+
+    func testSameSubjectFoldsIntoOneRowWithACount() {
+        let song = "Fold \(UUID().uuidString)"
+        for _ in 0..<3 { Activity.note(.library, "Favorite", .text(song)) }
+        let row = recent("Library: Favorite \(song)")
+        XCTAssertEqual(row?.count, 3)
+        XCTAssertEqual(feed.recent.filter { $0.title == "Library: Favorite \(song)" }.count, 1)
+    }
+
+    func testArtworkOfOneAlbumFoldsAcrossDiscsAndSizes() {
+        let album = "Album \(UUID().uuidString)"
+        let folder = "/tmp/Artwork/"
+        Activity.note(.artwork, "", .artwork(folder + "\(album) - Disc 1 - abc.jpg"))
+        Activity.note(.artwork, "", .artwork(folder + "\(album) - Disc 2 - def.jpg"))
+        Activity.note(.artwork, "", .artwork(folder + "\(album) - Disc 1 - abc.jpg"))
+        XCTAssertEqual(recent("Artwork: \(album)")?.count, 3)
+    }
+
+    func testRunningWorkShowsEachSubjectOnceThenMovesToRecent() {
+        let name = "Run \(UUID().uuidString).json"
+        let first = Activity.begin(.saving, "", .text(name))
+        let second = Activity.begin(.saving, "", .text(name))
+        feed.refresh()
+        XCTAssertEqual(feed.running.filter { $0.title == "Saving \(name)" }.count, 1)
+        XCTAssertEqual(feed.running.first { $0.title == "Saving \(name)" }?.count, 2)
+        Activity.end(first)
+        Activity.end(second)
+        feed.refresh()
+        XCTAssertFalse(feed.running.contains { $0.title == "Saving \(name)" })
+        XCTAssertEqual(recent("Saving \(name)")?.count, 2)
+    }
+
+    func testScanReportsAlbumNamesAndProgress() {
+        let tag = UUID().uuidString
+        Activity.scanStarted()
+        Activity.scanPlanned(total: 3)
+        Activity.scanned("/Music/Album A \(tag)/01.mp3")
+        feed.refresh()
+        XCTAssertEqual(feed.scan?.album, "Album A \(tag)")
+        XCTAssertEqual(feed.scan?.done, 1)
+        XCTAssertEqual(feed.scan?.total, 3)
+        XCTAssertTrue(feed.running.contains { $0.title == "Scanning Album A \(tag)" && $0.detail == "1 of 3 songs" })
+        Activity.scanned("/Music/Album A \(tag)/02.mp3")
+        Activity.scanned("/Music/Album B \(tag)/01.mp3")
+        XCTAssertEqual(recent("Scanned Album A \(tag)")?.detail, "2 songs")
+        Activity.scanEnded()
+        feed.refresh()
+        XCTAssertNil(feed.scan)
+        XCTAssertNotNil(feed.scanFinished)
+        XCTAssertEqual(recent("Scanned Album B \(tag)")?.detail, "1 song")
+    }
+
+    func testStoreMissShowsTheStoreNameAndAHitDoesNot() async throws {
+        let name = "TestStore\(UUID().uuidString.prefix(8))"
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        let store = Store<String, Int>(StorePolicy(name: name, version: 1, memoryLimit: 4,
+                                                   isFresh: { _, _ in true }),
+                                       directory: directory)
+        _ = try await store.value("answer") { _ in 42 }
+        XCTAssertEqual(recent("Loading \(name): answer")?.count, 1)
+        _ = try await store.value("answer") { _ in 42 }
+        _ = store.cached("answer")
+        XCTAssertEqual(recent("Loading \(name): answer")?.count, 1)
+        let row = feed.caches.first { $0.name == name }
+        XCTAssertEqual(row?.entries, 1)
+        XCTAssertEqual(row?.misses, 1)
+        XCTAssertEqual(row?.hits, 2)
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    func testRecentListIsCappedNewestFirst() {
+        for n in 0..<(Activity.limit + 20) {
+            Activity.note(.library, "Capped", .text("\(n)"))
         }
-        while !started.current { try? await Task.sleep(for: .milliseconds(5)) }
-        WorkActivity.shared.refresh()
-        let running = WorkActivity.shared.running.first { $0.label == label }
-        XCTAssertEqual(running?.kind, .background)
-        XCTAssertNil(running?.finished)
-        XCTAssertFalse(WorkActivity.shared.finished.contains { $0.label == label })
-
-        try? await Task.sleep(for: .milliseconds(30))
-        release.set(true)
-        _ = await job.value
-        WorkActivity.shared.refresh()
-        XCTAssertFalse(WorkActivity.shared.running.contains { $0.label == label })
-        let done = WorkActivity.shared.finished.first { $0.label == label }
-        XCTAssertNotNil(done?.finished)
-        XCTAssertGreaterThanOrEqual(done?.milliseconds ?? -1, 20)
+        feed.refresh()
+        XCTAssertEqual(feed.recent.count, Activity.limit)
+        XCTAssertEqual(feed.recent.first?.title, "Library: Capped \(Activity.limit + 19)")
     }
 
-    func testDiskWriteShowsItsLabel() {
-        let label = "Saving Test \(UUID().uuidString).json"
-        Work.io.write(label: label) {}
-        Work.io.flushBlocking()
-        WorkActivity.shared.refresh()
-        let done = WorkActivity.shared.finished.first { $0.label == label }
-        XCTAssertEqual(done?.kind, .disk)
-        XCTAssertNotNil(done?.milliseconds)
-    }
-
-    func testUnnamedJobIsNamedAfterItsFileAndFunction() {
+    func testWorkJobsAreNotListed() async {
+        _ = await Work.background { 1 }
         Work.io.write {}
         Work.io.flushBlocking()
-        WorkActivity.shared.refresh()
-        XCTAssertTrue(WorkActivity.shared.finished.contains {
-            $0.label == "WorkActivityTests: testUnnamedJobIsNamedAfterItsFileAndFunction"
-        })
-    }
-
-    func testFinishedListIsCappedNewestFirst() {
-        for n in 0..<(WorkActivity.limit + 20) {
-            Work.io.write(label: "Capped \(n)") {}
-        }
-        Work.io.flushBlocking()
-        WorkActivity.shared.refresh()
-        XCTAssertEqual(WorkActivity.shared.finished.count, WorkActivity.limit)
-        let capped = WorkActivity.shared.finished.filter { $0.label.hasPrefix("Capped ") }.map(\.label)
-        XCTAssertEqual(capped.first, "Capped \(WorkActivity.limit + 19)")
-    }
-
-    func testPlainLabelsForSavesAndCaches() {
-        XCTAssertEqual(WorkLabel.plain(file: "Backroom/SavedFile.swift", function: "startWrite()"), "Saving a file")
-        XCTAssertEqual(WorkLabel.plain(file: "Backroom/Store.swift", function: "invalidate(_:)"), "Clearing a cache")
-        XCTAssertEqual(WorkLabel.plain(file: "Backroom/MediaLibrary.swift", function: "refresh(forceScan:)"),
-                       "MediaLibrary: refresh")
+        feed.refresh()
+        XCTAssertFalse(feed.recent.contains { $0.title.contains("WorkActivityTests") })
     }
 }
