@@ -101,7 +101,7 @@ extension MCUI.NowPlayingViewController {
         // 0x1ce18ac94
         func fn_1ce18ac94() {
             guard materialBackgroundView == nil else { return }                       // 0x1ce18acc0
-            guard traitCollection.accessibilityContrast == .unspecified else { return }   // 0x1ce18ace4
+            guard traitCollection.accessibilityContrast == .normal else { return }   // 0x1ce18ace4
             let image = viewModel!.backdrop.image                                     // 0x1ce18acf4
             let host = MCUI.BackdropHostView(image: image, allowsDisplayCompositing: false)   // 0x1ce18ad70
             let paused = viewModel!.backdrop.isPaused                                 // 0x1ce18adc4
