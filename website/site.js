@@ -7,7 +7,7 @@
     var sync = function () {
       queued = false;
       var inBar = heroActions ? heroActions.getBoundingClientRect().top < row.getBoundingClientRect().bottom + 28 : window.scrollY > 0;
-      header.classList.toggle('is-scrolled', window.scrollY > 0);
+      header.classList.toggle('is-scrolled', inBar);
       header.classList.toggle('show-icon', inBar);
       header.classList.toggle('show-actions', inBar);
       document.documentElement.classList.toggle('in-bar', inBar);
