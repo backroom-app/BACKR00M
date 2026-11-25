@@ -57,11 +57,11 @@ extension MCUI.NowPlayingViewController {
             for await value in phaseIsBelowFour {
                 // 0x1ce1c046c
                 guard let self else { return }
-                guard let presented = self.f_0xa88_weak else {
+                guard let presented = self.hostingViewController else {
                     MCUI.nowPlayingLogger.error("Unable to suppress AX window-level inversion because no window was found.")
                     continue
                 }
-                let view = (presented as! UIViewController).view!
+                let view = presented.view!
                 guard let window = view.window else {
                     MCUI.nowPlayingLogger.error("Unable to suppress AX window-level inversion because no window was found.")
                     continue
@@ -108,7 +108,7 @@ extension MCUI.NowPlayingViewController {
             for await value in observations {
                 // 0x1ce1c0e14
                 guard let self else { return }
-                let view = (self.f_0x888 as! UIViewController).view!
+                let view = self.expandedVC!.view!
                 view.accessibilityIgnoresInvertColors = value
             }
         }
