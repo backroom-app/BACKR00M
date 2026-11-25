@@ -678,6 +678,7 @@ a {
   gap: 24px;
   overflow-x: hidden;
   touch-action: pan-y;
+  overscroll-behavior-x: contain;
   user-select: none;
   cursor: grab;
   padding: 8px calc(50% - clamp(120px, 18vw, 150px)) 24px;
@@ -946,4 +947,9 @@ a {
 a,
 button {
   -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  overscroll-behavior-x: none;
 }
