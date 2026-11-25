@@ -71,7 +71,7 @@ extension MCUI {
         }
 
         // 0x1ce06db68
-        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented", file: "MediaCoreUI/Scrubber.swift", line: 2312) }
     }
 }
 

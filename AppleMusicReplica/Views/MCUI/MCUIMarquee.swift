@@ -262,7 +262,7 @@ extension MCUI {
 
             // 0x1ce150b24, 0x1ce147540
             required init?(coder: NSCoder) {
-                fatalError()
+                fatalError("", file: "MediaCoreUI/Marquee.swift", line: 364)
             }
 
             // 0x1ce147574, 0x1ce1475ac
