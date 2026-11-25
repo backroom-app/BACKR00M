@@ -1,0 +1,10 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-ios, arm64-ios-simulator ]
+install-name:    '/System/Library/PrivateFrameworks/_SwiftMedia_SwiftUI.framework/_SwiftMedia_SwiftUI'
+current-version: 1
+compatibility-version: 1
+exports:
+  - targets:         [ arm64-ios, arm64-ios-simulator ]
+    symbols:         [ '_$s012_SwiftMedia_A2UI17ViewingExperienceO10fullscreenyA2CmFWC', '_$s012_SwiftMedia_A2UI17ViewingExperienceO11descriptionSSvg', '_$s012_SwiftMedia_A2UI17ViewingExperienceO11descriptionSSvpMV', '_$s012_SwiftMedia_A2UI17ViewingExperienceO2eeoiySbAC_ACtFZ', '_$s012_SwiftMedia_A2UI17ViewingExperienceO3pipyA2CmFWC', '_$s012_SwiftMedia_A2UI17ViewingExperienceO4hash4intoys6HasherVz_tF', '_$s012_SwiftMedia_A2UI17ViewingExperienceO8detachedyA2CmFWC', '_$s012_SwiftMedia_A2UI17ViewingExperienceO8embeddedyA2CmFWC', '_$s012_SwiftMedia_A2UI17ViewingExperienceO8expandedyA2CmFWC', '_$s012_SwiftMedia_A2UI17ViewingExperienceO9hashValueSivg', '_$s012_SwiftMedia_A2UI17ViewingExperienceOMa', '_$s012_SwiftMedia_A2UI17ViewingExperienceOMn', '_$s012_SwiftMedia_A2UI17ViewingExperienceON', '_$s012_SwiftMedia_A2UI17ViewingExperienceOSHAAMc', '_$s012_SwiftMedia_A2UI17ViewingExperienceOSQAAMc', '_$s012_SwiftMedia_A2UI17ViewingExperienceOs23CustomStringConvertibleAAMc' ]
+...
