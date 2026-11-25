@@ -225,7 +225,7 @@ struct ActionWheel: View {
     ]
 
     var body: some View {
-        let spin = Double(turns) * -180 + Double(drag.dragX / Self.span) * 180
+        let spin = Double(turns) * -180 + Double(min(1, max(-1, drag.dragX / Self.span))) * 180
         let shown = carts.count > 1 ? 6 : 3
         ZStack {
             ForEach(0..<shown, id: \.self) { i in
@@ -293,6 +293,11 @@ private struct WheelSlot: ViewModifier, Animatable {
         let front = cos(ActionWheel.tilt * .pi / 180)
         let near = min(1, max(0, (depth + 1) / (front + 1)))
         let lit = min(1, max(0, (depth - 0.1) / (front - 0.1)))
+        let centered: Double = min(1, max(0, (depth - front) / (1 - front)))
+        let shrink: Double = wide ? 0.6 + 0.4 * centered : 1
+        let scale: Double = (0.55 + 0.45 * near) * shrink
+        let x: Double = ActionWheel.radius * sin(radians)
+        let y: Double = -max(0, front - depth) * ActionWheel.lift
         content
             .opacity(lit)
             .allowsHitTesting(lit > 0.9)
@@ -301,8 +306,8 @@ private struct WheelSlot: ViewModifier, Animatable {
             .clipShape(Capsule())
             .glassEffect(.clear.interactive(), in: Capsule())
             .opacity(min(1, max(0, (depth + 0.2) / 0.4)))
-            .scaleEffect(0.55 + 0.45 * near)
-            .offset(x: ActionWheel.radius * sin(radians), y: -(1 - depth) * ActionWheel.lift)
+            .scaleEffect(scale)
+            .offset(x: x, y: y)
             .zIndex(depth)
     }
 }
