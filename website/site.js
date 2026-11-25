@@ -20,6 +20,42 @@
     sync();
   }
 
+  var screens = document.querySelector('.hero .carousel');
+  if (screens) {
+    var screensStop = function () {
+      var r = screens.getBoundingClientRect();
+      return Math.max(0, Math.round(window.scrollY + r.top + r.height / 2 - (window.innerHeight + 72) / 2));
+    };
+    var settling = null;
+    var settleTo = function (to) {
+      var from = window.scrollY;
+      var start = performance.now();
+      var step = function (now) {
+        if (settling !== step) { return; }
+        var t = Math.min(1, (now - start) / 650);
+        var e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        window.scrollTo(0, from + (to - from) * e);
+        if (t < 1) { requestAnimationFrame(step); } else { settling = null; }
+      };
+      settling = step;
+      requestAnimationFrame(step);
+    };
+    var heroQuiet = null;
+    window.addEventListener('wheel', function (event) {
+      var stop = screensStop();
+      var y = window.scrollY;
+      var down = event.deltaY > 0;
+      var inZone = down ? y < stop - 2 : y <= stop + 2 && y > 0;
+      if (!settling && !heroQuiet && !inZone) { return; }
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) { return; }
+      event.preventDefault();
+      var fresh = !heroQuiet;
+      clearTimeout(heroQuiet);
+      heroQuiet = setTimeout(function () { heroQuiet = null; }, 140);
+      if (fresh && inZone && !settling) { settleTo(down ? stop : 0); }
+    }, { passive: false });
+  }
+
   var stage = document.querySelector('.stage');
   if (stage && 'IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {

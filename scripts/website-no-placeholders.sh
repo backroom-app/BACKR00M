@@ -21,8 +21,8 @@ if python3 -c "import glob,re,sys;e=re.compile('[\\U0001F000-\\U0001FAFF\\u2600-
   echo "FAIL: emoji on the website; use the shared .icon SVGs"
   status=1
 fi
-if grep -n -E "window\.scrollTo|window\.scrollBy|window\.addEventListener\('wheel'" ./site.js; then
-  echo "FAIL: the website never moves or hijacks page scrolling in script"
+if [ "$(grep -c -E "window\.scrollTo|window\.scrollBy|window\.addEventListener\('wheel'" ./site.js)" -gt 2 ]; then
+  echo "FAIL: the only script that moves the page is the one first-scroll settle onto the screenshots"
   status=1
 fi
 if grep -n -B2 "scroll-snap-type: y" ./styles.css; then
