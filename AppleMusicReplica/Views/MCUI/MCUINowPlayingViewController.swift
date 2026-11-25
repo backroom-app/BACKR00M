@@ -554,13 +554,16 @@ extension MCUI {
     }
 
     let topBase = (grabber + 4) + 13
-    let topCandidate = max(rectA.minY, rectB.minY) - top
+    let topCandidate = max(rectA.minY, rectC.minY) - top   // 0x1cdf3fabc, 0x1cdf3facc
     let topMargin = max(topCandidate, topBase)
 
-    let bottomCandidate = max(height - rectC.maxY, 8) - bottom
+    let bottomCandidate = max(height - rectB.maxY, 8) - bottom   // 0x1cdf3faec
     let bottomMargin = d14 + bottomCandidate
 
     let layouts: [MCUI.DeviceMetricsLayout] = [.compact, .compactLandscape, .regular, .regularExtended]
+#if DEBUG && MCUI_LIVE
+    TouchLog.log("mcui metrics view=\(type(of: selfView)) size=\(width)x\(height) window=\(selfView.window?.bounds.size ?? .zero) safe=\(insets) mode=\(mode) sizeClass=\(sizeClass) grabber=\(grabber) leadingBar=\(rectA) bottomBar=\(rectB) trailingBar=\(rectC) margins=top \(topMargin) leading \(d15) bottom \(bottomMargin) trailing \(d13)")
+#endif
     return MCUI.NPVM.DeviceMetrics(
         size: CGSize(width: width, height: height),
         layout: layouts[Int(mode)],
