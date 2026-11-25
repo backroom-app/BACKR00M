@@ -12,6 +12,16 @@ private func swiftUIAnimationFrameInterval(_ transaction: Transaction) -> Double
 @_silgen_name("$s7SwiftUI11TransactionV23_animationFrameIntervalSdSgvs")
 private func swiftUISetAnimationFrameInterval(_ value: Double?, _ transaction: inout Transaction)
 
+extension MCUI {
+    struct Unchecked<Value>: @unchecked Sendable {
+        let value: Value
+    }
+
+    struct UncheckedWeak<Value: AnyObject>: @unchecked Sendable {
+        weak var value: Value?
+    }
+}
+
 extension Transaction {
     var animationFrameInterval: Double? {
         get { swiftUIAnimationFrameInterval(self) }
