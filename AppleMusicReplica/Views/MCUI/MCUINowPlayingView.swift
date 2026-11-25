@@ -4196,9 +4196,12 @@ extension MCUI.NowPlayingView {
         func fn_1ce032b28() -> some View {
             let sizes = deviceMetrics.fn_1ce03a104()   // 0x1cdec2854, 0x1ce03a104
             let span = sizes.0 + sizes.1   // 0x1ce0335f0
+#if DEBUG && MCUI_LIVE
+            TouchLog.log("mcui transport layout=\(String(describing: deviceMetrics.layout)) sizeClass=\(String(describing: deviceMetrics.sizeClass)) width=\(deviceMetrics.size?.width ?? -1) button=\(sizes.1) gap=\(sizes.0) total=\(sizes.1 + (span + span))")
+#endif
             return MCUI.CenterTransportButton<A>()   // 0x1ce033980
                 .aspectRatio(1, contentMode: .fit)   // 0x1d016cdc0
-                .frame(width: sizes.0, height: nil, alignment: .center)   // 0x1d014c730, 0x1d014b8f0
+                .frame(width: sizes.1, height: nil, alignment: .center)   // 0x1ce0333a4, 0x1d014c730, 0x1d014b8f0
                 .fn_1cdee9428("playbackTransportControl", attributes: [])   // 0x1e0169448, 0x1cdee9428
                 .overlay(alignment: .trailing) { fn_1ce033a60(sizes.0, sizes.1) }   // 0x1d014c750, 0x1ce03a390, 0x1d014b9d0
                 .overlay(alignment: .leading) { fn_1ce03426c(sizes.0, sizes.1) }   // 0x1d014c740, 0x1ce03a3a8, 0x1d014b9d0
@@ -4209,22 +4212,22 @@ extension MCUI.NowPlayingView {
 
         // 0x1ce033a60
         @ViewBuilder
-        func fn_1ce033a60(_ centerSize: CGFloat, _ spacing: CGFloat) -> some View {
+        func fn_1ce033a60(_ spacing: CGFloat, _ buttonSize: CGFloat) -> some View {
             if let leading = viewModel.leading {   // 0x1cdfff154, 0x1ce1ffa18, 0x1cdec77fc
                 MCUI.EdgeButton<A>(configuration: leading, action: { [controller] action in controller.performLeadingTransportAction(action) })   // 0x1cded78c8, 0x1ce03a49c, 0x1ce034038
                     .disabled(!viewModel.fn_1ce034130().leading)   // 0x1cdfff154, 0x1ce034130, 0x1d016d030
-                    .offset(x: -(centerSize + spacing), y: 0)   // 0x1ce033df8, 0x1d014b940
+                    .offset(x: -(spacing + buttonSize), y: 0)   // 0x1ce033df8, 0x1d014b940
                     .fn_1cdee9428("leadingTransportControl", attributes: [])   // 0x1e0169448, 0x1cdee9428
             }
         }
 
         // 0x1ce03426c
         @ViewBuilder
-        func fn_1ce03426c(_ centerSize: CGFloat, _ spacing: CGFloat) -> some View {
+        func fn_1ce03426c(_ spacing: CGFloat, _ buttonSize: CGFloat) -> some View {
             if let trailing = viewModel.trailing {   // 0x1cdfff154, 0x1ce1ff9e8, 0x1cdec77fc
                 MCUI.EdgeButton<A>(configuration: trailing, action: { [controller] action in controller.performTrailingTransportAction(action) })   // 0x1cded78c8, 0x1ce03a410, 0x1ce034038
                     .disabled(!viewModel.fn_1ce034130().trailing)   // 0x1cdfff154, 0x1ce034130, 0x1d016d030
-                    .offset(x: centerSize + spacing, y: 0)   // 0x1ce034608, 0x1d014b940
+                    .offset(x: spacing + buttonSize, y: 0)   // 0x1ce034608, 0x1d014b940
                     .fn_1cdee9428("trailingTransportControl", attributes: [])   // 0x1e0169448, 0x1cdee9428
             }
         }
@@ -4454,17 +4457,17 @@ extension MCUI.NPVM.TransportControls {
 extension MCUI.NPVM.DeviceMetrics {
     // 0x1ce03a104
     func fn_1ce03a104() -> (CGFloat, CGFloat) {
-        let centerSize: CGFloat
+        let spacing: CGFloat
         switch layout! {
         case .compact:
-            centerSize = size!.width < 375 ? 30 : 48
+            spacing = size!.width < 375 ? 30 : 48
         case .compactLandscape:
-            centerSize = size!.width < 730 ? 30 : 48
+            spacing = size!.width < 730 ? 30 : 48
         case .regular, .regularExtended:
-            centerSize = 68
+            spacing = 68
         }
-        let spacing: CGFloat = layout == .compact && sizeClass == .class1 ? 32 : 40
-        return (centerSize, spacing)
+        let buttonSize: CGFloat = layout == .compact && sizeClass == .class1 ? 32 : 40
+        return (spacing, buttonSize)
     }
 }
 
