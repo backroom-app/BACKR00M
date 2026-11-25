@@ -100,7 +100,7 @@ struct TrackInfoPopoverView: View {
         let genre = editGenre.trimmingCharacters(in: .whitespacesAndNewlines)
         let year = Int(editYear.trimmingCharacters(in: .whitespacesAndNewlines))
         let track = tracks[page]
-        Task.detached(priority: .userInitiated) {
+        Work.later(.userInitiated) {
             var ov = DatabaseStore.tagOverride(for: track) ?? DatabaseStore.TagOverride()
             ov.title = title
             ov.artistName = artist

@@ -1,0 +1,45 @@
+AppleMusicReplica/Backend/Artwork/ArtworkCache.swift	private static let lock = NSLock()
+AppleMusicReplica/Backend/Artwork/LyricVideoRenderer.swift	private let lock = NSLock()
+AppleMusicReplica/Backend/Artwork/LyricVideoRenderer.swift	Task.detached(priority: .userInitiated) {
+AppleMusicReplica/Backend/Artwork/LyricVideoRenderer.swift	Task.detached(priority: .utility) {
+AppleMusicReplica/Backend/Local/AlbumQuality.swift	let current = await Task.detached(priority: .userInitiated) { signature(tracks) }.value
+AppleMusicReplica/Backend/Local/AlbumQuality.swift	try await Task.detached(priority: .utility) {
+AppleMusicReplica/Backend/Local/AppDataRegistry.swift	private static let lock = NSLock()
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	fileprivate static let dbWriteLock = NSLock()
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	private let jobsLock = NSLock()
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	private nonisolated static let cancelLock = NSLock()
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	private nonisolated(unsafe) static let remapCacheLock = NSLock()
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	private nonisolated(unsafe) static let remapLock = NSLock()
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	private static let mirrorLock = NSLock()
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	return await Task.detached(priority: .userInitiated) {
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	Task.detached(priority: .utility) {
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	await Task.detached(priority: .userInitiated) {
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	await Task.detached(priority: .userInitiated) { fingerprint(of: tracks) }.value
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	let grouped = await Task.detached(priority: .userInitiated) { () -> [LocalAlbum]? in
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	private static let lock = NSLock()
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	return await Task.detached(priority: .userInitiated) {
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	Task.detached(priority: .userInitiated) {
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	Task.detached(priority: .utility) {
+AppleMusicReplica/Backend/Local/SilenceTrimmer.swift	await Task.detached(priority: .userInitiated) {
+AppleMusicReplica/Backend/Playback/AudioEnvelope.swift	private static let cacheLock = NSLock()
+AppleMusicReplica/Backend/Playback/NetworkPath.swift	monitor.start(queue: DispatchQueue(label: "app.amr.network-path"))
+AppleMusicReplica/Backend/Playback/NetworkPath.swift	private static let lock = NSLock()
+AppleMusicReplica/Backend/Playback/PlaybackSessionStore.swift	private let writer = DispatchQueue(label: "backroom.playback-session", qos: .utility)
+AppleMusicReplica/Backend/Playback/RangedDownload.swift	private let lock = NSLock()
+AppleMusicReplica/Backend/Playback/StreamAssetLoader.swift	private let lock = NSLock()
+AppleMusicReplica/Backend/Playback/StreamAssetLoader.swift	static let queue = DispatchQueue(label: "app.amr.stream-asset-loader")
+AppleMusicReplica/Backend/Support/KeychainStore.swift	private static let lock = NSLock()
+AppleMusicReplica/BackroomApp.swift	await Task.detached { AppDataRegistry.snapshot() }.value
+AppleMusicReplica/BackroomApp.swift	Task.detached(priority: .utility) { await BakeSelfTest.runIfFlagged() }
+AppleMusicReplica/BackroomApp.swift	Thread.detachNewThread {
+AppleMusicReplica/LaunchHooks.swift	Thread.detachNewThread {
+AppleMusicReplica/Views/ArtistCatalogRegroup.swift	Task.detached(priority: .userInitiated) { [weak self] in
+AppleMusicReplica/Views/BackdropEngine.swift	DispatchQueue.global(qos: .userInteractive).async { [weak self] in
+AppleMusicReplica/Views/BackdropEngine.swift	private let lock = NSLock()
+AppleMusicReplica/Views/BackdropEngine.swift	return await Task.detached(priority: .utility) { () -> Bool in
+AppleMusicReplica/Views/BackdropEngine.swift	Task.detached(priority: .userInitiated) {
+AppleMusicReplica/Views/OnlineArtistView.swift	let warmups = Task.detached(priority: .utility) {
+AppleMusicReplica/Views/OnlineArtistView.swift	logoFetcher = Task.detached(priority: .utility) {
+AppleMusicReplica/Views/PopupTransition.swift	private let io = DispatchQueue(label: "amr.capture", qos: .userInitiated)
+AppleMusicReplica/Views/TagEditorPopoverView.swift	let stored = await Task.detached(priority: .userInitiated) { () -> URL? in
+AppleMusicReplica/Views/TouchLog.swift	private static let lock = NSLock()

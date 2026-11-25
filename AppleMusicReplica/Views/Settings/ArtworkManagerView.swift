@@ -82,9 +82,9 @@ struct ArtworkManagerView: View {
 
     private func reloadArtworkOptions() {
         Task {
-            let options = await Task.detached(priority: .userInitiated) {
+            let options = await Work.background(.userInitiated) {
                 ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
-            }.value
+            }
             artworkAlbums = options
             if options.count < 2 { expandedArtworkAlbums.formUnion(options.map(\.key)) }
         }
@@ -197,9 +197,9 @@ private struct AlbumArtworkEditor: View {
     private func apply(contentID: String?, disc: Int) {
         Task { @MainActor in
             let key = albumKey
-            await Task.detached(priority: .userInitiated) {
+            await Work.background(.userInitiated) {
                 ArtworkStore.chooseDiscArtwork(albumKey: key, disc: disc, contentID: contentID)
-            }.value
+            }
             await library.refresh()
             await reload()
         }
@@ -207,7 +207,7 @@ private struct AlbumArtworkEditor: View {
 
     private func refresh(_ change: @escaping @Sendable () -> Void) {
         Task { @MainActor in
-            await Task.detached(priority: .userInitiated) { change() }.value
+            await Work.background(.userInitiated) { change() }
             await library.refresh()
             await reload()
             if pickedDisc == album.albumViewDisc { pickedDisc = nil }
@@ -217,9 +217,9 @@ private struct AlbumArtworkEditor: View {
 
     private func reload() async {
         let key = albumKey
-        let fresh = await Task.detached(priority: .userInitiated) {
+        let fresh = await Work.background(.userInitiated) {
             ArtworkStore.artworkChoicesModel().first(where: { $0.key == key })
-        }.value
+        }
         if let fresh { album = fresh }
     }
 }

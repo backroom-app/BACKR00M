@@ -880,9 +880,9 @@ final class PlaybackCoordinator: ObservableObject {
         }
         let inUse = filesInUse()
         Task { [weak self] in
-            let removed = await Task.detached(priority: .utility) {
+            let removed = await Work.background(.utility) {
                 PreloadStore.prune(keeping: keepIDs, protecting: inUse)
-            }.value
+            }
             if removed > 0 { NSLog("[AMR][preload] evicted %d cached file(s) not in this session's window", removed) }
             self?.pumpCache()
         }
