@@ -841,8 +841,6 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     /// Cached per artwork key, like luminance, so a texture-store hit restores it.
     private var meanByKey: [String: SIMD4<Float>] = [:]
 
-    private let textureStore = BackdropTextureStore()
-
     nonisolated(unsafe) private static var didLogFirstDraw = false
     nonisolated(unsafe) private static var didLogFirstGeometryDraw = false
     nonisolated(unsafe) private static var didLogPanacheDraw = false
@@ -1071,7 +1069,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     /// pre-baked — transform-only per frame afterwards).
     func prepareArtwork(key: String, image: UIImage?) {
         print("[BD] prepareArtwork key=\(key.prefix(40)) image=\(image != nil ? "ok" : "NIL")")
-        if let cached = textureStore.texture(for: key) {
+        if let cached = BackdropTextures.cached(key) {
             // Restore the target for a cached artwork, or pass 2 would stay off
             // on every return to a track whose textures are still in the store.
             lock.lock()
@@ -1093,7 +1091,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             guard let self else { return }
             let texs = self.buildBlurredTextures(image: image, key: key)
             print("[BD] blurredTextures result=\(texs != nil ? "ok(3)" : "NIL")")
-            if let texs { self.textureStore.store(texs, for: key) }
+            if let texs { BackdropTextures.put(texs, for: key) }
             let pal = Self.extractPalette(from: image)
             let vd = Self.verticalDelta(from: image)
             self.lock.lock()
@@ -2521,28 +2519,23 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     }
 }
 
-/// Small LRU-ish cache of pre-blurred backdrop textures (bounded: a 256x256
-/// rgba texture is 256KB, so even 12 entries are trivial).
-final class BackdropTextureStore: @unchecked Sendable {
-    private let lock = NSLock()
-    private var order: [String] = []
-    private var cache: [String: [MTLTexture]] = [:]
-    private let capacity = 12
-
-    func texture(for key: String) -> [MTLTexture]? {
-        lock.lock(); defer { lock.unlock() }
-        return cache[key]
+enum BackdropTextures {
+    private final class Box {
+        let textures: [MTLTexture]
+        init(_ textures: [MTLTexture]) { self.textures = textures }
     }
 
-    func store(_ tex: [MTLTexture], for key: String) {
-        lock.lock(); defer { lock.unlock() }
-        if cache[key] == nil {
-            order.append(key)
-            while order.count > capacity {
-                cache.removeValue(forKey: order.removeFirst())
-            }
-        }
-        cache[key] = tex
+    private static func key(_ name: String) -> ImageKey {
+        ImageKey(source: .id(name), pixels: 0, variant: .backdropTextures)
+    }
+
+    static func cached(_ name: String) -> [MTLTexture]? {
+        (ImageStore.shared.cached(key(name))?.object as? Box)?.textures
+    }
+
+    static func put(_ textures: [MTLTexture], for name: String) {
+        let cost = textures.reduce(0) { $0 + $1.allocatedSize }
+        ImageStore.shared.put(ImagePayload(object: Box(textures), cost: cost), for: key(name))
     }
 }
 
