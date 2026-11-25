@@ -263,7 +263,7 @@ extension MCUI {
             if traitCollection.horizontalSizeClass == .compact {    // 0x1cdeb2be8
                 if isInstalling { windowProperties.fn_1cdff1384(animated: false, size: CGSize(width: containerWidth, height: containerHeight), position: position); return } // 0x1cdeb2c20
                 if (windowProperties.miniPlayerContainerSize.width != 0 || windowProperties.miniPlayerContainerSize.height != 0) && (containerWidth != 0 || containerHeight != 0) && !windowProperties.isInteractivelyResizing && !windowProperties.isViewTransitioning { // 0x1cdeb2cdc
-                    withAnimation(unread_1e790c390()) {             // 0x1cdeb2d2c
+                    withAnimation(MCUI.global_1e790c390) {          // 0x1cdeb2d2c
                         windowProperties.fn_1cdff1384(animated: true, size: CGSize(width: containerWidth, height: containerHeight), position: position) // 0x1cdff19e0
                     }
                     return
@@ -424,14 +424,14 @@ extension MCUI {
     // 0x1ce1b3b44, 0x1ce1b4094, 0x1ce24c67c
     // 0x1ce1ba620, 0x1ce1ba3cc
     // 0x1ce1ba75c
-    // UNREAD 0x1ce217cb0
+    // 0x1ce217cb0
     // 0x1ce1b9f0c
     // 0x1ce217cd8
     //     if presentation.playerStyle (+0x12) == 1 (.fullScreen) { return }                      // 0x1ce1ba014..0x1ce1ba020
     //     if <0x1ce1ba620> {                                                                      // 0x1ce1ba028
     //                     .transitionSpringParametersHighSpeed(false)                              // 0x1ce1ba03c..0x1ce1ba068
     //         let a = Animation.spring(response: p._response * 0.8 /* d @0x1ce1eb5c8 */, dampingFraction: p._dampingRatio, blendDuration: 0)  // 0x1ce1ba09c..0x1ce1ba0ac
-    // UNREAD 0x1ce1c2780, 0x1ce1ba0d8, 0x1ce1b35e4
+    // 0x1ce1c2780, 0x1ce1ba0d8, 0x1ce1b35e4
     //     } else { presentation.playerStyle = .fullScreen /* setter 0x1cdf35360, byte 1 */ }        // 0x1ce1ba0e0..0x1ce1ba110
     // 0x1ce1c1d00, 0x1ce1ba8b0
     // 0x1ce1c1e00, 0x1ce1ba930, 0x1ce1bac2c
@@ -552,27 +552,29 @@ func fn_1cdf40404(_ width: CGFloat, _ height: CGFloat) -> MCUI.NPVM.DeviceMetric
 // 0x1cdfda3dc
 func fn_1cdfda3dc(_ view: UIView, _ extent: CGFloat) -> (CGRect, CGRect, CGRect) {
     let bounds1 = view.bounds
-    let region1 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 2), extent: extent)
-    let insets1 = view.edgeInsets(for: region1)
+    let insets1 = fn_1d01784d0(view, NSDirectionalRectEdge(rawValue: 2), extent: extent)   // 0x1cdfda4b4, 0x1cdfda4bc
     let rectA = fn_1cdeac8ec(bounds1, insets1)
 
     let bounds2 = view.bounds
-    let region2 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 4), extent: extent)
-    let insets2 = view.edgeInsets(for: region2)
+    let insets2 = fn_1d01784d0(view, NSDirectionalRectEdge(rawValue: 4), extent: extent)   // 0x1cdfda538, 0x1cdfda540
     let rectB = fn_1cdeac8ec(bounds2, insets2)
 
     let bounds3 = view.bounds
-    let region3 = unread_1d01784d0(NSDirectionalRectEdge(rawValue: 8), extent: extent)
-    let insets3 = view.edgeInsets(for: region3)
+    let insets3 = fn_1d01784d0(view, NSDirectionalRectEdge(rawValue: 8), extent: extent)   // 0x1cdfda5b8, 0x1cdfda5c0
     let rectC = fn_1cdeac8ec(bounds3, insets3)
     return (rectA, rectB, rectC)
 }
 
-
-// UNREAD 0x1d01784d0
-func unread_1d01784d0(_ edge: NSDirectionalRectEdge, extent: CGFloat) -> UIView.LayoutRegion {
-    fatalError("UNREAD 0x1d01784d0")
+// 0x1d01784d0, 0x1862b3a64, 0x1d01784b0, 0x1849c0b28, 0x186254e44
+func fn_1d01784d0(_ view: UIView, _ edge: NSDirectionalRectEdge, extent: CGFloat) -> UIEdgeInsets {
+    precondition([1, 2, 4, 8].contains(edge.rawValue))                       // 0x1862b3a64
+    precondition(extent >= 0)                                                 // 0x1862b3a80
+    let rectEdge = mcuiUIRectEdgeFromDirectionalRectEdge!(edge.rawValue, view._shouldReverseLayoutDirection())   // 0x1849c0b30, 0x1849c0b3c
+    return view._edgeInsetsForBarLayoutRegion(onEdge: UIRectEdge(rawValue: rectEdge), withExtent: extent)   // 0x1849c0bfc
 }
+
+// 0x18569a040
+private let mcuiUIRectEdgeFromDirectionalRectEdge = privateSymbol("_UIRectEdgeFromDirectionalRectEdge", as: (@convention(c) (UInt, Bool) -> UInt).self)
 
 
 func uiEnhancedLandscapeEnabled() -> Bool {
@@ -596,8 +598,13 @@ func uiEnhancedLandscapeEnabled() -> Bool {
     guard let snapshotter = backgroundArtwork.snapshotter else { return }                                   // 0x1cdf5b508
     guard let inputs = backgroundArtwork.snapshotInputs else { return }                                     // 0x1cdf5b544
     MCUI.nowPlayingLogger.log(level: .default, "[BackgroundArtwork] taking new snapshot for inputs: \n\(fn_1cdf5e4ac(inputs))  ")   // 0x1cdf5b690
-    backgroundArtwork.snapshotTask = Task { @MainActor [weak backgroundArtwork] in                          // 0x1cdf5b938
-        await unread_1ce1ee8f8(backgroundArtwork, snapshotter, inputs)                                     // 0x1ce1ee8f8
+    backgroundArtwork.snapshotTask = Task { @MainActor [weak backgroundArtwork] in                          // 0x1cdf5b938, 0x1ce1ee8f8, 0x1cdf5dbf4
+        let image = await snapshotter.fn_1ce1bca6c(inputs)                                                 // 0x1cdf5dda0
+        guard let backgroundArtwork else { return }                                                         // 0x1cdf5df2c
+        if Task.isCancelled { return }                                                                      // 0x1cdf5df38
+        MCUI.nowPlayingLogger.log(level: .default, "[BackgroundArtwork] updating new snapshot image (\(image)) for inputs:\n\(fn_1cdf5e4ac(inputs))")   // 0x1cdf5e0ac
+        backgroundArtwork._snapshotImage = image                                                            // 0x1cdf5af4c
+        backgroundArtwork.snapshotTask = nil                                                                // 0x1cdf5e15c
     }
 }
 
@@ -619,11 +626,6 @@ func fn_1cdf5e4ac(_ a: MCUI.NPVM.BackgroundArtworkSnapshotInputs) -> String {
     out += "\n    layoutMargins: "
     out += String(describing: a.viewGeometry.layoutMargins)
     return out
-}
-
-// UNREAD 0x1ce1ee8f8
-func unread_1ce1ee8f8(_ backgroundArtwork: MCUI.NPVM.BackgroundArtwork?, _ snapshotter: UIViewController, _ inputs: MCUI.NPVM.BackgroundArtworkSnapshotInputs) async {
-    fatalError("UNREAD 0x1ce1ee8f8")
 }
 
 // 0x1cdee4964
@@ -653,9 +655,9 @@ func fn_1ce1b5aa0<Controller: MCUI.NowPlayingController>(_ value: Bool, _ owner:
     hostingController.view!._setSafeAreaInsetsFrozen(value)                                        // 0x1ce1b5ce4
 }
 
-// UNREAD 0x1e790c390
-func unread_1e790c390() -> Animation? {
-    fatalError("UNREAD 0x1e790c390")
+extension MCUI {
+    // 0x1cdff28c4, 0x1cdfb492c
+    static let global_1e790c390: Animation = .interpolatingSpring(mass: 1, stiffness: 350, damping: 40)
 }
 
 #if MCUI_NEEDS_NPVM
@@ -1018,8 +1020,8 @@ extension MCUI {
                 let p = _UIPresentationControllerDefaultVisualStyleProvider.sharedInstance().defaultSheetMetrics()
                     .transitionSpringParametersHighSpeed(false)              // 0x1ce1ba03c..0x1ce1ba068
                 let a = Animation.spring(response: p._response * 0.8, dampingFraction: p._dampingRatio, blendDuration: 0)  // 0x1ce1ba09c..0x1ce1ba0ac
-                withAnimation(a) {                                           // 0x1ce1ba0d8, 0x1ce1c2780
-                    nowPlayingController.viewModel.presentation.playerStyle = .fullScreen   // 0x1ce1bc668
+                MCUI.fn_1ce1b35e4(a, 0) {                                    // 0x1ce1ba0d8
+                    fn_1ce1c2780(self)                                       // 0x1ce1c2780
                 }
             } else {
                 presentation.playerStyle = .fullScreen                       // 0x1ce1ba0e0..0x1ce1ba110
@@ -1184,12 +1186,11 @@ extension NowPlayingViewController {
     // 0x1e0169000
 
     // 0x1ce1beb44 - 0x1ce1beb58
-    // UNREAD 0x1cdebd834
+    // 0x1cdebd834
     // 0x1e7913000, 0x1ce1f3000
 
     // 0x1ce1beb5c - 0x1ce1beb90
     // 0x1cdf5f000
-    // UNREAD 0x1cdf5f000
 
     // 0x1ce1beb94 - 0x1ce1beba4
     // 0x1ce074d08
