@@ -345,16 +345,8 @@ enum LaunchProbe {
         guard let raw = ProcessInfo.processInfo.environment["AMR_STALLS"] else { return }
         // AMR_STALLS=25 reports blocks over 25ms; "1" (or any value under 10) keeps 120ms.
         let limit = (Double(raw).flatMap { $0 >= 10 ? $0 : nil } ?? 120) / 1000
-        Thread.detachNewThread {
-            while true {
-                let sent = CFAbsoluteTimeGetCurrent()
-                let done = DispatchSemaphore(value: 0)
-                DispatchQueue.main.async { done.signal() }
-                done.wait()
-                let lag = CFAbsoluteTimeGetCurrent() - sent
-                if lag > limit { NSLog("[AMR][stall] main blocked %dms at +%dms", Int(lag * 1000), sinceStart()) }
-                Thread.sleep(forTimeInterval: limit < 0.05 ? 0.005 : 0.05)
-            }
+        Work.watchMainThread(limit: limit, interval: limit < 0.05 ? 0.005 : 0.05) { lagMs in
+            NSLog("[AMR][stall] main blocked %dms at +%dms", lagMs, sinceStart())
         }
     }()
     private static func sinceStart() -> Int { Int((Date().timeIntervalSince1970 - processStart) * 1000) }

@@ -869,7 +869,7 @@ struct OnlineArtistView: View {
     }
 
     private func warmArtwork(_ content: SearchService.ArtistContent) {
-        let warmups = Task.detached(priority: .utility) {
+        Work.later(.utility) {
             await preloadArtwork(
                 page: content.page,
                 songs: content.songs,
@@ -878,7 +878,6 @@ struct OnlineArtistView: View {
                 banner: content.bannerURL
             )
         }
-        _ = warmups
         guard let apple = content.page, logoFile == nil else { return }
         logoFetcher?.cancel()
         logoFetcher = Task.detached(priority: .utility) {

@@ -1087,23 +1087,27 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             swapTextures(new: cached)
             return
         }
-        DispatchQueue.global(qos: .userInteractive).async { [weak self] in
+        Work.later(.high) { [weak self] in
             guard let self else { return }
             let texs = self.buildBlurredTextures(image: image, key: key)
             print("[BD] blurredTextures result=\(texs != nil ? "ok(3)" : "NIL")")
             if let texs { BackdropTextures.put(texs, for: key) }
             let pal = Self.extractPalette(from: image)
             let vd = Self.verticalDelta(from: image)
-            self.lock.lock()
-            self.palette = pal
-            self.paletteByKey[key] = pal
-            self.artworkVerticalDelta = vd
-            self.verticalDeltaByKey[key] = vd
-            if self.paletteByKey.count > 24 { self.paletteByKey.removeAll() }
-            if self.verticalDeltaByKey.count > 24 { self.verticalDeltaByKey.removeAll() }
-            self.lock.unlock()
+            self.storeArtworkAnalysis(key: key, palette: pal, verticalDelta: vd)
             self.swapTextures(new: texs ?? [self.grayTexture, self.grayTexture, self.grayTexture])
         }
+    }
+
+    private func storeArtworkAnalysis(key: String, palette pal: [SIMD4<Float>], verticalDelta vd: Float) {
+        lock.lock()
+        palette = pal
+        paletteByKey[key] = pal
+        artworkVerticalDelta = vd
+        verticalDeltaByKey[key] = vd
+        if paletteByKey.count > 24 { paletteByKey.removeAll() }
+        if verticalDeltaByKey.count > 24 { verticalDeltaByKey.removeAll() }
+        lock.unlock()
     }
 
     /// HSV <-> RGB helpers, used only to grade a dominant colour into distinct
@@ -2651,7 +2655,7 @@ struct AppleBackdropView: UIViewRepresentable {
             let build = BackdropBuildInput(device: device,
                                            pixelFormat: pixelFormat,
                                            displayScale: displayScale)
-            Task.detached(priority: .userInitiated) {
+            Work.later(.userInitiated) {
                 let renderer = build.device.flatMap {
                     BackdropRenderer(device: $0, pixelFormat: build.pixelFormat,
                                      displayScale: build.displayScale)
@@ -2774,13 +2778,13 @@ struct AppleBackdropView: UIViewRepresentable {
                   let urlA = URL(string: a), let urlB = URL(string: b) else {
                 return false
             }
-            return await Task.detached(priority: .utility) { () -> Bool in
+            return await Work.background(.utility) { () -> Bool in
                 guard let dataA = try? Data(contentsOf: urlA),
                       let dataB = try? Data(contentsOf: urlB) else {
                     return false
                 }
                 return dataA == dataB
-            }.value
+            }
         }
     }
 }

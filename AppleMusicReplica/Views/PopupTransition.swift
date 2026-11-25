@@ -3552,7 +3552,7 @@ final class TransitionFrameCapture {
     private var lines: [String] = []
     private var flightDir: URL?
     private let root: URL
-    private let io = DispatchQueue(label: "amr.capture", qos: .userInitiated)
+    private let io = Work.Lane("amr.capture")
 
     private init() {
         root = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -3660,7 +3660,7 @@ final class TransitionFrameCapture {
     private func write(_ image: UIImage, name: String) {
         guard let dir = flightDir, let data = image.pngData() else { return }
         let url = dir.appendingPathComponent(name)
-        io.async { try? data.write(to: url) }
+        io.write { try? data.write(to: url) }
     }
 
     /// Save whatever the current/last flight recorded into Documents (no
@@ -3670,7 +3670,7 @@ final class TransitionFrameCapture {
     func saveLatest() {
         guard !lines.isEmpty else { return }
         let text = lines.joined(separator: "\n") + "\n"
-        io.async {
+        io.write {
             if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
                 try? text.write(to: docs.appendingPathComponent("flight-frames.log"), atomically: true, encoding: .utf8)
             }
@@ -3684,11 +3684,11 @@ final class TransitionFrameCapture {
     private func flush() {
         guard let dir = flightDir, !lines.isEmpty else { return }
         let text = lines.joined(separator: "\n") + "\n"
-        io.async { try? text.write(to: dir.appendingPathComponent("frames.log"), atomically: true, encoding: .utf8) }
+        io.write { try? text.write(to: dir.appendingPathComponent("frames.log"), atomically: true, encoding: .utf8) }
         // DEBUG fetch: tmp/ isn't pullable off-device; mirror the latest
         // flight into Documents (overwritten per flight) so devicectl can
         // fetch it. Only runs when a capture ran.
-        io.async {
+        io.write {
             if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
                 try? text.write(to: docs.appendingPathComponent("flight-frames.log"), atomically: true, encoding: .utf8)
             }
