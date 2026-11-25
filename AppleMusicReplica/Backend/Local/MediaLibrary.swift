@@ -101,6 +101,9 @@ final class MediaLibrary: ObservableObject {
     @Published private(set) var albums: [LocalAlbum] = [] {
         didSet {
             guard albums != oldValue else { return }
+            #if DEBUG
+            Self.logAlbumChange(from: oldValue, to: albums)
+            #endif
             libraryVersion += 1
             LibraryState.shared.apply(.albums(albums))
             if !albums.isEmpty { LaunchProbe.mark("library albums published (\(albums.count))") }
@@ -169,6 +172,36 @@ final class MediaLibrary: ObservableObject {
         rebuildAlbumIndex()
         LibraryState.shared.apply(.albums(albums))
     }
+
+    #if DEBUG
+    private static func logAlbumChange(from old: [LocalAlbum], to new: [LocalAlbum]) {
+        let before = Dictionary(old.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var what = "added"
+        var title = ""
+        var changed = 0
+        for album in new {
+            guard let prior = before[album.id] else { changed += 1; if title.isEmpty { title = album.title }; continue }
+            guard prior != album else { continue }
+            changed += 1
+            if title.isEmpty {
+                title = album.title
+                if prior.title != album.title { what = "title" }
+                else if prior.artistName != album.artistName { what = "artist" }
+                else if prior.artworkURL != album.artworkURL { what = "artwork \(prior.artworkURL?.lastPathComponent ?? "nil") -> \(album.artworkURL?.lastPathComponent ?? "nil")" }
+                else if prior.tracks.count != album.tracks.count { what = "track count \(prior.tracks.count) -> \(album.tracks.count)" }
+                else if let i = zip(prior.tracks, album.tracks).firstIndex(where: { $0 != $1 }) {
+                    let a = prior.tracks[i], b = album.tracks[i]
+                    let mirrorA = Mirror(reflecting: a).children, mirrorB = Array(Mirror(reflecting: b).children)
+                    let field = zip(mirrorA, mirrorB).first { String(describing: $0.value) != String(describing: $1.value) }?.0.label ?? "?"
+                    what = "track \(a.title) field \(field)"
+                } else { what = "order" }
+            }
+        }
+        let callers = Thread.callStackSymbols.dropFirst(3).prefix(3)
+            .map { $0.split(separator: " ", omittingEmptySubsequences: true).dropFirst(3).first.map(String.init) ?? "?" }
+        TouchLog.log("library albums changed n=\(changed) of \(new.count) was \(old.count) first=\(title) what=\(what) by \(callers.joined(separator: " < "))")
+    }
+    #endif
 
     nonisolated static func databaseChanged() {
         #if DEBUG
