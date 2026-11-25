@@ -21,12 +21,8 @@ struct ArchiveView: View {
                         ForEach(files) { file in
                             row(file)
                                 .deleteSwipeAction { confirmDelete = [file.id] }
-                                .swipeActions(edge: .leading) {
-                                    Button { putBack([file.id]) } label: {
-                                        Label("Recover", systemImage: "arrow.uturn.backward")
-                                    }
-                                    .tint(ModSettings.accent)
-                                }
+                                .iconSwipeAction("Recover", icon: "arrow.uturn.backward", edge: .leading,
+                                                 tint: ModSettings.accent) { putBack([file.id]) }
                         }
                     } footer: {
                         Text("Swipe right to recover a song to your library, swipe left to delete it permanently. Tap Edit to pick several.")

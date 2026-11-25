@@ -23,6 +23,7 @@ scripts/action-pill-one-path.sh || exit 1
 scripts/delete-all-floating.sh || exit 1
 scripts/swipe-delete-destructive.sh || exit 1
 scripts/delete-swipe-one-way.sh || exit 1
+scripts/tests/delete-swipe.test.sh || exit 1
 scripts/settings-dropdown-chevron.sh || exit 1
 scripts/settings-dropdown-animation.sh || exit 1
 scripts/settings-dropdown-no-animation.sh || exit 1
@@ -95,6 +96,8 @@ scripts/no-build-wait-loops.sh || exit 1
 scripts/np-no-touch-trackers.sh || exit 1
 scripts/tests/np-no-touch-trackers.test.sh || exit 1
 scripts/tests/meaning-pages.test.sh || exit 1
+scripts/one-enclosing-scroll.sh || exit 1
+scripts/tests/one-enclosing-scroll.test.sh || exit 1
 scripts/tests/no-build-wait-loops.test.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json || exit 1
 scripts/app-typecheck.sh || exit 1
