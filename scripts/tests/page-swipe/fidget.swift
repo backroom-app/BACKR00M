@@ -48,3 +48,18 @@ func fidget() {
     }
     expect(page, 1, "ping pong between two pages with separate flicks ends where the last flick sends it")
 }
+
+func caughtWhereSeen() {
+    let t = Date()
+    for (landsPage, spring, name) in [(true, Spring(response: 0.35, dampingRatio: 0.9), "slide"),
+                                      (false, Spring(response: 0.3, dampingRatio: 0.85), "spring back")] {
+        let slide = PageSlide(from: -60, to: landsPage ? -390 : 0, start: t, landsPage: landsPage)
+        var worst: CGFloat = 0
+        for ms in stride(from: 0, through: 600, by: 10) {
+            let time = Double(ms) / 1000
+            let seen = -60 + CGFloat(spring.value(target: Double(slide.to + 60), time: time))
+            worst = max(worst, abs(slide.offset(at: t.addingTimeInterval(time)) - seen))
+        }
+        if worst > 1 { print("FAIL a page caught mid-\(name) is picked up where it is on screen: off by \(Int(worst)) pt"); failures += 1 }
+    }
+}
