@@ -96,6 +96,15 @@ extension EnvironmentValues {
   }
 }
 
+@available(iOS 13.0, macOS 10.15, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 13.0, macOS 10.15)
+extension EnvironmentValues {
+  public var foregroundColor: Color? {
+    get { fatalError() }
+    set { fatalError() }
+  }
+}
+
 @available(iOS 26.0, macOS 26.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 26.0, macOS 26.0)
 extension Text {
