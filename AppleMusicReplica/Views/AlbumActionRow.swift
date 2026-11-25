@@ -314,7 +314,6 @@ private struct WheelSlot: ViewModifier, Animatable {
         let wrapped: Double = atan2(sin(radians), cos(radians))
         let lean: Double = wrapped * turning
         let facing: Double = min(1, max(0, cos(lean) * 4))
-        let seen: Double = max(lit, turning * 0.6)
         let width: Double = (wide ? 160 : 48) * scale
         let height: Double = 48 * scale
         let outline = TiltedCapsule(lean: lean)
@@ -327,7 +326,7 @@ private struct WheelSlot: ViewModifier, Animatable {
             .projectionEffect(ProjectionTransform(TiltedCapsule.transform(lean: lean, width: width, height: height)))
             .background(wide ? Color.white : Color.clear, in: outline)
             .glassEffect(.clear, in: outline)
-            .opacity(seen)
+            .opacity(lit)
             .offset(x: x, y: y)
             .zIndex(depth)
     }
