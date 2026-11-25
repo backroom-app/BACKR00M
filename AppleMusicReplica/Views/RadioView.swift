@@ -901,7 +901,7 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
 
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let pan = UIPanGestureRecognizer()
+        let pan = LostSwipeLoggingPan()
         pan.cancelsTouchesInView = true
         pan.delegate = context.coordinator
         context.coordinator.pageCount = pageCount
@@ -938,6 +938,36 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
         func gestureRecognizer(_ gesture: UIGestureRecognizer,
                                shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
             other.view is UIScrollView && other is UIPanGestureRecognizer
+        }
+    }
+
+    final class LostSwipeLoggingPan: UIPanGestureRecognizer {
+        private var start: CGPoint?
+        private var last: CGPoint = .zero
+        private var began = false
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            if start == nil, let view, let touch = touches.first { start = touch.location(in: view) }
+            super.touchesBegan(touches, with: event)
+        }
+
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+            if let view, let touch = touches.first { last = touch.location(in: view) }
+            super.touchesMoved(touches, with: event)
+            if state == .began || state == .changed { began = true }
+        }
+
+        override func reset() {
+            if let start, !began {
+                let dx = last.x - start.x, dy = last.y - start.y
+                if last != .zero, abs(dx) >= 30, abs(dx) > abs(dy) {
+                    TouchLog.log("page swipe lost dx=\(Int(dx)) dy=\(Int(dy)) from (\(Int(start.x)), \(Int(start.y))) state=\(state.rawValue)")
+                }
+            }
+            start = nil
+            last = .zero
+            began = false
+            super.reset()
         }
     }
 }
