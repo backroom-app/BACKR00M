@@ -158,15 +158,12 @@
     track.addEventListener('scroll', nearest, { passive: true });
     track.querySelectorAll('img').forEach(function (img) { img.draggable = false; });
     var auto = null;
-    var hovering = false;
     var restartAuto = function () {
       clearInterval(auto);
       auto = setInterval(function () {
-        if (!hovering && !document.hidden && carousel.getBoundingClientRect().bottom > 0 && carousel.getBoundingClientRect().top < window.innerHeight) { go(current + 1); }
+        if (!document.hidden && carousel.getBoundingClientRect().bottom > 0 && carousel.getBoundingClientRect().top < window.innerHeight) { go(current + 1); }
       }, 10000);
     };
-    carousel.addEventListener('pointerenter', function (event) { if (event.pointerType === 'mouse') { hovering = true; } });
-    carousel.addEventListener('pointerleave', function () { hovering = false; restartAuto(); });
     ['pointerdown', 'wheel', 'touchstart', 'click'].forEach(function (type) { carousel.addEventListener(type, function () { if (type !== 'click') { moving = null; track.style.scrollSnapType = ''; } restartAuto(); }, { passive: true }); });
     restartAuto();
     carousel.querySelector('.carousel-prev').addEventListener('click', function () { go(current - 1); });
