@@ -395,20 +395,7 @@ struct NowPlayingView: View {
 
     /// The 3-dot menu draws Go to Album with a note-in-square; the artist menu uses square.stack.
     private func artistMenuRows(albumSymbol: String) -> [UIMenuElement] {
-        guard let track = currentTrack else { return [] }
-        var rows: [UIMenuElement] = []
-        if let album = track.albumTitle, !album.isEmpty {
-            rows.append(UIAction(title: "Go to Album", subtitle: album,
-                                 image: UIImage(systemName: albumSymbol) ?? UIImage(systemName: "square.stack")) { _ in
-                Task { LibraryJump.shared.open(await TrackDestination.album(for: track)) }
-            })
-        }
-        rows.append(UIAction(title: "Go to Artist", subtitle: track.artistName,
-                             image: UIImage(systemName: "microphone.dynamic.on.stand")
-                                ?? UIImage(systemName: "music.mic")) { _ in
-            Task { LibraryJump.shared.open(await TrackDestination.artist(for: track)) }
-        })
-        return rows
+        TrackNavMenuRows.rows(for: currentTrack, albumSymbol: albumSymbol)
     }
 
     // shortcut: copies the backdrop's eased crossfade (MediaCoreUI curve 0,0,.3,1), not yet read
