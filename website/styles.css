@@ -680,8 +680,10 @@ a {
 .carousel-track {
   display: flex;
   gap: 24px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
   padding: 8px calc(50% - clamp(120px, 18vw, 150px)) 24px;
   scrollbar-width: none;
 }
@@ -694,8 +696,6 @@ a {
   flex: 0 0 clamp(240px, 36vw, 300px);
   aspect-ratio: 9 / 19.5;
   margin: 0;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
   border-radius: 40px;
   overflow: hidden;
   background: var(--panel);

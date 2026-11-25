@@ -75,6 +75,40 @@
       place(pairs[0], pi);
       for (var i = 1; i < pairs.length; i++) { place(pairs[i], pa); }
     };
+    var settling = null;
+    var settle = function () {
+      if (!pairs.length || still) { return; }
+      var barBottom = box(row).bottom;
+      var targets = [heroActions, heroIcon];
+      for (var i = 0; i < targets.length; i++) {
+        var p = progress(targets[i]);
+        if (p > 0 && p < 1) {
+          var top = box(targets[i]).top;
+          var by = p >= 0.5 ? top - barBottom : top - barBottom - 56;
+          var from = window.scrollY;
+          var start = performance.now();
+          var step = function (now) {
+            if (settling !== step) { return; }
+            var t = Math.min(1, (now - start) / 180);
+            window.scrollTo(0, from + by * (1 - Math.pow(1 - t, 3)));
+            if (t < 1) { requestAnimationFrame(step); } else { settling = null; }
+          };
+          settling = step;
+          requestAnimationFrame(step);
+          return;
+        }
+      }
+    };
+    var idle = null;
+    var touching = false;
+    var later = function () {
+      clearTimeout(idle);
+      idle = setTimeout(function () { if (!touching) { settle(); } }, 110);
+    };
+    window.addEventListener('wheel', function () { settling = null; }, { passive: true });
+    window.addEventListener('touchstart', function () { settling = null; touching = true; }, { passive: true });
+    window.addEventListener('touchend', function () { touching = false; later(); }, { passive: true });
+    window.addEventListener('scroll', function () { if (!settling) { later(); } }, { passive: true });
     window.addEventListener('scroll', sync, { passive: true });
     window.addEventListener('resize', sync);
     sync();
@@ -119,6 +153,7 @@
     var slides = Array.prototype.slice.call(track.querySelectorAll('.slide'));
     var dotsBox = carousel.querySelector('.carousel-dots');
     var current = 0;
+    var moving = null;
     var dots = slides.map(function (slide, i) {
       var dot = document.createElement('button');
       dot.type = 'button';
@@ -134,12 +169,13 @@
       var from = track.scrollLeft;
       var to = slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
       var start = performance.now();
-      track.style.scrollSnapType = 'none';
       var step = function (now) {
+        if (moving !== step) { return; }
         var t = Math.min(1, (now - start) / 220);
         track.scrollLeft = from + (to - from) * (1 - Math.pow(1 - t, 3));
-        if (t < 1) { requestAnimationFrame(step); } else { track.style.scrollSnapType = ''; }
+        if (t < 1 && moving === step) { requestAnimationFrame(step); }
       };
+      moving = step;
       requestAnimationFrame(step);
     };
     var mark = function (n) {
@@ -163,6 +199,47 @@
       if (best !== current || !slides[best].classList.contains('is-active')) { mark(best); }
     };
     track.addEventListener('scroll', nearest, { passive: true });
+    var clampTo = function (i) { go(Math.max(0, Math.min(slides.length - 1, i))); };
+    var drag = null;
+    track.addEventListener('pointerdown', function (event) {
+      moving = null;
+      drag = { x: event.clientX, left: track.scrollLeft, from: current, time: event.timeStamp, moved: false };
+      track.setPointerCapture(event.pointerId);
+    });
+    track.addEventListener('pointermove', function (event) {
+      if (!drag) { return; }
+      var dx = event.clientX - drag.x;
+      if (Math.abs(dx) > 4) { drag.moved = true; }
+      track.scrollLeft = drag.left - dx;
+    });
+    var release = function (event) {
+      if (!drag) { return; }
+      var dx = event.clientX - drag.x;
+      var fast = Math.abs(dx) / Math.max(1, event.timeStamp - drag.time) > 0.3;
+      var step = Math.abs(dx) > 40 || (fast && Math.abs(dx) > 10) ? (dx < 0 ? 1 : -1) : 0;
+      clampTo(drag.from + step);
+      drag = null;
+    };
+    track.addEventListener('pointerup', release);
+    track.addEventListener('pointercancel', release);
+    var wheelLock = null;
+    var wheelSum = 0;
+    track.addEventListener('wheel', function (event) {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) { return; }
+      event.preventDefault();
+      if (wheelLock) {
+        clearTimeout(wheelLock);
+        wheelLock = setTimeout(function () { wheelLock = null; }, 140);
+        return;
+      }
+      wheelSum += event.deltaX;
+      if (Math.abs(wheelSum) > 24) {
+        clampTo(current + (wheelSum > 0 ? 1 : -1));
+        wheelSum = 0;
+        wheelLock = setTimeout(function () { wheelLock = null; }, 140);
+      }
+    }, { passive: false });
+    track.querySelectorAll('img').forEach(function (img) { img.draggable = false; });
     carousel.querySelector('.carousel-prev').addEventListener('click', function () { go(current - 1); });
     carousel.querySelector('.carousel-next').addEventListener('click', function () { go(current + 1); });
     nearest();
