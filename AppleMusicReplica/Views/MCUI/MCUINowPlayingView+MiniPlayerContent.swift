@@ -265,11 +265,12 @@ extension MCUI.ExpandsNowPlayingModifier {
     // 0x1cdedce74
     init() {
         // 0x1cdedf15c, 0x1ce185240
-        _tapExcludedGeometries = LazyState2<MCUI.TapExcludedGeometries>(wrappedValue: MCUI.TapExcludedGeometries())
         // 0x1cdee01b4, 0x1cdebdf88
-        _controller = MCUI.RootController<A>()
         // 0x1cded8670, 0x1d013fe10, 0x1d0148f80
-        _viewController = EnvironmentObject()
+        self.init(
+            _tapExcludedGeometries: LazyState2<MCUI.TapExcludedGeometries>(wrappedValue: MCUI.TapExcludedGeometries()),
+            controller: MCUI.RootController<A>(),
+            viewController: EnvironmentObject<MCUI.NowPlayingViewControllerProxy<A>>())
     }
 }
 #endif
@@ -868,7 +869,6 @@ extension MCUI {
 }
 #endif
 
-#if MCUI_UNREAD
 // 0x1ce176ca8, 0x1ce176b00, 0x1cded78c8, 0x1cded78b0
 
 // 0x1ce176ca8
@@ -885,13 +885,8 @@ extension MCUI {
 // 0x1ce176c7c
 // 0x1cded7c40
 
-#endif
-
-#if MCUI_UNREAD
 // 0x1cdeebf70, 0x1ce213860
 // 0x1ce176b00
-
-typealias Word = UInt64
 
 // 0x1ce176b00, 0x1ce176b2c
 // 0x1ce176b1c
@@ -950,9 +945,7 @@ typealias Word = UInt64
 // 0x1cded7c40
 // 0x1ce213860
 // 0x1ce176ca8
-#endif
 
-#if MCUI_UNREAD
 // 0x1cdeea158
 
 // 0x1cdeebf70
@@ -962,10 +955,7 @@ typealias Word = UInt64
 // 0x1d013fe10
 // 0x1d013dff0
 // 0x1d013fcd0
-#endif
 
-
-#if MCUI_UNREAD
 // 0x1cdff5220
 // 0x1cdff50c4
 
@@ -986,32 +976,14 @@ typealias Word = UInt64
 // 0x1cdee8944
 
 // 0x1cdee8cd0
-func fn_1cdee8cd0(_ a: Any) -> (Any, Any) {
-    // 0x1cdec63ac
-    // 0x1ce1b1dbc
-    return (a, fn_1ce1b1dbc(nil))
-}
-
-
+// 0x1cdec63ac
 // 0x1ce1b1dbc
-func fn_1ce1b1dbc(_ state: State<Bool>?) -> LazyState<Bool> {
-    guard let state else {
-        // 0x1cdeef2a8
-        return LazyState(wrappedValue: fn_1cdeef2a8())
-    }
-    // 0x1d014c0f0
-    let value = state.wrappedValue
-    // 0x1ce1b1f54, 0x1ce1b1f78, 0x1ce1b1f9c, 0x1ce1b1fa0, 0x1ce1b1fcc
-    // 0x1ce09f878
-    // 0x1ce09f8e0
-    // 0x1cdf212d0
-    return fn_lazyState(value)
-}
-
 // 0x1cdeef2a8
-func fn_1cdeef2a8() -> Bool {
-    return false
-}
+// 0x1d014c0f0
+// 0x1ce1b1f54, 0x1ce1b1f78, 0x1ce1b1f9c, 0x1ce1b1fa0, 0x1ce1b1fcc
+// 0x1ce09f878
+// 0x1ce09f8e0
+// 0x1cdf212d0
 
 
 // 0x1ce13a8b8
@@ -1082,11 +1054,6 @@ func fn_1cdeef2a8() -> Bool {
 // 0x1ce13ad98
 // 0x1ce13ad9c
 // 0x1ce13adf8
-@MainActor func fn_1ce13adf8<Item: Hashable, Content: View>(_ values: [Item], _ content: @escaping (Item) -> Content) -> some View {
-    ForEach(values, id: \.self) { id in
-        content(id)
-    }
-}
 // 0x1ce13adf8, 0x1ce13ae20
 // 0x1ce13ae24, 0x1ce13ae80, 0x1e0107000, 0x1e0106000
 // 0x1ce13ae84, 0x1ce13af30, 0x1e010a000
@@ -1108,12 +1075,8 @@ func fn_1cdeef2a8() -> Bool {
 // 0x1ce13a8f8
 
 // 0x1cdfff154
-func fn_1cdfff154(_ transportControls: Environment<MCUI.NPVM.TransportControls>) -> MCUI.NPVM.TransportControls {
-    // 0x1cdfff204, 0x1cdfff20c, 0x1cdfff2c8, 0x1cdfff2d8
-    transportControls.wrappedValue
-}
+// 0x1cdfff204, 0x1cdfff20c, 0x1cdfff2c8, 0x1cdfff2d8
 
 // 0x1ce13ae24
 
 // 0x1ce13afd0
-#endif
