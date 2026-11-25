@@ -38,7 +38,7 @@ enum NativeBackdrop {
 
     // AnyView on purpose: BackdropView's metadata is only touched when this runs,
     // never merely by `body` type-checking a branch (a missing weak symbol would crash).
-    @MainActor fileprivate static func make(_ image: UIImage?) -> AnyView {
+    @MainActor static func make(_ image: UIImage?) -> AnyView {
         let view = BackdropView(image: image, useMask: LaunchHooks.flag("AMR-bdmask")) // launch arg `-AMR-bdmask YES` to A/B
         guard hasIntensity, !LaunchHooks.flag("AMR-bdnointensity") else { return AnyView(view) }
         return AnyView(view.backdropIntensity(intensity))
