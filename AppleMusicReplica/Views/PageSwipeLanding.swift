@@ -141,3 +141,19 @@ struct PageSwipeDrag {
         return true
     }
 }
+
+enum MeaningPages {
+    static func lines(_ meanings: [String?]) -> [Int] {
+        meanings.indices.filter { i in
+            guard let meaning = meanings[i] else { return false }
+            return i == 0 || meanings[i - 1] != meaning
+        }
+    }
+
+    static func page(of line: Int, in meanings: [String?]) -> Int? {
+        guard meanings.indices.contains(line), let meaning = meanings[line] else { return nil }
+        var start = line
+        while start > 0, meanings[start - 1] == meaning { start -= 1 }
+        return lines(meanings).firstIndex(of: start)
+    }
+}
