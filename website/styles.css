@@ -927,7 +927,7 @@ a {
 .top-blur div:nth-child(4) {
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  background: linear-gradient(rgba(0, 0, 0, 0.55), transparent);
+  background: linear-gradient(#000000, rgba(0, 0, 0, 0.6) 40%, transparent);
   -webkit-mask-image: linear-gradient(#000, transparent 45%);
   mask-image: linear-gradient(#000, transparent 45%);
 }
@@ -963,7 +963,8 @@ button {
 
 html,
 body {
-  overscroll-behavior-x: none;
+  overscroll-behavior: none;
+  background: #000000;
 }
 
 @media (max-width: 640px) {
