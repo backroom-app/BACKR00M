@@ -19,6 +19,8 @@ struct SearchGlassInput: Equatable {
     var keyboardUp = true
     var suggestionRows = 0
     var resultRows = 0
+    var resultRowHeight = 76.0
+    var keyboardOverlap: Double = 0
     var measuredContentHeight: Double = 0
     var availableHeight: Double = 0
 }
@@ -27,9 +29,9 @@ enum SearchGlassModel {
     static let barHeight = 52.0
     static let grabberHeight = 22.0
     static let suggestionRowHeight = 52.0
-    static let resultRowHeight = 76.0
     static let topMargin = 10.0
     static let smallResultRows = 5
+    static let measureSlack = 80.0
 
     static func phase(for input: SearchGlassInput) -> SearchGlassPhase {
         guard input.shown else { return .hidden }
@@ -37,12 +39,14 @@ enum SearchGlassModel {
             return input.loading && !input.typing ? .loadingCircle : .bar
         }
         let suggestions = topMargin + Double(input.suggestionRows) * suggestionRowHeight
-        let content = max(suggestions + Double(input.resultRows) * resultRowHeight, input.measuredContentHeight)
-        let small = min(suggestions + Double(min(input.resultRows, smallResultRows)) * resultRowHeight, content)
-        let hasMore = content > small + 0.5
+        let estimated = suggestions + Double(input.resultRows) * input.resultRowHeight
+        let content = max(estimated, input.measuredContentHeight)
+        let small = suggestions + Double(min(input.resultRows, smallResultRows)) * input.resultRowHeight
+        let hasMore = input.resultRows > smallResultRows || input.measuredContentHeight > small + measureSlack
         let room = max(0, input.availableHeight - barHeight - grabberHeight)
         let list = min(input.keyboardUp || !hasMore ? small : content, room)
-        return .results(listHeight: list, scrolls: content > list + 0.5, grabber: hasMore)
+        let visible = list - (input.keyboardUp ? input.keyboardOverlap : 0)
+        return .results(listHeight: list, scrolls: content > visible + 0.5, grabber: hasMore)
     }
 
     static func nextStep(from shown: SearchGlassPhase, toward target: SearchGlassPhase) -> SearchGlassPhase {

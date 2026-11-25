@@ -109,6 +109,12 @@ struct ListActionSection<Content: View, Footer: View>: View {
     }
 }
 
+extension View {
+    func boxAboveAction() -> some View {
+        listSectionSpacing(.custom(10))
+    }
+}
+
 extension ListActionSection where Footer == Text? {
     init(header: String? = nil, footer: String?, padded: Bool = false,
          @ViewBuilder content: @escaping () -> Content) {
