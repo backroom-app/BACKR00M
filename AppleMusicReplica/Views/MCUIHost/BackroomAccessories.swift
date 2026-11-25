@@ -117,7 +117,6 @@ struct BackroomFavoriteButton: View {
             Label(FavoriteSymbol.actionTitle(favorited), systemImage: FavoriteSymbol.state(favorited))
                 .labelStyle(.iconOnly)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Circle().fill(Color(uiColor: AccessoryCircle.fill)))
         }
         .disabled(player.currentTrack == nil)
     }
@@ -142,6 +141,7 @@ struct BackroomContextMenuButton: View {
             onTrackInfo: {
                 if let track { BackroomPresenter.trackInfo(track, from: anchor.view) }
             },
+            plain: true,
             track: track,
             navRows: { TrackNavMenuRows.rows(for: player.currentTrack, albumSymbol: "music.note.square") }
         )
