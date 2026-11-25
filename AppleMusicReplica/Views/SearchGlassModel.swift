@@ -28,7 +28,7 @@ struct SearchGlassInput: Equatable {
 enum SearchGlassModel {
     static let grabberHeight = 22.0
     static let suggestionRowHeight = 52.0
-    static let topMargin = 10.0
+    static let topMargin = 0.0
     static let smallResultRows = 5
 
     static func phase(for input: SearchGlassInput) -> SearchGlassPhase {
