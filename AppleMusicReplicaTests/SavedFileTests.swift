@@ -1,3 +1,4 @@
+import CryptoKit
 import XCTest
 @testable import Backroom
 
@@ -111,6 +112,37 @@ final class SavedFileTests: XCTestCase {
                                                           format: DatabaseStore.databaseFormat)
         let live = DatabaseStore.folder.path + "/Queen/x.flac"
         XCTAssertEqual(file.value?.first?.item.id, "local.\(live)")
+    }
+
+    func testTodaysCredentialsFileLoadsAndSavesTheSameBytes() throws {
+        let paths = scratch()
+        let key = SymmetricKey(data: Data(repeating: 7, count: 32))
+        let nonce = try AES.GCM.Nonce(data: Data(repeating: 3, count: 12))
+        let secrets = ["lastfm.session": "abc", "spotify.secret": "xyz"]
+        let sealed = try XCTUnwrap(AES.GCM.seal(JSONEncoder().encode(secrets), using: key, nonce: nonce).combined)
+        let today = try JSONSerialization.data(
+            withJSONObject: ["v": 1, "data": sealed.base64EncodedString()], options: [.prettyPrinted])
+        try today.write(to: paths.url)
+        let format = CredentialsFile.format(key: { key }, nonce: nonce)
+        let file = SavedFile<[String: String]>(url: paths.url, backupURL: paths.backup, format: format)
+        XCTAssertEqual(file.value, secrets)
+        file.save(secrets)
+        file.flush()
+        XCTAssertEqual(try Data(contentsOf: paths.url), today)
+        XCTAssertEqual(try Data(contentsOf: paths.backup), today)
+    }
+
+    func testCredentialsFileFromAnotherKeyIsEmpty() throws {
+        let paths = scratch()
+        let key = SymmetricKey(data: Data(repeating: 7, count: 32))
+        let other = SymmetricKey(data: Data(repeating: 9, count: 32))
+        let writer = SavedFile<[String: String]>(url: paths.url, backupURL: paths.backup,
+                                                 format: CredentialsFile.format(key: { key }))
+        writer.save(["a": "b"])
+        writer.flush()
+        let reader = SavedFile<[String: String]>(url: paths.url, backupURL: paths.backup,
+                                                 format: CredentialsFile.format(key: { other }))
+        XCTAssertNil(reader.value)
     }
 
     func testRemovedFileIsGoneAndEmpty() throws {

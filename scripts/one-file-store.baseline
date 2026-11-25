@@ -7,5 +7,3 @@ AppleMusicReplica/Backend/Local/LibraryScanner.swift	if let data = try? JSONEnco
 AppleMusicReplica/Backend/Lyrics/LyricsService.swift	if let data = try? JSONEncoder().encode(sheet) {
 AppleMusicReplica/Backend/Lyrics/LyricsService.swift	if let sheet, let data = try? JSONEncoder().encode(sheet) {
 AppleMusicReplica/Backend/Playback/PlaybackSessionStore.swift	guard let data = try? JSONEncoder().encode(session) else { return }
-AppleMusicReplica/Backend/Support/KeychainStore.swift	guard let plain = try? JSONEncoder().encode(dict),
-AppleMusicReplica/Backend/Support/KeychainStore.swift	let file = try? JSONSerialization.data(
