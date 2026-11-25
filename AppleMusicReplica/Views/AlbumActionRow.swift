@@ -206,9 +206,10 @@ struct WheelCart {
 
 struct ActionWheel: View {
     let carts: [WheelCart]
-    @State private var page = 0
-    @State private var incoming = 0
-    @State private var turns = 0
+    @State private var angle: Double = 0
+    @State private var base: Double = 0
+    @State private var heading: Double = 1
+    @State private var driver = FrameDriver()
     @State private var drag: PageSwipeDrag = {
         var drag = PageSwipeDrag()
         drag.pageWidth = ActionWheel.span
@@ -220,21 +221,20 @@ struct ActionWheel: View {
     static let lift: CGFloat = 7
     static let camera: Double = 300
     static let span: CGFloat = 200
+    static let flickPerTurn: CGFloat = 700
+    static let maxExtraTurns = 5
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
         (180 - tilt, false, 1, 0), (180, true, 1, 1), (180 + tilt, false, 1, 2)
     ]
 
-    @State private var heldSpin: Double = 0
-
     var body: some View {
-        let spin = heldSpin + Double(turns) * -180 + Double(min(1, max(-1, drag.dragX / Self.span))) * 180
         let shown = carts.count > 1 ? 6 : 3
         ZStack {
             ForEach(0..<shown, id: \.self) { i in
                 let slot = Self.slots[i]
                 content(cart: carts[cartIndex(group: slot.group)], role: slot.role)
-                    .modifier(WheelSlot(rest: slot.angle, spin: spin, wide: slot.wide, facing: Double(slot.group) * 180))
+                    .modifier(WheelSlot(rest: slot.angle, spin: angle, wide: slot.wide, facing: Double(slot.group) * 180))
             }
         }
         .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
@@ -242,12 +242,13 @@ struct ActionWheel: View {
         .environment(\.wheelDrawsGlass, true)
         .gesture(HorizontalPageSwipe(pageCount: carts.count, onChanged: changed, onEnded: ended))
         .onAppear(perform: holdSpinForCapture)
+        .onDisappear { driver.stop() }
     }
 
     private func holdSpinForCapture() {
         #if DEBUG
         if let held = ProcessInfo.processInfo.environment["AMR_WHEELSPIN"].flatMap(Double.init) {
-            heldSpin = held
+            angle = held
         }
         #endif
     }
@@ -261,33 +262,42 @@ struct ActionWheel: View {
     }
 
     private func cartIndex(group: Int) -> Int {
-        let frontGroup = ((turns % 2) + 2) % 2
-        return group == frontGroup ? page : incoming
+        let n = carts.count
+        let step = Int((-angle / 180).rounded())
+        let frontGroup = ((step % 2) + 2) % 2
+        let cart = group == frontGroup ? step : step + (heading > 0 ? 1 : -1)
+        return ((cart % n) + n) % n
     }
 
     private func changed(_ dx: CGFloat) {
-        if !drag.dragging { PageSwipeHaptic.prepare() }
+        if !drag.dragging {
+            driver.stop()
+            base = angle
+            PageSwipeHaptic.prepare()
+        }
         if drag.changed(dx, index: 1, count: 3) { PageSwipeHaptic.fire() }
-        guard dx != 0 else { return }
-        let n = carts.count
-        let want = (page + (dx < 0 ? 1 : -1) + n) % n
-        if want != incoming { incoming = want }
+        if dx != 0 { heading = dx < 0 ? 1 : -1 }
+        angle = base + Double(min(1, max(-1, dx / Self.span))) * 180
     }
 
     private func ended(_ velocity: CGFloat) {
         let (target, haptic) = drag.ended(velocity: velocity, index: 1, count: 3)
         if haptic { PageSwipeHaptic.fire() }
-        withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) {
-            if target != 1 {
-                turns += target - 1
-                let old = page
-                page = incoming
-                incoming = old
-                _ = drag.landed(target)
-            }
-            drag.dragX = 0
-            drag.settled()
+        let dest: Double
+        if target == 1 {
+            dest = (angle / 180).rounded() * 180
+        } else {
+            let extra = min(Self.maxExtraTurns, max(0, Int((abs(velocity) - PageSwipeLanding.flickSpeed) / Self.flickPerTurn)))
+            let halfTurns = Double(1 + extra)
+            dest = target > 1
+                ? ((angle / 180).rounded(.down) - halfTurns + 1) * 180
+                : ((angle / 180).rounded(.up) + halfTurns - 1) * 180
+            _ = drag.landed(target)
         }
+        drag.dragX = 0
+        drag.settled()
+        let distance = abs(dest - angle) / 180
+        driver.run(from: angle, to: dest, duration: 0.45 + 0.3 * distance) { angle = $0 }
     }
 }
 
