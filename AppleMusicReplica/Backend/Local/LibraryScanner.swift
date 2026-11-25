@@ -567,7 +567,7 @@ enum LibraryScanner {
         // one shared file per (album, disc) — keyed by the disc tag when
         // present so multi-disc albums with per-disc covers keep them.
         var parsedItem = MediaItem(
-            id: "local.\(url.path)",
+            id: DatabaseStore.localID(url),
             title: trimmed(title).map { stripTrackNumberPrefix($0, trackNumber: trackNumber) }
                 ?? stripTrackNumberPrefix(fallbackTitle, trackNumber: nil),
             artistName: trimmed(artist) ?? "",
