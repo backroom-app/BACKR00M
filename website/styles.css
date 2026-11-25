@@ -222,10 +222,6 @@ a {
   color: var(--text);
 }
 
-.final {
-  text-align: center;
-  padding: 120px 16px 96px;
-}
 
 .cta-row {
   display: flex;
