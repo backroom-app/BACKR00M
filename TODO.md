@@ -102,7 +102,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Download (App Store blue) and Join Discord buttons at Play/Shuffle size; floating support button removed.
 - [ ] (?) Discord invite link; where Download points before release.
 - [ ] Replace the "Keep your music close" feature tabs.
-- [ ] Carousel of app videos instead of "App preview coming soon" (owner sends videos).
+- [x] Carousel instead of "App preview coming soon" (3 phone test screenshots for now).
+- [ ] Swap carousel screens for the owner's recordings (album art in them is real releases).
 - [ ] More sections, fuller like the reference.
 
 ## App Store (paid Apple account: do last)
