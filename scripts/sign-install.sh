@@ -39,6 +39,12 @@ if [ "${1:-}" != "--no-build" ]; then
     exit 1
   fi
   ( cd "$(dirname "$0")/.." && xcodegen generate --quiet )
+  STUBS="$(cd "$(dirname "$0")/.." && pwd)/Stubs"
+  for m in "$DD"/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/*.swiftmodule(N); do
+    name=${${m:t}%%-*}
+    [ -d "$STUBS/$name.framework" ] || continue
+    [ -n "$(find "$STUBS/$name.framework" "$STUBS/$name.stub.swift" -newer "$m" 2>/dev/null | head -1)" ] && rm -f "$m"
+  done
   /usr/bin/lockf -k -t 3600 /tmp/amr-build.lockfile xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration "$CONFIG" \
     -destination 'generic/platform=iOS' -derivedDataPath "$DD" \
     -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM" build
