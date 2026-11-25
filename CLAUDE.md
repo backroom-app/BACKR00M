@@ -13,7 +13,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | No waiting a fixed time to cover timing bugs | swiftlint `no_delayed_call` (Chroma port exempt) |
 | No hiding glitches with alpha 0 | swiftlint `no_hide_by_invisibility` |
 | Colors come from the shared app colors | swiftlint `no_raw_color` |
-| Accent color only for toggles, selection and the universal button fill: no accent text, no tinted toolbars or popups (existing cases in `scripts/toolbar-no-tint.baseline`) | `scripts/toolbar-no-tint.sh` + `scripts/tests/toolbar-no-tint.test.sh` (gate) |
+| Accent color only for toggles, selection and the universal button fill: no accent text, no tinted toolbars or popups (existing cases in `scripts/toolbar-no-tint.baseline`; the literal Apple Now Playing port in Views/MCUI is exempt) | `scripts/toolbar-no-tint.sh` + `scripts/tests/toolbar-no-tint.test.sh` (gate) |
 | Text buttons outside toolbars, menus and popups use `.universal` / `.universalCompact` | `scripts/text-button-universal.py` + test (gate) |
 | Caches go through the shared `Store` (Backend/Store/, see docs/STORE.md): no new `NSCache`, `LRUCache` or JSON files in Caches (existing cases in `scripts/one-store.baseline`) | `scripts/one-store.sh` + `scripts/tests/one-store.test.sh` (gate) |
 | Saved user data in Documents (library extras, playlists, history, favorites, settings) goes through `SavedFile` (Backend/Store/, see docs/STORE.md): no new JSON encoding next to a Documents write (existing cases in `scripts/one-file-store.baseline`) | `scripts/one-file-store.sh` + `scripts/tests/one-file-store.test.sh` (gate) |
