@@ -48,7 +48,11 @@ struct OnlineArtistView: View {
 
     init(artist: OnlineArtist) {
         self.artist = artist
-        guard let content = SearchService.shared.cachedArtistContent(for: artist).value else { return }
+        let saved = SearchService.shared.cachedArtistContent(for: artist).value
+        #if DEBUG
+        TouchLog.log("artist init cached=\(saved != nil)")
+        #endif
+        guard let content = saved else { return }
         _songs = State(initialValue: content.songs)
         _albums = State(initialValue: content.albums)
         _videos = State(initialValue: content.videos)

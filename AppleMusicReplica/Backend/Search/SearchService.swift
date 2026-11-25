@@ -477,6 +477,7 @@ final class SearchService: ObservableObject {
         var albums: [OnlineAlbum] = []
         var videos: [OnlineVideo] = []
         var page: AppleArtistPage?
+        var partial: Bool?
 
         var bannerURL: URL? { page?.bannerURL }
         var hasData: Bool { !songs.isEmpty || !albums.isEmpty || !videos.isEmpty || page != nil }
@@ -486,11 +487,8 @@ final class SearchService: ObservableObject {
         name: "ArtistPages",
         version: 1,
         memoryLimit: 30,
-        isFresh: { content, age in content.page != nil && age < 30 * 60 },
-        shouldSave: { content in
-            guard let page = content.page else { return false }
-            return page.bannerURL != nil || !page.shelves.isEmpty || page.bio != nil
-        }
+        isFresh: { content, age in content.page != nil && content.partial != true && age < 30 * 60 },
+        shouldSave: { content in content.hasData }
     ))
 
     private static func artistKey(_ artist: OnlineArtist) -> String {
@@ -515,35 +513,81 @@ final class SearchService: ObservableObject {
         }
         let t0 = CFAbsoluteTimeGetCurrent()
         let since: @Sendable () -> Int = { Int((CFAbsoluteTimeGetCurrent() - t0) * 1000) }
-        async let page = { () async -> AppleArtistPage in
-            defer { NSLog("[AMR-PERF] artist call apple page done at %dms", since()) }
-            return await AppleArtistPageFetch.fetch(artistID: artist.artistID, artistName: artist.name)
-        }()
-        async let songs = { () async throws -> [MediaItem] in
-            defer { NSLog("[AMR-PERF] artist call songs done at %dms", since()) }
-            return try await provider.artistSongs(artist.artistID)
-        }()
-        async let albums = { () async throws -> [OnlineAlbum] in
-            defer { NSLog("[AMR-PERF] artist call albums done at %dms", since()) }
-            return try await provider.artistAlbums(artist.artistID)
-        }()
-        async let videos = { () async throws -> [OnlineVideo] in
-            defer { NSLog("[AMR-PERF] artist call videos done at %dms", since()) }
-            return try await provider.artistVideos(artist.artistID)
-        }()
-        let (s, a, v) = try await (songs, albums, videos)
         var content = load.current ?? ArtistContent()
-        content.songs = reorder(songs: s, to: content.page?.topSongOrder ?? [])
-        content.albums = a
-        content.videos = v
-        load.publish(content)
-        NSLog("[AMR-PERF] artist call first paint published at %dms", since())
+        var songList = content.songs
+        var failed = false
+        var firstError: Error?
+        var landedParts = 0
+        var firstPaint = false
 
-        let applePage = await page
-        let landed = applePage.bannerURL != nil || !applePage.shelves.isEmpty || applePage.bio != nil
-        if landed || content.page == nil { content.page = applePage }
-        content.songs = reorder(songs: s, to: content.page?.topSongOrder ?? [])
+        func publish(_ part: String) {
+            #if DEBUG
+            TouchLog.log("artist part \(part) \(since())ms")
+            #endif
+            content.songs = reorder(songs: songList, to: content.page?.topSongOrder ?? [])
+            load.publish(content)
+            if !firstPaint {
+                firstPaint = true
+                NSLog("[AMR-PERF] artist call first paint published at %dms", since())
+                #if DEBUG
+                TouchLog.log("artist first paint \(since())ms")
+                #endif
+            }
+        }
+
+        let artistID = artist.artistID
+        let artistName = artist.name
+        await withTaskGroup(of: ArtistPart.self) { group in
+            group.addTask { .page(await AppleArtistPageFetch.fetch(artistID: artistID, artistName: artistName)) }
+            group.addTask { .songs(await Self.settle { try await provider.artistSongs(artistID) }) }
+            group.addTask { .albums(await Self.settle { try await provider.artistAlbums(artistID) }) }
+            group.addTask { .videos(await Self.settle { try await provider.artistVideos(artistID) }) }
+            for await part in group {
+                switch part {
+                case .songs(.success(let value)):
+                    songList = value
+                    landedParts += 1
+                    publish("songs")
+                case .albums(.success(let value)):
+                    content.albums = value
+                    landedParts += 1
+                    publish("albums")
+                case .videos(.success(let value)):
+                    content.videos = value
+                    landedParts += 1
+                    publish("videos")
+                case .songs(.failure(let error)), .albums(.failure(let error)), .videos(.failure(let error)):
+                    failed = true
+                    firstError = firstError ?? error
+                case .page(let applePage):
+                    let landed = applePage.bannerURL != nil || !applePage.shelves.isEmpty || applePage.bio != nil
+                    if landed || content.page == nil { content.page = applePage }
+                    publish("page")
+                }
+            }
+        }
+        if landedParts == 0, let firstError { throw firstError }
+        content.songs = reorder(songs: songList, to: content.page?.topSongOrder ?? [])
+        content.partial = failed ? true : nil
         return content
+    }
+
+    private static func settle<T: Sendable>(_ work: @Sendable () async throws -> T) async -> Result<T, Error> {
+        do { return .success(try await work()) } catch { return .failure(error) }
+    }
+
+    private enum ArtistPart: Sendable {
+        case songs(Result<[MediaItem], Error>)
+        case albums(Result<[OnlineAlbum], Error>)
+        case videos(Result<[OnlineVideo], Error>)
+        case page(AppleArtistPage)
+    }
+
+    /// Starts the artist load into the Store so the page opens on a warm copy.
+    func prefetchArtist(_ artist: OnlineArtist) {
+        guard !artistPages.isLoading(Self.artistKey(artist)) else { return }
+        if case .fresh = cachedArtistContent(for: artist) { return }
+        Task { _ = try? await artistContent(for: artist) }
     }
 
     /// iTunes lookup returns session order, not chart order. The page's Top

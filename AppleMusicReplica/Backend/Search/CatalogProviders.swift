@@ -406,6 +406,10 @@ enum AppleArtistPageFetch {
     /// Fetch + parse + bio in one pass. Never throws — nil page means the
     /// caller falls back to iTunes-only data.
     static func fetch(artistID: String, artistName: String) async -> AppleArtistPage {
+        #if DEBUG
+        let t0 = CFAbsoluteTimeGetCurrent()
+        defer { TouchLog.log("artist page fetch total \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms") }
+        #endif
         async let html = html(artistID: artistID)
         async let moduleBio = ModuleRegistry.shared.artistBio(artistName)
         async let facts = AppleSearchSuggestions.shared.artistFacts(artistID: artistID)
