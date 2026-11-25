@@ -162,7 +162,7 @@
       clearInterval(auto);
       auto = setInterval(function () {
         if (!document.hidden && carousel.getBoundingClientRect().bottom > 0 && carousel.getBoundingClientRect().top < window.innerHeight) { go(current + 1); }
-      }, 10000);
+      }, 6000);
     };
     ['pointerdown', 'wheel', 'touchstart', 'click'].forEach(function (type) { carousel.addEventListener(type, function () { if (type !== 'click') { moving = null; track.style.scrollSnapType = ''; } restartAuto(); }, { passive: true }); });
     restartAuto();
