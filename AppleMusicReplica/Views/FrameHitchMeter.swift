@@ -55,7 +55,7 @@ final class FrameHitchMeter: NSObject {
     func note(_ name: String) {
         guard link != nil else { return }
         marks.append(Mark(at: CACurrentMediaTime(), name: name))
-        if name == "tracklist" { stopAfterTick = true }
+        if name == "list ready" { stopAfterTick = true }
     }
 
     func watch(_ name: String, until ready: @escaping @MainActor () -> Bool) {
@@ -65,6 +65,10 @@ final class FrameHitchMeter: NSObject {
 
     func finish() {
         summarize(suffix: "")
+    }
+
+    func cancel() {
+        stop()
     }
 
     @objc private func tick(_ link: CADisplayLink) {
