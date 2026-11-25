@@ -3284,7 +3284,10 @@ extension MCUI {
         // 0x1cdf729c8
         func fn_1cdf729c8() -> some View {
             let eyebrowConfiguration = metadataViewModel.eyebrowConfiguration   // 0x1cdee53fc
-            return VStack(alignment: .leading, spacing: nil) {
+#if DEBUG && MCUI_LIVE
+            TouchLog.log("mcui metadata labels vstackSpacing=0 titleToSubtitlePadding=2 eyebrowPadding=2 allowsSubtitle=\(allowsSubtitle) allowsEyebrow=\(allowsEyebrow)")
+#endif
+            return VStack(alignment: .leading, spacing: 0) {   // 0x1cdf72fa8, 0x1cdf72fb0
                 fn_1cdf73184(eyebrowConfiguration)
             }
             .frame(maxWidth: .infinity, alignment: .leading)   // 0x1d0148e60
@@ -3318,7 +3321,7 @@ extension MCUI {
 
         // 0x1cdf73dc0
         func fn_1cdf73dc0(_ eyebrowConfiguration: NPVM.EyebrowConfigurationValue) -> some View {
-            VStack(alignment: .leading, spacing: nil) {   // 0x1d014c2d0
+            VStack(alignment: .leading, spacing: 0) {   // 0x1cdf74440, 0x1d014c2d0
                 fn_1cdf746f0(eyebrowConfiguration)   // 0x1cdf7e154, 0x1cdf7e16c
             }
             .mcui.coordinatedMarquees()   // 0x1cdead5d8, 0x1ce1412d4
