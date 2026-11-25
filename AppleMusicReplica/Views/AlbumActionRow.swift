@@ -313,12 +313,10 @@ private struct WheelSlot: ViewModifier, Animatable {
         let y: Double = -max(0, front - depth) * ActionWheel.lift
         let wrapped: Double = atan2(sin(radians), cos(radians))
         let lean: Double = wrapped * turning
-        let facing: Double = min(1, max(0, cos(lean) * 4))
         let width: Double = (wide ? 160 : 48) * scale
         let height: Double = 48 * scale
         let outline = TiltedCapsule(lean: lean)
         content
-            .opacity(facing)
             .allowsHitTesting(lit > 0.9)
             .frame(width: wide ? 160 : 48, height: 48)
             .scaleEffect(scale)
