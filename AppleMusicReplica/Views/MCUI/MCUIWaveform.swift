@@ -557,7 +557,7 @@ extension MCUI {
     nonisolated(unsafe) static let global_1e790b890 = CAMediaTimingFunction(controlPoints: 0.11, 0, 0.5, 0)
 
     // 0x1ce23dd5c
-    final class WaveformLayer: CALayer, CALayerDelegate {
+    final class WaveformLayer: CALayer, CALayerDelegate, @unchecked Sendable {
         // 0x1ce23dd88
         struct ColorPalette: Equatable {
             var playing: CGColor
@@ -810,6 +810,8 @@ extension MCUI {
             transitionTask?.cancel()
             if oldState == .buffering { fn_1ce198f60() }
             if newState == .buffering { fn_1ce19916c() }
+            nonisolated(unsafe) let oldState = oldState
+            nonisolated(unsafe) let newState = newState
             transitionTask = Task { @MainActor [weak self] in   // 0x1ce198e60, 0x1ce197e84
                 if let currentPulseTask = self?.currentPulseTask {
                     _ = await currentPulseTask.result
@@ -1459,10 +1461,10 @@ extension MCUI {
     // 0x1ce23c8f4
     actor ProcessIDManager {
         var id: WaveformView.ProcessID
-        let resetAudioTap: (WaveformView.ProcessID) -> Void
+        let resetAudioTap: @Sendable (WaveformView.ProcessID) -> Void
 
         // 0x1cdfc1080
-        init(resetAudioTap: @escaping (WaveformView.ProcessID) -> Void) {
+        init(resetAudioTap: @escaping @Sendable (WaveformView.ProcessID) -> Void) {
             id = WaveformView.ProcessID(value: getpid())
             self.resetAudioTap = resetAudioTap
         }
@@ -1476,14 +1478,14 @@ extension MCUI {
     }
 
     // 0x1ce23c724
-    protocol WaveformAudioSamplerProtocol {
+    protocol WaveformAudioSamplerProtocol: Sendable {
         func fn_1cdfc19bc() async
         func fn_1cdfc1bdc() async
         func fn_1cdfc44e8(_ kind: WaveformData.Kind) -> AnyPublisher<WaveformData, Never>
     }
 
     // 0x1ce23c754
-    final class WaveformAudioSampler: WaveformAudioSamplerProtocol {
+    final class WaveformAudioSampler: WaveformAudioSamplerProtocol, @unchecked Sendable {
         let valueProvider = FFTProcessor()
         let allowsBackgroundLiveSampling: Bool
         var samplingTask: Task<Void, Never>?
