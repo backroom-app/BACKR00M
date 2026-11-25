@@ -22,7 +22,11 @@ if python3 -c "import glob,re,sys;e=re.compile('[\\U0001F000-\\U0001FAFF\\u2600-
   status=1
 fi
 if grep -n -E "window\.scrollTo|window\.scrollBy|window\.addEventListener\('wheel'" ./site.js; then
-  echo "FAIL: the website never moves or hijacks page scrolling in script; use CSS scroll-snap"
+  echo "FAIL: the website never moves or hijacks page scrolling in script"
+  status=1
+fi
+if grep -n -B2 "scroll-snap-type: y" ./styles.css; then
+  echo "FAIL: the page itself never snaps (owner: overshoots and jumps back); only the carousel may"
   status=1
 fi
 if [ "$status" -eq 0 ]; then
