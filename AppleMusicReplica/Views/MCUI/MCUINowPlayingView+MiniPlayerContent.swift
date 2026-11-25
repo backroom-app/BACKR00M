@@ -81,14 +81,14 @@ extension MCUI {
         @RootController<A> var controller   // 0x1ce23c554
         @Environment(\.layout) var layout: DeviceMetricsLayout?   // 0x1ce1f9a40
         @Environment(NPVM.WindowProperties.self) var windowProperties                   // 0x1ce23e0cc
-        @Environment(Presentation.self) var presentation                           // 0x1ce23854c
+        @Environment(NPVM.Presentation.self) var presentation                      // 0x1ce23854c
 
         // 0x1cdeb9554
         init() {
             _controller = RootController<A>()
             _layout = Environment(\.layout)
             _windowProperties = Environment(NPVM.WindowProperties.self)
-            _presentation = Environment(Presentation.self)
+            _presentation = Environment(NPVM.Presentation.self)
         }
 
         // 0x1cdebdff0, 0x1cdedd84c
