@@ -108,7 +108,7 @@ final class PlaybackSessionStore {
         SavedMoveLog.log(key, "Playback Session.json", ok: true)
         #endif
         sessionFile.save(session)
-        Work.io.write { defaults.removeObject(forKey: key) }
+        defaults.removeObject(forKey: key)
         return session.rebasedToCurrentContainer()
     }
 
@@ -116,6 +116,6 @@ final class PlaybackSessionStore {
         sessionFile.remove()
         let key = key
         let defaults = defaults
-        Work.io.write { defaults.removeObject(forKey: key) }
+        defaults.removeObject(forKey: key)
     }
 }
