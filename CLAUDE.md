@@ -46,6 +46,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Glass buttons keep the system liquid glass press (swell); never shrink a button on press (Now Playing transport glyphs exempt) | `scripts/no-press-shrink.sh` + `scripts/tests/no-press-shrink.test.sh` (gate) |
 | Sheet heights only through `.sheetHeights(...)`: the drag bar shows only when the sheet can go from half to full screen | `scripts/sheet-heights.sh` + test (gate) |
 | The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
+| Now Playing port passes the phone build's Swift 6 data-race check (a plain typecheck misses it) and names fields with Apple's names, never `f_0x` | `scripts/mcui-strict-check.sh`, `scripts/mcui-no-placeholder-fields.sh` + test (gate) |
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
 | No new code comments | pre-write hook |
 | Phone builds and tests queue on their own lock (`/tmp/amr-phone.lockfile` in `sign-install.sh` / `unit-tests.sh`): never wait with a `while pgrep` loop (the loops match each other and wait forever) | `scripts/no-build-wait-loops.sh` + test (gate) |
