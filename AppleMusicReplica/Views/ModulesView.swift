@@ -22,8 +22,6 @@ struct ModulesScreen: View {
     private let onContentHeight: ((Double) -> Void)?
     private let focusRequest: Int
     @FocusState private var urlFocused: Bool
-    @State private var fieldTopMargin: CGFloat = GlassField.inset
-    private static let listSpace = "modulesList"
 
     init(onContentHeight: ((Double) -> Void)? = nil, focusRequest: Int = 0) {
         self.onContentHeight = onContentHeight
@@ -56,11 +54,6 @@ struct ModulesScreen: View {
                         .submitLabel(.go)
                         .onSubmit { addCustom() }
                 }
-                .onGeometryChange(for: Double.self) { $0.frame(in: .named(Self.listSpace)).minY } action: { top in
-                    guard onContentHeight != nil, abs(top - GlassField.inset) > 0.5 else { return }
-                    fieldTopMargin += GlassField.inset - top
-                    TouchLog.log("modules field top \(top) margin \(fieldTopMargin)")
-                }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
@@ -81,11 +74,10 @@ struct ModulesScreen: View {
             }
         }
         .listBoxGap()
-        .contentMargins(.top, onContentHeight == nil ? nil : fieldTopMargin, for: .scrollContent)
-        .coordinateSpace(name: Self.listSpace)
+        .contentMargins(.top, onContentHeight == nil ? nil : GlassField.inset - ListBoxGap.firstBoxTop, for: .scrollContent)
         .onChange(of: focusRequest) { _, _ in urlFocused = true }
         .scrollBounceBehavior(.basedOnSize)
-        .onScrollGeometryChange(for: Double.self) { $0.contentSize.height } action: { _, height in
+        .onScrollGeometryChange(for: Double.self) { $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom } action: { _, height in
             onContentHeight?(height)
         }
         .navigationTitle("Modules")
