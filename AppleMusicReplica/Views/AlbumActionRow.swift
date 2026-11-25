@@ -305,7 +305,7 @@ private struct WheelSlot: ViewModifier, Animatable {
             .frame(width: (wide ? 160 : 48) * scale, height: 48 * scale)
             .background(wide ? Color.white.opacity(lit) : Color.clear)
             .clipShape(Capsule())
-            .glassEffect(.clear.interactive(), in: Capsule())
+            .glassEffect(.clear, in: Capsule())
             .opacity(min(1, max(0, (depth + 0.2) / 0.4)))
             .offset(x: x, y: y)
             .zIndex(depth)
