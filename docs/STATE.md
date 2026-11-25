@@ -10,6 +10,8 @@ One main-actor `@Observable LibraryState` (Backend/State/LibraryState.swift) hol
 5. Only the albums that changed get a new `version(of:)`; `listVersion` moves only when the grid order changes.
 6. No new library-change notifications, `albumIndexDidChange` listeners, or writes outside `apply` (`scripts/one-state.sh`; `scripts/one-state.baseline` lists today's sites and only shrinks).
 
+DatabaseStore is the disk layer behind `apply`: its own tag writes for a song it just downloaded are the one allowed write outside `apply` (the gate skips exactly those).
+
 ## Read API
 - Albums: `albumIDs`, `album(id)`, `resolve(id)`, `version(of:)`, `listVersion`
 - Songs: `song(id)` (library first, then kept copies of streamed songs)
