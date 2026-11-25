@@ -5,6 +5,7 @@
 # The old manual path (Ms Ruoyu Ma MUMYA32UL3 distribution cert + Ad Hoc
 # profile + codesign) died when that cert expired 2026-11-11; see git history.
 set -euo pipefail
+[ -n "${AMR_PHONE_LOCKED:-}" ] || AMR_PHONE_LOCKED=1 exec /usr/bin/lockf -k -t 3600 /tmp/amr-phone.lockfile "$0" "$@"
 PROJ=/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica.xcodeproj
 SCHEME=AppleMusicReplica
 # Derived data lives OUTSIDE /tmp on purpose: /tmp is wiped on reboot, and
