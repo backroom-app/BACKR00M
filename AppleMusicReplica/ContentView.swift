@@ -201,7 +201,12 @@ struct ContentView: View {
             // runs unless one is set. Kept last in this task: `-AMR-cycle` ends it.
             await LaunchHooks.runPlayerProbes(
                 player: player,
-                setPopupOpen: { router.isPopupOpen = $0 },
+                setPopupOpen: { open in
+                    #if MCUI_LIVE
+                    if NowPlayingHost.current == .mcui { MCUISession.shared.setOpen(open); return }
+                    #endif
+                    router.isPopupOpen = open
+                },
                 presentAlbum: { autoAlbum = $0 })
         }
         // Build Now Playing in the background shortly after a track is loaded, so the first
