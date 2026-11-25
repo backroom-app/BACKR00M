@@ -219,6 +219,7 @@ struct ActionWheel: View {
     static let radius: CGFloat = 118.33 / sin(tilt * .pi / 180)
     static let lift: CGFloat = 7
     static let camera: Double = 300
+    static let windTilt: Double = 35
     static let span: CGFloat = 200
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
@@ -306,6 +307,7 @@ private struct WheelSlot: ViewModifier, Animatable {
             .clipShape(Capsule())
             .glassEffect(.clear, in: Capsule())
             .opacity(lit)
+            .rotation3DEffect(.degrees(sin(radians) * ActionWheel.windTilt), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
             .offset(x: x, y: y)
             .zIndex(depth)
     }
