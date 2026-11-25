@@ -208,9 +208,4 @@ extension View {
         let glass: Glass = tint.map { Glass.regular.tint($0) } ?? .regular
         return glassEffect(glass, in: .rect(cornerRadius: cornerRadius, style: .continuous))
     }
-
-    func glassCardSurface(cornerRadius: CGFloat, morphID: String, in namespace: Namespace.ID) -> some View {
-        glassEffect(.regular, in: .rect(cornerRadius: cornerRadius, style: .continuous))
-            .glassEffectID(morphID, in: namespace)
-    }
 }
