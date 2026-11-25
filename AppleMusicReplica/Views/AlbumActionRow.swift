@@ -219,7 +219,6 @@ struct ActionWheel: View {
     static let radius: CGFloat = 118.33 / sin(tilt * .pi / 180)
     static let lift: CGFloat = 7
     static let camera: Double = 300
-    static let windTilt: Double = 60
     static let span: CGFloat = 200
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
@@ -312,11 +311,15 @@ private struct WheelSlot: ViewModifier, Animatable {
         let scale: Double = ActionWheel.camera / (ActionWheel.camera + behind)
         let x: Double = ActionWheel.radius * sin(radians) * scale
         let y: Double = -max(0, front - depth) * ActionWheel.lift
-        let lean: Double = sin(radians) * turning * ActionWheel.windTilt * .pi / 180
+        let wrapped: Double = atan2(sin(radians), cos(radians))
+        let lean: Double = wrapped * turning
+        let facing: Double = min(1, max(0, cos(lean) * 4))
+        let seen: Double = max(lit, turning * 0.6)
         let width: Double = (wide ? 160 : 48) * scale
         let height: Double = 48 * scale
         let outline = TiltedCapsule(lean: lean)
         content
+            .opacity(facing)
             .allowsHitTesting(lit > 0.9)
             .frame(width: wide ? 160 : 48, height: 48)
             .scaleEffect(scale)
@@ -324,7 +327,7 @@ private struct WheelSlot: ViewModifier, Animatable {
             .projectionEffect(ProjectionTransform(TiltedCapsule.transform(lean: lean, width: width, height: height)))
             .background(wide ? Color.white : Color.clear, in: outline)
             .glassEffect(.clear, in: outline)
-            .opacity(lit)
+            .opacity(seen)
             .offset(x: x, y: y)
             .zIndex(depth)
     }
@@ -334,9 +337,9 @@ struct TiltedCapsule: Shape {
     var lean: Double
     static let eye: Double = 400
 
-    var animatableData: Double {
-        get { lean }
-        set { lean = newValue }
+    var animatableData: EmptyAnimatableData {
+        get { EmptyAnimatableData() }
+        set {}
     }
 
     static func transform(lean: Double, width: Double, height: Double) -> CATransform3D {
