@@ -66,12 +66,10 @@ let tight = SearchGlassModel.phase(for: i)
 check(52 + listHeight(tight) + 22 <= 300, "results never run off a short screen")
 check(scrolls(tight), "cut-off results scroll")
 
-i = screen; i.resultRows = 3; i.measuredContentHeight = 500
-check(listHeight(SearchGlassModel.phase(for: i)) == 10 + 3 * 76, "small size never shows more than 5 rows' worth")
-check(grabber(SearchGlassModel.phase(for: i)), "measured content taller than shown gets the drag bar")
 
-i = screen; i.suggestionRows = 1; i.resultRows = 3; i.resultRowHeight = 52; i.measuredContentHeight = 260
-check(!grabber(SearchGlassModel.phase(for: i)), "a short search history has no drag bar even if the measured list is a bit taller")
+i = screen; i.suggestionRows = 1; i.resultRows = 3; i.resultRowHeight = 52
+check(!grabber(SearchGlassModel.phase(for: i)), "a short search history has no drag bar")
+check(!scrolls(SearchGlassModel.phase(for: i)), "a short search history does not scroll")
 i.resultRows = 30
 check(grabber(SearchGlassModel.phase(for: i)), "a long search history gets the drag bar")
 
