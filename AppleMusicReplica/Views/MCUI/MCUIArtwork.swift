@@ -555,10 +555,6 @@ func fn_1ce195ff8(_ flag: Bool, _ field48: CGFloat) -> NowPlayingCustomArtworkBa
         maxIntensity: 0.4
     )
 }
-// UNREAD 0x1ce1ecd8
-func unread_1ce1ecd8() -> CGFloat {
-    fatalError("UNREAD 0x1ce1ecd8")
-}
 // 0x1ce09cfa4
 func fn_1ce09cfa4(_ mode: UInt8, _ width: CGFloat, _ height: CGFloat) -> CGRect {
     if width <= 0 { return .zero }
@@ -577,7 +573,7 @@ func fn_1ce09cfa4(_ mode: UInt8, _ width: CGFloat, _ height: CGFloat) -> CGRect 
                 progress = 1
                 if height < 700 { progress = (height + -450) / 250 }
             }
-            scale = (1 - progress) * unread_1ce1ecd8() + 1
+            scale = (1 - progress) * 0.2 + 1   // 0x1ce1eccd8
         }
         value = (width * 1.2295918367346939) * (ratio * 9 / 19.5) * scale
     }
