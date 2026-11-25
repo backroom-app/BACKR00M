@@ -34,3 +34,21 @@ init(artist: OnlineArtist) {
 4. When no `LRUCache` user is left outside `Backend/Store/`, move `LRUCache.swift` into `Backend/Store/`.
 
 Suggested order: Album header file info (`AlbumQuality`), lyrics (`LyricsService.cache`, then drop the duplicate `LyricLockScreenService.syncedMemo`), `PlaybackResolver` saved matches.
+
+# Saved user data: `SavedFile`
+
+Caches can be thrown away; the owner's library extras, playlists, history, favorites and settings cannot. They live in Documents (the Music folder in Files) and go through `SavedFile<Value>` in `Backend/Store/SavedFile.swift`. Gate: `scripts/one-file-store.sh`.
+
+## Shape
+- One file per `SavedFile`, same name and JSON as before, so an update loads existing data unchanged. `SavedFileFormat` says how the value turns into bytes: `.json` (plain `JSONEncoder`), `.json(as:save:load:)` (stored shape differs from the in-memory one, e.g. a list on disk, a dictionary in memory), or custom closures (`FavoritesFile.format`, settings.json).
+- Load: once, on first use (or `preload()` off main). After that `value` is a memory read under a lock, safe from any thread. `nil` means no file.
+- Write: `save(v)` or `update(default:) { ... }` (read-modify-write under the lock) set memory at once and queue the file write on one shared background queue. A burst of saves writes only the newest snapshot. No timers.
+- Every write is an atomic replace plus a copy in `Application Support/AppData/backup/<name>` (for files listed in `AppDataRegistry.tracked` the registry writes both and keeps its change check in step).
+- A file that exists but does not decode falls back to the backup and logs it. A missing file stays missing (the user may have deleted it on purpose).
+- All files share one queue, so writes land in the order they were made. `flush()` waits for them (used where a following synchronous write must not overtake: Tag Overrides, Merge Groups). `reload()` flushes and forgets memory.
+
+## Moved
+Playlists, Play History, Favorites, Scrobble Queue, Modules, Artwork Registry, Artwork Choices, Tag Overrides, Link Cache, Merge Groups, Silence Cache, settings.json (`FileDefaults`).
+
+## Not moved
+`Library Database.json`: its writes are tied to `mirrorLock`, the index rebuild and change notifications in `DatabaseStore`; move it with that code, not on its own. Other baseline lines in `scripts/one-file-store.baseline` are blobs inside settings.json, sidecars or non-Documents files.

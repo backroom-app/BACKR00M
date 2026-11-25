@@ -24,14 +24,12 @@ final class PlayHistoryStore: ObservableObject {
     @Published private(set) var entries: [PlayHistoryEntry] = []
 
     private static let maxEntries = 50_000
-    private static var fileURL: URL {
-        DatabaseStore.folder.appendingPathComponent("Play History.json")
-    }
+    private static let file = SavedFile<[PlayHistoryEntry]>("Play History.json", format: .json)
 
     @Published private(set) var statsRevision = 0
 
     private init() {
-        let stored = Self.load()
+        let stored = Self.file.value ?? []
         entries = Self.restoredEntries(stored)
         if entries != stored { persistSoon() }
     }
@@ -112,34 +110,8 @@ final class PlayHistoryStore: ObservableObject {
         persistSoon()
     }
 
-    private static func load() -> [PlayHistoryEntry] {
-        guard let data = try? Data(contentsOf: fileURL),
-              let entries = try? JSONDecoder().decode([PlayHistoryEntry].self, from: data) else {
-            return []
-        }
-        return entries
-    }
-
-    /// Coalesced persistence: skips/plays arrive in bursts, and each one
-    /// used to synchronously encode + atomically rewrite the whole file
-    /// (up to ~4 MB at the 50k cap) on the main actor — a hitch per track.
-    /// Writes now debounce 1.5 s and run off-main; the in-memory entries
-    /// are the source of truth meanwhile. Explicit `clear()` goes through
-    /// the same path (the store, not the file, is what the UI reads).
-    private var persistTask: Task<Void, Never>?
     private func persistSoon() {
-        persistTask?.cancel()
-        persistTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            guard !Task.isCancelled, let self else { return }
-            let snapshot = self.entries
-            let fileURL = Self.fileURL
-            await Task.detached(priority: .utility) {
-                if let data = try? JSONEncoder().encode(snapshot) {
-                    try? AppDataRegistry.write(data, to: fileURL)
-                }
-            }.value
-        }
+        Self.file.save(entries)
     }
 
     // MARK: - stats.fm Analytics Engine
