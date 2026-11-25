@@ -37,25 +37,46 @@ import UIKit
     }
 
     var miniPlayerAccessoryLayout: MCUI.NowPlayingMiniPlayerAccessoryLayout {
-        let none: (EnvironmentValues) -> MCUI.NowPlayingLayoutBuilder.Component<MCUI.NowPlayingMiniPlayerAccessoryID> = { _ in .init(values: []) }
+        typealias ID = MCUI.NowPlayingMiniPlayerAccessoryID
+        let none: (EnvironmentValues) -> MCUI.NowPlayingLayoutBuilder.Component<ID> = { _ in .init(values: []) }
+        let standard: (EnvironmentValues) -> MCUI.NowPlayingLayoutBuilder.Component<ID> = { _ in
+            .init(values: [.group([ID(value: .standard("Center")), ID(value: .standard("Forwards"))])])
+        }
+        let large: (EnvironmentValues) -> MCUI.NowPlayingLayoutBuilder.Component<ID> = { _ in
+            .init(values: [.group([ID(value: .standard("Backwards")), ID(value: .standard("Center")), ID(value: .standard("Forwards"))])])
+        }
         return MCUI.NowPlayingMiniPlayerAccessoryLayout(
-            standard: .init(trailing: none),
-            large: .init(leading: none, metadata: .init(trailing: none, titleSuffix: none), trailing: none)
+            standard: .init(trailing: standard),
+            large: .init(leading: none, metadata: .init(trailing: none, titleSuffix: none), trailing: large)
         )
     }
 
-    func play() { player.setPlaying(true) }
+    func play() {
+        player.setPlaying(true)
+        feed.refresh()
+    }
 
-    func stop() { player.setPlaying(false) }
+    func stop() {
+        player.setPlaying(false)
+        feed.refresh()
+    }
 
     func performLeadingTransportAction(_ action: MCUI.NPVM.TransportButtonAction) {
         guard case .tap = action else { return }
+        #if DEBUG
+        TouchLog.log("mcui transport previous enabled=\(player.canSkipPrevious())")
+        #endif
         player.skipToPrevious()
+        feed.refresh()
     }
 
     func performTrailingTransportAction(_ action: MCUI.NPVM.TransportButtonAction) {
         guard case .tap = action else { return }
+        #if DEBUG
+        TouchLog.log("mcui transport next enabled=\(player.canSkipNext())")
+        #endif
         player.skipToNext()
+        feed.refresh()
     }
 
     func performTimeControlAction(_ action: MCUI.NPVM.TimeControlAction) {
@@ -80,19 +101,33 @@ struct MCUIArtworkLookup: MCUI.ViewLookup {
 
     func view(atIndex index: Int) -> MCUIArtworkTile {
         let id = ids[index]
-        guard case .external(let trackID) = id.id, let track = player.currentTrack, track.id == trackID else {
-            return MCUIArtworkTile(url: nil)
+        guard case .external(let trackID) = id.id else {
+            return MCUIArtworkTile(player: player, trackID: nil)
         }
-        return MCUIArtworkTile(url: player.displayArtworkURL(for: track))
+        return MCUIArtworkTile(player: player, trackID: trackID)
     }
 }
 
 struct MCUIArtworkTile: View {
-    let url: URL?
+    @ObservedObject var player: PlaybackCoordinator
+    let trackID: MediaItem.ID?
+
+    private var url: URL? {
+        guard let trackID, let track = player.currentTrack, track.id == trackID else { return nil }
+        return player.displayArtworkURL(for: track)
+    }
 
     var body: some View {
         GeometryReader { proxy in
             ArtworkView(url: url, size: min(proxy.size.width, proxy.size.height))
+                #if DEBUG
+                .onAppear {
+                    TouchLog.log("mcui art tile appear id=\(String(describing: trackID)) url=\(url != nil) size=\(proxy.size)")
+                }
+                .onChange(of: url) { _, newURL in
+                    TouchLog.log("mcui art tile url changed id=\(String(describing: trackID)) url=\(newURL != nil)")
+                }
+                #endif
         }
     }
 }

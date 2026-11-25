@@ -496,7 +496,13 @@ extension MCUI.NPVM {
         }
 
         // 0x1cdedfff4, 0x1cdee0040
-        var baseTreatment: any NowPlayingArtworkTreatment
+        var baseTreatment: any NowPlayingArtworkTreatment {
+            willSet {
+                #if MCUI_NEEDS_NPVM
+                fn_1cdedcc0c(newValue)   // 0x1cdee5c60, 0x1cdee5c88
+                #endif
+            }
+        }
         @ObservationIgnored var contrast: UIAccessibilityContrast
         @ObservationIgnored var isAccessibilityTextSize: Bool
         var displayedTreatment: any NowPlayingArtworkTreatment   // 0x1cdee0068, 0x1cdee008c
