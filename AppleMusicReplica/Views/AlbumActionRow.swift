@@ -218,6 +218,7 @@ struct ActionWheel: View {
     static let tilt = 70.0
     static let radius: CGFloat = 118.33 / sin(tilt * .pi / 180)
     static let lift: CGFloat = 7
+    static let camera: Double = 300
     static let span: CGFloat = 200
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
@@ -291,22 +292,21 @@ private struct WheelSlot: ViewModifier, Animatable {
         let radians = angle * .pi / 180
         let depth = cos(radians)
         let front = cos(ActionWheel.tilt * .pi / 180)
-        let near = min(1, max(0, (depth + 1) / (front + 1)))
         let lit = min(1, max(0, (depth - 0.1) / (front - 0.1)))
-        let centered: Double = min(1, max(0, (depth - front) / (1 - front)))
-        let shrink: Double = wide ? 0.6 + 0.4 * centered : 1
-        let scale: Double = (0.55 + 0.45 * near) * shrink
-        let x: Double = ActionWheel.radius * sin(radians)
+        let behind: Double = max(0, front - depth) * ActionWheel.radius
+        let scale: Double = ActionWheel.camera / (ActionWheel.camera + behind)
+        let x: Double = ActionWheel.radius * sin(radians) * scale
         let y: Double = -max(0, front - depth) * ActionWheel.lift
         content
             .opacity(lit)
             .allowsHitTesting(lit > 0.9)
             .frame(width: wide ? 160 : 48, height: 48)
+            .scaleEffect(scale)
+            .frame(width: (wide ? 160 : 48) * scale, height: 48 * scale)
             .background(wide ? Color.white.opacity(lit) : Color.clear)
             .clipShape(Capsule())
             .glassEffect(.clear.interactive(), in: Capsule())
             .opacity(min(1, max(0, (depth + 0.2) / 0.4)))
-            .scaleEffect(scale)
             .offset(x: x, y: y)
             .zIndex(depth)
     }
