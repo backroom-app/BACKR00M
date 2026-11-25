@@ -76,7 +76,7 @@ a {
   position: relative;
   isolation: isolate;
   text-align: center;
-  padding: 160px 16px 0;
+  padding: clamp(100px, 14vw, 160px) 16px 0;
 }
 
 .hero h1 {
@@ -84,7 +84,7 @@ a {
   line-height: 1.02;
   font-weight: 800;
   letter-spacing: -0.03em;
-  margin: 0 0 20px;
+  margin: 0 0 clamp(12px, 2vw, 20px);
 }
 
 .hero h1 em {
@@ -92,10 +92,10 @@ a {
 }
 
 .lead {
-  font-size: 20px;
+  font-size: clamp(17px, 2.4vw, 20px);
   color: var(--muted);
   max-width: 600px;
-  margin: 0 auto 32px;
+  margin: 0 auto clamp(20px, 3vw, 32px);
 }
 
 .btn {
@@ -126,7 +126,7 @@ a {
 .media {
   max-width: 960px;
   min-height: 420px;
-  margin: 56px auto 0;
+  margin: clamp(24px, 5vw, 56px) auto 0;
   padding: 32px;
   box-sizing: border-box;
   display: flex;
@@ -170,7 +170,7 @@ a {
 
 .features {
   text-align: center;
-  padding: 120px 16px 40px;
+  padding: clamp(56px, 10vw, 120px) 16px clamp(16px, 3vw, 40px);
 }
 
 .tabs {
@@ -201,13 +201,13 @@ a {
 
 .private {
   text-align: center;
-  padding: 96px 16px;
+  padding: clamp(48px, 8vw, 96px) 16px;
 }
 
 .points {
   list-style: none;
   padding: 0;
-  margin: 48px auto 0;
+  margin: clamp(24px, 4vw, 48px) auto 0;
   max-width: 960px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -228,11 +228,11 @@ a {
 
 .features-head {
   text-align: center;
-  padding: 128px 16px 0;
+  padding: clamp(96px, 12vw, 128px) 16px 0;
 }
 
 .feature-section {
-  padding: 56px 16px 120px;
+  padding: clamp(28px, 5vw, 56px) 16px clamp(56px, 10vw, 120px);
 }
 
 .feature-grid {
@@ -336,7 +336,7 @@ a {
   box-sizing: border-box;
   max-width: 720px;
   margin: 0 auto;
-  padding: 128px 16px 96px;
+  padding: clamp(96px, 12vw, 128px) 16px clamp(48px, 8vw, 96px);
 }
 
 .page h1 {
@@ -644,7 +644,7 @@ a {
   top: 50%;
   left: calc(50% - 50vw);
   width: 100vw;
-  height: clamp(380px, 50vw, 560px);
+  height: clamp(300px, 50vw, 560px);
   z-index: -1;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 70%, transparent), linear-gradient(90deg, transparent 4%, #000 14%, #000 85%, transparent);
@@ -654,7 +654,7 @@ a {
 }
 
 .hero .carousel {
-  margin-top: clamp(90px, 16vw, 200px);
+  margin-top: clamp(64px, 16vw, 200px);
 }
 
 .hero h1,
