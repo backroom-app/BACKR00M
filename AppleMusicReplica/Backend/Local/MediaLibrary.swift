@@ -139,10 +139,9 @@ final class MediaLibrary: ObservableObject {
     private(set) var albumIndex: LibraryAlbumIndex = .empty
     private var albumsVersion = 0
     var albumIndexIsCurrent: Bool { albumIndex.version == albumsVersion }
-    let albumIndexDidChange = PassthroughSubject<Void, Never>()
     @Published private(set) var isScanning = false {
         didSet {
-            if oldValue != isScanning { albumIndexDidChange.send() }
+            if oldValue != isScanning { LibraryState.shared.apply(.albumIndexChanged) }
         }
     }
     @Published private(set) var lastImportError: String?
@@ -228,7 +227,7 @@ final class MediaLibrary: ObservableObject {
     private func publishAlbumIndex(_ index: LibraryAlbumIndex) {
         guard index.version == albumsVersion else { return }
         albumIndex = index
-        albumIndexDidChange.send()
+        LibraryState.shared.apply(.albumIndexChanged)
     }
 
     private var republishPending = false
