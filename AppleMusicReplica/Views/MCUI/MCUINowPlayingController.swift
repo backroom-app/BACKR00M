@@ -26,7 +26,6 @@ extension MCUI {
 
     // 0x1ce23c4f8, 0x1cded78b0
     // 0x1cded7910
-    // UNREAD 0x800000d0
     final class NowPlayingControllerContainer<A: NowPlayingController>: Observable {
         let wrapped: A
 
@@ -164,7 +163,7 @@ extension MCUI.NowPlayingController {
 
     // 0x1ce0b847c
     func makeMiniPlayer(configuration: MCUI.NowPlayingStandaloneMiniPlayerConfiguration) -> UIViewController {
-        fatalError("makeMiniPlayer(configuration:) is not available on this platform.", file: "MediaCoreUI/NowPlayingController+Installation.swift", line: 51)
+        fatalError("makeMiniPlayer(configuration:) is not available on this platform.", file: "MediaCoreUI/NowPlayingController+Installation.swift", line: 88)
     }
 
     // 0x1ce12acc0, 0x1ce12acd8, 0x1e6369118, 0x1e63786f0

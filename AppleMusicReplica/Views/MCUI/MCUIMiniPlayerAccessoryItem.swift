@@ -162,8 +162,16 @@ extension MCUI {
             _viewModel = Environment(NPVM.ContextMenu.self)
         }
 
+        // 0x1cdfed6a0, 0x1cdfed058
+        @ViewBuilder
         var body: some View {
-            fatalError("UNREAD ContextMenuView body")
+            #if MCUI_APPLE_INTERNAL
+            if viewModel.isVisible {   // 0x1ce0006d4, 0x1ce1f91f0
+                controller.viewProvider.view(for: NowPlayingLookupID(id: .internal("ContextMenuButton")))   // 0x1cded78c8, 0x1cdeebf70
+                    .modifier(ContextMenuStyle<A>(useIdealSizeForWidth: false))   // 0x1cdfecf38
+                    .fn_1cdee9428("contextMenu", attributes: [])   // 0x1e0169448, 0x1cdee9428
+            }
+            #endif
         }
     }
 }
