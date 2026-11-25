@@ -336,6 +336,9 @@ extension MCUI.NowPlayingViewController {
     func fn_1ce1ba970() {
         guard let collapsed = collapsedVC else { return }                // 0x1ce1ba9b4
         collapsed.miniPlayerContainer.hidesBackground = false            // 0x1ce1ba9ec..0x1ce1baa7c
+#if DEBUG && MCUI_LIVE
+        logGlassState("end")
+#endif
     }
 
     // 0x1ce1bad04
