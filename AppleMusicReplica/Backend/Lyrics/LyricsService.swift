@@ -48,41 +48,16 @@ struct LyricIndexEntry: Sendable {
 @MainActor
 enum LyricsService {
 
-    /// Resolved lyrics per track, keyed by `MediaItem.id`. Lyrics never change
-    /// for a given track and the pane is opened and closed constantly, so a hit
-    /// here saves the whole provider chain. Misses are cached too — otherwise a
-    /// track without lyrics would re-query on every open.
-    ///
-    /// BOUNDED: 60 entries, LRU-ish (an access-order array beside the
-    /// dictionary; hits move to the back, the oldest entry is dropped when the
-    /// bound is exceeded). A full lyric sheet is a few KB of parsed lines, so
-    /// 60 entries ≈ well under a megabyte — but unbounded it would grow one
-    /// sheet per track ever played for the life of the process (a long session
-    /// with shuffle touches hundreds). 60 comfortably holds the playing track
-    /// plus its neighbors (`prefetch` warms at most 3) and a pane-opening
-    /// burst; re-resolving an evicted track only costs the provider chain
-    /// again, which is exactly what a fresh launch would pay anyway.
-    private static var cache = LRUCache<String, Lyrics?>(limit: 60)
+    private static let sheets = Store<String, Lyrics?>(StorePolicy(
+        name: "Lyrics",
+        version: 1,
+        memoryLimit: 300,
+        isFresh: { sheet, age in sheet != nil || age < 30 * 60 },
+        shouldSave: { sheet in !(sheet?.lines.isEmpty ?? true) }
+    ))
 
-    /// Lookup that also refreshes `key`'s eviction recency. Returns `nil` only
-    /// when the key is ABSENT — presence is tested with `contains(_:)`
-    /// because `cache[key] == nil` is also true for a cached miss, and that
-    /// distinction is the whole `[String: T?]` trap this cache lives with.
-    private static func cacheGet(_ key: String) -> Lyrics?? {
-        guard cache.contains(key) else { return nil }
-        return cache.value(for: key)
-    }
+    private static func syncedKey(_ id: String) -> String { "synced|" + id }
 
-    /// Insert/overwrite that keeps `cache` within its bound, evicting the
-    /// least-recently-touched entry. Never subscript-assign: `cache[key] =
-    /// nil` would REMOVE a cached miss instead of storing it.
-    private static func cacheSet(_ key: String, _ value: Lyrics?) {
-        cache.set(value, for: key)
-    }
-
-    /// Ticks whenever a lookup lands, so views that show *availability* (the
-    /// Now Playing lyrics button, which dims when a track has no lyrics) can
-    /// refresh without polling the cache.
     @MainActor
     final class Availability: ObservableObject {
         @Published private(set) var revision = 0
@@ -90,43 +65,62 @@ enum LyricsService {
     }
     static let availability = Availability()
 
-
-    static func lyrics(for track: MediaItem) async -> Lyrics? {
-        // Starred override first: the owner already chose this sheet.
-        if let pinned = lyricOverride(for: track) {
-            cacheSet(track.id, pinned)
-            return pinned
-        }
-        if let hit = cacheGet(track.id) { return hit }
-        let resolved = await resolve(track)
-        if let resolved {
-            autoSaveLyrics(resolved, for: track)
-        }
-        cacheSet(track.id, resolved)
-        availability.resolved()
-        return resolved
+    static func cachedLyrics(for track: MediaItem) -> StoreLookup<Lyrics?> {
+        if let pinned = lyricOverride(for: track) { return .fresh(pinned) }
+        return sheets.cached(track.id)
     }
 
-    /// Whether this track has lyrics, answered from cache only — `nil` means we
-    /// haven't looked yet. The UI must never block on the network for this, so
-    /// callers warm the cache with `prefetch(_:)` instead of awaiting here.
+    static func lyrics(for track: MediaItem, onUpdate: (@MainActor (Lyrics?) -> Void)? = nil) async -> Lyrics? {
+        if let pinned = lyricOverride(for: track) {
+            if sheets.cached(track.id).value != .some(pinned) { sheets.put(pinned, for: track.id) }
+            return pinned
+        }
+        return await stored(track.id, label: track.title, onUpdate: onUpdate) {
+            let resolved = await resolve(track)
+            if let resolved { autoSaveLyrics(resolved, for: track) }
+            availability.resolved()
+            return resolved
+        }
+    }
+
+    static func syncedLyrics(for track: MediaItem, first: Lyrics?) async -> Lyrics? {
+        guard let first else { return nil }
+        if first.isSynced { return first }
+        return await stored(syncedKey(track.id), label: track.title + " synced", onUpdate: nil) {
+            await candidates(for: track).first(where: { $0.isSynced })
+        }
+    }
+
+    private static func stored(_ key: String,
+                               label: String,
+                               onUpdate: (@MainActor (Lyrics?) -> Void)?,
+                               fetch: @escaping @MainActor () async -> Lyrics?) async -> Lyrics? {
+        let start = CFAbsoluteTimeGetCurrent()
+        if case .fresh(let hit) = sheets.cached(key) {
+            logSource(label, "memory", start)
+            return hit
+        }
+        var source = sheets.isLoading(key) ? "network" : "disk"
+        let sheet = try? await sheets.value(key, onUpdate: onUpdate) { _ in
+            source = "network"
+            return await fetch()
+        }
+        logSource(label, source, start)
+        return sheet ?? nil
+    }
+
+    private static func logSource(_ label: String, _ source: String, _ start: CFAbsoluteTime) {
+        TouchLog.log("lyrics \(label) from \(source) \(Int((CFAbsoluteTimeGetCurrent() - start) * 1000))ms")
+    }
+
     static func cachedHasLyrics(for track: MediaItem) -> Bool? {
-        // Peek, not touch: a passive availability check must not refresh
-        // recency (it runs on every track change for the lyrics button).
-        guard let hit = cache.peek(track.id) else { return nil }
+        guard let hit = cachedLyrics(for: track).value else { return nil }
         return !(hit?.lines.isEmpty ?? true)
     }
 
-    /// Warm the cache for tracks the user is about to reach, so the lyrics
-    /// button already knows its state when the pane is opened (or when the
-    /// track changes under it). Already-resolved tracks are skipped, making this
-    /// safe to call on every track change. The skip tests PRESENCE, not value:
-    /// `cache[key] == nil` is also true for a cached miss, and leaving it that
-    /// way would re-run the whole provider chain (3 network lookups) for every
-    /// lyrics-less track on every track change — pure waste, since the stored
-    /// miss is the answer.
     static func prefetch(_ tracks: [MediaItem]) {
-        for track in tracks where !cache.contains(track.id) {
+        for track in tracks where !sheets.isLoading(track.id) {
+            guard case .notReady = sheets.cached(track.id) else { continue }
             Task { _ = await lyrics(for: track) }
         }
     }
@@ -243,7 +237,7 @@ enum LyricsService {
     /// track cache like a normal resolve (stale chain results stop
     /// overwriting it on pane reopen). Star persists it across launches.
     static func adoptCandidate(_ candidate: Lyrics, for track: MediaItem) {
-        cacheSet(track.id, candidate)
+        sheets.put(candidate, for: track.id)
         availability.resolved()
     }
 
@@ -265,10 +259,10 @@ enum LyricsService {
         if let sheet, let data = try? JSONEncoder().encode(sheet) {
             FileDefaults.shared.set(data, forKey: key)
             autoSaveLyrics(sheet, for: track, forceSidecarOverwrite: true)
-            cacheSet(track.id, sheet)
+            sheets.put(sheet, for: track.id)
         } else {
             FileDefaults.shared.removeObject(forKey: key)
-            cache.removeValue(forKey: track.id)
+            sheets.invalidate(track.id)
         }
         availability.resolved()
     }
@@ -547,7 +541,7 @@ enum LyricsService {
     /// track's lyrics available offline — pane opens instant, airplane-safe.
     static func prefetchMissingLibraryLyrics(_ tracks: [MediaItem], limit: Int = 120) {
         let missing = tracks.filter {
-            !cache.contains($0.id) && !hasOfflineLyrics(for: $0)
+            sheets.cached($0.id).value == nil && !hasOfflineLyrics(for: $0)
         }
         guard !missing.isEmpty else { return }
         Task {
