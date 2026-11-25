@@ -103,9 +103,10 @@
         if (moving !== step) { return; }
         var t = Math.min(1, (now - start) / 220);
         track.scrollLeft = from + (to - from) * (1 - Math.pow(1 - t, 3));
-        if (t < 1 && moving === step) { requestAnimationFrame(step); }
+        if (t < 1 && moving === step) { requestAnimationFrame(step); } else if (moving === step) { moving = null; track.style.scrollSnapType = ''; }
       };
       moving = step;
+      track.style.scrollSnapType = 'none';
       requestAnimationFrame(step);
     };
     var mark = function (n) {
@@ -129,53 +130,6 @@
       if (best !== current || !slides[best].classList.contains('is-active')) { mark(best); }
     };
     track.addEventListener('scroll', nearest, { passive: true });
-    var clampTo = function (i) { go(Math.max(0, Math.min(slides.length - 1, i))); };
-    var drag = null;
-    track.addEventListener('pointerdown', function (event) {
-      moving = null;
-      drag = { x: event.clientX, left: track.scrollLeft, from: current, time: event.timeStamp, moved: false };
-      track.setPointerCapture(event.pointerId);
-    });
-    track.addEventListener('pointermove', function (event) {
-      if (!drag) { return; }
-      var dx = event.clientX - drag.x;
-      if (Math.abs(dx) > 4) { drag.moved = true; }
-      track.scrollLeft = drag.left - dx;
-    });
-    var release = function (event) {
-      if (!drag) { return; }
-      var dx = event.clientX - drag.x;
-      var fast = Math.abs(dx) / Math.max(1, event.timeStamp - drag.time) > 0.3;
-      var step = Math.abs(dx) > 20 || (fast && Math.abs(dx) > 8) ? (dx < 0 ? 1 : -1) : 0;
-      clampTo(drag.from + step);
-      drag = null;
-    };
-    track.addEventListener('pointerup', release);
-    track.addEventListener('pointercancel', release);
-    var wheel = { quiet: null, moved: 0, done: false, last: 0, prev: 0, base: 0 };
-    track.addEventListener('wheel', function (event) {
-      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) { return; }
-      event.preventDefault();
-      var size = Math.abs(event.deltaX);
-      var rising = size > wheel.last && wheel.last > wheel.prev;
-      if (wheel.done && (rising || size > wheel.last * 1.5 + 4)) { wheel.done = false; wheel.moved = 0; }
-      wheel.prev = wheel.last;
-      wheel.last = size;
-      clearTimeout(wheel.quiet);
-      wheel.quiet = setTimeout(function () {
-        wheel.done = false;
-        wheel.moved = 0;
-        wheel.last = 0;
-        wheel.prev = 0;
-      }, 90);
-      if (wheel.done) { return; }
-      if (wheel.moved === 0) { wheel.base = current; }
-      wheel.moved += event.deltaX;
-      if (Math.abs(wheel.moved) > 8) {
-        wheel.done = true;
-        clampTo(wheel.base + (wheel.moved > 0 ? 1 : -1));
-      }
-    }, { passive: false });
     track.querySelectorAll('img').forEach(function (img) { img.draggable = false; });
     var auto = null;
     var hovering = false;
@@ -187,7 +141,7 @@
     };
     carousel.addEventListener('pointerenter', function (event) { if (event.pointerType === 'mouse') { hovering = true; } });
     carousel.addEventListener('pointerleave', function () { hovering = false; restartAuto(); });
-    ['pointerdown', 'wheel', 'click'].forEach(function (type) { carousel.addEventListener(type, restartAuto, { passive: true }); });
+    ['pointerdown', 'wheel', 'touchstart', 'click'].forEach(function (type) { carousel.addEventListener(type, function () { if (type !== 'click') { moving = null; track.style.scrollSnapType = ''; } restartAuto(); }, { passive: true }); });
     restartAuto();
     carousel.querySelector('.carousel-prev').addEventListener('click', function () { go(current - 1); });
     carousel.querySelector('.carousel-next').addEventListener('click', function () { go(current + 1); });
