@@ -39,5 +39,6 @@ _ = forward.changed(20, index: 1, count: 4, now: start.addingTimeInterval(0.05))
 expect(forward.ended(velocity: 600, index: 1, count: 4, now: start.addingTimeInterval(0.05)).target, 1,
        "ping pong: catching that slide and flicking back keeps the page")
 fidget()
+caughtWhereSeen()
 if failures > 0 { exit(1) }
 print("page-swipe: ok")

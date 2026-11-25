@@ -6,16 +6,14 @@ struct PageSlide {
     var start = Date.distantPast
     var landsPage = false
 
-    func progress(at now: Date) -> CGFloat {
-        CGFloat(min(1, 1 - exp(-now.timeIntervalSince(start) * 10)))
-    }
+    private var spring: Spring { landsPage ? PageSwipeLanding.slideSpring : PageSwipeLanding.settleSpring }
 
     func offset(at now: Date) -> CGFloat {
-        from + (to - from) * progress(at: now)
+        from + CGFloat(spring.value(target: Double(to - from), time: max(0, now.timeIntervalSince(start))))
     }
 
     func moving(at now: Date) -> Bool {
-        progress(at: now) < 0.98
+        abs(offset(at: now) - to) > 0.5
     }
 }
 
@@ -23,8 +21,10 @@ enum PageSwipeLanding {
     static let flickSpeed: CGFloat = 400
     static let backSpeed: CGFloat = 150
     static let armShare: CGFloat = 0.15
-    static let slide = Animation.spring(response: 0.35, dampingFraction: 0.9)
-    static let settle = Animation.spring(response: 0.3, dampingFraction: 0.85)
+    static let slideSpring = Spring(response: 0.35, dampingRatio: 0.9)
+    static let settleSpring = Spring(response: 0.3, dampingRatio: 0.85)
+    static let slide = Animation.spring(slideSpring)
+    static let settle = Animation.spring(settleSpring)
 
     static func target(index: Int, count: Int, position: CGFloat, velocity: CGFloat, pageWidth: CGFloat) -> Int {
         let armAt = pageWidth * armShare

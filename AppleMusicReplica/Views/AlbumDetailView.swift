@@ -984,6 +984,7 @@ struct AlbumDetailView: View {
                     ActionPill(icon: "xmark", title: "Cancel", transparent: true, action: editCart.onCancel)
                     ActionPill(icon: "checkmark", title: "Save", transparent: true, action: editCart.onSave)
                 }
+                .transition(.blurReplace)
             } else if let editCart, hasThirdButton {
                 ActionWheel(carts: [
                     WheelCart(left: AnyView(CircleActionButton(icon: "shuffle") { onShuffle?() }),
@@ -993,6 +994,7 @@ struct AlbumDetailView: View {
                               center: AnyView(ActionPill(icon: "pencil", title: "Edit", action: editCart.onEdit)),
                               right: AnyView(CircleActionButton(icon: "arrow.triangle.merge", action: editCart.onMerge)))
                 ], startsOnSecond: editCart.startsOnEditSide)
+                .transition(.blurReplace)
             } else {
                 AlbumActionRow(hasThird: hasThirdButton, onPlay: { onPlay?() }, onShuffle: { onShuffle?() }) {
                     thirdButton
