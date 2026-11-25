@@ -61,7 +61,7 @@ final class SavedFileTests: XCTestCase {
         XCTAssertEqual(file.value, [queen])
         file.save([queen])
         file.flush()
-        XCTAssertEqual(try Data(contentsOf: paths.url), try JSONEncoder().encode([queen]))
+        XCTAssertEqual(try Data(contentsOf: paths.url), try StableJSON.encoder().encode([queen]))
     }
 
     func testTodaysFavoritesFileLoadsAndSavesTheSameBytes() throws {
@@ -93,7 +93,7 @@ final class SavedFileTests: XCTestCase {
                                                              streamURL: URL(string: "https://example.com/a.m4a")!)),
             databaseRow("local.\(local.path)", source: .localFile(fileURL: local)),
         ]
-        let today = try JSONEncoder().encode(rows)
+        let today = try StableJSON.encoder().encode(rows)
         try today.write(to: paths.url)
         let file = SavedFile<[DatabaseStore.StoredEntry]>(url: paths.url, backupURL: paths.backup,
                                                           format: DatabaseStore.databaseFormat)
@@ -107,7 +107,7 @@ final class SavedFileTests: XCTestCase {
     func testLibraryDatabaseFromAnOldContainerLoadsWithTodaysPaths() throws {
         let paths = scratch()
         let old = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/OLD-UUID/Documents/Queen/x.flac")
-        try JSONEncoder().encode([databaseRow("local.\(old.path)", source: .localFile(fileURL: old))]).write(to: paths.url)
+        try StableJSON.encoder().encode([databaseRow("local.\(old.path)", source: .localFile(fileURL: old))]).write(to: paths.url)
         let file = SavedFile<[DatabaseStore.StoredEntry]>(url: paths.url, backupURL: paths.backup,
                                                           format: DatabaseStore.databaseFormat)
         let live = DatabaseStore.folder.path + "/Queen/x.flac"
@@ -119,7 +119,7 @@ final class SavedFileTests: XCTestCase {
         let key = SymmetricKey(data: Data(repeating: 7, count: 32))
         let nonce = try AES.GCM.Nonce(data: Data(repeating: 3, count: 12))
         let secrets = ["lastfm.session": "abc", "spotify.secret": "xyz"]
-        let sealed = try XCTUnwrap(AES.GCM.seal(JSONEncoder().encode(secrets), using: key, nonce: nonce).combined)
+        let sealed = try XCTUnwrap(AES.GCM.seal(StableJSON.encoder().encode(secrets), using: key, nonce: nonce).combined)
         let today = try JSONSerialization.data(
             withJSONObject: ["v": 1, "data": sealed.base64EncodedString()], options: [.prettyPrinted])
         try today.write(to: paths.url)
