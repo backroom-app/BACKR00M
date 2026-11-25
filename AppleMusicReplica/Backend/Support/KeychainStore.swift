@@ -59,8 +59,7 @@ enum KeychainStore {
     // shortcut: protects the file, not the running app; upgrade: Secure Enclave key.
 
     private static let masterAccount = "credentials.masterkey"
-    private static let lock = NSLock()
-    private nonisolated(unsafe) static var cache: [String: String]?   // guarded by `lock`
+    private static let cache = Locked<[String: String]?>(nil)
 
     private static let file = SavedFile<[String: String]>(
         CredentialsFile.name, format: CredentialsFile.format(key: { masterKey }))
@@ -74,55 +73,57 @@ enum KeychainStore {
         return key
     }
 
-    /// Caller holds `lock`.
-    private static func load() -> [String: String] {
+    private static func load(_ cache: inout [String: String]?) -> [String: String] {
         if let cache { return cache }
         let out = file.value ?? [:]
         cache = out
         return out
     }
 
-    /// Caller holds `lock`.
-    private static func store(_ dict: [String: String]) {
+    private static func store(_ dict: [String: String], _ cache: inout [String: String]?) {
         cache = dict
         _ = masterKey
         file.save(dict)
     }
 
     static func read(account: String) -> String? {
-        lock.lock(); defer { lock.unlock() }
-        var dict = load()
-        if let v = dict[account], !v.isEmpty { return v }
-        // Older builds kept it as a Keychain item: move it into the file once.
-        guard let old = rawRead(account: account), !old.isEmpty else { return nil }
-        dict[account] = old
-        store(dict)
-        rawDelete(account: account)
-        return old
+        cache.withLock { cache in
+            var dict = load(&cache)
+            if let v = dict[account], !v.isEmpty { return v }
+            // Older builds kept it as a Keychain item: move it into the file once.
+            guard let old = rawRead(account: account), !old.isEmpty else { return nil }
+            dict[account] = old
+            store(dict, &cache)
+            rawDelete(account: account)
+            return old
+        }
     }
 
     static func save(_ value: String, account: String) {
-        lock.lock(); defer { lock.unlock() }
-        var dict = load()
-        if value.isEmpty { dict.removeValue(forKey: account) } else { dict[account] = value }
-        store(dict)
-        rawDelete(account: account)
+        cache.withLock { cache in
+            var dict = load(&cache)
+            if value.isEmpty { dict.removeValue(forKey: account) } else { dict[account] = value }
+            store(dict, &cache)
+            rawDelete(account: account)
+        }
     }
 
     static func delete(account: String) {
-        lock.lock(); defer { lock.unlock() }
-        var dict = load()
-        dict.removeValue(forKey: account)
-        store(dict)
-        rawDelete(account: account)
+        cache.withLock { cache in
+            var dict = load(&cache)
+            dict.removeValue(forKey: account)
+            store(dict, &cache)
+            rawDelete(account: account)
+        }
     }
 
     static func moveFileValueToKeychain(account: String) {
-        lock.lock(); defer { lock.unlock() }
-        var dict = load()
-        guard let value = dict.removeValue(forKey: account), !value.isEmpty else { return }
-        if rawRead(account: account) == nil { rawSave(value, account: account) }
-        store(dict)
+        cache.withLock { cache in
+            var dict = load(&cache)
+            guard let value = dict.removeValue(forKey: account), !value.isEmpty else { return }
+            if rawRead(account: account) == nil { rawSave(value, account: account) }
+            store(dict, &cache)
+        }
     }
 
     /// One-time move of a secret out of UserDefaults (builds ≤ 23 stored

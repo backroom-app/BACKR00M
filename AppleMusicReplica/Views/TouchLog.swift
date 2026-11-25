@@ -6,7 +6,7 @@ import UIKit
 /// is lost while something is closing. No-ops in Release.
 enum TouchLog {
     #if DEBUG
-    private static let lock = NSLock()
+    private static let lock = Locked<Void>(())
     private static let start = CFAbsoluteTimeGetCurrent()
     private static let handle: FileHandle? = {
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -28,16 +28,16 @@ enum TouchLog {
 
     static func log(_ line: String) {
         #if DEBUG
-        lock.lock()
-        defer { lock.unlock() }
-        let text = String(format: "%8.3f ", CFAbsoluteTimeGetCurrent() - start) + line + "\n"
-        print("[touch] " + line)
-        guard let handle else { return print("[touch] log file unavailable") }
-        do {
-            _ = try handle.seekToEnd()
-            try handle.write(contentsOf: Data(text.utf8))
-        } catch {
-            print("[touch] log write failed \(error)")
+        lock.withLock { _ in
+            let text = String(format: "%8.3f ", CFAbsoluteTimeGetCurrent() - start) + line + "\n"
+            print("[touch] " + line)
+            guard let handle else { return print("[touch] log file unavailable") }
+            do {
+                _ = try handle.seekToEnd()
+                try handle.write(contentsOf: Data(text.utf8))
+            } catch {
+                print("[touch] log write failed \(error)")
+            }
         }
         #endif
     }
