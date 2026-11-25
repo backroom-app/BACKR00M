@@ -243,7 +243,7 @@ extension View {
         let merge = pending.wrappedValue
         let dragged = merge.flatMap { state.album($0.dragged) }
         let target = merge.flatMap { state.album($0.into) }
-        return alert("Merge into \(target?.title ?? "this album")?",
+        return self.alert("Merge into \(target?.title ?? "this album")?",
                      isPresented: Binding(get: { pending.wrappedValue != nil },
                                           set: { if !$0 { pending.wrappedValue = nil } })) {
             Button("Merge") {
