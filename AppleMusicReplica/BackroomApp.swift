@@ -11,6 +11,7 @@ struct BackroomApp: App {
     init() {
         LaunchProbe.mark("app init")
         TouchLog.begin()
+        LibraryMirrors.start()
         // Animated covers ask the catalog only through an added web module (Web Catalog's ampGet).
         #if DEBUG
         SGSetCatalogFetch { path, done in

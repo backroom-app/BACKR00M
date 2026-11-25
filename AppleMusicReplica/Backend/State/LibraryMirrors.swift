@@ -5,6 +5,12 @@ import Foundation
 enum LibraryMirrors {
     private static var feeds: [AnyCancellable] = []
 
+    static func start() {
+        _ = FavoritesStore.shared
+        _ = PlaylistStore.shared
+        _ = OfflineDownloadManager.shared
+    }
+
     private static func feed<P: Publisher>(_ publisher: P, _ change: @escaping @MainActor (P.Output) -> LibraryChange)
     where P.Failure == Never {
         feeds.append(publisher
