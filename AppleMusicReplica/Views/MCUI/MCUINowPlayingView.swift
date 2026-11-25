@@ -90,16 +90,11 @@ extension MCUI.NowPlayingView {
         @ViewBuilder func fn_1ce19cf9c() -> some View {
             switch treatment.videoSource {   // 0x1d013fcf0
             case .videoOutput(let videoOutput):
-                unread_1ce19d268(videoOutput)   // 0x1ce19d268
+                MPCVideoOutputView(videoOutput: videoOutput)   // 0x1ce19d268
             case .media(let item):
-                unread_1ce19d30c(item)   // 0x1cdfcef04, 0x1ce19d30c
+                MediaItemView(item: item)   // 0x1cdfcef04, 0x1ce19d30c
             }
         }
-
-        // UNREAD 0x1ce19d268
-        func unread_1ce19d268(_ videoOutput: any MPCVideoOutput) -> some View { fatalError("UNREAD 0x1ce19d268") }
-        // UNREAD 0x1ce19d30c
-        func unread_1ce19d30c(_ item: MCUI.NowPlayingVideoMediaItem) -> some View { fatalError("UNREAD 0x1ce19d30c") }
     }
 }
 
@@ -2935,10 +2930,70 @@ extension MCUI.NowPlayingView {
             }
 
             // 0x1ce01db08
-            var body: some View { unread_1ce01d10c() }
+            var body: some View { fn_1ce01d10c() }
 
-            // UNREAD 0x1ce01d10c
-            func unread_1ce01d10c() -> some View { fatalError("UNREAD 0x1ce01d10c") }
+            // 0x1ce01d10c
+            @ViewBuilder
+            func fn_1ce01d10c() -> some View {
+                if let index = fn_1ce01d35c(),   // 0x1ce01d35c
+                   let playheadPosition = trackSections.playheadPosition {   // 0x1cdfff528, 0x1ce1fdb08
+                    let isCurrent = playheadPosition == .inSection(index: index)
+                    MCUI.TrackSectionText(trackSectionIndex: index,
+                                          trackSectionTitle: model.section.title,
+                                          showsWaveform: isCurrent,
+                                          formattedMaxTime: model.widestFormattedTimeRemaining,
+                                          trailingContent: fn_1ce01d5c4(isCurrent))   // 0x1ce01d5c4, 0x1ce1fe5b0
+                        .foregroundStyle(MCUI.NowPlayingTrackSectionRowForegroundStyle(position: fn_1ce01d10cPosition(index, playheadPosition, isCurrent)))
+                }
+            }
+
+            // 0x1ce01d2dc
+            func fn_1ce01d10cPosition(_ index: Int, _ playheadPosition: MCUI.NPVM.RelativePlayheadPosition, _ isCurrent: Bool) -> MCUI.NowPlayingTrackSectionRowForegroundStyle.Position {
+                let payload: Int
+                switch playheadPosition {
+                case .inSection(let sectionIndex): payload = sectionIndex
+                case .betweenSections(let playedSectionCount): payload = playedSectionCount
+                }
+                if index < payload { return .beforeCurrentTrackSection }
+                return isCurrent ? .currentTrackSection : .afterCurrentTrackSection
+            }
+
+            // 0x1ce01d35c
+            func fn_1ce01d35c() -> Int? {
+                trackSections.sections.firstIndex { $0.section == model.section }   // 0x1cdfff528, 0x1ce1fda90
+            }
+
+            // 0x1ce01d5c4
+            @ViewBuilder
+            func fn_1ce01d5c4(_ isCurrent: Bool) -> some View {
+                if isCurrent {
+                    TimelineView(AnimationTimelineSchedule(minimumInterval: nil, paused: !fn_1ce01cf28())) { context in   // 0x1ce01cf28, 0x1d016caa0, 0x1d016c390
+                        fn_1ce01d91c(context)   // 0x1ce0223e8
+                    }
+                } else {
+                    MCUI.InactiveTrackSectionTimeRemainingText(durationFormatted: model.formattedDuration,
+                                                               axDurationFormatted: model.axDurationFormatted,
+                                                               trackSectionDuration: model.section.endTime - model.section.startTime)
+                }
+            }
+
+            // 0x1ce01cf28
+            func fn_1ce01cf28() -> Bool {
+                guard presentation.playerStyle == .fullScreen else { return false }   // 0x1cdeb0588, 0x1ce1fe610
+                guard let snapshot = timeControl.snapshot, snapshot.rate != 0 else { return false }   // 0x1cdfff134, 0x1ce1fe0f0
+                return trackSections.isExpanded   // 0x1cdfff528, 0x1ce1fdae0
+            }
+
+            // 0x1ce01d91c
+            func fn_1ce01d91c(_ context: TimelineViewDefaultContext) -> MCUI.ActiveTrackSectionTimeRemainingText {
+                var elapsed: Double = 0
+                if let snapshot = timeControl.snapshot {   // 0x1cdfff134, 0x1ce1fe0f0
+                    elapsed = snapshot.elapsedDuration + snapshot.rate * (context.date.timeIntervalSinceReferenceDate - snapshot.snapshotTime)   // 0x1d016c370, 0x1d0153df0
+                    if snapshot.duration < elapsed { elapsed = snapshot.duration }
+                    if !(elapsed >= 0) { elapsed = 0 }
+                }
+                return MCUI.ActiveTrackSectionTimeRemainingText(timeRemaining: (model.section.endTime - elapsed).rounded(.up))
+            }
         }
     }
 
@@ -5479,38 +5534,218 @@ extension MCUI {
         // 0x1ce03ce74
         func fn_1ce03ce74(_ content: Content) -> some View {
             content
-                .onTest(PPTTestCase.Name("NowPlayingPresentation")) { test in unread_1ce043d18(test, controller) }   // 0x1ce03d600, 0x1ce03d67c
-                .onTest(PPTTestCase.Name("NowPlayingPresentationQueueOpen")) { test in unread_1ce043d5c(test, controller) }   // 0x1ce03d6c4, 0x1ce03d72c
-                .onTest(PPTTestCase.Name("NowPlayingTabSelect")) { test in unread_1ce043da0(test, controller) }   // 0x1ce03d78c, 0x1ce03d7fc
-                .onTest(PPTTestCase.Name("NowPlayingTrackChange")) { test in unread_1ce043de4(test, controller) }   // 0x1ce03d860, 0x1ce03d8c8
-                .onTest(PPTTestCase.Name("NowPlayingTrackChangeRapid")) { test in unread_1ce043e28(test, controller) }   // 0x1ce03d928, 0x1ce03d99c
-                .onTest(PPTTestCase.Name("NowPlayingTrackChangeDuringTabSelect")) { test in unread_1ce043e6c(test, controller) }   // 0x1ce03d9fc, 0x1ce03da6c
-                .onTest(PPTTestCase.Name("NowPlayingTrackChangeQueue")) { test in unread_1ce043eb0(test, controller) }   // 0x1ce03dac8, 0x1ce03db34
-                .onTest(PPTTestCase.Name("NowPlayingTrackChangeQueueRapid")) { test in unread_1ce043ef4(test, controller) }   // 0x1ce03db90, 0x1ce03dbf4
-                .onTest(PPTTestCase.Name("NowPlayingScrubberTooltipPresentation")) { test in unread_1ce043f38(test, controller) }   // 0x1ce03dc54, 0x1ce03dcbc
-                .onTest(PPTTestCase.Name("NowPlayingScrubberProgressAnimation")) { test in unread_1ce043f7c(test, controller) }   // 0x1ce03dd18, 0x1ce03dd8c
+                .onTest(PPTTestCase.Name("NowPlayingPresentation")) { test in fn_1ce043d18(test, controller) }   // 0x1ce03d600, 0x1ce03d67c
+                .onTest(PPTTestCase.Name("NowPlayingPresentationQueueOpen")) { test in fn_1ce043d5c(test, controller) }   // 0x1ce03d6c4, 0x1ce03d72c
+                .onTest(PPTTestCase.Name("NowPlayingTabSelect")) { test in fn_1ce043da0(test, controller) }   // 0x1ce03d78c, 0x1ce03d7fc
+                .onTest(PPTTestCase.Name("NowPlayingTrackChange")) { test in fn_1ce043de4(test, controller) }   // 0x1ce03d860, 0x1ce03d8c8
+                .onTest(PPTTestCase.Name("NowPlayingTrackChangeRapid")) { test in fn_1ce043e28(test, controller) }   // 0x1ce03d928, 0x1ce03d99c
+                .onTest(PPTTestCase.Name("NowPlayingTrackChangeDuringTabSelect")) { test in fn_1ce043e6c(test, controller) }   // 0x1ce03d9fc, 0x1ce03da6c
+                .onTest(PPTTestCase.Name("NowPlayingTrackChangeQueue")) { test in fn_1ce043eb0(test, controller) }   // 0x1ce03dac8, 0x1ce03db34
+                .onTest(PPTTestCase.Name("NowPlayingTrackChangeQueueRapid")) { test in fn_1ce043ef4(test, controller) }   // 0x1ce03db90, 0x1ce03dbf4
+#if MCUI_APPLE_INTERNAL
+                .onTest(PPTTestCase.Name("NowPlayingScrubberTooltipPresentation")) { test in fn_1ce043f38(test, controller) }   // 0x1ce03dc54, 0x1ce03dcbc
+                .onTest(PPTTestCase.Name("NowPlayingScrubberProgressAnimation")) { test in fn_1ce043f7c(test, controller) }   // 0x1ce03dd18, 0x1ce03dd8c
+#endif
         }
 
-        // UNREAD 0x1ce043d18
-        func unread_1ce043d18(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043d18") }
-        // UNREAD 0x1ce043d5c
-        func unread_1ce043d5c(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043d5c") }
-        // UNREAD 0x1ce043da0
-        func unread_1ce043da0(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043da0") }
-        // UNREAD 0x1ce043de4
-        func unread_1ce043de4(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043de4") }
-        // UNREAD 0x1ce043e28
-        func unread_1ce043e28(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043e28") }
-        // UNREAD 0x1ce043e6c
-        func unread_1ce043e6c(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043e6c") }
-        // UNREAD 0x1ce043eb0
-        func unread_1ce043eb0(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043eb0") }
-        // UNREAD 0x1ce043ef4
-        func unread_1ce043ef4(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043ef4") }
-        // UNREAD 0x1ce043f38
-        func unread_1ce043f38(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043f38") }
-        // UNREAD 0x1ce043f7c
-        func unread_1ce043f7c(_ test: PPTTestCase, _ controller: A) { fatalError("UNREAD 0x1ce043f7c") }
+        // 0x1ce03e174
+        func fn_1ce03e174(_ test: PPTTestCase, _ controller: A, _ action: @escaping (A, PPTTestCase) -> Void) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, qos: .unspecified, flags: []) {   // 0x1ce03e568
+                action(controller, test)
+            }
+        }
+
+        // 0x1ce043d18
+        func fn_1ce043d18(_ test: PPTTestCase, _ controller: A) {
+            fn_1ce03e174(test, controller, Self.fn_1ce03dde4)   // 0x1ce045b10
+        }
+
+        // 0x1ce043d5c
+        func fn_1ce043d5c(_ test: PPTTestCase, _ controller: A) {
+            fn_1ce03e174(test, controller, Self.fn_1ce03e5e8)   // 0x1ce045858
+        }
+
+        // 0x1ce043da0
+        func fn_1ce043da0(_ test: PPTTestCase, _ controller: A) {
+            fn_1ce03e174(test, controller, Self.fn_1ce03e694)   // 0x1ce045504
+        }
+
+        // 0x1ce043de4
+        func fn_1ce043de4(_ test: PPTTestCase, _ controller: A) {
+            fn_1ce03e174(test, controller) { controller, test in Self.fn_1ce040b7c(controller, test, Self.fn_1ce03fe90) }   // 0x1ce045364
+        }
+
+        // 0x1ce043e28
+        func fn_1ce043e28(_ test: PPTTestCase, _ controller: A) {
+            fn_1ce03e174(test, controller) { controller, test in Self.fn_1ce040b7c(controller, test, Self.fn_1ce04055c) }   // 0x1ce045218
+        }
+
+        // 0x1ce043e6c
+        func fn_1ce043e6c(_ test: PPTTestCase, _ controller: A) {
+            fn_1ce03e174(test, controller) { controller, test in Self.fn_1ce040b7c(controller, test, Self.fn_1ce040ed0) }   // 0x1ce0450d4
+        }
+
+        // 0x1ce043eb0
+        func fn_1ce043eb0(_ test: PPTTestCase, _ controller: A) {
+            fn_1ce03e174(test, controller) { controller, test in Self.fn_1ce041fac(controller, test, Self.fn_1ce0419a4) }   // 0x1ce044f90
+        }
+
+        // 0x1ce043ef4
+        func fn_1ce043ef4(_ test: PPTTestCase, _ controller: A) {
+            fn_1ce03e174(test, controller) { controller, test in Self.fn_1ce041fac(controller, test, Self.fn_1ce042308) }   // 0x1ce044d70
+        }
+
+        // 0x1ce03dde4
+        static func fn_1ce03dde4(_ controller: A, _ test: PPTTestCase) {
+            controller.viewModel.hostedContent.select(content: nil, reason: .explicit, flag: false)   // 0x1ce03de48
+        }
+
+        // 0x1ce03e5e8
+        static func fn_1ce03e5e8(_ controller: A, _ test: PPTTestCase) {
+            controller.viewModel.hostedContent.select(content: .queue, reason: .explicit, flag: false)   // 0x1ce03e654
+        }
+
+        // 0x1ce03e694
+        static func fn_1ce03e694(_ controller: A, _ test: PPTTestCase) {
+            controller.viewModel.hostedContent.select(content: nil, reason: .explicit, flag: false)   // 0x1ce03e7cc
+            controller.fn_1ce12a50c(to: .fullScreen, animated: false)   // 0x1ce03e7f0
+            test.startTest()   // 0x1ce03e7f8
+            Task { @MainActor in   // 0x1ce03e9e8
+                await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in   // 0x1ce03ebe4
+                    fn_1ce03eda8(continuation, controller)   // 0x1ce03ebf8
+                }
+                test.finishTest()   // 0x1ce03ed6c
+            }
+        }
+
+        // 0x1ce03eda8
+        static func fn_1ce03eda8(_ continuation: CheckedContinuation<Void, Never>, _ controller: A) {
+            Task.detached {   // 0x1ce03f054
+                try await Task.sleep(for: .seconds(2))   // 0x1ce03f1fc
+                await controller.viewModel.hostedContent.select(content: .queue, reason: .explicit, flag: true)   // 0x1ce03f604
+                try await Task.sleep(for: .seconds(2))   // 0x1ce03f6e8
+                await controller.viewModel.hostedContent.select(content: nil, reason: .explicit, flag: true)   // 0x1ce03fa14
+                try await Task.sleep(for: .seconds(2))   // 0x1ce03faf8
+                continuation.resume()   // 0x1ce03fd24
+            }
+        }
+
+        // 0x1ce040b7c
+        static func fn_1ce040b7c(_ controller: A, _ test: PPTTestCase, _ body: @escaping @MainActor (A, PPTTestCase) async throws -> Void) {
+            controller.viewModel.hostedContent.select(content: nil, reason: .explicit, flag: false)   // 0x1ce040cb8
+            controller.fn_1ce12a50c(to: .fullScreen, animated: false)   // 0x1ce040cdc
+            test.startTest()   // 0x1ce040ce4
+            Task { @MainActor in   // 0x1ce040e9c
+                try await body(controller, test)
+            }
+        }
+
+        // 0x1ce041fac
+        static func fn_1ce041fac(_ controller: A, _ test: PPTTestCase, _ body: @escaping @MainActor (A, PPTTestCase) async throws -> Void) {
+            controller.viewModel.hostedContent.select(content: .queue, reason: .explicit, flag: false)   // 0x1ce0420f0
+            controller.fn_1ce12a50c(to: .fullScreen, animated: false)   // 0x1ce042114
+            test.startTest()   // 0x1ce04211c
+            Task { @MainActor in   // 0x1ce0422d4
+                try await body(controller, test)
+            }
+        }
+
+        // 0x1ce03fe90
+        @MainActor static func fn_1ce03fe90(_ controller: A, _ test: PPTTestCase) async throws {
+            for _ in 0..<10 {
+                try await Task.sleep(for: .seconds(1))   // 0x1ce040020, 0x1ce040148, 0x1ce0401f4
+                withAnimation(.default) { fn_1ce0454a8(controller) }   // 0x1ce040388, 0x1ce0403b4
+            }
+            test.finishTest()   // 0x1ce0403d4
+        }
+
+        // 0x1ce04055c
+        @MainActor static func fn_1ce04055c(_ controller: A, _ test: PPTTestCase) async throws {
+            for _ in 0..<10 {
+                try await Task.sleep(for: .milliseconds(300))   // 0x1ce0406f4, 0x1ce040814
+                withAnimation(.default) { fn_1ce0454a8(controller) }   // 0x1ce040a54, 0x1ce040a80
+            }
+            test.finishTest()   // 0x1ce040aa0
+        }
+
+        // 0x1ce040ed0
+        @MainActor static func fn_1ce040ed0(_ controller: A, _ test: PPTTestCase) async throws {
+            for _ in 0..<3 {
+                try await Task.sleep(for: .seconds(2))   // 0x1ce041088
+                await controller.viewModel.hostedContent.select(content: .queue, reason: .explicit, flag: true)   // 0x1ce041248
+                try await Task.sleep(for: .milliseconds(300))   // 0x1ce0412cc
+                withAnimation(.default) { fn_1ce0454a8(controller) }   // 0x1ce0414f8, 0x1ce041524
+                try await Task.sleep(for: .seconds(1))   // 0x1ce0415a8
+                await controller.viewModel.hostedContent.select(content: nil, reason: .explicit, flag: true)   // 0x1ce0417d8
+            }
+            test.finishTest()   // 0x1ce0417f8
+        }
+
+        // 0x1ce0419a4
+        @MainActor static func fn_1ce0419a4(_ controller: A, _ test: PPTTestCase) async throws {
+            for _ in 0..<10 {
+                try await Task.sleep(for: .seconds(1))   // 0x1ce041b3c, 0x1ce041c5c, 0x1ce041cb4
+                withAnimation(.default) { fn_1ce0454a8(controller) }   // 0x1ce041e9c, 0x1ce041ec8
+            }
+            test.finishTest()   // 0x1ce041ee8
+        }
+
+        // 0x1ce042308
+        @MainActor static func fn_1ce042308(_ controller: A, _ test: PPTTestCase) async throws {
+            for _ in 0..<10 {
+                try await Task.sleep(for: .milliseconds(300))   // 0x1ce0424a0, 0x1ce0425c0
+                withAnimation(.default) { fn_1ce0454a8(controller) }   // 0x1ce042800, 0x1ce04282c
+            }
+            test.finishTest()   // 0x1ce04284c
+        }
+
+        // 0x1ce0454a8
+        @MainActor static func fn_1ce0454a8(_ controller: A) {
+            controller.performTrailingTransportAction(.tap)   // 0x1ce0454c0
+        }
+
+#if MCUI_APPLE_INTERNAL
+        // 0x1ce043f38
+        func fn_1ce043f38(_ test: PPTTestCase, _ controller: A) {
+            fn_1ce03e174(test, controller, Self.fn_1ce042910)   // 0x1ce044bb4
+        }
+
+        // 0x1ce043f7c
+        func fn_1ce043f7c(_ test: PPTTestCase, _ controller: A) {
+            fn_1ce03e174(test, controller, Self.fn_1ce043398)   // 0x1ce043fc0
+        }
+
+        // 0x1ce042910
+        static func fn_1ce042910(_ controller: A, _ test: PPTTestCase) {
+            controller.fn_1ce12a50c(to: .fullScreen, animated: false)   // 0x1ce042a48
+            controller.viewModel.trackSections.unread_1ce01f788([
+                NowPlayingTrackSection(title: "This is a very loooooooong title", startTime: 0.0, endTime: 600.0),
+                NowPlayingTrackSection(title: "Chapter 2", startTime: 600.0, endTime: 1500.0),
+                NowPlayingTrackSection(title: "Chapter 3", startTime: 1500.0, endTime: 1600.0)
+            ], nil, controller.viewModel.timeControl.snapshot)   // 0x1ce042a64, 0x1ce042b14, 0x1ce042bb8
+            test.startTest()   // 0x1ce042bcc
+            Task { @MainActor in   // 0x1ce042df0
+                await fn_1cdf6e9bc(controller, 0.2)   // 0x1ce043068
+                await fn_1cdf6e9bc(controller, 0.4)   // 0x1ce0431e4
+                test.finishTest()   // 0x1ce043364
+            }
+        }
+
+        // 0x1ce043398
+        static func fn_1ce043398(_ controller: A, _ test: PPTTestCase) {
+            controller.fn_1ce12a50c(to: .fullScreen, animated: false)   // 0x1ce0434d0
+            controller.viewModel.trackSections.unread_1ce01f788([
+                NowPlayingTrackSection(title: "This is a very loooooooong title", startTime: 0.0, endTime: 600.0),
+                NowPlayingTrackSection(title: "Chapter 2", startTime: 600.0, endTime: 1500.0),
+                NowPlayingTrackSection(title: "Chapter 3", startTime: 1500.0, endTime: 1600.0)
+            ], nil, controller.viewModel.timeControl.snapshot)   // 0x1ce0434e4, 0x1ce04359c, 0x1ce04363c
+            test.startTest()   // 0x1ce043650
+            Task { @MainActor in   // 0x1ce043854
+                try await Task.sleep(for: .seconds(30))   // 0x1ce043a30
+                test.finishTest()   // 0x1ce043bb8
+            }
+        }
+#endif
     }
 
     // 0x1ce24af44

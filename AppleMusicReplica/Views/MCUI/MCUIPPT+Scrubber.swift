@@ -23,7 +23,18 @@ import Foundation
 // 0x1cdf6f730
 // 0x1cdf6e858
 // 0x1ce1ef580, 0x1ce1323f4
-@MainActor func fn_1cdf6e858<C: MCUI.NowPlayingController>(_ a: C, _ b: Any, _ d: Any, _ f: Double) {
+@MainActor func fn_1cdf6e9bc<C: MCUI.NowPlayingController>(_ controller: C, _ fraction: Double) async {
+    try! await Task.sleep(for: .seconds(2))   // 0x1cdf6eb78, 0x1cdf6ef30
+    fn_1cdf6e858(controller, fraction)   // 0x1cdf6ed18
+    try! await Task.sleep(for: .seconds(0.1))   // 0x1cdf6ed24, 0x1cdf6f1dc
+    controller.viewModel.timeControl.pptScrubberInteractionState.send(.tracking)   // 0x1cdf6efcc
+    try! await Task.sleep(for: .seconds(2))   // 0x1cdf6f03c, 0x1cdf6f47c
+    controller.viewModel.timeControl.pptScrubberInteractionState.send(.decelerating)   // 0x1cdf6f264
+    try! await Task.sleep(for: .seconds(0.1))   // 0x1cdf6f278, 0x1cdf6f70c
+    controller.viewModel.timeControl.pptScrubberInteractionState.send(.idle)   // 0x1cdf6f4fc
+    try! await Task.sleep(for: .seconds(1))   // 0x1cdf6f56c, 0x1cdf6f820
+}
+@MainActor func fn_1cdf6e858<C: MCUI.NowPlayingController>(_ a: C, _ f: Double) {
     // 0x1cdf6e918
     let obj = fn_1cdf6e918(a)
     // 0x1cdf6e920
