@@ -33,7 +33,7 @@ final class AlbumZoomGrid {
         AlbumDrawClock.tileTapped()
         #endif
         let host = makeHost(album, nav: nav)
-        host.layOutOffscreen(like: nav)
+        host.layOutBehind(nav)
         prepared = PreparedPage(albumID: album.id, host: host)
         #if DEBUG
         TouchLog.log(String(format: "album prepared on touch-down %.1f %@", (CFAbsoluteTimeGetCurrent() - started) * 1000, album.title))
@@ -135,16 +135,18 @@ private final class AlbumPageHostRef {
 }
 
 final class AlbumPageHost: UIHostingController<AnyView> {
-    func layOutOffscreen(like nav: UINavigationController) {
-        let traits = nav.traitCollection
-        traitOverrides.userInterfaceStyle = traits.userInterfaceStyle
-        traitOverrides.displayScale = traits.displayScale
-        traitOverrides.horizontalSizeClass = traits.horizontalSizeClass
-        traitOverrides.verticalSizeClass = traits.verticalSizeClass
-        traitOverrides.preferredContentSizeCategory = traits.preferredContentSizeCategory
-        additionalSafeAreaInsets = nav.topViewController?.view.safeAreaInsets ?? nav.view.safeAreaInsets
+    func layOutBehind(_ nav: UINavigationController) {
+        let outer = nav.view.safeAreaInsets
+        let inner = nav.topViewController?.view.safeAreaInsets ?? outer
+        additionalSafeAreaInsets = UIEdgeInsets(top: max(0, inner.top - outer.top),
+                                                left: max(0, inner.left - outer.left),
+                                                bottom: max(0, inner.bottom - outer.bottom),
+                                                right: max(0, inner.right - outer.right))
         view.frame = nav.view.bounds
+        nav.view.insertSubview(view, at: 0)
         view.layoutIfNeeded()
+        noteAlbumDraw("laid out behind")
+        view.removeFromSuperview()
     }
 
     #if DEBUG
