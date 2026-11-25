@@ -982,12 +982,6 @@ extension MCUI.NPVM {
         func didDismissHostedContent()
         func didUpdateDeviceMetrics(_ deviceMetrics: DeviceMetrics)
     }
-    // 0x1ce2446dc, 0x1e8a93a10
-    final class NowPlayingHostedContentSession {
-        // 0x1e63785c8, 0x1e63659c8, 0x1ce0bd288
-        nonisolated(unsafe) static var global_1e63785c8: [String: NowPlayingHostedContentSession] = [:]
-        weak var viewController: (any NowPlayingHostedViewController)?
-    }
     // 0x1ce23e858, 0x1cdffd62c
     // 0x1ce14dc44, 0x1cdeeee24, 0x1cdeeeb38, 0x1cdffb04c
     @MainActor @Observable final class HostedContent {
