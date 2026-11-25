@@ -97,18 +97,14 @@ enum DatabaseStore {
 
     // MARK: - Tag Overrides
 
-    private static nonisolated(unsafe) var cachedOverrides: [String: TagOverride]?
-    private static let overridesLock = NSLock()
+    private static let tagOverridesFile = SavedFile<[String: TagOverride]>(tagOverridesURL.lastPathComponent, format: .json(
+        as: [String: TagOverride].self, save: { $0 }, load: { DatabaseStore.canonicalOverrides($0) }))
 
     static func loadTagOverrides() -> [String: TagOverride] {
-        overridesLock.lock()
-        defer { overridesLock.unlock() }
-        if let cachedOverrides { return cachedOverrides }
-        guard let data = try? Data(contentsOf: tagOverridesURL),
-              let raw = try? JSONDecoder().decode([String: TagOverride].self, from: data) else {
-            cachedOverrides = [:]
-            return [:]
-        }
+        tagOverridesFile.value ?? [:]
+    }
+
+    private static func canonicalOverrides(_ raw: [String: TagOverride]) -> [String: TagOverride] {
         // Canonicalize legacy keys once at load (absolute paths from old
         // containers, `/var` vs `/private/var`). Several old containers can
         // collapse onto one key: keep the fullest entry (deterministic, unlike
@@ -120,7 +116,6 @@ enum DatabaseStore {
             if let held = map[ck], held.filledFieldCount >= v.filledFieldCount { continue }
             map[ck] = v
         }
-        cachedOverrides = map
         return map
     }
 
@@ -201,21 +196,17 @@ enum DatabaseStore {
         // without this the read-modify-write interleaves and drops entries.
         dbWriteLock.lock()
         defer { dbWriteLock.unlock() }
-        var map = loadTagOverrides()
-        for (rawKey, value) in updates {
-            let key = canonicalOverrideKey(rawKey)
-            if let value {
-                map[key] = value
-            } else {
-                map.removeValue(forKey: key)
+        tagOverridesFile.update(default: [:]) { map in
+            for (rawKey, value) in updates {
+                let key = canonicalOverrideKey(rawKey)
+                if let value {
+                    map[key] = value
+                } else {
+                    map.removeValue(forKey: key)
+                }
             }
         }
-        overridesLock.lock()
-        cachedOverrides = map
-        if let data = try? JSONEncoder().encode(map) {
-            try? AppDataRegistry.write(data, to: tagOverridesURL)
-        }
-        overridesLock.unlock()
+        tagOverridesFile.flush()
     }
 
     /// Database half of `setTagOverrides`: re-apply to every row + persist.
@@ -249,25 +240,15 @@ enum DatabaseStore {
         folder.appendingPathComponent("Link Cache.json")
     }
 
-    struct LinkCache: Codable {
+    struct LinkCache: Codable, Sendable {
         var resolved: [String: String]
         var failed: [String]
     }
 
-    private static nonisolated(unsafe) var cachedLinkCache: [String: LinkCache]?
-    private static let linkCacheLock = NSLock()
+    private static let linkCacheFile = SavedFile<[String: LinkCache]>(linkCacheURL.lastPathComponent, format: .json)
 
     static func loadLinkCache() -> [String: LinkCache] {
-        linkCacheLock.lock()
-        defer { linkCacheLock.unlock() }
-        if let cachedLinkCache { return cachedLinkCache }
-        guard let data = try? Data(contentsOf: linkCacheURL),
-              let map = try? JSONDecoder().decode([String: LinkCache].self, from: data) else {
-            cachedLinkCache = [:]
-            return [:]
-        }
-        cachedLinkCache = map
-        return map
+        linkCacheFile.value ?? [:]
     }
 
     /// One artist's entry, or empty when never checked.
@@ -276,16 +257,7 @@ enum DatabaseStore {
     }
 
     static func saveLinkCacheEntry(artistID: String, resolved: [String: String], failed: Set<String>) {
-        dbWriteLock.lock()
-        defer { dbWriteLock.unlock() }
-        var map = loadLinkCache()
-        map[artistID] = LinkCache(resolved: resolved, failed: Array(failed))
-        linkCacheLock.lock()
-        cachedLinkCache = map
-        if let data = try? JSONEncoder().encode(map) {
-            try? data.write(to: linkCacheURL, options: .atomic)
-        }
-        linkCacheLock.unlock()
+        linkCacheFile.update(default: [:]) { $0[artistID] = LinkCache(resolved: resolved, failed: Array(failed)) }
     }
 
     /// Merges two or more local albums into `targetAlbumTitle` (and optional `targetAlbumArtist`).
@@ -344,20 +316,17 @@ enum DatabaseStore {
         folder.appendingPathComponent("Merge Groups.json")
     }
 
+    private static let mergeGroupsFile = SavedFile<[MergeRecord]>(mergeGroupsURL.lastPathComponent, format: .json)
+
     static func loadMergeRecords() -> [MergeRecord] {
-        guard let data = try? Data(contentsOf: mergeGroupsURL),
-              let records = try? JSONDecoder().decode([MergeRecord].self, from: data) else {
-            return []
-        }
-        return records
+        mergeGroupsFile.value ?? []
     }
 
     static func saveMergeRecords(_ records: [MergeRecord]) {
         dbWriteLock.lock()
         defer { dbWriteLock.unlock() }
-        if let data = try? JSONEncoder().encode(records) {
-            try? AppDataRegistry.write(data, to: mergeGroupsURL)
-        }
+        mergeGroupsFile.save(records)
+        mergeGroupsFile.flush()
     }
 
     /// Trim-silence results keyed by file path (`Documents/Silence Cache.json`).
@@ -365,7 +334,7 @@ enum DatabaseStore {
     /// a replaced file (same path, new bytes, e.g. AFTER a trim) fails
     /// validation and gets rescanned, so stale silence can never stick to
     /// new audio. Survives closing the Trim view and relaunches.
-    struct SilenceCacheEntry: Codable {
+    struct SilenceCacheEntry: Codable, Sendable {
         var headCut: Double
         var tailCut: Double
         var duration: Double
@@ -377,20 +346,14 @@ enum DatabaseStore {
         folder.appendingPathComponent("Silence Cache.json")
     }
 
+    private static let silenceCacheFile = SavedFile<[String: SilenceCacheEntry]>(silenceCacheURL.lastPathComponent, format: .json)
+
     static func loadSilenceCache() -> [String: SilenceCacheEntry] {
-        guard let data = try? Data(contentsOf: silenceCacheURL),
-              let cache = try? JSONDecoder().decode([String: SilenceCacheEntry].self, from: data) else {
-            return [:]
-        }
-        return cache
+        silenceCacheFile.value ?? [:]
     }
 
     static func saveSilenceCache(_ cache: [String: SilenceCacheEntry]) {
-        dbWriteLock.lock()
-        defer { dbWriteLock.unlock() }
-        if let data = try? JSONEncoder().encode(cache) {
-            try? data.write(to: silenceCacheURL, options: .atomic)
-        }
+        silenceCacheFile.save(cache)
     }
 
     /// Undo a merge: every member whose current album identity still equals

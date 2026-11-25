@@ -28,7 +28,7 @@ enum AppDataRegistry {
         return base.appendingPathComponent("AppData", isDirectory: true)
     }
     private static var manifestURL: URL { support.appendingPathComponent("manifest.json") }
-    private static func backupURL(_ name: String) -> URL {
+    static func backupURL(_ name: String) -> URL {
         support.appendingPathComponent("backup", isDirectory: true).appendingPathComponent(name)
     }
     private static func fileURL(_ name: String) -> URL { DatabaseStore.folder.appendingPathComponent(name) }

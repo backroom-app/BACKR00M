@@ -5,17 +5,18 @@ final class FileDefaults: @unchecked Sendable {
     static let shared = FileDefaults()
     static let didChangeNotification = Notification.Name("FileDefaultsDidChange")
 
-    private let lock = NSLock()
-    private var values: [String: Any] = [:]
-    private var pending: DispatchWorkItem?
-    private let url = DatabaseStore.folder.appendingPathComponent("settings.json")
+    private let file = SavedFile<[String: Any]>("settings.json", format: SavedFileFormat(
+        encode: { values in
+            let snapshot = values.mapValues(FileDefaults.encode)
+            guard JSONSerialization.isValidJSONObject(snapshot) else { throw SavedFileUnreadable() }
+            return try JSONSerialization.data(withJSONObject: snapshot, options: [.prettyPrinted, .sortedKeys])
+        },
+        decode: { data in
+            guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw SavedFileUnreadable() }
+            return root.mapValues(FileDefaults.decode)
+        }))
 
-    private init() {
-        if let data = try? Data(contentsOf: url),
-           let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
-            values = root.mapValues(Self.decode)
-        }
-    }
+    private init() {}
 
     // Data can't be JSON, so it travels as {"$data": base64} (also nested).
     private static func decode(_ v: Any) -> Any {
@@ -36,21 +37,15 @@ final class FileDefaults: @unchecked Sendable {
     /// A key this file doesn't have yet is moved over from UserDefaults once
     /// (so an existing install keeps its data), then removed there.
     private func get(_ key: String) -> Any? {
-        lock.lock()
-        if let v = values[key] { lock.unlock(); return v }
-        lock.unlock()
+        if let v = file.value?[key] { return v }
         guard let old = UserDefaults.standard.object(forKey: key) else { return nil }
-        lock.lock(); values[key] = old; lock.unlock()
+        file.update(default: [:]) { $0[key] = old }
         UserDefaults.standard.removeObject(forKey: key)
-        scheduleSave()
         return old
     }
 
-    /// Re-read settings.json (after a revert put an older copy back).
     func reload() {
-        guard let data = try? Data(contentsOf: url),
-              let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
-        lock.lock(); values = root.mapValues(Self.decode); lock.unlock()
+        file.reload()
     }
 
     func object(forKey key: String) -> Any? { get(key) }
@@ -63,28 +58,12 @@ final class FileDefaults: @unchecked Sendable {
     func double(forKey key: String) -> Double { (get(key) as? Double) ?? 0 }
 
     func set(_ value: Any?, forKey key: String) {
-        lock.lock(); values[key] = value; lock.unlock()
-        scheduleSave()
+        file.update(default: [:]) { $0[key] = value }
         NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
     }
     func removeObject(forKey key: String) { set(nil, forKey: key) }
 
-    // shortcut: 0.5 s debounce, a kill inside that window loses the last change.
-    private func scheduleSave() {
-        lock.lock(); defer { lock.unlock() }
-        pending?.cancel()
-        let item = DispatchWorkItem { [weak self] in self?.save() }
-        pending = item
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.5, execute: item)
-    }
-
-    func save() {
-        lock.lock(); let snapshot = values.mapValues(Self.encode); lock.unlock()
-        guard JSONSerialization.isValidJSONObject(snapshot),
-              let data = try? JSONSerialization.data(withJSONObject: snapshot, options: [.prettyPrinted, .sortedKeys])
-        else { return }
-        try? AppDataRegistry.write(data, to: url)
-    }
+    func flush() { file.flush() }
 }
 
 /// Drop-in for `@AppStorage` on a String, stored in settings.json.

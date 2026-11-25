@@ -27,11 +27,9 @@ final class ModuleRegistry: ObservableObject {
     }
 
     /// User-visible record (Documents root, alongside the DB files).
-    private static var recordsURL: URL {
-        DatabaseStore.folder.appendingPathComponent("Modules.json")
-    }
+    private static let recordsFile = SavedFile<[StoredRecord]>("Modules.json", format: .json)
 
-    private struct StoredRecord: Codable {
+    private struct StoredRecord: Codable, Sendable {
         let url: String
         let moduleID: String // real engine id, known after first install
         let installedAt: Date
@@ -436,17 +434,11 @@ final class ModuleRegistry: ObservableObject {
     // MARK: - Persistence helpers
 
     private func loadRecords() -> [StoredRecord] {
-        guard let data = try? Data(contentsOf: Self.recordsURL),
-              let records = try? JSONDecoder().decode([StoredRecord].self, from: data) else {
-            return []
-        }
-        return records
+        Self.recordsFile.value ?? []
     }
 
     private func saveRecords(_ records: [StoredRecord]) {
-        if let data = try? JSONEncoder().encode(records) {
-            try? AppDataRegistry.write(data, to: Self.recordsURL)
-        }
+        Self.recordsFile.save(records)
     }
 
     private func scriptURL(id: String) -> URL {

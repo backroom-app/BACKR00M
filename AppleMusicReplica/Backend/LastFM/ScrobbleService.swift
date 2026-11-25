@@ -16,7 +16,7 @@ final class ScrobbleService: ObservableObject {
     @Published private(set) var lastError: String?
 
     private let client: LastFMClient
-    private let cacheURL: URL
+    private let file: SavedFile<[ScrobbleItem]>
     private var cache: [ScrobbleItem] = []
     private var active: ActivePlay?
     /// Single-flight guard: launch warm-up, scene-background and the trailing
@@ -37,8 +37,8 @@ final class ScrobbleService: ObservableObject {
         self.client = client
         // Offline queue lives in Documents (visible in Files) so the user can
         // see what is pending and fix stuck entries in edge cases.
-        self.cacheURL = cacheURL ?? DatabaseStore.folder
-            .appendingPathComponent("Scrobble Queue.json")
+        file = cacheURL.map { SavedFile(url: $0, backupURL: $0.appendingPathExtension("backup"), format: .json) }
+            ?? SavedFile("Scrobble Queue.json", format: .json)
         loadCache()
     }
 
@@ -160,14 +160,13 @@ final class ScrobbleService: ObservableObject {
     }
 
     private func loadCache() {
-        guard let data = try? Data(contentsOf: cacheURL) else { return }
-        cache = (try? JSONDecoder().decode([ScrobbleItem].self, from: data)) ?? []
+        guard let stored = file.value else { return }
+        cache = stored
         pendingCount = cache.count
     }
 
     private func persist() {
         pendingCount = cache.count
-        guard let data = try? JSONEncoder().encode(cache) else { return }
-        try? AppDataRegistry.write(data, to: cacheURL)
+        file.save(cache)
     }
 }

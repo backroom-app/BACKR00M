@@ -1,6 +1,15 @@
 import Combine
 import Foundation
 
+extension FavoritesFile {
+    static let format = SavedFileFormat<Set<String>>(
+        encode: { FavoritesFile.encode(keys: $0) },
+        decode: { data in
+            guard let keys = FavoritesFile.decode(data) else { throw SavedFileUnreadable() }
+            return keys
+        })
+}
+
 /// Favorited SONGS (per the design: albums cannot be favorited — the star is
 /// a per-track favorite, exactly like Apple Music's). Keys are the backend
 /// MediaItem ids, persisted in UserDefaults. Each favorite also keeps its
@@ -16,9 +25,10 @@ final class FavoritesStore: ObservableObject {
     private let defaultsKey = "favorites.songs.v1"
     private let itemsKey = "favorites.items.v1"
 
+    private static let file = SavedFile<Set<String>>(FavoritesFile.name, format: FavoritesFile.format)
+
     private init() {
-        let fileURL = DatabaseStore.folder.appendingPathComponent(FavoritesFile.name)
-        if let data = try? Data(contentsOf: fileURL), let keys = FavoritesFile.decode(data) {
+        if let keys = Self.file.value {
             songIDs = keys
         } else {
             songIDs = Set((FileDefaults.shared.stringArray(forKey: defaultsKey) ?? []).map(Self.stableKey))
@@ -77,8 +87,7 @@ final class FavoritesStore: ObservableObject {
     }
 
     private func saveFile() {
-        try? AppDataRegistry.write(FavoritesFile.encode(keys: songIDs),
-                                   to: DatabaseStore.folder.appendingPathComponent(FavoritesFile.name))
+        Self.file.save(songIDs)
     }
 
     /// Streamed songs on screen, so a row can favorite them before they are stored. Not persisted, not in the library.

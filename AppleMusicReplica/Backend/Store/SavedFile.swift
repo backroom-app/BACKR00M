@@ -1,0 +1,156 @@
+import Foundation
+import os
+
+struct SavedFileFormat<Value>: Sendable {
+    var encode: @Sendable (Value) throws -> Data
+    var decode: @Sendable (Data) throws -> Value
+}
+
+extension SavedFileFormat where Value: Codable & Sendable {
+    static var json: SavedFileFormat<Value> {
+        SavedFileFormat(encode: { try JSONEncoder().encode($0) },
+                        decode: { try JSONDecoder().decode(Value.self, from: $0) })
+    }
+}
+
+extension SavedFileFormat {
+    static func json<Stored: Codable & Sendable>(
+        as stored: Stored.Type,
+        save: @escaping @Sendable (Value) -> Stored,
+        load: @escaping @Sendable (Stored) -> Value
+    ) -> SavedFileFormat<Value> {
+        let inner = SavedFileFormat<Stored>.json
+        return SavedFileFormat(encode: { try inner.encode(save($0)) },
+                               decode: { load(try inner.decode($0)) })
+    }
+}
+
+struct SavedFileUnreadable: Error {}
+
+enum SavedFiles {
+    static let queue = DispatchQueue(label: "amr.saved-files", qos: .utility)
+    static let log = Logger(subsystem: "AppleMusicReplica", category: "SavedFile")
+
+    static func flush() { queue.sync {} }
+}
+
+final class SavedFile<Value>: @unchecked Sendable {
+    let url: URL
+    let backupURL: URL
+    private let format: SavedFileFormat<Value>
+    private let registered: Bool
+    private let lock = NSLock()
+    private var memory: Value?
+    private var isLoaded = false
+    private var pending: Value?
+    private var isQueued = false
+
+    convenience init(_ name: String, format: SavedFileFormat<Value>) {
+        self.init(url: DatabaseStore.folder.appendingPathComponent(name),
+                  backupURL: AppDataRegistry.backupURL(name), format: format)
+    }
+
+    init(url: URL, backupURL: URL, format: SavedFileFormat<Value>) {
+        self.url = url
+        self.backupURL = backupURL
+        self.format = format
+        registered = AppDataRegistry.tracked.contains(url.lastPathComponent)
+            && url.deletingLastPathComponent().standardizedFileURL.path == DatabaseStore.folder.standardizedFileURL.path
+            && backupURL == AppDataRegistry.backupURL(url.lastPathComponent)
+    }
+
+    var value: Value? {
+        lock.lock(); defer { lock.unlock() }
+        return loaded()
+    }
+
+    func preload() {
+        DispatchQueue.global(qos: .userInitiated).async { _ = self.value }
+    }
+
+    func save(_ value: Value) {
+        lock.lock(); defer { lock.unlock() }
+        isLoaded = true
+        memory = value
+        schedule(value)
+    }
+
+    @discardableResult
+    func update<Result>(default empty: @autoclosure () -> Value, _ body: (inout Value) throws -> Result) rethrows -> Result {
+        lock.lock(); defer { lock.unlock() }
+        var current = loaded() ?? empty()
+        memory = nil
+        let result: Result
+        do {
+            result = try body(&current)
+        } catch {
+            memory = current
+            throw error
+        }
+        memory = current
+        schedule(current)
+        return result
+    }
+
+    func flush() { SavedFiles.flush() }
+
+    func reload() {
+        SavedFiles.flush()
+        lock.lock(); defer { lock.unlock() }
+        memory = nil
+        isLoaded = false
+    }
+
+    private func loaded() -> Value? {
+        if !isLoaded {
+            memory = read()
+            isLoaded = true
+        }
+        return memory
+    }
+
+    private func read() -> Value? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        do {
+            return try format.decode(data)
+        } catch {
+            let name = url.lastPathComponent
+            guard let backup = try? Data(contentsOf: backupURL), let value = try? format.decode(backup) else {
+                SavedFiles.log.error("\(name, privacy: .public) is unreadable and has no readable backup: \(error.localizedDescription, privacy: .public)")
+                return nil
+            }
+            SavedFiles.log.error("\(name, privacy: .public) is unreadable, loaded the backup copy: \(error.localizedDescription, privacy: .public)")
+            return value
+        }
+    }
+
+    private func schedule(_ value: Value) {
+        pending = value
+        guard !isQueued else { return }
+        isQueued = true
+        SavedFiles.queue.async { self.writePending() }
+    }
+
+    private func writePending() {
+        lock.lock()
+        let next = pending
+        pending = nil
+        isQueued = false
+        lock.unlock()
+        guard let next else { return }
+        do {
+            let data = try format.encode(next)
+            if registered {
+                try AppDataRegistry.write(data, to: url)
+            } else {
+                let fm = FileManager.default
+                try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try data.write(to: url, options: .atomic)
+                try fm.createDirectory(at: backupURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try data.write(to: backupURL, options: .atomic)
+            }
+        } catch {
+            SavedFiles.log.error("\(self.url.lastPathComponent, privacy: .public) was not saved: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+}

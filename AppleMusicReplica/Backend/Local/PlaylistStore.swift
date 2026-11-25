@@ -35,12 +35,10 @@ final class PlaylistStore: ObservableObject {
 
     @Published private(set) var playlists: [UserPlaylist] = []
 
-    private static var fileURL: URL {
-        DatabaseStore.folder.appendingPathComponent("Playlists.json")
-    }
+    private static let file = SavedFile<[UserPlaylist]>("Playlists.json", format: .json)
 
     private init() {
-        let stored = Self.load()
+        let stored = Self.file.value ?? []
         playlists = Self.restoredPlaylists(stored)
         if playlists != stored { persist() }
     }
@@ -133,17 +131,7 @@ final class PlaylistStore: ObservableObject {
 
     // MARK: - Persistence
 
-    private static func load() -> [UserPlaylist] {
-        guard let data = try? Data(contentsOf: fileURL),
-              let playlists = try? JSONDecoder().decode([UserPlaylist].self, from: data) else {
-            return []
-        }
-        return playlists
-    }
-
     private func persist() {
-        if let data = try? JSONEncoder().encode(playlists) {
-            try? AppDataRegistry.write(data, to: Self.fileURL)
-        }
+        Self.file.save(playlists)
     }
 }
