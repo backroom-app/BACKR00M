@@ -922,3 +922,22 @@ a {
 .in-bar .top-blur {
   opacity: 0;
 }
+
+html:has(.snap-page) {
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: 72px;
+}
+
+.snap-page .hero,
+.snap-page .features,
+.snap-page .private {
+  scroll-snap-align: start;
+}
+
+.snap-page .carousel {
+  scroll-snap-align: center;
+}
+
+.snap-page .site-footer {
+  scroll-snap-align: end;
+}
