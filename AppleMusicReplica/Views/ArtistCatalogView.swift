@@ -61,6 +61,7 @@ struct ArtistCatalogView: View {
     @State private var selectedIDs: Set<String> = []
     /// Era download confirmation: the era's rows with everything preselected.
     @State private var eraConfirm: EraDownloadConfirm?
+    @StateObject private var model = CatalogRegroupModel()
 
     /// One display row of the catalog — an era's track plus the identity
     /// pieces its UI needs. `id` is the ROW identity (era name + position +
@@ -70,7 +71,7 @@ struct ArtistCatalogView: View {
     /// and the position within the filtered rows keeps every id unique and
     /// SURVIVES REORDERS (an inserted row re-keys the rows after it —
     /// acceptable at load time; the era name anchors it between reloads).
-    struct CatalogRow: Identifiable {
+    struct CatalogRow: Identifiable, Sendable {
         let eraName: String
         let coverURL: URL?
         let track: V3Track
@@ -87,7 +88,7 @@ struct ArtistCatalogView: View {
     }
 
     var body: some View {
-        let groups = playableGroups()
+        let groups = model.output.playable
         return Group {
             if loading {
                 VStack(spacing: 10) {
@@ -102,9 +103,9 @@ struct ArtistCatalogView: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(30)
-            } else if let response {
+            } else if response != nil {
                 ScrollViewReader { proxy in
-                    catalog(response)
+                    catalog()
                         .onAppear { scrollToEra(proxy) }
                         .overlay(alignment: .top) {
                             // Slim progress HUD while eras resolve in the
@@ -190,6 +191,7 @@ struct ArtistCatalogView: View {
                 stageRowsToLibrary(selected)
             }
         }
+        .onChange(of: filter) { regroup() }
         .task { await load() }
         // Leaving the screen (or the tab): the `.task` above is cancelled by
         // SwiftUI, which propagates into the resolve pass's TaskGroup —
@@ -217,6 +219,7 @@ struct ArtistCatalogView: View {
         do {
             let fetched = try await TrackerAPI.shared.fetchTracker(for: artist)
             response = fetched
+            model.setResponse(fetched)
             loading = false
             LaunchProbe.signposter.endInterval("artist catalog load", signpost)
             hydrateLinkCache()
@@ -230,37 +233,10 @@ struct ArtistCatalogView: View {
         }
     }
 
-    /// Rows the tracker will SHOW, as CatalogRow keys: era sections, or the
-    /// flat representation grouped under its era names (same order the
-    /// catalog renders). This is also where the quality filter (REQ) runs —
-    /// BEFORE the resolve pass, so excluded rows never cost a resolution.
-    private func catalogRows(_ response: V3Response) -> [CatalogRow] {
-        var rows: [CatalogRow] = []
-        if let eras = response.eras, !eras.isEmpty {
-            for era in eras {
-                var position = 0
-                for track in era.tracks where !TrackerRules.isLowQuality(track.quality) && TrackerRules.isRecording(track) {
-                    rows.append(CatalogRow(eraName: era.name,
-                                           coverURL: TrackerRules.eraArtworkURL(era),
-                                           track: track,
-                                           indexInEra: position))
-                    position += 1
-                }
-            }
-        } else if let flat = response.tracks, !flat.isEmpty {
-            let byEra = Dictionary(grouping: flat, by: \.era)
-            for eraName in byEra.keys.sorted() {
-                var position = 0
-                for row in byEra[eraName] ?? [] where !TrackerRules.isLowQuality(row.track.quality) && TrackerRules.isRecording(row.track) {
-                    rows.append(CatalogRow(eraName: eraName,
-                                           coverURL: nil,
-                                           track: row.track,
-                                           indexInEra: position))
-                    position += 1
-                }
-            }
-        }
-        return rows
+    private func regroup() {
+        model.submit(needle: filter.trimmingCharacters(in: .whitespaces),
+                     failed: failedTrackIDs,
+                     resolved: resolvedURLs)
     }
 
     /// The load-time resolve pass now works PER ERA instead of over the
@@ -272,8 +248,8 @@ struct ArtistCatalogView: View {
     /// over the still-unresolved eras. Kanye's 6,400-row upfront wait is
     /// gone: the first era is playable ~seconds after the tracker lands.
     private func resolveAll(_ response: V3Response) async {
-        let rows = catalogRows(response)
-        let names = uniqueEraNames(rows)
+        let rows = model.allRows
+        let names = CatalogRegroup.eraNames(rows)
         checkedCount = 0
         checkingTotal = rows.count
         let stream = AsyncStream<(String, String, URL?)> { continuation in
@@ -333,6 +309,7 @@ struct ArtistCatalogView: View {
                 }
             }
             checkedCount = completed
+            regroup()
         }
         var batch: [(String, String, URL?)] = []
         for await item in stream {
@@ -368,6 +345,7 @@ struct ArtistCatalogView: View {
         resolvedEraNames = []
         resolvingIDs = []
         checkingComplete = false
+        regroup()
         DatabaseStore.saveLinkCacheEntry(artistID: artist.id, resolved: [:], failed: [])
         await resolveAll(response)
     }
@@ -383,21 +361,11 @@ struct ArtistCatalogView: View {
             }
         }
         failedTrackIDs = Set(cache.failed)
+        regroup()
     }
 
     @ViewBuilder
-    private func catalog(_ response: V3Response) -> some View {
-        let needle = filter.trimmingCharacters(in: .whitespaces)
-        let rows = catalogRows(response).filter { row in
-            // Lazy-resolve REQ: a dead row never renders; a row whose
-            // resolve hasn't ANSWERED yet renders as a ghost/spinner (its
-            // era section owns the pending state — see eraSection). Only
-            // positively-resolved rows play.
-            guard !failedTrackIDs.contains(row.track.stableID) else { return false }
-            guard !needle.isEmpty else { return true }
-            return row.track.name.title.range(of: needle,
-                                              options: [.caseInsensitive, .diacriticInsensitive]) != nil
-        }
+    private func catalog() -> some View {
         ScrollView(showsIndicators: false) {
             // LAZY SECTIONS (crash fix): the old eager VStack materialized
             // all 9,587 Kanye rows in one body eval (>30s layout → watchdog
@@ -405,13 +373,11 @@ struct ArtistCatalogView: View {
             // demand; the "row" identity is CatalogRow.id (era + position +
             // stableID), unique everywhere.
             LazyVStack(alignment: .leading, spacing: 0) {
-                let eraNames = uniqueEraNames(rows)
-                let rowsByEra = Dictionary(grouping: rows, by: \.eraName)
-                ForEach(eraNames, id: \.self) { eraName in
-                    eraSection(name: eraName, rows: rowsByEra[eraName] ?? [])
-                        .id(Self.eraAnchor(eraName))
+                ForEach(model.output.eras) { era in
+                    eraSection(name: era.name, rows: era.rows, versions: era.versions)
+                        .id(Self.eraAnchor(era.name))
                 }
-                if rows.isEmpty {
+                if model.output.ready, model.output.eras.isEmpty {
                     Text("No playable tracks survived the link check.")
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
@@ -441,7 +407,7 @@ struct ArtistCatalogView: View {
     /// One visible version stack: the latest take on top, older takes
     /// below. Identity is the latest row's id (stable — grouping never
     /// re-keys rows, it only changes render order).
-    struct VersionGroup: Identifiable {
+    struct VersionGroup: Identifiable, Sendable {
         let latest: CatalogRow
         let older: [CatalogRow]
         var id: String { latest.id }
@@ -455,35 +421,10 @@ struct ArtistCatalogView: View {
     /// order). Flat playback queues, selection sets, and downloads all
     /// still run off the ungrouped rows.
     static func versionGroups(_ rows: [CatalogRow]) -> [VersionGroup] {
-        var order: [String] = []
-        var buckets: [String: [CatalogRow]] = [:]
-        for row in rows {
-            let key = OfflineDownloadManager.versionBaseKey(row.track.name.title)
-            if buckets[key] == nil { order.append(key) }
-            buckets[key, default: []].append(row)
-        }
-        return order.compactMap { key in
-            guard let members = buckets[key], !members.isEmpty else { return nil }
-            if members.count == 1 { return VersionGroup(latest: members[0], older: []) }
-            let sorted = members.sorted {
-                OfflineDownloadManager.versionNumber($0.track.name.title)
-                    > OfflineDownloadManager.versionNumber($1.track.name.title)
-            }
-            return VersionGroup(latest: sorted[0], older: Array(sorted.dropFirst()))
-        }
+        CatalogRegroup.versionGroups(rows)
     }
 
-    /// Era names in first-appearance order (the tracker's own order).
-    private func uniqueEraNames(_ rows: [CatalogRow]) -> [String] {
-        var seen: Set<String> = []
-        var names: [String] = []
-        for row in rows where seen.insert(row.eraName).inserted {
-            names.append(row.eraName)
-        }
-        return names
-    }
-
-    private func eraSection(name: String, rows: [CatalogRow]) -> some View {
+    private func eraSection(name: String, rows: [CatalogRow], versions: [VersionGroup]) -> some View {
         Group {
             if let cover = rows.first?.coverURL {
                 // Album-view header art treatment (REQ: square banner, same
@@ -498,7 +439,7 @@ struct ArtistCatalogView: View {
                     .padding(.top, 26)
             }
             sectionHeader(name, rows: rows)
-            ForEach(Self.versionGroups(rows)) { group in
+            ForEach(versions) { group in
                 trackRow(group.latest, pending: pendingRow(group.latest))
                 ForEach(group.older) { old in
                     olderVersionRow(old, pending: pendingRow(old))
@@ -678,39 +619,6 @@ struct ArtistCatalogView: View {
         eraConfirm = EraDownloadConfirm(eraName: name, rows: playable)
     }
 
-    /// Playable rows grouped per era, for the toolbar ellipsis menu.
-    /// Same playable definition as the on-screen list (resolved + not dead).
-    private struct PlayableEraGroup: Identifiable {
-        let name: String
-        let rows: [CatalogRow]
-        var id: String { name }
-    }
-
-    /// Reference-type memo for the toolbar menu's era groups. The menu's
-    /// content is rebuilt on EVERY body evaluation (each link check-in,
-    /// each search keystroke), and regrouping thousands of rows each time
-    /// is what made the artist page crawl after the menu was added. The
-    /// key changes only when the inputs do, so repeats are O(1).
-    private final class PlayableCache { var key = ""; var groups: [PlayableEraGroup] = [] }
-    @State private var playableCache = PlayableCache()
-
-    private func playableGroups() -> [PlayableEraGroup] {
-        guard let response else { return [] }
-        let rows = catalogRows(response)
-        let key = "\(rows.count)#\(checkedCount)#\(resolvedURLs.count)#\(failedTrackIDs.count)"
-        if playableCache.key == key { return playableCache.groups }
-        let playable = rows.filter { row in
-            resolvedURLs[row.track.stableID] != nil
-                && !failedTrackIDs.contains(row.track.stableID)
-        }
-        let groups = uniqueEraNames(playable).map { name in
-            PlayableEraGroup(name: name, rows: playable.filter { $0.eraName == name })
-        }
-        playableCache.key = key
-        playableCache.groups = groups
-        return groups
-    }
-
     private func toggleSelected(_ row: CatalogRow) {
         if selectedIDs.contains(row.id) {
             selectedIDs.remove(row.id)
@@ -722,8 +630,8 @@ struct ArtistCatalogView: View {
     /// Select-mode staging: the checked rows across all eras land in the
     /// Library instantly; the Library download button pins them after.
     private func downloadSelected() {
-        guard let response else { return }
-        let rows = catalogRows(response).filter { selectedIDs.contains($0.id) }
+        guard response != nil else { return }
+        let rows = model.allRows.filter { selectedIDs.contains($0.id) }
         selectMode = false
         selectedIDs.removeAll()
         stageRowsToLibrary(rows)
@@ -833,8 +741,8 @@ struct ArtistCatalogView: View {
     /// that failed the pass aren't on screen at all.
     private func play(_ row: CatalogRow) {
         playbackFailure = nil
-        guard let response else { return }
-        let eraRows = catalogRows(response)
+        guard response != nil else { return }
+        let eraRows = model.allRows
             .filter { $0.eraName == row.eraName }
         let queueItems = eraRows.compactMap { r -> MediaItem? in
             guard let url = resolvedURLs[r.track.stableID] else { return nil }
