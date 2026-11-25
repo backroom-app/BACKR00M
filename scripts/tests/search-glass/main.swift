@@ -44,8 +44,8 @@ check(scrolls(small), "scrolling works when more than 5 results exist")
 i.keyboardUp = false
 let full = SearchGlassModel.phase(for: i)
 check(listHeight(full) > listHeight(small), "keyboard down opens the results larger")
-check(60 + listHeight(full) + 22 <= 760, "full results fit on screen with the drag bar")
-check(grabber(full), "full results keep the drag bar to go back to 5")
+check(60 + listHeight(full) <= 760, "full results fit on screen")
+check(!grabber(full), "full results have no drag bar: the drag bar only expands, it never opens the keyboard")
 
 i = screen; i.resultRows = 3
 let few = SearchGlassModel.phase(for: i)
