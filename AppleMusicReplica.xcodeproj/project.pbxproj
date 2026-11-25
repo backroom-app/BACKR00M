@@ -136,6 +136,7 @@
 		78C8ECEFE257E08ED7841F5F /* MCUICAPackageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3313291FC3DA014CC5DC3EF8 /* MCUICAPackageView.swift */; };
 		7941FC0A02C7572E5D489B51 /* AppleSearchSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FDE48B65E8F36E8198BFE5C /* AppleSearchSuggestions.swift */; };
 		798D97D62CA6308CABB06DE9 /* SettingRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFA7C04997F9267E44DB21AE /* SettingRow.swift */; };
+		7A081D4433AE08CC65FAAEDE /* VersionedMemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 332098BAE77B0CC4EEDC44FC /* VersionedMemo.swift */; };
 		7BCF07C5FF15A97CCF1FA149 /* MCUIContentLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2ABB3908EE4F4AC3426F957 /* MCUIContentLookup.swift */; };
 		7D8EFA6662C8271E3CC97474 /* MCUIFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8CB494447362A6659B4020 /* MCUIFeed.swift */; };
 		7D906B189C3147014929FC31 /* BuildStamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F03B8889A2B16418AC8A52 /* BuildStamp.swift */; };
@@ -373,6 +374,7 @@
 		2F694940DFC60E96410CB292 /* SavedFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedFileTests.swift; sourceTree = "<group>"; };
 		30F969C553C7F25B1B6FB0C2 /* StoreDisk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreDisk.swift; sourceTree = "<group>"; };
 		3313291FC3DA014CC5DC3EF8 /* MCUICAPackageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUICAPackageView.swift; sourceTree = "<group>"; };
+		332098BAE77B0CC4EEDC44FC /* VersionedMemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionedMemo.swift; sourceTree = "<group>"; };
 		335783E5331CBB17F4D10728 /* MCUIControllerTraitHandlers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIControllerTraitHandlers.swift; sourceTree = "<group>"; };
 		337530C4011B33251911B1B9 /* MCUINowPlayingViewController+Transitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MCUINowPlayingViewController+Transitions.swift"; sourceTree = "<group>"; };
 		33F147F072DAFAD0A309AB6E /* BackdropBlurMask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackdropBlurMask.swift; sourceTree = "<group>"; };
@@ -1085,6 +1087,7 @@
 				8C7B0FB1E20C418B39F5C6D6 /* PlaylistStore.swift */,
 				52EEC10CB31C04DD381B452B /* RegistryPrune.swift */,
 				776EF00B24932CD80C1C27F0 /* SilenceTrimmer.swift */,
+				332098BAE77B0CC4EEDC44FC /* VersionedMemo.swift */,
 			);
 			path = Local;
 			sourceTree = "<group>";
@@ -1486,6 +1489,7 @@
 				9754981CBA5C2CA0A140CFEF /* TrackerRules.swift in Sources */,
 				90E5C259384D8225D3AAF1E9 /* TrimManagerView.swift in Sources */,
 				C402084CD43712B1BF216C29 /* UniversalButton.swift in Sources */,
+				7A081D4433AE08CC65FAAEDE /* VersionedMemo.swift in Sources */,
 				14B4F6BC26A06A7E6F141E07 /* VitrineFluidClip.m in Sources */,
 				BE0818B69FB4668EF28C7992 /* VitrineFullscreenPlayer.swift in Sources */,
 				90FE4FDB52DC2A90A9B67B4C /* VitrineLyricsClip.m in Sources */,
