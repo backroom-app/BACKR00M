@@ -94,6 +94,15 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] 7-day free trial, no card needed.
 - [ ] (?) Founder discount; album cap growing with storage.
 
+## Website (owner, Nov 25)
+- [x] Toolbar links always shown; no menu button.
+- [x] No banner peeking above the floating toolbar while scrolling.
+- [x] Line icons instead of emoji (gate).
+- [ ] New font (owner picks).
+- [ ] Replace the "Keep your music close" feature tabs.
+- [ ] Carousel of app videos instead of "App preview coming soon" (owner sends videos).
+- [ ] More sections, fuller like the reference.
+
 ## App Store (paid Apple account: do last)
 - [ ] Sign in with Apple, submit, privacy link.
 - [ ] Release still ships the temporary crash capture.
