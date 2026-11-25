@@ -86,16 +86,23 @@ struct TrimManagerView: View {
                     if !silenceSongs.isEmpty {
                         ListActionSection(footer: trimmingAll ? "Trimming — originals move to Archive as each one finishes." : nil) {
                             if !bigGapSongs.isEmpty && bigGapSongs.count < silenceSongs.count {
-                                UniversalButtonPair(
-                                    first: PairAction(title: "Over 1s (\(bigGapSongs.count))", icon: "scissors", disabled: trimmingAll) {
+                                HStack(spacing: 8) {
+                                    Button {
                                         trimMinCut = 1.0
                                         confirmTrimAll = true
-                                    },
-                                    second: PairAction(title: "All (\(silenceSongs.count))", icon: "scissors", disabled: trimmingAll) {
+                                    } label: {
+                                        Label("Over 1s (\(bigGapSongs.count))", systemImage: "scissors")
+                                    }
+                                    .buttonStyle(.glassPill)
+                                    Button {
                                         trimMinCut = 0
                                         confirmTrimAll = true
+                                    } label: {
+                                        Label("All (\(silenceSongs.count))", systemImage: "scissors")
                                     }
-                                )
+                                    .buttonStyle(.glassPill)
+                                }
+                                .disabled(trimmingAll)
                             } else {
                                 Button {
                                     trimMinCut = 0
@@ -103,7 +110,7 @@ struct TrimManagerView: View {
                                 } label: {
                                     Label("Trim all (\(silenceSongs.count))", systemImage: "scissors")
                                 }
-                                .buttonStyle(.universal)
+                                .buttonStyle(.glassPill)
                                 .disabled(trimmingAll)
                             }
                         }
@@ -293,16 +300,22 @@ struct TrimManagerView: View {
                     .foregroundStyle(.secondary)
             } else if r.cutsAnything {
                 Button("Trim") { cut(song, result: r, refreshAfter: true) }
-                    .buttonStyle(.universalCompact)
+                    .buttonStyle(.glassPillCompact)
             } else {
-                DoneCheckBadge()
+                cleanCheck
             }
         case .trimmed:
-            DoneCheckBadge()
+            cleanCheck
         case .failed:
             Button("Retry") { analyze(song) }
-                .buttonStyle(.universalCompact)
+                .buttonStyle(.glassPillCompact)
         }
+    }
+
+    private var cleanCheck: some View {
+        Image(systemName: "checkmark")
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.secondary)
     }
 
     private func fmt(_ seconds: Double) -> String {

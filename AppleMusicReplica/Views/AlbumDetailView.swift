@@ -1055,8 +1055,6 @@ struct AlbumDetailView: View {
                                    cornerRadius: 9, fetch: true)
             }
         }
-        .blur(radius: editCart?.editingCover == true ? 16 : 0, opaque: true)
-        .clipShape(.rect(cornerRadius: 9))
         .overlay {
             if let editCart, editCart.editingCover {
                 CoverEditButtons(onChoosePhoto: editCart.onChoosePhoto,
@@ -2925,20 +2923,28 @@ struct CoverEditButtons: View {
 
     var body: some View {
         ZStack {
-            Color.clear
+            RoundedRectangle(cornerRadius: 9)
+                .fill(.ultraThinMaterial)
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onClose)
             VStack(spacing: 10) {
-                Button(action: onChoosePhoto) {
-                    Label("Choose Photo", systemImage: "photo.on.rectangle")
-                }
-                .buttonStyle(.glassPillCompact)
-                Button(action: onPaste) {
-                    Label("Paste Image", systemImage: "doc.on.clipboard")
-                }
-                .buttonStyle(.glassPillCompact)
+                pill("Choose Photo", "photo.on.rectangle", onChoosePhoto)
+                pill("Paste Image", "doc.on.clipboard", onPaste)
             }
-            .fixedSize()
         }
+    }
+
+    private func pill(_ title: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
+                .labelStyle(.titleAndIcon)
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 11)
+                .fixedSize()
+                .glassEffect(.clear.interactive(), in: .capsule)
+        }
+        .buttonStyle(.plain)
     }
 }

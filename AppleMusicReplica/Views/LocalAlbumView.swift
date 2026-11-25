@@ -235,7 +235,7 @@ struct LocalAlbumView: View {
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var editDraft: AlbumEditDraft?
-    @State private var panelCollapsed = false
+    @State private var dockSize: AlbumEditDockSize = .half
     @State private var editingCover = false
     @State private var pickingCover = false
     @State private var coverItem: PhotosPickerItem?
@@ -478,22 +478,13 @@ struct LocalAlbumView: View {
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
-        .sheet(isPresented: editPanelShown) {
+        .overlay {
             if let editDraft {
-                AlbumEditPanel(draft: editDraft, onCollapse: { panelCollapsed = true })
-                    .sheetHeights([.medium, .large])
-                    .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                AlbumEditDock(draft: editDraft, size: $dockSize, onClose: { self.editDraft = nil })
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .overlay(alignment: .bottomTrailing) {
-            if editDraft != nil && panelCollapsed {
-                CircleActionButton(icon: "pencil") { panelCollapsed = false }
-                    .padding(.trailing, 20)
-                    .padding(.bottom, 24)
-                    .transition(.scale.combined(with: .opacity))
-            }
-        }
-        .animation(.smooth(duration: 0.3), value: panelCollapsed)
+        .animation(.spring(response: 0.45, dampingFraction: 0.82), value: editDraft == nil)
         .photosPicker(isPresented: $pickingCover, selection: $coverItem, matching: .images)
         .onChange(of: coverItem) { _, item in
             guard let item else { return }
@@ -512,18 +503,10 @@ struct LocalAlbumView: View {
         }
     }
 
-    private var editPanelShown: Binding<Bool> {
-        Binding(
-            get: { editDraft != nil && !panelCollapsed },
-            set: { shown in
-                if !shown && !panelCollapsed { editDraft = nil }
-            })
-    }
-
     private func openEditPanel(_ album: LocalAlbum) {
         editingCover = false
         if editDraft?.albumID != album.id { editDraft = AlbumEditDraft(album: album) }
-        panelCollapsed = false
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { dockSize = .half }
     }
 
     private func pasteCover(into album: LocalAlbum) {
