@@ -16,6 +16,7 @@ enum AppTab: Hashable {
     case radio
     case library
     case create
+    case queue
 }
 
 /// The root: the five tabs plus the LNPopup mini bar / Now Playing wiring.
@@ -160,6 +161,11 @@ struct ContentView: View {
 
             Tab("Create", systemImage: "square.and.arrow.up.on.square", value: AppTab.create) {
                 CreateView()
+                    .tint(.white)
+            }
+
+            Tab("Queue", systemImage: "list.bullet.rectangle", value: AppTab.queue) {
+                QueueTabView()
                     .tint(.white)
             }
         }
